@@ -918,7 +918,9 @@
   margin: 0;
 }
 
-/* Ways to pay less: two equal cards with their actions on one line. */
+/* Ways to pay less: three equal cards (free Professional, startups, pay yearly). From 900px up
+   the cards share their rows through a subgrid, so the headings, the points and the actions line
+   up across the three; below 900px they stack in the same order. */
 .pay-less {
   padding: var(--space-12) 0 var(--space-6);
 }
@@ -931,14 +933,18 @@
 
 .pay-less-cards {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(5, auto);
+  column-gap: var(--space-4);
+  row-gap: 0;
 }
 
 .pay-less-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  display: grid;
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  row-gap: var(--space-3);
+  align-content: start;
   padding: var(--space-6);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -950,22 +956,86 @@
   margin: 0;
 }
 
-.pay-less-card p {
+.pay-less-lead,
+.pay-less-note {
   margin: 0;
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
 }
 
-.pay-less-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-4);
-  margin-top: auto;
+.pay-less-points {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
 }
 
-.pay-less-link {
+.pay-less-points li {
+  position: relative;
+  padding-inline-start: var(--space-4);
+}
+
+.pay-less-points li + li {
+  margin-top: var(--space-2);
+}
+
+.pay-less-points li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.55em;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: var(--radius-full);
+  background: var(--color-brand-primary);
+}
+
+/* The tip icon after the machine ceiling. */
+.pay-less-term .cf-feature-info {
+  display: inline-flex;
+  margin-inline-start: var(--space-1);
+  vertical-align: text-top;
+}
+
+/* A tap focuses the tip without :focus-visible on a phone, so plain focus opens it too. */
+.pay-less-term .cf-feature-info:focus::after {
+  content: attr(data-tooltip);
+  opacity: 1;
+}
+
+.pay-less-cta {
+  align-self: end;
+  justify-self: stretch;
+  text-align: center;
+}
+
+.pay-less-rules {
+  margin: var(--space-4) 0 0;
+  text-align: center;
   font-size: var(--font-size-sm);
+}
+
+.pay-less-rules a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+@media (max-width: 56.25rem) {
+  .pay-less-cards {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    row-gap: var(--space-4);
+  }
+
+  .pay-less-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .pay-less-cta {
+    align-self: stretch;
+  }
 }
 
 .pricing-cta-links {
@@ -1002,10 +1072,6 @@
 
   .pricing-plans-section .pricing-intro p {
     font-size: var(--font-size-sm);
-  }
-
-  .pay-less-cards {
-    grid-template-columns: 1fr;
   }
 
   .pricing-toggles {

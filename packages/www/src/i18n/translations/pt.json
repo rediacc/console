@@ -2681,14 +2681,11 @@
         },
         "allPlansInclude": "Todos os planos incluem repositórios encriptados, cópias de sistemas em execução em segundos e restauros a partir de pontos anteriores.",
         "qualify": {
-          "body": "{{price}} para particulares, educação, código aberto, uso sem fins comerciais e organizações com menos de 50 pessoas e menos de 500 mil USD de receitas e financiamento nos últimos 12 meses (exceto organismos públicos): {{machines}} máquinas ativas em simultâneo, {{users}} utilizadores ({{specialUsers}} para projetos de educação e de código aberto), {{repositories}} repositórios, {{setups}} configurações por mês, {{storage}} de armazenamento de backups alojado pela Rediacc; 12 meses, renováveis.",
           "cta": "Verificar se cumpre os requisitos",
-          "short": "Gratuito se cumprir os requisitos",
-          "perCompany": "Um por empresa: os colegas juntam-se à organização da empresa, enquanto os projetos de educação e de código aberto se candidatam por projeto. Algumas candidaturas começam com capacidade limitada, que sobe para o plano completo no prazo de 14 dias."
+          "short": "Gratuito se cumprir os requisitos"
         },
         "startup": {
           "heading": "Programa para startups",
-          "body": "Empresas com menos de 5 anos e até 5 milhões de USD angariados: 50% de desconto no Professional ou no Business durante 24 meses, e depois preço de tabela. Cada candidatura é analisada por uma pessoa.",
           "cta": "Candidatar-se"
         },
         "picker": {
@@ -2884,8 +2881,7 @@
           "keepRunning": "As apps continuam a correr se deixar de pagar"
         },
         "payLess": {
-          "heading": "Formas de pagar menos",
-          "accountLink": "Ou candidate-se na sua conta: resposta no prazo de 24 horas"
+          "heading": "Formas de pagar menos"
         },
         "hostedFootnote": "Alojado pela Rediacc = operado pela Rediacc na nossa infraestrutura. Os seus servidores correm sempre na sua.",
         "byoLine": "Use os seus próprios servidores, armazenamento de backups, chave de IA, GPU e fornecedor de identidade: a Rediacc nunca os contabiliza nem cobra por eles.",

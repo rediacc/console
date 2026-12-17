@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import {
   FREE_PROFESSIONAL_APPLY_KINDS,
   freeProfessionalApplyHref,
+  startupApplyHref,
 } from '../free-professional-apply';
 
 const source = (file: string) =>
@@ -41,13 +42,32 @@ describe('freeProfessionalApplyHref', () => {
   });
 });
 
+describe('startupApplyHref', () => {
+  it('links the subscription page with the startup application query, never a hash', () => {
+    expect(startupApplyHref()).toBe('/account/subscription?apply=startup');
+  });
+});
+
 describe('the pricing components link the application', () => {
   it('the plan table column, the pay-less card and the calculator use the deep link', () => {
     expect(source('PricingPlanTable.astro')).toContain('href={freeProfessionalApplyHref()}');
     expect(source('PricingPayLess.astro')).toContain('freeProfessionalApplyHref()');
+    expect(source('PricingPayLess.astro')).toContain('startupApplyHref()');
     const calculator = source('PricingCalculator.astro');
     expect(calculator).toContain('data-pc-cta-apply');
     expect(calculator).toMatch(/ctaApply\.href = freeProfessionalApplyHref\(/);
+  });
+
+  it('the pay-yearly card switches the plan table to annual and the rules line opens the FAQ answer', () => {
+    const payLess = source('PricingPayLess.astro');
+    expect(payLess).toContain('data-billing-period="annual"');
+    expect(payLess).toContain('href="#faq-programmes"');
+    const toggle = readFileSync(
+      fileURLToPath(new URL('../../BillingToggle.astro', import.meta.url)),
+      'utf8'
+    );
+    expect(toggle).toContain('[data-billing-period]');
+    expect(toggle).toContain("get('billing')");
   });
 
   it('no component says the answer is confirmed at sign-up', () => {

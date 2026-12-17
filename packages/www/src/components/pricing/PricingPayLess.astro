@@ -1,19 +1,27 @@
 ---
 /**
- * "Ways to pay less": the two programmes as one band of two equal cards (stacked on phones),
- * after the plan table's fold. Free Professional is the PROFESSIONAL code on the free-eligible
- * basis (PLAN-pricing-free-professional.md R1, R2); the Startup programme is its R3, applied for
- * in the account portal. "Check if you qualify" scrolls to the calculator's eligibility field;
- * because the calculator needs the estimate service, the free Professional card also links to
- * the application deep link (freeProfessionalApplyHref: the portal opens the application form
- * after sign-in, and Rediacc answers within 24 hours), and the Startup card to the account's
- * subscription page, where the startup application lives.
+ * "Ways to pay less" (operator decisions 2026-12-17): three equal cards after the plan table's
+ * fold, in the order free Professional, Startup programme, pay yearly; three columns down to
+ * 900px, one column below. Each card is a heading, one line on who it is for, four short points
+ * and one action; the actions sit on one row (the cards share their rows through a subgrid).
+ *
+ * - Free Professional is the PROFESSIONAL code on the free-eligible basis
+ *   (PLAN-pricing-free-professional.md R1, R2). Its limits come from freeProfessionalFacts(); the
+ *   machine ceiling carries the provisional-start hint in the site's CSS tip (focus or hover, a tap
+ *   focuses it). "Apply free" is the portal deep link freeProfessionalApplyHref().
+ * - The Startup programme (R3) links the portal's startup application (startupApplyHref()).
+ * - Pay yearly states the one annual saving (annualSavingsPercent) and scrolls to the plan table
+ *   with the billing toggle on Annual (`data-billing-period`, read by BillingToggle; without
+ *   script the link only scrolls).
+ *
+ * The rules (one per company, colleagues join, per-project for education and open source, not
+ * government) live in the FAQ answer the line under the cards opens (#faq-programmes).
  */
-import { ACCOUNT_PATH } from '../../config/constants';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
 import AccountLink from '../AccountLink.astro';
-import { freeProfessionalApplyHref } from './free-professional-apply';
+import { annualSavingsPercent } from '../pricing-plans';
+import { freeProfessionalApplyHref, startupApplyHref } from './free-professional-apply';
 import { formattersFor, freeProfessionalFacts } from './plan-table';
 
 interface Props {
@@ -25,55 +33,123 @@ const { t } = createTranslator(lang);
 const T = 'pages.pricing.table';
 const fmt = formattersFor(lang);
 const freePro = freeProfessionalFacts();
-const qualifyBody = t(`${T}.qualify.body`, {
-  price: fmt.money(0),
-  machines: fmt.number(freePro.machines),
+const machines = fmt.number(freePro.machines);
+
+// The limits point carries the machine ceiling as a placeholder, so the tip can sit on those words in any word order.
+const MARK = '\u0000';
+const [limitsBefore = '', limitsAfter = ''] = t(`${T}.qualify.points.limits`, {
   users: fmt.number(freePro.users),
   specialUsers: fmt.number(freePro.specialUsers),
-  repositories: fmt.number(freePro.repositories),
-  setups: fmt.number(freePro.setups),
-  storage: t(`${T}.values.gb`, { n: fmt.number(freePro.storageGb) }),
-});
-const accountSubscription = `${ACCOUNT_PATH}subscription`;
-const applyHref = freeProfessionalApplyHref();
+  machinesAtOnce: MARK,
+}).split(MARK);
+const machinesAtOnce = t(`${T}.qualify.points.machinesAtOnce`, { machines });
+const machinesTip = t(`${T}.qualify.machinesTip`, { machines });
+
+const cards = [
+  {
+    id: 'free-professional',
+    heading: t(`${T}.qualify.heading`),
+    lead: t(`${T}.qualify.lead`),
+    points: [
+      t(`${T}.qualify.points.individuals`),
+      t(`${T}.qualify.points.education`),
+      t(`${T}.qualify.points.companies`),
+    ],
+    cta: t(`${T}.qualify.cta`),
+    href: freeProfessionalApplyHref(),
+    primary: true,
+    dest: 'professional-free',
+    note: t(`${T}.qualify.note`),
+  },
+  {
+    id: 'startup-programme',
+    heading: t(`${T}.startup.heading`),
+    lead: t(`${T}.startup.lead`),
+    points: [
+      t(`${T}.startup.points.age`),
+      t(`${T}.startup.points.raised`),
+      t(`${T}.startup.points.discount`),
+      t(`${T}.startup.points.term`),
+    ],
+    cta: t(`${T}.startup.cta`),
+    href: startupApplyHref(),
+    primary: false,
+    dest: 'startup-programme',
+  },
+  {
+    id: 'pay-yearly',
+    heading: t(`${T}.payLess.yearly.heading`, { percent: annualSavingsPercent() }),
+    lead: t(`${T}.payLess.yearly.lead`),
+    points: [
+      t(`${T}.payLess.yearly.points.plans`),
+      t(`${T}.payLess.yearly.points.same`),
+      t(`${T}.payLess.yearly.points.when`),
+    ],
+    cta: t(`${T}.payLess.yearly.cta`),
+    href: '#plans',
+    primary: false,
+    dest: 'plans-annual',
+  },
+];
 ---
 
 <section class="pay-less section-light" id="pay-less">
   <div class="container">
     <h2>{t(`${T}.payLess.heading`)}</h2>
     <div class="pay-less-cards">
-      <div class="pay-less-card" id="free-professional">
-        <h3>{t('pages.pricing.plans.professionalFree.name')}</h3>
-        <p>{qualifyBody}</p>
-        <p>{t(`${T}.qualify.perCompany`)}</p>
-        <div class="pay-less-actions">
-          <a href="#pc-eligibility" class="btn btn-primary" data-track="cta_click" data-track-label="pricing-pay-less" data-track-dest="professional-free">
-            {t(`${T}.qualify.cta`)}
-          </a>
-          <AccountLink
-            href={applyHref}
-            label={t(`${T}.payLess.accountLink`)}
-            className="pay-less-link"
-            trackEvent="cta_click"
-            trackLabel="pricing-pay-less"
-            trackDest="professional-free-account"
-          />
+      {cards.map((card) => (
+        <div class="pay-less-card" id={card.id}>
+          <h3>{card.heading}</h3>
+          <p class="pay-less-lead">{card.lead}</p>
+          <ul class="pay-less-points">
+            {card.points.map((point) => <li>{point}</li>)}
+            {card.id === 'free-professional' && (
+              <li>
+                {limitsBefore}
+                <span class="pay-less-term">
+                  {machinesAtOnce}
+                  <span
+                    class="cf-feature-info"
+                    data-tooltip={machinesTip}
+                    aria-label={machinesAtOnce}
+                    aria-describedby="pay-less-tip-machines"
+                    tabindex="0"
+                  >i</span>
+                </span>
+                {limitsAfter}
+                <span id="pay-less-tip-machines" class="sr-only">{machinesTip}</span>
+              </li>
+            )}
+          </ul>
+          {card.href.startsWith('#') ? (
+            <a
+              href={card.href}
+              class="btn btn-secondary pay-less-cta"
+              data-billing-period="annual"
+              data-track="cta_click"
+              data-track-label="pricing-pay-less"
+              data-track-dest={card.dest}
+            >
+              {card.cta}
+            </a>
+          ) : (
+            <AccountLink
+              href={card.href}
+              label={card.cta}
+              className={`btn ${card.primary ? 'btn-primary' : 'btn-secondary'} pay-less-cta`}
+              trackEvent="cta_click"
+              trackLabel="pricing-pay-less"
+              trackDest={card.dest}
+            />
+          )}
+          {card.note && <p class="pay-less-note">{card.note}</p>}
         </div>
-      </div>
-      <div class="pay-less-card" id="startup-programme">
-        <h3>{t(`${T}.startup.heading`)}</h3>
-        <p>{t(`${T}.startup.body`)}</p>
-        <div class="pay-less-actions">
-          <AccountLink
-            href={accountSubscription}
-            label={t(`${T}.startup.cta`)}
-            className="btn btn-secondary"
-            trackEvent="cta_click"
-            trackLabel="pricing-pay-less"
-            trackDest="startup-programme"
-          />
-        </div>
-      </div>
+      ))}
     </div>
+    <p class="pay-less-rules">
+      <a href="#faq-programmes" data-track="cta_click" data-track-label="pricing-pay-less" data-track-dest="faq-programmes">
+        {t(`${T}.payLess.rulesLink`)}
+      </a>
+    </p>
   </div>
 </section>

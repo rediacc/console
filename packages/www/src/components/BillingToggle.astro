@@ -79,5 +79,28 @@ const savingsPercent = annualSavingsPercent();
         });
       });
     });
+
+    // A link may choose the period: `?billing=annual` in the page address, or a same-page link
+    // carrying data-billing-period (the pricing page's "See yearly prices"), which switches the
+    // toggle inside the section it points at and then scrolls there as usual.
+    const choose = (root: ParentNode, period: string) => {
+      root
+        .querySelectorAll<HTMLButtonElement>(`.billing-toggle-btn[data-period="${period}"]`)
+        .forEach((btn) => {
+          btn.click();
+        });
+    };
+    const fromAddress = new URLSearchParams(location.search).get('billing');
+    if (fromAddress === 'annual' || fromAddress === 'monthly') choose(document, fromAddress);
+    document.addEventListener('click', (event) => {
+      const link = (event.target as Element | null)?.closest<HTMLAnchorElement>(
+        'a[data-billing-period]'
+      );
+      const period = link?.dataset.billingPeriod;
+      const hash = link?.hash;
+      if (!period || !hash) return;
+      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (target) choose(target, period);
+    });
   });
 </script>

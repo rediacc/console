@@ -50,4 +50,11 @@ const faqHeading = heading || t('pages.pricing.faq.heading');
   }
   openTarget();
   window.addEventListener('hashchange', openTarget);
+  // The site's smooth scroll (public/scripts/main.js) takes same-page links over with
+  // history.pushState, which fires no hashchange: open the question on the click itself.
+  document.addEventListener('click', (event) => {
+    const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href^="#faq-"]');
+    const target = link ? document.getElementById(decodeURIComponent(link.hash.slice(1))) : null;
+    if (target instanceof HTMLDetailsElement) target.open = true;
+  });
 </script>

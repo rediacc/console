@@ -2680,14 +2680,11 @@
         },
         "allPlansInclude": "Tous les forfaits incluent des dépôts chiffrés, des copies des systèmes en marche en quelques secondes et la restauration depuis des points antérieurs.",
         "qualify": {
-          "body": "{{price}} pour les particuliers, l'enseignement, l'open source, les usages non commerciaux et les organisations de moins de 50 personnes dont le chiffre d'affaires et les financements des 12 derniers mois restent sous 500 k USD (hors secteur public) : {{machines}} machines actives simultanément, {{users}} utilisateurs ({{specialUsers}} pour les projets d'enseignement et open source), {{repositories}} dépôts, {{setups}} mises en place par mois, {{storage}} de stockage de sauvegarde hébergé par Rediacc ; 12 mois, renouvelable.",
           "cta": "Vérifier mon éligibilité",
-          "short": "Gratuit si éligible",
-          "perCompany": "Un par entreprise : les collègues rejoignent l'organisation de l'entreprise, tandis que les projets d'enseignement et open source font une demande par projet. Certaines demandes commencent avec une capacité limitée, qui passe au forfait complet dans un délai de 14 jours."
+          "short": "Gratuit si éligible"
         },
         "startup": {
           "heading": "Programme Start-up",
-          "body": "Entreprises de moins de 5 ans ayant levé jusqu'à 5 M USD : 50 % de réduction sur Professional ou Business pendant 24 mois, puis le prix catalogue. Chaque candidature est examinée par une personne.",
           "cta": "Postuler"
         },
         "picker": {
@@ -2883,8 +2880,7 @@
           "keepRunning": "Vos applications tournent même si vous ne payez plus"
         },
         "payLess": {
-          "heading": "Comment payer moins",
-          "accountLink": "Ou faites la demande dans votre compte : réponse sous 24 heures"
+          "heading": "Comment payer moins"
         },
         "hostedFootnote": "Hébergé par Rediacc = exploité par Rediacc sur notre infrastructure. Vos serveurs tournent toujours sur la vôtre.",
         "byoLine": "Apportez vos propres serveurs, stockage de sauvegarde, clé d'IA, GPU et fournisseur d'identité : Rediacc ne les décompte ni ne les facture jamais.",

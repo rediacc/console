@@ -837,7 +837,7 @@
           {
             "id": "programmes",
             "question": "What is the difference between free Professional and the Startup programme?",
-            "answer": "Free Professional costs nothing. It is for individuals, education, open source, non-commercial use, and organizations under 50 staff and under USD 500K revenue and funding in the last 12 months (not government). Eligibility is applied for in the account, Rediacc answers within 24 hours, and the plan is renewed every 12 months. The plan has its own limits: 3 machines active at once, 2 users (10 for education and open-source projects), 25 repositories, 500 setups a month and 25 GB of Rediacc-hosted backup storage. The Startup programme is for companies under 5 years old with up to USD 5M raised: 50% off paid Professional or Business, with their full limits, for 24 months. A person reviews each application. After the 24 months the plan continues at list price, with notice of the new price before its first invoice, and it can be changed or cancelled before then."
+            "answer": "Free Professional costs nothing. It is for individuals, education, open source, non-commercial use, and organizations under 50 staff and under USD 500K revenue and funding in the last 12 months (not government). One per company: colleagues join the company's organization, while education and open-source projects apply per project. Eligibility is applied for in the account, Rediacc answers within 24 hours, and the plan is renewed every 12 months. The plan has its own limits: 3 machines active at once, 2 users (10 for education and open-source projects), 25 repositories, 500 setups a month and 25 GB of Rediacc-hosted backup storage. Some approvals start with 1 machine; the full 3 follow within 14 days. The Startup programme is for companies under 5 years old with up to USD 5M raised: 50% off paid Professional or Business, with their full limits, for 24 months. A person reviews each application. After the 24 months the plan continues at list price, with notice of the new price before its first invoice, and it can be changed or cancelled before then."
           },
           {
             "id": "billing",
@@ -1215,15 +1215,30 @@
         },
         "allPlansInclude": "Every plan includes encrypted repositories, copies of running systems in seconds, and restores from earlier points.",
         "qualify": {
-          "body": "{{price}} for individuals, education, open source, non-commercial use, and organizations under 50 staff and under USD 500K revenue and funding in the last 12 months (not government): {{machines}} machines active at once, {{users}} users ({{specialUsers}} for education and open-source projects), {{repositories}} repositories, {{setups}} setups a month, {{storage}} of Rediacc-hosted backup storage; 12 months, renewable.",
-          "cta": "Check if you qualify",
+          "cta": "Apply free",
           "short": "Free if you qualify",
-          "perCompany": "One per company: colleagues join the company's organization, while education and open-source projects apply per project. Some applications start with limited capacity that rises to the full plan within 14 days."
+          "heading": "Free Professional",
+          "lead": "For individuals, small companies, education and open source.",
+          "points": {
+            "individuals": "Individuals and non-commercial use",
+            "education": "Education and open-source projects",
+            "companies": "Companies under 50 staff and under USD 500,000 revenue plus funding in the last 12 months",
+            "limits": "{{users}} users ({{specialUsers}} for education and open source), {{machinesAtOnce}}",
+            "machinesAtOnce": "{{machines}} machines active at once"
+          },
+          "machinesTip": "Some approvals start with 1 machine; the full {{machines}} follow within 14 days.",
+          "note": "Answer within 24 hours. Renewed every 12 months."
         },
         "startup": {
-          "heading": "Startup programme",
-          "body": "Companies under 5 years old with up to USD 5M raised: 50% off Professional or Business for 24 months, then list price. A person reviews each application.",
-          "cta": "Apply"
+          "heading": "Startups: 50% off",
+          "cta": "Apply for 50% off",
+          "lead": "For young companies still raising.",
+          "points": {
+            "age": "Under 5 years old",
+            "raised": "USD 5M raised or less",
+            "discount": "50% off Professional or Business",
+            "term": "24 months, then list price"
+          }
         },
         "picker": {
           "title": "Compare two plans",
@@ -1419,7 +1434,17 @@
         },
         "payLess": {
           "heading": "Ways to pay less",
-          "accountLink": "Or apply in your account: answer within 24 hours"
+          "yearly": {
+            "heading": "Pay yearly: save {{percent}}%",
+            "lead": "For every paid plan.",
+            "points": {
+              "plans": "Professional and Business",
+              "same": "Same plan, same limits",
+              "when": "Choose yearly when you subscribe"
+            },
+            "cta": "See yearly prices"
+          },
+          "rulesLink": "Rules for free Professional and the Startup programme"
         },
         "hostedFootnote": "Rediacc-hosted = operated by Rediacc on our infrastructure. Your servers always run on yours.",
         "byoLine": "Bring your own servers, backup storage, AI key, GPU and identity provider: Rediacc never meters or charges for them.",

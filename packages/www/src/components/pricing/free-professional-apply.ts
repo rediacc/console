@@ -1,5 +1,6 @@
 /**
- * The account portal deep link that opens the free Professional application
+ * The account portal deep links that open the free Professional application and the Startup
+ * programme application. Free Professional
  * (PLAN-pricing-free-professional R2, operator decision 2026-12-17): the subscription page with
  * `apply=free-professional` and the eligibility kind the pricing context already knows, as query
  * parameters (never a hash: the portal's sign-in round trip keeps the query and drops the hash).
@@ -24,4 +25,13 @@ export function freeProfessionalApplyHref(kind?: string | null): string {
     params.set('kind', kind);
   }
   return `${ACCOUNT_PATH}subscription?${params.toString()}`;
+}
+
+/**
+ * The deep link that opens the Startup programme application (operator decision 2026-12-17): the
+ * same subscription page with `apply=startup`; the portal's application-intent helper opens the
+ * startup application after sign-in.
+ */
+export function startupApplyHref(): string {
+  return `${ACCOUNT_PATH}subscription?apply=startup`;
 }

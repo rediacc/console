@@ -2678,14 +2678,11 @@
         },
         "allPlansInclude": "Todos los planes incluyen repositorios cifrados, copias de sistemas en marcha en segundos y restauraciones desde puntos anteriores.",
         "qualify": {
-          "body": "{{price}} para particulares, educación, código abierto, uso no comercial y organizaciones con menos de 50 empleados y menos de 500 mil USD entre ingresos y financiación en los últimos 12 meses (excepto administraciones públicas): {{machines}} máquinas activas a la vez, {{users}} usuarios ({{specialUsers}} para proyectos educativos y de código abierto), {{repositories}} repositorios, {{setups}} configuraciones al mes, {{storage}} de almacenamiento de copias alojado por Rediacc; 12 meses, renovable.",
           "cta": "Comprueba si cumples los requisitos",
-          "short": "Gratis si cumples los requisitos",
-          "perCompany": "Uno por empresa: los compañeros se unen a la organización de la empresa, mientras que los proyectos educativos y de código abierto lo solicitan por proyecto. Algunas solicitudes empiezan con una capacidad limitada que sube hasta el plan completo en 14 días."
+          "short": "Gratis si cumples los requisitos"
         },
         "startup": {
           "heading": "Programa para startups",
-          "body": "Empresas de menos de 5 años que han captado hasta 5 millones de USD: 50 % de descuento en Professional o Business durante 24 meses, y después a precio de lista. Una persona revisa cada solicitud.",
           "cta": "Solicitar"
         },
         "picker": {
@@ -2881,8 +2878,7 @@
           "keepRunning": "Tus apps siguen funcionando si dejas de pagar"
         },
         "payLess": {
-          "heading": "Formas de pagar menos",
-          "accountLink": "O solicítalo en tu cuenta: respuesta en 24 horas"
+          "heading": "Formas de pagar menos"
         },
         "hostedFootnote": "Alojado por Rediacc = operado por Rediacc en nuestra infraestructura. Tus servidores siempre funcionan en la tuya.",
         "byoLine": "Aporta tus propios servidores, almacenamiento de copias, clave de IA, GPU y proveedor de identidad: Rediacc nunca los mide ni los cobra.",

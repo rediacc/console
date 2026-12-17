@@ -2671,14 +2671,11 @@
         },
         "allPlansInclude": "Igas paketis on krüpteeritud hoidlad, töötavate süsteemide koopiad sekunditega ja taastamine varasematest ajahetkedest.",
         "qualify": {
-          "body": "{{price}} eraisikutele, haridusele, avatud lähtekoodile, mitteäriliseks kasutuseks ning organisatsioonidele, kus on alla 50 töötaja ja viimase 12 kuu tulu koos rahastusega jääb alla 500K USD (v.a avalik sektor): {{machines}} korraga aktiivset masinat, {{users}} kasutajat (haridus- ja avatud lähtekoodiga projektidele {{specialUsers}}), {{repositories}} hoidlat, {{setups}} seadistust kuus, {{storage}} Rediacci majutatud varunduse salvestusruumi; 12 kuud, pikendatav.",
           "cta": "Kontrolli, kas vastad tingimustele",
-          "short": "Tingimustele vastajale tasuta",
-          "perCompany": "Üks ettevõtte kohta: kolleegid liituvad ettevõtte organisatsiooniga, haridus- ja avatud lähtekoodiga projektid aga taotlevad projektipõhiselt. Mõned taotlused algavad piiratud mahuga, mis tõuseb 14 päeva jooksul täispaketi tasemele."
+          "short": "Tingimustele vastajale tasuta"
         },
         "startup": {
           "heading": "Idufirmade programm",
-          "body": "Alla 5 aasta vanused ettevõtted, kes on kaasanud kuni 5M USD: 50% soodustus Professional või Business paketist 24 kuuks, seejärel hinnakirjajärgne hind. Iga taotluse vaatab läbi inimene.",
           "cta": "Kandideeri"
         },
         "picker": {
@@ -2874,8 +2871,7 @@
           "keepRunning": "Rakendused töötavad edasi ka siis, kui lõpetad maksmise"
         },
         "payLess": {
-          "heading": "Kuidas vähem maksta",
-          "accountLink": "Või taotle oma kontol: vastus 24 tunni jooksul"
+          "heading": "Kuidas vähem maksta"
         },
         "hostedFootnote": "Rediacci majutatud = Rediacc käitab seda meie taristul. Sinu serverid töötavad alati sinu omal.",
         "byoLine": "Kasuta oma servereid, varunduse salvestusruumi, AI-võtit, GPU-d ja identiteedipakkujat: Rediacc ei mõõda neid kunagi ega võta nende eest tasu.",

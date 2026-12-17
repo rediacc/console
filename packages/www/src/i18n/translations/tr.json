@@ -2664,14 +2664,11 @@
         },
         "allPlansInclude": "Her plan şifreli depoları, çalışan sistemlerin saniyeler içinde kopyalarını ve önceki noktalardan geri yüklemeyi içerir.",
         "qualify": {
-          "body": "Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve son 12 ayda 50'den az çalışanı ve 500 bin USD'nin altında gelir ile finansmanı olan kuruluşlar (kamu kurumları hariç) için {{price}}: aynı anda {{machines}} etkin makine, {{users}} kullanıcı (eğitim ve açık kaynak projeleri için {{specialUsers}}), {{repositories}} depo, ayda {{setups}} kurulum, Rediacc tarafından barındırılan {{storage}} yedekleme depolaması; 12 ay, yenilenebilir.",
           "cta": "Uygunluğunuzu kontrol edin",
-          "short": "Koşullar karşılanırsa ücretsiz",
-          "perCompany": "Şirket başına bir tane: iş arkadaşları şirketin kuruluşuna katılır, eğitim ve açık kaynak projeleri ise proje başına başvurur. Bazı başvurular sınırlı kapasiteyle başlar; bu kapasite 14 gün içinde planın tamamına yükselir."
+          "short": "Koşullar karşılanırsa ücretsiz"
         },
         "startup": {
           "heading": "Startup programı",
-          "body": "5 yaşından genç ve en fazla 5 milyon USD yatırım almış şirketler: Professional veya Business planında 24 ay boyunca %50 indirim, ardından liste fiyatı. Her başvuruyu bir kişi inceler.",
           "cta": "Başvurun"
         },
         "picker": {
@@ -2867,8 +2864,7 @@
           "keepRunning": "Ödemeyi bıraksanız da uygulamalar çalışır"
         },
         "payLess": {
-          "heading": "Daha az ödemenin yolları",
-          "accountLink": "Ya da hesabınızdan başvurun: 24 saat içinde yanıt"
+          "heading": "Daha az ödemenin yolları"
         },
         "hostedFootnote": "Rediacc tarafından barındırılan = Rediacc tarafından kendi altyapımızda işletilir. Sunucularınız her zaman sizin altyapınızda çalışır.",
         "byoLine": "Kendi sunucularınızı, yedekleme depolamanızı, yapay zeka anahtarınızı, GPU'nuzu ve kimlik sağlayıcınızı kullanın: Rediacc bunları asla ölçmez ve ücretlendirmez.",

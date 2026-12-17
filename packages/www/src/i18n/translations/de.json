@@ -2682,14 +2682,11 @@
         },
         "allPlansInclude": "Jeder Tarif enthält verschlüsselte Repositories, Kopien laufender Systeme in Sekunden und Wiederherstellungen von früheren Zeitpunkten.",
         "qualify": {
-          "body": "{{price}} für Einzelpersonen, Bildung, Open Source, nichtkommerzielle Nutzung sowie Organisationen mit weniger als 50 Beschäftigten und weniger als 500 Tsd. USD Umsatz plus Finanzierung in den letzten 12 Monaten (keine Behörden): {{machines}} gleichzeitig aktive Maschinen, {{users}} Benutzer ({{specialUsers}} für Bildungs- und Open-Source-Projekte), {{repositories}} Repositories, {{setups}} Setups pro Monat, {{storage}} von Rediacc gehosteter Backup-Speicher; 12 Monate, verlängerbar.",
           "cta": "Voraussetzungen prüfen",
-          "short": "Kostenlos bei Berechtigung",
-          "perCompany": "Eins pro Unternehmen: Kollegen treten der Organisation des Unternehmens bei, während Bildungs- und Open-Source-Projekte pro Projekt beantragen. Manche Anträge starten mit begrenzter Kapazität, die innerhalb von 14 Tagen auf den vollen Tarif steigt."
+          "short": "Kostenlos bei Berechtigung"
         },
         "startup": {
           "heading": "Startup-Programm",
-          "body": "Unternehmen, die jünger als 5 Jahre sind und bis zu 5 Mio. USD eingeworben haben: 50 % Rabatt auf Professional oder Business für 24 Monate, danach Listenpreis. Jede Bewerbung wird von einem Menschen geprüft.",
           "cta": "Jetzt bewerben"
         },
         "picker": {
@@ -2885,8 +2882,7 @@
           "keepRunning": "Apps laufen weiter, auch wenn Sie nicht zahlen"
         },
         "payLess": {
-          "heading": "So zahlen Sie weniger",
-          "accountLink": "Oder in Ihrem Konto beantragen: Antwort innerhalb von 24 Stunden"
+          "heading": "So zahlen Sie weniger"
         },
         "hostedFootnote": "Von Rediacc gehostet = von Rediacc auf unserer Infrastruktur betrieben. Ihre Server laufen immer auf Ihrer.",
         "byoLine": "Bringen Sie eigene Server, eigenen Backup-Speicher, KI-Schlüssel, GPU und Identitätsanbieter mit: Rediacc misst ihre Nutzung nie und berechnet nichts dafür.",

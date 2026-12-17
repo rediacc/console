@@ -2686,14 +2686,11 @@
         },
         "allPlansInclude": "Ogni piano include repository cifrati, copie dei sistemi in esecuzione in pochi secondi e ripristini da punti precedenti.",
         "qualify": {
-          "body": "{{price}} per privati, istruzione, open source, uso non commerciale e organizzazioni con meno di 50 addetti e meno di 500K USD tra ricavi e finanziamenti negli ultimi 12 mesi (enti pubblici esclusi): {{machines}} macchine attive contemporaneamente, {{users}} utenti ({{specialUsers}} per progetti di istruzione e open source), {{repositories}} repository, {{setups}} setup al mese, {{storage}} di storage di backup ospitato da Rediacc; 12 mesi, rinnovabile.",
           "cta": "Verifica se hai i requisiti",
-          "short": "Gratuito se hai i requisiti",
-          "perCompany": "Uno per azienda: i colleghi entrano nell'organizzazione dell'azienda, mentre i progetti di istruzione e open source fanno domanda per singolo progetto. Alcune candidature partono con una capacità limitata, che sale al piano completo entro 14 giorni."
+          "short": "Gratuito se hai i requisiti"
         },
         "startup": {
           "heading": "Programma Startup",
-          "body": "Aziende con meno di 5 anni e fino a 5M USD raccolti: 50% di sconto su Professional o Business per 24 mesi, poi prezzo di listino. Ogni candidatura viene esaminata da una persona.",
           "cta": "Candidati"
         },
         "picker": {
@@ -2889,8 +2886,7 @@
           "keepRunning": "Le app restano attive se smetti di pagare"
         },
         "payLess": {
-          "heading": "Come pagare meno",
-          "accountLink": "Oppure fai domanda nel tuo account: risposta entro 24 ore"
+          "heading": "Come pagare meno"
         },
         "hostedFootnote": "Ospitato da Rediacc = eseguito da Rediacc sulla nostra infrastruttura. I tuoi server girano sempre sulla tua.",
         "byoLine": "Usa i tuoi server, il tuo storage di backup, la tua chiave IA, la tua GPU e il tuo identity provider: Rediacc non li conteggia né li fa mai pagare.",
