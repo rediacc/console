@@ -95,8 +95,9 @@ try:
         W.JOIN_POLL_S = 0.2
 
         print("== 1. A DUPLICATE START WAITS FOR THE LIVE TIMER ==")
+        # The duplicate asks for 6 s, later than the holder's 3 s, so the earliest-wake rule (2026-12-17) leaves the holder's time alone: a shorter request would bring the lock forward, which this stand-in holder never re-reads.
         holder = spawn_holder(lifetime=3.0, until_in=3.0, release_lock=True)
-        rc, out, secs = run_main(0.01)
+        rc, out, secs = run_main(0.1)
         holder.wait()
         ck("rc 0", rc == 0, rc)
         ck(
@@ -129,8 +130,9 @@ try:
         print(
             "== 3. UPPER BOUND: A LINGERING HOLDER DOES NOT HOLD THE DUPLICATE PAST until + grace =="
         )
+        # 3 s requested against the holder's 1 s, so the lock keeps the holder's time (earliest wake wins).
         holder = spawn_holder(lifetime=30.0, until_in=1.0, release_lock=False)
-        rc, out, secs = run_main(0.001)
+        rc, out, secs = run_main(0.05)
         ck("rc 0", rc == 0, rc)
         ck("returned at about until + grace (>= 1.5 s, < 6 s)", 1.5 <= secs < 6.0, "%.2f s" % secs)
         ck(

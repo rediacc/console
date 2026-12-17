@@ -5,7 +5,7 @@ waits on are both stuck with no one looking. The hook's own 15-minute check-in (
 
 THE TIMER IS ONE MORE BACKGROUND TASK, one that is guaranteed to exit. Run in the background, it sleeps (WAKE_DEFAULT_MIN by default), then prints where to look and exits, and the harness's exit notification is the wake-up. The Stop hook requires one whenever it allows a stop with other background work still running (`wl_checks`, key `wake-timer`).
 
-ONE PER SESSION, enforced at the OS level and not by convention. The lock is `<tmp>/claude-worklist/wake/<me>.json`, created with O_CREAT|O_EXCL and holding the timer's pid. A second start while a live timer holds it extends that timer if its own sleep is longer, then WAITS for the live timer and exits with it, printing one JOINED line, so the OS never carries two sleeping timers for one session. It must not exit at once: the harness wakes the session on ANY background exit, so an immediate ALREADY ARMED exit woke the session early on every re-arm (operator 2026-12-11). The wait is bounded by the lock's `until` plus JOIN_GRACE_S, so a holder whose pid lingers cannot hold the duplicate forever. A lock whose pid is gone, or is not a wl_wake process, is stale and replaced.
+ONE PER SESSION, enforced at the OS level and not by convention. The lock is `<tmp>/claude-worklist/wake/<me>.json`, created with O_CREAT|O_EXCL and holding the timer's pid. A second start while a live timer holds it never postpones that timer: the earliest requested wake wins, so a shorter sleep brings the fire time forward and a longer one leaves it alone (2026-12-17: re-arming before each stop pushed the wake out by 30 minutes every time, so it never fired). The start then WAITS for the live timer and exits with it, printing one JOINED line, so the OS never carries two sleeping timers for one session. It must not exit at once: the harness wakes the session on ANY background exit, so an immediate ALREADY ARMED exit woke the session early on every re-arm (operator 2026-12-11). The wait is bounded by the lock's `until` plus JOIN_GRACE_S, so a holder whose pid lingers cannot hold the duplicate forever. A lock whose pid is gone, or is not a wl_wake process, is stale and replaced.
 
   python3 .claude/hooks/stop/wl_wake.py <me> [--minutes N] [--owed-ok '<reason>']     (always with run_in_background, and a timeout of harness_timeout_ms(N))
 
@@ -37,9 +37,11 @@ WAKE_MAX_MIN = 110
 # The harness kills a background task at its `timeout`, 30 minutes when the call passes none, which is exactly WAKE_DEFAULT_MIN: a timer armed without a timeout was killed before it fired (2026-10-04, task bsbrweq7v). So every arm passes a timeout this far above the sleep.
 TIMEOUT_MARGIN_MIN = 10
 HARNESS_MAX_MS = 7200000
-# A duplicate start waits for the live timer to exit, never past the lock's `until` plus this grace (a stuck holder), polling every JOIN_POLL_S.
+# A duplicate start waits for the live timer to exit, never past the lock's `until` plus this grace (a stuck holder), polling every JOIN_POLL_S: one second, so a joined start exits within a second of the timer and the harness sees one wake, not two a poll apart (2026-12-17: a 5 s poll left the joined start 4.3 s behind the timer).
 JOIN_GRACE_S = 90.0
-JOIN_POLL_S = 5.0
+JOIN_POLL_S = 1.0
+# The sleeper re-reads its lock's `until` this often, so a re-arm that brings the wake forward takes effect within this many seconds (2026-12-17: a 30 s tick fired a wake brought forward to +6 s at +32 s).
+WAKE_TICK_S = 5.0
 # A background task whose command runs this file is the session's timer, whatever arguments it carries.
 WAKER_RE = re.compile(r"\bwl_wake\.py\b")
 SESSION_RE = re.compile(r"^[0-9a-f]{8}$")
@@ -107,7 +109,7 @@ def acquire(me: str, minutes: float, pid: int | None = None, now: float | None =
         except FileExistsError:
             holder = read_lock(me)
             if holder is not None and is_waker_pid(holder.get("pid")):
-                return False, extend(me, holder, doc["until"])
+                return False, bring_forward(me, holder, doc["until"])
             # Stale: its process is gone or is not a timer. Replaced once; a second collision means a live start raced this one.
             path.unlink(missing_ok=True)
             continue
@@ -118,26 +120,27 @@ def acquire(me: str, minutes: float, pid: int | None = None, now: float | None =
     return False, holder or {}
 
 
-def extend(me: str, holder: dict, requested_until: float) -> dict:
-    """The lock a live timer holds, with `until` raised to `requested_until` when that is later (R20261117.5): an arm whose sleep outlasts the holder's lengthens the live timer instead of being dropped, and the sleeper re-reads `until` on each tick.
-    The read-compare-replace runs under an exclusive flock on a sidecar file and re-reads the lock inside it, so two concurrent arms cannot shorten a longer extension (review c717e55c.2).
-    The lock is rewritten in place, atomically, from the lock as it stands then; the lock as it stands is returned unchanged when its own time is later, and the holder as passed when the lock vanished meanwhile (a released lock is never recreated).
-    A rewrite that fails returns the holder with `extend_failed` set to the requested time, which `main` reports as an error (review c717e55c.3)."""
+def bring_forward(me: str, holder: dict, requested_until: float) -> dict:
+    """The lock a live timer holds, with `until` lowered to `requested_until` when that is earlier: the earliest requested wake wins, and a re-arm never postpones a live timer.
+    Measured 2026-12-17: the earlier rule (R20261117.5, raise `until` to a later request) turned an arm at 10:48Z for 11:18Z into 11:43Z at the 11:13Z re-arm and 11:48Z at the 11:18Z one, so a session that re-arms before each stop was never woken. A shorter re-arm brings the wake forward, since the sleeper re-reads `until` on each tick.
+    The read-compare-replace runs under an exclusive flock on a sidecar file and re-reads the lock inside it, so two concurrent arms cannot let a stale read overwrite an earlier time another arm wrote (review c717e55c.2).
+    The lock is rewritten in place, atomically, from the lock as it stands then; the lock as it stands is returned unchanged when its own time is earlier or equal, and the holder as passed when the lock vanished meanwhile (a released lock is never recreated).
+    A rewrite that fails returns the holder with `rearm_failed` set to the requested time, which `main` reports as an error (review c717e55c.3)."""
     path = lock_path(me)
     tmp = path.with_name(path.name + ".%d.tmp" % os.getpid())
     try:
-        # The read-modify-write runs under a flock on a sidecar file and re-reads the lock inside it, so two arms cannot both start from the old `until` and let the later write shorten the earlier one (review c717e55c.2).
+        # The read-modify-write runs under a flock on a sidecar file and re-reads the lock inside it, so two arms cannot both start from the old `until` and let the later write undo the earlier one (review c717e55c.2).
         with open(path.with_name(path.name + ".guard"), "a", encoding="utf-8") as guard:
             fcntl.flock(guard, fcntl.LOCK_EX)
             current = read_lock(me)
             if current is None:
                 # release() removed the lock after the caller's read: its timer has exited, so recreating the file would plant a dead pid, and the arm reports the failure rather than ALREADY ARMED (review 02b0dcdb.2).
-                return dict(holder, extend_failed=requested_until)
+                return dict(holder, rearm_failed=requested_until)
             try:
                 held = float(current.get("until") or 0)
             except (TypeError, ValueError):
                 held = 0.0
-            if requested_until <= held:
+            if held and held <= requested_until:
                 return current
             doc = dict(current, until=requested_until)
             tmp.write_text(json.dumps(doc), encoding="utf-8")
@@ -146,12 +149,12 @@ def extend(me: str, holder: dict, requested_until: float) -> dict:
     except OSError:
         with contextlib.suppress(OSError):
             tmp.unlink(missing_ok=True)
-        return dict(holder, extend_failed=requested_until)
+        return dict(holder, rearm_failed=requested_until)
 
 
 def join(me: str, holder: dict, limit: float | None = None) -> float:
     """Wait for the live timer `holder` to exit, so a duplicate start leaves when the timer does and not before (the harness wakes the session on any exit). Returns the epoch it stopped waiting.
-    The wait ends when the timer's pid is gone, or the lock no longer names it (released or replaced), or the lock's current `until` plus JOIN_GRACE_S has passed, or the epoch `limit` has (main passes the duplicate's own harness deadline less a 60 s margin: the harness kills a start that outlives its Bash timeout, and that exit would wake the session just as an early return does, so the duplicate leaves on its own terms, a minute before it). `until` is re-read each poll, so a later extend lengthens the wait as it lengthens the timer."""
+    The wait ends when the timer's pid is gone, or the lock no longer names it (released or replaced), or the lock's current `until` plus JOIN_GRACE_S has passed, or the epoch `limit` has (main passes the duplicate's own harness deadline less a 60 s margin: the harness kills a start that outlives its Bash timeout, and that exit would wake the session just as an early return does, so the duplicate leaves on its own terms, a minute before it). `until` is re-read each poll, so a re-arm that brings the timer forward shortens the wait with it, and every joined start ends at the same instant."""
     pid = holder.get("pid")
     until = float(holder.get("until") or 0)
     while True:
@@ -188,7 +191,7 @@ def release(me: str, pid: int | None = None) -> None:
     pid = os.getpid() if pid is None else pid
     path = lock_path(me)
     try:
-        # Under the same guard extend() holds, so a release never lands between an extend's re-read and its write.
+        # Under the same guard bring_forward() holds, so a release never lands between its re-read and its write.
         with open(path.with_name(path.name + ".guard"), "a", encoding="utf-8") as guard:
             fcntl.flock(guard, fcntl.LOCK_EX)
             holder = read_lock(me)
@@ -665,16 +668,16 @@ def main(argv) -> int:
             return OWED_RC
         print("OWED-OK recorded as %s: %s" % (what, owed_ok))
     taken, doc = acquire(me, minutes)
-    if not taken and doc.get("extend_failed"):
+    if not taken and doc.get("rearm_failed"):
         print(
-            "wl_wake.py: could not extend session %s's live timer (pid %s, fires at %s) to the requested %g min: its lock could not be rewritten."
+            "wl_wake.py: could not bring session %s's live timer (pid %s, fires at %s) forward to the requested %g min: its lock could not be rewritten."
             % (me, doc.get("pid"), _hhmm(float(doc.get("until") or 0)), minutes),
             file=sys.stderr,
         )
         return 1
     if not taken:
         print(
-            "ALREADY ARMED: session %s's timer (pid %s) fires at %s; not starting a second one, waiting for it."
+            "ALREADY ARMED: session %s's timer (pid %s) is live; this start joins it; it fires at %s, the earlier of the two times, and a re-arm never postpones it."
             % (me, doc.get("pid"), _hhmm(float(doc.get("until") or 0))),
             flush=True,
         )
@@ -689,10 +692,10 @@ def main(argv) -> int:
     print(
         "ARMED: session %s wakes at %s (%g min)." % (me, _hhmm(doc["until"]), minutes), flush=True
     )
-    # `until` is re-read from the lock on every tick, so a later ARM that lengthens the wait (extend) lengthens this sleeper too.
+    # `until` is re-read from the lock on every tick, so a later arm that brings the wake forward (bring_forward) wakes this sleeper earlier too.
     until = doc["until"]
     while time.time() < until:
-        time.sleep(min(30.0, max(0.0, until - time.time())))
+        time.sleep(min(WAKE_TICK_S, max(0.0, until - time.time())))
         held = read_lock(me)
         if held is not None and held.get("pid") == os.getpid():
             with contextlib.suppress(TypeError, ValueError):

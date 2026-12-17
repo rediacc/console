@@ -284,13 +284,14 @@ def test_wk11_main_caps_the_default_sleep_at_the_due_time_and_keeps_an_explicit_
     assert armed[-1] == float(wake.WAKE_DEFAULT_MIN)
 
 
-# ---- an honest timer (R20261117.5) ----------------------------------------------------------------
+# ---- an honest timer (R20261117.5, earliest wake wins since 2026-12-17) ---------------------------
+# R20261117.5 let a longer arm lengthen the live timer. Measured 2026-12-17: armed 30 min at 10:48Z (wakes 11:18Z), re-armed at 11:13Z and 11:18Z, and each re-arm pushed the fire time out (11:43Z, then 11:48Z), so the timer due at 11:18Z still slept at 11:44Z and a session that re-arms before each stop was never woken. The rule is now the reverse: the earliest requested wake wins.
 
 
-def test_wk12_a_longer_arm_lengthens_the_live_timer_and_a_shorter_one_changes_nothing(
+def test_wk12_a_shorter_arm_brings_the_live_timer_forward_and_a_longer_one_changes_nothing(
     monkeypatch, tmp_path
 ):
-    """A held lock until 19:21Z and an arm of 60 minutes at 19:09Z gives a lock until 20:09Z."""
+    """A held lock until 19:21Z and an arm of 5 minutes at 19:09Z gives a lock until 19:14Z; an arm of 60 minutes leaves it there."""
     wake = _wake(monkeypatch, tmp_path)
     proc, lock = _spawn_timer(tmp_path, minutes="1")
     try:
@@ -298,16 +299,16 @@ def test_wk12_a_longer_arm_lengthens_the_live_timer_and_a_shorter_one_changes_no
         now = held["start"]
         held["until"] = now + 12 * 60  # 19:21Z when now is 19:09Z
         lock.write_text(json.dumps(held), encoding="utf-8")
-        taken, doc = wake.acquire(ME, 60, now=now)
-        assert not taken
-        assert doc["until"] == now + 60 * 60
-        assert json.loads(lock.read_text(encoding="utf-8"))["until"] == now + 60 * 60
-        assert doc["pid"] == proc.pid
-        # CONTROL: an arm that ends before the holder's own time leaves the lock alone.
         taken, doc = wake.acquire(ME, 5, now=now)
         assert not taken
-        assert doc["until"] == now + 60 * 60
-        assert json.loads(lock.read_text(encoding="utf-8"))["until"] == now + 60 * 60
+        assert doc["until"] == now + 5 * 60
+        assert json.loads(lock.read_text(encoding="utf-8"))["until"] == now + 5 * 60
+        assert doc["pid"] == proc.pid
+        # CONTROL: an arm that ends after the holder's own time leaves the lock alone.
+        taken, doc = wake.acquire(ME, 60, now=now)
+        assert not taken
+        assert doc["until"] == now + 5 * 60
+        assert json.loads(lock.read_text(encoding="utf-8"))["until"] == now + 5 * 60
     finally:
         proc.kill()
         proc.communicate()
@@ -339,41 +340,43 @@ def test_a_dead_timer_with_its_time_still_ahead_is_gone_as_of_now(monkeypatch, t
     assert fired == now
 
 
-def test_extend_keeps_a_later_until_another_arm_already_wrote(monkeypatch, tmp_path):
-    """Review c717e55c.2: an arm that read the old lock must not shorten the longer extension on disk."""
+def test_bring_forward_keeps_an_earlier_until_another_arm_already_wrote(monkeypatch, tmp_path):
+    """Review c717e55c.2: an arm that read the old lock must not overwrite the earlier time on disk with its own later one."""
     wake = _wake(monkeypatch, tmp_path)
     now = time.time()
-    stale = {"pid": os.getpid(), "start": now, "until": now + 600}
-    wake.lock_path(ME).write_text(json.dumps(dict(stale, until=now + 7200)), encoding="utf-8")
-    got = wake.extend(ME, stale, now + 1800)
-    assert got["until"] == now + 7200
-    assert json.loads(wake.lock_path(ME).read_text(encoding="utf-8"))["until"] == now + 7200
-    # CONTROL: a later request than the disk still extends it.
-    assert wake.extend(ME, stale, now + 9000)["until"] == now + 9000
+    stale = {"pid": os.getpid(), "start": now, "until": now + 7200}
+    wake.lock_path(ME).write_text(json.dumps(dict(stale, until=now + 600)), encoding="utf-8")
+    got = wake.bring_forward(ME, stale, now + 1800)
+    assert got["until"] == now + 600
+    assert json.loads(wake.lock_path(ME).read_text(encoding="utf-8"))["until"] == now + 600
+    # CONTROL: an earlier request than the disk still brings it forward.
+    assert wake.bring_forward(ME, stale, now + 300)["until"] == now + 300
 
 
-def test_extend_does_not_recreate_a_lock_released_meanwhile(monkeypatch, tmp_path):
+def test_bring_forward_does_not_recreate_a_lock_released_meanwhile(monkeypatch, tmp_path):
     """Review 02b0dcdb.2: a lock removed after the arm's read stays removed; the stale holder is not written back."""
     wake = _wake(monkeypatch, tmp_path)
     now = time.time()
     holder = {"pid": os.getpid(), "start": now, "until": now + 600}
     assert not wake.lock_path(ME).exists()
-    got = wake.extend(ME, holder, now + 9000)
-    # The arm reports the failure (`extend_failed`, which `main` prints as an error) rather than ALREADY ARMED for a timer that exited.
-    assert got == dict(holder, extend_failed=now + 9000)
+    got = wake.bring_forward(ME, holder, now + 300)
+    # The arm reports the failure (`rearm_failed`, which `main` prints as an error) rather than ALREADY ARMED for a timer that exited.
+    assert got == dict(holder, rearm_failed=now + 300)
     assert not wake.lock_path(ME).exists()
-    # CONTROL: with the lock present the same request extends it.
+    # CONTROL: with the lock present the same request brings it forward.
     wake.lock_path(ME).write_text(json.dumps(holder), encoding="utf-8")
-    assert wake.extend(ME, holder, now + 9000)["until"] == now + 9000
+    assert wake.bring_forward(ME, holder, now + 300)["until"] == now + 300
 
 
-def test_extend_returns_the_lock_as_it_stands_when_its_time_is_later(monkeypatch, tmp_path):
+def test_bring_forward_returns_the_lock_as_it_stands_when_its_time_is_earlier(
+    monkeypatch, tmp_path
+):
     """Review 02b0dcdb.1: the unchanged lock returned is the on-disk one, not the caller's holder."""
     wake = _wake(monkeypatch, tmp_path)
     now = time.time()
-    disk = {"pid": os.getpid(), "start": now, "until": now + 7200, "extra": 1}
+    disk = {"pid": os.getpid(), "start": now, "until": now + 600, "extra": 1}
     wake.lock_path(ME).write_text(json.dumps(disk), encoding="utf-8")
-    assert wake.extend(ME, {"pid": os.getpid(), "until": now + 600}, now + 1800) == disk
+    assert wake.bring_forward(ME, {"pid": os.getpid(), "until": now + 7200}, now + 1800) == disk
 
 
 def test_wk14_dead_lock_names_the_fire_time_of_a_gone_timer(monkeypatch, tmp_path):
@@ -407,31 +410,36 @@ def test_wk14b_a_dead_process_with_a_future_until_reports_now_not_the_future(mon
     assert wake.dead_lock(ME, now=now) == now - 60
 
 
-def test_wk14c_extend_never_shortens_a_longer_until_written_meanwhile(monkeypatch, tmp_path):
-    """A stale holder read must not overwrite a later extension (review c717e55c.2)."""
+def test_wk14c_bring_forward_never_postpones_an_earlier_until_written_meanwhile(
+    monkeypatch, tmp_path
+):
+    """A stale holder read must not overwrite an earlier time another arm wrote (review c717e55c.2), and a later request never postpones the wake (2026-12-17)."""
     wake = _wake(monkeypatch, tmp_path)
     now = time.time()
-    wake.lock_path(ME).write_text(json.dumps({"pid": 1, "until": now + 7200}), encoding="utf-8")
-    stale = {"pid": 1, "until": now + 60}
-    doc = wake.extend(ME, stale, now + 600)
-    assert doc["until"] == now + 7200
-    assert json.loads(wake.lock_path(ME).read_text(encoding="utf-8"))["until"] == now + 7200
-    # CONTROL: a longer request still lengthens.
-    doc = wake.extend(ME, doc, now + 9000)
-    assert json.loads(wake.lock_path(ME).read_text(encoding="utf-8"))["until"] == now + 9000
+    wake.lock_path(ME).write_text(json.dumps({"pid": 1, "until": now + 600}), encoding="utf-8")
+    stale = {"pid": 1, "until": now + 7200}
+    doc = wake.bring_forward(ME, stale, now + 1800)
+    assert doc["until"] == now + 600
+    assert json.loads(wake.lock_path(ME).read_text(encoding="utf-8"))["until"] == now + 600
+    # CONTROL: an earlier request still brings it forward.
+    doc = wake.bring_forward(ME, doc, now + 60)
+    assert json.loads(wake.lock_path(ME).read_text(encoding="utf-8"))["until"] == now + 60
 
 
 def test_wk14d_a_failed_lock_rewrite_is_reported_not_swallowed(monkeypatch, tmp_path, capsys):
     """When the lock cannot be rewritten the arm exits non-zero and says so (review c717e55c.3)."""
     wake = _wake(monkeypatch, tmp_path)
     now = time.time()
-    wake.lock_path(ME).write_text(json.dumps({"pid": 1, "until": now + 60}), encoding="utf-8")
+    wake.lock_path(ME).write_text(json.dumps({"pid": 1, "until": now + 3600}), encoding="utf-8")
     monkeypatch.setattr(wake, "is_waker_pid", lambda _pid: True)
     monkeypatch.setattr(wake.os, "replace", lambda *_a: (_ for _ in ()).throw(OSError("ro")))
-    assert wake.main(["wl_wake.py", ME, "--minutes", "60"]) == 1
-    assert "could not extend" in capsys.readouterr().err
-    # CONTROL: a shorter arm needs no rewrite and still reports ALREADY ARMED rc 0.
-    assert wake.main(["wl_wake.py", ME, "--minutes", "0.1"]) == 0
+    assert wake.main(["wl_wake.py", ME, "--minutes", "0.1"]) == 1
+    assert "could not bring" in capsys.readouterr().err
+    # CONTROL: a longer arm needs no rewrite and still reports ALREADY ARMED rc 0 (the held time is already past its join grace, so the join returns at once).
+    wake.lock_path(ME).write_text(
+        json.dumps({"pid": 1, "until": now - wake.JOIN_GRACE_S - 1}), encoding="utf-8"
+    )
+    assert wake.main(["wl_wake.py", ME, "--minutes", "60"]) == 0
 
 
 def test_wk15_a_listed_timer_with_a_dead_lock_blocks_and_names_when_it_fired(wl):
