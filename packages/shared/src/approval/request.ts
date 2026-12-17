@@ -224,8 +224,7 @@ export function summaryTargets(
   entry: ContractCommand | undefined,
   step: DigestStep
 ): { machine: string | null; repo: string | null; grand: boolean } {
-  const params = readableSlots(step.params);
-  const positionals = readableSlots(step.positionals);
+  const { params, positionals } = readableStepSlots(step);
   let machine: string | null = typeof params.machine === 'string' ? params.machine : null;
   let repo: string | null = null;
   for (const parsed of repoRefsOf(entry, params, positionals)) {
@@ -244,6 +243,18 @@ function readableSlots(slots: Record<string, unknown> | undefined): Record<strin
   return Object.fromEntries(
     Object.entries(slots ?? {}).map(([k, v]) => [k, isHashedStepValue(v) ? v : readableValue(v)])
   );
+}
+
+/**
+ * The params and positionals of a wire step as the contract rules read them (`stepUpFor`, `alwaysAskReasons`,
+ * `targetsGrand`): each tagged plain value unwrapped, each hashed value kept as its one-key object, so a preview
+ * flag hidden behind a hash reads as no preview and a hashed repo slot reads as grand. Both fail closed.
+ */
+export function readableStepSlots(step: DigestStep): {
+  params: Record<string, unknown>;
+  positionals: Record<string, unknown>;
+} {
+  return { params: readableSlots(step.params), positionals: readableSlots(step.positionals) };
 }
 
 /** The parsed readable repo refs of a step: its repo-ref positionals, then its `repo` option; an unparseable one is skipped. */
