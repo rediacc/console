@@ -14,6 +14,7 @@ THE CLAIM NOTE. `wl_planconc.note_depends` and `claim_gate` are driven in proces
 
 import atexit
 import importlib
+import importlib.util
 import json
 import os
 import pathlib
@@ -871,8 +872,34 @@ def check_defect():
     return 0 if ok else 1
 
 
+def check_released_store_missing():
+    """A missing record store clears no hold; a present store without the file does (review 75724584.1)."""
+
+    spec = importlib.util.spec_from_file_location(
+        "bwb_mod", pathlib.Path(__file__).with_name("block_writer_brief.py")
+    )
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    hold_dir = BASE / "w-store-check" / "holds"
+    hold_dir.mkdir(parents=True, exist_ok=True)
+    (hold_dir / "kept.hold").write_text("{}")
+    gone_missing = mod.hold_released(BASE / "w-store-check" / "nowhere")("any")
+    gone_present = mod.hold_released(hold_dir)("released")
+    kept = mod.hold_released(hold_dir)("kept")
+    ok = gone_missing is False and gone_present is True and kept is False
+    print(
+        "%-78s %s"
+        % (
+            "h1 a missing store clears no hold; a store without the file does",
+            "ok" if ok else "*** FAIL *** %r %r %r" % (gone_missing, gone_present, kept),
+        )
+    )
+    return 0 if ok else 1
+
+
 def main():
     fails = check_cases()
+    fails += check_released_store_missing()
     fails += check_land_after_note()
     fails += check_stale_note_overridden()
     fails += check_claim_note()

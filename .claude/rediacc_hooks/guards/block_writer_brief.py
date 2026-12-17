@@ -376,6 +376,9 @@ def hold_released(store):
         if store is None:
             return False
         try:
+            # A missing store proves nothing about one hold: only a store that is there and lacks the file does (review 75724584.1).
+            if not pathlib.Path(store).is_dir():
+                return False
             return not (pathlib.Path(store) / (lease_id + ".hold")).exists()
         except OSError:
             return False
