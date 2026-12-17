@@ -240,6 +240,20 @@ def test_live_control_the_concurrency_wait_keeps_its_own_profile():
     assert not CK.wait_keeps(STD.CONC_WAIT, "ready-unstaffed", False, False, False)
 
 
+def test_the_concurrency_wait_keeps_ready_unstaffed_while_a_live_target_is_owed():
+    """Operator order ASKED:2026-12-17T13:26Z: a lead whose items are all leased or queued still staffs a live target whose startable boxes (its hand drills among them) have no runner, so the concurrency wait keeps `ready-unstaffed` while its order names a target. Red when `wait_keeps` ignores `targets_owed`."""
+    assert CK.wait_keeps(STD.CONC_WAIT, "ready-unstaffed", False, False, False, True)
+
+
+def test_control_targets_owed_keeps_only_ready_unstaffed_and_only_in_the_concurrency_wait():
+    # Control: an owed target widens nothing else, and the landing tree, which starts nothing, still parks the order.
+    assert not CK.wait_keeps(STD.CONC_WAIT, "writers-now-due", False, False, False, True)
+    assert CK.wait_keeps(
+        STD.LANDING_TREE, "ready-unstaffed", False, False, False, True
+    ) == CK.stand_down_keeps(STD.LANDING_TREE, "ready-unstaffed", False, False)
+    assert not CK.wait_keeps(STD.LANDING_TREE, "ready-unstaffed", False, False, False, True)
+
+
 class _Queue:
     def common_dir(self, _root):
         return "/nonexistent-common"
@@ -326,7 +340,12 @@ def test_the_stop_path_passes_the_wait_and_names_a_predicate_failure():
     src = (wlfix.STOP_DIR / "wl_checks.py").read_text(encoding="utf-8")
     assert 'background_wait=bool(ns.get("_in_bg_wait"))' in src
     assert 'note_read_failure("bg-wait", exc)' in src
-    assert "wait_keeps(_profile, v[0], v[1], _compaction_due, _in_bg_wait)" in src
+    flat = " ".join(src.split())
+    assert (
+        'wait_keeps( _profile, v[0], v[1], _compaction_due, _in_bg_wait, ns.get("_ru_targets_owed", False), )'
+        in flat
+    )
+    assert 'ns["_ru_targets_owed"] = bool(_ru["targets"])' in src
 
 
 # ---- a crash in a wait decision is named, never read as "not waiting" ------------------------

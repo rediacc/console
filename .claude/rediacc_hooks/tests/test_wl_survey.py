@@ -295,16 +295,22 @@ def _target_model(root, **kw):
     return _compile(root, **kw), sigs
 
 
-def test_a_bench_box_with_an_rdc_accept_is_a_hand_drill_and_raises_no_bench_demand(root):
-    """The proof cycle collects only `Accept: live-proof <target> <check>` lines, on every target: a bench box run by an `rdc` verb is the lead's hand drill, names bench in its row, and leaves the bench runner's queue (worklist #e9703eb7)."""
-    before = _compile(root).targets["bench"]["startable"]
+def test_a_bench_box_with_an_rdc_accept_is_a_hand_drill_that_raises_the_bench_demand(root):
+    """The proof cycle collects only `Accept: live-proof <target> <check>` lines, on every target: a bench box run by an `rdc` verb is a hand drill, names bench in its row, and leaves the bench queue (worklist #e9703eb7). It still raises the bench demand (operator order ASKED:2026-12-17T13:26Z): a per-target runner works the `### HAND-DRILL` list, so the compiled `## Staffing` cell counts it and the hook reads the count back; red when `_targets` counts no hand drill."""
+    before = _compile(root).targets["bench"]
     model, sigs = _target_model(root)
     row = _row(model, "B1", sigs)
     assert (row.cls, row.target) == ("HAND-DRILL", ""), row
     assert "run by hand on bench" in row.evidence
     assert sigs["B1"] not in {s for _o, _p, s in model.targets["bench"]["queue"]}
-    assert model.targets["bench"]["startable"] == before
+    assert model.targets["bench"]["startable"] == before["startable"] + 1
+    assert model.targets["bench"]["drill"] == before["drill"] + 1
     text = S.render(model)
+    drills: dict = {}
+    assert WN.staffing_table(text, drills)["bench"] == model.targets["bench"]["startable"]
+    assert drills["bench"] == model.targets["bench"]["drill"]
+    order = S.staffing_order(model, me8="d778be9d")
+    assert WN.DRILL_BRIEF % (model.targets["bench"]["drill"], "bench") in order
     rows = WN.survey_rows(text)
     assert rows[sigs["B1"]][0] == "HAND-DRILL"
     assert WN.target_counts({sigs["B1"]: rows[sigs["B1"]]}, set()) == {

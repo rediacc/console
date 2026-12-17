@@ -678,8 +678,8 @@ LIVE_SURVEY = """# survey
 | f2f2f2f2 | V2 [live] vm after vm:check | LIVE-VM | verified-vmcheck | x |
 | f7f7f7f7 | V3 [live] vm after push | LIVE-VM | pushed-head | x |
 | f9f9f9f9 | V4 [vm] the changed suites, owed to the vm:check receipt | VMCHECK-SUITE | none | x |
-| fafafafa | V5 [ops] machine setup on an ops VM by hand | HAND-DRILL (on vm) | none | x |
-| fbfbfbfb | B2 [bench] license renew on bench by an rdc verb | HAND-DRILL (on bench) | bench-deploy | x |
+| fafafafa | V5 [ops] machine setup on an ops VM by hand | HAND-DRILL (on vm) | pushed-head | x |
+| fbfbfbfb | B2 [bench] license renew on bench by an rdc verb | HAND-DRILL (on bench) | pushed-head | x |
 | f3f3f3f3 | B1 [live] bench | LIVE-BENCH | bench-deploy | x |
 | f4f4f4f4 | H1 [live] hostinger | LIVE-HOSTINGER | verified-vmcheck | x |
 | f5f5f5f5 | H2 [live] hostinger after push | LIVE-HOSTINGER | pushed-head | x |
@@ -763,6 +763,90 @@ class Mutant:
         setattr(W, self.name, self.saved)
 
 
+# THE HAND DRILLS ARE STAFFED (operator order ASKED:2026-12-17T13:26Z): two startable HAND-DRILL bench boxes and one unstartable (pushed-head) one, with no LIVE box of any target. Before the fix the hook stayed silent here, so an idle lead stopped with every hand drill untouched.
+DRILL_SURVEY = """# survey
+
+## 1. Plan tables
+
+| sig8 | box | group | needs | evidence |
+|---|---|---|---|---|
+| a1a1a1a1 | A1 [writer] first | CODE | none | x |
+| d3d3d3d3 | B3 [bench] license renew on bench by an rdc verb | HAND-DRILL (on bench) | none | x |
+| d4d4d4d4 | B4 [bench] drill script on bench | HAND-DRILL (on bench) | bench-deploy | x |
+| d5d5d5d5 | H3 [hostinger] curl after push | HAND-DRILL (on hostinger) | pushed-head | x |
+
+## 4. CODE boxes clustered by shared files
+
+### Startable now
+
+- **CL-A (sonnet)**: plan-a A1 a1a1a1a1. Files: a.py.
+
+## 5. LIVE run order per target
+"""
+
+
+def drill_cases(tmp):
+    got = live_cap(tmp, text=DRILL_SURVEY)
+    check(
+        "startable HAND-DRILL bench boxes raise the bench demand; a pushed-head drill raises none",
+        by_target(got),
+        {
+            "bench": (2, "unstaffed"),
+            "hostinger": (0, "unstaffed"),
+            "vm": (0, "unstaffed"),
+            "prod": (0, "unstaffed"),
+        },
+    )
+    check(
+        "ready-unstaffed names bench for its hand drills",
+        wl_checks.ready_unstaffed(dict(got, live=2))["targets"],
+        ["bench"],
+    )
+    order = W.staffing_order(got, ME[:8])
+    check(
+        "the staffing order briefs bench from the HAND-DRILL list and says a failure continues",
+        [
+            "  - bench: 2 startable box(es); " + W.PROOF_CYCLE_CMD % (ME[:8], "bench") in order,
+            W.DRILL_BRIEF % (2, "bench") in order,
+            "continues with the next box" in order,
+        ],
+        [True, True, True],
+    )
+    check(
+        "a ticked hand drill is not startable",
+        by_target(live_cap(tmp, text=DRILL_SURVEY, done=("d3d3d3d3",)))["bench"],
+        (1, "unstaffed"),
+    )
+    # Controls: a runner item, or a hold with an `until:` clause, settles the target; the order is then empty.
+    for label, item in (
+        ("a runner:bench item", runner("bench", "21", 5, state=" ")),
+        ("a runner-hold:bench item", runner("bench", "22", 5, hold="the bench Workers redeploy")),
+    ):
+        facts = live_cap(tmp, items=(item,), text=DRILL_SURVEY)
+        check(
+            "control: %s silences the hand-drill demand" % label,
+            (wl_checks.ready_unstaffed(dict(facts, live=2))["targets"], W.staffing_order(facts)),
+            ([], ""),
+        )
+    # The compiled `## Staffing` cell carries the drill count, and the hook reads it back.
+    table = (
+        "# survey\n\n## Staffing\n\n| target | startable | runner item or hold reason |\n|---|---|---|\n"
+        "| bench | 3 of 4 (none 3; %s) | unstaffed |\n| vm | 0 of 0 (none startable) | unstaffed |\n"
+        % (W.DRILL_CELL % 2)
+    )
+    drills: dict = {}
+    check(
+        "the Staffing cell's hand-drill count is read back",
+        (W.staffing_table(table, drills), drills),
+        ({"bench": 3, "vm": 0}, {"bench": 2}),
+    )
+    check(
+        "control: drill_counts reads only HAND-DRILL rows, by their (on <target>)",
+        W.drill_counts(LIVE_SURVEY, set()),
+        dict.fromkeys(W.LIVE_TARGETS, 0),
+    )
+
+
 def staffing_cases(tmp):
     got = live_cap(tmp)
     check(
@@ -785,7 +869,7 @@ def staffing_cases(tmp):
         [("VMCHECK-SUITE", True), ("HAND-DRILL", True), ("HAND-DRILL", True)],
     )
     check(
-        "a VMCHECK-SUITE or HAND-DRILL row raises no runner demand, a bench hand drill included",
+        "target_counts reads no VMCHECK-SUITE or HAND-DRILL row (drill_counts reads the hand drills)",
         W.target_counts({s: rows[s] for s in ("f9f9f9f9", "fafafafa", "fbfbfbfb")}, set()),
         {t: {} for t in W.LIVE_TARGETS},
     )
@@ -1738,6 +1822,7 @@ def main():
         settled_ready_cases,
         staffing_source_cases,
         staffing_cases,
+        drill_cases,
         held_cases,
         live_segment_cases,
         shared_sig_cases,

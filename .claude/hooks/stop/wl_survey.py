@@ -20,7 +20,7 @@ THE RULE ORDER, first match wins, and the rule's name is in each row's evidence:
 
 Boxes are keyed on (plan, sig): the `LP-<target> [live]` receipts share one sig across plans.
 
-THE ACCEPT ROUTE (worklist #e1ff7b2e). A runner is staffed for a LIVE target only to have the proof cycle record its boxes, and the cycle's collector (`proof_cycle.collect_boxes`) takes only an `Accept: live-proof <target> <check>` line; `vm` is the lane that writes the vm:check receipt, not a recorder target. So every row a rule or a judge classes LIVE-<target> is routed by its Accept lines (`accept_route`, first match wins): a `live-proof <target> <check>` accept moves it to that target, and for a recorder target (bench, hostinger) only when `wl_boxready.cycle_accept`, the rule `collect_boxes` itself calls, takes the box (the sub-line form, the target in the plan's `Live-Proof:`, the plan's Owns reaching the check's surfaces); otherwise the row is a HAND-DRILL whose evidence names the refusal. An `enterprise proof ... --bench` accept is a HAND-DRILL on bench: no live-proof check records it (worklist #4a985ab0, where the survey counted 10 startable bench boxes and the cycle collected 3). A row of any LIVE class with neither becomes VMCHECK-SUITE when an accept runs `npm run vm:check` or its `Local-route:` names the `vm-check` runner: it is owed to the VERIFIED receipt the cycle's vm lane writes, the receipt the `verified-vmcheck` need reads, and the lead ticks it from that receipt. Any other LIVE row (an `rdc` verb, a drill script, a curl, an e2e suite, no accept at all) becomes HAND-DRILL, which the lead runs by hand on the target the row names (`HAND-DRILL (on <target>)` in its group cell, `(on <target>)` in the HAND-DRILL list, `run by hand on <target>` in its evidence; `Row.drill_on`). Neither class has a target, so neither enters a target's queue; a free VMCHECK-SUITE box still adds to the `vm` startable count (operator ruling ASKED:2026-12-17T05:50Z), since the vm lane's run writes the receipt that settles it, and a HAND-DRILL raises no runner demand. Bench, hostinger and prod rows route the same way as VM rows: the cycle collects none of them without a live-proof accept either. The row's rule is unchanged and its evidence ends with the route. Both classes are still owed a live run, so an open box of either is an "open live box" for rules 5 and 6 (LIVE_RUN_CLASSES).
+THE ACCEPT ROUTE (worklist #e1ff7b2e). A runner is staffed for a LIVE target only to have the proof cycle record its boxes, and the cycle's collector (`proof_cycle.collect_boxes`) takes only an `Accept: live-proof <target> <check>` line; `vm` is the lane that writes the vm:check receipt, not a recorder target. So every row a rule or a judge classes LIVE-<target> is routed by its Accept lines (`accept_route`, first match wins): a `live-proof <target> <check>` accept moves it to that target, and for a recorder target (bench, hostinger) only when `wl_boxready.cycle_accept`, the rule `collect_boxes` itself calls, takes the box (the sub-line form, the target in the plan's `Live-Proof:`, the plan's Owns reaching the check's surfaces); otherwise the row is a HAND-DRILL whose evidence names the refusal. An `enterprise proof ... --bench` accept is a HAND-DRILL on bench: no live-proof check records it (worklist #4a985ab0, where the survey counted 10 startable bench boxes and the cycle collected 3). A row of any LIVE class with neither becomes VMCHECK-SUITE when an accept runs `npm run vm:check` or its `Local-route:` names the `vm-check` runner: it is owed to the VERIFIED receipt the cycle's vm lane writes, the receipt the `verified-vmcheck` need reads, and the lead ticks it from that receipt. Any other LIVE row (an `rdc` verb, a drill script, a curl, an e2e suite, no accept at all) becomes HAND-DRILL, which the lead runs by hand on the target the row names (`HAND-DRILL (on <target>)` in its group cell, `(on <target>)` in the HAND-DRILL list, `run by hand on <target>` in its evidence; `Row.drill_on`). Neither class has a target, so neither enters a target's queue; a free VMCHECK-SUITE box still adds to the `vm` startable count (operator ruling ASKED:2026-12-17T05:50Z), since the vm lane's run writes the receipt that settles it, and a free HAND-DRILL box adds to the startable count of the target it names (operator order ASKED:2026-12-17T13:26Z), shown as `<n> run by hand` in its `## Staffing` cell, since a per-target runner works the `### HAND-DRILL` list. Bench, hostinger and prod rows route the same way as VM rows: the cycle collects none of them without a live-proof accept either. The row's rule is unchanged and its evidence ends with the route. Both classes are still owed a live run, so an open box of either is an "open live box" for rules 5 and 6 (LIVE_RUN_CLASSES).
 
 THE ELEVEN-GROUP CELL. `wl_writersnow.survey_rows` reads a section 1 row by the first token of its group cell, and only the eleven survey groups (`wl_writersnow.SURVEY_GROUPS`, the eleven groups of /writers-now, VMCHECK-SUITE and HAND-DRILL among them) are tokens. A class outside them is therefore written behind its group, `CODE (CODE-START)`, `CODE (HELD)`, `PRESENT (IN-LEASE)`, `PRESENT (LANDED-UNTICKED local)`: a held box reads as CODE (what `held_clusters` needs to call it a cluster's own box), and a leased or landed box reads as PRESENT, the lead's group, so `missed_ready` never offers written work to a new writer. An unjudged UNSURE row names no group.
 
@@ -1493,15 +1493,23 @@ def _targets(rows, items, session, now, live_ids, resolve=None) -> dict[str, dic
             if not r.blockers and W.startable_for("vm", r.needs, None):
                 needs[r.needs] = needs.get(r.needs, 0) + 1
                 owed.append((r.plan, r.sig))
+        # A free HAND-DRILL box of the target is startable live work too (operator order ASKED:2026-12-17T13:26Z): a per-target runner works the survey's `### HAND-DRILL` list for it, records evidence per box and continues past a failed one, so it raises the target's demand like a LIVE box. It stays out of the LIVE queue, listed under its own heading.
+        drills = [r for r in rows if r.cls == HAND_DRILL and r.drill_on == target]
+        drill = 0
+        for r in drills:
+            if _free(r):
+                needs[r.needs] = needs.get(r.needs, 0) + 1
+                drill += 1
         # Production is counted like every other live target (operator ruling ASKED:2026-12-17T05:50Z, after ASKED:2026-12-08T05:52Z allowed every target): no held-by-default state.
         state, note = status.get(target, ("unstaffed", ""))
         out[target] = {
-            "total": len(mine) + len(suite),
+            "total": len(mine) + len(suite) + len(drills),
             "startable": sum(needs.values()),
             "needs": dict(sorted(needs.items())),
             "vmcheck": len(owed),
             # The free VMCHECK-SUITE boxes the vm count holds, named in the LIVE-VM brief as the vm:check run that settles them (review 454f1002.3): a lane staffed for a count names every box of it.
             "vmcheck_boxes": owed,
+            "drill": drill,
             "state": state,
             "note": note,
             "queue": [(o, r.plan, r.sig) for o, r in sorted(queue, key=lambda q: q[0])],
@@ -1913,6 +1921,7 @@ def staffing_cap(model: Model, round_id=None, survey=None, me8=None, mem_gb=None
                 "target": t,
                 "startable": model.targets[t]["startable"],
                 "needs": {},
+                "drill": model.targets[t].get("drill", 0),
                 "state": model.targets[t]["state"],
                 "note": model.targets[t]["note"],
             }
@@ -1987,6 +1996,8 @@ def render(model: Model, armed_dir: str | None = None) -> str:
         needs = ", ".join("%s %d" % kv for kv in t["needs"].items()) or "none startable"
         if t.get("vmcheck"):
             needs += "; %d owed to the vm:check receipt" % t["vmcheck"]
+        if t.get("drill"):
+            needs += "; " + W.DRILL_CELL % t["drill"]
         state = t["state"] if not t["note"] else "%s: %s" % (t["state"], t["note"])
         add(
             "| %s | %d of %d (%s) | %s |"

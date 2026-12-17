@@ -850,8 +850,19 @@ TARGET_GROUP = {
     "prod": "LIVE-PROD",
 }
 GROUP_TARGET = {g: t for t, g in TARGET_GROUP.items()}
-# The two groups a live box of any target takes when no runner can collect it (`wl_survey`, THE ACCEPT ROUTE, worklist #e1ff7b2e): VMCHECK-SUITE is owed to the vm:check receipt the proof cycle's vm lane writes, HAND-DRILL is run by the lead by hand. Neither is in GROUP_TARGET, so this section 1 fallback raises no runner demand for them; the compiled `## Staffing` table, which the hook reads first, counts the free VMCHECK-SUITE boxes under vm (operator ruling ASKED:2026-12-17T05:50Z, `wl_survey._targets`).
+# The two groups a live box of any target takes when the proof cycle cannot collect it (`wl_survey`, THE ACCEPT ROUTE, worklist #e1ff7b2e): VMCHECK-SUITE is owed to the vm:check receipt the proof cycle's vm lane writes, HAND-DRILL is run by hand on the target its group cell names (`HAND-DRILL (on bench)`). Neither is in GROUP_TARGET, so `target_counts` reads neither; the compiled `## Staffing` table, which the hook reads first, counts the free VMCHECK-SUITE boxes under vm (operator ruling ASKED:2026-12-17T05:50Z, `wl_survey._targets`).
 OFF_RUNNER_GROUPS = ("VMCHECK-SUITE", "HAND-DRILL")
+# THE HAND DRILLS ARE STAFFED (operator order ASKED:2026-12-17T13:26Z: "You're idle and wait for stop hook most of the time ... remind you to go for it when you're idle and when there is open items to go manually. Remember, if there is a failure it must try to continue since others may not have that as blocker."). A startable HAND-DRILL box raises its target's demand like a LIVE box: `drill_counts` reads it from section 1 by the `(on <target>)` behind the token, the compiled `## Staffing` cell carries it as DRILL_CELL, and `staffing_order` names the survey's `### HAND-DRILL` list as the runner's brief. A `runner:<target>` or `runner-hold:<target>` item settles it the same way. Before this, 289 HAND-DRILL boxes raised no demand and an idle lead waiting on writers stopped with all of them untouched.
+DRILL_ON_RE = re.compile(r"^\s*HAND-DRILL\s*\(on\s+([a-z]+)\)")
+# The `## Staffing` cell fragment of a target's startable hand drills, written by `wl_survey.render` and read back by `staffing_table`.
+DRILL_CELL = "%d run by hand"
+DRILL_CELL_RE = re.compile(r"(\d+) run by hand")
+# The line `staffing_order` and `staff_fields` print under a target with startable hand drills.
+DRILL_BRIEF = (
+    "    %d of them run by hand: brief from the survey's `### HAND-DRILL` list, the rows `(on %s)`; "
+    "the runner records evidence per box (--box-note, the TICK line), never ticks or commits, and "
+    "on a failure records it and continues with the next box"
+)
 # The other spellings a `## Staffing` table's first cell may use.
 TARGET_ALIASES = {
     "bench": "bench",
@@ -986,6 +997,27 @@ def survey_rows(text) -> dict[str, tuple[str, str]]:
     return out
 
 
+def drill_counts(text, done, vm_verified=None) -> dict[str, int]:
+    """{target: count} of the startable HAND-DRILL boxes of the survey's section 1 (the whole text when it has no `## 1.` heading), each read by the `(on <target>)` behind its group token and its needs cell, the ticked `done` sigs left out; startable by `startable_for` as a LIVE box of that target is. The first row of a sig wins, as in `survey_rows`."""
+    body = _section(text, SECTION1_RE)
+    if body is None:
+        body = text or ""
+    out = dict.fromkeys(LIVE_TARGETS, 0)
+    seen: set[str] = set()
+    for sig, group_cell, needs_cell in ROW_RE.findall(body):
+        if sig in seen or not GROUP_TOKEN_RE.match(group_cell):
+            continue
+        seen.add(sig)
+        m = DRILL_ON_RE.match(group_cell)
+        if not m or sig in done:
+            continue
+        target = TARGET_ALIASES.get(m.group(1))
+        n = NEEDS_TOKEN_RE.match(needs_cell)
+        if target and startable_for(target, n.group(1) if n else "", vm_verified):
+            out[target] += 1
+    return out
+
+
 def startable_for(target, needs, vm_verified) -> bool:
     """Whether a box of `target` whose `Needs:` is `needs` can start now: `none` for every target; `bench-deploy` for bench, whose runner deploys first; `verified-vmcheck` for vm, whose runner runs vm:check first, and for the others once `vm_verified()` answers that a VERIFIED vm:check receipt covers HEAD; `pushed-head` (and an unreadable value) never."""
     if needs == "none":
@@ -1016,8 +1048,8 @@ def target_counts(rows, done, vm_verified=None) -> dict[str, dict[str, int]]:
     return out
 
 
-def staffing_table(text) -> dict[str, int] | None:
-    """{target: startable} of the survey's `## Staffing` table (`target | startable | runner item or hold reason`), or None without the section. Only the startable counts are read: whether a target is staffed or held is always derived from the worklist items, never from a survey that may have copied it forward."""
+def staffing_table(text, drills=None) -> dict[str, int] | None:
+    """{target: startable} of the survey's `## Staffing` table (`target | startable | runner item or hold reason`), or None without the section. Only the startable counts are read: whether a target is staffed or held is always derived from the worklist items, never from a survey that may have copied it forward. `drills`, a dict, takes {target: the DRILL_CELL count} of each row that carries one."""
     body = _section(text, STAFFING_HEAD_RE)
     if body is None:
         return None
@@ -1031,6 +1063,9 @@ def staffing_table(text) -> dict[str, int] | None:
         num = re.match(r"\d+", cells[1])
         if target and num:
             out[target] = int(num.group(0))
+            drill = DRILL_CELL_RE.search(cells[1])
+            if drill and drills is not None:
+                drills[target] = int(drill.group(1))
     return out
 
 
@@ -1377,22 +1412,33 @@ def runner_status(items, session, now, live_ids=(), resolve=None) -> dict[str, t
 def live_targets(
     text, done, items, session, now, live_ids=(), vm_verified=None, resolve=None, status=None
 ) -> list[dict]:
-    """One row per live target, in LIVE_TARGETS order: `target`, `startable` (the `## Staffing` table's count when the survey has one, else the section 1 rows counted by `target_counts`), `needs` (the per-value counts, {} when the table decided), `state` (`staffed`, `held`, `released` or `unstaffed`, production like every other target) and `note`. `resolve` is `runner_status`'s clause reader; `status` is `runner_status`'s answer when the caller already holds it for the same items, session, clock, live ids and resolver (`capacity` reads it once for both uses), None to read it here."""
-    table = staffing_table(text)
+    """One row per live target, in LIVE_TARGETS order: `target`, `startable` (the `## Staffing` table's count when the survey has one, else the section 1 rows counted by `target_counts` plus the startable hand drills `drill_counts` reads), `needs` (the per-value counts of the LIVE rows, {} when the table decided), `drill` (the startable HAND-DRILL boxes among `startable`), `state` (`staffed`, `held`, `released` or `unstaffed`, production like every other target) and `note`. `resolve` is `runner_status`'s clause reader; `status` is `runner_status`'s answer when the caller already holds it for the same items, session, clock, live ids and resolver (`capacity` reads it once for both uses), None to read it here."""
+    drills: dict[str, int] = {}
+    table = staffing_table(text, drills)
     counts = target_counts(survey_rows(text), done, vm_verified) if table is None else None
+    if table is None:
+        drills = drill_counts(text, done, vm_verified)
     if status is None:
         status = runner_status(items, session, now, live_ids, resolve=resolve)
     out = []
     for target in LIVE_TARGETS:
+        drill = drills.get(target, 0)
         if counts is None:
             needs: dict[str, int] = {}
             startable = (table or {}).get(target, 0)
         else:
             needs = counts[target]
-            startable = sum(needs.values())
+            startable = sum(needs.values()) + drill
         state, note = status.get(target, ("unstaffed", ""))
         out.append(
-            {"target": target, "startable": startable, "needs": needs, "state": state, "note": note}
+            {
+                "target": target,
+                "startable": startable,
+                "needs": needs,
+                "drill": drill,
+                "state": state,
+                "note": note,
+            }
         )
     return out
 
@@ -2593,6 +2639,8 @@ def staff_fields(cap, me8) -> dict:
                 TARGET_GROUP[t["target"]],
             )
         )
+        if t.get("drill"):
+            rows.append(DRILL_BRIEF % (t["drill"], t["target"]))
     others = [
         "%s %s (%d startable%s)"
         % (t["target"], t["state"], t["startable"], ", %s" % t["note"] if t["note"] else "")
@@ -2909,7 +2957,7 @@ def staffing_order(cap, me8=None) -> str:
 
     `cap` is `capacity`'s facts, or any dict with `free` (cluster dicts: `id`, `sigs`, `head`, optional `files`), `targets` (`live_targets` rows) and optionally `round`, `survey`, `mem_room`, `mem_gb` and `who`. `me8` is the session prefix the printed commands carry (None: `cap["who"]`, else `<me>`).
 
-    Returns "" when nothing is owed: no free cluster the memory room admits and no unstaffed target (`staffing_subject` is then empty). Otherwise one block with no trailing newline: a head line counting both; per cluster its id, sigs and head, a `files:` line and the lease command; per unstaffed target its startable count and the proof-cycle command, and for a released hold its note and the ready `worklist.py --tick` line; then the two exits per target, a `runner:<target>` item or a `runner-hold:<target> until:<clause>[,<clause>] -- <reason>` item.
+    Returns "" when nothing is owed: no free cluster the memory room admits and no unstaffed target (`staffing_subject` is then empty). Otherwise one block with no trailing newline: a head line counting both; per cluster its id, sigs and head, a `files:` line and the lease command; per unstaffed target its startable count and the proof-cycle command, DRILL_BRIEF when hand drills are among them, and for a released hold its note and the ready `worklist.py --tick` line; then the two exits per target, a `runner:<target>` item or a `runner-hold:<target> until:<clause>[,<clause>] -- <reason>` item.
     """
     cap = cap or {}
     who = me8 or cap.get("who") or "<me>"
@@ -2963,6 +3011,8 @@ def staffing_order(cap, me8=None) -> str:
                 PROOF_CYCLE_CMD % (who, t["target"]),
             )
         )
+        if t.get("drill"):
+            out.append(DRILL_BRIEF % (t["drill"], t["target"]))
         got = RELEASED_NOTE_RE.match(t.get("note") or "") if t["state"] == "released" else None
         if got:
             out.append("    %s" % t["note"])

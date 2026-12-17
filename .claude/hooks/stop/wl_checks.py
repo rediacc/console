@@ -5381,11 +5381,15 @@ def stand_down_keeps(profile, key, always, compaction_due):
     return wl_standdown.keeps(profile, key, always, compaction_due)
 
 
-def wait_keeps(profile, key, always, compaction_due, background_wait):
-    """True when violation `key` still blocks on a stood-down stop: `stand_down_keeps`, widened for the background wait (`wl_roster.background_wait`) to its own check-in (`bg-report`) and to the whole FLOOR (wl_floor), so ready work with no writer and an unshaped cluster block there as at every effort level.
+def wait_keeps(profile, key, always, compaction_due, background_wait, targets_owed=False):
+    """True when violation `key` still blocks on a stood-down stop: `stand_down_keeps`, widened for the background wait (`wl_roster.background_wait`) to its own check-in (`bg-report`) and to the whole FLOOR (wl_floor), so ready work with no writer and an unshaped cluster block there as at every effort level. Under the concurrency wait, `ready-unstaffed` also blocks while `targets_owed` says its order names a live target: a queued item held behind a plan's mutex says nothing about a target whose startable boxes (its hand drills among them) no runner works, and a runner edits no tracked file, so no mutex holds it.
+
+    Why (operator order ASKED:2026-12-17T13:26Z): "You're idle and wait for stop hook most of the time ... remind you to go for it when you're idle and when there is open items to go manually." A lead whose every item was leased or queued stopped while hundreds of hand-drill boxes sat with no runner.
 
     Why: on 2026-12-11T09:05Z the background wait of session d778be9d parked `ready-unstaffed` and four `cl-shape:` keys under the CONC_WAIT profile, which keeps CORE but not the FLOOR, while N_BG_WAIT told the lead those still blocked."""
     if background_wait and (key == "bg-report" or wl_floor.floored(key, compaction_due)):
+        return True
+    if targets_owed and key == "ready-unstaffed" and profile is wl_standdown.CONC_WAIT:
         return True
     return stand_down_keeps(profile, key, always, compaction_due)
 
@@ -9448,6 +9452,8 @@ def _stop_store_freshness(ns):
         if (_ru["targets"] or _ru["clusters"] or _ru["lanes"]) and not wl_effort.paused(
             getattr(_ru_cfg, "effort", None), (getattr(_ru_cfg, "notes", None) or {}).get("effort")
         ):
+            # The verdict segment keeps this key under the concurrency wait while it names a live target (`wait_keeps`).
+            ns["_ru_targets_owed"] = bool(_ru["targets"])
             vadd(
                 "ready-unstaffed",
                 False,
@@ -9941,7 +9947,14 @@ def _stop_verdict(ns):
 
         def _keeps(v):
             # The background wait keeps the pure wait's own check-in (bg-report), how a hung job gets noticed, and the FLOOR.
-            return wait_keeps(_profile, v[0], v[1], _compaction_due, _in_bg_wait)
+            return wait_keeps(
+                _profile,
+                v[0],
+                v[1],
+                _compaction_due,
+                _in_bg_wait,
+                ns.get("_ru_targets_owed", False),
+            )
 
         _dropped = sorted({v[0] for v in violations if not _keeps(v)})
         violations = [v for v in violations if _keeps(v)]
