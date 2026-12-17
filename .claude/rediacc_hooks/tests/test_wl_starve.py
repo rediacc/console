@@ -164,6 +164,16 @@ def test_control_a_dead_worker_on_the_item_does_not_count(tmp_path) -> None:
     assert "its lease names gone0001, not live" in got["text"]
 
 
+def test_a_hold_on_an_operator_deferral_with_a_default_is_moving(tmp_path) -> None:
+    """Worklist #b7c061b9: a deferral carrying a DEFAULT executes when its window closes, so a hold on it is not starving; a deferral without one still starves."""
+    deferral = dict(waited(state="?"), text="close it? DEFAULT: write it now WHY: operator call")
+    assert run(tmp_path, [hold_item("h1", "bench", 540), deferral])["starved"] == []
+    bare = dict(waited(state="?"), text="close it?")
+    assert [h["id"] for h in run(tmp_path, [hold_item("h1", "bench", 540), bare])["starved"]] == [
+        "h1"
+    ]
+
+
 def test_control_a_hold_under_an_hour_is_silent(tmp_path) -> None:
     items = [hold_item("h1", "bench", 30), waited()]
     assert run(tmp_path, items)["starved"] == []

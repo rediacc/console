@@ -136,6 +136,13 @@ class World:
                 return False, "item #%s does not match exactly one item" % ref
             if rec.get("state") == ">" and rec.get("worker") in self.live:
                 return True, "item #%s is leased to live worker %s" % (rec["id"], rec["worker"])
+            if rec.get("state") == "?" and "DEFAULT:" in str(rec.get("text") or ""):
+                # A deferral carrying a DEFAULT moves by itself: the operator answers it, or its window closes and the DEFAULT executes (CLAUDE.md, the `[?]` rule). A hold on it waits on that timer, not on nothing (worklist #b7c061b9 re-routed onto such a deferral and was called starving at once).
+                return (
+                    True,
+                    "item #%s is an operator deferral whose DEFAULT executes when its window closes"
+                    % rec["id"],
+                )
             worker = rec.get("worker") if rec.get("state") == ">" else ""
             # A `worker:land:<lease>` item is worked by its land entry: its lease in a pending or running entry while a drainer lives is moving, the same reading as wl_judge.staffing (the class sweep of the STAFFING fix).
             if (
