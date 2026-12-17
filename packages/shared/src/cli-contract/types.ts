@@ -29,11 +29,7 @@ export type TimeoutClass = 'read' | 'write';
 
 /** Registry grouping used for help and navigation. */
 export type CommandGroup =
-  | 'INFRASTRUCTURE'
-  | 'REPOSITORIES'
-  | 'EXECUTION'
-  | 'ORGANIZATION'
-  | 'TOOLS';
+  'INFRASTRUCTURE' | 'REPOSITORIES' | 'EXECUTION' | 'ORGANIZATION' | 'TOOLS';
 
 /**
  * What a positional token names, so a consumer can bind a picker to it without
