@@ -41,6 +41,7 @@ import {
   type FixRunContext,
   fixStepDigest,
   planHash,
+  type StepKey,
 } from '@rediacc/shared/advisory';
 import type { AiApprovalCommand, AiApprovalRisk } from '@rediacc/shared/cli-contract/wire';
 import type { AiDisableableMode, DecisionTarget } from '@rediacc/shared/policy';
@@ -265,19 +266,26 @@ const DATA_LOSS_RANK: Record<DataLossLevel, number> = { none: 0, possible: 1, ce
  */
 export async function fixHoldState(
   fix: FixRunContext,
-  call: { command: AiApprovalCommand; risk: AiApprovalRisk }
+  call: { command: AiApprovalCommand; risk: AiApprovalRisk },
+  stepKey: StepKey | undefined
 ): Promise<AiFixHoldState> {
-  // The call's command and a plan step share one digest form (shared fix-plan.ts); a value the
-  // plan schema would refuse simply digests to something no plan step carries.
-  const digest = await fixStepDigest(
-    call.command as Pick<
-      FixRunContext['plan']['steps'][number],
-      'pathKey' | 'params' | 'positionals'
-    >
-  );
-  const digests = await Promise.all(fix.plan.steps.map((step) => fixStepDigest(step)));
+  // The call's command and a plan step share one keyed digest form (shared fix-plan.ts, AP17) under the step key the
+  // turn's slice carries; a value the plan schema would refuse simply digests to something no plan step carries. A
+  // turn with no key matches no step and clears nothing (fail closed).
+  const digest = stepKey
+    ? await fixStepDigest(
+        call.command as Pick<
+          FixRunContext['plan']['steps'][number],
+          'pathKey' | 'params' | 'positionals'
+        >,
+        stepKey
+      )
+    : null;
+  const digests = stepKey
+    ? await Promise.all(fix.plan.steps.map((step) => fixStepDigest(step, stepKey)))
+    : [];
   // A plan may list one step twice; the call takes the highest data loss of every step it matches.
-  const matching = fix.plan.steps.filter((_, i) => digests[i] === digest);
+  const matching = fix.plan.steps.filter((_, i) => digest !== null && digests[i] === digest);
   const step = matching[0];
   const offPlanLoss = call.risk === 'grand' || call.risk === 'destructive' ? 'possible' : 'none';
   const dataLoss: DataLossLevel = step
@@ -291,10 +299,11 @@ export async function fixHoldState(
     approval !== null &&
     approval.attested === true &&
     approval.planHash === fix.planHash &&
-    (await planHash(fix.plan)) === fix.planHash;
+    stepKey !== undefined &&
+    (await planHash(fix.plan, stepKey)) === fix.planHash;
   return {
     dataLoss,
-    dataLossAnswered: fix.dataLossAnswered.includes(digest),
+    dataLossAnswered: digest !== null && fix.dataLossAnswered.includes(digest),
     planApproved: hashHolds && step !== undefined,
     teamAdminRequired: call.risk === 'grand' || dataLoss !== 'none',
   };

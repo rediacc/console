@@ -29,6 +29,9 @@ import { approverCard, strategyQuestion } from '../fix-questions.js';
 
 const OWNER = 'org\u0000alice';
 
+/** The step key the plan hash is keyed under (AP17). */
+const KEY = { configId: 'cfg-1', configKeyVersion: 1, key: new Uint8Array(32).fill(3) };
+
 const plan: FixPlan = {
   advisoryId: 'RDC-2026-0001',
   revision: 1,
@@ -82,7 +85,7 @@ const TEAM_ADMIN_HOLD = {
 } as AiEvent;
 
 async function contextFor(over: Partial<FixRunContext> = {}): Promise<FixRunContext> {
-  const hash = await planHash(plan);
+  const hash = await planHash(plan, KEY);
   return {
     caseId: 'case-1',
     plan,

@@ -77,9 +77,11 @@
  * runs the commands the submit approved (ai-chat-resume.ts `runFormResume`).
  */
 
+import { type StepKey } from '@rediacc/shared/advisory';
 import { type AiConfigs, type Profile } from '@rediacc/shared/ai';
 import { type AiQuestion } from '@rediacc/shared/ai/question';
 import { type AiEvent, PROXY_ROUTES, type StreamLine } from '@rediacc/shared/cli-contract/wire';
+import { stepKeyOfSlice } from '@rediacc/shared/config-crypto';
 import { type RdcConfig } from '@rediacc/shared/config-schema';
 import { type Context, type Hono } from 'hono';
 import { streamText } from 'hono/streaming';
@@ -143,6 +145,7 @@ import { type ServeDeps } from './deps.js';
 import { type JobRouteHelpers } from './job-routes.js';
 import { type RequestTiming, requestTimingOf } from './request-timing.js';
 import { aiConfig } from './run-config.js';
+import { sealedContextOf } from './sealed-channel.js';
 import { type SessionPrincipal } from './sessions.js';
 
 export { UNRECORDED_CARD_ID } from './ai-turn-record.js';
@@ -318,6 +321,16 @@ export function registerAiRoutes(
    * The autonomy gate of one turn: the conversation's mode as the policy admits it, its
    * allowances, the judge in Auto mode, and the grants approved tokens left.
    */
+  /**
+   * The step key the turn's sealed slice carries (AP17): the fix holds match a call against the plan under it. A turn
+   * without one (a grant chat, a slice with no key) answers undefined, and the holds clear nothing.
+   */
+  function chatStepKey(session: ChatSession): StepKey | undefined {
+    const request = session.keySource?.request;
+    const slice = request ? sealedContextOf(request)?.slice : undefined;
+    return slice?.stepKey ? stepKeyOfSlice(slice) : undefined;
+  }
+
   function chatGate(session: ChatSession, profile: Profile, body: ChatRequest): AiToolGate {
     const { principal, config } = session.handle;
     const { conversationId } = body;
@@ -335,12 +348,14 @@ export function registerAiRoutes(
             repo: call.target.repo?.name ?? null,
           }),
           judge: () => judged(principal, profile, body, call, session.redactor),
-          ...(fix ? { fix: await fixHoldState(fix, call) } : {}),
+          ...(fix ? { fix: await fixHoldState(fix, call, chatStepKey(session)) } : {}),
         });
       },
       fixHold: async (call) => {
         const fix = confirmedFix(principal, body);
-        return fix ? fixHold(await fixHoldState(fix, call), call.command.pathKey) : null;
+        return fix
+          ? fixHold(await fixHoldState(fix, call, chatStepKey(session)), call.command.pathKey)
+          : null;
       },
     };
   }

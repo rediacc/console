@@ -24,6 +24,9 @@ import {
   UNGRANTABLE_HOLDS,
 } from '../autonomy.js';
 
+/** The step key of the turn's slice (AP17): the plan and the call are matched under it. */
+const KEY = { configId: 'cfg-1', configKeyVersion: 1, key: new Uint8Array(32).fill(3) };
+
 /** A plan step's command part: narrow enough to build a plan step, wide enough to be an approval command. */
 type StepCommand = Pick<FixStep, 'pathKey' | 'params' | 'positionals'>;
 
@@ -57,7 +60,7 @@ const plan: FixPlan = {
 };
 
 async function context(over: Partial<FixRunContext> = {}): Promise<FixRunContext> {
-  const hash = await planHash(plan);
+  const hash = await planHash(plan, KEY);
   return {
     caseId: 'case-1',
     plan,
@@ -89,7 +92,7 @@ async function holdOf(
     pathKey: command.pathKey,
     allowed: extra.allowed ?? false,
     judge: () => Promise.resolve(true),
-    fix: await fixHoldState(fix, { command, risk }),
+    fix: await fixHoldState(fix, { command, risk }, KEY),
   });
 }
 
@@ -130,19 +133,19 @@ describe('AI_HOLD_DATA_LOSS', () => {
         { ...MERGE, repo: 'shop', dataLoss: 'certain' },
       ],
     };
-    const hash = await planHash(twice);
+    const hash = await planHash(twice, KEY);
     const fix = await context({
       plan: twice,
       planHash: hash,
       approval: { ...(await context()).approval!, planHash: hash },
     });
-    const state = await fixHoldState(fix, { command: MERGE, risk: 'caution' });
+    const state = await fixHoldState(fix, { command: MERGE, risk: 'caution' }, KEY);
     expect(state.dataLoss).toBe('certain');
     expect((await holdOf(fix, MERGE, 'caution', { mode: 'ask' }))?.code).toBe(AI_HOLD_DATA_LOSS);
   });
 
   it('clears on the answered card plus the approval, and only for that step', async () => {
-    const fix = await context({ dataLossAnswered: [await fixStepDigest(MERGE)] });
+    const fix = await context({ dataLossAnswered: [await fixStepDigest(MERGE, KEY)] });
     expect(await holdOf(fix, MERGE, 'caution', { mode: 'ask' })).toBeNull();
     expect((await holdOf(fix, PROMOTE, 'grand'))?.code).toBe(AI_HOLD_DATA_LOSS);
   });
@@ -150,7 +153,7 @@ describe('AI_HOLD_DATA_LOSS', () => {
   it('an answered card without an approval still waits for the team admin', async () => {
     const fix = await context({
       approval: null,
-      dataLossAnswered: [await fixStepDigest(PROMOTE)],
+      dataLossAnswered: [await fixStepDigest(PROMOTE, KEY)],
     });
     expect((await holdOf(fix, PROMOTE, 'grand'))?.code).toBe(AI_HOLD_TEAM_ADMIN);
   });
@@ -172,7 +175,7 @@ describe('AI_HOLD_DATA_LOSS', () => {
 
 describe('AI_HOLD_TEAM_ADMIN', () => {
   it('clears nothing on an unattested, foreign-hash or changed-plan approval', async () => {
-    const answered = [await fixStepDigest(PROMOTE)];
+    const answered = [await fixStepDigest(PROMOTE, KEY)];
     const base = await context({ dataLossAnswered: answered });
     const approval = base.approval;
     if (!approval) throw new Error('fixture approval missing');
@@ -213,5 +216,21 @@ describe('AI_HOLD_TEAM_ADMIN', () => {
     expect(UNGRANTABLE_HOLDS.has(AI_HOLD_DESTRUCTIVE)).toBe(false);
     expect(UNGRANTABLE_HOLDS.has(AI_HOLD_DATA_LOSS)).toBe(true);
     expect(UNGRANTABLE_HOLDS.has(AI_HOLD_TEAM_ADMIN)).toBe(true);
+  });
+});
+
+describe('fix holds without a step key (AP17)', () => {
+  it('a turn whose slice carries no step key matches no plan step and clears nothing', async () => {
+    const fix = await context({ dataLossAnswered: [await fixStepDigest(PROMOTE, KEY)] });
+    const state = await fixHoldState(fix, { command: PROMOTE, risk: 'grand' }, undefined);
+    expect(state.planApproved).toBe(false);
+    expect(state.dataLossAnswered).toBe(false);
+    expect(state.teamAdminRequired).toBe(true);
+  });
+
+  it('a plan hashed under another key clears nothing', async () => {
+    const other = { ...KEY, key: new Uint8Array(32).fill(4) };
+    const state = await fixHoldState(await context(), { command: MERGE, risk: 'caution' }, other);
+    expect(state.planApproved).toBe(false);
   });
 });
