@@ -19,10 +19,15 @@ export interface RaisedActionRequest {
   approveUrl: string;
 }
 
-/** What a poll answers; `receipt` rides only the one redeem of an approved request. */
+/**
+ * What a poll answers; `receipt` rides only the one redeem of an approved request, and beside it, for a raise that
+ * named a `prfSealKey`, the PRF half the approve page sealed to that key and the approver's window in minutes.
+ */
 export interface ActionRequestPoll {
   status: ActionRequestStatus;
   receipt?: unknown;
+  sealedPrfHalf?: unknown;
+  windowMinutes?: unknown;
 }
 
 export interface ActionRequestServer {

@@ -163,7 +163,7 @@ export type PendingRemoteConfig = Omit<RemoteConfig, 'configId'> & {
  * carries no `device_half`, and the keyring keeps its whole slot secret, `passkey_secret`. An empty
  * device half is refused before anything is stored.
  */
-function keyringValueOf(payload: DeviceCredentials & { device_half?: string }): string {
+export function keyringValueOf(payload: DeviceCredentials): string {
   if (payload.device_half === undefined) return payload.passkey_secret;
   if (payload.device_half === '') {
     throw new ValidationError(
@@ -174,7 +174,7 @@ function keyringValueOf(payload: DeviceCredentials & { device_half?: string }): 
 }
 
 export async function storeHandoffCredentials(
-  payload: DeviceCredentials & { device_half?: string },
+  payload: DeviceCredentials,
   configName: string
 ): Promise<PendingRemoteConfig> {
   const keyringValue = keyringValueOf(payload);

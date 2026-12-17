@@ -6,6 +6,10 @@
  * A command the gate does not name raises nothing. A decline, an expiry or a receipt that does not admit this
  * command ends the run with a non-zero exit before the command runs. The receipt's `{challenge, nonce}` is the
  * same pair an in-tab tap seals, so a sealed run can carry it as its approval.
+ *
+ * A split enrollment (D8) also gets its PRF half back through the tap: the raise names an X25519 key only this
+ * process holds (`prfSealKey`), the approve page seals the PRF half to it bound to the request id and the digest,
+ * and only once the receipt admits the command in hand is that half held for the window (`holdPrfHalf`).
  */
 
 import type { StepKey } from '@rediacc/shared/advisory';
@@ -24,7 +28,13 @@ import {
   summaryTargets,
 } from '@rediacc/shared/approval';
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
-import type { SealedApproval } from '@rediacc/shared/config-crypto';
+import {
+  type CekHandoffBlob,
+  cekHandoffDecrypt,
+  type SealedApproval,
+  toBase64,
+} from '@rediacc/shared/config-crypto';
+import { holdPrfHalf } from '../../adapters/remote-config-adapter.js';
 import { t } from '../../i18n/index.js';
 import { ERROR_CODES } from '../../types/errors.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
@@ -34,6 +44,33 @@ import type { ActionRequestPoll, ActionRequestServer } from './action-request-cl
 export const TAP_POLL_FIRST_MS = 1_500;
 /** The longest wait between two polls. */
 export const TAP_POLL_MAX_MS = 5_000;
+
+/** How long a PRF half is held when the approver's window is 0 (a tap per command): long enough for the command in hand. */
+export const TAP_PRF_COMMAND_MS = 5 * 60_000;
+/** The longest window a PRF half is held for, whatever the poll answers (the largest window choice, D5). */
+export const TAP_PRF_MAX_MS = 60 * 60_000;
+
+/** The X25519 key pair the approve page seals a split enrollment's PRF half to, and the slot that half joins. */
+export interface TapPrfSeal {
+  storageKeyId: string;
+  keyPair: CryptoKeyPair;
+  /** The public key as base64 SPKI, sent on the raise as `prfSealKey`. */
+  publicKey: string;
+}
+
+/** A fresh seal key pair for one tap of the enrollment under `storageKeyId`; the private key never leaves this process. */
+export async function newTapPrfSeal(storageKeyId: string): Promise<TapPrfSeal> {
+  const keyPair = (await crypto.subtle.generateKey({ name: 'X25519' }, false, [
+    'deriveBits',
+  ])) as CryptoKeyPair;
+  const spki = new Uint8Array(await crypto.subtle.exportKey('spki', keyPair.publicKey));
+  return { storageKeyId, keyPair, publicKey: toBase64(spki) };
+}
+
+/** What a sealed PRF half is bound to: the request and the digest it approves, so it opens for no other tap. */
+export function prfHalfBinding(requestId: string, digest: string): string {
+  return `rdc-prf-half-v1|${requestId}|${digest}`;
+}
 
 /** Who raises: the requester kind, its id (the device), and the labels the approve page shows. */
 export interface TapRequester {
@@ -57,6 +94,8 @@ export interface TapDeps {
   now: () => number;
   /** The config's step key (`deriveStepKey` of its content key): every value is hashed under it before it leaves. */
   stepKey: () => Promise<StepKey>;
+  /** Present for a split enrollment: the key its PRF half comes back sealed to. */
+  prfSeal?: TapPrfSeal;
 }
 
 /** A redeemed receipt that admits the command in hand, and the approval a sealed run carries. */
@@ -70,7 +109,7 @@ export interface TapReceipt {
 /** A tap that ended without a receipt for this command: declined, expired, or a receipt that does not admit it. */
 export class TapRefusedError extends CliExitError {
   constructor(
-    readonly reason: 'declined' | 'expired' | ReceiptRefusal,
+    readonly reason: 'declined' | 'expired' | 'prf-half-unopened' | ReceiptRefusal,
     message: string,
     requestId: string
   ) {
@@ -118,6 +157,7 @@ async function raiseFor(input: TapInput, deps: TapDeps, reasons: readonly string
       deviceLabel: input.requester.deviceLabel,
     },
     pollVerifier,
+    ...(deps.prfSeal ? { prfSealKey: deps.prfSeal.publicKey } : {}),
   });
   deps.write(t('errors.approval.needsTap', { reasons: reasons.join(', ') }));
   deps.write(t('errors.approval.approveAt', { url: raised.approveUrl }));
@@ -181,6 +221,47 @@ async function receiptOf(
   };
 }
 
+/** The hold for a window of `minutes`: a per-command setting (0) or an unreadable one holds for the command in hand. */
+function prfHoldMs(minutes: unknown): number {
+  if (typeof minutes !== 'number' || !Number.isFinite(minutes) || minutes <= 0) {
+    return TAP_PRF_COMMAND_MS;
+  }
+  return Math.min(minutes * 60_000, TAP_PRF_MAX_MS);
+}
+
+/**
+ * Hold the PRF half a checked receipt brought, opened with this process's seal key under the request's binding.
+ * Nothing sealed holds nothing (the key opening then fails closed on its own); a half that does not open for this
+ * request is refused. The opened bytes are zeroed once held.
+ */
+async function holdRefreshedPrf(
+  answer: ActionRequestPoll,
+  seal: TapPrfSeal | undefined,
+  tap: TapReceipt,
+  now: number
+): Promise<void> {
+  if (!seal || answer.sealedPrfHalf === undefined) return;
+  let half: Uint8Array;
+  try {
+    half = await cekHandoffDecrypt(
+      answer.sealedPrfHalf as CekHandoffBlob,
+      seal.keyPair.privateKey,
+      prfHalfBinding(tap.requestId, tap.digest)
+    );
+  } catch {
+    throw new TapRefusedError(
+      'prf-half-unopened',
+      t('errors.approval.receiptRefused', { reason: 'prf-half-unopened' }),
+      tap.requestId
+    );
+  }
+  try {
+    holdPrfHalf(seal.storageKeyId, toBase64(half), prfHoldMs(answer.windowMinutes), now);
+  } finally {
+    half.fill(0);
+  }
+}
+
 /**
  * Ask the approver for one tap on a gated command and wait for it. Answers null for a command the gate does not
  * name (nothing is raised); otherwise the checked receipt. Throws TapRefusedError on a decline, an expiry, or a
@@ -196,12 +277,15 @@ export async function requestTap(input: TapInput, deps: TapDeps): Promise<TapRec
     delay = nextTapDelay(delay);
     const answer = await pollOnce(deps, request, pollSecret);
     if (answer) {
-      return receiptOf(answer, {
+      const now = deps.now();
+      const tap = await receiptOf(answer, {
         requestId: request.id,
         digest,
         requesterId: input.requester.id,
-        now: deps.now(),
+        now,
       });
+      await holdRefreshedPrf(answer, deps.prfSeal, tap, now);
+      return tap;
     }
   }
 }

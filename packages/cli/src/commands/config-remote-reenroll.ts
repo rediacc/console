@@ -41,7 +41,11 @@ import { RemoteTokenRefreshError } from '../services/config/device-token-refresh
 import { outputService } from '../services/core/output.js';
 import type { RemoteConfig } from '../types/index.js';
 import { ValidationError } from '../utils/errors.js';
-import { checkEnablePrerequisites, storageKeyInUseElsewhere } from './config-remote-enable.js';
+import {
+  checkEnablePrerequisites,
+  keyringValueOf,
+  storageKeyInUseElsewhere,
+} from './config-remote-enable.js';
 import type { DeviceCredentials } from './config-remote-handoff.js';
 import { runRelayHandoff } from './config-remote-relay.js';
 import { isStoreCopyGone, storeCopyGone } from './config-remote-unlink.js';
@@ -192,9 +196,11 @@ async function reenrollDevice(
     }
   };
 
+  const keyringValue = keyringValueOf(credentials);
   let version: number;
   try {
-    await secureStorage.set(credentials.storageKeyId, credentials.passkey_secret);
+    // A split handoff stores its tagged device half, never a whole secret (keyringValueOf).
+    await secureStorage.set(credentials.storageKeyId, keyringValue);
     // `set` keeps the token file's sync record, so the versions this device already saw still guard the pull below.
     await remoteTokenStorage.set(configName, {
       token: credentials.token,

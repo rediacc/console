@@ -14,16 +14,20 @@
 import type { CekHandoffBlob } from '@rediacc/shared/config-crypto';
 import { toBase64 } from '@rediacc/shared/config-crypto';
 import { t } from '../i18n/index.js';
+import { rdcCommand } from '../services/config/config-name.js';
 import { ValidationError } from '../utils/errors.js';
 
 /**
  * What one enrollment hands this device, whichever way it was obtained: the portal handoff carries
  * it sealed, and the machine-secret path derives the wrapping secret locally and builds the same shape.
  * `configId` is absent for a fresh (zero-config) store, the CLI then mints one from the local
- * config's id and seeds the store on enable.
+ * config's id and seeds the store on enable. A split enrollment (PLAN-cli-approval-tap D8) names its device
+ * half in `device_half` and leaves `passkey_secret` empty: the PRF half never travels in a handoff.
  */
 export interface DeviceCredentials {
   passkey_secret: string;
+  /** The device half of a split enrollment (base64); present only with an empty `passkey_secret`. */
+  device_half?: string;
   token: string;
   storageKeyId: string;
   wrappedCek: string;
@@ -65,5 +69,20 @@ export async function decryptHandoff(
     );
   }
   const json = new TextDecoder().decode(plainBytes);
-  return JSON.parse(json) as HandoffPayload;
+  return checkSplit(JSON.parse(json) as HandoffPayload);
+}
+
+/**
+ * A split payload carries a non-empty string `device_half` and no whole slot secret; one that carries both, or a
+ * device half that is empty or not a string, is refused before anything is stored.
+ */
+function checkSplit(payload: HandoffPayload): HandoffPayload {
+  if (!('device_half' in payload)) return payload;
+  const half: unknown = payload.device_half;
+  if (typeof half !== 'string' || half === '' || payload.passkey_secret) {
+    throw new ValidationError(
+      t('commands.vault.enable.handoffUnreadable', { cmd: rdcCommand('vault enable') })
+    );
+  }
+  return payload;
 }

@@ -110,6 +110,40 @@ describe('handoff blob contract round-trip (real X25519)', () => {
   });
 });
 
+// A split handoff (PLAN-cli-approval-tap D8) carries the device half in `device_half` and never the whole slot
+// secret: the PRF half stays with the approve page.
+describe('split handoff: device_half', () => {
+  async function opened(payload: Record<string, unknown>) {
+    const keyPair = await generateX25519KeyPair();
+    const blob = await seal(payload as unknown as HandoffPayload, keyPair.publicKey);
+    return decryptHandoff(blob, keyPair.privateKey);
+  }
+
+  it('keeps the device half of a split payload that carries no whole secret', async () => {
+    const decrypted = await opened({
+      ...BASE_PAYLOAD,
+      passkey_secret: '',
+      device_half: 'ZGV2aWNl',
+    });
+    expect(decrypted.device_half).toBe('ZGV2aWNl');
+    expect(decrypted.passkey_secret).toBe('');
+  });
+
+  it('refuses a split payload that also carries the whole slot secret', async () => {
+    await expect(opened({ ...BASE_PAYLOAD, device_half: 'ZGV2aWNl' })).rejects.toThrow(
+      /could not be read/i
+    );
+  });
+
+  it('refuses a device half that is empty or not a string', async () => {
+    for (const device_half of ['', 42, null]) {
+      await expect(opened({ ...BASE_PAYLOAD, passkey_secret: '', device_half })).rejects.toThrow(
+        /could not be read/i
+      );
+    }
+  });
+});
+
 // The device relay stores the sealed blob as a JSON STRING (device-code.dto.ts `configHandoff: z.string()`); before 2026-09-24 the CLI treated it as an object and decryption of the string failed.
 describe('device relay: parseHandoff', () => {
   it('parses the stringified blob the relay returns, which then decrypts', async () => {

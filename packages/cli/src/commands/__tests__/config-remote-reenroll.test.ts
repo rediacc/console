@@ -407,6 +407,20 @@ describe('vault enable on a linked config whose slot secret is gone', () => {
     });
   });
 
+  it('a split handoff re-enrolls with the tagged device half and never stores passkey_secret', async () => {
+    const { deviceHalfSlotValue } = await import('../../adapters/remote-config-adapter.js');
+    const DEVICE_HALF = 'ZGV2aWNlLWhhbGY';
+    await enrolledDevice();
+    reboot();
+    server.slotSecrets.add(deviceHalfSlotValue(DEVICE_HALF));
+    relay.payload = handoff({ device_half: DEVICE_HALF });
+
+    await rdc('enable');
+
+    expect(secureMem.get(PASSKEY_KEY_ID)).toBe(deviceHalfSlotValue(DEVICE_HALF));
+    expect([...secureMem.values()]).not.toContain(SLOT_SECRET);
+  });
+
   it('the slot-secret error names a command, and running that command recovers the config', async () => {
     await enrolledDevice();
     reboot();
