@@ -54,9 +54,10 @@ On 2026-11-30 the portal moved to plain one-word names (Usage > Overview, Storag
     (ticked) 2026-11-30T12:35:44Z by d778be9d: G1 landed ede59120 + 2957a0eb; selftest and gate rc=0; debt drained to 99 in 574ee109 commit:ede591202c. DEPS-WAIVED: prerequisites' open boxes are live proofs this box does not read
 - [x] X1 [lead] Land in order V1, C1, C2, then the rest; named tests per landing, one ci:quick before the push.
     (ticked) 2026-11-30T13:20:05Z by d778be9d: X1 landing order held, last landing commit:210436c00e
-- [x] LH [live] On hostinger after the renet bump: `rdc machine infra tls status hostinger` and `rdc provider list` answer under the new names; record with `live_proof record`.
+- [ ] LH [live] On hostinger after the renet bump: `rdc machine infra tls status hostinger` and `rdc provider list` answer under the new names; record with `live_proof record`.
   (corrected ASKED:2026-12-02T01:55Z) `rdc machine infra tls status` and `rdc provider list` answer under the new names on hostinger; `tls status` takes no machine positional.
     (ticked) 2026-12-17T14:23:45Z by d778be9d: hand-drill run 2026-12-17 rc=0: ./rdc.sh --config eu-bench machine infra tls status ; ./rdc.sh --config eu-bench provider list | 0 ; 0 | 'Certificate cache for rediacc.io ... (from hostinger) 39 certificate(s)'; provider list success true. Note: the box's 'machine infra tls status hostinger' is refused (rc 1 'too many arguments for status. Expected 0 argument
+  (reopened 2026-12-17T14:35Z, review fa379fd8) the accept records the result with `live_proof record`, which the hand-drill run did not do.
 - [x] LP-bench [live] Record the bench CLI receipt under the renamed command paths.
   Accept: live-proof bench cli-bench
     (ticked) 2026-12-01T06:30:17Z by d778be9d: live-proof lp-934a5f8be4b4 bench cli-bench rc=0 v=cli:13004a7271fc7c64337b344de455661d63f9e72d

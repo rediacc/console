@@ -221,22 +221,25 @@ All steps run through `./rdc.sh --config eu-bench term connect mail@hostinger -c
   Owns: none. Accept: the tick quotes the `mail-server` environment block, the Rediaccfile's `user_add` and `postfix-main.cf` generator lines, the catch-all lines of `postfix-virtual.cf`, the `doveconf -n` protocols and sieve lines, and the head of both muhammed scripts.
   Needs: none
     (ticked) 2026-11-23T08:36:38Z by ace763dd: commit:dfc082a5f3 fileline:.ci/rediacc_ci/ops/ops_health.py:1 -- hostinger live run 2026-11-23 through eu-bench: mail-server environment, postfix-virtual.cf catch-alls and protocols lmtp imap re-read; Rediaccfile user_add and postfix-main.cf lines confirmed; evidence /tmp/writers-now/1121-1-20261123T0756Z-evidence-hostinger.md
-- [x] H1 [live] Create `contact@rediacc.com` and `alerts@rediacc.io` with `user_add` (Design 5 step 2), passwords to the store; add the self-aliases if the probe needs them.
+- [ ] H1 [live] Create `contact@rediacc.com` and `alerts@rediacc.io` with `user_add` (Design 5 step 2), passwords to the store; add the self-aliases if the probe needs them.
   Owns: none. Accept: `setup email list` shows both; a test mail sent from `muhammed@rediacc.io` to each lands in that mailbox's `cur/` or `new/` and not in muhammed's (a `find /var/mail/<domain>/<box> -newer` listing in the tick).
   Needs: none
     (ticked) 2026-12-17T14:23:25Z by d778be9d: hand-drill run 2026-12-17 rc=0: term connect mail@hostinger -c 'docker exec mail-server setup email list; ls /var/mail/<d>/<box>/new' | 0 | already in place: '* contact@rediacc.com ( 204K / ~ )' and '* alerts@rediacc.io ( 146K / ~ )'; mail landed: rediacc.com/contact new=14, rediacc.io/alerts new=33. No new test mail sent this run (existing deliveries prove r
-- [x] H2 [live] Recipient lists (Design 5 step 3): the `recipients` script on both mailboxes through `doveadm sieve put -a`.
+  (reopened 2026-12-17T14:35Z, review fa379fd8) the hand-drill run checked the setup but sent no test mail and did not drive the ManageSieve LISTSCRIPTS check; the accept's mail half stays open (a test mail is sent on the operator's behalf, so it needs a yes).
+- [ ] H2 [live] Recipient lists (Design 5 step 3): the `recipients` script on both mailboxes through `doveadm sieve put -a`.
   Owns: none. Accept: `doveadm sieve list -u contact@rediacc.com` and `-u alerts@rediacc.io` show `recipients ACTIVE`; a test mail to each arrives in the shared mailbox and in the muhammed mailbox it names.
   Needs: none
     (ticked) 2026-12-17T14:23:29Z by d778be9d: hand-drill run 2026-12-17 rc=0: docker exec mail-server doveadm sieve list -u contact@rediacc.com / -u alerts@rediacc.io | 0 | 'recipients ACTIVE' for both mailboxes (fresh test mail not sent) | 2026-12-17T13:50Z
+  (reopened 2026-12-17T14:35Z, review fa379fd8) the hand-drill run checked the setup but sent no test mail and did not drive the ManageSieve LISTSCRIPTS check; the accept's mail half stays open (a test mail is sent on the operator's behalf, so it needs a yes).
 - [x] H3 [live] muhammed's folders (Design 5 step 4): backup, the two rules before the `notify.rediacc` rule, `sievec` clean.
   Owns: none. Accept: `sievec` rc 0; the script shows the new rules above `from :contains "notify.rediacc"`; X2's contact mail sits in `Rediacc-Contact` and its dispute alert in `Rediacc-Alerts` of the muhammed mailboxes, and a mail from `noreply@notify.rediacc.cloud` still lands in `Rediacc-Notify`.
   Needs: none
     (ticked) 2026-12-17T14:23:35Z by d778be9d: hand-drill run 2026-12-17 rc=0: docker exec mail-server grep -n Rediacc- /var/mail/<d>/muhammed/home/.dovecot.sieve; sievec <f> | 0 | both muhammed scripts: line 30 contact@notify.rediacc.cloud -> Rediacc-Contact, line 31 alerts@/ai@ -> Rediacc-Alerts, above line 34 header :contains "from" "notify.rediacc" -> Rediacc-Notify; sievec rc=0 both. Caveat: Rediacc-
-- [x] H4 [live] ManageSieve (Design 5 step 5): `ENABLE_MANAGESIEVE=1` in the `mail-server` environment, applied with `renet compose -- up -d mail-server`.
+- [ ] H4 [live] ManageSieve (Design 5 step 5): `ENABLE_MANAGESIEVE=1` in the `mail-server` environment, applied with `renet compose -- up -d mail-server`.
   Owns: none. Accept: inside the repo `ss -ltn` shows port 4190 on the service's 127.x renet address only; `timeout 5 bash -c '</dev/tcp/mail.rediacc.io/4190'` from this machine fails; a ManageSieve `LISTSCRIPTS` for `alerts@rediacc.io` over the service name returns `"recipients" ACTIVE`; IMAP on 993 answers after the recreate.
   Needs: none
     (ticked) 2026-12-17T14:23:40Z by d778be9d: hand-drill run 2026-12-17 rc=0: docker exec mail-server ss -ltn | grep 4190 ; timeout 5 bash -c '</dev/tcp/mail.rediacc.io/4190' ; openssl s_client -connect mail.rediacc.io:993 | 0 ; 124 ; 0 | LISTEN 127.0.12.194:4190 only; external connect timed out (rc 124); ENABLE_MANAGESIEVE=1 in env; IMAP 993 'CONNECTION ESTABLISHED'. Not driven: the ManageSieve LISTSCRI
+  (reopened 2026-12-17T14:35Z, review fa379fd8) the hand-drill run checked the setup but sent no test mail and did not drive the ManageSieve LISTSCRIPTS check; the accept's mail half stays open (a test mail is sent on the operator's behalf, so it needs a yes).
 - [x] O1 [live] ops-health to the alerts list: set `OPS_ALERT_EMAILS` to `alerts@rediacc.io` in the store and redeploy with `python3 -m rediacc_ci.ops.deploy_ops_health`.
   Owns: none. Accept: deploy rc 0 and the ops-health `mailer` probe green with 1 recipient.
   Needs: none

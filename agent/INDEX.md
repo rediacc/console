@@ -507,7 +507,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-citation-fragility.md` | compacted | 49 | 0 | 6 | 5260 |
 | `agent/plans/PLAN-cli-approval-tap.md` | approved | 146 | 11 | 8 | 34804 |
 | `agent/plans/PLAN-cli-em-dash-lint-gate.md` | compacted | 57 | 0 | 0 | 4340 |
-| `agent/plans/PLAN-cli-vocabulary.md` | approved | 67 | 0 | 17 | 11782 |
+| `agent/plans/PLAN-cli-vocabulary.md` | approved | 68 | 1 | 16 | 11923 |
 | `agent/plans/PLAN-cloud-inventory.md` | approved | 169 | 12 | 18 | 47458 |
 | `agent/plans/PLAN-cluster-crosssite-transport.md` | proposed | 66 | 1 | 6 | 15714 |
 | `agent/plans/PLAN-cluster-live-proofs.md` | proposed | 81 | 11 | 7 | 22854 |
@@ -548,7 +548,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-duplication-angle.md` | compacted | 37 | 0 | 0 | 2630 |
 | `agent/plans/PLAN-durable-reports-and-push-inbox.md` | compacted | 52 | 0 | 0 | 3692 |
 | `agent/plans/PLAN-elite-to-onprem-rename.md` | proposed | 95 | 17 | 2 | 29385 |
-| `agent/plans/PLAN-email-sender-separation.md` | approved | 272 | 1 | 17 | 50115 |
+| `agent/plans/PLAN-email-sender-separation.md` | approved | 275 | 4 | 14 | 50898 |
 | `agent/plans/PLAN-email-templates.md` | approved | 64 | 2 | 8 | 9714 |
 | `agent/plans/PLAN-enterprise-isolation.md` | executing | 221 | 6 | 28 | 42086 |
 | `agent/plans/PLAN-enterprise-tenants.md` | approved | 489 | 14 | 33 | 68591 |
