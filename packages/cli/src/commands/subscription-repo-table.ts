@@ -1,5 +1,6 @@
 import { t } from '../i18n/index.js';
 import type { RuntimeRepoLicenseStatus } from '../services/account/license.js';
+import { abuseRefusalHint } from '../services/account/license-refusal.js';
 import { outputService } from '../services/core/output.js';
 import { formatRuntimeRepoLicenseStatus } from './subscription-output.js';
 
@@ -77,6 +78,9 @@ function renderLastRenewal(entry: RuntimeRepoLicenseStatus): void {
   });
   if (FAILED_RENEWAL_OUTCOMES.has(renewal.outcome)) {
     outputService.warn(line);
+    // A refusal of the abuse controls (a Free plan renewal over the machine limit, a superseded licence) names the way forward.
+    const hint = abuseRefusalHint(renewal.code);
+    if (hint) outputService.warn(hint);
     return;
   }
   outputService.report(line);

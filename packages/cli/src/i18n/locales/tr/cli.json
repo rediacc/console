@@ -4264,7 +4264,13 @@
       "repositoryLimitHint": "Mevcut depolar çalışmaya ve yenilenmeye devam eder. Artık kullanmadığınız birini kaldırın ya da portaldaki Abonelik sayfasından planınızı yükseltin.",
       "cpuCeilingExceededHint": "Çalışan sistemler, yedeklemeler ve geri yüklemeler etkilenmez. Daha küçük bir makine kullanın ya da portaldaki Makineler sayfasından büyük makine geçişi veya plan yükseltmesiyle üst sınırı artırın.",
       "cpuCeilingWarning": "Bu makine {{count}} mantıksal CPU bildiriyor; bu, planınızın izin verdiği {{ceiling}} sınırının üzerinde. Yeni depolar, fork'lar ve lisanslar {{days}} gün daha çalışmaya devam eder. Çalışan sistemler ve yedeklemeler hiçbir zaman etkilenmez. Portaldaki Makineler sayfasından büyük makine geçişi veya plan yükseltmesiyle üst sınırı artırın.",
-      "cpuCeilingGraceEnded": "Bu makine {{count}} mantıksal CPU bildiriyor; bu, planınızın izin verdiği {{ceiling}} sınırının üzerinde ve 30 günlük ek süre doldu. Bu yüzden makinedeki yeni depolar, fork'lar ve lisanslar reddedilir. Çalışan sistemler ve yedeklemeler hiçbir zaman etkilenmez. Portaldaki Makineler sayfasından büyük makine geçişi veya plan yükseltmesiyle üst sınırı artırın."
+      "cpuCeilingGraceEnded": "Bu makine {{count}} mantıksal CPU bildiriyor; bu, planınızın izin verdiği {{ceiling}} sınırının üzerinde ve 30 günlük ek süre doldu. Bu yüzden makinedeki yeni depolar, fork'lar ve lisanslar reddedilir. Çalışan sistemler ve yedeklemeler hiçbir zaman etkilenmez. Portaldaki Makineler sayfasından büyük makine geçişi veya plan yükseltmesiyle üst sınırı artırın.",
+      "boundElsewhereHint": "Bir depo, onu ilk lisanslayan kuruluşa aittir ve ücretsiz bir hesap başka bir hesabın deposunu devralamaz. Yeni bir depo oluşturun ya da depoyu sahibi olan kuruluş üzerinden lisanslayın.",
+      "boundElsewhereTransferHint": "Hesap portalında bir devir talep edin: mevcut sahip onayladığında depo bu kuruluşa ait olur.",
+      "lineageMismatchHint": "Bir çatal, kaynak deponun sahibi olan kuruluş tarafından lisanslanır. Çatalı orada lisanslayın ya da bu kuruluşta yeni bir depo oluşturun.",
+      "freeLimitsSuspendedHint": "Rediacc hesabı incelerken bu kuruluşun ücretsiz limitleri askıya alındı. Çalışan sistemler çalışmaya devam eder. Destekle iletişime geçin ya da portaldaki Abonelik sayfasından ücretli bir plan seçin.",
+      "renewalOverMachineLimitHint": "Free planı lisansları yalnızca makine limiti içinde yeniler. Artık kullanmadığınız bir makineyi kaldırın ya da portaldaki Abonelik sayfasından ücretli bir plan seçin.",
+      "licenseSupersededHint": "Bu depo için başka bir makineye daha yeni bir lisans verildi, bu yüzden bu kopya artık yenilenmiyor. Depo burada çalışacaksa lisansını bu makinede CLI'dan yeniden verin."
     },
     "sync": {
       "absolutePathBlocked": "--remote yolu mutlak değil, göreli olmalıdır. Depo kök dizinine göre göreli bir yol kullanın.",

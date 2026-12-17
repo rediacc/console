@@ -4225,7 +4225,13 @@
       "repositoryLimitHint": "Existing repositories keep running and renewing. Remove one you no longer use, or upgrade the plan on the portal Subscription page.",
       "cpuCeilingExceededHint": "Running systems, backups and restores are unaffected. Use a smaller machine, or raise the ceiling with a large-machine pass or a plan upgrade on the portal Machines page.",
       "cpuCeilingWarning": "This machine reports {{count}} logical CPUs, above the {{ceiling}} your plan allows. New repositories, forks and licenses keep working for {{days}} more days. Running systems and backups are never affected. Raise the ceiling with a large-machine pass or a plan upgrade on the portal Machines page.",
-      "cpuCeilingGraceEnded": "This machine reports {{count}} logical CPUs, above the {{ceiling}} your plan allows, and the 30-day grace has ended, so new repositories, forks and licenses on it are refused. Running systems and backups are never affected. Raise the ceiling with a large-machine pass or a plan upgrade on the portal Machines page."
+      "cpuCeilingGraceEnded": "This machine reports {{count}} logical CPUs, above the {{ceiling}} your plan allows, and the 30-day grace has ended, so new repositories, forks and licenses on it are refused. Running systems and backups are never affected. Raise the ceiling with a large-machine pass or a plan upgrade on the portal Machines page.",
+      "boundElsewhereHint": "A repository belongs to the organization that first licensed it, and a free account cannot take over another account's repository. Create a new repository, or license it from the organization that holds it.",
+      "boundElsewhereTransferHint": "Request a transfer in the account portal: once the current owner approves it, the repository belongs to this organization.",
+      "lineageMismatchHint": "A fork is licensed by the organization that holds the repository it was forked from. License the fork there, or create a new repository in this organization.",
+      "freeLimitsSuspendedHint": "The free limits of this organization are paused while Rediacc reviews the account. Running systems keep working. Contact support, or choose a paid plan on the portal Subscription page.",
+      "renewalOverMachineLimitHint": "The Free plan renews licenses only within its machine limit. Remove a machine you no longer use, or choose a paid plan on the portal Subscription page.",
+      "licenseSupersededHint": "A newer license for this repository was issued to another machine, so this copy no longer renews. If the repository should run here, issue its license again on this machine from the CLI."
     },
     "sync": {
       "localPathNotFound": "Local path does not exist: {{path}}",

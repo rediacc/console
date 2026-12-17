@@ -829,7 +829,7 @@
           },
           {
             "question": "What happens if I cancel?",
-            "answer": "A cancelled paid plan keeps its features until the end of the billing period, then the account moves to the Free plan, or to free Professional while its eligibility is current. Repositories keep running the whole time. Rediacc-hosted backups take no new copies and stay restorable and downloadable for 30 days, with reminder emails, before they are deleted."
+            "answer": "A cancelled paid plan keeps its features until the end of the billing period, then the account moves to the Free plan, or to free Professional while its eligibility is current. Repositories keep running the whole time. Rediacc-hosted backups take no new copies and stay restorable and downloadable for 30 days, with reminder emails, before they are deleted. Machines beyond the new plan's machine limit keep renewing their licenses for 30 days after the paid plan ends, which leaves time to reduce them or choose a paid plan again."
           },
           {
             "question": "How are machines counted?",
@@ -845,7 +845,7 @@
           },
           {
             "question": "What is the difference between free Professional and the Startup programme?",
-            "answer": "Free Professional costs nothing. It is for individuals, education, open source, non-commercial use, and organizations under 50 staff and under USD 500K revenue and funding in the last 12 months (not government). Eligibility is applied for in the account, Rediacc answers within 24 hours, and the plan is renewed every 12 months, and the plan has its own limits: 3 machines active at once, 2 users (10 for education and open-source projects), 25 repositories, 500 setups a month and 25 GB of Rediacc-hosted backup storage. The Startup programme is for companies under 5 years old with up to USD 5M raised: 50% off paid Professional or Business, with their full limits, for 24 months, then list price. A person reviews each application."
+            "answer": "Free Professional costs nothing. It is for individuals, education, open source, non-commercial use, and organizations under 50 staff and under USD 500K revenue and funding in the last 12 months (not government). Eligibility is applied for in the account, Rediacc answers within 24 hours, and the plan is renewed every 12 months. Some applications start with limited capacity that rises to the full plan within 14 days. The plan has its own limits: 3 machines active at once, 2 users (10 for education and open-source projects), 25 repositories, 500 setups a month and 25 GB of Rediacc-hosted backup storage. The Startup programme is for companies under 5 years old with up to USD 5M raised: 50% off paid Professional or Business, with their full limits, for 24 months, then list price. A person reviews each application."
           },
           {
             "question": "What happens after the 24 months of the Startup programme?",
@@ -858,6 +858,14 @@
           {
             "question": "Does Rediacc run on my own servers?",
             "answer": "Yes. Rediacc runs on any Linux server with btrfs (an open-source storage system built into Linux) support. Physical servers, virtual machines, and cloud servers (AWS, Azure, GCP, Hetzner, OVH, etc.) are all supported."
+          },
+          {
+            "question": "How many free accounts can one person or company have?",
+            "answer": "One free organization per person, and one free Professional per company. Colleagues join the company's organization instead of opening their own; education and open-source projects apply per project. More organizations need a paid plan."
+          },
+          {
+            "question": "Can a repository move to another account?",
+            "answer": "A repository belongs to the organization that first licensed it, and it cannot move between free accounts. A paid account can take it over once the current owner approves the transfer in the account portal."
           }
         ]
       },
@@ -1214,7 +1222,8 @@
         "qualify": {
           "body": "{{price}} for individuals, education, open source, non-commercial use, and organizations under 50 staff and under USD 500K revenue and funding in the last 12 months (not government): {{machines}} machines active at once, {{users}} users ({{specialUsers}} for education and open-source projects), {{repositories}} repositories, {{setups}} setups a month, {{storage}} of Rediacc-hosted backup storage; 12 months, renewable.",
           "cta": "Check if you qualify",
-          "short": "Free if you qualify"
+          "short": "Free if you qualify",
+          "perCompany": "One per company: colleagues join the company's organization, while education and open-source projects apply per project. Some applications start with limited capacity that rises to the full plan within 14 days."
         },
         "startup": {
           "heading": "Startup programme",
@@ -1418,7 +1427,8 @@
           "accountLink": "Or apply in your account: answer within 24 hours"
         },
         "hostedFootnote": "Rediacc-hosted = operated by Rediacc on our infrastructure. Your servers always run on yours.",
-        "byoLine": "Bring your own servers, backup storage, AI key, GPU and identity provider: Rediacc never meters or charges for them."
+        "byoLine": "Bring your own servers, backup storage, AI key, GPU and identity provider: Rediacc never meters or charges for them.",
+        "freeAccounts": "One free organization per person and one free Professional per company. A repository stays with the organization that first licensed it."
       }
     },
     "blog": {
@@ -1735,7 +1745,8 @@
             "Keyed IP address hashes kept with campaign code redemptions are deleted 12 months after the campaign ends.",
             "Pricing quotes, with any contact details and the consent record stored with them, are deleted 180 days after the quote. A registered deal opened for a partner stays in our partner records as the record of that deal, and on request we delete the contact details in it.",
             "Applications for Professional, free for Eligible Organizations, are deleted 12 months after the decision when rejected or withdrawn. An approved application is kept with the attestation it created, and both are deleted 36 months after the attestation ends.",
-            "An account on a Free plan with no activity for twenty-four (24) months is closed after at least thirty (30) days' notice by email and deleted thirty (30) days after closure. Accounts whose email address was never confirmed are deleted thirty (30) days after sign-up. Billing records and acceptance records are kept for the periods stated in this section."
+            "An account on a Free plan with no activity for twenty-four (24) months is closed after at least thirty (30) days' notice by email and deleted thirty (30) days after closure. Accounts whose email address was never confirmed are deleted thirty (30) days after sign-up. Billing records and acceptance records are kept for the periods stated in this section.",
+            "When an account is deleted, one-way hashes of its repository identifiers, of the company name, company domain and email address used for free Professional applications, and of its campaign code redemptions are kept for twenty-four (24) months and then deleted. They do not contain the values themselves and are used only to stop a deleted account from reopening a no-charge offer or moving a repository between no-charge accounts. Findings of the checks that link no-charge accounts to one another, which compare keyed hashes of network addresses, machine identifiers and email addresses, are reviewed by a person and deleted twenty-four (24) months after they were last seen."
           ]
         },
         "yourRights": {
@@ -1889,7 +1900,9 @@
             "community": {
               "title": "6.2 Free Plan",
               "content": [
-                "Free is the no-charge plan of a registered Account. It provides the features and limits published for it, community support only, and no service commitment. An Account returns to the Free plan when a trial or paid Subscription ends."
+                "Free is the no-charge plan of a registered Account. It provides the features and limits published for it, community support only, and no service commitment. An Account returns to the Free plan when a trial or paid Subscription ends.",
+                "Each person, and each organization together with its affiliates, may hold one Account on the Free plan or with the free Professional Subscription under Section 6.6 (a \"No-Charge Account\"), unless Rediacc agrees otherwise in writing. Colleagues in an organization join that organization's Account. A Repository belongs to the Account that first licensed it and may not be moved from one No-Charge Account to another; an Account with a paid Subscription may take over a Repository only with the approval of the Account that holds it.",
+                "Opening or using several No-Charge Accounts to exceed the limits of a plan is prohibited, and so is altering, cloning or imitating a Machine identifier to evade a limit. Where Rediacc reasonably finds such use, it may treat the Accounts concerned as one Account under one set of limits, suspend their no-charge limits, or invoice the list price of the plan whose limits were used, for no more than the twenty-four (24) months before its notice. Rediacc gives notice by email before invoicing, and the Customer may respond. Invoicing under this paragraph never applies to a consumer."
               ]
             },
             "paid": {
@@ -1910,14 +1923,14 @@
                 "A <strong>\"Cluster\"</strong> means two or more Machines operated together as a single pool of storage or compute using the Services. A <strong>\"Node\"</strong> means one Machine that is a member of a Cluster. A Node is a Machine for all purposes under these Terms, and each Node consumes one Machine activation. Clusters are not pooled or discounted: a Cluster of five Nodes consumes five Machine activations.",
                 "The <strong>Machine activation ceiling</strong> is the maximum number of Machines that may hold an activation at one time. It is recorded on the Subscription. The published plan figures for the Machine activation ceiling, the largest Repository size, the server setups per month and the backup storage hosted by Rediacc are the standard defaults; a figure agreed in an Order Form or partner agreement replaces the default for that Subscription, and an Enterprise Order Form may set any of them higher. Clustering is available under Enterprise and partner agreements only.",
                 "A Machine activation is consumed when a Repository is created, copied or placed on a Machine, and is released automatically after a period of inactivity. Building infrastructure alone, including creating a Cluster and joining Nodes to it, does not consume an activation.",
-                "Where every activation is in use, Rediacc may refuse to activate an additional Machine. Machines that already hold an activation continue to operate and may renew their existing licenses, and Rediacc may record such renewals as exceeding the ceiling and contact you to reconcile the Subscription."
+                "Where every activation is in use, Rediacc may refuse to activate an additional Machine. Machines that already hold an activation continue to operate and may renew their existing licenses, and Rediacc may record such renewals as exceeding the ceiling and contact you to reconcile the Subscription. On an Account on the Free plan, a renewal that would exceed the ceiling may be refused, except during the thirty (30) days after a paid Subscription of that Account ends."
               ]
             },
             "eligibleOrganization": {
               "title": "6.6 Professional, Free for Eligible Organizations",
               "content": [
                 "An <strong>\"Eligible Organization\"</strong> is an individual, a non-commercial project, an educational institution, an open-source project, or an organization that is not a government body and that, together with its affiliates, has fewer than fifty (50) staff (full-time equivalent, contractors included) and less than USD 500,000 of revenue plus outside funding raised in the last twelve (12) months.",
-                "Eligibility is applied for and attested in the account portal. Rediacc reviews each application and answers within twenty-four (24) hours. Acceptance does not confirm that the Customer is an Eligible Organization. Professional stays at no charge while the Customer remains an Eligible Organization. The attestation is renewed every twelve (12) months through a new application. When the Customer stops being an Eligible Organization, the Customer notifies Rediacc at <a href=\"mailto:sales@rediacc.com\">sales@rediacc.com</a> and moves to a paid plan. One free Professional Subscription is available per organization and its affiliates. When an attestation lapses or is revoked, the Account returns to the Free plan, and running Repositories keep working.",
+                "Eligibility is applied for and attested in the account portal. Rediacc reviews each application and answers within twenty-four (24) hours. Acceptance does not confirm that the Customer is an Eligible Organization. Professional stays at no charge while the Customer remains an Eligible Organization. The attestation is renewed every twelve (12) months through a new application. When the Customer stops being an Eligible Organization, the Customer notifies Rediacc at <a href=\"mailto:sales@rediacc.com\">sales@rediacc.com</a> and moves to a paid plan. One free Professional Subscription is available per person and per organization together with its affiliates; colleagues join the organization's Account, while education and open-source projects may apply per project. An accepted application may start with a lower Machine activation ceiling, which rises to the published figure within fourteen (14) days. When an attestation lapses or is revoked, the Account returns to the Free plan, and running Repositories keep working.",
                 "Rediacc may audit the attestation of an organization at most once in any twelve (12) months, on fifteen (15) days' written notice, by asking for reasonable documents that support it. The organization may respond before Rediacc records a finding. This Section does not shift to the Customer any burden of proof that the law places on Rediacc.",
                 "If an audit shows that an organization was not an Eligible Organization, Rediacc may revoke the free Professional Subscription and invoice the Professional list price for the period in which the organization was not eligible, for no more than the twenty-four (24) months before the audit notice, plus interest at the statutory rate. Audits and back-billing apply to organizations only and never to a consumer. An individual who holds the free Professional Subscription for purposes outside their trade, business or profession is a consumer, and these audits and back-billing never apply to that individual."
               ]

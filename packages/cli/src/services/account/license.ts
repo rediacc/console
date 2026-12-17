@@ -25,6 +25,7 @@ import {
   scanRemoteRepoLicenses,
   writeRepoLicense,
 } from './license-machine.js';
+import { abuseRefusalHint } from './license-refusal.js';
 import type {
   MachineActivationStatus,
   RuntimeRepoLicenseStatus,
@@ -228,7 +229,17 @@ export function issueRepoLicense(
   );
 }
 
-/** POST /licenses/activate-repo; a cap refusal (repository count, CPU ceiling) is rethrown with one hint line appended. */
+/** The hint line of a licence refusal: a cap (repository count, CPU ceiling) or an abuse-control refusal; null for any other. */
+function licenseRefusalHint(
+  code: string | undefined,
+  details: Record<string, unknown> | undefined
+): string | null {
+  if (code === REPOSITORY_LIMIT_REACHED) return t('errors.subscription.repositoryLimitHint');
+  if (code === CPU_CEILING_EXCEEDED) return t('errors.subscription.cpuCeilingExceededHint');
+  return abuseRefusalHint(code, details);
+}
+
+/** POST /licenses/activate-repo; a cap refusal (repository count, CPU ceiling) or an abuse-control refusal is rethrown with one hint line appended. */
 async function activateRepoOrHint(
   body: Record<string, unknown>
 ): Promise<{ license: unknown; cpuCeiling?: CpuCeilingStatus }> {
@@ -238,17 +249,9 @@ async function activateRepoOrHint(
       cpuCeiling?: CpuCeilingStatus;
     }>('/account/api/v1/licenses/activate-repo', { method: 'POST', body });
   } catch (error) {
-    const code = (error as { code?: string }).code;
-    if (
-      error instanceof Error &&
-      (code === REPOSITORY_LIMIT_REACHED || code === CPU_CEILING_EXCEEDED)
-    ) {
-      error.message = `${error.message}\n${t(
-        code === REPOSITORY_LIMIT_REACHED
-          ? 'errors.subscription.repositoryLimitHint'
-          : 'errors.subscription.cpuCeilingExceededHint'
-      )}`;
-    }
+    const { code, details } = error as { code?: string; details?: Record<string, unknown> };
+    const hint = licenseRefusalHint(code, details);
+    if (error instanceof Error && hint) error.message = `${error.message}\n${hint}`;
     throw error;
   }
 }

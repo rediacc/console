@@ -58,6 +58,8 @@ const TEMPLATE_FILES = [
   'statement.ts',
   // Added 2026-12-17 (operator decisions 2026-12-17): the dormant account notice, reminder and final notice.
   'account-lifecycle.ts',
+  // Added 2026-12-17 (operator decisions 2026-12-17): the repository transfer mails and the soft landing notices.
+  'abuse.ts',
 ];
 
 /** The CLDR plural categories `Intl.PluralRules` can select. */

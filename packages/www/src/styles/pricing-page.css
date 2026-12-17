@@ -1086,8 +1086,9 @@
   grid-column: 3;
 }
 
-/* The footnote that defines "Rediacc-hosted", full width under the two notes. */
-.pt-notes .pt-note-hosted {
+/* The footnotes that define "Rediacc-hosted" and the free account rule, full width under the two notes. */
+.pt-notes .pt-note-hosted,
+.pt-notes .pt-note-free-accounts {
   grid-column: 2 / -1;
   margin-top: var(--space-2);
   font-size: var(--font-size-xs);

@@ -25,6 +25,7 @@ import {
   scanRemoteRepoLicenses,
   writeRepoLicense,
 } from './license-machine.js';
+import { abuseRefusalHint } from './license-refusal.js';
 import type {
   RemoteRepoLicenseScanEntry,
   RepoBatchRecoveryFailureMode,
@@ -68,6 +69,8 @@ async function applyBatchRefreshResults(
     status: 'issued' | 'refreshed' | 'unchanged' | 'failed';
     license?: unknown;
     error?: string;
+    code?: string;
+    details?: Record<string, unknown>;
   }[],
   failures: { repositoryGuid: string; error: string }[],
   datastoreIdByGuid: Map<string, string | undefined>
@@ -105,6 +108,8 @@ async function applySingleBatchRefreshResult(
     status: 'issued' | 'refreshed' | 'unchanged' | 'failed';
     license?: unknown;
     error?: string;
+    code?: string;
+    details?: Record<string, unknown>;
   },
   failures: { repositoryGuid: string; error: string }[],
   datastoreId: string | undefined
@@ -126,9 +131,12 @@ async function applySingleBatchRefreshResult(
   if (result.status === 'unchanged') {
     return { issued: 0, refreshed: 0, unchanged: 1, failed: 0 };
   }
+  // A per-repository refusal of the abuse controls carries its code when the server sends one; the hint follows it.
+  const hint = abuseRefusalHint(result.code, result.details);
+  const error = result.error ?? DEFAULTS.CLOUD.UNKNOWN_ERROR;
   failures.push({
     repositoryGuid: result.repositoryGuid,
-    error: result.error ?? DEFAULTS.CLOUD.UNKNOWN_ERROR,
+    error: hint ? `${error} ${hint}` : error,
   });
   return { issued: 0, refreshed: 0, unchanged: 0, failed: 1 };
 }
@@ -511,6 +519,8 @@ async function runRepoLicenseBatch(
       status: 'issued' | 'refreshed' | 'unchanged' | 'failed';
       license?: unknown;
       error?: string;
+      code?: string;
+      details?: Record<string, unknown>;
     }[];
     cpuCeiling?: CpuCeilingStatus;
   }>('/account/api/v1/licenses/activate-repo-batch', {

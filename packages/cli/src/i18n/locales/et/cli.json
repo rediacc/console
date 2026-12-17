@@ -4264,7 +4264,13 @@
       "repositoryLimitHint": "Olemasolevad hoidlad töötavad ja uuenevad edasi. Eemaldage hoidla, mida te enam ei kasuta, või minge portaali lehel Tellimus kõrgemale paketile.",
       "cpuCeilingExceededHint": "Töötavaid süsteeme, varukoopiaid ja taastamisi see ei mõjuta. Kasutage väiksemat masinat või tõstke ülempiiri portaali lehel Masinad suure masina pääsme või paketi vahetusega.",
       "cpuCeilingWarning": "See masin teatab {{count}} loogilisest protsessorist, mis ületab teie paketi lubatud {{ceiling}}. Uued hoidlad, forgid ja litsentsid töötavad veel {{days}} päeva. Töötavaid süsteeme ja varukoopiaid see kunagi ei mõjuta. Tõstke ülempiiri portaali lehel Masinad suure masina pääsme või paketi vahetusega.",
-      "cpuCeilingGraceEnded": "See masin teatab {{count}} loogilisest protsessorist, mis ületab teie paketi lubatud {{ceiling}}, ja 30-päevane järelaeg on lõppenud, mistõttu uusi hoidlaid, forke ja litsentse sellel ei võeta vastu. Töötavaid süsteeme ja varukoopiaid see kunagi ei mõjuta. Tõstke ülempiiri portaali lehel Masinad suure masina pääsme või paketi vahetusega."
+      "cpuCeilingGraceEnded": "See masin teatab {{count}} loogilisest protsessorist, mis ületab teie paketi lubatud {{ceiling}}, ja 30-päevane järelaeg on lõppenud, mistõttu uusi hoidlaid, forke ja litsentse sellel ei võeta vastu. Töötavaid süsteeme ja varukoopiaid see kunagi ei mõjuta. Tõstke ülempiiri portaali lehel Masinad suure masina pääsme või paketi vahetusega.",
+      "boundElsewhereHint": "Hoidla kuulub organisatsioonile, kes selle esimesena litsentsis, ja tasuta konto ei saa üle võtta teise konto hoidlat. Looge uus hoidla või litsentsige see organisatsiooni kaudu, kellele see kuulub.",
+      "boundElsewhereTransferHint": "Taotlege konto portaalis üleandmist: kui praegune omanik selle kinnitab, kuulub hoidla sellele organisatsioonile.",
+      "lineageMismatchHint": "Haru litsentsib organisatsioon, kellele kuulub lähtehoidla. Litsentsige haru seal või looge sellesse organisatsiooni uus hoidla.",
+      "freeLimitsSuspendedHint": "Selle organisatsiooni tasuta limiidid on peatatud, kuni Rediacc kontot üle vaatab. Töötavad süsteemid töötavad edasi. Võtke ühendust toega või valige portaali lehel Tellimus tasuline pakett.",
+      "renewalOverMachineLimitHint": "Free-pakett uuendab litsentse ainult oma masinapiirangu piires. Eemaldage masin, mida te enam ei kasuta, või valige portaali lehel Tellimus tasuline pakett.",
+      "licenseSupersededHint": "Selle hoidla uuem litsents väljastati teisele masinale, seega seda koopiat enam ei uuendata. Kui hoidla peab töötama siin, väljastage selle litsents CLI kaudu sellel masinal uuesti."
     },
     "sync": {
       "absolutePathBlocked": "--remote tee peab olema suhteline, mitte absoluutne. Kasuta teed, mis on suhteline repositooriumi juurkaustast.",

@@ -60,7 +60,7 @@
           "version": "2026-12-17",
           "effective": "2027-01-16",
           "material": true,
-          "sha256": "6ebb23bfc410bddbf8c187071e94d7bc60bb35f2c6a59e490a8ed6a1680a31b3"
+          "sha256": "778c5bde2dad86f8fc35bd9d3311f38ae2d982ed8a7cbc861be009ccc4ca82c9"
         }
       ]
     },
@@ -114,7 +114,7 @@
           "version": "2026-12-17",
           "effective": "2027-01-16",
           "material": true,
-          "sha256": "d067259d4c1ca83250d3646b010278d28569aacc139959901dc0e8687f98a63a"
+          "sha256": "9b3ace663bd878f72e6f11df628b21362a78e512cf5aa64690760457b368ae35"
         }
       ]
     },
