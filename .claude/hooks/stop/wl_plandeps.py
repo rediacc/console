@@ -111,6 +111,7 @@ def _find_proof_tiers(hook_file: pathlib.Path, cwd: pathlib.Path) -> pathlib.Pat
 
 
 # The live tier's targets for a hook copy that sits in a tree without the map; test_wl_land_holder_landed.py holds it equal to the map's.
+REAL_CHECKOUT_MARK = pathlib.Path("scripts") / "ci-runner" / "gates.lock.json"
 DEFAULT_LIVE_TARGETS = ("hostinger", "vm", "bench")
 
 
@@ -124,7 +125,9 @@ def _live_targets(
     try:
         path = _find_proof_tiers(hook, cwd or pathlib.Path(wl_core.project_start()).resolve())
     except FileNotFoundError:
-        # A copy of the hook directory in a tree that carries no proof-tiers.json (a fixture tree) has no map to read: the documented default stands in, and the cwd's repository is still never read across a repository boundary (`_find_proof_tiers`).
+        # Only a fixture tree falls back: a real checkout carries scripts/ci-runner/gates.lock.json beside its map, and one that lost the map still raises. The cwd's repository is never read across a repository boundary (`_find_proof_tiers`).
+        if any((up / REAL_CHECKOUT_MARK).is_file() for up in hook.parents):
+            raise
         return DEFAULT_LIVE_TARGETS
     surfaces = json.loads(path.read_text(encoding="utf-8"))["surfaces"]
     return tuple(dict.fromkeys(t for s in surfaces.values() for t in s["live"]))
