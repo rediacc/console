@@ -152,8 +152,9 @@ Portal strings in `onboarding.json` for all 13 locales: tab labels (`installTabU
   - Accept: live-proof bench www-smoke
   - Also: `curl -s https://<bench www host>/en/ | grep -c 'href="/en/downloads"'` prints at least 1.
     (ticked) 2026-12-13T07:47:12Z by d778be9d: tick-proven: live-proof lp-5437c5cbecbd bench www-smoke rc=0 v=c7763a44-ecec-4f11-969e-cf82ec2225d1
-- [ ] BP-portal [live] On the bench portal, the Getting started page shows the install tabs, and every "Read tutorial" link points at the www origin.
+- [x] BP-portal [live] On the bench portal, the Getting started page shows the install tabs, and every "Read tutorial" link points at the www origin.
   - Accept: the portal smoke against the bench passes (exact invocation recorded by the writer), with a recorded check that each docs anchor on the Getting started page has an `href` starting `https://www.rediacc.com/`, and a `curl -s -o /dev/null -w '%{http_code}' https://www.rediacc.com/en/docs/tutorial-installation` that prints 200.
+    (ticked) 2026-12-17T14:23:17Z by d778be9d: hand-drill run 2026-12-17 rc=0: portal_health --target bench; curl -s -o /dev/null -w %{http_code} https://www.rediacc.com/en/docs/tutorial-installation; curl bench-eu /account/assets/index-BGCzrQiF.js | grep -o https://www.rediacc.com... | 0; 0 | portal health: GREEN, 1 host(s), 4 URL(s), 0 red
 - [x] PROD-edge [live] After the release flow's edge deploy of eu is green: repeat both bench checks against production edge eu.
   - Accept: `curl -s https://www.rediacc.com/en/ | grep -c 'href="/en/downloads"'` prints at least 1, and the portal smoke against edge eu passes.
     (ticked) 2026-11-23T11:09:31Z by ace763dd: portal_health --target stable --region eu rc 0 GREEN 7 URLs 0 red; curl -s https://www.rediacc.com/en | grep -c href="/en/downloads" prints 1, /en/downloads 200
