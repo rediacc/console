@@ -8,14 +8,14 @@
  * same pair an in-tab tap seals, so a sealed run can carry it as its approval.
  */
 
-import { stepDigest } from '@rediacc/shared/advisory';
+import { keyedStepDigest } from '@rediacc/shared/advisory';
 import {
   type ActionReceipt,
-  blindSensitiveStep,
   checkActionReceipt,
   type GatedEntry,
   type GatedRun,
   gateReasons,
+  hashedRaiseStep,
   newActionPollSecret,
   type ReceiptRefusal,
   type RequesterKind,
@@ -55,6 +55,8 @@ export interface TapDeps {
   write: (line: string) => void;
   sleep: (ms: number) => Promise<void>;
   now: () => number;
+  /** The config's step key (`deriveStepKey` of its content key): every value is hashed under it before it leaves. */
+  stepKey: () => Promise<Uint8Array>;
 }
 
 /** A redeemed receipt that admits the command in hand, and the approval a sealed run carries. */
@@ -90,14 +92,15 @@ function isTooFast(error: unknown): boolean {
 
 /** Raise the request for a gated run and print where to approve it; answers the request and the poll secret. */
 async function raiseFor(input: TapInput, deps: TapDeps, reasons: readonly string[]) {
-  // The digest is over the raw run, the one the executor and `admitRun` recompute; the step goes out blind (AP15, review 8a89f5a1.1), every sensitive value in its hashed form, which digests the same, so the account server recomputes the digest and holds the summary to it without the plain value. The hash is unsalted, so a low-entropy secret such as a short password can be guessed from it (review 2a4eea79.1).
+  // The digest is keyed (AP17, R7): every value of the run is hashed under the config's step key, so the step goes out with its structure readable and no value, and the account server recomputes the digest from it without the key and cannot confirm a guess at a weak secret.
   const run = {
     pathKey: input.entry.pathKey,
     params: input.run.params,
     positionals: input.run.positionals ?? {},
   };
-  const digest = await stepDigest(run);
-  const step = await blindSensitiveStep(input.entry, run);
+  const stepKey = await deps.stepKey();
+  const digest = await keyedStepDigest(run, stepKey);
+  const step = await hashedRaiseStep(run, stepKey);
   const { pollSecret, pollVerifier } = await newActionPollSecret();
   const raised = await deps.server.raise({
     requesterKind: input.requester.kind,

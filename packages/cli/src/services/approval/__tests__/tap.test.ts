@@ -6,7 +6,7 @@
  * account and the executor check.
  */
 
-import { stepDigest } from '@rediacc/shared/advisory';
+import { hashedStepDigest, keyedStepDigest } from '@rediacc/shared/advisory';
 import {
   type ActionReceipt,
   actionMatchCode,
@@ -20,6 +20,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ActionRequestPoll, ActionRequestServer } from '../action-request-client.js';
 import { requestTap, type TapDeps, TapRefusedError } from '../tap.js';
 
+const STEP_KEY = new Uint8Array(32).fill(7);
 const DELETE = getCommand('repo delete');
 const LIST = getCommand('repo list');
 if (!DELETE || !LIST) throw new Error('the contract lost repo delete or repo list');
@@ -104,6 +105,7 @@ function deps(server: ActionRequestServer) {
       return Promise.resolve();
     },
     now: () => Date.now(),
+    stepKey: () => Promise.resolve(STEP_KEY),
   };
   return { d, lines, slept };
 }
@@ -124,9 +126,12 @@ describe('requestTap', () => {
     expect(server.raise).toHaveBeenCalledTimes(1);
     const body = raised[0];
     expect(body?.stepDigest).toBe(
-      await stepDigest({ pathKey: 'repo delete', params: {}, positionals: { ref: 'mail' } })
+      await keyedStepDigest(
+        { pathKey: 'repo delete', params: {}, positionals: { ref: 'mail' } },
+        STEP_KEY
+      )
     );
-    expect(body?.summary).toMatchObject({ command: 'rdc repo delete mail', repo: 'mail' });
+    expect(body?.summary).toMatchObject({ command: 'rdc repo delete __redacted__', repo: 'mail' });
     expect(body?.pollVerifier).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(lines.join('\n')).toContain('https://portal.example/account/approve/req-1');
     const code = await actionMatchCode(body?.stepDigest ?? '', 'req-1');
@@ -158,7 +163,10 @@ describe('requestTap', () => {
   });
 
   it('a receipt for another digest is refused before dispatch', async () => {
-    const other = await stepDigest({ pathKey: 'repo delete', positionals: { ref: 'other' } });
+    const other = await keyedStepDigest(
+      { pathKey: 'repo delete', positionals: { ref: 'other' } },
+      STEP_KEY
+    );
     const { server } = stubServer([
       async () => ({ status: 'consumed', receipt: await receiptFor(other, 'req-1') }),
     ]);
@@ -250,12 +258,16 @@ describe('requestTap', () => {
     const body = raised[0];
     if (!body) throw new Error('nothing was raised');
     expect(JSON.stringify(body)).not.toContain('hunter2');
-    expect(body.step.params?.pointer).toBe('/db/password');
+    expect(JSON.stringify(body)).not.toContain('/db/password');
+    expect(Object.keys(body.step.params ?? {}).toSorted()).toEqual(['new', 'pointer']);
     // The digest the executor recomputes from the raw run is the one stated, and the server recomputes it from the
     // hashed step it holds.
-    const executorDigest = await stepDigest({ pathKey: 'config field rotate', ...run });
+    const executorDigest = await keyedStepDigest(
+      { pathKey: 'config field rotate', ...run },
+      STEP_KEY
+    );
     expect(body.stepDigest).toBe(executorDigest);
-    expect(await stepDigest(body.step)).toBe(executorDigest);
+    expect(await hashedStepDigest(body.step)).toBe(executorDigest);
     expect(tap?.digest).toBe(executorDigest);
     expect(tap?.approval.nonce).toBe(tap?.receipt.nonce);
   });
@@ -271,6 +283,7 @@ describe('requestTap', () => {
         return Promise.resolve();
       },
       now: () => now,
+      stepKey: () => Promise.resolve(STEP_KEY),
     };
     return d;
   }

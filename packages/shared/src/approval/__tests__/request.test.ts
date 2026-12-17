@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { type DigestStep, stepDigest } from '../../advisory/step-digest.js';
+import {
+  type DigestStep,
+  hashedStepDigest,
+  hashStep,
+  keyedStepDigest,
+  RawStepValueError,
+} from '../../advisory/step-digest.js';
 import { getCommand } from '../../cli-contract/index.js';
 import type { ContractCommand } from '../../cli-contract/types.js';
 import { approvalChallenge, newApprovalNonce } from '../../config-crypto/exec-approval.js';
@@ -9,14 +15,14 @@ import {
   type ActionReceipt,
   actionMatchCode,
   actionPollVerifier,
-  blindSensitiveStep,
   checkActionReceipt,
   gateReasons,
+  hashedRaiseStep,
   isGatedRun,
   MATCH_CODE_LENGTH,
   newActionPollSecret,
   perCommandReasons,
-  plainSecretSlots,
+  plainValueSlots,
   RaiseActionRequestSchema,
   statedDigestMatches,
   summaryCommandLine,
@@ -29,6 +35,8 @@ function entry(pathKey: string): ContractCommand {
   return found;
 }
 
+const KEY = new Uint8Array(32).fill(7);
+const OTHER_KEY = new Uint8Array(32).fill(9);
 const STEP_A = { pathKey: 'repo delete', params: {}, positionals: { ref: 'app:t1' } };
 const STEP_B = { pathKey: 'repo delete', params: {}, positionals: { ref: 'app:t2' } };
 
@@ -58,8 +66,8 @@ async function receiptFor(
 
 describe('receipts (D2)', () => {
   it('a receipt for digest A admits A and fails against digest B', async () => {
-    const a = await stepDigest(STEP_A);
-    const b = await stepDigest(STEP_B);
+    const a = await keyedStepDigest(STEP_A, KEY);
+    const b = await keyedStepDigest(STEP_B, KEY);
     const receipt = await receiptFor(a);
     const ok = await checkActionReceipt(receipt, {
       digest: a,
@@ -74,8 +82,8 @@ describe('receipts (D2)', () => {
   });
 
   it('a receipt whose stated digest was rewritten fails the challenge recompute', async () => {
-    const a = await stepDigest(STEP_A);
-    const b = await stepDigest(STEP_B);
+    const a = await keyedStepDigest(STEP_A, KEY);
+    const b = await keyedStepDigest(STEP_B, KEY);
     const forged = { ...(await receiptFor(a)), digest: b };
     expect(
       await checkActionReceipt(forged, { digest: b, requesterId: 'dev-1', now: Date.now() })
@@ -83,7 +91,7 @@ describe('receipts (D2)', () => {
   });
 
   it('a receipt minted for one requester is refused for another, and after its expiry', async () => {
-    const a = await stepDigest(STEP_A);
+    const a = await keyedStepDigest(STEP_A, KEY);
     const receipt = await receiptFor(a, { requesterId: 'grant-A' });
     expect(
       await checkActionReceipt(receipt, { digest: a, requesterId: 'grant-B', now: Date.now() })
@@ -98,7 +106,7 @@ describe('receipts (D2)', () => {
   });
 
   it('a malformed receipt is refused', async () => {
-    const a = await stepDigest(STEP_A);
+    const a = await keyedStepDigest(STEP_A, KEY);
     expect(
       await checkActionReceipt({ digest: a }, { digest: a, requesterId: 'dev-1', now: 0 })
     ).toEqual({ ok: false, reason: 'malformed' });
@@ -107,8 +115,8 @@ describe('receipts (D2)', () => {
 
 describe('match code', () => {
   it('is stable for one digest and request id and differs for another', async () => {
-    const a = await stepDigest(STEP_A);
-    const b = await stepDigest(STEP_B);
+    const a = await keyedStepDigest(STEP_A, KEY);
+    const b = await keyedStepDigest(STEP_B, KEY);
     const code = await actionMatchCode(a, 'req-1');
     expect(code).toMatch(new RegExp(`^[A-HJ-NP-Z2-9]{${MATCH_CODE_LENGTH}}$`));
     expect(await actionMatchCode(a, 'req-1')).toBe(code);
@@ -119,9 +127,19 @@ describe('match code', () => {
 
 describe('raise', () => {
   it('a stated digest must be the recomputed one', async () => {
-    const a = await stepDigest(STEP_A);
-    expect(await statedDigestMatches(STEP_A, a)).toBe(true);
-    expect(await statedDigestMatches(STEP_B, a)).toBe(false);
+    const a = await keyedStepDigest(STEP_A, KEY);
+    expect(await statedDigestMatches(await hashStep(STEP_A, KEY), a)).toBe(true);
+    expect(await statedDigestMatches(await hashStep(STEP_B, KEY), a)).toBe(false);
+  });
+
+  it('a step still holding a plain value is refused, never hashed unkeyed (AP17 red-first)', async () => {
+    const a = await keyedStepDigest(STEP_A, KEY);
+    expect(await statedDigestMatches(STEP_A, a)).toBe(false);
+    // The plain-hash digest of the raw step, the one the account server used to recompute, is refused too.
+    const { stepDigest: plainHashDigest } = await import('../../advisory/step-digest.js');
+    expect(await statedDigestMatches(STEP_A, await plainHashDigest(STEP_A))).toBe(false);
+    expect(plainValueSlots(STEP_A)).toEqual([{ where: 'positionals', key: 'ref' }]);
+    await expect(hashedStepDigest(STEP_A)).rejects.toBeInstanceOf(RawStepValueError);
   });
 
   it('the poll verifier is the relay handoff shape and the schema takes it', async () => {
@@ -132,10 +150,10 @@ describe('raise', () => {
     const body = {
       requesterKind: 'cli',
       requesterId: 'dev-1',
-      step: STEP_A,
-      stepDigest: await stepDigest(STEP_A),
+      step: await hashStep(STEP_A, KEY),
+      stepDigest: await keyedStepDigest(STEP_A, KEY),
       summary: {
-        command: 'rdc repo delete app:t1',
+        command: 'rdc repo delete __redacted__',
         machine: 'm1',
         repo: 'app:t1',
         grand: false,
@@ -159,7 +177,7 @@ describe('the summary a raise carries (review 066acae1.3)', () => {
       requesterKind: 'cli',
       requesterId: 'dev-1',
       step,
-      stepDigest: await stepDigest(step),
+      stepDigest: await keyedStepDigest(step, KEY),
       summary: {
         command,
         machine: null,
@@ -179,7 +197,7 @@ describe('the summary a raise carries (review 066acae1.3)', () => {
   });
 
   it('refuses a summary command that carries the secret unmasked', async () => {
-    const blind = await blindSensitiveStep(entry('config field rotate'), ROTATE);
+    const blind = await hashedRaiseStep(ROTATE, KEY);
     const leaked = await raiseBody(blind, 'rdc config field rotate --new hunter2');
     expect(RaiseActionRequestSchema.safeParse(leaked).success).toBe(false);
     const masked = await raiseBody(blind, 'rdc config field rotate --new __redacted__');
@@ -188,18 +206,18 @@ describe('the summary a raise carries (review 066acae1.3)', () => {
 
   it('refuses a summary command that is not the command of the step the digest covers', async () => {
     // A benign line drawn over the digest of a delete of another repo.
-    const swapped = await raiseBody(STEP_A, 'rdc repo delete app:t2');
+    const swapped = await raiseBody(await hashStep(STEP_A, KEY), 'rdc repo delete app:t2');
     expect(RaiseActionRequestSchema.safeParse(swapped).success).toBe(false);
   });
 });
 
-describe('a secret-blind raise (AP15, review 8a89f5a1.1)', () => {
+describe('a keyed raise (AP17, R7)', () => {
   const RUN = {
     pathKey: 'config field rotate',
     params: { new: 'hunter2', pointer: '/db/password' },
     positionals: {},
   };
-  const LINE = 'rdc config field rotate --new __redacted__ --pointer /db/password';
+  const LINE = 'rdc config field rotate --new __redacted__ --pointer __redacted__';
 
   async function wireBody(step: DigestStep, digest: string) {
     return {
@@ -219,79 +237,101 @@ describe('a secret-blind raise (AP15, review 8a89f5a1.1)', () => {
     };
   }
 
-  it('a raise with a sensitive param never holds its plain value on the wire', async () => {
-    const step = await blindSensitiveStep(entry('config field rotate'), RUN);
-    const body = await wireBody(step, await stepDigest(RUN));
+  it('a raise holds no plain value on the wire, while the structure stays readable', async () => {
+    const step = await hashedRaiseStep(RUN, KEY);
+    const body = await wireBody(step, await keyedStepDigest(RUN, KEY));
     const wire = JSON.stringify(RaiseActionRequestSchema.parse(body));
     expect(wire).not.toContain('hunter2');
-    expect(step.params?.pointer).toBe('/db/password');
+    expect(wire).not.toContain('/db/password');
+    expect(Object.keys(step.params ?? {}).toSorted()).toEqual(['new', 'pointer']);
     expect(body.summary.command).toBe(LINE);
   });
 
-  it('the schema refuses a plain sensitive value, even under a masked summary', async () => {
-    const body = await wireBody(RUN, await stepDigest(RUN));
-    expect(body.summary.command).toBe(LINE);
+  it('the schema refuses a plain value, secret or not, even under a masked summary', async () => {
+    const body = await wireBody(RUN, await keyedStepDigest(RUN, KEY));
     const parsed = RaiseActionRequestSchema.safeParse(body);
     expect(parsed.success).toBe(false);
-    expect(parsed.error?.issues.map((i) => i.path.join('.'))).toContain('step.params.new');
-    expect(plainSecretSlots(entry('config field rotate'), RUN)).toEqual([
+    expect(parsed.error?.issues.map((i) => i.path.join('.'))).toEqual(
+      expect.arrayContaining(['step.params.new', 'step.params.pointer'])
+    );
+    expect(plainValueSlots(RUN)).toEqual([
       { where: 'params', key: 'new' },
+      { where: 'params', key: 'pointer' },
     ]);
   });
 
-  it('a positional, an unknown option and a nested key that look sensitive travel hashed', async () => {
-    const run = {
-      pathKey: 'config field rotate',
-      params: { 'api-token': 'tok-1', extra: { password: 'pw-1' } },
-      positionals: { secret: 'pos-1', ref: 'mail' },
-    };
-    const step = await blindSensitiveStep(entry('config field rotate'), run);
-    const wire = JSON.stringify(step);
-    for (const plain of ['tok-1', 'pw-1', 'pos-1']) expect(wire).not.toContain(plain);
-    expect(step.positionals?.ref).toBe('mail');
-    expect(plainSecretSlots(entry('config field rotate'), step)).toEqual([]);
-    expect(await stepDigest(step)).toBe(await stepDigest(run));
-  });
-
-  it('an unset sensitive flag (null, false) stays absent from the drawn line and is never hashed (2a4eea79.3)', async () => {
+  it('an unset sensitive flag (null, false) stays absent from the drawn line and the digest (2a4eea79.3)', async () => {
     for (const unset of [null, false]) {
       const run = { ...RUN, params: { ...RUN.params, new: unset } };
-      const step = await blindSensitiveStep(entry('config field rotate'), run);
-      expect(step.params?.new).toBe(unset);
+      const step = await hashedRaiseStep(run, KEY);
+      expect(step.params).not.toHaveProperty('new');
       expect(summaryCommandLine(entry('config field rotate'), step)).toBe(
-        'rdc config field rotate --pointer /db/password'
+        'rdc config field rotate --pointer __redacted__'
       );
-      expect(plainSecretSlots(entry('config field rotate'), step)).toEqual([]);
-      expect(await stepDigest(step)).toBe(await stepDigest(run));
+      expect(plainValueSlots(step)).toEqual([]);
+      expect(await hashedStepDigest(step)).toBe(await keyedStepDigest(run, KEY));
     }
   });
 
   it('the server-side recompute over the hashed step equals the requester digest', async () => {
-    const requesterDigest = await stepDigest(RUN);
-    const step = await blindSensitiveStep(entry('config field rotate'), RUN);
+    const requesterDigest = await keyedStepDigest(RUN, KEY);
+    const step = await hashedRaiseStep(RUN, KEY);
     expect(await statedDigestMatches(step, requesterDigest)).toBe(true);
     // A hashed step of another secret does not match the stated digest.
-    const other = await blindSensitiveStep(entry('config field rotate'), {
-      ...RUN,
-      params: { ...RUN.params, new: 'hunter3' },
-    });
+    const other = await hashedRaiseStep({ ...RUN, params: { ...RUN.params, new: 'hunter3' } }, KEY);
     expect(await statedDigestMatches(other, requesterDigest)).toBe(false);
   });
 
-  it('a receipt bound to the server digest admits the run the executor recomputes from raw values', async () => {
-    const step = await blindSensitiveStep(entry('config field rotate'), RUN);
-    const serverDigest = await stepDigest(step);
+  it('two requesters with different keys fingerprint one weak secret differently', async () => {
+    const a = await keyedStepDigest(RUN, KEY);
+    const b = await keyedStepDigest(RUN, OTHER_KEY);
+    expect(a).not.toBe(b);
+  });
+
+  it('a dictionary guess over a server-held step yields no match without the key', async () => {
+    // The server holds the hashed step and its digest. It guesses the weak secret from a dictionary with every
+    // value it can hash itself (the unkeyed hash, and any key it can invent): none reproduces the stored digest.
+    const stored = await keyedStepDigest(RUN, KEY);
+    for (const guess of ['hunter1', 'hunter2', 'password', 'letmein']) {
+      for (const serverKey of [new Uint8Array(32), new Uint8Array(32).fill(1), OTHER_KEY]) {
+        expect(
+          await keyedStepDigest({ ...RUN, params: { ...RUN.params, new: guess } }, serverKey)
+        ).not.toBe(stored);
+      }
+    }
+  });
+
+  it('a receipt bound to the keyed digest admits the run the executor recomputes under the same key', async () => {
+    const step = await hashedRaiseStep(RUN, KEY);
+    const serverDigest = await hashedStepDigest(step);
     const receipt = await receiptFor(serverDigest);
-    const executorDigest = await stepDigest(RUN);
+    const executorDigest = await keyedStepDigest(RUN, KEY);
     const admitted = await checkActionReceipt(receipt, {
       digest: executorDigest,
       requesterId: 'dev-1',
       now: Date.now(),
     });
     expect(admitted.ok).toBe(true);
-    const otherRun = await stepDigest({ ...RUN, params: { ...RUN.params, new: 'hunter3' } });
+    const otherRun = await keyedStepDigest(
+      { ...RUN, params: { ...RUN.params, new: 'hunter3' } },
+      KEY
+    );
     const refused = await checkActionReceipt(receipt, {
       digest: otherRun,
+      requesterId: 'dev-1',
+      now: Date.now(),
+    });
+    expect(refused).toEqual({ ok: false, reason: 'digest-mismatch' });
+  });
+
+  it('a receipt bound to a plain-hash digest is refused for the keyed run (AP17 red-first)', async () => {
+    // The digest the unkeyed hash gave before AP17.
+    const { stepDigest: legacyDigest } = await import('../../advisory/step-digest.js');
+    const plain = await legacyDigest(RUN);
+    expect(plain).not.toBe(await keyedStepDigest(RUN, KEY));
+    const receipt = await receiptFor(plain);
+    const refused = await checkActionReceipt(receipt, {
+      digest: await keyedStepDigest(RUN, KEY),
       requesterId: 'dev-1',
       now: Date.now(),
     });

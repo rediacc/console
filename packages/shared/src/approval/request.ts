@@ -9,10 +9,11 @@
  */
 import { z } from 'zod';
 import {
-  blindStep,
   type DigestStep,
+  hashedStepDigest,
+  hashStep,
   isHashedStepValue,
-  stepDigest,
+  rawStepSlots,
 } from '../advisory/step-digest.js';
 import { type GrandEntry, isDeleteCommand, targetsGrand } from '../auth/approval.js';
 import { isPreviewRun } from '../auth/preview-run.js';
@@ -155,47 +156,22 @@ export function isSecretStepValue(
 }
 
 /**
- * The step a requester sends on the wire (AP15): every secret value (`isSecretStepValue`) in its hashed form, so
- * the account server recomputes the same digest and draws the same masked command without ever holding the secret.
+ * The step a requester sends on the wire (AP17): every value in its keyed hashed form under the config's step key,
+ * the structure (path key, parameter names, arity) readable. The account server recomputes the digest from it
+ * without the key, and no value, secret or not, reaches it.
  */
-export function blindSensitiveStep(
-  entry: ContractCommand | undefined,
-  step: DigestStep
-): Promise<DigestStep> {
-  // An unset flag (null, false) reveals nothing and draws as absent; hashed, it drew as `--flag __redacted__`
-  // while the raw run omits it (review 2a4eea79.3).
-  return blindStep(
-    step,
-    (where, key, value) => shown(value) && isSecretStepValue(entry, where, key, value)
-  );
-}
-
-/** Whether one slot holds a secret in plain: unset values, the placeholder and a hashed value reveal nothing. */
-function carriesPlainSecret(
-  entry: ContractCommand | undefined,
-  where: 'params' | 'positionals',
-  key: string,
-  value: unknown
-): boolean {
-  if (!shown(value) || value === MASKED || isHashedStepValue(value)) return false;
-  return isSecretStepValue(entry, where, key, value);
+export function hashedRaiseStep(step: DigestStep, stepKey: Uint8Array): Promise<DigestStep> {
+  return hashStep(step, stepKey);
 }
 
 /**
- * The slots of a step that carry a secret value in plain; empty for a step fit for the wire. An absent value, null,
- * false and the {@link MASKED} placeholder reveal nothing and pass.
+ * The slots of a step that carry a value in plain; empty for a step fit for the wire. An absent value reveals
+ * nothing and passes; every other value must be hashed, secret or not (AP17).
  */
-export function plainSecretSlots(
-  entry: ContractCommand | undefined,
+export function plainValueSlots(
   step: DigestStep
 ): Array<{ where: 'params' | 'positionals'; key: string }> {
-  const found: Array<{ where: 'params' | 'positionals'; key: string }> = [];
-  for (const where of ['params', 'positionals'] as const) {
-    for (const [key, value] of Object.entries(step[where] ?? {})) {
-      if (carriesPlainSecret(entry, where, key, value)) found.push({ where, key });
-    }
-  }
-  return found;
+  return rawStepSlots(step);
 }
 
 /** The body of `POST /action-requests`. */
@@ -204,7 +180,7 @@ export const RaiseActionRequestSchema = z
     requesterKind: RequesterKindSchema,
     /** The device id, conversation id or grant id. */
     requesterId: z.string().min(1).max(200),
-    /** The step with every secret value in its hashed form (`blindSensitiveStep`); a plain secret is refused. */
+    /** The step with every value in its keyed hashed form (`hashedRaiseStep`); a plain value is refused. */
     step: DigestStepSchema,
     /** The digest the requester states; the server refuses one that differs from `stepDigest(step)`. */
     stepDigest: StepDigestSchema,
@@ -213,11 +189,11 @@ export const RaiseActionRequestSchema = z
   })
   .superRefine((body, ctx) => {
     const entry = getCommand(body.step.pathKey);
-    for (const { where, key } of plainSecretSlots(entry, body.step)) {
+    for (const { where, key } of plainValueSlots(body.step)) {
       ctx.addIssue({
         code: 'custom',
         path: ['step', where, key],
-        message: 'A sensitive value travels only in its hashed form',
+        message: 'A step value travels only in its keyed hashed form',
       });
     }
     if (body.summary.command !== summaryCommandLine(entry, body.step)) {
@@ -292,7 +268,9 @@ export type {
 
 /** Whether the digest a requester states is the one the server recomputes from the step it submitted. */
 export async function statedDigestMatches(step: DigestStep, stated: string): Promise<boolean> {
-  return (await stepDigest(step)) === stated;
+  // A step still holding a plain value is no digest-bearing step: refuse, never hash it unkeyed.
+  if (rawStepSlots(step).length > 0) return false;
+  return (await hashedStepDigest(step)) === stated;
 }
 
 /** A fresh poll secret (32 random bytes, base64url) and the verifier the server stores for it. */
@@ -338,11 +316,7 @@ export async function actionMatchCode(digest: string, requestId: string): Promis
 
 /** Why a receipt does not admit the run in hand. */
 export type ReceiptRefusal =
-  | 'malformed'
-  | 'digest-mismatch'
-  | 'challenge-mismatch'
-  | 'other-requester'
-  | 'expired';
+  'malformed' | 'digest-mismatch' | 'challenge-mismatch' | 'other-requester' | 'expired';
 
 /** The challenge a receipt's assertion signed, read from its clientDataJSON; null when unreadable. */
 export function receiptChallenge(receipt: Pick<ActionReceipt, 'assertion'>): string | null {
@@ -416,12 +390,7 @@ const MACHINE_SECRET_PARAM = 'machine-secret';
 
 /** Why a run is gated: it needs a tap from the approver before it runs. */
 export type GateReason =
-  | 'destructive'
-  | 'delete'
-  | 'grand'
-  | 'secret-reveal'
-  | 'key-change'
-  | 'machine-secret';
+  'destructive' | 'delete' | 'grand' | 'secret-reveal' | 'key-change' | 'machine-secret';
 
 /** Why a gated run needs a tap of its own, whatever an elevation window says. */
 export type PerCommandReason = 'delete' | 'grand' | 'ai-proposed' | 'key-change' | 'mcp-grant';

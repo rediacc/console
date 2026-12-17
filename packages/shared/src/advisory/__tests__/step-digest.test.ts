@@ -7,9 +7,16 @@ import { describe, expect, it } from 'vitest';
 import { canonicalize } from '../../config-crypto/canonical.js';
 import {
   blindStep,
+  deriveStepKey,
   HASHED_VALUE_KEY,
+  hashedStepDigest,
+  hashStep,
   hashStepValue,
   isHashedStepValue,
+  keyedStepDigest,
+  keyedValueHash,
+  RawStepValueError,
+  STEP_VALUE_LABEL,
   stepDigest,
   stepValueHash,
 } from '../step-digest.js';
@@ -138,5 +145,66 @@ describe('stepDigest (AP15)', () => {
       returned = stepValueHash(Number.NaN);
     }).not.toThrow();
     await expect(returned).rejects.toThrow('non-finite');
+  });
+});
+
+describe('the keyed step digest (AP17, R7)', () => {
+  const KEY = new Uint8Array(32).fill(3);
+  const OTHER = new Uint8Array(32).fill(4);
+
+  async function hmacHex(key: Uint8Array, body: Uint8Array): Promise<string> {
+    const mac = await crypto.subtle.importKey(
+      'raw',
+      key as Uint8Array<ArrayBuffer>,
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['sign']
+    );
+    const sig = await crypto.subtle.sign('HMAC', mac, body as Uint8Array<ArrayBuffer>);
+    return Array.from(new Uint8Array(sig), (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  it('the value hash is HMAC-SHA256 over the label, a NUL and the canonical value', async () => {
+    const domain = new TextEncoder().encode(`${STEP_VALUE_LABEL}\0`);
+    const body = canonicalize('hunter2');
+    const bytes = new Uint8Array(domain.length + body.length);
+    bytes.set(domain, 0);
+    bytes.set(body, domain.length);
+    expect(await keyedValueHash('hunter2', KEY)).toBe(await hmacHex(KEY, bytes));
+    expect(await keyedValueHash('hunter2', KEY)).not.toBe(await stepValueHash('hunter2'));
+  });
+
+  it('two keys give two fingerprints for one weak secret, and a hashed value passes through', async () => {
+    expect(await keyedValueHash('hunter2', KEY)).not.toBe(await keyedValueHash('hunter2', OTHER));
+    const hashed = await hashStepValue('hunter2');
+    expect(await keyedValueHash(hashed, KEY)).toBe(hashed[HASHED_VALUE_KEY]);
+  });
+
+  it('the step key is HKDF of the content key under the fixed label, so it follows a rotation', async () => {
+    const a = await deriveStepKey(new Uint8Array(32).fill(1));
+    const b = await deriveStepKey(new Uint8Array(32).fill(2));
+    expect(a).toHaveLength(32);
+    expect(await deriveStepKey(new Uint8Array(32).fill(1))).toEqual(a);
+    expect(a).not.toEqual(b);
+  });
+
+  it('a holder of the key and a holder of the hashed step compute the one digest', async () => {
+    const hashed = await hashStep(ROTATE, KEY);
+    expect(JSON.stringify(hashed)).not.toContain('hunter2');
+    expect(Object.keys(hashed.params ?? {}).toSorted()).toEqual(['new', 'pointer']);
+    expect(await hashedStepDigest(hashed)).toBe(await keyedStepDigest(ROTATE, KEY));
+    expect(await keyedStepDigest(ROTATE, OTHER)).not.toBe(await keyedStepDigest(ROTATE, KEY));
+  });
+
+  it('refuses a raw value instead of hashing it unkeyed', async () => {
+    await expect(hashedStepDigest(ROTATE)).rejects.toBeInstanceOf(RawStepValueError);
+    // The pre-AP17 digest of a raw step is not the keyed digest.
+    expect(await stepDigest(ROTATE)).not.toBe(await keyedStepDigest(ROTATE, KEY));
+  });
+
+  it('an unset flag (undefined, null, false) digests as absent', async () => {
+    const base = { pathKey: 'repo up', params: { mount: true }, positionals: {} };
+    const unset = { ...base, params: { mount: true, a: null, b: false, c: undefined } };
+    expect(await keyedStepDigest(unset, KEY)).toBe(await keyedStepDigest(base, KEY));
   });
 });

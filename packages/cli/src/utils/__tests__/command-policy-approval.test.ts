@@ -6,7 +6,7 @@
  * bindings and the hook order are the real ones; the account server is the tap seam's stub.
  */
 
-import { stepDigest } from '@rediacc/shared/advisory';
+import { hashedStepDigest, keyedStepDigest } from '@rediacc/shared/advisory';
 import { actionMatchCode, type RaiseActionRequest } from '@rediacc/shared/approval';
 import { getCommand } from '@rediacc/shared/cli-contract';
 import { approvalChallenge, newApprovalNonce, toBase64Url } from '@rediacc/shared/config-crypto';
@@ -63,6 +63,7 @@ class Exited extends Error {
   }
 }
 
+const STEP_KEY = new Uint8Array(32).fill(7);
 const REMOTE = {
   apiUrl: 'https://portal.example',
   storeId: '00000000-0000-4000-8000-000000000001',
@@ -148,6 +149,7 @@ beforeEach(() => {
     write: () => undefined,
     sleep: async () => undefined,
     now: () => Date.now(),
+    stepKey: () => Promise.resolve(STEP_KEY),
   }));
 });
 
@@ -192,7 +194,7 @@ describe('the needs_tap verdict', () => {
       requesterId: REMOTE.storageKeyId,
       step: { pathKey: 'repo delete' },
     });
-    expect(raised[0]?.stepDigest).toBe(await stepDigest(raised[0]?.step ?? { pathKey: '' }));
+    expect(raised[0]?.stepDigest).toBe(await hashedStepDigest(raised[0]?.step ?? { pathKey: '' }));
     expect(m.reached).toHaveBeenCalled();
     expect(policy.currentTapReceipt()?.digest).toBe(raised[0]?.stepDigest);
   });
@@ -209,7 +211,10 @@ describe('the needs_tap verdict', () => {
 
   it('a receipt for another digest is refused before the action runs', async () => {
     useRemote(true);
-    const other = await stepDigest({ pathKey: 'repo delete', positionals: { ref: 'other:t' } });
+    const other = await keyedStepDigest(
+      { pathKey: 'repo delete', positionals: { ref: 'other:t' } },
+      STEP_KEY
+    );
     answer = async () => ({ status: 'consumed', receipt: await receiptFor(other) });
     await run(['repo', 'delete', 'mail:t']);
     expect(m.reached).not.toHaveBeenCalled();
@@ -299,7 +304,10 @@ describe('a --proxy run (box AP4, the proxy path of D4)', () => {
 
   it('a proxied receipt for another digest is refused before anything is sent', async () => {
     useRemote(true);
-    const other = await stepDigest({ pathKey: 'repo delete', positionals: { ref: 'other:t' } });
+    const other = await keyedStepDigest(
+      { pathKey: 'repo delete', positionals: { ref: 'other:t' } },
+      STEP_KEY
+    );
     answer = async () => ({ status: 'consumed', receipt: await receiptFor(other) });
     await run([...PROXY, 'repo', 'delete', 'mail:t']);
     expect(m.proxied).not.toHaveBeenCalled();

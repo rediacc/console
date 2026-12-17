@@ -505,6 +505,10 @@ let tapDeps: () => TapDeps = () => ({
   write: (line) => writeStderr(`${line}\n`),
   sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   now: () => Date.now(),
+  // AP17 handover: the config's content key is reached only through an unlocked config slice; no source is wired
+  // here yet, so a tap is refused (fail closed) rather than raised under an unkeyed digest.
+  stepKey: () =>
+    Promise.reject(new Error('The config step key is not available to the approval tap yet.')),
 });
 
 /** Replace the tap seam (tests); answers the previous one. */
