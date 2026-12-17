@@ -1964,6 +1964,7 @@
   "commands.repo.gc.nothing": "Rien à collecter sur {{machine}} : chaque commit est accessible",
   "commands.repo.gc.partlyFailed": "{{failed}} commit(s) sur {{total}} n'ont pas pu être supprimés",
   "commands.repo.gc.started": "{{started}} suppression(s) sur {{total}} s'exécutent comme jobs ; suivez-les avec rdc job list.",
+  "commands.repo.gc.viewDisagrees": "Nettoyage refusé : {{count}} candidat(s) sont des dépôts nommés par la configuration ({{repos}}). Rien n'a été supprimé.",
   "commands.repo.gpu.description": "Accorde à un dépôt un périphérique CDI (par exemple nvidia.com/gpu=all) pour que ses conteneurs puissent le demander, ou le retire à nouveau. La machine applique l'autorisation ; une autorisation exclusive réserve le périphérique à un seul dépôt.",
   "commands.repo.gpu.descriptionShort": "Accorder ou retirer des périphériques GPU à un dépôt",
   "commands.repo.gpu.deviceOption": "Nom CDI complet du périphérique (p. ex. nvidia.com/gpu=all)",

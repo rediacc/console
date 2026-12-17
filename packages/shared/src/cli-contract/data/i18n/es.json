@@ -1964,6 +1964,7 @@
   "commands.repo.gc.nothing": "Nada que recolectar en {{machine}}: todos los commits son accesibles",
   "commands.repo.gc.partlyFailed": "No se pudieron eliminar {{failed}} de {{total}} commit(s)",
   "commands.repo.gc.started": "{{started}} de {{total}} eliminaciones se ejecutan como trabajos; se siguen con rdc job list.",
+  "commands.repo.gc.viewDisagrees": "Recolección rechazada: {{count}} candidato(s) son repositorios que la configuración nombra ({{repos}}). No se eliminó nada.",
   "commands.repo.gpu.description": "Concede a un repositorio un dispositivo CDI (por ejemplo nvidia.com/gpu=all) para que sus contenedores puedan solicitarlo, o lo revoca de nuevo. La máquina hace cumplir la concesión; una concesión exclusiva reserva el dispositivo para un solo repositorio.",
   "commands.repo.gpu.descriptionShort": "Conceder o revocar dispositivos GPU a un repositorio",
   "commands.repo.gpu.deviceOption": "Nombre CDI completo del dispositivo (p. ej. nvidia.com/gpu=all)",

@@ -741,7 +741,8 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
       registerRepoMaintenanceCommands(repo, admin);
     beforeEach(() => {
       mockListRepositories.mockResolvedValue([
-        { name: 'c1', config: { repositoryGuid: 'g-c1', immutable: true } },
+        // A commit object: `repo commit` keys the record by its own GUID. A named immutable fork is a repository gc never collects.
+        { name: 'g-c1', config: { repositoryGuid: 'g-c1', immutable: true } },
       ]);
       plain.answer = { ...plain.answer, stdout: '[{"name":"g-c1","mounted":false}]' };
     });

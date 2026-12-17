@@ -62,11 +62,20 @@ const ORPHAN_GUID = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
  */
 function configWithNamedDatastore(): void {
   mockGetCurrent.mockResolvedValue({
-    resources: { repositories: { app: { placement: { datastore: 'tier1' } } } },
+    resources: {
+      repositories: {
+        app: { placement: { datastore: 'tier1' } },
+        [ORPHAN_GUID]: { placement: { datastore: 'tier1' } },
+      },
+    },
   });
+  // The orphan is a commit object, the record `repo commit` keys by its own GUID; a named immutable fork tag is a repository gc never collects.
   mockListRepositories.mockResolvedValue([
-    { name: 'app', config: { repositoryGuid: 'guid-app', tag: 'latest', head: 'guid-app' } },
-    { name: 'app', config: { repositoryGuid: ORPHAN_GUID, tag: 'old', immutable: true } },
+    { name: 'app:latest', config: { repositoryGuid: 'guid-app', tag: 'latest', head: 'guid-app' } },
+    {
+      name: `${ORPHAN_GUID}:latest`,
+      config: { repositoryGuid: ORPHAN_GUID, tag: 'latest', immutable: true },
+    },
   ]);
 }
 
@@ -134,7 +143,12 @@ describe('repo gc / fsck enumerate every recorded datastore (#74)', () => {
     'refuses a datastore name with %s, which the candidate list cannot carry',
     async (_n, name) => {
       mockGetCurrent.mockResolvedValue({
-        resources: { repositories: { app: { placement: { datastore: name } } } },
+        resources: {
+          repositories: {
+            app: { placement: { datastore: name } },
+            [ORPHAN_GUID]: { placement: { datastore: name } },
+          },
+        },
       });
       mockExecute.mockImplementation(({ functionName, datastore }) =>
         Promise.resolve({

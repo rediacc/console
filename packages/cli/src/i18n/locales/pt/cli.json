@@ -2190,7 +2190,8 @@
         "descriptionShort": "Recolher como lixo os commits imutáveis inalcançáveis numa máquina",
         "dryRunHeader": "{{count}} commit(s) inalcançável(eis) seria(m) eliminado(s):",
         "dryRunHint": "Execute novamente com --apply para os eliminar.",
-        "nothing": "Nada a recolher em {{machine}}: todos os commits são alcançáveis"
+        "nothing": "Nada a recolher em {{machine}}: todos os commits são alcançáveis",
+        "viewDisagrees": "Coleta recusada: {{count}} candidato(s) são repositórios que a configuração nomeia ({{repos}}). Nada foi excluído."
       },
       "list": {
         "descriptionShort": "Lista os repositórios de uma máquina",

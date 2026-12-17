@@ -2183,6 +2183,7 @@
         "partlyFailed": "{{failed}} commit'i {{total}}-st ei õnnestunud kustutada",
         "noSummary": "gc-töö ei trükkinud kokkuvõtet, seega kogusummad pole teada. Käivita proovikäivitus uuesti, et näha, mis on järel.",
         "datastorePathUnsupported": "Andmehoidla tee {{path}} sisaldab märki ',' või '@', mida töö loendiparameeter edastada ei saa. Nimeta tee ümber.",
+        "viewDisagrees": "Kogumisest keelduti: {{count}} kandidaati on konfiguratsioonis nimetatud hoidlad ({{repos}}). Midagi ei kustutatud.",
         "applyOption": "Kustuta ligipääsmatud commit'id päriselt (vaikimisi on kuiv eelvaade)",
         "deleted": "Commit {{commit}} kustutatud",
         "deleteFailed": "Commit'i {{commit}} kustutamine ebaõnnestus",

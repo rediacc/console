@@ -1964,6 +1964,7 @@
   "commands.repo.gc.nothing": "Nothing to collect on {{machine}}: every commit is reachable",
   "commands.repo.gc.partlyFailed": "{{failed}} of {{total}} commit(s) could not be deleted",
   "commands.repo.gc.started": "{{started}} of {{total}} deletion(s) are running as jobs; follow them with rdc job list.",
+  "commands.repo.gc.viewDisagrees": "Refusing to collect: {{count}} candidate(s) are repositories the config names ({{repos}}). Nothing was deleted.",
   "commands.repo.gpu.description": "Grant a repository a CDI device (for example nvidia.com/gpu=all) so its containers can request it, or revoke it again. The machine enforces the grant; an exclusive grant reserves the device for one repository.",
   "commands.repo.gpu.descriptionShort": "Grant or revoke GPU devices for a repository",
   "commands.repo.gpu.deviceOption": "Fully qualified CDI device name (e.g. nvidia.com/gpu=all)",

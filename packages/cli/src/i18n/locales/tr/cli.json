@@ -2183,6 +2183,7 @@
         "partlyFailed": "{{total}} commit'ten {{failed}} tanesi silinemedi",
         "noSummary": "gc işi özet yazdırmadı, bu yüzden toplamlar bilinmiyor. Geriye ne kaldığını görmek için deneme çalıştırmasını yeniden yapın.",
         "datastorePathUnsupported": "{{path}} veri deposu yolu, işin liste parametresinin taşıyamadığı ',' veya '@' karakterini içeriyor. Yolu yeniden adlandırın.",
+        "viewDisagrees": "Toplama reddedildi: {{count}} aday, yapılandırmanın adlandırdığı depolar ({{repos}}). Hiçbir şey silinmedi.",
         "applyOption": "Erişilemez commit'leri gerçekten sil (varsayılan, deneme çalıştırması önizlemesidir)",
         "deleted": "{{commit}} commit'i silindi",
         "deleteFailed": "{{commit}} commit'i silinemedi",

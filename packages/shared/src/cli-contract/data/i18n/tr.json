@@ -1964,6 +1964,7 @@
   "commands.repo.gc.nothing": "{{machine}} üzerinde temizlenecek bir şey yok: her commit'e erişilebilir",
   "commands.repo.gc.partlyFailed": "{{total}} commit'ten {{failed}} tanesi silinemedi",
   "commands.repo.gc.started": "{{total}} silme işleminden {{started}} tanesi iş olarak çalışıyor; bunları takip etmek için: rdc job list.",
+  "commands.repo.gc.viewDisagrees": "Toplama reddedildi: {{count}} aday, yapılandırmanın adlandırdığı depolar ({{repos}}). Hiçbir şey silinmedi.",
   "commands.repo.gpu.description": "Bir depoya CDI cihazı verir (örneğin nvidia.com/gpu=all); böylece konteynerleri onu isteyebilir. İzni geri de alabilir. İzni makine uygular; özel izin cihazı tek bir depoya ayırır.",
   "commands.repo.gpu.descriptionShort": "Bir depoya GPU cihazı ver veya geri al",
   "commands.repo.gpu.deviceOption": "Tam nitelikli CDI cihaz adı (örn. nvidia.com/gpu=all)",

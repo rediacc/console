@@ -2183,6 +2183,7 @@
         "partlyFailed": "{{failed}} commit(s) sur {{total}} n'ont pas pu être supprimés",
         "noSummary": "Le job gc n'a imprimé aucun résumé, les totaux sont donc inconnus. Relancez la simulation pour voir ce qui reste.",
         "datastorePathUnsupported": "Le chemin du datastore {{path}} contient ',' ou '@', que le paramètre de liste du job ne peut pas transporter. Renommez le chemin.",
+        "viewDisagrees": "Nettoyage refusé : {{count}} candidat(s) sont des dépôts nommés par la configuration ({{repos}}). Rien n'a été supprimé.",
         "applyOption": "Supprimer réellement les commits inaccessibles (aperçu à blanc par défaut)",
         "deleted": "Commit {{commit}} supprimé",
         "deleteFailed": "Échec de la suppression du commit {{commit}}",

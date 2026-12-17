@@ -1964,6 +1964,7 @@
   "commands.repo.gc.nothing": "{{machine}} に回収対象はありません: すべてのコミットが到達可能です",
   "commands.repo.gc.partlyFailed": "{{total}} 件のコミットのうち {{failed}} 件を削除できませんでした",
   "commands.repo.gc.started": "{{total}} 件中 {{started}} 件の削除がジョブとして実行中です。rdc job list で確認できます。",
+  "commands.repo.gc.viewDisagrees": "回収を拒否しました: {{count}} 件の候補は設定に名前のあるリポジトリです ({{repos}})。何も削除していません。",
   "commands.repo.gpu.description": "リポジトリに CDI デバイス (例: nvidia.com/gpu=all) を付与し、そのコンテナが要求できるようにします。取り消すこともできます。付与はマシンが強制し、排他付与はデバイスを 1 つのリポジトリ専用にします。",
   "commands.repo.gpu.descriptionShort": "リポジトリに GPU デバイスを付与または取り消す",
   "commands.repo.gpu.deviceOption": "完全修飾の CDI デバイス名 (例: nvidia.com/gpu=all)",

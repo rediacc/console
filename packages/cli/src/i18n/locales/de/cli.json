@@ -2183,6 +2183,7 @@
         "partlyFailed": "{{failed}} von {{total}} Commit(s) konnten nicht gelöscht werden",
         "noSummary": "Der gc-Job hat keine Zusammenfassung ausgegeben, die Summen sind also unbekannt. Ein erneuter Probelauf zeigt, was übrig ist.",
         "datastorePathUnsupported": "Der Datastore-Pfad {{path}} enthält ',' oder '@', was der Listenparameter des Jobs nicht übertragen kann. Benennen Sie den Pfad um.",
+        "viewDisagrees": "Bereinigung abgelehnt: {{count}} Kandidat(en) sind Repositorys, die die Konfiguration benennt ({{repos}}). Es wurde nichts gelöscht.",
         "applyOption": "Die unerreichbaren Commits tatsächlich löschen (Standard ist eine Probelauf-Vorschau)",
         "deleted": "Commit {{commit}} gelöscht",
         "deleteFailed": "Commit {{commit}} konnte nicht gelöscht werden",

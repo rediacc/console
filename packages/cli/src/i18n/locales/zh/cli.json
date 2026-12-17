@@ -2190,7 +2190,8 @@
         "started": "{{total}} 项删除中有 {{started}} 项正在作为作业运行；可用 rdc job list 跟踪。",
         "partlyFailed": "{{total}} 个提交中有 {{failed}} 个未能删除",
         "noSummary": "gc 任务没有输出汇总，因此总数未知。请再运行一次试运行，查看还剩下什么。",
-        "datastorePathUnsupported": "数据存储路径 {{path}} 含有“,”或“@”，任务的列表参数无法承载。请重命名该路径。"
+        "datastorePathUnsupported": "数据存储路径 {{path}} 含有“,”或“@”，任务的列表参数无法承载。请重命名该路径。",
+        "viewDisagrees": "已拒绝回收：{{count}} 个候选项是配置中具名的仓库（{{repos}}）。未删除任何内容。"
       },
       "list": {
         "descriptionShort": "列出机器上的仓库",

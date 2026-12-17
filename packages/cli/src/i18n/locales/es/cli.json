@@ -2183,6 +2183,7 @@
         "partlyFailed": "No se pudieron eliminar {{failed}} de {{total}} commit(s)",
         "noSummary": "El trabajo de gc no imprimió ningún resumen, así que se desconocen los totales. Repite la simulación para ver qué queda.",
         "datastorePathUnsupported": "La ruta del datastore {{path}} contiene ',' o '@', que el parámetro de lista del trabajo no puede transportar. Cambia el nombre de la ruta.",
+        "viewDisagrees": "Recolección rechazada: {{count}} candidato(s) son repositorios que la configuración nombra ({{repos}}). No se eliminó nada.",
         "applyOption": "Eliminar realmente los commits inaccesibles (por defecto es una vista previa en modo simulación)",
         "deleted": "Commit {{commit}} eliminado",
         "deleteFailed": "No se pudo eliminar el commit {{commit}}",

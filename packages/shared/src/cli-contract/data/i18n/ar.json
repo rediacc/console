@@ -1964,6 +1964,7 @@
   "commands.repo.gc.nothing": "لا شيء لجمعه على {{machine}}: كل إيداع قابل للوصول",
   "commands.repo.gc.partlyFailed": "تعذّر حذف {{failed}} من أصل {{total}} من الإيداعات",
   "commands.repo.gc.started": "يجري تنفيذ {{started}} من أصل {{total}} عملية حذف كمهام؛ يعرضها الأمر rdc job list.",
+  "commands.repo.gc.viewDisagrees": "تم رفض الجمع: {{count}} من المرشحين مستودعات يسمّيها الإعداد ({{repos}}). لم يُحذف أي شيء.",
   "commands.repo.gpu.description": "يمنح مستودعًا جهاز CDI (مثل nvidia.com/gpu=all) كي تتمكن حاوياته من طلبه، أو يسحبه مجددًا. الجهاز هو من يفرض التصريح؛ والتصريح الحصري يحجز الجهاز لمستودع واحد.",
   "commands.repo.gpu.descriptionShort": "منح مستودع أجهزة GPU أو سحبها منه",
   "commands.repo.gpu.deviceOption": "اسم جهاز CDI الكامل (مثل nvidia.com/gpu=all)",

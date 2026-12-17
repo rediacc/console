@@ -2183,6 +2183,7 @@
         "partlyFailed": "{{failed}} commit su {{total}} non sono stati eliminati",
         "noSummary": "Il job gc non ha stampato alcun riepilogo, quindi i totali non sono noti. Ripeti la simulazione per vedere cosa resta.",
         "datastorePathUnsupported": "Il percorso del datastore {{path}} contiene ',' o '@', che il parametro elenco del job non può trasportare. Rinomina il percorso.",
+        "viewDisagrees": "Raccolta rifiutata: {{count}} candidato/i sono repository nominati dalla configurazione ({{repos}}). Non è stato eliminato nulla.",
         "applyOption": "Elimina effettivamente i commit non raggiungibili (per impostazione predefinita è un'anteprima dry-run)",
         "deleted": "Commit {{commit}} eliminato",
         "deleteFailed": "Impossibile eliminare il commit {{commit}}",

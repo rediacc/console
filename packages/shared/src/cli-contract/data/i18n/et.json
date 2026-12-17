@@ -1964,6 +1964,7 @@
   "commands.repo.gc.nothing": "Masinal {{machine}} pole midagi koristada: kõik commit'id on ligipääsetavad",
   "commands.repo.gc.partlyFailed": "{{failed}} commit'i {{total}}-st ei õnnestunud kustutada",
   "commands.repo.gc.started": "{{started}} kustutust {{total}}-st töötab jobidena; jälgi neid käsuga rdc job list.",
+  "commands.repo.gc.viewDisagrees": "Kogumisest keelduti: {{count}} kandidaati on konfiguratsioonis nimetatud hoidlad ({{repos}}). Midagi ei kustutatud.",
   "commands.repo.gpu.description": "Annab hoidlale CDI-seadme (näiteks nvidia.com/gpu=all), et selle konteinerid saaksid seda küsida, või võtab selle uuesti tagasi. Õigust jõustab masin; ainuõigus reserveerib seadme ühele hoidlale.",
   "commands.repo.gpu.descriptionShort": "Anna hoidlale GPU-seadmeid või võta need tagasi",
   "commands.repo.gpu.deviceOption": "Täielik CDI-seadme nimi (nt nvidia.com/gpu=all)",

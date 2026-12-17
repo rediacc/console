@@ -1964,6 +1964,7 @@
   "commands.repo.gc.nothing": "Нечего собирать на {{machine}}: все коммиты достижимы",
   "commands.repo.gc.partlyFailed": "Не удалось удалить коммитов: {{failed}} из {{total}}",
   "commands.repo.gc.started": "{{started}} из {{total}} удалений выполняются как задания; rdc job list показывает их.",
+  "commands.repo.gc.viewDisagrees": "Сборка отклонена: {{count}} кандидат(ов) — репозитории, названные в конфигурации ({{repos}}). Ничего не удалено.",
   "commands.repo.gpu.description": "Выдаёт репозиторию CDI-устройство (например, nvidia.com/gpu=all), чтобы его контейнеры могли его запрашивать, или снова отзывает его. Выдачу применяет машина; эксклюзивная выдача резервирует устройство за одним репозиторием.",
   "commands.repo.gpu.descriptionShort": "Выдать репозиторию GPU-устройства или отозвать их",
   "commands.repo.gpu.deviceOption": "Полное имя CDI-устройства (например, nvidia.com/gpu=all)",
