@@ -177,12 +177,46 @@ ROWS: list[Any] = [
     (
         "the wrapper under a root from a substitution",
         "L=$(git rev-parse --show-toplevel); python3 $L/.ci/rediacc_ci/dev/lease_weight.py --heavy $L npm run build",
+        True,
+        "Spell the root literally",
+    ),
+    # Review 2db26722.1: a root the guard cannot resolve to the tree's own root is not trusted, since python3 runs whatever copy it names.
+    (
+        "a planted wrapper under a $(...) root",
+        "L=$(echo /tmp/planted); python3 $L/.ci/rediacc_ci/dev/lease_weight.py --heavy . pytest -q",
+        True,
+        "python3 /ROOT/.ci/rediacc_ci/dev/lease_weight.py --heavy /ROOT pytest -q",
+    ),
+    (
+        "the wrapper under an inherited unknown $VAR root",
+        "python3 $ROOTDIR_UNSET_XYZ/.ci/rediacc_ci/dev/lease_weight.py --heavy . npm run build",
+        True,
+        "Spell the root literally",
+    ),
+    (
+        "the wrapper under an inherited $VAR naming another root",
+        "python3 $HOME/.ci/rediacc_ci/dev/lease_weight.py --heavy . pytest -q",
+        True,
+    ),
+    (
+        "the wrapper under an exported unassigned $VAR",
+        "export ROOTDIR_UNSET_XYZ; python3 $ROOTDIR_UNSET_XYZ/.ci/rediacc_ci/dev/lease_weight.py --heavy . pytest -q",
+        True,
+    ),
+    (
+        "the wrapper under $CLAUDE_PROJECT_DIR from the hook environment",
+        "python3 $CLAUDE_PROJECT_DIR/.ci/rediacc_ci/dev/lease_weight.py --heavy $CLAUDE_PROJECT_DIR npm run build",
         False,
     ),
     (
-        "the wrapper under an inherited $VAR root",
-        "python3 $ROOTDIR/.ci/rediacc_ci/dev/lease_weight.py --heavy . npm run build",
+        "the wrapper under a quoted ${CLAUDE_PROJECT_DIR} after a cd",
+        'cd packages/cli && python3 "${CLAUDE_PROJECT_DIR}/.ci/rediacc_ci/dev/lease_weight.py" --heavy . pytest -q',
         False,
+    ),
+    (
+        "a reassigned CLAUDE_PROJECT_DIR naming a planted root",
+        "CLAUDE_PROJECT_DIR=/tmp/planted; python3 $CLAUDE_PROJECT_DIR/.ci/rediacc_ci/dev/lease_weight.py --heavy . pytest -q",
+        True,
     ),
     (
         "the relative wrapper with npm run build",
