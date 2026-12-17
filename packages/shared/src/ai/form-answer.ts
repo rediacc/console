@@ -5,8 +5,10 @@
  */
 
 import { z } from 'zod';
-import { stepDigest } from '../advisory/step-digest.js';
+import { keyedStepDigest, type StepKey } from '../advisory/step-digest.js';
+import { contractSlotReadable } from '../advisory/step-display.js';
 import { MASKED } from '../cli-contract/mask.js';
+import type { ContractCommand } from '../cli-contract/types.js';
 import {
   AI_FORM_COMMANDS_MAX,
   AI_FORM_REASON_MAX,
@@ -95,19 +97,25 @@ export function maskedFormCommand(
 }
 
 /**
- * The step digest of a form command over its MASKED params and positionals: the one digest the
- * relay's passkey tap, the clear summary and the executor's grant bind a form command by. Whatever
- * the page put into a secret field, the digest never covers it.
+ * The step digest of a form command over its MASKED params and positionals, keyed under the config's step key with
+ * the readable slots of its contract row committed as tagged plain values (AP17): the one digest the relay's passkey
+ * tap, the clear summary and the executor's grant bind a form command by. Whatever the page put into a secret field,
+ * the digest never covers it, and without the key the account server cannot confirm a guess at any hashed value.
  */
 export function formStepDigest(
-  entry: MaskEntry | undefined,
+  entry: (MaskEntry & Pick<ContractCommand, 'positionals'>) | undefined,
   command: {
     pathKey: string;
     params: Record<string, unknown>;
     positionals: Record<string, unknown>;
-  }
+  },
+  stepKey: StepKey
 ): Promise<string> {
-  return stepDigest({ pathKey: command.pathKey, ...maskedFormCommand(entry, command) });
+  return keyedStepDigest(
+    { pathKey: command.pathKey, ...maskedFormCommand(entry, command) },
+    stepKey,
+    contractSlotReadable(entry)
+  );
 }
 
 // ─── Answer record and tool result ──────────────────────────────────────────

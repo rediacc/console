@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { stepDigest } from '../../advisory/step-digest.js';
+import { type DigestStep, keyedStepDigest } from '../../advisory/step-digest.js';
+import { contractSlotReadable } from '../../advisory/step-display.js';
 import { getCommand } from '../../cli-contract/index.js';
 import {
   AI_ACCOUNT_FIELDS,
@@ -21,6 +22,11 @@ import {
 } from '../sealed-relay.js';
 
 const entryOf = (pathKey: string) => getCommand(pathKey);
+/** The config step key the browser and the executor key a command digest under (AP17). */
+const KEY = { key: new Uint8Array(32).fill(4), configId: 'cfg-relay', configKeyVersion: 1 };
+/** The keyed digest of a step under {@link KEY}, its contract row's readable slots committed in plain. */
+const stepDigest = (step: DigestStep) =>
+  keyedStepDigest(step, KEY, contractSlotReadable(getCommand(step.pathKey)));
 const BEARER = 'rdt_leg_bearer';
 const NOW = 1_800_000_000_000;
 
@@ -47,7 +53,7 @@ describe('aiSummaryOf', () => {
       model: 'gpt-x',
       messages: [{ role: 'user', content: 'secret words', questionAnswer: card(true, 'Yes') }],
     };
-    const summary = await aiSummaryOf(AI_SEALED_ROUTES.chat, body, entryOf);
+    const summary = await aiSummaryOf(AI_SEALED_ROUTES.chat, body, entryOf, KEY);
     expect(summary).toEqual({
       conversationId: 'conv-1',
       profile: 'work',
@@ -59,7 +65,8 @@ describe('aiSummaryOf', () => {
     const declined = await aiSummaryOf(
       AI_SEALED_ROUTES.chat,
       { ...body, messages: [{ role: 'user', content: 'x', questionAnswer: card(true, 'No') }] },
-      entryOf
+      entryOf,
+      KEY
     );
     expect((declined.answer as { stepDigest: unknown }).stepDigest).toBeNull();
   });
@@ -73,7 +80,7 @@ describe('aiSummaryOf', () => {
       command: { pathKey: 'repo delete', params: {}, positionals: { ref: 'mail' } },
       grand: true,
     };
-    const summary = await aiSummaryOf(AI_SEALED_ROUTES.approval, body, entryOf);
+    const summary = await aiSummaryOf(AI_SEALED_ROUTES.approval, body, entryOf, KEY);
     expect(summary).toMatchObject({
       conversationId: 'conv-1',
       toolCallId: 'call-2',
@@ -85,9 +92,20 @@ describe('aiSummaryOf', () => {
     const swapped = await aiSummaryOf(
       AI_SEALED_ROUTES.approval,
       { ...body, command: { ...body.command, positionals: { ref: 'other' } } },
-      entryOf
+      entryOf,
+      KEY
     );
     expect(sameSummary(summary, swapped)).toBe(false);
+    // AP17: the digest is keyed, so a rotated content key summarizes differently and no key summarizes nothing.
+    const otherKey = { ...KEY, key: new Uint8Array(32).fill(5), configKeyVersion: 2 };
+    const rekeyed = await aiSummaryOf(AI_SEALED_ROUTES.approval, body, entryOf, otherKey);
+    expect(sameSummary(summary, rekeyed)).toBe(false);
+    await expect(aiSummaryOf(AI_SEALED_ROUTES.approval, body, entryOf)).rejects.toThrow(
+      /names no config key/
+    );
+    await expect(aiSummaryOf(AI_SEALED_ROUTES.form, { commands: [] }, entryOf)).rejects.toThrow(
+      /names no config key/
+    );
   });
 
   it('carries only the known remember fields in clear, and no digest for an unknown command', async () => {
@@ -101,18 +119,26 @@ describe('aiSummaryOf', () => {
     const kept = await aiSummaryOf(
       AI_SEALED_ROUTES.approval,
       { ...base, remember: { repos: ['mail'], note: 'browser-added text' } },
-      entryOf
+      entryOf,
+      KEY
     );
     expect(kept.remember).toEqual({ repos: ['mail'] });
     expect(JSON.stringify(kept)).not.toContain('browser-added');
     expect(
-      (await aiSummaryOf(AI_SEALED_ROUTES.approval, { ...base, remember: { repos: '*' } }, entryOf))
-        .remember
+      (
+        await aiSummaryOf(
+          AI_SEALED_ROUTES.approval,
+          { ...base, remember: { repos: '*' } },
+          entryOf,
+          KEY
+        )
+      ).remember
     ).toEqual({ repos: '*' });
     const bad = await aiSummaryOf(
       AI_SEALED_ROUTES.approval,
       { ...base, remember: { x: 1 } },
-      entryOf
+      entryOf,
+      KEY
     );
     expect(bad).not.toHaveProperty('remember');
   });
@@ -131,7 +157,8 @@ describe('aiSummaryOf', () => {
           positionals: { ref: 'x' },
         },
       },
-      entryOf
+      entryOf,
+      KEY
     );
     expect(summary.command).toMatchObject({
       pathKey: 'no such command',
@@ -159,7 +186,7 @@ describe('aiSummaryOf', () => {
       secrets: [{ command: 0, field: 'cf-dns-token', value: SECRET }],
       grand: [1, 7, 1],
     };
-    const summary = await aiSummaryOf(AI_SEALED_ROUTES.form, body, entryOf);
+    const summary = await aiSummaryOf(AI_SEALED_ROUTES.form, body, entryOf, KEY);
     const clear = JSON.stringify(summary);
     expect(clear).not.toContain(SECRET);
     expect(clear).not.toContain(await stepDigest(typed));
@@ -197,7 +224,8 @@ describe('aiSummaryOf', () => {
     const recomputed = await aiSummaryOf(
       AI_SEALED_ROUTES.form,
       { ...body, commands: [masked, body.commands[1]], secrets: [] },
-      entryOf
+      entryOf,
+      KEY
     );
     expect(sameSummary(summary, recomputed)).toBe(true);
     expect(AI_ACCOUNT_FIELDS[AI_SEALED_ROUTES.form]).toEqual(['stepUpMethod', 'grand']);
@@ -205,9 +233,9 @@ describe('aiSummaryOf', () => {
 
   it('summarizes a mode change and leaves the per-profile routes empty', async () => {
     expect(
-      await aiSummaryOf(AI_SEALED_ROUTES.mode, { conversationId: 'c', mode: 'auto' }, entryOf)
+      await aiSummaryOf(AI_SEALED_ROUTES.mode, { conversationId: 'c', mode: 'auto' }, entryOf, KEY)
     ).toEqual({ conversationId: 'c', mode: 'auto' });
-    expect(await aiSummaryOf(AI_SEALED_ROUTES.test, { profile: 'p' }, entryOf)).toEqual({});
+    expect(await aiSummaryOf(AI_SEALED_ROUTES.test, { profile: 'p' }, entryOf, KEY)).toEqual({});
   });
 
   it('compares in canonical form and round-trips through its header', () => {
@@ -328,7 +356,7 @@ describe('aiTaskChatBody', () => {
       context: { kind: 'machine', ref: { machine: 'm1' }, page: 'machine' },
       facts: { failed: 1 },
     });
-    expect(await aiSummaryOf(AI_SEALED_ROUTES.tasks, body, entryOf)).toEqual({
+    expect(await aiSummaryOf(AI_SEALED_ROUTES.tasks, body, entryOf, KEY)).toEqual({
       conversationId: 'conv-1',
     });
   });

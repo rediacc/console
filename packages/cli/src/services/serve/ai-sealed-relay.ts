@@ -35,6 +35,7 @@ import {
   verifyRelayClaims,
 } from '@rediacc/shared/ai/sealed-relay';
 import { getCommand } from '@rediacc/shared/cli-contract';
+import { type RunSlice, stepKeyOfSlice } from '@rediacc/shared/config-crypto';
 import type { Context, MiddlewareHandler } from 'hono';
 import { bearerOf } from './auth.js';
 import { rebindSealedRequest, sealedContextOf } from './sealed-channel.js';
@@ -154,11 +155,32 @@ function replaceBody(c: Context, body: Record<string, unknown>): void {
   c.req.bodyCache = {};
 }
 
+/**
+ * Refuse a relayed request whose summary is not the one recomputed from the body it opens. AP17: an approval's or a
+ * form's command digest is keyed under the step key the sealed slice carries; a request with no keyed slice
+ * recomputes no summary for those routes and is refused as a mismatch.
+ */
+async function requireSameSummary(
+  route: string,
+  body: Record<string, unknown>,
+  claimed: Record<string, unknown>,
+  slice: RunSlice | undefined
+): Promise<void> {
+  const stepKey = slice?.stepKey ? stepKeyOfSlice(slice) : undefined;
+  const recomputed = await aiSummaryOf(route, body, getCommand, stepKey).catch(() => undefined);
+  if (!recomputed || !sameSummary(claimed, recomputed)) {
+    throw new RelayClaimsError(
+      'The summary the account judged is not the sealed request.',
+      'AI_RELAY_SUMMARY_MISMATCH'
+    );
+  }
+}
+
 /** Check a relayed request and rebuild the body its route reads; throws RelayClaimsError. */
 async function admitRelayed(
   c: Context,
   route: string,
-  sealed: { sessionId: string; relayClaims?: string },
+  sealed: { sessionId: string; relayClaims?: string; slice?: RunSlice },
   authenticate: Authenticate
 ): Promise<void> {
   // A form's secrets leave the body first, before the claims, the summary or any route reads it.
@@ -168,12 +190,7 @@ async function admitRelayed(
   const claims = await verifiedClaims(c, sealed.relayClaims, sealed.sessionId, authenticate);
   if (!opened) return;
   const body = split?.body ?? opened;
-  if (claims && !sameSummary(claims.summary, await aiSummaryOf(route, body, getCommand))) {
-    throw new RelayClaimsError(
-      'The summary the account judged is not the sealed request.',
-      'AI_RELAY_SUMMARY_MISMATCH'
-    );
-  }
+  if (claims) await requireSameSummary(route, body, claims.summary, sealed.slice);
   replaceBody(c, rebuiltBody(route, body, claims?.fields));
   if (split && split.secrets !== undefined) formSecrets.set(c.req.raw, split.secrets);
 }

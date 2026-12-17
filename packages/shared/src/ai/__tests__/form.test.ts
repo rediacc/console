@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { stepDigest } from '../../advisory/step-digest.js';
+import { type DigestStep, keyedStepDigest } from '../../advisory/step-digest.js';
+import { contractSlotReadable } from '../../advisory/step-display.js';
 import { getCommand } from '../../cli-contract/index.js';
 import { MASKED } from '../../cli-contract/mask.js';
 import { AiEventSchema } from '../../cli-contract/wire.js';
@@ -221,6 +222,11 @@ describe('formLayoutOf', () => {
   });
 });
 
+/** The config step key a form command digest is keyed under (AP17). */
+const KEY = { key: new Uint8Array(32).fill(6), configId: 'cfg-form', configKeyVersion: 1 };
+const stepDigest = (step: DigestStep) =>
+  keyedStepDigest(step, KEY, contractSlotReadable(getCommand(step.pathKey)));
+
 describe('the masked digest', () => {
   it('never covers a secret value', async () => {
     const entry = entryOf('machine infra set');
@@ -230,10 +236,12 @@ describe('the masked digest', () => {
       positionals: { machine: 'web1' },
     };
     const masked = { ...typed, params: { ...typed.params, 'cf-dns-token': MASKED } };
-    const digest = await formStepDigest(entry, typed);
+    const digest = await formStepDigest(entry, typed, KEY);
     expect(digest).toBe(await stepDigest(masked));
     expect(digest).not.toBe(await stepDigest(typed));
-    expect(await formStepDigest(entry, masked)).toBe(digest);
+    expect(await formStepDigest(entry, masked, KEY)).toBe(digest);
+    const otherKey = { ...KEY, key: new Uint8Array(32).fill(7) };
+    expect(await formStepDigest(entry, masked, otherKey)).not.toBe(digest);
   });
 });
 

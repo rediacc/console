@@ -17,6 +17,7 @@ import {
   signRelayClaims,
 } from '@rediacc/shared/ai/sealed-relay';
 import { getCommand } from '@rediacc/shared/cli-contract';
+import type { RunSlice } from '@rediacc/shared/config-crypto';
 import {
   deriveExecChannelKeys,
   ExecChannelClient,
@@ -31,6 +32,7 @@ import { describe, expect, it } from 'vitest';
 import { aiSealedRelayMiddleware } from '../ai-sealed-relay.js';
 import { sealedChannelMiddleware } from '../sealed-channel.js';
 import type { SessionPrincipal, SessionStore } from '../sessions.js';
+import { keyedSlice, RELAY_STEP_KEY } from './keyed-slice.js';
 
 const SESSION = 'sess-ai';
 const CONTEXT = { sessionId: SESSION, orgId: 'org-1', target: 'dev' };
@@ -93,7 +95,12 @@ async function send(
   h: Harness,
   route: string,
   body: Record<string, unknown>,
-  opts: { bearer?: string; claims?: { summary: unknown; fields: Record<string, unknown> } } = {}
+  opts: {
+    bearer?: string;
+    claims?: { summary: unknown; fields: Record<string, unknown> };
+    /** The sealed slice; null seals none. */
+    slice?: RunSlice | null;
+  } = {}
 ) {
   const bearer = opts.bearer ?? LEG;
   const frame = await sealRequest(h.client, {
@@ -101,6 +108,7 @@ async function send(
     path: route,
     contentType: 'application/json',
     body: toBase64(new TextEncoder().encode(JSON.stringify(body))),
+    ...(opts.slice === null ? {} : { slice: opts.slice ?? keyedSlice() }),
   });
   const token = opts.claims
     ? await signRelayClaims(
@@ -202,7 +210,12 @@ describe('aiSealedRelayMiddleware', () => {
       // The page's grand marking rides the summary for the relay; the executor decides grand itself.
       grand: true,
     };
-    const summary = await aiSummaryOf(AI_SEALED_ROUTES.approval, approval, getCommand);
+    const summary = await aiSummaryOf(
+      AI_SEALED_ROUTES.approval,
+      approval,
+      getCommand,
+      RELAY_STEP_KEY
+    );
     const answer = await send(h, AI_SEALED_ROUTES.approval, approval, {
       claims: { summary, fields: {} },
     });
@@ -214,6 +227,18 @@ describe('aiSealedRelayMiddleware', () => {
       claims: { summary, fields: { stepUpMethod: 'passkey' } },
     });
     expect(h.seen[1]).toMatchObject({ stepUpMethod: 'passkey' });
+    // AP17: the digest is keyed under the sealed slice's step key; a request sealed under another config key, or with
+    // no slice, recomputes another summary (or none) and is refused before the route reads it.
+    const rotated = { ...RELAY_STEP_KEY, configKeyVersion: 2 };
+    for (const slice of [keyedSlice(rotated), null]) {
+      const refused = await send(h, AI_SEALED_ROUTES.approval, approval, {
+        claims: { summary, fields: {} },
+        slice,
+      });
+      expect(refused.status).toBe(403);
+      expect(refused.json).toMatchObject({ code: 'AI_RELAY_SUMMARY_MISMATCH' });
+    }
+    expect(h.seen).toHaveLength(2);
   });
 
   it('serves a relay-authored route in clear on the attested leg only', async () => {

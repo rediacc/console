@@ -36,6 +36,7 @@ import { simulateReadableStream } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { Hono } from 'hono';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { keyedSlice, RELAY_STEP_KEY } from './keyed-slice.js';
 
 await vi.hoisted(async () => {
   const { mkdtempSync } = await import('node:fs');
@@ -565,8 +566,9 @@ describe('the relay check of a sealed form submit', () => {
       path: AI_SEALED_ROUTES.form,
       contentType: 'application/json',
       body: toBase64(new TextEncoder().encode(JSON.stringify(body))),
+      slice: keyedSlice(),
     });
-    const summary = await aiSummaryOf(AI_SEALED_ROUTES.form, body, getCommand);
+    const summary = await aiSummaryOf(AI_SEALED_ROUTES.form, body, getCommand, RELAY_STEP_KEY);
     expect(JSON.stringify(summary)).not.toContain(SENTINEL);
     const token = await signRelayClaims(
       {

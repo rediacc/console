@@ -23,7 +23,8 @@
  * only the allowance an approval minted, which the account keeps with the conversation.
  */
 
-import { stepDigest } from '../advisory/step-digest.js';
+import { keyedStepDigest, RawStepValueError, type StepKey } from '../advisory/step-digest.js';
+import { contractSlotReadable } from '../advisory/step-display.js';
 import { consoleTargetOf } from '../audit/console-events.js';
 import { isPreviewRun } from '../auth/preview-run.js';
 import type { ContractCommand } from '../cli-contract/types.js';
@@ -141,7 +142,8 @@ function chatSummary(body: Json): Record<string, unknown> {
 /** The summary of an approved or rejected command. */
 async function approvalSummary(
   body: Json,
-  entryOf: (pathKey: string) => SummaryCommandEntry | undefined
+  entryOf: (pathKey: string) => SummaryCommandEntry | undefined,
+  stepKey: StepKey
 ): Promise<Record<string, unknown>> {
   const command = record(body.command);
   const pathKey = text(command.pathKey) ?? '';
@@ -155,7 +157,11 @@ async function approvalSummary(
     grand: body.grand === true,
     command: {
       pathKey,
-      digest: await stepDigest({ pathKey, params, positionals }),
+      digest: await keyedStepDigest(
+        { pathKey, params, positionals },
+        stepKey,
+        contractSlotReadable(entry)
+      ),
       preview: entry ? isPreviewRun(entry, params) : false,
       target: entry ? consoleTargetOf(entry, { params, positionals }) : {},
     } satisfies CommandSummary,
@@ -176,7 +182,8 @@ async function approvalSummary(
  */
 async function formSummary(
   body: Json,
-  entryOf: (pathKey: string) => SummaryCommandEntry | undefined
+  entryOf: (pathKey: string) => SummaryCommandEntry | undefined,
+  stepKey: StepKey
 ): Promise<Record<string, unknown>> {
   const commands = Array.isArray(body.commands) ? body.commands : [];
   const summarized = await Promise.all(
@@ -191,7 +198,7 @@ async function formSummary(
       return {
         ...({
           pathKey,
-          digest: await formStepDigest(entry, { pathKey, ...masked }),
+          digest: await formStepDigest(entry, { pathKey, ...masked }, stepKey),
           preview: entry ? isPreviewRun(entry, masked.params) : false,
           target: entry ? consoleTargetOf(entry, masked) : {},
         } satisfies CommandSummary),
@@ -221,14 +228,20 @@ async function formSummary(
  * The clear summary of a sealed AI request body, per route. The browser computes it from the body
  * it seals; the executor recomputes it from the body it opens. `entryOf` resolves a contract
  * command (an approval's preview flag and target read it). A route with nothing to judge answers
- * an empty summary.
+ * an empty summary. An approval's and a form's command digests are keyed under the config's step key
+ * (AP17), so those two routes need `stepKey` and reject without one, never digesting unkeyed.
  */
 export function aiSummaryOf(
   route: string,
   body: unknown,
-  entryOf: (pathKey: string) => SummaryCommandEntry | undefined
+  entryOf: (pathKey: string) => SummaryCommandEntry | undefined,
+  stepKey?: StepKey
 ): Promise<Record<string, unknown>> {
   const json = record(body);
+  const keyed = (): StepKey => {
+    if (!stepKey) throw new RawStepValueError('keyRef', 'keyRef');
+    return stepKey;
+  };
   switch (route) {
     case AI_SEALED_ROUTES.chat:
     case AI_SEALED_ROUTES.tasks:
@@ -239,9 +252,9 @@ export function aiSummaryOf(
         mode: text(json.mode) ?? '',
       });
     case AI_SEALED_ROUTES.approval:
-      return approvalSummary(json, entryOf);
+      return Promise.resolve().then(() => approvalSummary(json, entryOf, keyed()));
     case AI_SEALED_ROUTES.form:
-      return formSummary(json, entryOf);
+      return Promise.resolve().then(() => formSummary(json, entryOf, keyed()));
     default:
       return Promise.resolve({});
   }
