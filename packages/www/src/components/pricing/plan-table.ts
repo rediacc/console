@@ -318,8 +318,9 @@ function machinesFact({ code, isFree, isFreePro }: FactContext): Fact {
   if (isFree) {
     return { kind: 'freeMachines', perMachine: ONPREM_FREE_TIER_LIMITS.maxUnexpiredPerMachine };
   }
-  // Free Professional is one licence and scales nothing (PLAN_PER_LICENCE_DIMENSIONS).
-  if (isFreePro) return { kind: 'count', n: 1 };
+  // Free Professional sells no licences: its machines active at once are the subscription's seeded ceiling
+  // (FREE_PROFESSIONAL_MACHINES_AT_ONCE, operator decision 2026-12-17), and nothing scales with them.
+  if (isFreePro) return { kind: 'count', n: PLAN_LIMIT_TABLE[code].freeEligibleActivations ?? 1 };
   const range = PLAN_LIMIT_TABLE[code].floatingLicences;
   if (range.max === null) return { kind: 'atLeast', n: range.min };
   if (range.min === range.max) return { kind: 'count', n: range.min };
@@ -620,6 +621,7 @@ export const FREE_LICENSE_FACTS = {
 export function freeProfessionalFacts() {
   const base = getPlanBaseLimits('PROFESSIONAL', 'free-eligible');
   return {
+    machines: PLAN_LIMIT_TABLE.PROFESSIONAL.freeEligibleActivations ?? 1,
     users: base.maxUsers ?? 0,
     specialUsers: FREE_PROFESSIONAL_SPECIAL_USER_CAP,
     repositories: base.maxRepositories ?? 0,

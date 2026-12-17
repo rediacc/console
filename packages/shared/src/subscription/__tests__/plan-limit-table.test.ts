@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   FREE_PROFESSIONAL_LIMITS,
+  FREE_PROFESSIONAL_MACHINES_AT_ONCE,
   PLAN_CAPS,
   PLAN_LIMITS,
   PLAN_ORDER,
@@ -70,6 +71,18 @@ describe('PLAN_LIMIT_TABLE is a view of the source constants', () => {
     expect(PLAN_LIMIT_TABLE.PROFESSIONAL.freeEligible).toMatchObject(FREE_PROFESSIONAL_LIMITS);
     for (const code of PLAN_ORDER.filter((c) => c !== 'PROFESSIONAL')) {
       expect(PLAN_LIMIT_TABLE[code].freeEligible, code).toBeNull();
+    }
+  });
+
+  it('seeds free Professional with 3 machines active at once, on the Professional row only', () => {
+    expect(PLAN_LIMIT_TABLE.PROFESSIONAL.freeEligibleActivations).toBe(3);
+    expect(PLAN_LIMIT_TABLE.PROFESSIONAL.freeEligibleActivations).toBe(
+      FREE_PROFESSIONAL_MACHINES_AT_ONCE
+    );
+    // Paid Professional still starts at one licence; the free ceiling is not the paid default.
+    expect(PLAN_LIMIT_TABLE.PROFESSIONAL.defaultActivations).toBe(1);
+    for (const code of PLAN_ORDER.filter((c) => c !== 'PROFESSIONAL')) {
+      expect(PLAN_LIMIT_TABLE[code].freeEligibleActivations, code).toBeNull();
     }
   });
 

@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { planDisplayName } from '@rediacc/shared/subscription';
 import {
   FREE_PROFESSIONAL_LIMITS,
+  FREE_PROFESSIONAL_MACHINES_AT_ONCE,
   FREE_PROFESSIONAL_SPECIAL_USER_CAP,
   LARGE_MACHINE_PASS,
   PLAN_BACKUP_KEEP_WITHIN,
@@ -235,7 +236,9 @@ describe('the fold', () => {
       String(FREE_PROFESSIONAL_LIMITS.maxCpusPerMachine)
     );
     expect(words('forensics', 'professionalFree')).toBe('6.25 GB');
-    expect(words('machines', 'professionalFree')).toBe('1');
+    // Operator decision 2026-12-17: 3 machines active at once (was 1); the repositories above stay 25, unscaled.
+    expect(words('machines', 'professionalFree')).toBe(String(FREE_PROFESSIONAL_MACHINES_AT_ONCE));
+    expect(words('machines', 'professionalFree')).toBe('3');
     expect(renderCell('passes', 'professionalFree', t, en).type).toBe('no');
   });
 
@@ -514,6 +517,7 @@ describe('the worked example and the strips', () => {
 
   it('states the free Professional limits from FREE_PROFESSIONAL_LIMITS', () => {
     expect(freeProfessionalFacts()).toEqual({
+      machines: FREE_PROFESSIONAL_MACHINES_AT_ONCE,
       users: FREE_PROFESSIONAL_LIMITS.maxUsers,
       specialUsers: FREE_PROFESSIONAL_SPECIAL_USER_CAP,
       repositories: FREE_PROFESSIONAL_LIMITS.maxRepositories,

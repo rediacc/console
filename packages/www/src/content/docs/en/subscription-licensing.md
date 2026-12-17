@@ -15,7 +15,7 @@ Licensing decides how many machines a subscription covers and whether a reposito
 
 ## Two kinds of limit
 
-- **Floating licenses** count machines. Each machine holds a slot while it is in use. See [Machine slots and clusters](/en/docs/subscription-licensing-slots).
+- **Floating licenses** count machines active at once. A machine holds a slot while it creates, copies, moves or restores a server, or renews a license, and for 5 hours after. See [Machine slots and clusters](/en/docs/subscription-licensing-slots).
 - **Repository licenses** are signed files that authorize one repository on one machine. They carry the plan limits and an expiry. See [What each operation needs](/en/docs/subscription-licensing-operations).
 
 Plan limits come from one table in the shared package, and the floating-licence and team cells of the [pricing page](/en/pricing) are held to the same table by a test. Each floating license activates one machine.

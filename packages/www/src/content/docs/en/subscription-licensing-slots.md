@@ -15,9 +15,9 @@ Each floating license covers one machine. The account server tracks which machin
 
 ## How a slot is held
 
-A machine claims a slot when a repository license is issued for it. The slot is held for 5 hours after the last issuance on that machine and then releases on its own. A single slot can therefore cover several machines over a month, as long as they are not all provisioning at once.
+A machine holds a slot while it creates, copies, moves or restores a server, or renews a running server's license, and for 5 hours after. Each of those restarts the 5 hours, and then the slot releases on its own. Between those moments a running server holds no slot, and it keeps running either way. A single slot can therefore cover several machines over a month, as long as they are not all active at once.
 
-The ceiling comes from the subscription, so a negotiated count takes effect as soon as it is set.
+The ceiling comes from the subscription, so a negotiated count takes effect as soon as it is set. The Free plan has 1 slot, Professional at no charge for those who qualify has 3, and a paid plan has one slot per floating license.
 
 ## Issuance blocks, renewal does not
 

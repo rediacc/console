@@ -21,7 +21,8 @@
  * FREE_PROFESSIONAL_LIMITS, floating-licence ranges against PLAN_FLOATING_LICENCES,
  * and every locale's technicalSummary.values against PLAN_LIMITS. The free Professional user count
  * the English pricing copy types (operator decision 2026-12-17: 2 users, 10 for education and
- * open-source projects) is held to freeProfessionalUserCap. Every run first
+ * open-source projects) is held to freeProfessionalUserCap, and its machine ceiling (3 machines active at once, operator
+ * decision 2026-12-17) to FREE_PROFESSIONAL_MACHINES_AT_ONCE. Every run first
  * proves each rule can fail: the planted controls below mutate an in-memory copy of
  * the sources and each must produce a finding, or the gate itself fails.
  *
@@ -42,6 +43,7 @@ import { type PlanCode, planDisplayName } from '@rediacc/shared/subscription';
 // The PM1 dimensions are not re-exported by the subscription index (packages/shared/src/subscription/index.ts, outside PM4's Owns, reported to the lead), so they come from the constants module directly.
 import {
   FREE_PROFESSIONAL_LIMITS,
+  FREE_PROFESSIONAL_MACHINES_AT_ONCE,
   FREE_PROFESSIONAL_SPECIAL_USER_CAP,
   LARGE_MACHINE_PASS,
   PLAN_CAPS,
@@ -315,6 +317,34 @@ function checkFreeProfessionalUsers(src: Sources): Findings {
       out.push(
         `en.json ${where}: names education and ${FREE_PROFESSIONAL_LIMITS.maxUsers} users without "(${FREE_PROFESSIONAL_SPECIAL_USER_CAP} for education and open-source projects)"`
       );
+    }
+  }
+  return out;
+}
+
+/** A machine count stated as a ceiling at once: "3 machines active at once", "one machine setting up servers at the same time". */
+const MACHINES_AT_ONCE =
+  /\b(\d+|one|two|three|four|five) machines?\b(?= (?:active at once|at once|setting up servers|at the same time))/gi;
+const WORD_COUNTS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5 };
+
+/**
+ * The free Professional machine ceiling in the English pricing copy (operator decision 2026-12-17: 3 machines active at
+ * once, was 1): in every string about free Professional, each machine count stated at once is
+ * FREE_PROFESSIONAL_MACHINES_AT_ONCE. A string that states a free Professional ceiling beside another plan's names free
+ * Professional's first or alone. Strings with {{machines}} placeholders are filled from the constants.
+ */
+function checkFreeProfessionalMachines(src: Sources): Findings {
+  const out: Findings = [];
+  for (const { where, text } of stringsOf(src.en.pages?.pricing, 'pages.pricing')) {
+    if (!FREE_PRO_TEXT.test(text)) continue;
+    for (const m of text.matchAll(MACHINES_AT_ONCE)) {
+      const raw = m[1].toLowerCase();
+      const n = WORD_COUNTS[raw] ?? Number(raw);
+      if (n !== FREE_PROFESSIONAL_MACHINES_AT_ONCE) {
+        out.push(
+          `en.json ${where}: free Professional "${m[0]}" at once does not match FREE_PROFESSIONAL_MACHINES_AT_ONCE = ${FREE_PROFESSIONAL_MACHINES_AT_ONCE}`
+        );
+      }
     }
   }
   return out;
@@ -609,6 +639,7 @@ function runChecks(src: Sources): Findings {
     ...new Set([
       ...checkEnJson(src),
       ...checkFreeProfessionalUsers(src),
+      ...checkFreeProfessionalMachines(src),
       ...checkRefundPolicyPrices(src),
       ...checkLocales(src),
       ...checkPlanLimitsRegion(src, 'subscription-licensing.md'),
@@ -721,6 +752,23 @@ const CONTROLS: { rule: string; plant: (src: Sources) => void }[] = [
     plant: (s) => {
       faqItems(s.en).push({
         answer: `Professional is free for education: ${FREE_PROFESSIONAL_LIMITS.maxUsers} users, 25 repositories.`,
+      });
+    },
+  },
+  {
+    rule: 'free Professional machines at once',
+    plant: (s) => {
+      faqItems(s.en).push({
+        answer: 'Professional is free if you qualify: 1 machine active at once, 25 repositories.',
+      });
+    },
+  },
+  {
+    rule: 'free Professional machines in words',
+    plant: (s) => {
+      faqItems(s.en).push({
+        answer:
+          'Free Professional covers one machine setting up servers at the same time, so it would not fit here.',
       });
     },
   },

@@ -446,6 +446,11 @@ export const FREE_PROFESSIONAL_LIMITS = {
   maxCpusPerMachine: 16,
 } as const satisfies Partial<PlanBaseLimits>;
 
+/**
+ * The machines a free Professional subscription may have active at once: its `maxActivations` (operator decision 2026-12-17, was 1). A machine is active while it creates, copies, moves or restores a server, or renews a running server's license, and for MACHINE_AUTO_RELEASE_HOURS after. This is a machine ceiling only: free Professional sells no floating licences, so no dimension scales with it (getPerLicenceDimensions answers none on 'free-eligible'), and 25 repositories, 500 setups a month and 25 GiB hosted R2 stay the totals at 3 machines.
+ */
+export const FREE_PROFESSIONAL_MACHINES_AT_ONCE = 3;
+
 /** The answers free Professional is granted on (PLAN-pricing-free-professional.md R1); the account's org_eligibility.kind. */
 export const FREE_PROFESSIONAL_ELIGIBILITY_KINDS = [
   'individual',
@@ -483,7 +488,7 @@ export type PerLicenceDimension =
   'maxRepositories' | 'maxRepoLicenseIssuancesPerMonth' | 'storageQuotaBytes';
 
 /**
- * Which dimensions scale per floating licence, by plan code on the 'paid' basis (R5, R6): Professional and Business repositories, setups and hosted R2 are per licence. Users never scale. Free Professional is one licence and scales nothing; ENTERPRISE is quoted through the per-subscription overrides.
+ * Which dimensions scale per floating licence, by plan code on the 'paid' basis (R5, R6): Professional and Business repositories, setups and hosted R2 are per licence. Users never scale. Free Professional sells no floating licences and scales nothing, whatever its machine ceiling (FREE_PROFESSIONAL_MACHINES_AT_ONCE); ENTERPRISE is quoted through the per-subscription overrides.
  */
 export const PLAN_PER_LICENCE_DIMENSIONS: Record<PlanCode, readonly PerLicenceDimension[]> = {
   FREE: [],

@@ -10,7 +10,9 @@
  * question in the result; education or open source is one toggle and non-commercial use another,
  * because their free Professional user caps differ (freeProfessionalUserCap: 10 and 2). The
  * Startup programme is one line on a paid result. A paid result offers a partner offer inline
- * (Turnstile loads only then); free results link straight on.
+ * (Turnstile loads only then); free results link straight on, a free Professional one to the
+ * portal application with the kind the answers name (freeProfessionalApplyHref; Rediacc answers
+ * within 24 hours).
  *
  * Every string is rendered on the server through `t()` and handed to the script as one JSON
  * attribute. The script posts to the account worker's `POST /pricing/estimate` and
@@ -23,12 +25,14 @@
  */
 import {
   FREE_PROFESSIONAL_LIMITS,
+  FREE_PROFESSIONAL_MACHINES_AT_ONCE,
   freeProfessionalUserCap,
   PLAN_LIMITS,
 } from '@rediacc/shared/subscription/constants';
 import { ACCOUNT_PATH } from '../../config/constants';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
+import { freeProfessionalApplyHref } from './free-professional-apply';
 
 interface Props {
   lang: Language;
@@ -86,15 +90,15 @@ const names = {
 };
 
 /**
- * What free Professional holds for a small organization (one machine, R7; 2 users, operator decision
- * 2026-12-17): the revenue question is asked only when these fit.
+ * What free Professional holds for a small organization (3 machines active at once and 2 users,
+ * operator decisions 2026-12-17): the revenue question is asked only when these fit.
  */
 const FREE_PRO_FIT = {
   users: freeProfessionalUserCap('organization'),
   repositories: FREE_PROFESSIONAL_LIMITS.maxRepositories,
   cpus: FREE_PROFESSIONAL_LIMITS.maxCpusPerMachine,
   sizeGb: PLAN_LIMITS.PROFESSIONAL.maxRepositorySizeGb,
-  licences: 1,
+  licences: FREE_PROFESSIONAL_MACHINES_AT_ONCE,
 };
 
 const labels = {
@@ -332,6 +336,7 @@ const captchaKey = ciMode ? '' : siteKey;
               <span data-pc-offer-label>{t(`${ns}.cta.offer`)}</span>
             </button>
             <a class="btn btn-primary" href={ACCOUNT_PATH} data-pc-cta-account hidden>{t(`${ns}.cta.createAccount`)}</a>
+            <a class="btn btn-primary" href={freeProfessionalApplyHref()} data-pc-cta-apply hidden>{t(`${ns}.cta.apply`)}</a>
             <a class="btn btn-primary" href={`/${lang}/install`} data-pc-cta-cli hidden>{t(`${ns}.cta.installCli`)}</a>
             <a class="pc-secondary-link" href={ACCOUNT_PATH} data-pc-cta-direct hidden>{t(`${ns}.cta.buyDirect`)}</a>
           </div>
@@ -376,6 +381,7 @@ const captchaKey = ciMode ? '' : siteKey;
 
 <script>
   import { createCalculatorEstimator } from './calculator-estimator';
+  import { freeProfessionalApplyHref } from './free-professional-apply';
 
   type Dict = Record<string, string>;
   type Figures = { users: number; repositories: number; licences: number; cpus: number };
@@ -540,6 +546,7 @@ const captchaKey = ciMode ? '' : siteKey;
     const offerButton = $<HTMLButtonElement>('[data-pc-cta-offer]');
     const offerLabel = $('[data-pc-offer-label]');
     const ctaAccount = $('[data-pc-cta-account]');
+    const ctaApply = $<HTMLAnchorElement>('[data-pc-cta-apply]');
     const ctaCli = $('[data-pc-cta-cli]');
     const ctaDirect = $('[data-pc-cta-direct]');
     const offer = $('[data-pc-offer]');
@@ -864,7 +871,11 @@ const captchaKey = ciMode ? '' : siteKey;
       offerButton.hidden = !paid;
       ctaDirect.hidden = resolution.price.state !== 'list';
       ctaCli.hidden = !(free && resolution.tier === 'FREE');
-      ctaAccount.hidden = !(free && resolution.tier !== 'FREE');
+      // Free Professional applies in the portal: the deep link carries the kind the answers name.
+      const freePro = free && resolution.pricingBasis === 'free-eligible';
+      ctaAccount.hidden = !(free && resolution.tier !== 'FREE') || freePro;
+      ctaApply.hidden = !freePro;
+      if (freePro) ctaApply.href = freeProfessionalApplyHref(String(eligibility().kind ?? ''));
       startupEl.hidden = resolution.price.state !== 'list';
       offerLabel.textContent = resolution.tier === 'ENTERPRISE' ? labels.ctaRequest : labels.ctaOffer;
       if (!paid) setOffer(false);

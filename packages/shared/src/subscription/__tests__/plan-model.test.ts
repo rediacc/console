@@ -6,6 +6,7 @@ import {
   ENTERPRISE_MIN_FLOATING_LICENCES,
   FREE_PROFESSIONAL_ELIGIBILITY_KINDS,
   FREE_PROFESSIONAL_LIMITS,
+  FREE_PROFESSIONAL_MACHINES_AT_ONCE,
   FREE_PROFESSIONAL_SPECIAL_USER_CAP,
   freeProfessionalUserCap,
   getPerLicenceDimensions,
@@ -188,6 +189,18 @@ describe('R7: floating licences per subscription', () => {
     expect(PLAN_FLOATING_LICENCES.BUSINESS).toEqual({ min: 1, max: 39 });
     expect(PLAN_FLOATING_LICENCES.ENTERPRISE).toEqual({ min: 40, max: null });
     expect(ENTERPRISE_MIN_FLOATING_LICENCES).toBe(40);
+  });
+
+  it('lets free Professional have 3 machines active at once (operator decision 2026-12-17, was 1)', () => {
+    expect(FREE_PROFESSIONAL_MACHINES_AT_ONCE).toBe(3);
+  });
+
+  it('never scales free Professional by its machine ceiling: 25 repositories, 500 setups and 25 GiB stay totals', () => {
+    expect(getPerLicenceDimensions('PROFESSIONAL', 'free-eligible')).toEqual([]);
+    const free = getPlanBaseLimits('PROFESSIONAL', 'free-eligible');
+    expect(free.maxRepositories).toBe(25);
+    expect(free.maxRepoLicenseIssuancesPerMonth).toBe(500);
+    expect(free.storageQuotaBytes).toBe(25 * GIB);
   });
 });
 

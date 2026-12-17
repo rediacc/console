@@ -734,7 +734,7 @@
       },
       "hero": {
         "title": "Rediacc pricing",
-        "subtitle": "Two free tiers. Paid plans from {{price}} per license a month, excluding VAT. A license is one machine creating or copying servers at a time; running servers never need one."
+        "subtitle": "Two free tiers. Paid plans from {{price}} per license a month, excluding VAT. A license covers one machine active at once, not every running server: a machine counts while it creates, copies, moves or restores a server or renews a license, and for 5 hours after."
       },
       "plans": {
         "free": {
@@ -833,7 +833,7 @@
           },
           {
             "question": "How are machines counted?",
-            "answer": "Each physical or virtual server where Rediacc is installed counts as one machine, and instant copies made on it don't count separately. A license is held only while a machine creates or copies a server, and frees up 5 hours after its last setup, so one license covers many machines over time; running servers never need one. Professional sells 1 to 5 licenses and Business 1 to 39. Running 40 or more machines, including every node of a cluster, is Enterprise, sold through our partners, and the license count is agreed at order time."
+            "answer": "Each physical or virtual server where Rediacc is installed counts as one machine, and instant copies made on it don't count separately. A machine holds a license while it creates, copies, moves or restores a server, or renews a running server's license, and for 5 hours after, so one license covers many machines over time. Between those moments running servers hold none, and they keep running either way. Professional sells 1 to 5 licenses and Business 1 to 39; Professional, free if you qualify, allows 3 machines active at once and the Free plan 1. Running 40 or more machines, including every node of a cluster, is Enterprise, sold through our partners, and the license count is agreed at order time."
           },
           {
             "question": "How are machines counted in a cluster?",
@@ -845,7 +845,7 @@
           },
           {
             "question": "What is the difference between free Professional and the Startup programme?",
-            "answer": "Free Professional costs nothing. It is for individuals, education, open source, non-commercial use, and organizations under 50 staff and under USD 500K revenue and funding in the last 12 months (not government). Eligibility is self-declared, active at once and renewed every 12 months, and the plan has its own limits: 2 users (10 for education and open-source projects), 25 repositories, 500 setups a month and 25 GB of Rediacc-hosted backup storage. The Startup programme is for companies under 5 years old with up to USD 5M raised: 50% off paid Professional or Business, with their full limits, for 24 months, then list price. A person reviews each application."
+            "answer": "Free Professional costs nothing. It is for individuals, education, open source, non-commercial use, and organizations under 50 staff and under USD 500K revenue and funding in the last 12 months (not government). Eligibility is self-declared, active at once and renewed every 12 months, and the plan has its own limits: 3 machines active at once, 2 users (10 for education and open-source projects), 25 repositories, 500 setups a month and 25 GB of Rediacc-hosted backup storage. The Startup programme is for companies under 5 years old with up to USD 5M raised: 50% off paid Professional or Business, with their full limits, for 24 months, then list price. A person reviews each application."
           },
           {
             "question": "What happens after the 24 months of the Startup programme?",
@@ -927,7 +927,7 @@
           {
             "key": "floatingLicenses",
             "label": "Floating Licenses",
-            "tooltip": "How many machines can create or copy servers at the same time. Each Floating license covers one machine. Professional sells 1 to 5 licenses and Business 1 to 39."
+            "tooltip": "How many machines can be active at once. A machine counts while it creates, copies, moves or restores a server, or renews a running server's license, and for 5 hours after. Each Floating license covers one machine. Professional sells 1 to 5 licenses and Business 1 to 39."
           },
           {
             "key": "jobsPerMonth",
@@ -984,12 +984,12 @@
         "heading": "Estimate your price",
         "description": "Two questions give an estimate with the plan, its limits and the price. Nothing is saved until you ask for a quote.",
         "fields": {
-          "licenses": "Machines setting up servers at the same time",
+          "licenses": "Machines active at once",
           "cpus": "Logical CPUs of the largest machine",
           "users": "Users",
           "repositories": "Repositories",
           "term": "Term",
-          "licensesTip": "Most teams need 1 to 2; this is not your total server count. Each machine setting up or changing a server holds one floating license, which frees itself afterwards.",
+          "licensesTip": "Most teams need 1 to 2; this is not your total server count. A machine counts while it creates, copies, moves or restores a server, or renews a running server's license, and for 5 hours after.",
           "cpusTip": "Logical CPUs: cores times threads; the nproc command shows it. A typical cloud server has 2 to 16."
         },
         "kinds": {},
@@ -1040,7 +1040,7 @@
           "reposMany": "{{n}} repositories",
           "empty": "Pick your organization size to see an estimate.",
           "estimate": "Our estimate: {{plan}}",
-          "assumed": "We assumed {{users}}, {{repositories}}, {{size}}, {{machines}} setting up servers at the same time, {{cpus}} CPUs per machine. These are typical figures for a team your size, not measurements of yours.",
+          "assumed": "We assumed {{users}}, {{repositories}}, {{size}}, {{machines}} active at once, {{cpus}} CPUs per machine. These are typical figures for a team your size, not measurements of yours.",
           "machinesOne": "1 machine",
           "machinesMany": "{{n}} machines"
         },
@@ -1147,7 +1147,7 @@
         },
         "why": {
           "cheaper": "{{plan}} would fit if {{conditions}}.",
-          "beyondFree": "Your figures go beyond what Professional, free if you qualify, covers: 1 machine setting up servers at the same time, 2 users (10 for education and open-source projects), 25 repositories and 100 GB per application.",
+          "beyondFree": "Your figures go beyond what Professional, free if you qualify, covers: 3 machines active at once, 2 users (10 for education and open-source projects), 25 repositories and 100 GB per application.",
           "headroom": "{{plan}} covers all of this. You'd need {{next}} if {{conditions}}.",
           "and": "and",
           "or": "or",
@@ -1159,11 +1159,11 @@
             "size": "your largest application stayed within {{n}} GB",
             "users": "no more than {{n}} people needed access",
             "repositories": "you had no more than {{n}} repositories",
-            "machines": "no more than {{n}} machines were setting up servers at the same time",
+            "machines": "no more than {{n}} machines were active at once",
             "cpus": "no machine had more than {{n}} CPUs",
             "setups": "you ran no more than {{n}} server setups a month",
             "usersOne": "only one person needed access",
-            "machinesOne": "only one machine was setting up servers at the same time"
+            "machinesOne": "only one machine was active at once"
           },
           "grow": {
             "size": "any single application grows past {{n}} GB",
@@ -1173,7 +1173,7 @@
           "needMoreSolo": "Need more? Professional is free for individuals: 2 users, 25 repositories, 100 GB.",
           "needMoreOrg": "Need more? Professional is free for organizations under 50 staff and USD 500,000 in revenue plus funding: 2 users, 25 repositories, 100 GB.",
           "needMoreSpecial": "Need more? Professional is free for education, open source and non-commercial use: 2 users (10 for education and open-source projects), 25 repositories, 100 GB.",
-          "freeProWouldNotFit": "Free Professional covers up to 2 users (10 for education and open-source projects), 25 repositories, 100 GB and one machine setting up servers at the same time, so it would not fit here."
+          "freeProWouldNotFit": "Free Professional covers up to 2 users (10 for education and open-source projects), 25 repositories, 100 GB and 3 machines active at once, so it would not fit here."
         }
       },
       "table": {
@@ -1203,7 +1203,7 @@
           "free": "Install the CLI",
           "paid": "Choose {{plan}}"
         },
-        "licenseDefinition": "Licenses free up {{hours}} hours after a machine's last setup, so one license covers many machines over time.",
+        "licenseDefinition": "A license frees up {{hours}} hours after its machine last creates, copies, moves or restores a server or renews a license, so one license covers many machines over time.",
         "example": "Example: {{licenses}} Professional licenses = {{repositories}} repositories, {{setups}} setups a month.",
         "fairUse": {
           "line": "Fair use: {{n}} new free licenses per network every {{hours}} hours",
@@ -1211,7 +1211,7 @@
         },
         "allPlansInclude": "Every plan includes encrypted repositories, instant copies of running systems, and restores from snapshots.",
         "qualify": {
-          "body": "{{price}} for individuals, education, open source, non-commercial use, and organizations under 50 staff and under USD 500K revenue and funding in the last 12 months (not government): {{users}} users ({{specialUsers}} for education and open-source projects), {{repositories}} repositories, {{setups}} setups a month, {{storage}} of Rediacc-hosted backup storage; 12 months, renewable.",
+          "body": "{{price}} for individuals, education, open source, non-commercial use, and organizations under 50 staff and under USD 500K revenue and funding in the last 12 months (not government): {{machines}} machines active at once, {{users}} users ({{specialUsers}} for education and open-source projects), {{repositories}} repositories, {{setups}} setups a month, {{storage}} of Rediacc-hosted backup storage; 12 months, renewable.",
           "cta": "Check if you qualify",
           "short": "Free if you qualify"
         },
@@ -1241,8 +1241,8 @@
         },
         "rows": {
           "machines": {
-            "label": "Machines setting up servers at once",
-            "tip": "A license is in use only while its machine creates or copies a server, and frees up {{hours}} hours later. Running servers never hold one."
+            "label": "Machines active at once",
+            "tip": "A machine counts while it creates, copies, moves or restores a server, or renews a running server's license, and for {{hours}} hours after. Between those moments running servers do not count, and they keep running either way."
           },
           "repositories": {
             "label": "Repositories",
@@ -1406,7 +1406,7 @@
         },
         "bestForTip": "Who each plan suits best. Anyone can choose any plan whose limits fit.",
         "trustLine": {
-          "noLicense": "Running servers never need a license",
+          "noLicense": "Licenses count active machines, not every running server",
           "cancel": "Cancel monthly any time",
           "keepRunning": "Apps keep running if you stop paying"
         },

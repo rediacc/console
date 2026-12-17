@@ -8,10 +8,13 @@
  *
  * Machines: one machine per floating licence (PLAN-pricing-plan-model.md R7). A subscription's machine slots are its
  * own `maxActivations`, its floating-licence count; a new subscription is seeded at the bottom of its plan's range by
- * `getDefaultActivations`. FREE and COMMUNITY are one licence, one machine.
+ * `getDefaultActivations`. FREE and COMMUNITY are one licence, one machine. Free Professional (PROFESSIONAL on the
+ * 'free-eligible' basis) sells no licences: its subscription is seeded with FREE_PROFESSIONAL_MACHINES_AT_ONCE machines
+ * active at once (`freeEligibleActivations`), and none of its dimensions scales with that.
  */
 import {
   FREE_PROFESSIONAL_LIMITS,
+  FREE_PROFESSIONAL_MACHINES_AT_ONCE,
   getPlanBaseLimits,
   isValidPlanCode,
   type PerLicenceDimension,
@@ -46,6 +49,8 @@ export interface PlanLimitRow {
   readonly pricing: Readonly<PlanPricing>;
   /** The 'free-eligible' basis (free Professional); null on every plan that has none. */
   readonly freeEligible: Readonly<PlanBaseLimits> | null;
+  /** The `maxActivations` (machines active at once) of the 'free-eligible' basis; null on every plan that has none. */
+  readonly freeEligibleActivations: number | null;
 }
 
 function floatingLicencesOf(code: PlanCode): FloatingLicenceRange {
@@ -70,6 +75,7 @@ function buildRow(code: PlanCode): PlanLimitRow {
     caps: Object.freeze({ ...PLAN_CAPS[code] }),
     pricing: Object.freeze({ ...PLAN_PRICING[code] }),
     freeEligible,
+    freeEligibleActivations: code === 'PROFESSIONAL' ? FREE_PROFESSIONAL_MACHINES_AT_ONCE : null,
   });
 }
 
