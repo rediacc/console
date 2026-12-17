@@ -1,12 +1,16 @@
 /**
- * Controls for flagValue (gate-shapes.ts): the value after `--flag`, undefined when the flag is
- * absent or is the last token, and the first occurrence wins.
+ * Controls for gate-shapes.ts: flagValue (the value after `--flag`, undefined when the flag is
+ * absent or is the last token, the first occurrence wins) and shrinkOnlyRefusal (null on a
+ * shrink, the rendered refusal on growth, the missing-baseline refusal when the baseline is
+ * absent, and an existing baseline by default).
  *
  *   npx tsx scripts/lib/gate-shapes-selftest.ts
  */
-import process from 'node:process';
 import { type ControlCase, summarizeControls } from './controls.js';
-import { flagValue } from './gate-shapes.js';
+import { exitWithMainIfEntryPoint } from './entry-point.js';
+import { flagValue, shrinkOnlyRefusal } from './gate-shapes.js';
+
+const CTX = { baselineLabel: 'the test baseline', noun: 'entry' };
 
 export function flagValueCases(): ControlCase[] {
   return [
@@ -28,8 +32,31 @@ export function flagValueCases(): ControlCase[] {
       name: 'the next token is returned even when it is another flag',
       ok: flagValue(['--a', '--b'], '--a') === '--b',
     },
+    {
+      name: 'shrinkOnlyRefusal is null when the set only shrank',
+      ok: shrinkOnlyRefusal(['a', 'b'], ['a'], CTX) === null,
+    },
+    {
+      name: 'shrinkOnlyRefusal is null when the set is unchanged',
+      ok: shrinkOnlyRefusal(['a'], ['a'], CTX) === null,
+    },
+    {
+      name: 'shrinkOnlyRefusal names the new entry when the set grew',
+      ok: /\bz\b/.test(shrinkOnlyRefusal(['a'], ['a', 'z'], CTX) ?? ''),
+    },
+    {
+      name: 'shrinkOnlyRefusal refuses a swapped entry, not only a larger set',
+      ok: shrinkOnlyRefusal(['a'], ['b'], CTX) !== null,
+    },
+    {
+      name: 'shrinkOnlyRefusal defaults to an existing baseline: shrink is null',
+      ok: shrinkOnlyRefusal(['a', 'b'], ['a'], { ...CTX, baselineExists: undefined }) === null,
+    },
+    {
+      name: 'shrinkOnlyRefusal with baselineExists false refuses even a shrink',
+      ok: shrinkOnlyRefusal(['a', 'b'], ['a'], { ...CTX, baselineExists: false }) !== null,
+    },
   ];
 }
 
-if (process.argv[1] && import.meta.filename === process.argv[1])
-  process.exit(summarizeControls(flagValueCases()));
+exitWithMainIfEntryPoint(import.meta.filename, () => summarizeControls(flagValueCases()));
