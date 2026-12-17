@@ -1326,6 +1326,8 @@ REWRITE_FIXTURES = {
     "rw_var.sh": "echo hi\n",
     "rw_tool.sh": "echo hi\n",
     "rw_sed.py": "print(1)\n",
+    "rw_echo.py": "print(1)\n",
+    "rw_stdin.py": "print(1)\n",
     "rw_append.sh": "W=worktree\n",
     "rw_clean.sh": "echo hi\n",
     "rw_other.txt": "a\n",
@@ -1333,6 +1335,8 @@ REWRITE_FIXTURES = {
 for rw_name, rw_text in REWRITE_FIXTURES.items():
     pathlib.Path(FIXTURE_DIR, rw_name).write_text(rw_text, encoding="utf-8")
 RW = FIXTURE_DIR
+# A tracked script run by path, read from the checkout the guard runs in (cwd ROOT, CLAUDE_PROJECT_DIR ROOT).
+WAKE = ".claude/hooks/stop/wl_wake.py"
 REWRITE_ROWS = [
     (
         "rewrite: sed -i then bash",
@@ -1415,6 +1419,19 @@ REWRITE_ROWS = [
         "rewrite: an unread heredoc written then run",
         "cat > %s/rw_heredoc.sh <<EOF\n$X\nEOF\nbash %s/rw_heredoc.sh" % (RW, RW),
     ),
+    (
+        "rewrite: an unknown echo into a python script",
+        'echo "$X" > %s/rw_echo.py; python3 %s/rw_echo.py' % (RW, RW),
+    ),
+    (
+        "rewrite: python reads a program on stdin that writes the script",
+        "python3 - <<'EOF'\nopen('%s/rw_stdin.py', 'w').write('x')\nEOF\npython3 %s/rw_stdin.py"
+        % (RW, RW),
+    ),
+    (
+        "rewrite: a script run with its own path as an argument, two spellings",
+        'python3 %s %s & python3 "$CLAUDE_PROJECT_DIR"/%s X' % (WAKE, WAKE, WAKE),
+    ),
 ]
 REFUSED += REWRITE_ROWS
 REWRITE_CONTROLS = [
@@ -1450,6 +1467,20 @@ REWRITE_CONTROLS = [
     (
         "rewrite control: a copy of a readable script",
         "cp %s/rw_clean.sh %s/rw_copy.sh && bash %s/rw_copy.sh" % (RW, RW, RW),
+    ),
+    # 2026-12-17: running a script is not writing it. A lease writer's wake timer, one tracked script run twice in one command, was refused as "may write the script a later clause runs" when the two runs spelled the path apart.
+    (
+        "rewrite control: one script run twice",
+        "python3 %s X --minutes 0.1 & python3 %s X --minutes 1" % (WAKE, WAKE),
+    ),
+    (
+        "rewrite control: one script run twice, two spellings",
+        'python3 %s X --minutes 0.1 & python3 "$CLAUDE_PROJECT_DIR"/%s X --minutes 1'
+        % (WAKE, WAKE),
+    ),
+    (
+        "rewrite control: one fixture script run twice, two spellings",
+        "python3 %s/rw_sed.py; G=%s; python3 $G/rw_sed.py" % (RW, RW),
     ),
 ]
 
