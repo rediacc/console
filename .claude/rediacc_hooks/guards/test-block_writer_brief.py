@@ -84,7 +84,7 @@ def _agents(root):
         )
 
 
-def world(name, snapshot="fresh", modules=False):
+def world(name, snapshot="fresh", modules=False, released=False):
     """A fixture project root. `snapshot` is fresh, stale or missing; `modules` gives the root (the main checkout) a `node_modules`, so a lease tree without one reads as needing its seed."""
     root = BASE / name
     if root.exists():
@@ -113,9 +113,11 @@ def world(name, snapshot="fresh", modules=False):
             (tree / "node_modules").mkdir()
         _write(store / (lease + ".json"), json.dumps(record))
     _write(store / "fx-finished.finished", json.dumps({"agent": "a2", "finished_at": 1}))
-    _write(
-        store / "fx-held.hold", json.dumps({"item": "abcd1234", "reason": "wait for the docs pass"})
-    )
+    if not released:  # `released`: `worktree unhold` removed the file after the snapshot was built
+        _write(
+            store / "fx-held.hold",
+            json.dumps({"item": "abcd1234", "reason": "wait for the docs pass"}),
+        )
     _write(
         store / "fx-never.hold",
         json.dumps({"item": "abcd1235", "reason": "do not land -- redone in a new lease"}),
@@ -478,6 +480,14 @@ CASES = [
         ["fx-held", "wait for the docs pass", "0fee0fee"],
         [],
     ),
+    (
+        "c12b a hold released after the snapshot was built admits as land-after",
+        {"released": True},
+        lambda _r: spawn("Owns: h/h.py" + WHOLE),
+        0,
+        ["land-after"],
+        ["BLOCKED", "wait for the docs pass"],
+    ),
     # ---- the exception lines ----
     (
         "c13 Owns: tbd admits with no file list and says what its commits owe",
@@ -665,7 +675,11 @@ WORLD_NAMES = {"": "w-fresh", "missing": "w-missing", "stale": "w-stale"}
 
 
 def root_of(kw):
-    name = WORLD_NAMES[kw.get("snapshot", "")] + ("-modules" if kw.get("modules") else "")
+    name = (
+        WORLD_NAMES[kw.get("snapshot", "")]
+        + ("-modules" if kw.get("modules") else "")
+        + ("-released" if kw.get("released") else "")
+    )
     return world(name, **kw)
 
 

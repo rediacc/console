@@ -369,7 +369,21 @@ def shared_globs(root):
         )
 
 
-def overlaps(planconc, globs, snapshot, shared, exempt, depends, recheck=None):
+def hold_released(store):
+    """The `hold_gone` callable for `overlaps`: True only when `<store>/<id>.hold` is positively absent now. The snapshot is built when a lease verb runs, so it lags `worktree unhold`; on 2026-12-17 the guard refused three spawns on holds released minutes before. A store that cannot be read, or a hold file still present, answers False, so the snapshot's hold stands (fail closed)."""
+
+    def gone(lease_id):
+        if store is None:
+            return False
+        try:
+            return not (pathlib.Path(store) / (lease_id + ".hold")).exists()
+        except OSError:
+            return False
+
+    return gone
+
+
+def overlaps(planconc, globs, snapshot, shared, exempt, depends, recheck=None, hold_gone=None):
     """(blocked lines, land-after [(lease, witness)]) for `globs` against every lease of `snapshot` not in `exempt`. `recheck`, given the WRITING rows that share a path ({id: row}), answers {id: (status, why)} read fresh; a row it reads as no longer WRITING is a land-after, since the snapshot lags an agent's finished mark (#56adf601). A row it does not answer keeps the snapshot's word."""
     shared_res = [planconc.glob_regex(g) for g in shared]
     hits_of = []
@@ -394,6 +408,8 @@ def overlaps(planconc, globs, snapshot, shared, exempt, depends, recheck=None):
         )
         owner = str(row.get("owner") or "unknown")
         hold = row.get("hold")
+        if hold and hold_gone is not None and hold_gone(lease_id):
+            hold = None  # released since the snapshot was built
         if hold and _never_land(hold):  # never lands, so it cannot conflict at landing
             continue
         status, why = fresh.get(lease_id) or (row.get("status"), row.get("why"))
@@ -545,7 +561,14 @@ def run(event):
                 event.warn("writer-brief-check: %s" % shared_why)
             exempt = {x for x in (supersedes, works_in) if x}
             hard, after = overlaps(
-                X, globs, snapshot, shared, exempt, depends, fresh_status(event, root, now)
+                X,
+                globs,
+                snapshot,
+                shared,
+                exempt,
+                depends,
+                fresh_status(event, root, now),
+                hold_released(_record_store(root, C)),
             )
             blocked.extend(hard)
 
