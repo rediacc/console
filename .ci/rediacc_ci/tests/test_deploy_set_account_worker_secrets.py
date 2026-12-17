@@ -25,6 +25,7 @@ import typing
 import pytest
 
 from rediacc_ci import paths
+from rediacc_ci.core import bws_env
 from rediacc_ci.deploy import set_account_worker_secrets as port
 from rediacc_ci.deploy import set_preview_worker_secrets as preview
 from rediacc_ci.deploy import set_www_worker_secrets as www
@@ -207,9 +208,18 @@ PORT_ONLY_ADDRESSES = (
     "ALERTS_NOTIFY_EMAIL",
 )
 
+# The bank transfer details and the invoice foot line (operator decision 2026-12-17): optional SELLER_* keys the twin never had, and not part of the ten-field contracting entity.
+PORT_ONLY_SELLER_BANK = (
+    "SELLER_PAYEE_NAME",
+    "SELLER_IBAN",
+    "SELLER_BANK_NAME",
+    "SELLER_BIC",
+    "SELLER_INVOICE_FOOTER",
+)
+
 
 def _without_config_key(calls: str) -> str:
-    """The recorded call with the document lines the twin never had removed: the free-licence HMAC key, the free-budget key, the AE read token, the AI gateway logs token, the Cloudflare account id, the backup store KEK, the config server key, the commercial register's name and the sales-digest recipient, the four contact and alerts addresses, the ops-health ingest bearer and the three forensics store values and the eight social sign-in client values (the document's last keys, so their lines and the comma before them go)."""
+    """The recorded call with the document lines the twin never had removed: the free-licence HMAC key, the free-budget key, the AE read token, the AI gateway logs token, the Cloudflare account id, the backup store KEK, the config server key, the commercial register's name, the five bank and invoice-footer SELLER_* values and the sales-digest recipient, the four contact and alerts addresses, the ops-health ingest bearer and the three forensics store values and the eight social sign-in client values (the document's last keys, so their lines and the comma before them go)."""
     calls = calls.replace('  "SELLER_REGISTER_NAME": "",\n', "")
     calls = calls.replace('  "FREE_LICENSE_HMAC_KEY": "hm",\n', "")
     calls = calls.replace('  "FREE_BUDGET_KEY": "fb",\n', "")
@@ -220,6 +230,7 @@ def _without_config_key(calls: str) -> str:
     calls = calls.replace('  "ACCOUNT_CONFIG_SERVER_KEY": "%s",\n' % CONFIG_KEY, "")
     tail = "|".join(
         (
+            *PORT_ONLY_SELLER_BANK,
             "SALES_NOTIFY_EMAIL",
             *PORT_ONLY_ADDRESSES,
             "OPS_HEALTH_INGEST_TOKEN",
@@ -654,7 +665,7 @@ def test_the_keys_with_no_plain_source_name_are_the_twelve_the_comment_lists() -
 
 def test_the_three_sibling_scripts_are_not_the_same_script() -> None:
     """THE ASSUMPTION THAT WOULD PORT THIS ONE WRONG, refuted in one place. This is the only member of the family that decides anything, and every difference below is driven by a test above."""
-    assert len(port.KEYS) == 43 + 8 + 2
+    assert len(port.KEYS) == 43 + 8 + 2 + len(PORT_ONLY_SELLER_BANK)
     assert len(www.KEYS) == 21
     assert len(preview.KEYS) == 12
     assert len(port.REQUIRED_NONEMPTY) == 24 + 2
@@ -1225,7 +1236,15 @@ def test_the_seller_map_is_the_whole_legal_entity() -> None:
     entity = set(supply["consumers"]["legal-entity"]["required"])
     assert len(entity) == 10
     assert "SELLER_REGISTER_NAME" in entity
-    seller = {key for key, _var, _source in port.KEYS if key.startswith("SELLER_")}
+    # The bank and invoice-footer keys are SELLER_* by name but not the contracting party: optional, outside the entity.
+    seller = {
+        key
+        for key, _var, _source in port.KEYS
+        if key.startswith("SELLER_") and key not in PORT_ONLY_SELLER_BANK
+    }
+    assert not set(PORT_ONLY_SELLER_BANK) & entity
+    assert port.SELLER_BANK_KEYS == PORT_ONLY_SELLER_BANK == bws_env.SELLER_BANK_FIELDS
+    assert set(PORT_ONLY_SELLER_BANK) <= {key for key, _var, _source in port.KEYS}
     assert seller == entity, "missing: %s, extra: %s" % (
         sorted(entity - seller),
         sorted(seller - entity),

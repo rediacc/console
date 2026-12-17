@@ -72,7 +72,8 @@ nothing would have noticed a nineteenth that was a real omission. Three more ass
      must equal the SELLER_* LOCAL names each of the `account-dev` and
      `legal-entity` profiles in .ci/config/secret-supply.json binds, parsed
      with bws_env's own `parse_spec`. Either side empty refuses rather than
-     passing.
+     passing. The bank and invoice-footer names `bws_env.SELLER_BANK_FIELDS`
+     declares are SELLER_* by name but not the entity, so they are left out.
 
  15. NO ARCHIVE CLONE IS MAPPED, AND THE PATTERN HAS ONE MEANING. A rotation
      copies the pre-rotation value to `<NAME>__ROTATED_<UTC stamp>` and deletes
@@ -121,6 +122,7 @@ from rediacc_ci import workflows
 # IMPORTED, NOT RE-TYPED. Assertion 14d asks whether the fields `bws_env` declares are the fields the `account-dev` and `legal-entity` profiles actually bind, and a second copy of the ten names (or of the `STORE > LOCAL` grammar) here would make that question compare this file against itself. `bws_env` declares; this re-derives.
 from rediacc_ci.core.bws_env import ARCHIVE_PATTERN as BWS_ENV_ARCHIVE_PATTERN
 from rediacc_ci.core.bws_env import PARKED_PATTERN as BWS_ENV_PARKED_PATTERN
+from rediacc_ci.core.bws_env import SELLER_BANK_FIELDS as BWS_ENV_SELLER_BANK_FIELDS
 from rediacc_ci.core.bws_env import SELLER_FIELDS as BWS_ENV_SELLER_FIELDS
 from rediacc_ci.core.bws_env import parse_spec as bws_parse_spec
 from rediacc_ci.quality import seams
@@ -828,7 +830,8 @@ def seller_field_problems(
         bound = set()
         for raw in specs:
             spec = bws_parse_spec(str(raw))
-            if spec and spec[1].startswith("SELLER_"):
+            # The bank and invoice-footer fields are SELLER_* by name but not the entity, so a profile may bind them freely.
+            if spec and spec[1].startswith("SELLER_") and spec[1] not in BWS_ENV_SELLER_BANK_FIELDS:
                 bound.add(spec[1])
         # ANTI-VACUITY. Two empty sets are equal, so a profile that lost every SELLER field and a declaration that lost the constant would agree perfectly and pass. Either side empty means the comparison has no subject.
         if not want or not bound:
@@ -1490,6 +1493,10 @@ jobs:
         (
             "14d: a profile binding an undeclared SELLER field is named",
             lambda: any("SELLER_EXTRA" in m for m in seller14([*fields, "SELLER_EXTRA"], fields)),
+        ),
+        (
+            "14d: a bank or invoice-footer field (SELLER_BANK_FIELDS) is not an entity field",
+            lambda: seller14([*fields, *BWS_ENV_SELLER_BANK_FIELDS], fields) == [],
         ),
         (
             "14d: an aliased spec is compared by its LOCAL name",

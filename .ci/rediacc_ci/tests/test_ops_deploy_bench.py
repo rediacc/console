@@ -771,13 +771,26 @@ def _legal_entity_names() -> set[str]:
     return set(supply["consumers"]["legal-entity"]["required"])
 
 
+# The bank transfer details and the invoice foot line (operator decision 2026-12-17).
+SELLER_BANK = (
+    "SELLER_PAYEE_NAME",
+    "SELLER_IBAN",
+    "SELLER_BANK_NAME",
+    "SELLER_BIC",
+    "SELLER_INVOICE_FOOTER",
+)
+
+
 def test_the_payload_carries_the_whole_legal_entity(monkeypatch):
     """PLAN-terms-acceptance E2: the bench Worker gets every one of the ten separate SELLER_* entries the `legal-entity` profile requires, the commercial register's name among them, so bench renders the same contracting party as production. A seller map one name short is red here, by that name."""
     _bench_env(monkeypatch, SELLER_REGISTER_NAME="Register X")
     payload = deploy_bench.secrets_payload()
     entity = _legal_entity_names()
     assert len(entity) == 10
-    seller = {k for k in payload if k.startswith("SELLER_")}
+    # The bank and invoice-footer keys are SELLER_* by name but not the contracting party.
+    seller = {k for k in payload if k.startswith("SELLER_") and k not in SELLER_BANK}
+    assert set(SELLER_BANK) <= set(payload)
+    assert not set(SELLER_BANK) & entity
     assert seller == entity, "missing: %s, extra: %s" % (
         sorted(entity - seller),
         sorted(seller - entity),

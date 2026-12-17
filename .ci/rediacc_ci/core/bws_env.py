@@ -270,6 +270,15 @@ SELLER_FIELDS = (
     "SELLER_VAT_NUMBER",
 )
 
+# The bank transfer details and the invoice foot line (operator decision 2026-12-17): SELLER_* by name, pushed to every account Worker by set_account_worker_secrets and deploy_bench, but NOT part of the contracting entity. Each is optional (an unset one is left off the invoice), the legal-entity projection never reads them, and assertion 14d leaves them out of its comparison with SELLER_FIELDS.
+SELLER_BANK_FIELDS = (
+    "SELLER_PAYEE_NAME",
+    "SELLER_IBAN",
+    "SELLER_BANK_NAME",
+    "SELLER_BIC",
+    "SELLER_INVOICE_FOOTER",
+)
+
 USAGE = """bws_env -- the `bws-env.sh` fetch, without the shell mutation.
 
   PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env names [SPEC ...] [--profile P ...]

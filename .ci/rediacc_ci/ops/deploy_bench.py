@@ -374,6 +374,12 @@ def secrets_payload(region: str = DEFAULT_REGION) -> dict[str, str]:
         "SELLER_POSTAL_CODE": os.environ.get("SELLER_POSTAL_CODE") or "",
         "SELLER_COUNTRY": os.environ.get("SELLER_COUNTRY") or "",
         "SELLER_EMAIL": os.environ.get("SELLER_EMAIL") or "",
+        # The bank transfer details and the invoice foot line (operator decision 2026-12-17), optional like the entity fields above; an unset one is left off the invoice.
+        "SELLER_PAYEE_NAME": os.environ.get("SELLER_PAYEE_NAME") or "",
+        "SELLER_IBAN": os.environ.get("SELLER_IBAN") or "",
+        "SELLER_BANK_NAME": os.environ.get("SELLER_BANK_NAME") or "",
+        "SELLER_BIC": os.environ.get("SELLER_BIC") or "",
+        "SELLER_INVOICE_FOOTER": os.environ.get("SELLER_INVOICE_FOOTER") or "",
         "SALES_NOTIFY_EMAIL": os.environ.get("SALES_NOTIFY_EMAIL") or "",
         "CONTACT_FROM_EMAIL": os.environ.get("CONTACT_FROM_EMAIL") or DEFAULT_CONTACT_FROM,
         "ALERTS_FROM_EMAIL": os.environ.get("ALERTS_FROM_EMAIL") or DEFAULT_ALERTS_FROM,

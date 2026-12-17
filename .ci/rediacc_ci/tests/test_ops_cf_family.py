@@ -788,6 +788,12 @@ def _port_deploy_env(env: dict[str, str]) -> dict[str, str]:
     bound["ACCOUNT_AE_READ_TOKEN"] = "fake-ae-read-token-for-tests"
     # PLAN-terms-acceptance E2: the port pushes the commercial register's name with the other SELLER_* fields; the retired bash never held it. A fake value.
     bound["SELLER_REGISTER_NAME"] = "fake-register-name-for-tests"
+    # The bank transfer details and invoice foot line (operator decision 2026-12-17); the retired bash never held them. Fake values.
+    bound["SELLER_PAYEE_NAME"] = "fake-payee-name"
+    bound["SELLER_IBAN"] = "fake-iban"
+    bound["SELLER_BANK_NAME"] = "fake-bank-name"
+    bound["SELLER_BIC"] = "fake-bic"
+    bound["SELLER_INVOICE_FOOTER"] = "fake-invoice-footer"
     bound["SALES_NOTIFY_EMAIL"] = "sales@example.invalid"
     # PLAN-email-sender-separation E1: the contact and alerts senders and recipients the port pushes; the retired bash never held them. Reserved-domain values.
     bound["CONTACT_FROM_EMAIL"] = "contact@example.invalid"
@@ -815,6 +821,12 @@ PORT_ONLY_SECRETS = (
     "ACCOUNT_AE_READ_TOKEN",
     "CLOUDFLARE_ACCOUNT_ID",
     "SELLER_REGISTER_NAME",
+    # The bank transfer details and invoice foot line (operator decision 2026-12-17).
+    "SELLER_PAYEE_NAME",
+    "SELLER_IBAN",
+    "SELLER_BANK_NAME",
+    "SELLER_BIC",
+    "SELLER_INVOICE_FOOTER",
     "SALES_NOTIFY_EMAIL",
     # PLAN-email-sender-separation E1: the contact and alerts senders and recipients.
     "CONTACT_FROM_EMAIL",

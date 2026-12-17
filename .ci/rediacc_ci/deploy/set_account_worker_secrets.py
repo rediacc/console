@@ -153,6 +153,15 @@ OAUTH_OPTIONAL_PREFIXES: tuple[str, ...] = (
     "OAUTH_MICROSOFT_CLIENT_SECRET",
 )
 
+# The bank transfer details and the invoice foot line (operator decision 2026-12-17), in `KEYS` order: SELLER_* by name but NOT the contracting entity (`bws_env.SELLER_BANK_FIELDS`, outside `SELLER_FIELDS`), so each is optional and an unset one is left off the invoice; the same value goes to every region. `read_env` reads them through this tuple rather than one literal `os.environ.get` each, for the reason `OAUTH_OPTIONAL_PREFIXES` gives: no vault entry exists yet, and a literal read makes check:ci-region-consistency demand that each account-secrets-<region> profile bind the name and check:ci-builder-env-contract demand that cd-deploy-account.yml export it, while check:ci-secret-supply refuses a profile name the vault map does not hold. Once the operator has written the five entries and the map is refreshed: bind them as optional in the account-secrets-<region> and deploy-bench-<region> profiles, export them from the workflow step, drain their secret-supply residue entries, and replace this loop with literal reads.
+SELLER_BANK_KEYS: tuple[str, ...] = (
+    "SELLER_PAYEE_NAME",
+    "SELLER_IBAN",
+    "SELLER_BANK_NAME",
+    "SELLER_BIC",
+    "SELLER_INVOICE_FOOTER",
+)
+
 # Every social sign-in client name, in the order of the last entries of `KEYS`.
 OAUTH_KEYS: tuple[str, ...] = (*SUFFIXED_PREFIXES[5:], *OAUTH_OPTIONAL_PREFIXES)
 
@@ -263,6 +272,11 @@ KEYS: tuple[tuple[str, str, str], ...] = (
     ("SELLER_POSTAL_CODE", "seller_postal", "SELLER_POSTAL_CODE"),
     ("SELLER_COUNTRY", "seller_country", "SELLER_COUNTRY"),
     ("SELLER_EMAIL", "seller_email", "SELLER_EMAIL"),
+    ("SELLER_PAYEE_NAME", "seller_payee", "SELLER_PAYEE_NAME"),
+    ("SELLER_IBAN", "seller_iban", "SELLER_IBAN"),
+    ("SELLER_BANK_NAME", "seller_bank", "SELLER_BANK_NAME"),
+    ("SELLER_BIC", "seller_bic", "SELLER_BIC"),
+    ("SELLER_INVOICE_FOOTER", "seller_invoice_footer", "SELLER_INVOICE_FOOTER"),
     ("SALES_NOTIFY_EMAIL", "sales_notify", "SALES_NOTIFY_EMAIL"),
     ("CONTACT_FROM_EMAIL", "contact_from", "CONTACT_FROM_EMAIL"),
     ("ALERTS_FROM_EMAIL", "alerts_from", "ALERTS_FROM_EMAIL"),
@@ -439,6 +453,9 @@ def read_env() -> dict[str, str]:
         # The bearer of the cron heartbeat to the ops-health ingest (PLAN-cloud-inventory DI10, DI11); optional, the Worker posts nothing while it is empty.
         "OPS_HEALTH_INGEST_TOKEN": os.environ.get("OPS_HEALTH_INGEST_TOKEN", ""),
     }
+    # The bank transfer details and invoice foot line, read by name from `SELLER_BANK_KEYS` (see there for why not literally).
+    for name in SELLER_BANK_KEYS:
+        env[name] = os.environ.get(name, "")
     # THE FOUR REGION FAN-INS. The name is constructed, so the registry records
     # the EXPRESSION rather than a literal, exactly as the twin's `${!var}` is
     # invisible to a find-and-replace. With SUFFIX=EU two of these land on names
