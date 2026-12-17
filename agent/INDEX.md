@@ -556,7 +556,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-experience-feedback.md` | approved | 87 | 4 | 12 | 18415 |
 | `agent/plans/PLAN-extension-shaped-matchers.md` | compacted | 37 | 0 | 0 | 3104 |
 | `agent/plans/PLAN-family-loop-migrate.md` | proposed | 81 | 4 | 6 | 15194 |
-| `agent/plans/PLAN-first-release-checks.md` | approved | 173 | 29 | 1 | 21249 |
+| `agent/plans/PLAN-first-release-checks.md` | approved | 175 | 28 | 2 | 21884 |
 | `agent/plans/PLAN-fix-ci-contention-aware-timeouts.md` | compacted | 38 | 0 | 0 | 3425 |
 | `agent/plans/PLAN-fix-german-translation-artifacts.md` | compacted | 50 | 0 | 0 | 3117 |
 | `agent/plans/PLAN-fix-in-session-rule.md` | compacted | 55 | 0 | 0 | 3577 |
@@ -677,7 +677,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-rmcp-remote-worker.md` | approved | 163 | 8 | 19 | 40692 |
 | `agent/plans/PLAN-rmcp-writeback.md` | approved | 102 | 3 | 14 | 22385 |
 | `agent/plans/PLAN-root-api-token.md` | approved | 323 | 2 | 13 | 44321 |
-| `agent/plans/PLAN-root-grants.md` | approved | 330 | 6 | 13 | 35670 |
+| `agent/plans/PLAN-root-grants.md` | approved | 336 | 3 | 16 | 37668 |
 | `agent/plans/PLAN-route-selftests-through-controls-lib.md` | executing | 31 | 5 | 0 | 5818 |
 | `agent/plans/PLAN-run-animations.md` | approved | 232 | 2 | 33 | 53055 |
 | `agent/plans/PLAN-run-result-store.md` | approved | 92 | 0 | 7 | 21524 |

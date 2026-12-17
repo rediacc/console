@@ -2471,8 +2471,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 29,
-      "done": 1,
+      "open": 28,
+      "done": 2,
       "open_sigs": [
         "03025314",
         "05a9a216",
@@ -2498,14 +2498,14 @@
         "c4214b70",
         "cc078a76",
         "d232a097",
-        "dcb51664",
         "dd5ca55a",
         "e6aa32d5",
         "f412766e",
         "f45499e6"
       ],
       "done_sigs": [
-        "357547f9"
+        "357547f9",
+        "dcb51664"
       ]
     },
     "agent/plans/PLAN-fix-ci-contention-aware-timeouts.md": {
@@ -5413,25 +5413,25 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 6,
-      "done": 13,
+      "open": 3,
+      "done": 16,
       "open_sigs": [
-        "034d49bb",
         "19f12699",
-        "2f1ee9f8",
-        "b60cc939",
         "e2f0eb0f",
         "e605e494"
       ],
       "done_sigs": [
         "0134b972",
+        "034d49bb",
         "0af1e51a",
+        "2f1ee9f8",
         "3cf9ef43",
         "5f011fc7",
         "657ec9be",
         "866cf845",
         "a40c2f96",
         "ad2b28f2",
+        "b60cc939",
         "bb5c2422",
         "c0ccd0b5",
         "cded8305",
