@@ -9,7 +9,8 @@
  *
  * A split enrollment (D8) also gets its PRF half back through the tap: the raise names an X25519 key only this
  * process holds (`prfSealKey`), the approve page seals the PRF half to it bound to the request id and the digest,
- * and only once the receipt admits the command in hand is that half held for the window (`holdPrfHalf`).
+ * and only once the receipt admits the command in hand is that half held for the window (`holdPrfHalf`), in secure
+ * storage beside the device half so the window outlives this process.
  */
 
 import type { StepKey } from '@rediacc/shared/advisory';
@@ -39,6 +40,7 @@ import { t } from '../../i18n/index.js';
 import { ERROR_CODES } from '../../types/errors.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import type { ActionRequestPoll, ActionRequestServer } from './action-request-client.js';
+import { PRF_HOLD_MAX_MS } from './device-half-store.js';
 
 /** The first wait between two polls; the server admits one poll a second. */
 export const TAP_POLL_FIRST_MS = 1_500;
@@ -48,7 +50,7 @@ export const TAP_POLL_MAX_MS = 5_000;
 /** How long a PRF half is held when the approver's window is 0 (a tap per command): long enough for the command in hand. */
 export const TAP_PRF_COMMAND_MS = 5 * 60_000;
 /** The longest window a PRF half is held for, whatever the poll answers (the largest window choice, D5). */
-export const TAP_PRF_MAX_MS = 60 * 60_000;
+export const TAP_PRF_MAX_MS = PRF_HOLD_MAX_MS;
 
 /** The X25519 key pair the approve page seals a split enrollment's PRF half to, and the slot that half joins. */
 export interface TapPrfSeal {
@@ -256,7 +258,7 @@ async function holdRefreshedPrf(
     );
   }
   try {
-    holdPrfHalf(seal.storageKeyId, toBase64(half), prfHoldMs(answer.windowMinutes), now);
+    await holdPrfHalf(seal.storageKeyId, toBase64(half), prfHoldMs(answer.windowMinutes), now);
   } finally {
     half.fill(0);
   }

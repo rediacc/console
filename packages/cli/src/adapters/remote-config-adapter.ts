@@ -27,9 +27,21 @@ import {
   type PushPrior,
 } from '@rediacc/shared/config-schema';
 import { t } from '../i18n/index.js';
+import {
+  deviceHalfOf,
+  deviceHalfSlotValue,
+  dropPrfHalf,
+  isDeviceHalfSlot,
+  loadPrfHalf,
+  storePrfHalf,
+} from '../services/approval/device-half-store.js';
 import { loadEffectivePolicy, parsePolicyRecordField } from '../services/config/policy-record.js';
 import type { RdcConfig, RemoteConfig } from '../types/index.js';
-import type { SecureStorage, SyncReadableSecureStorage } from '../utils/secure-storage.js';
+import {
+  getSecureStorage,
+  type SecureStorage,
+  type SyncReadableSecureStorage,
+} from '../utils/secure-storage.js';
 import { clearSealKeyCache, readCachedSecret } from './config-seal-key.js';
 import {
   findUnreachable,
@@ -114,72 +126,73 @@ export class RemotePrfRequiredError extends Error {
   }
 }
 
-/** The PRF half refreshed through the approve page, held in this process only until its window ends. */
-const prfWindows = new Map<string, { half: Uint8Array; expiresAt: number }>();
-
-/** Hold a PRF half for the elevation window; a non-positive window holds nothing. */
-export function holdPrfHalf(
+/**
+ * Hold a PRF half for the elevation window, in the secure storage beside the device half it joins
+ * (services/approval/device-half-store.ts), so every rdc process of this device opens the config key with it
+ * until the window ends. A non-positive window holds nothing, and so does a slot that is not a device half (an
+ * unsplit enrollment needs no PRF half). The decoded bytes are zeroed once stored.
+ */
+export async function holdPrfHalf(
   storageKeyId: string,
   prfHalfBase64: string,
   windowMs: number,
-  now: number = Date.now()
-): void {
-  clearPrfHalf(storageKeyId);
-  if (!(windowMs > 0)) return;
-  prfWindows.set(storageKeyId, {
-    half: fromBase64(prfHalfBase64),
-    expiresAt: now + windowMs,
-  });
-}
-
-/** Drop the held PRF half (window end, sign-out). */
-export function clearPrfHalf(storageKeyId: string): void {
-  const held = prfWindows.get(storageKeyId);
-  held?.half.fill(0);
-  prfWindows.delete(storageKeyId);
-}
-
-function heldPrfHalf(storageKeyId: string, now: number): Uint8Array | undefined {
-  const held = prfWindows.get(storageKeyId);
-  if (!held) return undefined;
-  if (now >= held.expiresAt) {
-    clearPrfHalf(storageKeyId);
-    return undefined;
+  now: number = Date.now(),
+  storage: SecureStorage = getSecureStorage()
+): Promise<void> {
+  const device = deviceHalfOf(await storage.get(storageKeyId));
+  if (!device) {
+    await dropPrfHalf(storage, storageKeyId);
+    return;
   }
-  return held.half;
+  const half = fromBase64(prfHalfBase64);
+  try {
+    await storePrfHalf(storage, storageKeyId, device, half, windowMs, now);
+  } finally {
+    half.fill(0);
+    device.fill(0);
+  }
 }
 
-/** The keyring value of a split enrollment names its device half with this tag; an untagged value is a whole slot secret. */
-const DEVICE_HALF_TAG = 'device-half:v1:';
-
-/** The keyring value that stores a device half (base64) as a device half, never as a whole slot secret. */
-export function deviceHalfSlotValue(deviceHalfBase64: string): string {
-  return `${DEVICE_HALF_TAG}${deviceHalfBase64}`;
+/** Drop the held PRF half (window end, sign-out, re-enrollment), for every process of this device. */
+export function clearPrfHalf(
+  storageKeyId: string,
+  storage: SecureStorage = getSecureStorage()
+): Promise<void> {
+  return dropPrfHalf(storage, storageKeyId);
 }
+
+export { deviceHalfSlotValue, isDeviceHalfSlot };
 
 /**
  * The slot secret a keyring value opens the config key with. A whole slot secret (unsplit enrollment)
- * stands as it is. A device half is joined with the PRF half held for the current window, and with
- * none held (never refreshed, or the window ended) the call fails closed: the device half alone is
- * never a slot secret.
+ * stands as it is. A device half is joined with the PRF half held for the current window, read from
+ * `storage` uncached so a window another process opened or closed is seen, and with none held (never
+ * refreshed, the window ended, or an entry that does not open under this device half) the call fails
+ * closed: the device half alone is never a slot secret.
  */
-function slotSecretOf(
+async function slotSecretOf(
   value: string | null,
+  storage: SecureStorage,
   storageKeyId: string,
   configName: string,
   now: number
-): string | null {
-  if (value === null || !value.startsWith(DEVICE_HALF_TAG)) return value;
-  const prf = heldPrfHalf(storageKeyId, now);
-  if (!prf) throw new RemotePrfRequiredError(configName);
-  const device = fromBase64(value.slice(DEVICE_HALF_TAG.length));
-  const joined = new Uint8Array(device.byteLength + prf.byteLength);
-  joined.set(device, 0);
-  joined.set(prf, device.byteLength);
+): Promise<string | null> {
+  const device = deviceHalfOf(value);
+  if (!device) return value;
+  let prf: Uint8Array | undefined;
   try {
-    return toBase64(joined);
+    prf = await loadPrfHalf(storage, storageKeyId, device, now);
+    if (!prf) throw new RemotePrfRequiredError(configName);
+    const joined = new Uint8Array(device.byteLength + prf.byteLength);
+    joined.set(device, 0);
+    joined.set(prf, device.byteLength);
+    try {
+      return toBase64(joined);
+    } finally {
+      joined.fill(0);
+    }
   } finally {
-    joined.fill(0);
+    prf?.fill(0);
     device.fill(0);
   }
 }
@@ -640,6 +653,22 @@ export class RemoteConfigAdapter {
     });
   }
 
+  /**
+   * The content-key version of the config's newest copy, read from its envelope without opening it, so a split
+   * enrollment checks its cached step key without the PRF half (services/approval/device-half-store.ts).
+   * Undefined when the envelope names none. Spends one token use, like any request.
+   */
+  configKeyVersion(): Promise<number | undefined> {
+    return this.leased(async (lease) => {
+      this.requireToken(lease);
+      const pulled = await this.fetch<PulledEnvelope>(lease, this.configPath());
+      const version = pulled.data.envelope.configKeyVersion;
+      return typeof version === 'number' && Number.isSafeInteger(version) && version >= 0
+        ? version
+        : undefined;
+    });
+  }
+
   /** Refuse an operation whose lease holds no token, before any request. */
   private requireToken(lease: TokenLease): void {
     if (!lease.token) {
@@ -718,9 +747,9 @@ export class RemoteConfigAdapter {
    */
   private async deriveCek(serverSecret: Uint8Array, lease: TokenLease) {
     const { storageKeyId } = this.remote;
-    const unwrap = (value: string | null) =>
+    const unwrap = async (value: string | null) =>
       unwrapDeviceCek(
-        slotSecretOf(value, storageKeyId, this.configName, Date.now()),
+        await slotSecretOf(value, this.secureStorage, storageKeyId, this.configName, Date.now()),
         serverSecret,
         lease.data?.wrappedCek,
         this.configName,

@@ -99,13 +99,12 @@ async function fixture(opts: { slot?: string; wrapSecret?: 'joined' | 'device' }
   mockConfigServerFetch.mockResolvedValue({
     data: { server_secret: toBase64(serverSecret), sdk_derived: toBase64(rawSdk), sdkEpoch: 1 },
   });
-  const store = new Map<string, string>([
-    [KEY_ID, opts.slot ?? deviceHalfSlotValue(toBase64(device))],
-  ]);
+  // The keyring every process of the device reads: the slot, and the PRF half a tap holds beside it.
+  keyring.set(KEY_ID, opts.slot ?? deviceHalfSlotValue(toBase64(device)));
   const secureStorage = {
-    get: async (k: string) => store.get(k) ?? null,
-    set: async (k: string, v: string) => void store.set(k, v),
-    delete: async (k: string) => void store.delete(k),
+    get: async (k: string) => keyring.get(k) ?? null,
+    set: async (k: string, v: string) => void keyring.set(k, v),
+    delete: async (k: string) => void keyring.delete(k),
   };
   const adapter = new RemoteConfigAdapter(
     remote,
@@ -121,10 +120,10 @@ async function sameKey(a: CryptoKey, b: CryptoKey): Promise<boolean> {
 }
 
 describe('device credential split', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.restoreAllMocks();
     mockConfigServerFetch.mockReset();
-    clearPrfHalf(KEY_ID);
+    await clearPrfHalf(KEY_ID);
     keyring.clear();
     tokenWrites.length = 0;
   });
@@ -187,20 +186,20 @@ describe('device credential split', () => {
   it('a server wrap under the device half alone never opens the key', async () => {
     const f = await fixture({ wrapSecret: 'device' });
     await expect(f.adapter.unwrapCek()).rejects.toBeInstanceOf(RemotePrfRequiredError);
-    holdPrfHalf(KEY_ID, f.prf, 60_000);
+    await holdPrfHalf(KEY_ID, f.prf, 60_000);
     await expect(f.adapter.unwrapCek()).rejects.toBeInstanceOf(RemoteStaleSlotError);
   });
 
   it('a fresh PRF half joined with the device half opens the key', async () => {
     const f = await fixture();
-    holdPrfHalf(KEY_ID, f.prf, 60_000);
+    await holdPrfHalf(KEY_ID, f.prf, 60_000);
     expect(await sameKey(await f.adapter.unwrapCek(), f.cek)).toBe(true);
   });
 
   it('an expired window fails closed and drops the held half', async () => {
     const f = await fixture();
     const start = Date.now();
-    holdPrfHalf(KEY_ID, f.prf, 60_000, start - 120_000);
+    await holdPrfHalf(KEY_ID, f.prf, 60_000, start - 120_000);
     await expect(f.adapter.unwrapCek()).rejects.toBeInstanceOf(RemotePrfRequiredError);
     // The expired half was dropped, so a second opening finds nothing held either.
     await expect(f.adapter.unwrapCek()).rejects.toBeInstanceOf(RemotePrfRequiredError);
@@ -209,7 +208,7 @@ describe('device credential split', () => {
   it('a wrong PRF half reaches the unwrap and fails it', async () => {
     const f = await fixture();
     const unwrap = vi.spyOn(configCrypto, 'cekUnwrap');
-    holdPrfHalf(KEY_ID, toBase64(randomBytes(32)), 60_000);
+    await holdPrfHalf(KEY_ID, toBase64(randomBytes(32)), 60_000);
     await expect(f.adapter.unwrapCek()).rejects.toBeInstanceOf(RemoteStaleSlotError);
     expect(unwrap).toHaveBeenCalled();
   });
@@ -235,11 +234,12 @@ describe('device credential split', () => {
     expect(await sameKey(await adapter.unwrapCek(), f.cek)).toBe(true);
   });
 
-  it('a refreshed PRF half zeroes the one it replaces', async () => {
+  it('holding a PRF half zeroes the bytes it decoded', async () => {
+    keyring.set(KEY_ID, deviceHalfSlotValue(toBase64(randomBytes(32))));
     const fill = vi.spyOn(Uint8Array.prototype, 'fill');
-    holdPrfHalf(KEY_ID, toBase64(randomBytes(32)), 60_000);
+    await holdPrfHalf(KEY_ID, toBase64(randomBytes(32)), 60_000);
     fill.mockClear();
-    holdPrfHalf(KEY_ID, toBase64(randomBytes(32)), 60_000);
+    await holdPrfHalf(KEY_ID, toBase64(randomBytes(32)), 60_000);
     expect(fill.mock.calls.some((call) => call[0] === 0)).toBe(true);
   });
 });
