@@ -449,12 +449,50 @@ def _facts(**over: Any) -> dict[str, Any]:
             {"target": "vm", "startable": 3, "state": "unstaffed", "item": ""},
             {"target": "prod", "startable": 1, "state": "staffed", "item": "#abc12345"},
         ],
+        # The shape `wl_survey.facts_doc` emits (dd28b82cf6): boxes are {plan, sig} objects, no cluster-level plan.
         "clusters": {
-            "startable": [{"id": "CL-S", "plan": "PLAN-side.md", "boxes": ["S1 `11111111`"]}],
-            "held": [],
+            "startable": [
+                {
+                    "id": "CL-S",
+                    "boxes": [{"plan": "agent/plans/PLAN-side.md", "sig": "11111111"}],
+                    "files": ["scripts/side.py"],
+                },
+                {
+                    "id": "CL-M",
+                    "boxes": [
+                        {"plan": "agent/plans/PLAN-a.md", "sig": f"{n}" * 8} for n in range(1, 5)
+                    ]
+                    + [{"plan": "agent/plans/PLAN-b.md", "sig": "99999999"}],
+                    "files": [],
+                },
+            ],
+            "held": [
+                {
+                    "id": "CL-H",
+                    "boxes": [{"plan": "agent/plans/PLAN-h.md", "sig": "hhhhhhhh"}],
+                    "files": ["x"],
+                }
+            ],
         },
-        "leverage": [],
-        "small_pieces": {},
+        "leverage": [
+            {
+                "plan": "agent/plans/PLAN-side.md",
+                "sig": "22222222",
+                "id": "L1",
+                "target": "vm",
+                "command": "live-proof vm x",
+                "ticks": 3,
+                "held": 2,
+                "sole": True,
+                "drills": [],
+            }
+        ],
+        "small_pieces": {
+            letter: [{"plan": "agent/plans/PLAN-side.md", "sig": "33333333", "why": "w"}]
+            if letter == "a"
+            else []
+            for letter in "abcdefg"
+        },
     }
     facts.update(over)
     return facts
@@ -479,7 +517,11 @@ def test_the_facts_sidecar_is_preferred_over_the_markdown(tmp_path) -> None:
     assert facts is not None
     # The markdown says CODE-LEAD 9; the sidecar has no CODE-LEAD at all, so its totals won.
     assert mod.groups_of(survey.read_text(), facts) == facts["totals"]
-    assert mod.startable_of(survey.read_text(), facts) == ["CL-S: PLAN-side.md, S1 `11111111`"]
+    # Labels come from plan and sig; a cluster over two plans names both, and more than three boxes are counted.
+    assert mod.startable_of(survey.read_text(), facts) == [
+        "CL-S: PLAN-side.md, `11111111`",
+        "CL-M: PLAN-a.md + PLAN-b.md, 5 boxes",
+    ]
     queue = tmp_path / "QUEUE.md"
     queue.write_text("- Boxes done: 1 of 20 (5%).\n")
     out = mod.box_status("b", survey_dir=tmp_path / "s", queue=queue)

@@ -3,19 +3,24 @@
 
 Validates a free-text time window, then runs only fixed read commands as argument lists (never a shell string) and prints one labelled section per fact: branch, landing tree, commits on the branch, commits in each submodule checkout (including ones no gitlink points at yet), the open worklist, the status table, leases and STATE.md files.
 
-THE FACTS FILE (operator ruling ASKED:2026-12-17T07:1xZ, option A). The box-status and progress facts come from the writers-now survey's machine-readable sidecar, `<survey stem>.facts.json` beside `/tmp/writers-now/<branch>-<stamp>Z.md`, written by the survey compiler (`wl_survey`). Format, version 1:
+THE FACTS FILE (operator ruling ASKED:2026-12-17T07:1xZ, option A). The box-status and progress facts come from the writers-now survey's machine-readable sidecar, `<survey stem>.facts.json` beside `/tmp/writers-now/<branch>-<stamp>Z.md`, written by the survey compiler (`wl_survey.facts_doc` / `write_facts`). Format, version 1:
 
     {"version": 1,
      "dry_run": bool,                 # true when the survey was compiled with --dry-run (records no round)
-     "written_at": "<ISO 8601 Z>",
+     "written_at": "<YYYY-MM-DDTHH:MM:SSZ>",
      "state_sig": "<64 hex>",         # equal to the `state_sig:` line of the markdown survey beside it
      "totals": {"<group>": <open boxes>},          # the `## Totals` table, without the total row
      "targets": [{"target": "bench|hostinger|vm|prod", "startable": <int>, "state": "<staffing state>",
-                  "item": "<runner item or hold reason>", "total": <int, optional>}],
-     "clusters": {"startable": [{"id": "<cluster>", "plan": "<PLAN-*.md>", "boxes": ["<box label>", ...]}],
+                  "item": "<runner-status note, may be empty>"}],
+     "clusters": {"startable": [{"id": "<cluster>",
+                                 "boxes": [{"plan": "<repo-relative plan path>", "sig": "<sig8>"}],
+                                 "files": ["<owned path>", ...]}],
                   "held": [<same shape>]},
-     "leverage": [...],               # the `## Proof leverage` rows (read through, not interpreted here)
-     "small_pieces": {"<bucket>": [...]}}   # the `## Small pieces` buckets (likewise)
+     "leverage": [{"plan", "sig", "id", "target", "command", "ticks", "held", "sole", "drills"}],
+                                      # the `## Proof leverage` rows (read through, not interpreted here)
+     "small_pieces": {"a".."g": [{"plan", "sig", "why"}]}}   # the `## Small pieces` buckets (likewise)
+
+A box's label is derived from its plan and sig (`PLAN-x.md#<sig8>`); the file carries no prose label.
 
 `read_facts` accepts a sidecar only when its version is 1, every key above is present, and its state_sig matches the markdown's; anything else falls back to the markdown parsers (`survey_groups`, `startable_rows`, `_md_section`).
 """
@@ -271,9 +276,13 @@ def startable_of(text: str, facts: dict | None, limit: int = 5) -> list[str]:
         return startable_rows(text, limit)
     rows = []
     for c in (facts["clusters"].get("startable") or [])[:limit]:
-        boxes = [str(b) for b in c.get("boxes") or []]
-        shown = ", ".join(boxes) if len(boxes) <= 3 else f"{len(boxes)} boxes"
-        rows.append(f"{c.get('id', '?')}: {c.get('plan', '?')}, {shown}")
+        boxes = [b for b in c.get("boxes") or [] if isinstance(b, dict)]
+        plans = list(
+            dict.fromkeys(pathlib.PurePosixPath(str(b.get("plan", "?"))).name for b in boxes)
+        )
+        sigs = [f"`{b.get('sig', '?')}`" for b in boxes]
+        shown = ", ".join(sigs) if len(sigs) <= 3 else f"{len(sigs)} boxes"
+        rows.append(f"{c.get('id', '?')}: {' + '.join(plans) or '(no plan)'}, {shown}")
     return rows
 
 
