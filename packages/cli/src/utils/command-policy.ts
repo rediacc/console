@@ -35,7 +35,18 @@ import { findUnreachable, RemoteAuthError } from '../adapters/remote-config-erro
 import { COMMAND_METADATA } from '../config/command-metadata.js';
 import { t } from '../i18n/index.js';
 import { accountActionRequestServer } from '../services/approval/action-request-client.js';
-import { requestTap, type TapDeps, type TapReceipt } from '../services/approval/tap.js';
+import {
+  deviceHalfOf,
+  isDeviceHalfSlot,
+  loadStepKey,
+  storeStepKey,
+} from '../services/approval/device-half-store.js';
+import {
+  newTapPrfSeal,
+  requestTap,
+  type TapDeps,
+  type TapReceipt,
+} from '../services/approval/tap.js';
 import { configService } from '../services/config/config-resources.js';
 import { RemoteTokenRefreshError } from '../services/config/device-token-refresh.js';
 import { localPolicyCeiling } from '../services/config/policy-record.js';
@@ -57,6 +68,7 @@ import {
   refusalError,
 } from './command-policy-refusal.js';
 import { type SessionRecovery, sessionRecoveryOf } from './command-policy-session.js';
+import { getSecureStorage } from './secure-storage.js';
 
 export { CONFIRM_GRAND_FLAG } from './command-policy-refusal.js';
 
@@ -502,26 +514,63 @@ export function currentTapReceipt(): TapReceipt | null {
   return tapReceipt;
 }
 
-/** The step key of the active config: its newest content key, unwrapped under this device's enrolled CEK. */
+/**
+ * The step key of the active config: its newest content key, unwrapped under this device's enrolled CEK. A split
+ * enrollment (D8) opens that key only with the PRF half a tap delivers, so its step key is cached beside the device
+ * half (services/approval/device-half-store.ts) and read first, at the content-key version the store names now; a
+ * cache for another version is no cache, and the key is opened, which fails closed with RemotePrfRequiredError when
+ * no half is held. Each opening of a split enrollment's key writes the step key it derived back to the cache.
+ */
 async function activeStepKey(): Promise<StepKey> {
-  const store = await activeSliceStore();
-  const cek = await (await openActiveRemote()).adapter.unwrapCek();
-  return sliceStepKey(store, cek);
+  const { remote, adapter } = await openActiveRemote();
+  const storage = getSecureStorage();
+  const device = deviceHalfOf(await storage.get(remote.storageKeyId));
+  try {
+    if (device) {
+      const version = await adapter.configKeyVersion();
+      const cached =
+        version === undefined
+          ? undefined
+          : await loadStepKey(storage, remote.storageKeyId, device, {
+              configId: remote.configId,
+              configKeyVersion: version,
+            });
+      if (cached) return cached;
+    }
+    const store = await activeSliceStore();
+    const stepKey = await sliceStepKey(store, await adapter.unwrapCek());
+    if (device) await storeStepKey(storage, remote.storageKeyId, device, stepKey);
+    return stepKey;
+  } finally {
+    device?.fill(0);
+  }
+}
+
+/**
+ * The tap seam of a run under the enrollment `storageKeyId`. A split enrollment (its slot a tagged device half)
+ * also gets a fresh PRF seal, so the approve page can send its PRF half back with the receipt.
+ */
+export async function defaultTapDeps(storageKeyId: string): Promise<TapDeps> {
+  const slot = await getSecureStorage().get(storageKeyId);
+  return {
+    server: accountActionRequestServer(),
+    write: (line) => writeStderr(`${line}\n`),
+    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    now: () => Date.now(),
+    // AP17: the fingerprint key derives from the content key of the config this device holds in config storage,
+    // unwrapped under its enrolled CEK; a device without one cannot raise, so the tap fails closed.
+    stepKey: activeStepKey,
+    ...(isDeviceHalfSlot(slot) ? { prfSeal: await newTapPrfSeal(storageKeyId) } : {}),
+  };
 }
 
 /** The seam the tap flow runs through; tests replace it. */
-let tapDeps: () => TapDeps = () => ({
-  server: accountActionRequestServer(),
-  write: (line) => writeStderr(`${line}\n`),
-  sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-  now: () => Date.now(),
-  // AP17: the fingerprint key derives from the content key of the config this device holds in config storage,
-  // unwrapped under its enrolled CEK; a device without one cannot raise, so the tap fails closed.
-  stepKey: activeStepKey,
-});
+let tapDeps: (storageKeyId: string) => TapDeps | Promise<TapDeps> = defaultTapDeps;
 
 /** Replace the tap seam (tests); answers the previous one. */
-export function setTapDeps(next: () => TapDeps): () => TapDeps {
+export function setTapDeps(
+  next: (storageKeyId: string) => TapDeps | Promise<TapDeps>
+): (storageKeyId: string) => TapDeps | Promise<TapDeps> {
   const previous = tapDeps;
   tapDeps = next;
   return previous;
@@ -566,7 +615,7 @@ export async function enforceTap(
       run,
       requester: { kind: 'cli', id: judgement.tap.requesterId, label: deviceLabel, deviceLabel },
     },
-    tapDeps()
+    await tapDeps(judgement.tap.requesterId)
   );
   tapReceipt = receipt;
   return receipt;
