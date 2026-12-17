@@ -1,4 +1,4 @@
-## SESSION d778be9d 2026-12-17T22:17:07Z
+## SESSION d778be9d 2026-12-17T23:03:00Z
 
 2026-12-17 ~22:30Z. Branch 1121-1, main checkout, PR #607. Operator away; effort on since 21:00Z.
 
@@ -8,8 +8,8 @@
 - Parked: #f24e79b8 split-key tap scope, DEFAULT Fable option (c) built by #9ff2a369.
 
 ## Next action
-1. Refresh lease agent-a8473310411ef3348 (64 behind; expect conflicts in wl_survey._targets and the Staffing render, keep both) and requeue (entry 2431).
-2. Land d778be9d-1762 (log .ci/cache/pause/d778be9d/land-1762.log), then 1758 directly; 1758 unblocks the account typecheck and every VM drill (hold #27dd9ba3).
+1. Land d778be9d-1762 (direct landing running, log .ci/cache/pause/d778be9d/land-1762.log), then land d778be9d-1758 directly; bench and vm holds #250fd0f9 #ac8f1d72 release on it.
+2. Push backlog #8a2c666b: after the batch settles, one ci:quick, route reds, push the draft PR branch.
 3. After landings mark reviews: e6a46e4b.1, 23fb237d.2, 67b1839d.1, 90879dd1.1, 17cffe56.1, 2d8ff733.1-.2, 2dce1991.1-.6, df3b9c84.1-.3 with the landed shas.
 4. 9cfa34e9.1-.4: fresh writer, Works-In-Lease agent-a16795fe912a4c49c, after 1758.
 5. a2b0b46a guard misfire: send to writer ac45ae3d9fe34e936 after it reports.
@@ -19,7 +19,7 @@
 `worklist.py --box-audit d778be9d --live-owed` (about 45).
 
 ## Big pieces
-- Writers: a44b532140a7a14bc (land_queue.py: Depends-On-Lease, gate-red tip compare, PARTIAL floor), aab52630ab9a1e15f (python types), ac45ae3d9fe34e936 (budget, skip, guard sizes), af7e9b874076bf257 (review findings).
+- Writers: a9f71355cd8fc20a8 (unblock gatherer gaps #a6daf6bd). Queued entries 2419-2437.
 - Load 21-34: no new writers until it drops.
 - Chain 2310 then 2341 then requeue agent-a1cb3ed74eee7f08c.
 - Cyber session: tmux 1:cyber, lease d778be9d-1566.
