@@ -803,6 +803,59 @@ WORLD_CASES += [
     ),
 ]
 
+# #3e5fcc9d: a cut fold read the WORD "agent" (or a store directory name) in prose as a store piece. A test script binding `store` in two functions reached, through the other binding, a case table whose titles say "the agent has finished", and its write of `store / "kept.hold"` under a temp directory was refused; renaming the variable admitted it. Only a path component is a piece; a store path reached through the same cut fold stays refused.
+_PROSE_CUT = (
+    "import pathlib\nimport sys\n\n"
+    'CASES = [("the agent has finished", 0), ("the worklist is read", 1), ("ledgers kept", 2)]\n'
+    "for name, kw in CASES:\n"
+    "    root = pathlib.Path(sys.argv[1]) / name\n"
+    + "".join('root = pathlib.Path(sys.argv[1]) / "%s"\n' % s for s in "abcd")
+    + 'store = root / "holds"\n'
+)
+(WORLD / "tools/prose_cut.py").write_text(
+    _PROSE_CUT + 'store = pathlib.Path(sys.argv[1]) / "w-store-check" / "store"\n'
+    'store.mkdir(parents=True, exist_ok=True)\n(store / "kept.hold").write_text("{}")\n',
+    encoding="utf-8",
+)
+_PROSE_STORES = {
+    "worklist": "agent/work" + "list/x.jsonl",
+    "reggate": "agent/reg" + "gate/main.jsonl",
+    "ledgers": "agent/led" + "gers/foo.jsonl",
+}
+for _key, _rel in _PROSE_STORES.items():
+    (WORLD / ("tools/prose_cut_%s.py" % _key)).write_text(
+        _PROSE_CUT + "open(%r, 'a').write('x')\n" % _rel, encoding="utf-8"
+    )
+    _head, _dir, _file = _rel.split("/")
+    (WORLD / ("tools/prose_cut_%s_var.py" % _key)).write_text(
+        _PROSE_CUT
+        + "store = pathlib.Path(%r) / %r\n(store / %r).write_text('x')\n" % (_head, _dir, _file),
+        encoding="utf-8",
+    )
+WORLD_CASES += [
+    (
+        "a cut fold reaching prose that says agent, writing a temp hold file",
+        "python3 tools/prose_cut.py /tmp/x 2>&1 | tail -1",
+        False,
+    ),
+    *(
+        (
+            "a cut fold beside prose, writing the %s store by literal" % k,
+            "python3 tools/prose_cut_%s.py" % k,
+            True,
+        )
+        for k in _PROSE_STORES
+    ),
+    *(
+        (
+            "a cut fold beside prose, writing the %s store through a name" % k,
+            "python3 tools/prose_cut_%s_var.py" % k,
+            True,
+        )
+        for k in _PROSE_STORES
+    ),
+]
+
 SHELL_CASES = load_table(STEM, "SHELL_CASES")
 # A refused row must name a real store of the world: a fixture that drifted to paths nothing holds would judge nothing.
 if not all((WORLD / rel).exists() for rel in FILES):
