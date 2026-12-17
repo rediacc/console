@@ -81,6 +81,7 @@ vi.mock('../../services/config/config-cluster-ops.js', () => ({
   resolveControlNode: vi.fn().mockResolvedValue('c1-cp-1'),
 }));
 vi.mock('../../services/cluster/kvm-provisioner.js', () => ({
+  kvmVmUser: () => 'root',
   provisionKvmCluster: () => Promise.resolve({ members: provision.members, kvm: {} }),
   teardownKvmCluster: vi.fn(),
 }));
