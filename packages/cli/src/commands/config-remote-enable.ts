@@ -151,7 +151,18 @@ export async function checkEnablePrerequisites(apiUrl: string): Promise<EnablePr
  * carry no configId; `finalizeEnable` mints one from the local config's id
  * before anything is written.
  */
-export type PendingRemoteConfig = Omit<RemoteConfig, 'configId'> & { configId?: string };
+export type PendingRemoteConfig = Omit<RemoteConfig, 'configId'> & {
+  configId?: string;
+};
+
+/**
+ * The half the keyring keeps. A handoff that carries a split names its device half in `device_half`
+ * and the PRF half stays with the approve page; a payload without one still holds the whole slot
+ * secret in `passkey_secret`. The keyring never receives a PRF half.
+ */
+export function deviceHalfOf(payload: DeviceCredentials & { device_half?: string }): string {
+  return payload.device_half ?? payload.passkey_secret;
+}
 
 export async function storeHandoffCredentials(
   payload: DeviceCredentials,
@@ -159,7 +170,7 @@ export async function storeHandoffCredentials(
 ): Promise<PendingRemoteConfig> {
   const { getSecureStorage } = await import('../utils/secure-storage.js');
   const secureStorage = getSecureStorage();
-  await secureStorage.set(payload.storageKeyId, payload.passkey_secret);
+  await secureStorage.set(payload.storageKeyId, deviceHalfOf(payload));
 
   const { remoteTokenStorage } = await import('../adapters/remote-token-storage.js');
   await remoteTokenStorage.set(configName, {
@@ -297,9 +308,7 @@ const CREATE_NEW = '__new__';
  * handoff named an id), whose 404 is settled by the list later.
  */
 type AttachChoice =
-  | { kind: 'attach'; entry: RemoteConfigEntry }
-  | { kind: 'new' }
-  | { kind: 'pointer' };
+  { kind: 'attach'; entry: RemoteConfigEntry } | { kind: 'new' } | { kind: 'pointer' };
 
 /**
  * An explicit `--config-id` must name an entry the caller can see; with none given, an interactive
@@ -460,7 +469,11 @@ async function labelEquals(
   try {
     const opened = await openConfigLabel(
       cek,
-      { storeId: remote.storeId, configId: entry.configId, teamId: entry.teamId ?? null },
+      {
+        storeId: remote.storeId,
+        configId: entry.configId,
+        teamId: entry.teamId ?? null,
+      },
       entry.labelSealed ?? ''
     );
     return normaliseConfigName(opened) === wanted;
@@ -525,7 +538,11 @@ async function seedOrAttachEntry(
   name?: string
 ): Promise<Addressed> {
   try {
-    return { pointer: minted, pulled: await seed(mintedAdapter, local, name), seeded: true };
+    return {
+      pointer: minted,
+      pulled: await seed(mintedAdapter, local, name),
+      seeded: true,
+    };
   } catch (error) {
     if (error instanceof RemoteConfigNameTakenError) throw nameTakenError(name ?? '', error);
     if (!(error instanceof RemoteConfigExistsForTeamError)) throw error;
@@ -561,7 +578,10 @@ async function addressAndPull(
   buildAdapter: (p: RemoteConfig) => RemoteConfigAdapter
 ): Promise<Addressed> {
   // Fresh-store handoffs carry no configId: mint one from the local config's own id (already a stable UUID); it is seeded on an empty store, or beside listed configs only when the operator picked "create new" interactively.
-  const minted: RemoteConfig = { ...remote, configId: remote.configId ?? local.id };
+  const minted: RemoteConfig = {
+    ...remote,
+    configId: remote.configId ?? local.id,
+  };
   const mintedAdapter = buildAdapter(minted);
   const attach = (entry: RemoteConfigEntry, labelName?: string) =>
     attachEntry(buildAdapter, minted, entry, labelName);

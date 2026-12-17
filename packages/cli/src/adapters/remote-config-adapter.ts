@@ -17,6 +17,7 @@ import {
   importAesKey,
   sealConfigLabel,
   selectiveDecrypt,
+  toBase64,
 } from '@rediacc/shared/config-crypto';
 import { fullConfigToRdcConfig } from '@rediacc/shared/config-crypto/rotation';
 import {
@@ -86,7 +87,10 @@ export type { RemoteAdapterTransport } from './remote-config-fetch.js';
 
 import { sessionApprovalTapOf, sessionPrincipalOf } from './remote-config-session.js';
 
-export { sessionApprovalTapOf, sessionPrincipalOf } from './remote-config-session.js';
+export {
+  sessionApprovalTapOf,
+  sessionPrincipalOf,
+} from './remote-config-session.js';
 export type {
   PullResult,
   PushOptions,
@@ -102,8 +106,53 @@ function isProcessStorage(storage: SecureStorage): storage is SyncReadableSecure
   return typeof (storage as Partial<SyncReadableSecureStorage>).getSync === 'function';
 }
 
+/** A gated command asked for the config key with no fresh PRF half held: fail closed, a tap on the approve page refreshes it. */
+export class RemotePrfRequiredError extends Error {
+  constructor(readonly configName: string) {
+    super(`A passkey approval is required to open the key for config "${configName}"`);
+    this.name = 'RemotePrfRequiredError';
+  }
+}
+
+/** The PRF half refreshed through the approve page, held in this process only until its window ends. */
+const prfWindows = new Map<string, { half: Uint8Array; expiresAt: number }>();
+
+/** Hold a PRF half for the elevation window; a non-positive window holds nothing. */
+export function holdPrfHalf(
+  storageKeyId: string,
+  prfHalfBase64: string,
+  windowMs: number,
+  now: number = Date.now()
+): void {
+  prfWindows.delete(storageKeyId);
+  if (!(windowMs > 0)) return;
+  prfWindows.set(storageKeyId, {
+    half: fromBase64(prfHalfBase64),
+    expiresAt: now + windowMs,
+  });
+}
+
+/** Drop the held PRF half (window end, sign-out). */
+export function clearPrfHalf(storageKeyId: string): void {
+  const held = prfWindows.get(storageKeyId);
+  held?.half.fill(0);
+  prfWindows.delete(storageKeyId);
+}
+
+function heldPrfHalf(storageKeyId: string, now: number): Uint8Array | undefined {
+  const held = prfWindows.get(storageKeyId);
+  if (!held) return undefined;
+  if (now >= held.expiresAt) {
+    clearPrfHalf(storageKeyId);
+    return undefined;
+  }
+  return held.half;
+}
+
 /** A list entry with the display name of whoever pushed its current version (null when unknown). */
-export type RemoteConfigHead = RemoteConfigEntry & { updatedBy?: string | null };
+export type RemoteConfigHead = RemoteConfigEntry & {
+  updatedBy?: string | null;
+};
 
 // ─── Adapter ────────────────────────────────────────────────────────────
 
@@ -309,7 +358,10 @@ export class RemoteConfigAdapter {
       : this.remote.configId;
     const policy = await loadEffectivePolicy({
       storeId: this.remote.storeId,
-      config: { configId: this.remote.configId, teamId: this.remote.teamId ?? null },
+      config: {
+        configId: this.remote.configId,
+        teamId: this.remote.teamId ?? null,
+      },
       orgConfigId,
       fetchRecord: (configId, teamId) =>
         fetchPolicyRecord((path) => this.fetch(lease, path), configId, teamId),
@@ -453,11 +505,13 @@ export class RemoteConfigAdapter {
           cekGeneration: sealedGeneration,
         }),
       };
-      const pushed = await this.fetch<{ version: number; cekGeneration?: number }>(
-        lease,
-        `/account/api/v1/configs/${this.remote.configId}`,
-        { method: 'PUT', body }
-      ).catch(async (error: unknown) => {
+      const pushed = await this.fetch<{
+        version: number;
+        cekGeneration?: number;
+      }>(lease, `/account/api/v1/configs/${this.remote.configId}`, {
+        method: 'PUT',
+        body,
+      }).catch(async (error: unknown) => {
         if (!(error instanceof RemotePreconditionError)) throw error;
         throw await namePreconditionPaths(
           error,
@@ -640,6 +694,38 @@ export class RemoteConfigAdapter {
     }
   }
 
+  /**
+   * Open the config key for a gated command: the slot secret is the device half (keyring) joined
+   * with the PRF half the approve page refreshed for the current window. Without a fresh PRF half
+   * (never refreshed, or the window ended) nothing is derived and the call fails closed; the device
+   * half alone never opens `gatedWrappedCek`. Key material is never logged.
+   */
+  async deriveGatedCek(
+    serverSecret: Uint8Array,
+    gatedWrappedCek: string | undefined,
+    now: number = Date.now()
+  ) {
+    const prf = heldPrfHalf(this.remote.storageKeyId, now);
+    if (!prf) throw new RemotePrfRequiredError(this.configName);
+    const device = await this.secureStorage.get(this.remote.storageKeyId);
+    if (!device) throw new RemotePrfRequiredError(this.configName);
+    const deviceBytes = fromBase64(device);
+    const joined = new Uint8Array(deviceBytes.byteLength + prf.byteLength);
+    joined.set(deviceBytes, 0);
+    joined.set(prf, deviceBytes.byteLength);
+    try {
+      return await unwrapDeviceCek(
+        toBase64(joined),
+        serverSecret,
+        gatedWrappedCek,
+        this.configName
+      );
+    } finally {
+      joined.fill(0);
+      deviceBytes.fill(0);
+    }
+  }
+
   private async fetch<T>(
     lease: TokenLease,
     path: string,
@@ -670,7 +756,10 @@ export class RemoteConfigAdapter {
     await updateConfigAtPointer(this.configName, '/remote', (config) => {
       if (!config.remote) return config;
       applied = true;
-      return { ...config, remote: { ...config.remote, storeId, teamId: teamId ?? undefined } };
+      return {
+        ...config,
+        remote: { ...config.remote, storeId, teamId: teamId ?? undefined },
+      };
     });
     return applied;
   }
