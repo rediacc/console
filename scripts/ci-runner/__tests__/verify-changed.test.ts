@@ -114,11 +114,25 @@ const goFs = new Set([
 ]);
 const goPlan = planSteps([...goFs], (p) => goFs.has(p));
 check(
-  'renet Go files: one go test step over each changed package (testdata maps to its package), no pytest step',
+  'renet Go files: one go step over each changed package (testdata maps to its package), no pytest step, an argv and no shell string',
   goPlan.length === 1 &&
-    goPlan[0].kind === 'gate' &&
+    goPlan[0].kind === 'go' &&
     goPlan[0].label === 'go test private/renet (./cmd/renet ./pkg/rehearse/kube)' &&
-    goPlan[0].run === 'cd private/renet && go test ./cmd/renet ./pkg/rehearse/kube'
+    goPlan[0].cwd === 'private/renet' &&
+    goPlan[0].pkgs.join(' ') === './cmd/renet ./pkg/rehearse/kube' &&
+    !('run' in goPlan[0])
+);
+
+// A deleted Go file still plans its package (review 072c885a.2); a hostile directory name stays one argv element (072c885a.1).
+const hostile = 'private/renet/pkg/$(touch pwned);x/a.go';
+const delPlan = planSteps(['private/renet/pkg/gone/a.go', hostile], () => false);
+check(
+  'a deleted renet Go file plans its package, and a hostile directory name is one argv element, never a shell string',
+  delPlan.length === 1 &&
+    delPlan[0].kind === 'go' &&
+    delPlan[0].pkgs.includes('./pkg/gone') &&
+    delPlan[0].pkgs.includes('./pkg/$(touch pwned);x') &&
+    !('run' in delPlan[0])
 );
 
 // A config file only a gate reads maps to that gate's step (lease d778be9d-1474, land floor VACUOUS).
