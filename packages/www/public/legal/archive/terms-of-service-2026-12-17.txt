@@ -103,7 +103,7 @@ If an audit shows that an organization was not an Eligible Organization, Rediacc
 
 Paid Subscriptions are arranged with Rediacc or an authorised partner and are invoiced. There is no free trial of a paid plan; the Free plan is available without payment.
 
-Paid Subscriptions are invoiced monthly or annually in advance. Annual billing is offered at a 15% discount off twelve (12) months of the monthly price. All fees are stated in US dollars unless an Order Form or a partner offer states otherwise. Enterprise fees are set in the Order Form.
+Paid Subscriptions are invoiced monthly or annually in advance. Annual Subscriptions are billed at the annual price published on the pricing page, which is lower than twelve (12) monthly payments. All fees are stated in US dollars unless an Order Form or a partner offer states otherwise. Enterprise fees are set in the Order Form.
 
 Rediacc may change its prices with thirty (30) days' notice. A price change takes effect at the start of the next billing period, never during the current one, and you may cancel before it takes effect.
 

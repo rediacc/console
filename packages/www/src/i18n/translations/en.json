@@ -1213,7 +1213,7 @@
           "line": "Fair use: {{n}} new free licenses per network every {{hours}} hours",
           "tip": "A network is one IPv4 address or one IPv6 /64. Renewals do not count, and a free license renews without limit."
         },
-        "allPlansInclude": "Every plan includes encrypted repositories, instant copies of running systems, and restores from snapshots.",
+        "allPlansInclude": "Every plan includes encrypted repositories, copies of running systems in seconds, and restores from earlier points.",
         "qualify": {
           "body": "{{price}} for individuals, education, open source, non-commercial use, and organizations under 50 staff and under USD 500K revenue and funding in the last 12 months (not government): {{machines}} machines active at once, {{users}} users ({{specialUsers}} for education and open-source projects), {{repositories}} repositories, {{setups}} setups a month, {{storage}} of Rediacc-hosted backup storage; 12 months, renewable.",
           "cta": "Check if you qualify",
@@ -1948,7 +1948,7 @@
               "title": "7.1 Fees and Billing",
               "content": [
                 "Paid Subscriptions are arranged with Rediacc or an authorised partner and are invoiced. There is no free trial of a paid plan; the Free plan is available without payment.",
-                "Paid Subscriptions are invoiced monthly or annually in advance. Annual billing is offered at a 15% discount off twelve (12) months of the monthly price. All fees are stated in US dollars unless an Order Form or a partner offer states otherwise. Enterprise fees are set in the Order Form.",
+                "Paid Subscriptions are invoiced monthly or annually in advance. Annual Subscriptions are billed at the annual price published on the pricing page, which is lower than twelve (12) monthly payments. All fees are stated in US dollars unless an Order Form or a partner offer states otherwise. Enterprise fees are set in the Order Form.",
                 "Rediacc may change its prices with thirty (30) days' notice. A price change takes effect at the start of the next billing period, never during the current one, and you may cancel before it takes effect."
               ]
             },
