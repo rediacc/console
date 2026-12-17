@@ -6001,6 +6001,23 @@ def test_a_path_already_dirty_before_the_regenerate_is_not_staged_into_the_pick(
     assert "doc2.md" not in committed, lines
 
 
+def test_a_gen_docs_rewrite_of_a_path_the_pick_staged_rides_the_pick(repo):
+    """The pick changes doc2.md cleanly (git stages it) and conflicts on doc.md; gen-docs then rewrites both. doc2.md was listed by `git status` before the generator only because the pick staged it, so its rewrite is the pick's and is staged too. Left unstaged, `git rebase --continue` refuses on the unstaged change (the 2026-12-17 refresh of lease d778be9d-1713, on CLAUDE.md)."""
+    (repo / "doc2.md").write_text("top\n" + REGION % "old")
+    sh(repo, "add", "--", "doc2.md")
+    sh(repo, "commit", "-q", "-m", "chore: second region file", "--", "doc2.md")
+    sha = lease_commit(
+        repo,
+        {"doc.md": "intro\n" + REGION % "from-lease", "doc2.md": "TOP\n" + REGION % "stale"},
+        "feat: doc and doc2",
+    )
+    live_commit(repo, {"doc.md": "intro\n" + REGION % "from-head"}, "chore: doc head")
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha]), emit=lines.append, gen_cmd=GEN_ALL_CMD) == 0, lines
+    assert sh(repo, "status", "--porcelain") == "", lines
+    assert sh(repo, "show", "HEAD:doc2.md") == ("TOP\n" + REGION % REGEN).strip()
+
+
 def test_an_unreadable_status_after_the_regenerate_is_a_named_stop(repo, monkeypatch):
     sha = lease_commit(repo, {"doc.md": "intro\n" + REGION % "from-lease"}, "feat: doc")
     live_commit(repo, {"doc.md": "intro\n" + REGION % "from-head"}, "chore: doc head")

@@ -674,6 +674,7 @@ def resolve_pick(cwd, key, run, ctx, emit):
             regen.append(again)
     try:
         before = _dirty_digests(cwd) if any(r in GEN_DOCS_KEYS for r in regen) else None
+        unstaged = set(_status_paths(cwd, unstaged=True)) if before is not None else set()
     except RuntimeError as exc:
         run.step("read status", 1, str(exc))
         emit("stop: status failed for %s; the cherry-pick is left in progress" % " ".join(paths))
@@ -682,7 +683,7 @@ def resolve_pick(cwd, key, run, ctx, emit):
         return False
     adds = [p for p, content, _again, _how in settled if content is not None]
     if before is not None:
-        # gen-docs rewrites every region file, not only the conflicted ones; the paths that were clean before and dirty after ride this pick's commit so they roll back with it and cannot block the next pick. A path already dirty before (an uncommitted edit that is not the pick's) is never staged.
+        # gen-docs rewrites every region file, not only the conflicted ones; the paths that were clean before and dirty after ride this pick's commit so they roll back with it and cannot block the next pick. A path the pick itself staged (listed by the status only for that) whose bytes gen-docs moved rides it too: left unstaged, `rebase --continue` refuses the refresh (lease d778be9d-1713, 2026-12-17). A path with an unstaged edit before (an uncommitted edit that is not the pick's) is never staged.
         try:
             after = _dirty_digests(cwd)
         except RuntimeError as exc:
@@ -691,7 +692,11 @@ def resolve_pick(cwd, key, run, ctx, emit):
                 "stop: status failed for %s; the cherry-pick is left in progress" % " ".join(paths)
             )
             return False
-        adds += [p for p in after if p not in before and p not in adds]
+        adds += [
+            p
+            for p, digest in after.items()
+            if p not in adds and (p not in before or (before[p] != digest and p not in unstaged))
+        ]
     subs = _submodule_paths(cwd)
     # A generator's output glob inside a submodule is that submodule's to stage: `git add` from the parent refuses it with rc 128.
     outputs = [
@@ -1800,8 +1805,8 @@ def _in_progress(dirs):
     return found
 
 
-def _status_paths(live):
-    """The paths `git status` lists in `live`, untracked ones included. Raises RuntimeError naming git's reason when the status cannot be read, since an empty list would read as a clean tree."""
+def _status_paths(live, unstaged=False):
+    """The paths `git status` lists in `live`, untracked ones included; with `unstaged`, only those whose work-tree bytes differ from the index (an unstaged edit, an untracked or unmerged path), so a path the pick in progress staged is left out. Raises RuntimeError naming git's reason when the status cannot be read, since an empty list would read as a clean tree."""
     done = git_bounded.run(
         ["git", "status", "--porcelain=v1", "-z", "--untracked-files=all"],
         cwd=str(live),
@@ -1819,7 +1824,8 @@ def _status_paths(live):
     while i < len(fields):
         entry = fields[i]
         if len(entry) > 3:
-            found.append(entry[3:])
+            if not unstaged or entry[1:2] != " ":
+                found.append(entry[3:])
             if entry[:1] in "RC":
                 i += 1
         i += 1
