@@ -10,7 +10,7 @@
 
 THE FILE. `.ci/config/cloud-inventory.json` is tracked and read at a tree, so a diff shows what was registered and the gate (`cf_leftovers --check`, check:ci-cf-inventory) reads the current set without folding a ledger. It is written only through these verbs (and the `create` helper below), never by hand: `load` refuses a hand-shaped row (an unknown kind or class, a missing owner, purpose, created_at or TTL, a row naming both or neither of `name` and `pattern`).
 
-A ROW. `kind` (script, d1, bucket, queue, container, do, pages), `name` or `pattern` (a name family: `<n>` digits, `<w>` a lowercase word, `<region>` a regions.json id, `<run>` and `<attempt>` digits, `<sha8>` eight hex digits), `owner` (the repository path or plan that creates it), `purpose`, `created_at` (UTC, `%Y-%m-%dT%H:%M:%SZ`), `ttl_hours` (a positive integer, or `permanent`), `class` (`test`, `drill`, `preview`, `lab`, or `infra` for a permanent resource no deploy config carries), and `expired_at` once `expire` has run. An exact row expires at `created_at + ttl_hours` (or at `expired_at`); a pattern row never expires as a whole, because its instances are judged by their owner (the PR reaper for `pr-<n>`).
+A ROW. `kind` (script, d1, bucket, queue, container, do, pages), `name` or `pattern` (a name family: `<n>` digits, `<w>` a lowercase word, `<region>` a regions.json id, `<run>` digits or `local` (a run off CI), `<attempt>` digits, `<sha8>` eight hex digits), `owner` (the repository path or plan that creates it), `purpose`, `created_at` (UTC, `%Y-%m-%dT%H:%M:%SZ`), `ttl_hours` (a positive integer, or `permanent`), `class` (`test`, `drill`, `preview`, `lab`, or `infra` for a permanent resource no deploy config carries), and `expired_at` once `expire` has run. An exact row expires at `created_at + ttl_hours` (or at `expired_at`); a pattern row never expires as a whole, because its instances are judged by their owner (the PR reaper for `pr-<n>`).
 
 THE CREATE HELPER. `create(kind, name, claim, run=...)` registers first and creates second, so a crash between the two leaves a registered row the reaper can expire, never an unregistered resource. A name a pattern or exact row already covers is not registered again. A `Claim` whose `carried_by` is `config:<rel>` is a name a deploy config carries (the bench buckets bench_preflight creates): the helper checks the config binds it as an object of that kind (`config_objects`: a bucket binding for a bucket, not a var or a D1 database of the same name) and writes no row, because the config is the row. `carried_by="registry"` is a name an existing row or pattern must already cover (a control database, a migration-test clone): nothing is written, and an uncovered name is refused before the create runs. `carried_by="control-d1"` is an Enterprise company resource the control database accounts for: no row is written and the name is never printed, because a company name must not reach a tracked file. `company_claim` picks between a lab row (a bench company labelled `proof-*` or the fake `acme`) and `control-d1`.
 
@@ -79,7 +79,7 @@ PLACEHOLDERS = {
     "n": "[0-9]+",
     "w": "[a-z]+",
     "region": "",  # the regions.json ids, read at match time (`_region_alternation`)
-    "run": "[0-9]+",
+    "run": "(?:[0-9]+|local)",  # a CI run id, or `local` (test_d1_migrations DEFAULT_RUN_ID) for a run off CI
     "attempt": "[0-9]+",
     "sha8": "[0-9a-f]{8}",
 }

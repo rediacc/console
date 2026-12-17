@@ -313,6 +313,9 @@ def test_the_tracked_registry_loads_and_carries_the_preview_families():
     for row in rows:
         assert (paths.repo_root() / row.owner).exists(), row.owner
     assert inv.covering(doc, "d1", "migration-test-eu-123-1") is not None
+    # a run off CI is named `local` (test_d1_migrations DEFAULT_RUN_ID), and still no other word is a run
+    assert inv.covering(doc, "d1", "migration-test-eu-local-1") is not None
+    assert inv.covering(doc, "d1", "migration-test-eu-other-1") is None
     assert inv.covering(doc, "d1", "control-bench-asia") is not None
 
 
