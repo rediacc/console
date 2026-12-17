@@ -208,14 +208,12 @@ class LiveLab:
         return registry.Registry(control_db.transport(), bench=self.bench)
 
     def _provision(self) -> Callable[..., Any] | None:
-        """The secrets-step provisioner over the OpenBao path `ENTERPRISE_PROOF_BAO_PATH` names (the id `store_api_key` reads); None without it, and the step then refuses naming `--bao-path`."""
-        project = os.environ.get(BAO_PATH_ENV, "")
-        return onboarding.live_provision(project) if project else None
+        """The secrets-step provisioner over `bao_path()` (`ENTERPRISE_PROOF_BAO_PATH`, else `enterprise`; the path `store_api_key` reads)."""
+        return onboarding.live_provision(bao_path())
 
     def _api_key_of(self) -> Callable[[str], str] | None:
-        """The company's own ACCOUNT_SERVER_API_KEY reader over the same path; None without it."""
-        project = os.environ.get(BAO_PATH_ENV, "")
-        return onboarding.live_api_key(project) if project else None
+        """The company's own ACCOUNT_SERVER_API_KEY reader over the same path."""
+        return onboarding.live_api_key(bao_path())
 
     def _live_add(self, req: onboarding.Request, stop_after: str = "") -> onboarding.Outcome:
         try:
@@ -296,7 +294,7 @@ class LiveLab:
         # None lets the context inherit os.environ, as the CLI path does; the CI simulation sets only its variable.
         env = {"GITHUB_ACTIONS": "true"} if github_actions else None
         # The OpenBao path the proof lab's other steps read, so export, remove and update open the store `--bao-path` would.
-        project = os.environ.get(BAO_PATH_ENV, "")
+        project = bao_path()
         return self._lifecycle_ctx(
             lifecycle,
             bench=self.bench,
@@ -335,7 +333,7 @@ class LiveLab:
         try:
             return tuple(lifecycle.missing_buckets(self._context(lifecycle), name))
         except lifecycle.LifecycleError as exc:
-            raise proof.LabError("company %s: %s" % (name, _with_project_hint(exc))) from None
+            raise proof.LabError("company %s: %s" % (name, str(exc))) from None
 
     def _discard(self, row: dict, why: str) -> None:
         """Take out the proof company of `row` so the next add starts it afresh: export it (remove needs a verified export), then remove it with its data. `why` names the reason in every error. Only a `proof-*` company is taken out (its data is deleted, so a company the lab did not create is refused, as it never gets the accept flag either). A step that fails is a LabError naming the company, never a silent test of the broken one."""
@@ -464,7 +462,7 @@ class LiveLab:
             lifecycle.export(self._context(lifecycle), name, **extra)
         except lifecycle.LifecycleError as exc:
             # The lifecycle names the company by the label it was handed; the proof's output carries the id only.
-            text = console_executor.mask_label(_with_project_hint(exc), name, company)
+            text = console_executor.mask_label(str(exc), name, company)
             print("enterprise export: %s" % text, file=sys.stderr)
             return 1
         return 0
@@ -480,21 +478,10 @@ class LiveLab:
         try:
             lifecycle.remove(ctx, name, delete_data=delete_data, confirm=name)
         except lifecycle.LifecycleError as exc:
-            text = console_executor.mask_label(_with_project_hint(exc), name, company)
+            text = console_executor.mask_label(str(exc), name, company)
             print("enterprise remove: %s" % text, file=sys.stderr)
             return 1
         return 0
-
-
-def _with_project_hint(exc: Exception) -> str:
-    """`exc`'s text, naming the variable to set when the lifecycle refused for want of `--bao-path` and the lab passed none because `ENTERPRISE_PROOF_BAO_PATH` is unset (the lab's equivalent of the flag)."""
-    text = str(exc)
-    if "--bao-path" in text and not os.environ.get(BAO_PATH_ENV):
-        return "%s (the proof lab passes the path from %s, which is not set)" % (
-            text,
-            BAO_PATH_ENV,
-        )
-    return text
 
 
 def build(*, bench: bool, **seams: Any) -> LiveLab:
@@ -1171,6 +1158,16 @@ TERMS_PATH = "/account/api/v1/portal/terms"
 TERMS_ACCEPT_PATH = TERMS_PATH + "/accept"
 REFUSED = (401, 403)
 BAO_PATH_ENV = "ENTERPRISE_PROOF_BAO_PATH"
+# The OpenBao path company secrets live under when the variable is unset: `enterprise` (every company), the `--bao-path` the proof-tiers argv names and `secrets.bao_base` accepts.
+DEFAULT_BAO_PATH = "enterprise"
+
+
+def bao_path(environ: Mapping[str, str] | None = None) -> str:
+    """The OpenBao path the proof lab's steps read and write: `ENTERPRISE_PROOF_BAO_PATH`, else `enterprise`, so a run needs no variable for the one path company secrets live under."""
+    source = os.environ if environ is None else environ
+    return source.get(BAO_PATH_ENV) or DEFAULT_BAO_PATH
+
+
 API_KEY_ENTRY = "ACCOUNT_SERVER_API_KEY"
 MAIL_TRIES = 10
 MAIL_POLL_S = 3.0
@@ -1408,11 +1405,7 @@ def _host(company: str, companies: Companies) -> str:
 def store_api_key(company: str, *, env: Mapping[str, str] | None = None) -> str:
     """The company's ACCOUNT_SERVER_API_KEY from the OpenBao path `ENTERPRISE_PROOF_BAO_PATH` names."""
     environ = os.environ if env is None else env
-    project = environ.get(BAO_PATH_ENV, "")
-    if not project:
-        raise proof.LabError(
-            "%s is not set (the OpenBao path company secrets live under)" % BAO_PATH_ENV
-        )
+    project = bao_path(environ)
     try:
         name = secrets.store_name(company, API_KEY_ENTRY)
         found = secrets.BaoStore.from_env(project).read([name])
@@ -2407,9 +2400,7 @@ def egress_ips(*, fetch: Callable[[str], str] | None = None) -> list[str]:
 def _update_scope(name: str, ips: Sequence[str]) -> None:
     try:
         lifecycle.update(
-            cli.lifecycle_context(
-                lifecycle, bench=BENCH, bao_path=os.environ.get(BAO_PATH_ENV, "")
-            ),
+            cli.lifecycle_context(lifecycle, bench=BENCH, bao_path=bao_path()),
             name,
             allow_ips=list(ips),
         )

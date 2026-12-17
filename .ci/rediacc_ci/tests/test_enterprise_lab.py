@@ -215,26 +215,6 @@ def test_caller_version_resolves_the_live_company_not_a_removed_row_of_the_same_
     assert built.caller_version("account-acme") == ""
 
 
-def test_a_missing_bao_path_refusal_names_the_variable_the_lab_reads(monkeypatch, capsys):
-    """Review 668a96ec.2: the lab passes `--bao-path` from ENTERPRISE_PROOF_BAO_PATH, so a refusal for want of it names that variable."""
-
-    class Refusing:
-        class LifecycleError(Exception):
-            pass
-
-        def export(self, _ctx, _name, **_kw):
-            raise self.LifecycleError("--bao-path names the admin bws project this verb reads")
-
-    built, adder = _with_lifecycle(monkeypatch, Refusing())
-    adder.companies["proof-x"] = {"id": "c00000000000000aa", "name": "proof-x", "region": "eu", "state": "active"}  # fmt: skip
-    monkeypatch.delenv(lab.BAO_PATH_ENV, raising=False)
-    assert built.export("c00000000000000aa") == 1
-    assert lab.BAO_PATH_ENV in capsys.readouterr().err
-    monkeypatch.setenv(lab.BAO_PATH_ENV, "proj")
-    assert built.export("c00000000000000aa") == 1
-    assert lab.BAO_PATH_ENV not in capsys.readouterr().err
-
-
 def test_add_maps_the_outcome_and_passes_kill_after():
     fake = FakeAdd()
     got = _bound(fake).add(
@@ -695,19 +675,6 @@ class NoProjectLifecycle(FakeLifecycle):
 _COMPANY_ROW = {"id": "c00000000000000aa", "name": "proof-x", "region": "eu", "state": "active"}
 
 
-def test_a_missing_bao_path_refusal_of_remove_names_the_variable(monkeypatch, capsys):
-    """Review bc35c3f0.1: the hint is wired into `remove` as well as `export`."""
-    built, adder = _with_lifecycle(monkeypatch, NoProjectLifecycle())
-    adder.companies["proof-x"] = dict(_COMPANY_ROW)
-    monkeypatch.delenv(lab.BAO_PATH_ENV, raising=False)
-    assert built.remove("c00000000000000aa", delete_data=True, github_actions=False) == 1
-    assert lab.BAO_PATH_ENV in capsys.readouterr().err
-    # control: with the variable set the refusal is quoted as it stands
-    monkeypatch.setenv(lab.BAO_PATH_ENV, "proj")
-    assert built.remove("c00000000000000aa", delete_data=True, github_actions=False) == 1
-    assert lab.BAO_PATH_ENV not in capsys.readouterr().err
-
-
 def test_remove_names_the_lookup_domain_every_lab_add_writes(monkeypatch):
     """2026-11-16 bench rerun of V3: `drop lookup failed for company c433568e88dc075be (the lookup domain of company c433568e88dc075be is unknown ...)`. The control row does not hold the lookup domain, and the lab's remove named none, so a listed proof company could never be removed; it now names the one its add wrote."""
     fake = FakeLifecycle()
@@ -767,19 +734,6 @@ def test_an_export_or_remove_failure_names_the_company_by_its_id(monkeypatch, ca
     assert err.count("no company named c00000000000000aa") == 2
 
 
-def test_a_missing_bao_path_refusal_of_the_bucket_check_names_the_variable(monkeypatch):
-    """Review bc35c3f0.1: the hint is wired into `_lost_buckets`, whose LabError names the variable."""
-    built, _adder = _with_lifecycle(monkeypatch, NoProjectLifecycle())
-    monkeypatch.delenv(lab.BAO_PATH_ENV, raising=False)
-    with pytest.raises(proof.LabError, match=lab.BAO_PATH_ENV):
-        built._lost_buckets(dict(_COMPANY_ROW))
-    # control: with the variable set the message does not name it
-    monkeypatch.setenv(lab.BAO_PATH_ENV, "proj")
-    with pytest.raises(proof.LabError) as err:
-        built._lost_buckets(dict(_COMPANY_ROW))
-    assert lab.BAO_PATH_ENV not in str(err.value)
-
-
 def test_export_and_remove_open_the_store_of_the_proof_bao_path(monkeypatch):
     """Region-loss 2026-11-14: export refused with '--bao-path names the admin bws project this verb reads' because the lab built its context with no project."""
     monkeypatch.setenv(lab.BAO_PATH_ENV, "proj-1")
@@ -791,14 +745,14 @@ def test_export_and_remove_open_the_store_of_the_proof_bao_path(monkeypatch):
     assert [ctx.bao_path for _v, ctx, _n, _kw in fake.calls] == ["proj-1", "proj-1"]
 
 
-def test_export_context_has_no_project_when_the_env_is_unset(monkeypatch):
-    """Control: without the variable the context carries no project, so the store stays unbound and refuses naming `--bao-path`."""
+def test_export_context_defaults_to_the_enterprise_path_when_the_env_is_unset(monkeypatch):
+    """Without the variable the context binds `enterprise`, the one path company secrets live under, never an unbound store that refuses naming `--bao-path`."""
     monkeypatch.delenv(lab.BAO_PATH_ENV, raising=False)
     fake = FakeLifecycle()
     built, _adder = _with_lifecycle(monkeypatch, fake)
     cid = built.ensure_company("proof-remove", "eu")
     assert built.export(cid) == 0
-    assert fake.calls[0][1].bao_path == ""
+    assert fake.calls[0][1].bao_path == lab.DEFAULT_BAO_PATH == "enterprise"
 
 
 def test_export_and_remove_call_lifecycle_by_name_with_confirm(monkeypatch):
@@ -2082,9 +2036,10 @@ def test_http_call_with_no_answer_is_a_lab_error_naming_the_path_not_the_host(mo
     assert str(raised.value) == "GET /the/path: ConnectionRefusedError"
 
 
-def test_the_api_key_needs_the_enterprise_project():
-    with pytest.raises(proof.LabError, match=lab.BAO_PATH_ENV):
-        lab.store_api_key("c0123456789abcdef", env={})
+def test_the_proof_bao_path_defaults_to_enterprise_and_the_variable_wins():
+    assert lab.bao_path({}) == "enterprise"
+    assert lab.bao_path({lab.BAO_PATH_ENV: ""}) == "enterprise"
+    assert lab.bao_path({lab.BAO_PATH_ENV: "enterprise/c1"}) == "enterprise/c1"
 
 
 # The config store, the sealed request and the console command (V6 `config-token` and `e2e-envelope`, V7 `console_command`), over a fake of both company Workers and a fake of the shared package's crypto; the real crypto helper is driven at the end of this block, with no network.
@@ -4795,13 +4750,18 @@ def test_live_add_passes_the_env_bao_path_to_onboarding(monkeypatch):
     assert callable(seen["provision"])
 
 
-def test_live_add_without_the_bao_path_passes_no_provisioner(monkeypatch):
-    assert _drive_live_add(monkeypatch, None)["provision"] is None
+def test_live_add_without_the_bao_path_provisions_under_enterprise(monkeypatch):
+    # The secrets step needs `--bao-path`; an unset variable gives the lab's default, never a missing provisioner.
+    seen = _drive_live_add(monkeypatch, None)
+    assert seen["project"] == "enterprise"
+    assert callable(seen["provision"])
 
 
-def test_live_add_with_an_empty_bao_path_passes_no_provisioner(monkeypatch):
+def test_live_add_with_an_empty_bao_path_provisions_under_enterprise(monkeypatch):
     # Review e8770edd.1: an empty value is unset, never a project named "".
-    assert _drive_live_add(monkeypatch, "")["provision"] is None
+    seen = _drive_live_add(monkeypatch, "")
+    assert seen["project"] == "enterprise"
+    assert callable(seen["provision"])
 
 
 def test_lookup_get_fault_after_a_listed_key_is_a_lab_error():
