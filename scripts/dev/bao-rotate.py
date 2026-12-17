@@ -38,7 +38,7 @@ bao_env = importlib.import_module("rediacc_ci.core.bao_env")
 TAG = "bao-rotate: "
 PERIOD_DEFAULT = "768h"
 PERIOD_RE = re.compile(r"^[1-9][0-9]*h$")
-#: The local token kinds, in the order they are worked. The policy each one carries when it is re-minted is the map's `local_tokens.<kind>.policy` (`policies`), the same entry `bao_map` renders the policies from and `rediacc_ci.ops.bao_policies check` compares the live binding against.
+#: The local token kinds, in the order they are worked. The policy each one carries when it is re-minted is the map's `local_tokens.<kind>.policy` (`policies`), refused unless it is the kind's `ALLOWED` one, the same entry `bao_map` renders the policies from and `rediacc_ci.ops.bao_policies check` compares the live binding against.
 KINDS = ("release", "admin", "pr")
 #: The only policy each kind may be minted with, whatever the map says. The map chooses, this allowlist bounds it: a map edit naming `root`, `default`, another kind's policy or an unknown name is refused before the admin token mints anything (review 5409f545.1).
 ALLOWED = {"release": "local-release", "admin": "local-admin", "pr": "pr-safe"}

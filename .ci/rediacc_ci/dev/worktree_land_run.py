@@ -683,7 +683,7 @@ def resolve_pick(cwd, key, run, ctx, emit):
         return False
     adds = [p for p, content, _again, _how in settled if content is not None]
     if before is not None:
-        # gen-docs rewrites every region file, not only the conflicted ones; the paths that were clean before and dirty after ride this pick's commit so they roll back with it and cannot block the next pick. A path the pick itself staged (listed by the status only for that) whose bytes gen-docs moved rides it too: left unstaged, `rebase --continue` refuses the refresh (lease d778be9d-1713, 2026-12-17). A path with an unstaged edit before (an uncommitted edit that is not the pick's) is never staged.
+        # gen-docs rewrites every region file, not only the conflicted ones; the paths that were clean before and dirty after ride this pick's commit so they roll back with it and cannot block the next pick. A path staged and not edited in the work tree (git refuses to start a pick over any staged change, so the index holds only this pick's own staging; `_status_paths(unstaged=True)` filters on the work-tree column alone) whose bytes gen-docs moved rides it too: left unstaged, `rebase --continue` refuses the refresh (lease d778be9d-1713, 2026-12-17). A path with an unstaged edit before (an uncommitted edit that is not the pick's) is never staged.
         try:
             after = _dirty_digests(cwd)
         except RuntimeError as exc:
