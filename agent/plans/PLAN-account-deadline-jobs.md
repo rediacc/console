@@ -21,6 +21,10 @@ The 2026-12-17 hand-drill runs saw `backup retention preview mail` and `backup v
 
 ## Boxes
 
+### Phase 1 -- the two commands run as jobs
+
+Wire: none -- the jobs are reached through the existing rdc commands, so the code is live as soon as it deploys; no separate switch.
+
 - [ ] DJ1 [writer] Retention preview as a job: the account route starts the preview as a background job and answers 202 with its id; `rdc backup retention preview` polls it and prints the same result as today, with progress. Tests: the route answers 202, the poll returns the finished preview, and a failed job prints its error. Accept: the account route tests and the CLI backup tests rc 0.
 - [ ] DJ2 [writer] Store verify as a job: `backup verify <repo> --store` starts the server-side re-hash as a job and polls it, the same way as DJ1. Tests as DJ1. Accept: the account route tests and the CLI backup tests rc 0.
 - [ ] DJ3 [live] On hostinger through eu-bench, with the account deployed to bench: `backup retention preview mail` and `backup verify demo-heartbeat@hostinger --store` finish with a result, not a deadline. Target hostinger.

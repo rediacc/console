@@ -36,6 +36,10 @@ Phase 3 design (Fable, relayed):
 
 ## Boxes
 
+### Phase 1 -- the blob, renet and CLI accept the binding
+
+Wire: none -- renet accepts the new fields and binds unbound repositories, and enforcement waits for FB7.
+
 - [ ] FB1 [writer] Shared licence blob v3 per D1: the schema and its parser in packages/shared accept v2 and v3, with tests for both, for an unknown extra field, and for each basis value. Accept: the shared licence tests rc 0.
   (corrected 2026-12-17) The blob lives in packages/shared/src/subscription; the renet side in private/renet/pkg/license and pkg/subscription.
 - [ ] FB2 [writer] renet bound-organization state per D2 and D5: a bound org stored per repository GUID beside chain state, the refusal of another organization's blob, the paid `transferFrom` admit, a v2 blob binding on the next renewal, and a test that the Go decoder ignores unknown fields. Accept: `cd private/renet && go test ./pkg/...` for the touched packages rc 0.
@@ -44,6 +48,10 @@ Phase 3 design (Fable, relayed):
   Depends on: FB2.
 - [ ] FB4 [writer] CLI messages per D6: the bound-organization refusal, the transfer codes and the shortened grace, in English first, then the 12 locales. Accept: the CLI licence tests and `npm run check:ci-i18n-naturalization` rc 0.
   Depends on: FB1.
+### Phase 2 -- live proofs and the enforcement switch
+
+Wire: none -- FB7 is the switch: it records the version floor and turns enforcement on.
+
 - [ ] FB5 [live] On the VM fleet: a repository licensed by free organization A refuses a licence from free organization B; a paid blob with `transferFrom` A is admitted; a v2 blob binds on renewal. Target vm.
   Depends on: FB2, FB3.
 - [ ] FB6 [live] On bench, with the account side of lease d778be9d-1566 deployed: a transfer approved by the owner moves the binding and is logged; the 72-hour grace applies to a never-paid free machine. Target bench.

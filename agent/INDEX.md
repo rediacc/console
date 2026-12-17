@@ -465,7 +465,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | Plan | Status | lines | open | ticked | bytes |
 |---|---|---|---|---|---|
 | `agent/plans/PLAN-account-api-health.md` | approved | 93 | 3 | 9 | 22232 |
-| `agent/plans/PLAN-account-deadline-jobs.md` | approved | 27 | 3 | 0 | 2696 |
+| `agent/plans/PLAN-account-deadline-jobs.md` | approved | 31 | 3 | 0 | 2875 |
 | `agent/plans/PLAN-account-notices.md` | approved | 161 | 0 | 17 | 44392 |
 | `agent/plans/PLAN-account-sidebar-redesign.md` | approved | 441 | 2 | 13 | 65448 |
 | `agent/plans/PLAN-add-chunkstore-backup-verb.md` | compacted | 64 | 0 | 0 | 5651 |
@@ -571,7 +571,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-forensics-reports.md` | approved | 130 | 0 | 14 | 26663 |
 | `agent/plans/PLAN-forensics-shipping.md` | approved | 142 | 1 | 15 | 36219 |
 | `agent/plans/PLAN-free-license.md` | approved | 128 | 1 | 12 | 32022 |
-| `agent/plans/PLAN-free-tier-org-binding.md` | approved | 52 | 7 | 0 | 5957 |
+| `agent/plans/PLAN-free-tier-org-binding.md` | approved | 60 | 7 | 0 | 6267 |
 | `agent/plans/PLAN-fu-apply.md` | approved | 81 | 12 | 2 | 10559 |
 | `agent/plans/PLAN-fu-approvals.md` | approved | 75 | 7 | 4 | 9629 |
 | `agent/plans/PLAN-fu-cluster-apply.md` | approved | 50 | 3 | 2 | 4161 |
