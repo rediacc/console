@@ -217,13 +217,13 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - agent/plans/PLAN-free-tier-org-binding.md -- 0 of 7 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
   - agent/plans/PLAN-account-deadline-jobs.md -- 0 of 3 boxes ticked, a Promoted plan with an open box, worked beside the PR's plans
 - Work outside the live plans (5 epic(s)):
-  - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 178 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
+  - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 197 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 79b7e92e, no plan, 4439 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
-  - epic a43284ad, no plan, 2636 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+  - epic a43284ad, no plan, 2637 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
   - epic 7d163780, no plan, 6 commit(s) on the branch, 0 open item(s): fork-upgrades program: plans and program folder for fork-based upgrades and fixes (detection, rehearsal, apply, approvals, secrets, security now)
-- Writers: 0 live (session d778be9d).
-- Leased items: 140: #020d96b8 (worker:land:d778be9d-1555, d778be9d), #04f7af06 (worker:lead, d778be9d), #09f862cb (worker:land:agent-af534107275be8348, d778be9d), #0ce25571 (worker:land:agent-a15248ecd2c721d89, d778be9d), #0cfbb4d7 (worker:land:agent-af534107275be8348, d778be9d), #0f3f1afc (worker:land:d778be9d-1713, d778be9d), #14e6500c (worker:land:d778be9d-1759, d778be9d), #158eb0f2 (worker:land:d778be9d-1713, d778be9d), #18524e49 (worker:land:d778be9d-1555, d778be9d), #19f2a466 (worker:land:d778be9d-1712, d778be9d), #1b064512 (worker:land:d778be9d-1555, d778be9d), #20c0e499 (worker:land:d778be9d-1635, d778be9d), and 128 more.
+- Writers: 2 live (session d778be9d): worker:adfdcf056f68b8c99, worker:ac9cd6943df7d6f30.
+- Leased items: 149: #01fb7e1f (worker:land:agent-a44b532140a7a14bc, d778be9d), #020d96b8 (worker:land:d778be9d-1555, d778be9d), #04f7af06 (worker:lead, d778be9d), #09f862cb (worker:land:agent-af534107275be8348, d778be9d), #0ce25571 (worker:land:agent-a15248ecd2c721d89, d778be9d), #0cfbb4d7 (worker:land:agent-af534107275be8348, d778be9d), #0f3f1afc (worker:land:d778be9d-1713, d778be9d), #14e6500c (worker:land:d778be9d-1759, d778be9d), #158eb0f2 (worker:land:d778be9d-1713, d778be9d), #18524e49 (worker:land:d778be9d-1555, d778be9d), #19f2a466 (worker:land:d778be9d-1712, d778be9d), #1a17d4d0 (worker:land:agent-a6f4a6b669de1dc4c, d778be9d), and 137 more.
 - Next plan: agent/plans/PLAN-console-private.md, Generated entry 1 (every Promoted plan is live work already); starts once it is promoted into ## Promoted, beside the live plans.
 - Promoted readings (runtime, from the judgment and progress ledgers and the box ledger history):
   - Open boxes wait on: code 430, live run 301, done but not ticked 2, time 18, operator 36, GitHub 43, unsure 5.
@@ -232,13 +232,13 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - Pace, last 7 days to the newest tick (2026-12-17T16:36Z): 111 ticked, 93 added.
   - 10-day pace of the Promoted plans, to the newest tick (2026-12-17T16:36Z): 31 ticked/day, 12 added/day, net 20/day.
   - Estimated completion: 2027-01-29 (835 open boxes at a net 20 boxes/day).
-  - Leases open: 123 (0 with a live writer; gc reading as of 2026-12-17T19:40Z, 1h 19m old).
+  - Leases open: 129 (0 with a live writer, 1 made after the gc reading; gc reading as of 2026-12-17T23:33Z, 15m old).
   - Leases finished and waiting to land (not queued, deferred or held): 8.
-  - Leases in the landing queue: 55 (51 pending, 4 running).
-  - Leases deferred by a landing batch: 38 (other 23, needs hand resolution 4, held 4, waits on another lease 3, batch refused before picking 2, open area 1, uncommitted work 1).
+  - Leases in the landing queue: 66 (62 pending, 4 running).
+  - Leases deferred by a landing batch: 36 (other 19, needs hand resolution 4, held 4, open area 3, waits on another lease 3, batch refused before picking 2, uncommitted work 1).
   - Leases held, do not land: 30.
-  - Leases collectable by gc: 1.
-  - Oldest finished lease waiting to land: d778be9d-661, 11d 15h since its writer finished.
+  - Leases collectable by gc: 0.
+  - Oldest finished lease waiting to land: d778be9d-661, 11d 17h since its writer finished.
   - PLAN-ciquick-cpu.md: code 1, live run 5; est. done 2027-02-15 at 0.1 ticked/day.
   - PLAN-backup-program.md: code 1, GitHub 1; no recent ticks.
   - PLAN-sandbox-tenant-separation.md: operator 1; no recent ticks.
@@ -425,8 +425,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 28 of 207.
-- Boxes done: 2629 of 3464 (75%).
-- Boxes open: 835.
+- Boxes done: 2630 of 3464 (75%).
+- Boxes open: 834.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -634,7 +634,7 @@ Promoted, from the plan files:
 | 202 | PLAN-route-selftests-through-controls-lib.md | 1/5 | 4 open |
 | 203 | PLAN-dora-incident-reporting.md | 8/32 | 24 open |
 | 204 | PLAN-post-quantum.md | 2/28 | 26 open |
-| 205 | PLAN-cli-approval-tap.md | 9/19 | 10 open |
+| 205 | PLAN-cli-approval-tap.md | 10/19 | 9 open |
 | 206 | PLAN-free-tier-org-binding.md | 0/7 | 7 open |
 | 207 | PLAN-account-deadline-jobs.md | 0/3 | 3 open |
 <!-- queue:progress:end -->
