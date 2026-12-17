@@ -58,6 +58,7 @@ if TYPE_CHECKING:
 SELF = "rediacc_ci.release.rings_run"
 PY = ("python3", "-m")
 ACCOUNT_PROFILE = "deploy-workers"
+R2_PROFILE = "r2-artifacts"
 # The preview stage builds the preview Worker's secret document, which refuses an empty value for each of set_preview_worker_secrets.REQUIRED_NONEMPTY; `release-preview` requires every one of them (bench 2026-12-15: under deploy-workers alone the stage refused on ACCOUNT_X25519_PRIVATE_KEY).
 PREVIEW_PROFILES = (ACCOUNT_PROFILE, "release-preview")
 RESMOKE_ACTION = "ring-resmoke"
@@ -409,7 +410,8 @@ def company_steps(
                 "--dest",
                 "workers/proxy/stage/",
             ),
-            profiles=(proxy,),
+            # The bench proxy profile binds no R2 trio (a bench image builds from the tree), and the fetch reads the releases bucket (live 2026-12-17: "CLOUDFLARE_R2_ENDPOINT must be set").
+            profiles=(proxy, R2_PROFILE),
         ),
         step(
             "proxy-deploy",

@@ -168,8 +168,23 @@ def _aws(
     if outfile:
         argv.append(outfile)
     return awscli.run(
-        argv, stdout=subprocess.PIPE if capture else subprocess.DEVNULL, stderr=subprocess.PIPE
+        argv,
+        stdout=subprocess.PIPE if capture else subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+        env=_aws_env(),
     )
+
+
+def _aws_env() -> dict[str, str]:
+    """The process environment with the aws CLI's key names filled from the `r2-artifacts` names (`CLOUDFLARE_R2_*`) where unset, so a step bound to that profile alone reaches the bucket."""
+    out = dict(os.environ)
+    for aws_name, r2_name in (
+        ("AWS_ACCESS_KEY_ID", "CLOUDFLARE_R2_ACCESS_KEY_ID"),
+        ("AWS_SECRET_ACCESS_KEY", "CLOUDFLARE_R2_SECRET_ACCESS_KEY"),
+    ):
+        if not out.get(aws_name) and out.get(r2_name):
+            out[aws_name] = out[r2_name]
+    return out
 
 
 def _absent(stderr: str) -> bool:

@@ -1288,3 +1288,12 @@ def test_the_company_rows_stage_the_executor_artifacts_before_the_proxy_deploy()
     assert argv[argv.index("--dest") + 1] == "workers/proxy/stage/"
     assert stage.cwd == "root"
     assert "acme" not in stage.id
+
+
+def test_the_executor_stage_binds_the_r2_trio_beside_the_proxy_profile() -> None:
+    """Live 2026-12-17: the bench proxy profile binds no R2 names, so `executor_artifacts fetch` stopped on `CLOUDFLARE_R2_ENDPOINT must be set` and the run rolled back."""
+    row = rings_run.CompanyRow("c00000001", "acme0001", "eu", 3, 3, True, None, (), False)
+    steps = rings_run.company_steps(target(row), ring="small", release_id="v1", previous="")
+    stage = next(s for s in steps if s.id == "executor-stage")
+    assert "r2-artifacts" in stage.profiles
+    assert len(stage.profiles) == 2
