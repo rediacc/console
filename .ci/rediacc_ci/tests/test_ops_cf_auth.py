@@ -340,3 +340,73 @@ def test_wrangler_env_never_hands_the_break_glass_switch_to_a_child(
     assert env["CLOUDFLARE_ACCOUNT_ID"] == "acct"
     assert env["CF_EMAIL"] == "ops@example.invalid", "control: other names pass through"
     assert os.environ["CF_BREAK_GLASS"] == "1", "this process keeps its own switch"
+
+
+AIG_RUN = "aig-run-id"
+AIG_READ = "aig-read-id"
+AIG_GROUPS = [
+    *GROUPS,
+    {"id": AIG_RUN, "name": "AI Gateway Run", "scopes": ["com.cloudflare.api.account"]},
+    {"id": AIG_READ, "name": "AI Gateway Read", "scopes": ["com.cloudflare.api.account"]},
+]
+
+
+class FakeMintApi(FakeApi):
+    """FakeApi whose token create answers with an id beside the value, as Cloudflare does."""
+
+    def __call__(self, method, url, headers, body=None, **curl_options):
+        if method == "POST" and url == "%s/accounts/%s/tokens" % (cf_auth.CF_API_BASE, ACCT):
+            self.calls.append((method, url, list(headers), body))
+            if self.answer_id:
+                return {"success": True, "result": {"id": "NEWID", "value": "LONG-LIVED"}}
+            return {"success": True, "result": {"value": "LONG-LIVED"}}
+        return super().__call__(method, url, headers, body, **curl_options)
+
+    answer_id = True
+
+    def account_payload(self) -> dict:
+        posts = [c for c in self.calls if c[0] == "POST"]
+        assert len(posts) == 1, posts
+        assert posts[0][1].endswith("/accounts/%s/tokens" % ACCT), "an account-owned token"
+        body = posts[0][3]
+        assert body is not None
+        return json.loads(body)
+
+
+def test_a_long_lived_token_carries_exactly_its_named_groups(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """AC13 (PLAN-console-ai-credits.md): a Worker token holds one AI Gateway group on the account and nothing else, so no user-scoped API Tokens pair rides along and nothing self-destructs it."""
+    fake = FakeMintApi(AIG_GROUPS)
+    monkeypatch.setattr(cf_auth, "curl_json", fake)
+    token_id, value = cf_auth.create_long_lived_token(
+        "gk", "ops@example.invalid", "ai-gateway-run-bench", ("AI Gateway Run",), ACCT
+    )
+    assert (token_id, value) == ("NEWID", "LONG-LIVED")
+    payload = fake.account_payload()
+    assert payload["name"] == "ai-gateway-run-bench"
+    assert payload["policies"] == [
+        {
+            "effect": "allow",
+            "resources": {"com.cloudflare.api.account.%s" % ACCT: "*"},
+            "permission_groups": [{"id": AIG_RUN}],
+        }
+    ]
+    assert not [c for c in fake.calls if c[0] == "DELETE"]
+    for _method, url, _headers, body in fake.calls:
+        assert "gk" not in url.split("/")
+        assert body is None or '"gk"' not in body
+
+
+def test_a_long_lived_token_needs_a_group_and_an_answered_id(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(cf_auth, "curl_json", FakeMintApi(AIG_GROUPS))
+    with pytest.raises(cf_auth.CfAuthError, match="at least one permission group"):
+        cf_auth.create_long_lived_token("gk", "e", "x", (), ACCT)
+    # A create answered with a value but no id could not be recorded, so it is refused.
+    no_id = FakeMintApi(AIG_GROUPS)
+    no_id.answer_id = False
+    monkeypatch.setattr(cf_auth, "curl_json", no_id)
+    with pytest.raises(cf_auth.CfAuthError, match="creating the x token failed"):
+        cf_auth.create_long_lived_token("gk", "e", "x", ("AI Gateway Read",), ACCT)

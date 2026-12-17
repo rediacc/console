@@ -350,6 +350,39 @@ def create_scoped_token(
     return Auth(token=str(value), created=True, policies=policies, probes=probes)
 
 
+def create_long_lived_token(
+    global_key: str,
+    email: str,
+    name: str,
+    group_names: typing.Iterable[str],
+    account_id: str = DEFAULT_ACCOUNT_ID,
+) -> tuple[str, str]:
+    """Mint a token a Worker keeps (PLAN-console-ai-credits.md AC13): account-owned (`/accounts/<id>/tokens`, so it outlives any one user, like the AI Gateway logs token of 2026-11-26), exactly `group_names` on `account_id` and nothing else, so no user-scoped API Tokens pair and no self-destruct. Return (token id, value); CfAuthError naming the failing step. The caller records the id and passes the value on stdin only."""
+    names = tuple(group_names)
+    if not names:
+        raise CfAuthError("the %s token needs at least one permission group" % name)
+    headers = _global_headers(global_key, email)
+    policies = [
+        {
+            "effect": "allow",
+            "resources": {"%s.%s" % (ACCOUNT_SCOPE, account_id): "*"},
+            "permission_groups": [
+                {"id": g} for g in permission_group_ids(headers, names, ACCOUNT_SCOPE)
+            ],
+        }
+    ]
+    payload = {"name": name, "policies": policies}
+    created = curl_json(
+        "POST", "%s/accounts/%s/tokens" % (CF_API_BASE, account_id), headers, json.dumps(payload)
+    )
+    result = created.get("result")
+    token_id = result.get("id") if isinstance(result, dict) else None
+    value = result.get("value") if isinstance(result, dict) else None
+    if not (token_id and value):
+        raise CfAuthError("creating the %s token failed: %s" % (name, _errors(created)))
+    return str(token_id), str(value)
+
+
 def resolve_scoped(
     purpose: str, account_id: str = DEFAULT_ACCOUNT_ID, zone_id: str | None = None
 ) -> Auth:
