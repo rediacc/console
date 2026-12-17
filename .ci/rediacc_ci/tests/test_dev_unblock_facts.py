@@ -1492,7 +1492,7 @@ def test_lease_history_lists_unsettled_leases_with_their_counts(tmp_path) -> Non
     s = _sink()
     BT.slice_lease_history(s, p, SLICE_NOW)
     text = "\n".join(s.lines)
-    assert "| m-1 | 2026-12-09T01:00:00Z | 3 | 2 | 0 | - | red b |" in text, text
+    assert "| m-1 | 2026-12-09T01:00:00Z | 3 | 0 | 2 | 0 | - | red b |" in text, text
     # control: m-2 and m-3 landed after their last enqueue, so they are settled and not listed.
     assert "| m-2 |" not in text
     assert "| m-3 |" not in text
@@ -1572,6 +1572,8 @@ def test_table_numbers_come_from_the_expired_stuck_and_live_tables(monkeypatch, 
 
 
 def test_gather_table_numbers_runs_the_table_printers_and_reads_boxes_done(monkeypatch) -> None:
+    monkeypatch.setattr(BT, "print_holds", lambda *_a: None)
+
     def fake_live(_me, _sp, _t, _items, _now):
         BT.TABLE_NUMBERS["startable_boxes_held"] = 5
 
@@ -1612,6 +1614,7 @@ def test_gather_table_numbers_omits_boxes_done_when_the_printed_run_has_no_progr
     monkeypatch.setattr(BT, "print_live_targets", lambda *_a: None)
     monkeypatch.setattr(BT, "print_stuck", lambda *_a: None)
     monkeypatch.setattr(BT, "print_expired_land", lambda *_a: None)
+    monkeypatch.setattr(BT, "print_holds", lambda *_a: None)
     monkeypatch.setattr(BT, "progress", lambda: ([], ""))
     assert "boxes_done" not in BT.gather_table_numbers("d778be9d")
 
@@ -1677,3 +1680,214 @@ def test_the_plan_box_pool_leaves_sys_path_alone_when_the_load_fails(monkeypatch
     with pytest.raises(ImportError):
         BT.plan_box_workers()
     assert sys.path == before
+
+
+# ---- /unblock gatherer gaps (worklist #a6daf6bd, the 2026-12-17 question pass) ----
+
+
+@pytest.fixture(autouse=True)
+def _isolated_leases_cache(tmp_path, monkeypatch):
+    """No test reads or writes the real lease-listing cache."""
+    monkeypatch.setattr(BT, "LEASES_CACHE", tmp_path / "unblock-leases-cache.json")
+
+
+def test_a_fresh_cached_lease_listing_answers_without_running_the_command(monkeypatch) -> None:
+    calls: list[list[str]] = []
+
+    def fake_run(cmd, *_a, **_kw):
+        calls.append(cmd)
+        return 0, LEASES
+
+    monkeypatch.setattr(BT, "run", fake_run)
+    rows, err = BT.leases()
+    assert err == ""
+    assert len(rows) == 3
+    assert len(calls) == 1
+    again, err2 = BT.leases()
+    assert err2 == ""
+    assert again == rows
+    assert len(calls) == 1, "a listing inside the cache window read the command again"
+    assert BT.LEASES_STATE["source"].startswith("cached ")
+    # control: past the window the command runs again.
+    stale = json.loads(BT.LEASES_CACHE.read_text(encoding="utf-8"))
+    stale["at"] -= BT.LEASES_CACHE_TTL_S + 5
+    BT.LEASES_CACHE.write_text(json.dumps(stale), encoding="utf-8")
+    BT.leases()
+    assert len(calls) == 2
+    assert BT.LEASES_STATE["source"] == "read now"
+
+
+def test_a_failed_lease_listing_is_never_cached(monkeypatch) -> None:
+    monkeypatch.setattr(BT, "run", lambda *_a, **_k: (124, "timed out after 90 s"))
+    assert BT.leases()[1].startswith("worktree leases could not be read (rc 124)")
+    assert not BT.LEASES_CACHE.exists()
+
+
+def test_a_cut_lease_listing_prints_a_cut_line_and_suppresses_the_projection(
+    monkeypatch, capsys
+) -> None:
+    called: list[str] = []
+    monkeypatch.setattr(BT, "progress", lambda: (called.append("progress") or [], ""))
+    monkeypatch.setattr(BT, "open_boxes", lambda *_a: (called.append("boxes") or {}, ""))
+    err = "worktree leases could not be read (rc 124): timed out after 90 s"
+    BT.print_worktree_tables(me="", got=([], err, {"state": {}}, ""))
+    out = capsys.readouterr().out
+    assert "CUT: worktree leases hit its" in out
+    assert "| Promoted | Plans done | Boxes done |" not in out
+    assert "suppressed" in out
+    assert called == [], "the projection read its sources although the listing was cut"
+    # control: a read listing prints the projection header.
+    monkeypatch.setattr(
+        BT, "progress", lambda: ([{"plan": "PLAN-a.md", "done": "1", "total": "2"}], "")
+    )
+    monkeypatch.setattr(BT, "open_boxes", lambda *_a: ({}, ""))
+    BT.print_worktree_tables(me="", got=([], "", {"state": {}}, ""))
+    assert "| Promoted | Plans done | Boxes done |" in capsys.readouterr().out
+
+
+def test_the_lease_read_limit_leaves_room_inside_the_expansion_limit() -> None:
+    assert 70 < BT.LEASES_TIMEOUT_S <= 100
+
+
+def _outcome(key: str, at: str, outcome: str, level: str) -> dict:
+    return {"at": at, "key": key, "kind": "outcome", "outcome": outcome, "level": level}
+
+
+def test_effort_outcomes_counts_each_key_over_a_day_and_a_week_with_its_newest_tuner_row(
+    tmp_path,
+) -> None:
+    out = _jsonl(
+        tmp_path / "effort-outcomes.jsonl",
+        [
+            _outcome("k1", "2026-12-09T10:00:00Z", "work", "smart"),
+            _outcome("k1", "2026-12-09T12:00:00Z", "paperwork", "smart"),
+            _outcome("k1", "2026-12-06T12:00:00Z", "work", "high"),
+            _outcome("k1", "2026-11-01T12:00:00Z", "work", "high"),
+            _outcome("k2", "2026-12-09T14:00:00Z", "expired", "low"),
+        ],
+    )
+    prop = _jsonl(
+        tmp_path / "effort-proposals.jsonl",
+        [
+            {"at": "2026-12-01T00:00:00Z", "kind": "applied", "key": "k1", "direction": "promote"},
+            {
+                "at": "2026-12-08T00:00:00Z",
+                "kind": "demotion-pending",
+                "key": "k1",
+                "reason": "blocked 14 time(s)",
+            },
+            {"at": "2026-12-09T00:00:00Z", "kind": "tuner-request"},
+        ],
+    )
+    s = _sink()
+    BT.slice_effort_outcomes(s, out, prop, SLICE_NOW)
+    text = "\n".join(s.lines)
+    assert "| k1 | 2 | 3 | paperwork:1 work:1 | paperwork:1 work:2 |" in text, text
+    assert "demotion-pending 2026-12-08T00:00:00Z" in text, text
+    # control: the tuner-request row has no key; k2 has no tuner row.
+    assert "| k2 | 1 | 1 | expired:1 | expired:1 | none |" in text, text
+    # control: the row older than a week counts toward neither window.
+    assert "work:3" not in text
+    assert "smart:2" in text
+    assert "high:1" in text
+    assert s.numbers["effort_keys"] == 2
+    assert s.numbers["effort_outcomes_24h"] == 3
+
+
+def test_effort_outcomes_names_a_missing_ledger_and_is_registered_under_its_limit(tmp_path) -> None:
+    s = _sink()
+    BT.slice_effort_outcomes(s, tmp_path / "no.jsonl", tmp_path / "no2.jsonl", SLICE_NOW)
+    assert "does not read" in "\n".join(s.lines)
+    specs = {n: lim for n, _f, lim in BT.slice_specs(BT.main_checkout(), SLICE_NOW)}
+    assert specs["effort-outcomes"] <= 20.0
+    assert "effort-outcomes" in BT.SOURCES
+
+
+def test_ci_quick_runs_print_the_head_each_run_started_on(tmp_path) -> None:
+    cache = tmp_path / ".ci" / "cache"
+    (cache / "ci-quick-events").mkdir(parents=True)
+    _jsonl(
+        cache / "ci-quick-events" / "20261209-120000-1.jsonl",
+        [
+            {"ev": "run-start", "run": "r1", "head": "abcdef1234567890"},
+            {"ev": "run-end", "run": "r1", "exit": 0, "receipt": "written"},
+        ],
+    )
+    _jsonl(
+        cache / "ci-quick-events" / "20261209-130000-2.jsonl",
+        [{"ev": "run-start", "run": "r2"}, {"ev": "run-end", "run": "r2", "exit": 1}],
+    )
+    s = _sink()
+    BT.slice_ci_quick_runs(s, [tmp_path], SLICE_NOW)
+    text = "\n".join(s.lines)
+    assert "| Tree | Run | Head |" in text, text
+    assert "| 20261209-120000-1 | abcdef123456 |" in text, text
+    # control: a stream that names no head prints a placeholder, never the neighbour's head.
+    assert "| 20261209-130000-2 | ? |" in text, text
+
+
+def test_lease_history_counts_enqueues_made_at_the_previous_enqueues_head(tmp_path) -> None:
+    def enq(n: int, at: str, ids: list[str], heads: dict | None) -> dict:
+        row = _enq(n, at, ids)
+        if heads is not None:
+            row["heads"] = heads
+        return row
+
+    p = _jsonl(
+        tmp_path / "q.jsonl",
+        [
+            enq(1, "2026-12-09T01:00:00Z", ["m-1", "m-2"], {"m-1": "aaa", "m-2": "bbb"}),
+            enq(2, "2026-12-09T02:00:00Z", ["m-1"], {"m-1": "aaa"}),
+            enq(3, "2026-12-09T03:00:00Z", ["m-1", "m-2"], {"m-1": "ccc", "m-2": "bbb"}),
+            enq(4, "2026-12-09T04:00:00Z", ["m-3"], None),
+        ],
+    )
+    s = _sink()
+    BT.slice_lease_history(s, p, SLICE_NOW)
+    text = "\n".join(s.lines)
+    # m-1: enqueue 2 repeats 'aaa'; m-2: enqueue 3 repeats 'bbb'; m-1's third head changed.
+    assert s.numbers["enqueues_at_same_head"] == 2, text
+    assert "Enqueues at the same lease head as the lease's previous enqueue: 2" in text, text
+    assert "1 of 6 lease enqueue(s) record no head" in text, text
+    assert "| Lease | First enqueue | Enqueued | Same head |" in text, text
+    assert "| m-1 | 2026-12-09T01:00:00Z | 3 | 1 |" in text, text
+
+
+def test_hold_counts_reach_the_numbers_the_change_slice_compares(monkeypatch, capsys) -> None:
+    now = datetime.datetime(2026, 12, 9, 15, 0, tzinfo=datetime.UTC)
+
+    def row(flag: str, ident: str) -> dict:
+        return {
+            "flag": flag, "id": ident, "target": "t", "age": 90, "condition": "c",
+            "moving": False, "why": "", "reason": "",
+        }  # fmt: skip
+
+    rows = [row("STARVING", "a"), row("STARVING", "b"), row("RELEASABLE", "c"), row("EXPIRED", "d")]
+    monkeypatch.setattr(
+        BT, "_hooks", lambda: (None, None, types.SimpleNamespace(hold_resolver=lambda *_a: None))
+    )
+    monkeypatch.setattr(BT, "hold_rows", lambda *_a: rows)
+    BT.TABLE_NUMBERS.clear()
+    BT.print_holds("d778be9d", [], now, {}, [])
+    capsys.readouterr()
+    assert BT.TABLE_NUMBERS["holds_starving"] == 2
+    assert BT.TABLE_NUMBERS["holds_releasable"] == 1
+    # gather_table_numbers stores them for --mark-run, and change_lines compares them.
+    BT.TABLE_NUMBERS.clear()
+    monkeypatch.setattr(BT, "load_items", lambda: ([], ""))
+    monkeypatch.setattr(BT, "queue", lambda: ({"state": {}}, ""))
+    monkeypatch.setattr(BT, "latest_survey", lambda: ("p", "t"))
+    monkeypatch.setattr(BT, "print_live_targets", lambda *_a: None)
+    monkeypatch.setattr(BT, "print_stuck", lambda *_a: None)
+    monkeypatch.setattr(BT, "print_expired_land", lambda *_a: None)
+    monkeypatch.setattr(BT, "progress", lambda: ([], ""))
+    got = BT.gather_table_numbers("d778be9d")
+    assert got["holds_starving"] == 2
+    assert got["holds_releasable"] == 1
+    lines = "\n".join(
+        BT.change_lines(
+            {"at": "x", "me": "m", "numbers": {"holds_starving": 5, "holds_releasable": 1}}, got
+        )
+    )
+    assert "| holds_starving | 5 | 2 | -3 |" in lines, lines
+    assert "| holds_releasable | 1 | 1 | 0 |" in lines, lines

@@ -51,7 +51,11 @@ _PATHS = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_PATHS)
 TIMEOUT_S = 240
 # `/unblock` expands this script's output inside a command expansion that gives up after 120 s (the 2026-12-09 run printed no table at all), so every listing the run waits on is bounded: `worktree leases` (102 s measured with 100+ leases, run beside the other sections) stops here and its table says so instead of taking the whole run with it.
-LEASES_TIMEOUT_S = 70
+LEASES_TIMEOUT_S = 90
+# The lease listing is cached for a few minutes: it takes 60 to 100 s with 100+ leases, and a second run inside the window (a re-run after an edit, `--mark-run` right after the gather) answers at once. A listing that failed or was cut is never cached, and a cut one is never served from an older cache: the tables say they are cut instead.
+LEASES_CACHE = ROOT / ".ci" / "cache" / "unblock-leases.json"
+LEASES_CACHE_TTL_S = 300
+LEASES_STATE = {"source": "read now"}
 # Parallel `worklist.py --plan-boxes` calls (about 0.6 s each, one per plan of the survey's held clusters): the calls are child processes, so the width is the cores this process was granted divided by CORES_PER_PLAN_BOX_WORKER, never a remote limit.
 CORES_PER_PLAN_BOX_WORKER = 3  # one verb call is a short subprocess; 24 granted cores give the 8 workers the survey was measured at
 
@@ -144,8 +148,32 @@ def blocker_of(why: str) -> str:
     return why[:60]
 
 
+def _cached_leases(now: float) -> str | None:
+    """The cached `worktree leases` output when it is younger than LEASES_CACHE_TTL_S, else None."""
+    try:
+        rec = json.loads(LEASES_CACHE.read_text(encoding="utf-8"))
+        age = now - float(rec["at"])
+        out = rec["out"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    if not isinstance(out, str) or not 0 <= age <= LEASES_CACHE_TTL_S:
+        return None
+    LEASES_STATE["source"] = "cached %d s ago" % age
+    return out
+
+
 def leases() -> tuple[list[dict], str]:
+    LEASES_STATE["source"] = "read now"
+    got = _cached_leases(time.time())
+    if got is not None:
+        return parse_leases(got), ""
     rc, out = run(["./run.sh", "worktree", "leases"], LEASES_TIMEOUT_S)
+    if rc == 0:
+        try:
+            LEASES_CACHE.parent.mkdir(parents=True, exist_ok=True)
+            LEASES_CACHE.write_text(json.dumps({"at": time.time(), "out": out}), encoding="utf-8")
+        except OSError:
+            pass  # a cache that cannot be written only costs the next run a full read
     if rc != 0:
         return [], "worktree leases could not be read (rc %d): %s" % (
             rc,
@@ -940,13 +968,19 @@ def cell(s: str, n: int) -> str:
 def print_worktree_tables(me: str = "", got: tuple | None = None) -> None:
     """The four tables of the former `/brief-tasks`: worktrees, what holds them, the projection, and the tasks in flight. `got` is (lrows, lerr, q, qerr) when the caller already read the listings."""
     lrows, lerr, q, qerr = got if got is not None else (*leases(), *queue())
-    prog, perr = progress()
+    prog, perr = ([], "") if lerr else progress()
     state = q.get("state", {}) if q else {}
 
     print("## Worktrees holding unlanded code")
     if lerr:
         print(lerr)
+        if "(rc 124)" in lerr:
+            print(
+                "CUT: worktree leases hit its %d s limit; the worktree and blocker tables are empty and the projection is suppressed rather than printed from no rows."
+                % LEASES_TIMEOUT_S
+            )
     else:
+        print("lease listing: %s" % LEASES_STATE["source"])
         print("| Worktree | Commits | Plan boxes served | Queue state | Why it has not landed |")
         print("|---|---|---|---|---|")
         for r in sorted(
@@ -1011,7 +1045,9 @@ def print_worktree_tables(me: str = "", got: tuple | None = None) -> None:
     print()
 
     print("## Projection: Promoted plans after landing")
-    if perr:
+    if lerr:
+        print("suppressed: the lease listing did not read, so no projected row would be a fact.")
+    elif perr:
         print(perr)
     elif not prog:
         print("no queue:progress rows in agent/plans/QUEUE.md")
@@ -1194,6 +1230,8 @@ def print_holds(me: str, items, now, state: dict, lrows: list[dict]) -> None:
     rows = hold_rows(items, me, now, state, resolve)
     live = [r for r in rows if r["flag"] != "EXPIRED"]
     expired = [r for r in rows if r["flag"] == "EXPIRED"]
+    TABLE_NUMBERS["holds_starving"] = sum(r["flag"] == "STARVING" for r in rows)
+    TABLE_NUMBERS["holds_releasable"] = sum(r["flag"] == "RELEASABLE" for r in rows)
     print("| Flag | Item | Target | Age | Condition | Moving | Why | Reason |")
     print("|---|---|---|---|---|---|---|---|")
     for r in live:
@@ -1602,6 +1640,10 @@ LEDGERS = ROOT / "agent" / "ledgers"
 HOOK_LEDGER_REL = pathlib.PurePath(".ci", "cache", "hook-ledger")
 RECEIPT_REL = pathlib.PurePath(".ci", "cache", "prepush-receipt.json")
 CIQ_EVENTS_REL = pathlib.PurePath(".ci", "cache", "ci-quick-events")
+# A receipt names no run, so it stands for the stream whose last write is within this many seconds of its `finishedAt`.
+RECEIPT_MATCH_S = 120
+EFFORT_OUTCOMES_REL = pathlib.PurePath("effort-outcomes.jsonl")
+EFFORT_PROPOSALS_REL = pathlib.PurePath("effort-proposals.jsonl")
 # The source names a bank question may cite: the gatherer's tables and slices, each with the heading it prints under.
 SOURCES = {
     "live-targets": "Live targets",
@@ -1624,6 +1666,7 @@ SOURCES = {
     "unpushed": "Slice unpushed",
     "rounds-vs-landings": "Slice rounds-vs-landings",
     "ledgers": "Slice ledgers",
+    "effort-outcomes": "Slice effort-outcomes",
     "command-text": "Slice command-text",
     "question-bank": "Slice question-bank",
     "change": "Slice change",
@@ -1838,13 +1881,25 @@ def slice_lease_history(sink: Sink, path: pathlib.Path, now: datetime.datetime) 
         return
     lease: dict[str, dict] = {}
     entries: dict = {}
+    heads: dict[str, str] = {}  # each lease's head at its previous enqueue
+    same_head = headless = enqueued = 0
     started: set = set()  # entry numbers with a start row after their enqueue row
     starts: list[tuple[int, object]] = []  # (row index, entry n) of each start event
     for i, e in enumerate(rows):
         kind, n = e.get("event"), e.get("n")
         if kind == "enqueue":
             entries[n] = {"at": _event_at(e), "ids": list(e.get("ids") or ()), "idx": i}
+            named = e.get("heads") if isinstance(e.get("heads"), dict) else {}
             for lid in e.get("ids") or ():
+                enqueued += 1
+                head = str(named.get(lid) or e.get("head") or "")
+                if not head:
+                    headless += 1
+                elif heads.get(lid) == head:
+                    same_head += 1
+                    lease[lid]["same"] += 1
+                if head:
+                    heads[lid] = head
                 d = lease.setdefault(
                     lid,
                     {
@@ -1855,6 +1910,7 @@ def slice_lease_history(sink: Sink, path: pathlib.Path, now: datetime.datetime) 
                         "last_landed": "",
                         "why": "",
                         "settled": False,
+                        "same": 0,
                     },
                 )
                 d["enq"] += 1
@@ -1873,18 +1929,24 @@ def slice_lease_history(sink: Sink, path: pathlib.Path, now: datetime.datetime) 
                 d["last_landed"] = _event_at(e)
                 d["settled"] = True
     open_ids = {k: v for k, v in lease.items() if not v["settled"]}
+    sink.out(
+        "Enqueues at the same lease head as the lease's previous enqueue: %d (%d of %d lease enqueue(s) record no head: the enqueue row carries `heads` or `head` only when the queue writer records it)."
+        % (same_head, headless, enqueued)
+    )
+    sink.numbers["enqueues_at_same_head"] = same_head
     sink.out("Leases with no landed event after their last enqueue (%d):" % len(open_ids))
     sink.out(
-        "| Lease | First enqueue | Enqueued | Deferred | Landed | Last landed | Last deferral reason |"
+        "| Lease | First enqueue | Enqueued | Same head | Deferred | Landed | Last landed | Last deferral reason |"
     )
-    sink.out("|---|---|---|---|---|---|---|")
+    sink.out("|---|---|---|---|---|---|---|---|")
     for lid, d in sorted(open_ids.items(), key=lambda kv: kv[1]["first"]):
         sink.out(
-            "| %s | %s | %d | %d | %d | %s | %s |"
+            "| %s | %s | %d | %d | %d | %d | %s | %s |"
             % (
                 lid,
                 d["first"],
                 d["enq"],
+                d["same"],
                 d["def"],
                 d["landed"],
                 d["last_landed"] or "-",
@@ -2062,11 +2124,33 @@ def slice_receipts(sink: Sink, trees, now: datetime.datetime) -> None:
         first = False
 
 
+def _run_head(rows: list[dict], mtime: float, receipt: tuple[float, str] | None) -> str:
+    """The 12-character tree head a ci:quick run started on: the `head` its run-start (or run-end) event names, else the head of the tree's latest receipt when that receipt was finished within RECEIPT_MATCH_S of the stream's last write (the receipt does not name its run), else `?`."""
+    for e in rows:
+        if e.get("ev") in ("run-start", "run-end") and isinstance(e.get("head"), str) and e["head"]:
+            return e["head"][:12]
+    if receipt and abs(receipt[0] - mtime) <= RECEIPT_MATCH_S:
+        return receipt[1][:12]
+    return "?"
+
+
+def _receipt_head(tree) -> tuple[float, str] | None:
+    """(finishedAt epoch, head) of a tree's latest pre-push receipt, or None when it does not read."""
+    try:
+        r = json.loads((pathlib.Path(tree) / RECEIPT_REL).read_text(encoding="utf-8"))
+        at = _iso(str(r.get("finishedAt") or ""))
+        head = r.get("head")
+    except (OSError, ValueError, AttributeError):
+        return None
+    return (at.timestamp(), head) if at and isinstance(head, str) and head else None
+
+
 def slice_ci_quick_runs(sink: Sink, trees, now: datetime.datetime, newest: int = 5) -> None:
     """The newest `newest` ci:quick event streams per tree (`.ci/cache/ci-quick-events/*.jsonl`): run id, age, and the run-end line's exit, receipt, red count and reason, or the last event when no run-end was written."""
-    sink.out("| Tree | Run | Age | Exit | Receipt | Reds | Why |")
-    sink.out("|---|---|---|---|---|---|---|")
+    sink.out("| Tree | Run | Head | Age | Exit | Receipt | Reds | Why |")
+    sink.out("|---|---|---|---|---|---|---|---|")
     first = True
+    receipt_of = {str(t): _receipt_head(t) for t in trees}
     for tree in trees:
         folder = pathlib.Path(tree) / CIQ_EVENTS_REL
         try:
@@ -2079,18 +2163,20 @@ def slice_ci_quick_runs(sink: Sink, trees, now: datetime.datetime, newest: int =
             rows, _bad = _read_jsonl(sink, p)
             end = next((e for e in reversed(rows) if e.get("ev") == "run-end"), None)
             age = fmt_age((now.timestamp() - p.stat().st_mtime) / 60.0)
+            head = _run_head(rows, p.stat().st_mtime, receipt_of.get(str(tree)))
             if end is None:
                 last = rows[-1].get("ev", "?") if rows else "none"
                 sink.out(
-                    "| %s | %s | %s | | | | no run-end (killed or still running), last event %s |"
-                    % (tree, p.stem, age, last)
+                    "| %s | %s | %s | %s | | | | no run-end (killed or still running), last event %s |"
+                    % (tree, p.stem, head, age, last)
                 )
                 continue
             sink.out(
-                "| %s | %s | %s | %s | %s | %d | %s |"
+                "| %s | %s | %s | %s | %s | %s | %d | %s |"
                 % (
                     tree,
                     p.stem,
+                    head,
                     age,
                     "?" if end.get("exit") is None else end["exit"],
                     end.get("receipt") or "?",
@@ -2209,6 +2295,75 @@ def slice_ledgers(sink: Sink, folder: pathlib.Path, now: datetime.datetime) -> N
             "| %s | %d | %d | %s |" % (name, size, lines, fmt_age((now.timestamp() - mtime) / 60.0))
         )
     sink.numbers["ledgers_quiet_24h"] = sum(now.timestamp() - r[0] > DAY_S for r in rows)
+
+
+def _counts(c: collections.Counter) -> str:
+    return " ".join("%s:%d" % kv for kv in sorted(c.items())) or "-"
+
+
+def slice_effort_outcomes(
+    sink: Sink, outcomes: pathlib.Path, proposals: pathlib.Path, now: datetime.datetime
+) -> None:
+    """Per key of the effort-outcomes ledger: its rows over 24 h and 7 d, split by outcome and (7 d) by level, beside the newest row of the effort-proposals ledger that names the key (its kind, stamp and reason or direction)."""
+    day, week = _cut_iso(now, 1), _cut_iso(now, 7)
+    try:
+        rows, _bad = _read_jsonl(sink, outcomes)
+    except OSError as exc:
+        sink.out("%s does not read: %s" % (outcomes, exc))
+        return
+    per: dict[str, dict] = {}
+    for e in rows:
+        at, key = _event_at(e), e.get("key")
+        if not key or at < week:
+            continue
+        d = per.setdefault(
+            str(key),
+            {"d": collections.Counter(), "w": collections.Counter(), "lv": collections.Counter()},
+        )
+        out, lvl = str(e.get("outcome") or "?"), str(e.get("level") or "?")
+        d["w"][out] += 1
+        d["lv"][lvl] += 1
+        if at >= day:
+            d["d"][out] += 1
+    newest: dict[str, dict] = {}
+    try:
+        prop, _bad2 = _read_jsonl(sink, proposals)
+    except OSError as exc:
+        prop = []
+        sink.out("%s does not read: %s" % (proposals, exc))
+    for e in prop:
+        k = e.get("key")
+        if k and (str(k) not in newest or _event_at(e) >= _event_at(newest[str(k)])):
+            newest[str(k)] = e
+    sink.out("| Key | 24 h | 7 d | Outcomes 24 h | Outcomes 7 d | Newest tuner row | Levels 7 d |")
+    sink.out("|---|---|---|---|---|---|---|")
+    for key, d in sorted(per.items(), key=lambda kv: (-sum(kv[1]["w"].values()), kv[0])):
+        sink.check()
+        t = newest.get(key)
+        tuner = (
+            "%s %s (%s)"
+            % (
+                t.get("kind"),
+                _event_at(t),
+                cell(str(t.get("reason") or t.get("direction") or "-"), 60),
+            )
+            if t
+            else "none"
+        )
+        sink.out(
+            "| %s | %d | %d | %s | %s | %s | %s |"
+            % (
+                key,
+                sum(d["d"].values()),
+                sum(d["w"].values()),
+                _counts(d["d"]),
+                _counts(d["w"]),
+                tuner,
+                _counts(d["lv"]),
+            )
+        )
+    sink.numbers["effort_keys"] = len(per)
+    sink.numbers["effort_outcomes_24h"] = sum(sum(d["d"].values()) for d in per.values())
 
 
 def slice_command_text(
@@ -2436,6 +2591,13 @@ def slice_specs(
         ("unpushed", lambda s: slice_unpushed(s, main, now), 20.0),
         ("rounds-vs-landings", lambda s: slice_rounds_vs_landings(s, ROUNDS, qlog, now), 10.0),
         ("ledgers", lambda s: slice_ledgers(s, LEDGERS, now), 10.0),
+        (
+            "effort-outcomes",
+            lambda s: slice_effort_outcomes(
+                s, LEDGERS / EFFORT_OUTCOMES_REL, LEDGERS / EFFORT_PROPOSALS_REL, now
+            ),
+            15.0,
+        ),
         ("command-text", lambda s: slice_command_text(s, COMMAND, ROOT, now), 10.0),
         ("question-bank", lambda s: slice_question_bank(s, BANK), 5.0),
     ]
@@ -2452,7 +2614,7 @@ def gather_numbers(me: str = "") -> dict:
 
 
 def gather_table_numbers(me: str) -> dict:
-    """The table sections' numbers (startable_boxes_held, stuck_items, stuck_leases, expired_land_leases, boxes_done), read now for `--mark-run`: the section printers run with their output discarded, so the numbers are the ones a printed run shows. A table that cannot be read, or that prints no progress rows, leaves its numbers out."""
+    """The table sections' numbers (startable_boxes_held, stuck_items, stuck_leases, expired_land_leases, holds_starving, holds_releasable, boxes_done), read now for `--mark-run`: the section printers run with their output discarded, so the numbers are the ones a printed run shows. A table that cannot be read, or that prints no progress rows, leaves its numbers out."""
     TABLE_NUMBERS.clear()
     now = datetime.datetime.now(datetime.UTC)
     items, ierr = load_items()
@@ -2463,6 +2625,7 @@ def gather_table_numbers(me: str) -> dict:
             print_live_targets(me, survey_path, text, items, now)
             print_stuck(me, items, q.get("state", {}) if q else {})
             print_expired_land(me, items, now)
+            print_holds(me, items, now, q.get("state", {}) if q else {}, [])
     prog, perr = progress()
     if not perr and prog:
         TABLE_NUMBERS["boxes_done"] = sum(int(r["done"]) for r in prog)
