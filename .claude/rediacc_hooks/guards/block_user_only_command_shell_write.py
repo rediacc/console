@@ -108,7 +108,7 @@ def _is_list(word, prefix="", base=None):
 _PATH_MAX = shellscan.PATH_MAX
 
 
-_base = shellscan.run_base
+_base, _redirects = shellscan.run_base, shellscan.analysis_redirects
 
 
 def _on_disk(word, base):
@@ -174,12 +174,9 @@ def _code_writes_through_disk(code, base, program=None):
     )
 
 
-_operands = shellscan.plain_operands
-
-
 def _run_operands(run, argv):
-    """`_operands`, with a `find -exec` run's `{}` read as the starting points of the find that launched it (`shellscan.find_starts`)."""
-    return shellscan.find_starts(run, _operands(argv))
+    """`shellscan.plain_operands`, with a `find -exec` run's `{}` read as the starting points of the find that launched it (`shellscan.find_starts`)."""
+    return shellscan.find_starts(run, shellscan.plain_operands(argv))
 
 
 def _lands(source, dest, into):
@@ -243,9 +240,6 @@ def _listed(target_abs):
         return None
     rel, exceptions = model_invocation.exceptions_for(target_abs)
     return (rel, exceptions) if rel in exceptions.entries else None
-
-
-_redirects = shellscan.analysis_redirects
 
 
 # The `shellscan.write_records` readings that write the exception list through a word of the run: a redirect, a `tee`, a `truncate`, an in-place `sed -i`/`perl -i` (their own option parse, review 3f53e99e.2) and `dd of=` (the output key of `dd`, the one "option" record this guard takes).

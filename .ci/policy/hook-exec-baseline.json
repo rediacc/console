@@ -130,6 +130,7 @@
         "block_idle_with_ready_work": 73,
         "block_inline_python": 168,
         "block_inline_workflow_run": 128,
+        "block_isolated_resume": 132,
         "block_issue_create": 264,
         "block_land_scripts": 99,
         "block_landing_one_way": 334,
@@ -164,7 +165,7 @@
         "block_second_branch": 204,
         "block_second_open_pr": 541,
         "block_self_matching_pgrep": 266,
-        "block_settled_questions": 582,
+        "block_settled_questions": 572,
         "block_shape_lessons": 91,
         "block_short_wake_timeout": 240,
         "block_ssh_docker": 66,
@@ -173,7 +174,7 @@
         "block_suppressions": 231,
         "block_suppressions_shell_write": 319,
         "block_unasked_release": 1188,
-        "block_uncapped_heavy_run": 149,
+        "block_uncapped_heavy_run": 112,
         "block_unlinked_commit_author": 446,
         "block_unproven_bulk_transform": 1072,
         "block_unpushed_submodule_pin": 214,
@@ -191,8 +192,7 @@
         "warn_staged_shape_duplication": 439,
         "warn_stale_index": 101,
         "warn_submodule_deletions": 110,
-        "warn_writer_brief": 235,
-        "block_isolated_resume": 132
+        "warn_writer_brief": 235
       }
     },
     "guardTestSeconds": {

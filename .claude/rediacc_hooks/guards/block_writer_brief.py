@@ -31,6 +31,7 @@ from typing import Any
 
 from rediacc_hooks import hookio, syspath
 from rediacc_hooks.guards import tables
+from rediacc_hooks.lib.survey_rows import PLAN_NAME_RE, SIG_RE, cell_globs, section_row, table_row
 
 CHAIN = "pre-agent"
 OWN_SUITE = True
@@ -81,12 +82,6 @@ FIXES_REVIEW_RE = re.compile(r"\bFixes-Review:[ \t]*`?#?([0-9a-f]{8}(?:\.\d+)?)\
 SUPERSEDES_RE = re.compile(r"(?<![\w-])Supersedes-Lease:[ \t]*`?([A-Za-z0-9][A-Za-z0-9_.-]*)")
 WORKS_IN_RE = re.compile(r"(?<![\w-])Works-In-Lease:[ \t]*`?([A-Za-z0-9][A-Za-z0-9_.-]*)")
 DEPENDS_RE = re.compile(r"(?<![\w-])Depends-On-Lease:[ \t]*`?([A-Za-z0-9][A-Za-z0-9_.-]*)")
-PLAN_NAME_RE = re.compile(r"PLAN-[A-Za-z0-9._-]+\.md")
-SIG_RE = re.compile(r"`([0-9a-f]{8})`")
-# A path-shaped word of a survey's Owns cell: it has a slash, or a dotted file name.
-CELL_PATH_RE = re.compile(
-    r"[A-Za-z0-9_.@*{}\[\]-]+(?:/[A-Za-z0-9_.@*{}\[\]-]+)+/?|[A-Za-z0-9_@*-][A-Za-z0-9_.@*-]*\.[A-Za-z0-9]+"
-)
 PLACEHOLDER_RE = re.compile(r"^`?<[^>]*>`?$")
 
 TEMPLATE = {
@@ -153,57 +148,6 @@ def follow_texts(root, text):
     return out
 
 
-def _cells(line):
-    return [c.strip() for c in line.strip().strip("|").split("|")]
-
-
-def _table_row(lines, n):
-    """{"files", "accept", "plan", "boxes"} of the table row at `lines[n]`, its columns named by the header above it (`| id | plan | boxes (sig8) | unlock | Owns (files) | accept | model |`)."""
-    cells = _cells(lines[n])
-    header = None
-    for k in range(n - 1, -1, -1):
-        if not lines[k].startswith("|"):
-            break
-        if re.match(r"^\|[\s:|-]+\|?\s*$", lines[k]) and k > 0:
-            header = [h.lower() for h in _cells(lines[k - 1])]
-            break
-    names = {"plan": 1, "boxes": 2, "files": 4, "accept": 5}
-    if header:
-        for i, name in enumerate(header):
-            if "owns" in name or name.startswith("files"):
-                names["files"] = i
-            elif name.startswith("accept"):
-                names["accept"] = i
-            elif name.startswith("plan"):
-                names["plan"] = i
-            elif "box" in name:
-                names["boxes"] = i
-    return {key: cells[i] if i < len(cells) else "" for key, i in names.items()}
-
-
-def _section_row(lines, n):
-    """The same keys from a `### CL-<id> (PLAN-x.md)` section: its `- Owns:` line, its `accept:` lines, its box sigs."""
-    plan = " ".join(PLAN_NAME_RE.findall(lines[n]))
-    files, accept, boxes = "", "", []
-    for line in lines[n + 1 :]:
-        if line.startswith("#"):
-            break
-        m = re.match(r"^\s*-\s*Owns:\s*(.*)$", line)
-        if m:
-            files = m.group(1)
-        m = re.match(r"^\s*-\s*accept:\s*(.*)$", line, re.IGNORECASE)
-        if m and not accept:
-            accept = m.group(1)
-        if re.match(r"^\s*-\s*box\b", line):
-            boxes.extend(SIG_RE.findall(line))
-    return {
-        "files": files,
-        "accept": accept,
-        "plan": plan,
-        "boxes": " ".join("`%s`" % s for s in boxes),
-    }
-
-
 def cluster_rows(root, texts):
     """({cl id: (survey path, row)}, [cl ids no named survey holds], [survey paths searched]). The ids are the ones the prompt and its Follow files name; the surveys are the `.md` files they name by path."""
     ids = []
@@ -230,17 +174,11 @@ def cluster_rows(root, texts):
                 if cl in found:
                     continue
                 if re.match(r"^\|\s*%s\s*\|" % re.escape(cl), line):
-                    found[cl] = (survey, _table_row(lines, n))
+                    found[cl] = (survey, table_row(lines, n))
                 elif re.match(r"^###\s+%s(?![A-Za-z0-9_-])" % re.escape(cl), line):
-                    found[cl] = (survey, _section_row(lines, n))
+                    found[cl] = (survey, section_row(lines, n))
     missing = [cl for cl in ids if cl not in found]
     return found, missing, surveys
-
-
-def cell_globs(cell):
-    """The path-shaped words of a survey Owns cell, its parenthesised notes dropped."""
-    cell = re.sub(r"\([^)]*\)", " ", cell or "").replace("`", " ")
-    return [m.rstrip(".,;:") for m in CELL_PATH_RE.findall(cell) if m.rstrip(".,;:")]
 
 
 def _accept_of(texts):

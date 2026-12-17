@@ -116,12 +116,9 @@ def _disk_counts(engine, path, language):
         return engine.count_markers("", language)
 
 
-_operands = shellscan.plain_operands
-
-
 def _run_operands(run, argv):
-    """`_operands`, with a `find -exec` run's `{}` read as what the find names (#503f0ba8): `find . -name '*.py' -exec sed -i ... {} +` edits the `*.py` files, so the find's own words (`run.feed`) stand in for `{}`. Every word counts, which over-reads, never under-reads, the files touched."""
-    ops = _operands(argv)
+    """`shellscan.plain_operands`, with a `find -exec` run's `{}` read as what the find names (#503f0ba8): `find . -name '*.py' -exec sed -i ... {} +` edits the `*.py` files, so the find's own words (`run.feed`) stand in for `{}`. Every word counts, which over-reads, never under-reads, the files touched."""
+    ops = shellscan.plain_operands(argv)
     if (
         run.launch is not None
         and run.launch.launcher == "find"
