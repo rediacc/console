@@ -2571,8 +2571,7 @@
           "yes": "Oui",
           "no": "Non",
           "startup": "Fondée il y a moins de 5 ans et 5 M USD levés au maximum ? 50 % de réduction pendant 24 mois.",
-          "apply": "Postuler",
-          "confirmed": "Votre réponse est confirmée lors de l'inscription."
+          "apply": "Postuler"
         },
         "why": {
           "cheaper": "{{plan}} conviendrait si {{conditions}}.",

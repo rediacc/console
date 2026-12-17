@@ -2577,8 +2577,7 @@
           "yes": "Sì",
           "no": "No",
           "startup": "Fondata da meno di 5 anni e con al massimo 5M USD raccolti? 50% di sconto per 24 mesi.",
-          "apply": "Fai domanda",
-          "confirmed": "La tua risposta viene confermata al momento della registrazione."
+          "apply": "Fai domanda"
         },
         "why": {
           "cheaper": "{{plan}} andrebbe bene se {{conditions}}.",

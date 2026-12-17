@@ -58,9 +58,9 @@
         },
         {
           "version": "2026-12-17",
-          "effective": "2027-01-02",
-          "material": false,
-          "sha256": "62b91ee58b442189ddd9e15fb17a04ec4c1357b2f19bfbe3dba09febf8b0b866"
+          "effective": "2027-01-16",
+          "material": true,
+          "sha256": "a5b128385b1ba45f5e2202fdbd73a006b5f11867e0759cecc947a76cb1e41249"
         }
       ]
     },
@@ -109,6 +109,12 @@
           "effective": "2027-01-03",
           "material": false,
           "sha256": "9e20eafbc4de97e94f992da7e6ef10b303ddd42f5cebb139dd4f29a9981ce4c9"
+        },
+        {
+          "version": "2026-12-17",
+          "effective": "2027-01-03",
+          "material": false,
+          "sha256": "9c3e1e6060fd8b144471ece8580f31404ce401e0ada61c7985ce76c52a1b3f7a"
         }
       ]
     },

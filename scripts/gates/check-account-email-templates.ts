@@ -54,6 +54,8 @@ const TEMPLATE_FILES = [
   'org-security-2fa-reminder.ts',
   // Added 2026-12-05 (PLAN-org-security-levels D10): the posture drift alert, on disk since its plan and never listed.
   'org-security-drift.ts',
+  // Added 2026-12-17 (operator decision 2026-12-17): the monthly value statement of the Free plan and free Professional.
+  'statement.ts',
 ];
 
 /** The CLDR plural categories `Intl.PluralRules` can select. */

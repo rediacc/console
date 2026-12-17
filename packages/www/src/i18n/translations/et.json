@@ -2562,8 +2562,7 @@
           "yes": "Jah",
           "no": "Ei",
           "startup": "Asutatud vähem kui 5 aastat tagasi ja kaasatud kuni 5M USD? 50% soodustust 24 kuuks.",
-          "apply": "Taotle",
-          "confirmed": "Vastus kinnitatakse registreerumisel."
+          "apply": "Taotle"
         },
         "why": {
           "cheaper": "{{plan}} sobiks, kui {{conditions}}.",

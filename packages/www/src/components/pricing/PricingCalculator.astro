@@ -33,6 +33,7 @@ import { ACCOUNT_PATH } from '../../config/constants';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
 import { freeProfessionalApplyHref } from './free-professional-apply';
+import { formattersFor, renderCell, type RowId } from './plan-table';
 
 interface Props {
   lang: Language;
@@ -101,6 +102,25 @@ const FREE_PRO_FIT = {
   licences: FREE_PROFESSIONAL_MACHINES_AT_ONCE,
 };
 
+/**
+ * The Enterprise limits in the result card read as the plan table reads them (operator decision 2026-12-17): no
+ * limit on users, repositories and CPUs, and each figure a quote may raise as "Set in your quote (default <value>)".
+ */
+const tableText = (key: string, params?: Record<string, string | number>) => t(key, params);
+const ENTERPRISE_LIMIT_ROWS: Record<string, RowId> = {
+  maxUsers: 'users',
+  maxRepositories: 'repositories',
+  maxRepositorySizeGb: 'repoSize',
+  maxCpusPerMachine: 'cpus',
+  maxRepoLicenseIssuancesPerMonth: 'setups',
+};
+const enterpriseLimits = Object.fromEntries(
+  Object.entries(ENTERPRISE_LIMIT_ROWS).map(([key, row]) => [
+    key,
+    renderCell(row, 'enterprise', tableText, formattersFor(lang)).text,
+  ])
+);
+
 const labels = {
   bands: BANDS,
   freeProFit: FREE_PRO_FIT,
@@ -112,7 +132,7 @@ const labels = {
   fairUse: t(`${ns}.limits.fairUse`),
   perLicense: t(`${ns}.limits.perLicense`),
   sizeUpTo: t(`${ns}.limits.sizeUpTo`),
-  sizeQuoted: t(`${ns}.limits.sizeQuoted`),
+  enterpriseLimits,
   terms: Object.fromEntries(terms.map((term) => [term, t(`${ns}.terms.${term}`)])),
   termSave: t(`${ns}.termSave`),
   estimate: t(`${ns}.result.estimate`),
@@ -296,7 +316,7 @@ const captchaKey = ciMode ? '' : siteKey;
               <button type="button" class="pc-chip" data-pc-revenue-answer="yes" aria-pressed="false">{t(`${ns}.eligibility.yes`)}</button>
               <button type="button" class="pc-chip" data-pc-revenue-answer="no" aria-pressed="false">{t(`${ns}.eligibility.no`)}</button>
             </div>
-            <p class="pc-tip" id="pc-revenue-note">{t(`${ns}.eligibility.confirmed`)}</p>
+            <p class="pc-tip" id="pc-revenue-note">{t(`${ns}.eligibility.review`)}</p>
           </div>
           <div class="pc-price-row">
             <p class="pc-price" data-pc-price></p>
@@ -396,7 +416,7 @@ const captchaKey = ciMode ? '' : siteKey;
     fairUse: string;
     perLicense: string;
     sizeUpTo: string;
-    sizeQuoted: string;
+    enterpriseLimits: Dict;
     terms: Dict;
     termSave: string;
     estimate: string;
@@ -693,8 +713,11 @@ const captchaKey = ciMode ? '' : siteKey;
     const PER_LICENSE_TIERS = new Set(['PROFESSIONAL', 'BUSINESS']);
     function limitValue(resolution: Resolution, key: string): string {
       const value = resolution.limits[key];
+      // Enterprise reads the plan table's words: no limit, or a default the quote may raise.
+      if (resolution.tier === 'ENTERPRISE' && labels.enterpriseLimits[key]) {
+        return labels.enterpriseLimits[key];
+      }
       if (key === 'maxRepositorySizeGb') {
-        if (resolution.tier === 'ENTERPRISE') return labels.sizeQuoted;
         return fill(labels.sizeUpTo, { gb: count.format(Number(value ?? 0)) });
       }
       if (key === 'maxRepoLicenseIssuancesPerMonth' && value === null && resolution.fairUse) {

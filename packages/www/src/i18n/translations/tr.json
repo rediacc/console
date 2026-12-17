@@ -2555,8 +2555,7 @@
           "yes": "Evet",
           "no": "Hayır",
           "startup": "5 yıldan kısa süre önce mi kuruldunuz ve en fazla 5 milyon USD yatırım mı aldınız? 24 ay boyunca %50 indirim.",
-          "apply": "Başvurun",
-          "confirmed": "Yanıtınız kayıt sırasında doğrulanır."
+          "apply": "Başvurun"
         },
         "why": {
           "cheaper": "{{plan}} şu koşulla yeterli olurdu: {{conditions}}.",

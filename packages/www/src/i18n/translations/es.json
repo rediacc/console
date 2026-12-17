@@ -2569,8 +2569,7 @@
           "yes": "Sí",
           "no": "No",
           "startup": "¿Fundada hace menos de 5 años y con 5 M USD o menos captados? 50 % de descuento durante 24 meses.",
-          "apply": "Solicítalo",
-          "confirmed": "Tu respuesta se confirma al registrarte."
+          "apply": "Solicítalo"
         },
         "why": {
           "cheaper": "{{plan}} te bastaría si {{conditions}}.",

@@ -16,6 +16,7 @@ import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table'
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
 import AccountLink from '../AccountLink.astro';
+import { freeProfessionalApplyHref } from './free-professional-apply';
 import { buildPlans } from '../pricing-plans';
 import PlanCell from './PlanCell.astro';
 import RowLabel from './RowLabel.astro';
@@ -234,9 +235,14 @@ const DEFAULT_B: ColumnId = 'professional';
                   trackDest={id}
                 />
               ) : id === 'professionalFree' ? (
-                <a href="#pc-eligibility" class="btn btn-primary pt-cta" {...track} data-track-dest={id}>
-                  {t(`${T}.qualify.cta`)}
-                </a>
+                <AccountLink
+                  href={freeProfessionalApplyHref()}
+                  label={t(`${T}.cta.apply`)}
+                  className="btn btn-primary pt-cta"
+                  trackEvent="cta_click"
+                  trackLabel="pricing-table"
+                  trackDest={id}
+                />
               ) : id === 'enterprise' ? (
                 <a href="#quote" class="btn btn-secondary pt-cta" {...track} data-track-dest={id}>
                   {t('pages.pricing.ui.cta.enterprise.primary')}

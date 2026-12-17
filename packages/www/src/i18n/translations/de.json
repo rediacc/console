@@ -2573,8 +2573,7 @@
           "yes": "Ja",
           "no": "Nein",
           "startup": "Vor weniger als 5 Jahren gegründet und höchstens 5 Mio. USD eingeworben? 50 % Rabatt für 24 Monate.",
-          "apply": "Bewerben",
-          "confirmed": "Ihre Angabe wird bei der Registrierung bestätigt."
+          "apply": "Bewerben"
         },
         "why": {
           "cheaper": "{{plan}} würde passen, wenn {{conditions}}.",

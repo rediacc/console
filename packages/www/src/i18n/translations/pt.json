@@ -2572,8 +2572,7 @@
           "yes": "Sim",
           "no": "Não",
           "startup": "Fundada há menos de 5 anos e angariou 5 M USD ou menos? 50% de desconto durante 24 meses.",
-          "apply": "Candidatar-se",
-          "confirmed": "A sua resposta é confirmada no registo."
+          "apply": "Candidatar-se"
         },
         "why": {
           "cheaper": "O {{plan}} serviria se {{conditions}}.",

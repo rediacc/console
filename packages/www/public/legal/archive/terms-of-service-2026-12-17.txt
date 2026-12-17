@@ -1,5 +1,5 @@
 Terms of Service
-Effective Date: January 2, 2027
+Effective Date: January 16, 2027
 
 1. Definitions
 
@@ -87,7 +87,7 @@ Where every activation is in use, Rediacc may refuse to activate an additional M
 
 An "Eligible Organization" is an individual, a non-commercial project, an educational institution, an open-source project, or an organization that is not a government body and that, together with its affiliates, has fewer than fifty (50) staff (full-time equivalent, contractors included) and less than USD 500,000 of revenue plus outside funding raised in the last twelve (12) months.
 
-Eligibility is self-attested in the account portal. Professional is activated as soon as the attestation is submitted and stays at no charge while the Customer remains an Eligible Organization. The attestation is renewed every twelve (12) months and is updated when the Customer stops being eligible. One free Professional Subscription is available per organization and its affiliates. When an attestation lapses or is revoked, the Account returns to the Free plan, and running Repositories keep working.
+Eligibility is applied for and attested in the account portal. Rediacc reviews each application and answers within twenty-four (24) hours, and an application that Rediacc has not decided within that time is accepted. Acceptance, whether by decision or by the passing of that time, does not confirm that the Customer is an Eligible Organization. Professional stays at no charge while the Customer remains an Eligible Organization. The attestation is renewed every twelve (12) months through a new application. When the Customer stops being an Eligible Organization, the Customer notifies Rediacc at sales@rediacc.com <mailto:sales@rediacc.com> and moves to a paid plan. One free Professional Subscription is available per organization and its affiliates. When an attestation lapses or is revoked, the Account returns to the Free plan, and running Repositories keep working.
 
 Rediacc may audit the attestation of an organization at most once in any twelve (12) months, on fifteen (15) days' written notice, by asking for reasonable documents that support it. The organization may respond before Rediacc records a finding. This Section does not shift to the Customer any burden of proof that the law places on Rediacc.
 
