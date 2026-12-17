@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-16T20:23:35.612Z",
+  "generatedAt": "2026-12-17T02:21:49.147Z",
   "legs": [
     {
       "index": 1,
@@ -940,6 +940,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_epic_render.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_judge_receipt_inflight.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_judge_staffing.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_land_holder_landed.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_message_catalogue.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_messaging_removed.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_named_reads_cli.py",
@@ -1314,6 +1315,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_guard_chained_state.py",
         "pytest:.claude/rediacc_hooks/tests/test_guards_differential.py",
         "pytest:.claude/rediacc_hooks/tests/test_harness_file_targets.py",
+        "pytest:.claude/rediacc_hooks/tests/test_hookio_unrun_preamble.py",
         "pytest:.claude/rediacc_hooks/tests/test_landing.py",
         "pytest:.claude/rediacc_hooks/tests/test_plan_gate_ceiling.py",
         "pytest:.claude/rediacc_hooks/tests/test_post_bash_commit_landed.py",
