@@ -239,6 +239,7 @@ def test_company_steps_drop_account_secrets_and_name_the_company(tmp_path: pathl
         "preview-stage",
         "account-deploy",
         "account-smoke",
+        "executor-stage",
         "proxy-deploy",
         "proxy-smoke",
         "executor-enable",
@@ -1270,3 +1271,20 @@ def test_company_outside_its_window_exits_1_naming_the_window(
     assert rc == 1, err
     assert r.kids.deployed() == []
     assert "company c00000002 is outside its upgrade window" in err
+
+
+def test_the_company_rows_stage_the_executor_artifacts_before_the_proxy_deploy() -> None:
+    """Live 2026-12-17: `rings_run --bench --resume` passed the account steps, then the proxy image build stopped on `workers/proxy/stage/ has no manifest.json`, because no company row staged the version's executor artifacts into the directory the Dockerfile binds."""
+    row = rings_run.CompanyRow("c00000001", "acme0001", "eu", 3, 3, True, None, (), False)
+    steps = rings_run.company_steps(target(row), ring="small", release_id="v1", previous="")
+    ids = [s.id for s in steps]
+    assert "executor-stage" in ids, ids
+    assert ids.index("executor-stage") < ids.index("proxy-deploy")
+    stage = next(s for s in steps if s.id == "executor-stage")
+    argv = list(stage.argv)
+    assert "rediacc_ci.deploy.executor_artifacts" in argv
+    assert argv[argv.index("rediacc_ci.deploy.executor_artifacts") + 1] == "fetch"
+    assert argv[argv.index("--version") + 1] == "{version}"
+    assert argv[argv.index("--dest") + 1] == "workers/proxy/stage/"
+    assert stage.cwd == "root"
+    assert "acme" not in stage.id

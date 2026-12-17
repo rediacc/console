@@ -9,7 +9,7 @@ STATELESS PER INVOCATION. Every run reads the whole picture again from each regi
 
 MACHINE SAMPLING. Before deciding, each company's own database (`account-<name>`) answers `COUNT(DISTINCT machine_id)` over `subscription_activations`, and `rings.high_water` keeps the larger of that and the stored mark, written back to the `ring` row. A sample that fails falls back to the stored mark; a company that was never sampled and cannot be sampled refuses the run, because a ring read from nothing could deploy a large company first.
 
-ONE `Run` PER COMPANY. `Run.execute` rolls back every armed target of a run when one step fails (.ci/rediacc_ci/release/local.py `Run.execute`), so each company gets its own `Run` over its own `Step` rows, built from the company's validated `CompanyTarget`: `account-portal` (the shared row's keyed portal build, so `deploy_account` never meets a keyless dist), `record-before`, `preview-stage`, `account-deploy`, `account-smoke`, `proxy-deploy`, `proxy-smoke`, `executor-enable`, then `rollback` on a failure and `record-after` always, both armed by `record-before`. The company rows drop `account-secrets`: a company's secrets are pushed by its own required list (box D2), never the shared pusher. `record-after` writes the record to the region's control database (`--sink control`), never the releases bucket, which sits behind a public origin. The first attempt of a version is rollout key `v<V>`; a later attempt of the same company is `v<V>+a<n>`, because a rollout key is written once.
+ONE `Run` PER COMPANY. `Run.execute` rolls back every armed target of a run when one step fails (.ci/rediacc_ci/release/local.py `Run.execute`), so each company gets its own `Run` over its own `Step` rows, built from the company's validated `CompanyTarget`: `account-portal` (the shared row's keyed portal build, so `deploy_account` never meets a keyless dist), `record-before`, `preview-stage`, `account-deploy`, `account-smoke`, `executor-stage` (the version's executor artifacts fetched into `workers/proxy/stage/`), `proxy-deploy`, `proxy-smoke`, `executor-enable`, then `rollback` on a failure and `record-after` always, both armed by `record-before`. The company rows drop `account-secrets`: a company's secrets are pushed by its own required list (box D2), never the shared pusher. `record-after` writes the record to the region's control database (`--sink control`), never the releases bucket, which sits behind a public origin. The first attempt of a version is rollout key `v<V>`; a later attempt of the same company is `v<V>+a<n>`, because a rollout key is written once.
 
 A FAILURE LATCHES A STOP. A company whose run exits non-zero gets a `failed` rollout row from the runner too (key `v<V>+f<n>`), whatever `record-after` managed, and the run stops naming it. Nothing deploys again until `--resume V --company <id>` names that version and company. A re-smoke that fails latches the same way on the company that failed it.
 
@@ -396,6 +396,20 @@ def company_steps(
             ),
             profiles=(ACCOUNT_PROFILE,),
             rc_as="smoke_rc",
+        ),
+        # The proxy image build binds `workers/proxy/stage/` of the console tree (workers/proxy/Dockerfile), and a company's proxy config sits elsewhere, so the version's executor artifacts are fetched there before the deploy (live 2026-12-17: "has no manifest.json"). `record-after --manifest` reads the same directory.
+        step(
+            "executor-stage",
+            (
+                *PY,
+                "rediacc_ci.deploy.executor_artifacts",
+                "fetch",
+                "--version",
+                "{version}",
+                "--dest",
+                "workers/proxy/stage/",
+            ),
+            profiles=(proxy,),
         ),
         step(
             "proxy-deploy",
