@@ -336,3 +336,33 @@ def test_a_delete_that_raises_is_counted_once_masked_and_keeps_the_row(tree, cap
 def test_the_verb_without_credentials_cannot_start(monkeypatch):
     monkeypatch.delenv("CLOUDFLARE_API_TOKEN", raising=False)
     assert inv.main(["reap"]) == 2
+
+
+def test_an_expired_lab_database_a_company_config_still_names_is_refused(tree, capsys):
+    # The company configs (workers/*/enterprise.<name>.toml) are not wrangler*.toml, so the carrying set alone never saw them.
+    (tree / "workers" / "account" / "enterprise.proof-ring-canary.toml").write_text(
+        'name = "account-proof-ring-canary"\n'
+        '[[d1_databases]]\nbinding = "DB"\ndatabase_name = "account-proof-ring-canary"\n'
+        'database_id = "b5c2ac8d-33ce-477a-a011-cc579fc3c3db"\n',
+        encoding="utf-8",
+    )
+    register("account-proof-ring-canary", kind="d1", cls="lab")
+    client = FakeClient(scripts=["account-test"], d1=["account-proof-ring-canary"])
+    assert run(tree, client, write=True) == 1
+    out = capsys.readouterr()
+    assert "a registered company config still names this" in out.out
+    assert "nothing is deleted" in out.err
+    assert client.deletes == []
+    assert names() == {"account-proof-ring-canary"}
+
+
+def test_a_company_config_naming_only_the_database_id_still_refuses(tree, capsys):
+    (tree / "workers" / "account" / "enterprise.proof-x.toml").write_text(
+        '[[d1_databases]]\nbinding = "DB"\ndatabase_id = "uuid-account-proof-x"\n',
+        encoding="utf-8",
+    )
+    register("account-proof-x", kind="d1", cls="lab")
+    client = FakeClient(scripts=["account-test"], d1=["account-proof-x"])
+    assert run(tree, client, write=True) == 1
+    assert "a registered company config still names this" in capsys.readouterr().out
+    assert client.deletes == []

@@ -1204,6 +1204,23 @@ def _holders(row: Row, found: dict[str, Any], bound: dict) -> set[tuple[str, str
     return holders
 
 
+COMPANY_CONFIG_GLOB = "workers/*/enterprise.*.toml"
+
+
+def company_config_strings(root: pathlib.Path) -> set[str]:
+    """Every string the registered company configs (`workers/*/enterprise.<name>.toml`, templates excepted) carry: their Worker, D1 and bucket names and the D1 uuids. Those files are gitignored and outside `configured`'s wrangler globs, so the carrying set never saw them."""
+    cfl = _module("cf_leftovers")
+    out: set[str] = set()
+    for path in sorted(root.glob(COMPANY_CONFIG_GLOB)):
+        if ".template." in path.name:
+            continue
+        try:
+            cfl._strings(tomllib.loads(path.read_text(encoding="utf-8")), out)
+        except (tomllib.TOMLDecodeError, OSError) as exc:
+            raise cfl.CfError("%s cannot be read: %s" % (path, exc)) from None
+    return out
+
+
 def plan_reap(
     rows: list[Row],
     inv: Any,
@@ -1217,6 +1234,7 @@ def plan_reap(
     cfl, retire = _module("cf_leftovers"), _module("cf_retire")
     scripts, dbs = cfl.configured(root)
     carried = scripts | dbs | cfl.declared(root)
+    company_named = company_config_strings(root)
     live = live_index(inv)
     bound = inv.bound()
     expired = [r for r in rows if r.name and r.cls in REAP_CLASSES and r.expired(now)]
@@ -1245,6 +1263,10 @@ def plan_reap(
                 "a %s goes with its Worker; register and reap the Worker" % row.kind
             )
         found = live.get((row.kind, row.name))
+        if row.name in company_named or (found is not None and found["oid"] in company_named):
+            item.refusals.append(
+                "a registered company config still names this; remove the company first"
+            )
         if found is not None and step is not None:
             foreign = sorted(
                 text
