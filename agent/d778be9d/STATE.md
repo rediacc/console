@@ -1,20 +1,23 @@
-## SESSION d778be9d 2026-12-16T20:33:30Z
+## SESSION d778be9d 2026-12-17T03:02:06Z
 
-Branch 1121-1, main checkout, draft PR #607 (not built by CI since 2026-11-29). Operator away since 18:01Z.
+Branch 1121-1, main checkout, draft PR #607 (not pushed since 11-29). Operator AFK since 2026-12-16T18:01Z.
 
 ## Next action
-1. Read the full local gate run started 19:16Z (log /tmp/d778-ciquick-1916.log): route each red to the writer whose lease caused it; when green and the land queue is drained, push 1121-1 and refresh lane durations from the first PR run (#75f78414, #4a97708b).
-2. Translation lease d778be9d-1707 (held never) is NOT a duplicate of 5a72de866c/20c9dad6: diff per locale file, land missing keys or record the superseding commits (#c12cdb46).
-3. After the env-registry repair lands (entry 2302): requeue format lease agent-af534107275be8348, then 1715, 1735, 1555, 1629; then staff the high shellscan finding 962a95bf.1 with an opus writer (#d39fe71a).
-4. After lease 1601 lands (entry 2309): start the www dist-lock writer (#895b5d76). After 2295 lands: gc lease 1699 with --superseded-by (#94aba321).
-5. GPU device-grant box: lead runs it with RDC_ACCEPT_TERMS=1 (ruling ASKED:2026-12-16T17:56Z, #231946f8); Gemma: --parallel 1, no prompt reuse in private/ai-lab/engine/compose.yml, redo baseline (#ebcf66ce).
+1. Bench proofs (#d95f377b, #5e3719ba): the r5 cycle (`./run.sh worktree proof cycle --me d778be9d --targets bench --protected-stop-asked ASKED:2026-12-16T08:40Z`) proved 72 of 73 claims; the one BROKEN is the acme company signer binding missing `hosts` (log console-proof/.ci/cache/live-proof/lp-1789d6cd233e.log). Rerun the acme company release (rings_run --resume; keyed portal fix landed 3260736c23), then the proof cycle; tick the three LP-bench boxes (push-decoupling e613a81c, pr-path e7bbd418, cloud-inventory 04a463e2) only on VERIFIED rows. The 08:40Z ruling ages past 24 h at 2026-12-17T08:40Z; writer abe689e503808ac0e makes standing rulings data (#0f6ebf86).
+2. Land queue: watch entries 2312-2352; when a lease defers, route it to its author (the hook names it). Direct-land agent-a7c4364d00564759e when the drainer is idle (detect-wasm gitlink 77 cannot pass a lease floor; #25c223d2).
+3. When the queue drains: full gate run (`npm run ci:quick`), route reds, push 1121-1 if green (#110868d1, #75f78414).
+4. Re-trace the 12 gates (#9ecf53c0) and the lint family (#aef39e9a) after the format lease (entry 2343) lands; it defers on the env-registry red whose fix file env-manifest.json is held by side lease 1566 (operator question #bffaa5ea).
+
+## Delegated
+- abe689e503808ac0e | #0f6ebf86 | .ci/rediacc_ci/ops/bench_production.py, its tests, .ci/config/bench-production.json | bench_production pytest rc0, standing ruling admits an old override for signer-bench-*
 
 ## Big pieces
-- none beyond the land queue (entries 2229-2313) and the gate then push milestone.
+- none beyond the land queue drain and the gate run before the push.
 
 ## Owed ticks
-- PLAN-ciquick-cpu.md#81e84eee tickable-now (W3.3, after the 12 remaining re-traces, #9ecf53c0); #b825470a M4 after the gate run.
-- Live-owed: PLAN-app-chrome.md#44fab1ab, PLAN-run-animations.md#455c78fe, PLAN-ui-findings-docs-proof.md#7cdf3f27, PLAN-dora-incident-reporting.md#ac612620 and #830b38b1, and the rest of `worklist.py --box-audit d778be9d` (44 owed).
+- PLAN-ciquick-cpu.md#81e84eee (W3.3, after the 12 re-traces) and #b825470a (M4, the run after the queue drains); live-owed boxes per `worklist.py --box-audit d778be9d`.
 
 ## Overnight
-- Rulings ASKED:2026-12-16T17:56Z: GPU terms are the agent's; AI-lab baseline lands now; stale-durations warn kept; Docker volumes pruned (69.86 GB).
+- Landed today among others: verify-changed go step (argv, no shell) and bounded selection, renet GPU grant to compose (8e2d64b7), 11 renet review fixes, free-licence terms mismatch message, proxy smoke executor target, command-scanner nesting refusal + 962a95bf (queued 2345), gc/tick deadlock 48f4fe84b1, starving-hold reading of deferrals 15201b05.
+- Parked for the operator: #6d5a4b74 (mint two AI Gateway CF tokens; not executed by timer, needs a yes), #bffaa5ea (close the side-session stretch or write CS8 now), #949624fc (docker0 bridge missing; restart needs the video session's ok).
+- Decided: bench allowlist preflight added this machine's new address 62.216.201.164 (expires 12-20).
