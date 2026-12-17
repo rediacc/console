@@ -3437,11 +3437,12 @@ def lease_authors(items, lease_ids, session_id):
         recs.sort(key=lambda r: str(r.get("lease_at") or r.get("upd") or ""))
         # A report fold names the agent that reported the lease; it wins over the item's own worker, since a fold can land on another writer's item (2026-12-13: lease d778be9d-1457 of agent a8065697e3f71d7fb was folded into a65add120fbc27a64's item, and the resume went to the wrong writer).
         folded = next((a for r in reversed(recs) for a in _folded_authors(r, lease_id)), "")
+        # With no `land:` holder, an item that only mentions the lease names no author: the agent it is leased to wrote something else (2026-12-17: writer a7231288a942a97a4 of lease 1710, leased a misfire report naming d778be9d-1436, got 1436's deferral a fourth time though no author agent was recorded for it).
         out[lease_id] = (
             (folded, recs[-1]["id"])
             if folded
             else next(
-                ((_resume_agent_of(r), r["id"]) for r in reversed(recs) if _resume_agent_of(r)),
+                ((_resume_agent_of(r), r["id"]) for r in reversed(holders) if _resume_agent_of(r)),
                 ("", recs[-1]["id"]),
             )
         )

@@ -279,7 +279,7 @@ def test_a_fold_that_merely_lists_a_lease_does_not_make_its_agent_the_author() -
 
 
 def test_an_item_that_only_mentions_a_lease_does_not_take_it_from_its_land_worker() -> None:
-    """A misfire report naming d778be9d-1451 in its text, leased later to writer a7231288a942a97a4 of lease 1710, became 1451's author and got its deferral twice (2026-12-15). An item that holds the lease as its `land:` worker decides; a text mention counts only when no item does."""
+    """A misfire report naming d778be9d-1451 in its text, leased later to writer a7231288a942a97a4 of lease 1710, became 1451's author and got its deferral twice (2026-12-15), and lease 1436's a fourth time with no land: item at all (2026-12-17). An item that holds the lease as its `land:` worker decides; a text mention names no author agent, only the item."""
     other = "a7231288a942a97a4"
     mention = dict(
         _item(
@@ -290,8 +290,8 @@ def test_an_item_that_only_mentions_a_lease_does_not_take_it_from_its_land_worke
         lease_at="2026-12-11T05:30:00Z",
     )
     assert K.lease_authors([WRITER_ITEM, mention], [LEASE], SESSION)[LEASE][0] == AUTHOR
-    assert K.lease_authors([mention], [LEASE], SESSION)[LEASE][0] == other, (
-        "with no land: item, the mention still names an author"
+    assert K.lease_authors([mention], [LEASE], SESSION)[LEASE] == ("", "19e2814b"), (
+        "with no land: item, a mention names the item but no author agent"
     )
 
 
