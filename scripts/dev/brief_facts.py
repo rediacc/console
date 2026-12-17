@@ -2,6 +2,22 @@
 """Read-only fact gatherer behind /brief.
 
 Validates a free-text time window, then runs only fixed read commands as argument lists (never a shell string) and prints one labelled section per fact: branch, landing tree, commits on the branch, commits in each submodule checkout (including ones no gitlink points at yet), the open worklist, the status table, leases and STATE.md files.
+
+THE FACTS FILE (operator ruling ASKED:2026-12-17T07:1xZ, option A). The box-status and progress facts come from the writers-now survey's machine-readable sidecar, `<survey stem>.facts.json` beside `/tmp/writers-now/<branch>-<stamp>Z.md`, written by the survey compiler (`wl_survey`). Format, version 1:
+
+    {"version": 1,
+     "dry_run": bool,                 # true when the survey was compiled with --dry-run (records no round)
+     "written_at": "<ISO 8601 Z>",
+     "state_sig": "<64 hex>",         # equal to the `state_sig:` line of the markdown survey beside it
+     "totals": {"<group>": <open boxes>},          # the `## Totals` table, without the total row
+     "targets": [{"target": "bench|hostinger|vm|prod", "startable": <int>, "state": "<staffing state>",
+                  "item": "<runner item or hold reason>", "total": <int, optional>}],
+     "clusters": {"startable": [{"id": "<cluster>", "plan": "<PLAN-*.md>", "boxes": ["<box label>", ...]}],
+                  "held": [<same shape>]},
+     "leverage": [...],               # the `## Proof leverage` rows (read through, not interpreted here)
+     "small_pieces": {"<bucket>": [...]}}   # the `## Small pieces` buckets (likewise)
+
+`read_facts` accepts a sidecar only when its version is 1, every key above is present, and its state_sig matches the markdown's; anything else falls back to the markdown parsers (`survey_groups`, `startable_rows`, `_md_section`).
 """
 
 from __future__ import annotations
@@ -16,7 +32,10 @@ import pathlib
 import re
 import subprocess
 import sys
+import time
 
+# The gatherer's own start: /brief expands it under a 120 s limit, so the survey rebuild is budgeted against this instant.
+_START = time.monotonic()
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DEFAULT_WINDOW = "24 hours ago"
 _ALLOWED = re.compile(r"^[A-Za-z0-9 :\-]{1,60}$")
@@ -143,8 +162,21 @@ def submodule_paths(root: pathlib.Path = ROOT) -> list[str]:
     return re.findall(r"^\s*path\s*=\s*(\S+)", gm.read_text(), re.MULTILINE)
 
 
-def _run(cmd: list[str], limit: int) -> str:
-    res = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, shell=False, check=False)
+def _budget_left() -> float:
+    """Seconds left of the /brief expansion, less the margin the printing needs (EXPANSION_LIMIT_S, PRINT_MARGIN_S)."""
+    return EXPANSION_LIMIT_S - (time.monotonic() - _START) - PRINT_MARGIN_S
+
+
+def _run(cmd: list[str], limit: int, timeout: float | None = None) -> str:
+    """The first `limit` output lines of one fixed read command, cut off at `timeout` seconds (None: what remains of the expansion budget, at least 5 s)."""
+    wait = max(5.0, _budget_left()) if timeout is None else timeout
+    try:
+        res = subprocess.run(
+            cmd, cwd=ROOT, capture_output=True, text=True, shell=False, check=False, timeout=wait
+        )
+    except subprocess.TimeoutExpired:
+        # 2026-12-17: `./run.sh worktree leases` alone took 128 s against the 120 s expansion, and one slow read lost the whole brief.
+        return f"(timed out after {int(wait)} s: {' '.join(cmd)})"
     out = (res.stdout or "") + (res.stderr or "")
     lines = out.splitlines()
     return "\n".join(lines[:limit]) or "(none)"
@@ -169,10 +201,86 @@ def _md_section(text: str, title: str) -> str:
     return "\n".join(out)
 
 
+FACTS_VERSION = 1
+_FACTS_KEYS = (
+    "version",
+    "dry_run",
+    "written_at",
+    "state_sig",
+    "totals",
+    "targets",
+    "clusters",
+    "leverage",
+    "small_pieces",
+)
+_STATE_SIG = re.compile(r"^state_sig: ([0-9a-f]{64})\b", re.MULTILINE)
+
+
+def facts_path(survey: pathlib.Path) -> pathlib.Path:
+    """The facts sidecar of a survey: `<stem>.facts.json` beside it."""
+    return survey.with_name(survey.stem + ".facts.json")
+
+
+def read_facts(survey: pathlib.Path) -> dict | None:
+    """The survey's facts sidecar (module docstring, THE FACTS FILE), or None when it is absent or not to be trusted."""
+    path = facts_path(survey)
+    if not path.is_file():
+        return None
+    try:
+        facts = json.loads(path.read_text())
+    except (OSError, ValueError) as exc:
+        print(f"brief_facts: facts file {path} unreadable: {exc}", file=sys.stderr)
+        return None
+    if not isinstance(facts, dict) or facts.get("version") != FACTS_VERSION:
+        print(f"brief_facts: facts file {path} is not version {FACTS_VERSION}", file=sys.stderr)
+        return None
+    missing = [k for k in _FACTS_KEYS if k not in facts]
+    if missing or not isinstance(facts["totals"], dict) or not isinstance(facts["clusters"], dict):
+        print(f"brief_facts: facts file {path} lacks {missing or 'its shape'}", file=sys.stderr)
+        return None
+    try:
+        m = _STATE_SIG.search(survey.read_text())
+    except OSError:
+        m = None
+    if m and m.group(1) != facts["state_sig"]:
+        print(
+            f"brief_facts: facts file {path} is of another state than its survey", file=sys.stderr
+        )
+        return None
+    return facts
+
+
+def _facts_label(facts: dict | None, survey: pathlib.Path) -> str:
+    if facts is None:
+        # FALLBACK: the markdown parsers stand in until the survey writes the facts file everywhere; this branch goes then.
+        return "markdown survey (no facts file)"
+    dry = ", dry run" if facts.get("dry_run") else ""
+    return f"facts file {facts_path(survey).name}{dry}"
+
+
+def groups_of(text: str, facts: dict | None) -> dict[str, int]:
+    """Open boxes by group: the facts file's totals, else the markdown `## Totals` table."""
+    if facts is not None:
+        return {str(k): int(v) for k, v in facts["totals"].items() if str(k) != "total"}
+    return survey_groups(text)
+
+
+def startable_of(text: str, facts: dict | None, limit: int = 5) -> list[str]:
+    """The first startable code clusters as `cluster: plan, boxes`: from the facts file, else the markdown table."""
+    if facts is None:
+        return startable_rows(text, limit)
+    rows = []
+    for c in (facts["clusters"].get("startable") or [])[:limit]:
+        boxes = [str(b) for b in c.get("boxes") or []]
+        shown = ", ".join(boxes) if len(boxes) <= 3 else f"{len(boxes)} boxes"
+        rows.append(f"{c.get('id', '?')}: {c.get('plan', '?')}, {shown}")
+    return rows
+
+
 def box_status(
     branch: str, survey_dir: pathlib.Path = SURVEY_DIR, queue: pathlib.Path = QUEUE
 ) -> str:
-    """The open Promoted boxes by group, from the newest writers-now survey of this branch, with the overall progress lines of QUEUE.md.
+    """The open Promoted boxes by group, from the newest writers-now survey of this branch (its facts file when one is there), with the overall progress lines of QUEUE.md.
 
     A survey lives under /tmp, which a reboot empties; its absence is said plainly rather than printed as an empty table.
     """
@@ -198,8 +306,27 @@ def box_status(
     newest = surveys[-1]
     age = int((datetime.datetime.now(datetime.UTC).timestamp() - newest.stat().st_mtime) // 60)
     text = newest.read_text()
+    facts = read_facts(newest)
+    lines.append(f"Survey: {newest} ({age} min old; from the {_facts_label(facts, newest)})")
+    if facts is not None:
+        groups = groups_of(text, facts)
+        rows = [f"| {g} | {n} |" for g, n in groups.items()]
+        lines.append(
+            "Totals by group:\n| group | boxes |\n|---|---|\n"
+            + "\n".join([*rows, f"| total | {sum(groups.values())} |"])
+        )
+        targets = [
+            f"| {t.get('target', '?')} | {t.get('startable', 0)} | {t.get('state', '')} | {t.get('item', '')} |"
+            for t in facts.get("targets") or []
+        ]
+        if targets:
+            lines.append(
+                "Live targets (startable, state, and who holds them):\n"
+                "| target | startable | state | runner item or hold reason |\n|---|---|---|---|\n"
+                + "\n".join(targets)
+            )
+        return "\n".join(lines)
     totals = _md_section(text, "Totals")
-    lines.append(f"Survey: {newest} ({age} min old)")
     lines.append("Totals by group:\n" + (totals or "(the survey has no Totals table)"))
     staffing = _md_section(text, "Staffing")
     if staffing:
@@ -212,12 +339,16 @@ def box_status(
 SLICE_OF_GROUP = {
     "PRESENT": "landed, not ticked",
     "LANDED-UNTICKED": "landed, not ticked",
+    "CLOSED-BY-RULING": "landed, not ticked",
     "IN-LEASE": "in a lease / land queue",
     "CODE-START": "codeable now",
     "CODE-LEAD": "codeable now",
     "HELD": "codeable, waiting on others",
+    # Every class of `wl_survey.LIVE_RUN_CLASSES`: the four runner targets and the two off-runner groups.
     "LIVE-BENCH": "live runs",
     "LIVE-HOSTINGER": "live runs",
+    "LIVE-VM": "live runs",
+    "LIVE-PROD": "live runs",
     "VMCHECK-SUITE": "live runs",
     "HAND-DRILL": "live runs",
     "GITHUB": "outside us (GitHub, time, operator)",
@@ -238,8 +369,13 @@ SLICES = (
     ("outside us (GitHub, time, operator)", "·"),
     ("not yet classified", "?"),
 )
+LIVE_GROUPS = tuple(g for g, s in SLICE_OF_GROUP.items() if s == "live runs")
 BAR_WIDTH = 60
 SURVEY_MAX_AGE_MIN = 30
+# /brief expands the gatherer under a 120 s limit; a dry-run compile takes about a minute, and the sections after the bars need a margin to print.
+EXPANSION_LIMIT_S = 120
+COMPILE_ESTIMATE_S = 60
+PRINT_MARGIN_S = 10
 LANDING_TREE = ROOT.parent / f"{ROOT.name}-landing"
 HISTORY = ROOT / ".ci" / "cache" / "brief" / "progress-history.jsonl"
 
@@ -363,9 +499,14 @@ def _open_pr_head(branch: str) -> tuple[str, str]:
 
 
 def fresh_survey(
-    branch: str, survey_dir: pathlib.Path = SURVEY_DIR
+    branch: str, survey_dir: pathlib.Path = SURVEY_DIR, budget_s: float | None = None
 ) -> tuple[pathlib.Path | None, str]:
-    """The newest survey of `branch`, compiled afresh in dry-run mode (records nothing) when it is missing or older than SURVEY_MAX_AGE_MIN."""
+    """The newest survey of `branch`, compiled afresh in dry-run mode (records nothing) when it is missing or older than SURVEY_MAX_AGE_MIN.
+
+    `budget_s` is the time left for a compile (None: what remains of EXPANSION_LIMIT_S since the gatherer started, less PRINT_MARGIN_S). A stale survey is kept, with its age said, when the budget cannot fit COMPILE_ESTIMATE_S; a compile that starts runs under a timeout of the budget, and running out of it falls back to the stale survey too.
+    """
+    if budget_s is None:
+        budget_s = EXPANSION_LIMIT_S - (time.monotonic() - _START) - PRINT_MARGIN_S
     surveys = (
         sorted(survey_dir.glob(f"{branch}-*Z.md"), key=lambda q: q.stat().st_mtime)
         if survey_dir.is_dir()
@@ -381,23 +522,34 @@ def fresh_survey(
         if surveys:
             return surveys[-1], f"{age} min old; no session id to rebuild it"
         return None, "no survey, and no session id to compile one"
+    if surveys and budget_s < COMPILE_ESTIMATE_S:
+        return (
+            surveys[-1],
+            f"{age} min old; no time left to rebuild it ({int(max(budget_s, 0))} s left, a compile takes about {COMPILE_ESTIMATE_S} s)",
+        )
+    if budget_s <= 0:
+        return None, "no survey, and no time left to compile one"
     survey_dir.mkdir(parents=True, exist_ok=True)
     path = survey_dir / f"{branch}-{now.strftime('%Y%m%dT%H%M')}Z.md"
-    res = subprocess.run(
-        [
-            "python3",
-            ".claude/hooks/stop/worklist.py",
-            "--writers-now-survey",
-            me,
-            str(path),
-            "--dry-run",
-        ],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=240,
-    )
+    try:
+        res = subprocess.run(
+            [
+                "python3",
+                ".claude/hooks/stop/worklist.py",
+                "--writers-now-survey",
+                me,
+                str(path),
+                "--dry-run",
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=budget_s,
+        )
+    except subprocess.TimeoutExpired:
+        why = f"the rebuild timed out after {int(budget_s)} s"
+        return (surveys[-1], f"{age} min old; {why}") if surveys else (None, why)
     if res.returncode == 0 and path.is_file():
         return path, "compiled just now (dry run)"
     tail = (res.stderr or res.stdout).strip().splitlines()[-1:] or ["no output"]
@@ -450,7 +602,12 @@ def _queue_counts() -> dict[str, int]:
     counts["set aside"] = int(m.group(1)) if m else 0
     today = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d")
     landed = 0
-    log = ROOT / ".git" / "rediacc-land-queue.jsonl"
+    # The common git dir: in a lease or a linked worktree `.git` is a file, and the queue log lives in the main checkout's git dir.
+    common = _run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], 1).strip()
+    log = (
+        pathlib.Path(common if common.startswith("/") else ROOT / ".git")
+        / "rediacc-land-queue.jsonl"
+    )
     try:
         for line in log.read_text().splitlines():
             if '"landed"' in line and today in line:
@@ -492,7 +649,10 @@ def progress_bars(branch: str, history: pathlib.Path | None = None) -> str:
     dev_n = done_head - main_n - pr_n
     survey, how = fresh_survey(branch)
     text = survey.read_text() if survey else ""
-    groups = survey_groups(text)
+    facts = read_facts(survey) if survey else None
+    if survey:
+        how = f"{how}; from the {_facts_label(facts, survey)}"
+    groups = groups_of(text, facts)
     open_slices: dict[str, int] = {}
     for g, n in groups.items():
         # A group this map does not know yet is drawn as not yet classified, never dropped from the bar or binned into a slice it may not belong to.
@@ -541,17 +701,13 @@ def progress_bars(branch: str, history: pathlib.Path | None = None) -> str:
         f"  █ landed today {q['landed today']}   ▓ running {q['running']}   ░ pending {q['pending']}   ! set aside {q['set aside']}",
         f"Lease trees {len(lease_dirs)}  (in the queue: {q['running'] + q['pending']} entries; set aside {q['set aside']})",
     ]
-    live = {
-        k: v
-        for k, v in groups.items()
-        if k in ("LIVE-BENCH", "LIVE-HOSTINGER", "VMCHECK-SUITE", "HAND-DRILL")
-    }
+    live = {k: v for k, v in groups.items() if k in LIVE_GROUPS}
     if live:
         lines.append(
             "Proof tree, live boxes still owed: "
             + ", ".join(f"{k.lower().replace('live-', '')} {v}" for k, v in live.items())
         )
-    start = startable_rows(text)
+    start = startable_of(text, facts)
     if start:
         lines += ["", "Codeable now (top startable groups):", *[f"  {r}" for r in start]]
     try:
@@ -574,16 +730,17 @@ def progress_bars(branch: str, history: pathlib.Path | None = None) -> str:
 def gather(window: str) -> list[tuple[str, str]]:
     branch = _run(["git", "branch", "--show-current"], 2).strip()
     # The bars start first and run beside the other sections: a stale survey takes about a minute to rebuild, and /brief expands this script under a 120 s limit.
-    pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+    # The slow reads (the tree map about 18 s, the lease listing over 120 s on 2026-12-17) start beside them, each cut off by `_run` at the budget.
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=3)
     bars = pool.submit(progress_bars, branch)
+    trees = pool.submit(_run, ["./run.sh", "worktree", "landing", "--status"], 10)
+    leases = pool.submit(_run, ["./run.sh", "worktree", "leases"], 30)
+    me = os.environ.get("CLAUDE_CODE_SESSION_ID", "")[:8]
     log = ["log", f"--since={window}", "--no-merges", LOG_FORMAT]
     sections = [
         ("UTC now", datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%MZ")),
         ("Branch (this tree)", branch),
-        (
-            "Trees (development, landing, proof, leases)",
-            _run(["./run.sh", "worktree", "landing", "--status"], 10),
-        ),
+        ("Trees (development, landing, proof, leases)", trees.result()),
         ("Land queue", _run(["./run.sh", "worktree", "land", "--queue", "--status"], 25)),
         (f"Commits on this branch since {window}", _run(["git", *log], 60)),
     ]
@@ -602,10 +759,16 @@ def gather(window: str) -> list[tuple[str, str]]:
             "Open worklist items ([?] operator, [>] running, [ ] open)",
             _run(["python3", ".claude/hooks/stop/worklist.py", "--list", "--open"], 60),
         ),
-        ("Status table", _run(["python3", ".claude/hooks/stop/worklist.py", "--status"], 40)),
+        (
+            "Status table",
+            # `--status` takes the session prefix; without it the verb prints its usage, which this section showed until 2026-12-17.
+            _run(["python3", ".claude/hooks/stop/worklist.py", "--status", me], 40)
+            if me
+            else "(no session id in CLAUDE_CODE_SESSION_ID: the status table needs one)",
+        ),
         ("Progress bars", bars.result()),
         ("Box status (open Promoted boxes by group)", box_status(branch)),
-        ("Leases", _run(["./run.sh", "worktree", "leases"], 30)),
+        ("Leases", leases.result()),
         ("Session STATE.md files", _state_files()),
     ]
     pool.shutdown(wait=True)

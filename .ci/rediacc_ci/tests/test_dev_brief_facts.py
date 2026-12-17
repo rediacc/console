@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
 import pathlib
 import re
@@ -430,3 +431,210 @@ def test_the_pr_slice_reads_the_open_pr_of_this_branch_not_only_the_landing_tree
         mod.subprocess, "run", lambda cmd, *_a, **_k: Done(0, "[]") if cmd[0] == "gh" else Done(1)
     )
     assert mod._open_pr_head("dev-1") == ("", "")
+
+
+# --- the survey's facts sidecar (operator ruling ASKED:2026-12-17T07:1xZ, option A) ---
+
+SIG = "a" * 64
+
+
+def _facts(**over: Any) -> dict[str, Any]:
+    facts: dict[str, Any] = {
+        "version": 1,
+        "dry_run": False,
+        "written_at": "2026-12-17T07:00:00Z",
+        "state_sig": SIG,
+        "totals": {"CODE-START": 7, "LIVE-VM": 4, "LIVE-PROD": 2, "GITHUB": 1},
+        "targets": [
+            {"target": "vm", "startable": 3, "state": "unstaffed", "item": ""},
+            {"target": "prod", "startable": 1, "state": "staffed", "item": "#abc12345"},
+        ],
+        "clusters": {
+            "startable": [{"id": "CL-S", "plan": "PLAN-side.md", "boxes": ["S1 `11111111`"]}],
+            "held": [],
+        },
+        "leverage": [],
+        "small_pieces": {},
+    }
+    facts.update(over)
+    return facts
+
+
+def _write_survey(
+    sdir: pathlib.Path, facts: dict[str, Any] | None, md: str = SURVEY_FIXTURE
+) -> pathlib.Path:
+    sdir.mkdir(exist_ok=True)
+    survey = sdir / "b-20261217T0700Z.md"
+    survey.write_text(md + f"\nstate_sig: {SIG}\n")
+    if facts is not None:
+        (sdir / "b-20261217T0700Z.facts.json").write_text(json.dumps(facts))
+    return survey
+
+
+def test_the_facts_sidecar_is_preferred_over_the_markdown(tmp_path) -> None:
+    mod = _load()
+    survey = _write_survey(tmp_path / "s", _facts())
+    assert mod.facts_path(survey).name == "b-20261217T0700Z.facts.json"
+    facts = mod.read_facts(survey)
+    assert facts is not None
+    # The markdown says CODE-LEAD 9; the sidecar has no CODE-LEAD at all, so its totals won.
+    assert mod.groups_of(survey.read_text(), facts) == facts["totals"]
+    assert mod.startable_of(survey.read_text(), facts) == ["CL-S: PLAN-side.md, S1 `11111111`"]
+    queue = tmp_path / "QUEUE.md"
+    queue.write_text("- Boxes done: 1 of 20 (5%).\n")
+    out = mod.box_status("b", survey_dir=tmp_path / "s", queue=queue)
+    assert "| LIVE-VM | 4 |" in out, out
+    assert "| CODE-LEAD | 9 |" not in out, out
+    assert "| vm | 3 | unstaffed |" in out, out
+    assert "facts file" in out, out
+    # Control: with no sidecar the markdown parsers answer, as before.
+    bare = _write_survey(tmp_path / "bare", None)
+    assert mod.read_facts(bare) is None
+    assert mod.groups_of(bare.read_text(), None)["CODE-LEAD"] == 9
+    out = mod.box_status("b", survey_dir=tmp_path / "bare", queue=queue)
+    assert "| CODE-LEAD | 9 |" in out, out
+
+
+def test_a_sidecar_of_another_state_or_version_is_not_trusted(tmp_path) -> None:
+    mod = _load()
+    survey = _write_survey(tmp_path / "s", _facts(state_sig="b" * 64))
+    assert mod.read_facts(survey) is None, "a sidecar of another state_sig was read"
+    survey = _write_survey(tmp_path / "v", _facts(version=2))
+    assert mod.read_facts(survey) is None, "a sidecar of an unknown version was read"
+    survey = _write_survey(tmp_path / "k", {"version": 1})
+    assert mod.read_facts(survey) is None, "a sidecar missing its keys was read"
+
+
+def test_a_dry_run_sidecar_says_so(tmp_path) -> None:
+    mod = _load()
+    survey = _write_survey(tmp_path / "s", _facts(dry_run=True))
+    queue = tmp_path / "QUEUE.md"
+    queue.write_text("- Boxes done: 1 of 20 (5%).\n")
+    assert "dry run" in mod.box_status("b", survey_dir=survey.parent, queue=queue)
+
+
+def test_live_vm_and_live_prod_boxes_are_counted_as_live(monkeypatch, tmp_path) -> None:
+    """The consultation of 2026-12-17 found SLICE_OF_GROUP without LIVE-VM and LIVE-PROD, so their boxes drew as not yet classified and the live-boxes-owed line left them out."""
+    mod = _load()
+    for group in ("LIVE-VM", "LIVE-PROD", "LIVE-BENCH", "LIVE-HOSTINGER", "CLOSED-BY-RULING"):
+        assert group in mod.SLICE_OF_GROUP, group
+    assert mod.SLICE_OF_GROUP["LIVE-VM"] == mod.SLICE_OF_GROUP["LIVE-PROD"] == "live runs"
+    queue = tmp_path / "QUEUE.md"
+    queue.write_text("- Boxes done: 6 of 20 (30%).\n")
+    survey = _write_survey(tmp_path / "s", _facts())
+    monkeypatch.setattr(mod, "QUEUE", queue)
+    monkeypatch.setattr(mod, "fresh_survey", lambda *_a, **_k: (survey, "fixture"))
+    monkeypatch.setattr(mod, "_done_at_ref", lambda *_: 6)
+    monkeypatch.setattr(mod, "_open_pr_head", lambda *_: ("", ""))
+    monkeypatch.setattr(
+        mod,
+        "_queue_counts",
+        lambda: {"running": 0, "pending": 0, "set aside": 0, "landed today": 0},
+    )
+    out = mod.progress_bars("b", tmp_path / "h.jsonl")
+    m = re.search(r"live runs\s+(\d+)\s", out)
+    assert m, out
+    assert int(m.group(1)) == 6, out
+    assert not re.search(r"not yet classified\s+[1-9]", out), out
+    owed = re.search(r"live boxes still owed: (.*)", out)
+    assert owed, out
+    assert "vm 4" in owed.group(1), out
+    assert "prod 2" in owed.group(1), out
+
+
+def test_a_stale_survey_with_a_short_budget_prints_its_age_instead_of_compiling(
+    monkeypatch, tmp_path
+) -> None:
+    mod = _load()
+    survey = _write_survey(tmp_path / "s", _facts())
+    os.utime(survey, (1, 1))
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "d778be9d-x")
+    calls: list[Any] = []
+
+    def no_compile(*a: Any, **_k: Any) -> Any:
+        calls.append(a)
+        raise AssertionError("compiled with no budget left")
+
+    monkeypatch.setattr(mod.subprocess, "run", no_compile)
+    path, how = mod.fresh_survey("b", tmp_path / "s", budget_s=20)
+    assert path == survey
+    assert not calls
+    assert "min old" in how, how
+    assert "no time left to rebuild" in how, how
+    # Control: with room for a compile, the rebuild runs, under a timeout that fits the budget.
+    seen: dict[str, Any] = {}
+
+    class Done:
+        returncode, stdout, stderr = 1, "", "boom"
+
+    def compile_(cmd: list[str], *_a: Any, **k: Any) -> Any:
+        seen.update(cmd=cmd, timeout=k.get("timeout"))
+        return Done()
+
+    monkeypatch.setattr(mod.subprocess, "run", compile_)
+    path, how = mod.fresh_survey("b", tmp_path / "s", budget_s=110)
+    assert "--writers-now-survey" in seen["cmd"], seen
+    assert seen["timeout"] <= 110, seen
+    assert path == survey
+    assert "rebuild failed" in how, how
+
+
+def test_a_compile_that_runs_out_of_time_falls_back_to_the_stale_survey(
+    monkeypatch, tmp_path
+) -> None:
+    mod = _load()
+    survey = _write_survey(tmp_path / "s", _facts())
+    os.utime(survey, (1, 1))
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "d778be9d-x")
+
+    def slow(cmd: list[str], *_a: Any, **k: Any) -> Any:
+        raise subprocess.TimeoutExpired(cmd, k.get("timeout") or 0)
+
+    monkeypatch.setattr(mod.subprocess, "run", slow)
+    path, how = mod.fresh_survey("b", tmp_path / "s", budget_s=110)
+    assert path == survey
+    assert "timed out" in how, how
+
+
+def test_a_read_that_outruns_the_budget_is_cut_off_and_said(monkeypatch) -> None:
+    """2026-12-17: `./run.sh worktree leases` took 128 s, past the whole 120 s expansion, and `_run` had no timeout."""
+    mod = _load()
+    seen: dict[str, Any] = {}
+
+    def slow(cmd: list[str], *_a: Any, **k: Any) -> Any:
+        seen["timeout"] = k.get("timeout")
+        raise subprocess.TimeoutExpired(cmd, k.get("timeout") or 0)
+
+    monkeypatch.setattr(mod.subprocess, "run", slow)
+    out = mod._run(["./run.sh", "worktree", "leases"], 30)
+    assert out.startswith("(timed out after "), out
+    assert "worktree leases" in out, out
+    assert seen["timeout"] is not None
+    assert seen["timeout"] <= mod.EXPANSION_LIMIT_S
+
+
+def test_the_status_table_is_read_for_this_session(monkeypatch) -> None:
+    mod = _load()
+    calls: list[list[str]] = []
+
+    def fake(cmd: list[str], **_kw: Any) -> Any:
+        calls.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0, stdout="x\n", stderr="")
+
+    monkeypatch.setattr(subprocess, "run", fake)
+    monkeypatch.setattr(mod, "_done_at_ref", lambda *_: None)
+    monkeypatch.setattr(mod, "fresh_survey", lambda *_: (None, "stubbed"))
+    monkeypatch.setattr(mod, "HISTORY", pathlib.Path(os.devnull))
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "d778be9d-rest")
+    mod.gather("24 hours ago")
+    status = [c for c in calls if "--status" in c and "worklist.py" in " ".join(c)]
+    assert status == [["python3", ".claude/hooks/stop/worklist.py", "--status", "d778be9d"]]
+    # Control: with no session id the section says so rather than printing the verb's usage.
+    monkeypatch.delenv("CLAUDE_CODE_SESSION_ID")
+    calls.clear()
+    assert "no session id" in dict(mod.gather("24 hours ago"))["Status table"]
+    assert not [c for c in calls if "--status" in c and "worklist.py" in " ".join(c)]
+
+
+def test_brief_md_names_the_facts_file_as_the_box_status_source() -> None:
+    assert ".facts.json" in BRIEF.read_text()
