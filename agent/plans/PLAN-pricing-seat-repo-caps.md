@@ -1,6 +1,6 @@
 # PLAN: pricing user and repository caps: organization members capped per plan, original repositories counted and capped at licence issuance
 
-Status: approved -- operator /ask 2026-11-27 in session e08d0be9 (pricing redesign), rulings under ## Rulings
+Status: done -- all boxes ticked (closed 2026-12-18 by d778be9d); was: approved -- operator /ask 2026-11-27 in session e08d0be9 (pricing redesign), rulings under ## Rulings
 Depends-On: PLAN-pricing-plan-model.md -- PM1 adds `maxUsers` and `maxRepositories`, PM2 the resolver this plan reads them through
 Owner: e08d0be9 (author; d778be9d implements after promotion)
 Updated: 2026-11-27
@@ -45,7 +45,10 @@ Live-Proof: bench -- org membership and licence issuance run on the account work
 - [x] LP-bench [live] Deploy the branch's account worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after SR1 and SR2 land.
   Accept: live-proof bench account-smoke
     (ticked) 2026-12-09T17:12:28Z by d778be9d: tick-proven: live-proof lp-5162b3064605 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
-- [ ] SR-L1 [live] eu bench: on a free-Professional test org, invite up to the cap and one more (refused), and license originals up to a temporarily lowered cap and one more (refused) while a fork still succeeds.
-  Accept: the transcripts with their rc recorded under `## Outcome`
+- [x] SR-L1 [live] eu bench: on a free-Professional test org, invite up to the cap and one more (refused), and license originals up to a temporarily lowered cap and one more (refused) while a fork still succeeds.
+  Accept: the transcripts with their rc recorded under `## Outcome
+    (ticked) 2026-12-18T17:03:25Z by d778be9d: agent/plans/PLAN-pricing-seat-repo-caps.md:51 records the bench-eu transcript: invite 2 answered 403 ORG_MEMBER_LIMIT_REACHED (cap 2), the 26th original answered 403 REPOSITORY_LIMIT_REACHED, a fork past the cap answered 200; bench-only; logs .ci/cache/drills/benchA3/bd726af5.log
+
+SR-L1, eu bench, 2026-12-18 (bench-only; logs `.ci/cache/drills/benchA3/bd726af5.log` and `.ci/cache/drills/benchA3/bd726af5-b.log`): on an approved free-Professional org of kind organization (member cap 2 since the 2026-12-17 pricing change), invite 1 answered 201 and invite 2 answered 403 ORG_MEMBER_LIMIT_REACHED with cap 2. Instead of a temporarily lowered repository cap, the real cap of 25 was reached: originals 1 to 25 issued 200, the 26th answered 403 REPOSITORY_LIMIT_REACHED, a fork past the cap answered 200, and re-issuing an existing original answered 200. The 10-user education and open-source kinds were not exercised.`
 
 ## Outcome

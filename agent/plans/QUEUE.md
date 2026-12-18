@@ -424,9 +424,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 28 of 208.
-- Boxes done: 2644 of 3470 (76%).
-- Boxes open: 826.
+- Plans done: 30 of 208.
+- Boxes done: 2645 of 3470 (76%).
+- Boxes open: 825.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -467,7 +467,7 @@ Promoted, from the plan files:
 | 35 | PLAN-onprem-relicence-inbox.md | 12/13 | 1 open |
 | 36 | PLAN-d1-eu-jurisdiction.md | 7/22 | 15 open |
 | 37 | PLAN-hostinger-to-bench.md | 18/22 | 4 open |
-| 38 | PLAN-multi-region-bench.md | 22/23 | 1 open |
+| 38 | PLAN-multi-region-bench.md | 21/23 | 2 open |
 | 39 | PLAN-root-api-token.md | 13/15 | 2 open |
 | 40 | PLAN-site-entry-points.md | 10/11 | 1 open |
 | 41 | PLAN-root-grants.md | 16/19 | 3 open |
@@ -479,7 +479,7 @@ Promoted, from the plan files:
 | 47 | PLAN-pr-loop-single-source.md | 7/9 | 2 open |
 | 48 | PLAN-two-track-merge-dev.md | 41/44 | 3 open |
 | 49 | PLAN-simple-two-tree-loop.md | 10/12 | 2 open |
-| 50 | PLAN-preview-signer.md | 30/37 | 7 open |
+| 50 | PLAN-preview-signer.md | 29/37 | 8 open |
 | 51 | PLAN-weekly-lessons.md | 7/8 | 1 open |
 | 52 | PLAN-tooling-speed.md | 7/8 | 1 open |
 | 53 | PLAN-tooling-code-reduction.md | 14/15 | 1 open |
@@ -537,9 +537,9 @@ Promoted, from the plan files:
 | 105 | PLAN-executor-account-routes.md | 6/8 | 2 open |
 | 106 | PLAN-pricing-plan-model.md | 4/4 | done |
 | 107 | PLAN-pricing-partner-directory.md | 4/5 | 1 open |
-| 108 | PLAN-pricing-seat-repo-caps.md | 4/5 | 1 open |
+| 108 | PLAN-pricing-seat-repo-caps.md | 5/5 | done |
 | 109 | PLAN-pricing-cpu-ceiling.md | 6/7 | 1 open |
-| 110 | PLAN-pricing-free-professional.md | 4/5 | 1 open |
+| 110 | PLAN-pricing-free-professional.md | 5/5 | done |
 | 111 | PLAN-pricing-billing-upgrade.md | 7/8 | 1 open |
 | 112 | PLAN-pricing-coupons.md | 4/5 | 1 open |
 | 113 | PLAN-pricing-public-calculator.md | 6/7 | 1 open |
@@ -582,7 +582,7 @@ Promoted, from the plan files:
 | 150 | PLAN-cncf-conformance.md | 2/5 | 3 open |
 | 151 | PLAN-family-loop-migrate.md | 6/10 | 4 open |
 | 152 | PLAN-zot-manifest-list-commit.md | 5/9 | 4 open |
-| 153 | PLAN-first-release-checks.md | 2/30 | 28 open |
+| 153 | PLAN-first-release-checks.md | 3/30 | 27 open |
 | 154 | PLAN-funnel-metrics.md | 7/9 | 2 open |
 | 155 | PLAN-ai-ask-form.md | 9/9 | done |
 | 156 | PLAN-config-modes.md | 26/34 | 8 open |

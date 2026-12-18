@@ -1,6 +1,6 @@
 # PLAN: pricing plan model: per-floating-licence prices from the partner catalog, CPU ceilings, user and repository caps, a quiet COMMUNITY floor with no hosted R2, and one effective-limit resolver
 
-Status: approved -- operator /ask 2026-11-27 in session e08d0be9 (pricing redesign), every ruling under ## Rulings; first plan of the pricing program, every other PLAN-pricing-*.md depends on it
+Status: done -- all 4 boxes ticked (closed 2026-12-18 by d778be9d); was: approved -- operator /ask 2026-11-27 in session e08d0be9 (pricing redesign), every ruling under ## Rulings; first plan of the pricing program, every other PLAN-pricing-*.md depends on it
 Depends-On: no-dep -- the plan maps and the limit wrapper exist today; this plan only changes their values and adds dimensions
 Owner: e08d0be9 (author; d778be9d implements after promotion)
 Updated: 2026-11-27

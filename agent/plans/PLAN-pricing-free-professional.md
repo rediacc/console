@@ -54,7 +54,10 @@ Live-Proof: bench -- the attestation, activation and admin routes run on the acc
 - [x] LP-bench [live] Deploy the branch's account worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after FP1 and FP2 land.
   Accept: live-proof bench account-smoke
     (ticked) 2026-12-09T20:42:40Z by d778be9d: live-proof lp-1ba27202d209 VERIFIED bench account-smoke rc=0 at proof snapshot f465bf956e54. DEPS-WAIVED: this box ran its own live proof VERIFIED; the open prerequisite boxes are operator and live steps it does not read
-- [ ] FP-L1 [live] eu bench: a fresh signup attests as a 3-person company and is on free Professional within the same request; an attestation answering 60 staff stays on COMMUNITY; an audit opened and cleared from a root API token.
-  Accept: the transcripts recorded under `## Outcome`
+- [x] FP-L1 [live] eu bench: a fresh signup attests as a 3-person company and is on free Professional within the same request; an attestation answering 60 staff stays on COMMUNITY; an audit opened and cleared from a root API token.
+  Accept: the transcripts recorded under `## Outcome
+    (ticked) 2026-12-18T17:03:44Z by d778be9d: agent/plans/PLAN-pricing-free-professional.md:60 records the bench-eu transcript under R2: apply 201 pending, root approve to PROFESSIONAL free-eligible, staff 50_to_249 answered 422 ELIGIBILITY_NOT_ELIGIBLE, audit opened and cleared; bench-only; logs .ci/cache/drills/benchA3/db021ff3.log
+
+FP-L1, eu bench, 2026-12-18 (bench-only; logs `.ci/cache/drills/benchA3/db021ff3.log` and `.ci/cache/drills/benchA3/db021ff3-b.log`): under ruling R2 of this plan (an application starts pending and root approves, replacing "within the same request"), a fresh magic-link user at an @rediacc.com address applied as kind organization with staff band under_10 and got 201 pending; root approved it and the subscription read planCode PROFESSIONAL with pricingBasis free-eligible. Staff band 50_to_249 answered 422 ELIGIBILITY_NOT_ELIGIBLE with reason staff. Root opened an audit (under_audit) and cleared it (active), using an elevated root session in place of a root API token; the attestation was revoked afterwards.`
 
 ## Outcome

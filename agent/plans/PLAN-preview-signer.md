@@ -269,8 +269,9 @@ A fork preview never gets a signer. `deploy-preview` gains `github.event.pull_re
   Depends on: N2, S2.
   Accept: `npx tsc --noEmit -p .ci/scripts/tsconfig.json` rc 0 and `PYTHONPATH=.ci .ci/cache/toolchain/uv-tools/bin/pytest -q .ci/rediacc_ci/tests/test_testrun_seed_smoke.py` rc 0.
     (ticked) 2026-12-03T12:54:31Z by d778be9d: box audit tickable-now: landed in a035882279 with a present investigation row; the box's clauses are covered by the landed commits
-- [x] X1 [lead] Deploy the preview tier to bench: `signer-bench-eu` redeployed with the preview-tier config from this tree, then the account Worker, with the rollback line recorded.
+- [ ] X1 [lead] Deploy the preview tier to bench: `signer-bench-eu` redeployed with the preview-tier config from this tree, then the account Worker, with the rollback line recorded.
   (corrected 2026-11-22) Local-route: deploy-bench -- the branch tree is deployed to bench from this checkout through deploy_signer and deploy_bench
+    (corrected 2026-12-18, lead d778be9d) Reopened after review c5f422d4.1: both deploys and rollback lines are recorded, but the Accept also needs `./run.sh enterprise proof signer --bench` rc 0, which has not run yet.
   Owns: none (runs only).
   Depends on: S1, D1.
   Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile deploy-signer -- python3 -m rediacc_ci.deploy.deploy_signer --target bench-eu --record .ci/cache/live-deploys/signer-bench-eu.json` rc 0 and `PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench` rc 0, then `./run.sh enterprise proof signer --bench` rc 0 (existing tiers unharmed).

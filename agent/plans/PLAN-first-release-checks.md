@@ -165,8 +165,9 @@ One order carries over: multi-org ML5 reaches the three stable targets before du
 
 ## Moved from PLAN-backup-critical-tier.md
 
-- [ ] J5: A restore at a chosen minute from the last 24 hours, under a new name, compared by mail-store checksum on sampled messages; only the `-rt` copy is deleted, by GUID.
+- [x] J5: A restore at a chosen minute from the last 24 hours, under a new name, compared by mail-store checksum on sampled messages; only the `-rt` copy is deleted, by GUID.
   - Accept: `rdc --config eu-bench backup restore mail --at <minute> --as mail-rt -m hostinger` rc 0, then `repo list -m hostinger` shows `mail` with its GUID unchanged and no copy after cleanup.
+    (ticked) 2026-12-18T17:02:43Z by d778be9d: backup restore mail@hostinger --at 2026-12-18T12:39:00Z --as mail-j5-rt --confirm-grand mail-j5-rt rc=0 (snapshot 20261217T225549Z, cellsRoot verified, passphrase opened, 25s); repo up --no-start mounted it; 30 sampled maildir files (mtime>4h) sha256-identical to live mail, 0 missing; mail GUID 24effd58 unchanged; copy deleted, repo list identical to before. Names: mail-rt is a stale config entry (see FINDING), so mail-j5-rt. log=.ci/cache/drills/hostinger2/d232a097.out cmp.out; hostinger, bench-eu store
 - [ ] J6: Seven days at 5 minutes: `waitingBytes` stabilizes near the formula, the first reap ran, and the churn cap state is known.
   - Accept: `rdc --config eu-bench backup usage -o json` rc 0 on day 8, with the series recorded here.
 

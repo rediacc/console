@@ -2502,8 +2502,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 28,
-      "done": 2,
+      "open": 27,
+      "done": 3,
       "open_sigs": [
         "03025314",
         "05a9a216",
@@ -2528,7 +2528,6 @@
         "b1540084",
         "c4214b70",
         "cc078a76",
-        "d232a097",
         "dd5ca55a",
         "e6aa32d5",
         "f412766e",
@@ -2536,6 +2535,7 @@
       ],
       "done_sigs": [
         "357547f9",
+        "d232a097",
         "dcb51664"
       ]
     },
@@ -3783,9 +3783,10 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 22,
+      "open": 2,
+      "done": 21,
       "open_sigs": [
+        "4265bd6d",
         "f1efbccd"
       ],
       "done_sigs": [
@@ -3794,7 +3795,6 @@
         "3ddb7a48",
         "3f19e559",
         "3f42fea0",
-        "4265bd6d",
         "56f0d883",
         "69ae15c5",
         "858df377",
@@ -4234,9 +4234,10 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 7,
-      "done": 30,
+      "open": 8,
+      "done": 29,
       "open_sigs": [
+        "0e91f452",
         "1f5fa160",
         "584d0048",
         "670b139b",
@@ -4246,7 +4247,6 @@
         "e6458008"
       ],
       "done_sigs": [
-        "0e91f452",
         "294db99e",
         "2df4a7f5",
         "2ecf2128",
@@ -4339,15 +4339,14 @@
       "owner": "e08d0be9",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 4,
-      "open_sigs": [
-        "db021ff3"
-      ],
+      "open": 0,
+      "done": 5,
+      "open_sigs": [],
       "done_sigs": [
         "0aaaa4f7",
         "4d3c6df5",
         "c0384c17",
+        "db021ff3",
         "ffb3cc77"
       ]
     },
@@ -4369,7 +4368,7 @@
       ]
     },
     "agent/plans/PLAN-pricing-plan-model.md": {
-      "status": "approved",
+      "status": "done",
       "owner": "e08d0be9",
       "folder": "agent/plans",
       "moved_at": "",
@@ -4403,18 +4402,17 @@
       ]
     },
     "agent/plans/PLAN-pricing-seat-repo-caps.md": {
-      "status": "approved",
+      "status": "done",
       "owner": "e08d0be9",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 4,
-      "open_sigs": [
-        "bd726af5"
-      ],
+      "open": 0,
+      "done": 5,
+      "open_sigs": [],
       "done_sigs": [
         "4cdd9a86",
         "4e1b7dc9",
+        "bd726af5",
         "c0384c17",
         "db8fcb15"
       ]
