@@ -424,9 +424,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 28 of 207.
-- Boxes done: 2635 of 3464 (76%).
-- Boxes open: 829.
+- Plans done: 28 of 208.
+- Boxes done: 2635 of 3470 (75%).
+- Boxes open: 835.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -637,6 +637,7 @@ Promoted, from the plan files:
 | 205 | PLAN-cli-approval-tap.md | 12/19 | 7 open |
 | 206 | PLAN-free-tier-org-binding.md | 0/7 | 7 open |
 | 207 | PLAN-account-deadline-jobs.md | 0/3 | 3 open |
+| 208 | PLAN-d1-recovery-readiness.md | 0/6 | 6 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
@@ -846,6 +847,7 @@ Promoted, from the plan files:
 205. agent/plans/PLAN-cli-approval-tap.md -- operator ruling ASKED:2026-12-17T05:50Z: promote both, they hold the most blocked boxes (post-quantum PQ2 35, approval-tap AP7/AP6 26)
 206. agent/plans/PLAN-free-tier-org-binding.md -- operator decisions 2026-12-17 on free-tier abuse, relayed by the cyber side session; phase 3 (renet and CLI)
 207. agent/plans/PLAN-account-deadline-jobs.md -- operator decision ASKED:2026-12-17T15:06Z (9): retention preview and store verify as background jobs
+208. agent/plans/PLAN-d1-recovery-readiness.md -- operator ruling ASKED:2026-12-18T10:25Z, D1 recovery readiness
 
 ## Generated
 

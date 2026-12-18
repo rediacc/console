@@ -1980,6 +1980,23 @@
         "dbc95d71"
       ]
     },
+    "agent/plans/PLAN-d1-recovery-readiness.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 6,
+      "done": 0,
+      "open_sigs": [
+        "102c781f",
+        "5fa4dd31",
+        "9f7ca745",
+        "b66d0019",
+        "c5286a39",
+        "eaf9f485"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-d1-scaling.md": {
       "status": "approved",
       "owner": "d778be9d",
