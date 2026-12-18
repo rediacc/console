@@ -1,0 +1,29 @@
+{
+  "note": "RDX1 format vector for packages/shared/src/backup/export-seal.ts. The private keys are throwaway test keys generated once for this file; they protect nothing.",
+  "recipients": [
+    {
+      "name": "test-a",
+      "privateKeyPkcs8Base64": "MC4CAQAwBQYDK2VuBCIEINBj5Po8nromVmQ66qf8q3rBNJ4usfXd9BHDYgHrrClT",
+      "spkiBase64": "MCowBQYDK2VuAyEAoItzFsq6amSGd+jc+s453mdKystH4IqLLhjulAFcR0A=",
+      "fingerprint": "45cffceab73d867f"
+    },
+    {
+      "name": "test-b",
+      "privateKeyPkcs8Base64": "MC4CAQAwBQYDK2VuBCIEIOC9ef7qvcja43veZJxuVvZAnHcvm6sRnf8T+kvHjnhL",
+      "spkiBase64": "MCowBQYDK2VuAyEABncbTU25FlNbjS6D/pPIadpCbDZqLsKHmsjmB8JbgFg=",
+      "fingerprint": "8409d670f00bfd8f"
+    }
+  ],
+  "plaintextBase64": "LS0gUkRYMSBmaXhlZCB2ZWN0b3I6IHRocmVlIGNodW5rcyBvZiA2NCBieXRlcyBhbmQgYSBzaG9ydCBmaW5hbCBvbmUuCklOU0VSVCBJTlRPIHQgVkFMVUVTICgxLCAnb25lJyk7CklOU0VSVCBJTlRPIHQgVkFMVUVTICgyLCAndHdvJyk7CklOU0VSVCBJTlRPIHQgVkFMVUVTICgzLCAndGhyZWUnKTsKSU5TRVJUIElOVE8gdCBWQUxVRVMgKDQsICdmb3VyJyk7Cg==",
+  "sealedBase64": "UkRYMQAKZml4dHVyZS1kYgAYMjAyNi0xMi0xOFQxMjowMDowMC4wMDBaACIwMDAwMDAwMS0wMDAwMDAwMi0wMDAwMDAwMy1maXh0dXJlAAAAQAJFz/zqtz2GfwGGkzuHXxPOaHH4oXwewgBZ34umMu8rMqdI0TuA5D6ycEQ62sdSVE7KdO8fplp5vqSeY93O+Ddb8E4OjFIEoi20i3WN4ksNdydgiioW+atry6A8KzKruFBvYbIq5YQJ1nDwC/2PATf9ktVHtwmUqJ2shR6fqMlW8uXrdHvkKd5fwjpx9112o7UNA1dfPciidqk+E6oXuKBxdKLsS+klKb9x/z76Ia4w4gFiGFeCdCw7Ni7eNSqO8/V4sO8SzjLik8jFleU604wjVmmFbbtH7l7ofTU7vk3ooc3XMunM+rxZbn36HqtAsAMWZzylpJORlT69rUBb7nyo2rjU2xXTmwRs5ocmC/hI/OWfZJ7wN/Zr5DMikIJWz4qNhXyhra0TwUyZtpQemTn92Ajdrt1S7VPxWYW638pF6DieecLrlm7oDkPmYRaOCwJaJ5RBc76KorsuedVgONctm8nH9LyYhjKohHg5T9Uzg8gmrSBt2B0zwqEVmWbVkA+UZJ0T7Vch+MmFwfWQsRUD7gHcsJ6aZCsVWqiM61vaheje5cA9tEOJmwkbRhqQX2iss+mcmOuxv73uHHdPH3/2hCf4VtRSaKZZTfrJWtE4ZxC+HNE6VYw=",
+  "header": {
+    "database": "fixture-db",
+    "stamp": "2026-12-18T12:00:00.000Z",
+    "bookmark": "00000001-00000002-00000003-fixture",
+    "chunkSize": 64,
+    "recipients": [
+      "45cffceab73d867f",
+      "8409d670f00bfd8f"
+    ]
+  }
+}
