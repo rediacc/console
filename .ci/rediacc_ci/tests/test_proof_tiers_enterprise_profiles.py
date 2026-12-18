@@ -38,6 +38,8 @@ def test_the_argv_steps_the_live_proof_runs_are_covered():
     steps = json.loads(CONFIG.read_text())["tiers"]["live"]["checks"]["enterprise-proof"]["steps"]
     found = list(_commands(steps))
     assert len(found) == len(steps) >= 2, found
+    missing = [c for c in found if MINT not in c]
+    assert not missing, missing
 
 
 def test_every_enterprise_proof_command_binds_the_mint_profile():
