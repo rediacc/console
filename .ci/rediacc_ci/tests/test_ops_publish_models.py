@@ -246,8 +246,23 @@ def test_ed25519_stays_selectable_and_reads_its_own_key() -> None:
     assert all("ed25519" in c and "MODEL_ED25519_PRIVATE_KEY" in c for c in signing_calls(runner))
 
 
+def test_promote_verifies_and_signs_the_pointer_under_the_default_algorithm() -> None:
+    """`modelsign pointer` verifies the edge signature under the same -alg and seed it signs with, so a promote under the default names ml-dsa-65 and the seed variable."""
+    base = "%s/models" % pm.PUBLIC_DATA_ORIGIN
+    BUCKET[pm.pointer_key("edge")] = json.dumps({"seq": 5, "version": 12}).encode()
+    BUCKET[pm.pointer_key("stable")] = json.dumps({"seq": 2}).encode()
+    get = fetcher({base + "/manifests/12.json": b"{}", base + "/manifests/12.json.sig": b"s"})
+    runner = FakeRunner()
+    pm.run(args("--channel", "stable", "--promote"), SECRETS, runner=runner, get=get)
+    calls = signing_calls(runner)
+    assert calls
+    for call in calls:
+        at = call.index("./cmd/modelsign") + 1
+        assert call[at : at + 4] == ["-alg", "ml-dsa-65", "-key-env", "MODEL_MLDSA65_SEED_BENCH"]
+
+
 def test_nothing_touches_the_manifest_between_pack_and_sign() -> None:
-    """Signing rewrites the manifest (key id stamp), so pack is followed directly by the sign step and only then the pointer reads it."""
+    """No other runner command sits between pack and sign (a Python-side rewrite is not visible here), and the pointer step follows the sign step."""
     runner = FakeRunner()
     pm.run(args("--channel", "edge", "--version", "7"), SECRETS, runner=runner, get=fetcher({}))
     kinds = [

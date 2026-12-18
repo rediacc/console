@@ -109,6 +109,27 @@ describe('ML-DSA-65 spool batch headers', () => {
     ).toBe(false);
   });
 
+  it('refuses an Ed25519 header whose key_id is no string, and a key whose id cannot be derived', async () => {
+    const pair = generateKeyPairSync('ed25519');
+    const raw = new Uint8Array(pair.publicKey.export({ format: 'der', type: 'spki' }).subarray(12));
+    const publicKey = await importSpoolPublicKey(raw);
+    const bytes = new TextEncoder().encode(JSON.stringify({ ...header(), key_id: 5 }));
+    const signature = new Uint8Array(sign(null, bytes, pair.privateKey));
+    expect(await verifyHeaderSignature(publicKey, bytes, signature)).toBe(false);
+    // A key never recorded at import and not extractable: exportKey throws, the check answers false.
+    const unrecorded = await crypto.subtle.importKey('raw', raw, { name: 'Ed25519' }, false, [
+      'verify',
+    ]);
+    const named = encodeHeader(header('0123456789abcdef'));
+    expect(
+      await verifyHeaderSignature(
+        unrecorded,
+        named,
+        new Uint8Array(sign(null, named, pair.privateKey))
+      )
+    ).toBe(false);
+  });
+
   it('refuses a key of neither length', async () => {
     await expect(importSpoolPublicKey(new Uint8Array(44))).rejects.toThrow(/public key/);
   });

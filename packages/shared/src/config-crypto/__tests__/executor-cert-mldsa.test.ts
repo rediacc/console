@@ -88,6 +88,16 @@ describe('executor certificate under an ML-DSA-65 root', () => {
     );
   });
 
+  it('refuses a pinned root that does not vouch for company targets, for either algorithm', async () => {
+    const noTargets = (await roots()).map((r) => ({ ...r, targets: [] as string[] }));
+    expect(await code(loadExecutorCertMldsaSigner(SEED_EU, noTargets))).toBe(
+      'EXECUTOR_CERT_ROOT_NOT_PINNED'
+    );
+    expect(await code(loadExecutorCertSigner(ED_ROOT_PKCS8, noTargets))).toBe(
+      'EXECUTOR_CERT_ROOT_NOT_PINNED'
+    );
+  });
+
   it('refuses a payload whose keyId names another key, and passes with it restored', async () => {
     const pinned = await roots();
     const key = await importMldsaSeed(SEED_EU);

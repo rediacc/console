@@ -14,7 +14,7 @@ HEADERS (D8). Objects and manifests carry `public, max-age=31536000, immutable`;
 
 SEQUENCE. `--seq` is the pointer sequence; without it the run reads the channel's current pointer from the bucket (the origin caches it for 60 seconds) and takes the next number (a missing pointer counts as 0). Machines refuse a pointer whose `seq` is not above the last one they saw.
 
-`--dry-run` prints every command it would run and touches neither the network nor the bucket. The model key (`MODEL_MLDSA65_SEED_BENCH`, the base64 seed `modelsign -alg ml-dsa-65` reads; `--alg ed25519` reads `MODEL_ED25519_PRIVATE_KEY`) and the bucket credentials (`R2_PUBLIC_DATA_ACCESS_KEY_ID`, `R2_PUBLIC_DATA_SECRET_ACCESS_KEY`) come from the two Bitwarden profiles and only ever sit in a child environment.
+`--dry-run` prints every command it would run and touches neither the network nor the bucket. The model key (`MODEL_MLDSA65_SEED_BENCH`, the base64 seed `modelsign -alg ml-dsa-65` reads; `--alg ed25519` reads `MODEL_ED25519_PRIVATE_KEY`) and the bucket credentials (`R2_PUBLIC_DATA_ACCESS_KEY_ID`, `R2_PUBLIC_DATA_SECRET_ACCESS_KEY`) come from the two OpenBao profiles (`public-data`, `model-signing`) and only ever sit in a child environment.
 """
 
 from __future__ import annotations
@@ -76,7 +76,7 @@ ALGS = (ALG_MLDSA65, ALG_ED25519)
 MLDSA_SEED_NAME = "MODEL_MLDSA65_SEED_BENCH"
 
 
-def modelsign_argv(*args: str, alg: str = ALG_ED25519, key_env: str = "") -> list[str]:
+def modelsign_argv(*args: str, alg: str, key_env: str = "") -> list[str]:
     """`go run ./cmd/modelsign` with the algorithm flag; the global flags come before the verb."""
     flags = ["-alg", alg]
     if key_env:

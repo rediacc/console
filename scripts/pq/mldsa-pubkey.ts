@@ -8,6 +8,8 @@
  * Usage: printf '%s' "$SEED" | npx tsx scripts/pq/mldsa-pubkey.ts
  * Exit 0 with the key, 2 on an empty or invalid seed (the message never echoes the input).
  */
+import { realpathSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { importMldsaSeed } from '../../packages/shared/src/config-crypto/mldsa65.js';
 
 async function readStdin(): Promise<string> {
@@ -21,12 +23,12 @@ export async function mldsaPublicKeyOf(seedBase64: string): Promise<string> {
 }
 
 async function main(): Promise<number> {
-  const seed = await readStdin();
-  if (!seed) {
-    process.stderr.write('mldsa-pubkey: no seed on stdin\n');
-    return 2;
-  }
   try {
+    const seed = await readStdin();
+    if (!seed) {
+      process.stderr.write('mldsa-pubkey: no seed on stdin\n');
+      return 2;
+    }
     process.stdout.write(`${await mldsaPublicKeyOf(seed)}\n`);
     return 0;
   } catch (err) {
@@ -35,6 +37,17 @@ async function main(): Promise<number> {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+/** True when this file is the entry point: a path with a space, a percent sign or a symlink still matches, which comparing `import.meta.url` with a raw `file://` string did not. */
+function isEntryPoint(): boolean {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(entry);
+  } catch {
+    return false;
+  }
+}
+
+if (isEntryPoint()) {
   process.exitCode = await main();
 }

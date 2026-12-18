@@ -38,6 +38,19 @@ describe('ML-DSA-65 blobs are bound to their purpose', () => {
     );
   });
 
+  it('refuses to register an ML-DSA-65 key under an id that is not its own', async () => {
+    clearPublicKeys();
+    const a = await importMldsaSeed(generateMldsaSeed());
+    const b = await importMldsaSeed(generateMldsaSeed());
+    await expect(importPublicKey(b.keyId, a.publicKeyBase64)).rejects.toThrow(
+      /ML-DSA-65 key id mismatch/
+    );
+    const blob = await signPayloadMldsa('subscription', { a: 1 }, a);
+    expect(await verifySignedPayload('subscription', { ...blob, publicKeyId: b.keyId })).toBe(
+      false
+    );
+  });
+
   it('refuses a tampered payload', async () => {
     clearPublicKeys();
     const key = await importMldsaSeed(generateMldsaSeed());

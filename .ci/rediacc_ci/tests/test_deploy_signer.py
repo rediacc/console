@@ -778,6 +778,9 @@ def test_a_bound_root_seed_rides_stdin_and_must_be_listed(repo, tmp_path, monkey
     # A pushed root seed that the list then lacks is refused.
     with pytest.raises(ds.RefusedError, match="not exactly"):
         run(repo, FakeWrangler(), env=ENV)
+    # Control: the same listing is accepted once the seed is unbound, so the refusal above is the pushed root seed's.
+    monkeypatch.delenv("SIGNER_EXECUTOR_ROOT_MLDSA65_SEED_BENCH_EU")
+    run(repo, FakeWrangler(), env=ENV)
 
 
 def test_an_unbound_root_seed_pushes_none_and_keeps_an_earlier_one(repo):

@@ -275,16 +275,16 @@ async function spoolKeyId(publicKey: CryptoKey): Promise<string> {
   return mldsa ? mldsaKeyId(raw) : ed25519KeyId(raw);
 }
 
-/** The header's `key_id` member read without the schema: undefined when absent, null when the bytes are no JSON object or the member is no string. */
+/** The header's `key_id` member read without the schema: undefined when absent or when the bytes are no JSON object, null when the member is no string. */
 function headerKeyId(headerBytes: Uint8Array): string | undefined | null {
   try {
     const value: unknown = JSON.parse(new TextDecoder().decode(headerBytes));
-    if (typeof value !== 'object' || value === null) return null;
+    if (typeof value !== 'object' || value === null) return undefined;
     const keyId = (value as Record<string, unknown>).key_id;
     if (keyId === undefined) return undefined;
     return typeof keyId === 'string' ? keyId : null;
   } catch {
-    return null;
+    return undefined;
   }
 }
 
@@ -302,9 +302,19 @@ export async function verifyHeaderSignature(
   const mldsa = publicKey.algorithm.name === MLDSA65_ALGORITHM;
   if (signature.length !== (mldsa ? MLDSA65_SIGNATURE_BYTES : 64)) return false;
   // Bytes that are no JSON object carry no key id: an Ed25519 check proceeds (decodeHeader judges
-  // the header), an ML-DSA-65 one fails, since its header must name the key.
-  const named = headerKeyId(headerBytes) ?? undefined;
-  if ((mldsa || named !== undefined) && named !== (await spoolKeyId(publicKey))) return false;
+  // the header), an ML-DSA-65 one fails, since its header must name the key. A key_id that is no
+  // string fails either way, as Go's string field refuses it.
+  const named = headerKeyId(headerBytes);
+  if (named === null) return false;
+  if (mldsa || named !== undefined) {
+    let own: string;
+    try {
+      own = await spoolKeyId(publicKey);
+    } catch {
+      return false;
+    }
+    if (named !== own) return false;
+  }
   if (mldsa) return mldsaVerify('auditSpool', { publicKey }, headerBytes, signature);
   try {
     return await crypto.subtle.verify(

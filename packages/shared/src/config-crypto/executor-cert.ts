@@ -396,7 +396,11 @@ export async function loadExecutorCertSigner(
     );
   }
   const raw = jwk.x ? base64UrlToBase64(jwk.x) : '';
-  const root = roots.find((r) => toBase64(fromBase64(r.publicKeySpki).subarray(-32)) === raw);
+  const root = roots.find(
+    (r) =>
+      toBase64(fromBase64(r.publicKeySpki).subarray(-32)) === raw &&
+      r.targets.includes(EXECUTOR_COMPANY_TARGET)
+  );
   if (!root) {
     throw new ExecutorCertError(
       'The executor certificate root is not one of the pinned roots; clients would refuse every certificate it signs.',
@@ -468,7 +472,9 @@ export async function loadExecutorCertMldsaSigner(
       'EXECUTOR_CERT_MALFORMED'
     );
   }
-  const root = roots.find((r) => r.publicKeySpki === key.publicKeyBase64);
+  const root = roots.find(
+    (r) => r.publicKeySpki === key.publicKeyBase64 && r.targets.includes(EXECUTOR_COMPANY_TARGET)
+  );
   if (!root) {
     throw new ExecutorCertError(
       'The executor certificate root is not one of the pinned roots; clients would refuse every certificate it signs.',

@@ -39,6 +39,8 @@ describe('PQ known-answer fixtures', () => {
       const r = m.platforms[p];
       expect(r, p).toBeDefined();
       expect(r!.xwing, p).toMatch(/^draft-connolly-cfrg-xwing-kem-/);
+      expect(r!.hpke, p).toMatch(/^draft-ietf-hpke-pq-\d+ MLKEM768-X25519/);
+      expect(r!.mldsa, p).toMatch(/^FIPS 204 .*ML-DSA-65/);
     }
   });
 });

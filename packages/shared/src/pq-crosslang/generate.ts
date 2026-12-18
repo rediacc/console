@@ -1,9 +1,9 @@
 /**
  * Cross-language ML-DSA-65 fixtures (PLAN-post-quantum S6, box PQ2): one signature per signing
  * purpose made by the JS signer, which renet's `pkg/license/pqsig/crosslang_test.go` verifies with
- * Go's `crypto/mldsa`. Four purposes sign the real artifact the TypeScript side produces (an
- * executor certificate, an incident report, a curated advisory, an audit-spool batch header); the
- * rest sign a JSON payload naming the key id. Every fixture's message names the key id where the
+ * Go's `crypto/mldsa`. Three purposes sign the real artifact the TypeScript side produces (an
+ * executor certificate, a curated advisory, an audit-spool batch header); the rest, the incident
+ * report among them, sign a synthetic JSON payload naming the key id. Every fixture's message names the key id where the
  * wire contract puts it: the top-level `keyId` of a JSON payload, `key_id` of a spool header.
  *
  * `fixtures.json` is written by `PQ_CROSSLANG_WRITE=1 npx vitest run src/pq-crosslang` and
