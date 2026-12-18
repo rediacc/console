@@ -8700,7 +8700,7 @@
           },
           "copyFirst": {
             "heading": "It works on a copy first",
-            "body": "Originals are read-only to an agent: a command that changes one is refused unless a person allowed it before the agent started, so the agent forks a copy and works there. For an agent on your own machine, rdc applies this rule itself."
+            "body": "Originals are read-only to an agent, so it forks a copy and works there, and for an agent on your own machine rdc applies this rule itself. To allow a change, export REDIACC_ALLOW_GRAND_REPO (repository names, or *) or, for cluster operations, REDIACC_ALLOW_CLUSTER_OPS (cluster names, or *) in the terminal before the agent starts; one set mid-session does not count."
           },
           "approval": {
             "heading": "Production waits for your approval",
@@ -8712,7 +8712,7 @@
           },
           "scopedAccess": {
             "heading": "Access you scope and switch off",
-            "body": "A remote agent gets one config, read-only if you choose, a list of tools, an expiry (7 days by default) and 60 calls a minute. You revoke one agent or all of them, and the server enforces it."
+            "body": "A remote agent gets one config, read-only if you choose, a list of tools, an expiry (7 days by default, at most 30 days) and 60 calls a minute. You revoke one agent or all of them, and the server enforces it."
           },
           "checkpoint": {
             "heading": "A checkpoint before, a way back after",
@@ -8769,7 +8769,7 @@
           "items": [
             {
               "question": "Can the agent change production without me?",
-              "answer": "Not through Rediacc by default. A command that changes an original is refused to an agent unless you allowed that repository before the agent started (for a remote agent, in its access), and in the portal chat each change to production waits for your passkey. A destructive change still asks you to confirm."
+              "answer": "Not through Rediacc by default. A change to an original is refused to an agent unless your organization's policy allows it and you opted in before the agent started: for an agent on your machine, export REDIACC_ALLOW_GRAND_REPO (repository names, or *) or, for cluster operations, REDIACC_ALLOW_CLUSTER_OPS (cluster names, or *) in the terminal, then start the agent, since a variable set mid-session does not count. For a remote agent the opt-in is part of its access. In the portal chat each change to production waits for your passkey, and a destructive change still asks you to confirm."
             },
             {
               "question": "Can it read my secrets?",
@@ -12116,6 +12116,25 @@
           {
             "tone": "muted",
             "text": "A cluster: machines working as one"
+          }
+        ]
+      },
+      "agentAccessGrant": {
+        "alt": "Two agents' machines and the access they use: its tool list with the allowed tools ticked, a lifetime of 7 days by default on an axis that ends at 30 days, and the one config it reaches; the second agent's access is revoked, so its call is refused.",
+        "legend": [
+          {
+            "tone": "done",
+            "mark": "tick",
+            "text": "The tools you list, read-only if you choose"
+          },
+          {
+            "tone": "muted",
+            "text": "Expiry: 7 days by default, at most 30"
+          },
+          {
+            "tone": "failed",
+            "mark": "stop",
+            "text": "Revoke one agent or all: next call refused"
           }
         ]
       }

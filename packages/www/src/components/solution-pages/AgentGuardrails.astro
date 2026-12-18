@@ -4,8 +4,8 @@
  * persona page template's `after-rows` slot, so they sit between the film and the related solutions:
  *
  *   1. The problem: an agent's own guardrails stop at the machine it runs on.
- *   2. The six limits that do not depend on the prompt: the page's mechanism picture leads, the three limits with a
- *      row picture (rows.ts) as illustrated rows, the other three as cards; each links to the docs page that proves it.
+ *   2. The six limits that do not depend on the prompt: the page's mechanism picture leads, the four limits with a
+ *      row picture (rows.ts) as illustrated rows, the other two as cards; each links to the docs page that proves it.
  *   3. The comparison: the agent's own guardrails beside Rediacc's limits, visible (not a popover), with its note
  *      and the sources under it.
  *   4. How it connects: the three steps, the tool-list row and four short technical points, and the link to the
@@ -111,7 +111,7 @@ const references = content.references?.items;
 
 <section class="agp-cards-band" aria-label={guardrails.title}>
   <div class="agp-inner">
-    <ul class="agp-cards">
+    <ul class:list={['agp-cards', { 'agp-cards--two': cards.length === 2 }]}>
       {
         cards.map(({ row, n, href }) => (
           <li class="agp-card" id={`agent-limit-${row.key}`}>
@@ -313,6 +313,11 @@ const references = content.references?.items;
     list-style: none;
   }
 
+  /* Two limit cards share the row (the four drawn limits come before them). */
+  .agp-cards--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .agp-cards--four {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     margin-top: var(--space-8);
@@ -456,6 +461,7 @@ const references = content.references?.items;
     }
 
     .agp-cards,
+    .agp-cards--two,
     .agp-cards--four {
       grid-template-columns: minmax(0, 1fr);
     }

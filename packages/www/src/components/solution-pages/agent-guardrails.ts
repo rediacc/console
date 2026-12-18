@@ -14,17 +14,24 @@ export const AGENT_LIMITS = [
   { key: 'approval', proof: '/docs/security-model-approvals' },
   // The fork egress policy (registry by default) and per-repository network isolation (docs/networking).
   { key: 'copyReach', proof: '/docs/repositories-limits#fork-egress' },
+  // Remote grants: one config, read-only, tool allowlist, expiry (AGENT_GRANT_DEFAULT_TTL_MS = 7 days and
+  // AGENT_GRANT_MAX_TTL_MS = 30 days in private/account/src/services/agent-grant.service.ts), 60 calls a minute
+  // (packages/shared/src/mcp-host/rate.ts), revoke and revoke-all. Drawn (agent-access-grant), so it sits fourth:
+  // the drawn limits come first and the numbers stay in reading order.
+  { key: 'scopedAccess', proof: '/docs/ai-agents-mcp-remote' },
   // Redaction stubs, --reveal refused to agents, the --current precondition.
   { key: 'secretsMasked', proof: '/docs/ai-agents-safety-secrets' },
-  // Remote grants: one config, read-only, tool allowlist, expiry (AGENT_GRANT_DEFAULT_TTL_MS = 7 days in
-  // private/account/src/services/agent-grant.service.ts), 60 calls a minute, revoke and revoke-all.
-  { key: 'scopedAccess', proof: '/docs/ai-agents-mcp-remote' },
   // rdc repo commit / diff / checkout, verified end to end by the branching tutorial recording.
   { key: 'checkpoint', proof: '/docs/checkpoints-and-history' },
 ] as const;
 
 /** The limits drawn as illustrated rows (their picture in ROW_PICTURES); the rest are cards. */
-export const ILLUSTRATED_LIMITS: readonly string[] = ['copyFirst', 'approval', 'copyReach'];
+export const ILLUSTRATED_LIMITS: readonly string[] = [
+  'copyFirst',
+  'approval',
+  'copyReach',
+  'scopedAccess',
+];
 
 /** The "How it connects" row with its picture (agentMcpTools). */
 export const CONNECT_ROW = 'listsTools';
