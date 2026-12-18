@@ -1336,12 +1336,11 @@ def tip_step_argv(root, label):
             or ".." in config
         ):
             return None
-        tracked = subprocess.run(
+        tracked = git_bounded.run(
             ["git", "ls-files", "--error-unmatch", "--", config],
             cwd=str(root),
             capture_output=True,
             text=True,
-            check=False,
         )
         return ["npx", "tsc", "--noEmit", "--project", config] if tracked.returncode == 0 else None
     return None
