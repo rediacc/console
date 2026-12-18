@@ -366,3 +366,27 @@ def test_a_company_config_naming_only_the_database_id_still_refuses(tree, capsys
     assert run(tree, client, write=True) == 1
     assert "a registered company config still names this" in capsys.readouterr().out
     assert client.deletes == []
+
+
+def test_an_unreadable_company_config_names_itself_and_aborts_the_plan(tree):
+    """Review 88d7378c.1: a company config that cannot be parsed raises CfError naming the file, never an empty carrying set."""
+    cfl = inv._module("cf_leftovers")
+    bad = tree / "workers" / "account" / "enterprise.broken.toml"
+    bad.write_text("name = = nope\n", encoding="utf-8")
+    with pytest.raises(cfl.CfError, match=r"enterprise\.broken\.toml cannot be read"):
+        inv.company_config_strings(tree)
+    bad.write_text('name = "account-ok"\n', encoding="utf-8")
+    assert "account-ok" in inv.company_config_strings(tree)
+
+
+def test_a_template_company_config_is_not_a_carrying_registration(tree):
+    """Review 88d7378c.2: `enterprise.template.toml` is skipped (even malformed, it is not read), a registered file beside it is read."""
+    (tree / "workers" / "account" / "enterprise.template.toml").write_text(
+        'name = "account-from-template"\nnot valid = = toml\n', encoding="utf-8"
+    )
+    (tree / "workers" / "account" / "enterprise.acme.toml").write_text(
+        'name = "account-acme"\n', encoding="utf-8"
+    )
+    strings = inv.company_config_strings(tree)
+    assert "account-acme" in strings
+    assert "account-from-template" not in strings
