@@ -54,6 +54,7 @@ export const WK_CF_API_BASE = 'https://api.cloudflare.com/client/v4';
 export const WK_GH_ORIGIN = 'https://github.com';
 export const WK_GH_API_BASE = 'https://api.github.com';
 export const WK_GO_DL_BASE = 'https://go.dev/dl';
+export const WK_EU_PUBLIC_HOLIDAYS_URL = 'https://europa.eu/youreurope/citizens/work/work-abroad/public-holidays/index_en.htm';
 export const WK_UBUNTU_ARCHIVE = 'http://archive.ubuntu.com/ubuntu';
 export const WK_UBUNTU_AZURE_MIRROR = 'http://azure.archive.ubuntu.com/ubuntu';
 export const WK_DOCKER_INSTALL_DOCS = 'https://docs.docker.com/get-docker';

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import annexI from '../regimes/dora/annex-i.json' with { type: 'json' };
 import annexIII from '../regimes/dora/annex-iii.json' with { type: 'json' };
+import { DORA_REGIME } from '../regimes/dora/regime.js';
 import {
   ANNEX_I_FIELDS,
   ANNEX_III_FIELDS,
@@ -69,7 +70,9 @@ describe('DORA Annex I and III data', () => {
 
   it('carries the ELI URL and retrieval date, and verbatim Annex II choices', () => {
     for (const d of [annexI, annexIII]) {
-      expect(d.source.eli).toBe('http://data.europa.eu/eli/reg_impl/2025/302/oj');
+      expect(d.source.eli).toBe(
+        DORA_REGIME.sources.find((src) => src.title.includes('2025/302'))?.url
+      );
       expect(d.source.retrievedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
     const byNumber = Object.fromEntries(ANNEX_I_FIELDS.map((f) => [f.number, f]));

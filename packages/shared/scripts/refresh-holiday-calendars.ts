@@ -15,15 +15,21 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { WK_EU_PUBLIC_HOLIDAYS_URL } from '../src/config/well-known.generated.js';
 import { iso, resolve } from './holiday-calendars/dates.js';
 import { RULES } from './holiday-calendars/rules.js';
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), '../src/incident/calendars');
 const DEFAULT_YEARS = [2026, 2027] as const;
-const SOURCE_URL =
-  'https://europa.eu/youreurope/citizens/work/work-abroad/public-holidays/index_en.htm';
+const SOURCE_URL = WK_EU_PUBLIC_HOLIDAYS_URL;
 
 export const CODES = Object.keys(RULES).sort();
+
+interface DiskCalendar {
+  source?: Partial<CalendarOut['source']>;
+  retrievedAt?: string;
+  years: CalendarOut['years'];
+}
 
 interface CalendarOut {
   country: string;
@@ -55,7 +61,7 @@ export function build(cc: string, years: readonly number[], retrievedAt: string)
 function main(): void {
   const args = process.argv.slice(2);
   const yi = args.indexOf('--years');
-  const years = yi >= 0 ? (args[yi + 1] ?? '').split(',').map(Number) : DEFAULT_YEARS;
+  const years = yi >= 0 ? (args[yi + 1] ?? '').split(',').map(Number) : [...DEFAULT_YEARS];
   const today = iso(new Date());
   if (args.includes('--write')) {
     for (const cc of CODES) {
@@ -70,9 +76,9 @@ function main(): void {
   if (args.includes('--check')) {
     const bad: string[] = [];
     for (const cc of CODES) {
-      let disk: CalendarOut;
+      let disk: DiskCalendar;
       try {
-        disk = JSON.parse(readFileSync(join(DIR, `${cc}.json`), 'utf8')) as CalendarOut;
+        disk = JSON.parse(readFileSync(join(DIR, `${cc}.json`), 'utf8')) as DiskCalendar;
       } catch {
         bad.push(`${cc}: file missing or unreadable`);
         continue;
@@ -85,7 +91,7 @@ function main(): void {
         bad.push(`${cc}: source or retrievedAt missing`);
         continue;
       }
-      const fresh = build(cc, Object.keys(disk.years).map(Number), disk.retrievedAt);
+      const fresh = build(cc, Object.keys(disk.years).map(Number), disk.retrievedAt ?? '');
       if (JSON.stringify(fresh.years) !== JSON.stringify(disk.years))
         bad.push(`${cc}: dates differ from the rule table`);
     }
