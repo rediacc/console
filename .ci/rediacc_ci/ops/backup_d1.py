@@ -16,15 +16,20 @@ THE PRE-SIGNED URL FILTER IS KEPT. Wrangler prints a pre-signed R2 URL valid for
 
 from __future__ import annotations
 
+import dataclasses
 import datetime
+import os
+import pathlib
 import shutil
 import subprocess
 import sys
+import tempfile
+import typing
 
 from rediacc_ci import log, paths
 from rediacc_ci.core import regions as region_reader
 from rediacc_ci.core import wrangler
-from rediacc_ci.ops import bench_preflight, cf_auth
+from rediacc_ci.ops import bench_preflight, cf_auth, export_seal
 
 ACCOUNT_ID = cf_auth.DEFAULT_ACCOUNT_ID
 REGIONS = region_reader.Lazy(region_reader.region_ids)
@@ -68,8 +73,8 @@ def _human_size(size: int) -> str:
     return "%dB" % size
 
 
-def _export(env: dict[str, str], db_name: str, out_file: str) -> int:
-    """Run the wrangler export, echoing its output minus the pre-signed URL lines; return its exit status. It starts in `workers/account`, the install `npx --no-install` finds (finding e69747ea)."""
+def _export(env: dict[str, str], db_name: str, out_file: str, *, quiet: bool = False) -> int:
+    """Run the wrangler export, echoing its output minus the pre-signed URL lines (none at all with `quiet`, the sealed path's mode); return its exit status. It starts in `workers/account`, the install `npx --no-install` finds (finding e69747ea)."""
     proc = subprocess.Popen(
         [*wrangler.ARGV, "d1", "export", db_name, "--remote", "--output=%s" % out_file],
         env=env,
@@ -81,7 +86,7 @@ def _export(env: dict[str, str], db_name: str, out_file: str) -> int:
     if proc.stdout is None:
         return proc.wait()
     for line in proc.stdout:
-        if not any(marker in line for marker in FILTERED):
+        if not quiet and not any(marker in line for marker in FILTERED):
             sys.stdout.write(line)
     sys.stdout.flush()
     return proc.wait()
@@ -107,6 +112,120 @@ def _backup_database(
     data = out_file.read_bytes()
     log.info("Exported %d lines (%s) -> %s" % (data.count(b"\n"), _human_size(len(data)), out_file))
     return True
+
+
+# ---------------------------------------------------------------- sealed export (PLAN-d1-recovery-readiness Design 3-4, box DR2)
+
+# The private export bucket per region; EU data stays in the EU jurisdiction (ruling R4). The buckets are created by box DR4.
+EXPORT_BUCKETS = {
+    "eu": ("d1-exports-eu", "eu"),
+    "us": ("d1-exports-us", None),
+    "asia": ("d1-exports-asia", None),
+}
+STAGE_ROOT = pathlib.Path("/dev/shm")
+
+
+class ExportError(Exception):
+    pass
+
+
+@dataclasses.dataclass(frozen=True)
+class ExportRecord:
+    """What the deploy record and the migration guard read about one sealed export: never a row value, never a key."""
+
+    database: str
+    bookmark: str
+    region: str
+    bucket: str
+    object_key: str
+    sha256: str
+    recipients: tuple[str, ...]
+    stamp: str
+    local_path: str
+    uploaded: bool
+
+    def as_dict(self) -> dict:
+        return {**dataclasses.asdict(self), "recipients": list(self.recipients)}
+
+
+def export_bucket(region: str) -> tuple[str, str | None]:
+    """(bucket, jurisdiction) of the export bucket for `region`."""
+    try:
+        return EXPORT_BUCKETS[region]
+    except KeyError:
+        raise ExportError("no export bucket for region %r" % region) from None
+
+
+def upload_export(bucket: str, object_key: str, path: pathlib.Path, env: dict[str, str]) -> None:
+    """`wrangler r2 object put` of one sealed file into its private bucket. Its output is not echoed; a failure names the exit status only."""
+    jurisdiction = next((j for b, j in EXPORT_BUCKETS.values() if b == bucket), None)
+    argv = [*wrangler.ARGV, "r2", "object", "put", "%s/%s" % (bucket, object_key)]
+    argv += ["--file=%s" % path, "--remote", "--content-type=application/octet-stream"]
+    if jurisdiction:
+        argv.append("--jurisdiction=%s" % jurisdiction)
+    proc = subprocess.run(
+        argv,
+        env=env,
+        cwd=paths.repo_root() / "workers" / "account",
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise ExportError("upload of %s to %s exited %d" % (object_key, bucket, proc.returncode))
+
+
+def export_sealed(
+    env: dict[str, str],
+    db_name: str,
+    bookmark: str,
+    backup_dir: pathlib.Path,
+    *,
+    region: str,
+    recipients: pathlib.Path | None = None,
+    stage_root: pathlib.Path = STAGE_ROOT,
+    export: typing.Callable[..., int] = _export,
+    upload: typing.Callable[[str, str, pathlib.Path], None] | None = None,
+) -> ExportRecord:
+    """Export `db_name` into a 0700 directory under `stage_root` (tmpfs), seal it to `.rdx` under `backup_dir/sealed/`, unlink the plaintext in a `finally`, and upload the `.rdx` to the region's private bucket. Only the `.rdx` ever reaches `backup_dir`; wrangler's output is never echoed. Raises ExportError (or export_seal.SealError) on any failure, leaving no plaintext behind."""
+    bucket, _ = export_bucket(region)
+    recipients = recipients or paths.repo_root() / export_seal.RECIPIENTS_REL
+    stamp = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H-%M-%SZ")
+    object_key = "%s/%s-%s.rdx" % (db_name, db_name, stamp)
+    out_dir = backup_dir / "sealed"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rdx = out_dir / ("%s-%s.rdx" % (db_name, stamp))
+    stage_root.mkdir(parents=True, exist_ok=True)
+    stage = pathlib.Path(tempfile.mkdtemp(prefix="d1-export-", dir=stage_root))
+    try:
+        os.chmod(stage, 0o700)
+        plain = stage / "export.sql"
+        rc = export(env, db_name, str(plain), quiet=True)
+        if rc != 0:
+            raise ExportError("wrangler d1 export of %s failed (exit %d)" % (db_name, rc))
+        if not plain.is_file():
+            raise ExportError("wrangler reported success but wrote no export of %s" % db_name)
+        sealed = export_seal.seal(plain, rdx, recipients, database=db_name, bookmark=bookmark)
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
+    log.info(
+        "Sealed %s (%s plaintext) -> %s, sha256 %s"
+        % (db_name, _human_size(sealed.bytes_in), rdx, sealed.sha256[:16])
+    )
+    put = upload or (lambda b, k, p: upload_export(b, k, p, env))
+    put(bucket, object_key, rdx)
+    return ExportRecord(
+        database=db_name,
+        bookmark=bookmark,
+        region=region,
+        bucket=bucket,
+        object_key=object_key,
+        sha256=sealed.sha256,
+        recipients=sealed.recipients,
+        stamp=sealed.stamp,
+        local_path=str(rdx),
+        uploaded=True,
+    )
 
 
 def main(argv: list[str]) -> int:

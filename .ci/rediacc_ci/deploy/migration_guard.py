@@ -406,6 +406,100 @@ def check(root: pathlib.Path, directory: pathlib.Path) -> tuple[int, list[str]]:
 USAGE = "usage: PYTHONPATH=.ci python3 -m rediacc_ci.deploy.migration_guard scan [--headers-only] <migrations dir> | check <migrations dir>"
 
 
+# ---------------------------------------------------------------- the export half (PLAN-d1-recovery-readiness Design 5, box DR2)
+
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+EXPORT_MIN_RECIPIENTS = 2
+
+
+def destructive_pending(directory: pathlib.Path, applied: set[str]) -> list[str]:
+    """The migrations in `directory` carrying `-- destructive-ok:` that are not in the applied set."""
+    out = []
+    for path in migration_files(directory):
+        head = header_of(path.read_text(encoding="utf-8", errors="replace"))
+        if head.destructive_ok is not None and not _applied(path.name, applied):
+            out.append(path.name)
+    return out
+
+
+def has_destructive(directory: pathlib.Path) -> bool:
+    return any(
+        header_of(p.read_text(encoding="utf-8", errors="replace")).destructive_ok is not None
+        for p in migration_files(directory)
+    )
+
+
+def export_problems(
+    record: typing.Mapping[str, object], *, database: str, bookmark: str
+) -> list[str]:
+    """Why a recorded export does not cover a destructive migration of `database` after `bookmark`; empty means it does."""
+    problems = []
+    if record.get("database") != database:
+        problems.append("the export is of another database (%s)" % record.get("database"))
+    if record.get("bookmark") != bookmark:
+        problems.append(
+            "the export names bookmark %s, not this run's bookmark" % record.get("bookmark")
+        )
+    if record.get("uploaded") is not True:
+        problems.append("the export was not uploaded")
+    if not record.get("object_key"):
+        problems.append("the export has no object key")
+    if not SHA256_RE.match(str(record.get("sha256") or "")):
+        problems.append("the export has no sha256 of its sealed file")
+    fps = record.get("recipients")
+    if not isinstance(fps, list) or len(set(fps)) < EXPORT_MIN_RECIPIENTS:
+        problems.append("the export names fewer than %d recipients" % EXPORT_MIN_RECIPIENTS)
+    return problems
+
+
+def judge_export(
+    directory: pathlib.Path,
+    applied: typing.Callable[[], set[str]],
+    *,
+    target: str,
+    database: str,
+    bookmark: str | None,
+    record: typing.Mapping[str, object] | None,
+    bench: bool = False,
+    strict: bool = False,
+) -> Verdict:
+    """A pending `-- destructive-ok:` migration is admitted only with a sealed, uploaded export of `database` taken in this run after `bookmark` (operator ruling R1). Silent, and reads nothing, when no migration in the directory is destructive. `bench` warns instead of refusing unless `strict`."""
+    v = Verdict()
+    if not has_destructive(directory):
+        return v
+    mark = "!" if bench and not strict else "x"
+    try:
+        pending = destructive_pending(directory, applied())
+    except AppliedUnknownError as exc:
+        v.lines.append(
+            "%s export guard UNCHECKED on %s: the applied migrations could not be read (%s)"
+            % (mark, target, exc)
+        )
+        v.refuse = mark == "x"
+        return v
+    if not pending:
+        return v
+    names = ", ".join(pending)
+    if record is None:
+        problems = ["no export of %s was taken in this run" % database]
+    elif bookmark is None:
+        problems = ["no bookmark was taken before the export"]
+    else:
+        problems = export_problems(record, database=database, bookmark=bookmark)
+    if not problems:
+        v.lines.append(
+            "  export guard: destructive %s admitted on %s with export %s (sha256 %s)"
+            % (names, target, record["object_key"], str(record["sha256"])[:16])
+        )
+        return v
+    v.lines.append(
+        "%s export guard: destructive pending %s on %s needs a sealed, uploaded export: %s"
+        % (mark, names, target, "; ".join(problems))
+    )
+    v.refuse = mark == "x"
+    return v
+
+
 def main(argv: list[str]) -> int:
     """`scan [--headers-only] <migrations dir>`: the JSON `scan` returns. The gate passes `--headers-only` for its two-parser cross-check; without it every `requires:` box is resolved (test_deploy_migration_guard asserts each one on the real tree does). `check <migrations dir>`: the `check` lines, rc 1 while a guarded migration sits in the applied directory."""
     headers_only = "--headers-only" in argv

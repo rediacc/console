@@ -85,6 +85,10 @@ SCOPED_GROUPS = {
     "r2-lifecycle": ("Workers R2 Storage Write",),
     # `backup_d1`: `wrangler d1 export --remote` of the account databases.
     "backup-d1": ("D1 Write",),
+    # `backup_d1.export_sealed` (PLAN-d1-recovery-readiness Design 4): object write on d1-exports-{eu,us,asia} only, a per-bucket R2 token of the deploy profile (`cf-job-d1-export-write`); the token is created by box DR4, not here.
+    "d1-export-write": ("Workers R2 Storage Write",),
+    # `ops/d1_recover.py` (Design 6): object read on the same three buckets only (`cf-job-d1-export-read`), bound to the `d1-recover` profile alone.
+    "d1-recover": ("Workers R2 Storage Read",),
     # T4: POST .../workers/observability/telemetry/query names Workers Observability Write.
     "observability-volume": ("Workers Observability Write",),
     # T6: the GraphQL Analytics datasets (R2, D1, Workers invocations) take Account Analytics Read; the telemetry query fallback takes Workers Observability Write.

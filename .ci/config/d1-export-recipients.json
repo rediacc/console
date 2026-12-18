@@ -1,0 +1,17 @@
+{
+  "note": "TEST recipients only: the two throwaway keys of packages/shared/src/backup/__tests__/fixtures/export-seal/vector.json, whose private halves are public. Box DR4 of agent/plans/PLAN-d1-recovery-readiness.md replaces them with the operator's real keys before any production export.",
+  "recipients": [
+    {
+      "name": "test-a",
+      "test": true,
+      "spki": "MCowBQYDK2VuAyEAoItzFsq6amSGd+jc+s453mdKystH4IqLLhjulAFcR0A=",
+      "fingerprint": "45cffceab73d867f"
+    },
+    {
+      "name": "test-b",
+      "test": true,
+      "spki": "MCowBQYDK2VuAyEABncbTU25FlNbjS6D/pPIadpCbDZqLsKHmsjmB8JbgFg=",
+      "fingerprint": "8409d670f00bfd8f"
+    }
+  ]
+}
