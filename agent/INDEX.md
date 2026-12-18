@@ -752,7 +752,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-worktree-lease.md` | approved | 358 | 1 | 15 | 59821 |
 | `agent/plans/PLAN-writer-chains-and-floor.md` | approved | 50 | 4 | 6 | 12235 |
 | `agent/plans/PLAN-www-bundle-determinism.md` | compacted | 38 | 0 | 0 | 2592 |
-| `agent/plans/PLAN-www-funnel-truthfulness.md` | proposed | 81 | 1 | 11 | 19933 |
+| `agent/plans/PLAN-www-funnel-truthfulness.md` | proposed | 82 | 0 | 12 | 20757 |
 | `agent/plans/PLAN-zot-manifest-list-commit.md` | proposed | 73 | 4 | 5 | 12202 |
 | `agent/plans/_done/PLAN-account-env-to-bws.md` | done | 131 | 0 | 20 | 26622 |
 | `agent/plans/_done/PLAN-account-vm-check.md` | done | 144 | 0 | 7 | 28880 |

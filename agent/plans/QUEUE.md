@@ -424,9 +424,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 30 of 208.
-- Boxes done: 2660 of 3470 (76%).
-- Boxes open: 810.
+- Plans done: 31 of 208.
+- Boxes done: 2661 of 3470 (76%).
+- Boxes open: 809.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -577,7 +577,7 @@ Promoted, from the plan files:
 | 145 | PLAN-cluster-live-proofs.md | 7/18 | 11 open |
 | 146 | PLAN-multicluster-local-suite.md | 5/6 | 1 open |
 | 147 | PLAN-terms-region-notice.md | 9/10 | 1 open |
-| 148 | PLAN-www-funnel-truthfulness.md | 11/12 | 1 open |
+| 148 | PLAN-www-funnel-truthfulness.md | 12/12 | done |
 | 149 | PLAN-partner-sales-track.md | 13/13 | done |
 | 150 | PLAN-cncf-conformance.md | 2/5 | 3 open |
 | 151 | PLAN-family-loop-migrate.md | 9/10 | 1 open |
