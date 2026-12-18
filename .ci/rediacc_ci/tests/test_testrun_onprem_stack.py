@@ -35,6 +35,7 @@ class FakeRuntime(mod.Runtime):
         self.starts: dict[int, str | None] = {}
         self.runs: list[tuple[list[str], dict[str, str] | None]] = []
         self.rustfs_started = False
+        self.rustfs_port = 0
         self.rustfs_up = False
         self.next_pid = 5000
         self.daemon_mode = "daemon"
@@ -94,8 +95,15 @@ class FakeRuntime(mod.Runtime):
             return False
         return self.rustfs_started or port in self.answering
 
-    def start_rustfs(self) -> None:
+    def start_rustfs(self, port: int) -> None:
         self.rustfs_started = True
+        self.rustfs_port = port
+
+    def free_port(self) -> int:
+        return 9201
+
+    def port_holder(self, port: int) -> str:
+        return "docker container account-config-rustfs" if port in self.answering else ""
 
     def keys(self) -> dict[str, str]:
         return {"edPriv": "a", "edPub": "b", "xPriv": "c", "xPub": "d"}
@@ -150,8 +158,8 @@ def test_up_starts_the_pieces_in_order_and_records_them(layout: mod.Layout) -> N
     assert daemon_argv[daemon_argv.index("--host") + 1] == "127.0.0.1"
     state = json.loads(layout.state_file.read_text(encoding="utf-8"))
     assert [g["name"] for g in state["groups"]] == ["account", "daemon"]
-    assert state["containers"] == [mod.MACHINE_CONTAINER]
-    assert state["compose"] == [["config-rustfs", "config-rustfs-init"]]
+    assert state["containers"] == [mod.RUSTFS_CONTAINER, mod.MACHINE_CONTAINER]
+    assert state["compose"] == []
 
 
 def test_machine_secret_travels_in_the_environment_only(layout: mod.Layout) -> None:
@@ -180,9 +188,35 @@ def test_a_port_that_answers_is_refused_before_anything_starts(
     assert not layout.state_file.exists()
 
 
+def test_a_busy_default_rustfs_port_moves_to_a_free_one(layout: mod.Layout) -> None:
+    rt = FakeRuntime(answering={9100})
+    assert _up(layout, rt) == 0
+    assert rt.rustfs_port == 9201
+    env = dict(
+        line.split("=", 1) for line in layout.env_file.read_text(encoding="utf-8").splitlines()
+    )
+    assert env["ONPREM_RUSTFS_PORT"] == "9201"
+    assert rt.groups[0][1]["CONFIG_R2_ENDPOINT"] == "http://127.0.0.1:9201"
+
+
+def test_a_free_default_rustfs_port_stays_9100(layout: mod.Layout) -> None:
+    rt = FakeRuntime()
+    assert _up(layout, rt) == 0
+    assert rt.rustfs_port == 9100
+
+
+def test_an_explicit_rustfs_port_is_used_and_a_busy_one_is_refused(layout: mod.Layout) -> None:
+    rt = FakeRuntime()
+    assert _up(layout, rt, "--rustfs-port", "9333") == 0
+    assert rt.rustfs_port == 9333
+    busy = FakeRuntime(answering={9100})
+    assert _up(layout, busy, "--rustfs-port", "9100") == 1
+    assert not busy.rustfs_started
+
+
 def test_a_stale_rustfs_listener_is_refused(layout: mod.Layout) -> None:
     rt = FakeRuntime(answering={mod.RUSTFS_PORT})
-    assert _up(layout, rt) == 1
+    assert _up(layout, rt, "--rustfs-port", str(mod.RUSTFS_PORT)) == 1
     assert not rt.rustfs_started
     assert rt.groups == []
 
@@ -210,15 +244,13 @@ def test_every_failure_tears_down_everything_started(layout: mod.Layout, fail: s
     started = len(rt.groups)
     assert len(rt.killed) == started
     removed = [a for a, _ in rt.runs if a[:3] == ["docker", "rm", "-f"]]
-    stopped = [a for a, _ in rt.runs if a[:3] == ["docker", "compose", "stop"]]
-    assert len(stopped) == 1
-    # A container is recorded just before its `docker run`, so it is removed from the machine step on.
-    recorded_containers = 0 if fail in {"rustfs", "health", "seed", "ssh-keygen"} else 1
+    # The RustFS container is recorded first; the machine container just before its `docker run`, so it is removed from the machine step on.
+    recorded_containers = 1 if fail in {"rustfs", "health", "seed", "ssh-keygen"} else 2
     assert len(removed) == recorded_containers
     assert not layout.env_file.exists()
     if fail == "rustfs":
-        # The fake also fails `docker compose stop rustfs`, so that service stays recorded for a later `down` (review b7004c9a.1).
-        assert json.loads(layout.state_file.read_text())["compose"]
+        # The fake also fails `docker rm -f` of a name containing "rustfs", so that container stays recorded for a later `down` (review b7004c9a.1).
+        assert json.loads(layout.state_file.read_text())["containers"] == [mod.RUSTFS_CONTAINER]
     else:
         assert not layout.state_file.exists()
 
@@ -250,7 +282,6 @@ def test_down_stops_every_recorded_piece_and_clears_the_files(layout: mod.Layout
     assert mod.main(["down"], runtime=down_rt, root=layout.root) == 0
     assert len(down_rt.killed) == 2
     assert any(a[:3] == ["docker", "rm", "-f"] for a, _ in down_rt.runs)
-    assert any(a[:3] == ["docker", "compose", "stop"] for a, _ in down_rt.runs)
     assert not layout.state_file.exists()
     assert not layout.env_file.exists()
 
@@ -553,7 +584,7 @@ def test_a_localhost_endpoint_reaches_the_container_as_the_host_name(
 ) -> None:
     monkeypatch.setenv("CONFIG_R2_ENDPOINT", "http://localhost:9000")
     argv = _image_run_argv(mod.Layout(tmp_path))
-    assert "CONFIG_R2_ENDPOINT=http://host.docker.internal:9000" in argv
+    assert "CONFIG_R2_ENDPOINT=http://host.docker.internal:%d" % mod.RUSTFS_PORT in argv
 
 
 class _NoOpRuntime(mod.Runtime):

@@ -1,12 +1,12 @@
 """The on-premise stack: RustFS, an account server, a seeded config store, `rdc serve --mode daemon` enrolled against it, and the machines (PLAN-rmcp-executor-hardening.md, Design 15, box EHOP1).
 
-    PYTHONPATH=.ci python3 -m rediacc_ci.testrun.onprem_stack up   [--machines container|vm] [--from-source] [--entry on-premise|node] [--account-port N] [--daemon-port N] [--ssh-port N]
+    PYTHONPATH=.ci python3 -m rediacc_ci.testrun.onprem_stack up   [--machines container|vm] [--from-source] [--entry on-premise|node] [--account-port N] [--daemon-port N] [--ssh-port N] [--rustfs-port N]
     PYTHONPATH=.ci python3 -m rediacc_ci.testrun.onprem_stack down
     PYTHONPATH=.ci python3 -m rediacc_ci.testrun.onprem_stack status
 
 `up` starts, in order, and records each piece in `.onprem/stack.json` the moment it exists:
 
-  1. RustFS (`account_lifecycle.start_rustfs`), the config blob store. A RustFS that already answers is refused: `down` stops what `up` started, and a store this run did not start is not its to stop.
+  1. RustFS, the config blob store, in its own container (`rediacc-onprem-rustfs`) on host port 9100 when free, else a free port (`--rustfs-port N` fixes it, and a busy fixed port is refused naming its holder; `ONPREM_RUSTFS_PORT` carries the choice). A RustFS that already answers on the chosen port is refused: `down` stops what `up` started, and a store this run did not start is not its to stop.
   2. The account server on the ON-PREMISE entry, as the `rediacc-server-onprem:dev` image (default; `rediacc_ci.ops.build_server onprem` builds it) or from source with `--from-source` (`tsx src/entry/on-premise.ts`, for fast iteration), with `TEST_MODE` on. The on-premise route factory mounts the `/test/*` seams under TEST_MODE (`private/account/src/routes/test-mount.ts`), so step 3 seeds the on-premise entry itself; `--entry node --from-source` runs the full-route entry (`src/entry/node.ts`) instead, for comparing the two. Seeding against a server that 404s a seam (an image built before the seams were mounted) is refused naming the seam.
   3. Seeding through the TEST_MODE seams `start_account` already drives (`/test/ensure-login`, `/test/ensure-subscription`, a minted API token) plus `/test/seed-config-store` with `emptyStore`, which returns the machine secret that enrolls a headless host (D46). Three tokens come out: the daemon's own `proxy:exec` token, an enrolment token, and the `proxy:exec` token of a second org, which the `daemon` suite presents to the daemon to prove the org pin refuses it. The machine secret is written beside them (a suite that needs a second device enrols it with the same secret) and the env file names its id, its file and the state file.
   4. The machines: `--machines container` runs one sshd container (alpine, a throwaway key pair, published on 127.0.0.1 only), `--machines vm` runs `./rdc.sh --config dev ops up --basic` (`rediacc_ci.core.ops_fleet`) and names the bridge address and worker.
@@ -49,6 +49,10 @@ DEFAULT_ACCOUNT_PORT = 4910
 DEFAULT_DAEMON_PORT = 8480
 DEFAULT_SSH_PORT = 2230
 RUSTFS_PORT = account_lifecycle.RUSTFS_PORT
+RUSTFS_CONTAINER = "rediacc-onprem-rustfs"
+RUSTFS_IMAGE = "rustfs/rustfs:latest"
+RUSTFS_BUCKET = "rediacc-configs"
+RUSTFS_KEY = "configadmin"
 IMAGE = "rediacc-server-onprem:dev"
 MACHINE_IMAGE = "alpine:3.20"
 ACCOUNT_CONTAINER = "rediacc-onprem-account"
@@ -64,7 +68,7 @@ HEALTH_INTERVAL = 2.0
 TERM_WAIT_S = 10.0
 USAGE = (
     "usage: PYTHONPATH=.ci python3 -m rediacc_ci.testrun.onprem_stack up [--machines container|vm] [--from-source] "
-    "[--entry on-premise|node] [--account-port N] [--daemon-port N] [--ssh-port N] | down | status"
+    "[--entry on-premise|node] [--account-port N] [--daemon-port N] [--ssh-port N] [--rustfs-port N] | down | status"
 )
 
 
@@ -80,6 +84,9 @@ class Options:
     account_port: int = DEFAULT_ACCOUNT_PORT
     daemon_port: int = DEFAULT_DAEMON_PORT
     ssh_port: int = DEFAULT_SSH_PORT
+    rustfs_port: int = (
+        0  # 0: RUSTFS_PORT when free, else a free port; a given port is used as is or refused
+    )
 
 
 @dataclasses.dataclass(frozen=True)
@@ -300,8 +307,95 @@ class Runtime:
     def rustfs_alive(self, port: int) -> bool:
         return account.rustfs_alive(port)
 
-    def start_rustfs(self) -> None:
-        account_lifecycle.start_rustfs()
+    def free_port(self) -> int:
+        """A port the kernel hands out on loopback and nothing holds."""
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            return sock.getsockname()[1]
+
+    def port_holder(self, port: int) -> str:
+        """The docker container publishing `port`, or "" when it is not one (or docker cannot say)."""
+        done = subprocess.run(
+            ["docker", "ps", "--filter", "publish=%d" % port, "--format", "{{.Names}}"],
+            capture_output=True,
+            text=True,
+            check=False,
+            stdin=subprocess.DEVNULL,
+        )
+        names = done.stdout.split() if done.returncode == 0 else []
+        return "docker container " + ", ".join(names) if names else ""
+
+    def start_rustfs(self, port: int) -> None:
+        """The stack's OWN RustFS container: the compose service is named `account-config-rustfs`, the dev account environment's, so starting it here would recreate that container on another port."""
+        subprocess.run(
+            ["docker", "rm", "-f", RUSTFS_CONTAINER],
+            capture_output=True,
+            check=False,
+            stdin=subprocess.DEVNULL,
+        )
+        done = subprocess.run(
+            [
+                "docker",
+                "run",
+                "-d",
+                "--name",
+                RUSTFS_CONTAINER,
+                "-p",
+                "127.0.0.1:%d:9000" % port,
+                "-e",
+                "RUSTFS_VOLUMES=/data",
+                "-e",
+                "RUSTFS_ADDRESS=0.0.0.0:9000",
+                "-e",
+                "RUSTFS_ACCESS_KEY=" + RUSTFS_KEY,
+                "-e",
+                "RUSTFS_SECRET_KEY=" + RUSTFS_KEY,
+                RUSTFS_IMAGE,
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            stdin=subprocess.DEVNULL,
+        )
+        if done.returncode != 0:
+            raise StackError("docker run %s failed: %s" % (RUSTFS_IMAGE, done.stderr.strip()))
+        for _ in range(30):
+            if account.rustfs_alive(port):
+                break
+            time.sleep(1)
+        else:
+            return
+        # `-e NAME` with no value: docker copies it from its own environment, so no key sits on argv.
+        subprocess.run(
+            [
+                "docker",
+                "run",
+                "--rm",
+                "--network",
+                "host",
+                "-e",
+                "AWS_ACCESS_KEY_ID",
+                "-e",
+                "AWS_SECRET_ACCESS_KEY",
+                "-e",
+                "AWS_DEFAULT_REGION=us-east-1",
+                "amazon/aws-cli",
+                "s3api",
+                "create-bucket",
+                "--bucket",
+                RUSTFS_BUCKET,
+                "--endpoint-url",
+                "http://127.0.0.1:%d" % port,
+            ],
+            capture_output=True,
+            check=False,
+            stdin=subprocess.DEVNULL,
+            env={
+                **os.environ,
+                "AWS_ACCESS_KEY_ID": RUSTFS_KEY,
+                "AWS_SECRET_ACCESS_KEY": RUSTFS_KEY,
+            },
+        )
 
     def keys(self) -> dict[str, str]:
         try:
@@ -471,12 +565,29 @@ class Stack:
             for p in (opts.account_port, opts.daemon_port, opts.ssh_port)
             if self.rt.port_answers(p)
         ]
-        if self.rt.port_answers(RUSTFS_PORT) or self.rt.rustfs_alive(RUSTFS_PORT):
-            busy.append(RUSTFS_PORT)
+        if opts.rustfs_port == 0:
+            opts.rustfs_port = RUSTFS_PORT
+            if self.rt.port_answers(RUSTFS_PORT) or self.rt.rustfs_alive(RUSTFS_PORT):
+                opts.rustfs_port = self.rt.free_port()
+                log.info(
+                    "RustFS port %d is held (%s); using free port %d"
+                    % (
+                        RUSTFS_PORT,
+                        self.rt.port_holder(RUSTFS_PORT) or "holder unknown",
+                        opts.rustfs_port,
+                    )
+                )
+        elif self.rt.port_answers(opts.rustfs_port) or self.rt.rustfs_alive(opts.rustfs_port):
+            busy.append(opts.rustfs_port)
         if busy:
             raise StackError(
-                "port(s) %s already answer; refusing to start a stack over a listener this run did not start"
-                % ", ".join(str(p) for p in busy)
+                "port(s) %s already answer (%s); refusing to start a stack over a listener this run did not start"
+                % (
+                    ", ".join(str(p) for p in busy),
+                    "; ".join(
+                        "%d: %s" % (p, self.rt.port_holder(p) or "holder unknown") for p in busy
+                    ),
+                )
             )
         self.layout.dir.mkdir(parents=True, exist_ok=True)
         try:
@@ -492,13 +603,14 @@ class Stack:
         return 0
 
     def start_all(self, opts: Options) -> dict[str, str]:
-        self.start_rustfs()
+        self.start_rustfs(opts)
         account_url = self.start_account(opts)
         seeded = self.seed(opts)
         machine = self.start_machine(opts)
         self.enroll(account_url, seeded, machine)
         daemon_url = self.start_daemon(opts, account_url, seeded.executor)
         return {
+            "ONPREM_RUSTFS_PORT": str(opts.rustfs_port),
             "ONPREM_ACCOUNT_URL": account_url,
             "ONPREM_ACCOUNT_PORT": str(opts.account_port),
             "ONPREM_ACCOUNT_SQLITE": str(self.layout.sqlite),
@@ -521,12 +633,12 @@ class Stack:
             **machine,
         }
 
-    def start_rustfs(self) -> None:
-        log.step("Starting RustFS...")
-        self.record_compose(["config-rustfs", "config-rustfs-init"])
-        self.rt.start_rustfs()
-        if not self.rt.rustfs_alive(RUSTFS_PORT):
-            raise StackError("RustFS did not answer on port %d" % RUSTFS_PORT)
+    def start_rustfs(self, opts: Options) -> None:
+        log.step("Starting RustFS on port %d..." % opts.rustfs_port)
+        self.record_container(RUSTFS_CONTAINER)
+        self.rt.start_rustfs(opts.rustfs_port)
+        if not self.rt.rustfs_alive(opts.rustfs_port):
+            raise StackError("RustFS did not answer on port %d" % opts.rustfs_port)
 
     def account_env(self, opts: Options) -> dict[str, str]:
         keys = self.rt.keys()
@@ -547,6 +659,11 @@ class Stack:
             "DATABASE_PATH": str(self.layout.sqlite),
             # The single-org fallback of the per-org executor resolver: a revoked agent grant is pushed to this daemon (PLAN-rmcp-agent-grants.md Design 8).
             "EXECUTOR_URL": "http://127.0.0.1:%d" % opts.daemon_port,
+            # The blob store the stack started, at the port it chose (never the ambient 9100).
+            "CONFIG_R2_ENDPOINT": "http://127.0.0.1:%d" % opts.rustfs_port,
+            "CONFIG_R2_BUCKET": RUSTFS_BUCKET,
+            "CONFIG_R2_ACCESS_KEY_ID": RUSTFS_KEY,
+            "CONFIG_R2_SECRET_ACCESS_KEY": RUSTFS_KEY,
         }
         if opts.entry == "on-premise":
             env["ON_PREMISE_MODE"] = "true"
@@ -795,6 +912,7 @@ def parse(argv: list[str]) -> tuple[str, Options]:
         "--account-port": "account_port",
         "--daemon-port": "daemon_port",
         "--ssh-port": "ssh_port",
+        "--rustfs-port": "rustfs_port",
     }
     i = 0
     while i < len(rest):
