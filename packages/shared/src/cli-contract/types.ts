@@ -472,7 +472,8 @@ export interface ContractCommand {
   /**
    * The command's row of the signed reversibility table (command-reversibility.ts): its class,
    * what it touches, whether it needs a recovery point, how an AI reaches it and the approval tier
-   * it needs. Absent only in a contract generated before the table existed.
+   * it needs. The generator refuses a command with no row, so a current contract always carries it;
+   * it stays optional only for a contract generated before the table existed.
    */
   reversibility?: ContractReversibility;
 
