@@ -1,8 +1,8 @@
 """Pack, sign and publish a detector model bundle to the public-data bucket (PLAN-forensics-detection D8, D9, D11).
 
-    PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile public-data --profile model-signing -- \\
+    PYTHONPATH=.ci python3 -m rediacc_ci.core.bao_env exec --profile public-data --profile model-signing -- \\
         env PYTHONPATH=.ci python3 -m rediacc_ci.ops.publish_models --channel edge --percent 10 [--version N] [--seq N]
-    PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile public-data --profile model-signing -- \\
+    PYTHONPATH=.ci python3 -m rediacc_ci.core.bao_env exec --profile public-data --profile model-signing -- \\
         env PYTHONPATH=.ci python3 -m rediacc_ci.ops.publish_models --channel stable --promote
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.publish_models --dry-run --channel edge
 
@@ -14,7 +14,7 @@ HEADERS (D8). Objects and manifests carry `public, max-age=31536000, immutable`;
 
 SEQUENCE. `--seq` is the pointer sequence; without it the run reads the channel's current pointer from the bucket (the origin caches it for 60 seconds) and takes the next number (a missing pointer counts as 0). Machines refuse a pointer whose `seq` is not above the last one they saw.
 
-`--dry-run` prints every command it would run and touches neither the network nor the bucket. The model key (`MODEL_ED25519_PRIVATE_KEY`) and the bucket credentials (`R2_PUBLIC_DATA_ACCESS_KEY_ID`, `R2_PUBLIC_DATA_SECRET_ACCESS_KEY`) come from the two Bitwarden profiles and only ever sit in a child environment.
+`--dry-run` prints every command it would run and touches neither the network nor the bucket. The model key (`MODEL_MLDSA65_SEED_BENCH`, the base64 seed `modelsign -alg ml-dsa-65` reads; `--alg ed25519` reads `MODEL_ED25519_PRIVATE_KEY`) and the bucket credentials (`R2_PUBLIC_DATA_ACCESS_KEY_ID`, `R2_PUBLIC_DATA_SECRET_ACCESS_KEY`) come from the two Bitwarden profiles and only ever sit in a child environment.
 """
 
 from __future__ import annotations
@@ -45,11 +45,7 @@ PREFIX = "models"
 IMMUTABLE = "public, max-age=31536000, immutable"
 POINTER_CACHE = "public, max-age=60"
 FETCH_TIMEOUT_S = 30
-SECRET_NAMES = (
-    "MODEL_ED25519_PRIVATE_KEY",
-    "R2_PUBLIC_DATA_ACCESS_KEY_ID",
-    "R2_PUBLIC_DATA_SECRET_ACCESS_KEY",
-)
+BUCKET_SECRET_NAMES = ("R2_PUBLIC_DATA_ACCESS_KEY_ID", "R2_PUBLIC_DATA_SECRET_ACCESS_KEY")
 
 type Runner = Callable[[list[str], Mapping[str, str], pathlib.Path | None], int]
 type Fetcher = Callable[[str], bytes | None]
@@ -73,8 +69,28 @@ def renet_dir() -> pathlib.Path:
     return paths.repo_root() / "private" / "renet"
 
 
-def modelsign_argv(*args: str) -> list[str]:
-    return ["go", "run", "./cmd/modelsign", *args]
+ALG_MLDSA65 = "ml-dsa-65"
+ALG_ED25519 = "ed25519"
+ALGS = (ALG_MLDSA65, ALG_ED25519)
+# The store name of the bench ML-DSA-65 model seed (OpenBao `admin/MODEL_MLDSA65_SEED_BENCH`): base64 of the 32-byte seed, which `modelsign -alg ml-dsa-65` reads through `-key-env`.
+MLDSA_SEED_NAME = "MODEL_MLDSA65_SEED_BENCH"
+
+
+def modelsign_argv(*args: str, alg: str = ALG_ED25519, key_env: str = "") -> list[str]:
+    """`go run ./cmd/modelsign` with the algorithm flag; the global flags come before the verb."""
+    flags = ["-alg", alg]
+    if key_env:
+        flags += ["-key-env", key_env]
+    return ["go", "run", "./cmd/modelsign", *flags, *args]
+
+
+def signing_secret(args: argparse.Namespace) -> str:
+    """The environment variable `modelsign` reads the private key from for this run."""
+    return MLDSA_SEED_NAME if args.alg == ALG_MLDSA65 else "MODEL_ED25519_PRIVATE_KEY"
+
+
+def sign_argv(args: argparse.Namespace, *verb: str) -> list[str]:
+    return modelsign_argv(*verb, alg=args.alg, key_env=signing_secret(args))
 
 
 def default_endpoint() -> str:
@@ -175,11 +191,12 @@ def child_env(source: Mapping[str, str]) -> dict[str, str]:
     return env
 
 
-def require_secrets(source: Mapping[str, str]) -> None:
-    missing = [name for name in SECRET_NAMES if not source.get(name)]
+def require_secrets(source: Mapping[str, str], alg: str = ALG_ED25519) -> None:
+    key = MLDSA_SEED_NAME if alg == ALG_MLDSA65 else "MODEL_ED25519_PRIVATE_KEY"
+    missing = [name for name in (key, *BUCKET_SECRET_NAMES) if not source.get(name)]
     if missing:
         raise PublishError(
-            "missing %s: run under `bws_env exec --profile public-data --profile model-signing`"
+            "missing %s: run under `bao_env exec --profile public-data --profile model-signing`"
             % ", ".join(missing)
         )
 
@@ -216,7 +233,8 @@ def build_steps(
         )
     if not args.promote:
         # A promote keeps the edge signature it downloaded: signing the downloaded bytes here would put the model key under whatever the bucket held, and `modelsign pointer` verifies that signature against the key before it signs a pointer.
-        steps.append(Step("sign manifest", modelsign_argv("sign", str(manifest)), renet_dir()))
+        # Signing under ML-DSA-65 stamps the key id into the manifest and rewrites it, so nothing between pack and this step may hash or copy the manifest: the pointer step below reads the rewritten bytes.
+        steps.append(Step("sign manifest", sign_argv(args, "sign", str(manifest)), renet_dir()))
     pointer = [
         "pointer",
         "-channel",
@@ -232,7 +250,7 @@ def build_steps(
     ]
     if args.rollback:
         pointer.append("-rollback")
-    steps.append(Step("sign pointer", modelsign_argv(*pointer), renet_dir()))
+    steps.append(Step("sign pointer", sign_argv(args, *pointer), renet_dir()))
     if not args.promote:
         steps.append(Step("upload objects", [], upload="objects", cache=IMMUTABLE))
         steps.append(Step("upload manifest", [], upload="manifests", cache=IMMUTABLE))
@@ -298,6 +316,12 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     )
     parser.add_argument("--min-renet", default="0.0.0")
     parser.add_argument(
+        "--alg",
+        choices=ALGS,
+        default=ALG_MLDSA65,
+        help="signature algorithm; ml-dsa-65 reads the seed from $%s" % MLDSA_SEED_NAME,
+    )
+    parser.add_argument(
         "--rollback", action="store_true", help="let machines on a newer version move to this one"
     )
     parser.add_argument(
@@ -342,7 +366,7 @@ def run(
             )
             log.info("DRY-RUN %s: %s" % (step.label, what))
         return 0
-    require_secrets(source)
+    require_secrets(source, args.alg)
     env = child_env(source)
     read = read_bucket or bucket_reader(env, endpoint)
     with tempfile.TemporaryDirectory(prefix="publish-models-") as tmp:

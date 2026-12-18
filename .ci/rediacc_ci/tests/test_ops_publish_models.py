@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
 SECRETS = {
+    "MODEL_MLDSA65_SEED_BENCH": "seed",
     "MODEL_ED25519_PRIVATE_KEY": "k",
     "R2_PUBLIC_DATA_ACCESS_KEY_ID": "id",
     "R2_PUBLIC_DATA_SECRET_ACCESS_KEY": "secret",
@@ -213,9 +214,53 @@ def test_promote_without_an_edge_pointer_is_refused() -> None:
 
 def test_missing_secrets_are_refused_before_any_command() -> None:
     runner = FakeRunner()
-    with pytest.raises(pm.PublishError, match="MODEL_ED25519_PRIVATE_KEY"):
+    with pytest.raises(pm.PublishError, match="MODEL_MLDSA65_SEED_BENCH"):
         pm.run(args("--channel", "edge", "--version", "7"), {}, runner=runner, get=fetcher({}))
     assert runner.calls == []
+
+
+def signing_calls(runner: FakeRunner) -> list[list[str]]:
+    return [c for c in runner.calls if "./cmd/modelsign" in c]
+
+
+def test_publish_signs_with_ml_dsa_65_from_the_bench_seed() -> None:
+    """Every modelsign call names `-alg ml-dsa-65` and the seed variable; before the change none did (rc=1)."""
+    runner = FakeRunner()
+    pm.run(args("--channel", "edge", "--version", "7"), SECRETS, runner=runner, get=fetcher({}))
+    calls = signing_calls(runner)
+    assert len(calls) == 2
+    for call in calls:
+        at = call.index("./cmd/modelsign") + 1
+        assert call[at : at + 4] == ["-alg", "ml-dsa-65", "-key-env", "MODEL_MLDSA65_SEED_BENCH"]
+
+
+def test_ed25519_stays_selectable_and_reads_its_own_key() -> None:
+    runner = FakeRunner()
+    only_ed = {k: v for k, v in SECRETS.items() if k != "MODEL_MLDSA65_SEED_BENCH"}
+    pm.run(
+        args("--channel", "edge", "--version", "7", "--alg", "ed25519"),
+        only_ed,
+        runner=runner,
+        get=fetcher({}),
+    )
+    assert all("ed25519" in c and "MODEL_ED25519_PRIVATE_KEY" in c for c in signing_calls(runner))
+
+
+def test_nothing_touches_the_manifest_between_pack_and_sign() -> None:
+    """Signing rewrites the manifest (key id stamp), so pack is followed directly by the sign step and only then the pointer reads it."""
+    runner = FakeRunner()
+    pm.run(args("--channel", "edge", "--version", "7"), SECRETS, runner=runner, get=fetcher({}))
+    kinds = [
+        "pack"
+        if c[1:3] == ["models", "pack"]
+        else "sign"
+        if c[-2:-1] == ["sign"]
+        else "pointer"
+        if "pointer" in c
+        else "other"
+        for c in runner.calls
+    ]
+    assert kinds[:3] == ["pack", "sign", "pointer"]
 
 
 def test_signing_runs_inside_the_renet_tree() -> None:
