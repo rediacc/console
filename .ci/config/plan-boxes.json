@@ -1927,16 +1927,16 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 11,
+      "open": 2,
+      "done": 10,
       "open_sigs": [
+        "5dba6edc",
         "f7a1fc9a"
       ],
       "done_sigs": [
         "1988f857",
         "53d0d289",
         "58254038",
-        "5dba6edc",
         "7d8e5e2e",
         "81dec3d5",
         "8225566c",

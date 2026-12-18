@@ -425,8 +425,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 28 of 208.
-- Boxes done: 2643 of 3470 (76%).
-- Boxes open: 827.
+- Boxes done: 2642 of 3470 (76%).
+- Boxes open: 828.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -572,7 +572,7 @@ Promoted, from the plan files:
 | 140 | PLAN-stop-hook-retro-20261125.md | 5/6 | 1 open |
 | 141 | PLAN-stop-hook-retro-20261202.md | 8/10 | 2 open |
 | 142 | PLAN-cluster-crosssite-transport.md | 6/7 | 1 open |
-| 143 | PLAN-csi-staging-redesign.md | 11/12 | 1 open |
+| 143 | PLAN-csi-staging-redesign.md | 10/12 | 2 open |
 | 144 | PLAN-kubelet-cgroup-rediacc-slice.md | 6/8 | 2 open |
 | 145 | PLAN-cluster-live-proofs.md | 7/18 | 11 open |
 | 146 | PLAN-multicluster-local-suite.md | 5/6 | 1 open |
