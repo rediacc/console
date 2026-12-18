@@ -63,7 +63,7 @@ Any Machine may obtain a Free license for a Repository through the CLI without a
 
 6.2 Free Plan
 
-Free is the no-charge plan of a registered Account. It provides the features and limits published for it, community support only, and no service commitment. An Account returns to the Free plan when a trial or paid Subscription ends.
+Free is the no-charge plan of a registered Account. It provides the features and limits published for it, community support only, and no service commitment. An Account returns to the Free plan when a paid Subscription ends.
 
 Each person, and each organization together with its affiliates, may hold one Account on the Free plan or with the free Professional Subscription under Section 6.6 (a "No-Charge Account"), unless Rediacc agrees otherwise in writing. Colleagues in an organization join that organization's Account. A Repository belongs to the Account that first licensed it and may not be moved from one No-Charge Account to another; an Account with a paid Subscription may take over a Repository only with the approval of the Account that holds it.
 
@@ -158,7 +158,7 @@ Rediacc may modify, update or discontinue features of the Platform. Where practi
 
 10. Free License, Free Plans, Experimental Features and Early Access
 
-The Free license, the Free plan, trials, and any feature designated as "experimental", "beta" or "preview" (together, "No-Charge Services") are provided for evaluation and personal or internal use. No-Charge Services may be incomplete, unstable or limited, and may change as described in this Section.
+The Free license, the Free plan, and any feature designated as "experimental", "beta" or "preview" (together, "No-Charge Services") are provided for evaluation and personal or internal use. No-Charge Services may be incomplete, unstable or limited, and may change as described in this Section.
 
 NO-CHARGE SERVICES ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND AND WITHOUT ANY SERVICE COMMITMENT. Subject to the next paragraph, Rediacc may modify, limit or discontinue any No-Charge Service at any time.
 
