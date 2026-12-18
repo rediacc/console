@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: pt
-sourceHash: "c9d9d4f7c97a69a6"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "1fb6b66e0ce1254a"
+sourceCommit: "d622ccab5739b04bf24f7bde8050f7bab50a64b7"
 ---
 
 # Relatórios de incidentes
@@ -65,7 +65,7 @@ Cada relatório é assinado, pelo que qualquer alteração posterior à assinatu
 
 ## Mapa de campos
 
-Os campos do relatório mapeiam-se para o art. 23.º, n.º 4, da NIS2, o formato de notificação do Regulamento de Execução (UE) 2025/302 e o art. 33.º, n.º 3, do RGPD, pelo que o conteúdo passa de um para o outro sem ser redigitado. Por exemplo, o momento do conhecimento corresponde ao art. 23.º, n.º 4, alínea a), da NIS2 e ao art. 33.º, n.º 1, do RGPD, e a cronologia ao art. 23.º, n.º 4, alínea d), e ao art. 33.º, n.º 3, alínea a). Um campo sem equivalente num regime indica porquê.
+Os campos do relatório mapeiam-se para o art. 23.º, n.º 4, da NIS2 e o art. 33.º, n.º 3, do RGPD, pelo que o conteúdo passa de um para o outro sem ser redigitado. O modelo DORA de incidente grave (Regulamento de Execução (UE) 2025/302, anexo I) é um conjunto de relatórios próprio, com campos numerados próprios, e não é derivado das fases da NIS2. Por exemplo, o momento do conhecimento corresponde ao art. 23.º, n.º 4, alínea a), da NIS2 e ao art. 33.º, n.º 1, do RGPD, e a cronologia ao art. 23.º, n.º 4, alínea d), e ao art. 33.º, n.º 3, alínea a). Um campo sem equivalente num regime indica porquê.
 
 ## O que um relatório não afirma
 

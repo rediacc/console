@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: tr
-sourceHash: "c9d9d4f7c97a69a6"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "1fb6b66e0ce1254a"
+sourceCommit: "d622ccab5739b04bf24f7bde8050f7bab50a64b7"
 ---
 
 # Olay raporları
@@ -65,7 +65,7 @@ Her rapor imzalanır; bu yüzden imzadan sonraki her değişiklik algılanır. �
 
 ## Alan eşlemesi
 
-Rapor alanları NIS2 Madde 23(4), (AB) 2025/302 Uygulama Tüzüğü bildirim biçimi ve GDPR Madde 33(3) ile eşlenir; böylece içerik yeniden yazmadan aktarılır. Örneğin farkına varma zamanı NIS2 Madde 23(4)(a) ve GDPR Madde 33(1) ile, kronoloji ise Madde 23(4)(d) ve Madde 33(3)(a) ile eşlenir. Bir rejimde karşılığı olmayan bir alan nedenini belirtir.
+Rapor alanları NIS2 Madde 23(4) ve GDPR Madde 33(3) ile eşlenir; böylece içerik yeniden yazmadan aktarılır. DORA büyük olay şablonu ((AB) 2025/302 Uygulama Tüzüğü, Ek I) kendi numaralı alanlarına sahip ayrı bir rapor setidir ve NIS2 aşamalarından türetilmez. Örneğin farkına varma zamanı NIS2 Madde 23(4)(a) ve GDPR Madde 33(1) ile, kronoloji ise Madde 23(4)(d) ve Madde 33(3)(a) ile eşlenir. Bir rejimde karşılığı olmayan bir alan nedenini belirtir.
 
 ## Bir raporun iddia etmedikleri
 

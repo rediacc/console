@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: es
-sourceHash: "c9d9d4f7c97a69a6"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "1fb6b66e0ce1254a"
+sourceCommit: "d622ccab5739b04bf24f7bde8050f7bab50a64b7"
 ---
 
 # Informes de incidentes
@@ -65,7 +65,7 @@ Cada informe está firmado, de modo que cualquier cambio posterior a la firma se
 
 ## Mapa de campos
 
-Los campos del informe se asignan al art. 23(4) de NIS2, al formato de notificación del Reglamento de Ejecución (UE) 2025/302 y al art. 33(3) del RGPD, de modo que el contenido pasa de un régimen a otro sin volver a escribirlo. Por ejemplo, el momento de tener conocimiento se asigna al art. 23(4)(a) de NIS2 y al art. 33(1) del RGPD, y la cronología al art. 23(4)(d) y al art. 33(3)(a). Un campo sin equivalente en un régimen explica por qué.
+Los campos del informe se asignan al art. 23(4) de NIS2 y al art. 33(3) del RGPD, de modo que el contenido pasa de un régimen a otro sin volver a escribirlo. La plantilla DORA de incidentes graves (Reglamento de Ejecución (UE) 2025/302, anexo I) es un conjunto de informes propio, con campos numerados propios, y no se deriva de las fases de NIS2. Por ejemplo, el momento de tener conocimiento se asigna al art. 23(4)(a) de NIS2 y al art. 33(1) del RGPD, y la cronología al art. 23(4)(d) y al art. 33(3)(a). Un campo sin equivalente en un régimen explica por qué.
 
 ## Lo que un informe no afirma
 

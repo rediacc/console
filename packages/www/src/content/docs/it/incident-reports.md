@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: it
-sourceHash: "c9d9d4f7c97a69a6"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "1fb6b66e0ce1254a"
+sourceCommit: "d622ccab5739b04bf24f7bde8050f7bab50a64b7"
 ---
 
 # Report di incidente
@@ -65,7 +65,7 @@ Ogni report è firmato, quindi qualsiasi modifica successiva alla firma viene ri
 
 ## Mappa dei campi
 
-Ogni campo dei report è mappato su NIS2 art. 23(4), sul formato di notifica del Regolamento di esecuzione (UE) 2025/302 e sul GDPR art. 33(3), così il contenuto si riporta senza doverlo riscrivere. Per esempio, il momento della presa di conoscenza corrisponde a NIS2 art. 23(4)(a) e GDPR art. 33(1), e la cronologia all'art. 23(4)(d) e all'art. 33(3)(a). Un campo senza corrispondente in un regime ne spiega il motivo.
+Ogni campo dei report è mappato su NIS2 art. 23(4) e sul GDPR art. 33(3), così il contenuto si riporta senza doverlo riscrivere. Il modello DORA per gli incidenti gravi (Regolamento di esecuzione (UE) 2025/302, allegato I) è un set di report a sé, con campi numerati propri, e non deriva dalle fasi NIS2. Per esempio, il momento della presa di conoscenza corrisponde a NIS2 art. 23(4)(a) e GDPR art. 33(1), e la cronologia all'art. 23(4)(d) e all'art. 33(3)(a). Un campo senza corrispondente in un regime ne spiega il motivo.
 
 ## Cosa non afferma un report
 

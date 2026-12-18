@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: de
-sourceHash: "c9d9d4f7c97a69a6"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "1fb6b66e0ce1254a"
+sourceCommit: "d622ccab5739b04bf24f7bde8050f7bab50a64b7"
 ---
 
 # Vorfallberichte
@@ -65,7 +65,7 @@ Jeder Bericht ist signiert, sodass jede Änderung nach der Signatur erkannt wird
 
 ## Feldzuordnung
 
-Berichtsfelder werden auf NIS2 Art. 23 Abs. 4, das Meldeformat der Durchführungsverordnung (EU) 2025/302 und DSGVO Art. 33 Abs. 3 abgebildet, sodass Inhalte ohne erneutes Tippen übernommen werden. Zum Beispiel wird der Zeitpunkt der Kenntnis auf NIS2 Art. 23 Abs. 4 Buchst. a und DSGVO Art. 33 Abs. 1 abgebildet und die Chronologie auf Art. 23 Abs. 4 Buchst. d und Art. 33 Abs. 3 Buchst. a. Ein Feld ohne Entsprechung in einem Regelwerk sagt, warum.
+Berichtsfelder werden auf NIS2 Art. 23 Abs. 4 und DSGVO Art. 33 Abs. 3 abgebildet, sodass Inhalte ohne erneutes Tippen übernommen werden. Die DORA-Vorlage für schwerwiegende Vorfälle (Durchführungsverordnung (EU) 2025/302, Anhang I) ist ein eigener Berichtssatz mit eigenen nummerierten Feldern und wird nicht aus den NIS2-Stufen abgeleitet. Zum Beispiel wird der Zeitpunkt der Kenntnis auf NIS2 Art. 23 Abs. 4 Buchst. a und DSGVO Art. 33 Abs. 1 abgebildet und die Chronologie auf Art. 23 Abs. 4 Buchst. d und Art. 33 Abs. 3 Buchst. a. Ein Feld ohne Entsprechung in einem Regelwerk sagt, warum.
 
 ## Was ein Bericht nicht behauptet
 

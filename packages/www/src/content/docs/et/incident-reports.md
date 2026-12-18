@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11
 language: et
-sourceHash: "c9d9d4f7c97a69a6"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "1fb6b66e0ce1254a"
+sourceCommit: "d622ccab5739b04bf24f7bde8050f7bab50a64b7"
 ---
 
 # Intsidendiaruanded
@@ -65,7 +65,7 @@ Iga aruanne on allkirjastatud, seega tuvastatakse mis tahes muudatus pärast all
 
 ## Väljade vastendus
 
-Aruande väljad vastendatakse NIS2 art. 23(4), rakendusmääruse (EL) 2025/302 teavitusvormingu ja GDPR art. 33(3) külge, seega kandub sisu üle uuesti trükkimata. Näiteks teadlikuks saamise aeg vastab NIS2 art. 23(4)(a) ja GDPR art. 33(1) ning kronoloogia art. 23(4)(d) ja art. 33(3)(a). Väli, millel pole ühes korras vastet, ütleb, miks.
+Aruande väljad vastendatakse NIS2 art. 23(4) ja GDPR art. 33(3) külge, seega kandub sisu üle uuesti trükkimata. DORA suure intsidendi mall (rakendusmäärus (EL) 2025/302, I lisa) on eraldi aruandekomplekt oma nummerdatud väljadega ning seda ei tuletata NIS2 etappidest. Näiteks teadlikuks saamise aeg vastab NIS2 art. 23(4)(a) ja GDPR art. 33(1) ning kronoloogia art. 23(4)(d) ja art. 33(3)(a). Väli, millel pole ühes korras vastet, ütleb, miks.
 
 ## Mida aruanne ei väida
 
