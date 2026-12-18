@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-18T12:46:28.786Z",
+  "generatedAt": "2026-12-18T20:00:42.545Z",
   "legs": [
     {
       "index": 1,
@@ -743,6 +743,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_cap_wait.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_checks_git_route.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_ci_category.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_floor_lanes.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_identity.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_judge_fixset_scope.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_judge_log_upgrade.py",
@@ -1142,6 +1143,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_bgsweep_detached_waiter.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_covered_direct.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_cwd_roots.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_effort_advise.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_event_store.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_feedback_triage.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_gatecontract.py",
