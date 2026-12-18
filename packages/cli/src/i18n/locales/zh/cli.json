@@ -3609,6 +3609,17 @@
         "success": "{{name}} 已兑换。新的额度现已生效。",
         "needsRelogin": "当前登录暂时无法兑换代码。请重新运行 `rdc auth login` 以获取 campaign:redeem 权限范围。",
         "ipLimit": "此网络已兑换过代码。",
+        "refusal": {
+          "notFound": "没有使用此代码的活动。",
+          "emailUnverified": "请先验证账户邮箱：通过邮件链接登录一次。",
+          "notStarted": "此活动尚未开始。",
+          "windowClosed": "此活动已关闭。",
+          "exhausted": "此活动已没有剩余兑换次数。",
+          "orgRedeemed": "此组织已兑换过此活动。",
+          "emailRedeemed": "此邮箱已兑换过此活动。",
+          "ipUnknown": "无法读取此请求的网络地址。",
+          "termsChanged": "活动条款已更改。请重新运行该命令以查看。"
+        },
         "dimension": {
           "maxRepositorySizeGb": "仓库大小",
           "maxRepoLicenseIssuancesPerMonth": "每月仓库许可证数",

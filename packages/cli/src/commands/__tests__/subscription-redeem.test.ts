@@ -45,6 +45,7 @@ const mockFetch = vi.hoisted(() => vi.fn());
 vi.mock('../../services/account/account-client.js', () => ({ accountServerFetch: mockFetch }));
 vi.mock('../../services/account/license.js', () => ({}));
 
+import { errorOrigin } from '../../types/error-origins.js';
 import { setOutputFormat } from '../../utils/errors.js';
 import { executeSubscriptionRedeem } from '../subscription-redeem.js';
 
@@ -179,19 +180,60 @@ describe('plan redeem', () => {
     });
   });
 
-  it('passes a refusal of the server through unchanged', async () => {
+  it.each([
+    [404, 'CAMPAIGN_NOT_FOUND', 'refusal.notFound', 5],
+    [403, 'CAMPAIGN_EMAIL_UNVERIFIED', 'refusal.emailUnverified', 4],
+    [409, 'CAMPAIGN_NOT_STARTED', 'refusal.notStarted', 7],
+    [410, 'CAMPAIGN_WINDOW_CLOSED', 'refusal.windowClosed', 7],
+    [409, 'CAMPAIGN_PAUSED', 'statusPaused', 7],
+    [410, 'CAMPAIGN_ENDED', 'statusEnded', 7],
+    [409, 'CAMPAIGN_EXHAUSTED', 'refusal.exhausted', 7],
+    [409, 'CAMPAIGN_ORG_REDEEMED', 'refusal.orgRedeemed', 7],
+    [409, 'CAMPAIGN_EMAIL_REDEEMED', 'refusal.emailRedeemed', 7],
+    [400, 'CAMPAIGN_IP_UNKNOWN', 'refusal.ipUnknown', 2],
+    [409, 'CAMPAIGN_TERMS_CHANGED', 'refusal.termsChanged', 7],
+  ])(
+    'maps the %i refusal %s to its own message, code and user origin',
+    async (status, code, key, exitCode) => {
+      mockFetch.mockImplementation((path: string) =>
+        path.startsWith('/account/api/v1/redeem/preview')
+          ? Promise.resolve(PREVIEW)
+          : Promise.reject(Object.assign(new Error('server text'), { status, code }))
+      );
+      const failure = await executeSubscriptionRedeem('SPRING-26', { yes: true }).catch(
+        (e: unknown) => e as { code: string; message: string; exitCode: number }
+      );
+      expect(failure).toMatchObject({
+        code,
+        message: `commands.plan.redeem.${key}`,
+        exitCode,
+      });
+      expect(errorOrigin(code)).toBe('user');
+    }
+  );
+
+  it('reads the refusal code from the error details too', async () => {
     mockFetch.mockImplementation((path: string) =>
       path.startsWith('/account/api/v1/redeem/preview')
         ? Promise.resolve(PREVIEW)
         : Promise.reject(
-            Object.assign(new Error('This organization has already redeemed this campaign'), {
+            Object.assign(new Error('server text'), {
               status: 409,
-              code: 'CAMPAIGN_ORG_REDEEMED',
+              details: { code: 'CAMPAIGN_ORG_REDEEMED' },
             })
           )
     );
-    await expect(executeSubscriptionRedeem('SPRING-26', { yes: true })).rejects.toThrow(
-      'This organization has already redeemed this campaign'
+    await expect(executeSubscriptionRedeem('SPRING-26', { yes: true })).rejects.toMatchObject({
+      code: 'CAMPAIGN_ORG_REDEEMED',
+    });
+  });
+
+  it('passes an unknown failure of the server through unchanged', async () => {
+    mockFetch.mockImplementation((path: string) =>
+      path.startsWith('/account/api/v1/redeem/preview')
+        ? Promise.resolve(PREVIEW)
+        : Promise.reject(Object.assign(new Error('boom'), { status: 500 }))
     );
+    await expect(executeSubscriptionRedeem('SPRING-26', { yes: true })).rejects.toThrow('boom');
   });
 });

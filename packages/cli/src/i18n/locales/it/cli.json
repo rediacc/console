@@ -3609,6 +3609,17 @@
         "success": "{{name}} è stato riscattato. I nuovi limiti valgono da subito.",
         "needsRelogin": "Questo accesso non può ancora riscattare codici. Esegui di nuovo `rdc auth login` per ottenere lo scope campaign:redeem.",
         "ipLimit": "Da questa rete è già stato riscattato un codice.",
+        "refusal": {
+          "notFound": "Nessuna campagna ha questo codice.",
+          "emailUnverified": "Verifica prima l'e-mail dell'account: accedi una volta con un link ricevuto via e-mail.",
+          "notStarted": "Questa campagna non è ancora iniziata.",
+          "windowClosed": "Questa campagna è chiusa.",
+          "exhausted": "Questa campagna non ha più riscatti disponibili.",
+          "orgRedeemed": "Questa organizzazione ha già riscattato questa campagna.",
+          "emailRedeemed": "Questo indirizzo e-mail ha già riscattato questa campagna.",
+          "ipUnknown": "Non è stato possibile leggere l'indirizzo di rete di questa richiesta.",
+          "termsChanged": "Le condizioni della campagna sono cambiate. Esegui di nuovo il comando per rivederle."
+        },
         "dimension": {
           "maxRepositorySizeGb": "Dimensione del repository",
           "maxRepoLicenseIssuancesPerMonth": "Licenze repository al mese",

@@ -17,6 +17,7 @@ const ORIGINS = new Set(['user', 'environment', 'rediacc']);
 const DYNAMIC_FIRST_ARGS: Record<string, string> = {
   'error.code': 'cluster-snapshot forwards the code of a renet refusal',
   'result.code': 'renet-execution forwards the code renet reported',
+  'refusal.code': 'plan redeem: each CAMPAIGN_* refusal of the account server, every one listed',
   'networkDown ? ERROR_CODES.NETWORK_ERROR : ERROR_CODES.GENERAL_ERROR':
     'two envelope codes, both listed',
 };

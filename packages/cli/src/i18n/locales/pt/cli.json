@@ -3609,6 +3609,17 @@
         "success": "{{name}} foi resgatado. Os novos limites já estão em vigor.",
         "needsRelogin": "Esta sessão ainda não pode resgatar códigos. Execute `rdc auth login` novamente para obter o escopo campaign:redeem.",
         "ipLimit": "Já foi resgatado um código a partir desta rede.",
+        "refusal": {
+          "notFound": "Nenhuma campanha tem este código.",
+          "emailUnverified": "Confirme primeiro o e-mail da conta: entre uma vez com um link enviado por e-mail.",
+          "notStarted": "Esta campanha ainda não começou.",
+          "windowClosed": "Esta campanha foi encerrada.",
+          "exhausted": "Esta campanha não tem mais resgates disponíveis.",
+          "orgRedeemed": "Esta organização já resgatou esta campanha.",
+          "emailRedeemed": "Este e-mail já resgatou esta campanha.",
+          "ipUnknown": "Não foi possível ler o endereço de rede desta solicitação.",
+          "termsChanged": "Os termos da campanha mudaram. Execute o comando novamente para revisá-los."
+        },
         "dimension": {
           "maxRepositorySizeGb": "Tamanho do repositório",
           "maxRepoLicenseIssuancesPerMonth": "Licenças de repositório por mês",

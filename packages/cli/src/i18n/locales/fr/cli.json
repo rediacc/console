@@ -3609,6 +3609,17 @@
         "success": "{{name}} a été utilisé. Les nouvelles limites s'appliquent dès maintenant.",
         "needsRelogin": "Cette connexion ne peut pas encore utiliser de codes. Relancez `rdc auth login` pour obtenir le droit campaign:redeem.",
         "ipLimit": "Un code a déjà été utilisé depuis ce réseau.",
+        "refusal": {
+          "notFound": "Aucune campagne ne porte ce code.",
+          "emailUnverified": "Vérifiez d'abord l'e-mail du compte : connectez-vous une fois avec un lien reçu par e-mail.",
+          "notStarted": "Cette campagne n'a pas encore commencé.",
+          "windowClosed": "Cette campagne est terminée.",
+          "exhausted": "Il ne reste plus aucune utilisation pour cette campagne.",
+          "orgRedeemed": "Cette organisation a déjà utilisé cette campagne.",
+          "emailRedeemed": "Cet e-mail a déjà utilisé cette campagne.",
+          "ipUnknown": "L'adresse réseau de cette requête n'a pas pu être lue.",
+          "termsChanged": "Les conditions de la campagne ont changé. Relancez la commande pour les relire."
+        },
         "dimension": {
           "maxRepositorySizeGb": "Taille des dépôts",
           "maxRepoLicenseIssuancesPerMonth": "Licences de dépôt par mois",

@@ -3609,6 +3609,17 @@
         "success": "{{name}} を利用しました。新しい上限がただちに適用されます。",
         "needsRelogin": "このログインでは、まだコードを利用できません。`rdc auth login` をもう一度実行して、campaign:redeem スコープを取得してください。",
         "ipLimit": "このネットワークからはすでにコードが利用されています。",
+        "refusal": {
+          "notFound": "このコードのキャンペーンはありません。",
+          "emailUnverified": "先にアカウントのメールアドレスを確認してください。メールのリンクで一度サインインします。",
+          "notStarted": "このキャンペーンはまだ始まっていません。",
+          "windowClosed": "このキャンペーンは終了しました。",
+          "exhausted": "このキャンペーンの残り利用回数はありません。",
+          "orgRedeemed": "この組織はすでにこのキャンペーンを利用しています。",
+          "emailRedeemed": "このメールアドレスはすでにこのキャンペーンを利用しています。",
+          "ipUnknown": "このリクエストのネットワークアドレスを読み取れませんでした。",
+          "termsChanged": "キャンペーンの条件が変更されました。コマンドをもう一度実行して内容を確認してください。"
+        },
         "dimension": {
           "maxRepositorySizeGb": "リポジトリのサイズ",
           "maxRepoLicenseIssuancesPerMonth": "月あたりのリポジトリライセンス数",

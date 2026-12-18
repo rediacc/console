@@ -47,6 +47,17 @@ export const NAMED_ERROR_ORIGINS: Record<string, ErrorOrigin> = {
   FREE_LICENSE_NO_BACKUP: 'user',
   FEEDBACK_DAILY_LIMIT: 'user',
   CAMPAIGN_IP_LIMIT: 'user',
+  CAMPAIGN_NOT_FOUND: 'user',
+  CAMPAIGN_EMAIL_UNVERIFIED: 'user',
+  CAMPAIGN_NOT_STARTED: 'user',
+  CAMPAIGN_WINDOW_CLOSED: 'user',
+  CAMPAIGN_PAUSED: 'user',
+  CAMPAIGN_ENDED: 'user',
+  CAMPAIGN_EXHAUSTED: 'user',
+  CAMPAIGN_ORG_REDEEMED: 'user',
+  CAMPAIGN_EMAIL_REDEEMED: 'user',
+  CAMPAIGN_IP_UNKNOWN: 'user',
+  CAMPAIGN_TERMS_CHANGED: 'user',
   EXECUTOR_SESSION_UNKNOWN: 'environment',
   // The sealed exec channel and its per-request slices (PLAN-config-unlock-security Design E4): a
   // dropped answer or a client that sent no slice is the client's or the network's, never rediacc's.

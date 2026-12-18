@@ -3609,6 +3609,17 @@
         "success": "{{name}} kullanıldı. Yeni sınırlar artık geçerli.",
         "needsRelogin": "Bu oturum henüz kod kullanamıyor. campaign:redeem kapsamını almak için `rdc auth login` komutunu yeniden çalıştırın.",
         "ipLimit": "Bu ağdan zaten bir kod kullanıldı.",
+        "refusal": {
+          "notFound": "Bu koda sahip bir kampanya yok.",
+          "emailUnverified": "Önce hesabın e-postasını doğrulayın: e-posta bağlantısıyla bir kez oturum açın.",
+          "notStarted": "Bu kampanya henüz başlamadı.",
+          "windowClosed": "Bu kampanya kapandı.",
+          "exhausted": "Bu kampanyada kullanım hakkı kalmadı.",
+          "orgRedeemed": "Bu kuruluş bu kampanyayı zaten kullandı.",
+          "emailRedeemed": "Bu e-posta bu kampanyayı zaten kullandı.",
+          "ipUnknown": "Bu isteğin ağ adresi okunamadı.",
+          "termsChanged": "Kampanya koşulları değişti. İncelemek için komutu yeniden çalıştırın."
+        },
         "dimension": {
           "maxRepositorySizeGb": "Depo boyutu",
           "maxRepoLicenseIssuancesPerMonth": "Aylık depo lisansı",

@@ -3609,6 +3609,17 @@
         "success": "Se canjeó {{name}}. Los nuevos límites se aplican ya.",
         "needsRelogin": "Este inicio de sesión aún no puede canjear códigos. Ejecuta `rdc auth login` de nuevo para obtener el ámbito campaign:redeem.",
         "ipLimit": "Ya se canjeó un código desde esta red.",
+        "refusal": {
+          "notFound": "Ninguna campaña tiene este código.",
+          "emailUnverified": "Verifica primero el correo de la cuenta: inicia sesión una vez con un enlace por correo.",
+          "notStarted": "Esta campaña aún no ha comenzado.",
+          "windowClosed": "Esta campaña ha terminado.",
+          "exhausted": "A esta campaña ya no le quedan canjes.",
+          "orgRedeemed": "Esta organización ya ha canjeado esta campaña.",
+          "emailRedeemed": "Este correo ya ha canjeado esta campaña.",
+          "ipUnknown": "No se pudo leer la dirección de red de esta solicitud.",
+          "termsChanged": "Las condiciones de la campaña han cambiado. Vuelve a ejecutar el comando para revisarlas."
+        },
         "dimension": {
           "maxRepositorySizeGb": "Tamaño del repositorio",
           "maxRepoLicenseIssuancesPerMonth": "Licencias de repositorio al mes",

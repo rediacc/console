@@ -3609,6 +3609,17 @@
         "success": "{{name}} wurde eingelöst. Die neuen Limits gelten ab sofort.",
         "needsRelogin": "Mit dieser Anmeldung können noch keine Codes eingelöst werden. Führen Sie `rdc auth login` erneut aus, um den Scope campaign:redeem zu erhalten.",
         "ipLimit": "Von diesem Netzwerk aus wurde bereits ein Code eingelöst.",
+        "refusal": {
+          "notFound": "Keine Aktion hat diesen Code.",
+          "emailUnverified": "Bestätigen Sie zuerst die E-Mail-Adresse des Kontos: einmal mit einem E-Mail-Link anmelden.",
+          "notStarted": "Diese Aktion hat noch nicht begonnen.",
+          "windowClosed": "Diese Aktion ist beendet.",
+          "exhausted": "Von dieser Aktion sind keine Einlösungen mehr übrig.",
+          "orgRedeemed": "Diese Organisation hat diese Aktion bereits eingelöst.",
+          "emailRedeemed": "Diese E-Mail-Adresse hat diese Aktion bereits eingelöst.",
+          "ipUnknown": "Die Netzwerkadresse dieser Anfrage konnte nicht gelesen werden.",
+          "termsChanged": "Die Aktionsbedingungen haben sich geändert. Den Befehl erneut ausführen, um sie zu prüfen."
+        },
         "dimension": {
           "maxRepositorySizeGb": "Repository-Größe",
           "maxRepoLicenseIssuancesPerMonth": "Repository-Lizenzen pro Monat",

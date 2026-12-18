@@ -129,14 +129,74 @@ function printTerms(preview: CampaignPreview): void {
   outputService.info(preview.termsText);
 }
 
-/** The server's own refusal text; a token without the `campaign:redeem` scope is told to log in again. */
+/** Each refusal the account server answers, as its own literal message key and the exit code of its class. */
+const REFUSALS: Record<string, { code: string; message: () => string; exitCode: number }> = {
+  CAMPAIGN_NOT_FOUND: {
+    code: 'CAMPAIGN_NOT_FOUND',
+    message: () => t('commands.plan.redeem.refusal.notFound'),
+    exitCode: EXIT_CODES.NOT_FOUND,
+  },
+  CAMPAIGN_EMAIL_UNVERIFIED: {
+    code: 'CAMPAIGN_EMAIL_UNVERIFIED',
+    message: () => t('commands.plan.redeem.refusal.emailUnverified'),
+    exitCode: EXIT_CODES.PERMISSION_DENIED,
+  },
+  CAMPAIGN_NOT_STARTED: {
+    code: 'CAMPAIGN_NOT_STARTED',
+    message: () => t('commands.plan.redeem.refusal.notStarted'),
+    exitCode: EXIT_CODES.API_ERROR,
+  },
+  CAMPAIGN_WINDOW_CLOSED: {
+    code: 'CAMPAIGN_WINDOW_CLOSED',
+    message: () => t('commands.plan.redeem.refusal.windowClosed'),
+    exitCode: EXIT_CODES.API_ERROR,
+  },
+  CAMPAIGN_PAUSED: {
+    code: 'CAMPAIGN_PAUSED',
+    message: () => t('commands.plan.redeem.statusPaused'),
+    exitCode: EXIT_CODES.API_ERROR,
+  },
+  CAMPAIGN_ENDED: {
+    code: 'CAMPAIGN_ENDED',
+    message: () => t('commands.plan.redeem.statusEnded'),
+    exitCode: EXIT_CODES.API_ERROR,
+  },
+  CAMPAIGN_EXHAUSTED: {
+    code: 'CAMPAIGN_EXHAUSTED',
+    message: () => t('commands.plan.redeem.refusal.exhausted'),
+    exitCode: EXIT_CODES.API_ERROR,
+  },
+  CAMPAIGN_ORG_REDEEMED: {
+    code: 'CAMPAIGN_ORG_REDEEMED',
+    message: () => t('commands.plan.redeem.refusal.orgRedeemed'),
+    exitCode: EXIT_CODES.API_ERROR,
+  },
+  CAMPAIGN_EMAIL_REDEEMED: {
+    code: 'CAMPAIGN_EMAIL_REDEEMED',
+    message: () => t('commands.plan.redeem.refusal.emailRedeemed'),
+    exitCode: EXIT_CODES.API_ERROR,
+  },
+  CAMPAIGN_IP_UNKNOWN: {
+    code: 'CAMPAIGN_IP_UNKNOWN',
+    message: () => t('commands.plan.redeem.refusal.ipUnknown'),
+    exitCode: EXIT_CODES.INVALID_ARGUMENTS,
+  },
+  CAMPAIGN_TERMS_CHANGED: {
+    code: 'CAMPAIGN_TERMS_CHANGED',
+    message: () => t('commands.plan.redeem.refusal.termsChanged'),
+    exitCode: EXIT_CODES.API_ERROR,
+  },
+};
+
+/** A token without the `campaign:redeem` scope is told to log in again; each campaign refusal gets its own code and message, origin user. */
 function redeemFailure(error: unknown): Error {
   const failure = error as Partial<AccountFetchError> | null;
   if (failure?.status === 403 && /Missing required scope/.test(failure.message ?? '')) {
     return new ValidationError(t('commands.plan.redeem.needsRelogin'));
   }
+  const code = failure?.code ?? failure?.details?.code;
   // The per-IP refusal is a rate limit, not a general failure: its own code and the rate-limited exit.
-  if (failure?.status === 429 && (failure.code ?? failure.details?.code) === 'CAMPAIGN_IP_LIMIT') {
+  if (failure?.status === 429 && code === 'CAMPAIGN_IP_LIMIT') {
     return new CliExitError(
       'CAMPAIGN_IP_LIMIT',
       failure.message ?? t('commands.plan.redeem.ipLimit'),
@@ -145,6 +205,13 @@ function redeemFailure(error: unknown): Error {
         retryable: false,
       }
     );
+  }
+  const refusal = typeof code === 'string' ? REFUSALS[code] : undefined;
+  if (refusal) {
+    return new CliExitError(refusal.code, refusal.message(), {
+      exitCode: refusal.exitCode,
+      retryable: false,
+    });
   }
   return error instanceof Error ? error : new Error(String(error));
 }

@@ -3654,6 +3654,17 @@
         "success": "{{name}} was redeemed. The new limits apply now.",
         "needsRelogin": "This login cannot redeem codes yet. Run `rdc auth login` again to get the campaign:redeem scope.",
         "ipLimit": "Redeemed from this network already.",
+        "refusal": {
+          "notFound": "No campaign has this code.",
+          "emailUnverified": "Verify the account email first: sign in once with an email link.",
+          "notStarted": "This campaign has not started yet.",
+          "windowClosed": "This campaign has closed.",
+          "exhausted": "This campaign has no redemptions left.",
+          "orgRedeemed": "This organization has already redeemed this campaign.",
+          "emailRedeemed": "This email has already redeemed this campaign.",
+          "ipUnknown": "The network address of this request could not be read.",
+          "termsChanged": "The campaign terms changed. Run the command again to review them."
+        },
         "dimension": {
           "maxRepositorySizeGb": "Repository size",
           "maxRepoLicenseIssuancesPerMonth": "Repository licenses per month",
