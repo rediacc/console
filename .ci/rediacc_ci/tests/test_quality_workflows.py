@@ -327,3 +327,28 @@ def test_the_control_a_step_without_the_env_is_detected() -> None:
         % GATE_PATHS_STEP
     )
     assert "GITHUB_TOKEN: ${{ github.token }}" not in stripped
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        'echo "x=$(cmd)" >> "$GITHUB_OUTPUT"; echo "::error::done"',
+        'echo "PR #$(cmd)"',
+        'echo "x=$(cmd)"',
+    ],
+)
+def test_an_echoed_substitution_is_flagged_even_beside_an_error_annotation_or_a_hash(line):
+    assert [n for n, _ in mod.echo_substitution_hits([line])] == [1]
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        'echo "::error::$(cmd)"',
+        'echo "now $(date +%s)"',
+        '# echo "x=$(cmd)"',
+        'v="$(cmd)"',
+    ],
+)
+def test_an_annotation_a_date_a_comment_or_a_plain_assignment_stays_silent(line):
+    assert mod.echo_substitution_hits([line]) == []

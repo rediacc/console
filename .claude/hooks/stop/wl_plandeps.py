@@ -137,7 +137,7 @@ def _live_targets(
     try:
         path = _find_proof_tiers(hook, start)
     except FileNotFoundError as exc:
-        # Only a fixture tree falls back: a real checkout carries scripts/ci-runner/gates.lock.json beside its map, and one that lost the map raises, whether the hook file sits in it or a private hook copy reads it as the cwd's repository. The cwd's repository is never read across a repository boundary (`_find_proof_tiers`).
+        # Only a fixture tree falls back: a real checkout carries scripts/ci-runner/gates.lock.json (REAL_CHECKOUT_MARK, in the repository root's scripts/, apart from the map under .ci/config/), and one that lost the map raises, whether the hook file sits in it or a private hook copy reads it as the cwd's repository. The cwd's repository is never read across a repository boundary (`_find_proof_tiers`).
         real = _real_checkout(hook.parent) or _real_checkout(start)
         if real is not None:
             raise FileNotFoundError(
