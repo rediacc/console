@@ -858,8 +858,8 @@ def test_a_retired_level_under_a_pause_note_is_refused_and_does_not_pause():
     assert problems == ["%s: effort: expected off|on, got 'ultra'" % PQ.QUEUE_REL]
 
 
-def test_the_shipped_table_names_the_two_levels_and_three_row_values():
-    """Every key of the shipped table resolves at each level to block or off, and no row, bundle or tuned `from` entry names a level of the retired dial."""
+def test_the_shipped_table_names_the_two_levels_and_four_row_values():
+    """Every key of the shipped table resolves at each level to block, advise or off (advise only at `on`), and no row, bundle or tuned `from` entry names a level of the retired dial."""
     table = E.load(REPO / E.TABLE_REL)[0]
     assert table is not None
     assert tuple(table["levels"]) == E.LEVELS
@@ -869,7 +869,8 @@ def test_the_shipped_table_names_the_two_levels_and_three_row_values():
         assert set(entry) == {"block"}, key
         marks.append(entry["block"])
         for level in E.LEVELS:
-            assert E.verdict(key, level, table) in (E.BLOCK, E.OFF), (key, level)
+            assert E.verdict(key, level, table) in (E.BLOCK, E.ADVISE, E.OFF), (key, level)
+        assert E.verdict(key, "off", table) != E.ADVISE, key
     assert len(marks) > 100, "the scan read the table's rows"
     assert set(marks) <= set(E.MARKS)
     assert not [w for w in E.RETIRED if '"%s"' % w in (REPO / E.TABLE_REL).read_text("utf-8")]
@@ -880,7 +881,7 @@ def test_the_shipped_table_names_the_two_levels_and_three_row_values():
     }
     blocking, advisory = E.produced_keys()
     assert E.table_problems(table, blocking, advisory) == []
-    assert 'checks: open-items: expected {"block": "on|none"}' in "\n".join(
+    assert 'checks: open-items: expected {"block": "on|advise|none"}' in "\n".join(
         E.table_problems(planted, blocking, advisory)
     )
 

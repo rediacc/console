@@ -546,9 +546,9 @@ with tempfile.TemporaryDirectory() as td:
 
 effort = json.loads((_REAL.parents[2] / "config" / "effort.json").read_text(encoding="utf-8"))
 check(
-    "effort: the plain-words row blocks on the `on` key",
+    "effort: the plain-words row is an `advise` row (the digest, operator ruling 2026-12-18)",
     effort["checks"].get("plain-words"),
-    {"block": "on"},
+    {"block": "advise"},
 )
 
 # ---- wiring: the member runs in the post-tool pattern and the summed timeout covers it

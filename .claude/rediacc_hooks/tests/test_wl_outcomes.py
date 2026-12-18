@@ -70,7 +70,9 @@ def test_work_a_tick_of_the_named_item_within_the_window(world):
     assert world.outcomes() == [("open-items", "work")]
     row = world.rows()[0]
     assert row["why"] == "tick #abcd1234"
-    assert (row["verdict"], row["level"], row["session"]) == ("block", "on", ME)
+    # The verdict recorded is the shipped table's for the key: `advise` since the ruling of 2026-12-18.
+    assert E.verdict("open-items", "on") == E.ADVISE
+    assert (row["verdict"], row["level"], row["session"]) == ("advise", "on", ME)
     assert row["id"].startswith("eo-")
 
 

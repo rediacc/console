@@ -212,15 +212,15 @@ def main():
     bare.mkdir()
     control("a tree with no inventory is silent", D.verdict(bare, "on", TABLE, GATE), (None, None))
 
-    # 8. the DI8 wiring: the shipped effort table carries the key (blocks at on), wl_checks raises it and the advisory twin, and neither loop profile parks it
+    # 8. the DI8 wiring: the shipped effort table carries the key (an `advise` row: the digest at on), wl_checks raises it and the advisory twin, and neither loop profile parks it
     import wl_effort
     import wl_standdown
 
     shipped = wl_effort.load()[0]
     control(
-        "the shipped effort table blocks deploy-inventory at on",
+        "the shipped effort table advises deploy-inventory at on",
         wl_effort.verdict(D.KEY, "on", shipped),
-        "block",
+        "advise",
     )
     control(
         "the shipped effort table turns deploy-inventory off at off",

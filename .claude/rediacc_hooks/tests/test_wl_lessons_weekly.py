@@ -247,7 +247,7 @@ def test_the_hint_proposals_advisory_and_its_effort_row_are_gone():
     effort = json.loads((root / ".claude" / "config" / "effort.json").read_text(encoding="utf-8"))
     keys = set(effort["checks"])
     assert "hint-proposals" not in keys
-    assert effort["checks"]["lessons-weekly"] == {"block": "on"}
+    assert effort["checks"]["lessons-weekly"] == {"block": "advise"}
     checks = (root / ".claude" / "hooks" / "stop" / "wl_checks.py").read_text(encoding="utf-8")
     assert '"hint-proposals"' not in checks
 

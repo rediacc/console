@@ -246,6 +246,8 @@ def verdict(root, items):
         open_sigs=lambda: WN.promoted_open_sigs(root),
         vm_verified=lambda: B.vmcheck_admits(root),
         mem_gb=lambda: 64.0,
+        # Pinned like the memory: the live load average differs between two reads.
+        load=lambda: {"load1": 1.0, "cpus": 8, "mem_free": 0.5},
     )
     cap.pop("age", None)
     return json.loads(

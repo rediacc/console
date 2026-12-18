@@ -118,7 +118,7 @@ def test_the_advisory_rides_the_allow_queue_at_advise_level():
     assert 'vadd("feedback-triage-due"' not in source
     assert re.search(r'"feedback-triage-due",\s*_ft,', source)
     table = json.loads((wlfix.STOP_DIR.parent.parent / "config" / "effort.json").read_text("utf-8"))
-    assert table["checks"]["feedback-triage-due"] == {"block": "on"}
+    assert table["checks"]["feedback-triage-due"] == {"block": "advise"}
     assert "feedback-triage-due" not in wl_standdown.CORE
 
 

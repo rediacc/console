@@ -97,7 +97,7 @@ def test_registration_effort_ladder_and_standdown() -> None:
     assert not problems, problems
     row = table["checks"].get(KEY)
     assert isinstance(row, dict), row
-    assert row.get("block") in table["levels"], row
+    assert row.get("block") in E.ROW_MARKS, row
     assert K.check_tier(KEY) == K.T_INTEGRITY
     for profile in STD.PROFILES:
         assert K.stand_down_keeps(profile, KEY, False, False), profile.name

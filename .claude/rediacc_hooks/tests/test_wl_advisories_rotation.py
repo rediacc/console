@@ -460,18 +460,23 @@ def test_209h_control_an_off_domain_briefing_still_arrives_without_a_hint(wl):
     assert hint_n(got.out) == 0, broke
 
 
-def test_209i_the_kill_switch_silences_the_hint_and_nothing_else(wl):
-    """THE KILL SWITCH, now the effort level: `quiet` turns `agent_hint` off in its bundle (the fence takes `effort` alone, agent/plans/PLAN-simple-two-tree-loop.md B5). Positive presence first, for the reason case 208 records."""
-    wl.settings(effort="off")
+def test_209i_the_kill_switch_silences_the_hint_with_the_whole_allow_report(wl):
+    """THE KILL SWITCH, now the effort level: `off` turns `agent_hint` off in its bundle (the fence takes `effort` alone, agent/plans/PLAN-simple-two-tree-loop.md B5). A plain `off` is the quiet level (operator ruling 2026-12-18): the FLOOR runs and the allow report says nothing, the guide included. Positive presence first, for the reason case 208 records: the same world at `on` carries the guide."""
     wl.mk_agent("fixtureagent", HINT_DESC)
     hint_fixture(wl)
     # The positive-presence section, as in 209A's control.
     wl.add_item("- [?] (deadbeef) keep the flag? DEFAULT: keep it")
     wl.say("## Remaining\n- the flag decision, deferred with a default")
+    loud = wl.run()
+    assert "WORKLIST GUIDE" in loud.out, "209I CONTROL: the report at on: %s" % loud.out[:400]
+    wl.newturn()
+    wl.say("## Remaining\n- the flag decision, deferred with a default")
+    wl.settings(effort="off")
     got = wl.run()
-    killed = "209I the kill switch did not kill, or it killed the whole report: %s" % got.out[:400]
-    assert "WORKLIST GUIDE" in got.out, killed
+    killed = "209I the quiet level did not silence the report: %s" % got.out[:400]
+    assert got.decision == "allow", killed
     assert hint_n(got.out) == 0, killed
+    assert got.out.strip() == "", killed
 
 
 def test_209j_the_per_session_cap_holds_across_two_different_agents(wl):

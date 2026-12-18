@@ -1,6 +1,6 @@
 """The effort level through the real Stop hook (agent/plans/PLAN-stop-hook-effort.md boxes E3 and E4; two levels by operator ruling ASKED:2026-12-04, item #57610e77).
 
-E3: one key of each family is driven through both levels, `on` (every check blocks) and `off` (the FLOOR alone), and the FLOOR blocks at `off`. No level turns a block into an advisory: the advise tier is retired with `quiet`, `smart`, `high` and `low`, and a stored retired level reads as `on`. The table verdicts are read from the real table.
+E3: one key of each family is driven through both levels, `on` (an `on` row blocks, an `advise` row rides the advisory digest) and `off` (the FLOOR alone), and the FLOOR blocks at `off`. No level turns a block into an advisory: the mark of a row does (`advise`, operator ruling 2026-12-18; its own suite is test_wl_effort_advise.py). `quiet`, `smart`, `high` and `low` are retired as level names, and a QUEUE.md naming one runs as `on`. The table verdicts are read from the real table.
 
 THE STAFFING FLOOR: `ready-unstaffed` is a FLOOR key, so ready work with no writer or runner blocks at `on` and at `off`; only a pause (effort `off` with a `pause:` note), the landing tree, the merge phase and a roster that cannot count stand it down. Its segment-level controls (the survey worlds) are in .claude/hooks/stop/test-wl_writersnow-refill.py.
 
@@ -48,7 +48,7 @@ def blocked_keys(fx) -> set[str]:
 def test_the_dial_has_two_levels_and_on_is_the_fail_safe():
     assert E.LEVELS == LEVELS
     assert E.FAILSAFE == "on"
-    assert (E.BLOCK, E.OFF) == ("block", "off")
+    assert (E.BLOCK, E.ADVISE, E.OFF) == ("block", "advise", "off")
     table = E.load()[0]
     assert table["levels"] == list(LEVELS)
     assert set(table["bundles"]) == set(LEVELS)
@@ -77,7 +77,7 @@ def test_paused_needs_the_off_level_and_a_pause_note_with_a_reason():
 FAMILIES = [
     ("floor", "ci-red", ("block", "block")),
     ("staffing-floor", "ready-unstaffed", ("block", "block")),
-    ("mission", "open-items", ("off", "block")),
+    ("mission", "open-items", ("off", "advise")),
     ("owed", "bg-report", ("off", "block")),
     ("integrity", "completion", ("off", "block")),
     ("report", "no-remaining", ("off", "block")),
@@ -94,11 +94,15 @@ def test_one_key_per_family_through_both_levels(family, key, want):
     assert E.verdict(key + ":x", "on") == want[1]
 
 
-def test_no_verdict_is_an_advisory_at_any_level():
-    """The advise tier is retired: every key of the shipped table blocks or is off, at both levels."""
+def test_only_an_advise_row_advises_and_only_at_on():
+    """Every key of the shipped table blocks, advises or is off; the advisories are exactly the `advise` rows at `on`, and `off` has none."""
     table = E.load()[0]
     got = {E.verdict(key, level, table) for key in table["checks"] for level in LEVELS}
-    assert got == {E.BLOCK, E.OFF}
+    assert got == {E.BLOCK, E.ADVISE, E.OFF}
+    advised = {key for key in table["checks"] if E.verdict(key, "on", table) == E.ADVISE}
+    assert advised == {k for k, row in table["checks"].items() if row == {"block": "advise"}}
+    assert advised
+    assert not [key for key in table["checks"] if E.verdict(key, "off", table) == E.ADVISE]
 
 
 def test_a_none_row_is_off_at_every_level_and_never_shown():
@@ -139,7 +143,7 @@ def test_advisory_keys_are_shown_at_on_and_hidden_at_off():
     assert E.advises("agent-hint", None) is True  # no stop in progress: everything passes
 
 
-def test_the_table_rule_takes_the_three_row_values_and_refuses_the_rest():
+def test_the_table_rule_takes_the_four_row_values_and_refuses_the_rest():
     table = E.load()[0]
     blocking, advisory = E.produced_keys()
     assert E.table_problems(table, blocking, advisory) == []
@@ -150,8 +154,12 @@ def test_the_table_rule_takes_the_three_row_values_and_refuses_the_rest():
         return "\n".join(E.table_problems(planted, blocking, advisory))
 
     assert problems("open-items", {"block": "none"}) == ""
-    assert 'open-items: expected {"block": "on|none"}' in problems("open-items", {"block": "high"})
-    assert 'open-items: expected {"block": "on|none"}' in problems(
+    assert problems("open-items", {"block": "on"}) == ""
+    assert problems("open-items", {"block": "advise"}) == ""
+    assert 'open-items: expected {"block": "on|advise|none"}' in problems(
+        "open-items", {"block": "high"}
+    )
+    assert 'open-items: expected {"block": "on|advise|none"}' in problems(
         "open-items", {"block": "on", "advise": "on"}
     )
     assert "open-items is marked floor but is not in wl_floor.FLOOR" in problems(
@@ -203,14 +211,17 @@ def test_control_a_loop_variable_no_enclosing_loop_binds_yields_no_keys(tmp_path
 
 def test_level_keys_sorts_blocking_checks_and_advisories():
     rows = E.level_keys(E.load()[0], "off")
-    assert sorted(rows) == ["block", "hidden", "off", "shown"]
+    assert sorted(rows) == ["advise", "block", "hidden", "off", "shown"]
     assert set(rows["block"]) == set(FLOOR.FLOOR)
+    assert rows["advise"] == []
     assert "open-items" in rows["off"]
+    assert "completion" in rows["off"]
     assert "agent-hint" in rows["hidden"]
     at_on = E.level_keys(E.load()[0], "on")
-    assert at_on["off"] == []
-    assert at_on["hidden"] == []
-    assert "open-items" in at_on["block"]
+    none_rows = {k for k, row in E.load()[0]["checks"].items() if row == {"block": "none"}}
+    assert set(at_on["off"]) | set(at_on["hidden"]) == none_rows
+    assert "completion" in at_on["block"]
+    assert "open-items" in at_on["advise"]
     assert "agent-hint" in at_on["shown"]
 
 
@@ -234,7 +245,7 @@ def cap(**kw):
 
 
 def test_ready_unstaffed_names_the_unstaffed_target_and_the_free_cluster():
-    assert K.ready_unstaffed(cap()) == {"clusters": ["CL-A"], "targets": ["bench"]}
+    assert K.ready_unstaffed(cap()) == {"clusters": ["CL-A"], "targets": ["bench"], "lanes": []}
     text = K.staffing_text(cap(), "deadbeef")
     assert text.startswith("READY WORK UNSTAFFED (blocks at every effort level)")
     assert "effort=off -- pause: <why>" in text
@@ -276,13 +287,21 @@ def test_regression_three_released_holds_block_and_the_text_names_the_three_item
         for target, item in (("bench", "aa11aa11"), ("hostinger", "bb22bb22"), ("vm", "cc33cc33"))
     ]
     model = cap(free=[], targets=released)
-    assert K.ready_unstaffed(model) == {"clusters": [], "targets": ["bench", "hostinger", "vm"]}
+    assert K.ready_unstaffed(model) == {
+        "clusters": [],
+        "targets": ["bench", "hostinger", "vm"],
+        "lanes": [],
+    }
     text = K.staffing_text(model, "deadbeef")
     for item in ("aa11aa11", "bb22bb22", "cc33cc33"):
         assert item in text, text
     # CONTROL: the same three still held order nothing.
     held = [{**t, "state": "held"} for t in released]
-    assert K.ready_unstaffed(cap(free=[], targets=held)) == {"clusters": [], "targets": []}
+    assert K.ready_unstaffed(cap(free=[], targets=held)) == {
+        "clusters": [],
+        "targets": [],
+        "lanes": [],
+    }
 
 
 # ---- through the real Stop hook ------------------------------------------------------------------
@@ -295,6 +314,8 @@ REPORT_KEYS = ("no-remaining", "agent-state")
 def stop_at(world, level, note=None):
     """One fresh stop of this world (an open item, no `## Remaining`) at `level`: (decision, blocked keys, queued keys)."""
     world.setup()
+    # This suite reads the shipped marks, so the world runs the shipped table, not the fixture's all-`on` one.
+    world.shipped_table()
     assert world.cli("--add", wlfix.ME, "(%s) do the thing" % wlfix.ME).rc == 0
     world.say("done for now")
     world.settings(note, effort=level)
@@ -310,15 +331,16 @@ def queued_keys(fx) -> set[str]:
 
 
 def test_e3_one_world_through_both_levels(world):
-    """An open item and a message with no `## Remaining`: `open-items` (mission), `no-remaining` and `agent-state` fire. `on` blocks on all of what the table gives it; `off` blocks on none and queues none in their place."""
+    """An open item and a message with no `## Remaining`: `open-items` (mission), `no-remaining` and `agent-state` fire. `on` blocks on what the table marks `on` and leaves `open-items`, an `advise` row, to the digest; `off` blocks on none and queues none in their place."""
     watched = ("open-items", *REPORT_KEYS)
     decision, blocked, queued = stop_at(world, "on")
     want = {key for key in watched if E.verdict(key, "on") == "block"}
-    assert "open-items" in want
+    assert "no-remaining" in want
+    assert E.verdict("open-items", "on") == "advise"
     assert blocked == want, (want, blocked)
     assert decision == "block"
-    assert not want & queued, queued
-    # At `off` the same world allows: nothing blocks, and no check rides the advisory queue in a block's place (the advise tier is gone).
+    assert not set(watched) & queued, queued
+    # At `off` the same world allows: nothing blocks, and no check rides the advisory queue in a block's place.
     decision, blocked, queued = stop_at(world, "off", PAUSE)
     assert (decision, blocked) == ("allow", set())
     assert not set(watched) & queued, queued
@@ -336,7 +358,7 @@ def test_e3_a_retired_level_is_refused_and_blocks_like_on(world):
         path.write_text(text.replace("effort: on", "effort: %s" % retired), encoding="utf-8")
         got = world.run()
         assert got.decision == "block", (retired, got.out[:300])
-        assert "open-items" in blocked_keys(world), retired
+        assert "no-remaining" in blocked_keys(world), retired
 
 
 @pytest.mark.parametrize(
@@ -371,7 +393,7 @@ def test_off_replaces_the_off_switch_and_stop_hook_is_refused(world):
     path.write_text(text.replace("effort: on", "effort: on\nstop_hook: off"), encoding="utf-8")
     got = world.run()
     assert got.decision == "block", got.out[:300]
-    assert "open-items" in blocked_keys(world)
+    assert "no-remaining" in blocked_keys(world)
 
 
 # ---- the item verb reads a hold's `until:` --------------------------------------------------------
@@ -428,14 +450,14 @@ def _plant_phase(world, mode):
 
 
 def test_e4_a_babysit_phase_left_in_the_store_parks_nothing(world):
-    """At effort on the open item blocks; a fresh babysit phase event of this session (which once parked it, since the item carries no pr:77) changes nothing."""
+    """At effort on the stop blocks on its missing `## Remaining`; a fresh babysit phase event of this session (which once parked the open item's check, since the item carries no pr:77) changes nothing."""
     assert world.cli("--add", wlfix.ME, "(%s) unrelated work" % wlfix.ME).rc == 0
     world.say("done")
     world.settings(effort="on")
     assert world.run().decision == "block"
-    assert "open-items" in blocked_keys(world)
+    assert "no-remaining" in blocked_keys(world)
     _plant_phase(world, "babysit")
     got = world.run()
     assert got.decision == "block", got.out[:300]
-    assert "open-items" in blocked_keys(world), got.out[:300]
+    assert "no-remaining" in blocked_keys(world), got.out[:300]
     assert "PHASE babysit" not in got.out

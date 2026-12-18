@@ -90,9 +90,13 @@ PLANTED = {
 
 
 def planted_table(table=None):
-    """The real effort.json (or the table passed in) with the planted keys at their PLANTED levels and no `tuned` records at all, so the tuner's own live promotions never change what a test sees."""
+    """The real effort.json with its `advise` rows read as `on` (or the table passed in, as it is), the planted keys at their PLANTED levels and no `tuned` records at all, so neither the tuner's own live promotions nor an operator's `advise` mark changes what a test sees."""
     if table is None:
         table = json.loads((REPO / E.TABLE_REL).read_text(encoding="utf-8"))
+        # The tuner moves a row between `on` and `none` and leaves an `advise` row alone (`tunable`), so the real table's `advise` rows read `on` here: these cases are about the tuner, and they name real keys the operator may mark `advise` at any time.
+        for entry in table["checks"].values():
+            if entry.get("block") == E.ADVISE_MARK:
+                entry["block"] = E.ON_MARK
     for key, entry in PLANTED.items():
         table["checks"][key] = dict(entry)
     table["tuned"] = {}
