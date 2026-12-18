@@ -1844,7 +1844,7 @@
           "items": [
             {
               "question": "Kann der Agent die Produktion ohne mich ändern?",
-              "answer": "Über Rediacc standardmäßig nicht. Eine Änderung an einem Original wird einem Agenten verweigert, sofern die Richtlinie Ihrer Organisation sie nicht erlaubt und Sie nicht vor dem Start des Agenten ausdrücklich zugestimmt haben: Für einen Agenten auf Ihrem Rechner exportieren Sie REDIACC_ALLOW_GRAND_REPO (Repository-Namen oder *) oder, für Cluster-Operationen, REDIACC_ALLOW_CLUSTER_OPS (Cluster-Namen oder *) im Terminal und starten dann den Agenten, denn eine während der Sitzung gesetzte Variable zählt nicht. Bei einem entfernten Agenten ist die Zustimmung Teil seines Zugangs. Im Portal-Chat wartet jede Änderung an der Produktion auf Ihren Passkey, und eine zerstörerische Änderung fragt trotzdem nach Ihrer Bestätigung."
+              "answer": "Über Rediacc standardmäßig nicht. Eine Änderung an einem Original wird einem Agenten verweigert, es sei denn, die Richtlinie Ihrer Organisation erlaubt sie und Sie haben vor dem Start des Agenten ausdrücklich zugestimmt: Für einen Agenten auf Ihrem Rechner exportieren Sie REDIACC_ALLOW_GRAND_REPO (Repository-Namen oder *) oder, für Cluster-Operationen, REDIACC_ALLOW_CLUSTER_OPS (Cluster-Namen oder *) im Terminal und starten dann den Agenten, denn eine während der Sitzung gesetzte Variable zählt nicht. Bei einem entfernten Agenten ist die Zustimmung Teil seines Zugangs. Im Portal-Chat wartet jede Änderung an der Produktion auf Ihren Passkey, und eine zerstörerische Änderung fragt trotzdem nach Ihrer Bestätigung."
             },
             {
               "question": "Kann er meine Secrets lesen?",
