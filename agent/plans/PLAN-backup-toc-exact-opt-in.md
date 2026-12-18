@@ -55,9 +55,10 @@ It builds on the chunk-store plan's Stage-2 TOC writer (sealSnapshotTOC, Listing
 
 ## Boxes
 
-- [ ] X1: spike on each E2E worker OS: cryptsetup version; link at open; reopen a reflink from a `logon` key; `keyctl read` refused; link without remount -- acceptance: a table appended here and a go/no-go; a `logon` no-go stops the plan for an operator ruling
+- [x] X1: spike on each E2E worker OS: cryptsetup version; link at open; reopen a reflink from a `logon` key; `keyctl read` refused; link without remount -- acceptance: a table appended here and a go/no-go; a `logon` no-go stops the plan for an operator ruling
     (spike run, partial; see the correction below) 2026-12-18T13:46:40Z by d778be9d: agent/plans/PLAN-backup-toc-exact-opt-in.md:79 holds the per-OS table for ubuntu-24.04, debian-13, fedora-43, oracle-10 and opensuse-16.0, go on reopen, refusal, keyring and versions; the dmsetup crypt-table reopen rc=0 and listing equal on each, wrong key refused (mount rc=32); the cryptsetup logon reopen no-go was settled by operator ruling ASKED:2026-12-18T13:28Z; log .ci/cache/drills/vm/1a4a6747-dmsetup.log
     (corrected 2026-12-18, lead d778be9d) Reopened after review f90848a8: reopen, wrong-key refusal, keyring reach and versions are proven on all five fleet images, but linking without a remount was proven on ubuntu-24.04 only; that clause is owed on debian-13, fedora-43, oracle-10 and opensuse-16.0 before this box ticks.
+    (ticked) 2026-12-18T17:42:22Z by d778be9d: agent/plans/PLAN-backup-toc-exact-opt-in.md:93 records link without a remount on all five fleet images (60 of 60 checks per OS, 0 failed writes), completing the clause the earlier correction left owed; the per-OS reopen table sits under the X1 spike result section; logs .ci/cache/drills/vm/1a4a6747-dmsetup.log
 - [ ] X2: rdc `repo exact-browse enable|disable|status` with the trade-off prompt, `--yes`, the cluster refusal, access tiers, CLI i18n and regenerated contracts -- acceptance: cli vitest checks dispatch and params per verb, the cluster refusal and the non-TTY refusal; contract and i18n parity gates pass
 - [ ] X3: renet keyring helpers, `LinkVolumeKey`, unlink on Close, the marker store, `renet repository exact-browse`, the FunctionDefs, the refusal below 2.7 -- acceptance: go tests check the flag only with a marker at >= 2.7, enable on an old cryptsetup leaves no marker, disable removes the marker, unlinks, and exits non-zero when the key survives; `GOOS=darwin go build ./cmd/renet/` rc 0
     (corrected 2026-12-18, operator ruling ASKED:2026-12-18T13:28Z, X1 spike) Link the key with `--link-vk-to-keyring @u::%logon:rediacc:vk:<guid>` and unlink it explicitly on Close (cryptsetup close leaves it). The kernel finds the key only through the caller's session keyring, so the reopen runs on a locked OS thread that joins a fresh anonymous session keyring (KEYCTL_JOIN_SESSION_KEYRING) and links `@u` into it; never link `@u` into an inherited session, and do not depend on the keyctl binary, which three fleet images lack.
@@ -89,6 +90,8 @@ Operator ruling ASKED:2026-12-18T13:28Z chose the kernel route after a Fable con
 | opensuse-16.0 | 6.12.0 | 2.8.4 | go | go | go with a joined session keyring linking @u |
 
 Go: every point passes on the five fleet images; `keyctl read` and `keyctl pipe` stay refused on all of them. Linking without a remount was proven on Ubuntu only.
+
+Link without a remount, 2026-12-18 round 2 (log `.ci/cache/drills/vm/1a4a6747-dmsetup.log`, ROUND 2 section): on ubuntu-24.04, debian-13, fedora-43, oracle-10 and opensuse-16.0, a mounted LUKS2 volume took `luksSuspend` then `luksResume --link-vk-to-keyring @u::%logon:rediacc:vk:<guid>` with a writer loop running: 60 of 60 checks per OS, zero failed writes, the mount and data intact, the linked key found and unreadable, a reflink reopen through it matching the live listing, and the unlink refusing a later reopen. The pause is 0.04 to 1.1 s with pbkdf2 and 1.8 to 6.9 s with argon2id on loaded 2-vCPU VMs. A wrong password after `luksSuspend` leaves the device suspended until a correct resume, which X3 must guard.
 
 ## Rollback
 

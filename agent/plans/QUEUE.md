@@ -425,8 +425,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 30 of 208.
-- Boxes done: 2646 of 3470 (76%).
-- Boxes open: 824.
+- Boxes done: 2647 of 3470 (76%).
+- Boxes open: 823.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -526,7 +526,7 @@ Promoted, from the plan files:
 | 94 | PLAN-retire-nightlies-and-mentions.md | 10/16 | 6 open |
 | 95 | PLAN-renet-i18n-baseline-drain.md | 16/16 | done |
 | 96 | PLAN-datastore-migrate-correctness.md | 11/13 | 2 open |
-| 97 | PLAN-backup-toc-exact-opt-in.md | 3/10 | 7 open |
+| 97 | PLAN-backup-toc-exact-opt-in.md | 4/10 | 6 open |
 | 98 | PLAN-vscode-browser-exposure.md | 7/10 | 3 open |
 | 99 | PLAN-release-notes.md | 10/13 | 3 open |
 | 100 | PLAN-pr-path-ephemeral-credentials.md | 9/13 | 4 open |
