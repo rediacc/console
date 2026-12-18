@@ -74,8 +74,8 @@ D7. **Coverage gate.** `step_phase_coverage.py` lists every step id the non-test
   Owns: private/account/web/src/i18n/locales/*/console.json
   Depends on: AN3.
   Accept: `npm run check:ci-i18n-account-key-usage` rc 0 and `npm run ci -- --narrow` rc 0.
-    (ticked) 2026-11-24T21:03:10Z by d778be9d: AN5 landed 24d722c5ea; the retired i18n aggregate check rc 0; vitest animations and i18n 22 passed
-    (corrected 2026-11-27T04:16Z by CL-W-AGENT-2) check:ci-i18n-account-key-usage rc 0 and the retired i18n aggregate check rc 0; 'npm run ci -- --narrow' was not run (review 49b0907c.2)
+    (ticked) 2026-11-24T21:03:10Z by d778be9d: AN5 landed 24d722c5ea; check:i18n rc 0; vitest animations and i18n 22 passed
+    (corrected 2026-11-27T04:16Z by CL-W-AGENT-2) check:ci-i18n-account-key-usage rc 0 and check:i18n rc 0; 'npm run ci -- --narrow' was not run (review 49b0907c.2)
 - [x] AN6 [writer] Step coverage gate (D7): .ci/rediacc_ci/quality/step_phase_coverage.py with its `---- gate ----` header (lane quality-code, selftest true) and its gate test, the control planting an unmapped renet step id and a stale json id.
   Owns: .ci/rediacc_ci/quality/step_phase_coverage.py, .ci/rediacc_ci/tests/gates/test_gate_step_phase_coverage.py
   Depends on: AN2, PLAN-tooling-code-reduction.md#CR2.

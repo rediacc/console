@@ -238,7 +238,7 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
 - [x] T6 [writer] Docs and translations for phases 1-2: packages/www/src/content/docs/en/organization-security.md (new page: member 2FA status, the requirement, grace, suspension, recovery) and account-security.md (backup-code confirm), then the new en keys of team.json, settings.json, orgSecurity.json, cli.json and the pages into the 12 other locales through the naturalization pipeline (sonnet), hashes locked. Accept: `npm run check:i18n` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
   Depends on: M2, T3, T4, T5.
   Needs: none
-    (ticked) 2026-12-10T07:39:34Z by d778be9d: present: the retired i18n aggregate check rc 0, check:ci-i18n-completeness rc 0, prose-style no finding on the page (rc 1 from two R19 findings elsewhere) commit:6018c0db7b
+    (ticked) 2026-12-10T07:39:34Z by d778be9d: present: check:i18n rc 0, check:ci-i18n-completeness rc 0, prose-style no finding on the page (rc 1 from two R19 findings elsewhere) commit:6018c0db7b
 - [ ] LV2 [live] On bench eu with the branch deployed: the owner enables the requirement with a 1-day grace through the portal; a member without 2FA gets the enable mail; with the deadline moved past by a test seam, the member's portal shows the setup screen, `rdc` with that member's token prints the org refusal, the member enables TOTP and both work again at once; the owner digest arrives; the events read back. Accept: the mails, the CLI output, screenshots and the event rows recorded in the box tick.
   Depends on: T6.
   Needs: bench-deploy

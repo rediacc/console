@@ -169,7 +169,7 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
 - [ ] MA20 [writer] Translate the new English keys and pages into the 12 other locales through the naturalization pipeline, then lock the hashes.
   Owns: the locale files of the keys MA5, MA8, MA9, MA10, MA11, MA13 and MA16 add
   Depends on: those boxes.
-  Accept: `npm run -s the retired i18n aggregate check` rc 0.
+  Accept: `npm run -s check:ci-i18n-completeness` rc 0 and `npm run -s check:ci-i18n-hashes` rc 0.
 
 ### Phase Lead
 

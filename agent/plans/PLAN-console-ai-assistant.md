@@ -106,17 +106,17 @@ D13. **Accessibility.** `aria-live="polite"` announces each finished message onc
   Owns: private/account/web/src/components/ai/timeline/**, private/account/web/src/components/console/runs/** (the AI block-kind registration only), private/account/web/src/i18n/locales/en/aiTimeline.json
   Depends on: AI6, PLAN-console-run-index.md#RI8, PLAN-console-confirm-stepup.md#CF4.
   Accept: `(cd private/account/web && npx vitest run src/components/ai/timeline)` rc 0, including a test that a destructive command never renders inside a batch card.
-    (ticked) 2026-11-25T18:17:11Z by d778be9d: AI7 timeline components and the AI block kind, translated into 12 locales landed (gitlink dac88541a5); account tsc, web typecheck, the retired i18n aggregate check rc 0. DEPS-WAIVED: AI3 interfaces coded against, not required
+    (ticked) 2026-11-25T18:17:11Z by d778be9d: AI7 timeline components and the AI block kind, translated into 12 locales landed (gitlink dac88541a5); account tsc, web typecheck, check:i18n rc 0. DEPS-WAIVED: AI3 interfaces coded against, not required
 - [x] AI8 [writer] The chat shell: the assistant-ui external-store runtime over the NDJSON stream, the composer with Enter, Shift+Enter, Esc and IME guards, scroll pinning that stops at the first visible reply line with jump-to-latest, context and token-usage chips, the branch picker, and per-finished-message `aria-live`, with English strings in `aiChat.json`.
   Owns: private/account/web/src/components/ai/chat/**, private/account/web/src/lib/ai/runtime*.ts, private/account/web/src/hooks/useAiConversation.ts, private/account/web/src/i18n/locales/en/aiChat.json
   Depends on: AI6.
   Accept: `(cd private/account/web && npx vitest run src/components/ai/chat)` rc 0, including a scroll test where a user scroll-up during streaming is never overridden.
-    (ticked) 2026-11-25T18:17:12Z by d778be9d: AI8 chat shell and external-store runtime, translated into 12 locales landed (gitlink dac88541a5); account tsc, web typecheck, the retired i18n aggregate check rc 0. DEPS-WAIVED: AI3 interfaces coded against, not required
+    (ticked) 2026-11-25T18:17:12Z by d778be9d: AI8 chat shell and external-store runtime, translated into 12 locales landed (gitlink dac88541a5); account tsc, web typecheck, check:i18n rc 0. DEPS-WAIVED: AI3 interfaces coded against, not required
 - [x] AI9 [writer] Simple view: the per-user switch read from preferences, the docked chat layout with its empty state and suggestion chips, plain-language action cards from contract summaries with plan 7's animation while running, short summaries and "Show details", with English strings in `aiSimple.json`.
   Owns: private/account/web/src/components/ai/simple/**, private/account/web/src/hooks/useAiPreferences.ts, private/account/web/src/i18n/locales/en/aiSimple.json
   Depends on: AI6, PLAN-console-animations.md#AN3.
   Accept: `(cd private/account/web && npx vitest run src/components/ai/simple)` rc 0, including a test that "Show details" reveals the exact command line of the underlying run.
-    (ticked) 2026-11-25T19:36:36Z by d778be9d: AI9 simple mode view, action card and per-user switch, 13 locales; simple tests 7 passed, the retired i18n aggregate check rc 0; landed e978e323f9. DEPS-WAIVED: used prerequisites landed
+    (ticked) 2026-11-25T19:36:36Z by d778be9d: AI9 simple mode view, action card and per-user switch, 13 locales; simple tests 7 passed, check:i18n rc 0; landed e978e323f9. DEPS-WAIVED: used prerequisites landed
     (corrected 2026-11-27T07:36Z, review a7199a3b.2) the review cites 436b5f1b, a lease-side sha that the cherry-pick rewrote; the landed sha in the tick above resolves on this tree (`git cat-file -t` prints commit) and 436b5f1b does not, so the tick names the right commit
 - [x] AI10 [writer] Microphone engines: the selectable engine list in the C38 fallback order, Web Speech, the lazy hash-checked Whisper-base worker shown with its size before download, and executor transcription for OpenAI-compatible profiles; the transcript lands editable in the composer, with English strings in `aiSpeech.json`.
   Owns: private/account/web/src/lib/ai/speech/**, private/account/web/src/components/ai/speech/**, packages/cli/src/services/ai/transcribe.ts, packages/cli/src/services/ai/__tests__/transcribe.test.ts, packages/cli/src/services/serve/ai-routes.ts (the transcription route only), private/account/web/src/i18n/locales/en/aiSpeech.json
@@ -127,7 +127,7 @@ D13. **Accessibility.** `aria-live="polite"` announces each finished message onc
   Owns: private/account/web/src/i18n/locales/*/aiTimeline.json, private/account/web/src/i18n/locales/*/aiChat.json, private/account/web/src/i18n/locales/*/aiSimple.json, private/account/web/src/i18n/locales/*/aiSpeech.json
   Depends on: AI7, AI8, AI9, AI10.
   Accept: the retired i18n aggregate check and `npm run check:ci-i18n-account-key-usage` rc 0.
-    (ticked) 2026-11-26T16:25:56Z by d778be9d: AI11 locales complete, the retired i18n aggregate check and check:ci-i18n-account-key-usage rc 0 commit:dbe863aaf9
+    (ticked) 2026-11-26T16:25:56Z by d778be9d: AI11 locales complete, check:i18n and check:ci-i18n-account-key-usage rc 0 commit:dbe863aaf9
 - [x] AI12 [writer] Audit every AI approval, rejection, judge verdict and refusal as plan 3's `console.ai.approval` with `actor.kind: 'agent'` and the approving human, and each mode change as a new `console.ai.mode` type (who, command, target, verification method), never recording a secret parameter.
   Owns: packages/cli/src/services/ai/approval-audit.ts, packages/cli/src/services/ai/__tests__/approval-audit.test.ts, packages/shared/src/audit/console-events.ts (the console.ai.mode type only)
   Depends on: AI3, AI4, PLAN-console-audit-r2.md#AU1, PLAN-console-audit-r2.md#AU5.

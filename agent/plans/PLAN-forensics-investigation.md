@@ -119,7 +119,7 @@ D9. **UI.** `Investigate.tsx` under `/console/investigate/:kind/:ref`: scrubber 
   Owns: private/account/web/src/i18n/locales/*/forensics.json, packages/cli/src/i18n/locales/*/cli.json
   Depends on: FI8, FI10, FI11.
   Accept: the retired i18n aggregate check rc 0, `npm run check:ci-i18n-account-key-usage` rc 0 and `npm run check:ci-i18n-cli-key-usage` rc 0.
-    (ticked) 2026-11-26T18:22:34Z by d778be9d: FI12 present, the retired i18n aggregate check rc 0 fileline:private/account/web/src/i18n/locales/de/forensics.json:1
+    (ticked) 2026-11-26T18:22:34Z by d778be9d: FI12 present, check:i18n rc 0 fileline:private/account/web/src/i18n/locales/de/forensics.json:1
 - [x] FI13 [writer] Playwright keyboard specs under TEST_MODE: open an investigation through step-up, move the scrubber with arrow and Page keys, walk the rows with roving focus, run Verify, declare an incident from the keyboard and see the three clocks.
   Owns: private/account/e2e/tests/27-console/27-5*-forensics-*.test.ts
   Depends on: FI10, FI11.
