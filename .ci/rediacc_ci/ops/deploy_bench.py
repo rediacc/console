@@ -1,6 +1,6 @@
 """Port of the retired bash deploy script (293 lines): deploy the account worker to a regional bench (`bench-eu.rediacc.cloud` for the default `--region eu`).
 
-    PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench [--region <eu|us|asia|all>]
+    PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench [--region <eu|us|asia|all>] [--drill-forensics-partial]
 
 ONE BENCH PER REGION (agent/plans/PLAN-multi-region-bench.md W3). `--region` picks the regions.json row whose `bench` object names the host, Worker, config (`wrangler.bench-eu.toml` for eu, `wrangler.bench-<region>.toml` for the others), signer and control database; `--region all` deploys every row marked `deployable`, in file order, and names each one it skips. A region marked not deployable is refused before anything runs, because its config still carries the placeholder database id. The deploy record is `.ci/cache/live-deploys/bench-<region>.json`; the signer step ensures and deploys THAT region's signer and control database only. `--region eu` is the default and behaves as it always did, with one exception: it no longer deploys `signer-bench-us` (that signer deploys with the us bench).
 
@@ -27,6 +27,8 @@ RULE T: WHERE THIS DELIBERATELY DIFFERS FROM THE BASH (each pinned by a test in 
   10. BENCH BINDS THE PRODUCTION KEY (operator rulings 2026-10-27 and 2026-10-29). The deploy-bench-<region> profile binds the unsuffixed session names and the ED25519 PUBLIC key (`ACCOUNT_ED25519_PUBLIC_KEY`, `ACCOUNT_X25519_*`, `ACCOUNT_SERVER_API_KEY`, `ACCOUNT_JWT_SECRET`) that the edge and stable account-secrets profiles bind (ED25519 fingerprint fb37f1ae16f8b7c0 through `renet_key_gate.key_fingerprint`), so a released renet verifies a bench licence. The ED25519 PRIVATE key is not in the account Worker's secret list: `signer-bench-eu` and `signer-bench-us` hold it (the deploy-signer profile) and `account-bench` signs through its LICENSE_SIGNER binding (agent/plans/PLAN-enterprise-isolation.md S4). The values are still read by name from the environment; only the profile binding changed, and `tests/test_ops_deploy_bench.py` pins it.
 
   11. A DEPLOY FROM A CLEAN BENCH REPEATS (finding 87f7acb9, `tests/test_deploy_bench_repeatability.py`). `_ensure_signers` creates the control databases (`control_db ensure --bench`) and deploys the region's own signer, `signer-bench-eu` for the default run and `signer-bench-<region>` otherwise (under the deploy-signer profile, which binds the private key) before the migrations, since Cloudflare refuses the account deploy with error 10143 while the `LICENSE_SIGNER` target Worker is missing. `_remove_retired_secrets` deletes a leftover `ACCOUNT_ED25519_PRIVATE_KEY` from `account-bench` (the listed names are read first, nothing else is deleted), because `requireSignerOnly` makes a Worker holding it answer 500. `smoke` then GETs `/account/api/v1/.well-known/server-info` and a last status other than 200 exits 1 naming it, so a Worker serving 500 is never a green deploy.
+
+  12. THE FORENSICS HALF-CONFIG DRILL IS ONE NAMED SWITCH (`--drill-forensics-partial`, PLAN-account-api-health.md L1). A real deploy refuses a partly set `ACCOUNT_FORENSICS_S3_*` triple, since the Worker's `forensicsStoreFromEnv` throws on it and every `/account/api/v1/*` request then answers 500; the box proves that answer (`edge_region_smoke --origin` exits 1, the emergency mail goes out) and needs bench in exactly that state. The switch admits the half-set triple and pushes it as it stands: the names the environment holds are pushed, the rest go empty, and a triple with all three set is refused as not the case being drilled. With none exported it pushes ONE real bound, non-secret value, the bench R2 endpoint (`ACCOUNT_BACKUP_S3_ENDPOINT`, already bound by the profile), as the forensics endpoint and leaves the key pair empty, so no secret value is invented (the bucket var alone would not do: the Worker counts only the three secrets, and with none set it answers as "forensics off"). Because the drilled Worker answers 500 by design, the drill deploy runs neither the smoke nor the root seed and still records the live version. It is valid for one bench region (`--region eu|us|asia`, never `all`, a production region id or an unknown name) and for the deploy form only, and it refuses before any profile bind or remote write. The way back is the same command without the switch: the default path pushes the triple empty (`python3 -m rediacc_ci.ops.deploy_bench --region <r>`), after which the smoke is green.
 
 THE SECRET VALUES ARE READ BY NAME FROM THE ENVIRONMENT, as the bash read them, and are never logged; the `OBS_OTLP_CREDENTIALS` validity probe reports only that the value is not a JSON {user, pass} object, never the value.
 """
@@ -149,6 +151,11 @@ Usage:
                             set BENCH_ROOT_PASSWORD on the existing root user (reset flow)
   deploy_bench --strict     deploy, refusing (not only warning) when a pending
                             migration's `-- requires:` plan box is still open
+  deploy_bench --drill-forensics-partial
+                            deploy with a half-set ACCOUNT_FORENSICS_S3_* triple on
+                            purpose, so the Worker answers 500 (account-api-health L1
+                            drill); one bench region only, no smoke and no seed. Redeploy
+                            without it to restore
 
 Every form takes --region <eu|us|asia> (default eu). --region all (deploy only)
 deploys every region marked deployable in regions.json.
@@ -225,13 +232,47 @@ FORENSICS_NAMES = (
 )
 
 
-def _forensics_values() -> tuple[str, str, str]:
-    """The endpoint, key id and secret of the bench forensics bucket (PLAN-forensics-shipping FS12), read by these names. All three empty is valid: the Worker answers 503 FORENSICS_NOT_CONFIGURED until the profile binds them. The bucket and region are not secrets: the bench configs declare them as [vars] (the bucket is the `forensicsR2` name of the region's bench row), and the env schema refuses the secrets without the bucket, never the bucket without the secrets. A partly set triple is a DeployError, since the Worker throws on a half-configured store."""
+DRILL_FORENSICS_PARTIAL = "--drill-forensics-partial"
+
+
+def drill_forensics_refusal(region: str, root=None) -> str:
+    """The empty string when REGION is one bench region the forensics half-config drill may break (a regions.json row with a bench object), else the refusal text naming the switch. `all`, a production region id and an unknown name are refused, because the switch deliberately leaves a Worker answering 500."""
+    if region in bench_preflight.bench_regions(root):
+        return ""
+    return (
+        "%s applies to one bench region (--region %s), not %r: it leaves the Worker answering 500 "
+        "on purpose, so it names the bench it may break"
+        % (DRILL_FORENSICS_PARTIAL, "|".join(bench_preflight.bench_regions(root)), region)
+    )
+
+
+def _forensics_values(drill_endpoint: str | None = None) -> tuple[str, str, str]:
+    """The endpoint, key id and secret of the bench forensics bucket (PLAN-forensics-shipping FS12), read by these names. All three empty is valid: the Worker answers 503 FORENSICS_NOT_CONFIGURED until the profile binds them. The bucket and region are not secrets: the bench configs declare them as [vars] (the bucket is the `forensicsR2` name of the region's bench row), and the env schema refuses the secrets without the bucket, never the bucket without the secrets. A partly set triple is a DeployError, since the Worker throws on a half-configured store.
+
+    `drill_endpoint` is a string only under `--drill-forensics-partial` (module docstring item 12): the half-set triple is then admitted as it stands, an all-empty triple takes `drill_endpoint` (a real bound, non-secret value) as its endpoint and nothing else, and an all-set triple is refused as not the case being drilled."""
     values = (
         os.environ.get("ACCOUNT_FORENSICS_S3_ENDPOINT") or "",
         os.environ.get("ACCOUNT_FORENSICS_S3_ACCESS_KEY_ID") or "",
         os.environ.get("ACCOUNT_FORENSICS_S3_SECRET_ACCESS_KEY") or "",
     )
+    if drill_endpoint is not None:
+        if all(values):
+            raise DeployError(
+                "%s: the forensics triple is fully set, which is not a half-set triple; deploy "
+                "without the switch, or leave at least one of %s unset"
+                % (DRILL_FORENSICS_PARTIAL, ", ".join(FORENSICS_NAMES))
+            )
+        if not any(values):
+            values = (drill_endpoint, "", "")
+        log.warn(
+            "%s: pushing the half-set forensics triple (%s set); the Worker will answer 500 on "
+            "every /account/api/v1 route until bench is deployed again without the switch"
+            % (
+                DRILL_FORENSICS_PARTIAL,
+                ", ".join(n for n, v in zip(FORENSICS_NAMES, values, strict=True) if v),
+            )
+        )
+        return values[0], values[1], values[2]
     if any(values) and not all(values):
         unset = [n for n, v in zip(FORENSICS_NAMES, values, strict=True) if not v]
         raise DeployError(
@@ -288,8 +329,10 @@ def otlp_credentials_valid(value: str) -> bool:
     )
 
 
-def secrets_payload(region: str = DEFAULT_REGION) -> dict[str, str]:
-    """The `wrangler secret bulk` body, keys in the order the bash emitted them. Raises DeployError on a missing or empty required value. Only the backup bucket and its endpoint follow REGION; every other value is the profile's."""
+def secrets_payload(
+    region: str = DEFAULT_REGION, drill_forensics_partial: bool = False
+) -> dict[str, str]:
+    """The `wrangler secret bulk` body, keys in the order the bash emitted them. Raises DeployError on a missing or empty required value. Only the backup bucket and its endpoint follow REGION; every other value is the profile's. DRILL_FORENSICS_PARTIAL admits a half-set forensics triple (module docstring item 12) and nothing else."""
     signing = {
         "ACCOUNT_ED25519_PUBLIC_KEY": os.environ.get("ACCOUNT_ED25519_PUBLIC_KEY") or "",
         "ACCOUNT_X25519_PRIVATE_KEY": os.environ.get("ACCOUNT_X25519_PRIVATE_KEY") or "",
@@ -322,7 +365,9 @@ def secrets_payload(region: str = DEFAULT_REGION) -> dict[str, str]:
     )
     endpoint, backup_key, backup_secret = _backup_values()
     backup_bucket, backup_jurisdiction = bench_backup_binding(region)
-    forensics_endpoint, forensics_key, forensics_secret = _forensics_values()
+    forensics_endpoint, forensics_key, forensics_secret = _forensics_values(
+        endpoint if drill_forensics_partial else None
+    )
     otlp = os.environ.get("OBS_OTLP_CREDENTIALS") or ""
     require_nonempty("OBS_OTLP_CREDENTIALS", otlp)
     if not otlp_credentials_valid(otlp):
@@ -1201,7 +1246,13 @@ def migration_guard_check(root, worker_dir, config: str, database: str, strict: 
         raise DeployError("migration guard refused under --strict; nothing was migrated")
 
 
-def _deploy(auth: cf_auth.Auth, root, region: str = DEFAULT_REGION, strict: bool = False) -> None:
+def _deploy(
+    auth: cf_auth.Auth,
+    root,
+    region: str = DEFAULT_REGION,
+    strict: bool = False,
+    drill_forensics_partial: bool = False,
+) -> None:
     bench = _require_deployable(region, root)
     config, worker_name, domain = bench.config, bench.worker_name, bench.domain
     worker_dir = root / "workers" / "account"
@@ -1209,7 +1260,7 @@ def _deploy(auth: cf_auth.Auth, root, region: str = DEFAULT_REGION, strict: bool
         raise DeployError("%s missing" % (worker_dir / config))
 
     # Validate the secrets before the first remote write: a missing key found after the migrations and the deploy leaves bench on new code with old secrets.
-    body = json.dumps(secrets_payload(region))
+    body = json.dumps(secrets_payload(region, drill_forensics_partial=drill_forensics_partial))
     # The seed after the push needs it, and a refusal there would leave the deploy done and the root user unseeded.
     root_password()
 
@@ -1299,8 +1350,15 @@ def _deploy(auth: cf_auth.Auth, root, region: str = DEFAULT_REGION, strict: bool
         stdin=body,
     )
     log.info("Worker secrets pushed")
-    smoke(region=region)
-    _seed_and_report(region)
+    if drill_forensics_partial:
+        # The drilled Worker answers 500 on the smoke's routes and on the register route by design; the runner's `edge_region_smoke --origin` is the proof, and the redeploy without the switch is the way back.
+        log.warn(
+            "%s: the smoke and the root seed are skipped; %s answers 500 until bench is deployed "
+            "again without the switch" % (DRILL_FORENSICS_PARTIAL, domain)
+        )
+    else:
+        smoke(region=region)
+        _seed_and_report(region)
     # After the whole deploy, so a missing id fails a finished deploy rather than leaving secrets unpushed.
     exists, live_version = deploy_record.worker_version(worker_dir, config, worker_name)
     if not exists or not live_version:
@@ -1354,10 +1412,24 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
         log.error(str(exc))
         return 2
     strict = "--strict" in argv
-    argv = [a for a in argv if a != "--strict"]
+    drill = DRILL_FORENSICS_PARTIAL in argv
+    argv = [a for a in argv if a not in ("--strict", DRILL_FORENSICS_PARTIAL)]
     if strict and argv:
         log.error("--strict applies to the deploy form only, not to %s" % argv[0])
         return 2
+    if drill and argv:
+        log.error(
+            "%s applies to the deploy form only, not to %s" % (DRILL_FORENSICS_PARTIAL, argv[0])
+        )
+        return 2
+    if drill:
+        try:
+            refusal = drill_forensics_refusal(region, paths.repo_root())
+        except (OSError, ValueError) as exc:
+            refusal = "%s: cannot read regions.json: %s" % (DRILL_FORENSICS_PARTIAL, exc)
+        if refusal:
+            log.error(refusal)
+            return 2
     seed_only = argv == ["--seed-root"]
     password_only = argv == ["--set-root-password"]
     if argv and not (seed_only or password_only):
@@ -1426,7 +1498,7 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
         log.error(str(exc))
         return 1
     try:
-        _deploy(auth, root, regions[0], strict=strict)
+        _deploy(auth, root, regions[0], strict=strict, drill_forensics_partial=drill)
     except (DeployError, cf_auth.CfAuthError) as exc:
         for line in str(exc).splitlines():
             log.error(line)

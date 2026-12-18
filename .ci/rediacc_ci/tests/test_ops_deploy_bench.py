@@ -871,6 +871,158 @@ def test_a_half_configured_forensics_triple_refuses_the_bench_push(monkeypatch, 
         deploy_bench.secrets_payload()
 
 
+DRILL = "--drill-forensics-partial"
+
+
+def _forensics_env(monkeypatch, **set_names):
+    """The forensics triple exported as SET_NAMES says and nothing else, over the bench environment of `_bench_env`."""
+    for name in FORENSICS_BENCH:
+        monkeypatch.delenv(name, raising=False)
+    _bench_env(monkeypatch, **set_names)
+
+
+def test_without_the_drill_flag_a_half_set_triple_is_still_refused(monkeypatch):
+    """CONTROL for the drill switch: the same environment the drill admits refuses on the default path, one name set or two."""
+    for kept in (1, 2):
+        _forensics_env(monkeypatch, **dict(list(FORENSICS_BENCH.items())[:kept]))
+        with pytest.raises(deploy_bench.DeployError, match="half configured"):
+            deploy_bench.secrets_payload()
+        with pytest.raises(deploy_bench.DeployError, match="half configured"):
+            deploy_bench.secrets_payload("eu", drill_forensics_partial=False)
+
+
+@pytest.mark.parametrize("kept", [1, 2])
+def test_the_drill_flag_pushes_the_half_set_triple_the_environment_holds(monkeypatch, kept):
+    """`--drill-forensics-partial` admits exactly the half-set case: the names exported are pushed as they are and the rest go empty, the shape the Worker answers 500 to."""
+    held = dict(list(FORENSICS_BENCH.items())[-kept:])
+    _forensics_env(monkeypatch, **held)
+    payload = deploy_bench.secrets_payload("eu", drill_forensics_partial=True)
+    assert {name: payload[name] for name in FORENSICS_BENCH} == {
+        name: held.get(name, "") for name in FORENSICS_BENCH
+    }
+    assert 0 < sum(bool(payload[name]) for name in FORENSICS_BENCH) < len(FORENSICS_BENCH)
+
+
+def test_the_drill_flag_with_nothing_exported_pushes_the_bound_endpoint_alone(monkeypatch):
+    """No value is invented: with the triple unset the drill pushes the one real bound, non-secret value (the bench R2 endpoint the profile already binds for the backup plane) as the forensics endpoint, and leaves the key pair empty."""
+    _forensics_env(monkeypatch)
+    payload = deploy_bench.secrets_payload("eu", drill_forensics_partial=True)
+    assert payload["ACCOUNT_FORENSICS_S3_ENDPOINT"] == "https://e"
+    assert payload["ACCOUNT_FORENSICS_S3_ACCESS_KEY_ID"] == ""
+    assert payload["ACCOUNT_FORENSICS_S3_SECRET_ACCESS_KEY"] == ""
+
+
+def test_the_drill_flag_refuses_a_complete_triple(monkeypatch):
+    """A fully set triple is a real configuration, not the half-set case: the drill names it and pushes nothing."""
+    _forensics_env(monkeypatch, **FORENSICS_BENCH)
+    with pytest.raises(deploy_bench.DeployError, match="not a half-set triple"):
+        deploy_bench.secrets_payload("eu", drill_forensics_partial=True)
+
+
+@pytest.mark.parametrize("region", ["eu", "us", "asia"])
+def test_the_drill_flag_is_admitted_for_every_bench_region(region):
+    assert deploy_bench.drill_forensics_refusal(region) == ""
+
+
+@pytest.mark.parametrize("region", ["production", "prod", "all", "", "eu-bench"])
+def test_the_drill_flag_is_refused_for_anything_but_one_bench_region(region):
+    """The switch deliberately breaks a Worker, so it names the bench row it may break: a production region id, `all` and an unknown name are refused."""
+    refusal = deploy_bench.drill_forensics_refusal(region)
+    assert DRILL in refusal
+    assert "bench" in refusal
+
+
+@pytest.mark.parametrize("region", ["production", "all"])
+def test_main_refuses_the_drill_flag_for_a_non_bench_region_before_anything_runs(
+    monkeypatch, region
+):
+    """The refusal is exit 2 and comes before the profile re-exec, the lock, the credentials and every remote write."""
+    seen: list[str] = []
+
+    def boom(*_a, **_k):
+        seen.append("ran")
+        raise AssertionError("a step ran after the refusal")
+
+    monkeypatch.setattr(deploy_bench, "_reexec_under_profile", boom)
+    monkeypatch.setattr(deploy_bench.cf_auth, "resolve", boom)
+    monkeypatch.setattr(deploy_bench, "_deploy", boom)
+    errors: list[str] = []
+    monkeypatch.setattr(deploy_bench.log, "error", errors.append)
+    assert deploy_bench.main(["--region", region, DRILL]) == 2
+    assert seen == []
+    assert errors == [deploy_bench.drill_forensics_refusal(region)]
+
+
+@pytest.mark.parametrize("other", ["--seed-root", "--set-root-password"])
+def test_main_takes_the_drill_flag_with_the_deploy_form_only(monkeypatch, other):
+    monkeypatch.setattr(
+        deploy_bench,
+        "_reexec_under_profile",
+        lambda *_a, **_k: pytest.fail("a step ran after the refusal"),
+    )
+    errors: list[str] = []
+    monkeypatch.setattr(deploy_bench.log, "error", errors.append)
+    assert deploy_bench.main([DRILL, other]) == 2
+    assert errors == ["%s applies to the deploy form only, not to %s" % (DRILL, other)]
+
+
+def test_main_hands_the_drill_flag_to_the_deploy_of_a_bench_region(monkeypatch):
+    """The flag reaches `_deploy` as a keyword for a bench region, `--strict` beside it still works, and the default run passes False."""
+    monkeypatch.setenv("REDIACC_BWS_PROFILES", deploy_bench.PROFILE)
+    monkeypatch.setattr(deploy_bench.shutil, "which", lambda _c: "/bin/x")
+    monkeypatch.setattr(
+        deploy_bench.cf_auth, "resolve", lambda _id: deploy_bench.cf_auth.Auth(token="t")
+    )
+    monkeypatch.setattr(deploy_bench.cf_auth, "self_destruct", lambda _a: None)
+    monkeypatch.setattr(deploy_bench.resource_lock, "bench_held", lambda *_a, **_k: _NullContext())
+    got: list[dict] = []
+    monkeypatch.setattr(
+        deploy_bench, "_deploy", lambda _auth, _root, region, **kw: got.append({"r": region, **kw})
+    )
+    assert deploy_bench.main(["--region", "eu", DRILL, "--strict"]) == 0
+    assert deploy_bench.main(["--region", "eu"]) == 0
+    assert got[0] == {"r": "eu", "strict": True, "drill_forensics_partial": True}
+    assert got[1] == {"r": "eu", "strict": False, "drill_forensics_partial": False}
+
+
+class _NullContext:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_a):
+        return False
+
+
+def test_the_drill_deploy_skips_the_smoke_and_the_seed_but_records_the_version(
+    monkeypatch, tmp_path
+):
+    """A half-configured Worker answers 500 on the smoke's routes and on the register route by design, so the drill deploy runs neither (the runner's `edge_region_smoke --origin` is the proof) and still records the live version."""
+    events: list[str] = []
+    _deploy_with_events(monkeypatch, tmp_path, events, drill_forensics_partial=True)
+    assert "smoke" not in events
+    assert "seed" not in events
+    assert events[-2:] == ["refuse_moved", "record"]
+
+
+def test_the_default_deploy_still_runs_the_smoke_and_the_seed(monkeypatch, tmp_path):
+    """CONTROL: without the flag the same run goes through the smoke and the seed, in that order, before the record."""
+    events: list[str] = []
+    _deploy_with_events(monkeypatch, tmp_path, events)
+    assert events.index("smoke") < events.index("seed") < events.index("record")
+
+
+def test_the_drill_deploy_hands_the_flag_to_the_secrets_payload(monkeypatch, tmp_path):
+    seen: list[dict] = []
+    events: list[str] = []
+    monkeypatch.setattr(
+        deploy_bench, "secrets_payload", lambda *_a, **k: seen.append(k) or {"K": "v"}
+    )
+    _deploy_with_events(
+        monkeypatch, tmp_path, events, drill_forensics_partial=True, keep_payload=True
+    )
+    assert seen == [{"drill_forensics_partial": True}]
+
+
 def test_the_payload_carries_the_ai_gateway_logs_token(monkeypatch):
     """PLAN-console-ai-credits D8: the bench Worker gets the AI Gateway logs-read token; an empty one refuses the push."""
     _bench_env(monkeypatch)
@@ -1082,7 +1234,9 @@ def test_refuse_moved_refuses_an_account_checkout_that_moved(tmp_path):
         deploy_bench.refuse_moved(world.root, built)
 
 
-def _deploy_with_events(monkeypatch, tmp_path, events, refuse=None):
+def _deploy_with_events(
+    monkeypatch, tmp_path, events, refuse=None, keep_payload=False, **deploy_kwargs
+):
     worker = tmp_path / "workers" / "account"
     worker.mkdir(parents=True)
     (worker / deploy_bench.CONFIG).write_text(BENCH_ASSETS_TOML)
@@ -1090,15 +1244,16 @@ def _deploy_with_events(monkeypatch, tmp_path, events, refuse=None):
     (tmp_path / "private" / "account" / "web" / "node_modules").mkdir(parents=True)
     for name in ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"):
         monkeypatch.setenv(name, "x")
-    monkeypatch.setattr(deploy_bench, "secrets_payload", lambda *_a, **_k: {"K": "v"})
+    if not keep_payload:
+        monkeypatch.setattr(deploy_bench, "secrets_payload", lambda *_a, **_k: {"K": "v"})
     monkeypatch.setattr(deploy_bench.cf_auth, "await_propagation", lambda _a: None)
     monkeypatch.setattr(deploy_bench.bench_preflight, "lockfile", lambda _p: 0)
     monkeypatch.setattr(deploy_bench.bench_preflight, "buckets", lambda _c: 0)
     monkeypatch.setattr(deploy_bench, "capture_bookmark", lambda *_a, **_k: None)
     monkeypatch.setattr(deploy_bench, "_rotation_check", lambda _r: None)
     monkeypatch.setattr(deploy_bench, "_remove_retired_secrets", lambda *_a, **_k: [])
-    monkeypatch.setattr(deploy_bench, "smoke", lambda *_a, **_k: None)
-    monkeypatch.setattr(deploy_bench, "_seed_and_report", lambda *_a, **_k: None)
+    monkeypatch.setattr(deploy_bench, "smoke", lambda *_a, **_k: events.append("smoke"))
+    monkeypatch.setattr(deploy_bench, "_seed_and_report", lambda *_a, **_k: events.append("seed"))
     monkeypatch.setattr(deploy_bench.deploy_record, "worker_version", lambda *_a: (True, "live"))
     monkeypatch.setattr(
         deploy_bench, "_run", lambda argv, *_a, **_k: events.append(" ".join(argv[:5])) or VID
@@ -1115,7 +1270,7 @@ def _deploy_with_events(monkeypatch, tmp_path, events, refuse=None):
 
     monkeypatch.setattr(deploy_bench, "refuse_moved", fake_refuse)
     monkeypatch.setattr(deploy_bench, "record_version", lambda *_a, **_k: events.append("record"))
-    deploy_bench._deploy(deploy_bench.cf_auth.Auth(token="t"), tmp_path)
+    deploy_bench._deploy(deploy_bench.cf_auth.Auth(token="t"), tmp_path, **deploy_kwargs)
 
 
 def test_the_identity_is_taken_before_the_build_and_judged_before_the_record(monkeypatch, tmp_path):
