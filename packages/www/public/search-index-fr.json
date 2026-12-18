@@ -11242,8 +11242,8 @@
   {
     "id": "search-13246",
     "content": "Table de correspondance des champs",
-    "body": "Les champs du rapport correspondent à NIS2 art. 23(4), au format de notification du règlement d'exécution (UE) 2025/302 et à RGPD art. 33(3), de sorte que le contenu se reporte sans ressaisie. Par exemple, l'heure de prise de connaissance correspond à NIS2 art. 23(4)(a) et RGPD art. 33(1), et la chronologie à l'art. 23(4)(d) et à l'art. 33(3)(a). Un champ sans équivalent dans un régime dit pourquoi.",
-    "excerpt": "Les champs du rapport correspondent à NIS2 art. 23(4), au format de notification du règlement d'exécution (UE) 2025/302 et à RGPD art. 33(3), de sorte...",
+    "body": "Les champs du rapport correspondent à NIS2 art. 23(4) et à RGPD art. 33(3), de sorte que le contenu se reporte sans ressaisie. Le modèle DORA d'incident majeur (règlement d'exécution (UE) 2025/302, annexe I) forme un jeu de rapports distinct, avec ses propres champs numérotés, et ne découle pas des étapes NIS2. Par exemple, l'heure de prise de connaissance correspond à NIS2 art. 23(4)(a) et RGPD art. 33(1), et la chronologie à l'art. 23(4)(d) et à l'art. 33(3)(a). Un champ sans équivalent dans un régime dit pourquoi.",
+    "excerpt": "Les champs du rapport correspondent à NIS2 art. 23(4) et à RGPD art. 33(3), de sorte que le contenu se reporte sans ressaisie. Le modèle DORA d'incide...",
     "category": "Documentation",
     "page": "/fr/docs/incident-reports",
     "fragment": "field-map",

@@ -11242,8 +11242,8 @@
   {
     "id": "search-5034",
     "content": "Feldzuordnung",
-    "body": "Berichtsfelder werden auf NIS2 Art. 23 Abs. 4, das Meldeformat der Durchführungsverordnung (EU) 2025/302 und DSGVO Art. 33 Abs. 3 abgebildet, sodass Inhalte ohne erneutes Tippen übernommen werden. Zum Beispiel wird der Zeitpunkt der Kenntnis auf NIS2 Art. 23 Abs. 4 Buchst. a und DSGVO Art. 33 Abs. 1 abgebildet und die Chronologie auf Art. 23 Abs. 4 Buchst. d und Art. 33 Abs. 3 Buchst. a. Ein Feld ohne Entsprechung in einem Regelwerk sagt, warum.",
-    "excerpt": "Berichtsfelder werden auf NIS2 Art. 23 Abs. 4, das Meldeformat der Durchführungsverordnung (EU) 2025/302 und DSGVO Art. 33 Abs. 3 abgebildet, sodass I...",
+    "body": "Berichtsfelder werden auf NIS2 Art. 23 Abs. 4 und DSGVO Art. 33 Abs. 3 abgebildet, sodass Inhalte ohne erneutes Tippen übernommen werden. Die DORA-Vorlage für schwerwiegende Vorfälle (Durchführungsverordnung (EU) 2025/302, Anhang I) ist ein eigener Berichtssatz mit eigenen nummerierten Feldern und wird nicht aus den NIS2-Stufen abgeleitet. Zum Beispiel wird der Zeitpunkt der Kenntnis auf NIS2 Art. 23 Abs. 4 Buchst. a und DSGVO Art. 33 Abs. 1 abgebildet und die Chronologie auf Art. 23 Abs. 4 Buchst. d und Art. 33 Abs. 3 Buchst. a. Ein Feld ohne Entsprechung in einem Regelwerk sagt, warum.",
+    "excerpt": "Berichtsfelder werden auf NIS2 Art. 23 Abs. 4 und DSGVO Art. 33 Abs. 3 abgebildet, sodass Inhalte ohne erneutes Tippen übernommen werden. Die DORA-Vor...",
     "category": "Documentation",
     "page": "/de/docs/incident-reports",
     "fragment": "field-map",

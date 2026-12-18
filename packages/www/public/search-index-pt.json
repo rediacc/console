@@ -11242,8 +11242,8 @@
   {
     "id": "search-21458",
     "content": "Mapa de campos",
-    "body": "Os campos do relatório mapeiam-se para o art. 23.º, n.º 4, da NIS2, o formato de notificação do Regulamento de Execução (UE) 2025/302 e o art. 33.º, n.º 3, do RGPD, pelo que o conteúdo passa de um para o outro sem ser redigitado. Por exemplo, o momento do conhecimento corresponde ao art. 23.º, n.º 4, alínea a), da NIS2 e ao art. 33.º, n.º 1, do RGPD, e a cronologia ao art. 23.º, n.º 4, alínea d), e ao art. 33.º, n.º 3, alínea a). Um campo sem equivalente num regime indica porquê.",
-    "excerpt": "Os campos do relatório mapeiam-se para o art. 23.º, n.º 4, da NIS2, o formato de notificação do Regulamento de Execução (UE) 2025/302 e o art. 33.º, n...",
+    "body": "Os campos do relatório mapeiam-se para o art. 23.º, n.º 4, da NIS2 e o art. 33.º, n.º 3, do RGPD, pelo que o conteúdo passa de um para o outro sem ser redigitado. O modelo DORA de incidente grave (Regulamento de Execução (UE) 2025/302, anexo I) é um conjunto de relatórios próprio, com campos numerados próprios, e não é derivado das fases da NIS2. Por exemplo, o momento do conhecimento corresponde ao art. 23.º, n.º 4, alínea a), da NIS2 e ao art. 33.º, n.º 1, do RGPD, e a cronologia ao art. 23.º, n.º 4, alínea d), e ao art. 33.º, n.º 3, alínea a). Um campo sem equivalente num regime indica porquê.",
+    "excerpt": "Os campos do relatório mapeiam-se para o art. 23.º, n.º 4, da NIS2 e o art. 33.º, n.º 3, do RGPD, pelo que o conteúdo passa de um para o outro sem ser...",
     "category": "Documentation",
     "page": "/pt/docs/incident-reports",
     "fragment": "field-map",

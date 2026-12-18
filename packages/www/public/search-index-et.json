@@ -11242,8 +11242,8 @@
   {
     "id": "search-11193",
     "content": "Väljade vastendus",
-    "body": "Aruande väljad vastendatakse NIS2 art. 23(4), rakendusmääruse (EL) 2025/302 teavitusvormingu ja GDPR art. 33(3) külge, seega kandub sisu üle uuesti trükkimata. Näiteks teadlikuks saamise aeg vastab NIS2 art. 23(4)(a) ja GDPR art. 33(1) ning kronoloogia art. 23(4)(d) ja art. 33(3)(a). Väli, millel pole ühes korras vastet, ütleb, miks.",
-    "excerpt": "Aruande väljad vastendatakse NIS2 art. 23(4), rakendusmääruse (EL) 2025/302 teavitusvormingu ja GDPR art. 33(3) külge, seega kandub sisu üle uuesti tr...",
+    "body": "Aruande väljad vastendatakse NIS2 art. 23(4) ja GDPR art. 33(3) külge, seega kandub sisu üle uuesti trükkimata. DORA suure intsidendi mall (rakendusmäärus (EL) 2025/302, I lisa) on eraldi aruandekomplekt oma nummerdatud väljadega ning seda ei tuletata NIS2 etappidest. Näiteks teadlikuks saamise aeg vastab NIS2 art. 23(4)(a) ja GDPR art. 33(1) ning kronoloogia art. 23(4)(d) ja art. 33(3)(a). Väli, millel pole ühes korras vastet, ütleb, miks.",
+    "excerpt": "Aruande väljad vastendatakse NIS2 art. 23(4) ja GDPR art. 33(3) külge, seega kandub sisu üle uuesti trükkimata. DORA suure intsidendi mall (rakendusmä...",
     "category": "Documentation",
     "page": "/et/docs/incident-reports",
     "fragment": "field-map",

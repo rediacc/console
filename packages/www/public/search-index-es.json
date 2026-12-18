@@ -11242,8 +11242,8 @@
   {
     "id": "search-9140",
     "content": "Mapa de campos",
-    "body": "Los campos del informe se asignan al art. 23(4) de NIS2, al formato de notificación del Reglamento de Ejecución (UE) 2025/302 y al art. 33(3) del RGPD, de modo que el contenido pasa de un régimen a otro sin volver a escribirlo. Por ejemplo, el momento de tener conocimiento se asigna al art. 23(4)(a) de NIS2 y al art. 33(1) del RGPD, y la cronología al art. 23(4)(d) y al art. 33(3)(a). Un campo sin equivalente en un régimen explica por qué.",
-    "excerpt": "Los campos del informe se asignan al art. 23(4) de NIS2, al formato de notificación del Reglamento de Ejecución (UE) 2025/302 y al art. 33(3) del RGPD...",
+    "body": "Los campos del informe se asignan al art. 23(4) de NIS2 y al art. 33(3) del RGPD, de modo que el contenido pasa de un régimen a otro sin volver a escribirlo. La plantilla DORA de incidentes graves (Reglamento de Ejecución (UE) 2025/302, anexo I) es un conjunto de informes propio, con campos numerados propios, y no se deriva de las fases de NIS2. Por ejemplo, el momento de tener conocimiento se asigna al art. 23(4)(a) de NIS2 y al art. 33(1) del RGPD, y la cronología al art. 23(4)(d) y al art. 33(3)(a). Un campo sin equivalente en un régimen explica por qué.",
+    "excerpt": "Los campos del informe se asignan al art. 23(4) de NIS2 y al art. 33(3) del RGPD, de modo que el contenido pasa de un régimen a otro sin volver a escr...",
     "category": "Documentation",
     "page": "/es/docs/incident-reports",
     "fragment": "field-map",

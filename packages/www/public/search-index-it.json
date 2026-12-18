@@ -11242,8 +11242,8 @@
   {
     "id": "search-15299",
     "content": "Mappa dei campi",
-    "body": "Ogni campo dei report è mappato su NIS2 art. 23(4), sul formato di notifica del Regolamento di esecuzione (UE) 2025/302 e sul GDPR art. 33(3), così il contenuto si riporta senza doverlo riscrivere. Per esempio, il momento della presa di conoscenza corrisponde a NIS2 art. 23(4)(a) e GDPR art. 33(1), e la cronologia all'art. 23(4)(d) e all'art. 33(3)(a). Un campo senza corrispondente in un regime ne spiega il motivo.",
-    "excerpt": "Ogni campo dei report è mappato su NIS2 art. 23(4), sul formato di notifica del Regolamento di esecuzione (UE) 2025/302 e sul GDPR art. 33(3), così il...",
+    "body": "Ogni campo dei report è mappato su NIS2 art. 23(4) e sul GDPR art. 33(3), così il contenuto si riporta senza doverlo riscrivere. Il modello DORA per gli incidenti gravi (Regolamento di esecuzione (UE) 2025/302, allegato I) è un set di report a sé, con campi numerati propri, e non deriva dalle fasi NIS2. Per esempio, il momento della presa di conoscenza corrisponde a NIS2 art. 23(4)(a) e GDPR art. 33(1), e la cronologia all'art. 23(4)(d) e all'art. 33(3)(a). Un campo senza corrispondente in un regime ne spiega il motivo.",
+    "excerpt": "Ogni campo dei report è mappato su NIS2 art. 23(4) e sul GDPR art. 33(3), così il contenuto si riporta senza doverlo riscrivere. Il modello DORA per g...",
     "category": "Documentation",
     "page": "/it/docs/incident-reports",
     "fragment": "field-map",
