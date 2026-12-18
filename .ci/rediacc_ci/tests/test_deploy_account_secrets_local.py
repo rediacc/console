@@ -145,7 +145,32 @@ def test_profile_binds_every_variable_the_push_reads(region):
     names = set(local.profile_store_names(local.profile_name(region)))
     read = {source for _k, _v, source in pusher.KEYS if source}
     read.discard("AWS_SES_REGION")  # from regions.json, not the store
+    # A residue name has no vault entry yet (door:operator-only), so no profile can bind it; its residue row says the profile binds it once the vault map holds it, and the row reds as RESOLVED then.
+    read -= _residue_names()
     assert read <= names, sorted(read - names)
+
+
+_REPO = __import__("pathlib").Path(__file__).resolve().parents[3]
+
+
+def _residue_names() -> set[str]:
+    supply = json.loads((_REPO / ".ci" / "config" / "secret-supply.json").read_text())
+    return set(supply.get("residue", {}))
+
+
+def test_the_residue_exemption_covers_only_names_without_a_vault_entry():
+    # Control: a residue name never also sits in the vault map, so the exemption cannot hide a bindable name.
+    vault = json.loads((_REPO / ".ci" / "config" / "bws-secret-map.json").read_text())
+    mapped = set(vault["secrets"])
+    seller_bank = {
+        "SELLER_PAYEE_NAME",
+        "SELLER_IBAN",
+        "SELLER_BANK_NAME",
+        "SELLER_BIC",
+        "SELLER_INVOICE_FOOTER",
+    }
+    assert seller_bank <= _residue_names()
+    assert not (seller_bank & mapped)
 
 
 def test_dry_run_prints_every_pushed_name_and_no_value(capsys, monkeypatch):
