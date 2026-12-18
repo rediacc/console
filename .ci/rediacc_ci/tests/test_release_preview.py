@@ -542,3 +542,20 @@ def test_a_ready_streak_broken_by_one_miss_starts_over() -> None:
     calls = iter([True, True, False, True, True, True])
     release_preview._wait_ready("https://h", lambda _u: next(calls), lambda _s: None)
     assert next(calls, "done") == "done"
+
+
+@pytest.mark.parametrize(
+    ("region", "name"),
+    [
+        ("eu", "wrangler.eu.toml"),
+        ("us-acme", "wrangler.us.toml"),
+        ("bench", "wrangler.bench-eu.toml"),
+        ("bench-eu", "wrangler.bench-eu.toml"),
+        ("bench-us", "wrangler.bench-us.toml"),
+        ("bench-asia", "wrangler.bench-asia.toml"),
+    ],
+)
+def test_the_account_config_of_a_slot_names_a_real_file(region: str, name: str) -> None:
+    """Bench slots read the bench-<r> configs (no wrangler.bench.toml exists)."""
+    assert release_preview.account_config_name(region) == name
+    assert (REAL / "workers/account" / name).is_file()

@@ -57,6 +57,8 @@ OWNER = ".ci/rediacc_ci/deploy/release_preview.py"
 TTL_HOURS = 2
 ACCOUNT_REL = ("workers", "account")
 ACCOUNT_CONFIG_FMT = "wrangler.%s.toml"
+BENCH_ACCOUNT_CONFIG_FMT = "wrangler.bench-%s.toml"
+BENCH_REGIONS = ("eu", "us", "asia")
 GENERATED_DIR = ".generated"
 SHA8_RE = re.compile(r"[0-9a-f]{8}")
 REGION_RE = re.compile(r"[a-z][a-z0-9]*(-[a-z0-9]+)?")
@@ -106,6 +108,15 @@ class State:
 
 
 # ---- names -------------------------------------------------------------------
+
+
+def account_config_name(region: str) -> str:
+    """The production account config file of a slot: `bench` and `bench-<r>` read `wrangler.bench-<r>.toml` (bare `bench` is the eu bench), any other slot its leading region's `wrangler.<region>.toml`."""
+    parts = region.split("-")
+    if parts[0] == "bench":
+        home = parts[1] if len(parts) > 1 and parts[1] in BENCH_REGIONS else "eu"
+        return BENCH_ACCOUNT_CONFIG_FMT % home
+    return ACCOUNT_CONFIG_FMT % parts[0]
 
 
 def check_inputs(region: str, sha: str) -> str:
@@ -370,9 +381,7 @@ def create(
     )
     account_dir = repo_root.joinpath(*ACCOUNT_REL)
     signer_dir = repo_root.joinpath(*deploy_signer.SIGNER_REL)
-    production_path = config or account_dir / (
-        ACCOUNT_CONFIG_FMT % region.split("-", maxsplit=1)[0]
-    )
+    production_path = config or account_dir / account_config_name(region)
     production_rel = production_path.name
     try:
         production_text = production_path.read_text(encoding="utf-8")
