@@ -41,6 +41,8 @@ const savingsPercent = annualSavingsPercent();
 </div>
 
 <script>
+  import { wireBillingLinks } from './pricing/anchor-links';
+
   // One handler for every billing toggle on the site. This used to be three
   // byte-identical copies (pricing page, homepage preview, disaster recovery),
   // each hardcoding the id of the section it happened to live in.
@@ -90,17 +92,11 @@ const savingsPercent = annualSavingsPercent();
           btn.click();
         });
     };
-    const fromAddress = new URLSearchParams(location.search).get('billing');
-    if (fromAddress === 'annual' || fromAddress === 'monthly') choose(document, fromAddress);
-    document.addEventListener('click', (event) => {
-      const link = (event.target as Element | null)?.closest<HTMLAnchorElement>(
-        'a[data-billing-period]'
-      );
-      const period = link?.dataset.billingPeriod;
-      const hash = link?.hash;
-      if (!period || !hash) return;
-      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
-      if (target) choose(target, period);
-    });
+    wireBillingLinks(
+      // The real Document satisfies the helper's narrow shape; its overloads only confuse inference.
+      document as never,
+      location.search,
+      (root, period) => choose(root as ParentNode, period)
+    );
   });
 </script>
