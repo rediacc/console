@@ -1,4 +1,4 @@
-## SESSION d778be9d 2026-12-18T18:10:01Z
+## SESSION d778be9d 2026-12-18T18:23:42Z
 
 2026-12-18 ~10:00Z. Branch 1121-1, main checkout, draft PR #607. Operator AWAY since 10:47Z (/afk: drain hand drills and lead steps in parallel). Stop hook effort OFF by operator request.
 
@@ -15,7 +15,7 @@
 2. Watch the direct land chain (bxi0j060e: 2493 harness, then 2487 onprem, 2485 preview) and the queue (my entries 2478-2503); after 2493 lands rerun fleet suites 23a/23c/26/27/34; after 2487 the on-premise family; after 2485 preprod L1; after 2502 rerun region-loss for R1 times.
 3. Bench list left: rdc-feedback c8444198, config-modes x4, config-unlock-security x3, config-editor b65bb3b6, browser boxes (evidence /tmp/writers-now/1121-1-20261218T1047Z-evidence-benchA1.md).
 4. After 2026-12-19T03:05Z: billing-upgrade revert read, then tick it and coupons (#26c818e8).
-5. Running: backup verify/proof-downgrade writer a0d4ac5d39e558f42; pins lease agent-a9fe282aadc54f9ae done (entry 2500, needs ai-lab gitlink at landing).
+5. Wave started ~18:20Z (operator: start everything in parallel): bench runner F a1ae4321fa05d5806 (feedback, config, browser), VM runner a69514d39af59d881 (suites 26/27/23a/23c/34), land-queue set-aside triage af16e50a257603f3b (read-only; staff repairs from its groups), plan-correction applier a4f9ef7ea57421a3b (edits agent/plans only; lead commits), exact-browse X3 guard + X5 a317794b96c7ee885 (lease agent-a6892e37f6755e85e), renet strings a353cbd3231048cf6, renet mint retry a60c8f565c729cb9d, prose hook misfire a053e8a4d1e7d597b, ops_health repo cat a3dbafc4ba1831215. Queue entries to land: 2478-2504; each new lease gets land --queue when its writer reports. Writer rules file /home/developer/.cache/d778-writer-rules.md, runner brief /home/developer/.cache/d778-runner-brief.md.
 6. D1 recovery DR4 (operator offline key + session creates buckets/tokens per ruling) after DR2/DR3 land.
 
 ## Big pieces
