@@ -2782,6 +2782,17 @@ def expr_lines(script: str) -> list[tuple[int, str]]:
     return [(n, var) for n, _line, var in ci_workflow_invariants.expr_write_lines(script)]
 
 
+def test_a_runner_file_write_match_with_no_file_group_raises_instead_of_naming_the_whole_match():
+    """Review 64354839.1: a match whose file group did not take part must fail loudly, not build the variable name from `group(0)`."""
+    no_group = re.compile(r"echo").search("echo hi")
+    assert no_group is not None
+    with pytest.raises(ValueError, match="no file group"):
+        ci_workflow_invariants._runner_file_var(no_group)
+    grouped = ci_workflow_invariants._GH_WRITE_RE.search('echo x >> "$GITHUB_ENV"')
+    assert grouped is not None
+    assert ci_workflow_invariants._runner_file_var(grouped) == "GITHUB_ENV"
+
+
 @pytest.mark.parametrize(
     ("script", "expected"),
     [

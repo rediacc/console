@@ -2282,6 +2282,13 @@ def _logical_lines(script: str) -> list[tuple[int, str]]:
     return out
 
 
+def _runner_file_var(write: re.Match[str]) -> str:
+    """`GITHUB_<FILE>` for a `_GH_WRITE_RE` match; a match whose runner-file group did not take part is an error, never the whole match text."""
+    if write.lastindex is None:
+        raise ValueError("a runner-file write matched with no file group: %r" % write.group(0))
+    return "GITHUB_" + write.group(write.lastindex).upper()
+
+
 def expr_write_lines(script: str) -> list[tuple[int, str, str]]:
     """(1-based physical line, the line's text, the runner file it reaches) for each `${{` line whose output reaches a GitHub runner file.
 
@@ -2310,7 +2317,7 @@ def expr_write_lines(script: str) -> list[tuple[int, str, str]]:
         if text.lstrip().startswith("#"):
             continue
         write = _GH_WRITE_RE.search(text)
-        var = "GITHUB_" + write.group(write.lastindex or 0).upper() if write else None
+        var = _runner_file_var(write) if write else None
         if var:
             for idx in span:
                 flag(idx, var)
