@@ -3285,7 +3285,7 @@ def _plan_boxes_cli(argv):
 
 
 def _plan_boxes_items():
-    """The worklist records `--plan-boxes` ages an `item:` unblocker against, read from the store of the project root that `project_start()` resolves, the same tree its notes come from. A store that does not read is named on stderr and yields [] (the note then reads that item as moved, never as a hold)."""
+    """The worklist records `--plan-boxes` ages an `item:` unblocker against, read from the store `C.worklist_for(C.project_start())` names. Its only caller, `_plan_boxes_cli`, reads its notes from `C.project_root(C.project_start())`, so both start from the same rung of the ladder; a caller with another root would get item ages from this store, not its own. A store that does not read is named on stderr and yields [] (the note then reads that item as moved, never as a hold)."""
     store = C.worklist_for(C.project_start())
     try:
         return list(S.load(store, sync=False).items)
