@@ -39,6 +39,7 @@ lane: quality-security
 
 import ast
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -253,10 +254,11 @@ def script_test_dirs():
     dirs = set(SCRIPT_TEST_DIRS)
     root = REPO / SCRIPT_TEST_ROOT
     if root.is_dir():
-        for p in root.rglob("__tests__"):
-            rel = p.relative_to(REPO)
-            if p.is_dir() and "node_modules" not in rel.parts:
-                dirs.add(rel.as_posix())
+        for cur, subdirs, _files in os.walk(root):
+            # Prune before descending: a rglob would walk all of node_modules first and discard the matches after.
+            subdirs[:] = [d for d in subdirs if d != "node_modules"]
+            if "__tests__" in subdirs:
+                dirs.add((pathlib.Path(cur) / "__tests__").relative_to(REPO).as_posix())
     return sorted(dirs)
 
 
@@ -529,7 +531,9 @@ def mention_reach(f, rel, ref_dirs=REF_DIRS):
     if refs is None:
         return None
     if f.name.endswith(".ts"):
-        js_refs = referencing_files(f.name[:-3] + ".js", ref_dirs) or []
+        js_refs = referencing_files(f.name[:-3] + ".js", ref_dirs)
+        if js_refs is None:
+            return None
         refs = sorted({*refs, *js_refs})
     # A mention inside the file itself proves nothing.
     outside = [r for r in refs if r != rel]

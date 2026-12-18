@@ -64,6 +64,15 @@ describe('the request deadline, in English', () => {
     expect(error.message).not.toContain('Nothing was changed');
   });
 
+  it('tells a read with an unknown outcome that repeating it is safe', async () => {
+    const error = await expire('/account/api/v1/backups/usage', 'GET', {
+      error: 'deadline',
+      writeOutcome: 'unknown',
+    });
+    expect(error.message).toContain('Try again');
+    expect(error.message).not.toContain('check its state');
+  });
+
   it('leaves a 504 with another body alone', async () => {
     const error = await expire('/account/api/v1/backups/usage', 'GET', { error: 'upstream down' });
     expect(error.message).toBe('upstream down');

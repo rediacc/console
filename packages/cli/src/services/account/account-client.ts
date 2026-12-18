@@ -186,7 +186,7 @@ function deadlineMessage(call: AccountCall | undefined, writeOutcomeUnknown: boo
   // The server states an unknown write outcome and never states "nothing changed": only a read is known to be safe to repeat.
   const isRead = method === 'GET' || method === 'HEAD';
   let hint = 'The outcome of this change is unknown: check its state before repeating it.';
-  if (!writeOutcomeUnknown && isRead) {
+  if (isRead) {
     hint = 'Try again in a moment, or narrow the request to fewer repositories or snapshots.';
   } else if (!writeOutcomeUnknown) {
     hint =

@@ -162,3 +162,40 @@ def test_a_reference_suffix_widening_is_pinned_both_ways(tmp_path, monkeypatch):
     assert ORPHANS.referencing_files("test_alpha.py") == [".ci/scripts/run.mjs"]
     assert ORPHANS.referencing_files("test_beta.py") == [".ci/scripts/run.mts"]
     assert ORPHANS.referencing_files("test_gamma.py") == []
+
+
+def test_script_test_dirs_never_descends_into_node_modules(tmp_path, monkeypatch):
+    """The walk prunes node_modules instead of listing it and discarding the matches (d74c767c.2)."""
+    _tree(
+        tmp_path,
+        monkeypatch,
+        {
+            "scripts/a/__tests__/x.control.ts": "// c\n",
+            "scripts/node_modules/pkg/__tests__/y.test.ts": "// c\n",
+            "scripts/node_modules/pkg/deep/z.ts": "// c\n",
+        },
+    )
+    visited = []
+    real_walk = ORPHANS.os.walk
+
+    def spy(top, *a, **k):
+        for cur, subdirs, files in real_walk(top, *a, **k):
+            visited.append(cur)
+            yield cur, subdirs, files
+
+    monkeypatch.setattr(ORPHANS.os, "walk", spy)
+    dirs = ORPHANS.script_test_dirs()
+    assert "scripts/a/__tests__" in dirs
+    assert not any("node_modules" in d for d in dirs)
+    assert visited
+    assert not any("node_modules" in v for v in visited)
+
+
+def test_failed_js_listing_is_unchecked_not_empty(monkeypatch):
+    """A git failure on the `.js` specifier lookup reports None (UNCHECKED), not an empty reference list (b26b94c2.1)."""
+
+    def fake(name, _ref_dirs=None):
+        return [] if name.endswith(".ts") else None
+
+    monkeypatch.setattr(ORPHANS, "referencing_files", fake)
+    assert ORPHANS.mention_reach(pathlib.Path("x/a.control.ts"), "x/a.control.ts") is None
