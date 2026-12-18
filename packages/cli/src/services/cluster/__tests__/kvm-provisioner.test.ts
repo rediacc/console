@@ -1,3 +1,4 @@
+import { userInfo } from 'node:os';
 import { describe, expect, it } from 'vitest';
 import type { ClusterConfig } from '../../../types/index.js';
 import { clusterCephPool, kvmVmUser } from '../kvm-provisioner.js';
@@ -43,7 +44,11 @@ describe('kvmVmUser (the account a KVM VM is created for)', () => {
     expect(kvmVmUser({ USER: 'bob' })).toBe('bob');
   });
 
-  it('falls back to the OS account, never an empty name', () => {
-    expect(kvmVmUser({})).not.toBe('');
+  it('falls back to the OS account when neither variable is set', () => {
+    expect(kvmVmUser({})).toBe(userInfo().username);
+  });
+
+  it('matches renet VMUser for a root run: USER=root stays root', () => {
+    expect(kvmVmUser({ USER: 'root' })).toBe('root');
   });
 });

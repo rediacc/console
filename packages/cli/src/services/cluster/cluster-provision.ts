@@ -295,7 +295,7 @@ export async function createCluster(
 ): Promise<void> {
   const startTime = Date.now();
   const cluster = await getCluster(clusterName);
-  // A KVM VM has the account renet created for the host's key (never root); a cloud one has the cloud default.
+  // A KVM VM has the account renet created for the host's key, the same one renet's VMUser names (root only when the CLI itself runs as root with no SUDO_USER); a cloud one has the cloud default.
   const sshUser =
     options.sshUser ?? (isKvmProvider(cluster.provider) ? kvmVmUser() : DEFAULTS.CLOUD.SSH_USER);
 
