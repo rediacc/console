@@ -53,6 +53,7 @@ K=5 LEDGER: the ledger (deleted in commit:936280cd35).
 
 from __future__ import annotations
 
+import json
 import os
 import pathlib
 import re
@@ -68,7 +69,13 @@ from rediacc_ci import log
 from rediacc_ci.core import common
 from rediacc_ci.core import wrangler as wrangler_cmd
 from rediacc_ci.deploy import console_executor, deploy_proxy, deploy_record, migration_guard
-from rediacc_ci.ops import portal_captcha, queues_audit, service_bindings_audit
+from rediacc_ci.ops import (
+    backup_d1,
+    export_seal,
+    portal_captcha,
+    queues_audit,
+    service_bindings_audit,
+)
 
 # This module's own dotted name, the prefix of every diagnostic it prints (the same name `python3 -m` runs it by). A literal, because `__name__` is `__main__` under `-m`.
 SELF = "rediacc_ci.deploy.deploy_account"
@@ -413,6 +420,114 @@ def migration_refused(
     return False
 
 
+def _test_recipients(path: pathlib.Path) -> bool:
+    """True when the recipients file marks any entry `"test": true` (throwaway keys whose private halves are public)."""
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    entries = doc.get("recipients") if isinstance(doc, dict) else None
+    return isinstance(entries, list) and any(
+        isinstance(e, dict) and e.get("test") is True for e in entries
+    )
+
+
+def _report(verdict: migration_guard.Verdict, shown: typing.Callable[[str], str]) -> None:
+    for line in verdict.lines:
+        if line.startswith("x "):
+            log.error(shown(line[2:]))
+        else:
+            print(shown(line), flush=True)
+
+
+def export_refused(
+    worker_dir: pathlib.Path,
+    config: str,
+    db_name: str,
+    env: typing.Mapping[str, str],
+    shown: typing.Callable[[str], str],
+    *,
+    region: str,
+    bench: bool = False,
+    dry_run: bool = False,
+) -> bool:
+    """True when the export half of the guard refuses (PLAN-d1-recovery-readiness DR2): a pending `-- destructive-ok:` migration is admitted only after a D1 bookmark, then a sealed, uploaded export of the database taken in this run. Silent, and reads and runs nothing, when no migration in the directory is destructive. The export record is written to `deploy_record.export_record_path()` for the deploy record."""
+    try:
+        directory, table = migration_guard.d1_block(worker_dir / config)
+    except migration_guard.AppliedUnknownError:
+        return False  # `migration_refused` has already said so.
+    if not migration_guard.has_destructive(directory):
+        return False
+
+    def applied() -> set[str]:
+        if not _has_credentials(env):
+            raise migration_guard.AppliedUnknownError("no Cloudflare credentials")
+        argv = migration_guard.applied_argv(wrangler_cmd.ARGV, db_name, config, table)
+        return migration_guard.read_applied(argv, worker_dir)
+
+    try:
+        pending = migration_guard.destructive_pending(directory, applied())
+    except migration_guard.AppliedUnknownError:
+        if dry_run:
+            print(
+                "would export and seal %s if a destructive migration is pending" % shown(db_name),
+                flush=True,
+            )
+            return False
+        verdict = migration_guard.judge_export(
+            directory,
+            applied,
+            target=shown(db_name),
+            database=db_name,
+            bookmark=None,
+            record=None,
+            bench=bench,
+        )
+        _report(verdict, shown)
+        return verdict.refuse
+    if not pending:
+        return False
+    if dry_run:
+        print(
+            "would export and seal %s before the destructive migrations" % shown(db_name),
+            flush=True,
+        )
+        return False
+    root = common.repo_root()
+    if not bench and _test_recipients(root / export_seal.RECIPIENTS_REL):
+        log.error(
+            shown(
+                "export guard: %s holds test recipients, which only a bench target may seal to; destructive %s needs the real keys"
+                % (export_seal.RECIPIENTS_REL, ", ".join(pending))
+            )
+        )
+        return True
+    try:
+        bookmark = deploy_record.d1_bookmark(worker_dir, db_name, config)
+        rec = backup_d1.export_sealed(
+            dict(env), db_name, bookmark, root / ".backups", region=region
+        )
+    except (deploy_record.RecordError, backup_d1.ExportError, export_seal.SealError) as exc:
+        log.error(shown("export guard: no export was taken, so nothing is migrated: %s" % exc))
+        return True
+    verdict = migration_guard.judge_export(
+        directory,
+        applied,
+        target=shown(db_name),
+        database=db_name,
+        bookmark=bookmark,
+        record=rec.as_dict(),
+        bench=bench,
+    )
+    _report(verdict, shown)
+    if verdict.refuse:
+        return True
+    record_path = deploy_record.export_record_path()
+    record_path.parent.mkdir(parents=True, exist_ok=True)
+    record_path.write_text(json.dumps(rec.as_dict(), indent=2) + "\n", encoding="utf-8")
+    return False
+
+
 def deploy_argv(config: str, build: str = "") -> list[str]:
     """`npx wrangler deploy --config "$CONFIG"` (:64). A company Worker passes the commit its code was built from, written as the deployment message `build:<sha>` so the enterprise proof can read which build a Worker runs."""
     message = ["--message", "build:%s" % build] if build else []
@@ -663,6 +778,16 @@ def main(argv: list[str]) -> int:
             worker_dir, config, db_preview, os.environ, shown, bench=bench, dry_run=True
         ):
             return 1
+        export_refused(
+            worker_dir,
+            config,
+            db_preview,
+            os.environ,
+            shown,
+            region=region if company is None else company.region,
+            bench=bench,
+            dry_run=True,
+        )
         try:
             bound = queues_audit.config_queues(worker_dir / config)
         except queues_audit.QueueAuditError as exc:
@@ -725,6 +850,17 @@ def main(argv: list[str]) -> int:
         return 1
     # After the read-only services audit (which names an unparseable config first) and before the queue check's first write.
     if migration_refused(worker_dir, config, db_name, os.environ, shown, bench=bench):
+        return 1
+    deploy_record.export_record_path().unlink(missing_ok=True)
+    if export_refused(
+        worker_dir,
+        config,
+        db_name,
+        os.environ,
+        shown,
+        region=region if company is None else company.region,
+        bench=bench,
+    ):
         return 1
     try:
         for name in check_queues(worker_dir / config, os.environ):

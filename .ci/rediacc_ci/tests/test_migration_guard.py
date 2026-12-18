@@ -7,9 +7,15 @@ with nothing (the red-first test below).
 
 from __future__ import annotations
 
+import json
 from typing import TYPE_CHECKING
 
+import pytest
+
+from rediacc_ci.deploy import console_executor, deploy_record
+from rediacc_ci.deploy import deploy_account as port
 from rediacc_ci.deploy import migration_guard as mg
+from rediacc_ci.ops import backup_d1
 
 if TYPE_CHECKING:
     import pathlib
@@ -119,3 +125,139 @@ def test_bench_only_warns(tmp_path: pathlib.Path) -> None:
     assert v.refuse is False
     assert v.lines
     assert v.lines[0].startswith("! ")
+
+
+# --- deploy_account: the export step before a destructive migration ---------------------------------------------
+
+_TOML = 'name = "account-acme"\n[[d1_databases]]\ndatabase_name = "acme-db"\nmigrations_dir = "migrations"\n'
+_ENV = {"CLOUDFLARE_API_TOKEN": "tok", "CLOUDFLARE_ACCOUNT_ID": "acct"}
+ARGV = ["--region", "eu", "--company", "acme"]
+
+
+def _target(worker_dir: pathlib.Path, *, bench: bool) -> console_executor.CompanyTarget:
+    return console_executor.CompanyTarget(
+        name="acme",
+        company_id="cd33be6e4c499a226",
+        region="eu",
+        domain="rediacc.cloud",
+        account_config=worker_dir / "enterprise.acme.toml",
+        bench=bench,
+    )
+
+
+@pytest.fixture
+def deploy(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch):
+    worker_dir = tmp_path / "workers" / "account"
+    worker_dir.mkdir(parents=True)
+    (worker_dir / "enterprise.acme.toml").write_text(_TOML)
+    _dir(worker_dir)
+    events: list[str] = []
+    for key, value in _ENV.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setenv("D1_EXPORT_RECORD", str(tmp_path / "rec.json"))
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(mg, "read_applied", lambda _argv, _cwd: {"0001_init"})
+    monkeypatch.setattr(deploy_record, "d1_bookmark", lambda *_a: "bm-1")
+    monkeypatch.setattr(port, "_run", lambda argv: events.append(" ".join(argv)) or 0)
+    monkeypatch.setattr(port, "needs_npm_install", lambda *_a: False)
+    monkeypatch.setattr(port, "portal_sitekey_refusal", lambda *_a: None)
+    monkeypatch.setattr(port, "check_services", lambda *_a: None)
+    monkeypatch.setattr(port, "check_queues", lambda *_a, **_k: [])
+    monkeypatch.setattr(port, "portal_smoke", lambda *_a: None)
+    monkeypatch.setattr(port, "build_commit", lambda _dir: "c" * 40)
+    target = _target(worker_dir, bench=True)
+    monkeypatch.setattr(port, "company_from_args", lambda _root, _args: target)
+    return events, tmp_path
+
+
+def _fake_export(calls: list, **over: object):
+    def export_sealed(_env, db, bookmark, _dir, *, region, **_k):
+        calls.append((db, bookmark, region))
+        return backup_d1.ExportRecord(
+            database=db,
+            bookmark=bookmark,
+            region=region,
+            bucket="b",
+            object_key="acme-db/x.rdx",
+            sha256="ab" * 32,
+            recipients=("45cffceab73d867f", "0123456789abcdef"),
+            stamp="s",
+            local_path="/x",
+            uploaded=bool(over.get("uploaded", True)),
+        )
+
+    return export_sealed
+
+
+def _applied(events: list[str]) -> bool:
+    return any(" d1 migrations apply " in e for e in events)
+
+
+def test_deploy_exports_and_seals_before_a_destructive_migration(deploy, monkeypatch) -> None:
+    events, tmp_path = deploy
+    calls: list = []
+    monkeypatch.setattr(backup_d1, "export_sealed", _fake_export(calls))
+    assert port.main(ARGV) == 0
+    assert calls == [("acme-db", "bm-1", "eu")]
+    assert json.loads((tmp_path / "rec.json").read_text())["object_key"] == "acme-db/x.rdx"
+    assert _applied(events)
+
+
+def test_deploy_refuses_a_destructive_migration_when_the_export_is_not_uploaded(
+    deploy, monkeypatch
+) -> None:
+    events, tmp_path = deploy
+    target = _target(tmp_path / "workers" / "account", bench=False)
+    monkeypatch.setattr(port, "company_from_args", lambda _root, _args: target)
+    monkeypatch.setattr(port, "_test_recipients", lambda _p: False)
+    monkeypatch.setattr(backup_d1, "export_sealed", _fake_export([], uploaded=False))
+    assert port.main(ARGV) == 1
+    assert not _applied(events)
+
+
+def test_bench_only_warns_when_the_export_is_not_uploaded(deploy, monkeypatch, capsys) -> None:
+    events, _ = deploy
+    monkeypatch.setattr(backup_d1, "export_sealed", _fake_export([], uploaded=False))
+    assert port.main(ARGV) == 0
+    assert "export was not uploaded" in capsys.readouterr().out
+    assert _applied(events)
+
+
+def test_deploy_refuses_when_the_export_fails(deploy, monkeypatch) -> None:
+    events, _ = deploy
+
+    def boom(*_a, **_k):
+        raise backup_d1.ExportError("wrangler d1 export failed")
+
+    monkeypatch.setattr(backup_d1, "export_sealed", boom)
+    assert port.main(ARGV) == 1
+    assert not _applied(events)
+
+
+def test_deploy_refuses_test_recipients_off_bench(deploy, monkeypatch) -> None:
+    events, tmp_path = deploy
+    calls: list = []
+    monkeypatch.setattr(port, "_test_recipients", lambda _p: True)
+    target = _target(tmp_path / "workers" / "account", bench=False)
+    monkeypatch.setattr(port, "company_from_args", lambda _root, _args: target)
+    monkeypatch.setattr(backup_d1, "export_sealed", _fake_export(calls))
+    assert port.main(ARGV) == 1
+    assert calls == []
+    assert not _applied(events)
+
+
+def test_deploy_without_a_destructive_migration_exports_nothing(deploy, monkeypatch) -> None:
+    events, tmp_path = deploy
+    (tmp_path / "workers" / "account" / "migrations" / "0002_drop.sql").write_text(PLAIN)
+    calls: list = []
+    monkeypatch.setattr(backup_d1, "export_sealed", _fake_export(calls))
+    assert port.main(ARGV) == 0
+    assert calls == []
+    assert not (tmp_path / "rec.json").exists()
+    assert _applied(events)
+
+
+def test_dry_run_says_it_would_export(deploy, capsys) -> None:
+    _ = deploy
+    assert port.main([*ARGV, "--dry-run"]) == 0
+    assert "would export and seal cd33be6e4c499a226-db" in capsys.readouterr().out

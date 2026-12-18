@@ -262,6 +262,14 @@ def d1_bookmark(cwd: pathlib.Path, database: str, config: str) -> str:
     return bookmark
 
 
+def export_record_path() -> pathlib.Path:
+    """Where `deploy_account` leaves the sealed-export record of a run (`$D1_EXPORT_RECORD`, else `.backups/d1-export-record.json` under the repo root), read by `cmd_after`."""
+    override = os.environ.get("D1_EXPORT_RECORD")
+    if override:
+        return pathlib.Path(override)
+    return pathlib.Path(__file__).resolve().parents[3] / ".backups" / "d1-export-record.json"
+
+
 def restore_command(database: str, bookmark: str, config: str) -> str:
     return "cd %s && %s d1 time-travel restore %s --bookmark=%s --config %s" % (
         ACCOUNT_REL,
@@ -1258,6 +1266,15 @@ def cmd_after(args: argparse.Namespace, repo_root: pathlib.Path) -> int:
     except RecordError as exc:
         log.error(shown("%s after: %s" % (SELF, exc)))
         return 1
+    export_path = export_record_path()
+    if export_path.is_file():
+        exported = read_json(export_path, "the D1 export record")
+        record["d1"] = {
+            **record.get("d1", {}),
+            "export": {
+                key: exported.get(key) for key in ("object_key", "sha256", "recipients", "bookmark")
+            },
+        }
     write_json(pathlib.Path(args.out), record)
     if company is not None:
         try:
