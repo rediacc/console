@@ -57,7 +57,7 @@ export interface ExecutorCertRoot {
   region: string;
   /** The target classes this root vouches for: only `company`. */
   targets: readonly string[];
-  /** Base64 SPKI Ed25519 public key. */
+  /** Base64 SPKI Ed25519 public key, or the base64 raw 1952-byte ML-DSA-65 public key. */
   publicKeySpki: string;
 }
 

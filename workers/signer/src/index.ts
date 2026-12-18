@@ -46,6 +46,8 @@ import {
 type Env = SignerWorkerEnv & {
   /** Master mode: the region's executor-certificate root, base64 PKCS8 Ed25519, from bws `EXECUTOR_CERT_ROOT_<REGION>`. */
   EXECUTOR_CERT_ROOT?: string;
+  /** Master mode: the region's ML-DSA-65 executor-certificate root seed (base64, 32 bytes); signs in preference to `EXECUTOR_CERT_ROOT` when set. A secret name only: the value comes from the store. */
+  EXECUTOR_CERT_ROOT_MLDSA65_SEED?: string;
 };
 
 /** The one rejection an RPC caller sees for anything but a scope refusal. */
