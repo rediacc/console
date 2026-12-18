@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 6653,
-    "sourceCommit": "841bb404cbba8862d251a93dbec0171787f3e80f"
+    "keyCount": 6654,
+    "sourceCommit": "938761b5363db543560a878250d2cabaac6757b2"
   },
   "hashes": {
     "aiPage.cta.description": "f19c0ed4",
@@ -1723,7 +1723,7 @@
     "pages.pricing.table.qualify.points.machinesAtOnce": "0c530608",
     "pages.pricing.table.qualify.short": "61b1d9fa",
     "pages.pricing.table.rows.agents.label": "7752cf45",
-    "pages.pricing.table.rows.agents.tip": "73571b73",
+    "pages.pricing.table.rows.agents.tip": "a89eca53",
     "pages.pricing.table.rows.ai.label": "40a11564",
     "pages.pricing.table.rows.ai.tip": "74e40339",
     "pages.pricing.table.rows.auditLog.label": "474cf29c",
@@ -1924,6 +1924,7 @@
     "pages.privacyPolicy.sections.dataRetention.content.6": "a2539495",
     "pages.privacyPolicy.sections.dataRetention.content.7": "21fe489c",
     "pages.privacyPolicy.sections.dataRetention.content.8": "d8763877",
+    "pages.privacyPolicy.sections.dataRetention.content.9": "ed04fa01",
     "pages.privacyPolicy.sections.dataRetention.id": "506c1b1f",
     "pages.privacyPolicy.sections.dataRetention.title": "807716ed",
     "pages.privacyPolicy.sections.dataSecurity.content.0": "45ad875a",
