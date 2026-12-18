@@ -1927,20 +1927,20 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 9,
+      "open": 1,
+      "done": 11,
       "open_sigs": [
-        "5dba6edc",
-        "a7da142f",
         "f7a1fc9a"
       ],
       "done_sigs": [
         "1988f857",
         "53d0d289",
         "58254038",
+        "5dba6edc",
         "7d8e5e2e",
         "81dec3d5",
         "8225566c",
+        "a7da142f",
         "b269af02",
         "b5ddea47",
         "f01e742a"
@@ -3592,19 +3592,19 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 5,
+      "open": 2,
+      "done": 6,
       "open_sigs": [
         "4e19915d",
-        "a339836c",
-        "fe8d71ec"
+        "a339836c"
       ],
       "done_sigs": [
         "15b0b694",
         "677924f9",
         "a7b4383a",
         "d854595a",
-        "da87b91e"
+        "da87b91e",
+        "fe8d71ec"
       ]
     },
     "agent/plans/PLAN-landing-all.md": {

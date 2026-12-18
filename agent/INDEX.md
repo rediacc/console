@@ -537,7 +537,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-console-run-index.md` | approved | 139 | 1 | 14 | 27998 |
 | `agent/plans/PLAN-console-run-timings.md` | approved | 47 | 0 | 6 | 12314 |
 | `agent/plans/PLAN-consolidation-pressure.md` | compacted | 60 | 0 | 10 | 5277 |
-| `agent/plans/PLAN-csi-staging-redesign.md` | proposed | 80 | 3 | 9 | 15281 |
+| `agent/plans/PLAN-csi-staging-redesign.md` | proposed | 82 | 1 | 11 | 16169 |
 | `agent/plans/PLAN-d1-eu-jurisdiction.md` | approved | 98 | 15 | 7 | 22256 |
 | `agent/plans/PLAN-d1-recovery-readiness.md` | approved | 50 | 6 | 0 | 11288 |
 | `agent/plans/PLAN-d1-scaling.md` | approved | 224 | 7 | 24 | 46782 |
@@ -603,7 +603,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-jobs-backup-real-machine-tests.md` | approved | 55 | 1 | 10 | 12683 |
 | `agent/plans/PLAN-judge-gate-worthiness-and-surface-scope.md` | compacted | 39 | 0 | 0 | 3232 |
 | `agent/plans/PLAN-judge-prompt-trap-conflation.md` | compacted | 54 | 0 | 8 | 3828 |
-| `agent/plans/PLAN-kubelet-cgroup-rediacc-slice.md` | proposed | 61 | 3 | 5 | 12294 |
+| `agent/plans/PLAN-kubelet-cgroup-rediacc-slice.md` | proposed | 62 | 2 | 6 | 12592 |
 | `agent/plans/PLAN-landing-all.md` | approved | 162 | 1 | 14 | 30321 |
 | `agent/plans/PLAN-legal-wording-consistency.md` | draft | 82 | 1 | 9 | 12922 |
 | `agent/plans/PLAN-lint-css-ci-wiring.md` | compacted | 54 | 0 | 0 | 4377 |
