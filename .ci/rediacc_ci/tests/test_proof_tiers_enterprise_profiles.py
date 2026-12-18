@@ -18,10 +18,20 @@ def _commands(node):
         for value in node.values():
             yield from _commands(value)
     elif isinstance(node, list):
+        if node and all(isinstance(v, str) for v in node):
+            joined = " ".join(node)
+            if "rediacc_ci.enterprise.proof" in joined and "bws_env" in joined:
+                yield joined
+                return
         for value in node:
             yield from _commands(value)
     elif isinstance(node, str) and "rediacc_ci.enterprise.proof" in node and "bws_env exec" in node:
         yield node
+
+
+def test_the_argv_steps_the_live_proof_runs_are_covered():
+    commands = list(_commands(json.loads(CONFIG.read_text())))
+    assert sum(1 for c in commands if not c.startswith("PYTHONPATH")) >= 2, commands
 
 
 def test_every_enterprise_proof_command_binds_the_mint_profile():

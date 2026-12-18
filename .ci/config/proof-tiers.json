@@ -553,8 +553,8 @@
           "deploy": "tooling",
           "what": "the Enterprise tooling of the clean head tree drives bench itself: `enterprise proof signer --bench` then `enterprise proof region-loss --bench`, each under the enterprise, enterprise-mint and deploy-signer profiles and each rc 0 (a broken claim, or none held, exits 1); each proof restores the signer it stopped or cut and claims bench signing is back. Each step binds ENTERPRISE_PROOF_BAO_PATH=enterprise itself, the OpenBao path the lab reads company secrets from",
           "steps": [
-            {"id": "signer", "argv": ["python3", "-m", "rediacc_ci.core.bws_env", "exec", "--profile", "enterprise", "--profile", "deploy-signer", "--", "env", "ENTERPRISE_PROOF_BAO_PATH=enterprise", "python3", "-m", "rediacc_ci.enterprise.proof", "signer", "--bench"], "timeout_s": 1800},
-            {"id": "region-loss", "argv": ["python3", "-m", "rediacc_ci.core.bws_env", "exec", "--profile", "enterprise", "--profile", "deploy-signer", "--", "env", "ENTERPRISE_PROOF_BAO_PATH=enterprise", "python3", "-m", "rediacc_ci.enterprise.proof", "region-loss", "--bench"], "timeout_s": 1800}
+            {"id": "signer", "argv": ["python3", "-m", "rediacc_ci.core.bws_env", "exec", "--profile", "enterprise", "--profile", "enterprise-mint", "--profile", "deploy-signer", "--", "env", "ENTERPRISE_PROOF_BAO_PATH=enterprise", "python3", "-m", "rediacc_ci.enterprise.proof", "signer", "--bench"], "timeout_s": 1800},
+            {"id": "region-loss", "argv": ["python3", "-m", "rediacc_ci.core.bws_env", "exec", "--profile", "enterprise", "--profile", "enterprise-mint", "--profile", "deploy-signer", "--", "env", "ENTERPRISE_PROOF_BAO_PATH=enterprise", "python3", "-m", "rediacc_ci.enterprise.proof", "region-loss", "--bench"], "timeout_s": 1800}
           ]
         },
         "agent-grant-rehydrate": {
