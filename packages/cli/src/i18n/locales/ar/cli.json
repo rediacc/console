@@ -4171,7 +4171,16 @@
       "recoveryFailedNoKnownRepos": "تم العثور على مستودعات على {{machine}} لكن لا يوجد أي منها في إعداداتك المحلية. راجع مستودعاتك المتابَعة باستخدام `rdc repo list`، ثم أعد المحاولة.",
       "foreignOriginSkipped": "تم التخطي: أصدره {{licenseOrigin}} وليس خادم الحساب في هذا التكوين {{configOrigin}} (الخيار --adopt-origin ينقله)",
       "recoveryFailedServerRejected": "رفض خادم الحساب إصدار الترخيص للمستودع على \"{{machine}}\". الخطأ الأول: {{error}}. شغّل: rdc plan refresh --repo <repo-ref> للمزيد من التفاصيل.",
-      "recoveryFailedTokenNotReady": "رمز اشتراكك غير جاهز. شغّل: rdc auth login، ثم أعد المحاولة."
+      "recoveryFailedTokenNotReady": "رمز اشتراكك غير جاهز. شغّل: rdc auth login، ثم أعد المحاولة.",
+      "orgMismatch": "ترخيص المستودع المثبّت يخص مؤسسة أخرى، وهذا المستودع مرتبط بأول مؤسسة رخّصته. لنقل المستودع، يجب أن يبدأ مالك المؤسسة المدفوعة عملية نقل من المؤسسة الأصلية. ثم شغّل: rdc plan refresh",
+      "orgMismatchGuidance": "استخدم المؤسسة التي رخّصت هذا المستودع أولًا، أو انقل المستودع منها إلى مؤسسة مدفوعة. ثم شغّل: rdc plan refresh",
+      "transferUnpaid": "لا يمكن نقل المستودع إلا إلى مؤسسة لديها خطة مدفوعة. رقِّ خطة المؤسسة المستلمة. ثم شغّل: rdc plan refresh",
+      "transferUnpaidGuidance": "رقِّ المؤسسة المستلمة إلى خطة مدفوعة. ثم شغّل: rdc plan refresh",
+      "transferSourceMismatch": "يذكر النقل مؤسسة غير تلك المرتبط بها هذا المستودع. ابدأ النقل من المؤسسة المرتبطة. ثم شغّل: rdc plan refresh",
+      "transferSourceMismatchGuidance": "ابدأ النقل من المؤسسة المرتبط بها المستودع. ثم شغّل: rdc plan refresh",
+      "clockRollback": "ساعة الجهاز متأخرة عن آخر مرة شوهدت فيها تراخيصه، لذلك تُرفض التراخيص. صحّح الساعة (تحقق من NTP). ثم شغّل: rdc plan refresh",
+      "clockRollbackGuidance": "صحّح ساعة الجهاز (تحقق من NTP). ثم شغّل: rdc plan refresh",
+      "freeGraceShort": "انقطع اتصال الترخيص المجاني على {{machine}} لأكثر من {{hours}} ساعة، وهي مهلة السماح لمؤسسة مجانية لم تدفع قط. شغّل: rdc plan refresh -m {{machine}}"
     },
     "freeLicense": {
       "offerPrompt": "يحتاج هذا الأمر إلى ترخيص، ولم يتم العثور على تسجيل دخول. هل تريد تسجيل الدخول أم المتابعة بترخيص مجاني؟",

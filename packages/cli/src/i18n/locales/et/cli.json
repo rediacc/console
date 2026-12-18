@@ -4171,7 +4171,16 @@
       "recoveryFailedNoKnownRepos": "Masinal {{machine}} leiti hoidlaid, kuid ükski neist ei ole sinu kohalikus konfiguratsioonis jälgitud. Kuva jälgitavad hoidlad käsuga `rdc repo list`, seejärel proovi uuesti.",
       "foreignOriginSkipped": "vahele jäetud: väljastas {{licenseOrigin}}, mitte selle konfiguratsiooni kontoserver {{configOrigin}} (--adopt-origin viib selle üle)",
       "recoveryFailedServerRejected": "Kontoserver lükkas hoidla litsentsi väljastamise tagasi masinal \"{{machine}}\". Esimene viga: {{error}}. Käivita: rdc plan refresh --repo <repo-ref> üksikasjade saamiseks.",
-      "recoveryFailedTokenNotReady": "Sinu tellimuse token ei ole valmis. Käivita: rdc auth login, seejärel proovi uuesti."
+      "recoveryFailedTokenNotReady": "Sinu tellimuse token ei ole valmis. Käivita: rdc auth login, seejärel proovi uuesti.",
+      "orgMismatch": "Paigaldatud hoidla litsents kuulub teisele organisatsioonile ning see hoidla on seotud esimesega, kes selle litsentseeris. Hoidla teisaldamiseks peab tasulise organisatsiooni omanik algatama ülekande algsest organisatsioonist. Seejärel käivitage: rdc plan refresh",
+      "orgMismatchGuidance": "Kasutage organisatsiooni, kes selle hoidla esimesena litsentseeris, või andke hoidla temalt üle tasulisele organisatsioonile. Seejärel käivitage: rdc plan refresh",
+      "transferUnpaid": "Hoidla saab üle anda ainult tasulise paketiga organisatsioonile. Viige vastuvõttev organisatsioon kõrgemale paketile. Seejärel käivitage: rdc plan refresh",
+      "transferUnpaidGuidance": "Viige vastuvõttev organisatsioon tasulisele paketile. Seejärel käivitage: rdc plan refresh",
+      "transferSourceMismatch": "Ülekanne nimetab teist organisatsiooni kui see, millega hoidla on seotud. Algatage ülekanne seotud organisatsioonist. Seejärel käivitage: rdc plan refresh",
+      "transferSourceMismatchGuidance": "Algatage ülekanne organisatsioonist, millega hoidla on seotud. Seejärel käivitage: rdc plan refresh",
+      "clockRollback": "Masina kell jääb maha ajast, mil selle litsentse viimati nähti, seega litsentsid lükatakse tagasi. Parandage kell (kontrollige NTP-d). Seejärel käivitage: rdc plan refresh",
+      "clockRollbackGuidance": "Parandage masina kell (kontrollige NTP-d). Seejärel käivitage: rdc plan refresh",
+      "freeGraceShort": "Masina {{machine}} tasuta litsents on olnud serveriga ühenduseta üle {{hours}} tunni. Nii pikk on tasuta organisatsiooni armuaeg, kes pole kunagi maksnud. Käivitage: rdc plan refresh -m {{machine}}"
     },
     "freeLicense": {
       "offerPrompt": "See käsk vajab litsentsi, kuid sisselogimist ei leitud. Kas logida sisse või jätkata tasuta litsentsiga?",

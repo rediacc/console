@@ -4171,7 +4171,16 @@
       "recoveryFailedNoKnownRepos": "Sono stati trovati repository su {{machine}}, ma nessuno è tracciato nella configurazione locale. Elenca i tuoi repository tracciati con `rdc repo list`, poi riprova.",
       "foreignOriginSkipped": "saltata: emessa da {{licenseOrigin}}, non dal server account {{configOrigin}} di questa configurazione (--adopt-origin la sposta)",
       "recoveryFailedServerRejected": "Il server account ha rifiutato l'emissione della licenza per il repository su \"{{machine}}\". Primo errore: {{error}}. Esegui: rdc plan refresh --repo <repo-ref> per i dettagli.",
-      "recoveryFailedTokenNotReady": "Il token di abbonamento non è pronto. Esegui: rdc auth login, poi riprova."
+      "recoveryFailedTokenNotReady": "Il token di abbonamento non è pronto. Esegui: rdc auth login, poi riprova.",
+      "orgMismatch": "La licenza del repository installata appartiene a un'altra organizzazione, e questo repository è legato alla prima che lo ha licenziato. Per spostarlo, un proprietario dell'organizzazione a pagamento deve avviare un trasferimento dall'organizzazione di origine. Poi esegui: rdc plan refresh",
+      "orgMismatchGuidance": "Usa l'organizzazione che ha licenziato per prima questo repository, oppure trasferiscilo da essa a un'organizzazione a pagamento. Poi esegui: rdc plan refresh",
+      "transferUnpaid": "Un repository può essere trasferito solo a un'organizzazione con un piano a pagamento. Passa l'organizzazione di destinazione a un piano superiore. Poi esegui: rdc plan refresh",
+      "transferUnpaidGuidance": "Passa l'organizzazione di destinazione a un piano a pagamento. Poi esegui: rdc plan refresh",
+      "transferSourceMismatch": "Il trasferimento indica un'organizzazione diversa da quella a cui è legato questo repository. Avvia il trasferimento dall'organizzazione legata. Poi esegui: rdc plan refresh",
+      "transferSourceMismatchGuidance": "Avvia il trasferimento dall'organizzazione a cui è legato il repository. Poi esegui: rdc plan refresh",
+      "clockRollback": "L'orologio della macchina è indietro rispetto all'ultima volta in cui le sue licenze sono state viste, quindi vengono rifiutate. Correggi l'orologio (controlla NTP). Poi esegui: rdc plan refresh",
+      "clockRollbackGuidance": "Correggi l'orologio della macchina (controlla NTP). Poi esegui: rdc plan refresh",
+      "freeGraceShort": "La licenza gratuita su {{machine}} è rimasta senza contatto per più di {{hours}} ore, il periodo di tolleranza di un'organizzazione gratuita che non ha mai pagato. Esegui: rdc plan refresh -m {{machine}}"
     },
     "freeLicense": {
       "offerPrompt": "Questo comando richiede una licenza e non risulta alcun accesso. Accedere o continuare con una licenza gratuita?",

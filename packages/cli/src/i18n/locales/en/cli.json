@@ -4114,7 +4114,16 @@
       "partialPlacement": "The placement stopped part-way: {{placed}} machine(s) completed ({{placedNames}}) and {{remaining}} were never started ({{remainingNames}}). Nothing was rolled back, so the completed machines keep their repositories and their slots. Free a slot or raise the ceiling, then re-run: {{command}}",
       "nothingProvisioned": "Nothing was provisioned: the repository was not created.",
       "backupStoreMismatch": "Refused: repository \"{{repo}}\" on {{machine}} holds a license issued by {{installed}}, so this backup command would use that account's backup store, not the store of {{expected}}, the account server of config \"{{config}}\". Run it with the config whose account server is {{installed}}.",
-      "backupStoreUnreadable": "Refused: the licenses installed for repository \"{{repo}}\" on {{machine}} could not be read, so it is unknown which account's backup store this backup command would use. Check that passwordless sudo works on {{machine}}, then retry."
+      "backupStoreUnreadable": "Refused: the licenses installed for repository \"{{repo}}\" on {{machine}} could not be read, so it is unknown which account's backup store this backup command would use. Check that passwordless sudo works on {{machine}}, then retry.",
+      "orgMismatch": "The installed repo license belongs to another organization, and this repository is bound to its first one. To move the repository, have an owner of the paid organization start a transfer from the original organization, then run: rdc plan refresh",
+      "orgMismatchGuidance": "Use the organization that first licensed this repository, or transfer the repository from it to a paid organization, then run: rdc plan refresh",
+      "transferUnpaid": "The repository can only be transferred to an organization on a paid plan. Upgrade the receiving organization, then run: rdc plan refresh",
+      "transferUnpaidGuidance": "Upgrade the receiving organization to a paid plan, then run: rdc plan refresh",
+      "transferSourceMismatch": "The transfer names a different organization than the one this repository is bound to. Start the transfer from the bound organization, then run: rdc plan refresh",
+      "transferSourceMismatchGuidance": "Start the transfer from the organization the repository is bound to, then run: rdc plan refresh",
+      "clockRollback": "The machine clock is earlier than the last time its licenses were seen, so the licenses are refused. Correct the clock (check NTP), then run: rdc plan refresh",
+      "clockRollbackGuidance": "Correct the machine clock (check NTP), then run: rdc plan refresh",
+      "freeGraceShort": "The free license on {{machine}} has been out of contact for more than {{hours}} hours, the grace of a free organization that has never paid. Run: rdc plan refresh -m {{machine}}"
     },
     "freeLicense": {
       "offerPrompt": "This command needs a license, and no login was found. Log in, or continue with a free license?",

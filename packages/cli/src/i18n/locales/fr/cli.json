@@ -4171,7 +4171,16 @@
       "recoveryFailedNoKnownRepos": "Des dépôts ont été trouvés sur {{machine}} mais aucun n'est suivi dans votre configuration locale. Listez vos dépôts suivis avec `rdc repo list`, puis réessayez.",
       "foreignOriginSkipped": "ignorée : émise par {{licenseOrigin}} et non par le serveur de compte {{configOrigin}} de cette configuration (--adopt-origin la transfère)",
       "recoveryFailedServerRejected": "Le serveur de compte a refusé l'émission de la licence pour le dépôt sur \"{{machine}}\". Première erreur : {{error}}. Exécutez : rdc plan refresh --repo <repo-ref> pour plus de détails.",
-      "recoveryFailedTokenNotReady": "Votre jeton d'abonnement n'est pas prêt. Exécutez : rdc auth login, puis réessayez."
+      "recoveryFailedTokenNotReady": "Votre jeton d'abonnement n'est pas prêt. Exécutez : rdc auth login, puis réessayez.",
+      "orgMismatch": "La licence de dépôt installée appartient à une autre organisation, et ce dépôt est lié à la première qui l'a licencié. Pour le déplacer, un propriétaire de l'organisation payante doit lancer un transfert depuis l'organisation d'origine. Ensuite, exécutez : rdc plan refresh",
+      "orgMismatchGuidance": "Utilisez l'organisation qui a licencié ce dépôt en premier, ou transférez le dépôt depuis celle-ci vers une organisation payante. Ensuite, exécutez : rdc plan refresh",
+      "transferUnpaid": "Un dépôt ne peut être transféré que vers une organisation disposant d'une offre payante. Faites passer l'organisation destinataire à une offre supérieure. Ensuite, exécutez : rdc plan refresh",
+      "transferUnpaidGuidance": "Faites passer l'organisation destinataire à une offre payante. Ensuite, exécutez : rdc plan refresh",
+      "transferSourceMismatch": "Le transfert désigne une autre organisation que celle à laquelle ce dépôt est lié. Lancez le transfert depuis l'organisation liée. Ensuite, exécutez : rdc plan refresh",
+      "transferSourceMismatchGuidance": "Lancez le transfert depuis l'organisation à laquelle le dépôt est lié. Ensuite, exécutez : rdc plan refresh",
+      "clockRollback": "L'horloge de la machine est en retard sur la dernière date à laquelle ses licences ont été vues, elles sont donc refusées. Corrigez l'horloge (vérifiez NTP). Ensuite, exécutez : rdc plan refresh",
+      "clockRollbackGuidance": "Corrigez l'horloge de la machine (vérifiez NTP). Ensuite, exécutez : rdc plan refresh",
+      "freeGraceShort": "La licence gratuite de {{machine}} est restée plus de {{hours}} heures sans contact, ce qui correspond au délai de grâce d'une organisation gratuite qui n'a jamais payé. Exécutez : rdc plan refresh -m {{machine}}"
     },
     "freeLicense": {
       "offerPrompt": "Cette commande nécessite une licence, et aucune connexion n'a été trouvée. Se connecter, ou continuer avec une licence gratuite ?",

@@ -4171,7 +4171,16 @@
       "recoveryFailedNoKnownRepos": "在 {{machine}} 上发现了仓库，但本地配置中未追踪任何仓库。请运行 `rdc repo list` 列出已追踪的仓库，然后重试。",
       "foreignOriginSkipped": "已跳过：由 {{licenseOrigin}} 签发，而非此配置的账户服务器 {{configOrigin}}（--adopt-origin 可迁移）",
       "recoveryFailedServerRejected": "账户服务器拒绝为 \"{{machine}}\" 上的仓库签发许可证。首个错误：{{error}}。请运行：rdc plan refresh --repo <repo-ref> 获取详情。",
-      "recoveryFailedTokenNotReady": "订阅令牌尚未就绪。请运行：rdc auth login，然后重试。"
+      "recoveryFailedTokenNotReady": "订阅令牌尚未就绪。请运行：rdc auth login，然后重试。",
+      "orgMismatch": "已安装的仓库许可证属于另一个组织，而此仓库绑定在最先为它授权的组织上。要移动仓库，请由付费组织的所有者从原组织发起转移。然后运行：rdc plan refresh",
+      "orgMismatchGuidance": "请使用最先为此仓库授权的组织，或把仓库从该组织转移到付费组织。然后运行：rdc plan refresh",
+      "transferUnpaid": "仓库只能转移到使用付费套餐的组织。请先升级接收方组织的套餐。然后运行：rdc plan refresh",
+      "transferUnpaidGuidance": "请把接收方组织升级到付费套餐。然后运行：rdc plan refresh",
+      "transferSourceMismatch": "转移请求中的组织与此仓库绑定的组织不一致。请从已绑定的组织发起转移。然后运行：rdc plan refresh",
+      "transferSourceMismatchGuidance": "请从仓库所绑定的组织发起转移。然后运行：rdc plan refresh",
+      "clockRollback": "机器时钟早于其许可证上次被看到的时间，因此许可证被拒绝。请校正时钟（检查 NTP）。然后运行：rdc plan refresh",
+      "clockRollbackGuidance": "请校正机器时钟（检查 NTP）。然后运行：rdc plan refresh",
+      "freeGraceShort": "{{machine}} 上的免费许可证已超过 {{hours}} 小时没有联系服务器，这是从未付费的免费组织的宽限期。运行：rdc plan refresh -m {{machine}}"
     },
     "freeLicense": {
       "offerPrompt": "此命令需要许可证，但尚未登录。要登录，还是使用免费许可证继续？",

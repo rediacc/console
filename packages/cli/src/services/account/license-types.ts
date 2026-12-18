@@ -131,6 +131,10 @@ export interface RuntimeRepoLicenseStatus {
     | 'identity_mismatch'
     | 'cert_expired'
     | 'cert_invalid'
+    | 'org_mismatch'
+    | 'transfer_unpaid'
+    | 'transfer_source_mismatch'
+    | 'clock_rollback'
     | 'unknown';
   message?: string;
   runtimeValid: boolean;
