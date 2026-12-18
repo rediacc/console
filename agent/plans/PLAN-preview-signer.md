@@ -306,6 +306,16 @@ A fork preview never gets a signer. `deploy-preview` gains `github.event.pull_re
   Depends on: LP4, E1.
   Accept: `npx --no-install wrangler deployments list --name <name>-signer` failing with not-found, `curl -s -o /dev/null -w '%{http_code}' https://releases.rediacc.com/cli/<name>/manifest.json` printing 404, `rdc preview leave` rc 0, and `curl -fsS <app url>` rc 0 before and after.
 
+### A1 findings (2026-12-18, lead d778be9d)
+
+Context 8 holds: the repo licence blob is the only signed artifact on the paths A1 lists, and renet checks it through two-level validation that accepts a delegation-cert signature.
+
+- Validators in `private/renet/pkg/license/validator.go`: `ValidateRepoTwoLevel` at :70 (the delegated path verifies the cert against the master key, the delegated key's fingerprint against `blob.PublicKeyID`, the licence signature, and every cert constraint), `ValidateRepoForMachine` at :156 (the create tier, machine, repository and expiry on top), `ValidateRepoForMachineOperate` at :183 (the operate tier, which skips the licence expiry and the cert window and keeps signatures, key binding and cert constraints). The cert check is `verifyDelegationCert` in `private/renet/pkg/license/delegation.go:22`, and the preferred licence on a machine loads through `private/renet/pkg/license/preferred.go:39` and `:59`.
+- Existing renet tests: `private/renet/pkg/license/delegation_test.go:60` `TestValidateRepoTwoLevel`, `:241` `TestValidateRepoTwoLevel_DelegatedBadLicenseSignature`, `:313` `TestValidateRepoForMachineOperate_CertWindowSkipped`, and `private/renet/pkg/license/runtime_selection_test.go:90` `TestValidateSelectedAt_DelegatedWhenNoDirect`.
+- The `pv-` case: `.ci/rediacc_ci/tests/test_preview_delegated_licence_renet.py` (commit:c4771b9f80) drives both tiers with a licence whose subscription id is `pv-able-baker-charlie-1a2b3c4d` and a cert signed by a generated master key. The id validates in the create tier and in the operate tier, and a licence whose id differs from its cert's is refused in both. 3 passed.
+- Accept re-run 2026-12-18: `cd private/renet && go test ./pkg/license/... -run 'Delegat|TwoLevel|Operate'` ok; `cd private/account && npx vitest run tests/integration/on-premise` 4 files, 38 tests passed.
+- No artifact admits only the master key and the id format is accepted, so S1 proceeds on D3 as written.
+
 ## Risks
 
 - Unpublished PR code runs on a customer's real machines. The way back is the product: D8 keeps the real config untouched and a pre-preview binary that can finish `leave`, D9 pins the pre-preview renet slot, LP4 and LP5 prove both, including with the preview gone. A PR whose `leave` is broken is caught by the kept binary, which is why that binary's command is printed at `use`.

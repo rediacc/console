@@ -79,6 +79,7 @@ One order carries over: multi-org ML5 reaches the three stable targets before du
 - [ ] L5 [live, post-merge] stable-eu through promote-stable (soak or nightly waiver). Delete rediacc-proxy-eu's `EXECUTOR_TOKEN` secret and revoke its token. -- Owns: agent/plans/PLAN-proxy-cd-six-targets.md. Accept: the stable-eu record matches L4's manifest sha256s for the same version, smoke rc is 0, E1 against `https://eu.rediacc.com` exits 0 with the audit event naming the user (this also closes PLAN-cloudflare-proxy C2), and no unrevoked 'cloudflare' token remains in the eu D1.
   Note: the old Worker, bucket, D1 and host names in this box predate the rename in PLAN-product-domain-rename.md.
   (corrected 2026-11-11, R2) GitHub-only: soak -- stable-eu comes through promote-stable after the soak window on edge, which is calendar time on a released channel.
+  (corrected 2026-12-18, lead d778be9d, rulings of PLAN-retire-nightlies-and-mentions.md) promote-stable runs by dispatch after the soak or with the weekly waiver; there is no nightly waiver and nothing starts it by itself; the soak tag above stands.
 - [ ] L6 [live, post-merge] stable-us, as L5. -- Owns: agent/plans/PLAN-proxy-cd-six-targets.md. Accept: as L5 for us.
   (corrected 2026-11-18, PLAN-push-decoupling D3.4) GitHub-only: CD -- stable-us is promoted only by cd-release-stable.yml from an edge release on main
     Needs: pushed-head
@@ -112,6 +113,7 @@ One order carries over: multi-org ML5 reaches the three stable targets before du
   (corrected 2026-11-11, R2) GitHub-only: CD -- the box is the first CD edge run itself, and only the release pipeline produces its three job records.
 - [ ] L5 [live, post-merge] stable-eu, stable-us and stable-asia.
   - Phase 1 rides the merged release through promote-stable.
+  (corrected 2026-12-18, lead d778be9d, rulings of PLAN-retire-nightlies-and-mentions.md) the promotion no longer starts by itself: phase 1 is a dispatch of cd-release-stable.yml with RELEASE_ASKED (G2).
   - Phase 2 is the release that flips `BACKEND_BY_TARGET` for the three stable targets.
   (corrected 2026-11-18, PLAN-push-decoupling D3.4) GitHub-only: CD -- both phases ride releases that cd-release-stable.yml promotes from main
     Needs: pushed-head
@@ -169,6 +171,7 @@ One order carries over: multi-org ML5 reaches the three stable targets before du
 - [x] J5: A restore at a chosen minute from the last 24 hours, under a new name, compared by mail-store checksum on sampled messages; only the `-rt` copy is deleted, by GUID.
   - Accept: `rdc --config eu-bench backup restore mail --at <minute> --as mail-rt -m hostinger` rc 0, then `repo list -m hostinger` shows `mail` with its GUID unchanged and no copy after cleanup.
     (ticked) 2026-12-18T17:02:43Z by d778be9d: backup restore mail@hostinger --at 2026-12-18T12:39:00Z --as mail-j5-rt --confirm-grand mail-j5-rt rc=0 (snapshot 20261217T225549Z, cellsRoot verified, passphrase opened, 25s); repo up --no-start mounted it; 30 sampled maildir files (mtime>4h) sha256-identical to live mail, 0 missing; mail GUID 24effd58 unchanged; copy deleted, repo list identical to before. Names: mail-rt is a stale config entry (see FINDING), so mail-j5-rt. log=.ci/cache/drills/hostinger2/d232a097.out cmp.out; hostinger, bench-eu store
+    (corrected 2026-12-18, lead d778be9d) the accept command names its place in the artifact ref and confirms the grand repository: `rdc --config eu-bench backup restore mail@hostinger --at <minute> --as mail-rt --confirm-grand mail-rt` rc 0 (the ticked run used `mail-j5-rt` for both names, since `mail-rt` is a stale config entry). The place is stated in the artifact ref (`repo[:tag][@place]`) instead of `-m hostinger`, and `--confirm-grand <name>` is the root option that repeats the name a refusal asked for (packages/cli/src/cli.ts:251).
 - [ ] J6: Seven days at 5 minutes: `waitingBytes` stabilizes near the formula, the first reap ran, and the churn cap state is known.
   - Accept: `rdc --config eu-bench backup usage -o json` rc 0 on day 8, with the series recorded here.
 

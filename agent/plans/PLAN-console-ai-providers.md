@@ -70,6 +70,7 @@ D13. **Account route**: `private/account/src/routes/console-ai.ts` forwards `/co
   Depends on: none.
   Accept: `(cd packages/shared && npx vitest run src/ai)` rc 0.
     (ticked) 2026-11-23T18:17:56Z by ace763dd: commit:1618ab3660 landed; writer accept rc=0, lead re-verified on the landed tree
+    (corrected 2026-12-18, lead d778be9d, PLAN-sma-onprem-ai.md#2b8ecc84 OP16) packages/shared/src/ai/presets.ts and packages/shared/src/ai/profile.ts are released to the shared landing C of PLAN-sma-onprem-ai.md; edits there ride that landing.
 - [x] AP2 [writer] Config field: `ai` in `RdcConfigSchema` per D2 and its sensitivity rows (`secret` for key and headers, `public` for the rest), with a round-trip test that a config carrying a profile survives push and pull with the key encrypted and its commitment knowledge-gated.
   Owns: packages/shared/src/config-schema/schemas.ts, packages/shared/src/config-schema/sensitivity.ts, packages/shared/src/config-schema/__tests__/ai-field.test.ts
   Depends on: AP1.

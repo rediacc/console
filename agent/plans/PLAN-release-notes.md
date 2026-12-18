@@ -121,6 +121,7 @@ D12. Docs. `docs/agent-reference/release-process.md` states that Latest is stabl
   Owns: none -- read-only dry runs; nothing is written to GitHub.
   Depends on: RN5.
   Accept: the v4.0.1 run prints `--notes-start-tag v3.0.1`, the v4.0.0 orphan line and the stable line naming v3.0.1; the next-version run prints `--notes-start-tag v4.0.1` and a body whose notes match the trailers since RN4 landed; both rc 0, outputs quoted here.
+  (corrected 2026-12-18, lead d778be9d) the stable line names the live stable version, which is v4.0.1 today, so the v4.0.1 run prints "Stable: v4.0.1, marked Latest; this is an edge release." instead of a v3.0.1 line; the notes-start-tag, the orphan line and the v4.0.2 run (start tag v4.0.1, rc 0) are as the accept says. Outputs: v4.0.1 dry run rc=0 with `--notes-start-tag v3.0.1`; next-version dry run (VERSION=4.0.2 at 754534eb8d) rc=0 with `--notes-start-tag v4.0.1`.
 - [ ] RN12 [lead] First real edge Release with a trailer body: the first edge version cut after RN5 lands carries the grouped body, the stable line and a Full Changelog link starting at the previous version with a Release, and `cli/v<V>/release-notes.json` is served; the v4.0.1 body is unchanged.
   GitHub-only: CD -- a real GitHub Release body and the notes file on the releases origin are written only by an edge release; the local dry run is RN11
   Owns: none -- reads the published Release and the origin.

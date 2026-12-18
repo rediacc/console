@@ -68,6 +68,7 @@ The portal half of #519 (portal analytics, `trial_start` and `purchase` on the r
     (ticked) 2026-12-03T12:54:40Z by d778be9d: box audit tickable-now: landed in 30401ccb31 with a present investigation row; the box's clauses are covered by the landed commits
 - [ ] O1 [operator] On plausible.rediacc.com, define the goals (`checkout_start`, `trial_start`, `purchase`) and a conversion segment excluding `section` docs and blog, and write the conversion-rate definition into the site notes. Accept: the operator confirms the goals list in the dashboard.
   (corrected 2026-12-10, PLAN-stripe-disable.md SD6) Stripe checkout is disabled, so no `checkout_start`, `trial_start` or `purchase` event fires until billing returns; define the goals for the free-licence and contact funnels only, and keep the three Stripe goals out of the conversion definition.
+  (corrected 2026-12-18, lead d778be9d, PLAN-funnel-metrics.md FM7) the www goals are `account_link_click` and `region_selected`, in place of `checkout_start`, `trial_start` and `purchase`; define those two goals and the conversion segment instead.
 - [x] LP-bench [live] Fresh bench receipt after F6.
   Accept: live-proof bench www-smoke
     (ticked) 2026-12-13T07:47:08Z by d778be9d: tick-proven: live-proof lp-da0fd997e725 bench www-smoke rc=0 v=c7763a44-ecec-4f11-969e-cf82ec2225d1

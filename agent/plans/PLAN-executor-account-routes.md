@@ -70,6 +70,7 @@ Live-Proof: bench -- the account router, the proxy egress and the CLI's containe
 - [ ] EA-L0 [live] Baseline on the eu bench as deployed, before LP-bench: `./rdc.sh --config eu-bench --proxy https://proxy.bench-eu.rediacc.cloud backup usage` and the same with `subscription status`, each expected to fail, with `wrangler tail` on the proxy showing `route-not-allowed POST /account/api/v1/tunnel` for each. This is the control EA-L1 is read against.
   Accept: both transcripts with their rc and the tail excerpt recorded under `## Outcome`
   Needs: none
+  (corrected 2026-12-18, lead d778be9d) `subscription status` is not a command since fe8578c51b renamed the noun to `plan` (`./rdc.sh --dev subscription status` prints `Unknown command "subscription status"`); the command is `plan status`, and the second baseline reads `... --proxy https://proxy.bench-eu.rediacc.cloud plan status`.
 - [x] LP-bench [live] Deploy the branch's account and proxy Workers to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`, then `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.deploy_proxy --target bench --region eu`) after EA2-EA4 land.
   Accept: live-proof bench proxy-ready
   After: EA2, EA3, EA4, EA-L0
@@ -78,6 +79,7 @@ Live-Proof: bench -- the account router, the proxy egress and the CLI's containe
   Accept: each transcript with its rc, both tail excerpts and the event-log lines recorded under `## Outcome`, and the disposable repos removed afterwards with `./rdc.sh --config eu-bench repo list -m hostinger` showing the count from before the run
   Needs: bench-deploy
   After: LP-bench
+  (corrected 2026-12-18, lead d778be9d) the first command of this box reads `plan status`, not `subscription status`: no `subscription` noun exists since fe8578c51b (`./rdc.sh --dev subscription status` prints `Unknown command "subscription status"`), and the account view of the plan is `rdc plan status`.
   Local-route: deploy-bench, deploy-proxy-bench, bench-cli -- the branch account and proxy Workers serve the eu bench from this checkout and the CLI from this tree drives the proxied commands
 
 ## Risks

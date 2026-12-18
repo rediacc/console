@@ -287,12 +287,14 @@ Rulings: a static worktree `landing` holds the PR branch for babysit, CI fixes a
   Accept: the landing tree exists on 1104-1 with its record; this checkout is on the new branch; the draft PR's first run id and the landing tree's babysit state are on the plan item.
   (corrected ASKED:2026-11-27T19:35Z) Local proof: the switch-over is done (PR #605 MERGED; `/home/developer/console-landing` exists, locked, HEAD aa829a19dc = origin/main; this checkout is on 1121-1 pushed at 575d8906ec), and the draft PR run is replaced by the ci:quick 26 receipt on the development head.
     (ticked) 2026-11-28T01:48:55Z by d778be9d: commit:575d8906ec; landing tree HEAD = origin/main = aa829a19dc; dev receipt head 575d8906ec branch 1121-1; no open PR exists (`gh pr list --state open` is []); rc 0 (local proof per the correction line, ruling ASKED:2026-11-27T19:35Z)
+    (evidence 2026-12-18, lead d778be9d) The landing tree is `/home/developer/console-landing`, a locked static worktree on branch main at aa829a19dc, and the development checkout `/home/developer/console` is on 1121-1; PLAN-simple-two-tree-loop.md B0 records both.
 - [x] LT10 [lead] Live proof: a development commit and push here with the draft PR's run, while the landing tree babysits #605 or its successor; neither tree's push voids the other's receipts and neither stop blocks on the other's work. GitHub-only: CI parity -- the draft PR's run is the only CI the development branch gets (operator ruling ASKED:2026-11-20T17:47Z).
   Owns: none -- live run.
   Depends on: LT6, LT9.
   Accept: both receipts' trees and the draft PR's run id are quoted on the plan item, with each tree's last stop showing only its own work.
   (corrected ASKED:2026-11-27T19:35Z) Local proof: both trees hold their own receipt at once (development: branch 1121-1 head 575d8906ec; landing: branch 1104-1 head 6ff35b97ac), so neither tree's push voided the other's; the draft PR run is replaced by ci:quick 26. The lead quotes each tree's last stop.
     (ticked) 2026-11-28T01:48:56Z by d778be9d: commit:575d8906ec; the two receipts above; caveat: the per-tree stop output is the lead's to quote; rc 0 (local proof per the correction line, ruling ASKED:2026-11-27T19:35Z)
+    (corrected 2026-12-18, lead d778be9d) Superseded by PLAN-simple-two-tree-loop.md B0 (rulings on worklist #90129fe7): the two-tree proof runs there without a draft PR gate, and this box stays closed on its local proof.
 
 ### Landing tree, second wave (sweep 2026-11-20; operator /ask ASKED:2026-11-20T18:46Z)
 
@@ -350,6 +352,7 @@ Rulings. One Claude session per tree: the landing session babysits and merges, t
   Owns: none -- measurement.
   Depends on: F3, P1, C1, S1, A3 (or the A0 stop ruling), R4.
   Accept: a table of the rounds is on the plan item, and an operator question about the dev track is filed with it.
+    (corrected 2026-12-18, lead d778be9d) Replaced by PLAN-simple-two-tree-loop.md B11: the first PR that runs the whole two-tree loop is measured there, with agent/ledgers/landing-rounds.jsonl rows, so this box closes as superseded and carries no measurement of its own.
 
 ## Risks
 

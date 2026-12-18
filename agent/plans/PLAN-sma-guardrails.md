@@ -142,6 +142,7 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Depends on: GR11, GR7.
   Lands with landing A or B of the execution guide; it does not land alone. Tests first: prune removes exactly the points older than 7 days or beyond the newest 5 and prints each; gc and prune with a live point exit non-zero naming it. Accept: `cd packages/cli && npx vitest run src/commands/__tests__/guard-repo-recovery.test.ts && cd ../.. && npm run check:ci-cli-contract` rc 0
   Needs: verified-vmcheck
+  (corrected 2026-12-18, lead d778be9d, PLAN-fu-foundation.md#3c5e5d07 FDC2, I3) the keep-until and skip-backup mark is built once by PLAN-fu-foundation.md#FD10 (gc and the backup selector honour it); this box reads that mark and builds no second one.
 - [ ] GR16 [writer] Shell guard in the pipeline: guards/shell.ts runs the GR15 detector, then the GR14 allow-list, on `repo_exec`'s command for the chat and MCP; read-only counts as a read; read-write goes through the recovery-point rule on an original repo and counts against the turn budget.
   Depends on: GR15, GR12.
   The `user` field is accepted only when a user-authored text names it; otherwise the container default applies. A read-write command that names a host appearing neither in a user-authored text nor in the repo's own configuration is held for a card in every mode, Skip included (L3b).

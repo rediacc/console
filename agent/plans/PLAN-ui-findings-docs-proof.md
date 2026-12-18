@@ -333,6 +333,7 @@ Activity lists (Settings latest activity, Vault recent activity) show a sentence
   Depends on: U12.
   Needs: none
     (ticked) 2026-12-06T04:41:50Z by d778be9d: commit:2c06a99ce7 cd packages/cli && npx vitest run tools.test.ts (45) loop-prompt.test.ts (3) rc 0
+    (corrected 2026-12-18, lead d778be9d, PLAN-sma-chat-loop.md#1b0458f1 CL15, R37) `describe_command` is not the assistant's lookup any more: the served `search` tool of PLAN-sma-chat-loop CL7 replaces it, and the `SYSTEM_PROMPT` rule of this box moves with it.
 - [x] U20 [writer] Inventory credits tile per R20 in UsageStrip.tsx and Dashboard.tsx: the own-provider text of R20 (key `inventory.creditsOwnProvider`) with no request link when the org is not on credits, the balance with "Request more" when it is; tests first for both states, and no "0 credits left" for an org not on credits. Accept: `cd private/account/web && npx vitest run src/components/inventory/__tests__/usage-strip-credits.test.tsx` rc 0.
   Needs: none
     (ticked) 2026-12-03T12:49:33Z by d778be9d: U20-credits-tile present, carried by the account gitlink a2a18201ac; its accept test rc 0 and web typecheck rc 0 in a lease on 2026-12-03

@@ -58,6 +58,7 @@ On 2026-11-30 the portal moved to plain one-word names (Usage > Overview, Storag
   (corrected ASKED:2026-12-02T01:55Z) `rdc machine infra tls status` and `rdc provider list` answer under the new names on hostinger; `tls status` takes no machine positional.
     (ticked) 2026-12-17T14:23:45Z by d778be9d: hand-drill run 2026-12-17 rc=0: ./rdc.sh --config eu-bench machine infra tls status ; ./rdc.sh --config eu-bench provider list | 0 ; 0 | 'Certificate cache for rediacc.io ... (from hostinger) 39 certificate(s)'; provider list success true. Note: the box's 'machine infra tls status hostinger' is refused (rc 1 'too many arguments for status. Expected 0 argument
   (reopened 2026-12-17T14:35Z, review fa379fd8) the accept records the result with `live_proof record`, which the hand-drill run did not do.
+  (corrected 2026-12-18, lead d778be9d) `rdc machine infra tls` has pull, push, status and clear (`./rdc.sh --dev machine infra tls --help`); `status` shows the cached certificate inventory and takes no machine positional, so the command of this box is `rdc machine infra tls status`, and it reads hostinger's certificates only after `rdc machine infra tls pull hostinger`.
 - [x] LP-bench [live] Record the bench CLI receipt under the renamed command paths.
   Accept: live-proof bench cli-bench
     (ticked) 2026-12-01T06:30:17Z by d778be9d: live-proof lp-934a5f8be4b4 bench cli-bench rc=0 v=cli:13004a7271fc7c64337b344de455661d63f9e72d

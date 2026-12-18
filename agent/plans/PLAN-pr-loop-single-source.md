@@ -184,5 +184,23 @@ Order: W1, W2 and W3a start together in leases. W3b starts from the head with W2
     (ticked) 2026-11-22T15:47:22Z by ace763dd: present: b7fb7ad0c f9ae35ffa 8728bdc92; gen-docs, doc-region-parity, prose-duplication, prose-style, scope-mirrors, check-ci-parity rc 0
 - [ ] L2 [lead] Dry read of the rendered /pr-babysit and /pr-merge.
   Accept: each command's front matter parses with a YAML safe_load; every `!` line of both state blocks, run by hand, exits 0 with non-empty output; one Sonnet Explore agent answers 16 questions twice, from the pre-change texts (`git show <base>:<path>` for the three files) and from the landed ones, and the answers agree on every question except Q14, whose new answer is D5. Questions: 1 the default mode; 2 what `bg` does; 3 the first command run; 4 the round-log path; 5 how the next `MMDD-N` is computed; 6 the submodule branch name and the rename trap; 7 sibling repos; 8 the finish condition; 9 who merges in each mode; 10 whether the lead reads CI in bg; 11 the liveness signal; 12 whether a delegated babysitter commits; 13 how a fix writer is admitted in the babysit phase; 14 where live state, STATE.md and chat each belong; 15 /pr-merge on sibling repos and merge order; 16 /pr-merge on the next branch name.
+    (corrected 2026-12-18, lead d778be9d) Superseded by PLAN-simple-two-tree-loop B9 (commit:13367f82d4): /pr-babysit and /pr-merge are 6-line pointers to .claude/commands/landing.md, so the 16-question dry read has no source text. Met by: both front matters parse with yaml.safe_load (description, argument-hint), and the loop rules read from .claude/commands/landing.md and .claude/agents/pr-babysitter.md (252 lines), which PLAN-simple-two-tree-loop.md covers.
 - [ ] L3 [lead] Acceptance record in this plan.
+  Acceptance record (2026-12-18, lead d778be9d, on branch 1121-1):
+
+  | Item | Before | After or rc |
+  |---|---|---|
+  | `wc -l` .claude/commands/pr-babysit.md | 121 | 6 |
+  | `wc -l` .claude/agents/pr-babysitter.md | 236 | 252 |
+  | `wc -l` .claude/commands/pr-merge.md | 349 | 6 |
+  | the launcher, at most 35 lines | 121 | 6 (both commands are pointers to .claude/commands/landing.md, 336 lines, commit:13367f82d4) |
+  | `npx tsx scripts/gen/gen-docs.ts` | | rc 0 |
+  | `PYTHONPATH=.ci python3 -m rediacc_ci.quality.prose_duplication` | | rc 0, 32 controls, 4 files and 6 pairs, no shared run of 25+ words |
+  | `PYTHONPATH=.ci python3 -m rediacc_ci.quality.scope_mirrors` | | rc 0, 13 clauses, 25 mirror checks |
+  | `.ci/scripts/quality/check_prose_style.py check agent/plans/PLAN-pr-loop-single-source.md` | | rc 0, no new findings |
+  | `npx tsx scripts/gates/check-ci-parity.ts` | | rc 0, the local gate set and the CI quality surface agree |
+  | red control `pytest .ci/rediacc_ci/tests/gates/test_gate_prose_duplication.py` | | rc 0, 5 passed |
+  | W1 gate output for the launcher and agent pair | | no finding, so no rule text is duplicated from the agent file |
+
+  The whole-tree `npm run check:ci-prose-style` is rc 1 on this tree for a shrink-only baseline drain (77 baselined findings no longer fire), which no line of this plan causes. The doc region parity gate of L1 retired into `check:ci-gen-gates` (commit:1ac2f5e375), whose run `npx tsx scripts/gen/gen-manifest.ts --gates --check` is rc 0.
   Accept: a table gives `wc -l` before and after for the three files (121, 236 and 349 before, then the landed counts, the launcher at most 35), the rc of the four acceptance gates and of the red control, and the W1 gate's output for the launcher/agent pair: no finding, so no rule text is duplicated from the agent file.

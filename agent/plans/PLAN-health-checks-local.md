@@ -539,6 +539,7 @@ Owns: packages/e2e-tests/tests/31-backup-large-repo.test.ts, packages/e2e-tests/
   - CONTROL: test_gate_budget_check_report asserts a failing budget post still mentions the `github_mentions` handles.
   - Accept: `PYTHONPATH=.ci .ci/cache/toolchain/uv-tools/bin/pytest .ci/rediacc_ci/tests/gates/test_gate_budget_check_report.py .ci/rediacc_ci/tests/gates/test_gate_label_inventory.py -q && npm run check:ci-label-inventory && .ci/scripts/quality/check_prose_style.py check --drain` rc 0.
     (ticked) 2026-11-24T09:17:37Z by d778be9d: landed a6840066e8; budget/label/publish tests 73 passed, check:ci-workflows rc 0, gen-docs --check rc 0
+  (corrected 2026-12-18, lead d778be9d, rulings of PLAN-retire-nightlies-and-mentions.md) superseded by PLAN-retire-nightlies-and-mentions N1 (ruling 4: no mentions); R3 closes citing that plan's N1 commit 668632dae5, not a move to github_mentions.
 
 ### H: hostinger (lead, live; machine hostinger, `./rdc.sh --config eu-bench` for machine steps and `--config eu-remote` for the eu store reads and the backup schedule and bind (2026-11-07 ruling below), REDIACC_NO_PROVISION=1 unless the box says otherwise)
 (ruling ASKED:2026-11-07T03:55Z) Agents reach hostinger through `--config eu-bench`; eu-remote stays for what only it can reach (the eu store reads, backup schedule and strategy bind). check:ci-ops-health stays hard on every PR.
