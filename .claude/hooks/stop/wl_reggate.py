@@ -972,17 +972,34 @@ HOOK_APPENDED_LEDGERS = frozenset(
 )
 
 
+def _ledger_append_only(root, rel):
+    """True when the on-disk ledger `rel` only grew by appended rows: the file at HEAD is a byte prefix of the file now (a file HEAD does not have yet counts as all appended). A hand edit or rewrite of an existing row breaks the prefix and stays in the fix-set."""
+    try:
+        now = (pathlib.Path(root) / rel).read_bytes()
+    except FileNotFoundError:
+        return False
+    except OSError as exc:
+        wl_common.name_failure("wl_reggate._ledger_append_only", exc, rel)
+        return False
+    head = C._git(root, "show", "HEAD:%s" % rel)
+    if head is None:
+        return True
+    return now.startswith(head.encode("utf-8"))
+
+
 def _hook_refresh_only(root, rel):
-    """True when the dirty `rel` is agent/plans/QUEUE.md and its only difference from HEAD lies inside the `## In flight` markers, which the Stop hook itself rewrites on every stop (wl_planqueue.refresh_inflight, 9b22294e6). That rewrite is the hook's runtime state, not the session's work, and counting it put the proof and sweep questions on every stop (test_r1_a_live_writers_edit_asks_no_sweep_or_proof). Any other change to the file keeps it in the fix-set."""
+    """True when the dirty `rel` is hook runtime state. Two shapes: a hook-appended ledger (HOOK_APPENDED_LEDGERS) that only grew by appended rows at its end (`_ledger_append_only`), and agent/plans/QUEUE.md whose only difference from HEAD lies inside the `## In flight` markers, which the Stop hook itself rewrites on every stop (wl_planqueue.refresh_inflight, 9b22294e6). That is the hook's state, not the session's work, and counting it put the proof and sweep questions on every stop (test_r1_a_live_writers_edit_asks_no_sweep_or_proof). Any other change, including a hand edit or rewrite of a ledger's existing rows, keeps the file in the fix-set."""
     if rel.endswith("/"):
         # An untracked directory is one porcelain row: it is hook state only when every file inside is.
         base = pathlib.Path(root) / rel
         inside = [p for p in base.rglob("*") if p.is_file()] if base.is_dir() else []
         return bool(inside) and all(
-            p.relative_to(root).as_posix() in HOOK_APPENDED_LEDGERS for p in inside
+            p.relative_to(root).as_posix() in HOOK_APPENDED_LEDGERS
+            and _ledger_append_only(root, p.relative_to(root).as_posix())
+            for p in inside
         )
     if rel in HOOK_APPENDED_LEDGERS:
-        return True
+        return _ledger_append_only(root, rel)
     if rel != QUEUE_REL:
         return False
     import wl_planqueue as Q

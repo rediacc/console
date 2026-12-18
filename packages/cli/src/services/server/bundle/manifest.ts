@@ -52,7 +52,7 @@ export interface BundleManifest {
   ai?: ManifestFile[];
   /** sha256 of `images/manifest.txt`, which the signed manifest binds like the images. */
   imageList: string;
-  /** The signer's key id (first 16 hex of its fingerprint); present on builds signed with ML-DSA-65. */
+  /** The signer's key id (first 16 hex of its fingerprint), set on every build whichever algorithm signs it. */
   keyId?: string;
   createdAt: string;
 }
