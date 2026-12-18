@@ -3500,6 +3500,7 @@
         "tokenConflict": "--token and --token-env cannot be combined.",
         "tokenOnArgv": "The API token cannot be passed on the command line (it would show in shell history and process listings). Use `--token -` and pipe the token on stdin, or `--token-env <var>`.",
         "optionPasswordStdin": "Sign in headlessly with the account password read from stdin (REDIACC_LOGIN_EMAIL required)",
+        "optionOrg": "Bind the login to this organization id (default: REDIACC_LOGIN_ORG)",
         "tokenAndPassword": "--token or --token-env and --password-stdin cannot be combined.",
         "passwordMissing": "Headless login needs {{field}}.",
         "totpRequired": "This account requires two-factor authentication. Set {{field}} to a current code.",

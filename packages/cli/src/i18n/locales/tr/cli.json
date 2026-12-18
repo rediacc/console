@@ -3465,6 +3465,7 @@
         "pairingCode": "Giriş kodu: {{code}}",
         "pairingNumber": "Sayfa üç sayı gösterir: {{number}} sayısını seçin. Burada başlatılmamış bir girişi asla onaylamayın.",
         "optionPasswordStdin": "Hesap parolasını stdin'den okuyarak tarayıcısız oturum aç (REDIACC_LOGIN_EMAIL gerekir)",
+        "optionOrg": "Girişi bu kuruluş kimliğine bağla (varsayılan: REDIACC_LOGIN_ORG)",
         "passwordMissing": "Tarayıcısız oturum açmak için {{field}} gerekir.",
         "passwordRefused": "Tarayıcısız oturum açma {{step}} adımında reddedildi (HTTP {{status}}): {{error}}",
         "passwordSignedIn": "Oturum açıldı",

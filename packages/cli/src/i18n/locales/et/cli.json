@@ -3465,6 +3465,7 @@
         "pairingCode": "Sisselogimiskood: {{code}}",
         "pairingNumber": "Leht pakub kolme numbrit: valige {{number}}. Ärge kunagi kinnitage sisselogimist, mida siin ei alustatud.",
         "optionPasswordStdin": "Logi sisse ilma brauserita, lugedes konto parooli stdin-ist (vajalik on REDIACC_LOGIN_EMAIL)",
+        "optionOrg": "Seo sisselogimine selle organisatsiooni ID-ga (vaikimisi: REDIACC_LOGIN_ORG)",
         "passwordMissing": "Brauserita sisselogimiseks on vaja väärtust {{field}}.",
         "passwordRefused": "Brauserita sisselogimine lükati sammus {{step}} tagasi (HTTP {{status}}): {{error}}",
         "passwordSignedIn": "Sisse logitud",

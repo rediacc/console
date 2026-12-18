@@ -276,13 +276,15 @@ function readPasswordLoginInput(options: {
   token?: string;
   tokenEnv?: string;
   passwordStdin?: boolean;
+  org?: string;
 }): Promise<Awaited<ReturnType<typeof resolvePasswordLoginInput>> | undefined> {
   const stdin = Boolean(options.passwordStdin);
   if ((options.token !== undefined || options.tokenEnv !== undefined) && stdin) {
     return Promise.reject(new ValidationError(t('commands.auth.login.tokenAndPassword')));
   }
-  if (options.token !== undefined || options.tokenEnv !== undefined || !wantsPasswordLogin(stdin)) return Promise.resolve(undefined);
-  return resolvePasswordLoginInput(stdin);
+  if (options.token !== undefined || options.tokenEnv !== undefined || !wantsPasswordLogin(stdin))
+    return Promise.resolve(undefined);
+  return resolvePasswordLoginInput(stdin, options.org);
 }
 
 /** `rdc auth login|register|logout|token|status`: this device's sign-in to the account server. */
@@ -301,6 +303,7 @@ export function registerAuthCommands(program: Command): void {
     .option('--token-env <var>', t('commands.auth.login.optionTokenEnv'))
     .option('--password-stdin', t('commands.auth.login.optionPasswordStdin'))
     .option('--server <url>', t('options.serverUrl'))
+    .option('--org <id>', t('commands.auth.login.optionOrg'))
     .action(async (options) => {
       try {
         await assertActiveConfigExists();

@@ -250,6 +250,19 @@ def sign_in(
     org_id: str | None = None,
 ) -> None:
     """A 2FA-verified session for the bench login user in `account`, bound to `org_id` when given (else the account's last-session org, which a route naming another org refuses with 403 ORG_SESSION_MISMATCH). TOTP off is refused: `npm run login:bench` enrols it."""
+    # One sign-in at a time per host, serialized with `login_bench` (shared root login, shared TOTP windows).
+    with login_bench.root_login_lock() as held:
+        _sign_in_locked(account, values, now, sleep, org_id, held)
+
+
+def _sign_in_locked(
+    account: login_bench.Poster,
+    values: Mapping[str, str],
+    now: Callable[[], float],
+    sleep: Callable[[float], None],
+    org_id: str | None,
+    held: login_bench.LoginLock,
+) -> None:
     if org_id is not None:
         if not hasattr(account, "org_id"):
             # Skipping the bind would leave the last-session org and the ORG_SESSION_MISMATCH 403 on the first org route.
@@ -273,10 +286,10 @@ def sign_in(
             "so run `npm run login:bench` (it enrols TOTP) and rerun"
         )
     seed = values[login_bench.TOTP_SEED_ENV]
-    status, _ = account.post(
-        "2fa/verify",
-        {"challengeToken": challenge, "code": login_bench.fresh_code(seed, now, sleep)},
-    )
+    code, used = login_bench.unspent_code(seed, held, now, sleep)
+    status, _ = account.post("2fa/verify", {"challengeToken": challenge, "code": code})
+    if status == 200:
+        held.record(seed, used)
     if status != 200 and not login_bench._is_fault(status):
         # A code spent by another login in this window is refused; the next window's code is not.
         asked = now()
@@ -288,6 +301,7 @@ def sign_in(
         )
     if status != 200:
         raise LoginError("POST /auth/2fa/verify answered HTTP %d" % status)
+    held.record(seed, login_bench.window_of(now()))
 
 
 def list_orgs(account: login_bench.Poster) -> list[dict]:

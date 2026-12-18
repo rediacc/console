@@ -25,7 +25,9 @@ THE STEPS, in order:
   5c. When the config's `remote.apiUrl` names another origin (for instance the retired `https://bench.rediacc.cloud`, which no longer answers), run `vault disable --local -y` before step 5 and add `--force` to it: the store's copy replaces the local file (kept as `.bak`), never the reverse.
   6. Print `./rdc.sh --config eu-bench vault status`.
 
-CONCURRENT RUNS. Steps 2-6 run under an exclusive per-region file lock (`<cache>/rediacc/login-bench-<region>.lock`, `flock`), so agents running the login at once wait for each other instead of colliding on the shared root login. Once the lock is held, a config whose token already answers `rdc auth status` is reused: the login exits 0 with one line (`--force` logs in anyway). The lock file also records the TOTP window of the last code this host submitted; a run never submits a second code from the same 30 s window and waits for the next one.
+ORG PIN (incident 84b38ccf). A user in several orgs is bound to the org of their newest session, and the headless CLI login cannot name one, so every login landed in the agent org. The login now sets `REDIACC_LOGIN_ORG` to the org that owns the region's config store (`.ci/config/bench-store-orgs.json`; a region with no entry pins nothing), and exits 1 before `vault enable` when `api-token-<config>.json` records another org. A stored token bound to another org is never reused.
+
+CONCURRENT RUNS. Steps 2-6 run under an exclusive file lock on the shared bench root login (`<cache>/rediacc/bench-root-login.lock`, `flock`, also taken by `bench_store.sign_in`), so agents running the login at once wait for each other instead of colliding on the shared root login. Once the lock is held, a config whose token already answers `rdc auth status` is reused: the login exits 0 with one line (`--force` logs in anyway). The lock file also records, per TOTP seed, the window of the last code this host submitted; a run never submits a second code from the same 30 s window and waits for the next one.
 
 ALL REGIONS (operator ruling 2026-11-29: the operator is the only admin and user of the bench, so a new IP is registered for all three at once). `--all-regions` runs the login of eu, us and asia in turn, each as its own child (so each enters its own `bench-login-<region>` profile), continues past a failed region, and exits 1 naming every failed region. It takes no other argument. A single-region login also compares this machine's public IP (`bench_access.detect_public_ips`) with the one recorded by the last successful run in `.ci/cache/bench-login/ip.json` (untracked build state, one file per tree, addresses only, never a secret); when they differ, it logs in the other two regions as well, and records the new address only when every one of them succeeded, so a failed rerun repeats the fan-out. With no record there is nothing to compare, so no fan-out, and a single-region login does not seed the record (it would claim every region is bound to an address only one was logged in under); only `--all-regions` does. The children run with `BENCH_LOGIN_NO_FANOUT=1`, which skips this comparison, so the fan-out never recurses.
 
@@ -39,12 +41,14 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import fcntl
+import hashlib
 import http.client
 import json
 import os
 import re
 import subprocess
 import sys
+import threading
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from datetime import UTC, datetime, timedelta
@@ -82,6 +86,7 @@ ENROLL_NAMES = (MS_ID_ENV, MS_ENV)
 LOGIN_EMAIL_ENV = "REDIACC_LOGIN_EMAIL"
 LOGIN_PW_ENV = "REDIACC_LOGIN_PASSWORD"
 LOGIN_TOTP_ENV = "REDIACC_LOGIN_TOTP"
+LOGIN_ORG_ENV = "REDIACC_LOGIN_ORG"
 # The store's recovery code, bound optional by the bench-login profiles for an agent minting a machine secret; no child of this tool needs it.
 RECOVERY_CODE_ENV = "BENCH_STORE_RECOVERY_CODE"
 # The CLI refusal for a config that is linked and whose device can open it (no distinct error code exists).
@@ -103,7 +108,13 @@ CHILD_SECRET_NAMES = (
     RECOVERY_CODE_ENV,
 )
 # Inherited selections that would point `./rdc.sh` somewhere other than eu-bench on bench.
-SCRUBBED_SELECTORS = ("RDC_DEV", "REDIACC_CONFIG", "REDIACC_TOKEN", "REDIACC_ACCOUNT_SERVER")
+SCRUBBED_SELECTORS = (
+    "RDC_DEV",
+    "REDIACC_CONFIG",
+    "REDIACC_TOKEN",
+    "REDIACC_ACCOUNT_SERVER",
+    "REDIACC_LOGIN_ORG",
+)
 
 TOTP_SEED_NEW_ENV = "BENCH_ROOT_TOTP_SEED_NEW"
 API_PATH = "/account/api/v1/auth/"
@@ -815,50 +826,73 @@ def window_of(at: float) -> int:
     return int(at // totp.STEP)
 
 
+ROOT_LOGIN_LOCK = "bench-root-login.lock"
+
+
+def seed_key(seed: str) -> str:
+    """A short key naming one TOTP seed in the lock file (never the seed itself)."""
+    return hashlib.sha256(seed.encode("utf-8")).hexdigest()[:8]
+
+
 class LoginLock:
-    """The held per-region lock file: it also records the TOTP window of the last code this host submitted, so two runs never send the same 30 s code (the account refuses a replay)."""
+    """The held bench-root login lock: its file also records, per TOTP seed, the window of the last code this host submitted, so two runs never send the same 30 s code (the account refuses a replay)."""
 
     def __init__(self, fd: int):
         self.fd = fd
         self.waited = False
-        self.last_window = self._read()
+        self.windows = self._read()
 
-    def _read(self) -> int | None:
+    def _read(self) -> dict[str, int]:
         os.lseek(self.fd, 0, os.SEEK_SET)
         try:
-            value = json.loads(os.read(self.fd, 4096).decode("utf-8") or "{}")["last_window"]
+            raw = json.loads(os.read(self.fd, 65536).decode("utf-8") or "{}")["windows"]
         except (ValueError, KeyError, TypeError):
-            return None
-        return value if isinstance(value, int) else None
+            return {}
+        if not isinstance(raw, dict):
+            return {}
+        return {k: v for k, v in raw.items() if isinstance(k, str) and isinstance(v, int)}
 
-    def record(self, window: int) -> None:
-        if self.last_window is not None and window <= self.last_window:
+    def last_window(self, seed: str) -> int | None:
+        return self.windows.get(seed_key(seed))
+
+    def record(self, seed: str, window: int) -> None:
+        key = seed_key(seed)
+        if key in self.windows and window <= self.windows[key]:
             return
-        self.last_window = window
+        self.windows[key] = window
         os.lseek(self.fd, 0, os.SEEK_SET)
         os.ftruncate(self.fd, 0)
-        os.write(self.fd, json.dumps({"last_window": window}).encode("utf-8"))
+        os.write(self.fd, json.dumps({"windows": self.windows}).encode("utf-8"))
+
+
+_HOLDER: dict[str, tuple[int, LoginLock]] = {}
 
 
 @contextlib.contextmanager
-def region_lock(region: str) -> Iterator[LoginLock]:
-    """Hold the exclusive lock of REGION's bench login for the whole run; a second run waits here instead of colliding on the shared root login."""
+def root_login_lock() -> Iterator[LoginLock]:
+    """Hold the exclusive lock of the shared bench root login for the whole run (`login_bench` and the Python tools' `bench_store.sign_in` alike); a second run waits here instead of colliding on the shared root login. Reentrant within one thread, since a login ends by seeding the AI provider, which signs in again."""
+    mine = _HOLDER.get(ROOT_LOGIN_LOCK)
+    if mine is not None and mine[0] == threading.get_ident():
+        yield mine[1]
+        return
     directory = lock_dir()
     os.makedirs(directory, exist_ok=True)
-    fd = os.open(
-        os.path.join(directory, "login-bench-%s.lock" % region), os.O_RDWR | os.O_CREAT, 0o600
-    )
+    fd = os.open(os.path.join(directory, ROOT_LOGIN_LOCK), os.O_RDWR | os.O_CREAT, 0o600)
     try:
         waited = False
         try:
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
             waited = True
-            log.info("another %s bench login is running on this host: waiting for it" % region)
+            log.info("another bench login is running on this host: waiting for it")
             fcntl.flock(fd, fcntl.LOCK_EX)
         held = LoginLock(fd)
         held.waited = waited
-        yield held
+        _HOLDER[ROOT_LOGIN_LOCK] = (threading.get_ident(), held)
+        try:
+            yield held
+        finally:
+            _HOLDER.pop(ROOT_LOGIN_LOCK, None)
     finally:
         os.close(fd)  # closing the descriptor releases the flock
 
@@ -869,10 +903,33 @@ def unspent_code(
     """(code, window): the current code, from the next window when the current one is nearly closed or this host already submitted a code in it."""
     at = now()
     left = totp.STEP - (at % totp.STEP)
-    if left < MIN_WINDOW_LEFT or held.last_window == window_of(at):
+    if left < MIN_WINDOW_LEFT or held.last_window(seed) == window_of(at):
         sleep(left + 0.5)
         at += left + 0.5
     return totp.code(seed, at=at), window_of(at)
+
+
+def store_org(region: str) -> str | None:
+    """The org that owns REGION's config store, from `.ci/config/bench-store-orgs.json` (read only); None for a region with no entry, which pins nothing."""
+    try:
+        rows = json.loads(
+            paths.from_root(".ci", "config", "bench-store-orgs.json").read_text(encoding="utf-8")
+        )["stores"]
+        org = rows[region]["org_id"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return org if isinstance(org, str) and org else None
+
+
+def token_file_org(config: str, env: Mapping[str, str]) -> str | None:
+    """The `orgId` recorded in `api-token-<config>.json` beside the config file; None when unreadable or absent."""
+    path = _config_path("api-token-" + config, env)
+    try:
+        with open(path or "", encoding="utf-8") as handle:
+            org = json.load(handle).get("orgId")
+    except (OSError, ValueError, AttributeError):
+        return None
+    return org if isinstance(org, str) else None
 
 
 def token_reusable(
@@ -880,12 +937,13 @@ def token_reusable(
     env: Mapping[str, str],
     capture: Capture,
     config_exists: Callable[[str, Mapping[str, str]], bool],
+    pin: str | None = None,
 ) -> bool:
-    """True when CONFIG exists and `rdc auth status` answers 0: the stored login is still usable."""
+    """True when CONFIG exists, `rdc auth status` answers 0 and, when the store's org is PINned, the token is bound to it: the stored login is still usable."""
     if not config_exists(config, env):
         return False
     rc, _ = capture(_rdc(config, "auth", "status"), base_env(env))
-    return rc == 0
+    return rc == 0 and (pin is None or token_file_org(config, env) == pin)
 
 
 def login(
@@ -901,8 +959,10 @@ def login(
 ) -> None:
     """Steps 2-6 of the module docstring, with the profile already bound, under the region's exclusive lock; skipped when the config's token already answers `auth status` (unless `--force`). Raises LoginError."""
     target = parse_target(argv)
-    with region_lock(target.region) as held:
-        if FORCE_FLAG not in argv and token_reusable(target.config, env, capture, config_exists):
+    with root_login_lock() as held:
+        if FORCE_FLAG not in argv and token_reusable(
+            target.config, env, capture, config_exists, store_org(target.region)
+        ):
             log.info(
                 "%s already answers `auth status`: its token is reused and the login is skipped (--force logs in anyway)"
                 % target.config
@@ -956,7 +1016,7 @@ def _login_locked(
         spent, used = unspent_code(seed, held, now, sleep)
         status, _ = account.post("2fa/verify", {"challengeToken": challenge, "code": spent})
         if status == 200:
-            held.record(used)
+            held.record(seed, used)
         else:
             # The account refuses a code it already spent (replay protection), so a run inside the window of an earlier run is refused with a good seed. The challenge survives a refused verify (it only counts an attempt), so wait for the next window and retry once.
             refused = status
@@ -972,7 +1032,7 @@ def _login_locked(
             spent = totp.code(seed, at=asked + left + 0.5)
             status, _ = account.post("2fa/verify", {"challengeToken": challenge, "code": spent})
             if status == 200:
-                held.record(window_of(asked + left + 0.5))
+                held.record(seed, window_of(asked + left + 0.5))
         if status != 200:
             if _is_fault(status):
                 raise LoginError(_fault_message(status))
@@ -1012,13 +1072,24 @@ def _login_locked(
     login_env[LOGIN_EMAIL_ENV] = values[EMAIL_ENV]
     login_env[LOGIN_PW_ENV] = values[PW_ENV]
     login_env[LOGIN_TOTP_ENV] = distinct_code(seed, spent, now, sleep)
+    pin = store_org(target.region)
+    if pin:
+        login_env[LOGIN_ORG_ENV] = pin
     _step(
         run,
         "Logging %s in to %s (auth login)" % (config, server),
         _rdc(config, "auth", "login", "--server", server),
         login_env,
     )
-    held.record(window_of(now()))
+    held.record(seed, window_of(now()))
+    if pin:
+        bound = token_file_org(config, env)
+        if bound != pin:
+            raise LoginError(
+                "%s logged in to org %s, not the org %s that owns its config store: stopping before vault enable"
+                % (config, bound or "(none recorded)", pin),
+                rc=1,
+            )
 
     enable_env = dict(clean)
     enable_env[CLI_LANG_ENV] = CLI_LANG

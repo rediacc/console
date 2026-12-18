@@ -3465,6 +3465,7 @@
         "pairingCode": "Código de início de sessão: {{code}}",
         "pairingNumber": "A página oferece três números: escolha {{number}}. Nunca aprove um início de sessão que não tenha sido iniciado aqui.",
         "optionPasswordStdin": "Iniciar sessão sem browser com a palavra-passe da conta lida de stdin (exige REDIACC_LOGIN_EMAIL)",
+        "optionOrg": "Vincular o login a este ID de organização (padrão: REDIACC_LOGIN_ORG)",
         "passwordMissing": "O início de sessão sem browser precisa de {{field}}.",
         "passwordRefused": "Início de sessão sem browser recusado no passo {{step}} (HTTP {{status}}): {{error}}",
         "passwordSignedIn": "Sessão iniciada",

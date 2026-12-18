@@ -1,9 +1,11 @@
 """rediacc_ci.ops.bench_store with a fake account, fake bws and fake Playwright edges: the code is never printed, a dry run writes nothing, an existing store is never touched or deleted, and status only reads."""
 
 import base64
+import fcntl
 import json
 import os
 import subprocess
+import threading
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -32,6 +34,17 @@ FIXED_NOW = 1_800_000_010.0
 LOGIN_POSTS = {"login", "2fa/verify"}
 # A read of an org first re-binds the session to it (org switch); that writes nothing.
 READ_POSTS = LOGIN_POSTS | {"/account/api/v1/portal/org/switch"}
+
+
+@pytest.fixture
+def lock_cache(tmp_path_factory):
+    return tmp_path_factory.mktemp("lock-cache")
+
+
+@pytest.fixture(autouse=True)
+def _login_lock_in_tmp(lock_cache, monkeypatch):
+    """The bench root login lock lives in a temp cache, never the user's (and never in a test's own tmp_path, which some tests assert stays empty)."""
+    monkeypatch.setattr(login_bench, "lock_dir", lambda: str(lock_cache))
 
 
 class FakeAccount:
@@ -906,3 +919,26 @@ def test_sign_in_refuses_an_org_it_cannot_bind_rather_than_skipping_it():
     ):
         bench_store.sign_in(account, {}, org_id="org-two")
     assert account.calls == []
+
+
+def test_sign_in_waits_for_the_shared_root_login_lock(lock_cache):
+    """Control: a Python tool signing in while `login_bench` (or another tool) holds the root login lock waits for it."""
+    holder = os.open(str(lock_cache / login_bench.ROOT_LOGIN_LOCK), os.O_RDWR | os.O_CREAT, 0o600)
+    fcntl.flock(holder, fcntl.LOCK_EX)
+    account = FakeAccount()
+    thread = threading.Thread(
+        target=lambda: bench_store.sign_in(
+            account,
+            {login_bench.EMAIL_ENV: "e", login_bench.PW_ENV: "p", login_bench.TOTP_SEED_ENV: SEED},
+            **_kw(),
+        )
+    )
+    thread.start()
+    thread.join(0.4)
+    assert thread.is_alive()
+    assert account.requests == []
+    fcntl.flock(holder, fcntl.LOCK_UN)
+    os.close(holder)
+    thread.join(5)
+    assert not thread.is_alive()
+    assert account.posts() == ["login", "2fa/verify"]

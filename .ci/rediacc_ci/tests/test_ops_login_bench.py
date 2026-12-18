@@ -20,6 +20,7 @@ from rediacc_ci.well_known import (
 )
 
 REAL_TOKEN_REUSABLE = login_bench.token_reusable
+REAL_TOKEN_FILE_ORG = login_bench.token_file_org
 SEED = base64.b32encode(b"bench-seed-0123456789").decode().rstrip("=")
 VALUES = {
     login_bench.EMAIL_ENV: "operator@example.invalid",
@@ -74,6 +75,14 @@ def _login_lock_in_tmp(tmp_path, monkeypatch):
     """The per-region lock lives in a temp cache, and no stored token is reusable unless a test says so."""
     monkeypatch.setattr(login_bench, "lock_dir", lambda: str(tmp_path / "lock-cache"))
     monkeypatch.setattr(login_bench, "token_reusable", lambda *_a, **_k: False)
+    # The token a login wrote is bound to the pinned org unless a test says otherwise.
+    monkeypatch.setattr(
+        login_bench,
+        "token_file_org",
+        lambda config, _env: login_bench.store_org(
+            login_bench.config_region(["--config", config]) or ""
+        ),
+    )
 
 
 def _env(**overrides):
@@ -459,6 +468,9 @@ def test_each_child_gets_only_its_own_values_by_name():
         for name in login_bench.SOURCE_NAMES:
             assert name not in child
         for name in login_bench.SCRUBBED_SELECTORS:
+            # The login child alone carries the pinned org of the store.
+            if child is login and name == login_bench.LOGIN_ORG_ENV:
+                continue
             assert name not in child
     for child in (access, status):
         assert not set(child) & set(login_bench.CHILD_SECRET_NAMES)
@@ -1639,8 +1651,8 @@ def test_a_403_refusal_claims_no_more_than_the_missing_block_marker():
     assert "not the bench allowlist" in text
 
 
-def _lock_path(tmp_path, region="eu"):
-    return str(tmp_path / "lock-cache" / ("login-bench-%s.lock" % region))
+def _lock_path(tmp_path):
+    return str(tmp_path / "lock-cache" / login_bench.ROOT_LOGIN_LOCK)
 
 
 def test_a_reusable_token_skips_the_login_and_force_keeps_the_old_behaviour(monkeypatch):
@@ -1701,7 +1713,8 @@ def test_the_same_totp_window_is_never_submitted_twice_from_one_host(tmp_path):
     code_1 = next(b["code"] for r, b in first.calls if r == "2fa/verify")
     assert code_1 == totp.code(SEED, at=FIXED_NOW)
     with open(_lock_path(tmp_path), encoding="utf-8") as handle:
-        assert json.load(handle)["last_window"] >= int(FIXED_NOW // totp.STEP)
+        windows = json.load(handle)["windows"]
+    assert max(windows.values()) >= int(FIXED_NOW // totp.STEP)
     slept = []
     second = FakeApi()
     login_bench.login(
@@ -1720,3 +1733,63 @@ def test_the_same_totp_window_is_never_submitted_twice_from_one_host(tmp_path):
     assert slept
     assert slept[0] == left + 0.5
     assert code_2 == totp.code(SEED, at=FIXED_NOW + left + 0.5) != code_1
+
+
+EU_ORG = "35eb74dc-f9b7-baed-363f-ab09c20f9c71"
+AGENT_BENCH_ORG = "5bea9645-0000-4000-8000-000000000000"
+
+
+def test_the_store_org_comes_from_the_tracked_map():
+    assert login_bench.store_org("eu") == EU_ORG
+    assert login_bench.store_org("nowhere") is None
+
+
+def _auth_login_envs(runner):
+    return [env for argv, env in runner.calls if argv[-4:-1] == ["auth", "login", "--server"]]
+
+
+def test_the_auth_login_child_is_pinned_to_the_org_of_the_store():
+    runner = FakeRunner()
+    _login(runner)
+    assert [e[login_bench.LOGIN_ORG_ENV] for e in _auth_login_envs(runner)] == [EU_ORG]
+    others = [env for argv, env in runner.calls if "auth" not in argv]
+    assert all(login_bench.LOGIN_ORG_ENV not in e for e in others)
+
+
+def test_an_inherited_login_org_never_reaches_the_login():
+    runner = FakeRunner()
+    _login(runner, env=_env(**{login_bench.LOGIN_ORG_ENV: AGENT_BENCH_ORG}))
+    assert _auth_login_envs(runner)[0][login_bench.LOGIN_ORG_ENV] == EU_ORG
+
+
+def test_a_login_that_landed_in_the_agent_org_stops_before_vault_enable(monkeypatch):
+    """Control: the server binds a multi-org user to the newest session's org (Agent bench); the token file then names it."""
+    monkeypatch.setattr(login_bench, "token_file_org", lambda *_a: AGENT_BENCH_ORG)
+    runner = FakeRunner()
+    with pytest.raises(login_bench.LoginError, match=AGENT_BENCH_ORG) as raised:
+        _login(runner)
+    assert raised.value.rc == 1
+    assert "vault" not in [a for argv, _e in runner.calls for a in argv]
+
+
+def test_a_token_bound_to_another_org_is_never_reused(monkeypatch):
+    bound = [AGENT_BENCH_ORG]
+    monkeypatch.setattr(login_bench, "token_file_org", lambda _c, _e: bound[0])
+    args = ("eu-bench", _env(), lambda *_a: (0, ""), lambda *_a: True)
+    assert not REAL_TOKEN_REUSABLE(*args, EU_ORG)
+    bound[0] = EU_ORG
+    assert REAL_TOKEN_REUSABLE(*args, EU_ORG)
+
+
+def test_token_file_org_reads_the_config_dir_token(tmp_path):
+    directory = tmp_path / "rediacc"
+    directory.mkdir()
+    (directory / "api-token-eu-bench.json").write_text(json.dumps({"orgId": EU_ORG}))
+    env = {"XDG_CONFIG_HOME": str(tmp_path)}
+    assert REAL_TOKEN_FILE_ORG("eu-bench", env) == EU_ORG
+    assert REAL_TOKEN_FILE_ORG("us-bench", env) is None
+
+
+def test_the_root_login_lock_is_reentrant_in_one_thread():
+    with login_bench.root_login_lock() as outer, login_bench.root_login_lock() as inner:
+        assert inner is outer

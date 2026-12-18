@@ -3465,6 +3465,7 @@
         "pairingCode": "ログインコード：{{code}}",
         "pairingNumber": "ページには3つの数字が表示されます。{{number}} を選んでください。ここで開始していないサインインは、決して承認しないでください。",
         "optionPasswordStdin": "stdin から読み取ったアカウントのパスワードでブラウザなしでサインインします (REDIACC_LOGIN_EMAIL が必要)",
+        "optionOrg": "このログインを指定した組織 ID に紐づけます (既定: REDIACC_LOGIN_ORG)",
         "passwordMissing": "ブラウザなしのサインインには {{field}} が必要です。",
         "passwordRefused": "ブラウザなしのサインインが {{step}} で拒否されました (HTTP {{status}}): {{error}}",
         "passwordSignedIn": "サインインしました",

@@ -3465,6 +3465,7 @@
         "pairingCode": "Код входа: {{code}}",
         "pairingNumber": "На странице показаны три числа: выберите {{number}}. Никогда не подтверждайте вход, который начали не вы.",
         "optionPasswordStdin": "Войти без браузера с паролем учётной записи, прочитанным из stdin (нужен REDIACC_LOGIN_EMAIL)",
+        "optionOrg": "Привязать вход к этому идентификатору организации (по умолчанию: REDIACC_LOGIN_ORG)",
         "passwordMissing": "Для входа без браузера нужен {{field}}.",
         "passwordRefused": "Вход без браузера отклонён на шаге {{step}} (HTTP {{status}}): {{error}}",
         "passwordSignedIn": "Вход выполнен",

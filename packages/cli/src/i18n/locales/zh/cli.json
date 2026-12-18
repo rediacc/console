@@ -3465,6 +3465,7 @@
         "pairingCode": "登录码：{{code}}",
         "pairingNumber": "页面会显示三个数字：请选择 {{number}}。切勿批准不是在此处发起的登录。",
         "optionPasswordStdin": "使用从 stdin 读取的账户密码免浏览器登录（需要 REDIACC_LOGIN_EMAIL）",
+        "optionOrg": "将登录绑定到此组织 ID (默认值: REDIACC_LOGIN_ORG)",
         "passwordMissing": "免浏览器登录需要 {{field}}。",
         "passwordRefused": "免浏览器登录在 {{step}} 步骤被拒绝（HTTP {{status}}）：{{error}}",
         "passwordSignedIn": "已登录",

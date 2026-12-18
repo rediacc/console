@@ -3465,6 +3465,7 @@
         "pairingCode": "Anmeldecode: {{code}}",
         "pairingNumber": "Die Seite bietet drei Zahlen an: Wählen Sie {{number}}. Genehmigen Sie niemals eine Anmeldung, die nicht hier gestartet wurde.",
         "optionPasswordStdin": "Headless mit dem Kontopasswort anmelden, das von stdin gelesen wird (REDIACC_LOGIN_EMAIL erforderlich)",
+        "optionOrg": "Die Anmeldung an diese Organisations-ID binden (Standard: REDIACC_LOGIN_ORG)",
         "passwordMissing": "Für die Headless-Anmeldung wird {{field}} benötigt.",
         "passwordRefused": "Headless-Anmeldung bei {{step}} abgelehnt (HTTP {{status}}): {{error}}",
         "passwordSignedIn": "Angemeldet",

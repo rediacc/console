@@ -18,6 +18,7 @@ import {
   LOGIN_TOKEN_DAYS,
   loginDeviceKey,
   loginWithPassword,
+  resolvePasswordLoginInput,
 } from '../subscription-password-auth.js';
 
 interface Call {
@@ -285,5 +286,83 @@ describe('loginDeviceKey', () => {
     expect(loginDeviceKey('three', dir)).not.toBe(one);
     // A config with no file yet still gets a key, from its token file.
     expect(loginDeviceKey('absent', dir)).toMatch(/^[0-9a-f]{64}$/);
+  });
+});
+
+describe('loginWithPassword with a named org', () => {
+  const ORG = '35eb74dc-f9b7-baed-363f-ab09c20f9c71';
+  const AGENT_ORG = '5bea9645-0000-4000-8000-000000000000';
+
+  /** A multi-org account whose newest session is the agent org: /portal/me without an org asks for a selection. */
+  function stubMultiOrg(): string[] {
+    const urls: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        urls.push(url);
+        if (url.includes('/auth/login'))
+          return reply(200, { requiresTwoFactor: true, challengeToken: 'c' });
+        if (url.includes('/auth/2fa/verify')) return reply(200, {}, 'sess');
+        if (url.includes('/portal/org/list')) {
+          return reply(200, {
+            organizations: [
+              { id: AGENT_ORG, name: 'Agent bench' },
+              { id: ORG, name: 'Operator' },
+            ],
+          });
+        }
+        if (url.includes('/portal/me')) {
+          const id = new URL(url).searchParams.get('orgId');
+          if (!id) return reply(200, { subscription: null, orgSelectionRequired: true });
+          return reply(200, { subscription: { id: `sub-${id.slice(0, 4)}`, status: 'active' } });
+        }
+        return reply(200, { token: 'tok' });
+      })
+    );
+    return urls;
+  }
+
+  it('names the org on the sign-in, the 2FA verify, the me read and the mint, and never picks one', async () => {
+    const urls = stubMultiOrg();
+    await loginWithPassword('https://srv', {
+      email: 'a@b.c',
+      password: 'p',
+      totp: '123456',
+      orgId: ORG,
+    });
+    const q = `?orgId=${ORG}`;
+    expect(urls.filter((u) => u.includes('/auth/login'))).toEqual([
+      `https://srv/account/api/v1/auth/login${q}`,
+    ]);
+    expect(urls.filter((u) => u.includes('/auth/2fa/verify'))).toEqual([
+      `https://srv/account/api/v1/auth/2fa/verify${q}`,
+    ]);
+    expect(urls.some((u) => u.includes('/portal/org/list'))).toBe(false);
+    expect(urls.filter((u) => u.includes('/portal/me'))).toEqual([
+      `https://srv/account/api/v1/portal/me${q}`,
+    ]);
+    expect(urls.filter((u) => u.includes('/api-tokens')).every((u) => u.endsWith(q))).toBe(true);
+  });
+
+  it('without an org keeps the old path: no orgId on the sign-in, a pick from the list', async () => {
+    const urls = stubMultiOrg();
+    await loginWithPassword('https://srv', { email: 'a@b.c', password: 'p', totp: '123456' });
+    expect(urls.find((u) => u.includes('/auth/login'))).toBe(
+      'https://srv/account/api/v1/auth/login'
+    );
+    expect(urls.some((u) => u.includes('/portal/org/list'))).toBe(true);
+  });
+});
+
+describe('resolvePasswordLoginInput org', () => {
+  it('takes --org over REDIACC_LOGIN_ORG, and the environment alone otherwise', async () => {
+    vi.stubEnv('REDIACC_LOGIN_EMAIL', 'a@b.c');
+    vi.stubEnv('REDIACC_LOGIN_PASSWORD', 'p');
+    vi.stubEnv('REDIACC_LOGIN_ORG', 'org-env');
+    expect((await resolvePasswordLoginInput(false)).orgId).toBe('org-env');
+    expect((await resolvePasswordLoginInput(false, 'org-flag')).orgId).toBe('org-flag');
+    vi.stubEnv('REDIACC_LOGIN_ORG', '');
+    expect((await resolvePasswordLoginInput(false)).orgId).toBeUndefined();
+    vi.unstubAllEnvs();
   });
 });

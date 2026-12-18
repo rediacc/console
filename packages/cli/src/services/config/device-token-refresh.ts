@@ -153,7 +153,7 @@ function refusalFor(error: unknown, remote: RemoteConfig, configName: string): u
         'store_mismatch',
         t('commands.vault.tokenRefresh.storeMismatch', {
           storeId: remote.storeId,
-          cmd: loginCmd,
+          cmd: `${loginCmd} --org <owner-org-id>`,
         })
       );
     case 'stale_cek_generation':

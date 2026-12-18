@@ -3465,6 +3465,7 @@
         "pairingCode": "رمز تسجيل الدخول: {{code}}",
         "pairingNumber": "تعرض الصفحة ثلاثة أرقام: اختر {{number}}. لا توافق أبداً على تسجيل دخول لم يبدأ من هنا.",
         "optionPasswordStdin": "تسجيل الدخول بدون متصفح بكلمة مرور الحساب المقروءة من stdin (يلزم REDIACC_LOGIN_EMAIL)",
+        "optionOrg": "ربط تسجيل الدخول بمعرّف هذه المؤسسة (الافتراضي: REDIACC_LOGIN_ORG)",
         "passwordMissing": "يحتاج تسجيل الدخول بدون متصفح إلى {{field}}.",
         "passwordRefused": "رُفض تسجيل الدخول بدون متصفح عند الخطوة {{step}} (HTTP {{status}}): {{error}}",
         "passwordSignedIn": "تم تسجيل الدخول",

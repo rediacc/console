@@ -19,6 +19,8 @@ import { getSubscriptionTokenFile } from './subscription-auth.js';
 export const LOGIN_EMAIL_ENV = 'REDIACC_LOGIN_EMAIL';
 const LOGIN_PASSWORD_ENV = 'REDIACC_LOGIN_PASSWORD';
 const LOGIN_TOTP_ENV = 'REDIACC_LOGIN_TOTP';
+/** The org the login binds to (`--org` wins): a multi-org account otherwise binds to the org of its newest session. */
+export const LOGIN_ORG_ENV = 'REDIACC_LOGIN_ORG';
 
 const SESSION_COOKIE = 'access_token';
 const API = '/account/api/v1';
@@ -59,6 +61,7 @@ export interface PasswordLoginInput {
   email: string;
   password: string;
   totp?: string;
+  orgId?: string;
 }
 
 /** True when the environment asks for the headless password path. */
@@ -68,7 +71,8 @@ export function wantsPasswordLogin(passwordStdin: boolean): boolean {
 
 /** Email from the environment; password from the environment, or stdin under --password-stdin. */
 export async function resolvePasswordLoginInput(
-  passwordStdin: boolean
+  passwordStdin: boolean,
+  orgOption?: string
 ): Promise<PasswordLoginInput> {
   const email = process.env[LOGIN_EMAIL_ENV]?.trim();
   if (!email) {
@@ -87,7 +91,8 @@ export async function resolvePasswordLoginInput(
     );
   }
   const totp = process.env[LOGIN_TOTP_ENV]?.trim();
-  return { email, password, ...(totp ? { totp } : {}) };
+  const orgId = (orgOption ?? process.env[LOGIN_ORG_ENV])?.trim();
+  return { email, password, ...(totp ? { totp } : {}), ...(orgId ? { orgId } : {}) };
 }
 
 interface SessionReply<T> {
@@ -156,7 +161,7 @@ async function openSession(serverUrl: string, input: PasswordLoginInput): Promis
     requiresTwoFactor?: boolean;
     challengeToken?: string;
     error?: string;
-  }>(serverUrl, '/auth/login', {
+  }>(serverUrl, `/auth/login${orgQuery(input.orgId)}`, {
     email: input.email,
     password: input.password,
   });
@@ -170,10 +175,14 @@ async function openSession(serverUrl: string, input: PasswordLoginInput): Promis
         })
       );
     }
-    const verify = await post<{ error?: string }>(serverUrl, '/auth/2fa/verify', {
-      challengeToken: login.body.challengeToken,
-      code: input.totp,
-    });
+    const verify = await post<{ error?: string }>(
+      serverUrl,
+      `/auth/2fa/verify${orgQuery(input.orgId)}`,
+      {
+        challengeToken: login.body.challengeToken,
+        code: input.totp,
+      }
+    );
     if (verify.status >= 400) throw refusal('2fa', verify);
     if (!verify.cookie) throw new ValidationError(t('commands.auth.login.noSession'));
     return verify.cookie;
@@ -282,10 +291,11 @@ export async function loginWithPassword(
         headers: { Cookie: cookie },
       })
     );
-  let meResp = await meOf();
+  // A named org (--org or REDIACC_LOGIN_ORG) bound the session at sign-in: read it, never pick another.
+  let meResp = await meOf(input.orgId);
   if (meResp.status >= 400) throw refusal('session', meResp);
-  let orgId: string | undefined;
-  if (meResp.body.orgSelectionRequired) {
+  let orgId: string | undefined = input.orgId;
+  if (!input.orgId && meResp.body.orgSelectionRequired) {
     const picked = await pickActiveOrg(serverUrl, cookie, meOf);
     if (!picked) throw new ValidationError(t('commands.auth.login.noSubscription'));
     ({ orgId, me: meResp } = picked);

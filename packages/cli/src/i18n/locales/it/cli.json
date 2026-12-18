@@ -3465,6 +3465,7 @@
         "pairingCode": "Codice di accesso: {{code}}",
         "pairingNumber": "La pagina offre tre numeri: scegli {{number}}. Non approvare mai un accesso che non è stato avviato da qui.",
         "optionPasswordStdin": "Accedere senza browser con la password dell'account letta da stdin (richiede REDIACC_LOGIN_EMAIL)",
+        "optionOrg": "Associa l'accesso a questo ID organizzazione (predefinito: REDIACC_LOGIN_ORG)",
         "passwordMissing": "L'accesso senza browser richiede {{field}}.",
         "passwordRefused": "Accesso senza browser rifiutato al passaggio {{step}} (HTTP {{status}}): {{error}}",
         "passwordSignedIn": "Accesso effettuato",
