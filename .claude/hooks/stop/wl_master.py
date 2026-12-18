@@ -195,8 +195,8 @@ def successor_of(session, named, start, transcript):
         return False, "this transcript does not open with a compact_boundary"
     try:
         aliases = _store_aliases(start, session)
+    # swallowed-failure-ok: an unreadable store proves no lineage edge, and a peer's stop must never block on it (operator ruling R61); the harness evidence below can still prove the successor.
     except Exception:
-        # An unreadable store proves no lineage edge, and a peer's stop must never block on it (operator ruling R61): fall through to the harness evidence below, which can still prove the successor.
         aliases = []
     if any(C.same_session(a, named) for a in aliases):
         return True, "a recorded lineage edge (worklist.py --adopt)"
