@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-18T06:47:39.623Z",
+  "generatedAt": "2026-12-18T10:13:28.290Z",
   "legs": [
     {
       "index": 1,
@@ -1288,6 +1288,7 @@
         "pytest:.ci/rediacc_ci/tests/test_quality_python_gate_deps.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_shell_size.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_subscription_schema.py",
+        "pytest:.ci/rediacc_ci/tests/test_quality_test_file_orphans.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_test_file_orphans_script_controls.py",
         "pytest:.ci/rediacc_ci/tests/test_regolden_reexec.py",
         "pytest:.ci/rediacc_ci/tests/test_release_assert_artifact_version.py",
