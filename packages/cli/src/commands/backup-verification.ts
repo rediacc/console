@@ -17,14 +17,42 @@ export interface VerificationAnswer {
   verifiedAt: string | null;
 }
 
-/** Post a verdict. A 200 can answer `failed` for a `proven` post, so callers read `verificationState` and never echo what they sent. */
-export function postVerification(
+/** How many times a verdict is posted before its server error is reported. */
+export const VERIFICATION_POST_ATTEMPTS = 3;
+
+/** The wait before attempt n+1 (n counts from 1). */
+const RETRY_BASE_MS = 2_000;
+
+/** A 5xx (the request deadline's 504 included) or no status at all (the request never landed). */
+function isRetryable(error: unknown): boolean {
+  const status = (error as { status?: unknown } | null)?.status;
+  return typeof status !== 'number' || status >= 500;
+}
+
+/**
+ * Post a verdict. A 200 can answer `failed` for a `proven` post, so callers read `verificationState` and never echo what they sent.
+ *
+ * The verdict closes a restore test that can run for twenty minutes, so a server error does not lose
+ * it: the post is repeated on a 5xx, which is safe because the server records a repeat of the same
+ * verdict as the same state and never lets a weaker proof replace a stronger one. A 4xx is a refusal
+ * and is never repeated.
+ */
+export async function postVerification(
   snapshotId: string,
   level: VerificationLevel,
-  status: 'proven' | 'failed'
+  status: 'proven' | 'failed',
+  options: { sleep?: (ms: number) => Promise<void> } = {}
 ): Promise<VerificationAnswer> {
-  return accountServerFetch<VerificationAnswer>(
-    `/account/api/v1/backups/snapshots/${encodeURIComponent(snapshotId)}/verification`,
-    { method: 'POST', body: { level, status } }
-  );
+  const sleep = options.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await accountServerFetch<VerificationAnswer>(
+        `/account/api/v1/backups/snapshots/${encodeURIComponent(snapshotId)}/verification`,
+        { method: 'POST', body: { level, status } }
+      );
+    } catch (error) {
+      if (attempt >= VERIFICATION_POST_ATTEMPTS || !isRetryable(error)) throw error;
+      await sleep(RETRY_BASE_MS * attempt);
+    }
+  }
 }
