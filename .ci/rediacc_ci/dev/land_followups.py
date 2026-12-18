@@ -184,11 +184,16 @@ def _snapshot(root, paths):
 
 
 def landed_trailers(root, shas):
-    """The distinct `PR-TASK:` and `Plan-Box:` lines of the landed commits, in order, so a follow-up commit names the epics it serves (#5d54ac6d: 31 regenerate commits carried none and failed check:ci-pr-task-trailers)."""
+    """The distinct `PR-TASK:` and `Plan-Box:` lines of the landed commits, in order, so a follow-up commit names the epics it serves (#5d54ac6d: 31 regenerate commits carried none and failed check:ci-pr-task-trailers). RuntimeError names a landed sha `git log` cannot read, which the follow-up step reports as a red step."""
     seen: list[str] = []
     for sha in shas:
         done = _git(root, "log", "-1", "--format=%B", sha)
-        for raw in (done.stdout or "").splitlines() if not done.returncode else ():
+        if done.returncode:
+            raise RuntimeError(
+                "git log -1 %s failed (rc=%d): %s"
+                % (sha, done.returncode, (done.stderr or "").strip() or "no output")
+            )
+        for raw in (done.stdout or "").splitlines():
             line = raw.strip()
             if line.startswith(("PR-TASK:", "Plan-Box:")) and line not in seen:
                 seen.append(line)

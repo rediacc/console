@@ -63,7 +63,10 @@ def noop_gen(root):
 def drive(root, **kw):
     lines: list[Any] = []
     kw.setdefault("generate_fn", noop_gen)
-    steps = lf.run(root, "abcdef012345", ["deadbeef"], [], emit=lines.append, **kw)
+    head = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=str(root), capture_output=True, text=True, check=True
+    ).stdout.strip()
+    steps = lf.run(root, "abcdef012345", [head], [], emit=lines.append, **kw)
     return steps, lines
 
 
@@ -567,3 +570,39 @@ def test_generate_commit_carries_the_plan_box_lines_passed_in(tmp_path):
     ).stdout.splitlines()
     assert lines.count(box) == 1
     assert lines.count("PR-TASK: abc123") == 1
+
+
+def test_landed_trailers_names_a_sha_git_log_cannot_read(tmp_path):
+    """Review 8a758814.1: an unreadable landed sha is an error naming it, not a follow-up commit with no PR-TASK line."""
+    root = fixture(tmp_path)
+    with pytest.raises(RuntimeError, match="git log -1 " + "0" * 40 + " failed"):
+        lf.landed_trailers(root, ["0" * 40])
+
+
+def test_the_run_wires_the_landed_trailers_into_the_generate_commit(tmp_path, monkeypatch):
+    """Review 8a758814.2: `run` passes `landed_trailers` of the landed shas to `second_generate`; a landed sha git cannot read is a red `followup generate` step naming it (control: a readable one is green)."""
+    root = fixture(tmp_path)
+    seen: dict[str, Any] = {}
+
+    def fake_second(_root, _gen, **kwargs):
+        seen.update(kwargs)
+        return 0, ""
+
+    monkeypatch.setattr(lf, "second_generate", fake_second)
+    git(root, "commit", "-q", "--allow-empty", "-m", "feat: y\n\nPR-TASK: zzz9")
+    head = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=str(root), capture_output=True, text=True, check=True
+    ).stdout.strip()
+
+    def go(shas):
+        steps = lf.run(
+            root, "abcdef012345", shas, [], tick_fn=lambda *_a: (0, ""), emit=lambda _l: None
+        )
+        return next(s for s in steps if s.name == "followup generate")
+
+    ok = go([head])
+    assert ok.rc == 0
+    assert seen["trailers"] == ["PR-TASK: zzz9"]
+    bad = go(["0" * 40])
+    assert bad.rc == 1
+    assert "git log -1" in bad.detail
