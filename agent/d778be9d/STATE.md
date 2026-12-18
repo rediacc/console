@@ -1,24 +1,22 @@
-## SESSION d778be9d 2026-12-18T00:28:03Z
+## SESSION d778be9d 2026-12-18T02:17:19Z
 
-2026-12-18 ~00:30Z. Branch 1121-1, main checkout, PR #607. Operator away; effort on.
+2026-12-18 ~02:20Z. Branch 1121-1, main checkout, PR #607. Operator away; effort on.
 
-## Overnight
-- Landed: d778be9d-1762 (cc67cf1553), d778be9d-1758 account build fix (09dd797ea4, 59259a3c39). Ticked approval-tap AP5 (93e9cdd9af). Committed dc74da6f33 and 7ead0d593b (bench proof honours the standing signer-stop ruling).
-- Decided under the away rule: split-key tap scope = Fable option (c) (f24e79b8 ticked); built in lease agent-af9770b16488d2d47 (entry 2444).
-- Found: production account DBs at migration 0122, tree at 0221; 0218 (pin-table drop) deadlocks the production release (#55dfdeff). Fix brief ready; blocked because the held side-session lease d778be9d-1566 also changes drizzle/meta/_journal.json.
+## Delegated
+- bj5irfjnh (background shell, item #8a2c666b): batch `npm run ci:quick` on the tip, log .ci/cache/pause/d778be9d/ciquick-20261218b.log; acceptance: rc 0 receipt, then push the draft PR branch through the push guards; also PLAN-ciquick-cpu.md M4 b825470a.
+- Land queue drainer (entries 2419-2454): no agent; every queued lease is leased to its land item.
 
 ## Next action
-1. Batch ci:quick stopped at preflight on check:ci-go-deps and check:ci-embed-asset-freshness; writer aff29fcfb4639ed53 bumps them (#4d169235); then rerun `npm run ci:quick`, route reds, push the draft PR branch (#8a2c666b).
-2. Watch the land queue; after landings mark reviews (e6a46e4b.1, 23fb237d.2, 67b1839d.1, 90879dd1.1, 17cffe56.1, 2d8ff733.1-.2, 2dce1991.1-.6, df3b9c84.1-.3, 021f1403.1-.2, 92c45c03.1-.3, da3ef980.1, c6385092.1-.2, 7d032019.1-.2, aa4725d5.2, 59259a3c.1) with landed shas.
-3. Bench acme: redeploy via `enterprise add` resume after entry 2441 lands (company deploys record build:<sha>), then rerun the bench proof with --protected-stop-asked ASKED:2026-12-16T08:40Z (#dfead9a8).
-4. Split-key follow-ups for a fresh writer (#9ff2a369).
-5. Land-tool defect: land check ran on a stale shared dist (#3e725ccf).
-
-## Owed ticks
-`worklist.py --box-audit d778be9d --live-owed`.
+1. Read the ci:quick log; route each red gate to the writer that caused it (or a fresh lease writer), rerun once, push when the receipt is green (#8a2c666b).
+2. After entries land, mark review findings with landed shas: 127fe2cf.1-.3 (entry 2454), 549ff63d.1-.2 (2448), 8ecf69e4.1-.3 (2449), e6a46e4b.1 (2419), 2dce1991.1-.6 (2421), df3b9c84.1-.3 (2422), 021f1403/92c45c03/da3ef980/c6385092 (2432), 59259a3c.1 (2442), fb238a4d.1-.2 (2441).
+3. Acme bench redeploy via `enterprise add` resume after 2441 lands, then bench proof with --protected-stop-asked ASKED:2026-12-16T08:40Z (#dfead9a8, hold #a39cd3a3).
+4. Split-key follow-ups for a fresh writer (#9ff2a369); land-tool stale-dist defect (#3e725ccf).
 
 ## Big pieces
-- Production release deadlock (#55dfdeff), waits on side-session lease 1566 (item b5a9f224).
-- Push backlog (#8a2c666b): nothing pushed for ~450 h.
-- Lane budget needs an 8th pytest leg (#69cc0dcb), also waits on lease 1566.
+- Production release deadlocked on account migration 0218 (#55dfdeff); fix brief ready, waits on side-session lease d778be9d-1566 (item b5a9f224).
+- Lane budget needs an 8th pytest leg (#69cc0dcb), also waits on 1566.
+- Lease d778be9d-1635 is held never (operator veto 2026-12-14); entry 2452 is harmless (queue defers held leases).
 - Cyber side session: tmux 1:cyber, lease d778be9d-1566 (never touch).
+
+## Owed ticks
+`worklist.py --box-audit d778be9d --live-owed` lists the boxes whose code landed and whose live half or tick is owed.
