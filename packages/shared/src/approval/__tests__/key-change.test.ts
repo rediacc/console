@@ -55,6 +55,18 @@ describe('key-change steps carry their targets readable', () => {
     });
     const extra = { ...hashed, params: { storeId: { $plain: 's-a' }, secret: { $plain: 'x' } } };
     expect(plainValueSlots(extra)).toEqual([{ where: 'params', key: 'secret' }]);
+    expect(keyChangeTargetMismatch(extra, 'vault rotate-key begin', { storeId: 's-a' })).toEqual({
+      slot: 'secret',
+      why: 'plain',
+    });
+    const extraPositional = {
+      ...hashed,
+      params: { storeId: { $plain: 's-a' } },
+      positionals: { ref: { $plain: 'x' } },
+    };
+    expect(
+      keyChangeTargetMismatch(extraPositional, 'vault rotate-key begin', { storeId: 's-a' })
+    ).toEqual({ slot: 'ref', why: 'plain' });
   });
 
   it('the header value is base64url JSON of the step', async () => {

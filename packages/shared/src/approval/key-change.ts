@@ -18,6 +18,7 @@ import {
   isHashedStepValue,
   isPlainStepValue,
   PLAIN_VALUE_KEY,
+  plainTaggedSlots,
   type SlotReadable,
   type StepKey,
 } from '../advisory/step-digest.js';
@@ -81,14 +82,15 @@ export function stepHeaderValue(step: DigestStep): string {
 
 /**
  * Why a wire step does not describe the change in hand, or null when it does: each target slot must arrive as a
- * tagged plain value equal to the request's own field. A hashed or absent target, or one naming another value,
- * answers the slot it failed on, so a receipt for one change is never paired with another.
+ * tagged plain value equal to the request's own field, and no other slot may hold a plain value. A hashed or
+ * absent target, one naming another value, or a stray plain slot answers the slot it failed on, so a receipt for
+ * one change is never paired with another.
  */
 export function keyChangeTargetMismatch(
   step: DigestStep,
   pathKey: KeyChangePath,
   change: Readonly<Record<string, string>>
-): { slot: string; why: 'hashed' | 'absent' | 'differs' } | null {
+): { slot: string; why: 'hashed' | 'absent' | 'differs' | 'plain' } | null {
   if (step.pathKey !== pathKey) return { slot: 'pathKey', why: 'differs' };
   for (const slot of KEY_CHANGE_TARGETS[pathKey] as readonly string[]) {
     const value = step.params?.[slot];
@@ -96,5 +98,9 @@ export function keyChangeTargetMismatch(
     if (!isPlainStepValue(value)) return { slot, why: 'absent' };
     if (value[PLAIN_VALUE_KEY] !== (change[slot] ?? '')) return { slot, why: 'differs' };
   }
+  // A plain value outside the targets would travel readable where the module contract allows only a hash.
+  const readable = keyChangeSlotReadable(pathKey);
+  const stray = plainTaggedSlots(step).find(({ where, key }) => !readable(where, key));
+  if (stray) return { slot: stray.key, why: 'plain' };
   return null;
 }
