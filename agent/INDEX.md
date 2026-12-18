@@ -506,7 +506,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-ciquick-gate-contract.md` | approved | 83 | 1 | 17 | 23138 |
 | `agent/plans/PLAN-ciquick-green-then-batch.md` | approved | 35 | 0 | 7 | 7950 |
 | `agent/plans/PLAN-citation-fragility.md` | compacted | 49 | 0 | 6 | 5260 |
-| `agent/plans/PLAN-cli-approval-tap.md` | approved | 149 | 8 | 11 | 35583 |
+| `agent/plans/PLAN-cli-approval-tap.md` | approved | 150 | 7 | 12 | 35779 |
 | `agent/plans/PLAN-cli-em-dash-lint-gate.md` | compacted | 57 | 0 | 0 | 4340 |
 | `agent/plans/PLAN-cli-vocabulary.md` | approved | 68 | 1 | 16 | 11923 |
 | `agent/plans/PLAN-cloud-inventory.md` | approved | 170 | 11 | 19 | 47600 |

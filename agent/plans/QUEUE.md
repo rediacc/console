@@ -425,8 +425,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 28 of 207.
-- Boxes done: 2634 of 3464 (76%).
-- Boxes open: 830.
+- Boxes done: 2635 of 3464 (76%).
+- Boxes open: 829.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -634,7 +634,7 @@ Promoted, from the plan files:
 | 202 | PLAN-route-selftests-through-controls-lib.md | 1/5 | 4 open |
 | 203 | PLAN-dora-incident-reporting.md | 8/32 | 24 open |
 | 204 | PLAN-post-quantum.md | 2/28 | 26 open |
-| 205 | PLAN-cli-approval-tap.md | 11/19 | 8 open |
+| 205 | PLAN-cli-approval-tap.md | 12/19 | 7 open |
 | 206 | PLAN-free-tier-org-binding.md | 0/7 | 7 open |
 | 207 | PLAN-account-deadline-jobs.md | 0/3 | 3 open |
 <!-- queue:progress:end -->
