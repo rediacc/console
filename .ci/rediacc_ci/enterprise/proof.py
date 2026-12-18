@@ -320,6 +320,8 @@ class Proof:
     hidden: list[str] = dataclasses.field(default_factory=list)
     # The operator answer (`ASKED:<YYYY-MM-DDTHH:MM>Z`) that admits stopping a protected bench signer, or "" (`asked_refusal`).
     asked: str = ""
+    # Seconds a live step took, keyed by what it measured (`_region_loss_bench_placed`: per cut, detect and restore); kept in the result record beside the claims.
+    timings: dict[str, float] = dataclasses.field(default_factory=dict)
 
     def hide(self, *words: str) -> None:
         """Mask each word (case-insensitively) in every claim and detail recorded from now on."""
@@ -697,6 +699,25 @@ def _restore_uncalled_region(lab: Lab, p: Proof, region: str) -> bool:
     )
 
 
+def _timed_settle(probe: Callable[[], Answer], since: float) -> tuple[Answer, float | None]:
+    """`settle` the cut company's renewal until it names the signer unavailable; returns the last answer and the seconds from `since` to the first such answer (None when none came)."""
+    first: list[float] = []
+
+    def timed() -> Answer:
+        answer = probe()
+        if not first and _names_unavailable(answer):
+            first.append(clock())
+        return answer
+
+    answer = settle(timed, _names_unavailable)
+    return answer, (first[0] - since if first else None)
+
+
+def _record_time(p: Proof, key: str, claim: str, seconds: float) -> None:
+    p.timings[key] = seconds
+    p.check(f"{claim} in {seconds:.1f} s", ok=True)
+
+
 def _region_loss_bench(lab: Lab, p: Proof) -> None:
     """The bench form of V2. Bench places companies in eu only, so a us company cannot exist; the property is proven at the signer, in both directions, with one eu company.
 
@@ -803,6 +824,8 @@ def _region_loss_bench_placed(lab: Lab, p: Proof, regions: Sequence[str]) -> Non
                 functools.partial(lab.cut_region, cut, **_asked_kw(p)),
             ):
                 return
+            cut_at = clock()
+            answer, detect_s = _timed_settle(functools.partial(lab.renew, callers[cut]), cut_at)
             for region in survivors:
                 p.admitted(
                     f"{region} company issues with {cut} cut",
@@ -811,17 +834,21 @@ def _region_loss_bench_placed(lab: Lab, p: Proof, regions: Sequence[str]) -> Non
                 p.admitted(f"{region} company renews with {cut} cut", lab.renew(callers[region]))
             p.refused(
                 f"{cut} company gets the named error",
-                settle(functools.partial(lab.renew, callers[cut]), _names_unavailable),
+                answer,
                 naming=SIGNER_UNAVAILABLE,
                 waited=SETTLE_S,
             )
+            if detect_s is not None:
+                _record_time(p, f"{cut}.detect", f"{cut} cut detected", detect_s)
             p.check(
                 f"{cut} company's current licence works with {cut} cut",
                 ok=lab.current_licence_works(callers[cut]),
                 detail="current licence refused",
             )
         finally:
-            _restore(lab, p, signers[cut], callers[cut], region=cut)
+            restore_at = clock()
+            if _restore(lab, p, signers[cut], callers[cut], region=cut):
+                _record_time(p, f"{cut}.restore", f"{cut} restored", clock() - restore_at)
 
 
 def verb_region_loss(lab: Lab, p: Proof, *, bench: bool) -> None:
@@ -1446,4 +1473,7 @@ def _run_bound(args: argparse.Namespace, lab: Lab | None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1:]))
+    # Run as `-m`, this module is `__main__` and the lab and deploy modules import `rediacc_ci.enterprise.proof` as a second module, so their `LabError` is not this one's and `LAB_ERRORS` would miss it. One module object serves the run: call the imported `main`.
+    from rediacc_ci.enterprise.proof import main as _main
+
+    raise SystemExit(_main(sys.argv[1:]))
