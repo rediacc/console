@@ -9697,7 +9697,7 @@
         "title": "Fragen?"
       },
       "hero": {
-        "effectiveDate": "Gültig ab: 16. Januar 2027",
+        "effectiveDate": "Gültig ab: 17. Januar 2027",
         "title": "Nutzungsbedingungen"
       },
       "meta": {
@@ -9787,6 +9787,11 @@
             "jedes Skript, jede CI-Pipeline, jeden KI-Agenten und jede sonstige Automatisierung, die die CLI ausführt oder mit Ihren Zugangsdaten oder auf Ihren Maschinen die Plattform aufruft, und für alles, was sie tut",
             "Annahmen durch Automatisierung: Wird <code>--accept-terms</code> oder <code>RDC_ACCEPT_TERMS=1</code> verwendet, binden diese Bedingungen jeden, der diese Automatisierung ausführt, und die Person oder Organisation, die sie eingerichtet hat, gilt als diejenige, die sie angenommen hat",
             "die Einhaltung der Lizenzen aller Software von Drittanbietern, die auf Ihrer Infrastruktur bereitgestellt wird"
+          ],
+          "content2": [
+            "Eine <strong>\"Wartungsrichtlinie\"</strong> ist eine Regel, die eine Administratorin oder ein Administrator Ihrer Organisation unterzeichnet hat und nach der der Renet-Agent Image-Updates auf die in der Regel genannten Repositories anwendet, innerhalb des festgelegten Zeitfensters und der festgelegten maximalen Pause, ohne dass eine Person jeden Lauf freigibt. Sofern Ihr Tarif sie enthält, ist eine Wartungsrichtlinie so lange aus, bis Sie eine erstellen, und Sie können sie jederzeit pausieren, ändern oder widerrufen sowie einen einzelnen Lauf verschieben. Ein Schritt, den die Dienste als geeignet zum Löschen von Daten einstufen, wird nie von einer Wartungsrichtlinie abgedeckt und wartet stets auf die Freigabe durch eine Person. Wartungsrichtlinien werden Kunden angeboten, die im Rahmen einer gewerblichen, geschäftlichen oder beruflichen Tätigkeit handeln, und mit dem Erstellen einer solchen Richtlinie bestätigen Sie, dass Sie in dieser Eigenschaft handeln.",
+            "Eine Wartungsrichtlinie ist Automatisierung, die Sie nach diesem Abschnitt 12 einrichten und die, soweit der Auftragsverarbeitungsvertrag gilt, Ihre dokumentierte Weisung an Rediacc darstellt. Sie entscheiden, was sie abdeckt und wann sie läuft, und Sie sind für diese Entscheidungen und für die Images von Drittanbietern verantwortlich, die sie anwendet (Abschnitt 16). Die Verantwortung von Rediacc für die On-Premise-Software, die sie ausführt, richtet sich nach den Abschnitten 18 und 19.",
+            "Bevor ein Lauf unter einer Wartungsrichtlinie ein Repository verändert, probt der Renet-Agent das Update an einer Kopie des Repositorys und legt einen Wiederherstellungspunkt an. Besteht der Lauf seine Prüfungen nicht, bevor das Repository wieder geöffnet wird, setzt der Renet-Agent das Repository auf diesen Wiederherstellungspunkt zurück. Ist das Repository bereits wieder geöffnet, ist die Rückkehr zum Wiederherstellungspunkt die Entscheidung einer Person, weil dabei verworfen wird, was nach diesem Punkt geschrieben wurde. Ein Wiederherstellungspunkt macht Auswirkungen außerhalb des Repositorys nicht rückgängig, etwa versendete Nachrichten oder Aufrufe anderer Systeme, und ein Update, das seine Prüfungen besteht, kann trotzdem fehlerhaft sein. Die Dokumentation beschreibt diese Mechanismen. Weder die Dokumentation noch diese Bedingungen versprechen, dass ein Update oder eine Rückkehr zu einem Wiederherstellungspunkt verlustfrei erfolgt, und Abschnitt 18 gilt."
           ]
         },
         "definitions": {
@@ -9868,11 +9873,12 @@
         },
         "freeAndBeta": {
           "id": "free-and-beta",
-          "title": "10. Free-Lizenz, kostenlose Tarife und experimentelle Funktionen",
+          "title": "10. Free-Lizenz, kostenlose Tarife, experimentelle Funktionen und Early Access",
           "content": [
             "Die Kostenlose Lizenz, der Gratis-Tarif, Testphasen und alle Funktionen, die als „experimentell“, „Beta“ oder „Vorschau“ gekennzeichnet sind (zusammen „Kostenlose Dienste“), werden zur Evaluierung sowie zur persönlichen oder internen Nutzung bereitgestellt. Kostenlose Dienste können unvollständig, instabil oder eingeschränkt sein und sich nach Maßgabe dieses Abschnitts ändern.",
             "KOSTENLOSE DIENSTE WERDEN „WIE BESEHEN“ („AS IS“) BEREITGESTELLT, OHNE GEWÄHRLEISTUNG JEGLICHER ART UND OHNE JEDE SERVICEZUSAGE. Vorbehaltlich des folgenden Absatzes kann Rediacc jeden Kostenlosen Dienst jederzeit ändern, einschränken oder einstellen.",
-            "Sind Sie Verbraucher, ändert Rediacc einen Kostenlosen Dienst oder ein kostenloses Professional-Abonnement nach Abschnitt 6.6 nur aus einem triftigen Grund, etwa aus Sicherheitsgründen, aufgrund gesetzlicher Vorgaben oder wegen einer Änderung der Dienste, ohne Kosten für Sie und mit vorheriger Information. Beeinträchtigt die Änderung Ihren Zugang zum Dienst oder dessen Nutzung mehr als nur unerheblich, informiert Rediacc Sie mindestens dreißig (30) Tage vor ihrem Wirksamwerden per E-Mail, und Sie können den Vertrag innerhalb von dreißig (30) Tagen nach dieser Mitteilung oder nach der Änderung, je nachdem, was später eintritt, kostenlos beenden."
+            "Sind Sie Verbraucher, ändert Rediacc einen Kostenlosen Dienst oder ein kostenloses Professional-Abonnement nach Abschnitt 6.6 nur aus einem triftigen Grund, etwa aus Sicherheitsgründen, aufgrund gesetzlicher Vorgaben oder wegen einer Änderung der Dienste, ohne Kosten für Sie und mit vorheriger Information. Beeinträchtigt die Änderung Ihren Zugang zum Dienst oder dessen Nutzung mehr als nur unerheblich, informiert Rediacc Sie mindestens dreißig (30) Tage vor ihrem Wirksamwerden per E-Mail, und Sie können den Vertrag innerhalb von dreißig (30) Tagen nach dieser Mitteilung oder nach der Änderung, je nachdem, was später eintritt, kostenlos beenden.",
+            "Eine <strong>\"Early-Access-Funktion\"</strong> ist eine Funktion eines kostenpflichtigen Abonnements, die Rediacc vor ihrer allgemeinen Veröffentlichung einem Kunden anbietet, der dafür einen Early-Access-Nachtrag unterzeichnet hat. Eine Early-Access-Funktion ist kein Kostenloser Dienst: Diese Bedingungen, einschließlich Abschnitt 19, gelten für sie ebenso wie für das übrige kostenpflichtige Abonnement. Der Nachtrag benennt die Funktion, legt fest, wie der Kunde ihre Nutzung beendet, was er jederzeit tun kann, und hält eine dafür vereinbarte Laufzeit fest; widerspricht der Nachtrag diesen Bedingungen, geht er für diese Funktion vor. Rediacc kann eine Early-Access-Funktion vor ihrer allgemeinen Veröffentlichung mit einer Frist von mindestens vierzehn (14) Tagen ändern oder zurückziehen, oder sofort, wenn Sicherheit oder Recht es verlangen. Die Service-Level-Vereinbarung gilt für eine Early-Access-Funktion nicht, sofern der Nachtrag nichts anderes bestimmt."
           ]
         },
         "general": {
@@ -9902,7 +9908,7 @@
           "subsections": {
             "byCustomer": {
               "content": [
-                "Sie stellen Rediacc und seine Lizenzgeber, Führungskräfte, Direktoren, Mitarbeitenden und Vertreter von allen Ansprüchen Dritter sowie den daraus entstehenden Schäden, Verlusten und Aufwendungen (einschließlich angemessener Rechtsverfolgungskosten) frei, verteidigen sie und halten sie schadlos, soweit diese beruhen auf: (a) Ihren Kundendaten oder den auf Ihren Maschinen bereitgestellten Inhalten und Anwendungen; (b) Ihrer Nutzung der Dienste unter Verstoß gegen diese Bedingungen oder die Richtlinie zur akzeptablen Nutzung; (c) Automatisierung, die mit Ihren Zugangsdaten oder auf Ihren Maschinen ausgeführt wird; oder (d) Ihrem Verstoß gegen Gesetze oder Rechte Dritter. Dieser Abschnitt gilt nicht für Verbraucher, soweit das Recht ihres Wohnsitzlandes dies nicht zulässt."
+                "Sie stellen Rediacc und seine Lizenzgeber, Führungskräfte, Direktoren, Mitarbeitenden und Vertreter von allen Ansprüchen Dritter sowie den daraus entstehenden Schäden, Verlusten und Aufwendungen (einschließlich angemessener Rechtsverfolgungskosten) frei, verteidigen sie und halten sie schadlos, soweit diese beruhen auf: (a) Ihren Kundendaten oder den auf Ihren Maschinen bereitgestellten Inhalten und Anwendungen; (b) Ihrer Nutzung der Dienste unter Verstoß gegen diese Bedingungen oder die Richtlinie zur akzeptablen Nutzung; (c) Automatisierung, die mit Ihren Zugangsdaten oder auf Ihren Maschinen ausgeführt wird, einschließlich einer Wartungsrichtlinie; oder (d) Ihrem Verstoß gegen Gesetze oder Rechte Dritter. Dieser Abschnitt gilt nicht für Verbraucher, soweit das Recht ihres Wohnsitzlandes dies nicht zulässt."
               ],
               "title": "20.1 Durch Sie"
             },
@@ -9927,11 +9933,46 @@
           "title": "15. Geistiges Eigentum und Feedback"
         },
         "limitationOfLiability": {
-          "content": [
-            "SOWEIT GESETZLICH ZULÄSSIG, HAFTEN REDIACC, SEINE LIZENZGEBER, VERBUNDENEN UNTERNEHMEN, FÜHRUNGSKRÄFTE, DIREKTOREN, MITARBEITENDEN ODER VERTRETER IN KEINEM FALL FÜR MITTELBARE, ZUFÄLLIGE, BESONDERE, FOLGE- ODER STRAFSCHÄDEN ODER FÜR ENTGANGENEN GEWINN, UMSATZEINBUSSEN, DATEN-, NUTZUNGS- ODER IMAGEVERLUSTE, DIE SICH AUS ODER IM ZUSAMMENHANG MIT DIESEN BEDINGUNGEN ODER DEN DIENSTEN ERGEBEN, UNABHÄNGIG VON DER HAFTUNGSTHEORIE UND SELBST WENN AUF DIE MÖGLICHKEIT SOLCHER SCHÄDEN HINGEWIESEN WURDE.",
-            "DIE BESCHRÄNKUNGEN IN DEN ABSCHNITTEN 18 UND 19 GELTEN NICHT FÜR: (A) HAFTUNG FÜR TOD ODER KÖRPERVERLETZUNG DURCH FAHRLÄSSIGKEIT; (B) BETRUG ODER ARGLISTIGE TÄUSCHUNG; (C) VORSATZ ODER GROBE FAHRLÄSSIGKEIT; ODER (D) JEDE ANDERE HAFTUNG, DIE NACH ANWENDBAREM RECHT NICHT AUSGESCHLOSSEN ODER BESCHRÄNKT WERDEN KANN."
-          ],
           "id": "limitation-of-liability",
+          "subsections": {
+            "excludedDamages": {
+              "title": "19.1 Ausgeschlossene Schäden",
+              "content": [
+                "SOWEIT GESETZLICH ZULÄSSIG, HAFTEN REDIACC, SEINE LIZENZGEBER, VERBUNDENEN UNTERNEHMEN, FÜHRUNGSKRÄFTE, DIREKTOREN, MITARBEITENDEN ODER VERTRETER IN KEINEM FALL FÜR MITTELBARE, ZUFÄLLIGE, BESONDERE, FOLGE- ODER STRAFSCHÄDEN ODER FÜR ENTGANGENEN GEWINN, UMSATZEINBUSSEN, NUTZUNGS- ODER IMAGEVERLUSTE, DIE SICH AUS ODER IM ZUSAMMENHANG MIT DIESEN BEDINGUNGEN ODER DEN DIENSTEN ERGEBEN, UNABHÄNGIG VON DER HAFTUNGSTHEORIE UND SELBST WENN AUF DIE MÖGLICHKEIT SOLCHER SCHÄDEN HINGEWIESEN WURDE. DER VERLUST ODER DIE BESCHÄDIGUNG VON DATEN RICHTET SICH NACH ABSCHNITT 19.2 UND NICHT NACH DIESEM ABSCHNITT 19.1."
+              ]
+            },
+            "lossOfData": {
+              "title": "19.2 Verlust von Daten",
+              "content": [
+                "SOFERN REDIACC FÜR DEN VERLUST ODER DIE BESCHÄDIGUNG VON KUNDENDATEN ODER KONTODATEN HAFTET, IST SEINE HAFTUNG AUF DIE ANGEMESSENEN UND BELEGTEN KOSTEN DER WIEDERHERSTELLUNG DIESER DATEN BEGRENZT, HÖCHSTENS AUF DIE KOSTEN, DIE IHRE WIEDERHERSTELLUNG VERURSACHT HÄTTE, WÄREN DIE IN ABSCHNITT 13 BESCHRIEBENEN SICHERUNGEN VORGEHALTEN WORDEN. DIESE KOSTEN WERDEN AUF DIE GRENZE IN ABSCHNITT 19.3 ANGERECHNET ODER, WENN ABSCHNITT 19.4 GILT, AUF DIE GRENZE IN ABSCHNITT 19.4."
+              ]
+            },
+            "limit": {
+              "title": "19.3 Haftungsgrenze",
+              "content": [
+                "SOWEIT GESETZLICH ZULÄSSIG, ÜBERSTEIGT DIE GESAMTE KUMULIERTE HAFTUNG VON REDIACC FÜR ALLE ANSPRÜCHE, DIE SICH AUS DIESEN BEDINGUNGEN ODER DEN DIENSTEN ERGEBEN ODER DAMIT ZUSAMMENHÄNGEN, NICHT DEN HÖHEREN DER FOLGENDEN BETRÄGE: (A) DIE GEBÜHREN, DIE FÜR IHR ABONNEMENT AN REDIACC ODER AN EINEN AUTORISIERTEN PARTNER IN DEN ZWÖLF (12) MONATEN VOR DEM EREIGNIS, AUS DEM DER ANSPRUCH ENTSTEHT, GEZAHLT WURDEN ODER ZU ZAHLEN WAREN; UND (B) EINTAUSEND US-DOLLAR (USD 1,000). WURDEN FÜR DIESEN ZEITRAUM KEINE GEBÜHREN GEZAHLT UND WAREN KEINE ZU ZAHLEN, BETRÄGT DIE GRENZE EINHUNDERT US-DOLLAR (USD 100)."
+              ]
+            },
+            "higherLimit": {
+              "title": "19.4 Höhere Grenze bei Verstößen gegen den Datenschutz und die Sicherheit",
+              "content": [
+                "FÜR ANSPRÜCHE AUS EINEM VERSTOSS VON REDIACC GEGEN SEINE PFLICHTEN AUS DEM AUFTRAGSVERARBEITUNGSVERTRAG ODER AUS DEM DATENSCHUTZRECHT ODER AUS EINER VON REDIACC VERURSACHTEN VERLETZUNG DER SICHERHEIT DER PLATTFORM, DIE ZU UNBEFUGTEM ZUGRIFF AUF DATEN ODER ZU DEREN OFFENLEGUNG GEFÜHRT HAT, DIE REDIACC FÜR SIE VORHÄLT, BETRÄGT DIE GRENZE DAS DREIFACHE (3-FACHE) DES BETRAGS, DEN ABSCHNITT 19.3 FESTLEGT. DIE GRENZEN IN DEN ABSCHNITTEN 19.3 UND 19.4 WERDEN NICHT ADDIERT: DIE GESAMTE KUMULIERTE HAFTUNG VON REDIACC FÜR ALLE ANSPRÜCHE ÜBERSTEIGT NIE DEN BETRAG, DEN DIESER ABSCHNITT 19.4 FESTLEGT."
+              ]
+            },
+            "exceptions": {
+              "title": "19.5 Haftung, die nicht beschränkt wird",
+              "content": [
+                "DIE BESCHRÄNKUNGEN IN DEN ABSCHNITTEN 18 UND 19 GELTEN NICHT FÜR: (A) HAFTUNG FÜR TOD ODER KÖRPERVERLETZUNG DURCH FAHRLÄSSIGKEIT; (B) BETRUG ODER ARGLISTIGE TÄUSCHUNG; (C) VORSATZ ODER GROBE FAHRLÄSSIGKEIT; (D) HAFTUNG NACH PRODUKTHAFTUNGSRECHT, DIE VERTRAGLICH NICHT AUSGESCHLOSSEN ODER BESCHRÄNKT WERDEN KANN; ODER (E) JEDE ANDERE HAFTUNG, DIE NACH ANWENDBAREM RECHT NICHT AUSGESCHLOSSEN ODER BESCHRÄNKT WERDEN KANN."
+              ]
+            },
+            "application": {
+              "title": "19.6 Wie diese Grenzen gelten",
+              "content": [
+                "Die Preise der Dienste berücksichtigen die Grenzen in diesem Abschnitt 19. Für ein Enterprise-Abonnement tritt der Betrag, den die Enterprise-Softwarelizenz oder das Bestellformular als Haftungsgrenze festlegt, an die Stelle des Betrags in Abschnitt 19.3, und Abschnitt 19.4 gilt für diesen Betrag, sofern das Bestellformular nichts anderes bestimmt.",
+                "Sind Sie Verbraucher, gelten die Abschnitte 19.1 bis 19.4 nur, soweit das zwingende Recht Ihres Wohnsitzlandes es zulässt, und Ihnen verbleiben alle Rechte, die dieses Recht Ihnen einräumt und die vertraglich nicht beschränkt werden können."
+              ]
+            }
+          },
           "title": "19. Haftungsbeschränkung"
         },
         "parties": {
@@ -10083,7 +10124,9 @@
         },
         "thirdPartyComponents": {
           "content": [
-            "Die On-Premise-Software enthält oder installiert Open-Source-Komponenten von Drittanbietern, etwa Docker, Container-Laufzeiten und Werkzeuge zur Speichersynchronisierung. Für diese Komponenten gelten ihre eigenen Lizenzen, die <code>rdc legal credits --licenses</code> auflistet, und sie werden von Rediacc „WIE BESEHEN“ („AS IS“) und ohne Gewährleistung bereitgestellt. Rediacc ist nicht verantwortlich für Dienste Dritter, die Sie mit den Diensten verbinden."
+            "Die On-Premise-Software enthält oder installiert Open-Source-Komponenten von Drittanbietern, etwa Docker, Container-Laufzeiten und Werkzeuge zur Speichersynchronisierung. Für diese Komponenten gelten ihre eigenen Lizenzen, die <code>rdc legal credits --licenses</code> auflistet, und sie werden von Rediacc „WIE BESEHEN“ („AS IS“) und ohne Gewährleistung bereitgestellt. Rediacc ist nicht verantwortlich für Dienste Dritter, die Sie mit den Diensten verbinden.",
+            "Container-Images und andere Software, die Sie in einem Repository bereitstellen, einschließlich der Images, die eine Wartungsrichtlinie anwendet, werden von Dritten oder von Ihnen veröffentlicht. Rediacc veröffentlicht, prüft oder gewährleistet sie nicht, und ihre Herausgeber handeln nicht für Rediacc.",
+            "Die On-Premise-KI-Funktion der On-Premise-Software enthält, sofern Sie sie installieren, NVIDIA-CUDA-Laufzeitbibliotheken, die nicht Open Source sind. Die NVIDIA Corporation lizenziert sie unter der NVIDIA Deep Learning Container License, die als <code>/NGC-DL-CONTAINER-LICENSE</code> im Container-Image verbleibt. Sie dürfen diese Bibliotheken nur als Teil der On-Premise-Software, nur auf Systemen mit NVIDIA-GPUs und nicht als eigenständiges Produkt verwenden. Sie dürfen sie nicht gesondert weiterverbreiten, verändern, dekompilieren oder zurückentwickeln und die Hinweise von NVIDIA oder deren Lizenzdatei weder entfernen noch ändern. NVIDIA und seine Lizenzgeber behalten alle Rechte an diesen Bibliotheken und stellen sie „WIE BESEHEN“ („AS IS“) bereit, ohne Gewährleistung und, soweit das Recht es zulässt, ohne Haftung Ihnen gegenüber. Ihre Nutzung unterliegt diesen Bedingungen, die so zu verstehen sind, dass sie NVIDIA mindestens in dem Umfang schützen, den die NVIDIA-Lizenz verlangt; ist diese Lizenz für diese Bibliotheken strenger als diese Bedingungen, geht sie vor. NVIDIA empfiehlt die Dienste nicht."
           ],
           "id": "third-party-components",
           "title": "16. Komponenten von Drittanbietern"
@@ -12268,9 +12311,9 @@
         "reported": "Nur gemeldet, nichts geändert",
         "scope": "Stellt zwei Fragen vor der Kopie",
         "scopeOnly": "Fragt, was eine Freigabe abdeckt",
-        "click": "Ein Klick startet die Testkopie",
+        "copyRuns": "Die Testkopie startet von selbst",
         "dataLoss": "Fragt erneut nach, bevor Daten verloren gehen",
-        "signsPlan": "Ein Passkey gibt den ganzen Plan frei",
+        "signsEach": "Jede Live-Änderung braucht einen Passkey",
         "promotedCopy": "Die korrigierte Version ist jetzt live",
         "skipped": "Mit Begründung übersprungen, nichts geändert",
         "saved": "Erst die gesicherte Kopie, dann Ihr Passkey",
@@ -12299,6 +12342,8 @@
         "dataLoss": "Fragt erneut nach, bevor Änderungen verloren gehen",
         "waiting": "Wartet auf Ihren Passkey",
         "signs": "Der Passkey signiert genau einen Befehl",
+        "waitingClick": "Wartet auf Ihre Freigabe",
+        "clicks": "Ein Klick gibt das Löschen frei",
         "updated": "Die Live-Website läuft mit den aktualisierten Paketen",
         "swapped": "Die getestete Kopie ist jetzt live",
         "deleted": "Kopie gelöscht, Live-Website unverändert",

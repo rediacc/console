@@ -9693,7 +9693,7 @@
         "title": "Tem dúvidas?"
       },
       "hero": {
-        "effectiveDate": "Data de entrada em vigor: 16 de janeiro de 2027",
+        "effectiveDate": "Data de entrada em vigor: 17 de janeiro de 2027",
         "title": "Termos de Serviço"
       },
       "meta": {
@@ -9776,6 +9776,11 @@
         },
         "customerResponsibilities": {
           "content": ["É o único responsável por:"],
+          "content2": [
+            "Uma <strong>\"Política de Manutenção\"</strong> é uma regra, assinada por um administrador da sua organização, ao abrigo da qual o Agente Renet aplica atualizações de imagens aos Repositórios que a regra indica, dentro da janela horária e da pausa máxima que a regra define, sem que uma pessoa aprove cada execução. Quando o seu plano a inclui, uma Política de Manutenção está desativada até que a crie, e pode pô-la em pausa, alterá-la ou revogá-la a qualquer momento e adiar uma execução isolada. Um passo que os Serviços classificam como capaz de eliminar dados nunca é abrangido por uma Política de Manutenção e aguarda sempre a aprovação de uma pessoa. As Políticas de Manutenção são oferecidas a Clientes que atuam no âmbito de uma atividade comercial, empresarial ou profissional, e ao criar uma confirma que atua nessa qualidade.",
+            "Uma Política de Manutenção é um automatismo que o Cliente configura ao abrigo desta Secção 12 e, quando o Acordo de Tratamento de Dados se aplica, a sua instrução documentada à Rediacc. Cabe-lhe decidir o que ela abrange e quando é executada, e é responsável por essas escolhas e pelas imagens de terceiros que ela aplica (Secção 16). A responsabilidade da Rediacc pelo Software Local que a executa é a prevista nas Secções 18 e 19.",
+            "Antes de uma execução ao abrigo de uma Política de Manutenção alterar um Repositório, o Agente Renet ensaia a atualização numa cópia do Repositório e regista um ponto de recuperação. Se a execução falhar as suas verificações antes de o Repositório voltar a abrir, o Agente Renet repõe o Repositório nesse ponto de recuperação. Depois de o Repositório ter voltado a abrir, regressar ao ponto de recuperação é uma decisão de uma pessoa, porque descarta o que foi escrito depois desse ponto. Um ponto de recuperação não anula efeitos fora do Repositório, como mensagens enviadas ou chamadas feitas a outros sistemas, e uma atualização que passe as suas verificações pode, ainda assim, ser defeituosa. A Documentação descreve estes mecanismos. Nem a Documentação nem estes Termos prometem que uma atualização, ou um regresso a um ponto de recuperação, decorra sem perdas, e aplica-se a Secção 18."
+          ],
           "id": "customer-responsibilities",
           "items": [
             "a segurança, o funcionamento e a manutenção das suas Máquinas, incluindo o acesso SSH, as firewalls, as atualizações do sistema operativo e a segurança física",
@@ -9866,10 +9871,11 @@
           "content": [
             "A Licença Gratuita, o plano Gratuito, os períodos de teste e qualquer funcionalidade designada como «experimental», «beta» ou «pré-visualização» (em conjunto, «Serviços Gratuitos») são fornecidos para avaliação e utilização pessoal ou interna. Os Serviços Gratuitos podem ser incompletos, instáveis ou limitados, e podem ser alterados nos termos descritos nesta Secção.",
             "OS SERVIÇOS GRATUITOS SÃO FORNECIDOS «TAL COMO ESTÃO», SEM GARANTIA DE QUALQUER TIPO E SEM QUALQUER COMPROMISSO DE SERVIÇO. Sem prejuízo do parágrafo seguinte, a Rediacc pode modificar, limitar ou descontinuar qualquer Serviço Gratuito a qualquer momento.",
-            "Se for consumidor, a Rediacc só altera um Serviço Gratuito ou uma Subscrição Professional gratuita ao abrigo da Secção 6.6 por um motivo válido, como a segurança, uma exigência legal ou uma alteração dos Serviços, sem custos para si, e informa-o previamente da alteração. Quando a alteração afetar negativamente o seu acesso ao serviço ou a sua utilização de forma mais do que menor, a Rediacc informa-o por e-mail com pelo menos trinta (30) dias de antecedência e pode resolver o contrato sem custos no prazo de trinta (30) dias após essa informação ou após a alteração, consoante o que ocorrer mais tarde."
+            "Se for consumidor, a Rediacc só altera um Serviço Gratuito ou uma Subscrição Professional gratuita ao abrigo da Secção 6.6 por um motivo válido, como a segurança, uma exigência legal ou uma alteração dos Serviços, sem custos para si, e informa-o previamente da alteração. Quando a alteração afetar negativamente o seu acesso ao serviço ou a sua utilização de forma mais do que menor, a Rediacc informa-o por e-mail com pelo menos trinta (30) dias de antecedência e pode resolver o contrato sem custos no prazo de trinta (30) dias após essa informação ou após a alteração, consoante o que ocorrer mais tarde.",
+            "Uma <strong>\"Funcionalidade de Acesso Antecipado\"</strong> é uma funcionalidade de uma Subscrição paga que a Rediacc oferece antes da sua disponibilização geral a um Cliente que tenha assinado, para essa funcionalidade, uma adenda de acesso antecipado. Uma Funcionalidade de Acesso Antecipado não é um Serviço Gratuito: estes Termos, incluindo a Secção 19, aplicam-se-lhe tal como ao resto da Subscrição paga. A adenda identifica a funcionalidade, indica como o Cliente deixa de a utilizar, o que pode fazer a qualquer momento, e regista qualquer prazo acordado para ela; em caso de conflito entre a adenda e estes Termos, prevalece a adenda quanto a essa funcionalidade. A Rediacc pode alterar ou retirar uma Funcionalidade de Acesso Antecipado antes da sua disponibilização geral, com um pré-aviso de pelo menos catorze (14) dias, ou de imediato quando a segurança ou a lei o exijam. O Acordo de Nível de Serviço não abrange uma Funcionalidade de Acesso Antecipado, salvo se a adenda o indicar."
           ],
           "id": "free-and-beta",
-          "title": "10. Licença Gratuita, Planos Gratuitos e Funcionalidades Experimentais"
+          "title": "10. Licença Gratuita, Planos Gratuitos, Funcionalidades Experimentais e Acesso Antecipado"
         },
         "general": {
           "id": "general",
@@ -9898,7 +9904,7 @@
           "subsections": {
             "byCustomer": {
               "content": [
-                "O Cliente indemnizará, defenderá e isentará de responsabilidade a Rediacc e os seus licenciantes, administradores, dirigentes, colaboradores e representantes relativamente a qualquer reclamação de terceiros, bem como aos danos, perdas e despesas dela resultantes (incluindo honorários jurídicos razoáveis), decorrentes de: (a) os seus Dados do Cliente ou os conteúdos e as aplicações implementados nas suas Máquinas; (b) a sua utilização dos Serviços em violação destes Termos ou da Política de Utilização Aceitável; (c) automatismos executados com as suas credenciais ou nas suas Máquinas; ou (d) a sua violação de qualquer lei ou direito de terceiros. Esta secção não se aplica aos consumidores, quando a lei do seu país de residência o não permita."
+                "O Cliente indemnizará, defenderá e isentará de responsabilidade a Rediacc e os seus licenciantes, administradores, dirigentes, colaboradores e representantes relativamente a qualquer reclamação de terceiros, bem como aos danos, perdas e despesas dela resultantes (incluindo honorários jurídicos razoáveis), decorrentes de: (a) os seus Dados do Cliente ou os conteúdos e as aplicações implementados nas suas Máquinas; (b) a sua utilização dos Serviços em violação destes Termos ou da Política de Utilização Aceitável; (c) automatismos executados com as suas credenciais ou nas suas Máquinas, incluindo uma Política de Manutenção; ou (d) a sua violação de qualquer lei ou direito de terceiros. Esta secção não se aplica aos consumidores, quando a lei do seu país de residência o não permita."
               ],
               "title": "20.1 Pelo Cliente"
             },
@@ -9923,11 +9929,46 @@
           "title": "15. Propriedade Intelectual e Comentários"
         },
         "limitationOfLiability": {
-          "content": [
-            "NA MEDIDA MÁXIMA PERMITIDA PELA LEI APLICÁVEL, A REDIACC, OS SEUS LICENCIANTES, AFILIADAS, ADMINISTRADORES, DIRIGENTES, COLABORADORES OU REPRESENTANTES NÃO SERÃO, EM CASO ALGUM, RESPONSÁVEIS POR QUAISQUER DANOS INDIRETOS, INCIDENTAIS, ESPECIAIS, EMERGENTES OU PUNITIVOS, NEM POR QUALQUER PERDA DE LUCROS, RECEITAS, DADOS, UTILIZAÇÃO OU BOA REPUTAÇÃO, DECORRENTES OU RELACIONADOS COM ESTES TERMOS OU COM OS SERVIÇOS, QUALQUER QUE SEJA A TEORIA DE RESPONSABILIDADE E MESMO QUE AVISADOS DA POSSIBILIDADE DESSES DANOS.",
-            "AS LIMITAÇÕES DAS SECÇÕES 18 E 19 NÃO SE APLICAM A: (A) RESPONSABILIDADE POR MORTE OU LESÕES CORPORAIS CAUSADAS POR NEGLIGÊNCIA; (B) FRAUDE OU DECLARAÇÃO FRAUDULENTA; (C) DOLO OU NEGLIGÊNCIA GROSSEIRA; OU (D) QUALQUER OUTRA RESPONSABILIDADE QUE NÃO POSSA SER EXCLUÍDA OU LIMITADA AO ABRIGO DA LEI APLICÁVEL."
-          ],
           "id": "limitation-of-liability",
+          "subsections": {
+            "excludedDamages": {
+              "content": [
+                "NA MEDIDA MÁXIMA PERMITIDA PELA LEI APLICÁVEL, A REDIACC, OS SEUS LICENCIANTES, AFILIADAS, ADMINISTRADORES, DIRIGENTES, COLABORADORES OU REPRESENTANTES NÃO SERÃO, EM CASO ALGUM, RESPONSÁVEIS POR QUAISQUER DANOS INDIRETOS, INCIDENTAIS, ESPECIAIS, EMERGENTES OU PUNITIVOS, NEM POR QUALQUER PERDA DE LUCROS, RECEITAS, UTILIZAÇÃO OU BOA REPUTAÇÃO, DECORRENTES OU RELACIONADOS COM ESTES TERMOS OU COM OS SERVIÇOS, QUALQUER QUE SEJA A TEORIA DE RESPONSABILIDADE E MESMO QUE AVISADOS DA POSSIBILIDADE DESSES DANOS. A PERDA OU O DANO DE DADOS REGE-SE PELA SECÇÃO 19.2 E NÃO PELA PRESENTE SECÇÃO 19.1."
+              ],
+              "title": "19.1 Danos Excluídos"
+            },
+            "lossOfData": {
+              "content": [
+                "QUANDO A REDIACC SEJA RESPONSÁVEL PELA PERDA OU PELO DANO DE DADOS DO CLIENTE OU DE DADOS DA CONTA, A SUA RESPONSABILIDADE LIMITA-SE AO CUSTO RAZOÁVEL E DOCUMENTADO DE RESTAURO DESSES DADOS, ATÉ AO CUSTO QUE O SEU RESTAURO TERIA EXIGIDO SE AS CÓPIAS DE SEGURANÇA DESCRITAS NA SECÇÃO 13 TIVESSEM SIDO MANTIDAS. ESSE CUSTO CONTA PARA O LIMITE DA SECÇÃO 19.3 OU, QUANDO SE APLIQUE A SECÇÃO 19.4, PARA O LIMITE DA SECÇÃO 19.4."
+              ],
+              "title": "19.2 Perda de Dados"
+            },
+            "limit": {
+              "content": [
+                "NA MEDIDA MÁXIMA PERMITIDA PELA LEI APLICÁVEL, A RESPONSABILIDADE TOTAL ACUMULADA DA REDIACC POR TODAS AS RECLAMAÇÕES DECORRENTES DESTES TERMOS OU DOS SERVIÇOS, OU A ELES RELACIONADAS, NÃO EXCEDERÁ O MAIOR DOS SEGUINTES VALORES: (A) AS TAXAS PAGAS OU A PAGAR PELA SUA SUBSCRIÇÃO, À REDIACC OU A UM PARCEIRO AUTORIZADO, NOS DOZE (12) MESES ANTERIORES AO EVENTO QUE ORIGINOU A RECLAMAÇÃO; E (B) MIL DÓLARES NORTE-AMERICANOS (USD 1,000). SE NÃO TIVEREM SIDO PAGAS NEM FOREM DEVIDAS TAXAS RELATIVAS A ESSE PERÍODO, O LIMITE É DE CEM DÓLARES NORTE-AMERICANOS (USD 100)."
+              ],
+              "title": "19.3 Limite de Responsabilidade"
+            },
+            "higherLimit": {
+              "content": [
+                "PARA AS RECLAMAÇÕES DECORRENTES DE UMA VIOLAÇÃO, PELA REDIACC, DAS SUAS OBRIGAÇÕES AO ABRIGO DO ACORDO DE TRATAMENTO DE DADOS OU DA LEI DE PROTEÇÃO DE DADOS, OU DE UMA VIOLAÇÃO DA SEGURANÇA DA PLATAFORMA CAUSADA PELA REDIACC E QUE TENHA LEVADO AO ACESSO NÃO AUTORIZADO A DADOS QUE A REDIACC MANTÉM PARA SI, OU À SUA DIVULGAÇÃO, O LIMITE É TRÊS (3) VEZES O VALOR FIXADO PELA SECÇÃO 19.3. OS LIMITES DAS SECÇÕES 19.3 E 19.4 NÃO SE SOMAM: A RESPONSABILIDADE TOTAL ACUMULADA DA REDIACC POR TODAS AS RECLAMAÇÕES NUNCA EXCEDE O VALOR FIXADO PELA PRESENTE SECÇÃO 19.4."
+              ],
+              "title": "19.4 Limite Mais Elevado para Violações da Proteção de Dados e da Segurança"
+            },
+            "exceptions": {
+              "content": [
+                "AS LIMITAÇÕES DAS SECÇÕES 18 E 19 NÃO SE APLICAM A: (A) RESPONSABILIDADE POR MORTE OU LESÕES CORPORAIS CAUSADAS POR NEGLIGÊNCIA; (B) FRAUDE OU DECLARAÇÃO FRAUDULENTA; (C) DOLO OU NEGLIGÊNCIA GROSSEIRA; (D) RESPONSABILIDADE AO ABRIGO DA LEI DA RESPONSABILIDADE PELO PRODUTO QUE NÃO POSSA SER EXCLUÍDA OU LIMITADA POR CONTRATO; OU (E) QUALQUER OUTRA RESPONSABILIDADE QUE NÃO POSSA SER EXCLUÍDA OU LIMITADA AO ABRIGO DA LEI APLICÁVEL."
+              ],
+              "title": "19.5 Responsabilidade Que Não É Limitada"
+            },
+            "application": {
+              "content": [
+                "Os preços dos Serviços refletem os limites desta Secção 19. Para uma Subscrição Enterprise, o valor que a Licença de Software Enterprise ou o Formulário de Encomenda fixe como limite de responsabilidade substitui o valor da Secção 19.3, e a Secção 19.4 aplica-se a esse valor, salvo indicação em contrário do Formulário de Encomenda.",
+                "Se for consumidor, as Secções 19.1 a 19.4 aplicam-se apenas na medida em que a lei imperativa do seu país de residência o permita, e conserva todos os direitos que essa lei lhe confere e que não possam ser limitados por contrato."
+              ],
+              "title": "19.6 Como Se Aplicam Estes Limites"
+            }
+          },
           "title": "19. Limitação de Responsabilidade"
         },
         "parties": {
@@ -10079,7 +10120,9 @@
         },
         "thirdPartyComponents": {
           "content": [
-            "O Software Local inclui ou instala componentes de código aberto de terceiros, como o Docker, ambientes de execução de contentores e ferramentas de sincronização de armazenamento. Estes componentes regem-se pelas suas próprias licenças, listadas por <code>rdc legal credits --licenses</code>, e são fornecidos «TAL COMO ESTÃO», sem garantia da Rediacc. A Rediacc não é responsável pelos serviços de terceiros que o Cliente decida ligar aos Serviços."
+            "O Software Local inclui ou instala componentes de código aberto de terceiros, como o Docker, ambientes de execução de contentores e ferramentas de sincronização de armazenamento. Estes componentes regem-se pelas suas próprias licenças, listadas por <code>rdc legal credits --licenses</code>, e são fornecidos «TAL COMO ESTÃO», sem garantia da Rediacc. A Rediacc não é responsável pelos serviços de terceiros que o Cliente decida ligar aos Serviços.",
+            "As imagens de contentores e outro software que o Cliente implemente num Repositório, incluindo as imagens que uma Política de Manutenção aplica, são publicados por terceiros ou pelo próprio Cliente. A Rediacc não os publica, não os revê nem os garante, e os seus editores não atuam em nome da Rediacc.",
+            "A funcionalidade de IA local do Software Local, quando a instala, inclui bibliotecas de execução NVIDIA CUDA que não são de código aberto. A NVIDIA Corporation licencia-as ao abrigo da NVIDIA Deep Learning Container License, que permanece na imagem do contentor como <code>/NGC-DL-CONTAINER-LICENSE</code>. Só pode utilizar estas bibliotecas como parte do Software Local, só em sistemas com GPU NVIDIA e não como produto separado. Não pode redistribuí-las separadamente, modificá-las, descompilá-las ou submetê-las a engenharia inversa, nem remover ou alterar os avisos da NVIDIA ou o respetivo ficheiro de licença. A NVIDIA e os seus licenciantes mantêm todos os direitos sobre estas bibliotecas e fornecem-nas «TAL COMO ESTÃO», sem garantia e, na medida em que a lei o permita, sem responsabilidade perante si. A sua utilização está sujeita a estes Termos, que devem ser lidos de modo a proteger a NVIDIA pelo menos na medida em que a licença da NVIDIA o exige, e, quando essa licença for mais estrita do que estes Termos quanto a estas bibliotecas, prevalece a licença. A NVIDIA não subscreve os Serviços."
           ],
           "id": "third-party-components",
           "title": "16. Componentes de Terceiros"
@@ -12273,9 +12316,9 @@
         "reported": "Apenas comunicado, nada foi alterado",
         "scope": "Faz duas perguntas antes da cópia",
         "scopeOnly": "Pergunta o que cobre uma aprovação",
-        "click": "Um clique inicia a cópia de teste",
+        "copyRuns": "A cópia de teste arranca sozinha",
         "dataLoss": "Pergunta de novo antes de perder dados",
-        "signsPlan": "Uma passkey aprova o plano todo",
+        "signsEach": "Cada alteração em produção exige uma passkey",
         "promotedCopy": "A versão corrigida já está em produção",
         "skipped": "Ignorado com justificação, nada foi alterado",
         "saved": "Primeiro a cópia guardada, depois a sua passkey",
@@ -12304,6 +12347,8 @@
         "dataLoss": "Volta a perguntar antes de perder quaisquer alterações",
         "waiting": "À espera da sua passkey",
         "signs": "A passkey assina exatamente um comando",
+        "waitingClick": "À espera da sua aprovação",
+        "clicks": "Um clique aprova a eliminação",
         "updated": "O website em produção executa os pacotes atualizados",
         "swapped": "A cópia testada já está em produção",
         "deleted": "Cópia eliminada, website em produção inalterado",

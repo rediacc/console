@@ -9647,7 +9647,7 @@
         "title": "Sorularınız mı var?"
       },
       "hero": {
-        "effectiveDate": "Yürürlük Tarihi: 16 Ocak 2027",
+        "effectiveDate": "Yürürlük Tarihi: 17 Ocak 2027",
         "title": "Hizmet Koşulları"
       },
       "meta": {
@@ -9730,6 +9730,11 @@
         },
         "customerResponsibilities": {
           "content": ["Şunlardan yalnızca siz sorumlusunuz:"],
+          "content2": [
+            "<strong>\"Bakım Politikası\"</strong>, kuruluşunuzun bir yöneticisi tarafından imzalanan ve Renet Ajanı'nın, politikanın adını verdiği Depolara, politikanın belirlediği zaman aralığı ve en uzun duraklatma süresi içinde, her çalıştırmayı bir kişi onaylamadan imaj güncellemeleri uyguladığı kuraldır. Planınız bunu içeriyorsa Bakım Politikası, siz bir tane oluşturana kadar kapalıdır; onu istediğiniz zaman duraklatabilir, değiştirebilir veya iptal edebilir ve tek bir çalıştırmayı erteleyebilirsiniz. Hizmetlerin veri silebilecek nitelikte olarak sınıflandırdığı bir adım hiçbir zaman Bakım Politikası kapsamında değildir ve her zaman bir kişinin onayını bekler. Bakım Politikaları, ticari, işletme veya mesleki faaliyet kapsamında hareket eden Müşterilere sunulur ve bir tane oluşturarak bu sıfatla hareket ettiğinizi onaylarsınız.",
+            "Bakım Politikası, işbu 12. Bölüm uyarınca yapılandırdığınız bir otomasyondur ve Veri İşleme Sözleşmesi'nin uygulandığı hâllerde Rediacc'a verdiğiniz belgelenmiş talimatınızdır. Neleri kapsayacağına ve ne zaman çalışacağına siz karar verirsiniz; bu tercihlerden ve uyguladığı üçüncü taraf imajlardan (16. Bölüm) siz sorumlusunuz. Rediacc'ın, onu yürüten Şirket İçi Yazılım bakımından sorumluluğu 18 ve 19. Bölümlerde belirtildiği gibidir.",
+            "Bir Bakım Politikası kapsamındaki çalıştırma bir Depoyu değiştirmeden önce Renet Ajanı, güncellemeyi Deponun bir kopyası üzerinde dener ve bir kurtarma noktası kaydeder. Çalıştırma, Depo yeniden açılmadan önce kontrollerinden geçemezse Renet Ajanı Depoyu o kurtarma noktasına döndürür. Depo yeniden açıldıktan sonra kurtarma noktasına dönmek bir kişinin kararıdır, çünkü bu işlem o noktadan sonra yazılanları atar. Kurtarma noktası, gönderilen mesajlar veya diğer sistemlere yapılan çağrılar gibi Depo dışındaki etkileri geri almaz ve kontrollerinden geçen bir güncelleme yine de hatalı olabilir. Belgeler bu mekanizmaları açıklar. Ne Belgeler ne de bu Koşullar, bir güncellemenin veya bir kurtarma noktasına dönüşün kayıpsız gerçekleşeceğini taahhüt eder ve 18. Bölüm uygulanır."
+          ],
           "id": "customer-responsibilities",
           "items": [
             "SSH erişimi, güvenlik duvarları, işletim sistemi güncellemeleri ve fiziksel güvenlik dahil Makinelerinizin güvenliği, işletimi ve bakımı",
@@ -9820,10 +9825,11 @@
           "content": [
             "Ücretsiz Lisans, Ücretsiz plan, denemeler ve \"deneysel\", \"beta\" veya \"önizleme\" olarak belirlenen her özellik (birlikte \"Ücretsiz Hizmetler\"), değerlendirme ile kişisel veya dahili kullanım için sunulur. Ücretsiz Hizmetler eksik, kararsız veya sınırlı olabilir ve bu Bölümde açıklandığı şekilde değişebilir.",
             "ÜCRETSİZ HİZMETLER HİÇBİR TÜRDE GARANTİ OLMAKSIZIN VE HİÇBİR HİZMET TAAHHÜDÜ OLMAKSIZIN \"OLDUĞU GİBİ\" SUNULUR. Bir sonraki paragraf saklı kalmak kaydıyla Rediacc herhangi bir Ücretsiz Hizmeti istediği zaman değiştirebilir, sınırlayabilir veya sonlandırabilir.",
-            "Tüketiciyseniz Rediacc, bir Ücretsiz Hizmeti veya Bölüm 6.6 kapsamındaki ücretsiz bir Professional Aboneliği yalnızca güvenlik, yasal bir gereklilik ya da Hizmetlerde yapılan bir değişiklik gibi geçerli bir nedenle, size herhangi bir maliyet yüklemeden ve değişikliği önceden bildirerek değiştirir. Değişiklik, hizmete erişiminizi veya hizmeti kullanımınızı küçük bir ölçünün ötesinde olumsuz etkiliyorsa Rediacc bunu yürürlüğe girmesinden en az otuz (30) gün önce e-postayla bildirir ve siz de sözleşmeyi bu bildirimden ya da değişiklikten (hangisi daha geçse) sonraki otuz (30) gün içinde ücretsiz olarak sona erdirebilirsiniz."
+            "Tüketiciyseniz Rediacc, bir Ücretsiz Hizmeti veya Bölüm 6.6 kapsamındaki ücretsiz bir Professional Aboneliği yalnızca güvenlik, yasal bir gereklilik ya da Hizmetlerde yapılan bir değişiklik gibi geçerli bir nedenle, size herhangi bir maliyet yüklemeden ve değişikliği önceden bildirerek değiştirir. Değişiklik, hizmete erişiminizi veya hizmeti kullanımınızı küçük bir ölçünün ötesinde olumsuz etkiliyorsa Rediacc bunu yürürlüğe girmesinden en az otuz (30) gün önce e-postayla bildirir ve siz de sözleşmeyi bu bildirimden ya da değişiklikten (hangisi daha geçse) sonraki otuz (30) gün içinde ücretsiz olarak sona erdirebilirsiniz.",
+            "<strong>\"Erken Erişim Özelliği\"</strong>, Rediacc'ın ücretli bir Aboneliğe ait olup genel sürümünden önce, bu özellik için erken erişim eki imzalamış bir Müşteriye sunduğu özelliktir. Erken Erişim Özelliği bir Ücretsiz Hizmet değildir: 19. Bölüm dahil bu Koşullar, ücretli Aboneliğin geri kalanına olduğu gibi ona da uygulanır. Ek, özelliği adlandırır, Müşterinin onu kullanmayı nasıl bırakacağını (bunu istediği zaman yapabilir) belirtir ve onun için kararlaştırılan süreyi kaydeder; ek bu Koşullarla çelişirse o özellik bakımından ek geçerli olur. Rediacc, bir Erken Erişim Özelliğini genel sürümünden önce en az on dört (14) gün önceden bildirimle ya da güvenlik veya hukuk gerektiriyorsa derhal değiştirebilir veya geri çekebilir. Ek aksini söylemedikçe Hizmet Seviyesi Sözleşmesi bir Erken Erişim Özelliğini kapsamaz."
           ],
           "id": "free-and-beta",
-          "title": "10. Ücretsiz Lisans, Ücretsiz Planlar ve Deneysel Özellikler"
+          "title": "10. Ücretsiz Lisans, Ücretsiz Planlar, Deneysel Özellikler ve Erken Erişim"
         },
         "general": {
           "id": "general",
@@ -9852,7 +9858,7 @@
           "subsections": {
             "byCustomer": {
               "content": [
-                "Siz; (a) Müşteri Verilerinizden veya Makinelerinizde dağıtılan içerik ve uygulamalardan; (b) Hizmetleri bu Koşulları veya Kabul Edilebilir Kullanım Politikasını ihlal ederek kullanmanızdan; (c) kimlik bilgilerinizle veya Makinelerinizde çalıştırılan otomasyondan; ya da (d) herhangi bir yasayı veya üçüncü taraf hakkını ihlal etmenizden doğan her türlü üçüncü taraf talebinden ve bunlardan kaynaklanan zararlar, kayıplar ve masraflardan (makul hukuki masraflar dahil) Rediacc'ı, lisans verenlerini, yöneticilerini, direktörlerini, çalışanlarını ve temsilcilerini tazmin etmeyi, savunmayı ve zarar görmemelerini sağlamayı kabul edersiniz. İkamet ettiği ülkenin hukuku buna izin vermiyorsa bu bölüm tüketicilere uygulanmaz."
+                "Siz; (a) Müşteri Verilerinizden veya Makinelerinizde dağıtılan içerik ve uygulamalardan; (b) Hizmetleri bu Koşulları veya Kabul Edilebilir Kullanım Politikasını ihlal ederek kullanmanızdan; (c) kimlik bilgilerinizle veya Makinelerinizde çalıştırılan otomasyondan (bir Bakım Politikası dahil); ya da (d) herhangi bir yasayı veya üçüncü taraf hakkını ihlal etmenizden doğan her türlü üçüncü taraf talebinden ve bunlardan kaynaklanan zararlar, kayıplar ve masraflardan (makul hukuki masraflar dahil) Rediacc'ı, lisans verenlerini, yöneticilerini, direktörlerini, çalışanlarını ve temsilcilerini tazmin etmeyi, savunmayı ve zarar görmemelerini sağlamayı kabul edersiniz. İkamet ettiği ülkenin hukuku buna izin vermiyorsa bu bölüm tüketicilere uygulanmaz."
               ],
               "title": "20.1 Sizin Tarafınızdan"
             },
@@ -9877,11 +9883,46 @@
           "title": "15. Fikri Mülkiyet ve Geri Bildirim"
         },
         "limitationOfLiability": {
-          "content": [
-            "UYGULANABİLİR HUKUKUN İZİN VERDİĞİ AZAMİ ÖLÇÜDE REDIACC, LİSANS VERENLERİ, İŞTİRAKLERİ, YÖNETİCİLERİ, DİREKTÖRLERİ, ÇALIŞANLARI VEYA TEMSİLCİLERİ; İŞBU KOŞULLARDAN VEYA HİZMETLERDEN DOĞAN YA DA BUNLARLA BAĞLANTILI DOLAYLI, ARIZİ, ÖZEL, SONUÇSAL VEYA CEZAİ ZARARLARDAN YA DA KÂR, GELİR, VERİ, KULLANIM VEYA İTİBAR KAYIPLARINDAN, SORUMLULUK TEORİSİ NE OLURSA OLSUN VE BU TÜR ZARARLARIN OLASILIĞINDAN HABERDAR EDİLMİŞ OLSALAR DAHİ, HİÇBİR DURUMDA SORUMLU OLMAZ.",
-            "18 VE 19. BÖLÜMLERDEKİ SINIRLAMALAR ŞUNLARA UYGULANMAZ: (A) İHMALDEN KAYNAKLANAN ÖLÜM VEYA KİŞİSEL YARALANMA SORUMLULUĞU; (B) DOLANDIRICILIK VEYA HİLELİ BEYAN; (C) KASTEN İHLAL VEYA AĞIR İHMAL; VEYA (D) UYGULANABİLİR HUKUK ÇERÇEVESİNDE HARİÇ TUTULAMAYAN VEYA SINIRLANDIRILAMAYAN DİĞER HER TÜRLÜ SORUMLULUK."
-          ],
           "id": "limitation-of-liability",
+          "subsections": {
+            "excludedDamages": {
+              "content": [
+                "UYGULANABİLİR HUKUKUN İZİN VERDİĞİ AZAMİ ÖLÇÜDE REDIACC, LİSANS VERENLERİ, İŞTİRAKLERİ, YÖNETİCİLERİ, DİREKTÖRLERİ, ÇALIŞANLARI VEYA TEMSİLCİLERİ; İŞBU KOŞULLARDAN VEYA HİZMETLERDEN DOĞAN YA DA BUNLARLA BAĞLANTILI DOLAYLI, ARIZİ, ÖZEL, SONUÇSAL VEYA CEZAİ ZARARLARDAN YA DA KÂR, GELİR, KULLANIM VEYA İTİBAR KAYIPLARINDAN, SORUMLULUK TEORİSİ NE OLURSA OLSUN VE BU TÜR ZARARLARIN OLASILIĞINDAN HABERDAR EDİLMİŞ OLSALAR DAHİ, HİÇBİR DURUMDA SORUMLU OLMAZ. VERİNİN KAYBI VEYA ZARAR GÖRMESİ İŞBU 19.1 BÖLÜMÜ İLE DEĞİL, 19.2 BÖLÜMÜ İLE DÜZENLENİR."
+              ],
+              "title": "19.1 Hariç Tutulan Zararlar"
+            },
+            "lossOfData": {
+              "content": [
+                "REDIACC'IN MÜŞTERİ VERİLERİNİN VEYA HESAP VERİLERİNİN KAYBINDAN YA DA ZARAR GÖRMESİNDEN SORUMLU OLDUĞU HÂLLERDE SORUMLULUĞU, BU VERİLERİN GERİ YÜKLENMESİNİN MAKUL VE BELGELENMİŞ MALİYETİYLE, EN FAZLA 13. BÖLÜMDE AÇIKLANAN YEDEKLER TUTULMUŞ OLSAYDI GERİ YÜKLEMENİN GEREKTİRECEĞİ MALİYETLE SINIRLIDIR. BU MALİYET, 19.3 BÖLÜMÜNDEKİ SINIRA VEYA 19.4 BÖLÜMÜNÜN UYGULANDIĞI HÂLLERDE 19.4 BÖLÜMÜNDEKİ SINIRA SAYILIR."
+              ],
+              "title": "19.2 Veri Kaybı"
+            },
+            "limit": {
+              "content": [
+                "UYGULANABİLİR HUKUKUN İZİN VERDİĞİ AZAMİ ÖLÇÜDE REDIACC'IN İŞBU KOŞULLARDAN VEYA HİZMETLERDEN DOĞAN YA DA BUNLARLA İLGİLİ TÜM TALEPLER İÇİN TOPLAM KÜMÜLATİF SORUMLULUĞU ŞU İKİ TUTARDAN DAHA YÜKSEK OLANI AŞMAZ: (A) TALEBE YOL AÇAN OLAYDAN ÖNCEKİ ON İKİ (12) AY İÇİN ABONELİĞİNİZE İLİŞKİN OLARAK REDIACC'A VEYA YETKİLİ BİR İŞ ORTAĞINA ÖDENMİŞ YA DA ÖDENECEK ÜCRETLER; VE (B) BİN ABD DOLARI (USD 1,000). O DÖNEM İÇİN ÖDENMİŞ YA DA ÖDENECEK ÜCRET YOKSA SINIR YÜZ ABD DOLARIDIR (USD 100)."
+              ],
+              "title": "19.3 Sorumluluk Sınırı"
+            },
+            "higherLimit": {
+              "content": [
+                "REDIACC'IN VERİ İŞLEME SÖZLEŞMESİ KAPSAMINDAKİ VEYA VERİ KORUMA HUKUKUNDAN DOĞAN YÜKÜMLÜLÜKLERİNİ İHLAL ETMESİNDEN YA DA REDIACC'IN NEDEN OLDUĞU VE REDIACC'IN SİZİN İÇİN TUTTUĞU VERİLERE YETKİSİZ ERİŞİME VEYA BU VERİLERİN İFŞASINA YOL AÇAN BİR PLATFORM GÜVENLİK İHLALİNDEN DOĞAN TALEPLER İÇİN SINIR, 19.3 BÖLÜMÜNÜN BELİRLEDİĞİ TUTARIN ÜÇ (3) KATIDIR. 19.3 VE 19.4 BÖLÜMLERİNDEKİ SINIRLAR TOPLANMAZ: REDIACC'IN TÜM TALEPLER İÇİN TOPLAM KÜMÜLATİF SORUMLULUĞU HİÇBİR ZAMAN İŞBU 19.4 BÖLÜMÜNÜN BELİRLEDİĞİ TUTARI AŞMAZ."
+              ],
+              "title": "19.4 Veri Koruma ve Güvenlik İhlalleri İçin Daha Yüksek Sınır"
+            },
+            "exceptions": {
+              "content": [
+                "18 VE 19. BÖLÜMLERDEKİ SINIRLAMALAR ŞUNLARA UYGULANMAZ: (A) İHMALDEN KAYNAKLANAN ÖLÜM VEYA KİŞİSEL YARALANMA SORUMLULUĞU; (B) DOLANDIRICILIK VEYA HİLELİ BEYAN; (C) KASTEN İHLAL VEYA AĞIR İHMAL; (D) SÖZLEŞMEYLE HARİÇ TUTULAMAYAN VEYA SINIRLANDIRILAMAYAN ÜRÜN SORUMLULUĞU HUKUKUNDAN DOĞAN SORUMLULUK; VEYA (E) UYGULANABİLİR HUKUK ÇERÇEVESİNDE HARİÇ TUTULAMAYAN VEYA SINIRLANDIRILAMAYAN DİĞER HER TÜRLÜ SORUMLULUK."
+              ],
+              "title": "19.5 Sınırlandırılmayan Sorumluluk"
+            },
+            "application": {
+              "content": [
+                "Hizmetlerin fiyatları bu 19. Bölümdeki sınırları yansıtır. Bir Enterprise Aboneliği için Kurumsal Yazılım Lisansının veya Sipariş Formunun sorumluluk sınırı olarak belirlediği tutar, 19.3 Bölümündeki tutarın yerini alır ve Sipariş Formu aksini belirtmedikçe 19.4 Bölümü bu tutara uygulanır.",
+                "Tüketiciyseniz 19.1 ila 19.4 Bölümleri yalnızca ikamet ettiğiniz ülkenin emredici hukukunun izin verdiği ölçüde uygulanır ve bu hukukun size tanıdığı, sözleşmeyle sınırlandırılamayan tüm haklarınız saklı kalır."
+              ],
+              "title": "19.6 Bu Sınırların Uygulanışı"
+            }
+          },
           "title": "19. Sorumluluğun Sınırlandırılması"
         },
         "parties": {
@@ -10033,7 +10074,9 @@
         },
         "thirdPartyComponents": {
           "content": [
-            "Şirket İçi Yazılım; Docker, konteyner çalışma zamanları ve depolama senkronizasyon araçları gibi üçüncü taraf açık kaynak bileşenleri içerir veya yükler. Bu bileşenler kendi lisanslarına tabidir, lisansları <code>rdc legal credits --licenses</code> ile listelenir ve Rediacc'ın garantisi olmaksızın \"OLDUĞU GİBİ\" sağlanır. Rediacc, Hizmetlere bağlamayı seçtiğiniz üçüncü taraf hizmetlerinden sorumlu değildir."
+            "Şirket İçi Yazılım; Docker, konteyner çalışma zamanları ve depolama senkronizasyon araçları gibi üçüncü taraf açık kaynak bileşenleri içerir veya yükler. Bu bileşenler kendi lisanslarına tabidir, lisansları <code>rdc legal credits --licenses</code> ile listelenir ve Rediacc'ın garantisi olmaksızın \"OLDUĞU GİBİ\" sağlanır. Rediacc, Hizmetlere bağlamayı seçtiğiniz üçüncü taraf hizmetlerinden sorumlu değildir.",
+            "Bir Depoda dağıttığınız konteyner imajları ve diğer yazılımlar, bir Bakım Politikasının uyguladığı imajlar dahil, üçüncü taraflarca veya sizin tarafınızdan yayımlanır. Rediacc bunları yayımlamaz, incelemez veya garanti etmez ve yayımcıları Rediacc adına hareket etmez.",
+            "Şirket İçi Yazılımın şirket içi yapay zekâ özelliği, onu kurduğunuzda, açık kaynak olmayan NVIDIA CUDA çalışma zamanı kitaplıklarını içerir. NVIDIA Corporation bunları, konteyner imajında <code>/NGC-DL-CONTAINER-LICENSE</code> olarak kalan NVIDIA Deep Learning Container License kapsamında lisanslar. Bu kitaplıkları yalnızca Şirket İçi Yazılımın bir parçası olarak, yalnızca NVIDIA GPU'lu sistemlerde ve ayrı bir ürün olarak değil kullanabilirsiniz. Bunları ayrıca yeniden dağıtamaz, değiştiremez, kaynak koda dönüştüremez veya tersine mühendislik yapamaz, NVIDIA'nın bildirimlerini ya da lisans dosyasını kaldıramaz veya değiştiremezsiniz. NVIDIA ve lisans verenleri bu kitaplıklardaki tüm hakları saklı tutar ve bunları garanti olmaksızın, hukukun izin verdiği ölçüde size karşı sorumluluk kabul etmeksizin \"OLDUĞU GİBİ\" sağlar. Bunları kullanımınız, NVIDIA'yı en azından NVIDIA lisansının gerektirdiği ölçüde koruyacak şekilde okunması gereken bu Koşullara tabidir; bu lisansın bu kitaplıklar bakımından bu Koşullardan daha sıkı olduğu hâllerde lisans geçerli olur. NVIDIA, Hizmetleri onaylamaz."
           ],
           "id": "third-party-components",
           "title": "16. Üçüncü Taraf Bileşenler"
@@ -12227,9 +12270,9 @@
         "reported": "Yalnızca bildirildi, hiçbir şey değişmedi",
         "scope": "Kopyadan önce iki soru sorar",
         "scopeOnly": "Tek bir onayın neyi kapsadığını sorar",
-        "click": "Tek tıkla test kopyası başlar",
+        "copyRuns": "Test kopyası kendiliğinden başlar",
         "dataLoss": "Herhangi bir veriyi kaybetmeden önce yeniden sorar",
-        "signsPlan": "Tek passkey tüm planı onaylar",
+        "signsEach": "Her canlı değişiklik bir passkey ister",
         "promotedCopy": "Düzeltilmiş sürüm artık yayında",
         "skipped": "Gerekçeyle atlandı, hiçbir şey değişmedi",
         "saved": "Önce kayıtlı kopya, sonra passkey'iniz",
@@ -12258,6 +12301,8 @@
         "dataLoss": "Herhangi bir değişikliği kaybetmeden önce yeniden sorar",
         "waiting": "Passkey'iniz bekleniyor",
         "signs": "Passkey tam olarak bir komutu imzalar",
+        "waitingClick": "Onayınız bekleniyor",
+        "clicks": "Tek tıkla silme onaylanır",
         "updated": "Canlı website güncellenmiş paketleri çalıştırıyor",
         "swapped": "Test edilen kopya artık yayında",
         "deleted": "Kopya silindi, canlı website değişmedi",

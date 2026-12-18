@@ -9656,7 +9656,7 @@
         "title": "Küsimused?"
       },
       "hero": {
-        "effectiveDate": "Jõustumiskuupäev: 16. jaanuar 2027",
+        "effectiveDate": "Jõustumiskuupäev: 17. jaanuar 2027",
         "title": "Teenuse kasutustingimused"
       },
       "meta": {
@@ -9739,6 +9739,11 @@
         },
         "customerResponsibilities": {
           "content": ["Te vastutate üksi järgmise eest:"],
+          "content2": [
+            "<strong>\"Hoolduspoliitika\"</strong> on teie organisatsiooni administraatori allkirjastatud reegel, mille alusel Renet agent rakendab reeglis nimetatud hoidlatele pildivärskendusi reegliga määratud ajaakna ja maksimaalse pausi piires, ilma et inimene iga käitamist kinnitaks. Kui teie pakett seda sisaldab, on hoolduspoliitika välja lülitatud, kuni te selle loote, ning te võite selle igal ajal peatada, muuta või tühistada ja üksiku käitamise edasi lükata. Sammu, mille teenused liigitavad andmeid kustutada võivaks, ei hõlma kunagi hoolduspoliitika ning see ootab alati inimese kinnitust. Hoolduspoliitikaid pakutakse klientidele, kes tegutsevad kaubandus-, äri- või kutsetegevuse raames, ning hoolduspoliitika loomisega kinnitate, et tegutsete selles ominaduses.",
+            "Hoolduspoliitika on automatiseerimine, mille seadistate käesoleva jaotise 12 alusel ning, kui andmetöötluslepe kehtib, teie dokumenteeritud juhis Rediaccile. Teie otsustate, mida see hõlmab ja millal see käivitub, ning vastutate nende valikute ja selle rakendatavate kolmandate osapoolte piltide eest (jaotis 16). Rediacc vastutus seda täitva ettevõttesisese tarkvara eest on sätestatud jaotistes 18 ja 19.",
+            "Enne kui hoolduspoliitika alusel toimuv käitamine hoidlat muudab, harjutab Renet agent värskendust hoidla koopial ja salvestab taastepunkti. Kui käitamine ei läbi oma kontrolle enne hoidla uuesti avamist, viib Renet agent hoidla tagasi sellele taastepunktile. Kui hoidla on juba uuesti avatud, on taastepunkti juurde naasmine inimese otsus, sest see jätab kõrvale selle, mis pärast seda punkti kirjutati. Taastepunkt ei tühista hoidlaväliseid mõjusid, näiteks saadetud sõnumeid või teistesse süsteemidesse tehtud kutseid, ning värskendus, mis läbib oma kontrollid, võib siiski olla vigane. Dokumentatsioon kirjeldab neid mehhanisme. Ei dokumentatsioon ega käesolevad tingimused ei luba, et värskendus või naasmine taastepunkti juurde toimub kaotuseta, ning kehtib jaotis 18."
+          ],
           "id": "customer-responsibilities",
           "items": [
             "teie masinate turvalisus, käitamine ja hooldus, sealhulgas SSH-juurdepääs, tulemüürid, operatsioonisüsteemi uuendused ja füüsiline turvalisus",
@@ -9829,10 +9834,11 @@
           "content": [
             "Tasuta litsents, Tasuta pakett, prooviperioodid ja iga funktsioon, mis on märgitud \"eksperimentaalseks\", \"beetaks\" või \"eelvaateks\" (koos \"tasuta teenused\"), antakse hindamiseks ning isiklikuks või sisemiseks kasutuseks. Tasuta teenused võivad olla poolikud, ebastabiilsed või piiratud ning võivad muutuda selles punktis kirjeldatud viisil.",
             "TASUTA TEENUSED ANTAKSE \"SELLISENA NAGU ON\", ILMA MIS TAHES LIIKI GARANTIITA JA ILMA TEENUSETASEME LUBADUSETA. Arvestades järgmist lõiku, võib Rediacc mis tahes tasuta teenust igal ajal muuta, piirata või lõpetada.",
-            "Kui olete tarbija, muudab Rediacc tasuta teenust või punkti 6.6 kohast tasuta Professional tellimust ainult mõjuval põhjusel, näiteks turvalisuse, õigusnõude või teenuste muutmise tõttu, teile tasuta ning teavitab teid muudatusest ette. Kui muudatus mõjutab teie juurdepääsu teenusele või selle kasutamist rohkem kui vähesel määral negatiivselt, teatab Rediacc sellest e-posti teel vähemalt kolmkümmend (30) päeva enne muudatuse jõustumist ning teil on õigus leping tasuta lõpetada kolmekümne (30) päeva jooksul pärast seda teadet või pärast muudatust, olenevalt sellest, kumb on hilisem."
+            "Kui olete tarbija, muudab Rediacc tasuta teenust või punkti 6.6 kohast tasuta Professional tellimust ainult mõjuval põhjusel, näiteks turvalisuse, õigusnõude või teenuste muutmise tõttu, teile tasuta ning teavitab teid muudatusest ette. Kui muudatus mõjutab teie juurdepääsu teenusele või selle kasutamist rohkem kui vähesel määral negatiivselt, teatab Rediacc sellest e-posti teel vähemalt kolmkümmend (30) päeva enne muudatuse jõustumist ning teil on õigus leping tasuta lõpetada kolmekümne (30) päeva jooksul pärast seda teadet või pärast muudatust, olenevalt sellest, kumb on hilisem.",
+            "<strong>\"Varajase juurdepääsu funktsioon\"</strong> on tasulise tellimuse funktsioon, mida Rediacc pakub enne selle üldist väljalaskmist kliendile, kes on selle jaoks allkirjastanud varajase juurdepääsu lisa. Varajase juurdepääsu funktsioon ei ole tasuta teenus: käesolevad tingimused, sealhulgas jaotis 19, kehtivad selle suhtes samamoodi nagu ülejäänud tasulise tellimuse suhtes. Lisa nimetab funktsiooni, sätestab, kuidas klient selle kasutamise lõpetab, mida ta võib teha igal ajal, ning fikseerib selle jaoks kokku lepitud tähtaja; kui lisa on käesolevate tingimustega vastuolus, kehtib selle funktsiooni osas lisa. Rediacc võib varajase juurdepääsu funktsiooni enne selle üldist väljalaskmist muuta või tagasi võtta vähemalt neljateistkümne (14) päeva etteteatamisega või kohe, kui turvalisus või õigus seda nõuab. Teenusetaseme leping ei hõlma varajase juurdepääsu funktsiooni, välja arvatud juhul, kui lisa ütleb teisiti."
           ],
           "id": "free-and-beta",
-          "title": "10. Tasuta litsents, tasuta paketid ja eksperimentaalsed funktsioonid"
+          "title": "10. Tasuta litsents, tasuta paketid, eksperimentaalsed funktsioonid ja varajane juurdepääs"
         },
         "general": {
           "id": "general",
@@ -9861,7 +9867,7 @@
           "subsections": {
             "byCustomer": {
               "content": [
-                "Te hüvitate, kaitsete ja vabastate vastutusest Rediacci ning tema litsentsiandjaid, juhte, direktoreid, töötajaid ja esindajaid mis tahes kolmanda osapoole nõude ning sellest tulenevate kahjude, kaotuste ja kulude (sealhulgas mõistlike õigusabikulude) eest, mis tulenevad: (a) teie kliendiandmetest või teie masinatel juurutatud sisust ja rakendustest; (b) teenuste kasutamisest käesolevate tingimuste või lubatud kasutuse poliitika rikkumisega; (c) teie mandaatidega või teie masinatel käitatud automatiseerimisest; või (d) mis tahes õigusakti või kolmanda osapoole õiguse rikkumisest. See jaotis ei kehti tarbijate suhtes, kui nende elukohariigi õigus seda ei luba."
+                "Te hüvitate, kaitsete ja vabastate vastutusest Rediacci ning tema litsentsiandjaid, juhte, direktoreid, töötajaid ja esindajaid mis tahes kolmanda osapoole nõude ning sellest tulenevate kahjude, kaotuste ja kulude (sealhulgas mõistlike õigusabikulude) eest, mis tulenevad: (a) teie kliendiandmetest või teie masinatel juurutatud sisust ja rakendustest; (b) teenuste kasutamisest käesolevate tingimuste või lubatud kasutuse poliitika rikkumisega; (c) teie mandaatidega või teie masinatel käitatud automatiseerimisest, sealhulgas hoolduspoliitikast; või (d) mis tahes õigusakti või kolmanda osapoole õiguse rikkumisest. See jaotis ei kehti tarbijate suhtes, kui nende elukohariigi õigus seda ei luba."
               ],
               "title": "20.1 Kliendi poolt"
             },
@@ -9886,11 +9892,46 @@
           "title": "15. Intellektuaalomand ja tagasiside"
         },
         "limitationOfLiability": {
-          "content": [
-            "KOHALDATAVA ÕIGUSE LUBATUD MAKSIMAALSES ULATUSES EI VASTUTA REDIACC, TEMA LITSENTSIANDJAD, SIDUSETTEVÕTTED, JUHID, DIREKTORID, TÖÖTAJAD EGA ESINDAJAD MIS TAHES ÜMBERKAUDSETE, JUHUSLIKE, ERILISTE, TULENEVATE VÕI KARISTUSLIKE KAHJUDE EEST EGA KASUMI, TULU, ANDMETE, KASUTUSVÕIMALUSE VÕI ÄRIKUULSUSE KAOTUSE EEST, MIS TULENEVAD KÄESOLEVATEST TINGIMUSTEST VÕI TEENUSTEST VÕI ON NENDEGA SEOTUD, OLENEMATA VASTUTUSE ÕIGUSLIKUST ALUSEST JA ISEGI SIIS, KUI NEID ON SELLISE KAHJU VÕIMALUSEST TEAVITATUD.",
-            "JAOTISTES 18 JA 19 SISALDUVAID PIIRANGUID EI KOHALDATA: (A) HOOLETUSEST PÕHJUSTATUD SURMA VÕI ISIKUKAHJU EEST VASTUTAMISELE; (B) PETTUSELE VÕI PETLIKULE ESITLUSELE; (C) TAHTLIKULE RIKKUMISELE VÕI RASKELE HOOLETUSELE; EGA (D) MUULE VASTUTUSELE, MIDA KOHALDATAVA ÕIGUSE ALUSEL EI SAA VÄLJA JÄTTA EGA PIIRATA."
-          ],
           "id": "limitation-of-liability",
+          "subsections": {
+            "excludedDamages": {
+              "content": [
+                "KOHALDATAVA ÕIGUSE LUBATUD MAKSIMAALSES ULATUSES EI VASTUTA REDIACC, TEMA LITSENTSIANDJAD, SIDUSETTEVÕTTED, JUHID, DIREKTORID, TÖÖTAJAD EGA ESINDAJAD MIS TAHES ÜMBERKAUDSETE, JUHUSLIKE, ERILISTE, TULENEVATE VÕI KARISTUSLIKE KAHJUDE EEST EGA KASUMI, TULU, KASUTUSVÕIMALUSE VÕI ÄRIKUULSUSE KAOTUSE EEST, MIS TULENEVAD KÄESOLEVATEST TINGIMUSTEST VÕI TEENUSTEST VÕI ON NENDEGA SEOTUD, OLENEMATA VASTUTUSE ÕIGUSLIKUST ALUSEST JA ISEGI SIIS, KUI NEID ON SELLISE KAHJU VÕIMALUSEST TEAVITATUD. ANDMETE KAOTUST VÕI KAHJUSTUMIST REGULEERIB JAOTIS 19.2, MITTE KÄESOLEV JAOTIS 19.1."
+              ],
+              "title": "19.1 Välistatud kahjud"
+            },
+            "lossOfData": {
+              "content": [
+                "KUI REDIACC VASTUTAB KLIENDIANDMETE VÕI KONTO ANDMETE KAOTSIMISE VÕI KAHJUSTUMISE EEST, ON TEMA VASTUTUS PIIRATUD NENDE ANDMETE TAASTAMISE MÕISTLIKU JA DOKUMENTEERITUD KULUGA, KUNI KULUNI, MIS TAASTAMINE OLEKS NÕUDNUD, KUI JAOTISES 13 KIRJELDATUD VARUKOOPIAID OLEKS SÄILITATUD. SEE KULU ARVESTATAKSE JAOTISE 19.3 PIIRI VÕI, KUI KEHTIB JAOTIS 19.4, JAOTISE 19.4 PIIRI HULKA."
+              ],
+              "title": "19.2 Andmete kaotus"
+            },
+            "limit": {
+              "content": [
+                "KOHALDATAVA ÕIGUSE LUBATUD MAKSIMAALSES ULATUSES EI ÜLETA REDIACC KOGUVASTUTUS KÕIGI KÄESOLEVATEST TINGIMUSTEST VÕI TEENUSTEST TULENEVATE VÕI NENDEGA SEOTUD NÕUETE EEST SUUREMAT JÄRGMISTEST SUMMADEST: (A) TASUD, MIS ON TEIE TELLIMUSE EEST REDIACCILE VÕI VOLITATUD PARTNERILE TASUTUD VÕI TASUMISELE KUULUNUD NÕUDE ALUSEKS OLNUD SÜNDMUSE EELSE KAHETEISTKÜMNE (12) KUU JOOKSUL; JA (B) ÜKS TUHAT USA DOLLARIT (USD 1,000). KUI SELLE PERIOODI EEST EI TASUTUD EGA PIDANUD TASUMA TASUSID, ON PIIR ÜKS SADA USA DOLLARIT (USD 100)."
+              ],
+              "title": "19.3 Vastutuse piir"
+            },
+            "higherLimit": {
+              "content": [
+                "NÕUETE PUHUL, MIS TULENEVAD REDIACC ANDMETÖÖTLUSLEPPEST VÕI ANDMEKAITSEÕIGUSEST TULENEVATE KOHUSTUSTE RIKKUMISEST VÕI REDIACC PÕHJUSTATUD PLATVORMI TURVARIKKUMISEST, MIS TEKITAS VOLITAMATA JUURDEPÄÄSU ANDMETELE, MIDA REDIACC TEIE JAOKS HOIAB, VÕI NENDE AVALIKUSTAMISE, ON PIIR KOLMKORDNE (3) JAOTISEGA 19.3 MÄÄRATUD SUMMA. JAOTISTE 19.3 JA 19.4 PIIRE EI LIIDETA: REDIACC KOGUVASTUTUS KÕIGI NÕUETE EEST EI ÜLETA KUNAGI SUMMAT, MIS ON MÄÄRATUD KÄESOLEVA JAOTISEGA 19.4."
+              ],
+              "title": "19.4 Kõrgem piir andmekaitse ja turvalisuse rikkumiste korral"
+            },
+            "exceptions": {
+              "content": [
+                "JAOTISTES 18 JA 19 SISALDUVAID PIIRANGUID EI KOHALDATA: (A) HOOLETUSEST PÕHJUSTATUD SURMA VÕI ISIKUKAHJU EEST VASTUTAMISELE; (B) PETTUSELE VÕI PETLIKULE ESITLUSELE; (C) TAHTLIKULE RIKKUMISELE VÕI RASKELE HOOLETUSELE; (D) TOOTEVASTUTUSE ÕIGUSE ALUSEL TEKKIVALE VASTUTUSELE, MIDA LEPINGUGA EI SAA VÄLJA JÄTTA EGA PIIRATA; EGA (E) MUULE VASTUTUSELE, MIDA KOHALDATAVA ÕIGUSE ALUSEL EI SAA VÄLJA JÄTTA EGA PIIRATA."
+              ],
+              "title": "19.5 Vastutus, mida ei piirata"
+            },
+            "application": {
+              "content": [
+                "Teenuste hinnad kajastavad käesoleva jaotise 19 piire. Enterprise-tellimuse puhul asendab summa, mille Enterprise-tarkvaralitsents või tellimusvorm vastutuse piiriks määrab, jaotise 19.3 summat ning jaotis 19.4 kehtib selle summa suhtes, kui tellimusvorm ei ütle teisiti.",
+                "Kui olete tarbija, kehtivad jaotised 19.1 kuni 19.4 ainult niivõrd, kuivõrd teie elukohariigi kohustuslik õigus seda lubab, ning teile jäävad kõik õigused, mille see õigus teile annab ja mida ei saa lepinguga piirata."
+              ],
+              "title": "19.6 Kuidas neid piire kohaldatakse"
+            }
+          },
           "title": "19. Vastutuse piiramine"
         },
         "parties": {
@@ -10042,7 +10083,9 @@
         },
         "thirdPartyComponents": {
           "content": [
-            "Ettevõttesisene tarkvara sisaldab või paigaldab kolmandate osapoolte avatud lähtekoodiga komponente, näiteks Dockerit, konteinerite käituskeskkondi ja salvestuse sünkroonimise tööriistu. Neid komponente reguleerivad nende enda litsentsid, mille loetleb käsk <code>rdc legal credits --licenses</code>, ning need antakse \"SELLISENA NAGU ON\" ilma Rediacc garantiita. Rediacc ei vastuta kolmandate osapoolte teenuste eest, mille valite teenustega ühendada."
+            "Ettevõttesisene tarkvara sisaldab või paigaldab kolmandate osapoolte avatud lähtekoodiga komponente, näiteks Dockerit, konteinerite käituskeskkondi ja salvestuse sünkroonimise tööriistu. Neid komponente reguleerivad nende enda litsentsid, mille loetleb käsk <code>rdc legal credits --licenses</code>, ning need antakse \"SELLISENA NAGU ON\" ilma Rediacc garantiita. Rediacc ei vastuta kolmandate osapoolte teenuste eest, mille valite teenustega ühendada.",
+            "Konteineripildid ja muu tarkvara, mille juurutate hoidlas, sealhulgas pildid, mida hoolduspoliitika rakendab, avaldavad kolmandad osapooled või teie ise. Rediacc ei avalda, ei vaata üle ega garanteeri neid ning nende avaldajad ei tegutse Rediacc nimel.",
+            "Ettevõttesisese tarkvara ettevõttesisene tehisintellekti funktsioon sisaldab, kui selle paigaldate, NVIDIA CUDA käituskeskkonna teeke, mis ei ole avatud lähtekoodiga. NVIDIA Corporation litsentsib need NVIDIA Deep Learning Container License alusel, mis jääb konteineripilti failina <code>/NGC-DL-CONTAINER-LICENSE</code>. Võite neid teeke kasutada ainult ettevõttesisese tarkvara osana, ainult NVIDIA GPU-dega süsteemides ja mitte eraldi tootena. Te ei tohi neid eraldi levitada, muuta, dekompileerida ega pöördprojekteerida ega eemaldada või muuta NVIDIA teateid ega selle litsentsifaili. NVIDIA ja tema litsentsiandjad säilitavad kõik õigused nendele teekidele ning annavad need \"SELLISENA NAGU ON\", ilma garantiita ja seadusega lubatud ulatuses ilma vastutuseta teie ees. Teie kasutust reguleerivad käesolevad tingimused, mida tuleb lugeda nii, et need kaitsevad NVIDIAt vähemalt niivõrd, kui NVIDIA litsents nõuab, ning kui see litsents on nende teekide osas käesolevatest tingimustest rangem, kehtib litsents. NVIDIA ei toeta teenuseid."
           ],
           "id": "third-party-components",
           "title": "16. Kolmandate osapoolte komponendid"
@@ -12236,9 +12279,9 @@
         "reported": "Ainult teatatud, midagi ei muudetud",
         "scope": "Küsib enne koopiat kaks küsimust",
         "scopeOnly": "Küsib, mida üks kinnitus katab",
-        "click": "Üks klõps käivitab testkoopia",
+        "copyRuns": "Testkoopia käivitub ise",
         "dataLoss": "Küsib uuesti enne andmete kaotamist",
-        "signsPlan": "Üks pääsuvõti kinnitab kogu plaani",
+        "signsEach": "Iga töötava keskkonna muudatus vajab pääsuvõtit",
         "promotedCopy": "Parandatud versioon on nüüd töös",
         "skipped": "Vahele jäetud põhjusega, midagi ei muudetud",
         "saved": "Esmalt salvestatud koopia, siis sinu pääsuvõti",
@@ -12267,6 +12310,8 @@
         "dataLoss": "Küsib uuesti enne, kui mõni muudatus kaduma läheb",
         "waiting": "Ootab sinu pääsuvõtit",
         "signs": "Pääsuvõti allkirjastab täpselt ühe käsu",
+        "waitingClick": "Ootab sinu kinnitust",
+        "clicks": "Üks klõps kinnitab kustutamise",
         "updated": "Töötav website kasutab uuendatud pakette",
         "swapped": "Testitud koopia on nüüd töös",
         "deleted": "Koopia kustutatud, töötav website muutmata",

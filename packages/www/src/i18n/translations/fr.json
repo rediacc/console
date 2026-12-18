@@ -9696,7 +9696,7 @@
         "title": "Questions ?"
       },
       "hero": {
-        "effectiveDate": "Date d'entrée en vigueur : 16 janvier 2027",
+        "effectiveDate": "Date d'entrée en vigueur : 17 janvier 2027",
         "title": "Conditions d'utilisation"
       },
       "meta": {
@@ -9786,6 +9786,11 @@
             "de chaque script, pipeline CI, agent d'IA et autre automatisation qui exécute la CLI ou appelle la Plateforme avec vos identifiants ou sur vos Machines, et de tout ce qu'elle fait",
             "des acceptations données par une automatisation : lorsque <code>--accept-terms</code> ou <code>RDC_ACCEPT_TERMS=1</code> est utilisé, les présentes Conditions lient quiconque exécute cette automatisation, et la personne ou l'organisation qui l'a configurée est réputée les avoir acceptées",
             "du respect des licences de tout logiciel tiers déployé sur votre infrastructure"
+          ],
+          "content2": [
+            "Une <strong>« Politique de maintenance »</strong> est une règle, signée par un administrateur de votre organisation, en vertu de laquelle le Renet Agent applique des mises à jour d'images aux Dépôts que la règle désigne, dans la fenêtre horaire et la pause maximale que la règle fixe, sans qu'une personne approuve chaque exécution. Lorsque votre forfait l'inclut, une Politique de maintenance est désactivée tant que vous n'en créez pas une, et vous pouvez la suspendre, la modifier ou la révoquer à tout moment et reporter une exécution isolée. Une étape que les Services classent comme susceptible de supprimer des données n'est jamais couverte par une Politique de maintenance et attend toujours l'approbation d'une personne. Les Politiques de maintenance sont proposées aux Clients qui agissent dans le cadre d'une activité commerciale, industrielle, artisanale ou libérale, et en en créant une, vous confirmez agir en cette qualité.",
+            "Une Politique de maintenance est une automatisation que vous configurez au titre de la présente section 12 et, lorsque l'Accord de traitement des données s'applique, votre instruction documentée à Rediacc. Vous décidez de ce qu'elle couvre et du moment où elle s'exécute, et vous êtes responsable de ces choix et des images tierces qu'elle applique (section 16). La responsabilité de Rediacc pour le Logiciel sur site qui l'exécute est celle qui résulte des sections 18 et 19.",
+            "Avant qu'une exécution au titre d'une Politique de maintenance ne modifie un Dépôt, le Renet Agent répète la mise à jour sur une copie du Dépôt et enregistre un point de récupération. Si l'exécution échoue à ses vérifications avant la réouverture du Dépôt, le Renet Agent ramène le Dépôt à ce point de récupération. Une fois le Dépôt rouvert, revenir au point de récupération est une décision qui revient à une personne, car cela écarte ce qui a été écrit après ce point. Un point de récupération n'annule pas les effets extérieurs au Dépôt, tels que des messages envoyés ou des appels faits à d'autres systèmes, et une mise à jour qui réussit ses vérifications peut tout de même être défectueuse. La Documentation décrit ces mécanismes. Ni la Documentation ni les présentes Conditions ne promettent qu'une mise à jour, ou un retour à un point de récupération, se déroule sans perte, et la section 18 s'applique."
           ]
         },
         "definitions": {
@@ -9869,11 +9874,12 @@
         },
         "freeAndBeta": {
           "id": "free-and-beta",
-          "title": "10. Licence gratuite, forfaits gratuits et fonctionnalités expérimentales",
+          "title": "10. Licence gratuite, forfaits gratuits, fonctionnalités expérimentales et accès anticipé",
           "content": [
             "La Licence gratuite, le forfait Gratuit, les essais et toute fonctionnalité désignée comme « expérimentale », « bêta » ou « préliminaire » (ensemble, les « Services gratuits ») sont fournis à des fins d'évaluation et pour un usage personnel ou interne. Les Services gratuits peuvent être incomplets, instables ou limités, et peuvent évoluer dans les conditions décrites au présent article.",
             "LES SERVICES GRATUITS SONT FOURNIS « EN L'ÉTAT » (« AS IS »), SANS GARANTIE D'AUCUNE SORTE ET SANS AUCUN ENGAGEMENT DE SERVICE. Sous réserve du paragraphe suivant, Rediacc peut modifier, limiter ou interrompre tout Service gratuit à tout moment.",
-            "Si vous êtes un consommateur, Rediacc ne modifie un Service gratuit ou un Abonnement Professional gratuit au titre de l'article 6.6 que pour un motif valable, tel que la sécurité, une exigence légale ou une évolution des Services, sans frais pour vous, et vous en informe à l'avance. Lorsque la modification a une incidence négative plus que mineure sur votre accès au service ou sur son utilisation, Rediacc vous en informe par e-mail au moins trente (30) jours avant sa prise d'effet, et vous pouvez résilier le contrat sans frais dans les trente (30) jours suivant cette information ou la modification, la date la plus tardive étant retenue."
+            "Si vous êtes un consommateur, Rediacc ne modifie un Service gratuit ou un Abonnement Professional gratuit au titre de l'article 6.6 que pour un motif valable, tel que la sécurité, une exigence légale ou une évolution des Services, sans frais pour vous, et vous en informe à l'avance. Lorsque la modification a une incidence négative plus que mineure sur votre accès au service ou sur son utilisation, Rediacc vous en informe par e-mail au moins trente (30) jours avant sa prise d'effet, et vous pouvez résilier le contrat sans frais dans les trente (30) jours suivant cette information ou la modification, la date la plus tardive étant retenue.",
+            "Une <strong>« Fonctionnalité d'accès anticipé »</strong> est une fonctionnalité d'un Abonnement payant que Rediacc propose avant sa disponibilité générale à un Client qui a signé pour elle un avenant d'accès anticipé. Une Fonctionnalité d'accès anticipé n'est pas un Service gratuit : les présentes Conditions, y compris l'article 19, s'y appliquent comme au reste de l'Abonnement payant. L'avenant désigne la fonctionnalité, indique comment le Client cesse de l'utiliser, ce qu'il peut faire à tout moment, et consigne toute durée convenue pour elle ; en cas de conflit entre l'avenant et les présentes Conditions, l'avenant prévaut pour cette fonctionnalité. Rediacc peut modifier ou retirer une Fonctionnalité d'accès anticipé avant sa disponibilité générale moyennant un préavis d'au moins quatorze (14) jours, ou immédiatement lorsque la sécurité ou la loi l'exige. L'Accord de niveau de service ne couvre pas une Fonctionnalité d'accès anticipé, sauf si l'avenant le prévoit."
           ]
         },
         "general": {
@@ -9903,7 +9909,7 @@
           "subsections": {
             "byCustomer": {
               "content": [
-                "Vous indemniserez, défendrez et garantirez Rediacc ainsi que ses concédants de licence, dirigeants, administrateurs, employés et agents contre toute réclamation d'un tiers, et les dommages, pertes et frais qui en résultent (y compris les honoraires juridiques raisonnables), découlant : (a) de vos Données client ou des contenus et applications déployés sur vos Machines ; (b) de votre utilisation des Services en violation des présentes Conditions ou de la Politique d'utilisation acceptable ; (c) d'une automatisation exécutée avec vos identifiants ou sur vos Machines ; ou (d) de votre violation de toute loi ou de tout droit d'un tiers. La présente section ne s'applique pas aux consommateurs lorsque la loi de leur pays de résidence ne le permet pas."
+                "Vous indemniserez, défendrez et garantirez Rediacc ainsi que ses concédants de licence, dirigeants, administrateurs, employés et agents contre toute réclamation d'un tiers, et les dommages, pertes et frais qui en résultent (y compris les honoraires juridiques raisonnables), découlant : (a) de vos Données client ou des contenus et applications déployés sur vos Machines ; (b) de votre utilisation des Services en violation des présentes Conditions ou de la Politique d'utilisation acceptable ; (c) d'une automatisation exécutée avec vos identifiants ou sur vos Machines, y compris une Politique de maintenance ; ou (d) de votre violation de toute loi ou de tout droit d'un tiers. La présente section ne s'applique pas aux consommateurs lorsque la loi de leur pays de résidence ne le permet pas."
               ],
               "title": "20.1 De votre part"
             },
@@ -9928,11 +9934,46 @@
           "title": "15. Propriété intellectuelle et retours"
         },
         "limitationOfLiability": {
-          "content": [
-            "DANS LA MESURE MAXIMALE PERMISE PAR LA LOI APPLICABLE, REDIACC, SES CONCÉDANTS DE LICENCE, SES AFFILIÉS, DIRIGEANTS, ADMINISTRATEURS, EMPLOYÉS OU AGENTS NE SAURAIENT EN AUCUN CAS ÊTRE TENUS RESPONSABLES DE DOMMAGES INDIRECTS, ACCESSOIRES, SPÉCIAUX, CONSÉCUTIFS OU PUNITIFS, NI DE TOUTE PERTE DE BÉNÉFICES, DE REVENUS, DE DONNÉES, D'UTILISATION OU DE CLIENTÈLE, DÉCOULANT DES PRÉSENTES CONDITIONS OU DES SERVICES OU EN LIEN AVEC EUX, QUEL QUE SOIT LE FONDEMENT JURIDIQUE INVOQUÉ ET MÊME S'ILS ONT ÉTÉ INFORMÉS DE LA POSSIBILITÉ DE TELS DOMMAGES.",
-            "LES LIMITATIONS DES SECTIONS 18 ET 19 NE S'APPLIQUENT PAS : (A) À LA RESPONSABILITÉ EN CAS DE DÉCÈS OU DE DOMMAGE CORPOREL CAUSÉ PAR NÉGLIGENCE ; (B) À LA FRAUDE OU À LA DÉCLARATION FRAUDULEUSE ; (C) À LA FAUTE INTENTIONNELLE OU À LA NÉGLIGENCE GRAVE ; NI (D) À TOUTE AUTRE RESPONSABILITÉ QUI NE PEUT ÊTRE EXCLUE OU LIMITÉE EN VERTU DE LA LOI APPLICABLE."
-          ],
           "id": "limitation-of-liability",
+          "subsections": {
+            "excludedDamages": {
+              "title": "19.1 Dommages exclus",
+              "content": [
+                "DANS LA MESURE MAXIMALE PERMISE PAR LA LOI APPLICABLE, REDIACC, SES CONCÉDANTS DE LICENCE, SES AFFILIÉS, DIRIGEANTS, ADMINISTRATEURS, EMPLOYÉS OU AGENTS NE SAURAIENT EN AUCUN CAS ÊTRE TENUS RESPONSABLES DE DOMMAGES INDIRECTS, ACCESSOIRES, SPÉCIAUX, CONSÉCUTIFS OU PUNITIFS, NI DE TOUTE PERTE DE BÉNÉFICES, DE REVENUS, D'UTILISATION OU DE CLIENTÈLE, DÉCOULANT DES PRÉSENTES CONDITIONS OU DES SERVICES OU EN LIEN AVEC EUX, QUEL QUE SOIT LE FONDEMENT JURIDIQUE INVOQUÉ ET MÊME S'ILS ONT ÉTÉ INFORMÉS DE LA POSSIBILITÉ DE TELS DOMMAGES. LA PERTE OU L'ALTÉRATION DE DONNÉES RELÈVE DE LA SECTION 19.2 ET NON DE LA PRÉSENTE SECTION 19.1."
+              ]
+            },
+            "lossOfData": {
+              "title": "19.2 Perte de données",
+              "content": [
+                "LORSQUE REDIACC EST RESPONSABLE DE LA PERTE OU DE L'ALTÉRATION DE DONNÉES CLIENT OU DE DONNÉES DU COMPTE, SA RESPONSABILITÉ EST LIMITÉE AU COÛT RAISONNABLE ET DOCUMENTÉ DE LA RESTAURATION DE CES DONNÉES, DANS LA LIMITE DU COÛT QUE CETTE RESTAURATION AURAIT EXIGÉ SI LES SAUVEGARDES DÉCRITES À LA SECTION 13 AVAIENT ÉTÉ CONSERVÉES. CE COÛT S'IMPUTE SUR LE PLAFOND DE LA SECTION 19.3 OU, LORSQUE LA SECTION 19.4 S'APPLIQUE, SUR LE PLAFOND DE LA SECTION 19.4."
+              ]
+            },
+            "limit": {
+              "title": "19.3 Plafond de responsabilité",
+              "content": [
+                "DANS LA MESURE MAXIMALE PERMISE PAR LA LOI APPLICABLE, LA RESPONSABILITÉ TOTALE CUMULÉE DE REDIACC POUR L'ENSEMBLE DES RÉCLAMATIONS DÉCOULANT DES PRÉSENTES CONDITIONS OU DES SERVICES, OU EN LIEN AVEC EUX, NE DÉPASSERA PAS LE PLUS ÉLEVÉ DES MONTANTS SUIVANTS : (A) LES FRAIS PAYÉS OU DUS POUR VOTRE ABONNEMENT, À REDIACC OU À UN PARTENAIRE AGRÉÉ, AU COURS DES DOUZE (12) MOIS PRÉCÉDANT L'ÉVÉNEMENT À L'ORIGINE DE LA RÉCLAMATION ; ET (B) MILLE DOLLARS AMÉRICAINS (USD 1,000). SI AUCUN FRAIS N'A ÉTÉ PAYÉ NI N'ÉTAIT DÛ POUR CETTE PÉRIODE, LE PLAFOND EST DE CENT DOLLARS AMÉRICAINS (USD 100)."
+              ]
+            },
+            "higherLimit": {
+              "title": "19.4 Plafond relevé en cas de violation de la protection des données et de la sécurité",
+              "content": [
+                "POUR LES RÉCLAMATIONS DÉCOULANT D'UN MANQUEMENT DE REDIACC À SES OBLIGATIONS AU TITRE DE L'ACCORD DE TRAITEMENT DES DONNÉES OU DU DROIT DE LA PROTECTION DES DONNÉES, OU D'UNE ATTEINTE À LA SÉCURITÉ DE LA PLATEFORME CAUSÉE PAR REDIACC ET AYANT ENTRAÎNÉ L'ACCÈS NON AUTORISÉ À DES DONNÉES QUE REDIACC DÉTIENT POUR VOTRE COMPTE, OU LEUR DIVULGATION, LE PLAFOND EST DE TROIS (3) FOIS LE MONTANT FIXÉ PAR LA SECTION 19.3. LES PLAFONDS DES SECTIONS 19.3 ET 19.4 NE S'ADDITIONNENT PAS : LA RESPONSABILITÉ TOTALE CUMULÉE DE REDIACC POUR L'ENSEMBLE DES RÉCLAMATIONS NE DÉPASSE JAMAIS LE MONTANT FIXÉ PAR LA PRÉSENTE SECTION 19.4."
+              ]
+            },
+            "exceptions": {
+              "title": "19.5 Responsabilité non limitée",
+              "content": [
+                "LES LIMITATIONS DES SECTIONS 18 ET 19 NE S'APPLIQUENT PAS : (A) À LA RESPONSABILITÉ EN CAS DE DÉCÈS OU DE DOMMAGE CORPOREL CAUSÉ PAR NÉGLIGENCE ; (B) À LA FRAUDE OU À LA DÉCLARATION FRAUDULEUSE ; (C) À LA FAUTE INTENTIONNELLE OU À LA NÉGLIGENCE GRAVE ; (D) À LA RESPONSABILITÉ AU TITRE DU DROIT DE LA RESPONSABILITÉ DU FAIT DES PRODUITS, QUI NE PEUT ÊTRE EXCLUE OU LIMITÉE PAR CONTRAT ; NI (E) À TOUTE AUTRE RESPONSABILITÉ QUI NE PEUT ÊTRE EXCLUE OU LIMITÉE EN VERTU DE LA LOI APPLICABLE."
+              ]
+            },
+            "application": {
+              "title": "19.6 Application de ces limites",
+              "content": [
+                "Les prix des Services tiennent compte des limites de la présente section 19. Pour un Abonnement Enterprise, le montant que la Licence logicielle Enterprise ou le Bon de commande fixe comme plafond de responsabilité remplace le montant de la section 19.3, et la section 19.4 s'applique à ce montant sauf disposition contraire du Bon de commande.",
+                "Si vous êtes un consommateur, les sections 19.1 à 19.4 ne s'appliquent que dans la mesure permise par le droit impératif de votre pays de résidence, et vous conservez tous les droits que ce droit vous confère et qui ne peuvent être limités par contrat."
+              ]
+            }
+          },
           "title": "19. Limitation de responsabilité"
         },
         "parties": {
@@ -10084,7 +10125,9 @@
         },
         "thirdPartyComponents": {
           "content": [
-            "Le Logiciel sur site inclut ou installe des composants open source tiers, tels que Docker, des environnements d'exécution de conteneurs et des outils de synchronisation de stockage. Ces composants sont régis par leurs propres licences, que liste <code>rdc legal credits --licenses</code>, et sont fournis par Rediacc « EN L'ÉTAT » (« AS IS »), sans garantie. Rediacc n'est pas responsable des services tiers que vous choisissez de connecter aux Services."
+            "Le Logiciel sur site inclut ou installe des composants open source tiers, tels que Docker, des environnements d'exécution de conteneurs et des outils de synchronisation de stockage. Ces composants sont régis par leurs propres licences, que liste <code>rdc legal credits --licenses</code>, et sont fournis par Rediacc « EN L'ÉTAT » (« AS IS »), sans garantie. Rediacc n'est pas responsable des services tiers que vous choisissez de connecter aux Services.",
+            "Les images de conteneurs et les autres logiciels que vous déployez dans un Dépôt, y compris les images qu'applique une Politique de maintenance, sont publiés par des tiers ou par vous. Rediacc ne les publie pas, ne les examine pas et ne les garantit pas, et leurs éditeurs n'agissent pas pour le compte de Rediacc.",
+            "La fonctionnalité d'IA sur site du Logiciel sur site, lorsque vous l'installez, inclut des bibliothèques d'exécution NVIDIA CUDA qui ne sont pas open source. NVIDIA Corporation les concède sous licence selon la NVIDIA Deep Learning Container License, qui reste dans l'image de conteneur sous le nom <code>/NGC-DL-CONTAINER-LICENSE</code>. Vous ne pouvez utiliser ces bibliothèques que dans le cadre du Logiciel sur site, uniquement sur des systèmes dotés de GPU NVIDIA, et non comme un produit distinct. Vous ne pouvez ni les redistribuer séparément, ni les modifier, les décompiler ou en faire l'ingénierie inverse, ni retirer ou altérer les mentions de NVIDIA ou son fichier de licence. NVIDIA et ses concédants conservent tous les droits sur ces bibliothèques et les fournissent « EN L'ÉTAT » (« AS IS »), sans garantie et, dans la mesure permise par la loi, sans responsabilité envers vous. Votre utilisation de ces bibliothèques est soumise aux présentes Conditions, qui doivent être lues comme protégeant NVIDIA au moins dans la mesure où la licence NVIDIA l'exige, et lorsque cette licence est plus stricte que les présentes Conditions pour ces bibliothèques, elle prévaut. NVIDIA ne cautionne pas les Services."
           ],
           "id": "third-party-components",
           "title": "16. Composants tiers"
@@ -12269,9 +12312,9 @@
         "reported": "Seulement signalé, rien n'a changé",
         "scope": "Pose deux questions avant la copie",
         "scopeOnly": "Demande ce que couvre une approbation",
-        "click": "Un clic lance la copie de test",
+        "copyRuns": "La copie de test démarre toute seule",
         "dataLoss": "Redemande avant de perdre des données",
-        "signsPlan": "Une passkey approuve tout le plan",
+        "signsEach": "Chaque modification en production demande une passkey",
         "promotedCopy": "La version corrigée est maintenant en production",
         "skipped": "Ignoré avec une raison, rien n'a changé",
         "saved": "Copie enregistrée d'abord, puis votre passkey",
@@ -12300,6 +12343,8 @@
         "dataLoss": "Redemande avant de perdre la moindre modification",
         "waiting": "En attente de votre passkey",
         "signs": "La passkey signe exactement une commande",
+        "waitingClick": "En attente de votre approbation",
+        "clicks": "Un clic approuve la suppression",
         "updated": "website en production exécute les paquets mis à jour",
         "swapped": "La copie testée est maintenant en production",
         "deleted": "Copie supprimée, website en production inchangé",
