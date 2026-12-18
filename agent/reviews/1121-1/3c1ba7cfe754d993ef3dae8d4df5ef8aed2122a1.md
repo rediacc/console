@@ -22,10 +22,10 @@ Body-Sig: 53f907bd1633e242
 Anchor: in-diff
 Claim: The escape guard `strings.HasPrefix(path.Clean(m.HostPath), "..")` also drops legitimate names that merely start with two dots (e.g. a writable mount `..pgdata:/var/lib/postgresql/data`), so that mount is silently ignored and its contents are classed config, the exact misclassification this commit fixes; no test covers such a name.
 Class: other
-Resolution: open
+Resolution: fixed 4bb7656bc50aced87ae7e36ddd0c51d333346641 | d778be9d 2026-12-18T11:35:51Z
 
 ### 3c1ba7cf.2 [medium] pkg/repository/pathclass.go:80
 Anchor: in-diff
 Claim: A writable mount whose host path is the repository root (e.g. `.:/var/lib/postgresql/data`) gives empty parts and is skipped, so the whole repository, which holds a live database, is classed config and a file-level merge would not refuse it.
 Class: other
-Resolution: open
+Resolution: fixed 4bb7656bc50aced87ae7e36ddd0c51d333346641 | d778be9d 2026-12-18T11:35:52Z
