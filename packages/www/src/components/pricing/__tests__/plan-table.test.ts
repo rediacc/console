@@ -675,7 +675,7 @@ describe('the annual saving (operator decision 2026-12-17)', () => {
 });
 
 describe('the plan-ending windows mirror the account server', () => {
-  // private/account is a submodule; a checkout without it has nothing to compare against.
+  // private/account is a submodule that every lane checks out; a missing one fails here instead of skipping.
   const servicePath = fileURLToPath(
     new URL(
       '../../../../../../private/account/src/services/subscription.service.ts',
@@ -683,7 +683,11 @@ describe('the plan-ending windows mirror the account server', () => {
     )
   );
 
-  it.skipIf(!existsSync(servicePath))('soft landing and the repository license tail', () => {
+  it('soft landing and the repository license tail', () => {
+    expect(
+      existsSync(servicePath),
+      `private/account is not checked out: ${servicePath} is missing (git submodule update --init private/account)`
+    ).toBe(true);
     const service = readFileSync(servicePath, 'utf8');
     expect(service).toContain(`SOFT_LANDING_DAYS = ${SERVICE_TERMS.lapse.softLandingDays};`);
     expect(service).toContain(`+ ${SERVICE_TERMS.lapse.repoLicenseAfterEndDays} * day;`);
