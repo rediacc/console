@@ -29,6 +29,25 @@ try {
     'the fixture defeats a raw argv[1] comparison',
     fs.realpathSync(viaLink) === real && viaLink !== real
   );
+  // The old comparison, evaluated: a probe launched through a symlinked directory sees the two raw strings differ.
+  fs.mkdirSync(path.join(tmp, 'probe'));
+  fs.writeFileSync(
+    path.join(tmp, 'probe/old-compare.mts'),
+    'console.log(String(import.meta.filename === process.argv[1]));\n'
+  );
+  fs.symlinkSync(path.join(tmp, 'probe'), path.join(tmp, 'probe-linked'));
+  const old = spawnSync(TSX, [path.join(tmp, 'probe-linked/old-compare.mts')], {
+    encoding: 'utf8',
+  });
+  check(
+    'the old raw argv[1] comparison is false through a symlinked directory',
+    old.status === 0 && old.stdout.trim() === 'false'
+  );
+  const direct = spawnSync(TSX, [path.join(tmp, 'probe/old-compare.mts')], { encoding: 'utf8' });
+  check(
+    'the old raw argv[1] comparison is true on the direct path (control)',
+    direct.status === 0 && direct.stdout.trim() === 'true'
+  );
   const run = spawnSync(TSX, [viaLink], { encoding: 'utf8' });
   check('a launch through a symlinked directory exits 0', run.status === 0);
   check(
