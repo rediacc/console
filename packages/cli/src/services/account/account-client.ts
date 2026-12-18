@@ -183,10 +183,25 @@ function deadlineMessage(call: AccountCall | undefined, writeOutcomeUnknown: boo
   const pathname = (call?.path ?? '').split('?')[0].replace(`${ACCOUNT_API_PREFIX}`, '');
   const named = DEADLINE_STEPS.find(([prefix]) => pathname.startsWith(prefix));
   const step = named ? named[1] : `${method} ${pathname || 'the request'}`;
-  const hint = writeOutcomeUnknown
-    ? 'The outcome of this change is unknown: check its state before repeating it.'
-    : 'Nothing was changed. Try again in a moment, or narrow the request to fewer repositories or snapshots.';
+  // The server states an unknown write outcome and never states "nothing changed": only a read is known to be safe to repeat.
+  const isRead = method === 'GET' || method === 'HEAD';
+  let hint = 'The outcome of this change is unknown: check its state before repeating it.';
+  if (!writeOutcomeUnknown && isRead) {
+    hint = 'Try again in a moment, or narrow the request to fewer repositories or snapshots.';
+  } else if (!writeOutcomeUnknown) {
+    hint =
+      'The server did not say whether this change was applied: check its state before repeating it.';
+  }
   return `The account server hit its request deadline during ${step} and answered HTTP 504 (this is the server, not the connection to it). ${hint}`;
+}
+
+/** Whether a plain tunnel-level body states `writeOutcome: 'unknown'`. */
+async function writeOutcomeIsUnknown(resp: Response): Promise<boolean> {
+  try {
+    return ((await resp.json()) as { writeOutcome?: unknown }).writeOutcome === 'unknown';
+  } catch {
+    return false;
+  }
 }
 
 function isDeadline(error: unknown, status: number): boolean {
@@ -313,10 +328,11 @@ async function accountServerFetchOnce<T>(
 
   // Tunnel-level errors (decryption failed, invalid envelope) are plain JSON
   if (!resp.ok) {
+    const raw = resp.clone();
     const message = await tunnelErrorMessage(resp);
     if (isDeadline(message, resp.status)) {
       throw createAccountError(
-        deadlineMessage({ method, path }, false),
+        deadlineMessage({ method, path }, await writeOutcomeIsUnknown(raw)),
         resp.status,
         ACCOUNT_DEADLINE
       );

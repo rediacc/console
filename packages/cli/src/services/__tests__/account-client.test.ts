@@ -36,8 +36,12 @@ vi.mock('@rediacc/shared/e2e', async (importOriginal) => ({
 }));
 
 import { WK_ACCOUNT_DEFAULT_ORIGIN } from '@rediacc/shared/config/well-known.generated';
+import { type E2eRequestEnvelope, openRequest, sealResponse } from '@rediacc/shared/e2e';
 import { BAKED_IN_REGIONS, type RegionInfo } from '@rediacc/shared/regions';
 import {
+  ACCOUNT_DEADLINE,
+  type AccountFetchError,
+  accountServerFetch,
   fetchServerInfo,
   getServerKeyMaterial,
   ServerE2eKeyUnavailableError,
@@ -383,5 +387,68 @@ describe('getServerKeyMaterial tiers', () => {
     expect(edit(otherServer).account?.e2ePublicKey).toBeUndefined();
     // Still the same server and still no key: the discovered key is saved.
     expect(edit({ account: { accountServer: server } }).account?.e2ePublicKey).toBe(discovered);
+  });
+});
+
+/** Drives accountServerFetch against a server whose answer is `reply(aesKey)`: the inner 504 sealed in an HTTP 200, or a plain non-ok tunnel response. */
+async function deadlineCall(
+  method: string,
+  reply: (aesKey: CryptoKey) => Promise<Response>
+): Promise<AccountFetchError> {
+  const pair = (await crypto.subtle.generateKey({ name: 'X25519' }, true, [
+    'deriveBits',
+  ])) as CryptoKeyPair;
+  const fetchImpl = (async (_url: string, init: RequestInit) => {
+    const { aesKey } = await openRequest(
+      pair.privateKey,
+      JSON.parse(init.body as string) as E2eRequestEnvelope
+    );
+    return reply(aesKey);
+  }) as unknown as typeof fetch;
+  return (await accountServerFetch('/account/api/v1/backups/stores/s1/verify', {
+    method,
+    token: 'rdt_x',
+    serverUrl: 'https://account.example.test',
+    fetchImpl,
+    serverKey: { key: pair.publicKey, keyId: 'test-key' },
+  }).catch((e: unknown) => e)) as AccountFetchError;
+}
+
+const tunnelDeadline = (body: Record<string, unknown>) => () =>
+  Promise.resolve(new Response(JSON.stringify({ error: 'deadline', ...body }), { status: 504 }));
+
+const sealedDeadline = (body: Record<string, unknown>) => async (aesKey: CryptoKey) =>
+  new Response(
+    JSON.stringify(await sealResponse(aesKey, 504, JSON.stringify({ error: 'deadline', ...body }))),
+    { status: 200 }
+  );
+
+describe('a request deadline claims nothing about changes the server did not state', () => {
+  it('a tunnel-level 504 with writeOutcome unknown on a write says the outcome is unknown', async () => {
+    const error = await deadlineCall('POST', tunnelDeadline({ writeOutcome: 'unknown' }));
+    expect(error.code).toBe(ACCOUNT_DEADLINE);
+    expect(error.status).toBe(504);
+    expect(error.message).toContain('outcome of this change is unknown');
+    expect(error.message).not.toContain('Nothing was changed');
+  });
+
+  it('a tunnel-level 504 on a read still names the deadline and offers a retry', async () => {
+    const error = await deadlineCall('GET', tunnelDeadline({}));
+    expect(error.code).toBe(ACCOUNT_DEADLINE);
+    expect(error.message).toContain('request deadline during GET');
+    expect(error.message).toContain('Try again');
+  });
+
+  it('a sealed 504 on a write without writeOutcome does not say nothing was changed', async () => {
+    const error = await deadlineCall('POST', sealedDeadline({}));
+    expect(error.code).toBe(ACCOUNT_DEADLINE);
+    expect(error.message).not.toContain('Nothing was changed');
+    expect(error.message).toContain('check its state before repeating');
+  });
+
+  it('a sealed 504 on a read never claims nothing was changed', async () => {
+    const error = await deadlineCall('GET', sealedDeadline({}));
+    expect(error.message).not.toContain('Nothing was changed');
+    expect(error.message).toContain('Try again');
   });
 });
