@@ -4938,6 +4938,49 @@ def test_worker_uploaded_at_reads_the_newest_deployment_created_on():
         lab.worker_uploaded_at("account-acme", run=failed)
 
 
+def test_worker_build_commit_reads_the_message_of_the_newest_deployment():
+    """A company deploy records `build:<sha>`; the newest deployment's message is read, and a deployment without one, none at all, or a short sha reads as unknown."""
+    sha = "a" * 40
+    newest = {
+        "created_on": "2026-12-09T10:00:00Z",
+        "annotations": {"workers/message": "build:" + sha},
+    }
+    older = {
+        "created_on": "2026-12-01T10:00:00Z",
+        "annotations": {"workers/message": "build:" + "b" * 40},
+    }
+
+    def rows(*items):
+        return lambda *_a: lab.Proc(0, json.dumps(list(items)), "")
+
+    assert lab.worker_build_commit("account-acme", run=rows(older, newest)) == sha
+    bare = {"created_on": "2026-12-09T10:00:00Z", "annotations": {}}
+    assert lab.worker_build_commit("account-acme", run=rows(older, bare)) == ""
+    short = {"created_on": "2026-12-09T10:00:00Z", "annotations": {"workers/message": "build:abc"}}
+    assert lab.worker_build_commit("account-acme", run=rows(short)) == ""
+    assert lab.worker_build_commit("account-acme", run=rows()) == ""
+
+
+def test_commit_is_ancestor_asks_git_in_the_named_repository(tmp_path, monkeypatch):
+    monkeypatch.setattr(lab, "root", lambda: tmp_path)
+    seen = []
+
+    def run(argv, cwd, _env):
+        seen.append((list(argv), cwd))
+        return lab.Proc(0 if argv[-2] == "fix" else 1, "", "")
+
+    assert (
+        lab.commit_is_ancestor("private/account", "fix", "head", run=run) is False
+    )  # no directory
+    (tmp_path / "private" / "account").mkdir(parents=True)
+    assert lab.commit_is_ancestor("private/account", "fix", "head", run=run) is True
+    assert lab.commit_is_ancestor("private/account", "other", "head", run=run) is False
+    assert seen[0] == (
+        ["git", "merge-base", "--is-ancestor", "fix", "head"],
+        tmp_path / "private" / "account",
+    )
+
+
 def test_commit_time_is_empty_for_a_missing_repository_directory_and_a_failed_git(
     tmp_path, monkeypatch
 ):

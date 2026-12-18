@@ -81,6 +81,8 @@ MISSING_REGION = "ARG_REGION: --region is required (eu, us, asia)"
 
 # `$REPO_ROOT/workers/account` (:20), relative to the repo root `common.sh`'s own location resolves to. NOT cwd: the twin can be invoked from anywhere.
 WORKER_SUBDIR = ("workers", "account")
+# The repository whose commit a company Worker is built from: its `main` is served code of the private/account submodule, so the recorded build commit is that submodule's HEAD.
+BUILD_SOURCE_SUBDIR = ("private", "account")
 
 # The sed program at :50, byte for byte. A BRE, and both `.*` are GREEDY, which is what `THE_LAST_QUOTE_WINS` below is about.
 SED_PROGRAM = r's/.*= *"\(.*\)"/\1/'
@@ -411,9 +413,22 @@ def migration_refused(
     return False
 
 
-def deploy_argv(config: str) -> list[str]:
-    """`npx wrangler deploy --config "$CONFIG"` (:64)."""
-    return [*wrangler_cmd.ARGV, "deploy", "--config", config]
+def deploy_argv(config: str, build: str = "") -> list[str]:
+    """`npx wrangler deploy --config "$CONFIG"` (:64). A company Worker passes the commit its code was built from, written as the deployment message `build:<sha>` so the enterprise proof can read which build a Worker runs."""
+    message = ["--message", "build:%s" % build] if build else []
+    return [*wrangler_cmd.ARGV, "deploy", "--config", config, *message]
+
+
+def build_commit(source_dir: pathlib.Path) -> str:
+    """The full commit `source_dir` (the account worker tree the build runs in) stands at, or "" when it cannot be read."""
+    done = subprocess.run(
+        ["git", "-C", str(source_dir), "rev-parse", "HEAD"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    sha = done.stdout.strip()
+    return sha if done.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", sha) else ""
 
 
 def _has_credentials(env: typing.Mapping[str, str]) -> bool:
@@ -600,6 +615,15 @@ def main(argv: list[str]) -> int:
     except console_executor.RefusedError as exc:
         log.error(str(exc))
         return 1
+    build = ""
+    if company is not None:
+        build = build_commit(common.repo_root().joinpath(*BUILD_SOURCE_SUBDIR))
+        # A real company deploy that cannot name its build would leave a Worker the proof can never read; a dry run and the route-less stub deploy no build.
+        if not build and not {"ARG_DRY_RUN", "ARG_STUB"} & args.keys():
+            log.error(
+                "the commit of the private/account tree cannot be read, so the deploy would not record its build"
+            )
+            return 1
     if company is not None and company.account_config is not None:
         worker_dir = company.account_config.parent
         config = company.account_config.name
@@ -656,7 +680,7 @@ def main(argv: list[str]) -> int:
                 print("would create queue: %s" % shown(name), flush=True)
         print("would run: %s" % shown(" ".join(migrations_argv(db_preview, config))), flush=True)
         print(
-            "would run: %s" % " ".join([shown(part) for part in deploy_argv(config)]),
+            "would run: %s" % " ".join([shown(part) for part in deploy_argv(config, build)]),
             flush=True,
         )
         return 0
@@ -709,7 +733,7 @@ def main(argv: list[str]) -> int:
         return status  # `set -e`
     log.info("Migrations applied to %s" % shown(db_name))
 
-    status = _run(deploy_argv(config))
+    status = _run(deploy_argv(config, build))
     if status != 0:
         return status  # `set -e`
     log.info("Account worker deployed: %s" % (region if company is None else label))

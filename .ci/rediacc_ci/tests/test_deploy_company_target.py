@@ -953,6 +953,7 @@ def account_fakes(lroot, monkeypatch):
     monkeypatch.setattr(da, "portal_sitekey_refusal", lambda *_unused: None)
     monkeypatch.setattr(da, "check_services", lambda *_unused: None)
     monkeypatch.setattr(da, "check_queues", lambda *_unused, **_kw: [])
+    monkeypatch.setattr(da, "build_commit", lambda _dir: "e" * 40)
     monkeypatch.setattr(da, "portal_smoke", lambda *_unused: None)
 
 

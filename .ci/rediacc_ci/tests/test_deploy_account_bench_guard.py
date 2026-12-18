@@ -11,6 +11,7 @@ from rediacc_ci.deploy import deploy_account as port
 
 if typing.TYPE_CHECKING:
     import pathlib
+import subprocess
 
 ENV = {"CLOUDFLARE_API_TOKEN": "tok", "CLOUDFLARE_ACCOUNT_ID": "acct"}
 BOOKMARK = "00000085-0000024c-00004c6d-8e61117bf38d7adb71b934ebbf891683"
@@ -20,6 +21,9 @@ HELD = migration_guard.Guarded(
     "0218_drop_backup_exists_pins.sql",
     "requires PLAN-d1-scaling.md#LD1 (box LD1, sig 327ac9d3), which is still OPEN",
 )
+
+
+BUILD = "c" * 40
 
 
 @pytest.fixture
@@ -48,6 +52,7 @@ def world(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(port, "check_services", lambda *_a: None)
     monkeypatch.setattr(port, "check_queues", lambda *_a, **_k: [])
     monkeypatch.setattr(port, "portal_smoke", lambda *_a: None)
+    monkeypatch.setattr(port, "build_commit", lambda _dir: BUILD)
 
     def company(bench: bool) -> None:
         target = console_executor.CompanyTarget(
@@ -130,3 +135,39 @@ def test_bench_dry_run_with_credentials_names_the_bookmark_and_takes_none(
     assert port.main([*ARGV, "--dry-run"]) == 0
     assert events == []
     assert "would take a D1 bookmark" in capsys.readouterr().out
+
+
+def test_a_company_deploy_records_its_build_commit_in_the_wrangler_message(
+    world, monkeypatch
+) -> None:
+    events, company = world
+    company(bench=True)
+    _env(monkeypatch, creds=True)
+    assert port.main(ARGV) == 0
+    deploys = [e for e in events if " deploy --config " in e]
+    assert len(deploys) == 1, events
+    assert deploys[0].endswith("--message build:%s" % BUILD)
+
+
+def test_a_company_deploy_whose_build_commit_is_unreadable_deploys_nothing(
+    world, monkeypatch
+) -> None:
+    events, company = world
+    company(bench=True)
+    _env(monkeypatch, creds=True)
+    monkeypatch.setattr(port, "build_commit", lambda _dir: "")
+    assert port.main(ARGV) == 1
+    assert events == []
+
+
+def test_build_commit_reads_the_head_of_a_git_tree_and_nothing_elsewhere(tmp_path) -> None:
+    assert port.build_commit(tmp_path / "absent") == ""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.com"]
+    for argv in (["init", "-q"], ["commit", "-q", "--allow-empty", "-m", "x"]):
+        subprocess.run([*git, *argv], check=True, capture_output=True)
+    head = subprocess.run([*git, "rev-parse", "HEAD"], check=True, capture_output=True, text=True)
+    assert port.build_commit(repo) == head.stdout.strip()
+    assert port.deploy_argv("c.toml", "d" * 40)[-2:] == ["--message", "build:" + "d" * 40]
+    assert "--message" not in port.deploy_argv("c.toml")

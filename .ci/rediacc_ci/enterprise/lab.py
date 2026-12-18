@@ -108,7 +108,8 @@ _GROUPS: dict[str, tuple[str, ...]] = {
         "turnstile_domains",
     ),
     "K2": (
-        "target_version", "versions", "caller_version", "caller_uploaded_at", "commit_time", "release",
+        "target_version", "versions", "caller_version", "caller_uploaded_at", "caller_build_commit",
+        "commit_contains", "commit_time", "release",
     ),
     "V5": ("reset_release",),
     "V6": ("mint", "present"),
@@ -421,6 +422,16 @@ class LiveLab:
         if self._live_find(name) is None:
             return ""
         return worker_uploaded_at(caller)
+
+    def caller_build_commit(self, caller: str) -> str:
+        """The commit the company Worker was built from (the `build:<sha>` message its newest deployment was uploaded with), or "" when it is no company's Worker or its deployment records none."""
+        name = caller.removeprefix("account-")
+        if self._live_find(name) is None:
+            return ""
+        return worker_build_commit(caller)
+
+    def commit_contains(self, repo: str, ancestor: str, commit: str) -> bool:
+        return commit_is_ancestor(repo, ancestor, commit)
 
     def commit_time(self, repo: str, commit: str) -> str:
         return commit_time(repo, commit)
@@ -2927,6 +2938,28 @@ def worker_uploaded_at(worker: str, *, run: Runner = run_process) -> str:
     """When the newest deployment of `worker` was created (its `created_on`), or "" when none carries one."""
     rows = _deployments(worker, run)
     return str(rows[0].get("created_on") or "") if rows else ""
+
+
+BUILD_MESSAGE = re.compile(r"\bbuild:([0-9a-f]{40})\b")
+
+
+def worker_build_commit(worker: str, *, run: Runner = run_process) -> str:
+    """The full commit named by `build:<sha>` in the message of `worker`'s newest deployment (a company deploy writes it, `deploy_account.deploy_argv`), or "" when that deployment carries none."""
+    rows = _deployments(worker, run)
+    if not rows:
+        return ""
+    annotations = rows[0].get("annotations")
+    message = str(annotations.get("workers/message") or "") if isinstance(annotations, dict) else ""
+    found = BUILD_MESSAGE.search(message)
+    return found.group(1) if found else ""
+
+
+def commit_is_ancestor(repo: str, ancestor: str, commit: str, *, run: Runner = run_process) -> bool:
+    """Whether `ancestor` is `commit` or one of its ancestors in the repository `repo`; False when the directory is absent or either commit is unknown there."""
+    cwd = root().joinpath(repo)
+    if not cwd.is_dir():
+        return False
+    return run(["git", "merge-base", "--is-ancestor", ancestor, commit], cwd, None).rc == 0
 
 
 def commit_time(repo: str, commit: str, *, run: Runner = run_process) -> str:
