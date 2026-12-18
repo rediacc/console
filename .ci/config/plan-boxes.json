@@ -4126,8 +4126,8 @@
       "owner": "ada1492d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 25,
-      "done": 3,
+      "open": 24,
+      "done": 4,
       "open_sigs": [
         "002a5674",
         "01ad6ecf",
@@ -4135,7 +4135,6 @@
         "31b39c94",
         "3b2482bc",
         "3dd64553",
-        "3ddb6841",
         "50f8262b",
         "52e28092",
         "573aee7c",
@@ -4156,6 +4155,7 @@
         "ff14e386"
       ],
       "done_sigs": [
+        "3ddb6841",
         "448e1824",
         "6d292bad",
         "79d8fc80"
