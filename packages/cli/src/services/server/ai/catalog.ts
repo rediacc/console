@@ -6,7 +6,13 @@
  * `CatalogError` with a stable code; the callers map codes to translated text.
  */
 
-import { createHash, createPublicKey, verify } from 'node:crypto';
+import { createHash, createPublicKey, type KeyObject, verify } from 'node:crypto';
+import {
+  MLDSA_CONTEXTS,
+  MLDSA65_ALGORITHM,
+  MLDSA65_PUBLIC_KEY_BYTES,
+  MLDSA65_SIGNATURE_BYTES,
+} from '@rediacc/shared/config-crypto/mldsa65';
 import { type CatalogKey, PINNED_CATALOG_KEYS } from './catalog-keys.js';
 
 export const CATALOG_SCHEMA = 1;
@@ -23,7 +29,8 @@ export type CatalogErrorCode =
   | 'manifest-seq'
   | 'object-size'
   | 'object-sha256'
-  | 'unknown-object';
+  | 'unknown-object'
+  | 'key-id';
 
 export class CatalogError extends Error {
   constructor(
@@ -79,9 +86,12 @@ export interface CatalogEntry {
 export interface CatalogManifest {
   schema: number;
   seq: number;
+  /** The signing key's algorithm (`CatalogAlg`); it must be the algorithm of the key that verified the manifest. */
   alg: string;
   created_at: string;
   models: CatalogEntry[];
+  /** The signing key's id inside the signed bytes (PLAN-post-quantum S6); required under ML-DSA-65. */
+  key_id?: string;
 }
 
 export interface CatalogPointer {
@@ -89,6 +99,8 @@ export interface CatalogPointer {
   seq: number;
   manifest_sha256: string;
   published_at: string;
+  /** As `CatalogManifest.key_id`. */
+  key_id?: string;
 }
 
 export interface VerifiedCatalog {
@@ -106,10 +118,15 @@ function shape(what: string, why: string): CatalogError {
   return new CatalogError('bad-shape', `${what}: ${why}`);
 }
 
-function asObj(v: unknown, what: string, keys: readonly string[]): Obj {
+function asObj(
+  v: unknown,
+  what: string,
+  keys: readonly string[],
+  optional: readonly string[] = []
+): Obj {
   if (typeof v !== 'object' || v === null || Array.isArray(v)) throw shape(what, 'not an object');
   const o = v as Obj;
-  const extra = Object.keys(o).filter((k) => !keys.includes(k));
+  const extra = Object.keys(o).filter((k) => !keys.includes(k) && !optional.includes(k));
   if (extra.length > 0) throw shape(what, `unknown field ${extra[0]}`);
   const missing = keys.filter((k) => !(k in o));
   if (missing.length > 0) throw shape(what, `missing field ${missing[0]}`);
@@ -141,6 +158,14 @@ const sha = (o: Obj, k: string, what: string): string => {
   const v = str(o, k, what);
   if (!SHA256_HEX.test(v)) throw shape(what, `${k} is not a lower-case sha256`);
   return v;
+};
+const KEY_ID_HEX = /^[0-9a-f]{16}$/;
+/** The optional `key_id` member: absent, or 16 lower-case hex characters. */
+const keyIdOf = (o: Obj, what: string): { key_id?: string } => {
+  if (!('key_id' in o)) return {};
+  const v = str(o, 'key_id', what);
+  if (!KEY_ID_HEX.test(v)) throw shape(what, 'key_id is not 16 lower-case hex characters');
+  return { key_id: v };
 };
 const time = (o: Obj, k: string, what: string): string => {
   const v = str(o, k, what);
@@ -271,13 +296,12 @@ function parseJson(raw: Uint8Array, what: string): unknown {
 }
 
 export function parseManifest(raw: Uint8Array): CatalogManifest {
-  const o = asObj(parseJson(raw, 'manifest'), 'manifest', [
-    'schema',
-    'seq',
-    'alg',
-    'created_at',
-    'models',
-  ]);
+  const o = asObj(
+    parseJson(raw, 'manifest'),
+    'manifest',
+    ['schema', 'seq', 'alg', 'created_at', 'models'],
+    ['key_id']
+  );
   if (o.schema !== CATALOG_SCHEMA) throw shape('manifest', `schema must be ${CATALOG_SCHEMA}`);
   if (!Array.isArray(o.models) || o.models.length === 0) throw shape('manifest', 'models is empty');
   return {
@@ -286,16 +310,17 @@ export function parseManifest(raw: Uint8Array): CatalogManifest {
     alg: str(o, 'alg', 'manifest'),
     created_at: time(o, 'created_at', 'manifest'),
     models: o.models.map(parseEntry),
+    ...keyIdOf(o, 'manifest'),
   };
 }
 
 export function parsePointer(raw: Uint8Array): CatalogPointer {
-  const o = asObj(parseJson(raw, 'pointer'), 'pointer', [
-    'channel',
-    'seq',
-    'manifest_sha256',
-    'published_at',
-  ]);
+  const o = asObj(
+    parseJson(raw, 'pointer'),
+    'pointer',
+    ['channel', 'seq', 'manifest_sha256', 'published_at'],
+    ['key_id']
+  );
   const channel = str(o, 'channel', 'pointer');
   if (!(CATALOG_CHANNELS as readonly string[]).includes(channel)) {
     throw shape('pointer', `channel ${channel} is not one of ${CATALOG_CHANNELS.join(', ')}`);
@@ -305,28 +330,78 @@ export function parsePointer(raw: Uint8Array): CatalogPointer {
     seq: int(o, 'seq', 'pointer', 1),
     manifest_sha256: sha(o, 'manifest_sha256', 'pointer'),
     published_at: time(o, 'published_at', 'pointer'),
+    ...keyIdOf(o, 'pointer'),
   };
 }
 
 const SPKI_ED25519_PREFIX = Buffer.from('302a300506032b6570032100', 'hex');
+const ED25519_RAW_BYTES = 32;
+const ED25519_SIGNATURE_BYTES = 64;
+/** The FIPS 204 context the catalog's pointer and manifest are signed under (S6). */
+const MODEL_CONTEXT = Buffer.from(MLDSA_CONTEXTS.model);
 
-function publicKeyObject(key: CatalogKey) {
+/** The raw public key bytes of a pinned key; an SPKI-wrapped Ed25519 key loses its DER header. */
+function rawPublicKey(key: CatalogKey): Buffer {
   const der = Buffer.from(key.key.trim(), 'base64');
-  const spki = der.length === 32 ? Buffer.concat([SPKI_ED25519_PREFIX, der]) : der;
-  return createPublicKey({ key: spki, format: 'der', type: 'spki' });
+  if (
+    key.alg === 'ed25519' &&
+    der.length === SPKI_ED25519_PREFIX.length + ED25519_RAW_BYTES &&
+    der.subarray(0, SPKI_ED25519_PREFIX.length).equals(SPKI_ED25519_PREFIX)
+  ) {
+    return der.subarray(SPKI_ED25519_PREFIX.length);
+  }
+  return der;
 }
 
-/** True when any pinned key signed `data`; the `.sig` text is base64 and a trailing newline is allowed. */
-function signatureHolds(keys: readonly CatalogKey[], data: Uint8Array, sig: Uint8Array): boolean {
-  const raw = Buffer.from(Buffer.from(sig).toString('utf8').trim(), 'base64');
-  return keys.some((k) => {
-    if (k.alg !== 'ed25519') return false;
-    try {
-      return verify(null, data, publicKeyObject(k), raw);
-    } catch {
-      return false;
+/**
+ * The key id a signed pointer or manifest names (S6): SHA-256("ML-DSA-65" || raw key)[:8] in hex for
+ * ML-DSA-65, SHA-256(raw 32-byte key)[:8] for Ed25519, as renet's `pqsig.KeyID`.
+ */
+export function catalogKeyId(key: CatalogKey): string {
+  const hash = createHash('sha256');
+  if (key.alg === 'ml-dsa-65') hash.update(MLDSA65_ALGORITHM);
+  return hash.update(rawPublicKey(key)).digest('hex').slice(0, 16);
+}
+
+/** One pinned key's verdict on `sig` over `data`; a malformed key or a wrong-length signature is false. */
+function keyHolds(key: CatalogKey, data: Uint8Array, sig: Buffer): boolean {
+  try {
+    const raw = rawPublicKey(key);
+    if (key.alg === 'ed25519') {
+      if (raw.length !== ED25519_RAW_BYTES || sig.length !== ED25519_SIGNATURE_BYTES) return false;
+      const spki = Buffer.concat([SPKI_ED25519_PREFIX, raw]);
+      return verify(null, data, createPublicKey({ key: spki, format: 'der', type: 'spki' }), sig);
     }
-  });
+    if (key.alg === 'ml-dsa-65') {
+      if (raw.length !== MLDSA65_PUBLIC_KEY_BYTES || sig.length !== MLDSA65_SIGNATURE_BYTES) {
+        return false;
+      }
+      const publicKey = createPublicKey({
+        key: raw,
+        format: 'raw-public',
+        asymmetricKeyType: 'ml-dsa-65',
+      } as unknown as Parameters<typeof createPublicKey>[0]);
+      return verify(
+        null,
+        data,
+        { key: publicKey, context: MODEL_CONTEXT } as unknown as KeyObject,
+        sig
+      );
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+/** The pinned key that signed `data`, or undefined; the `.sig` text is base64 and a trailing newline is allowed. */
+function signingKey(
+  keys: readonly CatalogKey[],
+  data: Uint8Array,
+  sig: Uint8Array
+): CatalogKey | undefined {
+  const raw = Buffer.from(Buffer.from(sig).toString('utf8').trim(), 'base64');
+  return keys.find((k) => keyHolds(k, data, raw));
 }
 
 function checkSignature(
@@ -334,10 +409,28 @@ function checkSignature(
   what: string,
   data: Uint8Array,
   sig: Uint8Array
-): void {
+): CatalogKey {
   if (keys.length === 0) throw new CatalogError('keyless', 'no catalog key is pinned');
-  if (!signatureHolds(keys, data, sig)) {
+  const key = signingKey(keys, data, sig);
+  if (!key) {
     throw new CatalogError('bad-signature', `the ${what} is not signed by the catalog key`);
+  }
+  return key;
+}
+
+/**
+ * S6's key id inside the signed bytes: under an ML-DSA-65 key the payload must name that key's id; an
+ * Ed25519 payload of the cutover window predates the field, so an absent one is accepted there, and a
+ * present one must still match.
+ */
+function checkKeyId(key: CatalogKey, what: string, keyId: string | undefined): void {
+  if (keyId === undefined && key.alg === 'ed25519') return;
+  const want = catalogKeyId(key);
+  if (keyId !== want) {
+    throw new CatalogError(
+      'key-id',
+      `the ${what} names key ${keyId ?? '(none)'}, it was signed by ${want}`
+    );
   }
 }
 
@@ -362,8 +455,9 @@ export function verifyCatalog(
   options: VerifyCatalogOptions
 ): VerifiedCatalog {
   const keys = options.keys ?? PINNED_CATALOG_KEYS;
-  checkSignature(keys, 'pointer', input.pointer, input.pointerSig);
+  const pointerKey = checkSignature(keys, 'pointer', input.pointer, input.pointerSig);
   const pointer = parsePointer(input.pointer);
+  checkKeyId(pointerKey, 'pointer', pointer.key_id);
   if (pointer.channel !== options.channel) {
     throw new CatalogError(
       'channel-mismatch',
@@ -381,8 +475,15 @@ export function verifyCatalog(
       `the manifest is ${digest}, the pointer names ${pointer.manifest_sha256}`
     );
   }
-  checkSignature(keys, 'manifest', input.manifest, input.manifestSig);
+  const manifestKey = checkSignature(keys, 'manifest', input.manifest, input.manifestSig);
   const manifest = parseManifest(input.manifest);
+  checkKeyId(manifestKey, 'manifest', manifest.key_id);
+  if (manifest.alg !== manifestKey.alg) {
+    throw new CatalogError(
+      'key-id',
+      `the manifest names alg ${manifest.alg}, it was signed by a ${manifestKey.alg} key`
+    );
+  }
   if (manifest.seq !== pointer.seq) {
     throw new CatalogError(
       'manifest-seq',

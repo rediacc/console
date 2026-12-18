@@ -5,11 +5,14 @@
  * for the post-quantum migration (PLAN-post-quantum S6): a new algorithm is a new entry, not a new code path.
  */
 
-export type CatalogAlg = 'ed25519';
+export type CatalogAlg = 'ed25519' | 'ml-dsa-65';
 
 export interface CatalogKey {
   readonly alg: CatalogAlg;
-  /** Base64 of the raw 32-byte Ed25519 public key or its SPKI DER wrapping. */
+  /**
+   * Base64 of the public key: for `ed25519` the raw 32 bytes or their SPKI DER wrapping, for `ml-dsa-65`
+   * the raw 1952 bytes (FIPS 204; the catalog is signed under the `rediacc/model/v1` context).
+   */
   readonly key: string;
 }
 

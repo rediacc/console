@@ -72,6 +72,24 @@ describe('ML-DSA-65 advisory signatures', () => {
     expect(text).toContain(`"keyId":"${key.keyId}"`);
   });
 
+  it("signs whatever key id the caller passes, and every verifier refuses an id that is not the key's", async () => {
+    const seed = generateMldsaSeed();
+    const key = await importMldsaSeed(seed);
+    const pub = await importAdvisoryPublicKey(key.publicKeyBase64);
+    const wrong = await signAdvisory(
+      FIXTURE_ADVISORY,
+      await importAdvisoryPrivateKey(seed),
+      '0000000000000000'
+    );
+    expect(await verifySignedAdvisory(wrong, pub)).toBeNull();
+    const right = await signAdvisory(
+      FIXTURE_ADVISORY,
+      await importAdvisoryPrivateKey(seed),
+      key.keyId
+    );
+    expect(await verifySignedAdvisory(right, pub)).toEqual(FIXTURE_ADVISORY);
+  });
+
   it('refuses an entry naming another key id, or signed without the key id', async () => {
     const key = await importMldsaSeed(generateMldsaSeed());
     const pub = await importAdvisoryPublicKey(key.publicKeyBase64);
