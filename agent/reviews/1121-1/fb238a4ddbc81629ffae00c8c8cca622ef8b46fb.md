@@ -22,10 +22,10 @@ Body-Sig: 6a584bcc3b5debd1
 Anchor: in-diff
 Claim: bao_path() uses `source.get(BAO_PATH_ENV) or DEFAULT_BAO_PATH`, so an empty string falls back to `enterprise` but a whitespace-only value such as " " is returned as the OpenBao path unchanged; no test covers whitespace.
 Class: other
-Resolution: open
+Resolution: fixed 75d02c6a71207d42299d9fe91c9a4f96530e2789 | d778be9d 2026-12-18T05:12:15Z
 
 ### fb238a4d.2 [low] .ci/rediacc_ci/enterprise/lab.py:297
 Anchor: in-diff
 Claim: With ENTERPRISE_PROOF_BAO_PATH unset, the context for export and remove (including delete_data=True) now binds the shared `enterprise` store silently, where the removed refusal used to stop the run; the commit states this intent, but the fail-closed guard for destructive paths is gone.
 Class: other
-Resolution: open
+Resolution: fixed 75d02c6a71207d42299d9fe91c9a4f96530e2789 | d778be9d 2026-12-18T05:12:15Z
