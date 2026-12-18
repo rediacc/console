@@ -1,4 +1,4 @@
-## SESSION d778be9d 2026-12-18T17:30:33Z
+## SESSION d778be9d 2026-12-18T18:10:01Z
 
 2026-12-18 ~10:00Z. Branch 1121-1, main checkout, draft PR #607. Operator AWAY since 10:47Z (/afk: drain hand drills and lead steps in parallel). Stop hook effort OFF by operator request.
 
@@ -7,18 +7,16 @@
 <!-- stategen:delegated end -->
 
 ## Overnight
-- Operator back and answering; rulings today: region-loss real run ASKED:13:23Z, Node 26 now ASKED:13:23Z (host on v26.15.0), exact-browse kernel route ASKED:13:28Z, team-grant ceiling on the grant + explicit ceiling config ASKED:15:25Z, restore sweeps 3-5 repos are enough (chat, ~16:40Z).
-- Ticked today (all committed): 5 present steps, licence v3, fleet csi a7da142f + kubelet fe8d71ec, J5 restore, SR-L1 caps, FP-L1 free Professional, preview-signer X1, exact-browse X1 reopened (link-without-remount owed on 4 OS, runner a05e7be36ba98b120), R1 region-loss reopened (timings writer acf244bb44c08141c). Pricing plan-model, seat-repo-caps, stripe-disable closed. Last commit 96daee91e3.
-- Incident #84b38ccf resolved: eu-bench back on org muhammed@rediacc.com.
-- Land queue holds my entries 2478-2499 (direct land chain bxi0j060e running for 2493 harness, 2487 onprem, 2485 release_preview). After 2493: rerun fleet suites 23a/23c/26/27/34; after 2487: on-premise family.
-- Running: bench runner E a90d8c5402c302d31 (forensics drill first, then billing-upgrade which unblocks the coupon tick, then config boxes), hostinger runner a05e7be36ba98b120? (check), exact-browse X4 writer ac77c418b06c1e00b, hook findings writer a5d6674c086c1b877, pins writer a9fe282aadc54f9ae (10 stale bumps), CLI redeem writer.
-- Coupons CP-L1 transcript is under its Outcome; tick it once PLAN-pricing-billing-upgrade's live box ticks.
+- Operator present today; rulings: region-loss real run and Node 26 now ASKED:13:23Z (host on Node v26.15.0, npm 12.2.3), exact-browse kernel route ASKED:13:28Z, team-grant ceiling ASKED:15:25Z, restore sweeps of 3-5 repos enough (~16:40Z), win11-spike VM deleted (disk 67 GB free), operator grants SES send-as emergency@rediacc.com ASKED:18:08Z (#10bf78a9, then rerun the health drill).
+- Last commits: 44febbc545 (hostinger ticks; review 44febbc5 has 3 open findings to fix), e6cf0a8028 (exact-browse X1 ticked), e586c25182 (land_queue git timeout).
 
 ## Next action
-1. D1 recovery (#5cff4312). Ruled: export each region before a destructive migration, 90-day retention, ops/d1_recover.py, bench rehearsal. Fable security design DONE, saved at .ci/cache/pause/d778be9d/d1-export-security-design.md: age-encrypted exports (OpenBao + operator offline recipients), private R2 buckets d1-exports-{eu,us,asia} with a 90-day lock, write-only/read-only job tokens, no plaintext from backup_d1, scratch recover DBs with 2 h TTL, apply gated by --confirm-production + plan sha256. NEXT: ask the 4 open decisions (90 days vs erasure promise; second person for apply; EU sealed on non-EU host; age dependency), then write PLAN-d1-recovery-readiness.md (W1, W2, S1-S4), promote, start writers.
-2. Land queue: entries 2474-2477 (1702, hang fix 2475, migration 0218 hold 2476, destructive-migrations held folder 2477). After 2476 lands: acme reapply/add resume on bench, then the production LE1 release with D1 bookmarks.
-3. Rerun the full pytest (M3/M4, #dca7c320) after the fork-isolation hang fix lands; then decide the 8th pytest leg (#69cc0dcb).
-4. Then full ci:quick and push the draft PR (#8a2c666b).
+1. Fix review findings of 44febbc5 and any new review records; commit reviews (worklist.py --review-commit d778be9d).
+2. Watch the direct land chain (bxi0j060e: 2493 harness, then 2487 onprem, 2485 preview) and the queue (my entries 2478-2503); after 2493 lands rerun fleet suites 23a/23c/26/27/34; after 2487 the on-premise family; after 2485 preprod L1; after 2502 rerun region-loss for R1 times.
+3. Bench list left: rdc-feedback c8444198, config-modes x4, config-unlock-security x3, config-editor b65bb3b6, browser boxes (evidence /tmp/writers-now/1121-1-20261218T1047Z-evidence-benchA1.md).
+4. After 2026-12-19T03:05Z: billing-upgrade revert read, then tick it and coupons (#26c818e8).
+5. Running: backup verify/proof-downgrade writer a0d4ac5d39e558f42; pins lease agent-a9fe282aadc54f9ae done (entry 2500, needs ai-lab gitlink at landing).
+6. D1 recovery DR4 (operator offline key + session creates buckets/tokens per ruling) after DR2/DR3 land.
 
 ## Big pieces
 - K-M1 (PLAN-rmcp-policy-record) is moot: 0095 ran in all regions; record the read-only finding and the operator's answer when ticking.
