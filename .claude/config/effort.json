@@ -1,11 +1,11 @@
 {
   "$why": [
-    "The Stop hook's one effort dial (agent/plans/PLAN-stop-hook-effort.md; two levels by operator ruling ASKED:2026-12-04, item #57610e77). agent/plans/QUEUE.md `## Settings` names a level, `effort: on|off`; this file says what each level turns on. `effort` is the only setting (agent/plans/PLAN-simple-two-tree-loop.md B5).",
-    "`on` is every check. `off` is the FLOOR alone and starts nothing; only /pause writes it, as `worklist.py --queue-set <me> effort=off -- pause: <why>`. `quiet`, `smart`, `high`, `low` and the advise tier are retired: a stored retired level reads as `on` (`wl_effort.stored`).",
+    "The Stop hook's one effort dial (agent/plans/PLAN-stop-hook-effort.md; two levels by operator ruling ASKED:2026-12-04, item #57610e77, the `advise` mark and the quiet level by operator ruling 2026-12-18). agent/plans/QUEUE.md `## Settings` names a level, `effort: on|off`; this file says what each level turns on. `effort` is the only setting (agent/plans/PLAN-simple-two-tree-loop.md B5).",
+    "`on` is every check: an `on` row blocks and an `advise` row rides the advisory digest. `off` with no `pause:` note is the quiet level: the FLOOR alone runs and blocks, ready work with nobody on it included, and every other check is silent. `off` with a `pause: <why>` note is a pause, written by /pause as `worklist.py --queue-set <me> effort=off -- pause: <why>` with its marker: the Stop hook exits at once and runs no check. `quiet`, `smart`, `high` and `low` are retired as level names: `wl_planqueue.settings` refuses one in the `effort:` line and the hook runs as `on`.",
     "`bundles` gives each level its switch values: cadence, judge, agent_hint and agent_pushback. They resolve from the level alone; the QUEUE.md fence takes no override line (`wl_planqueue.settings`). commit_remind_min (15, wl_checks.COMMIT_REMIND_MIN) is fixed in code, and there is no writer limit (agent/plans/PLAN-unlimited-writers.md).",
-    "`checks` gives every Stop-hook check key exactly once, as one `block` value. `on`: a blocking key (a `vadd` in wl_checks.py) blocks at `on` and an advisory-only key (an `outq_add`) is shown at `on`; both are off at `off`. `none`: the emission is recorded in the outcome ledger and never shown, at any level. `floor`: the key blocks at every level, and the set is the literal in .claude/hooks/stop/wl_floor.py, not this file.",
-    "Kept honest by the effort-table rule of `npm run check:ci-plan-record`: every key the hook can produce appears once, no unknown key, every FLOOR key is `floor` and nothing else is, and every other row is `on` or `none`.",
-    "`tuned` stamps every key the effort tuner changed (agent/plans/PLAN-stop-hook-effort-tuning.md, .claude/hooks/stop/wl_effort_tune.py): `direction`, the `from` entry, `tuned_at`, `review_after` and the outcome rows it rests on. The tuner decides alone (operator ruling ASKED:2026-12-09T15:40Z): a promotion (`none` to `on`) and a demotion (`on` to `none`) are each applied with a report line, by the automatic pass every 50 stops of a session and near compaction, or by `wl_effort_tune.py apply` on an effort-tuner run. A FLOOR key never appears here, and the effort-table rule refuses one that does. The stamps written before 2026-12-04 named thresholds of the three-level dial and were dropped with it: every row restarted at `on`."
+    "`checks` gives every Stop-hook check key exactly once, as one `block` value. `on`: a blocking key (a `vadd` in wl_checks.py) blocks at `on` and an advisory-only key (an `outq_add`) is shown at `on`; both are off at `off`. `advise` (the noisy checks of the 2026-12-17 outcome record): the key never blocks by itself; at `on` it is one line of the advisory digest, at most five lines printed at most once every 30 minutes per session, and an advisory whose content stood unchanged for 24 hours blocks once and then advises again; off at `off`. `none`: the emission is recorded in the outcome ledger and never shown, at any level. `floor`: the key blocks at every level, and the set is the literal in .claude/hooks/stop/wl_floor.py, not this file.",
+    "Kept honest by the effort-table rule of `npm run check:ci-plan-record`: every key the hook can produce appears once, no unknown key, every FLOOR key is `floor` and nothing else is, and every other row is `on`, `advise` or `none`.",
+    "`tuned` stamps every key the effort tuner changed (agent/plans/PLAN-stop-hook-effort-tuning.md, .claude/hooks/stop/wl_effort_tune.py): `direction`, the `from` entry, `tuned_at`, `review_after` and the outcome rows it rests on. The tuner decides alone (operator ruling ASKED:2026-12-09T15:40Z): a promotion (`none` to `on`) and a demotion (`on` to `none`) are each applied with a report line, by the automatic pass every 50 stops of a session and near compaction, or by `wl_effort_tune.py apply` on an effort-tuner run. The tuner moves a row between `on` and `none` only and leaves an `advise` row as it is. A FLOOR key never appears here, and the effort-table rule refuses one that does. The stamps written before 2026-12-04 named thresholds of the three-level dial and were dropped with it: every row restarted at `on`."
   ],
   "levels": [
     "off",
@@ -75,19 +75,19 @@
       "block": "on"
     },
     "open-items": {
-      "block": "on"
+      "block": "advise"
     },
     "wl-stale": {
-      "block": "on"
+      "block": "advise"
     },
     "lessons-weekly": {
-      "block": "on"
+      "block": "advise"
     },
     "writers-now-due": {
       "block": "on"
     },
     "plan-unimplemented": {
-      "block": "on"
+      "block": "advise"
     },
     "plan-box-owed": {
       "block": "on"
@@ -135,7 +135,7 @@
       "block": "on"
     },
     "ladder-investigate": {
-      "block": "on"
+      "block": "advise"
     },
     "ladder-gone": {
       "block": "on"
@@ -198,7 +198,7 @@
       "block": "on"
     },
     "deploy-inventory": {
-      "block": "on"
+      "block": "advise"
     },
     "preview-smoke": {
       "block": "on"
@@ -225,7 +225,7 @@
       "block": "on"
     },
     "red-unrouted": {
-      "block": "on"
+      "block": "advise"
     },
     "ready-ticks": {
       "block": "on"
@@ -258,7 +258,7 @@
       "block": "on"
     },
     "cl-waves": {
-      "block": "on"
+      "block": "advise"
     },
     "found-not-fixed": {
       "block": "on"
@@ -273,7 +273,7 @@
       "block": "on"
     },
     "plain-words": {
-      "block": "on"
+      "block": "advise"
     },
     "agent-state": {
       "block": "on"
@@ -333,7 +333,7 @@
       "block": "on"
     },
     "commit-review-note": {
-      "block": "on"
+      "block": "advise"
     },
     "receipt-behind": {
       "block": "on"
@@ -351,7 +351,7 @@
       "block": "on"
     },
     "feedback-triage-due": {
-      "block": "on"
+      "block": "advise"
     },
     "ciquick-on-red": {
       "block": "on"
@@ -369,19 +369,19 @@
       "block": "on"
     },
     "plan-pr-open": {
-      "block": "on"
+      "block": "advise"
     },
     "settings-problem": {
       "block": "on"
     },
     "ladder": {
-      "block": "on"
+      "block": "advise"
     },
     "defer-settle": {
       "block": "on"
     },
     "audit": {
-      "block": "on"
+      "block": "none"
     },
     "claim-check": {
       "block": "on"
@@ -429,7 +429,7 @@
       "block": "on"
     },
     "scheduled-stale": {
-      "block": "on"
+      "block": "advise"
     },
     "scheduled-stale-bug": {
       "block": "on"
@@ -447,7 +447,7 @@
       "block": "on"
     },
     "host-temp": {
-      "block": "on"
+      "block": "advise"
     },
     "scheduled-unreadable": {
       "block": "on"
@@ -468,7 +468,7 @@
       "block": "on"
     },
     "unblocked": {
-      "block": "on"
+      "block": "none"
     },
     "cl-foreign": {
       "block": "on"
@@ -489,7 +489,7 @@
       "block": "on"
     },
     "plan-tasks": {
-      "block": "on"
+      "block": "advise"
     },
     "plan-backlog": {
       "block": "on"
@@ -519,13 +519,13 @@
       "block": "on"
     },
     "soaked-pins": {
-      "block": "on"
+      "block": "advise"
     },
     "wisdom-due": {
       "block": "on"
     },
     "worktree-orphan": {
-      "block": "on"
+      "block": "advise"
     },
     "worktree-unlanded": {
       "block": "on"
@@ -660,6 +660,51 @@
       "tuned_at": "2026-12-13T14:41:09Z",
       "review_after": "2026-12-27T14:41:09Z",
       "evidence": "eo-f2f1a31c"
+    },
+    "cl-waves": {
+      "direction": "promote",
+      "from": {
+        "block": "none"
+      },
+      "tuned_at": "2026-12-15T02:41:39Z",
+      "review_after": "2026-12-29T02:41:39Z",
+      "evidence": "eo-82b27c9e"
+    },
+    "soaked-pins": {
+      "direction": "demote",
+      "from": {
+        "block": "on"
+      },
+      "tuned_at": "2026-12-14T04:12:13Z",
+      "review_after": "2026-12-28T04:12:13Z",
+      "evidence": "eo-2c2ef543, eo-86db533e, eo-df523116, eo-4f5e828a, eo-932d53fa, eo-bf8c5cae, eo-08f86a13, eo-2951e882, eo-5db301e0, eo-ca480871, eo-5ee56716, eo-0da4fe74"
+    },
+    "audit": {
+      "direction": "demote",
+      "from": {
+        "block": "on"
+      },
+      "tuned_at": "2026-12-15T23:39:52Z",
+      "review_after": "2026-12-29T23:39:52Z",
+      "evidence": "eo-9f5434f1, eo-9f5434f1, eo-9f5434f1, eo-3c2188c1, eo-e456a40d, eo-2efca049, eo-6a187c98, eo-e0b98478, eo-ae74e627, eo-6e9c0414, eo-c78ee60e, eo-b92527f2"
+    },
+    "worktree-orphan": {
+      "direction": "promote",
+      "from": {
+        "block": "none"
+      },
+      "tuned_at": "2026-12-16T05:42:01Z",
+      "review_after": "2026-12-30T05:42:01Z",
+      "evidence": "eo-583a6503"
+    },
+    "unblocked": {
+      "direction": "demote",
+      "from": {
+        "block": "on"
+      },
+      "tuned_at": "2026-12-16T05:42:01Z",
+      "review_after": "2026-12-30T05:42:01Z",
+      "evidence": "eo-a92c3f96, eo-cdf93277, eo-f769625b, eo-5c2fac6c, eo-c3f09f27, eo-3bf6aeb1, eo-fa4d265a, eo-a9742b07, eo-32d56a02, eo-f72b9490, eo-4c14c667, eo-bec309a0"
     }
   }
 }

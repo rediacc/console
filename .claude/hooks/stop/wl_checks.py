@@ -1383,6 +1383,135 @@ def _outq_cap(q):
         items.remove(e)
 
 
+# ---- THE ADVISORY DIGEST (operator ruling 2026-12-18; .claude/config/effort.json, the `advise` mark) ----
+# A check the table marks `advise` never blocks by itself. Each one that fires is recorded here, the violation at the effort filter (`advise_split`) and the advisory at `outq_add`, and every one of the stop rides ONE digest (`advise_digest`): at most wl_effort.ADVISE_DIGEST_LINES lines, at most once in wl_effort.ADVISE_DIGEST_MIN minutes per session. THE GUARD against an advisory nobody reads hiding a real problem: one whose content stood unchanged for wl_effort.ADVISE_STALE_HOURS hours blocks that stop once (`advise_stale`), then its clock restarts and it advises again.
+#
+# The state doc holds `advise: {"rows": {key: {"sig", "since", "seen", "origin"}}, "digest_at"}`. `sig` hashes the text with every digit run folded to one `0`, so a live minute counter or a grown count is the same content; `since` is when that content was first seen and `seen` when it last fired. A row whose key did not fire for ADVISE_STALE_HOURS starts over when it fires again: only content that kept firing is "unchanged".
+ADVISE_HEAD = "ADVISORIES (%d open; none blocks. One left unchanged for %d hours blocks once. Next digest in %d minutes):"
+ADVISE_MORE = "    (+%d more: %s)"
+ADVISE_STALE_NOTE = (
+    "ADVISORY UNCHANGED FOR %d HOURS (`%s`, first seen %s). It blocks this one stop, then "
+    "advises again for %d hours: do what it names, or close or hold what it names.\n%s"
+)
+ADVISE_LINE_MAX = 150
+_ADVISE_DIGITS = re.compile(r"\d+")
+# The advise keys this stop fired, key -> text. One process is one stop; `_stop_setup` clears it for an in-process caller.
+_ADVISE_LIVE: dict[str, str] = {}
+
+
+def advise_sig(text):
+    """The content signature of an advisory: sha1 of the text with every digit run folded to `0`."""
+    folded = _ADVISE_DIGITS.sub("0", str(text or ""))
+    return hashlib.sha1(folded.encode("utf-8", "replace")).hexdigest()[:12]
+
+
+def _advise_rows(state_doc):
+    st = state_doc.get("advise")
+    if not isinstance(st, dict):
+        st = state_doc["advise"] = {}
+    if not isinstance(st.get("rows"), dict):
+        st["rows"] = {}
+    return st, st["rows"]
+
+
+def advise_note(state_doc, key, text, origin):
+    """Record that advise key `key` fired this stop with `text` (`origin` is `check` for a violation, `queue` for an `outq_add`). True when the row is new or its content changed, which is when the caller persists the state doc."""
+    _st, rows = _advise_rows(state_doc)
+    sig, now = advise_sig(text), C.stamp_now()
+    row = rows.get(key)
+    idle = C.stamp_age_min(row.get("seen", "")) if isinstance(row, dict) else None
+    changed = (
+        not isinstance(row, dict)
+        or row.get("sig") != sig
+        or idle is None
+        or idle >= wl_effort.ADVISE_STALE_HOURS * 60
+    )
+    if changed:
+        row = rows[key] = {"sig": sig, "since": now}
+    row["seen"], row["origin"] = now, origin
+    _ADVISE_LIVE[str(key)] = str(text or "")
+    return changed
+
+
+def advise_split(state_doc, violations, level, compaction_due=False):
+    """`violations` at `level`, by the table (wl_effort.verdict): the ones that block come back in order, the `advise` ones are recorded for the digest (`advise_note`) and dropped, the `off` ones are dropped."""
+    kept = []
+    for ev in violations:
+        got = wl_effort.verdict(ev[0], level, compaction_due=compaction_due)
+        if got == wl_effort.BLOCK:
+            kept.append(ev)
+        elif got == wl_effort.ADVISE:
+            advise_note(state_doc, ev[0], ev[2], "check")
+    return kept
+
+
+def advise_stale(state_doc):
+    """[(key, always False, text)] for every advisory of this stop whose content stood unchanged for wl_effort.ADVISE_STALE_HOURS hours: each blocks this stop once. Its `since` restarts here, so the next stop advises again and the same content blocks again only after another full window. A row whose `since` cannot be read is restarted and named in READ_FAILURES, never taken for stale. A row that did not fire this stop and has not fired for two windows is dropped."""
+    _st, rows = _advise_rows(state_doc)
+    hours = wl_effort.ADVISE_STALE_HOURS
+    out = []
+    for key in sorted(_ADVISE_LIVE):
+        row = rows.get(key)
+        if not isinstance(row, dict):
+            continue
+        age = C.stamp_age_min(row.get("since", ""))
+        if age is None:
+            note_read_failure(
+                "advise-digest",
+                ValueError(
+                    "the advise row of %s has no readable `since` (%r)" % (key, row.get("since"))
+                ),
+            )
+            row["since"] = C.stamp_now()
+            continue
+        if age < hours * 60:
+            continue
+        out.append(
+            (
+                key,
+                False,
+                ADVISE_STALE_NOTE % (hours, key, row["since"], hours, _ADVISE_LIVE[key]),
+            )
+        )
+        row["since"], row["blocked"] = C.stamp_now(), C.stamp_now()
+    # A row whose key has not fired for two windows is dropped: `advise_note` would start it over anyway, and a per-subject key (`cl-waves:<slug>`) would otherwise stay in the state doc for the life of the session.
+    for key in [k for k in rows if k not in _ADVISE_LIVE]:
+        seen = rows[key].get("seen", "") if isinstance(rows[key], dict) else ""
+        idle = C.stamp_age_min(seen)
+        if idle is None or idle >= 2 * hours * 60:
+            del rows[key]
+    return out
+
+
+def advise_digest(worklist, session_id, state_doc, skip=()):
+    """The digest of this stop's advisories, or "" when none fired or the last digest of this session is younger than wl_effort.ADVISE_DIGEST_MIN minutes. At most wl_effort.ADVISE_DIGEST_LINES lines: the head, then one `key: first line` each, the longest-unchanged first, and a `+N more` line naming the keys that did not fit. Keys in `skip` (the ones this stop blocks on) are left out. Stamps `digest_at` and persists, because the caller emits and emit() exits."""
+    st, rows = _advise_rows(state_doc)
+    keys = sorted(
+        (k for k in _ADVISE_LIVE if k not in skip),
+        key=lambda k: (str((rows.get(k) or {}).get("since") or ""), k),
+    )
+    if not keys:
+        return ""
+    age = C.stamp_age_min(st.get("digest_at", ""))
+    if age is not None and age < wl_effort.ADVISE_DIGEST_MIN:
+        return ""
+    room = wl_effort.ADVISE_DIGEST_LINES - 1
+    shown = keys if len(keys) <= room else keys[: room - 1]
+    lines = [ADVISE_HEAD % (len(keys), wl_effort.ADVISE_STALE_HOURS, wl_effort.ADVISE_DIGEST_MIN)]
+    for key in shown:
+        first = (_ADVISE_LIVE[key].strip("\n").splitlines() or [""])[0]
+        lines.append(("    %s: %s" % (key, first))[: ADVISE_LINE_MAX + 4])
+    if len(keys) > len(shown):
+        lines.append(
+            (ADVISE_MORE % (len(keys) - len(shown), ", ".join(keys[len(shown) :])))[
+                : ADVISE_LINE_MAX + 4
+            ]
+        )
+    st["digest_at"] = C.stamp_now()
+    S.save_state(worklist, session_id, state_doc)
+    return "\n".join(lines)
+
+
 def outq_add(
     worklist, session_id, state_doc, key, text, prio, sticky=False, refresh_min=None, on_change=True
 ):
@@ -1392,7 +1521,13 @@ def outq_add(
 
     PERSISTS ON EVERY CALL, deliberately. Six of run_stop's emit paths do not save the state doc before emitting, so a "save at the end" contract would lose exactly what this queue exists to keep. The cost is at most about ten tempfile+os.replace writes on a path that already runs git and gh subprocesses.
 
-    THE EFFORT LEVEL GATES IT (agent/plans/PLAN-stop-hook-effort.md): a key that .claude/config/effort.json does not show at the level `run_stop` activated (effort `off`, or a row marked `none`) is not queued at all, and the call returns False."""
+    THE EFFORT LEVEL GATES IT (agent/plans/PLAN-stop-hook-effort.md): a key that .claude/config/effort.json does not show at the level `run_stop` activated (effort `off`, or a row marked `none`) is not queued at all, and the call returns False. A key the table marks `advise` is not queued either: at `on` it is recorded for the advisory digest (`advise_note`), and the call returns True when its content is new."""
+    if wl_effort.digested(key, wl_effort.active()):
+        wl_outcomes.note(state_doc, key, text, True)
+        _fresh = advise_note(state_doc, key, text, "queue")
+        if _fresh:
+            S.save_state(worklist, session_id, state_doc)
+        return _fresh
     _shown = wl_effort.advises(key, wl_effort.active())
     # The outcome ledger records every advisory, shown or hidden (agent/plans/PLAN-stop-hook-effort-tuning.md T1).
     wl_outcomes.note(state_doc, key, text, _shown)
@@ -5294,6 +5429,8 @@ def _stop_setup(ns):
     # One stop's read failures at a time. The import-time row (wl_ruling) is a property of the process, so it survives the reset.
     for _site in [k for k in READ_FAILURES if k != "ruling-import"]:
         del READ_FAILURES[_site]
+    # One stop's advise keys at a time (the advisory digest).
+    _ADVISE_LIVE.clear()
     # SESSION-SCOPED, like `.stuck-<sid8>` and `.state-<sid8>` beside it. It was a single shared `.blocks` for the whole worktree, so one peer's clean allow deleted MY judge streak and one peer's block inflated it. With ~48 addressable sessions here that is not a rare race, it is the normal case, and every decision keyed off the streak was reading someone else's work. Fixed before
     # the cadence lands because the cadence's cap is the next thing to key off block streaks, and a shared counter would make the cap fire on a stranger's behaviour.
     counter = worklist.with_suffix(".blocks-%s" % me8)
@@ -5301,6 +5438,8 @@ def _stop_setup(ns):
     # The session's own checkout: `root` of the landing tree is the main checkout (LT14), so the branch, role and PR reads below start here.
     own = own_tree(event)
     # THE SWITCHBOARD (agent/plans/QUEUE.md `## Settings`), read ONCE per stop from the event's own root, so a fixture project reads its own QUEUE.md and never the operator's: the effort level and the judge, cadence and agent hint it resolves come from here. The commit reminder is COMMIT_REMIND_MIN, fixed in code; there is no writer limit (agent/plans/PLAN-unlimited-writers.md).
+    # The table this stop reads: the project's own .claude/config/effort.json when it carries one, else the one beside the hook (`wl_effort.use`). Chosen before the settings read, whose bundle comes from the same table.
+    wl_effort.use(root)
     _cfg, _cfg_problems = wl_planqueue.settings_for(root)
     # THE EFFORT LEVEL (agent/plans/PLAN-stop-hook-effort.md), active for every outq_add of this stop; each violation is weighed against it once, below, before the stand-down profiles.
     wl_effort.activate(_cfg.effort)
@@ -9102,19 +9241,31 @@ def _stop_ladder_rungs(ns):
 
 
 def ready_unstaffed(cap):
-    """{"clusters": [ids], "targets": [names]} of the `ready-unstaffed` check over a `wl_writersnow.capacity` model (`wl_writersnow.staffing_subject`): the free startable clusters the host's memory has room for, and the live targets with startable boxes that are neither staffed nor held, a released hold included. Both empty with no model and with a roster that could not count (`live` None): a blind roster cannot say a target has no runner."""
+    """{"clusters": [ids], "targets": [names], "lanes": [ids]} of the `ready-unstaffed` check over a `wl_writersnow.capacity` model: the free startable clusters the host's memory has room for and the live targets with startable boxes that are neither staffed nor held, a released hold included (`wl_writersnow.staffing_subject`), and the free hand-run and read-only lanes the host has room for under the 16-agent lane cap (`wl_writersnow.lanes_ready`, operator ruling 2026-12-18). All empty with no model and with a roster that could not count (`live` None): a blind roster cannot say a target has no runner."""
     import wl_writersnow
 
     if not cap or cap.get("live") is None:
-        return {"clusters": [], "targets": []}
-    return wl_writersnow.staffing_subject(cap)
+        return {"clusters": [], "targets": [], "lanes": []}
+    return {
+        **wl_writersnow.staffing_subject(cap),
+        "lanes": [ln["id"] for ln in wl_writersnow.lanes_ready(cap)],
+    }
 
 
 def staffing_text(cap, me8):
-    """The `ready-unstaffed` text: the header naming the floor and its stand-downs, then `wl_writersnow.staffing_order`, the one staffing order the survey verb prints too."""
+    """The `ready-unstaffed` text: the header naming the floor and its stand-downs, then `wl_writersnow.staffing_order`, the one staffing order the survey verb prints too, then the lane order (`wl_writersnow.lane_order`) and the line naming any lane the load, the memory or the lane cap keeps back (`wl_writersnow.lane_withheld`)."""
     import wl_writersnow
 
-    return M.V_READY_UNSTAFFED % {"who": me8, "order": wl_writersnow.staffing_order(cap, me8)}
+    order = "\n".join(
+        part
+        for part in (
+            wl_writersnow.staffing_order(cap, me8),
+            wl_writersnow.lane_order(cap, me8),
+            wl_writersnow.lane_withheld(cap),
+        )
+        if part
+    )
+    return M.V_READY_UNSTAFFED % {"who": me8, "order": order}
 
 
 def _stop_store_freshness(ns):
@@ -9261,11 +9412,11 @@ def _stop_store_freshness(ns):
                 note_read_failure("starving-hold", RuntimeError("; ".join(_sh["problems"])))
     except Exception as exc:
         note_read_failure("starving-hold", exc)
-    # ---- READY WORK NEVER IDLES (operator ruling ASKED:2026-12-04, item #57610e77): `ready-unstaffed`, a FLOOR key (wl_floor), so it blocks at every effort level. It fires while the capacity model above shows a live target with startable boxes that is neither staffed nor held (`wl_writersnow.unstaffed`, a released hold included) or a free startable cluster the host's memory has room for; the text is `wl_writersnow.staffing_order`. It took STAFF RUNNERS and REFILL from `writers-now-due`, which keeps the clock and the survey refresh. Stood down by the landing tree and the merge phase (no capacity is read there), by a roster that cannot count, and by a pause (effort `off` with a `pause:` note); effort `off` without that note still blocks. The latch keeps an unchanged set of targets and clusters from holding every stop: it surfaces again after 30 minutes or when the set changes.
+    # ---- READY WORK NEVER IDLES (operator ruling ASKED:2026-12-04, item #57610e77): `ready-unstaffed`, a FLOOR key (wl_floor), so it blocks at every effort level. It fires while the capacity model above shows a live target with startable boxes that is neither staffed nor held (`wl_writersnow.unstaffed`, a released hold included), a free startable cluster the host's memory has room for, or a free hand-run or read-only lane the host has room for (`wl_writersnow.lanes_ready`: under 16 live agents, the 1-minute load at or below the CPU count, 15% of the memory available; operator ruling 2026-12-18); the text is `staffing_text`. It took STAFF RUNNERS and REFILL from `writers-now-due`, which keeps the clock and the survey refresh. Stood down by the landing tree and the merge phase (no capacity is read there), by a roster that cannot count, and by a pause (effort `off` with a `pause:` note); effort `off` without that note still blocks. The latch keeps an unchanged set of targets and clusters from holding every stop: it surfaces again after 30 minutes or when the set changes.
     try:
         _ru_cfg = ns.get("_cfg")
         _ru = ready_unstaffed(_wn_cap)
-        if (_ru["targets"] or _ru["clusters"]) and not wl_effort.paused(
+        if (_ru["targets"] or _ru["clusters"] or _ru["lanes"]) and not wl_effort.paused(
             getattr(_ru_cfg, "effort", None), (getattr(_ru_cfg, "notes", None) or {}).get("effort")
         ):
             vadd(
@@ -9273,7 +9424,8 @@ def _stop_store_freshness(ns):
                 False,
                 staffing_text(_wn_cap, me8),
                 subject=["target:%s" % t for t in _ru["targets"]]
-                + ["cluster:%s" % c for c in _ru["clusters"]],
+                + ["cluster:%s" % c for c in _ru["clusters"]]
+                + ["lane:%s" % ln for ln in _ru["lanes"]],
                 latch_min=30,
             )
     except Exception as exc:
@@ -9394,7 +9546,7 @@ def _stop_ci_waiting(ns):
         _gc = wl_gatecontract.text(root)
         if _gc:
             vadd("gate-contract", False, _gc)
-    # THE DEPLOY-INVENTORY REPORT (agent/plans/PLAN-cloud-inventory.md DI7, DI8): the missing matrix cells of the deploy inventory, from the gate's static half and its cached company half, never the network. A cell the baseline does not hold is a violation (`deploy-inventory`: blocks at effort on); a report of held cells only rides the advisory queue and never blocks. See wl_deployinv.text.
+    # THE DEPLOY-INVENTORY REPORT (agent/plans/PLAN-cloud-inventory.md DI7, DI8): the missing matrix cells of the deploy inventory, from the gate's static half and its cached company half, never the network. A cell the baseline does not hold is a violation (`deploy-inventory`, an `advise` row of effort.json since the ruling of 2026-12-18: it joins the advisory digest at effort on and blocks once when left unchanged for 24 hours); a report of held cells only is raised as the advisory twin under the same key, so it rides the same digest. See wl_deployinv.text.
     with contextlib.suppress(
         Exception
     ):  # a missing module or unreadable cache must never wedge a stop
@@ -9618,7 +9770,7 @@ def _stop_effort(ns):
     state_doc = ns["state_doc"]
     violations = ns["violations"]
     worklist = ns["worklist"]
-    # ---- THE EFFORT LEVEL (agent/plans/PLAN-stop-hook-effort.md), applied ONCE, here, after every check has had its say and before the roster's honest suppression and the stand-down profiles: each violation blocks or is dropped, by its row in .claude/config/effort.json (two levels since the operator ruling ASKED:2026-12-04, item #57610e77: no level turns a block into an advisory). The FLOOR (wl_floor) blocks at every level, and STATE.md joins it while compaction is due.
+    # ---- THE EFFORT LEVEL (agent/plans/PLAN-stop-hook-effort.md), applied ONCE, here, after every check has had its say and before the roster's honest suppression and the stand-down profiles: each violation blocks, joins the advisory digest or is dropped, by its row in .claude/config/effort.json (two levels since the operator ruling ASKED:2026-12-04, item #57610e77; the `advise` mark since the ruling of 2026-12-18). The FLOOR (wl_floor) blocks at every level, and STATE.md joins it while compaction is due.
     _compaction_due = astate in _COMPACTION_ASTATES and _ctx_late_band(session_id)
     # THE OUTCOME LEDGER (agent/plans/PLAN-stop-hook-effort-tuning.md T1): this stop's emissions get ids and earlier ones are classified into agent/ledgers/effort-outcomes.jsonl. Never raises.
     wl_outcomes.observe(
@@ -9639,11 +9791,9 @@ def _stop_effort(ns):
             worklist, session_id, state_doc, "effort-tune", _tune[0], 1, sticky=True
         ):
             wl_effort_tune.mark_requested(root, session_id, _tune[1], _tune[2])
-    violations = [
-        _ev
-        for _ev in violations
-        if wl_effort.verdict(_ev[0], _cfg.effort, compaction_due=_compaction_due) == wl_effort.BLOCK
-    ]
+    violations = advise_split(state_doc, violations, _cfg.effort, _compaction_due)
+    # An advisory of this stop, a check's or the queue's, whose content stood unchanged for 24 hours blocks once.
+    violations.extend(advise_stale(state_doc))
     if bgwait_due and not any(k == "bg-report" for k, _a, _t in violations):
         bgwait_due = False  # turned down by the level, not delivered
     ns.update(R.exports(locals(), ("_compaction_due", "bgwait_due", "violations")))
@@ -9947,6 +10097,12 @@ def _stop_verdict(ns):
         )
         if _digest:
             extras += "\n\n" + _digest
+        # The advisory digest of the `advise` rows: at most five lines, at most once in 30 minutes, and never a key this stop blocks on.
+        _advise = advise_digest(
+            worklist, session_id, state_doc, skip={k for k, _a, _t in violations}
+        )
+        if _advise:
+            extras += "\n\n" + _advise
         onboard_marker = onboard.load_marker(session_id) if onboard else {}
         if onboard_marker.get("state") == "delivered":
             extras += "\n\n" + M.N_ONBOARD_DELIVERED % onboard_marker.get("epoch")
@@ -10827,16 +10983,30 @@ def _stop_judge(ns):
                 refresh_min=24 * 60,
             )
     # UP TO OUTQ_PER_STOP sections per stop, highest priority first and randomized inside a priority class. The "+N more" tail is MANDATORY for the reason spelled out at the guide's own truncation: a silent cap reads as "that is everything", and there is no knob left to widen it for one turn.
-    texts, remaining = outq_drain(worklist, session_id, state_doc, OUTQ_PER_STOP)
+    # THE QUIET LEVEL (operator ruling 2026-12-18): a plain `effort: off`, with no `pause:` note, runs the FLOOR and says nothing else. A stop that reaches this line passed the FLOOR, so the guide, the judge stamp, the hint and the store status table are dropped, and the queue releases only what a FLOOR key queued; everything else stays queued for the next stop at `on`.
+    _quiet = wl_effort.quiet(_cfg.effort, (getattr(_cfg, "notes", None) or {}).get("effort"))
+    if _quiet:
+        parts = []
+    texts, remaining = outq_drain(
+        worklist,
+        session_id,
+        state_doc,
+        OUTQ_PER_STOP,
+        only=wl_floor.floored if _quiet else None,
+    )
     parts.extend(texts)
-    if remaining:
+    if remaining and not _quiet:
         parts.append(M.N_OUTQ_MORE % remaining)
+    # The advisory digest of the `advise` rows rides the allowed stop too, under the same 30-minute limit.
+    _advise = advise_digest(worklist, session_id, state_doc)
+    if _advise:
+        parts.append(_advise)
     # THE ROTATING BEHAVIORAL HINT, LAST. Normally gated on parts already being non-empty: it rides an output the stop was already going to produce, so it is not usually the reason one exists.
     #
     # wl_popup.should_pop() is the one deliberate exception (PLAN-popup-reminder.md): a ~20% independent roll that lets this same hint fire on an otherwise-silent stop too, "out of the blue" by design.
     #
     # Checked here, not inside wl_hints, because "did anything else fire this stop, or did the roll" is exactly what this one condition already answers -- a second check inside the module would just ask the same question twice and could drift from this one.
-    if parts or wl_popup.should_pop():
+    if not _quiet and (parts or wl_popup.should_pop()):
         with contextlib.suppress(Exception):  # an advisory must never wedge a stop
             ledger = state_doc.setdefault("hints", {})
             # An entry a live, tested enforcer carries has left rotation (PLAN-experience-feedback.md P7).
@@ -10846,7 +11016,7 @@ def _stop_judge(ns):
     # outq_drain persisted the queue already; this save carries the judge-line marker pop and any late state mutation, and one redundant atomic write is cheaper than reasoning about which came last. It happens BEFORE the exit below, because a silent allow must still bank everything a loud one does.
     S.save_state(worklist, session_id, state_doc)
     # THE STORE STATUS TABLE, for the operator (agent/plans/PLAN-stop-hook-store-status.md D3), only while the session owns an open, in-flight or deferred item: an allow with none stays silent, as v18 ruled below.
-    if _ss_system and (_ss_rows or _ss_failure):
+    if _ss_system and (_ss_rows or _ss_failure) and not _quiet:
         parts.append(_ss_system)
     if not parts:
         # v18: nothing actionable, nothing queued, no judge line to show. This used to be impossible (the guide was unconditional) and is now the common shape of a clean stop, so it exits with zero bytes, exit 0. Everything above still ran and still persisted -- the silence is the report, not a skipped battery.

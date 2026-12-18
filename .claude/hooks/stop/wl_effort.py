@@ -2,11 +2,11 @@
 
 THE ASK (operator 2026-10-14): one `effort` instead of a hook switch, a focus verb, turbo and four more booleans, with "a modifiable list, to move some of the checks/tasks between the options instead of that complex switchings". agent/plans/QUEUE.md `## Settings` names the level; `.claude/config/effort.json` is the modifiable list.
 
-THE LEVELS (operator ruling ASKED:2026-12-04, item #57610e77): `on` (every check of the table blocks) and `off` (set only by /pause through `worklist.py --queue-set <me> effort=off -- pause: <why>`, which writes a marker; the Stop hook then exits at once). A check blocks or it does not, and no level turns a block into an advisory. Any other word in the `effort:` line is refused by `wl_planqueue.settings` with a message naming `off|on`, and the hook runs as `on`.
+THE LEVELS (operator rulings ASKED:2026-12-04, item #57610e77, and 2026-12-18): `on` (every `on` row blocks, every `advise` row rides the advisory digest) and `off`. `off` reads two ways, told apart by the note on the `effort:` line (`quiet`). With a `pause: <why>` note it is a pause: /pause writes it through `worklist.py --queue-set <me> effort=off -- pause: <why>`, which leaves a marker, and worklist.py then exits the Stop hook at once and runs no check. Without that note it is the quiet level: the FLOOR (wl_floor) still runs and blocks, `ready-unstaffed` included, and every other check is silent. Any other word in the `effort:` line is refused by `wl_planqueue.settings` with a message naming `off|on`, and the hook runs as `on`.
 
-ONE VERDICT PER KEY AND LEVEL, `verdict(key, level)`: `block` or `off`. Each table row is `{"block": "on"}` (blocks at `on`, off at `off`), `{"block": "none"}` (never shown: the emission is recorded in the outcome ledger and nothing else, which is where the tuner demotes a key to) or `{"block": "floor"}` (a FLOOR key, `wl_floor`: blocks at every level, and the set is read from wl_floor, never from the table). For an advisory-only key (an `outq_add`) the same field says where the advisory is shown. An unreadable table, or a key the table does not list, BLOCKS: the dial can only quiet the hook on purpose, and the effort-table rule of `npm run check:ci-plan-record` keeps the table complete so the second case does not ship.
+ONE VERDICT PER KEY AND LEVEL, `verdict(key, level)`: `block`, `advise` or `off`. Each table row is `{"block": "on"}` (blocks at `on`, off at `off`), `{"block": "advise"}` (never blocks by itself: at `on` it joins the advisory digest of `wl_checks`, at most ADVISE_DIGEST_LINES lines once per ADVISE_DIGEST_MIN minutes, and blocks once when its content has stood unchanged for ADVISE_STALE_HOURS hours; off at `off`), `{"block": "none"}` (never shown: the emission is recorded in the outcome ledger and nothing else, which is where the tuner demotes a key to) or `{"block": "floor"}` (a FLOOR key, `wl_floor`: blocks at every level, and the set is read from wl_floor, never from the table). For an advisory-only key (an `outq_add`) the same field says where the advisory is shown: `on` in the advisory queue, `advise` in the digest. An unreadable table, or a key the table does not list, BLOCKS: the dial can only quiet the hook on purpose, and the effort-table rule of `npm run check:ci-plan-record` keeps the table complete so the second case does not ship.
 
-THE ADVISORY QUEUE IS GATED HERE TOO. `wl_checks.outq_add` asks `advises(key)` against the level `activate` set for this stop; with no level active (a verb, a SessionStart) every advisory passes. `ADVISE` names the recorded verdict of a shown advisory in the outcome ledger; `verdict` never returns it.
+THE ADVISORY QUEUE IS GATED HERE TOO. `wl_checks.outq_add` asks `digested(key)` and then `advises(key)` against the level `activate` set for this stop; with no level active (a verb, a SessionStart) every advisory passes to the queue. `ADVISE` is the verdict of an `advise` row at `on`, and the recorded verdict of a shown advisory in the outcome ledger.
 
 Reads no environment variable.
 """
@@ -27,13 +27,18 @@ OFF_LEVEL = "off"
 RETIRED = ("quiet", "smart", "high", "low")
 # The note `--queue-set effort=off` must carry, and the one that stands `ready-unstaffed` down: a pause starts nothing on purpose.
 PAUSE_NOTE = "pause:"
-# The three values of a row's `block` field.
+# The four values of a row's `block` field.
 ON_MARK = "on"
+ADVISE_MARK = "advise"
 NONE_MARK = "none"
 FLOOR_MARK = "floor"
-MARKS = (ON_MARK, FLOOR_MARK, NONE_MARK)
-# The two a row outside the FLOOR takes.
-ROW_MARKS = (ON_MARK, NONE_MARK)
+MARKS = (ON_MARK, ADVISE_MARK, FLOOR_MARK, NONE_MARK)
+# The three a row outside the FLOOR takes.
+ROW_MARKS = (ON_MARK, ADVISE_MARK, NONE_MARK)
+# The digest of the `advise` rows (operator ruling 2026-12-18), read by wl_checks: at most this many lines, at most once in this many minutes per session, and an advisory whose content stood unchanged this many hours blocks once.
+ADVISE_DIGEST_LINES = 5
+ADVISE_DIGEST_MIN = 30
+ADVISE_STALE_HOURS = 24
 BLOCK, ADVISE, OFF = "block", "advise", "off"
 TABLE_PATH = pathlib.Path(__file__).resolve().parents[2] / "config" / "effort.json"
 TABLE_REL = ".claude/config/effort.json"
@@ -62,13 +67,29 @@ def pause_note(note) -> bool:
 
 
 def paused(level, note) -> bool:
-    """True when the hook is paused: effort `off` with a pause note. `off` without one starts nothing new either, but ready work still blocks (`ready-unstaffed`, a FLOOR key)."""
+    """True when the hook is paused: effort `off` with a pause note. The staffing floor (`ready-unstaffed`, `starving-hold`) stands down on it, and worklist.py runs no check at all once `--queue-set` has left the pause marker."""
     return level == OFF_LEVEL and pause_note(note)
 
 
+def quiet(level, note) -> bool:
+    """True at the quiet level: effort `off` with no pause note (a plain `off`, or `off` with any other note). The FLOOR runs and blocks, `ready-unstaffed` included, and every other check is silent. Never true together with `paused`."""
+    return level == OFF_LEVEL and not pause_note(note)
+
+
+# The table of the stop in progress, None for the hook's own (TABLE_PATH). `use(root)` sets it.
+_TABLE_AT: list[pathlib.Path | None] = [None]
+
+
+def use(root) -> pathlib.Path:
+    """Point `load()` at the table of the project at `root` for the rest of this process, and return the path it reads: `<root>/.claude/config/effort.json` when the project carries one, else the table beside the hook (TABLE_PATH), the order `wl_effort_tune.load_table` reads in and the file the tuner writes. In this repository the two are one file; a lease or landing tree's stop reads the main checkout's table, and a fixture project reads the one its suite pinned. A project table that exists and cannot be parsed is not skipped for the hook's own: `load` reports it and every check blocks."""
+    own = pathlib.Path(root) / TABLE_REL if root else None
+    _TABLE_AT[0] = own if own is not None and own.is_file() else None
+    return _TABLE_AT[0] or TABLE_PATH
+
+
 def load(path=None) -> tuple[dict | None, str]:
-    """(table, problem). The parsed effort.json, or None and why it could not be read. Cached per path for the life of the process (one stop)."""
-    path = pathlib.Path(path or TABLE_PATH)
+    """(table, problem). The parsed effort.json at `path` (default: the table `use` chose, else TABLE_PATH), or None and why it could not be read. Cached per path for the life of the process (one stop)."""
+    path = pathlib.Path(path or _TABLE_AT[0] or TABLE_PATH)
     key = str(path)
     if key not in _CACHE:
         try:
@@ -107,25 +128,35 @@ def _mark(key: str, table):
 
 
 def verdict(key: str, level: str, table=None, compaction_due: bool = False) -> str:
-    """`block` or `off` for violation `key` at `level`. A FLOOR key, a key with no readable row and an unknown level all block."""
+    """`block`, `advise` or `off` for violation `key` at `level`. A FLOOR key, a key with no readable row and an unknown level all block. At `on` an `on` row blocks and an `advise` row advises; at `off` both are off, and a `none` row is off at every level."""
     if wl_floor.floored(key, compaction_due):
         return BLOCK
     table = load()[0] if table is None else table
     mark = _mark(key, table)
     if level not in LEVELS or mark in (None, FLOOR_MARK):
         return BLOCK
-    return BLOCK if mark == ON_MARK and level == FAILSAFE else OFF
+    if level != FAILSAFE:
+        return OFF
+    return {ON_MARK: BLOCK, ADVISE_MARK: ADVISE}.get(mark, OFF)
 
 
 def advises(key: str, level: str | None, table=None) -> bool:
-    """True when advisory `key` is queued at `level`. None (no stop in progress) admits everything, and so do a FLOOR key, a key with no readable row and an unknown level."""
+    """True when advisory `key` is shown at `level`, in the queue or in the digest (`digested` says which). None (no stop in progress) admits everything, and so do a FLOOR key, a key with no readable row and an unknown level."""
     if level is None or wl_floor.floored(key):
         return True
     table = load()[0] if table is None else table
     mark = _mark(key, table)
     if level not in LEVELS or mark in (None, FLOOR_MARK):
         return True
-    return mark == ON_MARK and level == FAILSAFE
+    return mark in (ON_MARK, ADVISE_MARK) and level == FAILSAFE
+
+
+def digested(key: str, level: str | None, table=None) -> bool:
+    """True when advisory `key` rides the advisory digest at `level` and not the queue: an `advise` row at `on`. False with no stop in progress (None), for a FLOOR key, a key with no readable row and an unknown level, which `advises` sends to the queue."""
+    if level != FAILSAFE or wl_floor.floored(key):
+        return False
+    table = load()[0] if table is None else table
+    return _mark(key, table) == ADVISE_MARK
 
 
 # ---- the level of the stop in progress ----------------------------------------
@@ -254,7 +285,7 @@ def produced_keys(stop_dir=None) -> tuple[set[str], set[str]]:
 
 
 def table_problems(table, blocking: set[str], advisory: set[str]) -> list[str]:
-    """Every way `table` disagrees with the hook: each produced key once, no unknown key, the FLOOR marked `floor` and nothing else, every other row `on` or `none`, every level's bundle well formed."""
+    """Every way `table` disagrees with the hook: each produced key once, no unknown key, the FLOOR marked `floor` and nothing else, every other row `on`, `advise` or `none`, every level's bundle well formed."""
     out: list[str] = []
     if not isinstance(table, dict):
         return ["%s is not a JSON object" % TABLE_REL]
@@ -316,13 +347,15 @@ def table_problems(table, blocking: set[str], advisory: set[str]) -> list[str]:
 
 
 def level_keys(table, level: str, blocking=None) -> dict[str, list[str]]:
-    """Every key of `table` at `level`, for the `--queue-set` printout and the operator's review of the table: a blocking check (a `vadd`, or a FLOOR key) under `block` or `off`, and an advisory-only key (an `outq_add`) under `shown` or `hidden`. `blocking` is the set of blocking check classes, read from the hook's own modules when None (`produced_keys`)."""
+    """Every key of `table` at `level`, for the `--queue-set` printout and the operator's review of the table: a blocking check (a `vadd`, or a FLOOR key) under `block`, `advise` (the digest) or `off`, and an advisory-only key (an `outq_add`) under `shown` (the queue), `advise` (the digest) or `hidden`. `blocking` is the set of blocking check classes, read from the hook's own modules when None (`produced_keys`)."""
     if blocking is None:
         blocking = produced_keys()[0]
-    out: dict[str, list[str]] = {BLOCK: [], OFF: [], "shown": [], "hidden": []}
+    out: dict[str, list[str]] = {BLOCK: [], ADVISE: [], OFF: [], "shown": [], "hidden": []}
     for key in sorted((table or {}).get("checks") or {}):
         if key in blocking or key in wl_floor.FLOOR:
             out[verdict(key, level, table)].append(key)
+        elif digested(key, level, table):
+            out[ADVISE].append(key)
         else:
             out["shown" if advises(key, level, table) else "hidden"].append(key)
     return out

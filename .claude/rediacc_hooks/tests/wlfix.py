@@ -407,6 +407,35 @@ class Fixture:
         }
         path.write_text(wl_planqueue.set_settings(text, updates, note), encoding="utf-8")
 
+    @property
+    def table(self) -> pathlib.Path:
+        """The fixture project's own effort table, which the Stop hook reads before the one beside it."""
+        return self.proj / ".claude" / "config" / "effort.json"
+
+    def pin_table(self) -> None:
+        """Write the fixture's effort table: the shipped one with every row outside the FLOOR turned `on`."""
+        doc = json.loads((STOP_DIR.parent.parent / "config" / "effort.json").read_text("utf-8"))
+        for row in doc["checks"].values():
+            if row.get("block") != "floor":
+                row["block"] = "on"
+        doc.pop("tuned", None)
+        self.table.parent.mkdir(parents=True, exist_ok=True)
+        self._pinned = json.dumps(doc, indent=2) + "\n"
+        self.table.write_text(self._pinned, encoding="utf-8")
+
+    def _yield_table(self) -> None:
+        """A case that points the fixture at a COPY of the hook with a table of its own (`<copy>/../../config/effort.json`, planted or mutated by the case) is about that table: the pinned one is removed before the run so the copy's answers. A table the case itself wrote into the project (`shipped_table`, or its own bytes) is left alone."""
+        beside = pathlib.Path(self.hook).resolve().parents[2] / "config" / "effort.json"
+        if pathlib.Path(self.hook) == HOOK or not beside.is_file() or not self.table.is_file():
+            return
+        if self.table.read_text(encoding="utf-8") == getattr(self, "_pinned", None):
+            self.table.unlink()
+
+    def shipped_table(self) -> None:
+        """Replace the fixture's effort table with the shipped one, byte for byte, for a case about the shipped marks."""
+        self.table.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(STOP_DIR.parent.parent / "config" / "effort.json", self.table)
+
     def stem(self, suffix: str) -> pathlib.Path:
         """A sibling of the worklist markdown, e.g. `.reggate-deadbeef`."""
         return pathlib.Path(str(self.wl)[: -len(".md")] + suffix)
@@ -473,6 +502,8 @@ class Fixture:
         slug = re.sub(r"[^A-Za-z0-9._-]", "_", str(self.proj)).lstrip("_")
         self.wl = self.base / "tmp" / "claude-worklist" / ("%s.md" % slug)
         self.wl.write_text("", encoding="utf-8")
+        # THE EFFORT TABLE IS PINNED INTO THE FIXTURE (`wl_effort.use` reads a project's own table first): every graded row of the shipped table reads `on` here, so a case about a mechanism (the cadence, the rotation, a lease, the guide) keeps its verdict when the operator or the tuner moves a row to `advise` or `none`. A case about the shipped table plants it with `shipped_table()`.
+        self.pin_table()
         # The fixture QUEUE.md names the fail-safe level, so `--queue-set` finds a file and a block. CADENCE OFF BY DEFAULT rides `self.cadence` into WORKLIST_CADENCE (see `run`): the fence takes `effort` alone (agent/plans/PLAN-simple-two-tree-loop.md B5).
         self.settings(effort="on")
 
@@ -701,6 +732,7 @@ class Fixture:
         base.setdefault("WORKLIST_TASKS_DIR", str(self.base / "tasks"))
         # A Stop event (no argv): snapshot the `.lastevent-` files so check_quiet can tell a battery that ran and had nothing to say from a hook that died before deciding.
         before = self._lastevents() if not argv else None
+        self._yield_table()
         rc, out, err = _ForkParent.run([str(self.hook), *argv], stdin, base)
         got = Result(out, err, rc)
         if before is not None:

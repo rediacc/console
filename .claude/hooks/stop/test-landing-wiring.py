@@ -118,6 +118,8 @@ class World:
     def __init__(self, tmp, name, mutate=None):
         self.fix = fix = wlfix.Fixture(tmp / name)
         fix.setup()
+        # This suite runs a hook copy with an effort table of its own, which some cases mutate, so the fixture project's pinned table (wlfix.Fixture.pin_table, read first by `wl_effort.use`) goes before the project becomes a git repository and a landing tree checks it out.
+        fix.table.unlink()
         fix.brief_now()
         fix.hand_now()
         hooks = fix.base / "claude" / "hooks"

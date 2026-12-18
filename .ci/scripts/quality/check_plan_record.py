@@ -62,13 +62,14 @@ WHAT IS ASSERTED, one rule per planted control in `--selftest`:
       plans that depend on it. RF, RQ-DEPS and RP also run under `--rendered-only`.
   RE  THE EFFORT TABLE IS HONEST (agent/plans/PLAN-stop-hook-effort.md E1).
       `.claude/config/effort.json` gives every check key the Stop hook can
-      produce exactly one threshold: the keys are DERIVED by AST
+      produce exactly one mark: the keys are DERIVED by AST
       (`wl_effort.produced_keys`: every literal `vadd` and `outq_add` key, and
       wl_checklist's per-slug `_ckey` classes), never listed by hand, so a new
       check with no row is a finding and a row for a check that no longer
       exists is too. Every FLOOR key (`wl_floor.FLOOR`, the sealed literal) is
-      `floor` and no other key is; every other row is `on` or `none` (two
-      levels since the operator ruling of 2026-12-04); every level's bundle
+      `floor` and no other key is; every other row is `on`, `advise` or `none`
+      (two levels since the operator ruling of 2026-12-04, the `advise` mark
+      since the ruling of 2026-12-18); every level's bundle
       sets every switch with the right type; the `tuned` section the effort
       tuner writes (agent/plans/PLAN-stop-hook-effort-tuning.md T5) names only
       table rows, never a FLOOR key, each with `tuned_at`, `review_after` and a
@@ -1642,7 +1643,7 @@ def effort_table_only(root, argv):
             print("    %s" % p, file=sys.stderr)
         return 1
     print(
-        "✓ effort table: %s; every key once, the FLOOR marked floor, every other row on or none."
+        "✓ effort table: %s; every key once, the FLOOR marked floor, every other row on, advise or none."
         % note
     )
     return 0
@@ -1722,10 +1723,14 @@ def selftest_effort():
         "tuned: %s is a FLOOR key" % floor_key,
     )
     planted(
-        "RE: a row value outside on|none reds",
+        "RE: a row value outside on|advise|none reds",
         lambda t: t["checks"].__setitem__(graded, {"block": "sometimes"}),
-        'checks: %s: expected {"block": "on|none"}' % graded,
+        'checks: %s: expected {"block": "%s"}' % (graded, "|".join(EF.ROW_MARKS)),
     )
+    advised = json.loads(json.dumps(table))
+    advised["checks"][graded] = {"block": EF.ADVISE_MARK}
+    advised_got = EF.table_problems(advised, blocking, advisory) + TUNE.tuned_problems(advised)
+    ck("RE CONTROL: an `advise` row is silent", advised_got == [], "; ".join(advised_got[:3]))
     planted(
         "RE: a key that is not FLOOR marked floor reds",
         lambda t: t["checks"].__setitem__(graded, {"block": "floor"}),
@@ -1736,7 +1741,7 @@ def selftest_effort():
         lambda t: t["bundles"]["on"].__setitem__("cadence", "on"),
         "bundles.on.cadence: expected bool",
     )
-    # THE RETIRED DIAL (operator ruling ASKED:2026-12-04, item #57610e77: the levels are off and on; quiet, smart, high, low and the advise tier are retired). `wl_effort.verdict` answers BLOCK for a row it cannot read, so a table that still carries a threshold of the old dial would block that key at every level; each place the old table named a level reds here.
+    # THE RETIRED DIAL (operator ruling ASKED:2026-12-04, item #57610e77: the levels are off and on; quiet, smart, high and low are retired as levels; the `advise` mark of a row came back with the ruling of 2026-12-18, the per-level `advise` threshold did not). `wl_effort.verdict` answers BLOCK for a row it cannot read, so a table that still carries a threshold of the old dial would block that key at every level; each place the old table named a level reds here.
     for retired in EF.RETIRED:
         ck(
             "RE CONTROL: the retired level %s is not a level" % retired,
@@ -1747,7 +1752,7 @@ def selftest_effort():
     planted(
         "RE: a row carrying thresholds of the retired dial reds",
         lambda t: t["checks"].__setitem__(graded, {"block": "high", "advise": retired}),
-        'checks: %s: expected {"block": "on|none"}' % graded,
+        'checks: %s: expected {"block": "%s"}' % (graded, "|".join(EF.ROW_MARKS)),
     )
     planted(
         "RE: a bundle for a retired level reds",

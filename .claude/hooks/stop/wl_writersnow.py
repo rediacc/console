@@ -2,7 +2,7 @@
 
 THE ROUND RECORD (WN1). `worklist.py --writers-now-start <me> <survey>` appends one JSON line to `agent/ledgers/writers-now-rounds.jsonl` at the start of every round: the round id, the session, the UTC start, the survey path, the seeds path and the seed count. Nothing else writes the ledger, and nothing rewrites a line.
 
-THE CADENCE (WN2). `writers-now-due` (effort.json: blocks at `high`, advises at `smart`) fires when this session has no COUNTING round younger than WINDOW_MIN minutes while the Promoted queue holds an open box. A row alone is not a round (operator report 2026-11-24: five hourly rows each copied the first round's survey with `cp` and ran none): a round counts once its survey file exists, was last written after the round's start, and differs from the previous round's survey, and a round whose survey is still missing counts as in progress for SURVEY_GRACE_MIN minutes, then stops counting (`judge_round`). `--writers-now-start` refuses a survey path that already holds the previous round's survey bytes, so the copy fails at the source. It stands down in the landing tree, whose babysit and merge phases work the one open PR and read no queue, in the merge phase of the development tree (the loop state `merged`, where the hook names the next branch first), and inside the window.
+THE CADENCE (WN2). `writers-now-due` (effort.json: an `on` row, so it blocks at `on` and is off at `off`) fires when this session has no COUNTING round younger than WINDOW_MIN minutes while the Promoted queue holds an open box. A row alone is not a round (operator report 2026-11-24: five hourly rows each copied the first round's survey with `cp` and ran none): a round counts once its survey file exists, was last written after the round's start, and differs from the previous round's survey, and a round whose survey is still missing counts as in progress for SURVEY_GRACE_MIN minutes, then stops counting (`judge_round`). `--writers-now-start` refuses a survey path that already holds the previous round's survey bytes, so the copy fails at the source. It stands down in the landing tree, whose babysit and merge phases work the one open PR and read no queue, in the merge phase of the development tree (the loop state `merged`, where the hook names the next branch first), and inside the window.
 
 THE CAPACITY REFILL (operator asks 2026-11-25 and 2026-11-26). The clock alone left writer capacity idle for most of each window. `capacity` reads the newest round's survey (its section 4 `### Startable now` clusters, the CODE work presumed independent unless their file lists overlap), drops the clusters a box tick, an item of this session leased to a live agent, or an IN-FLIGHT lease binding already covers (`named_sigs`; operator ruling #48709b8c, F1), and `assess` turns that into one of two messages under the same `writers-now-due` key: REFILL (start a writer on EVERY free cluster from the existing survey, no new survey) while the roster counts fewer than CAPACITY_FLOOR live writers and a free cluster remains, whatever the clock says; and a new round due, by the clock above, or once a survey at least REFRESH_GAP_MIN minutes old has no free cluster left or REFRESH_TICKS of its boxes were ticked. A clock-due round below the floor also names the free slots and the current survey's unstaffed clusters (`short`), so writers start from the old survey while the new one runs.
 
@@ -1831,6 +1831,7 @@ def capacity(
     overlap=None,
     sets_now=None,
     plans_live=None,
+    load=None,
 ) -> dict:
     """The refill facts of this session's newest round.
 
@@ -1852,6 +1853,8 @@ def capacity(
 
     The round skip (agent/plans/PLAN-stop-hook-retro-20261209.md R20261209.5): a round whose row names a sidecar (`sets`, written by `start_round`) reads `moved` from it alone (`sets_moved`): an added sig, an added threshold finding or a released hold, so a tick alone orders no new round. `sets_now` is a callable returning the current sets (None: `queue_sets(root)`); `moved_why` names what moved. A row without `sets` (a round recorded before the sidecar) keeps the signature test.
 
+    The lane half (operator ruling 2026-12-18): `lanes` holds one `lanes` row per lane with work (the free hand-run checks per target, the free lead steps, the UNSURE rows) whenever the survey file reads, and `lane_layout` says when the survey carries none of those sections. `load` is a callable returning `host_load`'s dict (None reads `host_load()`); `load` and `lane_gate` (`lane_gate`: why no lane is ordered now, "" when the host has room) land in the facts, and a probe that raises reads as unknown, withholds nothing and is named in `load_error`. `lanes_ready` applies the gate and LANE_CAP.
+
     The memory half: `mem_gb` is a callable returning MemAvailable in GB (None reads `mem_available_gb()`); `mem_gb` and `mem_room` (`mem_room`, None when unknown) land in the facts, and `short` and `refill_fields` cap the REFILL demand by `mem_room`. A probe that raises reads as unknown and is named in `mem_error`, and a signature read that raises is named in `sig_error`; both go to stderr as well (`_say_read_failure`).
     """
     now = now or C.utcnow()
@@ -1871,6 +1874,9 @@ def capacity(
         "mem_gb": None,
         "mem_room": None,
         "who": str(session or "")[:8],
+        "lanes": [],
+        "lane_gate": "",
+        "load": None,
     }
     if last is None:
         return facts
@@ -1885,6 +1891,15 @@ def capacity(
             "available memory is unknown, so the refill is not capped by memory",
         )
     facts["mem_room"] = mem_room(facts["mem_gb"])
+    try:
+        facts["load"] = (load or host_load)()
+    except Exception as exc:
+        # None stays the reading, as for the memory probe above: an unknown load withholds no lane, and the facts carry the reason, which `lane_order` prints.
+        facts["load"] = None
+        facts["load_error"] = _say_read_failure(
+            "the host load probe", exc, "the load is unknown, so no lane is withheld by load"
+        )
+    facts["lane_gate"] = lane_gate(facts["load"])
     path = survey_file(root, last["survey"])
     try:
         text = path.read_text(encoding="utf-8")
@@ -1906,6 +1921,10 @@ def capacity(
         vm_verified,
         resolve=resolve,
         status=status,
+    )
+    # The lanes read whenever the survey file reads, like the live targets: a section 4 that does not parse hides neither.
+    facts["lanes"], facts["lane_layout"] = lanes(
+        text, done, items, session, now, live_ids, status=status
     )
     named = named_sigs(
         items,
@@ -2510,6 +2529,278 @@ def staff_fields(cap, me8) -> dict:
 LEASE_CMD = "./run.sh worktree lease"
 PROOF_CYCLE_CMD = "./run.sh worktree proof cycle --me %s --targets %s"
 RELEASED_NOTE_RE = re.compile(r"^#(\S+): (until .*, hold released)$")
+
+
+# ---- the lanes (operator ruling 2026-12-18) -------------------------------------------------
+# Ready work that is neither a code cluster nor a live target's proof-cycle queue, and that the `ready-unstaffed` floor did not count: the free hand-run checks (the survey's small-pieces bucket (g), HAND-DRILL boxes with a single-command accept, one lane per target) and the read-only lanes (bucket (e), the free lead steps an investigator reads and reports on, and the `## UNSURE` rows a judge answers). A lane takes one agent and no lease, since it edits no tracked file. Three bounds, on the lanes alone (clusters keep their memory room and no count cap, agent/plans/PLAN-unlimited-writers.md): no lane is ordered while the roster counts LANE_CAP live agents or more, while the 1-minute load average exceeds the CPU count, or while less than LANE_MEM_FREE_MIN of the memory is available.
+LANE_CAP = 16
+LANE_MEM_FREE_MIN = 0.15
+# One lead-step lane per this many free lead steps, LANE_LEAD_MAX at most.
+LANE_LEAD_PER = 16
+LANE_LEAD_MAX = 3
+# How many boxes a lane's line names.
+LANE_SHOW = 3
+DRILL_LANE = "drill-%s"
+LEAD_LANE = "lead-steps-%d"
+JUDGE_LANE = "judge"
+LANE_IDS = (
+    *(DRILL_LANE % t for t in LIVE_TARGETS),
+    *(LEAD_LANE % n for n in range(1, LANE_LEAD_MAX + 1)),
+    JUDGE_LANE,
+)
+# `lane:<id>` opening an open or leased item of this session staffs the lane while its worker is live or the item moved in the last RUNNER_RECENT_MIN minutes, the rule of `runner:<target>`; `runner-hold:<lane-id> until:<clause> -- <reason>` holds it (`runner_status` keys a named hold by its name).
+LANE_TOKEN_RE = re.compile(
+    TEXT_OPEN_RE
+    + r"lane:(%s)(?![\w-])(?!\s+#[0-9a-f]{6,})" % "|".join(re.escape(i) for i in LANE_IDS)
+)
+# A small-pieces bucket head of the compiled survey (`wl_survey`, SMALL_BUCKETS): its letter and its count.
+BUCKET_HEAD_RE = re.compile(r"^### \(([a-g])\)[^\n]*\((\d+)\)[ \t]*$", re.MULTILINE)
+BUCKET_ROW_RE = re.compile(r"^- (\S+?)#([0-9a-f]{8})[ \t]+([^:\n]*):[ \t]*(.*)$", re.MULTILINE)
+DRILL_ON_RE = re.compile(r"^on (%s):" % "|".join(LIVE_TARGETS))
+NEXT_HEAD_RE = re.compile(r"^#{2,3} ", re.MULTILINE)
+UNSURE_HEAD_RE = re.compile(r"^## UNSURE\b[^\n]*$", re.MULTILINE)
+UNSURE_ROW_RE = re.compile(r"^\|[ \t]*PLAN-\S+\.md[ \t]+([0-9a-f]{8})\b", re.MULTILINE)
+MEM_TOTAL_RE = re.compile(r"^MemTotal:\s+(\d+)\s+kB\s*$", re.MULTILINE)
+WHY_LANE_LAYOUT = "the survey has no small-pieces bucket (e) or (g) and no `## UNSURE` table"
+
+
+def _bucket(text, letter) -> tuple[int, list[tuple[str, str, str]]] | None:
+    """(the count its head carries, the rows it lists as (`<plan>#<sig> <id>`, sig, the text after the colon)) of small-pieces bucket `letter`, or None when the survey has no such head. The survey lists the top rows only; the count is the whole bucket."""
+    for head in BUCKET_HEAD_RE.finditer(text):
+        if head.group(1) != letter:
+            continue
+        nxt = NEXT_HEAD_RE.search(text, head.end())
+        body = text[head.end() : nxt.start() if nxt else len(text)]
+        rows = [
+            ("%s#%s %s" % (m.group(1), m.group(2), m.group(3).strip()), m.group(2), m.group(4))
+            for m in BUCKET_ROW_RE.finditer(body)
+        ]
+        return int(head.group(2)), rows
+    return None
+
+
+def lane_work(text, done=()) -> dict:
+    """The free lane work a compiled survey names, less the sigs ticked since (`done`): `drills` ({target: [box labels]}, the listed rows of bucket (g) by the target each is run on), `drill_more` (the bucket's rows the survey counts and does not list, whose targets are unknown here), `lead` (the free lead steps of bucket (e): its count less the listed rows ticked since) with `lead_rows` (the listed labels), `judge` (the `## UNSURE` rows) and `layout` (WHY_LANE_LAYOUT when the survey has none of the three, as a hand-written survey does; "" otherwise)."""
+    done = set(done or ())
+    out: dict[str, Any] = {
+        "drills": {},
+        "drill_more": 0,
+        "lead": 0,
+        "lead_rows": [],
+        "judge": 0,
+        "layout": "",
+    }
+    drills, lead = _bucket(text, "g"), _bucket(text, "e")
+    unsure = UNSURE_HEAD_RE.search(text)
+    if drills is None and lead is None and unsure is None:
+        out["layout"] = WHY_LANE_LAYOUT
+        return out
+    if drills is not None:
+        count, rows = drills
+        out["drill_more"] = max(0, count - len(rows))
+        for label, sig, why in rows:
+            on = DRILL_ON_RE.match(why)
+            if on and sig not in done:
+                out["drills"].setdefault(on.group(1), []).append(label)
+    if lead is not None:
+        count, rows = lead
+        out["lead_rows"] = [label for label, sig, _why in rows if sig not in done]
+        out["lead"] = max(0, count - (len(rows) - len(out["lead_rows"])))
+    if unsure is not None:
+        nxt = NEXT_HEAD_RE.search(text, unsure.end())
+        body = text[unsure.end() : nxt.start() if nxt else len(text)]
+        out["judge"] = sum(1 for sig in UNSURE_ROW_RE.findall(body) if sig not in done)
+    return out
+
+
+def lane_staffed(items, session, now, live_ids=()) -> dict[str, str]:
+    """{lane id: "#<item>"} of the lanes a `lane:<id>` item of this session staffs: open or leased, its worker live (`live_ids`) or moved in the last RUNNER_RECENT_MIN minutes. The token counts in the item's own text and in its last note, like `runner:<target>`."""
+    live = set(live_ids or ())
+    out: dict[str, str] = {}
+    for rec in items or ():
+        if not C.owned_by_me(rec.get("owner"), session) or rec.get("state") not in RUNNER_STATES:
+            continue
+        parts = (
+            str(rec.get("basetext") or rec.get("text") or ""),
+            "\n".join(str(rec.get(k) or "") for k in ("lastnote", "lease_note")),
+        )
+        found = [lane for part in parts for lane in LANE_TOKEN_RE.findall(part)]
+        if not found:
+            continue
+        age = _upd_min(rec, now)
+        if (age is not None and age < RUNNER_RECENT_MIN) or (
+            rec.get("state") == ">" and rec.get("worker") in live
+        ):
+            for lane in found:
+                out.setdefault(lane, "#%s" % rec.get("id"))
+    return out
+
+
+def lanes(text, done, items, session, now, live_ids=(), status=None) -> tuple[list[dict], str]:
+    """(lane rows, layout) of a survey text. One row per lane with work, in LANE_IDS order: `id`, `n` (the boxes it holds; the lead-step lanes share one count), `what` (the line the order prints), `rows` (up to LANE_SHOW box labels), `state` (`staffed`, `held`, `released` or `unstaffed`) and `note`. `status` is `runner_status`'s answer over the same items (a named hold on a lane id), None for no hold; `layout` is `lane_work`'s."""
+    work = lane_work(text, done)
+    staffed = lane_staffed(items, session, now, live_ids)
+    status = status or {}
+    out: list[dict] = []
+
+    def add(lane, n, what, rows):
+        if lane in staffed:
+            state, note = "staffed", staffed[lane]
+        else:
+            state, note = status.get(lane, ("unstaffed", ""))
+        out.append(
+            {
+                "id": lane,
+                "n": n,
+                "what": what,
+                "rows": list(rows[:LANE_SHOW]),
+                "state": state,
+                "note": note,
+            }
+        )
+
+    for target in LIVE_TARGETS:
+        rows = work["drills"].get(target) or []
+        if rows:
+            add(
+                DRILL_LANE % target,
+                len(rows),
+                "%d free hand-run check(s) on %s; run each box's accept by hand on %s and record "
+                "its evidence" % (len(rows), target, target),
+                rows,
+            )
+    wanted = min(LANE_LEAD_MAX, -(-work["lead"] // LANE_LEAD_PER))
+    for n in range(1, wanted + 1):
+        add(
+            LEAD_LANE % n,
+            work["lead"],
+            "%d free lead step(s) shared by %d lane(s) (the survey's bucket (e)); read-only: "
+            "report each box's tick evidence or its blocker" % (work["lead"], wanted),
+            work["lead_rows"],
+        )
+    if work["judge"]:
+        add(
+            JUDGE_LANE,
+            work["judge"],
+            "%d row(s) of the survey's `## UNSURE` table; read-only: answer each with one class"
+            % work["judge"],
+            [],
+        )
+    return out, work["layout"]
+
+
+def host_load(path=MEMINFO_PATH) -> dict:
+    """{"load1": the 1-minute load average, "cpus": the CPU count, "mem_free": MemAvailable / MemTotal of `path`}. Raises OSError when the load average or the file cannot be read and ValueError when the CPU count or a meminfo line is missing: the caller names the failure, since a guessed load would order or withhold lanes on nothing."""
+    load1 = os.getloadavg()[0]
+    cpus = os.cpu_count()
+    if not cpus:
+        raise ValueError("os.cpu_count() returned %r" % (cpus,))
+    text = pathlib.Path(path).read_text(encoding="ascii", errors="replace")
+    total, avail = MEM_TOTAL_RE.search(text), MEM_AVAILABLE_RE.search(text)
+    if total is None or avail is None or int(total.group(1)) <= 0:
+        raise ValueError("%s has no usable MemTotal and MemAvailable lines" % path)
+    return {
+        "load1": float(load1),
+        "cpus": int(cpus),
+        "mem_free": int(avail.group(1)) / int(total.group(1)),
+    }
+
+
+def lane_gate(load) -> str:
+    """Why no lane is ordered now, "" when the host has room: the 1-minute load average exceeds the CPU count, or less than LANE_MEM_FREE_MIN of the memory is available. An unknown load (None) withholds nothing; `capacity` names the failed probe in `load_error`."""
+    if not load:
+        return ""
+    if load["load1"] > load["cpus"]:
+        return "the 1-minute load average %.1f exceeds the %d CPU(s)" % (
+            load["load1"],
+            load["cpus"],
+        )
+    if load["mem_free"] < LANE_MEM_FREE_MIN:
+        return "%d%% of the memory is available, below %d%%" % (
+            int(load["mem_free"] * 100),
+            int(LANE_MEM_FREE_MIN * 100),
+        )
+    return ""
+
+
+def lanes_free(cap) -> list[dict]:
+    """The lanes of `cap` with work that nobody staffs or holds (state `unstaffed`, or `released`), before the three bounds."""
+    return [
+        ln
+        for ln in (cap or {}).get("lanes") or ()
+        if ln["n"] > 0 and ln["state"] in UNSTAFFED_STATES
+    ]
+
+
+def lanes_ready(cap) -> list[dict]:
+    """The lanes the `ready-unstaffed` check orders staffed: `lanes_free(cap)`, none while `lane_gate` withholds them (`cap["lane_gate"]`) or the roster cannot count (`live` None), and no more than the room under LANE_CAP live agents."""
+    cap = cap or {}
+    live = cap.get("live")
+    if live is None or cap.get("lane_gate"):
+        return []
+    return lanes_free(cap)[: max(0, LANE_CAP - int(live))]
+
+
+def lane_withheld(cap) -> str:
+    """One line naming the free lanes the bounds keep back and why (the load, the memory, or LANE_CAP), "" when none is kept back or the roster cannot count."""
+    cap = cap or {}
+    free, live = lanes_free(cap), cap.get("live")
+    if not free or live is None:
+        return ""
+    if cap.get("lane_gate"):
+        return "LANES WITHHELD: %d free lane(s) (%s) are not ordered while %s." % (
+            len(free),
+            ", ".join(ln["id"] for ln in free),
+            cap["lane_gate"],
+        )
+    kept = free[max(0, LANE_CAP - int(live)) :]
+    if kept:
+        return (
+            "LANES WITHHELD: %d free lane(s) (%s) wait: %d live agent(s), and the lanes stop at %d."
+            % (
+                len(kept),
+                ", ".join(ln["id"] for ln in kept),
+                int(live),
+                LANE_CAP,
+            )
+        )
+    return ""
+
+
+def lane_order(cap, me8=None) -> str:
+    """The lane half of the staffing order: "" when `lanes_ready(cap)` is empty, else a head line with the roster count and the host load, one line per lane (its id, its work and up to LANE_SHOW boxes), and the two exits. No trailing newline."""
+    cap = cap or {}
+    who = me8 or cap.get("who") or "<me>"
+    ready = lanes_ready(cap)
+    if not ready:
+        return ""
+    load = cap.get("load")
+    host = (
+        "load %.1f on %d CPU(s), %d%% of the memory available"
+        % (load["load1"], load["cpus"], int(load["mem_free"] * 100))
+        if load
+        else "host load unknown: %s" % (cap.get("load_error") or "not probed")
+    )
+    out = [
+        "STAFF LANES: %d lane(s) of round %s's survey %s have ready work with no agent on it and "
+        "no hold (%d live agent(s), the lanes stop at %d; %s). One agent each, all started in one "
+        "message, no lease: a lane edits no tracked file."
+        % (len(ready), cap.get("round"), cap.get("survey"), int(cap["live"]), LANE_CAP, host)
+    ]
+    for ln in ready:
+        out.append("  - %s: %s" % (ln["id"], ln["what"]))
+        if ln["rows"]:
+            more = ln["n"] - len(ln["rows"])
+            out.append(
+                "    boxes: %s%s"
+                % ("; ".join(ln["rows"]), ", and %d more" % more if more > 0 else "")
+            )
+    out.append(
+        "The two exits per lane: `worklist.py --add %s 'lane:<id> <what it runs>'` leased to the "
+        "real agent id, or an item carrying `runner-hold:<lane-id> until:<clause> -- <reason>`."
+        % who
+    )
+    return "\n".join(out)
 
 
 def staffing_clusters(cap) -> list[dict]:
