@@ -83,6 +83,10 @@ export function formatRuntimeRepoLicenseStatus(entry: {
       return 'invalid signature';
     case 'identity_mismatch':
       return 'identity mismatch';
+    case 'org_bound':
+      return 'bound to another organization';
+    case 'clock_rollback':
+      return 'clock set back';
     default:
       return 'unknown';
   }

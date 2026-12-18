@@ -4173,11 +4173,7 @@
       "recoveryFailedServerRejected": "El servidor de cuenta rechazó la emisión de licencia para el repositorio en \"{{machine}}\". Primer error: {{error}}. Ejecuta: rdc plan refresh --repo <repo-ref> para más detalles.",
       "recoveryFailedTokenNotReady": "Tu token de suscripción no está listo. Ejecuta: rdc auth login, luego reintenta.",
       "orgMismatch": "La licencia de repositorio instalada pertenece a otra organización, y este repositorio está vinculado a la primera que lo licenció. Para moverlo, un propietario de la organización de pago debe iniciar una transferencia desde la organización original. Después, ejecute: rdc plan refresh",
-      "orgMismatchGuidance": "Use la organización que licenció primero este repositorio, o transfiéralo desde ella a una organización de pago. Después, ejecute: rdc plan refresh",
-      "transferUnpaid": "Un repositorio solo se puede transferir a una organización con un plan de pago. Mejore el plan de la organización receptora. Después, ejecute: rdc plan refresh",
-      "transferUnpaidGuidance": "Mejore la organización receptora a un plan de pago. Después, ejecute: rdc plan refresh",
-      "transferSourceMismatch": "La transferencia indica una organización distinta de aquella a la que está vinculado este repositorio. Inicie la transferencia desde la organización vinculada. Después, ejecute: rdc plan refresh",
-      "transferSourceMismatchGuidance": "Inicie la transferencia desde la organización a la que está vinculado el repositorio. Después, ejecute: rdc plan refresh",
+      "orgMismatchGuidance": "Use la organización que licenció primero este repositorio. Una licencia de pago que incluya una transferencia desde esa organización mueve el repositorio a la organización de pago. Después, ejecute: rdc plan refresh",
       "clockRollback": "El reloj de la máquina marca una hora anterior a la última vez que se vieron sus licencias, por eso se rechazan. Corrija el reloj (revise NTP). Después, ejecute: rdc plan refresh",
       "clockRollbackGuidance": "Corrija el reloj de la máquina (revise NTP). Después, ejecute: rdc plan refresh",
       "freeGraceShort": "La licencia gratuita de {{machine}} lleva más de {{hours}} horas sin contacto, el plazo de gracia de una organización gratuita que nunca ha pagado. Ejecute: rdc plan refresh -m {{machine}}"

@@ -143,23 +143,11 @@ export function resolveLicenseRecoveryGuidance(
           `The delegation cert attached to the installed repo license could not be trusted. ` +
           `Fix the on-prem cert, then reissue with: rdc plan refresh -m ${machineName}`,
       };
-    case 'org_mismatch':
+    case 'org_bound':
       return {
         errorCode: 'REPO_LICENSE_ORG_MISMATCH',
         guidance: t('errors.license.orgMismatchGuidance'),
         failFastMessage: t('errors.license.orgMismatch'),
-      };
-    case 'transfer_unpaid':
-      return {
-        errorCode: 'REPO_LICENSE_TRANSFER_UNPAID',
-        guidance: t('errors.license.transferUnpaidGuidance'),
-        failFastMessage: t('errors.license.transferUnpaid'),
-      };
-    case 'transfer_source_mismatch':
-      return {
-        errorCode: 'REPO_LICENSE_TRANSFER_SOURCE_MISMATCH',
-        guidance: t('errors.license.transferSourceMismatchGuidance'),
-        failFastMessage: t('errors.license.transferSourceMismatch'),
       };
     case 'clock_rollback':
       return {

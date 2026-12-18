@@ -4173,11 +4173,7 @@
       "recoveryFailedServerRejected": "Der Account-Server hat die Lizenzausstellung für das Repository auf \"{{machine}}\" abgelehnt. Erster Fehler: {{error}}. Ausführen: rdc plan refresh --repo <repo-ref> für Details.",
       "recoveryFailedTokenNotReady": "Das Subscription-Token ist noch nicht bereit. Ausführen: rdc auth login, dann erneut versuchen.",
       "orgMismatch": "Die installierte Repo-Lizenz gehört zu einer anderen Organisation, und dieses Repository ist an seine erste Organisation gebunden. Um das Repository zu verschieben, lässt ein Inhaber der kostenpflichtigen Organisation eine Übertragung von der ursprünglichen Organisation starten. Danach: rdc plan refresh",
-      "orgMismatchGuidance": "Verwenden Sie die Organisation, die dieses Repository zuerst lizenziert hat, oder übertragen Sie das Repository von ihr an eine kostenpflichtige Organisation. Danach: rdc plan refresh",
-      "transferUnpaid": "Ein Repository lässt sich nur an eine Organisation mit kostenpflichtigem Tarif übertragen. Stufen Sie die empfangende Organisation hoch. Danach: rdc plan refresh",
-      "transferUnpaidGuidance": "Stufen Sie die empfangende Organisation auf einen kostenpflichtigen Tarif hoch. Danach: rdc plan refresh",
-      "transferSourceMismatch": "Die Übertragung nennt eine andere Organisation als die, an die dieses Repository gebunden ist. Starten Sie die Übertragung von der gebundenen Organisation aus. Danach: rdc plan refresh",
-      "transferSourceMismatchGuidance": "Starten Sie die Übertragung von der Organisation aus, an die das Repository gebunden ist. Danach: rdc plan refresh",
+      "orgMismatchGuidance": "Verwenden Sie die Organisation, die dieses Repository zuerst lizenziert hat. Eine kostenpflichtige Lizenz mit einer Übertragung von dieser Organisation verschiebt das Repository in die kostenpflichtige Organisation. Danach: rdc plan refresh",
       "clockRollback": "Die Uhr der Maschine geht früher als der letzte Zeitpunkt, zu dem ihre Lizenzen gesehen wurden, daher werden die Lizenzen abgelehnt. Stellen Sie die Uhr richtig (NTP prüfen). Danach: rdc plan refresh",
       "clockRollbackGuidance": "Stellen Sie die Uhr der Maschine richtig (NTP prüfen). Danach: rdc plan refresh",
       "freeGraceShort": "Die kostenlose Lizenz auf {{machine}} hatte länger als {{hours}} Stunden keinen Kontakt zum Server. So lang ist die Karenzzeit einer kostenlosen Organisation, die nie bezahlt hat. Ausführen: rdc plan refresh -m {{machine}}"

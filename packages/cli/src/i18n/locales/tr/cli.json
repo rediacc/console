@@ -4173,11 +4173,7 @@
       "recoveryFailedServerRejected": "Hesap sunucusu \"{{machine}}\" üzerindeki depo için lisans verilmesini reddetti. İlk hata: {{error}}. Ayrıntılar için çalıştırın: rdc plan refresh --repo <repo-ref>",
       "recoveryFailedTokenNotReady": "Abonelik jetonunuz hazır değil. Çalıştırın: rdc auth login, ardından yeniden deneyin.",
       "orgMismatch": "Kurulu depo lisansı başka bir kuruluşa ait, bu depo ise onu ilk lisanslayan kuruluşa bağlı. Depoyu taşımak için ücretli kuruluşun bir sahibi, asıl kuruluştan bir devir başlatmalı. Ardından şunu çalıştırın: rdc plan refresh",
-      "orgMismatchGuidance": "Bu depoyu ilk lisanslayan kuruluşu kullanın ya da depoyu ondan ücretli bir kuruluşa devredin. Ardından şunu çalıştırın: rdc plan refresh",
-      "transferUnpaid": "Bir depo yalnızca ücretli planı olan bir kuruluşa devredilebilir. Alıcı kuruluşun planını yükseltin. Ardından şunu çalıştırın: rdc plan refresh",
-      "transferUnpaidGuidance": "Alıcı kuruluşu ücretli bir plana yükseltin. Ardından şunu çalıştırın: rdc plan refresh",
-      "transferSourceMismatch": "Devir, bu deponun bağlı olduğu kuruluştan farklı bir kuruluşu gösteriyor. Devri bağlı kuruluştan başlatın. Ardından şunu çalıştırın: rdc plan refresh",
-      "transferSourceMismatchGuidance": "Devri, deponun bağlı olduğu kuruluştan başlatın. Ardından şunu çalıştırın: rdc plan refresh",
+      "orgMismatchGuidance": "Bu depoyu ilk lisanslayan kuruluşu kullanın. O kuruluştan devir içeren ücretli bir lisans, depoyu ücretli kuruluşa taşır. Ardından şunu çalıştırın: rdc plan refresh",
       "clockRollback": "Makinenin saati, lisanslarının en son görüldüğü andan geride kaldığı için lisanslar reddedildi. Saati düzeltin (NTP'yi kontrol edin). Ardından şunu çalıştırın: rdc plan refresh",
       "clockRollbackGuidance": "Makinenin saatini düzeltin (NTP'yi kontrol edin). Ardından şunu çalıştırın: rdc plan refresh",
       "freeGraceShort": "{{machine}} makinesindeki ücretsiz lisans {{hours}} saatten uzun süredir sunucuyla görüşmedi. Hiç ödeme yapmamış ücretsiz bir kuruluşun ek süresi bu kadardır. Şunu çalıştırın: rdc plan refresh -m {{machine}}"

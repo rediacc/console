@@ -4173,11 +4173,7 @@
       "recoveryFailedServerRejected": "アカウントサーバーが \"{{machine}}\" 上のリポジトリのライセンス発行を拒否しました。最初のエラー: {{error}}。詳細は次を実行してください: rdc plan refresh --repo <repo-ref>",
       "recoveryFailedTokenNotReady": "サブスクリプショントークンが準備できていません。実行してください: rdc auth login、その後再試行してください。",
       "orgMismatch": "インストールされているリポジトリライセンスは別の組織のものです。このリポジトリは、最初にライセンスを発行した組織に紐づいています。移すには、有料組織のオーナーが元の組織から移管を開始してください。その後、次を実行します: rdc plan refresh",
-      "orgMismatchGuidance": "このリポジトリを最初にライセンスした組織を使うか、その組織から有料組織へ移管してください。その後、次を実行します: rdc plan refresh",
-      "transferUnpaid": "リポジトリを移管できるのは、有料プランの組織だけです。移管先の組織のプランをアップグレードしてください。その後、次を実行します: rdc plan refresh",
-      "transferUnpaidGuidance": "移管先の組織を有料プランにアップグレードしてください。その後、次を実行します: rdc plan refresh",
-      "transferSourceMismatch": "移管で指定された組織が、このリポジトリの紐づく組織と異なります。紐づいている組織から移管を開始してください。その後、次を実行します: rdc plan refresh",
-      "transferSourceMismatchGuidance": "リポジトリが紐づいている組織から移管を開始してください。その後、次を実行します: rdc plan refresh",
+      "orgMismatchGuidance": "このリポジトリを最初にライセンスした組織を使ってください。その組織からの移管を含む有料ライセンスがあれば、リポジトリは有料組織へ移ります。その後、次を実行します: rdc plan refresh",
       "clockRollback": "マシンの時計が、ライセンスを最後に確認した時刻より前になっているため、ライセンスは拒否されました。時計を直してください (NTP を確認)。その後、次を実行します: rdc plan refresh",
       "clockRollbackGuidance": "マシンの時計を直してください (NTP を確認)。その後、次を実行します: rdc plan refresh",
       "freeGraceShort": "{{machine}} の無料ライセンスは {{hours}} 時間を超えて通信できていません。これは、一度も支払っていない無料組織の猶予期間です。次を実行します: rdc plan refresh -m {{machine}}"

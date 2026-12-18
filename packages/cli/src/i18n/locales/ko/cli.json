@@ -4173,11 +4173,7 @@
       "recoveryFailedServerRejected": "계정 서버가 \"{{machine}}\"의 저장소에 대한 라이선스 발급을 거부했습니다. 첫 번째 오류: {{error}}. 자세한 정보는 rdc plan refresh --repo <repo-ref>를 실행하세요.",
       "recoveryFailedTokenNotReady": "구독 토큰이 준비되지 않았습니다. 실행: rdc auth login 후 다시 시도하세요.",
       "orgMismatch": "설치된 저장소 라이선스는 다른 조직의 것이며, 이 저장소는 처음 라이선스를 발급받은 조직에 묶여 있습니다. 저장소를 옮기려면 유료 조직의 소유자가 원래 조직에서 이전을 시작해야 합니다. 그런 다음 실행하세요: rdc plan refresh",
-      "orgMismatchGuidance": "이 저장소를 처음 라이선스한 조직을 사용하거나, 그 조직에서 유료 조직으로 저장소를 이전하세요. 그런 다음 실행하세요: rdc plan refresh",
-      "transferUnpaid": "저장소는 유료 요금제를 쓰는 조직으로만 이전할 수 있습니다. 받는 조직의 요금제를 올리세요. 그런 다음 실행하세요: rdc plan refresh",
-      "transferUnpaidGuidance": "받는 조직을 유료 요금제로 올리세요. 그런 다음 실행하세요: rdc plan refresh",
-      "transferSourceMismatch": "이전 요청이 이 저장소가 묶인 조직과 다른 조직을 가리킵니다. 저장소가 묶인 조직에서 이전을 시작하세요. 그런 다음 실행하세요: rdc plan refresh",
-      "transferSourceMismatchGuidance": "저장소가 묶인 조직에서 이전을 시작하세요. 그런 다음 실행하세요: rdc plan refresh",
+      "orgMismatchGuidance": "이 저장소를 처음 라이선스한 조직을 사용하세요. 그 조직에서의 이전이 담긴 유료 라이선스가 있으면 저장소가 유료 조직으로 옮겨집니다. 그런 다음 실행하세요: rdc plan refresh",
       "clockRollback": "머신의 시계가 라이선스를 마지막으로 확인한 시각보다 뒤처져 있어 라이선스가 거부되었습니다. 시계를 바로잡으세요(NTP 확인). 그런 다음 실행하세요: rdc plan refresh",
       "clockRollbackGuidance": "머신의 시계를 바로잡으세요(NTP 확인). 그런 다음 실행하세요: rdc plan refresh",
       "freeGraceShort": "{{machine}}의 무료 라이선스가 {{hours}}시간 넘게 연결되지 않았습니다. 결제한 적 없는 무료 조직에 주어지는 유예 기간이 이만큼입니다. 실행하세요: rdc plan refresh -m {{machine}}"
