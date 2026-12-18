@@ -425,13 +425,13 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 28 of 208.
-- Boxes done: 2635 of 3470 (75%).
-- Boxes open: 835.
+- Boxes done: 2640 of 3470 (76%).
+- Boxes open: 830.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
 | 1 | PLAN-ciquick-cpu.md | 32/38 | 6 open |
-| 2 | PLAN-backup-program.md | 190/192 | 2 open |
+| 2 | PLAN-backup-program.md | 191/192 | 1 open |
 | 3 | PLAN-sandbox-tenant-separation.md | 7/8 | 1 open |
 | 4 | PLAN-gpu-device-grants.md | 13/14 | 1 open |
 | 5 | PLAN-proxy-cd-six-targets.md | 30/31 | 1 open |
@@ -484,7 +484,7 @@ Promoted, from the plan files:
 | 52 | PLAN-tooling-speed.md | 7/8 | 1 open |
 | 53 | PLAN-tooling-code-reduction.md | 14/15 | 1 open |
 | 54 | PLAN-silent-failure-sweep.md | 9/10 | 1 open |
-| 55 | PLAN-console-contract-semantics.md | 13/15 | 2 open |
+| 55 | PLAN-console-contract-semantics.md | 14/15 | 1 open |
 | 56 | PLAN-console-confirm-stepup.md | 11/11 | done |
 | 57 | PLAN-console-audit-r2.md | 13/13 | done |
 | 58 | PLAN-console-run-index.md | 14/15 | 1 open |
@@ -544,7 +544,7 @@ Promoted, from the plan files:
 | 112 | PLAN-pricing-coupons.md | 4/5 | 1 open |
 | 113 | PLAN-pricing-public-calculator.md | 6/7 | 1 open |
 | 114 | PLAN-account-api-health.md | 9/12 | 3 open |
-| 115 | PLAN-cloud-inventory.md | 19/30 | 11 open |
+| 115 | PLAN-cloud-inventory.md | 20/30 | 10 open |
 | 116 | PLAN-preprod-simulation.md | 8/11 | 3 open |
 | 117 | PLAN-ciquick-gate-contract.md | 17/18 | 1 open |
 | 118 | PLAN-netaudit-cost.md | 8/11 | 3 open |
@@ -612,7 +612,7 @@ Promoted, from the plan files:
 | 180 | PLAN-sma-executor-cost.md | 8/24 | 16 open |
 | 181 | PLAN-sma-onprem-ai.md | 4/19 | 15 open |
 | 182 | PLAN-sma-byo-relay.md | 2/23 | 21 open |
-| 183 | PLAN-sma-content-translation.md | 7/20 | 13 open |
+| 183 | PLAN-sma-content-translation.md | 8/20 | 12 open |
 | 184 | PLAN-fu-security-now.md | 8/16 | 8 open |
 | 185 | PLAN-fu-signed-updates.md | 1/7 | 6 open |
 | 186 | PLAN-fu-legal.md | 1/6 | 5 open |
@@ -635,7 +635,7 @@ Promoted, from the plan files:
 | 203 | PLAN-dora-incident-reporting.md | 8/32 | 24 open |
 | 204 | PLAN-post-quantum.md | 2/28 | 26 open |
 | 205 | PLAN-cli-approval-tap.md | 12/19 | 7 open |
-| 206 | PLAN-free-tier-org-binding.md | 0/7 | 7 open |
+| 206 | PLAN-free-tier-org-binding.md | 1/7 | 6 open |
 | 207 | PLAN-account-deadline-jobs.md | 0/3 | 3 open |
 | 208 | PLAN-d1-recovery-readiness.md | 0/6 | 6 open |
 <!-- queue:progress:end -->

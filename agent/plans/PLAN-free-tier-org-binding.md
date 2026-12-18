@@ -40,8 +40,9 @@ Phase 3 design (Fable, relayed):
 
 Wire: none -- renet accepts the new fields and binds unbound repositories, and enforcement waits for FB7.
 
-- [ ] FB1 [writer] Shared licence blob v3 per D1: the schema and its parser in packages/shared accept v2 and v3, with tests for both, for an unknown extra field, and for each basis value. Accept: the shared licence tests rc 0.
+- [x] FB1 [writer] Shared licence blob v3 per D1: the schema and its parser in packages/shared accept v2 and v3, with tests for both, for an unknown extra field, and for each basis value. Accept: the shared licence tests rc 0.
   (corrected 2026-12-17) The blob lives in packages/shared/src/subscription; the renet side in private/renet/pkg/license and pkg/subscription.
+    (ticked) 2026-12-18T10:51:13Z by d778be9d: commit:57c77acccf; cd packages/shared && npx vitest run src/subscription/__tests__/repo-license.test.ts rc=0 (9 passed): v2, v3, each basis, unknown extra field, refusals
 - [ ] FB2 [writer] renet bound-organization state per D2 and D5: a bound org stored per repository GUID beside chain state, the refusal of another organization's blob, the paid `transferFrom` admit, a v2 blob binding on the next renewal, and a test that the Go decoder ignores unknown fields. Accept: `cd private/renet && go test ./pkg/...` for the touched packages rc 0.
   Depends on: FB1.
 - [ ] FB3 [writer] renet grace and clock per D3 and D4: 72-hour grace for never-paid free bases, 40 days when `everPaid`, and a last-seen high-water mark refusing a clock rolled back below it, each with a test. Accept: the renet licence package tests rc 0.

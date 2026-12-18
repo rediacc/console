@@ -124,9 +124,10 @@ D8. **Coverage gate**, in the CR2 header grammar, reads the committed contract a
   Accept: `(cd packages/cli && npx vitest run src/commands/mcp/__tests__/agent-refused-options.test.ts src/commands/mcp/__tests__/mcp-coverage.test.ts)` rc 0; the test fails with `reveal` restored to the schema and fails on an unclassified call site fixture.
     (ticked) 2026-11-23T15:59:27Z by ace763dd: commit:2b807c9710 landed; shared vitest src/cli-contract 81 passed rc 0, check:ci-cli-contract rc 0, packages/cli tsc --noEmit rc 0 on b671913c7f
     (corrected 2026-11-27T04:34:40Z, 3b307aa2.4) The tick cites the shared cli-contract run, which is not CS13's Accept. The Accept's two test files ran on the tree at 2026-11-27T04:34:40Z in the one run recorded under CS2 (`(cd packages/cli && npx vitest run ...)` rc 0, 27 passed in 3 files); the restored-`reveal` and unclassified-call-site red controls were not re-run.
-- [ ] CS14 [lead] Plan-record refresh after the plan file is committed: `npm run check:ci-plan-boxes -- --update` and `npm run check:ci-plan-record -- --update`.
+- [x] CS14 [lead] Plan-record refresh after the plan file is committed: `npm run check:ci-plan-boxes -- --update` and `npm run check:ci-plan-record -- --update`.
   Depends on: none.
   Accept: both checks rc 0 after the regeneration and `npm run check:ci-prose-style` rc 0 on this file.
+    (ticked) 2026-12-18T11:21:18Z by d778be9d: commit:4a2925c698: check:ci-plan-boxes rc=0, check:ci-plan-record rc=0, check_prose_style.py check on the plan file rc=0 at e284fb4921
 - [x] LP-bench [live] Deploy the branch to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) and run the console smoke; additional verification: a `./rdc.sh --config eu-bench --proxy repo list` run returns no `contract_version_mismatch`, and the bench console lists commands once the lazy chunk loads.
   Accept: live-proof bench account-smoke
     (ticked) 2026-12-09T17:12:21Z by d778be9d: tick-proven: live-proof lp-aca3ba689b12 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d

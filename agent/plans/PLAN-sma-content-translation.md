@@ -67,8 +67,9 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Red first: `--selftest` adds a field to a copy of the schema shape and the gate turns red; an empty field list exits non-zero. Accept: `npx tsx scripts/gates/check-scenario-replay-coverage.ts --selftest && npx tsx scripts/gates/check-scenario-replay-coverage.ts` rc 0
   Depends on: none.
     (ticked) 2026-12-06T23:56:50Z by d778be9d: scenario replay coverage gate landed commit:f9f5d9f09e12; box judge read all 7 clauses met
-- [ ] CT5 [lead] Wire CT4: `npm run gen:gates -- --write`, the path trace, the anti-vacuity registration and `npm run shard:place -- quality-pytest`. Accept: `npm run gen:gates -- --check` rc 0
+- [x] CT5 [lead] Wire CT4: `npm run gen:gates -- --write`, the path trace, the anti-vacuity registration and `npm run shard:place -- quality-pytest`. Accept: `npm run gen:gates -- --check` rc 0
   Depends on: CT4.
+    (ticked) 2026-12-18T11:21:44Z by d778be9d: commit:e6f1788c52 commit:fdde3496c1 commit:34109de687: gen:gates --check rc=0 and the gate rc=0 at e284fb4921
 
 ### Phase Wave B: evidence and scenario pages
 
