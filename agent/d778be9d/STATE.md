@@ -1,4 +1,4 @@
-## SESSION d778be9d 2026-12-18T18:23:42Z
+## SESSION d778be9d 2026-12-18T18:51:21Z
 
 2026-12-18 ~10:00Z. Branch 1121-1, main checkout, draft PR #607. Operator AWAY since 10:47Z (/afk: drain hand drills and lead steps in parallel). Stop hook effort OFF by operator request.
 
@@ -11,12 +11,13 @@
 - Last commits: 44febbc545 (hostinger ticks; review 44febbc5 has 3 open findings to fix), e6cf0a8028 (exact-browse X1 ticked), e586c25182 (land_queue git timeout).
 
 ## Next action
-1. Fix review findings of 44febbc5 and any new review records; commit reviews (worklist.py --review-commit d778be9d).
-2. Watch the direct land chain (bxi0j060e: 2493 harness, then 2487 onprem, 2485 preview) and the queue (my entries 2478-2503); after 2493 lands rerun fleet suites 23a/23c/26/27/34; after 2487 the on-premise family; after 2485 preprod L1; after 2502 rerun region-loss for R1 times.
-3. Bench list left: rdc-feedback c8444198, config-modes x4, config-unlock-security x3, config-editor b65bb3b6, browser boxes (evidence /tmp/writers-now/1121-1-20261218T1047Z-evidence-benchA1.md).
-4. After 2026-12-19T03:05Z: billing-upgrade revert read, then tick it and coupons (#26c818e8).
-5. Wave started ~18:20Z (operator: start everything in parallel): bench runner F a1ae4321fa05d5806 (feedback, config, browser), VM runner a69514d39af59d881 (suites 26/27/23a/23c/34), land-queue set-aside triage af16e50a257603f3b (read-only; staff repairs from its groups), plan-correction applier a4f9ef7ea57421a3b (edits agent/plans only; lead commits), exact-browse X3 guard + X5 a317794b96c7ee885 (lease agent-a6892e37f6755e85e), renet strings a353cbd3231048cf6, renet mint retry a60c8f565c729cb9d, prose hook misfire a053e8a4d1e7d597b, ops_health repo cat a3dbafc4ba1831215. Queue entries to land: 2478-2504; each new lease gets land --queue when its writer reports. Writer rules file /home/developer/.cache/d778-writer-rules.md, runner brief /home/developer/.cache/d778-runner-brief.md.
-6. D1 recovery DR4 (operator offline key + session creates buckets/tokens per ruling) after DR2/DR3 land.
+1. Read worklist item #08f63f47 first: it holds the full next steps.
+2. Commit the 27 plan-correction files (msg /home/developer/.cache/d778-msg-corr.txt plus the shape_cluster_diff proof line "no file lost a shape or a key"), then worklist.py --review-commit d778be9d.
+3. Operator ruling (on #08f63f47): implement Fable's stop-hook plan in the main checkout by a fable-model general-purpose agent, no plan file, no worktree (advise digest for noisy checks, plain off = floor only, ready-unstaffed extended to hand-run checks and read-only lanes, cap 16, load-aware).
+4. Land-queue triage (agent af16e50a257603f3b): requeue agent-a86679994fd1b55f4 --repair family:ci-runner; G1 one-file fix plan-table.test.ts:686; 2488 --repair dora; G2 wl_cli.py:3289; requeue stale holds; drop 2484/2493; gc retired.
+5. My queued entries 2478-2508 wait to land; after 2487 the on-premise family, after 2485 preprod L1, after 2502 region-loss rerun, after 2504 hostinger backup reruns (#8f391c44).
+6. After 2026-12-19T03:05Z: billing-upgrade revert read, then tick it and coupons (#26c818e8). Operator to grant SES send-as (#10bf78a9), then rerun the health drill.
+7. Writer rules /home/developer/.cache/d778-writer-rules.md; runner brief /home/developer/.cache/d778-runner-brief.md; evidence /tmp/writers-now/1121-1-20261218T1047Z-evidence-*.md.
 
 ## Big pieces
 - K-M1 (PLAN-rmcp-policy-record) is moot: 0095 ran in all regions; record the read-only finding and the operator's answer when ticking.
