@@ -125,9 +125,10 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
 
 Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
-- [ ] GR8 [operator] The operator reviews and signs the GR7 table, one row per command with its class and reason, by answering with an `ASKED:<minute>Z` stamp that the lead writes as the table's `Signed-Off:` header line; until then holds use the union of both flags.
+- [x] GR8 [operator] The operator reviews and signs the GR7 table, one row per command with its class and reason, by answering with an `ASKED:<minute>Z` stamp that the lead writes as the table's `Signed-Off:` header line; until then holds use the union of both flags.
   Depends on: GR7.
   Accept: `grep -E '^ \* Signed-Off: ASKED:[0-9T:-]+Z' packages/cli/src/config/command-reversibility.ts` rc 0
+    (ticked) 2026-12-18T23:33:45Z by d778be9d: box judge tick: landed commit:1d7a22f5beaa; 4/4 clause(s) met; accept: 1 command(s) rc 0
 - [ ] GR9 [writer] Holds by class (K4, X13): autonomy.ts reads the class instead of `severity` alone (`riskOf`, `alwaysHeld`, `cautionHold`), guards/class-hold.ts applies Design 6, and ai-approval-routes.ts refuses an X-class approval whose typed name differs from the resolved target, in every mode.
   Depends on: GR7, GR8.
   Tests first: an X-class machine removal in Skip is held and an approval without the typed name is refused; a U call on an original repo with a 4-minute-old point runs in Skip with no card; the same call with a 6-minute-old point is refused; no command held today by either flag runs unheld after the switch.
