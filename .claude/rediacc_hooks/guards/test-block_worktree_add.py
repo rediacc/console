@@ -1448,6 +1448,27 @@ REWRITE_ROWS = [
         "L=%s; python3 $L/.ci/rediacc_ci/dev/lease_weight.py --heavy $L python3 %s/rw_sed.py"
         % (RW, RW),
     ),
+    # Review 02c0159f.1: the repository's wrapper by a `$L` path skips only its own argv word check. The command it launches is a run of its own, so a write that command makes is refused as it is without the wrapper.
+    (
+        "rewrite: sed -i launched by the $L wrapper",
+        "L=%s; python3 $L/.ci/rediacc_ci/dev/lease_weight.py --heavy $L sed -i 's/hi/x/' %s/rw_sed.sh;"
+        " bash %s/rw_sed.sh" % (ROOT, RW, RW),
+    ),
+    (
+        "rewrite: tee launched by the $L wrapper",
+        "L=%s; python3 $L/.ci/rediacc_ci/dev/lease_weight.py --heavy $L tee %s/rw_tee.sh"
+        " < /etc/hostname; bash %s/rw_tee.sh" % (ROOT, RW, RW),
+    ),
+    (
+        "rewrite: cp launched by the $L wrapper",
+        "L=%s; python3 $L/.ci/rediacc_ci/dev/lease_weight.py --heavy $L cp /etc/hostname %s/rw_cp.sh;"
+        " bash %s/rw_cp.sh" % (ROOT, RW, RW),
+    ),
+    (
+        "rewrite: an unlisted tool launched by the $L wrapper",
+        "L=%s; python3 $L/.ci/rediacc_ci/dev/lease_weight.py --heavy $L ./mytool %s/rw_unknown.sh;"
+        " bash %s/rw_unknown.sh" % (ROOT, RW, RW),
+    ),
 ]
 REFUSED += REWRITE_ROWS
 REWRITE_CONTROLS = [
