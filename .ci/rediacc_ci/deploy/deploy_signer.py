@@ -9,7 +9,7 @@ THE CONFIG. `workers/signer/wrangler.template.toml` is rendered into the gitigno
 
 THE KEY. `ACCOUNT_ED25519_PRIVATE_KEY` and `ACCOUNT_ED25519_PUBLIC_KEY` are read from the environment (a Bitwarden profile binds them) and reach wrangler only as the JSON document on the stdin of `wrangler secret bulk`. No value is ever put in argv, printed, written to the record or carried by an exception: every line of wrangler output this module prints is first redacted of both key values and of the executor-certificate root when this deploy pushes one, and a missing value is refused by its name alone.
 
-THE ORDER. `wrangler deploy`, whose `Current Version ID:` line is captured; then `wrangler secret bulk`; then the verification: `wrangler secret list --format json` must name exactly the two key names and, when this deploy pushed one, the executor-certificate root `EXECUTOR_CERT_ROOT` (read from bws `EXECUTOR_CERT_ROOT_<TARGET>`, `cert_root_name`; an unbound name pushes none and admits the root an earlier deploy put), so a signer never runs with an extra secret or without its key. A list that misses a key name (and names nothing else) is pushed again and re-read, `SECRET_SETTLE_S` apart, up to `SECRET_PUSHES` pushes, because one read straight after a push is not proof the push failed; an extra name is refused at once. The signer answers no internet request, so its `probe()` RPC is proven by its callers over their binding (live box V1, `./run.sh enterprise proof signer --bench`), not here.
+THE ORDER. `wrangler deploy`, whose `Current Version ID:` line is captured; then `wrangler secret bulk`; then the verification: `wrangler secret list --format json` must name exactly the two key names and, when this deploy pushed one, the executor-certificate root `EXECUTOR_CERT_ROOT` (read from bws `EXECUTOR_CERT_ROOT_<TARGET>`, `cert_root_name`; an unbound name pushes none and admits the root an earlier deploy put) and the ML-DSA-65 signing seed `ACCOUNT_MLDSA65_SEED` (read from the store's `SIGNER_MLDSA65_SEED_<TARGET>`, `mldsa_seed_name`, base64 of 32 bytes, agent/plans/PLAN-post-quantum.md cutover step 2; unbound admits the one an earlier deploy put the same way), so a signer never runs with an extra secret or without its key. A list that misses a key name (and names nothing else) is pushed again and re-read, `SECRET_SETTLE_S` apart, up to `SECRET_PUSHES` pushes, because one read straight after a push is not proof the push failed; an extra name is refused at once. The signer answers no internet request, so its `probe()` RPC is proven by its callers over their binding (live box V1, `./run.sh enterprise proof signer --bench`), not here.
 
 THE WRANGLER. Every call runs from `workers/signer`, whose own lockfile pins wrangler (`npm ci --prefix workers/signer` installs it), with `--config` naming the rendered file; wrangler resolves `main` relative to the config.
 
@@ -23,6 +23,8 @@ THE RECORD. `--record PATH` writes JSON: target, worker, region, config, version
 from __future__ import annotations
 
 import argparse
+import base64
+import binascii
 import dataclasses
 import io
 import json
@@ -53,6 +55,8 @@ PUBLIC_KEY = "ACCOUNT_ED25519_PUBLIC_KEY"
 SECRET_NAMES = (PRIVATE_KEY, PUBLIC_KEY)
 # The executor-certificate root (docs/DESIGN-EXECUTOR-SIGNER.md): the Worker secret, read from bws `EXECUTOR_CERT_ROOT_<TARGET>`.
 CERT_ROOT_VAR = "EXECUTOR_CERT_ROOT"
+# The ML-DSA-65 signing seed (agent/plans/PLAN-post-quantum.md S6, cutover step 2): the Worker secret, base64 32 bytes, read from the store's `SIGNER_MLDSA65_SEED_<TARGET>`. A signer holds it beside the Ed25519 pair from cutover step 2 to step 6.
+MLDSA_SEED_VAR = "ACCOUNT_MLDSA65_SEED"
 # The Bitwarden profile a local run binds the two keys and the Cloudflare token under (added by box S4).
 PROFILE = "deploy-signer"
 
@@ -219,8 +223,11 @@ def config_refusals(text: str, target: Target) -> list[str]:
     leftover = sorted(set(TOKEN_RE.findall(text)))
     if leftover:
         reasons.append("unrendered token(s): %s" % ", ".join(leftover))
-    if PRIVATE_KEY in text:
-        reasons.append("%s is named in the config; the key is a secret only" % PRIVATE_KEY)
+    reasons.extend(
+        "%s is named in the config; the key is a secret only" % name
+        for name in (PRIVATE_KEY, MLDSA_SEED_VAR)
+        if name in text
+    )
     try:
         doc = tomllib.loads(text)
     except tomllib.TOMLDecodeError as exc:
@@ -295,11 +302,44 @@ def cert_root_value(name: str) -> str:
     return (reads[name] or "").strip()
 
 
-def secrets_settled(names: list[str], *, with_root: bool) -> bool:
-    """The secret list a signer must hold: exactly the key pair, plus the certificate root when this deploy pushed one; a deploy without one keeps a root an earlier deploy put."""
-    pair = sorted(SECRET_NAMES)
-    kept = sorted((*SECRET_NAMES, CERT_ROOT_VAR))
-    return names == kept or (names == pair and not with_root)
+def mldsa_seed_name(target_key: str) -> str:
+    """The store name a target's ML-DSA-65 signing seed is read from: `SIGNER_MLDSA65_SEED_BENCH_EU` for `bench-eu`."""
+    return "SIGNER_MLDSA65_SEED_%s" % target_key.upper().replace("-", "_")
+
+
+def mldsa_seed_value(name: str) -> str:
+    """The seed bound under a target's name in the environment, "" when unbound; each name is read literally, so the env registry lists exactly these. A bound value must be the base64 of 32 bytes."""
+    reads = {
+        "SIGNER_MLDSA65_SEED_EU": os.environ.get("SIGNER_MLDSA65_SEED_EU"),
+        "SIGNER_MLDSA65_SEED_US": os.environ.get("SIGNER_MLDSA65_SEED_US"),
+        "SIGNER_MLDSA65_SEED_ASIA": os.environ.get("SIGNER_MLDSA65_SEED_ASIA"),
+        "SIGNER_MLDSA65_SEED_BENCH_EU": os.environ.get("SIGNER_MLDSA65_SEED_BENCH_EU"),
+        "SIGNER_MLDSA65_SEED_BENCH_US": os.environ.get("SIGNER_MLDSA65_SEED_BENCH_US"),
+        "SIGNER_MLDSA65_SEED_BENCH_ASIA": os.environ.get("SIGNER_MLDSA65_SEED_BENCH_ASIA"),
+    }
+    if name not in reads:
+        raise RefusedError("no ML-DSA-65 signing seed is registered under the name %s" % name)
+    value = (reads[name] or "").strip()
+    if value:
+        try:
+            raw = base64.b64decode(value, validate=True)
+        except (binascii.Error, ValueError):
+            raw = b""
+        if len(raw) != 32:
+            # The name alone: the value is never put in an error.
+            raise RefusedError("%s is not the base64 of a 32-byte ML-DSA-65 seed" % name)
+    return value
+
+
+def secrets_settled(names: list[str], *, with_root: bool, with_mldsa: bool = False) -> bool:
+    """The secret list a signer must hold: exactly the key pair, plus the certificate root and the ML-DSA-65 seed when this deploy pushed them; a deploy without one keeps the one an earlier deploy put."""
+    if len(set(names)) != len(names):
+        return False
+    required = set(SECRET_NAMES)
+    kept: set[str] = set()
+    for pushed, name in ((with_root, CERT_ROOT_VAR), (with_mldsa, MLDSA_SEED_VAR)):
+        (required if pushed else kept).add(name)
+    return required <= set(names) <= required | kept
 
 
 def rollback_command(config_rel: str, version: str) -> str:
@@ -409,7 +449,9 @@ def deploy(
     public_key = env.get(PUBLIC_KEY, "")
     root_name = cert_root_name(target_key)
     cert_root = cert_root_value(root_name)
-    redact = Redactor([private_key, public_key, cert_root])
+    seed_name = mldsa_seed_name(target_key)
+    mldsa_seed = mldsa_seed_value(seed_name)
+    redact = Redactor([private_key, public_key, cert_root, mldsa_seed])
 
     def say(text: str) -> None:
         if text:
@@ -499,6 +541,13 @@ def deploy(
             "%s is unbound, so no executor certificate root is pushed and %s keeps the one an earlier deploy put (none: every certifyExecutorKey call is refused SIGNER_CERT_ROOT_UNSET)."
             % (root_name, target.worker)
         )
+    if mldsa_seed:
+        secrets[MLDSA_SEED_VAR] = mldsa_seed
+    else:
+        say(
+            "%s is unbound, so no ML-DSA-65 seed is pushed and %s keeps the one an earlier deploy put (none: probe reports mldsaPublicKeyId null and every ML-DSA-65 call is refused SIGNER_ALG_UNAVAILABLE)."
+            % (seed_name, target.worker)
+        )
     document = json.dumps(secrets)
     want = sorted(secrets)
 
@@ -525,7 +574,7 @@ def deploy(
     push(pushes)
     names = listed()
     while (
-        not secrets_settled(names, with_root=bool(cert_root))
+        not secrets_settled(names, with_root=bool(cert_root), with_mldsa=bool(mldsa_seed))
         and set(names) <= set(want)
         and pushes < SECRET_PUSHES
     ):
@@ -537,7 +586,7 @@ def deploy(
         pushes += 1
         push(pushes)
         names = listed()
-    if not secrets_settled(names, with_root=bool(cert_root)):
+    if not secrets_settled(names, with_root=bool(cert_root), with_mldsa=bool(mldsa_seed)):
         raise RefusedError(
             "%s: %s holds secrets %s, not exactly %s (after %d push(es))"
             % (SELF, target.worker, names, want, pushes)

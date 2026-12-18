@@ -1,10 +1,20 @@
 /**
  * Subscription Crypto
  *
- * Ed25519 signature verification for subscription blobs.
+ * Signature verification for subscription blobs, repo licences and delegation certificates: Ed25519, and ML-DSA-65 per purpose (agent/plans/PLAN-post-quantum.md S6). Between cutover steps 2 and 6 a registered key of either algorithm verifies; the key the blob's `publicKeyId` names decides which.
  * Uses Web Crypto API for browser compatibility.
  */
 
+import {
+  importMldsaPublicKey,
+  isMldsaPublicKey,
+  type MldsaPurpose,
+  type MldsaSigningKey,
+  mldsaSign,
+  mldsaVerify,
+  payloadKeyIdHolds,
+  withPayloadKeyId,
+} from '../config-crypto/mldsa65.js';
 import type {
   SignedSubscriptionBlob,
   SubscriptionData,
@@ -16,14 +26,28 @@ import { decodeSubscriptionPayload, validateSubscription } from './validation.js
  * Known public keys for signature verification.
  * Keys are indexed by publicKeyId for rotation support.
  */
-const knownPublicKeys: Map<string, CryptoKey> = new Map();
+type KnownKey =
+  { alg: 'Ed25519'; key: CryptoKey } | { alg: 'ML-DSA-65'; key: CryptoKey; keyId: string };
+
+const knownPublicKeys: Map<string, KnownKey> = new Map();
 
 /**
  * Import a public key for verification.
  * @param publicKeyId - Identifier for this key (for rotation support)
- * @param publicKeyBase64 - Base64-encoded SPKI public key
+ * @param publicKeyBase64 - Base64-encoded SPKI Ed25519 public key, or a raw 1952-byte ML-DSA-65 public key. An ML-DSA key is registered only under its own key id.
  */
 export async function importPublicKey(publicKeyId: string, publicKeyBase64: string): Promise<void> {
+  if (isMldsaPublicKey(publicKeyBase64)) {
+    const mldsa = await importMldsaPublicKey(publicKeyBase64);
+    if (mldsa.keyId !== publicKeyId)
+      throw new Error(`ML-DSA-65 key id mismatch: ${publicKeyId} is not ${mldsa.keyId}`);
+    knownPublicKeys.set(publicKeyId, {
+      alg: 'ML-DSA-65',
+      key: mldsa.publicKey,
+      keyId: mldsa.keyId,
+    });
+    return;
+  }
   const keyBytes = Uint8Array.from(atob(publicKeyBase64), (c) => c.charCodeAt(0));
 
   const key = await crypto.subtle.importKey(
@@ -34,7 +58,7 @@ export async function importPublicKey(publicKeyId: string, publicKeyBase64: stri
     ['verify']
   );
 
-  knownPublicKeys.set(publicKeyId, key);
+  knownPublicKeys.set(publicKeyId, { alg: 'Ed25519', key });
 }
 
 /**
@@ -58,14 +82,22 @@ export function clearPublicKeys(): void {
   knownPublicKeys.clear();
 }
 
+/** A detached-signature blob: base64 JSON, a base64 signature over the base64 text, and the signing key's id. */
+export interface SignedPayload {
+  payload: string;
+  signature: string;
+  publicKeyId: string;
+}
+
 /**
- * Verify a signed subscription blob.
- * @param blob - The signed subscription blob
- * @returns True if signature is valid
+ * Verify a signed blob for one purpose. An Ed25519 key verifies as before (Ed25519 carries no context); an ML-DSA-65 key verifies only under `purpose`'s context, and only when the decoded payload's top-level `keyId` names that key.
  */
-export async function verifySignature(blob: SignedSubscriptionBlob): Promise<boolean> {
-  const publicKey = knownPublicKeys.get(blob.publicKeyId);
-  if (!publicKey) {
+export async function verifySignedPayload(
+  purpose: MldsaPurpose,
+  blob: SignedPayload
+): Promise<boolean> {
+  const known = knownPublicKeys.get(blob.publicKeyId);
+  if (!known) {
     console.warn(`Unknown public key ID: ${blob.publicKeyId}`);
     return false;
   }
@@ -73,12 +105,43 @@ export async function verifySignature(blob: SignedSubscriptionBlob): Promise<boo
   try {
     const payloadBytes = new TextEncoder().encode(blob.payload);
     const signatureBytes = Uint8Array.from(atob(blob.signature), (c) => c.charCodeAt(0));
-
-    return await crypto.subtle.verify({ name: 'Ed25519' }, publicKey, signatureBytes, payloadBytes);
+    if (known.alg === 'ML-DSA-65') {
+      const json = new TextDecoder().decode(
+        Uint8Array.from(atob(blob.payload), (c) => c.charCodeAt(0))
+      );
+      if (!payloadKeyIdHolds(json, known.keyId)) return false;
+      return await mldsaVerify(purpose, { publicKey: known.key }, payloadBytes, signatureBytes);
+    }
+    return await crypto.subtle.verify({ name: 'Ed25519' }, known.key, signatureBytes, payloadBytes);
   } catch (error) {
     console.error('Signature verification failed:', error);
     return false;
   }
+}
+
+/**
+ * Verify a signed subscription blob.
+ * @param blob - The signed subscription blob
+ * @returns True if signature is valid
+ */
+export function verifySignature(blob: SignedSubscriptionBlob): Promise<boolean> {
+  return verifySignedPayload('subscription', blob);
+}
+
+/** Sign a JSON object with ML-DSA-65 for `purpose`: the payload is base64(UTF-8 JSON) with the top-level `keyId` member naming the key (S6), signed over the base64 text, and the blob names the key by its ML-DSA key id. */
+export async function signPayloadMldsa(
+  purpose: MldsaPurpose,
+  value: object,
+  key: Pick<MldsaSigningKey, 'privateKey' | 'keyId'>
+): Promise<SignedPayload> {
+  const json = JSON.stringify(withPayloadKeyId(value, key.keyId));
+  const payload = btoa(String.fromCharCode(...new TextEncoder().encode(json)));
+  const signature = await mldsaSign(purpose, key, new TextEncoder().encode(payload));
+  return {
+    payload,
+    signature: btoa(String.fromCharCode(...signature)),
+    publicKeyId: key.keyId,
+  };
 }
 
 /**

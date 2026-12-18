@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import io
 import json
 import typing
@@ -23,6 +24,7 @@ VERSION = "0b6c8f2e-1111-4222-8333-944445555666"
 PREVIOUS = "7d1e2f3a-aaaa-4bbb-8ccc-ddddeeeeffff"
 PRIVATE = "MC4CAQAwBQYDK2VwBCIEIDELEGATEDPRIVATEFORTHETESTONLY000000000"
 PUBLIC = "MCowBQYDK2VwAyEADELEGATEDPUBLICFORTHETESTONLY0000000000000000"
+SEED = "REVMRUdBVEVETUxEU0FTRUVERk9SVEhFVEVTVE9OTFk="
 ENV = {"CLOUDFLARE_API_TOKEN": "cf-token", "PATH": ""}
 
 # The shape box S2's workers/signer/wrangler.preview.template.toml must have; this module's tokens and refusals are its contract.
@@ -102,6 +104,7 @@ def run(repo: pathlib.Path, fake: FakeWrangler, **kw):
         "env": ENV,
         "run": fake,
         "keygen": lambda: (PRIVATE, PUBLIC),
+        "seedgen": lambda: SEED,
         "out": out,
         "sleep": lambda _s: None,
     }
@@ -123,6 +126,8 @@ def test_the_rendered_config_has_no_route_no_key_name_and_binds_only_the_preview
         "ACCOUNT_ED25519_PRIVATE_KEY",
         "ACCOUNT_ED25519_PUBLIC_KEY",
         "DELEGATED_PRIVATE_KEY",
+        "DELEGATED_MLDSA65_SEED",
+        "ACCOUNT_MLDSA65_SEED",
     ):
         assert key not in text
     assert 'name = "%s-signer"' % NAME in text
@@ -177,15 +182,21 @@ def test_the_key_reaches_wrangler_only_on_stdin_and_never_the_output(repo, tmp_p
     record = tmp_path / "rec.json"
     result, out = run(repo, fake, record=record)
     for argv, _cwd, _stdin in fake.calls:
-        assert not any(PRIVATE in a or PUBLIC in a for a in argv)
+        assert not any(PRIVATE in a or PUBLIC in a or SEED in a for a in argv)
     bulk = [stdin for argv, _cwd, stdin in fake.calls if argv[3:5] == ["secret", "bulk"]]
-    assert json.loads(bulk[0] or "") == {ps.PRIVATE_KEY: PRIVATE, ps.PUBLIC_KEY: PUBLIC}
+    assert json.loads(bulk[0] or "") == {
+        ps.PRIVATE_KEY: PRIVATE,
+        ps.PUBLIC_KEY: PUBLIC,
+        ps.MLDSA_SEED: SEED,
+    }
     assert PRIVATE not in out
     assert PUBLIC not in out
+    assert SEED not in out
     assert ds.REDACTED in out, "the leaky wrangler's echo was redacted"
     text = record.read_text()
     assert PRIVATE not in text
     assert PUBLIC not in text
+    assert SEED not in text
     assert result["secret_names"] == sorted(ps.SECRET_NAMES)
     assert json.loads(text)["rollback"].startswith("npx --no-install wrangler rollback " + PREVIOUS)
 
@@ -270,3 +281,15 @@ def test_a_dry_run_generates_no_key_and_needs_no_token(repo):
     assert result == {"worker": NAME + "-signer", "dry_run": True}
     assert [a[3] for a, _c, _s in fake.calls] == ["deploy"]
     assert "--dry-run" in fake.calls[0][0]
+
+
+def test_the_mldsa_seed_is_32_fresh_bytes():
+    a, b = ps.generate_mldsa_seed(), ps.generate_mldsa_seed()
+    assert len(base64.b64decode(a, validate=True)) == 32
+    assert a != b
+
+
+def test_a_config_naming_an_mldsa_seed_is_refused():
+    for name in ("DELEGATED_MLDSA65_SEED", "ACCOUNT_MLDSA65_SEED"):
+        reasons = ps.config_refusals(GOOD + "# %s\n" % name, NAME, PR)
+        assert any(name in r for r in reasons), reasons

@@ -17,7 +17,9 @@ import type {
   AdvisorySignature,
   SignedVscodeToken,
   SignerCaller,
+  SignerProbe,
   LicenseSigner as SignerService,
+  SignOptions,
   SignResult,
   VscodeTokenClaims,
 } from '../../../private/account/src/services/license-signer.service.js';
@@ -34,6 +36,8 @@ import {
  * The regional licence signer, `signer-<region>` and `signer-bench-<region>` (agent/plans/PLAN-enterprise-isolation.md, Design "Signers"). It has no route, no workers.dev host and no preview URL: it is reached only through a service binding that names the `LicenseSigner` entrypoint, and the default fetch answers 404 to anything else.
  *
  * The caller's identity is the binding's deploy-time props, `{ tier: 'shared', region }`, `{ tier: 'enterprise', companyId, region, hosts }` or, on a preview's own signer, `{ tier: 'preview', name, host, region }`, read from `ctx.props` and never from an argument, so a caller's Worker code cannot claim another identity. Seven RPC methods: `probe()` reports the region, the public key id and the caller identity the props carry, and signs nothing; `signRepoLicense`, `signSubscriptionBlob`, `signDelegationCert`, `signVscodeToken`, `signAdvisory` and `certifyExecutorKey` check the request against the caller's scope and answer `{ ok: true, signed }` or `{ ok: false, reason }` with a `SIGNER_*` code. The scope rules live in private/account/src/services/license-signer.service.ts and are not repeated here.
+ *
+ * Signature algorithms (agent/plans/PLAN-post-quantum.md S6, cutover steps 2 to 6): a mode's env may hold an ML-DSA-65 seed beside its Ed25519 key (`ACCOUNT_MLDSA65_SEED`, `DELEGATED_MLDSA65_SEED`). Every signing RPC but `signVscodeToken` takes an optional last argument `{ alg: 'Ed25519' | 'ML-DSA-65' }`, Ed25519 when absent; a signer without the named key answers SIGNER_ALG_UNAVAILABLE. `probe()` reports `mldsaPublicKeyId`, null until the seed is bound.
  *
  * Two modes, chosen by which private key the env holds (`signerKeyMode`): `ACCOUNT_ED25519_PRIVATE_KEY` is the master mode above (workers/signer/wrangler.template.toml, rendered by .ci/rediacc_ci/deploy/deploy_signer.py: `CONTROL`, the region's control database; `SHARED`, the region's `account-<r>` database, read only; the `REGION` and `SHARED_HOSTS` vars; the key pair as secrets). `DELEGATED_PRIVATE_KEY` is a preview's own `<name>-signer` (workers/signer/wrangler.preview.template.toml, rendered by .ci/rediacc_ci/deploy/preview_signer.py): no `CONTROL`, `SHARED` is the preview's database, and the `CENTRAL_SIGNER` binding supplies a delegation certificate per preview subscription that every repo licence embeds (agent/plans/PLAN-preview-signer.md S2, D2, D4). A Worker holding both private keys, or neither, builds no signer and answers every call `SIGNER_UNAVAILABLE`. No secret value is logged, returned or put in an error: an unexpected failure is logged by its error name alone and rejects with `SIGNER_UNAVAILABLE`.
  */
@@ -85,28 +89,37 @@ function signAs<T>(
 
 export class LicenseSigner extends WorkerEntrypoint<Env, unknown> {
   /** Signs nothing. `caller` is the binding props this signer sees, so a caller can prove its deploy-time identity (live box V1): the Cloudflare API does not return a service binding's props. */
-  probe(): Promise<{ region: string; publicKeyId: string; caller: SignerCaller | null }> {
+  probe(): Promise<SignerProbe & { caller: SignerCaller | null }> {
     return guarded('probe', async () => ({
       ...(await (await signer(this.env)).probe()),
       caller: parseSignerCaller(this.ctx.props),
     }));
   }
 
-  signRepoLicense(license: RepoLicense): Promise<SignResult<SignedRepoLicense>> {
+  signRepoLicense(
+    license: RepoLicense,
+    options?: SignOptions
+  ): Promise<SignResult<SignedRepoLicense>> {
     return signAs(this.env, this.ctx.props, 'signRepoLicense', (s, caller) =>
-      s.signRepoLicense(caller, license)
+      s.signRepoLicense(caller, license, options)
     );
   }
 
-  signSubscriptionBlob(data: SubscriptionData): Promise<SignResult<SignedSubscriptionBlob>> {
+  signSubscriptionBlob(
+    data: SubscriptionData,
+    options?: SignOptions
+  ): Promise<SignResult<SignedSubscriptionBlob>> {
     return signAs(this.env, this.ctx.props, 'signSubscriptionBlob', (s, caller) =>
-      s.signSubscriptionBlob(caller, data)
+      s.signSubscriptionBlob(caller, data, options)
     );
   }
 
-  signDelegationCert(cert: DelegationCert): Promise<SignResult<SignedDelegationCert>> {
+  signDelegationCert(
+    cert: DelegationCert,
+    options?: SignOptions
+  ): Promise<SignResult<SignedDelegationCert>> {
     return signAs(this.env, this.ctx.props, 'signDelegationCert', (s, caller) =>
-      s.signDelegationCert(caller, cert)
+      s.signDelegationCert(caller, cert, options)
     );
   }
 
@@ -138,9 +151,12 @@ export class LicenseSigner extends WorkerEntrypoint<Env, unknown> {
   }
 
   /** A curated advisory's feed signature (PLAN-ai-security-fixes-mobile Design F6): a shared caller of a master signer only. */
-  signAdvisory(advisory: CuratedAdvisory): Promise<SignResult<AdvisorySignature>> {
+  signAdvisory(
+    advisory: CuratedAdvisory,
+    options?: SignOptions
+  ): Promise<SignResult<AdvisorySignature>> {
     return signAs(this.env, this.ctx.props, 'signAdvisory', (s, caller) =>
-      s.signAdvisory(caller, advisory)
+      s.signAdvisory(caller, advisory, options)
     );
   }
 }

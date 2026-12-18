@@ -8,7 +8,7 @@ THE CALLER. `rediacc_ci.deploy.deploy_www` runs `deploy()` inside the preview la
 
 THE CONFIG. `workers/signer/wrangler.preview.template.toml` (box S2 writes it) is rendered into the gitignored `workers/signer/.generated/wrangler.<name>-signer.toml`. Its tokens are `@WORKER@` (`<name>-signer`), `@PREVIEW_NAME@`, `@REGION@`, `@PREVIEW_HOST@`, `@SHARED_DB@`, `@SHARED_DB_ID@` and `@CENTRAL_SIGNER@` (`signer-bench-eu`). A token left over, a route, a workers.dev host or a preview URL, a name other than `<name>-signer`, a D1 binding other than the one `SHARED` on the preview's own database, a `CENTRAL_SIGNER` binding that is not `signer-bench-eu`'s `LicenseSigner` with `{tier = "preview", name, host, region}` props for this preview, or any key name (the production `ACCOUNT_ED25519_PRIVATE_KEY` or the delegated one) in the rendered text refuses the run before anything is deployed.
 
-THE KEY. A fresh Ed25519 pair per deploy (PKCS#8 and SPKI DER, base64, the account's own key format, from `rediacc_ci.core.account.keypair`). Both halves reach wrangler only as the JSON document on the stdin of `wrangler secret bulk`; no value is put in argv, printed, written to the record or carried by an exception, and every line of wrangler output is redacted of both before it is printed. The verification is `wrangler secret list`, which must name exactly `DELEGATED_PRIVATE_KEY` and `DELEGATED_PUBLIC_KEY`, with the same re-push on a list that only lags as `deploy_signer` has. The central signer issues the delegation cert for the public half on demand (box S2); nothing here asks for one.
+THE KEY. A fresh Ed25519 pair per deploy (PKCS#8 and SPKI DER, base64, the account's own key format, from `rediacc_ci.core.account.keypair`). Both halves reach wrangler only as the JSON document on the stdin of `wrangler secret bulk`; no value is put in argv, printed, written to the record or carried by an exception, and every line of wrangler output is redacted of both before it is printed. A fresh ML-DSA-65 seed rides beside them as `DELEGATED_MLDSA65_SEED` (32 bytes from `secrets.token_bytes`, base64; agent/plans/PLAN-post-quantum.md S6), redacted the same way. The verification is `wrangler secret list`, which must name exactly `DELEGATED_PRIVATE_KEY`, `DELEGATED_PUBLIC_KEY` and `DELEGATED_MLDSA65_SEED`, with the same re-push on a list that only lags as `deploy_signer` has. The central signer issues the delegation cert for the public half on demand (box S2); nothing here asks for one.
 
 FORK SAFETY (D14). Under GitHub Actions, `GITHUB_EVENT_PATH` names the event; a pull request whose head repository is not the base repository is refused before any call, and an event file that cannot be read is refused too, never read as "not a fork". Outside Actions there is no event and no fork.
 
@@ -18,9 +18,11 @@ THE ORDER, AND THE RECORD. `wrangler deploy`, the record (worker, config, versio
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
 import pathlib
+import secrets
 import sys
 import time
 import tomllib
@@ -44,15 +46,25 @@ DB_NAME_FMT = "account-pr-%s"
 
 PRIVATE_KEY = "DELEGATED_PRIVATE_KEY"
 PUBLIC_KEY = "DELEGATED_PUBLIC_KEY"
-SECRET_NAMES = (PRIVATE_KEY, PUBLIC_KEY)
-# Key names a rendered config must never carry: the delegated pair arrives as secrets, and the production key never reaches a preview at all.
-FORBIDDEN_NAMES = (PRIVATE_KEY, deploy_signer.PRIVATE_KEY, deploy_signer.PUBLIC_KEY)
+# The preview's fresh ML-DSA-65 signing seed (agent/plans/PLAN-post-quantum.md S6): 32 random bytes, base64, the whole private key; the signer derives its public half.
+MLDSA_SEED = "DELEGATED_MLDSA65_SEED"
+SECRET_NAMES = (PRIVATE_KEY, PUBLIC_KEY, MLDSA_SEED)
+# Key names a rendered config must never carry: the delegated keys arrive as secrets, and the production keys never reach a preview at all.
+FORBIDDEN_NAMES = (
+    PRIVATE_KEY,
+    MLDSA_SEED,
+    deploy_signer.PRIVATE_KEY,
+    deploy_signer.PUBLIC_KEY,
+    deploy_signer.MLDSA_SEED_VAR,
+)
 
 RefusedError = deploy_signer.RefusedError
 Result = deploy_signer.Result
 Runner = deploy_signer.Runner
 # () -> (private, public), base64 DER. The tests swap it for a fixed pair.
 KeyGen = typing.Callable[[], "tuple[str, str]"]
+# () -> the base64 ML-DSA-65 seed. The tests swap it for a fixed value.
+SeedGen = typing.Callable[[], str]
 
 
 def generate_keys() -> tuple[str, str]:
@@ -60,6 +72,11 @@ def generate_keys() -> tuple[str, str]:
     if not private or not public or private == public:
         raise RefusedError("%s: the Ed25519 key generation produced no key pair" % SELF)
     return private, public
+
+
+def generate_mldsa_seed() -> str:
+    """A fresh ML-DSA-65 private key: 32 bytes from the OS CSPRNG, base64. FIPS 204 key generation from a seed is deterministic, so the seed is the key."""
+    return base64.b64encode(secrets.token_bytes(32)).decode("ascii")
 
 
 def signer_name(name: str) -> str:
@@ -167,6 +184,7 @@ def deploy(
     env: typing.Mapping[str, str],
     run: Runner,
     keygen: KeyGen = generate_keys,
+    seedgen: SeedGen = generate_mldsa_seed,
     dry_run: bool = False,
     record: pathlib.Path | None = None,
     out: typing.TextIO = sys.stdout,
@@ -214,7 +232,8 @@ def deploy(
     wrangler.require(signer_dir, control_db.wrangler_env(env, repo_root))
 
     private_key, public_key = keygen()
-    redact = deploy_signer.Redactor([private_key, public_key])
+    mldsa_seed = seedgen()
+    redact = deploy_signer.Redactor([private_key, public_key, mldsa_seed])
 
     previous_known = True
     try:
@@ -242,7 +261,9 @@ def deploy(
     }
     _write_record(record, result)
 
-    document = json.dumps({PRIVATE_KEY: private_key, PUBLIC_KEY: public_key})
+    document = json.dumps(
+        {PRIVATE_KEY: private_key, PUBLIC_KEY: public_key, MLDSA_SEED: mldsa_seed}
+    )
 
     def push(attempt: int) -> None:
         res = run(deploy_signer.secret_bulk_argv(config), signer_dir, document)

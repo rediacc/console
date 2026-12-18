@@ -50,9 +50,12 @@ export {
   hasPublicKey,
   importPrivateKey,
   importPublicKey,
+  type SignedPayload,
+  signPayloadMldsa,
   signSubscriptionPayload,
   verifyAndDecodeSubscription,
   verifySignature,
+  verifySignedPayload,
 } from './crypto.js';
 // Delegation cert id (shared by the CLI and the on-premise account server)
 export { DELEGATION_CERT_ID_LENGTH, delegationCertId } from './delegation-cert-id.js';

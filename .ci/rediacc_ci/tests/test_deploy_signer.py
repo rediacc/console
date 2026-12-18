@@ -680,3 +680,75 @@ def test_the_root_name_follows_the_target(monkeypatch):
     assert ds.cert_root_value("EXECUTOR_CERT_ROOT_EU") == "w"
     with pytest.raises(ds.RefusedError):
         ds.cert_root_value("EXECUTOR_CERT_ROOT_MARS")
+
+
+# ---- the ML-DSA-65 signing seed (agent/plans/PLAN-post-quantum.md cutover step 2) ----
+
+# The base64 of 32 bytes; the tests check it never prints.
+SEED_VALUE = "TUxEU0Etc2VlZC10aGF0LW5ldmVyLXByaW50cy0wMDA="
+
+
+@pytest.fixture(autouse=True)
+def _no_bound_seed(monkeypatch):
+    for name in ("EU", "US", "ASIA", "BENCH_EU", "BENCH_US", "BENCH_ASIA"):
+        monkeypatch.delenv("SIGNER_MLDSA65_SEED_" + name, raising=False)
+
+
+def test_a_bound_mldsa_seed_rides_stdin_and_must_be_listed(repo, tmp_path, monkeypatch):
+    monkeypatch.setenv("SIGNER_MLDSA65_SEED_BENCH_EU", SEED_VALUE)
+    fake = FakeWrangler(echo_stdin=True, secrets=[*ds.SECRET_NAMES, ds.MLDSA_SEED_VAR])
+    record = tmp_path / "record.json"
+    result, out = run(repo, fake, env=ENV, record=record)
+    bulk = [c for c in fake.calls if c[0][3:5] == ["secret", "bulk"]]
+    assert json.loads(bulk[0][2] or "{}")[ds.MLDSA_SEED_VAR] == SEED_VALUE
+    assert result["secret_names"] == sorted([*ds.SECRET_NAMES, ds.MLDSA_SEED_VAR])
+    for argv, _, _stdin in fake.calls:
+        assert not any(SEED_VALUE in a for a in argv)
+    assert SEED_VALUE not in out
+    assert SEED_VALUE not in record.read_text()
+    # A pushed seed that the list then lacks is refused, not settled on the Ed25519 pair alone.
+    with pytest.raises(ds.RefusedError, match="not exactly"):
+        run(repo, FakeWrangler(), env=ENV)
+
+
+def test_an_unbound_seed_pushes_none_and_keeps_an_earlier_one(repo):
+    fake = FakeWrangler(echo_stdin=True, secrets=[*ds.SECRET_NAMES, ds.MLDSA_SEED_VAR])
+    result, out = run(repo, fake)
+    bulk = [c for c in fake.calls if c[0][3:5] == ["secret", "bulk"]]
+    assert ds.MLDSA_SEED_VAR not in json.loads(bulk[0][2] or "{}")
+    assert "SIGNER_MLDSA65_SEED_BENCH_EU is unbound" in out
+    assert result["secret_names"] == sorted([*ds.SECRET_NAMES, ds.MLDSA_SEED_VAR])
+
+
+def test_the_seed_name_follows_the_target_and_a_bad_seed_is_refused_by_name(monkeypatch):
+    assert ds.mldsa_seed_name("eu") == "SIGNER_MLDSA65_SEED_EU"
+    name = ds.mldsa_seed_name("bench-asia")
+    assert name == "SIGNER_MLDSA65_SEED_BENCH_ASIA"
+    assert ds.mldsa_seed_value(name) == ""
+    monkeypatch.setenv(name, " %s \n" % SEED_VALUE)
+    assert ds.mldsa_seed_value(name) == SEED_VALUE
+    monkeypatch.setenv(name, "c2hvcnQ=")
+    with pytest.raises(ds.RefusedError) as caught:
+        ds.mldsa_seed_value(name)
+    assert "c2hvcnQ=" not in str(caught.value)
+    with pytest.raises(ds.RefusedError):
+        ds.mldsa_seed_value("SIGNER_MLDSA65_SEED_MARS")
+
+
+def test_secrets_settled_with_both_optional_secrets():
+    pair = list(ds.SECRET_NAMES)
+    both = sorted([*pair, ds.CERT_ROOT_VAR, ds.MLDSA_SEED_VAR])
+    assert ds.secrets_settled(both, with_root=True, with_mldsa=True)
+    assert ds.secrets_settled(both, with_root=False, with_mldsa=False)
+    assert ds.secrets_settled(sorted(pair), with_root=False, with_mldsa=False)
+    assert not ds.secrets_settled(
+        sorted([*pair, ds.CERT_ROOT_VAR]), with_root=True, with_mldsa=True
+    )
+    assert not ds.secrets_settled(sorted([*pair, "X"]), with_root=False, with_mldsa=False)
+    assert not ds.secrets_settled([pair[0]], with_root=False, with_mldsa=False)
+
+
+def test_a_config_naming_the_seed_is_refused(repo):
+    target = ds.repo_targets(repo)["bench-eu"]
+    text = 'name = "%s"\nworkers_dev = false\n# ACCOUNT_MLDSA65_SEED\n' % target.worker
+    assert any(ds.MLDSA_SEED_VAR in r for r in ds.config_refusals(text, target))
