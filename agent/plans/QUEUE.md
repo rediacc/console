@@ -425,8 +425,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 31 of 208.
-- Boxes done: 2662 of 3470 (76%).
-- Boxes open: 808.
+- Boxes done: 2663 of 3470 (76%).
+- Boxes open: 807.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -566,7 +566,7 @@ Promoted, from the plan files:
 | 134 | PLAN-config-editor.md | 8/9 | 1 open |
 | 135 | PLAN-tutorial-recorder-licence.md | 13/17 | 4 open |
 | 136 | PLAN-fix-upgrade-drills-flat-daemon-bringup.md | 1/2 | 1 open |
-| 137 | PLAN-ghcr-registry-cleanup.md | 5/7 | 2 open |
+| 137 | PLAN-ghcr-registry-cleanup.md | 6/7 | 1 open |
 | 138 | PLAN-stop-hook-retro-20261117.md | 8/9 | 1 open |
 | 139 | PLAN-stop-hook-retro-20261122.md | 2/3 | 1 open |
 | 140 | PLAN-stop-hook-retro-20261125.md | 5/6 | 1 open |

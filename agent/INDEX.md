@@ -589,7 +589,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-fu-surfaces.md` | approved | 80 | 12 | 2 | 10025 |
 | `agent/plans/PLAN-funnel-metrics.md` | approved | 75 | 2 | 7 | 12995 |
 | `agent/plans/PLAN-gh-swallow-gates-audit.md` | compacted | 49 | 0 | 6 | 4454 |
-| `agent/plans/PLAN-ghcr-registry-cleanup.md` | proposed | 59 | 2 | 5 | 14260 |
+| `agent/plans/PLAN-ghcr-registry-cleanup.md` | proposed | 60 | 1 | 6 | 14853 |
 | `agent/plans/PLAN-git-history-media-rewrite.md` | compacted | 37 | 0 | 0 | 2958 |
 | `agent/plans/PLAN-git-ignore-aware-discover.md` | compacted | 57 | 0 | 10 | 4730 |
 | `agent/plans/PLAN-github-actions-workflow-run-trigger-fix.md` | compacted | 54 | 0 | 0 | 3927 |

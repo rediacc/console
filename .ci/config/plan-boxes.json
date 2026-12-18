@@ -3193,17 +3193,17 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 2,
-      "done": 5,
+      "open": 1,
+      "done": 6,
       "open_sigs": [
-        "1e2f50bb",
-        "d3605d11"
+        "1e2f50bb"
       ],
       "done_sigs": [
         "4d812254",
         "9fc98ab5",
         "b010aec3",
         "d15392c3",
+        "d3605d11",
         "d528ebb9"
       ]
     },
