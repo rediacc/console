@@ -4234,10 +4234,9 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 8,
-      "done": 29,
+      "open": 7,
+      "done": 30,
       "open_sigs": [
-        "0e91f452",
         "1f5fa160",
         "584d0048",
         "670b139b",
@@ -4247,6 +4246,7 @@
         "e6458008"
       ],
       "done_sigs": [
+        "0e91f452",
         "294db99e",
         "2df4a7f5",
         "2ecf2128",
@@ -6312,7 +6312,7 @@
       "done_sigs": []
     },
     "agent/plans/PLAN-stripe-disable.md": {
-      "status": "approved",
+      "status": "done",
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",

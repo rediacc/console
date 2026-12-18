@@ -630,9 +630,9 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-pr-loop-single-source.md` | approved | 188 | 2 | 7 | 32280 |
 | `agent/plans/PLAN-pr-path-ephemeral-credentials.md` | proposed | 92 | 4 | 9 | 23111 |
 | `agent/plans/PLAN-preprod-simulation.md` | approved | 96 | 3 | 8 | 19493 |
-| `agent/plans/PLAN-preview-signer.md` | approved | 361 | 8 | 29 | 77761 |
+| `agent/plans/PLAN-preview-signer.md` | approved | 362 | 7 | 30 | 79393 |
 | `agent/plans/PLAN-pricing-billing-upgrade.md` | approved | 68 | 1 | 7 | 12516 |
-| `agent/plans/PLAN-pricing-coupons.md` | approved | 56 | 1 | 4 | 8213 |
+| `agent/plans/PLAN-pricing-coupons.md` | approved | 58 | 1 | 4 | 8950 |
 | `agent/plans/PLAN-pricing-cpu-ceiling.md` | approved | 60 | 1 | 6 | 9542 |
 | `agent/plans/PLAN-pricing-free-professional.md` | approved | 63 | 0 | 5 | 12310 |
 | `agent/plans/PLAN-pricing-partner-directory.md` | approved | 53 | 1 | 4 | 7017 |
@@ -721,7 +721,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-stop-hook-retro-20261209.md` | ready | 252 | 9 | 0 | 24547 |
 | `agent/plans/PLAN-stop-hook-store-status.md` | approved | 207 | 3 | 6 | 26150 |
 | `agent/plans/PLAN-stop-report-queue.md` | compacted | 38 | 0 | 0 | 2532 |
-| `agent/plans/PLAN-stripe-disable.md` | approved | 92 | 0 | 8 | 16198 |
+| `agent/plans/PLAN-stripe-disable.md` | done | 92 | 0 | 8 | 16261 |
 | `agent/plans/PLAN-stripe-removal.md` | active | 36 | 2 | 1 | 3143 |
 | `agent/plans/PLAN-subagent-idle-detection.md` | compacted | 39 | 0 | 0 | 2696 |
 | `agent/plans/PLAN-sync-docker-latest-tag-with-releases.md` | compacted | 61 | 0 | 0 | 4171 |

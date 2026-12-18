@@ -1,5 +1,5 @@
 # PLAN: Stripe disable flag -- one server-enforced switch turns off checkout, the customer portal, plan switching, the Stripe webhook and the admin Stripe pages, with admin-edited plans as the only path
-Status: approved -- operator /ask 2026-11-23 in session 9b22c347, worklist #0831560e ("make a new plan to disable stripe integration/buttons etc. and we must disable immediately when plan is implemented")
+Status: done -- all boxes ticked (closed 2026-12-18 by d778be9d); was: approved -- operator /ask 2026-11-23 in session 9b22c347, worklist #0831560e ("make a new plan to disable stripe integration/buttons etc. and we must disable immediately when plan is implemented")
 Owner: d778be9d (adopted from 9b22c347 2026-12-02)
 First-Seen: 2026-11-23
 Depends-On: no-dep -- every box builds on the 1121-1 tip; SD5 edits .github/workflows/ci.yml, which PLAN-tooling-code-reduction.md CR2 also rewrites, so SD5 waits on PLAN-tooling-code-reduction.md#CR2 as a box dependency rather than a plan edge
