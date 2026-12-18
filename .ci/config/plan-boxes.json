@@ -2808,18 +2808,19 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 7,
-      "done": 0,
+      "open": 6,
+      "done": 1,
       "open_sigs": [
         "3d3a45a1",
         "4c8acd65",
         "7fbc5ae7",
         "8f35b935",
         "c01fd2c1",
-        "da36afed",
         "e052e907"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "da36afed"
+      ]
     },
     "agent/plans/PLAN-fu-apply.md": {
       "status": "approved",
