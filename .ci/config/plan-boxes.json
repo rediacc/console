@@ -3012,16 +3012,16 @@
       "owner": "164e0358",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 5,
-      "done": 1,
+      "open": 4,
+      "done": 2,
       "open_sigs": [
-        "128a15ad",
         "2fea3b2a",
         "452e14fe",
         "70c8cccd",
         "8455dea1"
       ],
       "done_sigs": [
+        "128a15ad",
         "67e9d198"
       ]
     },

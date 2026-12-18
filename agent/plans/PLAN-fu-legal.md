@@ -30,9 +30,11 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 
 Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
-- [ ] FL1 [operator] Estonian counsel first, then US wording: the floor plus super-cap, the narrowed data-loss exclusion, the early-access addendum and the "lossless" wording.
+- [x] FL1 [operator] Estonian counsel first, then US wording: the floor plus super-cap, the narrowed data-loss exclusion, the early-access addendum and the "lossless" wording.
   Depends on: none.
   Owns: none. Accept: counsel's answers recorded under the box
+  (corrected ASKED:2026-12-18T21:00Z) The operator ruled the wording finalized without counsel by the Fable consultant (worklist #3a041999 batch 7). The answers recorded in place of counsel's: liability limit is the greater of twelve months of fees and USD 1,000 (USD 100 where no fee is due), three times that for data-protection and security breaches (the super-cap); loss of data moves from the excluded losses to the restore cost inside the limit; an Early Access Feature under a signed addendum is set apart from No-Charge Services with 14 days' notice of change; the word "lossless" is replaced by a description of the Maintenance Policy mechanism and its recovery point. Reasoning for each number in /tmp/writers-now/1121-1-legal-final.md section 3; English Terms version 2026-12-18 landed in 62a1be2d2b.
+    (ticked) 2026-12-18T21:38:50Z by d778be9d: answers recorded under the box in place of counsel by the operator ruling ASKED:2026-12-18T21:00Z (worklist #3a041999 batch 7); English Terms version 2026-12-18 (material, effective 2027-01-17) in commit:62a1be2d2b, registry .ci/config/legal-documents.json:1; npm run check:ci-terms-version rc=0
 - [ ] FLC1 [lead] I2: add the correction line to PLAN-ai-security-fixes-mobile LG3 ("revised by PLAN-fu-legal.md#FL3, F42") and file a worklist item to that plan's owner.
   Depends on: none.
   Owns: the worklist item only. Accept: the worklist item id recorded in the tick evidence
