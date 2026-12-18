@@ -122,6 +122,28 @@ def shell_added(write, cmd):
     return added_lines("" if write.append else _carried(write.path), _written(write, cmd))
 
 
+# The wrangler verbs that create nothing in the cloud: `dev` runs the Worker locally (unless it reaches Cloudflare with `--remote`), `types` generates a .d.ts and `whoami` reads the login. A scratch config's Worker name is a name only a deploy or a remote dev run would create.
+LOCAL_VERBS = frozenset({"dev", "types", "whoami"})
+
+
+def _remote_flag(arg):
+    return arg in ("--remote", "-r") or arg.startswith("--remote=")
+
+
+def local_wrangler(runs):
+    """True when the command runs wrangler and every wrangler run is a local verb with no `--remote` flag, so a scratch config it writes names no cloud resource. A `wrangler` run whose first word is not a bare verb (`wrangler --config x dev`) is not read as local, and a command with no wrangler run is not local."""
+    seen = 0
+    for run in runs:
+        base = run.name.rsplit("/", 1)[-1].split("@", 1)[0]
+        if base != "wrangler":
+            continue
+        argv = list(run.argv or ())
+        if not argv or argv[0] not in LOCAL_VERBS or any(_remote_flag(a) for a in argv):
+            return False
+        seen += 1
+    return seen > 0
+
+
 def finding(kind, added):
     """The first create form ADDED holds for a file of KIND, as a short name, or None."""
     if kind == "wrangler":

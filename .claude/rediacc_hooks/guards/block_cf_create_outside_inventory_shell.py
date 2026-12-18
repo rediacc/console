@@ -4,6 +4,8 @@ WHY (agent/plans/PLAN-cloud-inventory.md, INV5). The edit half judges the text a
 
 WHAT COUNTS AS A WRITE is the chain's one walk (`shellscan.event_write_records`: a redirect, `tee`, an in-place `sed`/`perl`, a copier, `truncate`, a Python write call's target), judged where it lands, under the nearest checkout holding .ci/config/cloud-inventory.json, by the same rules as the edit half (`_cf_create`): a create form the writing run's own text spells (its words and what is fed to it) that the file does not already hold (an append adds every line it writes), in a code or workflow file outside the allowed set, or a new `name = "..."` in a wrangler config that is no production deploy file. A command that only RUNS a create (no write onto a file) is not this guard's.
 
+A new Worker name in a wrangler config is admitted when every wrangler run of the same command is a local verb (`dev` without `--remote`, `types`, `whoami`): that creates nothing in the cloud, and a `deploy` or `dev --remote` beside it still refuses (`_cf_create.local_wrangler`).
+
 RESIDUE: a path assembled from parts, and a tracked script edited to write the file and then run, are not read. check:ci-cf-inventory still greps the tree.
 
 THIS GUARD HAS ITS OWN SUITE (`OWN_SUITE = True`): the shell rows of `test-block_cf_create_outside_inventory.py`, run by `test-block_cf_create_outside_inventory_shell.py`.
@@ -37,6 +39,7 @@ MESSAGE = (
 
 def _finding(cmd, records):
     """(what, rel) for the first write that lands a create outside the helper, or (None, None)."""
+    local = create.local_wrangler(shellscan.every_run(cmd))
     for write in records:
         if write.how not in _WRITES or not write.path or "\0" in write.path:
             continue
@@ -44,7 +47,7 @@ def _finding(cmd, records):
         if rel is None:
             continue
         kind = create.subject(rel)
-        if kind is None:
+        if kind is None or (kind == "wrangler" and local):
             continue
         added = create.shell_added(write, cmd)
         what = create.finding(kind, added)

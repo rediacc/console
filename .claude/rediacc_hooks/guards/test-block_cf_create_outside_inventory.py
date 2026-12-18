@@ -220,7 +220,49 @@ SHELL = [
         shell("echo 'npx wrangler d1 create x' > .claude/rediacc_hooks/drills/lab.sh"),
         True,
     ),
+    (
+        "a scratch config name beside wrangler deploy",
+        shell(
+            "cat > %s <<'EOF'\nname = \"lab-worker\"\nEOF\nnpx wrangler deploy --config %s"
+            % (SCRATCH, SCRATCH)
+        ),
+        True,
+    ),
+    (
+        "a scratch config name beside wrangler dev --remote",
+        shell(
+            "cat > %s <<'EOF'\nname = \"lab-worker\"\nEOF\nnpx wrangler dev --remote --config %s"
+            % (SCRATCH, SCRATCH)
+        ),
+        True,
+    ),
+    (
+        "a scratch config name beside a local dev and a deploy",
+        shell(
+            "cat > %s <<'EOF'\nname = \"lab-worker\"\nEOF\nnpx wrangler dev --config %s && npx wrangler deploy"
+            % (SCRATCH, SCRATCH)
+        ),
+        True,
+    ),
+    (
+        "a create in a script beside a local wrangler dev",
+        shell("echo 'npx wrangler d1 create x' > scripts/lab.sh && npx wrangler dev"),
+        True,
+    ),
     # --- allowed ---
+    (
+        "a scratch config name beside a local wrangler dev",
+        shell(
+            "cat > %s <<'EOF'\nname = \"lab-worker\"\nEOF\nnpx wrangler dev --config %s"
+            % (SCRATCH, SCRATCH)
+        ),
+        False,
+    ),
+    (
+        "a scratch config name beside wrangler types",
+        shell("cat > %s <<'EOF'\nname = \"lab-worker\"\nEOF\nnpx wrangler types" % SCRATCH),
+        False,
+    ),
     # Review 0c5146da.7: the create is only RUN, by another run than the one that writes the script.
     (
         "an unrelated script write beside a run-only create",
