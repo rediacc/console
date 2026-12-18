@@ -3271,7 +3271,7 @@ def _plan_boxes_cli(argv):
         sys.exit(2)
     rows = PB.read_progress(root)
     notes = PB.newest_notes(rows)
-    items = _plan_boxes_items() if notes else []
+    items = _plan_boxes_items(root) if notes else []
     now = C.utcnow()
     for _i, _raw, body, sig in boxes:
         cmap = PB.clause_map(root, base, sig, rows)
@@ -3284,11 +3284,17 @@ def _plan_boxes_cli(argv):
             print("  %s" % PB.note_line(note, now, wait))
 
 
-def _plan_boxes_items():
-    """The worklist records `--plan-boxes` ages an `item:` unblocker against; [] when the store does not read (the note then reads that item as moved, never as a hold)."""
+def _plan_boxes_items(root):
+    """The worklist records `--plan-boxes` ages an `item:` unblocker against, read from the store of `root`, the tree its notes come from. A store that does not read is named on stderr and yields [] (the note then reads that item as moved, never as a hold)."""
+    store = C.worklist_for(root)
     try:
-        return list(S.load(C.worklist_for(C.project_start()), sync=False).items)
-    except (OSError, ValueError, KeyError, RuntimeError):
+        return list(S.load(store, sync=False).items)
+    except (OSError, ValueError, KeyError, RuntimeError) as exc:
+        print(
+            "--plan-boxes: the worklist store %s does not read (%s: %s); item: waits show as moved"
+            % (store, type(exc).__name__, exc),
+            file=sys.stderr,
+        )
         return []
 
 

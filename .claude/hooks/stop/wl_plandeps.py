@@ -115,6 +115,17 @@ REAL_CHECKOUT_MARK = pathlib.Path("scripts") / "ci-runner" / "gates.lock.json"
 DEFAULT_LIVE_TARGETS = ("hostinger", "vm", "bench")
 
 
+def _real_checkout(start: pathlib.Path) -> pathlib.Path | None:
+    """The first directory at or above `start`, up to its git root, that carries REAL_CHECKOUT_MARK, or None. With no git root above `start`, every ancestor is searched."""
+    root = _git_root(start)
+    for d in (start, *start.parents):
+        if (d / REAL_CHECKOUT_MARK).is_file():
+            return d
+        if d == root:
+            break
+    return None
+
+
 def _live_targets(
     hook_file: pathlib.Path | None = None, cwd: pathlib.Path | None = None
 ) -> tuple[str, ...]:
@@ -122,12 +133,17 @@ def _live_targets(
     import wl_core
 
     hook = hook_file or pathlib.Path(__file__).resolve()
+    start = cwd or pathlib.Path(wl_core.project_start()).resolve()
     try:
-        path = _find_proof_tiers(hook, cwd or pathlib.Path(wl_core.project_start()).resolve())
-    except FileNotFoundError:
-        # Only a fixture tree falls back: a real checkout carries scripts/ci-runner/gates.lock.json beside its map, and one that lost the map still raises. The cwd's repository is never read across a repository boundary (`_find_proof_tiers`).
-        if any((up / REAL_CHECKOUT_MARK).is_file() for up in hook.parents):
-            raise
+        path = _find_proof_tiers(hook, start)
+    except FileNotFoundError as exc:
+        # Only a fixture tree falls back: a real checkout carries scripts/ci-runner/gates.lock.json beside its map, and one that lost the map raises, whether the hook file sits in it or a private hook copy reads it as the cwd's repository. The cwd's repository is never read across a repository boundary (`_find_proof_tiers`).
+        real = _real_checkout(hook.parent) or _real_checkout(start)
+        if real is not None:
+            raise FileNotFoundError(
+                "%s: %s carries %s, so it is a real checkout and its live targets are never the default"
+                % (exc, real, REAL_CHECKOUT_MARK)
+            ) from exc
         return DEFAULT_LIVE_TARGETS
     surfaces = json.loads(path.read_text(encoding="utf-8"))["surfaces"]
     return tuple(dict.fromkeys(t for s in surfaces.values() for t in s["live"]))
