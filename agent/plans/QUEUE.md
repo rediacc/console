@@ -425,8 +425,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 30 of 208.
-- Boxes done: 2655 of 3470 (76%).
-- Boxes open: 815.
+- Boxes done: 2659 of 3470 (76%).
+- Boxes open: 811.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -454,7 +454,7 @@ Promoted, from the plan files:
 | 22 | PLAN-scope-bws-signing-key-to-consuming-step.md | 9/10 | 1 open |
 | 23 | PLAN-renet-docker-running-semantics.md | 14/15 | 1 open |
 | 24 | PLAN-product-domain-rename.md | 26/28 | 2 open |
-| 25 | PLAN-website-routing-and-mail.md | 15/20 | 5 open |
+| 25 | PLAN-website-routing-and-mail.md | 16/20 | 4 open |
 | 26 | PLAN-enterprise-isolation.md | 28/34 | 6 open |
 | 27 | PLAN-ciquick-green-then-batch.md | 7/7 | done |
 | 28 | PLAN-vmcheck-incremental.md | 2/3 | 1 open |
@@ -518,7 +518,7 @@ Promoted, from the plan files:
 | 86 | PLAN-drain-throughput.md | 9/15 | 6 open |
 | 87 | PLAN-native-host-rdc-feedback.md | 8/9 | 1 open |
 | 88 | PLAN-host-temp-disposal.md | 16/19 | 3 open |
-| 89 | PLAN-cf-token-hardening.md | 3/8 | 5 open |
+| 89 | PLAN-cf-token-hardening.md | 4/8 | 4 open |
 | 90 | PLAN-nightly-green.md | 13/15 | 2 open |
 | 91 | PLAN-backup-schedule-origin-guard.md | 3/4 | 1 open |
 | 92 | PLAN-release-credits-compliance.md | 8/10 | 2 open |
@@ -529,7 +529,7 @@ Promoted, from the plan files:
 | 97 | PLAN-backup-toc-exact-opt-in.md | 4/10 | 6 open |
 | 98 | PLAN-vscode-browser-exposure.md | 8/10 | 2 open |
 | 99 | PLAN-release-notes.md | 10/13 | 3 open |
-| 100 | PLAN-pr-path-ephemeral-credentials.md | 9/13 | 4 open |
+| 100 | PLAN-pr-path-ephemeral-credentials.md | 11/13 | 2 open |
 | 101 | PLAN-plan-verbs.md | 3/3 | done |
 | 102 | PLAN-windows-lane.md | 18/32 | 14 open |
 | 103 | PLAN-config-sealed-local.md | 9/10 | 1 open |

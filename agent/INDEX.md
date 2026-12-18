@@ -493,7 +493,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-box-lease-binding.md` | approved | 131 | 3 | 8 | 31318 |
 | `agent/plans/PLAN-bump-k3s-upstream-1-36-4.md` | compacted | 35 | 0 | 0 | 2420 |
 | `agent/plans/PLAN-canary-on-clusters.md` | proposed | 73 | 4 | 6 | 16985 |
-| `agent/plans/PLAN-cf-token-hardening.md` | draft | 62 | 5 | 3 | 10186 |
+| `agent/plans/PLAN-cf-token-hardening.md` | draft | 63 | 4 | 4 | 10873 |
 | `agent/plans/PLAN-chat-surface.md` | approved | 142 | 5 | 9 | 37305 |
 | `agent/plans/PLAN-chat-sync-share.md` | approved | 59 | 0 | 7 | 17837 |
 | `agent/plans/PLAN-chunk-store-browse-DECISION.md` | compacted | 37 | 0 | 0 | 2572 |
@@ -628,7 +628,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-portal-shell.md` | approved | 62 | 0 | 8 | 19625 |
 | `agent/plans/PLAN-post-quantum.md` | approved | 198 | 26 | 2 | 46902 |
 | `agent/plans/PLAN-pr-loop-single-source.md` | approved | 206 | 2 | 7 | 34258 |
-| `agent/plans/PLAN-pr-path-ephemeral-credentials.md` | proposed | 92 | 4 | 9 | 23111 |
+| `agent/plans/PLAN-pr-path-ephemeral-credentials.md` | proposed | 95 | 2 | 11 | 24635 |
 | `agent/plans/PLAN-preprod-simulation.md` | approved | 96 | 3 | 8 | 19493 |
 | `agent/plans/PLAN-preview-signer.md` | approved | 372 | 7 | 30 | 81361 |
 | `agent/plans/PLAN-pricing-billing-upgrade.md` | approved | 68 | 1 | 7 | 12516 |
@@ -744,7 +744,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-vscode-browser-exposure.md` | proposed | 74 | 2 | 8 | 15293 |
 | `agent/plans/PLAN-w7p4w-docker-cutover.md` | compacted | 62 | 0 | 12 | 4758 |
 | `agent/plans/PLAN-w7p5a-deploy-release-port.md` | compacted | 53 | 0 | 8 | 3914 |
-| `agent/plans/PLAN-website-routing-and-mail.md` | executing | 145 | 5 | 15 | 27643 |
+| `agent/plans/PLAN-website-routing-and-mail.md` | executing | 147 | 4 | 16 | 28690 |
 | `agent/plans/PLAN-weekly-lessons.md` | approved | 70 | 1 | 7 | 9455 |
 | `agent/plans/PLAN-windows-lane.md` | executing | 290 | 14 | 18 | 77308 |
 | `agent/plans/PLAN-wire-account-vitest-ci.md` | compacted | 39 | 0 | 0 | 3063 |
