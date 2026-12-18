@@ -40,12 +40,12 @@
       "kind": "embedded-binary",
       "asset": "k3s",
       "name": "k3s",
-      "version": "1.37.3+k3s1",
+      "version": "1.37.4+k3s1",
       "spdx": "Apache-2.0",
       "license": "Apache License 2.0 (Copyright The k3s Authors / SUSE); conveyed as an unmodified upstream binary (the single static k3s release binary, not the airgap images tarball), invoked as a subprocess. Apache-2.0 s4 attribution retained.",
-      "upstreamSourceUrl": "https://github.com/k3s-io/k3s/archive/v1.37.3+k3s1/k3s-1.37.3+k3s1.tar.gz",
-      "mirrorUrl": "https://releases.rediacc.com/third-party-src/k3s-1.37.3+k3s1.tar.gz",
-      "sourceSha256": "504a729feb8c6af52744b72db0a2f20aefaa9d35e59215a15919264a95779b2d",
+      "upstreamSourceUrl": "https://github.com/k3s-io/k3s/archive/v1.37.4+k3s1/k3s-1.37.4+k3s1.tar.gz",
+      "mirrorUrl": "https://releases.rediacc.com/third-party-src/k3s-1.37.4+k3s1.tar.gz",
+      "sourceSha256": "566d09a10498c2e60e395b34918272451fc07b49ddf3dddc2f86f9673c7340ab",
       "notes": "k3s ships no top-level NOTICE file in its release archive as of this version; the Apache-2.0 LICENSE and this attribution satisfy s4. The binary vendors third-party components (containerd, runc, CoreDNS, etc.) under their own licenses, catalogued in the k3s source tree."
     },
     {
