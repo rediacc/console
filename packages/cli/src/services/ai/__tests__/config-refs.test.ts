@@ -152,10 +152,10 @@ describe('a tool call naming a resource the session config does not hold', () =>
 
   it('refuses an unknown repository, listing names only and never a record field', async () => {
     const { runs, run } = recorder();
-    // A grand-repo opt-in lets policy allow the call, so the refusal is the unknown name's own.
+    // A grand-repo opt-in naming the repo lets policy allow the call, so the refusal is the unknown name's own (a "*" opt-in from a grant row no longer covers the product AI: decide() rule 5, ASKED:2026-12-18T20:49Z).
     const ctx = {
       ...contextOf(run),
-      agentGrant: { allowGrandRepos: true, allowClusterOps: false },
+      agentGrant: { allowGrandRepos: ['shpo'], allowClusterOps: false },
     };
     const result = await runAiTool(ctx, spec('repo_up'), { ref: 'shpo' }, CALL);
     expect(result).toEqual({

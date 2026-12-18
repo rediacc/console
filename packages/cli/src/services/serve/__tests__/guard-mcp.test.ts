@@ -163,7 +163,7 @@ const opted = (grantId: string): Spec => ({
   configId: `cfg-${grantId}`,
   machine: MACHINE,
   config: configWithFork(`cfg-${grantId}`),
-  overrides: { grandRepos: '*', clusterOps: '*' },
+  overrides: { grandRepos: ['demo'], clusterOps: '*' },
   policies: { org: GRAND_OK },
 });
 

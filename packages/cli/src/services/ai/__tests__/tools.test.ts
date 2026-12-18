@@ -305,7 +305,8 @@ describe('a grand-repo mutation by the agent', () => {
     const config = configWith();
     const cases = [
       { ctx: contextOf({ run, config }), code: 'AGENT_OPT_IN_MISSING' },
-      { ctx: contextOf({ run, config, agentGrant: grant(true) }), code: 'GRAND_REPO_DENIED' },
+      // A grant naming the repo: a "*" grant no longer covers the product AI (decide() rule 5, ASKED:2026-12-18T20:49Z).
+      { ctx: contextOf({ run, config, agentGrant: grant(['shop']) }), code: 'GRAND_REPO_DENIED' },
     ];
     for (const { ctx, code } of cases) {
       expect(await runAiTool(ctx, spec('repo_up'), { ref: 'shop' }, CALL)).toMatchObject({

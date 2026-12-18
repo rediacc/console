@@ -143,13 +143,24 @@ describe('the ask_form check (D2)', () => {
     expect(problems.join('\n')).toMatch(problem);
   });
 
-  it('admits the policy-refused target for an agent the grant opts in', async () => {
+  it('admits the policy-refused target for an agent the grant opts in by name', async () => {
     const granted: AiFormToolContext = {
+      ...CTX,
+      agentGrant: { allowGrandRepos: ['shop'], allowClusterOps: false },
+    };
+    const command = { pathKey: 'repo delete', values: { ref: 'shop' } };
+    expect(await checkAskForm(granted, formOf(command))).toEqual([]);
+  });
+
+  it('refuses the same target for a "*" grant, which does not cover the product AI (decide() rule 5, ASKED:2026-12-18T20:49Z)', async () => {
+    const wildcard: AiFormToolContext = {
       ...CTX,
       agentGrant: { allowGrandRepos: true, allowClusterOps: false },
     };
     const command = { pathKey: 'repo delete', values: { ref: 'shop' } };
-    expect(await checkAskForm(granted, formOf(command))).toEqual([]);
+    expect((await checkAskForm(wildcard, formOf(command))).join('\n')).toMatch(
+      /refused by policy: .*A "\*" opt-in does not cover the AI/
+    );
   });
 
   it('admits a machine name an earlier command of the form creates through a link, and only then', async () => {

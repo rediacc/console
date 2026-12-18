@@ -82,7 +82,11 @@ function recorder() {
   return { runs, run };
 }
 
-/** An agent with every opt-in, so policy would allow (or ask to confirm) any target. */
+/**
+ * An agent whose opt-ins name every repository these tests reach, so policy would allow (or ask to
+ * confirm) any target. A `*` grand-repo opt-in from a grant row no longer covers the product AI
+ * (decide() rule 5, operator ruling ASKED:2026-12-18T20:49Z), so each name is listed.
+ */
 function contextOf(run: AiToolContext['run']): AiToolContext {
   return {
     principal: OWNER,
@@ -90,7 +94,10 @@ function contextOf(run: AiToolContext['run']): AiToolContext {
     run,
     gate: TEST_GATE,
     redactor: createRedactor(),
-    agentGrant: { allowGrandRepos: true, allowClusterOps: true },
+    agentGrant: {
+      allowGrandRepos: ['shop', 'shop:trial', 'ghost', 'shop:nope', 'blog'],
+      allowClusterOps: true,
+    },
   };
 }
 
