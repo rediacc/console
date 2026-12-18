@@ -2853,7 +2853,7 @@
           },
           "agents": {
             "label": "Agentes de IA alojados pela Rediacc (MCP)",
-            "tip": "Permite que agentes de IA operem o Rediacc através de um endpoint alojado pela Rediacc, contabilizado como a consola. O rdc mcp local funciona em todos os planos, com ou sem conta."
+            "tip": "Permite que agentes de IA operem o Rediacc através de um endpoint alojado pela Rediacc, contabilizado como a consola. O servidor MCP local (rdc mcp serve) funciona em todos os planos, com ou sem conta."
           },
           "ai": {
             "label": "Modelos de IA para a consola",

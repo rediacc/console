@@ -2862,7 +2862,7 @@
           },
           "agents": {
             "label": "Agenti IA ospitati da Rediacc (MCP)",
-            "tip": "Permette agli agenti IA di gestire Rediacc tramite un endpoint ospitato da Rediacc, conteggiato come la console. rdc mcp in locale funziona su ogni piano, con o senza account."
+            "tip": "Permette agli agenti IA di gestire Rediacc tramite un endpoint ospitato da Rediacc, conteggiato come la console. Il server MCP locale (rdc mcp serve) funziona su ogni piano, con o senza account."
           },
           "ai": {
             "label": "Modelli IA per la console",

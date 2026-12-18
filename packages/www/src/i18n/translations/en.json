@@ -1337,7 +1337,7 @@
           },
           "agents": {
             "label": "Rediacc-hosted AI agents (MCP)",
-            "tip": "Lets AI agents operate Rediacc through an endpoint Rediacc hosts, metered like the console. The local rdc mcp works on every plan, with or without an account."
+            "tip": "Lets AI agents operate Rediacc through an endpoint Rediacc hosts, metered like the console. The local MCP server (rdc mcp serve) works on every plan, with or without an account."
           },
           "ai": {
             "label": "AI models for the console",

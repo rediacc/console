@@ -2858,7 +2858,7 @@
           },
           "agents": {
             "label": "Von Rediacc gehostete KI-Agenten (MCP)",
-            "tip": "Lässt KI-Agenten Rediacc über einen von Rediacc gehosteten Endpunkt bedienen, abgerechnet wie die Konsole. Das lokale rdc mcp funktioniert in jedem Tarif, mit oder ohne Konto."
+            "tip": "Lässt KI-Agenten Rediacc über einen von Rediacc gehosteten Endpunkt bedienen, abgerechnet wie die Konsole. Der lokale MCP-Server (rdc mcp serve) funktioniert in jedem Tarif, mit oder ohne Konto."
           },
           "ai": {
             "label": "KI-Modelle für die Konsole",

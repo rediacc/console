@@ -2840,7 +2840,7 @@
           },
           "agents": {
             "label": "Rediacc tarafından barındırılan yapay zeka ajanları (MCP)",
-            "tip": "Yapay zeka ajanlarının Rediacc'ı, Rediacc'ın barındırdığı bir uç nokta üzerinden yönetmesini sağlar; konsol gibi ölçülür. Yerel rdc mcp, hesapla veya hesapsız, her planda çalışır."
+            "tip": "Yapay zeka ajanlarının Rediacc'ı, Rediacc'ın barındırdığı bir uç nokta üzerinden yönetmesini sağlar; konsol gibi ölçülür. Yerel MCP sunucusu (rdc mcp serve), hesapla veya hesapsız, her planda çalışır."
           },
           "ai": {
             "label": "Konsol için yapay zeka modelleri",

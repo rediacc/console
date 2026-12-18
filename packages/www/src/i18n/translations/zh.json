@@ -2829,7 +2829,7 @@
           },
           "agents": {
             "label": "Rediacc 托管的 AI 代理（MCP）",
-            "tip": "让 AI 代理通过 Rediacc 托管的端点操作 Rediacc，计量方式与控制台相同。本地 rdc mcp 在所有方案中均可使用，无论是否有账户。"
+            "tip": "让 AI 代理通过 Rediacc 托管的端点操作 Rediacc，计量方式与控制台相同。本地 MCP 服务器（rdc mcp serve）在所有方案中均可使用，无论是否有账户。"
           },
           "ai": {
             "label": "控制台 AI 模型",

@@ -2856,7 +2856,7 @@
           },
           "agents": {
             "label": "Agents IA hébergés par Rediacc (MCP)",
-            "tip": "Permet à des agents IA de piloter Rediacc via un point de terminaison hébergé par Rediacc, décompté comme la console. rdc mcp en local fonctionne avec tous les forfaits, avec ou sans compte."
+            "tip": "Permet à des agents IA de piloter Rediacc via un point de terminaison hébergé par Rediacc, décompté comme la console. Le serveur MCP local (rdc mcp serve) fonctionne avec tous les forfaits, avec ou sans compte."
           },
           "ai": {
             "label": "Modèles d'IA pour la console",

@@ -2847,7 +2847,7 @@
           },
           "agents": {
             "label": "Rediacci majutatud AI-agendid (MCP)",
-            "tip": "Laseb AI-agentidel Rediacci käitada Rediacci majutatud lõpp-punkti kaudu, mida mõõdetakse nagu konsooli. Kohalik rdc mcp töötab igas paketis, kontoga või ilma."
+            "tip": "Laseb AI-agentidel Rediacci käitada Rediacci majutatud lõpp-punkti kaudu, mida mõõdetakse nagu konsooli. Kohalik MCP-server (rdc mcp serve) töötab igas paketis, kontoga või ilma."
           },
           "ai": {
             "label": "Konsooli AI-mudelid",
