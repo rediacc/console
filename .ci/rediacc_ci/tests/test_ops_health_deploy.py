@@ -54,7 +54,7 @@ class FakeWorld:
 
     def __init__(self, targets: str):
         self.targets = targets
-        self.term_rc = 0
+        self.cat_rc = 0
         self.calls: list[dict] = []
         self.deployed: d.Deployed | None = None
         self.secrets: dict[str, str] = {}
@@ -71,9 +71,9 @@ class FakeWorld:
             }
         )
         if argv[0].endswith("rdc.sh"):
-            if "term" in argv:
+            if "cat" in argv:
                 return subprocess.CompletedProcess(
-                    argv, self.term_rc, self.targets if self.term_rc == 0 else "", "term failed"
+                    argv, self.cat_rc, self.targets if self.cat_rc == 0 else "", "cat failed"
                 )
             local = argv[argv.index("--local") + 1]
             name = pathlib.PurePosixPath(argv[argv.index("--remote-file") + 1]).name
@@ -190,13 +190,20 @@ def test_the_rdc_read_forces_no_provision_and_names_config_and_ref():
     assert run_main(world, env=env) == 0
     rdc = world.calls[0]
     assert rdc["env"]["REDIACC_NO_PROVISION"] == "1"
-    assert rdc["argv"][1:6] == ["--config", "cfg", "term", "connect", "ops@box"]
-    assert rdc["argv"][-1] == "cat -- 'targets.json'"
+    assert rdc["argv"][1:] == [
+        "--config",
+        "cfg",
+        "repo",
+        "cat",
+        "ops@box",
+        "--remote-file",
+        "targets.json",
+    ]
 
 
-def test_a_failed_term_read_falls_back_to_sync_download():
+def test_a_failed_cat_read_falls_back_to_sync_download():
     world = FakeWorld(json.dumps(GOOD))
-    world.term_rc = 1
+    world.cat_rc = 1
     assert run_main(world) == 0
     assert any("download" in c["argv"] for c in world.calls)
 
