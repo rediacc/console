@@ -611,8 +611,7 @@ def test_target_sha_mismatch_is_red_with_deploy_command():
 
     def term(argv, env, _timeout):
         assert env["REDIACC_NO_PROVISION"] == "1"
-        assert "term" in argv
-        assert "connect" in argv
+        assert argv[-5:] == ["repo", "cat", "ops@box", "--remote-file", "targets.json"]
         return oh.Result(0, body)
 
     env = {**ENV, "OPS_HEALTH_TARGETS_REF": "ops@box", "OPS_HEALTH_TARGETS_PATH": "targets.json"}
@@ -646,6 +645,61 @@ def test_the_committed_targets_default_resolves_to_eu_bench_and_an_override_wins
     assert rc == 1
     assert "eu-bench" in seen["argv"]
     assert "ops@hostinger" in seen["argv"]
+
+
+def test_targets_read_goes_through_repo_cat_remote_file_not_term_connect():
+    """The agent policy refuses `term connect -c`, so the drift read uses `repo cat <ref> --remote-file <path>` (worklist 93e72921 item 5)."""
+    seen = {}
+
+    def runner(argv, env, _timeout):
+        seen["argv"] = argv
+        seen["env"] = env
+        return oh.Result(0, "body")
+
+    env = {
+        "OPS_HEALTH_TARGETS_REF": "ops@hostinger",
+        "OPS_HEALTH_TARGETS_PATH": "ops-targets.json",
+        "OPS_HEALTH_TARGETS_CONFIG": "eu-bench",
+        "OPS_HEALTH_RDC": "/x/rdc",
+    }
+    rc, _why = oh.targets_drift(hashlib.sha256(b"body").hexdigest(), env, runner)
+    assert rc == 0
+    assert seen["argv"] == [
+        "/x/rdc",
+        "--config",
+        "eu-bench",
+        "repo",
+        "cat",
+        "ops@hostinger",
+        "--remote-file",
+        "ops-targets.json",
+    ]
+    assert "term" not in seen["argv"]
+    assert "connect" not in seen["argv"]
+    assert seen["env"]["REDIACC_NO_PROVISION"] == "1"
+
+
+def test_a_refused_targets_read_is_a_named_unreadable_error_not_drift():
+    """A refusal (non-zero rc with the policy text on stderr) is rc 2 and names the reason, so it is neither green nor a false drift."""
+
+    def refused(_argv, _env, _timeout):
+        return oh.Result(1, "", "Error: agent policy refuses this command")
+
+    env = {"OPS_HEALTH_TARGETS_REF": "ops@box", "OPS_HEALTH_TARGETS_PATH": "t.json"}
+    rc, why = oh.targets_drift("sha", env, refused)
+    assert rc == 2
+    assert "reading ops@box:t.json failed (rc 1)" in why
+    assert "agent policy refuses this command" in why
+
+
+def test_a_timed_out_targets_read_is_unreadable():
+    def slow(_argv, _env, _timeout):
+        return oh.Result(-1, "", "", timed_out=True)
+
+    env = {"OPS_HEALTH_TARGETS_REF": "ops@box", "OPS_HEALTH_TARGETS_PATH": "t.json"}
+    rc, why = oh.targets_drift("sha", env, slow)
+    assert rc == 2
+    assert "failed (rc timeout)" in why
 
 
 def test_offbox_without_targets_ref_does_not_read_the_repo():

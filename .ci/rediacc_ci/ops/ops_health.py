@@ -825,16 +825,19 @@ def targets_drift(
     if not path:
         return 2, "a targets ref is set but no targets path (%s)" % TARGETS_PATH_ENV
     cenv = child_env(env)
+    # `repo cat` is the read-only file verb: the agent policy refuses `term connect -c`, so the drift check could not run under an agent through it.
     res = runner(
-        rdc_argv(cenv, config or None, ["term", "connect", ref, "-c", "cat %s" % path]),
+        rdc_argv(cenv, config or None, ["repo", "cat", ref, "--remote-file", path]),
         cenv,
         RDC_TIMEOUT_S,
     )
     if res.timed_out or res.rc != 0:
-        return 2, "reading %s:%s failed (rc %s)" % (
+        reason = failure_text(res, config=config or None)
+        return 2, "reading %s:%s failed (rc %s)%s" % (
             ref,
             path,
             "timeout" if res.timed_out else res.rc,
+            ": %s" % reason if reason else "",
         )
     sha = hashlib.sha256(res.stdout.encode("utf-8")).hexdigest()
     if str(served_sha or "") != sha:
