@@ -1310,13 +1310,47 @@ ANSI_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 WORKTREE_PREFIX_RE = re.compile(r"/\S*?/\.claude/worktrees/[^/\s]+/")
 
 
-def default_tip_step(root, label):
-    """`(rc, output)` of the red step `label` (`gate <command>` or `typecheck <tsconfig>`) run on the landing tip (the queue's checkout `root`) through the one-heavy-run wrapper, or None for a step kind with no plain rerun."""
+def registered_gate_runs(root):
+    """The `run` commands of the gates the landing tip registers (`scripts/ci-runner/gates.lock.json`); an unreadable registry admits none."""
+    try:
+        gates = json.loads(
+            (pathlib.Path(root) / "scripts" / "ci-runner" / "gates.lock.json").read_text()
+        )
+    except (OSError, ValueError):
+        return frozenset()
+    return frozenset(
+        g["run"] for g in gates if isinstance(g, dict) and isinstance(g.get("run"), str)
+    )
+
+
+def tip_step_argv(root, label):
+    """The argv that reruns the red step `label` on the tip, or None. The label is text a lease's own floor printed, so it is never shell: a `gate` label runs only when its command is one the TIP's registry lists, and a `typecheck` label only when it names a tracked tsconfig file of the tip (review 0578a574.1)."""
     if label.startswith("gate "):
-        argv = ["bash", "-c", label[len("gate ") :]]
-    elif label.startswith("typecheck "):
-        argv = ["npx", "tsc", "--noEmit", "--project", label[len("typecheck ") :]]
-    else:
+        command = label[len("gate ") :]
+        return ["bash", "-c", command] if command in registered_gate_runs(root) else None
+    if label.startswith("typecheck "):
+        config = label[len("typecheck ") :]
+        if (
+            not re.fullmatch(r"[A-Za-z0-9_./-]*tsconfig[A-Za-z0-9_.-]*\.json", config)
+            or config.startswith(("-", "/"))
+            or ".." in config
+        ):
+            return None
+        tracked = subprocess.run(
+            ["git", "ls-files", "--error-unmatch", "--", config],
+            cwd=str(root),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        return ["npx", "tsc", "--noEmit", "--project", config] if tracked.returncode == 0 else None
+    return None
+
+
+def default_tip_step(root, label):
+    """`(rc, output)` of the red step `label` (`gate <command>` or `typecheck <tsconfig>`) run on the landing tip (the queue's checkout `root`) through the one-heavy-run wrapper, or None for a step with no admitted rerun (`tip_step_argv`)."""
+    argv = tip_step_argv(root, label)
+    if argv is None:
         return None
     proc_ = subprocess.run(
         [sys.executable, ".ci/rediacc_ci/dev/lease_weight.py", "--heavy", ".", *argv],

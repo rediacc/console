@@ -3435,3 +3435,27 @@ def test_set_aside_ids_forgets_a_lease_queued_again_after_its_deferral(common):
     assert lq.set_aside_ids(common) == {"a-1"}
     lq._append(common, {"event": "enqueue", "n": 2, "ids": ["a-1"], "me": "one"})
     assert lq.set_aside_ids(common) == set()
+
+
+def test_tip_step_reruns_only_a_registered_gate_or_a_tracked_tsconfig(tmp_path):
+    """Review 0578a574.1: a red step's label is text the lease's floor printed, so the tip reruns it only as a gate the tip registers or a tracked tsconfig, never as shell."""
+
+    root = tmp_path
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+    (root / "scripts" / "ci-runner").mkdir(parents=True)
+    (root / "scripts" / "ci-runner" / "gates.lock.json").write_text(
+        json.dumps([{"id": "check:x", "run": "npm run check:x"}])
+    )
+    (root / "packages").mkdir()
+    (root / "packages" / "tsconfig.json").write_text("{}")
+    subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+    assert lq.tip_step_argv(root, "gate npm run check:x") == ["bash", "-c", "npm run check:x"]
+    assert lq.tip_step_argv(root, "gate touch /tmp/pwned; npm run check:x") is None
+    assert lq.tip_step_argv(root, "gate $(id)") is None
+    assert (
+        lq.tip_step_argv(root, "typecheck packages/tsconfig.json")[-1] == "packages/tsconfig.json"
+    )
+    assert lq.tip_step_argv(root, "typecheck packages/other/tsconfig.json") is None
+    assert lq.tip_step_argv(root, "typecheck --help") is None
+    assert lq.tip_step_argv(root, "typecheck ../tsconfig.json") is None
+    assert lq.default_tip_step(root, "gate touch /tmp/pwned") is None
