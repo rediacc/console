@@ -83,7 +83,8 @@ export function biomeExclusions(biome: unknown): {
   for (const plugin of PLUGINS) {
     const ref = `biome-plugins/${plugin}.grit`;
     const hits = (overrides as (Override | null)[]).filter(
-      (o) => Array.isArray(o?.plugins) && o.plugins.length === 1 && o.plugins[0] === ref
+      (o): o is Override =>
+        o !== null && Array.isArray(o.plugins) && o.plugins.length === 1 && o.plugins[0] === ref
     );
     if (hits.length !== 1) {
       problems.push(
