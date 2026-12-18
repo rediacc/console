@@ -52,7 +52,8 @@ import {
   toBase64,
   wrapCekForSlot,
 } from '@rediacc/shared/config-crypto';
-import { storeHandoffCredentials } from '../../commands/config-remote-enable.js';
+import { applyHandoff, storeHandoffCredentials } from '../../commands/config-remote-enable.js';
+import { loadStepKey } from '../../services/approval/device-half-store.js';
 import type { RemoteConfig } from '../../types/index.js';
 import {
   clearPrfHalf,
@@ -143,6 +144,62 @@ describe('device credential split', () => {
     expect([...keyring.values()].join('|')).not.toContain(payload.passkey_secret);
   });
 
+  it('a split enrollment caches the handoff step key beside the device half', async () => {
+    const stepKey = { key: randomBytes(32), configId: 'c', configKeyVersion: 4 };
+    await storeHandoffCredentials(
+      {
+        passkey_secret: '',
+        device_half: 'REVWSUNF',
+        step_key: {
+          key: toBase64(stepKey.key),
+          configId: stepKey.configId,
+          configKeyVersion: stepKey.configKeyVersion,
+        },
+        token: 't',
+        storageKeyId: KEY_ID,
+        wrappedCek: 'w',
+        storeId: 's',
+        configId: 'c',
+        apiUrl: 'https://x.invalid',
+      },
+      'cfg'
+    );
+    const storage = {
+      get: async (k: string) => keyring.get(k) ?? null,
+      set: async () => {},
+      delete: async () => {},
+      type: 'test',
+    };
+    const cached = await loadStepKey(storage, KEY_ID, configCrypto.fromBase64('REVWSUNF'), {
+      configId: 'c',
+      configKeyVersion: 4,
+    });
+    expect(cached).toEqual(stepKey);
+    expect([...keyring.values()].join('|')).not.toContain(toBase64(stepKey.key));
+  });
+
+  it('a failed split enable removes the slot and everything kept beside it', async () => {
+    keyring.set(`rdc:prf-half:${KEY_ID}`, 'held-before');
+    await expect(
+      applyHandoff(
+        {
+          passkey_secret: '',
+          device_half: 'REVWSUNF',
+          step_key: { key: toBase64(randomBytes(32)), configId: 'c', configKeyVersion: 4 },
+          token: 't',
+          storageKeyId: KEY_ID,
+          wrappedCek: 'w',
+          storeId: 's',
+          configId: 'c',
+          apiUrl: 'https://x.invalid',
+        },
+        `split-enable-missing-${Date.now()}`,
+        {}
+      )
+    ).rejects.toThrow();
+    expect([...keyring.keys()]).toEqual([]);
+  });
+
   it('an unsplit enrollment keeps the whole slot secret, untagged', async () => {
     await storeHandoffCredentials(
       {
@@ -156,6 +213,8 @@ describe('device credential split', () => {
       'cfg'
     );
     expect(keyring.get(KEY_ID)).toBe('V0hPTEVTRUNSRVQ=');
+    // Control: an unsplit enrollment keeps nothing beside its slot.
+    expect([...keyring.keys()]).toEqual([KEY_ID]);
   });
 
   it('an empty device half is refused before anything is stored', async () => {

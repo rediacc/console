@@ -122,7 +122,8 @@ async function removeSlotSecret(storageKeyId: string, configName: string): Promi
   );
   if (await storageKeyInUseElsewhere(storageKeyId, configName)) return;
   try {
-    await getSecureStorage().delete(storageKeyId);
+    const { deleteSlotSecret } = await import('../services/approval/device-half-store.js');
+    await deleteSlotSecret(storageKeyId, getSecureStorage());
   } catch (error) {
     if (!(error instanceof SecureStorageUnavailableError)) throw error;
     outputService.warn(t('commands.vault.disable.localSecretLeft', { error: error.message }));

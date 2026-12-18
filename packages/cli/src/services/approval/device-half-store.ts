@@ -209,3 +209,18 @@ export async function clearDeviceHalfStore(
   await dropPrfHalf(storage, storageKeyId);
   await storage.delete(`${STEP_PREFIX}${storageKeyId}`);
 }
+
+/**
+ * Delete the slot secret of `storageKeyId`, and when it is a device half, the PRF half and step key kept beside it.
+ * Every path that deletes a slot goes through here (sign-out, unlink, a failed or replaced enrollment); a whole slot
+ * secret is deleted alone, as before.
+ */
+export async function deleteSlotSecret(
+  storageKeyId: string,
+  storage: SecureStorage = getSecureStorage()
+): Promise<void> {
+  if (isDeviceHalfSlot(await storage.get(storageKeyId))) {
+    await clearDeviceHalfStore(storageKeyId, storage);
+  }
+  await storage.delete(storageKeyId);
+}

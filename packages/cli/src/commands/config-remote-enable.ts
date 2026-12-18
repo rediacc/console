@@ -38,6 +38,11 @@ import {
   getSubscriptionTokenState,
   normalizeServerUrl,
 } from '../services/account/subscription-auth.js';
+import {
+  deleteSlotSecret,
+  deviceHalfOf,
+  storeStepKey,
+} from '../services/approval/device-half-store.js';
 import { rdcCommand } from '../services/config/config-name.js';
 import { assertStoredKeyConsent } from '../services/config/stored-key-consent.js';
 import { outputService } from '../services/core/output.js';
@@ -45,9 +50,10 @@ import { type RdcConfig, type RemoteConfig } from '../types/index.js';
 import { ValidationError } from '../utils/errors.js';
 import { omitKey } from '../utils/omit-key.js';
 import { askChoice, askConfirm } from '../utils/prompt.js';
+import type { SecureStorage } from '../utils/secure-storage.js';
 import { nextPreEnableBackupName, writePreEnableBackup } from './config-remote-backup.js';
 import { canonicalJson, countResources, syncedContent } from './config-remote-enable-content.js';
-import { type DeviceCredentials } from './config-remote-handoff.js';
+import { type DeviceCredentials, handoffStepKeyOf } from './config-remote-handoff.js';
 
 /** GET /configs/enable-requirements (api-token auth, subscription:read) for the token's own user. */
 export interface EnableRequirements {
@@ -173,6 +179,26 @@ export function keyringValueOf(payload: DeviceCredentials): string {
   return deviceHalfSlotValue(payload.device_half);
 }
 
+/**
+ * Cache the step key a split handoff carries beside its device half (services/approval/device-half-store.ts), so the
+ * device can raise its first tap before it holds a PRF half. A handoff with no step key, or an unsplit one, stores
+ * nothing. Called once the slot is written; the key bytes are zeroed after.
+ */
+export async function storeHandoffStepKey(
+  storage: SecureStorage,
+  payload: DeviceCredentials
+): Promise<void> {
+  const stepKey = handoffStepKeyOf(payload);
+  if (!stepKey) return;
+  const device = deviceHalfOf(keyringValueOf(payload));
+  try {
+    if (device) await storeStepKey(storage, payload.storageKeyId, device, stepKey);
+  } finally {
+    stepKey.key.fill(0);
+    device?.fill(0);
+  }
+}
+
 export async function storeHandoffCredentials(
   payload: DeviceCredentials,
   configName: string
@@ -181,6 +207,7 @@ export async function storeHandoffCredentials(
   const { getSecureStorage } = await import('../utils/secure-storage.js');
   const secureStorage = getSecureStorage();
   await secureStorage.set(payload.storageKeyId, keyringValue);
+  await storeHandoffStepKey(secureStorage, payload);
 
   const { remoteTokenStorage } = await import('../adapters/remote-token-storage.js');
   await remoteTokenStorage.set(configName, {
@@ -239,9 +266,7 @@ async function cleanupHandoffCredentials(
   const inUse =
     secretExisted || (await storageKeyInUseElsewhere(storageKeyId, configName).catch(() => true));
   if (!inUse) {
-    await getSecureStorage()
-      .delete(storageKeyId)
-      .catch(() => {});
+    await deleteSlotSecret(storageKeyId, getSecureStorage()).catch(() => {});
   }
   await remoteTokenStorage.delete(configName).catch(() => {});
 }

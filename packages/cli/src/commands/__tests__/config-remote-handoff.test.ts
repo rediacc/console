@@ -144,6 +144,59 @@ describe('split handoff: device_half', () => {
   });
 });
 
+// A split handoff may carry the config's step key (worklist #9ff2a369): the device cannot derive it without the PRF
+// half, and it needs it to raise the tap that delivers that half.
+describe('split handoff: step_key', () => {
+  const STEP_KEY = {
+    key: Buffer.alloc(32, 9).toString('base64'),
+    configId: '22222222-2222-4222-8222-222222222222',
+    configKeyVersion: 3,
+  };
+  const SPLIT = {
+    ...BASE_PAYLOAD,
+    passkey_secret: '',
+    device_half: 'ZGV2aWNl',
+    configId: STEP_KEY.configId,
+  };
+
+  async function opened(payload: Record<string, unknown>) {
+    const keyPair = await generateX25519KeyPair();
+    const blob = await seal(payload as unknown as HandoffPayload, keyPair.publicKey);
+    return decryptHandoff(blob, keyPair.privateKey);
+  }
+
+  it('keeps the step key of a split payload', async () => {
+    const decrypted = await opened({ ...SPLIT, step_key: STEP_KEY });
+    expect(decrypted.step_key).toEqual(STEP_KEY);
+  });
+
+  it('refuses a step key on an unsplit payload', async () => {
+    await expect(opened({ ...BASE_PAYLOAD, step_key: STEP_KEY })).rejects.toThrow(
+      /could not be read/i
+    );
+  });
+
+  it('refuses a step key that is malformed or names another config', async () => {
+    for (const step_key of [
+      null,
+      { ...STEP_KEY, key: '' },
+      { ...STEP_KEY, key: Buffer.alloc(16, 1).toString('base64') },
+      { ...STEP_KEY, configKeyVersion: -1 },
+      { ...STEP_KEY, configKeyVersion: '3' },
+      { ...STEP_KEY, configId: '' },
+      { ...STEP_KEY, configId: '33333333-3333-4333-8333-333333333333' },
+    ]) {
+      await expect(opened({ ...SPLIT, step_key })).rejects.toThrow(/could not be read/i);
+    }
+  });
+
+  it('an unsplit payload without a step key opens as before (control)', async () => {
+    const decrypted = await opened({ ...BASE_PAYLOAD });
+    expect(decrypted.step_key).toBeUndefined();
+    expect(decrypted.passkey_secret).toBe(BASE_PAYLOAD.passkey_secret);
+  });
+});
+
 // The device relay stores the sealed blob as a JSON STRING (device-code.dto.ts `configHandoff: z.string()`); before 2026-09-24 the CLI treated it as an object and decryption of the string failed.
 describe('device relay: parseHandoff', () => {
   it('parses the stringified blob the relay returns, which then decrypts', async () => {

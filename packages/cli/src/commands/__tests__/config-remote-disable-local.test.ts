@@ -488,6 +488,28 @@ describe('vault disable --local', () => {
     expect(secureMem.get(KEY_ID)).toBe('slot-secret');
   });
 
+  it('removes the PRF half and step key kept beside a split slot', async () => {
+    const { deviceHalfSlotValue } = await import('../../adapters/remote-config-adapter.js');
+    await linkedDevice();
+    secureMem.set(KEY_ID, deviceHalfSlotValue('ZGV2aWNlLWhhbGY'));
+    secureMem.set(`rdc:prf-half:${KEY_ID}`, 'held');
+    secureMem.set(`rdc:step-key:${KEY_ID}`, 'cached');
+
+    await rdc('disable', '--local', '--yes');
+
+    expect(secureMem.size).toBe(0);
+  });
+
+  it('removes only the slot of an unsplit enrollment (control)', async () => {
+    await linkedDevice();
+    secureMem.set(`rdc:prf-half:${KEY_ID}`, 'not-ours');
+
+    await rdc('disable', '--local', '--yes');
+
+    expect(secureMem.has(KEY_ID)).toBe(false);
+    expect(secureMem.get(`rdc:prf-half:${KEY_ID}`)).toBe('not-ours');
+  });
+
   it('still unlinks on a device with no usable secure storage, and says the key was not removed', async () => {
     await linkedDevice();
     secureDown.message = '`keyctl` is not installed';

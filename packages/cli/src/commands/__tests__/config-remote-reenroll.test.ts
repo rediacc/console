@@ -421,6 +421,66 @@ describe('vault enable on a linked config whose slot secret is gone', () => {
     expect([...secureMem.values()]).not.toContain(SLOT_SECRET);
   });
 
+  it('a split re-enrollment caches the handoff step key beside the new device half', async () => {
+    const { deviceHalfSlotValue } = await import('../../adapters/remote-config-adapter.js');
+    const { loadStepKey } = await import('../../services/approval/device-half-store.js');
+    const { fromBase64 } = await import('@rediacc/shared/config-crypto');
+    const DEVICE_HALF = 'ZGV2aWNlLWhhbGY';
+    const stepKey = { key: new Uint8Array(32).fill(5), configId: CONFIG_ID, configKeyVersion: 2 };
+    await enrolledDevice();
+    reboot();
+    server.slotSecrets.add(deviceHalfSlotValue(DEVICE_HALF));
+    relay.payload = handoff({
+      passkey_secret: '',
+      device_half: DEVICE_HALF,
+      step_key: { key: toBase64(stepKey.key), configId: CONFIG_ID, configKeyVersion: 2 },
+    });
+
+    await rdc('enable');
+
+    const storage = {
+      get: (k: string) => Promise.resolve(secureMem.get(k) ?? null),
+      set: () => Promise.resolve(),
+      delete: () => Promise.resolve(),
+      type: 'mem',
+    };
+    expect(
+      await loadStepKey(storage, PASSKEY_KEY_ID, fromBase64(DEVICE_HALF), {
+        configId: CONFIG_ID,
+        configKeyVersion: 2,
+      })
+    ).toEqual(stepKey);
+  });
+
+  it('a split re-enrollment clears the PRF half and step key kept for the enrollment it replaces', async () => {
+    const { deviceHalfSlotValue } = await import('../../adapters/remote-config-adapter.js');
+    const DEVICE_HALF = 'ZGV2aWNlLWhhbGY';
+    await enrolledDevice();
+    reboot();
+    secureMem.set(`rdc:prf-half:${PASSKEY_KEY_ID}`, 'held-before');
+    secureMem.set(`rdc:step-key:${PASSKEY_KEY_ID}`, 'cached-before');
+    server.slotSecrets.add(deviceHalfSlotValue(DEVICE_HALF));
+    relay.payload = handoff({ passkey_secret: '', device_half: DEVICE_HALF });
+
+    await rdc('enable');
+
+    expect(secureMem.has(`rdc:prf-half:${PASSKEY_KEY_ID}`)).toBe(false);
+    expect(secureMem.has(`rdc:step-key:${PASSKEY_KEY_ID}`)).toBe(false);
+  });
+
+  it('an unsplit re-enrollment touches nothing beside the slot (control)', async () => {
+    await enrolledDevice();
+    reboot();
+    secureMem.set(`rdc:prf-half:${PASSKEY_KEY_ID}`, 'held-before');
+    relay.payload = handoff();
+
+    await rdc('enable');
+
+    expect(secureMem.get(PASSKEY_KEY_ID)).toBe(SLOT_SECRET);
+    expect(secureMem.get(`rdc:prf-half:${PASSKEY_KEY_ID}`)).toBe('held-before');
+    expect(secureMem.has(`rdc:step-key:${PASSKEY_KEY_ID}`)).toBe(false);
+  });
+
   it('the slot-secret error names a command, and running that command recovers the config', async () => {
     await enrolledDevice();
     reboot();

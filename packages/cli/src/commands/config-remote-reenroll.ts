@@ -37,6 +37,11 @@ import {
 } from '../adapters/remote-config-errors.js';
 import { t } from '../i18n/index.js';
 import { normalizeServerUrl } from '../services/account/subscription-auth.js';
+import {
+  clearDeviceHalfStore,
+  deleteSlotSecret,
+  isDeviceHalfSlot,
+} from '../services/approval/device-half-store.js';
 import { RemoteTokenRefreshError } from '../services/config/device-token-refresh.js';
 import { outputService } from '../services/core/output.js';
 import type { RemoteConfig } from '../types/index.js';
@@ -45,6 +50,7 @@ import {
   checkEnablePrerequisites,
   keyringValueOf,
   storageKeyInUseElsewhere,
+  storeHandoffStepKey,
 } from './config-remote-enable.js';
 import type { DeviceCredentials } from './config-remote-handoff.js';
 import { runRelayHandoff } from './config-remote-relay.js';
@@ -192,15 +198,20 @@ async function reenrollDevice(
     if (previousSecret !== null) {
       await secureStorage.set(credentials.storageKeyId, previousSecret);
     } else if (!(await storageKeyInUseElsewhere(credentials.storageKeyId, configName))) {
-      await secureStorage.delete(credentials.storageKeyId);
+      await deleteSlotSecret(credentials.storageKeyId, secureStorage);
     }
   };
 
   const keyringValue = keyringValueOf(credentials);
   let version: number;
   try {
+    // A PRF half or step key kept for the enrollment this one replaces never outlives it.
+    if (isDeviceHalfSlot(previousSecret) || isDeviceHalfSlot(keyringValue)) {
+      await clearDeviceHalfStore(credentials.storageKeyId, secureStorage);
+    }
     // A split handoff stores its tagged device half, never a whole secret (keyringValueOf).
     await secureStorage.set(credentials.storageKeyId, keyringValue);
+    await storeHandoffStepKey(secureStorage, credentials);
     // `set` keeps the token file's sync record, so the versions this device already saw still guard the pull below.
     await remoteTokenStorage.set(configName, {
       token: credentials.token,
@@ -239,7 +250,7 @@ async function reenrollDevice(
     linked.storageKeyId !== credentials.storageKeyId &&
     !(await storageKeyInUseElsewhere(linked.storageKeyId, configName).catch(() => true))
   ) {
-    await secureStorage.delete(linked.storageKeyId).catch(() => {});
+    await deleteSlotSecret(linked.storageKeyId, secureStorage).catch(() => {});
   }
   return version;
 }
