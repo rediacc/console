@@ -1761,7 +1761,7 @@
           },
           "copyFirst": {
             "heading": "Önce bir kopya üzerinde çalışır",
-            "body": "Asıl kopyalar bir ajan için salt okunurdur: birini değiştiren bir komut, ajan başlamadan önce bir kişi izin vermediyse reddedilir; bu yüzden ajan bir kopya fork'lar ve orada çalışır. Kendi makinenizdeki bir ajan için bu kuralı rdc kendisi uygular."
+            "body": "Asıl kopyalar bir ajan için salt okunurdur; bu yüzden ajan bir kopya fork'lar ve orada çalışır. Kendi makinenizdeki bir ajan için bu kuralı rdc kendisi uygular. Bir değişikliğe izin vermek için ajan başlamadan önce terminalde REDIACC_ALLOW_GRAND_REPO değişkenini (depo adları ya da *) veya küme işlemleri için REDIACC_ALLOW_CLUSTER_OPS değişkenini (küme adları ya da *) export edin; oturumun ortasında ayarlanan bir değişken sayılmaz."
           },
           "approval": {
             "heading": "Canlı ortam onayınızı bekler",
@@ -1773,7 +1773,7 @@
           },
           "scopedAccess": {
             "heading": "Kapsamını belirlediğiniz ve kapatabildiğiniz erişim",
-            "body": "Uzaktaki bir ajan tek bir yapılandırma (isterseniz salt okunur), bir araç listesi, bir son kullanma tarihi (varsayılan olarak 7 gün) ve dakikada 60 çağrı alır. Tek bir ajanın ya da hepsinin erişimini iptal edersiniz ve sunucu bunu uygular."
+            "body": "Uzaktaki bir ajan tek bir yapılandırma (isterseniz salt okunur), bir araç listesi, bir son kullanma tarihi (varsayılan olarak 7 gün, en fazla 30 gün) ve dakikada 60 çağrı alır. Tek bir ajanın ya da hepsinin erişimini iptal edersiniz ve sunucu bunu uygular."
           },
           "checkpoint": {
             "heading": "Önce bir kontrol noktası, sonra bir dönüş yolu",
@@ -1830,7 +1830,7 @@
           "items": [
             {
               "question": "Ajan canlı ortamı ben olmadan değiştirebilir mi?",
-              "answer": "Varsayılan olarak Rediacc üzerinden değiştiremez. Asıl kopyayı değiştiren bir komut, ajan başlamadan önce o depoya izin vermediyseniz (uzaktaki bir ajan için erişiminde) ajan için reddedilir ve portal sohbetinde canlı ortamdaki her değişiklik passkey'inizi bekler. Yıkıcı bir değişiklik yine de sizden onay ister."
+              "answer": "Varsayılan olarak Rediacc üzerinden değiştiremez. Asıl kopyadaki bir değişiklik, kuruluşunuzun politikası buna izin vermedikçe ve siz ajan başlamadan önce açıkça izin vermedikçe ajan için reddedilir: makinenizdeki bir ajan için terminalde REDIACC_ALLOW_GRAND_REPO değişkenini (depo adları ya da *) veya küme işlemleri için REDIACC_ALLOW_CLUSTER_OPS değişkenini (küme adları ya da *) export edin, ardından ajanı başlatın; oturumun ortasında ayarlanan bir değişken sayılmaz. Uzaktaki bir ajan için bu izin, erişiminin bir parçasıdır. Portal sohbetinde canlı ortamdaki her değişiklik passkey'inizi bekler ve yıkıcı bir değişiklik yine de sizden onay ister."
             },
             {
               "question": "Sırlarımı okuyabilir mi?",
@@ -12114,6 +12114,25 @@
           {
             "tone": "muted",
             "text": "Bir küme: tek bir bütün olarak çalışan makineler"
+          }
+        ]
+      },
+      "agentAccessGrant": {
+        "alt": "İki ajanın makineleri ve kullandıkları erişim: izin verilen araçların işaretlendiği araç listesi, 30 günde biten bir eksen üzerinde varsayılan olarak 7 günlük geçerlilik süresi ve erişebildiği tek yapılandırma; ikinci ajanın erişimi iptal edildiği için çağrısı reddedilir.",
+        "legend": [
+          {
+            "tone": "done",
+            "mark": "tick",
+            "text": "Listelediğiniz araçlar, isterseniz salt okunur"
+          },
+          {
+            "tone": "muted",
+            "text": "Son kullanma: varsayılan 7 gün, en fazla 30"
+          },
+          {
+            "tone": "failed",
+            "mark": "stop",
+            "text": "Tek ajanı ya da hepsini iptal edin: sonraki çağrı reddedilir"
           }
         ]
       }

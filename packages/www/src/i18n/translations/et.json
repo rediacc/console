@@ -1768,7 +1768,7 @@
           },
           "copyFirst": {
             "heading": "Esmalt töötab see koopial",
-            "body": "Originaalid on agendile kirjutuskaitstud: käsk, mis mõnda neist muudab, lükatakse tagasi, kui inimene pole seda enne agendi käivitumist lubanud, seega agent forgib koopia ja töötab seal. Sinu enda masinas töötava agendi puhul rakendab seda reeglit rdc ise."
+            "body": "Originaalid on agendile kirjutuskaitstud, seega agent forgib koopia ja töötab seal, ning sinu enda masinas töötava agendi puhul rakendab seda reeglit rdc ise. Muudatuse lubamiseks ekspordi terminalis enne agendi käivitumist muutuja REDIACC_ALLOW_GRAND_REPO (hoidlate nimed või *) või klastritoimingute jaoks muutuja REDIACC_ALLOW_CLUSTER_OPS (klastrite nimed või *); seansi keskel määratud muutuja ei loe."
           },
           "approval": {
             "heading": "Tootmine ootab sinu heakskiitu",
@@ -1780,7 +1780,7 @@
           },
           "scopedAccess": {
             "heading": "Juurdepääs, mille ulatuse määrad ja mille välja lülitad",
-            "body": "Kaugagent saab ühe konfiguratsiooni, soovi korral kirjutuskaitstuna, tööriistade loendi, aegumise (vaikimisi 7 päeva) ja 60 kutset minutis. Saad tühistada ühe agendi või kõigi juurdepääsu ning server jõustab selle."
+            "body": "Kaugagent saab ühe konfiguratsiooni, soovi korral kirjutuskaitstuna, tööriistade loendi, aegumise (vaikimisi 7 päeva, kõige rohkem 30 päeva) ja 60 kutset minutis. Saad tühistada ühe agendi või kõigi juurdepääsu ning server jõustab selle."
           },
           "checkpoint": {
             "heading": "Enne kontrollpunkt, pärast tee tagasi",
@@ -1837,7 +1837,7 @@
           "items": [
             {
               "question": "Kas agent saab tootmist ilma minuta muuta?",
-              "answer": "Vaikimisi Rediacci kaudu mitte. Originaali muutev käsk lükatakse agendi puhul tagasi, kui sa pole seda hoidlat enne agendi käivitumist lubanud (kaugagendi puhul selle juurdepääsus), ja portaali vestluses ootab iga tootmise muudatus sinu pääsuvõtit. Hävitav muudatus küsib sinult ikkagi kinnitust."
+              "answer": "Vaikimisi Rediacci kaudu mitte. Originaali muudatus lükatakse agendi puhul tagasi, kui sinu organisatsiooni poliitika seda ei luba ja sa pole enne agendi käivitumist ise nõusolekut andnud: oma masinas töötava agendi puhul ekspordi terminalis muutuja REDIACC_ALLOW_GRAND_REPO (hoidlate nimed või *) või klastritoimingute jaoks muutuja REDIACC_ALLOW_CLUSTER_OPS (klastrite nimed või *) ja käivita siis agent, sest seansi keskel määratud muutuja ei loe. Kaugagendi puhul on see nõusolek osa tema juurdepääsust. Portaali vestluses ootab iga tootmise muudatus sinu pääsuvõtit ja hävitav muudatus küsib sinult ikkagi kinnitust."
             },
             {
               "question": "Kas see saab mu saladusi lugeda?",
@@ -12123,6 +12123,25 @@
           {
             "tone": "muted",
             "text": "Klaster: masinad töötavad ühtsena"
+          }
+        ]
+      },
+      "agentAccessGrant": {
+        "alt": "Kahe agendi masinad ja juurdepääs, mida nad kasutavad: tööriistade loend, kus lubatud tööriistad on märgitud, kehtivusaeg vaikimisi 7 päeva teljel, mis lõpeb 30 päeva juures, ja üks konfiguratsioon, milleni agent ulatub; teise agendi juurdepääs on tühistatud, seega tema kutse lükatakse tagasi.",
+        "legend": [
+          {
+            "tone": "done",
+            "mark": "tick",
+            "text": "Sinu loetletud tööriistad, soovi korral kirjutuskaitstuna"
+          },
+          {
+            "tone": "muted",
+            "text": "Aegumine: vaikimisi 7 päeva, kõige rohkem 30"
+          },
+          {
+            "tone": "failed",
+            "mark": "stop",
+            "text": "Tühista üks agent või kõik: järgmine kutse lükatakse tagasi"
           }
         ]
       }

@@ -1779,7 +1779,7 @@
           },
           "copyFirst": {
             "heading": "Lavora prima su una copia",
-            "body": "Per un agente gli originali sono di sola lettura: un comando che ne modifica uno viene rifiutato, a meno che una persona non lo abbia consentito prima dell'avvio dell'agente, quindi l'agente fa il fork di una copia e lavora lì. Per un agente sulla tua macchina, è rdc stesso ad applicare questa regola."
+            "body": "Per un agente gli originali sono di sola lettura, quindi fa il fork di una copia e lavora lì, e per un agente sulla tua macchina è rdc stesso ad applicare questa regola. Per consentire una modifica, esporta REDIACC_ALLOW_GRAND_REPO (nomi dei repository, o *) oppure, per le operazioni sui cluster, REDIACC_ALLOW_CLUSTER_OPS (nomi dei cluster, o *) nel terminale prima dell'avvio dell'agente; una variabile impostata a sessione in corso non conta."
           },
           "approval": {
             "heading": "La produzione aspetta la tua approvazione",
@@ -1791,7 +1791,7 @@
           },
           "scopedAccess": {
             "heading": "Un accesso che delimiti e disattivi tu",
-            "body": "Un agente remoto riceve una configurazione, in sola lettura se vuoi, un elenco di strumenti, una scadenza (7 giorni di default) e 60 chiamate al minuto. Revochi un agente o tutti, e il server lo fa rispettare."
+            "body": "Un agente remoto riceve una configurazione, in sola lettura se vuoi, un elenco di strumenti, una scadenza (7 giorni di default, al massimo 30 giorni) e 60 chiamate al minuto. Revochi un agente o tutti, e il server lo fa rispettare."
           },
           "checkpoint": {
             "heading": "Un checkpoint prima, una via di ritorno dopo",
@@ -1848,7 +1848,7 @@
           "items": [
             {
               "question": "L'agente può modificare la produzione senza di me?",
-              "answer": "Non tramite Rediacc, per impostazione predefinita. Un comando che modifica un originale viene rifiutato a un agente, a meno che tu non abbia consentito quel repository prima dell'avvio dell'agente (per un agente remoto, nel suo accesso), e nella chat del portale ogni modifica alla produzione aspetta la tua passkey. Una modifica distruttiva ti chiede comunque conferma."
+              "answer": "Non tramite Rediacc, per impostazione predefinita. Una modifica a un originale viene rifiutata a un agente, a meno che la policy della tua organizzazione non la consenta e tu non abbia dato il consenso prima dell'avvio dell'agente: per un agente sulla tua macchina, esporta REDIACC_ALLOW_GRAND_REPO (nomi dei repository, o *) oppure, per le operazioni sui cluster, REDIACC_ALLOW_CLUSTER_OPS (nomi dei cluster, o *) nel terminale, poi avvia l'agente, perché una variabile impostata a sessione in corso non conta. Per un agente remoto il consenso fa parte del suo accesso. Nella chat del portale ogni modifica alla produzione aspetta la tua passkey, e una modifica distruttiva ti chiede comunque conferma."
             },
             {
               "question": "Può leggere i miei segreti?",
@@ -12174,6 +12174,25 @@
           {
             "tone": "muted",
             "text": "Un cluster: macchine che lavorano come una sola"
+          }
+        ]
+      },
+      "agentAccessGrant": {
+        "alt": "Le macchine di due agenti e l'accesso che usano: il suo elenco di strumenti con quelli consentiti spuntati, una durata di 7 giorni di default su un asse che finisce a 30 giorni e l'unica configurazione che raggiunge; l'accesso del secondo agente è revocato, quindi la sua chiamata viene rifiutata.",
+        "legend": [
+          {
+            "tone": "done",
+            "mark": "tick",
+            "text": "Gli strumenti che elenchi, in sola lettura se vuoi"
+          },
+          {
+            "tone": "muted",
+            "text": "Scadenza: 7 giorni di default, al massimo 30"
+          },
+          {
+            "tone": "failed",
+            "mark": "stop",
+            "text": "Revoca un agente o tutti: chiamata successiva rifiutata"
           }
         ]
       }

@@ -1775,7 +1775,7 @@
           },
           "copyFirst": {
             "heading": "Er arbeitet zuerst an einer Kopie",
-            "body": "Originale sind für einen Agenten schreibgeschützt: Ein Befehl, der eines ändert, wird abgelehnt, sofern eine Person es nicht vor dem Start des Agenten erlaubt hat. Also forkt der Agent eine Kopie und arbeitet dort. Für einen Agenten auf Ihrem eigenen Rechner setzt rdc diese Regel selbst durch."
+            "body": "Originale sind für einen Agenten schreibgeschützt, also forkt er eine Kopie und arbeitet dort, und für einen Agenten auf Ihrem eigenen Rechner setzt rdc diese Regel selbst durch. Um eine Änderung zu erlauben, exportieren Sie REDIACC_ALLOW_GRAND_REPO (Repository-Namen oder *) oder, für Cluster-Operationen, REDIACC_ALLOW_CLUSTER_OPS (Cluster-Namen oder *) im Terminal, bevor der Agent startet; eine während der Sitzung gesetzte Variable zählt nicht."
           },
           "approval": {
             "heading": "Die Produktion wartet auf Ihre Freigabe",
@@ -1787,7 +1787,7 @@
           },
           "scopedAccess": {
             "heading": "Zugang, den Sie eingrenzen und abschalten",
-            "body": "Ein entfernter Agent erhält eine Konfiguration, auf Wunsch nur lesend, eine Liste von Tools, ein Ablaufdatum (standardmäßig 7 Tage) und 60 Aufrufe pro Minute. Sie widerrufen einen Agenten oder alle, und der Server setzt das durch."
+            "body": "Ein entfernter Agent erhält eine Konfiguration, auf Wunsch nur lesend, eine Liste von Tools, ein Ablaufdatum (standardmäßig 7 Tage, höchstens 30 Tage) und 60 Aufrufe pro Minute. Sie widerrufen einen Agenten oder alle, und der Server setzt das durch."
           },
           "checkpoint": {
             "heading": "Ein Checkpoint davor, ein Weg zurück danach",
@@ -1844,7 +1844,7 @@
           "items": [
             {
               "question": "Kann der Agent die Produktion ohne mich ändern?",
-              "answer": "Über Rediacc standardmäßig nicht. Ein Befehl, der ein Original ändert, wird einem Agenten verweigert, sofern Sie dieses Repository nicht vor dem Start des Agenten erlaubt haben (bei einem entfernten Agenten in seinem Zugang), und im Portal-Chat wartet jede Änderung an der Produktion auf Ihren Passkey. Eine zerstörerische Änderung fragt trotzdem nach Ihrer Bestätigung."
+              "answer": "Über Rediacc standardmäßig nicht. Eine Änderung an einem Original wird einem Agenten verweigert, sofern die Richtlinie Ihrer Organisation sie nicht erlaubt und Sie nicht vor dem Start des Agenten ausdrücklich zugestimmt haben: Für einen Agenten auf Ihrem Rechner exportieren Sie REDIACC_ALLOW_GRAND_REPO (Repository-Namen oder *) oder, für Cluster-Operationen, REDIACC_ALLOW_CLUSTER_OPS (Cluster-Namen oder *) im Terminal und starten dann den Agenten, denn eine während der Sitzung gesetzte Variable zählt nicht. Bei einem entfernten Agenten ist die Zustimmung Teil seines Zugangs. Im Portal-Chat wartet jede Änderung an der Produktion auf Ihren Passkey, und eine zerstörerische Änderung fragt trotzdem nach Ihrer Bestätigung."
             },
             {
               "question": "Kann er meine Secrets lesen?",
@@ -12155,6 +12155,25 @@
           {
             "tone": "muted",
             "text": "Ein Cluster: Maschinen, die als eine arbeiten"
+          }
+        ]
+      },
+      "agentAccessGrant": {
+        "alt": "Die Rechner zweier Agenten und der Zugang, den sie nutzen: die Tool-Liste mit abgehakten erlaubten Tools, eine Laufzeit von standardmäßig 7 Tagen auf einer Achse, die bei 30 Tagen endet, und die eine Konfiguration, die der Agent erreicht; der Zugang des zweiten Agenten ist widerrufen, daher wird sein Aufruf abgelehnt.",
+        "legend": [
+          {
+            "tone": "done",
+            "mark": "tick",
+            "text": "Die Tools, die Sie auflisten, auf Wunsch nur lesend"
+          },
+          {
+            "tone": "muted",
+            "text": "Ablauf: standardmäßig 7 Tage, höchstens 30"
+          },
+          {
+            "tone": "failed",
+            "mark": "stop",
+            "text": "Einen Agenten oder alle widerrufen: nächster Aufruf abgelehnt"
           }
         ]
       }

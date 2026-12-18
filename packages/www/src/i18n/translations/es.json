@@ -1775,7 +1775,7 @@
           },
           "copyFirst": {
             "heading": "Primero trabaja en una copia",
-            "body": "Los originales son de solo lectura para un agente: un comando que cambia uno se rechaza salvo que una persona lo haya permitido antes de que el agente empezara, así que el agente hace un fork de una copia y trabaja allí. Para un agente en tu propia máquina, rdc aplica esta regla por sí mismo."
+            "body": "Los originales son de solo lectura para un agente, así que hace un fork de una copia y trabaja allí, y para un agente en tu propia máquina rdc aplica esta regla por sí mismo. Para permitir un cambio, exporta REDIACC_ALLOW_GRAND_REPO (nombres de repositorio, o *) o, para operaciones de clúster, REDIACC_ALLOW_CLUSTER_OPS (nombres de clúster, o *) en el terminal antes de que el agente empiece; una variable definida a mitad de sesión no cuenta."
           },
           "approval": {
             "heading": "Producción espera tu aprobación",
@@ -1787,7 +1787,7 @@
           },
           "scopedAccess": {
             "heading": "Acceso que tú acotas y desactivas",
-            "body": "Un agente remoto recibe una configuración, de solo lectura si lo eliges, una lista de herramientas, una caducidad (7 días por defecto) y 60 llamadas por minuto. Revocas un agente o todos, y el servidor lo hace cumplir."
+            "body": "Un agente remoto recibe una configuración, de solo lectura si lo eliges, una lista de herramientas, una caducidad (7 días por defecto, 30 días como máximo) y 60 llamadas por minuto. Revocas un agente o todos, y el servidor lo hace cumplir."
           },
           "checkpoint": {
             "heading": "Un punto de control antes, un camino de vuelta después",
@@ -1844,7 +1844,7 @@
           "items": [
             {
               "question": "¿Puede el agente cambiar producción sin mí?",
-              "answer": "No a través de Rediacc, por defecto. Un comando que cambia un original se le deniega a un agente salvo que hayas permitido ese repositorio antes de que el agente empezara (para un agente remoto, en su acceso), y en el chat del portal cada cambio en producción espera tu passkey. Un cambio destructivo sigue pidiéndote confirmación."
+              "answer": "No a través de Rediacc, por defecto. Un cambio en un original se le deniega a un agente salvo que la política de tu organización lo permita y tú lo hayas autorizado expresamente antes de que el agente empezara: para un agente en tu máquina, exporta REDIACC_ALLOW_GRAND_REPO (nombres de repositorio, o *) o, para operaciones de clúster, REDIACC_ALLOW_CLUSTER_OPS (nombres de clúster, o *) en el terminal y luego inicia el agente, ya que una variable definida a mitad de sesión no cuenta. Para un agente remoto, esa autorización forma parte de su acceso. En el chat del portal cada cambio en producción espera tu passkey, y un cambio destructivo sigue pidiéndote confirmación."
             },
             {
               "question": "¿Puede leer mis secretos?",
@@ -12151,6 +12151,25 @@
           {
             "tone": "muted",
             "text": "Un clúster: máquinas que funcionan como una"
+          }
+        ]
+      },
+      "agentAccessGrant": {
+        "alt": "Las máquinas de dos agentes y el acceso que usan: su lista de herramientas con las permitidas marcadas, una vigencia de 7 días por defecto en un eje que termina en 30 días y la única configuración a la que llega; el acceso del segundo agente está revocado, así que su llamada se rechaza.",
+        "legend": [
+          {
+            "tone": "done",
+            "mark": "tick",
+            "text": "Las herramientas que indicas, de solo lectura si lo eliges"
+          },
+          {
+            "tone": "muted",
+            "text": "Caducidad: 7 días por defecto, 30 como máximo"
+          },
+          {
+            "tone": "failed",
+            "mark": "stop",
+            "text": "Revoca un agente o todos: la siguiente llamada se rechaza"
           }
         ]
       }
