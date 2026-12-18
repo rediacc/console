@@ -40,6 +40,191 @@
       "sha": "6bc1dc17807861c737cb0688a6357ae450a1b14e",
       "epic": "79b7e92e",
       "reason": "its PR-TASK trailer names 58a674f6, the release worklist item, not an epic; the commit belongs to the ci:quick repair batch of epic 79b7e92e and history is never rewritten"
+    },
+    {
+      "sha": "c5dee04ce886ac3a842c2bece0cee319ef04bfd6",
+      "epic": "a43284ad",
+      "reason": "landing tool follow-up commit (chore(land): regenerate agent/plans/QUEUE.md after the landi) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "9af08bffb6ffc949a3f8101b1d3d44a56d4c9401",
+      "epic": "a43284ad",
+      "reason": "landing tool follow-up commit (chore(land): regenerate .ci/config/plan-boxes.json, agent/IN) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "322f18f0a0e799afeb4fc26fe803e26fcb18c764",
+      "epic": "a43284ad",
+      "reason": "landing tool follow-up commit (chore(land): regenerate agent/plans/QUEUE.md after the landi) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "9b9961b83fff0ae70e0bfb633d3400b9f0bc665e",
+      "epic": "a43284ad",
+      "reason": "landing tool follow-up commit (chore(land): regenerate .ci/config/plan-boxes.json, agent/IN) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "dc7fe82f4be67f8807f40fbda1aa46dc71704b73",
+      "epic": "a43284ad",
+      "reason": "landing tool follow-up commit (chore(land): regenerate docs/ci-overhaul/07-port-brief.md, s) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "93f24984d17e266282863c49f463e7b9bea10fcf",
+      "epic": "a43284ad",
+      "reason": "landing tool follow-up commit (chore(land): regenerate docs/ci-overhaul/07-port-brief.md, s) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "39836d8f6dee646419d4a85eae0a112bc9522189",
+      "epic": "a43284ad",
+      "reason": "landing tool follow-up commit (chore(land): regenerate scripts/data/doc-registry.md after t) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "fe91753af504aabf27526e39dd057921cfa1d33a",
+      "epic": "a43284ad",
+      "reason": "landing tool follow-up commit (chore(land): regenerate docs/ci-overhaul/07-port-brief.md, s) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "659f4768516f02a0c5552fcd51d84bb73d902b97",
+      "epic": "a43284ad",
+      "reason": "landing tool follow-up commit (chore(land): place new tests on their shards after lease bat) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "0b6d78d2e9f3a4e6907e5889f324a0ede89ef1f8",
+      "epic": "a43284ad",
+      "reason": "landing tool follow-up commit (chore(land): regenerate docs/ci-overhaul/07-port-brief.md, s) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "c13c720013ee79c19d81fa5edb2a73a08e552e65",
+      "epic": "a43284ad",
+      "reason": "landing tool follow-up commit (chore(land): regenerate docs/ci-overhaul/07-port-brief.md, s) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "0a9f346cec1c68866a3ed43d40be70cce38bab0d",
+      "epic": "a43284ad",
+      "reason": "landing tool follow-up commit (chore(land): regenerate docs/ci-overhaul/07-port-brief.md, s) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "607870b027221d416a74129474c2e0fe4f286ccc",
+      "epic": "a43284ad",
+      "reason": "landing tool follow-up commit (chore(land): place new tests on their shards after lease bat) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "319994fe0a2ac3da85d383250ce772a1fbd675b3",
+      "epic": "a43284ad",
+      "reason": "landing tool follow-up commit (chore(land): regenerate docs/agent-reference/ci-gates.md aft) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "a20a28dad9d45fc5a66a4be098acb4c9ae18be11",
+      "epic": "a43284ad",
+      "reason": "landing tool follow-up commit (chore(land): regenerate docs/ci-overhaul/07-port-brief.md, s) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "87a65ec11a4ccd7fcf9ae464a85aa1cfeaee4317",
+      "epic": "29d3123a",
+      "reason": "landing tool follow-up commit (chore(land): regenerate docs/ci-overhaul/07-port-brief.md, s) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "865271248b41bc4a6d1e0017ce55a68fc59f35bd",
+      "epic": "29d3123a",
+      "reason": "landing tool follow-up commit (chore(land): regenerate scripts/data/doc-registry.md after t) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "ebc9808c4cf83a4082a52acd036076d1cfcd08e4",
+      "epic": "29d3123a",
+      "reason": "landing tool follow-up commit (chore(land): regenerate agent/plans/QUEUE.md after the landi) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "e8ba39d6b4f863bebec4264759433380752b781e",
+      "epic": "29d3123a",
+      "reason": "landing tool follow-up commit (chore(land): regenerate docs/ci-overhaul/07-port-brief.md, s) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "3614b73f2900ed8c3bd7ce9d07fee3fcff1960e7",
+      "epic": "29d3123a",
+      "reason": "landing tool follow-up commit (chore(land): regenerate docs/ci-overhaul/07-port-brief.md, s) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "d0a3e59d43911043b58b76564e54e17cb4a0a77d",
+      "epic": "29d3123a",
+      "reason": "landing tool follow-up commit (chore(land): regenerate scripts/data/doc-registry.md after t) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "903524fd1a427a5217a2fee266a3c0a86c1e8e20",
+      "epic": "29d3123a",
+      "reason": "landing tool follow-up commit (chore(land): regenerate docs/ci-overhaul/07-port-brief.md, s) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "a2db6c4c5674333d996b8739624eb1b93443dfe3",
+      "epic": "29d3123a",
+      "reason": "landing tool follow-up commit (chore(land): regenerate scripts/data/doc-registry.md after t) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "395c47ee1507e51a0b1cd74b0d65b219912654e0",
+      "epic": "29d3123a",
+      "reason": "landing tool follow-up commit (chore(land): regenerate scripts/data/doc-registry.md after t) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "c20fbfb998397068335c49c5a295e9ba72377268",
+      "epic": "29d3123a",
+      "reason": "landing tool follow-up commit (chore(land): regenerate docs/ci-overhaul/07-port-brief.md, s) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "4f0b3239980e2c89b3726b6eeef532705727e0c5",
+      "epic": "29d3123a",
+      "reason": "landing tool follow-up commit (chore(land): regenerate docs/ci-overhaul/07-port-brief.md, s) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "78612631e59823d8ef5fcf742250c29108dcb953",
+      "epic": "79b7e92e",
+      "reason": "landing tool follow-up commit (chore(land): regenerate docs/ci-overhaul/07-port-brief.md, s) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "9b98f61fec7235af49671779f1cf3b2867e264e7",
+      "epic": "79b7e92e",
+      "reason": "landing tool follow-up commit (chore(land): regenerate docs/ci-overhaul/07-port-brief.md, s) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "e770b5934d8013b0b10af1ab05e3b7bd55fa2be5",
+      "epic": "29d3123a",
+      "reason": "landing tool follow-up commit (chore(land): regenerate scripts/data/doc-registry.md after t) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "ae89b68d3f116f778d4f340a7a25672acdd67d92",
+      "epic": "29d3123a",
+      "reason": "landing tool follow-up commit (chore(land): regenerate scripts/data/doc-registry.md after t) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "cf615067c94eeda3fb786c064270dfdfe5c2206e",
+      "epic": "29d3123a",
+      "reason": "landing tool follow-up commit (chore(land): regenerate agent/plans/QUEUE.md after the landi) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "d33d68aa2e599ef5864de334a6a3aa83c2937f61",
+      "epic": "29d3123a",
+      "reason": "landing tool follow-up commit (chore(land): regenerate agent/plans/QUEUE.md after the landi) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "abbd103c610e6b925a68cc0cd196875c396b5f00",
+      "epic": "29d3123a",
+      "reason": "landing tool follow-up commit (chore(land): place new tests on their shards after lease bat) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "0e5f6c95ac5eea23788142067361efe8fa2b0bcf",
+      "epic": "79b7e92e",
+      "reason": "landing tool follow-up commit (tmp-capacity: ok, /home/developer/.cache/tmp: 4,347,590 of 6) written without a PR-TASK trailer before 8a75881435; attributed to the epic of the landing it followed"
+    },
+    {
+      "sha": "cf16d7f5ba258b57145a92894a53a51a448ad3e5",
+      "epic": "a43284ad",
+      "reason": "its PR-TASK trailer names 7aa9c2ed, a worklist item and not an epic; attributed to the epic of the work it sits in, history is never rewritten"
+    },
+    {
+      "sha": "c80936c358a89d9c76f1bbfcfa53ab8041c93fc3",
+      "epic": "a43284ad",
+      "reason": "its PR-TASK trailer names 7aa9c2ed, a worklist item and not an epic; attributed to the epic of the work it sits in, history is never rewritten"
+    },
+    {
+      "sha": "61c2e10e04920a88228575d9828330bb4cd50eb6",
+      "epic": "a43284ad",
+      "reason": "its PR-TASK trailer names 7aa9c2ed, a worklist item and not an epic; attributed to the epic of the work it sits in, history is never rewritten"
     }
   ]
 }
