@@ -425,8 +425,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 30 of 208.
-- Boxes done: 2649 of 3470 (76%).
-- Boxes open: 821.
+- Boxes done: 2655 of 3470 (76%).
+- Boxes open: 815.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -519,15 +519,15 @@ Promoted, from the plan files:
 | 87 | PLAN-native-host-rdc-feedback.md | 8/9 | 1 open |
 | 88 | PLAN-host-temp-disposal.md | 16/19 | 3 open |
 | 89 | PLAN-cf-token-hardening.md | 3/8 | 5 open |
-| 90 | PLAN-nightly-green.md | 12/15 | 3 open |
+| 90 | PLAN-nightly-green.md | 13/15 | 2 open |
 | 91 | PLAN-backup-schedule-origin-guard.md | 3/4 | 1 open |
 | 92 | PLAN-release-credits-compliance.md | 8/10 | 2 open |
 | 93 | PLAN-reggate-debt-collection.md | 9/11 | 2 open |
 | 94 | PLAN-retire-nightlies-and-mentions.md | 10/16 | 6 open |
 | 95 | PLAN-renet-i18n-baseline-drain.md | 16/16 | done |
-| 96 | PLAN-datastore-migrate-correctness.md | 11/13 | 2 open |
+| 96 | PLAN-datastore-migrate-correctness.md | 12/13 | 1 open |
 | 97 | PLAN-backup-toc-exact-opt-in.md | 4/10 | 6 open |
-| 98 | PLAN-vscode-browser-exposure.md | 7/10 | 3 open |
+| 98 | PLAN-vscode-browser-exposure.md | 8/10 | 2 open |
 | 99 | PLAN-release-notes.md | 10/13 | 3 open |
 | 100 | PLAN-pr-path-ephemeral-credentials.md | 9/13 | 4 open |
 | 101 | PLAN-plan-verbs.md | 3/3 | done |
@@ -580,7 +580,7 @@ Promoted, from the plan files:
 | 148 | PLAN-www-funnel-truthfulness.md | 11/12 | 1 open |
 | 149 | PLAN-partner-sales-track.md | 13/13 | done |
 | 150 | PLAN-cncf-conformance.md | 2/5 | 3 open |
-| 151 | PLAN-family-loop-migrate.md | 6/10 | 4 open |
+| 151 | PLAN-family-loop-migrate.md | 9/10 | 1 open |
 | 152 | PLAN-zot-manifest-list-commit.md | 5/9 | 4 open |
 | 153 | PLAN-first-release-checks.md | 4/30 | 26 open |
 | 154 | PLAN-funnel-metrics.md | 7/9 | 2 open |
