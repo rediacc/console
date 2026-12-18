@@ -55,10 +55,13 @@ It builds on the chunk-store plan's Stage-2 TOC writer (sealSnapshotTOC, Listing
 
 ## Boxes
 
-- [ ] X1: spike on each E2E worker OS: cryptsetup version; link at open; reopen a reflink from a `logon` key; `keyctl read` refused; link without remount -- acceptance: a table appended here and a go/no-go; a `logon` no-go stops the plan for an operator ruling
+- [x] X1: spike on each E2E worker OS: cryptsetup version; link at open; reopen a reflink from a `logon` key; `keyctl read` refused; link without remount -- acceptance: a table appended here and a go/no-go; a `logon` no-go stops the plan for an operator ruling
+    (ticked) 2026-12-18T13:46:40Z by d778be9d: agent/plans/PLAN-backup-toc-exact-opt-in.md:77 holds the per-OS table for ubuntu-24.04, debian-13, fedora-43, oracle-10 and opensuse-16.0, all go; the dmsetup crypt-table reopen rc=0 and listing equal on each, wrong key refused (mount rc=32); the cryptsetup logon reopen no-go was settled by operator ruling ASKED:2026-12-18T13:28Z; log .ci/cache/drills/vm/1a4a6747-dmsetup.log
 - [ ] X2: rdc `repo exact-browse enable|disable|status` with the trade-off prompt, `--yes`, the cluster refusal, access tiers, CLI i18n and regenerated contracts -- acceptance: cli vitest checks dispatch and params per verb, the cluster refusal and the non-TTY refusal; contract and i18n parity gates pass
 - [ ] X3: renet keyring helpers, `LinkVolumeKey`, unlink on Close, the marker store, `renet repository exact-browse`, the FunctionDefs, the refusal below 2.7 -- acceptance: go tests check the flag only with a marker at >= 2.7, enable on an old cryptsetup leaves no marker, disable removes the marker, unlinks, and exits non-zero when the key survives; `GOOS=darwin go build ./cmd/renet/` rc 0
+    (corrected 2026-12-18, operator ruling ASKED:2026-12-18T13:28Z, X1 spike) Link the key with `--link-vk-to-keyring @u::%logon:rediacc:vk:<guid>` and unlink it explicitly on Close (cryptsetup close leaves it). The kernel finds the key only through the caller's session keyring, so the reopen runs on a locked OS thread that joins a fresh anonymous session keyring (KEYCTL_JOIN_SESSION_KEYRING) and links `@u` into it; never link `@u` into an inherited session, and do not depend on the keyctl binary, which three fleet images lack.
 - [ ] X4: TOC predicate and the keyring branch in `OpenImageReadOnly` -- acceptance: ON (marker and key) gives ListingSourceStaged with no live capture; OFF (no marker, even with a stray key) gives ListingSourceLiveMount as in fb9cf01; existing TOC and ColdBarrier tests pass with `-race`
+    (corrected 2026-12-18, operator ruling ASKED:2026-12-18T13:28Z, X1 spike) The reopen is `losetup --read-only` on the reflink plus `dmsetup create --readonly` with a crypt table built from `cryptsetup luksDump --dump-json-metadata` (cipher, offset, iv_tweak, sector size, key size; key field `:<key_size>:logon:rediacc:vk:<guid>`; opts `0` for 512-byte or `1 sector_size:4096`; no allow_discards), torn down by `dmsetup remove` and `losetup -d`. `cryptsetup open --volume-key-keyring` refuses logon keys by design and is not used. A mount failure on this branch falls back to the live-mount listing, and X8 adds a wrong-key case.
 - [ ] X5: reconciler sweep removes `rediacc:vk:*` keys with no mapper or no marker -- acceptance: unit test: an orphan and a marker-less key are unlinked, a live opted-in key is kept
 - [x] X6: replayed staged listing (fixes Finding 3, autostart included; can land first) -- acceptance: root test tier: a journal-only change is missing from the `noload` listing and present in the replayed one; the staged file's sha256 is unchanged
     (ticked) 2026-11-27T07:17:50Z by d778be9d: renet 79161a72 via 6acf921fc0; sudo go test ./pkg/repodiff/... ./cmd/renet -run Toc rc 0 (root test PASS), replay disabled rc 1; golangci-lint rc 0
@@ -70,6 +73,21 @@ It builds on the chunk-store plan's Stage-2 TOC writer (sealSnapshotTOC, Listing
 - [x] LP-hostinger [live] Fresh hostinger receipt through --config eu-bench (PLAN-tested-on-bench ruling 3), after a VERIFIED npm run vm:check -- --changed on the same tree; ASK the operator first, because provisioning a branch renet restarts the router and daemons.
   - Accept: `live-proof hostinger renet-live`
     (ticked) 2026-11-11T06:35:07Z by d778be9d: live-proof lp-004c72a1edfc hostinger renet-live rc=0 v=renet@sha256:4d1c0da322ddbdc4fce38739cc289d54468efcc333fbb4bc13e85cfc9377be13
+
+
+## X1 spike result (2026-12-18)
+
+Operator ruling ASKED:2026-12-18T13:28Z chose the kernel route after a Fable consult; option (A)'s `cryptsetup open --volume-key-keyring` reopen is a no-go by design (cryptsetup needs a user-space-readable key to verify the digest), so the reopen moves to a device-mapper crypt table that names the `logon` key directly. Logs: `.ci/cache/drills/vm/1a4a6747.log`, `.ci/cache/drills/vm/1a4a6747-dmsetup.log`.
+
+| OS | kernel | cryptsetup | reopen via dmsetup, listing equal | wrong or absent key refused | key found from a fresh sudo shell and a systemd unit |
+|---|---|---|---|---|---|
+| ubuntu-24.04 | 6.8.0-139 | 2.7.0 | go | go | go with a joined session keyring linking @u |
+| debian-13 | 6.12.122 | 2.7.5 | go | go | go with a joined session keyring linking @u |
+| fedora-43 | 6.17.1 | 2.8.7 | go | go | go with a joined session keyring linking @u |
+| oracle-10 | 6.12.0 UEK | 2.8.6 | go | go | go with a joined session keyring linking @u |
+| opensuse-16.0 | 6.12.0 | 2.8.4 | go | go | go with a joined session keyring linking @u |
+
+Go: every point passes on the five fleet images; `keyctl read` and `keyctl pipe` stay refused on all of them. Linking without a remount was proven on Ubuntu only.
 
 ## Rollback
 

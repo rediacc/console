@@ -489,7 +489,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-backup-restore-path.md` | executing | 206 | 0 | 10 | 36702 |
 | `agent/plans/PLAN-backup-restore-target-license.md` | compacted | 56 | 0 | 0 | 5560 |
 | `agent/plans/PLAN-backup-schedule-origin-guard.md` | proposed | 47 | 1 | 3 | 7057 |
-| `agent/plans/PLAN-backup-toc-exact-opt-in.md` | proposed | 77 | 7 | 3 | 12893 |
+| `agent/plans/PLAN-backup-toc-exact-opt-in.md` | proposed | 95 | 6 | 4 | 15719 |
 | `agent/plans/PLAN-box-lease-binding.md` | approved | 131 | 3 | 8 | 31318 |
 | `agent/plans/PLAN-bump-k3s-upstream-1-36-4.md` | compacted | 35 | 0 | 0 | 2420 |
 | `agent/plans/PLAN-canary-on-clusters.md` | proposed | 73 | 4 | 6 | 16985 |
