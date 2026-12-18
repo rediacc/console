@@ -1,25 +1,24 @@
-## SESSION d778be9d 2026-12-17T23:03:00Z
+## SESSION d778be9d 2026-12-18T00:28:03Z
 
-2026-12-17 ~22:30Z. Branch 1121-1, main checkout, PR #607. Operator away; effort on since 21:00Z.
+2026-12-18 ~00:30Z. Branch 1121-1, main checkout, PR #607. Operator away; effort on.
 
 ## Overnight
-- Committed: dc74da6f33 (bench proof honours the recorded standing signer-stop ruling), 7ead0d593b (its docstring).
-- Queued: 2419 renet merge fixes, 2420 approval phone delivery, 2421 split config key fix, 2422 land queue findings, 2423 reap refuses a D1 a company still uses, 2424 review fixes, 2425-2431 refreshed leases.
-- Parked: #f24e79b8 split-key tap scope, DEFAULT Fable option (c) built by #9ff2a369.
+- Landed: d778be9d-1762 (cc67cf1553), d778be9d-1758 account build fix (09dd797ea4, 59259a3c39). Ticked approval-tap AP5 (93e9cdd9af). Committed dc74da6f33 and 7ead0d593b (bench proof honours the standing signer-stop ruling).
+- Decided under the away rule: split-key tap scope = Fable option (c) (f24e79b8 ticked); built in lease agent-af9770b16488d2d47 (entry 2444).
+- Found: production account DBs at migration 0122, tree at 0221; 0218 (pin-table drop) deadlocks the production release (#55dfdeff). Fix brief ready; blocked because the held side-session lease d778be9d-1566 also changes drizzle/meta/_journal.json.
 
 ## Next action
-1. Land d778be9d-1762 (direct landing running, log .ci/cache/pause/d778be9d/land-1762.log), then land d778be9d-1758 directly; bench and vm holds #250fd0f9 #ac8f1d72 release on it.
-2. Push backlog #8a2c666b: after the batch settles, one ci:quick, route reds, push the draft PR branch.
-3. After landings mark reviews: e6a46e4b.1, 23fb237d.2, 67b1839d.1, 90879dd1.1, 17cffe56.1, 2d8ff733.1-.2, 2dce1991.1-.6, df3b9c84.1-.3 with the landed shas.
-4. 9cfa34e9.1-.4: fresh writer, Works-In-Lease agent-a16795fe912a4c49c, after 1758.
-5. a2b0b46a guard misfire: send to writer ac45ae3d9fe34e936 after it reports.
-6. Bench: rerun the proof cycle and the ring resume.
+1. Batch ci:quick stopped at preflight on check:ci-go-deps and check:ci-embed-asset-freshness; writer aff29fcfb4639ed53 bumps them (#4d169235); then rerun `npm run ci:quick`, route reds, push the draft PR branch (#8a2c666b).
+2. Watch the land queue; after landings mark reviews (e6a46e4b.1, 23fb237d.2, 67b1839d.1, 90879dd1.1, 17cffe56.1, 2d8ff733.1-.2, 2dce1991.1-.6, df3b9c84.1-.3, 021f1403.1-.2, 92c45c03.1-.3, da3ef980.1, c6385092.1-.2, 7d032019.1-.2, aa4725d5.2, 59259a3c.1) with landed shas.
+3. Bench acme: redeploy via `enterprise add` resume after entry 2441 lands (company deploys record build:<sha>), then rerun the bench proof with --protected-stop-asked ASKED:2026-12-16T08:40Z (#dfead9a8).
+4. Split-key follow-ups for a fresh writer (#9ff2a369).
+5. Land-tool defect: land check ran on a stale shared dist (#3e725ccf).
 
 ## Owed ticks
-`worklist.py --box-audit d778be9d --live-owed` (about 45).
+`worklist.py --box-audit d778be9d --live-owed`.
 
 ## Big pieces
-- Writers: a9f71355cd8fc20a8 (unblock gatherer gaps #a6daf6bd). Queued entries 2419-2437.
-- Load 21-34: no new writers until it drops.
-- Chain 2310 then 2341 then requeue agent-a1cb3ed74eee7f08c.
-- Cyber session: tmux 1:cyber, lease d778be9d-1566.
+- Production release deadlock (#55dfdeff), waits on side-session lease 1566 (item b5a9f224).
+- Push backlog (#8a2c666b): nothing pushed for ~450 h.
+- Lane budget needs an 8th pytest leg (#69cc0dcb), also waits on lease 1566.
+- Cyber side session: tmux 1:cyber, lease d778be9d-1566 (never touch).
