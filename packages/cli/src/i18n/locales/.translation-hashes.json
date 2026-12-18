@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3701,
-    "sourceCommit": "7eb54eaf98887c49090b79d125f2d9e83ceeaed2"
+    "keyCount": 3702,
+    "sourceCommit": "eed7a99eb316aaea1d76a17e9b9a82ff7a1ce07d"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -53,6 +53,7 @@
     "commands.auth.login.noSession": "9b039503",
     "commands.auth.login.noSubscription": "8fee29e2",
     "commands.auth.login.openBrowser": "06885e18",
+    "commands.auth.login.optionOrg": "6b5f02f8",
     "commands.auth.login.optionPasswordStdin": "fb476428",
     "commands.auth.login.optionTokenEnv": "b9161dce",
     "commands.auth.login.orgChosen": "f1fcadaf",
