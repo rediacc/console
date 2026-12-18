@@ -39,6 +39,14 @@
  * statement removed) fails until `--write-baseline` drains it, and
  * `--write-baseline` refuses to ADD an entry.
  *
+ * THE HELD FOLDER. `private/account/drizzle-held/` (migration_guard.held_dir)
+ * holds a destructive migration whose box is still open, with no journal entry.
+ * It is judged by the same header rules, so a header that does not parse never
+ * hides there, and a held file with no destructive statement is refused: it has
+ * nothing to hold and belongs in `drizzle/`. A held file is never baselined (the
+ * baseline covers only the pre-grammar applied set). The folder may be absent;
+ * the count of held files is printed either way.
+ *
  * TWO PARSERS, ONE GRAMMAR. The release step parses headers in Python; every run
  * asks it (`python3 -m rediacc_ci.deploy.migration_guard scan --headers-only`)
  * for its reading of the same files and fails when the two disagree. Box
@@ -64,6 +72,8 @@ import { shrinkOnlyRefusal } from '../lib/gate-shapes.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const DIR = 'private/account/drizzle';
+// Destructive migrations wait here until their box closes (migration_guard.HELD_SUFFIX).
+const HELD_DIR = `${DIR}-held`;
 const BASELINE = '.ci/config/destructive-migrations-baseline.json';
 // 188 migrations on 2026-12-03; a floor well under that catches a moved or emptied directory.
 const MIN_FILES = 150;
@@ -273,6 +283,32 @@ export function drainBaseline(v: BaselineVerdict, baseline: BaselineEntry[]): Ba
   return next;
 }
 
+/**
+ * The refusals for one file in the held folder: a header that does not parse, a
+ * file with no destructive statement (nothing to hold), and a destructive file
+ * with no header (the guard cannot name its box).
+ */
+export function judgeHeld(label: string, text: string): string[] {
+  const out: string[] = [];
+  const header = parseHeader(text);
+  for (const m of header.malformed) out.push(`${label}: ${m}`);
+  const found = destructiveFindings(text);
+  if (found.length === 0) {
+    out.push(
+      `${label}: holds no destructive statement, so there is nothing to hold; move it into ${DIR}/ under the next free number with a journal entry`
+    );
+  } else if (
+    header.malformed.length === 0 &&
+    header.requires.length === 0 &&
+    header.destructiveOk === null
+  ) {
+    out.push(
+      `${label}:${found[0]?.line ?? 1}  ${found[0]?.kind ?? 'statement'} with no header; add \`-- requires: PLAN-<slug>.md#<sig8>\` naming the box it waits on. Do not add it to the baseline.`
+    );
+  }
+  return out;
+}
+
 export interface PyRequires {
   plan: string;
   selector: string;
@@ -371,7 +407,11 @@ function selftest(): void {
 
   // Baseline, both directions, and the composition trap.
   const f = destructiveFindings(del)[0] as Finding;
-  const u: Unheaded = { id: findingId('0001_a.sql', f), file: '0001_a.sql', finding: f };
+  const u: Unheaded = {
+    id: findingId('0001_a.sql', f),
+    file: '0001_a.sql',
+    finding: f,
+  };
   const entry: BaselineEntry = {
     id: u.id,
     migration: u.file,
@@ -427,6 +467,28 @@ function selftest(): void {
   if (headerDrift('a.sql', ok, undefined).length !== 1)
     fail('a file the Python reader skipped was not reported');
   pass('the TypeScript/Python header cross-check fires on disagreement and only then');
+
+  // The held folder, both directions.
+  const goodHeld = '-- requires: PLAN-x.md#abcdef12\n' + del;
+  if (judgeHeld('h/0218_a.sql', goodHeld).length !== 0)
+    fail('CONTROL: a held file with a good header was refused');
+  if (judgeHeld('h/0218_a.sql', '-- destructive-ok: drops the retired x table\n' + del).length)
+    fail('CONTROL: a held file with a destructive-ok header was refused');
+  pass('CONTROL: a held destructive file with a good header passes');
+  if (judgeHeld('h/0218_a.sql', '-- requires: not-a-plan\n' + del).length !== 1)
+    fail('a held file with a malformed requires header was not refused');
+  if (judgeHeld('h/0218_a.sql', del + '-- requires: PLAN-x.md#abcdef12\n').length !== 1)
+    fail('a held file with a header below the statement was not refused');
+  pass('a held file with a bad header is refused');
+  if (judgeHeld('h/0218_a.sql', del).length !== 1) fail('a header-less held file was not refused');
+  pass('a header-less held destructive file is refused');
+  const nothing = judgeHeld(
+    'h/0219_b.sql',
+    '-- requires: PLAN-x.md#abcdef12\nCREATE TABLE y (a text);\n'
+  );
+  if (nothing.length !== 1 || !/nothing to hold/.test(nothing[0] as string))
+    fail('a non-destructive held file was not refused');
+  pass('a non-destructive held file is refused (nothing to hold)');
 }
 
 function readBaseline(): Baseline {
@@ -445,10 +507,10 @@ function writeBaseline(b: Baseline): void {
   fs.writeFileSync(path.join(ROOT, BASELINE), JSON.stringify(b, null, 2) + '\n');
 }
 
-function pythonScan(): Record<string, PyRow> {
+function pythonScan(dirRel: string): Record<string, PyRow> {
   const r = spawnSync(
     'python3',
-    ['-P', '-m', 'rediacc_ci.deploy.migration_guard', 'scan', '--headers-only', DIR],
+    ['-P', '-m', 'rediacc_ci.deploy.migration_guard', 'scan', '--headers-only', dirRel],
     {
       cwd: ROOT,
       encoding: 'utf-8',
@@ -458,7 +520,7 @@ function pythonScan(): Record<string, PyRow> {
   if (r.error || r.status !== 0) {
     console.error(
       `✗ the Python header reader failed (${r.error ? r.error.message : `exit ${String(r.status)}`}), so the two-parser header cross-check did not run.\n` +
-        `  run: PYTHONPATH=.ci python3 -m rediacc_ci.deploy.migration_guard scan --headers-only ${DIR}\n${(r.stderr ?? '').trim()}`
+        `  run: PYTHONPATH=.ci python3 -m rediacc_ci.deploy.migration_guard scan --headers-only ${dirRel}\n${(r.stderr ?? '').trim()}`
     );
     process.exit(1);
   }
@@ -470,7 +532,7 @@ const SEED_REASON = (file: string): string =>
   'so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement';
 
 function main(): void {
-  if (dispatchSelftest('check-destructive-migrations', selftest, ' (12 controls)')) return;
+  if (dispatchSelftest('check-destructive-migrations', selftest, ' (16 controls)')) return;
   const dir = path.join(ROOT, DIR);
   if (!fs.existsSync(dir)) {
     console.error(
@@ -489,7 +551,7 @@ function main(): void {
     process.exit(1);
   }
 
-  const py = pythonScan();
+  const py = pythonScan(DIR);
   const errors: string[] = [];
   const unheaded: Unheaded[] = [];
   const destructiveFiles = new Set<string>();
@@ -523,6 +585,27 @@ function main(): void {
   const pyExtra = Object.keys(py).filter((k) => !files.includes(k));
   if (pyExtra.length)
     errors.push(`the Python reader listed files this gate did not: ${pyExtra.join(', ')}`);
+
+  // The held folder: same header rules, never baselined, absent is fine.
+  const heldAbs = path.join(ROOT, HELD_DIR);
+  const heldFiles = fs.existsSync(heldAbs)
+    ? fs
+        .readdirSync(heldAbs)
+        .filter((n) => n.endsWith('.sql'))
+        .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+    : [];
+  if (heldFiles.length > 0) {
+    const heldPy = pythonScan(HELD_DIR);
+    for (const file of heldFiles) {
+      const text = fs.readFileSync(path.join(heldAbs, file), 'utf-8');
+      errors.push(...judgeHeld(`${HELD_DIR}/${file}`, text));
+      errors.push(...headerDrift(`${HELD_DIR}/${file}`, parseHeader(text), heldPy[file]));
+      console.log(`  held (waiting on its box): ${HELD_DIR}/${file}`);
+    }
+    const heldExtra = Object.keys(heldPy).filter((k) => !heldFiles.includes(k));
+    if (heldExtra.length)
+      errors.push(`the Python reader listed held files this gate did not: ${heldExtra.join(', ')}`);
+  }
 
   if (process.argv.includes('--seed-baseline')) {
     if (fs.existsSync(path.join(ROOT, BASELINE))) {
@@ -601,7 +684,7 @@ function main(): void {
   console.log(
     `✓ destructive migrations: ${files.length} migration(s) scanned, ${statements} destructive statement(s) in ${destructiveFiles.size} file(s): ` +
       `${headedRequires} headed requires:, ${headedOk} headed destructive-ok:, ${baselinedFiles.length} baselined (${verdict.baselined.length} statement(s)), 0 new; ` +
-      `${requiresLines.length} requires: header(s), box existence asserted by test_deploy_migration_guard.py`
+      `${requiresLines.length} requires: header(s), ${heldFiles.length} held file(s) in ${HELD_DIR}, box existence asserted by test_deploy_migration_guard.py`
   );
 }
 
