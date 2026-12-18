@@ -168,7 +168,7 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Accept: `.ci/scripts/quality/check_prose_style.py check private/account/docs/security/machine-access-and-approvals.md` rc 0 and `(cd packages/www && npm run build)` rc 0.
 - [ ] MA20 [writer] Translate the new English keys and pages into the 12 other locales through the naturalization pipeline, then lock the hashes.
   Owns: the locale files of the keys MA5, MA8, MA9, MA10, MA11, MA13 and MA16 add
-  Depends on: those boxes.
+  Depends on: MA5, MA8, MA9, MA10, MA11, MA13, MA16.
   Accept: `npm run -s check:ci-i18n-completeness` rc 0 and `npm run -s check:ci-i18n-hashes` rc 0.
 
 ### Phase Lead
