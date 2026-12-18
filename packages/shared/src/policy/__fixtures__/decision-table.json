@@ -3588,7 +3588,7 @@
     },
     {
       "id": "create-agent-wildcard-optin",
-      "note": "a wildcard grant opt-in admits the create",
+      "note": "a wildcard grant opt-in is refused (the product AI path)",
       "principal": {
         "kind": "agent",
         "userEmail": "dev@example.com",
@@ -3617,8 +3617,8 @@
         "granted": false
       },
       "expect": {
-        "verdict": "allow",
-        "code": "ALLOWED"
+        "verdict": "deny",
+        "code": "AGENT_OPT_IN_MISSING"
       }
     },
     {

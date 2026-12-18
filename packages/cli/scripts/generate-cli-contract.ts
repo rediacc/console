@@ -55,6 +55,7 @@ import {
 import { COMMAND_METADATA, READ_TIMEOUT, WRITE_TIMEOUT } from '../src/config/command-metadata.js';
 import { getCommandPlane, isInteractiveCommand } from '../src/config/command-planes.js';
 import { COMMAND_REGISTRY } from '../src/config/command-registry.js';
+import { contractReversibility, destructiveOfClass } from '../src/config/command-reversibility.js';
 import { COMMAND_PREVIEW, COMMAND_SEVERITY, NOT_PREVIEW } from '../src/config/command-safety.js';
 import { listErrorCodeOrigins } from '../src/types/error-origins.js';
 import { type ArgumentReader, commandRules, ruleViolation } from '../src/utils/command-rules.js';
@@ -413,6 +414,14 @@ export const commands: ContractCommand[] = walked.map((w) => {
       ? DETACH_EXCLUSIONS[w.pathKey]
       : undefined;
 
+  const reversibility = contractReversibility({
+    pathKey: w.pathKey,
+    severity,
+    destructive: mcp?.destructive,
+    mcpExcludeReason: meta?.mcpExcludeReason,
+  });
+  const destructive = reversibility ? destructiveOfClass(reversibility.class) : mcp?.destructive;
+
   return {
     path: w.path,
     pathKey: w.pathKey,
@@ -434,7 +443,8 @@ export const commands: ContractCommand[] = walked.map((w) => {
     ...(keywords ? { keywords } : {}),
     ...(output ? { output } : {}),
 
-    ...(mcp ? { destructive: mcp.destructive, idempotent: mcp.idempotent } : {}),
+    ...(mcp ? { destructive: destructive ?? mcp.destructive, idempotent: mcp.idempotent } : {}),
+    ...(reversibility ? { reversibility } : {}),
     ...(mcp ? { timeout: mcp.timeout } : {}),
     ...(mcp ? { timeoutMs: mcp.timeout === 'write' ? WRITE_TIMEOUT : READ_TIMEOUT } : {}),
     ...(mcp?.repoArg ? { repoArg: mcp.repoArg } : {}),

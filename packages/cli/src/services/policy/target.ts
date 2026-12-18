@@ -15,7 +15,7 @@
  * read the request's config instead.
  */
 
-import type { DecisionTarget, RepoState } from '@rediacc/shared/policy';
+import { type DecisionTarget, type RepoState, repoStateOfRecord } from '@rediacc/shared/policy';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import { isOpsVmMachine, isOpsVmPlacement } from '../../utils/ops-vm.js';
 import { type ParsedRef, parseRef } from '../addressing/ref-parser.js';
@@ -55,10 +55,6 @@ function tryParseRef(ref: string): ParsedRef | null {
 const repoKey = (parsed: ParsedRef): string =>
   parsed.tag ? `${parsed.name}:${parsed.tag}` : parsed.name;
 
-function repoState(repo: { grandGuid?: string; repositoryGuid: string }): RepoState {
-  return repo.grandGuid && repo.grandGuid !== repo.repositoryGuid ? 'fork' : 'grand';
-}
-
 /** The ops-VM test of a target the config names no repo for: its machine, else its datastore's. */
 function unnamedIsOpsVm(machine: string | undefined, datastore: string | undefined) {
   if (machine === undefined && datastore !== undefined) return isOpsVmPlacement({ datastore });
@@ -91,7 +87,7 @@ export async function resolveTarget(input: TargetRef): Promise<DecisionTarget> {
   }
   return {
     ...base,
-    repo: { name: key, state: repoState(repo) },
+    repo: { name: key, state: repoStateOfRecord(repo) },
     isOpsVm: await isOpsVmPlacement(repo.placement),
   };
 }

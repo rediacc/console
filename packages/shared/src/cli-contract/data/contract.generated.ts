@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '70e7c86c3cbfe1a7';
+export const CLI_CONTRACT_VERSION = '350ea64043c16a44';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "70e7c86c3cbfe1a7",
+  "version": "350ea64043c16a44",
   "languages": [
     "ar",
     "de",
@@ -60,6 +60,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -97,6 +107,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Stores an advisory feed file from the caller's own disk into the caller's local advisory store.",
       "interactive": false,
       "proxyCapable": false,
@@ -127,6 +147,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -166,6 +196,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -253,6 +293,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -280,6 +330,16 @@ export const CLI_CONTRACT: CliContract = {
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -331,6 +391,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -358,6 +428,16 @@ export const CLI_CONTRACT: CliContract = {
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -397,6 +477,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -512,6 +602,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -577,6 +677,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -639,6 +749,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -710,6 +830,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "mcpExcludeReason": "Waits minutes to hours between probes and holds a reflink base on the machine until it ends; run it from a terminal.",
       "interactive": false,
       "proxyCapable": false,
@@ -885,6 +1015,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "source-only",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Requires local filesystem paths on the MCP host. Run it from the CLI.",
       "interactive": false,
@@ -924,6 +1064,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Changes how long a delete waits before it takes effect, which is the operator's safety window and not an agent's to move.",
       "interactive": false,
       "proxyCapable": false,
@@ -955,6 +1105,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -1076,6 +1236,16 @@ export const CLI_CONTRACT: CliContract = {
       },
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -1148,6 +1318,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -1235,6 +1415,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Deletes every stored snapshot of a repository at once; a wrong call discards all of its backups.",
       "interactive": false,
@@ -1302,6 +1492,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -1368,6 +1568,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": true,
       "idempotent": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": true,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "none"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -1678,6 +1888,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": true,
       "idempotent": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": true,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "none"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "grandGuard": true,
@@ -1721,6 +1941,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": true,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -1771,6 +2001,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Removes the policy entirely; the blast radius of getting it wrong is the operator keeping or losing every snapshot of a repository.",
       "interactive": false,
       "proxyCapable": false,
@@ -1811,6 +2051,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -1938,6 +2188,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Declares what the server deletes, and replaces every knob rather than merging, so a partial call silently discards retained snapshots.",
       "interactive": false,
       "proxyCapable": false,
@@ -2035,6 +2295,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": false,
       "idempotent": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "source-only",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -2137,6 +2407,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Installs systemd backup timers on a machine; use CLI directly.",
       "interactive": false,
       "proxyCapable": true,
@@ -2290,6 +2570,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "source-only",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -2335,6 +2625,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "mcpExcludeReason": "Deletes snapshots outright; like a retention mutation, a wrong call discards backups the operator meant to keep.",
       "interactive": false,
       "proxyCapable": false,
@@ -2401,6 +2701,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -2454,6 +2764,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Backup policy mutation; use CLI directly.",
       "interactive": false,
       "proxyCapable": true,
@@ -2484,6 +2804,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -2545,6 +2875,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Backup policy mutation; use CLI directly.",
       "interactive": false,
       "proxyCapable": true,
@@ -2841,6 +3181,16 @@ export const CLI_CONTRACT: CliContract = {
         "configure",
         "cron"
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Backup policy mutation; use CLI directly.",
       "interactive": false,
       "proxyCapable": true,
@@ -2880,6 +3230,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -2934,6 +3294,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Backup policy mutation; use CLI directly.",
       "interactive": false,
       "proxyCapable": true,
@@ -3000,6 +3370,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -3039,6 +3419,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -3183,6 +3573,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Requires local filesystem paths on the MCP host. Run it from the CLI.",
       "interactive": false,
@@ -3214,6 +3614,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -3334,6 +3744,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -3630,6 +4050,16 @@ export const CLI_CONTRACT: CliContract = {
         "kubernetes",
         "provision"
       ],
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Provisions cloud/VM infrastructure, not an agent operation",
       "interactive": false,
@@ -3689,6 +4119,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Destroys cloud/VM infrastructure, not an agent operation",
       "interactive": false,
@@ -3749,6 +4189,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Cluster membership mutation, not an agent operation",
       "interactive": false,
@@ -3877,6 +4327,16 @@ export const CLI_CONTRACT: CliContract = {
         "copy",
         "k8s"
       ],
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Clones a whole cluster, not an agent operation",
       "interactive": false,
@@ -3957,6 +4417,16 @@ export const CLI_CONTRACT: CliContract = {
         "member",
         "k8s"
       ],
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Cluster membership mutation, not an agent operation",
       "interactive": false,
@@ -3995,6 +4465,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -4059,6 +4539,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Moves a whole cluster, not an agent operation",
       "interactive": false,
@@ -4132,6 +4622,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Boots an entire throwaway k3s control plane to dry-run a migration; expensive, and gated behind REDIACC_ALLOW_CLUSTER_OPS.",
       "interactive": false,
       "proxyCapable": true,
@@ -4202,6 +4702,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Mutates cluster node pools, not an agent operation",
       "interactive": false,
@@ -4262,6 +4772,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Infrastructure snapshot: operator unlock only",
       "interactive": false,
@@ -4313,6 +4833,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -4351,6 +4881,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -4387,6 +4927,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "mcpExcludeReason": "Prints a shell completion script for an interactive terminal; an MCP client completes nothing and reads the command list from its own tools.",
       "interactive": false,
       "proxyCapable": false,
@@ -4481,6 +5031,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Declares an SSH access key and its source ranges, which decides who may log in once bound and pushed. Access changes are an operator decision.",
       "interactive": false,
       "proxyCapable": false,
@@ -4512,6 +5072,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -4597,6 +5167,16 @@ export const CLI_CONTRACT: CliContract = {
           ]
         }
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Sets the config-wide source ranges access keys may log in from. Access changes are an operator decision.",
       "interactive": false,
       "proxyCapable": false,
@@ -4635,6 +5215,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Removes an SSH access key from the config, which changes who may log in once pushed. Access changes are an operator decision.",
       "interactive": false,
       "proxyCapable": false,
@@ -4704,6 +5294,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -4734,6 +5334,16 @@ export const CLI_CONTRACT: CliContract = {
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "mcpExcludeReason": "Follows the audit log until Ctrl+C; it never returns on its own.",
       "interactive": true,
       "proxyCapable": false,
@@ -4765,6 +5375,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -4803,6 +5423,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Config value deletion: use CLI directly",
       "interactive": false,
       "proxyCapable": true,
@@ -4832,6 +5462,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -4870,6 +5510,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "mcpExcludeReason": "Deletes a whole config file, credentials and all. Human decision.",
       "interactive": false,
       "proxyCapable": false,
@@ -4967,6 +5617,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Opens $EDITOR on the decrypted config; it needs a TTY.",
       "interactive": true,
       "proxyCapable": false,
@@ -5030,6 +5690,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -5079,6 +5749,16 @@ export const CLI_CONTRACT: CliContract = {
           "commit",
           "encryptAtRest"
         ]
+      },
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
       },
       "interactive": false,
       "proxyCapable": true,
@@ -5131,6 +5811,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": true,
       "proxyCapable": false,
       "proxyBlockedReason": "Needs a terminal or never returns on its own (interactive shell, editor, tunnel, stream, or daemon), so a headless executor cannot run it. Run it without --proxy.",
@@ -5195,6 +5885,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": false,
@@ -5246,6 +5946,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": false,
@@ -5319,6 +6029,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Copies a machine and its repositories between named configs; config mutation, use CLI directly",
       "interactive": false,
       "proxyCapable": false,
@@ -5442,6 +6162,16 @@ export const CLI_CONTRACT: CliContract = {
         "configure",
         "profile"
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Creates a named config file. The operator decides what configs exist.",
       "interactive": false,
       "proxyCapable": false,
@@ -5481,6 +6211,16 @@ export const CLI_CONTRACT: CliContract = {
       },
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -5533,6 +6273,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -5582,6 +6332,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -5632,6 +6392,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -5766,6 +6536,20 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click",
+          "when": {
+            "condition": "preview",
+            "tier": "none"
+          }
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -5844,8 +6628,18 @@ export const CLI_CONTRACT: CliContract = {
           ]
         }
       ],
-      "destructive": false,
+      "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -5895,6 +6689,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Rewrites a damaged config from backup; the operator must see what changed.",
       "interactive": false,
       "proxyCapable": false,
@@ -5933,6 +6737,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -5970,6 +6784,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -6007,6 +6831,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -6051,6 +6885,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Config value mutation: use CLI directly",
       "interactive": false,
       "proxyCapable": true,
@@ -6092,6 +6936,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -6121,6 +6975,16 @@ export const CLI_CONTRACT: CliContract = {
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -6173,6 +7037,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -6201,6 +7075,16 @@ export const CLI_CONTRACT: CliContract = {
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -6338,6 +7222,16 @@ export const CLI_CONTRACT: CliContract = {
         "connect",
         "bind"
       ],
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Moves every repository in the pool; operator unlock only.",
       "interactive": false,
@@ -6493,6 +7387,16 @@ export const CLI_CONTRACT: CliContract = {
         "volume",
         "storage"
       ],
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Infrastructure storage provisioning; operator unlock only.",
       "interactive": false,
@@ -6564,6 +7468,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Destroys a storage pool.",
       "interactive": false,
@@ -6635,6 +7549,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Stops every repository in the pool; operator unlock only.",
       "interactive": false,
@@ -6772,6 +7696,16 @@ export const CLI_CONTRACT: CliContract = {
         "snapshot",
         "copy"
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Infrastructure storage operation; operator unlock only.",
       "interactive": false,
@@ -6844,6 +7778,16 @@ export const CLI_CONTRACT: CliContract = {
       },
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -6905,6 +7849,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Destructive storage geometry change.",
       "interactive": false,
@@ -6965,6 +7919,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Infrastructure snapshot; operator unlock only.",
       "interactive": false,
@@ -7016,6 +7980,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -7066,6 +8040,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -7098,6 +8082,16 @@ export const CLI_CONTRACT: CliContract = {
         "troubleshoot",
         "health"
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "mcpExcludeReason": "Diagnoses local CLI installation, not a remote operation",
       "interactive": false,
       "proxyCapable": false,
@@ -7140,6 +8134,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -7245,6 +8249,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": false,
       "idempotent": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -7284,6 +8298,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -7329,6 +8353,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Switches the forensic capture level of a repository on its machine, the containment step of an incident; PLAN-forensics-investigation D7 keeps it out until the rmcp program rules otherwise.",
       "interactive": false,
       "proxyCapable": true,
@@ -7424,6 +8458,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -7462,6 +8506,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Changes evidence state: needs the incident:manage scope and a step-up of an owner or admin, so an assistant does not run it; PLAN-forensics-investigation D7 keeps it out until the rmcp program rules otherwise.",
       "interactive": false,
       "proxyCapable": false,
@@ -7544,6 +8598,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "source-only",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Changes evidence state: needs the incident:manage scope and a step-up of an owner or admin, so an assistant does not run it; PLAN-forensics-investigation D7 keeps it out until the rmcp program rules otherwise.",
       "interactive": false,
       "proxyCapable": false,
@@ -7617,6 +8681,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -7657,6 +8731,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -7741,6 +8825,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -7832,6 +8926,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -7901,6 +9005,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -7984,6 +9098,16 @@ export const CLI_CONTRACT: CliContract = {
       },
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -8099,6 +9223,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -8170,6 +9304,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -8250,6 +9394,16 @@ export const CLI_CONTRACT: CliContract = {
         "block",
         "attach"
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "mcpExcludeReason": "An agent cannot usefully block until the job ends; poll with job_status and job_logs.",
       "interactive": false,
       "proxyCapable": true,
@@ -8290,6 +9444,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -8332,6 +9496,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -8386,6 +9560,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Rewrites the machine's authorized_keys from the config's access bindings. Who can log in is an operator decision.",
       "interactive": false,
       "proxyCapable": false,
@@ -8436,6 +9620,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Unbinds an SSH key from a machine, which changes who `machine access push` lets in. Access changes are an operator decision.",
       "interactive": false,
       "proxyCapable": true,
@@ -8528,6 +9722,16 @@ export const CLI_CONTRACT: CliContract = {
           ]
         }
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Binds an SSH key to a machine, which decides who `machine access push` lets in. Access changes are an operator decision.",
       "interactive": false,
       "proxyCapable": true,
@@ -8567,6 +9771,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -8670,6 +9884,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": false,
       "idempotent": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -8784,6 +10008,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -8856,6 +10090,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": true,
       "idempotent": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -8938,6 +10182,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Logs in with a first-contact password and installs the SSH trust line on a machine. Who can log in is an operator decision.",
       "interactive": false,
       "proxyCapable": false,
@@ -8990,6 +10244,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -9028,6 +10292,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -9077,6 +10351,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Applies the infra block to the machine: provisions cloud resources, public DNS and TLS. It spends real money and changes what the world can reach.",
       "interactive": false,
       "proxyCapable": true,
@@ -9195,6 +10479,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Sets the infra block that `machine infra push` then acts on, which provisions cloud resources and spends real money. Arming and firing are both operator decisions.",
       "interactive": false,
       "proxyCapable": true,
@@ -9234,6 +10528,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -9264,6 +10568,16 @@ export const CLI_CONTRACT: CliContract = {
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Destroys cached TLS key material. Irreversible, and it is key material.",
       "interactive": false,
       "proxyCapable": true,
@@ -9325,6 +10639,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Moves TLS key material into the local cert cache. Key material is not agent surface.",
       "interactive": false,
       "proxyCapable": false,
@@ -9376,6 +10700,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Moves TLS key material onto the machine. Key material is not agent surface.",
       "interactive": false,
       "proxyCapable": true,
@@ -9407,6 +10741,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -9511,6 +10855,16 @@ export const CLI_CONTRACT: CliContract = {
       },
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -9672,6 +11026,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": true,
       "idempotent": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -9793,6 +11157,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -9872,6 +11246,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": true,
       "idempotent": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -9969,6 +11353,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Runs fixes on a machine (restarts, prune, repository repair()); use the CLI, where the safety classes, the maintenance window and the journal apply",
       "interactive": false,
       "proxyCapable": true,
@@ -10052,6 +11446,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -10106,6 +11510,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -10200,8 +11614,18 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
-      "destructive": false,
+      "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -10431,6 +11855,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -10482,6 +11916,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -10542,6 +11986,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "mcpExcludeReason": "Account notices of this sign-in; local concern.",
       "interactive": false,
       "proxyCapable": false,
@@ -10570,6 +12024,16 @@ export const CLI_CONTRACT: CliContract = {
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -10625,6 +12089,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -10664,6 +12138,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -10743,6 +12227,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": true,
       "proxyCapable": false,
       "proxyBlockedReason": "Needs a terminal or never returns on its own (interactive shell, editor, tunnel, stream, or daemon), so a headless executor cannot run it. Run it without --proxy.",
@@ -10787,6 +12281,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -10919,6 +12423,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -10956,6 +12470,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -11024,6 +12548,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -11096,6 +12630,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -11150,6 +12694,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -11187,6 +12741,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -11229,6 +12793,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": true,
       "proxyCapable": false,
       "proxyBlockedReason": "Needs a terminal or never returns on its own (interactive shell, editor, tunnel, stream, or daemon), so a headless executor cannot run it. Run it without --proxy.",
@@ -11256,6 +12830,16 @@ export const CLI_CONTRACT: CliContract = {
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -11304,6 +12888,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -11534,6 +13128,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -11574,6 +13178,16 @@ export const CLI_CONTRACT: CliContract = {
       },
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -11613,6 +13227,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -11652,6 +13276,16 @@ export const CLI_CONTRACT: CliContract = {
           "credential",
           "deletedAt"
         ]
+      },
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
       },
       "interactive": false,
       "proxyCapable": false,
@@ -11704,6 +13338,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -11754,6 +13398,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -11815,6 +13469,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "forkBlocked": true,
       "interactive": false,
@@ -11876,6 +13540,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "forkBlocked": true,
       "interactive": false,
@@ -11952,6 +13626,16 @@ export const CLI_CONTRACT: CliContract = {
           "onDisk"
         ]
       },
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -12007,6 +13691,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -12095,6 +13789,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "grandGuard": true,
       "interactive": false,
       "proxyCapable": false,
@@ -12170,6 +13874,16 @@ export const CLI_CONTRACT: CliContract = {
           "size",
           "modified"
         ]
+      },
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
       },
       "interactive": false,
       "proxyCapable": false,
@@ -12280,6 +13994,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Destructive ownership transfer.",
       "interactive": false,
@@ -12381,6 +14105,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Requires file upload; use CLI directly.",
       "interactive": false,
@@ -12410,6 +14144,16 @@ export const CLI_CONTRACT: CliContract = {
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -12470,6 +14214,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Use repo status for MCP.",
       "interactive": false,
@@ -12518,6 +14272,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "source-only",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Config-only ref operation: use CLI directly",
       "interactive": false,
@@ -12627,6 +14391,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Runs a new image against the primary's SHARED LIVE DATA. The replicate probe validates a different mechanism and says nothing about this one.",
       "interactive": false,
@@ -12676,6 +14450,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Tears down a canary that is taking live traffic. Excluded with the family it belongs to.",
       "interactive": false,
@@ -12713,6 +14497,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "mcpExcludeReason": "Excluded with the rest of the canary family: exposing only the read half invites an agent to drive a release it cannot safely complete.",
       "interactive": false,
       "proxyCapable": true,
@@ -12774,6 +14568,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Shifts REAL PRODUCTION TRAFFIC between versions. A release decision belongs to the operator, and the weighted split has never been observed working on a live machine (bug #42 made it inert until today).",
       "interactive": false,
@@ -12935,6 +14739,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "repoArg": "ref",
@@ -13020,8 +14834,18 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
-      "destructive": true,
+      "destructive": false,
       "idempotent": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "source-only",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "from",
@@ -13094,8 +14918,18 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
-      "destructive": true,
+      "destructive": false,
       "idempotent": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "source-only",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
@@ -13253,8 +15087,18 @@ export const CLI_CONTRACT: CliContract = {
         "init",
         "provision"
       ],
-      "destructive": true,
+      "destructive": false,
       "idempotent": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "none"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "createsGrand": {
@@ -13392,6 +15236,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": true,
       "idempotent": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": true,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
@@ -13529,6 +15383,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "repoArg": "ref",
@@ -13714,6 +15578,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
@@ -13852,6 +15726,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": true,
       "idempotent": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": true,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "none"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
@@ -13925,6 +15809,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": true,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "forkBlocked": true,
       "mcpExcludeReason": "Storage expansion: destructive infrastructure operation, use CLI directly",
@@ -13987,6 +15881,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -14179,8 +16083,18 @@ export const CLI_CONTRACT: CliContract = {
         "copy",
         "snapshot"
       ],
-      "destructive": true,
+      "destructive": false,
       "idempotent": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "source-only",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
@@ -14271,6 +16185,16 @@ export const CLI_CONTRACT: CliContract = {
         "downtime",
         "writes"
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Pauses a repository behind a 503 maintenance answer. Use CLI directly",
       "interactive": false,
@@ -14342,6 +16266,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": true,
       "idempotent": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -14413,6 +16347,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -14471,6 +16415,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -14530,6 +16484,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "repoArg": "ref",
@@ -14659,6 +16623,16 @@ export const CLI_CONTRACT: CliContract = {
       },
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -14709,6 +16683,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "repoArg": "ref",
@@ -14836,6 +16820,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "repoArg": "ref",
@@ -14939,6 +16933,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": true,
       "idempotent": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": true,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "none"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
@@ -15120,6 +17124,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": true,
       "idempotent": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": true,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "none"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
@@ -15183,6 +17197,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -15248,6 +17272,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -15539,6 +17573,16 @@ export const CLI_CONTRACT: CliContract = {
           "label": "Let a fork reach only the container registry."
         }
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -15609,6 +17653,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -15679,6 +17733,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -15726,6 +17790,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -15820,6 +17894,16 @@ export const CLI_CONTRACT: CliContract = {
         "graduate",
         "merge"
       ],
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": true,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Production swap; human decision.",
       "interactive": false,
@@ -15966,6 +18050,16 @@ export const CLI_CONTRACT: CliContract = {
           ]
         }
       ],
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Reclaims Docker storage and, with --offline, stops the repository's Docker daemon. Use the CLI directly.",
       "interactive": false,
@@ -16153,6 +18247,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": true,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "none"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
@@ -16346,6 +18450,20 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "source-only",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "none",
+          "when": {
+            "condition": "overwrites-grand",
+            "tier": "tap"
+          }
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
@@ -16445,6 +18563,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": true,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Runs a repository's own repair() code, operator-only ones after a prompt; use the CLI, where the classes and the prompt apply",
       "interactive": false,
       "proxyCapable": true,
@@ -16594,6 +18722,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "source-only",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
@@ -16645,6 +18783,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "source-only",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Rolling replica re-clone. The re-fork path is where a missing LUKS re-open would empty the whole replica set (bug #49), and it has never been exercised on a live cluster.",
       "interactive": false,
@@ -16696,6 +18844,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
@@ -16737,6 +18895,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "repoArg": "ref",
@@ -16810,6 +18978,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": true,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "forkBlocked": true,
       "mcpExcludeReason": "Disk resize: destructive infrastructure operation, use CLI directly",
@@ -16876,6 +19054,16 @@ export const CLI_CONTRACT: CliContract = {
         "traffic",
         "revert"
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -16954,6 +19142,16 @@ export const CLI_CONTRACT: CliContract = {
         "traffic",
         "fork"
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "interactive": false,
       "proxyCapable": true,
@@ -17021,6 +19219,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "repoArg": "ref",
@@ -17069,6 +19277,16 @@ export const CLI_CONTRACT: CliContract = {
       },
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "repoArg": "ref",
@@ -17235,6 +19453,16 @@ export const CLI_CONTRACT: CliContract = {
         "password",
         "store"
       ],
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -17316,6 +19544,16 @@ export const CLI_CONTRACT: CliContract = {
           ]
         }
       ],
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -17377,6 +19615,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "repoArg": "ref",
@@ -17538,6 +19786,16 @@ export const CLI_CONTRACT: CliContract = {
         "rsync",
         "files"
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "source-only",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Requires local filesystem paths on the MCP host. Run it from the CLI.",
       "interactive": false,
@@ -17614,6 +19872,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "mcpExcludeReason": "Requires local filesystem paths on the MCP host. Run it from the CLI.",
       "interactive": false,
       "proxyCapable": false,
@@ -17775,6 +20043,16 @@ export const CLI_CONTRACT: CliContract = {
         "rsync",
         "files"
       ],
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Requires local filesystem paths on the MCP host. Run it from the CLI.",
       "interactive": false,
@@ -17841,6 +20119,16 @@ export const CLI_CONTRACT: CliContract = {
         "maintenance",
         "writes"
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Undo of the CLI-only repo freeze. Use CLI directly",
       "interactive": false,
       "proxyCapable": true,
@@ -17936,8 +20224,18 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
-      "destructive": false,
+      "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": true,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
@@ -18026,6 +20324,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Interactive SSH tunnel: blocks until Ctrl+C",
       "interactive": true,
@@ -18246,6 +20554,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "none"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
@@ -18388,6 +20706,16 @@ export const CLI_CONTRACT: CliContract = {
         "host",
         "api"
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Runs the executor daemon in the foreground until SIGINT; it never returns.",
       "interactive": true,
       "proxyCapable": false,
@@ -18477,6 +20805,16 @@ export const CLI_CONTRACT: CliContract = {
           "label": "Save the recovery bundle to a file only its owner can read."
         }
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Prints the server's private keys; they must not land in an agent transcript.",
       "interactive": false,
       "proxyCapable": false,
@@ -18609,6 +20947,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Pulls and saves several GB of images with the local Docker and writes them to disk; use the CLI.",
       "interactive": false,
       "proxyCapable": false,
@@ -18688,6 +21036,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Mints a delegation certificate and restarts the account server; use the CLI.",
       "interactive": false,
       "proxyCapable": false,
@@ -18740,6 +21098,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Mints a delegation certificate under the caller's login for a box's key; use the CLI.",
       "interactive": false,
       "proxyCapable": false,
@@ -19183,6 +21551,16 @@ export const CLI_CONTRACT: CliContract = {
         "on-premise",
         "onprem"
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Long interactive install that registers machines, mints a licence and prints a one-time key bundle; use the CLI.",
       "interactive": true,
       "proxyCapable": false,
@@ -19252,6 +21630,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -19398,6 +21786,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Forks, replaces the image and restarts the account server; use the CLI.",
       "interactive": false,
       "proxyCapable": false,
@@ -19435,6 +21833,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "mcpExcludeReason": "The label proposal is approved by the user in the portal (Design D3); an assistant tool that proposes labels without that approval panel would skip the approval.",
       "interactive": false,
       "proxyCapable": true,
@@ -19540,6 +21948,16 @@ export const CLI_CONTRACT: CliContract = {
         "console",
         "login"
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "interactive": true,
       "proxyCapable": false,
@@ -19589,6 +22007,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Installs a local binary on the MCP host. Run it from the CLI.",
       "interactive": false,
       "proxyCapable": false,
@@ -19617,6 +22045,16 @@ export const CLI_CONTRACT: CliContract = {
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "mcpExcludeReason": "Lists local binaries on the MCP host. Run it from the CLI.",
       "interactive": false,
       "proxyCapable": false,
@@ -19705,6 +22143,16 @@ export const CLI_CONTRACT: CliContract = {
         "version",
         "self-update"
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "CLI self-update, not a remote operation",
       "interactive": false,
       "proxyCapable": false,
@@ -19757,6 +22205,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -19852,6 +22310,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": true,
       "proxyCapable": false,
       "proxyBlockedReason": "Needs a terminal or never returns on its own (interactive shell, editor, tunnel, stream, or daemon), so a headless executor cannot run it. Run it without --proxy.",
@@ -19879,6 +22347,16 @@ export const CLI_CONTRACT: CliContract = {
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -19928,6 +22406,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -19968,6 +22456,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Rotates the org config-encryption key; destructive and human-driven (portal wizard).",
       "interactive": false,
       "proxyCapable": false,
@@ -19996,6 +22494,16 @@ export const CLI_CONTRACT: CliContract = {
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -20035,6 +22543,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -20075,6 +22593,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -20116,6 +22644,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -20167,6 +22705,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -20349,6 +22897,16 @@ export const CLI_CONTRACT: CliContract = {
         "remote",
         "tunnel"
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "interactive": true,
       "proxyCapable": false,
@@ -20409,6 +22967,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "interactive": false,
       "proxyCapable": true,
@@ -20435,6 +23003,16 @@ export const CLI_CONTRACT: CliContract = {
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -20488,6 +23066,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": false,
@@ -20540,6 +23128,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": false,
@@ -20598,6 +23196,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,

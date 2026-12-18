@@ -107,11 +107,11 @@ describe('authorize: no policy document (the executor fails closed on a grand re
   it('refuses an agent grant opted in to every grand repo, destructive or not', () => {
     const agentGrant = grantOf({ allowGrandRepos: true });
     expect(outcome({ ...base, target: GRAND, agentGrant })).toMatchObject({
-      code: 'GRAND_REPO_DENIED',
+      code: 'AGENT_OPT_IN_MISSING',
     });
     const destructive = { ...base, commandPath: 'repo delete', target: GRAND, agentGrant };
     expect(outcome({ ...destructive, confirmation: { granted: true } })).toMatchObject({
-      code: 'GRAND_REPO_DENIED',
+      code: 'AGENT_OPT_IN_MISSING',
     });
   });
 
@@ -161,8 +161,11 @@ describe('authorize: a remote-MCP grant principal', () => {
       ...base,
       commandPath: 'repo delete',
       config: configWith(GRAND_OK),
-      agentGrant: grantOf({ allowGrandRepos: true }),
+      agentGrant: grantOf({ allowGrandRepos: ['shop'] }),
     };
+    expect(outcome({ ...args, agentGrant: grantOf({ allowGrandRepos: true }) })).toMatchObject({
+      code: 'AGENT_OPT_IN_MISSING',
+    });
     expect(outcome(args)).toMatchObject({
       verdict: 'needs_confirmation',
       code: 'CONFIRMATION_REQUIRED',

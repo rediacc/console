@@ -18,19 +18,26 @@
  * 5. A `grandGuard` command on a grand target needs the policy's `allowGrandRepos`, and an agent
  *    additionally needs a grand-repo opt-in naming the repo. An unresolved or absent repo counts
  *    as grand (fail closed); `repo promote` always lands on the grand. An ops-VM placement skips
- *    this rule, and only this rule.
- * 6. An agent cleared by rule 5 for a destructive command gets `needs_confirmation` until the
- *    caller retries with `confirmation.granted`.
+ *    this rule, and only this rule. For the product AI (an opt-in from an agent grant row) the
+ *    opt-in must name the repo: a `*` opt-in is refused (operator ruling ASKED:2026-12-18T20:49Z);
+ *    a human-set environment `*` still covers every repo for a CLI agent.
+ * 6. An agent cleared by rule 5 meets the command's approval tier on a grand (`grandApproval`, from
+ *    the signed reversibility table): the opt-in is a pre-approval that stands in for a `click`, and
+ *    never for a `tap`, which answers `needs_confirmation` until the caller retries with
+ *    `confirmation.tapped`. A command with no tier keeps the older rule: a destructive one answers
+ *    `needs_confirmation` until the caller retries with `confirmation.granted`.
  * 7. A `createsGrand` command (`repo create`) makes a new grand repo under the name the target
  *    carries. An agent needs the policy's `allowGrandRepos` and a grand-repo opt-in naming that
- *    repo (or `*`); a human is not bound, since a new repo changes nothing that exists. An ops-VM
- *    placement skips this rule, and nothing destroys data, so no confirmation step follows.
+ *    repo (a product-AI `*` opt-in is refused, as in rule 5); a human is not bound, since a new repo changes
+ *    nothing that exists. An ops-VM placement skips this rule, and nothing destroys data, so no
+ *    confirmation step follows.
  *
  * Dispatchability (whether the command exists and may be dispatched at all) stays the caller's
  * first check and never reaches this function.
  */
 
 import { POLICY_DEFAULTS } from '../config/defaults.js';
+import { parseRef, RefGrammarError } from '../ref/index.js';
 import type { DecisionCode, DecisionVerdict } from './decision-codes.js';
 import type { PolicyContext } from './evaluate.js';
 import type { EffectivePolicy } from './merge.js';
@@ -64,10 +71,28 @@ export interface DecisionCommand {
   agentBlocked?: boolean;
   /** Mutation class the command performs, for the policy's `mutationScopes`. */
   mutationScope?: MutationScope;
+  /**
+   * The approval tier the command needs on a grand repo, from the signed reversibility table
+   * (packages/cli/src/config/command-reversibility.ts), with any run-time condition already applied
+   * by the caller. Rule 6 reads it; absent, rule 6 falls back to `destructive`.
+   */
+  grandApproval?: 'none' | 'click' | 'tap';
 }
 
 /** Whether the named repo is a grand, a fork, or could not be identified. */
 export type RepoState = 'grand' | 'fork' | 'unresolved';
+
+/**
+ * The state of a repo by its GUIDs, never by its name or `:tag`: a fork carries a `grandGuid`
+ * naming another repository; a grand lacks one or names itself. No record is `unresolved`, which
+ * every rule treats as a grand (fail closed).
+ */
+export function repoStateOfRecord(
+  record: { grandGuid?: string | null; repositoryGuid: string } | undefined
+): RepoState {
+  if (record === undefined) return 'unresolved';
+  return record.grandGuid && record.grandGuid !== record.repositoryGuid ? 'fork' : 'grand';
+}
 
 export interface DecisionTarget {
   machine?: string;
@@ -103,8 +128,11 @@ export interface DecisionContext {
   /** The effective policy (merge.ts), or `null` when the org has none. */
   policy: EffectivePolicy | null;
   overrides: DecisionOverrides;
-  /** Set on the retry after a `needs_confirmation` answer was confirmed. */
-  confirmation: { granted: boolean };
+  /**
+   * Set on the retry after a `needs_confirmation` answer was confirmed: `granted` by an Approve
+   * click, `tapped` by a security-key tap on exactly this call (a tap also counts as a click).
+   */
+  confirmation: { granted: boolean; tapped?: boolean };
 }
 
 export interface DecisionNext {
@@ -112,6 +140,8 @@ export interface DecisionNext {
   run?: string;
   /** The argument and value a retry carries to confirm a `needs_confirmation` answer. */
   confirm?: { argument: 'confirm'; value: string };
+  /** The confirmation must be a security-key tap; an Approve click or a pre-approval does not do. */
+  tap?: true;
 }
 
 export interface Decision {
@@ -146,6 +176,33 @@ function overrideCovers(list: DecisionOverrides['grandRepos'], name: string | un
   return list.includes(name);
 }
 
+/**
+ * Whether the opt-in came to the product AI (the guardrail path: `rdc serve`, the console and
+ * local AI chat tools, a remote-MCP grant), whose opt-ins arrive as an agent grant row
+ * (`source: 'grant'`). A lineage-verified environment opt-in a human set for a CLI agent
+ * (`source: 'env'`) is not the product AI.
+ */
+const productAiOptIn = (ctx: DecisionContext): boolean =>
+  ctx.principal.kind === 'agent' && ctx.overrides.source === 'grant';
+
+/**
+ * Whether a grand-repo opt-in covers `name` for this principal. For the product AI the opt-in must
+ * name the repo: a `*` grants it nothing (operator ruling ASKED:2026-12-18T20:49Z). A human-set
+ * `REDIACC_ALLOW_GRAND_REPO=*` still covers every repo for a CLI agent.
+ */
+function grandOptInCovers(ctx: DecisionContext, name: string | undefined): boolean {
+  const list = ctx.overrides.grandRepos;
+  if (list === '*' && productAiOptIn(ctx)) return false;
+  return overrideCovers(list, name);
+}
+
+/** The words a grand-repo opt-in refusal adds when the opt-in was a wildcard. */
+function wildcardNote(ctx: DecisionContext): string {
+  return ctx.overrides.grandRepos === '*' && productAiOptIn(ctx)
+    ? ' A "*" opt-in does not cover the AI; the opt-in must name the repo.'
+    : '';
+}
+
 const deny = (code: DecisionCode, reason: string, next?: DecisionNext): Decision => ({
   verdict: 'deny',
   code,
@@ -153,8 +210,24 @@ const deny = (code: DecisionCode, reason: string, next?: DecisionNext): Decision
   ...(next ? { next } : {}),
 });
 
+/** Whether `name` is a repo reference the CLI parses, so it is safe to repeat in a command line. */
+function parsesAsRef(name: string): boolean {
+  try {
+    parseRef(name);
+    return true;
+  } catch (error) {
+    if (error instanceof RefGrammarError) return false;
+    throw error;
+  }
+}
+
+/** The fork command a grand-repo refusal advises; a name that does not parse becomes the placeholder (K2). */
 function forkHint(repoName: string | undefined): DecisionNext {
-  return { run: `rdc repo fork ${repoName ?? POLICY_DEFAULTS.REPO_NAME_PLACEHOLDER} --tag <tag>` };
+  const name =
+    repoName !== undefined && parsesAsRef(repoName)
+      ? repoName
+      : POLICY_DEFAULTS.REPO_NAME_PLACEHOLDER;
+  return { run: `rdc repo fork ${name} --tag <tag>` };
 }
 
 /** Whether rule 5 (the grand-repo rule) applies to this command and target. */
@@ -197,14 +270,37 @@ function grandRule(ctx: DecisionContext, policyCtx: PolicyContext): Decision | n
     );
   }
   if (ctx.principal.kind !== 'agent') return null;
-  if (!overrideCovers(ctx.overrides.grandRepos, repoName)) {
+  if (!grandOptInCovers(ctx, repoName)) {
     return deny(
       'AGENT_OPT_IN_MISSING',
-      `"rdc ${ctx.command.pathKey}" would change ${label}, a grand repo (not a fork), and no grand-repo opt-in set by a human covers it.`,
+      `"rdc ${ctx.command.pathKey}" would change ${label}, a grand repo (not a fork), and no grand-repo opt-in set by a human covers it.${wildcardNote(ctx)}`,
       forkHint(repoName)
     );
   }
-  if (ctx.command.destructive && !ctx.confirmation.granted) {
+  return approvalRule(ctx, repoName, label);
+}
+
+/**
+ * Rule 6: the approval an agent cleared by rule 5 still needs on the grand. The opt-in is a
+ * pre-approval: it stands in for a `click`, never for a `tap`.
+ */
+function approvalRule(
+  ctx: DecisionContext,
+  repoName: string | undefined,
+  label: string
+): Decision | null {
+  const tier = ctx.command.grandApproval;
+  if (tier === 'tap') {
+    if (ctx.confirmation.tapped) return null;
+    return {
+      verdict: 'needs_confirmation',
+      code: 'CONFIRMATION_REQUIRED',
+      reason: `"rdc ${ctx.command.pathKey}" would change ${label}, a grand repo, and needs a security-key tap on this exact call; a pre-approval does not cover it.`,
+      next: { confirm: { argument: 'confirm', value: repoName ?? ctx.command.pathKey }, tap: true },
+    };
+  }
+  if (tier !== undefined) return null;
+  if (ctx.command.destructive && !(ctx.confirmation.granted || ctx.confirmation.tapped)) {
     return {
       verdict: 'needs_confirmation',
       code: 'CONFIRMATION_REQUIRED',
@@ -235,10 +331,10 @@ function createRule(ctx: DecisionContext, policyCtx: PolicyContext): Decision | 
       `"rdc ${ctx.command.pathKey}" would create ${label}, a new grand repo (not a fork). ${ceiling.reason}`
     );
   }
-  if (!overrideCovers(ctx.overrides.grandRepos, repoName)) {
+  if (!grandOptInCovers(ctx, repoName)) {
     return deny(
       'AGENT_OPT_IN_MISSING',
-      `"rdc ${ctx.command.pathKey}" would create ${label}, a new grand repo (not a fork), and no grand-repo opt-in set by a human covers it.`
+      `"rdc ${ctx.command.pathKey}" would create ${label}, a new grand repo (not a fork), and no grand-repo opt-in set by a human covers it.${wildcardNote(ctx)}`
     );
   }
   return null;

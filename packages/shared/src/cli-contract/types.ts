@@ -134,6 +134,65 @@ export type CommandSeverity = 'none' | 'caution' | 'destructive';
  */
 export type PreviewPolarity = 'opt-in' | 'default';
 
+/**
+ * A command's reversibility class (PLAN-sma-guardrails Design 5), curated per command in
+ * packages/cli/src/config/command-reversibility.ts. `R`: reversible by a declared inverse, or a
+ * read. `U`: a data risk in place, which on an original repo may need a recovery point first.
+ * `X`: irreversible (machine and cluster changes, money, host access, deletes with no way back).
+ */
+export type ReversibilityClass = 'R' | 'U' | 'X';
+
+/**
+ * How an AI may reach a command. `tool`: it calls it. `permit`: it proposes it on a permit card
+ * and a passkey tap on exactly that line runs it once. `handoff`: it hands the user a copyable
+ * line and never runs it. `never`: it does not offer the command at all.
+ */
+export type AiAccess = 'tool' | 'permit' | 'handoff' | 'never';
+
+/**
+ * The approval an AI-run command needs: `none` runs with no prompt, `click` waits for an Approve
+ * click, `tap` waits for a security-key (passkey) tap. A human pre-approval (a grand-repo opt-in)
+ * stands in for a `click`, never for a `tap` (decide.ts rule 5).
+ */
+export type ApprovalTier = 'none' | 'click' | 'tap';
+
+/**
+ * What a command changes. `target`: the repo it names, in place. `source-only`: reads the repo it
+ * names and writes somewhere new (a fork, a commit, a copy on another machine). `machine`: a
+ * machine as a whole, or something on it that is not one repo. `local`: the CLI's own config,
+ * account or session state.
+ */
+export type CommandTouches = 'target' | 'source-only' | 'machine' | 'local';
+
+/** A run-time fact that moves a command's approval tier away from its base tier. */
+export type ApprovalCondition =
+  /** The command would overwrite an existing grand repo at its destination (`repo push`). */
+  | 'overwrites-grand'
+  /** The command runs as a preview, which changes nothing (`config prune` without `--apply`). */
+  | 'preview';
+
+/**
+ * The approval tiers of one command. For `target` and `source-only` commands the tier follows the
+ * named repo: `fork` when its GUID says it is a fork, `grand` otherwise (an unresolvable repo counts
+ * as a grand). For `machine` and `local` commands the two are equal. `when` replaces the tier when
+ * its condition holds.
+ */
+export interface PermitKind {
+  grand: ApprovalTier;
+  fork: ApprovalTier;
+  when?: { condition: ApprovalCondition; tier: ApprovalTier };
+}
+
+/** One command's row of the signed reversibility table, as the contract carries it. */
+export interface ContractReversibility {
+  class: ReversibilityClass;
+  touches: CommandTouches;
+  /** On an original (grand) repo the command needs a recovery point made within 5 minutes (R14). */
+  needsRecoveryPoint: boolean;
+  aiAccess: AiAccess;
+  permitKind: PermitKind;
+}
+
 /** The switch that turns a command's preview on or off (see {@link PreviewPolarity}). */
 export interface CommandPreview {
   /** Long name of a boolean option of the same command, e.g. "dry-run". */
@@ -410,6 +469,12 @@ export interface ContractCommand {
   readsGrandOnly?: boolean;
   /** Why this command is not exposed over MCP. */
   mcpExcludeReason?: string;
+  /**
+   * The command's row of the signed reversibility table (command-reversibility.ts): its class,
+   * what it touches, whether it needs a recovery point, how an AI reaches it and the approval tier
+   * it needs. Absent only in a contract generated before the table existed.
+   */
+  reversibility?: ContractReversibility;
 
   // ── Execution capability ───────────────────────────────────────────────
   /**
