@@ -31,6 +31,14 @@ GUARD_ARGV = [sys.executable, DISPATCH, "block_prose_style_edit"]
 Y = "y" + "ou"
 EYE = "I"
 
+# Three lines at one narrow width, in Go comment syntax: the fixed-column signature R19 refuses.
+GO_NARROW = (
+    "// This paragraph is hard-wrapped at a narrow column width for no\n"
+    "// real reason and every line here sits close to the same length\n"
+    "// which is the classic fixed-width wrap signature to look for.\n"
+    "package x\n"
+)
+
 # A LINK, THEN `..` (review 0067b4c2.3): the kernel follows the link before it applies the `..`. `INWARD` sits outside the tree and points at a directory under `docs/`, so `INWARD/../probe.md` is typed outside and lands at `docs/probe.md`. NOTHING IS MADE INSIDE THE TREE (review 13505e0b.3: the other direction needs a link under `docs/`, which this harness used to create in the live checkout for as long as it ran). That direction is proved against a scratch root in `tests/test_landing.py::test_the_prose_guard_scopes_an_edit_by_where_it_lands`.
 _LINKS = pathlib.Path(tempfile.mkdtemp(prefix="test-block-prose-style-edit-"))
 atexit.register(shutil.rmtree, str(_LINKS), True)
@@ -180,6 +188,17 @@ CASES = [
             ),
         },
         False,
+    ),
+    # THE GATE'S CORPUS, IN THE COMMENT SYNTAX OF GO (worklist #63795af3). A narrow comment paragraph in a renet file is outside the corpus (`private/renet` is an `exclude_dirs` entry) and so is not this guard's to refuse, while the same paragraph under any other tree is. A lease path, which reaches the guard with the lease prefix the hook root does not strip, is proved against a real lease in `tests/test_block_prose_style_edit_lease.py`; this harness cannot cut one under the live checkout.
+    (
+        "(d) a narrow Go comment in the renet submodule is outside the corpus",
+        {"file_path": "private/renet/pkg/x/y.go", "content": GO_NARROW},
+        False,
+    ),
+    (
+        "(e) the same Go comment in a corpus tree is flagged by R19",
+        {"file_path": "tools/probe.go", "content": GO_NARROW},
+        True,
     ),
     (
         "(c) a single-line Edit.new_string is not flagged, R19 needs 3+ lines",
