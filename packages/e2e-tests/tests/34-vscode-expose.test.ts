@@ -3,7 +3,7 @@ import { repoDockerHost } from '@rediacc/shared/config/runtime-paths';
 import { WK_ETC_DIR } from '@rediacc/shared/config/well-known.generated';
 import { DEFAULT_DATASTORE_PATH, DEFAULT_NETWORK_ID, TEST_PASSWORD } from '../src/constants';
 import { assertLandlockSelected } from '../src/utils/landlock';
-import { e2eRepoGuid } from '../src/utils/licence';
+import { acceptCurrentTerms, e2eRepoGuid } from '../src/utils/licence';
 import { redactGateDump } from '../src/utils/redactGateDump';
 import { RenetFunctionsTestRunner } from '../src/utils/renet-functions/RenetFunctionsTestRunner';
 import type { ExecResult } from '../src/utils/renet-functions/types';
@@ -232,18 +232,7 @@ test.describe
         planCode: 'PROFESSIONAL',
       });
       await portal.must('POST', '/auth/login', credentials);
-      const terms = (await portal.must('GET', '/portal/terms')) as {
-        satisfied?: boolean;
-        current?: { version?: string; sha256?: string };
-      };
-      if (terms.satisfied === false) {
-        await portal.must('POST', '/portal/terms/accept', {
-          version: terms.current?.version,
-          sha256: terms.current?.sha256,
-          locale: 'en',
-          method: 'web-checkbox',
-        });
-      }
+      await acceptCurrentTerms(portal, server);
       const subscriptionId = ((await portal.must('GET', '/portal/subscription')) as { id?: string })
         .id;
       if (!subscriptionId) throw new Error(`${server} returned no subscription for ${EMAIL}`);
@@ -311,8 +300,13 @@ test.describe
       }
       runner = RenetFunctionsTestRunner.forWorker();
       await assertLandlockSelected(runner);
-      await runner.resetWorkerState();
-      must('datastore init', await runner.datastoreInitPool('10G', DATASTORE, true));
+      // BRIDGE_TEST_SKIP_RESET=1 / KEEP_CLUSTER=1 keep the fleet: no wipe, no datastore re-init.
+      if (process.env.BRIDGE_TEST_SKIP_RESET === '1' || process.env.KEEP_CLUSTER === '1') {
+        await runner.ensureDatastoreReady(DATASTORE);
+      } else {
+        await runner.resetWorkerState();
+        must('datastore init', await runner.datastoreInitPool('10G', DATASTORE, true));
+      }
 
       const apiToken = await seedPortalUser(server);
       // The licence must carry the suite user's subscription (see the header), so this create

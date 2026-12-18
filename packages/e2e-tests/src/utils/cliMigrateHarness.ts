@@ -205,7 +205,9 @@ export class CliMigrateSuite {
     await this.cli.initConfig(SSH_KEY);
     // renet enforces licensing, so `repo create` must issue a licence: the config logs in to the account server first.
     const login = await loginCliToAccount(this.cli);
-    expect(login.code, `auth login: ${login.stderr.slice(-600)}`).toBe(0);
+    expect(login.code, `auth login: ${login.stdout.slice(-600)}${login.stderr.slice(-600)}`).toBe(
+      0
+    );
     await this.cli.addMachine(M1, M1_IP, SSH_USER);
     await this.cli.addMachine(M2, M2_IP, SSH_USER);
 

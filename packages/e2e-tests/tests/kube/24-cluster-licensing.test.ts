@@ -8,6 +8,7 @@ import {
   type PrerequisiteVerdict,
   resolvePrerequisites,
 } from '../../src/utils/declaredSkip';
+import { ACCOUNT_TOKEN_ENV, accountLoginArgs } from '../../src/utils/licence';
 import { RenetFunctionsTestRunner } from '../../src/utils/renet-functions/RenetFunctionsTestRunner';
 
 /**
@@ -283,18 +284,19 @@ test.describe
         cli = CliRunner.create({
           configName: CFG,
           // Issuance and recovery are always enforced, which is the behaviour under test.
-          env: { ...CLUSTER_OPS_ENV, ...TABLE_OUTPUT_ENV, REDIACC_ACCOUNT_SERVER: ACCOUNT_SERVER },
+          env: {
+            ...CLUSTER_OPS_ENV,
+            ...TABLE_OUTPUT_ENV,
+            REDIACC_ACCOUNT_SERVER: ACCOUNT_SERVER,
+            [ACCOUNT_TOKEN_ENV]: ACCOUNT_TOKEN,
+          },
         });
         await cli.initConfig(SSH_KEY);
-        const login = await cli.run([
-          'auth',
-          'login',
-          '--server',
-          ACCOUNT_SERVER,
-          '--token',
-          ACCOUNT_TOKEN,
-        ]);
-        expect(login.code, `auth login: ${login.stderr.slice(-600)}`).toBe(0);
+        const login = await cli.run(accountLoginArgs(ACCOUNT_SERVER));
+        expect(
+          login.code,
+          `auth login: ${login.stdout.slice(-600)}${login.stderr.slice(-600)}`
+        ).toBe(0);
       });
 
       test('1. the subscription is readable and the cluster policy gate is open', async () => {
@@ -489,20 +491,21 @@ test.describe
         await CliRunner.resetConfig(CFG);
         cli = CliRunner.create({
           configName: CFG,
-          env: { ...CLUSTER_OPS_ENV, ...TABLE_OUTPUT_ENV, REDIACC_ACCOUNT_SERVER: ACCOUNT_SERVER },
+          env: {
+            ...CLUSTER_OPS_ENV,
+            ...TABLE_OUTPUT_ENV,
+            REDIACC_ACCOUNT_SERVER: ACCOUNT_SERVER,
+            [ACCOUNT_TOKEN_ENV]: ACCOUNT_TOKEN,
+          },
         });
         await cli.initConfig(SSH_KEY);
         await cli.addMachine(M1, `${NET}.${workers[0]}`, process.env.USER ?? 'root');
         await cli.addMachine(M2, `${NET}.${workers[1]}`, process.env.USER ?? 'root');
-        const login = await cli.run([
-          'auth',
-          'login',
-          '--server',
-          ACCOUNT_SERVER,
-          '--token',
-          ACCOUNT_TOKEN,
-        ]);
-        expect(login.code, `auth login: ${login.stderr.slice(-600)}`).toBe(0);
+        const login = await cli.run(accountLoginArgs(ACCOUNT_SERVER));
+        expect(
+          login.code,
+          `auth login: ${login.stdout.slice(-600)}${login.stderr.slice(-600)}`
+        ).toBe(0);
       });
 
       test('1. baseline: every repo on the cluster holds a datastore-scoped licence', async () => {

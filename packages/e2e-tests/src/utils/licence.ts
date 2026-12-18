@@ -327,7 +327,10 @@ async function localGateway(): Promise<string> {
  * gates every `/portal` route behind the Terms (403 TERMS_ACCEPTANCE_REQUIRED), and a seeded test
  * user has never seen them. Mirrors `account_accept_terms` in .ci/rediacc_ci/drills/lib.py.
  */
-async function acceptCurrentTerms(session: AccountSession, server: string): Promise<void> {
+export async function acceptCurrentTerms(
+  session: { must: AccountSession['must'] },
+  server: string
+): Promise<void> {
   const status = (await session.must('GET', '/portal/terms')) as {
     satisfied?: boolean;
     current?: { version?: string; sha256?: string };
@@ -397,6 +400,18 @@ export async function ensureAccountToken(): Promise<string> {
   return `account server ${server}, token minted for ${LOCAL_EMAIL} (subscription ${subscriptionId})`;
 }
 
+/** Name of the environment variable that carries the API token to `rdc auth login --token-env`. */
+export const ACCOUNT_TOKEN_ENV = 'E2E_ACCOUNT_API_TOKEN';
+
+/**
+ * argv for `rdc auth login`. The CLI refuses a literal `--token <value>` (the token would show in
+ * the process list), so the token rides the child environment, which CliRunner.create inherits
+ * from process.env, and argv names only the variable.
+ */
+export function accountLoginArgs(server: string): string[] {
+  return ['auth', 'login', '--server', server, '--token-env', ACCOUNT_TOKEN_ENV];
+}
+
 /**
  * Log a CLI config in to the account server, so `rdc repo create` / `fork` can
  * issue the licence renet demands. Run after `initConfig`.
@@ -412,5 +427,5 @@ export function loginCliToAccount(cli: CliRunner): Promise<CliResult> {
         '[licence] REDIACC_ACCOUNT_SERVER and E2E_ACCOUNT_API_TOKEN must both be set for the CLI to license a repository.\n',
     });
   }
-  return cli.run(['auth', 'login', '--server', server, '--token', token]);
+  return cli.run(accountLoginArgs(server));
 }
