@@ -1985,17 +1985,18 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 6,
-      "done": 0,
+      "open": 5,
+      "done": 1,
       "open_sigs": [
         "102c781f",
         "5fa4dd31",
-        "9f7ca745",
         "b66d0019",
         "c5286a39",
         "eaf9f485"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "9f7ca745"
+      ]
     },
     "agent/plans/PLAN-d1-scaling.md": {
       "status": "approved",
