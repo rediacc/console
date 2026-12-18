@@ -859,3 +859,57 @@ def test_a_floor_whose_output_ends_in_a_cut_utf8_character_is_read_not_raised(
     assert rc == 1
     assert output.startswith("floor said ")
     assert "\ufffd" in output
+
+
+def test_lease_deferral_reads_a_record_under_a_git_dir_with_a_unicode_line_separator(tmp_path):
+    """Review 79dbe897.1: `splitlines` also cuts at U+2028 and form feed; the git dir stays whole when split on newline alone."""
+    tree = tmp_path / "a\u2028tree\x0cx"
+    subprocess.run(["git", "init", "-q", str(tree)], check=True)
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(tree),
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "core.hooksPath=/dev/null",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "seed",
+        ],
+        check=True,
+    )
+    head = subprocess.run(
+        ["git", "-C", str(tree), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+    ).stdout.strip()
+    (tree / ".git" / lq.DEFERRAL_FILE).write_text(
+        json.dumps({"sha": head, "files": ["tests/test_a.py"]}), encoding="utf-8"
+    )
+    assert lq.lease_deferral(tree)["files"] == ["tests/test_a.py"]
+
+
+def _push_job(common, steps):
+    lq._write_deferrals(common, {"a-1": {"n": 1, "sha": "s", "count": 3, "ci_full": False}})
+    job = {"n": 7, "marker": "m" * 40, "root": "/r", "deferrals": ["a-1"]}
+    lq._ci_push_job(common, job, steps)
+    return (lq._log_dir(common) / ("%s.7.log" % lq.CI_PUSH)).read_text(encoding="utf-8")
+
+
+def test_the_push_job_names_a_refused_receipt_and_keeps_the_deferral_open(common):
+    """Review 79dbe897.2: a green exit with no admitted receipt is no covering gate, and the log names the refusal, not an exit 1."""
+    log = _push_job(common, FakeCiPush(refusal="red: check:x"))
+    assert "red: check:x" in log
+    assert "exited 1" not in log
+    assert set(lq.pending_deferrals(common)) == {"a-1"}
+
+
+def test_the_push_job_with_an_admitted_receipt_closes_the_deferral(common):
+    """Control: the same job with no refusal is covered by the gate."""
+    log = _push_job(common, FakeCiPush(refusal=None))
+    assert "the batch gate covered" in log
+    assert lq.pending_deferrals(common) == {}

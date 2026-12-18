@@ -1147,8 +1147,8 @@ def lease_deferral(tree):
         text=True,
         errors="replace",
     )
-    # One path per line: a git dir whose path holds a space stays whole.
-    parts = out.stdout.splitlines() if out.returncode == 0 else []
+    # One path per line, split on "\n" alone: a git dir whose path holds a space, form feed, U+0085 or U+2028 stays whole (`splitlines` cuts at those).
+    parts = out.stdout.rstrip("\n").split("\n") if out.returncode == 0 else []
     if len(parts) != 2:
         return None
     try:
@@ -1359,13 +1359,14 @@ WORKTREE_PREFIX_RE = re.compile(r"/\S*?/\.claude/worktrees/[^/\s]+/")
 
 
 def registered_gate_runs(root):
-    """The `run` commands of the gates the landing tip registers (`scripts/ci-runner/gates.lock.json`); an unreadable registry admits none."""
+    """The `run` commands of the gates the landing tip registers (`scripts/ci-runner/gates.lock.json`); OSError names a registry that is missing, unreadable or not a JSON list, so no gate is rerun on a guess."""
+    path = pathlib.Path(root) / "scripts" / "ci-runner" / "gates.lock.json"
     try:
-        gates = json.loads(
-            (pathlib.Path(root) / "scripts" / "ci-runner" / "gates.lock.json").read_text()
-        )
-    except (OSError, ValueError):
-        return frozenset()
+        gates = json.loads(path.read_text())
+    except (OSError, ValueError) as exc:
+        raise OSError("the gate registry %s cannot be read: %s" % (path, exc)) from exc
+    if not isinstance(gates, list):
+        raise OSError("the gate registry %s is not a JSON list" % path)
     return frozenset(
         g["run"] for g in gates if isinstance(g, dict) and isinstance(g.get("run"), str)
     )
@@ -1492,7 +1493,7 @@ def step_compare(root, out, labels, run_step, is_foreign=None):
 
 
 def floor_compare(root, rc, out, run_tip, run_step=None, is_foreign=None):
-    """`(new, line)` of a red floor read against the landing tip, reusing `land_delta.judge`'s red delta: `new` the failing ids that pass on the tip or that it does not have, `line` the counts and the new ids by name. `new` is None (defer as before) when the floor is not a finished pytest red with named ids, or the tip run cannot be read; `line` then says why. The unit is the test id, as `land_delta.judge` judges a gate: a test already red on the tip is the tip's red, whatever its message (review ea9351e2.2). `is_foreign` (`floor_foreign`, None when unread) leaves a non-pytest finding located in a stale-base file the lease does not change out of `new` (`lease_owned_findings`)."""
+    """`(new, line)` of a red floor read against the landing tip, reusing `land_delta.judge`'s red delta: `new` the failing ids that pass on the tip or that it does not have, `line` the counts and the new ids by name. `new` is None (defer as before) when the floor is not a finished red, a red non-pytest step (gate, typecheck) has no output or no admitted rerun on the tip, or the tip run cannot be read; `line` then says why. A red non-pytest step compares its finding lines against the tip's and `new` is the list of the new ones (`step_compare`). The unit is the test id, as `land_delta.judge` judges a gate: a test already red on the tip is the tip's red, whatever its message (review ea9351e2.2). `is_foreign` (`floor_foreign`, None when unread) leaves a non-pytest finding located in a stale-base file the lease does not change out of `new` (`lease_owned_findings`)."""
     matches = [m for line in (out or "").splitlines() if (m := FLOOR_STEP_RE.match(line))]
     steps = [(int(m.group(1)), m.group(2)) for m in matches]
     cut = [m.group(2) for m in matches if m.group(3)]

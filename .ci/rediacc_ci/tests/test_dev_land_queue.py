@@ -3897,3 +3897,69 @@ def test_lb4_a_drain_with_its_own_floor_or_batch_never_starts_the_real_slim(
     lq.enqueue(common, ["b-1"], "me", None, spawn=lambda _c: None, trailers=lambda _c, _i: [])
     assert lq.drain(common, runs.batch, runs.then, run_floor=_extension_floor) == 0
     assert runs.calls == [["b-1"]]
+
+
+def test_default_tip_step_runs_the_admitted_argv_through_the_heavy_wrapper(monkeypatch, tmp_path):
+    """Review 0578a574.3: the real rerun builds the wrapper argv from the admitted step and reads its rc and output; a refused label starts nothing."""
+    (tmp_path / "scripts" / "ci-runner").mkdir(parents=True)
+    (tmp_path / "scripts" / "ci-runner" / "gates.lock.json").write_text(
+        json.dumps([{"id": "check:x", "run": "npm run check:x"}])
+    )
+    seen = {}
+
+    def fake_run(argv, **kwargs):
+        seen["argv"], seen["kwargs"] = list(argv), kwargs
+        return subprocess.CompletedProcess(argv, 3, "out\n", "err\n")
+
+    monkeypatch.setattr(lq.subprocess, "run", fake_run)
+    assert lq.default_tip_step(tmp_path, "gate npm run check:x") == (3, "out\nerr\n")
+    assert seen["argv"][1:5] == [
+        ".ci/rediacc_ci/dev/lease_weight.py",
+        "--heavy",
+        ".",
+        "bash",
+    ]
+    assert seen["argv"][5:] == ["-c", "npm run check:x"]
+    assert seen["kwargs"]["cwd"] == str(tmp_path)
+    assert seen["kwargs"]["timeout"] == lq.FLOOR_TIMEOUT
+    seen.clear()
+    assert lq.default_tip_step(tmp_path, "gate touch /tmp/pwned") is None
+    assert seen == {}, "a refused label starts no process"
+
+
+def test_a_timed_out_tip_step_defers_with_the_reason_named(monkeypatch, tmp_path):
+    (tmp_path / "scripts" / "ci-runner").mkdir(parents=True)
+    (tmp_path / "scripts" / "ci-runner" / "gates.lock.json").write_text(
+        json.dumps([{"id": "check:x", "run": "npm run check:x"}])
+    )
+
+    def fake_run(argv, **_kwargs):
+        raise subprocess.TimeoutExpired(argv, 1)
+
+    monkeypatch.setattr(lq.subprocess, "run", fake_run)
+    out = "--- gate npm run check:x (+0.0s..+1.0s rc=1)\nboom\nverify: step gate npm run check:x rc=1\n"
+    new, why = lq.step_compare(tmp_path, out, ["gate npm run check:x"], lq.default_tip_step)
+    assert new is None
+    assert "the tip run could not start" in why
+
+
+def test_an_unreadable_gate_registry_is_named_not_treated_as_empty(tmp_path):
+    """Review 9ea00af6.1: a missing, malformed or mis-shaped registry raises with its path; a readable one admits its commands (control)."""
+    registry = tmp_path / "scripts" / "ci-runner" / "gates.lock.json"
+    with pytest.raises(OSError, match=r"gates\.lock\.json cannot be read"):
+        lq.registered_gate_runs(tmp_path)
+    registry.parent.mkdir(parents=True)
+    registry.write_text("{not json")
+    with pytest.raises(OSError, match="cannot be read"):
+        lq.registered_gate_runs(tmp_path)
+    registry.write_text('{"run": "x"}')
+    with pytest.raises(OSError, match="not a JSON list"):
+        lq.registered_gate_runs(tmp_path)
+    registry.write_text(json.dumps([{"run": "npm run a"}, "junk", {"run": 3}]))
+    assert lq.registered_gate_runs(tmp_path) == frozenset({"npm run a"})
+    out = "--- gate npm run a (+0.0s..+1.0s rc=1)\nboom\n"
+    registry.unlink()
+    new, why = lq.step_compare(tmp_path, out, ["gate npm run a"], lq.default_tip_step)
+    assert new is None
+    assert "the tip run could not start" in why
+    assert "gates.lock.json" in why
