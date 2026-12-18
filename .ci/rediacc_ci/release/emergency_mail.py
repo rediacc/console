@@ -4,7 +4,7 @@ A red real-edge smoke is already confirmed by the smoke's own retries, and the o
 
 `send(region, route, status, excerpt, rollback)` returns the SES MessageId for the release record. No recipient address reaches stdout, stderr, an exception text or the returned record: SES error bodies are scrubbed of every recipient before they are kept.
 
-Environment: OPS_ALERT_EMAILS (comma-separated), AWS_SES_ACCESS_KEY_ID_EU, AWS_SES_SECRET_ACCESS_KEY_EU, AWS_SES_REGION_EU, optional OPS_MAIL_FROM_EMERGENCY (default emergency@rediacc.com), and OPS_HEALTH_INGEST_TOKEN for the ingest post.
+Environment: OPS_ALERT_EMAILS (comma-separated), AWS_SES_ACCESS_KEY_ID_EU, AWS_SES_SECRET_ACCESS_KEY_EU, AWS_SES_REGION_EU, optional OPS_MAIL_FROM_EMERGENCY (default emergency@notify.rediacc.cloud), and OPS_HEALTH_INGEST_TOKEN for the ingest post.
 
 Exit codes of the CLI: 0 sent and the ingest took the red, 1 the send failed or the ingest post failed (both recorded in the printed JSON record), 2 a bad argument or missing setting.
 
@@ -28,7 +28,7 @@ from typing import Any
 
 from rediacc_ci.release import ops_health_post
 
-DEFAULT_FROM = "emergency@rediacc.com"
+DEFAULT_FROM = "emergency@notify.rediacc.cloud"
 SUBJECT_PREFIX = "[EMERGENCY]"
 INGEST_SOURCE = "release-smoke"
 EXCERPT_CHARS = 2048

@@ -464,7 +464,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 
 | Plan | Status | lines | open | ticked | bytes |
 |---|---|---|---|---|---|
-| `agent/plans/PLAN-account-api-health.md` | approved | 93 | 3 | 9 | 22232 |
+| `agent/plans/PLAN-account-api-health.md` | approved | 94 | 3 | 9 | 23068 |
 | `agent/plans/PLAN-account-deadline-jobs.md` | approved | 31 | 3 | 0 | 2875 |
 | `agent/plans/PLAN-account-notices.md` | approved | 161 | 0 | 17 | 44392 |
 | `agent/plans/PLAN-account-sidebar-redesign.md` | approved | 441 | 2 | 13 | 65448 |

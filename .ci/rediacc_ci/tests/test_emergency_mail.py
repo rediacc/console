@@ -95,7 +95,7 @@ def test_send_signs_a_v2_post_and_returns_the_message_id() -> None:
     )
     assert "SignedHeaders=content-type;host;x-amz-content-sha256;x-amz-date" in auth
     payload = json.loads(request["body"])
-    assert payload["FromEmailAddress"] == "emergency@rediacc.com"
+    assert payload["FromEmailAddress"] == "emergency@notify.rediacc.cloud"
     assert payload["Destination"]["ToAddresses"] == [ADDRESS, ADDRESS_2]
     subject = payload["Content"]["Simple"]["Subject"]["Data"]
     assert subject.startswith("[EMERGENCY]")
