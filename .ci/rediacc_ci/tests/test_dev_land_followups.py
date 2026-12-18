@@ -480,3 +480,34 @@ def test_named_paths_keep_committing_an_already_dirty_moved_output(tmp_path):
     assert rc == 0, detail
     assert _committed(root) == ["agent/INDEX.md"]
     assert not notes
+
+
+def test_generate_commit_carries_the_landed_commits_pr_task_trailers(tmp_path):
+    """#5d54ac6d: the follow-up regenerate commit names the epics of the commits it follows, so check:ci-pr-task-trailers finds it."""
+    root = fixture(tmp_path)
+    (root / "f.txt").write_text("x\n")
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "feat: x\n\nPR-TASK: abc123")
+    landed = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=str(root), capture_output=True, text=True, check=True
+    ).stdout.strip()
+    (root / "scripts" / "data").mkdir(parents=True)
+    (root / "scripts" / "data" / "doc-registry.md").write_text("old\n")
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "registry\n\nPR-TASK: abc123")
+
+    def gen(r):
+        (r / "scripts" / "data" / "doc-registry.md").write_text("new\n")
+        return 0, ""
+
+    rc, detail = lf.second_generate(root, gen, trailers=lf.landed_trailers(root, [landed]))
+    assert rc == 0, detail
+    body = subprocess.run(
+        ["git", "log", "-1", "--format=%B"],
+        cwd=str(root),
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    assert "PR-TASK: abc123" in body.splitlines()
+    assert lf.landed_trailers(root, [landed, landed]) == ["PR-TASK: abc123"]

@@ -183,7 +183,19 @@ def _snapshot(root, paths):
     return out
 
 
-def second_generate(root, generate=default_generate, paths=(), emit=print):
+def landed_trailers(root, shas):
+    """The distinct `PR-TASK:` lines of the landed commits, in order, so a follow-up commit names the epics it serves (#5d54ac6d: 31 regenerate commits carried none and failed check:ci-pr-task-trailers)."""
+    seen: list[str] = []
+    for sha in shas:
+        done = _git(root, "log", "-1", "--format=%B", sha)
+        for raw in (done.stdout or "").splitlines() if not done.returncode else ():
+            line = raw.strip()
+            if line.startswith("PR-TASK:") and line not in seen:
+                seen.append(line)
+    return seen
+
+
+def second_generate(root, generate=default_generate, paths=(), emit=print, trailers=()):
     """Run the generators once more and commit what they moved; `(rc, detail)`. With `paths` given, the caller names the outputs and every one that moved is committed. With none, every path outside LIVE_STORES that was clean before and moved is committed, and a path that was already dirty before the run and moved is left uncommitted (its earlier edit may belong to another session) and named in a `note:` line."""
     before = _snapshot(root, paths)
     rc, detail = generate(root)
@@ -205,7 +217,8 @@ def second_generate(root, generate=default_generate, paths=(), emit=print):
     body = (
         "chore(land): regenerate %s after the landing ticks\n\n"
         "The ticks changed the inputs of the generated outputs; the landing ran the generators again and commits what moved.\n\n"
-        "Release-Note: none -- regenerated outputs of landed ticks\n" % ", ".join(moved)
+        "%sRelease-Note: none -- regenerated outputs of landed ticks\n"
+        % (", ".join(moved), "".join(t + "\n" for t in trailers))
     )
     fd, msg = tempfile.mkstemp(prefix="land-followups-", suffix=".msg")
     try:
@@ -263,7 +276,12 @@ def run(
     step("followup tick-proven", lambda: (tick_fn or default_tick)(root, me, accepts_run))
     step(
         "followup generate",
-        lambda: second_generate(root, generate_fn or default_generate, emit=emit),
+        lambda: second_generate(
+            root,
+            generate_fn or default_generate,
+            emit=emit,
+            trailers=landed_trailers(root, landed_shas),
+        ),
     )
 
     def file_marks():
