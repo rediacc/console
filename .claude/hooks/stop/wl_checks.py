@@ -1525,8 +1525,7 @@ def outq_add(
     if wl_effort.digested(key, wl_effort.active()):
         wl_outcomes.note(state_doc, key, text, True)
         _fresh = advise_note(state_doc, key, text, "queue")
-        if _fresh:
-            S.save_state(worklist, session_id, state_doc)
+        S.save_state(worklist, session_id, state_doc)
         return _fresh
     _shown = wl_effort.advises(key, wl_effort.active())
     # The outcome ledger records every advisory, shown or hidden (agent/plans/PLAN-stop-hook-effort-tuning.md T1).

@@ -285,6 +285,15 @@ def test_outq_add_sends_an_advise_key_to_the_digest_and_an_on_key_to_the_queue(s
     assert "host-temp" in [e["key"] for e in doc["outq"]["items"]]
 
 
+def test_outq_add_persists_on_every_call_even_when_an_advise_key_is_unchanged(stop, monkeypatch):
+    wl, sid, doc = stop
+    saved = []
+    monkeypatch.setattr(K.S, "save_state", lambda *_a, **_k: saved.append(1))
+    assert K.outq_add(wl, sid, doc, "host-temp", "swept 3 trees", 1) is True
+    assert K.outq_add(wl, sid, doc, "host-temp", "swept 3 trees", 1) is False
+    assert len(saved) == 2
+
+
 # ---- through the real Stop hook ------------------------------------------------------------------
 
 
