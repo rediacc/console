@@ -26,6 +26,7 @@
   "commands.auth.login.noSession": "Il server degli account non ha restituito alcuna sessione per l'accesso senza browser.",
   "commands.auth.login.noSubscription": "L'account non ha alcun abbonamento per cui emettere un token CLI.",
   "commands.auth.login.openBrowser": "Visita questo URL per autorizzare:",
+  "commands.auth.login.optionOrg": "Associa l'accesso a questo ID organizzazione (predefinito: REDIACC_LOGIN_ORG)",
   "commands.auth.login.optionPasswordStdin": "Accedere senza browser con la password dell'account letta da stdin (richiede REDIACC_LOGIN_EMAIL)",
   "commands.auth.login.optionTokenEnv": "Legge il token API da questa variabile d'ambiente invece che da stdin",
   "commands.auth.login.orgChosen": "Più organizzazioni in questo account: viene usata \"{{org}}\", la prima con un abbonamento attivo.",

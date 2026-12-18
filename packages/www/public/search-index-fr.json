@@ -8102,7 +8102,7 @@
   {
     "id": "search-12971",
     "content": "14.2 login",
-    "body": "S’authentifier avec un jeton API du portail web rdc auth login [options] | Option | Libellé | Requis | Défaut | |------|-------------|----------|---------| | -t, --token <source> | Lire le jeton d'API (rdt_...) depuis stdin : passez - (un jeton en ligne de commande est refusé). | Non | - | | --token-env <var> | Lire le jeton d'API depuis cette variable d'environnement plutôt que depuis stdin | Non | - | | --password-stdin | Se connecter sans navigateur avec le mot de passe du compte lu sur stdin (REDIACC_LOGIN_EMAIL requis) | Non | - | | --server <url> | URL du serveur de compte | Non | - | <a id=\"cli-local-auth-register\"></a>",
+    "body": "S’authentifier avec un jeton API du portail web rdc auth login [options] | Option | Libellé | Requis | Défaut | |------|-------------|----------|---------| | -t, --token <source> | Lire le jeton d'API (rdt_...) depuis stdin : passez - (un jeton en ligne de commande est refusé). | Non | - | | --token-env <var> | Lire le jeton d'API depuis cette variable d'environnement plutôt que depuis stdin | Non | - | | --password-stdin | Se connecter sans navigateur avec le mot de passe du compte lu sur stdin (REDIACC_LOGIN_EMAIL requis) | Non | - | | --server <url> | URL du serveur de compte | Non | - | | --org <id> | Lier la connexion à cet identifiant d'organisation (par défaut : REDIACC_LOGIN_ORG) | Non | - | <a id=\"cli-local-auth-register\"></a>",
     "excerpt": "S’authentifier avec un jeton API du portail web rdc auth login [options] | Option | Libellé | Requis | Défaut | |------|-------------|----------|-----...",
     "category": "Documentation",
     "page": "/fr/docs/cli-application",

@@ -8102,7 +8102,7 @@
   {
     "id": "search-10918",
     "content": "14.2 login",
-    "body": "Autentimine brauseri või API tokeni kaudu rdc auth login [options] | Lipuke | Kirjeldus | Kohustuslik | Vaikimisi | |------|-------------|----------|---------| | -t, --token <source> | Loeb API tokeni (rdt_...) stdin-ist: andke - (käsureal antud tokenist keeldutakse). | Ei | - | | --token-env <var> | Loeb API tokeni stdin-i asemel sellest keskkonnamuutujast | Ei | - | | --password-stdin | Logi sisse ilma brauserita, lugedes konto parooli stdin-ist (vajalik on REDIACC_LOGIN_EMAIL) | Ei | - | | --server <url> | Kontoserveri URL | Ei | - | <a id=\"cli-local-auth-register\"></a>",
+    "body": "Autentimine brauseri või API tokeni kaudu rdc auth login [options] | Lipuke | Kirjeldus | Kohustuslik | Vaikimisi | |------|-------------|----------|---------| | -t, --token <source> | Loeb API tokeni (rdt_...) stdin-ist: andke - (käsureal antud tokenist keeldutakse). | Ei | - | | --token-env <var> | Loeb API tokeni stdin-i asemel sellest keskkonnamuutujast | Ei | - | | --password-stdin | Logi sisse ilma brauserita, lugedes konto parooli stdin-ist (vajalik on REDIACC_LOGIN_EMAIL) | Ei | - | | --server <url> | Kontoserveri URL | Ei | - | | --org <id> | Seo sisselogimine selle organisatsiooni ID-ga (vaikimisi: REDIACC_LOGIN_ORG) | Ei | - | <a id=\"cli-local-auth-register\"></a>",
     "excerpt": "Autentimine brauseri või API tokeni kaudu rdc auth login [options] | Lipuke | Kirjeldus | Kohustuslik | Vaikimisi | |------|-------------|----------|-...",
     "category": "Documentation",
     "page": "/et/docs/cli-application",

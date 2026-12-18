@@ -2645,6 +2645,7 @@ Authenticate via browser or API token
 - `--token-env <var>`: Read the API token from this environment variable instead of stdin
 - `--password-stdin`: Sign in headlessly with the account password read from stdin (REDIACC_LOGIN_EMAIL required)
 - `--server <url>`: Account server URL
+- `--org <id>`: Bind the login to this organization id (default: REDIACC_LOGIN_ORG)
 
 ### rdc auth register
 

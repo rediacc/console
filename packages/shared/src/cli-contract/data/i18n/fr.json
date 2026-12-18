@@ -26,6 +26,7 @@
   "commands.auth.login.noSession": "Le serveur de comptes n'a renvoyé aucune session pour la connexion sans navigateur.",
   "commands.auth.login.noSubscription": "Le compte n'a aucun abonnement pour lequel émettre un jeton CLI.",
   "commands.auth.login.openBrowser": "Visitez cette URL pour autoriser :",
+  "commands.auth.login.optionOrg": "Lier la connexion à cet identifiant d'organisation (par défaut : REDIACC_LOGIN_ORG)",
   "commands.auth.login.optionPasswordStdin": "Se connecter sans navigateur avec le mot de passe du compte lu sur stdin (REDIACC_LOGIN_EMAIL requis)",
   "commands.auth.login.optionTokenEnv": "Lire le jeton d'API depuis cette variable d'environnement plutôt que depuis stdin",
   "commands.auth.login.orgChosen": "Plusieurs organisations sur ce compte : \"{{org}}\" est utilisée, la première avec un abonnement actif.",

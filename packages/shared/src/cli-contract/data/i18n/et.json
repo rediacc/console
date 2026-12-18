@@ -26,6 +26,7 @@
   "commands.auth.login.noSession": "Kontoserver ei tagastanud brauserita sisselogimiseks seanssi.",
   "commands.auth.login.noSubscription": "Kontol pole tellimust, mille jaoks CLI tokenit välja anda.",
   "commands.auth.login.openBrowser": "Autoriseerimiseks külasta seda URL-i:",
+  "commands.auth.login.optionOrg": "Seo sisselogimine selle organisatsiooni ID-ga (vaikimisi: REDIACC_LOGIN_ORG)",
   "commands.auth.login.optionPasswordStdin": "Logi sisse ilma brauserita, lugedes konto parooli stdin-ist (vajalik on REDIACC_LOGIN_EMAIL)",
   "commands.auth.login.optionTokenEnv": "Loeb API tokeni stdin-i asemel sellest keskkonnamuutujast",
   "commands.auth.login.orgChosen": "Kontol on mitu organisatsiooni: kasutatakse \"{{org}}\", esimest aktiivse tellimusega.",

@@ -26,6 +26,7 @@
   "commands.auth.login.noSession": "アカウントサーバーがブラウザなしのサインインのセッションを返しませんでした。",
   "commands.auth.login.noSubscription": "CLI トークンを発行できるサブスクリプションがアカウントにありません。",
   "commands.auth.login.openBrowser": "このURLにアクセスして認証してください：",
+  "commands.auth.login.optionOrg": "このログインを指定した組織 ID に紐づけます (既定: REDIACC_LOGIN_ORG)",
   "commands.auth.login.optionPasswordStdin": "stdin から読み取ったアカウントのパスワードでブラウザなしでサインインします (REDIACC_LOGIN_EMAIL が必要)",
   "commands.auth.login.optionTokenEnv": "stdin ではなく、この環境変数から API トークンを読み取ります",
   "commands.auth.login.orgChosen": "このアカウントには複数の組織があります。有効なサブスクリプションを持つ最初の組織「{{org}}」を使用します。",

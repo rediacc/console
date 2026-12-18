@@ -8102,7 +8102,7 @@
   {
     "id": "search-25289",
     "content": "14.2 login",
-    "body": "Web portaldan alınan API belirteci ile kimlik doğrulama rdc auth login [options] | Bayrak | Açıklama | Gerekli | Varsayılan | |------|-------------|----------|---------| | -t, --token <source> | API belirtecini (rdt_...) stdin'den okur: - verin (komut satırındaki belirteç reddedilir). | Hayır | - | | --token-env <var> | API belirtecini stdin yerine bu ortam değişkeninden okur | Hayır | - | | --password-stdin | Hesap parolasını stdin'den okuyarak tarayıcısız oturum aç (REDIACC_LOGIN_EMAIL gerekir) | Hayır | - | | --server <url> | Hesap sunucusu URL'si | Hayır | - | <a id=\"cli-local-auth-register\"></a>",
+    "body": "Web portaldan alınan API belirteci ile kimlik doğrulama rdc auth login [options] | Bayrak | Açıklama | Gerekli | Varsayılan | |------|-------------|----------|---------| | -t, --token <source> | API belirtecini (rdt_...) stdin'den okur: - verin (komut satırındaki belirteç reddedilir). | Hayır | - | | --token-env <var> | API belirtecini stdin yerine bu ortam değişkeninden okur | Hayır | - | | --password-stdin | Hesap parolasını stdin'den okuyarak tarayıcısız oturum aç (REDIACC_LOGIN_EMAIL gerekir) | Hayır | - | | --server <url> | Hesap sunucusu URL'si | Hayır | - | | --org <id> | Girişi bu kuruluş kimliğine bağla (varsayılan: REDIACC_LOGIN_ORG) | Hayır | - | <a id=\"cli-local-auth-register\"></a>",
     "excerpt": "Web portaldan alınan API belirteci ile kimlik doğrulama rdc auth login [options] | Bayrak | Açıklama | Gerekli | Varsayılan | |------|-------------|--...",
     "category": "Documentation",
     "page": "/tr/docs/cli-application",

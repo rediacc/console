@@ -7,7 +7,7 @@ order: 2
 language: ar
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/ar/cli.json
-sourceHash: "3cfbf66b838f4fff"
+sourceHash: "d0862c61e90533fe"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -5698,6 +5698,7 @@ rdc auth login [options]
 | `--token-env <var>` | {{t:cli.commands.auth.login.optionTokenEnv}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--password-stdin` | {{t:cli.commands.auth.login.optionPasswordStdin}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--server <url>` | {{t:cli.options.serverUrl}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--org <id>` | {{t:cli.commands.auth.login.optionOrg}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
 <a id="cli-local-auth-register"></a>

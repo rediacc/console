@@ -26,6 +26,7 @@
   "commands.auth.login.noSession": "Hesap sunucusu tarayıcısız oturum açma için oturum döndürmedi.",
   "commands.auth.login.noSubscription": "Hesapta CLI belirteci oluşturulabilecek bir abonelik yok.",
   "commands.auth.login.openBrowser": "Yetkilendirmek için bu URL'yi ziyaret edin:",
+  "commands.auth.login.optionOrg": "Girişi bu kuruluş kimliğine bağla (varsayılan: REDIACC_LOGIN_ORG)",
   "commands.auth.login.optionPasswordStdin": "Hesap parolasını stdin'den okuyarak tarayıcısız oturum aç (REDIACC_LOGIN_EMAIL gerekir)",
   "commands.auth.login.optionTokenEnv": "API belirtecini stdin yerine bu ortam değişkeninden okur",
   "commands.auth.login.orgChosen": "Bu hesapta birden fazla kuruluş var: etkin aboneliği olan ilk kuruluş \"{{org}}\" kullanılıyor.",

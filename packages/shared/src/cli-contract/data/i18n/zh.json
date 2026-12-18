@@ -26,6 +26,7 @@
   "commands.auth.login.noSession": "账户服务器没有为免浏览器登录返回会话。",
   "commands.auth.login.noSubscription": "该账户没有可用于签发 CLI 令牌的订阅。",
   "commands.auth.login.openBrowser": "请访问此链接进行授权：",
+  "commands.auth.login.optionOrg": "将登录绑定到此组织 ID (默认值: REDIACC_LOGIN_ORG)",
   "commands.auth.login.optionPasswordStdin": "使用从 stdin 读取的账户密码免浏览器登录（需要 REDIACC_LOGIN_EMAIL）",
   "commands.auth.login.optionTokenEnv": "从该环境变量而不是 stdin 读取 API 令牌",
   "commands.auth.login.orgChosen": "此账户有多个组织：使用第一个拥有有效订阅的组织“{{org}}”。",

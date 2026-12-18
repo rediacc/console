@@ -8102,7 +8102,7 @@
   {
     "id": "search-6812",
     "content": "14.2 login",
-    "body": "Authenticate via browser or API token rdc auth login [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | -t, --token <source> | Read the API token (rdt_...) from stdin: pass - (a token value on the command line is refused). | No | - | | --token-env <var> | Read the API token from this environment variable instead of stdin | No | - | | --password-stdin | Sign in headlessly with the account password read from stdin (REDIACC_LOGIN_EMAIL required) | No | - | | --server <url> | Account server URL | No | - | <a id=\"cli-local-auth-register\"></a>",
+    "body": "Authenticate via browser or API token rdc auth login [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | -t, --token <source> | Read the API token (rdt_...) from stdin: pass - (a token value on the command line is refused). | No | - | | --token-env <var> | Read the API token from this environment variable instead of stdin | No | - | | --password-stdin | Sign in headlessly with the account password read from stdin (REDIACC_LOGIN_EMAIL required) | No | - | | --server <url> | Account server URL | No | - | | --org <id> | Bind the login to this organization id (default: REDIACC_LOGIN_ORG) | No | - | <a id=\"cli-local-auth-register\"></a>",
     "excerpt": "Authenticate via browser or API token rdc auth login [options] | Flag | Description | Required | Default | |------|-------------|----------|---------|...",
     "category": "Documentation",
     "page": "/en/docs/cli-application",

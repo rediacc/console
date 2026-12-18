@@ -8102,7 +8102,7 @@
   {
     "id": "search-27342",
     "content": "14.2 login",
-    "body": "使用Web门户的API令牌进行认证 rdc auth login [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | -t, --token <source> | 从 stdin 读取 API 令牌（rdt_...）：传入 -（命令行中的令牌值会被拒绝）。 | 否 | - | | --token-env <var> | 从该环境变量而不是 stdin 读取 API 令牌 | 否 | - | | --password-stdin | 使用从 stdin 读取的账户密码免浏览器登录（需要 REDIACC_LOGIN_EMAIL） | 否 | - | | --server <url> | 账户服务器URL | 否 | - | <a id=\"cli-local-auth-register\"></a>",
+    "body": "使用Web门户的API令牌进行认证 rdc auth login [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | -t, --token <source> | 从 stdin 读取 API 令牌（rdt_...）：传入 -（命令行中的令牌值会被拒绝）。 | 否 | - | | --token-env <var> | 从该环境变量而不是 stdin 读取 API 令牌 | 否 | - | | --password-stdin | 使用从 stdin 读取的账户密码免浏览器登录（需要 REDIACC_LOGIN_EMAIL） | 否 | - | | --server <url> | 账户服务器URL | 否 | - | | --org <id> | 将登录绑定到此组织 ID (默认值: REDIACC_LOGIN_ORG) | 否 | - | <a id=\"cli-local-auth-register\"></a>",
     "excerpt": "使用Web门户的API令牌进行认证 rdc auth login [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | -t, --token <source> | 从 stdin 读取 API...",
     "category": "Documentation",
     "page": "/zh/docs/cli-application",

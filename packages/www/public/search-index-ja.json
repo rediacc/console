@@ -8102,7 +8102,7 @@
   {
     "id": "search-17077",
     "content": "14.2 login",
-    "body": "WebポータルのAPIトークンで認証 rdc auth login [options] | フラグ | 説明 | 必須 | デフォルト | |------|-------------|----------|---------| | -t, --token <source> | API トークン（rdt_...）を stdin から読み取ります。- を指定してください（コマンドライン上のトークンは拒否されます）。 | いいえ | - | | --token-env <var> | stdin ではなく、この環境変数から API トークンを読み取ります | いいえ | - | | --password-stdin | stdin から読み取ったアカウントのパスワードでブラウザなしでサインインします (REDIACC_LOGIN_EMAIL が必要) | いいえ | - | | --server <url> | アカウントサーバーURL | いいえ | - | <a id=\"cli-local-auth-register\"></a>",
+    "body": "WebポータルのAPIトークンで認証 rdc auth login [options] | フラグ | 説明 | 必須 | デフォルト | |------|-------------|----------|---------| | -t, --token <source> | API トークン（rdt_...）を stdin から読み取ります。- を指定してください（コマンドライン上のトークンは拒否されます）。 | いいえ | - | | --token-env <var> | stdin ではなく、この環境変数から API トークンを読み取ります | いいえ | - | | --password-stdin | stdin から読み取ったアカウントのパスワードでブラウザなしでサインインします (REDIACC_LOGIN_EMAIL が必要) | いいえ | - | | --server <url> | アカウントサーバーURL | いいえ | - | | --org <id> | このログインを指定した組織 ID に紐づけます (既定: REDIACC_LOGIN_ORG) | いいえ | - | <a id=\"cli-local-auth-register\"></a>",
     "excerpt": "WebポータルのAPIトークンで認証 rdc auth login [options] | フラグ | 説明 | 必須 | デフォルト | |------|-------------|----------|---------| | -t, --token <source> | API トークン（rd...",
     "category": "Documentation",
     "page": "/ja/docs/cli-application",

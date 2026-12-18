@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '0c67676553cb0e92';
+export const CLI_CONTRACT_VERSION = '70e7c86c3cbfe1a7';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "0c67676553cb0e92",
+  "version": "70e7c86c3cbfe1a7",
   "languages": [
     "ar",
     "de",
@@ -238,6 +238,17 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "options.serverUrl",
           "label": "Account server URL"
+        },
+        {
+          "flags": "--org <id>",
+          "long": "org",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.auth.login.optionOrg",
+          "label": "Bind the login to this organization id (default: REDIACC_LOGIN_ORG)"
         }
       ],
       "positionals": [],

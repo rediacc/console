@@ -26,6 +26,7 @@
   "commands.auth.login.noSession": "El servidor de cuentas no devolvió ninguna sesión para el inicio de sesión sin navegador.",
   "commands.auth.login.noSubscription": "La cuenta no tiene ninguna suscripción para la que emitir un token de CLI.",
   "commands.auth.login.openBrowser": "Visite esta URL para autorizar:",
+  "commands.auth.login.optionOrg": "Vincular el inicio de sesión a este ID de organización (por defecto: REDIACC_LOGIN_ORG)",
   "commands.auth.login.optionPasswordStdin": "Iniciar sesión sin navegador con la contraseña de la cuenta leída desde stdin (requiere REDIACC_LOGIN_EMAIL)",
   "commands.auth.login.optionTokenEnv": "Lee el token de API desde esta variable de entorno en lugar de stdin",
   "commands.auth.login.orgChosen": "Varias organizaciones en esta cuenta: se usa \"{{org}}\", la primera con una suscripción activa.",

@@ -8102,7 +8102,7 @@
   {
     "id": "search-4759",
     "content": "14.2 login",
-    "body": "Mit einem API-Token aus dem Webportal authentifizieren rdc auth login [options] | Option | Beschreibung | Erforderlich | Standard | |------|-------------|----------|---------| | -t, --token <source> | API-Token (rdt_...) von stdin lesen: - übergeben (ein Token direkt in der Befehlszeile wird abgelehnt). | Nein | - | | --token-env <var> | Liest das API-Token aus dieser Umgebungsvariable statt von stdin | Nein | - | | --password-stdin | Headless mit dem Kontopasswort anmelden, das von stdin gelesen wird (REDIACC_LOGIN_EMAIL erforderlich) | Nein | - | | --server <url> | Account-Server-URL | Nein | - | <a id=\"cli-local-auth-register\"></a>",
+    "body": "Mit einem API-Token aus dem Webportal authentifizieren rdc auth login [options] | Option | Beschreibung | Erforderlich | Standard | |------|-------------|----------|---------| | -t, --token <source> | API-Token (rdt_...) von stdin lesen: - übergeben (ein Token direkt in der Befehlszeile wird abgelehnt). | Nein | - | | --token-env <var> | Liest das API-Token aus dieser Umgebungsvariable statt von stdin | Nein | - | | --password-stdin | Headless mit dem Kontopasswort anmelden, das von stdin gelesen wird (REDIACC_LOGIN_EMAIL erforderlich) | Nein | - | | --server <url> | Account-Server-URL | Nein | - | | --org <id> | Die Anmeldung an diese Organisations-ID binden (Standard: REDIACC_LOGIN_ORG) | Nein | - | <a id=\"cli-local-auth-register\"></a>",
     "excerpt": "Mit einem API-Token aus dem Webportal authentifizieren rdc auth login [options] | Option | Beschreibung | Erforderlich | Standard | |------|----------...",
     "category": "Documentation",
     "page": "/de/docs/cli-application",

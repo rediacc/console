@@ -26,6 +26,7 @@
   "commands.auth.login.noSession": "لم يُرجع خادم الحساب أي جلسة لتسجيل الدخول بدون متصفح.",
   "commands.auth.login.noSubscription": "لا يملك الحساب اشتراكًا لإصدار رمز CLI له.",
   "commands.auth.login.openBrowser": "قم بزيارة هذا الرابط للتفويض:",
+  "commands.auth.login.optionOrg": "ربط تسجيل الدخول بمعرّف هذه المؤسسة (الافتراضي: REDIACC_LOGIN_ORG)",
   "commands.auth.login.optionPasswordStdin": "تسجيل الدخول بدون متصفح بكلمة مرور الحساب المقروءة من stdin (يلزم REDIACC_LOGIN_EMAIL)",
   "commands.auth.login.optionTokenEnv": "يقرأ رمز API من متغير البيئة هذا بدلًا من stdin",
   "commands.auth.login.orgChosen": "يوجد عدة مؤسسات في هذا الحساب: يتم استخدام \"{{org}}\"، أول مؤسسة لديها اشتراك نشط.",

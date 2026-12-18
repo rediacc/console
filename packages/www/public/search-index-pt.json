@@ -8102,7 +8102,7 @@
   {
     "id": "search-21183",
     "content": "14.2 login",
-    "body": "Autenticar via browser ou token de API rdc auth login [options] | Flag | Descrição | Obrigatório | Predefinição | |------|-------------|----------|---------| | -t, --token <source> | Lê o token de API (rdt_...) de stdin: passe - (um token na linha de comandos é recusado). | Não | - | | --token-env <var> | Lê o token de API desta variável de ambiente em vez de stdin | Não | - | | --password-stdin | Iniciar sessão sem browser com a palavra-passe da conta lida de stdin (exige REDIACC_LOGIN_EMAIL) | Não | - | | --server <url> | URL do servidor de conta | Não | - | <a id=\"cli-local-auth-register\"></a>",
+    "body": "Autenticar via browser ou token de API rdc auth login [options] | Flag | Descrição | Obrigatório | Predefinição | |------|-------------|----------|---------| | -t, --token <source> | Lê o token de API (rdt_...) de stdin: passe - (um token na linha de comandos é recusado). | Não | - | | --token-env <var> | Lê o token de API desta variável de ambiente em vez de stdin | Não | - | | --password-stdin | Iniciar sessão sem browser com a palavra-passe da conta lida de stdin (exige REDIACC_LOGIN_EMAIL) | Não | - | | --server <url> | URL do servidor de conta | Não | - | | --org <id> | Vincular o login a este ID de organização (padrão: REDIACC_LOGIN_ORG) | Não | - | <a id=\"cli-local-auth-register\"></a>",
     "excerpt": "Autenticar via browser ou token de API rdc auth login [options] | Flag | Descrição | Obrigatório | Predefinição | |------|-------------|----------|---...",
     "category": "Documentation",
     "page": "/pt/docs/cli-application",

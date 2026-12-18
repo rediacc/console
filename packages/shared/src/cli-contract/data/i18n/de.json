@@ -26,6 +26,7 @@
   "commands.auth.login.noSession": "Der Kontoserver hat für die Headless-Anmeldung keine Sitzung zurückgegeben.",
   "commands.auth.login.noSubscription": "Das Konto hat kein Abonnement, für das ein CLI-Token ausgestellt werden könnte.",
   "commands.auth.login.openBrowser": "Besuchen Sie diese URL zur Autorisierung:",
+  "commands.auth.login.optionOrg": "Die Anmeldung an diese Organisations-ID binden (Standard: REDIACC_LOGIN_ORG)",
   "commands.auth.login.optionPasswordStdin": "Headless mit dem Kontopasswort anmelden, das von stdin gelesen wird (REDIACC_LOGIN_EMAIL erforderlich)",
   "commands.auth.login.optionTokenEnv": "Liest das API-Token aus dieser Umgebungsvariable statt von stdin",
   "commands.auth.login.orgChosen": "Mehrere Organisationen in diesem Konto: \"{{org}}\" wird verwendet, die erste mit aktivem Abonnement.",

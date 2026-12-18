@@ -26,6 +26,7 @@
   "commands.auth.login.noSession": "The account server returned no session for the headless login.",
   "commands.auth.login.noSubscription": "The account has no subscription to mint a CLI token for.",
   "commands.auth.login.openBrowser": "Visit this URL to authorize:",
+  "commands.auth.login.optionOrg": "Bind the login to this organization id (default: REDIACC_LOGIN_ORG)",
   "commands.auth.login.optionPasswordStdin": "Sign in headlessly with the account password read from stdin (REDIACC_LOGIN_EMAIL required)",
   "commands.auth.login.optionTokenEnv": "Read the API token from this environment variable instead of stdin",
   "commands.auth.login.orgChosen": "Several organizations on this account: using \"{{org}}\", the first with an active subscription.",

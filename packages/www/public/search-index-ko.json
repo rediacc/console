@@ -8102,7 +8102,7 @@
   {
     "id": "search-19130",
     "content": "14.2 login",
-    "body": "브라우저 또는 API 토큰으로 인증합니다 rdc auth login [options] | 플래그 | 설명 | 필수 | 기본값 | |------|-------------|----------|---------| | -t, --token <source> | stdin에서 API 토큰(rdt_...)을 읽습니다. -를 전달하세요(명령줄의 토큰 값은 거부됩니다). | 아니오 | - | | --token-env <var> | stdin 대신 이 환경 변수에서 API 토큰을 읽습니다 | 아니오 | - | | --password-stdin | stdin에서 읽은 계정 비밀번호로 브라우저 없이 로그인합니다 (REDIACC_LOGIN_EMAIL 필요) | 아니오 | - | | --server <url> | 계정 서버 URL | 아니오 | - | <a id=\"cli-local-auth-register\"></a>",
+    "body": "브라우저 또는 API 토큰으로 인증합니다 rdc auth login [options] | 플래그 | 설명 | 필수 | 기본값 | |------|-------------|----------|---------| | -t, --token <source> | stdin에서 API 토큰(rdt_...)을 읽습니다. -를 전달하세요(명령줄의 토큰 값은 거부됩니다). | 아니오 | - | | --token-env <var> | stdin 대신 이 환경 변수에서 API 토큰을 읽습니다 | 아니오 | - | | --password-stdin | stdin에서 읽은 계정 비밀번호로 브라우저 없이 로그인합니다 (REDIACC_LOGIN_EMAIL 필요) | 아니오 | - | | --server <url> | 계정 서버 URL | 아니오 | - | | --org <id> | 로그인을 이 조직 ID에 연결합니다 (기본값: REDIACC_LOGIN_ORG) | 아니오 | - | <a id=\"cli-local-auth-register\"></a>",
     "excerpt": "브라우저 또는 API 토큰으로 인증합니다 rdc auth login [options] | 플래그 | 설명 | 필수 | 기본값 | |------|-------------|----------|---------| | -t, --token <source> | stdin에서 A...",
     "category": "Documentation",
     "page": "/ko/docs/cli-application",
