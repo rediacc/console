@@ -966,9 +966,23 @@ def fixset_files(root, ids, live_paths=None):
 
 QUEUE_REL = "agent/plans/QUEUE.md"
 
+# Ledgers the Stop hook itself appends to on every stop (wl_outcomes.LEDGER_REL, wl_claimcheck.CENSUS_REL): runtime state like the QUEUE refresh, never the lead's fix, so a stop's own row never draws the sweep or proof questions.
+HOOK_APPENDED_LEDGERS = frozenset(
+    {"agent/ledgers/effort-outcomes.jsonl", "agent/ledgers/census-claim-check.jsonl"}
+)
+
 
 def _hook_refresh_only(root, rel):
     """True when the dirty `rel` is agent/plans/QUEUE.md and its only difference from HEAD lies inside the `## In flight` markers, which the Stop hook itself rewrites on every stop (wl_planqueue.refresh_inflight, 9b22294e6). That rewrite is the hook's runtime state, not the session's work, and counting it put the proof and sweep questions on every stop (test_r1_a_live_writers_edit_asks_no_sweep_or_proof). Any other change to the file keeps it in the fix-set."""
+    if rel.endswith("/"):
+        # An untracked directory is one porcelain row: it is hook state only when every file inside is.
+        base = pathlib.Path(root) / rel
+        inside = [p for p in base.rglob("*") if p.is_file()] if base.is_dir() else []
+        return bool(inside) and all(
+            p.relative_to(root).as_posix() in HOOK_APPENDED_LEDGERS for p in inside
+        )
+    if rel in HOOK_APPENDED_LEDGERS:
+        return True
     if rel != QUEUE_REL:
         return False
     import wl_planqueue as Q
