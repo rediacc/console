@@ -68,3 +68,41 @@ def test_a_present_map_is_read_not_the_default(tmp_path):
     pd = wlfix.import_wl("wl_plandeps")
     repo = _tree(tmp_path / "repo", mark=True, live=["bench", "edge-x"])
     assert pd._live_targets(_private_hook(tmp_path), repo) == ("bench", "edge-x")
+
+
+def _outside_any_repository(tmp_path, *, mark):
+    """A directory chain with no `.git` entry above it, the mark (or not) on its top directory, and the cwd two levels below."""
+    top = _tree(tmp_path / "top", repo=False, mark=mark)
+    cwd = top / "sub" / "deep"
+    cwd.mkdir(parents=True)
+    if any((d / ".git").exists() for d in (cwd, *cwd.parents)):
+        pytest.skip("the temp directory sits inside a repository, so the cwd has a git root")
+    return top, cwd
+
+
+def test_a_cwd_outside_any_repository_is_searched_through_every_ancestor(tmp_path):
+    """Review b28446af.2: with no git root above the cwd, `_real_checkout` walks every ancestor, so a marked directory above a non-repository cwd is a real checkout and the default is refused."""
+    pd = wlfix.import_wl("wl_plandeps")
+    top, cwd = _outside_any_repository(tmp_path, mark=True)
+    assert pd._real_checkout(cwd) == top
+    with pytest.raises(FileNotFoundError) as exc:
+        pd._live_targets(_private_hook(tmp_path), cwd)
+    assert "real checkout" in str(exc.value)
+    assert str(top) in str(exc.value)
+
+
+def test_a_cwd_outside_any_repository_with_no_mark_reads_the_default(tmp_path):
+    pd = wlfix.import_wl("wl_plandeps")
+    _top, cwd = _outside_any_repository(tmp_path, mark=False)
+    assert pd._real_checkout(cwd) is None
+    assert pd._live_targets(_private_hook(tmp_path), cwd) == pd.DEFAULT_LIVE_TARGETS
+
+
+def test_the_docstring_names_the_real_checkout_raise_beside_the_default():
+    """Review b28446af.1: the docstring said a tree without the map reads the default, though a real checkout without it raises."""
+    pd = wlfix.import_wl("wl_plandeps")
+    doc = pd._live_targets.__doc__ or ""
+    assert "DEFAULT_LIVE_TARGETS" in doc
+    assert "real checkout" in doc
+    assert "FileNotFoundError" in doc
+    assert "A tree without the map reads" not in doc

@@ -129,7 +129,7 @@ def _real_checkout(start: pathlib.Path) -> pathlib.Path | None:
 def _live_targets(
     hook_file: pathlib.Path | None = None, cwd: pathlib.Path | None = None
 ) -> tuple[str, ...]:
-    """The live tier's targets, read from proof-tiers.json (`surfaces.<name>.live`) in first-seen order, so a target the map gains is accepted without a second list to edit (the `vm` target left a hand-kept tuple stale). The map is found by `_find_proof_tiers`. A tree without the map reads `DEFAULT_LIVE_TARGETS`; an unreadable map is an error, never an empty tier."""
+    """The live tier's targets, read from proof-tiers.json (`surfaces.<name>.live`) in first-seen order, so a target the map gains is accepted without a second list to edit (the `vm` target left a hand-kept tuple stale). The map is found by `_find_proof_tiers`. A fixture tree without the map reads `DEFAULT_LIVE_TARGETS`; a real checkout without it (the hook's tree or the cwd's repository carries `REAL_CHECKOUT_MARK`, `_real_checkout`) raises FileNotFoundError naming the checkout, and an unreadable map is an error, never an empty tier."""
     import wl_core
 
     hook = hook_file or pathlib.Path(__file__).resolve()
