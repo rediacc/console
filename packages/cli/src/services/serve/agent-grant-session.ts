@@ -110,6 +110,23 @@ function codeOf(body: Record<string, unknown>): string {
 }
 
 /**
+ * The `agent-session` answer with the ceiling the account recorded for a team grant: the org-level config whose
+ * policy record bounds it (null for an org-level grant, or a team grant that recorded none).
+ */
+type OpenAnswer = AgentSessionAnswer & { ceilingConfigId: string | null };
+
+/**
+ * Whether a team grant's recorded ceiling is the org-level pointer its slice carries a policy key for. The account
+ * admits the ceiling's policy record to the grant's chain and the slice opens it; a grant whose two disagree, or
+ * that names no ceiling, could not be judged, so it is refused.
+ */
+function ceilingMatches(answer: OpenAnswer, policy: RunSlicePolicyKey[]): boolean {
+  if (answer.teamId === null) return true;
+  const slicePointer = policy.find((entry) => (entry.teamId ?? null) === null)?.configId ?? null;
+  return answer.ceilingConfigId !== null && answer.ceilingConfigId === slicePointer;
+}
+
+/**
  * The executor's grant sessions, one per grant id. RAM only; nothing here is written anywhere.
  */
 export class AgentGrantSessions {
@@ -341,6 +358,11 @@ export class AgentGrantSessions {
       // A wrap that does not open under this grant's slot key is a grant the executor cannot serve: refused, and not held.
       throw new AgentSessionRefused();
     }
+    if (!ceilingMatches(answer, grantSlice.policy)) {
+      throw new AgentSessionRefused(
+        "This agent grant's org-level ceiling does not match the config its slice carries a policy key for. Create the grant again."
+      );
+    }
     const policyKeys = await this.importPolicyKeys(answer, grantSlice.policy);
     const record: SessionRecord = {
       grantId,
@@ -403,7 +425,7 @@ export class AgentGrantSessions {
   }
 
   /** `POST /configs/agent-session` under the executor's bearer. A refusal drops any session held for the grant. */
-  private async agentSession(grantId: string, authTag: string): Promise<AgentSessionAnswer> {
+  private async agentSession(grantId: string, authTag: string): Promise<OpenAnswer> {
     let response: Response;
     try {
       response = await this.fetch(`${this.accountUrl}${API}/configs/agent-session`, {
@@ -428,9 +450,14 @@ export class AgentGrantSessions {
         `The account server answered ${response.status} to the grant's session request.`
       );
     }
-    const body = (await response.json().catch(() => null)) as AgentSessionAnswer | null;
+    const body = (await response.json().catch(() => null)) as
+      | (AgentSessionAnswer & { ceilingConfigId?: unknown })
+      | null;
     if (
       !body ||
+      (body.ceilingConfigId !== undefined &&
+        body.ceilingConfigId !== null &&
+        typeof body.ceilingConfigId !== 'string') ||
       typeof body.wrappedSlice !== 'string' ||
       typeof body.configToken !== 'string' ||
       typeof body.configId !== 'string' ||
@@ -441,7 +468,10 @@ export class AgentGrantSessions {
     ) {
       throw new AgentSessionUnavailable('The account server answered a malformed grant session.');
     }
-    return body;
+    return {
+      ...body,
+      ceilingConfigId: (body.ceilingConfigId as string | null | undefined) ?? null,
+    };
   }
 
   /** The record's config at the store's current version, serialized with every other request of the session. */
@@ -595,6 +625,17 @@ export class AgentGrantSessions {
     const query = teamId ? `?teamId=${encodeURIComponent(teamId)}` : '';
     const route = `/configs/${encodeURIComponent(configId)}/policy`;
     const answer = await this.storeRequest(record, secret, `${API}${route}${query}`);
+    // A config that is gone, or one the grant's chain may not read, leaves a policy that applies to the grant unread:
+    // the grant cannot be judged, so it is refused and not held.
+    if (
+      answer.status === 404 ||
+      (answer.status === 403 && answer.body.code === 'agent_config_scope')
+    ) {
+      this.drop(record.grantId);
+      throw new AgentSessionRefused(
+        `This agent grant cannot read a policy that applies to it (GET ${route} answered ${answer.status}). Create the grant again.`
+      );
+    }
     if (answer.status >= 400) {
       throw new AgentSessionUnavailable(
         `The config store refused the policy record read (GET ${route} answered ${answer.status}${codeOf(answer.body)}).`

@@ -49,12 +49,18 @@ export const OPEN_POLICY: PolicyDocument = {
 
 const pointerOf = (configId: string, teamId: string | null) => `${configId}/${teamId ?? ''}`;
 
+/** The ceiling the account records for a grant: the org-level config for a team grant, none for an org-level one. */
+const ceilingOf = (teamId: string | null): string | null =>
+  teamId === null ? null : ORG_CONFIG_ID;
+
 export interface FakeGrant {
   grantId: string;
   /** The grant's intent key, when its slice carries one. */
   intentKey?: Uint8Array;
   teamId: string | null;
   configId: string;
+  /** The ceiling the account recorded for a team grant (the org-level config); null for an org-level grant. */
+  ceilingConfigId: string | null;
   /** The agent secret, as the Worker posts it (base64url of `S`). */
   secret: string;
   secretBytes: Uint8Array;
@@ -315,6 +321,7 @@ export async function makeGrant(input: {
     grantId: input.grantId,
     teamId,
     configId: input.configId,
+    ceilingConfigId: ceilingOf(teamId),
     secret,
     secretBytes,
     authTagHash,
@@ -395,6 +402,7 @@ export function fakeAccount(
       storeId: STORE_ID,
       configId: grant.configId,
       teamId: grant.teamId,
+      ceilingConfigId: grant.ceilingConfigId,
       configToken: mint(grant.grantId),
       expiresAt: grant.expiresAt,
       overrides: grant.overrides,

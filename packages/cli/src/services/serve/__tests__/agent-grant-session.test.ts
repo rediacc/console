@@ -224,10 +224,73 @@ describe('agent grant sessions', () => {
       );
     });
 
-    it('404 is a clear error naming the route', async () => {
+    it('404 (the ceiling config is gone) refuses the grant, naming the route', async () => {
+      const refusal = acquireWith(({ newServerToken }) =>
+        reply({ newServerToken, error: 'not found', code: 'config_not_found' }, 404)
+      );
+      await expect(refusal).rejects.toBeInstanceOf(AgentSessionRefused);
+      await expect(refusal).rejects.toThrow(
+        new RegExp(`GET /configs/${ORG_CONFIG_ID}/policy answered 404`)
+      );
+    });
+
+    it('403 agent_config_scope (the chain may not read the ceiling) refuses the grant', async () => {
+      const refusal = acquireWith(({ newServerToken }) =>
+        reply({ newServerToken, error: 'scope', code: 'agent_config_scope' }, 403)
+      );
+      await expect(refusal).rejects.toBeInstanceOf(AgentSessionRefused);
+    });
+
+    it('any other refusal stays unavailable, not a refusal (control)', async () => {
       await expect(
-        acquireWith(({ newServerToken }) => reply({ newServerToken, error: 'not found' }, 404))
-      ).rejects.toThrow(new RegExp(`GET /configs/${ORG_CONFIG_ID}/policy answered 404`));
+        acquireWith(({ newServerToken }) => reply({ newServerToken, error: 'down' }, 503))
+      ).rejects.toBeInstanceOf(AgentSessionUnavailable);
+    });
+  });
+
+  describe('the ceiling the account recorded (ASKED:2026-12-18T15:25Z)', () => {
+    async function openWith(ceilingConfigId: string | null, teamId: string | null = 'team-a') {
+      const grant = await makeGrant({
+        grantId: 'g_ceiling',
+        teamId,
+        configId: 'cfg-a',
+        machine: 'machine-a',
+      });
+      grant.ceilingConfigId = ceilingConfigId;
+      const account = fakeAccount([grant]);
+      const sessions = new AgentGrantSessions({
+        accountUrl: 'https://account.test',
+        executorToken: EXECUTOR_TOKEN,
+        orgId: ORG_ID,
+        fetchImpl: account.fetch,
+      });
+      return { grant, sessions };
+    }
+
+    it('serves a team grant whose ceiling is the org pointer its slice carries (control)', async () => {
+      const { grant, sessions } = await openWith(ORG_CONFIG_ID);
+      await expect(sessions.acquire(grant.grantId, grant.secret)).resolves.toBeDefined();
+      expect(sessions.has(grant.grantId)).toBe(true);
+    });
+
+    it('refuses a team grant whose ceiling differs from its slice, and does not hold it', async () => {
+      const { grant, sessions } = await openWith('cfg-org-other');
+      await expect(sessions.acquire(grant.grantId, grant.secret)).rejects.toThrow(
+        /ceiling does not match/
+      );
+      expect(sessions.has(grant.grantId)).toBe(false);
+    });
+
+    it('refuses a team grant that names no ceiling', async () => {
+      const { grant, sessions } = await openWith(null);
+      await expect(sessions.acquire(grant.grantId, grant.secret)).rejects.toBeInstanceOf(
+        AgentSessionRefused
+      );
+    });
+
+    it('an org-level grant needs no ceiling (control)', async () => {
+      const { grant, sessions } = await openWith(null, null);
+      await expect(sessions.acquire(grant.grantId, grant.secret)).resolves.toBeDefined();
     });
   });
 
@@ -270,10 +333,10 @@ describe('agent grant sessions', () => {
       fetchImpl: account.fetch,
     });
 
-    // The slice is where the grant learns its ceiling's config (the account refuses an agent chain the listing),
-    // so a team grant whose slice carries no org-level key names no ceiling and is refused before any store read.
+    // The account's recorded ceiling (cfg-org) names a pointer the slice holds no key for: refused at open,
+    // before any store read.
     await expect(sessions.acquire(grant.grantId, grant.secret)).rejects.toThrow(
-      /no org-level config whose policy applies to it/
+      /ceiling does not match/
     );
     expect(account.count('GET /configs')).toBe(0);
     expect(sessions.has(grant.grantId)).toBe(false);
