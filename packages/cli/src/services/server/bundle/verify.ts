@@ -26,6 +26,8 @@ import {
   signatureHolds,
 } from './signing.js';
 
+const ML_DSA_65_KEY_BYTES = 1952;
+
 /** The fingerprint reported for a signer key that does not parse. */
 const INVALID_FINGERPRINT = 'invalid';
 
@@ -95,6 +97,14 @@ async function readSigner(deps: ServerDeps, dir: string, signer: string): Promis
   return publicKey;
 }
 
+/** The ML-DSA-65 key's id is bound into the signed manifest; an Ed25519 bundle of the cutover window may omit it. */
+function requireKeyId(manifest: BundleManifest, publicKey: string): void {
+  if (Buffer.from(publicKey.trim(), 'base64').length !== ML_DSA_65_KEY_BYTES) return;
+  if (manifest.keyId !== fingerprintOf(publicKey)?.slice(0, 16)) {
+    throw new BundleError(t('commands.server.bundle.errors.manifestShape', { what: 'keyId' }));
+  }
+}
+
 /**
  * `signer` is the fingerprint the operator took from `rdc server bundle`'s output: the bundle's
  * `signer.pub` must hash to it and `manifest.sig` must be that key's signature over `manifest.json`.
@@ -116,6 +126,7 @@ export async function verifyBundle(
   if (!signatureHolds(manifestText, signature, publicKey)) {
     throw new BundleError(t('commands.server.bundle.errors.badSignature'));
   }
+  requireKeyId(manifest, publicKey);
   if (manifest.cliVersion !== VERSION) {
     throw new BundleError(
       t('commands.server.bundle.errors.cliMismatch', {

@@ -52,6 +52,8 @@ export interface BundleManifest {
   ai?: ManifestFile[];
   /** sha256 of `images/manifest.txt`, which the signed manifest binds like the images. */
   imageList: string;
+  /** The signer's key id (first 16 hex of its fingerprint); present on builds signed with ML-DSA-65. */
+  keyId?: string;
   createdAt: string;
 }
 
@@ -175,6 +177,11 @@ function optionalArray(value: unknown, field: string): unknown[] | undefined {
   return value;
 }
 
+function keyIdOf(value: unknown): string {
+  if (typeof value !== 'string' || !/^[0-9a-f]{16}$/.test(value)) throw bad('keyId');
+  return value;
+}
+
 export function parseManifest(text: string): BundleManifest {
   const { raw, template, renet, arch, images, cli, models, ai } = checkedManifest(text);
   return {
@@ -196,6 +203,7 @@ export function parseManifest(text: string): BundleManifest {
     ...(models !== undefined && { models: models.map(fileEntry) }),
     ...(ai !== undefined && { ai: ai.map(fileEntry) }),
     imageList: str(raw.imageList, 'imageList'),
+    ...(raw.keyId !== undefined && { keyId: keyIdOf(raw.keyId) }),
     createdAt: str(raw.createdAt, 'createdAt'),
   };
 }

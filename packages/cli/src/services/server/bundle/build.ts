@@ -34,7 +34,7 @@ import {
   templateInfo,
 } from './manifest.js';
 import { fetchModels } from './models.js';
-import { SIGNATURE_FILE, SIGNER_FILE, signBuild } from './signing.js';
+import { createBuildSigner, SIGNATURE_FILE, SIGNER_FILE } from './signing.js';
 
 export interface BundleOptions extends AiBundleOptions {
   out: string;
@@ -122,6 +122,7 @@ export async function serverBundle(deps: ServerDeps, opts: BundleOptions): Promi
   const models = opts.models === false ? [] : await fetchModels(deps, opts.out);
   const ai = opts.ai === false ? [] : await fetchAi(deps, opts.out, opts);
   const listText = imageListText(images);
+  const signer = createBuildSigner();
   const manifest: BundleManifest = {
     schema: BUNDLE_SCHEMA,
     cliVersion: VERSION,
@@ -132,6 +133,7 @@ export async function serverBundle(deps: ServerDeps, opts: BundleOptions): Promi
     ...(models.length > 0 && { models }),
     ...(ai.length > 0 && { ai }),
     imageList: createHash('sha256').update(listText).digest('hex'),
+    keyId: signer.keyId,
     createdAt: new Date(deps.now()).toISOString(),
   };
 
@@ -148,10 +150,9 @@ export async function serverBundle(deps: ServerDeps, opts: BundleOptions): Promi
     { file: IMAGE_LIST_FILE, sha256: await deps.sha256File(join(opts.out, IMAGE_LIST_FILE)) },
   ];
   await deps.writePrivate(join(opts.out, SUMS_FILE), sumsText(sums));
-  const signed = signBuild(manifestText);
-  await deps.writePrivate(join(opts.out, SIGNATURE_FILE), `${signed.signature}\n`);
-  await deps.writePrivate(join(opts.out, SIGNER_FILE), `${signed.publicKey}\n`);
+  await deps.writePrivate(join(opts.out, SIGNATURE_FILE), `${signer.sign(manifestText)}\n`);
+  await deps.writePrivate(join(opts.out, SIGNER_FILE), `${signer.publicKey}\n`);
   outputService.success(t('commands.server.bundle.written', { dir: opts.out, arch }));
-  outputService.info(t('commands.server.bundle.signer', { fingerprint: signed.fingerprint }));
+  outputService.info(t('commands.server.bundle.signer', { fingerprint: signer.fingerprint }));
   return manifest;
 }
