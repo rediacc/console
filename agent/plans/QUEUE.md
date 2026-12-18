@@ -425,8 +425,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 30 of 208.
-- Boxes done: 2647 of 3470 (76%).
-- Boxes open: 823.
+- Boxes done: 2649 of 3470 (76%).
+- Boxes open: 821.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -449,7 +449,7 @@ Promoted, from the plan files:
 | 17 | PLAN-tick-tracking.md | 13/15 | 2 open |
 | 18 | PLAN-renet-down-before-kill.md | 13/15 | 2 open |
 | 19 | PLAN-repo-resource-limits.md | 10/13 | 3 open |
-| 20 | PLAN-health-checks-local.md | 68/81 | 13 open |
+| 20 | PLAN-health-checks-local.md | 69/81 | 12 open |
 | 21 | PLAN-backup-multi-target.md | 19/21 | 2 open |
 | 22 | PLAN-scope-bws-signing-key-to-consuming-step.md | 9/10 | 1 open |
 | 23 | PLAN-renet-docker-running-semantics.md | 14/15 | 1 open |
@@ -582,7 +582,7 @@ Promoted, from the plan files:
 | 150 | PLAN-cncf-conformance.md | 2/5 | 3 open |
 | 151 | PLAN-family-loop-migrate.md | 6/10 | 4 open |
 | 152 | PLAN-zot-manifest-list-commit.md | 5/9 | 4 open |
-| 153 | PLAN-first-release-checks.md | 3/30 | 27 open |
+| 153 | PLAN-first-release-checks.md | 4/30 | 26 open |
 | 154 | PLAN-funnel-metrics.md | 7/9 | 2 open |
 | 155 | PLAN-ai-ask-form.md | 9/9 | done |
 | 156 | PLAN-config-modes.md | 26/34 | 8 open |

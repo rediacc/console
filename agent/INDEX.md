@@ -558,7 +558,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-experience-feedback.md` | approved | 87 | 4 | 12 | 18415 |
 | `agent/plans/PLAN-extension-shaped-matchers.md` | compacted | 37 | 0 | 0 | 3104 |
 | `agent/plans/PLAN-family-loop-migrate.md` | proposed | 81 | 4 | 6 | 15190 |
-| `agent/plans/PLAN-first-release-checks.md` | approved | 176 | 27 | 3 | 22474 |
+| `agent/plans/PLAN-first-release-checks.md` | approved | 177 | 26 | 4 | 23650 |
 | `agent/plans/PLAN-fix-ci-contention-aware-timeouts.md` | compacted | 38 | 0 | 0 | 3425 |
 | `agent/plans/PLAN-fix-german-translation-artifacts.md` | compacted | 50 | 0 | 0 | 3117 |
 | `agent/plans/PLAN-fix-in-session-rule.md` | compacted | 55 | 0 | 0 | 3577 |
@@ -596,7 +596,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-gpu-device-grants.md` | approved | 89 | 1 | 13 | 31420 |
 | `agent/plans/PLAN-greenlight-verify-at-read.md` | compacted | 44 | 0 | 0 | 3606 |
 | `agent/plans/PLAN-haiku-model-routing.md` | executing | 250 | 9 | 11 | 30586 |
-| `agent/plans/PLAN-health-checks-local.md` | approved | 717 | 13 | 68 | 133912 |
+| `agent/plans/PLAN-health-checks-local.md` | approved | 718 | 12 | 69 | 134569 |
 | `agent/plans/PLAN-host-temp-disposal.md` | approved | 142 | 3 | 16 | 39275 |
 | `agent/plans/PLAN-hostinger-to-bench.md` | approved | 117 | 4 | 18 | 25796 |
 | `agent/plans/PLAN-identity-sso.md` | approved | 368 | 16 | 34 | 68209 |

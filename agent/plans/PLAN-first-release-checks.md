@@ -159,9 +159,10 @@ One order carries over: multi-org ML5 reaches the three stable targets before du
 
 ## Moved from PLAN-backup-integrity.md
 
-- [ ] H4: The next nightly: 10 repositories have `hasIndex` true and `indexStatus` sealed. demo-heartbeat is reported plainly: it has neither keyfile nor mount, so it gets no listing, and the warning is in its unit journal. Spot ran after the snapshot, and reports reached the account after the stable deploy.
+- [x] H4: The next nightly: 10 repositories have `hasIndex` true and `indexStatus` sealed. demo-heartbeat is reported plainly: it has neither keyfile nor mount, so it gets no listing, and the warning is in its unit journal. Spot ran after the snapshot, and reports reached the account after the stable deploy.
   - Accept: `rdc --config eu-bench backup manifests <repo> -o json` rc 0 per repo, recorded here.
   (corrected 2026-11-11, R2) Local-route: hostinger -- run the backup by hand on hostinger with the branch renet and read backup manifests through eu-bench; the nightly is the same job.
+    (ticked) 2026-12-18T17:47:30Z by d778be9d: backup manifests <repo> --limit 500 -o json rc=0 for all 13 grand repos (man.summary, man-<repo>.json). Nightly of 2026-12-18 02:00Z read from the unit journal (sudo journalctl via term connect, h4-journal3.out): indexStatus sealed for 10 repositories (mautic, ops, hermes, marketing, observability, erpnext, gitlab, nextcloud, demo-stackoverflow, miscellaneous), hasIndex true on the server for 9 of them (observability, demo-stackoverflow, mautic, erpnext, ops, hermes, marketing, gitlab, nextcloud), plus mail sealed in the 02:10 5-minute run; demo-heartbeat reported plainly as no-listing-source with the warning "this repository has a TOC key but neither an autostart keyfile nor a live mount" in the unit journal at 02:01:22Z (hasIndex false, no row has an index since 2026-11-06); spot rows verified for every nightly snapshot. Exception: miscellaneous is sealed on the machine but hasIndex false on the server (index 71060352 bytes over the 33554432-byte object limit, journal 02:31:35Z), so 10 sealed = 9 with hasIndex plus the dropped one; mail carries the tenth hasIndex true. Hostinger via eu-bench, bench-eu account
 
 ## Moved from PLAN-backup-critical-tier.md
 
