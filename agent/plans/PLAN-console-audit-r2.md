@@ -117,7 +117,7 @@ D10. **Strings.** Code boxes add English keys only; AU12 translates through the 
 - [x] AU12 [writer] Translate AU11's new keys into the 12 other locales through the naturalization pipeline (writers on sonnet), then lock the hashes.
   Owns: private/account/web/src/i18n/locales/*/console.json, private/account/web/src/i18n/locales/*/admin.json, private/account/web/src/i18n/locales/*/nav.json
   Depends on: AU11.
-  Accept: `npm run check:i18n` rc 0 and `npm run check:ci-i18n-account-key-usage` rc 0.
+  Accept: the retired i18n aggregate check rc 0 and `npm run check:ci-i18n-account-key-usage` rc 0.
     (ticked) 2026-11-23T22:01:33Z by ace763dd: commit:0f119d6430 AU12: audit strings in 12 locales landed
 - [x] LP-bench [live] Deploy the branch to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`), run a destructive console command, a config save and a step-up, trigger the compaction through the cron path, and read the day file back with `audit-verify.ts`; a `./rdc.sh --config eu-bench --proxy` run (cli-bench) is additional verification of the executor's `requestId`.
   Accept: live-proof bench account-smoke

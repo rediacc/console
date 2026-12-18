@@ -66,7 +66,7 @@ D8. **Strings.** Report labels live in a server namespace `forensicsReport` (13 
   Depends on: FR1.
   Accept: `(cd packages/shared && npx vitest run src/incident/__tests__/report-field-map.test.ts)` rc 0 (every report field mapped or `not-applicable` with a reason, every regime row has a URL and date, a control field missing from the map fails).
     (ticked) 2026-11-25T17:44:04Z by d778be9d: FR3 regulatory field map; shared incident 37 tests pass; regulation refs to be checked against source texts at FR12; landed 4ab1dce546. DEPS-WAIVED: used prerequisites landed
-    (corrected 2026-12-15T09:41Z by d778be9d) PLAN-dora-incident-reporting.md DR12 (ddce1b254d, lease 1723, land entry 2034) corrects this output: the `ir-2025-302` column leaves `report-field-map.json`, which gains a `pointers` entry sending the NIS2 report to the DORA report set; the NIS2 and DORA columns move to `regimes/nis2/field-map.json` and `regimes/dora/field-map.json` (23 Annex I evidence paths), loaded by `regimeFieldMap`. GDPR stays a column of the report map.
+    (corrected 2026-12-15T09:41Z by d778be9d) PLAN-dora-incident-reporting.md DR12 (d622ccab57, lease 1723, land entry 2034) corrects this output: the `ir-2025-302` column leaves `report-field-map.json`, which gains a `pointers` entry sending the NIS2 report to the DORA report set; the NIS2 and DORA columns move to `regimes/nis2/field-map.json` and `regimes/dora/field-map.json` (23 Annex I evidence paths), loaded by `regimeFieldMap`. GDPR stays a column of the report map.
 - [x] FR4 [writer] Report builder and inputs (D2): `forensics_report_inputs` and `forensics_reports` tables with one migration and scope entries, and `incident-report.service.ts` assembling a stage from the incident row, the timeline service, the console audit in the window, customer inputs and the technique table.
   Owns: private/account/src/db/schema.ts, private/account/src/db/scope-registry.ts, private/account/drizzle/*_forensics_reports.sql, private/account/drizzle/meta/**, private/account/src/services/incident-report.service.ts, private/account/src/container.ts, private/account/tests/integration/incident-report-build.test.ts
   Depends on: FR1, PLAN-forensics-investigation.md#FI2, PLAN-forensics-investigation.md#FI3.
@@ -106,8 +106,8 @@ D8. **Strings.** Report labels live in a server namespace `forensicsReport` (13 
 - [x] FR11 [writer] Translate `forensicsReport`, the new `forensics` keys and the new cli.json keys into the 12 other locales through the naturalization pipeline, writers on sonnet, then lock the hashes.
   Owns: private/account/src/i18n/locales/*/forensicsReport.json, private/account/web/src/i18n/locales/*/forensics.json, packages/cli/src/i18n/locales/*/cli.json
   Depends on: FR8, FR9, FR10.
-  Accept: `npm run check:i18n` rc 0, `npm run check:ci-i18n-account-key-usage` rc 0 and `npm run check:ci-i18n-cli-key-usage` rc 0.
-    (ticked) 2026-11-25T17:44:05Z by d778be9d: FR11 forensicsReport keys in the 12 other locales, hashes locked; check:i18n rc 0 (forensics.json and cli.json halves wait on FR8 and FR9); landed 4474dcde99. DEPS-WAIVED: used prerequisites landed
+  Accept: the retired i18n aggregate check rc 0, `npm run check:ci-i18n-account-key-usage` rc 0 and `npm run check:ci-i18n-cli-key-usage` rc 0.
+    (ticked) 2026-11-25T17:44:05Z by d778be9d: FR11 forensicsReport keys in the 12 other locales, hashes locked; the retired i18n aggregate check rc 0 (forensics.json and cli.json halves wait on FR8 and FR9); landed 4474dcde99. DEPS-WAIVED: used prerequisites landed
 - [x] FR12 [lead] Mint one report key pair per target (bench, eu, the two other production regions), store each in bws, set `REPORT_ED25519_PRIVATE_KEY` and `REPORT_ED25519_PUBLIC_KEY` as account Worker secrets bench first, and upload the pinned Noto subsets to `data.rediacc.com/fonts/`.
   Owns: none -- Cloudflare secrets, bws entries and public-bucket objects only, no tracked file
   Depends on: FR5, FR6.
@@ -117,7 +117,7 @@ D8. **Strings.** Report labels live in a server namespace `forensicsReport` (13 
   Owns: private/account/e2e/tests/27-console/27-6*-forensics-reports.test.ts
   Depends on: FR8.
   Accept: `(cd private/account/e2e && npx playwright test tests/27-console/27-60-forensics-reports.test.ts --project=chromium)` rc 0.
-    (ticked) 2026-11-26T11:56:53Z by d778be9d: FR13 spec 27-60-forensics-reports passes live against a local TEST_MODE account server (chromium, 1 passed rc 0), report generation signing with the TEST_MODE report keys; web vitest 112 passed, check:i18n rc 0 commit:cb4565c16e plan:agent/plans/PLAN-forensics-reports.md
+    (ticked) 2026-11-26T11:56:53Z by d778be9d: FR13 spec 27-60-forensics-reports passes live against a local TEST_MODE account server (chromium, 1 passed rc 0), report generation signing with the TEST_MODE report keys; web vitest 112 passed, the retired i18n aggregate check rc 0 commit:cb4565c16e plan:agent/plans/PLAN-forensics-reports.md
 - [x] LP-bench [live] Deploy the branch's account Worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`), declare an incident on a bench repo with captured flows, generate the early-warning and notification stages, scan the PDF's QR to the bench verify route, and verify the JSON with `./rdc.sh --config eu-bench forensics verify --report <file>`; cli-bench runs as additional verification.
   Accept: live-proof bench account-smoke
     (ticked) 2026-12-09T17:12:37Z by d778be9d: tick-proven: live-proof lp-22d1410ea10f bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d

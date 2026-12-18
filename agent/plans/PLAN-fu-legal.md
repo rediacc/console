@@ -21,7 +21,7 @@ Live-Proof: bench -- the Terms text is www surface and the generated legal docum
 
 Every line below was re-read in /home/developer/console on 2026-12-07.
 
-- The Terms text lives under `pages.termsOfService` in packages/www/src/i18n/translations/en.json, with `sections.limitationOfLiability` at en.json:1739; LG3 (ticked) removed the total-liability cap there.
+- The Terms text lives under `pages.termsOfService` in packages/www/src/i18n/translations/en.json, with `sections.limitationOfLiability` at packages/www/src/i18n/translations/en.json:1739; LG3 (ticked) removed the total-liability cap there.
 - A Terms version is declared in .ci/config/legal-documents.json (a material change is effective at least 30 days later), rendered by `npx tsx scripts/gen/gen-legal.ts --write` into packages/shared/src/legal/documents.generated.ts and an archive text under packages/www/public/legal/archive/, and held equal to its render by `npm run check:ci-terms-version`.
 - The option D artefacts (addendum, acknowledgement elements) are listed in 03-legal-research.md section 4; the questions for counsel are in its section 5.
 
@@ -41,7 +41,7 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Owns: agent/programs/fork-upgrades/03-legal.md (new). Text only, no red-first test. Accept: `npm run check:ci-prose-style` rc 0
 - [ ] FL3 [writer] The next Terms version (a Maintenance Policy definition, the cap, the carve-outs) in 13 locales through the versioned legal flow: the version declared without sha256 in legal-documents.json, `gen-legal.ts --write`, the 12 other locales naturalized per docs/i18n/CONVENTIONS.md, then `npm run i18n:generate-hashes -- --surface www`.
   Depends on: FL1.
-  Owns: the `pages.termsOfService.*` keys of packages/www/src/i18n/translations/*.json, the two hash files, .ci/config/legal-documents.json, packages/shared/src/legal/documents.generated.ts, the new archive text. Tests first: the terms-version gate expects the new version and is red until the render lands. Accept: `npm run check:ci-terms-version && npm run check:i18n` rc 0
+  Owns: the `pages.termsOfService.*` keys of packages/www/src/i18n/translations/*.json, the two hash files, .ci/config/legal-documents.json, packages/shared/src/legal/documents.generated.ts, the new archive text. Tests first: the terms-version gate expects the new version and is red until the render lands. Accept: `npm run check:ci-terms-version && the retired i18n aggregate check rc 0
 - [ ] FL4 [operator] Publish the new Terms as a material change with 30 days' notice; the publish date is the general-availability gate PLAN-fu-approvals AK7 reads.
   Depends on: FL3.
   Owns: none. Accept: the publish date recorded under the box

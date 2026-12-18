@@ -93,7 +93,7 @@ WB10 sweep (2026-11-23, `rg -n "never persisted|in memory only|die with the requ
 - packages/cli/src/services/serve/sessions.ts:52: the session's config-encryption key is held in RAM by design and re-granted after a restart; not a record.
 - packages/cli/src/services/core/config-write-errors.ts:9: a doc comment describing the failure WB0 closes; not a record.
 - packages/cli/src/services/serve/__tests__/loopback.test.ts:399: a test name; not a record.
-- The container config cache (packages/cli/src/services/serve/config-writeback.ts:260, `SessionConfigStore`): fixed here by WB1 (6b10a50c64).
+- The container config cache (packages/cli/src/services/serve/config-writeback.ts, `SessionConfigStore`): fixed here by WB1 (6b10a50c64).
 - The terminal ledger (packages/cli/src/services/serve/job-poll.ts:224, `createTerminalLedger`): fixed here by WB9 (ed950aa112).
 - Job tickets on the container's throwaway disk (packages/cli/src/services/jobs/ticket-store.ts:331, `TicketStore`): owned by WB11.
 

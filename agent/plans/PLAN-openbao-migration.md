@@ -14,7 +14,7 @@ Updated: 2026-12-08
 
 - R1 (ASKED:2026-12-08T17:56Z): self-host OpenBao on hostinger at `bao.rediacc.io` and move CI secrets off Bitwarden. Reason: Bitwarden's free plan allows 3 projects (release, admin, enterprise), so pull-request-safe secrets cannot get a project of their own, and every pull-request job holds a token that reads the whole release project.
 - R2 (operator, 2026-12-08 ~18:0xZ): the `openbao` repo is 4 GB and joins the nightly backup list and an every-5-hours list (mail already has a 5-minute target).
-- R3 (operator, same answer as R1): pull-request previews have their own Cloudflare account `rediacc-pr-preview` (99abe8fb2973d5f6415d99ba0f1baa34); the dashboard on 2026-12-08 showed it holds no Workers or Pages project yet, so previews still deploy into the main account.
+- R3 (operator, same answer as R1): pull-request previews have their own Cloudflare account `rediacc-pr-preview`; the dashboard on 2026-12-08 showed it holds no Workers or Pages project yet, so previews still deploy into the main account.
 - R4 (operator, ~18:1xZ): implement now, without waiting on a plan; this file records the remaining work (operator, ~19:3xZ).
 - R5 (ASKED:2026-12-10T09:39Z): full migration, copy every Bitwarden secret; the operator deletes the Bitwarden side; downtime is fine.
 - R6 (ASKED:2026-12-10T10:31Z): layout split by reader, not by Bitwarden project: `ci/pr-safe`, `ci/main` (new `main` JWT role), `ci/deploy`, `ci/local` (no JWT role), `admin` (the 4 release/admin duplicates live only here), `enterprise/_shared`, `enterprise/<id>`. Access rules are kept as files and gated against the map.
@@ -58,7 +58,7 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
 
 - #c91847f6 `rdc repo logs openbao` without `-c` refuses a repo with one container and shows nothing for an exited one; fixed beside OB2.
 - #dc352de5 `.ci/rediacc_ci/ops/cf_dns.py` has no `rediacc.io` zone, so it cannot manage hostinger names; fixed beside OB8.
-- #eeb5de92 PLAN-local-first-delivery.md:51 says hostinger scheduling stays on eu-remote, but the units are tied to bench-eu (see Context); that note is corrected, and the 2026-12-15 retention change is confirmed harmless (no snapshot of those lineages exists).
+- #eeb5de92 agent/plans/PLAN-local-first-delivery.md:51 says hostinger scheduling stays on eu-remote, but the units are tied to bench-eu (see Context); that note is corrected, and the 2026-12-15 retention change is confirmed harmless (no snapshot of those lineages exists).
 
 ## Risks
 

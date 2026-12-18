@@ -24,7 +24,7 @@ Operator decisions 2026-12-17 (relayed by the cyber side session; phases 1-2 in 
 - R9. An organization downgraded from paid gets a 30-day soft landing and keeps the 40-day grace.
 - R10. A nightly linkage job and a root abuse page (account side, phases 1-2).
 - R11. The Terms (unpublished as of 2026-12-17) gain the multiple-free-accounts, repository-move and machine-identifier clauses; wording is the operator's.
-- R12. Lifecycle rulings (statement skip on inactive months, close, restore and purge, unconfirmed sign-ups after 30 days, dormant after 24 months with notices, the sweep off until root enables it and never before 2027-01-16) are implemented account-side in account 16182883 and console c352f4d461.
+- R12. Lifecycle rulings (statement skip on inactive months, close, restore and purge, unconfirmed sign-ups after 30 days, dormant after 24 months with notices, the sweep off until root enables it and never before 2027-01-16) are implemented account-side in account 16182883 and a console commit on the lease branch, not yet landed.
 
 Phase 3 design (Fable, relayed):
 - D1. Licence blob v3 adds `orgId`, `basis` (free, free-eligible or paid), `everPaid` and an optional `transferFrom` claim.

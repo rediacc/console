@@ -98,7 +98,7 @@ D10. **Strings.** Code boxes add English keys only; CF9 translates the delta int
   Owns: private/account/src/db/config-schema.ts, private/account/drizzle/**, private/account/src/services/config-policy.service.ts, private/account/src/routes/config-policy.ts, private/account/src/dto/config-policy.dto.ts, private/account/src/services/console-stepup.ts, private/account/tests/integration/config-policy-stepup.test.ts, private/account/web/src/pages/console/Permissions.tsx, private/account/web/src/pages/__tests__/permissions-stepup.test.tsx, private/account/web/src/i18n/locales/en/console.json
   Depends on: CF3, CF8, PLAN-rmcp-policy-record.md#A1, PLAN-rmcp-policy-record.md#W1.
   Accept: `(cd private/account && npx vitest run tests/integration/config-policy-stepup.test.ts)` rc 0 with cases: minimum `passkey` refuses a TOTP-elevated destructive run 403 naming the minimum, accepts a passkey one, a team admin cannot set it (403); `(cd private/account/web && npx vitest run src/pages/__tests__/permissions-stepup.test.tsx)` rc 0.
-    (ticked) 2026-11-24T23:16:35Z by d778be9d: CF7 complete 1bf0874ad0: org step-up minimum (migration 0108) written and read across org records, Permissions page select, keys in 13 locales; account step-up suites 52 passed, web 653 passed, check:i18n rc 0
+    (ticked) 2026-11-24T23:16:35Z by d778be9d: CF7 complete 1bf0874ad0: org step-up minimum (migration 0108) written and read across org records, Permissions page select, keys in 13 locales; account step-up suites 52 passed, web 653 passed, the retired i18n aggregate check rc 0
 - [x] CF8 [writer] Reveal per D9: `POST /console/reveal`, RevealRiskDialog, ConfigEditor masking for all and the reveal control for owners and admins only, the countdown and re-mask, English keys in en/console.json.
   Owns: private/account/src/routes/console.ts, private/account/tests/integration/console-reveal.test.ts, private/account/web/src/pages/console/ConfigEditor.tsx, private/account/web/src/components/console/RevealRiskDialog.tsx, private/account/web/src/components/console/__tests__/config-reveal.test.tsx, private/account/web/src/i18n/locales/en/console.json
   Depends on: CF3, CF4, CF6.
@@ -107,8 +107,8 @@ D10. **Strings.** Code boxes add English keys only; CF9 translates the delta int
 - [x] CF9 [writer] Translate the new en/console.json and en/auth.json keys of CF4, CF6, CF7 and CF8 into the 12 other locales through the naturalization pipeline (writers on sonnet), then lock the hashes.
   Owns: private/account/web/src/i18n/locales/*/console.json, private/account/web/src/i18n/locales/*/auth.json
   Depends on: CF4, CF6, CF7, CF8.
-  Accept: `npm run check:i18n` rc 0 and `npm run check:ci-i18n-account-key-usage` rc 0.
-    (ticked) 2026-11-25T00:50:20Z by d778be9d: CF9 present: step-up strings in all 13 console locales (1bf0874ad0); check:i18n rc 0 after 0cb79d5fca
+  Accept: the retired i18n aggregate check rc 0 and `npm run check:ci-i18n-account-key-usage` rc 0.
+    (ticked) 2026-11-25T00:50:20Z by d778be9d: CF9 present: step-up strings in all 13 console locales (1bf0874ad0); the retired i18n aggregate check rc 0 after 0cb79d5fca
     (corrected 2026-11-27T04:16Z by CL-W-AGENT-2) npm run check:ci-i18n-account-key-usage rc 0 (review dffdcec4.1)
 - [x] CF10 [writer] Update the e2e destructive test in private/account/e2e/tests/27-console/27-01-console.test.ts to the new flow: an unelevated destructive run shows ReauthStep, `/test/elevate` with a method then lets the red dialog run, a caution command shows the amber dialog, a preview opens no dialog.
   Owns: private/account/e2e/tests/27-console/27-01-console.test.ts

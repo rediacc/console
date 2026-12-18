@@ -22,7 +22,7 @@ Live-Proof: bench -- the CLI built from the tree is exercised by cli-bench; UM4 
 Every line below was re-read in /home/developer/console on 2026-12-07.
 
 - The manifest origin comes from the active config's `releasesUrl` or a default (packages/cli/src/services/update/updater.ts:33-42); nothing pins who signed it.
-- `downloadVerifyAndReplace` (updater.ts:357-377) trusts the SHA-256 it is handed, and the install path takes that hash straight from the fetched manifest (updater.ts:460-477), so whoever serves the manifest chooses the binary.
+- `downloadVerifyAndReplace` (packages/cli/src/services/update/updater.ts:357-377) trusts the SHA-256 it is handed, and the install path takes that hash straight from the fetched manifest (packages/cli/src/services/update/updater.ts:460-477), so whoever serves the manifest chooses the binary.
 - The release-side manifest checks live in .ci/rediacc_ci/release/check_edge_manifest.py and check_stable_manifest.py; neither reads a signature today.
 - The edge smoke after a deploy is `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.verify_edge_endpoints` (the cd-release-edge.yml step), which needs `VERSION` set.
 

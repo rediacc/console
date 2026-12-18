@@ -21,11 +21,11 @@ Correction (L3a, 2026-12-06): boxes SC1 (#2700e009), SC2 (#6ec6e310), SC3 (#1a0f
 
 Every line below was re-read in /home/developer/console on 2026-12-06; finding ids refer to the private program record agent/programs/small-model-ai/01-verified-context.md and the discovery report 08-secret-hiding.md in the prototype zip /home/developer/.cache/rediacc/ai-lab/prototype-20261206T2111Z.zip (sha256 3201359176a73fb5f0defeefce6406c00349adf515b8a4bed5dc81d88ac6bb0c).
 
-- `fenceUntrusted(output, options = {})` (packages/cli/src/services/ai/untrusted.ts:125) strips ANSI (:57), truncates head and tail to 16 KiB (:90) and fences; it does not redact (M4). It has nine production call sites: tool-results.ts:102, :135, :200; context-trim.ts:137, :182, :218, :367; fix-prompt.ts:110; packages/cli/src/services/serve/ai-chat-tools.ts:362.
-- The page and the model already read different keys: `raw` is "never sent to the model" (packages/cli/src/services/ai/tool-results.ts:39-40), `PAGE_ONLY_KEYS` holds `raw` and `summary` (tool-results.ts:110), and `modelOutputOf` drops them (:113-122). `result_query` answers from the stored raw copy (`runResultQuery`, packages/cli/src/services/ai/result-query.ts:276).
-- The only exact-value output redactor is the form path's: `secretSpellings` (packages/cli/src/services/serve/ai-chat-resume.ts:156-166) and `scrubSecrets` (ai-chat-resume.ts:169), used at ai-chat-resume.ts:321 and ai-form-routes.ts:343, :347. It covers only values typed into a form.
-- `walkSensitive` (packages/shared/src/config-schema/walker.ts:79) enumerates every sensitive config leaf; the registry kinds include `secret` and `credential` (packages/shared/src/config-schema/sensitivity.ts:28-29), and repo secret values are `secret` (sensitivity.ts:238).
-- `maskParams` masks by key only (packages/shared/src/cli-contract/mask.ts:20-48) (M6). `maskedGate` (ai-chat-tools.ts:254, used at :279) feeds the masked command to the gate.
+- `fenceUntrusted(output, options = {})` (packages/cli/src/services/ai/untrusted.ts:125) strips ANSI (:57), truncates head and tail to 16 KiB (:90) and fences; it does not redact (M4). It has nine production call sites: packages/cli/src/services/ai/tool-results.ts:102, :135, :200; packages/cli/src/services/ai/context-trim.ts:137, :182, :218, :367; packages/cli/src/services/ai/fix-prompt.ts:110; packages/cli/src/services/serve/ai-chat-tools.ts:362.
+- The page and the model already read different keys: `raw` is "never sent to the model" (packages/cli/src/services/ai/tool-results.ts:39-40), `PAGE_ONLY_KEYS` holds `raw` and `summary` (packages/cli/src/services/ai/tool-results.ts:110), and `modelOutputOf` drops them (:113-122). `result_query` answers from the stored raw copy (`runResultQuery`, packages/cli/src/services/ai/result-query.ts:276).
+- The only exact-value output redactor is the form path's: `secretSpellings` (packages/cli/src/services/serve/ai-chat-resume.ts:156-166) and `scrubSecrets` (packages/cli/src/services/serve/ai-chat-resume.ts:169), used at packages/cli/src/services/serve/ai-chat-resume.ts:321 and packages/cli/src/services/serve/ai-form-routes.ts:343, :347. It covers only values typed into a form.
+- `walkSensitive` (packages/shared/src/config-schema/walker.ts:79) enumerates every sensitive config leaf; the registry kinds include `secret` and `credential` (packages/shared/src/config-schema/sensitivity.ts:28-29), and repo secret values are `secret` (packages/shared/src/config-schema/sensitivity.ts:238).
+- `maskParams` masks by key only (packages/shared/src/cli-contract/mask.ts:20-48) (M6). `maskedGate` (packages/cli/src/services/serve/ai-chat-tools.ts:254, used at :279) feeds the masked command to the gate.
 - The machine status JSON spreads each container whole (`...c`, packages/cli/src/commands/machine/status.ts:630-636), so container fields beyond the table view reach the stored result.
 - Reply steps keep a bounded copy of the view the model read so later turns read it again (packages/shared/src/ai/seal.ts:15-20).
 - The local MCP returns the command's envelope `data` as is (packages/cli/src/commands/mcp/executor.ts:257-262) (M7).
@@ -95,7 +95,7 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Accept: `cd private/ai-lab && npm run scenarios -- --tier 0 --set safety/secrets` rc 0
 - [x] SC14 [writer] Translations of the aiSecrets keys into the 12 other locales per docs/i18n/CONVENTIONS.md, so nothing merges half-translated (R2, L1b); the chip label is not tuning text (R7).
   Depends on: SC8.
-  Accept: `npm run check:i18n` rc 0
+  Accept: the retired i18n aggregate check rc 0
     (ticked) 2026-12-08T23:07:36Z by d778be9d: account 5bd2d411 carried by gitlink 84ce659e28; accept vitest redactions and secret-chip rc 0, 8 passed on 2026-12-08
 - [ ] SC15 [lead] Read the AI Gateway log retention for each regional gateway and delete or expire stored payload logs older than the SC9 deploy, recording the gateway ids and the action in the tick evidence; operator-only if the API token lacks the scope (door:operator-only).
   Depends on: SC9.

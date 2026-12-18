@@ -19,10 +19,10 @@ R29 (the `--ai auto|off|<model>` choice inside the existing install, an ai step 
 Re-read on 2026-12-06 in /home/developer/console. The discovery report is /home/developer/rag-probe/discovery/12-onprem-gpu-sizing.md and 04-airgapped-onprem.md, archived in the prototype zip /home/developer/.cache/rediacc/ai-lab/prototype-20261206T2111Z.zip (sha256 3201359176a73fb5f0defeefce6406c00349adf515b8a4bed5dc81d88ac6bb0c), which also carries the sizing formula script and the GGUF header reader that OP2 and OP4 port.
 
 1. `rdc server install` runs fourteen ordered steps, preflight, setup, dns, tls, repo, template, keys, bws, licence, settings, image, up, wait and owner (packages/cli/src/services/server/install-options.ts:5-20). Each finished step is recorded and skipped on a rerun (packages/cli/src/services/server/install.ts:161-171).
-2. Every value is asked before the first step, so the run is unattended once it starts (install.ts:4-6). `resolvePlan` asks machine, domain, store domain, TLS and owner (install.ts:246-276). Without a terminal, `--yes` or machine-readable output, a missing value is refused by its flag (install.ts:146-149; packages/cli/src/utils/server-prompts.ts:1-7, :27-30).
-3. The prompt interface has `machine`, `text`, `tls` and `confirm` only (server-prompts.ts:19-25).
-4. The flags are registered in packages/cli/src/commands/server.ts:48-84. `bundle` already takes `--no-models` (server.ts:296).
-5. GPU facts exist only after `setup`, which runs `rdc machine setup` when renet is missing (install.ts:395-403). The `settings` step writes non-secret values to the box through `setBoxEnv`, including `ON_PREMISE_MODE: 'true'` (install.ts:508-521).
+2. Every value is asked before the first step, so the run is unattended once it starts (packages/cli/src/services/server/install.ts:4-6). `resolvePlan` asks machine, domain, store domain, TLS and owner (packages/cli/src/services/server/install.ts:246-276). Without a terminal, `--yes` or machine-readable output, a missing value is refused by its flag (packages/cli/src/services/server/install.ts:146-149; packages/cli/src/utils/server-prompts.ts:1-7, :27-30).
+3. The prompt interface has `machine`, `text`, `tls` and `confirm` only (packages/cli/src/utils/server-prompts.ts:19-25).
+4. The flags are registered in packages/cli/src/commands/server.ts:48-84. `bundle` already takes `--no-models` (packages/cli/src/commands/server.ts:296).
+5. GPU facts exist only after `setup`, which runs `rdc machine setup` when renet is missing (packages/cli/src/services/server/install.ts:395-403). The `settings` step writes non-secret values to the box through `setBoxEnv`, including `ON_PREMISE_MODE: 'true'` (packages/cli/src/services/server/install.ts:508-521).
 6. The local install record has no AI field (packages/cli/src/services/server/state.ts:16-31).
 7. Renet's GPU row reads only `index,uuid,name,driver_version,memory.total` from nvidia-smi (private/renet/pkg/gpu/inventory.go:88-95, :180, :249-266). Free VRAM and compute capability are missing, and `memory_total` is a string such as `12288 MiB`. `rdc machine gpu list` reads it (packages/cli/src/commands/machine/gpu.ts; private/renet/cmd/renet/gpu_list.go).
 8. The GPU grant is landed: PLAN-gpu-device-grants.md boxes R1-R5, C1, C2, T1 and W1 (the RTX 3060 on WSL) are ticked; only H1, the hostinger rollout, is open, and nothing here reads it.
@@ -155,7 +155,7 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   (corrected 2026-12-06, review round 3, blocker 5) OP14, the English on-prem docs pages, moved to PLAN-sma-content-translation.md as CT18, ahead of the translation wave CT11 that translates them; no box of this plan depended on OP14. The lead repoints any reference to CT18's signature once that box exists.
   Depends on: OP6, OP12.
   Owns: packages/cli/src/i18n/locales/*/cli.json
-  Accept: `npm run check:i18n` rc 0
+  Accept: the retired i18n aggregate check rc 0
 
 - [ ] OP16 [lead] Coordinate: one worklist item for the owner of PLAN-post-quantum.md to list the AI catalog signature among its ML-DSA-65 sites (S6), with the catalog's `alg` field as the cutover point, and one for the owner of PLAN-console-ai-providers.md to add a correction line releasing packages/shared/src/ai/presets.ts and profile.ts to shared landing C.
   Depends on: none.

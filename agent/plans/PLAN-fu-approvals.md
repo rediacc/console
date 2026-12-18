@@ -45,7 +45,7 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
 - [ ] AK4 [writer] Lifetime of 24 h or the end of the next window, at most 7 days; early end on apply failure, starting-point mismatch or revocation; valid on any org machine; no upgrade during a failover, in new private/renet/pkg/approval/lifetime.go.
   Depends on: AK3.
   Owns: lifetime.go and its test. Tests first: an approval stays valid after a failed apply. Accept: `cd private/renet && go test ./pkg/approval/...` rc 0
-- [ ] AK5 [writer] The account transports the assertion only: a new challenge purpose with the tuple-derived challenge; team membership checked server-side; FixApprove.tsx runs the ceremony and forwards the assertion unchanged; the server-side verdict of fix-approval.service.ts:370-442 stops being the authority.
+- [ ] AK5 [writer] The account transports the assertion only: a new challenge purpose with the tuple-derived challenge; team membership checked server-side; FixApprove.tsx runs the ceremony and forwards the assertion unchanged; the server-side verdict of private/account/src/services/fix-approval.service.ts:370-442 stops being the authority.
   Depends on: AK1, PLAN-fu-detection.md#DT10.
   Owns: fix-approval.service.ts, fix-approver.service.ts, routes/fix-approvals.ts, FixApprove.tsx. Tests first: an approval the server asserts with no assertion forwarded is accepted. Accept: `cd private/account && npx vitest run tests/integration/fix-approvals.test.ts` rc 0
 - [ ] AK6 [writer] Consent kind `standing-approval` beside texts.ts:12; tiers: standing approvals from PROFESSIONAL through console-entitlement.service.ts; routes/unattended.ts records it.
@@ -56,7 +56,7 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Owns: none. Accept: the operator's answer recorded in the tick evidence with its `ASKED:` minute.
 - [ ] AK8 [writer] The 12 non-English locales of approve.json.
   Depends on: AK2, AK5.
-  Owns: private/account/web/src/i18n/locales/*/approve.json except en. Tests first: the completeness gate fails on the missing keys. Accept: `npm run check:i18n` rc 0
+  Owns: private/account/web/src/i18n/locales/*/approve.json except en. Tests first: the completeness gate fails on the missing keys. Accept: the retired i18n aggregate check rc 0
 - [ ] AKV1 [live] Account and renet vm:check on the landed tree.
   Depends on: AK1, AK2, AK3, AK4, AK5, AK6.
   Owns: none. Accept: `npm run vm:check -- --changed` rc 0 with a VERIFIED receipt

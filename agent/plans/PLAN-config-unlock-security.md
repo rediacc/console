@@ -243,7 +243,7 @@ The console's claim panel ships only once slices are live (H5 after E8 and E12),
     (corrected 2026-12-02, runner) `auth.ts:603` now at `private/account/src/routes/auth.ts:603`
     (corrected 2026-12-02, runner) `configs.ts:2519-2529` now at `private/account/src/routes/configs.ts:2519-2529`
 - [x] I1 [writer] Copy for phase 1 (Design A5, B): fix configStorage.json:17, :21-22 and console.json:352, add the role, hint, approval, safe-mode and Dangerously-allow keys in en, then naturalize the 12 other locales per docs/i18n/CONVENTIONS.md.
-  Accept: `npm run check:i18n` rc 0
+  Accept: the retired i18n aggregate check rc 0
     (ticked) 2026-12-02T00:40:45Z by d778be9d: I1 landed 70ab7eb158, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
     (corrected 2026-12-02, runner) `configStorage.json:17` now at `private/account/web/src/i18n/locales/en/configStorage.json:17`
     (corrected 2026-12-02, runner) `console.json:352` now at `private/account/web/src/i18n/locales/en/console.json:352`
@@ -296,6 +296,7 @@ The console's claim panel ships only once slices are live (H5 after E8 and E12),
     (corrected 2026-12-02, runner) `video-theater.ts:108` now at `packages/www/src/scripts/video-theater.ts:108`
     (corrected 2026-12-02, runner) `TutorialVideoPlayer.tsx:122` now at `packages/www/src/components/TutorialVideoPlayer.tsx:122`
 - [x] I2 [writer] Copy for phase 2 (reveal, masked, CSP error page) in en and 12 locales. Accept: `npm run check:i18n` rc 0
+  (corrected 2026-12-18, plan citation repair) the gate named above is retired.
     (ticked) 2026-12-02T00:40:52Z by d778be9d: I2 landed 70ab7eb158, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
 - [x] H2 [writer] SECURITY-CONFIG-STORAGE.md browser section matches G1-G3 as built (what non-extractability prevents and what it leaves open), present tense.
   Accept: `.ci/scripts/quality/check_prose_style.py check docs/SECURITY-CONFIG-STORAGE.md` rc 0 and `! grep -nEi 'previously|used to|no longer|formerly|until (phase|box)|will be' docs/SECURITY-CONFIG-STORAGE.md` rc 0
@@ -322,6 +323,7 @@ The console's claim panel ships only once slices are live (H5 after E8 and E12),
   Accept: `(cd private/account/web && npx vitest run src/components/config/keys/__tests__)` rc 0
     (ticked) 2026-12-02T00:41:00Z by d778be9d: C6 landed 0b01199fa9, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
 - [x] I3 [writer] Copy for phase 3 in en and 12 locales. Accept: `npm run check:i18n` rc 0
+  (corrected 2026-12-18, plan citation repair) the gate named above is retired.
     (ticked) 2026-12-02T00:41:01Z by d778be9d: I3 landed f900c3c71e, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
 - [x] H3 [writer] DESIGN-CONFIG-STORAGE.md member-key and key-change sections match C1-C5 as built, present tense.
   Accept: `.ci/scripts/quality/check_prose_style.py check docs/DESIGN-CONFIG-STORAGE.md` rc 0 and `! grep -nEi 'previously|used to|no longer|formerly|until (phase|box)|will be' docs/DESIGN-CONFIG-STORAGE.md` rc 0
@@ -395,7 +397,8 @@ The console's claim panel ships only once slices are live (H5 after E8 and E12),
   Accept: `(cd private/renet && go test ./pkg/schedule/... ./cmd/renet/...)` rc 0 and `npm run vm:check -- --changed` VERIFIED
     (ticked) 2026-12-02T00:41:33Z by d778be9d: E13 landed cc1aedceb1, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
 - [x] I4 [writer] Copy for phase 4 (slices, unattended approvals, the claim panel) in en and 12 locales. Accept: `npm run check:i18n` rc 0
-    (ticked) 2026-12-02T03:46:38Z by d778be9d: I4: landed commit:bfe934b2ad, verified on the landed tree (13 locales, check:i18n rc=0); HEAD commit:808614bce4 DEPS-WAIVED: dependency boxes landed in the same wave on this branch
+  (corrected 2026-12-18, plan citation repair) the gate named above is retired.
+    (ticked) 2026-12-02T03:46:38Z by d778be9d: I4: landed commit:bfe934b2ad, verified on the landed tree (13 locales, the retired i18n aggregate check rc=0); HEAD commit:808614bce4 DEPS-WAIVED: dependency boxes landed in the same wave on this branch
 - [x] H5 [writer] `TrustClaim.tsx`: the two-tier claim panel in console settings and on the executor picker (Design H), after E8 and E12 land.
   Accept: `(cd private/account/web && npx vitest run src/components/console/__tests__/TrustClaim.test.tsx)` rc 0
     (ticked) 2026-12-02T03:46:35Z by d778be9d: H5: landed commit:bfe934b2ad, verified on the landed tree (web agent-grants/trust/lib/pages 1199 passed); HEAD commit:808614bce4 DEPS-WAIVED: dependency boxes landed in the same wave on this branch

@@ -23,7 +23,7 @@ Live-Proof: bench -- account served code and the web change; account-smoke on th
 
 Every line below was re-read in /home/developer/console on 2026-12-07.
 
-- The CLI reveal is `config show --reveal` (option at packages/cli/src/commands/config.ts:400), gated by `applyRevealGate` (config.ts:253) and called at config.ts:416; the gate refuses agents and non-TTY callers and audits, but reveals every path, repo secrets included. `config edit --reveal` and `--dump --reveal` (packages/cli/src/commands/config/edit.ts:70-85) write the whole unredacted config; FK1 covers every CLI reveal path, both commands.
+- The CLI reveal is `config show --reveal` (option at packages/cli/src/commands/config.ts:400), gated by `applyRevealGate` (packages/cli/src/commands/config.ts:253) and called at packages/cli/src/commands/config.ts:416; the gate refuses agents and non-TTY callers and audits, but reveals every path, repo secrets included. `config edit --reveal` and `--dump --reveal` (packages/cli/src/commands/config/edit.ts:70-85) write the whole unredacted config; FK1 covers every CLI reveal path, both commands.
 - The server reveal route is `POST /reveal` (private/account/src/routes/console.ts:1494-1512): owner or admin, elevated, rate-limited and audited, with no exclusion for repo secret paths.
 - The web locale catalogs live at private/account/web/src/i18n/locales/<locale>/console.json in 13 locales; private/account/web/src/components/console/secrets/ does not exist yet.
 
@@ -62,7 +62,7 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Owns: private/account/web/src/components/console/secrets/SealToggle.tsx (new). Tests first: the toggle runs the seal verb, and revoke runs its revoke. Accept: `cd private/account/web && npx vitest run src/components/console/secrets` rc 0
 - [ ] FK8 [writer] The 12 other locales for the FK5 to FK7 keys, naturalized per docs/i18n/CONVENTIONS.md.
   Depends on: FK7.
-  Owns: private/account/web/src/i18n/locales/*/console.json. Tests first: the completeness gate is red after FK7. Accept: `npm run check:i18n` rc 0
+  Owns: private/account/web/src/i18n/locales/*/console.json. Tests first: the completeness gate is red after FK7. Accept: the retired i18n aggregate check rc 0
 - [ ] FKV1 [live] Account vm:check over the plan's changes.
   Depends on: FK2, FK3, FK4, FK5, FK6.
   Accept: `npm run vm:check -- --changed` VERIFIED

@@ -41,10 +41,10 @@ Facts read 2026-12-10. A writer re-reads a fact before relying on it.
 7. The action-request routes have raise, read, challenge, decide and poll, and no list of pending requests (private/account/src/routes/action-requests.ts:4-14). Web Push sends an ids-only payload on raise.
 8. Background AI tasks outlive the client and end with the session (packages/cli/src/services/ai/background-task.ts:1-9). Unattended work runs on an approved slice (packages/cli/src/services/serve/unattended.ts:1-9). Grant sessions are per grant (packages/cli/src/services/serve/agent-grant-session.ts:1-9).
 9. The hosted console refuses interactive commands (packages/cli/src/services/serve/command-dispatch.ts:194-197), so a renet-only console pass loses nothing.
-10. `ask_form` and its secret ledger are built (packages/shared/src/ai/form.ts; packages/cli/src/services/ai/form-ledger.ts). A field is secret only when the contract marks it sensitive (PLAN-ai-ask-form.md:68).
+10. `ask_form` and its secret ledger are built (packages/shared/src/ai/form.ts; packages/cli/src/services/ai/form-ledger.ts). A field is secret only when the contract marks it sensitive (agent/plans/PLAN-ai-ask-form.md:68).
 11. `provider add` takes `--token-env <var>` and has no sensitive token option; `machine add` has `--ip`, `--user`, `--port` and no password (packages/shared/src/cli-contract/data/contract.generated.ts:8564, :11218). `cloudProviders/*/apiToken` is classed secret (packages/shared/src/config-schema/sensitivity.ts:255).
-12. Config setup enrols a passkey, saves the mandatory kit and creates the store on one page (private/account/web/src/pages/ConfigSetup.tsx:1-10). The org 2FA requirement with grace is built (PLAN-org-security-levels.md:218-230).
-13. Banners are separate components with no priority order (private/account/web/src/components/Layout.tsx:149-154; components/banner-offset.ts:1-9).
+12. Config setup enrols a passkey, saves the mandatory kit and creates the store on one page (private/account/web/src/pages/ConfigSetup.tsx:1-10). The org 2FA requirement with grace is built (agent/plans/PLAN-org-security-levels.md:218-230).
+13. Banners are separate components with no priority order (private/account/web/src/components/Layout.tsx:149-154; private/account/web/src/components/banner-offset.ts:1-9).
 14. The onboarding data is eight CLI-first steps (packages/www/src/data/account-onboarding.json). The chat's empty state has suggestion chips (private/account/web/src/components/ai/chat/ChatEmptyState.tsx:1-5).
 15. iOS universal links are compiled in for the three cloud regions only (packages/mobile/ios/App/App/App.entitlements:10-12).
 
@@ -169,7 +169,7 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
 - [ ] MA20 [writer] Translate the new English keys and pages into the 12 other locales through the naturalization pipeline, then lock the hashes.
   Owns: the locale files of the keys MA5, MA8, MA9, MA10, MA11, MA13 and MA16 add
   Depends on: those boxes.
-  Accept: `npm run -s check:i18n` rc 0.
+  Accept: `npm run -s the retired i18n aggregate check` rc 0.
 
 ### Phase Lead
 

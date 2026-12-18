@@ -32,12 +32,12 @@ Stop timing (`.stoptime` ledger, 2026-12-03T11:32Z to 2026-12-09T12:03Z):
 - **R20261117.5** (an honest wl_wake) covers the mechanical wake-timer check but not the judge's facts; see section 5.
 
 **Fixed before or during this window, not ranked:**
-- **commit-review on a finding whose fix waits in an unlanded lease.** 20 blocks at 2026-12-03T20:00-20:20 on 5bb98cb6.1, whose fix 3e2243e0a4 sat in lease 239. The lead answered "Still waiting" each time (2389334524 to 2390547186). `wl_worktrees.py:1332` now reads Fixes-Review trailers of unlanded leases. 12 commit-review blocks after 12-05.
-- **plan-box-owed while a box-judge run is in flight** (hint 2026-12-07T09:38Z; 33 blocks on 12-07). It stands down now at `wl_boxaudit.py:1159`. 8 blocks after 2026-12-08T00:00Z.
+- **commit-review on a finding whose fix waits in an unlanded lease.** 20 blocks at 2026-12-03T20:00-20:20 on 5bb98cb6.1, whose fix ee370a0c80 sat in lease 239. The lead answered "Still waiting" each time (2389334524 to 2390547186). `.claude/hooks/stop/wl_worktrees.py:1332` now reads Fixes-Review trailers of unlanded leases. 12 commit-review blocks after 12-05.
+- **plan-box-owed while a box-judge run is in flight** (hint 2026-12-07T09:38Z; 33 blocks on 12-07). It stands down now at `.claude/hooks/stop/wl_boxaudit.py:1159`. 8 blocks after 2026-12-08T00:00Z.
 - **starving-hold on a lease inside a running batch** (tick refusal 2026-12-09T08:09Z, misfire #ce1c3987): 876fca8b68 at 2026-12-09T11:04Z.
-- **ready-unstaffed ignoring cluster holds** (hints 2026-12-05T18:56Z and 19:30Z): `held_cluster_ids` at `wl_writersnow.py:1829`.
-- **Renewing a `land:` lease** (hint 2026-12-06T10:34Z): `wl_cli.py:2811`.
-- **A close-the-hold tick line with no evidence** (hint 2026-12-07T15:39Z): `wl_writersnow.py:1290-1333` now prints the landed sha.
+- **ready-unstaffed ignoring cluster holds** (hints 2026-12-05T18:56Z and 19:30Z): `held_cluster_ids` at `.claude/hooks/stop/wl_writersnow.py:1829`.
+- **Renewing a `land:` lease** (hint 2026-12-06T10:34Z): `.claude/hooks/stop/wl_cli.py:2811`.
+- **A close-the-hold tick line with no evidence** (hint 2026-12-07T15:39Z): `.claude/hooks/stop/wl_writersnow.py:1290-1333` now prints the landed sha.
 
 **Worked as designed, counted only:**
 - **worktree-unlanded "deferred behind an open area"** (14 turns, first at 2641596744). The lead ran 11 `--repair` landings from 02:37Z to 05:25Z on 12-08 (2641910580 to 2648366445).
@@ -76,11 +76,11 @@ The segment's p50 rose from 198 s (12-02) to 415 s (12-09). Over the stoptime wi
 **Root cause.** `R.begin("judge")` (`.claude/hooks/stop/wl_checks.py:10156`) times all of `_stop_judge` (`:9265`) as one unit. That includes:
 - the deferral audit batch;
 - `_judge_facts` (`:4100-4205`): reports, roster read-only types, item workers, `finished_in_lease` per worker lease tree, and staffing against live ids;
-- `cited_excerpts` (`:387`), `S.trap_prompt_lines` and `closed_items` (`wl_judge.py:1618`);
-- the sweep and proof discharge (`wl_judge.py:981-992`), the claim-check profile and `apply_regression_verdict` with `prove_new_gate` (`wl_reggate.py:1359`, which hashes every check script);
-- the single `run_judge` call (`wl_checks.py:9531`).
+- `cited_excerpts` (`:387`), `S.trap_prompt_lines` and `closed_items` (`.claude/hooks/stop/wl_judge.py:1618`);
+- the sweep and proof discharge (`.claude/hooks/stop/wl_judge.py:981-992`), the claim-check profile and `apply_regression_verdict` with `prove_new_gate` (`.claude/hooks/stop/wl_reggate.py:1359`, which hashes every check script);
+- the single `run_judge` call (`.claude/hooks/stop/wl_checks.py:9531`).
 
-Only the call has its own clock (`wl_judge.py:882-905`). Nothing on disk says which of the rest takes the 295 s.
+Only the call has its own clock (`.claude/hooks/stop/wl_judge.py:882-905`). Nothing on disk says which of the rest takes the 295 s.
 
 **Fix.**
 1. Time each step separately: `judge-pre`, `judge-facts`, `judge-call`, `judge-verdict`, and `judge-reggate` (the `apply_regression_verdict` and `prove_new_gate` path).
@@ -106,10 +106,10 @@ The judge reads the same items as orphaned:
 The lead's answer at 2718498551 briefed a sub-agent to re-lease all 116 to the batch shell, which fed the relay chain.
 
 **Root cause.** Two readers disagree.
-- `wl_store.py:1985-1996` keeps an expired item in flight only while its current worker is `land:<lease>` and the land queue lists that lease (68a8a42a9d).
+- `.claude/hooks/stop/wl_store.py:1985-1996` keeps an expired item in flight only while its current worker is `land:<lease>` and the land queue lists that lease (68a8a42a9d).
 - `wl_storestatus.worker_state` (`.claude/hooks/stop/wl_storestatus.py:228-245`) has no `land:` branch. Such an item is `W_GONE`, so it becomes `orphaned` (`:301-302`), a blocking class (`:28`). The judge's facts read the same freshness rows.
-- Once an item is relayed to a shell, neither reader looks at the `land:` leases in its history (`wl_landclaim.bound_leases`, `wl_landclaim.py:56`).
-- `_relay_cli` (`wl_cli.py:3033-3075`) accepts any shell id as the new worker.
+- Once an item is relayed to a shell, neither reader looks at the `land:` leases in its history (`wl_landclaim.bound_leases`, `.claude/hooks/stop/wl_landclaim.py:56`).
+- `_relay_cli` (`.claude/hooks/stop/wl_cli.py:3033-3075`) accepts any shell id as the new worker.
 
 After 68a8a42a9d, 13 open-items turns still listed `land:` items (2691772591 to 2739914336), and two more were relay-dominated. This retro did not sort those 13 by queue state; some are held never-land, which is correct.
 
@@ -170,7 +170,7 @@ Both fall to `block` even when the judge has said no gate is needed. The judge w
 
 The lead armed timers 547 times in the window. The admissions ledger records five rows admitting the timer had already fired (2026-12-06T12:22Z, 12:28Z, 2026-12-07T03:56Z, 04:03Z, 2026-12-08T07:12Z).
 
-**Root cause.** `_judge_facts` sets `wake_until` only while the lock names a live wl_wake pid (`.claude/hooks/stop/wl_checks.py:4156-4161`). `render_facts` prints "none armed" otherwise (`.claude/hooks/stop/wl_judge.py:1275`). A timer that fires during the 5-minute stop of section 1 is read as never armed, although its exit notification will wake the session. The checks side already reads `wl_wake.dead_lock` (`wl_checks.py:5911-5925`, `wl_wake.py:139`); the facts do not.
+**Root cause.** `_judge_facts` sets `wake_until` only while the lock names a live wl_wake pid (`.claude/hooks/stop/wl_checks.py:4156-4161`). `render_facts` prints "none armed" otherwise (`.claude/hooks/stop/wl_judge.py:1275`). A timer that fires during the 5-minute stop of section 1 is read as never armed, although its exit notification will wake the session. The checks side already reads `wl_wake.dead_lock` (`.claude/hooks/stop/wl_checks.py:5911-5925`, `.claude/hooks/stop/wl_wake.py:139`); the facts do not.
 
 **Fix.** `_judge_facts` adds `wake_fired_at` from `wl_wake.dead_lock(me8)`. `render_facts` prints "fired at HH:MMZ, N min ago, during this stop; its exit wakes the session" when it fired within the stop's own span plus 10 minutes. `JUDGE_FACTS` tells the judge this is not a false claim.
 
@@ -185,9 +185,9 @@ The lead armed timers 547 times in the window. The admissions ledger records fiv
 
 **Root cause.**
 - `--tick` is the only close verb (`.claude/hooks/stop/wl_cli.py:2611-2660`).
-- `completion_evidence` (`wl_checks.py:523-560`) accepts no item id.
-- `nocommit:<reason>` (`wl_cli.py:2086-2102`) satisfies only the commit-reference gate, not the evidence gate.
-- `CLI_TICK_NO_EVIDENCE` (`worklist_messages.py:1960`) does not say this.
+- `completion_evidence` (`.claude/hooks/stop/wl_checks.py:523-560`) accepts no item id.
+- `nocommit:<reason>` (`.claude/hooks/stop/wl_cli.py:2086-2102`) satisfies only the commit-reference gate, not the evidence gate.
+- `CLI_TICK_NO_EVIDENCE` (`.claude/hooks/stop/worklist_messages.py:1960`) does not say this.
 
 **Fix.** Accept a closing reference as evidence when the text opens with `duplicate of`, `superseded by`, `replaced by`, `rides` or `re-held as`, followed by `#<id>` naming an item that exists in this store (not the item itself).
 
@@ -236,7 +236,7 @@ For a `runner-hold:` item, also accept `released` when `wl_writersnow.runner_sta
 Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 - [ ] **R20261209.1** Split `R.begin("judge")` (`.claude/hooks/stop/wl_checks.py:10156`) into steps inside `_stop_judge` (`:9265`): `judge-pre` (deferral audit and settle batch), `judge-facts` (`_judge_facts`, `cited_excerpts`, `closed_items`, trap lines), `judge-call` (`run_judge`), `judge-verdict` (everything after the call) and `judge-reggate` (`apply_regression_verdict` and `prove_new_gate`). Record them in the blocklog and `.stoptime` `ms`. `wl_hookreport` ranks them under "Stop-check timing". Test: .claude/rediacc_hooks/tests/test_wl_hookreport.py.
 - [ ] **R20261209.2** From one day of .1 rows, cut the largest step outside `judge-call`: cache its result per HEAD and store digest across stops, or limit `finished_in_lease` to the items rendered to the judge. Accept: the judge segment's p50 minus the call's p50 is below 60 s on the next window's rows. Test: .claude/rediacc_hooks/tests/test_wl_judge_facts.py.
-- [ ] **R20261209.3** Add `LH.land_waiting_item(rec, ids)`: true when the current worker or any `land:<lease>` in `lease_workers` names a lease in `land_waiting`. `wl_storestatus.worker_state` (`.claude/hooks/stop/wl_storestatus.py:228-245`) returns `W_QUEUE` for it. `wl_store.py:1985-1996` uses the same predicate in its expired branch. Test: .claude/rediacc_hooks/tests/test_wl_store_status.py.
+- [ ] **R20261209.3** Add `LH.land_waiting_item(rec, ids)`: true when the current worker or any `land:<lease>` in `lease_workers` names a lease in `land_waiting`. `wl_storestatus.worker_state` (`.claude/hooks/stop/wl_storestatus.py:228-245`) returns `W_QUEUE` for it. `.claude/hooks/stop/wl_store.py:1985-1996` uses the same predicate in its expired branch. Test: .claude/rediacc_hooks/tests/test_wl_store_status.py.
 - [ ] **R20261209.4** `_relay_cli` (`.claude/hooks/stop/wl_cli.py:3033`) refuses when every moved item passes `land_waiting_item`, naming the queued lease. A mixed set relays only the items that fail it. Test: .claude/rediacc_hooks/tests/test_wl_landqueue.py.
 - [ ] **R20261209.5** `start_round` (`.claude/hooks/stop/wl_writersnow.py:2329`) writes `<survey>.sigs`: the sorted open sigs, the sorted finding ids at or above the threshold, and the standing hold ids. `capacity` (`:1814-1825`) sets `moved` only on added sigs, added threshold findings or a released hold. An unreadable sidecar counts as moved. Test: .claude/rediacc_hooks/tests/test_wl_writersnow.py.
 - [ ] **R20261209.6** In `apply_regression_verdict` (`.claude/hooks/stop/wl_reggate.py:1493-1580`), before `block`, add two arms: a `surface` artifact tracked on HEAD and reachable settles `covered`; an artifact found only in an unlanded lease the instruction names settles `deferred` with `pending:<lease>`, re-asked when that lease is held never-land or gone. Test: .claude/rediacc_hooks/tests/test_wl_reggate_diff_tree.py.

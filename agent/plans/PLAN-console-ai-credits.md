@@ -10,7 +10,7 @@ Live-Proof: bench -- the credit ledger Durable Object, D1 history and admin gran
 
 ## Rulings (2026-12-10 discovery)
 
-- RD1 (ASKED:2026-12-10T15:24Z) Community gets the web console with own-key AI only, and the plan flag flips only after the free-usage meter is live: the 15 awake minutes a day per verified email, the free slot share and a global daily ceiling with a kill switch (PLAN-sma-executor-cost). The `types.ts:370-374` comment ("a paid capability") is corrected in the same change.
+- RD1 (ASKED:2026-12-10T15:24Z) Community gets the web console with own-key AI only, and the plan flag flips only after the free-usage meter is live: the 15 awake minutes a day per verified email, the free slot share and a global daily ceiling with a kill switch (PLAN-sma-executor-cost). The `types.ts` comment ("a paid capability") is corrected in the same change.
 - RD2 (ASKED:2026-12-10T15:24Z) The paid path funds providers through Rediacc's own prepaid provider accounts (auto-reload off) whose keys sit in the Cloudflare AI Gateway in BYOK mode, not Unified Billing; Workers AI Llama stays the low tier; OpenRouter stays a customer-key preset only. The funding cap becomes per provider. Beyond Anthropic and OpenAI, European and Chinese providers are offered so a customer can switch; the operator picks which from a researched short list, then the session registers the accounts and keys through the browser. A bench money-leak soak (aborted and orphaned streams, killed workers, parallel reserves at the limits, provider errors, pricing edges) passes before launch: ledger charges cover each provider's own usage export.
 - RD3 (ASKED:2026-12-10T15:24Z) Credit is granted automatically and exactly once when an invoice carrying an AI-credit line is marked paid, well tested; hand grants stay for goodwill and corrections with a reason. ENTERPRISE and BUSINESS may buy credit. Every Rediacc-paid AI call is logged and shown to the customer as transactions in the UI, stored efficiently in R2, and housekept automatically after a retention period chosen from a cost calculation.
 - RD4 (ASKED:2026-12-10T15:44Z) Per-call AI transaction lines are kept 13 months as one fixed rule for every org, deleted by an R2 lifecycle rule on immutable daily per-org objects; a per-org, per-model daily rollup written at day close and the invoices are kept 10 years; prompt and response text is never stored (R22 stands, no opt-in).
@@ -124,8 +124,8 @@ D12. **Customer view**: an AI credits page (balance, lots with expiry, usage by 
 - [x] AC11 [writer] Locales: `aiCredits.json` and the new `admin.json` keys, English first, then the 12 derived locales through the naturalization pipeline, writers on sonnet.
   Owns: private/account/web/src/i18n/locales/*/aiCredits.json, private/account/web/src/i18n/locales/*/admin.json
   Depends on: AC9, AC10.
-  Accept: `npm run -s check:i18n` rc 0 and `npm run check:ci-i18n-account-key-usage` rc 0.
-    (ticked) 2026-11-25T21:50:47Z by d778be9d: AC11 landed (gitlink ab75ad457a); nav-label-collisions passes, typecheck rc 0; check:i18n account-web clean of AC keys. DEPS-WAIVED: AC9, AC10 landed
+  Accept: `npm run -s the retired i18n aggregate check` rc 0 and `npm run check:ci-i18n-account-key-usage` rc 0.
+    (ticked) 2026-11-25T21:50:47Z by d778be9d: AC11 landed (gitlink ab75ad457a); nav-label-collisions passes, typecheck rc 0; the retired i18n aggregate check account-web clean of AC keys. DEPS-WAIVED: AC9, AC10 landed
     (corrected 2026-11-27T04:55Z, 7dfe7cf0.1) The second Accept command, run on the tree at 2026-11-27T04:55Z: `npm run -s check:ci-i18n-account-key-usage` rc 0 (28 controls passed; 185 ui() literals and 3453 key references checked over 419 files).
 - [ ] AC12 [lead] Operator-only Cloudflare account settings (billing powers no agent holds): purchase the first Unified Billing credit, turn auto top-up off, set the gateway spend limit below the purchased balance and the dashboard low-balance email, then record the purchase as an `ai_funding` entry on the admin page. The session parks this as a worklist `[?]` naming each setting, with a DEFAULT of keeping the Rediacc tier paused through the global switch until the entry exists.
   Depends on: AC4, AC9.
@@ -159,7 +159,7 @@ D12. **Customer view**: an AI credits page (balance, lots with expiry, usage by 
   Owns: workers/account/src/credit-ledger.ts, workers/account/src/__tests__/credit-ledger*.test.ts, private/account/src/routes/ai-credits.ts, private/account/web/src/pages/**/Credits*.tsx, the R2 lifecycle config
   Depends on: AC15.
   Accept: ledger and route tests rc 0 with a flush, a rollup and a lifecycle-rule test each seen red first; the page test rc 0.
-- [ ] AC19 [writer] Community console after the meter (RD1): COMMUNITY gets `webConsole` with own-key AI only, gated on the free awake-minute meter, the slot share and a global daily ceiling with a kill switch; the `types.ts:370-374` comment is corrected.
+- [ ] AC19 [writer] Community console after the meter (RD1): COMMUNITY gets `webConsole` with own-key AI only, gated on the free awake-minute meter, the slot share and a global daily ceiling with a kill switch; the `types.ts` comment is corrected.
   Owns: packages/shared/src/subscription/constants.ts, packages/shared/src/subscription/types.ts, their tests
   Depends on: PLAN-sma-executor-cost.md#EC13.
   Accept: `cd packages/shared && npx vitest run src/subscription` rc 0 with a COMMUNITY entitlement test seen red first.

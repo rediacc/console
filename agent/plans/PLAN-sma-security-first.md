@@ -21,10 +21,10 @@ GR1, GR3, GR2, SC2, SC3 and SC4 keep their ids and signatures; GR18 and SC1 keep
 
 Every line below was re-read in /home/developer/console on 2026-12-06.
 
-- The gate field is optional by type: `gate?: AiToolGate` (packages/cli/src/services/ai/tools.ts:106-107), read through optional chaining at tools.ts:457-465 and :481; packages/cli/src/services/serve/mcp-call-route.ts:170-182 builds its `runAiTool` context without one (H3, K1).
+- The gate field is optional by type: `gate?: AiToolGate` (packages/cli/src/services/ai/tools.ts:106-107), read through optional chaining at packages/cli/src/services/ai/tools.ts and :481; packages/cli/src/services/serve/mcp-call-route.ts:170-182 builds its `runAiTool` context without one (H3, K1).
 - `checkedRepoKey` and `unknownRepo` (packages/cli/src/services/ai/config-refs.ts:66-74, :82) skip a ref they cannot parse or that is a GUID instead of refusing it (H1).
 - `commandProblems` checks proxy capability and secret positionals only (packages/shared/src/ai/form.ts:71-90); `ask_form` resolves any contract command through `getCommand` (packages/cli/src/services/ai/form-tool.ts:54); `ASK_FORM_RULE` names infrastructure and config fields (packages/cli/src/services/ai/form-guidance.ts:9) (M3).
-- `fenceUntrusted` (packages/cli/src/services/ai/untrusted.ts:125) strips ANSI, truncates and fences, and does not redact (M4); it has nine production call sites (tool-results.ts:102, :135, :200; context-trim.ts:137, :182, :218, :367; fix-prompt.ts:110; ai-chat-tools.ts:362).
+- `fenceUntrusted` (packages/cli/src/services/ai/untrusted.ts:125) strips ANSI, truncates and fences, and does not redact (M4); it has nine production call sites (packages/cli/src/services/ai/tool-results.ts:102, :135, :200; packages/cli/src/services/ai/context-trim.ts:137, :182, :218, :367; packages/cli/src/services/ai/fix-prompt.ts:110; packages/cli/src/services/serve/ai-chat-tools.ts:362).
 - The only exact-value output redactor covers form-typed values only (`secretSpellings` and `scrubSecrets`, packages/cli/src/services/serve/ai-chat-resume.ts:156-169).
 - Providers are built in one place, `createProviderModel` (packages/cli/src/services/ai/provider.ts:259).
 

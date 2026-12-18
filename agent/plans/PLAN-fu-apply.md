@@ -36,16 +36,16 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
 - [ ] FA1 [writer] Short-stop apply with a journal: commit the rollback point, write config, start, run the commands, loopback health, compare the diff with the rehearsal's prediction, lossless restore on any failure; new private/renet/pkg/apply/run.go and journal.go, verb in new private/renet/cmd/renet/repository_apply.go.
   Depends on: PLAN-fu-rehearsal.md#RH4, PLAN-fu-approvals.md#AK4, PLAN-fu-foundation.md#FD5, PLAN-fu-foundation.md#FD13.
   Owns: run.go, journal.go, repository_apply.go and their tests. Tests first: a planted failing health check leaves production open. Accept: `cd private/renet && go test ./pkg/apply/... && go test ./cmd/renet/ -run 'Apply'` rc 0
-- [ ] FA2 [writer] The ladder: recipe, S-A, S-E (exact file comparison, no database), S-D, S-H; S-B as a check that the vendor's preparation finished; the ladder ids join strategies.ts:53-183.
+- [ ] FA2 [writer] The ladder: recipe, S-A, S-E (exact file comparison, no database), S-D, S-H; S-B as a check that the vendor's preparation finished; the ladder ids join packages/shared/src/advisory/strategies.ts:53-183.
   Depends on: FA1.
   Owns: new private/renet/pkg/apply/strategy/**, packages/shared/src/advisory/strategies.ts. Tests first: S-E is offered for a repo with a database. Accept: `(cd private/renet && go test ./pkg/apply/...) && (cd packages/shared && npx vitest run src/advisory)` rc 0
 - [ ] FA3 [writer] The standing-approval evaluator: same image name, same major line, minimum image age, window, measured pause times margin, hard limit; a registry tag lister; no model at apply time; the rule read from the signed envelope.
   Depends on: FA1, PLAN-fu-foundation.md#FD14.
   Owns: new private/renet/pkg/apply/standing.go, new private/renet/pkg/registrytags/**, packages/shared/src/policy/signed-envelope.ts. Tests first: an unparsable tag is applied unattended. Accept: `cd private/renet && go test ./pkg/apply/... ./pkg/registrytags/...` rc 0
-- [ ] FA4 [writer] The outside-effect list shown before approval; an unknown host reached in the apply window refuses the step and restores the rollback point, closing the always-open grand egress of policy.go:253-258 for the window.
+- [ ] FA4 [writer] The outside-effect list shown before approval; an unknown host reached in the apply window refuses the step and restores the rollback point, closing the always-open grand egress of private/renet/pkg/egress/policy.go:250-258 for the window.
   Depends on: FA1, PLAN-fu-foundation.md#FD8, PLAN-fu-rehearsal.md#RH7.
   Owns: new private/renet/pkg/apply/egresswindow.go and its test. Tests first: an unknown host is only logged. Accept: `cd private/renet && sudo go test ./pkg/apply/...` rc 0
-- [ ] FA5 [writer] Fix-flow takeover: a production caller for `composeFixPrompt` (fix-prompt.ts:158), the `fix` context accepted from the account (ai-request-schemas.ts:212,262), the executor fix-approval route.
+- [ ] FA5 [writer] Fix-flow takeover: a production caller for `composeFixPrompt` (fix-prompt.ts:158), the `fix` context accepted from the account (packages/cli/src/services/serve/ai-request-schemas.ts:212,262), the executor fix-approval route.
   Depends on: PLAN-sma-security-first.md#SC2, PLAN-sma-security-first.md#SC3, PLAN-sma-executor-cost.md#EC1. File order only.
   Owns: ai-approval-routes.ts, ai-request-schemas.ts, ai-routes.ts, fix-prompt.ts. Tests first: a `fix` turn is refused. Accept: `cd packages/cli && npx vitest run src/services/serve src/services/ai` rc 0
 - [ ] FA6 [writer] "Fix with AI" sends the case context instead of the plain sentence of CaseDetail.tsx:157-165; English keys in en/advisories.json.
@@ -56,10 +56,10 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Owns: packages/shared/src/audit/console-events.ts, new private/renet/pkg/apply/report.go. Tests first: an event carries a clear repo name. Accept: `(cd packages/shared && npx vitest run src/audit) && (cd private/renet && go test ./pkg/apply/...)` rc 0
 - [ ] FA8 [writer] `rdc repo apply`, the approvals list and revoke, registered from repo.ts, plus the GEN edit of contract.generated.ts, command-docs.ts and cli.json in 13 locales.
   Depends on: FA1.
-  Owns: new packages/cli/src/commands/repo-apply.ts, packages/cli/src/commands/repo.ts, the three GEN files. Tests first: the contract drift check fails on the new verb. Accept: `npm run check:cli-docs && npm run check:i18n` rc 0
+  Owns: new packages/cli/src/commands/repo-apply.ts, packages/cli/src/commands/repo.ts, the three GEN files. Tests first: the contract drift check fails on the new verb. Accept: `npm run check:cli-docs && the retired i18n aggregate check rc 0
 - [ ] FA9 [writer] The 12 non-English locales of advisories.json for FA6's keys.
   Depends on: FA6.
-  Owns: private/account/web/src/i18n/locales/*/advisories.json except en. Tests first: the completeness gate fails on the missing keys. Accept: `npm run check:i18n` rc 0
+  Owns: private/account/web/src/i18n/locales/*/advisories.json except en. Tests first: the completeness gate fails on the missing keys. Accept: the retired i18n aggregate check rc 0
 - [ ] FAV1 [live] renet and account vm:check on the landed tree.
   Depends on: FA1, FA2, FA3, FA4, FA5, FA6, FA7, FA8.
   Owns: none. Accept: `npm run vm:check -- --changed` rc 0 with a VERIFIED receipt

@@ -21,7 +21,7 @@ agent/programs/settings-ui/02-decisions.md carries R1 to R8 in full; they overri
 
 ## Context
 
-agent/programs/settings-ui/01-verified-context.md, measured 2026-12-04 with file:line evidence: the dialog's scroll container holds "Open as full page" (components/settings/SettingsShell.tsx:141-155); no checkbox, save bar or key-value primitive exists; check-account-bounded-lists scans only web/src/pages, so components/settings/SignInSessions.tsx:127 renders every session unpaged unseen; four identity providers render as full-width text bars (components/identity/SocialSignIn.tsx:76-90).
+agent/programs/settings-ui/01-verified-context.md, measured 2026-12-04 with file:line evidence: the dialog's scroll container holds "Open as full page" (private/account/web/src/components/settings/SettingsShell.tsx:141-155); no checkbox, save bar or key-value primitive exists; check-account-bounded-lists scans only web/src/pages, so private/account/web/src/components/settings/SignInSessions.tsx:127 renders every session unpaged unseen; four identity providers render as full-width text bars (private/account/web/src/components/identity/SocialSignIn.tsx:76-90).
 
 ## Boxes
 

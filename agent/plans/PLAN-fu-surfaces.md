@@ -55,10 +55,10 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Owns: routes/notices.ts. Tests first: a failed unattended apply raises no notice. Accept: `cd private/account && npx vitest run tests/integration/unattended-consent.test.ts` rc 0
 - [ ] UX8 [writer] The 12 non-English locales for the keys of UX1, UX3, UX4 and UX7.
   Depends on: UX1, UX3, UX4, UX7.
-  Owns: private/account/web/src/i18n/locales/*/advisories.json and private/account/web/src/i18n/locales/*/settings.json except en. Tests first: the completeness gate fails on the missing keys. Accept: `npm run check:i18n` rc 0
+  Owns: private/account/web/src/i18n/locales/*/advisories.json and private/account/web/src/i18n/locales/*/settings.json except en. Tests first: the completeness gate fails on the missing keys. Accept: the retired i18n aggregate check rc 0
 - [ ] UX9 [writer] `rdc change list` and `rdc change show`, registered from cli.ts, plus the GEN edit of contract.generated.ts, command-docs.ts and cli.json in 13 locales.
   Depends on: UX1.
-  Owns: new packages/cli/src/commands/change.ts, packages/cli/src/cli.ts, the three GEN files. Tests first: the contract drift check fails on the new verbs. Accept: `npm run check:cli-docs && npm run check:i18n` rc 0
+  Owns: new packages/cli/src/commands/change.ts, packages/cli/src/cli.ts, the three GEN files. Tests first: the contract drift check fails on the new verbs. Accept: `npm run check:cli-docs && the retired i18n aggregate check rc 0
 - [ ] UXV1 [live] Account and renet vm:check on the landed tree.
   Depends on: UX1, UX2, UX3, UX4, UX5, UX6, UX7, UX8, UX9, UX10.
   Owns: none. Accept: `npm run vm:check -- --changed` rc 0 with a VERIFIED receipt

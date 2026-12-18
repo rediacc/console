@@ -58,7 +58,7 @@ D6. **Errors carry an origin.** `BILLING_DISABLED` is a `user` origin row in the
 - [x] SD3 [writer] Translate the new subscription strings into the 12 other locales, naturalized per docs/i18n/CONVENTIONS.md, by a sonnet writer.
   Owns: private/account/web/src/i18n/locales/*/subscription.json, private/account/web/src/i18n/locales/.translation-hashes.json
   Depends on: SD2.
-  Accept: `npm run check:ci-i18n-account-key-usage` rc 0 and `npm run check:i18n` rc 0.
+  Accept: `npm run check:ci-i18n-account-key-usage` rc 0 and the retired i18n aggregate check rc 0.
     (ticked) 2026-11-23T18:19:43Z by ace763dd: commit:b41f60733b landed; private/account/web tsc rc=0, web vitest 418 passed
 - [x] SD4 [writer] www without checkout (D4): pricing cards render the contact or account-link branch, `selfServe` is false for every plan, and a test proves no checkout element renders.
   Owns: packages/www/src/pages/[lang]/pricing.astro, packages/www/src/components/CfPricingCard.astro, packages/www/src/components/__tests__/pricing-no-checkout.test.ts, packages/shared/src/subscription/constants.ts

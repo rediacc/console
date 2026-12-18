@@ -87,7 +87,7 @@ For every writer box the failing test and its fix land in one commit, with the r
   Owns: private/account/src/routes/on-premise-index.ts, packages/cli/src/services/server/bundle/vulndb.ts (new), packages/cli/src/services/server/__tests__/bundle-vulndb.test.ts (new). Tests first: a bundle verify without vulndb passes. Accept: `cd private/account && npx vitest run tests/integration/on-premise-routes.test.ts && cd ../../packages/cli && npx vitest run src/services/server` rc 0
 - [ ] DT13 [writer] `rdc repo scan` and one GEN.
   Depends on: DT6.
-  Owns: packages/cli/src/commands/repo-scan.ts (new), packages/shared/src/cli-contract/data/contract.generated.ts, packages/cli/src/config/command-docs.ts, packages/cli/src/i18n/locales/*/cli.json (13 locales). Tests first: the contract drift check fails until GEN is applied. Accept: `npm run check:cli-docs && npm run check:i18n` rc 0
+  Owns: packages/cli/src/commands/repo-scan.ts (new), packages/shared/src/cli-contract/data/contract.generated.ts, packages/cli/src/config/command-docs.ts, packages/cli/src/i18n/locales/*/cli.json (13 locales). Tests first: the contract drift check fails until GEN is applied. Accept: `npm run check:cli-docs && the retired i18n aggregate check rc 0
 - [ ] DTV1 [live] renet and account vm:check.
   Depends on: DT1, DT2, DT3, DT5, DT6, DT7, DT8, DT9, DT10, DT11, DT12, DT13.
   Owns: none. Accept: `npm run vm:check -- --changed` rc 0 with a VERIFIED receipt

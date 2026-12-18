@@ -24,13 +24,13 @@ Live-Proof: hostinger, bench -- every code box edits renet served code and renet
 
 Every line below was re-read in /home/developer/console on 2026-12-07.
 
-- S2a: middlewares are copied into the result under their own names with no daemon-id prefix (private/renet/pkg/router/routes.go:539-542), then merged into the shared target by name (routes.go:612, :644); TLS options merge the same way (routes.go:646). Services already carry the daemon-id prefix (routes.go:535).
+- S2a: middlewares are copied into the result under their own names with no daemon-id prefix (private/renet/pkg/router/routes.go:539-542), then merged into the shared target by name (private/renet/pkg/router/routes.go:612, :644); TLS options merge the same way (private/renet/pkg/router/routes.go:646). Services already carry the daemon-id prefix (private/renet/pkg/router/routes.go:535).
 - S1: the three-way merge walks, reads and writes by joined relative path (private/renet/pkg/repomerge/merge.go:147-184: `walkFiles`, `readFileMaybe`, `writeFile`), with no check that the result stays beneath the result mount.
-- S4: `PlanMerge` (private/renet/pkg/repository/merge_plan.go:86-130) refuses a database path only while `force` is false (merge_plan.go:158), so `--force` overrides it.
+- S4: `PlanMerge` (private/renet/pkg/repository/merge_plan.go:86-130) refuses a database path only while `force` is false (private/renet/pkg/repository/merge_plan.go:158), so `--force` overrides it.
 - S3: a fork's egress policy is seeded through `egress.SeedFork` (private/renet/cmd/renet/repository_fork.go:546).
 - S7: a kube repo's lifecycle executor is handed the distro admin kubeconfig as `KUBECONFIG` (private/renet/pkg/reporuntime/kube.go:657-683, handoff at :672-677).
 - N1: autostart mounts by keyfile, starts Docker and runs `UpServices` with no secret injection (private/renet/cmd/renet/repository_autostart.go:244-283).
-- S6: the four English pages carry the claims FS9 corrects: packages/www/src/content/docs/en/risk-free-upgrades.md:52-69, security-advisories-fixes.md:15 and :40-56, tutorial-forking.mdx:83, ai-agents-safety-secrets.md:62; each page exists in all 13 locales.
+- S6: the four English pages carry the claims FS9 corrects: packages/www/src/content/docs/en/risk-free-upgrades.md:52-69, packages/www/src/content/docs/en/security-advisories-fixes.md:15 and :40-56, packages/www/src/content/docs/en/tutorial-forking.mdx:83, packages/www/src/content/docs/en/ai-agents-safety-secrets.md:62; each page exists in all 13 locales.
 - `private/renet/pkg/router/claims.go` does not exist yet (FS5 creates it).
 - The `www-smoke` live check writes no row until a bench www deploy is recorded (.ci/config/proof-tiers.json, `tiers.live.checks.www-smoke`), so LP-bench closes only once that deploy exists.
 
@@ -72,9 +72,10 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
     (ticked) 2026-12-07T17:58:28Z by d778be9d: present: renet 99ba87e5 (ancestor of the gitlink, landed via df26ad2c2a); go test ./cmd/renet/ -run Autostart -count=1 rc 0, 18 tests passed
 - [x] FS8 [writer] The CLI renders the `needs-secrets` code in 13 locales.
   Depends on: FS7.
-  Owns: packages/cli/src/commands/repo-autostart-list.ts, packages/cli/src/commands/__tests__/repo-autostart-list-needs-secrets.test.ts (new), packages/cli/src/i18n/locales/*/cli.json. Tests first: a render test for the new code. Accept: `(cd packages/cli && npx vitest run src/commands) && npm run check:i18n` rc 0
+  Owns: packages/cli/src/commands/repo-autostart-list.ts, packages/cli/src/commands/__tests__/repo-autostart-list-needs-secrets.test.ts (new), packages/cli/src/i18n/locales/*/cli.json. Tests first: a render test for the new code. Accept: `(cd packages/cli && npx vitest run src/commands) && the retired i18n aggregate check rc 0
     (ticked) 2026-12-08T17:37:37Z by d778be9d: FS8 present: needs-secrets render and needsSecretsHint in all 13 CLI locales, commit c8ae8ab2d4; cd packages/cli && npx vitest run src/commands rc=0 (2863 passed) commit:c8ae8ab2d4
 - [x] FS9 [writer] S6 English: correct packages/www/src/content/docs/en/risk-free-upgrades.md:52-69, security-advisories-fixes.md:15 and :40-56, tutorial-forking.mdx:83 and ai-agents-safety-secrets.md:62 to what the code does today.
+  (corrected 2026-12-18, plan citation repair) security-advisories-fixes.md:15 now at packages/www/src/content/docs/en/security-advisories-fixes.md:15.
   Depends on: none.
   Owns: those four English files. Text only, no red-first test. Accept: `npm run validate:content -w @rediacc/www` rc 0
     (ticked) 2026-12-07T16:39:02Z by d778be9d: box judge tick: landed commit:51f98cf16932 commit:d41340b3711c commit:fbaba986ab16; 5/5 clause(s) met; accept: 1 command(s) rc 0

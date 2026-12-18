@@ -81,7 +81,7 @@ For every writer box the failing test and its fix land in one commit, with the r
   Owns: private/renet/pkg/rehearse/history.go (new) and its test, private/renet/cmd/renet/repository_fork.go (the inherit mark only). Tests first: a fork uses an inherited approval. Accept: `cd private/renet && go test ./pkg/rehearse/...` rc 0
 - [ ] RH10 [writer] `rdc repo rehearse start|status|result` and one GEN.
   Depends on: RH3.
-  Owns: packages/cli/src/commands/repo-rehearse.ts (new), packages/shared/src/cli-contract/data/contract.generated.ts, packages/cli/src/config/command-docs.ts, packages/cli/src/i18n/locales/*/cli.json (13 locales). Tests first: the contract drift check fails until GEN is applied. Accept: `npm run check:cli-docs && npm run check:i18n` rc 0
+  Owns: packages/cli/src/commands/repo-rehearse.ts (new), packages/shared/src/cli-contract/data/contract.generated.ts, packages/cli/src/config/command-docs.ts, packages/cli/src/i18n/locales/*/cli.json (13 locales). Tests first: the contract drift check fails until GEN is applied. Accept: `npm run check:cli-docs && the retired i18n aggregate check rc 0
 - [ ] RH11 [writer] Experiment tools for the chat (F1a), English-only; fork output redacted by path.
   Depends on: RH10, PLAN-fu-detection.md#DT11.
   Owns: packages/cli/src/services/ai/tools/rehearse.ts (new), packages/cli/src/services/ai/tools.ts (registration only). Tests first: `.env` content reaches a tool result. Accept: `cd packages/cli && npx vitest run src/services/ai` rc 0

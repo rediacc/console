@@ -227,7 +227,7 @@ The org is never taken from the client. It is derived once from the caller's own
 - [x] U1 [account-web] Localized entitlement and capacity states, after A4.
   - ResultView renders `CONSOLE_NOT_ENTITLED` (reasons plan, subscription, store and blocked) and `EXECUTOR_CAPACITY` from new `console.json` keys in all 13 locales.
   - The capacity state offers a retry after `Retry-After`.
-    (ticked) 2026-10-26T15:56:14Z by d778be9d: account 4cb229dd (pointer 95816219903f): private/account/web/src/components/console/ResultView.tsx entitlement and capacity states; cd private/account/web && npx vitest run src/components/console/__tests__/result-view-entitlement.test.tsx rc=0; npm run check:ci-i18n-completeness rc=0; npm run check:ci-i18n-placeholders rc=0. DEPS-WAIVED: this plan depends only on PLAN-proxy-cd-six-targets boxes P1 and M1, both ticked in c939c10c
+    (ticked) 2026-10-26T15:56:14Z by d778be9d: account 4cb229dd (pointer 95816219903f): private/account/web/src/components/console/ResultView.tsx entitlement and capacity states; cd private/account/web && npx vitest run src/components/console/__tests__/result-view-entitlement.test.tsx rc=0; npm run check:ci-i18n-completeness rc=0; npm run ci-i18n-placeholders rc=0. DEPS-WAIVED: this plan depends only on PLAN-proxy-cd-six-targets boxes P1 and M1, both ticked in c939c10c
   
   -- Owns: private/account/web/src/components/console/ResultView.tsx, private/account/web/src/i18n/locales/*/console.json, private/account/web/src/components/console/__tests__/result-view-entitlement.test.tsx. Accept: `cd private/account/web && npx vitest run src/components/console/__tests__/result-view-entitlement.test.tsx` exits 0, and `npm run check:ci-i18n-completeness` and `npm run check:ci-i18n-placeholders` exit 0.
 

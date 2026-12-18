@@ -12,10 +12,10 @@ Live-Proof: bench -- the account Worker renders and sends every email, so ET-L1 
 
 ## Context (checked 2026-12-03 against the tree)
 
-- 23 template files under private/account/src/email/templates/ export about 70 `render*` functions, each returning `{subject, html, text}`; every one is sent through `EmailService.sendEmail` (src/services/email.service.ts:331).
+- 23 template files under private/account/src/email/templates/ export about 70 `render*` functions, each returning `{subject, html, text}`; every one is sent through `EmailService.sendEmail` (private/account/src/services/email.service.ts:331).
 - `renderCommonLayout(locale, title, content)` in shared.ts writes the whole page as a string: a 600 px body, an `h2`, the content, an `hr` and a footer (`common.footer` plus the region label or tenant host). `renderButton` is one olive `#556b2f` link. Grey `#666` appears 41 times by hand.
 - Plain text is built per template with `buildLines(...)`, so HTML and text can drift. No `color-scheme`, `prefers-color-scheme`, viewport meta, `html lang`, `title` or preheader exists. No footer link to manage notifications or help, and no `List-Unsubscribe` header.
-- `renderNewDeviceLoginEmail` (security.ts:46) is sent from routes/auth.ts:351, :598 and :1167; it shows IP, the raw user agent and an ISO time. `getClientCountry`, `summarizeUserAgent` and `formatEmailInstant` already exist in the sign-in path.
+- `renderNewDeviceLoginEmail` (private/account/src/email/templates/security.ts:46) is sent from private/account/src/routes/auth.ts:351, :598 and :1167; it shows IP, the raw user agent and an ISO time. `getClientCountry`, `summarizeUserAgent` and `formatEmailInstant` already exist in the sign-in path.
 - The gate scripts/gates/check-account-email-templates.ts checks every `t('...')` key against all locales via its TEMPLATE_FILES list; it does not check HTML structure. No snapshot test of rendered HTML exists.
 
 ## Design

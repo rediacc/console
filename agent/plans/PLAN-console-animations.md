@@ -20,7 +20,7 @@ C29: animations use the step names renet already emits and nothing new from rene
 4. Up: `luks_mount`, `docker_daemon` (private/renet/pkg/orchestration/workflows.go:79, :175), `compose_up` (private/renet/pkg/orchestration/up_down_workflows.go:245). Down: `compose_down` (private/renet/pkg/orchestration/up_down_workflows.go:410), `luks_unmount`, `docker_stop` (private/renet/pkg/orchestration/workflows.go:518, :539).
 5. Migrate runs push, down and a delta push through the same functions, then records `cutover_complete` (private/renet/cmd/renet/repository_migrate.go:25, :275) through `timer.Record`.
 6. The CLI labels steps at packages/cli/src/utils/timeline.ts:8-90; `cow_sync`, `cow_reflink` and `cutover_complete` have no label there and print raw.
-7. The web folds `step_start` and `step_done` into steps (private/account/web/src/components/console/StepTimeline.tsx:31-64) and shows raw step names.
+7. The web folds `step_start` and `step_done` into steps (private/account/web/src/lib/run-timeline/reducer.ts) and shows raw step names.
 8. `useReducedMotion` tracks the media query live (private/account/web/src/hooks/useReducedMotion.ts:10-23); app.css already cuts every animation to 0.01 ms under reduced motion (private/account/web/src/styles/app.css:198-205), so a scene must stand as a static frame, not as its first animation frame.
 9. app.css imports only `tailwindcss` (private/account/web/src/styles/app.css:1); `tw-animate-css` is not in private/account/web/package.json, while dialog.tsx uses `animate-in`, `fade-in-0` and `zoom-in-95` (private/account/web/src/components/ui/dialog.tsx:23, :45), as do six other ui components.
 10. The www clone visual is a production card and a clone card side by side (packages/www/src/components/solution-pages/SPHowItWorks.astro:108-126).
@@ -74,13 +74,13 @@ D7. **Coverage gate.** `step_phase_coverage.py` lists every step id the non-test
   Owns: private/account/web/src/i18n/locales/*/console.json
   Depends on: AN3.
   Accept: `npm run check:ci-i18n-account-key-usage` rc 0 and `npm run ci -- --narrow` rc 0.
-    (ticked) 2026-11-24T21:03:10Z by d778be9d: AN5 landed 24d722c5ea; check:i18n rc 0; vitest animations and i18n 22 passed
-    (corrected 2026-11-27T04:16Z by CL-W-AGENT-2) check:ci-i18n-account-key-usage rc 0 and check:i18n rc 0; 'npm run ci -- --narrow' was not run (review 49b0907c.2)
+    (ticked) 2026-11-24T21:03:10Z by d778be9d: AN5 landed 24d722c5ea; the retired i18n aggregate check rc 0; vitest animations and i18n 22 passed
+    (corrected 2026-11-27T04:16Z by CL-W-AGENT-2) check:ci-i18n-account-key-usage rc 0 and the retired i18n aggregate check rc 0; 'npm run ci -- --narrow' was not run (review 49b0907c.2)
 - [x] AN6 [writer] Step coverage gate (D7): .ci/rediacc_ci/quality/step_phase_coverage.py with its `---- gate ----` header (lane quality-code, selftest true) and its gate test, the control planting an unmapped renet step id and a stale json id.
   Owns: .ci/rediacc_ci/quality/step_phase_coverage.py, .ci/rediacc_ci/tests/gates/test_gate_step_phase_coverage.py
   Depends on: AN2, PLAN-tooling-code-reduction.md#CR2.
   Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.quality.step_phase_coverage` rc 0 on the tree; `PYTHONPATH=.ci python3 -m rediacc_ci.quality.step_phase_coverage --selftest` rc 0 with both controls failing as planted; `PYTHONPATH=.ci python3 -m pytest -q .ci/rediacc_ci/tests/gates/test_gate_step_phase_coverage.py` rc 0.
-    (ticked) 2026-11-25T20:59:30Z by d778be9d: AN6 check:ci-step-phase-coverage (renet step ids vs run-phases.json, both directions); gate tests pass, run.ts --only rc 0, gen:gates --check rc 0; landed 66c37f32c5. DEPS-WAIVED: prerequisites landed
+    (ticked) 2026-11-25T20:59:30Z by d778be9d: AN6 ci-step-phase-coverage (renet step ids vs run-phases.json, both directions); gate tests pass, run.ts --only rc 0, gen:gates --check rc 0; landed 66c37f32c5. DEPS-WAIVED: prerequisites landed
 - [x] AN7 [writer] E2e: a routed NDJSON stream carrying fork step events shows the clone scene in the run block, then the start scene; under `reducedMotion: 'reduce'` emulation the static frame and caption show; a stream with no steps shows the indeterminate scene.
   Owns: private/account/e2e/tests/27-console/27-04-run-animations.test.ts
   Depends on: AN4.

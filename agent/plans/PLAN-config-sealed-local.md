@@ -23,7 +23,7 @@ Updated: 2026-11-27
 - `api-token-<name>.json` is written synchronously at 0600 (packages/cli/src/services/account/subscription-auth.ts:117-131) and read synchronously (:66-75). `serverUrl`-only readers are at :89 and :101, and the token reader is at :167.
 - Shared AES-GCM and HKDF helpers already exist (packages/shared/src/config-crypto/aes.ts, hkdf.ts).
 - The transfer drill proves seed, offline read, fail-closed write and second device on keyctl @u (.ci/rediacc_ci/drills/transfer.py:5-11, :266-372). vm:check runs it as A2.2 (.ci/rediacc_ci/drills/vm_check.py:24, :3600).
-- The docs overstate the protection: docs/DESIGN-CONFIG-STORAGE.md:70 ("encrypted-at-rest read cache"), :171 (Linux row lists keyctl only, with no Secret Service), :619 ("Save to the encrypted local cache"). www packages/www/src/content/docs/en/config-storage.md:117 says "encrypted at rest with the same mechanism as any local config". 13 locales carry the page, each with a `sourceHash`.
+- The docs overstate the protection: docs/DESIGN-CONFIG-STORAGE.md:70 ("encrypted-at-rest read cache"), :171 (Linux row lists keyctl only, with no Secret Service), :619 ("Save to the encrypted local cache"). www packages/www/src/content/docs/en/config-storage.md says "encrypted at rest with the same mechanism as any local config". 13 locales carry the page, each with a `sourceHash`.
 
 ## Design
 

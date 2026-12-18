@@ -55,7 +55,7 @@ Operator answers ASKED:2026-11-22T05:23Z, asked in plain English and recorded he
 14. The updater reads `${releasesBase}/${channel}/manifest.json` from `https://releases.rediacc.com/cli` (or `account.releasesUrl`) and checks one sha256 per binary from that same manifest (`packages/cli/src/services/update/updater.ts:38-56`, :460-483, :181). There is no signature and no second trust root. An update applies only to a newer version unless forced (:462). There is no pinned-version install.
 15. Self-replace renames the running binary to `rdc.old` (`packages/cli/src/services/update/updater.ts:381`); `rdc update --rollback` swaps it back and needs a SEA build (`packages/cli/src/commands/update.ts:173-231`, :349). Only one previous binary is kept, and a second update overwrites it (packages/cli/src/commands/update.ts:134).
 16. The account section is plaintext: `account.accountServer`, `e2ePublicKey`, `updateChannel`, `releasesUrl` (`packages/shared/src/config-schema/schemas.ts:465-468`), read synchronously by `readAccountPointer` (`packages/cli/src/services/account/account-pointer.ts:6-60`). Changing the server through `withAccountField` drops `e2ePublicKey` (`packages/cli/src/commands/subscription.ts:63-80`). Nothing remembers a previous server.
-17. Server-info returns `updateChannel` (`private/account/src/app.ts:105-108`: a preview answers its own channel, else edge or stable); login copies it into the config (`packages/cli/src/commands/subscription.ts:187-195`). The www Worker rewrites `REDIACC_CHANNEL:-edge` in the install scripts on a preview host to the host's channel (`workers/www/src/index.ts:50`, :71-73). `install.sh` fetches `cli/<channel>/latest.json` and, for a non-edge/stable channel, the binary from `cli/<channel>/` with its `.sha256` (`packages/www/public/install.sh:351`, :371-405).
+17. Server-info returns `updateChannel` (`private/account/src/app.ts:105-108`: a preview answers its own channel, else edge or stable); login copies it into the config (`packages/cli/src/commands/subscription.ts`). The www Worker rewrites `REDIACC_CHANNEL:-edge` in the install scripts on a preview host to the host's channel (`workers/www/src/index.ts:50`, :71-73). `install.sh` fetches `cli/<channel>/latest.json` and, for a non-edge/stable channel, the binary from `cli/<channel>/` with its `.sha256` (`packages/www/public/install.sh:351`, :371-405).
 
 ### Renet on the machine
 
@@ -262,7 +262,7 @@ A fork preview never gets a signer. `deploy-preview` gains `github.event.pull_re
 - [x] I1 [lead] The other twelve CLI locales for C2's and C4's strings through the naturalization pipeline (docs/i18n/CONVENTIONS.md), then `npm run i18n:generate-hashes`.
   Owns: packages/cli/src/i18n/locales/**.
   Depends on: C2, C4.
-  Accept: `npm run -s check:i18n` rc 0.
+  Accept: `npm run -s the retired i18n aggregate check` rc 0.
     (ticked) 2026-11-23T09:14:12Z by ace763dd: commit:c6e89f9d76 fileline:packages/www/scripts/lib/cli-reference-catalog.js:1 -- 52 preview keys in all 12 CLI locales (plus cli.docs.sectionTitles.preview), hashes regenerated, LOCAL_GROUPS preview, www CLI docs and search index regenerated; check:ci-i18n-hashes, i18n-completeness, i18n-www-cli-docs, search-index, test-www (404) rc 0
 - [x] T1 [writer] The preview seed gives the smoke organisation a `pv-` subscription (D3), and the smoke test's three licence checks return (`PREVIEW_HAS_SIGNER = true`), removing the skip of 0226e1bd7, and verify the embedded cert chains to the production public key.
   Owns: .ci/scripts/test/smoke-test-preview.ts.

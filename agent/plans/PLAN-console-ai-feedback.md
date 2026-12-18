@@ -63,7 +63,7 @@ D7. **Source.** `feedbackReportSchema` gains `source: 'cli' | 'console'` with de
   Owns: private/account/src/routes/feedback.ts, private/account/src/routes/organization.ts, packages/shared/src/audit/console-events.ts, private/account/tests/integration/feedback-console.test.ts
   Depends on: AF2, PLAN-console-run-index.md#RI1, PLAN-console-audit-r2.md#AU2.
   Accept: `(cd private/account && npx vitest run tests/integration/feedback-console.test.ts)` rc 0, covering a digest mismatch refused, a send with the org override on refused, a member calling the owner route refused, a run row of another user refused and `source: 'console'` stored; `npm run check:ci-account-scope-audit` and `npm run check:ci-audit-coverage` rc 0.
-    (ticked) 2026-11-25T18:45:03Z by d778be9d: AF3 console feedback routes, org override, declined audit type landed (gitlink de0a90122a); feedback-console tests pass, account tsc and web typecheck rc 0, check:i18n rc 0. DEPS-WAIVED: AF2 landed; RI1 (PLAN-console-run-index.md) and AU2 (PLAN-console-audit-r2.md) read [x] in their plans
+    (ticked) 2026-11-25T18:45:03Z by d778be9d: AF3 console feedback routes, org override, declined audit type landed (gitlink de0a90122a); feedback-console tests pass, account tsc and web typecheck rc 0, the retired i18n aggregate check rc 0. DEPS-WAIVED: AF2 landed; RI1 (PLAN-console-run-index.md) and AU2 (PLAN-console-audit-r2.md) read [x] in their plans
 - [x] AF4 [writer] Executor offer: the D1 origin rule with the classify-only call for ambiguous failures, the D2 draft from the run row and the opened sealed tail with `scrubText`, both settings honoured, and the `feedback_offer` `AiEventSchema` member.
   Owns: packages/cli/src/services/ai/feedback-offer.ts, packages/cli/src/services/ai/__tests__/feedback-offer.test.ts, packages/shared/src/cli-contract/wire.ts
   Depends on: AF1, PLAN-console-ai-assistant.md#AI3, PLAN-console-contract-semantics.md#CS3.
@@ -83,8 +83,8 @@ D7. **Source.** `feedbackReportSchema` gains `source: 'cli' | 'console'` with de
 - [x] AF7 [writer] Translate the new `aiFeedback`, `settings` and `team` keys into the 12 other locales through the naturalization pipeline; translation writers run on sonnet.
   Owns: private/account/web/src/i18n/locales/*/aiFeedback.json, private/account/web/src/i18n/locales/*/settings.json, private/account/web/src/i18n/locales/*/team.json
   Depends on: AF5, AF6.
-  Accept: `npm run check:i18n` and `npm run check:ci-i18n-account-key-usage` rc 0.
-    (ticked) 2026-11-25T20:29:23Z by d778be9d: AF7 7 keys into 12 locales (84 values), hashes locked; check:i18n rc 0 on the merged tree; landed b92a65e3a8. DEPS-WAIVED: prerequisites landed
+  Accept: the retired i18n aggregate check and `npm run check:ci-i18n-account-key-usage` rc 0.
+    (ticked) 2026-11-25T20:29:23Z by d778be9d: AF7 7 keys into 12 locales (84 values), hashes locked; the retired i18n aggregate check rc 0 on the merged tree; landed b92a65e3a8. DEPS-WAIVED: prerequisites landed
     (corrected 2026-11-27T07:36Z, review 6b701993.4) the review cites 987389e1, a lease-side sha that the cherry-pick rewrote; the landed sha in the tick above resolves on this tree (`git cat-file -t` prints commit) and 987389e1 does not, so the tick names the right commit
 - [x] AF8 [writer] Playwright spec: a Rediacc-origin failure shows the card and Send files a report, a user-origin failure shows none, Don't send records a decline, the owner override hides the card, and the card is operable by keyboard alone.
   (corrected 2026-11-23, ruling C42) This spec runs against the scripted provider of PLAN-console-ai-providers.md#AP13 under TEST_MODE; no real provider key reaches CI.

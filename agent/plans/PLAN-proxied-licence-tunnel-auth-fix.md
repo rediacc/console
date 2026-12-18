@@ -57,7 +57,7 @@ Live-Proof: bench -- the account routes, the proxy egress and the CLI's containe
 
 ## Risks
 
-- A principal token is short-lived (five minutes for a console session token, private/account/src/routes/proxy.ts:327). A long `repo create` that activates late could name a token that expired mid-command; PL1's expired-token refusal is deliberate, and PL-L1 records whether the bench run sees it.
+- A principal token is short-lived (five minutes for a console session token, private/account/src/routes/proxy.ts). A long `repo create` that activates late could name a token that expired mid-command; PL1's expired-token refusal is deliberate, and PL-L1 records whether the bench run sees it.
 - The new routes widen what an issued executor token can cause: licence activations for a principal who already passed introspect and executor policy for the command. No activation happens without a live, same-org, `proxy:exec` principal, so the executor cannot activate on its own account.
 - egress.ts and command-dispatch.ts are shared with PLAN-rmcp-writeback; a writer of each in parallel meets as a cherry-pick conflict at landing.
 

@@ -139,7 +139,7 @@ For every writer box the failing test and its fix land in one commit, with the r
 - [ ] FDC1 [writer] CLI verbs for FD7 and FD13, the FD1 diff fields, one GEN.
   Depends on: FD3, FD7, FD13, PLAN-fu-secrets.md#FK6.
   Owns: packages/cli/src/commands/repo-secret.ts, packages/cli/src/commands/machine/**, packages/shared/src/cli-contract/data/contract.generated.ts, packages/cli/src/config/command-docs.ts, packages/cli/src/i18n/locales/*/cli.json (13 locales). Tests first: the contract drift check fails until GEN is applied.
-  Accept: `npm run check:cli-docs && npm run check:i18n` rc 0
+  Accept: `npm run check:cli-docs && the retired i18n aggregate check rc 0
 - [ ] FDL1 [live] Bench tests 8 to 11 and 14 of agent/programs/fork-upgrades/package/02-review-r4.md section 4, and the cross-repo loopback proof (F8' prerequisite). No check id exists.
   Depends on: FD8, FD10, FD11.
   Accept: evidence recorded on this box: each test number with its command and rc, and the loopback result
