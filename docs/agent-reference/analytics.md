@@ -21,7 +21,7 @@ The live funnel is the free licence and the contact form. Stripe checkout is dis
 - **Real traffic (bots excluded)** (id 1): country is not CN or SG, source is not aocr.org, browser version is not 146.0.
 - **Conversion traffic (bots, docs and blog excluded)** (id 2): the three filters of segment 1, plus page does not contain `/docs` or `/blog`. Plausible applies one segment at a time, so segment 2 carries a copy of segment 1's filters; a change to one is made in both.
 
-The segment filters on the page path, which is correct for every period. Each event also carries a `section` property (`docs`, `blog`, `home`, `marketing`) from the release that contains af28439373 onward; it serves breakdowns, not the segment.
+The segment filters on the page path, which is correct for every period. Events sent by a build that contains af28439373 also carry a `section` property (`docs`, `blog`, `home`, `marketing`); production sends none until a release contains that commit. It serves breakdowns, not the segment.
 
 The www-to-portal join is a ratio between two systems (Plausible `region_selected` against server-side `account_created` per day), not a per-visitor path.
 
