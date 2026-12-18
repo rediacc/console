@@ -425,8 +425,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 28 of 208.
-- Boxes done: 2643 of 3470 (76%).
-- Boxes open: 827.
+- Boxes done: 2644 of 3470 (76%).
+- Boxes open: 826.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -479,7 +479,7 @@ Promoted, from the plan files:
 | 47 | PLAN-pr-loop-single-source.md | 7/9 | 2 open |
 | 48 | PLAN-two-track-merge-dev.md | 41/44 | 3 open |
 | 49 | PLAN-simple-two-tree-loop.md | 10/12 | 2 open |
-| 50 | PLAN-preview-signer.md | 29/37 | 8 open |
+| 50 | PLAN-preview-signer.md | 30/37 | 7 open |
 | 51 | PLAN-weekly-lessons.md | 7/8 | 1 open |
 | 52 | PLAN-tooling-speed.md | 7/8 | 1 open |
 | 53 | PLAN-tooling-code-reduction.md | 14/15 | 1 open |

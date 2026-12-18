@@ -269,11 +269,12 @@ A fork preview never gets a signer. `deploy-preview` gains `github.event.pull_re
   Depends on: N2, S2.
   Accept: `npx tsc --noEmit -p .ci/scripts/tsconfig.json` rc 0 and `PYTHONPATH=.ci .ci/cache/toolchain/uv-tools/bin/pytest -q .ci/rediacc_ci/tests/test_testrun_seed_smoke.py` rc 0.
     (ticked) 2026-12-03T12:54:31Z by d778be9d: box audit tickable-now: landed in a035882279 with a present investigation row; the box's clauses are covered by the landed commits
-- [ ] X1 [lead] Deploy the preview tier to bench: `signer-bench-eu` redeployed with the preview-tier config from this tree, then the account Worker, with the rollback line recorded.
+- [x] X1 [lead] Deploy the preview tier to bench: `signer-bench-eu` redeployed with the preview-tier config from this tree, then the account Worker, with the rollback line recorded.
   (corrected 2026-11-22) Local-route: deploy-bench -- the branch tree is deployed to bench from this checkout through deploy_signer and deploy_bench
   Owns: none (runs only).
   Depends on: S1, D1.
   Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile deploy-signer -- python3 -m rediacc_ci.deploy.deploy_signer --target bench-eu --record .ci/cache/live-deploys/signer-bench-eu.json` rc 0 and `PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench` rc 0, then `./run.sh enterprise proof signer --bench` rc 0 (existing tiers unharmed).
+    (ticked) 2026-12-18T16:50:33Z by d778be9d: bench-only, tree 4b01b81019: deploy_signer --target bench-eu rc=0 (signer version 81faca35; rollback: npx --no-install wrangler rollback e93aa43f-005c-47c5-b4bc-b08b71bd6768 --config workers/signer/.generated/wrangler.bench-eu.toml --yes), then deploy_bench --region eu deployed account-bench version 8dda59d0-a2a9-4e41-9514-4cae0b70c9f8 at 2026-12-18T11:22:31Z (rollback: npx wrangler rollback 32108459-b20a-42bd-b4a9-bca0127cecfc --config workers/account/wrangler.bench-eu.toml), --seed-root rerun rc=0; log .ci/cache/drills/benchC/0e91f452-seed.log
 - [x] LP-bench [live] A fresh bench receipt after X1, recorded and ticked through `worklist.py --live-proof`.
   Accept: live-proof bench account-smoke
     (ticked) 2026-12-09T17:12:14Z by d778be9d: tick-proven: live-proof lp-2ffd126eb6a9 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
