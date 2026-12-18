@@ -394,6 +394,23 @@ def test_call_outcome(status: int, body: str, outcome: str) -> None:
     assert agp.call_outcome(status, body)[0] == outcome
 
 
+def test_call_outcome_why_carries_the_tool_error_message() -> None:
+    message = "The config store refused the version check (403)."
+    body = _result(
+        content=[],
+        isError=True,
+        structuredContent={"code": "EXECUTOR_FAILED", "message": message},
+    )
+    outcome, why = agp.call_outcome(200, body)
+    assert outcome == agp.ERROR
+    assert why == "tool error EXECUTOR_FAILED: " + message
+
+
+def test_call_outcome_why_without_a_message_names_only_the_code() -> None:
+    body = _result(content=[], isError=True, structuredContent={"code": "EXECUTOR_FAILED"})
+    assert agp.call_outcome(200, body) == (agp.ERROR, "tool error EXECUTOR_FAILED")
+
+
 @pytest.mark.parametrize(
     ("row", "reason", "needle"),
     [

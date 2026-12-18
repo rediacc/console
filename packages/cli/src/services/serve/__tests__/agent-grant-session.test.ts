@@ -4,6 +4,7 @@
  */
 
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
+import { deriveAuthTag } from '@rediacc/shared/config-crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { configLoading } from '../../../commands/serve.js';
 import { boundEffectivePolicy } from '../../config/policy-record.js';
@@ -149,7 +150,7 @@ describe('agent grant sessions', () => {
       teamSlug: 'slug-team-a',
       agentGrantId: 'g_person',
     });
-    // Two wraps for a team grant; the org record was read from the org-level config the listing names.
+    // Two wraps for a team grant; the org record was read from the org-level config its slice names.
     expect(grant.policyKeys.map((entry) => entry.configId)).toEqual(['cfg-a', ORG_CONFIG_ID]);
     expect(account.count(`GET /configs/${ORG_CONFIG_ID}/policy`)).toBe(1);
     const effective = boundEffectivePolicy(handle.config);
@@ -269,9 +270,12 @@ describe('agent grant sessions', () => {
       fetchImpl: account.fetch,
     });
 
+    // The slice is where the grant learns its ceiling's config (the account refuses an agent chain the listing),
+    // so a team grant whose slice carries no org-level key names no ceiling and is refused before any store read.
     await expect(sessions.acquire(grant.grantId, grant.secret)).rejects.toThrow(
-      /no policy key for config cfg-org/
+      /no org-level config whose policy applies to it/
     );
+    expect(account.count('GET /configs')).toBe(0);
     expect(sessions.has(grant.grantId)).toBe(false);
   });
 
@@ -395,14 +399,18 @@ describe('agent grant sessions', () => {
     const { a, account, sessions } = await world();
     await sessions.acquire(a.grantId, a.secret);
     await sessions.acquire(a.grantId, a.secret);
-    expect(account.count('GET /configs/cfg-a')).toBe(1);
+    // Every call reads the config by id (its version), and the cached document serves the second: the org
+    // record, read only beside a pull, was read once.
+    expect(account.count('GET /configs/cfg-a')).toBe(2);
+    expect(account.count(`GET /configs/${ORG_CONFIG_ID}/policy`)).toBe(1);
 
     const moved = configOf('cfg-a', 'machine-a');
     (moved.resources?.machines?.['machine-a'] as { ip: string }).ip = '10.9.9.10';
     await account.bump(a.grantId, moved);
     const next = await sessions.acquire(a.grantId, a.secret);
 
-    expect(account.count('GET /configs/cfg-a')).toBe(2);
+    expect(account.count('GET /configs/cfg-a')).toBe(3);
+    expect(account.count(`GET /configs/${ORG_CONFIG_ID}/policy`)).toBe(2);
     expect(next.config.resources?.machines?.['machine-a']?.ip).toBe('10.9.9.10');
     // Only the newest version's document is kept, under a key that names the version.
     const store = (
@@ -543,27 +551,21 @@ describe('routeAgentPrincipals', () => {
   });
 });
 
-describe('a team grant in a store with no org-level config (review acee0d10.1)', () => {
-  it('refuses the grant and drops its session instead of skipping the org record', async () => {
+describe('the version check against the account agent scope (bench LB-eu, 403 agent_config_scope)', () => {
+  /** A team grant behind the fake account, with the store's answers to the grant's own config optionally rewritten. */
+  async function teamGrant(rewrite?: (response: Response) => Response | undefined) {
     const a = await makeGrant({
-      grantId: 'g_noorg',
+      grantId: 'g_scope',
       teamId: 'team-a',
       configId: 'cfg-a',
       machine: 'machine-a',
     });
     const account = fakeAccount([a]);
-    // The store lists the team's config and no org-level one.
     const fetchImpl: typeof fetch = async (input, init) => {
       const response = await account.fetch(input, init);
       const url = new URL(typeof input === 'string' ? input : (input as Request).url);
-      if (url.pathname.endsWith('/configs') && init?.method === 'GET') {
-        const body = (await response.json()) as { configs: { teamId: string | null }[] };
-        return new Response(
-          JSON.stringify({ ...body, configs: body.configs.filter((c) => c.teamId !== null) }),
-          { status: response.status, headers: { 'content-type': 'application/json' } }
-        );
-      }
-      return response;
+      if (!rewrite || !url.pathname.endsWith('/configs/cfg-a')) return response;
+      return rewrite(response) ?? response;
     };
     const sessions = new AgentGrantSessions({
       accountUrl: 'https://account.test',
@@ -571,46 +573,81 @@ describe('a team grant in a store with no org-level config (review acee0d10.1)',
       orgId: ORG_ID,
       fetchImpl,
     });
+    return { a, account, sessions };
+  }
+
+  it('never asks for the bare /configs listing the account refuses an agent chain, and serves every call', async () => {
+    const { a, account, sessions } = await teamGrant();
+    await sessions.acquire(a.grantId, a.secret);
+    const again = await sessions.acquire(a.grantId, a.secret);
+    expect(machinesOf(again.config)).toEqual(['machine-a']);
+    // Control: the fake account refuses the listing exactly as the real one does, so a request to it fails the call.
+    expect(account.calls.filter((call) => call === 'GET /configs')).toEqual([]);
+    expect(account.calls.filter((call) => call.startsWith('GET '))).toEqual([
+      'GET /configs/cfg-a',
+      `GET /configs/${ORG_CONFIG_ID}/policy`,
+      'GET /configs/cfg-a',
+    ]);
+  });
+
+  it('the fake account refuses the listing to an agent chain with the code the real one answers', async () => {
+    const { a, account } = await teamGrant();
+    const opened = await account.fetch(
+      'https://account.test/account/api/v1/configs/agent-session',
+      {
+        method: 'POST',
+        headers: { authorization: `Bearer ${EXECUTOR_TOKEN}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ grantId: a.grantId, authTag: await deriveAuthTag(a.secretBytes) }),
+      }
+    );
+    const { configToken } = (await opened.json()) as { configToken: string };
+    const listing = await account.fetch('https://account.test/account/api/v1/configs', {
+      method: 'GET',
+      headers: { 'X-Config-Token': configToken },
+    });
+    expect(listing.status).toBe(403);
+    expect(((await listing.json()) as { code: string }).code).toBe('agent_config_scope');
+  });
+
+  it('names the account error code when the version check is refused', async () => {
+    const { a, sessions } = await teamGrant(
+      () =>
+        new Response(
+          JSON.stringify({ error: 'refused', code: 'agent_config_scope', newServerToken: 'next' }),
+          { status: 403, headers: { 'content-type': 'application/json' } }
+        )
+    );
+    const failure = sessions.acquire(a.grantId, a.secret);
+    await expect(failure).rejects.toBeInstanceOf(AgentSessionUnavailable);
+    await expect(failure).rejects.toThrow(/answered 403 agent_config_scope/);
+  });
+
+  it('refuses and drops the grant when its config is gone from the store (404)', async () => {
+    const state = { gone: false };
+    const { a, sessions } = await teamGrant(() =>
+      state.gone
+        ? new Response(JSON.stringify({ error: 'not found', newServerToken: 'next' }), {
+            status: 404,
+            headers: { 'content-type': 'application/json' },
+          })
+        : undefined
+    );
+    // Control: served while the config is there, cached at the same version.
+    await sessions.acquire(a.grantId, a.secret);
+    expect(sessions.has(a.grantId)).toBe(true);
+    state.gone = true;
     await expect(sessions.acquire(a.grantId, a.secret)).rejects.toBeInstanceOf(AgentSessionRefused);
     expect(sessions.has(a.grantId)).toBe(false);
   });
-});
 
-describe('a team grant whose store loses its org-level config after the session opened (review 7688d8bb.1)', () => {
-  it('refuses the next request even though the document is cached at the same version', async () => {
-    const a = await makeGrant({
-      grantId: 'g_orglost',
-      teamId: 'team-a',
-      configId: 'cfg-a',
-      machine: 'machine-a',
-    });
-    const account = fakeAccount([a]);
-    const listing: { orgListed: boolean } = { orgListed: true };
-    const fetchImpl: typeof fetch = async (input, init) => {
-      const response = await account.fetch(input, init);
-      const url = new URL(typeof input === 'string' ? input : (input as Request).url);
-      if (listing.orgListed || !url.pathname.endsWith('/configs') || init?.method !== 'GET')
-        return response;
-      const body = (await response.json()) as { configs: { teamId: string | null }[] };
-      return new Response(
-        JSON.stringify({ ...body, configs: body.configs.filter((c) => c.teamId !== null) }),
-        { status: response.status, headers: { 'content-type': 'application/json' } }
-      );
-    };
-    const sessions = new AgentGrantSessions({
-      accountUrl: 'https://account.test',
-      executorToken: EXECUTOR_TOKEN,
-      orgId: ORG_ID,
-      fetchImpl,
-    });
-    // Control: with the org-level config listed, the grant opens and a second request is served from the cache.
-    await sessions.acquire(a.grantId, a.secret);
-    await sessions.acquire(a.grantId, a.secret);
-    expect(sessions.has(a.grantId)).toBe(true);
-
-    listing.orgListed = false;
-    await expect(sessions.acquire(a.grantId, a.secret)).rejects.toBeInstanceOf(AgentSessionRefused);
-    expect(sessions.has(a.grantId)).toBe(false);
+  it('an account that does not admit the org-level policy read fails a team grant naming agent_config_scope', async () => {
+    const { a, account, sessions } = await teamGrant();
+    account.admitOrgPolicy = false;
+    const failure = sessions.acquire(a.grantId, a.secret);
+    await expect(failure).rejects.toBeInstanceOf(AgentSessionUnavailable);
+    await expect(failure).rejects.toThrow(
+      new RegExp(`GET /configs/${ORG_CONFIG_ID}/policy answered 403 agent_config_scope`)
+    );
   });
 });
 

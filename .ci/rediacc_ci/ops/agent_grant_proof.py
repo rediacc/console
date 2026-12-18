@@ -454,7 +454,9 @@ def call_outcome(status: int, body: str) -> tuple[str, str]:
     if isinstance(code, str) and code.startswith(GRANT_ENDED_PREFIX):
         return REFUSED, code
     if result.get("isError"):
-        return ERROR, "tool error %s" % (code or "without a code")
+        why = "tool error %s" % (code or "without a code")
+        detail = content.get("message") if isinstance(content, dict) else None
+        return ERROR, ("%s: %s" % (why, detail)) if isinstance(detail, str) and detail else why
     return OPENED, "a tool result"
 
 

@@ -106,6 +106,12 @@ export interface FakeAccount {
   failNextIntentsWith?: number;
   /** Throw a network error from the next agent-grant-intents post (the request never answers). */
   throwNextIntents?: boolean;
+  /**
+   * Whether the store admits a team grant's chain to `GET /configs/<org-level config>/policy`, the one read of the
+   * ceiling's record. True models that route; false is the account's agent scope as it stands, which admits only the
+   * grant's own config (private/account/src/middleware/config-token.ts `enforceAgentScope`).
+   */
+  admitOrgPolicy: boolean;
   /** Re-seal a grant's config at a new version. */
   bump(grantId: string, config: RdcConfig): Promise<void>;
   count(prefix: string): number;
@@ -178,26 +184,55 @@ async function sealPolicies(input: {
   return { policyKeys, policyRecords };
 }
 
+/**
+ * The account's agent scope (private/account/src/middleware/config-token.ts `enforceAgentScope`): a route that
+ * addresses no config (the listing among them) is refused, and a route that does must name the grant's config and
+ * team. `admitOrgPolicy` adds the one read a team grant's ceiling needs: the org-level config's policy record.
+ */
+function agentScopeAdmits(
+  grant: FakeGrant,
+  configId: string | undefined,
+  teamId: string | null,
+  sub: string,
+  admitOrgPolicy: boolean
+): boolean {
+  if (configId === undefined) return false;
+  if (configId === grant.configId && teamId === grant.teamId) return true;
+  return (
+    admitOrgPolicy &&
+    grant.teamId !== null &&
+    sub === '/policy' &&
+    configId === ORG_CONFIG_ID &&
+    teamId === null
+  );
+}
+
 /** The store's answer to a request the grant's chain may make, once its token checked out. */
 function storeAnswer(
   grant: FakeGrant,
   url: string,
   path: string,
-  newServerToken: string
+  newServerToken: string,
+  admitOrgPolicy: boolean
 ): Response {
-  if (path === '/configs') {
-    const entry = { configId: grant.configId, teamId: grant.teamId, version: grant.version };
-    // A team chain lists its own team's configs and the org-level one (config-team-access.ts).
-    const org = { configId: ORG_CONFIG_ID, teamId: null, version: 1 };
-    return json({ newServerToken, configs: grant.teamId === null ? [entry] : [entry, org] });
+  const route = /^\/configs\/([^/]+)(\/.*)?$/.exec(path);
+  const teamId = new URL(url).searchParams.get('teamId') || null;
+  if (!agentScopeAdmits(grant, route?.[1], teamId, route?.[2] ?? '', admitOrgPolicy)) {
+    // The error body carries the rotated token too (error-handler.ts withConfigToken).
+    return json(
+      {
+        error: 'This agent config token reaches only the config of its grant.',
+        code: 'agent_config_scope',
+        newServerToken,
+      },
+      403
+    );
   }
-  const policyPath = /^\/configs\/([^/]+)\/policy$/.exec(path);
-  if (policyPath) {
-    const teamId = new URL(url).searchParams.get('teamId');
-    const record = grant.policyRecords.get(pointerOf(policyPath[1] as string, teamId));
+  if (route?.[2] === '/policy') {
+    const record = grant.policyRecords.get(pointerOf(route[1] as string, teamId));
     return json({ newServerToken, policy: record ?? null });
   }
-  if (path !== `/configs/${grant.configId}`) return json({ error: 'not found' }, 404);
+  if (route?.[2] !== undefined) return json({ error: 'not found', newServerToken }, 404);
   return json({
     newServerToken,
     sdk_derived: grant.sdkDerivedB64,
@@ -381,7 +416,7 @@ export function fakeAccount(
     const grant = grantId === undefined ? undefined : byId.get(grantId);
     if (!grant) return json({ code: 'invalid_token', error: 'unknown' }, 401);
     tokens.delete(token);
-    return storeAnswer(grant, url, path, mint(grant.grantId));
+    return storeAnswer(grant, url, path, mint(grant.grantId), account.admitOrgPolicy);
   };
 
   /** `POST /agent-grant-intents` under the executor's bearer: the sealed change of one call. */
@@ -408,6 +443,7 @@ export function fakeAccount(
     openBodies: [],
     refused: new Set(),
     expireNextToken: false,
+    admitOrgPolicy: true,
     count: (prefix) => account.calls.filter((call) => call.startsWith(prefix)).length,
     async bump(grantId, config) {
       const grant = byId.get(grantId) as (typeof grants)[number];

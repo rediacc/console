@@ -17,10 +17,11 @@
  *   - the SHA-256 of the auth tag, so a later call is checked against the grant without keeping `S`;
  *   - the grant's scope and overrides, and its expiry.
  *
- * The decrypted config is cached under `(grantId, configVersion)`. Every call asks the store for the
- * config's current version (a listing read with no blob) and re-pulls on a mismatch, as the user-keyed
- * loader does (Design 5 of PLAN-rmcp-executor-hardening). After a container sleep the store is empty and
- * the next call rebuilds the session from its `S`, one `agent-session` call.
+ * The decrypted config is cached under `(grantId, configVersion)`. Every call reads the grant's config by
+ * its id (`GET /configs/:id`, the one config the account's agent scope admits: the listing is refused to an
+ * agent chain with 403 `agent_config_scope`) and decrypts it only when its version is not the cached one.
+ * After a container sleep the store is empty and the next call rebuilds the session from its `S`, one
+ * `agent-session` call.
  *
  * A REFUSED open (the account's one indistinguishable 403) drops the session: a grant the account will not
  * serve is not held. An unavailable account server is not a refusal, it throws {@link AgentSessionUnavailable}
@@ -37,7 +38,8 @@
  * the user-keyed loader reads it (config-writeback.ts): the org-level config's record as the ceiling, the
  * grant config's own record narrowing it. The grant holds no CEK, so each record opens under the policy key
  * its slice carries for that one pointer (imported at open into non-extractable keys): the grant config's
- * and the org-level config's, and no other. A grant whose slice carries no policy key for its own config is
+ * and the org-level config's, and no other. The slice's org-level pointer is also how a team grant learns
+ * which config is its ceiling, since its chain may not list the store. A grant whose slice carries no policy key for its own config is
  * refused (clean break), and a record whose pointer the grant holds no key for refuses the grant too, since
  * nothing about it could be judged. The effective policy is bound to every document the
  * session pulls, so the authorizer reads the records' verdict and never a `policy` field in the document.
@@ -102,6 +104,11 @@ const REVOKED_MEMORY_MS = 30 * 24 * 60 * 60 * 1000;
 
 const ORG_ROLES = new Set<SessionPrincipal['orgRole']>(['owner', 'admin', 'member']);
 
+/** ` <code>` of an account error body that carries one, else empty: the reason a refusal names. */
+function codeOf(body: Record<string, unknown>): string {
+  return typeof body.code === 'string' && body.code ? ` ${body.code}` : '';
+}
+
 /**
  * The executor's grant sessions, one per grant id. RAM only; nothing here is written anywhere.
  */
@@ -121,6 +128,11 @@ export class AgentGrantSessions {
    * session back. An entry outlives the longest grant (30 days), so it is never needed after that.
    */
   private readonly revoked = new Map<string, number>();
+  /**
+   * The org-level config a team grant's ceiling is read from, by session record: the one org-level pointer its
+   * slice carries a policy key for (null when it carries none, or for an org-level grant).
+   */
+  private readonly orgConfigIds = new WeakMap<SessionRecord, string | null>();
   /** The config each call's principal object was handed, by identity (see `acquire`). */
   private readonly callConfigs = new WeakMap<SessionPrincipal, RdcConfig>();
   private readonly accountUrl: string;
@@ -352,6 +364,12 @@ export class AgentGrantSessions {
       current: undefined,
       tail: Promise.resolve(),
     };
+    this.orgConfigIds.set(
+      record,
+      answer.teamId === null
+        ? null
+        : (grantSlice.policy.find((entry) => (entry.teamId ?? null) === null)?.configId ?? null)
+    );
     // A revocation pushed while this open was in flight wins: the session is never held.
     if (this.isRevoked(grantId)) throw new AgentSessionRefused();
     this.sessions.set(grantId, record);
@@ -433,39 +451,47 @@ export class AgentGrantSessions {
     return run;
   }
 
+  /**
+   * The grant's config at the store's current version: one `GET /configs/:id` read on every request, the only
+   * config route the account's agent scope admits (private/account/src/middleware/config-token.ts
+   * `enforceAgentScope`), decrypted only when its version is not the one cached.
+   */
   private async revalidate(record: SessionRecord, secret: Uint8Array): Promise<OpenedDocument> {
-    const listing = await this.storeRequest(record, secret, `${API}/configs`);
-    if (listing.status >= 400) {
-      throw new AgentSessionUnavailable(
-        `The config store refused the version check (${listing.status}).`
+    const orgConfigId = this.orgConfigIds.get(record) ?? null;
+    // A team grant's policy has the org-level record as its ceiling: a grant whose slice names none cannot be judged, so it is refused rather than served without the ceiling.
+    if (record.teamId !== null && orgConfigId === null) {
+      this.drop(record.grantId);
+      throw new AgentSessionRefused(
+        'This agent grant is on a team, and its slice names no org-level config whose policy applies to it.'
       );
     }
-    const entries = Array.isArray(listing.body.configs)
-      ? (listing.body.configs as { configId?: unknown; teamId?: unknown; version?: unknown }[])
-      : [];
-    const entry = entries.find(
-      (item) => item.configId === record.configId && (item.teamId ?? null) === record.teamId
-    );
-    if (!entry || typeof entry.version !== 'number') {
-      // The grant's one config is gone from the listing: nothing is served from a copy that cannot be checked.
+    const query = record.teamId ? `?teamId=${encodeURIComponent(record.teamId)}` : '';
+    const route = `/configs/${encodeURIComponent(record.configId)}`;
+    const answer = await this.storeRequest(record, secret, `${API}${route}${query}`);
+    if (answer.status === 404) {
+      // The grant's one config is gone from the store: nothing is served from a copy that cannot be checked.
       this.drop(record.grantId);
       throw new AgentSessionRefused();
     }
-    const org = entries.find(
-      (item) => (item.teamId ?? null) === null && typeof item.configId === 'string'
-    );
-    // A team grant's policy has the org-level record as its ceiling: a store that lists none cannot be judged, so the grant is refused rather than served without the ceiling. This holds for a cached document too: the listing is checked on every request.
-    if (record.teamId !== null && !org) {
-      this.drop(record.grantId);
-      throw new AgentSessionRefused(
-        'This agent grant is on a team, and the store holds no org-level config whose policy applies to it.'
+    if (answer.status >= 400) {
+      throw new AgentSessionUnavailable(
+        `The config store refused the version check (GET ${route} answered ${answer.status}${codeOf(answer.body)}).`
       );
     }
-    const key = documentKey(record.grantId, entry.version);
+    const envelope = answer.body.envelope as { version?: unknown } | undefined;
+    const version = envelope?.version;
+    if (typeof version !== 'number') {
+      throw new AgentSessionUnavailable('The config store answered a config with no version.');
+    }
+    const key = documentKey(record.grantId, version);
     const cached = record.documents.get(key);
-    if (cached) return this.seat(record, entry.version, key, cached);
-    const orgConfigId = org ? (org.configId as string) : null;
-    return this.seat(record, entry.version, key, await this.pull(record, secret, orgConfigId));
+    if (cached) return this.seat(record, version, key, cached);
+    return this.seat(
+      record,
+      version,
+      key,
+      await this.opened(record, secret, answer.body, orgConfigId)
+    );
   }
 
   /** Make `config` the session's current document, evicting the one it replaces. */
@@ -481,21 +507,14 @@ export class AgentGrantSessions {
     return opened;
   }
 
-  private async pull(
+  /** The pulled config opened under the grant's slice, with the effective policy of its records. */
+  private async opened(
     record: SessionRecord,
     secret: Uint8Array,
+    body: Record<string, unknown>,
     orgConfigId: string | null
   ): Promise<OpenedDocument> {
-    const query = record.teamId ? `?teamId=${encodeURIComponent(record.teamId)}` : '';
-    const answer = await this.storeRequest(
-      record,
-      secret,
-      `${API}/configs/${encodeURIComponent(record.configId)}${query}`
-    );
-    if (answer.status >= 400) {
-      throw new AgentSessionUnavailable(`The config store refused the pull (${answer.status}).`);
-    }
-    const pulled = answer.body as unknown as {
+    const pulled = body as unknown as {
       configData: string;
       sdk_derived: string;
       envelope: EncryptedConfigPayload['envelope'];
@@ -578,7 +597,7 @@ export class AgentGrantSessions {
     const answer = await this.storeRequest(record, secret, `${API}${route}${query}`);
     if (answer.status >= 400) {
       throw new AgentSessionUnavailable(
-        `The config store refused the policy record read (GET ${route} answered ${answer.status}).`
+        `The config store refused the policy record read (GET ${route} answered ${answer.status}${codeOf(answer.body)}).`
       );
     }
     return parsePolicyRecordField(answer.body.policy);
