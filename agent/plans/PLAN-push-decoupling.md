@@ -186,8 +186,9 @@ Order: remedy 1 with the locks, then remedy 3, then remedy 4.
     Needs: none
     Accept: `PYTHONPATH=.ci .ci/cache/toolchain/uv-tools/bin/pytest -q .ci/rediacc_ci/tests/test_drills_identity.py .ci/rediacc_ci/tests/test_drills_universe_transfer.py .ci/rediacc_ci/tests/test_drills_license_seed.py` exits 0: two drills built in the same second under a frozen clock get different emails for each of the three; the email keeps its `drill-<name>-` prefix and the rediacc.io domain.
     (ticked) 2026-11-18T14:20:43Z by d778be9d: commit:27fba97b33 -- landed as 27fba97b33 (+546cdc5836 test isolation repair); pytest on the 33 touched test files 497 passed rc 0. DEPS-WAIVED: the Depends-On prerequisite does not gate this box's code, which landed and passed its tests
-- [ ] LP-bench [live] Fresh bench receipt for the enterprise-proof runner with the region lock in place, after L3 lands
+- [x] LP-bench [live] Fresh bench receipt for the enterprise-proof runner with the region lock in place, after L3 lands
   Accept: live-proof bench enterprise-proof
+    (ticked) 2026-12-18T07:07:23Z by d778be9d: live-proof lp-128b90f76761 VERIFIED bench enterprise-proof rc=0 at proof snapshot d40a3e48b199 DEPS-WAIVED: the box ran its own live proof VERIFIED
 - [ ] M1 [live] One real cycle on the branch: `ci:quick --commit` on a commit, two lease landings while it runs, then the push admitted on the advanced receipt; and an e2e-local start that waits while vm:check holds the fleet
     Depends on: R1-R5, L1, L2.
     Needs: verified-vmcheck

@@ -80,8 +80,9 @@ This plan file is public, so it names credential CLASSES and the files that chan
 - [ ] V1 [live] On the PR head after W3-W6: stage-artifacts-pr, the six install validations, deploy-preview and the licence smoke pass with the throwaway credentials, and the PR channel's `apt/gpg.key` fingerprint differs from `.ci/keys/gpg-public.asc`. GitHub-only: preview -- the per-PR preview Worker, the PR package channel and the install matrix exist only on a pull_request event; no local deploy reproduces that path
   Accept: `.ci/scripts/ci/ci-trace.py --wait --until-final` reports those jobs green on the head.
   (corrected ASKED:2026-11-27T19:35Z) no local route, stays open: No local route: the per-PR package channel and install matrix exist only on a pullrequest event, and a local preview deploy does not create them; box stays open.
-- [ ] LP-bench [live] Fresh bench receipt for the preview signer target and the enterprise signer proofs.
+- [x] LP-bench [live] Fresh bench receipt for the preview signer target and the enterprise signer proofs.
   Accept: live-proof bench enterprise-proof
+    (ticked) 2026-12-18T07:07:18Z by d778be9d: live-proof lp-bb6e470d80b8 VERIFIED bench enterprise-proof rc=0 at proof snapshot d40a3e48b199
 
 ## Risks
 

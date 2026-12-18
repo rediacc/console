@@ -165,5 +165,6 @@ None of these globs is in the Owns of PLAN-account-api-health.md, PLAN-preprod-s
 - [ ] DI21 [live] Bench heartbeat drill: after a deploy_bench run carrying DI10 and DI11, ops-health `/v1/status` shows fresh `cron-bench-eu-*` entries; with the bench token secret removed, the five-minute job's entry goes stale and the emergency mail record appears; with it restored, the recovery record appears. Depends on: DI10, DI11, DI15. Accept: the three `/v1/status` readings (fresh, stale with its mail record, recovered) quoted with their UTC times from `date -u`.
   - Local-route: deploy-bench -- deploy_bench and the ops-health status read both run from this machine against the bench account Worker
 - [ ] DI22 [live] The live account reconciled in both directions: check:ci-cf-inventory and check:ci-deploy-inventory run under the deploy-workers profile against the production Cloudflare account. Depends on: DI3, DI4. Accept: both exit 0 against their baselines, with the leftover count, the declared-not-deployed count and the per-kind row counts quoted.
-- [ ] LP-bench [live] The enterprise tooling, now creating through the helper, still drives bench end to end.
+- [x] LP-bench [live] The enterprise tooling, now creating through the helper, still drives bench end to end.
     Accept: live-proof bench enterprise-proof
+    (ticked) 2026-12-18T07:07:13Z by d778be9d: live-proof lp-7f0f596dda73 VERIFIED bench enterprise-proof rc=0 at proof snapshot d40a3e48b199

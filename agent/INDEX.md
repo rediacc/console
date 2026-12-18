@@ -509,7 +509,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-cli-approval-tap.md` | approved | 149 | 8 | 11 | 35583 |
 | `agent/plans/PLAN-cli-em-dash-lint-gate.md` | compacted | 57 | 0 | 0 | 4340 |
 | `agent/plans/PLAN-cli-vocabulary.md` | approved | 68 | 1 | 16 | 11923 |
-| `agent/plans/PLAN-cloud-inventory.md` | approved | 169 | 12 | 18 | 47458 |
+| `agent/plans/PLAN-cloud-inventory.md` | approved | 170 | 11 | 19 | 47600 |
 | `agent/plans/PLAN-cluster-crosssite-transport.md` | proposed | 66 | 1 | 6 | 15714 |
 | `agent/plans/PLAN-cluster-live-proofs.md` | proposed | 81 | 11 | 7 | 22854 |
 | `agent/plans/PLAN-cncf-conformance.md` | approved | 60 | 3 | 2 | 10790 |
@@ -627,7 +627,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-portal-shell.md` | approved | 62 | 0 | 8 | 19625 |
 | `agent/plans/PLAN-post-quantum.md` | approved | 197 | 26 | 2 | 46719 |
 | `agent/plans/PLAN-pr-loop-single-source.md` | approved | 188 | 2 | 7 | 32280 |
-| `agent/plans/PLAN-pr-path-ephemeral-credentials.md` | proposed | 91 | 5 | 8 | 22969 |
+| `agent/plans/PLAN-pr-path-ephemeral-credentials.md` | proposed | 92 | 4 | 9 | 23111 |
 | `agent/plans/PLAN-preprod-simulation.md` | approved | 96 | 3 | 8 | 19493 |
 | `agent/plans/PLAN-preview-signer.md` | approved | 359 | 8 | 29 | 76942 |
 | `agent/plans/PLAN-pricing-billing-upgrade.md` | approved | 68 | 1 | 7 | 12516 |
@@ -645,7 +645,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-proof-tree.md` | approved | 142 | 1 | 11 | 31291 |
 | `agent/plans/PLAN-proxied-licence-tunnel-auth-fix.md` | executing | 122 | 1 | 5 | 26489 |
 | `agent/plans/PLAN-proxy-cd-six-targets.md` | approved | 420 | 1 | 30 | 71332 |
-| `agent/plans/PLAN-push-decoupling.md` | approved | 258 | 3 | 20 | 36489 |
+| `agent/plans/PLAN-push-decoupling.md` | approved | 259 | 2 | 21 | 36684 |
 | `agent/plans/PLAN-pytest-parallelism.md` | compacted | 57 | 0 | 10 | 4644 |
 | `agent/plans/PLAN-rclone-decommission.md` | compacted | 39 | 0 | 0 | 3027 |
 | `agent/plans/PLAN-rdc-feedback.md` | approved | 232 | 2 | 19 | 49163 |
