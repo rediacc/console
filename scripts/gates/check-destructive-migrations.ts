@@ -42,7 +42,9 @@
  * THE HELD FOLDER. `private/account/drizzle-held/` (migration_guard.held_dir)
  * holds a destructive migration whose box is still open, with no journal entry.
  * It is judged by the same header rules, so a header that does not parse never
- * hides there, and a held file with no destructive statement is refused: it has
+ * hides there. A held file must carry `-- requires:` (a `destructive-ok:` names no
+ * box to wait for, so that file belongs back in `drizzle/`), and a held file
+ * with no destructive statement is refused: it has
  * nothing to hold and belongs in `drizzle/`. A held file is never baselined (the
  * baseline covers only the pre-grammar applied set). The folder may be absent;
  * the count of held files is printed either way.
@@ -297,13 +299,13 @@ export function judgeHeld(label: string, text: string): string[] {
     out.push(
       `${label}: holds no destructive statement, so there is nothing to hold; move it into ${DIR}/ under the next free number with a journal entry`
     );
-  } else if (
-    header.malformed.length === 0 &&
-    header.requires.length === 0 &&
-    header.destructiveOk === null
-  ) {
+  } else if (header.malformed.length === 0 && header.requires.length === 0) {
+    const why =
+      header.destructiveOk === null
+        ? 'with no header'
+        : 'with only `-- destructive-ok:`, which names no box';
     out.push(
-      `${label}:${found[0]?.line ?? 1}  ${found[0]?.kind ?? 'statement'} with no header; add \`-- requires: PLAN-<slug>.md#<sig8>\` naming the box it waits on. Do not add it to the baseline.`
+      `${label}:${found[0]?.line ?? 1}  ${found[0]?.kind ?? 'statement'} ${why}; a held migration needs the box it waits for (\`-- requires: PLAN-<slug>.md#<sig8>\`), or it belongs back in ${DIR}/. Do not add it to the baseline.`
     );
   }
   return out;
@@ -472,9 +474,11 @@ function selftest(): void {
   const goodHeld = '-- requires: PLAN-x.md#abcdef12\n' + del;
   if (judgeHeld('h/0218_a.sql', goodHeld).length !== 0)
     fail('CONTROL: a held file with a good header was refused');
-  if (judgeHeld('h/0218_a.sql', '-- destructive-ok: drops the retired x table\n' + del).length)
-    fail('CONTROL: a held file with a destructive-ok header was refused');
-  pass('CONTROL: a held destructive file with a good header passes');
+  pass('CONTROL: a held destructive file with a requires: header passes');
+  const okOnly = judgeHeld('h/0218_a.sql', '-- destructive-ok: drops the retired x table\n' + del);
+  if (okOnly.length !== 1 || !/needs the box it waits for/.test(okOnly[0] as string))
+    fail('a held file with only destructive-ok was not refused');
+  pass('a held file with only destructive-ok is refused (it needs a box, or belongs in drizzle/)');
   if (judgeHeld('h/0218_a.sql', '-- requires: not-a-plan\n' + del).length !== 1)
     fail('a held file with a malformed requires header was not refused');
   if (judgeHeld('h/0218_a.sql', del + '-- requires: PLAN-x.md#abcdef12\n').length !== 1)
@@ -532,7 +536,7 @@ const SEED_REASON = (file: string): string =>
   'so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement';
 
 function main(): void {
-  if (dispatchSelftest('check-destructive-migrations', selftest, ' (16 controls)')) return;
+  if (dispatchSelftest('check-destructive-migrations', selftest, ' (17 controls)')) return;
   const dir = path.join(ROOT, DIR);
   if (!fs.existsSync(dir)) {
     console.error(
