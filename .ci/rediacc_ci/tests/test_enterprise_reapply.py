@@ -382,3 +382,80 @@ def test_an_empty_allowlist_without_a_configs_run_still_pushes_secrets():
     outcome, _ = _run(world, rec)
     assert outcome.rc == 0, outcome.error
     assert rec.calls == ["secrets"]
+
+
+# --- a failed deploy is retried (worklist #55dfdeff) ----------------------------
+
+
+def _fail_deploy(world, region="eu"):
+    world.dbs[registry.control_database(region)].execute(
+        "UPDATE onboarding SET status = 'failed', detail = 'migration guard refused' WHERE step = 'deploy'"
+    )
+    world.dbs[registry.control_database(region)].commit()
+
+
+def test_an_active_company_whose_last_deploy_failed_is_redeployed():
+    world = World()
+    world.seed()
+    _fail_deploy(world)
+    rec = Recorder()
+    outcome, lines = _run(world, rec)
+    assert outcome.rc == 0, outcome.error
+    assert rec.calls == ["configs", "secrets", "deploy"]
+    assert "the last deploy failed" in lines[0]
+    row = world.rows("control-eu", "SELECT status FROM onboarding WHERE step = 'deploy'")[0]
+    assert row["status"] == "done"
+    audit = json.loads(world.rows("control-eu", "SELECT detail FROM audit")[-1]["detail"])
+    assert audit["deploy_retried"] is True
+
+
+def test_an_onboarding_company_whose_deploy_failed_is_redeployed_and_sent_back_to_add():
+    world = World()
+    before = onboarding.STEPS[: onboarding.STEPS.index("deploy") + 1]
+    world.seed(state="onboarding", steps=before)
+    _fail_deploy(world)
+    rec = Recorder()
+    outcome, lines = _run(world, rec)
+    assert outcome.rc == 0, outcome.error
+    assert rec.calls == ["configs", "secrets", "deploy"]
+    assert "resume its remaining steps with `enterprise add`" in lines[-1]
+    for line in lines:
+        _no_identity(line)
+
+
+def test_a_failed_deploy_with_an_unfinished_earlier_step_is_refused_by_name():
+    world = World()
+    world.seed(state="onboarding", steps=("control-row", "d1", "configs", "deploy"))
+    _fail_deploy(world)
+    rec = Recorder()
+    outcome, _ = _run(world, rec)
+    assert outcome.rc == 1
+    assert "its deploy failed, but migrate, buckets, secrets never finished" in outcome.error
+    assert rec.calls == []
+
+
+def test_a_retried_deploy_that_fails_again_is_recorded_failed():
+    world = World()
+    world.seed()
+    _fail_deploy(world)
+    rec = Recorder(fail="deploy")
+    outcome, _ = _run(world, rec)
+    assert outcome.rc == 1
+    assert "step deploy failed" in outcome.error
+    _no_identity(outcome.error)
+    row = world.rows("control-eu", "SELECT status FROM onboarding WHERE step = 'deploy'")[0]
+    assert row["status"] == "failed"
+
+
+def test_a_retry_dry_run_names_the_retry_and_runs_nothing():
+    world = World()
+    world.seed()
+    _fail_deploy(world)
+    rec = Recorder()
+    outcome, lines = _run(world, rec, dry_run=True)
+    assert outcome.rc == 0
+    assert rec.calls == []
+    assert lines == [
+        "company %s: would run configs, secrets, deploy (the last deploy failed); dry run, nothing written"
+        % KEY
+    ]

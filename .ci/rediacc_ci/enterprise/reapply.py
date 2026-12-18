@@ -6,7 +6,9 @@ WHAT IS READ. The company's `companies` row (name, region, state, unlisted), its
 
 WHAT RUNS. `secrets` always: the push carries the derived OPS_HEALTH_INGEST_TOKEN, and a rotated shared ingest token changes no config text, so it is never config drift. `wrangler secret bulk` puts the new values live on the Worker itself, so a secrets-only reapply needs no redeploy. `configs` and `deploy` run as well (in CONVERGE_STEPS order: configs, secrets, deploy) when the configs digest differs from the one the ledger recorded (a template or config rule changed since), or when `deploy=True` (`--deploy`) asks for them. Each step that runs is recorded `done` in the ledger, so a later `enterprise add` resume sees the new digest, and one `reapply` audit row names the steps.
 
-STATES. Only an `active` or `suspended` company is reapplied; one still `onboarding` is resumed with `enterprise add`.
+STATES. Only an `active` or `suspended` company is reapplied; one still `onboarding` is resumed with `enterprise add`, with one exception below.
+
+A FAILED DEPLOY IS RETRIED (worklist #55dfdeff). When the ledger records `deploy` as `failed` (an add's deploy, or an earlier reapply's, refused by the migration guard or broken mid-way), a reapply runs the converge steps again (configs, secrets, deploy), so the company is redeployed from its stored row without being added again. Every step before `deploy` must be `done`; a missing one is refused by name. An `onboarding` company is admitted only on this path, and after the redeploy its remaining steps are still resumed with `enterprise add`.
 
 NAMES STAY LOCAL. Every line this module prints and every error it returns names the key only: the company label and its opaque id are masked to the key.
 
@@ -28,6 +30,8 @@ if TYPE_CHECKING:
 ACTOR = "enterprise reapply"
 SECRETS_ONLY: tuple[str, ...] = ("secrets",)
 REAPPLY_STATES = ("active", "suspended")
+ONBOARDING = "onboarding"
+BEFORE_DEPLOY = onboarding.STEPS[: onboarding.STEPS.index("deploy")]
 DONE_BEFORE = ("d1", "configs", "deploy")
 
 
@@ -109,11 +113,15 @@ def run(
         return onboarding.Outcome(1, label, (), masked("refused: %s" % text))
 
     state = str(row.get("state") or "")
-    if state not in REAPPLY_STATES:
+
+    def wrong_state() -> onboarding.Outcome:
         return refuse(
             "company %s is %s, not %s; resume an unfinished add with `enterprise add`"
             % (label, state, " or ".join(REAPPLY_STATES))
         )
+
+    if state not in REAPPLY_STATES and state != ONBOARDING:
+        return wrong_state()
     region = str(row.get("region") or "")
     database = registry.control_database(region, bench)
     ledger = onboarding.Ledger(query, database)
@@ -125,7 +133,17 @@ def run(
     except onboarding.STEP_ERRORS as exc:
         return refuse("company %s: its control rows cannot be read: %s" % (label, exc))
     details = {s: d for s, (status, d) in recorded.items() if status == "done"}
-    missing = [s for s in DONE_BEFORE if s not in details]
+    retry = recorded.get("deploy", ("", ""))[0] == "failed"
+    if state == ONBOARDING and not retry:
+        return wrong_state()
+    if retry:
+        unfinished = [s for s in BEFORE_DEPLOY if s not in details]
+        if unfinished or not details.get("d1"):
+            return refuse(
+                "company %s: its deploy failed, but %s never finished before it; resume it with `enterprise add`"
+                % (label, ", ".join(unfinished or ["d1"]))
+            )
+    missing = [s for s in DONE_BEFORE if s not in details and not (retry and s == "deploy")]
     if missing or not details.get("d1"):
         return refuse(
             "company %s has not finished %s; resume it with `enterprise add`"
@@ -154,16 +172,21 @@ def run(
                 masked("company %s: the configs drift check failed: %s" % (label, exc)),
             )
         drifted = want != details.get("configs", "")
-    steps = onboarding.CONVERGE_STEPS if drifted or deploy else SECRETS_ONLY
+    steps = onboarding.CONVERGE_STEPS if drifted or deploy or retry else SECRETS_ONLY
+    if retry:
+        why = "the last deploy failed"
+    elif drifted:
+        why = "configs drifted"
+    else:
+        why = "--deploy asked" if deploy else "configs unchanged"
     # A company added before `enterprise add` stored its --allow-ip list (a886702713) reads back an empty allowlist, and a configs redeploy from that row would drop the Worker's IP restriction.
     # An empty list plus a configs run is refused unless the operator confirms the company really has no allowlist (review finding ac2f54ca.1).
     if "configs" in steps and not allow_ips and not empty_allowlist:
         return refuse(
             "company %s: its stored allowlist is empty and this run would redeploy its configs (%s); if the company had an "
             "--allow-ip list, restore it first with `enterprise update <company> --allow-ip ...`, or pass --empty-allowlist "
-            "to confirm it has none" % (label, "configs drifted" if drifted else "--deploy asked")
+            "to confirm it has none" % (label, why)
         )
-    why = "configs drifted" if drifted else ("--deploy asked" if deploy else "configs unchanged")
     if dry_run:
         out(
             "company %s: would run %s (%s); dry run, nothing written"
@@ -189,6 +212,8 @@ def run(
         changed.append(step)
         out("company %s: %s done" % (label, step))
     audit: dict[str, Any] = {"steps": changed, "drifted": drifted, "deploy_asked": deploy}
+    if retry:
+        audit["deploy_retried"] = True
     try:
         query(
             database,
@@ -199,4 +224,8 @@ def run(
         error = masked("company %s: reapplied, but the audit row failed: %s" % (label, exc))
         return onboarding.Outcome(1, label, tuple(changed), error)
     out("company %s: reapplied, %d step(s) run" % (label, len(changed)))
+    if state == ONBOARDING:
+        out(
+            "company %s: still onboarding; resume its remaining steps with `enterprise add`" % label
+        )
     return onboarding.Outcome(0, label, tuple(changed))

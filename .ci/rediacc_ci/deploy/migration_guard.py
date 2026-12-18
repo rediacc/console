@@ -9,7 +9,9 @@ THE HEADER GRAMMAR, shared with `scripts/gates/check-destructive-migrations.ts` 
 
 `requires:` names a plan box that must be ticked before the migration may run anywhere; the box is read through the Stop hook's plan-box tooling (`wl_planbox.resolve_plan`, `wl_planrec.open_boxes` / `done_boxes`), never a second parser. A selector is an 8-hex box signature, or a box id matched EXACTLY against the first word of the box (so `K-M1` never matches `SK-M1`).
 
-WHAT THE DEPLOY STEP DOES (`judge`). Every migration in the config's `migrations_dir` is read; one whose `requires:` box is not ticked (open, missing from its plan, or malformed) is GUARDED. With no guarded migration nothing is asked of Cloudflare and nothing is printed, so a deploy of a tree with no open prerequisite is byte-identical to what it was. With one, the target's applied set is read (`SELECT name FROM d1_migrations` through `wrangler d1 execute --json`): a guarded migration already applied is admitted with a note, a PENDING one is refused naming its box, and an applied set that cannot be read is UNCHECKED, which refuses too (an unknown is not a pass). `bench=True` turns every refusal into a printed warning (bench data is disposable) unless `strict`.
+WHAT THE DEPLOY STEP DOES (`judge`). Every migration in the config's `migrations_dir` is read; one whose `requires:` box is not ticked (open, missing from its plan, or malformed) is GUARDED. With no guarded migration nothing is asked of Cloudflare and nothing is printed, so a deploy of a tree with no open prerequisite is byte-identical to what it was. With one, the target's applied set is read (`SELECT name FROM d1_migrations` through `wrangler d1 execute --json`): a guarded migration already applied is admitted with a note, a PENDING one is refused naming its box, and an applied set that cannot be read is UNCHECKED, which refuses too (an unknown is not a pass). `bench=True` turns every refusal into a printed warning (bench data is disposable) unless `strict`. `fresh_ok=True` (the onboarding `migrate` step of a new company database) admits every guarded migration when the applied set is EMPTY: a database with nothing applied holds no data a destructive migration could take.
+
+THE HELD DIRECTORY (worklist #55dfdeff). A guarded migration pending in `migrations_dir` deadlocks a box whose own close needs a release: PLAN-d1-scaling LD1 waits on the LE1 release, while every release refused on the pending 0218 that names LD1. So a guarded migration waits in the sibling `<migrations_dir>-held/` (`private/account/drizzle-held/`) with no journal entry, where neither wrangler nor the node migrator applies it, until its box closes. A pending guarded migration is refused with the move it needs; a held migration whose box has closed is reported READY to move back (under the next free number, with a journal entry newer than the newest, since the node migrator skips an entry older than the last one it applied). `check <migrations dir>` prints both lists and exits 1 while a guarded migration sits in the applied directory.
 """
 
 from __future__ import annotations
@@ -203,6 +205,37 @@ def guarded(root: pathlib.Path, directory: pathlib.Path) -> list[Guarded]:
     return out
 
 
+HELD_SUFFIX = "-held"
+
+
+def held_dir(directory: pathlib.Path) -> pathlib.Path:
+    """The held directory beside `directory`: `drizzle` -> `drizzle-held`."""
+    return directory.with_name(directory.name + HELD_SUFFIX)
+
+
+def boxes_of(row: dict) -> str:
+    """The open or unresolved boxes of one scan row, as `PLAN-x.md#<id> (sig ...)`."""
+    return (
+        ", ".join(
+            "%s#%s%s"
+            % (r["plan"], r["label"] or r["selector"], " (sig %s)" % r["sig"] if r["sig"] else "")
+            for r in row["requires"]
+            if r["state"] != "done"
+        )
+        or "its malformed header"
+    )
+
+
+def ready_to_return(root: pathlib.Path, directory: pathlib.Path) -> list[str]:
+    """The held migrations (in `held_dir(directory)`) every `requires:` box of which is ticked and whose header is well formed: each may move back into `directory`."""
+    held = held_dir(directory)
+    return [
+        name
+        for name, row in scan(root, held).items()
+        if not row["malformed"] and all(r["state"] == "done" for r in row["requires"])
+    ]
+
+
 class AppliedUnknownError(Exception):
     """The target's applied-migration set could not be read."""
 
@@ -297,11 +330,17 @@ def judge(
     target: str,
     bench: bool = False,
     strict: bool = False,
+    fresh_ok: bool = False,
 ) -> Verdict:
-    """The deploy step's verdict. `applied` is called only when a guarded migration exists. Lines starting with `x ` are refusals (or, on a non-strict bench, warnings prefixed `! `)."""
-    held = guarded(root, directory)
+    """The deploy step's verdict. `applied` is called only when a guarded migration exists. Lines starting with `x ` are refusals (or, on a non-strict bench, warnings prefixed `! `); a held migration whose box has closed adds a `  ` note naming the move back."""
+    pending = guarded(root, directory)
     v = Verdict()
-    if not held:
+    for name in ready_to_return(root, directory):
+        v.lines.append(
+            "  migration guard: held %s/%s has its box closed; move it back into %s/ under the next free number with a journal entry newer than the newest"
+            % (directory.name + HELD_SUFFIX, name, directory.name)
+        )
+    if not pending:
         return v
     warn_only = bench and not strict
     try:
@@ -310,11 +349,17 @@ def judge(
         mark = "!" if warn_only else "x"
         v.lines.append(
             "%s migration guard UNCHECKED on %s: the applied migrations could not be read (%s), so %d guarded migration(s) cannot be judged: %s"
-            % (mark, target, exc, len(held), ", ".join(g.name for g in held))
+            % (mark, target, exc, len(pending), ", ".join(g.name for g in pending))
         )
         v.refuse = not warn_only
         return v
-    for g in held:
+    if fresh_ok and not done:
+        v.lines.append(
+            "  migration guard: %s has no migration applied (a fresh database), so %d guarded migration(s) take no data and are admitted: %s"
+            % (target, len(pending), ", ".join(g.name for g in pending))
+        )
+        return v
+    for g in pending:
         if _applied(g.name, done):
             v.lines.append(
                 "  migration guard: %s is already applied on %s; admitted (%s)"
@@ -329,21 +374,44 @@ def judge(
         else:
             v.refuse = True
             v.lines.append(
-                "x migration guard: pending %s %s. Tick the box once its work is done, then rerun; nothing was migrated."
-                % (g.name, g.reason)
+                "x migration guard: pending %s %s. Move it to %s/ and drop its journal entry until the box closes, then rerun; nothing was migrated."
+                % (g.name, g.reason, directory.name + HELD_SUFFIX)
             )
     return v
 
 
+def check(root: pathlib.Path, directory: pathlib.Path) -> tuple[int, list[str]]:
+    """The tree's own reading, with no database: rc 1 and an `x ` line per guarded migration in `directory` (the applied set), a `  held` line per migration waiting in the held directory, and a `  ready` line per held one whose box has closed."""
+    lines = [
+        "x %s/%s: %s; move it to %s/ and drop its journal entry until the box closes"
+        % (directory.name, g.name, g.reason, directory.name + HELD_SUFFIX)
+        for g in guarded(root, directory)
+    ]
+    ready = set(ready_to_return(root, directory))
+    held = held_dir(directory)
+    for name, row in scan(root, held).items():
+        if name in ready:
+            lines.append(
+                "  ready %s/%s: its box has closed; move it back into %s/ under the next free number with a journal entry newer than the newest"
+                % (held.name, name, directory.name)
+            )
+        else:
+            lines.append("  held %s/%s until %s closes" % (held.name, name, boxes_of(row)))
+    rc = 1 if any(line.startswith("x ") for line in lines) else 0
+    if rc == 0:
+        lines.insert(0, "migration guard: no guarded migration in %s/" % directory.name)
+    return rc, lines
+
+
+USAGE = "usage: PYTHONPATH=.ci python3 -m rediacc_ci.deploy.migration_guard scan [--headers-only] <migrations dir> | check <migrations dir>"
+
+
 def main(argv: list[str]) -> int:
-    """`scan [--headers-only] <migrations dir>`: the JSON `scan` returns. The gate passes `--headers-only` for its two-parser cross-check; without it every `requires:` box is resolved (test_deploy_migration_guard asserts each one on the real tree does)."""
+    """`scan [--headers-only] <migrations dir>`: the JSON `scan` returns. The gate passes `--headers-only` for its two-parser cross-check; without it every `requires:` box is resolved (test_deploy_migration_guard asserts each one on the real tree does). `check <migrations dir>`: the `check` lines, rc 1 while a guarded migration sits in the applied directory."""
     headers_only = "--headers-only" in argv
     rest = [a for a in argv if a != "--headers-only"]
-    if len(rest) != 2 or rest[0] != "scan":
-        print(
-            "usage: PYTHONPATH=.ci python3 -m rediacc_ci.deploy.migration_guard scan [--headers-only] <migrations dir>",
-            file=sys.stderr,
-        )
+    if len(rest) != 2 or rest[0] not in ("scan", "check") or (headers_only and rest[0] != "scan"):
+        print(USAGE, file=sys.stderr)
         return 2
     root = paths.repo_root()
     directory = pathlib.Path(rest[1])
@@ -352,6 +420,11 @@ def main(argv: list[str]) -> int:
     if not directory.is_dir():
         print("x %s is not a directory" % directory, file=sys.stderr)
         return 1
+    if rest[0] == "check":
+        rc, lines = check(root, directory)
+        for line in lines:
+            print(line)
+        return rc
     print(json.dumps(scan(root, directory, boxes=not headers_only), sort_keys=True))
     return 0
 

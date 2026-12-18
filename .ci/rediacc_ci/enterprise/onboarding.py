@@ -37,7 +37,7 @@ from typing import Any, NamedTuple
 
 from rediacc_ci import paths
 from rediacc_ci.core import https, wrangler
-from rediacc_ci.deploy import console_executor
+from rediacc_ci.deploy import console_executor, migration_guard
 from rediacc_ci.deploy import proxy_configs as pc
 from rediacc_ci.enterprise import configs, control_db, dns, names, proof, registry, secrets
 from rediacc_ci.housekeeping import cf_inventory
@@ -946,13 +946,53 @@ def live_actions(
             path.write_text(text, encoding="utf-8")
         return config_digest(*texts)
 
+    def guard_migrations(plan: Plan, cwd: pathlib.Path, config: str) -> None:
+        """The destructive-migration guard (`migration_guard.judge`) before the apply, as deploy_account runs it: a pending migration whose `-- requires:` box is open refuses, an unreadable applied set refuses, and a fresh database (nothing applied) admits, since it holds no data to take. A bench company only warns. With no company config there is nothing to judge, and wrangler refuses the same missing file."""
+        if not (cwd / config).is_file():
+            return
+        target = "the account database of company %s" % plan.company_id
+        try:
+            directory, table = migration_guard.d1_block(cwd / config)
+            argv = migration_guard.applied_argv(
+                wrangler.ARGV, "account-%s" % plan.name, config, table
+            )
+        except migration_guard.AppliedUnknownError as exc:
+            raise OnboardingError(
+                "company %s: the migration guard cannot read %s: %s; nothing was migrated"
+                % (plan.company_id, config.replace(plan.name, "<name>"), exc)
+            ) from None
+
+        def applied() -> set[str]:
+            done = run_cmd(argv, cwd=cwd)
+            return migration_guard.parse_applied(
+                done.returncode, done.stdout or "", done.stderr or ""
+            )
+
+        verdict = migration_guard.judge(
+            tree(), directory, applied, target=target, bench=plan.request.bench, fresh_ok=True
+        )
+        for line in verdict.lines:
+            print(control_db.mask_names(line, [plan.name]), flush=True)
+        if verdict.refuse:
+            refused = [line[2:] for line in verdict.lines if line.startswith("x ")]
+            raise OnboardingError(
+                "company %s: the migration guard refused: %s"
+                % (plan.company_id, control_db.mask_names(" | ".join(refused), [plan.name]))
+            )
+
+    def tree() -> pathlib.Path:
+        return root if root is not None else paths.repo_root()
+
     def migrate(ctx: Context) -> str:
         plan = ctx.plan
+        config = "enterprise.%s.toml" % plan.name
         argv = [
             *wrangler.ARGV, "d1", "migrations", "apply", "account-%s" % plan.name,
-            "--remote", "--config", "enterprise.%s.toml" % plan.name,
+            "--remote", "--config", config,
         ]  # fmt: skip
-        done = run_cmd(argv, cwd=base().joinpath(*pc.ACCOUNT_REL))
+        cwd = base().joinpath(*pc.ACCOUNT_REL)
+        guard_migrations(plan, cwd, config)
+        done = run_cmd(argv, cwd=cwd)
         if done.returncode != 0:
             raise OnboardingError(
                 "company %s: the account migrations exited %d%s"

@@ -345,3 +345,94 @@ def test_applied_argv_refuses_a_table_that_is_not_an_identifier() -> None:
     )
     with pytest.raises(G.AppliedUnknownError):
         G.applied_argv(["npx"], "db", "c.toml", "x; DROP TABLE users")
+
+
+# ---- the held directory (worklist #55dfdeff) ----------------------------------
+
+
+def _hold(root: pathlib.Path) -> pathlib.Path:
+    """Move the fixture's guarded migration into the held directory; returns that directory."""
+    held = root / "private" / "account" / "drizzle-held"
+    held.mkdir()
+    (_drizzle(root) / "0002_guarded.sql").rename(held / "0002_guarded.sql")
+    return held
+
+
+def test_a_guarded_migration_in_the_applied_directory_is_refused_with_the_move(
+    tmp_path: pathlib.Path,
+) -> None:
+    root = _root(tmp_path)
+    v = G.judge(root, _drizzle(root), lambda: {"0001_init.sql"}, target="db")
+    assert v.refuse
+    assert any("Move it to drizzle-held/" in line for line in v.lines), v.lines
+    rc, lines = G.check(root, _drizzle(root))
+    assert rc == 1
+    assert lines[0].startswith("x drizzle/0002_guarded.sql")
+    assert "drizzle-held/" in lines[0]
+
+
+def test_a_held_migration_is_not_applied_and_reads_nothing(tmp_path: pathlib.Path) -> None:
+    root = _root(tmp_path)
+    held = _hold(root)
+    assert held == G.held_dir(_drizzle(root))
+    assert [p.name for p in G.migration_files(_drizzle(root))] == ["0001_init.sql"]
+    v = G.judge(root, _drizzle(root), _never, target="db")
+    assert (v.refuse, v.lines) == (False, [])
+    rc, lines = G.check(root, _drizzle(root))
+    assert rc == 0
+    assert (
+        lines[1]
+        == "  held drizzle-held/0002_guarded.sql until PLAN-fx.md#K-M1 (sig %s) closes" % OPEN_SIG
+    )
+
+
+def test_a_held_migration_whose_box_closed_is_reported_ready(tmp_path: pathlib.Path) -> None:
+    root = _root(tmp_path, plan=PLAN.replace("- [ ] K-M1", "- [x] K-M1"))
+    _hold(root)
+    assert G.ready_to_return(root, _drizzle(root)) == ["0002_guarded.sql"]
+    v = G.judge(root, _drizzle(root), _never, target="db")
+    assert not v.refuse
+    assert len(v.lines) == 1
+    assert "held drizzle-held/0002_guarded.sql has its box closed" in v.lines[0]
+    rc, lines = G.check(root, _drizzle(root))
+    assert rc == 0
+    assert lines[1].startswith("  ready drizzle-held/0002_guarded.sql")
+
+
+def test_a_fresh_database_admits_a_guarded_migration_only_when_asked(
+    tmp_path: pathlib.Path,
+) -> None:
+    root = _root(tmp_path)
+    assert G.judge(root, _drizzle(root), set, target="db").refuse
+    v = G.judge(root, _drizzle(root), set, target="db", fresh_ok=True)
+    assert not v.refuse
+    assert "fresh database" in v.lines[0]
+    # a database with anything applied is no fresh one
+    assert G.judge(
+        root, _drizzle(root), lambda: {"0001_init.sql"}, target="db", fresh_ok=True
+    ).refuse
+
+
+def test_the_check_cli_refuses_a_guarded_migration_in_the_applied_directory(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _root(tmp_path)
+    monkeypatch.setattr(G.paths, "repo_root", lambda: root)
+    assert G.main(["check", "private/account/drizzle"]) == 1
+    _hold(root)
+    assert G.main(["check", "private/account/drizzle"]) == 0
+    assert G.main(["check", "--headers-only", "private/account/drizzle"]) == 2
+
+
+def test_0218_waits_in_the_held_directory_with_no_journal_entry() -> None:
+    account = ROOT / "private/account"
+    assert (account / "drizzle-held/0218_drop_backup_exists_pins.sql").is_file()
+    assert not (account / "drizzle/0218_drop_backup_exists_pins.sql").exists()
+    tags = [
+        e["tag"]
+        for e in json.loads((account / "drizzle/meta/_journal.json").read_text())["entries"]
+    ]
+    assert "0218_drop_backup_exists_pins" not in tags
+    assert "0218_drop_backup_exists_pins.sql" not in [
+        g.name for g in G.guarded(ROOT, account / "drizzle")
+    ]
