@@ -6,6 +6,7 @@ Nothing here reaches Cloudflare, bws or wrangler: the Turnstile fetch, the hydra
 from __future__ import annotations
 
 import json
+import sys
 from typing import TYPE_CHECKING
 
 import pytest
@@ -145,8 +146,8 @@ def test_profile_binds_every_variable_the_push_reads(region):
     names = set(local.profile_store_names(local.profile_name(region)))
     read = {source for _k, _v, source in pusher.KEYS if source}
     read.discard("AWS_SES_REGION")  # from regions.json, not the store
-    # A residue name has no vault entry yet (door:operator-only), so no profile can bind it; its residue row says the profile binds it once the vault map holds it, and the row reds as RESOLVED then.
-    read -= _residue_names()
+    # A residue name with no vault entry yet (door:operator-only) cannot be bound by any profile; once the vault map holds it, it leaves this exemption and the profile must bind it.
+    read -= _unbindable_names()
     assert read <= names, sorted(read - names)
 
 
@@ -158,19 +159,29 @@ def _residue_names() -> set[str]:
     return set(supply.get("residue", {}))
 
 
-def test_the_residue_exemption_covers_only_names_without_a_vault_entry():
-    # Control: a residue name never also sits in the vault map, so the exemption cannot hide a bindable name.
+def _vault_names() -> set[str]:
     vault = json.loads((_REPO / ".ci" / "config" / "bws-secret-map.json").read_text())
-    mapped = set(vault["secrets"])
-    seller_bank = {
+    return set(vault["secrets"])
+
+
+def _unbindable_names() -> set[str]:
+    return _residue_names() - _vault_names()
+
+
+def test_the_residue_exemption_covers_only_names_without_a_vault_entry(monkeypatch):
+    # Control: the exemption is residue minus the vault map, so a residue name that gains a vault entry is no longer exempt.
+    unbindable = _unbindable_names()
+    assert {
         "SELLER_PAYEE_NAME",
         "SELLER_IBAN",
         "SELLER_BANK_NAME",
         "SELLER_BIC",
         "SELLER_INVOICE_FOOTER",
-    }
-    assert seller_bank <= _residue_names()
-    assert not (seller_bank & mapped)
+    } <= unbindable
+    assert not (unbindable & _vault_names())
+    real = _vault_names()
+    monkeypatch.setattr(sys.modules[__name__], "_vault_names", lambda: real | {"SELLER_IBAN"})
+    assert "SELLER_IBAN" not in _unbindable_names()
 
 
 def test_dry_run_prints_every_pushed_name_and_no_value(capsys, monkeypatch):
