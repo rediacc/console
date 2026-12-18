@@ -82,7 +82,7 @@ export function biomeExclusions(biome: unknown): {
   }
   for (const plugin of PLUGINS) {
     const ref = `biome-plugins/${plugin}.grit`;
-    const hits = (overrides as Override[]).filter(
+    const hits = (overrides as (Override | null)[]).filter(
       (o) => Array.isArray(o?.plugins) && o.plugins.length === 1 && o.plugins[0] === ref
     );
     if (hits.length !== 1) {
@@ -119,7 +119,7 @@ export function parseList(text: string): { entries: Entry[]; problems: string[] 
   } catch (e) {
     return { entries: [], problems: [`${LIST_PATH} is not JSON: ${(e as Error).message}`] };
   }
-  const d = doc as { schema?: unknown; entries?: unknown };
+  const d = doc as { schema?: unknown; entries?: unknown } | null;
   if (d?.schema !== 1) problems.push(`${LIST_PATH}: schema must be 1`);
   if (!Array.isArray(d?.entries)) {
     problems.push(`${LIST_PATH}: \`entries\` must be an array`);
@@ -128,7 +128,7 @@ export function parseList(text: string): { entries: Entry[]; problems: string[] 
   const entries: Entry[] = [];
   const seen = new Set<string>();
   d.entries.forEach((raw, i) => {
-    const e = raw as Partial<Entry>;
+    const e = raw as Partial<Entry> | null;
     if (
       typeof e?.plugin !== 'string' ||
       typeof e.file !== 'string' ||

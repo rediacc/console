@@ -344,6 +344,13 @@ def test_a_store_read_failure_in_the_successor_proof_leaves_a_peer_a_peer(repo, 
     v = MS.decide("dddddddd-3333", str(main), transcript=str(tx))
     assert v.role == MS.PEER, v
 
+    def defect(_start, _session):
+        raise RuntimeError("a bug in the store reader")
+
+    monkeypatch.setattr(MS, "_store_aliases", defect)
+    with pytest.raises(RuntimeError):
+        MS.decide("dddddddd-3333", str(main), transcript=str(tx))
+
 
 def test_master_set_accepts_the_full_session_id_the_status_verb_prints(wl):
     """`--master-status` prints and the marker stores the 36-character id; `--master-set` must take it back (it validated with the 32-character PREFIX_RE and printed the usage line). Control: a 65-character argument is still refused with the usage line."""

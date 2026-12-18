@@ -36,7 +36,7 @@ import os
 import pathlib
 import re
 
-from rediacc_ci import paths
+from rediacc_ci import paths, policy_paths
 
 # --------------------------------------------------------------------------- The layout, in one place.
 
@@ -433,7 +433,7 @@ APPEND_ONLY_RECORD_GLOBS = (
     "agent/reggate/*.jsonl",
     "agent/*/lessons/**/*.jsonl",
 )
-PYTEST_TRACE_TABLE = ".ci/policy/pytest-impact.json"
+PYTEST_TRACE_TABLE = policy_paths.policy_rel("pytest-impact.json")
 
 
 def _glob_re(glob: str) -> re.Pattern[str]:

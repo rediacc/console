@@ -567,7 +567,8 @@ function trackedFiles() {
       // One level, no `--recurse-submodules`: no submodule nests another, and path-trace.ts reads that flag as a read of every gitlink.
       for (const f of ls(path.join(ROOT, rel), [])) files.push(`${rel}/${f}`);
   }
-  files.sort();
+  // Code-unit order, as the bare sort gave: the order is part of what the liveness probe hashes.
+  files.sort((a, b) => Number(a > b) - Number(a < b));
   if (files.length === 0) {
     throw new Error(
       `VACUOUS INPUT: git tracks no files under ${ROOT}; the sweeps would verify nothing`

@@ -103,6 +103,14 @@
       "kind": "io",
       "limit": "third-party web hosts named by external links, kept polite to avoid 429s",
       "reason": "Concurrent HTTP probes of external links on third-party hosts with a 15 s timeout; the width keeps the gate polite to hosts that rate-limit, and no worker does CPU work of its own."
+    },
+    {
+      "file": "scripts/dev/brief_facts.py",
+      "match": "concurrent.futures.ThreadPoolExecutor(max_workers=3)",
+      "width": 3,
+      "kind": "io",
+      "limit": "the three slow reads of the brief (progress bars, tree map, lease listing), each a child process the pool only waits on",
+      "reason": "Each of the three workers blocks on a subprocess that runs under its own time budget, so the pool does no CPU work of its own; the width is the count of the independent slow reads that must overlap to keep /brief inside its 120 s limit, and a grant-sized pool would serialize them on a one-core grant."
     }
   ]
 }

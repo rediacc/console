@@ -411,7 +411,7 @@ export function passedInReport(
   if (!Array.isArray(results)) return null;
   const acct = path.join(repoRoot, ACCOUNT);
   const passedFiles = new Set<string>();
-  for (const r of results as { name?: unknown; status?: unknown }[]) {
+  for (const r of results as ({ name?: unknown; status?: unknown } | null)[]) {
     if (typeof r?.name === 'string' && r.status === 'passed')
       passedFiles.add(path.relative(acct, path.resolve(acct, r.name)));
   }
