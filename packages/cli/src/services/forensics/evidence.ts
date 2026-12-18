@@ -35,7 +35,8 @@ import type { ForensicsWindow } from './window.js';
 const AUDIT_DAY = /^audit\/([^/]+)\/days\/(\d{4}-\d{2}-\d{2})\.ndjson\.gz$/;
 const HEADERS = /^f\/[^/]+\/([^/]+)\/days\/(\d{4}-\d{2}-\d{2})\/headers\.ndjson\.gz$/;
 const REPO_FILE = /^repo-(.+?)(\.pii)?\.ndjson\.gz$/;
-const HEX_KEY = /^[0-9a-f]{64}$/i;
+/** A raw spool key in hex: 32-byte Ed25519 (64 characters) or 1952-byte ML-DSA-65 (3904). */
+const HEX_KEY = /^(?:[0-9a-f]{64}|[0-9a-f]{3904})$/i;
 const VERIFIER = 'rdc forensics verify';
 /** The manifest file an export writes at the root of the evidence directory. */
 export const RAW_MANIFEST_FILE = 'raw-manifest.json';
@@ -206,7 +207,7 @@ function loadEvidence(directory: string, requested: ForensicsWindow | undefined)
   };
 }
 
-/** `--machine-key <machine>=<64 hex>` entries as a map from machine id to the raw Ed25519 key. */
+/** `--machine-key <machine>=<hex>` entries as a map from machine id to the raw spool key (Ed25519 or ML-DSA-65). */
 export function parseMachineKeys(entries: readonly string[]): Map<string, string> {
   const keys = new Map<string, string>();
   for (const entry of entries) {
@@ -224,7 +225,7 @@ export function parseMachineKeys(entries: readonly string[]): Map<string, string
 const EXPORT_STAMP_FILE = 'export.json';
 const INCIDENT_FILE = 'incident.json';
 
-/** `{machineId, publicKey}` entries (the server's pinned list) as a map from machine id to 64 hex. */
+/** `{machineId, publicKey}` entries (the server's pinned list) as a map from machine id to the key's hex. */
 export function machineKeyMap(
   entries: readonly { machineId?: unknown; publicKey?: unknown }[]
 ): Map<string, string> {

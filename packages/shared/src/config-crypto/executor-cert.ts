@@ -21,6 +21,15 @@ import {
   EXECUTOR_REVOKED_COMPANY_KEYS,
   type ExecutorCertRoot,
 } from './executor-identity-keys.js';
+import {
+  importMldsaPublicKey,
+  importMldsaSeed,
+  isMldsaPublicKey,
+  type MldsaVerifyKey,
+  mldsaSign,
+  mldsaVerify,
+  payloadKeyIdHolds,
+} from './mldsa65.js';
 
 /** The signed claims of a company executor certificate. */
 export interface ExecutorCertClaims {
@@ -44,7 +53,12 @@ export interface SignedExecutorCert {
   payload: string;
   /** The pinned root that signed: an `EXECUTOR_CERT_ROOTS` key id. */
   rootKeyId: string;
-  /** Base64 Ed25519 signature over CERT_DOMAIN, a NUL, then `payload`. */
+  /**
+   * Base64 signature. Under an Ed25519 root: over CERT_DOMAIN, a NUL, then `payload`. Under an
+   * ML-DSA-65 root (a pinned `publicKeySpki` holding the raw 1952-byte key): pure ML-DSA-65 over
+   * `payload` itself under the `rediacc/executor-cert/v1` context, the payload naming the root's
+   * key id in its top-level `keyId` member (PLAN-post-quantum S6).
+   */
   signature: string;
 }
 
@@ -120,8 +134,8 @@ export function isEd25519Spki(value: unknown): value is string {
   return hex === ED25519_SPKI_PREFIX;
 }
 
-/** The payload text for a set of claims, keys in one fixed order. */
-export function executorCertPayload(claims: ExecutorCertClaims): string {
+/** The payload text for a set of claims, keys in one fixed order; an ML-DSA-65 root's key id is appended as `keyId`. */
+export function executorCertPayload(claims: ExecutorCertClaims, keyId?: string): string {
   return JSON.stringify({
     v: claims.v,
     companyId: claims.companyId,
@@ -130,6 +144,7 @@ export function executorCertPayload(claims: ExecutorCertClaims): string {
     publicKeySpki: claims.publicKeySpki,
     issuedAt: claims.issuedAt,
     notAfter: claims.notAfter,
+    ...(keyId === undefined ? {} : { keyId }),
   });
 }
 
@@ -212,6 +227,38 @@ export async function verifyEd25519(
   }
 }
 
+const mldsaRoots = new Map<string, Promise<MldsaVerifyKey>>();
+
+function importMldsaRoot(publicKey: string): Promise<MldsaVerifyKey> {
+  let key = mldsaRoots.get(publicKey);
+  if (!key) {
+    key = importMldsaPublicKey(publicKey);
+    mldsaRoots.set(publicKey, key);
+  }
+  return key;
+}
+
+/** Whether a certificate's signature holds under its root: Ed25519 over the domain-prefixed payload, or ML-DSA-65 under the executor-cert context with the root's key id inside the payload. */
+async function rootSignatureHolds(
+  root: ExecutorCertRoot,
+  cert: SignedExecutorCert
+): Promise<boolean> {
+  if (!isMldsaPublicKey(root.publicKeySpki)) {
+    return verifyEd25519(root.publicKeySpki, cert.signature, signedBytes(cert.payload));
+  }
+  let signature: Uint8Array;
+  try {
+    signature = fromBase64(cert.signature);
+  } catch {
+    return false;
+  }
+  const key = await importMldsaRoot(root.publicKeySpki);
+  return (
+    payloadKeyIdHolds(cert.payload, key.keyId) &&
+    mldsaVerify('executorCert', key, encoder.encode(cert.payload), signature)
+  );
+}
+
 /** What a verifier checks a certificate against, never taken from the certificate. */
 export interface ExpectedCert {
   /** Epoch milliseconds. */
@@ -288,7 +335,7 @@ export async function verifyExecutorCert(
       'EXECUTOR_CERT_UNKNOWN_ROOT'
     );
   }
-  if (!(await verifyEd25519(root.publicKeySpki, cert.signature, signedBytes(cert.payload)))) {
+  if (!(await rootSignatureHolds(root, cert))) {
     throw new ExecutorCertError(
       `The executor certificate does not verify under pinned root "${root.keyId}".`,
       'EXECUTOR_CERT_BAD_SIGNATURE'
@@ -366,20 +413,7 @@ export async function loadExecutorCertSigner(
   return {
     root,
     async sign(claims) {
-      const payload = executorCertPayload({ v: 1, ...claims });
-      const parsed = parseExecutorCertClaims(payload);
-      if (!parsed) {
-        throw new ExecutorCertError(
-          'The executor certificate claims are malformed; no client would accept them.',
-          'EXECUTOR_CERT_MALFORMED'
-        );
-      }
-      if (parsed.region !== root.region) {
-        throw new ExecutorCertError(
-          `The executor certificate names region "${parsed.region}", but root "${root.keyId}" serves "${root.region}".`,
-          'EXECUTOR_CERT_WRONG_REGION'
-        );
-      }
+      const payload = executorCertPayload(signableClaims(claims, root));
       const signature = await crypto.subtle.sign(
         { name: 'Ed25519' },
         signingKey,
@@ -390,6 +424,63 @@ export async function loadExecutorCertSigner(
         rootKeyId: root.keyId,
         signature: toBase64(new Uint8Array(signature)),
       };
+    },
+  };
+}
+
+/** The claims a signer is about to sign, refused when no client would accept them. */
+function signableClaims(
+  claims: Omit<ExecutorCertClaims, 'v'>,
+  root: ExecutorCertRoot
+): ExecutorCertClaims {
+  const parsed = parseExecutorCertClaims(executorCertPayload({ v: 1, ...claims }));
+  if (!parsed) {
+    throw new ExecutorCertError(
+      'The executor certificate claims are malformed; no client would accept them.',
+      'EXECUTOR_CERT_MALFORMED'
+    );
+  }
+  if (parsed.region !== root.region) {
+    throw new ExecutorCertError(
+      `The executor certificate names region "${parsed.region}", but root "${root.keyId}" serves "${root.region}".`,
+      'EXECUTOR_CERT_WRONG_REGION'
+    );
+  }
+  return parsed;
+}
+
+/**
+ * Load a regional ML-DSA-65 root from its base64 32-byte seed (PLAN-post-quantum S6). The root's
+ * public key must be pinned (an `EXECUTOR_CERT_ROOTS` entry whose `publicKeySpki` holds the raw
+ * 1952-byte key, base64), or EXECUTOR_CERT_ROOT_NOT_PINNED. Each certificate's payload names the
+ * root's key id as `keyId` and is signed under `rediacc/executor-cert/v1`.
+ */
+export async function loadExecutorCertMldsaSigner(
+  seedBase64: string,
+  roots: readonly ExecutorCertRoot[] = EXECUTOR_CERT_ROOTS
+): Promise<ExecutorCertSigner> {
+  let key: Awaited<ReturnType<typeof importMldsaSeed>>;
+  try {
+    key = await importMldsaSeed(seedBase64.trim());
+  } catch {
+    throw new ExecutorCertError(
+      'The executor certificate root is not an ML-DSA-65 seed.',
+      'EXECUTOR_CERT_MALFORMED'
+    );
+  }
+  const root = roots.find((r) => r.publicKeySpki === key.publicKeyBase64);
+  if (!root) {
+    throw new ExecutorCertError(
+      'The executor certificate root is not one of the pinned roots; clients would refuse every certificate it signs.',
+      'EXECUTOR_CERT_ROOT_NOT_PINNED'
+    );
+  }
+  return {
+    root,
+    async sign(claims) {
+      const payload = executorCertPayload(signableClaims(claims, root), key.keyId);
+      const signature = await mldsaSign('executorCert', key, encoder.encode(payload));
+      return { payload, rootKeyId: root.keyId, signature: toBase64(signature) };
     },
   };
 }

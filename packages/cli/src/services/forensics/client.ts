@@ -116,7 +116,8 @@ export interface ReportRecord {
 
 /** GET /reports/keys: the published report key, base64 SPKI. */
 export interface ReportKey {
-  algorithm: 'Ed25519';
+  algorithm: 'Ed25519' | 'ML-DSA-65';
+  /** Base64: SPKI for Ed25519, the raw 1952-byte key for ML-DSA-65. */
   publicKey: string;
   keyId: string;
 }
@@ -129,7 +130,7 @@ export interface Aggregates {
 interface MachineKey {
   machineId: string;
   subscriptionId: string;
-  /** The pinned Ed25519 spool key as 64 hex characters. */
+  /** The pinned spool key in hex: Ed25519 (64 characters) or ML-DSA-65 (3904). */
   publicKey: string;
   pinnedAt?: string;
 }

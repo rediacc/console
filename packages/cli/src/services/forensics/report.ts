@@ -7,6 +7,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { reportSignatureHolds } from '@rediacc/shared/forensics';
 import { type CanonicalValue, canonicalBytes } from '@rediacc/shared/incident';
 import { t } from '../../i18n/index.js';
 import { ERROR_CODES } from '../../types/errors.js';
@@ -125,38 +126,10 @@ function reportIdOf(file: string, id: string | undefined): string {
 const toHex = (bytes: Uint8Array) =>
   Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 
-async function signatureHolds(
-  key: ReportKey,
-  bytes: Uint8Array,
-  signature: string
-): Promise<boolean | null> {
-  let imported: CryptoKey;
-  try {
-    imported = await crypto.subtle.importKey(
-      'spki',
-      Buffer.from(key.publicKey, 'base64'),
-      { name: 'Ed25519' },
-      false,
-      ['verify']
-    );
-  } catch {
-    return null;
-  }
-  try {
-    return await crypto.subtle.verify(
-      'Ed25519',
-      imported,
-      Buffer.from(signature, 'base64'),
-      bytes as Uint8Array<ArrayBuffer>
-    );
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Check a downloaded JSON report against the server's public record and the published key. The
- * hash, the key id and the Ed25519 signature must all hold; a changed value fails at the hash.
+ * hash, the key id and the signature (Ed25519, or ML-DSA-65 under `rediacc/report/v1`) must all
+ * hold; a changed value fails at the hash.
  */
 export async function verifyReportFile(
   client: ForensicsClient,
@@ -183,7 +156,7 @@ export async function verifyReportFile(
     return { valid: false, id: reportId, reason: 'hash' };
   }
   if (key.keyId !== record.keyId) return { valid: false, id: reportId, reason: 'key' };
-  const holds = await signatureHolds(key, canonical, record.signature);
+  const holds = await reportSignatureHolds(key.publicKey, canonical, record.signature);
   if (holds === null) return { valid: false, id: reportId, reason: 'key' };
   if (!holds) return { valid: false, id: reportId, reason: 'signature' };
   return {

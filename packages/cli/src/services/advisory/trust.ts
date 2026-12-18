@@ -4,9 +4,11 @@
  * file, is a `SignedAdvisory`; only `verifyAdvisoryEntry` turns one into a `VerifiedAdvisory`, and the
  * probe engine accepts nothing else, so no probe spec runs without a signature check first.
  *
- * The trust anchor is the Ed25519 key set shipped in the CLI (`SIGNING_KEYS`, the account key that
- * also signs regions and subscriptions), chosen by the entry's `keyId`. A key named by the entry and
- * not shipped is refused; the entry never brings its own key.
+ * The trust anchor is the key set shipped in the CLI (`SIGNING_KEYS`, the account key that also
+ * signs regions and subscriptions), chosen by the entry's `keyId`. A shipped key is an Ed25519 SPKI,
+ * or during the post-quantum cutover a raw ML-DSA-65 key (PLAN-post-quantum S6), whose entries carry
+ * their key id inside the signed bytes. A key named by the entry and not shipped is refused; the
+ * entry never brings its own key.
  */
 import {
   type CuratedAdvisory,

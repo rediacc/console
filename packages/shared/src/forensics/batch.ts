@@ -4,8 +4,10 @@
  *
  * A batch is a signed header plus sections. The header names each section by repo
  * and kind with its SHA-256 and byte length; each section is compressed on its own
- * and stored as opaque bytes. The header is Ed25519-signed with the machine's
- * spool key. Hash chain: `batch hash = SHA-256(headerBytes || signature)`, and the
+ * and stored as opaque bytes. The header is signed with the machine's spool key:
+ * Ed25519 (a 32-byte key, a 64-byte signature, no `key_id`), or ML-DSA-65 under the
+ * `rediacc/audit-spool/v1` context (a 1952-byte key, a 3309-byte signature, and the
+ * header's last member `key_id` naming the key; PLAN-post-quantum S6). Hash chain: `batch hash = SHA-256(headerBytes || signature)`, and the
  * next batch carries it as `prev_hash` (`genesis` for the first).
  *
  * Because the signature covers only the header, a section can be removed later
@@ -25,6 +27,13 @@
  */
 import { z } from 'zod';
 import { fromBase64, toBase64 } from '../config-crypto/aes.js';
+import {
+  MLDSA65_ALGORITHM,
+  MLDSA65_PUBLIC_KEY_BYTES,
+  MLDSA65_SIGNATURE_BYTES,
+  mldsaKeyId,
+  mldsaVerify,
+} from '../config-crypto/mldsa65.js';
 import { FORENSICS_LEVELS } from './claim.js';
 
 /** The header schema version, `spool.SchemaVersion` in Go. */
@@ -84,6 +93,11 @@ export const BatchHeaderSchema = z
       }, 'cut_at is not a real date'),
     level: z.enum(BATCH_LEVELS),
     sections: z.array(SectionSchema).max(MAX_SECTIONS),
+    /** The ML-DSA-65 key that signed, `spool.Header.KeyID` in Go; absent on an Ed25519 batch. */
+    key_id: z
+      .string()
+      .regex(/^[0-9a-f]{16}$/, 'key_id must be 16 lowercase hex characters')
+      .optional(),
   })
   .superRefine((header, ctx) => {
     const seen = new Set<string>();
@@ -148,7 +162,9 @@ export function encodeHeader(header: BatchHeader): Uint8Array {
   return text.encode(
     `{"schema":${h.schema},"machine_id":${str(h.machine_id)},"seq":${h.seq},` +
       `"prev_hash":${str(h.prev_hash)},"cut_at":${str(h.cut_at)},"level":${str(h.level)},` +
-      `"sections":[${sections.join(',')}]}`
+      `"sections":[${sections.join(',')}]` +
+      (h.key_id === undefined ? '' : `,"key_id":${str(h.key_id)}`) +
+      '}'
   );
 }
 
@@ -204,24 +220,102 @@ export function batchHash(headerBytes: Uint8Array, signature: Uint8Array): Promi
   return sha256Hex(joined);
 }
 
-/** Import a machine's spool public key: the raw 32 bytes of an Ed25519 key. */
-export function importSpoolPublicKey(raw: Uint8Array): Promise<CryptoKey> {
-  if (raw.length !== 32) {
-    return Promise.reject(
-      new BatchFormatError(`an Ed25519 public key is 32 bytes, got ${raw.length}`)
-    );
-  }
-  return crypto.subtle.importKey('raw', plain(raw), { name: 'Ed25519' }, false, ['verify']);
+/** The signature length a batch file carries after its header, as renet's `spool.Parse` reads it: ML-DSA-65's 3309 bytes when the header names a `key_id`, Ed25519's 64 otherwise. */
+export function spoolSignatureLength(header: Pick<BatchHeader, 'key_id'>): number {
+  return header.key_id === undefined ? 64 : MLDSA65_SIGNATURE_BYTES;
 }
 
-/** True when `signature` is a valid Ed25519 signature of `headerBytes` under `publicKey`. A malformed signature is false. */
-export function verifyHeaderSignature(
+/** A spool public key's raw length: 32 bytes for Ed25519, 1952 for ML-DSA-65. */
+export const SPOOL_PUBLIC_KEY_BYTES = [32, MLDSA65_PUBLIC_KEY_BYTES] as const;
+
+/** The key id each imported spool key verifies a header's `key_id` against. */
+const spoolKeyIds = new WeakMap<CryptoKey, string>();
+
+/** Ed25519's key id, renet `pqsig.KeyID`: SHA-256 of the raw 32-byte key, first 8 bytes, hex. */
+async function ed25519KeyId(raw: Uint8Array): Promise<string> {
+  return (await sha256Hex(raw)).slice(0, 16);
+}
+
+/**
+ * Import a machine's spool public key: the raw 32 bytes of an Ed25519 key, or the raw 1952 bytes
+ * of an ML-DSA-65 key. Any other length is refused.
+ */
+export async function importSpoolPublicKey(raw: Uint8Array): Promise<CryptoKey> {
+  let key: CryptoKey;
+  let keyId: string;
+  if (raw.length === 32) {
+    key = await crypto.subtle.importKey('raw', plain(raw), { name: 'Ed25519' }, false, ['verify']);
+    keyId = await ed25519KeyId(raw);
+  } else if (raw.length === MLDSA65_PUBLIC_KEY_BYTES) {
+    key = await crypto.subtle.importKey(
+      'raw-public' as 'raw',
+      plain(raw),
+      MLDSA65_ALGORITHM,
+      true,
+      ['verify']
+    );
+    keyId = await mldsaKeyId(raw);
+  } else {
+    throw new BatchFormatError(
+      `a spool public key is 32 bytes (Ed25519) or ${MLDSA65_PUBLIC_KEY_BYTES} bytes (ML-DSA-65), got ${raw.length}`
+    );
+  }
+  spoolKeyIds.set(key, keyId);
+  return key;
+}
+
+/** The key id of a spool key: the one recorded at import, else derived from its exported raw form. */
+async function spoolKeyId(publicKey: CryptoKey): Promise<string> {
+  const known = spoolKeyIds.get(publicKey);
+  if (known !== undefined) return known;
+  const mldsa = publicKey.algorithm.name === MLDSA65_ALGORITHM;
+  const raw = new Uint8Array(
+    await crypto.subtle.exportKey((mldsa ? 'raw-public' : 'raw') as 'raw', publicKey)
+  );
+  return mldsa ? mldsaKeyId(raw) : ed25519KeyId(raw);
+}
+
+/** The header's `key_id` member read without the schema: undefined when absent, null when the bytes are no JSON object or the member is no string. */
+function headerKeyId(headerBytes: Uint8Array): string | undefined | null {
+  try {
+    const value: unknown = JSON.parse(new TextDecoder().decode(headerBytes));
+    if (typeof value !== 'object' || value === null) return null;
+    const keyId = (value as Record<string, unknown>).key_id;
+    if (keyId === undefined) return undefined;
+    return typeof keyId === 'string' ? keyId : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * True when `signature` is a valid signature of `headerBytes` under `publicKey` and the header's
+ * `key_id` holds, as renet's `Batch.Verify` checks it: an ML-DSA-65 key needs a 3309-byte signature
+ * under the audit-spool context and a header naming its key id; an Ed25519 key needs a 64-byte
+ * signature and a header naming no key id or its own. A malformed signature is false.
+ */
+export async function verifyHeaderSignature(
   publicKey: CryptoKey,
   headerBytes: Uint8Array,
   signature: Uint8Array
 ): Promise<boolean> {
-  if (signature.length !== 64) return Promise.resolve(false);
-  return crypto.subtle.verify({ name: 'Ed25519' }, publicKey, plain(signature), plain(headerBytes));
+  const mldsa = publicKey.algorithm.name === MLDSA65_ALGORITHM;
+  if (signature.length !== (mldsa ? MLDSA65_SIGNATURE_BYTES : 64)) return false;
+  // Bytes that are no JSON object carry no key id: an Ed25519 check proceeds (decodeHeader judges
+  // the header), an ML-DSA-65 one fails, since its header must name the key.
+  const named = headerKeyId(headerBytes) ?? undefined;
+  if ((mldsa || named !== undefined) && named !== (await spoolKeyId(publicKey))) return false;
+  if (mldsa) return mldsaVerify('auditSpool', { publicKey }, headerBytes, signature);
+  try {
+    return await crypto.subtle.verify(
+      { name: 'Ed25519' },
+      publicKey,
+      plain(signature),
+      plain(headerBytes)
+    );
+  } catch {
+    return false;
+  }
 }
 
 export function encodeSignature(signature: Uint8Array): string {

@@ -6,7 +6,7 @@
  * - audit-r2 day files: each file's first line names the previous day and the
  *   SHA-256 of that file's bytes, so a changed file shows up as an edit at its own
  *   day when the next file's link no longer matches, and a removed file as a gap;
- * - plan 2 batches: Ed25519-signed headers chained by `prev_hash`, per machine.
+ * - plan 2 batches: headers signed with Ed25519 or ML-DSA-65, chained by `prev_hash`, per machine.
  *
  * The report is what an export stamps: the window, the chain heads, every gap and
  * edit, and who verified with which tool version. A reader other than the writer
@@ -78,7 +78,7 @@ export interface VerifyWindowInput {
   /** Day files in the window, with the file before it when one exists so the first link has something to compare against. */
   auditDays: readonly AuditDayInput[];
   batches: readonly BatchInput[];
-  /** The Ed25519 public key of a machine's spool; null when the machine is unknown. */
+  /** The spool public key of a machine (Ed25519 or ML-DSA-65, `importSpoolPublicKey`); null when the machine is unknown. */
   publicKeyFor: (machineId: string) => Promise<CryptoKey | null>;
   verifier: string;
   toolVersion: string;

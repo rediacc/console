@@ -29,8 +29,10 @@ export {
   type SectionKind,
   type SectionStatus,
   type SectionVerdict,
+  SPOOL_PUBLIC_KEY_BYTES,
   sectionKey,
   sha256Hex,
+  spoolSignatureLength,
   type VerifyBatchInput,
   verifyBatch,
   verifyHeaderSignature,
@@ -46,6 +48,7 @@ export {
   levelRank,
   levelWithinClaim,
 } from './claim.js';
+export { reportSignatureHolds } from './report-signature.js';
 export {
   type AuditDayInput,
   type BatchInput,
