@@ -12,6 +12,7 @@ import {
   chatForkProblems,
   chatHoldProblems,
   chatReadFirstProblems,
+  chatRecoveryProblems,
   NOTHING_LOST,
 } from '../../__tests__/hold-rules';
 import { SampleChatSchema, sampleChats } from '../../index';
@@ -245,8 +246,12 @@ describe('solution sample chats', () => {
       expect(options.filter(isRecommended)).toHaveLength(1);
     });
 
-    it('waits for the passkey on a live change and a delete, and for nothing on a read, fork or snapshot', () => {
+    it('waits for the passkey on a live change, for one click on a fork delete, and for nothing on a read, other fork work or a snapshot', () => {
       expect(chatHoldProblems(chat)).toEqual([]);
+    });
+
+    it('takes a recovery point, and names it, before the first passkey on the live repo', () => {
+      expect(chatRecoveryProblems(chat)).toEqual([]);
     });
 
     it('reads first, then asks for the passkey; tells a result only after the check it rests on', () => {

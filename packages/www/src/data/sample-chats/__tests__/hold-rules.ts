@@ -1,15 +1,18 @@
 /**
- * The product's rules for what the AI does on its own and what waits, as the sample chats must show them (cards
- * v2, 2026-12-14; /tmp/cyber-work/cards-alignment.md rules 4, 5 and 7; operator decisions of 2026-12-14):
+ * The product's rules for what the AI does on its own and what waits, as the sample chats must show them (GR8
+ * approval table, operator 2026-12-18, over the cards v2 rules of 2026-12-14):
  *
- * - reads, forks (immutable or not) and `backup snapshot` run on their own: never held (a snapshot is a safe step,
- *   operator correction 2026-12-14);
- * - a change to a live (grand) repo, a restore and a destructive command wait for the passkey
- *   (packages/cli/src/services/ai/autonomy.ts AI_HOLD_GRAND / AI_HOLD_DESTRUCTIVE; planned for the chat, CL13);
- * - a caution command on a fork waits for one plain approval click in Ask mode (autonomy.ts cautionHold);
- * - in a fix the plan is approved once with the passkey (autonomy.ts planApproved): after it, the plan's later
- *   steps run;
- * - every path of a fix that changes the live repo also runs its fork (a rehearsal copy or the snapshot) first.
+ * - all work on a fork (a `name:tag` copy) runs on its own, whatever the command: no prompt;
+ * - reads, forks (immutable or not) and `backup snapshot` run on their own everywhere: never held;
+ * - a change to a grand (a live repo, a ref with no `:tag`) waits for a security-key tap. The CLI asks only a click
+ *   for `repo up`, `repo exec`, `repo migrate`, backup repair and `repo create` there, but the hosted browser chat
+ *   asks a passkey tap for every grand approval, and the sample chats show the hosted chat;
+ * - a restore, a promote and a route switch wait for the tap wherever they point (a promote or a route switch names
+ *   the fork but changes its parent, the grand);
+ * - a destructive command waits for the tap on a grand and for one plain Approve click on a fork;
+ * - a pre-approval never skips a tap: a fix approved as a whole still taps for each change to the grand;
+ * - every path that changes the grand also takes a recovery point (a fork or the snapshot) first, and the message
+ *   that waits for the tap names it.
  *
  * Helpers only: the two sample chat suites call them over their chats and every answer of a card.
  */
@@ -30,9 +33,8 @@ const CHANGES = new Set([
   'repo_delete',
   'repo_down',
 ]);
-/** Commands the passkey holds wherever they point: destructive, or judged a grand change for an agent. */
+/** Commands the passkey holds wherever they point: judged a grand change for an agent (a delete depends on its ref). */
 const ALWAYS_PASSKEY = new Set([
-  'repo_delete',
   'repo_migrate',
   'backup_restore',
   // These name the fork but change its parent: the live repo.
@@ -59,18 +61,19 @@ const isGrand = (ref: string | undefined): boolean => ref !== undefined && !ref.
 /** What a held call must wait for: the passkey, one click, or nothing (it must not be held at all). */
 export function holdOf(call: Call): 'passkey' | 'click' | 'none' {
   if (SAFE.has(call.toolName) || !CHANGES.has(call.toolName)) return 'none';
-  if (ALWAYS_PASSKEY.has(call.toolName) || isGrand(refOf(call))) return 'passkey';
-  return 'click';
+  if (ALWAYS_PASSKEY.has(call.toolName)) return 'passkey';
+  if (isGrand(refOf(call))) return 'passkey';
+  // On a fork all work runs on its own, except a delete: destructive, one Approve click.
+  return call.toolName === 'repo_delete' ? 'click' : 'none';
 }
 
 /**
  * Why one path (a chat's messages, or a card's trunk and one answer) breaks the hold rules: a hold with the wrong
- * reason, a safe step held, or a change that runs with no hold (in a fix, a change after the plan's passkey runs).
+ * reason, a safe step held, or a change that runs with no hold (a pre-approval never skips a tap).
  */
-export function holdRuleProblems(messages: readonly AiMessageBody[], fix = false): string[] {
+export function holdRuleProblems(messages: readonly AiMessageBody[]): string[] {
   const problems: string[] = [];
   const held = new Map<string, string>();
-  let planApproved = false;
   for (const call of messages.flatMap(callsOf)) {
     if (call.outcome === 'held') {
       problems.push(...heldProblems(call));
@@ -78,9 +81,8 @@ export function holdRuleProblems(messages: readonly AiMessageBody[], fix = false
       continue;
     }
     const after = held.get(call.toolCallId);
-    if (after === PASSKEY_REASON && fix) planApproved = true;
     const need = holdOf(call);
-    if (need === 'none' || after !== undefined || planApproved) continue;
+    if (need === 'none' || after !== undefined) continue;
     problems.push(`${call.toolCallId} ${call.toolName} ${refOf(call)} runs without its ${need}`);
   }
   return problems;
@@ -109,8 +111,8 @@ export function pathsOfChat(chat: {
 }
 
 /** The hold rule problems of every path of a chat, each named by its path. */
-export function chatHoldProblems(chat: Parameters<typeof pathsOfChat>[0], fix = false): string[] {
-  return pathsOfChat(chat).flatMap(([id, m]) => holdRuleProblems(m, fix).map((p) => `${id}: ${p}`));
+export function chatHoldProblems(chat: Parameters<typeof pathsOfChat>[0]): string[] {
+  return pathsOfChat(chat).flatMap(([id, m]) => holdRuleProblems(m).map((p) => `${id}: ${p}`));
 }
 
 /** The fork rule problems of every path of a chat, each named by its path. */
@@ -194,4 +196,45 @@ export function readFirstProblems(messages: readonly AiMessageBody[]): string[] 
 /** The read-first problems of every path of a chat, each named by its path. */
 export function chatReadFirstProblems(chat: Parameters<typeof pathsOfChat>[0]): string[] {
   return pathsOfChat(chat).flatMap(([id, m]) => readFirstProblems(m).map((p) => `${id}: ${p}`));
+}
+
+/**
+ * Why a tap on the grand comes with no named recovery point: the first call held for the passkey on a live repo must
+ * follow a fork or a snapshot that ran, and the message that waits for the tap names it (the fork's `name:tag`, or the
+ * word snapshot). A promote keeps the old data as a backup copy of its own, so its message says that instead. The
+ * card names the recovery point (GR8 approval table, operator 2026-12-18).
+ */
+export function recoveryPointProblems(messages: readonly AiMessageBody[]): string[] {
+  const calls = messages.flatMap(callsOf);
+  // A move keeps its source until the new copy runs, and a restore lands in a new repository: neither needs one.
+  const first = calls.findIndex(
+    (c) =>
+      c.outcome === 'held' &&
+      c.reason === PASSKEY_REASON &&
+      isGrand(refOf(c)) &&
+      !['repo_migrate', 'backup_restore'].includes(c.toolName)
+  );
+  const held = calls[first];
+  if (!held) return [];
+  const names = calls
+    .slice(0, first)
+    .filter((c) => c.outcome === 'ok')
+    .flatMap((c) => {
+      if (c.toolName === 'backup_snapshot') return ['snapshot'];
+      if (c.toolName !== 'repo_fork') return [];
+      const input = (c.input ?? {}) as Record<string, unknown>;
+      return [`${String(input.ref).split('@')[0]}:${String(input.tag)}`];
+    });
+  const text = messages.find((m) => callsOf(m).includes(held))?.text ?? '';
+  if (held.toolName === 'repo_promote' && /backup copy/.test(text)) return [];
+  if (names.length === 0)
+    return [`${held.toolCallId} waits for the passkey with no recovery point taken`];
+  return names.some((n) => text.includes(n))
+    ? []
+    : [`${held.toolCallId} does not name ${names.join(' or ')}`];
+}
+
+/** The recovery point problems of every path of a chat, each named by its path. */
+export function chatRecoveryProblems(chat: Parameters<typeof pathsOfChat>[0]): string[] {
+  return pathsOfChat(chat).flatMap(([id, m]) => recoveryPointProblems(m).map((p) => `${id}: ${p}`));
 }

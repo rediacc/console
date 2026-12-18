@@ -41,7 +41,7 @@ export const CAPTION_SETS = {
   },
   /**
    * The vulnerability chat's captions for every answer of its strategy card; each path shows its own in order
-   * (question-captions.ts). A click approves a change to the copy; the passkey approves a change to production.
+   * (question-captions.ts). A copy needs no approval; the passkey approves every change to production.
    */
   ai: {
     exposure: 'Exposure to known exploited vulnerability',
@@ -49,14 +49,14 @@ export const CAPTION_SETS = {
     scope: 'Asks two questions before the copy',
     scopeOnly: 'Asks what one approval covers',
     safeCopy: 'A final copy gets the fix',
-    click: 'One click starts the test copy',
+    copyRuns: 'The test copy starts alone',
     copyClean: 'Copy checked: not exposed',
     snapshot: 'A saved copy comes first',
     saved: 'Saved copy first, then your passkey',
     dataLoss: 'Asks again before losing any data',
     waiting: 'Waiting for your passkey',
     signs: 'Passkey signs exactly one command',
-    signsPlan: 'One passkey approves the whole plan',
+    signsEach: 'Every live change needs a passkey',
     restarted: 'shop restarts on the fixed version',
     fixed: 'Production fixed and checked again',
     paused: 'Shop paused behind a maintenance page',
@@ -77,6 +77,8 @@ export const CAPTION_SETS = {
     signs: 'Passkey signs exactly one command',
     updated: 'Live website runs the updated packages',
     swapped: 'The tested copy is now live',
+    waitingClick: 'Waiting for your approval',
+    clicks: 'One click approves the delete',
     deleted: 'Copy deleted, live website unchanged',
     liveChecked: 'Live website checked: healthy',
   },
@@ -325,16 +327,16 @@ export function progressOf(captions: StepCaptions, index: number): { count: stri
  * asking and picking beats and each follow-up card's beat), and question-captions.ts gives every path its own
  * captions and cues (a test holds the two equal). fix-a-cve, recommended answer: 0 the question, 1 the check's row,
  * 2 the card asking, 3 the pointer picking, 4 the answer, 5 the approval scope card, 6 its answer, 7 the network
- * card, 8 its answer, 9 the fork of the test copy, 10 its start held for a click, 11 the click, 12 the start
- * switched to Succeeded, 13 the copy's checks, 14 the copy checked, 15 the saved copy of production, 16 the held
- * start on production, 17 the passkey, 18 the row switched, 19 production checked again, 20 the closing line. The
+ * card, 8 its answer, 9 the fork of the test copy, 10 its start (a fork asks nothing), 11 the copy's checks, 12 the
+ * copy checked, 13 the saved copy of production, 14 the held start on production, 15 the passkey, 16 the row
+ * switched, 17 production checked again, 18 the closing line. The
  * backup check and the move have no card: their cues are frames of their one path. The first caption waits for the
  * first row (or the card); the question alone shows the intro line (F5 review, item 1).
  */
 export const STORY_CAPTIONS: Readonly<
   Record<string, { set: CaptionSet; cues: readonly number[] }>
 > = {
-  'fix-a-cve': { set: 'ai', cues: [1, 2, 5, 10, 13, 15, 17, 19] },
+  'fix-a-cve': { set: 'ai', cues: [1, 2, 5, 10, 11, 13, 15, 17] },
   'check-backups': { set: 'backupCheck', cues: [1, 2, 3] },
   'move-a-repo': { set: 'moveCheck', cues: [1, 2, 3, 4] },
   'safe-os-testing': { set: 'osUpdate', cues: [1, 3, 6, 7, 8, 10] },

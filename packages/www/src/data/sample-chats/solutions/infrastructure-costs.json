@@ -3,7 +3,7 @@
   "title": "Delete the shop load-test copy",
   "family": "destructive",
   "fixture": "frames",
-  "source": "repo delete name:tag: contract.json (repo delete, \"pass name:tag to target a fork\"); overlay repo.delete.json (destructive). No TTL exists, so the copy is deleted on request. Cards v2 (2026-12-14): repo delete is destructive and always waits for a fresh passkey tap (autonomy.ts AI_HOLD_DESTRUCTIVE; console-ai.ts step-up). No card: the person named the copy, and a card must not duplicate the one command approval (alignment study rule 6). Cards fix (2026-12-14): rdc repo status shop:loadtest@fra-1 reads first and runs on its own (a read, autonomy.ts severity none).",
+  "source": "repo delete name:tag: contract.json (repo delete, \"pass name:tag to target a fork\"); overlay repo.delete.json (destructive). No TTL exists, so the copy is deleted on request. Cards v2 (2026-12-14): repo delete is destructive: on a fork (this copy) it waits for one Approve click, on a grand for a passkey tap (GR8 approval table, operator 2026-12-18). No card: the person named the copy, and a card must not duplicate the one command approval (alignment study rule 6). Cards fix (2026-12-14): rdc repo status shop:loadtest@fra-1 reads first and runs on its own (a read, autonomy.ts severity none).",
   "intent": {
     "worry": "My load test is done and its copy still takes disk",
     "result": "The fork is stopped, unmounted and erased; shop keeps running.",
@@ -20,7 +20,7 @@
     },
     {
       "role": "assistant",
-      "text": "shop:loadtest is stopped and is a copy of shop. Deleting it keeps no copy, so it needs your passkey.",
+      "text": "shop:loadtest is stopped and is a copy of shop. Deleting it keeps no copy, so it needs your approval.",
       "runs": [
         {
           "toolCallId": "r1",
@@ -48,7 +48,7 @@
           ]
         },
         {
-          "textChars": 100,
+          "textChars": 101,
           "calls": [
             {
               "toolCallId": "c1",
@@ -57,7 +57,7 @@
                 "ref": "shop:loadtest@fra-1"
               },
               "outcome": "held",
-              "reason": "Waiting for your passkey"
+              "reason": "Waiting for your approval"
             }
           ]
         }

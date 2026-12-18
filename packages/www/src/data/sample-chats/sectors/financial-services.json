@@ -85,7 +85,7 @@
     },
     {
       "role": "assistant",
-      "text": "payments-drill came back from the 09:14 backup and passed its health checks, and the live payments app passed its own. Deleting the drill copy needs your passkey.",
+      "text": "payments-drill came back from the 09:14 snapshot and passed its health checks, and the live payments app passed its own. Deleting the drill copy needs your passkey.",
       "runs": [
         {
           "toolCallId": "c2",
@@ -159,7 +159,7 @@
           ]
         },
         {
-          "textChars": 162,
+          "textChars": 164,
           "calls": [
             {
               "toolCallId": "c5",

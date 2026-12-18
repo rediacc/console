@@ -1843,7 +1843,7 @@
       },
       "hero": {
         "title": "Terms of Service",
-        "effectiveDate": "Effective Date: January 16, 2027"
+        "effectiveDate": "Effective Date: January 17, 2027"
       },
       "toc": {
         "title": "Table of Contents"
@@ -2053,11 +2053,12 @@
         },
         "freeAndBeta": {
           "id": "free-and-beta",
-          "title": "10. Free License, Free Plans and Experimental Features",
+          "title": "10. Free License, Free Plans, Experimental Features and Early Access",
           "content": [
             "The Free license, the Free plan, trials, and any feature designated as \"experimental\", \"beta\" or \"preview\" (together, \"No-Charge Services\") are provided for evaluation and personal or internal use. No-Charge Services may be incomplete, unstable or limited, and may change as described in this Section.",
             "NO-CHARGE SERVICES ARE PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND AND WITHOUT ANY SERVICE COMMITMENT. Subject to the next paragraph, Rediacc may modify, limit or discontinue any No-Charge Service at any time.",
-            "If you are a consumer, Rediacc changes a No-Charge Service or a free Professional Subscription under Section 6.6 only for a valid reason, such as security, a legal requirement or a change to the Services, at no cost to you, and tells you about the change in advance. Where the change negatively affects your access to or use of the service more than in a minor way, Rediacc tells you by email at least thirty (30) days before it takes effect, and you may end the contract free of charge within thirty (30) days after that notice or after the change, whichever is later."
+            "If you are a consumer, Rediacc changes a No-Charge Service or a free Professional Subscription under Section 6.6 only for a valid reason, such as security, a legal requirement or a change to the Services, at no cost to you, and tells you about the change in advance. Where the change negatively affects your access to or use of the service more than in a minor way, Rediacc tells you by email at least thirty (30) days before it takes effect, and you may end the contract free of charge within thirty (30) days after that notice or after the change, whichever is later.",
+            "An <strong>\"Early Access Feature\"</strong> is a feature of a paid Subscription that Rediacc offers before its general release to a Customer that has signed an early-access addendum for it. An Early Access Feature is not a No-Charge Service: these Terms, including Section 19, apply to it as they apply to the rest of the paid Subscription. The addendum names the feature, states how the Customer stops using it, which the Customer may do at any time, and records any term agreed for it; where the addendum conflicts with these Terms, the addendum governs for that feature. Rediacc may change or withdraw an Early Access Feature before its general release with at least fourteen (14) days' notice, or at once where security or the law requires it. The Service Level Agreement does not cover an Early Access Feature unless the addendum says so."
           ]
         },
         "acceptableUse": {
@@ -2076,6 +2077,11 @@
             "every script, CI pipeline, AI agent and other automation that runs the CLI or calls the Platform with your credentials or on your Machines, and for everything it does",
             "acceptances given by automation: when <code>--accept-terms</code> or <code>RDC_ACCEPT_TERMS=1</code> is used, these Terms bind whoever runs that automation, and the person or organization that configured it is treated as having accepted them",
             "compliance with the licenses of any third-party software deployed on your infrastructure"
+          ],
+          "content2": [
+            "A <strong>\"Maintenance Policy\"</strong> is a rule, signed by an administrator of your organization, under which the Renet Agent applies image updates to the Repositories the rule names, inside the time window and the maximum pause the rule sets, without a person approving each run. Where your plan includes it, a Maintenance Policy is off until you create one, and you may pause, change or revoke it at any time and postpone a single run. A step that the Services classify as able to delete data is never covered by a Maintenance Policy and always waits for a person's approval. Maintenance Policies are offered to Customers acting in the course of a trade, business or profession, and by creating one you confirm that you act in that capacity.",
+            "A Maintenance Policy is automation that you configure under this Section 12 and, where the Data Processing Agreement applies, your documented instruction to Rediacc. You decide what it covers and when it runs, and you are responsible for those choices and for the third-party images it applies (Section 16). Rediacc's responsibility for the On-Premise Software that carries it out is as set out in Sections 18 and 19.",
+            "Before a run under a Maintenance Policy changes a Repository, the Renet Agent rehearses the update on a copy of the Repository and records a recovery point. If the run fails its checks before the Repository reopens, the Renet Agent returns the Repository to that recovery point. Once the Repository has reopened, returning to the recovery point is a decision for a person, because it discards what was written after that point. A recovery point does not undo effects outside the Repository, such as messages sent or calls made to other systems, and an update that passes its checks may still be faulty. The Documentation describes these mechanisms. Neither the Documentation nor these Terms promise that an update, or a return to a recovery point, takes place without loss, and Section 18 applies."
           ]
         },
         "customerData": {
@@ -2109,7 +2115,9 @@
           "id": "third-party-components",
           "title": "16. Third-Party Components",
           "content": [
-            "The On-Premise Software includes or installs third-party open-source components, such as Docker, container runtimes and storage synchronization tools. These components are governed by their own licenses, listed by <code>rdc legal credits --licenses</code>, and are provided \"AS IS\" without warranty from Rediacc. Rediacc is not responsible for third-party services you choose to connect to the Services."
+            "The On-Premise Software includes or installs third-party open-source components, such as Docker, container runtimes and storage synchronization tools. These components are governed by their own licenses, listed by <code>rdc legal credits --licenses</code>, and are provided \"AS IS\" without warranty from Rediacc. Rediacc is not responsible for third-party services you choose to connect to the Services.",
+            "Container images and other software that you deploy in a Repository, including the images a Maintenance Policy applies, are published by third parties or by you. Rediacc does not publish, review or warrant them, and their publishers do not act for Rediacc.",
+            "The on-premise AI feature of the On-Premise Software, where you install it, includes NVIDIA CUDA runtime libraries that are not open source. NVIDIA Corporation licenses them under the NVIDIA Deep Learning Container License, which stays in the container image as <code>/NGC-DL-CONTAINER-LICENSE</code>. You may use these libraries only as part of the On-Premise Software, only on systems with NVIDIA GPUs, and not as a separate product. You may not redistribute them separately, modify, decompile or reverse engineer them, or remove or alter NVIDIA's notices or its license file. NVIDIA and its licensors keep all rights in these libraries and provide them \"AS IS\", without warranty and, to the extent the law allows, without liability to you. Your use of them is subject to these Terms, which are to be read as protecting NVIDIA at least as far as the NVIDIA license requires, and where that license is stricter than these Terms for these libraries, it governs. NVIDIA does not endorse the Services."
           ]
         },
         "confidentiality": {
@@ -2133,10 +2141,45 @@
         "limitationOfLiability": {
           "id": "limitation-of-liability",
           "title": "19. Limitation of Liability",
-          "content": [
-            "TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT WILL REDIACC, ITS LICENSORS, AFFILIATES, OFFICERS, DIRECTORS, EMPLOYEES OR AGENTS BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR PUNITIVE DAMAGES, OR FOR ANY LOSS OF PROFITS, REVENUE, DATA, USE OR GOODWILL, ARISING OUT OF OR IN CONNECTION WITH THESE TERMS OR THE SERVICES, WHATEVER THE THEORY OF LIABILITY AND EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.",
-            "THE LIMITATIONS IN SECTIONS 18 AND 19 DO NOT APPLY TO: (A) LIABILITY FOR DEATH OR PERSONAL INJURY CAUSED BY NEGLIGENCE; (B) FRAUD OR FRAUDULENT MISREPRESENTATION; (C) INTENTIONAL MISCONDUCT OR GROSS NEGLIGENCE; OR (D) ANY OTHER LIABILITY THAT CANNOT BE EXCLUDED OR LIMITED UNDER APPLICABLE LAW."
-          ]
+          "subsections": {
+            "excludedDamages": {
+              "title": "19.1 Excluded Damages",
+              "content": [
+                "TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT WILL REDIACC, ITS LICENSORS, AFFILIATES, OFFICERS, DIRECTORS, EMPLOYEES OR AGENTS BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR PUNITIVE DAMAGES, OR FOR ANY LOSS OF PROFITS, REVENUE, USE OR GOODWILL, ARISING OUT OF OR IN CONNECTION WITH THESE TERMS OR THE SERVICES, WHATEVER THE THEORY OF LIABILITY AND EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES. LOSS OF OR DAMAGE TO DATA IS GOVERNED BY SECTION 19.2 AND NOT BY THIS SECTION 19.1."
+              ]
+            },
+            "lossOfData": {
+              "title": "19.2 Loss of Data",
+              "content": [
+                "WHERE REDIACC IS LIABLE FOR THE LOSS OF OR DAMAGE TO CUSTOMER DATA OR ACCOUNT DATA, ITS LIABILITY IS LIMITED TO THE REASONABLE AND DOCUMENTED COST OF RESTORING THAT DATA, UP TO THE COST THAT RESTORING IT WOULD HAVE TAKEN HAD THE BACKUPS DESCRIBED IN SECTION 13 BEEN KEPT. THAT COST COUNTS TOWARDS THE LIMIT IN SECTION 19.3 OR, WHERE SECTION 19.4 APPLIES, THE LIMIT IN SECTION 19.4."
+              ]
+            },
+            "limit": {
+              "title": "19.3 Limit of Liability",
+              "content": [
+                "TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, REDIACC'S TOTAL CUMULATIVE LIABILITY FOR ALL CLAIMS ARISING OUT OF OR RELATED TO THESE TERMS OR THE SERVICES WILL NOT EXCEED THE GREATER OF: (A) THE FEES PAID OR PAYABLE FOR YOUR SUBSCRIPTION, TO REDIACC OR TO AN AUTHORISED PARTNER, FOR THE TWELVE (12) MONTHS BEFORE THE EVENT GIVING RISE TO THE CLAIM; AND (B) ONE THOUSAND US DOLLARS (USD 1,000). IF NO FEES WERE PAID OR PAYABLE FOR THAT PERIOD, THE LIMIT IS ONE HUNDRED US DOLLARS (USD 100)."
+              ]
+            },
+            "higherLimit": {
+              "title": "19.4 Higher Limit for Data Protection and Security Breaches",
+              "content": [
+                "FOR CLAIMS ARISING FROM REDIACC'S BREACH OF ITS OBLIGATIONS UNDER THE DATA PROCESSING AGREEMENT OR UNDER DATA PROTECTION LAW, OR FROM A BREACH OF THE SECURITY OF THE PLATFORM THAT REDIACC CAUSED AND THAT LED TO UNAUTHORIZED ACCESS TO, OR DISCLOSURE OF, DATA THAT REDIACC HOLDS FOR YOU, THE LIMIT IS THREE (3) TIMES THE AMOUNT THAT SECTION 19.3 SETS. THE LIMITS IN SECTIONS 19.3 AND 19.4 ARE NOT ADDED TOGETHER: REDIACC'S TOTAL CUMULATIVE LIABILITY FOR ALL CLAIMS NEVER EXCEEDS THE AMOUNT THAT THIS SECTION 19.4 SETS."
+              ]
+            },
+            "exceptions": {
+              "title": "19.5 Liability That Is Not Limited",
+              "content": [
+                "THE LIMITATIONS IN SECTIONS 18 AND 19 DO NOT APPLY TO: (A) LIABILITY FOR DEATH OR PERSONAL INJURY CAUSED BY NEGLIGENCE; (B) FRAUD OR FRAUDULENT MISREPRESENTATION; (C) INTENTIONAL MISCONDUCT OR GROSS NEGLIGENCE; (D) LIABILITY UNDER PRODUCT LIABILITY LAW THAT CANNOT BE EXCLUDED OR LIMITED BY CONTRACT; OR (E) ANY OTHER LIABILITY THAT CANNOT BE EXCLUDED OR LIMITED UNDER APPLICABLE LAW."
+              ]
+            },
+            "application": {
+              "title": "19.6 How These Limits Apply",
+              "content": [
+                "The prices of the Services reflect the limits in this Section 19. For an Enterprise Subscription, the amount that the Enterprise Software License or the Order Form sets as the limit of liability takes the place of the amount in Section 19.3, and Section 19.4 applies to that amount unless the Order Form says otherwise.",
+                "If you are a consumer, Sections 19.1 to 19.4 apply only to the extent that the mandatory law of your country of residence allows, and you keep every right that law gives you and that cannot be limited by contract."
+              ]
+            }
+          }
         },
         "indemnification": {
           "id": "indemnification",
@@ -2145,7 +2188,7 @@
             "byCustomer": {
               "title": "20.1 By You",
               "content": [
-                "You will indemnify, defend and hold harmless Rediacc and its licensors, officers, directors, employees and agents from any third-party claim, and the resulting damages, losses and expenses (including reasonable legal fees), arising from: (a) your Customer Data or the content and applications deployed on your Machines; (b) your use of the Services in breach of these Terms or the Acceptable Use Policy; (c) automation run with your credentials or on your Machines; or (d) your violation of any law or third-party right. This section does not apply to consumers where the law of their country of residence does not allow it."
+                "You will indemnify, defend and hold harmless Rediacc and its licensors, officers, directors, employees and agents from any third-party claim, and the resulting damages, losses and expenses (including reasonable legal fees), arising from: (a) your Customer Data or the content and applications deployed on your Machines; (b) your use of the Services in breach of these Terms or the Acceptable Use Policy; (c) automation run with your credentials or on your Machines, including a Maintenance Policy; or (d) your violation of any law or third-party right. This section does not apply to consumers where the law of their country of residence does not allow it."
               ]
             },
             "byRediacc": {
@@ -12229,9 +12272,9 @@
         "reported": "Only reported, nothing changed",
         "scope": "Asks two questions before the copy",
         "scopeOnly": "Asks what one approval covers",
-        "click": "One click starts the test copy",
+        "copyRuns": "The test copy starts alone",
         "dataLoss": "Asks again before losing any data",
-        "signsPlan": "One passkey approves the whole plan",
+        "signsEach": "Every live change needs a passkey",
         "promotedCopy": "The fixed version is now live",
         "skipped": "Skipped with a reason, nothing changed",
         "saved": "Saved copy first, then your passkey",
@@ -12260,6 +12303,8 @@
         "dataLoss": "Asks again before losing any changes",
         "waiting": "Waiting for your passkey",
         "signs": "Passkey signs exactly one command",
+        "waitingClick": "Waiting for your approval",
+        "clicks": "One click approves the delete",
         "updated": "Live website runs the updated packages",
         "swapped": "The tested copy is now live",
         "deleted": "Copy deleted, live website unchanged",

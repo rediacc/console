@@ -3,7 +3,7 @@
   "title": "Try the updates on a copy of website",
   "family": "cow-clone",
   "fixture": "repo-fork",
-  "source": "repo fork --up: contract.json (repo fork); a fork runs its own Docker daemon on the same host, so it tests package, image and app updates, not the host kernel (fact check, safe-os-testing). Docs risk-free-upgrades.md. The updates are told in words: no rdc verb applies them. Cards v2 (2026-12-14): the card maps to strategies.ts S2 (in place with a snapshot), S3 (promote the tested copy, data loss certain) and a discard. The fork and the before-update snapshot run on their own (autonomy.ts readsGrandOnly; operator correction 2026-12-14). S3 asks its own data-loss card at the promote (fix-questions.ts dataLossQuestion; alignment study, safe-os-testing). repo up and repo promote change the live website and wait for the passkey (planned flow, CL13); repo delete is destructive and waits for the passkey. repo promote keeps the old data as a backup fork (contract.json). Cards fix (2026-12-14): the cards in plain words (a saved copy, switch, pause), each claim after the check it rests on, and the discard reads the live website's health after the delete.",
+  "source": "repo fork --up: contract.json (repo fork); a fork runs its own Docker daemon on the same host, so it tests package, image and app updates, not the host kernel (fact check, safe-os-testing). Docs risk-free-upgrades.md. The updates are told in words: no rdc verb applies them. Cards v2 (2026-12-14): the card maps to strategies.ts S2 (in place with a snapshot), S3 (promote the tested copy, data loss certain) and a discard. The fork and the before-update snapshot run on their own (autonomy.ts readsGrandOnly; operator correction 2026-12-14). S3 asks its own data-loss card at the promote (fix-questions.ts dataLossQuestion; alignment study, safe-os-testing). repo up and repo promote change the live website and wait for the passkey (planned flow, CL13); repo delete of the copy is destructive: on a fork it waits for one Approve click (GR8 approval table, operator 2026-12-18). repo promote keeps the old data as a backup fork (contract.json). Cards fix (2026-12-14): the cards in plain words (a saved copy, switch, pause), each claim after the check it rests on, and the discard reads the live website's health after the delete.",
   "intent": {
     "worry": "I want to try these updates before the live server",
     "result": "Saved copy kept, then live website updated after one passkey.",
@@ -20,7 +20,7 @@
     },
     {
       "role": "assistant",
-      "text": "A saved copy of website comes first. Restarting the live website on the updated packages needs your passkey.",
+      "text": "A saved copy, website:before-update, comes first. Restarting the live website on the updated packages needs your passkey.",
       "runs": [
         {
           "toolCallId": "c1",
@@ -81,7 +81,7 @@
           ]
         },
         {
-          "textChars": 37,
+          "textChars": 50,
           "calls": [
             {
               "toolCallId": "c3",
@@ -313,7 +313,7 @@
         },
         {
           "role": "assistant",
-          "text": "A saved copy of website comes first. Restarting the live website on the updated packages needs your passkey.",
+          "text": "A saved copy, website:before-update, comes first. Restarting the live website on the updated packages needs your passkey.",
           "runs": [
             {
               "toolCallId": "c3",
@@ -326,7 +326,7 @@
           ],
           "steps": [
             {
-              "textChars": 37,
+              "textChars": 50,
               "calls": [
                 {
                   "toolCallId": "c3",
@@ -537,13 +537,30 @@
         },
         {
           "role": "assistant",
-          "text": "Switching the live website to the copy changes a live repo, so it needs your passkey.",
+          "text": "A saved copy, website:before-switch, comes first. Switching the live website to the copy keeps the old data as a backup copy, so it needs your passkey.",
           "steps": [
             {
-              "textChars": 85,
+              "textChars": 50,
               "calls": [
                 {
                   "toolCallId": "c3",
+                  "toolName": "repo_fork",
+                  "input": {
+                    "ref": "website@par-1",
+                    "tag": "before-switch"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-os-c3",
+                  "output": "forked website@par-1 -> website:before-switch (saved copy)"
+                }
+              ]
+            },
+            {
+              "textChars": 101,
+              "calls": [
+                {
+                  "toolCallId": "c4",
                   "toolName": "repo_promote",
                   "input": {
                     "fork-ref": "website:patch-test@par-1"
@@ -564,6 +581,16 @@
               "commandLine": "rdc repo promote website:patch-test@par-1",
               "label": "Switch the live website to the tested copy"
             }
+          ],
+          "runs": [
+            {
+              "toolCallId": "c3",
+              "runId": "run-os-c3",
+              "pathKey": "repo fork",
+              "commandLine": "rdc repo fork website@par-1 --tag before-switch",
+              "ok": true,
+              "summary": "forked website@par-1 -> website:before-switch (saved copy)"
+            }
           ]
         },
         {
@@ -571,8 +598,8 @@
           "text": "The live website now runs the tested copy. Changes made after 09:40 stay only in the kept old copy.",
           "runs": [
             {
-              "toolCallId": "c3",
-              "runId": "run-os-c3",
+              "toolCallId": "c4",
+              "runId": "run-os-c5",
               "pathKey": "repo promote",
               "commandLine": "rdc repo promote website:patch-test@par-1",
               "ok": true,
@@ -583,14 +610,14 @@
             {
               "calls": [
                 {
-                  "toolCallId": "c3",
+                  "toolCallId": "c4",
                   "toolName": "repo_promote",
                   "input": {
                     "fork-ref": "website:patch-test@par-1"
                   },
                   "outcome": "ok",
                   "exitCode": 0,
-                  "handle": "run-os-c3",
+                  "handle": "run-os-c5",
                   "output": "website:patch-test promoted to website@par-1; old data kept as a backup fork"
                 }
               ]
@@ -603,7 +630,7 @@
       ]
     },
     "discard": {
-      "result": "Copy deleted after one passkey. The live website was not changed.",
+      "result": "Copy deleted after one approval. The live website was not changed.",
       "family": "destructive",
       "fixture": "frames",
       "messages": [
@@ -642,10 +669,10 @@
         },
         {
           "role": "assistant",
-          "text": "Deleting website:patch-test keeps no copy, so it needs your passkey.",
+          "text": "Deleting website:patch-test keeps no copy, so it needs your approval.",
           "steps": [
             {
-              "textChars": 68,
+              "textChars": 69,
               "calls": [
                 {
                   "toolCallId": "c3",
@@ -654,7 +681,7 @@
                     "ref": "website:patch-test@par-1"
                   },
                   "outcome": "held",
-                  "reason": "Waiting for your passkey"
+                  "reason": "Waiting for your approval"
                 }
               ]
             }

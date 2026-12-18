@@ -26,6 +26,7 @@ import {
   chatForkProblems,
   chatHoldProblems,
   chatReadFirstProblems,
+  chatRecoveryProblems,
   NOTHING_LOST,
 } from './hold-rules';
 
@@ -368,7 +369,7 @@ describe('sample chats with a question card', () => {
   it('offers the commands each strategy runs', () => {
     const chat = carded.find((c) => c.id === 'fix-a-cve');
     const paths = (id: string) => pathsOf(chat, id);
-    // S1: the rehearsal fork, its start after a click, its checks; the snapshot; production after the passkey.
+    // S1: the rehearsal fork, its start (no prompt on a fork), its checks; the snapshot; production after the passkey.
     expect(paths('rehearse')).toEqual([
       'repo fork',
       'repo up',
@@ -387,11 +388,13 @@ describe('sample chats with a question card', () => {
       'repo up',
       'repo health',
       'advisory check',
+      'repo fork',
       'repo promote',
       'advisory check',
     ]);
-    // S3a: the plan's passkey on the freeze, then the final fork, its checks, the promote and the thaw.
+    // S3a: the saved copy, the passkey on the freeze, then the final fork, its checks, the promote and the thaw.
     expect(paths('pause-and-promote')).toEqual([
+      'repo fork',
       'repo freeze',
       'repo fork',
       'repo up',
@@ -424,23 +427,23 @@ describe('sample chats with a question card', () => {
     }
   });
 
-  it('honours the approval scope answered: one approval per step, or one passkey for the whole plan', () => {
+  it('honours the approval scope answered: a pre-approval never skips a passkey tap on the live repo', () => {
     const chat = carded.find((c) => c.id === 'fix-a-cve');
     const held = (m: AiMessageBody) => callsOf(m).filter((c) => c.outcome === 'held').length;
     for (const [id, branch] of branchesOf(chat as SampleChat)) {
       const answer = branch.messages.find((m) => m.questionAnswer?.toolCallId === 'q2');
       if (!answer) continue;
-      const scope = answer.questionAnswer?.answers[0]?.selected[0];
       const holds = branch.messages.reduce((sum, m) => sum + held(m), 0);
+      // Only a change to the live shop asks (a fork's start runs on its own), under either scope answered.
       const changes = branch.messages
         .flatMap((m) => m.runs ?? [])
-        .filter((r) => ['repo up', 'repo promote', 'repo freeze', 'repo thaw'].includes(r.pathKey));
-      // "This step only": every change was held on its own. "The whole plan": one passkey, then the plan runs.
-      if (scope === 'This step only') expect(holds, id).toBe(changes.length);
-      else {
-        expect(scope, id).toBe('The whole plan on shop');
-        expect(holds, id).toBe(1);
-      }
+        .filter(
+          (r) =>
+            r.pathKey === 'repo promote' ||
+            (['repo up', 'repo freeze', 'repo thaw'].includes(r.pathKey) &&
+              !r.commandLine.includes(':'))
+        );
+      expect(holds, id).toBe(changes.length);
     }
   });
 
@@ -462,9 +465,12 @@ describe('sample chats with a question card', () => {
   describe.each(sampleChats.map((c) => [c.id, c] as const))(
     '%s under the hold rules',
     (id, chat) => {
-      const fix = id === 'fix-a-cve';
-      it('holds a live change for the passkey and a fork change for a click, never a safe step', () => {
-        expect(chatHoldProblems(chat, fix)).toEqual([]);
+      it('holds a live change for the passkey and a fork delete for a click, never other fork work or a safe step', () => {
+        expect(chatHoldProblems(chat)).toEqual([]);
+      });
+
+      it('takes a recovery point, and names it, before the first passkey on the live repo', () => {
+        expect(chatRecoveryProblems(chat)).toEqual([]);
       });
 
       it('never says "Nothing is lost"', () => {
