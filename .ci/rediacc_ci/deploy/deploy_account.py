@@ -420,15 +420,20 @@ def deploy_argv(config: str, build: str = "") -> list[str]:
 
 
 def build_commit(source_dir: pathlib.Path) -> str:
-    """The full commit `source_dir` (the account worker tree the build runs in) stands at, or "" when it cannot be read."""
+    """The full commit `source_dir` (the account worker tree the build runs in) stands at, or "" when it cannot be read or `source_dir` is not the top of its own checkout (an uninitialized submodule directory sits inside the monorepo, whose HEAD is not the tree's build)."""
     done = subprocess.run(
-        ["git", "-C", str(source_dir), "rev-parse", "HEAD"],
+        ["git", "-C", str(source_dir), "rev-parse", "--show-toplevel", "HEAD"],
         capture_output=True,
         text=True,
         check=False,
     )
-    sha = done.stdout.strip()
-    return sha if done.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", sha) else ""
+    lines = done.stdout.split()
+    if done.returncode != 0 or len(lines) != 2:
+        return ""
+    top, sha = lines
+    if pathlib.Path(top).resolve() != pathlib.Path(source_dir).resolve():
+        return ""
+    return sha if re.fullmatch(r"[0-9a-f]{40}", sha) else ""
 
 
 def _has_credentials(env: typing.Mapping[str, str]) -> bool:

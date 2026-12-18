@@ -52,7 +52,7 @@ _SPEC.loader.exec_module(_PATHS)
 TIMEOUT_S = 240
 # `/unblock` expands this script's output inside a command expansion that gives up after 120 s (the 2026-12-09 run printed no table at all), so every listing the run waits on is bounded: `worktree leases` (102 s measured with 100+ leases, run beside the other sections) stops here and its table says so instead of taking the whole run with it.
 LEASES_TIMEOUT_S = 90
-# The lease listing is cached for a few minutes: it takes 60 to 100 s with 100+ leases, and a second run inside the window (a re-run after an edit, `--mark-run` right after the gather) answers at once. A listing that failed or was cut is never cached, and a cut one is never served from an older cache: the tables say they are cut instead.
+# The lease listing is cached for a few minutes: it takes about 100 s with 100+ leases (102 s measured), which the 90 s limit cuts and never caches, so the cache serves a listing that finished under the limit; a second run inside the window (a re-run after an edit, `--mark-run` right after the gather) answers at once. A listing that failed or was cut is never cached, and a cut one is never served from an older cache: the tables say they are cut instead.
 LEASES_CACHE = ROOT / ".ci" / "cache" / "unblock-leases.json"
 LEASES_CACHE_TTL_S = 300
 LEASES_STATE = {"source": "read now"}
@@ -1873,7 +1873,7 @@ def slice_land_queue_events(
 
 
 def slice_lease_history(sink: Sink, path: pathlib.Path, now: datetime.datetime) -> None:
-    """From the land queue's event log only: each lease with no `landed` event after its last enqueue (first enqueue, enqueue, deferred and landed counts, last landed time, last deferral reason), then the queue entries enqueued and never started with their age and the batch starts since."""
+    """From the land queue's event log only: each lease with no `landed` event after its last enqueue (first enqueue, enqueue, same-head, deferred and landed counts, last landed time, last deferral reason), then the queue entries enqueued and never started with their age and the batch starts since, and above the table the count of enqueues at the same lease head as the lease's previous enqueue beside the count of enqueues that record no head."""
     try:
         rows, _bad = _read_jsonl(sink, path)
     except OSError as exc:
@@ -2125,12 +2125,12 @@ def slice_receipts(sink: Sink, trees, now: datetime.datetime) -> None:
 
 
 def _run_head(rows: list[dict], mtime: float, receipt: tuple[float, str] | None) -> str:
-    """The 12-character tree head a ci:quick run started on: the `head` its run-start (or run-end) event names, else the head of the tree's latest receipt when that receipt was finished within RECEIPT_MATCH_S of the stream's last write (the receipt does not name its run), else `?`."""
+    """The 12-character tree head a ci:quick run started on: the `head` its run-start (or run-end) event names, else the head of the tree's latest receipt when that receipt was finished within RECEIPT_MATCH_S of the stream's last write (the receipt does not name its run, so that head is inferred and carries a trailing `~`), else `?`."""
     for e in rows:
         if e.get("ev") in ("run-start", "run-end") and isinstance(e.get("head"), str) and e["head"]:
             return e["head"][:12]
     if receipt and abs(receipt[0] - mtime) <= RECEIPT_MATCH_S:
-        return receipt[1][:12]
+        return receipt[1][:12] + "~"
     return "?"
 
 
@@ -2156,7 +2156,7 @@ def slice_ci_quick_runs(sink: Sink, trees, now: datetime.datetime, newest: int =
         try:
             runs = sorted(folder.glob("*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True)
         except OSError as exc:
-            sink.out("| %s | does not read: %s | | | | | |" % (tree, cell(str(exc), 60)))
+            sink.out("| %s | does not read: %s | | | | | | |" % (tree, cell(str(exc), 60)))
             continue
         for p in runs[:newest]:
             sink.check()

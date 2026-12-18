@@ -1904,3 +1904,50 @@ def test_effort_outcomes_reads_the_main_checkouts_ledgers_not_a_lease_copy(tmp_p
     s = _sink()
     spec(s)
     assert "| kmain | 1 | 1 |" in "\n".join(s.lines)
+
+
+def test_effort_proposals_are_read_from_the_main_checkout_not_a_lease_copy(tmp_path) -> None:
+    ledgers = tmp_path / "agent" / "ledgers"
+    ledgers.mkdir(parents=True)
+    _jsonl(
+        ledgers / "effort-outcomes.jsonl",
+        [_outcome("kmain", "2026-12-09T10:00:00Z", "work", "low")],
+    )
+    _jsonl(
+        ledgers / "effort-proposals.jsonl",
+        [{"at": "2026-12-08T00:00:00Z", "kind": "applied", "key": "kmain", "direction": "promote"}],
+    )
+    spec = {n: f for n, f, _lim in BT.slice_specs(tmp_path, SLICE_NOW)}["effort-outcomes"]
+    s = _sink()
+    spec(s)
+    assert "applied 2026-12-08T00:00:00Z" in "\n".join(s.lines), s.lines
+
+
+def test_ci_quick_runs_error_row_has_one_cell_per_header_column(tmp_path, monkeypatch) -> None:
+    def boom(*_args):
+        raise OSError("denied")
+
+    monkeypatch.setattr(pathlib.Path, "glob", boom)
+    s = _sink()
+    BT.slice_ci_quick_runs(s, [tmp_path], SLICE_NOW)
+    header = next(line for line in s.lines if line.startswith("| Tree |"))
+    row = next(line for line in s.lines if "does not read" in line)
+    assert row.count("|") == header.count("|"), s.lines
+
+
+def test_ci_quick_runs_mark_a_head_taken_from_a_receipt_as_inferred(tmp_path) -> None:
+    events = tmp_path / ".ci" / "cache" / "ci-quick-events"
+    events.mkdir(parents=True)
+    run = _jsonl(events / "20261209-130000-2.jsonl", [{"ev": "run-end", "run": "r2", "exit": 0}])
+    receipt = tmp_path / BT.RECEIPT_REL
+    receipt.parent.mkdir(parents=True, exist_ok=True)
+    receipt.write_text(
+        json.dumps({"finishedAt": "2026-12-09T13:00:00Z", "head": "fedcba9876543210"}),
+        encoding="utf-8",
+    )
+    stamp = BT._iso("2026-12-09T13:00:00Z").timestamp()
+    os.utime(run, (stamp, stamp))
+    s = _sink()
+    BT.slice_ci_quick_runs(s, [tmp_path], SLICE_NOW)
+    text = "\n".join(s.lines)
+    assert "| 20261209-130000-2 | fedcba987654~ |" in text, text

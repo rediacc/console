@@ -171,3 +171,43 @@ def test_build_commit_reads_the_head_of_a_git_tree_and_nothing_elsewhere(tmp_pat
     assert port.build_commit(repo) == head.stdout.strip()
     assert port.deploy_argv("c.toml", "d" * 40)[-2:] == ["--message", "build:" + "d" * 40]
     assert "--message" not in port.deploy_argv("c.toml")
+
+
+def test_build_commit_refuses_a_directory_inside_another_git_tree(tmp_path) -> None:
+    outer = tmp_path / "outer"
+    inner = outer / "private" / "account"
+    inner.mkdir(parents=True)
+    git = ["git", "-C", str(outer), "-c", "user.name=t", "-c", "user.email=t@example.com"]
+    for argv in (["init", "-q"], ["commit", "-q", "--allow-empty", "-m", "x"]):
+        subprocess.run([*git, *argv], check=True, capture_output=True)
+    # control: the outer tree itself still reads.
+    assert port.build_commit(outer) != ""
+    assert port.build_commit(inner) == ""
+
+
+def test_a_dry_run_company_deploy_does_not_need_a_readable_build_commit(
+    world, monkeypatch, capsys
+) -> None:
+    _events, company = world
+    company(bench=True)
+    _env(monkeypatch, creds=True)
+    monkeypatch.setattr(port, "_has_credentials", lambda _env: True)
+    monkeypatch.setattr(port, "build_commit", lambda _dir: "")
+    assert port.main([*ARGV, "--dry-run"]) == 0
+    assert "cannot be read" not in capsys.readouterr().err
+    # control: the same unreadable commit on a real deploy is refused.
+    assert port.main(ARGV) == 1
+
+
+def test_a_stub_company_deploy_does_not_need_a_readable_build_commit(
+    world, monkeypatch, capsys
+) -> None:
+    _events, company = world
+    company(bench=True)
+    _env(monkeypatch, creds=True)
+    monkeypatch.setattr(port, "build_commit", lambda _dir: "")
+    port.main([*ARGV, "--stub", "--dry-run"])
+    assert "cannot be read" not in capsys.readouterr().err
+    # control: the refusal does reach stderr, so the absence above means something.
+    assert port.main(ARGV) == 1
+    assert "cannot be read" in capsys.readouterr().err
