@@ -3963,3 +3963,25 @@ def test_an_unreadable_gate_registry_is_named_not_treated_as_empty(tmp_path):
     assert new is None
     assert "the tip run could not start" in why
     assert "gates.lock.json" in why
+
+
+def test_tip_step_admits_a_tsconfig_tracked_by_a_submodule_checkout(tmp_path):
+    """The typecheck arm asks the repository that owns the file: a nested repo's tsconfig, absent from the outer index, is admitted; an untracked one and a missing directory stay refused."""
+    root = tmp_path
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+    inner = root / "private" / "account"
+    inner.mkdir(parents=True)
+    subprocess.run(["git", "init", "-q"], cwd=inner, check=True)
+    (inner / "tsconfig.json").write_text("{}")
+    (inner / "tsconfig.untracked.json").write_text("{}")
+    subprocess.run(["git", "add", "tsconfig.json"], cwd=inner, check=True)
+    assert lq.tip_step_argv(root, "typecheck private/account/tsconfig.json") == [
+        "npx",
+        "tsc",
+        "--noEmit",
+        "--project",
+        "private/account/tsconfig.json",
+    ]
+    assert lq.tip_step_argv(root, "typecheck private/account/tsconfig.untracked.json") is None
+    assert lq.tip_step_argv(root, "typecheck private/missing/tsconfig.json") is None
+    assert lq.tip_step_argv(root, "typecheck private/../tsconfig.json") is None

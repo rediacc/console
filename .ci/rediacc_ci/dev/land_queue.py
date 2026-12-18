@@ -1373,7 +1373,7 @@ def registered_gate_runs(root):
 
 
 def tip_step_argv(root, label):
-    """The argv that reruns the red step `label` on the tip, or None. The label is text a lease's own floor printed, so it is never shell: a `gate` label runs only when its command is one the TIP's registry lists, and a `typecheck` label only when it names a tracked tsconfig file of the tip (review 0578a574.1)."""
+    """The argv that reruns the red step `label` on the tip, or None. The label is text a lease's own floor printed, so it is never shell: a `gate` label runs only when its command is one the TIP's registry lists, and a `typecheck` label only when it names a tsconfig file tracked by the repository that owns it, the console or a submodule (review 0578a574.1)."""
     if label.startswith("gate "):
         command = label[len("gate ") :]
         return ["bash", "-c", command] if command in registered_gate_runs(root) else None
@@ -1385,9 +1385,13 @@ def tip_step_argv(root, label):
             or ".." in config
         ):
             return None
+        # Asked in the config's own directory with its basename, so git resolves the repository that owns the file: a submodule's tsconfig is tracked by the submodule, not by the console.
+        folder = (pathlib.Path(root) / config).parent
+        if not folder.is_dir():
+            return None
         tracked = git_bounded.run(
-            ["git", "ls-files", "--error-unmatch", "--", config],
-            cwd=str(root),
+            ["git", "ls-files", "--error-unmatch", "--", pathlib.PurePath(config).name],
+            cwd=str(folder),
             capture_output=True,
             text=True,
             errors="replace",
