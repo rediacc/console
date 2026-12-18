@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-18T10:13:28.290Z",
+  "generatedAt": "2026-12-18T12:46:28.786Z",
   "legs": [
     {
       "index": 1,
@@ -355,6 +355,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_master.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_named_reads_stack.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_planconc_narrow.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_plandeps_live_targets.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_planfile_owner.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_promote.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_prscope.py",
@@ -938,6 +939,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_checks_context_marker.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_cite_extensions.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_claimcheck_format.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_cli_plan_boxes_items.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_cli_project_root.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_core_blocking.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_data_hotpath.py",
