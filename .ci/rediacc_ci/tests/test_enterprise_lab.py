@@ -734,6 +734,12 @@ def test_an_export_or_remove_failure_names_the_company_by_its_id(monkeypatch, ca
     assert err.count("no company named c00000000000000aa") == 2
 
 
+@pytest.fixture(autouse=True)
+def _named_bao_path(monkeypatch):
+    """A destructive verb needs the variable (review fb238a4d.2); tests that probe the unset case clear it themselves."""
+    monkeypatch.setenv(lab.BAO_PATH_ENV, "proof-store")
+
+
 def test_export_and_remove_open_the_store_of_the_proof_bao_path(monkeypatch):
     """Region-loss 2026-11-14: export refused with '--bao-path names the admin bws project this verb reads' because the lab built its context with no project."""
     monkeypatch.setenv(lab.BAO_PATH_ENV, "proj-1")
@@ -745,13 +751,32 @@ def test_export_and_remove_open_the_store_of_the_proof_bao_path(monkeypatch):
     assert [ctx.bao_path for _v, ctx, _n, _kw in fake.calls] == ["proj-1", "proj-1"]
 
 
-def test_export_context_defaults_to_the_enterprise_path_when_the_env_is_unset(monkeypatch):
-    """Without the variable the context binds `enterprise`, the one path company secrets live under, never an unbound store that refuses naming `--bao-path`."""
+def test_export_and_remove_with_delete_data_refuse_when_the_bao_path_is_unset(monkeypatch, capsys):
+    """Review fb238a4d.2: a destructive verb never falls back to the shared `enterprise` store; a blank value counts as unset."""
+    for value in (None, "", "   "):
+        if value is None:
+            monkeypatch.delenv(lab.BAO_PATH_ENV, raising=False)
+        else:
+            monkeypatch.setenv(lab.BAO_PATH_ENV, value)
+        fake = FakeLifecycle()
+        built, _adder = _with_lifecycle(monkeypatch, fake)
+        cid = built.ensure_company("proof-remove", "eu")
+        assert built.export(cid) == 1
+        assert built.remove(cid, delete_data=True, github_actions=False) == 1
+        assert fake.calls == []
+        err = capsys.readouterr().err
+        assert lab.BAO_PATH_ENV in err
+        assert "export" in err
+        assert "remove --delete-data" in err
+
+
+def test_remove_without_delete_data_still_defaults_to_the_enterprise_path(monkeypatch):
+    """Control: the read-only use keeps the fallback to the shared store."""
     monkeypatch.delenv(lab.BAO_PATH_ENV, raising=False)
     fake = FakeLifecycle()
     built, _adder = _with_lifecycle(monkeypatch, fake)
     cid = built.ensure_company("proof-remove", "eu")
-    assert built.export(cid) == 0
+    assert built.remove(cid, delete_data=False, github_actions=False) == 0
     assert fake.calls[0][1].bao_path == lab.DEFAULT_BAO_PATH == "enterprise"
 
 
@@ -2039,6 +2064,9 @@ def test_http_call_with_no_answer_is_a_lab_error_naming_the_path_not_the_host(mo
 def test_the_proof_bao_path_defaults_to_enterprise_and_the_variable_wins():
     assert lab.bao_path({}) == "enterprise"
     assert lab.bao_path({lab.BAO_PATH_ENV: ""}) == "enterprise"
+    # Review fb238a4d.1: a blank value is no path, and a padded one is trimmed.
+    assert lab.bao_path({lab.BAO_PATH_ENV: " "}) == "enterprise"
+    assert lab.bao_path({lab.BAO_PATH_ENV: " enterprise/c1 "}) == "enterprise/c1"
     assert lab.bao_path({lab.BAO_PATH_ENV: "enterprise/c1"}) == "enterprise/c1"
 
 

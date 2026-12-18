@@ -468,6 +468,9 @@ class LiveLab:
     def export(self, company: str, *, accept_missing: Sequence[str] = ()) -> int:
         lifecycle = self._lifecycle()
         name = str(self._row(company)["name"])
+        if bao_path_unset():
+            print(DESTRUCTIVE_BAO_REFUSAL % "export", file=sys.stderr)
+            return 1
         extra = {"accept_missing_buckets": tuple(accept_missing)} if accept_missing else {}
         try:
             lifecycle.export(self._context(lifecycle), name, **extra)
@@ -482,6 +485,9 @@ class LiveLab:
         """Remove `company` through the lifecycle. A `proof-*` company's lookup domain is named (`proof.proof_lookup_domain`, the domain every lab add writes), as `--lookup-domain` names it on the CLI: the control row does not hold it, and a listed company's remove refuses to drop an entry it cannot name. Any other company gets none."""
         lifecycle = self._lifecycle()
         name = str(self._row(company)["name"])
+        if delete_data and bao_path_unset():
+            print(DESTRUCTIVE_BAO_REFUSAL % "remove --delete-data", file=sys.stderr)
+            return 1
         domains = (
             (proof.proof_lookup_domain(name),) if name.startswith(PROOF_COMPANY_PREFIX) else ()
         )
@@ -1173,10 +1179,24 @@ BAO_PATH_ENV = "ENTERPRISE_PROOF_BAO_PATH"
 DEFAULT_BAO_PATH = "enterprise"
 
 
+# A verb that writes an export or deletes a company's data never falls back to the shared `enterprise` store: a run that forgot the variable would act on the wrong store.
+DESTRUCTIVE_BAO_REFUSAL = (
+    "enterprise %s: refused, "
+    + BAO_PATH_ENV
+    + " is not set; name the OpenBao path the company's secrets live under (the read-only steps fall back to `enterprise`, this one does not)"
+)
+
+
 def bao_path(environ: Mapping[str, str] | None = None) -> str:
     """The OpenBao path the proof lab's steps read and write: `ENTERPRISE_PROOF_BAO_PATH`, else `enterprise`, so a run needs no variable for the one path company secrets live under."""
     source = os.environ if environ is None else environ
-    return source.get(BAO_PATH_ENV) or DEFAULT_BAO_PATH
+    return (source.get(BAO_PATH_ENV) or "").strip() or DEFAULT_BAO_PATH
+
+
+def bao_path_unset(environ: Mapping[str, str] | None = None) -> bool:
+    """Whether `ENTERPRISE_PROOF_BAO_PATH` names no path (unset, empty or blank), so `bao_path` would fall back to the shared store."""
+    source = os.environ if environ is None else environ
+    return not (source.get(BAO_PATH_ENV) or "").strip()
 
 
 API_KEY_ENTRY = "ACCOUNT_SERVER_API_KEY"
