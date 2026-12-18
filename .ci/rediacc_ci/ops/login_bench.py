@@ -25,6 +25,8 @@ THE STEPS, in order:
   5c. When the config's `remote.apiUrl` names another origin (for instance the retired `https://bench.rediacc.cloud`, which no longer answers), run `vault disable --local -y` before step 5 and add `--force` to it: the store's copy replaces the local file (kept as `.bak`), never the reverse.
   6. Print `./rdc.sh --config eu-bench vault status`.
 
+CONCURRENT RUNS. Steps 2-6 run under an exclusive per-region file lock (`<cache>/rediacc/login-bench-<region>.lock`, `flock`), so agents running the login at once wait for each other instead of colliding on the shared root login. Once the lock is held, a config whose token already answers `rdc auth status` is reused: the login exits 0 with one line (`--force` logs in anyway). The lock file also records the TOTP window of the last code this host submitted; a run never submits a second code from the same 30 s window and waits for the next one.
+
 ALL REGIONS (operator ruling 2026-11-29: the operator is the only admin and user of the bench, so a new IP is registered for all three at once). `--all-regions` runs the login of eu, us and asia in turn, each as its own child (so each enters its own `bench-login-<region>` profile), continues past a failed region, and exits 1 naming every failed region. It takes no other argument. A single-region login also compares this machine's public IP (`bench_access.detect_public_ips`) with the one recorded by the last successful run in `.ci/cache/bench-login/ip.json` (untracked build state, one file per tree, addresses only, never a secret); when they differ, it logs in the other two regions as well, and records the new address only when every one of them succeeded, so a failed rerun repeats the fan-out. With no record there is nothing to compare, so no fan-out, and a single-region login does not seed the record (it would claim every region is bound to an address only one was logged in under); only `--all-regions` does. The children run with `BENCH_LOGIN_NO_FANOUT=1`, which skips this comparison, so the fan-out never recurses.
 
 WHOSE STEP IT IS. Running this is an agent's own step, never an operator one: when an eu-bench command answers that its login is "tied to another network address", that the IP address changed, or "Not logged in", the remedy is `npm run login:bench` and a rerun, not a request for an authenticator code. `rediacc_ci.ops.live_proof` does that itself (`login_needed`, `targets_config`, `REMEDY_ARGV`). A changed IP alone needs no login at all: `./rdc.sh` exports `REDIACC_IP_REBIND_CODE_COMMAND` for a bench config, so the CLI moves the token with the code `rediacc_ci.ops.rebind_code` derives from this bench's seed and the command continues.
@@ -34,7 +36,9 @@ SECRETS. Every value travels by name in a child's environment: never on argv, ne
 
 from __future__ import annotations
 
+import contextlib
 import dataclasses
+import fcntl
 import http.client
 import json
 import os
@@ -42,7 +46,7 @@ import re
 import subprocess
 import sys
 import time
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Protocol
 from urllib.parse import urlsplit
@@ -119,6 +123,7 @@ D1_PROFILE_ROLE = "deploy"
 
 
 ALL_REGIONS_FLAG = "--all-regions"
+FORCE_FLAG = "--force"
 NO_FANOUT_ENV = "BENCH_LOGIN_NO_FANOUT"
 IP_STATE_PARTS = (".ci", "cache", "bench-login", "ip.json")
 REMEDY_ALL = "npm run login:bench -- --all-regions"
@@ -126,7 +131,7 @@ REMEDY_ALL = "npm run login:bench -- --all-regions"
 
 def usage() -> str:
     return (
-        "usage: login_bench [--region %s] [--server URL] [--config NAME] | --all-regions"
+        "usage: login_bench [--region %s] [--server URL] [--config NAME] [--force] | --all-regions"
         % "|".join(REGIONS)
     )
 
@@ -272,6 +277,8 @@ def parse_target(argv: Sequence[str]) -> Target:
     rest = list(argv)
     while rest:
         arg = rest.pop(0)
+        if arg == FORCE_FLAG:
+            continue
         if arg in ("--server", "--config", "--region") and rest:
             value = rest.pop(0)
         elif arg.startswith(("--server=", "--config=", "--region=")):
@@ -798,6 +805,89 @@ def accept_terms(account: Poster) -> None:
         )
 
 
+def lock_dir() -> str:
+    """The user cache directory holding the per-region login locks."""
+    base = os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache")
+    return os.path.join(base, "rediacc")
+
+
+def window_of(at: float) -> int:
+    return int(at // totp.STEP)
+
+
+class LoginLock:
+    """The held per-region lock file: it also records the TOTP window of the last code this host submitted, so two runs never send the same 30 s code (the account refuses a replay)."""
+
+    def __init__(self, fd: int):
+        self.fd = fd
+        self.waited = False
+        self.last_window = self._read()
+
+    def _read(self) -> int | None:
+        os.lseek(self.fd, 0, os.SEEK_SET)
+        try:
+            value = json.loads(os.read(self.fd, 4096).decode("utf-8") or "{}")["last_window"]
+        except (ValueError, KeyError, TypeError):
+            return None
+        return value if isinstance(value, int) else None
+
+    def record(self, window: int) -> None:
+        if self.last_window is not None and window <= self.last_window:
+            return
+        self.last_window = window
+        os.lseek(self.fd, 0, os.SEEK_SET)
+        os.ftruncate(self.fd, 0)
+        os.write(self.fd, json.dumps({"last_window": window}).encode("utf-8"))
+
+
+@contextlib.contextmanager
+def region_lock(region: str) -> Iterator[LoginLock]:
+    """Hold the exclusive lock of REGION's bench login for the whole run; a second run waits here instead of colliding on the shared root login."""
+    directory = lock_dir()
+    os.makedirs(directory, exist_ok=True)
+    fd = os.open(
+        os.path.join(directory, "login-bench-%s.lock" % region), os.O_RDWR | os.O_CREAT, 0o600
+    )
+    try:
+        waited = False
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            waited = True
+            log.info("another %s bench login is running on this host: waiting for it" % region)
+            fcntl.flock(fd, fcntl.LOCK_EX)
+        held = LoginLock(fd)
+        held.waited = waited
+        yield held
+    finally:
+        os.close(fd)  # closing the descriptor releases the flock
+
+
+def unspent_code(
+    seed: str, held: LoginLock, now: Callable[[], float], sleep: Callable[[float], None]
+) -> tuple[str, int]:
+    """(code, window): the current code, from the next window when the current one is nearly closed or this host already submitted a code in it."""
+    at = now()
+    left = totp.STEP - (at % totp.STEP)
+    if left < MIN_WINDOW_LEFT or held.last_window == window_of(at):
+        sleep(left + 0.5)
+        at += left + 0.5
+    return totp.code(seed, at=at), window_of(at)
+
+
+def token_reusable(
+    config: str,
+    env: Mapping[str, str],
+    capture: Capture,
+    config_exists: Callable[[str, Mapping[str, str]], bool],
+) -> bool:
+    """True when CONFIG exists and `rdc auth status` answers 0: the stored login is still usable."""
+    if not config_exists(config, env):
+        return False
+    rc, _ = capture(_rdc(config, "auth", "status"), base_env(env))
+    return rc == 0
+
+
 def login(
     argv: Sequence[str],
     env: Mapping[str, str],
@@ -809,8 +899,30 @@ def login(
     config_exists: Callable[[str, Mapping[str, str]], bool] = config_file_exists,
     linked_url: Callable[[str, Mapping[str, str]], str | None] = linked_api_url,
 ) -> None:
-    """Steps 2-6 of the module docstring, with the profile already bound. Raises LoginError."""
+    """Steps 2-6 of the module docstring, with the profile already bound, under the region's exclusive lock; skipped when the config's token already answers `auth status` (unless `--force`). Raises LoginError."""
     target = parse_target(argv)
+    with region_lock(target.region) as held:
+        if FORCE_FLAG not in argv and token_reusable(target.config, env, capture, config_exists):
+            log.info(
+                "%s already answers `auth status`: its token is reused and the login is skipped (--force logs in anyway)"
+                % target.config
+            )
+            return
+        _login_locked(target, env, run, now, sleep, capture, api, config_exists, linked_url, held)
+
+
+def _login_locked(
+    target: Target,
+    env: Mapping[str, str],
+    run: Runner,
+    now: Callable[[], float],
+    sleep: Callable[[float], None],
+    capture: Capture,
+    api: Poster | None,
+    config_exists: Callable[[str, Mapping[str, str]], bool],
+    linked_url: Callable[[str, Mapping[str, str]], str | None],
+    held: LoginLock,
+) -> None:
     server, config = target.server, target.config
     values = read_values(env, target.region)
     enroll = read_enroll_values(env, target.region)
@@ -841,9 +953,11 @@ def login(
             "POST /auth/login reported two-factor but named no challengeToken; not re-enrolling an account that has TOTP on"
         )
     if answer.get("requiresTwoFactor"):
-        spent = fresh_code(seed, now, sleep)
+        spent, used = unspent_code(seed, held, now, sleep)
         status, _ = account.post("2fa/verify", {"challengeToken": challenge, "code": spent})
-        if status != 200:
+        if status == 200:
+            held.record(used)
+        else:
             # The account refuses a code it already spent (replay protection), so a run inside the window of an earlier run is refused with a good seed. The challenge survives a refused verify (it only counts an attempt), so wait for the next window and retry once.
             refused = status
             if _is_fault(refused):
@@ -857,6 +971,8 @@ def login(
             sleep(left + 0.5)
             spent = totp.code(seed, at=asked + left + 0.5)
             status, _ = account.post("2fa/verify", {"challengeToken": challenge, "code": spent})
+            if status == 200:
+                held.record(window_of(asked + left + 0.5))
         if status != 200:
             if _is_fault(status):
                 raise LoginError(_fault_message(status))
@@ -902,6 +1018,7 @@ def login(
         _rdc(config, "auth", "login", "--server", server),
         login_env,
     )
+    held.record(window_of(now()))
 
     enable_env = dict(clean)
     enable_env[CLI_LANG_ENV] = CLI_LANG

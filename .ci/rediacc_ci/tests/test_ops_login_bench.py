@@ -1,7 +1,11 @@
 """rediacc_ci.ops.login_bench with a fake runner: bench-only refusals, placeholder refusals, and no secret on any child's argv."""
 
 import base64
+import fcntl
 import json
+import os
+import threading
+import time
 from typing import ClassVar
 
 import pytest
@@ -15,6 +19,7 @@ from rediacc_ci.well_known import (
     SITE_ORIGIN,
 )
 
+REAL_TOKEN_REUSABLE = login_bench.token_reusable
 SEED = base64.b32encode(b"bench-seed-0123456789").decode().rstrip("=")
 VALUES = {
     login_bench.EMAIL_ENV: "operator@example.invalid",
@@ -62,6 +67,13 @@ def _no_ip_detection(tmp_path, monkeypatch):
     monkeypatch.setattr(
         login_bench, "ip_state_path", lambda: str(tmp_path / "ip-state" / "ip.json")
     )
+
+
+@pytest.fixture(autouse=True)
+def _login_lock_in_tmp(tmp_path, monkeypatch):
+    """The per-region lock lives in a temp cache, and no stored token is reusable unless a test says so."""
+    monkeypatch.setattr(login_bench, "lock_dir", lambda: str(tmp_path / "lock-cache"))
+    monkeypatch.setattr(login_bench, "token_reusable", lambda *_a, **_k: False)
 
 
 def _env(**overrides):
@@ -1625,3 +1637,86 @@ def test_a_403_refusal_claims_no_more_than_the_missing_block_marker():
     assert "no Cloudflare block marker" in text
     assert "from the account API itself" not in text
     assert "not the bench allowlist" in text
+
+
+def _lock_path(tmp_path, region="eu"):
+    return str(tmp_path / "lock-cache" / ("login-bench-%s.lock" % region))
+
+
+def test_a_reusable_token_skips_the_login_and_force_keeps_the_old_behaviour(monkeypatch):
+    monkeypatch.setattr(login_bench, "token_reusable", lambda *_a, **_k: True)
+    runner, api = FakeRunner(), FakeApi()
+    _login(runner, api=api)
+    assert runner.calls == []
+    assert api.calls == []
+    forced = FakeRunner()
+    _login(forced, argv=["--force"], api=FakeApi())
+    assert forced.calls
+
+
+def test_token_reusable_asks_auth_status_and_needs_an_existing_config():
+    asked = []
+
+    def capture(argv, _env):
+        asked.append(list(argv))
+        return 0, ""
+
+    assert not REAL_TOKEN_REUSABLE("eu-bench", _env(), capture, lambda _c, _e: False)
+    assert asked == []
+    assert REAL_TOKEN_REUSABLE("eu-bench", _env(), capture, lambda _c, _e: True)
+    assert asked[0][-2:] == ["auth", "status"]
+    assert not REAL_TOKEN_REUSABLE("eu-bench", _env(), lambda *_a: (1, ""), lambda *_a: True)
+
+
+def test_a_second_run_waits_for_the_lock_and_rechecks_the_token(tmp_path, monkeypatch):
+    """Control: without the lock the run starts at once; with it the run waits, then sees the token the first run left."""
+    os.makedirs(tmp_path / "lock-cache")
+    holder = os.open(_lock_path(tmp_path), os.O_RDWR | os.O_CREAT, 0o600)
+    fcntl.flock(holder, fcntl.LOCK_EX)
+    checks = []
+
+    def reusable(*_a, **_k):
+        checks.append(time.monotonic())
+        return True
+
+    monkeypatch.setattr(login_bench, "token_reusable", reusable)
+    runner = FakeRunner()
+    thread = threading.Thread(target=lambda: _login(runner))
+    thread.start()
+    thread.join(0.4)
+    assert thread.is_alive()
+    assert checks == []
+    fcntl.flock(holder, fcntl.LOCK_UN)
+    os.close(holder)
+    thread.join(5)
+    assert not thread.is_alive()
+    assert len(checks) == 1
+    assert runner.calls == []
+
+
+def test_the_same_totp_window_is_never_submitted_twice_from_one_host(tmp_path):
+    """Control: a run whose window the previous run already used waits for the next window, and the verified window is recorded."""
+    first = FakeApi()
+    _login(FakeRunner(), api=first)
+    code_1 = next(b["code"] for r, b in first.calls if r == "2fa/verify")
+    assert code_1 == totp.code(SEED, at=FIXED_NOW)
+    with open(_lock_path(tmp_path), encoding="utf-8") as handle:
+        assert json.load(handle)["last_window"] >= int(FIXED_NOW // totp.STEP)
+    slept = []
+    second = FakeApi()
+    login_bench.login(
+        [],
+        _env(),
+        FakeRunner(),
+        now=lambda: FIXED_NOW,
+        sleep=slept.append,
+        capture=FakeRunner().capture,
+        api=second,
+        config_exists=lambda _c, _e: True,
+        linked_url=lambda _c, _e: None,
+    )
+    code_2 = next(b["code"] for r, b in second.calls if r == "2fa/verify")
+    left = totp.STEP - (FIXED_NOW % totp.STEP)
+    assert slept
+    assert slept[0] == left + 0.5
+    assert code_2 == totp.code(SEED, at=FIXED_NOW + left + 0.5) != code_1
