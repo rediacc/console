@@ -154,9 +154,25 @@ describe('streaming with resume, licences and flag conflicts', () => {
 
   it('ships the licence text of each shipped model under ai/licenses/, once per sum', async () => {
     const { manifest, fake } = await built();
-    const licences = (manifest.ai ?? []).filter((f) => f.file.startsWith('ai/licenses/'));
+    const licences = (manifest.ai ?? []).filter(
+      (f) => f.file.startsWith('ai/licenses/') && /-[0-9a-f]{8}\.txt$/.test(f.file)
+    );
     expect(licences).toHaveLength(1);
     expect(fake.files[`${OUT}/${licences[0].file}`]).toBe('LICENSE');
+  });
+
+  it('ships the llama.cpp MIT text and a NOTICE naming every component, its version and licence', async () => {
+    const { manifest, fake } = await built();
+    const files = (manifest.ai ?? []).map((f) => f.file);
+    expect(files).toEqual(
+      expect.arrayContaining(['ai/licenses/MIT-llama.cpp.txt', 'ai/licenses/NOTICE.txt'])
+    );
+    expect(fake.files[`${OUT}/ai/licenses/MIT-llama.cpp.txt`]).toContain('The ggml authors');
+    const notice = fake.files[`${OUT}/ai/licenses/NOTICE.txt`];
+    for (const t of TIERS) expect(notice).toContain(`- ${t.id}: fixture/repo @ `);
+    expect(notice).toContain('NVIDIA Deep Learning Container License');
+    expect(notice).toContain('/NGC-DL-CONTAINER-LICENSE');
+    expect(notice).toContain('2026-12-18T20:39Z');
   });
 
   it('a licence text that does not hash to the catalog aborts the build', async () => {
@@ -167,7 +183,9 @@ describe('streaming with resume, licences and flag conflicts', () => {
 
   it('a licence id with path parts cannot place its file outside ai/licenses/', async () => {
     const { manifest, fake } = await built({}, mirror({ spdx: '../../evil/x' }));
-    const licences = (manifest.ai ?? []).filter((f) => f.file.includes('licenses'));
+    const licences = (manifest.ai ?? []).filter(
+      (f) => f.file.includes('licenses') && !/\/(NOTICE|MIT-llama\.cpp)\.txt$/.test(f.file)
+    );
     expect(licences).toHaveLength(1);
     expect(licences[0].file).toMatch(/^ai\/licenses\/[\w.-]+\.txt$/);
     expect(licences[0].file).not.toContain('..');

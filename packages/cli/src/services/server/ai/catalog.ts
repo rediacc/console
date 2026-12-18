@@ -66,7 +66,8 @@ export interface CatalogEntry {
   params_active: number;
   arch: string;
   files: CatalogFile[];
-  license: { spdx: string; link: string; file_sha256: string };
+  /** `confirmed` is the operator's licence sign-off minute (D-21), written by the publish job when it has one. */
+  license: { spdx: string; link: string; file_sha256: string; confirmed?: string };
   ctx_max: number;
   kv: CatalogKv;
   overhead_mib: number;
@@ -221,7 +222,14 @@ function parseEntry(raw: unknown, index: number): CatalogEntry {
     'published_at',
   ]);
   if (!Array.isArray(o.files) || o.files.length === 0) throw shape(what, 'files must be a list');
-  const lic = asObj(o.license, `${what}.license`, ['spdx', 'link', 'file_sha256']);
+  const licRaw = o.license;
+  const hasConfirmed =
+    typeof licRaw === 'object' && licRaw !== null && 'confirmed' in (licRaw as Obj);
+  const lic = asObj(
+    licRaw,
+    `${what}.license`,
+    hasConfirmed ? ['spdx', 'link', 'file_sha256', 'confirmed'] : ['spdx', 'link', 'file_sha256']
+  );
   const tool = asObj(o.tool_calling, `${what}.tool_calling`, [
     'template',
     'first_step_pct',
@@ -239,6 +247,7 @@ function parseEntry(raw: unknown, index: number): CatalogEntry {
       spdx: str(lic, 'spdx', what),
       link: str(lic, 'link', what),
       file_sha256: sha(lic, 'file_sha256', what),
+      ...(hasConfirmed ? { confirmed: str(lic, 'confirmed', what) } : {}),
     },
     ctx_max: int(o, 'ctx_max', what, 1),
     kv: parseKv(o.kv, `${what}.kv`),

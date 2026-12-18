@@ -23,6 +23,7 @@ import {
   verifyObjectAgainst,
 } from '../ai/catalog.js';
 import { PINNED_CATALOG_KEYS } from '../ai/catalog-keys.js';
+import { buildNotice, LLAMA_CPP_LICENCE_FILE, LLAMA_CPP_MIT, NOTICE_FILE } from '../ai/licences.js';
 import { type SizingChoice, type SizingModel, sizeAuto } from '../ai/sizing.js';
 import { ServerError } from '../box.js';
 import { chatModels, sizingModelOf } from '../install-ai-catalog.js';
@@ -91,10 +92,12 @@ async function fetchLicenses(
 ): Promise<ManifestFile[]> {
   const records: ManifestFile[] = [];
   const seen = new Set<string>();
+  const nameOf = (license: CatalogEntry['license']): string =>
+    `${AI_DIR}/licenses/${license.spdx.replace(/[^\w-]+/g, '_')}-${license.file_sha256.slice(0, 8)}.txt`;
   for (const { license } of entries) {
     if (seen.has(license.file_sha256)) continue;
     seen.add(license.file_sha256);
-    const file = `${AI_DIR}/licenses/${license.spdx.replace(/[^\w-]+/g, '_')}-${license.file_sha256.slice(0, 8)}.txt`;
+    const file = nameOf(license);
     await deps.makeDir(dirname(join(out, file)));
     await deps.release.download(license.link, join(out, file), 0o644);
     const sha256 = await deps.sha256File(join(out, file));
@@ -108,6 +111,28 @@ async function fetchLicenses(
       );
     }
     records.push({ file, sha256 });
+  }
+  records.push(
+    ...(await writeNotices(deps, out, entries, (e) => nameOf(e.license).slice(AI_DIR.length + 1)))
+  );
+  return records;
+}
+
+/** The llama.cpp MIT text and the NOTICE naming every component, next to the model licences. */
+async function writeNotices(
+  deps: ServerDeps,
+  out: string,
+  entries: readonly CatalogEntry[],
+  licenceFileOf: (e: CatalogEntry) => string
+): Promise<ManifestFile[]> {
+  const texts: [string, string][] = [
+    [`${AI_DIR}/licenses/${LLAMA_CPP_LICENCE_FILE}`, LLAMA_CPP_MIT],
+    [`${AI_DIR}/licenses/${NOTICE_FILE}`, buildNotice(entries, licenceFileOf)],
+  ];
+  const records: ManifestFile[] = [];
+  for (const [file, text] of texts) {
+    await deps.writePrivate(join(out, file), text);
+    records.push({ file, sha256: await deps.sha256File(join(out, file)) });
   }
   return records;
 }
@@ -251,5 +276,9 @@ export async function chooseBundledAi(
     ?.files.find((f) => f.quant === choice.quant);
   const embed = bundled.entries.find(isEmbedding)?.files[0];
   if (!chosen || !embed) return undefined;
-  return { ...choice, chatFile: aiObjectFile(chosen.sha256), embedFile: aiObjectFile(embed.sha256) };
+  return {
+    ...choice,
+    chatFile: aiObjectFile(chosen.sha256),
+    embedFile: aiObjectFile(embed.sha256),
+  };
 }
