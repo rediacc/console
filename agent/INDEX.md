@@ -581,7 +581,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-fu-docs-translation.md` | approved | 50 | 4 | 1 | 4473 |
 | `agent/plans/PLAN-fu-foundation-cluster.md` | approved | 76 | 2 | 5 | 7293 |
 | `agent/plans/PLAN-fu-foundation.md` | approved | 162 | 13 | 11 | 22307 |
-| `agent/plans/PLAN-fu-legal.md` | approved | 58 | 4 | 2 | 7077 |
+| `agent/plans/PLAN-fu-legal.md` | approved | 59 | 4 | 2 | 7208 |
 | `agent/plans/PLAN-fu-rehearsal.md` | approved | 107 | 12 | 4 | 13374 |
 | `agent/plans/PLAN-fu-secrets.md` | approved | 80 | 7 | 5 | 10028 |
 | `agent/plans/PLAN-fu-security-now.md` | approved | 104 | 8 | 8 | 14313 |
@@ -626,7 +626,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-partner-sales-track.md` | proposed | 98 | 0 | 13 | 20126 |
 | `agent/plans/PLAN-plan-verbs.md` | draft | 38 | 0 | 3 | 4386 |
 | `agent/plans/PLAN-portal-shell.md` | approved | 62 | 0 | 8 | 19625 |
-| `agent/plans/PLAN-post-quantum.md` | approved | 198 | 26 | 2 | 46902 |
+| `agent/plans/PLAN-post-quantum.md` | approved | 202 | 25 | 3 | 47947 |
 | `agent/plans/PLAN-pr-loop-single-source.md` | approved | 206 | 2 | 7 | 34258 |
 | `agent/plans/PLAN-pr-path-ephemeral-credentials.md` | proposed | 95 | 2 | 11 | 24635 |
 | `agent/plans/PLAN-preprod-simulation.md` | approved | 96 | 3 | 8 | 19493 |
@@ -705,7 +705,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-sma-executor-cost.md` | approved | 171 | 16 | 8 | 37631 |
 | `agent/plans/PLAN-sma-foundation.md` | approved | 122 | 3 | 9 | 26218 |
 | `agent/plans/PLAN-sma-gpu-check.md` | approved | 119 | 12 | 1 | 26213 |
-| `agent/plans/PLAN-sma-guardrails.md` | approved | 203 | 17 | 9 | 43323 |
+| `agent/plans/PLAN-sma-guardrails.md` | approved | 204 | 17 | 9 | 43829 |
 | `agent/plans/PLAN-sma-onprem-ai.md` | approved | 194 | 15 | 4 | 33429 |
 | `agent/plans/PLAN-sma-secrets.md` | approved | 116 | 6 | 5 | 21550 |
 | `agent/plans/PLAN-sma-security-first.md` | approved | 89 | 2 | 8 | 16433 |
@@ -752,7 +752,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-worktree-lease.md` | approved | 358 | 1 | 15 | 59821 |
 | `agent/plans/PLAN-writer-chains-and-floor.md` | approved | 50 | 4 | 6 | 12235 |
 | `agent/plans/PLAN-www-bundle-determinism.md` | compacted | 38 | 0 | 0 | 2592 |
-| `agent/plans/PLAN-www-funnel-truthfulness.md` | proposed | 82 | 0 | 12 | 20757 |
+| `agent/plans/PLAN-www-funnel-truthfulness.md` | proposed | 83 | 0 | 12 | 21156 |
 | `agent/plans/PLAN-zot-manifest-list-commit.md` | proposed | 73 | 4 | 5 | 12202 |
 | `agent/plans/_done/PLAN-account-env-to-bws.md` | done | 131 | 0 | 20 | 26622 |
 | `agent/plans/_done/PLAN-account-vm-check.md` | done | 144 | 0 | 7 | 28880 |
