@@ -467,7 +467,7 @@ Promoted, from the plan files:
 | 35 | PLAN-onprem-relicence-inbox.md | 12/13 | 1 open |
 | 36 | PLAN-d1-eu-jurisdiction.md | 7/22 | 15 open |
 | 37 | PLAN-hostinger-to-bench.md | 18/22 | 4 open |
-| 38 | PLAN-multi-region-bench.md | 21/23 | 2 open |
+| 38 | PLAN-multi-region-bench.md | 22/23 | 1 open |
 | 39 | PLAN-root-api-token.md | 13/15 | 2 open |
 | 40 | PLAN-site-entry-points.md | 10/11 | 1 open |
 | 41 | PLAN-root-grants.md | 16/19 | 3 open |
@@ -526,7 +526,7 @@ Promoted, from the plan files:
 | 94 | PLAN-retire-nightlies-and-mentions.md | 10/16 | 6 open |
 | 95 | PLAN-renet-i18n-baseline-drain.md | 16/16 | done |
 | 96 | PLAN-datastore-migrate-correctness.md | 11/13 | 2 open |
-| 97 | PLAN-backup-toc-exact-opt-in.md | 4/10 | 6 open |
+| 97 | PLAN-backup-toc-exact-opt-in.md | 3/10 | 7 open |
 | 98 | PLAN-vscode-browser-exposure.md | 7/10 | 3 open |
 | 99 | PLAN-release-notes.md | 10/13 | 3 open |
 | 100 | PLAN-pr-path-ephemeral-credentials.md | 9/13 | 4 open |
