@@ -26,6 +26,20 @@ def _close_sqlite_connections() -> Iterator[None]:
 
 
 @pytest.fixture(autouse=True)
+def _real_rm_not_the_agent_guard(monkeypatch) -> None:
+    """Keep the agent shell's `rm` stand-in off PATH while a test resolves tools.
+
+    An agent's Bash puts `~/.claude/rm-guard/<hash>/rm` first on PATH; that shim runs "the next rm on PATH". A harness that symlinks or execs `shutil.which("rm")` onto a restricted PATH therefore hands the shim a PATH whose only `rm` is the shim itself, and it recurses forever (the 600 s hang of test_private_concurrent_fork_isolation_test, 2026-12-18).
+    """
+    kept = [
+        d
+        for d in os.environ.get("PATH", "").split(os.pathsep)
+        if "/.claude/rm-guard/" not in d + "/"
+    ]
+    monkeypatch.setenv("PATH", os.pathsep.join(kept))
+
+
+@pytest.fixture(autouse=True)
 def _isolated_lock_dir(tmp_path_factory, monkeypatch) -> None:
     """Point `XDG_RUNTIME_DIR` at a per-test directory, so no test takes or waits on the operator's real bench or fleet lock (`rediacc_ci.core.resource_lock.lock_path`). A test that needs its own directory sets the variable again."""
     run_dir = tmp_path_factory.mktemp("xdg-run")
