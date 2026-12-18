@@ -1,4 +1,4 @@
-## SESSION d778be9d 2026-12-18T12:05:45Z
+## SESSION d778be9d 2026-12-18T17:30:33Z
 
 2026-12-18 ~10:00Z. Branch 1121-1, main checkout, draft PR #607. Operator AWAY since 10:47Z (/afk: drain hand drills and lead steps in parallel). Stop hook effort OFF by operator request.
 
@@ -7,12 +7,12 @@
 <!-- stategen:delegated end -->
 
 ## Overnight
-- Round 578fc938 (survey /tmp/writers-now/1121-1-20261218T1047Z.md); evidence /tmp/writers-now/1121-1-20261218T1047Z-evidence-*.md. Most hand drills hit real gaps; each gap became a tracked item or a writer fix.
-- Ticked: 8e8fc6e1ce (5 present steps + licence blob v3), ec124cf57c (fleet: csi a7da142f, kubelet fe8d71ec; csi 5dba6edc reopened in 1630a73bb3 after review). Fixes committed: f198d7798d, 8cefa1ddb6, 66a0b9341d.
-- Land queue (behind batch 2450, gates since 11:36Z): 2478 d1_recover, 2479 www review fixes, 2480 CI review fixes, 2481 approval window, 2482 renet org binding, 2483 D1 sealed export+guard, 2484 bench login lock+org pin, 2485 release_preview bench, 2486 CLI org-bound messages, 2487 onprem RustFS port, 2488 tip reds (reachability, approve key), 2489 cf-create guard, 2490 post-quantum floor/flags, 2491 pricing tip, 2492 stop judge ledgers, 2493 e2e harness login/terms.
-- Incident #84b38ccf: eu-bench token moved to org "Agent bench" at 11:18Z; no data lost, hostinger units green. After 2484 lands: `flock ~/.cache/rediacc/bench-root-login.lock npm run login:bench -- --region eu`, then rerun bench/hostinger drills (store reads, LB-eu, J5, C6).
-- After 2493 lands: rerun fleet suites 23a/23c/26/27/34 (vm evidence file HANDOVER). After 2487: on-premise family.
-- Parked [?]: #6e9e58ec (exact-size backup no-go), #68c8b33e (region-loss eu claim), #16ce64d8 (Node 26 host bump).
+- Operator back and answering; rulings today: region-loss real run ASKED:13:23Z, Node 26 now ASKED:13:23Z (host on v26.15.0), exact-browse kernel route ASKED:13:28Z, team-grant ceiling on the grant + explicit ceiling config ASKED:15:25Z, restore sweeps 3-5 repos are enough (chat, ~16:40Z).
+- Ticked today (all committed): 5 present steps, licence v3, fleet csi a7da142f + kubelet fe8d71ec, J5 restore, SR-L1 caps, FP-L1 free Professional, preview-signer X1, exact-browse X1 reopened (link-without-remount owed on 4 OS, runner a05e7be36ba98b120), R1 region-loss reopened (timings writer acf244bb44c08141c). Pricing plan-model, seat-repo-caps, stripe-disable closed. Last commit 96daee91e3.
+- Incident #84b38ccf resolved: eu-bench back on org muhammed@rediacc.com.
+- Land queue holds my entries 2478-2499 (direct land chain bxi0j060e running for 2493 harness, 2487 onprem, 2485 release_preview). After 2493: rerun fleet suites 23a/23c/26/27/34; after 2487: on-premise family.
+- Running: bench runner E a90d8c5402c302d31 (forensics drill first, then billing-upgrade which unblocks the coupon tick, then config boxes), hostinger runner a05e7be36ba98b120? (check), exact-browse X4 writer ac77c418b06c1e00b, hook findings writer a5d6674c086c1b877, pins writer a9fe282aadc54f9ae (10 stale bumps), CLI redeem writer.
+- Coupons CP-L1 transcript is under its Outcome; tick it once PLAN-pricing-billing-upgrade's live box ticks.
 
 ## Next action
 1. D1 recovery (#5cff4312). Ruled: export each region before a destructive migration, 90-day retention, ops/d1_recover.py, bench rehearsal. Fable security design DONE, saved at .ci/cache/pause/d778be9d/d1-export-security-design.md: age-encrypted exports (OpenBao + operator offline recipients), private R2 buckets d1-exports-{eu,us,asia} with a 90-day lock, write-only/read-only job tokens, no plaintext from backup_d1, scratch recover DBs with 2 h TTL, apply gated by --confirm-production + plan sha256. NEXT: ask the 4 open decisions (90 days vs erasure promise; second person for apply; EU sealed on non-EU host; age dependency), then write PLAN-d1-recovery-readiness.md (W1, W2, S1-S4), promote, start writers.
