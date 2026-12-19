@@ -157,9 +157,14 @@ REFRESH_TIMEOUT = 1800
 FORWARDED_ENV_NAMES = ("CF_BREAK_GLASS", "COMMIT_POLICY_OK")
 FORWARDED_ENV_PREFIXES = ("REDIACC_ALLOW_",)
 THEN_TARGETS = ("vm", "bench", "hostinger")
-FLOOR_TIMEOUT = 3600
-# The deadline handed to verify-changed itself, a minute under the subprocess bound so its own NOT FINISHED report (naming the step that ran out) arrives before the kill.
-FLOOR_DEADLINE = FLOOR_TIMEOUT - 60
+# QS2 of PLAN-land-queue-speed-2.md: the floor's deadline is 1200 s, down from 3540 s. On 2026-12-19 two floors ran to the old deadline and held the drainer 120 minutes; a floor past this deadline is deferred UNJUDGED (`FLOOR_UNJUDGED`) and the drainer moves on.
+FLOOR_DEADLINE = 1200
+# The subprocess bound, a minute over the deadline handed to verify-changed itself, so its own NOT FINISHED report (naming the step that ran out) arrives before the kill.
+FLOOR_TIMEOUT = FLOOR_DEADLINE + 60
+# The rc verify-changed gives a run past its deadline (NOT FINISHED), and the reason prefix of a lease deferred on it.
+FLOOR_NOT_FINISHED_RC = 124
+FLOOR_UNJUDGED = "floor unjudged"
+
 # How many leases' floors of one batch run at the same time (`floor_reds`). Each floor is its own `lease_weight --heavy` scope (MemoryMax 40% of RAM, no queueing lock) and, with its pytest on FLOOR_PYTEST_WORKERS xdist workers (at least four, the grant's share); the grant divided by four floors at once fill the heavy core pool without leaving the pane's own work starved, where one at a time made a batch of seven leases wait over an hour on floors alone (batch 1407, 17:03-17:45Z on 2026-12-11).
 FLOOR_WORKERS = max(1, core_lease.granted_cores() // 4)
 # The xdist workers of one queued floor: the grant shared by the floors that run at once, never under the four a writer's own run gets (operator ruling 2026-12-17, "Uncap in queue, defer huge ones").
@@ -1971,7 +1976,14 @@ def floor_reds(
     stop = threading.Event()
 
     def one_floor(job):
-        """`(rc, out, deferral)` of one job's floor; the deferral record is read before a combined tree is removed."""
+        """`(rc, out, deferral, seconds)` of one job's floor; the deferral record is read before a combined tree is removed."""
+        started = time.monotonic()
+        found = timed_floor(job)
+        if found is None:
+            return None
+        return (*found, time.monotonic() - started)
+
+    def timed_floor(job):
         _members, tree, combined = job
         if stop.is_set():
             return None
@@ -1992,6 +2004,12 @@ def floor_reds(
             with tree as (built, base):
                 rc, out = run_floor(built, base=base)
                 return rc, out, (read_deferral(built) if rc == 0 else None)
+        except subprocess.TimeoutExpired as exc:
+            return (
+                FLOOR_NOT_FINISHED_RC,
+                "the floor was killed at its %s s bound" % exc.timeout,
+                None,
+            )
         except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
             if not combined and isinstance(exc, (RuntimeError, ValueError)):
                 stop.set()
@@ -2015,9 +2033,15 @@ def floor_reds(
     pool.shutdown(wait=True)
     ran, docs, compares = {}, {}, {}
     for members, result in ((m, f.result()) for f, m in futures.items()):
+        if result is None:
+            continue
         for lease_id in members:
             ran[lease_id] = result[:2]
             docs[lease_id] = result[2]
+        # QS2: every floor's duration goes to the entry log, so the floor minutes per batch are read from the logs rather than estimated.
+        notes.append(
+            "floor-time: lease(s) %s rc=%d %.0fs\n" % (" ".join(members), result[0], result[3])
+        )
     for lease_id, (rc, out) in (
         (i, unread.get(i) or ran[i]) for i in entry["ids"] if i in unread or i in ran
     ):
@@ -2034,6 +2058,19 @@ def floor_reds(
                     "ci_full": bool(doc.get("ciFull")),
                     "landed": False,
                 }
+            continue
+        if rc == FLOOR_NOT_FINISHED_RC:
+            # QS2: a floor past its deadline judged nothing, so no tip compare is spent on it; the lease is deferred UNJUDGED with the step that ran out, and its author runs the floor in the lease tree before queueing it again.
+            author = lease_author(common, lease_id)
+            reds[lease_id] = (
+                "%s: the floor did not finish within %d s, so nothing was judged; %s; run `npx tsx scripts/ci-runner/verify-changed.ts --changed` in the lease tree, then queue it again%s"
+                % (
+                    FLOOR_UNJUDGED,
+                    FLOOR_DEADLINE,
+                    _tail(out),
+                    "; resume author agent %s" % author if author else "",
+                )
+            )
             continue
         vacuous = floor_vacuous(rc, out)
         if vacuous is not None:

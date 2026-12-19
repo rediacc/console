@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 import subprocess
 
 import pytest
@@ -221,3 +222,65 @@ def test_a_reader_that_raises_holds_nothing_and_the_floor_runs(world, monkeypatc
     )
     assert reds == {}
     assert len(ran) == 1, "the floor runs once the readers hold nothing"
+
+
+def test_the_floor_deadline_is_twenty_minutes_under_its_bound():
+    """QS2: the deadline dropped from 3540 s to 1200 s, and the subprocess bound stays a minute over it."""
+    assert lq.FLOOR_DEADLINE == 1200
+    assert lq.FLOOR_TIMEOUT == lq.FLOOR_DEADLINE + 60
+
+
+@pytest.mark.parametrize(
+    "outcome",
+    [
+        (124, "verify: NOT FINISHED (1 step(s) passed the 1200s bound or never started)"),
+        subprocess.TimeoutExpired(["npx"], 1260),
+    ],
+)
+def test_a_floor_past_its_deadline_is_deferred_unjudged_with_no_tip_compare(world, outcome):
+    _commit(world["tree"], "src/app.txt", "one\nLEASE\nthree\n", "lease edit")
+    world["record"]("l-1")
+    compared = []
+
+    def run_floor(_tree, _base=None):
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+    def run_tip(root, ids):
+        compared.append((root, ids))
+        return 1, "no tip compare"
+
+    reds = lq.floor_reds(
+        world["common"],
+        1,
+        {"ids": ["l-1"], "root": str(world["root"])},
+        run_floor,
+        world["common"] / "floor.log",
+        run_tip=run_tip,
+        run_reseed=lambda _r, _i: [],
+        read_holds=lambda _c, _e: {},
+        read_receipt=lambda _t, _b: None,
+    )
+    assert list(reds) == ["l-1"]
+    assert reds["l-1"].startswith(lq.FLOOR_UNJUDGED + ": the floor did not finish within 1200 s")
+    assert compared == [], "a floor that judged nothing spends no tip compare"
+
+
+def test_every_floor_writes_its_duration_to_the_entry_log(world):
+    _commit(world["tree"], "src/app.txt", "one\nLEASE\nthree\n", "lease edit")
+    world["record"]("l-1")
+    log_file = world["common"] / "floor.log"
+    lq.floor_reds(
+        world["common"],
+        1,
+        {"ids": ["l-1"], "root": str(world["root"])},
+        lambda _tree, _base=None: (0, "ok"),
+        log_file,
+        run_tip=lambda _r, _i: (1, "no tip compare"),
+        run_reseed=lambda _r, _i: [],
+        read_holds=lambda _c, _e: {},
+        read_receipt=lambda _t, _b: None,
+    )
+    text = log_file.read_text(encoding="utf-8")
+    assert re.search(r"^floor-time: lease\(s\) l-1 rc=0 \d+s$", text, re.MULTILINE), text
