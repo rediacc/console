@@ -60,12 +60,22 @@ let processAcceptance: TermsAcceptance | undefined;
 export function setAcceptTermsFlag(value: boolean): void {
   acceptTermsFlag = value;
   if (value) process.env.RDC_ACCEPT_TERMS = '1';
+  else restoreInheritedAcceptTerms();
+}
+
+/** The value the process was launched with, so a cleared flag leaves the environment as it came. */
+const inheritedAcceptTerms = process.env.RDC_ACCEPT_TERMS;
+
+function restoreInheritedAcceptTerms(): void {
+  if (inheritedAcceptTerms === undefined) delete process.env.RDC_ACCEPT_TERMS;
+  else process.env.RDC_ACCEPT_TERMS = inheritedAcceptTerms;
 }
 
 /** Test seam: forget the process-wide flag and acceptance. */
 export function resetTermsStateForTests(): void {
   acceptTermsFlag = false;
   processAcceptance = undefined;
+  restoreInheritedAcceptTerms();
 }
 
 /** Whether `--accept-terms` or `RDC_ACCEPT_TERMS=1` is set. `--yes` is deliberately not consulted. */

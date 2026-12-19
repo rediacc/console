@@ -34,7 +34,7 @@ describe('daemon environment identity', () => {
     expect(environmentIdentity({ ...base, RDC_ALLOW_STORED_KEY: '1' })).not.toBe(id);
   });
 
-  it("ignores the daemon's own plumbing and every non-REDIACC variable", () => {
+  it("ignores the daemon's own plumbing and every variable that is neither REDIACC_* nor RDC_*", () => {
     const id = environmentIdentity(base);
     // The daemon sets REDIACC_SSH_LINGER_MS on itself before taking its identity, so counting it would make every hello stale.
     expect(environmentIdentity({ ...base, REDIACC_SSH_LINGER_MS: '300000' })).toBe(id);

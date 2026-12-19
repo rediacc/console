@@ -173,6 +173,15 @@ describe('unattended runs', () => {
     expect(process.env.RDC_ACCEPT_TERMS).toBe('1');
   });
 
+  it('the reset seam and a cleared flag take RDC_ACCEPT_TERMS back out of the environment (review b6def726.2)', () => {
+    setAcceptTermsFlag(true);
+    resetTermsStateForTests();
+    expect(process.env.RDC_ACCEPT_TERMS).toBeUndefined();
+    setAcceptTermsFlag(true);
+    setAcceptTermsFlag(false);
+    expect(process.env.RDC_ACCEPT_TERMS).toBeUndefined();
+  });
+
   it('RDC_ACCEPT_TERMS=1 accepts like the flag', async () => {
     m.isAgent.mockReturnValue(true);
     process.env.RDC_ACCEPT_TERMS = '1';

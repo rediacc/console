@@ -400,8 +400,31 @@ describe('free licence region pick', () => {
   it('clearing the flag in-process removes the region it wrote (review f1d61f2a.2)', () => {
     setFreeLicenseRegion('us');
     setFreeLicenseRegion(undefined);
-    expect(process.env.RDC_LICENSE_REGION).toBeUndefined();
-    resetFreeLicenseStateForTests();
+    try {
+      expect(process.env.RDC_LICENSE_REGION).toBeUndefined();
+    } finally {
+      resetFreeLicenseStateForTests();
+    }
+  });
+
+  it('a region the process was launched with is put back after a reset or a cleared flag (review aca240b3.1)', async () => {
+    const launched = process.env.RDC_LICENSE_REGION;
+    process.env.RDC_LICENSE_REGION = 'eu';
+    vi.resetModules();
+    try {
+      const fresh = await import('../free-license.js');
+      fresh.setFreeLicenseRegion('us');
+      expect(process.env.RDC_LICENSE_REGION).toBe('us');
+      fresh.setFreeLicenseRegion(undefined);
+      expect(process.env.RDC_LICENSE_REGION).toBe('eu');
+      fresh.setFreeLicenseRegion('us');
+      fresh.resetFreeLicenseStateForTests();
+      expect(process.env.RDC_LICENSE_REGION).toBe('eu');
+    } finally {
+      if (launched === undefined) delete process.env.RDC_LICENSE_REGION;
+      else process.env.RDC_LICENSE_REGION = launched;
+      vi.resetModules();
+    }
   });
 
   it('--region us uses us without asking, and a configured server wins over it', async () => {
