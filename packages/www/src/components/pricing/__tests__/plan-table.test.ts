@@ -19,6 +19,7 @@ import {
   PLAN_FEATURES,
   PLAN_FLOATING_LICENCES,
   PLAN_LIMITS,
+  PLAN_METADATA,
   SUBSCRIPTION_CONFIG,
 } from '@rediacc/shared/subscription/constants';
 import { ONPREM_FREE_TIER_LIMITS } from '@rediacc/shared/subscription/onprem-free-tier';
@@ -314,7 +315,7 @@ describe('the fold', () => {
     expect(FOLD_COLUMNS.indexOf('professionalFree') + 1).toBe(FOLD_COLUMNS.indexOf('professional'));
   });
 
-  it('reads the identity rows from PLAN_FEATURES, a merged row only where all its flags hold', () => {
+  it('reads the identity rows from PLAN_FEATURES and the audit row from PLAN_METADATA.paid, a merged row only where all its flags hold', () => {
     const yes = (ok: boolean) => (ok ? 'Included' : 'Not included');
     for (const [col, code] of [
       ['community', 'COMMUNITY'],
@@ -323,7 +324,7 @@ describe('the fold', () => {
       ['enterprise', 'ENTERPRISE'],
     ] as const) {
       const f = PLAN_FEATURES[code];
-      expect(words('auditLog', col)).toBe(yes(f.auditLog));
+      expect(words('auditLog', col)).toBe(yes(PLAN_METADATA[code].paid));
       expect(words('orgSso', col)).toBe(yes(f.orgSso));
       expect(words('ssoDirectory', col)).toBe(yes(f.ssoEnforcement && f.scim && f.groupMapping));
       expect(words('domainsJit', col)).toBe(yes(f.verifiedDomains && f.jitProvisioning));

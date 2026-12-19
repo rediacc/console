@@ -441,7 +441,7 @@ describe('sample chats with a question card', () => {
           (r) =>
             r.pathKey === 'repo promote' ||
             (['repo up', 'repo freeze', 'repo thaw'].includes(r.pathKey) &&
-              !r.commandLine.includes(':'))
+              !r.commandLine?.includes(':'))
         );
       expect(holds, id).toBe(changes.length);
     }

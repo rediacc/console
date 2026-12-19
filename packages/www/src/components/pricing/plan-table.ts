@@ -562,7 +562,8 @@ const FACTS: Readonly<Record<RowId, (ctx: FactContext) => Fact>> = {
   byoBackup: ({ isFree }) => (isFree ? { kind: 'localOnly' } : { kind: 'anyS3' }),
   byoAiKey: byoAiKeyFact,
   orgSso: ({ code }) => flag(PLAN_FEATURES[code].orgSso),
-  auditLog: ({ code }) => flag(PLAN_FEATURES[code].auditLog),
+  // No plan flag: the console shows audit to paid orgs (audit-visibility.service.ts reads PLAN_METADATA.paid).
+  auditLog: ({ code }) => flag(PLAN_METADATA[code].paid),
   domainsJit: ({ code }) => flag(MERGED_FLAGS.domainsJit.every((f) => PLAN_FEATURES[code][f])),
   ssoDirectory: ({ code }) => flag(MERGED_FLAGS.ssoDirectory.every((f) => PLAN_FEATURES[code][f])),
 };
