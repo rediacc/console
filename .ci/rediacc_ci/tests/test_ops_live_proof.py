@@ -29,7 +29,7 @@ from rediacc_ci.proof import surfaces as S
 from rediacc_ci.proof import vm_tier
 from rediacc_ci.tests.test_proof_surfaces import ENV, World, _commit, _write
 from rediacc_ci.tests.test_proof_vm_tier import make as make_vm
-from rediacc_ci.well_known import BENCH_ORIGIN
+from rediacc_ci.well_known import BENCH_ORIGIN, WWW_BENCH_HOST
 
 if TYPE_CHECKING:
     import pathlib
@@ -1049,7 +1049,7 @@ def test_a_www_run_reads_the_www_record_and_confirms_it_through_wrangler(bed: Be
     assert bed.fake.cwds[-1] == bed.root.joinpath(*deploy_www.WORKER_SUBDIR)
     assert deploy_www.BENCH_CONFIG in bed.fake.calls[-1]
     curl = next(c for c in bed.fake.calls if c[0] == "curl")
-    assert curl[-1] == "https://www.bench-eu.rediacc.cloud/"
+    assert curl[-1] == f"https://{WWW_BENCH_HOST}/"
     bed.www_json(version_id="not-a-uuid")
     refused = bed.record(bed.request("www-smoke"))
     assert refused.status != R.VERIFIED

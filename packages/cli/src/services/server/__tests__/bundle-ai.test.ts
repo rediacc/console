@@ -5,6 +5,7 @@
  * copies only the GGUF the box's GPU can serve. The catalog is signed here with the public, worthless test key.
  */
 
+import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { describe, expect, it, vi } from 'vitest';
 
 const m = vi.hoisted(() => ({ version: '1.0.0', keys: [] as { alg: 'ed25519'; key: string }[] }));
@@ -216,7 +217,7 @@ describe('streaming with resume, licences and flag conflicts', () => {
 });
 
 describe('the offline install of the bundled AI', () => {
-  const where = { machine: 'm1', repo: 'elite', dir: '/mnt/rediacc/mounts/g1' };
+  const where = { machine: 'm1', repo: 'elite', dir: `${WK_DATASTORE_PATH}/mounts/g1` };
   const uploads = (fake: { calls: string[] }) =>
     fake.calls.filter((c) => c.startsWith('rdc repo sync upload'));
 

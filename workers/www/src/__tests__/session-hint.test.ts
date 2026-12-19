@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import { WK_SITE_ORIGIN } from '../../../../packages/shared/src/config/well-known.generated.js';
+import {
+  WK_ACCOUNT_DEFAULT_ORIGIN,
+  WK_BENCH_ORIGIN,
+  WK_SITE_ORIGIN,
+} from '../../../../packages/shared/src/config/well-known.generated.js';
 import regionsData from '../../../../packages/shared/src/regions/data.json' with { type: 'json' };
 import worker from '../index';
 import { allowedReturn, PORTAL_HOSTS } from '../session-hint';
@@ -11,7 +15,10 @@ function hint(query: string, method = 'GET'): Promise<Response> {
   return worker.fetch(new Request(`${WK_SITE_ORIGIN}/api/session-hint?${query}`, { method }), env);
 }
 
-const PORTAL = 'https://us.rediacc.cloud/account/console?tab=runs';
+const EU = WK_ACCOUNT_DEFAULT_ORIGIN;
+const EU_HOST = new URL(EU).host;
+const US_ORIGIN = `https://${regionsData.regions.find((r: { id: string }) => r.id === 'us')?.domain}`;
+const PORTAL = `${US_ORIGIN}/account/console?tab=runs`;
 
 describe('the return allow-list', () => {
   test('is the production region domains from regions.json', () => {
@@ -23,20 +30,18 @@ describe('the return allow-list', () => {
 
   test('accepts a portal URL on a region domain under /account', () => {
     expect(allowedReturn(PORTAL)).toBe(PORTAL);
-    expect(allowedReturn('https://eu.rediacc.cloud/account')).toBe(
-      'https://eu.rediacc.cloud/account'
-    );
+    expect(allowedReturn(`${EU}/account`)).toBe(`${EU}/account`);
   });
 
   test.each([
     ['another host', 'https://evil.example/account/'],
-    ['a look-alike host', 'https://eu.rediacc.cloud.evil.example/account/'],
-    ['a bench host', 'https://bench-eu.rediacc.cloud/account/'],
-    ['plain http', 'http://eu.rediacc.cloud/account/'],
-    ['a path outside the portal', 'https://eu.rediacc.cloud/api/x'],
-    ['a path that only starts like it', 'https://eu.rediacc.cloud/accounts/'],
-    ['credentials in the URL', 'https://a:b@eu.rediacc.cloud/account/'],
-    ['an explicit port', 'https://eu.rediacc.cloud:8443/account/'],
+    ['a look-alike host', `${EU}.evil.example/account/`],
+    ['a bench host', `${WK_BENCH_ORIGIN}/account/`],
+    ['plain http', `http://${EU_HOST}/account/`],
+    ['a path outside the portal', `${EU}/api/x`],
+    ['a path that only starts like it', `${EU}/accounts/`],
+    ['credentials in the URL', `https://a:b@${EU_HOST}/account/`],
+    ['an explicit port', `${EU}:8443/account/`],
     ['a relative path', '/account/'],
     ['a protocol-relative URL', '//evil.example/account/'],
     ['javascript:', 'javascript:alert(1)'],
@@ -74,7 +79,7 @@ describe('GET /api/session-hint', () => {
       `state=in&return=${encodeURIComponent('https://evil.example/account/')}`
     );
     expect(res.status).toBe(303);
-    expect(res.headers.get('location')).toBe('https://eu.rediacc.cloud/account/');
+    expect(res.headers.get('location')).toBe(`${EU}/account/`);
     expect(res.headers.get('set-cookie')).toBeNull();
     expect(res.headers.get('cache-control')).toBe('no-store');
   });

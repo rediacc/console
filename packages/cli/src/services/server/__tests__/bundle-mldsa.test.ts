@@ -5,7 +5,7 @@
  */
 
 import { generateKeyPairSync, type KeyObject, sign } from 'node:crypto';
-import { mldsaKeyId } from '@rediacc/shared/config-crypto/mldsa65';
+import { MLDSA_CONTEXTS, mldsaKeyId } from '@rediacc/shared/config-crypto/mldsa65';
 import { describe, expect, it, vi } from 'vitest';
 
 const m = vi.hoisted(() => ({ version: '1.0.0' }));
@@ -73,15 +73,15 @@ describe('bundle signing under ML-DSA-65', () => {
     expect(signatureHolds(`${TEXT} `, signed.signature, signed.publicKey)).toBe(false);
   });
 
-  it('refuses a signature made under another context (rediacc/model/v1, none)', () => {
-    const model = mldsaUnder('rediacc/model/v1', TEXT);
+  it('refuses a signature made under another context (the model context, none)', () => {
+    const model = mldsaUnder(MLDSA_CONTEXTS.model, TEXT);
     expect(signatureHolds(TEXT, model.signature, model.publicKey)).toBe(false);
     const empty = mldsaUnder('', TEXT);
     expect(signatureHolds(TEXT, empty.signature, empty.publicKey)).toBe(false);
   });
 
-  it('control: the same helper under rediacc/bundle/v1 verifies', () => {
-    const bundle = mldsaUnder('rediacc/bundle/v1', TEXT);
+  it('control: the same helper under the bundle context verifies', () => {
+    const bundle = mldsaUnder(MLDSA_CONTEXTS.bundle, TEXT);
     expect(signatureHolds(TEXT, bundle.signature, bundle.publicKey)).toBe(true);
   });
 
@@ -122,7 +122,7 @@ describe('a built bundle under ML-DSA-65', () => {
   it('refuses a bundle re-signed under the model context by the same-shaped key', async () => {
     const { fake } = await built();
     const text = fake.files[`${OUT}/manifest.json`];
-    const other = mldsaUnder('rediacc/model/v1', text);
+    const other = mldsaUnder(MLDSA_CONTEXTS.model, text);
     fake.files[`${OUT}/${SIGNER_FILE}`] = `${other.publicKey}\n`;
     fake.files[`${OUT}/${SIGNATURE_FILE}`] = `${other.signature}\n`;
     await expect(verifyBundle(fake.deps, OUT, signerOf(fake.files, OUT))).rejects.toThrow(

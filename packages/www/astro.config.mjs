@@ -13,7 +13,7 @@ import { unified } from '@astrojs/markdown-remark';
 import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
 import sitemap, { ChangeFreqEnum } from '@astrojs/sitemap';
-import { WK_SITE_ORIGIN } from '../shared/src/config/well-known.generated.ts';
+import { WK_ACCOUNT_DEV_PORT, WK_SITE_ORIGIN } from '../shared/src/config/well-known.generated.ts';
 import jsonGeneratorIntegration from './src/integrations/json-generator.ts';
 import minifyPublicScriptsIntegration from './src/integrations/minify-public-scripts.ts';
 import routeManifestIntegration from './src/integrations/route-manifest-generator.ts';
@@ -179,7 +179,7 @@ export default defineConfig({
     server: {
       proxy: {
         '/account/api': {
-          target: process.env.ACCOUNT_DEV_ORIGIN || 'http://127.0.0.1:4800',
+          target: process.env.ACCOUNT_DEV_ORIGIN || `http://127.0.0.1:${WK_ACCOUNT_DEV_PORT}`,
           changeOrigin: true,
         },
       },

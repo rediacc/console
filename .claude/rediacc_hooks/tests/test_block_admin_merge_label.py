@@ -16,6 +16,7 @@ import subprocess
 import sys
 
 import pytest
+from rediacc_ci.well_known import GH_API_BASE, GH_REPO
 
 from rediacc_hooks.guards import _edit_suite
 from rediacc_hooks.guards import block_admin_merge as guard
@@ -65,31 +66,31 @@ def test_plan_refusal_does_not_tell_the_agent_to_add_the_label():
 REFUSED = [
     "gh pr edit 42 --add-label operational-reason",
     "gh pr edit 42 --add-label=bug,operational-reason",
-    "gh pr edit --repo rediacc/console 42 --add-label 'Operational-Reason'",
+    f"gh pr edit --repo {GH_REPO} 42 --add-label 'Operational-Reason'",
     'L=operational-reason; gh pr edit 42 --add-label "$L"',
     "gh issue edit 42 --add-label operational-reason",
     "gh pr create --draft --title t --body b --label operational-reason",
-    "gh api repos/rediacc/console/issues/42/labels -X POST -f 'labels[]=operational-reason'",
+    f"gh api repos/{GH_REPO}/issues/42/labels -X POST -f 'labels[]=operational-reason'",
     "gh api -X POST repos/{owner}/{repo}/issues/42/labels -f labels[]=operational-reason",
-    "gh api repos/rediacc/console/issues/42/labels -f 'labels[]=operational-reason'",
-    "gh api --method PUT repos/rediacc/console/issues/42/labels --input labels.json",
-    "gh api repos/rediacc/console/labels -f name=operational-reason",
+    f"gh api repos/{GH_REPO}/issues/42/labels -f 'labels[]=operational-reason'",
+    f"gh api --method PUT repos/{GH_REPO}/issues/42/labels --input labels.json",
+    f"gh api repos/{GH_REPO}/labels -f name=operational-reason",
     'gh api graphql -f query=\'mutation { addLabelsToLabelable(input:{labelableId:"P", labelIds:["L"]}) { clientMutationId } }\'',
     "gh label create operational-reason --color ff0000",
     "gh label edit old-name --name operational-reason",
     "sh -c 'gh pr edit 42 --add-label operational-reason'",
     "gh pr edit 42 -loperational-reason",
-    "curl -F labels=@labels.json https://api.github.com/repos/rediacc/console/issues/42/labels",
-    "curl --data-urlencode labels@f.txt https://api.github.com/repos/rediacc/console/issues/42/labels",
-    "curl -X POST --upload-file f.json https://api.github.com/repos/rediacc/console/issues/42/labels",
-    "curl -T f.json https://api.github.com/repos/rediacc/console/issues/42/labels",
-    'curl -d -XDELETE -d \'{"labels":["operational-reason"]}\' https://api.github.com/repos/rediacc/console/issues/42/labels',
-    "wget --post-file=f.json https://api.github.com/repos/rediacc/console/issues/42/labels",
+    f"curl -F labels=@labels.json {GH_API_BASE}/repos/{GH_REPO}/issues/42/labels",
+    f"curl --data-urlencode labels@f.txt {GH_API_BASE}/repos/{GH_REPO}/issues/42/labels",
+    f"curl -X POST --upload-file f.json {GH_API_BASE}/repos/{GH_REPO}/issues/42/labels",
+    f"curl -T f.json {GH_API_BASE}/repos/{GH_REPO}/issues/42/labels",
+    f'curl -d -XDELETE -d \'{{"labels":["operational-reason"]}}\' {GH_API_BASE}/repos/{GH_REPO}/issues/42/labels',
+    f"wget --post-file=f.json {GH_API_BASE}/repos/{GH_REPO}/issues/42/labels",
     "gh pr create -t t -b b -l=bug,operational-reason",
     "gh label edit old-name -noperational-reason",
-    'curl -X POST -d "$(cat labels.json)" https://api.github.com/repos/rediacc/console/issues/42/labels',
-    "wget --body-file=labels.json --method=POST https://api.github.com/repos/rediacc/console/issues/42/labels",
-    "curl -X POST -H 'Authorization: token x' -d '{\"labels\":[\"operational-reason\"]}' https://api.github.com/repos/rediacc/console/issues/42/labels",
+    f'curl -X POST -d "$(cat labels.json)" {GH_API_BASE}/repos/{GH_REPO}/issues/42/labels',
+    f"wget --body-file=labels.json --method=POST {GH_API_BASE}/repos/{GH_REPO}/issues/42/labels",
+    f"curl -X POST -H 'Authorization: token x' -d '{{\"labels\":[\"operational-reason\"]}}' {GH_API_BASE}/repos/{GH_REPO}/issues/42/labels",
 ]
 
 
@@ -104,14 +105,14 @@ ADMITTED = [
     "gh pr edit 42 --add-label bug",
     "gh pr edit 42 --remove-label operational-reason",
     "gh pr view 42 --json labels",
-    "gh api repos/rediacc/console/issues/42/labels",
-    "gh api -X DELETE repos/rediacc/console/issues/42/labels/operational-reason",
+    f"gh api repos/{GH_REPO}/issues/42/labels",
+    f"gh api -X DELETE repos/{GH_REPO}/issues/42/labels/operational-reason",
     "gh label list",
     "echo 'gh pr edit 42 --add-label operational-reason'",
-    "gh api repos/rediacc/console/issues/42/labels -X POST -f 'labels[]=bug'",
+    f"gh api repos/{GH_REPO}/issues/42/labels -X POST -f 'labels[]=bug'",
     "gh pr edit 42 -lbug",
-    'curl -X DELETE -H "Authorization: token $(cat tok)" https://api.github.com/repos/rediacc/console/issues/42/labels/bug',
-    'curl -X POST -d \'{"labels":["bug"]}\' https://api.github.com/repos/rediacc/console/issues/42/labels',
+    f'curl -X DELETE -H "Authorization: token $(cat tok)" {GH_API_BASE}/repos/{GH_REPO}/issues/42/labels/bug',
+    f'curl -X POST -d \'{{"labels":["bug"]}}\' {GH_API_BASE}/repos/{GH_REPO}/issues/42/labels',
 ]
 
 

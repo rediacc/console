@@ -16,7 +16,7 @@ import {
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { mldsaKeyId } from '@rediacc/shared/config-crypto/mldsa65';
+import { MLDSA_CONTEXTS, mldsaKeyId } from '@rediacc/shared/config-crypto/mldsa65';
 import { describe, expect, it } from 'vitest';
 import {
   CatalogError,
@@ -45,7 +45,7 @@ function mldsaSigner(): MldsaSigner {
   return {
     pinned,
     keyId: catalogKeyId(pinned),
-    sign: (data, context = 'rediacc/model/v1') =>
+    sign: (data, context: string = MLDSA_CONTEXTS.model) =>
       Buffer.from(
         `${sign(null, data, {
           key: privateKey,
@@ -136,8 +136,8 @@ describe('signed catalog under ML-DSA-65', () => {
     expect(signer.keyId).toBe(await mldsaKeyId(Buffer.from(signer.pinned.key, 'base64')));
   });
 
-  it('refuses a catalog signed under another context (rediacc/bundle/v1)', () => {
-    const input = mldsaCatalog(signer, { context: 'rediacc/bundle/v1' });
+  it('refuses a catalog signed under another context (the bundle context)', () => {
+    const input = mldsaCatalog(signer, { context: MLDSA_CONTEXTS.bundle });
     expect(codeOf(() => verifyCatalog(input, { channel: 'stable', keys: [signer.pinned] }))).toBe(
       'bad-signature'
     );

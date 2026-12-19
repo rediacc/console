@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 import yaml
 
 from rediacc_ci import paths
+from rediacc_ci.well_known import GH_REPO
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -42,7 +43,7 @@ OPERATIONAL = frozenset(
 
 #: The OPERATIONAL jobs whose workflow also runs on pull_request: admitted only while every AI-secret fetch is guarded to a maintainer's dispatch on this repository.
 DISPATCH_ONLY = frozenset({("quality-docs-proof.yml", "docs-proof")})
-REPOSITORY = "rediacc/console"
+REPOSITORY = GH_REPO
 DISPATCH_GUARD = (
     "github.event_name == 'workflow_dispatch'",
     "github.repository == '%s'" % REPOSITORY,
@@ -312,7 +313,7 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ env.BWS_ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN }}
         run: npx tsx scripts/docs-proof/cli.ts --triage
 """
-GUARD = "github.event_name == 'workflow_dispatch' && github.repository == 'rediacc/console'"
+GUARD = f"github.event_name == 'workflow_dispatch' && github.repository == '{REPOSITORY}'"
 
 
 def _dispatch(condition: str) -> list[str]:
@@ -333,7 +334,7 @@ def test_control_a_dispatch_only_job_with_the_guard_is_green() -> None:
     assert _dispatch(GUARD) == []
     assert (
         _dispatch(
-            'github.repository == "rediacc/console" && github.event_name == "workflow_dispatch"'
+            f'github.repository == "{REPOSITORY}" && github.event_name == "workflow_dispatch"'
         )
         == []
     )
@@ -344,8 +345,8 @@ def test_control_a_denylist_or_partial_guard_is_red() -> None:
     for condition in (
         "github.event_name != 'pull_request'",
         "github.event_name == 'workflow_dispatch'",
-        "github.repository == 'rediacc/console'",
-        "github.event_name == 'workflow_dispatch' || github.repository == 'rediacc/console'",
+        f"github.repository == '{REPOSITORY}'",
+        f"github.event_name == 'workflow_dispatch' || github.repository == '{REPOSITORY}'",
         "true",
     ):
         assert _dispatch(condition) == [

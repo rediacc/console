@@ -8,6 +8,7 @@ import pytest
 
 from rediacc_ci.deploy import console_executor, deploy_record, migration_guard
 from rediacc_ci.deploy import deploy_account as port
+from rediacc_ci.well_known import PRODUCT_DOMAIN
 
 if typing.TYPE_CHECKING:
     import pathlib
@@ -59,7 +60,7 @@ def world(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch):
             name="acme",
             company_id="cd33be6e4c499a226",
             region="eu",
-            domain="rediacc.cloud",
+            domain=PRODUCT_DOMAIN,
             account_config=worker_dir / CONFIG,
             bench=bench,
         )

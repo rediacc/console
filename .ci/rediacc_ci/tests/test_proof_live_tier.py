@@ -159,7 +159,7 @@ def test_the_only_www_check_is_recorded_by_the_bench_www_deploy() -> None:
     assert LT.DEPLOY_SURFACE[LT.BENCH_WWW_CACHE] == "www"
     assert LT.DEPLOY_RECORD_SURFACES[LT.BENCH_WWW_CACHE] == ("www",)
     (run,) = LT.expand(www, "bench")
-    assert run.argv[-1] == "https://www.bench-eu.rediacc.cloud/"
+    assert run.argv[-1] == f"https://{WK.WWW_BENCH_HOST}/"
 
 
 def test_the_www_origin_follows_a_regional_bench_host() -> None:
