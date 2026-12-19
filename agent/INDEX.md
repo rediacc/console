@@ -545,7 +545,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-detached-jobs.md` | approved | 1068 | 8 | 33 | 195366 |
 | `agent/plans/PLAN-devbox-uid-derived-image.md` | compacted | 36 | 0 | 0 | 2750 |
 | `agent/plans/PLAN-docker-image-freshness-soak-filter.md` | compacted | 39 | 0 | 0 | 2715 |
-| `agent/plans/PLAN-dora-incident-reporting.md` | approved | 389 | 22 | 10 | 83683 |
+| `agent/plans/PLAN-dora-incident-reporting.md` | approved | 390 | 22 | 10 | 84050 |
 | `agent/plans/PLAN-drain-throughput.md` | approved | 69 | 6 | 9 | 12655 |
 | `agent/plans/PLAN-duplication-angle.md` | compacted | 37 | 0 | 0 | 2630 |
 | `agent/plans/PLAN-durable-reports-and-push-inbox.md` | compacted | 52 | 0 | 0 | 3692 |
@@ -706,7 +706,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-sma-executor-cost.md` | approved | 171 | 16 | 8 | 37631 |
 | `agent/plans/PLAN-sma-foundation.md` | approved | 122 | 3 | 9 | 26218 |
 | `agent/plans/PLAN-sma-gpu-check.md` | approved | 121 | 10 | 3 | 26726 |
-| `agent/plans/PLAN-sma-guardrails.md` | approved | 206 | 15 | 11 | 44354 |
+| `agent/plans/PLAN-sma-guardrails.md` | approved | 207 | 15 | 11 | 44642 |
 | `agent/plans/PLAN-sma-onprem-ai.md` | approved | 195 | 14 | 5 | 33723 |
 | `agent/plans/PLAN-sma-secrets.md` | approved | 116 | 6 | 5 | 21550 |
 | `agent/plans/PLAN-sma-security-first.md` | approved | 90 | 1 | 9 | 16703 |
@@ -750,7 +750,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-windows-lane.md` | executing | 290 | 14 | 18 | 77308 |
 | `agent/plans/PLAN-wire-account-vitest-ci.md` | compacted | 39 | 0 | 0 | 3063 |
 | `agent/plans/PLAN-wl-report-liveness-oracle.md` | compacted | 52 | 0 | 7 | 3665 |
-| `agent/plans/PLAN-worklist-retirement.md` | approved | 44 | 1 | 5 | 7644 |
+| `agent/plans/PLAN-worklist-retirement.md` | approved | 47 | 1 | 5 | 8781 |
 | `agent/plans/PLAN-worktree-lease.md` | approved | 358 | 1 | 15 | 59821 |
 | `agent/plans/PLAN-writer-chains-and-floor.md` | approved | 52 | 2 | 8 | 12787 |
 | `agent/plans/PLAN-www-bundle-determinism.md` | compacted | 38 | 0 | 0 | 2592 |
