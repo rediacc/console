@@ -703,12 +703,14 @@ def _stdin_ctx(redirs=(), upstream=None, outer=()):
     return (tuple(redirs), upstream, tuple(outer))
 
 
-def interpreter_programs(cmd, depth=0, files=None, stdin=()):
+def interpreter_programs(cmd, depth=0, files=None, stdin=(), captured=None, consumed=False):
     """Every `(family, program text)` `cmd` hands an interpreter: `python3 -c`, `node -e`, `perl -e`, `ruby -e`, and each of them reading a heredoc, a here-string or a piped `cat`/`echo` as its program.
 
     It walks the same token structure `shellscan._analyse` walks (subshells, brace groups, pipelines, `$(...)`, the prefix commands `_strip_prefixes` drops), and descends into a shell's own payload (`sh -c`, `bash <<EOF`, `eval`), because `sh -c "python3 - <<EOF ..."` is the same program one level down. `_Run` records argv but not redirects, which is why this cannot read `_analyse(cmd).runs` alone: a heredoc is a redirect.
 
     A group's stdin (`{ ...; } < f`, `(...) <<EOF`, `cat f | { ...; }`) is the stdin of the first command of each pipeline inside it, and a shell's stdin (`git show | sh -c 'python3 -'`) is the stdin `stdin` hands the first commands of its payload. When `files` is a list, each `(family, kind, value)` a stdin program reads that is not text the command line holds is appended to it, `family` being "shell" for a shell reading its script on stdin: `("file", word)` for a file, read by `_redirect_verdict`, and `("unread", producer)` for a source the hook cannot read.
+
+    When `captured` is a set, the text of every program whose output another command may read is added to it (`_output_read`): one inside a command substitution, one piped into a stage that is not a plain text filter (TEXT_FILTERS), and every program of a payload whose own output is read that way (`consumed`).
     """
     out: list[tuple[str, str]] = []
     if depth > MAX_PROGRAM_DEPTH or cmd == "":
@@ -836,14 +838,19 @@ def interpreter_programs(cmd, depth=0, files=None, stdin=()):
             return got + stdin_sources(own, up, level + 1, piped=reads_stdin or not names)
         return [("unread", "`%s`" % _shorten(" ".join(argv)))]
 
-    def take(family, ctx_own, ctx, evaluated=False):
+    def found(family, code, used):
+        out.append((family, code))
+        if used and captured is not None:
+            captured.add(code)
+
+    def take(family, ctx_own, ctx, evaluated=False, used=True):
         """Read what a stdin program reads. `evaluated` is an inline program's stdin (`_evaluates_stdin`), whose text may be run as code or as a command line, so it is judged as both."""
         for kind, value in stdin_sources(ctx_own, ctx):
             if kind == "text":
                 if family == "shell":
-                    out.extend(interpreter_programs(value, depth + 1, files))
+                    out.extend(interpreter_programs(value, depth + 1, files, (), captured, used))
                 else:
-                    out.append((family, value))
+                    found(family, value, used)
                     if evaluated:
                         out.append(("shell", value))
             elif files is not None:
@@ -852,16 +859,16 @@ def interpreter_programs(cmd, depth=0, files=None, stdin=()):
     def words_subs(parts):
         for part in parts:
             if part.sub is not None:
-                walk(shellscan._parse(part.sub), _stdin_ctx())
+                walk(shellscan._parse(part.sub), _stdin_ctx(), True)
             if part.parts:
                 words_subs(part.parts)
 
-    def element(stage, ctx):
+    def element(stage, ctx, used):
         if stage[0] in ("sub", "brace"):
             own = [
                 t for t in (stage[2] if len(stage) > 2 else []) if isinstance(t, shellscan._Redir)
             ]
-            walk(stage[1], _stdin_ctx(own + list(ctx[0]), ctx[1], ctx[2]))
+            walk(stage[1], _stdin_ctx(own + list(ctx[0]), ctx[1], ctx[2]), used)
             return
         words = [t for t in stage[1] if isinstance(t, shellscan._Word)]
         own = [t for t in stage[1] if isinstance(t, shellscan._Redir)]
@@ -877,28 +884,34 @@ def interpreter_programs(cmd, depth=0, files=None, stdin=()):
         if program is not None:
             family, mode, code = program
             if mode == "c" and code is not None:
-                out.append((family, code))
+                found(family, code, used)
                 if family != "shell" and _evaluates_stdin(family, code):
-                    take(family, own, ctx, evaluated=True)
+                    take(family, own, ctx, evaluated=True, used=used)
             elif mode == "stdin":
-                take(family, own, ctx)
+                take(family, own, ctx, used=used)
         elif base in shellscan.SHELL_NAMES:
             mode, payload = shellscan._shell_payload(argv)
             if mode == "c" and payload is not None:
-                out.extend(interpreter_programs(payload, depth + 1, files, stdin_sources(own, ctx)))
+                out.extend(
+                    interpreter_programs(
+                        payload, depth + 1, files, stdin_sources(own, ctx), captured, used
+                    )
+                )
             elif mode == "stdin":
-                take("shell", own, ctx)
+                take("shell", own, ctx, used=used)
         elif base == "eval":
             out.extend(
-                interpreter_programs(" ".join(argv), depth + 1, files, stdin_sources(own, ctx))
+                interpreter_programs(
+                    " ".join(argv), depth + 1, files, stdin_sources(own, ctx), captured, used
+                )
             )
         else:
             # A LAUNCHER'S COMMAND (#503f0ba8): `find . -exec python3 -c '...' \;` and `npx -c '...'` hand an interpreter its program one level down, so the launched command is walked as a command line of its own, quoted back so its program text stays one word.
             for how, launched in shellscan._launched(base, argv):
                 src = launched if how == "text" else shellscan._quote_argv(launched)
-                out.extend(interpreter_programs(src, depth + 1, files))
+                out.extend(interpreter_programs(src, depth + 1, files, (), captured, used))
 
-    def walk(items, ctx):
+    def walk(items, ctx, used):
         for item in items:
             if item[0] == "sep":
                 continue
@@ -906,11 +919,35 @@ def interpreter_programs(cmd, depth=0, files=None, stdin=()):
             prev = ctx
             for pos, stage in enumerate(stages):
                 here = ctx if pos == 0 else _stdin_ctx((), (stages[pos - 1], prev))
-                element(stage, here)
+                element(stage, here, used or _output_read(stages[pos + 1 :]))
                 prev = here
 
-    walk(tree, _stdin_ctx((), None, stdin))
+    walk(tree, _stdin_ctx((), None, stdin), consumed)
     return out
+
+
+# WHERE A PROGRAM'S OUTPUT GOES DECIDES WHETHER ITS STRINGS ARE COMMANDS (#97a7d5cc). A program's output a command substitution captures, or a pipe hands to a shell, `xargs`, `awk` or any stage that may run it, can be a command line, so `_program_verdict` reads such a program's strings as commands whatever it calls. Only a stage in TEXT_FILTERS, with no substitution in its words, passes text on as text; `sort` (`--compress-program`), `tee` (`>(...)`), `sed` (`e`) and `awk` (`system`) can each run it and are left out.
+TEXT_FILTERS = frozenset(
+    ("head", "tail", "wc", "cut", "uniq", "grep", "egrep", "fgrep", "tr", "column", "nl", "fold", "tac", "rev", "cat")
+)  # fmt: skip
+
+
+def _has_sub(parts):
+    return any(part.sub is not None or _has_sub(part.parts) for part in parts)
+
+
+def _output_read(later):
+    """May a stage in `later`, the pipeline stages after a program, read its output as anything but text?"""
+    for stage in later:
+        if stage[0] != "cmd":
+            return True
+        words = [t for t in stage[1] if isinstance(t, shellscan._Word)]
+        if any(_has_sub(word.parts) for word in words):
+            return True
+        words, _ = shellscan._strip_prefixes(words)
+        if not words or shellscan._word_value(words[0]).rsplit("/", 1)[-1] not in TEXT_FILTERS:
+            return True
+    return False
 
 
 def _shorten(text, limit=80):
@@ -1150,8 +1187,24 @@ def _earlier_rewrite(run_, targets, cmd, cwd, depth=0):
                 argv.remove(operand)
             words += argv
         if any(os.path.basename(w) in names for w in words if "/" in w or w in names):
+            if _reviewed_reader(own, words):
+                continue
             return _clause(prior), False
     return None, appended
+
+
+# A CHECKER HANDED A SCRIPT IS NOT ITS WRITER (#97a7d5cc). Every argument of an earlier script run counted as an output, so `python3 .ci/scripts/quality/check_prose_style.py check x.ts && npx tsx x.ts` was refused as a rewrite of x.ts (measured 2026-12-19). A script tracked and unchanged from HEAD is reviewed code, the trust this guard already gives it to run anything unread, so handed the path with no word that asks for a write (WRITE_WORD: an in-place, output or fix option, a write subcommand) it is read as a reader. An untracked or edited program, or one asked to write (`check_prose_style.py reflow --write x.ts`), is still a possible writer, and a redirect, `tee`, a copy or an in-place edit is refused above whatever runs it.
+WRITE_WORD = re.compile(
+    r"^(?:-[a-zA-Z]*[iwo][a-zA-Z]*|--(?:write|fix|in-?place|inplace|output|out|apply|update|overwrite|save|dest|target)\b.*"
+    r"|fix|format|fmt|write|rewrite|reflow|apply|update|regen\w*|generate|gen|sync|bump|migrate|edit|patch|replace)$"
+)
+
+
+def _reviewed_reader(own, words):
+    """Is the earlier run of the script `own`, handed `words`, a reader of the paths it names: the script tracked and unchanged from HEAD, and no word asking it to write?"""
+    if any(WRITE_WORD.match(word) for word in words):
+        return False
+    return _tracked_unchanged(own)
 
 
 def _with_disk(target, text):
@@ -1502,8 +1555,67 @@ def _code_mentions(code):
         return True
 
 
-def _python_verdict(code, depth):
-    """The arm a Python program text trips, or None. Python that does not parse runs nothing, but this module's own reading of a shell word may differ from bash's, so it falls back to the regex reading rather than to an allow."""
+# A PROGRAM THAT CANNOT LAUNCH ANYTHING RUNS NO PATH IT NAMES (#97a7d5cc). Each string of a program is read as a command line, so a path string is a script run by path, and `python3 -c "import ast;ast.parse(open('<f>').read())"` and a heredoc rewriting `<f>` were refused while `<f>` was a dirty file whose name and text spell the phrase (measured 2026-12-19 on this guard's own suite). A string runs only through a launcher in the program or through the program's output, so a program typed at the prompt (`_program_verdict` depth 0) whose output no command reads (`_output_read`) and that names no launcher has its strings judged by `_direct_verdict` alone: a string spelling the verb is still refused, a path is not run.
+# A LAUNCHER IS READ WIDE, as the stdin evaluator list is (`_EVALUATOR`): any of its words, the process starters it does not name (`posix_spawn`, `fork`, asyncio's `create_subprocess_*`, the `help` pager, `breakpointhook`), and any import outside PY_INERT_MODULES or JS_INERT_MODULES, since a module the hook does not read may run what it is handed. OUT OF REACH, stated: a launcher spelled from pieces this text does not hold, the edge every built string sits on.
+PY_LAUNCHERS = re.compile(
+    r"\b(?:posix_spawn\w*|create_subprocess_\w+|startfile|fork\w*|help|pydoc|breakpointhook)\b"
+)
+PY_INERT_MODULES = frozenset(
+    ("ast", "json", "re", "pathlib", "os", "sys", "io", "textwrap", "collections", "itertools", "functools",
+     "string", "math", "hashlib", "base64", "difflib", "tokenize", "token", "keyword", "datetime", "time",
+     "glob", "fnmatch", "shlex", "tempfile", "shutil", "csv", "unicodedata", "pprint", "enum", "dataclasses",
+     "typing", "statistics", "random", "struct", "binascii", "zlib", "gzip", "bz2", "lzma", "codecs", "html",
+     "copy", "heapq", "bisect", "decimal", "fractions", "stat", "errno", "tomllib", "configparser", "linecache")
+)  # fmt: skip
+JS_LAUNCHERS = re.compile(
+    r"\bprocess\s*(?:\[|\.\s*(?:binding|_linkedBinding|dlopen|mainModule)\b)|\bdlopen\b"
+    r"|\bmodule\s*\.\s*(?:constructor|require)\b|\brequire\s*\.\s*(?:main|cache)\b"
+)
+JS_MODULE = re.compile(
+    r"""\b(?:require|import)\s*\(\s*(['"`])([^'"`]*)\1|\bfrom\s*(['"])([^'"]*)\3|\bimport\s*(['"])([^'"]*)\5"""
+)
+JS_INERT_MODULES = frozenset(
+    ("fs", "fs/promises", "path", "os", "util", "url", "assert", "buffer", "events", "string_decoder",
+     "readline", "zlib", "crypto", "querystring")
+)  # fmt: skip
+
+
+def _python_launches(tree, code):
+    """Can the Python program `code` (parsed as `tree`) start a process or run text as code? Errs towards yes."""
+    view = _python_code_view(code)
+    if (
+        _EVALUATOR["python"].search(view)
+        or PY_LAUNCHERS.search(view)
+        or _PY_MODULE_REACH.search(code)
+    ):
+        return True
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names = [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            if node.level:
+                return True
+            names = [node.module or ""]
+        else:
+            continue
+        if any(name.split(".")[0] not in PY_INERT_MODULES for name in names):
+            return True
+    return False
+
+
+def _js_launches(code):
+    """Can the JS-family program `code` start a process or run text as code? Errs towards yes."""
+    if _EVALUATOR["js"].search(code) or JS_LAUNCHERS.search(code):
+        return True
+    for m in JS_MODULE.finditer(code):
+        name = m.group(2) if m.group(2) is not None else (m.group(4) or m.group(6) or "")
+        if name.removeprefix("node:") not in JS_INERT_MODULES:
+            return True
+    return False
+
+
+def _python_verdict(code, depth, free=False):
+    """The arm a Python program text trips, or None. Python that does not parse runs nothing, but this module's own reading of a shell word may differ from bash's, so it falls back to the regex reading rather than to an allow. `free`: no command reads the program's output, so with no launcher its strings run nothing (`_python_launches`)."""
     try:
         tree = ast.parse(code)
         mentions = _code_mentions(code)
@@ -1518,8 +1630,9 @@ def _python_verdict(code, depth):
             strings.append(value)
     sequences = list(_sequences(tree))
     called = set()
+    programs = not free or _python_launches(tree, code)
     for value in dict.fromkeys(strings + folds):
-        verdict = shell_verdict(value, depth)
+        verdict = shell_verdict(value, depth, programs)
         if verdict:
             return verdict
     # A string handed to eval, exec or compile is Python, not shell: judged as a program one level down.
@@ -1534,7 +1647,7 @@ def _python_verdict(code, depth):
         if _adjacent(seq, "worktree", "add"):
             return "git"
         if any(e is not None for e in seq) and len(seq) > 1:
-            verdict = shell_verdict(_joined(seq), depth)
+            verdict = shell_verdict(_joined(seq), depth, programs)
             if verdict:
                 return verdict
     modules = set(strings)
@@ -1582,10 +1695,10 @@ def _text_literals(code, mentions=None):
             yield from _filled(UNKNOWN + built, mentions)
 
 
-def _text_verdict(code, depth, mentions=None):
-    """The arm a program text trips, read by regex: for a node/perl/ruby program, and for Python that `ast` cannot parse. `mentions` is `_text_literals`'s."""
+def _text_verdict(code, depth, mentions=None, programs=True):
+    """The arm a program text trips, read by regex: for a node/perl/ruby program, and for Python that `ast` cannot parse. `mentions` is `_text_literals`'s; `programs` False judges each literal by `_direct_verdict` alone (a program that launches nothing, `_js_launches`)."""
     for literal in _text_literals(code, mentions):
-        verdict = shell_verdict(literal, depth)
+        verdict = shell_verdict(literal, depth, programs)
         if verdict:
             return verdict
     if ARGV_WORKTREE_ADD.search(code):
@@ -1615,16 +1728,20 @@ def _direct_verdict(cmd, base=None):
     return None
 
 
-def _code_verdict(family, code, depth):
+def _code_verdict(family, code, depth, free=False):
+    """The arm the program `code` of `family` trips. `free`: a program typed at the prompt whose output no command reads (#97a7d5cc, `_output_read`)."""
     if family == "python":
-        return _python_verdict(code, depth)
+        return _python_verdict(code, depth, free)
     if family == "shell":
         # `bun exec "<command line>"` runs its operand through Bun's shell, and a program fed to an evaluator on stdin may be one too: either is read as a command line.
         return shell_verdict(code, depth)
     if family in SLASH_FAMILIES:
         # A comment does not license filling a built string's hole with the verb, as `_code_mentions` reads it for Python (#1ecd3fec: check-deps.ts's comment `worktree` filled a `${name}` hole into `worktree add`).
         return _text_verdict(
-            code, depth, _mentions_worktree(_slash_code_text(_mask_file_names(code)))
+            code,
+            depth,
+            _mentions_worktree(_slash_code_text(_mask_file_names(code))),
+            not free or _js_launches(code),
         )
     return _text_verdict(code, depth)
 
@@ -2029,8 +2146,9 @@ def _program_verdict(cmd, depth, cwd=None):
     if depth >= MAX_PROGRAM_DEPTH:
         return None
     files: list[tuple[str, str, str]] = []
-    for family, code in interpreter_programs(cmd, files=files):
-        verdict = _code_verdict(family, code, depth + 1)
+    captured: set[str] = set()
+    for family, code in interpreter_programs(cmd, files=files, captured=captured):
+        verdict = _code_verdict(family, code, depth + 1, not depth and code not in captured)
         if verdict:
             return verdict
     for family, kind, value in files:
@@ -2665,8 +2783,8 @@ def _lease_evidence(run_, argv, at, names=None):
     return any(names_lease(w, here, names) for w in rest)
 
 
-def shell_verdict(cmd, depth=0):
-    """Which arm refuses the shell command `cmd`: "git", "run.sh", "port", "lease", or None, counting what any program inside it runs.
+def shell_verdict(cmd, depth=0, programs=True):
+    """Which arm refuses the shell command `cmd`: "git", "run.sh", "port", "lease", or None, counting what any program inside it runs, unless `programs` is False (a string of a program that launches nothing, #97a7d5cc).
 
     Inside a program (depth > 0) a string that cannot spell `worktree` and one of the judged verbs (`add`, `create`, LEASE_VERBS) once quotes and backslashes are gone is skipped without a walk: every arm needs that word and one of those verbs, and a Python heredoc holds thousands of strings that are not commands (3,000 list literals naming `worktree list` took 2.9 s before the verb joined the filter).
     """
@@ -2674,7 +2792,7 @@ def shell_verdict(cmd, depth=0):
         return None
     if depth > 0 and not _could_spell(cmd):
         return None
-    return _direct_verdict(cmd) or _program_verdict(cmd, depth)
+    return _direct_verdict(cmd) or (_program_verdict(cmd, depth) if programs else None)
 
 
 GIT_MESSAGE = (

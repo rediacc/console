@@ -1429,9 +1429,10 @@ REWRITE_ROWS = [
         "python3 - <<'EOF'\nopen('%s/rw_stdin.py', 'w').write('x')\nEOF\npython3 %s/rw_stdin.py"
         % (RW, RW),
     ),
+    # An untracked program: a tracked one unchanged from HEAD, handed the path with no write word, is a reader since #97a7d5cc ("checker, not writer" controls).
     (
         "rewrite: a script run with its own path as an argument, two spellings",
-        'python3 %s %s & python3 "$R"/%s X' % (WAKE, WAKE, WAKE),
+        'python3 %s/rw_reader.py %s/rw_reader.py & python3 "$R"/rw_reader.py X' % (RW, RW),
     ),
     # #a2b0b46a: the writers the misfire fix below must keep. An unknown part before a literal tail still names the script, a tool write among a run's words still counts beside a redirect, and a wrapper path that resolves to no tracked lease_weight.py is not the wrapper.
     (
@@ -1584,6 +1585,10 @@ READ_NOT_RUN_CONTROLS = [
     (
         "read, not run: the misfire, typed",
         'python3 -c "import ast;ast.parse(open(\\"%s\\").read())"' % SELF,
+    ),
+    (
+        "checker, not writer: a tracked script handed its own path",
+        'python3 %s %s & python3 "$R"/%s X' % (WAKE, WAKE, WAKE),
     ),
     (
         "checker, not writer: a check, then the script",
