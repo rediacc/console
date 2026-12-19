@@ -48,6 +48,7 @@ from rediacc_ci.dev import (
     branch_sync,
     git_bounded,
     land_blame,
+    land_queue,
     landing,
     landing_promote,
     lease_snapshot,
@@ -965,6 +966,39 @@ def cmd_switch(args: list[str]) -> int:
 
 KEEP = "--keep"
 KEEP_GC_LINE = "gc skipped: --keep leaves the lease's tree for its next chained box"
+DIRECT = "--direct"
+
+
+def queued_instead(args: list[str], root=None) -> int | None:
+    """PLAN-land-queue-speed-2.md QS3 (operator ruling ASKED:2026-12-19T17:56Z): a `land <id> --all --me <me>` while the land-queue drainer runs takes the land lock beside it (all 127 minutes of lock wait on 2026-12-19 were such runs), so the lease is queued as a priority entry instead and 0 is returned; None when the call is not such a landing, `--direct` is given, or no drainer runs."""
+    if "--all" not in args or "--me" not in args or DIRECT in args:
+        return None
+    if any(a in args for a in ("--queue", "--batch", "--ticks", "--run")):
+        return None
+    at = args.index("--me")
+    me = args[at + 1] if at + 1 < len(args) else ""
+    ids = [
+        a for i, a in enumerate(args) if not a.startswith("-") and (i == 0 or args[i - 1] != "--me")
+    ]
+    if len(ids) != 1 or not me:
+        return None
+    common = Path(land_queue.common_dir(root or os.getcwd()))
+    if not land_queue._drainer_alive(common):
+        return None
+    n = land_queue.enqueue(common, ids, me, None, keep=KEEP in args, priority=True)
+    log.info(
+        "the land-queue drainer is running, so %s was queued as priority entry %d instead of landing beside it (%s lands it directly)"
+        % (ids[0], n, DIRECT)
+    )
+    return 0
+
+
+def cmd_land_cli(args: list[str]) -> int:
+    """The `land` verb as typed (QS3): a landing beside a live drainer is queued first (`queued_instead`), anything else is `cmd_land`. The conversion lives here, not in `cmd_land`, so a caller of `cmd_land` (a test above all) never reaches the live queue of the checkout it runs in."""
+    queued = queued_instead(args)
+    if queued is not None:
+        return queued
+    return cmd_land([a for a in args if a != DIRECT])
 
 
 def cmd_land(args: list[str]) -> int:
@@ -1003,7 +1037,7 @@ COMMANDS = {
     "lease": worktree_lease.cmd_lease,
     "pin": worktree_lease.cmd_pin,
     "bind": worktree_lease.cmd_bind,
-    "land": cmd_land,
+    "land": cmd_land_cli,
     "blame": land_blame.cmd_blame,
     "refresh": worktree_refresh.cmd_refresh,
     "commit": worktree_commit.cmd_commit,

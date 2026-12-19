@@ -573,13 +573,15 @@ def _live_repair(entry, opened):
 
 
 def _start_order(entries, opened):
-    """The pending entries of `entries` in the order the drainer starts them: live repairs first, then the conflict retries (`retry`), then the rest, each group in enqueue order. The remainder of a split entry (`_split_head`) keeps the place of the entry it came from (`order`), ahead of entries queued after that one."""
+    """The pending entries of `entries` in the order the drainer starts them: live repairs first, then the lead's priority landings (`priority`, PLAN-land-queue-speed-2.md QS3), then the conflict retries (`retry`), then the rest, each group in enqueue order. The remainder of a split entry (`_split_head`) keeps the place of the entry it came from (`order`), ahead of entries queued after that one."""
     pending = sorted(
         (e for e in entries if e["state"] == "pending"), key=lambda e: e.get("order", e["n"])
     )
     repairs = [e for e in pending if _live_repair(e, opened)]
-    retries = [e for e in pending if e not in repairs and e.get("retry")]
-    return repairs + retries + [e for e in pending if e not in repairs and e not in retries]
+    firsts = [e for e in pending if e not in repairs and e.get("priority")]
+    retries = [e for e in pending if e not in repairs and e not in firsts and e.get("retry")]
+    early = repairs + firsts + retries
+    return early + [e for e in pending if e not in early]
 
 
 def _is_forwarded_name(name):
@@ -932,8 +934,9 @@ def enqueue(
     keep=False,
     rebasing=None,
     remarked=None,
+    priority=False,
 ):
-    """Append one entry and start a drainer when none runs; returns its number. `repair` is the `--repair` area; `trailers(common, ids)` reads the leases' `Land-Repair:` areas (default `lease_repair_trailers`); `resolved(common, ids, me, root)` is the hand-resolution refusal (default `resolved_review_refusal`), and `shared(common, ids, root)` the shared-path warning lines (default `shared_path_warnings`), printed once the entry is queued. `empty(common, ids)` names the leases holding no unlanded commit (default `empty_leases`); one refuses the enqueue. `rebasing(common, ids)` names the leases with a rebase in progress (default `rebasing_leases`); one refuses the enqueue too. A `remarked` list receives the entry number when `--repair` re-marked a pending entry instead of queueing a new one."""
+    """Append one entry and start a drainer when none runs; `priority` (QS3) starts it right after the live repairs; returns its number. `repair` is the `--repair` area; `trailers(common, ids)` reads the leases' `Land-Repair:` areas (default `lease_repair_trailers`); `resolved(common, ids, me, root)` is the hand-resolution refusal (default `resolved_review_refusal`), and `shared(common, ids, root)` the shared-path warning lines (default `shared_path_warnings`), printed once the entry is queued. `empty(common, ids)` names the leases holding no unlanded commit (default `empty_leases`); one refuses the enqueue. `rebasing(common, ids)` names the leases with a rebase in progress (default `rebasing_leases`); one refuses the enqueue too. A `remarked` list receives the entry number when `--repair` re-marked a pending entry instead of queueing a new one."""
     common = pathlib.Path(common)
     root = queue_root(common)
     ids = [lease_id_of(i) for i in ids]
@@ -1042,6 +1045,8 @@ def enqueue(
             event["repair"] = repair
         if keep:
             event["keep"] = list(ids)
+        if priority:
+            event["priority"] = True
         if repairs:
             event["repairs"] = sorted(repairs)
         event["env"] = forwarded_env_names()
