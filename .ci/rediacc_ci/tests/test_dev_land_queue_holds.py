@@ -295,6 +295,15 @@ def _floor_counting(calls, rc=0):
     return run
 
 
+def _early(run_floor, run_reseed=None):
+    return lq.EarlyFloors(
+        run_floor,
+        read_deferral=lambda _t: None,
+        workers=1,
+        run_reseed=run_reseed or (lambda _r, _i: []),
+    )
+
+
 def _floor_now(world, run_floor, early):
     return lq.floor_reds(
         world["common"],
@@ -315,9 +324,8 @@ def test_an_early_floor_taken_during_the_previous_batch_is_used_without_a_second
     world["record"]("l-1")
     early_calls: list[tuple[str, Any]] = []
     turn_calls: list[tuple[str, Any]] = []
-    early = lq.EarlyFloors(_floor_counting(early_calls), read_deferral=lambda _t: None, workers=1)
+    early = _early(_floor_counting(early_calls))
     early.start([("l-1", world["tree"], world["base"])])
-    early.stop()
     assert _floor_now(world, _floor_counting(turn_calls), early) == {}
     early.join()
     assert len(early_calls) == 1
@@ -332,7 +340,7 @@ def test_a_new_commit_or_a_dirty_tree_voids_the_early_floor(world, change):
     world["record"]("l-1")
     early_calls: list[tuple[str, Any]] = []
     turn_calls: list[tuple[str, Any]] = []
-    early = lq.EarlyFloors(_floor_counting(early_calls), read_deferral=lambda _t: None, workers=1)
+    early = _early(_floor_counting(early_calls))
     early.start([("l-1", world["tree"], world["base"])])
     early.join()
     if change == "commit":
@@ -350,9 +358,7 @@ def test_a_red_early_floor_is_used_as_a_red(world):
     world["record"]("l-1")
     early_calls: list[tuple[str, Any]] = []
     turn_calls: list[tuple[str, Any]] = []
-    early = lq.EarlyFloors(
-        _floor_counting(early_calls, rc=1), read_deferral=lambda _t: None, workers=1
-    )
+    early = _early(_floor_counting(early_calls, rc=1))
     early.start([("l-1", world["tree"], world["base"])])
     early.join()
     reds = _floor_now(world, _floor_counting(turn_calls), early)
@@ -377,3 +383,32 @@ def test_early_floors_skip_the_running_batch_and_linked_leases(world, monkeypatc
     monkeypatch.setattr(lq, "pre_floor_holds", lambda _c, _e: {})
     picked = lq.early_floor_leases(world["common"], entries, {"l-1"}, 8, str(world["root"]))
     assert [i for i, _t, _b in picked] == ["l-3"]
+
+
+def test_an_early_floor_reseeds_first_and_a_failed_seed_keeps_no_result(world):
+    """Review 6aea86b5.1: the early floor runs the dependency re-seed the turn runs, and a seed that fails keeps no result, so the turn floors again."""
+    _commit(world["tree"], "src/app.txt", "one\nLEASE\nthree\n", "lease edit")
+    world["record"]("l-1")
+    seeded: list[tuple[str, str]] = []
+
+    def reseed(root, lease_id):
+        seeded.append((root, lease_id))
+        return []
+
+    early_calls: list[tuple[str, Any]] = []
+    early = _early(_floor_counting(early_calls), run_reseed=reseed)
+    early.start([("l-1", world["tree"], world["base"])], str(world["root"]))
+    early.join()
+    assert seeded == [(str(world["root"]), "l-1")]
+
+    def failing(_root, _lease_id):
+        raise RuntimeError("seed failed")
+
+    early_calls.clear()
+    turn_calls: list[tuple[str, Any]] = []
+    early = _early(_floor_counting(early_calls), run_reseed=failing)
+    early.start([("l-1", world["tree"], world["base"])], str(world["root"]))
+    early.join()
+    _floor_now(world, _floor_counting(turn_calls), early)
+    assert early_calls == [], "no early floor runs after a failed seed"
+    assert len(turn_calls) == 1, "the turn floors again"

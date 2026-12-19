@@ -1913,24 +1913,31 @@ class EarlyFloors:
     `start(ids)` floors each lease of `ids` in its own tree, at most FLOOR_WORKERS at once (the floor weight; each floor is its own `lease_weight --heavy` scope); `stop()` starts no further floor and leaves the running ones to finish.
     `take(lease_id, tree, base)` waits for that lease's floor when one runs, and returns its `(rc, out, deferral, seconds)` only while `floor_key` still reads the key it was run at: a new commit, a refresh (a new base) or a dirty tree voids it, and the floor then runs again as before. A floor that raised keeps no result."""
 
-    def __init__(self, run_floor, read_deferral=None, workers=None):
+    def __init__(self, run_floor, read_deferral=None, workers=None, run_reseed=None):
         self.run_floor = run_floor
         self.read_deferral = lease_deferral if read_deferral is None else read_deferral
+        # The dependency re-seed `floor_reds` runs before a floor: without it a slimmed lease's early floor fails on missing modules alone, and that red would be reused in its turn (review 6aea86b5.1).
+        self.run_reseed = default_reseed if run_reseed is None else run_reseed
         self.pool = concurrent.futures.ThreadPoolExecutor(
             max_workers=max(1, FLOOR_WORKERS if workers is None else workers)
         )
         self.futures: dict[str, concurrent.futures.Future] = {}
         self.stopped = threading.Event()
 
-    def start(self, leases):
-        """Floor each `(lease_id, tree, base)` not already floored or running."""
+    def start(self, leases, root="."):
+        """Floor each `(lease_id, tree, base)` not already floored or running; `root` is the main checkout the re-seed reads."""
         self.stopped.clear()
         for lease_id, tree, base in leases:
             if lease_id not in self.futures:
-                self.futures[lease_id] = self.pool.submit(self._one, tree, base)
+                self.futures[lease_id] = self.pool.submit(self._one, root, lease_id, tree, base)
 
-    def _one(self, tree, base):
+    def _one(self, root, lease_id, tree, base):
         if self.stopped.is_set():
+            return None
+        try:
+            self.run_reseed(root, lease_id)
+        except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+            # A seed that fails keeps no result: the lease's turn re-seeds and defers on the seed's own error, as before.
             return None
         key = floor_key(tree, base)
         if key is None:
@@ -2019,7 +2026,7 @@ def _start_early_floors(common, early, batch_entry, reds):
             "early floors: started for lease(s) %s while entry %s runs"
             % (" ".join(i for i, _t, _b in leases), batch_entry.get("n")),
         )
-        early.start(leases)
+        early.start(leases, batch_entry.get("root") or ".")
 
 
 def floor_reds(
