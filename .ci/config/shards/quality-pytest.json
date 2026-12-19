@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-19T08:35:36.150Z",
+  "generatedAt": "2026-12-19T09:30:49.973Z",
   "legs": [
     {
       "index": 1,
@@ -665,6 +665,7 @@
         "pytest:.ci/rediacc_ci/tests/test_housekeeping_retry_failed_runs.py",
         "pytest:.ci/rediacc_ci/tests/test_infra_renet_pkg_matrix.py",
         "pytest:.ci/rediacc_ci/tests/test_legal_entity.py",
+        "pytest:.ci/rediacc_ci/tests/test_manifest_signature.py",
         "pytest:.ci/rediacc_ci/tests/test_onprem_suite_local_mcp.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_bench_ai_provider.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_bench_production_standing.py",
