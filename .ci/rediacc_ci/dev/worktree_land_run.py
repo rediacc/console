@@ -2167,7 +2167,7 @@ def _generate(plan, run, ctx, before, messages):
     else:
         what = "the gen-docs regions"
         why = (
-            "No registry output moved after the picks of lease %s; landing ran gen-docs and commits what it moved."
+            "No output of .ci/config/generated-artifacts.json moved after the picks of lease %s; landing ran gen-docs, and the doc regions it moved ride this commit."
             % plan.lease_id
         )
     body = [
