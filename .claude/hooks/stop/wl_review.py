@@ -1071,11 +1071,23 @@ def _policy():
     return _POLICY[0]
 
 
+def records_root(root):
+    """The checkout whose `agent/` holds the records for `root`: the main checkout holding `root` when `root` is a lease tree (`wl_core.lease_main`), else `root` itself.
+
+    A LEASE HOLDS NO RECORD (PR-TASK a43284ad, measured 2026-12-19). A lease at `<main>/.claude/worktrees/<id>` never commits `agent/**` (`block_lease_boundary`), so a record written there is stranded. A lease's own copy of this file has its CONSOLE_ROOT in the lease, and a `--run` typed there wrote 9cfa34e9's record and a 255-row security ledger (`wl_reviewsec`) into lease agent-a16795fe912a4c49c; `./run.sh worktree refresh` then refused the lease as dirty. Every entry that reads or writes records (review_root, `--run` and its `--root`, run_review, trigger, verb) passes its root through here. The commit under review is still read from the lease's object store, which the main checkout shares.
+    """
+    import wl_core
+
+    tree = pathlib.Path(root)
+    return wl_core.lease_main(tree) or tree
+
+
 def review_root(project, cwd=None):
     """The tree whose review records a review verb typed in `cwd` (default: the process's cwd) acts on: the bound tree `cwd` lies in, else `project`.
 
-    TWO TREES, TWO RECORD DIRECTORIES (worklist #edb41f10, measured 2026-11-21). The landing tree holds the PR branch and the main checkout the development branch, and each branch's records live in its own tree's `agent/reviews/<branch>/`. The worklist store resolves to the main checkout from either tree, and the review verbs once resolved there too: `--review-commit` typed in the landing tree committed the development branch's records in the main checkout and left the landing record uncommitted. With no landing record, or a `cwd` in neither bound tree, the answer is `project`, the reading before the binding existed.
+    TWO TREES, TWO RECORD DIRECTORIES (worklist #edb41f10, measured 2026-11-21). The landing tree holds the PR branch and the main checkout the development branch, and each branch's records live in its own tree's `agent/reviews/<branch>/`. The worklist store resolves to the main checkout from either tree, and the review verbs once resolved there too: `--review-commit` typed in the landing tree committed the development branch's records in the main checkout and left the landing record uncommitted. With no landing record, or a `cwd` in neither bound tree, the answer is `project`, the reading before the binding existed. A `project` that is a lease tree (the lease's own copy of this file) is read as the main checkout holding it (`records_root`), and a `cwd` inside a lease lies inside that main checkout.
     """
+    project = records_root(project)
     policy = _policy()
     try:
         where = cwd or os.getcwd()
@@ -1444,8 +1456,9 @@ def operation_pending(root, repo):
 def trigger(root, repo, cfg=None, spawn=spawn_detached):
     """Start reviewers for up to `max_spawn_per_trigger` uncovered commits of the repo's branch. Returns [(sha, pid)].
 
-    NOTHING STARTS while a history operation is halted in `repo` or in `root`, the tree the records land in (`operation_pending`, worklist #b07162cf): a reviewer appends to agent/reviews/<branch>/clean.jsonl or writes `<sha>.md`, and one unstaged tracked record makes `git rebase --continue` refuse. The replayed commits are reviewed once the operation ends, by the next trigger and by the backlog, which ask `uncovered` afresh.
+    NOTHING STARTS while a history operation is halted in `repo` or in `root`, the tree the records land in (`operation_pending`, worklist #b07162cf): a reviewer appends to agent/reviews/<branch>/clean.jsonl or writes `<sha>.md`, and one unstaged tracked record makes `git rebase --continue` refuse. The replayed commits are reviewed once the operation ends, by the next trigger and by the backlog, which ask `uncovered` afresh. A lease `root` is its main checkout (`records_root`).
     """
+    root = records_root(root)
     if operation_pending(root, repo):
         return []
     cfg = cfg or load_config(root)
@@ -2647,7 +2660,8 @@ def run_review(
     now=None,
     log=print,
 ):
-    """Review one commit and record it: a ledger line for a `ledger_eligible` verdict, a `<sha40>.md` file for any other. Returns the path written (the ledger, or the file), or None when nothing was owed (a live reviewer, a rebased copy, a reviews-only commit)."""
+    """Review one commit and record it: a ledger line for a `ledger_eligible` verdict, a `<sha40>.md` file for any other. Returns the path written (the ledger, or the file), or None when nothing was owed (a live reviewer, a rebased copy, a reviews-only commit). A lease `root` records in its main checkout (`records_root`)."""
+    root = records_root(root)
     cfg = cfg or load_config(root)
     repo = repo_from_label(root, repo_label_text)
     full = git_out(repo, "rev-parse", "-q", "--verify", "%s^{commit}" % sha)
@@ -4891,8 +4905,8 @@ def drop_foreign_reviews(root, branch, write):
 
 
 def verb(name, me, args, root, items_loader, branch=None, asked_ok=None):
-    """(rc, text) for one worklist review verb. `items_loader()` returns {item_id: (state, text, triage_verdict)} from the worklist fold and `asked_ok(text)` checks an `ASKED:` minute against the lead transcript; both are used only by a waiver."""
-    root = pathlib.Path(root)
+    """(rc, text) for one worklist review verb. `items_loader()` returns {item_id: (state, text, triage_verdict)} from the worklist fold and `asked_ok(text)` checks an `ASKED:` minute against the lead transcript; both are used only by a waiver. A lease `root` acts on its main checkout (`records_root`), as `worklist.py`'s own root does."""
+    root = records_root(root)
     if name == "--prune-reviews":
         return prune_reviews(root, args)
     branch = branch or current_branch(root)
@@ -5140,8 +5154,8 @@ def main(argv):
     if not argv or argv[0] in ("-h", "--help"):
         sys.stdout.write(USAGE)
         return 0 if argv else 2
-    # No --root: the bound tree the command was typed in (review_root), so --check and --status typed in the landing tree judge the PR branch's records there.
-    root = pathlib.Path(_opt(argv, "--root", "")) if "--root" in argv else review_root(CONSOLE_ROOT)
+    # No --root: the bound tree the command was typed in (review_root), so --check and --status typed in the landing tree judge the PR branch's records there. A root that is a lease tree, given or the file's own, is its main checkout (records_root).
+    root = records_root(_opt(argv, "--root", "")) if "--root" in argv else review_root(CONSOLE_ROOT)
     if argv[0] == "--run" and len(argv) >= 2:
         branch = _opt(argv, "--branch") or current_branch(root)
         if not branch:
