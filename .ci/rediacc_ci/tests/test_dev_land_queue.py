@@ -3749,3 +3749,86 @@ def test_a_refused_group_runs_each_floor_alone_and_says_why(common, tmp_path, mo
         "floor-group: leases a-1 b-1 run their floors alone: lease a-1 changes submodule private/renet"
         in path.read_text()
     )
+
+
+# ---- agent/plans/PLAN-land-queue-speed-2.md QS6: the quiet push run ----
+
+# The real class, kept at import: the autouse guard replaces `lq.CiQuickPush` with a stand-in that refuses every call.
+_REAL_CI_PUSH = lq.CiQuickPush
+
+
+def _previous_push(common, failed, rc=1, age_s=60, n=7):
+    """Plant the last full check run: its `.last.json` record and its log, written `age_s` seconds ago."""
+    d = common / "rediacc-land-queue"
+    d.mkdir(exist_ok=True)
+    (d / "ci-quick-push.last.json").write_text(json.dumps({"marker": "m0", "n": n}))
+    body = "".join("  %-40s npm run %s\n" % (g, g) for g in failed)
+    log = d / ("ci-quick-push.%d.log" % n)
+    log.write_text(
+        "run...\nFAILED:\n%srerun all failures:\n  x\nci:quick exited %d, so nothing is pushed\n"
+        % (body, rc)
+    )
+    then = time.time() - age_s
+    os.utime(log, (then, then))
+
+
+def test_qs6_a_known_failure_still_red_on_the_tip_holds_the_run(common):
+    _previous_push(common, ["check:ci-source-rules", "check:ci-pytest"], age_s=10 * 3600)
+    hold = lq.push_hold(
+        common, {"check:ci-source-rules": "red", "check:ci-lint": "ok"}, time.time()
+    )
+    assert (
+        "1 gate(s) the last run (entry 7) failed still fail on the tip: check:ci-source-rules"
+        in hold
+    )
+
+
+def test_qs6_a_recent_failed_run_holds_the_next_one(common):
+    _previous_push(common, ["check:ci-pytest"], age_s=600)
+    hold = lq.push_hold(common, {}, time.time())
+    assert "failed 1 gate(s) 10 min ago" in hold, hold
+
+
+def test_qs6_control_an_old_failure_now_green_lets_the_run_start(common):
+    _previous_push(common, ["check:ci-source-rules"], age_s=7 * 3600)
+    assert lq.push_hold(common, {"check:ci-source-rules": "ok"}, time.time()) == ""
+
+
+def test_qs6_control_a_green_or_missing_previous_run_never_holds(common):
+    assert lq.push_hold(common, {}, time.time()) == "", "no previous run"
+    _previous_push(common, [], rc=0, age_s=60)
+    assert lq.push_hold(common, {}, time.time()) == "", "a green previous run"
+
+
+def test_qs6_the_drainer_log_says_a_held_run_did_not_start(common):
+    _previous_push(common, ["check:ci-pytest"], age_s=120)
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
+    ci = FakeCiPush()
+    lq.drain(common, _marking(["m1"]), FakeRuns().then, ci_push=ci)
+    assert ci.runs == []
+    lines = _drainer_lines(common, "push step after batch 1:")
+    assert len(lines) == 1, lines
+    assert "not started: the last run (entry 7) failed 1 gate(s)" in lines[0], lines
+
+
+def test_qs6_wait_idle_polls_until_no_entry_is_pending(common, monkeypatch):
+    busy = iter([True, True, False])
+    naps = []
+    monkeypatch.setattr(lq, "queue_busy", lambda _c: next(busy))
+    monkeypatch.setattr(lq.time, "sleep", naps.append)
+    _REAL_CI_PUSH().wait_idle(common)
+    assert naps == [lq.PUSH_IDLE_POLL_S, lq.PUSH_IDLE_POLL_S]
+
+
+def test_qs6_a_queued_job_is_dropped_when_the_run_before_it_failed(common):
+    """The hold is read again when the worker takes the job: a run that failed after the job was queued keeps it from starting."""
+    _previous_push(common, ["check:ci-pytest"], age_s=30)
+    lq._pending_path(common, lq.CI_PUSH).write_text(
+        json.dumps({"n": 9, "marker": "m9", "root": str(common)})
+    )
+    ci = FakeCiPush()
+    lq._ci_push_worker(common, ci)
+    assert ci.runs == []
+    assert _drainer_lines(
+        common, "ci-quick-push (entry 9): not started: the last run (entry 7) failed"
+    )

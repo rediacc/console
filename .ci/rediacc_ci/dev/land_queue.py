@@ -3261,6 +3261,11 @@ class CiQuickPush:
             )
             return done.wait()
 
+    def wait_idle(self, common):
+        """Block until no queue entry is pending or running (QS6), polling every PUSH_IDLE_POLL_S seconds."""
+        while queue_busy(common):
+            time.sleep(PUSH_IDLE_POLL_S)
+
     def head_commit(self, root):
         """`(sha, tree)` of the checkout's HEAD, the tree read from that sha, so a commit landing after this read changes neither."""
         sha = _rev_parse(root, "HEAD")
@@ -3392,13 +3397,96 @@ def _ci_push_worker(common, steps):
         if held is None:
             return
         while True:
+            # QS6: a full check run waits for the queue to be idle; a fake `steps` without the method does not wait.
+            wait_idle = getattr(steps, "wait_idle", None)
+            if wait_idle is not None:
+                wait_idle(common)
             with _flock(pathlib.Path(common) / QUEUE_LOCK):
                 job = _read_pending(common, CI_PUSH)
                 if job is None:
                     fcntl.flock(held, fcntl.LOCK_UN)
                     return
                 _pending_path(common, CI_PUSH).unlink()
+            # QS6: the hold is read again when the job is taken, since the run before it may have failed after this job was queued.
+            hold = push_hold(common, _marker_known(common), time.time())
+            if hold:
+                _drainer_log(
+                    common,
+                    "%s (entry %s): not started: %s" % (CI_PUSH, job.get("n"), hold),
+                )
+                continue
             _ci_push_job(common, job, steps)
+
+
+# The quiet push run (agent/plans/PLAN-land-queue-speed-2.md QS6, operator ruling ASKED:2026-12-19T17:56Z "Skip while known failures remain"): no full check run starts while a gate its previous run failed is still red in the green marker's `known` map, nor sooner than PUSH_RETRY_S after a failed run (a failure the batches never read, such as `check:ci-pytest`, is not in that map), and a started run waits for the queue to be idle (`CiQuickPush.wait_idle`). On 2026-12-19 runs 2543 and 2566 each ran 418 gates for about two hours at the batch gates' CPU weight, beside a batch every time, and failed the same 64 gates.
+PUSH_RETRY_S = 6 * 3600
+PUSH_IDLE_POLL_S = 60
+_FAILED_SECTION_RE = re.compile(r"^FAILED:\n((?:  \S.*\n?)+)", re.MULTILINE)
+_PUSH_EXIT_RE = re.compile(r"ci:quick exited (\d+)")
+
+
+def previous_push(common):
+    """`(entry n, failed gate ids, finished at epoch, rc)` of the last full check run, read from its log (`<CI_PUSH>.<n>.log`); None when no run is recorded, its log cannot be read, or it has not exited yet (rc None)."""
+    try:
+        doc = json.loads(
+            (_log_dir(common) / ("%s.last.json" % CI_PUSH)).read_text(encoding="utf-8")
+        )
+        n = doc["n"]
+        log_path = _log_dir(common) / ("%s.%s.log" % (CI_PUSH, n))
+        text = log_path.read_text(encoding="utf-8", errors="replace")
+        finished = log_path.stat().st_mtime
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    exits = _PUSH_EXIT_RE.findall(text)
+    if not exits:
+        return None
+    sections = _FAILED_SECTION_RE.findall(text)
+    failed = set()
+    if sections:
+        failed = {line.split()[0] for line in sections[-1].splitlines() if line.strip()}
+    return n, failed, finished, int(exits[-1])
+
+
+def push_hold(common, known, now):
+    """Why no full check run starts now (QS6), or "": a gate the previous run failed is still red in `known` (the green marker's map), or that run failed less than PUSH_RETRY_S ago."""
+    prev = previous_push(common)
+    if prev is None:
+        return ""
+    n, failed, finished, rc = prev
+    if rc == 0:
+        return ""
+    still = sorted(g for g in failed if known.get(g, "ok") != "ok")
+    if still:
+        return "%d gate(s) the last run (entry %s) failed still fail on the tip: %s" % (
+            len(still),
+            n,
+            ", ".join(still[:8]) + (" and %d more" % (len(still) - 8) if len(still) > 8 else ""),
+        )
+    if now - finished < PUSH_RETRY_S:
+        return (
+            "the last run (entry %s) failed %d gate(s) %d min ago; the next starts %d h after it"
+            % (
+                n,
+                len(failed),
+                int((now - finished) // 60),
+                PUSH_RETRY_S // 3600,
+            )
+        )
+    return ""
+
+
+def queue_busy(common):
+    """True while an entry of the queue is pending or running, so a full check run would compete with a batch for the heavy cores."""
+    return any(e.get("state") in ("pending", "running") for e in fold(common).values())
+
+
+def _marker_known(common):
+    """The green marker's `known` map (gate id to "ok" or a red word); empty when the marker cannot be read."""
+    try:
+        text = (pathlib.Path(common) / worktree_land_run.GREEN_MARKER).read_text(encoding="utf-8")
+    except OSError:
+        return {}
+    return dict(land_delta.parse_marker(text).known or {})
 
 
 def _dispatch_ci_push(common, n, entry, steps):
@@ -3411,6 +3499,10 @@ def _dispatch_ci_push(common, n, entry, steps):
             "push step after batch %d: not started: %s%s"
             % (n, why, "; %s stay uncovered" % deferral_summary(owed) if owed else ""),
         )
+        return None
+    hold = push_hold(common, _marker_known(common), time.time())
+    if hold:
+        _drainer_log(common, "push step after batch %d: not started: %s" % (n, hold))
         return None
     last_path = _log_dir(common) / ("%s.last.json" % CI_PUSH)
     with _flock(pathlib.Path(common) / QUEUE_LOCK):
