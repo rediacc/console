@@ -9,7 +9,9 @@ WHAT COUNTS AS A WRITE, read by the lexer and never by a regex over the raw text
   - a word the walk cannot expand (`echo x >> $(echo agent/reggate/main.jsonl)`) whose text names a store directory: refused with the advice to spell the path, since what it lands on cannot be read;
   - Python that parses, by the paths its write calls open (`_py_store_write`), so a store path written only as data is no write; interpreter code the walk does not read as Python (node, perl, ruby, a Python program that does not parse): a line naming a store directory beside write code; code this hook cannot read at all is refused when the command names a store.
 
-RESIDUE, stated so nobody reads the green as more than it is: a path assembled from parts in non-Python code (`'agent/' + 'reggate'` in node) is not read, nor a Python write through a name bound in a scope the walk's interpreter reading does not follow (this guard's own reading binds a parameter only to its default and leaves what call sites hand it to the walk's records), nor a write by a tracked script edited to write a store and then run (that is not a direct write; its commit is reviewed). `rm -rf agent` removes every store and is not this guard's to judge.
+A LEASE'S COPY IS CLEANED UP, NOT FORGED (PR-TASK a43284ad, measured 2026-12-19). A path under `<main>/.claude/worktrees/<id>/agent/<store>` is a lease tree's checkout copy, which no reader folds and no lease commits; the store is the main checkout's `agent/`. A remove of such a copy, or a move of it away (`LEASE_COPY`), empties nothing a reader folds and is admitted, judged by its text and again where it resolves, so a link out of a lease into the main checkout's store is still refused. `mv` of a review-security.jsonl a reviewer stranded in a lease was refused before this. A hand write INTO a lease's copy is still refused: it forges a store line in a tree whose base is the store's, and nothing needs it.
+
+RESIDUE, stated so nobody reads the green as more than it is: the text readings (a word the walk cannot expand, interpreter code) do not read the lease copy, so Python that removes a lease's copy by a literal path is still refused; a path assembled from parts in non-Python code (`'agent/' + 'reggate'` in node) is not read, nor a Python write through a name bound in a scope the walk's interpreter reading does not follow (this guard's own reading binds a parameter only to its default and leaves what call sites hand it to the walk's records), nor a write by a tracked script edited to write a store and then run (that is not a direct write; its commit is reviewed). `rm -rf agent` removes every store and is not this guard's to judge.
 
 THIS GUARD HAS NO BASH TWIN (`OWN_SUITE = True`), so it is judged against `test-block_agent_store_shell_write.py` beside it and against its own DEFECT, never against a golden.
 """
@@ -38,6 +40,12 @@ if RULE.path is None:
     raise RuntimeError("the agent_store row of _write_rules.ROWS names no path")
 STORE_PATH = RULE.path
 MESSAGE = RULE.message[1]
+
+# A lease tree's checkout copy of a store: `<main>/.claude/worktrees/<id>/agent/<store>`, where that `agent/<store>` is the first store directory the path names. The tempered prefix keeps a store directory above the lease (a lease-shaped path inside the main checkout's `agent/reggate/`) out, and `.` or `..` is no lease id.
+LEASE_COPY = re.compile(
+    r"\A(?:(?!(?:\A|/)agent/(?:reggate|worklist|ledgers)(?:/|\Z)).)*"
+    r"(?:\A|/)\.claude/worktrees/(?!\.\.?/)[^/]+/agent/(?:reggate|worklist|ledgers)(?:/|\Z)"
+)
 
 # A store directory named in text (an unexpanded word, a line of code). Looser than STORE_PATH on purpose: the text is not a path yet, so its boundary is any non-path character.
 # The store directory names end at `/` or a non-name character, so a sibling such as agent/reggate-old is no store (review 9a1b346a.1).
@@ -76,20 +84,30 @@ def _opens_no_file(write):
     return write.how in _OPENS_AS_FILE and (write.word.endswith("/") or bool(store_dir))
 
 
-def _lands_on_store(path):
-    """Does `path`, as text or resolved on disk (symlinks followed, a glob expanded), land on a store?"""
+def _is_store(path, cleanup):
+    """Does the normalized `path` name a store? For a `cleanup` (a remove, or the source of a move) a lease tree's copy of one (`LEASE_COPY`) is none."""
+    return bool(STORE_PATH.search(path)) and not (cleanup and LEASE_COPY.search(path))
+
+
+def _lands_on_store(path, cleanup=False):
+    """Does `path`, as text or resolved on disk (symlinks followed, a glob expanded), land on a store? With `cleanup`, a lease's copy is no store by its text and is judged again where it resolves, so a link out of a lease into the main checkout's store still lands on that store."""
     if not path:
         return False
     if len(path) > _PATH_MAX or "\n" in path or "\0" in path:
         return False
-    if STORE_PATH.search(os.path.normpath(path.replace("\\", "/"))):
+    if _is_store(os.path.normpath(path.replace("\\", "/")), cleanup):
         return True
     try:
         candidates = glob.glob(path) if _GLOB & set(path) else [path]
         landed = [os.path.realpath(c) for c in candidates]
     except (OSError, ValueError, RecursionError):
         return False
-    return any(STORE_PATH.search(p.replace("\\", "/")) for p in landed)
+    return any(_is_store(p.replace("\\", "/"), cleanup) for p in landed)
+
+
+def _moves_store(path):
+    """`_lands_on_store` for the source of a `mv`, a cleanup."""
+    return _lands_on_store(path, cleanup=True)
 
 
 def _unexpanded_store(word):
@@ -584,7 +602,11 @@ def _offending(cmd, cwd, records):
     """A short description of the first hand write to a store in `cmd`, or ""."""
     for write in records:
         name = write.run.name.rsplit("/", 1)[-1] if write.run is not None else "a command"
-        if write.how in _HOW and not _opens_no_file(write) and _lands_on_store(write.path):
+        if (
+            write.how in _HOW
+            and not _opens_no_file(write)
+            and _lands_on_store(write.path, cleanup=write.how == "remove")
+        ):
             return _HOW[write.how] % {"path": write.path, "name": name}
         if (write.how in _HOW or write.how == "unknown") and _unexpanded_store(write.word):
             shown = write.word.replace(shellscan._UNRESOLVED, "?")
@@ -633,7 +655,7 @@ def run(ev):
     except RuntimeError:
         cwd = ev.cwd
     what = _offending(cmd, cwd, shellscan.event_write_records(ev))
-    what = what or _write_rules.moved_store(cmd, cwd, _lands_on_store)
+    what = what or _write_rules.moved_store(cmd, cwd, _moves_store)
     if not what:
         return hookio.ALLOW
     ev.warn_raw(MESSAGE % what)

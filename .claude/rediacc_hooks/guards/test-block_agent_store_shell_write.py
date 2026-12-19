@@ -934,6 +934,83 @@ WORLD_CASES += [
     ),
 ]
 
+# A LEASE'S COPY IS CLEANED UP, NOT FORGED (PR-TASK a43284ad, measured 2026-12-19). A lease at `<main>/.claude/worktrees/<id>` never commits `agent/**`, and every reader folds the main checkout's stores, so `mv` of a review-security.jsonl a reviewer stranded in lease agent-a16795fe912a4c49c was refused as a move out of the store. A remove or a move away of a lease's copy is admitted; a hand write into one is still refused. The world holds lease `lx` with untracked copies of each store, lease `ly` whose ledgers directory is a link to the world's own, a lease file linking a world ledger, and a lease-shaped path nested inside the world's reggate.
+_LEASE = ".claude/worktrees/lx/agent"
+for rel in ("ledgers/review-security.jsonl", "worklist/d778be9d.jsonl", "reggate/main.jsonl"):
+    (WORLD / _LEASE / rel).parent.mkdir(parents=True, exist_ok=True)
+    (WORLD / _LEASE / rel).write_text("{}\n", encoding="utf-8")
+(WORLD / _LEASE / "ledgers/link.jsonl").symlink_to(WORLD / "agent/ledgers/effort-outcomes.jsonl")
+(WORLD / ".claude/worktrees/ly/agent").mkdir(parents=True)
+(WORLD / ".claude/worktrees/ly/agent/ledgers").symlink_to(
+    WORLD / "agent" / "ledgers", target_is_directory=True
+)
+_NESTED = "agent/reggate/.claude/worktrees/lz/agent/reggate/main.jsonl"
+(WORLD / _NESTED).parent.mkdir(parents=True)
+(WORLD / _NESTED).write_text("{}\n", encoding="utf-8")
+WORLD_CASES += [
+    (
+        "move of a lease's ledger copy out of the lease",
+        "mv %s/ledgers/review-security.jsonl /tmp/x" % _LEASE,
+        False,
+    ),
+    (
+        "the same move spelled absolute",
+        "mv %s/%s/ledgers/review-security.jsonl /tmp/x" % (WORLD, _LEASE),
+        False,
+    ),
+    ("remove of a lease's ledger copy", "rm %s/ledgers/review-security.jsonl" % _LEASE, False),
+    (
+        "remove of a lease's ledger copy typed in the lease",
+        "cd .claude/worktrees/lx && rm -f agent/ledgers/review-security.jsonl",
+        False,
+    ),
+    ("remove of a lease's worklist copy", "rm %s/worklist/d778be9d.jsonl" % _LEASE, False),
+    ("move of a lease's reggate copy", "mv %s/reggate/main.jsonl /tmp/x" % _LEASE, False),
+    ("remove of a lease's reggate directory", "rm -r %s/reggate" % _LEASE, False),
+    ("move of a lease's whole reggate directory away", "mv %s/reggate /tmp/x" % _LEASE, False),
+    # Cleanup only: a hand write into a lease's copy is a forged store line and stays refused.
+    (
+        "an append to a lease's ledger copy",
+        "echo x >> %s/ledgers/review-security.jsonl" % _LEASE,
+        True,
+    ),
+    (
+        "a move onto a lease's worklist copy",
+        "mv /tmp/x %s/worklist/d778be9d.jsonl" % _LEASE,
+        True,
+    ),
+    (
+        "a tee into a lease's reggate copy typed in the lease",
+        "cd .claude/worktrees/lx && echo x | tee -a agent/reggate/main.jsonl",
+        True,
+    ),
+    # The main checkout's stores stay refused, from anywhere and by any spelling that lands on them.
+    ("move of the main ledger", "mv agent/ledgers/effort-outcomes.jsonl /tmp/x", True),
+    ("move of the main worklist log", "mv agent/worklist/d778be9d.jsonl /tmp/x", True),
+    ("remove of the main reggate directory", "rm -r agent/reggate", True),
+    (
+        "an append to the main ledger typed in a lease",
+        "cd .claude/worktrees/lx && echo x >> %s/agent/ledgers/effort-outcomes.jsonl" % WORLD,
+        True,
+    ),
+    (
+        "a lease path climbing back to the main reggate",
+        "rm .claude/worktrees/lx/../../../agent/reggate/main.jsonl",
+        True,
+    ),
+    (
+        "a remove through a lease ledgers directory linking the main one",
+        "rm .claude/worktrees/ly/agent/ledgers/effort-outcomes.jsonl",
+        True,
+    ),
+    (
+        "an append through a lease file linking a main ledger",
+        "echo x >> %s/ledgers/link.jsonl" % _LEASE,
+        True,
+    ),
+    ("a move of a lease-shaped path inside the main reggate", "mv %s /tmp/x" % _NESTED, True),
+]
+
 SHELL_CASES = load_table(STEM, "SHELL_CASES")
 # A refused row must name a real store of the world: a fixture that drifted to paths nothing holds would judge nothing.
 if not all((WORLD / rel).exists() for rel in FILES):
