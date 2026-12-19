@@ -6972,17 +6972,17 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 4,
-      "done": 2,
+      "open": 1,
+      "done": 5,
       "open_sigs": [
-        "87dfcfbc",
-        "9dce542d",
-        "c5b18ad1",
-        "f1fbc549"
+        "87dfcfbc"
       ],
       "done_sigs": [
         "39002715",
-        "e94df4c5"
+        "9dce542d",
+        "c5b18ad1",
+        "e94df4c5",
+        "f1fbc549"
       ]
     },
     "agent/plans/PLAN-worktree-lease.md": {
