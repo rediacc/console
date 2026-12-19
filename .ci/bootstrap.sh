@@ -110,36 +110,26 @@ if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${CI:-}" != "true" ]; then
     NC=$'\033[0m'
 fi
 
-# Everything this script installs lives here. .ci/cache/ is gitignored and
-# per-checkout, so two checkouts never fight over one binary and `git status`
-# stays clean.
-UV_DIR="$ROOT/.ci/cache/toolchain/uv-${UV_VERSION}"
-TOOL_DIR="$ROOT/.ci/cache/toolchain/uv-tools"
-TOOL_BIN_DIR="$TOOL_DIR/bin"
-# The pinned aws CLI, one directory per version, so a bump never runs a half-replaced
-# install: `bin/aws` is what the resolvers' cache rung asks for.
-AWS_DIR="$ROOT/.ci/cache/toolchain/aws-cli/${AWSCLI_VERSION}"
-AWS_CACHE_BIN="$AWS_DIR/bin/aws"
-# The pinned agg (asciinema gif generator, the tutorial renderer's cast rasteriser): one
-# directory per version, a single static binary in it.
-AGG_DIR="$ROOT/.ci/cache/toolchain/agg/${AGG_VERSION}"
-AGG_CACHE_BIN="$AGG_DIR/agg"
-# The pinned cosign (sigstore): the signed-checksum pins (scripts/pins/signed-release.ts) need
-# it. One directory per version, a single static binary in it.
-COSIGN_DIR="$ROOT/.ci/cache/toolchain/cosign/${COSIGN_VERSION}"
-COSIGN_CACHE_BIN="$COSIGN_DIR/cosign"
-
-# The wrapper's inputs: uv's real pytest and the interpreter of the same tool
-# environment (the pinned Python, so core_lease.py runs on what pytest runs on),
-# and the lease module itself. Absolute, because a session runs the wrapper from
-# any directory. The marker line is how a wrapper is told from uv's symlink: only
-# a file carrying it is ever removed or overwritten here.
+# Everything this script installs lives under ONE toolchain directory, and that
+# directory is named by the checkout that PHYSICALLY OWNS it.
 #
-# A lease tree's .ci/cache/toolchain is a symlink to the main checkout's, so the
-# wrapper written here is the SAME file every tree runs. Its paths are therefore
-# rooted at the checkout that physically owns the toolchain, not at a lease's
-# $ROOT: a bootstrap inside a lease used to write the lease's own path into the
-# shared wrapper, and pytest broke everywhere once that lease was collected
+# .ci/cache/ is gitignored and per-checkout, so two checkouts never fight over one
+# binary and `git status` stays clean. A lease tree is the exception: its
+# .ci/cache/toolchain is a symlink to the main checkout's, so `uv-tools/bin` and
+# `aws-cli/<v>/bin` are ONE directory every tree reads. `uv tool install` and AWS's
+# installer write absolute links, and a console script's shebang, from the directory
+# they are TOLD to write to, without resolving it. Told the lease's spelling, a run
+# inside a lease wrote `bin/ruff -> <lease>/.ci/cache/toolchain/uv-tools/ruff/bin/ruff`
+# and a `#!<lease>/.../pytest/bin/python` shebang into the shared tools, and both died
+# when the lease was collected (2026-12-19: every ruff floor failed with "cannot
+# execute" and ten leases were deferred as lint failures). So every install path here
+# is spelled from the owner, never from a lease's $ROOT: a bootstrap in a lease
+# installs into the owner's directory under the owner's own paths, and links
+# written there outlive any lease.
+#
+# The same owner roots the wrapper's paths (REAL_PYTEST below): the wrapper written
+# here is the SAME file every tree runs, and a bootstrap inside a lease once wrote the
+# lease's own path into it, so pytest broke everywhere once that lease was collected
 # (2026-11-11, `pytest wrapper: .../worktrees/agent-.../pytest is missing`).
 # When the owner cannot be derived (no `readlink -f`, or a shared cache outside
 # any checkout's .ci/cache), the paths fall back to $ROOT (c473373f.1).
@@ -158,8 +148,29 @@ if [ -d "$ROOT/.ci/cache/toolchain" ]; then
         fi
     fi
 fi
-REAL_PYTEST="$TOOL_OWNER_ROOT/.ci/cache/toolchain/uv-tools/pytest/bin/pytest"
-REAL_PYTHON="$TOOL_OWNER_ROOT/.ci/cache/toolchain/uv-tools/pytest/bin/python"
+UV_DIR="$TOOL_OWNER_ROOT/.ci/cache/toolchain/uv-${UV_VERSION}"
+TOOL_DIR="$TOOL_OWNER_ROOT/.ci/cache/toolchain/uv-tools"
+TOOL_BIN_DIR="$TOOL_DIR/bin"
+# The pinned aws CLI, one directory per version, so a bump never runs a half-replaced
+# install: `bin/aws` is what the resolvers' cache rung asks for.
+AWS_DIR="$TOOL_OWNER_ROOT/.ci/cache/toolchain/aws-cli/${AWSCLI_VERSION}"
+AWS_CACHE_BIN="$AWS_DIR/bin/aws"
+# The pinned agg (asciinema gif generator, the tutorial renderer's cast rasteriser): one
+# directory per version, a single static binary in it.
+AGG_DIR="$TOOL_OWNER_ROOT/.ci/cache/toolchain/agg/${AGG_VERSION}"
+AGG_CACHE_BIN="$AGG_DIR/agg"
+# The pinned cosign (sigstore): the signed-checksum pins (scripts/pins/signed-release.ts) need
+# it. One directory per version, a single static binary in it.
+COSIGN_DIR="$TOOL_OWNER_ROOT/.ci/cache/toolchain/cosign/${COSIGN_VERSION}"
+COSIGN_CACHE_BIN="$COSIGN_DIR/cosign"
+
+# The wrapper's inputs: uv's real pytest and the interpreter of the same tool
+# environment (the pinned Python, so core_lease.py runs on what pytest runs on),
+# and the lease module itself. Absolute, because a session runs the wrapper from
+# any directory. The marker line is how a wrapper is told from uv's symlink: only
+# a file carrying it is ever removed or overwritten here.
+REAL_PYTEST="$TOOL_DIR/pytest/bin/pytest"
+REAL_PYTHON="$TOOL_DIR/pytest/bin/python"
 LEASE_PY="$TOOL_OWNER_ROOT/.ci/rediacc_ci/core_lease.py"
 WRAPPER_MARK="# rediacc core-lease pytest wrapper"
 # The go shim's engine and marker (write_go_shim, below).
