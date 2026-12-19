@@ -981,10 +981,16 @@ def _ledger_append_only(root, rel):
     except OSError as exc:
         wl_common.name_failure("wl_reggate._ledger_append_only", exc, rel)
         return False
-    head = C._git(root, "show", "HEAD:%s" % rel)
-    if head is None:
-        return True
-    return now.startswith(head.encode("utf-8"))
+    # C._git answers "" for a failed call, which would read as "HEAD lacks the file"; ask git_run for the return code so a failed call keeps the file in the fix-set.
+    shown = C.git_run(root, ("show", "HEAD:%s" % rel), timeout=20)
+    if shown is None:
+        return False
+    rc, head = shown
+    if rc == 0:
+        return now.startswith(head)
+    listed = C.git_run(root, ("ls-tree", "HEAD", "--", rel), timeout=20)
+    # Only a clean ls-tree that names nothing means HEAD lacks the file (all rows appended).
+    return listed is not None and listed[0] == 0 and not listed[1].strip()
 
 
 def _hook_refresh_only(root, rel):

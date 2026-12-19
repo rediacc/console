@@ -1109,6 +1109,16 @@ def test_ledger_hand_edit_or_rewrite_stays_in_the_fixset(tmp_path):
     assert not rg._hook_refresh_only(str(tmp_path), rel)
 
 
+def test_ledger_append_check_fails_closed_when_git_fails(tmp_path, monkeypatch):
+    """efc0896d.1: a failed git call is not 'HEAD lacks the file'; the rewritten ledger stays in the fix-set."""
+    rg, rel, path = _ledger_repo(tmp_path, '{"id": 1}\n')
+    path.write_text('{"id": 9}\n', encoding="utf-8")
+    monkeypatch.setattr(rg.C, "git_run", lambda *_a, **_k: (128, b""))
+    assert not rg._hook_refresh_only(str(tmp_path), rel)
+    monkeypatch.setattr(rg.C, "git_run", lambda *_a, **_k: None)
+    assert not rg._hook_refresh_only(str(tmp_path), rel)
+
+
 def test_untracked_ledger_directory_is_hook_state_only_for_hook_ledgers(tmp_path):
     """9ad6a759.3: the untracked-directory arm, both ways."""
     _pq, rg, _ = _queue_repo(tmp_path, "# Queue\n")
