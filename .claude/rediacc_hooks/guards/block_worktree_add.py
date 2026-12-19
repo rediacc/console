@@ -1139,7 +1139,7 @@ def _earlier_rewrite(run_, targets, cmd, cwd, depth=0):
         if rec.how == "unknown":
             if not rec.word or (rec.word_index is not None and id(rec.run) not in writers):
                 continue
-            # The pieces between the markers are the literal text, each marker any text (#a43284ad): `$D/other.txt` is `.*/other\.txt`, which no `run.sh` matches. A relative word may land under any directory, so the pattern may also end a longer path.
+            # The pieces between the markers are the literal text, each marker any text (#a43284ad): `$D/other.txt` is `(?:.*/)?.*/other\.txt`, which no `run.sh` matches. A relative word may land under any directory, so the pattern may also end a longer path.
             pattern = shellscan.unknown_pattern(rec.word)
             if not any(
                 (re.fullmatch(pattern, t) or re.fullmatch(pattern, os.path.basename(t)))
