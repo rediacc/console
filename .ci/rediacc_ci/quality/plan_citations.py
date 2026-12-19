@@ -592,6 +592,10 @@ def commit_is_reachable(root, token) -> bool:
 
     SAFE ON THIS REPOSITORY'S CI because `quality-branch` checks out with `fetch-depth: 0` (full COMMIT history) and `filter: blob:none` (blobs lazily fetched). Ancestry needs commits, which are all present; it never needs a blob. The `origin/main` half also relies on `refs/remotes/origin/main` being present in that checkout: a `fetch-depth: 0` checkout of a pull request fetches every branch head, so the ref exists (the checkout step is `.github/workflows/ci-quality.yml` job `quality-branch`, lines 547-571). A clone without the ref falls back to HEAD alone, and `reachability_refs` names only the refs that exist.
     """
+    primed = _PRIMED.get(str(root))
+    if primed is not None and token in primed[1]:
+        full = primed[1][token]
+        return full is not None and full in primed[0]
     if not commit_exists(root, token):
         return False
     # origin/main counts too: main is never rewritten, so a commit CD pushed there (a release-state or tap-pointer commit) survives every rebase-merge, and CI's fetch-depth 0 checkout carries the ref.
@@ -632,8 +636,56 @@ def orphan_message(root) -> str:
     )
 
 
+#: ONE READ PER RUN, not two git processes per citation. Measured 2026-12-19 on 1121-1: `commit_is_reachable` spawned `rev-parse` plus `merge-base --is-ancestor` for each of 2384 object citations, 123 s of a 213 s run against a 120 s budget. `prime_commits` answers the same two questions for every token at once: one `git rev-list` of HEAD and origin/main (the set `merge-base --is-ancestor` walks) and one `git cat-file --batch-check` of `<token>^{commit}` (the expression `rev-parse --verify` resolves, so an abbreviation, an ambiguity and a blob read the same way). Keyed by root; a token the batch was not asked about falls back to the per-call path, so a caller that never primes gets the old answers.
+_PRIMED: dict[str, tuple[frozenset[str], dict[str, str | None]]] = {}
+
+
+def prime_commits(root, tokens):
+    """Read the reachable commit set and every token's commit id in two git calls; replaces this root's earlier snapshot."""
+    tokens = sorted({t for t in tokens if t})
+    key = str(root)
+    if not tokens:
+        _PRIMED.pop(key, None)
+        return
+    env = {**os.environ, "GIT_NO_LAZY_FETCH": "1"}
+    refs = ["HEAD"]
+    if _rev(root, "refs/remotes/origin/main"):
+        refs.append("refs/remotes/origin/main")
+    r = subprocess.run(
+        ["git", "-C", key, "rev-list", *refs],
+        capture_output=True,
+        text=True,
+        check=False,
+        env=env,
+    )
+    if r.returncode != 0:
+        _PRIMED.pop(key, None)
+        return
+    reachable = frozenset(r.stdout.split())
+    b = subprocess.run(
+        ["git", "-C", key, "cat-file", "--batch-check=%(objectname) %(objecttype)"],
+        input="".join("%s^{commit}\n" % t for t in tokens),
+        capture_output=True,
+        text=True,
+        check=False,
+        env=env,
+    )
+    answers = b.stdout.splitlines()
+    if b.returncode != 0 or len(answers) != len(tokens):
+        _PRIMED.pop(key, None)
+        return
+    ids: dict[str, str | None] = {}
+    for tok, ans in zip(tokens, answers, strict=True):
+        parts = ans.split()
+        ids[tok] = parts[0] if len(parts) == 2 and parts[1] == "commit" else None
+    _PRIMED[key] = (reachable, ids)
+
+
 def commit_exists(root, token) -> bool:
     """Is `token` a commit object in this clone, reachable or not? `R.resolve`'s commit kind also demands ancestry of HEAD, so it cannot tell an orphan from a typo; the orphan message below needs exactly that difference."""
+    primed = _PRIMED.get(str(root))
+    if primed is not None and token in primed[1]:
+        return primed[1][token] is not None
     r = subprocess.run(
         ["git", "-C", str(root), "rev-parse", "--verify", "--quiet", token + "^{commit}"],
         capture_output=True,
@@ -887,6 +939,10 @@ def format_finding(f):
 def findings_for(root, rows, skip_prefixes=()):
     """[(rel, lineno, kind, token, why)] -- one per unresolvable citation on an added line, judged today."""
     out, fences, texts = [], {}, {}
+    prime_commits(
+        root,
+        [t for _r, _n, text in rows for k, t in citations(text) if k in ("object", "commit")],
+    )
     for rel, lineno, text in rows:
         if rel not in fences:
             fences[rel] = fenced_lines(root, rel)
@@ -917,6 +973,8 @@ def findings_for(root, rows, skip_prefixes=()):
             bad, why = unresolved(root, kind, token)
             if bad:
                 out.append((rel, lineno, kind, token, why))
+    # The snapshot answers only this call's rows; a later caller (a commit made in between, the --plan mode) reads git again.
+    _PRIMED.pop(str(root), None)
     return out
 
 
