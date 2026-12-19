@@ -1,26 +1,23 @@
-## SESSION d778be9d 2026-12-19T09:07:10Z
+## SESSION d778be9d 2026-12-19T11:25:38Z
 
-2026-12-19 ~08:10Z. Branch 1121-1, main checkout, draft PR #607. Operator AWAY since 06:35Z (/afk). PLAN-land-queue-speed.md implemented INLINE as asked; every code box landed.
+2026-12-19 ~11:30Z. Branch 1121-1, main checkout, draft PR #607. Operator present (asked /ask, sweep, Fable consult). Building PLAN-worklist-retirement.md INLINE (operator: all of it, one plan, ASKED:2026-12-19T10:54Z).
 
 ## Overnight
-- Plan approved ASKED:2026-12-19T06:07Z after a fact check (55 real batches since 12-18, 30 empty, about 36 batch-minutes per landed lease, 141 of 258 deferrals on open areas).
-- Landed inline: LS1 5d46eee0eb, LS4 852b5c2c23, LS7 5e30117e4d, LS3 b06ccaa68b, LS6 c920b4c3ee, LS2 638dea87d6 + 1dfa71676b, LS5 6146c0679c, LS9 bc63d27b72 (a single-lease landing checked 374 gates for two files; after the fix 20, landed as 505d3b7933). Review fixes adf5e810f4 5f1999ed2a 418b3e96e1 4a6f9217ed 1532208334 f3ab767497 close every finding on them.
-- Guard fix: a released lease hold blocked writer spawns, cff13c0e90.
-- Video publish rc=0 (754 copied, 1131 uploaded); manifest ab873eb986 queued as 2596. Pair a316cc27 + a96ce9a0 queued as 2597.
-- Tip reds fixed in the main checkout: gate contract 819a915427, runner self-test env leak c66b57e1b7 (it kept family:ci-runner open); docs fix landed 2d3591dbae; the green marker holds no open area at 08:55Z. FD14 landed and ticked (bab186454e), RC2 ticked (8d587962f0). Lease a82e92e8 hand-resolved and requeued as 2599.
+- Land-queue speed-up plan: all code boxes landed and ticked (LS1-LS7, LS9); review findings closed; LS8 measure due 2026-12-20.
+- Config stores: the 9 production stores (eu 2, us 4, asia 3) DELETED at operator choice ASKED:2026-12-19T10:19Z; D1 bookmarks under PLAN-rmcp-policy-record.md M1; M1/K-M1/SK-M1 closed (f82b624b93).
+- GitHub Releases ruling ASKED:2026-12-19T10:54Z: R2 manifest is the version source, retire GitHub Releases (#1ff907c2: apply correction lines to PLAN-release-channel-consistency V3 and change the release script reading gh releases).
+- Worklist sweep: 8 read-only agents judged 3,082 open rows (data /home/developer/.cache/d778-sweep/). WR1 retire verb e1c52069b0; WR2 retired 977 rows as batch sweep-20261219 (573e75e9ed); WR4+WR5 report fold one item per report, finished writer rows retire (11e6e50033); WR6 brief worklist-health fact (b406516b7c, its Plan-Box trailer is literal text, tick WR6 by --plan-tick).
 
 ## Next action
-1. Tick the owed boxes whose proof is in hand (`worklist.py --box-audit d778be9d --live-owed`), starting with PLAN-route-selftests-through-controls-lib.md#e90e4478 once the gate-contract fix lands.
-2. After 2594 lands: npm run i18n:generate-hashes and check:ci-literal-sources.
-3. After the review-fix leases land: mark the fixes listed on #116e5366 and #7382e639.
-4. Read python3 scripts/dev/land_queue_stats.py --since 2026-12-19T07:40 for floor runs reused; only leases cut or refreshed after 638dea87d6 write receipts. LS8 on 2026-12-20.
+1. Tick WR6 (`--plan-tick` on PLAN-worklist-retirement.md, evidence b406516b7c and pytest .ci/rediacc_ci/tests/test_dev_brief_facts.py rc=0 76 passed), refresh plan-boxes/plan-record, commit.
+2. WR3: second pass over rows the retire run refused for naming a defect (95), "done without proof" (377), "obsolete without proof" (101) and UNSURE (799): targeted reads, retire only with own sha or file:line via `worklist.py --retire` with a second batch.
+3. Review findings open on e1c52069 (5), 573e75e9 (2), 11e6e500 (1), and the high-severity 57d37c18.1 (tracked-credentials baseline TOKEN entry without a sha256 pin).
+4. Apply the GitHub Releases ruling (#1ff907c2).
+5. Plan boxes from the sweep: 48 done-unticked, 21 duplicates, 6 obsolete (verdict-boxes-{a,b}.jsonl).
 
 ## Owed ticks
-38 live-owed boxes (`worklist.py --box-audit d778be9d`), among them PLAN-health-checks-local.md#85f55665, PLAN-dora-incident-reporting.md#ac612620 and #830b38b1, PLAN-machine-access-approvals.md#2e537492 #5a1d9992 #928bb627 #b588ae60 #eda27f9c.
+WR6 of PLAN-worklist-retirement.md; the 48 done-unticked plan boxes in /home/developer/.cache/d778-sweep/verdict-boxes-*.jsonl.
 
 ## Big pieces
-- PLAN-land-queue-speed.md: LS8 measurement left.
-- Post-quantum: PQ0 lease waits on the @types/node bump; PQ7 bench next.
-
-## Parked for the operator
-- Config store unlock (passkey); Linode `!` commands; UM2 edge-signing design (#1d8effd1, Fable first).
+- PLAN-worklist-retirement.md: WR3 second pass left after WR6's tick.
+- PLAN-land-queue-speed.md: LS8 measurement on 2026-12-20.
