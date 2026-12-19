@@ -6357,14 +6357,7 @@ _PY_PATH_CALLS = frozenset(
 _PY_GETTERS = frozenset(("get", "getenv", "pop", "setdefault"))
 # A string transform spells its result from its receiver and arguments, the same as a path call (review a0464386.1): `p.split(',')[0]`, `p.encode().decode()`, `json.loads(text)`.
 _PY_TRANSFORMS = frozenset(("split", "rsplit", "encode", "decode", "loads", "dumps"))
-# A data call returns what a file, a process or a stream holds, so no literal of the program spells it.
-_PY_DATA_CALLS = frozenset(
-    (
-        *("load", "dump", "read", "read_text", "read_bytes", "readline", "readlines"),
-        *("run", "check_output", "check_call", "call", "Popen"),
-    )
-)
-# The data calls that read a FILE: what they return is the file's content, never the path they were handed, in the whole reading as in the spine (a process call stays over-read there: its arguments may be the path a program writes).
+# A file-read call returns what a file holds; its receiver and arguments only name the file.
 _PY_FILE_READS = frozenset(("load", "read", "read_text", "read_bytes", "readline", "readlines"))
 # A builtin that returns a number or a truth value spells no path from its arguments (`'out-%d' % len(meta)`).
 _PY_SCALAR_CALLS = frozenset(
@@ -6531,7 +6524,7 @@ def python_path_literals(tree):
             return True
 
         def whole_read(node):
-            """The old whole-expression reading of `node` (`_PyWhole`), in `ast.walk`'s order, except that a file read (`_PY_FILE_READS`, no local def of that name) is left out whole, receiver and arguments with it: it returns what a file holds, not the path it opened (worklist #cbd277f3)."""
+            """The old whole-expression reading of `node` (`_PyWhole`), in `ast.walk`'s order, except that a file read (`_PY_FILE_READS`, no local def of that name) is left out whole, receiver and arguments with it: it returns what a file holds, not the path it opened (worklist #cbd277f3). A getter's key (`get`, `pop`) and a subscript's key pick an element and spell no part of the result, so they are left out too."""
             todo, k = [node], 0
             while k < len(todo):
                 n = todo[k]
@@ -6541,6 +6534,16 @@ def python_path_literals(tree):
                     called = getattr(func, "id", getattr(func, "attr", None))
                     if called in _PY_FILE_READS and called not in defs:
                         continue
+                    if called in _PY_GETTERS and n.args:
+                        # A getter's first argument is the key looked up, never a part of the result.
+                        todo.extend(n.args[1:])
+                        todo.extend(kw.value for kw in n.keywords)
+                        todo.append(func)
+                        continue
+                if isinstance(n, ast.Subscript):
+                    # A subscript's key picks an element, it spells no part of the result.
+                    todo.append(n.value)
+                    continue
                 todo.extend(ast.iter_child_nodes(n))
                 if isinstance(n, ast.Constant) and isinstance(n.value, str):
                     found.append(n.value)
@@ -6601,7 +6604,7 @@ def python_path_literals(tree):
                         walk(func.value)
                     for arg in args[1:] if name in _PY_GETTERS else args:
                         walk(arg)
-                elif local or name in _PY_DATA_CALLS:
+                elif local or name in _PY_FILE_READS:
                     pass
                 elif not (isinstance(func, ast.Name) and name in _PY_SCALAR_CALLS):
                     # FAIL CLOSED (review a0464386.1): any other call (a builtin such as `sorted` or `dict`, an unknown method, an imported helper) keeps the old whole reading of the call.

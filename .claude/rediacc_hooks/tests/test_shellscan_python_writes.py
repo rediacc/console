@@ -158,6 +158,8 @@ def test_land_queue_writes_no_lock(tmp_path):
     found = [path for path, _how in shellscan.writes("python3 " + str(script), str(REPO))]
     assert found, "the walk read no write of land_queue.py, so the scan did not run"
     assert os.path.join(str(REPO), LOCK) not in found
+    # A dict-literal key of land_queue.py (`why`, `at`) is no write target (review aff46db7.2).
+    assert not any(p.endswith(("/why", "/at")) for p in found), found
 
 
 # FAIL CLOSED (review a0464386.1, a0464386.2): a call, subscript or node the path reading does not model keeps the old whole reading of that subexpression, so a target spelled through a builtin, an unknown method, a comprehension or a loop over a call is still read as a write of the lock.
@@ -191,6 +193,18 @@ FAIL_CLOSED = [
     ("a split string", "open('" + LOCK + "'.split(',')[0], 'w')\n"),
     ("an encode and decode", "open('" + LOCK + "'.encode().decode(), 'w')\n"),
     ("a lowered string", "open('" + LOCK + "'.lower(), 'w')\n"),
+    (
+        "a process's output printed from the lock (review aff46db7.1)",
+        "import subprocess\n"
+        "open(subprocess.run(['printf', '" + LOCK + "'], capture_output=True, text=True)"
+        ".stdout.strip(), 'w')\n",
+    ),
+    (
+        "a process's output through a name, check_output",
+        "import subprocess\n"
+        "rows = subprocess.check_output(['echo', '" + LOCK + "'], text=True)\n"
+        "def emit(rows):\n    open(rows, 'w')\n",
+    ),
 ]
 
 
