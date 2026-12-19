@@ -1356,7 +1356,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .ci/config/destructive-migrations-baseline.json | 40 | JSON value |
 | .ci/config/directive-quotes-allowlist.txt | 2 | prose only (no live entry) |
 | .ci/config/docker-npm-pin-exclusions.json | 1 | JSON value |
-| .ci/config/live-state-tables.json | 12 | JSON value |
+| .ci/config/live-state-tables.json | 14 | JSON value |
 | .ci/config/override-range-exceptions.json | 2 | JSON value |
 | .ci/config/pins.json | 22 | JSON value |
 | .ci/config/prose-style-rules.json | 13 | JSON value |
