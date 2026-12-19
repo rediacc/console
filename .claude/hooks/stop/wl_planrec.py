@@ -2518,6 +2518,17 @@ def _read_ledger(root):
     return doc if isinstance(doc, dict) else {}
 
 
+def _shape_findings(text, rel):
+    """(SHAPE_SINCE, findings) from `rediacc_ci.quality.plan_groups.plan_shape_findings`, the gate's own rule, so a plan the gate refuses is refused at registration. An unloadable gate raises RecordError rather than admitting the plan unread."""
+    try:
+        import wl_gh
+
+        groups = wl_gh.import_ci("rediacc_ci.quality.plan_groups")
+    except ImportError as exc:
+        raise RecordError("cannot read the plan-shape rule (%s)" % exc) from exc
+    return groups.SHAPE_SINCE, groups.plan_shape_findings(text, rel.rsplit("/", 1)[-1])
+
+
 def plan_new(root, rel):
     """(ledger_doc, row) for registering ONE new plan. Raises RecordError. WRITES NOTHING.
 
@@ -2554,6 +2565,13 @@ def plan_new(root, rel):
         raise RecordError(
             "%s has no box: a plan is registered by its boxes, so write its `- [ ]` tasks first"
             % rel
+        )
+    since, findings = _shape_findings(text, rel)
+    if findings:
+        raise RecordError(
+            "%s breaks the plan shape (a plan first seen on or after %s needs it):\n%s\n"
+            "Give the plan `### Phase` headings and each phase one [wire] box or a `Wire: none -- <reason>` line, then register it again."
+            % (rel, since, "\n".join("  " + f for f in findings))
         )
     doc = _read_ledger(root)
     if rel in (doc.get("plans") or {}):

@@ -134,6 +134,28 @@ def test_plan_new_refusals_write_nothing(wl):
     assert "does not exist" in missing.err, missing.err
 
 
+def test_plan_new_refuses_a_plan_without_phases_once_the_shape_rule_binds(wl):
+    """A plan first seen on or after plan_groups.SHAPE_SINCE needs a `### Phase` heading and one [wire] box or `Wire: none` line per phase; a phase-less one was admitted before the write-time guard."""
+    seed(wl)
+    bound = plan_text().replace("First-Seen: 2026-11-27", "First-Seen: 2026-12-18")
+    write_plan(wl, bound)
+    before = snapshot(wl.proj, NEW, LEDGER, INDEX, QUEUE)
+    got = wl.cli("--plan-new", ME, NEW, "--write")
+    assert got.rc == 2, (got.rc, got.out, got.err)
+    assert "no `### Phase` heading" in got.err, got.err
+    assert "Wire: none -- <reason>" in got.err, got.err
+    assert "Nothing was written" in got.err, got.err
+    assert snapshot(wl.proj, NEW, LEDGER, INDEX, QUEUE) == before
+    assert not tracked(wl, NEW)
+    shaped = bound.replace(
+        "## Tasks\n",
+        "## Tasks\n\n### Phase 1 -- fixture\n\nWire: none -- a fixture plan with no code behind it\n\n",
+    )
+    write_plan(wl, shaped)
+    ok = wl.cli("--plan-new", ME, NEW, "--write")
+    assert ok.rc == 0, (ok.out, ok.err)
+
+
 # ---- T15: --plan-tick ... --investigate present ---------------------------------------------
 
 INV = "agent/ledgers/plan-investigation.jsonl"
