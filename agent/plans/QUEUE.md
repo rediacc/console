@@ -425,8 +425,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 35 of 208.
-- Boxes done: 2675 of 3470 (77%).
-- Boxes open: 795.
+- Boxes done: 2676 of 3470 (77%).
+- Boxes open: 794.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -449,7 +449,7 @@ Promoted, from the plan files:
 | 17 | PLAN-tick-tracking.md | 13/15 | 2 open |
 | 18 | PLAN-renet-down-before-kill.md | 13/15 | 2 open |
 | 19 | PLAN-repo-resource-limits.md | 10/13 | 3 open |
-| 20 | PLAN-health-checks-local.md | 69/81 | 12 open |
+| 20 | PLAN-health-checks-local.md | 70/81 | 11 open |
 | 21 | PLAN-backup-multi-target.md | 19/21 | 2 open |
 | 22 | PLAN-scope-bws-signing-key-to-consuming-step.md | 9/10 | 1 open |
 | 23 | PLAN-renet-docker-running-semantics.md | 14/15 | 1 open |

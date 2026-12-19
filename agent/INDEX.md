@@ -596,7 +596,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-gpu-device-grants.md` | approved | 89 | 1 | 13 | 31420 |
 | `agent/plans/PLAN-greenlight-verify-at-read.md` | compacted | 44 | 0 | 0 | 3606 |
 | `agent/plans/PLAN-haiku-model-routing.md` | executing | 250 | 9 | 11 | 30586 |
-| `agent/plans/PLAN-health-checks-local.md` | approved | 720 | 12 | 69 | 135084 |
+| `agent/plans/PLAN-health-checks-local.md` | approved | 721 | 11 | 70 | 136022 |
 | `agent/plans/PLAN-host-temp-disposal.md` | approved | 142 | 3 | 16 | 39275 |
 | `agent/plans/PLAN-hostinger-to-bench.md` | approved | 117 | 4 | 18 | 25796 |
 | `agent/plans/PLAN-identity-sso.md` | approved | 368 | 16 | 34 | 68209 |
