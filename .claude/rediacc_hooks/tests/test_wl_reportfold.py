@@ -549,3 +549,19 @@ def test_control_unlanded_of_counts_a_plainly_held_lease(monkeypatch):
         "d778be9d-1": 1,
         "d778be9d-2": 1,
     }
+
+
+def test_a_long_report_spills_into_more_items_and_each_mark_names_only_its_own_bullets():
+    """Review finding 11e6e500.1: a report past REPORT_ITEM_MAX was cut mid-body while its mark still listed every bullet."""
+    fresh = [(RF.bullet_hash("b%d" % n), ("bullet %d " % n) + "x" * 580) for n in range(8)]
+    texts = RF.report_item_texts("cafe0004", "a1234567890abcdef", fresh)
+    assert len(texts) > 1
+    for t in texts:
+        assert len(t) <= RF.REPORT_ITEM_MAX
+    for h, body in fresh:
+        carrying = [t for t in texts if body[:20] in t]
+        assert len(carrying) == 1, "every bullet rides exactly one item"
+        assert h in carrying[0], "the item carrying a bullet marks its hash"
+        assert sum(h in t for t in texts) == 1, "no other item claims it"
+    # CONTROL: a short report stays one item.
+    assert len(RF.report_item_texts("cafe0004", "a1", fresh[:2])) == 1

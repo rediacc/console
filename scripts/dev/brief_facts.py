@@ -781,7 +781,7 @@ def gather(window: str) -> list[tuple[str, str]]:
     return sections
 
 
-# THE WORKLIST-HEALTH FACT (agent/plans/PLAN-worklist-retirement.md WR6). This section used to be the whole `worklist.py --list --open` output (6,186 lines, about 580 KB on 2026-12-19), which /brief truncated and summarised only for its `[?]` rows, so 3,082 open rows piled up unseen. It is now counts by state, age and origin, the themes of the oldest rows, and every `[?]` and `[>]` row in full.
+# THE WORKLIST-HEALTH FACT (agent/plans/PLAN-worklist-retirement.md WR6). This section used to be the whole `worklist.py --list --open` output (6,186 lines, about 580 KB on 2026-12-19), which /brief truncated and summarised only for its `[?]` rows, so 3,082 open rows piled up unseen. It is now counts by state, age and origin, the themes of the oldest rows, every `[?]` row in full, and the stalest `[>]` rows with a count of the rest.
 AGE_BUCKETS = ((2, "under 2 days"), (7, "2 to 7 days"), (None, "over 7 days"))
 ORIGIN_RULES = (
     ("report fold", re.compile(r"report-fold:")),
@@ -803,7 +803,7 @@ def _age_days(stamp: str, now: datetime.datetime) -> float | None:
 
 
 def worklist_health(items: list[dict], retired: int, now: datetime.datetime) -> str:
-    """The health of the worklist: counts by state, the open rows by age and by origin, the five commonest openings among rows idle over 7 days, and every `[?]` and `[>]` row."""
+    """The health of the worklist: counts by state, the open rows by age and by origin, the five commonest openings among rows idle over 7 days, every `[?]` row, and the LEASED_SHOWN stalest `[>]` rows with a count of the rest (review finding b406516b.1)."""
     states = {" ": 0, "?": 0, ">": 0}
     for r in items:
         if r.get("state") in states:
@@ -877,7 +877,7 @@ def _worklist_health() -> str:
         store = importlib.import_module("wl_store")
         fold = store.load(core.worklist_for(core.project_start()), sync=False)
     except (ImportError, OSError, ValueError, RuntimeError) as exc:
-        # The brief reads a fact; a store it cannot read is named in the section, never raised.
+        # The brief reads a fact: a store that fails to import, open or parse is named in the section; any other exception is a defect of the reader and raises (review finding b406516b.2).
         return "the worklist could not be read: %s: %s" % (type(exc).__name__, str(exc)[:200])
     return worklist_health(
         list(fold.items), len(getattr(fold, "retired", ())), datetime.datetime.now(datetime.UTC)

@@ -87,7 +87,7 @@ def _resolves(root, rel, line):
     if not path.is_file():
         return False
     try:
-        return int(line) <= len(path.read_text(errors="replace").splitlines())
+        return 1 <= int(line) <= len(path.read_text(errors="replace").splitlines())
     except (OSError, ValueError):
         return False
 
@@ -116,7 +116,7 @@ def _open_plan_sigs(root):
     return out
 
 
-def admit(root, landed, item, row, open_ids, batch_ids, plan_sigs, trees):
+def admit(root, landed, item, row, open_ids, batch_ids, plan_sigs, trees, dup_ids=frozenset()):
     """`(class, why)` when `row` may retire `item`, else `(None, refusal)`."""
     if item is None:
         return None, "no such item"
@@ -126,9 +126,13 @@ def admit(root, landed, item, row, open_ids, batch_ids, plan_sigs, trees):
     evidence = str(row.get("evidence") or "")
     text = str(item.get("text") or "")
     pointer = own_pointer(root, landed, evidence)
+    # A row naming a defect closes only on a landed commit: a file:line that exists says where the code is, not that the defect is gone (review finding e1c52069.1).
+    defect = bool(DEFECT_RE.search(text))
     if verdict == "DONE":
         if not pointer:
             return None, "done without a landed sha or a resolving file:line"
+        if defect and not pointer.startswith("commit"):
+            return None, "names a defect, and a file:line is no proof it is fixed"
         return ("done-sha" if pointer.startswith("commit") else "done-file"), pointer
     if verdict == "DUPLICATE":
         for m in PLAN_BOX_RE.finditer(evidence):
@@ -136,14 +140,20 @@ def admit(root, landed, item, row, open_ids, batch_ids, plan_sigs, trees):
                 return "duplicate", "of open box %s#%s" % (m.group(1), m.group(2))
         for m in ITEM_RE.finditer(evidence):
             other = m.group(1)
-            if other != item["id"] and other in open_ids and other not in batch_ids:
+            # The original must stay open after this run: one this run retires, or one that is itself judged a duplicate here, cannot carry it whatever the order (review finding e1c52069.2).
+            if (
+                other != item["id"]
+                and other in open_ids
+                and other not in batch_ids
+                and other not in dup_ids
+            ):
                 return "duplicate", "of open item #%s" % other
         return None, "duplicate of nothing open"
     if verdict == "OBSOLETE":
-        if DEFECT_RE.search(text):
-            if pointer:
+        if defect:
+            if pointer.startswith("commit"):
                 return "obsolete-proven", pointer
-            return None, "names a defect, no sha or file:line of its own"
+            return None, "names a defect, no landed commit of its own"
         if pointer:
             return "obsolete-proven", pointer
         if BOOKKEEPING_RE.search(text[:240]):
@@ -191,14 +201,15 @@ def run_retire(argv, me, root, worklist, out=print):
     trees = {p.name for p in (pathlib.Path(root) / ".claude/worktrees").glob("*") if p.is_dir()}
     admitted, refused = [], collections.Counter()
     by_class = collections.Counter()
-    # Duplicates are judged last, against what stays open: an original this run retires cannot carry its duplicates.
+    # Duplicates are judged last, against what stays open: an original this run retires, or one judged a duplicate itself, cannot carry its duplicates.
     ordered = sorted(
         rows.items(), key=lambda kv: (str(kv[1].get("verdict", "")).upper() == "DUPLICATE", kv[0])
     )
     batch_ids: set[str] = set()
+    dup_ids = {i for i, r in rows.items() if str(r.get("verdict", "")).upper() == "DUPLICATE"}
     for item_id, row in ordered:
         cls, why = admit(
-            root, landed, items.get(item_id), row, open_ids, batch_ids, plan_sigs, trees
+            root, landed, items.get(item_id), row, open_ids, batch_ids, plan_sigs, trees, dup_ids
         )
         if cls is not None:
             batch_ids.add(item_id)

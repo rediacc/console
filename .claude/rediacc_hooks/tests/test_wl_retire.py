@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import subprocess
 import types
 
 import pytest
@@ -130,3 +131,99 @@ def test_unretire_leaves_a_row_in_any_other_state_alone(store):
     rid = S.add_item(store.wl, ME, "open row", root=store.root)
     S.unretire_items(store.wl, ME, [rid])
     assert {r["id"]: r for r in S.load(store.wl, sync=False).items}[rid]["state"] == " "
+
+
+def test_a_row_naming_a_defect_closes_as_done_only_on_a_landed_commit(store):
+    """Review finding e1c52069.1: a file:line that exists says where the code is, not that the defect is gone."""
+    text = "the land step still fails on a lease with no paths"
+    cls, why = _admit(store, text, "DONE", "see src/x.py:2")
+    assert cls is None
+    assert "names a defect" in why
+    assert _admit(store, text, "OBSOLETE", "see src/x.py:2")[0] is None
+    assert _admit(store, text, "DONE", "fixed in %s" % LANDED[:10])[0] == "done-sha"
+    # CONTROL: a row naming no defect still closes on a resolving file:line.
+    assert _admit(store, "add the land step summary", "DONE", "see src/x.py:2")[0] == "done-file"
+
+
+def test_line_zero_is_no_resolving_file_line(store):
+    """Review finding e1c52069.5."""
+    assert not WR._resolves(store.root, "src/x.py", "0")
+    assert WR._resolves(store.root, "src/x.py", "1")
+
+
+def test_a_duplicate_of_a_row_judged_duplicate_in_the_same_run_is_refused(store):
+    """Review finding e1c52069.2: A duplicates B and B duplicates C; whatever the order, A must not point at a row this run retires."""
+    cls, why = WR.admit(
+        store.root,
+        FakeLanded(),
+        {"id": "aaaa0001", "state": " ", "text": "dup", "owner": ME},
+        {"verdict": "DUPLICATE", "evidence": "same as #bbbb0002"},
+        {"aaaa0001", "bbbb0002", "cccc0003"},
+        set(),
+        {},
+        set(),
+        {"aaaa0001", "bbbb0002"},
+    )
+    assert cls is None
+    assert why == "duplicate of nothing open"
+    # CONTROL: B, whose original C is no duplicate itself, still retires.
+    assert (
+        WR.admit(
+            store.root,
+            FakeLanded(),
+            {"id": "bbbb0002", "state": " ", "text": "dup", "owner": ME},
+            {"verdict": "DUPLICATE", "evidence": "same as #cccc0003"},
+            {"aaaa0001", "bbbb0002", "cccc0003"},
+            set(),
+            {},
+            set(),
+            {"aaaa0001", "bbbb0002"},
+        )[0]
+        == "duplicate"
+    )
+
+
+def test_landed_reads_a_real_git_log_and_its_cherry_pick_lines(tmp_path):
+    """Review finding e1c52069.4: the real Landed, not the fake, against a repository with a cherry-picked commit."""
+    repo = tmp_path / "r"
+    repo.mkdir()
+
+    def git(*a):
+        return subprocess.run(
+            ["git", "-C", str(repo), *a], check=True, capture_output=True, text=True
+        ).stdout.strip()
+
+    git("init", "-q", "-b", "main")
+    git("config", "user.email", "t@example.invalid")
+    git("config", "user.name", "t")
+    (repo / "f").write_text("1\n")
+    git("add", "f")
+    git("commit", "-q", "-m", "one")
+    head = git("rev-parse", "HEAD")
+    picked = "d" * 40
+    (repo / "f").write_text("2\n")
+    git("commit", "-q", "-am", "two\n\n(cherry picked from commit %s)" % picked)
+    landed = WR.Landed(str(repo))
+    assert landed.landed(head[:10])
+    assert landed.landed(picked[:12]), "a cherry-picked-from sha counts as landed"
+    # CONTROL: a sha on no branch is not landed.
+    assert not landed.landed("e" * 12)
+
+
+def test_a_retired_markdown_row_keeps_its_retirement_through_a_snapshot():
+    """Review finding e1c52069.3: snapshot_events skipped every non-cli row, so a retired markdown-origin row lost its tomb at compaction."""
+    row = {
+        "id": "md-key-1",
+        "origin": "md",
+        "state": "~",
+        "owner": ME,
+        "text": "an old markdown item",
+        "first": "2026-12-01T00:00:00Z",
+        "retire_batch": "batch-md",
+        "retire_why": "retire:done-sha commit abc",
+    }
+    fold = types.SimpleNamespace(items=[], retired=[row], md_hash="h", lineage=[], phase={})
+    snap = S.snapshot_events(fold)
+    records = S._fold_events(snap)[0]
+    assert records["md-key-1"]["state"] == "~"
+    assert records["md-key-1"]["retire_batch"] == "batch-md"

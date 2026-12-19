@@ -190,14 +190,28 @@ def extract(text, root, verify=None, agent_id=""):
 REPORT_ITEM_MAX = 2400
 
 
-def report_item_text(me8, agent_id, fresh):
-    """The one item a report's new bullets ride: each bullet numbered and cut to ITEM_TEXT_MAX, the whole cut to REPORT_ITEM_MAX, and every bullet's hash in the dedup mark."""
+def report_item_texts(me8, agent_id, fresh):
+    """The items a report's new bullets ride: each bullet numbered and cut to ITEM_TEXT_MAX, packed whole into items of at most REPORT_ITEM_MAX, and each item's dedup mark naming exactly the bullets its text carries. One item for a report that fits; a longer one spills into more items rather than cutting bullets its mark still claims (review finding 11e6e500.1)."""
     agent = str(agent_id)[:17]
-    body = " ".join("%d) %s" % (n, b[:ITEM_TEXT_MAX]) for n, (_h, b) in enumerate(fresh, 1))
+    numbered = [(h, "%d) %s" % (n, b[:ITEM_TEXT_MAX])) for n, (h, b) in enumerate(fresh, 1)]
     head = "(%s) %d follow-up(s) from agent %s: " % (me8, len(fresh), agent)
-    mark = "  [%s from agent %s]" % (DEDUP_MARK % ",".join(h for h, _b in fresh), agent)
-    room = max(0, REPORT_ITEM_MAX - len(head) - len(mark))
-    return head + body[:room] + mark
+
+    def mark(hashes):
+        return "  [%s from agent %s]" % (DEDUP_MARK % ",".join(hashes), agent)
+
+    def fits(chunk):
+        body = " ".join(t for _h, t in chunk)
+        return len(head) + len(body) + len(mark([h for h, _t in chunk])) <= REPORT_ITEM_MAX
+
+    chunks: list[list[tuple[str, str]]] = []
+    for entry in numbered:
+        if chunks and fits([*chunks[-1], entry]):
+            chunks[-1].append(entry)
+        else:
+            chunks.append([entry])
+    return [
+        head + " ".join(t for _h, t in chunk) + mark([h for h, _t in chunk]) for chunk in chunks
+    ]
 
 
 def bullet_hash(bullet):
@@ -307,7 +321,7 @@ def fold_report(
         known.add(h)
         fresh.append((h, b))
     # ONE ITEM PER REPORT (PLAN-worklist-retirement.md WR5): a report's new bullets ride one item, each keeping its dedup hash in the mark, where one item per bullet filled the store with fragments nobody read (3,082 open rows on 2026-12-19).
-    texts = [report_item_text(me8, agent_id, fresh)] if fresh else []
+    texts = report_item_texts(me8, agent_id, fresh) if fresh else []
     added = S.add_items(worklist, me8, texts, root=root) if texts else []
     ancestor_errors: list[Any] = []
     rid, own = find_item(fold, me8, agent_id, transcript, ancestor_errors)

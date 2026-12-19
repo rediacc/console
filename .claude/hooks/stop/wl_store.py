@@ -2166,13 +2166,26 @@ def snapshot_events(fold, by="compact"):
     """
     at = C.stamp_now()
     out = []
+    md_retired = [r for r in getattr(fold, "retired", ()) if r["origin"] == "md"]
     md_add = [
         {"k": r["id"], "s": r["state"], "o": r["owner"], "t": r["text"], "at": r["first"]}
-        for r in fold.items
+        for r in [*fold.items, *md_retired]
         if r["origin"] == "md"
     ]
     if md_add:
         out.append({"ev": "md", "at": at, "h": fold.md_hash, "add": md_add})
+    # A retired markdown-origin row keeps its retirement: its `md` add is followed by the `tomb` carrying batch and why, since the cli branch below skips non-cli rows (review finding e1c52069.3).
+    out.extend(
+        {
+            "ev": "tomb",
+            "id": r["id"],
+            "at": at,
+            "by": by,
+            "why": r.get("retire_why", ""),
+            "batch": r.get("retire_batch", ""),
+        }
+        for r in md_retired
+    )
     out.extend(
         [
             {

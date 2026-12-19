@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import datetime
 import importlib.util
 import json
@@ -725,8 +726,14 @@ def test_worklist_health_counts_states_ages_origins_and_lists_the_waiting_rows()
 
 
 def test_control_the_brief_no_longer_dumps_the_open_listing():
+    """Review finding b406516b.3: the control reads the parsed calls, so a reordered or respaced argument list still reds."""
     text = SCRIPT.read_text(encoding="utf-8")
-    assert '"--list", "--open"' not in text
+    strings = {
+        n.value
+        for n in ast.walk(ast.parse(text))
+        if isinstance(n, ast.Constant) and isinstance(n.value, str)
+    }
+    assert "--open" not in strings, "no call of the brief passes --open to the worklist"
     assert '("Worklist health", _worklist_health())' in text
 
 
