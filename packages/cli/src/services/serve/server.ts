@@ -24,7 +24,7 @@
  *                      lands
  */
 
-import { CLI_CONTRACT_VERSION, type ContractCommand } from '@rediacc/shared/cli-contract';
+import { CLI_CONTRACT_VERSION } from '@rediacc/shared/cli-contract';
 import {
   CONTRACT_VERSION_HEADER,
   CommandRequestSchema,
@@ -52,7 +52,7 @@ import { AUDIT_UNAVAILABLE, AuditUnavailableError } from './audit.js';
 import { type AuthVerifier, authenticateBearer } from './auth.js';
 import { createBusyCounter } from './busy.js';
 import { dispatchCommand, prepareCommand } from './command-dispatch.js';
-import type { ExecutorAuditEvent, ServeDeps } from './deps.js';
+import type { ServeDeps } from './deps.js';
 import { createEgressReporter, EGRESS_UNREACHABLE_CODE, egressGuidance } from './egress-report.js';
 import { statusFor } from './error-status.js';
 import { IntentAcks, intentFlusher, registerIntentAckRoute } from './intent-flush.js';
@@ -69,6 +69,7 @@ import { openingSteps, requestTimingOf } from './request-timing.js';
 import { runConfig } from './run-config.js';
 import { type JobFollow, settledRunState, streamOf } from './run-index.js';
 import { refuseUnboundSealedRun, sealedChannelMiddleware } from './sealed-channel.js';
+import { auditOutcome, checkAuditCapability } from './server-audit.js';
 import { registerSessionRoutes } from './session-routes.js';
 import { currentRunConfig, sliceRecorderOf } from './sliced-config.js';
 import { registerUnattendedRoute } from './unattended.js';
@@ -513,59 +514,6 @@ export function createServeApp(deps: ServeDeps): Hono {
   registerUnattendedRoute(app, deps);
 
   return app;
-}
-
-/**
- * Whether the executor may run this command given what it can audit.
- *
- * An executor that cannot record what it runs must not change anything. This is
- * checked before the stream opens, before a mutating command's `started` event
- * is even attempted. A read still runs, flagged loudly, since it changes nothing
- * a missing record would hide. With no audit sink configured at all there is
- * nothing to check.
- */
-async function checkAuditCapability(
-  deps: ServeDeps,
-  entry: ContractCommand,
-  pathKey: string
-): Promise<{ refusal?: string; warning?: string }> {
-  if (!deps.audit) return {};
-  const capability = await deps.auth.canWriteAudit();
-  if (capability.ok) return {};
-  const fix = `Give the executor's token the audit:write scope alongside proxy:exec.`;
-  if (!isReadOnlyCommand(entry)) {
-    return {
-      refusal: `The executor refuses "rdc ${pathKey}": it cannot record it in the audit trail, because ${capability.reason}. ${fix}`,
-    };
-  }
-  return {
-    warning: `WARNING: "rdc ${pathKey}" ran WITHOUT an audit record, because ${capability.reason}. ${fix}`,
-  };
-}
-
-/**
- * Ship a command's post-dispatch audit event (its outcome). The command already
- * ran, so a record the sink could not deliver after its retry does not change
- * the result; the notice returned for the result's stderr says the record is
- * missing: `audit_failed:` for a mutating command, a WARNING for a read
- * (PLAN-rmcp-writeback.md Design 8). Undefined when it was delivered.
- */
-async function auditOutcome(
-  deps: ServeDeps,
-  entry: ContractCommand,
-  pathKey: string,
-  event: ExecutorAuditEvent
-): Promise<string | undefined> {
-  if (!deps.audit) return undefined;
-  try {
-    await deps.audit(event);
-    return undefined;
-  } catch (error) {
-    if (!(error instanceof AuditUnavailableError)) throw error;
-    return isReadOnlyCommand(entry)
-      ? `WARNING: "rdc ${pathKey}" ran WITHOUT an audit record: ${error.message}.`
-      : `audit_failed: "rdc ${pathKey}" ran, but its audit record could not be delivered: ${error.message}.`;
-  }
 }
 
 /**
