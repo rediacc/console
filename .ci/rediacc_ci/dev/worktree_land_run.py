@@ -3213,6 +3213,8 @@ class GateCommands(NamedTuple):
     exempt: str = policy_rel("carry-exempt.json")
     receipts: str = "npx tsx scripts/ci-runner/trace-receipt.ts --valid --json"
     pinned: str = ""
+    # QS1 of PLAN-land-queue-speed-2.md: with a `pinned` form, read the base after the picks and only for the gates red there (`_lazy_base`); before the picks only the gates an uncommitted path of the checkout selects run. False (a test's stand-in, and the default) keeps the eager base.
+    lazy_base: bool = False
 
 
 # scripts/ci-runner/quick-clone.ts LAND_BASE_UNAVAILABLE_EXIT: the pinned copy could not be set up and nothing ran.
@@ -3224,6 +3226,7 @@ GATES = GateCommands(
     only=CPU_WEIGHT_PREFIX + "npm run ci --",
     pinned=CPU_WEIGHT_PREFIX
     + "python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . npx tsx scripts/ci-runner/quick-clone.ts --land-base",
+    lazy_base=True,
 )
 GREEN_MARKER = "rediacc-land-green.json"
 BRIEFS_DIR = "rediacc-land-briefs"
@@ -3499,12 +3502,15 @@ class Gates:
             )
         return ids
 
-    def run_only(self, ids, at="") -> GateRun:
+    def run_only(self, ids, at="", fallback=True) -> GateRun:
         """One run of `ids`, read from its report file (the `--json` report on stdout when the file is not there). With `at` (a commit) and a runner that names a `pinned` form, the run reads a private copy pinned at that commit and the result's `pinned` names it; a copy that cannot be set up (`PINNED_UNAVAILABLE` and no report) is named in one `base:` line and the run goes to the checkout instead, `pinned` empty."""
         if at and self.commands.pinned:
             done = self._run_only(ids, "%s %s --" % (self.commands.pinned, shlex.quote(at)))
             if not (done.rc == PINNED_UNAVAILABLE and done.verdicts is None):
                 return done._replace(pinned=at)
+            if not fallback:
+                # QS1: a lazy base read after the picks has no checkout to fall back to, since the checkout now holds the picks; the caller reads such a gate UNJUDGED.
+                return done
             self.emit(
                 "base: the copy pinned at %s could not be set up, so these %d gate(s) run in the checkout: %s"
                 % (at[:12], len(ids), done.why)
@@ -4282,6 +4288,9 @@ class BaseRead(NamedTuple):
     reading: tuple | None = None
     never: frozenset = frozenset()
     trusted: bool = False
+    # QS1: the touched gates with no base reading that are read after the picks, only if red there, in a copy pinned at `at`, the pre-pick HEAD (`_lazy_base`).
+    lazy: frozenset = frozenset()
+    at: str = ""
 
 
 def _moved_gates(gates, live, old, new, ids, emit):
@@ -4353,6 +4362,54 @@ def _base_run(gates, ids, stay, at):
         ),
         pinned,
     )
+
+
+def _lazy_base(gates, read, cycle, base, emit):
+    """QS1 of PLAN-land-queue-speed-2.md: the base of the gates `_batch_base` left for after the picks (`read.lazy`), read only for those of them the cycle found new red, in a copy pinned at the pre-pick HEAD (`read.at`), with the land lock held.
+    A gate red there too moves from new red to known red, as an eager base reading red would have judged it; a gate green there stays new red.
+    A copy that cannot be set up is never replaced by the checkout, which now holds the picks: its gates are returned as unread, and the caller reads them UNJUDGED, as a red with no base reading. A run that did not finish judges this batch with what settled, the rest unread, and keeps nothing for the next batch.
+    Returns `(cycle, base, kept, unread)`: `kept` the readings to persist at `read.at` (none from a run that did not finish), `unread` the red gates left with no base reading."""
+    asked = sorted(g for g in cycle.new_red if g in read.lazy)
+    if not asked:
+        emit(
+            "base: lazy: none of the %d gate(s) left for after the picks is new red, so no base gate runs"
+            % len(read.lazy)
+        )
+        return cycle, base, {}, []
+    done = gates.run_only(asked, at=read.at, fallback=False)
+    gates.base_runs += 1
+    if not done.pinned or done.verdicts is None:
+        emit(
+            "base: lazy: the copy pinned at %s could not be read (%s), so gate(s) %s have no base reading; the checkout holds the picks, so it is never read in its place"
+            % (read.at[:12], done.why or "rc %d" % done.rc, _names(asked))
+        )
+        return cycle, base, {}, asked
+    judged = {
+        g: s
+        for g, s in done.verdicts.items()
+        if g in asked and (s in land_delta.RED_STATUSES or s == land_delta.GREEN_STATUS)
+    }
+    unread = [g for g in asked if g not in judged]
+    old = sorted(g for g in asked if judged.get(g) in land_delta.RED_STATUSES)
+    cycle = cycle._replace(
+        new_red=tuple(g for g in cycle.new_red if g not in old),
+        known_red=tuple(sorted(set(cycle.known_red) | set(old))),
+    )
+    base = land_delta.with_base_run(base, judged)
+    emit(
+        "base: lazy: %d new red gate(s) read at %s in a pinned copy: %d red there too and read as known (%s), %d green there and stay new%s"
+        % (
+            len(asked),
+            read.at[:12],
+            len(old),
+            _names(old),
+            len(judged) - len(old),
+            "; the run %s, so %d have no base reading and nothing is kept" % (done.why, len(unread))
+            if not done.finished
+            else "",
+        )
+    )
+    return cycle, base, (judged if done.finished else {}), unread
 
 
 def _batch_base(gates, lock, run, marker, touched, live) -> BaseRead:
@@ -4436,11 +4493,24 @@ def _batch_base(gates, lock, run, marker, touched, live) -> BaseRead:
         return land_delta.base_reading(full, head, dropped=dropped, never=uncached)
 
     ids = land_delta.base_run_ids(touched, base)
+    lazy: frozenset = frozenset()
+    stay = None
+    if ids and gates.commands.lazy_base and gates.commands.pinned:
+        # QS1: only the gates an uncommitted path of the checkout selects run now (a pinned copy cannot read those paths); the rest are read after the picks, and only if red there (`_lazy_base`).
+        stay = _dirty_gates(gates, live, ids, emit)
+        lazy = frozenset(ids) - frozenset(stay)
+        ids = sorted(stay)
+        emit(
+            "base: lazy: %d gate(s) are read after the picks, and only if red there, in a copy pinned at %s; %d an uncommitted path of the checkout selects run now"
+            % (len(lazy), head[:12], len(ids))
+        )
     if not ids:
-        emit("base: every touched gate has a cached status, so no base run is made")
-        return BaseRead(base, set(), "", keep(base), uncached, trusted)
+        if not lazy:
+            emit("base: every touched gate has a cached status, so no base run is made")
+        return BaseRead(base, set(), "", keep(base), uncached, trusted, lazy, head)
     # Worklist #514f8f11: the base reads a private copy pinned at `head` when the runner names one, so a land moving the checkout meanwhile cannot mix two trees into the reading. The copy holds only committed trees and the check after the picks reads the checkout, so a gate an uncommitted path of the checkout selects keeps reading the checkout here too, or its two readings would judge different trees.
-    stay = _dirty_gates(gates, live, ids, emit) if gates.commands.pinned else set()
+    if stay is None:
+        stay = _dirty_gates(gates, live, ids, emit) if gates.commands.pinned else set()
     if stay:
         emit(
             "base: %d gate(s) an uncommitted path of the checkout selects run in the checkout, where the check after the picks reads them (%s); the other %d run in a copy pinned at %s"
@@ -4541,14 +4611,7 @@ def _batch_base(gates, lock, run, marker, touched, live) -> BaseRead:
             "base: %d gate(s) were read by a run that did not finish, so their base reading is not kept for the next batch"
             % len(cut)
         )
-    return BaseRead(
-        base,
-        blind,
-        "",
-        reading,
-        uncached,
-        trusted,
-    )
+    return BaseRead(base, blind, "", reading, uncached, trusted, lazy, head)
 
 
 class TreeHold:
@@ -5042,6 +5105,10 @@ def _land_batch_locked(leases, me, run, **kw):
             "stop: %s; every lease is landed and none is judged, ticked or collected" % select_error
         )
         return 1
+    lazy_kept: dict = {}
+    if read.lazy:
+        cycle, base, lazy_kept, lazy_unread = _lazy_base(gates, read, cycle, base, emit)
+        blind = set(blind) | set(lazy_unread)
     # A red with no base reading cannot be called new, and a gate another land's commits touched while the run went belongs to the next batch.
     no_base = [g for g in cycle.new_red if g in blind or g not in asked]
     if no_base:
@@ -5123,6 +5190,12 @@ def _land_batch_locked(leases, me, run, **kw):
     # 7. The red delta and the green marker.
     settled = {g: s for g, s in verdicts.items() if g not in cycle.unjudged}
     reading = read.reading
+    if reading is not None and read.trusted and lazy_kept:
+        # QS1: a lazily read gate keeps the reading an eager base read would have kept at the pre-pick HEAD.
+        reading = (
+            reading[0],
+            {**reading[1], **{g: s for g, s in lazy_kept.items() if g not in read.never}},
+        )
     if reading is not None and not read.trusted:
         reading = (judged_head, {})
     elif reading is not None and moved_error:
