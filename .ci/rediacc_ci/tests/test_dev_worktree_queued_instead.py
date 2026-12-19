@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 
 from rediacc_ci.dev import land_queue as lq
@@ -11,7 +13,7 @@ from rediacc_ci.dev import worktree
 @pytest.fixture
 def queue(monkeypatch, tmp_path):
     """A fake queue: whether the drainer is alive, and the entries `enqueue` was asked for."""
-    state = {"alive": True, "calls": []}
+    state: dict[str, Any] = {"alive": True, "calls": []}
     monkeypatch.setattr(lq, "common_dir", lambda _root: str(tmp_path))
     monkeypatch.setattr(lq, "_drainer_alive", lambda _common: state["alive"])
 
