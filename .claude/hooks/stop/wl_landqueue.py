@@ -940,6 +940,14 @@ def _held(common, lease_id):
     return isinstance(hold, dict) and (hold.get("state") or "held") == "held"
 
 
+def setaside_total(common, me):
+    """How many set-aside leases of `me` a step of the session can move: every group of `check_setaside` but WAITS, live holds left out. The back-pressure of `wl_writersnow.steer_backpressure` reads it."""
+    deferred = _land_queue().deferred_leases(common)
+    held = {lease_id for lease_id in deferred if _held(common, lease_id)}
+    groups, _oldest = setaside_groups(deferred, me, lambda i: _owner(common, i), held)
+    return sum(len(rows) for group, rows in groups.items() if group != WAITS)
+
+
 def check_setaside(common, me, skip=(), now=None):
     """`(order text or "", oldest blocking age)` for the session `me` (its 8-character prefix) over the queue at `common`. A lease under a live `worktree hold` is left out: its hold names why it waits."""
     deferred = _land_queue().deferred_leases(common)

@@ -1659,12 +1659,41 @@ def plan_cases(tmp):
     )
 
 
+def backpressure_cases(tmp):
+    """Set-aside back-pressure (PLAN-land-queue-speed.md LS6): at SETASIDE_BACKPRESSURE set-aside leases a step can move, no code cluster is offered."""
+    facts = steered(tmp, red({}), setaside=lambda: W.SETASIDE_BACKPRESSURE + 5)
+    check("twenty-five set-aside leases offer no code cluster", free_ids(facts), [])
+    check(
+        "each held-back cluster is named with the count",
+        [(row["id"], row["setaside"]) for row in facts.get("backpressure_steered") or ()],
+        [("CL-P", 25), ("CL-Q", 25), ("CL-G", 25)],
+    )
+    # Control: below the threshold every cluster is offered and nothing is named.
+    facts = steered(tmp, red({}), setaside=lambda: W.SETASIDE_BACKPRESSURE - 1)
+    check(
+        "nineteen set-aside leases offer every cluster",
+        (free_ids(facts), facts.get("backpressure_steered"), facts.get("setaside")),
+        (["CL-P", "CL-Q", "CL-G"], None, 19),
+    )
+
+    def blind():
+        raise RuntimeError("queue unreadable")
+
+    facts = steered(tmp, red({}), setaside=blind)
+    check(
+        "a set-aside read that raises steers nothing and is named",
+        (free_ids(facts), "setaside: RuntimeError" in (facts.get("steer_error") or "")),
+        (["CL-P", "CL-Q", "CL-G"], True),
+    )
+
+
 def main():
     parse_cases()
     for group in (
         red_area_cases,
         overlap_cases,
         plan_cases,
+        backpressure_cases,
         settled_ready_cases,
         staffing_source_cases,
         staffing_cases,

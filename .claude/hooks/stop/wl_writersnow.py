@@ -1832,6 +1832,7 @@ def capacity(
     sets_now=None,
     plans_live=None,
     load=None,
+    setaside=None,
 ) -> dict:
     """The refill facts of this session's newest round.
 
@@ -1989,6 +1990,7 @@ def capacity(
         red=red,
         overlap=overlap,
         plans_live=plans_live,
+        setaside=setaside,
     )
     # A cluster that cannot start carries a `runner-hold:<cluster-id>` item; while the hold stands the cluster is no free work, and a released or expired hold puts it back.
     facts["held_clusters"] = held_cluster_ids(status)
@@ -2405,7 +2407,18 @@ def steer_plans(facts, free, conflicts) -> list[dict]:
     return [cl for cl in free if cl["id"] not in hit]
 
 
-def steer_free(facts, free, root, session, items, classes, red=None, overlap=None, plans_live=None):
+def steer_free(
+    facts,
+    free,
+    root,
+    session,
+    items,
+    classes,
+    red=None,
+    overlap=None,
+    plans_live=None,
+    setaside=None,
+):
     """`free` after the three steerings, in order, each recording what it took in `facts` (`red_steered`, `overlap_steered`, `plan_steered`, `steer_error`): `capacity`'s and any other reader's one path, so a staffing order built outside `capacity` cannot offer what the hook would not. `red`, `overlap` and `plans_live` are `capacity`'s injected readers (None: the real ones of `root`)."""
     # THE RED-AREA STEERING: a cluster whose files or plan touch an area the land holds open red is no free work, and the area's repair joins the free work in its place until an item or a queued entry carries it.
     free = steer_red(facts, free, red or (lambda: red_areas(root)), items, classes)
@@ -2413,7 +2426,41 @@ def steer_free(facts, free, root, session, items, classes, red=None, overlap=Non
     free = steer_overlap(facts, free, overlap or (lambda clusters: lease_overlaps(root, clusters)))
     # THE PLAN-CONCURRENCY STEERING: a cluster the spawn guard would refuse on a live plan's Owns or mutex is refused here, in the survey, instead of at the start.
     live = plans_live or (lambda: live_plan_map(root, session, items))
-    return steer_plans(facts, free, lambda clusters: plan_conflicts(root, clusters, classes, live))
+    free = steer_plans(facts, free, lambda clusters: plan_conflicts(root, clusters, classes, live))
+    # THE SET-ASIDE BACK-PRESSURE: while the session holds SETASIDE_BACKPRESSURE set-aside leases a step can move, no new code cluster is offered; the Stop hook's set-aside order names those leases.
+    return steer_backpressure(facts, free, setaside or (lambda: setaside_count(root, session)))
+
+
+# THE SET-ASIDE BACK-PRESSURE (PLAN-land-queue-speed.md LS6, operator ruling ASKED:2026-12-19T06:07Z). Writers produced leases faster than the queue landed them: on 2026-12-19 about 50 leases held unlanded commits and 93 had been set aside, 45 of them three or more times, while each round staffed new code clusters. At this many set-aside leases a step can move, the refill offers only `REPAIR-` clusters and the set-aside order (`wl_landqueue.check_setaside`) is the work.
+SETASIDE_BACKPRESSURE = 20
+
+
+def setaside_count(root, session) -> int:
+    """The set-aside leases of `session` a step can move (`wl_landqueue.setaside_total`), read from the land queue of the checkout at `root`."""
+    import wl_landqueue
+
+    return wl_landqueue.setaside_total(
+        wl_landqueue._land_queue().common_dir(pathlib.Path(root)), str(session)[:8]
+    )
+
+
+def steer_backpressure(facts, free, count) -> list[dict]:
+    """`free` without its code clusters while `count()` is at least SETASIDE_BACKPRESSURE, each listed in `facts["backpressure_steered"]` as {"id", "setaside"}; a `REPAIR-` cluster is kept. `facts["setaside"]` records the count. A read that raises keeps `free` whole and is named in `facts["steer_error"]`, as the other steerings do."""
+    try:
+        n = int(count())
+    except Exception as exc:
+        err = "setaside: %s: %s" % (type(exc).__name__, str(exc)[:160])
+        facts["steer_error"] = "; ".join(filter(None, (facts.get("steer_error"), err)))
+        return free
+    facts["setaside"] = n
+    if n < SETASIDE_BACKPRESSURE:
+        return free
+    facts["backpressure_steered"] = [
+        {"id": cl["id"], "setaside": n}
+        for cl in free
+        if not str(cl["id"]).startswith(REPAIR_CLUSTER_PREFIX)
+    ]
+    return [cl for cl in free if str(cl["id"]).startswith(REPAIR_CLUSTER_PREFIX)]
 
 
 def held_cluster_ids(status) -> dict[str, str]:

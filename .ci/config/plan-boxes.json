@@ -3613,19 +3613,19 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 5,
-      "done": 3,
+      "open": 4,
+      "done": 4,
       "open_sigs": [
         "47f0416f",
         "60401529",
         "a27bf3ad",
-        "ae88c56b",
-        "ae973c06"
+        "ae88c56b"
       ],
       "done_sigs": [
         "34598bc1",
         "7c9c8139",
-        "8b60e146"
+        "8b60e146",
+        "ae973c06"
       ]
     },
     "agent/plans/PLAN-landing-all.md": {
