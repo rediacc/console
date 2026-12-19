@@ -1,0 +1,180 @@
+"""PLAN-land-queue-speed-2.md QS4: a lease the batch would hold on a confirmed open area, or whose change cannot apply on the live tip, is deferred before its floor runs, so it spends no floor, base or batch slot."""
+
+from __future__ import annotations
+
+import json
+import pathlib
+import subprocess
+
+import pytest
+
+from rediacc_ci.dev import land_delta, worktree_land_run
+from rediacc_ci.dev import land_queue as lq
+
+
+def _git(cwd, *args):
+    out = subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True, check=True)
+    return out.stdout.strip()
+
+
+def _commit(cwd, rel, text, message):
+    path = pathlib.Path(cwd) / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    _git(cwd, "add", "--", rel)
+    _git(cwd, "commit", "-q", "-m", message)
+    return _git(cwd, "rev-parse", "HEAD")
+
+
+@pytest.fixture
+def world(tmp_path):
+    """A live checkout (`root`, its `.git` the queue's common dir) and one lease tree cut from it at `base`."""
+    root = tmp_path / "root"
+    root.mkdir()
+    _git(root, "init", "-q", "-b", "main")
+    _git(root, "config", "user.email", "t@example.invalid")
+    _git(root, "config", "user.name", "t")
+    base = _commit(root, "src/app.txt", "one\ntwo\nthree\n", "base")
+    _commit(root, "docs/readme.txt", "readme\n", "docs")
+    base = _git(root, "rev-parse", "HEAD")
+    tree = tmp_path / "lease"
+    subprocess.run(["git", "clone", "-q", str(root), str(tree)], check=True, capture_output=True)
+    _git(tree, "config", "user.email", "t@example.invalid")
+    _git(tree, "config", "user.name", "t")
+    common = root / ".git"
+
+    def record(lease_id):
+        (common / lq.RECORD_DIR).mkdir(exist_ok=True)
+        (common / lq.RECORD_DIR / ("%s.json" % lease_id)).write_text(
+            json.dumps({"path": str(tree), "base": {".": base}}), encoding="utf-8"
+        )
+
+    return {"root": root, "tree": tree, "common": common, "base": base, "record": record}
+
+
+class _Table:
+    """A resolver table that covers only `covered`."""
+
+    def __init__(self, covered=()):
+        self.covered = set(covered)
+
+    def match(self, _repo, path):
+        return object() if path in self.covered else None
+
+
+def _tip_and_lease_edit(world, rel, tip_text, lease_text):
+    _commit(world["root"], rel, tip_text, "tip edit")
+    _commit(world["tree"], rel, lease_text, "lease edit")
+    _git(world["tree"], "fetch", "-q", str(world["root"]), "main")
+
+
+def test_a_lease_whose_change_cannot_apply_on_the_tip_is_held_naming_the_path(world):
+    _tip_and_lease_edit(world, "src/app.txt", "one\nTIP\nthree\n", "one\nLEASE\nthree\n")
+    world["record"]("l-1")
+    entry = {"ids": ["l-1"], "root": str(world["root"])}
+    held = lq.trial_pick_holds(world["common"], entry, table=_Table())
+    assert list(held) == ["l-1"]
+    assert "src/app.txt" in held["l-1"]
+    assert "worktree refresh l-1 --resolve" in held["l-1"]
+
+
+def test_a_conflict_a_land_resolver_covers_still_goes_to_the_batch(world):
+    """Control: the picks resolve a path the resolver table covers, so the trial lets the lease through."""
+    _tip_and_lease_edit(world, "src/app.txt", "one\nTIP\nthree\n", "one\nLEASE\nthree\n")
+    world["record"]("l-1")
+    entry = {"ids": ["l-1"], "root": str(world["root"])}
+    assert lq.trial_pick_holds(world["common"], entry, table=_Table({"src/app.txt"})) == {}
+
+
+def test_a_lease_that_merges_cleanly_is_not_held(world):
+    _commit(world["root"], "docs/readme.txt", "readme, edited on the tip\n", "tip edit")
+    _commit(world["tree"], "src/app.txt", "one\nLEASE\nthree\n", "lease edit")
+    _git(world["tree"], "fetch", "-q", str(world["root"]), "main")
+    world["record"]("l-1")
+    entry = {"ids": ["l-1"], "root": str(world["root"])}
+    assert lq.trial_pick_holds(world["common"], entry, table=_Table()) == {}
+
+
+def test_a_tip_the_lease_tree_cannot_see_holds_nothing(world):
+    """The trial cannot run without the tip's objects, so the floor and batch judge the lease as before."""
+    _commit(world["root"], "src/app.txt", "one\nTIP\nthree\n", "tip edit")
+    _commit(world["tree"], "src/app.txt", "one\nLEASE\nthree\n", "lease edit")
+    world["record"]("l-1")
+    entry = {"ids": ["l-1"], "root": str(world["root"])}
+    assert lq.trial_pick_holds(world["common"], entry, table=_Table()) == {}
+
+
+def _write_marker(world, base_sha, status="fail"):
+    marker = land_delta.Marker(
+        open_delta={"check:ci-app": "pkg:src"},
+        base_sha=base_sha,
+        base_known={"check:ci-app": status},
+    )
+    (world["common"] / worktree_land_run.GREEN_MARKER).write_text(
+        land_delta.render_marker(marker), encoding="utf-8"
+    )
+
+
+def test_a_lease_touching_an_area_read_red_at_head_is_held_as_the_batch_would(world):
+    _commit(world["tree"], "src/app.txt", "one\nLEASE\nthree\n", "lease edit")
+    world["record"]("l-1")
+    _write_marker(world, _git(world["root"], "rev-parse", "HEAD"))
+    entry = {"ids": ["l-1"], "root": str(world["root"])}
+    held = lq.area_holds(world["common"], entry)
+    assert list(held) == ["l-1"]
+    why = held["l-1"]
+    assert lq.AREA_HOLD_RE.match(why), why
+    assert lq.hold_areas(why) == ["pkg:src"]
+
+
+def test_an_open_area_not_read_at_head_is_left_to_the_batch_recheck(world):
+    """Control: the batch reads such an area again and may close it; holding here would starve it."""
+    _commit(world["tree"], "src/app.txt", "one\nLEASE\nthree\n", "lease edit")
+    world["record"]("l-1")
+    _write_marker(world, world["base"][:7] + "0" * 33)
+    entry = {"ids": ["l-1"], "root": str(world["root"])}
+    assert lq.area_holds(world["common"], entry) == {}
+
+
+def test_an_area_whose_gate_reads_ok_at_head_holds_nothing(world):
+    _commit(world["tree"], "src/app.txt", "one\nLEASE\nthree\n", "lease edit")
+    world["record"]("l-1")
+    _write_marker(world, _git(world["root"], "rev-parse", "HEAD"), status="ok")
+    entry = {"ids": ["l-1"], "root": str(world["root"])}
+    assert lq.area_holds(world["common"], entry) == {}
+
+
+def test_a_repair_is_never_held_on_the_area(world):
+    _commit(world["tree"], "src/app.txt", "one\nLEASE\nthree\n", "fix\n\nLand-Repair: pkg:src")
+    world["record"]("l-1")
+    _write_marker(world, _git(world["root"], "rev-parse", "HEAD"))
+    entry = {"ids": ["l-1"], "root": str(world["root"])}
+    assert lq.area_holds(world["common"], entry) == {}
+    assert lq.area_holds(world["common"], dict(entry, repairs=["pkg:src"])) == {}
+
+
+def test_held_leases_spend_no_floor(world):
+    """An area-held lease and a conflicting lease are deferred by `floor_reds` before any floor runs."""
+    _tip_and_lease_edit(world, "src/app.txt", "one\nTIP\nthree\n", "one\nLEASE\nthree\n")
+    world["record"]("l-1")
+    _write_marker(world, _git(world["root"], "rev-parse", "HEAD"))
+    ran = []
+
+    def run_floor(tree, base=None):
+        ran.append((tree, base))
+        return 0, ""
+
+    entry = {"ids": ["l-1"], "root": str(world["root"])}
+    reds = lq.floor_reds(
+        world["common"],
+        1,
+        entry,
+        run_floor,
+        world["common"] / "floor.log",
+        run_tip=lambda _r, _i: (1, "no tip compare"),
+        run_reseed=lambda _r, _i: [],
+        read_receipt=lambda _t, _b: None,
+    )
+    assert list(reds) == ["l-1"]
+    assert ran == [], "a held lease runs no floor"
+    assert "floor-held:" in (world["common"] / "floor.log").read_text(encoding="utf-8")

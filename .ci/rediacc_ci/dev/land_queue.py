@@ -71,6 +71,7 @@ from rediacc_ci.dev import (
     land_delta,
     land_groups,
     land_preflight,
+    land_resolvers,
     land_wait,
     worktree_land_run,
 )
@@ -1497,6 +1498,168 @@ def dependency_holds(common, entry):
     }
 
 
+def _plans_of(messages):
+    return tuple(dict.fromkeys(plan for plan, _sig in worktree_land_run._boxes_of(messages)))
+
+
+def _lease_messages(tree, bases):
+    """The commit messages of the lease since its base, per repo; RuntimeError names a log git cannot read."""
+    out = []
+    for repo, base in sorted(bases.items()):
+        run = git_bounded.run(
+            ["git", "-C", str(tree / repo), "log", "--format=%B", "%s..HEAD" % base],
+            capture_output=True,
+            text=True,
+        )
+        if run.returncode != 0:
+            raise RuntimeError(
+                "git log in %s failed: %s" % (tree / repo, git_bounded.stderr_text(run))
+            )
+        out.append(run.stdout)
+    return out
+
+
+def _declared_selects(root, gates):
+    """A `selects` for `land_delta.blocked`: the gates of `gates` whose lock row (`paths` or `leaves` of `scripts/ci-runner/gates.lock.json` in `root`) declares one of the paths.
+    It never names more than the batch's own selection would for these gates, so a hold read through it is one the batch would also make; a lock that cannot be read selects nothing."""
+    by_area = _gate_input_predicates(root, {gate: [gate] for gate in gates})
+
+    def selects(paths):
+        return [gate for gate, matches in by_area.items() if any(matches(p) for p in paths)]
+
+    return selects
+
+
+def area_holds(common, entry):
+    """QS4 of PLAN-land-queue-speed-2.md: `{lease id: why}` of the leases of `entry` the batch would defer on the red limit, read before any floor runs.
+    The reason is the one the batch writes (`land_delta.blocked`, the line after `deferred: lease <id> `), so `_requeue_released` releases the lease when the area closes.
+    Only an area the batch would NOT read again holds here: an open gate the marker's base pair already reads red at the checkout's HEAD (`base_sha`, `base_known`), the case `_recheck_open_areas` skips.
+    An open area not read at this HEAD goes to the batch as before, where the recheck may close it; holding it here would leave no batch to read it again while every lease touching it waited, the starvation the recheck exists for (worklist #e56c7d4e).
+    A repair entry, a lease the batch flags as a repair, and a lease carrying `Land-Repair:` hold nothing. A lease whose record or log cannot be read holds nothing here, so its floor and batch judge it."""
+    if entry.get("repairs") or entry.get("flagged_repairs"):
+        return {}
+    path = pathlib.Path(common) / worktree_land_run.GREEN_MARKER
+    try:
+        marker = land_delta.parse_marker(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    root = entry.get("root") or "."
+    head = git_bounded.run(
+        ["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True
+    )
+    if head.returncode != 0 or not marker.base_sha or marker.base_sha != head.stdout.strip():
+        return {}
+    confirmed = {
+        gate: area
+        for gate, area in marker.open_delta.items()
+        if gate not in land_delta.RECORD_STATE_GATES
+        and marker.base_known.get(gate) in land_delta.RED_STATUSES
+    }
+    if not confirmed:
+        return {}
+    leases = []
+    for lease_id in entry["ids"]:
+        try:
+            found = lease_tree_bases(common, lease_id)
+            if found is None or not found[0].is_dir():
+                continue
+            messages = _lease_messages(found[0], found[1] or {})
+            paths_ = lease_paths(common, lease_id) or []
+        except (RuntimeError, OSError, subprocess.SubprocessError):
+            continue
+        if any(worktree_land_run.LAND_REPAIR_RE.findall(m) for m in messages):
+            continue
+        leases.append(land_delta.Lease(lease_id, tuple(paths_), (), _plans_of(messages)))
+    held = land_delta.blocked(leases, confirmed, _declared_selects(root, confirmed))
+    out = {}
+    for lease_id, line in held.items():
+        m = DEFERRED_LINE_RE.match(line)
+        out[lease_id] = m.group(2) if m and m.group(2) else line
+    return out
+
+
+def _conflicted(cwd, base, tip, head):
+    """The paths a three-way merge of `base..head` onto `tip` leaves conflicted (`git merge-tree --write-tree --name-only`), or None when the trial cannot run (an object missing in `cwd`, a git error)."""
+    run = git_bounded.run(
+        [
+            "git",
+            "-C",
+            str(cwd),
+            "merge-tree",
+            "--write-tree",
+            "--name-only",
+            "--no-messages",
+            "--merge-base=%s" % base,
+            tip,
+            head,
+        ],
+        capture_output=True,
+        text=True,
+    )
+    if run.returncode not in (0, 1):
+        return None
+    if run.returncode == 0:
+        return []
+    return [line for line in run.stdout.splitlines()[1:] if line.strip()]
+
+
+def trial_pick_holds(common, entry, table=None):
+    """QS4 of PLAN-land-queue-speed-2.md: `{lease id: why}` of the leases of `entry` whose net change cannot apply on the live tip, read before any floor or base is spent.
+    Per repo of the lease's record, `git merge-tree` merges `base..HEAD` of the lease onto the live checkout's HEAD of that repo.
+    A conflicted path the land's resolver table covers (`land_resolvers.Table.match`), or a submodule directory (the gitlink the land commits itself), lets the lease through, since the picks resolve it; any other conflicted path is one the picks would stop on, and the lease is deferred naming it.
+    A repo whose objects the lease tree cannot see, a record or table that cannot be read, or a trial git cannot run holds nothing, so the floor and the batch judge the lease as before."""
+    root = pathlib.Path(entry.get("root") or ".")
+    if table is None:
+        try:
+            table = land_resolvers.load_table(root)
+        except (OSError, ValueError):
+            return {}
+    out = {}
+    for lease_id in entry["ids"]:
+        try:
+            found = lease_tree_bases(common, lease_id)
+        except RuntimeError:
+            continue
+        if found is None or not found[0].is_dir():
+            continue
+        tree, bases = found[0], found[1] or {}
+        submodules = {repo for repo in bases if repo != "."}
+        stuck = []
+        for repo, base in sorted(bases.items()):
+            tip = git_bounded.run(
+                ["git", "-C", str(root / repo), "rev-parse", "HEAD"], capture_output=True, text=True
+            )
+            if tip.returncode != 0:
+                continue
+            paths_ = _conflicted(tree / repo, base, tip.stdout.strip(), "HEAD")
+            for path in paths_ or ():
+                if repo == "." and any(
+                    path == sm or path.startswith(sm + "/") for sm in submodules
+                ):
+                    continue
+                if table.match(repo, path) is None:
+                    stuck.append(path if repo == "." else "%s/%s" % (repo, path))
+        if stuck:
+            out[lease_id] = (
+                "trial pick: its change conflicts on the live tip in %s, which no land resolver rule covers, so its picks would stop there; no floor or base was spent. Move it onto the tip with `./run.sh worktree refresh %s --resolve`, then queue it again"
+                % (", ".join(sorted(stuck)), lease_id)
+            )
+    return out
+
+
+def pre_floor_holds(common, entry):
+    """Every hold read before the floor (`floor_reds`' default `read_holds`): a dependency outside the entry (`dependency_holds`), then a confirmed open area (`area_holds`), then a trial pick that cannot apply (`trial_pick_holds`), the first reason found per lease kept.
+    Each lease held here spends no floor, no base and no batch slot."""
+    held = dict(dependency_holds(common, entry))
+    for read in (area_holds, trial_pick_holds):
+        rest = dict(entry, ids=[i for i in entry["ids"] if i not in held])
+        if not rest["ids"]:
+            break
+        for lease_id, why in read(common, rest).items():
+            held.setdefault(lease_id, why)
+    return held
+
+
 class GroupFloorRefusedError(RuntimeError):
     """A dependency group whose floor cannot be judged on one combined tree (a member changes a submodule, or the members' bases do not lie on one line); its members' floors then run alone, each in its own tree."""
 
@@ -1740,7 +1903,7 @@ def floor_reds(
     run_tip = default_tip_floor if run_tip is None else run_tip
     run_reseed = default_reseed if run_reseed is None else run_reseed
     read_deferral = lease_deferral if read_deferral is None else read_deferral
-    read_holds = dependency_holds if read_holds is None else read_holds
+    read_holds = pre_floor_holds if read_holds is None else read_holds
     reds, known_lines, trees, unread, notes = {}, [], [], {}, []
     deferrals = {}
     # A lease that depends on an unlanded lease outside the batch is deferred as dependent before its floor, as the picks would: its floor would run against a tree missing that lease's work, and the red would be recorded against its author.
