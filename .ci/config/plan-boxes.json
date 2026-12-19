@@ -3606,6 +3606,26 @@
         "fe8d71ec"
       ]
     },
+    "agent/plans/PLAN-land-queue-speed-2.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 9,
+      "done": 0,
+      "open_sigs": [
+        "3a490ed4",
+        "42ead7aa",
+        "703efdd4",
+        "aa8364b2",
+        "bb0f518b",
+        "c62ca78d",
+        "d519fc62",
+        "e590e2cc",
+        "f6b32968"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-land-queue-speed.md": {
       "status": "approved",
       "owner": "d778be9d",

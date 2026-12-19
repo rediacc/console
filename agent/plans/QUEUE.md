@@ -424,9 +424,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 39 of 210.
-- Boxes done: 2748 of 3485 (78%).
-- Boxes open: 737.
+- Plans done: 39 of 211.
+- Boxes done: 2748 of 3494 (78%).
+- Boxes open: 746.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -640,6 +640,7 @@ Promoted, from the plan files:
 | 208 | PLAN-d1-recovery-readiness.md | 1/6 | 5 open |
 | 209 | PLAN-land-queue-speed.md | 8/9 | 1 open |
 | 210 | PLAN-worklist-retirement.md | 6/6 | done |
+| 211 | PLAN-land-queue-speed-2.md | 0/9 | 9 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
@@ -852,6 +853,7 @@ Promoted, from the plan files:
 208. agent/plans/PLAN-d1-recovery-readiness.md -- operator ruling ASKED:2026-12-18T10:25Z, D1 recovery readiness
 209. agent/plans/PLAN-land-queue-speed.md -- operator ruling ASKED:2026-12-19T06:07Z, all six land-queue fixes in one plan, implemented inline
 210. agent/plans/PLAN-worklist-retirement.md -- operator ruling ASKED:2026-12-19T10:54Z, retire the worklist backlog and stop the inflow, inline
+211. agent/plans/PLAN-land-queue-speed-2.md -- operator ruling ASKED:2026-12-19T17:56Z, all four speed-ups by the lead, batches of 8 mixed, quiet push run, clear the 64 failing gates
 
 ## Generated
 
