@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 
 import pytest
 
@@ -102,4 +103,7 @@ def test_the_comments_beside_the_counts_name_the_pair() -> None:
     assert "four PREFIXES" not in lines[head - 1]
     assert "report signing pair" in lines[head - 1]
     units = root.joinpath(".ci/rediacc_ci/tests/test_ops_units.py").read_text(encoding="utf-8")
-    assert "REPORT_ED25519" in units.split("assert len(payload) == 53")[0].rstrip().splitlines()[-1]
+    assert (
+        "REPORT_ED25519"
+        in re.split(r"assert len\(payload\) == \d+", units)[0].rstrip().splitlines()[-1]
+    )
