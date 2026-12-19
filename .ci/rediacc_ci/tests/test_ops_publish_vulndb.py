@@ -752,3 +752,32 @@ def test_an_aws_step_runs_through_the_resolver_and_other_steps_do_not(
     assert seen == [([pv.awscli.AWS, "s3", "cp"], {"K": "v"}, tmp_path)]
     assert pv.run_command(["modelsign", "sign"], {}, None) == 0
     assert other == [["modelsign", "sign"]]
+
+
+def test_run_defaults_its_runner_to_the_resolver_routing_one(
+    monkeypatch: pytest.MonkeyPatch, inputs: pathlib.Path
+) -> None:
+    aws_calls: list[list[str]] = []
+
+    def fake_aws(args: list[str], **_kwargs: object) -> object:
+        aws_calls.append(args)
+        return type("Done", (), {"returncode": 0})()
+
+    monkeypatch.setattr(pv.awscli, "run", fake_aws)
+    monkeypatch.setattr(pv.pm, "_run", lambda *_a: 0)
+    args = parse("--channel", "stable", "--version", "1", "--input-dir", str(inputs))
+    code = pv.run(
+        args,
+        SECRETS,
+        read_bucket=BUCKET.get,
+        key_id_of=lambda _env: KEY_ID,
+        now=lambda: NOW,
+    )
+    assert code == 0
+    assert uploads(aws_calls)
+    assert pv.run.__kwdefaults__["runner"] is pv.run_command
+
+
+def test_an_empty_argv_is_a_value_error_naming_the_problem() -> None:
+    with pytest.raises(ValueError, match="empty argv"):
+        pv.run_command([], {}, None)

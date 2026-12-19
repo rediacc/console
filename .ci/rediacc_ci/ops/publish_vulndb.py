@@ -586,6 +586,8 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
 
 def run_command(argv: list[str], env: Mapping[str, str], cwd: Path | None) -> int:
     """Run one step's argv: an `aws` call through the resolver (`awscli.run`), anything else as it stands."""
+    if not argv:
+        raise ValueError("run_command was given an empty argv")
     if argv[0] == awscli.AWS:
         return awscli.run(argv, env=dict(env), cwd=cwd).returncode
     return pm._run(argv, env, cwd)
