@@ -143,6 +143,11 @@ def test_a_row_naming_a_defect_closes_as_done_only_on_a_landed_commit(store):
     assert _admit(store, text, "DONE", "fixed in %s" % LANDED[:10])[0] == "done-sha"
     # Review finding afb3d800.1: a landed sha cited after a resolving file:line still counts.
     assert _admit(store, text, "DONE", "src/x.py:2, fixed in %s" % LANDED[:10])[0] == "done-sha"
+    # Review finding 0064ca58.1: the same for an OBSOLETE row naming a defect.
+    assert (
+        _admit(store, text, "OBSOLETE", "src/x.py:2, fixed in %s" % LANDED[:10])[0]
+        == "obsolete-proven"
+    )
     # CONTROL: a row naming no defect still closes on a resolving file:line.
     assert _admit(store, "add the land step summary", "DONE", "see src/x.py:2")[0] == "done-file"
 
