@@ -192,7 +192,7 @@ const FOLD_SECTION_ROWS: Readonly<Record<FoldSection, readonly RowId[]>> = {
     'cpus',
     'passes',
   ],
-  // Bring your own: what the customer supplies and Rediacc never meters or charges for.
+  // Customer-supplied rows: what the customer brings and Rediacc never meters or charges for.
   byo: ['byoServers', 'byoGpu', 'byoBackup', 'byoAiKey', 'orgSso'],
   backup: ['backupStorage', 'destinations', 'retention', 'window', 'forensics'],
   console: ['agents', 'console', 'ai'],
@@ -219,7 +219,7 @@ export function firstTier(row: RowId): number {
 
 /**
  * A cell as a language-free fact. `lines` stacks several facts in one cell. `raisable` marks an Enterprise
- * default a quote may raise (ENTERPRISE_QUOTE_RAISABLE): the value reads "Set in your quote (default <value>)".
+ * default a quote may raise (ENTERPRISE_QUOTE_RAISABLE): the value reads `Set in your quote (default <value>)`.
  */
 export type Fact =
   | { kind: 'count'; n: number; perLicense?: boolean; raisable?: boolean }
@@ -517,10 +517,7 @@ function graceFact({ code, isFree, isFreePro }: FactContext): Fact {
 }
 
 function byoAiKeyFact({ code }: FactContext): Fact {
-  // PLAN-console-ai-providers.md D4: ten provider presets, the key a secret of the
-  // customer's config that the account Worker never sees, so Rediacc never charges for it
-  // (said once, in the section note and the row tip). Without an account there is no
-  // console, so the key works in the local rdc and MCP only.
+  // PLAN-console-ai-providers.md D4: ten provider presets, the key a secret of the customer's config that the account Worker never sees, so Rediacc never charges for it (said once, in the section note and the row tip). Without an account there is no console, so the key works in the local rdc and MCP only.
   return hasConsole(code) ? { kind: 'keyEverywhere' } : { kind: 'keyLocal' };
 }
 
@@ -596,8 +593,8 @@ const MIN_TAIL_RUN = 4;
 
 /**
  * Where a fold row's cells may be drawn as one band: every column but the first (No account)
- * when those agree and No account differs. A row where every plan agrees (your servers, your
- * GPU) is not merged: its marks read at a glance cell by cell, like any other row. Anything
+ * when those agree and No account differs. A row where every plan agrees (byoServers, byoGpu)
+ * is not merged: its marks read at a glance cell by cell, like any other row. Anything
  * else (a staircase that steps up by plan) is null and keeps its own cells. The facts are plain
  * data, so equal JSON is equal meaning; each cell keeps its own words (Cell.text, data-v), the
  * band is only how they are drawn.
@@ -700,7 +697,7 @@ function perLicenseText(value: string, perLicense: boolean | undefined, t: Trans
   return perLicense ? t(`${V}.perLicense`, { value }) : value;
 }
 
-/** An Enterprise default a quote may raise: "Set in your quote (default <value>)". */
+/** An Enterprise default a quote may raise: `Set in your quote (default <value>)`. */
 function quoteDefaultText(value: string, isRaisable: boolean | undefined, t: Translate): string {
   return isRaisable ? t(`${V}.quoteDefault`, { value }) : value;
 }
