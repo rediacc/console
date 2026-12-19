@@ -1787,7 +1787,7 @@
       }
     },
     "preview": {
-      "description": "Lülita see konfiguratsioon pull requesti eelvaatele: rdc ja Rediacci serveriagent igas serveris, mida rdc puudutab, lähevad üle eelvaate järkudele ning `rdc preview leave` toob tagasi avaldatud järgud. Käivita `rdc preview use <name>` sulle antud nimega.",
+      "description": "Lülita see konfiguratsioon pull requesti eelvaatele: rdc ja Rediacci serveriagent igas serveris, millega rdc ühendub, lähevad üle eelvaate järkudele ning `rdc preview leave` toob tagasi avaldatud järgud. Käivita `rdc preview use <name>` sulle antud nimega.",
       "descriptionShort": "Testi PR-i järgu oma masinatel ja lülitu tagasi",
       "leave": {
         "description": "Loetleb serverid, mis kasutavad eelvaate serveriagenti, küsib kinnitust ja lülitab tagasi täpselt need; seejärel taastab eelmise rdc ja litsentsib eelvaates loodud hoidlad uuesti päris kontolt. Kättesaamatu server jääb loetellu; lõpeta see hiljem valikuga --machine.",

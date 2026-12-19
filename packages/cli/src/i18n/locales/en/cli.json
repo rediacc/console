@@ -2658,7 +2658,7 @@
     },
     "preview": {
       "descriptionShort": "Test a PR build on your own machines, and switch back",
-      "description": "Switch this config to a preview of a pull request: rdc and the Rediacc server agent on each server rdc touches move to the preview's builds, and `rdc preview leave` returns to the published ones. Run `rdc preview use <name>` with the name you were given.",
+      "description": "Switch this config to a preview of a pull request: rdc and the Rediacc server agent on each server it connects to move to the preview's builds, and `rdc preview leave` returns to the published ones. Run `rdc preview use <name>` with the name you were given.",
       "use": {
         "nameArgument": "The preview name, for example pv-amber-river-stone",
         "descriptionShort": "Switch to a preview",

@@ -1787,7 +1787,7 @@
       }
     },
     "preview": {
-      "description": "Cambiar esta configuración a una vista previa de un pull request: rdc y el agente de servidor de Rediacc de cada servidor que rdc toca pasan a las compilaciones de la vista previa, y `rdc preview leave` vuelve a las publicadas. Ejecute `rdc preview use <name>` con el nombre que le dieron.",
+      "description": "Cambiar esta configuración a una vista previa de un pull request: rdc y el agente de servidor de Rediacc de cada servidor al que se conecta rdc pasan a las compilaciones de la vista previa, y `rdc preview leave` vuelve a las publicadas. Ejecute `rdc preview use <name>` con el nombre que le dieron.",
       "descriptionShort": "Probar la compilación de un PR en tus propias máquinas y volver atrás",
       "leave": {
         "description": "Listar los servidores que ejecutan el agente de servidor de la vista previa, preguntar y devolver exactamente esos; después restaurar el rdc anterior y volver a licenciar, desde la cuenta real, los repositorios creados en la vista previa. Un servidor inaccesible sigue en la lista; termínelo después con --machine.",
