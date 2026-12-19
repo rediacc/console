@@ -21,6 +21,7 @@ import {
   fileClass,
   floorGateReaders,
   floorReadersFor,
+  floorReceipt,
   gateReaders,
   goStepCommand,
   leaseBase,
@@ -1764,6 +1765,45 @@ try {
     'the real lock plans the docs proofs and the thumbnail coverage gates for a docs page and a thumbnail',
     planned.includes('check:ci-docs-proofs') && planned.includes('check:ci-docs-thumb-coverage')
   );
+
+  // The floor receipt (PLAN-land-queue-speed.md LS2): written only for a clean tree with a base, naming its HEAD tree and that base.
+  const repoR = fs.mkdtempSync(path.join(os.tmpdir(), 'vc-receipt-'));
+  try {
+    const g = (...args: string[]): string =>
+      spawnSync('git', ['-C', repoR, ...args], { encoding: 'utf8' }).stdout.trim();
+    g('init', '-q');
+    g('config', 'user.email', 'r@example.invalid');
+    g('config', 'user.name', 'r');
+    fs.writeFileSync(path.join(repoR, 'a.txt'), 'one\n');
+    g('add', 'a.txt');
+    g('commit', '-qm', 'one');
+    const first = g('rev-parse', 'HEAD');
+    fs.writeFileSync(path.join(repoR, 'a.txt'), 'two\n');
+    g('commit', '-qam', 'two');
+    const r = floorReceipt(repoR, first);
+    check(
+      'a clean tree with a base gets a receipt naming its HEAD tree and that base',
+      r !== undefined &&
+        r.tree === g('rev-parse', 'HEAD^{tree}') &&
+        r.base === first &&
+        r.form === 'queue-floor'
+    );
+    fs.writeFileSync(path.join(repoR, 'a.txt'), 'three\n');
+    check(
+      'control: an uncommitted change gets no receipt',
+      floorReceipt(repoR, first) === undefined
+    );
+    g('checkout', '-q', '--', 'a.txt');
+    fs.writeFileSync(path.join(repoR, 'new.txt'), 'x\n');
+    check('control: an untracked file gets no receipt', floorReceipt(repoR, first) === undefined);
+    fs.rmSync(path.join(repoR, 'new.txt'));
+    check(
+      'control: a checkout with no lease base (its git dir is the common dir) gets no receipt',
+      floorReceipt(repoR, undefined) === undefined
+    );
+  } finally {
+    fs.rmSync(repoR, { recursive: true, force: true });
+  }
 
   // The listing's index agrees with narrowPytest file by file.
   const T1 = 't/test_a.py';

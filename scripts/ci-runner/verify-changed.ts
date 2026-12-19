@@ -968,6 +968,49 @@ export function clearDeferral(gitDir: string): void {
   fs.rmSync(path.join(gitDir, DEFERRAL_FILE), { force: true });
 }
 
+/**
+ * The floor receipt a passing `--queue-floor` run writes in a lease's git dir (PLAN-land-queue-speed.md LS2, operator ruling ASKED:2026-12-19T06:07Z): the HEAD tree it judged, the base commit its change set was read from, the floor form, and rc 0. `land_queue.floor_reds` skips the floor of a lease whose receipt still names its HEAD tree and base, since the same code over the same change set gives the same verdict; the batch gate after the picks still runs. A lease set aside three times re-ran the same floor three times before.
+ */
+export const FLOOR_RECEIPT_FILE = 'floor-receipt.json';
+
+/** The floor form a receipt is valid for: a receipt from another form is never reused. */
+export const FLOOR_RECEIPT_FORM = 'queue-floor';
+
+export interface FloorReceipt {
+  tree: string;
+  base: string;
+  form: string;
+  rc: 0;
+  at: string;
+}
+
+/** The receipt for a passing queue floor in ROOT, or undefined when none may be written: the main checkout (no lease base), or a tree with uncommitted or untracked changes, whose HEAD tree is not what the floor ran over. */
+export function floorReceipt(root: string, base: string | undefined): FloorReceipt | undefined {
+  const from = resolveBase(base, root);
+  if (!from) return undefined;
+  if (gitIn(root, ['status', '--porcelain', '--untracked-files=normal']).trim() !== '')
+    return undefined;
+  return {
+    tree: gitIn(root, ['rev-parse', 'HEAD^{tree}']).trim(),
+    base: gitIn(root, ['rev-parse', `${from}^{commit}`]).trim(),
+    form: FLOOR_RECEIPT_FORM,
+    rc: 0,
+    at: new Date().toISOString(),
+  };
+}
+
+/** Writes RECEIPT to FLOOR_RECEIPT_FILE in GIT_DIR; returns its path. */
+export function writeFloorReceipt(gitDir: string, receipt: FloorReceipt): string {
+  const file = path.join(gitDir, FLOOR_RECEIPT_FILE);
+  fs.writeFileSync(file, `${JSON.stringify(receipt, null, 2)}\n`);
+  return file;
+}
+
+/** Removes FLOOR_RECEIPT_FILE from GIT_DIR before a queue floor runs, so a run that fails or does not finish leaves no older pass behind. */
+export function clearFloorReceipt(gitDir: string): void {
+  fs.rmSync(path.join(gitDir, FLOOR_RECEIPT_FILE), { force: true });
+}
+
 /** The least share of the bound a step is held back for, per step still to run after the current one in its lane. */
 export const MIN_STEP_S = 60;
 
@@ -2083,7 +2126,10 @@ export async function main(argv: string[], root: string = REPO_ROOT): Promise<nu
   }
   try {
     const deadline = Date.now() + boundS * 1000;
-    if (queueFloor) clearDeferral(gitDir);
+    if (queueFloor) {
+      clearDeferral(gitDir);
+      clearFloorReceipt(gitDir);
+    }
     const lanes = new Set(steps.map(laneOf)).size;
     process.stdout.write(`verify: ${steps.length} step(s) in ${lanes} lane(s), side by side\n`);
     const ran = await runLanes(
@@ -2117,6 +2163,15 @@ export async function main(argv: string[], root: string = REPO_ROOT): Promise<nu
     for (const r of results) process.stdout.write(`${resultLine(r)}\n`);
     const sum = summarize(results, boundS, { changed, docOnly });
     process.stdout.write(`${sum.line}\n`);
+    if (queueFloor && sum.rc === 0) {
+      const receipt = floorReceipt(root, base);
+      if (receipt)
+        process.stdout.write(
+          `verify: floor receipt for tree ${receipt.tree.slice(0, 12)} over base ${receipt.base.slice(0, 12)} written to ${writeFloorReceipt(gitDir, receipt)}\n`
+        );
+      else
+        process.stdout.write('verify: no floor receipt (main checkout or uncommitted changes)\n');
+    }
     return sum.rc;
   } finally {
     releaseLock(gitDir);
