@@ -584,11 +584,18 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     return parser.parse_args(list(argv))
 
 
+def run_command(argv: list[str], env: Mapping[str, str], cwd: Path | None) -> int:
+    """Run one step's argv: an `aws` call through the resolver (`awscli.run`), anything else as it stands."""
+    if argv[0] == awscli.AWS:
+        return awscli.run(argv, env=dict(env), cwd=cwd).returncode
+    return pm._run(argv, env, cwd)
+
+
 def run(
     args: argparse.Namespace,
     source: Mapping[str, str],
     *,
-    runner: Runner = pm._run,
+    runner: Runner = run_command,
     download: Downloader = download_file,
     read_bucket: pm.Fetcher | None = None,
     key_id_of: Callable[[Mapping[str, str]], str] = signing_key_id,

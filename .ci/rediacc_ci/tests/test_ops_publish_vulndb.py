@@ -733,3 +733,22 @@ def test_download_file_refuses_any_body_that_differs_from_its_content_length(
         with pytest.raises(pv.PublishError, match="of %s bytes" % declared):
             pv.download_file("https://example.test/x", target)
         assert not target.exists()
+
+
+def test_an_aws_step_runs_through_the_resolver_and_other_steps_do_not(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    seen: list[tuple[list[str], object, object]] = []
+
+    def fake_run(args: list[str], **kwargs: object) -> object:
+        seen.append((args, kwargs["env"], kwargs["cwd"]))
+        return type("Done", (), {"returncode": 3})()
+
+    monkeypatch.setattr(pv.awscli, "run", fake_run)
+    other: list[list[str]] = []
+    monkeypatch.setattr(pv.pm, "_run", lambda argv, *_rest: other.append(argv) or 0)
+    code = pv.run_command([pv.awscli.AWS, "s3", "cp"], {"K": "v"}, tmp_path)
+    assert code == 3
+    assert seen == [([pv.awscli.AWS, "s3", "cp"], {"K": "v"}, tmp_path)]
+    assert pv.run_command(["modelsign", "sign"], {}, None) == 0
+    assert other == [["modelsign", "sign"]]
