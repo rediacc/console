@@ -6483,13 +6483,21 @@ def python_path_literals(tree):
             return True
 
         def whole_read(node):
-            """The old whole-expression reading of `node` (`_PyWhole`)."""
-            for n in ast.walk(node):
+            """The old whole-expression reading of `node` (`_PyWhole`), except inside a data call (`read_text`, `load`, `run`): it returns what a file or process holds, so the path that file is read from (`json.loads(Path(root, LOCK).read_text())`) is a read, never a part of a target spelled from the result."""
+            stack = [node]
+            while stack:
+                n = stack.pop()
+                if isinstance(n, ast.Call) and (
+                    getattr(n.func, "id", getattr(n.func, "attr", None)) in _PY_DATA_CALLS
+                    and getattr(n.func, "id", getattr(n.func, "attr", None)) not in defs
+                ):
+                    continue
                 if isinstance(n, ast.Constant) and isinstance(n.value, str):
                     found.append(n.value)
                 elif isinstance(n, ast.Name) and once(("whole", n.id)):
                     for value in whole.get(n.id, ()):
                         whole_read(value)
+                stack.extend(ast.iter_child_nodes(n))
 
         def walk(node, keys=False):
             if isinstance(node, ast.Constant):

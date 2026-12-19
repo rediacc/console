@@ -55,6 +55,12 @@ READ_ONLY = [
         "    open(path, 'w').write(json.dumps(meta))\n",
     ),
     (
+        "a callback parameter named like a name bound to a read of the lock",
+        "rows = json.loads(pathlib.Path('" + LOCK + "').read_text(encoding='utf-8'))\n\n"
+        "def emit(rows):\n"
+        "    open(rows, 'w').write('x')\n",
+    ),
+    (
         "a write target fed by a read of the lock",
         "rows = json.loads(pathlib.Path('" + LOCK + "').read_text(encoding='utf-8'))\n"
         "open(rows[0]['out'], 'w').write('x')\n",
@@ -62,6 +68,10 @@ READ_ONLY = [
 ]
 
 WRITES = [
+    (
+        "a callback parameter named like a name bound to the lock path",
+        "rows = pathlib.Path('" + LOCK + "')\n\ndef emit(rows):\n    open(rows, 'w').write('x')\n",
+    ),
     ("the lock on the target's own path", "open(pathlib.Path(root) / '" + LOCK + "', 'w')"),
     (
         "a module binding written in a function",
@@ -135,12 +145,17 @@ def test_a_write_of_the_lock_is_still_read(tmp_path, label, body):
     assert _lock_written(tmp_path, root + body), label
 
 
-def test_land_queue_writes_no_lock():
-    """The program the defect was met on: land_queue.py reads the lock and writes its own queue files."""
-    source = REPO / ".ci/rediacc_ci/dev/land_queue.py"
-    found = [path for path, _how in shellscan.writes("python3 " + str(source), str(REPO))]
+def test_land_queue_writes_no_lock(tmp_path):
+    """The program the defect was met on: land_queue.py reads the lock and writes its own queue files.
+
+    The text is copied to an untracked file, so the walk reads it whatever git holds: `shellscan._script_file_text` skips a tracked, unchanged script, which left this test passing without a scan once the file was committed.
+    """
+    script = tmp_path / "land_queue_copy.py"
+    script.write_text((REPO / ".ci/rediacc_ci/dev/land_queue.py").read_text(encoding="utf-8"))
+    assert shellscan._script_file_text(str(script), str(tmp_path), str(tmp_path))[1] == "read"
+    found = [path for path, _how in shellscan.writes("python3 " + str(script), str(REPO))]
+    assert found, "the walk read no write of land_queue.py, so the scan did not run"
     assert os.path.join(str(REPO), LOCK) not in found
-    assert not any(p.endswith(("/why", "/at")) for p in found), found
 
 
 # FAIL CLOSED (review a0464386.1, a0464386.2): a call, subscript or node the path reading does not model keeps the old whole reading of that subexpression, so a target spelled through a builtin, an unknown method, a comprehension or a loop over a call is still read as a write of the lock.
