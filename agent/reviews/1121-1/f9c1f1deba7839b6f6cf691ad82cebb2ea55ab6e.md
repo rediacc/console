@@ -22,10 +22,10 @@ Body-Sig: 4aa8fcbd5ce30a4c
 Anchor: in-diff
 Claim: The shadow check passes whenever SHADOWED is absent, but run_chain's return code and the GUARD-RAN marker are never checked, so a runner that dies before importing json (or a chain that never runs) is green even without the sys.path strip.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed fd23803cdc5a70f82de5684ef66b4960e364badb | d778be9d 2026-12-19T02:41:02Z
 
 ### f9c1f1de.2 [low] .ci/rediacc_ci/tests/gates/test_no_gate_reads_a_pr_body.py:71
 Anchor: in-diff
 Claim: test_every_leaf_suffix_is_classified skips every leaf that is not a file and has no gates/leaves floor like the sibling test, so if the lock resolves to no existing files it passes with zero suffixes checked.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed fd23803cdc5a70f82de5684ef66b4960e364badb | d778be9d 2026-12-19T02:41:02Z
