@@ -2,17 +2,20 @@
 
 from __future__ import annotations
 
+import base64
+import functools
+import json
 import subprocess
 import time
 from typing import TYPE_CHECKING, Any
 
+import pytest
+
 from rediacc_ci.core import gh_retry
-from rediacc_ci.release import check_existing_release, local_gates
+from rediacc_ci.release import check_existing_release, local_gates, mldsa65, sign_manifest
 
 if TYPE_CHECKING:
     import pathlib
-
-    import pytest
 
 
 def _done(rc: int, out: str = "", err: str = "") -> subprocess.CompletedProcess[str]:
@@ -43,7 +46,33 @@ def _curl_answer(status: int | str, body: str = "") -> subprocess.CompletedProce
 
 
 def _manifest(version: str) -> str:
+    """A manifest signed with the pinned test key."""
+    return _signed(version)
+
+
+def _forged(version: str) -> str:
+    """An unsigned manifest, what anyone able to answer the request could serve."""
     return '{"version": "%s", "releaseDate": "2026-12-19"}' % version
+
+
+# --------------------------------------------------------------------------- signed and forged manifests (the probe trusts a pass only from a verified manifest)
+
+_SEED = bytes(range(32))
+
+
+@pytest.fixture(autouse=True)
+def _pinned_test_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    public = mldsa65.public_key(_SEED)
+    keys = {mldsa65.key_id(public): base64.b64encode(public).decode("ascii")}
+    monkeypatch.setattr(sign_manifest, "PINNED_KEYS", keys)
+
+
+@functools.cache
+def _signed(version: str) -> str:
+    public = mldsa65.public_key(_SEED)
+    keys = {mldsa65.key_id(public): base64.b64encode(public).decode("ascii")}
+    data = {"version": version, "releaseDate": "2026-12-19"}
+    return json.dumps(sign_manifest.sign_data(data, _SEED, keys=keys))
 
 
 def _fake_world(
@@ -108,12 +137,7 @@ def test_an_unreadable_manifest_refuses_and_names_its_cause(
             "stable": _curl_answer(404),
         },
     )
-    # The old probe's blind spot, kept as the control shape: a `gh` auth failure (neither not-found nor transient) read as "available".
-    monkeypatch.setattr(
-        gh_retry,
-        "gh",
-        lambda *_a, **_k: type("V", (), {"ok": False, "stderr": "HTTP 401: Bad credentials"})(),
-    )
+    # `_fake_world`'s gh tripwire stays installed: any gh call fails this test.
     assert check_existing_release.main([]) == 1
     out = capsys.readouterr().out
     assert "cli/edge/manifest.json" in out
@@ -190,7 +214,10 @@ def test_control_a_free_version_prints_only_the_available_line(
 ) -> None:
     _fake_world(
         monkeypatch,
-        {"edge": _curl_answer(200, _manifest("4.0.1")), "stable": _curl_answer(404)},
+        {
+            "edge": _curl_answer(200, _manifest("4.0.1")),
+            "stable": _curl_answer(200, _manifest("4.0.0")),
+        },
     )
     assert check_existing_release.main([]) == 0
     assert capsys.readouterr().out == "Version v4.0.2 is available for publishing.\n"
@@ -199,7 +226,13 @@ def test_control_a_free_version_prints_only_the_available_line(
 def test_github_repository_is_not_needed_any_more(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    _fake_world(monkeypatch, {"edge": _curl_answer(404), "stable": _curl_answer(404)})
+    _fake_world(
+        monkeypatch,
+        {
+            "edge": _curl_answer(200, _manifest("4.0.1")),
+            "stable": _curl_answer(200, _manifest("4.0.1")),
+        },
+    )
     monkeypatch.delenv("GITHUB_REPOSITORY")
     assert check_existing_release.main([]) == 0
     assert "is available for publishing" in capsys.readouterr().out
@@ -214,13 +247,55 @@ def test_a_tag_refuses_before_any_manifest_is_read(
     assert [c[0] for c in calls] == ["git", "git"]
 
 
-def test_no_manifest_on_either_channel_is_a_free_version(
+def test_a_404_cannot_be_told_from_a_forged_404_and_refuses(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A brand-new bucket has nothing published; only a 404 means that."""
-    _fake_world(monkeypatch, {"edge": _curl_answer(404), "stable": _curl_answer(404)})
-    assert check_existing_release.main([]) == 0
-    assert "is available for publishing" in capsys.readouterr().out
+    """RED-FIRST: before the change a 404 on a channel was read as "nothing published" and let a published version through."""
+    for missing in ("edge", "stable"):
+        answers = {
+            "edge": _curl_answer(200, _manifest("4.0.1")),
+            "stable": _curl_answer(200, _manifest("4.0.1")),
+        }
+        answers[missing] = _curl_answer(404)
+        _fake_world(monkeypatch, answers)
+        assert check_existing_release.main([]) == 1, missing
+        out = capsys.readouterr().out
+        assert "cli/%s/manifest.json does not exist (HTTP 404)" % missing in out
+        assert "available" not in out
+
+
+def test_a_forged_lower_version_manifest_refuses_naming_the_cause(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """RED-FIRST: an unsigned manifest naming a LOWER version hid an already-published version from the probe."""
+    for forged in ("edge", "stable"):
+        answers = {
+            "edge": _curl_answer(200, _manifest("4.0.1")),
+            "stable": _curl_answer(200, _manifest("4.0.1")),
+        }
+        answers[forged] = _curl_answer(200, _forged("3.0.0"))
+        _fake_world(monkeypatch, answers)
+        assert check_existing_release.main([]) == 1, forged
+        out = capsys.readouterr().out
+        assert "cli/%s/manifest.json names v3.0.0" % forged in out
+        assert "unsigned" in out
+        assert "available" not in out
+
+
+def test_a_manifest_with_a_bad_signature_refuses_like_an_unsigned_one(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    tampered = json.loads(_manifest("4.0.1"))
+    tampered["version"] = "3.0.0"
+    _fake_world(
+        monkeypatch,
+        {
+            "edge": _curl_answer(200, json.dumps(tampered)),
+            "stable": _curl_answer(200, _manifest("4.0.1")),
+        },
+    )
+    assert check_existing_release.main([]) == 1
+    assert "not trusted" in capsys.readouterr().out
 
 
 def test_a_stable_manifest_naming_the_version_refuses(
@@ -244,7 +319,10 @@ def test_a_stable_manifest_above_the_version_refuses(
 ) -> None:
     _fake_world(
         monkeypatch,
-        {"edge": _curl_answer(404), "stable": _curl_answer(200, _manifest("4.1.0"))},
+        {
+            "edge": _curl_answer(200, _manifest("4.0.1")),
+            "stable": _curl_answer(200, _manifest("4.1.0")),
+        },
     )
     assert check_existing_release.main([]) == 1
     assert "cli/stable/manifest.json names v4.1.0, newer than v4.0.2" in capsys.readouterr().out
@@ -255,7 +333,10 @@ def test_an_edge_manifest_above_the_version_refuses(
 ) -> None:
     _fake_world(
         monkeypatch,
-        {"edge": _curl_answer(200, _manifest("4.0.10")), "stable": _curl_answer(404)},
+        {
+            "edge": _curl_answer(200, _manifest("4.0.10")),
+            "stable": _curl_answer(200, _manifest("4.0.1")),
+        },
     )
     assert check_existing_release.main([]) == 1
     out = capsys.readouterr().out
@@ -284,7 +365,10 @@ def test_versions_compare_as_numbers_not_text(
     """4.0.9 is below 4.0.10; a text compare would call it above."""
     _fake_world(
         monkeypatch,
-        {"edge": _curl_answer(200, _manifest("4.0.9")), "stable": _curl_answer(404)},
+        {
+            "edge": _curl_answer(200, _manifest("4.0.9")),
+            "stable": _curl_answer(200, _manifest("4.0.1")),
+        },
     )
     monkeypatch.setenv("VERSION", "4.0.10")
     assert check_existing_release.main([]) == 0
@@ -376,9 +460,10 @@ def test_a_version_that_is_not_x_y_z_cannot_be_placed_and_refuses(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     _fake_world(monkeypatch, {"edge": _curl_answer(404), "stable": _curl_answer(404)})
-    monkeypatch.setenv("VERSION", "4.0")
-    assert check_existing_release.main([]) == 1
-    assert "is not X.Y.Z" in capsys.readouterr().out
+    for bad in ("4.0", "v4.0.2"):
+        monkeypatch.setenv("VERSION", bad)
+        assert check_existing_release.main([]) == 1, bad
+        assert "is not X.Y.Z" in capsys.readouterr().out
 
 
 def test_live_existing_names_an_unstartable_check(

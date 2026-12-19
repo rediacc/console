@@ -6,13 +6,18 @@ resolving normally). The twin asked `gh release view`; the port asks the R2 rele
 
 from __future__ import annotations
 
+import base64
+import functools
+import json
 import os
 import pathlib
 import stat
 import subprocess
 import sys
 
-from rediacc_ci.release import check_existing_release
+import pytest
+
+from rediacc_ci.release import check_existing_release, mldsa65, sign_manifest
 from rediacc_ci.tests import differential as diff
 from rediacc_ci.well_known import GH_REPO
 
@@ -35,11 +40,28 @@ sys.stderr.write("fake curl: no answer for " + url + "\\n")
 sys.exit(6)
 """
 
-# The manifests R2 serves when nothing is published past the versions the fixtures use.
-NOTHING_NEWER = {
-    "edge": (200, '{"version": "0.9.0"}'),
-    "stable": (404, ""),
-}
+_SEED = bytes(range(32))
+
+
+def _test_keys() -> dict[str, str]:
+    public = mldsa65.public_key(_SEED)
+    return {mldsa65.key_id(public): base64.b64encode(public).decode("ascii")}
+
+
+@pytest.fixture(autouse=True)
+def _pinned_test_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sign_manifest, "PINNED_KEYS", _test_keys())
+
+
+@functools.cache
+def _signed(version: str) -> str:
+    data = {"version": version, "releaseDate": "2026-12-19"}
+    return json.dumps(sign_manifest.sign_data(data, _SEED, keys=_test_keys()))
+
+
+def _nothing_newer() -> dict[str, tuple[int, str]]:
+    """The signed manifests R2 serves when nothing is published past the versions the fixtures use."""
+    return {"edge": (200, _signed("0.9.0")), "stable": (200, _signed("0.8.0"))}
 
 
 def _git(cwd: pathlib.Path, *args: str) -> None:
@@ -80,7 +102,7 @@ def _make_fake_curl(
     bindir.mkdir(exist_ok=True)
     script = bindir / "curl"
     script.write_text(
-        FAKE_CURL_TEMPLATE.format(python=sys.executable, answers=answers or NOTHING_NEWER)
+        FAKE_CURL_TEMPLATE.format(python=sys.executable, answers=answers or _nothing_newer())
     )
     script.chmod(script.stat().st_mode | stat.S_IEXEC | stat.S_IXGRP | stat.S_IXOTH)
     return bindir
@@ -123,12 +145,19 @@ def test_an_existing_tag_is_refused_on_both_sides(tmp_path: pathlib.Path) -> Non
     assert new == old
 
 
-def test_a_genuinely_new_version_is_available_on_both_sides(tmp_path: pathlib.Path) -> None:
+def test_a_genuinely_new_version_is_available(
+    tmp_path: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Port only, in process: the bash twin asks `gh release view` (GitHub Releases, retired) and the port needs the pinned test key for its signed manifests, which a subprocess cannot be given, so the twin is not run here. Real git against a local origin, a fake `curl` on PATH."""
     repo = _make_repo_with_origin(tmp_path, tags=["v0.9.0"])
     bindir = _make_fake_curl(tmp_path)
-    old, new = run_both(repo, bindir, "1.2.3")
-    assert old == (0, "Version v1.2.3 is available for publishing.\n", "")
-    assert new == old
+    monkeypatch.chdir(repo)
+    monkeypatch.setenv("PATH", f"{bindir}:{os.environ.get('PATH', '/usr/bin:/bin')}")
+    monkeypatch.setenv("VERSION", "1.2.3")
+    assert check_existing_release.main([]) == 0
+    assert capsys.readouterr().out == "Version v1.2.3 is available for publishing.\n"
 
 
 def test_a_fetch_that_fails_exits_clean_on_both_sides(tmp_path: pathlib.Path) -> None:
@@ -208,10 +237,12 @@ class _FakeCurl:
 
 
 def test_a_502_then_a_manifest_is_available(monkeypatch, capsys) -> None:
-    fake = _FakeCurl((0, "\n502", ""), (0, '{"version": "9.9.8"}\n200', ""), (0, "\n404", ""))
+    fake = _FakeCurl(
+        (0, "\n502", ""), (0, _signed("9.9.8") + "\n200", ""), (0, _signed("9.9.7") + "\n200", "")
+    )
     mod = fake.install(monkeypatch, check_existing_release)
     assert mod.main([]) == 0
-    # edge: 502 then 200; stable: 404 (not retried)
+    # edge: 502 then 200; stable: 200
     assert len(fake.calls) == 3
     assert fake.slept == [mod.RETRY_WAIT_S]
     assert "is available for publishing" in capsys.readouterr().out
@@ -229,10 +260,10 @@ def test_persistent_5xx_refuses_instead_of_calling_the_version_free(monkeypatch,
     assert len(fake.calls) == 2 * mod.ATTEMPTS
 
 
-def test_a_404_is_not_retried(monkeypatch) -> None:
+def test_a_404_is_not_retried_and_refuses(monkeypatch) -> None:
     fake = _FakeCurl((0, "\n404", ""))
     mod = fake.install(monkeypatch, check_existing_release)
-    assert mod.main([]) == 0
+    assert mod.main([]) == 1
     assert len(fake.calls) == 2
     assert fake.slept == []
 

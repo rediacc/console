@@ -615,7 +615,8 @@ def live_next_version(root: pathlib.Path) -> str | None:
 
 def live_existing(root: pathlib.Path, version: str) -> tuple[bool, str]:
     """(free, what check_existing_release said): its exit 0 is free, anything else is not."""
-    env = dict(os.environ, VERSION=version, PYTHONPATH=str(paths.ci_dir()))
+    env = {k: v for k, v in os.environ.items() if k != "GITHUB_REPOSITORY"}
+    env.update(VERSION=version, PYTHONPATH=str(paths.ci_dir()))
     try:
         proc = subprocess.run(
             [sys.executable, "-m", "rediacc_ci.release.check_existing_release"],

@@ -621,7 +621,8 @@ def test_the_existing_release_probe_needs_no_github_repository(
             argv, 0, "Version v1.0.1 is available for publishing.\n", ""
         )
 
-    monkeypatch.delenv("GITHUB_REPOSITORY", raising=False)
+    # Set, as in any Actions job: the probe must drop it itself.
+    monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
     monkeypatch.setattr(lg.subprocess, "run", fake_run)
     free_, said = lg.live_existing(tmp_path, "1.0.1")
     assert free_ is True

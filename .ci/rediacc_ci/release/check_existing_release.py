@@ -8,7 +8,7 @@ WHAT THE MANIFESTS REFUSE. The stable manifest names a release that was sealed, 
 
 A READ THAT CANNOT ANSWER REFUSES, NAMING ITS CAUSE. Only a 404 means "no manifest on that channel yet". A connection fault, a timeout, a missing `curl`, any other HTTP status, a body that is not JSON, a version that is missing or not `X.Y.Z` is a refusal printing which manifest and why, never "available" (worklist #38b045ed: the `gh` probe read an auth failure as a free version). A 5xx or connection fault is retried twice before it refuses.
 
-The manifest's version is read WITHOUT checking its signature on purpose: a forged or unsigned manifest can only ADD a refusal, never wave a duplicate through, and the CD edge release's manifest is unsigned until the local release signs it (`sign_manifest`).
+FAIL CLOSED ON ANYTHING THAT WOULD LET A VERSION THROUGH. A manifest that names a version at or above the refusal line refuses whether or not it is signed (a forgery can only add a refusal there). But the answers that let a candidate pass, a LOWER version, an edge version equal to the candidate, and a 404 (no manifest), are the ones a forged manifest or a forged 404 would use to hide a published version, so each is trusted only when the manifest's signature verifies against the pinned release-manifest key (`sign_manifest.verify_data`). An unsigned or unverifiable manifest, and a 404, refuse naming the cause. The CD edge release's manifest is unsigned until the local release signs it, so a release cut right after one refuses until the edge manifest is signed.
 
 `git fetch`/`git tag -l` are shelled out to the real binaries, not reimplemented. They run against whatever `origin` the process's cwd has configured -- exactly the twin's own two commands, same arguments -- so the differential test points `origin` at a disposable local bare repo rather than GitHub, the same "real git, fake remote" shape `rediacc_ci.release.resolve_backfill_commit`'s module docstring argues for plain `git` calls. The manifest read is the one call that needs the network, so THAT binary is the one the differential fakes on PATH (`curl`), never `git` itself, which stays real throughout.
 
@@ -24,6 +24,7 @@ import subprocess
 import sys
 import time
 
+from rediacc_ci.release import sign_manifest
 from rediacc_ci.well_known import RELEASES_ORIGIN
 
 SELF = "rediacc_ci.release.check_existing_release"
@@ -31,7 +32,7 @@ CHANNELS = ("edge", "stable")
 ATTEMPTS = 3
 RETRY_WAIT_S = 5.0
 CURL_TIMEOUT_S = 30
-SEMVER = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
+SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 
 
 class ManifestUnreadableError(Exception):
@@ -75,8 +76,8 @@ def _fetch_once(where: str, url: str) -> tuple[str | None, str, bool]:
     return body, "", False
 
 
-def read_manifest_version(channel: str) -> tuple[int, int, int] | None:
-    """The `version` of the live `cli/<channel>/manifest.json` as (major, minor, patch); None when the channel has no manifest yet (HTTP 404). Raises `ManifestUnreadableError` naming the cause for every other outcome."""
+def read_manifest_version(channel: str) -> tuple[tuple[int, int, int], str] | None:
+    """The `version` of the live `cli/<channel>/manifest.json` as ((major, minor, patch), untrusted), where `untrusted` is "" when the manifest's signature verifies (the version then comes from the signed payload) and otherwise why it does not; None when the channel has no manifest (HTTP 404). Raises `ManifestUnreadableError` naming the cause for every other outcome."""
     where = "cli/%s/manifest.json" % channel
     url = "%s/%s" % (RELEASES_ORIGIN, where)
     for attempt in range(1, ATTEMPTS + 1):
@@ -92,11 +93,16 @@ def read_manifest_version(channel: str) -> tuple[int, int, int] | None:
         data = json.loads(body)
     except ValueError as exc:
         raise ManifestUnreadableError("%s is not JSON (%s)" % (where, exc)) from None
+    untrusted = ""
+    try:
+        data = sign_manifest.verify_data(data)
+    except sign_manifest.ManifestError as exc:
+        untrusted = str(exc)
     version = data.get("version") if isinstance(data, dict) else None
     named = _triple(version) if isinstance(version, str) else None
     if named is None:
         raise ManifestUnreadableError("%s names no X.Y.Z version (version: %r)" % (where, version))
-    return named
+    return named, untrusted
 
 
 def manifest_findings(version: str) -> list[str]:
@@ -117,10 +123,15 @@ def manifest_findings(version: str) -> list[str]:
                 % (version, exc)
             )
             continue
-        if named is None:
-            continue
-        shown = "%d.%d.%d" % named
         where = "cli/%s/manifest.json" % channel
+        if named is None:
+            found.append(
+                "%s does not exist (HTTP 404), and an absent manifest cannot be told from a forged 404, so v%s is not known free. Aborting to prevent duplicate publish."
+                % (where, version)
+            )
+            continue
+        named, untrusted = named
+        shown = "%d.%d.%d" % named
         if channel == "stable" and named == candidate:
             found.append(
                 "Release v%s already exists (%s names it). Aborting to prevent duplicate publish."
@@ -135,6 +146,11 @@ def manifest_findings(version: str) -> list[str]:
             found.append(
                 "%s names v%s, newer than v%s; publishing v%s would move the edge pointer backwards. Aborting to prevent duplicate publish."
                 % (where, shown, version, version)
+            )
+        elif untrusted:
+            found.append(
+                "%s names v%s, which would let v%s through, but the manifest is not trusted (%s), so v%s is not known free. Aborting to prevent duplicate publish."
+                % (where, shown, version, untrusted, version)
             )
     return found
 
