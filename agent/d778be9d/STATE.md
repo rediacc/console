@@ -1,4 +1,4 @@
-## SESSION d778be9d 2026-12-19T07:57:43Z
+## SESSION d778be9d 2026-12-19T09:07:10Z
 
 2026-12-19 ~08:10Z. Branch 1121-1, main checkout, draft PR #607. Operator AWAY since 06:35Z (/afk). PLAN-land-queue-speed.md implemented INLINE as asked; every code box landed.
 
@@ -7,6 +7,7 @@
 - Landed inline: LS1 5d46eee0eb, LS4 852b5c2c23, LS7 5e30117e4d, LS3 b06ccaa68b, LS6 c920b4c3ee, LS2 638dea87d6 + 1dfa71676b, LS5 6146c0679c, LS9 bc63d27b72 (a single-lease landing checked 374 gates for two files; after the fix 20, landed as 505d3b7933). Review fixes adf5e810f4 5f1999ed2a 418b3e96e1 4a6f9217ed 1532208334 f3ab767497 close every finding on them.
 - Guard fix: a released lease hold blocked writer spawns, cff13c0e90.
 - Video publish rc=0 (754 copied, 1131 uploaded); manifest ab873eb986 queued as 2596. Pair a316cc27 + a96ce9a0 queued as 2597.
+- Tip reds fixed in the main checkout: gate contract 819a915427, runner self-test env leak c66b57e1b7 (it kept family:ci-runner open); docs fix landed 2d3591dbae; the green marker holds no open area at 08:55Z. FD14 landed and ticked (bab186454e), RC2 ticked (8d587962f0). Lease a82e92e8 hand-resolved and requeued as 2599.
 
 ## Next action
 1. Tick the owed boxes whose proof is in hand (`worklist.py --box-audit d778be9d --live-owed`), starting with PLAN-route-selftests-through-controls-lib.md#e90e4478 once the gate-contract fix lands.
