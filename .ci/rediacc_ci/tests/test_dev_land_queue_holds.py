@@ -178,3 +178,35 @@ def test_held_leases_spend_no_floor(world):
     assert list(reds) == ["l-1"]
     assert ran == [], "a held lease runs no floor"
     assert "floor-held:" in (world["common"] / "floor.log").read_text(encoding="utf-8")
+
+
+def test_a_reader_that_raises_holds_nothing_and_the_floor_runs(world, monkeypatch):
+    """Reviews df535486.1 and .2: an unreadable marker or a git run that fails to start never aborts the floor."""
+    _commit(world["tree"], "src/app.txt", "one\nLEASE\nthree\n", "lease edit")
+    world["record"]("l-1")
+
+    def broken(_common, _entry, **_kw):
+        raise PermissionError("marker unreadable")
+
+    monkeypatch.setattr(lq, "area_holds", broken)
+    monkeypatch.setattr(lq, "trial_pick_holds", broken)
+    entry = {"ids": ["l-1"], "root": str(world["root"])}
+    assert lq.pre_floor_holds(world["common"], entry) == {}
+    ran = []
+
+    def run_floor(tree, base=None):
+        ran.append((tree, base))
+        return 0, ""
+
+    reds = lq.floor_reds(
+        world["common"],
+        1,
+        entry,
+        run_floor,
+        world["common"] / "floor.log",
+        run_tip=lambda _r, _i: (1, "no tip compare"),
+        run_reseed=lambda _r, _i: [],
+        read_receipt=lambda _t, _b: None,
+    )
+    assert reds == {}
+    assert len(ran) == 1, "the floor runs once the readers hold nothing"
