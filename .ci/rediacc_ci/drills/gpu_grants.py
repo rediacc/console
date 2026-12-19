@@ -222,11 +222,30 @@ def added_nodes_verdict(granted: str, baseline: str) -> tuple[bool, str]:
     )
 
 
+def open_outcome(text: str) -> str:
+    """`admitted` (ENXIO: the device cgroup let the open through and no driver answered), `refused` (EPERM: the cgroup said no) or `unknown` (nothing printed, or a different errno)."""
+    joined = " | ".join(x for x in open_lines(text) if x and x != "done")
+    if EPERM in joined:
+        return "refused"
+    return "admitted" if ENXIO in joined else "unknown"
+
+
 def open_verdict(text: str) -> tuple[bool, str]:
-    """(admitted, evidence): the open of the fake node failed with ENXIO (the cgroup admitted it, no driver answered), never EPERM (the cgroup refused it)."""
-    lines = open_lines(text)
-    joined = " | ".join(x for x in lines if x and x != "done")
-    return (ENXIO in joined and EPERM not in joined), "open: %s" % (joined or "<nothing>")
+    """(admitted, evidence): the open of the fake node failed with ENXIO (the cgroup admitted it, no driver answered), never EPERM (the cgroup refused it), anything else unknown."""
+    joined = " | ".join(x for x in open_lines(text) if x and x != "done")
+    outcome = open_outcome(text)
+    return outcome == "admitted", "open %s: %s" % (outcome, joined or "<nothing>")
+
+
+def cgroup_readout_problem(raw: str, sections: dict[str, str], names: tuple[str, ...]) -> str:
+    """ "" when every container's section carries a cgroup version, else a named prerequisite failure (never a device verdict) with the raw readout clipped."""
+    bad = [n for n in names if cgroup_version(sections.get(n, "")) is None]
+    if not bad:
+        return ""
+    return (
+        "PREREQUISITE MISSING, not a device-cgroup verdict: the cgroup readout carried no cgroup version for %s (a missing section, or NOPID when the repo daemon does not know the container); raw output: %s"
+        % (", ".join(bad), _clip(raw) or "<empty>")
+    )
 
 
 BPFTOOL_PREREQUISITE = (
@@ -542,9 +561,14 @@ class _LiveG1:
             cgroup_script(new_docker_socket(self.nid["a"]), (self.ctr_dev, self.ctr_base))
         )
         sections = split_cgroup_sections(read.out)
-        rules_ok, rules_why = cgroup_rules_verdict(
-            sections.get(self.ctr_dev, ""), sections.get(self.ctr_base, "")
-        )
+        names = (self.ctr_dev, self.ctr_base)
+        problem = cgroup_readout_problem(read.out, sections, names)
+        if problem:
+            rules_ok, rules_why = False, "%s (rc=%s)" % (problem, read.rc)
+        else:
+            rules_ok, rules_why = cgroup_rules_verdict(
+                sections.get(self.ctr_dev, ""), sections.get(self.ctr_base, "")
+            )
         log_path = self.ctx.keep_log(STEP_ID, "cgroup", ["cgroup_script"], read)
         self.ctx.check(
             STEP_ID,

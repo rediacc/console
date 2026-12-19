@@ -160,6 +160,31 @@ def test_open_verdict() -> None:
     assert not g.open_verdict("")[0]
 
 
+def test_open_outcome_separates_admitted_refused_unknown() -> None:
+    enxio = "O:head: /dev/rediacc-fake: No such device or address\nO:done\n"
+    assert g.open_outcome(enxio) == "admitted"
+    assert (
+        g.open_outcome("O:head: /dev/rediacc-fake: Operation not permitted\nO:done\n") == "refused"
+    )
+    assert g.open_outcome("O:head: /dev/rediacc-fake: Input/output error\nO:done\n") == "unknown"
+    assert g.open_outcome("") == "unknown"
+    assert "admitted" in g.open_verdict(enxio)[1]
+
+
+def test_cgroup_readout_problem_is_a_prerequisite_not_a_verdict() -> None:
+    names = ("dev", "base")
+    good = "== dev\nCGV=1\n== base\nCGV=1\n"
+    assert g.cgroup_readout_problem(good, g.split_cgroup_sections(good), names) == ""
+    nopid = "== dev\nNOPID: no such container\n== base\nCGV=2 CG=/x\n"
+    for raw in ("", "sudo: a terminal is required\n", nopid):
+        why = g.cgroup_readout_problem(raw, g.split_cgroup_sections(raw), names)
+        assert why.startswith("PREREQUISITE MISSING")
+        assert "no cgroup version" in why
+    half = "== dev\nCGV=1\n"
+    assert "base" in g.cgroup_readout_problem(half, g.split_cgroup_sections(half), names)
+    assert "NOPID" in g.cgroup_readout_problem(nopid, g.split_cgroup_sections(nopid), names)
+
+
 # --------------------------------------------------------------------------- cgroup readout
 
 
