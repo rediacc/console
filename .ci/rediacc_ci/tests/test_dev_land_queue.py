@@ -3459,3 +3459,293 @@ def test_tip_step_reruns_only_a_registered_gate_or_a_tracked_tsconfig(tmp_path):
     assert lq.tip_step_argv(root, "typecheck --help") is None
     assert lq.tip_step_argv(root, "typecheck ../tsconfig.json") is None
     assert lq.default_tip_step(root, "gate touch /tmp/pwned") is None
+
+
+def _linked_leases(monkeypatch, links):
+    """The `Depends-On-Lease` and `Land-Group` links `floor_reds` reads for the batch, as `land_delta.Link` rows."""
+    rows = {
+        lease_id: lq.land_delta.Link(lease_id, tuple(depends), group)
+        for lease_id, (depends, group) in links.items()
+    }
+    monkeypatch.setattr(
+        lq, "lease_group_inputs", lambda _c, ids: ({}, {i: rows[i] for i in ids if i in rows})
+    )
+
+
+def _combining(built):
+    """A `CombinedFloorTree` stand-in: one tree holding every member's `work.txt` lines, in the order it is given."""
+
+    class Combined:
+        def __init__(self, common, members):
+            self.common = common
+            self.members = list(members)
+            built.append(self.members)
+
+        def __enter__(self):
+            trees = [lq.lease_tree_bases(self.common, m)[0] for m in self.members]
+            tree = trees[0].parent / ("combined-" + "-".join(self.members))
+            tree.mkdir()
+            text = "".join((t / "work.txt").read_text(encoding="utf-8") for t in trees)
+            (tree / "work.txt").write_text(text, encoding="utf-8")
+            return tree, "0" * 40
+
+        def __exit__(self, *_exc):
+            return False
+
+    return Combined
+
+
+def _secret_set_floor(tree, base=None):
+    """The secret-set check of the two leases: each one's change fails it without the other's; a combined tree's floor is handed its base."""
+    assert base is None or len(base) == 40
+    text = (tree / "work.txt").read_text(encoding="utf-8")
+    if "sets\n" in text and "pushes\n" in text:
+        return 0, ""
+    return (
+        1,
+        "FAILED .ci/rediacc_ci/tests/test_secret_set.py::test_set - the secret set and the push disagree",
+    )
+
+
+def _no_tip(_root, _ids):
+    return 1, "no tip compare in this test"
+
+
+def test_mutually_dependent_leases_are_judged_on_one_combined_tree(common, tmp_path, monkeypatch):
+    """Leases a316cc27 and a96ce9a0 each name the other in `Depends-On-Lease`: alone each floor is red, so only a floor over both picks can ever be green."""
+    (_lease_record(common, tmp_path, "a-1") / "work.txt").write_text("sets\n", encoding="utf-8")
+    (_lease_record(common, tmp_path, "b-1") / "work.txt").write_text("pushes\n", encoding="utf-8")
+    _linked_leases(monkeypatch, {"a-1": (["b-1"], "secret-set"), "b-1": (["a-1"], "secret-set")})
+    built: list[list[str]] = []
+    monkeypatch.setattr(lq, "CombinedFloorTree", _combining(built), raising=False)
+    path = common / "floor.log"
+    reds = lq.floor_reds(
+        common,
+        1,
+        {"ids": ["a-1", "b-1"]},
+        _secret_set_floor,
+        path,
+        run_tip=_no_tip,
+        run_reseed=lambda _r, _i: [],
+        read_holds=lambda _c, _e: {},
+    )
+    assert reds == {}, reds
+    assert built == [["a-1", "b-1"]], "one combined tree for the cycle, built once, in entry order"
+    assert "floor-group: leases a-1 b-1" in path.read_text(encoding="utf-8")
+
+
+def test_a_combined_floor_that_stays_red_defers_the_whole_group_naming_it(
+    common, tmp_path, monkeypatch
+):
+    (_lease_record(common, tmp_path, "a-1") / "work.txt").write_text("sets\n", encoding="utf-8")
+    (_lease_record(common, tmp_path, "b-1") / "work.txt").write_text("other\n", encoding="utf-8")
+    _linked_leases(monkeypatch, {"a-1": ([], "secret-set"), "b-1": ([], "secret-set")})
+    monkeypatch.setattr(lq, "CombinedFloorTree", _combining([]), raising=False)
+    reds = lq.floor_reds(
+        common,
+        1,
+        {"ids": ["a-1", "b-1"]},
+        _secret_set_floor,
+        common / "floor.log",
+        run_tip=_no_tip,
+        run_reseed=lambda _r, _i: [],
+        read_holds=lambda _c, _e: {},
+    )
+    assert sorted(reds) == ["a-1", "b-1"]
+    for why in reds.values():
+        assert "group floor red over leases a-1 b-1" in why, why
+        assert "the secret set and the push disagree" in why
+
+
+def test_a_one_way_dependency_applies_the_dependency_first_and_a_cycle_of_three_is_one_group(
+    common, tmp_path, monkeypatch
+):
+    for lease_id in ("a-1", "b-1", "c-1", "d-1", "e-1"):
+        (_lease_record(common, tmp_path, lease_id) / "work.txt").write_text(
+            "sets\npushes\n", encoding="utf-8"
+        )
+    # d-1 depends on e-1 one way; a-1 -> b-1 -> c-1 -> a-1 is a cycle, read without recursion.
+    _linked_leases(
+        monkeypatch,
+        {
+            "a-1": (["b-1"], ""),
+            "b-1": (["c-1"], ""),
+            "c-1": (["a-1"], ""),
+            "d-1": (["e-1"], ""),
+            "e-1": ([], ""),
+        },
+    )
+    built: list[list[str]] = []
+    monkeypatch.setattr(lq, "CombinedFloorTree", _combining(built), raising=False)
+    reds = lq.floor_reds(
+        common,
+        1,
+        {"ids": ["a-1", "b-1", "c-1", "d-1", "e-1"]},
+        _secret_set_floor,
+        common / "floor.log",
+        run_tip=_no_tip,
+        run_reseed=lambda _r, _i: [],
+        read_holds=lambda _c, _e: {},
+    )
+    assert reds == {}
+    # The cycle breaks at its first lease in entry order, a-1; then c-1 waits on nothing left, and b-1 on c-1.
+    assert sorted(built) == [["a-1", "c-1", "b-1"], ["e-1", "d-1"]], built
+
+
+def test_control_a_lone_lease_with_a_red_floor_is_still_deferred_on_its_own_tree(
+    common, tmp_path, monkeypatch
+):
+    (_lease_record(common, tmp_path, "a-1") / "work.txt").write_text("sets\n", encoding="utf-8")
+    _linked_leases(monkeypatch, {})
+    built: list[list[str]] = []
+    monkeypatch.setattr(lq, "CombinedFloorTree", _combining(built), raising=False)
+    seen: list[str] = []
+
+    def floor(tree):
+        seen.append(tree.name)
+        return _secret_set_floor(tree)
+
+    reds = lq.floor_reds(
+        common,
+        1,
+        {"ids": ["a-1"]},
+        floor,
+        common / "floor.log",
+        run_tip=_no_tip,
+        run_reseed=lambda _r, _i: [],
+        read_holds=lambda _c, _e: {},
+    )
+    assert list(reds) == ["a-1"]
+    assert "floor red (verify-changed rc=1)" in reds["a-1"]
+    assert "group floor" not in reds["a-1"]
+    assert seen == ["a-1"], "the lone lease's floor ran in its own tree"
+    assert built == []
+
+
+def _git_repo(tmp_path):
+    main = tmp_path / "main"
+    main.mkdir()
+    _git(main, "init", "-q", "-b", "1121-1")
+    (main / "base.txt").write_text("base\n", encoding="utf-8")
+    _git(main, "add", "base.txt")
+    _git(main, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "base")
+    return main
+
+
+def _git_lease(main, tmp_path, lease_id, name, text):
+    """A real detached worktree of `main` with one commit adding `name`, and its lease record."""
+    tree = tmp_path / "trees" / lease_id
+    _git(main, "worktree", "add", "-q", "--detach", str(tree), "HEAD")
+    base = _git(tree, "rev-parse", "HEAD")
+    (tree / name).write_text(text, encoding="utf-8")
+    _git(tree, "add", name)
+    _git(tree, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "work " + name)
+    record_dir = main / ".git" / lq.RECORD_DIR
+    record_dir.mkdir(exist_ok=True)
+    (record_dir / ("%s.json" % lease_id)).write_text(
+        json.dumps({"path": str(tree), "base": {".": base}}), encoding="utf-8"
+    )
+    return tree
+
+
+def test_the_combined_tree_holds_every_members_picks_and_is_removed_after(tmp_path, monkeypatch):
+    main = _git_repo(tmp_path)
+    _git_lease(main, tmp_path, "a-1", "a.txt", "sets\n")
+    _git_lease(main, tmp_path, "b-1", "b.txt", "pushes\n")
+    monkeypatch.setattr(lq, "_seed_combined", lambda _common, _tree: None, raising=False)
+    with lq.CombinedFloorTree(main / ".git", ["a-1", "b-1"]) as (tree, base):
+        assert (tree / "a.txt").read_text() == "sets\n"
+        assert (tree / "b.txt").read_text() == "pushes\n"
+        changed = _git(tree, "diff", "--name-only", base).split()
+        assert sorted(changed) == ["a.txt", "b.txt"], changed
+        kept = tree
+    assert not kept.exists(), "the scratch tree is removed after the floor"
+    assert str(kept) not in _git(main, "worktree", "list", "--porcelain")
+
+
+def test_a_group_member_with_a_submodule_commit_is_refused_a_combined_tree(tmp_path):
+    main = _git_repo(tmp_path)
+    tree = _git_lease(main, tmp_path, "a-1", "a.txt", "sets\n")
+    _git_lease(main, tmp_path, "b-1", "b.txt", "pushes\n")
+    record = main / ".git" / lq.RECORD_DIR / "a-1.json"
+    doc = json.loads(record.read_text())
+    # The lease's own tree stands in for its submodule: a commit past the recorded base there is a submodule change.
+    doc["base"]["private/sm"] = _git(tree, "rev-parse", "HEAD~1")
+    (tree / "private").mkdir()
+    (tree / "private" / "sm").symlink_to(tree)
+    record.write_text(json.dumps(doc), encoding="utf-8")
+    with pytest.raises(lq.GroupFloorRefusedError, match="private/sm"):
+        lq.CombinedFloorTree(main / ".git", ["a-1", "b-1"])
+
+
+def test_a_combined_tree_that_cannot_be_built_defers_the_group_once_compared(
+    common, tmp_path, monkeypatch
+):
+    (_lease_record(common, tmp_path, "a-1") / "work.txt").write_text("sets\n", encoding="utf-8")
+    (_lease_record(common, tmp_path, "b-1") / "work.txt").write_text("pushes\n", encoding="utf-8")
+    _linked_leases(monkeypatch, {"a-1": (["b-1"], ""), "b-1": (["a-1"], "")})
+
+    def refuse(_common, _members):
+        raise RuntimeError("the picks of lease b-1 do not apply")
+
+    monkeypatch.setattr(lq, "CombinedFloorTree", refuse)
+    compares: list[int] = []
+
+    def compare(_root, rc, _out, _tip, _step):
+        compares.append(rc)
+        return None, "no test id"
+
+    monkeypatch.setattr(lq, "floor_compare", compare)
+
+    def floor(_tree, **_kw):
+        raise AssertionError("no floor runs without a combined tree")
+
+    reds = lq.floor_reds(
+        common,
+        1,
+        {"ids": ["a-1", "b-1"]},
+        floor,
+        common / "floor.log",
+        run_reseed=lambda _r, _i: [],
+        read_holds=lambda _c, _e: {},
+    )
+    assert sorted(reds) == ["a-1", "b-1"]
+    assert "the picks of lease b-1 do not apply" in reds["a-1"], reds
+    assert compares == [1], "one tip compare for the group's one floor"
+
+
+def test_a_refused_group_runs_each_floor_alone_and_says_why(common, tmp_path, monkeypatch):
+    (_lease_record(common, tmp_path, "a-1") / "work.txt").write_text(
+        "sets\npushes\n", encoding="utf-8"
+    )
+    (_lease_record(common, tmp_path, "b-1") / "work.txt").write_text(
+        "sets\npushes\n", encoding="utf-8"
+    )
+    _linked_leases(monkeypatch, {"a-1": ([], "g"), "b-1": ([], "g")})
+
+    def refuse(_common, _members):
+        raise lq.GroupFloorRefusedError("lease a-1 changes submodule private/renet")
+
+    monkeypatch.setattr(lq, "CombinedFloorTree", refuse)
+    seen: list[str] = []
+
+    def floor(tree):
+        seen.append(tree.name)
+        return _secret_set_floor(tree)
+
+    path = common / "floor.log"
+    reds = lq.floor_reds(
+        common,
+        1,
+        {"ids": ["a-1", "b-1"]},
+        floor,
+        path,
+        run_reseed=lambda _r, _i: [],
+        read_holds=lambda _c, _e: {},
+    )
+    assert reds == {}
+    assert sorted(seen) == ["a-1", "b-1"]
+    assert (
+        "floor-group: leases a-1 b-1 run their floors alone: lease a-1 changes submodule private/renet"
+        in path.read_text()
+    )

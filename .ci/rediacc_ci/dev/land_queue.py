@@ -55,8 +55,10 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from typing import Any
@@ -1065,8 +1067,8 @@ def lease_author(common, lease_id):
     return str(record.get("agent") or "") if isinstance(record, dict) else ""
 
 
-def default_floor(tree):
-    """`(rc, output)` of `verify-changed.ts --changed` in the lease's own tree, whose change set it reads from the lease record (WC4), under the one-heavy-run wrapper."""
+def default_floor(tree, base=None):
+    """`(rc, output)` of `verify-changed.ts --changed` in the lease's own tree, whose change set it reads from the lease record (WC4), under the one-heavy-run wrapper. A dependency group's combined tree has no record, so its change set is read against `base` (`CombinedFloorTree`)."""
     proc_ = subprocess.run(
         [
             sys.executable,
@@ -1084,6 +1086,7 @@ def default_floor(tree):
             "--queue-floor",
             "--pytest-workers",
             str(FLOOR_PYTEST_WORKERS),
+            *(["--base", base] if base else []),
         ],
         cwd=str(tree),
         capture_output=True,
@@ -1478,6 +1481,169 @@ def dependency_holds(common, entry):
     }
 
 
+class GroupFloorRefusedError(RuntimeError):
+    """A dependency group whose floor cannot be judged on one combined tree (a member changes a submodule, or the members' bases do not lie on one line); its members' floors then run alone, each in its own tree."""
+
+
+def floor_groups(ids, links):
+    """The dependency groups of more than one lease among `ids`, each in pick order: leases tied by a `Depends-On-Lease` trailer naming another lease of `ids`, or sharing a `Land-Group` name (`links`: `{id: land_delta.Link}`), joined by union-find, so a cycle is one group and nothing recurses. In a group a lease comes after the leases it depends on; a cycle is broken at its first lease in `ids` order."""
+    parent = {i: i for i in ids}
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    def union(a, b):
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[max(ra, rb, key=ids.index)] = min(ra, rb, key=ids.index)
+
+    named = {}
+    for lease_id in ids:
+        link = links.get(lease_id)
+        if link is None:
+            continue
+        for dep in link.depends:
+            if dep in parent:
+                union(lease_id, dep)
+        if link.group:
+            union(named.setdefault(link.group, lease_id), lease_id)
+    members = {}
+    for lease_id in ids:
+        members.setdefault(find(lease_id), []).append(lease_id)
+    groups = []
+    for found in (m for m in members.values() if len(m) > 1):
+        left, order = found, []
+        while left:
+            ready = [i for i in left if not set(links[i].depends if i in links else ()) & set(left)]
+            nxt = ready[0] if ready else left[0]
+            order.append(nxt)
+            left = [i for i in left if i != nxt]
+        groups.append(order)
+    return groups
+
+
+def _seed_combined(common, tree):
+    """Seed a combined tree's dependencies from the main checkout of `common`, as a slimmed lease is re-seeded (`lease-seed.ts --deps`)."""
+    lease = importlib.import_module("rediacc_ci.dev.worktree_lease")
+    main = pathlib.Path(common).parent
+    head = git_bounded.run(
+        ["git", "-C", str(tree), "rev-parse", "HEAD"], capture_output=True, text=True
+    )
+    if head.returncode != 0:
+        raise RuntimeError("the HEAD of the combined tree %s cannot be read" % tree)
+    lease._run_seed(tree, main, head.stdout.strip(), deps_only=True)
+
+
+class CombinedFloorTree:
+    """The tree a dependency group's floor runs in: a scratch detached worktree at the newest of the members' bases, with every member's commits since its base applied in pick order (`git cherry-pick --no-commit`, so no commit hook runs and the change set is the working tree against that base), seeded, and removed on exit. Entering yields `(tree, base)`.
+    Built before the batch, it is what the batch will land for the group. Constructing it reads the members' records: a member that changes a submodule, or bases with no member base that every other base is an ancestor of, raise GroupFloorRefusedError, since the scratch tree carries the console repository only. A record that cannot be read raises RuntimeError, as `lease_tree_bases` does."""
+
+    def __init__(self, common, members):
+        self.common = pathlib.Path(common)
+        self.members = list(members)
+        self.picks = []
+        bases = []
+        for lease_id in self.members:
+            found = lease_tree_bases(self.common, lease_id)
+            if found is None or "." not in found[1]:
+                raise GroupFloorRefusedError("lease %s has no tree or base to pick from" % lease_id)
+            tree, repo_bases = found
+            for repo, base in sorted(repo_bases.items()):
+                if repo == ".":
+                    continue
+                out = git_bounded.run(
+                    ["git", "-C", str(tree / repo), "rev-list", "--count", "%s..HEAD" % base],
+                    capture_output=True,
+                    text=True,
+                )
+                if out.returncode != 0 or out.stdout.strip() != "0":
+                    raise GroupFloorRefusedError(
+                        "lease %s changes submodule %s (or its log cannot be read), and the combined tree holds the console repository only"
+                        % (lease_id, repo)
+                    )
+            head = git_bounded.run(
+                ["git", "-C", str(tree), "rev-parse", "HEAD"], capture_output=True, text=True
+            )
+            if head.returncode != 0:
+                raise RuntimeError(
+                    "the HEAD of lease %s cannot be read: %s"
+                    % (lease_id, git_bounded.stderr_text(head))
+                )
+            self.picks.append((lease_id, repo_bases["."], head.stdout.strip()))
+            bases.append(repo_bases["."])
+        self.base = next(
+            (
+                b
+                for b in bases
+                if all(
+                    git_bounded.run(
+                        ["git", "-C", str(self.common), "merge-base", "--is-ancestor", other, b],
+                        capture_output=True,
+                        text=True,
+                    ).returncode
+                    == 0
+                    for other in bases
+                )
+            ),
+            None,
+        )
+        if self.base is None:
+            raise GroupFloorRefusedError(
+                "the bases of leases %s do not lie on one line; refresh them onto one tip"
+                % " ".join(self.members)
+            )
+        self.scratch = None
+        self.tree = None
+
+    def _git(self, *args, cwd=None):
+        out = git_bounded.run(
+            ["git", "-C", str(cwd or self.tree), *args], capture_output=True, text=True
+        )
+        if out.returncode != 0:
+            raise RuntimeError("git %s failed: %s" % (" ".join(args), git_bounded.stderr_text(out)))
+        return out.stdout
+
+    def __enter__(self):
+        self.scratch = pathlib.Path(tempfile.mkdtemp(prefix="land-floor-group-"))
+        self.tree = self.scratch / "tree"
+        try:
+            self._git("worktree", "add", "--detach", str(self.tree), self.base, cwd=self.common)
+            for lease_id, base, head in self.picks:
+                if base == head:
+                    continue
+                try:
+                    self._git("cherry-pick", "--no-commit", "%s..%s" % (base, head))
+                except RuntimeError as exc:
+                    raise RuntimeError(
+                        "the picks of lease %s do not apply on the combined tree of leases %s: %s"
+                        % (lease_id, " ".join(self.members), exc)
+                    ) from None
+            _seed_combined(self.common, self.tree)
+        except BaseException:
+            self.__exit__(None, None, None)
+            raise
+        return self.tree, self.base
+
+    def __exit__(self, *_exc):
+        if self.scratch is not None:
+            git_bounded.run(
+                ["git", "-C", str(self.common), "worktree", "remove", "--force", str(self.tree)],
+                capture_output=True,
+                text=True,
+            )
+            shutil.rmtree(self.scratch, ignore_errors=True)
+            git_bounded.run(
+                ["git", "-C", str(self.common), "worktree", "prune"],
+                capture_output=True,
+                text=True,
+            )
+            self.scratch = None
+        return False
+
+
 def floor_reds(
     common,
     n,
@@ -1489,9 +1655,12 @@ def floor_reds(
     read_deferral=None,
     read_holds=None,
     run_step=None,
+    make_combined=None,
 ):
     """`{lease id: reason}` of the leases of `entry` whose changed paths fail the floor (WC4), each recorded as a `deferred` event of entry `n` and written to its log. The floor runs in the lease's tree before the batch, so only that lease is deferred; its reason carries the floor output and names the author agent to resume. A pytest red is read against the landing tip first (`floor_compare`, finding #22a751f9): only the failing ids run there (`run_tip`, default `default_tip_floor`), and a lease whose every failure also fails on the tip is not deferred, its counts logged as `floor-known`; a tip run that cannot be read defers as before and says why.
-    The floors run at the same time, at most `FLOOR_WORKERS` at once; the tip compares then run one after another in lease order, since they share the queue's checkout, and the verdicts and log lines keep lease order. Before its floor, each lease's dependencies are re-seeded when they need it (`run_reseed`, default `default_reseed`, which returns `[]` for a lease that needs nothing): a slimmed lease, or one without its root `node_modules`, would otherwise fail the floor on missing modules alone (2026-12-15, after `gc --slim`). A re-seed that raises defers the lease with the seed's own error, not as a floor red, and its floor does not run; a re-seed that ran is named in the entry's log and on the drainer's log. A lease with no record or no tree has no floor here (the batch refuses it by name); a record that cannot be read (`lease_tree_bases` raises) is a floor red naming that error, and a red of that kind names no test id, so it defers without a tip compare."""
+    The floors run at the same time, at most `FLOOR_WORKERS` at once; the tip compares then run one after another in lease order, since they share the queue's checkout, and the verdicts and log lines keep lease order. Before its floor, each lease's dependencies are re-seeded when they need it (`run_reseed`, default `default_reseed`, which returns `[]` for a lease that needs nothing): a slimmed lease, or one without its root `node_modules`, would otherwise fail the floor on missing modules alone (2026-12-15, after `gc --slim`). A re-seed that raises defers the lease with the seed's own error, not as a floor red, and its floor does not run; a re-seed that ran is named in the entry's log and on the drainer's log. A lease with no record or no tree has no floor here (the batch refuses it by name); a record that cannot be read (`lease_tree_bases` raises) is a floor red naming that error, and a red of that kind names no test id, so it defers without a tip compare.
+    A DEPENDENCY GROUP IS JUDGED WHOLE. Leases of the batch tied by `Depends-On-Lease` or one `Land-Group` name (`floor_groups`, a cycle being one group) land together, and each may need another's change, so their own trees can never pass alone (2026-12-19: leases a316cc27 and a96ce9a0, each failing the secret-set check without the other). Their floor runs once on the combined tree (`make_combined`, default `CombinedFloorTree`), its red is recorded against every member as the group's, and a green passes them all; a group the combined tree refuses (`GroupFloorRefusedError`) runs each member's floor alone, as before, and the log says why. A lone lease's floor is unchanged."""
+    make_combined = CombinedFloorTree if make_combined is None else make_combined
     run_tip = default_tip_floor if run_tip is None else run_tip
     run_reseed = default_reseed if run_reseed is None else run_reseed
     read_deferral = lease_deferral if read_deferral is None else read_deferral
@@ -1527,21 +1696,57 @@ def floor_reds(
         notes.extend("floor-reseed: lease %s: %s\n" % (lease_id, line) for line in lines)
         trees.append((lease_id, found[0]))
 
+    # Each job is `(members, tree, combined)`: a lone lease's own tree, or a dependency group's combined tree built in the worker.
+    jobs, grouped = [], {}
+    if len(trees) > 1:
+        try:
+            _paths, links = lease_group_inputs(common, [i for i, _ in trees])
+        except (RuntimeError, OSError, subprocess.SubprocessError):
+            links = {}
+        for members in floor_groups([i for i, _ in trees], links):
+            try:
+                combined = make_combined(common, members)
+            except GroupFloorRefusedError as exc:
+                notes.append(
+                    "floor-group: leases %s run their floors alone: %s\n" % (" ".join(members), exc)
+                )
+                continue
+            except (RuntimeError, OSError, subprocess.SubprocessError) as exc:
+                combined = exc
+            notes.append(
+                "floor-group: leases %s are judged on one combined tree\n" % " ".join(members)
+            )
+            jobs.append((tuple(members), combined, True))
+            grouped.update(dict.fromkeys(members, tuple(members)))
+    jobs.extend(((lease_id,), tree, False) for lease_id, tree in trees if lease_id not in grouped)
+
     stop = threading.Event()
 
-    def one_floor(tree):
+    def one_floor(job):
+        """`(rc, out, deferral)` of one job's floor; the deferral record is read before a combined tree is removed."""
+        _members, tree, combined = job
         if stop.is_set():
             return None
         try:
-            return run_floor(tree)
-        except (OSError, subprocess.SubprocessError) as exc:
-            return 1, "the floor could not run: %s" % exc
+            if not combined:
+                rc, out = run_floor(tree)
+                return rc, out, (read_deferral(tree) if rc == 0 else None)
+            if isinstance(tree, Exception):
+                raise tree
+            with tree as (built, base):
+                rc, out = run_floor(built, base=base)
+                return rc, out, (read_deferral(built) if rc == 0 else None)
+        except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+            if not combined and isinstance(exc, (RuntimeError, ValueError)):
+                stop.set()
+                raise
+            return 1, "the floor could not run: %s" % exc, None
         except BaseException:
             stop.set()  # set in the worker itself, so the worker freed by this error starts no further floor
             raise
 
     pool = concurrent.futures.ThreadPoolExecutor(max_workers=max(1, FLOOR_WORKERS))
-    futures = {pool.submit(one_floor, tree): lease_id for lease_id, tree in trees}
+    futures = {pool.submit(one_floor, job): job[0] for job in jobs}
     for done in concurrent.futures.as_completed(futures):
         failure = done.exception()
         if failure is not None:
@@ -1549,18 +1754,22 @@ def floor_reds(
             pool.shutdown(wait=False, cancel_futures=True)
             raise RuntimeError(
                 "the floor of lease %s raised %s: %s"
-                % (futures[done], type(failure).__name__, failure)
+                % (" ".join(futures[done]), type(failure).__name__, failure)
             ) from failure
     pool.shutdown(wait=True)
-    results = [future.result() for future in futures]
-    ran = dict(zip((i for i, _ in trees), results, strict=True))
+    ran, docs, compares = {}, {}, {}
+    for members, result in ((m, f.result()) for f, m in futures.items()):
+        for lease_id in members:
+            ran[lease_id] = result[:2]
+            docs[lease_id] = result[2]
     for lease_id, (rc, out) in (
         (i, unread.get(i) or ran[i]) for i in entry["ids"] if i in unread or i in ran
     ):
+        group_of = grouped.get(lease_id)
+        whose = "group floor red over leases %s" % " ".join(group_of) if group_of else "floor red"
         if rc == 0:
             # A green queue floor may have left test files to the batch gate (`--queue-floor`, past 200 files or under a FULL verdict); the batch log names them and the pending ledger holds them until a green `npm run ci:quick` covers them.
-            tree = dict(trees).get(lease_id)
-            doc = read_deferral(tree) if tree is not None else None
+            doc = docs.get(lease_id)
             if doc:
                 deferrals[lease_id] = {
                     "n": n,
@@ -1579,12 +1788,17 @@ def floor_reds(
                 % (vacuous, "; resume author agent %s" % author if author else "")
             )
             continue
-        new, compared = floor_compare(entry.get("root") or ".", rc, out, run_tip, run_step)
+        # A group's one floor output is compared with the tip once, not once per member.
+        key = group_of or (lease_id,)
+        if key not in compares:
+            compares[key] = floor_compare(entry.get("root") or ".", rc, out, run_tip, run_step)
+        new, compared = compares[key]
         if new == []:
             known_lines.append("floor-known: lease %s %s; not deferred\n" % (lease_id, compared))
             continue
         author = lease_author(common, lease_id)
-        reds[lease_id] = "floor red (verify-changed rc=%d): %s; %s; %s" % (
+        reds[lease_id] = "%s (verify-changed rc=%d): %s; %s; %s" % (
+            whose,
             rc,
             compared,
             _tail(out),
