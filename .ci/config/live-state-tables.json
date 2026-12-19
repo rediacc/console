@@ -80,6 +80,20 @@
       "kind": "human",
       "boundedBy": "expires_at",
       "reason": "BLOCKER: a security level change waits on a second owner or admin approving it or on its 24 hour apply time; OrgSecurityGovernanceService.runDue applies a due row and expires one past expires_at, so no writer holds it and nothing shows it as working"
+    },
+    {
+      "table": "eligibility_applications",
+      "column": "status",
+      "kind": "human",
+      "boundedBy": "auto_approve_at",
+      "reason": "BLOCKER: a free Professional application waits on root approving or rejecting it in the admin queue, or on the applicant withdrawing it; EligibilityService.autoApproveDue approves an unheld row past auto_approve_at on the five-minute tick and settleDue does the same whenever the org's state is read, so no writer holds the row and nothing shows it as working"
+    },
+    {
+      "table": "repository_binding_transfers",
+      "column": "status",
+      "kind": "human",
+      "boundedBy": "expires_at",
+      "reason": "BLOCKER: a repository transfer request waits on the bound org's owner or root approving or rejecting it, or on the requesting org cancelling it; RepositoryBindingService.expireDue turns a pending row past expires_at into expired before every request, cancel and listing, so no writer holds the row and nothing shows it as working"
     }
   ]
 }
