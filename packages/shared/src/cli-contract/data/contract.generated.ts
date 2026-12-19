@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '350ea64043c16a44';
+export const CLI_CONTRACT_VERSION = '0dc917a30d6eaa89';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "350ea64043c16a44",
+  "version": "0dc917a30d6eaa89",
   "languages": [
     "ar",
     "de",
@@ -23499,7 +23499,51 @@ export const CLI_CONTRACT: CliContract = {
       "origin": "environment"
     },
     {
+      "code": "CAMPAIGN_EMAIL_REDEEMED",
+      "origin": "user"
+    },
+    {
+      "code": "CAMPAIGN_EMAIL_UNVERIFIED",
+      "origin": "user"
+    },
+    {
+      "code": "CAMPAIGN_ENDED",
+      "origin": "user"
+    },
+    {
+      "code": "CAMPAIGN_EXHAUSTED",
+      "origin": "user"
+    },
+    {
       "code": "CAMPAIGN_IP_LIMIT",
+      "origin": "user"
+    },
+    {
+      "code": "CAMPAIGN_IP_UNKNOWN",
+      "origin": "user"
+    },
+    {
+      "code": "CAMPAIGN_NOT_FOUND",
+      "origin": "user"
+    },
+    {
+      "code": "CAMPAIGN_NOT_STARTED",
+      "origin": "user"
+    },
+    {
+      "code": "CAMPAIGN_ORG_REDEEMED",
+      "origin": "user"
+    },
+    {
+      "code": "CAMPAIGN_PAUSED",
+      "origin": "user"
+    },
+    {
+      "code": "CAMPAIGN_TERMS_CHANGED",
+      "origin": "user"
+    },
+    {
+      "code": "CAMPAIGN_WINDOW_CLOSED",
       "origin": "user"
     },
     {
