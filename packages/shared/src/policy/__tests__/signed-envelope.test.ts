@@ -2,7 +2,7 @@
  * The signed org policy object (PLAN-fu-foundation FD14): what verifies, what each refusal code means, the serial floor, and the byte-for-byte agreement with renet's Go twin (private/renet/pkg/orgpolicy) through two signed fixtures, one made by each side and read by the other.
  */
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
@@ -349,22 +349,6 @@ describe('cross-language fixtures', () => {
   const goSigned = new URL('../__fixtures__/org-policy-go-signed.json', import.meta.url);
   const renetTestdata = (name: string) =>
     new URL(`../../../../../private/renet/pkg/orgpolicy/testdata/${name}`, import.meta.url);
-
-  // The fixture is rewritten only on request: ORGPOLICY_WRITE_FIXTURES=1 npx vitest run src/policy/__tests__/signed-envelope.test.ts, then the file is copied to private/renet/pkg/orgpolicy/testdata/ts-signed.json.
-  // Registered only on request: a writer, not a check, so nothing is hidden when it is absent.
-  if (process.env.ORGPOLICY_WRITE_FIXTURES === '1') {
-    it('writes the TS-signed fixture on request', async () => {
-      const admin = await adminKey('fixture');
-      const fixture: Fixture = {
-        publicKey: admin.publicKeyBase64,
-        orgId: ORG,
-        nowSeconds: NOW,
-        serial: 7,
-        envelope: await signOrgPolicy(admin, draft(7)),
-      };
-      writeFileSync(fileURLToPath(tsSigned), `${JSON.stringify(fixture, null, 2)}\n`);
-    });
-  }
 
   for (const [name, url] of [
     ['TypeScript', tsSigned],
