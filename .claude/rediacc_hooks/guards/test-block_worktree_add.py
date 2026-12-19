@@ -3380,7 +3380,7 @@ TOOL_ROWS = [
     ),
     (
         "installed tool after a relative -oprog",
-        "%s format -oprog a.py; prog" % PIN_RUFF,
+        "%s format -oprog a.py; ./prog" % PIN_RUFF,
         2,
         TOOL_ENV,
     ),

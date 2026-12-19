@@ -811,14 +811,17 @@ def interpreter_programs(cmd, depth=0, files=None, stdin=(), captured=None, cons
         if stage[0] != "cmd":
             return [("unread", "a subshell or brace group")]
         own = [t for t in stage[1] if isinstance(t, shellscan._Redir)]
-        words, _ = shellscan._strip_prefixes(
-            [t for t in stage[1] if isinstance(t, shellscan._Word)]
-        )
+        all_words = [t for t in stage[1] if isinstance(t, shellscan._Word)]
+        words, _ = shellscan._strip_prefixes(all_words)
         if not words:
             return []
+        # An `env` in front may clear the environment the name is looked up in, which `_plain_name` reads off a run record the feeder lacks (review 926f23c4.2).
+        env_prefixed = any(
+            shellscan._word_value(w) == "env" for w in all_words[: len(all_words) - len(words)]
+        )
         argv = [shellscan._word_value(w) for w in words]
         # A feeder is read by its name only when the name is plain (`_plain_name`): `./bin/echo x | python3` runs whatever that file prints (review d55f205c.1 sweep).
-        feeder = argv[0] if _plain_name(argv[0], cmd) else ""
+        feeder = argv[0] if not env_prefixed and _plain_name(argv[0], cmd) else ""
         if feeder in ("echo", "printf"):
             args = argv[1:]
             while args and feeder == "echo" and re.match(r"^-[neE]+$", args[0]):
@@ -1061,7 +1064,7 @@ SOURCE_FORMATTERS = frozenset(
 # Every spelling of an output option a formatter may take (review d55f205c.2): `-o FILE`, an attached `-oFILE` and any short cluster opening with `o`, `--output`/`--out` with `-file`/`-dir` or `file`/`dir` joined, each with or without `=FILE`. `--output-format` names a report shape, not a path.
 OUTPUT_OPTION = re.compile(r"^(?:-o.*|--out(?:put)?(?:-?(?:file|dir))?(?:=.*)?)$")
 # The value an option word carries attached: after the `=` of a long option, after the letter of a short one.
-OPTION_VALUE = re.compile(r"^(?:--[\w-]+=|-[A-Za-z])(.+)$", re.DOTALL)
+OPTION_VALUE = re.compile(r"^(?:--[\w-]+=|-[oOtT])(.+)$", re.DOTALL)
 
 
 def _word_pattern(word):
@@ -1080,8 +1083,16 @@ def _pinned_tools(name):
     for root in (GUARD_ROOT, _session_value("CLAUDE_PROJECT_DIR")):
         if not root:
             continue
-        path = os.path.realpath(os.path.join(root, TOOLCHAIN_BIN, name))
-        if os.path.isfile(path):
+        entry = os.path.join(root, TOOLCHAIN_BIN, name)
+        path = os.path.realpath(entry)
+        # The pinned build is the link `uv tool install` leaves in the bin directory, into a tool environment that carries `uv-receipt.toml`; a plain file put at the bin path is no installed tool (review 926f23c4.1). The cache is untracked, so git tracking cannot be asked.
+        if (
+            os.path.isfile(path)
+            and path != os.path.abspath(entry)
+            and os.path.isfile(
+                os.path.join(os.path.dirname(os.path.dirname(path)), "uv-receipt.toml")
+            )
+        ):
             out.add(path)
     return out
 
@@ -1232,7 +1243,8 @@ def _earlier_rewrite(run_, targets, cmd, cwd, depth=0):
             if value is None:
                 continue
             pattern = _word_pattern(os.path.join(prior.cwd or "", value.group(1)))
-            if any(re.fullmatch(pattern, t) for t in targets):
+            typed = _word_pattern(value.group(1))
+            if any(re.fullmatch(pattern, t) or re.fullmatch(typed, t) for t in targets):
                 clause = _clause(prior)
                 break
     if depth:
