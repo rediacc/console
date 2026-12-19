@@ -2338,7 +2338,7 @@ class Backup:
         d.assert_equal(
             "403", self.status, "the twin is REFUSED a license for this tenant's lineage"
         )
-        # Since the free-tier binding (account 580c0666), a repository belongs to the organization that first licensed it, and that check (repository-binding.service.ts) answers before the GUID ownership check.
+        # A repository belongs to the organization that first licensed it (account repository-binding.service.ts), and that binding is the only ownership refusal the server raises: REPO_GUID_OWNERSHIP_CONFLICT is still declared in account src/errors.ts but nothing throws it.
         self.aj("code", "REPOSITORY_BOUND_ELSEWHERE", "and it is refused BY NAME")
 
         # The twin's own lineage, and one committed snapshot under it (its own control for every call below).
