@@ -20,6 +20,16 @@ AREA_RE = re.compile(r"touches the open area (\S+?)(?:[ ,;(]|$)")
 REUSED_EVENT = "floor-reused"
 
 
+def distinct_deferrals(deferred):
+    """`deferred` events with the unnumbered twins dropped: the queue writes some deferrals twice, once with `n: null` and once under the entry that deferred the lease, with the same lease and reason (2026-12-19: 40 of 147), so counting both inflated every deferral figure (worklist #bd70e762, PLAN-land-queue-speed-2.md QS8). An unnumbered event with no numbered twin is kept."""
+    numbered = {(str(e.get("id")), str(e.get("why"))) for e in deferred if e.get("n") is not None}
+    return [
+        e
+        for e in deferred
+        if e.get("n") is not None or (str(e.get("id")), str(e.get("why"))) not in numbered
+    ]
+
+
 def default_log():
     """The queue log under this checkout's git common dir."""
     out = subprocess.run(
@@ -93,7 +103,7 @@ def stats(events, since=""):
     landed_total = sum(b["landed"] for b in batches)
     batch_minutes = sum(b["minutes"] for b in batches)
     empty = [b for b in batches if b["landed"] == 0]
-    deferred = [e for e in window if e.get("event") == "deferred"]
+    deferred = distinct_deferrals([e for e in window if e.get("event") == "deferred"])
     per_lease = collections.Counter(str(e.get("id")) for e in deferred)
     areas = collections.defaultdict(list)
     for e in deferred:

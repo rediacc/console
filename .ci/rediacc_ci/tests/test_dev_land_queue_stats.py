@@ -137,3 +137,15 @@ def test_a_json_line_that_is_not_an_object_is_an_error(tmp_path):
     path.write_text('{"at": "x"}\n[1]\n', encoding="utf-8")
     with pytest.raises(SystemExit, match=":2: not a JSON object"):
         LQS.read_events(path)
+
+
+def test_qs8_an_unnumbered_twin_of_a_deferral_counts_once():
+    """Worklist #bd70e762: the queue writes some deferrals twice, once with n null; the twin is not a second deferral."""
+    events = [
+        {"event": "deferred", "id": "l-1", "n": None, "why": "touches the open area x"},
+        {"event": "deferred", "id": "l-1", "n": 5, "why": "touches the open area x"},
+        {"event": "deferred", "id": "l-1", "n": 6, "why": "touches the open area x"},
+        {"event": "deferred", "id": "l-2", "n": None, "why": "floor red"},
+    ]
+    got = LQS.distinct_deferrals(events)
+    assert [(e["id"], e["n"]) for e in got] == [("l-1", 5), ("l-1", 6), ("l-2", None)]
