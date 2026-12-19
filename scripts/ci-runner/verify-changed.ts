@@ -21,51 +21,60 @@
  *
  * THE CHANGE SET. In a lease (the git dir differs from the common dir) it is the commit the lease was cut at, read from its record (`<common>/rediacc-worktrees/<id>.json`), against the working tree, so the lease's own commits count; only a lease with no record falls back to the merge-base of HEAD with the main checkout's HEAD, and a record that exists but cannot be read stops the run. In the main checkout it is the working tree against HEAD plus untracked files. `--base <ref>` overrides the base in both.
  */
-import { spawn, spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { isEntryPoint } from '../lib/entry-point.js';
-import { cacheDirFor, cacheFile } from './typecheck-cache-dir';
+import { spawn, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { isEntryPoint } from "../lib/entry-point.js";
+import { cacheDirFor, cacheFile } from "./typecheck-cache-dir";
 
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const ROOT_ENV = 'VERIFY_CHANGED_ROOT';
+const REPO_ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "..",
+);
+const ROOT_ENV = "VERIFY_CHANGED_ROOT";
 
 /** Packages whose tests run under their own vitest config (the root config refuses to run). */
-const VITEST_PACKAGES = ['packages/cli', 'packages/shared', 'packages/provisioning'] as const;
+const VITEST_PACKAGES = [
+  "packages/cli",
+  "packages/shared",
+  "packages/provisioning",
+] as const;
 
 /** Project roots a changed file can belong to, with the tsconfig that judges it. */
 const PROJECTS: readonly { dir: string; config: string }[] = [
-  { dir: 'packages/cli', config: 'packages/cli/tsconfig.test.json' },
-  { dir: 'packages/shared', config: 'packages/shared/tsconfig.test.json' },
+  { dir: "packages/cli", config: "packages/cli/tsconfig.test.json" },
+  { dir: "packages/shared", config: "packages/shared/tsconfig.test.json" },
   {
-    dir: 'packages/provisioning',
-    config: 'packages/provisioning/tsconfig.test.json',
+    dir: "packages/provisioning",
+    config: "packages/provisioning/tsconfig.test.json",
   },
-  { dir: 'packages/e2e-tests', config: 'packages/e2e-tests/tsconfig.json' },
-  { dir: 'private/account', config: 'private/account/tsconfig.json' },
-  { dir: 'scripts', config: 'scripts/tsconfig.json' },
+  { dir: "packages/e2e-tests", config: "packages/e2e-tests/tsconfig.json" },
+  { dir: "private/account", config: "private/account/tsconfig.json" },
+  { dir: "scripts", config: "scripts/tsconfig.json" },
 ];
 
 export type Step =
-  | { kind: 'vitest'; label: string; cwd: string; args: string[] }
-  | { kind: 'pytest'; label: string }
-  | { kind: 'script'; label: string; scripts: string[] }
-  | { kind: 'tsx'; label: string; tests: string[] }
-  | { kind: 'typecheck'; label: string; config: string }
-  | { kind: 'gate'; label: string; run: string }
-  | { kind: 'go'; label: string; cwd: string; pkgs: string[] }
-  | { kind: 'style'; label: string; files: string[] }
-  | { kind: 'ruff'; label: string; files: string[] };
+  | { kind: "vitest"; label: string; cwd: string; args: string[] }
+  | { kind: "pytest"; label: string }
+  | { kind: "script"; label: string; scripts: string[] }
+  | { kind: "tsx"; label: string; tests: string[] }
+  | { kind: "typecheck"; label: string; config: string }
+  | { kind: "gate"; label: string; run: string }
+  | { kind: "go"; label: string; cwd: string; pkgs: string[] }
+  | { kind: "style"; label: string; files: string[] }
+  | { kind: "ruff"; label: string; files: string[] };
 
 /** Only a config under this prefix maps to its reader gates: a root file such as package.json is read by hundreds of gates, which is not a unit's check. */
-const GATE_CONFIG_PREFIX = '.ci/config/';
+const GATE_CONFIG_PREFIX = ".ci/config/";
 
 /** An account portal locale catalog: JSON no tsconfig includes, so it needs its own step (the i18n tests that read the catalogs). */
-const ACCOUNT_LOCALE_RE = /^private\/account\/web\/src\/i18n\/locales\/.+\.json$/;
-const ACCOUNT_WEB = 'private/account/web';
+const ACCOUNT_LOCALE_RE =
+  /^private\/account\/web\/src\/i18n\/locales\/.+\.json$/;
+const ACCOUNT_WEB = "private/account/web";
 
 /** At most this many gates may name a file exactly for it to run them: a file many gates read is shared plumbing, not a unit's own check. */
 export const EXACT_GATE_CAP = 3;
@@ -82,16 +91,21 @@ function projectOf(file: string): { dir: string; config: string } | undefined {
 }
 
 /** The sibling test of a source file, when one exists on disk. */
-export function siblingTest(file: string, exists: (p: string) => boolean): string | undefined {
+export function siblingTest(
+  file: string,
+  exists: (p: string) => boolean,
+): string | undefined {
   const dir = path.posix.dirname(file);
-  const base = path.posix.basename(file).replace(TS_RE, '');
-  return [`${dir}/__tests__/${base}.test.ts`, `${dir}/${base}.test.ts`].find(exists);
+  const base = path.posix.basename(file).replace(TS_RE, "");
+  return [`${dir}/__tests__/${base}.test.ts`, `${dir}/${base}.test.ts`].find(
+    exists,
+  );
 }
 
 /** The trees whose `test-*.py` control scripts run as subprocesses (test_hooks_delegates.py, check:ci-guard-mutations), never imported, so the pytest-impact map never lists them. */
-const HOOK_TREES = ['.claude/hooks/', '.claude/rediacc_hooks/'] as const;
+const HOOK_TREES = [".claude/hooks/", ".claude/rediacc_hooks/"] as const;
 /** The pytest root inside the hook trees: its `test_*.py` files are in the pytest-impact map and run in the pytest step. */
-const HOOK_PYTEST_ROOT = '.claude/rediacc_hooks/tests/';
+const HOOK_PYTEST_ROOT = ".claude/rediacc_hooks/tests/";
 const HOOK_SCRIPT_RE = /^test-[^/]+\.py$/;
 /** At most this many control scripts run in one step; the rest are counted in its label. */
 export const HOOK_SCRIPT_CAP = 20;
@@ -104,26 +118,31 @@ export interface TsxTests {
   read: (p: string) => string;
 }
 
-const TSX_TEST_ROOT = 'scripts/';
+const TSX_TEST_ROOT = "scripts/";
 /** At most this many tsx tests run in one step; the rest are counted in its label. */
 export const TSX_TEST_CAP = 12;
 
 /** The tsx tests a changed `scripts/` file reaches: a changed test runs itself; a source file runs the tests named after it (`<stem>.test.ts`, `<stem>.<x>.test.ts`, `<stem>-<x>.test.ts`) and the tests that import it. */
 export function tsxTestsFor(
   changed: readonly string[],
-  tsx: TsxTests
+  tsx: TsxTests,
 ): { tests: string[]; skipped: number } {
   const all = new Set(tsx.tests);
   const picked = new Set<string>();
   for (const file of changed) {
-    if (!file.startsWith(TSX_TEST_ROOT) || !TS_RE.test(file) || file.endsWith('.d.ts')) continue;
+    if (
+      !file.startsWith(TSX_TEST_ROOT) ||
+      !TS_RE.test(file) ||
+      file.endsWith(".d.ts")
+    )
+      continue;
     if (TEST_RE.test(file)) {
       if (all.has(file)) picked.add(file);
       continue;
     }
-    const stem = path.posix.basename(file).replace(TS_RE, '');
+    const stem = path.posix.basename(file).replace(TS_RE, "");
     const imports = new RegExp(
-      `from ['"][^'"]*/${stem.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\.[jt]s)?['"]`
+      `from ['"][^'"]*/${stem.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\.[jt]s)?['"]`,
     );
     for (const t of tsx.tests) {
       const base = path.posix.basename(t);
@@ -156,18 +175,18 @@ export function tsxTestsIn(root: string = REPO_ROOT): TsxTests {
     for (const e of entries) {
       const child = `${rel}/${e.name}`;
       if (e.isDirectory()) {
-        if (e.name !== 'node_modules') walk(child);
+        if (e.name !== "node_modules") walk(child);
       } else if (e.isFile() && TEST_RE.test(e.name)) tests.push(child);
     }
   };
-  walk(TSX_TEST_ROOT.replace(/\/$/, ''));
+  walk(TSX_TEST_ROOT.replace(/\/$/, ""));
   return {
     tests: tests.sort((a, b) => a.localeCompare(b)),
     read: (p) => {
       try {
-        return fs.readFileSync(path.join(root, p), 'utf8');
+        return fs.readFileSync(path.join(root, p), "utf8");
       } catch {
-        return '';
+        return "";
       }
     },
   };
@@ -183,7 +202,7 @@ export interface HookScripts {
 
 function inHookTree(file: string): boolean {
   return (
-    file.endsWith('.py') &&
+    file.endsWith(".py") &&
     HOOK_TREES.some((r) => file.startsWith(r)) &&
     !file.startsWith(HOOK_PYTEST_ROOT)
   );
@@ -200,14 +219,17 @@ export function importsStem(text: string, stem: string): boolean {
     dotted
       .trim()
       .split(/\s+as\s+/)[0]
-      .split('.')
-      .pop() ?? '';
+      .split(".")
+      .pop() ?? "";
   for (const m of text.matchAll(
-    /^[ \t]*(?:from[ \t]+([\w.]+)[ \t]+import[ \t]+\(?([^\n)#]*)|import[ \t]+([^\n#]+))/gm
+    /^[ \t]*(?:from[ \t]+([\w.]+)[ \t]+import[ \t]+\(?([^\n)#]*)|import[ \t]+([^\n#]+))/gm,
   )) {
     if (m[3] !== undefined) {
-      if (m[3].split(',').some((part) => last(part) === stem)) return true;
-    } else if (last(m[1]) === stem || m[2].split(',').some((part) => last(part) === stem))
+      if (m[3].split(",").some((part) => last(part) === stem)) return true;
+    } else if (
+      last(m[1]) === stem ||
+      m[2].split(",").some((part) => last(part) === stem)
+    )
       return true;
   }
   return false;
@@ -219,8 +241,13 @@ export function importsStem(text: string, stem: string): boolean {
  */
 export function hookScriptsFor(
   changed: readonly string[],
-  hooks: HookScripts
-): { scripts: string[]; why: Record<string, string>; skipped: number; fallback: string[] } {
+  hooks: HookScripts,
+): {
+  scripts: string[];
+  why: Record<string, string>;
+  skipped: number;
+  fallback: string[];
+} {
   const known = new Set(hooks.scripts);
   const why = new Map<string, string>();
   const fallback: string[] = [];
@@ -236,11 +263,11 @@ export function hookScriptsFor(
   for (const file of [...changed].sort((a, b) => a.localeCompare(b))) {
     if (!inHookTree(file)) continue;
     if (isHookScript(file)) {
-      if (known.has(file)) why.set(file, 'changed script');
+      if (known.has(file)) why.set(file, "changed script");
       continue;
     }
     const dir = path.posix.dirname(file);
-    const stem = path.posix.basename(file).replace(/\.py$/, '');
+    const stem = path.posix.basename(file).replace(/\.py$/, "");
     const named = stem.length >= 6 && /[_-]/.test(stem);
     let reached = 0;
     for (const s of hooks.scripts) {
@@ -249,7 +276,8 @@ export function hookScriptsFor(
       else if (importsStem(text(s), stem)) reason = `imports ${file}`;
       else if (
         text(s).includes(`${stem}.py`) ||
-        (named && (text(s).includes(`"${stem}"`) || text(s).includes(`'${stem}'`)))
+        (named &&
+          (text(s).includes(`"${stem}"`) || text(s).includes(`'${stem}'`)))
       )
         reason = `names ${file}`;
       if (!reason) continue;
@@ -262,13 +290,14 @@ export function hookScriptsFor(
       .sort((a, b) => a.localeCompare(b))
       .slice(0, HOOK_FALLBACK_CAP);
     if (near.length > 0) fallback.push(file);
-    for (const s of near) if (!why.has(s)) why.set(s, `directory fallback for ${file}`);
+    for (const s of near)
+      if (!why.has(s)) why.set(s, `directory fallback for ${file}`);
   }
   const all = [...why.keys()].sort((a, b) => a.localeCompare(b));
   const scripts = all.slice(0, HOOK_SCRIPT_CAP);
   return {
     scripts,
-    why: Object.fromEntries(scripts.map((s) => [s, why.get(s) ?? ''])),
+    why: Object.fromEntries(scripts.map((s) => [s, why.get(s) ?? ""])),
     skipped: all.length - scripts.length,
     fallback,
   };
@@ -296,19 +325,20 @@ export function hookScriptsIn(root: string = REPO_ROOT): HookScripts {
     for (const e of entries) {
       const child = `${rel}/${e.name}`;
       if (e.isDirectory()) {
-        if (e.name !== '__pycache__' && `${child}/` !== HOOK_PYTEST_ROOT) walk(child);
+        if (e.name !== "__pycache__" && `${child}/` !== HOOK_PYTEST_ROOT)
+          walk(child);
       } else if (e.isFile() && isHookScript(child)) scripts.push(child);
     }
   };
-  for (const tree of HOOK_TREES) walk(tree.replace(/\/$/, ''));
+  for (const tree of HOOK_TREES) walk(tree.replace(/\/$/, ""));
   return {
     scripts: scripts.sort((a, b) => a.localeCompare(b)),
     tests,
     read: (p) => {
       try {
-        return fs.readFileSync(path.join(root, p), 'utf8');
+        return fs.readFileSync(path.join(root, p), "utf8");
       } catch {
-        return '';
+        return "";
       }
     },
   };
@@ -317,7 +347,7 @@ export function hookScriptsIn(root: string = REPO_ROOT): HookScripts {
 /** The changed `.py` files `check:ci-python-lint` lints (its `enumerate_py`: every `*.py` outside `private/**`, whose submodules carry their own CI), sorted. */
 export function ruffFiles(changed: readonly string[]): string[] {
   return changed
-    .filter((f) => f.endsWith('.py') && !f.startsWith('private/'))
+    .filter((f) => f.endsWith(".py") && !f.startsWith("private/"))
     .sort((a, b) => a.localeCompare(b));
 }
 
@@ -328,22 +358,23 @@ function put(map: Map<string, Set<string>>, key: string, value: string): void {
 /** The runs a file maps to in an `exact` map: its own entry, and the entries whose key ends in `/` (a directory) that hold it. */
 export function exactRunsFor(
   exact: ReadonlyMap<string, readonly string[]>,
-  file: string
+  file: string,
 ): readonly string[] {
   const runs = new Set(exact.get(file) ?? []);
   for (const [key, r] of exact)
-    if (key.endsWith('/') && file.startsWith(key)) for (const x of r) runs.add(x);
+    if (key.endsWith("/") && file.startsWith(key))
+      for (const x of r) runs.add(x);
   return [...runs];
 }
 
 /** The AI command cards (a directory of JSON files and their generated bundle) are read by the command-cards gate through a `packages/ai-knowledge/**` glob, which no exact name reaches. */
-export const AI_CARDS_GATE_ID = 'check:ci-ai-command-cards';
+export const AI_CARDS_GATE_ID = "check:ci-ai-command-cards";
 export const AI_CARDS_PATHS = [
-  'packages/ai-knowledge/cards/',
-  'packages/ai-knowledge/generated/command-cards.generated.json',
+  "packages/ai-knowledge/cards/",
+  "packages/ai-knowledge/generated/command-cards.generated.json",
 ] as const;
 
-const RENET_DIR = 'private/renet';
+const RENET_DIR = "private/renet";
 /** A Go source, test or testdata file of the renet module (`go.mod` and `go.sum` are not matched). */
 const RENET_GO_RE = /^private\/renet\/.+\.go$/;
 
@@ -352,9 +383,9 @@ export function planSteps(
   changed: readonly string[],
   exists: (p: string) => boolean,
   readers: ReadonlyMap<string, readonly string[]> = new Map(),
-  hooks: HookScripts = { scripts: [], read: () => '' },
+  hooks: HookScripts = { scripts: [], read: () => "" },
   exact: ReadonlyMap<string, readonly string[]> = new Map(),
-  tsx: TsxTests = { tests: [], read: () => '' }
+  tsx: TsxTests = { tests: [], read: () => "" },
 ): Step[] {
   const steps: Step[] = [];
   const gates = new Set<string>();
@@ -367,7 +398,7 @@ export function planSteps(
   const goDirs = new Set<string>();
   for (const file of [...changed].sort((a, b) => a.localeCompare(b))) {
     let covered = false;
-    if (file.endsWith('.py')) anyPy = true;
+    if (file.endsWith(".py")) anyPy = true;
     // A deleted config maps too: the gate that reads it fails on the missing file, which is the check (review 8ad4bc29.2).
     if (file.startsWith(GATE_CONFIG_PREFIX))
       for (const run of readers.get(file) ?? []) {
@@ -377,7 +408,9 @@ export function planSteps(
     // A renet Go file runs `go test` on its own package: nothing else maps it, so a renet-only unit read as NOTHING RAN.
     if (RENET_GO_RE.test(file)) {
       goDirs.add(
-        path.posix.dirname(file.replace(/\/testdata\/.*$/, '/x')).slice(RENET_DIR.length + 1) || '.'
+        path.posix
+          .dirname(file.replace(/\/testdata\/.*$/, "/x"))
+          .slice(RENET_DIR.length + 1) || ".",
       );
       continue;
     }
@@ -411,31 +444,41 @@ export function planSteps(
   }
   for (const [pkg, files] of direct)
     steps.push({
-      kind: 'vitest',
-      label: `vitest ${pkg} (${[...files].join(' ')})`,
+      kind: "vitest",
+      label: `vitest ${pkg} (${[...files].join(" ")})`,
       cwd: pkg,
-      args: ['vitest', 'run', '--reporter=dot', ...files],
+      args: ["vitest", "run", "--reporter=dot", ...files],
     });
   for (const [pkg, files] of related)
     steps.push({
-      kind: 'vitest',
-      label: `vitest related ${pkg} (${[...files].join(' ')})`,
+      kind: "vitest",
+      label: `vitest related ${pkg} (${[...files].join(" ")})`,
       cwd: pkg,
-      args: ['vitest', 'related', '--run', '--passWithNoTests', '--reporter=dot', ...files],
+      args: [
+        "vitest",
+        "related",
+        "--run",
+        "--passWithNoTests",
+        "--reporter=dot",
+        ...files,
+      ],
     });
   if (anyAccountLocale)
     steps.push({
-      kind: 'vitest',
+      kind: "vitest",
       label: `vitest ${ACCOUNT_WEB} (src/i18n, locale catalogs)`,
       cwd: ACCOUNT_WEB,
-      args: ['vitest', 'run', '--reporter=dot', 'src/i18n'],
+      args: ["vitest", "run", "--reporter=dot", "src/i18n"],
     });
-  if (anyPy) steps.push({ kind: 'pytest', label: 'pytest (pytest_impact selection)' });
+  if (anyPy)
+    steps.push({ kind: "pytest", label: "pytest (pytest_impact selection)" });
   if (goDirs.size > 0) {
-    const pkgs = [...goDirs].sort((a, b) => a.localeCompare(b)).map((d) => `./${d}`);
+    const pkgs = [...goDirs]
+      .sort((a, b) => a.localeCompare(b))
+      .map((d) => `./${d}`);
     steps.push({
-      kind: 'go',
-      label: `go test private/renet (${pkgs.join(' ')})`,
+      kind: "go",
+      label: `go test private/renet (${pkgs.join(" ")})`,
       cwd: RENET_DIR,
       pkgs,
     });
@@ -443,34 +486,34 @@ export function planSteps(
   const lint = ruffFiles(changed);
   if (lint.length > 0)
     steps.push({
-      kind: 'ruff',
+      kind: "ruff",
       label: `ruff check + format --check (${lint.length} file(s))`,
       files: lint,
     });
   const hook = hookScriptsFor(changed, hooks);
   if (hook.scripts.length > 0)
     steps.push({
-      kind: 'script',
-      label: `hook scripts (${hook.scripts.length}${hook.skipped ? `, SKIPPED ${hook.skipped} past the cap ${HOOK_SCRIPT_CAP}` : ''}${hook.fallback.length ? `; directory fallback for ${hook.fallback.join(' ')}` : ''}): ${hook.scripts.map((s) => `${s} (${hook.why[s]})`).join(', ')}`,
+      kind: "script",
+      label: `hook scripts (${hook.scripts.length}${hook.skipped ? `, SKIPPED ${hook.skipped} past the cap ${HOOK_SCRIPT_CAP}` : ""}${hook.fallback.length ? `; directory fallback for ${hook.fallback.join(" ")}` : ""}): ${hook.scripts.map((s) => `${s} (${hook.why[s]})`).join(", ")}`,
       scripts: hook.scripts,
     });
   const tsxRun = tsxTestsFor(
     changed.filter((f) => exists(f)),
-    tsx
+    tsx,
   );
   if (tsxRun.tests.length > 0)
     steps.push({
-      kind: 'tsx',
-      label: `tsx tests (${tsxRun.tests.length}${tsxRun.skipped ? `, SKIPPED ${tsxRun.skipped} past the cap ${TSX_TEST_CAP}` : ''}): ${tsxRun.tests.join(', ')}`,
+      kind: "tsx",
+      label: `tsx tests (${tsxRun.tests.length}${tsxRun.skipped ? `, SKIPPED ${tsxRun.skipped} past the cap ${TSX_TEST_CAP}` : ""}): ${tsxRun.tests.join(", ")}`,
       tests: tsxRun.tests,
     });
   for (const config of [...touched].sort((a, b) => a.localeCompare(b)))
-    steps.push({ kind: 'typecheck', label: `typecheck ${config}`, config });
+    steps.push({ kind: "typecheck", label: `typecheck ${config}`, config });
   for (const run of [...gates].sort((a, b) => a.localeCompare(b)))
-    steps.push({ kind: 'gate', label: `gate ${run}`, run });
+    steps.push({ kind: "gate", label: `gate ${run}`, run });
   if (styled.length > 0)
     steps.push({
-      kind: 'style',
+      kind: "style",
       label: `style biome import order + format (${styled.length} file(s))`,
       files: styled,
     });
@@ -479,14 +522,14 @@ export function planSteps(
 
 /** The lock fields that make a gate too costly or too environment-bound for a unit's floor: a slow or heavy gate, one that needs a build, writes the tree, holds a mutex, or reads CI-only env. */
 const NOT_A_FLOOR_GATE = [
-  'slow',
-  'heavy',
-  'needs',
-  'writesTree',
-  'mutex',
-  'env',
-  'when',
-  'ciOnly',
+  "slow",
+  "heavy",
+  "needs",
+  "writesTree",
+  "mutex",
+  "env",
+  "when",
+  "ciOnly",
 ] as const;
 
 /**
@@ -494,9 +537,9 @@ const NOT_A_FLOOR_GATE = [
  */
 export function exactGateReaders(
   lockPath: string,
-  cap: number = EXACT_GATE_CAP
+  cap: number = EXACT_GATE_CAP,
 ): ReadonlyMap<string, readonly string[]> {
-  const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8')) as ({
+  const lock = JSON.parse(fs.readFileSync(lockPath, "utf8")) as ({
     id: string;
     run?: string;
     gate?: boolean;
@@ -506,7 +549,8 @@ export function exactGateReaders(
   const runs = new Map<string, string[]>();
   for (const g of lock) {
     if (!g.gate) continue;
-    const cheap = g.run !== undefined && NOT_A_FLOOR_GATE.every((k) => g[k] === undefined);
+    const cheap =
+      g.run !== undefined && NOT_A_FLOOR_GATE.every((k) => g[k] === undefined);
     for (const p of new Set(g.paths ?? [])) {
       if (p.startsWith(GATE_CONFIG_PREFIX) || /[*?[]/.test(p)) continue;
       named.set(p, (named.get(p) ?? 0) + 1);
@@ -523,25 +567,33 @@ export const LIST_READER_MAX_LISTS = 24;
 
 /** The regex source of a traced glob path: `**` spans directories, `*` and `?` stay inside one segment, `[...]` (`[!...]` negated) is a character class and `{a,b}` a list of alternatives (review 852b5c2c.2: both were escaped as literals, so such a glob matched nothing); an unclosed `[` or `{` stays literal. */
 function globSource(glob: string): string {
-  let out = '';
+  let out = "";
   for (let i = 0; i < glob.length; i++) {
     const c = glob[i];
-    const close = c === '[' ? glob.indexOf(']', i + 2) : c === '{' ? braceClose(glob, i) : -1;
-    if (c === '*' && glob[i + 1] === '*') {
-      out += glob[i + 2] === '/' ? '(?:.*/)?' : '.*';
-      i += glob[i + 2] === '/' ? 2 : 1;
-    } else if (c === '*') out += '[^/]*';
-    else if (c === '?') out += '[^/]';
-    else if (c === '[' && close > 0) {
+    const close =
+      c === "["
+        ? glob.indexOf("]", i + 2)
+        : c === "{"
+          ? braceClose(glob, i)
+          : -1;
+    if (c === "*" && glob[i + 1] === "*") {
+      out += glob[i + 2] === "/" ? "(?:.*/)?" : ".*";
+      i += glob[i + 2] === "/" ? 2 : 1;
+    } else if (c === "*") out += "[^/]*";
+    else if (c === "?") out += "[^/]";
+    else if (c === "[" && close > 0) {
       const body = glob.slice(i + 1, close);
-      out += `[${body.startsWith('!') ? `^${body.slice(1)}` : body}]`.replace(/\\/g, '\\\\');
+      out += `[${body.startsWith("!") ? `^${body.slice(1)}` : body}]`.replace(
+        /\\/g,
+        "\\\\",
+      );
       i = close;
-    } else if (c === '{' && close > 0) {
+    } else if (c === "{" && close > 0) {
       out += `(?:${topLevelSplit(glob.slice(i + 1, close))
         .map(globSource)
-        .join('|')})`;
+        .join("|")})`;
       i = close;
-    } else out += c.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+    } else out += c.replace(/[.+^${}()|[\]\\]/g, "\\$&");
   }
   return out;
 }
@@ -550,8 +602,8 @@ function globSource(glob: string): string {
 function braceClose(glob: string, open: number): number {
   let depth = 0;
   for (let i = open; i < glob.length; i++) {
-    if (glob[i] === '{') depth++;
-    else if (glob[i] === '}' && --depth === 0) return i;
+    if (glob[i] === "{") depth++;
+    else if (glob[i] === "}" && --depth === 0) return i;
   }
   return -1;
 }
@@ -562,9 +614,9 @@ function topLevelSplit(body: string): string[] {
   let depth = 0;
   let start = 0;
   for (let i = 0; i < body.length; i++) {
-    if (body[i] === '{') depth++;
-    else if (body[i] === '}') depth--;
-    else if (body[i] === ',' && depth === 0) {
+    if (body[i] === "{") depth++;
+    else if (body[i] === "}") depth--;
+    else if (body[i] === "," && depth === 0) {
       parts.push(body.slice(start, i));
       start = i + 1;
     }
@@ -585,9 +637,9 @@ function globRegExp(glob: string): RegExp {
 export function patternGateReaders(
   lockPath: string,
   files: readonly string[],
-  cap: number = EXACT_GATE_CAP
+  cap: number = EXACT_GATE_CAP,
 ): ReadonlyMap<string, readonly string[]> {
-  const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8')) as ({
+  const lock = JSON.parse(fs.readFileSync(lockPath, "utf8")) as ({
     id: string;
     run?: string;
     gate?: boolean;
@@ -602,7 +654,9 @@ export function patternGateReaders(
     const reader = {
       id: g.id,
       run: g.run,
-      cheap: g.run !== undefined && NOT_A_FLOOR_GATE.every((k) => g[k] === undefined),
+      cheap:
+        g.run !== undefined &&
+        NOT_A_FLOOR_GATE.every((k) => g[k] === undefined),
     };
     for (const p of new Set(g.paths ?? [])) {
       const at = p.search(/[*?[{]/);
@@ -642,11 +696,12 @@ export function patternGateReaders(
 export function floorReadersFor(
   lockPath: string,
   changed: readonly string[],
-  root: string = REPO_ROOT
+  root: string = REPO_ROOT,
 ): ReadonlyMap<string, readonly string[]> {
   const exact = new Map(floorGateReaders(lockPath, root));
   const unmapped = changed.filter((f) => exactRunsFor(exact, f).length === 0);
-  for (const [f, runs] of patternGateReaders(lockPath, unmapped)) exact.set(f, runs);
+  for (const [f, runs] of patternGateReaders(lockPath, unmapped))
+    exact.set(f, runs);
   return exact;
 }
 
@@ -658,7 +713,8 @@ const WRAPPER_IMPORT_RE =
 /** The dotted `rediacc_ci` modules a wrapper's text imports (`from rediacc_ci.quality import npmrc` is `rediacc_ci.quality.npmrc`). */
 export function wrapperModules(text: string): string[] {
   const out: string[] = [];
-  for (const m of text.matchAll(WRAPPER_IMPORT_RE)) out.push(m[3] ?? `${m[1]}.${m[2]}`);
+  for (const m of text.matchAll(WRAPPER_IMPORT_RE))
+    out.push(m[3] ?? `${m[1]}.${m[2]}`);
   return out;
 }
 
@@ -668,24 +724,28 @@ export function wrapperModules(text: string): string[] {
 export function wrapperGateReaders(
   lockPath: string,
   wrappers: readonly string[],
-  read: (p: string) => string
+  read: (p: string) => string,
 ): ReadonlyMap<string, readonly string[]> {
-  const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8')) as ({
+  const lock = JSON.parse(fs.readFileSync(lockPath, "utf8")) as ({
     run?: string;
     gate?: boolean;
   } & Record<string, unknown>)[];
   const cheap = lock.filter(
-    (g) => g.gate && g.run !== undefined && NOT_A_FLOOR_GATE.every((k) => g[k] === undefined)
+    (g) =>
+      g.gate &&
+      g.run !== undefined &&
+      NOT_A_FLOOR_GATE.every((k) => g[k] === undefined),
   );
   const out = new Map<string, string[]>();
   for (const w of wrappers) {
     if (!WRAPPER_RE.test(w)) continue;
     const runs = new Set<string>();
     for (const mod of wrapperModules(read(w))) {
-      const file = `${mod.replaceAll('.', '/')}.py`;
-      const re = new RegExp(`(^|\\s)-m ${mod.replaceAll('.', '\\.')}(\\s|$)`);
+      const file = `${mod.replaceAll(".", "/")}.py`;
+      const re = new RegExp(`(^|\\s)-m ${mod.replaceAll(".", "\\.")}(\\s|$)`);
       for (const g of cheap)
-        if (re.test(g.run ?? '') || (g.run ?? '').includes(file)) runs.add(g.run as string);
+        if (re.test(g.run ?? "") || (g.run ?? "").includes(file))
+          runs.add(g.run as string);
     }
     if (runs.size > 0) out.set(w, [...runs]);
   }
@@ -695,17 +755,21 @@ export function wrapperGateReaders(
 /** The wrapper readers of the real tree merged over the exact-name readers: the one map a floor and the unmapped listing both plan from. */
 export function floorGateReaders(
   lockPath: string,
-  root: string = REPO_ROOT
+  root: string = REPO_ROOT,
 ): ReadonlyMap<string, readonly string[]> {
   const exact = new Map(exactGateReaders(lockPath));
   const cardGate = (
-    JSON.parse(fs.readFileSync(lockPath, 'utf8')) as { id: string; run?: string }[]
+    JSON.parse(fs.readFileSync(lockPath, "utf8")) as {
+      id: string;
+      run?: string;
+    }[]
   ).find((g) => g.id === AI_CARDS_GATE_ID);
-  if (cardGate?.run) for (const k of AI_CARDS_PATHS) exact.set(k, [cardGate.run]);
+  if (cardGate?.run)
+    for (const k of AI_CARDS_PATHS) exact.set(k, [cardGate.run]);
   let names: string[] = [];
   try {
     names = fs
-      .readdirSync(path.join(root, '.ci/scripts/quality'))
+      .readdirSync(path.join(root, ".ci/scripts/quality"))
       .map((n) => `.ci/scripts/quality/${n}`)
       .filter((n) => WRAPPER_RE.test(n));
   } catch {
@@ -713,9 +777,9 @@ export function floorGateReaders(
   }
   const read = (p: string): string => {
     try {
-      return fs.readFileSync(path.join(root, p), 'utf8');
+      return fs.readFileSync(path.join(root, p), "utf8");
     } catch {
-      return '';
+      return "";
     }
   };
   for (const [w, runs] of wrapperGateReaders(lockPath, names, read))
@@ -724,8 +788,10 @@ export function floorGateReaders(
 }
 
 /** Each `.ci/config/` file a registered gate lists in its traced `paths`, with the `run` commands of the gates that read it. A gate with no `run` stops the run, never skipped. */
-export function gateReaders(lockPath: string): ReadonlyMap<string, readonly string[]> {
-  const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8')) as {
+export function gateReaders(
+  lockPath: string,
+): ReadonlyMap<string, readonly string[]> {
+  const lock = JSON.parse(fs.readFileSync(lockPath, "utf8")) as {
     id: string;
     run?: string;
     gate?: boolean;
@@ -734,32 +800,39 @@ export function gateReaders(lockPath: string): ReadonlyMap<string, readonly stri
   const out = new Map<string, string[]>();
   for (const g of lock) {
     if (!g.gate) continue;
-    const configs = (g.paths ?? []).filter((p) => p.startsWith(GATE_CONFIG_PREFIX));
+    const configs = (g.paths ?? []).filter((p) =>
+      p.startsWith(GATE_CONFIG_PREFIX),
+    );
     if (configs.length === 0) continue;
-    if (!g.run) throw new Error(`gate ${g.id} reads ${configs[0]} but registers no run command`);
+    if (!g.run)
+      throw new Error(
+        `gate ${g.id} reads ${configs[0]} but registers no run command`,
+      );
     for (const c of configs) out.set(c, [...(out.get(c) ?? []), g.run]);
   }
   return out;
 }
 
 function gitIn(root: string, args: string[]): string {
-  const r = spawnSync('git', args, {
+  const r = spawnSync("git", args, {
     cwd: root,
-    encoding: 'utf8',
+    encoding: "utf8",
     maxBuffer: 256 * 1024 * 1024,
   });
   if (r.status !== 0)
-    throw new Error(`git ${args.join(' ')}: ${r.error?.message ?? r.stderr.trim()}`);
+    throw new Error(
+      `git ${args.join(" ")}: ${r.error?.message ?? r.stderr.trim()}`,
+    );
   return r.stdout;
 }
 
-const lines = (s: string): string[] => s.split('\n').filter(Boolean);
+const lines = (s: string): string[] => s.split("\n").filter(Boolean);
 
 /** The paths of the gitlinks (submodules) the checkout records, from the index. */
 function gitlinkPaths(root: string): string[] {
-  return lines(gitIn(root, ['ls-files', '--stage']))
-    .filter((l) => l.startsWith('160000 '))
-    .map((l) => l.slice(l.indexOf('\t') + 1));
+  return lines(gitIn(root, ["ls-files", "--stage"]))
+    .filter((l) => l.startsWith("160000 "))
+    .map((l) => l.slice(l.indexOf("\t") + 1));
 }
 
 /**
@@ -768,17 +841,22 @@ function gitlinkPaths(root: string): string[] {
  */
 function submoduleChanges(root: string, from: string, sub: string): string[] {
   const subRoot = path.join(root, sub);
-  if (!fs.existsSync(path.join(subRoot, '.git'))) return [];
-  let pinned = 'HEAD';
+  if (!fs.existsSync(path.join(subRoot, ".git"))) return [];
+  let pinned = "HEAD";
   try {
-    const sha = gitIn(root, ['rev-parse', `${from}:${sub}`]).trim();
-    gitIn(subRoot, ['cat-file', '-e', `${sha}^{commit}`]);
+    const sha = gitIn(root, ["rev-parse", `${from}:${sub}`]).trim();
+    gitIn(subRoot, ["cat-file", "-e", `${sha}^{commit}`]);
     pinned = sha;
   } catch {
     // The base has no gitlink here (a new submodule) or the object is absent: HEAD is the best base left.
   }
-  const out = new Set(lines(gitIn(subRoot, ['diff', '--name-only', '--diff-filter=d', pinned])));
-  for (const f of lines(gitIn(subRoot, ['ls-files', '--others', '--exclude-standard']))) out.add(f);
+  const out = new Set(
+    lines(gitIn(subRoot, ["diff", "--name-only", "--diff-filter=d", pinned])),
+  );
+  for (const f of lines(
+    gitIn(subRoot, ["ls-files", "--others", "--exclude-standard"]),
+  ))
+    out.add(f);
   return [...out].map((f) => `${sub}/${f}`);
 }
 
@@ -798,21 +876,31 @@ function isLink(file: string): boolean {
  * A record that exists but is unreadable, unparseable or holds no object name (40 hex for SHA-1, 64 for SHA-256) throws, since the merge-base fallback would be the wrong base taken silently (reviews e609e670.2, 55313fc8.1).
  */
 export function leaseBase(common: string, root: string): string {
-  const file = path.join(common, 'rediacc-worktrees', `${path.basename(root)}.json`);
+  const file = path.join(
+    common,
+    "rediacc-worktrees",
+    `${path.basename(root)}.json`,
+  );
   let base: unknown;
   try {
-    const record = JSON.parse(fs.readFileSync(file, 'utf8')) as {
+    const record = JSON.parse(fs.readFileSync(file, "utf8")) as {
       base?: Record<string, unknown>;
     };
-    base = record.base?.['.'];
+    base = record.base?.["."];
   } catch (err) {
     // Only a name that is truly absent is "no record"; a dangling symlink or an unsearchable directory is an unreadable one (review fdafb2f5.1).
-    if ((err as NodeJS.ErrnoException).code === 'ENOENT' && !isLink(file)) return '';
-    throw new Error(`lease record ${file} cannot be read: ${(err as Error).message}`);
-  }
-  if (typeof base !== 'string' || !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(base)) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT" && !isLink(file))
+      return "";
     throw new Error(
-      `lease record ${file} holds no base commit at base["."]: ${JSON.stringify(base)}`
+      `lease record ${file} cannot be read: ${(err as Error).message}`,
+    );
+  }
+  if (
+    typeof base !== "string" ||
+    !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(base)
+  ) {
+    throw new Error(
+      `lease record ${file} holds no base commit at base["."]: ${JSON.stringify(base)}`,
     );
   }
   return base;
@@ -822,36 +910,51 @@ export function leaseBase(common: string, root: string): string {
  * The ref the change set is read against: `base` when given, else a lease's own base (its record, else the merge-base with the main checkout), else undefined for the working tree against HEAD.
  * The pytest selector takes the same ref, so a lease never reads the whole branch as changed.
  */
-export function resolveBase(base?: string, root: string = REPO_ROOT): string | undefined {
+export function resolveBase(
+  base?: string,
+  root: string = REPO_ROOT,
+): string | undefined {
   if (base) return base;
   const git = (args: string[]): string => gitIn(root, args);
-  const gitDir = git(['rev-parse', '--git-dir']).trim();
-  const commonDir = git(['rev-parse', '--git-common-dir']).trim();
+  const gitDir = git(["rev-parse", "--git-dir"]).trim();
+  const commonDir = git(["rev-parse", "--git-common-dir"]).trim();
   if (gitDir === commonDir) return undefined;
   const common = path.resolve(root, commonDir);
   const recorded = leaseBase(common, root);
   if (recorded) return recorded;
   // No lease record: the main checkout is the parent of the common git dir.
   // A failed read must stop the run: a silent fall back to HEAD would drop the lease's own commits from the change set.
-  const tip = git(['-C', path.dirname(common), 'rev-parse', 'HEAD']).trim();
-  return git(['merge-base', 'HEAD', tip]).trim();
+  const tip = git(["-C", path.dirname(common), "rev-parse", "HEAD"]).trim();
+  return git(["merge-base", "HEAD", tip]).trim();
 }
 
 /** The changed paths of the lease or the working tree; a deleted file is left out except under `.ci/config/`, whose reader gates must still run. A submodule gitlink is expanded into the files changed inside it. */
-export function changedFiles(base?: string, root: string = REPO_ROOT): string[] {
+export function changedFiles(
+  base?: string,
+  root: string = REPO_ROOT,
+): string[] {
   const git = (args: string[]): string => gitIn(root, args);
   const from = resolveBase(base, root);
-  const set = new Set(lines(git(['diff', '--name-only', '--diff-filter=d', from ?? 'HEAD'])));
+  const set = new Set(
+    lines(git(["diff", "--name-only", "--diff-filter=d", from ?? "HEAD"])),
+  );
   // `--no-renames`: a renamed config is its old path deleted, and rename detection would hide that path (review 8291d65b.1).
   for (const f of lines(
-    git(['diff', '--name-only', '--no-renames', '--diff-filter=D', from ?? 'HEAD'])
+    git([
+      "diff",
+      "--name-only",
+      "--no-renames",
+      "--diff-filter=D",
+      from ?? "HEAD",
+    ]),
   ))
     if (f.startsWith(GATE_CONFIG_PREFIX)) set.add(f);
-  for (const f of lines(git(['ls-files', '--others', '--exclude-standard']))) set.add(f);
+  for (const f of lines(git(["ls-files", "--others", "--exclude-standard"])))
+    set.add(f);
   // A gitlink path carries no file a step can map: replace it with what changed inside the submodule.
   for (const sub of gitlinkPaths(root)) {
     set.delete(sub);
-    for (const f of submoduleChanges(root, from ?? 'HEAD', sub)) set.add(f);
+    for (const f of submoduleChanges(root, from ?? "HEAD", sub)) set.add(f);
   }
   return [...set].sort((a, b) => a.localeCompare(b));
 }
@@ -887,13 +990,13 @@ interface Result {
  * One step's result line, `verify: rc=<n> <seconds>s <label>[ NOT-FINISHED][ [<note>]]`. `land_queue.FLOOR_STEP_RE` reads it and takes the text after the seconds as the label, so nothing may sit between them: a start offset there made every pytest step read as "a non-pytest step is red" (lease d778be9d-1705). The step's `---` header carries the start and end offsets.
  */
 export function resultLine(
-  r: Pick<Result, 'rc' | 'ms' | 'label' | 'notFinished' | 'note'>
+  r: Pick<Result, "rc" | "ms" | "label" | "notFinished" | "note">,
 ): string {
-  return `verify: rc=${r.rc} ${(r.ms / 1000).toFixed(1)}s ${r.label}${r.notFinished ? ' NOT-FINISHED' : ''}${r.note ? ` [${r.note}]` : ''}`;
+  return `verify: rc=${r.rc} ${(r.ms / 1000).toFixed(1)}s ${r.label}${r.notFinished ? " NOT-FINISHED" : ""}${r.note ? ` [${r.note}]` : ""}`;
 }
 
 /** The required files that did not run; empty when the step declares no required set. A declared set with no ran set (a report that was not written or cannot be read) fails closed: every required file is missing. */
-export function missingRan(r: Pick<Result, 'required' | 'ran'>): string[] {
+export function missingRan(r: Pick<Result, "required" | "ran">): string[] {
   if (!r.required) return [];
   const ran = new Set(r.ran ?? []);
   return r.required.filter((f) => !ran.has(f));
@@ -909,16 +1012,17 @@ const DOC_RE = /\.(md|mdx)$/i;
  */
 export function docOnlyReason(
   changed: readonly string[],
-  steps: readonly Pick<Step, 'kind'>[]
+  steps: readonly Pick<Step, "kind">[],
 ): string | undefined {
-  if (changed.length === 0 || !changed.every((f) => DOC_RE.test(f))) return undefined;
-  if (steps.some((s) => s.kind !== 'pytest')) return undefined;
+  if (changed.length === 0 || !changed.every((f) => DOC_RE.test(f)))
+    return undefined;
+  if (steps.some((s) => s.kind !== "pytest")) return undefined;
   return `doc-only change (${changed.length} prose file(s)); no step covers prose, and no test names them`;
 }
 
 /** The refusal line for a plan with no step: it names the files, so a wrong selection is traceable to what it left out. */
 export function vacuousLine(changed: readonly string[]): string {
-  return `verify: VACUOUS: ${changed.length === 0 ? 'no changed file' : `no step maps to the changed files (${changed.join(' ')})`}, so nothing would be verified; name the unit's own acceptance check instead.`;
+  return `verify: VACUOUS: ${changed.length === 0 ? "no changed file" : `no step maps to the changed files (${changed.join(" ")})`}, so nothing would be verified; name the unit's own acceptance check instead.`;
 }
 
 /**
@@ -929,10 +1033,10 @@ export function vacuousLine(changed: readonly string[]): string {
 export function summarize(
   results: readonly Pick<
     Result,
-    'rc' | 'skipped' | 'partial' | 'notFinished' | 'required' | 'ran'
+    "rc" | "skipped" | "partial" | "notFinished" | "required" | "ran"
   >[],
   boundS?: number,
-  ctx: { changed?: readonly string[]; docOnly?: string } = {}
+  ctx: { changed?: readonly string[]; docOnly?: string } = {},
 ): {
   line: string;
   rc: number;
@@ -942,23 +1046,30 @@ export function summarize(
   const skipped = results.filter((r) => r.skipped).length;
   if (late > 0)
     return {
-      line: `verify: NOT FINISHED (${late} step(s) passed the ${boundS ?? '?'}s bound or never started; ${bad} other step(s) failed); name the unit's own acceptance check`,
+      line: `verify: NOT FINISHED (${late} step(s) passed the ${boundS ?? "?"}s bound or never started; ${bad} other step(s) failed); name the unit's own acceptance check`,
       rc: NOT_FINISHED_RC,
     };
   const missing = results.flatMap((r) => (r.notFinished ? [] : missingRan(r)));
   if (missing.length > 0)
     return {
-      line: `verify: FAILED (${missing.length} required file(s) did not run: ${missing.join(' ')})`,
+      line: `verify: FAILED (${missing.length} required file(s) did not run: ${missing.join(" ")})`,
       rc: 1,
     };
   if (bad > 0) return { line: `verify: FAILED (${bad} step(s))`, rc: 1 };
   // Deferred and bounded selections close green (operator ruling 2026-12-17): the queue's floor leaves the rest to the batch gate, a writer's run leaves it to the queue's floor. Both read rc 0, so `land_queue` and `wl_planbox.parse_floor` take them as green.
-  const extra = results as readonly Pick<Result, 'deferred' | 'bounded'>[];
+  const extra = results as readonly Pick<Result, "deferred" | "bounded">[];
   const deferredN = extra.reduce((n, r) => n + (r.deferred?.length ?? 0), 0);
-  if (deferredN > 0) return { line: `verify: OK, ${deferredN} deferred to the batch gate`, rc: 0 };
+  if (deferredN > 0)
+    return {
+      line: `verify: OK, ${deferredN} deferred to the batch gate`,
+      rc: 0,
+    };
   const boundedN = extra.reduce((n, r) => n + (r.bounded ?? 0), 0);
   if (boundedN > 0)
-    return { line: `verify: OK (bounded: ${boundedN} files left to the landing floor)`, rc: 0 };
+    return {
+      line: `verify: OK (bounded: ${boundedN} files left to the landing floor)`,
+      rc: 0,
+    };
   // A bounded selection ran part of its files, so its rc 0 is the part's: rc 1 here makes `land_queue`'s floor (it reads the exit code, then the `verify: rc=<n>` step lines, which this line is not) defer the lease, and `wl_planbox.parse_floor` read the writer's floor as missing, until the unit's own acceptance check runs.
   const partial = results.filter((r) => r.partial).length;
   if (partial > 0)
@@ -970,7 +1081,7 @@ export function summarize(
     return { line: `verify: NOTHING TO VERIFY (${ctx.docOnly})`, rc: 0 };
   if (results.length > 0 && skipped === results.length)
     return {
-      line: `verify: NOTHING RAN (all ${skipped} step(s) skipped${ctx.changed?.length ? ` for ${ctx.changed.join(' ')}` : ''}); name the unit's own acceptance check`,
+      line: `verify: NOTHING RAN (all ${skipped} step(s) skipped${ctx.changed?.length ? ` for ${ctx.changed.join(" ")}` : ""}); name the unit's own acceptance check`,
       rc: 1,
     };
   if (skipped > 0)
@@ -978,7 +1089,7 @@ export function summarize(
       line: `verify: PARTIAL (${skipped} step(s) skipped, nothing ran for them; name their own acceptance check)`,
       rc: 0,
     };
-  return { line: 'verify: OK', rc: 0 };
+  return { line: "verify: OK", rc: 0 };
 }
 
 /** The whole run's default bound, in seconds: a writer's floor ends inside it with a verdict or with NOT FINISHED, never hangs. */
@@ -991,7 +1102,7 @@ export const PYTEST_CAP = 60;
 export const QUEUE_DEFER_THRESHOLD = 200;
 
 /** The deferral record a `--queue-floor` run writes in the tree's git dir (`git rev-parse --absolute-git-dir`); `land_queue.DEFERRAL_FILE` reads it. */
-export const DEFERRAL_FILE = 'floor-deferred.json';
+export const DEFERRAL_FILE = "floor-deferred.json";
 
 /** What a `--queue-floor` run left to the batch gate: the lease id (the git dir's name), the HEAD it ran at, and the test files it did not run. */
 export interface DeferralRecord {
@@ -1017,10 +1128,10 @@ export function clearDeferral(gitDir: string): void {
 /**
  * The floor receipt a passing `--queue-floor` run writes in a lease's git dir (PLAN-land-queue-speed.md LS2, operator ruling ASKED:2026-12-19T06:07Z): the HEAD tree it judged, the base commit its change set was read from, the floor form, and rc 0. `land_queue.floor_receipt`, read by `floor_reds`, skips the floor of a lease whose receipt still names its HEAD tree and base, since the same code over the same change set gives the same verdict; the batch gate after the picks still runs. A lease set aside three times re-ran the same floor three times before.
  */
-export const FLOOR_RECEIPT_FILE = 'floor-receipt.json';
+export const FLOOR_RECEIPT_FILE = "floor-receipt.json";
 
 /** The floor form a receipt is valid for: a receipt from another form is never reused. */
-export const FLOOR_RECEIPT_FORM = 'queue-floor';
+export const FLOOR_RECEIPT_FORM = "queue-floor";
 
 export interface FloorReceipt {
   tree: string;
@@ -1031,14 +1142,23 @@ export interface FloorReceipt {
 }
 
 /** The receipt for a passing queue floor in ROOT, or undefined when none may be written: the main checkout (no lease base), or a tree with uncommitted or untracked changes, whose HEAD tree is not what the floor ran over. */
-export function floorReceipt(root: string, base: string | undefined): FloorReceipt | undefined {
+export function floorReceipt(
+  root: string,
+  base: string | undefined,
+): FloorReceipt | undefined {
   const from = resolveBase(base, root);
   if (!from) return undefined;
-  if (gitIn(root, ['status', '--porcelain', '--untracked-files=normal']).trim() !== '')
+  if (
+    gitIn(root, [
+      "status",
+      "--porcelain",
+      "--untracked-files=normal",
+    ]).trim() !== ""
+  )
     return undefined;
   return {
-    tree: gitIn(root, ['rev-parse', 'HEAD^{tree}']).trim(),
-    base: gitIn(root, ['rev-parse', `${from}^{commit}`]).trim(),
+    tree: gitIn(root, ["rev-parse", "HEAD^{tree}"]).trim(),
+    base: gitIn(root, ["rev-parse", `${from}^{commit}`]).trim(),
     form: FLOOR_RECEIPT_FORM,
     rc: 0,
     at: new Date().toISOString(),
@@ -1048,13 +1168,18 @@ export function floorReceipt(root: string, base: string | undefined): FloorRecei
 /** The receipt to write after a passing queue floor: NOW (read after it ran) only when JUDGED (read before it ran) names the same tree and base, so a commit made in the tree while the floor ran is never written as judged (review 638dea87.2). */
 export function receiptToWrite(
   judged: FloorReceipt | undefined,
-  now: FloorReceipt | undefined
+  now: FloorReceipt | undefined,
 ): FloorReceipt | undefined {
-  return judged && now && now.tree === judged.tree && now.base === judged.base ? now : undefined;
+  return judged && now && now.tree === judged.tree && now.base === judged.base
+    ? now
+    : undefined;
 }
 
 /** Writes RECEIPT to FLOOR_RECEIPT_FILE in GIT_DIR; returns its path. */
-export function writeFloorReceipt(gitDir: string, receipt: FloorReceipt): string {
+export function writeFloorReceipt(
+  gitDir: string,
+  receipt: FloorReceipt,
+): string {
   const file = path.join(gitDir, FLOOR_RECEIPT_FILE);
   fs.writeFileSync(file, `${JSON.stringify(receipt, null, 2)}\n`);
   return file;
@@ -1071,9 +1196,16 @@ export const MIN_STEP_S = 60;
 /**
  * The deadline one step runs under: the run's deadline less a reserve of MIN_STEP_S for each step still to run after it in its lane, so a long step (pytest over many hook tests) cannot leave the later ones of its lane seconds. The step may still use everything else; the reserve never pushes the deadline past the run's own or below one MIN_STEP_S of its own. The run's deadline stays the hard bound, and a step cut by its share reads NOT FINISHED under its own name.
  */
-export function stepDeadline(now: number, deadline: number, stepsAfter: number): number {
+export function stepDeadline(
+  now: number,
+  deadline: number,
+  stepsAfter: number,
+): number {
   const left = deadline - now;
-  const own = Math.max(MIN_STEP_S * 1000, left - stepsAfter * MIN_STEP_S * 1000);
+  const own = Math.max(
+    MIN_STEP_S * 1000,
+    left - stepsAfter * MIN_STEP_S * 1000,
+  );
   return now + Math.min(left, own);
 }
 
@@ -1097,10 +1229,11 @@ export interface SpawnOutcome {
 export function classifyBound(
   r: SpawnOutcome,
   elapsedMs: number,
-  leftS: number
+  leftS: number,
 ): { rc: number; timedOut: boolean; why?: string } {
   if (r.error) {
-    if (r.error.code === 'ETIMEDOUT') return { rc: NOT_FINISHED_RC, timedOut: true };
+    if (r.error.code === "ETIMEDOUT")
+      return { rc: NOT_FINISHED_RC, timedOut: true };
     return {
       rc: 1,
       timedOut: false,
@@ -1111,9 +1244,12 @@ export function classifyBound(
     return {
       rc: 1,
       timedOut: false,
-      why: `the step was killed by ${r.signal ?? 'a signal'} outside the bound`,
+      why: `the step was killed by ${r.signal ?? "a signal"} outside the bound`,
     };
-  if (r.status === 124 || (r.status === 137 && elapsedMs >= (leftS + KILL_GRACE_S) * 1000 - 1000))
+  if (
+    r.status === 124 ||
+    (r.status === 137 && elapsedMs >= (leftS + KILL_GRACE_S) * 1000 - 1000)
+  )
     return { rc: NOT_FINISHED_RC, timedOut: true };
   return { rc: r.status, timedOut: false };
 }
@@ -1133,7 +1269,7 @@ export type BoundedRun = (
   args: string[],
   cwd: string,
   deadline: number,
-  env?: NodeJS.ProcessEnv
+  env?: NodeJS.ProcessEnv,
 ) => MaybePromise<{ rc: number; timedOut: boolean; output?: string }>;
 
 /** The most output one step keeps, from its end: a failure's traceback is at the end, and a runaway step cannot grow the runner without bound. */
@@ -1145,7 +1281,7 @@ export function spawnBounded(
   args: readonly string[],
   cwd: string,
   leftS: number,
-  env?: NodeJS.ProcessEnv
+  env?: NodeJS.ProcessEnv,
 ): Promise<SpawnOutcome & { stdout: string; stderr: string; output: string }> {
   return new Promise((resolve) => {
     const out: Buffer[] = [];
@@ -1157,37 +1293,42 @@ export function spawnBounded(
       into.push(b);
       all.push(b);
       kept += b.length;
-      while (kept > OUTPUT_CAP && all.length > 1) kept -= all.shift()?.length ?? 0;
+      while (kept > OUTPUT_CAP && all.length > 1)
+        kept -= all.shift()?.length ?? 0;
     };
-    const child = spawn('timeout', ['-k', String(KILL_GRACE_S), String(leftS), cmd, ...args], {
-      cwd,
-      env: { ...process.env, ...env },
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
+    const child = spawn(
+      "timeout",
+      ["-k", String(KILL_GRACE_S), String(leftS), cmd, ...args],
+      {
+        cwd,
+        env: { ...process.env, ...env },
+        stdio: ["ignore", "pipe", "pipe"],
+      },
+    );
     const finish = (o: SpawnOutcome): void => {
       if (settled) return;
       settled = true;
       clearTimeout(belt);
       resolve({
         ...o,
-        stdout: Buffer.concat(out).toString('utf8'),
-        stderr: Buffer.concat(err).toString('utf8'),
-        output: Buffer.concat(all).toString('utf8'),
+        stdout: Buffer.concat(out).toString("utf8"),
+        stderr: Buffer.concat(err).toString("utf8"),
+        output: Buffer.concat(all).toString("utf8"),
       });
     };
     const belt = setTimeout(
       () => {
-        child.kill('SIGKILL');
-        finish({ status: null, error: { code: 'ETIMEDOUT' } });
+        child.kill("SIGKILL");
+        finish({ status: null, error: { code: "ETIMEDOUT" } });
       },
-      (leftS + 30) * 1000
+      (leftS + 30) * 1000,
     );
-    child.stdout?.on('data', (b: Buffer) => keep(out, b));
-    child.stderr?.on('data', (b: Buffer) => keep(err, b));
-    child.on('error', (e: NodeJS.ErrnoException) =>
-      finish({ status: null, error: { code: e.code, message: e.message } })
+    child.stdout?.on("data", (b: Buffer) => keep(out, b));
+    child.stderr?.on("data", (b: Buffer) => keep(err, b));
+    child.on("error", (e: NodeJS.ErrnoException) =>
+      finish({ status: null, error: { code: e.code, message: e.message } }),
     );
-    child.on('close', (status, signal) => finish({ status, signal }));
+    child.on("close", (status, signal) => finish({ status, signal }));
   });
 }
 
@@ -1197,10 +1338,10 @@ export async function runBounded(
   args: string[],
   cwd: string,
   deadline: number,
-  env?: NodeJS.ProcessEnv
+  env?: NodeJS.ProcessEnv,
 ): Promise<Bounded> {
   const left = Math.floor((deadline - Date.now()) / 1000);
-  if (left <= 0) return { rc: NOT_FINISHED_RC, timedOut: true, output: '' };
+  if (left <= 0) return { rc: NOT_FINISHED_RC, timedOut: true, output: "" };
   const started = Date.now();
   const r = await spawnBounded(cmd, args, cwd, left, env);
   const v = classifyBound(r, Date.now() - started, left);
@@ -1215,25 +1356,78 @@ export async function runBounded(
 export function goStepCommand(
   step: { cwd: string; pkgs: readonly string[] },
   root: string,
-  exists: (p: string) => boolean = fs.existsSync
+  exists: (p: string) => boolean = fs.existsSync,
 ): { cmd: string; args: string[]; cwd: string } {
   const cwd = path.join(root, step.cwd);
   // Every package is spelled `./<dir>`, so none can be read as a flag; `go test -- <pkgs>` is NOT that guard: go then tests the package `.` and fails with "no Go files" (live 2026-12-17, renet floor of lease agent-a8a4c3c7a80349aaa).
   const live = step.pkgs
     .filter((p) => exists(path.join(cwd, p)))
-    .map((p) => (p.startsWith('./') ? p : `./${p}`));
-  return { cmd: 'go', args: live.length > 0 ? ['test', ...live] : ['build', './...'], cwd };
+    .map((p) => (p.startsWith("./") ? p : `./${p}`));
+  return {
+    cmd: "go",
+    args: live.length > 0 ? ["test", ...live] : ["build", "./..."],
+    cwd,
+  };
 }
 
-/** Runs a `go` step bounded by the deadline, through `goStepCommand`. `env` is the test's seam for a stub `go` on PATH. */
-export function runGoStep(
+/** `go list -e` format for `tagOnlyPackages`: the directory, then the counts of every file kind Go would compile or test under this run's tags. */
+export const GO_LIST_FORMAT =
+  "{{.Dir}}\t{{len .GoFiles}}\t{{len .CgoFiles}}\t{{len .TestGoFiles}}\t{{len .XTestGoFiles}}";
+
+/** The packages (as spelled in `pkgs`) whose files are all excluded under the build tags of this run, read from `go list -e -f GO_LIST_FORMAT` output: Go itself reports zero files for them, and `go test` on one fails with "build constraints exclude all Go files". A package missing from the output, or a malformed line, is never dropped, so a genuine failure still reaches `go test`. */
+export function tagOnlyPackages(
+  listOutput: string,
+  cwd: string,
+  pkgs: readonly string[],
+): string[] {
+  const empty = new Set<string>();
+  for (const line of listOutput.split("\n")) {
+    const f = line.split("\t");
+    if (f.length !== 5 || !f.slice(1).every((n) => /^\d+$/.test(n))) continue;
+    if (f.slice(1).every((n) => n === "0")) empty.add(path.resolve(f[0]));
+  }
+  return pkgs.filter((p) => empty.has(path.resolve(cwd, p)));
+}
+
+/** Runs a `go` step bounded by the deadline, through `goStepCommand`. Test-only packages behind a build tag this run does not set are dropped first, each named in one output line; with none left the step passes. `env` is the test's seam for a stub `go` on PATH. */
+export async function runGoStep(
   step: { cwd: string; pkgs: readonly string[] },
   root: string,
   deadline: number,
-  env?: NodeJS.ProcessEnv
+  env?: NodeJS.ProcessEnv,
 ): Promise<Bounded> {
-  const c = goStepCommand(step, root);
-  return runBounded(c.cmd, c.args, c.cwd, deadline, env);
+  const cwd = path.join(root, step.cwd);
+  const live = step.pkgs.filter((p) => fs.existsSync(path.join(cwd, p)));
+  let skipped: string[] = [];
+  if (live.length > 0) {
+    const l = await runBounded(
+      "go",
+      [
+        "list",
+        "-e",
+        "-f",
+        GO_LIST_FORMAT,
+        ...live.map((p) => (p.startsWith("./") ? p : `./${p}`)),
+      ],
+      cwd,
+      deadline,
+      env,
+    );
+    if (l.rc === 0) skipped = tagOnlyPackages(l.output, cwd, live);
+  }
+  const note = skipped
+    .map(
+      (p) =>
+        `go: ${p} skipped: every file needs a build tag this run does not set\n`,
+    )
+    .join("");
+  const keep = step.pkgs.filter((p) => !skipped.includes(p));
+  if (skipped.length > 0 && live.every((p) => skipped.includes(p))) {
+    return { rc: 0, timedOut: false, output: note };
+  }
+  const c = goStepCommand({ cwd: step.cwd, pkgs: keep }, root);
+  const r = await runBounded(c.cmd, c.args, c.cwd, deadline, env);
+  return { ...r, output: note + r.output };
 }
 
 /**
@@ -1244,12 +1438,22 @@ export function pytestCommand(
   files: readonly string[],
   root: string = REPO_ROOT,
   exists: (p: string) => boolean = fs.existsSync,
-  workers: number = pytestWorkers()
+  workers: number = pytestWorkers(),
 ): { cmd: string; args: string[] } | undefined {
-  const rel = path.join('.ci', 'cache', 'toolchain', 'uv-tools', 'bin', 'pytest');
+  const rel = path.join(
+    ".ci",
+    "cache",
+    "toolchain",
+    "uv-tools",
+    "bin",
+    "pytest",
+  );
   const candidates = [path.join(root, rel)];
   try {
-    const common = path.resolve(root, gitIn(root, ['rev-parse', '--git-common-dir']).trim());
+    const common = path.resolve(
+      root,
+      gitIn(root, ["rev-parse", "--git-common-dir"]).trim(),
+    );
     candidates.push(path.join(path.dirname(common), rel));
   } catch {
     // not a git tree: the root's own cache is the only candidate
@@ -1257,7 +1461,7 @@ export function pytestCommand(
   const bin = candidates.find((c) => exists(c));
   if (!bin) return undefined;
   const n = Math.max(1, Math.min(workers, files.length));
-  return { cmd: bin, args: ['-q', '-n', String(n), ...files] };
+  return { cmd: bin, args: ["-q", "-n", String(n), ...files] };
 }
 
 /**
@@ -1265,12 +1469,23 @@ export function pytestCommand(
  */
 export function hookPython(
   root: string = REPO_ROOT,
-  exists: (p: string) => boolean = fs.existsSync
+  exists: (p: string) => boolean = fs.existsSync,
 ): string | undefined {
-  const rel = path.join('.ci', 'cache', 'toolchain', 'uv-tools', 'pytest', 'bin', 'python');
+  const rel = path.join(
+    ".ci",
+    "cache",
+    "toolchain",
+    "uv-tools",
+    "pytest",
+    "bin",
+    "python",
+  );
   const candidates = [path.join(root, rel)];
   try {
-    const common = path.resolve(root, gitIn(root, ['rev-parse', '--git-common-dir']).trim());
+    const common = path.resolve(
+      root,
+      gitIn(root, ["rev-parse", "--git-common-dir"]).trim(),
+    );
     candidates.push(path.join(path.dirname(common), rel));
   } catch {
     // not a git tree: the root's own cache is the only candidate
@@ -1282,7 +1497,7 @@ export function hookPython(
 export async function pool<T, R>(
   items: readonly T[],
   width: number,
-  fn: (item: T) => Promise<R>
+  fn: (item: T) => Promise<R>,
 ): Promise<R[]> {
   const out: R[] = new Array(items.length);
   let next = 0;
@@ -1292,7 +1507,9 @@ export async function pool<T, R>(
       out[i] = await fn(items[i]);
     }
   };
-  await Promise.all(Array.from({ length: Math.max(1, Math.min(width, items.length)) }, worker));
+  await Promise.all(
+    Array.from({ length: Math.max(1, Math.min(width, items.length)) }, worker),
+  );
   return out;
 }
 
@@ -1307,15 +1524,17 @@ export async function runHookScripts(
   // The root's own python or none: an explicit `undefined` here takes this default, so it must read `root`, never this checkout (review 463aba8b.1).
   python: string | undefined = hookPython(root),
   run: BoundedRun = runBounded,
-  width: number = pytestWorkers()
-): Promise<Omit<Result, 'label' | 'ms'>> {
+  width: number = pytestWorkers(),
+): Promise<Omit<Result, "label" | "ms">> {
   if (!python)
     return {
       rc: 1,
-      note: 'no repo python at .ci/cache/toolchain/uv-tools/pytest/bin/python; run `bash .ci/bootstrap.sh`',
+      note: "no repo python at .ci/cache/toolchain/uv-tools/pytest/bin/python; run `bash .ci/bootstrap.sh`",
     };
   const runs = await pool(scripts, width, async (script) => {
-    const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-hook-script-'));
+    const scratch = fs.mkdtempSync(
+      path.join(os.tmpdir(), "verify-hook-script-"),
+    );
     try {
       return await run(python, [script], root, deadline, { TMPDIR: scratch });
     } finally {
@@ -1333,21 +1552,22 @@ export async function runHookScripts(
     else if (r.rc !== 0) {
       failed.push(script);
       if (rc === 0) rc = r.rc;
-      if (r.output) lines.push(r.output.endsWith('\n') ? r.output : `${r.output}\n`);
+      if (r.output)
+        lines.push(r.output.endsWith("\n") ? r.output : `${r.output}\n`);
     }
   });
-  const failNote = failed.length ? `; failed: ${failed.join(' ')}` : '';
+  const failNote = failed.length ? `; failed: ${failed.join(" ")}` : "";
   if (late.length > 0)
     return {
       rc: NOT_FINISHED_RC,
       notFinished: true,
-      note: `${late.join(' ')} passed the bound${failNote}`,
-      output: lines.join(''),
+      note: `${late.join(" ")} passed the bound${failNote}`,
+      output: lines.join(""),
     };
   return {
     rc,
     note: `${scripts.length} script(s), ${Math.min(width, scripts.length)} at a time${failNote}`,
-    output: lines.join(''),
+    output: lines.join(""),
   };
 }
 
@@ -1356,16 +1576,21 @@ export async function runTsxTests(
   tests: readonly string[],
   deadline: number,
   run: BoundedRun = runBounded,
-  root: string = REPO_ROOT
-): Promise<Omit<Result, 'label' | 'ms'>> {
+  root: string = REPO_ROOT,
+): Promise<Omit<Result, "label" | "ms">> {
   const failed: string[] = [];
   let rc = 0;
-  let output = '';
+  let output = "";
   for (const t of tests) {
-    const r = await run('npx', ['tsx', t], root, deadline);
-    output += `  tsx rc=${r.rc} ${t}\n${r.rc !== 0 ? (r.output ?? '') : ''}`;
+    const r = await run("npx", ["tsx", t], root, deadline);
+    output += `  tsx rc=${r.rc} ${t}\n${r.rc !== 0 ? (r.output ?? "") : ""}`;
     if (r.timedOut)
-      return { rc: NOT_FINISHED_RC, notFinished: true, note: `${t} passed the bound`, output };
+      return {
+        rc: NOT_FINISHED_RC,
+        notFinished: true,
+        note: `${t} passed the bound`,
+        output,
+      };
     if (r.rc !== 0) {
       failed.push(t);
       if (rc === 0) rc = r.rc;
@@ -1373,7 +1598,7 @@ export async function runTsxTests(
   }
   return {
     rc,
-    note: `${tests.length} test(s)${failed.length ? `; failed: ${failed.join(' ')}` : ''}`,
+    note: `${tests.length} test(s)${failed.length ? `; failed: ${failed.join(" ")}` : ""}`,
     output,
   };
 }
@@ -1382,36 +1607,50 @@ export async function runTsxTests(
 export function pytestRanFiles(xml: string): string[] {
   const out = new Set<string>();
   for (const m of xml.matchAll(/<testcase\b[^>]*?\sfile="([^"]*)"/g))
-    out.add(m[1].replace(/&amp;/g, '&'));
+    out.add(m[1].replace(/&amp;/g, "&"));
   return [...out];
 }
 
 /** The test files a vitest JSON report says ran, relative to `cwd` (the report names them absolute). */
 export function vitestRanFiles(json: string, cwd: string): string[] {
   const data = JSON.parse(json) as { testResults?: { name: string }[] };
-  return (data.testResults ?? []).map((t) => path.relative(cwd, t.name).split(path.sep).join('/'));
+  return (data.testResults ?? []).map((t) =>
+    path.relative(cwd, t.name).split(path.sep).join("/"),
+  );
 }
 
 /** The vitest JSON report's ran set; undefined when the run timed out, or the file is missing, empty or not JSON, which fails closed in `missingRan`. */
-export function readVitestRan(report: string, cwd: string, timedOut = false): string[] | undefined {
+export function readVitestRan(
+  report: string,
+  cwd: string,
+  timedOut = false,
+): string[] | undefined {
   if (timedOut) return undefined;
   try {
-    return vitestRanFiles(fs.readFileSync(report, 'utf8'), cwd);
+    return vitestRanFiles(fs.readFileSync(report, "utf8"), cwd);
   } catch {
     return undefined;
   }
 }
 
 /** The required set and the argv of a vitest step: a `vitest run` step's named `.ts` files are the required set, and the JSON reporter is added beside the step's own reporters (the dot reporter keeps printing a failure), so the report can say which files ran. Any other step has no required set and keeps its argv. */
-export function vitestPlan(args: readonly string[]): { required: string[]; args: string[] } {
+export function vitestPlan(args: readonly string[]): {
+  required: string[];
+  args: string[];
+} {
   const required =
-    args[1] === 'run' ? args.slice(2).filter((a) => !a.startsWith('--') && TS_RE.test(a)) : [];
-  return { required, args: required.length ? [...args, '--reporter=json'] : [...args] };
+    args[1] === "run"
+      ? args.slice(2).filter((a) => !a.startsWith("--") && TS_RE.test(a))
+      : [];
+  return {
+    required,
+    args: required.length ? [...args, "--reporter=json"] : [...args],
+  };
 }
 
 /** The xdist worker count: the lease's own worker cap (lease_weight.py sets VITEST_MAX_WORKERS=4 in a lease), else 4. */
 function pytestWorkers(): number {
-  const n = Number.parseInt(process.env.VITEST_MAX_WORKERS ?? '', 10);
+  const n = Number.parseInt(process.env.VITEST_MAX_WORKERS ?? "", 10);
   return Number.isFinite(n) && n > 0 ? n : 4;
 }
 
@@ -1423,18 +1662,18 @@ export interface ModuleFacts {
 
 /** Whether one string literal of a test names FILE: its path, a path suffix of it, its basename, or its stem when the stem is shaped like a name (6+ characters with `_` or `-`, pytest_impact's `_stem_is_name`). */
 export function literalNames(literal: string, file: string): boolean {
-  const lit = literal.replace(/^\.\//, '').replace(/\/+$/, '');
+  const lit = literal.replace(/^\.\//, "").replace(/\/+$/, "");
   if (!lit) return false;
   if (lit === file || file.endsWith(`/${lit}`)) return true;
-  const stem = path.posix.basename(file).replace(/\.[^.]+$/, '');
+  const stem = path.posix.basename(file).replace(/\.[^.]+$/, "");
   return lit === stem && stem.length >= 6 && /[_-]/.test(stem);
 }
 
 /** The test-name stems `ownTests` matches for FILE: `test_<stem>`, plus `test_<pkg>_<stem>` under `.ci/rediacc_ci/<pkg>/`; none for a non-`.py`, an `__init__` or a conftest. */
 export function ownTestNames(file: string): string[] {
-  if (!file.endsWith('.py')) return [];
-  const stem = path.posix.basename(file).replace(/\.py$/, '');
-  if (stem === '__init__' || stem === 'conftest') return [];
+  if (!file.endsWith(".py")) return [];
+  const stem = path.posix.basename(file).replace(/\.py$/, "");
+  if (stem === "__init__" || stem === "conftest") return [];
   const pkg = /^\.ci\/rediacc_ci\/([a-z0-9_]+)\/[^/]+\.py$/.exec(file)?.[1];
   return [`test_${stem}`, ...(pkg ? [`test_${pkg}_${stem}`] : [])];
 }
@@ -1452,14 +1691,15 @@ export function ownTests(file: string, tests: readonly string[]): string[] {
       (n) =>
         b === `${n}.py` ||
         b.startsWith(`${n}_`) ||
-        (b.startsWith(`test-${n.slice(5)}`) && /^[._-]/.test(b.slice(`test-${n.slice(5)}`.length)))
+        (b.startsWith(`test-${n.slice(5)}`) &&
+          /^[._-]/.test(b.slice(`test-${n.slice(5)}`.length))),
     );
   });
 }
 
 export type Narrow =
   | {
-      kind: 'files';
+      kind: "files";
       files: string[];
       why: Record<string, string>;
       level: string;
@@ -1468,8 +1708,8 @@ export type Narrow =
       /** Every reached test file the selection did not take: the one-hop importers a direct-only level drops and the bounded level's leftovers. */
       left?: string[];
     }
-  | { kind: 'too-broad'; count: number; file: string; own: string[] }
-  | { kind: 'none' };
+  | { kind: "too-broad"; count: number; file: string; own: string[] }
+  | { kind: "none" };
 
 /**
  * The narrow pytest selection for a change set (module docstring, step 2). `tests` are the map's test files, `facts` the per-module imports and literals.
@@ -1479,7 +1719,7 @@ export function narrowPytest(
   changed: readonly string[],
   tests: readonly string[],
   facts: Readonly<Record<string, ModuleFacts>>,
-  cap: number = PYTEST_CAP
+  cap: number = PYTEST_CAP,
 ): Narrow {
   const testSet = new Set(tests);
   const importsOf = (m: string): readonly string[] => facts[m]?.imports ?? [];
@@ -1489,25 +1729,30 @@ export function narrowPytest(
   for (const file of changed) {
     const reached = new Set<string>();
     if (testSet.has(file)) {
-      direct.set(file, 'changed test');
+      direct.set(file, "changed test");
       continue;
     }
     for (const t of ownTests(file, tests)) {
       if (!direct.has(t)) direct.set(t, `named after ${file}`);
       reached.add(t);
     }
-    const importers = Object.keys(facts).filter((m) => m !== file && importsOf(m).includes(file));
+    const importers = Object.keys(facts).filter(
+      (m) => m !== file && importsOf(m).includes(file),
+    );
     const conftestDir =
-      path.posix.basename(file) === 'conftest.py' ? path.posix.dirname(file) : undefined;
+      path.posix.basename(file) === "conftest.py"
+        ? path.posix.dirname(file)
+        : undefined;
     for (const t of tests) {
       let why: string | undefined;
       if (importsOf(t).includes(file)) why = `imports ${file}`;
       else if (
         conftestDir !== undefined &&
-        (conftestDir === '.' || t.startsWith(`${conftestDir}/`))
+        (conftestDir === "." || t.startsWith(`${conftestDir}/`))
       )
         why = `under ${file}`;
-      else if ((facts[t]?.literals ?? []).some((l) => literalNames(l, file))) why = `names ${file}`;
+      else if ((facts[t]?.literals ?? []).some((l) => literalNames(l, file)))
+        why = `names ${file}`;
       if (why) {
         if (!direct.has(t)) direct.set(t, why);
         reached.add(t);
@@ -1521,20 +1766,28 @@ export function narrowPytest(
     }
     perFile.set(file, reached.size);
   }
-  const pick = (m: Map<string, string>, level: string): Extract<Narrow, { kind: 'files' }> => {
+  const pick = (
+    m: Map<string, string>,
+    level: string,
+  ): Extract<Narrow, { kind: "files" }> => {
     const files = [...m.keys()].sort((a, b) => a.localeCompare(b));
-    return { kind: 'files', files, why: Object.fromEntries(m), level };
+    return { kind: "files", files, why: Object.fromEntries(m), level };
   };
   const both = new Map([...hop, ...direct]);
-  if (both.size === 0) return { kind: 'none' };
-  if (both.size <= cap) return pick(both, 'importers and their importers');
+  if (both.size === 0) return { kind: "none" };
+  if (both.size <= cap) return pick(both, "importers and their importers");
   if (direct.size > 0 && direct.size <= cap)
     return {
-      ...pick(direct, 'direct importers only (one-hop level above the cap)'),
-      left: [...hop.keys()].filter((t) => !direct.has(t)).sort((a, b) => a.localeCompare(b)),
+      ...pick(direct, "direct importers only (one-hop level above the cap)"),
+      left: [...hop.keys()]
+        .filter((t) => !direct.has(t))
+        .sort((a, b) => a.localeCompare(b)),
     };
-  const [file, count] = [...perFile].sort((a, b) => b[1] - a[1])[0] ?? ['', both.size];
-  const stem = path.posix.basename(file).replace(/\.py$/, '');
+  const [file, count] = [...perFile].sort((a, b) => b[1] - a[1])[0] ?? [
+    "",
+    both.size,
+  ];
+  const stem = path.posix.basename(file).replace(/\.py$/, "");
   const own = ownTests(file, tests);
   // Bounded level: the file's own tests first, then the direct importers, then the one-hop importers, each in name order, the cap's worth.
   const taken = new Set(own);
@@ -1543,15 +1796,22 @@ export function narrowPytest(
   const rest = byName(direct.keys());
   for (const t of rest) taken.add(t);
   const hopRest = byName(hop.keys());
-  const candidates = [...own.slice().sort((a, b) => a.localeCompare(b)), ...rest, ...hopRest];
+  const candidates = [
+    ...own.slice().sort((a, b) => a.localeCompare(b)),
+    ...rest,
+    ...hopRest,
+  ];
   const files = candidates.slice(0, cap);
   if (files.length === 0)
-    return { kind: 'too-broad', count: Math.max(count, both.size), file, own };
+    return { kind: "too-broad", count: Math.max(count, both.size), file, own };
   const why = Object.fromEntries(
-    files.map((t) => [t, direct.get(t) ?? hop.get(t) ?? `named test_${stem}*.py`])
+    files.map((t) => [
+      t,
+      direct.get(t) ?? hop.get(t) ?? `named test_${stem}*.py`,
+    ]),
   );
   return {
-    kind: 'files',
+    kind: "files",
     files,
     why,
     level: `bounded to ${files.length} of ${candidates.length} own tests, direct importers and one-hop importers of ${file}`,
@@ -1565,7 +1825,7 @@ export function narrowPytest(
  */
 export function pytestReach(
   tests: readonly string[],
-  facts: Readonly<Record<string, ModuleFacts>>
+  facts: Readonly<Record<string, ModuleFacts>>,
 ): (file: string) => boolean {
   const testSet = new Set(tests);
   const importedByTest = new Set<string>();
@@ -1573,46 +1833,60 @@ export function pytestReach(
   for (const t of tests) {
     for (const m of facts[t]?.imports ?? []) importedByTest.add(m);
     for (const l of facts[t]?.literals ?? []) {
-      const lit = l.replace(/^\.\//, '').replace(/\/+$/, '');
+      const lit = l.replace(/^\.\//, "").replace(/\/+$/, "");
       if (lit) named.add(lit);
     }
   }
   // `ownTests` matches a test whose basename is `<n>.py` or starts with `<n>_`: index each basename's stem and every prefix of it that ends before a `_`.
   const ownPrefixes = new Set<string>();
   for (const t of tests) {
-    const b = path.posix.basename(t).replace(/\.py$/, '');
+    const b = path.posix.basename(t).replace(/\.py$/, "");
     ownPrefixes.add(b);
-    for (let i = b.indexOf('_'); i > 0; i = b.indexOf('_', i + 1)) ownPrefixes.add(b.slice(0, i));
+    for (let i = b.indexOf("_"); i > 0; i = b.indexOf("_", i + 1))
+      ownPrefixes.add(b.slice(0, i));
   }
   const hopReached = new Set<string>();
   for (const [m, f] of Object.entries(facts))
-    if (importedByTest.has(m)) for (const i of f.imports) if (i !== m) hopReached.add(i);
+    if (importedByTest.has(m))
+      for (const i of f.imports) if (i !== m) hopReached.add(i);
   const testDirs = new Set<string>();
   for (const t of tests) {
     let d = path.posix.dirname(t);
     for (;;) {
       testDirs.add(d);
-      if (d === '.') break;
+      if (d === ".") break;
       d = path.posix.dirname(d);
     }
   }
   return (file) => {
-    if (testSet.has(file) || importedByTest.has(file) || hopReached.has(file)) return true;
-    if (ownTestNames(file).some((n) => ownPrefixes.has(n))) return true;
-    if (path.posix.basename(file) === 'conftest.py' && testDirs.has(path.posix.dirname(file)))
+    if (testSet.has(file) || importedByTest.has(file) || hopReached.has(file))
       return true;
-    const parts = file.split('/');
-    for (let i = 0; i < parts.length; i++) if (named.has(parts.slice(i).join('/'))) return true;
-    const stem = path.posix.basename(file).replace(/\.[^.]+$/, '');
+    if (ownTestNames(file).some((n) => ownPrefixes.has(n))) return true;
+    if (
+      path.posix.basename(file) === "conftest.py" &&
+      testDirs.has(path.posix.dirname(file))
+    )
+      return true;
+    const parts = file.split("/");
+    for (let i = 0; i < parts.length; i++)
+      if (named.has(parts.slice(i).join("/"))) return true;
+    const stem = path.posix.basename(file).replace(/\.[^.]+$/, "");
     return named.has(stem) && literalNames(stem, file);
   };
 }
 
 /** The `--list-unmapped` text: one count line, then one row per class (largest first, ties by name), each class's files under it when VERBOSE. */
-export function unmappedReport(left: readonly string[], total: number, verbose: boolean): string {
+export function unmappedReport(
+  left: readonly string[],
+  total: number,
+  verbose: boolean,
+): string {
   const byClass = new Map<string, string[]>();
-  for (const f of left) byClass.set(fileClass(f), [...(byClass.get(fileClass(f)) ?? []), f]);
-  const rows = [...byClass].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  for (const f of left)
+    byClass.set(fileClass(f), [...(byClass.get(fileClass(f)) ?? []), f]);
+  const rows = [...byClass].sort(
+    (a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]),
+  );
   const out = [
     `verify: ${left.length} of ${total} tracked file(s) map to no step, in ${rows.length} class(es)`,
   ];
@@ -1620,15 +1894,15 @@ export function unmappedReport(left: readonly string[], total: number, verbose: 
     out.push(`${String(members.length).padStart(6)}  ${cls}`);
     if (verbose) for (const f of members) out.push(`          ${f}`);
   }
-  return `${out.join('\n')}\n`;
+  return `${out.join("\n")}\n`;
 }
 
 /** A file's class for the unmapped listing: its first two directories and its extension. */
 export function fileClass(file: string): string {
-  const dirs = file.split('/').slice(0, -1).slice(0, 2);
+  const dirs = file.split("/").slice(0, -1).slice(0, 2);
   const base = path.posix.basename(file);
-  const ext = base.includes('.') ? base.slice(base.lastIndexOf('.')) : '(none)';
-  return `${dirs.length ? dirs.join('/') : '.'}/*${ext}`;
+  const ext = base.includes(".") ? base.slice(base.lastIndexOf(".")) : "(none)";
+  return `${dirs.length ? dirs.join("/") : "."}/*${ext}`;
 }
 
 /**
@@ -1640,20 +1914,25 @@ export function unmappedFiles(
   readers: ReadonlyMap<string, readonly string[]>,
   exact: ReadonlyMap<string, readonly string[]>,
   reach: (file: string) => boolean,
-  hooks: HookScripts = { scripts: [], read: () => '' },
-  tsx: TsxTests = { tests: [], read: () => '' }
+  hooks: HookScripts = { scripts: [], read: () => "" },
+  tsx: TsxTests = { tests: [], read: () => "" },
 ): string[] {
   return files.filter((f) => {
     const steps = planSteps([f], exists, readers, hooks, exact, tsx);
     // The style and ruff steps check form, not behaviour: they do not map a file.
-    if (steps.some((st) => st.kind !== 'pytest' && st.kind !== 'style' && st.kind !== 'ruff'))
+    if (
+      steps.some(
+        (st) =>
+          st.kind !== "pytest" && st.kind !== "style" && st.kind !== "ruff",
+      )
+    )
       return false;
     return steps.length === 0 || !reach(f);
   });
 }
 
 function readJson<T>(file: string): T {
-  return JSON.parse(fs.readFileSync(file, 'utf8')) as T;
+  return JSON.parse(fs.readFileSync(file, "utf8")) as T;
 }
 
 /** The outside world `runPytest` touches, so its verdicts can be driven without the repo's map or a pytest binary. */
@@ -1661,12 +1940,14 @@ export interface PytestIo {
   /** Runs `rediacc_ci.pytest_impact --json` under the bound. */
   select: (
     args: string[],
-    leftS: number
+    leftS: number,
   ) => MaybePromise<SpawnOutcome & { stdout?: string; stderr?: string }>;
   /** The directory holding `map.json` and `facts.json`. */
   cacheDir: string;
   readJson: (file: string) => unknown;
-  command: (files: readonly string[]) => { cmd: string; args: string[] } | undefined;
+  command: (
+    files: readonly string[],
+  ) => { cmd: string; args: string[] } | undefined;
   run: BoundedRun;
   /** Reads the junit XML pytest wrote; undefined when none exists. */
   readText?: (file: string) => string | undefined;
@@ -1685,10 +1966,17 @@ export interface FloorOpts {
 /** The pytest outside world of one checkout: the selector, its cache and the command all read `root`. */
 export function pytestIoFor(root: string, opts: FloorOpts = {}): PytestIo {
   return {
-    select: (args, left) => spawnBounded('python3', args, root, left, { PYTHONPATH: '.ci' }),
-    cacheDir: path.join(root, '.ci', 'cache', 'pytest-impact'),
+    select: (args, left) =>
+      spawnBounded("python3", args, root, left, { PYTHONPATH: ".ci" }),
+    cacheDir: path.join(root, ".ci", "cache", "pytest-impact"),
     readJson: (file) => readJson<unknown>(file),
-    command: (files) => pytestCommand(files, root, fs.existsSync, opts.workers ?? pytestWorkers()),
+    command: (files) =>
+      pytestCommand(
+        files,
+        root,
+        fs.existsSync,
+        opts.workers ?? pytestWorkers(),
+      ),
     run: runBounded,
     queueFloor: opts.queueFloor,
   };
@@ -1699,18 +1987,23 @@ export async function runPytest(
   deadline: number,
   base?: string,
   ioIn?: PytestIo,
-  root: string = REPO_ROOT
-): Promise<Omit<Result, 'label' | 'ms'>> {
+  root: string = REPO_ROOT,
+): Promise<Omit<Result, "label" | "ms">> {
   const io = ioIn ?? pytestIoFor(root);
   // The selector runs first so the map and the per-module facts it caches describe this tree; its own verdict is the CI one and is only reported.
   const from = resolveBase(base, root);
-  const args = ['-m', 'rediacc_ci.pytest_impact', '--json', ...(from ? ['--base', from] : [])];
+  const args = [
+    "-m",
+    "rediacc_ci.pytest_impact",
+    "--json",
+    ...(from ? ["--base", from] : []),
+  ];
   const left = Math.floor((deadline - Date.now()) / 1000);
   if (left <= 0)
     return {
       rc: NOT_FINISHED_RC,
       notFinished: true,
-      note: 'not started: bound reached',
+      note: "not started: bound reached",
     };
   const started = Date.now();
   const sel = await io.select(args, left);
@@ -1719,25 +2012,35 @@ export async function runPytest(
     return {
       rc: NOT_FINISHED_RC,
       notFinished: true,
-      note: 'the pytest-impact map build passed the bound',
+      note: "the pytest-impact map build passed the bound",
     };
   if (verdict.rc !== 0)
-    return { rc: verdict.rc, note: verdict.why ?? 'selector failed', output: sel.stderr };
-  const ci = JSON.parse(sel.stdout ?? '') as {
+    return {
+      rc: verdict.rc,
+      note: verdict.why ?? "selector failed",
+      output: sel.stderr,
+    };
+  const ci = JSON.parse(sel.stdout ?? "") as {
     pytestScope: string;
     reason: string;
     selected: number;
   };
-  const ciNote = `CI selector: ${ci.pytestScope === 'full' ? `FULL (${ci.reason})` : `${ci.selected} file(s)`}`;
+  const ciNote = `CI selector: ${ci.pytestScope === "full" ? `FULL (${ci.reason})` : `${ci.selected} file(s)`}`;
   const cache = io.cacheDir;
   let tests: string[];
   let facts: Record<string, ModuleFacts>;
   try {
     tests = Object.keys(
-      (io.readJson(path.join(cache, 'map.json')) as { tests: Record<string, unknown> }).tests
+      (
+        io.readJson(path.join(cache, "map.json")) as {
+          tests: Record<string, unknown>;
+        }
+      ).tests,
     );
     facts = (
-      io.readJson(path.join(cache, 'facts.json')) as { entries: Record<string, ModuleFacts> }
+      io.readJson(path.join(cache, "facts.json")) as {
+        entries: Record<string, ModuleFacts>;
+      }
     ).entries;
   } catch (err) {
     return {
@@ -1748,13 +2051,13 @@ export async function runPytest(
   const queue = io.queueFloor === true;
   const cap = io.cap ?? (queue ? QUEUE_DEFER_THRESHOLD : PYTEST_CAP);
   const narrow = narrowPytest(changed, tests, facts, cap);
-  if (narrow.kind === 'none')
+  if (narrow.kind === "none")
     return {
       rc: 0,
       skipped: true,
       note: `no test imports or names the changed files; ${ciNote}`,
     };
-  if (narrow.kind === 'too-broad')
+  if (narrow.kind === "too-broad")
     return {
       rc: 1,
       note: `NOTHING SELECTED: ${narrow.file} reaches ${narrow.count} test file(s) but the bounded selection (cap ${cap}) holds none, so no pytest ran for it; name the unit's own acceptance test`,
@@ -1763,23 +2066,27 @@ export async function runPytest(
   if (!command)
     return {
       rc: 1,
-      note: 'no repo pytest at .ci/cache/toolchain/uv-tools/bin/pytest; run `bash .ci/bootstrap.sh`',
+      note: "no repo pytest at .ci/cache/toolchain/uv-tools/bin/pytest; run `bash .ci/bootstrap.sh`",
     };
-  const picked = narrow.files.map((f) => `  pytest ${f} (${narrow.why[f]})\n`).join('');
-  const junitDir = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-pytest-'));
-  const junit = path.join(junitDir, 'junit.xml');
+  const picked = narrow.files
+    .map((f) => `  pytest ${f} (${narrow.why[f]})\n`)
+    .join("");
+  const junitDir = fs.mkdtempSync(path.join(os.tmpdir(), "verify-pytest-"));
+  const junit = path.join(junitDir, "junit.xml");
   let r: Awaited<ReturnType<BoundedRun>>;
   let ran: string[] | undefined;
   try {
     r = await io.run(
       command.cmd,
-      [...command.args, '-o', 'junit_family=xunit1', `--junitxml=${junit}`],
+      [...command.args, "-o", "junit_family=xunit1", `--junitxml=${junit}`],
       root,
       deadline,
-      { PYTHONPATH: '.ci' }
+      { PYTHONPATH: ".ci" },
     );
     const readText =
-      io.readText ?? ((f: string) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : undefined));
+      io.readText ??
+      ((f: string) =>
+        fs.existsSync(f) ? fs.readFileSync(f, "utf8") : undefined);
     const xml = readText(junit);
     if (xml !== undefined) ran = pytestRanFiles(xml);
   } finally {
@@ -1788,7 +2095,7 @@ export async function runPytest(
   const leftOver = narrow.left ?? [];
   if (queue) {
     // The queue's floor: what the selection left, and under a FULL verdict every other test file, is the batch gate's (`npm run ci:quick` runs FULL).
-    const full = ci.pytestScope === 'full';
+    const full = ci.pytestScope === "full";
     const taken = new Set(narrow.files);
     const deferred = full
       ? tests.filter((t) => !taken.has(t)).sort((a, b) => a.localeCompare(b))
@@ -1800,8 +2107,8 @@ export async function runPytest(
       ran,
       deferred,
       ciFull: full,
-      output: `${picked}${r.output ?? ''}`,
-      note: `${narrow.files.length} file(s), ${narrow.level}${deferred.length ? `; DEFERRED ${deferred.length} test file(s) to the batch gate${full ? ' (CI selector FULL)' : ` past ${cap}`}` : ''}; ${ciNote}`,
+      output: `${picked}${r.output ?? ""}`,
+      note: `${narrow.files.length} file(s), ${narrow.level}${deferred.length ? `; DEFERRED ${deferred.length} test file(s) to the batch gate${full ? " (CI selector FULL)" : ` past ${cap}`}` : ""}; ${ciNote}`,
     };
   }
   return {
@@ -1811,8 +2118,8 @@ export async function runPytest(
     bounded: leftOver.length,
     required: narrow.files,
     ran,
-    output: `${picked}${r.output ?? ''}`,
-    note: `${narrow.files.length} file(s), ${narrow.level}${narrow.skipped ? `; SKIPPED ${narrow.skipped} test file(s) past the cap ${cap}` : ''}${leftOver.length ? `; ${leftOver.length} test file(s) left to the landing floor` : ''}; ${ciNote}`,
+    output: `${picked}${r.output ?? ""}`,
+    note: `${narrow.files.length} file(s), ${narrow.level}${narrow.skipped ? `; SKIPPED ${narrow.skipped} test file(s) past the cap ${cap}` : ""}${leftOver.length ? `; ${leftOver.length} test file(s) left to the landing floor` : ""}; ${ciNote}`,
   };
 }
 
@@ -1822,19 +2129,22 @@ export async function runPytest(
 export function ruffBin(
   root: string = REPO_ROOT,
   env: NodeJS.ProcessEnv = process.env,
-  executable: (p: string) => boolean = isExecutable
+  executable: (p: string) => boolean = isExecutable,
 ): string | undefined {
   if (env.RUFF_BIN) return executable(env.RUFF_BIN) ? env.RUFF_BIN : undefined;
-  const rel = path.join('.ci', 'cache', 'toolchain', 'uv-tools', 'bin', 'ruff');
+  const rel = path.join(".ci", "cache", "toolchain", "uv-tools", "bin", "ruff");
   const candidates = [path.join(root, rel)];
   try {
-    const common = path.resolve(root, gitIn(root, ['rev-parse', '--git-common-dir']).trim());
+    const common = path.resolve(
+      root,
+      gitIn(root, ["rev-parse", "--git-common-dir"]).trim(),
+    );
     candidates.push(path.join(path.dirname(common), rel));
   } catch {
     // not a git tree: the root's own install is the only candidate
   }
-  for (const dir of (env.PATH ?? '').split(path.delimiter))
-    if (dir) candidates.push(path.join(dir, 'ruff'));
+  for (const dir of (env.PATH ?? "").split(path.delimiter))
+    if (dir) candidates.push(path.join(dir, "ruff"));
   return candidates.find(executable);
 }
 
@@ -1855,24 +2165,29 @@ export async function runRuff(
   deadline: number,
   root: string = REPO_ROOT,
   ruff: string | null = ruffBin(root) ?? null,
-  run: BoundedRun = runBounded
-): Promise<Omit<Result, 'label' | 'ms'>> {
+  run: BoundedRun = runBounded,
+): Promise<Omit<Result, "label" | "ms">> {
   if (!ruff)
     return {
       rc: 1,
-      note: 'no ruff (RUFF_BIN, .ci/cache/toolchain/uv-tools/bin/ruff, PATH); run `bash .ci/bootstrap.sh`',
+      note: "no ruff (RUFF_BIN, .ci/cache/toolchain/uv-tools/bin/ruff, PATH); run `bash .ci/bootstrap.sh`",
     };
-  const common = ['--no-cache', '--color', 'never', '--', ...files];
+  const common = ["--no-cache", "--color", "never", "--", ...files];
   const [check, fmt] = await Promise.all([
-    run(ruff, ['check', '--output-format', 'concise', ...common], root, deadline),
-    run(ruff, ['format', '--check', ...common], root, deadline),
+    run(
+      ruff,
+      ["check", "--output-format", "concise", ...common],
+      root,
+      deadline,
+    ),
+    run(ruff, ["format", "--check", ...common], root, deadline),
   ]);
-  const output = `${check.output ?? ''}${fmt.output ?? ''}`;
+  const output = `${check.output ?? ""}${fmt.output ?? ""}`;
   if (check.timedOut || fmt.timedOut)
     return {
       rc: NOT_FINISHED_RC,
       notFinished: true,
-      note: `${check.timedOut ? 'ruff check' : 'ruff format --check'} passed the bound`,
+      note: `${check.timedOut ? "ruff check" : "ruff format --check"} passed the bound`,
       output,
     };
   const bad = [
@@ -1882,7 +2197,7 @@ export async function runRuff(
   return {
     rc: check.rc !== 0 ? check.rc : fmt.rc,
     note: bad.length
-      ? `${bad.join(', ')}; fix with \`${ruff} check --fix\` and \`${ruff} format\` on the files named`
+      ? `${bad.join(", ")}; fix with \`${ruff} check --fix\` and \`${ruff} format\` on the files named`
       : `${files.length} file(s) clean`,
     output,
   };
@@ -1894,31 +2209,40 @@ async function execute(
   changed: readonly string[],
   deadline: number,
   base?: string,
-  opts: FloorOpts = {}
-): Promise<Omit<Result, 'label' | 'ms'>> {
+  opts: FloorOpts = {},
+): Promise<Omit<Result, "label" | "ms">> {
   if (Date.now() >= deadline)
     return {
       rc: NOT_FINISHED_RC,
       notFinished: true,
-      note: 'not started: bound reached',
+      note: "not started: bound reached",
     };
-  if (step.kind === 'pytest')
+  if (step.kind === "pytest")
     return runPytest(changed, deadline, base, pytestIoFor(root, opts), root);
-  if (step.kind === 'script') return runHookScripts(step.scripts, deadline, root);
-  if (step.kind === 'tsx') return runTsxTests(step.tests, deadline, undefined, root);
-  if (step.kind === 'ruff') return runRuff(step.files, deadline, root);
+  if (step.kind === "script")
+    return runHookScripts(step.scripts, deadline, root);
+  if (step.kind === "tsx")
+    return runTsxTests(step.tests, deadline, undefined, root);
+  if (step.kind === "ruff") return runRuff(step.files, deadline, root);
   let r: Bounded;
-  if (step.kind === 'go') r = await runGoStep(step, root, deadline);
-  else if (step.kind === 'gate') r = await runBounded('bash', ['-c', step.run], root, deadline);
-  else if (step.kind === 'vitest') {
+  if (step.kind === "go") r = await runGoStep(step, root, deadline);
+  else if (step.kind === "gate")
+    r = await runBounded("bash", ["-c", step.run], root, deadline);
+  else if (step.kind === "vitest") {
     const cwd = path.join(root, step.cwd);
     const { required, args } = vitestPlan(step.args);
-    if (required.length === 0) r = await runBounded('npx', step.args, cwd, deadline);
+    if (required.length === 0)
+      r = await runBounded("npx", step.args, cwd, deadline);
     else {
-      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-vitest-'));
-      const report = path.join(dir, 'report.json');
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), "verify-vitest-"));
+      const report = path.join(dir, "report.json");
       try {
-        r = await runBounded('npx', [...args, `--outputFile.json=${report}`], cwd, deadline);
+        r = await runBounded(
+          "npx",
+          [...args, `--outputFile.json=${report}`],
+          cwd,
+          deadline,
+        );
         return {
           rc: r.rc,
           notFinished: r.timedOut,
@@ -1930,29 +2254,37 @@ async function execute(
         fs.rmSync(dir, { recursive: true, force: true });
       }
     }
-  } else if (step.kind === 'style')
+  } else if (step.kind === "style")
     r = await runBounded(
-      'npx',
+      "npx",
       [
-        'biome',
-        'check',
-        '--linter-enabled=false',
-        '--only=source/organizeImports',
-        '--no-errors-on-unmatched',
+        "biome",
+        "check",
+        "--linter-enabled=false",
+        "--only=source/organizeImports",
+        "--no-errors-on-unmatched",
         ...step.files,
       ],
       root,
-      deadline
+      deadline,
     );
   else {
     const cacheDir = cacheDirFor(root);
     fs.mkdirSync(cacheDir, { recursive: true });
     const info = cacheFile(step.config, cacheDir);
     r = await runBounded(
-      'npx',
-      ['tsc', '--noEmit', '--incremental', '--tsBuildInfoFile', info, '-p', step.config],
+      "npx",
+      [
+        "tsc",
+        "--noEmit",
+        "--incremental",
+        "--tsBuildInfoFile",
+        info,
+        "-p",
+        step.config,
+      ],
       root,
-      deadline
+      deadline,
     );
   }
   return { rc: r.rc, notFinished: r.timedOut, output: r.output };
@@ -1972,10 +2304,15 @@ export function laneOf(step: Step): string {
 export async function runLanes<R extends object>(
   steps: readonly Step[],
   exec: (step: Step, stepsAfter: number) => Promise<R>,
-  onDone: (step: Step, r: R & { startMs: number; endMs: number }) => void = () => {}
+  onDone: (
+    step: Step,
+    r: R & { startMs: number; endMs: number },
+  ) => void = () => {},
 ): Promise<(R & { startMs: number; endMs: number })[]> {
   const t0 = Date.now();
-  const out: (R & { startMs: number; endMs: number })[] = new Array(steps.length);
+  const out: (R & { startMs: number; endMs: number })[] = new Array(
+    steps.length,
+  );
   const lanes = new Map<string, number[]>();
   steps.forEach((s, i) => {
     lanes.set(laneOf(s), [...(lanes.get(laneOf(s)) ?? []), i]);
@@ -1988,7 +2325,7 @@ export async function runLanes<R extends object>(
         out[i] = { ...r, startMs, endMs: Date.now() - t0 };
         onDone(steps[i], out[i]);
       }
-    })
+    }),
   );
   return out;
 }
@@ -1996,7 +2333,10 @@ export async function runLanes<R extends object>(
 /**
  * The directory the one-run-per-tree locks live in: the user's own runtime dir (`XDG_RUNTIME_DIR`, when absolute), else the user's cache dir (`XDG_CACHE_HOME`, else `~/.cache`). It never follows `TMPDIR`, so two runs of one tree launched with different `TMPDIR` values still meet at one lock (review c048d222.2), and it is never the shared temp dir, where another local user could pre-create a lock (review c048d222.1).
  */
-export function lockDir(env: NodeJS.ProcessEnv = process.env, home: string = os.homedir()): string {
+export function lockDir(
+  env: NodeJS.ProcessEnv = process.env,
+  home: string = os.homedir(),
+): string {
   const run = env.XDG_RUNTIME_DIR;
   const cache = env.XDG_CACHE_HOME;
   const base =
@@ -2004,8 +2344,8 @@ export function lockDir(env: NodeJS.ProcessEnv = process.env, home: string = os.
       ? run
       : cache && path.isAbsolute(cache)
         ? cache
-        : path.join(home, '.cache');
-  return path.join(base, 'rediacc', 'verify-changed');
+        : path.join(home, ".cache");
+  return path.join(base, "rediacc", "verify-changed");
 }
 
 /**
@@ -2016,19 +2356,23 @@ export function secureLockDir(dir: string): void {
   try {
     fs.mkdirSync(dir, { mode: 0o700 });
   } catch (err) {
-    if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err;
+    if ((err as NodeJS.ErrnoException).code !== "EEXIST") throw err;
   }
   const st = fs.lstatSync(dir);
   const uid = process.getuid?.();
-  if (!st.isDirectory() || (uid !== undefined && st.uid !== uid) || (st.mode & 0o077) !== 0)
+  if (
+    !st.isDirectory() ||
+    (uid !== undefined && st.uid !== uid) ||
+    (st.mode & 0o077) !== 0
+  )
     throw new Error(
-      `verify: the lock dir ${dir} must be a real directory owned by this user with mode 0700 (it is ${st.isDirectory() ? 'a directory' : 'not a directory'}, uid ${st.uid}, mode ${(st.mode & 0o777).toString(8)}); remove it or fix its owner and mode`
+      `verify: the lock dir ${dir} must be a real directory owned by this user with mode 0700 (it is ${st.isDirectory() ? "a directory" : "not a directory"}, uid ${st.uid}, mode ${(st.mode & 0o777).toString(8)}); remove it or fix its owner and mode`,
     );
 }
 
 /** The one-run-per-tree lock's path: in the per-user lock dir (`lockDir`), never the tree, keyed by the tree's absolute git dir so each checkout and lease has its own. */
 export function lockFile(gitDir: string, dir: string = lockDir()): string {
-  const key = createHash('sha256').update(gitDir).digest('hex').slice(0, 16);
+  const key = createHash("sha256").update(gitDir).digest("hex").slice(0, 16);
   return path.join(dir, `${key}.lock`);
 }
 
@@ -2039,22 +2383,23 @@ export function lockFile(gitDir: string, dir: string = lockDir()): string {
 export function takeLock(
   gitDir: string,
   pid: number,
-  alive: (pid: number) => boolean = pidAlive
+  alive: (pid: number) => boolean = pidAlive,
 ): true | number {
   secureLockDir(lockDir());
   const file = lockFile(gitDir);
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      fs.writeFileSync(file, `${pid}\n`, { flag: 'wx', mode: 0o600 });
+      fs.writeFileSync(file, `${pid}\n`, { flag: "wx", mode: 0o600 });
       return true;
     } catch (err) {
-      if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err;
-      const holder = Number.parseInt(fs.readFileSync(file, 'utf8'), 10);
-      if (Number.isFinite(holder) && holder !== pid && alive(holder)) return holder;
+      if ((err as NodeJS.ErrnoException).code !== "EEXIST") throw err;
+      const holder = Number.parseInt(fs.readFileSync(file, "utf8"), 10);
+      if (Number.isFinite(holder) && holder !== pid && alive(holder))
+        return holder;
       fs.rmSync(file, { force: true });
     }
   }
-  return Number.parseInt(fs.readFileSync(file, 'utf8'), 10);
+  return Number.parseInt(fs.readFileSync(file, "utf8"), 10);
 }
 
 /** Drop the lock of the tree at GITDIR. */
@@ -2067,7 +2412,7 @@ function pidAlive(pid: number): boolean {
     process.kill(pid, 0);
     return true;
   } catch (err) {
-    return (err as NodeJS.ErrnoException).code === 'EPERM';
+    return (err as NodeJS.ErrnoException).code === "EPERM";
   }
 }
 
@@ -2078,24 +2423,32 @@ async function listUnmapped(
   exists: (p: string) => boolean,
   lockPath: string,
   verbose: boolean,
-  root: string
+  root: string,
 ): Promise<number> {
   const io = pytestIoFor(root);
-  const sel = await io.select(['-m', 'rediacc_ci.pytest_impact', '--json'], DEFAULT_TIMEOUT_S);
+  const sel = await io.select(
+    ["-m", "rediacc_ci.pytest_impact", "--json"],
+    DEFAULT_TIMEOUT_S,
+  );
   if (sel.status !== 0) {
-    process.stderr.write(sel.stderr ?? '');
-    process.stderr.write('verify: the pytest-impact selector failed; no listing\n');
+    process.stderr.write(sel.stderr ?? "");
+    process.stderr.write(
+      "verify: the pytest-impact selector failed; no listing\n",
+    );
     return 1;
   }
   const cache = io.cacheDir;
   const tests = Object.keys(
-    readJson<{ tests: Record<string, unknown> }>(path.join(cache, 'map.json')).tests
+    readJson<{ tests: Record<string, unknown> }>(path.join(cache, "map.json"))
+      .tests,
   );
   const facts = readJson<{ entries: Record<string, ModuleFacts> }>(
-    path.join(cache, 'facts.json')
+    path.join(cache, "facts.json"),
   ).entries;
   const gitlinks = new Set(gitlinkPaths(root));
-  const tracked = lines(gitIn(root, ['ls-files'])).filter((f) => !gitlinks.has(f) && exists(f));
+  const tracked = lines(gitIn(root, ["ls-files"])).filter(
+    (f) => !gitlinks.has(f) && exists(f),
+  );
   const left = unmappedFiles(
     tracked,
     exists,
@@ -2103,43 +2456,46 @@ async function listUnmapped(
     floorGateReaders(lockPath, root),
     pytestReach(tests, facts),
     hookScriptsIn(root),
-    tsxTestsIn(root)
+    tsxTestsIn(root),
   );
   process.stdout.write(unmappedReport(left, tracked.length, verbose));
   return 0;
 }
 
-export async function main(argv: string[], root: string = REPO_ROOT): Promise<number> {
-  if (!argv.includes('--changed') && !argv.includes('--list-unmapped')) {
+export async function main(
+  argv: string[],
+  root: string = REPO_ROOT,
+): Promise<number> {
+  if (!argv.includes("--changed") && !argv.includes("--list-unmapped")) {
     process.stderr.write(
-      'usage: npx tsx scripts/ci-runner/verify-changed.ts --changed [--base <ref>] [--timeout <s>] [--queue-floor [--pytest-workers <n>]] [--dry-run] | --list-unmapped [--verbose]\n'
+      "usage: npx tsx scripts/ci-runner/verify-changed.ts --changed [--base <ref>] [--timeout <s>] [--queue-floor [--pytest-workers <n>]] [--dry-run] | --list-unmapped [--verbose]\n",
     );
     return 2;
   }
-  const bi = argv.indexOf('--base');
+  const bi = argv.indexOf("--base");
   const base = bi >= 0 ? argv[bi + 1] : undefined;
   if (bi >= 0 && !base) {
-    process.stderr.write('--base needs a ref\n');
+    process.stderr.write("--base needs a ref\n");
     return 2;
   }
-  const ti = argv.indexOf('--timeout');
+  const ti = argv.indexOf("--timeout");
   const boundS = ti >= 0 ? Number(argv[ti + 1]) : DEFAULT_TIMEOUT_S;
   if (!Number.isInteger(boundS) || boundS <= 0) {
-    process.stderr.write('--timeout needs a whole number of seconds above 0\n');
+    process.stderr.write("--timeout needs a whole number of seconds above 0\n");
     return 2;
   }
-  const queueFloor = argv.includes('--queue-floor');
-  const wi = argv.indexOf('--pytest-workers');
+  const queueFloor = argv.includes("--queue-floor");
+  const wi = argv.indexOf("--pytest-workers");
   const workers = wi >= 0 ? Number(argv[wi + 1]) : undefined;
   if (workers !== undefined && (!Number.isInteger(workers) || workers <= 0)) {
-    process.stderr.write('--pytest-workers needs a whole number above 0\n');
+    process.stderr.write("--pytest-workers needs a whole number above 0\n");
     return 2;
   }
   const opts: FloorOpts = { queueFloor, workers };
-  const lockPath = path.join(root, 'scripts/ci-runner/gates.lock.json');
+  const lockPath = path.join(root, "scripts/ci-runner/gates.lock.json");
   const existsRel = (p: string): boolean => fs.existsSync(path.join(root, p));
-  if (argv.includes('--list-unmapped'))
-    return listUnmapped(existsRel, lockPath, argv.includes('--verbose'), root);
+  if (argv.includes("--list-unmapped"))
+    return listUnmapped(existsRel, lockPath, argv.includes("--verbose"), root);
   const changed = changedFiles(base, root);
   const steps = planSteps(
     changed,
@@ -2149,11 +2505,15 @@ export async function main(argv: string[], root: string = REPO_ROOT): Promise<nu
     // The hook scripts a step lists are the ones the root holds, and they run there (review ca73a422.1).
     hookScriptsIn(root),
     floorReadersFor(lockPath, changed, root),
-    tsxTestsIn(root)
+    tsxTestsIn(root),
   );
   if (root !== REPO_ROOT)
-    process.stdout.write(`verify: root ${root} (set by ${ROOT_ENV}), not this checkout\n`);
-  process.stdout.write(`verify: ${changed.length} changed file(s), ${steps.length} step(s)\n`);
+    process.stdout.write(
+      `verify: root ${root} (set by ${ROOT_ENV}), not this checkout\n`,
+    );
+  process.stdout.write(
+    `verify: ${changed.length} changed file(s), ${steps.length} step(s)\n`,
+  );
   for (const f of changed) process.stdout.write(`  changed ${f}\n`);
   const docOnly = docOnlyReason(changed, steps);
   if (steps.length === 0 && docOnly) {
@@ -2165,16 +2525,16 @@ export async function main(argv: string[], root: string = REPO_ROOT): Promise<nu
     process.stderr.write(`${vacuousLine(changed)}\n`);
     return 1;
   }
-  if (argv.includes('--dry-run')) {
+  if (argv.includes("--dry-run")) {
     for (const s of steps) process.stdout.write(`  plan ${s.label}\n`);
     return 0;
   }
-  const gitDir = gitIn(root, ['rev-parse', '--absolute-git-dir']).trim();
+  const gitDir = gitIn(root, ["rev-parse", "--absolute-git-dir"]).trim();
   const lock = lockFile(gitDir);
   const held = takeLock(gitDir, process.pid);
   if (held !== true) {
     process.stderr.write(
-      `verify: REFUSED: another verify-changed (pid ${held}) is running in this tree; wait for it, never start a second copy (${lock})\n`
+      `verify: REFUSED: another verify-changed (pid ${held}) is running in this tree; wait for it, never start a second copy (${lock})\n`,
     );
     return 1;
   }
@@ -2187,29 +2547,38 @@ export async function main(argv: string[], root: string = REPO_ROOT): Promise<nu
       clearFloorReceipt(gitDir);
     }
     const lanes = new Set(steps.map(laneOf)).size;
-    process.stdout.write(`verify: ${steps.length} step(s) in ${lanes} lane(s), side by side\n`);
+    process.stdout.write(
+      `verify: ${steps.length} step(s) in ${lanes} lane(s), side by side\n`,
+    );
     const ran = await runLanes(
       steps,
       (step, after) =>
-        execute(step, root, changed, stepDeadline(Date.now(), deadline, after), base, opts),
+        execute(
+          step,
+          root,
+          changed,
+          stepDeadline(Date.now(), deadline, after),
+          base,
+          opts,
+        ),
       (step, r) => {
         if (queueFloor && r.rc === 0 && !r.notFinished && r.deferred?.length) {
           const file = writeDeferral(gitDir, {
             lease: path.basename(gitDir),
-            sha: gitIn(root, ['rev-parse', 'HEAD']).trim(),
+            sha: gitIn(root, ["rev-parse", "HEAD"]).trim(),
             files: r.deferred,
             ciFull: r.ciFull === true,
             at: new Date().toISOString(),
           });
           process.stdout.write(
-            `verify: ${r.deferred.length} test file(s) deferred to the batch gate, recorded in ${file}\n`
+            `verify: ${r.deferred.length} test file(s) deferred to the batch gate, recorded in ${file}\n`,
           );
         }
-        const out = r.output ?? '';
+        const out = r.output ?? "";
         process.stdout.write(
-          `--- ${step.label.slice(0, 160)} (+${(r.startMs / 1000).toFixed(1)}s..+${(r.endMs / 1000).toFixed(1)}s rc=${r.rc})\n${out}${out && !out.endsWith('\n') ? '\n' : ''}`
+          `--- ${step.label.slice(0, 160)} (+${(r.startMs / 1000).toFixed(1)}s..+${(r.endMs / 1000).toFixed(1)}s rc=${r.rc})\n${out}${out && !out.endsWith("\n") ? "\n" : ""}`,
         );
-      }
+      },
     );
     const results: Result[] = ran.map((r, i) => ({
       ...r,
@@ -2223,10 +2592,12 @@ export async function main(argv: string[], root: string = REPO_ROOT): Promise<nu
       const receipt = receiptToWrite(judged, floorReceipt(root, base));
       if (receipt)
         process.stdout.write(
-          `verify: floor receipt for tree ${receipt.tree.slice(0, 12)} over base ${receipt.base.slice(0, 12)} written to ${writeFloorReceipt(gitDir, receipt)}\n`
+          `verify: floor receipt for tree ${receipt.tree.slice(0, 12)} over base ${receipt.base.slice(0, 12)} written to ${writeFloorReceipt(gitDir, receipt)}\n`,
         );
       else
-        process.stdout.write('verify: no floor receipt (main checkout or uncommitted changes)\n');
+        process.stdout.write(
+          "verify: no floor receipt (main checkout or uncommitted changes)\n",
+        );
     }
     return sum.rc;
   } finally {
@@ -2240,5 +2611,5 @@ if (isEntryPoint(import.meta.filename))
     (err: unknown) => {
       process.stderr.write(`verify: ${(err as Error).stack ?? String(err)}\n`);
       process.exit(1);
-    }
+    },
   );
