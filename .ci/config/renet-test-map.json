@@ -80,26 +80,56 @@
       "dependents": []
     },
     {
+      "glob": "pkg/apply/kube/**",
+      "packages": [
+        "pkg/apply/kube"
+      ],
+      "dependents": []
+    },
+    {
+      "glob": "pkg/approval/**",
+      "packages": [
+        "pkg/approval"
+      ],
+      "dependents": [
+        "cmd/renet"
+      ]
+    },
+    {
       "glob": "pkg/atomicjson/**",
       "packages": [
         "pkg/atomicjson"
       ],
       "dependents": [
         "cmd/renet",
+        "pkg/approval",
         "pkg/backuphook",
         "pkg/backupstate",
         "pkg/certexport",
         "pkg/chunkstore",
         "pkg/functions",
+        "pkg/hub",
+        "pkg/kube/csidriver",
+        "pkg/kube/distro",
+        "pkg/kubecsi",
+        "pkg/kubevolume",
         "pkg/list",
         "pkg/netaudit",
         "pkg/netaudit/collector",
         "pkg/netaudit/ship",
         "pkg/netaudit/spool",
         "pkg/netaudit/trigger",
+        "pkg/orchestration",
+        "pkg/orgpolicy",
+        "pkg/prune",
+        "pkg/recipe",
+        "pkg/repomerge",
+        "pkg/reporuntime",
+        "pkg/repository",
         "pkg/restorepath",
         "pkg/schedule",
-        "pkg/sshca"
+        "pkg/sshca",
+        "pkg/trim"
       ]
     },
     {
@@ -160,12 +190,21 @@
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
         "pkg/router",
         "pkg/trim"
       ]
+    },
+    {
+      "glob": "pkg/changeresult/**",
+      "packages": [
+        "pkg/changeresult"
+      ],
+      "dependents": []
     },
     {
       "glob": "pkg/chunkstore/**",
@@ -178,14 +217,19 @@
         "pkg/backuphook",
         "pkg/credentials",
         "pkg/functions",
+        "pkg/hub",
         "pkg/kube/csidriver",
         "pkg/kube/distro",
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
         "pkg/orchestration",
+        "pkg/prune",
+        "pkg/recipe",
         "pkg/repodiff",
+        "pkg/repomerge",
         "pkg/reporuntime",
+        "pkg/repository",
         "pkg/restorepath",
         "pkg/trim"
       ]
@@ -219,6 +263,8 @@
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -304,6 +350,7 @@
         "pkg/netaudit/trigger",
         "pkg/nodeteardown",
         "pkg/orchestration",
+        "pkg/orgpolicy",
         "pkg/output",
         "pkg/proxy",
         "pkg/proxy/routeswitch",
@@ -311,7 +358,9 @@
         "pkg/ps",
         "pkg/ramvolume",
         "pkg/rbd",
+        "pkg/recipe",
         "pkg/repodiff",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -353,14 +402,19 @@
         "pkg/backuphook",
         "pkg/chunkstore",
         "pkg/functions",
+        "pkg/hub",
         "pkg/kube/csidriver",
         "pkg/kube/distro",
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
         "pkg/orchestration",
+        "pkg/prune",
+        "pkg/recipe",
         "pkg/repodiff",
+        "pkg/repomerge",
         "pkg/reporuntime",
+        "pkg/repository",
         "pkg/restorepath",
         "pkg/trim"
       ]
@@ -392,6 +446,8 @@
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -421,6 +477,8 @@
         "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/prune",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -434,10 +492,24 @@
       ],
       "dependents": [
         "cmd/renet",
+        "pkg/backuphook",
         "pkg/chunkstore",
         "pkg/functions",
+        "pkg/hub",
+        "pkg/kube/csidriver",
+        "pkg/kube/distro",
+        "pkg/kubecsi",
+        "pkg/kubevolume",
+        "pkg/list",
+        "pkg/orchestration",
+        "pkg/prune",
+        "pkg/recipe",
         "pkg/repodiff",
-        "pkg/restorepath"
+        "pkg/repomerge",
+        "pkg/reporuntime",
+        "pkg/repository",
+        "pkg/restorepath",
+        "pkg/trim"
       ]
     },
     {
@@ -546,7 +618,9 @@
         "pkg/proxy",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
         "pkg/repolimits",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -583,6 +657,8 @@
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -622,7 +698,9 @@
         "pkg/proxy",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
         "pkg/repolimits",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -677,6 +755,8 @@
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -711,6 +791,8 @@
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -750,11 +832,25 @@
       ],
       "dependents": [
         "cmd/renet",
+        "pkg/backuphook",
         "pkg/chunkstore",
         "pkg/delta",
         "pkg/functions",
+        "pkg/hub",
+        "pkg/kube/csidriver",
+        "pkg/kube/distro",
+        "pkg/kubecsi",
+        "pkg/kubevolume",
+        "pkg/list",
+        "pkg/orchestration",
+        "pkg/prune",
+        "pkg/recipe",
         "pkg/repodiff",
-        "pkg/restorepath"
+        "pkg/repomerge",
+        "pkg/reporuntime",
+        "pkg/repository",
+        "pkg/restorepath",
+        "pkg/trim"
       ]
     },
     {
@@ -786,7 +882,9 @@
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
         "pkg/repodiff",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -839,6 +937,8 @@
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -873,6 +973,8 @@
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -909,6 +1011,8 @@
         "pkg/proxy",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -935,11 +1039,14 @@
         "cmd/detectwasm",
         "cmd/modelsign",
         "cmd/renet",
+        "pkg/apply/kube",
+        "pkg/approval",
         "pkg/atomicjson",
         "pkg/backuphook",
         "pkg/backupstate",
         "pkg/bwrate",
         "pkg/certexport",
+        "pkg/changeresult",
         "pkg/chunkstore",
         "pkg/chunkstore/toccrypt",
         "pkg/coldbackup",
@@ -953,17 +1060,22 @@
         "pkg/detect/errtext",
         "pkg/dns",
         "pkg/dockergrant",
+        "pkg/dockerpolicy",
         "pkg/dockerproxy",
         "pkg/dockerstore",
         "pkg/ebpf",
         "pkg/egress",
+        "pkg/embed",
+        "pkg/fiemap",
         "pkg/filesystem",
         "pkg/functions",
         "pkg/functions/commands",
         "pkg/functions/compatibility",
         "pkg/functions/progress",
         "pkg/functions/provider",
+        "pkg/functions/vault",
         "pkg/gpu",
+        "pkg/health",
         "pkg/hostmetrics",
         "pkg/hub",
         "pkg/infra/bridgesvc",
@@ -976,12 +1088,15 @@
         "pkg/infra/renetsource",
         "pkg/infra/sshexec",
         "pkg/infra/vm",
+        "pkg/infra/vm/cloudinit",
         "pkg/infra/vm/hyperv",
+        "pkg/infra/vm/imagedl",
         "pkg/infra/vm/kvm",
         "pkg/infra/vm/qemu",
         "pkg/infra/vm/terraform",
         "pkg/infra/vm/windows",
         "pkg/infra/worker",
+        "pkg/inventory",
         "pkg/jobs",
         "pkg/kernel",
         "pkg/kube",
@@ -993,6 +1108,7 @@
         "pkg/license",
         "pkg/list",
         "pkg/locking",
+        "pkg/loop",
         "pkg/luks",
         "pkg/netaudit",
         "pkg/netaudit/collector",
@@ -1002,31 +1118,39 @@
         "pkg/netaudit/trigger",
         "pkg/nodeteardown",
         "pkg/orchestration",
+        "pkg/orgpolicy",
         "pkg/output",
+        "pkg/procwalk",
         "pkg/proxy",
         "pkg/proxy/routeswitch",
         "pkg/prune",
         "pkg/ps",
         "pkg/ramvolume",
         "pkg/rbd",
+        "pkg/recipe",
         "pkg/rediaccfile",
+        "pkg/rehearse/kube",
         "pkg/repodiff",
         "pkg/repolimits",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
         "pkg/router",
         "pkg/sandbox",
         "pkg/schedule",
+        "pkg/snapshot",
         "pkg/ssh",
         "pkg/sshca",
         "pkg/storage",
         "pkg/subscription",
+        "pkg/systemctl",
         "pkg/thinpool",
         "pkg/toolexec",
         "pkg/toolexec/ceph",
         "pkg/toolexec/devicemapper",
-        "pkg/trim"
+        "pkg/trim",
+        "pkg/vaultcrypto"
       ]
     },
     {
@@ -1112,6 +1236,15 @@
       ]
     },
     {
+      "glob": "pkg/inventory/**",
+      "packages": [
+        "pkg/inventory"
+      ],
+      "dependents": [
+        "cmd/renet"
+      ]
+    },
+    {
       "glob": "pkg/jobs/**",
       "packages": [
         "pkg/jobs"
@@ -1128,11 +1261,25 @@
       ],
       "dependents": [
         "cmd/renet",
+        "pkg/backuphook",
         "pkg/chunkstore",
         "pkg/delta",
         "pkg/functions",
+        "pkg/hub",
+        "pkg/kube/csidriver",
+        "pkg/kube/distro",
+        "pkg/kubecsi",
+        "pkg/kubevolume",
+        "pkg/list",
+        "pkg/orchestration",
+        "pkg/prune",
+        "pkg/recipe",
         "pkg/repodiff",
-        "pkg/restorepath"
+        "pkg/repomerge",
+        "pkg/reporuntime",
+        "pkg/repository",
+        "pkg/restorepath",
+        "pkg/trim"
       ]
     },
     {
@@ -1182,9 +1329,12 @@
       "glob": "pkg/license/**",
       "packages": [
         "pkg/license",
-        "pkg/license/keys"
+        "pkg/license/keys",
+        "pkg/license/pqsig"
       ],
       "dependents": [
+        "cmd/detectwasm",
+        "cmd/modelsign",
         "cmd/renet",
         "pkg/backuphook",
         "pkg/certexport",
@@ -1199,18 +1349,23 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/models",
         "pkg/netaudit",
         "pkg/netaudit/collector",
         "pkg/netaudit/ship",
         "pkg/netaudit/spool",
         "pkg/netaudit/trigger",
         "pkg/orchestration",
+        "pkg/orgpolicy",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
         "pkg/router",
+        "pkg/subscription",
         "pkg/trim"
       ]
     },
@@ -1251,8 +1406,11 @@
         "pkg/netaudit/spool",
         "pkg/netaudit/trigger",
         "pkg/orchestration",
+        "pkg/orgpolicy",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -1306,7 +1464,9 @@
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
         "pkg/repodiff",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -1337,6 +1497,7 @@
         "cmd/detectwasm",
         "cmd/modelsign",
         "cmd/renet",
+        "pkg/license/pqsig",
         "pkg/models",
         "pkg/netaudit/collector"
       ]
@@ -1423,6 +1584,8 @@
         "pkg/orchestration",
         "pkg/prune",
         "pkg/rbd",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -1446,6 +1609,13 @@
       ]
     },
     {
+      "glob": "pkg/orgpolicy/**",
+      "packages": [
+        "pkg/orgpolicy"
+      ],
+      "dependents": []
+    },
+    {
       "glob": "pkg/output/**",
       "packages": [
         "pkg/output"
@@ -1456,14 +1626,23 @@
         "pkg/compose",
         "pkg/convergeguard",
         "pkg/functions",
+        "pkg/jobs",
         "pkg/kube",
         "pkg/kube/csidriver",
         "pkg/kube/distro",
         "pkg/kubecsi",
         "pkg/kubevolume",
+        "pkg/list",
         "pkg/orchestration",
         "pkg/reporuntime"
       ]
+    },
+    {
+      "glob": "pkg/pqkat/**",
+      "packages": [
+        "pkg/pqkat"
+      ],
+      "dependents": []
     },
     {
       "glob": "pkg/procwalk/**",
@@ -1503,6 +1682,8 @@
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -1569,6 +1750,8 @@
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -1599,11 +1782,20 @@
         "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/prune",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
         "pkg/trim"
       ]
+    },
+    {
+      "glob": "pkg/recipe/**",
+      "packages": [
+        "pkg/recipe"
+      ],
+      "dependents": []
     },
     {
       "glob": "pkg/rediaccfile/**",
@@ -1624,14 +1816,38 @@
       ]
     },
     {
+      "glob": "pkg/rehearse/kube/**",
+      "packages": [
+        "pkg/rehearse/kube"
+      ],
+      "dependents": [
+        "cmd/renet"
+      ]
+    },
+    {
       "glob": "pkg/repodiff/**",
       "packages": [
         "pkg/repodiff"
       ],
       "dependents": [
         "cmd/renet",
+        "pkg/backuphook",
         "pkg/chunkstore",
-        "pkg/restorepath"
+        "pkg/functions",
+        "pkg/hub",
+        "pkg/kube/csidriver",
+        "pkg/kube/distro",
+        "pkg/kubecsi",
+        "pkg/kubevolume",
+        "pkg/list",
+        "pkg/orchestration",
+        "pkg/prune",
+        "pkg/recipe",
+        "pkg/repomerge",
+        "pkg/reporuntime",
+        "pkg/repository",
+        "pkg/restorepath",
+        "pkg/trim"
       ]
     },
     {
@@ -1666,6 +1882,8 @@
         "pkg/proxy",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -1703,6 +1921,8 @@
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -1751,6 +1971,8 @@
         "pkg/list",
         "pkg/orchestration",
         "pkg/prune",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/restorepath",
         "pkg/trim"
@@ -1793,6 +2015,8 @@
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -1835,7 +2059,9 @@
         "pkg/proxy",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
         "pkg/repolimits",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -1870,6 +2096,32 @@
       ]
     },
     {
+      "glob": "pkg/schedule/**",
+      "packages": [
+        "pkg/schedule"
+      ],
+      "dependents": [
+        "cmd/renet",
+        "pkg/backuphook",
+        "pkg/chunkstore",
+        "pkg/functions",
+        "pkg/hub",
+        "pkg/kube/csidriver",
+        "pkg/kube/distro",
+        "pkg/kubecsi",
+        "pkg/kubevolume",
+        "pkg/list",
+        "pkg/orchestration",
+        "pkg/prune",
+        "pkg/recipe",
+        "pkg/repomerge",
+        "pkg/reporuntime",
+        "pkg/repository",
+        "pkg/restorepath",
+        "pkg/trim"
+      ]
+    },
+    {
       "glob": "pkg/snapshot/**",
       "packages": [
         "pkg/snapshot"
@@ -1896,6 +2148,16 @@
         "pkg/functions",
         "pkg/functions/commands",
         "pkg/functions/compatibility"
+      ]
+    },
+    {
+      "glob": "pkg/sshca/**",
+      "packages": [
+        "pkg/sshca"
+      ],
+      "dependents": [
+        "cmd/renet",
+        "pkg/approval"
       ]
     },
     {
@@ -1927,6 +2189,8 @@
         "pkg/prune",
         "pkg/ps",
         "pkg/ramvolume",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -1979,6 +2243,8 @@
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -2016,6 +2282,8 @@
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -2055,6 +2323,8 @@
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -2125,7 +2395,9 @@
         "pkg/prune",
         "pkg/ps",
         "pkg/rbd",
+        "pkg/recipe",
         "pkg/repodiff",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -2160,6 +2432,8 @@
         "pkg/orchestration",
         "pkg/prune",
         "pkg/rbd",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -2192,24 +2466,6 @@
         "scripts"
       ],
       "dependents": []
-    },
-    {
-      "glob": "pkg/schedule/**",
-      "packages": [
-        "pkg/schedule"
-      ],
-      "dependents": [
-        "cmd/renet"
-      ]
-    },
-    {
-      "glob": "pkg/sshca/**",
-      "packages": [
-        "pkg/sshca"
-      ],
-      "dependents": [
-        "cmd/renet"
-      ]
     }
   ]
 }
