@@ -1606,6 +1606,7 @@ try {
 } finally {
   fs.rmSync(path.join(fixtureRoot, 'node_modules'), { force: true });
   fs.rmSync(fixtureRoot, { recursive: true, force: true });
+  // tree-write: safe cacheDirFor puts the fixture checkout's cache under ~/.cache/rediacc-typecheck, outside every repository
   fs.rmSync(cacheDirFor(fixtureRoot), { recursive: true, force: true });
 }
 

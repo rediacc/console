@@ -1020,12 +1020,14 @@ export interface DeferralRecord {
 /** Writes RECORD to DEFERRAL_FILE in GIT_DIR; returns its path. */
 export function writeDeferral(gitDir: string, record: DeferralRecord): string {
   const file = path.join(gitDir, DEFERRAL_FILE);
+  // tree-write: safe the git dir of the verified tree (`git rev-parse --absolute-git-dir`, under .git), which no gate reads as tree content
   fs.writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`);
   return file;
 }
 
 /** Removes a stale DEFERRAL_FILE from GIT_DIR, so a queue floor that defers nothing never leaves an older run's record for the land queue to read. */
 export function clearDeferral(gitDir: string): void {
+  // tree-write: safe the git dir of the verified tree (`git rev-parse --absolute-git-dir`, under .git), which no gate reads as tree content
   fs.rmSync(path.join(gitDir, DEFERRAL_FILE), { force: true });
 }
 
@@ -1071,12 +1073,14 @@ export function receiptToWrite(
 /** Writes RECEIPT to FLOOR_RECEIPT_FILE in GIT_DIR; returns its path. */
 export function writeFloorReceipt(gitDir: string, receipt: FloorReceipt): string {
   const file = path.join(gitDir, FLOOR_RECEIPT_FILE);
+  // tree-write: safe the git dir of the verified tree (`git rev-parse --absolute-git-dir`, under .git), which no gate reads as tree content
   fs.writeFileSync(file, `${JSON.stringify(receipt, null, 2)}\n`);
   return file;
 }
 
 /** Removes FLOOR_RECEIPT_FILE from GIT_DIR before a queue floor runs, so a run that fails or does not finish leaves no older pass behind. */
 export function clearFloorReceipt(gitDir: string): void {
+  // tree-write: safe the git dir of the verified tree (`git rev-parse --absolute-git-dir`, under .git), which no gate reads as tree content
   fs.rmSync(path.join(gitDir, FLOOR_RECEIPT_FILE), { force: true });
 }
 
@@ -2026,6 +2030,7 @@ async function execute(
     );
   else {
     const cacheDir = cacheDirFor(root);
+    // tree-write: safe cacheDirFor puts the directory under ~/.cache/rediacc-typecheck, outside every repository
     fs.mkdirSync(cacheDir, { recursive: true });
     const info = cacheFile(step.config, cacheDir);
     r = await runBounded(
