@@ -1,4 +1,4 @@
-"""`rediacc_ci.release.check_stable_manifest` against its bash twin.
+"""`rediacc_ci.release.check_stable_manifest` against its bash twin, which took any manifest naming the edge version as current; the port requires it signed (box UM2), so the matching-version case pins that divergence.
 
 Sibling of `test_release_check_edge_manifest.py`; see that file for why the fake is `curl` rather than a fixture URL, and why it is PREPENDED to PATH rather than replacing it (real `jq`/`bash` still need to resolve).
 """
@@ -63,16 +63,17 @@ def run_both(
 
 
 def test_matching_versions_report_same_on_both_sides(tmp_path: pathlib.Path) -> None:
+    """No longer the same: the divergence of box UM2 (agent/plans/PLAN-fu-signed-updates.md). The twin took any manifest naming the edge version as current, the port takes an unsigned one as never current, so the promotion replaces it. The signed path is `test_manifest_signature.py`'s. The test's name keys the twin's recorded answer, so it stays."""
     bindir = _make_fake_curl(tmp_path, body='{"version":"1.2.3"}')
     (old_exit, old_out, old_err), (new_exit, new_out, new_err), old_output, new_output = run_both(
         tmp_path, bindir, {"EDGE_VERSION": "1.2.3"}
     )
     assert (old_exit, old_err) == (0, "")
-    assert (new_exit, new_err) == (0, "")
     assert old_out == "Edge and stable are the same version (1.2.3), skipping\n"
-    assert new_out == old_out
     assert old_output == "version=1.2.3\nsame=true\n"
-    assert new_output == old_output
+    assert (new_exit, new_out) == (0, "")
+    assert "the manifest is unsigned" in new_err
+    assert new_output == "version=1.2.3\nsame=false\n"
 
 
 def test_differing_versions_report_not_same_on_both_sides(tmp_path: pathlib.Path) -> None:

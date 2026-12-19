@@ -562,6 +562,19 @@ def _table() -> tuple[Step, ...]:
                 "dist/cli/manifest.json",
             ),
         ),
+        # The release-manifest ML-DSA-65 signature (agent/plans/PLAN-fu-signed-updates.md UM2), before any copy of the manifest is made: the seed is an OpenBao admin entry, read by the step's own child through `bao_env get --as admin`.
+        Step(
+            "sign-manifest",
+            "stage",
+            (
+                *PY,
+                "rediacc_ci.release.sign_manifest",
+                "sign",
+                "--manifest",
+                "dist/cli/manifest.json",
+                "--from-store",
+            ),
+        ),
         Step("pages", "stage", (*PY, "rediacc_ci.build.build_pages", "--output", "dist/pages")),
         Step(
             "pages-manifest",
