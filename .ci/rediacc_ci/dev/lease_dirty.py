@@ -148,6 +148,14 @@ def waived(tree, row, tip, history=False):
     return all(known.holds(state, history) for state in states)
 
 
+HOOK_RECORD_PREFIXES = ("agent/reviews/", "agent/ledgers/")
+
+
+def hook_record(row):
+    """True for an untracked row under `agent/reviews/` or `agent/ledgers/`. A lease never commits `agent/**`, so such a file is a byproduct of the lease's own commit hooks that the main checkout owns; being untracked it survives a rebase untouched, and a refresh leaves it in place."""
+    return row.startswith("? ") and row[2:].startswith(HOOK_RECORD_PREFIXES)
+
+
 def unwaived(tree, rows, tip, history=False):
     """The rows of `rows` that still keep `tree`, in their order (`history` as in `waived`)."""
     return [row for row in rows if not waived(tree, row, tip, history)]

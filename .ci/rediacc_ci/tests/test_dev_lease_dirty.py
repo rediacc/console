@@ -256,3 +256,10 @@ def test_an_untracked_executable_the_tip_holds_plain_is_kept(tmp_path: pathlib.P
     os.chmod(lease / "new" / "h", 0o700)
     rows = _rows(lease)
     assert lease_dirty.unwaived(lease, rows, _tip(main)) == rows
+
+
+def test_hook_record_names_only_untracked_review_and_ledger_paths() -> None:
+    assert lease_dirty.hook_record("? agent/reviews/1121-1/x.md")
+    assert lease_dirty.hook_record("? agent/ledgers/review-security.jsonl")
+    assert not lease_dirty.hook_record("? agent/notes.md")
+    assert not lease_dirty.hook_record("1 .M N... 100644 100644 100644 a b agent/ledgers/x.jsonl")

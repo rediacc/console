@@ -1672,3 +1672,34 @@ def test_refresh_whose_shared_rebuild_fails_says_so_and_exits_non_zero(tmp_path,
         refresh_mod.refresh(repo.root, "r")
     assert built == [tree]
     assert spike.must(tree, "rev-parse", "HEAD") == tip
+
+
+def test_refresh_admits_untracked_records_the_lease_commit_hooks_wrote(tmp_path):
+    """Untracked review and ledger records are hook byproducts the main checkout owns: they neither refuse the refresh nor are removed, and the lease still moves to the live tip."""
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    live, _sub = advance_live(repo)
+    review = tree / "agent" / "reviews" / "1121-1" / ("9" * 40 + ".md")
+    ledger = tree / "agent" / "ledgers" / "review-security.jsonl"
+    spike.write(review, "review\n")
+    spike.write(ledger, "{}\n")
+    result = run_refresh(repo.root, "r")
+    assert result.returncode == 0, result.stderr
+    assert spike.must(tree, "rev-parse", "HEAD") == live
+    assert review.read_text(encoding="utf-8") == "review\n"
+    assert ledger.read_text(encoding="utf-8") == "{}\n"
+
+
+def test_control_refresh_refuses_a_hook_record_beside_a_stray_untracked_file(tmp_path):
+    """Control: the same records beside an untracked file elsewhere, or a tracked edit under agent/, still refuse."""
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    advance_live(repo)
+    before = spike.must(tree, "rev-parse", "HEAD")
+    spike.write(tree / "agent" / "ledgers" / "review-security.jsonl", "{}\n")
+    spike.write(tree / "agent" / "notes.md", "stray\n")
+    result = run_refresh(repo.root, "r")
+    assert result.returncode == 1
+    assert "dirty" in result.stderr
+    assert "agent/notes.md" in result.stderr
+    assert spike.must(tree, "rev-parse", "HEAD") == before

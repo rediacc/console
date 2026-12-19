@@ -589,6 +589,8 @@ def refresh(root, lease_id, mode=""):
             rows = lease._dirty_rows(tree)
             if rows:
                 rows = [row for row in rows if _changed_path(row) not in stopped_keys]
+                # Records the lease's own commit hooks wrote under agent/reviews and agent/ledgers are untracked and survive the rebase, so they are no dirt of the lease.
+                rows = [row for row in rows if not lease_dirty.hook_record(row)]
             if rows:
                 # The live branch's own tip, as `leases`, gc and the land's refusal read it (`lease_dirty.unwaived`), but the tip's content alone: `_drop_waived` puts the path back to HEAD and the rebase carries the tip's version, so a match with an older version of the path would discard the edit.
                 kept = lease_dirty.unwaived(
