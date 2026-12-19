@@ -2098,8 +2098,12 @@ def floor_reds(
     if len(trees) > 1:
         try:
             _paths, links = lease_group_inputs(common, [i for i, _ in trees])
-        except (RuntimeError, OSError, subprocess.SubprocessError):
+        except (RuntimeError, OSError, subprocess.SubprocessError) as exc:
             links = {}
+            notes.append(
+                "floor-group: the Depends-On-Lease and Land-Group links could not be read, so no dependency group is formed and each lease's floor runs alone: %s\n"
+                % exc
+            )
         for members in floor_groups([i for i, _ in trees], links):
             try:
                 combined = make_combined(common, members)
@@ -2110,9 +2114,15 @@ def floor_reds(
                 continue
             except (RuntimeError, OSError, subprocess.SubprocessError) as exc:
                 combined = exc
-            notes.append(
-                "floor-group: leases %s are judged on one combined tree\n" % " ".join(members)
-            )
+            if isinstance(combined, Exception):
+                notes.append(
+                    "floor-group: leases %s could not get a combined tree, so the group is a red: %s\n"
+                    % (" ".join(members), combined)
+                )
+            else:
+                notes.append(
+                    "floor-group: leases %s are judged on one combined tree\n" % " ".join(members)
+                )
             jobs.append((tuple(members), combined, True))
             grouped.update(dict.fromkeys(members, tuple(members)))
     jobs.extend(((lease_id,), tree, False) for lease_id, tree in trees if lease_id not in grouped)
@@ -2150,8 +2160,13 @@ def floor_reds(
                 rc, out = run_floor(tree)
                 return rc, out, (read_deferral(tree) if rc == 0 else None)
             if isinstance(tree, Exception):
-                raise tree
-            with tree as (built, base):
+                return 1, "the floor could not run: %s" % tree, None
+            with contextlib.ExitStack() as stack:
+                try:
+                    built, base = stack.enter_context(tree)
+                except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
+                    # A combined tree that cannot be built (the picks do not apply together) is a red of that group.
+                    return 1, "the floor could not run: %s" % exc, None
                 rc, out = run_floor(built, base=base)
                 return rc, out, (read_deferral(built) if rc == 0 else None)
         except subprocess.TimeoutExpired as exc:
@@ -2161,7 +2176,8 @@ def floor_reds(
                 None,
             )
         except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
-            if not combined and isinstance(exc, (RuntimeError, ValueError)):
+            # An error the floor itself raises is the same for a lone lease and a group: an unexpected RuntimeError or ValueError aborts the batch naming its job; an OS or subprocess error is a red (review 505d3b79.3).
+            if isinstance(exc, (RuntimeError, ValueError)):
                 stop.set()
                 raise
             return 1, "the floor could not run: %s" % exc, None

@@ -511,3 +511,29 @@ def test_generate_commit_carries_the_landed_commits_pr_task_trailers(tmp_path):
     ).stdout
     assert "PR-TASK: abc123" in body.splitlines()
     assert lf.landed_trailers(root, [landed, landed]) == ["PR-TASK: abc123"]
+
+
+def test_generate_commit_carries_the_plan_box_lines_passed_in(tmp_path):
+    """Review e8f802b9.1: a Plan-Box line among the trailers rides the regenerate commit beside its one PR-TASK line."""
+    root = fixture(tmp_path)
+    (root / "scripts" / "data").mkdir(parents=True)
+    (root / "scripts" / "data" / "doc-registry.md").write_text("old\n")
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "registry")
+
+    def gen(r):
+        (r / "scripts" / "data" / "doc-registry.md").write_text("new\n")
+        return 0, ""
+
+    box = "Plan-Box: PLAN-x.md#abcd1234 clauses=all"
+    rc, detail = lf.second_generate(root, gen, trailers=["PR-TASK: abc123", box, box])
+    assert rc == 0, detail
+    lines = subprocess.run(
+        ["git", "log", "-1", "--format=%B"],
+        cwd=str(root),
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.splitlines()
+    assert lines.count(box) == 1
+    assert lines.count("PR-TASK: abc123") == 1

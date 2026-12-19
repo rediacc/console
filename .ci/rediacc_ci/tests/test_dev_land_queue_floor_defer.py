@@ -592,3 +592,100 @@ def test_a_git_that_cannot_run_reads_as_no_receipt(tmp_path, monkeypatch):
 
     monkeypatch.setattr(lq.git_bounded, "run", boom)
     assert lq.floor_receipt(tmp_path, "0" * 40) is None
+
+
+# ---- review findings 505d3b79.1, .2 and .3: the group notes tell the truth, and a floor error is handled alike for a lone lease and a group.
+
+
+def _two_linked(common, tmp_path, monkeypatch):
+    _lease_record(common, tmp_path, "a-1")
+    _lease_record(common, tmp_path, "b-1")
+    links = {
+        "a-1": lq.land_delta.Link("a-1", ("b-1",), ""),
+        "b-1": lq.land_delta.Link("b-1", ("a-1",), ""),
+    }
+    monkeypatch.setattr(lq, "lease_group_inputs", lambda _c, _ids: ({}, links))
+
+
+def _reds(common, tmp_path, floor, **extra):
+    return lq.floor_reds(
+        common,
+        9,
+        {"ids": ["a-1", "b-1"]},
+        floor,
+        tmp_path / "floor.log",
+        run_reseed=lambda _root, _id: [],
+        read_deferral=lambda _tree: None,
+        read_holds=lambda _c, _e: {},
+        read_receipt=lambda _tree, _base: None,
+        **extra,
+    )
+
+
+def test_unreadable_group_links_are_named_in_the_log(common, tmp_path, monkeypatch):
+    _lease_record(common, tmp_path, "a-1")
+    _lease_record(common, tmp_path, "b-1")
+
+    def unreadable(_c, _ids):
+        raise RuntimeError("no such record")
+
+    monkeypatch.setattr(lq, "lease_group_inputs", unreadable)
+    assert _reds(common, tmp_path, lambda _t, **_k: (0, "ok")) == {}
+    text = (tmp_path / "floor.log").read_text()
+    assert "floor-group: the Depends-On-Lease and Land-Group links could not be read" in text
+    assert "no such record" in text
+
+
+def test_a_combined_tree_that_cannot_be_built_is_not_logged_as_judged_on_one(
+    common, tmp_path, monkeypatch
+):
+    _two_linked(common, tmp_path, monkeypatch)
+
+    def broken(_common, _members):
+        raise RuntimeError("picks do not apply")
+
+    reds = _reds(common, tmp_path, lambda _t, **_k: (0, "ok"), make_combined=broken)
+    text = (tmp_path / "floor.log").read_text()
+    assert "judged on one combined tree" not in text
+    assert "could not get a combined tree" in text
+    assert "picks do not apply" in text
+    assert set(reds) == {"a-1", "b-1"}
+
+
+def test_a_group_floor_that_raises_runtime_error_aborts_the_batch_like_a_lone_lease(
+    common, tmp_path, monkeypatch
+):
+    _two_linked(common, tmp_path, monkeypatch)
+
+    class Combined:
+        def __init__(self, _common, members):
+            pass
+
+        def __enter__(self):
+            return tmp_path / "combined", "0" * 40
+
+        def __exit__(self, *_exc):
+            return False
+
+    def floor(_tree, **_k):
+        raise ValueError("boom in the floor")
+
+    with pytest.raises(RuntimeError, match="raised ValueError: boom"):
+        _reds(common, tmp_path, floor, make_combined=Combined)
+
+
+def test_a_group_tree_that_cannot_be_entered_is_a_red_of_the_group(common, tmp_path, monkeypatch):
+    _two_linked(common, tmp_path, monkeypatch)
+
+    class Combined:
+        def __init__(self, _common, members):
+            pass
+
+        def __enter__(self):
+            raise RuntimeError("the picks of lease a-1 do not apply")
+
+        def __exit__(self, *_exc):
+            return False
+
+    reds = _reds(common, tmp_path, lambda _t, **_k: (0, "ok"), make_combined=Combined)
+    assert set(reds) == {"a-1", "b-1"}
