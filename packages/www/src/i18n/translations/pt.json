@@ -4365,7 +4365,7 @@
         },
         "proof": {
           "certifications": "Hoje a Rediacc não tem certificação ISO 27001, SOC 2 ou C5.",
-          "company": "Rediacc OÜ, empresa registada na Estónia, código de registo 17363830.",
+          "company": "{{legalName}}, empresa registada na Estónia, código de registo {{registryCode}}.",
           "dpa": "Termos do artigo 28.º do RGPD para clientes empresariais, com os subcontratantes atuais indicados na secção 7 e aviso prévio de 30 dias antes de um novo.",
           "sla": "99,5% de disponibilidade mensal do portal de contas e da API alojados nos planos pagos, com créditos de serviço. Não cobre o software que corre nas máquinas da própria instituição.",
           "support": "Se a própria Rediacc tiver um incidente de segurança, as organizações afetadas recebem um aviso antecipado em 24 horas, uma notificação em 72 horas e um relatório final no prazo de um mês. Um incidente suspeito comunica-se para security@rediacc.com.",
@@ -4571,7 +4571,7 @@
         },
         "proof": {
           "certifications": "Hoje a Rediacc não tem certificação ISO 27001, SOC 2 ou C5, e não oferece um acordo de associado comercial HIPAA (BAA).",
-          "company": "Rediacc OÜ, empresa registada na Estónia, código de registo 17363830.",
+          "company": "{{legalName}}, empresa registada na Estónia, código de registo {{registryCode}}.",
           "dpa": "Um acordo ao abrigo do artigo 28.º do RGPD é publicado com a sua lista de subcontratantes: o serviço de contas e o armazenamento de backups alojado correm na Cloudflare, Inc., uma empresa dos EUA. Sem BAA, um hospital dos EUA não deve guardar backups de dados de doentes no armazenamento alojado; deve fazer backup para um bucket que o hospital possua.",
           "sla": "99,5% de disponibilidade mensal do portal de contas e da API nos planos pagos, com créditos de serviço. Os seus servidores e sistemas clínicos continuam a funcionar enquanto esse serviço está em baixo.",
           "support": "Se a própria Rediacc tiver um incidente de segurança, as organizações afetadas recebem um aviso antecipado em 24 horas, uma notificação em 72 horas e um relatório final no prazo de um mês. Um incidente suspeito comunica-se para security@rediacc.com.",
@@ -4779,7 +4779,7 @@
         "whatItIs": "A Rediacc executa aplicações em contentores e os seus dados em servidores Linux à sua escolha, restaura os seus backups ao lado delas para testes de recuperação e cria cópias de trabalho para testes de resiliência; não é um sistema bancário central e não classifica nem comunica incidentes por si.",
         "proof": {
           "certifications": "Hoje a Rediacc não tem certificação ISO 27001, SOC 2 ou C5.",
-          "company": "Rediacc OÜ, empresa registada na Estónia, código de registo 17363830.",
+          "company": "{{legalName}}, empresa registada na Estónia, código de registo {{registryCode}}.",
           "dpa": "Termos do artigo 28.º do RGPD: os subcontratantes indicados, aviso prévio de 30 dias antes de um novo e uma auditoria com 30 dias de aviso, no máximo uma vez por ano, quando as respostas escritas não bastam ou uma autoridade de supervisão a exige. As cláusulas contratuais que o artigo 30.º do DORA pede não fazem parte dele e são acordadas à parte.",
           "sla": "99,5% de disponibilidade mensal do portal de contas e da API nos planos pagos, com créditos de serviço. As aplicações em execução continuam a funcionar enquanto o portal está em baixo.",
           "support": "Se a própria Rediacc tiver um incidente de segurança, as organizações afetadas recebem um aviso antecipado em 24 horas, uma notificação em 72 horas e um relatório final no prazo de um mês. Um incidente suspeito comunica-se para security@rediacc.com.",

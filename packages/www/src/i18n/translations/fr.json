@@ -4363,7 +4363,7 @@
         },
         "proof": {
           "certifications": "Rediacc ne détient aujourd'hui aucune certification ISO 27001, SOC 2 ou C5.",
-          "company": "Rediacc OÜ, société immatriculée en Estonie, numéro de registre 17363830.",
+          "company": "{{legalName}}, société immatriculée en Estonie, numéro de registre {{registryCode}}.",
           "dpa": "Conditions de l'article 28 du RGPD pour les clients professionnels, avec les sous-traitants ultérieurs actuels nommés à la section 7 et un préavis de 30 jours avant l'ajout d'un nouveau.",
           "sla": "99,5 % de disponibilité mensuelle pour le portail et l'API du compte hébergés sur les offres payantes, avec avoirs de service. Cela ne couvre pas le logiciel qui tourne sur les propres machines de l'institution.",
           "support": "Si Rediacc subit lui-même un incident de sécurité, les organisations concernées reçoivent une alerte précoce sous 24 heures, une notification sous 72 heures et un rapport final dans le mois. Tout incident suspecté se signale à security@rediacc.com.",
@@ -4569,7 +4569,7 @@
         },
         "proof": {
           "certifications": "Rediacc ne détient aujourd'hui aucune certification ISO 27001, SOC 2 ou C5, et ne propose pas d'accord de sous-traitance HIPAA (BAA).",
-          "company": "Rediacc OÜ, société immatriculée en Estonie, numéro de registre 17363830.",
+          "company": "{{legalName}}, société immatriculée en Estonie, numéro de registre {{registryCode}}.",
           "dpa": "Un accord au titre de l'article 28 du RGPD est publié avec sa liste de sous-traitants ultérieurs : le service de comptes et le stockage de sauvegarde hébergé tournent sur Cloudflare, Inc., une société américaine. Sans BAA, un hôpital américain ne devrait pas conserver de sauvegardes de données patients dans le stockage hébergé ; il vaut mieux sauvegarder vers un bucket dont l'hôpital est propriétaire.",
           "sla": "99,5 % de disponibilité mensuelle pour le portail et l'API du compte sur les offres payantes, avec avoirs de service. Vos serveurs et vos systèmes cliniques continuent de fonctionner pendant que ce service est indisponible.",
           "support": "Si Rediacc subit lui-même un incident de sécurité, les organisations concernées reçoivent une alerte précoce sous 24 heures, une notification sous 72 heures et un rapport final dans le mois. Tout incident suspecté se signale à security@rediacc.com.",
@@ -4777,7 +4777,7 @@
         "whatItIs": "Rediacc fait tourner des applications conteneurisées et leurs données sur des serveurs Linux de votre choix, restaure leurs sauvegardes à côté d'elles pour les tests de reprise et crée des copies de travail pour les tests de résilience ; ce n'est pas un système bancaire central, et il ne qualifie ni ne déclare les incidents à votre place.",
         "proof": {
           "certifications": "Rediacc ne détient aujourd'hui aucune certification ISO 27001, SOC 2 ou C5.",
-          "company": "Rediacc OÜ, société enregistrée en Estonie, numéro de registre 17363830.",
+          "company": "{{legalName}}, société enregistrée en Estonie, numéro de registre {{registryCode}}.",
           "dpa": "Clauses de l'article 28 du RGPD : les sous-traitants nommés, un préavis de 30 jours avant l'arrivée d'un nouveau, et un audit avec 30 jours de préavis, au plus une fois par an, lorsque des réponses écrites ne suffisent pas ou qu'une autorité de contrôle l'exige. Les clauses contractuelles que demande l'article 30 de DORA n'en font pas partie et sont convenues séparément.",
           "sla": "99,5 % de disponibilité mensuelle pour le portail de comptes et l'API sur les plans payants, avec crédits de service. Les applications en cours d'exécution continuent de fonctionner quand le portail est hors service.",
           "support": "Si Rediacc subit lui-même un incident de sécurité, les organisations concernées reçoivent une alerte précoce sous 24 heures, une notification sous 72 heures et un rapport final sous un mois. Un incident présumé se signale à security@rediacc.com.",

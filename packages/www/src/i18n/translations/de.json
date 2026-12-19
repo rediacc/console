@@ -4361,7 +4361,7 @@
         },
         "proof": {
           "certifications": "Rediacc besitzt derzeit keine Zertifizierung nach ISO 27001, SOC 2 oder C5.",
-          "company": "Rediacc OÜ, ein in Estland eingetragenes Unternehmen, Registernummer 17363830.",
+          "company": "{{legalName}}, ein in Estland eingetragenes Unternehmen, Registernummer {{registryCode}}.",
           "dpa": "Bedingungen nach Art. 28 DSGVO für Geschäftskunden, mit den aktuellen Unterauftragsverarbeitern in Abschnitt 7 und 30 Tagen Vorankündigung vor einem neuen.",
           "sla": "99,5 % monatliche Verfügbarkeit für das gehostete Konto-Portal und die API in bezahlten Tarifen, mit Gutschriften. Sie gilt nicht für die Software, die auf den eigenen Maschinen der Einrichtung läuft.",
           "support": "Hat Rediacc selbst einen Sicherheitsvorfall, erhalten betroffene Organisationen innerhalb von 24 Stunden eine Frühwarnung, innerhalb von 72 Stunden eine Meldung und innerhalb eines Monats einen Abschlussbericht. Ein vermuteter Vorfall wird an security@rediacc.com gemeldet.",
@@ -4567,7 +4567,7 @@
         },
         "proof": {
           "certifications": "Rediacc besitzt derzeit keine Zertifizierung nach ISO 27001, SOC 2 oder C5 und bietet keinen HIPAA Business Associate Agreement (BAA) an.",
-          "company": "Rediacc OÜ, ein in Estland eingetragenes Unternehmen, Registernummer 17363830.",
+          "company": "{{legalName}}, ein in Estland eingetragenes Unternehmen, Registernummer {{registryCode}}.",
           "dpa": "Ein Auftragsverarbeitungsvertrag nach Art. 28 DSGVO wird mit der Liste der Unterauftragsverarbeiter veröffentlicht: Der Konto-Dienst und der gehostete Backup-Speicher laufen bei Cloudflare, Inc., einem US-Unternehmen. Ohne BAA sollte ein US-Krankenhaus Backups von Patientendaten nicht im gehosteten Speicher ablegen, sondern in einem Bucket sichern, der dem Krankenhaus selbst gehört.",
           "sla": "99,5 % monatliche Verfügbarkeit für das Konto-Portal und die API in bezahlten Tarifen, mit Gutschriften. Ihre Server und klinischen Systeme laufen weiter, während dieser Dienst ausfällt.",
           "support": "Hat Rediacc selbst einen Sicherheitsvorfall, erhalten betroffene Organisationen innerhalb von 24 Stunden eine Frühwarnung, innerhalb von 72 Stunden eine Meldung und innerhalb eines Monats einen Abschlussbericht. Ein vermuteter Vorfall wird an security@rediacc.com gemeldet.",
@@ -4775,7 +4775,7 @@
         "whatItIs": "Rediacc betreibt containerisierte Anwendungen und ihre Daten auf Linux-Servern Ihrer Wahl, stellt ihre Backups für Recovery-Tests neben ihnen wieder her und erstellt Arbeitskopien für Resilienztests; es ist kein Kernbankensystem und stuft oder meldet keine Vorfälle für Sie.",
         "proof": {
           "certifications": "Rediacc besitzt heute keine Zertifizierung nach ISO 27001, SOC 2 oder C5.",
-          "company": "Rediacc OÜ, ein in Estland eingetragenes Unternehmen, Registercode 17363830.",
+          "company": "{{legalName}}, ein in Estland eingetragenes Unternehmen, Registercode {{registryCode}}.",
           "dpa": "Bedingungen nach Art. 28 DSGVO: die genannten Unterauftragsverarbeiter, 30 Tage Vorankündigung vor einem neuen und ein Audit mit 30 Tagen Vorankündigung, höchstens einmal im Jahr, wenn schriftliche Antworten nicht genügen oder eine Aufsichtsbehörde es verlangt. Die Vertragsbedingungen, die DORA Artikel 30 verlangt, gehören nicht dazu und werden gesondert vereinbart.",
           "sla": "99,5 % monatliche Verfügbarkeit für das Konto-Portal und die API in kostenpflichtigen Tarifen, mit Service-Gutschriften. Laufende Anwendungen arbeiten weiter, während das Portal ausfällt.",
           "support": "Hat Rediacc selbst einen Sicherheitsvorfall, erhalten betroffene Organisationen innerhalb von 24 Stunden eine Frühwarnung, innerhalb von 72 Stunden eine Benachrichtigung und innerhalb eines Monats einen Abschlussbericht. Ein vermuteter Vorfall wird an security@rediacc.com gemeldet.",

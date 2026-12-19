@@ -4332,7 +4332,7 @@
         },
         "proof": {
           "certifications": "Rediacc'in bugün ISO 27001, SOC 2 veya C5 belgesi yoktur.",
-          "company": "Rediacc OÜ, Estonya'da kayıtlı bir şirket, sicil kodu 17363830.",
+          "company": "{{legalName}}, Estonya'da kayıtlı bir şirket, sicil kodu {{registryCode}}.",
           "dpa": "Kurumsal müşteriler için GDPR 28. madde şartları; güncel alt işleyiciler 7. bölümde adıyla verilir ve yenisi eklenmeden 30 gün önce bildirim yapılır.",
           "sla": "Ücretli planlarda barındırılan hesap portalı ve API için aylık %99,5 erişilebilirlik, hizmet kredisiyle birlikte. Kurumun kendi makinelerinde çalışan yazılımı kapsamaz.",
           "support": "Rediacc'in kendisinde bir güvenlik olayı olursa etkilenen kuruluşlara 24 saat içinde erken uyarı, 72 saat içinde bildirim ve bir ay içinde nihai rapor verilir. Şüpheli bir olay security@rediacc.com adresine bildirilir.",
@@ -4538,7 +4538,7 @@
         },
         "proof": {
           "certifications": "Rediacc'in bugün ISO 27001, SOC 2 veya C5 belgesi yoktur ve HIPAA iş ortağı sözleşmesi (BAA) sunmaz.",
-          "company": "Rediacc OÜ, Estonya'da kayıtlı bir şirket, sicil kodu 17363830.",
+          "company": "{{legalName}}, Estonya'da kayıtlı bir şirket, sicil kodu {{registryCode}}.",
           "dpa": "GDPR 28. madde sözleşmesi, alt işleyici listesiyle birlikte yayımlanmıştır: hesap hizmeti ve barındırılan yedek deposu, ABD şirketi Cloudflare, Inc. üzerinde çalışır. BAA olmadığı için ABD'deki bir hastane hasta verisi yedeklerini barındırılan depoda tutmamalıdır; bunun yerine hastanenin sahip olduğu bir bucket'a yedek almalıdır.",
           "sla": "Ücretli planlarda hesap portalı ve API için aylık %99,5 erişilebilirlik, hizmet kredisiyle birlikte. Bu hizmet kapalıyken sunucularınız ve klinik sistemleriniz çalışmaya devam eder.",
           "support": "Rediacc'in kendisinde bir güvenlik olayı olursa etkilenen kuruluşlara 24 saat içinde erken uyarı, 72 saat içinde bildirim ve bir ay içinde nihai rapor verilir. Şüpheli bir olay security@rediacc.com adresine bildirilir.",
@@ -4746,7 +4746,7 @@
         "whatItIs": "Rediacc, kapsayıcılı uygulamaları ve verilerini seçtiğiniz Linux sunucularda çalıştırır, kurtarma testleri için yedeklerini yanlarına geri yükler ve dayanıklılık testleri için çalışan kopyalar oluşturur; bir çekirdek bankacılık sistemi değildir ve sizin yerinize olayları sınıflandırmaz ya da raporlamaz.",
         "proof": {
           "certifications": "Rediacc'ın bugün ISO 27001, SOC 2 veya C5 sertifikası yok.",
-          "company": "Estonya'da kayıtlı şirket Rediacc OÜ, sicil kodu 17363830.",
+          "company": "Estonya'da kayıtlı şirket {{legalName}}, sicil kodu {{registryCode}}.",
           "dpa": "GDPR 28. madde koşulları: adı verilen alt işleyenler, yenisinden 30 gün önce bildirim ve yazılı yanıtların yetmediği ya da bir denetim makamının gerektirdiği durumlarda, yılda en fazla bir kez, 30 gün önceden bildirimle denetim. DORA 30. maddenin istediği sözleşme koşulları buna dahil değildir ve ayrıca kararlaştırılır.",
           "sla": "Ücretli planlarda hesap portalı ve API için aylık %99,5 erişilebilirlik, hizmet kredileriyle. Portal kapalıyken çalışan uygulamalar çalışmaya devam eder.",
           "support": "Rediacc'ın kendisinde bir güvenlik olayı olursa etkilenen kuruluşlara 24 saat içinde erken uyarı, 72 saat içinde bildirim ve bir ay içinde son rapor verilir. Şüpheli bir olay security@rediacc.com adresine bildirilir.",

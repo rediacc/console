@@ -4353,7 +4353,7 @@
         },
         "proof": {
           "certifications": "Rediaccil pole täna ISO 27001, SOC 2 ega C5 sertifikaati.",
-          "company": "Rediacc OÜ, Eestis registreeritud ettevõte, registrikood 17363830.",
+          "company": "{{legalName}}, Eestis registreeritud ettevõte, registrikood {{registryCode}}.",
           "dpa": "GDPR artikli 28 tingimused äriklientidele, praegused alltöötlejad on nimetatud jaotises 7 ning uuest teatatakse 30 päeva ette.",
           "sla": "99,5% igakuine kättesaadavus hostitud konto portaalile ja API-le tasulistes pakettides, koos teenusekrediidiga. See ei hõlma asutuse enda masinatel töötavat tarkvara.",
           "support": "Kui Rediaccil endal on turvaintsident, saavad mõjutatud organisatsioonid varajase hoiatuse 24 tunni jooksul, teavituse 72 tunni jooksul ja lõpparuande kuu jooksul. Kahtlustatavast intsidendist teata aadressil security@rediacc.com.",
@@ -4559,7 +4559,7 @@
         },
         "proof": {
           "certifications": "Rediaccil pole täna ISO 27001, SOC 2 ega C5 sertifikaati ning HIPAA äriassotsiaadi lepingut (BAA) ta ei paku.",
-          "company": "Rediacc OÜ, Eestis registreeritud ettevõte, registrikood 17363830.",
+          "company": "{{legalName}}, Eestis registreeritud ettevõte, registrikood {{registryCode}}.",
           "dpa": "GDPR artikli 28 leping avaldatakse koos alltöötlejate loendiga: kontoteenus ja hostitud varukoopiahoidla töötavad USA ettevõtte Cloudflare, Inc. peal. Ilma BAA-ta ei peaks USA haigla hoidma patsiendiandmete varukoopiaid hostitud hoidlas; varunda selle asemel haigla enda ämbrisse.",
           "sla": "99,5% igakuine kättesaadavus konto portaalile ja API-le tasulistes pakettides, koos teenusekrediidiga. Sinu serverid ja kliinilised süsteemid töötavad edasi ka siis, kui see teenus on maas.",
           "support": "Kui Rediaccil endal on turvaintsident, saavad mõjutatud organisatsioonid varajase hoiatuse 24 tunni jooksul, teavituse 72 tunni jooksul ja lõpparuande kuu jooksul. Kahtlustatavast intsidendist teata aadressil security@rediacc.com.",
@@ -4767,7 +4767,7 @@
         "whatItIs": "Rediacc käitab konteineriseeritud rakendusi ja nende andmeid sinu valitud Linuxi serverites, taastab nende varukoopiad nende kõrvale taastamistestideks ja teeb töökoopiaid vastupidavustestideks; see ei ole pangasüsteemi tuum ega liigita ega teata intsidente sinu eest.",
         "proof": {
           "certifications": "Rediaccul ei ole täna ISO 27001, SOC 2 ega C5 sertifikaati.",
-          "company": "Rediacc OÜ, Eestis registreeritud ettevõte, registrikood 17363830.",
+          "company": "{{legalName}}, Eestis registreeritud ettevõte, registrikood {{registryCode}}.",
           "dpa": "GDPR artikli 28 tingimused: nimetatud allhankijad, 30 päeva etteteatamine enne uut ja audit 30 päeva etteteatamisega, kuni kord aastas, kui kirjalikest vastustest ei piisa või järelevalveasutus seda nõuab. DORA artikli 30 nõutud lepingutingimused ei kuulu selle hulka ja need lepitakse kokku eraldi.",
           "sla": "99,5% igakuine tööaeg konto portaalile ja API-le tasulistel pakettidel, koos teenusekrediitidega. Töötavad rakendused töötavad edasi, kui portaal on maas.",
           "support": "Kui Rediaccil endal on turvaintsident, saavad mõjutatud organisatsioonid varase hoiatuse 24 tunni jooksul, teavituse 72 tunni jooksul ja lõpparuande kuu jooksul. Kahtlustatavast intsidendist teatatakse aadressil security@rediacc.com.",

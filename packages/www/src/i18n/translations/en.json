@@ -9709,7 +9709,7 @@
         },
         "proof": {
           "certifications": "Rediacc holds no ISO 27001, SOC 2 or C5 certification today.",
-          "company": "Rediacc OÜ, a company registered in Estonia, registry code 17363830.",
+          "company": "{{legalName}}, a company registered in Estonia, registry code {{registryCode}}.",
           "dpa": "GDPR Article 28 terms for business customers, with the current subprocessors named in section 7 and 30 days' notice before a new one.",
           "sla": "99.5% monthly uptime for the hosted account portal and API on paid plans, with service credits. It does not cover the software running on the institution's own machines.",
           "support": "If Rediacc itself has a security incident, affected organisations get an early warning within 24 hours, a notification within 72 hours and a final report within a month. A suspected incident is reported to security@rediacc.com.",
@@ -9915,7 +9915,7 @@
         },
         "proof": {
           "certifications": "Rediacc holds no ISO 27001, SOC 2 or C5 certification today, and offers no HIPAA business associate agreement (BAA).",
-          "company": "Rediacc OÜ, a company registered in Estonia, registry code 17363830.",
+          "company": "{{legalName}}, a company registered in Estonia, registry code {{registryCode}}.",
           "dpa": "A GDPR Article 28 agreement is published with its subprocessor list: the account service and the hosted backup store run on Cloudflare, Inc., a US company. With no BAA, a US hospital should not keep patient data backups in the hosted store; back up to a bucket the hospital owns instead.",
           "sla": "99.5% monthly uptime for the account portal and API on paid plans, with service credits. Your servers and clinical systems keep running while that service is down.",
           "support": "If Rediacc itself has a security incident, affected organisations get an early warning within 24 hours, a notification within 72 hours and a final report within a month. A suspected incident is reported to security@rediacc.com.",
@@ -10123,7 +10123,7 @@
         "whatItIs": "Rediacc runs containerised applications and their data on Linux servers you choose, restores their backups beside them for recovery tests and makes working copies for resilience tests; it is not a core banking system, and it does not classify or report incidents for you.",
         "proof": {
           "certifications": "Rediacc holds no ISO 27001, SOC 2 or C5 certification today.",
-          "company": "Rediacc OÜ, a company registered in Estonia, registry code 17363830.",
+          "company": "{{legalName}}, a company registered in Estonia, registry code {{registryCode}}.",
           "dpa": "GDPR Article 28 terms: the subprocessors named, 30 days' notice before a new one, and an audit on 30 days' notice, at most once a year, where written answers are not enough or a supervisory authority requires it. The contract terms DORA Article 30 asks for are not part of it and are agreed separately.",
           "sla": "99.5% monthly uptime for the account portal and API on paid plans, with service credits. Running applications keep working while the portal is down.",
           "support": "If Rediacc itself has a security incident, affected organisations get an early warning within 24 hours, a notification within 72 hours and a final report within a month. A suspected incident is reported to security@rediacc.com.",
