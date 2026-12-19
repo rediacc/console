@@ -353,9 +353,10 @@ Activity lists (Settings latest activity, Vault recent activity) show a sentence
 
 ### Phase 6: docs pages, English (1 to 2 weeks)
 
-- [ ] A1 [writer] Pilot pages per D6, born with proofs and screenshots: packages/www/src/content/docs/en/portal-inventory.md, portal-runs.md and portal-run-detail.md, each under 550 words, every H2 proven, the docs-shots specs for them; `PAGE_DOCS` rows for `/account/dashboard`, `/account/console/runs` and `/account/console/runs/:runId`; `pending-doc` entries in .ci/config/account-page-docs.json until T1 lands the locales. Accept: `npm run check:ci-docs-proofs` rc 0 and `npx tsx scripts/gates/check-account-page-docs.ts` rc 0.
+- [x] A1 [writer] Pilot pages per D6, born with proofs and screenshots: packages/www/src/content/docs/en/portal-inventory.md, portal-runs.md and portal-run-detail.md, each under 550 words, every H2 proven, the docs-shots specs for them; `PAGE_DOCS` rows for `/account/dashboard`, `/account/console/runs` and `/account/console/runs/:runId`; `pending-doc` entries in .ci/config/account-page-docs.json until T1 lands the locales. Accept: `npm run check:ci-docs-proofs` rc 0 and `npx tsx scripts/gates/check-account-page-docs.ts` rc 0.
   Depends on: B2, S2, U3, U8, U20.
   Needs: none
+    (ticked) 2026-12-19T11:46:02Z by d778be9d: landed b3b8c75fc0 d86b56316d (Plan-Box trailer clauses=all, on HEAD); accept rerun 2026-12-19 rc=0: `npm run check:ci-docs-proofs` rc 0 and `npx tsx scripts/gates/check-account-page-docs.ts` rc 0.
 - [ ] A2 [lead] Pilot review: the lead reads the three pilot pages against the seeded portal, settles the template, and writes any change of D6 back into this plan before A3 starts. Accept: the review notes and the D6 edit recorded in the box tick.
   Depends on: A1.
   Needs: none

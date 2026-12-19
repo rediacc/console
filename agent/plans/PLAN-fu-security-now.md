@@ -79,9 +79,10 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Depends on: none.
   Owns: those four English files. Text only, no red-first test. Accept: `npm run validate:content -w @rediacc/www` rc 0
     (ticked) 2026-12-07T16:39:02Z by d778be9d: box judge tick: landed commit:51f98cf16932 commit:d41340b3711c commit:fbaba986ab16; 5/5 clause(s) met; accept: 1 command(s) rc 0
-- [ ] FS10 [writer] The four corrected pages in the 12 other locales, naturalized per docs/i18n/CONVENTIONS.md (I4).
+- [x] FS10 [writer] The four corrected pages in the 12 other locales, naturalized per docs/i18n/CONVENTIONS.md (I4).
   Depends on: FS9.
   Owns: the ar, de, es, et, fr, it, ja, ko, pt, ru, tr and zh copies of the four pages under packages/www/src/content/docs/. Tests first: the freshness gate is red after FS9. Accept: `npm run check:ci-i18n-www-translation-freshness` rc 0
+    (ticked) 2026-12-19T11:45:57Z by d778be9d: landed 0205a6cdca 2b3d69a01 (Plan-Box trailer clauses=all, on HEAD); accept rerun 2026-12-19 rc=0: `npm run check:ci-i18n-www-translation-freshness` rc 0
 - [ ] FSV1 [live] renet vm:check over the plan's renet changes.
   Depends on: FS1, FS2, FS3, FS4, FS5, FS6, FS7.
   Accept: `npm run vm:check -- --changed` VERIFIED

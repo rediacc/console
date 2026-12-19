@@ -425,8 +425,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 35 of 210.
-- Boxes done: 2696 of 3485 (77%).
-- Boxes open: 789.
+- Boxes done: 2714 of 3485 (77%).
+- Boxes open: 771.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -479,7 +479,7 @@ Promoted, from the plan files:
 | 47 | PLAN-pr-loop-single-source.md | 8/9 | 1 open |
 | 48 | PLAN-two-track-merge-dev.md | 41/44 | 3 open |
 | 49 | PLAN-simple-two-tree-loop.md | 10/12 | 2 open |
-| 50 | PLAN-preview-signer.md | 30/37 | 7 open |
+| 50 | PLAN-preview-signer.md | 31/37 | 6 open |
 | 51 | PLAN-weekly-lessons.md | 7/8 | 1 open |
 | 52 | PLAN-tooling-speed.md | 7/8 | 1 open |
 | 53 | PLAN-tooling-code-reduction.md | 14/15 | 1 open |
@@ -589,37 +589,37 @@ Promoted, from the plan files:
 | 157 | PLAN-org-security-levels.md | 34/51 | 17 open |
 | 158 | PLAN-config-change-awareness.md | 16/20 | 4 open |
 | 159 | PLAN-identity-sso.md | 34/50 | 16 open |
-| 160 | PLAN-ui-findings-docs-proof.md | 37/44 | 7 open |
+| 160 | PLAN-ui-findings-docs-proof.md | 38/44 | 6 open |
 | 161 | PLAN-landing-all.md | 14/15 | 1 open |
 | 162 | PLAN-proof-tree.md | 11/12 | 1 open |
-| 163 | PLAN-run-animations.md | 33/35 | 2 open |
+| 163 | PLAN-run-animations.md | 34/35 | 1 open |
 | 164 | PLAN-email-templates.md | 8/10 | 2 open |
 | 165 | PLAN-box-lease-binding.md | 8/11 | 3 open |
 | 166 | PLAN-settings-ui-components.md | 6/6 | done |
 | 167 | PLAN-settings-ui-migration.md | 4/11 | 7 open |
 | 168 | PLAN-settings-ui-gates.md | 4/9 | 5 open |
-| 169 | PLAN-app-chrome.md | 7/9 | 2 open |
+| 169 | PLAN-app-chrome.md | 8/9 | 1 open |
 | 170 | PLAN-ui-themes.md | 6/6 | done |
 | 171 | PLAN-run-result-store.md | 7/7 | done |
 | 172 | PLAN-chat-surface.md | 9/14 | 5 open |
 | 173 | PLAN-sma-foundation.md | 9/12 | 3 open |
-| 174 | PLAN-sma-security-first.md | 8/10 | 2 open |
-| 175 | PLAN-sma-guardrails.md | 10/26 | 16 open |
+| 174 | PLAN-sma-security-first.md | 9/10 | 1 open |
+| 175 | PLAN-sma-guardrails.md | 11/26 | 15 open |
 | 176 | PLAN-sma-secrets.md | 5/11 | 6 open |
-| 177 | PLAN-sma-command-knowledge.md | 11/22 | 11 open |
+| 177 | PLAN-sma-command-knowledge.md | 12/22 | 10 open |
 | 178 | PLAN-sma-chat-loop.md | 6/20 | 14 open |
-| 179 | PLAN-sma-gpu-check.md | 1/13 | 12 open |
+| 179 | PLAN-sma-gpu-check.md | 3/13 | 10 open |
 | 180 | PLAN-sma-executor-cost.md | 8/24 | 16 open |
-| 181 | PLAN-sma-onprem-ai.md | 4/19 | 15 open |
+| 181 | PLAN-sma-onprem-ai.md | 5/19 | 14 open |
 | 182 | PLAN-sma-byo-relay.md | 2/23 | 21 open |
-| 183 | PLAN-sma-content-translation.md | 8/20 | 12 open |
-| 184 | PLAN-fu-security-now.md | 8/16 | 8 open |
+| 183 | PLAN-sma-content-translation.md | 9/20 | 11 open |
+| 184 | PLAN-fu-security-now.md | 9/16 | 7 open |
 | 185 | PLAN-fu-signed-updates.md | 2/7 | 5 open |
 | 186 | PLAN-fu-legal.md | 3/6 | 3 open |
 | 187 | PLAN-fu-secrets.md | 5/12 | 7 open |
 | 188 | PLAN-fu-foundation.md | 12/24 | 12 open |
 | 189 | PLAN-fu-foundation-cluster.md | 5/7 | 2 open |
-| 190 | PLAN-fu-detection.md | 6/17 | 11 open |
+| 190 | PLAN-fu-detection.md | 7/17 | 10 open |
 | 191 | PLAN-fu-rehearsal.md | 4/16 | 12 open |
 | 192 | PLAN-fu-cluster-rehearsal.md | 2/5 | 3 open |
 | 193 | PLAN-fu-approvals.md | 4/11 | 7 open |
@@ -629,10 +629,10 @@ Promoted, from the plan files:
 | 197 | PLAN-fu-docs-translation.md | 1/5 | 4 open |
 | 198 | PLAN-openbao-migration.md | 2/10 | 8 open |
 | 199 | PLAN-local-load-github-feed.md | 7/12 | 5 open |
-| 200 | PLAN-machine-access-approvals.md | 6/29 | 23 open |
-| 201 | PLAN-writer-chains-and-floor.md | 6/10 | 4 open |
+| 200 | PLAN-machine-access-approvals.md | 8/29 | 21 open |
+| 201 | PLAN-writer-chains-and-floor.md | 8/10 | 2 open |
 | 202 | PLAN-route-selftests-through-controls-lib.md | 3/5 | 2 open |
-| 203 | PLAN-dora-incident-reporting.md | 9/32 | 23 open |
+| 203 | PLAN-dora-incident-reporting.md | 10/32 | 22 open |
 | 204 | PLAN-post-quantum.md | 4/28 | 24 open |
 | 205 | PLAN-cli-approval-tap.md | 12/19 | 7 open |
 | 206 | PLAN-free-tier-org-binding.md | 1/7 | 6 open |
@@ -856,7 +856,7 @@ Promoted, from the plan files:
 ## Generated
 
 <!-- queue:generated:begin -->
-1. agent/plans/PLAN-console-private.md -- P1, proposed, in progress (1 of 32 boxes ticked)
+1. agent/plans/PLAN-console-private.md -- P1, proposed, in progress (2 of 32 boxes ticked)
 2. agent/plans/PLAN-haiku-model-routing.md -- P1, executing, in progress (11 of 20 boxes ticked)
 3. agent/plans/PLAN-release-channel-consistency.md -- P1, approved, in progress (1 of 23 boxes ticked)
 4. agent/plans/PLAN-elite-to-onprem-rename.md -- P3, proposed, in progress (2 of 19 boxes ticked), dep-blocked

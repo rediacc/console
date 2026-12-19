@@ -131,14 +131,16 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Depends on: none.
   Accept: `(cd packages/cli && npx vitest run src/services/config)` rc 0 and `npm run check:ci-cli-contract` rc 0.
     (ticked) 2026-12-11T11:57:34Z by d778be9d: box judge tick: landed commit:de2b67e68a82 commit:833aabab9470 commit:2fee606253ff commit:4457e5605bbe; 6/6 clause(s) met; accept: 2 command(s) rc 0
-- [ ] MA14 [writer] A sensitive `--token` option on `provider add`, written to `cloudProviders/*/apiToken`, with the contract regenerated; `--token-env` stays. Red first: the masked command line shows the token redacted.
+- [x] MA14 [writer] A sensitive `--token` option on `provider add`, written to `cloudProviders/*/apiToken`, with the contract regenerated; `--token-env` stays. Red first: the masked command line shows the token redacted.
   Owns: the `provider add` command file under packages/cli/src/commands/, packages/shared/src/cli-contract/data/contract.generated.ts
   Depends on: none.
   Accept: `(cd packages/cli && npx vitest run src/commands)` rc 0 and `npm run check:ci-cli-contract` rc 0.
-- [ ] MA15 [writer] First-contact enrolment: one command that logs in once with a password, installs the trust line through renet, records the host key and forgets the password; the password is a sensitive field; the command is for owners and admins and raises an approval for others. Red first: a second use of the same form handle runs nothing, and the password appears in no log line.
+    (ticked) 2026-12-19T11:45:39Z by d778be9d: landed 8278f8e18f (Plan-Box trailer clauses=all, on HEAD); accept rerun 2026-12-19 rc=0: `(cd packages/cli && npx vitest run src/commands)` rc 0 and `npm run check:ci-cli-contract` rc 0.
+- [x] MA15 [writer] First-contact enrolment: one command that logs in once with a password, installs the trust line through renet, records the host key and forgets the password; the password is a sensitive field; the command is for owners and admins and raises an approval for others. Red first: a second use of the same form handle runs nothing, and the password appears in no log line.
   Owns: packages/cli/src/commands/machine/enrol.ts (new), packages/cli/src/services/machine/enrol.ts (new), packages/cli/src/commands/machine/index.ts
   Depends on: MA4, MA14 (contract regeneration order).
   Accept: `(cd packages/cli && npx vitest run src/services/machine)` rc 0.
+    (ticked) 2026-12-19T11:45:43Z by d778be9d: landed b5eb11eefd d214523395 (Plan-Box trailer clauses=all, on HEAD); accept rerun 2026-12-19 rc=0: `(cd packages/cli && npx vitest run src/services/machine)` rc 0.
 
 ### Phase Chat onboarding and providers
 

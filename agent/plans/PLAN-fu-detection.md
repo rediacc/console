@@ -77,9 +77,10 @@ For every writer box the failing test and its fix land in one commit, with the r
   Depends on: none.
   Owns: packages/shared/src/findings/babysit.ts, packages/cli/src/services/babysit/collect.ts. Tests first: no `advisory.*` code is ever emitted. Accept: `cd packages/shared && npx vitest run src/findings && cd ../cli && npx vitest run src/services/babysit` rc 0
     (ticked) 2026-12-07T17:40:25Z by d778be9d: present (survey judge, round ecf12aa9): landed 790d3aa06c, every clause found in the tree; packages/shared/src/findings/babysit.ts:355
-- [ ] DT10 [writer] Change cases (upgrade, security fix, maintenance) generalising advisory cases (packages/shared/src/advisory/case.ts:15-35).
+- [x] DT10 [writer] Change cases (upgrade, security fix, maintenance) generalising advisory cases (packages/shared/src/advisory/case.ts:15-35).
   Depends on: none.
   Owns: packages/shared/src/advisory/case.ts, packages/shared/src/advisory/schema.ts, private/account/src/services/fix-case.service.ts, private/account/src/db/schema.ts (the kind column only), private/account/drizzle/0216_*.sql (new; numbered at write time after the highest on main). Tests first: a `kind` field is rejected by the schema. Accept: `cd packages/shared && npx vitest run src/advisory && cd ../../private/account && npx vitest run tests/integration/fix-cases.test.ts` rc 0
+    (ticked) 2026-12-19T11:45:05Z by d778be9d: landed c7ed2b9bff (Plan-Box trailer clauses=all, on HEAD); accept rerun 2026-12-19 rc=0: `cd packages/shared && npx vitest run src/advisory && cd ../../private/account && npx vitest run tests/integration/fix-cases.test.ts` rc 0
 - [ ] DT11 [writer] The `image_findings` tool and the search kinds `advisories` and `images`, English-only.
   Depends on: DT6, PLAN-sma-chat-loop.md#CL3, PLAN-sma-chat-loop.md#CL13.
   Owns: packages/cli/src/services/ai/tools/image-findings.ts (new), packages/cli/src/services/ai/tools.ts (registration only). Tests first: the tool is absent from the registry. Accept: `cd packages/cli && npx vitest run src/services/ai` rc 0
