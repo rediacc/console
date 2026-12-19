@@ -733,7 +733,9 @@ def test_control_the_brief_no_longer_dumps_the_open_listing():
         for n in ast.walk(ast.parse(text))
         if isinstance(n, ast.Constant) and isinstance(n.value, str)
     }
-    assert "--open" not in strings, "no call of the brief passes --open to the worklist"
+    assert not any("--open" in x for x in strings), (
+        "no string of the brief passes --open to the worklist (review finding afb3d800.2)"
+    )
     assert '("Worklist health", _worklist_health())' in text
 
 

@@ -92,6 +92,14 @@ def _resolves(root, rel, line):
         return False
 
 
+def own_commit(landed, evidence):
+    """The first landed sha in `evidence` as `commit <sha>`, or ""."""
+    for token in SHA_RE.findall(evidence or ""):
+        if landed.landed(token):
+            return "commit %s" % token
+    return ""
+
+
 def own_pointer(root, landed, evidence):
     """The first landed sha or resolving file:line in `evidence`, or ""."""
     for m in FILELINE_RE.finditer(evidence or ""):
@@ -128,11 +136,14 @@ def admit(root, landed, item, row, open_ids, batch_ids, plan_sigs, trees, dup_id
     pointer = own_pointer(root, landed, evidence)
     # A row naming a defect closes only on a landed commit: a file:line that exists says where the code is, not that the defect is gone (review finding e1c52069.1).
     defect = bool(DEFECT_RE.search(text))
+    if defect:
+        # Read the commit on its own: own_pointer returns a file:line first, which would hide a landed sha cited after it (review finding afb3d800.1).
+        pointer = own_commit(landed, evidence)
     if verdict == "DONE":
+        if defect and not pointer:
+            return None, "names a defect, and no landed commit shows it fixed"
         if not pointer:
             return None, "done without a landed sha or a resolving file:line"
-        if defect and not pointer.startswith("commit"):
-            return None, "names a defect, and a file:line is no proof it is fixed"
         return ("done-sha" if pointer.startswith("commit") else "done-file"), pointer
     if verdict == "DUPLICATE":
         for m in PLAN_BOX_RE.finditer(evidence):
@@ -151,7 +162,7 @@ def admit(root, landed, item, row, open_ids, batch_ids, plan_sigs, trees, dup_id
         return None, "duplicate of nothing open"
     if verdict == "OBSOLETE":
         if defect:
-            if pointer.startswith("commit"):
+            if pointer:
                 return "obsolete-proven", pointer
             return None, "names a defect, no landed commit of its own"
         if pointer:
