@@ -195,7 +195,9 @@ def _detector_package_dirs() -> list[pathlib.Path]:
     )
     assert result.rc == 0, result.combined
     root = REAL_BUILD.parent.resolve()
-    dirs = [pathlib.Path(line).resolve().relative_to(root) for line in result.out.split() if line]
+    dirs = [
+        pathlib.Path(line).resolve().relative_to(root) for line in result.out.splitlines() if line
+    ]
     assert pathlib.Path("cmd/detectwasm") in dirs, (
         "the closure must hold the detector itself: %r" % dirs
     )

@@ -427,7 +427,7 @@ def build_commit(source_dir: pathlib.Path) -> str:
         text=True,
         check=False,
     )
-    lines = done.stdout.split()
+    lines = done.stdout.splitlines()
     if done.returncode != 0 or len(lines) != 2:
         return ""
     top, sha = lines

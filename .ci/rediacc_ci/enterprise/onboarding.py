@@ -947,7 +947,7 @@ def live_actions(
         return config_digest(*texts)
 
     def guard_migrations(plan: Plan, cwd: pathlib.Path, config: str) -> None:
-        """The destructive-migration guard (`migration_guard.judge`) before the apply, as deploy_account runs it: a pending migration whose `-- requires:` box is open refuses, an unreadable applied set refuses, and a fresh database (nothing applied) admits, since it holds no data to take. A bench company only warns. With no company config there is nothing to judge, and wrangler refuses the same missing file."""
+        """The destructive-migration guard (`migration_guard.judge`) before the apply, as deploy_account runs it: a pending migration whose `-- requires:` box is open refuses, an unreadable applied set refuses, and a fresh database (nothing applied) admits, since it holds no data to take. A bench company only warns about an open box, and an unreadable config or table name still refuses whatever the target. With no company config there is nothing to judge, and wrangler refuses the same missing file."""
         if not (cwd / config).is_file():
             return
         target = "the account database of company %s" % plan.company_id

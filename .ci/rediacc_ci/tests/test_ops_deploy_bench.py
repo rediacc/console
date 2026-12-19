@@ -953,6 +953,27 @@ def test_main_refuses_the_drill_flag_for_a_non_bench_region_before_anything_runs
     assert errors == [deploy_bench.drill_forensics_refusal(region)]
 
 
+def test_main_refuses_the_drill_flag_when_regions_json_cannot_be_read(monkeypatch):
+    """A missing regions.json is the named exit-2 refusal, not a traceback."""
+
+    def unreadable(_root=None):
+        raise FileNotFoundError("no regions.json")
+
+    monkeypatch.setattr(deploy_bench.bench_preflight, "bench_regions", unreadable)
+    errors: list[str] = []
+    monkeypatch.setattr(deploy_bench.log, "error", errors.append)
+    assert deploy_bench.main(["--region", "eu", DRILL]) == 2
+    assert len(errors) == 1
+    assert errors[0].startswith("%s: cannot read regions.json:" % DRILL)
+
+
+def test_the_unknown_argument_message_lists_the_drill_flag(monkeypatch):
+    errors: list[str] = []
+    monkeypatch.setattr(deploy_bench.log, "error", errors.append)
+    assert deploy_bench.main(["--wat"]) == 2
+    assert DRILL in errors[-1]
+
+
 @pytest.mark.parametrize("other", ["--seed-root", "--set-root-password"])
 def test_main_takes_the_drill_flag_with_the_deploy_form_only(monkeypatch, other):
     monkeypatch.setattr(

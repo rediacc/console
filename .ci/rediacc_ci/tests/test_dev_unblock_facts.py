@@ -1907,8 +1907,15 @@ def test_effort_outcomes_reads_the_main_checkouts_ledgers_not_a_lease_copy(tmp_p
 
 
 def test_effort_proposals_are_read_from_the_main_checkout_not_a_lease_copy(tmp_path) -> None:
-    ledgers = tmp_path / "agent" / "ledgers"
+    main = tmp_path / "main"
+    lease = tmp_path / "lease"
+    ledgers = main / "agent" / "ledgers"
     ledgers.mkdir(parents=True)
+    (lease / "agent" / "ledgers").mkdir(parents=True)
+    _jsonl(
+        lease / "agent" / "ledgers" / "effort-proposals.jsonl",
+        [{"at": "2026-12-07T00:00:00Z", "kind": "applied", "key": "kmain", "direction": "demote"}],
+    )
     _jsonl(
         ledgers / "effort-outcomes.jsonl",
         [_outcome("kmain", "2026-12-09T10:00:00Z", "work", "low")],
@@ -1917,10 +1924,12 @@ def test_effort_proposals_are_read_from_the_main_checkout_not_a_lease_copy(tmp_p
         ledgers / "effort-proposals.jsonl",
         [{"at": "2026-12-08T00:00:00Z", "kind": "applied", "key": "kmain", "direction": "promote"}],
     )
-    spec = {n: f for n, f, _lim in BT.slice_specs(tmp_path, SLICE_NOW)}["effort-outcomes"]
+    spec = {n: f for n, f, _lim in BT.slice_specs(main, SLICE_NOW)}["effort-outcomes"]
     s = _sink()
     spec(s)
-    assert "applied 2026-12-08T00:00:00Z" in "\n".join(s.lines), s.lines
+    text = "\n".join(s.lines)
+    assert "applied 2026-12-08T00:00:00Z" in text, s.lines
+    assert "2026-12-07T00:00:00Z" not in text, s.lines
 
 
 def test_ci_quick_runs_error_row_has_one_cell_per_header_column(tmp_path, monkeypatch) -> None:

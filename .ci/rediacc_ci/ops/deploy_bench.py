@@ -1435,8 +1435,8 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
     if argv and not (seed_only or password_only):
         log.error("Unknown argument: %s" % argv[0])
         log.error(
-            "deploy_bench takes no arguments but --region, --strict, --seed-root and --set-root-password; "
-            "run with --help for usage."
+            "deploy_bench takes no arguments but --region, --strict, %s, --seed-root and "
+            "--set-root-password; run with --help for usage." % DRILL_FORENSICS_PARTIAL
         )
         return 2
     if region == ALL_REGIONS and (seed_only or password_only):

@@ -173,6 +173,16 @@ def test_build_commit_reads_the_head_of_a_git_tree_and_nothing_elsewhere(tmp_pat
     assert "--message" not in port.deploy_argv("c.toml")
 
 
+def test_build_commit_reads_a_checkout_whose_path_holds_a_space(tmp_path) -> None:
+    repo = tmp_path / "My Projects" / "account"
+    repo.mkdir(parents=True)
+    git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.com"]
+    for argv in (["init", "-q"], ["commit", "-q", "--allow-empty", "-m", "x"]):
+        subprocess.run([*git, *argv], check=True, capture_output=True)
+    head = subprocess.run([*git, "rev-parse", "HEAD"], check=True, capture_output=True, text=True)
+    assert port.build_commit(repo) == head.stdout.strip()
+
+
 def test_build_commit_refuses_a_directory_inside_another_git_tree(tmp_path) -> None:
     outer = tmp_path / "outer"
     inner = outer / "private" / "account"
@@ -200,13 +210,16 @@ def test_a_dry_run_company_deploy_does_not_need_a_readable_build_commit(
 
 
 def test_a_stub_company_deploy_does_not_need_a_readable_build_commit(
-    world, monkeypatch, capsys
+    world, monkeypatch, capsys, tmp_path
 ) -> None:
     _events, company = world
     company(bench=True)
     _env(monkeypatch, creds=True)
     monkeypatch.setattr(port, "build_commit", lambda _dir: "")
-    port.main([*ARGV, "--stub", "--dry-run"])
+    (tmp_path / "workers" / "account" / CONFIG).write_text(
+        'compatibility_date = "2026-01-01"\n' + TOML
+    )
+    assert port.main([*ARGV, "--stub", "--dry-run"]) == 0
     assert "cannot be read" not in capsys.readouterr().err
     # control: the refusal does reach stderr, so the absence above means something.
     assert port.main(ARGV) == 1
