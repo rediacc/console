@@ -248,6 +248,8 @@ READ_DEPTH = 3
 LIGHT_FLAGS = frozenset({"--version", "-v", "-V", "--help", "-h"})
 # A help ask after a heavy subcommand (`go test -h`) runs nothing.
 HELP_FLAGS = frozenset({"--help", "-h"})
+# Modules that build and deploy a Worker from `python -m` (deploy_bench runs `vite build` on the account portal, about 806 MB at peak, 2026-12-19). `rediacc_ci.release.local` is left out: its entry shape is fixed by release_run.entry_refusal, and it runs from the release clone.
+HEAVY_MODULES = ("rediacc_ci.ops.deploy_bench",)
 # `uv run -m <module>` starts a module the way `python -m` does.
 UV_MODULE = frozenset({"-m", "--module"})
 # npm options that take a value, so the word after them is not the subcommand.
@@ -532,6 +534,15 @@ def _python_module(args):
     return None
 
 
+def _module_reason(module, args=()):
+    """The reason a `python -m <module>` run is heavy: pytest, or one of HEAVY_MODULES; None otherwise."""
+    if module == "pytest":
+        return "pytest"
+    if module in HEAVY_MODULES and not HELP_FLAGS & set(args):
+        return "python -m %s" % module
+    return None
+
+
 def heavy_reason(name, argv, cwd=None, depth=0):
     """What makes one run heavy (`vitest`, `pytest`, `tsc`, `esbuild`, `astro build`, `go test`, `npm run check:x`, `tsx scripts/gates/x.ts`), or None for a light one. `name` is the run's command word as typed (a path keeps its basename), `argv` the words after it; launchers (`npx`, `npm exec`) are not judged here, the command they start is. A run asking only for a version or help is light. With `cwd`, a shell script file (`bash x.sh`, `./x.sh`) and an `npm run` script outside the name families are opened (at most READ_DEPTH levels, READ_LIMIT bytes each) and judged by what their body runs; the reason names the tool found."""
     if depth > READ_DEPTH:
@@ -554,14 +565,14 @@ def heavy_reason(name, argv, cwd=None, depth=0):
             return None
         return "%s %s" % (base, sub)
     if re.match(r"^python[0-9.]*$", base):
-        return "pytest" if _python_module(args) == "pytest" else None
+        return _module_reason(_python_module(args), args)
     if base == "uv" and args[:1] == ["run"]:
         rest = args[1:]
         k = first_word(rest, VALUE_OPTIONS["uv"] | UV_MODULE)
         options = rest[: len(rest) if k is None else k]
         for i, word in enumerate(options):
             if word in UV_MODULE:
-                return "pytest" if options[i + 1 : i + 2] == ["pytest"] else None
+                return _module_reason(options[i + 1] if i + 1 < len(options) else None, rest)
         return heavy_reason(rest[k], rest[k + 1 :], cwd, depth + 1) if k is not None else None
     if base in ("tsx", "node"):
         k = first_word(args, VALUE_OPTIONS["node"], INLINE_CODE["node"])

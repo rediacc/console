@@ -245,6 +245,20 @@ ROWS: list[Any] = [
     ("npm install", "npm install", False),
     ("go build", "go build ./...", True, "(go build)"),
     ("go version", "go version", False),
+    # 2026-12-19: an unwrapped deploy_bench (it runs `vite build` on the account portal) was allowed.
+    (
+        "deploy_bench unwrapped",
+        "PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu",
+        True,
+        "(python -m rediacc_ci.ops.deploy_bench)",
+    ),
+    (
+        "deploy_bench wrapped",
+        "PYTHONPATH=.ci python3 /ROOT/.ci/rediacc_ci/dev/lease_weight.py --heavy /ROOT python3 -m rediacc_ci.ops.deploy_bench --region eu",
+        False,
+    ),
+    ("deploy_bench --help", "PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --help", False),
+    ("another ops module", "PYTHONPATH=.ci python3 -m rediacc_ci.ops.reset_bench --help", False),
     (
         "tsx gen with a gates tsconfig",
         "npx tsx --tsconfig scripts/gates/tsconfig.json scripts/gen/gen-docs.ts",
