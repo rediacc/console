@@ -9952,7 +9952,7 @@
   {
     "id": "search-6972",
     "content": "Notice periods",
-    "body": "| Event | Period | |---|---| | Adding or replacing a subcontractor | At least 30 days before the change, by updating the Data Processing Agreement and notifying the account email. A reasonable objection within that period can lead to termination of the affected services with a refund of prepaid fees. | | Material change to the Terms of Service | At least 30 days before it takes effect | | Price change | 30 days, effective at the start of the next billing period | | Cure of a material breach before termination | 30 days after written notice | | Account data export after termination | Within 30 days, then deletion from active systems | | Security incident at Rediacc | Early warning within 24 hours, notification within 72 hours and a final report within one month of the notification, counted from Rediacc's awareness. See Security Incident Response. | A first notice within 4 hours of awareness for organizations on a DORA profile is planned and not shipped. Until it ships, the 24-hour early warning applies to every organization.",
+    "body": "| Event | Period | |---|---| | Adding or replacing a subcontractor | At least 30 days before the change, by updating the Data Processing Agreement and notifying the account email. A reasonable objection within that period can lead to termination of the affected services with a refund of prepaid fees. | | Material change to the Terms of Service | At least 30 days before it takes effect | | Price change | 30 days, effective at the start of the next billing period | | Cure of a material breach before termination | 30 days after written notice | | Account data export after termination | Within 30 days, then deletion from active systems | | Security incident at Rediacc | Early warning within 24 hours, notification within 72 hours and a final report within one month of the notification, counted from Rediacc's awareness. See Security Incident Response. | A best-effort first notice within 4 hours of Rediacc's awareness for organizations on a DORA profile is planned and not shipped. It stays a best effort, not a guarantee, until a named backup and a second page route exist. Until it ships, the 24-hour early warning applies to every organization.",
     "excerpt": "| Event | Period | |---|---| | Adding or replacing a subcontractor | At least 30 days before the change, by updating the Data Processing Agreement and...",
     "category": "Documentation",
     "page": "/en/docs/dora-provider-sheet",
@@ -10000,8 +10000,8 @@
   {
     "id": "search-6976",
     "content": "Planned and not shipped",
-    "body": "A 4-hour first notice for organizations on a DORA profile. A DORA contact address per organization as an incident notice recipient. DORA incident report drafts in the Commission templates, for the financial entity's own reporting. Rediacc's identification block (legal name, registry code, EUID, LEI when held) printed on each incident notice.",
-    "excerpt": "A 4-hour first notice for organizations on a DORA profile. A DORA contact address per organization as an incident notice recipient. DORA incident repo...",
+    "body": "A best-effort first notice within 4 hours of awareness for organizations on a DORA profile. A DORA contact address per organization as an incident notice recipient. DORA incident report drafts in the Commission templates, for the financial entity's own reporting. Rediacc's identification block (legal name, registry code, EUID, LEI when held) printed on each incident notice.",
+    "excerpt": "A best-effort first notice within 4 hours of awareness for organizations on a DORA profile. A DORA contact address per organization as an incident not...",
     "category": "Documentation",
     "page": "/en/docs/dora-provider-sheet",
     "fragment": "planned-and-not-shipped",
