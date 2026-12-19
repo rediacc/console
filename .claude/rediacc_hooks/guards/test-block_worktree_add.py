@@ -2950,14 +2950,14 @@ WRAPPED_ROWS = [
         " ".join([WRAP + " " + ROOT] * 2) + " git status",
     ),
     (
-        "wrapped: four nested systemd-run wrappers around a benign command are refused as too deep",
+        "wrapped: systemd-run wrappers nested past the walk's cap are refused as unread",
         True,
-        "systemd-run --user --scope " * 4 + "true",
+        "systemd-run --user --scope " * 30 + "true",
     ),
     (
-        "wrapped: three nested systemd-run wrappers around a benign command stay allowed",
+        "wrapped: four nested systemd-run wrappers around a benign command are read and allowed",
         False,
-        "systemd-run --user --scope " * 3 + "true",
+        "systemd-run --user --scope " * 4 + "true",
     ),
     ("wrapped: lease_weight runs git status", False, "%s --heavy %s git status" % (WRAP, ROOT)),
     ("wrapped: systemd-run runs true", False, "systemd-run --user --scope -p MemoryMax=1G true"),
