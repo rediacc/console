@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-19T16:18:59.782Z",
+  "generatedAt": "2026-12-19T19:59:07.611Z",
   "legs": [
     {
       "index": 1,
@@ -261,6 +261,7 @@
         "pytest:.ci/rediacc_ci/tests/test_dev_land_pr_task.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_pick_resolve.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_worktree_queued_instead.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree_spike.py",
         "pytest:.ci/rediacc_ci/tests/test_differential_pin_tokens.py",
         "pytest:.ci/rediacc_ci/tests/test_docker_cleanup_staging.py",
@@ -855,6 +856,7 @@
         "pytest:.ci/rediacc_ci/tests/test_dev_land_blame.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_followups.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_lock_fairness.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_land_queue_holds.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_resolvers.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_shard_step.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_lease_pytest.py",
