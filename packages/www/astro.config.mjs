@@ -174,9 +174,8 @@ export default defineConfig({
     define: {
       __APP_VERSION__: JSON.stringify(version),
     },
-    // Dev only: `server.proxy` is read by `astro dev` alone (a build and `astro preview` never see it), so the pricing
-    // calculator's same-origin `/account/api/v1` calls reach a local account API. The default is the dev gateway's port
-    // (`./run.sh account dev`, GATEWAY_PORT 4800); ACCOUNT_DEV_ORIGIN points it at another local account server.
+    // Dev only: `server.proxy` is read by `astro dev` alone (a build and `astro preview` never see it), so the pricing calculator's same-origin `/account/api/v1` calls reach a local account API.
+    // The default is the dev gateway's port (`./run.sh account dev`, GATEWAY_PORT 4800); ACCOUNT_DEV_ORIGIN points it at another local account server.
     server: {
       proxy: {
         '/account/api': {

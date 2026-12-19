@@ -301,9 +301,7 @@ export async function verifyHeaderSignature(
 ): Promise<boolean> {
   const mldsa = publicKey.algorithm.name === MLDSA65_ALGORITHM;
   if (signature.length !== (mldsa ? MLDSA65_SIGNATURE_BYTES : 64)) return false;
-  // Bytes that are no JSON object carry no key id: an Ed25519 check proceeds (decodeHeader judges
-  // the header), an ML-DSA-65 one fails, since its header must name the key. A key_id that is no
-  // string fails either way, as Go's string field refuses it.
+  // Bytes that are no JSON object carry no key id: an Ed25519 check proceeds (decodeHeader judges the header), an ML-DSA-65 one fails, since its header must name the key. A key_id that is no string fails either way, as Go's string field refuses it.
   const named = headerKeyId(headerBytes);
   if (named === null) return false;
   if (mldsa || named !== undefined) {

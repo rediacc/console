@@ -269,9 +269,7 @@ export async function fixHoldState(
   call: { command: AiApprovalCommand; risk: AiApprovalRisk },
   stepKey: StepKey | undefined
 ): Promise<AiFixHoldState> {
-  // The call's command and a plan step share one keyed digest form (shared fix-plan.ts, AP17) under the step key the
-  // turn's slice carries; a value the plan schema would refuse simply digests to something no plan step carries. A
-  // turn with no key matches no step and clears nothing (fail closed).
+  // The call's command and a plan step share one keyed digest form (shared fix-plan.ts, AP17) under the step key the turn's slice carries; a value the plan schema would refuse simply digests to something no plan step carries. A turn with no key matches no step and clears nothing (fail closed).
   const digest = stepKey
     ? await fixStepDigest(
         call.command as Pick<

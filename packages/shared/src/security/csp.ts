@@ -45,8 +45,7 @@ export const CONSOLE_CSP_DIRECTIVES: ReadonlyArray<readonly [string, readonly st
   ['img-src', ["'self'", 'data:']],
   ['font-src', ["'self'"]],
   // media.rediacc.com serves the local speech model files, which exceed the Workers static-asset limit.
-  // The marketing origin answers one cookie-free HEAD: the reachability probe before the signed-in hint bounce
-  // (private/account web/src/lib/hint-bounce.ts, workers/www/src/session-hint.ts).
+  // The marketing origin answers one cookie-free HEAD: the reachability probe before the signed-in hint bounce (private/account web/src/lib/hint-bounce.ts, workers/www/src/session-hint.ts).
   ['connect-src', ["'self'", TURNSTILE_ORIGIN, WK_MEDIA_ORIGIN, WK_SITE_ORIGIN]],
   ['frame-src', ["'self'", TURNSTILE_ORIGIN]],
   // the config-session SharedWorker, the Whisper worker and the service worker, all same-origin.

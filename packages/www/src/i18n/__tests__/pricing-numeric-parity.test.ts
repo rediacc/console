@@ -59,10 +59,8 @@ describe('pricing numeric facts match English', () => {
     expect(drift).toEqual([]);
   });
 
-  // A FAQ answer naming 14 days: since the card trial ended with Stripe (2026-12-14) English names 14 only for the
-  // free Professional capacity reaching its full machines (pricing 2026-12-17), so a locale with more such answers
-  // still names the retired trial and one with fewer misses the capacity sentence. Items may be reordered, so answers
-  // are found by content, never by position.
+  // A FAQ answer naming 14 days: since the card trial ended with Stripe (2026-12-14) English names 14 only for the free Professional capacity reaching its full machines (pricing 2026-12-17), so a locale with more such answers still names the retired trial and one with fewer misses the capacity sentence.
+  // Items may be reordered, so answers are found by content, never by position.
   it.each(locales)('%s names 14 days in as many FAQ answers as English', (file) => {
     expect(trialAnswers(load(file).pages.pricing.faq.items)).toHaveLength(
       trialAnswers(en.faq.items).length
@@ -79,6 +77,8 @@ describe('pricing numeric facts match English', () => {
     expect(trialAnswers([{ answer: 'no trial length here' }])).toEqual([]);
     expect(trialAnswers(items)).toHaveLength(2);
     expect(trialAnswers(en.faq.items)).toHaveLength(1);
-    expect(en.faq.items.filter((item: { answer: string }) => /\btrial\b/i.test(item.answer))).toEqual([]);
+    expect(
+      en.faq.items.filter((item: { answer: string }) => /\btrial\b/i.test(item.answer))
+    ).toEqual([]);
   });
 });

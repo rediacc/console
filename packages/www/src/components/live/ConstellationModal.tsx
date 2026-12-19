@@ -58,10 +58,8 @@ function IntroVideo({ video, title, lang, active, labels, pip }: IntroVideoProps
   // Off in Firefox, whose own picture-in-picture entries the modal cannot follow (utils/picture-in-picture.ts). Read once: the player is built from the stage's attributes on mount.
   const [pipMode] = useState(() => dialogPipMode(document));
 
-  // The site's player (tutorial-video-mount.ts, the one the video theater builds), built on the stage from its
-  // data attributes; its chunk and stylesheets load now. It starts on its own unless the visitor asked for
-  // reduced motion, where its own play control over the poster starts it. Closing pauses it, and brings it back
-  // from picture-in-picture.
+  // The site's player (tutorial-video-mount.ts, the one the video theater builds), built on the stage from its data attributes; its chunk and stylesheets load now.
+  // It starts on its own unless the visitor asked for reduced motion, where its own play control over the poster starts it. Closing pauses it, and brings it back from picture-in-picture.
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;

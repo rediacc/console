@@ -5,7 +5,7 @@
  *
  * "Community" is retired as a public name: COMMUNITY is shown as "Free" (the free plan of a
  * registered account) and FREE as "Free license" (no account). PROFESSIONAL on the
- * 'free-eligible' basis is "Professional, free if you qualify". "Custom" is never a plan name.
+ * 'free-eligible' basis is `"Professional, free if you qualify"`. "Custom" is never a plan name.
  *
  * A localized surface keeps one catalog key per PlanNameId and maps the id to its own literal
  * t() call, so the key-usage gates still see every key.

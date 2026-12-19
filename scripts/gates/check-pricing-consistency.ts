@@ -23,7 +23,7 @@
  * the English pricing copy types (operator decision 2026-12-17: 2 users, 10 for education and
  * open-source projects) is held to freeProfessionalUserCap, and its machine ceiling (3 machines active at once, operator
  * decision 2026-12-17) to FREE_PROFESSIONAL_MACHINES_AT_ONCE. An Enterprise figure a quote may raise
- * (ENTERPRISE_QUOTE_RAISABLE, operator decision 2026-12-17) reads "Set in your quote (default N)" with N its PLAN_LIMITS
+ * (ENTERPRISE_QUOTE_RAISABLE, operator decision 2026-12-17) reads `"Set in your quote (default N)"` with N its PLAN_LIMITS
  * value, and Enterprise repositories read "No limit" (the account server enforces no cap). The annual saving the page
  * states is one figure computed from PLAN_PRICING ("Annual saves 13%", operator decision 2026-12-17), and the hero's
  * "from" price is the {{price}} placeholder. Every run first
@@ -211,8 +211,8 @@ function isNoLimitText(raw: string): boolean {
 }
 
 /**
- * The value of an Enterprise default a quote may raise, as the pricing page writes it: "Set in your quote (default 15,000)"
- * is 15000, "Set in your quote (default 1 TB)" is 1024 (GB). Null when the cell is not in that form.
+ * The value of an Enterprise default a quote may raise, as the pricing page writes it: `"Set in your quote (default 15,000)"`
+ * is 15000, `"Set in your quote (default 1 TB)"` is 1024 (GB). Null when the cell is not in that form.
  */
 function quoteDefaultValue(raw: string): number | null {
   const m = /^Set in your quote \(default (\d[\d,]*(?:\.\d+)?)\s*(GB|TB)?\)$/i.exec(raw.trim());

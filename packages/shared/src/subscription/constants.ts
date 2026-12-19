@@ -540,7 +540,7 @@ export const ENTERPRISE_MIN_FLOATING_LICENCES = 40;
  * The Enterprise plan figures a quote may raise (operator decision 2026-12-17): the PLAN_LIMITS value is the default, and
  * the per-subscription override a root sets with PUT /admin/subscriptions/:id replaces it (resolveEffectiveLimits in
  * private/account/src/services/effective-limits.ts applies each one). The pricing page reads these cells as
- * "Set in your quote (default <value>)". Every other Enterprise figure is fixed. An account test holds each entry to an
+ * `"Set in your quote (default <value>)"`. Every other Enterprise figure is fixed. An account test holds each entry to an
  * override the resolver applies and adminUpdateSubscriptionSchema accepts.
  */
 export const ENTERPRISE_QUOTE_RAISABLE = [
