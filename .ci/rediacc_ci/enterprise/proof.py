@@ -1473,7 +1473,5 @@ def _run_bound(args: argparse.Namespace, lab: Lab | None) -> int:
 
 
 if __name__ == "__main__":
-    # Run as `-m`, this module is `__main__` and the lab and deploy modules import `rediacc_ci.enterprise.proof` as a second module, so their `LabError` is not this one's and `LAB_ERRORS` would miss it. One module object serves the run: call the imported `main`.
-    from rediacc_ci.enterprise.proof import main as _main
-
-    raise SystemExit(_main(sys.argv[1:]))
+    # Run as `-m`, this module is `__main__` and the lab and deploy modules import `rediacc_ci.enterprise.proof` as a second module, so their `LabError` is not this one's and `LAB_ERRORS` would miss it. One module object serves the run: call the `main` of the imported module.
+    raise SystemExit(importlib.import_module("rediacc_ci.enterprise.proof").main(sys.argv[1:]))
