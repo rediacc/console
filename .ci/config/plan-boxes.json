@@ -3110,17 +3110,17 @@
       "owner": "164e0358",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 6,
-      "done": 1,
+      "open": 5,
+      "done": 2,
       "open_sigs": [
         "12b1c5cc",
-        "5465c9bc",
         "8c92bfff",
         "8d71f9b0",
         "aab1f40a",
         "eb4a1f54"
       ],
       "done_sigs": [
+        "5465c9bc",
         "b1fd2e88"
       ]
     },

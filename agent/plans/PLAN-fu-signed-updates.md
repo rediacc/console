@@ -34,9 +34,10 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
 - [ ] UM1 [writer] Verify a detached manifest signature against a pinned key; trust a binary hash only from a verified manifest; follow only https redirects, with a hop limit (packages/cli/src/services/update/updater.ts:33-42, :357-377, :460-477).
   Depends on: PLAN-post-quantum.md#PQ2.
   Owns: packages/cli/src/services/update/updater.ts, packages/cli/src/services/update/manifest-signature.ts (new), packages/cli/src/services/__tests__/updater.test.ts. Tests first: a manifest with an agreeing SHA-256 and a bad signature installs today. Accept: `cd packages/cli && npx vitest run src/services/__tests__/updater.test.ts` rc 0
-- [ ] UM2 [writer] The release pipeline signs the manifest; the edge and stable manifest checks refuse an unsigned one.
+- [x] UM2 [writer] The release pipeline signs the manifest; the edge and stable manifest checks refuse an unsigned one.
   Depends on: PLAN-post-quantum.md#PQ2.
   Owns: .ci/rediacc_ci/release/check_edge_manifest.py, .ci/rediacc_ci/release/check_stable_manifest.py, .ci/rediacc_ci/release/sign_manifest.py (new), .ci/rediacc_ci/tests/test_manifest_signature.py (new). Tests first: a planted unsigned manifest passes both checks today. Accept: `PYTHONPATH=.ci python3 -m pytest .ci/rediacc_ci/tests/test_manifest_signature.py` rc 0
+    (ticked) 2026-12-19T10:01:02Z by d778be9d: UM2 landed in 4f479bcb1f: .ci/rediacc_ci/release/sign_manifest.py signs the CLI manifest; pytest .ci/rediacc_ci/tests/test_manifest_signature.py rc=0 (25 passed) on the landed tree
 - [ ] UM3 [operator] Mint the release signing key offline and hand over the public half; production keys follow PLAN-post-quantum PQ7.
   Depends on: none.
   Owns: none. Accept: the key id recorded under the box
