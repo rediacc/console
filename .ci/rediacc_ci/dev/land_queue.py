@@ -367,7 +367,7 @@ def empty_leases(common, ids):
 
 def rebasing_leases(common, ids):
     """`{lease id: repo}` of the leases among `ids` whose tree, in the console or a submodule of its record, has a rebase in progress (`rebase-merge` or `rebase-apply` under the git dir): its HEAD is mid-rebase, so what the batch would pick is not the lease's work. A lease with no record or tree, or a directory git cannot read, is not named here (the batch refuses a missing lease by name)."""
-    found_in = {}
+    found_in: dict[str, str] = {}
     for lease_id in ids:
         found = lease_tree_bases(common, lease_id)
         if found is None or not found[0].is_dir():
@@ -704,7 +704,7 @@ def set_aside_ids(common, entries=None):
     held = {lease_id for e in running.values() for lease_id in e.get("ids") or ()}
     if not held:
         return set()
-    found = set()
+    found: set[str] = set()
     for ev in _events(common):
         if ev.get("event") == "enqueue":
             found.difference_update(ev.get("ids") or ())  # queued again after an older deferral
@@ -1417,7 +1417,7 @@ def floor_step_bodies(out):
 def step_compare(root, out, labels, run_step):
     """`(new findings, why)` of the red non-pytest steps `labels` against the landing tip: each step is rerun there (`run_step`, default `default_tip_step`) and the finding lines the lease's run has and the tip's lacks are new, the unit being the line as pytest's is the test id. `(None, why)` when a step has no rerun or no output to compare, or the tip run cannot start."""
     bodies = floor_step_bodies(out)
-    new = []
+    new: list[str] = []
     for label in labels:
         section = bodies.get(label[:160])
         findings = step_findings(root, section[1]) if section else set()
@@ -1692,7 +1692,7 @@ def floor_groups(ids, links):
         if ra != rb:
             parent[max(ra, rb, key=ids.index)] = min(ra, rb, key=ids.index)
 
-    named = {}
+    named: dict[str, str] = {}
     for lease_id in ids:
         link = links.get(lease_id)
         if link is None:
@@ -1702,7 +1702,7 @@ def floor_groups(ids, links):
                 union(lease_id, dep)
         if link.group:
             union(named.setdefault(link.group, lease_id), lease_id)
-    members = {}
+    members: dict[str, list[str]] = {}
     for lease_id in ids:
         members.setdefault(find(lease_id), []).append(lease_id)
     groups = []
@@ -1893,6 +1893,135 @@ def _floor_receipt(tree, base):
     return receipt
 
 
+def floor_key(tree, base):
+    """What a floor result in the lease tree `tree` stays valid for: its HEAD tree, the base its change set is read from, and a tree with no uncommitted or untracked change; None when the tree is dirty or git cannot read it, so no result is kept or reused."""
+    head = git_bounded.run(
+        ["git", "-C", str(tree), "rev-parse", "HEAD^{tree}"], capture_output=True, text=True
+    )
+    status = git_bounded.run(
+        ["git", "-C", str(tree), "status", "--porcelain", "--untracked-files=normal"],
+        capture_output=True,
+        text=True,
+    )
+    if head.returncode != 0 or status.returncode != 0 or status.stdout.strip():
+        return None
+    return (head.stdout.strip(), base or "")
+
+
+class EarlyFloors:
+    """QS2 of PLAN-land-queue-speed-2.md: the floors of the next pending entries, run while a batch runs its gates, so their turn finds the result ready.
+    `start(ids)` floors each lease of `ids` in its own tree, at most FLOOR_WORKERS at once (the floor weight; each floor is its own `lease_weight --heavy` scope); `stop()` starts no further floor and leaves the running ones to finish.
+    `take(lease_id, tree, base)` waits for that lease's floor when one runs, and returns its `(rc, out, deferral, seconds)` only while `floor_key` still reads the key it was run at: a new commit, a refresh (a new base) or a dirty tree voids it, and the floor then runs again as before. A floor that raised keeps no result."""
+
+    def __init__(self, run_floor, read_deferral=None, workers=None):
+        self.run_floor = run_floor
+        self.read_deferral = lease_deferral if read_deferral is None else read_deferral
+        self.pool = concurrent.futures.ThreadPoolExecutor(
+            max_workers=max(1, FLOOR_WORKERS if workers is None else workers)
+        )
+        self.futures: dict[str, concurrent.futures.Future] = {}
+        self.stopped = threading.Event()
+
+    def start(self, leases):
+        """Floor each `(lease_id, tree, base)` not already floored or running."""
+        self.stopped.clear()
+        for lease_id, tree, base in leases:
+            if lease_id not in self.futures:
+                self.futures[lease_id] = self.pool.submit(self._one, tree, base)
+
+    def _one(self, tree, base):
+        if self.stopped.is_set():
+            return None
+        key = floor_key(tree, base)
+        if key is None:
+            return None
+        started = time.monotonic()
+        try:
+            rc, out = self.run_floor(tree)
+        except subprocess.TimeoutExpired as exc:
+            rc, out = FLOOR_NOT_FINISHED_RC, "the floor was killed at its %s s bound" % exc.timeout
+        except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+            return None
+        deferral = self.read_deferral(tree) if rc == 0 else None
+        if floor_key(tree, base) != key:
+            return None
+        return key, (rc, out, deferral), time.monotonic() - started
+
+    def stop(self):
+        self.stopped.set()
+
+    def is_alive(self):
+        """True while an early floor runs, so the drainer's restart check (`_RestartCheck`) waits for it rather than leaving it orphaned in its lease tree."""
+        return any(not f.done() for f in self.futures.values())
+
+    def join(self):
+        self.pool.shutdown(wait=True)
+
+    def take(self, lease_id, tree, base):
+        future = self.futures.pop(lease_id, None)
+        if future is None or future.exception() is not None:
+            return None
+        found = future.result()
+        if found is None:
+            return None
+        key, result, seconds = found
+        if floor_key(tree, base) != key:
+            return None
+        return (*result, seconds)
+
+
+def early_floor_leases(common, entries, skip, limit, root):
+    """`[(lease_id, tree, base)]` of the leases the next pending entries of `entries` hold, in start order, at most `limit`.
+    Left out: a lease of `skip` (the running batch), one tied to another by `Depends-On-Lease` or `Land-Group` (its floor runs on a combined tree in its batch), one a pre-floor hold stops (`pre_floor_holds`), and one with no readable record or tree."""
+    ids: list[str] = []
+    for e in _start_order(entries, open_areas(common)):
+        ids.extend(i for i in e["ids"] if i not in skip and i not in ids)
+        if len(ids) >= limit:
+            break
+    ids = ids[:limit]
+    if not ids:
+        return []
+    _paths, links = lease_group_inputs(common, ids)
+    ids = [i for i in ids if not (links.get(i) and (links[i].depends or links[i].group))]
+    held = pre_floor_holds(common, {"ids": ids, "root": root}) if ids else {}
+    out = []
+    for lease_id in ids:
+        if lease_id in held:
+            continue
+        try:
+            found = lease_tree_bases(common, lease_id)
+        except RuntimeError:
+            continue
+        if found is None or not found[0].is_dir():
+            continue
+        out.append((lease_id, found[0], (found[1] or {}).get(".")))
+    return out
+
+
+def _start_early_floors(common, early, batch_entry, reds):
+    """Start the early floors of the next pending entries while `batch_entry` runs (QS2), at most the next batch's size (`land_groups.batch_limit`); a reading that fails starts none and is named on the drainer log, since the floors then run in their own turn as before."""
+    if early is None:
+        return
+    try:
+        leases = early_floor_leases(
+            common,
+            fold(common).values(),
+            set(batch_entry["ids"]) | set(reds),
+            land_groups.batch_limit(common),
+            batch_entry.get("root") or ".",
+        )
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+        _drainer_log(common, "early floors: none started: %s: %s" % (type(exc).__name__, exc))
+        return
+    if leases:
+        _drainer_log(
+            common,
+            "early floors: started for lease(s) %s while entry %s runs"
+            % (" ".join(i for i, _t, _b in leases), batch_entry.get("n")),
+        )
+        early.start(leases)
+
+
 def floor_reds(
     common,
     n,
@@ -1906,18 +2035,20 @@ def floor_reds(
     run_step=None,
     make_combined=None,
     read_receipt=None,
+    early=None,
 ):
     """`{lease id: reason}` of the leases of `entry` whose changed paths fail the floor (WC4), each recorded as a `deferred` event of entry `n` and written to its log. The floor runs in the lease's tree before the batch, so only that lease is deferred; its reason carries the floor output and names the author agent to resume. A pytest red is read against the landing tip first (`floor_compare`, finding #22a751f9): only the failing ids run there (`run_tip`, default `default_tip_floor`), and a lease whose every failure also fails on the tip is not deferred, its counts logged as `floor-known`; a tip run that cannot be read defers as before and says why.
     The floors run at the same time, at most `FLOOR_WORKERS` at once; the tip compares then run one after another in lease order, since they share the queue's checkout, and the verdicts and log lines keep lease order. Before its floor, each lease's dependencies are re-seeded when they need it (`run_reseed`, default `default_reseed`, which returns `[]` for a lease that needs nothing): a slimmed lease, or one without its root `node_modules`, would otherwise fail the floor on missing modules alone (2026-12-15, after `gc --slim`). A re-seed that raises defers the lease with the seed's own error, not as a floor red, and its floor does not run; a re-seed that ran is named in the entry's log and on the drainer's log. A lease with no record or no tree has no floor here (the batch refuses it by name); a record that cannot be read (`lease_tree_bases` raises) is a floor red naming that error, and a red of that kind names no test id, so it defers without a tip compare.
     A DEPENDENCY GROUP IS JUDGED WHOLE. Leases of the batch tied by `Depends-On-Lease` or one `Land-Group` name (`floor_groups`, a cycle being one group) land together, and each may need another's change, so their own trees can never pass alone (2026-12-19: leases a316cc27 and a96ce9a0, each failing the secret-set check without the other). Their floor runs once on the combined tree (`make_combined`, default `CombinedFloorTree`), its red is recorded against every member as the group's, and a green passes them all; a group the combined tree refuses (`GroupFloorRefusedError`) runs each member's floor alone, as before, and the log says why. A lone lease runs its floor in its own tree unless its floor receipt still holds (`read_receipt`, default `floor_receipt`): then the floor is skipped and the batch log and a `floor-reused` event say so; a combined group tree has no receipt and always runs its floor."""
     make_combined = CombinedFloorTree if make_combined is None else make_combined
     read_receipt = floor_receipt if read_receipt is None else read_receipt
-    bases, reused = {}, {}
+    bases, reused, early_used = {}, {}, {}
     run_tip = default_tip_floor if run_tip is None else run_tip
     run_reseed = default_reseed if run_reseed is None else run_reseed
     read_deferral = lease_deferral if read_deferral is None else read_deferral
     read_holds = pre_floor_holds if read_holds is None else read_holds
-    reds, known_lines, trees, unread, notes = {}, [], [], {}, []
+    reds, known_lines, trees, unread = {}, [], [], {}
+    notes: list[str] = []
     deferrals = {}
     # A lease that depends on an unlanded lease outside the batch is deferred as dependent before its floor, as the picks would: its floor would run against a tree missing that lease's work, and the red would be recorded against its author.
     held = read_holds(common, entry)
@@ -1988,6 +2119,12 @@ def floor_reds(
         if stop.is_set():
             return None
         try:
+            if not combined and early is not None:
+                # QS2: a floor run during the previous batch, still valid for this tree, is used as is.
+                hit = early.take(_members[0], tree, bases.get(_members[0]))
+                if hit is not None:
+                    early_used[_members[0]] = hit[3]
+                    return hit[:3]
             if not combined:
                 receipt = read_receipt(tree, bases.get(_members[0]))
                 if receipt is not None:
@@ -2102,6 +2239,11 @@ def floor_reds(
     for lease_id, tree_sha in sorted(reused.items()):
         notes.append(
             "floor: lease %s reused its floor receipt for tree %s\n" % (lease_id, tree_sha[:12])
+        )
+    for lease_id, seconds in sorted(early_used.items()):
+        notes.append(
+            "floor: lease %s used its early floor run during the previous batch (%.0fs)\n"
+            % (lease_id, seconds)
         )
     with _flock(pathlib.Path(common) / QUEUE_LOCK):
         for lease_id, tree_sha in sorted(reused.items()):
@@ -3912,6 +4054,7 @@ def drain(
     run_canary=None,
     run_tip=None,
     run_reseed=None,
+    early=None,
 ):
     """Take the entries in order until the queue is empty; with the queue empty, a lease deferred for staged changes is queued again once every index its refusal named reads clean, and while one still waits on a stage git reads as present the drainer stays up, polling every `STAGE_POLL_S` seconds (`sleep`, `clock`) for at most `stage_linger` seconds (default `stage_linger_s()`) since the wait began, so the lease lands without a hand requeue once the stage is committed (worklist a43284ad); returns 0, or 1 when another drainer holds the lock.
     Between entries it re-executes itself when its code changed (`_RestartCheck`); `run_reseed` is the seam for the dependency re-seed before each floor (`floor_reds`); `identity` and `reexec` are the seams for that. After each batch the pick conflicts are refreshed (`_retry_conflicts`, `run_refresh` default `default_refresh`), an open area holding a deferred lease with no repair in flight is read again on the tip and its green gates close (`_recheck_held_areas`, whose closure requeues the leases it released), a lease held on an open area whose brief names a file it changes is tried as that area's repair (`_try_repair_candidates`, `run_gates` default `default_candidate_gates`), and a green marker with nothing open starts the full check run and push (`_dispatch_ci_push`, `ci_push` default a `CiQuickPush`)."""
@@ -3919,10 +4062,13 @@ def drain(
     run_refresh = default_refresh if run_refresh is None else run_refresh
     run_gates = default_candidate_gates if run_gates is None else run_gates
     ci_push = CiQuickPush() if ci_push is None else ci_push
+    # QS2: the early floors run while a batch runs (`EarlyFloors`); a test that passes its own `run_floor` gets none unless it passes `early`.
+    if early is None and run_floor is None:
+        early = EarlyFloors(default_floor)
     run_floor = default_floor if run_floor is None else run_floor
     run_canary = default_canary if run_canary is None else run_canary
     _log_dir(common).mkdir(parents=True, exist_ok=True)
-    workers: list[Any] = []
+    workers: list[Any] = [early] if early is not None else []
     with _flock(common / DRAINER_LOCK, blocking=False, patience=DRAINER_LOCK_PATIENCE) as held:
         if held is None:
             log.info("land queue: another drainer is running; this one leaves the queue to it")
@@ -3980,15 +4126,22 @@ def drain(
                 },
                 keep=sorted({i for e in group for i in e.get("keep") or ()}),
             )
-            reds = floor_reds(common, n, batch_entry, run_floor, path, run_tip, run_reseed)
+            reds = floor_reds(
+                common, n, batch_entry, run_floor, path, run_tip, run_reseed, early=early
+            )
             batch_entry["ids"] = [i for i in batch_entry["ids"] if i not in reds]
             touching = shared_touchers(common, batch_entry["ids"])
             try:
+                if batch_entry["ids"]:
+                    _start_early_floors(common, early, batch_entry, reds)
                 rc = run_batch(batch_entry, path) if batch_entry["ids"] else 1
             except (OSError, subprocess.SubprocessError) as exc:
                 rc = 255
                 with open(path, "a", encoding="utf-8") as out:
                     out.write("land queue: the batch could not run: %s\n" % exc)
+            finally:
+                if early is not None:
+                    early.stop()
             with open(path, "a", encoding="utf-8") as out:
                 out.write("batch rc=%d\n" % rc)
             for other in group[1:]:
@@ -4243,7 +4396,7 @@ def cmd_queue(args, me, common, spawn=_spawn_drainer):
             % ", ".join(missing)
         )
         return 1
-    remarked = []
+    remarked: list[int] = []
     try:
         n = enqueue(
             common,

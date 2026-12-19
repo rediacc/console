@@ -13,6 +13,7 @@ import pathlib
 import re
 import subprocess
 import sys
+from typing import Any
 
 MERGED_RE = re.compile(r"^merged into entry \d+")
 AREA_RE = re.compile(r"touches the open area (\S+?)(?:[ ,;(]|$)")
@@ -85,7 +86,7 @@ def stats(events, since=""):
     by_entry = collections.defaultdict(list)
     for e in events:
         by_entry[str(e.get("n"))].append(e)
-    batches = []
+    batches: list[dict[str, Any]] = []
     for n, rows in by_entry.items():
         done = [r for r in rows if r.get("event") == "done"]
         if not done or not any(r.get("event") == "batch" for r in rows):

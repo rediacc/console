@@ -3295,7 +3295,7 @@ def _records(common, *ids):
 def test_control_a_lease_held_behind_two_areas_stays_deferred_while_the_second_is_open(common):
     open_area(common, "fam:a", "fam:b")
     _records(common, "a-1")
-    calls = []
+    calls: list[Any] = []
     batch = _area_batch(common, calls, {"a-1": ["fam:a", "fam:b"]})
     lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
     lq.drain(common, batch, FakeRuns().then)
@@ -3326,7 +3326,7 @@ _REAL_DEFAULT_FLOOR = lq.default_floor
 
 def test_the_queued_floor_hands_verify_changed_its_own_deadline(monkeypatch, tmp_path):
     """verify-changed's default deadline is 600 s; a queued floor ran 7 to 12 minutes and ended rc=124 on that default while the subprocess allowed an hour (2026-12-15, leases 1536, 1702, 1713). The floor now passes FLOOR_DEADLINE, under the subprocess bound."""
-    seen = {}
+    seen: dict[str, Any] = {}
 
     def fake_run(argv, **kwargs):
         seen["argv"] = list(argv)
@@ -3813,7 +3813,7 @@ def test_qs6_the_drainer_log_says_a_held_run_did_not_start(common):
 
 def test_qs6_wait_idle_polls_until_no_entry_is_pending(common, monkeypatch):
     busy = iter([True, True, False])
-    naps = []
+    naps: list[float] = []
     monkeypatch.setattr(lq, "queue_busy", lambda _c: next(busy))
     monkeypatch.setattr(lq.time, "sleep", naps.append)
     _REAL_CI_PUSH().wait_idle(common)

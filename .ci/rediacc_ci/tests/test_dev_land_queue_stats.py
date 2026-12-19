@@ -10,6 +10,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 SPEC = importlib.util.spec_from_file_location(
     "land_queue_stats", ROOT / "scripts/dev/land_queue_stats.py"
 )
+assert SPEC is not None
+assert SPEC.loader is not None
 LQS = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(LQS)
 

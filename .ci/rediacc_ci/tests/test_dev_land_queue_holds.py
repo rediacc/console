@@ -6,6 +6,7 @@ import json
 import pathlib
 import re
 import subprocess
+from typing import Any
 
 import pytest
 
@@ -224,7 +225,7 @@ def test_a_reader_that_raises_holds_nothing_and_the_floor_runs(world, monkeypatc
     assert len(ran) == 1, "the floor runs once the readers hold nothing"
 
 
-def test_the_floor_deadline_is_twenty_minutes_under_its_bound():
+def test_the_floor_deadline_is_twenty_minutes_a_minute_under_its_bound():
     """QS2: the deadline dropped from 3540 s to 1200 s, and the subprocess bound stays a minute over it."""
     assert lq.FLOOR_DEADLINE == 1200
     assert lq.FLOOR_TIMEOUT == lq.FLOOR_DEADLINE + 60
@@ -284,3 +285,95 @@ def test_every_floor_writes_its_duration_to_the_entry_log(world):
     )
     text = log_file.read_text(encoding="utf-8")
     assert re.search(r"^floor-time: lease\(s\) l-1 rc=0 \d+s$", text, re.MULTILINE), text
+
+
+def _floor_counting(calls, rc=0):
+    def run(tree, base=None):
+        calls.append((str(tree), base))
+        return rc, "floor output"
+
+    return run
+
+
+def _floor_now(world, run_floor, early):
+    return lq.floor_reds(
+        world["common"],
+        2,
+        {"ids": ["l-1"], "root": str(world["root"])},
+        run_floor,
+        world["common"] / "floor.log",
+        run_tip=lambda _r, _i: (1, "no tip compare"),
+        run_reseed=lambda _r, _i: [],
+        read_holds=lambda _c, _e: {},
+        read_receipt=lambda _t, _b: None,
+        early=early,
+    )
+
+
+def test_an_early_floor_taken_during_the_previous_batch_is_used_without_a_second_floor(world):
+    _commit(world["tree"], "src/app.txt", "one\nLEASE\nthree\n", "lease edit")
+    world["record"]("l-1")
+    early_calls: list[tuple[str, Any]] = []
+    turn_calls: list[tuple[str, Any]] = []
+    early = lq.EarlyFloors(_floor_counting(early_calls), read_deferral=lambda _t: None, workers=1)
+    early.start([("l-1", world["tree"], world["base"])])
+    early.stop()
+    assert _floor_now(world, _floor_counting(turn_calls), early) == {}
+    early.join()
+    assert len(early_calls) == 1
+    assert turn_calls == [], "the turn used the early result"
+    assert "used its early floor" in (world["common"] / "floor.log").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("change", ["commit", "dirty"])
+def test_a_new_commit_or_a_dirty_tree_voids_the_early_floor(world, change):
+    """Control: the early result holds only for the tree it ran on."""
+    _commit(world["tree"], "src/app.txt", "one\nLEASE\nthree\n", "lease edit")
+    world["record"]("l-1")
+    early_calls: list[tuple[str, Any]] = []
+    turn_calls: list[tuple[str, Any]] = []
+    early = lq.EarlyFloors(_floor_counting(early_calls), read_deferral=lambda _t: None, workers=1)
+    early.start([("l-1", world["tree"], world["base"])])
+    early.join()
+    if change == "commit":
+        _commit(world["tree"], "src/app.txt", "one\nLEASE 2\nthree\n", "another lease edit")
+    else:
+        (world["tree"] / "src/app.txt").write_text("uncommitted\n", encoding="utf-8")
+    _floor_now(world, _floor_counting(turn_calls), early)
+    assert len(early_calls) == 1
+    assert len(turn_calls) == 1, "the floor ran again in its turn"
+
+
+def test_a_red_early_floor_is_used_as_a_red(world):
+    """A red result stays valid for its tree as a green does: the lease is deferred without a second floor."""
+    _commit(world["tree"], "src/app.txt", "one\nLEASE\nthree\n", "lease edit")
+    world["record"]("l-1")
+    early_calls: list[tuple[str, Any]] = []
+    turn_calls: list[tuple[str, Any]] = []
+    early = lq.EarlyFloors(
+        _floor_counting(early_calls, rc=1), read_deferral=lambda _t: None, workers=1
+    )
+    early.start([("l-1", world["tree"], world["base"])])
+    early.join()
+    reds = _floor_now(world, _floor_counting(turn_calls), early)
+    assert list(reds) == ["l-1"]
+    assert turn_calls == []
+
+
+def test_early_floors_skip_the_running_batch_and_linked_leases(world, monkeypatch):
+    world["record"]("l-1")
+    world["record"]("l-2")
+    world["record"]("l-3")
+    entries = [
+        {"n": 5, "state": "pending", "ids": ["l-1", "l-2"]},
+        {"n": 6, "state": "pending", "ids": ["l-3"]},
+        {"n": 4, "state": "running", "ids": ["l-9"]},
+    ]
+    monkeypatch.setattr(
+        lq,
+        "lease_group_inputs",
+        lambda _c, _ids: ({}, {"l-2": land_delta.Link("l-2", ("l-7",), "")}),
+    )
+    monkeypatch.setattr(lq, "pre_floor_holds", lambda _c, _e: {})
+    picked = lq.early_floor_leases(world["common"], entries, {"l-1"}, 8, str(world["root"]))
+    assert [i for i, _t, _b in picked] == ["l-3"]
