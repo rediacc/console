@@ -134,6 +134,17 @@
       ]
     },
     {
+      "id": "devbox-land-queue-stats",
+      "paths": ["scripts/dev/land_queue_stats.py"],
+      "home": "scripts/dev",
+      "stays": true,
+      "why": "The land-queue numbers PLAN-land-queue-speed.md is judged by, read from the git common dir's rediacc-land-queue.jsonl. An operator reads it by hand, added at scripts/dev beside the other fact gatherers and never given a rule, so the partition gate listed it as unclassified. A pytest module loads it from this path, so it stays.",
+      "breaksIfMoved": [
+        ".ci/rediacc_ci/tests/test_dev_land_queue_stats.py loads the module from this path.",
+        ".ci/config/shards/quality-pytest.json names the test module that runs it."
+      ]
+    },
+    {
       "id": "devbox-bao-rotation",
       "paths": ["scripts/dev/bao-rotate.py"],
       "home": "scripts/dev",
@@ -177,6 +188,16 @@
       "why": "Measurement scripts that rebuild a recorded census from session transcripts, with the table they last wrote. scripts/census/guard-fires.py is the first: an operator command rather than a gate body or a shared module, so neither the gates rule nor the lib rule describes it.",
       "notes": [
         "scripts/gates/check-standalone-selftests.ts SELFTESTS names scripts/census/guard-fires.py by this path to run its --selftest, so a move must repoint that entry."
+      ]
+    },
+    {
+      "id": "pq-tools",
+      "paths": ["scripts/pq/**"],
+      "home": "scripts/pq",
+      "stays": true,
+      "why": "Post-quantum helper scripts a deploy driver runs by path. scripts/pq/mldsa-pubkey.ts prints the ML-DSA-65 public key of a seed read from stdin, so the PR-preview certifier sends the key without the seed leaving the preview account. It was added at scripts/pq and never given a rule, so the partition gate listed it as unclassified.",
+      "breaksIfMoved": [
+        "packages/shared/src/pq-crosslang/__tests__/mldsa-pubkey-script.test.ts:11 resolves scripts/pq/mldsa-pubkey.ts by relative path for its exit-code contract."
       ]
     },
     {
