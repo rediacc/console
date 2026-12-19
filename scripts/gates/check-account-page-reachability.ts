@@ -72,7 +72,7 @@ import { foldedControl } from './lib/run-control.js';
 export const HOME = '/account/dashboard';
 const ROUTER = 'router.tsx';
 /** Shrink-only: the number of entries in the exemption file. Lower it as entries go; never raise it to absorb a hidden page. */
-export const CEILING = 15;
+export const CEILING = 14;
 const KINDS = ['entry', 'redirect', 'fallback'] as const;
 type Kind = (typeof KINDS)[number];
 
