@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3711,
-    "sourceCommit": "243d61ec8e57be8baaf8c3ec0fc6bab838cf31b7"
+    "keyCount": 3716,
+    "sourceCommit": "7340bacde95643a7426736b1f558f0da0ded5eb1"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -3299,9 +3299,14 @@
     "errors.jobs.refused": "3cf7f09f",
     "errors.license.backupStoreMismatch": "8bb1db50",
     "errors.license.backupStoreUnreadable": "7632b3e1",
+    "errors.license.clockRollback": "3d60b456",
+    "errors.license.clockRollbackGuidance": "33125558",
     "errors.license.foreignOriginSkipped": "4d5aef3f",
+    "errors.license.freeGraceShort": "cfffc891",
     "errors.license.machineSlotLimit": "4364dd2e",
     "errors.license.nothingProvisioned": "9c165bf2",
+    "errors.license.orgMismatch": "9a2e4220",
+    "errors.license.orgMismatchGuidance": "a58de621",
     "errors.license.partialPlacement": "eb0dd784",
     "errors.license.preflightTokenNotReady": "6f9f9ce8",
     "errors.license.recoveryFailedNoKnownRepos": "b0ea3d87",
