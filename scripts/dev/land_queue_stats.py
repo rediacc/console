@@ -69,7 +69,7 @@ def deferral_class(why):
 
 
 def stats(events, since=""):
-    """The metrics of the events at or after `since` (an ISO prefix; empty takes all)."""
+    """The metrics of the window from `since` (an ISO prefix; empty takes all): the batches whose `done` falls in it, each read from all its events so its start before the window still counts, and the deferrals and reused floors recorded in it."""
     window = [e for e in events if str(e.get("at") or "") >= since]
     # A batch is read from all its events and counted when its `done` falls in the window, so a batch that started before `since` keeps its start (review 5e30117e.1).
     by_entry = collections.defaultdict(list)

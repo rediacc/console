@@ -109,7 +109,7 @@ def test_a_batch_started_before_the_window_keeps_its_start(tmp_path):
     assert s["batch_minutes_per_landed_lease"] == 60.0
 
 
-def test_every_field_of_the_report_is_counted(tmp_path, capsys):
+def test_the_hours_the_reused_floors_and_the_json_output_are_counted(tmp_path, capsys):
     """Review 5e30117e.2: the empty-batch hours, the batch hours, the reused floors and the --json output had no row."""
     events = [
         _ev("2026-12-18T01:00:00Z", "start", "40"),

@@ -1729,6 +1729,9 @@ try {
         g('mixed2', { paths: ['mix/**'] }),
         g('mixslow1', { paths: ['mix/**'], slow: true }),
         g('mixslow2', { paths: ['mix/**'], needs: ['build:www'] }),
+        g('nest', { paths: ['nest/{a,{b,c}}.md'] }),
+        g('deepslow', { paths: ['deep/x/**'], slow: true }),
+        g('shallowcheap', { paths: ['deep/**'] }),
       ])
     );
     const pm = patternGateReaders(lockPat, [
@@ -1761,6 +1764,9 @@ try {
       'cls/a.ts',
       'cls/c.ts',
       'mix/f.txt',
+      'nest/c.md',
+      'nest/d.md',
+      'deep/x/f.txt',
     ]);
     check(
       'a brace list and a character class match the files they name (review 852b5c2c.2)',
@@ -1775,6 +1781,14 @@ try {
       'the cap counts the floor-cheap readers only: two cheap beside two slow ones still run (review 852b5c2c.1)',
       JSON.stringify([...(pm2.get('mix/f.txt') ?? [])].sort((a, b) => a.localeCompare(b))) ===
         JSON.stringify(['run mixed1', 'run mixed2'])
+    );
+    check(
+      'a nested brace list matches each name it holds and nothing else (review 5f1999ed.3)',
+      JSON.stringify(pm2.get('nest/c.md')) === JSON.stringify(['run nest']) && !pm2.has('nest/d.md')
+    );
+    check(
+      'a deeper slow reader does not hide the cheap reader of a shallower glob (review 5f1999ed.1)',
+      JSON.stringify(pm2.get('deep/x/f.txt')) === JSON.stringify(['run shallowcheap'])
     );
     const fixtureGates = (exact: ReadonlyMap<string, readonly string[]>): string[] =>
       planSteps(['site/docs/en/page.md'], () => true, new Map(), undefined, exact).flatMap((st) =>

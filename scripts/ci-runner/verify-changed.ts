@@ -526,7 +526,7 @@ function globSource(glob: string): string {
   let out = '';
   for (let i = 0; i < glob.length; i++) {
     const c = glob[i];
-    const close = c === '[' ? glob.indexOf(']', i + 2) : c === '{' ? glob.indexOf('}', i + 1) : -1;
+    const close = c === '[' ? glob.indexOf(']', i + 2) : c === '{' ? braceClose(glob, i) : -1;
     if (c === '*' && glob[i + 1] === '*') {
       out += glob[i + 2] === '/' ? '(?:.*/)?' : '.*';
       i += glob[i + 2] === '/' ? 2 : 1;
@@ -537,15 +537,40 @@ function globSource(glob: string): string {
       out += `[${body.startsWith('!') ? `^${body.slice(1)}` : body}]`.replace(/\\/g, '\\\\');
       i = close;
     } else if (c === '{' && close > 0) {
-      out += `(?:${glob
-        .slice(i + 1, close)
-        .split(',')
+      out += `(?:${topLevelSplit(glob.slice(i + 1, close))
         .map(globSource)
         .join('|')})`;
       i = close;
     } else out += c.replace(/[.+^${}()|[\]\\]/g, '\\$&');
   }
   return out;
+}
+
+/** The index of the `}` closing the `{` at OPEN, counting nested lists (review 5f1999ed.3), or -1 when it is never closed. */
+function braceClose(glob: string, open: number): number {
+  let depth = 0;
+  for (let i = open; i < glob.length; i++) {
+    if (glob[i] === '{') depth++;
+    else if (glob[i] === '}' && --depth === 0) return i;
+  }
+  return -1;
+}
+
+/** BODY split at its commas outside a nested `{...}`. */
+function topLevelSplit(body: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < body.length; i++) {
+    if (body[i] === '{') depth++;
+    else if (body[i] === '}') depth--;
+    else if (body[i] === ',' && depth === 0) {
+      parts.push(body.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(body.slice(start));
+  return parts;
 }
 
 /** The RegExp of a traced glob path (`globSource`). */
@@ -581,7 +606,8 @@ export function patternGateReaders(
     };
     for (const p of new Set(g.paths ?? [])) {
       const at = p.search(/[*?[{]/);
-      if (at < 0 || p.startsWith(GATE_CONFIG_PREFIX)) continue;
+      // Only a floor-cheap gate competes for the most specific glob (review 5f1999ed.1): a deeper slow reader must not hide a cheap one.
+      if (at < 0 || p.startsWith(GATE_CONFIG_PREFIX) || !reader.cheap) continue;
       globs.push({ ...reader, re: globRegExp(p), prefix: at });
     }
     const dirs = new Set(g.lists ?? []);

@@ -626,3 +626,18 @@ def test_control_a_lease_with_another_unlanded_dependency_stays_deferred(
     _defer_on(common, n1, "b-1", "a-1")
     _landed(common, n1 + 1, "a-1")
     assert lq._requeue_released(common, n1 + 1) == [], "c-1 is still unlanded"
+
+
+def test_an_unreadable_trailer_read_is_written_to_the_drainer_log(common, monkeypatch):
+    """Review adf5e810.1: the except branch of `_lease_dependencies` names the failure before the deferral text stands in."""
+
+    def boom(_common, _ids):
+        raise RuntimeError("lease tree gone")
+
+    monkeypatch.setattr(lq, "lease_group_inputs", boom)
+    logged = []
+    monkeypatch.setattr(lq, "_drainer_log", lambda _common, text: logged.append(text))
+    assert lq._lease_dependencies(common, "b-1") == set()
+    assert logged == [
+        "dependency requeue of b-1 reads its trailers from the deferral text: RuntimeError: lease tree gone"
+    ]
