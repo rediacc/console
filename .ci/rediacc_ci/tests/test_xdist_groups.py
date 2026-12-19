@@ -400,13 +400,19 @@ def test_a_stamped_group_runs_on_one_worker_and_free_items_still_spread(tmp_path
     assert len({worker for worker, _ in free}) > 1, free
 
 
-def test_control_this_pytest_and_xdist_still_lose_the_group_without_the_stamp(tmp_path) -> None:
-    """CONTROL, and the note to whoever bumps the pins. On pytest 9.2.0 with xdist 3.8.0 the group spreads over every worker when nothing stamps it. If this reds after a bump, xdist repaired its own assignment: delete stamp_group_ids, the conftest hook and this control together."""
+def test_xdist_keeps_a_declared_group_on_one_worker_without_the_stamp(tmp_path) -> None:
+    """This was the control that said the group spreads over every worker when nothing stamps it, on pytest 9.2.0 with xdist 3.8.0, and its note said a red after a pin bump meant xdist had repaired its own assignment. The bump to xdist 3.9.0 (61fdc581ef) is that repair: the worker sends each item's group name beside the node ids (xdist/remote.py `_group_name`, taken by `LoadGroupScheduling.add_node_collection`), so pytest owns the ids and the unstamped suite stays on one worker. The control is flipped here and stays as the contract the stamp's deletion leans on.
+
+    STILL OWED, outside this file: delete `stamp_group_ids` and `unstamp_group_ids` (.ci/rediacc_ci/xdist_groups.py), the `pytest_collection_finish` wrapper (conftest.py), `_STAMPING_CONFTEST`, `test_a_stamped_group_runs_on_one_worker_and_free_items_still_spread` and the two stamping unit tests below. With the repair the stamp is dead code on every grouped id."""
     suite = _scratch_suite(tmp_path, None)
     proc, rows = _run_recorded(tmp_path, suite, SCRATCH_ARGS)
     grouped = [row for row in rows if "test_grouped" in row[1]]
+    free = [row for row in rows if "test_free" in row[1]]
     assert len(grouped) == 8, proc.stdout + proc.stderr
-    assert len({worker for worker, _ in grouped}) > 1, grouped
+    assert len(free) == 8, proc.stdout + proc.stderr
+    assert len({worker for worker, _ in grouped}) == 1, grouped
+    # The other direction: a scheduler that pinned every item to one worker would pass the line above.
+    assert len({worker for worker, _ in free}) > 1, free
 
 
 def test_the_root_conftest_keeps_a_declared_group_on_one_worker(tmp_path) -> None:
