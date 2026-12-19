@@ -118,10 +118,11 @@ For every writer box the failing test and its fix land in one commit, with the r
   Owns: private/renet/pkg/repository/sealedsecrets.go (new), private/renet/pkg/schedule/seal.go, private/renet/cmd/renet/repository_autostart.go, private/renet/cmd/renet/runtime_commands.go. Tests first: a sealed fixture still yields `needs-secrets`.
   Accept: `cd private/renet && go test ./pkg/repository/... && go test ./cmd/renet/ -run 'Autostart'` rc 0
     (ticked) 2026-12-08T08:22:58Z by d778be9d: FD13 met: landed f482a6fbad; go test ./pkg/repository/... rc=0; go test ./cmd/renet/ -run Autostart rc=0
-- [ ] FD14 [writer] I5 and F6': signed org policy object (serial, expiry, admin signature) verified offline by renet; never lowers the serial; refuses unattended work when expired.
+- [x] FD14 [writer] I5 and F6': signed org policy object (serial, expiry, admin signature) verified offline by renet; never lowers the serial; refuses unattended work when expired.
   Depends on: PLAN-post-quantum.md#PQ2.
   Owns: private/renet/pkg/orgpolicy/** (new), packages/shared/src/policy/signed-envelope.ts (new). Tests first: a lower serial is accepted.
   Accept: `(cd private/renet && go test ./pkg/orgpolicy/...) && (cd packages/shared && npx vitest run src/policy)` rc 0
+    (ticked) 2026-12-19T09:00:54Z by d778be9d: FD14 landed in renet 651dba7e (private/renet/pkg/orgpolicy) and console 77d7be2643 (packages/shared/src/policy/signed-envelope.ts); Accept on the landed tree 2026-12-19: go test ./pkg/orgpolicy/... ok, npx vitest run src/policy 283 passed, rc=0
 - [x] FD15 [writer] Runtime-neutral result format (codes, not English) and an offline report spool.
   Depends on: none.
   Owns: private/renet/pkg/changeresult/** (new). Tests first: the golden contains an English sentence.

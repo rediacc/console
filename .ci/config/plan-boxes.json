@@ -2976,8 +2976,8 @@
       "owner": "164e0358",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 13,
-      "done": 11,
+      "open": 12,
+      "done": 12,
       "open_sigs": [
         "308ef8f8",
         "3c5e5d07",
@@ -2990,8 +2990,7 @@
         "a1346f62",
         "a36bcc9b",
         "a48101a9",
-        "bb57ed49",
-        "f88c5aa1"
+        "bb57ed49"
       ],
       "done_sigs": [
         "2a8a26be",
@@ -3004,7 +3003,8 @@
         "9e07ba39",
         "a00b33d0",
         "d1c208ca",
-        "f255e09f"
+        "f255e09f",
+        "f88c5aa1"
       ]
     },
     "agent/plans/PLAN-fu-legal.md": {
