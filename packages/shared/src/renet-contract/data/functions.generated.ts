@@ -781,6 +781,18 @@ export interface RepositoryDownAllParams {
   unmount?: boolean;
 }
 
+/** Turn exact browse off for a repository and unlink its volume key */
+export interface RepositoryExactBrowseDisableParams {}
+
+/** Turn exact browse off for every repository on the machine */
+export interface RepositoryExactBrowseDisableAllParams {}
+
+/** Link a password-mounted repository's volume key to the kernel keyring so snapshot listings are exact (cryptsetup >= 2.7) */
+export interface RepositoryExactBrowseEnableParams {}
+
+/** Show the exact-browse opt-in, key and listing source of one or every repository */
+export interface RepositoryExactBrowseStatusParams {}
+
 /** Run a command inside a repository (runtime-generic: docker / kube) */
 export interface RepositoryExecParams {
   /** Container (docker) or pod[/container] (kube); empty = repo default */
@@ -1172,6 +1184,10 @@ export const RENET_FUNCTIONS = [
   'repository_docker_prune',
   'repository_down',
   'repository_down_all',
+  'repository_exact_browse_disable',
+  'repository_exact_browse_disable_all',
+  'repository_exact_browse_enable',
+  'repository_exact_browse_status',
   'repository_exec',
   'repository_expand',
   'repository_fork',
@@ -1377,6 +1393,10 @@ export const RENET_BRIDGE_FUNCTIONS = [
   'repository_docker_prune',
   'repository_down',
   'repository_down_all',
+  'repository_exact_browse_disable',
+  'repository_exact_browse_disable_all',
+  'repository_exact_browse_enable',
+  'repository_exact_browse_status',
   'repository_exec',
   'repository_expand',
   'repository_fork',
@@ -1496,6 +1516,10 @@ export type FunctionParamsMap = {
   repository_docker_prune: RepositoryDockerPruneParams;
   repository_down: RepositoryDownParams;
   repository_down_all: RepositoryDownAllParams;
+  repository_exact_browse_disable: RepositoryExactBrowseDisableParams;
+  repository_exact_browse_disable_all: RepositoryExactBrowseDisableAllParams;
+  repository_exact_browse_enable: RepositoryExactBrowseEnableParams;
+  repository_exact_browse_status: RepositoryExactBrowseStatusParams;
   repository_exec: RepositoryExecParams;
   repository_expand: RepositoryExpandParams;
   repository_fork: RepositoryForkParams;
@@ -1754,6 +1778,18 @@ export const FUNCTION_REQUIREMENTS: Record<RenetFunctionName, { requirements: Pa
     requirements: { machine: true, team: true, repository: true },
   },
   'repository_down_all': {
+    requirements: { machine: true },
+  },
+  'repository_exact_browse_disable': {
+    requirements: { machine: true, team: true, repository: true },
+  },
+  'repository_exact_browse_disable_all': {
+    requirements: { machine: true },
+  },
+  'repository_exact_browse_enable': {
+    requirements: { machine: true, team: true, repository: true },
+  },
+  'repository_exact_browse_status': {
     requirements: { machine: true },
   },
   'repository_exec': {
@@ -3728,6 +3764,38 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
       },
     },
   },
+  'repository_exact_browse_disable': {
+    name: 'repository_exact_browse_disable',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
+    },
+  },
+  'repository_exact_browse_disable_all': {
+    name: 'repository_exact_browse_disable_all',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true },
+    params: {
+    },
+  },
+  'repository_exact_browse_enable': {
+    name: 'repository_exact_browse_enable',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
+    },
+  },
+  'repository_exact_browse_status': {
+    name: 'repository_exact_browse_status',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true },
+    params: {
+    },
+  },
   'repository_exec': {
     name: 'repository_exec',
     category: 'repository',
@@ -4571,6 +4639,10 @@ export const queueFunctions: QueueFunctionsType = {
   repository_docker_prune: (params) => ({ functionName: 'repository_docker_prune', params }),
   repository_down: (params) => ({ functionName: 'repository_down', params }),
   repository_down_all: (params) => ({ functionName: 'repository_down_all', params }),
+  repository_exact_browse_disable: (params) => ({ functionName: 'repository_exact_browse_disable', params }),
+  repository_exact_browse_disable_all: (params) => ({ functionName: 'repository_exact_browse_disable_all', params }),
+  repository_exact_browse_enable: (params) => ({ functionName: 'repository_exact_browse_enable', params }),
+  repository_exact_browse_status: (params) => ({ functionName: 'repository_exact_browse_status', params }),
   repository_exec: (params) => ({ functionName: 'repository_exec', params }),
   repository_expand: (params) => ({ functionName: 'repository_expand', params }),
   repository_fork: (params) => ({ functionName: 'repository_fork', params }),

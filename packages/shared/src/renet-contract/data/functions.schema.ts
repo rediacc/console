@@ -565,6 +565,18 @@ export const RepositoryDownAllParamsSchema = z.object({
   unmount: z.boolean().optional().describe('Also unmount after stopping'),
 });
 
+/** Turn exact browse off for a repository and unlink its volume key */
+export const RepositoryExactBrowseDisableParamsSchema = z.object({});
+
+/** Turn exact browse off for every repository on the machine */
+export const RepositoryExactBrowseDisableAllParamsSchema = z.object({});
+
+/** Link a password-mounted repository's volume key to the kernel keyring so snapshot listings are exact (cryptsetup >= 2.7) */
+export const RepositoryExactBrowseEnableParamsSchema = z.object({});
+
+/** Show the exact-browse opt-in, key and listing source of one or every repository */
+export const RepositoryExactBrowseStatusParamsSchema = z.object({});
+
 /** Run a command inside a repository (runtime-generic: docker / kube) */
 export const RepositoryExecParamsSchema = z.object({
   container: z.string().optional().describe('Container (docker) or pod[/container] (kube); empty = repo default'),
@@ -894,6 +906,10 @@ export const FUNCTION_SCHEMAS = {
   repository_docker_prune: RepositoryDockerPruneParamsSchema,
   repository_down: RepositoryDownParamsSchema,
   repository_down_all: RepositoryDownAllParamsSchema,
+  repository_exact_browse_disable: RepositoryExactBrowseDisableParamsSchema,
+  repository_exact_browse_disable_all: RepositoryExactBrowseDisableAllParamsSchema,
+  repository_exact_browse_enable: RepositoryExactBrowseEnableParamsSchema,
+  repository_exact_browse_status: RepositoryExactBrowseStatusParamsSchema,
   repository_exec: RepositoryExecParamsSchema,
   repository_expand: RepositoryExpandParamsSchema,
   repository_fork: RepositoryForkParamsSchema,
