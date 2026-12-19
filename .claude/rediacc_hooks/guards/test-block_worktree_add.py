@@ -3387,6 +3387,8 @@ TOOL_ROWS = [
     # Review 545ed833.3: a short option that is no output option (`-j4`, `-vx`) names no file a later run reads.
     ("installed tool after -j4, then ./4", "%s format -j4 a.py; ./4" % PIN_RUFF, 0, TOOL_ENV),
     ("installed tool after -vx, then ./x", "%s format -vx a.py; ./x" % PIN_RUFF, 0, TOOL_ENV),
+    # Review 926f23c4.2: a feeder behind an `env` prefix is not read by its bare name.
+    ("stdin program after an env-prefixed echo", "env -i echo 'print(1)' | python3", 2, TOOL_ENV),
     ("stdin program after a bare echo", "echo 'print(1)' | python3", 0, TOOL_ENV),
     ("stdin program after an echo typed by path", "./tools/echo 'print(1)' | python3", 2, TOOL_ENV),
 ]
