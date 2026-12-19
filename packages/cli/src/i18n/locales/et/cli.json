@@ -2472,7 +2472,7 @@
           "empty": "Hoidlas \"{{repository}}\" ei ole saladusi määratud"
         },
         "modeOption": "Edastusrežiim: 'env' (nähtav konteineri env-is, docker inspect) või 'file' (mälus olev fail, mitte kunagi env-is). Vaikimisi: file.",
-        "forkOption": "Selle võtme fork-poliitika: 'none' (fork ei saa väärtust, vaikimisi), 'placeholder' (fork saab kohatäite väärtuse) või 'test-value' (fork saab väärtuse --test-value-st).",
+        "forkOption": "Selle võtme fork-poliitika: 'none' (fork ei saa väärtust, vaikimisi), 'placeholder' (fork saab kohatäite väärtuse) või 'test-value' (fork saab --test-value abil antud väärtuse).",
         "testValueOption": "Väärtus, mille fork saab valikuga --fork test-value. Mitte kunagi vanemhoidla väärtus. Edasta `-`, et lugeda see stdin-ist.",
         "rotateOption": "Kinnita rotatsioon; jäta --current eeltingimus vahele (auditeeritakse rotatsioonina). Kasuta siis, kui roteerid tahtlikult ilma eelnevat väärtust kontrollimata.",
         "set": {
@@ -3414,7 +3414,7 @@
       "backupUpload": "Saadab kohaliku kujutisefaili kliendipoolse rsync'iga ja registreerib hoidla kohalikus seadistuses; kaugtäitja ei näe faili. Käivita see ilma valikuta --proxy.",
       "clusterKubeconfig": "Salvestab kubeconfigi vahemällu kohalikku 0600-faili ja prindib selle tee; kaugtäitja kirjutaks faili oma kettale. Käivita see ilma valikuta --proxy.",
       "interactive": "Vajab terminali või ei lõpe iseenesest (interaktiivne kest, redaktor, tunnel, voog või deemon), seega ei saa peata täitja seda käivitada. Käivita see ilma valikuta --proxy.",
-      "machineEnrol": "Logib sisse esmakontakti parooliga, mis sisestatakse kutsuja terminalis, ja kinnitab hosti võtme kutsuja konfiguratsiooni; täitjal pole kumbagi. Käivitage ilma --proxy-ta.",
+      "machineEnrol": "Logib sisse esmakontakti parooliga, mis sisestatakse kutsuja terminalis, ja kinnitab hosti võtme kutsuja konfiguratsiooni; täitjal pole kumbagi. Käivitage ilma --proxy.",
       "machineAccessPush": "Kirjutab KUTSUJA juurdepääsuvõtmete põhjal ümber, kes masinasse sisse logida tohib; täitja ei kirjuta kunagi ümber juurdepääsu, millega ta ise ühendub, ja saadaks oma seadistuse võtmed. Käivita see ilma valikuta --proxy.",
       "machineInfraTlsPull": "Selle mõju on masina acme.json'i kirjutamine kutsuja kohalikku seadistusse; kaugtäitja kirjutaks selle enda omasse. Käivita see ilma valikuta --proxy.",
       "repoAdminOrphanDelete": "Keeldub GUID-ist, mida mõni KUTSUJA loetav seadistus veel nimetab; kaugtäitja kontrolliks oma seadistusi ja võiks kustutada kujutise, mida kutsuja seadistus nimetab. Käivita see ilma valikuta --proxy.",
