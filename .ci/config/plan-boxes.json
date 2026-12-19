@@ -6967,6 +6967,23 @@
         "cd510b2d"
       ]
     },
+    "agent/plans/PLAN-worklist-retirement.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 6,
+      "done": 0,
+      "open_sigs": [
+        "39002715",
+        "87dfcfbc",
+        "9dce542d",
+        "c5b18ad1",
+        "e94df4c5",
+        "f1fbc549"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-worktree-lease.md": {
       "status": "approved",
       "owner": "d778be9d",

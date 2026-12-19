@@ -424,9 +424,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 35 of 209.
-- Boxes done: 2690 of 3479 (77%).
-- Boxes open: 789.
+- Plans done: 35 of 210.
+- Boxes done: 2690 of 3485 (77%).
+- Boxes open: 795.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -639,6 +639,7 @@ Promoted, from the plan files:
 | 207 | PLAN-account-deadline-jobs.md | 0/3 | 3 open |
 | 208 | PLAN-d1-recovery-readiness.md | 1/6 | 5 open |
 | 209 | PLAN-land-queue-speed.md | 8/9 | 1 open |
+| 210 | PLAN-worklist-retirement.md | 0/6 | 6 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
@@ -850,6 +851,7 @@ Promoted, from the plan files:
 207. agent/plans/PLAN-account-deadline-jobs.md -- operator decision ASKED:2026-12-17T15:06Z (9): retention preview and store verify as background jobs
 208. agent/plans/PLAN-d1-recovery-readiness.md -- operator ruling ASKED:2026-12-18T10:25Z, D1 recovery readiness
 209. agent/plans/PLAN-land-queue-speed.md -- operator ruling ASKED:2026-12-19T06:07Z, all six land-queue fixes in one plan, implemented inline
+210. agent/plans/PLAN-worklist-retirement.md -- operator ruling ASKED:2026-12-19T10:54Z, retire the worklist backlog and stop the inflow, inline
 
 ## Generated
 
