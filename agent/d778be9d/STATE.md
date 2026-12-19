@@ -8,6 +8,11 @@
 - /ask answers ASKED:2026-12-19T14:01Z: AP-L1 bench chat by the agent with the stored bench key (no new token); videos keep and land (lease d778be9d-1763); Stripe removal stands.
 - Review findings closed: 57d37c18 (token pin 0c4a39f227), e1c52069/11e6e500/b406516b (afb3d800f0, 0064ca58dc, 1b0ec404f4), aca240b3/b6def726 (landed 8538aaf7c5).
 
+## Since 15:20Z
+- Drill leg o fixed (3a0cd4151b, c8632c1519); backup + backup-onprem VERIFIED at 3a0cd4151b; vm:check --changed red only on G1.4 (cgroup readout empty), diagnosis lease queued 2628; rerun the vm cycle after it lands.
+- 17:00Z incident: shared .ci/cache/toolchain/uv-tools/bin/ruff symlink pointed into collected lease agent-a053e8a4d1e7d597b; repointed by hand to the main checkout's ruff; 10 ruff-deferred leases requeued as 2630-2639; root fix writer a573d3c5d03d1e24f (#c92cb1df).
+- Operator asked (17:0xZ) for more land-queue speed-up angles then options: measured data sent to the Fable land-queue consultant ab29f384ccab3bbc9 (SendMessage); bring its ranked options to the operator via AskUserQuestion, then build inline or as one plan.
+
 ## Next action
 1. Land-queue entries 2601-2624 drain on their own (vulndb publisher 2601 is the repair of the plan:PLAN-fu-detection.md red area). As each lands: mark its review findings fixed with the landed sha (baaf87e9.1-.4, 505d3b79.1-.3, e8f802b9.1, 8c6c0299.1-.3, 52148bd4.1, d5f3d083.1-.2, 9790861f.1, 6dfa25e6.1 not-a-bug proof.py:826, aafc924b.2-.3, de035824.1-.2); tick #1ff907c2 and #38b045ed when 2612 lands; tick DT2 427ada55 and RH7 eb9d70bc via the land ticks step of 2615.
 2. After lease agent-a62e4cd7312594731 (entry 2623) lands: run the bench chat spec (command in worklist #81b595f9) and tick AP-L1 2a92e9a8 of PLAN-console-ai-providers.md.
