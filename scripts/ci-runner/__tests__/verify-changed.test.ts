@@ -20,6 +20,7 @@ import {
   exactRunsFor,
   fileClass,
   floorGateReaders,
+  floorReadersFor,
   gateReaders,
   goStepCommand,
   leaseBase,
@@ -30,6 +31,7 @@ import {
   NOT_FINISHED_RC,
   narrowPytest,
   type PytestIo,
+  patternGateReaders,
   planSteps,
   pytestCommand,
   pytestIoFor,
@@ -1691,6 +1693,77 @@ try {
   } finally {
     fs.rmSync(tmpLock, { recursive: true, force: true });
   }
+
+  // A docs page and a thumbnail SVG reach the gates that read them through a glob and a directory listing (PLAN-land-queue-speed.md LS4).
+  const tmpPat = fs.mkdtempSync(path.join(os.tmpdir(), 'vc-pat-'));
+  try {
+    const lockPat = path.join(tmpPat, 'gates.lock.json');
+    const g = (id: string, extra: Record<string, unknown>) => ({
+      id,
+      run: `run ${id}`,
+      gate: true,
+      ...extra,
+    });
+    const wide = Array.from({ length: 30 }, (_, i) => `wide/d${i}`);
+    fs.writeFileSync(
+      lockPat,
+      JSON.stringify([
+        g('proofs', { paths: ['site/docs/en/**'] }),
+        g('broad1', { paths: ['site/**'] }),
+        g('broad2', { paths: ['site/**'] }),
+        g('broad3', { paths: ['site/**'] }),
+        g('broad4', { paths: ['site/**'] }),
+        g('thumbs', { paths: ['x.ts'], lists: ['site/thumbs', 'site/docs/en'] }),
+        g('scanner', { paths: ['y.ts'], lists: ['site/thumbs', ...wide] }),
+        g('slowdoc', { paths: ['site/docs/en/**'], slow: true }),
+        g('crowd1', { paths: ['crowd/a/**'] }),
+        g('crowd2', { paths: ['crowd/a/**'] }),
+        g('crowd3', { paths: ['crowd/a/**'] }),
+        g('crowd4', { paths: ['crowd/a/**'] }),
+      ])
+    );
+    const pm = patternGateReaders(lockPat, [
+      'site/docs/en/page.md',
+      'site/thumbs/page.svg',
+      'site/other.css',
+      'crowd/a/b.txt',
+    ]);
+    check(
+      'a docs page maps to its most specific glob reader and the gate listing its directory, not the broad globs or a slow gate',
+      JSON.stringify([...(pm.get('site/docs/en/page.md') ?? [])].sort()) ===
+        JSON.stringify(['run proofs', 'run thumbs'])
+    );
+    check(
+      'a thumbnail maps to the narrow lister, not the whole-tree scanner that also lists its directory',
+      JSON.stringify(pm.get('site/thumbs/page.svg')) === JSON.stringify(['run thumbs'])
+    );
+    check(
+      'control: a file only the four broad globs reach maps to nothing (above the cap)',
+      !pm.has('site/other.css')
+    );
+    check(
+      'control: four gates sharing the most specific glob are above the cap, so the file maps to nothing',
+      !pm.has('crowd/a/b.txt')
+    );
+  } finally {
+    fs.rmSync(tmpPat, { recursive: true, force: true });
+  }
+  const DOC = 'packages/www/src/content/docs/en/dora-provider-sheet.md';
+  const THUMB = 'packages/www/public/img/docs-thumbs/checkpoints-and-history.svg';
+  const realLock = 'scripts/ci-runner/gates.lock.json';
+  const docGates = (exact: ReadonlyMap<string, readonly string[]>): string[] =>
+    planSteps([DOC, THUMB], () => true, new Map(), undefined, exact).flatMap((st) =>
+      st.kind === 'gate' ? [st.run] : []
+    );
+  check(
+    'control: the exact-name readers alone plan no gate for a docs page and a thumbnail (the NOTHING RAN of lease agent-a62335793c6c5a7b2)',
+    docGates(floorGateReaders(realLock, REPO_ROOT)).length === 0
+  );
+  const planned = docGates(floorReadersFor(realLock, [DOC, THUMB], REPO_ROOT)).join(' ');
+  check(
+    'the real lock plans the docs proofs and the thumbnail coverage gates for a docs page and a thumbnail',
+    planned.includes('check:ci-docs-proofs') && planned.includes('check:ci-docs-thumb-coverage')
+  );
 
   // The listing's index agrees with narrowPytest file by file.
   const T1 = 't/test_a.py';

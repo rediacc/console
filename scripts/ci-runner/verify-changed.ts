@@ -518,6 +518,92 @@ export function exactGateReaders(
   return out;
 }
 
+/** A gate that lists at most this many directories in its traced `lists` reads them specifically; one listing more is a whole-tree scanner, too broad to stand for a file's floor. */
+export const LIST_READER_MAX_LISTS = 24;
+
+/** The RegExp of a traced glob path: `**` spans directories, `*` and `?` stay inside one segment, everything else is literal. */
+function globRegExp(glob: string): RegExp {
+  let out = '';
+  for (let i = 0; i < glob.length; i++) {
+    const c = glob[i];
+    if (c === '*' && glob[i + 1] === '*') {
+      out += glob[i + 2] === '/' ? '(?:.*/)?' : '.*';
+      i += glob[i + 2] === '/' ? 2 : 1;
+    } else if (c === '*') out += '[^/]*';
+    else if (c === '?') out += '[^/]';
+    else out += c.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+  }
+  return new RegExp(`^${out}$`);
+}
+
+/**
+ * The gates a changed file reaches through a glob or a directory listing, for the files `exactGateReaders` leaves unmapped (operator ruling ASKED:2026-12-19T06:07Z, PLAN-land-queue-speed.md LS4). A docs page and a thumbnail SVG printed NOTHING RAN, so the queue's floor deferred them, while the two gates that read them (`check:ci-docs-proofs` through `packages/www/src/content/docs/en/**`, `check:ci-docs-thumb-coverage` through its `lists`) were red on the tip unseen.
+ * Two rules, each kept narrow by `cap` the way the exact rule is: the gates whose matching glob has the longest literal prefix (the most specific reader; a file the broad `packages/www/**` globs also match keeps only the deepest ones), when at most `cap` gates share that prefix; and the gates that list the file's own directory while listing at most LIST_READER_MAX_LISTS directories in all, when at most `cap` do. Only a floor-cheap gate (none of NOT_A_FLOOR_GATE) contributes a run.
+ */
+export function patternGateReaders(
+  lockPath: string,
+  files: readonly string[],
+  cap: number = EXACT_GATE_CAP
+): ReadonlyMap<string, readonly string[]> {
+  const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8')) as ({
+    id: string;
+    run?: string;
+    gate?: boolean;
+    paths?: string[];
+    lists?: string[];
+  } & Record<string, unknown>)[];
+  type Reader = { id: string; run?: string; cheap: boolean };
+  const globs: (Reader & { re: RegExp; prefix: number })[] = [];
+  const listed = new Map<string, Reader[]>();
+  for (const g of lock) {
+    if (!g.gate) continue;
+    const reader = {
+      id: g.id,
+      run: g.run,
+      cheap: g.run !== undefined && NOT_A_FLOOR_GATE.every((k) => g[k] === undefined),
+    };
+    for (const p of new Set(g.paths ?? [])) {
+      const at = p.search(/[*?[]/);
+      if (at < 0 || p.startsWith(GATE_CONFIG_PREFIX)) continue;
+      globs.push({ ...reader, re: globRegExp(p), prefix: at });
+    }
+    const dirs = new Set(g.lists ?? []);
+    if (dirs.size > LIST_READER_MAX_LISTS) continue;
+    for (const d of dirs) listed.set(d, [...(listed.get(d) ?? []), reader]);
+  }
+  const out = new Map<string, string[]>();
+  for (const file of files) {
+    let best = -1;
+    const deepest = new Map<string, Reader>();
+    for (const g of globs) {
+      if (g.prefix < best || !g.re.test(file)) continue;
+      if (g.prefix > best) {
+        best = g.prefix;
+        deepest.clear();
+      }
+      deepest.set(g.id, g);
+    }
+    const byList = listed.get(path.posix.dirname(file)) ?? [];
+    const runs = new Set<string>();
+    for (const group of [[...deepest.values()], byList])
+      if (group.length <= cap) for (const r of group) if (r.cheap && r.run) runs.add(r.run);
+    if (runs.size > 0) out.set(file, [...runs]);
+  }
+  return out;
+}
+
+/** The floor's exact-reader map for one change set: `floorGateReaders`, plus the glob and listing readers of each changed file that map leaves without a gate (`patternGateReaders`). */
+export function floorReadersFor(
+  lockPath: string,
+  changed: readonly string[],
+  root: string = REPO_ROOT
+): ReadonlyMap<string, readonly string[]> {
+  const exact = new Map(floorGateReaders(lockPath, root));
+  const unmapped = changed.filter((f) => exactRunsFor(exact, f).length === 0);
+  for (const [f, runs] of patternGateReaders(lockPath, unmapped)) exact.set(f, runs);
+  return exact;
+}
+
 /** The wrappers `.ci/scripts/quality/check_*.py`: each only imports the `rediacc_ci` module its gate runs, so the wrapper's own changes are verified by the gate that runs that module. */
 const WRAPPER_RE = /^\.ci\/scripts\/quality\/check_[^/]+\.py$/;
 const WRAPPER_IMPORT_RE =
@@ -1965,7 +2051,7 @@ export async function main(argv: string[], root: string = REPO_ROOT): Promise<nu
     gateReaders(lockPath),
     // The hook scripts a step lists are the ones the root holds, and they run there (review ca73a422.1).
     hookScriptsIn(root),
-    floorGateReaders(lockPath, root),
+    floorReadersFor(lockPath, changed, root),
     tsxTestsIn(root)
   );
   if (root !== REPO_ROOT)
