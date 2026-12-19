@@ -48,8 +48,10 @@ One order carries over: multi-org ML5 reaches the three stable targets before du
 
 ## Moved from PLAN-telemetry-export.md
 
-- [ ] T15 [ops] Live proxy acceptance, after `PLAN-cloudflare-proxy.md#P2a` and T13 and T14 deployed by that plan's Phase 2 redeploy: one `rdc --proxy https://proxy.eu.rediacc.com machine status hostinger` and one Worker probe -- Owns: agent/plans/PLAN-telemetry-export.md (a "Proxy results" section). Accept: Tempo lists `rediacc-proxy` and `rediacc-proxy-executor`, both spanmetrics series are above 0, and a `renet-execute` span from hostinger falls in the same minute; outputs recorded here.
+- [x] T15 [ops] Live proxy acceptance, after `PLAN-cloudflare-proxy.md#P2a` and T13 and T14 deployed by that plan's Phase 2 redeploy: one `rdc --proxy https://proxy.eu.rediacc.com machine status hostinger` and one Worker probe -- Owns: agent/plans/PLAN-telemetry-export.md (a "Proxy results" section). Accept: Tempo lists `rediacc-proxy` and `rediacc-proxy-executor`, both spanmetrics series are above 0, and a `renet-execute` span from hostinger falls in the same minute; outputs recorded here.
   Note: the old Worker, bucket, D1 and host names in this box predate the rename in PLAN-product-domain-rename.md.
+    (corrected 2026-12-19, lead d778be9d) superseded by PLAN-first-release-checks.md#8bb212c7: L8 states it folds this box in and carries the Tempo and spanmetrics accept.
+    (ticked) 2026-12-19T13:03:00Z by d778be9d: closed as a duplicate: superseded by PLAN-first-release-checks.md#8bb212c7, which stays open and carries the same work and accept; correction line at agent/plans/PLAN-first-release-checks.md:53
 
 ## Moved from PLAN-stop-hook-one-plan-scope.md
 
@@ -94,6 +96,7 @@ One order carries over: multi-org ML5 reaches the three stable targets before du
     Needs: pushed-head
   
   -- Owns: the observability repo's Alloy config and alerting provisioning, .ci/rediacc_ci/ops/telemetry_delivery.py (the list). Accept: `python3 -m rediacc_ci.ops.telemetry_delivery` exits 0 with 14 hosts and 0 silent; Tempo lists `rediacc-proxy` and `rediacc-proxy-executor`; `count by (deployment_environment, rediacc_region) (traces_spanmetrics_calls_total{service="rediacc-proxy"})` returns 7 series; `GET /api/v1/provisioning/alert-rules` shows the six proxy rules with `isPaused: false`.
+    (corrected 2026-12-19, lead d778be9d) T15 is folded in whole: the acceptance also records a `renet-execute` span from hostinger in the same minute as the two proxy spanmetrics series, the clause T15 named beyond this box.
 
 ## Moved from PLAN-console-executor-multi-org.md
 

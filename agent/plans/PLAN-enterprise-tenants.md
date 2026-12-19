@@ -227,21 +227,27 @@ In private/elite/BACKUP.md, add a pointer to the renet-repo install.
 - [x] V7 [live] After E2.
   - Accept: `./run.sh enterprise proof proxy --bench` rc 0.
     (ticked) 2026-11-16T17:24:53Z by d778be9d: run: ./run.sh enterprise proof proxy --bench rc=0, 14 claims 0 broken log=/tmp/live-bench/ent-proxy.log
-- [ ] V5 [live] Rings.
+- [x] V5 [live] Rings.
   - Accept: `./run.sh enterprise proof release --bench` rc 0.
+    (corrected 2026-12-19, lead d778be9d) superseded by PLAN-enterprise-isolation.md#0a6e5712: that box holds the full text and the same accept command, so one run serves both.
+    (ticked) 2026-12-19T13:00:46Z by d778be9d: closed as a duplicate: superseded by PLAN-enterprise-isolation.md#0a6e5712, which stays open and carries the same work and accept; correction line at agent/plans/PLAN-enterprise-tenants.md:232
 - [x] V8 [live] Cost.
   - Accept: `./run.sh enterprise proof cost --bench` rc 0.
     (ticked) 2026-11-25T02:58:45Z by d778be9d: bench-only: enterprise proof cost --bench rc=0, 38 claims 0 broken on the tree at commit:ebc8e87024 (before-record fix c829e2f190 included); log /tmp/live-bench/r6-entb-cost.log. DEPS-WAIVED: the cost proof reads deploy records, the usage report and Cloudflare limits, none of which the open isolation, domain-rename or routing boxes change
 - [x] V11 [live] Remove. Now also checks zone routes.
   - Accept: `./run.sh enterprise proof remove --bench` rc 0.
     (ticked) 2026-11-16T17:25:19Z by d778be9d: run: ./run.sh enterprise proof remove --bench rc=0, 8 claims 0 broken log=/tmp/live-bench/ent-remove.log
-- [ ] V9 [live] Renet order on a local fleet VM (`npm run vm:check` first).
+- [x] V9 [live] Renet order on a local fleet VM (`npm run vm:check` first).
   - Accept: `./run.sh enterprise proof renet --bench` rc 0.
-- [ ] V10 [live] GitHub path. This is the only box that waits on GitHub: it runs after cd-enterprise-release.yml reaches origin/main through the normal merge.
+    (corrected 2026-12-19, lead d778be9d) superseded by PLAN-enterprise-isolation.md#0fbd62dc: that box holds the full text and the same accept command, so one run serves both.
+    (ticked) 2026-12-19T13:00:58Z by d778be9d: closed as a duplicate: superseded by PLAN-enterprise-isolation.md#0fbd62dc, which stays open and carries the same work and accept; correction line at agent/plans/PLAN-enterprise-tenants.md:241
+- [x] V10 [live] GitHub path. This is the only box that waits on GitHub: it runs after cd-enterprise-release.yml reaches origin/main through the normal merge.
   - Accept: `./run.sh enterprise proof github --bench` rc 0.
   (corrected 2026-11-18, PLAN-push-decoupling D3.4) GitHub-only: CD -- the proof runs cd-enterprise-release.yml after it reaches origin/main and greps GitHub's own logs and APIs
     Needs: pushed-head
   (corrected ASKED:2026-11-27T19:35Z) no local route, stays open: No local route: cd-enterprise-release.yml's dispatch is a GitHub event; stays open or is retired by the lead.
+    (corrected 2026-12-19, lead d778be9d) superseded by PLAN-enterprise-isolation.md#cc583290: that box holds the full text and the same accept command, so one run serves both.
+    (ticked) 2026-12-19T13:01:10Z by d778be9d: closed as a duplicate: superseded by PLAN-enterprise-isolation.md#cc583290, which stays open and carries the same work and accept; correction line at agent/plans/PLAN-enterprise-tenants.md:247
 - [ ] F* [writer] Fix-forward boxes, opened under this plan for each broken claim a V box prints, owning only the file the claim names.
   - Accept: the failing proof verb rc 0.
 
@@ -445,12 +451,18 @@ In private/elite/BACKUP.md, add a pointer to the renet-repo install.
 
 ### Production: only after an explicit operator go, once bench is green
 
-- [ ] X1 [live] Production signers, as in PLAN-enterprise-isolation.
+- [x] X1 [live] Production signers, as in PLAN-enterprise-isolation.
   - Accept: `./run.sh enterprise proof keys` rc 0 and `.ci/scripts/quality/check_region_consistency.py --live` rc 0.
-- [ ] H1 [live] hostinger renews through signer-eu.
+    (corrected 2026-12-19, lead d778be9d) superseded by PLAN-enterprise-isolation.md#15f5537a: that box holds the full text and the same accept command, so one run serves both.
+    (ticked) 2026-12-19T13:01:22Z by d778be9d: closed as a duplicate: superseded by PLAN-enterprise-isolation.md#15f5537a, which stays open and carries the same work and accept; correction line at agent/plans/PLAN-enterprise-tenants.md:453
+- [x] H1 [live] hostinger renews through signer-eu.
   - Accept: `./rdc.sh --config eu-remote machine status hostinger` rc 0, with the renewal after X1 recorded.
-- [ ] X2 [live] Internal canary company, unlisted, one release on each path.
+    (corrected 2026-12-19, lead d778be9d) superseded by PLAN-enterprise-isolation.md#6f74d0b7: that box holds the full text and the same accept command, so one run serves both.
+    (ticked) 2026-12-19T13:01:32Z by d778be9d: closed as a duplicate: superseded by PLAN-enterprise-isolation.md#6f74d0b7, which stays open and carries the same work and accept; correction line at agent/plans/PLAN-enterprise-tenants.md:456
+- [x] X2 [live] Internal canary company, unlisted, one release on each path.
   - Accept: `./run.sh enterprise list` rc 0, naming the canary healthy.
+    (corrected 2026-12-19, lead d778be9d) superseded by PLAN-enterprise-isolation.md#3c1ed10a: that box holds the full text and the same accept command, so one run serves both.
+    (ticked) 2026-12-19T13:01:47Z by d778be9d: closed as a duplicate: superseded by PLAN-enterprise-isolation.md#3c1ed10a, which stays open and carries the same work and accept; correction line at agent/plans/PLAN-enterprise-tenants.md:459
 
 ### Order
 

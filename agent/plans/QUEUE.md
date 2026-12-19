@@ -424,9 +424,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 35 of 210.
-- Boxes done: 2714 of 3485 (77%).
-- Boxes open: 771.
+- Plans done: 36 of 210.
+- Boxes done: 2727 of 3485 (78%).
+- Boxes open: 758.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -463,7 +463,7 @@ Promoted, from the plan files:
 | 31 | PLAN-experience-feedback.md | 12/16 | 4 open |
 | 32 | PLAN-local-first-delivery.md | 14/15 | 1 open |
 | 33 | PLAN-account-notices.md | 17/17 | done |
-| 34 | PLAN-enterprise-tenants.md | 33/47 | 14 open |
+| 34 | PLAN-enterprise-tenants.md | 39/47 | 8 open |
 | 35 | PLAN-onprem-relicence-inbox.md | 12/13 | 1 open |
 | 36 | PLAN-d1-eu-jurisdiction.md | 7/22 | 15 open |
 | 37 | PLAN-hostinger-to-bench.md | 18/22 | 4 open |
@@ -503,7 +503,7 @@ Promoted, from the plan files:
 | 71 | PLAN-console-ai-in-pages.md | 10/10 | done |
 | 72 | PLAN-rmcp-config-edit-removal.md | 8/9 | 1 open |
 | 73 | PLAN-rmcp-local-mcp.md | 11/13 | 2 open |
-| 74 | PLAN-rmcp-orphan-recovery.md | 5/8 | 3 open |
+| 74 | PLAN-rmcp-orphan-recovery.md | 6/8 | 2 open |
 | 75 | PLAN-rmcp-remote-worker.md | 19/27 | 8 open |
 | 76 | PLAN-rmcp-docs.md | 20/20 | done |
 | 77 | PLAN-stripe-disable.md | 8/8 | done |
@@ -582,7 +582,7 @@ Promoted, from the plan files:
 | 150 | PLAN-cncf-conformance.md | 2/5 | 3 open |
 | 151 | PLAN-family-loop-migrate.md | 9/10 | 1 open |
 | 152 | PLAN-zot-manifest-list-commit.md | 5/9 | 4 open |
-| 153 | PLAN-first-release-checks.md | 4/30 | 26 open |
+| 153 | PLAN-first-release-checks.md | 5/30 | 25 open |
 | 154 | PLAN-funnel-metrics.md | 7/9 | 2 open |
 | 155 | PLAN-ai-ask-form.md | 9/9 | done |
 | 156 | PLAN-config-modes.md | 26/34 | 8 open |
@@ -597,8 +597,8 @@ Promoted, from the plan files:
 | 165 | PLAN-box-lease-binding.md | 8/11 | 3 open |
 | 166 | PLAN-settings-ui-components.md | 6/6 | done |
 | 167 | PLAN-settings-ui-migration.md | 4/11 | 7 open |
-| 168 | PLAN-settings-ui-gates.md | 4/9 | 5 open |
-| 169 | PLAN-app-chrome.md | 8/9 | 1 open |
+| 168 | PLAN-settings-ui-gates.md | 8/9 | 1 open |
+| 169 | PLAN-app-chrome.md | 9/9 | done |
 | 170 | PLAN-ui-themes.md | 6/6 | done |
 | 171 | PLAN-run-result-store.md | 7/7 | done |
 | 172 | PLAN-chat-surface.md | 9/14 | 5 open |

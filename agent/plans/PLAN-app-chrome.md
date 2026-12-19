@@ -79,9 +79,10 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Brief: package/reference/code/i18n/en-keys.json "common.theme" and "console.config" (the English values; their namespaces move to `shell`); package/docs/02-decisions.md T8.
   Analysis overrides: X10 (no `common.theme`, `common.installApp` or `console.config` namespace; existing `nav` and `mobile` keys are reused).
     (ticked) 2026-12-19T11:46:51Z by d778be9d: landed private/account f9d17bb0 (Plan-Box trailer clauses=all) through gitlink commit 1ce5ff5b74 on HEAD; accept rerun 2026-12-19 rc=0: `npm run check:ci-i18n-account-key-usage && npm run check:ci-em-dash-surfaces` rc 0.
-- [ ] AC8 [writer] The `shell` keys naturalized into the 12 other locales per docs/i18n/CONVENTIONS.md (Sonnet writers, one locale each), hashes regenerated with `npm run i18n:generate-hashes -- --surface account-web` (the hash file merges at landing). Owns (1): private/account/web/src/i18n/locales/*/shell.json. Control: `check:ci-i18n-completeness` reports the 12 missing files before the box. Accept: `npm run check:ci-i18n-completeness && npm run check:ci-i18n-placeholders` rc 0.
+- [x] AC8 [writer] The `shell` keys naturalized into the 12 other locales per docs/i18n/CONVENTIONS.md (Sonnet writers, one locale each), hashes regenerated with `npm run i18n:generate-hashes -- --surface account-web` (the hash file merges at landing). Owns (1): private/account/web/src/i18n/locales/*/shell.json. Control: `check:ci-i18n-completeness` reports the 12 missing files before the box. Accept: `npm run check:ci-i18n-completeness && npm run check:ci-i18n-placeholders` rc 0.
   Depends on: AC7.
   Brief: package/docs/07-agent-workflow.md section 2 step 7 and section 4 ("every new English string has an i18n key in all 13 locales"); package/docs/02-decisions.md T8 (theme names stay as is in every locale).
+    (ticked) 2026-12-19T13:04:01Z by d778be9d: landed through gitlink commit 1ce5ff5b74 on HEAD (the account submodule commit it carries adds the shell namespace in every locale): all 12 locale shell.json files hold the 13 shell keys; accept run 2026-12-19: check:ci-i18n-completeness, check:ci-i18n-cross-locale-core and check:ci-i18n-hashes rc=0, the placeholder check the box names having been folded into cross-locale-core by 7cef85102e
 
 ### Phase P3: live proof
 
