@@ -7,7 +7,7 @@ Depends-On: no-dep -- PLAN-free-license.md F1 (skip switch removed) and F5 (FREE
 Priority: P2 -- every tutorial that creates or forks a repository cannot be re-recorded today, so any CLI change that touches those casts leaves them stale; the published casts still show the old bypass output
 Concurrency: parallel -- the recorder files are disjoint from every live plan; the re-record box needs the ops VM fleet, so it serialises with other fleet users by the fleet lock, not by plan ownership
 Owns: agent/plans/PLAN-tutorial-recorder-licence.md, .ci/media/tutorials.sh, .ci/tutorials/lib/tutorial-licence.sh, packages/www/scripts/validate-tutorial-cast-output.js, packages/www/public/assets/tutorials/*.cast, packages/www/public/assets/tutorials/.recording-hashes, packages/www/src/data/tutorial-timeline/**, packages/www/src/data/tutorial-transcripts/**, docs/design/README.md (one line), docs/design/07-examples-and-ci.md (one line)
-Live-Proof: bench -- the proof target is the website on the eu bench, which serves the regenerated timelines and transcripts (the plan's only touched surface, www); the recorder itself runs on the ops VM fleet against the local dev gateway, and the tutorial gates check its output (corrected 2026-12-19 from vm, which www does not admit)
+Live-Proof: bench -- the proof target is the website on the eu bench, which serves the regenerated timelines and transcripts (www, the plan's only deployable surface; its other owned files are recorder scripts, casts and design docs, which deploy nowhere); the recorder itself runs on the ops VM fleet against the local dev gateway, and the tutorial gates check its output (corrected 2026-12-19 from vm, which www does not admit)
 Source: https://github.com/rediacc/console/issues/421
 
 ## Ask
