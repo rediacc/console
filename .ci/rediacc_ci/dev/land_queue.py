@@ -2468,6 +2468,29 @@ def _stage_waiting(common):
     return False
 
 
+# THE DEPENDENCY REQUEUE (PLAN-land-queue-speed.md LS5, operator ruling ASKED:2026-12-19T06:07Z). A lease deferred because a lease it names in `Depends-On-Lease` had not landed stayed deferred after that lease landed: nothing queued it again, and only a hand `land --queue` moved it. `_requeue_released` now queues it once every lease it depends on has landed (a `landed` event, or a lease record gc removed), once per such release.
+DEPENDS_ON_RE = re.compile(r"it depends on lease (\S+) \(`Depends-On-Lease`\)")
+DEP_LANDED_PREFIX = "dep-landed:"
+
+
+def _lease_dependencies(common, lease_id):
+    """The leases `lease_id`'s commits name in `Depends-On-Lease`, read as the batch reads them (`lease_group_inputs`); an empty set when they cannot be read."""
+    try:
+        _paths, links = lease_group_inputs(common, [lease_id])
+    except (RuntimeError, OSError, subprocess.SubprocessError):
+        return set()
+    link = links.get(lease_id)
+    return set(getattr(link, "depends", ()) or ())
+
+
+def _dependency_landed(common, lease_id, landed):
+    """True when `lease_id` landed: a `landed` event names it, or its lease record is gone (gc collects a lease only once nothing of it is unlanded)."""
+    return (
+        lease_id in landed
+        or not (pathlib.Path(common) / RECORD_DIR / ("%s.json" % lease_id)).exists()
+    )
+
+
 def _requeue_released(common, n=None, batch_started_clean=False):
     """Queue again every deferred-listed lease the red limit held once the marker holds none of the areas it names open, and every lease the checkout's uncommitted work deferred (`DIRT_RE`, a generator input another session was editing) once `git status` of the entry's checkout names none of its paths, and every lease an earlier batch (not batch `n`) deferred only for a refusal before any pick that names no cause of the lease (`PREPICK_RE`: staged changes in the main checkout, a pick or rebase in progress there) once batch `n` got past that stage (`batch_started_clean`: none of its own deferrals is such a refusal) and the entry's checkout holds no staged change now (`_index_clean`; a failed read is written to the drainer log and queues nothing), and on the same terms every lease an earlier batch left unpicked with no cause of its own (`BATCH_STOP_RE`: the batch exited with no `refused:` or `stop:` line, or stopped batch-wide on after-picks or its generate; item #5fdb441a), one new entry per session, checkout and env names of the entry it was deferred from; called holding the queue lock. Returns the new entry numbers. A red-limit hold is released only when no area its reason names (`hold_areas`: the first and every `it also touches` one) is open (worklist #a43284ad: the line named only the first area, so a lease was queued again while its second area still held it). A lease whose last enqueue was itself such a requeue is left listed when the hold it is deferred on now is one that requeue already released it from (`requeue_labels`: the same area, uncommitted work again, a pre-pick refusal or a batch-wide stop again after a requeue for either, so each lease earns one such retry until a hand enqueue), so a batch that holds it again on an area the marker does not hold open (the marker moved by hand, a stale log line) costs one retry, never an endless loop; a hold on an area releases it again until `MAX_AREA_RELEASES` requeues since its last hand or candidate enqueue released it from that area (`area_releases`; worklist #e56c7d4e: entry 990 released six leases from family:ci-fixture, batch 987 read a marker that held the area open again and deferred them on it, the area then closed for good, and a one-retry guard left them listed for good); a hold on a different area that has closed since releases it again (worklist #dbdd4bb: leases 808, 951, 968 and agent-a4e219b0318b659a1 were requeued when family:ci-guard closed, deferred on family:ci-swallowed, and stayed listed after that area closed too, because any requeued last enqueue used to block every later release). A lease deferred for STAGED CHANGES (`STAGED_RE`, worklist a43284ad) waits for no later batch and is not held by that one-retry rule: it is queued again (`STAGE_CLEAN`) as soon as `stage_state` reads every index its refusal named, and the entry's own, as clean, after a batch or with the queue idle, up to `STAGE_REQUEUE_CAP` times in a row; an index git cannot read is written to the drainer log and queues nothing. The new entry reads no `Land-Repair:` trailer (a git failure here would stop the drainer mid-queue), so a released lease that also repairs another area keeps FIFO order; its batch still reads the trailer."""
     opened = open_areas(common)
@@ -2479,6 +2502,7 @@ def _requeue_released(common, n=None, batch_started_clean=False):
             for lease_id in ev.get("ids") or ():
                 released_last[lease_id] = requeue_labels(ev, lease_id)
     released_count = area_releases(events)
+    landed = {str(ev.get("id")) for ev in events if ev.get("event") == "landed"}
     groups: dict[Any, Any] = {}
     clean_roots: dict[Any, Any] = {}
     stages: dict[Any, Any] = {}
@@ -2530,6 +2554,13 @@ def _requeue_released(common, n=None, batch_started_clean=False):
             and _paths_clean(source["root"], dirt_paths(d["why"]))
         ):
             label = DIRT_CLEAN
+        elif DEPENDS_ON_RE.search(d["why"]):
+            deps = _lease_dependencies(common, lease_id) or set(DEPENDS_ON_RE.findall(d["why"]))
+            if not deps or not all(_dependency_landed(common, dep, landed) for dep in deps):
+                continue
+            label = DEP_LANDED_PREFIX + ",".join(sorted(deps))
+            if label in spent:
+                continue
         else:
             continue
         key = (source["me"], source["root"], tuple(source.get("env") or ()))
@@ -2542,7 +2573,11 @@ def _requeue_released(common, n=None, batch_started_clean=False):
                 a
                 for _i, a in released
                 if a not in (DIRT_CLEAN, PREPICK_CLEAN, BATCH_STOP_CLEAN, STAGE_CLEAN)
+                and not a.startswith(DEP_LANDED_PREFIX)
             }
+        )
+        deps_landed = sorted(
+            a[len(DEP_LANDED_PREFIX) :] for _i, a in released if a.startswith(DEP_LANDED_PREFIX)
         )
         clean = any(a == DIRT_CLEAN for _i, a in released)
         prepick = [i for i, a in released if a in (PREPICK_CLEAN, STAGE_CLEAN)]
@@ -2562,6 +2597,11 @@ def _requeue_released(common, n=None, batch_started_clean=False):
             "requeued": "; ".join(
                 ([("the open area(s) %s closed" % ", ".join(areas))] if areas else [])
                 + (["the checkout's uncommitted paths are clean"] if clean else [])
+                + (
+                    ["the lease(s) it depends on landed (%s)" % "; ".join(deps_landed)]
+                    if deps_landed
+                    else []
+                )
                 + (
                     [
                         "the main checkout is clean again after a refusal before any pick%s"

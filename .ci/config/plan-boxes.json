@@ -3613,15 +3613,15 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 6,
+      "open": 2,
+      "done": 7,
       "open_sigs": [
         "47f0416f",
-        "60401529",
         "ae88c56b"
       ],
       "done_sigs": [
         "34598bc1",
+        "60401529",
         "7c9c8139",
         "8b60e146",
         "a27bf3ad",

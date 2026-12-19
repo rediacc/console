@@ -550,3 +550,54 @@ def test_the_recheck_verb_names_a_drainer_log_it_cannot_read(common, checkout, c
     (common / lq.LOG_DIR / lq.DRAINER_LOG).mkdir(parents=True)
     lq.cmd_recheck(common, AREA, run_gates=Gates("ok"), root=checkout)
     assert "cannot be read" in capsys.readouterr().err
+
+
+# ---------------------------------------------------------------- LS5: the dependency requeue (PLAN-land-queue-speed.md)
+
+
+def _defer_on(common, n, lease_id, dependency):
+    why = lq.land_delta.dependency_line(
+        lease_id, dependency, lq.land_delta.UNLANDED_ELSEWHERE
+    ).split("lease %s: " % lease_id, 1)[1]
+    lq._append(common, {"event": "deferred", "n": n, "id": lease_id, "why": why})
+    lq._append(common, {"event": "batch", "n": n, "rc": 1})
+    lq._append(common, {"event": "done", "n": n, "rc": 1, "why": ""})
+
+
+def _landed(common, n, lease_id):
+    lq._append(common, {"event": "landed", "n": n, "id": lease_id})
+
+
+def test_a_lease_waiting_on_a_dependency_is_queued_again_once_it_lands(common, checkout):
+    _record(common, "a-1", "b-1")
+    _marker(common, {})
+    n1 = _enqueue(common, ["b-1"], checkout)
+    _defer_on(common, n1, "b-1", "a-1")
+    assert lq._requeue_released(common, n1) == [], "a-1 has not landed yet"
+    _landed(common, n1 + 1, "a-1")
+    made = lq._requeue_released(common, n1 + 1)
+    assert len(made) == 1
+    entry = lq.fold(common)[made[0]]
+    assert entry["ids"] == ["b-1"]
+    assert "the lease(s) it depends on landed (a-1)" in entry["requeued"]
+    assert lq._requeue_released(common, n1 + 1) == [], "one requeue per release"
+
+
+def test_a_lease_whose_dependency_was_collected_counts_it_as_landed(common, checkout):
+    _record(common, "b-1")
+    _marker(common, {})
+    n1 = _enqueue(common, ["b-1"], checkout)
+    _defer_on(common, n1, "b-1", "gone-1")
+    assert len(lq._requeue_released(common, n1)) == 1
+
+
+def test_control_a_lease_with_another_unlanded_dependency_stays_deferred(
+    common, checkout, monkeypatch
+):
+    _record(common, "a-1", "b-1", "c-1")
+    _marker(common, {})
+    monkeypatch.setattr(lq, "_lease_dependencies", lambda _common, _id: {"a-1", "c-1"})
+    n1 = _enqueue(common, ["b-1"], checkout)
+    _defer_on(common, n1, "b-1", "a-1")
+    _landed(common, n1 + 1, "a-1")
+    assert lq._requeue_released(common, n1 + 1) == [], "c-1 is still unlanded"
