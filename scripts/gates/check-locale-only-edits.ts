@@ -40,6 +40,20 @@
  * Only a translation the base ledger vouches for, against the English it still
  * shows, is one a pipeline has no business rewriting on its own.
  *
+ * ONE MORE ALLOWANCE RESTS ON A DECISION, NOT ON THE SHAPE OF AN EDIT: an operator
+ * ruling in scripts/data/locale-only-rulings.json. Some rewrites are wanted with no
+ * English change behind them: on 2026-12-17 Portuguese became European Portuguese and
+ * the Turkish Terms 6.4 title kept its plan name in English ("6.4 Enterprise Planı"),
+ * 119 values the repair rules above cannot describe. Inside a PR the base stays
+ * origin/main, so the gate's own remedy (re-run with --base past the commit) does not
+ * apply and the finding would survive until merge. A ruling names the decision, where
+ * it is recorded and its locale, and pins each value by two digests: the value the
+ * locale held at the base and the value ruled. A later rewrite of the same key, a base
+ * that moved on, another key or another locale does not match, so the ruling covers
+ * the transition the operator saw and nothing else. It is never a baseline: nothing
+ * grows silently, each entry arrives with the rewrite it covers, and an entry whose
+ * rewrite is already at the base is reported as spent.
+ *
  * Usage:
  *   npx tsx scripts/gates/check-locale-only-edits.ts [--base <ref>]
  *
@@ -58,6 +72,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -970,6 +985,114 @@ export function isProtectedAtBase(
   return typeof recorded === 'string' && want !== undefined && recorded === want;
 }
 
+/** The digests of the value a key held and of the value the operator ruled it should hold. */
+export interface RuledPair {
+  was: string;
+  now: string;
+}
+
+/** One locale's ruled rewrites, with the id of the ruling each came from. */
+export type LocaleRulings = Map<string, RuledPair & { id: string }>;
+
+export interface Ruling {
+  id: string;
+  decided: string;
+  decision: string;
+  source: string;
+  locale: string;
+  /** key -> the pair it pins */
+  values: Record<string, RuledPair>;
+}
+
+const RULINGS_REL = 'scripts/data/locale-only-rulings.json';
+const RULING_DIGEST_HEX = 16;
+
+/** The digest a ruling records for a value: the first 16 hex characters of its SHA-256 over the UTF-8 bytes. */
+export function rulingDigest(value: string): string {
+  return createHash('sha256').update(value, 'utf8').digest('hex').slice(0, RULING_DIGEST_HEX);
+}
+
+/**
+ * Parse and validate the rulings file. A file that does not parse, or a ruling that is missing a field, throws:
+ * an unreadable ruling must stop the gate rather than quietly exempt nothing or, worse, something unintended.
+ *
+ * A ruling names an operator decision, and each of its values pins ONE transition: the digest of the value the
+ * locale held (so a base that moved on does not match) and the digest of the value that was ruled (so a later,
+ * different rewrite of the same key does not match). Nothing else can ride through it.
+ */
+export function parseRulings(raw: string): Ruling[] {
+  let doc: unknown;
+  try {
+    doc = JSON.parse(raw);
+  } catch (e) {
+    throw new Error(`${RULINGS_REL} does not parse: ${(e as Error).message}`);
+  }
+  const list = (doc as { rulings?: unknown } | null)?.rulings;
+  if (!Array.isArray(list)) throw new Error(`${RULINGS_REL} has no "rulings" array`);
+  const ids = new Set<string>();
+  const seen = new Set<string>();
+  const digest = new RegExp(`^[0-9a-f]{${RULING_DIGEST_HEX}}$`);
+  const out: Ruling[] = [];
+  for (const [i, r] of list.entries()) {
+    const at = `${RULINGS_REL} rulings[${i}]`;
+    const row = (r ?? {}) as Record<string, unknown>;
+    for (const field of ['id', 'decided', 'decision', 'source', 'locale'] as const) {
+      if (typeof row[field] !== 'string' || (row[field] as string).trim() === '') {
+        throw new Error(`${at} has no "${field}"`);
+      }
+    }
+    const id = row.id as string;
+    if (ids.has(id)) throw new Error(`${at}: the id "${id}" is used twice`);
+    ids.add(id);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(row.decided as string)) {
+      throw new Error(`${at} (${id}): "decided" must be the operator decision's date, YYYY-MM-DD`);
+    }
+    if ((row.decision as string).length < 20 || (row.source as string).length < 20) {
+      throw new Error(
+        `${at} (${id}): "decision" and "source" must say what was decided and where it is recorded`
+      );
+    }
+    if (!/^[a-z]{2}$/.test(row.locale as string)) {
+      throw new Error(`${at} (${id}): "locale" must be one two-letter locale code`);
+    }
+    const values = row.values as Record<string, RuledPair> | undefined;
+    if (!values || typeof values !== 'object' || Object.keys(values).length === 0) {
+      throw new Error(`${at} (${id}) rules no value`);
+    }
+    for (const [key, pair] of Object.entries(values)) {
+      if (!pair || !digest.test(pair.was) || !digest.test(pair.now)) {
+        throw new Error(
+          `${at} (${id}): "${key}" needs a "was" and a "now" digest of ${RULING_DIGEST_HEX} hex characters`
+        );
+      }
+      if (pair.was === pair.now)
+        throw new Error(`${at} (${id}): "${key}" rules a rewrite that changes nothing`);
+      const slot = `${row.locale}\u0000${key}`;
+      if (seen.has(slot)) throw new Error(`${at} (${id}): ${row.locale} "${key}" is ruled twice`);
+      seen.add(slot);
+    }
+    out.push({
+      id,
+      decided: row.decided as string,
+      decision: row.decision as string,
+      source: row.source as string,
+      locale: row.locale as string,
+      values,
+    });
+  }
+  return out;
+}
+
+/** The ruled pairs of one locale. A ruling names its locale, so a pair never reaches another locale's keys. */
+export function rulingsForLocale(rulings: Ruling[], loc: string): LocaleRulings {
+  const out: LocaleRulings = new Map();
+  for (const r of rulings) {
+    if (r.locale !== loc) continue;
+    for (const [key, pair] of Object.entries(r.values)) out.set(key, { ...pair, id: r.id });
+  }
+  return out;
+}
+
 export interface LocaleScan {
   findings: string[];
   emDashRepairs: string[];
@@ -979,6 +1102,10 @@ export interface LocaleScan {
   englishRestores: string[];
   numericParityRepairs: string[];
   misplacedEnglishRepairs: string[];
+  /** Locale-only rewrites an operator ruling covers, as `  <loc>  <key>  <ruling id>`. */
+  ruledRewrites: string[];
+  /** Ruled values already at the base, whose entries have done their work. */
+  spentRulings: number;
   checkedKeys: number;
 }
 
@@ -990,7 +1117,8 @@ export function scanLocale(
   enBase: Flat,
   enNow: Flat,
   ledgerAtBase: Record<string, unknown>,
-  enBaseHash: Record<string, string>
+  enBaseHash: Record<string, string>,
+  rulings: LocaleRulings = new Map()
 ): LocaleScan {
   const out: LocaleScan = {
     findings: [],
@@ -1001,8 +1129,13 @@ export function scanLocale(
     englishRestores: [],
     numericParityRepairs: [],
     misplacedEnglishRepairs: [],
+    ruledRewrites: [],
+    spentRulings: 0,
     checkedKeys: 0,
   };
+  for (const [key, ruled] of rulings) {
+    if (was[key] !== undefined && rulingDigest(was[key]) === ruled.now) out.spentRulings++;
+  }
   for (const key of Object.keys(now)) {
     if (was[key] === undefined || now[key] === was[key]) continue;
     out.checkedKeys++;
@@ -1055,6 +1188,13 @@ export function scanLocale(
 
     if (isEmDashRepair(was[key], now[key])) {
       out.emDashRepairs.push(`  ${loc}  ${key}`);
+      continue;
+    }
+
+    // An operator-ruled rewrite, the last exemption and the only one that rests on a decision rather than on the shape of the edit: a locale-wide change made on purpose with no English change behind it (Portuguese converted to European Portuguese, a plan name kept in English), which no repair rule above can describe. The ruling pins this one transition by digest, the value the locale held and the value ruled, so the exemption covers exactly what the operator saw and nothing a later run writes to the same key.
+    const ruled = rulings.get(key);
+    if (ruled && rulingDigest(was[key]) === ruled.was && rulingDigest(now[key]) === ruled.now) {
+      out.ruledRewrites.push(`  ${loc}  ${key}  ${ruled.id}`);
       continue;
     }
     out.findings.push(
@@ -1179,8 +1319,177 @@ const DIACRITIC_CONTROLS: {
   },
 ];
 
+/**
+ * Controls for the operator-ruled exemption, run with `--selftest` through `scanLocale` and `parseRulings`
+ * themselves. A ruling is the one exemption that rests on a decision, not on the shape of an edit, so the
+ * controls plant every way it could grow past the decision: a different new value, a base that moved, another
+ * key, another locale, and a rulings file that is malformed or rules nothing.
+ */
+const RULED_KEY = 'pages.termsOfService.sections.plans.subsections.enterprise.title';
+const RULED_EN = { [RULED_KEY]: '6.4 Enterprise', 'pricing.license': '1 Floating license' };
+const RULED_EN_HASH = flattenAndHash(RULED_EN);
+const RULED_WAS = '6.4 Kurumsal';
+const RULED_NOW = '6.4 Enterprise Planı';
+const RULED_VOUCHED = {
+  [RULED_KEY]: RULED_EN_HASH[RULED_KEY],
+  'pricing.license': RULED_EN_HASH['pricing.license'],
+};
+
+function rulingDoc(over: Record<string, unknown> = {}, values?: Record<string, RuledPair>): string {
+  return JSON.stringify({
+    rulings: [
+      {
+        id: 'tr-plan-names-stay-english',
+        decided: '2026-12-17',
+        decision: 'Turkish plan names stay in English: Terms 6.4 reads "Enterprise Planı".',
+        source: 'selftest fixture standing in for the commit that carried the translation',
+        locale: 'tr',
+        values: values ?? {
+          [RULED_KEY]: { was: rulingDigest(RULED_WAS), now: rulingDigest(RULED_NOW) },
+        },
+        ...over,
+      },
+    ],
+  });
+}
+
+function ruledScan(
+  loc: string,
+  was: string,
+  now: string,
+  doc: string = rulingDoc(),
+  key = RULED_KEY
+): LocaleScan {
+  return scanLocale(
+    loc,
+    { [key]: was },
+    { [key]: now },
+    RULED_EN,
+    RULED_EN,
+    RULED_VOUCHED,
+    RULED_EN_HASH,
+    rulingsForLocale(parseRulings(doc), loc)
+  );
+}
+
+function throwsOnParse(doc: string): boolean {
+  try {
+    parseRulings(doc);
+    return false;
+  } catch {
+    return true;
+  }
+}
+
+function rulingControls(): ControlCase[] {
+  const ruled = ruledScan('tr', RULED_WAS, RULED_NOW);
+  const unruled = scanLocale(
+    'tr',
+    { [RULED_KEY]: RULED_WAS },
+    { [RULED_KEY]: RULED_NOW },
+    RULED_EN,
+    RULED_EN,
+    RULED_VOUCHED,
+    RULED_EN_HASH
+  );
+  const otherValue = ruledScan('tr', RULED_WAS, '6.4 Kurumsal Plan Sürümü');
+  const movedBase = ruledScan('tr', '6.4 Kurumsal Plan', RULED_NOW);
+  const otherKey = ruledScan(
+    'tr',
+    '1 Yüzen lisans',
+    '10 Yüzen lisans',
+    rulingDoc(),
+    'pricing.license'
+  );
+  const otherLocale = ruledScan('de', RULED_WAS, RULED_NOW);
+  const spent = ruledScan('tr', RULED_NOW, RULED_NOW);
+  const good = JSON.parse(rulingDoc()).rulings[0] as Record<string, unknown>;
+  const pair = { was: rulingDigest(RULED_WAS), now: rulingDigest(RULED_NOW) };
+  const without = (field: string) => {
+    const { [field]: _gone, ...rest } = good;
+    return JSON.stringify({ rulings: [rest] });
+  };
+  return [
+    {
+      name: 'a ruled rewrite on a vouched key is exempted by scanLocale and counted',
+      ok: ruled.findings.length === 0 && ruled.ruledRewrites.length === 1,
+      detail: `findings ${ruled.findings.length}, ruled ${ruled.ruledRewrites.length}`,
+    },
+    {
+      name: 'CONTROL: the same rewrite with no ruling is still RED through scanLocale',
+      ok: unruled.findings.length === 1 && unruled.ruledRewrites.length === 0,
+    },
+    {
+      name: 'CONTROL: a ruled key rewritten to a value other than the ruled one is RED',
+      ok: otherValue.findings.length === 1 && otherValue.ruledRewrites.length === 0,
+    },
+    {
+      name: 'CONTROL: a ruled key whose base value is not the ruled "was" is RED',
+      ok: movedBase.findings.length === 1 && movedBase.ruledRewrites.length === 0,
+    },
+    {
+      name: 'CONTROL: an unruled key beside a ruled one in the same locale is RED',
+      ok: otherKey.findings.length === 1 && otherKey.ruledRewrites.length === 0,
+    },
+    {
+      name: 'CONTROL: a ruling names its locale and does not reach the same key in another one',
+      ok: otherLocale.findings.length === 1 && otherLocale.ruledRewrites.length === 0,
+    },
+    {
+      name: 'a ruled value already at the base is counted as spent and reports nothing',
+      ok: spent.spentRulings === 1 && spent.findings.length === 0 && spent.checkedKeys === 0,
+    },
+    {
+      name: 'the rulings loader reads a well-formed file',
+      ok: parseRulings(rulingDoc()).length === 1,
+    },
+    {
+      name: 'CONTROL: a rulings file that is not JSON is refused',
+      ok: throwsOnParse('{ not json'),
+    },
+    {
+      name: 'CONTROL: a rulings file with no "rulings" array is refused',
+      ok: throwsOnParse('{}'),
+    },
+    ...(['id', 'decided', 'decision', 'source', 'locale'] as const).map((field) => ({
+      name: `CONTROL: a ruling with no "${field}" is refused`,
+      ok: throwsOnParse(without(field)),
+    })),
+    {
+      name: 'CONTROL: a decision date that is not YYYY-MM-DD is refused',
+      ok: throwsOnParse(rulingDoc({ decided: 'December 17' })),
+    },
+    {
+      name: 'CONTROL: a decision stated in a few characters is refused',
+      ok: throwsOnParse(rulingDoc({ decision: 'ok' })),
+    },
+    {
+      name: 'CONTROL: a ruling that rules no value is refused',
+      ok: throwsOnParse(rulingDoc({ values: {} })),
+    },
+    {
+      name: 'CONTROL: a digest of the wrong length is refused',
+      ok: throwsOnParse(rulingDoc({ values: { [RULED_KEY]: { was: 'abc', now: pair.now } } })),
+    },
+    {
+      name: 'CONTROL: a ruled rewrite whose before and after are the same digest is refused',
+      ok: throwsOnParse(rulingDoc({ values: { [RULED_KEY]: { was: pair.now, now: pair.now } } })),
+    },
+    {
+      name: 'CONTROL: the same (locale, key) ruled twice is refused',
+      ok: throwsOnParse(
+        JSON.stringify({ rulings: [good, { ...good, id: 'second-ruling-same-key' }] })
+      ),
+    },
+    {
+      name: 'CONTROL: two rulings with the same id are refused',
+      ok: throwsOnParse(JSON.stringify({ rulings: [good, { ...good, locale: 'de' }] })),
+    },
+  ];
+}
+
 function selftest(): number {
-  const cases: ControlCase[] = [];
+  const cases: ControlCase[] = [...rulingControls()];
   for (const c of DIACRITIC_CONTROLS) {
     const got = isDiacriticRepair(c.was, c.now);
     cases.push({ name: c.name, ok: got === c.want });
@@ -1469,7 +1778,29 @@ function main(argv: string[]): number {
     .filter((f) => f.endsWith('.json') && !f.startsWith('.') && f !== 'en.json')
     .map((f) => f.replace(/\.json$/, ''));
 
+  // The operator rulings, read from the working tree: a ruling is committed together with the rewrite it covers, so the HEAD copy is the one that applies. It is a decision record, not a witness for its own edit, because each value pins the digest of the base value and of the ruled one.
+  let rulings: Ruling[];
+  try {
+    rulings = parseRulings(fs.readFileSync(path.join(REPO, RULINGS_REL), 'utf8'));
+  } catch (e) {
+    process.stderr.write(
+      `check-locale-only-edits: cannot read the operator rulings: ${(e as Error).message}\n` +
+        'Refusing to run: an unreadable rulings file must not pass for an empty one.\n'
+    );
+    return 1;
+  }
+  const unknownLocales = rulings.filter((r) => !locales.includes(r.locale));
+  if (unknownLocales.length > 0) {
+    process.stderr.write(
+      `check-locale-only-edits: ${RULINGS_REL} rules locale(s) that have no translation file: ` +
+        `${unknownLocales.map((r) => `${r.id} (${r.locale})`).join(', ')}.\n`
+    );
+    return 1;
+  }
+
   const findings: string[] = [];
+  const ruledRewrites: string[] = [];
+  let spentRulings = 0;
   const emDashRepairs: string[] = [];
   const refMarkerRepairs: string[] = [];
   const diacriticRepairs: string[] = [];
@@ -1485,8 +1816,19 @@ function main(argv: string[]): number {
     if (!baseRaw) continue; // new locale file: nothing to compare against
     const now = flatten(JSON.parse(fs.readFileSync(path.join(REPO, rel), 'utf8')));
     const was = flatten(JSON.parse(baseRaw));
-    const r = scanLocale(loc, was, now, enBase, enNow, ledger[loc] ?? {}, enBaseHash);
+    const r = scanLocale(
+      loc,
+      was,
+      now,
+      enBase,
+      enNow,
+      ledger[loc] ?? {},
+      enBaseHash,
+      rulingsForLocale(rulings, loc)
+    );
     findings.push(...r.findings);
+    ruledRewrites.push(...r.ruledRewrites);
+    spentRulings += r.spentRulings;
     emDashRepairs.push(...r.emDashRepairs);
     refMarkerRepairs.push(...r.refMarkerRepairs);
     diacriticRepairs.push(...r.diacriticRepairs);
@@ -1495,6 +1837,31 @@ function main(argv: string[]): number {
     numericParityRepairs.push(...r.numericParityRepairs);
     misplacedEnglishRepairs.push(...r.misplacedEnglishRepairs);
     checkedKeys += r.checkedKeys;
+  }
+
+  if (ruledRewrites.length > 0) {
+    // Printed: the ruling is the widest reach an exemption has here, one decision covering many values, so each use is counted per ruling and the values themselves are in the rulings file.
+    const perRuling = new Map<string, number>();
+    for (const row of ruledRewrites) {
+      const id = row.trim().split(/\s+/)[2];
+      perRuling.set(id, (perRuling.get(id) ?? 0) + 1);
+    }
+    const lines = [...perRuling].map(([id, n]) => {
+      const r = rulings.find((x) => x.id === id);
+      return `  ${id}: ${n} ${r?.locale ?? '??'} value(s), decided ${r?.decided ?? '??'}: ${r?.decision ?? ''}`;
+    });
+    process.stdout.write(
+      `check-locale-only-edits: ${ruledRewrites.length} locale value(s) exempted as operator-ruled rewrites\n` +
+        `(each matches, by digest, the value the locale held and the value the operator ruled in ${RULINGS_REL}):\n` +
+        `${lines.join('\n')}\n\n`
+    );
+  }
+
+  if (spentRulings > 0) {
+    process.stdout.write(
+      `check-locale-only-edits: ${spentRulings} ruled value(s) are already at ${base}; their entries in ` +
+        `${RULINGS_REL} have done their work and can be deleted.\n\n`
+    );
   }
 
   if (refMarkerRepairs.length > 0) {
@@ -1575,14 +1942,17 @@ function main(argv: string[]): number {
         '("1 Floating license" became "10"), and every other i18n gate passed it.\n\n' +
         'If the rewrite is genuinely wanted (a quality fix to awkward phrasing), make it\n' +
         'in a commit that touches only translations and say so in the message, then\n' +
-        're-run with --base pointing past it.\n'
+        're-run with --base pointing past it. Inside a PR the base stays origin/main, so a\n' +
+        `rewrite the operator decided on is recorded as a ruling in ${RULINGS_REL}: the\n` +
+        'decision, where it is recorded, and for each value the digest of what the locale\n' +
+        'held and of what was ruled (rulingDigest in this file).\n'
     );
     return 1;
   }
 
   process.stdout.write(
     `check-locale-only-edits: OK - ${checkedKeys} changed locale value(s) vs ${base}, ` +
-      'each backed by an English change or catch-up on a key the base ledger did not vouch for ' +
+      'each backed by an English change, an operator ruling or catch-up on a key the base ledger did not vouch for ' +
       `(${protectedAtBase} (locale, key) pairs protected at base, ${staleAtBase} stale there).\n`
   );
   return 0;
