@@ -25,6 +25,15 @@
 - QS7: triage at /home/developer/.cache/d778-wr3/qs7-groups.md: 10 fixed-queued, 5 partial, 1 cascade (gate-paths-honest), 9 ENV, 39 OPEN in writer groups G1-G11 plus lead group G12 (plan gates, pr-task trailers). Writers staffed in leases per group, each queued with priority after it reports.
 - Remaining QS boxes: QS4 (area hold + git merge-tree trial pick before the floor), QS2 (floors overlapped + 1200 s deadline + floor duration logged), QS1 (lazy base with three safety rules), QS9 measure.
 
+## Overnight (away since 2026-12-19T19:01Z)
+- Rulings today: ASKED:2026-12-19T17:56Z land-queue round 2 (PLAN-land-queue-speed-2.md: all four speed-ups by the lead, batches of 8 mixed, quiet push run, clear the 64 full-check failures); ASKED:2026-12-19T18:58Z refuse approvals on unsealed console runs (#2957fd01, writer a2fdbd4af375b763c in a lease; after it lands add a correction line under PLAN-cli-approval-tap.md AP17 amending ASKED:2026-12-17T06:26Z); GitLab is the backup (gitlab_backup, hourly), GitHub copy stale since 11-29 until QS7 is green.
+- Landed and ticked: QS3 a29e0f9937, QS5 7e2e27dff4, QS6 37081b33fb, QS8 d4b3fe5617 (ticks 19a97ffbb4 and earlier); leg-o drill fix 3a0cd4151b; brief_facts hop fix 463042b805; worklist second pass 534 rows (batch wr3-20261219).
+- Repaired by hand: shared toolchain links (ruff, pytest) pointed into a collected lease; `bash .ci/bootstrap.sh install` from the main checkout fixed them; root fix queued 2640.
+- QS7 wave: queued G3 2646, G2 2647, G5 2648, G9 2649, G11 2650, G1 2651; running G4 a9ba473e5f88cb580, G6 aff64ab2e1b781832, G10 aedbfe2c7c2452312 (also fixing the wl_landqueue `_age` shadowing); G7 format/lint and G8 knip start after the others land; G12 plan gates are the lead's.
+- Next inline: QS4 (area hold + git merge-tree trial pick before the floor), QS2 (overlapped floors, 1200 s deadline, floor duration logged), QS1 (lazy base with three safety rules). Then QS9 measure on 2026-12-20.
+- Follow-ups tracked: #81a23175 path-trace for locale-only gate, #32f06a99 card restamp + two selftest loops, #0b27c14e G1/ac3cb merge, #3accc2bb max-lines merges, #a589e486 lab.py env read, #aef0e77d standing reds, #c92cb1df toolchain incident.
+- No [?] parked tonight.
+
 ## Next action
 1. Land-queue entries 2601-2624 drain on their own (vulndb publisher 2601 is the repair of the plan:PLAN-fu-detection.md red area). As each lands: mark its review findings fixed with the landed sha (baaf87e9.1-.4, 505d3b79.1-.3, e8f802b9.1, 8c6c0299.1-.3, 52148bd4.1, d5f3d083.1-.2, 9790861f.1, 6dfa25e6.1 not-a-bug proof.py:826, aafc924b.2-.3, de035824.1-.2); tick #1ff907c2 and #38b045ed when 2612 lands; tick DT2 427ada55 and RH7 eb9d70bc via the land ticks step of 2615.
 2. After lease agent-a62e4cd7312594731 (entry 2623) lands: run the bench chat spec (command in worklist #81b595f9) and tick AP-L1 2a92e9a8 of PLAN-console-ai-providers.md.
@@ -39,3 +48,39 @@ AP-L1 2a92e9a8 after the bench chat run; DT2/RH7 via landing; #1ff907c2, #38b045
 ## Big pieces
 - Tip reds being repaired through the queue: lane budget (2609), skip constructs/import order/locale/deploy inventory (2613), source rules code+i18n (2616, 2619, 2620), prose (2617), env registry/record paths (2622), max-lines CLI (2624) and shared/www (writer running).
 - PLAN-land-queue-speed.md: LS8 measurement on 2026-12-20.
+
+## Delegated
+<!-- stategen:delegated begin -->
+generated 2026-12-19T18:47Z sig ce9b7f2919aca64c
+- #020d96b8 worker:land:d778be9d-1555 lease 1555 template-ai.test.ts biome lint: noExcessiveCognitiveComplexity on interpolate and noUnnecessaryC...
+- #024200c4 worker:a31b080f179298035 QS7 G1 account web gates PLAN-land-queue-speed-2.md#703efdd4 agent a31b080f179298035 (d778be9d)
+- #02435ac6 worker:land:d778be9d-1555 Diagnose three floor-red leases agent a516e0b297b1459e9 (d778be9d)
+- #09cd0f64 worker:land:agent-a05b64294de9e67a2 Review findings 127fe2cf stop hook 127fe2cf.1 127fe2cf.4 127fe2cf.2 127fe2cf.3 agent a05b64294de9e67a2 (d77...
+- #09f862cb worker:land:agent-af534107275be8348 CL-RF1 review findings: 962a95bf.1 962a95bf.2 (shellscan, held on the format lease, #d39fe71a), ba8be7ff.1 ...
+- #0cfbb4d7 worker:land:agent-af534107275be8348 Tip reds: lint and code group agent af534107275be8348 (d778be9d)
+- #0f3f1afc worker:land:d778be9d-1713 Remove the resource-profiling layer agent a3ead3406d6c0b0c5 (d778be9d)
+- #158eb0f2 worker:land:d778be9d-1713 Remove the resource-profiling layer #63e88be3 agent a11e88e7eee8f5cf2 (d778be9d)
+- #170f743c worker:land:agent-a37dc1b02ff0d01bc Review findings 549ff63d cluster provision CL-RF1 549ff63d.1 549ff63d.2 agent a37dc1b02ff0d01bc (d778be9d)
+- #18524e49 worker:land:d778be9d-1555 Resolve 1590 and 1619 conflicts agent a508b6c1597990076 (d778be9d)
+- #19f2a466 worker:land:d778be9d-1712 Fix accept-terms lost in repo create agent a0f5b256947d69a91 (d778be9d)
+- #1a06983b worker:a2f899ce63effddd2 QS7 G9 small configs and cards PLAN-land-queue-speed-2.md#703efdd4 agent a2f899ce63effddd2 (d778be9d)
+- #1b064512 worker:land:d778be9d-1555 Finish deferred lease 1629 0f8d6d73.1 f9c1f1de.1 agent a73f85e4553e77296 (d778be9d)
+- #225c2218 worker:land:d778be9d-1566 Translate website: et (4) agent af3d034f9808c0c7b (d778be9d)
+- #22b850f5 worker:land:agent-a2be37f023335e035 Fix formatter exemption security finding d55f205c.1 c06f4735.1 agent a2be37f023335e035 (d778be9d)
+- #25278cb9 worker:land:d778be9d-1741 Resolve doc-floor lease conflict agent a95d8aa13900f70ea (d778be9d)
+- #25b3b5fb worker:land:d778be9d-1712 Fix review findings on refreshed leases 3b239460.1 3b239460.2 926f23c4.1 926f23c4.2 545ed833.1 545ed833.2 5...
+- #2622f84b worker:land:agent-a63f4d480a60fd0b1 Redo AI-lab prose baseline entry PLAN-sma-foundation.md#14eb66ca agent a63f4d480a60fd0b1 (d778be9d)
+- #2f2c5f46 worker:land:d778be9d-1661 tip reds seen in the lease 1658 narrow run, unowned unless noted: check:ci-import-order on bundle-ai.test.t...
+- #2f66b8c4 worker:a2a7ed06e381ef214 Bench runner C (deploys, D1, enterprise) agent a2a7ed06e381ef214 (d778be9d)
+- #31a04388 worker:land:d778be9d-1748 (d778be9d) review findings 5c8df021.1 5c8df021.2 on the report signing key deploy fix, with its author aa11...
+- #3681d788 worker:land:d778be9d-1451 AI_GATEWAY_TOKEN config rows after AC13: add its bws-secret-map.json entry plus the release-env workflow re...
+- #3902e721 worker:land:d778be9d-1566 Translate website: tr (4) agent a98707d1c2066f172 (d778be9d)
+- #3b98574a worker:land:d778be9d-1566 Translate website: ar (4) agent a93c6acd3d9e33d87 (d778be9d)
+- #3c229640 worker:land:agent-aab52630ab9a1e15f Tip red: Python type errors agent aab52630ab9a1e15f (d778be9d)
+- (+113 more, see the store)
+<!-- stategen:delegated end -->
+
+## Waiting to land
+<!-- stategen:waiting begin -->
+STATE GENERATOR FAILED (TimeoutExpired: Command '['/home/developer/console/run.sh', 'worktree', 'leases', '--json']' timed out after 90 seconds); stale as of 2026-12-19T14:23:04Z
+<!-- stategen:waiting end -->
