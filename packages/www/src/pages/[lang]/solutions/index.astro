@@ -1,12 +1,61 @@
 ---
+import Breadcrumb from '../../../components/Breadcrumb.astro';
 import SolutionsIndex from '../../../components/solution-pages/SolutionsIndex.astro';
 import { getLanguagePaths } from '../../../i18n/language-utils';
 import type { Language } from '../../../i18n/types';
+import { createTranslator } from '../../../i18n/utils';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import '../../../styles/solution-pages.css';
 
 // The overview the header's "See all solutions" opens. Until 2026-12-16 this path redirected to /<lang>#solutions.
 export const getStaticPaths = getLanguagePaths;
 
 const { lang } = Astro.props as { lang: Language };
+const { t } = createTranslator(lang);
+const ns = 'pages.solutionsIndex';
+
+const breadcrumbItems = [
+  { name: t('navigation.home'), url: `/${lang}` },
+  { name: t('navigation.solutions'), url: `/${lang}/solutions` },
+];
 ---
 
-<SolutionsIndex lang={lang} />
+<BaseLayout
+  lang={lang}
+  title={t(`${ns}.meta.title`)}
+  description={t(`${ns}.meta.description`)}
+  keywords={t(`${ns}.meta.keywords`)}
+  ogType="website"
+>
+  <div class="sp-page">
+    <Breadcrumb items={breadcrumbItems} class="sp-breadcrumb" />
+    <section class="sx-hero">
+      <h1>{t(`${ns}.hero.title`)}</h1>
+      <p class="sx-line">{t('solutions.constellation.centre')}</p>
+    </section>
+    <SolutionsIndex lang={lang} />
+  </div>
+</BaseLayout>
+
+<style>
+  .sx-hero {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: var(--space-12) var(--space-6) var(--space-8);
+    text-align: center;
+  }
+  .sx-hero h1 {
+    margin: 0 0 var(--space-4);
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.05;
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-heading);
+  }
+  .sx-line {
+    margin: 0;
+    font-size: var(--font-size-lg);
+    line-height: var(--leading-normal);
+    color: var(--color-text-secondary);
+  }
+</style>

@@ -1,16 +1,14 @@
 ---
 /**
- * The solutions overview (/<lang>/solutions): every solution page by problem category, each a card with its label,
- * its one line and a link. The same categories, order and copy as the header's Solutions panel (config/nav-menu.ts),
- * so the panel's "See all solutions" lands on the list it summarises. The cards are the site's one card shell
- * (`.card`, public/styles/main.css). The homepage keeps the constellation under #solutions.
+ * The solutions overview's list (/<lang>/solutions): every solution page by problem category, each a card with its
+ * label, its one line and a link. The same categories, order and copy as the header's Solutions panel
+ * (config/nav-menu.ts), so the panel's "See all solutions" lands on the list it summarises. The cards are the
+ * site's one card shell (`.card`, public/styles/main.css). The page (pages/[lang]/solutions/index.astro) owns the
+ * layout, the breadcrumb and the h1. The homepage keeps the constellation under #solutions.
  */
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Breadcrumb from '../Breadcrumb.astro';
 import { SOLUTION_CATEGORY_ORDER, solutionLinks } from '../../config/nav-menu';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
-import '../../styles/solution-pages.css';
 
 interface Props {
   lang: Language;
@@ -18,7 +16,6 @@ interface Props {
 
 const { lang } = Astro.props;
 const { t } = createTranslator(lang);
-const ns = 'pages.solutionsIndex';
 
 const categories = SOLUTION_CATEGORY_ORDER.map((category) => ({
   id: category,
@@ -30,77 +27,37 @@ const categories = SOLUTION_CATEGORY_ORDER.map((category) => ({
     line: link.lineKey ? t(link.lineKey) : '',
   })),
 }));
-
-const breadcrumbItems = [
-  { name: t('navigation.home'), url: `/${lang}` },
-  { name: t('navigation.solutions'), url: `/${lang}/solutions` },
-];
 ---
 
-<BaseLayout
-  lang={lang}
-  title={t(`${ns}.meta.title`)}
-  description={t(`${ns}.meta.description`)}
-  keywords={t(`${ns}.meta.keywords`)}
-  ogType="website"
->
-  <div class="sp-page">
-    <Breadcrumb items={breadcrumbItems} class="sp-breadcrumb" />
-    <section class="sx-hero">
-      <h1>{t(`${ns}.hero.title`)}</h1>
-      <p class="sx-line">{t('solutions.constellation.centre')}</p>
-    </section>
-    <div class="sx-categories">
-      {
-        categories.map((category) => (
-          <section class="sx-category" aria-labelledby={`sx-${category.id}`}>
-            <h2 class="sx-category-title" id={`sx-${category.id}`}>
-              {category.heading}
-            </h2>
-            <ul class="sx-cards" role="list">
-              {category.items.map((item) => (
-                <li>
-                  <a
-                    class="card sx-card"
-                    href={item.href}
-                    data-track="cta_click"
-                    data-track-label="solutions-index-card"
-                    data-track-dest={item.id}
-                  >
-                    <h3 class="sx-card-title">{item.title}</h3>
-                    <p class="sx-card-line">{item.line}</p>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
-      }
-    </div>
-  </div>
-</BaseLayout>
+<div class="sx-categories">
+  {
+    categories.map((category) => (
+      <section aria-labelledby={`sx-${category.id}`}>
+        <h2 class="sx-category-title" id={`sx-${category.id}`}>
+          {category.heading}
+        </h2>
+        <ul class="sx-cards" role="list">
+          {category.items.map((item) => (
+            <li>
+              <a
+                class="card sx-card"
+                href={item.href}
+                data-track="cta_click"
+                data-track-label="solutions-index-card"
+                data-track-dest={item.id}
+              >
+                <h3 class="sx-card-title">{item.title}</h3>
+                <p class="sx-card-line">{item.line}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</div>
 
 <style>
-  .sx-hero {
-    max-width: 48rem;
-    margin: 0 auto;
-    padding: var(--space-12) var(--space-6) var(--space-8);
-    text-align: center;
-  }
-  .sx-hero h1 {
-    margin: 0 0 var(--space-4);
-    font-size: clamp(2.25rem, 5vw, 3.75rem);
-    font-weight: var(--font-weight-bold);
-    line-height: 1.05;
-    letter-spacing: var(--tracking-tight);
-    color: var(--color-heading);
-  }
-  .sx-line {
-    margin: 0;
-    font-size: var(--font-size-lg);
-    line-height: var(--leading-normal);
-    color: var(--color-text-secondary);
-  }
   .sx-categories {
     display: flex;
     flex-direction: column;
