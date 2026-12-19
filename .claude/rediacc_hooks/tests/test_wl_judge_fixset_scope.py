@@ -1113,6 +1113,9 @@ def test_ledger_append_check_fails_closed_when_git_fails(tmp_path, monkeypatch):
     """efc0896d.1: a failed git call is not 'HEAD lacks the file'; the rewritten ledger stays in the fix-set."""
     rg, rel, path = _ledger_repo(tmp_path, '{"id": 1}\n')
     path.write_text('{"id": 9}\n', encoding="utf-8")
+    # Both git paths fail the way a broken repo fails: the old reader went through C._git, which answers "" on any
+    # failure and so read a failed show as "HEAD lacks the file"; the test fails against that reader.
+    monkeypatch.setattr(rg.C, "_git", lambda *_a, **_k: "")
     monkeypatch.setattr(rg.C, "git_run", lambda *_a, **_k: (128, b""))
     assert not rg._hook_refresh_only(str(tmp_path), rel)
     monkeypatch.setattr(rg.C, "git_run", lambda *_a, **_k: None)
