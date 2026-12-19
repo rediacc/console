@@ -77,11 +77,9 @@
  * runs the commands the submit approved (ai-chat-resume.ts `runFormResume`).
  */
 
-import { type StepKey } from '@rediacc/shared/advisory';
 import { type AiConfigs, type Profile } from '@rediacc/shared/ai';
 import { type AiQuestion } from '@rediacc/shared/ai/question';
 import { type AiEvent, PROXY_ROUTES, type StreamLine } from '@rediacc/shared/cli-contract/wire';
-import { stepKeyOfSlice } from '@rediacc/shared/config-crypto';
 import { type RdcConfig } from '@rediacc/shared/config-schema';
 import { type Context, type Hono } from 'hono';
 import { streamText } from 'hono/streaming';
@@ -125,14 +123,13 @@ import { AI_PROFILE_ROUTES, registerProfileRoutes } from './ai-profile-routes.js
 import {
   type ChatRequest,
   ChatRequestSchema,
-  screenAttestedFields,
   TaskRequestSchema,
   TestRequestSchema,
 } from './ai-request-schemas.js';
 import { type AiRouteDeps } from './ai-route-types.js';
 import { guardCardIdOf, HeardConversations, turnIdOf } from './ai-routes-heard.js';
-import { heldAnswers, judgeHistory } from './ai-routes-judge.js';
 import { modelBuildersOf } from './ai-routes-model.js';
+import { answeredTurn, chatStepKey, confirmedFix } from './ai-routes-turn.js';
 import {
   AI_TASK_ROUTES,
   type PreparedTask,
@@ -145,7 +142,6 @@ import { type ServeDeps } from './deps.js';
 import { type JobRouteHelpers } from './job-routes.js';
 import { type RequestTiming, requestTimingOf } from './request-timing.js';
 import { aiConfig } from './run-config.js';
-import { sealedContextOf } from './sealed-channel.js';
 import { type SessionPrincipal } from './sessions.js';
 
 export { UNRECORDED_CARD_ID } from './ai-turn-record.js';
@@ -214,48 +210,6 @@ export function registerAiRoutes(
     return { config: await aiConfig(deps, c.req.raw, principal, configSessionId), configSessionId };
   }
 
-  /**
-   * The turn as the caller may send it, its answer to a question card re-read against the card this
-   * executor asked, or the refusal that answers it: a field only the account sets is refused or
-   * dropped from any other caller, an approver card takes the approver role the account attested,
-   * and the model reads the stored card back, never the page's copy (fix-question-cards.ts).
-   */
-  function answeredTurn<B extends ChatRequest>(
-    principal: SessionPrincipal,
-    requested: B
-  ): { body: B } | { refusal: { error: string; code: string }; status: 403 | 422 } {
-    const attested = principal.attested === true;
-    // The fields only the account's own leg sets are screened first (ai-request-schemas.ts).
-    const screened = screenAttestedFields(requested, attested);
-    if ('refusal' in screened) return screened;
-    const { body } = screened;
-    const judged = judgeHistory(cards, principal, body, attested);
-    if ('refusal' in judged) return judged;
-    // The turn's newest message is what the user says now; an answer or a form answer is not typed text.
-    const newest = body.messages.at(-1);
-    const typed =
-      newest && !newest.questionAnswer && !newest.formAnswer ? newest.content : undefined;
-    heard.hear(principal.orgId, body.conversationId, {
-      ...(typed?.trim() ? { text: typed } : {}),
-      answers: heldAnswers(cards, principal, body.conversationId, judged.messages),
-    });
-    return { body: { ...body, messages: judged.messages } };
-  }
-
-  /**
-   * The fix run context a hold reads: the account's answered data-loss steps narrowed to those
-   * this executor saw an attested approver let run on a card it asked, so a step digest the page
-   * wrote clears nothing.
-   */
-  function confirmedFix(principal: SessionPrincipal, body: ChatRequest) {
-    if (!body.fix) return undefined;
-    const confirmed = cards.confirmedSteps(principal.orgId, body.conversationId);
-    return {
-      ...body.fix,
-      dataLossAnswered: body.fix.dataLossAnswered.filter((d) => confirmed.includes(d)),
-    };
-  }
-
   function refusal(c: Context, error: unknown) {
     if (error instanceof BadAiRequest) return c.json({ error: error.message }, 400);
     const { status, message, code } = helpers.statusFor(error);
@@ -321,16 +275,6 @@ export function registerAiRoutes(
    * The autonomy gate of one turn: the conversation's mode as the policy admits it, its
    * allowances, the judge in Auto mode, and the grants approved tokens left.
    */
-  /**
-   * The step key the turn's sealed slice carries (AP17): the fix holds match a call against the plan under it. A turn
-   * without one (a grant chat, a slice with no key) answers undefined, and the holds clear nothing.
-   */
-  function chatStepKey(session: ChatSession): StepKey | undefined {
-    const request = session.keySource?.request;
-    const slice = request ? sealedContextOf(request)?.slice : undefined;
-    return slice?.stepKey ? stepKeyOfSlice(slice) : undefined;
-  }
-
   function chatGate(session: ChatSession, profile: Profile, body: ChatRequest): AiToolGate {
     const { principal, config } = session.handle;
     const { conversationId } = body;
@@ -338,7 +282,7 @@ export function registerAiRoutes(
     return {
       takeGrant: (command) => ai.approvals.takeGrant(principal, conversationId, command),
       hold: async (call) => {
-        const fix = confirmedFix(principal, body);
+        const fix = confirmedFix(cards, principal, body);
         return autonomyHold({
           mode: effectiveMode(ai.modes.get(principal, conversationId), disabled),
           risk: call.risk,
@@ -352,7 +296,7 @@ export function registerAiRoutes(
         });
       },
       fixHold: async (call) => {
-        const fix = confirmedFix(principal, body);
+        const fix = confirmedFix(cards, principal, body);
         return fix
           ? fixHold(await fixHoldState(fix, call, chatStepKey(session)), call.command.pathKey)
           : null;
@@ -598,7 +542,7 @@ export function registerAiRoutes(
     try {
       const admitted = await admit(c, ChatRequestSchema);
       const { principal, config, configSessionId } = admitted;
-      const answered = answeredTurn(principal, admitted.body);
+      const answered = answeredTurn({ cards, heard }, principal, admitted.body);
       if ('refusal' in answered) return c.json(answered.refusal, answered.status);
       const { body } = answered;
       const opened = await openChat(principal, config, body.grant, configSessionId, c.req.raw);
@@ -633,7 +577,7 @@ export function registerAiRoutes(
   async function prepareTask(c: Context): Promise<PreparedTask | Response> {
     const admitted = await admit(c, TaskRequestSchema);
     const { principal, config, configSessionId } = admitted;
-    const answered = answeredTurn(principal, admitted.body);
+    const answered = answeredTurn({ cards, heard }, principal, admitted.body);
     if ('refusal' in answered) return c.json(answered.refusal, answered.status);
     const { body } = answered;
     const opened = await openChat(principal, config, body.grant, configSessionId, c.req.raw);
