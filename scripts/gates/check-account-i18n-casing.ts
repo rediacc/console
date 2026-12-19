@@ -330,8 +330,7 @@ function controls(): ControlCase[] {
       detail: '',
     }
   );
-  for (const c of sharedSelftestCases())
-    out.push({ name: c.name, ok: c.ok, detail: c.detail ?? '' });
+  out.push(...sharedSelftestCases());
   return out;
 }
 

@@ -439,8 +439,7 @@ function controls(): ControlCase[] {
     ],
   ];
   for (const [name, got, ok] of baselineCases) out.push({ name, ok: ok(got), detail: got });
-  for (const c of sharedSelftestCases())
-    out.push({ name: c.name, ok: c.ok, detail: c.detail ?? '' });
+  out.push(...sharedSelftestCases());
   return out;
 }
 
