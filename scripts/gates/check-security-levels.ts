@@ -147,6 +147,30 @@ export const NOT_SECURITY_COLUMNS: Readonly<Record<string, string>> = {
   'organizations.ai_members_choose_model': 'a product preference (AI model choice)',
   'organizations.ai_allowed_models': 'a product preference (AI model list)',
   'organizations.advisory_broadcast_opt_out_at': 'a product preference (advisory broadcasts)',
+  'organizations.value_statement_opt_out_at':
+    'a product preference (the monthly value statement of a free plan)',
+  'organizations.last_activity_at':
+    'activity bookkeeping written by the system at most once an hour for the dormant sweep; never an owner-set value',
+  'organizations.closed_at':
+    'account lifecycle state: when the owner or the dormant sweep closed the org; an outcome of the close action, not a setting',
+  'organizations.closed_by_user_id':
+    'account lifecycle bookkeeping: the owner who closed the org, null for the dormant sweep',
+  'organizations.close_reason':
+    'account lifecycle bookkeeping: closed by the owner or the dormant sweep',
+  'organizations.purge_after':
+    'account lifecycle bookkeeping: the end of the 30-day restore window after closed_at',
+  'organizations.purged_at':
+    'account lifecycle bookkeeping: when the purge removed the closed org data',
+  'organizations.retention_hold_at': 'a root (operator) switch, not an org-set value',
+  'organizations.retention_hold_by': 'a root (operator) switch, not an org-set value',
+  'organizations.retention_hold_reason': 'a root (operator) switch, not an org-set value',
+  'organizations.ever_paid_at': 'billing bookkeeping: when the org first paid',
+  'organizations.paid_ended_at':
+    'billing bookkeeping: when the org last returned from a paid plan to a no-charge one',
+  'organizations.free_limits_suspended_at': 'a root (operator) switch, not an org-set value',
+  'organizations.free_limits_suspended_by': 'a root (operator) switch, not an org-set value',
+  'organizations.abuse_pool_id':
+    'abuse linkage bookkeeping set by root when it pools orgs; not an org-set value',
   'organizations.created_at': 'row bookkeeping',
   'organizations.updated_at': 'row bookkeeping',
   'org_security_settings.org_id': 'row identity: the owning org',
