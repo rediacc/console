@@ -27,6 +27,18 @@ import { loadEffectivePolicy, parsePolicyRecordField } from '../services/config/
 import type { RdcConfig, RemoteConfig } from '../types/index.js';
 import type { SecureStorage } from '../utils/secure-storage.js';
 import {
+  clearPrfHalf,
+  deriveDeviceCek,
+  holdPrfHalf,
+  RemotePrfRequiredError,
+} from './remote-config-adapter-slot.js';
+import {
+  labelFields,
+  pulledPayload,
+  pushPriorOf,
+  sessionMaterialOf,
+} from './remote-config-adapter-wire.js';
+import {
   findUnreachable,
   RemoteConfigMovedError,
   RemoteConfigUndecryptableError,
@@ -40,20 +52,10 @@ import { LeasedConfigFetch, type RemoteAdapterTransport } from './remote-config-
 import { fetchPolicyRecord, policyHighWaterOf } from './remote-config-policy.js';
 import { namePreconditionPaths } from './remote-config-push-names.js';
 import {
-  clearPrfHalf,
-  deriveDeviceCek,
-  holdPrfHalf,
-  RemotePrfRequiredError,
-} from './remote-config-slot.js';
-import {
   buildSyncRecord,
   classifyDecryptFailure,
-  labelFields,
   optionalFields,
-  pulledPayload,
-  pushPriorOf,
   refuseRollback,
-  sessionMaterialOf,
 } from './remote-config-support.js';
 import type {
   PulledEnvelope,
