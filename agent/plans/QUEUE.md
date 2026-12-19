@@ -425,8 +425,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 35 of 209.
-- Boxes done: 2687 of 3479 (77%).
-- Boxes open: 792.
+- Boxes done: 2690 of 3479 (77%).
+- Boxes open: 789.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -491,7 +491,7 @@ Promoted, from the plan files:
 | 59 | PLAN-console-command-line.md | 15/16 | 1 open |
 | 60 | PLAN-console-ia.md | 10/10 | done |
 | 61 | PLAN-console-animations.md | 8/9 | 1 open |
-| 62 | PLAN-rmcp-policy-record.md | 20/26 | 6 open |
+| 62 | PLAN-rmcp-policy-record.md | 23/26 | 3 open |
 | 63 | PLAN-rmcp-decide.md | 8/9 | 1 open |
 | 64 | PLAN-rmcp-writeback.md | 14/17 | 3 open |
 | 65 | PLAN-rmcp-executor-hardening.md | 19/21 | 2 open |

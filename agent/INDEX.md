@@ -676,7 +676,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-rmcp-executor-hardening.md` | approved | 117 | 2 | 19 | 29252 |
 | `agent/plans/PLAN-rmcp-local-mcp.md` | approved | 84 | 2 | 11 | 20762 |
 | `agent/plans/PLAN-rmcp-orphan-recovery.md` | approved | 57 | 3 | 5 | 10058 |
-| `agent/plans/PLAN-rmcp-policy-record.md` | approved | 167 | 6 | 20 | 40284 |
+| `agent/plans/PLAN-rmcp-policy-record.md` | approved | 174 | 3 | 23 | 43073 |
 | `agent/plans/PLAN-rmcp-remote-worker.md` | approved | 163 | 8 | 19 | 40692 |
 | `agent/plans/PLAN-rmcp-writeback.md` | approved | 102 | 3 | 14 | 22381 |
 | `agent/plans/PLAN-root-api-token.md` | approved | 323 | 2 | 13 | 44321 |
