@@ -23,10 +23,10 @@ Measured from `.git/rediacc-land-queue.jsonl` since 2026-12-18 (entries merged i
 Of 256 deferrals, 141 were open areas (a gate red on the tip, attributed to an area); 74 of those came from one area, plan:PLAN-chat-surface.md, and 39 from pkg:packages/cli. 53 were floor reds, 16 hand resolutions, 7 a dirty main checkout, 6 `Depends-On-Lease`. 93 distinct leases were deferred, 44 of them three or more times.
 
 Verified in the code:
-- The queue never reuses the writer's floor: a lease run writes no receipt (`.ci/rediacc_ci/dev/land_queue.py:35`, `:541`). The queue's floor runs `verify-changed --queue-floor`, which lifts the writer's 60-file pytest cap (`land_queue.py:1083`), with `FLOOR_WORKERS = granted_cores // 4` floors at once (`land_queue.py:161`).
-- A docs page plus an SVG prints `verify: NOTHING RAN` with rc 1 (`scripts/ci-runner/verify-changed.ts:841`); a vacuous floor also defers (`land_queue.py:1297`), so the fix is a mapping, not a pass.
+- The queue never reuses the writer's floor: a lease run writes no receipt (`.ci/rediacc_ci/dev/land_queue.py:35`, `:541`). The queue's floor runs `verify-changed --queue-floor`, which lifts the writer's 60-file pytest cap (`.ci/rediacc_ci/dev/land_queue.py:1083`), with `FLOOR_WORKERS = granted_cores // 4` floors at once (`.ci/rediacc_ci/dev/land_queue.py:161`).
+- A docs page plus an SVG prints `verify: NOTHING RAN` with rc 1 (`scripts/ci-runner/verify-changed.ts:841`); a vacuous floor also defers (`.ci/rediacc_ci/dev/land_queue.py:1297`), so the fix is a mapping, not a pass.
 - The Stop hook names dirt, staged and hand-resolution deferrals, but "A lease deferred for an open area or a pick conflict is not named" (`.claude/hooks/stop/wl_landqueue.py:7`).
-- Already present: a pick conflict is refreshed and retried once (`land_queue.py:2347`), a byte-identical rebased commit counts as reviewed (`land_queue.py:473`), an area release requeues up to `MAX_AREA_RELEASES = 3` times (`land_queue.py:100`), a lease depending on an unlanded lease is deferred before its floor (`land_queue.py:1469`). Nothing requeues a dependent lease when its dependency lands.
+- Already present: a pick conflict is refreshed and retried once (`.ci/rediacc_ci/dev/land_queue.py:2347`), a byte-identical rebased commit counts as reviewed (`.ci/rediacc_ci/dev/land_queue.py:473`), an area release requeues up to `MAX_AREA_RELEASES = 3` times (`.ci/rediacc_ci/dev/land_queue.py:100`), a lease depending on an unlanded lease is deferred before its floor (`.ci/rediacc_ci/dev/land_queue.py:1469`). Nothing requeues a dependent lease when its dependency lands.
 - No entry was closed as "drainer died" since 2026-12-18, so the drainer notice was dropped from this plan.
 
 ## Boxes

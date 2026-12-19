@@ -13,13 +13,13 @@ Owns: agent/plans/PLAN-worklist-retirement.md, .claude/hooks/stop/wl_retire.py, 
 
 - ASKED:2026-12-19T10:54Z: all of it as one plan, built inline; the optional backlog reminder row in the Stop hook's effort table (`.claude/config/effort.json`) is left out unless the backlog regrows.
 - An item whose text names a possible defect is never retired on provenance alone (an old report, a finished worker); it needs its own sha or file:line.
-- A retirement is the store's existing tombstone (`tomb`, state `~`, read as closed by `wl_leasehelp.CLOSED_STATES` and shown as "retired" by `wl_storestatus`), never a tick: a tick cannot be reopened (`wl_cli.py:2795`), a retirement batch can.
+- A retirement is the store's existing tombstone (`tomb`, state `~`, read as closed by `wl_leasehelp.CLOSED_STATES` and shown as "retired" by `wl_storestatus`), never a tick: a tick cannot be reopened (`.claude/hooks/stop/wl_cli.py:2795`), a retirement batch can.
 
 ## Context
 
 On 2026-12-19 the session's worklist store held 3,082 open items the operator did not know of. A read-only sweep (8 sonnet agents, data under /home/developer/.cache/d778-sweep/) judged them: DONE 887, OBSOLETE 626, DUPLICATE 143, VALID 594 (about 500 a default), UNSURE 809, OPERATOR 23. A Fable consult measured the evidence: 602 of the 626 OBSOLETE rows cite no sha or file:line, 106 cited shas are not ancestors of HEAD, and 148 rows the first tiering called closable name a defect.
 
-Why they piled up: an open item outside the live plan set's epics is only a count in a model-facing line (`wl_store.py:1957` `classify_items`, `worklist_messages.py:3576` `N_PR_SCOPE`); the report fold adds one item per bullet of every agent report (`wl_reportfold.py:281`); spawn-track adds one per writer, and a finished worker's unlease puts the row back to `[ ]` (`wl_cli.py:2957`); `/brief` dumps the whole `--list --open` output (6,186 lines, `scripts/dev/brief_facts.py:768`) and summarises only `[?]` items.
+Why they piled up: an open item outside the live plan set's epics is only a count in a model-facing line (`.claude/hooks/stop/wl_store.py:1957` `classify_items`, `.claude/hooks/stop/worklist_messages.py:3576` `N_PR_SCOPE`); the report fold adds one item per bullet of every agent report (`.claude/hooks/stop/wl_reportfold.py:281`); spawn-track adds one per writer, and a finished worker's unlease puts the row back to `[ ]` (`.claude/hooks/stop/wl_cli.py:2957`); `/brief` dumps the whole `--list --open` output (6,186 lines, `scripts/dev/brief_facts.py:768`) and summarises only `[?]` items.
 
 ## Boxes
 
