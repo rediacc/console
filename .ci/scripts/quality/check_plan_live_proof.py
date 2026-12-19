@@ -47,7 +47,10 @@ THE RULES, EACH WITH A PLANTED CONTROL IN `--selftest`:
         PT8), so a box with no trailer commit of its own is judged against
         every commit carrying `Plan-Box: <same plan>#<any sig>` up to the tick
         (`served_commits`); a plan with no trailer commit at all keeps the
-        digest rule.
+        digest rule. Two commits are never owed: the ticking commit itself (no
+        receipt can contain the commit that ticks its box), and a commit that
+        touches no path of the row's surfaces (`surface_shas`, the selection
+        `STALE-BY` counts with), which cannot make a proof of them stale.
     LP6 a required plan reached a finished Status or `_done/` on this branch, after
         `baseline_at`, without a valid receipt per declared target, unless its
         `Ruling:` line resolves and names the live-proof waiver. An LP box already
@@ -619,10 +622,11 @@ def judge_row(
     box_commits: Callable[[dict[str, Any], str], list[str]] = lambda _r, _c: [],
     stale_by: Callable[[str, str, list[str]], int | None] = lambda _o, _n, _s: None,
     advise: Callable[[str], None] = lambda _m: None,
+    touches: Callable[[str, list[str]], bool] = lambda _c, _n: True,
 ) -> list[str]:
     """LP5's reasons one matching row is invalid, judged against the commit that ticked its box.
 
-    `box_commits(row, commit)` are the branch commits up to `commit` whose trailer block names the row's box, or its plan when the box has none of its own (`served_commits`). With at least one, the snapshot rule judges: the row's head must contain each of them, and a moved digest is `advise`d as `STALE-BY <n>` (`stale_by` counting the surface commits between the head and the tick), never a problem. With none, the digest at the tick must equal the row's.
+    `box_commits(row, commit)` are the branch commits up to `commit` whose trailer block names the row's box, or its plan when the box has none of its own (`served_commits`). With at least one, the snapshot rule judges: the row's head must contain each of them that `touches(sha, surfaces)` says changes a path of the row's surfaces (a commit that changes none cannot make a proof of them stale; an unknown surface list touches everything), and a moved digest is `advise`d as `STALE-BY <n>` (`stale_by` counting the surface commits between the head and the tick), never a problem. With none, the digest at the tick must equal the row's.
     """
     problems = list(validate(row))
     head = str(row.get("head") or "")
@@ -634,15 +638,16 @@ def judge_row(
             "head %s is not an ancestor of the ticking commit %s" % (head[:12], commit[:12])
         )
     served = list(box_commits(row, commit))
+    names = row.get("surfaces")
+    known = [str(n) for n in names] if isinstance(names, list) else []
     box = "%s#%s" % (str(row.get("plan") or "").rsplit("/", 1)[-1], row.get("box"))
     problems.extend(
         "head %s does not contain %s, a `Plan-Box:` commit of %s the proof of box %s must "
         "cover: the proof predates part of the code; record it again from a snapshot that "
         "contains it" % (head[:12], c[:12], box.split("#", 1)[0], box)
         for c in served
-        if not ancestor_fn(c, mapped)
+        if touches(c, known) and not ancestor_fn(c, mapped)
     )
-    names = row.get("surfaces")
     if not (isinstance(names, list) and names):
         return problems
     at_tick = inputs_at(commit, names)
@@ -1068,8 +1073,8 @@ def served_commits(
     commit: str,
     ancestor_fn: Callable[[str, str], bool],
 ) -> list[str]:
-    """The commits up to `commit` a row for `plan`'s box `sig` must contain under the snapshot rule (lead ruling on PT8): the box's own `Plan-Box: <plan>#<sig>` commits when it has any; else, since an LP box proves its plan's code, every commit carrying `Plan-Box: <plan>#<any sig>`; [] when the plan has none, which leaves the digest rule judging."""
-    own = [c for c in trailers.get((plan, sig), []) if ancestor_fn(c, commit)]
+    """The commits up to `commit` a row for `plan`'s box `sig` must contain under the snapshot rule (lead ruling on PT8): the box's own `Plan-Box: <plan>#<sig>` commits when it has any; else, since an LP box proves its plan's code, every commit carrying `Plan-Box: <plan>#<any sig>`; [] when the plan has none, which leaves the digest rule judging. The ticking commit itself is never one: no receipt can contain the commit that ticks its box, so a tick carrying the box's own trailer neither counts as the box's code nor hides the plan's."""
+    own = [c for c in trailers.get((plan, sig), []) if c != commit and ancestor_fn(c, commit)]
     if own:
         return own
     seen: set[str] = set()
@@ -1078,26 +1083,32 @@ def served_commits(
         if p != plan:
             continue
         for c in shas:
-            if c not in seen and ancestor_fn(c, commit):
+            if c != commit and c not in seen and ancestor_fn(c, commit):
                 seen.add(c)
                 out.append(c)
     return out
 
 
-def surface_commits(root: pathlib.Path, old: str, new: str, names: list[str]) -> int | None:
-    """How many commits in `old..new` touch a path the inputs digest of `names` covers (a console path by `surfaces.selection`, or a selected submodule's gitlink): the `STALE-BY` count. None for an unknown surface or an unreadable range."""
-    if not all(n in S.MAP.surfaces for n in names):
+def surface_shas(root: pathlib.Path, rng: str, names: list[str]) -> set[str] | None:
+    """The commits in the git range `rng` that touch a path the inputs digest of `names` covers (a console path by `surfaces.selection`, or a selected submodule's gitlink). None for an unknown or empty surface list, or an unreadable range."""
+    if not names or not all(n in S.MAP.surfaces for n in names):
         return None
     sel = S.selection(names)
-    raw = _git(root, "log", "--no-renames", "--format=%x00%H", "--name-only", "%s..%s" % (old, new))
+    raw = _git(root, "log", "--no-renames", "--format=%x00%H", "--name-only", rng)
     if raw is None:
         return None
-    count = 0
+    out: set[str] = set()
     for chunk in raw.split("\x00")[1:]:
-        files = [line.strip() for line in chunk.splitlines()[1:] if line.strip()]
-        if any(f in sel.submodules or sel.covers(f) for f in files):
-            count += 1
-    return count
+        lines = [line.strip() for line in chunk.splitlines() if line.strip()]
+        if lines and any(f in sel.submodules or sel.covers(f) for f in lines[1:]):
+            out.add(lines[0])
+    return out
+
+
+def surface_commits(root: pathlib.Path, old: str, new: str, names: list[str]) -> int | None:
+    """How many commits in `old..new` touch a path the inputs digest of `names` covers (`surface_shas`): the `STALE-BY` count. None for an unknown surface or an unreadable range."""
+    got = surface_shas(root, "%s..%s" % (old, new), names)
+    return None if got is None else len(got)
 
 
 def _ledger_rel() -> str:
@@ -1348,6 +1359,16 @@ def _transition_oracles(
     def stale_by(old: str, new: str, names: list[str]) -> int | None:
         return surface_commits(root, old, new, names)
 
+    touched: dict[tuple[str, ...], set[str] | None] = {}
+
+    def touches(sha: str, names: list[str]) -> bool:
+        # The branch's surface commits per surface list, read once. An unknown surface list or an unreadable range touches everything, which keeps the stricter containment judging.
+        key = tuple(sorted(names))
+        if key not in touched:
+            touched[key] = surface_shas(root, "%s..HEAD" % base, list(key))
+        got = touched[key]
+        return got is None or sha in got
+
     def judge(row: dict[str, Any], commit: str) -> list[str]:
         raised: list[str] = []
 
@@ -1365,6 +1386,7 @@ def _transition_oracles(
             box_commits=box_commits,
             stale_by=stale_by,
             advise=advise,
+            touches=touches,
         )
         if raised and not problems:
             ctx.stale.add((str(row.get("id")), commit))
@@ -2232,6 +2254,34 @@ class _Suite:
             served_commits(trailers, "PLAN-c.md", "44444444", _C, reach),
             [],
         )
+        trailers[("PLAN-a.md", "44444444")] = [_C]
+        c.check(
+            "served: the ticking commit is never owed, even with the box's own trailer",
+            served_commits(trailers, "PLAN-a.md", "44444444", _C, reach),
+            [box_c, late],
+        )
+        got = judge_row(
+            row,
+            _C,
+            **{
+                **moved,
+                "ancestor_fn": lambda a, _b: a != late,
+                "box_commits": lambda _r, _c: [box_c, late],
+                "touches": lambda sha, _n: sha != late,
+            },
+        )
+        c.check("snapshot: an uncontained commit touching no surface path is not owed", got, [])
+        got = judge_row(
+            row,
+            _C,
+            **{
+                **moved,
+                "ancestor_fn": lambda a, _b: a != late,
+                "box_commits": lambda _r, _c: [box_c, late],
+                "touches": lambda _sha, _n: True,
+            },
+        )
+        c.check("control: an uncontained surface commit still fires", len(got), 1)
         got, notes = judged(set(), [])
         c.truthy("control: no trailer commit keeps the digest rule", got)
         c.check("control: the digest rule prints no STALE-BY", notes, [])

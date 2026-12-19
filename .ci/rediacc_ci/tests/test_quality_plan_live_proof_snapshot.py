@@ -118,6 +118,10 @@ def judge(
             return [c for c in trailers.get((plan, box), []) if ancestor(c, commit)]
         return gate.served_commits(trailers, plan, box, commit, ancestor)
 
+    def touches(sha: str, names: list[str]) -> bool:
+        got = gate.surface_shas(repo.root, "%s..HEAD" % repo.base, names)
+        return got is None or sha in got
+
     notes: list[str] = []
     problems = gate.judge_row(
         row,
@@ -130,6 +134,7 @@ def judge(
         box_commits=box_commits,
         stale_by=lambda old, new, n: gate.surface_commits(repo.root, old, new, n),
         advise=notes.append,
+        touches=touches,
     )
     return problems, notes
 
@@ -312,6 +317,78 @@ def test_an_lp_box_row_missing_one_plan_commit_is_refused(gate: Any, repo: Repo)
     assert len(problems) == 1, problems
     assert late[:12] in problems[0]
     assert "PLAN-fx.md#%s" % LP_SIG in problems[0]
+
+
+# ------------------------------------------------------------------ which plan commits a receipt owes
+
+
+def test_the_ticking_commit_is_never_owed_even_with_the_boxs_own_trailer(
+    gate: Any, repo: Repo
+) -> None:
+    code = _commit(repo.root, {CLI: "a\n"}, "plan code", SIG)
+    head = _commit(repo.root, {"README.md": "snapshot\n"}, "snapshot tip", None)
+    tick = _commit(repo.root, {"README.md": "tick\n"}, "tick the LP box", LP_SIG)
+    trailers = gate.trailer_commits(repo.root, repo.base)
+
+    def ancestor(a: str, b: str) -> bool:
+        return gate._git(repo.root, "merge-base", "--is-ancestor", a, b) is not None
+
+    assert gate.served_commits(trailers, "PLAN-fx.md", LP_SIG, tick, ancestor) == [code]
+    problems, _notes = judge(gate, repo, repo.row(head, LP_SIG), tick)
+    assert problems == [], problems
+
+
+def test_an_uncontained_plan_commit_touching_no_surface_path_is_not_owed(
+    gate: Any, repo: Repo
+) -> None:
+    _commit(repo.root, {CLI: "a\n"}, "plan code", SIG)
+    head = _commit(repo.root, {"README.md": "snapshot\n"}, "snapshot tip", None)
+    _commit(repo.root, {"docs/registry.md": "x\n"}, "generated outputs", OTHER_SIG)
+    tick = _commit(repo.root, {"README.md": "tick\n"}, "tick", None)
+    problems, notes = judge(gate, repo, repo.row(head, LP_SIG), tick)
+    assert problems == [], problems
+    assert notes == [], "the digest did not move, so no STALE-BY"
+
+
+def test_control_an_uncontained_plan_commit_touching_a_surface_path_stays_red(
+    gate: Any, repo: Repo
+) -> None:
+    _commit(repo.root, {CLI: "a\n"}, "plan code", SIG)
+    head = _commit(repo.root, {"README.md": "snapshot\n"}, "snapshot tip", None)
+    _commit(repo.root, {"docs/registry.md": "x\n"}, "generated outputs", OTHER_SIG)
+    late = _commit(repo.root, {CLI: "b\n"}, "plan code after the proof", OTHER_SIG)
+    tick = _commit(repo.root, {"README.md": "tick\n"}, "tick", LP_SIG)
+    problems, _notes = judge(gate, repo, repo.row(head, LP_SIG), tick)
+    assert len(problems) == 1, problems
+    assert late[:12] in problems[0]
+
+
+def test_control_a_gitlink_bump_after_the_proof_stays_red(gate: Any, repo: Repo) -> None:
+    """The fu-approvals shape: a `private/account` pointer bump carrying the plan's trailer after the proof is owed by an `account` row."""
+    _commit(repo.root, {"README.md": "a\n"}, "plan code", SIG)
+    head = _commit(repo.root, {"README.md": "snapshot\n"}, "snapshot tip", None)
+    (repo.root / "private" / "account").mkdir(parents=True)  # unpopulated, so `add -A` keeps it
+    _git(repo.root, "update-index", "--add", "--cacheinfo", "160000,%s,private/account" % head)
+    msg = "bump account\n\nPlan-Box: PLAN-fx.md#%s clauses=all\n" % SIG
+    _git(repo.root, "commit", "-q", "-m", msg)
+    bump = _git(repo.root, "rev-parse", "HEAD")
+    tick = _commit(repo.root, {"README.md": "tick\n"}, "tick", None)
+    assert gate.surface_shas(repo.root, "%s..HEAD" % repo.base, ["account"]) == {bump}
+    row = {**repo.row(head, LP_SIG), "surfaces": ["account"], "inputs": "x"}
+    problems, _notes = judge(gate, repo, row, tick, inputs_at=lambda _c, _n: "x")
+    assert len(problems) == 1, problems
+    assert bump[:12] in problems[0]
+
+
+def test_an_unknown_surface_list_keeps_every_plan_commit_owed(gate: Any, repo: Repo) -> None:
+    _commit(repo.root, {"README.md": "a\n"}, "plan code", SIG)
+    head = _commit(repo.root, {"README.md": "snapshot\n"}, "snapshot tip", None)
+    late = _commit(repo.root, {"docs/x.md": "b\n"}, "no surface path", OTHER_SIG)
+    tick = _commit(repo.root, {"README.md": "tick\n"}, "tick", None)
+    assert gate.surface_shas(repo.root, "%s..HEAD" % repo.base, ["no-such-surface"]) is None
+    row = {**repo.row(head, LP_SIG), "surfaces": ["no-such-surface"]}
+    problems, _notes = judge(gate, repo, row, tick, inputs_at=lambda _c, _n: row["inputs"])
+    assert any(late[:12] in p for p in problems), problems
 
 
 # ------------------------------------------------------------------ the handover re-proof (D6, box PT9)
