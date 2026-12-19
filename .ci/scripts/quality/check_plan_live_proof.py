@@ -414,12 +414,21 @@ def header_findings(
 
 
 def lp_boxes(plan: Plan) -> list[tuple[str, Any]]:
-    """[(target, box)] for every `LP-<target>` box of the plan, `LP-none` excluded."""
+    """[(target, box)] for every `LP-<target>` box of the plan, `LP-none` excluded.
+
+    The label suffix names the target when it is a live target (`wl_plandeps.LIVE_TARGETS`). When it is not (a label kept unique by a suffix after a move, `LP-benchm`, whose sig the ledgers cite), the box's `Accept: live-proof <target> ...` sub-line names it, the line every other reader takes as the authority. A known label that disagrees with its Accept line is left to `_one_box`, which reds it.
+    """
     out = []
     for box in D.plan_boxes(plan.text):
         m = LP_BOX_RE.match(box.body.strip())
-        if m and m.group(1) != D.LIVE_NONE:
-            out.append((m.group(1), box))
+        if not m or m.group(1) == D.LIVE_NONE:
+            continue
+        target = m.group(1)
+        if target not in D.LIVE_TARGETS:
+            accept = LT.accept_of(plan.text, box.line)
+            if accept is not None and accept.target in D.LIVE_TARGETS:
+                target = accept.target
+        out.append((target, box))
     return out
 
 
@@ -1961,6 +1970,20 @@ class _Suite:
         self.has(
             "Accept on another target is LP3",
             _fixture(boxes=_GOOD_BOX.replace("live-proof bench", "live-proof hostinger")),
+            "LP3",
+        )
+        self.only(
+            "an LP-benchm label takes its target from its Accept line",
+            _fixture(boxes=_GOOD_BOX.replace("LP-bench ", "LP-benchm ")),
+            [],
+        )
+        self.has(
+            "control: an LP-benchm label accepting hostinger is LP3",
+            _fixture(
+                boxes=_GOOD_BOX.replace("LP-bench ", "LP-benchm ").replace(
+                    "live-proof bench", "live-proof hostinger"
+                )
+            ),
             "LP3",
         )
         self.only(
