@@ -17,13 +17,13 @@ Esta ficha recoge lo que una entidad financiera sujeta al [Reglamento (UE) 2022/
 
 | Campo | Valor |
 |---|---|
-| Denominación legal | Rediacc OÜ |
+| Denominación legal | {{legalName}} |
 | País de registro | Estonia |
 | Registro | Registro Mercantil de Estonia (Äriregister) |
-| Código de registro | 17363830 |
+| Código de registro | {{registryCode}} |
 | EUID | Pendiente de confirmar con el extracto del registro mercantil estonio; se facilita previa solicitud |
-| Número de IVA | EE102920091 |
-| Domicilio social | Tartu mnt 67/1-13b, Kesklinna linnaosa, Tallinn, Harju maakond, 10115, Estonia |
+| Número de IVA | {{vatNumber}} |
+| Domicilio social | {{addressLine1}}, {{addressLine2}}, Tallinn, Harju maakond, 10115, Estonia |
 | LEI | No se dispone de él; disponible previa solicitud |
 
 ## Servicios y ubicación de los datos

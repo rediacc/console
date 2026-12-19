@@ -17,13 +17,13 @@ Bu form, [Regulation (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554
 
 | Alan | Değer |
 |---|---|
-| Tüzel kişi adı | Rediacc OÜ |
+| Tüzel kişi adı | {{legalName}} |
 | Kuruluş ülkesi | Estonya |
 | Sicil | Estonya Ticaret Sicili (Äriregister) |
-| Sicil kodu | 17363830 |
+| Sicil kodu | {{registryCode}} |
 | EUID | Estonya ticaret sicili özetiyle teyit edilecek; talep üzerine sağlanır |
-| KDV numarası | EE102920091 |
-| Kayıtlı adres | Tartu mnt 67/1-13b, Kesklinna linnaosa, Tallinn, Harju maakond, 10115, Estonya |
+| KDV numarası | {{vatNumber}} |
+| Kayıtlı adres | {{addressLine1}}, {{addressLine2}}, Tallinn, Harju maakond, 10115, Estonya |
 | LEI | Bulunmuyor; talep üzerine sağlanabilir |
 
 ## Hizmetler ve veri konumları

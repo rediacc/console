@@ -17,13 +17,13 @@ Questa scheda raccoglie ciò che un'entità finanziaria soggetta al [Regolamento
 
 | Campo | Valore |
 |---|---|
-| Denominazione legale | Rediacc OÜ |
+| Denominazione legale | {{legalName}} |
 | Paese di registrazione | Estonia |
 | Registro | Registro commerciale estone (Äriregister) |
-| Codice di registro | 17363830 |
+| Codice di registro | {{registryCode}} |
 | EUID | Da confermare con l'estratto del registro delle imprese estone; fornito su richiesta |
-| Partita IVA | EE102920091 |
-| Sede legale | Tartu mnt 67/1-13b, Kesklinna linnaosa, Tallinn, Harju maakond, 10115, Estonia |
+| Partita IVA | {{vatNumber}} |
+| Sede legale | {{addressLine1}}, {{addressLine2}}, Tallinn, Harju maakond, 10115, Estonia |
 | LEI | Non posseduto; disponibile su richiesta |
 
 ## Servizi e ubicazione dei dati

@@ -17,13 +17,13 @@ Dieses Datenblatt führt auf, was ein Finanzunternehmen im Anwendungsbereich der
 
 | Feld | Wert |
 |---|---|
-| Rechtlicher Name | Rediacc OÜ |
+| Rechtlicher Name | {{legalName}} |
 | Registrierungsland | Estland |
 | Register | Estnisches Handelsregister (Äriregister) |
-| Registrierungscode | 17363830 |
+| Registrierungscode | {{registryCode}} |
 | EUID | Wird mit dem Auszug aus dem estnischen Unternehmensregister abgeglichen; auf Anfrage erhältlich |
-| Umsatzsteuer-Identifikationsnummer | EE102920091 |
-| Registrierte Adresse | Tartu mnt 67/1-13b, Kesklinna linnaosa, Tallinn, Harju maakond, 10115, Estland |
+| Umsatzsteuer-Identifikationsnummer | {{vatNumber}} |
+| Registrierte Adresse | {{addressLine1}}, {{addressLine2}}, Tallinn, Harju maakond, 10115, Estland |
 | LEI | Keine vorhanden; auf Anfrage verfügbar |
 
 ## Dienste und Datenstandorte

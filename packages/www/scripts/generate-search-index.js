@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
+import { resolveEntityTokens } from '../src/plugins/entity-token-values.mjs';
 import { englishAnchorsFor, scanHeadings } from '../src/plugins/heading-anchors.mjs';
 import { resolvePlanLimits } from '../src/plugins/plan-limit-values.mjs';
 import { hasTranslationKeys, replaceTranslationKeys } from '../src/plugins/translation-keys.mjs';
@@ -41,7 +42,7 @@ const INDEX_FILE = /^search-index(-[a-z]{2})?\.json$/;
  */
 function resolveKeys(text, lang, filePath) {
   const keyed = hasTranslationKeys(text) ? replaceTranslationKeys(text, lang, filePath) : text;
-  return resolvePlanLimits(keyed);
+  return resolveEntityTokens(resolvePlanLimits(keyed));
 }
 
 function withContent(value, fallback) {

@@ -17,13 +17,13 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 | الحقل | القيمة |
 |---|---|
-| الاسم القانوني | Rediacc OÜ |
+| الاسم القانوني | {{legalName}} |
 | بلد التسجيل | إستونيا |
 | السجل | السجل التجاري الإستوني (Äriregister) |
-| رمز السجل | 17363830 |
+| رمز السجل | {{registryCode}} |
 | EUID | يُؤكَّد بمطابقته مع مستخرج السجل التجاري الإستوني، ويُقدَّم عند الطلب |
-| رقم ضريبة القيمة المضافة | EE102920091 |
-| العنوان المسجّل | Tartu mnt 67/1-13b, Kesklinna linnaosa, Tallinn, Harju maakond, 10115, Estonia |
+| رقم ضريبة القيمة المضافة | {{vatNumber}} |
+| العنوان المسجّل | {{addressLine1}}, {{addressLine2}}, Tallinn, Harju maakond, 10115, Estonia |
 | LEI | غير متوفر لدينا، ويمكن توفيره عند الطلب |
 
 ## الخدمات ومواقع البيانات

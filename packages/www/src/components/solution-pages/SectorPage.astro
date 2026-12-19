@@ -33,6 +33,7 @@ import {
   sectorContactHref,
   sectorProofItems,
 } from './sector-proof';
+import { interpolateTree, legalTokens } from '../../utils/legal-tokens';
 import { resolveShareVideo, withPublishedVideo } from '../../utils/solution-video';
 import '../../styles/solution-pages.css';
 
@@ -71,7 +72,7 @@ const [, partner] = links;
 
 // The proof block, one shape on every sector page (the sector writes the texts; heading, labels, order and links
 // are shared), and the "what it is" line, when the sector's copy has them.
-const proofItems = sectorProofItems(lang, content.proof, (field) =>
+const proofItems = sectorProofItems(lang, interpolateTree(content.proof, legalTokens(lang)), (field) =>
   t(`pages.industries.proof.labels.${field}`)
 );
 const proofTitle = t('pages.industries.proof.title');

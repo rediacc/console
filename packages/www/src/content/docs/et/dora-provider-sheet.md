@@ -17,13 +17,13 @@ Sellel lehel on kokku võetud andmed, mida [määruse (EL) 2022/2554](https://eu
 
 | Väli | Väärtus |
 |---|---|
-| Juriidiline nimi | Rediacc OÜ |
+| Juriidiline nimi | {{legalName}} |
 | Registreerimisriik | Eesti |
 | Register | Eesti äriregister (Äriregister) |
-| Registrikood | 17363830 |
+| Registrikood | {{registryCode}} |
 | EUID | Kinnitatakse Eesti äriregistri väljavõtte alusel; esitatakse soovi korral |
-| KMKR number | EE102920091 |
-| Registrijärgne aadress | Tartu mnt 67/1-13b, Kesklinna linnaosa, Tallinn, Harju maakond, 10115, Eesti |
+| KMKR number | {{vatNumber}} |
+| Registrijärgne aadress | {{addressLine1}}, {{addressLine2}}, Tallinn, Harju maakond, 10115, Eesti |
 | LEI | Puudub; esitatakse soovi korral |
 
 ## Teenused ja andmete asukohad

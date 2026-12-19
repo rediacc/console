@@ -17,13 +17,13 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 | 字段 | 内容 |
 |---|---|
-| 法定名称 | Rediacc OÜ |
+| 法定名称 | {{legalName}} |
 | 注册国家 | 爱沙尼亚 |
 | 登记机构 | 爱沙尼亚商业登记处（Äriregister） |
-| 注册号 | 17363830 |
+| 注册号 | {{registryCode}} |
 | EUID | 待与爱沙尼亚商业登记摘录核对确认；可应要求提供 |
-| 增值税号 | EE102920091 |
-| 注册地址 | Tartu mnt 67/1-13b, Kesklinna linnaosa, Tallinn, Harju maakond, 10115, Estonia |
+| 增值税号 | {{vatNumber}} |
+| 注册地址 | {{addressLine1}}, {{addressLine2}}, Tallinn, Harju maakond, 10115, Estonia |
 | LEI | 暂无；可应要求提供 |
 
 ## 服务与数据所在地

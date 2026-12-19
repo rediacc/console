@@ -17,13 +17,13 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 | 項目 | 内容 |
 |---|---|
-| 法人名 | Rediacc OÜ |
+| 法人名 | {{legalName}} |
 | 登録国 | エストニア |
 | 登録簿 | エストニア商業登記簿（Äriregister） |
-| 登録コード | 17363830 |
+| 登録コード | {{registryCode}} |
 | EUID | エストニアの事業者登記簿の抄本と照合のうえ確定予定。ご依頼に応じて提供します |
-| VAT番号 | EE102920091 |
-| 登記上の住所 | Tartu mnt 67/1-13b, Kesklinna linnaosa, Tallinn, Harju maakond, 10115, Estonia |
+| VAT番号 | {{vatNumber}} |
+| 登記上の住所 | {{addressLine1}}, {{addressLine2}}, Tallinn, Harju maakond, 10115, Estonia |
 | LEI | 未取得。ご依頼に応じて提供します |
 
 ## サービスとデータの所在地
