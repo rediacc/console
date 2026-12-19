@@ -328,6 +328,30 @@ def test_image_run_passes_keys_by_name_never_by_value(layout: mod.Layout) -> Non
     assert "DATABASE_PATH=/data/account.db" in argv
 
 
+def test_the_rustfs_container_gets_its_keys_by_name_never_by_value(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """15d5c279.1: a key on the `docker run` argv is readable through `ps`, so the RustFS container names its variables and docker copies the values from the environment, as the bucket call does."""
+    calls: list[tuple[list[str], dict[str, str] | None]] = []
+
+    def fake_run(
+        argv: list[str], env: dict[str, str] | None = None, **_kwargs: object
+    ) -> subprocess.CompletedProcess:
+        calls.append((list(argv), env))
+        return subprocess.CompletedProcess(argv, 0, "", "")
+
+    monkeypatch.setattr(mod.subprocess, "run", fake_run)
+    monkeypatch.setattr(mod.account, "rustfs_alive", lambda _port: True)
+    mod.Runtime().start_rustfs(9100)
+    (argv, env) = next((a, e) for a, e in calls if a[:3] == ["docker", "run", "-d"])
+    assert "RUSTFS_SECRET_KEY" in argv
+    assert "RUSTFS_ACCESS_KEY" in argv
+    assert not any(mod.RUSTFS_KEY in part for part in argv)
+    assert env is not None
+    assert env["RUSTFS_SECRET_KEY"] == mod.RUSTFS_KEY
+    assert env["RUSTFS_ACCESS_KEY"] == mod.RUSTFS_KEY
+
+
 def test_status_names_a_gone_group(layout: mod.Layout) -> None:
     layout.dir.mkdir()
     layout.state_file.write_text(

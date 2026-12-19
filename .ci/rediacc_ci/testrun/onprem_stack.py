@@ -346,16 +346,22 @@ class Runtime:
                 "RUSTFS_VOLUMES=/data",
                 "-e",
                 "RUSTFS_ADDRESS=0.0.0.0:9000",
+                # `-e NAME` with no value: docker copies it from its own environment, so no key sits on argv (the bucket call below does the same).
                 "-e",
-                "RUSTFS_ACCESS_KEY=" + RUSTFS_KEY,
+                "RUSTFS_ACCESS_KEY",
                 "-e",
-                "RUSTFS_SECRET_KEY=" + RUSTFS_KEY,
+                "RUSTFS_SECRET_KEY",
                 RUSTFS_IMAGE,
             ],
             capture_output=True,
             text=True,
             check=False,
             stdin=subprocess.DEVNULL,
+            env={
+                **os.environ,
+                "RUSTFS_ACCESS_KEY": RUSTFS_KEY,
+                "RUSTFS_SECRET_KEY": RUSTFS_KEY,
+            },
         )
         if done.returncode != 0:
             raise StackError("docker run %s failed: %s" % (RUSTFS_IMAGE, done.stderr.strip()))
