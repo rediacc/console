@@ -652,7 +652,7 @@ def test_a_combined_tree_that_cannot_be_built_is_not_logged_as_judged_on_one(
     assert set(reds) == {"a-1", "b-1"}
 
 
-def test_a_group_floor_that_raises_runtime_error_aborts_the_batch_like_a_lone_lease(
+def test_a_group_floor_that_raises_aborts_the_batch_with_a_runtime_error_like_a_lone_lease(
     common, tmp_path, monkeypatch
 ):
     _two_linked(common, tmp_path, monkeypatch)

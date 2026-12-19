@@ -513,6 +513,36 @@ def test_generate_commit_carries_the_landed_commits_pr_task_trailers(tmp_path):
     assert lf.landed_trailers(root, [landed, landed]) == ["PR-TASK: abc123"]
 
 
+def test_landed_trailers_collects_plan_box_lines_once_each_in_order(tmp_path):
+    """Review 0a7f8af8.2: `landed_trailers` reads `Plan-Box:` lines beside `PR-TASK:` ones, in the order the commits carry them, and keeps one copy of a line two commits share."""
+    root = fixture(tmp_path)
+    shas = []
+    for name, body in (
+        ("a.txt", "feat: a\n\nPR-TASK: abc123\nPlan-Box: PLAN-x.md#aaaa1111 clauses=all"),
+        (
+            "b.txt",
+            "feat: b\n\nPR-TASK: abc123\nPlan-Box: PLAN-x.md#bbbb2222 clauses=all\nPlan-Box: PLAN-x.md#aaaa1111 clauses=all",
+        ),
+    ):
+        (root / name).write_text("x\n")
+        git(root, "add", "-A")
+        git(root, "commit", "-qm", body)
+        shas.append(
+            subprocess.run(
+                ["git", "rev-parse", "HEAD"],
+                cwd=str(root),
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.strip()
+        )
+    assert lf.landed_trailers(root, shas) == [
+        "PR-TASK: abc123",
+        "Plan-Box: PLAN-x.md#aaaa1111 clauses=all",
+        "Plan-Box: PLAN-x.md#bbbb2222 clauses=all",
+    ]
+
+
 def test_generate_commit_carries_the_plan_box_lines_passed_in(tmp_path):
     """Review e8f802b9.1: a Plan-Box line among the trailers rides the regenerate commit beside its one PR-TASK line."""
     root = fixture(tmp_path)
