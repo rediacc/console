@@ -8,7 +8,7 @@ import json
 import pathlib
 import random
 import zipfile
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Self
 
 import pytest
 from compression import zstd
@@ -682,3 +682,54 @@ def test_the_version_defaults_to_the_run_time(inputs: pathlib.Path) -> None:
     runner = FakeRunner()
     publish(parse("--channel", "stable", "--input-dir", str(inputs)), runner)
     assert "vulndb/manifests/%d.json" % int(NOW.timestamp()) in uploaded_keys(runner)
+
+
+def test_a_reordered_release_list_gives_the_same_eol_shard() -> None:
+    reordered = json.loads(json.dumps(EOL))
+    for product in reordered["result"]:
+        product["releases"].reverse()
+    assert any(len(p["releases"]) > 1 for p in reordered["result"])
+    assert hashes(feed(eol=reordered))["eol"] == hashes(feed())["eol"]
+
+
+def test_a_null_fixed_and_an_empty_fixed_get_distinct_row_keys() -> None:
+    null = ("pkg", "ID-1", "0", None, ("CVE-2024-0001",))
+    empty = ("pkg", "ID-1", "0", "", ("CVE-2024-0001",))
+    assert pv.row_key(null) != pv.row_key(empty)
+    assert sorted([empty, null], key=pv.row_key) == [null, empty]
+    assert sorted([null, empty], key=pv.row_key) == [null, empty]
+
+
+class FakeReply:
+    def __init__(self, body: bytes, length: str | None) -> None:
+        self.body = body
+        self.headers = {} if length is None else {"Content-Length": length}
+        self.pos = 0
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        return None
+
+    def read(self, size: int = -1) -> bytes:
+        chunk = self.body[self.pos :] if size < 0 else self.body[self.pos : self.pos + size]
+        self.pos += len(chunk)
+        return chunk
+
+
+@pytest.mark.parametrize(
+    ("declared", "ok"), [("5", True), (None, True), ("9", False), ("3", False)]
+)
+def test_download_file_refuses_any_body_that_differs_from_its_content_length(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path, declared: str | None, ok: bool
+) -> None:
+    monkeypatch.setattr(pv.https, "urlopen", lambda *_a, **_k: FakeReply(b"hello", declared))
+    target = tmp_path / "x.zip"
+    if ok:
+        pv.download_file("https://example.test/x", target)
+        assert target.read_bytes() == b"hello"
+    else:
+        with pytest.raises(pv.PublishError, match="of %s bytes" % declared):
+            pv.download_file("https://example.test/x", target)
+        assert not target.exists()

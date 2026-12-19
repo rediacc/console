@@ -6,7 +6,7 @@
 
 INPUTS. OSV `all.zip` for Debian, Ubuntu and Alpine from the OSV bucket, the CISA Known Exploited Vulnerabilities catalogue, and the endoflife.date full dump (MIT). Without `--input-dir` the five sources are downloaded into the run's scratch directory. With it, the directory holds `Debian.zip`, `Ubuntu.zip`, `Alpine.zip`, `kev.json` and `eol.json`, which is how a run is repeated over one input and how a dry run reports the shards without a download.
 
-SHARDS. One shard per OS release (`debian-12`, `ubuntu-22.04`, `alpine-3.19`), plus `kev` and `eol`. An OS shard is the canonical JSON `{schema, kind, distro, release, columns, rows}` compressed with zstd, its rows `[package, id, introduced, fixed, cve]` sorted, with `fixed` null for a vulnerability without a fix and `cve` the CVE ids of the record. Only ECOSYSTEM ranges of Debian numeric releases, Ubuntu releases (the Pro and FIPS ecosystems stay out) and Alpine `vX.Y` releases count, and a withdrawn record flags nothing. A range event other than `introduced` and `fixed` refuses the publish rather than dropping a row. A shard holds no clock reading and no input order, so one input gives one set of shard hashes on every run.
+SHARDS. One shard per OS release (`debian-12`, `ubuntu-22.04`, `alpine-3.19`), plus `kev` and `eol`. An OS shard is the canonical JSON `{schema, kind, distro, release, columns, rows}` compressed with zstd, its rows `[package, id, introduced, fixed, cve]` sorted, with `fixed` null for a vulnerability without a fix and `cve` the CVE ids of the record. Only ECOSYSTEM ranges of Debian numeric releases, Ubuntu releases (the Pro and FIPS ecosystems stay out) and Alpine `vX.Y` releases count, and a withdrawn record flags nothing. A range event other than `introduced` and `fixed` refuses the publish rather than dropping a row. A shard holds no clock reading and no input order (the rows and the end-of-life releases are sorted), so one input gives one set of shard hashes on every run.
 
 LAYOUT. The pkg/models layout under `vulndb/`: `objects/<sha256>` for each shard as stored, `manifests/<version>.json` and `channels/<channel>.json`, each manifest and pointer with a detached `.sig`. The manifest lists the shards (name, kind, sha256, size, rows) and the source dates, and names the signing key. The pointer has the fields of the models pointer (channel, seq, version, manifest_sha256, rollout_percent, rollback, published_at, key_id), `published_at` being the signed date a reader holds against its staleness limit.
 
@@ -191,9 +191,9 @@ def reduce_osv(distro: str, records: Iterable[Mapping[str, Any]]) -> OsvRows:
 
 
 def row_key(row: tuple[Any, ...]) -> tuple[Any, ...]:
-    """The sort key of an OS row: a null `fixed` sorts before any version."""
+    """The sort key of an OS row: a null `fixed` sorts before any version, an empty one included."""
     package, rid, introduced, fixed, cves = row
-    return (package, rid, introduced, fixed or "", cves)
+    return (package, rid, introduced, fixed is not None, fixed or "", cves)
 
 
 def reduce_kev(doc: Mapping[str, Any]) -> tuple[list[list[Any]], dict[str, Any]]:
@@ -254,6 +254,7 @@ def reduce_eol(doc: Mapping[str, Any]) -> tuple[list[dict[str, Any]], dict[str, 
                     else None,
                 ]
             )
+        releases.sort(key=lambda r: r[0])
         products.append({"name": name, "docker": images, "releases": releases})
     if not products:
         raise PublishError("the eol catalogue holds no product")
@@ -352,7 +353,7 @@ def source_urls() -> list[tuple[str, str]]:
 
 
 def download_file(url: str, target: Path) -> None:
-    """Stream `url` to `target` through a partial file, refusing a body shorter than its Content-Length."""
+    """Stream `url` to `target` through a partial file, refusing a body whose size differs from its Content-Length."""
     partial = target.with_name(target.name + ".part")
     try:
         with https.urlopen(url, timeout=FETCH_TIMEOUT_S) as reply, partial.open("wb") as out:
