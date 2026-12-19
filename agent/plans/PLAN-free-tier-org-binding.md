@@ -59,3 +59,7 @@ Wire: none -- FB7 is the switch: it records the version floor and turns enforcem
   Depends on: FB5.
 - [ ] FB7 [lead] Enforcement switch-on per D5, after the minimum-version policy retires the agents that ignore the new fields: record the version floor and the date.
   Depends on: FB5, FB6.
+- [ ] LP-bench [live] Fresh bench receipt through worklist.py --live-proof, after this plan's bench-deployable boxes land.
+  Accept: live-proof bench account-smoke
+- [ ] LP-vm [live] Fresh VM fleet receipt through worklist.py --live-proof, after this plan's machine-side boxes land.
+  Accept: live-proof vm renet-live

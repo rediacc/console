@@ -54,6 +54,10 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
 - [ ] OB8 [writer] Move pull-request previews to the rediacc-pr-preview account (R3): deploy-preview and smoke-test-preview in ci.yml, ops-cleanup-preview.yml and deploy_www.py read that account's id and a token minted there; the hard-coded `rediacc.workers.dev` subdomain becomes one constant. Needs the operator to register the account's workers.dev subdomain and mint its token. Accept: a test that no preview step names the main account id or `rediacc.workers.dev`, and one green preview run.
 - [ ] OB9 [lead] Delete the GitHub environments edge, edge-asia, edge-eu and edge-us once the CI token change (b286ce934f) is on main (ruling ASKED:2026-12-08T16:53Z); before that, main still names `edge` and GitHub would recreate it unprotected. Folds #3a7dbaa1. Accept: `gh api repos/rediacc/console/environments` lists only release and release-stable.
 - [ ] OB10 [lead] Revoke the OpenBao root token and retire Bitwarden: delete `BWS_ACCESS_TOKEN` and both `BWS_RELEASE_ACCESS_TOKEN` environment secrets, revoke the machine accounts, delete the bws files, gates and the allowlist pin. Accept: the root token no longer authenticates; `grep -ri bws .github .ci scripts` finds nothing outside plan history.
+- [ ] LP-bench [live] Fresh bench receipt through worklist.py --live-proof, after this plan's bench-deployable boxes land.
+  Accept: live-proof bench cli-bench
+- [ ] LP-hostinger [live] Fresh hostinger receipt through worklist.py --live-proof, after this plan's hostinger-deployable boxes land.
+  Accept: live-proof hostinger renet-live machine=hostinger
 
 ## Folded findings
 

@@ -191,6 +191,10 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
 - [ ] MA-LV4 [live] eu bench: a member pass presented from the executor's range and a console pass presented from elsewhere are both refused by sshd. Accept: the evidence records both sshd refusal lines.
 - [ ] MA-LV5 [live] eu bench: "I have a server" enrols an ops VM with a one-time password, and "Create one for me" creates a server at one provider with the trust line installed; neither secret appears in the conversation record. Accept: the evidence records the stored conversation with "provided" in place of each secret. <!-- style-ok -->
 - [ ] MA-LV6 [live] eu bench: a personal doorbell receives one signed ids-only call on raise. Accept: the evidence records the received body and a verified signature.
+- [ ] LP-bench [live] Fresh bench receipt through worklist.py --live-proof, after this plan's bench-deployable boxes land.
+  Accept: live-proof bench account-smoke
+- [ ] LP-hostinger [live] Fresh hostinger receipt through worklist.py --live-proof, after this plan's hostinger-deployable boxes land.
+  Accept: live-proof hostinger renet-live machine=hostinger
 
 ## Risks
 

@@ -424,9 +424,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 39 of 211.
-- Boxes done: 2756 of 3494 (78%).
-- Boxes open: 738.
+- Plans done: 35 of 211.
+- Boxes done: 2756 of 3509 (78%).
+- Boxes open: 753.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -593,15 +593,15 @@ Promoted, from the plan files:
 | 161 | PLAN-landing-all.md | 14/15 | 1 open |
 | 162 | PLAN-proof-tree.md | 11/12 | 1 open |
 | 163 | PLAN-run-animations.md | 34/35 | 1 open |
-| 164 | PLAN-email-templates.md | 8/10 | 2 open |
+| 164 | PLAN-email-templates.md | 8/11 | 3 open |
 | 165 | PLAN-box-lease-binding.md | 8/11 | 3 open |
-| 166 | PLAN-settings-ui-components.md | 6/6 | done |
+| 166 | PLAN-settings-ui-components.md | 6/7 | 1 open |
 | 167 | PLAN-settings-ui-migration.md | 4/11 | 7 open |
 | 168 | PLAN-settings-ui-gates.md | 8/9 | 1 open |
-| 169 | PLAN-app-chrome.md | 9/9 | done |
-| 170 | PLAN-ui-themes.md | 6/6 | done |
-| 171 | PLAN-run-result-store.md | 7/7 | done |
-| 172 | PLAN-chat-surface.md | 9/14 | 5 open |
+| 169 | PLAN-app-chrome.md | 9/10 | 1 open |
+| 170 | PLAN-ui-themes.md | 6/7 | 1 open |
+| 171 | PLAN-run-result-store.md | 7/8 | 1 open |
+| 172 | PLAN-chat-surface.md | 9/15 | 6 open |
 | 173 | PLAN-sma-foundation.md | 9/12 | 3 open |
 | 174 | PLAN-sma-security-first.md | 10/10 | done |
 | 175 | PLAN-sma-guardrails.md | 12/26 | 14 open |
@@ -627,17 +627,17 @@ Promoted, from the plan files:
 | 195 | PLAN-fu-surfaces.md | 2/14 | 12 open |
 | 196 | PLAN-fu-cluster-apply.md | 2/5 | 3 open |
 | 197 | PLAN-fu-docs-translation.md | 1/5 | 4 open |
-| 198 | PLAN-openbao-migration.md | 2/10 | 8 open |
+| 198 | PLAN-openbao-migration.md | 2/12 | 10 open |
 | 199 | PLAN-local-load-github-feed.md | 8/12 | 4 open |
-| 200 | PLAN-machine-access-approvals.md | 8/29 | 21 open |
+| 200 | PLAN-machine-access-approvals.md | 8/31 | 23 open |
 | 201 | PLAN-writer-chains-and-floor.md | 8/10 | 2 open |
 | 202 | PLAN-route-selftests-through-controls-lib.md | 3/5 | 2 open |
 | 203 | PLAN-dora-incident-reporting.md | 10/32 | 22 open |
 | 204 | PLAN-post-quantum.md | 4/28 | 24 open |
 | 205 | PLAN-cli-approval-tap.md | 12/19 | 7 open |
-| 206 | PLAN-free-tier-org-binding.md | 1/7 | 6 open |
-| 207 | PLAN-account-deadline-jobs.md | 0/3 | 3 open |
-| 208 | PLAN-d1-recovery-readiness.md | 1/6 | 5 open |
+| 206 | PLAN-free-tier-org-binding.md | 1/9 | 8 open |
+| 207 | PLAN-account-deadline-jobs.md | 0/5 | 5 open |
+| 208 | PLAN-d1-recovery-readiness.md | 1/7 | 6 open |
 | 209 | PLAN-land-queue-speed.md | 8/9 | 1 open |
 | 210 | PLAN-worklist-retirement.md | 6/6 | done |
 | 211 | PLAN-land-queue-speed-2.md | 7/9 | 2 open |
