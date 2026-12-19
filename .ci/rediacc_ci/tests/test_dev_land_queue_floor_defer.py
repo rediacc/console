@@ -441,3 +441,100 @@ def test_lease_tree_roots_do_not_make_a_shared_finding_new():
         lambda _r, _l: (1, "/h/console/a.ts:1 bad\n"),
     )
     assert new == []
+
+
+# ---- LS2 (PLAN-land-queue-speed.md): a green floor receipt that still names the lease's tree and base skips the floor ----
+
+
+def _git(repo, *args):
+    return subprocess.run(
+        ["git", "-C", str(repo), *args], capture_output=True, text=True, check=True
+    ).stdout.strip()
+
+
+def _receipt_repo(tmp_path):
+    repo = tmp_path / "rcpt"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    _git(repo, "config", "user.email", "r@example.invalid")
+    _git(repo, "config", "user.name", "r")
+    (repo / "a.txt").write_text("one\n")
+    _git(repo, "add", "a.txt")
+    _git(repo, "commit", "-qm", "one")
+    base = _git(repo, "rev-parse", "HEAD")
+    (repo / "a.txt").write_text("two\n")
+    _git(repo, "commit", "-qam", "two")
+    return repo, base
+
+
+def _write_receipt(repo, **over):
+    receipt = {
+        "tree": _git(repo, "rev-parse", "HEAD^{tree}"),
+        "base": over.pop("base"),
+        "form": lq.FLOOR_RECEIPT_FORM,
+        "rc": 0,
+        "at": "2026-12-19T08:00:00Z",
+    }
+    receipt.update(over)
+    (repo / ".git" / lq.FLOOR_RECEIPT_FILE).write_text(json.dumps(receipt), encoding="utf-8")
+
+
+def test_a_receipt_naming_the_head_tree_and_base_of_a_clean_tree_holds(tmp_path):
+    repo, base = _receipt_repo(tmp_path)
+    _write_receipt(repo, base=base)
+    assert lq.floor_receipt(repo, base)["base"] == base
+
+
+@pytest.mark.parametrize(
+    ("over", "dirty"),
+    [
+        ({"tree": "0" * 40}, False),
+        ({"rc": 1}, False),
+        ({"form": "changed"}, False),
+        ({}, True),
+    ],
+    ids=["another-tree", "red", "another-form", "uncommitted-change"],
+)
+def test_control_a_receipt_that_no_longer_matches_does_not_hold(tmp_path, over, dirty):
+    repo, base = _receipt_repo(tmp_path)
+    _write_receipt(repo, base=base, **over)
+    if dirty:
+        (repo / "a.txt").write_text("three\n")
+    assert lq.floor_receipt(repo, base) is None
+
+
+def test_control_a_receipt_over_another_base_or_no_base_does_not_hold(tmp_path):
+    repo, base = _receipt_repo(tmp_path)
+    _write_receipt(repo, base=base)
+    assert lq.floor_receipt(repo, _git(repo, "rev-parse", "HEAD")) is None
+    assert lq.floor_receipt(repo, None) is None
+
+
+def test_floor_reds_reuses_a_holding_receipt_and_runs_the_other_floor(common, tmp_path):
+    _lease_record(common, tmp_path, "a-1")
+    _lease_record(common, tmp_path, "b-1")
+    ran = []
+
+    def floor(tree):
+        ran.append(tree.name)
+        return 0, "ok"
+
+    path = tmp_path / "floor.log"
+    reds = lq.floor_reds(
+        common,
+        7,
+        {"ids": ["a-1", "b-1"]},
+        floor,
+        path,
+        run_reseed=lambda _root, _id: [],
+        read_deferral=lambda _tree: None,
+        read_holds=lambda _c, _e: {},
+        read_receipt=lambda tree, _base: {"tree": "f" * 40} if tree.name == "a-1" else None,
+    )
+    assert reds == {}
+    assert ran == ["b-1"], "the lease with a holding receipt runs no floor"
+    assert "floor: lease a-1 reused its floor receipt for tree ffffffffffff" in path.read_text()
+    events = [json.loads(line) for line in (common / lq.QUEUE).read_text().splitlines()]
+    assert [
+        (e["event"], e["id"], e["n"]) for e in events if e["event"] == lq.FLOOR_REUSED_EVENT
+    ] == [(lq.FLOOR_REUSED_EVENT, "a-1", 7)]

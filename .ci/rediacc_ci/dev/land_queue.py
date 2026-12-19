@@ -1644,6 +1644,56 @@ class CombinedFloorTree:
         return False
 
 
+# THE FLOOR RECEIPT (PLAN-land-queue-speed.md LS2, operator ruling ASKED:2026-12-19T06:07Z). A passing `verify-changed --queue-floor` writes FLOOR_RECEIPT_FILE in the lease's git dir (scripts/ci-runner/verify-changed.ts `floorReceipt`): the HEAD tree it judged, the base commit its change set was read from, its form and rc 0. The same code over the same change set gives the same verdict, so a lease set aside for something else (an open area, a dependency, a pick taken back) and queued again does not run its floor again: from 2026-12-18 to 2026-12-19, 45 leases were set aside three or more times and ran their floor each time. The batch gate after the picks still runs over every lease.
+FLOOR_RECEIPT_FILE = "floor-receipt.json"
+FLOOR_RECEIPT_FORM = "queue-floor"
+FLOOR_REUSED_EVENT = "floor-reused"
+
+
+def floor_receipt(tree, base):
+    """The floor receipt of the lease tree `tree` when it still holds: form FLOOR_RECEIPT_FORM, rc 0, its `tree` the tree's HEAD tree, its `base` the commit `base` names, and no uncommitted or untracked change in the tree; None otherwise, and None whenever anything cannot be read (the floor then runs, as before)."""
+    if not base:
+        return None
+    out = git_bounded.run(
+        [
+            "git",
+            "-C",
+            str(tree),
+            "rev-parse",
+            "--absolute-git-dir",
+            "HEAD^{tree}",
+            "%s^{commit}" % base,
+        ],
+        capture_output=True,
+        text=True,
+    )
+    if out.returncode != 0:
+        return None
+    try:
+        git_dir, head_tree, base_commit = out.stdout.split()
+        receipt = json.loads(
+            (pathlib.Path(git_dir) / FLOOR_RECEIPT_FILE).read_text(encoding="utf-8")
+        )
+    except (OSError, ValueError):
+        return None
+    if (
+        not isinstance(receipt, dict)
+        or receipt.get("form") != FLOOR_RECEIPT_FORM
+        or receipt.get("rc") != 0
+    ):
+        return None
+    if receipt.get("tree") != head_tree or receipt.get("base") != base_commit:
+        return None
+    status = git_bounded.run(
+        ["git", "-C", str(tree), "status", "--porcelain", "--untracked-files=normal"],
+        capture_output=True,
+        text=True,
+    )
+    if status.returncode != 0 or status.stdout.strip():
+        return None
+    return receipt
+
+
 def floor_reds(
     common,
     n,
@@ -1656,11 +1706,14 @@ def floor_reds(
     read_holds=None,
     run_step=None,
     make_combined=None,
+    read_receipt=None,
 ):
     """`{lease id: reason}` of the leases of `entry` whose changed paths fail the floor (WC4), each recorded as a `deferred` event of entry `n` and written to its log. The floor runs in the lease's tree before the batch, so only that lease is deferred; its reason carries the floor output and names the author agent to resume. A pytest red is read against the landing tip first (`floor_compare`, finding #22a751f9): only the failing ids run there (`run_tip`, default `default_tip_floor`), and a lease whose every failure also fails on the tip is not deferred, its counts logged as `floor-known`; a tip run that cannot be read defers as before and says why.
     The floors run at the same time, at most `FLOOR_WORKERS` at once; the tip compares then run one after another in lease order, since they share the queue's checkout, and the verdicts and log lines keep lease order. Before its floor, each lease's dependencies are re-seeded when they need it (`run_reseed`, default `default_reseed`, which returns `[]` for a lease that needs nothing): a slimmed lease, or one without its root `node_modules`, would otherwise fail the floor on missing modules alone (2026-12-15, after `gc --slim`). A re-seed that raises defers the lease with the seed's own error, not as a floor red, and its floor does not run; a re-seed that ran is named in the entry's log and on the drainer's log. A lease with no record or no tree has no floor here (the batch refuses it by name); a record that cannot be read (`lease_tree_bases` raises) is a floor red naming that error, and a red of that kind names no test id, so it defers without a tip compare.
     A DEPENDENCY GROUP IS JUDGED WHOLE. Leases of the batch tied by `Depends-On-Lease` or one `Land-Group` name (`floor_groups`, a cycle being one group) land together, and each may need another's change, so their own trees can never pass alone (2026-12-19: leases a316cc27 and a96ce9a0, each failing the secret-set check without the other). Their floor runs once on the combined tree (`make_combined`, default `CombinedFloorTree`), its red is recorded against every member as the group's, and a green passes them all; a group the combined tree refuses (`GroupFloorRefusedError`) runs each member's floor alone, as before, and the log says why. A lone lease's floor is unchanged."""
     make_combined = CombinedFloorTree if make_combined is None else make_combined
+    read_receipt = floor_receipt if read_receipt is None else read_receipt
+    bases, reused = {}, {}
     run_tip = default_tip_floor if run_tip is None else run_tip
     run_reseed = default_reseed if run_reseed is None else run_reseed
     read_deferral = lease_deferral if read_deferral is None else read_deferral
@@ -1694,6 +1747,7 @@ def floor_reds(
             )
             continue
         notes.extend("floor-reseed: lease %s: %s\n" % (lease_id, line) for line in lines)
+        bases[lease_id] = (found[1] or {}).get(".")
         trees.append((lease_id, found[0]))
 
     # Each job is `(members, tree, combined)`: a lone lease's own tree, or a dependency group's combined tree built in the worker.
@@ -1729,6 +1783,14 @@ def floor_reds(
             return None
         try:
             if not combined:
+                receipt = read_receipt(tree, bases.get(_members[0]))
+                if receipt is not None:
+                    reused[_members[0]] = str(receipt.get("tree") or "")
+                    return (
+                        0,
+                        "floor: reused receipt for tree %s\n" % reused[_members[0]][:12],
+                        read_deferral(tree),
+                    )
                 rc, out = run_floor(tree)
                 return rc, out, (read_deferral(tree) if rc == 0 else None)
             if isinstance(tree, Exception):
@@ -1806,7 +1868,22 @@ def floor_reds(
             if author
             else "no author agent is recorded",
         )
+    for lease_id, tree_sha in sorted(reused.items()):
+        notes.append(
+            "floor: lease %s reused its floor receipt for tree %s\n" % (lease_id, tree_sha[:12])
+        )
     with _flock(pathlib.Path(common) / QUEUE_LOCK):
+        for lease_id, tree_sha in sorted(reused.items()):
+            _append(
+                common,
+                {
+                    "event": FLOOR_REUSED_EVENT,
+                    "n": n,
+                    "id": lease_id,
+                    "tree": tree_sha,
+                    "at": _now(),
+                },
+            )
         if deferrals:
             _write_deferrals(common, {**pending_deferrals(common), **deferrals})
         for lease_id, why in reds.items():
