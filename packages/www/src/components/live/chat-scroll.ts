@@ -4,7 +4,7 @@
  * question stays in view at the top (operator feedback, round 2: the question scrolled out while its picture
  * played); once it settles, the answer under it scrolls fully into view above the bar (round 3, item 8). A picture grows after the frame is drawn, so the list follows its own size too (round 0, fix 14).
  */
-import { type RefObject, useEffect, useRef } from 'react';
+import { type RefObject, useCallback, useEffect, useRef } from 'react';
 
 /** The scroll offset: the bottom, but never past the latest question while the newest card's picture runs. */
 export function scrollTargetOf(el: HTMLElement): number {
@@ -66,18 +66,19 @@ export function useFollowNewest(
     };
   }, [scrollRef]);
 
-  const follow = (el: HTMLElement) => {
+  // Reads refs only, so one identity serves every render and the effects below list it without re-running.
+  const follow = useCallback((el: HTMLElement) => {
     const target = followTarget(el, manual.current, atEnd.current);
     if (target !== null) el.scrollTop = target;
-  };
+  }, []);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs on every new frame, by design
   useEffect(() => {
+    // Runs on every new frame, by design: the frame key is the trigger, so it is read here and listed below.
+    void frameKey;
     const el = scrollRef.current;
     if (el && !reduced) follow(el);
-  }, [frameKey, reduced]);
+  }, [frameKey, reduced, follow, scrollRef]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: follow reads refs only
   useEffect(() => {
     const el = scrollRef.current;
     const list = el?.firstElementChild;
@@ -85,5 +86,5 @@ export function useFollowNewest(
     const observer = new ResizeObserver(() => follow(el));
     observer.observe(list);
     return () => observer.disconnect();
-  }, [reduced, scrollRef]);
+  }, [reduced, scrollRef, follow]);
 }
