@@ -594,6 +594,9 @@ def _findings(cmd, cwd, records, depth=0, suites=True, follow=True):
                 yield from _suite_additions(target, head, _run_dir(run, cwd), depth)
             continue
         text, kind = shellscan.interpreter_program(run, cmd, cwd)
+        if kind == "stdin" and run.feed_stages:
+            # `interpreter_program` hands a stdin program every heredoc body of the command, so a `cat > /tmp/x <<'EOF'` body that merely names a registry file beside write words read as this run's code. The program is what THIS run's own stdin carries.
+            text = "\n".join(stage.text for stage in run.feed_stages)
         code = " ".join(run.argv) + "\n" + (text or "")
         if kind == "unjudgeable" and TARGET_TEXT.search(cmd) and WRITE_CODE.search(cmd):
             yield "a gate registry file", "%s code this hook cannot read" % name

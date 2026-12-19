@@ -507,6 +507,33 @@ ARGUMENTS += [
 ]
 
 
+# Item #d38c83ad: a heredoc body that only names the lock is no write, and a python run reads its own stdin, not every heredoc of the command.
+_BODY = "see " + LOCK + " and write_text it"
+_PY_WRITE = "python3 - <<'PY'\nopen('" + LOCK + "', 'w').write('x')\nPY\n"
+ARGUMENTS += [
+    (
+        "a cat heredoc whose body names the lock",
+        here("cat > /tmp/x <<'EOF'\n" + _BODY + "\nEOF\n"),
+        False,
+    ),
+    (
+        "a cat heredoc naming the lock beside a python stdin program that prints",
+        here("cat > /tmp/x <<'EOF'\n" + _BODY + "\nEOF\npython3 - <<'PY'\nprint(1)\nPY\n"),
+        False,
+    ),
+    ("an echo naming the lock to a scratch file", here("echo see " + LOCK + " > /tmp/x"), False),
+    ("a redirect into the lock (control)", here("echo {} > " + LOCK), True),
+    ("tee into the lock (control)", here("echo x | tee " + LOCK), True),
+    ("sed -i on the lock (control)", here("sed -i s/a/b/ " + LOCK), True),
+    ("a python stdin program opening the lock for writing (control)", here(_PY_WRITE), True),
+    (
+        "that program beside a cat heredoc (control)",
+        here("cat > /tmp/x <<'EOF'\nhi\nEOF\n" + _PY_WRITE),
+        True,
+    ),
+]
+
+
 def main():
     _checkout()
     style = _edit_suite.Style(says="BLOCKED", width=58, rc=True)
