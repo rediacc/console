@@ -6350,14 +6350,14 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 2,
-      "done": 1,
+      "open": 1,
+      "done": 2,
       "open_sigs": [
-        "2ecdf89d",
-        "9e71c81c"
+        "2ecdf89d"
       ],
       "done_sigs": [
-        "3081ee13"
+        "3081ee13",
+        "9e71c81c"
       ]
     },
     "agent/plans/PLAN-subagent-idle-detection.md": {

@@ -860,7 +860,7 @@ Promoted, from the plan files:
 2. agent/plans/PLAN-haiku-model-routing.md -- P1, executing, in progress (11 of 20 boxes ticked)
 3. agent/plans/PLAN-release-channel-consistency.md -- P1, approved, in progress (2 of 23 boxes ticked)
 4. agent/plans/PLAN-elite-to-onprem-rename.md -- P3, proposed, in progress (2 of 19 boxes ticked), dep-blocked
-5. agent/plans/PLAN-stripe-removal.md -- P3, active, in progress (1 of 3 boxes ticked)
+5. agent/plans/PLAN-stripe-removal.md -- P3, active, in progress (2 of 3 boxes ticked)
 6. agent/plans/PLAN-tutorial-rerecord.md -- P3, proposed, in progress (1 of 7 boxes ticked), dep-blocked
 7. agent/plans/PLAN-stop-hook-retro-20261209.md -- P2, ready, not started
 8. agent/plans/PLAN-release-path-protection-2027.md -- P3, approved, not started
