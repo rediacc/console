@@ -489,7 +489,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-backup-restore-path.md` | executing | 206 | 0 | 10 | 36702 |
 | `agent/plans/PLAN-backup-restore-target-license.md` | compacted | 56 | 0 | 0 | 5560 |
 | `agent/plans/PLAN-backup-schedule-origin-guard.md` | proposed | 48 | 1 | 3 | 7622 |
-| `agent/plans/PLAN-backup-toc-exact-opt-in.md` | proposed | 99 | 6 | 4 | 17199 |
+| `agent/plans/PLAN-backup-toc-exact-opt-in.md` | proposed | 100 | 5 | 5 | 17322 |
 | `agent/plans/PLAN-box-lease-binding.md` | approved | 131 | 3 | 8 | 31318 |
 | `agent/plans/PLAN-bump-k3s-upstream-1-36-4.md` | compacted | 35 | 0 | 0 | 2420 |
 | `agent/plans/PLAN-canary-on-clusters.md` | proposed | 73 | 4 | 6 | 16985 |
@@ -604,7 +604,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-judge-gate-worthiness-and-surface-scope.md` | compacted | 39 | 0 | 0 | 3232 |
 | `agent/plans/PLAN-judge-prompt-trap-conflation.md` | compacted | 54 | 0 | 8 | 3828 |
 | `agent/plans/PLAN-kubelet-cgroup-rediacc-slice.md` | proposed | 62 | 2 | 6 | 12592 |
-| `agent/plans/PLAN-land-queue-speed-2.md` | approved | 56 | 7 | 2 | 9631 |
+| `agent/plans/PLAN-land-queue-speed-2.md` | approved | 58 | 5 | 4 | 10088 |
 | `agent/plans/PLAN-land-queue-speed.md` | approved | 59 | 1 | 8 | 12910 |
 | `agent/plans/PLAN-landing-all.md` | approved | 162 | 1 | 14 | 30321 |
 | `agent/plans/PLAN-legal-wording-consistency.md` | draft | 84 | 0 | 10 | 13807 |

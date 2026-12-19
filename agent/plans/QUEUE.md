@@ -425,8 +425,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 39 of 211.
-- Boxes done: 2750 of 3494 (78%).
-- Boxes open: 744.
+- Boxes done: 2753 of 3494 (78%).
+- Boxes open: 741.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -526,7 +526,7 @@ Promoted, from the plan files:
 | 94 | PLAN-retire-nightlies-and-mentions.md | 10/16 | 6 open |
 | 95 | PLAN-renet-i18n-baseline-drain.md | 16/16 | done |
 | 96 | PLAN-datastore-migrate-correctness.md | 12/13 | 1 open |
-| 97 | PLAN-backup-toc-exact-opt-in.md | 4/10 | 6 open |
+| 97 | PLAN-backup-toc-exact-opt-in.md | 5/10 | 5 open |
 | 98 | PLAN-vscode-browser-exposure.md | 8/10 | 2 open |
 | 99 | PLAN-release-notes.md | 10/13 | 3 open |
 | 100 | PLAN-pr-path-ephemeral-credentials.md | 11/13 | 2 open |
@@ -640,7 +640,7 @@ Promoted, from the plan files:
 | 208 | PLAN-d1-recovery-readiness.md | 1/6 | 5 open |
 | 209 | PLAN-land-queue-speed.md | 8/9 | 1 open |
 | 210 | PLAN-worklist-retirement.md | 6/6 | done |
-| 211 | PLAN-land-queue-speed-2.md | 2/9 | 7 open |
+| 211 | PLAN-land-queue-speed-2.md | 4/9 | 5 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
