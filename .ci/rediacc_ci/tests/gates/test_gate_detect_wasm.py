@@ -182,6 +182,26 @@ def _inputs_digest(renet: pathlib.Path) -> str:
     return digest
 
 
+def _detector_package_dirs() -> list[pathlib.Path]:
+    """The renet module's own packages in the GOOS=js GOARCH=wasm closure of ./cmd/detectwasm, as directories relative to the module root.
+
+    Read from `go list`, the same closure `./build.sh detect_wasm_inputs` digests, so a package the detector starts to import (pkg/license/pqsig through pkg/models, 2026-12) is copied into the scratch tree without a hand-kept list that goes stale.
+    """
+    template = "{{if not .Standard}}{{with .Module}}{{if .Main}}{{$.Dir}}{{end}}{{end}}{{end}}"
+    result = harness.run(
+        ["go", "list", "-deps", "-test=false", "-f", template, "./cmd/detectwasm"],
+        cwd=REAL_BUILD.parent,
+        env={"GOOS": "js", "GOARCH": "wasm", "CGO_ENABLED": "0", "GOTOOLCHAIN": "local"},
+    )
+    assert result.rc == 0, result.combined
+    root = REAL_BUILD.parent.resolve()
+    dirs = [pathlib.Path(line).resolve().relative_to(root) for line in result.out.split() if line]
+    assert pathlib.Path("cmd/detectwasm") in dirs, (
+        "the closure must hold the detector itself: %r" % dirs
+    )
+    return dirs
+
+
 def _scratch_renet(tmp_path: pathlib.Path) -> pathlib.Path:
     """The files the detector build needs, copied; nothing under the real tree is written."""
     scratch = tmp_path / "renet"
@@ -191,8 +211,8 @@ def _scratch_renet(tmp_path: pathlib.Path) -> pathlib.Path:
     for rel in ("scripts/pull-with-retry.sh",):
         (scratch / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(REAL_BUILD.parent / rel, scratch / rel)
-    for rel in ("pkg/detect", "pkg/models", "cmd/detectwasm", "pkg/i18n"):
-        shutil.copytree(REAL_BUILD.parent / rel, scratch / rel)
+    for rel in _detector_package_dirs():
+        shutil.copytree(REAL_BUILD.parent / rel, scratch / rel, dirs_exist_ok=True)
     return scratch
 
 
