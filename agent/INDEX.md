@@ -734,7 +734,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-tick-tracking.md` | approved | 271 | 2 | 13 | 38278 |
 | `agent/plans/PLAN-tooling-code-reduction.md` | approved | 139 | 1 | 14 | 39311 |
 | `agent/plans/PLAN-tooling-speed.md` | approved | 99 | 1 | 7 | 18544 |
-| `agent/plans/PLAN-tutorial-recorder-licence.md` | approved | 89 | 4 | 13 | 17940 |
+| `agent/plans/PLAN-tutorial-recorder-licence.md` | approved | 89 | 4 | 13 | 17958 |
 | `agent/plans/PLAN-tutorial-rerecord.md` | proposed | 63 | 6 | 1 | 11436 |
 | `agent/plans/PLAN-two-track-merge-dev.md` | approved | 371 | 3 | 41 | 78736 |
 | `agent/plans/PLAN-ui-defect-classes.md` | approved | 92 | 1 | 16 | 16043 |

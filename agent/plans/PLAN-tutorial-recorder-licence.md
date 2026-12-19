@@ -63,24 +63,24 @@ Items 5-7 describe the bench route the 2026-12-01 redesign dropped, and item 8's
 - [ ] R4 [live] Re-record the remaining tutorials that create or fork a repository, then `extract` and `generate`. Accept: `npm run check:ci-tutorial-casts && npm run check:ci-tutorial-parity && npm run check:ci-tutorial-caption-sync` rc 0 and `npm run validate:content-media -w packages/www` rc 0.
 - [ ] OP1 [operator] Approve publishing the re-rendered tutorial videos to R2 (media-pipeline rule: no publish without explicit approval). Accept: the operator's answer quoted in the tick, then the publish command's rc 0.
 - [x] R1 [live] Reproduce today's failure on the fleet with one tutorial and no token: `./run.sh www tutorials record tutorial-create-repo --force`. Record whether it hangs at the login/FREE prompt (Context 8) or refuses with LICENSE_REQUIRED, quoting the cast or log line. Accept: the run's exit status and the quoted failing line in the tick evidence.
-  (ticked) 2026-12-02 by d778be9d: superseded by R1 after the local dev gateway route change (operator ruling 2026-12-01, a29a1916d1)
+    (ticked) 2026-12-02 by d778be9d: superseded by R1 after the local dev gateway route change (operator ruling 2026-12-01, a29a1916d1)
 - [x] R2 [live] From the provisioned bridge: the public IPv4 and IPv6 it presents against the host's (the address source `bench_access add-current` uses), `curl -s -o /dev/null -w '%{http_code}' <bench origin>/account/api/v1/health` from the bridge, and the `eu-bench` account's plan and machine allowance (`./rdc.sh --config eu-bench subscription status`). Accept: the three results in the tick evidence; the IP comparison picks the token branch in Design.
-  (ticked) 2026-12-02 by d778be9d: superseded: dropped after the local dev gateway route change (operator ruling 2026-12-01, a29a1916d1)
+    (ticked) 2026-12-02 by d778be9d: superseded: dropped after the local dev gateway route change (operator ruling 2026-12-01, a29a1916d1)
 - [x] W1 [writer] `rediacc_ci.ops.tutorial_token` (login on demand, the 0600 env file, the bridge-mint branch) with pytest covering: no value on any argv, the file mode, refusal when the login fails, and the bridge branch chosen when the addresses differ. Accept: `.ci/cache/toolchain/uv-tools/bin/pytest -q .ci/rediacc_ci/tests/test_ops_tutorial_token.py` rc 0.
-  (ticked) 2026-12-02 by d778be9d: superseded by W1 after the local dev gateway route change (operator ruling 2026-12-01, a29a1916d1)
+    (ticked) 2026-12-02 by d778be9d: superseded by W1 after the local dev gateway route change (operator ruling 2026-12-01, a29a1916d1)
 - [x] W2 [writer] Recorder wiring in `.ci/media/tutorials.sh` (copy, source, delete on teardown and on failure) and the hard failure in `tutorial-licence.sh` under `TUTORIAL_LICENCE_REQUIRED=1`. Accept: `npm run check:ci-shell-format` rc 0, `shellcheck .ci/media/tutorials.sh .ci/tutorials/lib/tutorial-licence.sh` rc 0, and `TUTORIAL_LICENCE_REQUIRED=1 bash -c '. .ci/tutorials/lib/tutorial-licence.sh'` exits 1 with no token set.
-  (ticked) 2026-12-02 by d778be9d: superseded by W1 after the local dev gateway route change (operator ruling 2026-12-01, a29a1916d1)
+    (ticked) 2026-12-02 by d778be9d: superseded by W1 after the local dev gateway route change (operator ruling 2026-12-01, a29a1916d1)
 - [x] W3 [writer] The leak guard in `validate-tutorial-cast-output.js`, with a selftest fixture holding the bench origin and one holding a token-shaped value, both refused. Accept: `npm run check:ci-tutorial-casts` rc 0.
-  (ticked) 2026-12-02 by d778be9d: superseded by W3 after the local dev gateway route change (operator ruling 2026-12-01, a29a1916d1)
+    (ticked) 2026-12-02 by d778be9d: superseded by W3 after the local dev gateway route change (operator ruling 2026-12-01, a29a1916d1)
 - [x] R3 [live] Record `tutorial-create-repo` and `tutorial-forking` with W1-W2 in place. Accept: the record run rc 0, and each cast contains `License activated (` with a non-zero duration and neither the bench origin nor the token (W3's validator passes on them).
-  (ticked) 2026-12-02 by d778be9d: superseded by R3 after the local dev gateway route change (operator ruling 2026-12-01, a29a1916d1)
+    (ticked) 2026-12-02 by d778be9d: superseded by R3 after the local dev gateway route change (operator ruling 2026-12-01, a29a1916d1)
 - [x] R4 [live] Re-record the remaining thirteen tutorials that create or fork a repository, then `extract` and `generate`. Accept: `npm run check:ci-tutorial-casts && npm run check:ci-tutorial-parity && npm run check:ci-tutorial-caption-sync` rc 0 and `npm run validate:content-media -w packages/www` rc 0.
-  (ticked) 2026-12-02 by d778be9d: superseded by R4 after the local dev gateway route change (operator ruling 2026-12-01, a29a1916d1)
+    (ticked) 2026-12-02 by d778be9d: superseded by R4 after the local dev gateway route change (operator ruling 2026-12-01, a29a1916d1)
 - [x] OP1 [operator] Approve rendering and publishing the re-recorded tutorial videos to R2 (media-pipeline rule: no publish without explicit approval). Accept: the operator's answer quoted in the tick, then `./run.sh www tutorials video` rc 0 and the publish command's rc 0.
-  (ticked) 2026-12-02 by d778be9d: superseded by OP1 after the local dev gateway route change (operator ruling 2026-12-01, a29a1916d1)
+    (ticked) 2026-12-02 by d778be9d: superseded by OP1 after the local dev gateway route change (operator ruling 2026-12-01, a29a1916d1)
 - [x] LP-bench [live] Fresh bench receipt for the regenerated timelines and transcripts.
   Accept: live-proof bench www-smoke
-  (ticked) 2026-12-02 by d778be9d: superseded: dropped after the local dev gateway route change (operator ruling 2026-12-01, a29a1916d1)
+    (ticked) 2026-12-02 by d778be9d: superseded: dropped after the local dev gateway route change (operator ruling 2026-12-01, a29a1916d1)
 
 ## Risks
 
