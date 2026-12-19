@@ -1547,8 +1547,116 @@ REWRITE_CONTROLS = [
     ),
 ]
 
+# #97a7d5cc (2026-12-19), two misfires on a lease writer. A PROGRAM THAT CANNOT LAUNCH ANYTHING RUNS NO PATH IT NAMES: `python3 -c "import ast;ast.parse(open('<this file>').read())"` and a heredoc that rewrote this file were refused while the file was dirty, because every string in the program was read as a command line and a path string as a script run by path. A READ-ONLY CHECKER IS NOT A WRITER: `python3 .ci/scripts/quality/check_prose_style.py check <x.ts> && npx tsx <x.ts>` was refused as an earlier clause that may write the script, because every argument of an earlier script run counted as its output.
+pathlib.Path(RW, "rw_reader.py").write_text(
+    "import sys\nprint(open(sys.argv[1]).read())\n", encoding="utf-8"
+)
+NAMED = "%s/named_worktree_add.py" % FIXTURE_DIR
+PROSE_CHECK = "python3 .ci/scripts/quality/check_prose_style.py"
+READ_NOT_RUN_CONTROLS = [
+    (
+        "read, not run: ast.parse of a phrase file",
+        "python3 -c \"import ast;ast.parse(open('%s').read());print('parses')\"" % NAMED,
+    ),
+    (
+        "read, not run: ast.parse, double quotes",
+        'python3 -c "import ast;ast.parse(open(\\"%s\\").read())"' % NAMED,
+    ),
+    (
+        "read, not run: json of a phrase file",
+        "python3 -c \"import json; json.load(open('%s'))\"" % NAMED,
+    ),
+    (
+        "read, not run: a heredoc rewriting a phrase file",
+        "python3 - <<'EOF'\nimport pathlib, re\np = pathlib.Path('%s')\ns = p.read_text()\n"
+        "p.write_text(re.sub('x', 'x', s))\nEOF" % NAMED,
+    ),
+    (
+        "read, not run: a heredoc rewrite, then a parse",
+        "python3 - <<'EOF'\nimport pathlib\np = pathlib.Path('%s')\np.write_text(p.read_text())\n"
+        "EOF\npython3 -c \"import ast;ast.parse(open('%s').read())\"" % (NAMED, NAMED),
+    ),
+    (
+        "read, not run: node reads a phrase file",
+        "node -e \"const s=require('fs').readFileSync('%s','utf8'); console.log(s.length)\""
+        % NAMED,
+    ),
+    (
+        "read, not run: the misfire, typed",
+        'python3 -c "import ast;ast.parse(open(\\"%s\\").read())"' % SELF,
+    ),
+    (
+        "checker, not writer: a check, then the script",
+        "%s check %s/rw_tool.sh; bash %s/rw_tool.sh" % (PROSE_CHECK, RW, RW),
+    ),
+    (
+        "checker, not writer: the misfire, typed",
+        "%s check scripts/gates/check-tracked-credentials.ts"
+        " .ci/config/tracked-credentials-baseline.json && python3 %s/.ci/rediacc_ci/dev/lease_weight.py"
+        " --heavy %s npx tsx scripts/gates/check-tracked-credentials.ts --selftest > /tmp/x.log 2>&1"
+        % (PROSE_CHECK, ROOT, ROOT),
+    ),
+]
+# The refusals the narrowing keeps: a program that can launch something still runs the path it names (a launcher, an evaluator, a module this hook cannot read, the pager `help` starts), a stdin or substitution fed by the program is still read, and a write the earlier clause declares (an output option, an untracked program, a heredoc, a copy) is still a rewrite. The typed verb, `-C` and the script that runs it are the "the plain add", "-C before the verb" and "a script named for the phrase that runs it" rows.
+READ_NOT_RUN_ROWS = [
+    ("launch: os.system of a phrase file", "python3 -c \"import os; os.system('%s')\"" % NAMED),
+    ("launch: exec of a phrase file", "python3 -c \"exec(open('%s').read())\"" % NAMED),
+    ("launch: runpy of a phrase file", "python3 -c \"import runpy; runpy.run_path('%s')\"" % NAMED),
+    (
+        "launch: an argv list",
+        "python3 -c \"import subprocess; subprocess.run(['python3', '%s'])\"" % NAMED,
+    ),
+    (
+        "launch: posix_spawn",
+        "python3 -c \"import os; os.posix_spawn('%s', ['x'], {})\"" % NAMED,
+    ),
+    (
+        "launch: an asyncio subprocess",
+        "python3 -c \"import asyncio; asyncio.run(asyncio.create_subprocess_exec('%s'))\"" % NAMED,
+    ),
+    (
+        "launch: the pager help starts",
+        "python3 -c \"import os; os.environ['PAGER'] = '%s'; help(str)\"" % NAMED,
+    ),
+    (
+        "launch: a module the hook does not read",
+        "python3 -c \"import helpers; helpers.go('%s')\"" % NAMED,
+    ),
+    (
+        "launch: a heredoc program that runs the file",
+        "python3 - <<'EOF'\nimport subprocess\nsubprocess.run('%s')\nEOF" % NAMED,
+    ),
+    (
+        "launch: node child_process",
+        "node -e \"require('child_process').execFileSync('%s')\"" % NAMED,
+    ),
+    (
+        "launch: a node module the hook does not read",
+        "node -e \"require('./helper').go('%s')\"" % NAMED,
+    ),
+    ("launch: printed into a shell", "python3 -c \"print('%s')\" | bash" % NAMED),
+    (
+        "write: a checker's write option",
+        "%s reflow --write %s/rw_tool.sh; bash %s/rw_tool.sh" % (PROSE_CHECK, RW, RW),
+    ),
+    (
+        "write: an untracked program handed the path",
+        "python3 %s/rw_reader.py %s/rw_tool.sh; bash %s/rw_tool.sh" % (RW, RW, RW),
+    ),
+    (
+        "write: a heredoc written, then run",
+        "cat > %s/rw_hd.sh <<'EOF'\ngit worktree add x\nEOF\nbash %s/rw_hd.sh" % (RW, RW),
+    ),
+    (
+        "write: a copy of a phrase file, then run",
+        "cp %s %s/rw_cp2.py && python3 %s/rw_cp2.py" % (NAMED, RW, RW),
+    ),
+]
+REFUSED += READ_NOT_RUN_ROWS
+
 ALLOWED = [
     *SHAPE_ALLOWED,
+    *READ_NOT_RUN_CONTROLS,
     *REWRITE_CONTROLS,
     *NAME_ROWS,
     *SESSION_ROWS,
