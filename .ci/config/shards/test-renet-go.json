@@ -1,7 +1,7 @@
 {
   "lane": "test-renet-go",
   "of": 2,
-  "generatedAt": "2026-12-18T23:21:37.166Z",
+  "generatedAt": "2026-12-19T08:35:37.521Z",
   "legs": [
     {
       "index": 1,
@@ -122,6 +122,7 @@
         "github.com/rediacc/renet/pkg/netaudit/spool",
         "github.com/rediacc/renet/pkg/netaudit/trigger",
         "github.com/rediacc/renet/pkg/orchestration",
+        "github.com/rediacc/renet/pkg/orgpolicy",
         "github.com/rediacc/renet/pkg/pqkat",
         "github.com/rediacc/renet/pkg/procwalk",
         "github.com/rediacc/renet/pkg/proxy/routeswitch",

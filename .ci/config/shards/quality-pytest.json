@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-19T06:19:55.298Z",
+  "generatedAt": "2026-12-19T08:35:36.150Z",
   "legs": [
     {
       "index": 1,
@@ -257,6 +257,7 @@
         "pytest:.ci/rediacc_ci/tests/test_dev_git_bounded_sweep.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_confirm.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_delta.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_land_pr_task.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_pick_resolve.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree_spike.py",
@@ -1129,6 +1130,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_dispatch_ledger.py",
         "pytest:.claude/rediacc_hooks/tests/test_githook_gen_docs.py",
         "pytest:.claude/rediacc_hooks/tests/test_githook_lease_landing_owned.py",
+        "pytest:.claude/rediacc_hooks/tests/test_githooks_pr_task.py",
         "pytest:.claude/rediacc_hooks/tests/test_guard_subdir_cwd.py",
         "pytest:.claude/rediacc_hooks/tests/test_lifecycle_inprocess.py",
         "pytest:.claude/rediacc_hooks/tests/test_project_dir_containment.py",
