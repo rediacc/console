@@ -1173,8 +1173,8 @@
     },
     "industries": {
       "meta": {
-        "title": "Valdkonnad: avalik sektor, tervishoid ja finantsteenused | Rediacc",
-        "description": "Kuidas Rediacc sobib avaliku sektori asutustele, haiglatele ja kliinikutele ning pankadele ja finantsteenustele: see töötab sinu valitud masinatel ja iga rakendus on krüpteeritud oma võtmega.",
+        "title": "Valdkonnad: avalik sektor, tervishoid, finants | Rediacc",
+        "description": "Kuidas Rediacc sobib avalikule sektorile, haiglatele ja pankadele: see töötab sinu valitud masinatel ja iga rakendus on krüpteeritud oma võtmega.",
         "keywords": "avalik sektor, haiglad, kliinikud, pangad, finantsteenused, isemajutatud, andmesuveräänsus, katastrofitaaste"
       },
       "hero": {
@@ -1705,7 +1705,7 @@
           "note": "Rediacc rakendab neid piiranguid enda poolel, ükskõik mida agendile öeldi. Pilt näitab järjekorda: muudatus läheb esmalt koopiale ja tootmine ootab inimest."
         },
         "meta": {
-          "description": "Lase AI-agendil sinu serverites töötada ja jäta tootmist puudutav otsus endale. Agent proovib muudatusi koopial, tootmine ootab sinu heakskiitu ja teadaolevad saladused tulevad tagasi maskituna.",
+          "description": "Lase AI-agendil sinu serverites töötada, tootmisotsus jääb sulle: agent proovib koopial, ootab heakskiitu ja teadaolevad saladused jäävad maskituks.",
           "keywords": "AI-agentide kaitsepiirded, AI-agendid, agendi õigused, tootmise heakskiit, MCP, Claude Code, Cursor, infrastruktuuri automatiseerimine, omahosting",
           "title": "AI-agendid kaitsepiiretega sinu serverite jaoks | Rediacc"
         },
@@ -2022,9 +2022,9 @@
           "line": "Kaitse ärivaraandmeid oma serverites. Varukoopiad lahkuvad ainult šifreeritud andmetena ja võtmed jäävad sinu kätte."
         },
         "meta": {
-          "description": "Varunda ja taasta ärisüsteeme oma serverites. Hind ujuvlitsentsi, mitte kasutajakoha kohta. Varukoopiad lahkuvad ainult šifreeritud andmetena ja võtmed jäävad sinu kätte.",
+          "description": "Varunda ja taasta ärisüsteeme oma serverites. Hind ujuvlitsentsi, mitte kasutajakoha kohta. Varukoopiad lahkuvad šifreerituna ja võtmed jäävad sinu kätte.",
           "keywords": "CEO, infrastruktuuri kulud, omahosting, andmekaitse, tarnija lukustus, prognoositav hinnakujundus, äritegevuse järjepidevus, VKE",
-          "title": "Tegevjuhile: prognoositavad kulud, andmed sinu enda riistvaral | Rediacc"
+          "title": "Tegevjuhile: prognoositavad kulud, oma riistvara | Rediacc"
         },
         "problem": {
           "description": "Kõik algab väikese pilvearvega. Kasutajakohapõhine hind kasvab iga uue töötajaga, andmed asuvad kellegi teise andmekeskuses tema vormingus ja lahkumine võib tähendada tasu nende tagasisaamise eest.",
@@ -2200,9 +2200,9 @@
           "line": "Isemajutatud kaitse sinu enda masinatel, hind ujuvlitsentsi järgi (masinate arv, mitte inimeste). Taastamised, mida saab varumasinal läbi harjutada."
         },
         "meta": {
-          "description": "Isemajutatud varundus ja taaste sinu enda riistvaral: šifreeritud juurdekasvavad varukoopiad, taastamisharjutused varumasinal ja kopeerimiskäsk pakkujate vahetamiseks.",
+          "description": "Isemajutatud varundus ja taaste oma riistvaral: šifreeritud juurdekasvavad varukoopiad, taastamisharjutused varumasinal ja kopeerimiskäsk pakkuja vahetamiseks.",
           "keywords": "CTO, infrastruktuuri TCO, omahosting, katastroofitaaste, tarnija lukustus, btrfs hetktõmmised, vastavus, skaleeritavus",
-          "title": "Tehnikajuhile: omanda infrastruktuur, harjuta taastamist | Rediacc"
+          "title": "CTO-le: oma infrastruktuur, harjutatud taaste | Rediacc"
         },
         "problem": {
           "description": "Pilveeelarved ületatakse, kasutajakohapõhine litsentsimine kasvab meeskonnaga ja varukoopia, mida pole kunagi taastatud, on lootus, mitte plaan. Iga pikendamine võib muuta suletud ökosüsteemist lahkumise raskemaks.",
@@ -2415,9 +2415,9 @@
           "title": "Üks käsk kopeerib kogu rakenduse"
         },
         "meta": {
-          "description": "Kopeeri töötav rakendus ja selle andmebaas ühe käsuga (salvestatud käivituses umbes 12 s 2 GB hoidlal), mine tagasi varasema commiti juurde ja käita seda oma riistvaral.",
+          "description": "Kopeeri töötav rakendus ja selle andmebaas ühe käsuga (salvestatud käivituses umbes 12 s 2 GB hoidlal), mine tagasi commiti juurde ja käita oma riistvaral.",
           "keywords": "devops, infrastruktuuri automatiseerimine, CLI, btrfs hetktõmmised, omahosting, keskkonna kloonimine, kohene tagasipööramine, tootmise vastavus",
-          "title": "Rediacc DevOpsile: kopeeri tootmine, mine tagasi commiti juurde"
+          "title": "DevOpsile: kopeeri tootmine, tagasi commiti juurde | Rediacc"
         },
         "problem": {
           "description": "CI/CD juurutab kiiresti ja koodina infrastruktuur loob nõudmisel ressursse. Päris andmetega testkeskkond tähendab siiski sageli piletit ja ootamist, samal ajal kui jagatud vaheetapi server triivib tootmisest eemale.",
@@ -3027,7 +3027,7 @@
         "title": "Rediacci hinnad"
       },
       "meta": {
-        "description": "Alusta tasuta: ilma kontota või tasuta kontoga. Tingimustele vastajatele on Professional tasuta ning tasuliste pakettide eest esitatakse arve. Peidetud tasusid pole.",
+        "description": "Alusta tasuta: ilma kontota või tasuta kontoga. Tingimustele vastajatele on Professional tasuta, tasulised paketid arvega. Peidetud tasusid pole.",
         "keywords": "hinnad, infrastruktuuri automatiseerimine, CI/CD hinnad, DevOpsi paketid, ülesannete täitmine",
         "title": "Hinnakujundus | Tegeliku käituse jaoks"
       },
@@ -4138,8 +4138,8 @@
     "sectorPages": {
       "publicSector": {
         "meta": {
-          "title": "Avalikule sektorile: sinu enda masinad, ka võrguühenduseta | Rediacc",
-          "description": "Ministeeriumidele, ametitele ja omavalitsustele: konto server, portaal ja rakendused töötavad asutuse kontrollitavatel masinatel, paigaldatakse ja uuendatakse võrguühenduseta ning hoiavad andmeid salvestusel, mis serverist üle elab.",
+          "title": "Avalik sektor: oma masinad, ka võrguühenduseta | Rediacc",
+          "description": "Ministeeriumidele, ametitele ja omavalitsustele: rakendused oma masinatel, paigaldus ja uuendus võrguühenduseta, andmed salvestusel, mis serverist üle elab.",
           "keywords": "avalik sektor, valitsus, omavalitsus, ministeerium, isemajutatud, kohapealne, õhuvahega, võrguühenduseta paigaldus, andmesuveräänsus, NIS2"
         },
         "hero": {
@@ -4365,8 +4365,8 @@
       },
       "healthcare": {
         "meta": {
-          "title": "Haiglatele ja kliinikutele: iga süsteem oma võtme all, taastamised läbi harjutatud | Rediacc",
-          "description": "Rediacc haiglatele, kliinikute gruppidele ja tervishoiuvõrkudele: kliinilised rakendused Linuxi konteinerites sinu enda serverites, igaüks krüptitud oma võtmega, varukoopiad, mida osakonna server kustutada ei saa, ja taastamised, mida harjutatakse töötava süsteemi kõrval.",
+          "title": "Tervishoid: iga süsteem oma võtme all | Rediacc",
+          "description": "Haiglatele ja tervishoiuvõrkudele: kliinilised rakendused oma serverites, oma võtmega, varukoopiad, mida osakonna server ei saa kustutada, taastamisharjutused.",
           "keywords": "haigla, kliinik, tervishoiuvõrk, patsiendiandmed, HIPAA Security Rule, järjepidevuskava, GDPR terviseandmed, krüptitud varukoopiad, taastamisharjutus, isemajutatud"
         },
         "hero": {
@@ -4571,8 +4571,8 @@
       },
       "financialServices": {
         "meta": {
-          "title": "Pangad ja finantsteenused: testi taastamist, kuni tootmine teenindab | Rediacc",
-          "description": "Rediacc pankadele, makse- ja e-raha asutustele ning kindlustajatele: taastamistestid, mis taastavad varukoopia tootmise kõrvale, kuni see teenindab, vastupidavustestid töötaval koopial, rakendused sinu enda masinatel ja rangem sisselogimine.",
+          "title": "Finants: testi taastamist tootmise kõrval | Rediacc",
+          "description": "Pankadele, makse- ja e-raha asutustele ning kindlustajatele: taastamistestid tootmise kõrval, vastupidavustestid koopial ja rakendused sinu enda masinatel.",
           "keywords": "pank, makseasutus, e-raha, kindlustus, tegevuskindlus, DORA, vastupidavustestimine, taastamistestimine, isemajutatud, kohapealne"
         },
         "hero": {
@@ -4780,8 +4780,8 @@
     },
     "solutionsIndex": {
       "meta": {
-        "title": "Kõik lahendused | Rediacc",
-        "description": "Kõik Rediacci lahendused probleemi järgi: arenduskeskkonnad, lunavarast ellujäämine, kontrollitud varukoopiad, mitmepilv, krüpteerimise kontroll ja ennetav kaitse.",
+        "title": "Lahendused probleemi järgi: varundus, taaste, dev | Rediacc",
+        "description": "Rediacci lahendused probleemi järgi: arenduskeskkonnad, lunavarast ellujäämine, kontrollitud varukoopiad, mitmepilv, krüpteerimise kontroll, ennetav kaitse.",
         "keywords": "Rediacci lahendused, arenduskeskkonnad, lunavarast taastumine, kontrollitud varukoopiad, mitmepilv, krüpteerimine, ennetav kaitse"
       },
       "hero": {
@@ -5852,7 +5852,7 @@
         "meta": {
           "description": "Kontrolli iga töötavat konteinerit allkirjastatud turvateadete vastu, mis tahes ajakava järgi. Tee tootmisest fork turvaliseks testimiskoopiaks.",
           "keywords": "pidev turvatestimine, turvateate kontroll, automatiseeritud turve, haavatavuste tuvastamine",
-          "title": "Ajastatud turvateadete kontrollid: töötavad rakendused uute turvateadete vastu | Rediacc"
+          "title": "Ajastatud turvateadete kontroll rakendustele | Rediacc"
         },
         "problem": {
           "description": "Kord aastas tehtav turvatest kontrollib süsteeme ühel päeval. Leiud parandatakse. Siis ilmub järgmisel nädalal uus viga või muutub kuu pärast mõni seade ja miski ei kontrolli enam enne järgmist testi.",
@@ -6253,7 +6253,7 @@
         "meta": {
           "description": "Iga hoidla on krüpteeritud võtmega, mida hoitakse sinu konfiguratsioonis, mitte Rediacci serverites. Varukoopiad lahkuvad šifreeritult.",
           "keywords": "krüpteerimine, kliendi hoitavad võtmed, LUKS, varukoopiate krüpteerimine, võtmehoid",
-          "title": "Võti iga hoidla kohta - krüpteerimine sinu kontrolli all | Rediacc"
+          "title": "Võti iga hoidla kohta - krüpteerimine sinu käes | Rediacc"
         },
         "problem": {
           "description": "Kui võtmeid haldab tarnija, saab tarnija andmed avada ja tarnija poolel toimunud rikkumine võib need kätte saada. Kes kontrollib võtmeid, see kontrollib andmeid.",
@@ -6968,7 +6968,7 @@
         "meta": {
           "description": "Masinad ei saa oma varukoopiaid kustutada. Kustutamine ootab serveri jõustatud akna ja selle saab tagasi võtta. Hoidla näeb ainult šifreeritud andmeid.",
           "keywords": "viivitatud kustutamisega varukoopiad, lunavara kaitse, btrfs hetktõmmised, varukoopia kontroll, katastroofitaaste, copy-on-write",
-          "title": "Lunavara kindlad varukoopiad viivitatud kustutamisega | Rediacc"
+          "title": "Lunavarakindel varundus viivitatud kustutamisega | Rediacc"
         },
         "problem": {
           "description": "Lunavara läheb sageli esimesena varukoopiate kallale: 94% organisatsioonidest, keda möödunud aastal tabati, ütles, et ründajad püüdsid nende varukoopiaid kompromiteerida (Sophos 2024). Kui masin saab oma varukoopiaid kustutada, saab ka tema peal olev ründaja. Varukoopiad ei tohi sõltuda masinast, mida nad kaitsevad.",
@@ -7372,7 +7372,7 @@
         "meta": {
           "description": "Mitte ainult failid. Terved seadistused (serverid, konfiguratsioonid, andmebaasid) taastatud ja töötamas ühe käsuga.",
           "keywords": "kiirtaaste, täieliku keskkonna taastamine, btrfs kloon, katastroofitaaste, varunduse taastamine, ajahetke taastamine, tervisekontrollid, ühe käsuga taastamine",
-          "title": "Kogu seadistuse taaste - saa rakendus tagasi viimasest varukoopiast | Rediacc"
+          "title": "Kogu seadistuse taaste - rakendus varukoopiast | Rediacc"
         },
         "problem": {
           "description": "Failide ükshaaval taastamine võtab tunde ja terve seadistuse uuesti ehitamine päevi. Kui põhiserver kukub ära, ei piisa ainult failidest: konfiguratsioonid, andmebaas ja võrk peavad samuti tagasi tulema.",
@@ -8640,7 +8640,7 @@
         "meta": {
           "description": "Sea, kui kaua varukoopiaid hoida, kuni aastakoopiateni. Vaata eelvaates, mida järgmine puhastus kustutaks, enne kui see käivitub.",
           "keywords": "varukoopiate säilitamine, andmete säilitamine, hoidmisreeglid, säilituse eelvaade, varukoopiate puhastus, audit, aastakoopiad",
-          "title": "Varukoopiate säilitamine - hoia varukoopiaid oma reeglite järgi | Rediacc"
+          "title": "Varukoopiate säilitamine - sinu enda reeglid | Rediacc"
         },
         "problem": {
           "description": "Seadus ütleb, et mõnda andmestikku tuleb hoida aastaid. Selle eiramisel võivad järgneda trahvid, auditid või kohtuasjad. Kui säilitamist jälgitakse käsitsi tabelis, ei saa keegi audiitorile näidata, mida hoiti ja miks.",
@@ -8860,7 +8860,7 @@
         "meta": {
           "description": "Tee töötava keskkonna koopia. Rakenda uuendus koopiale. Vaata, mis läheb katki. Kustuta koopia, kui vaja. Päris servereid ei puututa kunagi.",
           "keywords": "turvaline uuenduste testimine, plaastrite testimine, pakettide ja imagede uuendused, toodangu koopia, copy-on-write, uuenduste kontroll",
-          "title": "Turvaline uuenduste testimine - proovi uuendusi koopial | Rediacc"
+          "title": "Turvaline uuenduste testimine - proovi koopial | Rediacc"
         },
         "problem": {
           "description": "Plaastrimine on kohustuslik ja iga uuendus võib midagi katki teha. Paljud tiimid ootavad vaikset nädalavahetust, plaastrivad töötavaid servereid ja loodavad parimat või testivad serverites, mis päris omadega ei kattu.",
@@ -12429,7 +12429,7 @@
   "aiPage": {
     "meta": {
       "title": "Tehisintellekt sinu serveritele, piirangutega | Rediacc",
-      "description": "Konsooli tehisintellekt hoiab teadaolevad saladused peidus, laseb inimesel kõik riskantse heaks kiita, töötab kaitsepiirete sees, kasutab sinu enda mudelit ja jälgib teadaolevalt ärakasutatavaid CVE-sid."
+      "description": "Konsooli AI peidab teadaolevad saladused, küsib riskantse jaoks inimese luba, töötab kaitsepiirete sees, kasutab sinu mudelit ja jälgib ärakasutatavaid CVE-sid."
     },
     "hero": {
       "title": "Tehisintellekt, mis haldab sinu servereid turvaliselt",

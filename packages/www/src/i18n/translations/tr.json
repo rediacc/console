@@ -1169,8 +1169,8 @@
     },
     "industries": {
       "meta": {
-        "title": "Sektörler: Kamu, Sağlık ve Finansal Hizmetler | Rediacc",
-        "description": "Rediacc kamu kurumlarına, hastanelere ve kliniklere, bankalara ve finansal hizmetlere nasıl uyar: sizin seçtiğiniz makinelerde çalışır ve her uygulama kendi anahtarıyla şifrelenir.",
+        "title": "Sektörler: Kamu, Sağlık, Finans | Rediacc",
+        "description": "Rediacc kamu kurumlarına, hastanelere ve bankalara nasıl uyar: seçtiğiniz makinelerde çalışır ve her uygulama kendi anahtarıyla şifrelenir.",
         "keywords": "kamu sektörü, hastaneler, klinikler, bankalar, finansal hizmetler, kendi sunucunuzda barındırma, veri egemenliği, felaket kurtarma"
       },
       "hero": {
@@ -1698,9 +1698,9 @@
           "note": "Rediacc bu sınırları, ajana ne söylenmiş olursa olsun, kendi tarafında uygular. Görsel sırayı gösterir: değişiklik önce bir kopyaya gider, canlı ortam ise bir kişiyi bekler."
         },
         "meta": {
-          "description": "Bir yapay zeka ajanının sunucularınızda çalışmasına izin verin, canlı ortam kararı sizde kalsın. Ajan değişiklikleri bir kopya üzerinde dener, canlı ortam onayınızı bekler ve bilinen sırlar maskelenmiş olarak döner.",
+          "description": "Yapay zeka ajanı sunucularınızda çalışsın, canlı ortam kararı sizde kalsın: değişiklikleri bir kopyada dener, onayınızı bekler, bilinen sırlar maskeli kalır.",
           "keywords": "yapay zeka ajanı güvenlik önlemleri, yapay zeka ajanları, ajan izinleri, canlı ortam onayı, MCP, Claude Code, Cursor, altyapı otomasyonu, kendi sunucunuzda barındırma",
-          "title": "Sunucularınız için güvenlik önlemleriyle yapay zeka ajanları | Rediacc"
+          "title": "Sunucularınız için korumalı yapay zeka ajanları | Rediacc"
         },
         "problem": {
           "description": "Bir ajan kabuğunuzu ya da bir API anahtarınızı eline aldığında, canlı ortam onaylanan her komuta açıktır. Yanlış bir komuta hızlıca verilen bir evet ya da fazla izin veren bir kural, çalışan uygulamaya ulaşır.",
@@ -2015,9 +2015,9 @@
           "line": "İş verilerini sahip olduğunuz sunucularda koruyun. Yedekler yalnızca şifreli veri olarak çıkar ve anahtarlar sizde kalır."
         },
         "meta": {
-          "description": "İş sistemlerini sahip olduğunuz sunucularda yedekleyin ve kurtarın. Kişi başına değil, yüzer lisans başına fiyatlanır. Yedekler yalnızca şifreli veri olarak çıkar ve anahtarlar sizde kalır.",
+          "description": "İş sistemlerini kendi sunucularınızda yedekleyin ve kurtarın. Kullanıcı başına değil, yüzer lisans başına fiyat. Yedekler şifreli çıkar, anahtarlar sizde kalır.",
           "keywords": "CEO, altyapı maliyetleri, kendi barındırma, veri koruma, satıcı bağımlılığı, öngörülebilir fiyatlandırma, iş sürekliliği, KOBİ",
-          "title": "CEO'lar İçin: Öngörülebilir Maliyetler, Verileriniz Kendi Donanımınızda | Rediacc"
+          "title": "CEO'lar İçin: Öngörülebilir Maliyet, Kendi Donanım | Rediacc"
         },
         "problem": {
           "description": "Her şey küçük bir bulut faturasıyla başlar. Kişi başı fiyatlandırma her işe alımla büyür, veriler başkasının veri merkezinde onların biçiminde durur ve ayrılmak, onları geri almak için ödeme yapmak anlamına gelebilir.",
@@ -2193,9 +2193,9 @@
           "line": "Kendi makinelerinizde, kendi sunucunuzda barındırılan koruma; fiyat yüzer lisansa göre (kişi değil, makine sayısı). Yedek bir makinede deneyebileceğiniz geri yüklemeler."
         },
         "meta": {
-          "description": "Sahip olduğunuz donanımda kendi sunucunuzda yedekleme ve kurtarma: şifreli artımlı yedekler, yedek bir makinede geri yükleme tatbikatları ve sağlayıcı değiştirmek için bir kopyalama komutu.",
+          "description": "Kendi donanımınızda yedekleme ve kurtarma: şifreli artımlı yedekler, yedek makinede geri yükleme tatbikatları ve sağlayıcı değiştirmek için kopyalama komutu.",
           "keywords": "CTO, altyapı TCO, kendi barındırma, felaket kurtarma, satıcı bağımlılığı, btrfs anlık görüntüler, uyumluluk, ölçeklenebilirlik",
-          "title": "CTO'lar İçin: Altyapı Sizin, Geri Yükleme Önceden Denenmiş | Rediacc"
+          "title": "CTO'lar İçin: Altyapı Sizin, Geri Yükleme Provalı | Rediacc"
         },
         "problem": {
           "description": "Bulut bütçeleri aşılır, kişi başı lisanslama ekiple birlikte büyür ve hiç geri yüklenmemiş bir yedek plan değil, umuttur. Her yenileme, kilitlenmiş bir ekosistemden çıkmayı biraz daha zorlaştırabilir.",
@@ -2408,9 +2408,9 @@
           "title": "Tek komut uygulamanın tamamını kopyalar"
         },
         "meta": {
-          "description": "Çalışan bir uygulamayı ve veritabanını tek komutla kopyalayın (kayıtlı bir çalıştırmada 2 GB'lık depoda yaklaşık 12 sn), önceki bir commit'e dönün ve sahip olduğunuz donanımda çalıştırın.",
+          "description": "Çalışan uygulamayı ve veritabanını tek komutla kopyalayın (kayıtlı çalıştırmada 2 GB'lık depoda yaklaşık 12 sn), commit'e dönün, kendi donanımınızda çalıştırın.",
           "keywords": "devops, altyapı otomasyonu, CLI, btrfs anlık görüntüler, kendi barındırma, ortam klonlama, anında geri alma, üretim eşdeğerliği",
-          "title": "DevOps için Rediacc: Canlı Ortamı Kopyalayın, Bir Commit'e Geri Dönün"
+          "title": "DevOps: Canlı Ortamı Kopyalayın, Commit'e Dönün | Rediacc"
         },
         "problem": {
           "description": "CI/CD hızlı dağıtır, kod olarak altyapı isteğe göre kaynak ayırır. Yine de gerçek veriyle bir test ortamı çoğu zaman talep açıp beklemek demektir; paylaşılan bir staging sunucusu ise canlı ortamdan uzaklaşır.",
@@ -3020,7 +3020,7 @@
         "title": "Rediacc fiyatlandırması"
       },
       "meta": {
-        "description": "Hesapsız ya da ücretsiz bir hesapla ücretsiz başlayın. Professional, koşulları karşılayanlar için ücretsizdir; ücretli planlar faturalandırılır. Gizli ücret yok.",
+        "description": "Hesapsız ya da ücretsiz bir hesapla ücretsiz başlayın. Professional, koşulları karşılayanlar için ücretsizdir; ücretli planlar faturalanır. Gizli ücret yok.",
         "keywords": "fiyatlandırma, altyapı otomasyonu, DevOps planları, görev yürütme",
         "title": "Fiyatlandırma | Gerçek İşletmeler İçin Tasarlanmış"
       },
@@ -4121,8 +4121,8 @@
     "sectorPages": {
       "publicSector": {
         "meta": {
-          "title": "Kamu sektörü için: kendi makineleriniz, çevrimdışı bile | Rediacc",
-          "description": "Bakanlıklar, kurumlar ve belediyeler için: hesap sunucusu, portal ve uygulamalar kurumun denetlediği makinelerde çalışır, kurulduktan sonra çevrimdışı kurulur ve yenilenir, verilerini bir sunucudan daha uzun yaşayan depolamada tutar.",
+          "title": "Kamu Sektörü: Kendi Makineleriniz, Çevrimdışı Bile | Rediacc",
+          "description": "Bakanlık, kurum ve belediyeler için: uygulamalar kontrol ettiğiniz makinelerde, çevrimdışı kurulum ve yenileme, veriler sunucudan uzun yaşayan depolamada.",
           "keywords": "kamu sektörü, devlet, belediye, bakanlık, kendi sunucunuzda barındırma, şirket içi, hava boşluklu, çevrimdışı kurulum, veri egemenliği, NIS2"
         },
         "hero": {
@@ -4344,8 +4344,8 @@
       },
       "healthcare": {
         "meta": {
-          "title": "Hastaneler ve Klinikler İçin: Her Sistem Kendi Anahtarıyla, Geri Yüklemeler Prova Edilmiş | Rediacc",
-          "description": "Hastaneler, klinik grupları ve sağlık ağları için Rediacc: kendi sunucularınızda Linux konteynerlerinde çalışan klinik uygulamalar, her biri kendi anahtarıyla şifreli, bir bölüm sunucusunun silemeyeceği yedekler ve canlı sistemin yanında prova edilen geri yüklemeler.",
+          "title": "Sağlık: Her Sistem Kendi Anahtarıyla | Rediacc",
+          "description": "Hastane ve sağlık ağları için: sunucularınızda klinik uygulamalar, her biri kendi anahtarıyla, bölüm sunucusunun silemeyeceği yedekler, geri yükleme provaları.",
           "keywords": "hastane, klinik, sağlık ağı, hasta kayıtları, HIPAA Security Rule, acil durum planı, GDPR sağlık verisi, şifreli yedekler, geri yükleme tatbikatı, kendi sunucunuzda barındırma"
         },
         "hero": {
@@ -4550,8 +4550,8 @@
       },
       "financialServices": {
         "meta": {
-          "title": "Bankalar ve finansal hizmetler: canlı ortam hizmet verirken kurtarmayı test edin | Rediacc",
-          "description": "Bankalar, ödeme ve e-para kuruluşları ve sigortacılar için Rediacc: canlı ortam hizmet verirken yanına bir yedeği geri yükleyen kurtarma testleri, çalışan bir kopyada dayanıklılık testleri, kendi makinelerinizde uygulamalar ve daha sıkı oturum açma.",
+          "title": "Finans: Kurtarmayı Canlı Ortamın Yanında Test Edin | Rediacc",
+          "description": "Bankalar, ödeme ve e-para kuruluşları ve sigortacılar için: canlı ortamın yanında kurtarma testi, kopyada dayanıklılık testi, kendi makinelerinizde uygulamalar.",
           "keywords": "banka, ödeme kuruluşu, e-para, sigorta, operasyonel dayanıklılık, DORA, dayanıklılık testi, kurtarma testi, kendi sunucunuzda barındırma, şirket içi kurulum"
         },
         "hero": {
@@ -4759,7 +4759,7 @@
     },
     "solutionsIndex": {
       "meta": {
-        "title": "Tüm Çözümler | Rediacc",
+        "title": "Soruna Göre Çözümler: Yedek, Kurtarma, Geliştirme | Rediacc",
         "description": "Soruna göre tüm Rediacc çözümleri: geliştirme ortamları, fidye yazılımından kurtulma, doğrulanmış yedekler, çoklu bulut, şifreleme denetimi ve önleyici savunma.",
         "keywords": "Rediacc çözümleri, geliştirme ortamları, fidye yazılımı kurtarma, doğrulanmış yedekler, çoklu bulut, şifreleme, önleyici savunma"
       },
@@ -4770,7 +4770,7 @@
     "getStarted": {
       "meta": {
         "title": "Rediacc ile Başlayın | Ücretsiz Hesap veya CLI",
-        "description": "İki ücretsiz başlangıç yolu: Dashboard, lisanslar, yedekleme depolaması, tarayıcı konsolu ve yapay zeka sohbeti için bir hesap oluşturun ya da hesap olmadan CLI'ı kurun."
+        "description": "İki ücretsiz başlangıç yolu: Dashboard, lisanslar, yedek depolama, tarayıcı konsolu ve yapay zeka sohbeti için hesap açın ya da hesapsız CLI'ı kurun."
       }
     },
     "serviceLevelAgreement": {
@@ -4936,9 +4936,9 @@
           "note": "Test kopyası, aslının bloklarını paylaşır. Kendi Docker daemon'u ve ağıyla çalışır, deponun saklanan sırları olmadan başlar ve yalnızca konteyner kayıt defterlerine ulaşır. Bir imajın veya biriminin içindeki kimlik bilgileri onunla birlikte kopyalanır."
         },
         "meta": {
-          "description": "Canlı ortamın, saklanan sır içermeyen ve yalnızca kayıt defterine ağ erişimi olan yalıtılmış bir kopyasını alın. Kopyaya saldırın, sonra silin; canlı ortamı riske atmayın.",
+          "description": "Canlı ortamın, saklı sır içermeyen ve ağ erişimi yalnızca kayıt defterine açık yalıtılmış bir kopyasını alın. Kopyaya saldırın, silin; canlı ortam risk almaz.",
           "keywords": "sızma testi, penetrasyon testi, güvenlik testi, zafiyet taraması, klon saldırı",
-          "title": "Kopya Üzerinde Sızma Testi - Canlı Ortamın Kopyasına Saldırın | Rediacc"
+          "title": "Canlı Ortamın Kopyasında Sızma Testi | Rediacc"
         },
         "problem": {
           "description": "Saldırı testlerini canlı sistemlerde denemek risklidir. Kötü bir yoklama bir hizmeti çökertebilir veya veriyi bozabilir. Bu yüzden birçok ekip testi atlar ya da canlı ortama pek benzemeyen eski bir kopyayı test eder. Bu arada gerçek açıklar aylarca açık kalabilir.",
@@ -5607,7 +5607,7 @@
         "meta": {
           "description": "Yedekleri birden fazla sitede tutun. Bir bulut çöktüğünde tek komutla başka birinde geri yükleyin.",
           "keywords": "bulut kesintisi koruması, çoklu bulut, bulutlar arası yedekleme, felaket kurtarma, bulut yedekliliği, btrfs çoğaltma",
-          "title": "Bulut Kesintisi Koruması - Başka Yerde Yeniden Ayakta | Rediacc"
+          "title": "Bulut Kesintisi - Başka Yerde Yeniden Ayakta | Rediacc"
         },
         "problem": {
           "description": "Bir bulut bölgesinin tamamı karardığında yalnızca orada barındırılan her şey onunla gider: site, satışlar, destek hattı. Kritik bulut kesintileri 2024'te %18 arttı ve %18,7 daha uzun sürdü; bunların %68'ine insan hatası yol açtı. Tek bir bulutla tek seçenek beklemektir.",
@@ -5827,7 +5827,7 @@
         "meta": {
           "description": "Çalışan her konteyneri, istediğiniz zamanlamayla imzalı güvenlik uyarılarına karşı kontrol edin. Test etmek için canlı ortamı fork'layıp güvenli bir kopya alın.",
           "keywords": "sürekli güvenlik testi, güvenlik uyarısı kontrolü, otomatik güvenlik, zafiyet tespiti",
-          "title": "Zamanlanmış Güvenlik Uyarısı Kontrolleri - Çalışan Uygulamalar Yeni Uyarılara Karşı | Rediacc"
+          "title": "Çalışan Uygulamalara Zamanlanmış Uyarı Kontrolü | Rediacc"
         },
         "problem": {
           "description": "Yılda bir kez yapılan güvenlik testi sistemleri tek bir günde kontrol eder. Bulgular düzeltilir. Sonra gelecek hafta yeni bir hata yayına çıkar ya da gelecek ay bir ayar değişir ve bir sonraki teste kadar hiçbir şey yeniden kontrol etmez.",
@@ -6947,7 +6947,7 @@
         "meta": {
           "description": "Makineler yedeklerini silemez. Silme işlemi sunucunun uyguladığı bir süre bekler ve geri alınabilir. Depo yalnızca şifreli metni görür.",
           "keywords": "gecikmeli silme yedekleri, fidye yazılımı koruması, btrfs anlık görüntüleri, yedek doğrulama, felaket kurtarma, yazarken kopyalama",
-          "title": "Gecikmeli Silmeli Fidye Yazılımına Dayanıklı Yedekler | Rediacc"
+          "title": "Fidye Yazılımına Dayanıklı Yedek, Gecikmeli Silme | Rediacc"
         },
         "problem": {
           "description": "Fidye yazılımı genellikle önce yedeklere yönelir: geçen yıl saldırıya uğrayan kuruluşların %94'ü saldırganların yedeklerini ele geçirmeye çalıştığını söyledi (Sophos 2024). Bir makine kendi yedeklerini silebiliyorsa, üzerindeki bir saldırgan da silebilir. Yedekler, korudukları makineye bağlı olmamalıdır.",
@@ -7355,7 +7355,7 @@
         "meta": {
           "description": "Yalnızca dosyalar değil. Tüm kurulumlar (sunucular, yapılandırmalar, veritabanları) tek komutla geri yüklenir ve çalışır.",
           "keywords": "anında kurtarma, tam ortam geri yükleme, btrfs klonu, felaket kurtarma, yedekleme geri yükleme, belirli zaman noktası kurtarma, sağlık kontrolleri, tek komutla kurtarma",
-          "title": "Tüm Kurulumu Geri Yükleme - Bir Uygulamayı Son Yedekten Geri Getirin | Rediacc"
+          "title": "Tam Geri Yükleme - Uygulamalar Yedekten Döner | Rediacc"
         },
         "problem": {
           "description": "Dosyaları tek tek geri yüklemek saatler, tüm kurulumu yeniden inşa etmek günler sürer. Ana sunucu çöktüğünde dosyalar tek başına yetmez: yapılandırmalar, veritabanı ve ağ da geri gelmelidir.",
@@ -7564,7 +7564,7 @@
         "meta": {
           "description": "CLI'yi çalıştırabilen herhangi bir işlem hattından üretimi fork'layın, kopya üzerinde gerçek veriyle test edin, sonra silin.",
           "keywords": "CI/CD entegrasyonu, GitLab CI, GitHub Actions, işlem hattı, üretim kopyası, test ortamı, işlem hattı otomasyonu",
-          "title": "CI İşlem Hatları - Her Çalıştırmada Üretimi Fork'layın | Rediacc"
+          "title": "CI - Her Çalıştırmada Canlı Ortamı Fork'layın | Rediacc"
         },
         "problem": {
           "description": "İşlem hattı için yazılan bir kurulum betiği zamanla büyür. Sonra yazarı başka işe geçer, betik bozulur ve kimse onu anlamaz. İşlem hattı yine de ona bağımlı kalır.",
@@ -8388,7 +8388,7 @@
         "meta": {
           "description": "Fidye yazılımı saldırdığında her dakika para kaybettirir. Rediacc hasar yayılmadan sizi tekrar çevrimiçi getirir.",
           "keywords": "hızlı kurtarma, fidye yazılımı kurtarma, felaket kurtarma, btrfs geri yükleme, hızlı kurtarma",
-          "title": "Saldırıdan Öncesine Geri Yükleme - Fidye Yazılımı Kurtarma | Rediacc"
+          "title": "Saldırıdan Önceye Geri Yükleme - Fidye Yazılımı | Rediacc"
         },
         "problem": {
           "description": "Fidye yazılımı sunucuları kilitler. Sonra yeniden inşa başlar: müşteriler içeri giremez, gelir durur ve bir saat süren saldırı haftalarca süren temizliğe dönüşür. Fidye yazılımı kurbanları ortalama 24 gün kesinti yaşadı (Coveware, 2022 2. çeyrek).",
@@ -8627,7 +8627,7 @@
         "meta": {
           "description": "Yedeklerin ne kadar saklanacağını yıllık kopyalara kadar belirleyin. Bir sonraki temizliğin neyi sileceğini çalışmadan önce önizleyin.",
           "keywords": "yedek saklama, veri saklama, saklama kuralları, saklama önizlemesi, yedek temizliği, denetim, yıllık kopyalar",
-          "title": "Yedek Saklama - Yedekleri Kendi Kurallarınıza Göre Saklayın | Rediacc"
+          "title": "Yedek Saklama - Kendi Kurallarınız | Rediacc"
         },
         "problem": {
           "description": "Yasa bazı verilerin yıllarca saklanmasını söyler. Bunu kaçırırsanız para cezaları, denetimler veya davalar gelebilir. Saklama elle bir elektronik tabloda izlendiğinde, denetçiye neyin neden saklandığını kimse gösteremez.",
@@ -8847,7 +8847,7 @@
         "meta": {
           "description": "Canlı kurulumu kopyalayın. Güncellemeyi kopyaya uygulayın. Neyin bozulduğunu görün. Gerekirse kopyayı silin. Gerçek sunuculara asla dokunulmaz.",
           "keywords": "güvenli güncelleme testi, yama testi, paket ve imaj güncellemeleri, üretim kopyası, yazarken kopyalama, güncelleme doğrulaması",
-          "title": "Güvenli Güncelleme Testi - Güncellemeleri Bir Kopyada Deneyin | Rediacc"
+          "title": "Güvenli Güncelleme Testi - Önce Kopyada Deneyin | Rediacc"
         },
         "problem": {
           "description": "Yama uygulamak zorunludur ve her güncelleme bir şeyleri bozabilir. Birçok ekip sakin bir hafta sonunu bekler, canlı sunucuları yamalar ve umar ya da gerçek olanlarla uyuşmayan sunucularda test eder.",
@@ -12420,7 +12420,7 @@
   "aiPage": {
     "meta": {
       "title": "Sunucularınız için sınırları olan AI | Rediacc",
-      "description": "Konsol AI'ı bilinen sırları gizli tutar, riskli her şey için bir kişinin onayını ister, koruma kuralları içinde çalışır, kendi modelinizle çalışır ve bilinen, istismar edilen CVE'leri izler."
+      "description": "Konsol AI'ı bilinen sırları gizler, riskli adımlar için kişi onayı ister, sınırlar içinde çalışır, kendi modelinizle koşar ve istismar edilen CVE'leri izler."
     },
     "hero": {
       "title": "Sunucularınızı güvenle yöneten AI",

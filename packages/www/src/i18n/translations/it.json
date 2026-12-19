@@ -1184,8 +1184,8 @@
     },
     "industries": {
       "meta": {
-        "title": "Settori: pubblica amministrazione, sanità e servizi finanziari | Rediacc",
-        "description": "Come Rediacc si adatta a enti pubblici, ospedali e cliniche, banche e servizi finanziari: gira sulle macchine che scegli tu e ogni applicazione è cifrata con una chiave propria.",
+        "title": "Settori: pubblica amministrazione, sanità, finanza | Rediacc",
+        "description": "Come Rediacc si adatta a enti pubblici, ospedali e banche: gira sulle macchine che scegli tu e ogni applicazione è cifrata con una chiave propria.",
         "keywords": "settore pubblico, ospedali, cliniche, banche, servizi finanziari, self-hosted, sovranità dei dati, disaster recovery"
       },
       "hero": {
@@ -1716,7 +1716,7 @@
           "note": "Rediacc applica questi limiti dal proprio lato, qualunque cosa sia stata detta all'agente. L'immagine mostra l'ordine: la modifica va prima su una copia e la produzione aspetta una persona."
         },
         "meta": {
-          "description": "Lascia lavorare un agente AI sui tuoi server e tieni per te la decisione sulla produzione. Prova le modifiche su una copia, la produzione aspetta la tua approvazione e i segreti noti tornano mascherati.",
+          "description": "Un agente AI lavora sui tuoi server, la produzione decidi tu: prova su una copia, attende la tua approvazione, i segreti noti restano mascherati.",
           "keywords": "protezioni per agenti AI, agenti AI, permessi degli agenti, approvazione della produzione, MCP, Claude Code, Cursor, automazione infrastruttura, self-hosted",
           "title": "Agenti AI, con protezioni per i tuoi server | Rediacc"
         },
@@ -2033,9 +2033,9 @@
           "line": "Proteggi i dati aziendali su server di tua proprietà. I backup escono solo come dati cifrati e le chiavi restano a te."
         },
         "meta": {
-          "description": "Esegui backup e ripristino dei sistemi aziendali su server di tua proprietà. Prezzo per licenza flottante, non per utente. I backup escono solo come dati cifrati e le chiavi restano a te.",
+          "description": "Backup e ripristino dei sistemi aziendali su server tuoi. Prezzo per licenza flottante, non per utente. I backup escono cifrati e le chiavi restano a te.",
           "keywords": "CEO, costi infrastruttura, self-hosted, protezione dati, vendor lock-in, prezzi prevedibili, continuità operativa, PMI",
-          "title": "Per i CEO: costi prevedibili, dati sul proprio hardware | Rediacc"
+          "title": "Per i CEO: costi prevedibili, hardware tuo | Rediacc"
         },
         "problem": {
           "description": "Si parte da una piccola fattura cloud. Il prezzo per utente cresce a ogni assunzione, i dati stanno nel data center di qualcun altro, nel suo formato, e andarsene può significare pagare per riaverli.",
@@ -2211,9 +2211,9 @@
           "line": "Protezione self-hosted sulle tue macchine, con prezzo per licenza flottante (un conteggio delle macchine, non delle persone). Ripristini che puoi provare su una macchina di riserva."
         },
         "meta": {
-          "description": "Backup e recovery self-hosted su hardware di tua proprietà: backup incrementali cifrati, prove di ripristino su una macchina di riserva e un comando di copia per cambiare provider.",
+          "description": "Backup e recovery self-hosted su hardware tuo: backup incrementali cifrati, prove di ripristino su macchina di riserva, comando di copia per cambiare provider.",
           "keywords": "CTO, TCO infrastruttura, self-hosted, disaster recovery, vendor lock-in, snapshot btrfs, compliance, scalabilità",
-          "title": "Per i CTO: possiedi l'infrastruttura, prova il ripristino | Rediacc"
+          "title": "Per i CTO: infrastruttura tua, ripristino provato | Rediacc"
         },
         "problem": {
           "description": "I budget cloud sforano, le licenze per utente crescono con il team e un backup mai ripristinato è una speranza, non un piano. A ogni rinnovo un ecosistema chiuso può diventare più difficile da lasciare.",
@@ -2430,9 +2430,9 @@
           "title": "Un comando copia l'intera app"
         },
         "meta": {
-          "description": "Copia un'app in esecuzione e il suo database con un solo comando (circa 12 s su un repository da 2 GB in un'esecuzione registrata), torna a un commit precedente ed eseguila su hardware di tua proprietà.",
+          "description": "Copia un'app in esecuzione e il suo database con un comando (circa 12 s su un repo da 2 GB in un'esecuzione registrata), torna a un commit, su hardware tuo.",
           "keywords": "devops, automazione infrastruttura, CLI, snapshot btrfs, self-hosted, clonazione ambiente, rollback istantaneo, parità con la produzione",
-          "title": "Rediacc per il DevOps: copia la produzione, torna a un commit"
+          "title": "DevOps: copia la produzione, torna a un commit | Rediacc"
         },
         "problem": {
           "description": "Il CI/CD distribuisce in fretta e l'infrastructure as code effettua il provisioning su richiesta. Eppure un ambiente di test con dati reali spesso significa ancora aprire un ticket e aspettare, mentre un server di staging condiviso si allontana dalla produzione.",
@@ -4155,8 +4155,8 @@
     "sectorPages": {
       "publicSector": {
         "meta": {
-          "title": "Per il settore pubblico: le tue macchine, anche offline | Rediacc",
-          "description": "Per ministeri, agenzie e comuni: il server di account, il portale e le applicazioni girano su macchine controllate dall'istituzione, si installano e si rinnovano offline e conservano i dati su uno storage che sopravvive a un server.",
+          "title": "Settore pubblico: le tue macchine, anche offline | Rediacc",
+          "description": "Per ministeri, agenzie e comuni: applicazioni su macchine che controlli, installazione e rinnovo offline, dati su uno storage che sopravvive a un server.",
           "keywords": "settore pubblico, pubblica amministrazione, comune, ministero, self-hosted, on-premises, air-gapped, installazione offline, sovranità dei dati, NIS2"
         },
         "hero": {
@@ -4390,8 +4390,8 @@
       },
       "healthcare": {
         "meta": {
-          "title": "Per ospedali e cliniche: ogni sistema con la sua chiave, ripristini provati | Rediacc",
-          "description": "Rediacc per ospedali, gruppi di cliniche e reti sanitarie: applicazioni cliniche in container Linux sui tuoi server, ciascuna cifrata con una chiave propria, backup che un server di reparto non può cancellare e ripristini provati accanto al sistema in produzione.",
+          "title": "Sanità: ogni sistema con la sua chiave | Rediacc",
+          "description": "Per ospedali e reti sanitarie: app cliniche sui tuoi server, ciascuna con la sua chiave, backup che un server di reparto non cancella, ripristini provati.",
           "keywords": "ospedale, clinica, rete sanitaria, cartelle cliniche, HIPAA Security Rule, piano di contingenza, GDPR dati sanitari, backup cifrati, prova di ripristino, self-hosted"
         },
         "hero": {
@@ -4596,8 +4596,8 @@
       },
       "financialServices": {
         "meta": {
-          "title": "Banche e servizi finanziari: prova il ripristino mentre la produzione serve | Rediacc",
-          "description": "Rediacc per banche, istituti di pagamento e di moneta elettronica e assicurazioni: prove di ripristino che riportano un backup accanto alla produzione mentre serve, test di resilienza su una copia funzionante, applicazioni sulle tue macchine e accesso più rigoroso.",
+          "title": "Finanza: testa il ripristino a produzione attiva | Rediacc",
+          "description": "Per banche, istituti di pagamento, moneta elettronica e assicurazioni: ripristino provato accanto alla produzione, resilienza su una copia, app su macchine tue.",
           "keywords": "banca, istituto di pagamento, moneta elettronica, assicurazioni, resilienza operativa, DORA, test di resilienza, prove di ripristino, self-hosted, on-premises"
         },
         "hero": {
@@ -4805,8 +4805,8 @@
     },
     "solutionsIndex": {
       "meta": {
-        "title": "Tutte le soluzioni | Rediacc",
-        "description": "Ogni soluzione Rediacc per problema: ambienti di sviluppo, resistenza al ransomware, backup verificati, multi-cloud, controllo della cifratura e difesa preventiva.",
+        "title": "Soluzioni per problema: backup, ripristino, dev | Rediacc",
+        "description": "Le soluzioni Rediacc per problema: ambienti di sviluppo, resistenza al ransomware, backup verificati, multi-cloud, cifratura sotto controllo, difesa preventiva.",
         "keywords": "soluzioni Rediacc, ambienti di sviluppo, recupero dal ransomware, backup verificati, multi-cloud, cifratura, difesa preventiva"
       },
       "hero": {
@@ -4816,7 +4816,7 @@
     "getStarted": {
       "meta": {
         "title": "Inizia con Rediacc | Account gratuito o CLI",
-        "description": "Due modi gratuiti per iniziare: crea un account per la Dashboard, le licenze, lo storage di backup, la console nel browser e la chat IA, oppure installa la CLI senza account."
+        "description": "Due modi gratuiti per iniziare: crea un account con Dashboard, licenze, storage di backup, console nel browser e chat IA, oppure installa la CLI senza account."
       }
     },
     "serviceLevelAgreement": {
@@ -4982,9 +4982,9 @@
           "note": "La copia di test condivide i blocchi dell'originale. Gira con un proprio daemon Docker e una propria rete, parte senza i secret salvati del repository e raggiunge solo i registry dei container. Le credenziali dentro un'immagine o un volume vengono copiate con essa."
         },
         "meta": {
-          "description": "Crea una copia isolata della produzione, senza secret salvati e con accesso di rete solo ai registry. Attacca la copia, poi eliminala, senza rischiare la produzione.",
+          "description": "Crea una copia isolata della produzione, senza secret salvati e con rete solo verso i registry. Attacca la copia, poi eliminala, senza rischiare la produzione.",
           "keywords": "pentesting, penetration test, test di sicurezza, scansione delle vulnerabilità, attacco su clone",
-          "title": "Pentest su una copia: attacca una copia della produzione | Rediacc"
+          "title": "Pentest su una copia della produzione | Rediacc"
         },
         "problem": {
           "description": "Provare gli attacchi sui sistemi in produzione è rischioso. Una sonda sbagliata può bloccare un servizio o corrompere i dati. Per questo molti team lo evitano, oppure testano una copia vecchia che somiglia poco alla produzione. Intanto falle vere possono restare aperte per mesi.",
@@ -5657,7 +5657,7 @@
         "meta": {
           "description": "Tieni i backup su più di un sito. Quando un cloud va in errore, ripristina su un altro con un comando.",
           "keywords": "protezione dai disservizi cloud, multi-cloud, backup tra cloud, disaster recovery, ridondanza cloud, replica btrfs",
-          "title": "Protezione dai disservizi cloud: di nuovo online altrove | Rediacc"
+          "title": "Disservizi cloud: di nuovo online altrove | Rediacc"
         },
         "problem": {
           "description": "Quando un'intera region cloud si spegne, con lei va tutto ciò che è ospitato solo lì: il sito, le vendite, l'assistenza. I disservizi cloud critici sono aumentati del 18% nel 2024 e sono durati il 18,7% in più, e l'errore umano ne ha causati il 68%. Con un solo cloud, l'unica opzione è aspettare.",
@@ -5879,9 +5879,9 @@
           "note": "Rediacc cura gli advisory dal database OSV e dall'elenco Known Exploited Vulnerabilities (KEV) della CISA. Ogni controllo confronta le versioni usate dai container in esecuzione con un advisory. Un riscontro apre una chat con una correzione proposta, e la correzione attende l'approvazione di una persona."
         },
         "meta": {
-          "description": "Controlla ogni container in esecuzione con advisory di sicurezza firmati, con qualsiasi pianificazione. Fai il fork della produzione per avere una copia sicura su cui testare.",
+          "description": "Controlla ogni container in esecuzione con advisory di sicurezza firmati, quando vuoi. Fai il fork della produzione per testare su una copia sicura.",
           "keywords": "test di sicurezza continuo, controllo advisory, sicurezza automatizzata, rilevamento delle vulnerabilità",
-          "title": "Controlli pianificati degli advisory - App in esecuzione contro i nuovi advisory | Rediacc"
+          "title": "Controlli advisory pianificati per app attive | Rediacc"
         },
         "problem": {
           "description": "Un test di sicurezza annuale controlla i sistemi in un solo giorno. Le falle trovate vengono corrette. Poi la settimana dopo esce un nuovo bug, o il mese dopo cambia un'impostazione, e nessuno controlla più fino al test successivo.",
@@ -6282,7 +6282,7 @@
         "meta": {
           "description": "Ogni repository è cifrato con una chiave conservata nella tua configurazione, non sui server di Rediacc. I backup partono già cifrati.",
           "keywords": "cifratura, chiavi gestite dal cliente, LUKS, cifratura dei backup, custodia delle chiavi",
-          "title": "Una chiave per repository - Una cifratura che controlli tu | Rediacc"
+          "title": "Una chiave per repository - Cifratura in mano tua | Rediacc"
         },
         "problem": {
           "description": "Se le chiavi le gestisce il fornitore, il fornitore può aprire i dati, e una violazione dal suo lato può raggiungerli. Chi controlla le chiavi controlla i dati.",
@@ -6999,9 +6999,9 @@
           "note": "Un backup carica solo le celle da 4 MiB cambiate, cifrate prima di partire, così lo storage vede solo dati cifrati. Le macchine possono creare backup ma non eliminarli. Un'eliminazione passa dal server dell'account, attende 7 giorni per impostazione predefinita e si può annullare."
         },
         "meta": {
-          "description": "Le macchine non possono eliminare i propri backup. Un'eliminazione attende una finestra imposta dal server e si può annullare. Lo storage vede solo dati cifrati.",
+          "description": "Le macchine non possono eliminare i loro backup. Un'eliminazione attende una finestra imposta dal server e si può annullare. Lo storage vede solo dati cifrati.",
           "keywords": "backup con eliminazione ritardata, protezione dal ransomware, snapshot btrfs, verifica dei backup, disaster recovery, copy-on-write",
-          "title": "Backup resistenti al ransomware con eliminazione ritardata | Rediacc"
+          "title": "Backup anti-ransomware con eliminazione ritardata | Rediacc"
         },
         "problem": {
           "description": "Il ransomware punta spesso prima ai backup: il 94% delle organizzazioni colpite nell'ultimo anno ha dichiarato che gli aggressori hanno tentato di comprometterne i backup (Sophos 2024). Se una macchina può eliminare i propri backup, può farlo anche un aggressore che la controlla. I backup non devono dipendere dalla macchina che proteggono.",
@@ -7414,7 +7414,7 @@
         "meta": {
           "description": "Non solo file. Intere configurazioni (server, config, database) ripristinate e in esecuzione con un solo comando.",
           "keywords": "ripristino istantaneo, restauro ambiente completo, clone btrfs, disaster recovery, ripristino backup, recupero point-in-time, health check, ripristino con un solo comando",
-          "title": "Ripristino dell'intera configurazione - Riporta un'app dall'ultimo backup | Rediacc"
+          "title": "Ripristino completo - App di nuovo dal backup | Rediacc"
         },
         "problem": {
           "description": "Ripristinare i file uno a uno richiede ore, e ricostruire un'intera configurazione richiede giorni. Quando il server principale muore, i soli file non bastano: devono tornare anche le config, il database e la rete.",
@@ -7623,7 +7623,7 @@
         "meta": {
           "description": "Fai il fork della produzione da qualsiasi pipeline in grado di eseguire la CLI, testa sulla copia con dati reali, poi eliminala.",
           "keywords": "integrazione CI/CD, GitLab CI, GitHub Actions, pipeline, copia della produzione, ambiente di test, automazione delle pipeline",
-          "title": "Pipeline CI - Fai il fork della produzione a ogni esecuzione | Rediacc"
+          "title": "CI - Fork della produzione a ogni esecuzione | Rediacc"
         },
         "problem": {
           "description": "Uno script di setup scritto per la pipeline cresce nel tempo. Poi il suo autore passa ad altro, si rompe e nessuno lo capisce. La pipeline continua a dipenderne.",
@@ -8455,7 +8455,7 @@
         "meta": {
           "description": "Quando il ransomware colpisce, ogni minuto costa denaro. Rediacc ti riporta online prima che il danno si diffonda.",
           "keywords": "ripristino rapido, recupero ransomware, disaster recovery, ripristino btrfs, recupero veloce",
-          "title": "Ripristino da prima dell'attacco - Recupero dal ransomware | Rediacc"
+          "title": "Ransomware: ripristina da prima dell'attacco | Rediacc"
         },
         "problem": {
           "description": "Il ransomware blocca i server. Poi arriva la ricostruzione: i clienti non riescono a entrare, il fatturato si ferma, e l'attacco durato un'ora diventa settimane di pulizia. Le vittime di ransomware hanno avuto in media 24 giorni di inattività (Coveware, secondo trimestre 2022).",
@@ -8694,7 +8694,7 @@
         "meta": {
           "description": "Imposta per quanto tempo conservare i backup, fino alle copie annuali. Guarda in anteprima cosa eliminerebbe la prossima pulizia prima che parta.",
           "keywords": "conservazione dei backup, conservazione dei dati, regole di conservazione, anteprima della conservazione, pulizia dei backup, audit, copie annuali",
-          "title": "Conservazione dei backup - Conserva i backup con le tue regole | Rediacc"
+          "title": "Conservazione dei backup - Le tue regole | Rediacc"
         },
         "problem": {
           "description": "La legge impone di conservare alcuni dati per anni. Se si sbaglia possono seguire sanzioni, audit o cause legali. Quando la conservazione si tiene a mano in un foglio di calcolo, nessuno sa mostrare all'auditor cosa è stato conservato e perché.",
@@ -8912,9 +8912,9 @@
           "note": "L'aggiornamento va su una copia che condivide i blocchi dell'originale e gira con un proprio daemon Docker e una propria rete. L'app in produzione cambia solo dopo che la copia supera il suo health check e una passkey approva il passaggio. La copia condivide il kernel dell'host, quindi gli aggiornamenti del kernel sono esclusi."
         },
         "meta": {
-          "description": "Copia la configurazione in produzione. Applica l'aggiornamento alla copia. Guarda cosa si rompe. Elimina la copia se serve. I server reali non vengono mai toccati.",
+          "description": "Copia la configurazione in produzione. Applica l'aggiornamento alla copia. Guarda cosa si rompe. Elimina la copia se serve. I server reali restano intatti.",
           "keywords": "test sicuro degli aggiornamenti, test delle patch, aggiornamenti di pacchetti e immagini, copia della produzione, copy-on-write, verifica degli aggiornamenti",
-          "title": "Test sicuro degli aggiornamenti - Prova gli aggiornamenti su una copia | Rediacc"
+          "title": "Prova gli aggiornamenti su una copia | Rediacc"
         },
         "problem": {
           "description": "Applicare le patch è obbligatorio, e ogni aggiornamento può rompere qualcosa. Molti team aspettano un weekend tranquillo, applicano le patch sui server in produzione e sperano, oppure testano su server che non corrispondono a quelli reali.",
@@ -9142,7 +9142,7 @@
         "meta": {
           "description": "Distribuisci ovunque. Migra in qualsiasi momento. Nessun contratto di lock-in. Nessun formato proprietario. I tuoi dati restano tuoi.",
           "keywords": "vendor lock-in, migrazione cloud, multi-cloud, portabilità, migrazione btrfs",
-          "title": "Spostarsi tra provider - Nessun formato proprietario | Rediacc"
+          "title": "Cambia provider - Nessun formato proprietario | Rediacc"
         },
         "problem": {
           "description": "Ti sei iscritto quando il prezzo era conveniente. Ora sei bloccato. Spostarsi richiederebbe mesi. I tuoi dati sono nel loro formato. I tuoi strumenti dipendono dalle loro API. Sanno che non puoi andartene. Così il prezzo sale.",
@@ -12480,7 +12480,7 @@
   "aiPage": {
     "meta": {
       "title": "AI per i tuoi server, con dei limiti | Rediacc",
-      "description": "L'AI della console tiene nascosti i segreti noti, chiede a una persona di approvare ogni azione rischiosa, lavora entro limiti di sicurezza, gira sul tuo modello e tiene d'occhio le CVE note e sfruttate."
+      "description": "L'AI della console nasconde i segreti noti, chiede l'ok umano per i passi rischiosi, lavora entro limiti, gira sul tuo modello e controlla le CVE sfruttate."
     },
     "hero": {
       "title": "Un'AI che gestisce i tuoi server, in sicurezza",

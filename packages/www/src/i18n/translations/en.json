@@ -4629,7 +4629,7 @@
         "label": "Whole-Setup Restore",
         "blurb": "Get the whole setup back from the latest backup",
         "meta": {
-          "title": "Whole-Setup Restore - Bring an App Back From the Latest Backup | Rediacc",
+          "title": "Whole-Setup Restore - Apps Back From Backup | Rediacc",
           "description": "Not just files. Whole setups (servers, configs, databases) restored and running from one command.",
           "keywords": "instant recovery, full environment restore, btrfs clone, disaster recovery, backup restore, point-in-time recovery, health checks, single-command recovery"
         },
@@ -6685,7 +6685,7 @@
         "label": "Scheduled Advisory Checks",
         "blurb": "Check every app against new advisories, not once a year",
         "meta": {
-          "title": "Scheduled Advisory Checks - Running Apps Against New Advisories | Rediacc",
+          "title": "Scheduled Advisory Checks for Running Apps | Rediacc",
           "description": "Check every running container against signed security advisories, on any schedule. Fork production for a safe copy to test against.",
           "keywords": "continuous security testing, advisory check, automated security, vulnerability detection"
         },
@@ -7977,7 +7977,7 @@
       "forDevops": {
         "meta": {
           "title": "Rediacc for DevOps: Copy Production, Go Back to a Commit",
-          "description": "Copy a running app and its database with one command (about 12 s on a 2 GB repository in a recorded run), go back to an earlier commit, and run it on hardware you own.",
+          "description": "Copy a running app and its database with one command (about 12 s on a 2 GB repository in a recorded run), go back to a commit, and run it on your hardware.",
           "keywords": "devops, infrastructure automation, CLI, btrfs snapshots, self-hosted, environment cloning, instant rollback, production parity"
         },
         "hero": {
@@ -8195,7 +8195,7 @@
       },
       "forCtos": {
         "meta": {
-          "title": "For CTOs: Own the Infrastructure, Rehearse the Restore | Rediacc",
+          "title": "For CTOs: Own Your Stack, Rehearse the Restore | Rediacc",
           "description": "Self-hosted backup and recovery on hardware you own: encrypted incremental backups, restore drills on a spare machine, and a copy command for moving providers.",
           "keywords": "CTO, infrastructure TCO, self-hosted, disaster recovery, vendor lock-in, btrfs snapshots, compliance, scalability"
         },
@@ -8395,8 +8395,8 @@
       },
       "forCeos": {
         "meta": {
-          "title": "For CEOs: Predictable Costs, Data on Your Own Hardware | Rediacc",
-          "description": "Back up and recover business systems on servers you own. Priced per floating license, not per seat. Backups leave only as encrypted data, and the keys stay with you.",
+          "title": "For CEOs: Predictable Costs, Your Own Hardware | Rediacc",
+          "description": "Back up and recover business systems on servers you own. Priced per floating license, not per seat. Backups leave encrypted and you keep the keys.",
           "keywords": "CEO, infrastructure costs, self-hosted, data protection, vendor lock-in, predictable pricing, business continuity, SMB"
         },
         "hero": {
@@ -8605,7 +8605,7 @@
       "forAiAgents": {
         "meta": {
           "title": "AI agents, with guardrails for your servers | Rediacc",
-          "description": "Let an AI agent work on your servers and keep the production decision. It tries changes on a copy, production waits for your approval, and known secrets come back masked.",
+          "description": "Let an AI agent work on your servers while you decide on production: it tries changes on a copy, waits for approval, and known secrets stay masked.",
           "keywords": "AI agent guardrails, AI agents, agent permissions, production approval, MCP, Claude Code, Cursor, infrastructure automation, self-hosted"
         },
         "hero": {
@@ -9455,8 +9455,8 @@
     },
     "industries": {
       "meta": {
-        "title": "Industries: Public Sector, Healthcare and Financial Services | Rediacc",
-        "description": "How Rediacc fits public bodies, hospitals and clinics, and banks and financial services: it runs on machines you choose, and each application is encrypted with its own key.",
+        "title": "Industries: Public Sector, Healthcare, Finance | Rediacc",
+        "description": "How Rediacc fits public bodies, hospitals and banks: it runs on machines you choose, and each application is encrypted with its own key.",
         "keywords": "public sector, hospitals, clinics, banks, financial services, self-hosted, data sovereignty, disaster recovery"
       },
       "hero": {
@@ -9494,8 +9494,8 @@
     "sectorPages": {
       "publicSector": {
         "meta": {
-          "title": "For the public sector: your own machines, even offline | Rediacc",
-          "description": "For ministries, agencies and municipalities: the account server, portal and applications run on machines the institution controls, install and renew offline once installed, and keep their data on storage that outlives a server.",
+          "title": "Public Sector: Your Own Machines, Even Offline | Rediacc",
+          "description": "For ministries, agencies and municipalities: apps on machines you control, offline install and renewal, and data on storage that outlives a server.",
           "keywords": "public sector, government, municipality, ministry, self-hosted, on-premise, air-gapped, offline install, data sovereignty, NIS2"
         },
         "hero": {
@@ -9721,8 +9721,8 @@
       },
       "healthcare": {
         "meta": {
-          "title": "For Hospitals and Clinics: Each System Under Its Own Key, Restores Rehearsed | Rediacc",
-          "description": "Rediacc for hospitals, clinic groups and health networks: clinical applications in Linux containers on your own servers, each encrypted with its own key, backups a department server cannot delete, and restores rehearsed beside the live system.",
+          "title": "Healthcare: Each System Under Its Own Key | Rediacc",
+          "description": "For hospitals and health networks: clinical apps on your servers, each under its own key, backups a department server cannot delete, rehearsed restores.",
           "keywords": "hospital, clinic, health network, patient records, HIPAA Security Rule, contingency plan, GDPR health data, encrypted backups, restore drill, self-hosted"
         },
         "hero": {
@@ -9927,8 +9927,8 @@
       },
       "financialServices": {
         "meta": {
-          "title": "Banks and financial services: test recovery while production serves | Rediacc",
-          "description": "Rediacc for banks, payment and e-money institutions and insurers: recovery tests that restore a backup beside production while it serves, resilience tests on a working copy, applications on your own machines, and tighter sign-in.",
+          "title": "Finance: Test Recovery Beside Production | Rediacc",
+          "description": "For banks, payment and e-money institutions and insurers: recovery tests beside production, resilience tests on a copy, and apps on your own machines.",
           "keywords": "bank, payment institution, e-money, insurance, operational resilience, DORA, resilience testing, recovery testing, self-hosted, on-premises"
         },
         "hero": {
@@ -10136,7 +10136,7 @@
     },
     "solutionsIndex": {
       "meta": {
-        "title": "All Solutions | Rediacc",
+        "title": "Solutions by Problem: Backups, Recovery, Dev | Rediacc",
         "description": "Every Rediacc solution by problem: dev environments, ransomware survival, verified backups, multi-cloud, encryption control and preemptive defense.",
         "keywords": "Rediacc solutions, dev environments, ransomware recovery, verified backups, multi-cloud, encryption, preemptive defense"
       },
@@ -12422,7 +12422,7 @@
   "aiPage": {
     "meta": {
       "title": "AI for your servers, with limits | Rediacc",
-      "description": "The console AI keeps known secrets hidden, asks a person to approve anything risky, works inside guards, runs on your own model and watches for known exploited CVEs."
+      "description": "The console AI hides known secrets, asks a person to approve risky steps, works inside guards, runs on your own model and watches for exploited CVEs."
     },
     "hero": {
       "title": "AI that runs your servers, safely",
