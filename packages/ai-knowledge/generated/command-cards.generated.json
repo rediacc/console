@@ -482,9 +482,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "a20a24e31dda668fa881cb9f0bb9b054d2c9b64a4213450606798abd47cb76cd"
+        "by": "ck-restamp",
+        "at": "2026-12-19",
+        "sourceHash": "6d1183c0a3a5b54fcf6ac6dfeef7c50ea4419dc910d7f95d1ecd70a8bf08b22d"
       },
       "sourcesHash": "9c828735b3e0973ab9677b086246487cd900ce2ad62ba4631f56cab7ce57e93c"
     },
@@ -509,9 +509,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "a20a24e31dda668fa881cb9f0bb9b054d2c9b64a4213450606798abd47cb76cd"
+        "by": "ck-restamp",
+        "at": "2026-12-19",
+        "sourceHash": "6d1183c0a3a5b54fcf6ac6dfeef7c50ea4419dc910d7f95d1ecd70a8bf08b22d"
       },
       "sourcesHash": "2c5308919d7753fb7aa080cab6794e59a59a44ef8826de5ec1dd4cdd3543623e"
     },
@@ -536,9 +536,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "a20a24e31dda668fa881cb9f0bb9b054d2c9b64a4213450606798abd47cb76cd"
+        "by": "ck-restamp",
+        "at": "2026-12-19",
+        "sourceHash": "6d1183c0a3a5b54fcf6ac6dfeef7c50ea4419dc910d7f95d1ecd70a8bf08b22d"
       },
       "sourcesHash": "45339203e9e530c6bacef1fcdbe97d6bf6f65a5aa22051ed7bd9596b92169b57"
     },
@@ -563,9 +563,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "a20a24e31dda668fa881cb9f0bb9b054d2c9b64a4213450606798abd47cb76cd"
+        "by": "ck-restamp",
+        "at": "2026-12-19",
+        "sourceHash": "6d1183c0a3a5b54fcf6ac6dfeef7c50ea4419dc910d7f95d1ecd70a8bf08b22d"
       },
       "sourcesHash": "e2316ebb029ca5d2fbc1e18d67934dd2d7d1587c523bf248be8fea1b1781e2c3"
     },
@@ -590,9 +590,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "a20a24e31dda668fa881cb9f0bb9b054d2c9b64a4213450606798abd47cb76cd"
+        "by": "ck-restamp",
+        "at": "2026-12-19",
+        "sourceHash": "6d1183c0a3a5b54fcf6ac6dfeef7c50ea4419dc910d7f95d1ecd70a8bf08b22d"
       },
       "sourcesHash": "3f817ae7a2795cb4de9ea25b4a9f31a551ca107c4118694cac2c78935664a368"
     },
@@ -617,9 +617,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "a20a24e31dda668fa881cb9f0bb9b054d2c9b64a4213450606798abd47cb76cd"
+        "by": "ck-restamp",
+        "at": "2026-12-19",
+        "sourceHash": "6d1183c0a3a5b54fcf6ac6dfeef7c50ea4419dc910d7f95d1ecd70a8bf08b22d"
       },
       "sourcesHash": "fdec0ebaf04a7d574ea484b3d2d4b1469421911467b705049f60a741b40ce3b2"
     },
@@ -4019,14 +4019,14 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-08",
-        "sourceHash": "d6ec6901bc6b324844571077ca29e6a42c21eb52ddad5295d34a68be3c82355c"
+        "by": "ck-restamp",
+        "at": "2026-12-19",
+        "sourceHash": "baaa77927a1927b891e4cf778aeaa33068d8e671b1e7dfd0e3ca871c775965e4"
       },
       "sourcesHash": "55fe5d81dfe7906361401a66e921a3239720f5eff3570aafafd5d7cfd184ad55"
     },
     "repo secret list": {
-      "purpose": "Lists the secret keys of a repository and their modes.",
+      "purpose": "Lists the secret keys of a repository with their modes and fork policies. JSON and YAML output also carry the time of each key's last recorded change.",
       "for": ["list secrets", "which secrets does the repo have"],
       "notFor": [],
       "questions": [
@@ -4037,7 +4037,7 @@
         "repo secret names"
       ],
       "heldOut": [4],
-      "aiDescription": "Lists the secret keys of a repository and their modes.",
+      "aiDescription": "Lists the secret keys of a repository with their modes and fork policies. JSON and YAML output also carry the time of each key's last recorded change.",
       "cliOnly": null,
       "sources": [
         {
@@ -4046,9 +4046,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-08",
-        "sourceHash": "d6ec6901bc6b324844571077ca29e6a42c21eb52ddad5295d34a68be3c82355c"
+        "by": "ck-restamp",
+        "at": "2026-12-19",
+        "sourceHash": "baaa77927a1927b891e4cf778aeaa33068d8e671b1e7dfd0e3ca871c775965e4"
       },
       "sourcesHash": "0d83a4d87310a42a5c947a43d012a7da0731362c9e06405f834fb6c004587600"
     },

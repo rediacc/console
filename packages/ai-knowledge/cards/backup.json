@@ -384,9 +384,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "a20a24e31dda668fa881cb9f0bb9b054d2c9b64a4213450606798abd47cb76cd"
+      "by": "ck-restamp",
+      "at": "2026-12-19",
+      "sourceHash": "6d1183c0a3a5b54fcf6ac6dfeef7c50ea4419dc910d7f95d1ecd70a8bf08b22d"
     }
   },
   "backup strategy list": {
@@ -410,9 +410,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "a20a24e31dda668fa881cb9f0bb9b054d2c9b64a4213450606798abd47cb76cd"
+      "by": "ck-restamp",
+      "at": "2026-12-19",
+      "sourceHash": "6d1183c0a3a5b54fcf6ac6dfeef7c50ea4419dc910d7f95d1ecd70a8bf08b22d"
     }
   },
   "backup strategy remove": {
@@ -436,9 +436,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "a20a24e31dda668fa881cb9f0bb9b054d2c9b64a4213450606798abd47cb76cd"
+      "by": "ck-restamp",
+      "at": "2026-12-19",
+      "sourceHash": "6d1183c0a3a5b54fcf6ac6dfeef7c50ea4419dc910d7f95d1ecd70a8bf08b22d"
     }
   },
   "backup strategy set": {
@@ -462,9 +462,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "a20a24e31dda668fa881cb9f0bb9b054d2c9b64a4213450606798abd47cb76cd"
+      "by": "ck-restamp",
+      "at": "2026-12-19",
+      "sourceHash": "6d1183c0a3a5b54fcf6ac6dfeef7c50ea4419dc910d7f95d1ecd70a8bf08b22d"
     }
   },
   "backup strategy show": {
@@ -488,9 +488,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "a20a24e31dda668fa881cb9f0bb9b054d2c9b64a4213450606798abd47cb76cd"
+      "by": "ck-restamp",
+      "at": "2026-12-19",
+      "sourceHash": "6d1183c0a3a5b54fcf6ac6dfeef7c50ea4419dc910d7f95d1ecd70a8bf08b22d"
     }
   },
   "backup strategy unbind": {
@@ -514,9 +514,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "a20a24e31dda668fa881cb9f0bb9b054d2c9b64a4213450606798abd47cb76cd"
+      "by": "ck-restamp",
+      "at": "2026-12-19",
+      "sourceHash": "6d1183c0a3a5b54fcf6ac6dfeef7c50ea4419dc910d7f95d1ecd70a8bf08b22d"
     }
   },
   "backup toc-key sync": {
