@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3702,
-    "sourceCommit": "eed7a99eb316aaea1d76a17e9b9a82ff7a1ce07d"
+    "keyCount": 3711,
+    "sourceCommit": "06b22996048a56d8160e3600ee8256a72e6b3895"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -1509,6 +1509,15 @@
     "commands.plan.redeem.ipLimit": "6e992c6d",
     "commands.plan.redeem.needsRelogin": "ad897428",
     "commands.plan.redeem.needsYes": "3347017f",
+    "commands.plan.redeem.refusal.emailRedeemed": "dd635050",
+    "commands.plan.redeem.refusal.emailUnverified": "197b1da9",
+    "commands.plan.redeem.refusal.exhausted": "51e6bdb4",
+    "commands.plan.redeem.refusal.ipUnknown": "c6e4d4a4",
+    "commands.plan.redeem.refusal.notFound": "d5fcaa21",
+    "commands.plan.redeem.refusal.notStarted": "06cf62dc",
+    "commands.plan.redeem.refusal.orgRedeemed": "7c391724",
+    "commands.plan.redeem.refusal.termsChanged": "f3cb896e",
+    "commands.plan.redeem.refusal.windowClosed": "18cb5e6e",
     "commands.plan.redeem.statusEnded": "9f5218ae",
     "commands.plan.redeem.statusPaused": "139d5a37",
     "commands.plan.redeem.success": "97771da5",
