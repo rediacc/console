@@ -4815,8 +4815,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 22,
-      "done": 1,
+      "open": 21,
+      "done": 2,
       "open_sigs": [
         "0b393b4d",
         "17d26f99",
@@ -4825,7 +4825,6 @@
         "319806d3",
         "355c747d",
         "35df1c1f",
-        "3dbfb842",
         "43621f8d",
         "485b0cbb",
         "4ff7c838",
@@ -4842,7 +4841,8 @@
         "f53062f5"
       ],
       "done_sigs": [
-        "1d8ab7e9"
+        "1d8ab7e9",
+        "3dbfb842"
       ]
     },
     "agent/plans/PLAN-release-credits-compliance.md": {

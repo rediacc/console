@@ -858,7 +858,7 @@ Promoted, from the plan files:
 <!-- queue:generated:begin -->
 1. agent/plans/PLAN-console-private.md -- P1, proposed, in progress (2 of 32 boxes ticked)
 2. agent/plans/PLAN-haiku-model-routing.md -- P1, executing, in progress (11 of 20 boxes ticked)
-3. agent/plans/PLAN-release-channel-consistency.md -- P1, approved, in progress (1 of 23 boxes ticked)
+3. agent/plans/PLAN-release-channel-consistency.md -- P1, approved, in progress (2 of 23 boxes ticked)
 4. agent/plans/PLAN-elite-to-onprem-rename.md -- P3, proposed, in progress (2 of 19 boxes ticked), dep-blocked
 5. agent/plans/PLAN-stripe-removal.md -- P3, active, in progress (1 of 3 boxes ticked)
 6. agent/plans/PLAN-tutorial-rerecord.md -- P3, proposed, in progress (1 of 7 boxes ticked), dep-blocked

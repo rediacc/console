@@ -149,9 +149,11 @@ Controls: each rule plants its violation into a temporary copy of the real file 
 - [ ] V2 [live] Docker tags: `docker buildx imagetools inspect` digests of `ghcr.io/rediacc/{renet,rdc,server}:latest` equal those of `:<newest edge version>`, and after the first stable promotion that carries G1, `ghcr.io/rediacc/server:stable` equals `:<stable version>`. Accept: the digests recorded in the tick.
   Depends on: G1.
   Needs: none
-- [ ] V3 [live] GitHub Latest: after the first edge release that carries G2, `gh api repos/rediacc/console/releases/latest --jq .tag_name` names the version `cli/edge/manifest.json` names, and the `production` tag still points at the stable version. Accept: both versions recorded in the tick. GitHub-only: CD -- the edge release cuts from origin/main, so the Latest flag reaches GitHub only once G2 is on main.
+- [x] V3 [live] GitHub Latest: after the first edge release that carries G2, `gh api repos/rediacc/console/releases/latest --jq .tag_name` names the version `cli/edge/manifest.json` names, and the `production` tag still points at the stable version. Accept: both versions recorded in the tick. GitHub-only: CD -- the edge release cuts from origin/main, so the Latest flag reaches GitHub only once G2 is on main.
   Needs: pushed-head
   Depends on: G2.
+    (corrected ASKED:2026-12-19T10:54Z) retired: the operator ruled the signed R2 release manifest the version source and GitHub Releases retired, so the GitHub Latest flag is no longer a channel signal; the release check reads `cli/edge/manifest.json` and `cli/stable/manifest.json` directly (`.ci/rediacc_ci/release/check_existing_release.py`, worklist #1ff907c2).
+    (ticked) 2026-12-19T13:20:36Z by d778be9d: retired by operator ruling ASKED:2026-12-19T10:54Z: the signed R2 release manifest is the version source and GitHub Releases are retired, so the GitHub Latest flag this box reads is no longer a channel signal; correction line at agent/plans/PLAN-release-channel-consistency.md:155
 - [x] LP-bench [live] Deploy the branch to bench eu (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) once E3 holds, and record the account smoke on that tree. Accept: `live_proof record` VERIFIED.
   Accept: live-proof bench account-smoke
     (ticked) 2026-12-09T17:12:23Z by d778be9d: tick-proven: live-proof lp-946e5ba3b29e bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d

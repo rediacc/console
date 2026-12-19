@@ -654,7 +654,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-rediaccfile-unprivileged.md` | executing | 275 | 2 | 21 | 45956 |
 | `agent/plans/PLAN-reggate-debt-collection.md` | proposed | 92 | 2 | 9 | 19050 |
 | `agent/plans/PLAN-reggate-effort-cap.md` | compacted | 37 | 0 | 0 | 2804 |
-| `agent/plans/PLAN-release-channel-consistency.md` | approved | 170 | 22 | 1 | 33427 |
+| `agent/plans/PLAN-release-channel-consistency.md` | approved | 172 | 21 | 2 | 34122 |
 | `agent/plans/PLAN-release-credits-compliance.md` | proposed | 69 | 2 | 8 | 20233 |
 | `agent/plans/PLAN-release-notes.md` | approved | 137 | 3 | 10 | 30615 |
 | `agent/plans/PLAN-release-path-protection-2027.md` | approved | 58 | 4 | 0 | 4609 |
