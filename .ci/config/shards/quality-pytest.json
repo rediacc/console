@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-19T09:30:49.973Z",
+  "generatedAt": "2026-12-19T10:00:50.743Z",
   "legs": [
     {
       "index": 1,
@@ -108,6 +108,7 @@
         "pytest:.ci/rediacc_ci/tests/test_ops_health_deploy.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_k8s_conformance.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_live_proof.py",
+        "pytest:.ci/rediacc_ci/tests/test_ops_publish_vulndb.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_read_cap_seed.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_rebind_code.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_remote_load_sampler.py",
