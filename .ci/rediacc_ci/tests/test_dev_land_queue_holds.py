@@ -180,18 +180,29 @@ def test_held_leases_spend_no_floor(world):
     assert "floor-held:" in (world["common"] / "floor.log").read_text(encoding="utf-8")
 
 
-def test_a_reader_that_raises_holds_nothing_and_the_floor_runs(world, monkeypatch):
-    """Reviews df535486.1 and .2: an unreadable marker or a git run that fails to start never aborts the floor."""
+@pytest.mark.parametrize(
+    "error",
+    [
+        PermissionError("marker unreadable"),
+        ValueError("marker unparsable"),
+        RuntimeError("record unreadable"),
+        subprocess.SubprocessError("git did not start"),
+    ],
+)
+def test_a_reader_that_raises_holds_nothing_and_the_floor_runs(world, monkeypatch, error):
+    """Reviews df535486.1 and .2: an unreadable marker or a git run that fails to start never aborts the floor, and the drainer log names the reader (reviews 0ecdea4e.3 and .4)."""
     _commit(world["tree"], "src/app.txt", "one\nLEASE\nthree\n", "lease edit")
     world["record"]("l-1")
 
     def broken(_common, _entry, **_kw):
-        raise PermissionError("marker unreadable")
+        raise error
 
     monkeypatch.setattr(lq, "area_holds", broken)
     monkeypatch.setattr(lq, "trial_pick_holds", broken)
     entry = {"ids": ["l-1"], "root": str(world["root"])}
     assert lq.pre_floor_holds(world["common"], entry) == {}
+    logged = (world["common"] / lq.LOG_DIR / lq.DRAINER_LOG).read_text(encoding="utf-8")
+    assert "pre-floor broken held nothing: %s" % type(error).__name__ in logged, logged
     ran = []
 
     def run_floor(tree, base=None):

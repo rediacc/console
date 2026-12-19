@@ -1649,7 +1649,7 @@ def trial_pick_holds(common, entry, table=None):
 
 def pre_floor_holds(common, entry):
     """Every hold read before the floor (`floor_reds`' default `read_holds`): a dependency outside the entry (`dependency_holds`), then a confirmed open area (`area_holds`), then a trial pick that cannot apply (`trial_pick_holds`), the first reason found per lease kept.
-    Each lease held here spends no floor, no base and no batch slot. A reader that raises (a marker that cannot be read or parsed, a git run that fails to start) holds nothing and is named on the drainer log, so the floor and the batch judge the lease as before (reviews df535486.1 and df535486.2)."""
+    Each lease held here spends no floor, no base and no batch slot. An area or trial reader that raises (a marker that cannot be read or parsed, a git run that fails to start) holds nothing and is named on the drainer log, so the floor and the batch judge the lease as before (reviews df535486.1 and df535486.2); the batch still applies its own red limit and its picks still stop on a conflict, so failing open here only spends a floor. `dependency_holds` keeps its own reading, as before QS4."""
     held = dict(dependency_holds(common, entry))
     for read in (area_holds, trial_pick_holds):
         rest = dict(entry, ids=[i for i in entry["ids"] if i not in held])
