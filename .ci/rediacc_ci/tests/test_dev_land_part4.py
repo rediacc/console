@@ -313,7 +313,9 @@ def test_land_all_selects_the_narrow_set_from_the_lease_paths_alone(repo, tmp_pa
         assert argv[argv.index("--paths") + 1 :] == ["code.txt"], argv
 
 
-def test_control_landing_narrow_without_paths_keeps_the_receipt_selection(tmp_path):
+def test_landing_narrow_with_no_gate_filter_returns_the_command_with_or_without_the_lease_paths(
+    tmp_path,
+):
     assert run.landing_narrow(tmp_path, "touch x #", None, print) == "touch x #"
     assert (
         run.landing_narrow(tmp_path, "npm run ci -- --narrow", None, print, ["a b.txt", "c.py"])
@@ -326,3 +328,13 @@ def test_json_command_keeps_json_ahead_of_paths_already_in_the_command():
         "n --narrow --touched --json --paths a.py b.py"
     )
     assert run.json_command("n --narrow") == "n --narrow --json"
+
+
+def test_a_failed_selection_still_runs_over_the_lease_paths(tmp_path):
+    """Review bc63d27b.1: a selection that names no set returned the bare narrow, which reads every commit since the last receipt."""
+    lines: list[str] = []
+    got = run.landing_narrow(
+        tmp_path, "false", run.GateCommands("s", "o", receipts=""), lines.append, ["a.py"]
+    )
+    assert got == "false --touched --paths a.py"
+    assert any("named no set" in line for line in lines), lines

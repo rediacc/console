@@ -1661,21 +1661,22 @@ def json_command(narrow, paths=None):
 
 
 def landing_narrow(live, narrow, gates, emit, paths=None):
-    """The narrow command a single-lease landing runs: `narrow`'s own set (`<narrow> --print --json`, its `ids`) less the network and clock gates a landing never runs (`Gates.landing`, the filter the batch's `Gates.selects` applies), as `<gates.only> --only <ids>`; None when nothing is left, which the caller reads as nothing to run. `gates` None returns `narrow` unchanged (a test's stand-in). A set that cannot be read is named and `narrow` runs whole, so a selection failure runs more gates, never fewer."""
+    """The narrow command a single-lease landing runs: `narrow`'s own set (`<narrow> --print --json`, or `<narrow> --touched --print --json --paths <lease files>` when `paths` names the lease's files; its `ids`) less the network and clock gates a landing never runs (`Gates.landing`, the filter the batch's `Gates.selects` applies), as `<gates.only> --only <ids>`; None when nothing is left, which the caller reads as nothing to run. `gates` None returns `narrow` unchanged (a test's stand-in). A set that cannot be read is named and `narrow` runs whole, so a selection failure runs more gates, never fewer."""
     # `paths`: the lease's own changed paths (`_lease_paths`). Without them `--narrow` reads every commit since the last ci:quick receipt plus that receipt's fails (scripts/ci-runner/run.ts), so landing a two-file lease on 2026-12-19 selected 374 gates and ran them over the base and again after the picks; `--touched --paths` selects from the lease alone, as the queue's batches already do (PLAN-land-queue-speed.md LS9). `--paths` is variadic, so it stays last.
-    tail = " --paths " + " ".join(shlex.quote(p) for p in paths) if paths else ""
+    scope = " --paths " + " ".join(shlex.quote(p) for p in paths) if paths else ""
     head = narrow + (" --touched" if paths else "")
     if gates is None:
-        return head + tail
-    done = _bash(live, head + " --print --json" + tail, timeout=SELECT_TIMEOUT)
+        return head + scope
+    done = _bash(live, head + " --print --json" + scope, timeout=SELECT_TIMEOUT)
     ids = _select_ids(done.stdout) if done.returncode == 0 else None
     if ids is None:
-        tail = (done.stderr or done.stdout).strip()[-TAIL:]
+        excerpt = (done.stderr or done.stdout).strip()[-TAIL:]
         emit(
             "note: `%s --print --json` exited %d and named no set, so the narrow run is not cut to the landing gates: %s"
-            % (narrow, done.returncode, tail)
+            % (head, done.returncode, excerpt)
         )
-        return narrow
+        # Still over the lease's own paths (review bc63d27b.1): the bare narrow would fall back to every commit since the last receipt.
+        return head + scope
     kept = Gates(live, gates, emit).landing(ids)
     dropped = [gate for gate in ids if gate not in kept]
     emit(
