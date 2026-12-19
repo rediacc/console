@@ -37,8 +37,7 @@
  * use: a reseed that drains two findings and absorbs one satisfies "the total did not
  * grow" while violating "the set only loses members".
  *
- * The AWS half is meant to contribute no baseline entry. There are no AWS-id fixtures
- * in the tree (the selftest assembles its synthetic ids at run time and never writes them to a tracked file), so any AKIA/ASIA/AIDA/AROA id is an addition and reds on sight -- which is the
+ * The AWS half contributes one baseline entry: AWS's documented example key in the ai-lab secret-hiding probe, pinned to its value. The selftest assembles its synthetic ids at run time and never writes them to a tracked file, so any other AKIA/ASIA/AIDA/AROA id is an addition and reds on sight -- which is the
  * class the operator actually asked about. An AWS finding is therefore keyed on the VALUE,
  * not the file: `<path>:AWS_KEY_ID:sha256=<12 hex>`, one id per distinct key id. The one
  * operator-ruled exception (a deactivated key id in an append-only store) is pinned to
@@ -238,7 +237,18 @@ export function awsKeyIdFindings(path: string, text: string): string[] {
   });
 }
 
-/** Ids are `<path>:<shape>` (an AWS id adds `:sha256=<hex>`), the form the shared guard expects. */
+/**
+ * One finding per DISTINCT token value in `text`, keyed `<path>:TOKEN:sha256=<hex>`, pinned the same way as an AWS id (review finding 57d37c18.1): a file-wide `<path>:TOKEN` entry exempted every token the file would ever gain, so a real token added beside a fixture went unseen.
+ */
+export function tokenFindings(path: string, text: string): string[] {
+  const values = new Set(Array.from(text.matchAll(new RegExp(TOKEN_RE.source, 'g')), (m) => m[0]));
+  return [...values].map((v) => {
+    const digest = createHash('sha256').update(v).digest('hex').slice(0, AWS_DIGEST_HEX);
+    return `${path}:TOKEN:sha256=${digest}`;
+  });
+}
+
+/** Ids are `<path>:<shape>` (an AWS id or a token adds `:sha256=<hex>`), the form the shared guard expects. */
 export function scan(root: string): string[] {
   const ids = new Set<string>();
   for (const f of candidates(root)) {
@@ -250,7 +260,7 @@ export function scan(root: string): string[] {
     }
     for (const id of awsKeyIdFindings(f, text)) ids.add(id);
     if (hasPemBody(text)) ids.add(`${f}:PEM_BODY`);
-    if (TOKEN_RE.test(text)) ids.add(`${f}:TOKEN`);
+    for (const id of tokenFindings(f, text)) ids.add(id);
   }
   return [...ids].sort((a, b) => Number(a > b) - Number(a < b));
 }
@@ -272,7 +282,7 @@ export const BASELINE_NOTE: readonly string[] = [
   'One AWS entry is a fixture: the documented AWS example key in the ai-lab secret-hiding probe, pinned by sha256 so it cannot exempt another id. Any other new AWS_KEY_ID means a real key id reached a PUBLIC remote, so rotate it and do not baseline it.',
   'Two other AWS entries were baselined once, pinned by sha256, both dead keys, while their ids sat in the deleted agent/worklist/ace763dd.jsonl; they left the baseline with that file.',
   '73cb9b0ee6db was the deactivated rediacc-ses-asia key id (operator ruling ASKED:2026-11-24T17:3xZ). b28ffa442441 was the rediacc-ses-eu key minted 2026-09-02, deactivated 2026-11-10T13:52Z and deleted at AWS 2026-11-10T13:54Z (operator ruling ASKED:2026-11-24T19:47Z). Either id reappearing in a tracked file is a finding again.',
-  'A TOKEN entry is only a visibly synthetic fixture.',
+  'A TOKEN entry is only a visibly synthetic fixture, pinned by sha256 to its one value like an AWS id, so it cannot exempt another token in the same file.',
 ];
 
 /** Why a note fails its shape, or '' when every line is a whole sentence group under the floor. Pure. */
@@ -398,6 +408,25 @@ function selftest(): number {
   check(
     'the write path REFUSES a growing set',
     selftestVerdict({ additions: ['c.md:AWS_KEY_ID'] })?.kind === 'would-grow'
+  );
+  // A TOKEN ENTRY IS PINNED TO ONE VALUE (57d37c18.1): a second token in the same file is a new finding.
+  const tokA = 'sk' + '-' + 'E'.repeat(36);
+  const tokB = 'sk' + '-' + 'F'.repeat(36);
+  const t1 = tokenFindings('p.ts', `a ${tokA} b`);
+  const t2 = tokenFindings('p.ts', `a ${tokA} b ${tokB}`);
+  check(
+    'a TOKEN finding carries a 12-hex value digest, never the token',
+    t1.length === 1 && /^p\.ts:TOKEN:sha256=[0-9a-f]{12}$/.test(t1[0]),
+    t1.join()
+  );
+  check(
+    'a second token in a baselined file is an addition',
+    baselineAdditions(t1, t2).length === 1 && !baselineAdditions(t1, t2).includes(t1[0])
+  );
+  // CONTROL: the same token repeated stays one finding, so a pinned fixture does not red by repetition.
+  check(
+    'CONTROL: a repeated token is one finding',
+    tokenFindings('p.ts', `${tokA} ${tokA}`).length === 1
   );
   // AN AWS ENTRY IS PINNED TO ONE VALUE. A file-wide `<path>:AWS_KEY_ID` entry exempted every id the file would ever hold.
   const otherAwsId = 'AKIA' + 'Q7PL2MZX9RB4TN6C';
