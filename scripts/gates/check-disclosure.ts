@@ -391,8 +391,7 @@ function controls(cfg: Config): ControlCase[] {
       countAdditions({ a: 1 }, { a: 2 }).length === 1 &&
       countAdditions({ a: 2 }, { a: 1 }).length === 0,
   });
-  for (const c of sharedSelftestCases())
-    out.push({ name: c.name, ok: c.ok, detail: c.detail ?? '' });
+  out.push(...sharedSelftestCases());
   return out;
 }
 

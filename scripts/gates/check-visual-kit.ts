@@ -501,8 +501,7 @@ function controls(): ControlCase[] {
     ok: [...ids.keys()].join() === 'a.tsx:radius:rx=4,a.tsx:radius:rx=4#2',
     detail: JSON.stringify([...ids.keys()]),
   });
-  for (const c of sharedSelftestCases())
-    out.push({ name: c.name, ok: c.ok, detail: c.detail ?? '' });
+  out.push(...sharedSelftestCases());
   return out;
 }
 

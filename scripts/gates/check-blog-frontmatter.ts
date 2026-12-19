@@ -180,8 +180,7 @@ function controls(parse: Parse): ControlCase[] {
     ok: r.findings.length === 0 && r.warnings.length === 1,
     detail: JSON.stringify(r),
   });
-  for (const c of sharedSelftestCases())
-    out.push({ name: c.name, ok: c.ok, detail: c.detail ?? '' });
+  out.push(...sharedSelftestCases());
   return out;
 }
 
