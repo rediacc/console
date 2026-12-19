@@ -583,12 +583,37 @@ def test_a_lease_waiting_on_a_dependency_is_queued_again_once_it_lands(common, c
     assert lq._requeue_released(common, n1 + 1) == [], "one requeue per release"
 
 
-def test_a_lease_whose_dependency_was_collected_counts_it_as_landed(common, checkout):
+def test_a_lease_whose_dependency_the_queue_saw_and_gc_collected_counts_it_as_landed(
+    common, checkout
+):
     _record(common, "b-1")
     _marker(common, {})
+    _enqueue(common, ["gone-1"], checkout)
     n1 = _enqueue(common, ["b-1"], checkout)
     _defer_on(common, n1, "b-1", "gone-1")
     assert len(lq._requeue_released(common, n1)) == 1
+
+
+def test_control_a_dependency_the_queue_never_saw_releases_nothing(common, checkout):
+    """A mistyped `Depends-On-Lease` id has no record either, yet it never landed (review 6146c067.3)."""
+    _record(common, "b-1")
+    _marker(common, {})
+    n1 = _enqueue(common, ["b-1"], checkout)
+    _defer_on(common, n1, "b-1", "typo-1")
+    assert lq._requeue_released(common, n1) == []
+
+
+def test_an_unreadable_trailer_read_falls_back_to_the_deferral_text(common, checkout, monkeypatch):
+    """Review 6146c067.1: the fallback to the deferral text is what releases the lease when the trailers cannot be read."""
+    _record(common, "a-1", "b-1")
+    _marker(common, {})
+    monkeypatch.setattr(lq, "_lease_dependencies", lambda _common, _id: set())
+    n1 = _enqueue(common, ["b-1"], checkout)
+    _defer_on(common, n1, "b-1", "a-1")
+    _landed(common, n1 + 1, "a-1")
+    made = lq._requeue_released(common, n1 + 1)
+    assert len(made) == 1
+    assert "landed (a-1)" in lq.fold(common)[made[0]]["requeued"]
 
 
 def test_control_a_lease_with_another_unlanded_dependency_stays_deferred(

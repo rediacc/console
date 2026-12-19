@@ -538,3 +538,57 @@ def test_floor_reds_reuses_a_holding_receipt_and_runs_the_other_floor(common, tm
     assert [
         (e["event"], e["id"], e["n"]) for e in events if e["event"] == lq.FLOOR_REUSED_EVENT
     ] == [(lq.FLOOR_REUSED_EVENT, "a-1", 7)]
+
+
+def test_control_a_combined_group_tree_runs_its_floor_even_with_holding_receipts(
+    common, tmp_path, monkeypatch
+):
+    """Review 1dfa7167.3: a receipt names one lease's tree; a dependency group's combined tree has none, so its floor always runs."""
+    _lease_record(common, tmp_path, "a-1")
+    _lease_record(common, tmp_path, "b-1")
+    links = {
+        "a-1": lq.land_delta.Link("a-1", ("b-1",), ""),
+        "b-1": lq.land_delta.Link("b-1", ("a-1",), ""),
+    }
+    monkeypatch.setattr(lq, "lease_group_inputs", lambda _c, _ids: ({}, links))
+    ran = []
+
+    class Combined:
+        def __init__(self, _common, members):
+            self.members = members
+
+        def __enter__(self):
+            return tmp_path / "combined", "0" * 40
+
+        def __exit__(self, *_exc):
+            return False
+
+    def floor(tree, base=None):
+        ran.append((tree.name, base))
+        return 0, "ok"
+
+    reds = lq.floor_reds(
+        common,
+        8,
+        {"ids": ["a-1", "b-1"]},
+        floor,
+        tmp_path / "floor.log",
+        run_reseed=lambda _root, _id: [],
+        read_deferral=lambda _tree: None,
+        read_holds=lambda _c, _e: {},
+        make_combined=Combined,
+        read_receipt=lambda _tree, _base: {"tree": "f" * 40},
+    )
+    assert reds == {}
+    assert ran == [("combined", "0" * 40)]
+    assert not any(e["event"] == lq.FLOOR_REUSED_EVENT for e in lq._events(common))
+
+
+def test_a_git_that_cannot_run_reads_as_no_receipt(tmp_path, monkeypatch):
+    """Review 1dfa7167.2: the docstring promises None whenever anything cannot be read."""
+
+    def boom(*_a, **_k):
+        raise OSError("git missing")
+
+    monkeypatch.setattr(lq.git_bounded, "run", boom)
+    assert lq.floor_receipt(tmp_path, "0" * 40) is None
