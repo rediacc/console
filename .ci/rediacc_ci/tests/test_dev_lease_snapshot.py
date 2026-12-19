@@ -208,6 +208,18 @@ def test_a_hold_that_is_not_never_land_reads_never_false(world):
     assert LS.read_hold(world.root, "fx-wait")["never"] is True
 
 
+def test_a_released_hold_reads_as_no_hold(world):
+    world.lease("fx-done")
+    (world.store / "fx-done.hold").write_text(
+        json.dumps({"item": "abcd1234", "reason": "wait", "state": "released"}), encoding="utf-8"
+    )
+    assert LS.read_hold(world.root, "fx-done") is None
+    (world.store / "fx-done.hold").write_text(
+        json.dumps({"item": "abcd1234", "reason": "wait", "state": "held"}), encoding="utf-8"
+    )
+    assert LS.read_hold(world.root, "fx-done")["reason"] == "wait"
+
+
 def test_a_brief_naming_the_lease_path_decides_writing_or_finished(world):
     path = world.lease("fx-4")
     longer = world.lease("fx-40")

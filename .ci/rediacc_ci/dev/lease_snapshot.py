@@ -106,13 +106,16 @@ def _records_dir(main) -> pathlib.Path:
 
 
 def read_hold(main, lease_id):
-    """{"item", "reason", "never"} from `<id>.hold`, or None when the lease has none or it cannot be read."""
+    """{"item", "reason", "never"} from `<id>.hold`, or None when the lease has none, its hold was released, or it cannot be read."""
     path = _records_dir(main) / (lease_id + HOLD_SUFFIX)
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
     if not isinstance(raw, dict):
+        return None
+    # A hold the land tail released keeps its file with `state` set past "held" (wl_worktrees.HOLD_STATE_HELD); only a missing or "held" state still holds (worktree_lease.py reads it the same way).
+    if (raw.get("state") or "held") != "held":
         return None
     reason = str(raw.get("reason") or "")
     return {

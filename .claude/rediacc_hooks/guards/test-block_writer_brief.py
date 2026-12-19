@@ -898,15 +898,33 @@ def check_released_store_missing():
     hold_dir = BASE / "w-store-check" / "holds"
     hold_dir.mkdir(parents=True, exist_ok=True)
     (hold_dir / "kept.hold").write_text("{}")
+    (hold_dir / "marked.hold").write_text('{"reason": "wait", "state": "released"}')
+    (hold_dir / "held.hold").write_text('{"reason": "wait", "state": "held"}')
+    (hold_dir / "garbled.hold").write_text("not json")
     gone_missing = mod.hold_released(BASE / "w-store-check" / "nowhere")("any")
     gone_present = mod.hold_released(hold_dir)("released")
     kept = mod.hold_released(hold_dir)("kept")
-    ok = gone_missing is False and gone_present is True and kept is False
+    marked = mod.hold_released(hold_dir)("marked")
+    held = mod.hold_released(hold_dir)("held")
+    garbled = mod.hold_released(hold_dir)("garbled")
+    works_in_marked = mod._hold(hold_dir, "marked")
+    ok = (
+        gone_missing is False
+        and gone_present is True
+        and kept is False
+        and marked is True
+        and held is False
+        and garbled is False
+        and works_in_marked is None
+    )
     print(
         "%-78s %s"
         % (
             "h1 a missing store clears no hold; a store without the file does",
-            "ok" if ok else "*** FAIL *** %r %r %r" % (gone_missing, gone_present, kept),
+            "ok"
+            if ok
+            else "*** FAIL *** %r %r %r %r %r %r %r"
+            % (gone_missing, gone_present, kept, marked, held, garbled, works_in_marked),
         )
     )
     return 0 if ok else 1

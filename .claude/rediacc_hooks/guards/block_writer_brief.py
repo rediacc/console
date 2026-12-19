@@ -206,7 +206,18 @@ def _hold(store, lease_id):
         raw = json.loads((store / (lease_id + ".hold")).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
-    return raw if isinstance(raw, dict) else None
+    if not isinstance(raw, dict):
+        return None
+    # A released hold keeps its file with `state` past "held"; only a missing or "held" state still holds.
+    return raw if (raw.get("state") or "held") == "held" else None
+
+
+def _hold_file_readable(path):
+    """True when `path` parses as a JSON object, so a None from `_hold` means released rather than unreadable (an unreadable hold stands, fail closed)."""
+    try:
+        return isinstance(json.loads(pathlib.Path(path).read_text(encoding="utf-8")), dict)
+    except (OSError, ValueError):
+        return False
 
 
 def _lease_tree_present(record):
@@ -326,7 +337,11 @@ def hold_released(store):
             # A missing store proves nothing about one hold: only a store that is there and lacks the file does (review 75724584.1).
             if not pathlib.Path(store).is_dir():
                 return False
-            return not (pathlib.Path(store) / (lease_id + ".hold")).exists()
+            path = pathlib.Path(store) / (lease_id + ".hold")
+            if not path.exists():
+                return True
+            # A hold file the land tail marked released no longer holds (2026-12-19: three spawns refused on holds released a day earlier).
+            return _hold(pathlib.Path(store), lease_id) is None and _hold_file_readable(path)
         except OSError:
             return False
 
