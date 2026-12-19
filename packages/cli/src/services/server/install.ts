@@ -59,12 +59,10 @@
 import { isIPv4 } from 'node:net';
 import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { t } from '../../i18n/index.js';
-import type { MachineConfig } from '../../types/index.js';
 import { ValidationError } from '../../utils/errors.js';
 import { promptRequiresTTY, type ServerPrompts } from '../../utils/server-prompts.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
-import { addExistingMachine } from '../machine/add-existing.js';
 import {
   generateKeys,
   locateRepo,
@@ -106,7 +104,8 @@ import {
   type InstallResult,
   type InstallStep,
 } from './install-options.js';
-import { defaultMachineName, loggedInEmail, type Plan } from './install-plan.js';
+import { loggedInEmail, type Plan } from './install-plan.js';
+import { openInstallRecord, resolveInstallMachine } from './install-resolve.js';
 import {
   awaitInboxResult,
   confirmCertId,
@@ -176,7 +175,7 @@ export class ServerInstall {
   async run(): Promise<InstallResult> {
     this.plan = await this.resolvePlan();
     ensureStateDir();
-    this.record = this.openRecord(loadRecord(this.plan.domain));
+    this.record = openInstallRecord(loadRecord(this.plan.domain), this.plan, this.opts.tlsCa);
     await this.save();
 
     for (const step of INSTALL_STEPS) {
@@ -203,44 +202,6 @@ export class ServerInstall {
       tls: this.plan.tls,
       ai: this.record.ai?.mode ?? DEFAULT_RECORDED_AI_MODE,
     };
-  }
-
-  /** The record this run continues (or starts), refused on another machine or a finished free-tier install. */
-  private openRecord(earlier: ServerRecord | undefined): ServerRecord {
-    if (earlier && earlier.machine !== this.plan.machine) {
-      throw new ValidationError(
-        t('commands.server.errors.otherMachine', {
-          domain: this.plan.domain,
-          machine: earlier.machine,
-        })
-      );
-    }
-    if (earlier?.licence === 'free') {
-      if (earlier.steps.owner) {
-        throw new ValidationError(
-          t('commands.server.errors.freeTierInstalled', { domain: this.plan.domain })
-        );
-      }
-      // An unfinished install recorded on the free tier: its licence step runs again, for a cert.
-      delete earlier.steps.licence;
-      delete earlier.licence;
-    }
-    const record = earlier ?? {
-      domain: this.plan.domain,
-      storeDomain: this.plan.storeDomain,
-      machine: this.plan.machine,
-      repo: this.plan.repo,
-      steps: {},
-    };
-    Object.assign(record, {
-      storeDomain: this.plan.storeDomain,
-      repo: this.plan.repo,
-      owner: this.plan.owner,
-      tls: this.plan.tls,
-      image: this.plan.image,
-      ...(this.opts.tlsCa ? { tlsCa: this.opts.tlsCa } : {}),
-    });
-    return record;
   }
 
   private async save(): Promise<void> {
@@ -271,7 +232,11 @@ export class ServerInstall {
     if (this.opts.offline && this.opts.bundle && this.opts.signer) {
       this.manifest = await verifyBundle(this.deps, this.opts.bundle, this.opts.signer);
     }
-    const { name: machine, config: machineConfig } = await this.resolveMachine();
+    const { name: machine, config: machineConfig } = await resolveInstallMachine(
+      this.opts,
+      this.prompts,
+      this.interactive
+    );
     const domain = await this.value('--domain', this.opts.domain, () =>
       this.prompts.text(t('commands.server.prompts.domain'))
     );
@@ -332,52 +297,6 @@ export class ServerInstall {
     if (given) return Promise.resolve(given);
     if (!this.interactive) return Promise.reject(promptRequiresTTY(flag));
     return ask();
-  }
-
-  private async resolveMachine(): Promise<{ name: string; config: MachineConfig }> {
-    const configured = await configService.listMachines();
-    const pick = (name: string) => {
-      const config = configured.find((m) => m.name === name)?.config;
-      if (!config) {
-        throw new ValidationError(t('commands.server.errors.machineUnknown', { machine: name }));
-      }
-      return { name, config };
-    };
-
-    if (this.opts.machine) return pick(this.opts.machine);
-    if (this.opts.ip) {
-      if (!this.opts.user) throw promptRequiresTTY('--user');
-      return this.registerExisting(
-        this.opts.name ?? defaultMachineName(this.opts.ip),
-        this.opts.ip,
-        this.opts.user,
-        this.opts.port
-      );
-    }
-    if (!this.interactive) throw promptRequiresTTY('[machine] | --ip --user');
-    const answer = await this.prompts.machine(configured.map((m) => m.name));
-    if (answer.kind === 'existing') return pick(answer.name);
-    return this.registerExisting(answer.name, answer.ip, answer.user, String(answer.port));
-  }
-
-  /** Register a brought machine; one already registered under that name must be the same address. */
-  private async registerExisting(
-    name: string,
-    ip: string,
-    user: string,
-    port?: string
-  ): Promise<{ name: string; config: MachineConfig }> {
-    const existing = (await configService.listMachines()).find((m) => m.name === name);
-    if (existing) {
-      if (existing.config.ip !== ip) {
-        throw new ValidationError(
-          t('commands.server.errors.machineNameTaken', { machine: name, ip: existing.config.ip })
-        );
-      }
-      return { name, config: existing.config };
-    }
-    const config = await addExistingMachine(name, { ip, user, ...(port ? { port } : {}) });
-    return { name, config };
   }
 
   // ── the steps ─────────────────────────────────────────────────────────────────────────────
