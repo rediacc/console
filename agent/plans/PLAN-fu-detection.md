@@ -53,9 +53,10 @@ For every writer box the failing test and its fix land in one commit, with the r
 - [ ] DT2 [writer] vulndb verifier on the pkg/models layout with a per-purpose key, a signed date and a "detection data stale" state; the last good copy is kept.
   Depends on: PLAN-post-quantum.md#PQ2.
   Owns: private/renet/pkg/vulndb/** (new, except malware.go), private/renet/pkg/models/keys/keys.go. Tests first: a replayed older pointer is accepted. Accept: `cd private/renet && go test ./pkg/vulndb/...` rc 0
-- [ ] DT3 [writer] Publisher: reduced OSV rows for Debian, Ubuntu and Alpine, plus KEV and the end-of-life catalog, sharded per OS release and signed.
+- [x] DT3 [writer] Publisher: reduced OSV rows for Debian, Ubuntu and Alpine, plus KEV and the end-of-life catalog, sharded per OS release and signed.
   Depends on: PLAN-post-quantum.md#PQ2.
   Owns: .ci/rediacc_ci/ops/publish_vulndb.py (new), .ci/rediacc_ci/tests/test_ops_publish_vulndb.py (new). Tests first: two runs over the same input give different shard hashes. Accept: `PYTHONPATH=.ci python3 -m pytest .ci/rediacc_ci/tests/test_ops_publish_vulndb.py` rc 0
+    (ticked) 2026-12-19T11:08:28Z by d778be9d: box judge tick: landed commit:c58cb27ad6d1 commit:a8fa2370f68c commit:baaf87e91ff2; 6/6 clause(s) met; accept: 1 command(s) rc 0
 - [ ] DT4 [operator] Mint the vulndb signing key offline and run the first signed publish to data.rediacc.com.
   Depends on: DT3, PLAN-post-quantum.md#PQ2.
   Owns: none. Accept: `curl -fsS -o /dev/null https://data.rediacc.com/vulndb/channels/stable.json` rc 0; door:operator-only for the key ceremony
