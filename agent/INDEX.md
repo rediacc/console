@@ -604,7 +604,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-judge-gate-worthiness-and-surface-scope.md` | compacted | 39 | 0 | 0 | 3232 |
 | `agent/plans/PLAN-judge-prompt-trap-conflation.md` | compacted | 54 | 0 | 8 | 3828 |
 | `agent/plans/PLAN-kubelet-cgroup-rediacc-slice.md` | proposed | 62 | 2 | 6 | 12592 |
-| `agent/plans/PLAN-land-queue-speed-2.md` | approved | 54 | 9 | 0 | 9175 |
+| `agent/plans/PLAN-land-queue-speed-2.md` | approved | 56 | 7 | 2 | 9631 |
 | `agent/plans/PLAN-land-queue-speed.md` | approved | 59 | 1 | 8 | 12910 |
 | `agent/plans/PLAN-landing-all.md` | approved | 162 | 1 | 14 | 30321 |
 | `agent/plans/PLAN-legal-wording-consistency.md` | draft | 84 | 0 | 10 | 13807 |

@@ -13,6 +13,12 @@
 - 17:00Z incident: shared .ci/cache/toolchain/uv-tools/bin/ruff symlink pointed into collected lease agent-a053e8a4d1e7d597b; repointed by hand to the main checkout's ruff; 10 ruff-deferred leases requeued as 2630-2639; root fix writer a573d3c5d03d1e24f (#c92cb1df).
 - Operator asked (17:0xZ) for more land-queue speed-up angles then options: measured data sent to the Fable land-queue consultant ab29f384ccab3bbc9 (SendMessage); bring its ranked options to the operator via AskUserQuestion, then build inline or as one plan.
 
+## Land queue speed round 2 (PLAN-land-queue-speed-2.md, ASKED:2026-12-19T17:56Z, built INLINE by the lead)
+- Done: QS5 mixed batches up to an adaptive 8 (7e2e27dff4), QS6 quiet push run (37081b33fb); both ticked.
+- Next in order: QS8 stats dedupe (scripts/dev/land_queue_stats.py drops n:null deferral twins, #bd70e762), QS3 stale land lock taken over when its holder pid is gone + `worktree land --all` enqueues as a priority entry while the drainer lives (`--direct` keeps the old path), QS4 area hold + git merge-tree trial pick before the floor, QS2 floors of pending entries run during the current batch + floor deadline 3540->1200 s + floor duration logged, QS1 lazy base with its three safety rules (pinned-copy failure = UNJUDGED never checkout fallback at worktree_land_run.py:3502-3515; lazy reads get receipts/known; lock held). Validation reports: /home/developer/.cache/d778-wr3/validate-{base,floor,push-hold-batch}.md.
+- QS7: triage agent ad80976b099959438 writes /home/developer/.cache/d778-wr3/qs7-groups.md; then staff writers per group (tip-red fixes, directly in the main checkout per the tip-red-first rule, or leases marked as repairs).
+- The lead no longer runs direct `worktree land` beside the drainer (all 127 min of lock wait on 2026-12-19 were the lead's).
+
 ## Next action
 1. Land-queue entries 2601-2624 drain on their own (vulndb publisher 2601 is the repair of the plan:PLAN-fu-detection.md red area). As each lands: mark its review findings fixed with the landed sha (baaf87e9.1-.4, 505d3b79.1-.3, e8f802b9.1, 8c6c0299.1-.3, 52148bd4.1, d5f3d083.1-.2, 9790861f.1, 6dfa25e6.1 not-a-bug proof.py:826, aafc924b.2-.3, de035824.1-.2); tick #1ff907c2 and #38b045ed when 2612 lands; tick DT2 427ada55 and RH7 eb9d70bc via the land ticks step of 2615.
 2. After lease agent-a62e4cd7312594731 (entry 2623) lands: run the bench chat spec (command in worklist #81b595f9) and tick AP-L1 2a92e9a8 of PLAN-console-ai-providers.md.
