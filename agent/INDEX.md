@@ -476,7 +476,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-ai-ask-form.md` | approved | 139 | 0 | 9 | 31032 |
 | `agent/plans/PLAN-ai-composer.md` | approved | 41 | 0 | 7 | 7999 |
 | `agent/plans/PLAN-ai-context-feedback.md` | approved | 81 | 0 | 13 | 23287 |
-| `agent/plans/PLAN-ai-security-fixes-mobile.md` | approved | 378 | 5 | 56 | 90121 |
+| `agent/plans/PLAN-ai-security-fixes-mobile.md` | approved | 379 | 4 | 57 | 90444 |
 | `agent/plans/PLAN-app-chrome.md` | approved | 99 | 2 | 7 | 26181 |
 | `agent/plans/PLAN-ask-flow-preemptive-settled-check.md` | compacted | 38 | 0 | 0 | 2358 |
 | `agent/plans/PLAN-backup-critical-tier.md` | approved | 800 | 2 | 49 | 116386 |
@@ -545,7 +545,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-detached-jobs.md` | approved | 1068 | 8 | 33 | 195366 |
 | `agent/plans/PLAN-devbox-uid-derived-image.md` | compacted | 36 | 0 | 0 | 2750 |
 | `agent/plans/PLAN-docker-image-freshness-soak-filter.md` | compacted | 39 | 0 | 0 | 2715 |
-| `agent/plans/PLAN-dora-incident-reporting.md` | approved | 387 | 24 | 8 | 83016 |
+| `agent/plans/PLAN-dora-incident-reporting.md` | approved | 388 | 23 | 9 | 83326 |
 | `agent/plans/PLAN-drain-throughput.md` | approved | 69 | 6 | 9 | 12655 |
 | `agent/plans/PLAN-duplication-angle.md` | compacted | 37 | 0 | 0 | 2630 |
 | `agent/plans/PLAN-durable-reports-and-push-inbox.md` | compacted | 52 | 0 | 0 | 3692 |
@@ -581,7 +581,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-fu-docs-translation.md` | approved | 50 | 4 | 1 | 4473 |
 | `agent/plans/PLAN-fu-foundation-cluster.md` | approved | 76 | 2 | 5 | 7293 |
 | `agent/plans/PLAN-fu-foundation.md` | approved | 162 | 13 | 11 | 22307 |
-| `agent/plans/PLAN-fu-legal.md` | approved | 59 | 4 | 2 | 7208 |
+| `agent/plans/PLAN-fu-legal.md` | approved | 60 | 3 | 3 | 7736 |
 | `agent/plans/PLAN-fu-rehearsal.md` | approved | 107 | 12 | 4 | 13374 |
 | `agent/plans/PLAN-fu-secrets.md` | approved | 80 | 7 | 5 | 10028 |
 | `agent/plans/PLAN-fu-security-now.md` | approved | 104 | 8 | 8 | 14313 |
@@ -605,7 +605,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-judge-prompt-trap-conflation.md` | compacted | 54 | 0 | 8 | 3828 |
 | `agent/plans/PLAN-kubelet-cgroup-rediacc-slice.md` | proposed | 62 | 2 | 6 | 12592 |
 | `agent/plans/PLAN-landing-all.md` | approved | 162 | 1 | 14 | 30321 |
-| `agent/plans/PLAN-legal-wording-consistency.md` | draft | 83 | 1 | 9 | 13287 |
+| `agent/plans/PLAN-legal-wording-consistency.md` | draft | 84 | 0 | 10 | 13807 |
 | `agent/plans/PLAN-lint-css-ci-wiring.md` | compacted | 54 | 0 | 0 | 4377 |
 | `agent/plans/PLAN-lint-rule-matrix-probe.md` | compacted | 50 | 0 | 0 | 3583 |
 | `agent/plans/PLAN-local-first-delivery.md` | approved | 117 | 1 | 14 | 26550 |
@@ -627,7 +627,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-plan-verbs.md` | draft | 38 | 0 | 3 | 4386 |
 | `agent/plans/PLAN-portal-shell.md` | approved | 62 | 0 | 8 | 19625 |
 | `agent/plans/PLAN-post-quantum.md` | approved | 203 | 24 | 4 | 48995 |
-| `agent/plans/PLAN-pr-loop-single-source.md` | approved | 206 | 2 | 7 | 34258 |
+| `agent/plans/PLAN-pr-loop-single-source.md` | approved | 207 | 1 | 8 | 34623 |
 | `agent/plans/PLAN-pr-path-ephemeral-credentials.md` | proposed | 95 | 2 | 11 | 24635 |
 | `agent/plans/PLAN-preprod-simulation.md` | approved | 96 | 3 | 8 | 19493 |
 | `agent/plans/PLAN-preview-signer.md` | approved | 372 | 7 | 30 | 81361 |
@@ -680,7 +680,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-rmcp-writeback.md` | approved | 102 | 3 | 14 | 22381 |
 | `agent/plans/PLAN-root-api-token.md` | approved | 323 | 2 | 13 | 44321 |
 | `agent/plans/PLAN-root-grants.md` | approved | 336 | 3 | 16 | 37668 |
-| `agent/plans/PLAN-route-selftests-through-controls-lib.md` | executing | 32 | 4 | 1 | 5994 |
+| `agent/plans/PLAN-route-selftests-through-controls-lib.md` | executing | 33 | 3 | 2 | 6416 |
 | `agent/plans/PLAN-run-animations.md` | approved | 232 | 2 | 33 | 53176 |
 | `agent/plans/PLAN-run-result-store.md` | approved | 93 | 0 | 7 | 22119 |
 | `agent/plans/PLAN-runtime-caller-identity.md` | compacted | 39 | 0 | 0 | 2546 |
@@ -694,7 +694,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-settings-ui-migration.md` | approved | 79 | 7 | 4 | 43641 |
 | `agent/plans/PLAN-shell-command-gate-regex-fix.md` | compacted | 39 | 0 | 0 | 3165 |
 | `agent/plans/PLAN-shell-resource-profiling.md` | compacted | 38 | 0 | 0 | 3311 |
-| `agent/plans/PLAN-silent-failure-sweep.md` | approved | 223 | 1 | 9 | 30040 |
+| `agent/plans/PLAN-silent-failure-sweep.md` | approved | 224 | 0 | 10 | 31803 |
 | `agent/plans/PLAN-simple-two-tree-loop.md` | approved | 193 | 2 | 10 | 42730 |
 | `agent/plans/PLAN-site-entry-points.md` | approved | 164 | 1 | 10 | 23960 |
 | `agent/plans/PLAN-skip-release-gates-r2-manifest.md` | compacted | 39 | 0 | 0 | 3156 |

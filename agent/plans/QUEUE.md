@@ -424,9 +424,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 33 of 208.
-- Boxes done: 2668 of 3470 (76%).
-- Boxes open: 802.
+- Plans done: 35 of 208.
+- Boxes done: 2675 of 3470 (77%).
+- Boxes open: 795.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -476,14 +476,14 @@ Promoted, from the plan files:
 | 44 | PLAN-rdc-feedback.md | 19/21 | 2 open |
 | 45 | PLAN-account-sidebar-redesign.md | 13/15 | 2 open |
 | 46 | PLAN-email-sender-separation.md | 16/18 | 2 open |
-| 47 | PLAN-pr-loop-single-source.md | 7/9 | 2 open |
+| 47 | PLAN-pr-loop-single-source.md | 8/9 | 1 open |
 | 48 | PLAN-two-track-merge-dev.md | 41/44 | 3 open |
 | 49 | PLAN-simple-two-tree-loop.md | 10/12 | 2 open |
 | 50 | PLAN-preview-signer.md | 30/37 | 7 open |
 | 51 | PLAN-weekly-lessons.md | 7/8 | 1 open |
 | 52 | PLAN-tooling-speed.md | 7/8 | 1 open |
 | 53 | PLAN-tooling-code-reduction.md | 14/15 | 1 open |
-| 54 | PLAN-silent-failure-sweep.md | 9/10 | 1 open |
+| 54 | PLAN-silent-failure-sweep.md | 10/10 | done |
 | 55 | PLAN-console-contract-semantics.md | 14/15 | 1 open |
 | 56 | PLAN-console-confirm-stepup.md | 11/11 | done |
 | 57 | PLAN-console-audit-r2.md | 13/13 | done |
@@ -559,10 +559,10 @@ Promoted, from the plan files:
 | 127 | PLAN-portal-shell.md | 8/8 | done |
 | 128 | PLAN-chat-sync-share.md | 7/7 | done |
 | 129 | PLAN-canary-on-clusters.md | 6/10 | 4 open |
-| 130 | PLAN-ai-security-fixes-mobile.md | 56/61 | 5 open |
+| 130 | PLAN-ai-security-fixes-mobile.md | 57/61 | 4 open |
 | 131 | PLAN-config-unlock-security.md | 62/70 | 8 open |
 | 132 | PLAN-agent-tree-lifecycle.md | 6/7 | 1 open |
-| 133 | PLAN-legal-wording-consistency.md | 9/10 | 1 open |
+| 133 | PLAN-legal-wording-consistency.md | 10/10 | done |
 | 134 | PLAN-config-editor.md | 8/9 | 1 open |
 | 135 | PLAN-tutorial-recorder-licence.md | 13/17 | 4 open |
 | 136 | PLAN-fix-upgrade-drills-flat-daemon-bringup.md | 1/2 | 1 open |
@@ -615,7 +615,7 @@ Promoted, from the plan files:
 | 183 | PLAN-sma-content-translation.md | 8/20 | 12 open |
 | 184 | PLAN-fu-security-now.md | 8/16 | 8 open |
 | 185 | PLAN-fu-signed-updates.md | 1/7 | 6 open |
-| 186 | PLAN-fu-legal.md | 2/6 | 4 open |
+| 186 | PLAN-fu-legal.md | 3/6 | 3 open |
 | 187 | PLAN-fu-secrets.md | 5/12 | 7 open |
 | 188 | PLAN-fu-foundation.md | 11/24 | 13 open |
 | 189 | PLAN-fu-foundation-cluster.md | 5/7 | 2 open |
@@ -631,8 +631,8 @@ Promoted, from the plan files:
 | 199 | PLAN-local-load-github-feed.md | 7/12 | 5 open |
 | 200 | PLAN-machine-access-approvals.md | 6/29 | 23 open |
 | 201 | PLAN-writer-chains-and-floor.md | 6/10 | 4 open |
-| 202 | PLAN-route-selftests-through-controls-lib.md | 1/5 | 4 open |
-| 203 | PLAN-dora-incident-reporting.md | 8/32 | 24 open |
+| 202 | PLAN-route-selftests-through-controls-lib.md | 2/5 | 3 open |
+| 203 | PLAN-dora-incident-reporting.md | 9/32 | 23 open |
 | 204 | PLAN-post-quantum.md | 4/28 | 24 open |
 | 205 | PLAN-cli-approval-tap.md | 12/19 | 7 open |
 | 206 | PLAN-free-tier-org-binding.md | 1/7 | 6 open |

@@ -42,9 +42,10 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
 - [ ] FL2 [writer] The early-access addendum text and the acknowledgement elements (03-legal-research.md section 4), English, in the program's legal record.
   Depends on: FL1.
   Owns: agent/programs/fork-upgrades/03-legal.md (new). Text only, no red-first test. Accept: `npm run check:ci-prose-style` rc 0
-- [ ] FL3 [writer] The next Terms version (a Maintenance Policy definition, the cap, the carve-outs) in 13 locales through the versioned legal flow: the version declared without sha256 in legal-documents.json, `gen-legal.ts --write`, the 12 other locales naturalized per docs/i18n/CONVENTIONS.md, then `npm run i18n:generate-hashes -- --surface www`.
+- [x] FL3 [writer] The next Terms version (a Maintenance Policy definition, the cap, the carve-outs) in 13 locales through the versioned legal flow: the version declared without sha256 in legal-documents.json, `gen-legal.ts --write`, the 12 other locales naturalized per docs/i18n/CONVENTIONS.md, then `npm run i18n:generate-hashes -- --surface www`.
   Depends on: FL1.
   Owns: the `pages.termsOfService.*` keys of packages/www/src/i18n/translations/*.json, the two hash files, .ci/config/legal-documents.json, packages/shared/src/legal/documents.generated.ts, the new archive text. Tests first: the terms-version gate expects the new version and is red until the render lands. Accept: `npm run check:ci-terms-version && the retired i18n aggregate check rc 0
+    (ticked) 2026-12-19T04:39:29Z by d778be9d: Terms version 2026-12-18 (Maintenance Policy definition, the cap, the carve-outs) landed: commit:62a1be2d2b English text, legal-documents.json and archive, commit:2de2a43187 the 12 locales; packages/www/src/i18n/translations/en.json:2082 defines the Maintenance Policy; 2026-12-19 rc 0: check:ci-terms-version (6 documents, 30 versions), check:ci-i18n-completeness (0 untranslated), check:ci-i18n-naturalization (12 locales fresh); the retired aggregate check has no runnable form
 - [ ] FL4 [operator] Publish the new Terms as a material change with 30 days' notice; the publish date is the general-availability gate PLAN-fu-approvals AK7 reads.
   Depends on: FL3.
   Owns: none. Accept: the publish date recorded under the box
