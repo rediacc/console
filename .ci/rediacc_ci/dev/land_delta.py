@@ -660,7 +660,8 @@ RECORD_STATE_GATES = frozenset({"check:ci-review-resolutions"})
 
 
 def blocked(leases, open_delta, selects, items=None) -> dict:
-    """`{lease id: line}` of the leases the red limit holds back. A lease touches an open area when a path of it sits under a `pkg:` area's directory, when a `Plan-Box:` trailer of it names a `plan:` area's file, or when its paths select a gate that is open, whatever the area's kind; the land passes `own_selects` as `selects`, so a global input such as `gates.lock.json` holds a lease only behind a gate that declares it. A gate of `RECORD_STATE_GATES` holds nothing, and an area whose open gates are all such gates holds no lease by any of the three. `items` is `{area: repair item}`, named in the line. The line names the first area it touches (sorted) and, after `; it also touches the open area(s) `, every other one, so the land queue (`land_queue.hold_areas`) releases the lease only once every one of them is closed (worklist #a43284ad)."""
+    """`{lease id: line}` of the leases the red limit holds back. A lease touches an open area when a path of it sits under a `pkg:` area's directory, when a `Plan-Box:` trailer of it names a `plan:` area's file, or when its paths select a gate that is open, whatever the area's kind; the land passes `own_selects` as `selects`, so a global input such as `gates.lock.json` holds a lease only behind a gate that declares it. A gate of `RECORD_STATE_GATES` holds nothing, and an area whose open gates are all such gates holds no lease by any of the three.
+    `items` is `{area: repair item}`, named in the line. The line names the first area it touches (sorted) and, after `; it also touches the open area(s) `, every other one, so the land queue (`land_queue.hold_areas`) releases the lease only once every one of them is closed (worklist #a43284ad)."""
     items = items or {}
     by_area: dict[Any, Any] = {}
     for gate, area in open_delta.items():
