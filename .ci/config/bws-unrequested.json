@@ -711,6 +711,26 @@
     "CLOUDFLARE_JOB_RESET_BENCH_TOKEN": {
       "kind": "no-github-twin",
       "reason": "Per-job Cloudflare token (agent/plans/PLAN-cf-token-hardening.md Design B), bound as `CF_JOB_TOKEN` only by `bws_env exec --profile reset-bench-eu` for the local rediacc_ci.ops.reset_bench, which cf_auth prefers over minting from the Global API Key. No workflow requests it and no GitHub secret of that name exists."
+    },
+    "ACCOUNT_ED25519_PRIVATE_KEY": {
+      "kind": "no-github-twin",
+      "reason": "The account signing key, held only by the signer Workers and read through the `deploy-signer`, `release-local`, `account-dev` and `backup-plane` profiles of secret-supply.json by an operator or the local release. No workflow requests it since the www Worker stopped taking it (c2aa93d3a1: only the signers hold it), and no GitHub secret of that name exists."
+    },
+    "CLOUDFLARE_ACCOUNT_ID_PR_PREVIEW": {
+      "kind": "no-github-twin",
+      "reason": "The preview deploys' Cloudflare credential for the separate preview account, stored in the release project by bws_env put (bfd204bd70). No workflow or profile requests it: the preview jobs in ci.yml and ops-cleanup-preview.yml still fetch CLOUDFLARE_API_TOKEN_PREVIEW, and bws-pr-path.json classes this name release-only so a future pull-request fetch of it is a finding. No GitHub secret of that name exists."
+    },
+    "CLOUDFLARE_API_TOKEN_PR_PREVIEW": {
+      "kind": "no-github-twin",
+      "reason": "The preview deploys' Cloudflare credential for the separate preview account, stored in the release project by bws_env put (bfd204bd70). No workflow or profile requests it: the preview jobs in ci.yml and ops-cleanup-preview.yml still fetch CLOUDFLARE_API_TOKEN_PREVIEW, and bws-pr-path.json classes this name release-only so a future pull-request fetch of it is a finding. No GitHub secret of that name exists."
+    },
+    "REPORT_ED25519_PRIVATE_KEY_BENCH": {
+      "kind": "no-github-twin",
+      "reason": "The bench report signing key (FR12, bfd204bd70), read only through the deploy-bench-eu, deploy-bench-us and deploy-bench-asia profiles of secret-supply.json, which bind it to the generic REPORT_ED25519 name for the account Worker deploy. Bench is not a region, so no SUFFIX expansion builds it, no workflow requests it and no GitHub secret of that name exists."
+    },
+    "REPORT_ED25519_PUBLIC_KEY_BENCH": {
+      "kind": "no-github-twin",
+      "reason": "The bench report signing public key (FR12, bfd204bd70), read only through the deploy-bench-eu, deploy-bench-us and deploy-bench-asia profiles of secret-supply.json, which bind it to the generic REPORT_ED25519 name for the account Worker deploy. Bench is not a region, so no SUFFIX expansion builds it, no workflow requests it and no GitHub secret of that name exists."
     }
   },
   "no_fetch_jobs": {}
