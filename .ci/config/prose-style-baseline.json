@@ -15,14 +15,14 @@
   "that shrank by 29 can still hide one brand-new violation. Comparing sizes is not",
   "the same claim as diffing the sets."
  ],
- "count": 2170,
- "files": 577,
+ "count": 2093,
+ "files": 571,
  "by_rule": {
-  "R1": 1017,
-  "R11": 100,
+  "R1": 949,
+  "R11": 98,
   "R18": 1,
   "R19": 21,
-  "R2": 636,
+  "R2": 629,
   "R7": 395
  },
  "findings": {
@@ -1011,7 +1011,6 @@
     "71e89c3f60181287",
     "7e8825208f150b9e",
     "9939969f2dffdf82",
-    "dfdb8b01b45bade3",
     "f72eb0093bd3028d"
    ],
    "R2": [
@@ -1723,7 +1722,6 @@
   },
   ".claude/skills/rdc/reference.md": {
    "R1": [
-    "132255f118bc59d1",
     "2c458aba3b8f45c7",
     "4969aaaa41701de5",
     "4c50a25929008886",
@@ -1738,7 +1736,6 @@
     "2240654d087beb10",
     "300623f876f80c38",
     "3a41b7c6c7380263",
-    "3f8bf66b833ea9d2",
     "4b0fc9b2501b9b56",
     "51ee0fcbc409659e",
     "56a9fe0440ad7f3f",
@@ -1754,7 +1751,6 @@
     "952ca1f7e4a1917b",
     "96fe737e032e14b2",
     "a2ffed24aa5bfeab",
-    "a5909b721eddb3ac",
     "a9c696d727d7d408",
     "aa546029b3ad30f3",
     "aea290e9bee22263",
@@ -2864,7 +2860,6 @@
     "253a70b5de2bbd11",
     "310feab8374292b6",
     "3e5fa3101f36b979",
-    "43a7650433902d62",
     "43f2483b6617fc6a",
     "53cb594aa2b18872",
     "549d2e4f358e5f9e",
@@ -4215,106 +4210,6 @@
   "packages/www/src/components/DocsSearchMount.tsx": {
    "R7": [
     "164ae3cf93fb11fc"
-   ]
-  },
-  "packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md": {
-   "R1": [
-    "1e4f9f184e3b0e6e",
-    "2b56b315b0f07b24",
-    "70386c260b664a2b",
-    "a35cc51a53cae80d",
-    "faf54effd33c69b6"
-   ]
-  },
-  "packages/www/src/content/blog/en/git-diff-for-encrypted-disk-images.md": {
-   "R1": [
-    "52c1ef9d79aa9461",
-    "62914ef82dfe2279",
-    "85a329578ac3c5c0",
-    "9611cafb4aaae626",
-    "998c9b44b079b593",
-    "ac4c1b33928296fe",
-    "b0660c4ed6b41a93",
-    "b743909817c86bdf",
-    "c25460ea1e52f97b",
-    "c7d2c3c19aa0bd50",
-    "e2302c5907d82000",
-    "fa767ac5bd2aafc3"
-   ],
-   "R2": [
-    "0235ce36ffa46a80",
-    "14edbb8de3d649f6",
-    "4a45f3e5b9acf346",
-    "6ff5ff4a840e94ec",
-    "c5e30cf84808df87"
-   ]
-  },
-  "packages/www/src/content/blog/en/nis2-effectiveness-without-theatre.md": {
-   "R1": [
-    "092dee82794525db",
-    "095db13909a9e0a0",
-    "0b3fd5e060d2b7a6",
-    "21bc01bfbb457fb7",
-    "351b104b334d845c",
-    "3eb6b6992d4534a6",
-    "3fd4674444666c25",
-    "450240668f46e83a",
-    "55059e1a6fde45c9",
-    "5e3b2a445053a551",
-    "60d6ca82e0855051",
-    "75fa9ab492b2dfc7",
-    "97f568a76253b891",
-    "9b627d3cd753a07e",
-    "a16240ccecc3f6aa",
-    "c010849cd2df5060",
-    "e1dba35c669b07f2",
-    "e207ddff3c80466a",
-    "e71bf39a8b6a63f7"
-   ]
-  },
-  "packages/www/src/content/blog/en/nis2-supply-chain-self-hosted.md": {
-   "R1": [
-    "025e642e28be1875",
-    "154e4dff7b8e8949",
-    "1943ca710f31a3c0",
-    "2253c1d6a7cdb0a3",
-    "234602118b930260",
-    "23a7f1e2bcd9774c",
-    "2eb23e1bdf5c637e",
-    "55b20b4f27f01e60",
-    "78794e584a5e0582",
-    "818390cf71c2a131",
-    "9f836775caf7f589",
-    "a48f6e5d0f7bb515",
-    "a8f41690a23500a3",
-    "bd0f4dfda0d48ee9",
-    "c1f2947993da2489",
-    "c7328847a7422910",
-    "d6da29c0bf016c8f"
-   ]
-  },
-  "packages/www/src/content/blog/en/nis2-the-real-bill.md": {
-   "R1": [
-    "04b9ad7f94d5f450",
-    "1c52b7fd741a7916",
-    "1e3f90d322321786",
-    "3029d0b9d00845ad",
-    "4d50b46527f2003f",
-    "67449df927bcbf39",
-    "8788509fde25ed02",
-    "8aa30e0a546d98ff",
-    "945206a3ddef8dc7",
-    "cb5da7398ab25346",
-    "e1298af410af50f4",
-    "fbb50401488fcb46"
-   ],
-   "R2": [
-    "70ed0d602ffe358a"
-   ]
-  },
-  "packages/www/src/content/blog/en/welcome.md": {
-   "R2": [
-    "1fcaaae1a68a2cc2"
    ]
   },
   "packages/www/src/content/docs/en/ai-agents-cursor.md": {
