@@ -71,7 +71,9 @@ try {
     };
     delete env.CI_RUNNER_CACHE;
     delete env.CI_RUNNER_MANIFEST;
-    delete env.CI_RUNNER_LEASE_HELD;
+    // The outer ci-runner run sets these for its gates; a nested run that inherits them skips the broker (its run-start then reads "inherited").
+    delete env.CI_CORE_LEASE_HELD;
+    delete env.CI_RUNNER_CORES;
     const child = spawn(
       process.execPath,
       [
@@ -166,7 +168,9 @@ try {
   };
   delete env.CI_RUNNER_CACHE;
   delete env.CI_RUNNER_MANIFEST;
-  delete env.CI_RUNNER_LEASE_HELD;
+  // The outer ci-runner run sets these for its gates; a nested run that inherits them skips the broker (its run-start then reads "inherited").
+  delete env.CI_CORE_LEASE_HELD;
+  delete env.CI_RUNNER_CORES;
   const child = spawn(
     process.execPath,
     [
