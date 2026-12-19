@@ -158,9 +158,10 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Owns: packages/cli/src/i18n/locales/*/cli.json
   Accept: the retired i18n aggregate check rc 0
 
-- [ ] OP16 [lead] Coordinate: one worklist item for the owner of PLAN-post-quantum.md to list the AI catalog signature among its ML-DSA-65 sites (S6), with the catalog's `alg` field as the cutover point, and one for the owner of PLAN-console-ai-providers.md to add a correction line releasing packages/shared/src/ai/presets.ts and profile.ts to shared landing C.
+- [x] OP16 [lead] Coordinate: one worklist item for the owner of PLAN-post-quantum.md to list the AI catalog signature among its ML-DSA-65 sites (S6), with the catalog's `alg` field as the cutover point, and one for the owner of PLAN-console-ai-providers.md to add a correction line releasing packages/shared/src/ai/presets.ts and profile.ts to shared landing C.
   Depends on: none.
   Owns: none -- worklist items only. Accept: both item ids in the tick evidence.
+    (ticked) 2026-12-19T13:50:35Z by d778be9d: Items #<post-quantum item> and #<ai-providers item>, both ticked with commit:82cc44cc39; the correction lines stand at agent/plans/PLAN-post-quantum.md:110 under PQ2 (the AI catalog signature is an ML-DSA-65 site, the catalog's `alg` field is the cutover point) and agent/plans/PLAN-console-ai-providers.md:73 under AP1 (presets.ts and profile.ts released to shared landing C). Items filed: #e16cccc3, #06278e2d.
 
 ### Phase Live
 

@@ -130,8 +130,9 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Depends on: CT7b, CT9, CT18, PLAN-sma-guardrails.md#149a3b0e, PLAN-sma-secrets.md#9f1cf2c3, PLAN-sma-command-knowledge.md#0c6bab51, PLAN-sma-chat-loop.md#e5beb000, PLAN-sma-executor-cost.md#db2b3adc, PLAN-chat-surface.md#d0392b71. These are each plan's last box that changes human-facing English (GR23, SC14, CK13, CL11, EC19) and CS10, so the wave waits for settled English, not for whole plans with their live proofs.
 - [ ] CT12 [lead] No pending state (R2, Design 9): show that neither exclusion list gained an entry since the program started (`git log -p` over both files in the program's range, read) and that the freshness and content validators pass with the program's pages and keys fully translated. Accept: `npm run check:ci-i18n-www-translation-freshness -- --strict-all` rc 0 and the `git log` reading quoted in the tick evidence
   Depends on: CT11.
-- [ ] CT13 [lead] Coordinate the CS11 hold (R37): one worklist item for the owner of PLAN-chat-surface.md to record on CS11 (#f5a38ea2) that its naturalization runs inside CT11, either by a `Depends-On:` on this plan's CT11 box or by ticking CS11 with CT11's landed sha. Accept: the item id and the owner's answer named in the tick evidence
+- [x] CT13 [lead] Coordinate the CS11 hold (R37): one worklist item for the owner of PLAN-chat-surface.md to record on CS11 (#f5a38ea2) that its naturalization runs inside CT11, either by a `Depends-On:` on this plan's CT11 box or by ticking CS11 with CT11's landed sha. Accept: the item id and the owner's answer named in the tick evidence
   Depends on: none.
+    (ticked) 2026-12-19T13:50:41Z by d778be9d: Item #<id> ticked with commit:82cc44cc39; the owner's answer is the correction line at agent/plans/PLAN-chat-surface.md:126 under CS11 (#f5a38ea2): the CS10 keys are naturalized inside the one Sonnet wave of PLAN-sma-content-translation.md#b5b9f7da CT11, so CS11 is ticked with CT11's landed sha instead of a separate wave. Items filed: #be6ab41d.
 
 ### Phase Live proof
 

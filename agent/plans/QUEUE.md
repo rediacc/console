@@ -424,9 +424,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 36 of 210.
-- Boxes done: 2727 of 3485 (78%).
-- Boxes open: 758.
+- Plans done: 39 of 210.
+- Boxes done: 2748 of 3485 (78%).
+- Boxes open: 737.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -472,7 +472,7 @@ Promoted, from the plan files:
 | 40 | PLAN-site-entry-points.md | 10/11 | 1 open |
 | 41 | PLAN-root-grants.md | 16/19 | 3 open |
 | 42 | PLAN-push-decoupling.md | 21/23 | 2 open |
-| 43 | PLAN-stop-hook-store-status.md | 6/9 | 3 open |
+| 43 | PLAN-stop-hook-store-status.md | 7/9 | 2 open |
 | 44 | PLAN-rdc-feedback.md | 19/21 | 2 open |
 | 45 | PLAN-account-sidebar-redesign.md | 13/15 | 2 open |
 | 46 | PLAN-email-sender-separation.md | 16/18 | 2 open |
@@ -543,7 +543,7 @@ Promoted, from the plan files:
 | 111 | PLAN-pricing-billing-upgrade.md | 8/8 | done |
 | 112 | PLAN-pricing-coupons.md | 5/5 | done |
 | 113 | PLAN-pricing-public-calculator.md | 6/7 | 1 open |
-| 114 | PLAN-account-api-health.md | 9/12 | 3 open |
+| 114 | PLAN-account-api-health.md | 10/12 | 2 open |
 | 115 | PLAN-cloud-inventory.md | 20/30 | 10 open |
 | 116 | PLAN-preprod-simulation.md | 8/11 | 3 open |
 | 117 | PLAN-ciquick-gate-contract.md | 17/18 | 1 open |
@@ -561,7 +561,7 @@ Promoted, from the plan files:
 | 129 | PLAN-canary-on-clusters.md | 6/10 | 4 open |
 | 130 | PLAN-ai-security-fixes-mobile.md | 57/61 | 4 open |
 | 131 | PLAN-config-unlock-security.md | 62/70 | 8 open |
-| 132 | PLAN-agent-tree-lifecycle.md | 6/7 | 1 open |
+| 132 | PLAN-agent-tree-lifecycle.md | 7/7 | done |
 | 133 | PLAN-legal-wording-consistency.md | 10/10 | done |
 | 134 | PLAN-config-editor.md | 8/9 | 1 open |
 | 135 | PLAN-tutorial-recorder-licence.md | 13/17 | 4 open |
@@ -583,7 +583,7 @@ Promoted, from the plan files:
 | 151 | PLAN-family-loop-migrate.md | 9/10 | 1 open |
 | 152 | PLAN-zot-manifest-list-commit.md | 5/9 | 4 open |
 | 153 | PLAN-first-release-checks.md | 5/30 | 25 open |
-| 154 | PLAN-funnel-metrics.md | 7/9 | 2 open |
+| 154 | PLAN-funnel-metrics.md | 8/9 | 1 open |
 | 155 | PLAN-ai-ask-form.md | 9/9 | done |
 | 156 | PLAN-config-modes.md | 26/34 | 8 open |
 | 157 | PLAN-org-security-levels.md | 34/51 | 17 open |
@@ -603,32 +603,32 @@ Promoted, from the plan files:
 | 171 | PLAN-run-result-store.md | 7/7 | done |
 | 172 | PLAN-chat-surface.md | 9/14 | 5 open |
 | 173 | PLAN-sma-foundation.md | 9/12 | 3 open |
-| 174 | PLAN-sma-security-first.md | 9/10 | 1 open |
-| 175 | PLAN-sma-guardrails.md | 11/26 | 15 open |
-| 176 | PLAN-sma-secrets.md | 5/11 | 6 open |
-| 177 | PLAN-sma-command-knowledge.md | 12/22 | 10 open |
-| 178 | PLAN-sma-chat-loop.md | 6/20 | 14 open |
+| 174 | PLAN-sma-security-first.md | 10/10 | done |
+| 175 | PLAN-sma-guardrails.md | 12/26 | 14 open |
+| 176 | PLAN-sma-secrets.md | 6/11 | 5 open |
+| 177 | PLAN-sma-command-knowledge.md | 13/22 | 9 open |
+| 178 | PLAN-sma-chat-loop.md | 9/20 | 11 open |
 | 179 | PLAN-sma-gpu-check.md | 3/13 | 10 open |
 | 180 | PLAN-sma-executor-cost.md | 8/24 | 16 open |
-| 181 | PLAN-sma-onprem-ai.md | 5/19 | 14 open |
+| 181 | PLAN-sma-onprem-ai.md | 6/19 | 13 open |
 | 182 | PLAN-sma-byo-relay.md | 2/23 | 21 open |
-| 183 | PLAN-sma-content-translation.md | 9/20 | 11 open |
-| 184 | PLAN-fu-security-now.md | 9/16 | 7 open |
+| 183 | PLAN-sma-content-translation.md | 10/20 | 10 open |
+| 184 | PLAN-fu-security-now.md | 10/16 | 6 open |
 | 185 | PLAN-fu-signed-updates.md | 2/7 | 5 open |
-| 186 | PLAN-fu-legal.md | 3/6 | 3 open |
-| 187 | PLAN-fu-secrets.md | 5/12 | 7 open |
-| 188 | PLAN-fu-foundation.md | 12/24 | 12 open |
+| 186 | PLAN-fu-legal.md | 4/6 | 2 open |
+| 187 | PLAN-fu-secrets.md | 6/12 | 6 open |
+| 188 | PLAN-fu-foundation.md | 14/24 | 10 open |
 | 189 | PLAN-fu-foundation-cluster.md | 5/7 | 2 open |
 | 190 | PLAN-fu-detection.md | 7/17 | 10 open |
 | 191 | PLAN-fu-rehearsal.md | 4/16 | 12 open |
 | 192 | PLAN-fu-cluster-rehearsal.md | 2/5 | 3 open |
 | 193 | PLAN-fu-approvals.md | 4/11 | 7 open |
-| 194 | PLAN-fu-apply.md | 2/14 | 12 open |
+| 194 | PLAN-fu-apply.md | 3/14 | 11 open |
 | 195 | PLAN-fu-surfaces.md | 2/14 | 12 open |
 | 196 | PLAN-fu-cluster-apply.md | 2/5 | 3 open |
 | 197 | PLAN-fu-docs-translation.md | 1/5 | 4 open |
 | 198 | PLAN-openbao-migration.md | 2/10 | 8 open |
-| 199 | PLAN-local-load-github-feed.md | 7/12 | 5 open |
+| 199 | PLAN-local-load-github-feed.md | 8/12 | 4 open |
 | 200 | PLAN-machine-access-approvals.md | 8/29 | 21 open |
 | 201 | PLAN-writer-chains-and-floor.md | 8/10 | 2 open |
 | 202 | PLAN-route-selftests-through-controls-lib.md | 3/5 | 2 open |
@@ -639,7 +639,7 @@ Promoted, from the plan files:
 | 207 | PLAN-account-deadline-jobs.md | 0/3 | 3 open |
 | 208 | PLAN-d1-recovery-readiness.md | 1/6 | 5 open |
 | 209 | PLAN-land-queue-speed.md | 8/9 | 1 open |
-| 210 | PLAN-worklist-retirement.md | 5/6 | 1 open |
+| 210 | PLAN-worklist-retirement.md | 6/6 | done |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue

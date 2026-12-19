@@ -169,9 +169,10 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
 - [ ] GR27 [writer] The canary family and `repo replicate refresh` leave `aiAccess: handoff` only after their live proofs (R34): the table rows change to the class the operator signed, and the generator test pins that.
   Depends on: GR7, PLAN-canary-on-clusters.md#839c5060, PLAN-cluster-live-proofs.md#704a344f. The two are C8 and B6, the R34 proofs.
   Control: with either proof box unticked in the fixture ledger, the generator keeps the rows at `handoff` and the test pins it. Accept: `cd packages/cli && npx vitest run src/config/__tests__/command-reversibility.test.ts && cd ../.. && npm run check:ci-cli-contract` rc 0
-- [ ] GR24 [lead] Coordinate with the remote-mcp program owner: record a ruling row in agent/programs/remote-mcp/02-decisions.md that a passkey tap on one argv counts as the human opt-in of D22 (R12) and that the hosted MCP route holds X-class calls through elicitation or `PENDING_APPROVAL` under D18 and D21.
+- [x] GR24 [lead] Coordinate with the remote-mcp program owner: record a ruling row in agent/programs/remote-mcp/02-decisions.md that a passkey tap on one argv counts as the human opt-in of D22 (R12) and that the hosted MCP route holds X-class calls through elicitation or `PENDING_APPROVAL` under D18 and D21.
   Depends on: none.
   Accept: `grep -n 'small-model-ai R12' agent/programs/remote-mcp/02-decisions.md` rc 0
+    (ticked) 2026-12-19T13:50:05Z by d778be9d: agent/programs/remote-mcp/02-decisions.md D59 (new row after D58) records that a passkey tap on one argument list counts as the human opt-in of D22 (small-model-ai R12, ASKED:2026-12-06T17:21Z) and that the hosted MCP route holds X-class calls through elicitation or PENDING_APPROVAL under D18 and D21; grep -n 'small-model-ai R12' prints the row, rc 0.
 
 ### Phase Wave 3: proof, translations, live
 

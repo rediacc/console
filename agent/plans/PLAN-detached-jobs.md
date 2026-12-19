@@ -627,6 +627,7 @@ Amended by section 15: an MCP tool waits up to the attach window and returns the
 
 - [x] J8b [writer] MCP attach window and overlaps. After J6b and J8. Each machine-plane tool runs the child `rdc` with the 20 s attach window (an internal flag or environment variable that the child reads into `attachWindowMs`), and returns either the command's result or the ticket envelope with `next: "job_status"`. `overlaps` is a structured field of the tool result, and a BUSY refusal is a tool error carrying `overlaps`. Tool descriptions say "returns the result, or a job id when the run outlasts about 20 s".
     (ticked) 2026-11-04T17:44:30Z by d778be9d: commit:141379d1b vitest of src/commands/mcp from packages/cli rc=0 on this tree; the child reads REDIACC_JOB_CLIENT=mcp
+    (corrected 2026-12-19, lead d778be9d, PLAN-sma-command-knowledge.md#6034c119 CK18) `ATTACH_WINDOW_NOTE` (packages/cli/src/commands/mcp/tool-factory.ts) leaves every tool description in the CK9 landing of PLAN-sma-command-knowledge.md#ac9c1f96; the attach window itself is unchanged and its one-sentence reminder moves to the system prompt (PLAN-sma-chat-loop.md#7ea0033d CL7). Only live boxes of this plan stay open, so no open box edits the note.
 
   Tests: a fake 2 s `repo create` returns its result; a fake 60 s `backup snapshot` returns a job id in under 30 s; the parsed result of an overlap carries `overlaps[0].attach`; the coverage test lists every machine-plane tool with the window; control: an `other`-plane tool (`backup usage`) carries no window.
 

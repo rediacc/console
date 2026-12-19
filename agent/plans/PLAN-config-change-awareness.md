@@ -209,5 +209,6 @@ The setting: migration `NNNN_notice_popups_pref.sql` adds `notice_popups` (integ
 
 1. The unread-count request gains a store lookup, a list and one team-access decision per team every 5 minutes per visible tab. The list reads D1 only (no blob, no token), and a heads failure never fails the count (H3).
 2. A merge resolved in the browser holds decrypted values of three versions at once; the dialog redacts secrets as the editor does, and nothing leaves the tab.
+    (corrected 2026-12-19, lead d778be9d, PLAN-fu-secrets.md#049ac4f2 FKC1, F12') the merge and review dialogs keep a repo secret path redacted in every case, including inside a reveal window, because no surface shows a repo secret value after it is set.
 3. A key change bumps every entry's version (Context 4); D5 reloads it silently, and the next push of a dirty editor merges against it like any other version.
 4. Migrations from PLAN-config-modes.md land in the same range; every migration box takes the next free number at landing.

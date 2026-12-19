@@ -179,11 +179,12 @@ Order: the module, then the verb and the hook wiring in parallel, then the judge
     Needs: none
     Accept: CLAUDE.md:64-65 and docs/agent-reference/loop-prompt.md:30 name `worklist.py --status <me>` and the D6 contract. `grep -n "every open task by id" CLAUDE.md docs/agent-reference/loop-prompt.md` prints nothing. CLAUDE.md:102-103 (what may appear under `## Remaining`) is unchanged.
     (ticked) 2026-11-23T08:11:47Z by ace763dd: commit:008ae77f91 fileline:docs/agent-reference/loop-prompt.md:30 -- CLAUDE.md:66 and docs/agent-reference/loop-prompt.md:30 name worklist.py --status <me> and the D6 message contract; grep "every open task by id" prints nothing; check:ci-prose-style, doc-region-parity, scope-mirrors rc 0
-- [ ] X1 [lead] Record in PLAN-stop-hook-retro-20261117.md that J1 replaces R20261117.1, keeping the box line byte-identical
+- [x] X1 [lead] Record in PLAN-stop-hook-retro-20261117.md that J1 replaces R20261117.1, keeping the box line byte-identical
     Owns: agent/plans/PLAN-stop-hook-retro-20261117.md
     Depends on: J1.
     Needs: none
     Accept: an indented `(corrected 2026-11-18 ...)` line under R20261117.1 names this plan's J1 and the removed MISSING IDS fact. `npm run check:ci-plan-boxes` exits 0 with that box's signature unchanged. The box closes through `worklist.py --plan-tick` with evidence citing J1's commit and the passing test_wl_judge_facts.py run.
+    (ticked) 2026-12-19T13:49:34Z by d778be9d: The correction line stands at agent/plans/PLAN-stop-hook-retro-20261117.md:200 under R20261117.1 (committed in 82cc44cc39): it names J1 of PLAN-stop-hook-store-status.md (commit:e60b367ffd) and the removed MISSING IDS fact, and the R20261117.1 box line is untouched; check:ci-plan-boxes rc 0 with every box signature unchanged; test_wl_judge_facts.py 72 passed rc 0 on 2026-12-19; J1 ticked at commit:e60b367ffd.
 - [ ] V1 [lead] One gate pass on the finished tree: hook integrity, every stop-hook suite, the effort table and the plan citations
     Owns: agent/plans/PLAN-stop-hook-store-status.md
     Depends on: R1, D1, X1.

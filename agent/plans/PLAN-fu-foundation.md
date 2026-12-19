@@ -51,14 +51,16 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
 
 For every writer box the failing test and its fix land in one commit, with the red run quoted in the commit body; no red-only commit is pushed.
 
-- [ ] FDC2 [lead] I3: file a worklist item to the owner of PLAN-sma-guardrails GR13 saying FD10 builds the one keep-until and skip-backup mark and GR13 reads it, and add a correction line naming PLAN-fu-foundation.md#FD10 to PLAN-sma-guardrails.md.
+- [x] FDC2 [lead] I3: file a worklist item to the owner of PLAN-sma-guardrails GR13 saying FD10 builds the one keep-until and skip-backup mark and GR13 reads it, and add a correction line naming PLAN-fu-foundation.md#FD10 to PLAN-sma-guardrails.md.
   Depends on: none.
   Owns: the worklist item and the one correction line.
   Accept: `grep -n 'PLAN-fu-foundation.md#FD10' agent/plans/PLAN-sma-guardrails.md` rc 0
-- [ ] FDC3 [lead] I5: file a worklist item to the owner of PLAN-cli-approval-tap AP13 saying FD14 builds the signed org policy object and AP13 carries its setting inside it, and add a correction line naming PLAN-fu-foundation.md#FD14 to PLAN-cli-approval-tap.md.
+    (ticked) 2026-12-19T13:51:04Z by d778be9d: Item #<id> ticked with commit:82cc44cc39; the correction line stands at agent/plans/PLAN-sma-guardrails.md:149 under GR13 and names PLAN-fu-foundation.md#FD10 (ticked there), whose mark GR13 reads. Items filed: #1b6d79e3.
+- [x] FDC3 [lead] I5: file a worklist item to the owner of PLAN-cli-approval-tap AP13 saying FD14 builds the signed org policy object and AP13 carries its setting inside it, and add a correction line naming PLAN-fu-foundation.md#FD14 to PLAN-cli-approval-tap.md.
   Depends on: none.
   Owns: the worklist item and the one correction line.
   Accept: `grep -n 'PLAN-fu-foundation.md#FD14' agent/plans/PLAN-cli-approval-tap.md` rc 0
+    (ticked) 2026-12-19T13:51:10Z by d778be9d: Item #<id> ticked with commit:82cc44cc39; the correction line stands at agent/plans/PLAN-cli-approval-tap.md:113 under AP13 and names PLAN-fu-foundation.md#FD14 (ticked there), the signed org policy object that carries AP13's setting. Items filed: #ad181672.
 - [x] FD1 [writer] Named-volume scope, content hash and binary flag on diff entries (private/renet/pkg/repodiff/filter.go:21-28, private/renet/pkg/repodiff/types.go:44-76).
   Depends on: none.
   Owns: private/renet/pkg/repodiff/{types,engine,filter,confirm,walk,mountset}.go and their tests, private/renet/cmd/renet/repository_diff.go. Tests first: a change inside a named volume yields no entry today.

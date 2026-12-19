@@ -15,6 +15,7 @@ Live-Proof: bench -- the portal fixes (dock, Runs history, run details, command 
 Docs, proofs and limits:
 
 - R1 (ASKED:2026-12-03T09:04Z): the CLI reference page (/docs/cli-application) may stay one large page. Every other docs page the portal links to is rewritten to about 500 words, with screenshots where the page describes a screen: one short page per portal screen.
+    (corrected 2026-12-19, lead d778be9d, PLAN-sma-command-knowledge.md#6034c119 CK18) ruling R60 of the small-model-ai program (ASKED:2026-12-07T06:11Z, confirmed ASKED:2026-12-07T07:36Z) keeps `cli-application` as the one command reference page and adds each command's card content as an anchored section on it; no per-command page ships, so R1 stands unchanged.
 - R2 (ASKED:2026-12-03T09:04Z): a doc section's proof whose code changed is "something between fail and warn", ruled as "fail unless the agent confirms". A missing file or symbol fails outright. A changed hash fails unless the triage agent confirms the section is still correct.
 - R3 (ASKED:2026-12-03T09:04Z): the Sonnet triage agent, run in CI and locally, may approve "still correct" on its own, with a written reason recorded beside the new hash.
 - R4 (ASKED:2026-12-03T09:04Z): screenshots are English only, light theme only, generated from a local seeded portal (never bench or production) and stored in git as WebP.

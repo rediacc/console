@@ -36,9 +36,10 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   (corrected ASKED:2026-12-18T21:00Z) The operator ruled the wording finalized without counsel by the Fable consultant (worklist #3a041999 batch 7). The answers recorded in place of counsel's: liability limit is the greater of twelve months of fees and USD 1,000 (USD 100 where no fee is due), three times that for data-protection and security breaches (the super-cap); loss of data moves from the excluded losses to the restore cost inside the limit; an Early Access Feature under a signed addendum is set apart from No-Charge Services with 14 days' notice of change; the word "lossless" is replaced by a description of the Maintenance Policy mechanism and its recovery point. Reasoning for each number in /tmp/writers-now/1121-1-legal-final.md section 3; English Terms version 2026-12-18 landed in 62a1be2d2b.
     (ticked) 2026-12-18T21:38:50Z by d778be9d: answers recorded under the box in place of counsel by the operator ruling ASKED:2026-12-18T21:00Z (worklist #3a041999 batch 7); English Terms version 2026-12-18 (material, effective 2027-01-17) in commit:62a1be2d2b, registry .ci/config/legal-documents.json:1; npm run check:ci-terms-version rc=0
   (corrected 2026-12-18, review fa2def2a) Accept read as: the operator-ruled answers recorded under the box in place of counsel's.
-- [ ] FLC1 [lead] I2: add the correction line to PLAN-ai-security-fixes-mobile LG3 ("revised by PLAN-fu-legal.md#FL3, F42") and file a worklist item to that plan's owner.
+- [x] FLC1 [lead] I2: add the correction line to PLAN-ai-security-fixes-mobile LG3 ("revised by PLAN-fu-legal.md#FL3, F42") and file a worklist item to that plan's owner.
   Depends on: none.
   Owns: the worklist item only. Accept: the worklist item id recorded in the tick evidence
+    (ticked) 2026-12-19T13:50:57Z by d778be9d: Item #<id> ticked with commit:82cc44cc39; the correction line stands at agent/plans/PLAN-ai-security-fixes-mobile.md:216 under LG3 ('revised by PLAN-fu-legal.md#FL3, F42'). Items filed: #1d163abc.
 - [ ] FL2 [writer] The early-access addendum text and the acknowledgement elements (03-legal-research.md section 4), English, in the program's legal record.
   Depends on: FL1.
   Owns: agent/programs/fork-upgrades/03-legal.md (new). Text only, no red-first test. Accept: `npm run check:ci-prose-style` rc 0

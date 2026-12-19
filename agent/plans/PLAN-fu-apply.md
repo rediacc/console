@@ -30,9 +30,10 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 
 Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
-- [ ] FAC1 [lead] I2: add the correction line "replaced by PLAN-fu-apply.md#FA5" under PLAN-sma-chat-loop.md CL14 and file a worklist item to that plan's owner.
+- [x] FAC1 [lead] I2: add the correction line "replaced by PLAN-fu-apply.md#FA5" under PLAN-sma-chat-loop.md CL14 and file a worklist item to that plan's owner.
   Depends on: none.
   Owns: the correction line and the worklist item. Accept: `grep -n 'PLAN-fu-apply.md#FA5' agent/plans/PLAN-sma-chat-loop.md` rc 0, with the item id in the tick evidence
+    (ticked) 2026-12-19T13:51:16Z by d778be9d: Item #<id> ticked with commit:82cc44cc39; the correction line stands at agent/plans/PLAN-sma-chat-loop.md:112 under CL14 ('replaced by PLAN-fu-apply.md#FA5'). Items filed: #31f9b496.
 - [ ] FA1 [writer] Short-stop apply with a journal: commit the rollback point, write config, start, run the commands, loopback health, compare the diff with the rehearsal's prediction, lossless restore on any failure; new private/renet/pkg/apply/run.go and journal.go, verb in new private/renet/cmd/renet/repository_apply.go.
   Depends on: PLAN-fu-rehearsal.md#RH4, PLAN-fu-approvals.md#AK4, PLAN-fu-foundation.md#FD5, PLAN-fu-foundation.md#FD13.
   Owns: run.go, journal.go, repository_apply.go and their tests. Tests first: a planted failing health check leaves production open. Accept: `cd private/renet && go test ./pkg/apply/... && go test ./cmd/renet/ -run 'Apply'` rc 0
@@ -48,6 +49,7 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
 - [ ] FA5 [writer] Fix-flow takeover: a production caller for `composeFixPrompt` (fix-prompt.ts:158), the `fix` context accepted from the account (packages/cli/src/services/serve/ai-request-schemas.ts:212,262), the executor fix-approval route.
   Depends on: PLAN-sma-security-first.md#SC2, PLAN-sma-security-first.md#SC3, PLAN-sma-executor-cost.md#EC1. File order only.
   Owns: ai-approval-routes.ts, ai-request-schemas.ts, ai-routes.ts, fix-prompt.ts. Tests first: a `fix` turn is refused. Accept: `cd packages/cli && npx vitest run src/services/serve src/services/ai` rc 0
+    (corrected 2026-12-19, lead d778be9d, PLAN-sma-chat-loop.md#2a829b46 CL14) FA5 also carries FINDINGS J5: the plan hash in packages/shared/src/advisory/fix-plan.ts covers the strategy, the sorted repos and the keyed step digests and omits each step's `dataLoss` and the plan's `coverage`, and packages/cli/src/services/ai/autonomy.ts never reads `coverage`; both files join this box's Owns when it is leased.
 - [ ] FA6 [writer] "Fix with AI" sends the case context instead of the plain sentence of CaseDetail.tsx:157-165; English keys in en/advisories.json.
   Depends on: FA5, PLAN-fu-approvals.md#AK5.
   Owns: CaseDetail.tsx, private/account/web/src/i18n/locales/en/advisories.json. Tests first: the plain chat sentence is sent. Accept: `cd private/account/web && npx vitest run src/pages/advisories` rc 0

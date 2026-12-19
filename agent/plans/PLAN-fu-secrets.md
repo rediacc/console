@@ -32,9 +32,10 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 
 Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
-- [ ] FKC1 [lead] Ask the owners of PLAN-config-editor and PLAN-config-change-awareness (ConfigEditor.tsx) to hide reveal for repo secret paths; align with PLAN-sma-secrets SC5 and SC8; `ui/tabs.tsx` stays with PLAN-chat-surface.
+- [x] FKC1 [lead] Ask the owners of PLAN-config-editor and PLAN-config-change-awareness (ConfigEditor.tsx) to hide reveal for repo secret paths; align with PLAN-sma-secrets SC5 and SC8; `ui/tabs.tsx` stays with PLAN-chat-surface.
   Depends on: none.
   Owns: the worklist items only. Accept: the worklist item ids recorded in the tick evidence
+    (ticked) 2026-12-19T13:51:54Z by d778be9d: coordination recorded as correction lines at agent/plans/PLAN-config-editor.md:24 and agent/plans/PLAN-config-change-awareness.md:212; items filed for the owner's open work: #c35f334c, #86ef8292.
 - [x] FK1 [writer] Every CLI reveal path keeps repo secret values as stubs: `config edit --reveal` and `--dump --reveal` (packages/cli/src/commands/config/edit.ts:70-85) and `config show --reveal` (packages/cli/src/commands/config.ts:253, :416).
   Depends on: none.
   Owns: packages/cli/src/commands/config.ts, packages/cli/src/commands/config/edit.ts, packages/cli/src/commands/__tests__/config-show-reveal-secret-paths.test.ts (new). Tests first: the test expects a stub for a repo secret path from each command and gets the value today. Accept: `cd packages/cli && npx vitest run src/commands/__tests__` rc 0

@@ -42,9 +42,10 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
 - [ ] FSL0 [live] Bench spike (02-review-r4.md section 4, tests 1 and 2): Traefik router precedence between two repos, and egress `none` mode on an Ubuntu-default host; the result decides FS2 and FS3's details.
   Depends on: none.
   Evidence only, no file. Accept: the two results recorded under the box
-- [ ] FSC1 [lead] I2: add the correction line to PLAN-ai-security-fixes-mobile RV5 ("replaced by PLAN-fu-security-now.md#FS4, no `--force`") and file a worklist item to that plan's owner.
+- [x] FSC1 [lead] I2: add the correction line to PLAN-ai-security-fixes-mobile RV5 ("replaced by PLAN-fu-security-now.md#FS4, no `--force`") and file a worklist item to that plan's owner.
   Depends on: none.
   Owns: the worklist item only. Accept: the worklist item id recorded in the tick evidence
+    (ticked) 2026-12-19T13:50:51Z by d778be9d: Item #<id> ticked with commit:82cc44cc39; the correction line stands at agent/plans/PLAN-ai-security-fixes-mobile.md:273 under RV5 ('replaced by PLAN-fu-security-now.md#FS4, no --force'). Items filed: #4eacd1aa.
 - [x] FS1 [writer] S1: merge reads, writes and deletes resolve beneath the result mount, and `--base` is validated as a GUID (private/renet/pkg/repomerge/merge.go:147-184).
   Depends on: none.
   Owns: private/renet/pkg/repomerge/merge.go, private/renet/pkg/repomerge/merge_test.go, private/renet/cmd/renet/repository_merge.go. Tests first: the private S1 fixture expects a refusal and fails today. Accept: `cd private/renet && go test ./pkg/repomerge/...` rc 0
