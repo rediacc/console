@@ -424,9 +424,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 35 of 211.
-- Boxes done: 2756 of 3509 (78%).
-- Boxes open: 753.
+- Plans done: 39 of 211.
+- Boxes done: 2760 of 3509 (78%).
+- Boxes open: 749.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -595,12 +595,12 @@ Promoted, from the plan files:
 | 163 | PLAN-run-animations.md | 34/35 | 1 open |
 | 164 | PLAN-email-templates.md | 8/11 | 3 open |
 | 165 | PLAN-box-lease-binding.md | 8/11 | 3 open |
-| 166 | PLAN-settings-ui-components.md | 6/7 | 1 open |
+| 166 | PLAN-settings-ui-components.md | 7/7 | done |
 | 167 | PLAN-settings-ui-migration.md | 4/11 | 7 open |
 | 168 | PLAN-settings-ui-gates.md | 8/9 | 1 open |
-| 169 | PLAN-app-chrome.md | 9/10 | 1 open |
-| 170 | PLAN-ui-themes.md | 6/7 | 1 open |
-| 171 | PLAN-run-result-store.md | 7/8 | 1 open |
+| 169 | PLAN-app-chrome.md | 10/10 | done |
+| 170 | PLAN-ui-themes.md | 7/7 | done |
+| 171 | PLAN-run-result-store.md | 8/8 | done |
 | 172 | PLAN-chat-surface.md | 9/15 | 6 open |
 | 173 | PLAN-sma-foundation.md | 9/12 | 3 open |
 | 174 | PLAN-sma-security-first.md | 10/10 | done |

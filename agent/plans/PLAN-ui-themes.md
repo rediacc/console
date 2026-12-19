@@ -84,8 +84,9 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Depends on: TH1, TH2, TH3, TH6, TH7, PLAN-app-chrome.md#AC5.
   Brief: package/reference/screenshots/themes/*.jpg (the before and target set); package/docs/07-agent-workflow.md section 4 (bench live proof in Light and in one dark style); package/reference/preview/README.md (the preview scripts are a visual reference only and are never ported or run for this proof).
     (ticked) 2026-12-09T20:11:26Z by d778be9d: tick-proven: live-proof lp-61c9f3cff8fa bench account-smoke rc=0 v=6b037e6c-eec3-4bfc-a4a0-b974b7fcd00b
-- [ ] LP-bench [live] Fresh bench receipt through worklist.py --live-proof, after this plan's bench-deployable boxes land.
+- [x] LP-bench [live] Fresh bench receipt through worklist.py --live-proof, after this plan's bench-deployable boxes land.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-19T21:20:46Z by d778be9d: live-proof lp-f0b5bf354fce bench account-smoke rc=0 v=581e8d53-544a-41d3-bd0c-c515c16e5232
 
 ## Risks
 

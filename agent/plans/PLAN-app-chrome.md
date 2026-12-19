@@ -93,8 +93,9 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Depends on: AC1, AC2, AC3, AC5, AC6, AC8, PLAN-ui-themes.md#TH1.
   Brief: package/docs/05-app-chrome.md "The user menu after all changes"; package/reference/screenshots/chat/06-user-menu-theme-submenu.png and 07-user-menu-install-app.jpg (the targets); package/docs/07-agent-workflow.md section 4 (bench proof in Light and in one dark style).
     (ticked) 2026-12-09T17:11:46Z by d778be9d: tick-proven: live-proof lp-e865d615968e bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
-- [ ] LP-bench [live] Fresh bench receipt through worklist.py --live-proof, after this plan's bench-deployable boxes land.
+- [x] LP-bench [live] Fresh bench receipt through worklist.py --live-proof, after this plan's bench-deployable boxes land.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-19T21:20:27Z by d778be9d: live-proof lp-ff3b91a014a1 bench account-smoke rc=0 v=581e8d53-544a-41d3-bd0c-c515c16e5232
 
 ## Risks
 

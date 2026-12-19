@@ -84,8 +84,9 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Depends on: RS3, RS4, RS5, PLAN-chat-surface.md#CS2.
   Brief: package/docs/06-findings.md F2 (the reload that lost the table); package/reference/screenshots/chat/01-after-result-tab.jpg and 03-output-tab-copy-partial.png (what the card shows after the reload); package/docs/07-agent-workflow.md section 4 (bench live proof).
     (ticked) 2026-12-09T20:11:27Z by d778be9d: tick-proven: live-proof lp-1ba17ef4bdfe bench account-smoke rc=0 v=6b037e6c-eec3-4bfc-a4a0-b974b7fcd00b
-- [ ] LP-bench [live] Fresh bench receipt through worklist.py --live-proof, after this plan's bench-deployable boxes land.
+- [x] LP-bench [live] Fresh bench receipt through worklist.py --live-proof, after this plan's bench-deployable boxes land.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-19T21:20:37Z by d778be9d: live-proof lp-561584b17042 bench account-smoke rc=0 v=581e8d53-544a-41d3-bd0c-c515c16e5232
 
 ## Risks
 
