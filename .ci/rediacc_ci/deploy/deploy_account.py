@@ -69,6 +69,7 @@ from rediacc_ci import log
 from rediacc_ci.core import common
 from rediacc_ci.core import wrangler as wrangler_cmd
 from rediacc_ci.deploy import console_executor, deploy_proxy, deploy_record, migration_guard
+from rediacc_ci.dev import git_bounded
 from rediacc_ci.ops import (
     backup_d1,
     export_seal,
@@ -536,11 +537,11 @@ def deploy_argv(config: str, build: str = "") -> list[str]:
 
 def build_commit(source_dir: pathlib.Path) -> str:
     """The full commit `source_dir` (the account worker tree the build runs in) stands at, or "" when it cannot be read or `source_dir` is not the top of its own checkout (an uninitialized submodule directory sits inside the monorepo, whose HEAD is not the tree's build)."""
-    done = subprocess.run(
+    done = git_bounded.run(
         ["git", "-C", str(source_dir), "rev-parse", "--show-toplevel", "HEAD"],
+        timeout=git_bounded.GIT_TIMEOUT_S,
         capture_output=True,
         text=True,
-        check=False,
     )
     lines = done.stdout.splitlines()
     if done.returncode != 0 or len(lines) != 2:
