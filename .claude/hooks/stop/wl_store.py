@@ -1189,6 +1189,7 @@ def _copy_fold(fold):
         fold.md_hash,
         [dict(e) for e in fold.lineage],
         statuses={k: _copy_value(v) for k, v in fold.statuses.items()},
+        retired=[{k: _copy_value(v) for k, v in r.items()} for r in getattr(fold, "retired", ())],
     )
 
 
@@ -1408,6 +1409,10 @@ def _fold_events(events, statuses=None):
             if isinstance(ev.get("lw"), list):
                 # COMPACT CARRY-OVER of the lease history below: a compacted log has no lease events for a done item, and the judge's `item-writers` fix-set is joined on exactly that history.
                 records[rid]["lease_workers"] = [str(w) for w in ev["lw"] if w]
+            if ev.get("rb"):
+                # COMPACT CARRY-OVER of a retirement (PLAN-worklist-retirement.md WR1): its batch and reason, so `--unretire --batch` still finds the row after a compaction.
+                records[rid]["retire_batch"] = str(ev["rb"])
+                records[rid]["retire_why"] = str(ev.get("rw", ""))
             if isinstance(ev.get("am"), dict) and ev["am"].get("aid"):
                 # COMPACT CARRY-OVER of a live arm (agent/plans/PLAN-armed-actions.md Design 1): the arm, its latch and its start stamp, so an arm survives compact_store with the same `aid`.
                 records[rid]["arm"] = dict(ev["am"])
@@ -1466,7 +1471,7 @@ def _fold_events(events, statuses=None):
                 rec = owner_rec
                 rec["owner"] = ev.get("o")
                 rec["upd"] = at
-        elif kind in ("state", "update", "lease", "unlease", "tomb", "triage"):
+        elif kind in ("state", "update", "lease", "unlease", "tomb", "untomb", "triage"):
             ev_rec = records.get(ev.get("id"))
             if ev_rec is None:
                 continue
@@ -1527,6 +1532,16 @@ def _fold_events(events, statuses=None):
                     rec["lastnote"] = note
             elif kind == "tomb":
                 rec["state"] = "~"
+                # A retirement (`--retire`, PLAN-worklist-retirement.md WR1) names its batch and reason, so `--unretire` can return the batch.
+                if ev.get("batch"):
+                    rec["retire_batch"] = str(ev["batch"])
+                    rec["retire_why"] = str(ev.get("why", ""))
+            elif kind == "untomb":
+                # THE RETIREMENT UNDO (`--unretire`): a retired row returns to plain open; a row in any other state is left as it is.
+                if rec["state"] == "~":
+                    rec["state"] = " "
+                    rec.pop("retire_batch", None)
+                    rec.pop("retire_why", None)
             elif kind == "triage":
                 # v16: the size verdict --triage recorded for this finding. Only 'plan-subagent' carries a plan path, and the guide probes that path on disk, so a "big" finding whose design was never written is visible instead of forgotten.
                 rec["triage"] = {
@@ -1544,8 +1559,10 @@ class Fold:
     line (rendered legacy shape), first/upd stamps, origin, until/worker.
     """
 
-    def __init__(self, items, md_hash, lineage=(), statuses=None):
+    def __init__(self, items, md_hash, lineage=(), statuses=None, retired=None):
         self.items = items
+        # The rows a `--retire` batch closed (state '~' with a batch id, PLAN-worklist-retirement.md WR1), kept apart from `items` so no reader of live work sees them, and kept at all so a compaction re-emits them and `--unretire` still finds its batch.
+        self.retired = list(retired or [])
         self.md_hash = md_hash
         self.lineage = list(lineage)
         self.by_id = {r["id"]: r for r in items}
@@ -1679,16 +1696,18 @@ def load(worklist, sync=True):
             for k in dele:
                 md_keys.discard(k)
 
-    items = []
+    items, retired = [], []
     for k in list(md_keys) + [i for i in cli_ids if i not in md_keys]:
         rec = records.get(k)
+        if rec is not None and rec.get("state") == "~" and rec.get("retire_batch"):
+            retired.append(dict(rec))
         if rec is None or rec.get("state") == "~":
             continue
         rec = dict(rec)
         rec["line"] = _render_line(rec)
         items.append(rec)
     items.sort(key=lambda r: (r.get("first", ""), r["id"]))
-    fold = Fold(items, md_hash, lineage, statuses=statuses_box[0])
+    fold = Fold(items, md_hash, lineage, statuses=statuses_box[0], retired=retired)
     if memo_on and last_h == md_hash:
         if len(_FOLD_MEMO) >= 4:
             _FOLD_MEMO.clear()
@@ -1811,6 +1830,24 @@ def status_event(worklist, by, worker, size, mtime, inflight="", silent=False):
             }
         ],
     )
+
+
+def retire_items(worklist, by, rows, batch):
+    """Append one `tomb` event per `(item id, why)` of `rows`, each carrying `batch`, in ONE `append_events` call (PLAN-worklist-retirement.md WR1)."""
+    at = C.stamp_now()
+    append_events(
+        worklist,
+        [
+            {"ev": "tomb", "id": item_id, "at": at, "by": by, "why": why, "batch": batch}
+            for item_id, why in rows
+        ],
+    )
+
+
+def unretire_items(worklist, by, item_ids):
+    """Append one `untomb` event per id of `item_ids` in one call: each retired row returns to plain open."""
+    at = C.stamp_now()
+    append_events(worklist, [{"ev": "untomb", "id": i, "at": at, "by": by} for i in item_ids])
 
 
 def tomb_item(worklist, by, item_id, why):
@@ -2159,7 +2196,7 @@ def snapshot_events(fold, by="compact"):
         for ev in (getattr(fold, "phase", None) or {}).values()
         if ev.get("mode") != "build"
     )
-    for r in fold.items:
+    for r in [*fold.items, *getattr(fold, "retired", ())]:
         if r["origin"] != "cli":
             continue
         add_ev = {
@@ -2185,6 +2222,9 @@ def snapshot_events(fold, by="compact"):
             add_ev["lw"] = list(r["lease_workers"])
         if r.get("mg"):
             add_ev["mg"] = r["mg"]
+        if r["state"] == "~" and r.get("retire_batch"):
+            add_ev["rb"] = r["retire_batch"]
+            add_ev["rw"] = r.get("retire_why", "")
         # A LIVE ARM rides its item's `add` (agent/plans/PLAN-armed-actions.md Design 1): the fold drops unknown events and this builder re-emits only what it names, so an arm left out here is lost at the first compaction. A started arm is consumed and a done or tombstoned item makes its arm inert, so neither is carried.
         _arm = r.get("arm")
         if (

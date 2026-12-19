@@ -750,7 +750,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-windows-lane.md` | executing | 290 | 14 | 18 | 77308 |
 | `agent/plans/PLAN-wire-account-vitest-ci.md` | compacted | 39 | 0 | 0 | 3063 |
 | `agent/plans/PLAN-wl-report-liveness-oracle.md` | compacted | 52 | 0 | 7 | 3665 |
-| `agent/plans/PLAN-worklist-retirement.md` | approved | 38 | 6 | 0 | 5911 |
+| `agent/plans/PLAN-worklist-retirement.md` | approved | 38 | 6 | 0 | 5944 |
 | `agent/plans/PLAN-worktree-lease.md` | approved | 358 | 1 | 15 | 59821 |
 | `agent/plans/PLAN-writer-chains-and-floor.md` | approved | 50 | 4 | 6 | 12235 |
 | `agent/plans/PLAN-www-bundle-determinism.md` | compacted | 38 | 0 | 0 | 2592 |

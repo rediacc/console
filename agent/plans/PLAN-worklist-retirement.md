@@ -7,7 +7,7 @@ First-Seen: 2026-12-19
 Updated: 2026-12-19
 Priority: P1
 Concurrency: exclusive -- one inline implementer edits the worklist store, its CLI and the report fold in order
-Owns: agent/plans/PLAN-worklist-retirement.md, .claude/hooks/stop/wl_store.py, .claude/hooks/stop/wl_cli.py, .claude/hooks/stop/worklist.py, .claude/hooks/stop/wl_reportfold.py, .claude/hooks/stop/wl_spawntrack.py, .claude/rediacc_hooks/tests/test_wl_retire.py, .claude/rediacc_hooks/tests/test_wl_reportfold.py, .claude/rediacc_hooks/tests/test_wl_spawntrack.py, scripts/dev/brief_facts.py, .ci/rediacc_ci/tests/test_dev_brief_facts.py, .claude/commands/brief.md, CLAUDE.md
+Owns: agent/plans/PLAN-worklist-retirement.md, .claude/hooks/stop/wl_retire.py, .claude/hooks/stop/wl_store.py, .claude/hooks/stop/wl_cli.py, .claude/hooks/stop/worklist.py, .claude/hooks/stop/wl_reportfold.py, .claude/hooks/stop/wl_spawntrack.py, .claude/rediacc_hooks/tests/test_wl_retire.py, .claude/rediacc_hooks/tests/test_wl_reportfold.py, .claude/rediacc_hooks/tests/test_wl_spawntrack.py, scripts/dev/brief_facts.py, .ci/rediacc_ci/tests/test_dev_brief_facts.py, .claude/commands/brief.md, CLAUDE.md
 
 ## Rulings
 

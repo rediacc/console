@@ -1864,6 +1864,31 @@ def _boxaudit_cli(argv):
         die("%s\n\n%s" % (exc, M.CLI_BOXAUDIT_USAGE))
 
 
+def _retire_cli(argv):
+    """--retire <me> --from <verdicts.jsonl> --batch <id> [--write] | --unretire <me> --batch <id>|<item id>... (agent/plans/PLAN-worklist-retirement.md WR1). The logic is wl_retire's."""
+
+    def die(msg):
+        print(msg, file=sys.stderr)
+        sys.exit(2)
+
+    usage = (
+        "usage: worklist.py --retire <me> --from <verdicts.jsonl> --batch <id> [--write]\n"
+        "       worklist.py --unretire <me> --batch <id> | <item id>..."
+    )
+    if len(argv) < 3:
+        die(usage)
+    me = argv[1]
+    if not C.PREFIX_RE.match(me):
+        die("bad prefix %r: pass YOUR session-id prefix first" % me)
+    _identity_or_die(me, die)
+    import wl_retire as WR
+
+    try:
+        sys.exit(WR.main(argv[0], argv[2:], me))
+    except ValueError as exc:
+        die("%s\n\n%s" % (exc, usage))
+
+
 def _tickproven_cli(argv):
     """--tick-proven <me> [--plan <file>]... [--write] [--all] (operator ruling 2026-12-04).
 
@@ -5856,6 +5881,9 @@ def main():
         return True
     if sys.argv[1:2] == ["--box-audit"]:
         _boxaudit_cli(sys.argv[1:])
+        return True
+    if sys.argv[1:2] in (["--retire"], ["--unretire"]):
+        _retire_cli(sys.argv[1:])
         return True
     if sys.argv[1:2] == ["--tick-proven"]:
         _tickproven_cli(sys.argv[1:])
