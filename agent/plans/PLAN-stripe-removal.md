@@ -28,7 +28,7 @@ Decide between keeping the dormant Stripe path behind BILLING_STRIPE (the parked
 ## Boxes
 
 - [x] SR1 [operator] Choose removal over the parked DEFAULT (#c3383490). Accept: the operator's answer quoted here.
-    (corrected ASKED:2026-12-19T14:01Z) The operator answered "Yes, removal stands": the Stripe checkout, plan-change and webhook code stays removed, and card payments would return only as a fresh integration.
+    (corrected ASKED:2026-12-19T14:01Z) The operator chose the option "Yes, removal stands", whose stated consequence was that the Stripe checkout, plan-change and webhook code stays removed and card payments would return only as a fresh integration.
     (ticked) 2026-12-19T14:01:51Z by d778be9d: operator answer ASKED:2026-12-19T14:01Z quoted at agent/plans/PLAN-stripe-removal.md:31: "Yes, removal stands"
 - [ ] SR2 [writer] Delete the code listed in Design. Accept: `cd private/account && npx tsc --noEmit && npx vitest run` rc 0, `cd private/account/web && npx tsc --noEmit` rc 0, `grep -rni "stripe" private/account/src --include=*.ts` lists only historical comments.
 - [x] LP-bench [live] Deploy the account Worker to bench and confirm the removed routes answer 404 and the admin plan change still works.

@@ -723,7 +723,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-stop-hook-store-status.md` | approved | 208 | 2 | 7 | 26610 |
 | `agent/plans/PLAN-stop-report-queue.md` | compacted | 38 | 0 | 0 | 2532 |
 | `agent/plans/PLAN-stripe-disable.md` | done | 92 | 0 | 8 | 16261 |
-| `agent/plans/PLAN-stripe-removal.md` | active | 38 | 1 | 2 | 3511 |
+| `agent/plans/PLAN-stripe-removal.md` | active | 38 | 1 | 2 | 3552 |
 | `agent/plans/PLAN-subagent-idle-detection.md` | compacted | 39 | 0 | 0 | 2696 |
 | `agent/plans/PLAN-sync-docker-latest-tag-with-releases.md` | compacted | 61 | 0 | 0 | 4171 |
 | `agent/plans/PLAN-terms-region-notice.md` | proposed | 121 | 1 | 9 | 30455 |
