@@ -22,10 +22,10 @@ Body-Sig: 6381f9e493233c3a
 Anchor: in-diff
 Claim: The new worktree_check branch (the got-keys gate, the skip set, the block-versus-advice split at SETASIDE_BLOCK_SECONDS) has no test: the commit's new tests only call wl_landqueue helpers directly, so a regression in this wiring that stops the block from firing would still pass the suite.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed 153220833469b74f7b0e4e4b2e477d9676f045c3 | d778be9d 2026-12-19T07:50:52Z
 
 ### b06ccaa6.2 [low] .claude/hooks/stop/wl_landqueue.py:829
 Anchor: in-diff
 Claim: setaside_class excludes only hold, hand-resolution and DIRT reasons, not the staged-changes deferral (land_queue.STAGED_RE) that the staged check already names; if its reason text matches none of the other patterns, that lease falls into OTHER and is named twice, with a second advice and a 30-minute block.
 Class: other
-Resolution: open
+Resolution: fixed 153220833469b74f7b0e4e4b2e477d9676f045c3 | d778be9d 2026-12-19T07:50:53Z
