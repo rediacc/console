@@ -22,6 +22,11 @@
       "repo": ".",
       "glob": "agent/**",
       "reason": "BLOCKER: agent/ holds session records (worklists, reviews, plans) that quote a version as the history of a bump; rewriting them on the next bump would falsify the record, so they are never copies"
+    },
+    {
+      "repo": ".",
+      "glob": "packages/shared/src/pq-kat/__tests__/fixtures/sources.json",
+      "reason": "BLOCKER: the known-answer fixtures record the Go and Node toolchains they were minted on (platforms.go.runtime); a toolchain bump does not mint them again, so rewriting the text on the next bump would falsify that provenance, and a per-line ignore would go dead the moment the bump moved the value"
     }
   ],
   "entries": [
@@ -4425,6 +4430,33 @@
           "file": ".ci/media/tts/Dockerfile",
           "role": "version",
           "match": "^ARG CUDA_TAG=(?<value>\\S+)$",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "toolchain:ming-tts",
+      "kind": "leaf",
+      "name": "Ming-3.0-tts runtime commit of the TTS container (English narration)",
+      "driver": "toolchain",
+      "source": {
+        "type": "none",
+        "reason": "BLOCKER: inclusionAI/Ming-3.0-tts publishes no release and no tag (the runtime is a git repository, pinned by commit), so no pins source has a newer version to name; a move is a manual choice made with the transformers 4.57.6 constraint the Dockerfile comment records and the narration engine's decode-mask patch"
+      },
+      "safety": {
+        "mode": "assisted",
+        "major": "assisted"
+      },
+      "holds": [],
+      "gates": ["check:ci-pin-registry"],
+      "sites": [
+        {
+          "repo": ".",
+          "file": ".ci/media/tts/Dockerfile",
+          "role": "version",
+          "arg": "MING_TTS_COMMIT",
           "expect": 1
         }
       ],
