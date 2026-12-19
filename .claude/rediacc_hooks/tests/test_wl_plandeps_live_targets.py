@@ -70,21 +70,23 @@ def test_a_present_map_is_read_not_the_default(tmp_path):
     assert pd._live_targets(_private_hook(tmp_path), repo) == ("bench", "edge-x")
 
 
-def _outside_any_repository(tmp_path, *, mark):
-    """A directory chain with no `.git` entry above it, the mark (or not) on its top directory, and the cwd two levels below."""
+def _outside_any_repository(tmp_path, monkeypatch, *, mark):
+    """A directory chain the hook reads as having no git root, the mark (or not) on its top directory, and the cwd two levels below.
+
+    `_git_root` answers None for every start, so the result never depends on where the temp directory sits: a temp directory under a repository gave the cwd a git root and the case could not run.
+    """
+    pd = wlfix.import_wl("wl_plandeps")
+    monkeypatch.setattr(pd, "_git_root", lambda _start: None)
     top = _tree(tmp_path / "top", repo=False, mark=mark)
     cwd = top / "sub" / "deep"
     cwd.mkdir(parents=True)
-    assert not any((d / ".git").exists() for d in (cwd, *cwd.parents)), (
-        "the temp directory sits inside a repository, so the cwd has a git root"
-    )
     return top, cwd
 
 
-def test_a_cwd_outside_any_repository_is_searched_through_every_ancestor(tmp_path):
+def test_a_cwd_outside_any_repository_is_searched_through_every_ancestor(tmp_path, monkeypatch):
     """Review b28446af.2: with no git root above the cwd, `_real_checkout` walks every ancestor, so a marked directory above a non-repository cwd is a real checkout and the default is refused."""
     pd = wlfix.import_wl("wl_plandeps")
-    top, cwd = _outside_any_repository(tmp_path, mark=True)
+    top, cwd = _outside_any_repository(tmp_path, monkeypatch, mark=True)
     assert pd._real_checkout(cwd) == top
     with pytest.raises(FileNotFoundError) as exc:
         pd._live_targets(_private_hook(tmp_path), cwd)
@@ -92,9 +94,9 @@ def test_a_cwd_outside_any_repository_is_searched_through_every_ancestor(tmp_pat
     assert str(top) in str(exc.value)
 
 
-def test_a_cwd_outside_any_repository_with_no_mark_reads_the_default(tmp_path):
+def test_a_cwd_outside_any_repository_with_no_mark_reads_the_default(tmp_path, monkeypatch):
     pd = wlfix.import_wl("wl_plandeps")
-    _top, cwd = _outside_any_repository(tmp_path, mark=False)
+    _top, cwd = _outside_any_repository(tmp_path, monkeypatch, mark=False)
     assert pd._real_checkout(cwd) is None
     assert pd._live_targets(_private_hook(tmp_path), cwd) == pd.DEFAULT_LIVE_TARGETS
 
