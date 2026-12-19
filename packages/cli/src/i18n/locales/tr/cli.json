@@ -1534,7 +1534,7 @@
         "noReposFound": "Makinede depo bulunamadı",
         "noUnknownRepos": "Bilinmeyen depo bulunamadı, her makine deposu ya yerel yapılandırmada ya da bir renet aynasına sahip",
         "orphanedReposCompleted": "{{count}} sahipsiz depo temizlendi",
-        "orphanedReposOption": "Makinedeki, yerel CLI yapılandırmanızda bulunmayan her depo imajını sil. Kaba bir davranıştır: makine onları fork olarak kaydetmiş olsa bile, yerel yapılandırma girişi olmayan ve başka araçlarca oluşturulmuş fork'ları da kaldırır. Onları koruyan daha dar kapsamlı davranış için --prune-unknown kullanın.",
+        "orphanedReposOption": "Makinedeki, yerel CLI yapılandırmasında bulunmayan her depo imajını sil. Kaba bir davranıştır: makine onları fork olarak kaydetmiş olsa bile, yerel yapılandırma girişi olmayan ve başka araçlarca oluşturulmuş fork'ları da kaldırır. Onları koruyan daha dar kapsamlı davranış için --prune-unknown kullanın.",
         "orphanedReposStarting": "{{machine}} üzerinde sahipsiz depolar taranıyor...",
         "previewEmpty": "Artık veri deposu kaynağı bulunamadı",
         "pruneUnknownOption": "Yalnızca makinenin sınıflandıramadığı depoları sil (yerel yapılandırmada yok VE makinede fork olarak kayıtlı değil). --orphaned-repos seçeneğinden kesinlikle daha dardır: yapılandırma girişi olmayan fork'lar, makine onları fork olarak kaydetmişse korunur. Eski sahipsiz depolar ve yapılandırma girişi silinmiş eski grand depolar da bu kategoriye girer.",

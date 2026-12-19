@@ -685,7 +685,7 @@
         "datastoreFailed": "Datastore prune failed",
         "unitsCompleted": "Unit prune completed",
         "orphanFormsNeedFinishedJob": "The prune job is still running, so the deletions of --orphaned-repos and --prune-unknown did not start. Run the command again once 'rdc job wait' reports it finished.",
-        "orphanedReposOption": "Delete every repo image on the machine that is not in your local CLI config. Coarse: it also removes forks created by other tools that have no local config entry, even when the machine records them as forks. Use --prune-unknown for the narrower behavior that keeps them.",
+        "orphanedReposOption": "Delete every repo image on the machine that is not in the local CLI config. Coarse: it also removes forks created by other tools that have no local config entry, even when the machine records them as forks. Use --prune-unknown for the narrower behavior that keeps them.",
         "orphanedReposStarting": "Scanning for orphaned repositories on {{machine}}...",
         "orphanedReposCompleted": "Pruned {{count}} orphaned repositories",
         "noReposFound": "No repositories found on machine",

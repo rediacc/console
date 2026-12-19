@@ -1534,7 +1534,7 @@
         "noReposFound": "No se encontraron repositorios en la máquina",
         "noUnknownRepos": "No se encontraron repositorios desconocidos, cada repo de máquina está en configuración local o tiene un espejo renet",
         "orphanedReposCompleted": "Se limpiaron {{count}} repositorios huérfanos",
-        "orphanedReposOption": "Elimina todas las imágenes de repositorio en la máquina que no estén en tu configuración local de la CLI. Es un método poco fino: también elimina forks creados por otras herramientas que no tienen entrada en la configuración local, incluso cuando la máquina los tiene registrados como forks. Usa --prune-unknown para el comportamiento más preciso que los conserva.",
+        "orphanedReposOption": "Elimina todas las imágenes de repositorio en la máquina que no estén en la configuración local de la CLI. Es un método poco fino: también elimina forks creados por otras herramientas que no tienen entrada en la configuración local, incluso cuando la máquina los tiene registrados como forks. Usa --prune-unknown para el comportamiento más preciso que los conserva.",
         "orphanedReposStarting": "Buscando repositorios huérfanos en {{machine}}...",
         "previewEmpty": "No se encontraron recursos huérfanos del almacén de datos",
         "pruneUnknownOption": "Elimina solo los repos que la máquina no puede clasificar (no están en la configuración local Y no están registrados como fork en la máquina). Estrictamente más acotado que --orphaned-repos: los forks sin entrada de configuración se conservan cuando la máquina los tiene registrados como forks. Los huérfanos heredados y los grands obsoletos cuya entrada de configuración fue eliminada caen ambos en esta categoría.",

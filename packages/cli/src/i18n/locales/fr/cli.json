@@ -1534,7 +1534,7 @@
         "noReposFound": "Aucun dépôt trouvé sur la machine",
         "noUnknownRepos": "Aucun dépôt inconnu trouvé, chaque dépôt de machine est soit dans la configuration locale soit possède un miroir renet",
         "orphanedReposCompleted": "{{count}} dépôts orphelins supprimés",
-        "orphanedReposOption": "Supprimer chaque image de dépôt sur la machine absente de votre configuration CLI locale. Comportement grossier : supprime aussi les forks créés par d'autres outils sans entrée de configuration locale, même quand la machine les enregistre comme des forks. Utilisez --prune-unknown pour le comportement plus fin qui les conserve.",
+        "orphanedReposOption": "Supprimer chaque image de dépôt sur la machine absente de la configuration CLI locale. Comportement grossier : supprime aussi les forks créés par d'autres outils sans entrée de configuration locale, même quand la machine les enregistre comme des forks. Utilisez --prune-unknown pour le comportement plus fin qui les conserve.",
         "orphanedReposStarting": "Recherche des dépôts orphelins sur {{machine}}...",
         "previewEmpty": "Aucune ressource de datastore orpheline trouvée",
         "pruneUnknownOption": "Supprime uniquement les dépôts que la machine ne peut pas classer (pas dans la configuration locale ET pas enregistrés comme fork sur la machine). Strictement plus restreint que --orphaned-repos : les forks sans entrée de configuration sont conservés quand la machine les enregistre comme des forks. Les orphelins hérités et les grands obsolètes dont l'entrée de configuration a été supprimée tombent tous dans cette catégorie.",

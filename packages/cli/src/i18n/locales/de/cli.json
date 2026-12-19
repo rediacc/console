@@ -1534,7 +1534,7 @@
         "noReposFound": "Keine Repositories auf dem Rechner gefunden",
         "noUnknownRepos": "Keine unbekannten Repositories gefunden. Jedes Maschinen-Repo ist entweder in der lokalen Konfiguration oder hat einen renet-Mirror",
         "orphanedReposCompleted": "{{count}} verwaiste Repositories bereinigt",
-        "orphanedReposOption": "Löscht jedes Repo-Image auf der Maschine, das nicht in Ihrer lokalen CLI-Konfiguration steht. Grobkörnig: entfernt auch Forks, die von anderen Tools erstellt wurden und keinen lokalen Konfigurationseintrag haben, selbst wenn die Maschine sie als Forks führt. Verwenden Sie --prune-unknown für das engere Verhalten, das diese behält.",
+        "orphanedReposOption": "Löscht jedes Repo-Image auf der Maschine, das nicht in der lokalen CLI-Konfiguration steht. Grobkörnig: entfernt auch Forks, die von anderen Tools erstellt wurden und keinen lokalen Konfigurationseintrag haben, selbst wenn die Maschine sie als Forks führt. Verwenden Sie --prune-unknown für das engere Verhalten, das diese behält.",
         "orphanedReposStarting": "Suche nach verwaisten Repositories auf {{machine}}...",
         "previewEmpty": "Keine verwaisten Datastore-Ressourcen gefunden",
         "pruneUnknownOption": "Löscht nur Repos, die die Maschine nicht zuordnen kann (nicht in der lokalen Konfiguration UND auf der Maschine nicht als Fork geführt). Strikt enger als --orphaned-repos: Forks ohne Konfigurationseintrag bleiben erhalten, wenn die Maschine sie als Forks führt. Alte Waisen und veraltete Grands, deren Konfigurationseintrag gelöscht wurde, fallen beide in diesen Bereich.",
