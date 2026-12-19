@@ -3611,20 +3611,20 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 4,
-      "done": 5,
+      "open": 3,
+      "done": 6,
       "open_sigs": [
         "42ead7aa",
         "703efdd4",
-        "d519fc62",
-        "f6b32968"
+        "d519fc62"
       ],
       "done_sigs": [
         "3a490ed4",
         "aa8364b2",
         "bb0f518b",
         "c62ca78d",
-        "e590e2cc"
+        "e590e2cc",
+        "f6b32968"
       ]
     },
     "agent/plans/PLAN-land-queue-speed.md": {
