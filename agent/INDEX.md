@@ -631,8 +631,8 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-pr-path-ephemeral-credentials.md` | proposed | 95 | 2 | 11 | 24635 |
 | `agent/plans/PLAN-preprod-simulation.md` | approved | 96 | 3 | 8 | 19493 |
 | `agent/plans/PLAN-preview-signer.md` | approved | 372 | 7 | 30 | 81361 |
-| `agent/plans/PLAN-pricing-billing-upgrade.md` | approved | 68 | 1 | 7 | 12516 |
-| `agent/plans/PLAN-pricing-coupons.md` | approved | 58 | 1 | 4 | 8950 |
+| `agent/plans/PLAN-pricing-billing-upgrade.md` | approved | 69 | 0 | 8 | 13353 |
+| `agent/plans/PLAN-pricing-coupons.md` | approved | 59 | 0 | 5 | 9336 |
 | `agent/plans/PLAN-pricing-cpu-ceiling.md` | approved | 60 | 1 | 6 | 9542 |
 | `agent/plans/PLAN-pricing-free-professional.md` | approved | 63 | 0 | 5 | 12310 |
 | `agent/plans/PLAN-pricing-partner-directory.md` | approved | 53 | 1 | 4 | 7017 |

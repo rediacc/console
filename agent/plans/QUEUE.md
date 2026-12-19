@@ -424,9 +424,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 31 of 208.
-- Boxes done: 2666 of 3470 (76%).
-- Boxes open: 804.
+- Plans done: 33 of 208.
+- Boxes done: 2668 of 3470 (76%).
+- Boxes open: 802.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -540,8 +540,8 @@ Promoted, from the plan files:
 | 108 | PLAN-pricing-seat-repo-caps.md | 5/5 | done |
 | 109 | PLAN-pricing-cpu-ceiling.md | 6/7 | 1 open |
 | 110 | PLAN-pricing-free-professional.md | 5/5 | done |
-| 111 | PLAN-pricing-billing-upgrade.md | 7/8 | 1 open |
-| 112 | PLAN-pricing-coupons.md | 4/5 | 1 open |
+| 111 | PLAN-pricing-billing-upgrade.md | 8/8 | done |
+| 112 | PLAN-pricing-coupons.md | 5/5 | done |
 | 113 | PLAN-pricing-public-calculator.md | 6/7 | 1 open |
 | 114 | PLAN-account-api-health.md | 9/12 | 3 open |
 | 115 | PLAN-cloud-inventory.md | 20/30 | 10 open |
