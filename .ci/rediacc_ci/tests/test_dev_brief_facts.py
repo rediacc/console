@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime
 import importlib.util
 import json
 import os
@@ -680,3 +681,67 @@ def test_the_status_table_is_read_for_this_session(monkeypatch) -> None:
 
 def test_brief_md_names_the_facts_file_as_the_box_status_source() -> None:
     assert ".facts.json" in BRIEF.read_text()
+
+
+# ---- WR6 (agent/plans/PLAN-worklist-retirement.md): the worklist-health fact replaces the raw open listing
+
+
+def test_worklist_health_counts_states_ages_origins_and_lists_the_waiting_rows():
+    mod = _load()
+    now = datetime.datetime(2026, 12, 19, 12, 0, tzinfo=datetime.UTC)
+    items = [
+        {"id": "a1", "state": " ", "text": "(d778be9d) fix x", "upd": "2026-12-19T00:00:00Z"},
+        {
+            "id": "a2",
+            "state": " ",
+            "text": "(d778be9d) note  [report-fold:aa from agent a1]",
+            "upd": "2026-12-15T00:00:00Z",
+        },
+        {
+            "id": "a3",
+            "state": " ",
+            "text": "(d778be9d) stale thing here",
+            "upd": "2026-12-01T00:00:00Z",
+        },
+        {
+            "id": "a4",
+            "state": " ",
+            "text": "(d778be9d) stale thing here too",
+            "upd": "2026-12-02T00:00:00Z",
+        },
+        {"id": "q1", "state": "?", "text": "(d778be9d) pick a colour", "lastnote": "DEFAULT: blue"},
+        {"id": "l1", "state": ">", "text": "(d778be9d) writer running"},
+        {"id": "x1", "state": "x", "text": "(d778be9d) done"},
+    ]
+    out = mod.worklist_health(items, retired=5, now=now)
+    assert out.splitlines()[0] == "open 4, waiting on the operator [?] 1, leased [>] 1, retired 5"
+    assert "under 2 days 1, 2 to 7 days 1, over 7 days 2" in out
+    assert "report fold 1" in out
+    assert "hand-added 3" in out
+    assert "stale thing here (2)" in out
+    assert "[?] #q1 (d778be9d) pick a colour -- DEFAULT: blue" in out
+    assert "[>] #l1" in out
+    assert "#x1" not in out, "a done row is no open row"
+
+
+def test_control_the_brief_no_longer_dumps_the_open_listing():
+    text = SCRIPT.read_text(encoding="utf-8")
+    assert '"--list", "--open"' not in text
+    assert '("Worklist health", _worklist_health())' in text
+
+
+def test_control_a_pile_of_leased_rows_is_capped():
+    mod = _load()
+    now = datetime.datetime(2026, 12, 19, 12, 0, tzinfo=datetime.UTC)
+    items = [
+        {
+            "id": "l%02d" % n,
+            "state": ">",
+            "text": "lease %d" % n,
+            "upd": "2026-12-%02dT00:00:00Z" % (n % 28 + 1),
+        }
+        for n in range(25)
+    ]
+    out = mod.worklist_health(items, retired=0, now=now)
+    assert sum(1 for line in out.splitlines() if line.startswith("[>] #")) == mod.LEASED_SHOWN
+    assert "[>] and 15 more leased row(s)" in out

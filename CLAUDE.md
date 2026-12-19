@@ -78,7 +78,7 @@ event log, and the hook prints a `WORKLIST GUIDE` on every full stop naming the 
   worklist.py --defer <me> <id> <q... DEFAULT: <action>>
   worklist.py --lease <me> <id> <+min|ISO8601Z> worker:<bg-id> [note]
   worklist.py --update <me> <id> <text...>      progress; resets the liveness ladder
-  worklist.py --list --open [<me>]              the actionable slice (~2 KB)
+  worklist.py --list --open [<me>]              every open row (large; /brief shows its health)
   worklist.py --list                            FULL history dump (~550 KB, avoid)
   worklist.py --review-mark <me> <id> fixed|not-a-bug|waived <arg...>   close a per-commit review finding
   worklist.py --review-commit <me>              commit the finished per-commit review files

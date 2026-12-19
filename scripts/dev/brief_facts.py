@@ -764,10 +764,7 @@ def gather(window: str) -> list[tuple[str, str]]:
         for sub in submodule_paths(ROOT)
     )
     sections += [
-        (
-            "Open worklist items ([?] operator, [>] running, [ ] open)",
-            _run(["python3", ".claude/hooks/stop/worklist.py", "--list", "--open"], 60),
-        ),
+        ("Worklist health", _worklist_health()),
         (
             "Status table",
             # `--status` takes the session prefix; without it the verb prints its usage, which this section showed until 2026-12-17.
@@ -782,6 +779,109 @@ def gather(window: str) -> list[tuple[str, str]]:
     ]
     pool.shutdown(wait=True)
     return sections
+
+
+# THE WORKLIST-HEALTH FACT (agent/plans/PLAN-worklist-retirement.md WR6). This section used to be the whole `worklist.py --list --open` output (6,186 lines, about 580 KB on 2026-12-19), which /brief truncated and summarised only for its `[?]` rows, so 3,082 open rows piled up unseen. It is now counts by state, age and origin, the themes of the oldest rows, and every `[?]` and `[>]` row in full.
+AGE_BUCKETS = ((2, "under 2 days"), (7, "2 to 7 days"), (None, "over 7 days"))
+ORIGIN_RULES = (
+    ("report fold", re.compile(r"report-fold:")),
+    ("spawn-track", re.compile(r"spawn-track|agent a[0-9a-f]{16}")),
+    ("migrated", re.compile(r"migrated from")),
+)
+LEASED_SHOWN = 10
+THEME_TAG_RE = re.compile(r"^\(\w{8}\)\s*")
+
+
+def _age_days(stamp: str, now: datetime.datetime) -> float | None:
+    try:
+        when = datetime.datetime.strptime(
+            stamp[:20].rstrip("Z") + "Z", "%Y-%m-%dT%H:%M:%SZ"
+        ).replace(tzinfo=datetime.UTC)
+    except ValueError:
+        return None
+    return (now - when).total_seconds() / 86400
+
+
+def worklist_health(items: list[dict], retired: int, now: datetime.datetime) -> str:
+    """The health of the worklist: counts by state, the open rows by age and by origin, the five commonest openings among rows idle over 7 days, and every `[?]` and `[>]` row."""
+    states = {" ": 0, "?": 0, ">": 0}
+    for r in items:
+        if r.get("state") in states:
+            states[r["state"]] += 1
+    lines = [
+        "open %d, waiting on the operator [?] %d, leased [>] %d, retired %d"
+        % (states[" "], states["?"], states[">"], retired)
+    ]
+    open_rows = [r for r in items if r.get("state") == " "]
+    ages = {label: 0 for _d, label in AGE_BUCKETS}
+    old, origins = [], {}
+    for r in open_rows:
+        age = _age_days(str(r.get("upd") or r.get("first") or ""), now)
+        for limit, label in AGE_BUCKETS:
+            if age is not None and (limit is None or age < limit):
+                ages[label] += 1
+                break
+        if age is not None and age >= 7:
+            old.append(r)
+        text = "%s %s" % (r.get("text") or "", r.get("lastnote") or "")
+        origin = next((name for name, rule in ORIGIN_RULES if rule.search(text)), "hand-added")
+        origins[origin] = origins.get(origin, 0) + 1
+    lines.append("open rows by age: " + ", ".join("%s %d" % (k, v) for k, v in ages.items()))
+    lines.append(
+        "open rows by origin: "
+        + ", ".join("%s %d" % (k, v) for k, v in sorted(origins.items(), key=lambda kv: -kv[1]))
+    )
+    themes: dict[str, int] = {}
+    for r in old:
+        words = THEME_TAG_RE.sub("", str(r.get("text") or "")).split()[:3]
+        if words:
+            key = " ".join(words)
+            themes[key] = themes.get(key, 0) + 1
+    if themes:
+        lines.append(
+            "commonest openings of rows idle over 7 days: "
+            + "; ".join(
+                "%s (%d)" % (k, v) for k, v in sorted(themes.items(), key=lambda kv: -kv[1])[:5]
+            )
+        )
+    row = "%s #%s %s -- %s"
+    lines.extend(
+        row
+        % ("[?]", r.get("id"), str(r.get("text") or "")[:160], str(r.get("lastnote") or "")[:100])
+        for r in items
+        if r.get("state") == "?"
+    )
+    # The leased rows: the stalest LEASED_SHOWN in full, the rest as a count, so a pile of dead leases cannot blow the brief up again.
+    leased = sorted(
+        (r for r in items if r.get("state") == ">"), key=lambda r: str(r.get("upd") or "")
+    )
+    lines.extend(
+        row
+        % ("[>]", r.get("id"), str(r.get("text") or "")[:160], str(r.get("lastnote") or "")[:100])
+        for r in leased[:LEASED_SHOWN]
+    )
+    if len(leased) > LEASED_SHOWN:
+        lines.append(
+            "[>] and %d more leased row(s), newer than those above" % (len(leased) - LEASED_SHOWN)
+        )
+    return "\n".join(lines)
+
+
+def _worklist_health() -> str:
+    """`worklist_health` over this checkout's store, read in process; a store that cannot be read says so."""
+    stop = ROOT / ".claude" / "hooks" / "stop"
+    if str(stop) not in sys.path:
+        sys.path.insert(0, str(stop))
+    try:
+        core = importlib.import_module("wl_core")
+        store = importlib.import_module("wl_store")
+        fold = store.load(core.worklist_for(core.project_start()), sync=False)
+    except (ImportError, OSError, ValueError, RuntimeError) as exc:
+        # The brief reads a fact; a store it cannot read is named in the section, never raised.
+        return "the worklist could not be read: %s: %s" % (type(exc).__name__, str(exc)[:200])
+    return worklist_health(
+        list(fold.items), len(getattr(fold, "retired", ())), datetime.datetime.now(datetime.UTC)
+    )
 
 
 def _state_files() -> str:
