@@ -175,6 +175,8 @@ const CLI_EXTRA_UNTRANSLATED_PATTERNS = [
   '^(Docker|Renet|Go|Node\\.js|Status|Version|Machines|Configuration)$',
   // Product names that no locale translates: the doctor check labels for OpenTofu and rsync.
   '^(OpenTofu|rsync)$',
+  // The plan names are product tier names and stay in English in every locale, as in the www pricing page and the account portal (commands.plan.names.*).
+  '^(Professional|Business|Enterprise)$',
   '^rdc\\s',
   '^(Installation|Description|Note|Error|Reference|Infrastructure)$',
   '^(Rename|Create|Delete|Show)\\s',
@@ -223,7 +225,7 @@ const ACCOUNT_WEB_EXTRA_UNTRANSLATED_PATTERNS = [
 /** Same-as-English values a single locale genuinely shares with English, keyed by locale. Each applies to that locale's files only, so the same word left untranslated in another locale is still refused. */
 export const ACCOUNT_WEB_LOCALE_UNTRANSLATED_PATTERNS: Record<string, string[]> = {
   it: ['^(Job|Account|Home)$'], // the loanwords Italian uses for the job column (its jobs subtitle says job too) and the account and home nav items
-  de: ['^Terminal$'], // the same word in German (the console terminal pill)
+  de: ['^(Terminal|Repositories)$'], // the same words in German (the console terminal pill; the plural German uses for repositories, statements.metric.repositories)
   es: ['^Terminal$'], // the same word in Spanish (the console terminal pill)
   et: ['^Terminal$'], // the same word in Estonian (the console terminal pill)
   fr: ['^Terminal$'], // the same word in French (the console terminal pill)
@@ -234,6 +236,7 @@ export const ACCOUNT_WEB_LOCALE_UNTRANSLATED_PATTERNS: Record<string, string[]> 
 /** Same-as-English values one locale of the account server's email catalog shares with English (the account server's counterpart of ACCOUNT_WEB_LOCALE_UNTRANSLATED_PATTERNS). */
 const ACCOUNT_LOCALE_UNTRANSLATED_PATTERNS: Record<string, string[]> = {
   it: ['^Account$'], // the loanword Italian uses for an account (security.newDeviceLogin.labels.account)
+  de: ['^(Bank|Repositories)$'], // the German word for the bank in the payment details (billingNotice.payment.bank), and the plural German uses for repositories (valueStatement.repositories; 129 times in the German CLI catalog)
 };
 
 const ACCOUNT_EXTRA_UNTRANSLATED_PATTERNS = [
@@ -241,6 +244,7 @@ const ACCOUNT_EXTRA_UNTRANSLATED_PATTERNS = [
   'Rediacc$',
   '^rdc\\s',
   '^(Name|Source|Status)$',
+  '^(Professional|Business|Enterprise)$', // the plan names are product tier names, kept in English in every locale (planNames.*)
 ];
 
 // A single non-scripts JS/JSX/TS/TSX source file, matching typescript.js's

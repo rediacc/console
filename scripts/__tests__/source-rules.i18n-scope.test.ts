@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import {
   ACCOUNT_WEB_LOCALE_UNTRANSLATED_PATTERNS,
   i18nJsonInstances,
+  RULE_INSTANCES,
   type RuleInstance,
 } from '../data/source-rules.ts';
 
@@ -14,9 +15,14 @@ const DIR = 'x/locales';
 const RULE = 'i18n/no-untranslated-values';
 
 /** True when the no-untranslated-values instance covering `lang` allows `value`. */
-function allows(instances: RuleInstance[], lang: string, value: string): boolean {
+function allows(
+  instances: RuleInstance[],
+  lang: string,
+  value: string,
+  dir: string = DIR
+): boolean {
   const hits = instances.filter(
-    (r) => r.ruleId === RULE && r.files.includes(`${DIR}/${lang}/**/*.json`)
+    (r) => r.ruleId === RULE && r.files.includes(`${dir}/${lang}/**/*.json`)
   );
   assert.equal(hits.length, 1, `exactly one ${RULE} instance covers ${lang}`);
   const opts = hits[0].options?.[0] as { allowedPatterns: string[] };
@@ -50,6 +56,52 @@ for (const lang of ['de', 'es', 'et', 'fr', 'pt', 'tr']) {
 }
 for (const lang of ['it', 'ja', 'ko', 'ru', 'zh', 'ar']) {
   assert.equal(allows(scoped, lang, 'Terminal'), false, `${lang} still flags Terminal`);
+}
+
+// (4) the plan names are product tier names, accepted in English by the CLI and account email catalogs for every locale, and the pattern is anchored so a longer English value is still flagged
+const CLI_DIR = 'packages/cli/src/i18n/locales';
+const ACCOUNT_DIR = 'private/account/src/i18n/locales';
+const ACCOUNT_WEB_DIR = 'private/account/web/src/i18n/locales';
+for (const lang of ['ar', 'de', 'ja', 'tr', 'zh']) {
+  for (const name of ['Professional', 'Business', 'Enterprise']) {
+    assert.equal(allows(RULE_INSTANCES, lang, name, CLI_DIR), true, `cli ${lang} allows ${name}`);
+    assert.equal(
+      allows(RULE_INSTANCES, lang, name, ACCOUNT_DIR),
+      true,
+      `emails ${lang} allows ${name}`
+    );
+  }
+  for (const dir of [CLI_DIR, ACCOUNT_DIR]) {
+    assert.equal(
+      allows(RULE_INSTANCES, lang, 'Enterprise Edition', dir),
+      false,
+      `${dir} ${lang} still flags Enterprise Edition`
+    );
+  }
+}
+
+// (5) the German words that equal English are accepted for de only: Bank and Repositories in the account emails, Repositories in the account portal
+for (const word of ['Bank', 'Repositories']) {
+  assert.equal(allows(RULE_INSTANCES, 'de', word, ACCOUNT_DIR), true, `emails de allows ${word}`);
+  for (const lang of ['fr', 'ja', 'ru']) {
+    assert.equal(
+      allows(RULE_INSTANCES, lang, word, ACCOUNT_DIR),
+      false,
+      `emails ${lang} still flags ${word}`
+    );
+  }
+}
+assert.equal(
+  allows(RULE_INSTANCES, 'de', 'Repositories', ACCOUNT_WEB_DIR),
+  true,
+  'portal de allows Repositories'
+);
+for (const lang of ['fr', 'es', 'tr']) {
+  assert.equal(
+    allows(RULE_INSTANCES, lang, 'Repositories', ACCOUNT_WEB_DIR),
+    false,
+    `portal ${lang} still flags Repositories`
+  );
 }
 
 console.log('source-rules i18n scope controls: ok');
