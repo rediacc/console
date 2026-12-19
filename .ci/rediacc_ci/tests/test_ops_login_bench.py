@@ -1655,15 +1655,47 @@ def _lock_path(tmp_path):
     return str(tmp_path / "lock-cache" / login_bench.ROOT_LOGIN_LOCK)
 
 
-def test_a_reusable_token_skips_the_login_and_force_keeps_the_old_behaviour(monkeypatch):
+def _calls_with(runner, *words):
+    """The argv of every child that names all of WORDS."""
+    return [argv for argv, _env_ in runner.calls if all(w in argv for w in words)]
+
+
+def test_a_reusable_token_skips_the_login_but_still_enables_the_store(monkeypatch):
+    """63a401a1.1: `auth status` answers 0 on a device whose keyring was emptied by a restart, so a reused token must not skip `vault enable`: step 5 is the one that gives this device the store's key back."""
     monkeypatch.setattr(login_bench, "token_reusable", lambda *_a, **_k: True)
     runner, api = FakeRunner(), FakeApi()
     _login(runner, api=api)
-    assert runner.calls == []
     assert api.calls == []
+    assert _calls_with(runner, "auth", "login") == []
+    assert _calls_with(runner, "config", "init") == []
+    assert _calls_with(runner, "rediacc_ci.ops.bench_access") == []
+    assert len(_calls_with(runner, "vault", "enable")) == 1
+    assert len(_calls_with(runner, "vault", "status")) == 1
+    (enable_argv, enable_env) = runner.captured[0]
+    assert enable_argv[enable_argv.index("--machine-secret") + 1] == MS_ID
+    assert enable_env[login_bench.MS_ENV] == MS_SECRET
+    assert MS_SECRET not in enable_argv
     forced = FakeRunner()
     _login(forced, argv=["--force"], api=FakeApi())
-    assert forced.calls
+    assert _calls_with(forced, "auth", "login")
+
+
+def test_a_reusable_token_with_a_failing_vault_enable_fails_the_run(monkeypatch):
+    """63a401a1.1: the reuse path reports a store this device cannot open instead of exiting 0."""
+    monkeypatch.setattr(login_bench, "token_reusable", lambda *_a, **_k: True)
+    with pytest.raises(login_bench.LoginError, match="vault enable") as raised:
+        _login(FakeRunner(enable=(1, "boom")), api=FakeApi())
+    assert raised.value.rc == 1
+
+
+def test_a_reusable_token_without_the_enrollment_values_is_refused_before_any_child(monkeypatch):
+    monkeypatch.setattr(login_bench, "token_reusable", lambda *_a, **_k: True)
+    runner = FakeRunner()
+    env = _env()
+    del env[login_bench.MS_ENV]
+    with pytest.raises(login_bench.LoginError):
+        _login(runner, env=env)
+    assert runner.calls == []
 
 
 def test_token_reusable_asks_auth_status_and_needs_an_existing_config():
@@ -1703,7 +1735,7 @@ def test_a_second_run_waits_for_the_lock_and_rechecks_the_token(tmp_path, monkey
     thread.join(5)
     assert not thread.is_alive()
     assert len(checks) == 1
-    assert runner.calls == []
+    assert _calls_with(runner, "auth", "login") == []
 
 
 def test_the_same_totp_window_is_never_submitted_twice_from_one_host(tmp_path):

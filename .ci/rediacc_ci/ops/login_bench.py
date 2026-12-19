@@ -27,7 +27,7 @@ THE STEPS, in order:
 
 ORG PIN (incident 84b38ccf). A user in several orgs is bound to the org of their newest session, and the headless CLI login cannot name one, so every login landed in the agent org. The login now sets `REDIACC_LOGIN_ORG` to the org that owns the region's config store (`.ci/config/bench-store-orgs.json`; a region with no entry pins nothing), and exits 1 before `vault enable` when `api-token-<config>.json` records another org. A stored token bound to another org is never reused.
 
-CONCURRENT RUNS. Steps 2-6 run under an exclusive file lock on the shared bench root login (`<cache>/rediacc/bench-root-login.lock`, `flock`, also taken by `bench_store.sign_in`), so agents running the login at once wait for each other instead of colliding on the shared root login. Once the lock is held, a config whose token already answers `rdc auth status` is reused: the login exits 0 with one line (`--force` logs in anyway). The lock file also records, per TOTP seed, the window of the last code this host submitted; a run never submits a second code from the same 30 s window and waits for the next one.
+CONCURRENT RUNS. Steps 2-6 run under an exclusive file lock on the shared bench root login (`<cache>/rediacc/bench-root-login.lock`, `flock`, also taken by `bench_store.sign_in`), so agents running the login at once wait for each other instead of colliding on the shared root login. Once the lock is held, a config whose token already answers `rdc auth status` is reused: steps 2 to 4b (the password probe, the terms, the auth login) are skipped and steps 5 and 6 (the store enrollment) still run, since the status answers 0 on a device whose key a restart emptied (`--force` logs in anyway). The lock file also records, per TOTP seed, the window of the last code this host submitted; a run never submits a second code from the same 30 s window and waits for the next one.
 
 ALL REGIONS (operator ruling 2026-11-29: the operator is the only admin and user of the bench, so a new IP is registered for all three at once). `--all-regions` runs the login of eu, us and asia in turn, each as its own child (so each enters its own `bench-login-<region>` profile), continues past a failed region, and exits 1 naming every failed region. It takes no other argument. A single-region login also compares this machine's public IP (`bench_access.detect_public_ips`) with the one recorded by the last successful run in `.ci/cache/bench-login/ip.json` (untracked build state, one file per tree, addresses only, never a secret); when they differ, it logs in the other two regions as well, and records the new address only when every one of them succeeded, so a failed rerun repeats the fan-out. With no record there is nothing to compare, so no fan-out, and a single-region login does not seed the record (it would claim every region is bound to an address only one was logged in under); only `--all-regions` does. The children run with `BENCH_LOGIN_NO_FANOUT=1`, which skips this comparison, so the fan-out never recurses.
 
@@ -957,15 +957,26 @@ def login(
     config_exists: Callable[[str, Mapping[str, str]], bool] = config_file_exists,
     linked_url: Callable[[str, Mapping[str, str]], str | None] = linked_api_url,
 ) -> None:
-    """Steps 2-6 of the module docstring, with the profile already bound, under the region's exclusive lock; skipped when the config's token already answers `auth status` (unless `--force`). Raises LoginError."""
+    """Steps 2-6 of the module docstring, with the profile already bound, under the region's exclusive lock; when the config's token already answers `auth status` (unless `--force`), steps 2 to 4b are skipped and steps 5 and 6 still run. Raises LoginError."""
     target = parse_target(argv)
     with root_login_lock() as held:
         if FORCE_FLAG not in argv and token_reusable(
             target.config, env, capture, config_exists, store_org(target.region)
         ):
             log.info(
-                "%s already answers `auth status`: its token is reused and the login is skipped (--force logs in anyway)"
+                "%s already answers `auth status`: its token is reused, so steps 2 to 4 are skipped and the store is enabled for this device (--force logs in anyway)"
                 % target.config
+            )
+            # `auth status` answers 0 on a device whose keyring a restart emptied, so the reuse still runs step 5: it gives this device the store's key back.
+            _enable_store(
+                target,
+                env,
+                run,
+                capture,
+                config_exists,
+                linked_url,
+                base_env(env),
+                read_enroll_values(env, target.region),
             )
             return
         _login_locked(target, env, run, now, sleep, capture, api, config_exists, linked_url, held)
@@ -1091,6 +1102,21 @@ def _login_locked(
                 rc=1,
             )
 
+    _enable_store(target, env, run, capture, config_exists, linked_url, clean, enroll)
+
+
+def _enable_store(
+    target: Target,
+    env: Mapping[str, str],
+    run: Runner,
+    capture: Capture,
+    config_exists: Callable[[str, Mapping[str, str]], bool],
+    linked_url: Callable[[str, Mapping[str, str]], str | None],
+    clean: Mapping[str, str],
+    enroll: Mapping[str, str],
+) -> None:
+    """Steps 5, 5c and 6 and the AI provider seed of the module docstring: the remote config store is enabled for this device, then its status is printed. Runs after a login and after a reused token alike. Raises LoginError."""
+    server, config = target.server, target.config
     enable_env = dict(clean)
     enable_env[CLI_LANG_ENV] = CLI_LANG
     enable_env[MS_ENV] = enroll[MS_ENV]
