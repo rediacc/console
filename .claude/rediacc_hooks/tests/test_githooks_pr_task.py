@@ -114,6 +114,21 @@ def test_a_repository_with_no_epic_set_is_not_judged(tmp_path, monkeypatch):
     assert _run(monkeypatch, tmp_path, plain, BODY + "PR-TASK: %s\n" % ITEM) == 0
 
 
+def test_a_repository_with_no_epic_set_never_loads_the_guard(tmp_path, monkeypatch):
+    """The early return before `_untagged_guard()`: a fixture world copying only the hooks has no guard package to import (de035824.1)."""
+    plain = (tmp_path / "plain").resolve()
+    plain.mkdir()
+    _git(plain, "init", "-q", "-b", "0101-1")
+
+    def boom():
+        raise ModuleNotFoundError("the guard package is absent")
+
+    monkeypatch.setattr(GH, "_untagged_guard", boom)
+    assert (
+        GH.main_checkout_pr_task_refusal(BODY + "PR-TASK: %s\n" % ITEM, str(plain), "0101-1") == 0
+    )
+
+
 def test_control_the_old_hook_admits_the_undeclared_id(main, monkeypatch, tmp_path):
     message = BODY + "PR-TASK: %s\n" % ITEM
     assert _run(monkeypatch, tmp_path, main, message) == 1
