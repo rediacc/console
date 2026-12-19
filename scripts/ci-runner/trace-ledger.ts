@@ -887,15 +887,13 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 4.3,
   },
   'check:ci-disclosure': {
-    tracedAt: '2026-12-17T09:15Z',
-    tree: 'c920f58314a6ad308e47ff7b78ad579dab739289',
-    verdict: 'whole-tree',
-    reason:
-      'exited 1 under the trace, so the read set may be partial; fix the gate or its environment and re-trace',
+    tracedAt: '2026-12-19T07:58Z',
+    tree: 'f91f2ae4fb896e16c7ac7c72aa2ff79f225e6090',
+    verdict: 'paths',
     reads: 2389,
     listed: 31,
-    coveragePct: 19.7,
-    seconds: 2.1,
+    coveragePct: 22.1,
+    seconds: 1.5,
   },
   'check:ci-dist-raw-translation-keys': {
     tracedAt: '2026-11-29T18:17Z',

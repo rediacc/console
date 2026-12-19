@@ -33380,6 +33380,32 @@ export const GATES: readonly GateSpec[] = [
       step: 'Blog posts carry the reader contract',
     },
   },
+  {
+    id: 'check:ci-disclosure',
+    run: 'tsx scripts/gates/check-disclosure.ts --selftest && tsx scripts/gates/check-disclosure.ts',
+    gate: true,
+    paths: [
+      '.ci/config/disclosure-terms.json',
+      'package.json',
+      'packages/www/**',
+      'scripts/gates/check-disclosure.ts',
+      'scripts/lib/console.ts',
+      'scripts/lib/controls.ts',
+      'scripts/lib/entry-point.ts',
+      'scripts/lib/repo-root.ts',
+      'scripts/lib/shrink-only-baseline.ts',
+      'tsconfig.json',
+    ],
+    lists: ['scripts', 'scripts/gates', 'scripts/lib'],
+    pathsOrigin: 'traced',
+    leaves: ['scripts/gates/check-disclosure.ts'],
+    ci: {
+      kind: 'step',
+      workflow: '.github/workflows/ci-quality.yml',
+      job: 'quality-content',
+      step: 'Published content discloses no internals',
+    },
+  },
   // >>> gen-gates: header-declared gates (npm run gen:gates -- --write; do not edit)
   {
     id: 'check:ci-detect-wasm',
@@ -33391,18 +33417,6 @@ export const GATES: readonly GateSpec[] = [
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-go',
       step: 'Check the detector WASM rebuilds from the renet gitlink',
-    },
-  },
-  {
-    id: 'check:ci-disclosure',
-    run: 'tsx scripts/gates/check-disclosure.ts --selftest && tsx scripts/gates/check-disclosure.ts',
-    gate: true,
-    leaves: ['scripts/gates/check-disclosure.ts'],
-    ci: {
-      kind: 'step',
-      workflow: '.github/workflows/ci-quality.yml',
-      job: 'quality-content',
-      step: 'Published content discloses no internals',
     },
   },
   {
