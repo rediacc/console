@@ -220,11 +220,10 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 5,
-      "done": 56,
+      "open": 4,
+      "done": 57,
       "open_sigs": [
         "182c9dfa",
-        "29184be1",
         "84801001",
         "e07e1f09",
         "e20fd178"
@@ -239,6 +238,7 @@
         "157dcd6b",
         "1874deb6",
         "28c0a5fd",
+        "29184be1",
         "381f94e4",
         "40fd74e0",
         "41cf4ae0",
@@ -2144,8 +2144,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 24,
-      "done": 8,
+      "open": 23,
+      "done": 9,
       "open_sigs": [
         "08302dcd",
         "0e505fa6",
@@ -2164,7 +2164,6 @@
         "753a7500",
         "7e285c39",
         "830b38b1",
-        "8969259f",
         "8f2ebffb",
         "9199cf4c",
         "9ff8c6bf",
@@ -2175,6 +2174,7 @@
       "done_sigs": [
         "4fc4d9ec",
         "56d4f7e8",
+        "8969259f",
         "91235121",
         "9f283e83",
         "a04052f3",
@@ -3012,16 +3012,16 @@
       "owner": "164e0358",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 4,
-      "done": 2,
+      "open": 3,
+      "done": 3,
       "open_sigs": [
         "2fea3b2a",
-        "452e14fe",
         "70c8cccd",
         "8455dea1"
       ],
       "done_sigs": [
         "128a15ad",
+        "452e14fe",
         "67e9d198"
       ]
     },
@@ -4166,11 +4166,10 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 2,
-      "done": 7,
+      "open": 1,
+      "done": 8,
       "open_sigs": [
-        "0f7f1b9f",
-        "8b6469f1"
+        "0f7f1b9f"
       ],
       "done_sigs": [
         "0b57955a",
@@ -4178,6 +4177,7 @@
         "1f6b75da",
         "273b8bc6",
         "4d6d1c4c",
+        "8b6469f1",
         "8c643c1c",
         "e8317ff8"
       ]
@@ -5473,16 +5473,16 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 4,
-      "done": 1,
+      "open": 3,
+      "done": 2,
       "open_sigs": [
         "8f96be7d",
         "e90e4478",
-        "f50b0c6b",
         "fb760010"
       ],
       "done_sigs": [
-        "368858e7"
+        "368858e7",
+        "f50b0c6b"
       ]
     },
     "agent/plans/PLAN-run-animations.md": {
