@@ -85,6 +85,15 @@ export function resetFreeLicenseStateForTests(): void {
   serverSignupUrl = undefined;
   chosenServerUrl = undefined;
   requestedRegion = undefined;
+  restoreInheritedRegion();
+}
+
+/** The region the process was launched with, so a cleared flag leaves the environment as it came. */
+const inheritedRegion = process.env.RDC_LICENSE_REGION;
+
+function restoreInheritedRegion(): void {
+  if (inheritedRegion === undefined) delete process.env.RDC_LICENSE_REGION;
+  else process.env.RDC_LICENSE_REGION = inheritedRegion;
 }
 
 /** Record the `--license-region <id>` flag so the free path honours it without every caller threading it. */
@@ -92,6 +101,7 @@ export function setFreeLicenseRegion(regionId: string | undefined): void {
   requestedRegion = regionId;
   // Also in the environment, as `--accept-terms` is: the licence pre-flight of `repo create` runs in the executor daemon, which inherits the environment it was spawned under and never sees this module state.
   if (regionId !== undefined) process.env.RDC_LICENSE_REGION = regionId;
+  else restoreInheritedRegion();
 }
 
 /** The region the run asked for: the flag in this process, else `RDC_LICENSE_REGION` (the form a daemon inherits). */

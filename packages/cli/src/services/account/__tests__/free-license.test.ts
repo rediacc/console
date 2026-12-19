@@ -391,6 +391,19 @@ describe('free licence region pick', () => {
     }
   });
 
+  it('the reset seam removes the region the flag wrote into the environment (review f1d61f2a.1)', () => {
+    setFreeLicenseRegion('us');
+    resetFreeLicenseStateForTests();
+    expect(process.env.RDC_LICENSE_REGION).toBeUndefined();
+  });
+
+  it('clearing the flag in-process removes the region it wrote (review f1d61f2a.2)', () => {
+    setFreeLicenseRegion('us');
+    setFreeLicenseRegion(undefined);
+    expect(process.env.RDC_LICENSE_REGION).toBeUndefined();
+    resetFreeLicenseStateForTests();
+  });
+
   it('--region us uses us without asking, and a configured server wins over it', async () => {
     m.isAgent.mockReturnValue(true);
     await resolveLicenseAuthority(vi.fn(), { region: 'us' });
