@@ -297,7 +297,7 @@ def pr_task_line(messages) -> str:
             line[len("PR-TASK:") :].strip()
             for message in messages
             for line in message.splitlines()
-            if line.startswith("PR-TASK:")
+            if line.startswith("PR-TASK:") and line[len("PR-TASK:") :].strip()
         )
     )
     return "PR-TASK: %s" % (ids[0] if len(ids) == 1 else LAND_EPIC)

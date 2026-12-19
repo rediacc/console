@@ -119,3 +119,24 @@ def test_the_followup_generate_commit_with_no_landed_epic_names_the_land_epic(tm
     rc, _detail = lf.second_generate(root, gen)
     assert rc == 0
     assert TRAILER.findall(git(root, "log", "-1", "--format=%B")) == [wlr.LAND_EPIC]
+
+
+def test_a_bare_pr_task_line_never_names_an_empty_epic():
+    assert wlr.pr_task_line(["feat: a\n\nPR-TASK:\n"]) == "PR-TASK: %s" % wlr.LAND_EPIC
+    assert wlr.pr_task_line(["feat: a\n\nPR-TASK:   \n", "feat: b\n\nPR-TASK: 1d805023\n"]) == (
+        "PR-TASK: 1d805023"
+    )
+
+
+def test_the_followup_generate_commit_with_trailers_naming_no_epic_names_the_land_epic(tmp_path):
+    root = fixture(tmp_path)
+    rc, _detail = lf.second_generate(root, gen, trailers=["Plan-Box: none -- a fixture"])
+    assert rc == 0
+    assert TRAILER.findall(git(root, "log", "-1", "--format=%B")) == [wlr.LAND_EPIC]
+
+
+def test_the_followup_generate_commit_over_several_epics_names_the_land_epic_once(tmp_path):
+    root = fixture(tmp_path)
+    rc, _detail = lf.second_generate(root, gen, trailers=["PR-TASK: 1d805023", "PR-TASK: 0f9e8d7c"])
+    assert rc == 0
+    assert TRAILER.findall(git(root, "log", "-1", "--format=%B")) == [wlr.LAND_EPIC]
