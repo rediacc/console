@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-19T10:00:50.743Z",
+  "generatedAt": "2026-12-19T11:37:43.810Z",
   "legs": [
     {
       "index": 1,
@@ -565,6 +565,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_reggate_diff_tree.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_report_inbox.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_report_tick.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_retire.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_review_check.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_review_prompt_stdin.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_review_two_trees.py",
