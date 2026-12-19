@@ -4,6 +4,11 @@
  * `decapsulateKey`, `getPublicKey` or the static `SubtleCrypto.supports`, yet
  * Node 24.7+, workerd (with `webcrypto_modern_algorithms`) and current Chromium
  * ship them. Callers take `pqSubtle()` instead of casting `crypto.subtle`.
+ *
+ * The argument types are declared here, not taken from the DOM lib: this file is
+ * compiled under projects that load the DOM lib and under the Workers project
+ * (ES2022 plus @cloudflare/workers-types, which declares none of
+ * `AlgorithmIdentifier`, `HmacImportParams`, `AesKeyAlgorithm` or `KeyUsage`).
  */
 
 export interface PqEncapsulatedBits {
@@ -16,38 +21,42 @@ export interface PqEncapsulatedKey {
   sharedKey: CryptoKey;
 }
 
-type SharedKeyAlgorithm = AlgorithmIdentifier | HmacImportParams | AesKeyAlgorithm;
+/** An algorithm argument: its name, or an object carrying one. */
+type PqAlgorithm = string | { name: string };
+
+/** A key usage name. A plain string: the DOM `KeyUsage` union lacks the ML-KEM usages and workerd types usages as strings. */
+type PqKeyUsage = string;
+
+/** The algorithm of the key an encapsulation yields: a name, or an HMAC or AES parameter object. */
+type SharedKeyAlgorithm = PqAlgorithm | { name: string; hash?: PqAlgorithm; length?: number };
 
 export interface PqSubtleCrypto extends SubtleCrypto {
-  encapsulateBits(
-    algorithm: AlgorithmIdentifier,
-    encapsulationKey: CryptoKey
-  ): Promise<PqEncapsulatedBits>;
+  encapsulateBits(algorithm: PqAlgorithm, encapsulationKey: CryptoKey): Promise<PqEncapsulatedBits>;
   decapsulateBits(
-    algorithm: AlgorithmIdentifier,
+    algorithm: PqAlgorithm,
     decapsulationKey: CryptoKey,
     ciphertext: BufferSource
   ): Promise<ArrayBuffer>;
   encapsulateKey(
-    algorithm: AlgorithmIdentifier,
+    algorithm: PqAlgorithm,
     encapsulationKey: CryptoKey,
     sharedKeyAlgorithm: SharedKeyAlgorithm,
     extractable: boolean,
-    keyUsages: KeyUsage[]
+    keyUsages: PqKeyUsage[]
   ): Promise<PqEncapsulatedKey>;
   decapsulateKey(
-    algorithm: AlgorithmIdentifier,
+    algorithm: PqAlgorithm,
     decapsulationKey: CryptoKey,
     ciphertext: BufferSource,
     sharedKeyAlgorithm: SharedKeyAlgorithm,
     extractable: boolean,
-    keyUsages: KeyUsage[]
+    keyUsages: PqKeyUsage[]
   ): Promise<CryptoKey>;
-  getPublicKey(key: CryptoKey, keyUsages: KeyUsage[]): Promise<CryptoKey>;
+  getPublicKey(key: CryptoKey, keyUsages: PqKeyUsage[]): Promise<CryptoKey>;
 }
 
 interface PqSubtleCryptoStatic {
-  supports?: (operation: string, algorithm: AlgorithmIdentifier, length?: number) => boolean;
+  supports?: (operation: string, algorithm: PqAlgorithm, length?: number) => boolean;
 }
 
 /** The runtime `crypto.subtle`, typed with the ML-KEM methods. */
