@@ -425,8 +425,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 35 of 209.
-- Boxes done: 2683 of 3479 (77%).
-- Boxes open: 796.
+- Boxes done: 2684 of 3479 (77%).
+- Boxes open: 795.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -638,7 +638,7 @@ Promoted, from the plan files:
 | 206 | PLAN-free-tier-org-binding.md | 1/7 | 6 open |
 | 207 | PLAN-account-deadline-jobs.md | 0/3 | 3 open |
 | 208 | PLAN-d1-recovery-readiness.md | 1/6 | 5 open |
-| 209 | PLAN-land-queue-speed.md | 7/9 | 2 open |
+| 209 | PLAN-land-queue-speed.md | 8/9 | 1 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
