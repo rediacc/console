@@ -425,8 +425,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 35 of 209.
-- Boxes done: 2684 of 3479 (77%).
-- Boxes open: 795.
+- Boxes done: 2685 of 3479 (77%).
+- Boxes open: 794.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -631,7 +631,7 @@ Promoted, from the plan files:
 | 199 | PLAN-local-load-github-feed.md | 7/12 | 5 open |
 | 200 | PLAN-machine-access-approvals.md | 6/29 | 23 open |
 | 201 | PLAN-writer-chains-and-floor.md | 6/10 | 4 open |
-| 202 | PLAN-route-selftests-through-controls-lib.md | 2/5 | 3 open |
+| 202 | PLAN-route-selftests-through-controls-lib.md | 3/5 | 2 open |
 | 203 | PLAN-dora-incident-reporting.md | 9/32 | 23 open |
 | 204 | PLAN-post-quantum.md | 4/28 | 24 open |
 | 205 | PLAN-cli-approval-tap.md | 12/19 | 7 open |

@@ -5493,15 +5493,15 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 2,
+      "open": 2,
+      "done": 3,
       "open_sigs": [
         "8f96be7d",
-        "e90e4478",
         "fb760010"
       ],
       "done_sigs": [
         "368858e7",
+        "e90e4478",
         "f50b0c6b"
       ]
     },
