@@ -33,7 +33,7 @@ const machines = [1, 2, 3].map((n) => t(`${ns}.machine`, { n: fmt.number(n) }));
       <div class="mb-rows">
         {machines.map((name, i) => (
           <div class="mb-row">
-            <span class="mb-name">{name}</span>
+            <span>{name}</span>
             <span class="mb-track"><span class:list={['mb-bar', `mb-bar-${i + 1}`]} /></span>
           </div>
         ))}

@@ -309,7 +309,7 @@ const DEFAULT_B: ColumnId = 'professional';
         <caption class="sr-only">{t(`${T}.fold.caption`)}</caption>
         <colgroup>
           <col class="pt-col-label" />
-          {FOLD_COLUMNS.map((id) => <col class="pt-col-plan" data-col-def={id} />)}
+          {FOLD_COLUMNS.map((id) => <col data-col-def={id} />)}
         </colgroup>
         <thead>
           <tr class="pt-groups">

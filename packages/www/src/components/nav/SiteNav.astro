@@ -288,7 +288,7 @@ const current = (href: string) => (href === here ? 'page' : undefined);
         </div>
       </div>
 
-      <div class="nav-drawer-footer nav-auth">
+      <div class="nav-drawer-footer">
         <div class="nav-auth-out">
           <a
             href={getStartedHref}
@@ -337,7 +337,7 @@ const current = (href: string) => (href === here ? 'page' : undefined);
       </div>
       <button
         type="button"
-        class="btn--icon nav-utility nav-search-btn"
+        class="btn--icon nav-utility"
         aria-label={t('navigation.search')}
         data-nav-search
         data-track="cta_click"
@@ -348,7 +348,7 @@ const current = (href: string) => (href === here ? 'page' : undefined);
           <path d="M12.5 12.5L17 17" stroke="currentColor" stroke-linecap="round"></path>
         </svg>
       </button>
-      <div class="nav-auth nav-bar-auth">
+      <div class="nav-bar-auth">
         <div class="nav-auth-out">
           <a
             href={LOGIN_HREF}
@@ -362,7 +362,7 @@ const current = (href: string) => (href === here ? 'page' : undefined);
           <div class="nav-start">
             <a
               href={getStartedHref}
-              class="btn btn--primary btn--sm nav-primary"
+              class="btn btn--primary btn--sm"
               aria-controls="nav-chooser"
               data-nav-chooser-trigger
               data-track="cta_click"
@@ -399,7 +399,7 @@ const current = (href: string) => (href === here ? 'page' : undefined);
         <div class="nav-auth-in">
           <a
             href={DASHBOARD_HREF}
-            class="btn btn--primary btn--sm nav-primary"
+            class="btn btn--primary btn--sm"
             data-track="cta_click"
             data-track-label="nav-dashboard"
             data-track-dest="account"
