@@ -20,6 +20,8 @@ WHAT IS ASSERTED. Every citation on an added line resolves, using `wl_planrec.re
   object     a 7-to-40 hex token -- a real blob OR a real commit. Either is
              legitimate in a plan and demanding one would flag the other.
 
+ROT IS NOT DEAD-ON-ARRIVAL. A citation on an added line that fails today is asked once more at the commit that wrote its line (`git blame`). If it resolved there it rotted later, which on a long-lived branch is most of what "added since the merge base" carries; it is printed as advisory and does not red. Dead at its commit, or on an uncommitted line, it reds as before. See the ROT VERSUS DEAD-ON-ARRIVAL block above `rot_selftest`.
+
 WHAT IS DELIBERATELY NOT ASSERTED, so a green is not read as more than it is:
 
   * Nothing here checks that the cited line SAYS what the sentence claims. That
@@ -872,7 +874,18 @@ def corrected(root, kind, token, fixes):
 
 
 def problems_for(root, rows, skip_prefixes=()):
-    """[str] -- one finding per unresolvable citation on an added line."""
+    """[str] -- one finding per unresolvable citation on an added line, judged TODAY. The diff gate splits these further (`split_rot`); this is the today half."""
+    return [format_finding(f) for f in findings_for(root, rows, skip_prefixes)]
+
+
+def format_finding(f):
+    """One finding row `(rel, lineno, kind, token, why)` as the line the gate prints."""
+    rel, lineno, kind, token, why = f
+    return f"{rel}:{lineno}: adds {kind} citation `{token}` -- {why}"
+
+
+def findings_for(root, rows, skip_prefixes=()):
+    """[(rel, lineno, kind, token, why)] -- one per unresolvable citation on an added line, judged today."""
     out, fences, texts = [], {}, {}
     for rel, lineno, text in rows:
         if rel not in fences:
@@ -903,7 +916,7 @@ def problems_for(root, rows, skip_prefixes=()):
                 continue
             bad, why = unresolved(root, kind, token)
             if bad:
-                out.append(f"{rel}:{lineno}: adds {kind} citation `{token}` -- {why}")
+                out.append((rel, lineno, kind, token, why))
     return out
 
 
@@ -1392,6 +1405,7 @@ def selftest(root, drift=False):
         ck("CONTROL: a root-relative path is not given submodule advice", not got)
     else:
         print("  SKIP  submodule advice: no submodule is checked out here")
+    rot_selftest(ck)
     if drift:
         drift_selftest(ck)
     return bad
@@ -1482,8 +1496,8 @@ def line_classes(lines):
     return out
 
 
-def blame_commits(root, rel):
-    """{lineno: commit} for the working-tree copy of `rel`; an uncommitted line maps to ZERO_SHA.
+def blame_commits(root, rel, only=None):
+    """{lineno: commit} for the working-tree copy of `rel`; an uncommitted line maps to ZERO_SHA. `only`, when given, bounds the blame to those 1-based lines (one `-L n,n` each), which is how the diff gate's rot check keeps the cost to the lines it has to judge.
 
     An UNTRACKED plan has no history, so every line is uncommitted and nothing can have drifted since it was written. A tracked plan whose blame fails is a refusal, not an empty map: an empty map would read as "every line uncommitted" and report no drift on a plan git simply could not read.
     """
@@ -1491,7 +1505,10 @@ def blame_commits(root, rel):
     rc, listed, _e = _git_hist(root, "ls-tree", "-z", "HEAD", "--", rel)
     if rc != 0 or not listed:
         return {}
-    rc, out, err = _git_hist(root, "blame", "--porcelain", "--", rel)
+    ranges = []
+    for n in sorted(set(only or ())):
+        ranges += ["-L", "%d,%d" % (n, n)]
+    rc, out, err = _git_hist(root, "blame", "--porcelain", *ranges, "--", rel)
     if rc != 0:
         raise HistoryUnreadableError("git blame --porcelain -- %s: %s" % (rel, err.strip()))
     got = {}
@@ -1628,6 +1645,295 @@ def plan_verdict(report):
     return bu, bd, rl
 
 
+# --------------------------------------------------------------------------- ROT VERSUS DEAD-ON-ARRIVAL (the diff gate). "Added" is everything since the merge base, and on a long-lived branch that base sits thousands of commits back, so an added line can carry a citation that was true when its commit wrote it and rotted later on the same branch: a gate renamed, a file moved on purpose. Measured 2026-12-19 on 1121-1: 194 reds, 131 of them `check:i18n`,
+# an aggregate script that existed until 0f8d6d7388 split it, about half in evidence lines that truthfully record `check:i18n rc=0`. Rewriting such a line falsifies the record, and the module docstring already says existing dead pointers are not a change's problem.
+#
+# THE RULE. A finding the today-resolver reds is judged once more at the commit that WROTE its line (`git blame --porcelain`, bounded to those lines, once per file, and when dead there, at the earliest commit that wrote the same text, since blame names a verbatim restore rather than the original; `split_rot`). Resolved there: ROT, printed in an advisory section and never red. Not resolved there: dead on arrival, red as before. An uncommitted line has no commit and stays red, so the gate still catches a new dead pointer at the moment it is cheapest to fix, committed or not.
+#
+# THE SAME RESOLVER, NOT A SECOND COPY. Each commit gets a sparse root holding only the files a kind reads (package.json and the gate lock for `gate`, the cited file for `fileline`, the plan names and INDEX.md for `plan`), and `wl_planrec.resolve` runs on that root unchanged. `object` has no commit context (a blob or commit is either an object or not), so an unresolved object stays red.
+#
+# UNKNOWN IS RED. A blame or a blob that cannot be read leaves the finding red and prints why. A partial clone (CI's `blob:none`) fetches the blobs it needs in one batched, counted fetch first, the same command git's own lazy fetch runs, and every read after it is made with lazy fetching off.
+
+ROT_KINDS = ("gate", "fileline", "plan")
+ROT_GATE_FILES = ("package.json", "scripts/ci-runner/gates.lock.json")
+
+
+def _promisor_remote(root):
+    """The remote a partial clone lazily fetches from, or "" in a full clone."""
+    _rc, out, _e = _git_hist(root, "config", "--get-regexp", r"^remote\..*\.promisor$")
+    for ln in out.splitlines():
+        key, _sep, val = ln.partition(" ")
+        if val.strip() == "true":
+            return key[len("remote.") : -len(".promisor")]
+    return ""
+
+
+def _missing(root, oids):
+    """The ids among `oids` this clone does not hold, asked with lazy fetching off."""
+    if not oids:
+        return []
+    r = subprocess.run(
+        ["git", "-C", str(root), "cat-file", "--batch-check"],
+        input="\n".join(oids) + "\n",
+        capture_output=True,
+        text=True,
+        check=False,
+        env={**os.environ, "GIT_NO_LAZY_FETCH": "1"},
+    )
+    return [ln.split(" ", 1)[0] for ln in r.stdout.splitlines() if ln.endswith(" missing")]
+
+
+class CommitView:
+    """Sparse per-commit roots for the at-commit resolution, plus the counts the gate prints."""
+
+    def __init__(self, root, scratch):
+        self.root = pathlib.Path(root)
+        self.scratch = pathlib.Path(scratch)
+        self.remote = _promisor_remote(root)
+        self.subs = submodule_paths(root) if self.root == ROOT else ()
+        self.done = set()
+        self.shape = {"files_blamed": 0, "commits": set(), "fetched": 0}
+
+    def fetch(self, repo, oids):
+        """Fetch the `oids` a partial clone lacks in ONE batch; a full clone fetches nothing."""
+        if not self.remote:
+            return
+        want = _missing(repo, sorted(set(oids)))
+        if not want:
+            return
+        r = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(repo),
+                "-c",
+                "fetch.negotiationAlgorithm=noop",
+                "fetch",
+                self.remote,
+                "--no-tags",
+                "--no-write-fetch-head",
+                "--recurse-submodules=no",
+                "--filter=blob:none",
+                "--stdin",
+            ],
+            input="\n".join(want) + "\n",
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if r.returncode == 0:
+            self.shape["fetched"] += len(want)
+
+    def blame(self, rel, linenos):
+        """{lineno: commit} for `linenos` of `rel`; a partial clone fetches the file's history once and retries."""
+        self.shape["files_blamed"] += 1
+        try:
+            return blame_commits(self.root, rel, only=linenos)
+        except HistoryUnreadableError:
+            if not self.remote:
+                raise
+        _rc, out, _e = _git_hist(
+            self.root, "log", "--format=", "--raw", "--no-abbrev", "--no-renames", "--", rel
+        )
+        oids = [
+            o
+            for ln in out.splitlines()
+            if ln.startswith(":")
+            for o in ln.split("\t", 1)[0].split()[2:4]
+            if o != ZERO_SHA
+        ]
+        self.fetch(self.root, oids)
+        return blame_commits(self.root, rel, only=linenos)
+
+    def _put(self, sha, rel, content):
+        dest = self.scratch / sha / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(content, encoding="utf-8")
+
+    def materialize(self, sha, rel):
+        """Write `rel` as it was at `sha` into that commit's sparse root. Absent there is a fact (nothing is written); unreadable raises HistoryUnreadableError. A path inside a submodule is read from the submodule at the gitlink `sha` recorded."""
+        if (sha, rel) in self.done:
+            return
+        self.done.add((sha, rel))
+        repo, at, inner = self.root, sha, rel
+        for sub in self.subs:
+            if rel.startswith(sub + "/"):
+                rc, out, _e = _git_hist(self.root, "ls-tree", "-z", sha, "--", sub)
+                meta = out.split("\0", 1)[0].split("\t", 1)[0].split()
+                if rc != 0 or len(meta) != 3 or meta[1] != "commit":
+                    return
+                repo, at, inner = self.root / sub, meta[2], rel[len(sub) + 1 :]
+                break
+        rc, out, err = _git_hist(repo, "ls-tree", "-z", at, "--", inner)
+        if rc != 0:
+            raise HistoryUnreadableError("git ls-tree %s -- %s: %s" % (at[:12], inner, err.strip()))
+        meta = out.split("\0", 1)[0].split("\t", 1)[0].split()
+        if len(meta) != 3 or meta[1] != "blob":
+            return
+        rc, blob, err = _git_hist(repo, "cat-file", "blob", meta[2])
+        if rc != 0:
+            self.fetch(repo, [meta[2]])
+            rc, blob, err = _git_hist(repo, "cat-file", "blob", meta[2])
+        if rc != 0:
+            raise HistoryUnreadableError(
+                "blob %s (%s at %s) is not readable: %s"
+                % (meta[2][:12], rel, sha[:12], err.strip())
+            )
+        self._put(sha, rel, blob)
+
+    def plan_names(self, sha):
+        """Every plan path at `sha` as an empty file (the plan kind asks only that one exists), plus INDEX.md for its tombstone rows."""
+        if (sha, "<plans>") in self.done:
+            return
+        self.done.add((sha, "<plans>"))
+        rc, out, err = _git_hist(
+            self.root, "ls-tree", "-r", "-z", "--name-only", sha, "--", SCOPE_DIR
+        )
+        if rc != 0:
+            raise HistoryUnreadableError(
+                "git ls-tree -r %s -- %s: %s" % (sha[:12], SCOPE_DIR, err.strip())
+            )
+        for name in out.split("\0"):
+            if "/PLAN-" in name and name.endswith(".md"):
+                self._put(sha, name, "")
+        self.materialize(sha, R.INDEX_REL)
+
+    def resolved_at(self, sha, kind, token):
+        """(ok, detail) from `wl_planrec.resolve`, run unchanged on the sparse root of `sha`."""
+        self.shape["commits"].add(sha)
+        (self.scratch / sha).mkdir(parents=True, exist_ok=True)
+        if kind == "gate":
+            for rel in ROT_GATE_FILES:
+                self.materialize(sha, rel)
+        elif kind == "fileline":
+            m = CK.CITE_RE.search(token)
+            if not m:
+                return False, "no path in the token"
+            self.materialize(sha, m.group(1))
+        elif kind == "plan":
+            self.plan_names(sha)
+        else:
+            return False, "kind %s has no commit context" % kind
+        return R.resolve(self.scratch / sha, kind, token)
+
+
+def first_written(root, wanted):
+    """{(rel, text): sha} -- the EARLIEST commit whose diff adds exactly `text` to `rel`, for each pair in `wanted`.
+
+    ONE history walk for every file (`git log -p --reverse`), measured at 2.5 s over the 52 files the real tree needed, against 15 s for one walk per file. A merge carries no patch here, so the commit named is the one that wrote the text. Raises HistoryUnreadableError when git cannot produce the walk.
+    """
+    rels = sorted({rel for rel, _t in wanted})
+    if not rels:
+        return {}
+    rc, out, err = _git_hist(
+        root,
+        "-c",
+        "core.quotePath=false",
+        "log",
+        "-p",
+        "--reverse",
+        "--no-renames",
+        "--no-color",
+        "--unified=0",
+        "--format=C %H",
+        "--",
+        *rels,
+    )
+    if rc != 0:
+        raise HistoryUnreadableError("git log -p -- %d file(s): %s" % (len(rels), err.strip()))
+    got = {}
+    sha, rel, in_header = "", None, False
+    for ln in out.split("\n"):
+        if ln.startswith("C ") and len(ln) == 42:
+            sha, rel, in_header = ln[2:], None, False
+        elif ln.startswith("diff --git "):
+            rel, in_header = None, True
+        elif in_header and ln.startswith("+++ "):
+            path = ln[4:].strip()
+            if len(path) > 1 and path[0] == '"' and path[-1] == '"':
+                path = path[1:-1]
+            rel = None if path == "/dev/null" else path.removeprefix("b/")
+        elif ln.startswith("@@"):
+            in_header = False
+        elif not in_header and rel and ln.startswith("+"):
+            key = (rel, ln[1:])
+            if key in wanted and key not in got:
+                got[key] = sha
+    return got
+
+
+def split_rot(root, findings):
+    """(red, rot, notes, shape). `red`: the findings dead when their line was written, or with no commit to ask. `rot`: [(finding, sha)] that resolved when their line was written. `notes`: every finding left red because its history could not be read.
+
+    TWO ASKS, in order. First the commit `git blame` names for the line. When the citation is dead there too, the line's exact text is looked up in the file's history, and if an EARLIER commit wrote that same text it is asked again there: a line rewritten and later restored verbatim (2026-12-18, 7f2b63ebce put back 78 evidence lines naming `check:i18n` after ffa794b2c2 had reworded them) is the old record, not a new pointer, and blame alone names the restore. An uncommitted line has no commit and is never asked.
+    """
+    red, rot, notes, again = [], [], [], []
+    by_rel = {}
+    for f in findings:
+        by_rel.setdefault(f[0], []).append(f)
+    with tempfile.TemporaryDirectory(dir=seams.system_temp_base()) as td:
+        view = CommitView(root, td)
+
+        def ask(f, sha):
+            try:
+                return view.resolved_at(sha, f[2], f[3])[0]
+            except HistoryUnreadableError as exc:
+                notes.append(
+                    "%s:%d: `%s` stays red, history unreadable: %s" % (f[0], f[1], f[3], exc)
+                )
+                return False
+
+        for rel, fs in by_rel.items():
+            lines = sorted({f[1] for f in fs if f[2] in ROT_KINDS})
+            blame = {}
+            if lines:
+                try:
+                    blame = view.blame(rel, lines)
+                except HistoryUnreadableError as exc:
+                    notes.append(
+                        "%s: blame unreadable, %d finding(s) stay red: %s" % (rel, len(fs), exc)
+                    )
+            for f in fs:
+                sha = blame.get(f[1], ZERO_SHA)
+                if f[2] not in ROT_KINDS or sha == ZERO_SHA:
+                    red.append(f)
+                elif ask(f, sha):
+                    rot.append((f, sha))
+                else:
+                    again.append((f, sha))
+        texts = {}
+        for f, _sha in again:
+            if f[0] not in texts:
+                try:
+                    texts[f[0]] = (
+                        (pathlib.Path(root) / f[0]).read_text(encoding="utf-8").split("\n")
+                    )
+                except OSError:
+                    texts[f[0]] = []
+
+        def text_of(f):
+            lines = texts.get(f[0]) or []
+            return lines[f[1] - 1] if 0 < f[1] <= len(lines) else None
+
+        wanted = {(f[0], text_of(f)) for f, _sha in again if text_of(f) is not None}
+        try:
+            first = first_written(root, wanted)
+        except HistoryUnreadableError as exc:
+            notes.append(
+                "the earliest-text lookup is unreadable, %d finding(s) stay red: %s"
+                % (len(again), exc)
+            )
+            first = {}
+        for f, sha in again:
+            earlier = first.get((f[0], text_of(f)))
+            if earlier and earlier != sha and ask(f, earlier):
+                rot.append((f, earlier))
+            else:
+                red.append(f)
+        shape = dict(view.shape, commits=len(view.shape["commits"]), restored=len(again))
+    return red, rot, notes, shape
+
+
 def _fixture_git(fx, *args):
     r = subprocess.run(
         [
@@ -1647,6 +1953,86 @@ def _fixture_git(fx, *args):
         check=False,
     )
     return r.returncode == 0
+
+
+def rot_selftest(ck):
+    """The rot split's controls, on a fixture repository, both directions (see ROT VERSUS DEAD-ON-ARRIVAL).
+
+    One commit writes five plan lines: a gate and a file:line that resolve then, a gate and a file:line that never did, and a sixth line naming the live gate. A second commit rewords the sixth line, a third removes the script and the file, and a fourth restores the sixth line verbatim, so blame names a commit where the gate is gone. A seventh line, never committed, cites the removed gate. The two that resolved when written and the restored one are rot; the two dead at their commit and the uncommitted one stay red.
+    """
+    with tempfile.TemporaryDirectory(dir=seams.system_temp_base()) as td:
+        fx = pathlib.Path(td)
+        if not _fixture_git(fx, "init", "-q", "."):
+            ck("the rot control could build a fixture repository", False)
+            return
+        (fx / "package.json").write_text(
+            json.dumps({"scripts": {"check:ci-old-zzz": "true", "check:ci-kept-zzz": "true"}}),
+            encoding="utf-8",
+        )
+        (fx / "lib").mkdir()
+        (fx / "lib" / "a.txt").write_text("one\ntwo\nthree\n", encoding="utf-8")
+        plan = (
+            "# PLAN: rot control\n"
+            "- [x] T1 (ticked) `check:ci-old-zzz` rc=0\n"
+            "- [x] T2 (ticked) `check:ci-never-zzz` rc=0\n"
+            "Prose cites `lib/a.txt:3`.\n"
+            "Prose cites `lib/nope.txt:3`.\n"
+        )
+        restored = "Evidence `check:ci-old-zzz` rc=0, restored.\n"
+        (fx / "agent" / "plans").mkdir(parents=True)
+        (fx / "agent" / "plans" / "PLAN-rot.md").write_text(plan + restored, encoding="utf-8")
+        built = _fixture_git(fx, "add", "-A") and _fixture_git(fx, "commit", "-qm", "write")
+        (fx / "agent" / "plans" / "PLAN-rot.md").write_text(plan + "Reworded.\n", encoding="utf-8")
+        built = built and _fixture_git(fx, "commit", "-qam", "reword")
+        (fx / "package.json").write_text(
+            json.dumps({"scripts": {"check:ci-kept-zzz": "true"}}), encoding="utf-8"
+        )
+        (fx / "lib" / "a.txt").unlink()
+        built = built and _fixture_git(fx, "add", "-A") and _fixture_git(fx, "commit", "-qm", "rot")
+        (fx / "agent" / "plans" / "PLAN-rot.md").write_text(plan + restored, encoding="utf-8")
+        built = built and _fixture_git(fx, "commit", "-qam", "restore verbatim")
+        (fx / "agent" / "plans" / "PLAN-rot.md").write_text(
+            plan + restored + "Uncommitted cites `check:ci-old-zzz`.\n", encoding="utf-8"
+        )
+        if not built:
+            ck("the rot control could commit its fixture history", False)
+            return
+        lines = (fx / "agent" / "plans" / "PLAN-rot.md").read_text(encoding="utf-8").splitlines()
+        rows = [("agent/plans/PLAN-rot.md", n, t) for n, t in enumerate(lines, start=1)]
+        findings = findings_for(fx, rows)
+        ck(
+            "the rot fixture reds six citations today (the control has something to split)",
+            len(findings) == 6,
+            [format_finding(f) for f in findings],
+        )
+        red, rot, notes, _shape = split_rot(fx, findings)
+        rot_at = {(f[1], f[3]) for f, _sha in rot}
+        red_at = {(f[1], f[3]) for f in red}
+        ck(
+            "a citation that resolved at the commit that wrote its line and is dead now is ROT, not red",
+            {(2, "check:ci-old-zzz"), (4, "lib/a.txt:3")} <= rot_at,
+            (sorted(rot_at), notes),
+        )
+        ck(
+            "a line restored VERBATIM after its gate was removed is ROT, judged at the commit that first wrote that text",
+            (6, "check:ci-old-zzz") in rot_at,
+            (sorted(rot_at), notes),
+        )
+        ck(
+            "CONTROL: a citation already dead at the commit that wrote its line stays RED",
+            {(3, "check:ci-never-zzz"), (5, "lib/nope.txt:3")} <= red_at,
+            (sorted(red_at), notes),
+        )
+        ck(
+            "CONTROL: an uncommitted line citing the same dead gate stays RED (no commit to ask)",
+            (7, "check:ci-old-zzz") in red_at,
+            sorted(red_at),
+        )
+        ck(
+            "CONTROL: the fixture history was readable, so no finding is red by refusal",
+            not notes,
+            notes,
+        )
 
 
 def drift_selftest(ck):
@@ -1933,11 +2319,45 @@ def main(argv):
         )
     else:
         print("  every declared submodule is populated, so no citation was skipped")
-    problems = problems_for(root, rows, absent)
+    findings = findings_for(root, rows, absent)
+    red, rot, notes, shape = split_rot(root, findings) if findings else ([], [], [], None)
+    problems = [format_finding(f) for f in red]
+    if shape is not None:
+        print(
+            "  rot check: %d unresolvable citation(s) judged again at the commit that wrote "
+            "their line (%d file(s) blamed, %d dead at the blamed commit and asked again at the "
+            "earliest commit that wrote the same text, %d commit(s) read, %d blob(s) fetched): "
+            "%d dead when written, %d rotted since"
+            % (
+                len(findings),
+                shape["files_blamed"],
+                shape["restored"],
+                shape["commits"],
+                shape["fetched"],
+                len(red),
+                len(rot),
+            )
+        )
+    if rot:
+        # ADVISORY, printed every run so the rot stays visible debt rather than a quiet exemption. Never red: the line was true when its commit wrote it.
+        print(
+            "  ROT, advisory and never red: %d citation(s) that resolved when their line was "
+            "committed and rotted since. A record of what was true is not rewritten; a live "
+            "pointer may be re-cited at leisure:" % len(rot)
+        )
+        for f, sha in rot[:MAX_SHOWN]:
+            print(
+                "    %s (resolved when added at %s, rotted since)" % (format_finding(f), sha[:10])
+            )
+        if len(rot) > MAX_SHOWN:
+            print("    ...and %d more" % (len(rot) - MAX_SHOWN))
+    for n in notes:
+        print("  NOT rot-judged, so left red: %s" % n, file=sys.stderr)
     if problems:
         print(
             f"✗ plan citations: {len(problems)} unresolvable pointer(s) on lines this "
-            f"change adds to a plan or to {R.INDEX_REL}:",
+            f"change adds to a plan or to {R.INDEX_REL}, each one dead at the commit that wrote "
+            f"its line or on a line not committed yet:",
             file=sys.stderr,
         )
         for p in problems[:MAX_SHOWN]:
@@ -1960,7 +2380,8 @@ def main(argv):
 
     print(
         f"✓ plan citations: {len(rows)} added line(s) in plans or {R.INDEX_REL} since "
-        f"{base[:9]}, every citation on them resolves. Corpus floor: {n_files} in-scope "
+        f"{base[:9]}, every citation on them resolves or resolved when its line was committed "
+        f"({len(rot)} rotted since, listed above as advisory). Corpus floor: {n_files} in-scope "
         f"file(s) carrying {n_cites} citation(s), so the extractor is not blind.\n"
         f"  NOT judged, and deliberately: agent/<session>/STATE.md (read-only to every "
         f"session but its owner) and the generated agent/pr and agent/worklist trees. "
