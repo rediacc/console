@@ -38,8 +38,9 @@ def read_events(path):
             event = json.loads(line)
         except ValueError as exc:
             raise SystemExit("%s:%d: not a JSON line (%s)" % (path, number, exc)) from exc
-        if isinstance(event, dict):
-            events.append(event)
+        if not isinstance(event, dict):
+            raise SystemExit("%s:%d: not a JSON object line" % (path, number))
+        events.append(event)
     return events
 
 
@@ -70,13 +71,16 @@ def deferral_class(why):
 def stats(events, since=""):
     """The metrics of the events at or after `since` (an ISO prefix; empty takes all)."""
     window = [e for e in events if str(e.get("at") or "") >= since]
+    # A batch is read from all its events and counted when its `done` falls in the window, so a batch that started before `since` keeps its start (review 5e30117e.1).
     by_entry = collections.defaultdict(list)
-    for e in window:
+    for e in events:
         by_entry[str(e.get("n"))].append(e)
     batches = []
     for n, rows in by_entry.items():
         done = [r for r in rows if r.get("event") == "done"]
         if not done or not any(r.get("event") == "batch" for r in rows):
+            continue
+        if str(done[-1].get("at") or "") < since:
             continue
         if MERGED_RE.match(str(done[-1].get("why") or "")):
             continue

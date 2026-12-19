@@ -93,3 +93,47 @@ def test_a_line_that_is_not_json_is_an_error(tmp_path):
     path.write_text('{"at": "x"}\nnot json\n', encoding="utf-8")
     with pytest.raises(SystemExit, match=":2:"):
         LQS.read_events(path)
+
+
+def test_a_batch_started_before_the_window_keeps_its_start(tmp_path):
+    """Review 5e30117e.1: the window dropped the start of a batch that finished inside it, so its minutes read 0."""
+    events = [
+        _ev("2026-12-17T23:30:00Z", "start", "30"),
+        _ev("2026-12-18T00:30:00Z", "batch", "30", rc=0),
+        _ev("2026-12-18T00:30:00Z", "landed", "30", id="a"),
+        _ev("2026-12-18T00:30:00Z", "done", "30", rc=0, why=""),
+    ]
+    s = LQS.stats(LQS.read_events(_log(tmp_path, events)), since="2026-12-18")
+    assert s["batches"] == 1
+    assert s["batch_hours"] == 1.0
+    assert s["batch_minutes_per_landed_lease"] == 60.0
+
+
+def test_every_field_of_the_report_is_counted(tmp_path, capsys):
+    """Review 5e30117e.2: the empty-batch hours, the batch hours, the reused floors and the --json output had no row."""
+    events = [
+        _ev("2026-12-18T01:00:00Z", "start", "40"),
+        _ev("2026-12-18T01:30:00Z", "batch", "40", rc=1),
+        _ev("2026-12-18T01:30:00Z", "done", "40", rc=1, why=""),
+        _ev("2026-12-18T02:00:00Z", "start", "41"),
+        _ev("2026-12-18T03:00:00Z", "batch", "41", rc=0),
+        _ev("2026-12-18T03:00:00Z", "landed", "41", id="b"),
+        _ev("2026-12-18T03:00:00Z", "done", "41", rc=0, why=""),
+        _ev("2026-12-18T02:10:00Z", LQS.REUSED_EVENT, "41", id="b"),
+    ]
+    log = _log(tmp_path, events)
+    s = LQS.stats(LQS.read_events(log))
+    assert s["batches_landing_nothing"] == 1
+    assert s["hours_landing_nothing"] == 0.5
+    assert s["batch_hours"] == 1.5
+    assert s["floor_runs_reused"] == 1
+    assert LQS.main(["--log", str(log), "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["batch_minutes_per_landed_lease"] == 90.0
+
+
+def test_a_json_line_that_is_not_an_object_is_an_error(tmp_path):
+    """Review 5e30117e.3: a valid JSON line that is no object was skipped in silence."""
+    path = tmp_path / "q.jsonl"
+    path.write_text('{"at": "x"}\n[1]\n', encoding="utf-8")
+    with pytest.raises(SystemExit, match=":2: not a JSON object"):
+        LQS.read_events(path)
