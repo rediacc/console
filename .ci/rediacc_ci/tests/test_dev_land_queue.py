@@ -3985,3 +3985,16 @@ def test_tip_step_admits_a_tsconfig_tracked_by_a_submodule_checkout(tmp_path):
     assert lq.tip_step_argv(root, "typecheck private/account/tsconfig.untracked.json") is None
     assert lq.tip_step_argv(root, "typecheck private/missing/tsconfig.json") is None
     assert lq.tip_step_argv(root, "typecheck private/../tsconfig.json") is None
+
+
+def test_tip_step_refuses_a_tsconfig_reached_through_a_symlinked_directory(tmp_path):
+    """A symlinked directory leading to an external checkout with a tracked tsconfig is refused (review 3b239460.1)."""
+    outside = tmp_path / "outside"
+    root = tmp_path / "root"
+    outside.mkdir()
+    (root / "private").mkdir(parents=True)
+    subprocess.run(["git", "init", "-q"], cwd=outside, check=True)
+    (outside / "tsconfig.json").write_text("{}")
+    subprocess.run(["git", "add", "tsconfig.json"], cwd=outside, check=True)
+    (root / "private" / "link").symlink_to(outside)
+    assert lq.tip_step_argv(root, "typecheck private/link/tsconfig.json") is None

@@ -1373,7 +1373,7 @@ def registered_gate_runs(root):
 
 
 def tip_step_argv(root, label):
-    """The argv that reruns the red step `label` on the tip, or None. The label is text a lease's own floor printed, so it is never shell: a `gate` label runs only when its command is one the TIP's registry lists, and a `typecheck` label only when it names a tsconfig file tracked by the repository that owns it, the console or a submodule (review 0578a574.1)."""
+    """The argv that reruns the red step `label` on the tip, or None. The label is text a lease's own floor printed, so it is never shell: a `gate` label runs only when its command is one the TIP's registry lists, and a `typecheck` label only when it names a tsconfig file tracked by the repository that owns it, the console or a nested checkout under the root, reached through no symlink (reviews 0578a574.1, 3b239460.1)."""
     if label.startswith("gate "):
         command = label[len("gate ") :]
         return ["bash", "-c", command] if command in registered_gate_runs(root) else None
@@ -1387,6 +1387,12 @@ def tip_step_argv(root, label):
             return None
         # Asked in the config's own directory with its basename, so git resolves the repository that owns the file: a submodule's tsconfig is tracked by the submodule, not by the console.
         folder = (pathlib.Path(root) / config).parent
+        # A symlinked component could lead out to an external checkout, so every component below the root must be a real directory.
+        walked = pathlib.Path(root)
+        for part in pathlib.PurePath(config).parent.parts:
+            walked = walked / part
+            if walked.is_symlink():
+                return None
         if not folder.is_dir():
             return None
         tracked = git_bounded.run(
