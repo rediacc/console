@@ -40,6 +40,7 @@ import {
   pytestReach,
   QUEUE_DEFER_THRESHOLD,
   readVitestRan,
+  receiptToWrite,
   releaseLock,
   resolveBase,
   resultLine,
@@ -829,7 +830,8 @@ check(
       qFull.rc === 0 &&
         ranWith[0]?.length === 1 + 133 + 3 &&
         qFull.ciFull === true &&
-        JSON.stringify(qFull.deferred) === JSON.stringify([...others].sort()) &&
+        JSON.stringify(qFull.deferred) ===
+          JSON.stringify([...others].sort((a, b) => a.localeCompare(b))) &&
         summarize([{ ...qFull }]).line === 'verify: OK, 50 deferred to the batch gate'
     );
     ranWith.length = 0;
@@ -1721,6 +1723,12 @@ try {
         g('crowd2', { paths: ['crowd/a/**'] }),
         g('crowd3', { paths: ['crowd/a/**'] }),
         g('crowd4', { paths: ['crowd/a/**'] }),
+        g('braces', { paths: ['alt/{one,two}/*.md'] }),
+        g('klass', { paths: ['cls/[ab].ts'] }),
+        g('mixed1', { paths: ['mix/**'] }),
+        g('mixed2', { paths: ['mix/**'] }),
+        g('mixslow1', { paths: ['mix/**'], slow: true }),
+        g('mixslow2', { paths: ['mix/**'], needs: ['build:www'] }),
       ])
     );
     const pm = patternGateReaders(lockPat, [
@@ -1731,8 +1739,9 @@ try {
     ]);
     check(
       'a docs page maps to its most specific glob reader and the gate listing its directory, not the broad globs or a slow gate',
-      JSON.stringify([...(pm.get('site/docs/en/page.md') ?? [])].sort()) ===
-        JSON.stringify(['run proofs', 'run thumbs'])
+      JSON.stringify(
+        [...(pm.get('site/docs/en/page.md') ?? [])].sort((a, b) => a.localeCompare(b))
+      ) === JSON.stringify(['run proofs', 'run thumbs'])
     );
     check(
       'a thumbnail maps to the narrow lister, not the whole-tree scanner that also lists its directory',
@@ -1746,9 +1755,48 @@ try {
       'control: four gates sharing the most specific glob are above the cap, so the file maps to nothing',
       !pm.has('crowd/a/b.txt')
     );
+    const pm2 = patternGateReaders(lockPat, [
+      'alt/two/x.md',
+      'alt/three/x.md',
+      'cls/a.ts',
+      'cls/c.ts',
+      'mix/f.txt',
+    ]);
+    check(
+      'a brace list and a character class match the files they name (review 852b5c2c.2)',
+      JSON.stringify(pm2.get('alt/two/x.md')) === JSON.stringify(['run braces']) &&
+        JSON.stringify(pm2.get('cls/a.ts')) === JSON.stringify(['run klass'])
+    );
+    check(
+      'control: a brace list and a character class do not match the files they leave out',
+      !pm2.has('alt/three/x.md') && !pm2.has('cls/c.ts')
+    );
+    check(
+      'the cap counts the floor-cheap readers only: two cheap beside two slow ones still run (review 852b5c2c.1)',
+      JSON.stringify([...(pm2.get('mix/f.txt') ?? [])].sort((a, b) => a.localeCompare(b))) ===
+        JSON.stringify(['run mixed1', 'run mixed2'])
+    );
+    const fixtureGates = (exact: ReadonlyMap<string, readonly string[]>): string[] =>
+      planSteps(['site/docs/en/page.md'], () => true, new Map(), undefined, exact).flatMap((st) =>
+        st.kind === 'gate' ? [st.run] : []
+      );
+    check(
+      'control: the exact-name readers of a lock whose docs readers are globs plan no gate for a docs page (review 852b5c2c.3)',
+      fixtureGates(exactGateReaders(lockPat)).length === 0
+    );
   } finally {
     fs.rmSync(tmpPat, { recursive: true, force: true });
   }
+  const judged = { tree: 't1', base: 'b1', form: 'queue-floor', rc: 0 as const, at: 'x' };
+  check(
+    'a receipt is written when the tree and base did not move while the floor ran',
+    receiptToWrite(judged, { ...judged, at: 'y' })?.at === 'y'
+  );
+  check(
+    'control: a tree that moved while the floor ran gets no receipt (review 638dea87.2)',
+    receiptToWrite(judged, { ...judged, tree: 't2' }) === undefined &&
+      receiptToWrite(undefined, judged) === undefined
+  );
   const DOC = 'packages/www/src/content/docs/en/dora-provider-sheet.md';
   const THUMB = 'packages/www/public/img/docs-thumbs/checkpoints-and-history.svg';
   const realLock = 'scripts/ci-runner/gates.lock.json';
@@ -1756,10 +1804,6 @@ try {
     planSteps([DOC, THUMB], () => true, new Map(), undefined, exact).flatMap((st) =>
       st.kind === 'gate' ? [st.run] : []
     );
-  check(
-    'control: the exact-name readers alone plan no gate for a docs page and a thumbnail (the NOTHING RAN of lease agent-a62335793c6c5a7b2)',
-    docGates(floorGateReaders(realLock, REPO_ROOT)).length === 0
-  );
   const planned = docGates(floorReadersFor(realLock, [DOC, THUMB], REPO_ROOT)).join(' ');
   check(
     'the real lock plans the docs proofs and the thumbnail coverage gates for a docs page and a thumbnail',
@@ -1798,7 +1842,7 @@ try {
     check('control: an untracked file gets no receipt', floorReceipt(repoR, first) === undefined);
     fs.rmSync(path.join(repoR, 'new.txt'));
     check(
-      'control: a checkout with no lease base (its git dir is the common dir) gets no receipt',
+      'control: a run passing no lease base gets no receipt',
       floorReceipt(repoR, undefined) === undefined
     );
   } finally {
@@ -2241,7 +2285,8 @@ try {
     const got = planSteps(row.files, fsAll).map((s) => s.kind);
     check(
       `selection table: ${row.name}`,
-      JSON.stringify(got.sort()) === JSON.stringify([...row.kinds].sort())
+      JSON.stringify(got.sort((a, b) => a.localeCompare(b))) ===
+        JSON.stringify([...row.kinds].sort((a, b) => a.localeCompare(b)))
     );
   }
   const tsPlan = planSteps([`${CLI}/a.ts`], exists).map((s) => s.kind);

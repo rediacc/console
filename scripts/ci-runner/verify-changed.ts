@@ -521,24 +521,41 @@ export function exactGateReaders(
 /** A gate that lists at most this many directories in its traced `lists` reads them specifically; one listing more is a whole-tree scanner, too broad to stand for a file's floor. */
 export const LIST_READER_MAX_LISTS = 24;
 
-/** The RegExp of a traced glob path: `**` spans directories, `*` and `?` stay inside one segment, everything else is literal. */
-function globRegExp(glob: string): RegExp {
+/** The regex source of a traced glob path: `**` spans directories, `*` and `?` stay inside one segment, `[...]` (`[!...]` negated) is a character class and `{a,b}` a list of alternatives (review 852b5c2c.2: both were escaped as literals, so such a glob matched nothing); an unclosed `[` or `{` stays literal. */
+function globSource(glob: string): string {
   let out = '';
   for (let i = 0; i < glob.length; i++) {
     const c = glob[i];
+    const close = c === '[' ? glob.indexOf(']', i + 2) : c === '{' ? glob.indexOf('}', i + 1) : -1;
     if (c === '*' && glob[i + 1] === '*') {
       out += glob[i + 2] === '/' ? '(?:.*/)?' : '.*';
       i += glob[i + 2] === '/' ? 2 : 1;
     } else if (c === '*') out += '[^/]*';
     else if (c === '?') out += '[^/]';
-    else out += c.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+    else if (c === '[' && close > 0) {
+      const body = glob.slice(i + 1, close);
+      out += `[${body.startsWith('!') ? `^${body.slice(1)}` : body}]`.replace(/\\/g, '\\\\');
+      i = close;
+    } else if (c === '{' && close > 0) {
+      out += `(?:${glob
+        .slice(i + 1, close)
+        .split(',')
+        .map(globSource)
+        .join('|')})`;
+      i = close;
+    } else out += c.replace(/[.+^${}()|[\]\\]/g, '\\$&');
   }
-  return new RegExp(`^${out}$`);
+  return out;
+}
+
+/** The RegExp of a traced glob path (`globSource`). */
+function globRegExp(glob: string): RegExp {
+  return new RegExp(`^${globSource(glob)}$`);
 }
 
 /**
  * The gates a changed file reaches through a glob or a directory listing, for the files `exactGateReaders` leaves unmapped (operator ruling ASKED:2026-12-19T06:07Z, PLAN-land-queue-speed.md LS4). A docs page and a thumbnail SVG printed NOTHING RAN, so the queue's floor deferred them, while the two gates that read them (`check:ci-docs-proofs` through `packages/www/src/content/docs/en/**`, `check:ci-docs-thumb-coverage` through its `lists`) were red on the tip unseen.
- * Two rules, each kept narrow by `cap` the way the exact rule is: the gates whose matching glob has the longest literal prefix (the most specific reader; a file the broad `packages/www/**` globs also match keeps only the deepest ones), when at most `cap` gates share that prefix; and the gates that list the file's own directory while listing at most LIST_READER_MAX_LISTS directories in all, when at most `cap` do. Only a floor-cheap gate (none of NOT_A_FLOOR_GATE) contributes a run.
+ * Two rules, each kept narrow by `cap` the way the exact rule is: the floor-cheap gates (none of NOT_A_FLOOR_GATE) whose matching glob has the longest literal prefix (the most specific reader; a file the broad `packages/www/**` globs also match keeps only the deepest ones), when at most `cap` of them share that prefix; and the floor-cheap gates that list the file's own directory while listing at most LIST_READER_MAX_LISTS directories in all, when at most `cap` of them do.
  */
 export function patternGateReaders(
   lockPath: string,
@@ -563,7 +580,7 @@ export function patternGateReaders(
       cheap: g.run !== undefined && NOT_A_FLOOR_GATE.every((k) => g[k] === undefined),
     };
     for (const p of new Set(g.paths ?? [])) {
-      const at = p.search(/[*?[]/);
+      const at = p.search(/[*?[{]/);
       if (at < 0 || p.startsWith(GATE_CONFIG_PREFIX)) continue;
       globs.push({ ...reader, re: globRegExp(p), prefix: at });
     }
@@ -585,8 +602,11 @@ export function patternGateReaders(
     }
     const byList = listed.get(path.posix.dirname(file)) ?? [];
     const runs = new Set<string>();
-    for (const group of [[...deepest.values()], byList])
-      if (group.length <= cap) for (const r of group) if (r.cheap && r.run) runs.add(r.run);
+    // The cap counts the floor-cheap readers of each rule (review 852b5c2c.1: counting the slow or build-bound ones too left a file with two cheap readers unmapped).
+    for (const group of [[...deepest.values()], byList]) {
+      const cheap = group.flatMap((r) => (r.cheap && r.run ? [r.run] : []));
+      if (cheap.length <= cap) for (const run of cheap) runs.add(run);
+    }
     if (runs.size > 0) out.set(file, [...runs]);
   }
   return out;
@@ -969,7 +989,7 @@ export function clearDeferral(gitDir: string): void {
 }
 
 /**
- * The floor receipt a passing `--queue-floor` run writes in a lease's git dir (PLAN-land-queue-speed.md LS2, operator ruling ASKED:2026-12-19T06:07Z): the HEAD tree it judged, the base commit its change set was read from, the floor form, and rc 0. `land_queue.floor_reds` skips the floor of a lease whose receipt still names its HEAD tree and base, since the same code over the same change set gives the same verdict; the batch gate after the picks still runs. A lease set aside three times re-ran the same floor three times before.
+ * The floor receipt a passing `--queue-floor` run writes in a lease's git dir (PLAN-land-queue-speed.md LS2, operator ruling ASKED:2026-12-19T06:07Z): the HEAD tree it judged, the base commit its change set was read from, the floor form, and rc 0. `land_queue.floor_receipt`, read by `floor_reds`, skips the floor of a lease whose receipt still names its HEAD tree and base, since the same code over the same change set gives the same verdict; the batch gate after the picks still runs. A lease set aside three times re-ran the same floor three times before.
  */
 export const FLOOR_RECEIPT_FILE = 'floor-receipt.json';
 
@@ -997,6 +1017,14 @@ export function floorReceipt(root: string, base: string | undefined): FloorRecei
     rc: 0,
     at: new Date().toISOString(),
   };
+}
+
+/** The receipt to write after a passing queue floor: NOW (read after it ran) only when JUDGED (read before it ran) names the same tree and base, so a commit made in the tree while the floor ran is never written as judged (review 638dea87.2). */
+export function receiptToWrite(
+  judged: FloorReceipt | undefined,
+  now: FloorReceipt | undefined
+): FloorReceipt | undefined {
+  return judged && now && now.tree === judged.tree && now.base === judged.base ? now : undefined;
 }
 
 /** Writes RECEIPT to FLOOR_RECEIPT_FILE in GIT_DIR; returns its path. */
@@ -2126,6 +2154,8 @@ export async function main(argv: string[], root: string = REPO_ROOT): Promise<nu
   }
   try {
     const deadline = Date.now() + boundS * 1000;
+    // The tree and base the floor is about to judge, read before it runs (review 638dea87.2): a commit made in the tree while the floor runs must not be written as judged.
+    const judged = queueFloor ? floorReceipt(root, base) : undefined;
     if (queueFloor) {
       clearDeferral(gitDir);
       clearFloorReceipt(gitDir);
@@ -2164,7 +2194,7 @@ export async function main(argv: string[], root: string = REPO_ROOT): Promise<nu
     const sum = summarize(results, boundS, { changed, docOnly });
     process.stdout.write(`${sum.line}\n`);
     if (queueFloor && sum.rc === 0) {
-      const receipt = floorReceipt(root, base);
+      const receipt = receiptToWrite(judged, floorReceipt(root, base));
       if (receipt)
         process.stdout.write(
           `verify: floor receipt for tree ${receipt.tree.slice(0, 12)} over base ${receipt.base.slice(0, 12)} written to ${writeFloorReceipt(gitDir, receipt)}\n`
