@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import subprocess
+import time
 from typing import TYPE_CHECKING, Any
 
 from rediacc_ci.core import gh_retry
@@ -31,6 +32,93 @@ def _fake_run(
     monkeypatch.setenv("VERSION", "4.0.2")
     monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
     return calls
+
+
+# --------------------------------------------------------------------------- the R2 manifest read (operator ruling ASKED:2026-12-19T10:54Z: the R2 release manifest is the version source, GitHub Releases are retired)
+
+
+def _curl_answer(status: int | str, body: str = "") -> subprocess.CompletedProcess[str]:
+    """What `curl -sS -w '\\n%{http_code}'` prints for an HTTP answer."""
+    return _done(0, "%s\n%s" % (body, status))
+
+
+def _manifest(version: str) -> str:
+    return '{"version": "%s", "releaseDate": "2026-12-19"}' % version
+
+
+def _fake_world(
+    monkeypatch: pytest.MonkeyPatch,
+    manifests: dict[str, subprocess.CompletedProcess[str]],
+    *,
+    tags: str = "",
+) -> list[list[str]]:
+    """git answers from the fixture, curl answers per channel from `manifests`; ANY OTHER BINARY (above all `gh`) fails the test. Nothing touches a network or sleeps."""
+    calls: list[list[str]] = []
+
+    def run(cmd: list[str], **_kw: Any) -> subprocess.CompletedProcess[str]:
+        calls.append(list(cmd))
+        if cmd[:2] == ["git", "fetch"]:
+            return _done(0)
+        if cmd[:2] == ["git", "tag"]:
+            return _done(0, out=tags)
+        if cmd[0] == "curl":
+            url = cmd[-1]
+            for channel, answer in manifests.items():
+                if url.endswith("/cli/%s/manifest.json" % channel):
+                    return answer
+            raise AssertionError("curl asked for a URL the fixture does not know: %s" % url)
+        raise AssertionError("the version check ran %r" % cmd)
+
+    def no_gh(*_a: Any, **_k: Any) -> Any:
+        raise AssertionError("the version check called gh_retry.gh: GitHub Releases are retired")
+
+    monkeypatch.setattr(check_existing_release.subprocess, "run", run)
+    monkeypatch.setattr(gh_retry, "gh", no_gh)
+    monkeypatch.setattr(time, "sleep", lambda _s: None)
+    monkeypatch.setenv("VERSION", "4.0.2")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
+    return calls
+
+
+def test_the_version_check_never_calls_gh(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """RED-FIRST: before the change the check asks `gh release view`."""
+    calls = _fake_world(
+        monkeypatch,
+        {
+            "edge": _curl_answer(200, _manifest("4.0.1")),
+            "stable": _curl_answer(200, _manifest("4.0.0")),
+        },
+    )
+    assert check_existing_release.main([]) == 0
+    assert capsys.readouterr().out == "Version v4.0.2 is available for publishing.\n"
+    assert "gh" not in {call[0] for call in calls}
+    assert not hasattr(check_existing_release, "gh_retry")
+
+
+def test_an_unreadable_manifest_refuses_and_names_its_cause(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """RED-FIRST: before the change a manifest nobody read could not refuse anything, and a gh failure that was neither not-found nor transient read as available (worklist #38b045ed)."""
+    _fake_world(
+        monkeypatch,
+        {
+            "edge": _done(7, err="curl: (7) Failed to connect to releases.example"),
+            "stable": _curl_answer(404),
+        },
+    )
+    # The old probe's blind spot, kept as the control shape: a `gh` auth failure (neither not-found nor transient) read as "available".
+    monkeypatch.setattr(
+        gh_retry,
+        "gh",
+        lambda *_a, **_k: type("V", (), {"ok": False, "stderr": "HTTP 401: Bad credentials"})(),
+    )
+    assert check_existing_release.main([]) == 1
+    out = capsys.readouterr().out
+    assert "cli/edge/manifest.json" in out
+    assert "Failed to connect" in out
+    assert "available" not in out
 
 
 def test_a_silent_quiet_fetch_failure_is_retried_loudly_and_named(
@@ -100,14 +188,197 @@ def test_an_existing_tag_names_the_tag(
 def test_control_a_free_version_prints_only_the_available_line(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    _fake_run(monkeypatch, [_done(0), _done(0)])
-    monkeypatch.setattr(
-        gh_retry,
-        "gh",
-        lambda *_a, **_k: type("V", (), {"ok": False, "stderr": "release not found"})(),
+    _fake_world(
+        monkeypatch,
+        {"edge": _curl_answer(200, _manifest("4.0.1")), "stable": _curl_answer(404)},
     )
     assert check_existing_release.main([]) == 0
     assert capsys.readouterr().out == "Version v4.0.2 is available for publishing.\n"
+
+
+def test_github_repository_is_not_needed_any_more(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _fake_world(monkeypatch, {"edge": _curl_answer(404), "stable": _curl_answer(404)})
+    monkeypatch.delenv("GITHUB_REPOSITORY")
+    assert check_existing_release.main([]) == 0
+    assert "is available for publishing" in capsys.readouterr().out
+
+
+def test_a_tag_refuses_before_any_manifest_is_read(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    calls = _fake_world(monkeypatch, {}, tags="v4.0.2\n")
+    assert check_existing_release.main([]) == 1
+    assert "Git tag v4.0.2 already exists" in capsys.readouterr().out
+    assert [c[0] for c in calls] == ["git", "git"]
+
+
+def test_no_manifest_on_either_channel_is_a_free_version(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A brand-new bucket has nothing published; only a 404 means that."""
+    _fake_world(monkeypatch, {"edge": _curl_answer(404), "stable": _curl_answer(404)})
+    assert check_existing_release.main([]) == 0
+    assert "is available for publishing" in capsys.readouterr().out
+
+
+def test_a_stable_manifest_naming_the_version_refuses(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _fake_world(
+        monkeypatch,
+        {
+            "edge": _curl_answer(200, _manifest("4.0.2")),
+            "stable": _curl_answer(200, _manifest("4.0.2")),
+        },
+    )
+    assert check_existing_release.main([]) == 1
+    out = capsys.readouterr().out
+    assert "::error::Release v4.0.2 already exists (cli/stable/manifest.json names it)" in out
+    assert "Aborting to prevent duplicate publish." in out
+
+
+def test_a_stable_manifest_above_the_version_refuses(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _fake_world(
+        monkeypatch,
+        {"edge": _curl_answer(404), "stable": _curl_answer(200, _manifest("4.1.0"))},
+    )
+    assert check_existing_release.main([]) == 1
+    assert "cli/stable/manifest.json names v4.1.0, newer than v4.0.2" in capsys.readouterr().out
+
+
+def test_an_edge_manifest_above_the_version_refuses(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _fake_world(
+        monkeypatch,
+        {"edge": _curl_answer(200, _manifest("4.0.10")), "stable": _curl_answer(404)},
+    )
+    assert check_existing_release.main([]) == 1
+    out = capsys.readouterr().out
+    assert "cli/edge/manifest.json names v4.0.10, newer than v4.0.2" in out
+    assert "move the edge pointer backwards" in out
+
+
+def test_control_an_edge_manifest_naming_the_version_is_not_a_refusal(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The stage upload writes `cli/edge/manifest.json` BEFORE the seal, and `release.local`'s `lock-check-seal` runs this check right after it: the run's own manifest must not refuse the run. The sentinel and the tag decide whether the version is sealed."""
+    _fake_world(
+        monkeypatch,
+        {
+            "edge": _curl_answer(200, _manifest("4.0.2")),
+            "stable": _curl_answer(200, _manifest("4.0.1")),
+        },
+    )
+    assert check_existing_release.main([]) == 0
+    assert "is available for publishing" in capsys.readouterr().out
+
+
+def test_versions_compare_as_numbers_not_text(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """4.0.9 is below 4.0.10; a text compare would call it above."""
+    _fake_world(
+        monkeypatch,
+        {"edge": _curl_answer(200, _manifest("4.0.9")), "stable": _curl_answer(404)},
+    )
+    monkeypatch.setenv("VERSION", "4.0.10")
+    assert check_existing_release.main([]) == 0
+    assert "Version v4.0.10 is available" in capsys.readouterr().out
+
+
+def test_every_unreadable_manifest_is_named_not_only_the_first(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _fake_world(
+        monkeypatch,
+        {"edge": _curl_answer(403), "stable": _done(28, err="curl: (28) Operation timed out")},
+    )
+    assert check_existing_release.main([]) == 1
+    out = capsys.readouterr().out
+    assert "cli/edge/manifest.json" in out
+    assert "HTTP 403" in out
+    assert "cli/stable/manifest.json" in out
+    assert "Operation timed out" in out
+    assert "available" not in out
+
+
+def test_a_manifest_that_is_not_json_refuses_naming_it(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _fake_world(
+        monkeypatch,
+        {"edge": _curl_answer(200, "<html>captive portal</html>"), "stable": _curl_answer(404)},
+    )
+    assert check_existing_release.main([]) == 1
+    out = capsys.readouterr().out
+    assert "cli/edge/manifest.json is not JSON" in out
+    assert "available" not in out
+
+
+def test_a_manifest_with_no_usable_version_refuses_naming_it(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    for body in (
+        '{"releaseDate": "2026-12-19"}',
+        '{"version": "latest"}',
+        '{"version": null}',
+        "[]",
+    ):
+        _fake_world(monkeypatch, {"edge": _curl_answer(200, body), "stable": _curl_answer(404)})
+        assert check_existing_release.main([]) == 1, body
+        out = capsys.readouterr().out
+        assert "cli/edge/manifest.json names no X.Y.Z version" in out, body
+        assert "available" not in out, body
+
+
+def test_a_missing_curl_refuses_naming_it(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _fake_world(monkeypatch, {"edge": _curl_answer(404), "stable": _curl_answer(404)})
+    real = check_existing_release.subprocess.run
+
+    def run(cmd: list[str], **kw: Any) -> subprocess.CompletedProcess[str]:
+        if cmd[0] == "curl":
+            raise FileNotFoundError("curl")
+        return real(cmd, **kw)
+
+    monkeypatch.setattr(check_existing_release.subprocess, "run", run)
+    assert check_existing_release.main([]) == 1
+    out = capsys.readouterr().out
+    assert "curl is not installed" in out
+    assert "available" not in out
+
+
+def test_a_hung_curl_refuses_naming_the_wait(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _fake_world(monkeypatch, {"edge": _curl_answer(404), "stable": _curl_answer(404)})
+    real = check_existing_release.subprocess.run
+
+    def run(cmd: list[str], **kw: Any) -> subprocess.CompletedProcess[str]:
+        if cmd[0] == "curl":
+            raise subprocess.TimeoutExpired(cmd, kw.get("timeout", 0))
+        return real(cmd, **kw)
+
+    monkeypatch.setattr(check_existing_release.subprocess, "run", run)
+    assert check_existing_release.main([]) == 1
+    out = capsys.readouterr().out
+    assert "no answer from" in out
+    assert "available" not in out
+
+
+def test_a_version_that_is_not_x_y_z_cannot_be_placed_and_refuses(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _fake_world(monkeypatch, {"edge": _curl_answer(404), "stable": _curl_answer(404)})
+    monkeypatch.setenv("VERSION", "4.0")
+    assert check_existing_release.main([]) == 1
+    assert "is not X.Y.Z" in capsys.readouterr().out
 
 
 def test_live_existing_names_an_unstartable_check(

@@ -1,7 +1,7 @@
 """`rediacc_ci.release.check_existing_release` against its bash twin.
 
-TWO EXTERNAL CALLS, TWO DIFFERENT FIXTURE STRATEGIES. `git fetch`/`git tag -l` run against a REAL git remote -- a disposable local bare repo this test creates and points `origin` at, never GitHub -- so both sides exercise the real git binary end to end. `gh release view` is faked on PATH (PREPENDED, same reasoning as the `curl` fakes in the manifest siblings: `git` must keep
-resolving normally).
+TWO EXTERNAL CALLS, TWO DIFFERENT FIXTURE STRATEGIES. `git fetch`/`git tag -l` run against a REAL git remote -- a disposable local bare repo this test creates and points `origin` at, never GitHub -- so both sides exercise the real git binary end to end. The manifest read is faked on PATH with a `curl` (PREPENDED, same reasoning as the `curl` fakes in the manifest siblings: `git` must keep
+resolving normally). The twin asked `gh release view`; the port asks the R2 release manifests instead (operator ruling ASKED:2026-12-19T10:54Z), so the one differential case about an existing GitHub Release is gone and the golden record for it is no longer read. The manifest cases that have no twin answer live in `test_release_check_existing_release_reasons.py`.
 """
 
 from __future__ import annotations
@@ -23,12 +23,23 @@ MODULE = "check_existing_release"
 _TWIN_ABS = str(pathlib.Path(diff.repo()) / TWIN)
 _CI_ABS = str(pathlib.Path(diff.repo()) / ".ci")
 
-FAKE_GH_TEMPLATE = """#!{python}
+FAKE_CURL_TEMPLATE = """#!{python}
 import sys
-sys.stdout.write({stdout!r})
-sys.stderr.write({stderr!r})
-sys.exit({rc})
+url = sys.argv[-1]
+answers = {answers!r}
+for channel, (status, body) in answers.items():
+    if url.endswith("/cli/" + channel + "/manifest.json"):
+        sys.stdout.write(body + "\\n" + str(status))
+        sys.exit(0)
+sys.stderr.write("fake curl: no answer for " + url + "\\n")
+sys.exit(6)
 """
+
+# The manifests R2 serves when nothing is published past the versions the fixtures use.
+NOTHING_NEWER = {
+    "edge": (200, '{"version": "0.9.0"}'),
+    "stable": (404, ""),
+}
 
 
 def _git(cwd: pathlib.Path, *args: str) -> None:
@@ -61,14 +72,15 @@ def _make_repo_with_origin(tmp_path: pathlib.Path, *, tags: list[str]) -> pathli
     return repo
 
 
-def _make_fake_gh(
-    tmp_path: pathlib.Path, *, rc: int, stdout: str = "", stderr: str = ""
+def _make_fake_curl(
+    tmp_path: pathlib.Path, answers: dict[str, tuple[int, str]] | None = None
 ) -> pathlib.Path:
+    """A `curl` that answers `-w '\\n%{http_code}'` reads of `cli/<channel>/manifest.json` from `answers` and never touches a network."""
     bindir = tmp_path / "fakebin"
     bindir.mkdir(exist_ok=True)
-    script = bindir / "gh"
+    script = bindir / "curl"
     script.write_text(
-        FAKE_GH_TEMPLATE.format(python=sys.executable, stdout=stdout, stderr=stderr, rc=rc)
+        FAKE_CURL_TEMPLATE.format(python=sys.executable, answers=answers or NOTHING_NEWER)
     )
     script.chmod(script.stat().st_mode | stat.S_IEXEC | stat.S_IXGRP | stat.S_IXOTH)
     return bindir
@@ -79,9 +91,10 @@ def run_both(
 ) -> tuple[tuple[int, str, str], tuple[int, str, str]]:
     path_with_fake = f"{bindir}:{os.environ.get('PATH', '/usr/bin:/bin')}"
     old_env = diff.env_for(VERSION=version, GITHUB_REPOSITORY=GH_REPO, PATH=path_with_fake)
+    # The port reads no GITHUB_REPOSITORY any more, so its side runs without one.
     new_env = diff.env_for(
         VERSION=version,
-        GITHUB_REPOSITORY=GH_REPO,
+        GITHUB_REPOSITORY=None,
         PATH=path_with_fake,
         PYTHONPATH=_CI_ABS,
         PYTHONDONTWRITEBYTECODE="1",
@@ -100,7 +113,7 @@ def run_both(
 
 def test_an_existing_tag_is_refused_on_both_sides(tmp_path: pathlib.Path) -> None:
     repo = _make_repo_with_origin(tmp_path, tags=["v1.2.3"])
-    bindir = _make_fake_gh(tmp_path, rc=1, stderr="release not found\n")
+    bindir = _make_fake_curl(tmp_path)
     old, new = run_both(repo, bindir, "1.2.3")
     assert old == (
         1,
@@ -110,21 +123,9 @@ def test_an_existing_tag_is_refused_on_both_sides(tmp_path: pathlib.Path) -> Non
     assert new == old
 
 
-def test_an_existing_github_release_is_refused_on_both_sides(tmp_path: pathlib.Path) -> None:
-    repo = _make_repo_with_origin(tmp_path, tags=[])
-    bindir = _make_fake_gh(tmp_path, rc=0, stdout="v1.2.3\tTitle\tpublished\t...\n")
-    old, new = run_both(repo, bindir, "1.2.3")
-    assert old == (
-        1,
-        "::error::Release v1.2.3 already exists. Aborting to prevent duplicate publish.\n",
-        "",
-    )
-    assert new == old
-
-
 def test_a_genuinely_new_version_is_available_on_both_sides(tmp_path: pathlib.Path) -> None:
     repo = _make_repo_with_origin(tmp_path, tags=["v0.9.0"])
-    bindir = _make_fake_gh(tmp_path, rc=1, stderr="release not found\n")
+    bindir = _make_fake_curl(tmp_path)
     old, new = run_both(repo, bindir, "1.2.3")
     assert old == (0, "Version v1.2.3 is available for publishing.\n", "")
     assert new == old
@@ -139,7 +140,7 @@ def test_a_fetch_that_fails_exits_clean_on_both_sides(tmp_path: pathlib.Path) ->
     """
     repo = _make_repo_with_origin(tmp_path, tags=[])
     _git(repo, "remote", "set-url", "origin", str(tmp_path / "does-not-exist.git"))
-    bindir = _make_fake_gh(tmp_path, rc=1, stderr="release not found\n")
+    bindir = _make_fake_curl(tmp_path)
     old, new = run_both(repo, bindir, "1.2.3")
     assert old[0] != 0, "the fixture itself is broken: git fetch did not fail"
     assert new[0] == old[0], (old, new)
@@ -151,7 +152,7 @@ def test_a_fetch_that_fails_exits_clean_on_both_sides(tmp_path: pathlib.Path) ->
 
 def test_missing_version_fails_the_same_way_reworded(tmp_path: pathlib.Path) -> None:
     repo = _make_repo_with_origin(tmp_path, tags=[])
-    bindir = _make_fake_gh(tmp_path, rc=1, stderr="release not found\n")
+    bindir = _make_fake_curl(tmp_path)
     path_with_fake = f"{bindir}:{os.environ.get('PATH', '/usr/bin:/bin')}"
     old_env = diff.env_for(GITHUB_REPOSITORY=GH_REPO, PATH=path_with_fake)
     new_env = diff.env_for(
@@ -175,11 +176,11 @@ def test_missing_version_fails_the_same_way_reworded(tmp_path: pathlib.Path) -> 
     assert "VERSION" in new[2]
 
 
-# --- gh_retry (PLAN-gh-retry G12): a transient read fault is retried, a non-transient one is not ---
+# --- the manifest read: a transient fault is retried, a 404 is not, a persistent fault refuses ---
 
 
-class _FakeGh:
-    """Scripted `gh` outcomes (rc, stdout, stderr), one per attempt, the last repeating. Patched in as the `runner` and `sleep` of `gh_retry.gh`, so nothing touches the network or the clock."""
+class _FakeCurl:
+    """Scripted `curl` outcomes (rc, stdout, stderr), one per attempt, the last repeating. Patched in as `subprocess.run` for the curl calls only, with `time.sleep` recorded, so nothing touches the network or the clock."""
 
     def __init__(self, *outcomes):
         self.outcomes = list(outcomes)
@@ -187,63 +188,58 @@ class _FakeGh:
         self.slept = []
 
     def install(self, monkeypatch, module):
-        real = module.gh_retry.gh
+        real_run = module.subprocess.run
         fake = self
 
-        def runner(args, **_kw):
+        def run(args, **kw):
+            if args[0] == "git" and args[1] in ("fetch", "tag"):
+                return subprocess.CompletedProcess(args, 0, "", "")
+            if args[0] != "curl":
+                return real_run(args, **kw)
             fake.calls.append(list(args))
             rc, out, err = fake.outcomes[min(len(fake.calls), len(fake.outcomes)) - 1]
-            return module.gh_retry.ghx.GhResult(["gh", *args], rc, out, err)
+            return subprocess.CompletedProcess(args, rc, out, err)
 
-        monkeypatch.setattr(
-            module.gh_retry,
-            "gh",
-            lambda args, **kw: real(args, runner=runner, **{**kw, "sleep": fake.slept.append}),
-        )
-        return self
-
-
-def _in_process(monkeypatch, fake):
-    mod = check_existing_release
-
-    fake.install(monkeypatch, mod)
-    real_run = mod.subprocess.run
-
-    def git_only(args, **kw):
-        if args[:2] == ["git", "fetch"]:
-            return subprocess.CompletedProcess(args, 0, "", "")
-        if args[:2] == ["git", "tag"]:
-            return subprocess.CompletedProcess(args, 0, "", "")
-        return real_run(args, **kw)
-
-    monkeypatch.setattr(mod.subprocess, "run", git_only)
-    monkeypatch.setenv("VERSION", "9.9.9")
-    monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
-    return mod
+        monkeypatch.setattr(module.subprocess, "run", run)
+        monkeypatch.setattr(module.time, "sleep", fake.slept.append)
+        monkeypatch.setenv("VERSION", "9.9.9")
+        monkeypatch.delenv("GITHUB_REPOSITORY", raising=False)
+        return module
 
 
-def test_a_502_then_not_found_is_available(monkeypatch, capsys) -> None:
-    fake = _FakeGh((1, "", "gh: Server Error (HTTP 502)"), (1, "", "release not found (HTTP 404)"))
-    mod = _in_process(monkeypatch, fake)
+def test_a_502_then_a_manifest_is_available(monkeypatch, capsys) -> None:
+    fake = _FakeCurl((0, "\n502", ""), (0, '{"version": "9.9.8"}\n200', ""), (0, "\n404", ""))
+    mod = fake.install(monkeypatch, check_existing_release)
     assert mod.main([]) == 0
-    assert len(fake.calls) == 2
-    assert fake.slept == [5.0]
+    # edge: 502 then 200; stable: 404 (not retried)
+    assert len(fake.calls) == 3
+    assert fake.slept == [mod.RETRY_WAIT_S]
     assert "is available for publishing" in capsys.readouterr().out
 
 
 def test_persistent_5xx_refuses_instead_of_calling_the_version_free(monkeypatch, capsys) -> None:
-    fake = _FakeGh((1, "", "gh: Server Error (HTTP 502)"))
-    mod = _in_process(monkeypatch, fake)
+    fake = _FakeCurl((0, "\n502", ""))
+    mod = fake.install(monkeypatch, check_existing_release)
     assert mod.main([]) == 1
     out = capsys.readouterr().out
     assert "Could not tell" in out
+    assert "HTTP 502" in out
     assert "available" not in out
-    assert len(fake.calls) == 3
+    # three attempts for each of the two channels, nothing swallowed
+    assert len(fake.calls) == 2 * mod.ATTEMPTS
 
 
 def test_a_404_is_not_retried(monkeypatch) -> None:
-    fake = _FakeGh((1, "", "release not found (HTTP 404)"))
-    mod = _in_process(monkeypatch, fake)
+    fake = _FakeCurl((0, "\n404", ""))
+    mod = fake.install(monkeypatch, check_existing_release)
     assert mod.main([]) == 0
-    assert len(fake.calls) == 1
+    assert len(fake.calls) == 2
+    assert fake.slept == []
+
+
+def test_a_403_is_an_answer_not_a_fault_to_retry(monkeypatch, capsys) -> None:
+    fake = _FakeCurl((0, "\n403", ""))
+    mod = fake.install(monkeypatch, check_existing_release)
+    assert mod.main([]) == 1
+    assert "HTTP 403" in capsys.readouterr().out
     assert fake.slept == []
