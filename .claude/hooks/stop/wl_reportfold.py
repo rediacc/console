@@ -187,6 +187,19 @@ def extract(text, root, verify=None, agent_id=""):
     }
 
 
+REPORT_ITEM_MAX = 2400
+
+
+def report_item_text(me8, agent_id, fresh):
+    """The one item a report's new bullets ride: each bullet numbered and cut to ITEM_TEXT_MAX, the whole cut to REPORT_ITEM_MAX, and every bullet's hash in the dedup mark."""
+    agent = str(agent_id)[:17]
+    body = " ".join("%d) %s" % (n, b[:ITEM_TEXT_MAX]) for n, (_h, b) in enumerate(fresh, 1))
+    head = "(%s) %d follow-up(s) from agent %s: " % (me8, len(fresh), agent)
+    mark = "  [%s from agent %s]" % (DEDUP_MARK % ",".join(h for h, _b in fresh), agent)
+    room = max(0, REPORT_ITEM_MAX - len(head) - len(mark))
+    return head + body[:room] + mark
+
+
 def bullet_hash(bullet):
     norm = re.sub(r"\s+", " ", str(bullet).strip().lower())
     return hashlib.sha1(norm.encode("utf-8")).hexdigest()[:8]
@@ -280,18 +293,21 @@ def fold_report(
     fold = S.load(worklist, sync=False)
     # New items for the lead's bullets, deduplicated by hash against every item ever recorded.
     known = {
-        m for r in fold.items for m in re.findall(r"report-fold:([0-9a-f]{8})", r.get("text") or "")
+        h
+        for r in [*fold.items, *getattr(fold, "retired", ())]
+        for group in re.findall(r"report-fold:([0-9a-f,]+)", r.get("text") or "")
+        for h in group.split(",")
+        if h
     }
-    texts = []
+    fresh = []
     for b in got["bullets"]:
         h = bullet_hash(b)
         if h in known:
             continue
         known.add(h)
-        texts.append(
-            "(%s) %s  [%s from agent %s]"
-            % (me8, b[:ITEM_TEXT_MAX], DEDUP_MARK % h, str(agent_id)[:17])
-        )
+        fresh.append((h, b))
+    # ONE ITEM PER REPORT (PLAN-worklist-retirement.md WR5): a report's new bullets ride one item, each keeping its dedup hash in the mark, where one item per bullet filled the store with fragments nobody read (3,082 open rows on 2026-12-19).
+    texts = [report_item_text(me8, agent_id, fresh)] if fresh else []
     added = S.add_items(worklist, me8, texts, root=root) if texts else []
     ancestor_errors: list[Any] = []
     rid, own = find_item(fold, me8, agent_id, transcript, ancestor_errors)
@@ -314,14 +330,21 @@ def fold_report(
                     % (held[lease], lease),
                     worker_verified=False,
                 )
+            elif got["own"]:
+                # A FINISHED WRITER WITH NOTHING LEFT TO LAND (PLAN-worklist-retirement.md WR4): its tracking row is retired, in a per-day batch `--unretire` can return, where putting it back to open left one stale row per writer.
+                action = "retire"
+                # The fold note goes first, so the retired row still carries the report's evidence.
+                S.update_item(worklist, me8, rid, _note(agent_id, got, added))
+                S.retire_items(
+                    worklist,
+                    me8,
+                    [(rid, "retire:bookkeeping worker finished with no unlanded lease commit")],
+                    "fold-" + C.stamp_now()[:10].replace("-", ""),
+                )
             else:
                 action = "release"
-                # Only a checked lease may be called empty: with no own lease named, nothing was read (review e6471069.1).
-                why = (
-                    "worker finished with no unlanded lease commit"
-                    if got["own"]
-                    else "the report named no lease of its own, so no unlanded commit was checked"
-                )
+                # Only a checked lease may be called empty: with no own lease named, nothing was read (review e6471069.1), so the row goes back to open.
+                why = "the report named no lease of its own, so no unlanded commit was checked"
                 S.append_events(
                     worklist,
                     [
@@ -334,7 +357,8 @@ def fold_report(
                         }
                     ],
                 )
-        S.update_item(worklist, me8, rid, _note(agent_id, got, added))
+        if action != "retire":
+            S.update_item(worklist, me8, rid, _note(agent_id, got, added))
     result = {"item": rid, "own": own, "leases": got["leases"], "added": added, "action": action}
     if ancestor_errors:
         result["ancestor_error"] = ancestor_errors[0]

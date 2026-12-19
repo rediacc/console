@@ -102,7 +102,8 @@ def check_fold(s, result, rid):
     assert s.sha[:12] in note, note
     assert "rc=0" in note, note
     assert "rc=1" in note, note
-    assert len(result["added"]) == 2, result
+    # One item per report (PLAN-worklist-retirement.md WR5): both bullets ride it.
+    assert len(result["added"]) == 1, result
     texts = [items(s).by_id[a]["text"] for a in result["added"]]
     assert any("_PSEUDO_WORKERS" in t for t in texts), texts
     assert any("roster-dead line so it names the fold" in t for t in texts), texts
@@ -164,13 +165,18 @@ def test_fold_updates_adds_and_moves_to_land_worker(store):
     assert all(items(store).by_id[i]["state"] != "x" for i in [rid, *result["added"]])
 
 
-def test_control_no_unlanded_commit_releases_the_item(store):
+def test_no_unlanded_commit_retires_the_tracking_row(store):
+    """PLAN-worklist-retirement.md WR4: a finished writer whose own lease holds nothing unlanded has its row retired, not put back to open."""
     rid = leased_item(store)
     result = fold(store, report(store.sha), held_none)
-    rec = items(store).by_id[rid]
-    assert rec["state"] == " ", rec
-    assert not rec.get("worker"), rec
-    assert result["action"] == "release"
+    assert result["action"] == "retire"
+    loaded = items(store)
+    assert rid not in loaded.by_id, "a retired row is no live item"
+    retired = {r["id"]: r for r in loaded.retired}
+    assert retired[rid]["retire_batch"].startswith("fold-")
+    assert "sha:%s" % store.sha[:12] in (retired[rid].get("lastnote") or ""), (
+        "the fold note survives the retirement"
+    )
 
 
 def test_fake_sha_is_never_recorded_as_evidence(store):
@@ -206,7 +212,7 @@ def test_the_update_note_carries_verified_sha_and_unverified_token(store, monkey
 def test_bullets_are_deduplicated_by_hash_across_folds(store):
     rid = leased_item(store)
     first = fold(store, report(store.sha), held_one)
-    assert len(first["added"]) == 2
+    assert len(first["added"]) == 1
     leased_item(store, text="second writer")
     again = RF.fold_report(
         store.root, store.wl, ME, AGENT, report(store.sha), "", unlanded=held_none
@@ -240,7 +246,7 @@ def test_control_no_leased_item_still_adds_bullets_and_moves_nothing(store):
     result = fold(store, report(store.sha), held_one)
     assert result["item"] == ""
     assert result["action"] == "none"
-    assert len(result["added"]) == 2
+    assert len(result["added"]) == 1
 
 
 @pytest.mark.parametrize(
@@ -287,8 +293,9 @@ def test_hook_folds_and_a_raising_fold_lands_as_fold_error(store, monkeypatch, t
         "agent_transcript_path": "",
     }
     RP.handle_subagent_stop(dict(event))
-    rec = items(store).by_id[rid]
-    assert rec["state"] == " ", rec
+    assert rid in {r["id"] for r in items(store).retired}, (
+        "nothing unlanded: the tracking row is retired (WR4)"
+    )
     assert stop_rows(store.root)[-1].get("fold_error") == ""
 
     def boom(*_a, **_k):
@@ -327,8 +334,9 @@ def test_only_the_writers_own_lease_decides_the_land_move(store):
 
     result = fold(store, text, held_other)
     assert seen == [[LEASE]]
-    assert result["action"] == "release"
-    assert items(store).by_id[rid]["state"] == " "
+    # The dependency's unlanded commits are not the writer's: its own lease holds none, so its row retires (WR4).
+    assert result["action"] == "retire"
+    assert rid in {r["id"] for r in items(store).retired}
 
 
 def test_control_agent_id_and_session_prefix_are_not_unverified_shas(store):
@@ -407,13 +415,14 @@ def test_a_release_without_an_own_lease_says_nothing_was_checked(store):
     rid2 = leased_item(store, text="second writer")
     fold(store, "Lease: %s, nothing left to land.\n" % LEASE, held_none)
     raw = "".join(p.read_text(encoding="utf-8") for p in (store.tmp / "store").rglob("*.jsonl"))
+    # A checked own lease with nothing unlanded retires the row (WR4), and its tomb keeps the checked wording.
     last = [
         json.loads(line)
         for line in raw.splitlines()
-        if line.strip() and json.loads(line).get("ev") == "unlease" and rid2 in line
+        if line.strip() and json.loads(line).get("ev") == "tomb" and rid2 in line
     ]
     assert last, raw[-400:]
-    assert "no unlanded lease commit" in last[-1]["t"], last
+    assert "no unlanded lease commit" in last[-1]["why"], last
 
 
 def test_a_prose_sentence_naming_owed_is_not_the_leads_heading(store):
