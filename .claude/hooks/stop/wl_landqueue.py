@@ -824,10 +824,16 @@ SETASIDE_GROUPS = (TIP_RED, FLOOR_RED, REFRESH, OTHER, WAITS)
 
 
 def setaside_class(why):
-    """The group of one deferral reason, or None for a reason another order already names (a hold, a hand resolution, uncommitted work in the checkout)."""
+    """The group of one deferral reason, or None for a reason another order already names (a hold, a hand resolution, uncommitted work in the checkout, staged changes)."""
     why = str(why or "")
     lq = _land_queue()
-    if why.startswith((HELD_DEFERRAL, HAND_PREFIX)) or lq.DIRT_RE.match(why):
+    staged = getattr(lq, "STAGED_RE", None)
+    if (
+        why.startswith((HELD_DEFERRAL, HAND_PREFIX))
+        or lq.DIRT_RE.match(why)
+        or (staged is not None and staged.match(why))
+    ):
+        # A staged-changes deferral has its own order in the staged check (review b06ccaa6.2).
         return None
     if lq.AREA_HOLD_RE.match(why):
         return TIP_RED

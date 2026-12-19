@@ -1016,3 +1016,58 @@ def test_setaside_leaves_out_a_lease_under_a_live_hold_and_names_it_once_release
     hold.write_text(json.dumps({"reason": "wait", "state": "released"}), encoding="utf-8")
     released_text, _ = LQ.check_setaside(common, "me", now=_after(common, "P-1", 31))
     assert "P-1" in released_text
+
+
+def _own(common, lease_id, owner="abcd1234"):
+    (common / land_queue.RECORD_DIR / ("%s.json" % lease_id)).write_text(
+        json.dumps({"owner": owner}), encoding="utf-8"
+    )
+
+
+def test_the_stop_blocks_on_a_set_aside_lease_past_thirty_minutes(monkeypatch, tmp_path, common):
+    """Review b06ccaa6.1: the worktree_check wiring (the got-keys gate, the skip set, the block or advice split)."""
+    _own(common, "D-1")
+    _deferred_for(common, "D-1", "floor red (verify-changed rc=1): test_z failed")
+    monkeypatch.setattr(LQ, "_utcnow", lambda: _after(common, "D-1", 31))
+    got = _drive_stop(monkeypatch, tmp_path, common, [_row("D-1")], needle="SET-ASIDE LEASES")
+    assert [b[0] for b in got] == ["worktree-unlanded"]
+    assert "D-1" in got[0][2]
+
+
+def test_control_a_young_or_dependency_only_set_aside_does_not_block(monkeypatch, tmp_path, common):
+    _own(common, "D-1")
+    _own(common, "W-1")
+    _deferred_for(common, "D-1", "floor red (verify-changed rc=1): test_z failed")
+    monkeypatch.setattr(LQ, "_utcnow", lambda: _after(common, "D-1", 5))
+    assert (
+        _drive_stop(monkeypatch, tmp_path, common, [_row("D-1")], needle="SET-ASIDE LEASES") == []
+    )
+    _deferred_for(common, "W-1", "it depends on lease Z-9 (`Depends-On-Lease`), which is unlanded")
+    monkeypatch.setattr(LQ, "_utcnow", lambda: _after(common, "W-1", 90))
+    land_queue.enqueue(common, ["D-1"], "me", None, spawn=lambda _c: None)
+    assert (
+        _drive_stop(monkeypatch, tmp_path, common, [_row("W-1")], needle="SET-ASIDE LEASES") == []
+    )
+
+
+def test_setaside_total_counts_what_a_step_can_move(common):
+    """Review c920b4c3.1: the back-pressure count leaves out the dependency group, live holds and other sessions."""
+    for lease_id in ("D-1", "W-1", "H-1"):
+        _own(common, lease_id, "me")
+    _own(common, "P-1", "peer")
+    _deferred_for(common, "D-1", "floor red (verify-changed rc=1): test_z failed")
+    _deferred_for(common, "W-1", "it depends on lease Z-9 (`Depends-On-Lease`), which is unlanded")
+    _deferred_for(common, "H-1", "floor red (verify-changed rc=1): test_y failed")
+    _deferred_for(common, "P-1", "floor red (verify-changed rc=1): test_x failed")
+    (common / land_queue.RECORD_DIR / "H-1.hold").write_text(
+        json.dumps({"reason": "do not land -- superseded"}), encoding="utf-8"
+    )
+    assert LQ.setaside_total(common, "me") == 1
+
+
+def test_a_staged_changes_deferral_is_left_to_the_staged_order():
+    """Review b06ccaa6.2."""
+    staged = "the batch exited 1 before picking it: refused: staged changes in /home/x/console"
+    assert land_queue.STAGED_RE.match(staged)
+    assert LQ.setaside_class(staged) is None
+    assert LQ.setaside_class("floor red (verify-changed rc=1): test_z failed") == LQ.FLOOR_RED
