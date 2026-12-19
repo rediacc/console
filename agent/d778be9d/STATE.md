@@ -1,23 +1,24 @@
-## SESSION d778be9d 2026-12-19T11:25:38Z
+## SESSION d778be9d 2026-12-19T14:23:04Z
 
-2026-12-19 ~11:30Z. Branch 1121-1, main checkout, draft PR #607. Operator present (asked /ask, sweep, Fable consult). Building PLAN-worklist-retirement.md INLINE (operator: all of it, one plan, ASKED:2026-12-19T10:54Z).
+2026-12-19 ~15:20Z. Branch 1121-1, main checkout, draft PR #607. Operator present. Effort is `off` in QUEUE.md (operator pause 2026-12-18T07:35Z), left as is.
 
 ## Overnight
-- Land-queue speed-up plan: all code boxes landed and ticked (LS1-LS7, LS9); review findings closed; LS8 measure due 2026-12-20.
-- Config stores: the 9 production stores (eu 2, us 4, asia 3) DELETED at operator choice ASKED:2026-12-19T10:19Z; D1 bookmarks under PLAN-rmcp-policy-record.md M1; M1/K-M1/SK-M1 closed (f82b624b93).
-- GitHub Releases ruling ASKED:2026-12-19T10:54Z: R2 manifest is the version source, retire GitHub Releases (#1ff907c2: apply correction lines to PLAN-release-channel-consistency V3 and change the release script reading gh releases).
-- Worklist sweep: 8 read-only agents judged 3,082 open rows (data /home/developer/.cache/d778-sweep/). WR1 retire verb e1c52069b0; WR2 retired 977 rows as batch sweep-20261219 (573e75e9ed); WR4+WR5 report fold one item per report, finished writer rows retire (11e6e50033); WR6 brief worklist-health fact (b406516b7c, its Plan-Box trailer is literal text, tick WR6 by --plan-tick).
+- Worklist retirement plan DONE: WR1-WR6 ticked; retired 959 (sweep-20261219) + 534 (wr3-20261219); undo with `worklist.py --unretire d778be9d --batch <id>`. Open rows of d778be9d: 1,508 open, 139 leased.
+- Plan ticks today: 21 landed-unticked (18dc305600), WR4-6 (dbab0c32f3), 12 duplicates/obsolete + AC8 (225acbe4d2), V3 retired by the GitHub Releases ruling (167edb57ab), 20 coordination lead boxes + WR3 (2ceefae80a), SR1 Stripe answered (6bcda9e85e, edde2c79d8).
+- /ask answers ASKED:2026-12-19T14:01Z: AP-L1 bench chat by the agent with the stored bench key (no new token); videos keep and land (lease d778be9d-1763); Stripe removal stands.
+- Review findings closed: 57d37c18 (token pin 0c4a39f227), e1c52069/11e6e500/b406516b (afb3d800f0, 0064ca58dc, 1b0ec404f4), aca240b3/b6def726 (landed 8538aaf7c5).
 
 ## Next action
-1. Tick WR6 (`--plan-tick` on PLAN-worklist-retirement.md, evidence b406516b7c and pytest .ci/rediacc_ci/tests/test_dev_brief_facts.py rc=0 76 passed), refresh plan-boxes/plan-record, commit.
-2. WR3: second pass over rows the retire run refused for naming a defect (95), "done without proof" (377), "obsolete without proof" (101) and UNSURE (799): targeted reads, retire only with own sha or file:line via `worklist.py --retire` with a second batch.
-3. Review findings open on e1c52069 (5), 573e75e9 (2), 11e6e500 (1), and the high-severity 57d37c18.1 (tracked-credentials baseline TOKEN entry without a sha256 pin).
-4. Apply the GitHub Releases ruling (#1ff907c2).
-5. Plan boxes from the sweep: 48 done-unticked, 21 duplicates, 6 obsolete (verdict-boxes-{a,b}.jsonl).
+1. Land-queue entries 2601-2624 drain on their own (vulndb publisher 2601 is the repair of the plan:PLAN-fu-detection.md red area). As each lands: mark its review findings fixed with the landed sha (baaf87e9.1-.4, 505d3b79.1-.3, e8f802b9.1, 8c6c0299.1-.3, 52148bd4.1, d5f3d083.1-.2, 9790861f.1, 6dfa25e6.1 not-a-bug proof.py:826, aafc924b.2-.3, de035824.1-.2); tick #1ff907c2 and #38b045ed when 2612 lands; tick DT2 427ada55 and RH7 eb9d70bc via the land ticks step of 2615.
+2. After lease agent-a62e4cd7312594731 (entry 2623) lands: run the bench chat spec (command in worklist #81b595f9) and tick AP-L1 2a92e9a8 of PLAN-console-ai-providers.md.
+3. After 2621 lands: move the stray files out of lease agent-a16795fe912a4c49c (rm/mv now admitted), then `./run.sh worktree refresh agent-a16795fe912a4c49c` and requeue (AP16).
+4. After 2622 lands: Node 26 lease agent-acf8c1749d6519d01 refresh + requeue; lab.py ENTERPRISE_PROOF_BAO_PATH (#a589e486). After 2576 (lease 1555) lands: refresh + requeue 1629.
+5. VM proof cycle held (#ac9cba69) until load < 20: `./run.sh worktree proof cycle --me d778be9d --targets vm` settles 16 startable boxes.
+6. Writer a2885c05e81b71c37 splits the 5 shared/www oversized files; queue its lease when it reports.
 
 ## Owed ticks
-WR6 of PLAN-worklist-retirement.md; the 48 done-unticked plan boxes in /home/developer/.cache/d778-sweep/verdict-boxes-*.jsonl.
+AP-L1 2a92e9a8 after the bench chat run; DT2/RH7 via landing; #1ff907c2, #38b045ed after entry 2612; #a111c788 videos done when lease 1763 lands (already ticked on the answer).
 
 ## Big pieces
-- PLAN-worklist-retirement.md: WR3 second pass left after WR6's tick.
+- Tip reds being repaired through the queue: lane budget (2609), skip constructs/import order/locale/deploy inventory (2613), source rules code+i18n (2616, 2619, 2620), prose (2617), env registry/record paths (2622), max-lines CLI (2624) and shared/www (writer running).
 - PLAN-land-queue-speed.md: LS8 measurement on 2026-12-20.
