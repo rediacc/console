@@ -1910,7 +1910,7 @@ def floor_key(tree, base):
 
 class EarlyFloors:
     """QS2 of PLAN-land-queue-speed-2.md: the floors of the next pending entries, run while a batch runs its gates, so their turn finds the result ready.
-    `start(ids)` floors each lease of `ids` in its own tree, at most FLOOR_WORKERS at once (the floor weight; each floor is its own `lease_weight --heavy` scope); `stop()` starts no further floor and leaves the running ones to finish.
+    `start(leases, root)` floors each `(lease_id, tree, base)` of `leases` in its own tree after the dependency re-seed `root` reads, at most FLOOR_WORKERS at once (the floor weight; each floor is its own `lease_weight --heavy` scope); `stop()` starts no further floor and leaves the running ones to finish.
     `take(lease_id, tree, base)` waits for that lease's floor when one runs, and returns its `(rc, out, deferral, seconds)` only while `floor_key` still reads the key it was run at: a new commit, a refresh (a new base) or a dirty tree voids it, and the floor then runs again as before. A floor that raised keeps no result."""
 
     def __init__(self, run_floor, read_deferral=None, workers=None, run_reseed=None):
