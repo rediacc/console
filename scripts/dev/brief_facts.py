@@ -408,8 +408,8 @@ def bar(parts: list[tuple[int, str]], width: int = BAR_WIDTH) -> str:
     return "".join(g * c for c, (_, g) in zip(cells, parts, strict=True))
 
 
-def _plan_counter():
-    """The queue's own plan modules (`wl_planqueue` and its plan gate), reached through the canonical hooks hop."""
+def _ci_paths():
+    """`.ci/rediacc_ci/paths.py`, loaded by file so the canonical hooks hop is reachable without `.ci` on the path."""
     spec = importlib.util.spec_from_file_location(
         "_rediacc_paths", ROOT / ".ci" / "rediacc_ci" / "paths.py"
     )
@@ -417,6 +417,12 @@ def _plan_counter():
         raise ImportError("cannot load .ci/rediacc_ci/paths.py")
     paths = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(paths)
+    return paths
+
+
+def _plan_counter():
+    """The queue's own plan modules (`wl_planqueue` and its plan gate), reached through the canonical hooks hop."""
+    paths = _ci_paths()
     paths.on_sys_path(paths.hooks_stop_dir(ROOT))
     return importlib.import_module("wl_planqueue")
 
@@ -740,10 +746,13 @@ def gather(window: str) -> list[tuple[str, str]]:
     branch = _run(["git", "branch", "--show-current"], 2).strip()
     # The bars start first and run beside the other sections: a stale survey takes about a minute to rebuild, and /brief expands this script under a 120 s limit.
     # The slow reads (the tree map about 18 s, the lease listing over 120 s on 2026-12-17) start beside them, each cut off by `_run` at the budget.
-    pool = concurrent.futures.ThreadPoolExecutor(max_workers=3)
-    bars = pool.submit(progress_bars, branch)
-    trees = pool.submit(_run, ["./run.sh", "worktree", "landing", "--status"], 10)
-    leases = pool.submit(_run, ["./run.sh", "worktree", "leases"], 30)
+    jobs = [
+        (progress_bars, branch),
+        (_run, ["./run.sh", "worktree", "landing", "--status"], 10),
+        (_run, ["./run.sh", "worktree", "leases"], 30),
+    ]
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=len(jobs))
+    bars, trees, leases = (pool.submit(*job) for job in jobs)
     me = os.environ.get("CLAUDE_CODE_SESSION_ID", "")[:8]
     log = ["log", f"--since={window}", "--no-merges", LOG_FORMAT]
     sections = [
@@ -869,10 +878,9 @@ def worklist_health(items: list[dict], retired: int, now: datetime.datetime) -> 
 
 def _worklist_health() -> str:
     """`worklist_health` over this checkout's store, read in process; a store that cannot be read says so."""
-    stop = ROOT / ".claude" / "hooks" / "stop"
-    if str(stop) not in sys.path:
-        sys.path.insert(0, str(stop))
     try:
+        paths = _ci_paths()
+        paths.on_sys_path(paths.hooks_stop_dir(ROOT))
         core = importlib.import_module("wl_core")
         store = importlib.import_module("wl_store")
         fold = store.load(core.worklist_for(core.project_start()), sync=False)
