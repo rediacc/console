@@ -12,7 +12,7 @@ THE GATES, each a refusal unless it holds:
   backup       when the backup paths moved since that tag, a VERIFIED backup receipt covers the tree: `backup_check_trigger.check(root, "HEAD", base=<tag>)`, the reader the backup push guard and the git-level pre-push hook run. Exit 1 and 2 (cannot judge) both refuse (decision 4).
   clone        a fresh clone of HEAD with its submodules at `.ci/cache/release/<tree>/` is clean, names the tree, and every submodule sits at its gitlink, unmodified (decision 1). The shared checkout always carries other sessions' ledgers, so cleanliness is judged on the clone, which is also where the release builds. Each submodule is cloned from this checkout's own copy of it (`<root>/<path>`, else `<root>/.git/modules/<name>`), never from the network; a pointer commit the local copy lacks is a refusal. HEAD equal to origin/main (below) is what makes those pointers the merged ones; under `--branch-release` they are the pushed branch head's.
   origin-main  a fresh `git fetch origin main` succeeded, and HEAD equals origin/main. A failed fetch refuses: a stale origin/main would pass vacuously. Under `--branch-release` (edge only; `release:local --channel edge --workers-only --branch-release` passes it, operator ruling ASKED:2026-11-13T05:02Z) equality is not asked: HEAD must be the tip of a branch on origin (`git ls-remote origin 'refs/heads/*'`), and origin/main after that same fetch must be an ancestor of HEAD (`git merge-base --is-ancestor`). A failed branch read or an ancestry git cannot answer refuses. Every other gate runs unchanged.
-  lock         (edge) the release lock is free: the R2 sentinel `cli/v<V>/.released` of the version about to be cut is absent (`release_state_validator.sentinel_exists` through `order.live_sentinel_exists`; UNKNOWN refuses) and `check_existing_release` finds neither the tag nor the GitHub Release.
+  lock         (edge) the release lock is free: the R2 sentinel `cli/v<V>/.released` of the version about to be cut is absent (`release_state_validator.sentinel_exists` through `order.live_sentinel_exists`; UNKNOWN refuses) and `check_existing_release` finds no tag of that version and no manifest on the public R2 releases origin that already names it (a stable version at or above it, an edge version above it).
   stable       (stable) the edge version V promoted is tagged `v<V>` and sealed (sentinel present), its edge record `release-records/v<V>/edge.json` in R2 carries `smoke_rc` 0, and `check_soak_period.select` finds it soaked SOAK_DAYS from the record's `recorded_at`. `--force-asked` skips the age only when its ASKED minute is proven against an AskUserQuestion answer in the transcript (`wl_checks._asked_in_transcript`, as `block_vm_unverified_push` proves its escape); the transcript is `--transcript` or `$REDIACC_TRANSCRIPT_PATH`, and none proves nothing.
 
 Every reader that touches the network or R2 is a keyword seam of `check`, so the tests run offline; `main` wires the live ones. The R2 reads need the R2 trio, so a live run goes through `PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile r2-artifacts -- ...`; without it the sentinel reads UNKNOWN and the lock refuses.
@@ -613,20 +613,9 @@ def live_next_version(root: pathlib.Path) -> str | None:
     return version if proc.returncode == 0 and version else None
 
 
-def _github_repository(root: pathlib.Path) -> str:
-    if os.environ.get("GITHUB_REPOSITORY"):
-        return os.environ["GITHUB_REPOSITORY"]
-    _rc, url, _err = _git(root, "remote", "get-url", "origin")
-    m = re.search(r"github\.com[:/]([^/]+/[^/]+?)(?:\.git)?$", url)
-    return m.group(1) if m else ""
-
-
 def live_existing(root: pathlib.Path, version: str) -> tuple[bool, str]:
     """(free, what check_existing_release said): its exit 0 is free, anything else is not."""
-    repo = _github_repository(root)
-    if not repo:
-        return False, "the GitHub repository of origin could not be named"
-    env = dict(os.environ, VERSION=version, GITHUB_REPOSITORY=repo, PYTHONPATH=str(paths.ci_dir()))
+    env = dict(os.environ, VERSION=version, PYTHONPATH=str(paths.ci_dir()))
     try:
         proc = subprocess.run(
             [sys.executable, "-m", "rediacc_ci.release.check_existing_release"],

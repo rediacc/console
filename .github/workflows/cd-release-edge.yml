@@ -197,7 +197,6 @@ jobs:
           steps.skip-check.outputs.retry_mode != 'true' &&
           steps.skip-check.outputs.workers_only != 'true'
         env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           VERSION: ${{ steps.init.outputs.next_version }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.release.check_existing_release
 

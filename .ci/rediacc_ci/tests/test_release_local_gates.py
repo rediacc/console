@@ -601,11 +601,34 @@ def test_a_hung_check_existing_release_is_a_refusal_not_an_exception(
     def hang(*args: Any, **kwargs: Any) -> Any:
         raise subprocess.TimeoutExpired(args[0], kwargs.get("timeout", 0))
 
-    monkeypatch.setenv("GITHUB_REPOSITORY", "owner/repo")
     monkeypatch.setattr(lg.subprocess, "run", hang)
     free_, said = lg.live_existing(tmp_path, "1.0.1")
     assert free_ is False
     assert "did not answer within %ds" % lg.FETCH_TIMEOUT_S in said
+
+
+def test_the_existing_release_probe_needs_no_github_repository(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The check reads the R2 manifest and the tag, so a tree whose origin is no GitHub repository still runs it, and it is handed no GITHUB_REPOSITORY."""
+    seen: list[dict[str, Any]] = []
+
+    def fake_run(argv: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        if argv[0] == "git":
+            return subprocess.CompletedProcess(argv, 2, "", "error: No such remote 'origin'")
+        seen.append({"argv": argv, "env": kwargs["env"]})
+        return subprocess.CompletedProcess(
+            argv, 0, "Version v1.0.1 is available for publishing.\n", ""
+        )
+
+    monkeypatch.delenv("GITHUB_REPOSITORY", raising=False)
+    monkeypatch.setattr(lg.subprocess, "run", fake_run)
+    free_, said = lg.live_existing(tmp_path, "1.0.1")
+    assert free_ is True
+    assert "is available for publishing" in said
+    assert [s["argv"][-1] for s in seen] == ["rediacc_ci.release.check_existing_release"]
+    assert "GITHUB_REPOSITORY" not in seen[0]["env"]
+    assert seen[0]["env"]["VERSION"] == "1.0.1"
 
 
 # --------------------------------------------------------------------------- stable
