@@ -3503,7 +3503,7 @@ class Gates:
         return ids
 
     def run_only(self, ids, at="", fallback=True) -> GateRun:
-        """One run of `ids`, read from its report file (the `--json` report on stdout when the file is not there). With `at` (a commit) and a runner that names a `pinned` form, the run reads a private copy pinned at that commit and the result's `pinned` names it; a copy that cannot be set up (`PINNED_UNAVAILABLE` and no report) is named in one `base:` line and the run goes to the checkout instead, `pinned` empty."""
+        """One run of `ids`, read from its report file (the `--json` report on stdout when the file is not there). With `at` (a commit) and a runner that names a `pinned` form, the run reads a private copy pinned at that commit and the result's `pinned` names it; a copy that cannot be set up (`PINNED_UNAVAILABLE` and no report) is named in one `base:` line and the run goes to the checkout instead, `pinned` empty. With `fallback` False (the lazy base after the picks, `_lazy_base`) such a copy's unavailable result is returned as it is, `pinned` empty, and nothing runs in the checkout."""
         if at and self.commands.pinned:
             done = self._run_only(ids, "%s %s --" % (self.commands.pinned, shlex.quote(at)))
             if not (done.rc == PINNED_UNAVAILABLE and done.verdicts is None):
@@ -4511,7 +4511,7 @@ def _batch_base(gates, lock, run, marker, touched, live) -> BaseRead:
     # Worklist #514f8f11: the base reads a private copy pinned at `head` when the runner names one, so a land moving the checkout meanwhile cannot mix two trees into the reading. The copy holds only committed trees and the check after the picks reads the checkout, so a gate an uncommitted path of the checkout selects keeps reading the checkout here too, or its two readings would judge different trees.
     if stay is None:
         stay = _dirty_gates(gates, live, ids, emit) if gates.commands.pinned else set()
-    if stay:
+    if stay and not lazy:
         emit(
             "base: %d gate(s) an uncommitted path of the checkout selects run in the checkout, where the check after the picks reads them (%s); the other %d run in a copy pinned at %s"
             % (len(stay), _names(sorted(stay)), len(ids) - len(stay), head[:12])
