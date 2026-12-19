@@ -633,13 +633,13 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-pr-path-ephemeral-credentials.md` | proposed | 95 | 2 | 11 | 24635 |
 | `agent/plans/PLAN-preprod-simulation.md` | approved | 96 | 3 | 8 | 19493 |
 | `agent/plans/PLAN-preview-signer.md` | approved | 373 | 6 | 31 | 81718 |
-| `agent/plans/PLAN-pricing-billing-upgrade.md` | approved | 69 | 0 | 8 | 13353 |
-| `agent/plans/PLAN-pricing-coupons.md` | approved | 59 | 0 | 5 | 9336 |
-| `agent/plans/PLAN-pricing-cpu-ceiling.md` | approved | 60 | 1 | 6 | 9542 |
-| `agent/plans/PLAN-pricing-free-professional.md` | approved | 63 | 0 | 5 | 12310 |
+| `agent/plans/PLAN-pricing-billing-upgrade.md` | approved | 69 | 0 | 8 | 13430 |
+| `agent/plans/PLAN-pricing-coupons.md` | approved | 59 | 0 | 5 | 9394 |
+| `agent/plans/PLAN-pricing-cpu-ceiling.md` | approved | 60 | 1 | 6 | 9611 |
+| `agent/plans/PLAN-pricing-free-professional.md` | approved | 63 | 0 | 5 | 12387 |
 | `agent/plans/PLAN-pricing-partner-directory.md` | approved | 53 | 1 | 4 | 7017 |
 | `agent/plans/PLAN-pricing-plan-model.md` | done | 65 | 0 | 4 | 10967 |
-| `agent/plans/PLAN-pricing-public-calculator.md` | approved | 66 | 1 | 6 | 11058 |
+| `agent/plans/PLAN-pricing-public-calculator.md` | approved | 66 | 1 | 6 | 11116 |
 | `agent/plans/PLAN-pricing-seat-repo-caps.md` | done | 54 | 0 | 5 | 8236 |
 | `agent/plans/PLAN-printf-echo-pipefail-sweep.md` | compacted | 103 | 0 | 33 | 10281 |
 | `agent/plans/PLAN-product-domain-rename.md` | executing | 231 | 2 | 26 | 48541 |
@@ -724,7 +724,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-stop-hook-store-status.md` | approved | 208 | 2 | 7 | 26610 |
 | `agent/plans/PLAN-stop-report-queue.md` | compacted | 38 | 0 | 0 | 2532 |
 | `agent/plans/PLAN-stripe-disable.md` | done | 92 | 0 | 8 | 16261 |
-| `agent/plans/PLAN-stripe-removal.md` | active | 38 | 1 | 2 | 3552 |
+| `agent/plans/PLAN-stripe-removal.md` | active | 38 | 1 | 2 | 3621 |
 | `agent/plans/PLAN-subagent-idle-detection.md` | compacted | 39 | 0 | 0 | 2696 |
 | `agent/plans/PLAN-sync-docker-latest-tag-with-releases.md` | compacted | 61 | 0 | 0 | 4171 |
 | `agent/plans/PLAN-terms-region-notice.md` | proposed | 121 | 1 | 9 | 30455 |
@@ -809,7 +809,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/_done/PLAN-plan-dependencies.md` | done | 389 | 0 | 12 | 36921 |
 | `agent/plans/_done/PLAN-plan-per-pr-loop.md` | done | 121 | 0 | 16 | 19056 |
 | `agent/plans/_done/PLAN-plan-preflight.md` | done | 191 | 0 | 8 | 29808 |
-| `agent/plans/_done/PLAN-portal-analytics.md` | superseded | 73 | 10 | 0 | 15509 |
+| `agent/plans/_done/PLAN-portal-analytics.md` | superseded | 74 | 10 | 0 | 15795 |
 | `agent/plans/_done/PLAN-prepush-full-cpu.md` | done | 265 | 0 | 31 | 48580 |
 | `agent/plans/_done/PLAN-program-state-in-repo.md` | done | 48 | 0 | 5 | 7159 |
 | `agent/plans/_done/PLAN-rdc-readonly-mode.md` | done | 228 | 0 | 23 | 31216 |

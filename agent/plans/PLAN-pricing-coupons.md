@@ -1,7 +1,7 @@
 # PLAN: coupon campaigns: time-boxed codes that grant quota, users, repositories, licences, CPU, a temporary plan or a discount, permanently or until a date, redeemable once per organization and email with an IP throttle, managed from the admin UI and with root API tokens
 
 Status: approved -- operator /ask 2026-11-27 in session e08d0be9 (pricing redesign), rulings under ## Rulings
-Depends-On: PLAN-pricing-plan-model.md, PLAN-pricing-billing-upgrade.md -- boosts register into PM2's resolver; the discount effect applies to BU2's manual invoices
+Depends-On: PLAN-pricing-billing-upgrade.md -- PLAN-pricing-plan-model.md is done (closed 2026-12-18) and no longer holds this plan; boosts register into PM2's resolver; the discount effect applies to BU2's manual invoices
 Owner: e08d0be9 (author; d778be9d implements after promotion)
 Updated: 2026-11-27
 First-Seen: 2026-11-27

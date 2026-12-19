@@ -1,6 +1,6 @@
 # PLAN: Stripe removal -- delete the dormant Stripe checkout, plan-change and webhook code that BILLING_STRIPE keeps off
 Status: active -- removal is the executed DEFAULT of #c3383490 (2026-11-23, operator away; clean-break rule); SR2 landed as account 2c9d41a in gitlink 0f119d6430, leftovers tracked as #55882829
-Depends-On: PLAN-stripe-disable.md -- removal follows the default-off switch and its portal copy
+Depends-On: no-dep -- PLAN-stripe-disable.md is done (closed 2026-12-18), so it no longer holds this plan; removal follows the default-off switch and its portal copy
 Priority: P3 -- nothing runs this code today: BILLING_STRIPE defaults off (SD1) and every plan's selfServe is false (SD4)
 Concurrency: parallel -- account and web files only
 Owns: agent/plans/PLAN-stripe-removal.md, private/account/src/**, private/account/tests/**, private/account/web/src/**, packages/shared/src/subscription/**

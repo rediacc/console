@@ -1,7 +1,7 @@
 # PLAN: pricing CPU ceiling: every licence issuance and renewal reports the machine's logical CPUs, the server applies the tier ceiling with a 30-day grace, and paid tiers buy large-machine passes
 
 Status: approved -- operator /ask 2026-11-27 in session e08d0be9 (pricing redesign), rulings under ## Rulings
-Depends-On: PLAN-pricing-plan-model.md -- PM1 adds `maxCpusPerMachine` and the pass constants, PM2 the resolver the passes register into
+Depends-On: no-dep -- PLAN-pricing-plan-model.md is done (closed 2026-12-18), so it no longer holds this plan; PM1 adds `maxCpusPerMachine` and the pass constants, PM2 the resolver the passes register into
 Owner: e08d0be9 (author; d778be9d implements after promotion)
 Updated: 2026-11-27
 First-Seen: 2026-11-27

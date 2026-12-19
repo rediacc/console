@@ -1,7 +1,7 @@
 # PLAN: self-serve upgrade without a payment provider: billing profile with a VIES check, instant upgrade, manual invoice with a 14-day due date and 7-day grace, admin and root-token controls, and a 30-day restore-only window for hosted R2 on any drop
 
 Status: approved -- operator /ask 2026-11-27 in session e08d0be9 (pricing redesign), rulings under ## Rulings
-Depends-On: PLAN-pricing-plan-model.md, PLAN-stripe-disable.md -- the per-licence prices come from PM1; the Stripe removal leftovers (SD6, its LP-bench) own private/account/web/src/pages/Subscription.tsx and router.tsx and must close or be serialized first
+Depends-On: no-dep -- PLAN-pricing-plan-model.md and PLAN-stripe-disable.md are done (closed 2026-12-18), so neither holds this plan any more; the per-licence prices come from PM1; the Stripe removal leftovers (SD6, its LP-bench) own private/account/web/src/pages/Subscription.tsx and router.tsx and must close or be serialized first
 Owner: e08d0be9 (author; d778be9d implements after promotion)
 Updated: 2026-11-27
 First-Seen: 2026-11-27

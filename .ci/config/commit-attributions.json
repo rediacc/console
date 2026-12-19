@@ -225,6 +225,11 @@
       "sha": "61c2e10e04920a88228575d9828330bb4cd50eb6",
       "epic": "a43284ad",
       "reason": "its PR-TASK trailer names 7aa9c2ed, a worklist item and not an epic; attributed to the epic of the work it sits in, history is never rewritten"
+    },
+    {
+      "sha": "a068e31651571e54cfbfa822b6d2d92b7e01a1d6",
+      "epic": "a43284ad",
+      "reason": "its PR-TASK trailer names 5cff4312, which names no epic in agent/worklist/epics.jsonl; it is a d778be9d STATE note of the branch's work, attributed to that work's epic, history is never rewritten"
     }
   ]
 }

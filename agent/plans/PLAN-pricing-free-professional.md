@@ -1,7 +1,7 @@
 # PLAN: free Professional for eligible organizations: self-attested eligibility with instant activation and later audit, the startup programme, upgrade popups, and the COMMUNITY migration
 
 Status: approved -- operator /ask 2026-11-27 in session e08d0be9 (pricing redesign), rulings under ## Rulings
-Depends-On: PLAN-pricing-plan-model.md, PLAN-pricing-seat-repo-caps.md -- the free limits come from PM1 and PM2, and the 10-user / 25-repository caps must be enforced (SR1, SR2) before the free tier opens
+Depends-On: no-dep -- PLAN-pricing-plan-model.md and PLAN-pricing-seat-repo-caps.md are done (closed 2026-12-18), so neither holds this plan any more; the free limits come from PM1 and PM2, and the 10-user / 25-repository caps must be enforced (SR1, SR2) before the free tier opens
 Owner: e08d0be9 (author; d778be9d implements after promotion)
 Updated: 2026-11-27
 First-Seen: 2026-11-27

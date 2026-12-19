@@ -1,7 +1,7 @@
 # PLAN: public pricing calculator and pricing page: a server-only estimate and non-binding quote API cut from the partner engine, lead routing to certified partners as registered deals, and a pricing page with the Custom tier, a VAT toggle and the known inconsistencies fixed
 
 Status: approved -- operator /ask 2026-11-27 in session e08d0be9 (pricing redesign), rulings under ## Rulings
-Depends-On: PLAN-pricing-plan-model.md, PLAN-pricing-partner-directory.md -- the plan resolver reads PM1's tiers and PM2's limits; the quote's partner path routes to PD1's listed partners
+Depends-On: PLAN-pricing-partner-directory.md -- PLAN-pricing-plan-model.md is done (closed 2026-12-18) and no longer holds this plan; the plan resolver reads PM1's tiers and PM2's limits; the quote's partner path routes to PD1's listed partners
 Owner: e08d0be9 (author; d778be9d implements after promotion)
 Updated: 2026-11-27
 First-Seen: 2026-11-27
