@@ -3227,11 +3227,29 @@ TOOL_DIR = tempfile.mkdtemp(prefix="guard-lease-tool-")
 atexit.register(shutil.rmtree, TOOL_DIR, True)
 TOOL_PIN = os.path.join(".ci", "cache", "toolchain", "uv-tools", "bin")
 TOOL_ELF = b"\x7fELF\x02\x01\x01\0" + b"\0" * 56
-for tool_rel in (os.path.join(TOOL_PIN, "ruff"), "prog", os.path.join("tools", "ruff")):
+TOOL_VENV = os.path.join(".ci", "cache", "toolchain", "uv-tools", "ruff")
+for tool_rel in (os.path.join(TOOL_VENV, "bin", "ruff"), "prog", os.path.join("tools", "ruff")):
     os.makedirs(os.path.dirname(os.path.join(TOOL_DIR, tool_rel)), exist_ok=True)
     pathlib.Path(TOOL_DIR, tool_rel).write_bytes(TOOL_ELF)
     os.chmod(os.path.join(TOOL_DIR, tool_rel), 0o700)
+# The pinned build is a link in the bin directory into a uv tool environment, as `uv tool install` leaves it.
+pathlib.Path(TOOL_DIR, TOOL_VENV, "uv-receipt.toml").write_text("", encoding="utf-8")
+os.makedirs(os.path.join(TOOL_DIR, TOOL_PIN), exist_ok=True)
+os.symlink(
+    os.path.join(TOOL_DIR, TOOL_VENV, "bin", "ruff"), os.path.join(TOOL_DIR, TOOL_PIN, "ruff")
+)
 pathlib.Path(TOOL_DIR, "u.sh").write_text("echo hi\n", encoding="utf-8")
+# Review 926f23c4.1: a plain file placed at the toolchain bin path is not the pinned build, which is a link into a uv tool environment (the one carrying `uv-receipt.toml`). PLAIN_DIR holds such a plain file.
+PLAIN_DIR = tempfile.mkdtemp(prefix="guard-lease-plain-")
+atexit.register(shutil.rmtree, PLAIN_DIR, True)
+PLAIN_BIN = os.path.join(PLAIN_DIR, ".ci", "cache", "toolchain", "uv-tools", "bin")
+os.makedirs(PLAIN_BIN)
+pathlib.Path(PLAIN_BIN, "ruff").write_bytes(TOOL_ELF)
+os.chmod(os.path.join(PLAIN_BIN, "ruff"), 0o700)
+PLAIN_ENV = dict(ENV, CLAUDE_PROJECT_DIR=PLAIN_DIR)
+for tool_name in ("4", "x"):
+    pathlib.Path(TOOL_DIR, tool_name).write_bytes(TOOL_ELF)
+    os.chmod(os.path.join(TOOL_DIR, tool_name), 0o700)
 os.chmod(os.path.join(TOOL_DIR, "u.sh"), 0o700)
 TOOL_ENV = dict(ENV, CLAUDE_PROJECT_DIR=TOOL_DIR)
 # PATH names the pinned directory first, so a bare `ruff` is the pinned file; IMPOSTOR_ENV names the impostor's.
@@ -3346,6 +3364,29 @@ TOOL_ROWS = [
         2,
         TOOL_ENV,
     ),
+    # Review 926f23c4.1: a formatter typed as a plain file at the toolchain bin path is not the pinned build.
+    (
+        "plain file at the pinned path as the formatter",
+        "%s/%s format -- $F; ./prog" % (PLAIN_DIR, PIN_RUFF),
+        2,
+        PLAIN_ENV,
+    ),
+    # Review 545ed833.2: an option value typed relative to the run's directory still names the file a later run reads.
+    (
+        "installed tool after a relative --outfile=prog",
+        "%s format --outfile=prog a.py; ./prog" % PIN_RUFF,
+        2,
+        TOOL_ENV,
+    ),
+    (
+        "installed tool after a relative -oprog",
+        "%s format -oprog a.py; prog" % PIN_RUFF,
+        2,
+        TOOL_ENV,
+    ),
+    # Review 545ed833.3: a short option that is no output option (`-j4`, `-vx`) names no file a later run reads.
+    ("installed tool after -j4, then ./4", "%s format -j4 a.py; ./4" % PIN_RUFF, 0, TOOL_ENV),
+    ("installed tool after -vx, then ./x", "%s format -vx a.py; ./x" % PIN_RUFF, 0, TOOL_ENV),
     ("stdin program after a bare echo", "echo 'print(1)' | python3", 0, TOOL_ENV),
     ("stdin program after an echo typed by path", "./tools/echo 'print(1)' | python3", 2, TOOL_ENV),
 ]
