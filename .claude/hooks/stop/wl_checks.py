@@ -4599,6 +4599,22 @@ def worktree_check(
             "land queue: the uncommitted-work deferral check raised %s: %s"
             % (type(exc).__name__, exc)
         )
+    # Every lease of this session the land queue set aside, grouped by what blocks it with the step that moves it (PLAN-land-queue-speed.md LS3). It is read whether or not a batch runs: the land_running branch above only reports, and a batch runs most of the day. A lease a live writer holds is left out; a group other than "waits on another lease" blocks once its oldest deferral passes SETASIDE_BLOCK_SECONDS, advice before.
+    try:
+        import wl_landqueue
+
+        if got.get("unlanded") or got.get("areas") or got.get("queued") or got.get("hand"):
+            setaside, setaside_age = wl_landqueue.check_setaside(
+                wl_landqueue._land_queue().common_dir(pathlib.Path(root)),
+                session_id[:8],
+                skip=set(got.get("held") or ()),
+            )
+            if setaside and setaside_age >= wl_landqueue.SETASIDE_BLOCK_SECONDS:
+                vadd("worktree-unlanded", False, setaside, subject=["set-aside"])
+            elif setaside:
+                notes.append(setaside)
+    except Exception as exc:
+        notes.append("land queue: the set-aside order raised %s: %s" % (type(exc).__name__, exc))
     # A lease the land queue deferred for staged changes (worklist a43284ad: 28 leases sat for hours on plan records a tick verb had staged, while the staged-index branch above only reported). Blocks under `worktree-unlanded` with the staged paths, who staged them and the ready commit.
     try:
         import wl_landqueue

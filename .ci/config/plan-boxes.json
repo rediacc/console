@@ -3613,18 +3613,18 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 6,
-      "done": 2,
+      "open": 5,
+      "done": 3,
       "open_sigs": [
         "47f0416f",
         "60401529",
-        "7c9c8139",
         "a27bf3ad",
         "ae88c56b",
         "ae973c06"
       ],
       "done_sigs": [
         "34598bc1",
+        "7c9c8139",
         "8b60e146"
       ]
     },

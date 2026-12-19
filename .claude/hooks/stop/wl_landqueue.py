@@ -4,7 +4,7 @@ WHY. A `land --batch` that defers a lease (a pick conflict, an open area, a held
 
 The rows are the stop's own lease survey (`wl_worktrees.survey`): its `unlanded` rows already leave out the leases a live writer holds, the parked ones and the armed ones. A row in the `./run.sh worktree leases --json` shape (`unlanded` as `{repo: [sha]}` and a `hold`) is read too, so the same check runs over that listing by hand.
 
-A second note (worklist #b3428729) covers the lease a batch deferred for the checkout's uncommitted work (`land_queue.DIRT_RE`): `dirt_deferred` names it with the dirty paths the deferral recorded and the command that queues it again, and `wl_checks.worktree_check` raises it under `worktree-unlanded`, in the Stop hook's own survey, so only the session that owns the lease reads it. A lease deferred for an open area or a pick conflict is not named. The block comes once one such hold is older than DIRT_HOLD_SECONDS (30 minutes) and names the count held and the oldest age; a younger hold is advice (`check_dirt_advice`, `dirt_advice_lines`).
+A second note (worklist #b3428729) covers the lease a batch deferred for the checkout's uncommitted work (`land_queue.DIRT_RE`): `dirt_deferred` names it with the dirty paths the deferral recorded and the command that queues it again, and `wl_checks.worktree_check` raises it under `worktree-unlanded`, in the Stop hook's own survey, so only the session that owns the lease reads it. A lease deferred for an open area with no repair is named by `area_lines`; every set-aside lease of the session, grouped by blocker, is named by `check_setaside` (PLAN-land-queue-speed.md LS3). The block comes once one such hold is older than DIRT_HOLD_SECONDS (30 minutes) and names the count held and the oldest age; a younger hold is advice (`check_dirt_advice`, `dirt_advice_lines`).
 
 A third note (fable brief 1, hole 4) covers the lease the drainer's refresh left in a rebase conflict, deferred `needs-hand-resolution: <paths>; ...` (`land_queue.py`, the hand-off after a batch): `check_hand` names it and `hand_lines` gives one order line per lease, naming its paths and the `./run.sh worktree refresh <id> --resolve` a writer runs.
 
@@ -325,7 +325,7 @@ def area_lines(found, me):
     if not found:
         return ""
     rows = "\n".join(
-        "  %s: waits on area %s%s: repair that area with ./run.sh worktree land --queue %s --me %s --repair %s"
+        "  %s: waits on area %s%s: fix that gate directly in the main checkout (writers-now section 2); a lease that already carries the fix lands with ./run.sh worktree land --queue %s --me %s --repair %s"
         % (lease_id, area, " (gate %s)" % gates if gates else "", lease_id, me, area)
         for lease_id, area, gates in found
     )
@@ -810,6 +810,144 @@ def _common_dir():
     if dirs is not None:
         return pathlib.Path(dirs[1]).resolve()
     return _land_queue().common_dir(root)
+
+
+# THE SET-ASIDE ORDER (PLAN-land-queue-speed.md LS3, operator ruling ASKED:2026-12-19T06:07Z). From 2026-12-18 to 2026-12-19 the queue set 93 leases aside 258 times, 45 of them three or more times, and the Stop hook named almost none: an area deferral counted as covered while a repair entry existed, and every other unlanded row was only reported while a batch ran (wl_checks.py, the land_running branch), which was most of the day. This order names every lease of the session the queue set aside, grouped by what blocks it, with the one command that moves it, whether or not a batch runs.
+SETASIDE_BLOCK_SECONDS = 30 * 60
+TIP_RED = "a gate red on the tip"
+FLOOR_RED = "its floor is red"
+REFRESH = "its base is behind the tip"
+WAITS = "it waits on another lease"
+OTHER = "another reason"
+# Groups in the order the lead works them: a tip red holds every lease behind it, so it goes first; a dependency is the one group nobody can act on, so it never blocks.
+SETASIDE_GROUPS = (TIP_RED, FLOOR_RED, REFRESH, OTHER, WAITS)
+
+
+def setaside_class(why):
+    """The group of one deferral reason, or None for a reason another order already names (a hold, a hand resolution, uncommitted work in the checkout)."""
+    why = str(why or "")
+    lq = _land_queue()
+    if why.startswith((HELD_DEFERRAL, HAND_PREFIX)) or lq.DIRT_RE.match(why):
+        return None
+    if lq.AREA_HOLD_RE.match(why):
+        return TIP_RED
+    if "floor red" in why:
+        return FLOOR_RED
+    if "conflict" in why or "picks are taken back" in why:
+        return REFRESH
+    if "Depends-On-Lease" in why:
+        return WAITS
+    return OTHER
+
+
+def _owner(common, lease_id):
+    """The `owner` of the lease record under `rediacc-worktrees/`, or "" when it cannot be read."""
+    try:
+        record = json.loads(
+            (pathlib.Path(common) / "rediacc-worktrees" / (lease_id + ".json")).read_text(
+                encoding="utf-8"
+            )
+        )
+    except (OSError, ValueError):
+        return ""
+    return str(record.get("owner") or "") if isinstance(record, dict) else ""
+
+
+def setaside_groups(deferred, me, owner_of, skip=(), now=None):
+    """`({group: [(lease id, age seconds or None, reason, log)]}, oldest blocking age)` of the `deferred` leases (`land_queue.deferred_leases`) whose owner is `me`, leaving out `skip` (leases a live writer holds). The blocking age is the oldest age among the groups other than WAITS, 0 when none."""
+    now = now or _utcnow()
+    groups: dict[str, list] = {}
+    oldest = 0.0
+    for lease_id, entry in sorted((deferred or {}).items()):
+        if lease_id in skip or owner_of(lease_id) != me:
+            continue
+        group = setaside_class(entry.get("why"))
+        if group is None:
+            continue
+        try:
+            at = datetime.datetime.strptime(str(entry.get("at") or ""), "%Y-%m-%dT%H:%M:%S%z")
+            age = (now - at).total_seconds()
+        except ValueError:
+            age = None
+        groups.setdefault(group, []).append(
+            (lease_id, age, str(entry.get("why") or ""), str(entry.get("log") or ""))
+        )
+        if group != WAITS and age is not None:
+            oldest = max(oldest, age)
+    return groups, oldest
+
+
+def _age(age):
+    if age is None:
+        return "age unknown"
+    minutes = int(age // 60)
+    return "%d h %d min" % divmod(minutes, 60) if minutes >= 60 else "%d min" % minutes
+
+
+def setaside_lines(groups, me):
+    """The order text: one block per group, in SETASIDE_GROUPS order, each lease with its age, its reason's head and the command that moves it."""
+    total = sum(len(v) for v in groups.values())
+    out = [
+        "SET-ASIDE LEASES (%d): the land queue set these aside; each group names the one step that moves it (PLAN-land-queue-speed.md)."
+        % total
+    ]
+    for group in SETASIDE_GROUPS:
+        rows = groups.get(group) or []
+        if not rows:
+            continue
+        if group == TIP_RED:
+            areas = sorted(
+                {_land_queue().AREA_HOLD_RE.match(why).group(1) for _i, _a, why, _l in rows}
+            )
+            out.append(
+                "  %s (%d): fix the area's red gate directly in the main checkout and commit it by path (writers-now section 2); the drainer then requeues these. Areas: %s"
+                % (group, len(rows), ", ".join(areas))
+            )
+        elif group == FLOOR_RED:
+            out.append(
+                "  %s (%d): read the entry log; a test also red on the tip is a tip red (fix it in the main checkout), otherwise fix it in the lease and run ./run.sh worktree land --queue <id> --me %s"
+                % (group, len(rows), me)
+            )
+        elif group == REFRESH:
+            out.append(
+                "  %s (%d): ./run.sh worktree refresh <id>, then ./run.sh worktree land --queue <id> --me %s"
+                % (group, len(rows), me)
+            )
+        elif group == WAITS:
+            out.append(
+                "  %s (%d): lands after the lease it names; nothing to do here" % (group, len(rows))
+            )
+        else:
+            out.append("  %s (%d): read the entry log and act on its reason" % (group, len(rows)))
+        for lease_id, age, why, log in rows:
+            out.append(
+                "    %s (%s): %s%s"
+                % (lease_id, _age(age), why[:140], " [log %s]" % log if log else "")
+            )
+    return "\n".join(out)
+
+
+def _held(common, lease_id):
+    """True while `<id>.hold` under `rediacc-worktrees/` still holds (its `state` missing or "held"); a released, absent or unreadable hold is no hold here, so the lease stays named."""
+    try:
+        hold = json.loads(
+            (pathlib.Path(common) / "rediacc-worktrees" / (lease_id + ".hold")).read_text(
+                encoding="utf-8"
+            )
+        )
+    except (OSError, ValueError):
+        return False
+    return isinstance(hold, dict) and (hold.get("state") or "held") == "held"
+
+
+def check_setaside(common, me, skip=(), now=None):
+    """`(order text or "", oldest blocking age)` for the session `me` (its 8-character prefix) over the queue at `common`. A lease under a live `worktree hold` is left out: its hold names why it waits."""
+    deferred = _land_queue().deferred_leases(common)
+    held = {lease_id for lease_id in deferred if _held(common, lease_id)}
+    groups, oldest = setaside_groups(
+        deferred, me, lambda i: _owner(common, i), set(skip) | held, now
+    )
+    return (setaside_lines(groups, me) if groups else ""), oldest
 
 
 def main(argv):

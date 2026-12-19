@@ -400,7 +400,10 @@ def test_a_lease_deferred_behind_an_area_still_fires_naming_the_area_and_repair(
         monkeypatch, tmp_path, common, [_row("D-1")], needle="deferred behind an open area"
     )
     assert len(got) == 1
-    assert "waits on area renet (gate check:renet-x): repair that area" in got[0][2]
+    assert (
+        "waits on area renet (gate check:renet-x): fix that gate directly in the main checkout"
+        in got[0][2]
+    )
     assert "land --queue D-1 --me abcd1234 --repair renet" in got[0][2]
     assert "--batch-all" not in got[0][2]
     assert _unlanded_blocks(monkeypatch, tmp_path, common, [_row("D-1")]) == []
@@ -744,7 +747,10 @@ def test_a_batch_started_by_hand_that_deferred_a_lease_on_an_open_area_orders_no
         monkeypatch, tmp_path, common, [_row("D-1")], needle="deferred behind an open area"
     )
     assert len(got) == 1
-    assert "D-1: waits on area renet (gate check:renet-x): repair that area" in got[0][2]
+    assert (
+        "D-1: waits on area renet (gate check:renet-x): fix that gate directly in the main checkout"
+        in got[0][2]
+    )
     assert "--batch-all" not in got[0][2]
 
 
@@ -930,3 +936,83 @@ def test_review_3_a_deferral_with_no_default_does_not_stand_the_block_down(
 def test_review_4_a_lowercase_path_without_a_separator_is_kept():
     why = "%s (justfile Makefile); nothing of it was picked" % land_queue.land_preflight.DIRT_REASON
     assert land_queue.dirt_paths(why) == ["justfile", "Makefile"]
+
+
+# THE SET-ASIDE ORDER (PLAN-land-queue-speed.md LS3): every set-aside lease of the session, grouped by blocker, named whether or not a batch runs.
+_NOW = datetime.datetime(2026, 12, 19, 12, 0, tzinfo=datetime.UTC)
+
+
+def _aside(why, minutes_ago, log=""):
+    at = (_NOW - datetime.timedelta(minutes=minutes_ago)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return {"why": why, "at": at, "log": log}
+
+
+def _owners(**by_id):
+    return lambda lease_id: by_id.get(lease_id, "")
+
+
+def test_setaside_groups_each_lease_by_its_blocker():
+    deferred = {
+        "A": _aside("touches the open area pkg:packages/cli (gate(s) check:x)", 45),
+        "F": _aside("floor red (verify-changed rc=1): test_y failed", 50),
+        "R": _aside("a.py; its picks are taken back and the next lease is tried", 40),
+        "W": _aside("it depends on lease Z (`Depends-On-Lease`), which is unlanded", 90),
+    }
+    groups, oldest = LQ.setaside_groups(
+        deferred, "me", _owners(A="me", F="me", R="me", W="me"), now=_NOW
+    )
+    assert {g: [r[0] for r in rows] for g, rows in groups.items()} == {
+        LQ.TIP_RED: ["A"],
+        LQ.FLOOR_RED: ["F"],
+        LQ.REFRESH: ["R"],
+        LQ.WAITS: ["W"],
+    }
+    # The dependency is the oldest deferral, yet it never sets the blocking age: nothing here can move it.
+    assert oldest == 50 * 60
+    text = LQ.setaside_lines(groups, "me")
+    assert "fix the area's red gate directly in the main checkout" in text
+    assert "./run.sh worktree refresh <id>" in text
+    assert text.index(LQ.TIP_RED) < text.index(LQ.FLOOR_RED) < text.index(LQ.WAITS)
+
+
+def test_control_setaside_leaves_out_peers_live_writers_and_reasons_other_orders_name():
+    deferred = {
+        "PEER": _aside("floor red (verify-changed rc=1)", 60),
+        "LIVE": _aside("floor red (verify-changed rc=1)", 60),
+        "HAND": _aside("needs-hand-resolution: a.py; refresh it", 60),
+        "HELD": _aside(LQ.HELD_DEFERRAL + "#abcd: parked", 60),
+    }
+    groups, oldest = LQ.setaside_groups(
+        deferred,
+        "me",
+        _owners(PEER="other", LIVE="me", HAND="me", HELD="me"),
+        skip={"LIVE"},
+        now=_NOW,
+    )
+    assert groups == {}
+    assert oldest == 0
+
+
+def test_setaside_reads_the_real_queue_and_the_lease_owner(common):
+    record = common / land_queue.RECORD_DIR / "D-1.json"
+    record.write_text(json.dumps({"owner": "me"}), encoding="utf-8")
+    _deferred_for(common, "D-1", "floor red (verify-changed rc=1): test_z failed")
+    text, oldest = LQ.check_setaside(common, "me", now=_after(common, "D-1", 31))
+    assert "D-1" in text
+    assert LQ.FLOOR_RED in text
+    assert oldest >= LQ.SETASIDE_BLOCK_SECONDS
+    other, _ = LQ.check_setaside(common, "someone-else", now=_after(common, "D-1", 31))
+    assert other == ""
+
+
+def test_setaside_leaves_out_a_lease_under_a_live_hold_and_names_it_once_released(common):
+    record = common / land_queue.RECORD_DIR / "P-1.json"
+    record.write_text(json.dumps({"owner": "me"}), encoding="utf-8")
+    _deferred_for(common, "P-1", "floor red (verify-changed rc=1): test_z failed")
+    hold = common / land_queue.RECORD_DIR / "P-1.hold"
+    hold.write_text(json.dumps({"reason": "do not land -- superseded"}), encoding="utf-8")
+    held_text, _ = LQ.check_setaside(common, "me", now=_after(common, "P-1", 31))
+    assert held_text == ""
+    hold.write_text(json.dumps({"reason": "wait", "state": "released"}), encoding="utf-8")
+    released_text, _ = LQ.check_setaside(common, "me", now=_after(common, "P-1", 31))
+    assert "P-1" in released_text
