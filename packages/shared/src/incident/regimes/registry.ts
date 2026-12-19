@@ -51,9 +51,9 @@ function clockProblems(regime: RegimeDefinition, ids: Set<string>): string[] {
   if (JSON.stringify(first) !== JSON.stringify(regime.clocks(input))) {
     problems.push('clocks are not deterministic');
   }
+  // A stage may carry no clock (DORA's reclassification, cyber-threat and delay-notice stages start no deadline of their own), never two.
   for (const id of ids) {
     const n = first.filter((c) => c.stage === id).length;
-    if (n === 0) problems.push(`no clock for stage ${id}`);
     if (n > 1) problems.push(`${n} clocks for stage ${id}`);
   }
   for (const c of first) {

@@ -85,12 +85,12 @@ describe('regime registry', () => {
     expect(regimeContractProblems(bad).join()).toMatch(/undated/);
   });
 
-  it('a stage with no clock, and a stage with two clocks, fail the contract', () => {
+  it('a stage with two clocks fails the contract, and a stage with none does not', () => {
     const clocks = FIXTURE.clocks({ awareAt: '2026-01-31T10:00:00.000Z', now: new Date() });
-    const missing = { ...FIXTURE, clocks: () => clocks.slice(0, 1) };
-    expect(regimeContractProblems(missing).join()).toMatch(/no clock for stage second/);
     const doubled = { ...FIXTURE, clocks: () => [...clocks, clocks[0]] };
     expect(regimeContractProblems(doubled).join()).toMatch(/2 clocks for stage first/);
+    const optional = { ...FIXTURE, clocks: () => clocks.slice(0, 1) };
+    expect(regimeContractProblems(optional)).toEqual([]);
   });
 
   it('an unanchored stage fails the contract', () => {
