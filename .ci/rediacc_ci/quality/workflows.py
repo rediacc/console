@@ -1348,6 +1348,16 @@ def selftest() -> int:
         [1],
     )
     ctl.check(
+        "PLANT: a `; echo ::error::` after the masked substitution does not exempt the line (cde39720.1)",
+        [
+            n
+            for n, _ in echo_substitution_hits(
+                ['  echo "x=$(cmd)" >> "$GITHUB_OUTPUT"; echo "::error::done"\n']
+            )
+        ],
+        [1],
+    )
+    ctl.check(
         "PLANT: a # before the substitution does not hide it",
         [n for n, _ in echo_substitution_hits(['  echo "PR #${n}: $(cmd)"\n'])],
         [1],
