@@ -1,5 +1,5 @@
 {
-  "ceiling": 4,
+  "ceiling": 5,
   "expected": [
     {
       "route": "/account",
@@ -19,6 +19,10 @@
     {
       "route": "/account/mcp/authorize",
       "reason": "Entry page an AI client opens with its OAuth parameters; a bare visit renders the incomplete-link state by design (bench crawl 2026-11-30)."
+    },
+    {
+      "route": "/account/sso/continue",
+      "reason": "Entry page the single sign-on redirect opens with its sign-in token; a bare visit renders the missing-token alert by design (web/src/pages SsoContinue, identity.json missingToken; bench crawl 2026-12-19)."
     }
   ],
   "alerts": [
