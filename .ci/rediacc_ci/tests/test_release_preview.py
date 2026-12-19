@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from rediacc_ci import paths
+from rediacc_ci.core import regions
 from rediacc_ci.deploy import account_api_smoke, deploy_signer, release_preview
 from rediacc_ci.housekeeping import cf_inventory
 
@@ -692,3 +693,22 @@ def test_a_source_carrying_signerless_preview_is_refused_before_the_worker_deplo
         _create(tree, world, inventory)
     assert "SIGNERLESS_PREVIEW is on beside the LICENSE_SIGNER binding" in str(err.value)
     assert release_preview.worker_name(SHA8, "eu") not in world.workers
+
+
+def test_the_bench_regions_are_read_from_regions_json_not_listed() -> None:
+    """A region added to regions.json with a bench object reaches the slot parse; no second list of ids lives in the module."""
+    assert tuple(release_preview.BENCH_REGIONS) == tuple(regions.bench_region_ids())
+    assert release_preview.account_config_name("bench-asia") == "wrangler.bench-asia.toml"
+
+
+def test_a_bench_slot_of_a_region_added_to_regions_json_reads_its_own_config(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The control that fails on a hand-kept tuple: a fixture root with a fourth bench region parses its slot to that region's config."""
+    doc = json.loads(paths.from_root("regions.json").read_text(encoding="utf-8"))
+    extra = json.loads(json.dumps(doc["regions"][0]))
+    extra["id"] = "oc"
+    doc["regions"].append(extra)
+    (tmp_path / "regions.json").write_text(json.dumps(doc), encoding="utf-8")
+    monkeypatch.setenv(paths.ROOT_ENV, str(tmp_path))
+    assert release_preview.account_config_name("bench-oc") == "wrangler.bench-oc.toml"
