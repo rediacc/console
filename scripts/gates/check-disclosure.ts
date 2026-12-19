@@ -300,7 +300,8 @@ function controls(cfg: Config): ControlCase[] {
     name: `config: ${cfg.terms.length} term patterns pass their self-tests and spare the allow list`,
     ok: out.length === 0,
   });
-  const f = 'packages/www/src/content/blog/en/x.md';
+  // Joined at run time: a fixture name, not a path constant the dead-path scan resolves.
+  const f = ['packages', 'www', 'src', 'content', 'blog', 'en', 'x.md'].join('/');
   const probe: Config = {
     ...cfg,
     exceptions: [],

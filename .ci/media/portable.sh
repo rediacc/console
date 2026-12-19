@@ -61,7 +61,7 @@ media_no_sha256() {
 #
 # GNU coreutils spells it `stat -c %Y`; BSD and macOS spell it `stat -f %m`. Trying the
 # GNU form first and the BSD form second is what the one site in tutorials.sh already did
-# by hand; the in-flight guard in the retired .ci/media/teaser.sh did NOT, and its
+# by hand; the in-flight guard in the retired teaser script of this folder did NOT, and its
 # arithmetic `$(($(date +%s) - $(stat -c %Y ...)))` would have died on a BSD host and,
 # worse, on a log file that vanished between the glob and the stat.
 #

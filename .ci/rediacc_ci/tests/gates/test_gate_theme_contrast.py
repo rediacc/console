@@ -1,9 +1,10 @@
 """Integration test for `scripts/gates/check-theme-contrast.ts` (`check:ci-theme-contrast`, PLAN-ui-themes TH6).
 
-Every case judges a scratch copy of the five inputs the gate reads (the theme specs, themes.generated.css, app.css, the style list styles.ts and the baseline) through `--root`, so a plant never touches the real tree. The real-tree green run is the gate's own CI step, and its `--selftest` plants one defect per rule; this file holds the cases that need a whole tree changed on disk: a spec deleted while styles.ts lists it, a baseline entry left stale, a finding with no entry, a missing baseline, and the `--write-baseline` drain that refuses growth.
+Every case judges a scratch copy of the five inputs the gate reads (the theme specs, themes.generated.css, app.css, the style list styles.ts and the baseline) through `--root`, so a plant never touches the real tree. The real-tree green run is the gate's own CI step, and its `--selftest` plants one defect per rule; this file holds the cases that need a whole tree changed on disk: a spec deleted while styles.ts lists it, a baseline entry left stale, a finding with no entry, a missing baseline, and the `--write-baseline` drain that refuses growth. The real baseline is empty, so the finding these cases need is planted: Skytower's `--warning-foreground` set to its own `--warning` fill, which reads 1:1 against 4.5:1.
 """
 
 import json
+import re
 import shutil
 
 from rediacc_ci import paths
@@ -20,6 +21,7 @@ INPUTS = (
 )
 BASELINE = ".ci/config/theme-contrast-baseline.json"
 SKYTOWER_R7 = "skytower.json: R7 --warning-foreground on --warning"
+KEPT_REASON = "BLOCKER: a finding planted by the gate test so the baseline has an entry to match"
 
 
 def scratch(gate, tmp_path):
@@ -38,6 +40,23 @@ def scratch(gate, tmp_path):
         else:
             shutil.copyfile(src, dst)
     return tmp_path
+
+
+def plant_skytower_finding(root) -> None:
+    """Set Skytower's derived `--warning-foreground` to the colour of `--warning` itself, which fails R7 (1:1 against 4.5:1)."""
+    css_path = root / STYLES / "themes.generated.css"
+    css = css_path.read_text(encoding="utf-8")
+    block_at = css.index("html[data-style='skytower'] {")
+    fill = re.compile(r"  --warning: (#[0-9a-fA-F]{6});").search(css, block_at)
+    foreground = re.compile(r"  --warning-foreground: #[0-9a-fA-F]{6};").search(css, block_at)
+    assert fill, "the generated Skytower block no longer carries --warning"
+    assert foreground, "the generated Skytower block no longer carries --warning-foreground"
+    css_path.write_text(
+        css[: foreground.start()]
+        + "  --warning-foreground: %s;" % fill.group(1)
+        + css[foreground.end() :],
+        encoding="utf-8",
+    )
 
 
 def run_gate(gate, root, *extra: str) -> harness.RunResult:
@@ -79,16 +98,11 @@ def test_spec_deleted_while_listed_fails_r9(gate, tmp_path):
 
 
 def test_stale_baseline_entry_fails(gate, tmp_path):
-    """Fixing Skytower's warning pair without draining its entry leaves the allowance wider than the tree."""
+    """An entry no finding matches (the tree is clean) leaves the allowance wider than the tree."""
     root = scratch(gate, tmp_path)
-    css_path = root / STYLES / "themes.generated.css"
-    css = css_path.read_text(encoding="utf-8")
-    block_at = css.index("html[data-style='skytower'] {")
-    old = "  --warning-foreground: #f3f6f8;"
-    at = css.index(old, block_at)
-    css_path.write_text(
-        css[:at] + "  --warning-foreground: #000000;" + css[at + len(old) :], encoding="utf-8"
-    )
+    body = read_baseline(root)
+    body["violations"][SKYTOWER_R7] = KEPT_REASON
+    write_baseline(root, body)
     result = run_gate(gate, root)
     gate.assert_exit(1, result, "a baseline entry no finding matches must fail")
     gate.assert_contains(result.combined, SKYTOWER_R7 + ": STALE", "the stale entry is named")
@@ -96,20 +110,20 @@ def test_stale_baseline_entry_fails(gate, tmp_path):
 
 
 def test_unbaselined_finding_fails(gate, tmp_path):
-    """A new finding is fixed in the palette, never absorbed: dropping Skytower's entry reds the finding it covered."""
+    """A new finding is fixed in the palette, never absorbed: a planted finding with no entry reds."""
     root = scratch(gate, tmp_path)
-    body = read_baseline(root)
-    del body["violations"][SKYTOWER_R7]
-    write_baseline(root, body)
+    plant_skytower_finding(root)
     result = run_gate(gate, root)
     gate.assert_exit(1, result, "a finding with no baseline entry must fail")
     gate.assert_contains(result.combined, "never baselined", "the verdict says the finding is new")
+    gate.assert_contains(result.combined, SKYTOWER_R7, "the planted finding is named")
     gate.log_pass("an unbaselined finding fails")
 
 
 def test_reason_without_blocker_fails(gate, tmp_path):
     """Each entry carries a BLOCKER: reason; a bare note is refused."""
     root = scratch(gate, tmp_path)
+    plant_skytower_finding(root)
     body = read_baseline(root)
     body["violations"][SKYTOWER_R7] = "known"
     write_baseline(root, body)
@@ -132,7 +146,9 @@ def test_missing_baseline_fails(gate, tmp_path):
 def test_write_baseline_drains_and_refuses_growth(gate, tmp_path):
     """`--write-baseline` drops a stale entry and keeps the kept reasons; with a new finding it refuses and writes nothing."""
     root = scratch(gate, tmp_path)
+    plant_skytower_finding(root)
     body = read_baseline(root)
+    body["violations"][SKYTOWER_R7] = KEPT_REASON
     body["violations"]["grid.json: R4 primary vs destructive"] = (
         "BLOCKER: a stale entry planted by the gate test to be drained"
     )

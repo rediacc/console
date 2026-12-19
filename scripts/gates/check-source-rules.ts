@@ -41,6 +41,9 @@ import {
 import { shared } from '../lib/runtmp.js';
 import { foldedControl } from './lib/run-control.js';
 
+/** The file name the rule fixtures lint under: joined at run time, so it is a fixture name and not a path constant the dead-path scan resolves (test_gate_paths_exist). */
+const FIXTURE_COMPONENT = ['packages', 'www', 'src', 'components', 'AccountCta.tsx'].join('/');
+
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 // The corpus definition the Phase 0 ESLint snapshot was drawn from (the differential tool that produced it is retired with ESLint), so this gate's tuples and that snapshot cover the identical file set.
@@ -413,7 +416,7 @@ function buildProbes(): Probe[] {
       kind: 'source',
       modulePath: 'eslint-rules/require-data-track.js',
       exportName: 'requireDataTrack',
-      filePath: 'packages/www/src/components/AccountCta.tsx',
+      filePath: FIXTURE_COMPONENT,
       bad: 'export const X = () => <a href="/en/docs">Docs</a>;\n',
       good: 'export const X = () => <a href="/en/docs" data-track="x">Docs</a>;\n',
       options: [{ elements: ['a', 'button'], exemptParents: [] }],
@@ -423,7 +426,7 @@ function buildProbes(): Probe[] {
       kind: 'source',
       modulePath: 'eslint-rules/seo-no-vague-anchor-text.js',
       exportName: 'seoNoVagueAnchorText',
-      filePath: 'packages/www/src/components/AccountCta.tsx',
+      filePath: FIXTURE_COMPONENT,
       bad: 'export const X = () => <a href="/en/docs" data-track="x">Click here</a>;\n',
       good: 'export const X = () => <a href="/en/docs" data-track="x">Read the docs</a>;\n',
     },
@@ -432,7 +435,7 @@ function buildProbes(): Probe[] {
       kind: 'source',
       modulePath: 'eslint-rules/seo-require-img-alt.js',
       exportName: 'seoRequireImgAlt',
-      filePath: 'packages/www/src/components/AccountCta.tsx',
+      filePath: FIXTURE_COMPONENT,
       bad: 'export const X = () => <img src="/a.png" />;\n',
       good: 'export const X = () => <img src="/a.png" alt="a" />;\n',
     },
@@ -441,7 +444,7 @@ function buildProbes(): Probe[] {
       kind: 'source',
       modulePath: 'eslint-rules/seo-no-hash-breadcrumb-url.js',
       exportName: 'seoNoHashBreadcrumbUrl',
-      filePath: 'packages/www/src/components/AccountCta.tsx',
+      filePath: FIXTURE_COMPONENT,
       bad: 'const breadcrumbItems = [{ name: "S", url: "/en/#solutions" }];\nexport default breadcrumbItems;\n',
       good: 'const breadcrumbItems = [{ name: "S", url: "/en/solutions" }];\nexport default breadcrumbItems;\n',
     },
@@ -450,7 +453,7 @@ function buildProbes(): Probe[] {
       kind: 'source',
       modulePath: 'eslint-rules/seo-no-trailing-slash-internal-link.js',
       exportName: 'seoNoTrailingSlashInternalLink',
-      filePath: 'packages/www/src/components/AccountCta.tsx',
+      filePath: FIXTURE_COMPONENT,
       bad: 'export const X = () => <a href="/en/docs/" data-track="x">Docs</a>;\n',
       good: 'export const X = () => <a href="/en/docs" data-track="x">Docs</a>;\n',
     },

@@ -2,8 +2,8 @@
 # The private/growth side of the media pipelines: one wrapper that cannot get the
 # working directory or the environment wrong.
 #
-# WHERE THIS CAME FROM. It is media.sh, moved (W10, first as .ci/media/teaser.sh, renamed
-# when the growth pipeline dropped its teaser step and the `teaser` verb went with it).
+# WHERE THIS CAME FROM. It is media.sh, moved (W10, first as the teaser script of this folder,
+# renamed when the growth pipeline dropped its teaser step and the `teaser` verb went with it).
 # media.sh is a top-level script rather than a library, so it could only ever be run,
 # never called; putting the operations here as functions is what lets media-entry.sh
 # expose them alongside the tutorial verbs, and what lets a gate test drive them with

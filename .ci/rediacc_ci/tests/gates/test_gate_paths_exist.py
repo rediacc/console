@@ -88,7 +88,7 @@ SCAN_FLOOR = int(os.environ.get("GATE_PATHS_SCAN_FLOOR", "150"))
 def scan_targets(root: pathlib.Path = ROOT) -> list[str]:
     """The tooling files whose path constants we police, repo-relative.
 
-    The three legs are the twin's three `find` invocations. `.ci/scripts/test/**` is excluded on purpose: those files name planted fixture paths that do not exist by design. `*.py` is in the list because 45 quality gates exist ONLY as `check_*.py` with no `.sh` twin left to cover them by accident.
+    The three legs are the twin's three `find` invocations. `.ci/scripts/test/**` and every `__tests__` directory are excluded on purpose: those files name planted fixture paths that do not exist by design. `*.py` is in the list because 45 quality gates exist ONLY as `check_*.py` with no `.sh` twin left to cover them by accident.
     """
     found: list[str] = []
 
@@ -97,7 +97,8 @@ def scan_targets(root: pathlib.Path = ROOT) -> list[str]:
         if not base.is_dir():
             return
         for dirpath, dirnames, filenames in os.walk(base):
-            dirnames[:] = [d for d in dirnames if d != "node_modules"]
+            # A `__tests__` directory holds unit tests of the tooling, whose fixture arrays name made-up files on purpose (a planner fed `packages/cli/src/alpha.ts` is testing the planner), the same reason `.ci/scripts/test/` is out. The gates' own selftest fixtures are not exempt and are joined at run time instead.
+            dirnames[:] = [d for d in dirnames if d not in ("node_modules", "__tests__")]
             for name in filenames:
                 if not name.endswith(suffixes):
                     continue
@@ -295,6 +296,23 @@ def test_detector_ignores_runtime_and_glob_paths(gate):
             "template literals, globs and comment prose must not be reported",
         )
     gate.log_pass("runtime-built paths, globs and comments are ignored")
+
+
+def test_unit_test_fixture_names_are_out_of_the_scan_but_a_tooling_file_is_in(gate):
+    """Control for the `__tests__` exclusion: the same dead literal is reported from a tooling file beside it and silent from a `__tests__` directory, so the exclusion cannot widen into skipping the tooling."""
+    with harness.temp_dir() as tmp:
+        tree = tmp / "tree"
+        unit = tree / "scripts" / "__tests__"
+        unit.mkdir(parents=True)
+        (unit / "unit.test.ts").write_text(FIXTURE_BODY, encoding="utf-8")
+        (tree / "scripts" / "tool.ts").write_text(FIXTURE_BODY, encoding="utf-8")
+        seen = scan_targets(tree)
+        gate.assert_eq("scripts/tool.ts" in seen, True, "the tooling file must be walked")
+        gate.assert_eq("scripts/__tests__/unit.test.ts" in seen, False, "the unit test is out")
+        dead = "\n".join(collect_dead_paths(tree))
+        gate.assert_contains(dead, "scripts/tool.ts", "the dead literal in tooling is reported")
+        gate.assert_not_contains(dead, "unit.test.ts", "the same literal in a unit test is not")
+    gate.log_pass("__tests__ fixtures are skipped and tooling files are still scanned")
 
 
 def test_no_dead_path_constants(gate):
