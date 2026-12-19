@@ -1652,17 +1652,22 @@ class Base(NamedTuple):
 
 def json_command(narrow, paths=None):
     """The narrow command with `--json`, ahead of any `--paths` (variadic: it takes every argument after it)."""
-    command = "%s --json" % narrow
+    # A command that already carries `--paths` (a landing's lease-scoped narrow, LS9) takes `--json` ahead of it, since `--paths` swallows every later argument.
+    head, sep, rest = narrow.partition(" --paths ")
+    command = "%s --json%s%s" % (head, sep, rest)
     if paths is not None:
         command += " --paths %s" % " ".join(shlex.quote(p) for p in paths)
     return command
 
 
-def landing_narrow(live, narrow, gates, emit):
+def landing_narrow(live, narrow, gates, emit, paths=None):
     """The narrow command a single-lease landing runs: `narrow`'s own set (`<narrow> --print --json`, its `ids`) less the network and clock gates a landing never runs (`Gates.landing`, the filter the batch's `Gates.selects` applies), as `<gates.only> --only <ids>`; None when nothing is left, which the caller reads as nothing to run. `gates` None returns `narrow` unchanged (a test's stand-in). A set that cannot be read is named and `narrow` runs whole, so a selection failure runs more gates, never fewer."""
+    # `paths`: the lease's own changed paths (`_lease_paths`). Without them `--narrow` reads every commit since the last ci:quick receipt plus that receipt's fails (scripts/ci-runner/run.ts), so landing a two-file lease on 2026-12-19 selected 374 gates and ran them over the base and again after the picks; `--touched --paths` selects from the lease alone, as the queue's batches already do (PLAN-land-queue-speed.md LS9). `--paths` is variadic, so it stays last.
+    tail = " --paths " + " ".join(shlex.quote(p) for p in paths) if paths else ""
+    head = narrow + (" --touched" if paths else "")
     if gates is None:
-        return narrow
-    done = _bash(live, "%s --print --json" % narrow, timeout=SELECT_TIMEOUT)
+        return head + tail
+    done = _bash(live, head + " --print --json" + tail, timeout=SELECT_TIMEOUT)
     ids = _select_ids(done.stdout) if done.returncode == 0 else None
     if ids is None:
         tail = (done.stderr or done.stdout).strip()[-TAIL:]
@@ -2267,7 +2272,7 @@ def killed_by(rc):
     return "infra: killed by signal %d (rc %d), not a test failure" % (sig, rc)
 
 
-def _check(run, ctx, box_text, narrow, messages, lock, base=None, narrow_gates=None):
+def _check(run, ctx, box_text, narrow, messages, lock, base=None, narrow_gates=None, paths=None):
     """Run the check commands in the main checkout with the land lock held (`locked_check`), stopping at the first red one. True when every one exited 0. With no commit landed there is nothing to check. The narrow run is cut to the landing gates (`landing_narrow` with `narrow_gates`; a set left empty runs nothing and reads rc 0), carries `--json` and is judged against `base`, the pre-pick verdict `base_verdict` read."""
     if not messages:
         run.emit("note: no commit landed, so the check step runs nothing")
@@ -2277,7 +2282,7 @@ def _check(run, ctx, box_text, narrow, messages, lock, base=None, narrow_gates=N
         commands.append(JOURNAL_CHECK)
     for command in commands:
         if command == narrow:
-            cut = landing_narrow(lock.live, narrow, narrow_gates, run.emit)
+            cut = landing_narrow(lock.live, narrow, narrow_gates, run.emit, paths)
             if cut is None:
                 run.emit(
                     "check: the narrow set is empty after the landing skips, so it runs nothing"
@@ -2490,8 +2495,9 @@ def _land_all_locked(plan, me, steps, run, **kw):
     lock = kw["lock"]
     base = None
     planned = _lease_messages(plan)
+    paths = _lease_paths(plan) or None
     if any(planned) and not check_commands(planned, steps.box_text, _quiet):
-        cut = landing_narrow(plan.live, kw["narrow"], kw["narrow_gates"], emit)
+        cut = landing_narrow(plan.live, kw["narrow"], kw["narrow_gates"], emit, paths)
         if cut is None:
             emit("base: the narrow set before the picks is empty after the landing skips")
         else:
@@ -2531,7 +2537,9 @@ def _land_all_locked(plan, me, steps, run, **kw):
     if run.step(
         "check",
         0
-        if _check(run, ctx, steps.box_text, kw["narrow"], messages, lock, base, kw["narrow_gates"])
+        if _check(
+            run, ctx, steps.box_text, kw["narrow"], messages, lock, base, kw["narrow_gates"], paths
+        )
         else 1,
     ):
         return 1

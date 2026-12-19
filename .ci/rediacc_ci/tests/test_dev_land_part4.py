@@ -294,3 +294,35 @@ def test_control_the_standalone_after_picks_with_no_agent_keeps_the_verbs_exit(t
     lines: list[str] = []
     rc = run.after_picks(tmp_path, "d778", emit=lines.append, shard_check=fixture.NOOP_GATE)
     assert rc == 1, lines
+
+
+# ---- LS9 (PLAN-land-queue-speed.md): a single-lease landing selects from the lease's own paths ----
+
+
+def test_land_all_selects_the_narrow_set_from_the_lease_paths_alone(repo, tmp_path, monkeypatch):
+    """RED before LS9: the selection ran `<narrow> --print --json` with no paths, so `--narrow` read every commit since the last ci:quick receipt (374 gates for a two-file lease on 2026-12-19)."""
+    narrow, runs = _narrow(tmp_path)
+    monkeypatch.setattr(run, "GATES", run.GateCommands("unused", narrow, receipts=""))
+    sha = fixture.lease_commit(repo, {"code.txt": "b\n"}, fixture.NONE_BOX)
+    rc, lines = _land_all(repo, sha, narrow)
+    assert rc == 0, lines
+    selects = [argv for argv in runs() if "--print" in argv]
+    assert selects, runs()
+    for argv in selects:
+        assert "--touched" in argv, argv
+        assert argv[argv.index("--paths") + 1 :] == ["code.txt"], argv
+
+
+def test_control_landing_narrow_without_paths_keeps_the_receipt_selection(tmp_path):
+    assert run.landing_narrow(tmp_path, "touch x #", None, print) == "touch x #"
+    assert (
+        run.landing_narrow(tmp_path, "npm run ci -- --narrow", None, print, ["a b.txt", "c.py"])
+        == "npm run ci -- --narrow --touched --paths 'a b.txt' c.py"
+    )
+
+
+def test_json_command_keeps_json_ahead_of_paths_already_in_the_command():
+    assert run.json_command("n --narrow --touched --paths a.py b.py") == (
+        "n --narrow --touched --json --paths a.py b.py"
+    )
+    assert run.json_command("n --narrow") == "n --narrow --json"

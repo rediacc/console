@@ -2588,14 +2588,16 @@ def test_batch_a_lease_whose_every_pick_is_empty_is_ticked_and_collected(repo, t
     assert runs()[-1] == gate_ids("f2.txt"), "the gate run covers the paths that landed"
 
 
-def test_control_single_land_all_runs_the_narrow_unchanged(repo, tmp_path):
-    """Planted control (3): the single-lease path still runs the narrow command as given, with no --paths."""
+def test_single_land_all_runs_the_narrow_over_the_lease_paths(repo, tmp_path):
+    """The single-lease path runs the narrow command over the lease's own paths (`--touched --paths`, PLAN-land-queue-speed.md LS9): with no paths `--narrow` read every commit since the last ci:quick receipt, 374 gates for a two-file lease on 2026-12-19. It was a planted control of 19330b09d7 showing the batch change left this path alone."""
     narrow, runs = fake_narrow(tmp_path)
     sha = lease_commit(repo, {"code.txt": "b\n"}, NONE_BOX)
     calls = Calls(repo)
     rc, lines = land_all(repo, [sha], calls, messages={sha: NONE_BOX}, narrow=narrow)
     assert rc == 0, lines
-    assert runs() == [None, None], "the base run, then the check, both without --paths"
+    assert runs() == [["code.txt"], ["code.txt"]], (
+        "the base run, then the check, both over the lease's own paths"
+    )
     assert top_steps(lines) == ALL_STEPS
     assert calls.ran == FULL
 
