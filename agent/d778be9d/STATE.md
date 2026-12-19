@@ -19,6 +19,12 @@
 - QS7: triage agent ad80976b099959438 writes /home/developer/.cache/d778-wr3/qs7-groups.md; then staff writers per group (tip-red fixes, directly in the main checkout per the tip-red-first rule, or leases marked as repairs).
 - The lead no longer runs direct `worktree land` beside the drainer (all 127 min of lock wait on 2026-12-19 were the lead's).
 
+## 18:3xZ update
+- QS3 a29e0f9937, QS5 7e2e27dff4, QS6 37081b33fb, QS8 d4b3fe5617 landed; QS5/QS6 ticks committed; QS3/QS8 ticks written in agent/plans/PLAN-land-queue-speed-2.md but their records commit waits: the drainer's batch staged a tick of PLAN-backup-toc-exact-opt-in.md X5 (do not take it); once it commits, run `npm run check:ci-plan-boxes -- --update`, `npm run check:ci-plan-record -- --rendered-only --update` and commit the plan with plan-boxes.json, plan-investigation.jsonl, INDEX.md, QUEUE.md (message drafted: QS3 investigation row names 57f2726719 by mistake, the landed sha is a29e0f9937).
+- Entry 2643 (fake lease L1 queued by a test of the first QS3 version) closed with a done event.
+- QS7: triage at /home/developer/.cache/d778-wr3/qs7-groups.md: 10 fixed-queued, 5 partial, 1 cascade (gate-paths-honest), 9 ENV, 39 OPEN in writer groups G1-G11 plus lead group G12 (plan gates, pr-task trailers). Writers staffed in leases per group, each queued with priority after it reports.
+- Remaining QS boxes: QS4 (area hold + git merge-tree trial pick before the floor), QS2 (floors overlapped + 1200 s deadline + floor duration logged), QS1 (lazy base with three safety rules), QS9 measure.
+
 ## Next action
 1. Land-queue entries 2601-2624 drain on their own (vulndb publisher 2601 is the repair of the plan:PLAN-fu-detection.md red area). As each lands: mark its review findings fixed with the landed sha (baaf87e9.1-.4, 505d3b79.1-.3, e8f802b9.1, 8c6c0299.1-.3, 52148bd4.1, d5f3d083.1-.2, 9790861f.1, 6dfa25e6.1 not-a-bug proof.py:826, aafc924b.2-.3, de035824.1-.2); tick #1ff907c2 and #38b045ed when 2612 lands; tick DT2 427ada55 and RH7 eb9d70bc via the land ticks step of 2615.
 2. After lease agent-a62e4cd7312594731 (entry 2623) lands: run the bench chat spec (command in worklist #81b595f9) and tick AP-L1 2a92e9a8 of PLAN-console-ai-providers.md.
