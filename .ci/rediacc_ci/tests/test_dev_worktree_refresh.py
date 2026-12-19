@@ -1703,3 +1703,22 @@ def test_control_refresh_refuses_a_hook_record_beside_a_stray_untracked_file(tmp
     assert "dirty" in result.stderr
     assert "agent/notes.md" in result.stderr
     assert spike.must(tree, "rev-parse", "HEAD") == before
+
+
+def test_refresh_sets_aside_an_untracked_record_the_live_branch_tracks(tmp_path):
+    """The live branch commits review records, so git would refuse to overwrite the lease's untracked copy: it is moved into the lease's git dir, named in one line, and the rebase then reaches the tip with the tracked copy in place."""
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    rel = "agent/reviews/1121-1/" + "9" * 40 + ".md"
+    spike.write(repo.root / rel, "tracked on the tip\n")
+    spike.commit_all(repo.root, "console: review record")
+    live = spike.must(repo.root, "rev-parse", "HEAD")
+    spike.write(tree / rel, "lease copy\n")
+    result = run_refresh(repo.root, "r")
+    assert result.returncode == 0, result.stderr
+    assert spike.must(tree, "rev-parse", "HEAD") == live
+    assert (tree / rel).read_text(encoding="utf-8") == "tracked on the tip\n"
+    git_dir = pathlib.Path(spike.must(tree, "rev-parse", "--absolute-git-dir"))
+    assert (git_dir / "refresh-stale" / rel).read_text(encoding="utf-8") == "lease copy\n"
+    assert "moved: r %s" % rel in result.stderr
+    assert spike.must(tree, "status", "--porcelain") == ""

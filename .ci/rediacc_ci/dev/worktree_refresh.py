@@ -290,6 +290,20 @@ def _drop_waived(lease_id, key, tree, rows):
             )
 
 
+def _set_aside(lease_id, key, tree, store, new, rows):
+    """Move each untracked hook record the rebase target tracks into `<git dir>/refresh-stale/<path>`, naming it in one `moved:` line. Git refuses to overwrite an untracked file the target holds, and the tracked copy is the one that counts; the lease copy is kept, never deleted."""
+    git_dir = pathlib.Path(spike.must(tree, "rev-parse", "--absolute-git-dir"))
+    for row in rows:
+        rel = _row_path(row)
+        if spike.git(store, "cat-file", "-e", "%s:%s" % (new, rel)).returncode != 0:
+            continue
+        target = git_dir / "refresh-stale" / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        (tree / rel).replace(target)
+        shown = rel if key == lease.CONSOLE else "%s/%s" % (key, rel)
+        _say("moved: %s %s (the live branch tracks it; kept at %s)" % (lease_id, shown, target))
+
+
 def _targets(root, record, held):
     """`[(key, tree dir, store dir, old base, new sha)]`, submodules first, the console last. A submodule the lease's base does not name was registered on the live branch after the cut, so the lease holds no commit in it: it is no target, the console rebase carries its gitlink at the tip's sha, and its directory stays uninitialized (land queue entries 895 and 904, 2026-12-08: leases cut before private/ai-lab were refused as repair candidates). A submodule the base names still needs its tree."""
     tree = pathlib.Path(record["path"])
@@ -581,6 +595,7 @@ def refresh(root, lease_id, mode=""):
     # A stopped tree holds the settled paths staged, which is the work `_continue` commits, and the console lists that submodule as changed for as long as it is stopped; neither is a dirty lease.
     stopped_keys = {key for key, tree, *_ in targets if resumed and _rebasing(tree)}
     waived = []
+    stale: list[Any] = []
     settles: list[Any] = []
     for key, tree, _store, _old, _new in targets:
         if key in stopped_keys:
@@ -590,6 +605,9 @@ def refresh(root, lease_id, mode=""):
             if rows:
                 rows = [row for row in rows if _changed_path(row) not in stopped_keys]
                 # Records the lease's own commit hooks wrote under agent/reviews and agent/ledgers are untracked and survive the rebase, so they are no dirt of the lease.
+                records = [row for row in rows if lease_dirty.hook_record(row)]
+                if records:
+                    stale.append((key, tree, records))
                 rows = [row for row in rows if not lease_dirty.hook_record(row)]
             if rows:
                 # The live branch's own tip, as `leases`, gc and the land's refusal read it (`lease_dirty.unwaived`), but the tip's content alone: `_drop_waived` puts the path back to HEAD and the rebase carries the tip's version, so a match with an older version of the path would discard the edit.
@@ -616,6 +634,10 @@ def refresh(root, lease_id, mode=""):
             raise lease.LeaseRefusedError(message)
     for key, tree, rows in waived:
         _drop_waived(lease_id, key, tree, rows)
+    for key, tree, rows in stale:
+        new = next(sha for k, _t, _s, _o, sha in targets if k == key)
+        store = next(st for k, _t, st, _o, _n in targets if k == key)
+        _set_aside(lease_id, key, tree, store, new, rows)
     try:
         for key, tree, _store, old, new in targets:
             if resumed and _rebasing(tree):
