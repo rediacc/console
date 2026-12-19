@@ -1,6 +1,8 @@
 """The walk's literal reading of a Python write (`_program_writes`) follows the path a write target spells, not every string its names ever touched (#8acde8c5).
 
 A read-only run of land_queue.py was refused by block_gate_contract_shell_write as a hand write of `scripts/ci-runner/gates.lock.json`. The program only reads the lock, `(pathlib.Path(root) / LOCK).read_text(...)`, but the reading resolved a write target's names through every binding of that name anywhere in the module, and took every string constant inside those values, call arguments and dict keys included. A chain of common names (`path`, `root`, `line`, `rows`) carried the lock literal from a `json.loads` argument into `open(path, "a+")`. The controls keep the true writes: the lock spelled on the target's own path, through a module binding, a function's local, a parameter fed at a call site, a helper's return, a dict path table and a closure.
+
+The land_queue.py test below reads nothing while that file is tracked and unchanged (`_script_file_text` exempts a tracked, unchanged script), so it went red only on a floor with land_queue.py dirty (worklist #cbd277f3). The whole reading of a public entry point's parameter chained the module's name graph into one reading; the synthetic controls below reproduce each link from a small source, so they fail on a clean tree too.
 """
 
 import os
@@ -195,6 +197,115 @@ FAIL_CLOSED = [
 @pytest.mark.parametrize(("label", "body"), FAIL_CLOSED, ids=[r[0] for r in FAIL_CLOSED])
 def test_an_unmodelled_spelling_of_the_lock_is_still_read(tmp_path, label, body):
     assert _lock_written(tmp_path, body), label
+
+
+# A FILE READ SPELLS NO PATH (worklist #cbd277f3). A public entry point's parameter that no call in the module names keeps the whole reading, which follows each name it meets through every binding in the module. That flood met `rows = json.loads(pathlib.Path('<lock>').read_text())` and took the path the program READS as a string its write target is spelled from, so a dirty land_queue.py (a tracked, unchanged script is exempt from the scan) read as a hand write of the lock. A read call's result is what a file holds, the same as in the spine reading, so the whole reading leaves its receiver and arguments out.
+# Each body binds `common` to something derived from the read and writes through an entry point's own parameter of that name (`append`, which no call in the module names).
+_ENTRY = "\n\ndef append(common, line):\n    open(pathlib.Path(common) / 'queue.jsonl', 'a').write(line)\n"
+READ_THROUGH_WHOLE = [
+    (
+        "Path.read_text",
+        "rows = json.loads(pathlib.Path('" + LOCK + "').read_text(encoding='utf-8'))\n"
+        "common = rows[0]" + _ENTRY,
+    ),
+    (
+        "json.load of an open handle",
+        "rows = json.load(open('" + LOCK + "'))\ncommon = rows[0]" + _ENTRY,
+    ),
+    (
+        "read of an open handle",
+        "text = open('" + LOCK + "').read()\ncommon = text.strip()" + _ENTRY,
+    ),
+    (
+        "read_bytes",
+        "raw = pathlib.Path('" + LOCK + "').read_bytes()\ncommon = raw.decode()" + _ENTRY,
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    ("label", "body"), READ_THROUGH_WHOLE, ids=[r[0] for r in READ_THROUGH_WHOLE]
+)
+def test_a_read_that_feeds_a_whole_reading_is_no_write(tmp_path, label, body):
+    assert not _lock_written(tmp_path, body), label
+
+
+# What stays over-read: the same shape with a value the read did not produce, a process call, a local method named like a read, and the same path written as well as read.
+STILL_WRITTEN_THROUGH_WHOLE = [
+    ("a list literal", "rows = ['" + LOCK + "']\ncommon = rows[0]" + _ENTRY),
+    (
+        "a process call's argument",
+        "out = subprocess.check_output(['echo', '" + LOCK + "'])\ncommon = out.decode()" + _ENTRY,
+    ),
+    (
+        "a local method named like a read",
+        "class Store:\n    def __init__(self, p):\n        self.p = p\n\n"
+        "    def read_text(self):\n        return self.p\n\n"
+        "common = Store('" + LOCK + "').read_text()" + _ENTRY,
+    ),
+    (
+        "a path read and written",
+        "p = pathlib.Path('" + LOCK + "')\ntext = p.read_text()\np.write_text(text)\n",
+    ),
+]
+
+
+STILL_WRITTEN_THROUGH_WHOLE.extend(
+    [
+        (
+            "a module-level chain behind an unmodelled call",
+            "A = '" + LOCK + "'\nB = A\nopen(sorted([B])[0], 'w')\n",
+        ),
+        (
+            "an entry point's same-name binding one hop away",
+            "def other():\n    common = '" + LOCK + "'\n" + _ENTRY,
+        ),
+        (
+            "an entry point's same-name binding through a resolved local",
+            "def other():\n    lock = '" + LOCK + "'\n    common = lock\n" + _ENTRY,
+        ),
+        (
+            "a container filled by a subscript store",
+            "paths = {}\npaths['lock'] = '" + LOCK + "'\nopen(paths['lock'], 'w')\n",
+        ),
+        (
+            "a container filled by a subscript store, read in a call",
+            "paths = {}\npaths['lock'] = '" + LOCK + "'\nopen(sorted(paths.values())[0], 'w')\n",
+        ),
+    ]
+)
+
+
+@pytest.mark.parametrize(
+    ("label", "body"), STILL_WRITTEN_THROUGH_WHOLE, ids=[r[0] for r in STILL_WRITTEN_THROUGH_WHOLE]
+)
+def test_a_write_beside_a_read_is_still_read(tmp_path, label, body):
+    assert _lock_written(tmp_path, "import subprocess\n" + body), label
+
+
+# A NAME THE WHOLE READING MEETS BEHIND AN ENTRY POINT'S GUESS IS NO GUESS OF ITS OWN (worklist #cbd277f3). A parameter no call in the module names (a public entry point) is read through every binding of its name anywhere in the module, one hop. That hop's own names are then followed through the bindings their scopes give them, and a name that is itself an entry point's parameter, or that no scope binds, stops the chain: guessing again at every hop made the module's whole name graph one reading, so a program that only appended to its own queue read as writing every string it held. A subscript store `out[ev["id"]] = {...}` binds `out` and no name in the index (`_store_names`): `ev` carried the dict, and the dict's keys, into every reading that met it.
+NO_WRITE_BEHIND_A_GUESS = [
+    (
+        "a same-name local two guesses away",
+        "def other(root):\n    common = pathlib.Path(root)\n\ndef reader():\n    root = '"
+        + LOCK
+        + "'\n"
+        + _ENTRY,
+    ),
+    (
+        "a subscript store's index name",
+        "events = []\n\n"
+        "def collect():\n    out = {}\n    for ev in events:\n        common = ev['name']\n"
+        "        out[ev['id']] = {'path': '" + LOCK + "'}\n" + _ENTRY,
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    ("label", "body"), NO_WRITE_BEHIND_A_GUESS, ids=[r[0] for r in NO_WRITE_BEHIND_A_GUESS]
+)
+def test_a_name_coincidence_behind_an_entry_point_is_no_write(tmp_path, label, body):
+    assert not _lock_written(tmp_path, body), label
 
 
 def test_a_harmless_write_stays_admitted(tmp_path):

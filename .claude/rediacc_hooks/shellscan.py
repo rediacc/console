@@ -6162,6 +6162,20 @@ _PY_CONTAINER_ADDS = frozenset(
 )
 
 
+def _store_names(target):
+    """The names an assignment target binds, as `ast.walk` finds them but for a subscript's index: `out[ev["id"]] = {...}` binds `out`, the container that carries the value, and never `ev`, which only names the key (worklist #cbd277f3: the index name carried the value's dict, and its keys, into every whole reading that met `ev`)."""
+    todo, k = [target], 0
+    while k < len(todo):
+        n = todo[k]
+        k += 1
+        if isinstance(n, ast.Name):
+            yield n
+        elif isinstance(n, ast.Subscript):
+            todo.append(n.value)
+        else:
+            todo.extend(ast.iter_child_nodes(n))
+
+
 def python_bindings(tree, nodes=None):
     """`{name: [value expression, ...]}` for every assignment, annotated or augmented assignment and walrus in a Python tree, or only among `nodes` when given (one scope's own nodes, `python_path_literals`)."""
     bound: dict = {}
@@ -6169,9 +6183,8 @@ def python_bindings(tree, nodes=None):
         if isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign)) and node.value is not None:
             targets = node.targets if isinstance(node, ast.Assign) else [node.target]
             for t in targets:
-                for n in ast.walk(t):
-                    if isinstance(n, ast.Name):
-                        bound.setdefault(n.id, []).append(node.value)
+                for n in _store_names(t):
+                    bound.setdefault(n.id, []).append(node.value)
         elif isinstance(node, ast.NamedExpr):
             bound.setdefault(node.target.id, []).append(node.value)
         elif isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)):
@@ -6317,6 +6330,7 @@ def python_scope_bindings(tree):
 
 # A WRITE TARGET'S LITERALS ARE THE STRINGS ITS PATH IS SPELLED FROM (#8acde8c5). `_program_writes` once took every string constant inside every value bound, anywhere in the module, to a name a target reads, call arguments and dict keys included, so a chain of common names (`path`, `root`, `rows`) carried `scripts/ci-runner/gates.lock.json` from a read-only land_queue.py's `json.loads((Path(root) / LOCK).read_text())` into its `open(path, "a+")`.
 # `python_path_literals` follows the path spine only: literals, f-strings, `+ / %` operands, a branch of `a if c else b` or `a or b`, a container's elements and a dict's values (never its keys), the receiver and arguments of a path call (`_PY_PATH_CALLS`), a getter's default, a local function's returns, every value assigned to the attribute an `x.attr` reads, and a name through the bindings of the scope the read runs in (the function's own, then each enclosing one, then the module's; a `global` assignment counts as the module's). A parameter is what its call sites hand it and its default. A loop variable is what its iterable holds, a dict's keys included. FAIL CLOSED (review a0464386.1): a parameter of a function no call names, a name no visible scope binds, any call the reading does not model (a builtin such as `sorted` or `dict`, an unknown method, an imported helper) and any node outside the spine keep the old whole reading of that subexpression, so an unread flow over-reads rather than going quiet. Only a data call (`read_text`, `check_output`) and a builtin returning a number or a truth value (`len`) spell no path.
+# THE WHOLE READING GUESSES ONCE (worklist #cbd277f3). Reading a whole subexpression follows the names inside it through the bindings their own scopes give them (`resolve(..., guess=False)`), never through the module-wide union of every binding of the name: a name that is an entry point's parameter (no call names it) or that no scope binds ends the chain there. The union is the guess made for the target's own name, and made again at every hop it chained the module's whole name graph into one reading, so a public entry point's `common` carried every string of a 4000-line module, a read lock path and event dict keys among them, into a program's append to its own queue. A file read (`_PY_FILE_READS`) is left out of the whole reading, receiver and arguments with it, as the spine leaves out every data call; an assignment to `x[i]` binds `x` and not the index name `i` (`_store_names`).
 _PY_PATH_CALLS = frozenset(
     (
         *("Path", "PurePath", "PosixPath", "PurePosixPath", "join", "joinpath", "fspath"),
@@ -6335,6 +6349,8 @@ _PY_DATA_CALLS = frozenset(
         *("run", "check_output", "check_call", "call", "Popen"),
     )
 )
+# The data calls that read a FILE: what they return is the file's content, never the path they were handed, in the whole reading as in the spine (a process call stays over-read there: its arguments may be the path a program writes).
+_PY_FILE_READS = frozenset(("load", "read", "read_text", "read_bytes", "readline", "readlines"))
 # A builtin that returns a number or a truth value spells no path from its arguments (`'out-%d' % len(meta)`).
 _PY_SCALAR_CALLS = frozenset(
     (
@@ -6425,7 +6441,7 @@ def python_path_literals(tree):
                     if isinstance(n, ast.Attribute):
                         attrs.setdefault(n.attr, []).append(node.value)
 
-    def handed(fn, param):
+    def handed(fn, param, guess=True):
         """What call sites and the default hand the parameter `param` of `fn`; None when no call names `fn`."""
         sites = calls.get(getattr(fn, "name", "\0"), [])
         a = fn.args
@@ -6438,7 +6454,9 @@ def python_path_literals(tree):
         )
         out = [defaults[param]] if param in defaults else []
         if not sites:
-            return None if not out else out + [_PyWhole(value=v) for v in whole.get(param.arg, [])]
+            if not out:
+                return None
+            return out + ([_PyWhole(value=v) for v in whole.get(param.arg, [])] if guess else [])
         index = positional.index(param) if param in positional else None
         for site in sites:
             shift = int(
@@ -6456,21 +6474,23 @@ def python_path_literals(tree):
             out.extend(k.value for k in site.keywords if k.arg == param.arg)
         return out
 
-    def resolve(name, scope):
+    def resolve(name, scope, guess=True):
         while scope is not tree:
             a = scope.args
             params = {
                 p.arg: p for p in (*a.posonlyargs, *a.args, *a.kwonlyargs, a.vararg, a.kwarg) if p
             }
             if name in params:
-                values = handed(scope, params[name])
+                values = handed(scope, params[name], guess)
                 if values is None:
-                    return [_PyWhole(value=v) for v in whole.get(name, [])]
+                    return [_PyWhole(value=v) for v in whole.get(name, [])] if guess else []
                 return values + bound[scope].get(name, [])
             if name in bound[scope]:
                 return bound[scope][name]
             scope = scope_of[scope]
-        return bound[tree].get(name) or [_PyWhole(value=v) for v in whole.get(name, [])]
+        return bound[tree].get(name) or (
+            [_PyWhole(value=v) for v in whole.get(name, [])] if guess else []
+        )
 
     def literals(expr):
         found: list[str] = []
@@ -6483,21 +6503,22 @@ def python_path_literals(tree):
             return True
 
         def whole_read(node):
-            """The old whole-expression reading of `node` (`_PyWhole`), except inside a data call (`read_text`, `load`, `run`): it returns what a file or process holds, so the path that file is read from (`json.loads(Path(root, LOCK).read_text())`) is a read, never a part of a target spelled from the result."""
-            stack = [node]
-            while stack:
-                n = stack.pop()
-                if isinstance(n, ast.Call) and (
-                    getattr(n.func, "id", getattr(n.func, "attr", None)) in _PY_DATA_CALLS
-                    and getattr(n.func, "id", getattr(n.func, "attr", None)) not in defs
-                ):
-                    continue
+            """The old whole-expression reading of `node` (`_PyWhole`), in `ast.walk`'s order, except that a file read (`_PY_FILE_READS`, no local def of that name) is left out whole, receiver and arguments with it: it returns what a file holds, not the path it opened (worklist #cbd277f3)."""
+            todo, k = [node], 0
+            while k < len(todo):
+                n = todo[k]
+                k += 1
+                if isinstance(n, ast.Call):
+                    func = n.func
+                    called = getattr(func, "id", getattr(func, "attr", None))
+                    if called in _PY_FILE_READS and called not in defs:
+                        continue
+                todo.extend(ast.iter_child_nodes(n))
                 if isinstance(n, ast.Constant) and isinstance(n.value, str):
                     found.append(n.value)
-                elif isinstance(n, ast.Name) and once(("whole", n.id)):
-                    for value in whole.get(n.id, ()):
+                elif isinstance(n, ast.Name) and once(("whole", n.id, id(scope_of.get(n, tree)))):
+                    for value in resolve(n.id, scope_of.get(n, tree), guess=False):
                         whole_read(value)
-                stack.extend(ast.iter_child_nodes(n))
 
         def walk(node, keys=False):
             if isinstance(node, ast.Constant):
