@@ -35,6 +35,7 @@ import tomllib
 from typing import TYPE_CHECKING
 
 from rediacc_ci import paths
+from rediacc_ci.core import regions as region_reader
 from rediacc_ci.core import wrangler
 from rediacc_ci.deploy import (
     account_api_smoke,
@@ -58,7 +59,8 @@ TTL_HOURS = 2
 ACCOUNT_REL = ("workers", "account")
 ACCOUNT_CONFIG_FMT = "wrangler.%s.toml"
 BENCH_ACCOUNT_CONFIG_FMT = "wrangler.bench-%s.toml"
-BENCH_REGIONS = ("eu", "us", "asia")
+# The regions that carry a bench object in regions.json, read on use and never at import (the Lazy's own promise), so a region added there reaches the bench slot lookup.
+BENCH_REGIONS = region_reader.Lazy(region_reader.bench_region_ids)
 GENERATED_DIR = ".generated"
 SHA8_RE = re.compile(r"[0-9a-f]{8}")
 REGION_RE = re.compile(r"[a-z][a-z0-9]*(-[a-z0-9]+)?")

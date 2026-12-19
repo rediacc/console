@@ -416,6 +416,10 @@
         {
           "id": "check:ci-release-note-trailers",
           "reason": "The commit-range gate reads `git log` over the PR range and each submodule's gitlink delta, and reaches .ci/rediacc_ci/release/release_notes.py only for `.ci/config/release-notes.json`; the derivation reads the `agent/**` there as a read of every agent/ record, but that glob is an `internal` pattern a commit path is matched against to decide whether it owes a Release-Note trailer, and no file under agent/ is opened. Its verdict is computed from commit messages and changed paths, never from a record's content."
+        },
+        {
+          "id": "check:ci-blog-frontmatter",
+          "reason": "Its only citations of agent/ are the proofSource refusal (scripts/gates/check-blog-frontmatter.ts:115, a startsWith('agent/') test on a path string a post lists, which files a finding without opening the path) and the selftest fixture that feeds that test (:168); no file under agent/ is opened, and the verdict is computed over packages/www/src/content/blog/en and scripts/data/blog-frontmatter-baseline.json."
         }
       ]
     },
@@ -793,6 +797,10 @@
         {
           "id": "check:ci-release-note-trailers",
           "reason": "The commit-range gate reads `git log` over the PR range and each submodule's gitlink delta, and reaches .ci/rediacc_ci/release/release_notes.py only for `.ci/config/release-notes.json`; the derivation reads the `agent/**` there as a read of every agent/ record, but that glob is an `internal` pattern a commit path is matched against to decide whether it owes a Release-Note trailer, and no file under agent/ is opened. Its verdict is computed from commit messages and changed paths, never from a record's content."
+        },
+        {
+          "id": "check:ci-blog-frontmatter",
+          "reason": "Its only citations of agent/ are the proofSource refusal (scripts/gates/check-blog-frontmatter.ts:115, a startsWith('agent/') test on a path string a post lists, which files a finding without opening the path) and the selftest fixture that feeds that test (:168); no file under agent/ is opened, and the verdict is computed over packages/www/src/content/blog/en and scripts/data/blog-frontmatter-baseline.json."
         }
       ]
     },
@@ -1157,6 +1165,10 @@
         {
           "id": "check:ci-runner-selftest",
           "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+        },
+        {
+          "id": "check:ci-blog-frontmatter",
+          "reason": "Its only citations of agent/ are the proofSource refusal (scripts/gates/check-blog-frontmatter.ts:115, a startsWith('agent/') test on a path string a post lists, which files a finding without opening the path) and the selftest fixture that feeds that test (:168); no file under agent/ is opened, and the verdict is computed over packages/www/src/content/blog/en and scripts/data/blog-frontmatter-baseline.json."
         }
       ]
     },
@@ -1537,6 +1549,10 @@
         {
           "id": "check:ci-removed-env-vars",
           "reason": "Its `excluded` list in .ci/config/removed-env-vars.json names agent/ledgers/ and scan() skips an excluded path before it opens the file (.ci/scripts/quality/check_removed_env_vars.py:85), so no ledger is read; the only agent/ledgers strings in the module are the selftest fixture rows at :174-175, which the selftest feeds to its own throwaway repository."
+        },
+        {
+          "id": "check:ci-blog-frontmatter",
+          "reason": "Its only citations of agent/ are the proofSource refusal (scripts/gates/check-blog-frontmatter.ts:115, a startsWith('agent/') test on a path string a post lists, which files a finding without opening the path) and the selftest fixture that feeds that test (:168); no file under agent/ is opened, and the verdict is computed over packages/www/src/content/blog/en and scripts/data/blog-frontmatter-baseline.json."
         }
       ]
     },
@@ -2314,6 +2330,10 @@
         {
           "id": "check:ci-runner-selftest",
           "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+        },
+        {
+          "id": "check:ci-blog-frontmatter",
+          "reason": "Its only citations of agent/ are the proofSource refusal (scripts/gates/check-blog-frontmatter.ts:115, a startsWith('agent/') test on a path string a post lists, which files a finding without opening the path) and the selftest fixture that feeds that test (:168); no file under agent/ is opened, and the verdict is computed over packages/www/src/content/blog/en and scripts/data/blog-frontmatter-baseline.json."
         }
       ]
     },
@@ -2666,6 +2686,10 @@
         {
           "id": "check:ci-runner-selftest",
           "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+        },
+        {
+          "id": "check:ci-blog-frontmatter",
+          "reason": "Its only citations of agent/ are the proofSource refusal (scripts/gates/check-blog-frontmatter.ts:115, a startsWith('agent/') test on a path string a post lists, which files a finding without opening the path) and the selftest fixture that feeds that test (:168); no file under agent/ is opened, and the verdict is computed over packages/www/src/content/blog/en and scripts/data/blog-frontmatter-baseline.json."
         }
       ]
     },
@@ -3372,6 +3396,10 @@
         {
           "id": "check:ci-removed-env-vars",
           "reason": "Its `excluded` list in .ci/config/removed-env-vars.json names agent/ledgers/ and scan() skips an excluded path before it opens the file (.ci/scripts/quality/check_removed_env_vars.py:85), so no ledger is read; the only agent/ledgers strings in the module are the selftest fixture rows at :174-175, which the selftest feeds to its own throwaway repository."
+        },
+        {
+          "id": "check:ci-blog-frontmatter",
+          "reason": "Its only citations of agent/ are the proofSource refusal (scripts/gates/check-blog-frontmatter.ts:115, a startsWith('agent/') test on a path string a post lists, which files a finding without opening the path) and the selftest fixture that feeds that test (:168); no file under agent/ is opened, and the verdict is computed over packages/www/src/content/blog/en and scripts/data/blog-frontmatter-baseline.json."
         }
       ]
     },
@@ -3707,6 +3735,10 @@
         {
           "id": "check:ci-removed-env-vars",
           "reason": "Its `excluded` list in .ci/config/removed-env-vars.json names agent/ledgers/ and scan() skips an excluded path before it opens the file (.ci/scripts/quality/check_removed_env_vars.py:85), so no ledger is read; the only agent/ledgers strings in the module are the selftest fixture rows at :174-175, which the selftest feeds to its own throwaway repository."
+        },
+        {
+          "id": "check:ci-blog-frontmatter",
+          "reason": "Its only citations of agent/ are the proofSource refusal (scripts/gates/check-blog-frontmatter.ts:115, a startsWith('agent/') test on a path string a post lists, which files a finding without opening the path) and the selftest fixture that feeds that test (:168); no file under agent/ is opened, and the verdict is computed over packages/www/src/content/blog/en and scripts/data/blog-frontmatter-baseline.json."
         }
       ]
     },
@@ -4046,6 +4078,10 @@
         {
           "id": "check:ci-removed-env-vars",
           "reason": "Its `excluded` list in .ci/config/removed-env-vars.json names agent/ledgers/ and scan() skips an excluded path before it opens the file (.ci/scripts/quality/check_removed_env_vars.py:85), so no ledger is read; the only agent/ledgers strings in the module are the selftest fixture rows at :174-175, which the selftest feeds to its own throwaway repository."
+        },
+        {
+          "id": "check:ci-blog-frontmatter",
+          "reason": "Its only citations of agent/ are the proofSource refusal (scripts/gates/check-blog-frontmatter.ts:115, a startsWith('agent/') test on a path string a post lists, which files a finding without opening the path) and the selftest fixture that feeds that test (:168); no file under agent/ is opened, and the verdict is computed over packages/www/src/content/blog/en and scripts/data/blog-frontmatter-baseline.json."
         }
       ]
     },
@@ -4417,6 +4453,10 @@
         {
           "id": "check:ci-removed-env-vars",
           "reason": "Its `excluded` list in .ci/config/removed-env-vars.json names agent/ledgers/ and scan() skips an excluded path before it opens the file (.ci/scripts/quality/check_removed_env_vars.py:85), so no ledger is read; the only agent/ledgers strings in the module are the selftest fixture rows at :174-175, which the selftest feeds to its own throwaway repository."
+        },
+        {
+          "id": "check:ci-blog-frontmatter",
+          "reason": "Its only citations of agent/ are the proofSource refusal (scripts/gates/check-blog-frontmatter.ts:115, a startsWith('agent/') test on a path string a post lists, which files a finding without opening the path) and the selftest fixture that feeds that test (:168); no file under agent/ is opened, and the verdict is computed over packages/www/src/content/blog/en and scripts/data/blog-frontmatter-baseline.json."
         }
       ]
     },
@@ -4788,6 +4828,10 @@
         {
           "id": "check:ci-removed-env-vars",
           "reason": "Its `excluded` list in .ci/config/removed-env-vars.json names agent/ledgers/ and scan() skips an excluded path before it opens the file (.ci/scripts/quality/check_removed_env_vars.py:85), so no ledger is read; the only agent/ledgers strings in the module are the selftest fixture rows at :174-175, which the selftest feeds to its own throwaway repository."
+        },
+        {
+          "id": "check:ci-blog-frontmatter",
+          "reason": "Its only citations of agent/ are the proofSource refusal (scripts/gates/check-blog-frontmatter.ts:115, a startsWith('agent/') test on a path string a post lists, which files a finding without opening the path) and the selftest fixture that feeds that test (:168); no file under agent/ is opened, and the verdict is computed over packages/www/src/content/blog/en and scripts/data/blog-frontmatter-baseline.json."
         }
       ]
     },
@@ -5159,6 +5203,10 @@
         {
           "id": "check:ci-removed-env-vars",
           "reason": "Its `excluded` list in .ci/config/removed-env-vars.json names agent/ledgers/ and scan() skips an excluded path before it opens the file (.ci/scripts/quality/check_removed_env_vars.py:85), so no ledger is read; the only agent/ledgers strings in the module are the selftest fixture rows at :174-175, which the selftest feeds to its own throwaway repository."
+        },
+        {
+          "id": "check:ci-blog-frontmatter",
+          "reason": "Its only citations of agent/ are the proofSource refusal (scripts/gates/check-blog-frontmatter.ts:115, a startsWith('agent/') test on a path string a post lists, which files a finding without opening the path) and the selftest fixture that feeds that test (:168); no file under agent/ is opened, and the verdict is computed over packages/www/src/content/blog/en and scripts/data/blog-frontmatter-baseline.json."
         }
       ]
     },
@@ -5530,6 +5578,10 @@
         {
           "id": "check:ci-removed-env-vars",
           "reason": "Its `excluded` list in .ci/config/removed-env-vars.json names agent/ledgers/ and scan() skips an excluded path before it opens the file (.ci/scripts/quality/check_removed_env_vars.py:85), so no ledger is read; the only agent/ledgers strings in the module are the selftest fixture rows at :174-175, which the selftest feeds to its own throwaway repository."
+        },
+        {
+          "id": "check:ci-blog-frontmatter",
+          "reason": "Its only citations of agent/ are the proofSource refusal (scripts/gates/check-blog-frontmatter.ts:115, a startsWith('agent/') test on a path string a post lists, which files a finding without opening the path) and the selftest fixture that feeds that test (:168); no file under agent/ is opened, and the verdict is computed over packages/www/src/content/blog/en and scripts/data/blog-frontmatter-baseline.json."
         }
       ]
     },
@@ -6033,6 +6085,10 @@
         {
           "id": "check:ci-workflow-submodule-deps",
           "reason": "Its only citation of agent/ is rediacc_ci/record_dirs.py TOP_LEVEL, the record directory its source sweep SKIPS (a `git ls-files --exclude=/agent/`, a `:(exclude,top)agent/` pathspec or a walk that prunes agent/ before it stats it), so the path trace sees no agent/ listing. No file under agent/ is opened or judged, so no record's content can change this gate's verdict."
+        },
+        {
+          "id": "check:ci-blog-frontmatter",
+          "reason": "Its only citations of agent/ are the proofSource refusal (scripts/gates/check-blog-frontmatter.ts:115, a startsWith('agent/') test on a path string a post lists, which files a finding without opening the path) and the selftest fixture that feeds that test (:168); no file under agent/ is opened, and the verdict is computed over packages/www/src/content/blog/en and scripts/data/blog-frontmatter-baseline.json."
         }
       ]
     }
