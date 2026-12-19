@@ -22,7 +22,6 @@
  *   npx tsx packages/cli/scripts/generate-cli-contract.ts [--output <dir>]
  */
 
-import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -82,6 +81,7 @@ import {
   resolveRepoPositional,
   toContractOption,
 } from './lib/contract-options.js';
+import { contractVersion } from './lib/contract-version.js';
 import { parseExampleValues } from './lib/example-parse.js';
 import { collectClassificationProblems } from './lib/option-classification.js';
 import { at } from './lib/table.js';
@@ -587,31 +587,6 @@ const errorCodes: ContractErrorCode[] = listErrorCodeOrigins()
   .filter(({ code }) => !isMcpLayerErrorCode(code))
   .map(({ code, origin }) => ({ code, origin }))
   .sort((a, b) => (a.code < b.code ? -1 : a.code > b.code ? 1 : 0));
-
-/** JSON with object keys sorted at every level, so the hash ignores key order. */
-function canonicalJson(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
-  if (value !== null && typeof value === 'object') {
-    const entries = Object.entries(value as Record<string, unknown>)
-      .filter(([, v]) => v !== undefined)
-      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonicalJson(v)}`).join(',')}}`;
-  }
-  return JSON.stringify(value);
-}
-
-/**
- * The contract version (D5): the first 16 hex characters of sha256 over the
- * canonical JSON of the command surface, the languages and the error codes.
- * Translations are left out: they do not change what the executor accepts. The
- * web bundle and the executor ship separately, and what must match is the
- * surface each was built against, not the release tag.
- */
-function contractVersion(
-  surface: Pick<CliContract, 'commands' | 'languages' | 'errorCodes'>
-): string {
-  return createHash('sha256').update(canonicalJson(surface)).digest('hex').slice(0, 16);
-}
 
 const version = contractVersion({ commands, languages, errorCodes });
 const contract: CliContract = { version, languages, commands, groups, errorCodes };
