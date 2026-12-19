@@ -441,130 +441,6 @@ def _py_temp_escapes(tree, temp):
     return False
 
 
-class _PyScope:
-    """One Python scope (the module, a function or lambda, a class body, a comprehension): the names local to it, the expressions bound to each, and its `global` and `nonlocal` declarations."""
-
-    def __init__(self, parent, kind):
-        self.parent, self.kind = parent, kind
-        self.local: set[str] = set()
-        self.values: dict[str, list[ast.AST]] = {}
-        self.globals: set[str] = set()
-        self.nonlocals: set[str] = set()
-
-    def lookup(self, name):
-        """The expressions `name` stands for when read in this scope, by Python's rule: the innermost scope binding it, a class body skipped from a scope nested in it, `global` jumping to the module. A parameter with no default is local with no value."""
-        scope, first = self, True
-        while scope is not None:
-            if name in scope.globals:
-                while scope.parent is not None:
-                    scope = scope.parent
-                return scope.values.get(name, [])
-            if (
-                (first or scope.kind != "class")
-                and name not in scope.nonlocals
-                and name in scope.local
-            ):
-                return scope.values.get(name, [])
-            scope, first = scope.parent, False
-        return []
-
-
-class _PyBound:
-    """The bindings visible from one scope, read like a dict of name to expressions."""
-
-    def __init__(self, scope):
-        self.scope = scope
-
-    def get(self, name, default=()):
-        return self.scope.lookup(name) or default
-
-    def __getitem__(self, name):
-        return self.get(name)
-
-
-_PY_FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
-_PY_COMPREHENSIONS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
-
-
-def _py_bindings(tree):
-    """`{id(node): _PyBound}` for every node of the program: the names visible where the node runs, each mapped to the expressions bound to it (assignments, loop and comprehension targets to the iterable, `with ... as` names, a parameter to its default). Read per scope (#9bda79ff): one pool of every function's bindings handed a probe's parameter `path` the strings another function loops over, so a script whose rows name a store read as writing one."""
-    module = _PyScope(None, "module")
-    scope_of: dict[int, _PyScope] = {}
-    pending: list[tuple[_PyScope, str, Any, bool]] = []
-
-    def bind(scope, target, value, walrus=False):
-        pending.extend(
-            (scope, leaf.id, value, walrus)
-            for leaf in ast.walk(target)
-            if isinstance(leaf, ast.Name)
-        )
-
-    stack: list[tuple[ast.AST, _PyScope]] = [(tree, module)]
-    while stack:
-        node, scope = stack.pop()
-        scope_of[id(node)] = scope
-        outer_children = list(ast.iter_child_nodes(node))
-        if isinstance(node, _PY_FUNCTIONS):
-            # Decorators, defaults and annotations run in the enclosing scope; the body runs in the function's own.
-            inner = _PyScope(scope, "function")
-            a = node.args
-            positional = [*a.posonlyargs, *a.args]
-            defaults = dict(
-                zip(positional[len(positional) - len(a.defaults) :], a.defaults, strict=True)
-            )
-            defaults.update(
-                (p, d) for p, d in zip(a.kwonlyargs, a.kw_defaults, strict=True) if d is not None
-            )
-            for param in (*positional, *a.kwonlyargs, a.vararg, a.kwarg):
-                if param is not None:
-                    inner.local.add(param.arg)
-                    if param in defaults:
-                        inner.values.setdefault(param.arg, []).append(defaults[param])
-            body = node.body if isinstance(node.body, list) else [node.body]
-            outer_children = [c for c in outer_children if c not in body]
-            stack.extend((c, inner) for c in body)
-        elif isinstance(node, ast.ClassDef):
-            inner = _PyScope(scope, "class")
-            outer_children = [c for c in outer_children if c not in node.body]
-            stack.extend((c, inner) for c in node.body)
-        elif isinstance(node, _PY_COMPREHENSIONS):
-            inner = _PyScope(scope, "comprehension")
-            stack.extend((c, inner) for c in outer_children)
-            outer_children = []
-        stack.extend((c, scope) for c in outer_children)
-        if isinstance(node, ast.Global):
-            scope.globals.update(node.names)
-        elif isinstance(node, ast.Nonlocal):
-            scope.nonlocals.update(node.names)
-        elif isinstance(node, ast.Assign):
-            for target in node.targets:
-                bind(scope, target, node.value)
-        elif isinstance(node, (ast.AnnAssign, ast.AugAssign)) and node.value is not None:
-            bind(scope, node.target, node.value)
-        elif isinstance(node, ast.NamedExpr):
-            bind(scope, node.target, node.value, walrus=True)
-        elif isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)):
-            bind(scope, node.target, node.iter)
-        elif isinstance(node, ast.withitem) and node.optional_vars is not None:
-            bind(scope, node.optional_vars, node.context_expr)
-
-    for written, name, value, walrus in pending:
-        # A walrus inside a comprehension binds in the enclosing function; `global` binds at module level, `nonlocal` in the nearest enclosing function.
-        home = written
-        while walrus and home.kind == "comprehension":
-            home = home.parent
-        if name in home.globals:
-            home = module
-        elif name in home.nonlocals:
-            home = home.parent
-            while home.parent is not None and home.kind != "function":
-                home = home.parent
-        home.local.add(name)
-        home.values.setdefault(name, []).append(value)
-    views: dict[int, _PyBound] = {}
-    return {key: views.setdefault(id(s), _PyBound(s)) for key, s in scope_of.items()}
-
-
 def _shell_writes_store(text, cwd):
     """Does `text`, a string a Python command runner takes, write a store when run as a shell command from `cwd`? Read by the walk's own records (`shellscan.write_records`), so a redirect, `tee` behind any prefix (`sudo -u root tee`, `timeout 5 tee`, `stdbuf -oL tee`) and a copy into a store write one, and `grep tee <store>` or `timeout 5 grep tee <store>` reads (#0d8da786: a regex with a hand list of seven launchers missed `timeout` and `stdbuf`, and read the second `tee` as a write)."""
     if not STORE_TEXT.search(text):
@@ -582,7 +458,7 @@ def _py_store_write(code, env=None, cwd=".", argv="", cmd=""):
     except (SyntaxError, ValueError, RecursionError, MemoryError):
         return None
     _py_canonical(tree)
-    scopes = _py_bindings(tree)
+    scopes = shellscan.python_scope_bindings(tree)
     # The bindings visible where the call under judgment runs, reassigned per call below; `folded`, `texts` and `resolved` read it as a closure for a name node the parse did not place (one a rewrite made).
     bound = scopes[id(tree)]
 
