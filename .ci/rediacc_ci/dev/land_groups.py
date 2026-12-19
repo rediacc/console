@@ -2,9 +2,47 @@
 
 from __future__ import annotations
 
+import json
+import pathlib
+import sys
+
 from rediacc_ci.dev import land_delta
 
 GROUP_CAP = 4
+
+# Mixed batches (agent/plans/PLAN-land-queue-speed-2.md QS5, operator ruling ASKED:2026-12-19T17:56Z "Raise to 8, mixed, now"): a batch joins pending leases of any area, up to an adaptive limit that grows by MIXED_STEP after a clean batch and halves after a batch that went red after its picks, between MIXED_FLOOR and MIXED_CAP (under the 12-lease BATCH_LEASE_CAP of ASKED:2026-12-09T13:53Z). The 2026-12-11 same-area grouping (GROUP_CAP) was set because blaming one lease of a red batch took about an hour; blame by halving now takes about a minute.
+MIXED_CAP = 8
+MIXED_FLOOR = 2
+MIXED_STEP = 2
+SIZE_FILE = "rediacc-land-queue-batch-size.json"
+
+
+def batch_limit(common) -> int:
+    """The adaptive batch limit under the git common dir `common`: MIXED_CAP when nothing is recorded or the record cannot be read, else the recorded limit clamped to [MIXED_FLOOR, MIXED_CAP]."""
+    try:
+        raw = json.loads((pathlib.Path(common) / SIZE_FILE).read_text(encoding="utf-8"))
+        limit = int(raw.get("limit", MIXED_CAP))
+    except (OSError, ValueError, TypeError, AttributeError):
+        return MIXED_CAP
+    return max(MIXED_FLOOR, min(MIXED_CAP, limit))
+
+
+def next_limit(limit: int, clean: bool) -> int:
+    """The limit after one batch: +MIXED_STEP after a clean batch, halved after one that went red after its picks, clamped to [MIXED_FLOOR, MIXED_CAP]."""
+    grown = limit + MIXED_STEP if clean else limit // 2
+    return max(MIXED_FLOOR, min(MIXED_CAP, grown))
+
+
+def record_batch(common, clean: bool) -> int:
+    """Move the stored limit by one batch outcome (`next_limit`) and return the new limit; a write that fails is named on stderr, leaves the old record and returns the computed limit."""
+    limit = next_limit(batch_limit(common), clean)
+    try:
+        (pathlib.Path(common) / SIZE_FILE).write_text(
+            json.dumps({"limit": limit}) + "\n", encoding="utf-8"
+        )
+    except OSError as exc:
+        print("land_groups: batch size not recorded: %s" % exc, file=sys.stderr)
+    return limit
 
 
 def area_keys(paths) -> frozenset:
@@ -35,7 +73,7 @@ class _Sets:
             self.parent[rb] = ra
 
 
-def groups(ids, paths_of, links, cap=GROUP_CAP):
+def groups(ids, paths_of, links, cap=GROUP_CAP, by_area=True):
     """`ids` split into lists of at most `cap` leases (more only for one linked set that alone exceeds it), each lease keeping its place in `ids`: leases sharing an area (`area_keys`) are one component, and a component larger than `cap` is chunked. A `Depends-On-Lease` pair and the members of one `Land-Group` (`links`: `{id: land_delta.Link}`) are never split, even across areas. A lease with no known paths is its own area-less component, chunked together with the rest of them. The groups come in the order of their first lease in `ids`."""
     ids = list(dict.fromkeys(ids))
     place = {i: n for n, i in enumerate(ids)}
@@ -67,7 +105,9 @@ def groups(ids, paths_of, links, cap=GROUP_CAP):
         area_sets.union(unknown[0], lease_id)
     components: dict[str, list[str]] = {}
     for lease_id in ids:
-        components.setdefault(area_sets.find(lease_id), []).append(lease_id)
+        # Mixed batches (QS5) pack every lease into one pool: only links keep leases together.
+        key = area_sets.find(lease_id) if by_area else ""
+        components.setdefault(key, []).append(lease_id)
     out = []
     for members in components.values():
         atoms: dict[str, list[str]] = {}

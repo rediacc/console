@@ -726,6 +726,17 @@ def queued_ids(common):
     }
 
 
+def size_outcome(rc, path):
+    """What one batch says about the mixed-batch size (PLAN-land-queue-speed-2.md QS5): None when its log shows no pick (a batch held or refused before picking says nothing about size), True when it picked and exited 0, False when it picked and still exited non-zero (a red after the picks). An unreadable log is None."""
+    try:
+        text = pathlib.Path(path).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    if not re.search(r"^step pick ", text, re.MULTILINE):
+        return None
+    return rc == 0
+
+
 def _record_outcome(common, n, ids, rc, path):
     """Append a `landed` or `deferred` event per lease of the batch, read from its log; called holding the queue lock. Returns the batch's `{id: reason}` deferrals."""
     try:
@@ -2181,12 +2192,13 @@ def lease_group_inputs(common, ids):
     return paths_of, links
 
 
-def _area_split(common, ids):
-    """`ids` as the area groups of `land_groups.groups`, or None when no lease of `ids` has readable paths: the queue then batches by the plain cap, as before areas."""
+def _area_split(common, ids, cap=None):
+    """`ids` packed into batches of at most `cap` leases (default the adaptive `land_groups.batch_limit`), areas mixed and linked leases kept together (`land_groups.groups(by_area=False)`, PLAN-land-queue-speed-2.md QS5), or None when no lease of `ids` has readable paths: the queue then batches by the plain cap."""
     paths_of, links = lease_group_inputs(common, ids)
     if not paths_of:
         return None
-    return land_groups.groups(ids, paths_of, links)
+    limit = land_groups.batch_limit(common) if cap is None else cap
+    return land_groups.groups(ids, paths_of, links, cap=limit, by_area=False)
 
 
 def _split_head(common, entry, cap=None):
@@ -2251,13 +2263,10 @@ def _linked(batch_ids, ids, links):
     )
 
 
-def _areas_of(paths_of):
-    return set().union(*(land_groups.area_keys(p) for p in paths_of.values()))
-
-
 def _merge_pending(common, entry, cap=None):
     """The other pending entries that join `entry`'s batch (same session, checkout and forwarded env names, and an area in common with it or a `Depends-On-Lease` or `Land-Group` link to it; when the batch's leases have no readable paths, only an entry with none either, or a linked one), marked running, in start order (`_start_order`), while the batch stays within `GROUP_CAP` lease ids (a linked entry, and a batch with no readable paths, within `cap`, default `BATCH_LEASE_CAP`): the first joining entry that would carry it past the cap ends the merge, and it and every entry after it wait for the next batch."""
     cap = BATCH_LEASE_CAP if cap is None else cap
+    mixed_limit = land_groups.batch_limit(common)
     key = (entry["me"], entry["root"], tuple(entry.get("env") or ()))
     # The `git log` of every same-key pending entry runs here, before the lock, so the queue is not held for it (review 06eb8ba0.2); an entry that enqueues meanwhile is read under the lock.
     inputs = {
@@ -2275,25 +2284,17 @@ def _merge_pending(common, entry, cap=None):
             if entry["n"] in inputs
             else lease_group_inputs(common, sorted(batch_ids))
         )
-        areas = _areas_of(paths_of)
         joined = []
         for e in _start_order(fold(common).values(), open_areas(common)):
             if (e["me"], e["root"], tuple(e.get("env") or ())) != key:
                 continue
-            limit = cap
             e_paths, e_links = inputs.get(e["n"]) or lease_group_inputs(common, e["ids"])
             tied = _linked(batch_ids, e["ids"], {**links, **e_links})
-            e_areas = _areas_of(e_paths)
-            if areas:
-                if not (e_areas & areas) and not tied:
-                    continue
-                limit = cap if tied else min(cap, land_groups.GROUP_CAP)
-            elif e_areas and not tied:
-                # A batch whose leases git cannot read has no area; an entry with readable paths would share its batch, and its red, with no area in common (review 750ae527.2).
-                continue
+            # Mixed batches (PLAN-land-queue-speed-2.md QS5): any pending entry of the same key joins, whatever its area, up to the adaptive limit; a linked entry may take the batch to the full cap.
+            # Leases git cannot read carry no paths to judge a mix by; they keep the plain cap, as `_split_head` does for them.
+            limit = cap if tied or not (paths_of or e_paths) else min(cap, mixed_limit)
             paths_of.update(e_paths)
             links.update(e_links)
-            areas |= e_areas
             grown = batch_ids | set(e["ids"])
             if len(grown) > limit:
                 break
@@ -3694,6 +3695,9 @@ def drain(
             last = thens[-1] if thens else None
             with _flock(common / QUEUE_LOCK):
                 deferred = _record_outcome(common, n, batch_entry["ids"], rc, path)
+                outcome = size_outcome(rc, path)
+                if outcome is not None:
+                    land_groups.record_batch(common, outcome)
                 owed = settle_deferrals(
                     common,
                     [i for i in batch_entry["ids"] if i not in deferred],

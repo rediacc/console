@@ -1,4 +1,4 @@
-"""Land-queue batches grouped by area: a combination red in one package cannot hold the leases of another."""
+"""Land-queue batches: since PLAN-land-queue-speed-2.md QS5 (ASKED:2026-12-19T17:56Z) a batch mixes areas up to an adaptive limit, links keep leases together, and `land_groups.groups(by_area=True)` keeps the per-area packing for its other callers."""
 
 from __future__ import annotations
 
@@ -75,23 +75,45 @@ def test_groups_never_split_a_dependency_pair_or_a_land_group():
     assert next(g for g in got if "a2" in g) == ["a2", "d1"]
 
 
-def test_one_entry_of_two_areas_gives_two_batches(queue_dir, monkeypatch):
+def test_one_entry_of_two_areas_is_one_mixed_batch(queue_dir, monkeypatch):
     table = {"a1": ACCOUNT, "c1": CLI, "a2": ACCOUNT, "c2": CLI, "a3": ACCOUNT}
     _inputs(monkeypatch, table)
     _enqueue(queue_dir, list(table))
     runs = base.FakeRuns()
     assert lq.drain(queue_dir, runs.batch, runs.then) == 0
-    assert runs.calls == [["a1", "a2", "a3"], ["c1", "c2"]]
+    assert runs.calls == [["a1", "c1", "a2", "c2", "a3"]]
 
 
-def test_separate_entries_join_only_when_they_share_an_area(queue_dir, monkeypatch):
+def test_a_mixed_batch_stops_at_the_adaptive_limit(queue_dir, monkeypatch):
+    """QS5: the stored limit, not the area, bounds a batch; the rest queue as the next entry in order."""
+    (queue_dir / land_groups.SIZE_FILE).write_text('{"limit": 2}\n')
+    table = {"a1": ACCOUNT, "c1": CLI, "a2": ACCOUNT, "c2": CLI, "a3": ACCOUNT}
+    _inputs(monkeypatch, table)
+    _enqueue(queue_dir, list(table))
+    runs = base.FakeRuns()
+    lq.drain(queue_dir, runs.batch, runs.then)
+    assert runs.calls == [["a1", "c1"], ["a2", "c2"], ["a3"]]
+
+
+def test_separate_entries_of_any_area_join(queue_dir, monkeypatch):
     table = {"a1": ACCOUNT, "c1": CLI, "a2": ACCOUNT}
     _inputs(monkeypatch, table)
     for lease_id in table:
         _enqueue(queue_dir, [lease_id])
     runs = base.FakeRuns()
     lq.drain(queue_dir, runs.batch, runs.then)
-    assert runs.calls == [["a1", "a2"], ["c1"]]
+    assert runs.calls == [["a1", "c1", "a2"]]
+
+
+def test_control_separate_entries_still_stop_at_the_limit(queue_dir, monkeypatch):
+    (queue_dir / land_groups.SIZE_FILE).write_text('{"limit": 2}\n')
+    table = {"a1": ACCOUNT, "c1": CLI, "a2": ACCOUNT}
+    _inputs(monkeypatch, table)
+    for lease_id in table:
+        _enqueue(queue_dir, [lease_id])
+    runs = base.FakeRuns()
+    lq.drain(queue_dir, runs.batch, runs.then)
+    assert runs.calls == [["a1", "c1"], ["a2"]]
 
 
 def test_a_dependency_pair_across_areas_stays_in_one_batch(queue_dir, monkeypatch):
@@ -114,7 +136,7 @@ def test_a_repair_still_leads(queue_dir, monkeypatch):
     _enqueue(queue_dir, ["r-1"], trailers=reader)
     runs = base.FakeRuns()
     lq.drain(queue_dir, runs.batch, runs.then)
-    assert runs.calls == [["r-1", "c1"], ["a1", "a2"]]
+    assert runs.calls == [["r-1", "a1", "a2", "c1"]], "the repair still leads its batch"
 
 
 def test_leases_with_no_readable_paths_keep_the_plain_cap(queue_dir, monkeypatch):
@@ -126,14 +148,14 @@ def test_leases_with_no_readable_paths_keep_the_plain_cap(queue_dir, monkeypatch
     assert runs.calls == [ids[:12], ids[12:]]
 
 
-def test_an_area_less_batch_takes_no_entry_with_readable_paths(queue_dir, monkeypatch):
-    """Review 750ae527.2: a batch whose leases git cannot read joins only entries with no readable paths either, so a readable entry never shares its batch, and its red, with no area in common."""
+def test_an_area_less_batch_takes_an_entry_with_readable_paths(queue_dir, monkeypatch):
+    """Since QS5 areas no longer split batches, so the 750ae527.2 rule (an area-less batch took no readable entry) is retired with it. Was: review 750ae527.2: a batch whose leases git cannot read joins only entries with no readable paths either, so a readable entry never shares its batch, and its red, with no area in common."""
     _inputs(monkeypatch, {"c1": CLI})
     for lease_id in ("x1", "c1", "x2"):
         _enqueue(queue_dir, [lease_id])
     runs = base.FakeRuns()
     lq.drain(queue_dir, runs.batch, runs.then)
-    assert runs.calls == [["x1", "x2"], ["c1"]]
+    assert runs.calls == [["x1", "c1", "x2"]]
 
 
 def test_an_area_less_batch_takes_a_linked_entry_with_readable_paths(queue_dir, monkeypatch):
@@ -143,7 +165,7 @@ def test_an_area_less_batch_takes_a_linked_entry_with_readable_paths(queue_dir, 
         _enqueue(queue_dir, [lease_id])
     runs = base.FakeRuns()
     lq.drain(queue_dir, runs.batch, runs.then)
-    assert runs.calls == [["x1", "c1"], ["x2"]]
+    assert runs.calls == [["x1", "c1", "x2"]]
 
 
 def test_the_merge_reads_the_pending_entries_before_it_takes_the_queue_lock(queue_dir, monkeypatch):
@@ -244,10 +266,11 @@ def test_the_real_reader_takes_paths_and_link_trailers_from_the_lease(queue_dir,
     )
 
 
-def test_control_the_real_reader_splits_two_areas_with_no_link(queue_dir, tmp_path):
+def test_control_the_real_reader_mixes_two_areas_with_no_link(queue_dir, tmp_path):
     _lease(queue_dir, tmp_path, "a-1", CLI[0], "feat: x\n")
     _lease(queue_dir, tmp_path, "b-1", ACCOUNT[0], "feat: y\n")
-    assert lq._area_split(queue_dir, ["a-1", "b-1"]) == [["a-1"], ["b-1"]]
+    assert lq._area_split(queue_dir, ["a-1", "b-1"]) == [["a-1", "b-1"]]
+    assert lq._area_split(queue_dir, ["a-1", "b-1"], cap=1) == [["a-1"], ["b-1"]]
 
 
 def test_a_lease_whose_log_git_cannot_read_counts_as_unreadable(queue_dir, tmp_path, monkeypatch):
@@ -263,3 +286,31 @@ def test_a_lease_whose_log_git_cannot_read_counts_as_unreadable(queue_dir, tmp_p
     paths_of, links = lq.lease_group_inputs(queue_dir, ["a-1"])
     assert paths_of == {}, "a lease with paths but no readable trailers is area-less, not half-read"
     assert links == {}
+
+
+def test_the_limit_grows_after_a_clean_batch_and_halves_after_a_red_one(tmp_path):
+    """QS5: +2 after a clean batch, halved after a red one, clamped to [MIXED_FLOOR, MIXED_CAP]."""
+    assert land_groups.batch_limit(tmp_path) == land_groups.MIXED_CAP
+    assert land_groups.record_batch(tmp_path, False) == 4
+    assert land_groups.record_batch(tmp_path, False) == 2
+    assert land_groups.record_batch(tmp_path, False) == land_groups.MIXED_FLOOR
+    assert land_groups.record_batch(tmp_path, True) == 4
+    assert land_groups.batch_limit(tmp_path) == 4
+    for _ in range(5):
+        land_groups.record_batch(tmp_path, True)
+    assert land_groups.batch_limit(tmp_path) == land_groups.MIXED_CAP
+
+
+def test_control_an_unreadable_limit_reads_as_the_cap(tmp_path):
+    (tmp_path / land_groups.SIZE_FILE).write_text("not json")
+    assert land_groups.batch_limit(tmp_path) == land_groups.MIXED_CAP
+
+
+def test_only_a_batch_that_picked_moves_the_limit(tmp_path):
+    log = tmp_path / "1.log"
+    log.write_text("step phase base rc=0 1s\nbatch rc=1\n")
+    assert lq.size_outcome(1, log) is None, "no pick: the batch says nothing about size"
+    log.write_text("step pick abc rc=0 1s\nbatch rc=1\n")
+    assert lq.size_outcome(1, log) is False
+    assert lq.size_outcome(0, log) is True
+    assert lq.size_outcome(0, tmp_path / "missing.log") is None
