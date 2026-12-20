@@ -647,6 +647,12 @@ def main():
         print("*** FAIL *** the planted DEFECT turned no row", file=sys.stderr)
         fails += 1
     print("FAILURES: %d" % fails)
+    # The refusal names an edited wrapper as a cause and says where the trusted run happens (review 4e6813fe.1/.2).
+    note = importlib.import_module("rediacc_hooks.guards.block_uncapped_heavy_run").UNTRUSTED_NOTE
+    for needle in ("edited or untracked", "main checkout's directory", "--heavy <main checkout>"):
+        if needle not in note:
+            print("*** FAIL *** UNTRUSTED_NOTE lost %r" % needle, file=sys.stderr)
+            fails += 1
     return 1 if fails else 0
 
 

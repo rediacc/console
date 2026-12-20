@@ -58,8 +58,9 @@ UNTRUSTED_NOTE = (
     "environment gives a literal value), so it caps nothing here. Spell the root literally, as above,\n"
     "or as `$CLAUDE_PROJECT_DIR` when that is the tree root.\n"
     "An edited or untracked `.ci/rediacc_ci/dev/lease_weight.py` is not trusted either (`git status`\n"
-    "shows it modified): commit the change first, or run another tree's unchanged wrapper with\n"
-    "absolute paths, the main checkout's `lease_weight.py --heavy <main checkout root> ...`.\n"
+    "shows it modified): commit the change first, or run from the main checkout's directory, where\n"
+    "its own unchanged wrapper is this tree's wrapper, with absolute paths to the edited tree:\n"
+    "`cd <main checkout> && python3 .ci/rediacc_ci/dev/lease_weight.py --heavy <main checkout> ...`.\n"
 )
 
 
