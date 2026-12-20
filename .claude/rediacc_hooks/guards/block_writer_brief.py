@@ -229,13 +229,21 @@ def _lease_tree_present(record):
         return False
 
 
+def _held_for_this_brief(hold, brief):
+    """True when `hold` waits on a worklist item that `brief` names as `#<id>` and is not a never-land hold."""
+    item = str((hold or {}).get("item") or "").strip().lstrip("#")
+    if not item or _never_land(hold) or not re.fullmatch(r"[0-9a-f]{6,16}", item):
+        return False
+    return re.search(r"(?<![0-9A-Za-z])#%s(?![0-9a-f])" % re.escape(item), brief or "") is not None
+
+
 def _never_land(hold):
     reason = str((hold or {}).get("reason") or "")
     return bool((hold or {}).get("never")) or reason.strip().lower().startswith(NEVER_LAND_PREFIX)
 
 
-def exception_problems(root, core, supersedes, works_in):
-    """The refusal lines for exception lines that do not verify."""
+def exception_problems(root, core, supersedes, works_in, brief=""):
+    """The refusal lines for exception lines that do not verify. `brief` is the prompt, read only for the item a hold names."""
     out: list[Any] = []
     if not supersedes and not works_in:
         return out
@@ -264,8 +272,10 @@ def exception_problems(root, core, supersedes, works_in):
             out.append(
                 "`Works-In-Lease: %s` names a lease whose tree is gone; cut a new lease" % works_in
             )
-        elif _hold(store, works_in) is not None:
-            # A held lease is paused on purpose; the overlap check exempts the named lease, so the hold has to be checked here (review 35a72d00.1).
+        elif _hold(store, works_in) is not None and not _held_for_this_brief(
+            _hold(store, works_in), brief
+        ):
+            # A held lease is paused on purpose; the overlap check exempts the named lease, so the hold has to be checked here (review 35a72d00.1). A hold placed until a worklist item closes, whose item the brief names as `#<id>`, is the lead keeping the lease out of the land queue while that item's writer works in it, so it admits the brief; a never-land hold never does (2026-12-20, the Stripe migration split in lease d778be9d-1770).
             out.append(
                 "`Works-In-Lease: %s` names a held lease (%r); release the hold before a writer works inside it"
                 % (works_in, str((_hold(store, works_in) or {}).get("reason") or ""))
@@ -510,7 +520,7 @@ def run(event):
             missing.append("pr-task")
         if not box:
             missing.append("box")
-    blocked.extend(exception_problems(root, C, supersedes, works_in))
+    blocked.extend(exception_problems(root, C, supersedes, works_in, prompt))
     if works_in and tool_input.get("isolation") == ISOLATION_WORKTREE:
         blocked.append(ISOLATED_WORKS_IN % (works_in, works_in))
 

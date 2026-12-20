@@ -35,3 +35,56 @@ def test_works_in_a_held_lease_is_refused_and_an_unheld_one_admitted(tmp_path):
     # CONTROL: the same lease without a hold verifies.
     (store / (LEASE + ".hold")).unlink()
     assert G.exception_problems(str(tmp_path), core, None, LEASE) == []
+
+
+def _hold_item(store, item, reason="split the migration", never=False):
+    (store / (LEASE + ".hold")).write_text(
+        json.dumps(
+            {
+                "reason": reason,
+                "item": item,
+                "until": "item:" + item,
+                "state": "held",
+                "never": never,
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
+def test_a_hold_until_the_briefs_own_item_admits_it(tmp_path):
+    """2026-12-20: the lead held lease d778be9d-1770 until item #f00e3569 closed, to keep it out of the land queue while that item's writer split its migration inside it, and the brief naming #f00e3569 was refused. A hold that waits on the item the brief names admits the brief."""
+    core, store = _core(tmp_path)
+    tree = tmp_path / "tree"
+    tree.mkdir()
+    _lease(store, tree)
+    _hold_item(store, "f00e3569")
+    assert (
+        G.exception_problems(str(tmp_path), core, None, LEASE, "Works-In-Lease: x\nfixes #f00e3569")
+        == []
+    )
+    # CONTROL: a brief naming another item, or none, is still refused.
+    assert (
+        "held lease" in G.exception_problems(str(tmp_path), core, None, LEASE, "fixes #f00e3560")[0]
+    )
+    assert "held lease" in G.exception_problems(str(tmp_path), core, None, LEASE, "")[0]
+    # CONTROL: an id that only starts with the item's id is not the item.
+    assert (
+        "held lease"
+        in G.exception_problems(str(tmp_path), core, None, LEASE, "fixes #f00e3569ab")[0]
+    )
+
+
+def test_a_never_land_hold_refuses_even_when_the_brief_names_its_item(tmp_path):
+    core, store = _core(tmp_path)
+    tree = tmp_path / "tree"
+    tree.mkdir()
+    _lease(store, tree)
+    _hold_item(store, "f00e3569", never=True)
+    assert (
+        "held lease" in G.exception_problems(str(tmp_path), core, None, LEASE, "fixes #f00e3569")[0]
+    )
+    _hold_item(store, "f00e3569", reason="do not land -- superseded")
+    assert (
+        "held lease" in G.exception_problems(str(tmp_path), core, None, LEASE, "fixes #f00e3569")[0]
+    )
