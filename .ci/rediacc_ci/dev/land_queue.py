@@ -116,6 +116,8 @@ BATCH_STOP_RE = re.compile(
     % re.escape(NO_STOP_LINE)
 )
 BATCH_STOP_CLEAN = "-batch-stop-"
+# LB6 of PLAN-lease-backlog.md: a floor that ran out of time judged nothing (`FLOOR_UNJUDGED`); on 2026-12-20 floors hit their bound at load 100+ and set leases aside with nothing wrong in them. The drainer queues such a lease once more, under this label, and a second time-out leaves it set aside.
+UNJUDGED_CLEAN = "-unjudged-"
 # A pre-pick deferral for staged changes, as `batch_outcome` records the batch's `worktree_land_run.staged_refusal` line: group 1 the checkouts the batch read as staged (comma-separated), group 2 the staged record paths when every staged path was a record.
 STAGED_RE = re.compile(
     r"^the batch exited \d+ before picking it: refused: staged changes in (.+?)(?:%s([^)]*)\).*)?$"
@@ -2763,6 +2765,8 @@ def requeue_labels(event, lease_id):
         out.add(DIRT_CLEAN)
     if "refusal before any pick" in text:
         out.add(PREPICK_CLEAN)
+    if "judged nothing, so it is tried once more" in text:
+        out.add(UNJUDGED_CLEAN)
     return frozenset(out)
 
 
@@ -2778,7 +2782,13 @@ def area_releases(events):
                 out[lease_id] = {}
                 continue
             counts = out.setdefault(lease_id, {})
-            for label in labels - {DIRT_CLEAN, PREPICK_CLEAN, BATCH_STOP_CLEAN, STAGE_CLEAN}:
+            for label in labels - {
+                DIRT_CLEAN,
+                PREPICK_CLEAN,
+                BATCH_STOP_CLEAN,
+                STAGE_CLEAN,
+                UNJUDGED_CLEAN,
+            }:
                 counts[label] = counts.get(label, 0) + 1
     return out
 
@@ -2972,6 +2982,10 @@ def _requeue_released(common, n=None, batch_started_clean=False):
             and _paths_clean(source["root"], dirt_paths(d["why"]))
         ):
             label = DIRT_CLEAN
+        elif str(d["why"]).startswith(FLOOR_UNJUDGED):
+            if UNJUDGED_CLEAN in spent:
+                continue
+            label = UNJUDGED_CLEAN
         elif DEPENDS_ON_RE.search(d["why"]):
             deps = _lease_dependencies(common, lease_id) or set(DEPENDS_ON_RE.findall(d["why"]))
             if not deps or not all(_dependency_landed(common, dep, landed, seen) for dep in deps):
@@ -2990,7 +3004,8 @@ def _requeue_released(common, n=None, batch_started_clean=False):
             {
                 a
                 for _i, a in released
-                if a not in (DIRT_CLEAN, PREPICK_CLEAN, BATCH_STOP_CLEAN, STAGE_CLEAN)
+                if a
+                not in (DIRT_CLEAN, PREPICK_CLEAN, BATCH_STOP_CLEAN, STAGE_CLEAN, UNJUDGED_CLEAN)
                 and not a.startswith(DEP_LANDED_PREFIX)
             }
         )
@@ -3001,6 +3016,7 @@ def _requeue_released(common, n=None, batch_started_clean=False):
         prepick = [i for i, a in released if a in (PREPICK_CLEAN, STAGE_CLEAN)]
         staged = any(a == STAGE_CLEAN for _i, a in released)
         stopped = [i for i, a in released if a == BATCH_STOP_CLEAN]
+        unjudged = [i for i, a in released if a == UNJUDGED_CLEAN]
         n_new = max(fold(common), default=0) + 1
         event = {
             "event": "enqueue",
@@ -3033,6 +3049,11 @@ def _requeue_released(common, n=None, batch_started_clean=False):
                     if stopped
                     else []
                 )
+                + (
+                    ["its floor ran out of time and judged nothing, so it is tried once more"]
+                    if unjudged
+                    else []
+                )
             ),
         }
         if prepick:
@@ -3040,6 +3061,12 @@ def _requeue_released(common, n=None, batch_started_clean=False):
                 common,
                 "pre-pick requeue: entry %d queues %s again (deferred only for a refusal before any pick; the checkout holds no staged change)"
                 % (n_new, " ".join(prepick)),
+            )
+        if unjudged:
+            _drainer_log(
+                common,
+                "unjudged requeue: entry %d queues %s again (the floor ran out of time and judged nothing; one retry each)"
+                % (n_new, " ".join(unjudged)),
             )
         if stopped:
             _drainer_log(
