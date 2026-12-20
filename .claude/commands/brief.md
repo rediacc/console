@@ -1,10 +1,10 @@
 ---
-description: Plain-language status for the operator coming back after a while. Says what shipped (grouped by product feature, from git log on the branch and its submodules), what is waiting and why (finished but not landed, held live runs), what needs the operator's decision (open `[?]` items with their DEFAULT) and what runs right now, on one screen, then a table of the four trees and what each is doing, and a table of the open Promoted boxes by group with what each group waits for. Reads only; changes nothing. Free text after the command is a time window (`since 14:00`, `last 6 hours`) or a topic filter.
+description: Plain-language status for the operator coming back after a while. Says what shipped (grouped by product feature, from git log on the branch and its submodules), what is waiting and why (finished but not landed, held live runs), what needs the operator's decision (open `[?]` items with their DEFAULT) and what runs right now, on one screen, then a table of the four trees and what each is doing, and a table of the open Promoted boxes by group with what each group waits for. Before printing it ticks the boxes whose work has already landed and passes its accept; otherwise it changes nothing. Free text after the command is a time window (`since 14:00`, `last 6 hours`) or a topic filter.
 argument-hint: "[window or topic: 'since yesterday', 'last 6 hours', 'backup'; omit for since the last /brief]"
-allowed-tools: Bash(python3 scripts/dev/brief_facts.py:*)
+allowed-tools: Bash(python3 scripts/dev/brief_facts.py:*), Bash(python3 .claude/hooks/stop/worklist.py:*), Bash(git:*), Bash(npm run:*), Bash(npx:*)
 ---
 
-## Facts, gathered (read-only)
+## Facts, gathered
 
 !`python3 scripts/dev/brief_facts.py`
 
@@ -12,7 +12,15 @@ allowed-tools: Bash(python3 scripts/dev/brief_facts.py:*)
 
 Write one status for an operator who has been away. The gather above used the 24 hours default; the operator's text is never spliced into that shell line, since a quote in it would break out of the quoting. Window: `$ARGUMENTS` if given. When it reads as a time ("since 14:00", "last 6 hours") and holds nothing but letters, digits, spaces, colons and dashes (the gatherer's own window alphabet, so no quote can reach the shell), run the gatherer again through the Bash tool as `python3 scripts/dev/brief_facts.py --since '<that window>'` and use its output instead; it applies the window to the branch and to every submodule checkout, so submodule commits not yet in a gitlink appear. When the text is a topic, or the gatherer refuses it as a window (rc 2: it admits only date words such as `yesterday`, `monday`, `dec 1`, `noon`, numbers and units, so `backup` is refused), keep the 24 hours facts gathered above and use the text as a topic filter: filter every section to matching topics and say how many entries it hid. Read `STATE.md` only for what is running and held.
 
-Output, in this order, nothing else:
+First, tick what only owes a tick (operator ruling 2026-12-20: "Tick them NOW ... it should tick them before printing the output"). The boxes the Box status facts count as "code present, only owing a tick" and "code landed but unticked" are rows of the survey the "Survey:" line names whose group cell reads `PRESENT (PRESENT` or `PRESENT (LANDED-UNTICKED` (not `IN-LEASE`, which waits for its landing). For each one:
+
+1. Read the box in its plan and the landed commit its evidence cell names; confirm the commit is an ancestor of HEAD (`git merge-base --is-ancestor <sha> HEAD`).
+2. Run the box's own `Accept:` commands (heavy ones through `python3 <root>/.ci/rediacc_ci/dev/lease_weight.py --heavy <root> <cmd>`) and read each exit code. A live accept (`live-proof ...`, a drill on a target) is not run here: that box stays for its runner and is named under "Waiting".
+3. Only when every accept passes: `worklist.py --plan-investigate <me> <plan> <sig> present commit:<sha> <second kind>:<token> -- <what was found> --write`, then `worklist.py --plan-tick <me> <plan> <sig> 'landed commit:<sha>; <each accept command> rc=0' --write`. A failing accept leaves the box open; name it with its exit code under "Waiting".
+4. After the last tick: `npm run check:ci-plan-boxes -- --update`, `npm run check:ci-plan-record -- --update`, and one commit by path of the plan files, `.ci/config/plan-boxes.json`, `agent/ledgers/plan-investigation.jsonl`, `agent/INDEX.md` and `agent/plans/QUEUE.md`, with `PR-TASK:` and one `Plan-Box:` trailer per ticked box.
+5. Rerun `python3 scripts/dev/brief_facts.py` and write the brief from that run, so the bars show the ticks.
+
+Then the output, in this order, nothing else:
 
 0. **Progress**: the "Progress bars" fact copied verbatim inside one fenced code block (the bars, legends, change since the last brief, queue and tree bars, and the codeable-now list), so the glyphs line up. Do not recompute or round its numbers. Under the block, one plain sentence naming the slice that moved most and the biggest lever among the codeable and live slices.
 1. **Shipped**: what landed in the window, grouped by product feature (backups, licensing, the website, the CLI, CI speed, and so on), one short line per feature saying what now works or what changed for a user. Skip chores, ledger rows, review records and landing bookkeeping unless they are all there is.
@@ -30,4 +38,4 @@ Rules:
 - Sections 1 to 4 take at most one screen, about 25 lines; drop the least important line before exceeding it. The trees table of section 5, the box status table of section 6 and the worklist health of section 7 come on top of that budget.
 - No questions, except the decisions listed in section 3. End after section 7, with no offer of further help.
 - The gatherer itself writes two things, and nothing else: a dry-run writers-now survey under `/tmp/writers-now/` when the newest one is missing or older than 30 minutes and the 120 s expansion still has room for a compile (it records no round; with no room the stale survey is used and its age said), and one line in `.ci/cache/brief/progress-history.jsonl` that the next brief's "since last brief" column reads.
-- Read-only: the one allowed command is `python3 scripts/dev/brief_facts.py`, already run above, and its `--since` rerun for a time window. Never tick, lease, commit, land or edit anything.
+- Beyond the ticking step above, nothing changes: the commands are `python3 scripts/dev/brief_facts.py` (and its `--since` rerun for a time window) and the ticking step's own. Never lease, land, start a writer, or edit anything else.
