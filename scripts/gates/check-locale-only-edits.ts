@@ -50,9 +50,15 @@
  * it is recorded and its locale, and pins each value by two digests: the value the
  * locale held at the base and the value ruled. A later rewrite of the same key, a base
  * that moved on, another key or another locale does not match, so the ruling covers
- * the transition the operator saw and nothing else. It is never a baseline: nothing
- * grows silently, each entry arrives with the rewrite it covers, and an entry whose
+ * the transition the operator saw and nothing else. It is never a baseline: an entry whose
  * rewrite is already at the base is reported as spent.
+ *
+ * THE RULINGS FILE IS PART OF THE CHANGE IT ADMITS (review d0f97b0d.1), so the working copy
+ * proves nothing by holding an entry. The committed copy at the base is what has been
+ * admitted; an entry it does not hold applies only with `asked: ASKED:<minute>Z`, the
+ * operator answer `worklist.py --locale-ruling` matched in the session transcript before it
+ * wrote the entry. CI has no transcript, so the gate checks the shape and the hook guards
+ * refuse every other writer of the file. A new entry without it is a finding.
  *
  * Usage:
  *   npx tsx scripts/gates/check-locale-only-edits.ts [--base <ref>]
@@ -989,6 +995,8 @@ export function isProtectedAtBase(
 export interface RuledPair {
   was: string;
   now: string;
+  /** `ASKED:<YYYY-MM-DDTHH:MM>Z`, the operator answer the entry was written on; required on an entry the base copy does not hold. */
+  asked?: string;
 }
 
 /** One locale's ruled rewrites, with the id of the ruling each came from. */
@@ -1006,6 +1014,10 @@ export interface Ruling {
 
 const RULINGS_REL = 'scripts/data/locale-only-rulings.json';
 const RULING_DIGEST_HEX = 16;
+/** The one writer of the rulings file, named in every refusal that asks for a new entry. */
+export const RULING_VERB =
+  'python3 .claude/hooks/stop/worklist.py --locale-ruling <me> add <locale> <key> <was-digest> <now-digest> ASKED:<YYYY-MM-DDTHH:MM>Z';
+const ASKED_SHAPE = /^ASKED:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/;
 
 /** The digest a ruling records for a value: the first 16 hex characters of its SHA-256 over the UTF-8 bytes. */
 export function rulingDigest(value: string): string {
@@ -1067,6 +1079,11 @@ export function parseRulings(raw: string): Ruling[] {
       }
       if (pair.was === pair.now)
         throw new Error(`${at} (${id}): "${key}" rules a rewrite that changes nothing`);
+      if (pair.asked !== undefined && !ASKED_SHAPE.test(String(pair.asked))) {
+        throw new Error(
+          `${at} (${id}): "${key}" has an "asked" that is not ASKED:<YYYY-MM-DDTHH:MM>Z`
+        );
+      }
       const slot = `${row.locale}\u0000${key}`;
       if (seen.has(slot)) throw new Error(`${at} (${id}): ${row.locale} "${key}" is ruled twice`);
       seen.add(slot);
@@ -1079,6 +1096,83 @@ export function parseRulings(raw: string): Ruling[] {
       locale: row.locale as string,
       values,
     });
+  }
+  return out;
+}
+
+export interface RulingsLoad {
+  /** The rulings that apply: every entry the base copy holds, and every new entry carrying a well-formed `asked`. */
+  rulings: Ruling[];
+  /** New entries with no `asked`, as `  <loc>  <key>  <ruling id>`; none of them applies. */
+  unasked: string[];
+  /** Entries the base copy holds unchanged. */
+  atBase: number;
+  /** A refusal that stops the gate: the working file is unreadable or malformed, or rules a locale with no translation file. */
+  error: string | null;
+  /** Why the base copy was read as empty, when it was. */
+  baseNote: string | null;
+}
+
+/**
+ * The rulings that apply, judged against the COMMITTED copy at the base (d0f97b0d.1). The working file is part of
+ * the change being gated, so an entry it adds is not evidence of anything by being there: only an entry the base
+ * copy already holds (same locale, key and both digests) is admitted as it stands. An entry the base does not hold
+ * applies only with `asked: ASKED:<minute>Z`, which `worklist.py --locale-ruling` writes after it has matched that
+ * minute to an operator answer in the session transcript; CI has no transcript, so here the shape is the check, and
+ * the guards on the file (`_write_rules` agent_store row) keep every other writer out. A base copy that is absent or
+ * does not parse is read as empty, the strict direction: every entry then needs its `asked`.
+ */
+export function loadRulings(
+  workingRaw: string | null,
+  baseRaw: string | null,
+  locales: string[]
+): RulingsLoad {
+  const out: RulingsLoad = { rulings: [], unasked: [], atBase: 0, error: null, baseNote: null };
+  if (workingRaw === null) {
+    out.error = `cannot read the operator rulings: ${RULINGS_REL} is missing or unreadable`;
+    return out;
+  }
+  let working: Ruling[];
+  try {
+    working = parseRulings(workingRaw);
+  } catch (e) {
+    out.error = `cannot read the operator rulings: ${(e as Error).message}`;
+    return out;
+  }
+  const unknownLocales = working.filter((r) => !locales.includes(r.locale));
+  if (unknownLocales.length > 0) {
+    out.error =
+      `${RULINGS_REL} rules locale(s) that have no translation file: ` +
+      `${unknownLocales.map((r) => `${r.id} (${r.locale})`).join(', ')}`;
+    return out;
+  }
+  const atBase = new Set<string>();
+  if (baseRaw === null) {
+    out.baseNote = `${RULINGS_REL} is absent at the base`;
+  } else {
+    try {
+      for (const r of parseRulings(baseRaw)) {
+        for (const [key, pair] of Object.entries(r.values)) {
+          atBase.add(`${r.locale}\u0000${key}\u0000${pair.was}\u0000${pair.now}`);
+        }
+      }
+    } catch (e) {
+      out.baseNote = `${RULINGS_REL} at the base does not parse (${(e as Error).message})`;
+    }
+  }
+  for (const r of working) {
+    const values: Record<string, RuledPair> = {};
+    for (const [key, pair] of Object.entries(r.values)) {
+      if (atBase.has(`${r.locale}\u0000${key}\u0000${pair.was}\u0000${pair.now}`)) {
+        out.atBase++;
+        values[key] = pair;
+      } else if (pair.asked !== undefined && ASKED_SHAPE.test(pair.asked)) {
+        values[key] = pair;
+      } else {
+        out.unasked.push(`  ${r.locale}  ${key}  ${r.id}`);
+      }
+    }
+    if (Object.keys(values).length > 0) out.rulings.push({ ...r, values });
   }
   return out;
 }
@@ -1485,6 +1579,101 @@ function rulingControls(): ControlCase[] {
       name: 'CONTROL: two rulings with the same id are refused',
       ok: throwsOnParse(JSON.stringify({ rulings: [good, { ...good, locale: 'de' }] })),
     },
+    {
+      name: 'CONTROL: an "asked" that is not ASKED:<YYYY-MM-DDTHH:MM>Z is refused',
+      ok: throwsOnParse(
+        rulingDoc({}, { [RULED_KEY]: { ...pair, asked: 'yes, operator said so' } })
+      ),
+    },
+    ...loadControls(pair),
+  ];
+}
+
+/**
+ * Controls for loadRulings, the step main() takes before any scan (d0f97b0d.1, d0f97b0d.3): the working copy is
+ * judged against the committed copy at the base, and the two refusals that stop the gate are reached here rather
+ * than only in a live run.
+ */
+function loadControls(pair: RuledPair): ControlCase[] {
+  const asked = 'ASKED:2026-12-17T10:00Z';
+  const unread = loadRulings(null, null, ['tr']);
+  const malformed = loadRulings('{ not json', null, ['tr']);
+  const noLocale = loadRulings(rulingDoc(), null, ['de', 'pt']);
+  const fresh = loadRulings(rulingDoc(), null, ['tr']);
+  const scanWith = (load: RulingsLoad) =>
+    scanLocale(
+      'tr',
+      { [RULED_KEY]: RULED_WAS },
+      { [RULED_KEY]: RULED_NOW },
+      RULED_EN,
+      RULED_EN,
+      RULED_VOUCHED,
+      RULED_EN_HASH,
+      rulingsForLocale(load.rulings, 'tr')
+    );
+  const freshScan = scanWith(fresh);
+  const answered = loadRulings(rulingDoc({}, { [RULED_KEY]: { ...pair, asked } }), null, ['tr']);
+  const answeredScan = scanWith(answered);
+  const held = loadRulings(rulingDoc(), rulingDoc(), ['tr']);
+  const heldScan = scanWith(held);
+  const otherAtBase = rulingDoc(
+    {},
+    { [RULED_KEY]: { was: pair.was, now: rulingDigest('6.4 Kurumsal Plan') } }
+  );
+  const moved = loadRulings(rulingDoc(), otherAtBase, ['tr']);
+  const brokenBase = loadRulings(rulingDoc(), '{ not json', ['tr']);
+  return [
+    {
+      name: 'CONTROL: an unreadable rulings file stops the gate (main returns 1 on load.error)',
+      ok: unread.error !== null && unread.rulings.length === 0,
+      detail: String(unread.error),
+    },
+    {
+      name: 'CONTROL: a rulings file that does not parse stops the gate',
+      ok: malformed.error !== null,
+    },
+    {
+      name: 'CONTROL: a ruling for a locale with no translation file stops the gate',
+      ok: noLocale.error?.includes('no translation file') === true,
+      detail: String(noLocale.error),
+    },
+    {
+      name: 'a well-formed file for a locale that exists loads with no error',
+      ok: fresh.error === null && answered.error === null && held.error === null,
+    },
+    {
+      name: 'CONTROL: a new entry with no "asked" is refused and does not apply',
+      ok:
+        fresh.unasked.length === 1 &&
+        fresh.rulings.length === 0 &&
+        freshScan.findings.length === 1 &&
+        freshScan.ruledRewrites.length === 0,
+      detail: `unasked ${fresh.unasked.length}, findings ${freshScan.findings.length}`,
+    },
+    {
+      name: 'a new entry with a well-formed "asked" applies',
+      ok:
+        answered.unasked.length === 0 &&
+        answered.rulings.length === 1 &&
+        answeredScan.findings.length === 0 &&
+        answeredScan.ruledRewrites.length === 1,
+    },
+    {
+      name: 'an entry the base copy holds unchanged applies with no "asked"',
+      ok:
+        held.unasked.length === 0 &&
+        held.atBase === 1 &&
+        heldScan.findings.length === 0 &&
+        heldScan.ruledRewrites.length === 1,
+    },
+    {
+      name: 'CONTROL: an entry whose digests differ from the base copy is new and needs "asked"',
+      ok: moved.unasked.length === 1 && moved.atBase === 0 && moved.rulings.length === 0,
+    },
+    {
+      name: 'CONTROL: a base copy that does not parse is read as empty, so every entry needs "asked"',
+      ok: brokenBase.unasked.length === 1 && brokenBase.baseNote !== null,
+    },
   ];
 }
 
@@ -1778,25 +1967,27 @@ function main(argv: string[]): number {
     .filter((f) => f.endsWith('.json') && !f.startsWith('.') && f !== 'en.json')
     .map((f) => f.replace(/\.json$/, ''));
 
-  // The operator rulings, read from the working tree: a ruling is committed together with the rewrite it covers, so the HEAD copy is the one that applies. It is a decision record, not a witness for its own edit, because each value pins the digest of the base value and of the ruled one.
-  let rulings: Ruling[];
+  // The operator rulings: the WORKING copy is the set under review, and the COMMITTED copy at the base is what has already been admitted. The working file is part of the change being gated, so an entry it adds applies only with an `asked` operator answer, which the one writer (worklist.py --locale-ruling) verifies against the transcript; see loadRulings.
+  let workingRulingsRaw: string | null = null;
   try {
-    rulings = parseRulings(fs.readFileSync(path.join(REPO, RULINGS_REL), 'utf8'));
-  } catch (e) {
+    workingRulingsRaw = fs.readFileSync(path.join(REPO, RULINGS_REL), 'utf8');
+  } catch {
+    workingRulingsRaw = null;
+  }
+  const load = loadRulings(workingRulingsRaw, gitShow(base, RULINGS_REL), locales);
+  if (load.error !== null) {
     process.stderr.write(
-      `check-locale-only-edits: cannot read the operator rulings: ${(e as Error).message}\n` +
+      `check-locale-only-edits: ${load.error}.\n` +
         'Refusing to run: an unreadable rulings file must not pass for an empty one.\n'
     );
     return 1;
   }
-  const unknownLocales = rulings.filter((r) => !locales.includes(r.locale));
-  if (unknownLocales.length > 0) {
-    process.stderr.write(
-      `check-locale-only-edits: ${RULINGS_REL} rules locale(s) that have no translation file: ` +
-        `${unknownLocales.map((r) => `${r.id} (${r.locale})`).join(', ')}.\n`
-    );
-    return 1;
-  }
+  const rulings = load.rulings;
+  process.stdout.write(
+    `check-locale-only-edits: rulings: ${load.atBase} entr(ies) held at ${base}, ` +
+      `${rulings.reduce((n, r) => n + Object.keys(r.values).length, 0) - load.atBase} new with an operator answer, ` +
+      `${load.unasked.length} new without one${load.baseNote ? ` (${load.baseNote}, read as empty)` : ''}.\n`
+  );
 
   const findings: string[] = [];
   const ruledRewrites: string[] = [];
@@ -1932,6 +2123,20 @@ function main(argv: string[]): number {
     );
   }
 
+  if (load.unasked.length > 0) {
+    process.stderr.write(
+      `check-locale-only-edits: ${load.unasked.length} ruling entr(ies) in ${RULINGS_REL} are absent at ${base} ` +
+        'and carry no operator answer ("asked"), so none of them applies:\n\n' +
+        `${load.unasked.join('\n')}\n\n` +
+        'The rulings file is part of the change this gate judges, so an entry that arrives with its own rewrite\n' +
+        'proves nothing by being there. A new entry is written only by the verb, which refuses unless the\n' +
+        'ASKED minute matches an operator answer in the session transcript:\n\n' +
+        `  ${RULING_VERB}\n\n` +
+        'Do not hand-write an "asked" field: the guards refuse a hand edit of the file, and a copied minute\n' +
+        'is the forgery this check exists to stop.\n\n'
+    );
+  }
+
   if (findings.length > 0) {
     process.stderr.write(
       `check-locale-only-edits: ${findings.length} locale value(s) changed while their English did not.\n\n` +
@@ -1943,12 +2148,12 @@ function main(argv: string[]): number {
         'If the rewrite is genuinely wanted (a quality fix to awkward phrasing), make it\n' +
         'in a commit that touches only translations and say so in the message, then\n' +
         're-run with --base pointing past it. Inside a PR the base stays origin/main, so a\n' +
-        `rewrite the operator decided on is recorded as a ruling in ${RULINGS_REL}: the\n` +
-        'decision, where it is recorded, and for each value the digest of what the locale\n' +
-        'held and of what was ruled (rulingDigest in this file).\n'
+        `rewrite the operator decided on is recorded as a ruling in ${RULINGS_REL}, written\n` +
+        `only by the verb after the operator's answer:\n  ${RULING_VERB}\n`
     );
     return 1;
   }
+  if (load.unasked.length > 0) return 1;
 
   process.stdout.write(
     `check-locale-only-edits: OK - ${checkedKeys} changed locale value(s) vs ${base}, ` +
