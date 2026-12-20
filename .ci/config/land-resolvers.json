@@ -5,7 +5,7 @@
     "READ BY .ci/rediacc_ci/dev/land_resolvers.py. Rules are ordered and the first match wins; `repo` is `.` for the console or a submodule path; each rule names `glob` (a tracked-path glob, `**` crossing directories) or `from` (an id in .ci/config/generated-artifacts.json, whose `outputs` are the globs). Byte-equal sides take one copy before any rule is read, and a path no rule matches stops.",
     "RESOLVERS. `generated` takes HEAD's copy and the lander regenerates the artifact (a hand-edited generator is refused at load). `gen-docs-region` keeps HEAD's side of hunks inside `gen-docs` regions and the lander runs gen-docs. `json-3way` merges key by key and stops naming the JSON pointer on two different edits, a delete against a change, a list changed on both sides or unparsable input.",
     "`translation-hashes` merges a hash manifest's `hashes` key by key and recomputes `$meta.keyCount`, taking the pick's `sourceCommit` only when the pick moved it off the base. `union` appends both sides' new lines, only for a declared append-only `.jsonl` ledger. `drizzle-journal` appends the pick's new journal entries and stops when a migration number is already taken.",
-    "`baseline-ceilings` merges a hand-reasoned baseline (reason lines both sides appended are kept, a raised `budgets` ceiling takes the larger, anything else set two ways stops); `measured-head` keeps HEAD's reading of a CI-measured figure both sides re-took; `shard-manifest` keeps HEAD's manifest for the shard placement step after the picks; `ts-insertions` merges a hand-kept source registry whose conflict hunks are insertions on both sides, HEAD's rows first.",
+    "`baseline-ceilings` merges a hand-reasoned baseline (reason lines both sides appended are kept, a raised `budgets` ceiling takes the larger, anything else set two ways stops); `measured-head` keeps HEAD's reading of a CI-measured figure both sides re-took; `shard-manifest` keeps HEAD's manifest for the shard placement step after the picks, or the pick's when the pick re-planned the lane; `ts-insertions` merges a hand-kept source registry whose conflict hunks are insertions on both sides, HEAD's rows first.",
     "`docs-proofs` merges a docs page as text, its front-matter `proofs:` list by proof id and its `<!-- proof: ids -->` binding lines by id, and stops on a prose conflict or on one id with two refs or hashes. `land_resolvers.py check` refuses a glob matching no tracked file, an unknown registry id, a drifted `.gitattributes` block and a union glob matching code."
   ],
   "schema": 1,
@@ -152,7 +152,7 @@
       "repo": ".",
       "glob": ".ci/config/shards/*.json",
       "resolver": "shard-manifest",
-      "why": "Shard manifests are placed by `npm run shard:place -- <lane>`, which puts each missing test on the lightest leg and drops each phantom without moving a placed id: HEAD's manifest is kept and the placement step after the picks places the pick's new tests."
+      "why": "Shard manifests are placed by `npm run shard:place -- <lane>`, which puts each missing test on the lightest leg and drops each phantom without moving a placed id: HEAD's manifest is kept and the placement step after the picks places the pick's new tests. A pick that re-planned the lane (a new leg count, or a placed id moved) keeps its plan instead, with HEAD's placements since the base on HEAD's legs and HEAD's dropped ids dropped; a re-plan on both sides stops."
     }
   ]
 }

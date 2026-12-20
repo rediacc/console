@@ -1051,6 +1051,54 @@ def test_shard_manifest_deleted_on_head_stops():
     assert isinstance(_real(SHARDS, b"x", None, b"y"), lr.Stop)
 
 
+def _shards(of, *legs):
+    return b(
+        {
+            "lane": "quality-pytest",
+            "of": of,
+            "generatedAt": "t%d" % of,
+            "legs": [{"index": i, "ids": list(ids)} for i, ids in enumerate(legs, 1)],
+        }
+    )
+
+
+def test_shard_manifest_a_pick_that_re_plans_the_lane_keeps_its_plan_and_heads_placements():
+    """The eight-leg quality-pytest lease: its re-plan to one more leg met a tip that had placed a new test and dropped a deleted one, and keeping HEAD's manifest discarded the re-plan."""
+    base = _shards(2, ["pytest:a", "pytest:b"], ["pytest:c", "pytest:d"])
+    ours = _shards(2, ["pytest:a", "pytest:b"], ["pytest:c", "pytest:n"])
+    theirs = _shards(3, ["pytest:a"], ["pytest:c"], ["pytest:b", "pytest:d"])
+    result = _real(SHARDS, base, ours, theirs)
+    assert result == lr.Resolved(
+        _shards(3, ["pytest:a"], ["pytest:c", "pytest:n"], ["pytest:b"]), ""
+    )
+
+
+def test_shard_manifest_a_pick_that_moves_a_placed_unit_is_a_re_plan_too():
+    base = _shards(2, ["pytest:a", "pytest:b"], ["pytest:c"])
+    ours = _shards(2, ["pytest:a", "pytest:b"], ["pytest:c", "pytest:n"])
+    theirs = _shards(2, ["pytest:a"], ["pytest:b", "pytest:c"])
+    result = _real(SHARDS, base, ours, theirs)
+    assert result == lr.Resolved(_shards(2, ["pytest:a"], ["pytest:b", "pytest:c", "pytest:n"]), "")
+
+
+def test_shard_manifest_a_re_plan_on_both_sides_stops():
+    base = _shards(2, ["pytest:a", "pytest:b"], ["pytest:c"])
+    ours = _shards(2, ["pytest:a"], ["pytest:b", "pytest:c"])
+    theirs = _shards(3, ["pytest:a"], ["pytest:c"], ["pytest:b"])
+    result = _real(SHARDS, base, ours, theirs)
+    assert isinstance(result, lr.Stop)
+    assert "both re-planned" in result.reason
+
+
+def test_shard_manifest_a_head_placement_on_a_leg_the_re_plan_removed_stops():
+    base = _shards(2, ["pytest:a"], ["pytest:c"])
+    ours = _shards(2, ["pytest:a"], ["pytest:c", "pytest:n"])
+    theirs = _shards(1, ["pytest:a", "pytest:c"])
+    result = _real(SHARDS, base, ours, theirs)
+    assert isinstance(result, lr.Stop)
+    assert "pytest:n on leg 2" in result.reason
+
+
 def test_doc_registry_and_claude_md_regions_already_resolve_through_the_table():
     ours, theirs, base = (_region(x).encode() for x in ("ours", "pick", "old"))
     for path in ("scripts/data/doc-registry.md", "CLAUDE.md"):

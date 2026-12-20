@@ -593,12 +593,72 @@ def measured_head(base, ours, theirs, path):
     return json_3way(base, ours, theirs, path, _head_measurement)
 
 
+def _shard_homes(doc):
+    """`{unit id: leg index}` of a parsed shard manifest in leg order, or None when `doc` is no manifest (no `legs` list of `{index, ids}` rows)."""
+    legs = doc.get("legs") if isinstance(doc, dict) else None
+    if not isinstance(legs, list):
+        return None
+    homes = {}
+    for leg in legs:
+        if not isinstance(leg, dict) or not isinstance(leg.get("index"), int):
+            return None
+        ids = leg.get("ids")
+        if not isinstance(ids, list) or not all(isinstance(unit, str) for unit in ids):
+            return None
+        homes.update((unit, leg["index"]) for unit in ids)
+    return homes
+
+
+def _replanned(base_doc, base_homes, side_doc, side_homes):
+    """True when a side re-planned the lane against the base: a new leg count (`of`), or a unit the base had placed now on another leg. A placement only adds and drops ids, so it is never a re-plan."""
+    if side_doc.get("of") != base_doc.get("of"):
+        return True
+    return any(side_homes.get(unit, leg) != leg for unit, leg in base_homes.items())
+
+
 def shard_manifest(base, ours, theirs, path):
-    """HEAD's shard manifest. The pick's new test files, and the ids of deleted ones, are placed and dropped by the shard placement step that runs after the picks (`npm run shard:place -- <lane>`), which never moves a placed id, so no ids need merging here."""
-    del base, theirs
+    """HEAD's shard manifest, unless the pick re-planned the lane. The pick's new test files, and the ids of deleted ones, are placed and dropped by the shard placement step that runs after the picks (`npm run shard:place -- <lane>`), which never moves a placed id, so a pick that only adds or drops ids needs no merging here.
+
+    A pick that re-planned the lane (a new leg count, or a placed unit moved, which `check-lane-budget.ts --rebalance <lane> --write` does) keeps its plan: HEAD's own placements since the base join the leg HEAD gave them, and the ids HEAD dropped are dropped. Keeping HEAD's manifest there discarded the re-plan while the workflow and `check_pytest.py` halves of the same commit landed (the eight-leg quality-pytest lease agent-aecf26d2d5eedda02, re-planned twice by hand after two refreshes). A re-plan on both sides, or a HEAD placement on a leg the pick's plan lacks, stops."""
     if ours is None:
         return Stop("%s: deleted on HEAD, so there is no manifest to keep" % path)
-    return Resolved(ours)
+    try:
+        docs = [
+            _parse(data, side, path)
+            for side, data in (("base", base), ("HEAD", ours), ("pick", theirs))
+        ]
+    except _ConflictError:
+        return Resolved(ours)
+    if any(doc is MISSING for doc in docs):
+        return Resolved(ours)
+    homes = [_shard_homes(doc) for doc in docs]
+    if any(found is None for found in homes):
+        return Resolved(ours)
+    (b, o, t), (b_homes, o_homes, t_homes) = docs, homes
+    if not _replanned(b, b_homes, t, t_homes):
+        return Resolved(ours)
+    if _replanned(b, b_homes, o, o_homes):
+        return Stop(
+            "%s: HEAD and the pick both re-planned the lane (a new leg count or a placed unit moved); re-run `check-lane-budget.ts --rebalance <lane> --write` over HEAD's manifest"
+            % path
+        )
+    dropped = {unit for unit in b_homes if unit not in o_homes}
+    legs = {leg["index"]: [unit for unit in leg["ids"] if unit not in dropped] for leg in t["legs"]}
+    was_sorted = {index: ids == sorted(ids) for index, ids in legs.items()}
+    for unit, index in o_homes.items():
+        if unit in b_homes or unit in t_homes:
+            continue
+        if index not in legs:
+            return Stop(
+                "%s: HEAD placed %s on leg %d, which the pick's re-plan has no more; place it again with `npm run shard:place -- <lane>`"
+                % (path, unit, index)
+            )
+        legs[index].append(unit)
+    for index, ids in legs.items():
+        if was_sorted[index]:
+            ids.sort()
+    merged = {**t, "legs": [{**leg, "ids": legs[leg["index"]]} for leg in t["legs"]]}
+    return Resolved(_dump_like(merged, ours))
 
 
 def _diff3_hunks(base, ours, theirs):
