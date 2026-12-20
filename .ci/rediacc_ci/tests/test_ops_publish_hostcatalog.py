@@ -105,6 +105,17 @@ def test_apps_tools_and_hosts_are_sorted_and_carry_every_field() -> None:
     assert apps[1]["tools"][1]["hosts"] == [{"host": "pypi.org", "needed": True}]
 
 
+def test_needed_is_a_json_boolean_and_a_named_error_when_it_is_not() -> None:
+    h, a = docs()
+    a["apps"][0]["tools"][0]["hosts"].append({"host": "github.com", "needed": False})
+    hosts = shard(feed(h, a), "apps")["apps"][1]["tools"][1]["hosts"]
+    assert hosts == [{"host": "github.com", "needed": False}, {"host": "pypi.org", "needed": True}]
+    h, a = docs()
+    a["apps"][0]["tools"][0]["hosts"].append({"host": "github.com", "needed": "false"})
+    with pytest.raises(ph.PublishError, match="needed 'false', not a JSON boolean"):
+        ph.build_feed(h, a)
+
+
 def test_a_shard_is_canonical_json_without_compression() -> None:
     for s in feed().shards:
         assert (
@@ -129,6 +140,14 @@ BAD_SOURCES = {
         "hosts",
         lambda d: d["hosts"].append({"host": "x.example.com", "class": "2"}),
     ),
+    "class a float": (
+        "hosts",
+        lambda d: d["hosts"].append({"host": "x.example.com", "class": 2.0}),
+    ),
+    "a host with a trailing newline": (
+        "hosts",
+        lambda d: d["hosts"].append({"host": "x.example.com\n", "class": 2}),
+    ),
     "upper case host": (
         "hosts",
         lambda d: d["hosts"].append({"host": "X.example.com", "class": 2}),
@@ -151,6 +170,20 @@ BAD_SOURCES = {
     "tool host not in the table": (
         "apps",
         lambda d: d["apps"][0]["tools"][0]["hosts"].append({"host": "nowhere.example.com"}),
+    ),
+    "needed the string false": (
+        "apps",
+        lambda d: d["apps"][0]["tools"][0]["hosts"].append(
+            {"host": "github.com", "needed": "false"}
+        ),
+    ),
+    "needed the number one": (
+        "apps",
+        lambda d: d["apps"][0]["tools"][0]["hosts"].append({"host": "github.com", "needed": 1}),
+    ),
+    "needed null": (
+        "apps",
+        lambda d: d["apps"][0]["tools"][0]["hosts"].append({"host": "github.com", "needed": None}),
     ),
     "tool host twice": (
         "apps",

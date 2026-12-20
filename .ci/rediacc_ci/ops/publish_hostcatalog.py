@@ -58,7 +58,7 @@ KIND_APPS = "apps"
 # The destination classes of the rehearsal design (section 5.4): 1 to 9 are table classes, 10 is a host in no table.
 CLASSES = range(1, 10)
 FLAGS = frozenset({"sub", "dual_use", "threat"})
-LABEL = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
+LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
 MAX_HOST = 253
 MAX_SWITCH = 200
 
@@ -81,7 +81,7 @@ def valid_host(name: object) -> bool:
         pass
     else:
         return False
-    return all(LABEL.match(label) for label in name.split("."))
+    return all(LABEL.fullmatch(label) for label in name.split("."))
 
 
 def reduce_hosts(doc: Mapping[str, Any]) -> list[dict[str, Any]]:
@@ -102,7 +102,7 @@ def reduce_hosts(doc: Mapping[str, Any]) -> list[dict[str, Any]]:
         if set(entry) - {"host", "class", "flags"}:
             raise PublishError("host %s has a field the reader does not know" % name)
         cls = entry.get("class")
-        if isinstance(cls, bool) or cls not in CLASSES:
+        if not isinstance(cls, int) or isinstance(cls, bool) or cls not in CLASSES:
             raise PublishError("host %s has class %r, not one of 1 to 9" % (name, cls))
         flags = entry.get("flags") or []
         if len(set(flags)) != len(flags) or not set(flags) <= FLAGS:
@@ -157,7 +157,13 @@ def reduce_apps(doc: Mapping[str, Any], hosts: Sequence[Mapping[str, Any]]) -> l
                     raise PublishError(
                         "%s %s names %s twice or with an unknown field" % (name, tool_name, host)
                     )
-                reached[host] = bool(ref.get("needed"))
+                needed = ref.get("needed", False)
+                if not isinstance(needed, bool):
+                    raise PublishError(
+                        "%s %s names %s with needed %r, not a JSON boolean"
+                        % (name, tool_name, host, needed)
+                    )
+                reached[host] = needed
             tools[tool_name] = {
                 "tool": tool_name,
                 "hosts": [{"host": h, "needed": reached[h]} for h in sorted(reached)],
