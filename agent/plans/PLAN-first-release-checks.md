@@ -132,11 +132,13 @@ One order carries over: multi-org ML5 reaches the three stable targets before du
     Needs: pushed-head
 
   -- Owns: agent/plans/PLAN-executor-durable-object-policy.md. Accept: seven forward-only rows with smoke rc 0, and `npx wrangler containers list` per account names no `ExecutorContainer` application.
-- [ ] DL1 [deadline] All seven targets route `durable` and run without the `Container` class by 2026-12-15, two weeks before the 2026-12-31 freeze.
+- [x] DL1 [deadline] All seven targets route `durable` and run without the `Container` class by 2026-12-15, two weeks before the 2026-12-31 freeze.
   - Checkpoints: S1 verdict by 2026-11-02; L0 to L3 by 2026-11-16; L5 by 2026-11-30; L7 by 2026-12-15.
   - Escalation: a missed checkpoint, a STOP verdict, or a policy still marked public beta on 2026-12-01 writes an ASKED line with two options:
     - (a) proceed on the beta;
     - (b) stay on the frozen class past 2026-12-31, which keeps running per Context item 1, with a re-check date.
+  (corrected ASKED:2026-12-20T11:10Z, operator chose "Stay on the beta, close") Option (a), proceed on the beta, is the recorded choice. The executor left the `Container` class before 2026-12-15: dfd6387c7f (2026-10-31) retired ExecutorContainer and is in every release since v3.0.0; workers/proxy/wrangler.eu.toml:63-65 binds `OrgExecutor` with `scheduling_policy = "durable_object"`; a credentialed read on 2026-12-20T10:46-10:53Z (`wrangler containers info` per app) shows all 14 live executor apps on class OrgExecutor with `scheduling_policy: durable_object` and 0 apps or bindings on the old class, and the old executorcontainer apps were deleted on 2026-11-13 (/home/developer/.cache/d778-wr3/cf-leftovers.md). Cloudflare still labels the policy public beta.
+    (ticked) 2026-12-20T11:10:52Z by d778be9d: operator choice ASKED:2026-12-20T11:10Z "Stay on the beta, close" (option a, proceed on the beta) recorded at agent/plans/PLAN-first-release-checks.md under DL1; live read 2026-12-20T10:46Z: wrangler containers info per app rc=0, 14 of 14 executor apps class OrgExecutor scheduling_policy durable_object, no app or binding on the retired ExecutorContainer class (retired in dfd6387c7f, workers/proxy/wrangler.eu.toml:63)
 
   -- Owns: agent/plans/PLAN-executor-durable-object-policy.md. Accept: on or before 2026-12-15, L7 is ticked, or an ASKED line dated before 2026-12-31 records the operator's choice.
 

@@ -425,8 +425,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 40 of 208.
-- Boxes done: 2763 of 3496 (79%).
-- Boxes open: 733.
+- Boxes done: 2764 of 3496 (79%).
+- Boxes open: 732.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -579,7 +579,7 @@ Promoted, from the plan files:
 | 147 | PLAN-cncf-conformance.md | 2/5 | 3 open |
 | 148 | PLAN-family-loop-migrate.md | 9/10 | 1 open |
 | 149 | PLAN-zot-manifest-list-commit.md | 5/9 | 4 open |
-| 150 | PLAN-first-release-checks.md | 7/30 | 23 open |
+| 150 | PLAN-first-release-checks.md | 8/30 | 22 open |
 | 151 | PLAN-funnel-metrics.md | 8/9 | 1 open |
 | 152 | PLAN-ai-ask-form.md | 9/9 | done |
 | 153 | PLAN-config-modes.md | 26/34 | 8 open |
