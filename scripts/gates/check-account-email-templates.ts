@@ -602,6 +602,64 @@ function keyControlFailures(): string[] {
   return out;
 }
 
+/**
+ * THE PAGE SHELL IS THE LAYOUT'S ALONE (PLAN-email-templates D7). `layout.ts` writes the one
+ * `<!DOCTYPE>`, `<html lang dir>`, `<head>` (title, color-scheme, the dark and narrow-screen
+ * styles) and `<body>` every account email ships in. A template that builds its own shell
+ * sends a page without the lang, dir, preheader and footer links, and every check above still
+ * passes, because none of them reads markup. Every `.ts` file in the template directory is
+ * scanned, helpers and the not-yet-localized template included; only the layout is exempt.
+ */
+const LAYOUT_FILE = 'layout.ts';
+const PAGE_SHELL_TAG = /<!doctype\b|<(?:html|head|body)\b/gi;
+
+function pageShellFindings(fileName: string, content: string): string[] {
+  if (fileName === LAYOUT_FILE) return [];
+  const out: string[] = [];
+  for (const [index, line] of content.split('\n').entries()) {
+    for (const match of line.matchAll(PAGE_SHELL_TAG)) {
+      out.push(
+        `${fileName}:${index + 1}: builds "${match[0]}" outside ${LAYOUT_FILE}; render the page through renderCommonLayout (shared.ts) or renderLayout`
+      );
+    }
+  }
+  return out;
+}
+
+/**
+ * Plants for the page-shell check, run on every invocation like the controls above. The live
+ * layout is a plant too: read as if it were any other file, it must be reported, so a matcher
+ * that stopped seeing the real markup fails here instead of passing every template.
+ */
+function pageShellControlFailures(layoutContent: string): string[] {
+  const out: string[] = [];
+  const run = (src: string, fileName = 't.ts') => pageShellFindings(fileName, src);
+  if (run('const page = `<html lang="en"><p>x</p></html>`;').length === 0) {
+    out.push('CONTROL: a template building a raw <html was not reported');
+  }
+  if (run('const page = `<BODY style="margin: 0">` + inner;').length === 0) {
+    out.push('CONTROL: a template building a raw <body (upper case) was not reported');
+  }
+  if (run('const page = `<!DOCTYPE html>`;').length === 0) {
+    out.push('CONTROL: a template building its own doctype was not reported');
+  }
+  const clean = run(
+    'const html = renderCommonLayout(locale, title, `<header><p>x</p></header>`); // html: body'
+  );
+  if (clean.length > 0) {
+    out.push(`CONTROL: a template using the layout was reported: ${clean.join('; ')}`);
+  }
+  if (run('const page = `<html><body></body></html>`;', LAYOUT_FILE).length > 0) {
+    out.push(`CONTROL: ${LAYOUT_FILE} itself was reported; the layout is where the shell lives`);
+  }
+  if (!run(layoutContent).some((f) => f.includes('"<html"'))) {
+    out.push(
+      `CONTROL: the live ${LAYOUT_FILE}, read as another file, was not reported for its <html; the matcher no longer sees the shell it guards`
+    );
+  }
+  return out;
+}
+
 function main(): void {
   console.log('Account Email Template Validation');
   console.log('============================================================\n');
@@ -629,6 +687,22 @@ function main(): void {
   for (const lang of LANGUAGES) {
     const localeTree = readJson(path.join(LOCALES_DIR, lang, 'emails.json'));
     errors.push(...localeFindings(lang, englishTree, localeTree));
+  }
+
+  const layoutPath = path.join(TEMPLATE_DIR, LAYOUT_FILE);
+  if (fs.existsSync(layoutPath)) {
+    errors.push(...pageShellControlFailures(fs.readFileSync(layoutPath, 'utf8')));
+  } else {
+    errors.push(
+      `${LAYOUT_FILE} is not in ${path.relative(ROOT_DIR, TEMPLATE_DIR)}, so no file owns the page shell the check below guards. Restore it, or repoint LAYOUT_FILE.`
+    );
+  }
+  for (const fileName of fs
+    .readdirSync(TEMPLATE_DIR)
+    .filter((f) => f.endsWith('.ts'))
+    .sort()) {
+    const content = fs.readFileSync(path.join(TEMPLATE_DIR, fileName), 'utf8');
+    errors.push(...pageShellFindings(fileName, content));
   }
 
   for (const fileName of TEMPLATE_FILES) {
