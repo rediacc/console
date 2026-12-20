@@ -599,7 +599,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-health-checks-local.md` | approved | 721 | 11 | 70 | 136038 |
 | `agent/plans/PLAN-host-temp-disposal.md` | approved | 142 | 3 | 16 | 39275 |
 | `agent/plans/PLAN-hostinger-to-bench.md` | approved | 117 | 4 | 18 | 25859 |
-| `agent/plans/PLAN-identity-sso.md` | approved | 368 | 16 | 34 | 68516 |
+| `agent/plans/PLAN-identity-sso.md` | approved | 369 | 15 | 35 | 69106 |
 | `agent/plans/PLAN-jobs-backup-real-machine-tests.md` | approved | 55 | 1 | 10 | 12683 |
 | `agent/plans/PLAN-judge-gate-worthiness-and-surface-scope.md` | compacted | 39 | 0 | 0 | 3232 |
 | `agent/plans/PLAN-judge-prompt-trap-conflation.md` | compacted | 54 | 0 | 8 | 3828 |
@@ -624,7 +624,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-npm-ci-parallel-parity.md` | compacted | 40 | 0 | 0 | 3252 |
 | `agent/plans/PLAN-onprem-relicence-inbox.md` | approved | 81 | 1 | 12 | 14170 |
 | `agent/plans/PLAN-openbao-migration.md` | approved | 73 | 10 | 2 | 13546 |
-| `agent/plans/PLAN-org-security-levels.md` | approved | 446 | 20 | 35 | 73399 |
+| `agent/plans/PLAN-org-security-levels.md` | approved | 448 | 18 | 37 | 74535 |
 | `agent/plans/PLAN-page-docs.md` | approved | 131 | 1 | 18 | 21597 |
 | `agent/plans/PLAN-partner-sales-track.md` | proposed | 98 | 0 | 13 | 20126 |
 | `agent/plans/PLAN-plan-verbs.md` | draft | 39 | 0 | 3 | 4544 |

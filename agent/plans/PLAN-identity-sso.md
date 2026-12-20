@@ -191,9 +191,10 @@ Identity rows are deleted on user erasure, keeping only `sha256(issuer|subject)`
   Depends on: F2, F8.
   Needs: none
     (ticked) 2026-12-03T20:06:38Z by d778be9d: commit:3acdbb7aae lands the ORG_SESSION_MISMATCH, SSO_REQUIRED and SESSION_REBIND lines in packages/cli account-client.ts and en/cli.json; accept: cd packages/cli && npx vitest run src/services/account/__tests__/org-session-client-text.test.ts rc=0 (4 passed)
-- [ ] LB0 [live] On bench eu with the branch deployed (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`): a user in two orgs signs in bound to org A; a request naming org B answers 403 `ORG_SESSION_MISMATCH` and locks the unlocked store; `/portal/org/switch` to B re-binds; a device code approved in A cannot be claimed for B; a pre-deploy session is asked to sign in again. Accept: the response bodies, the CLI output and screenshots recorded in the box tick.
+- [x] LB0 [live] On bench eu with the branch deployed (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`): a user in two orgs signs in bound to org A; a request naming org B answers 403 `ORG_SESSION_MISMATCH` and locks the unlocked store; `/portal/org/switch` to B re-binds; a device code approved in A cannot be claimed for B; a pre-deploy session is asked to sign in again. Accept: the response bodies, the CLI output and screenshots recorded in the box tick.
   Depends on: F2, F7, F8, F9, F10, F14.
   Needs: bench-deploy
+    (ticked) 2026-12-20T19:35:42Z by d778be9d: bench eu 2026-12-20: sign-in bound to A, B-naming request 403 ORG_SESSION_MISMATCH, /portal/org/switch re-binds, device code approved in A refused for B (token is for A), unbound refresh row 401 SESSION_REBIND (simulated by D1 UPDATE); store lock leg: store 945178a3 created by bench_store.run_setup rc 0, unlocked in a browser, a request naming org C answered 403 ORG_SESSION_MISMATCH and the chip went locked; screenshots /tmp/writers-now/lv/shots/lb0-store-unlocked.png lb0-store-after-mismatch.png; bodies /tmp/writers-now/lv/lb0-log.json
 
 ### Phase 1: linked identities and social sign-in (2 weeks)
 

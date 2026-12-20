@@ -258,9 +258,10 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
   Depends on: S2.
   Needs: none
     (ticked) 2026-12-06T04:40:35Z by d778be9d: commit:ecd869b940 cd private/account/web && npx vitest run session-policy.test.tsx rc 0
-- [ ] LV3 [live] On bench eu with the branch deployed: an org sets idle 15 minutes and absolute 1 hour; an untouched tab with a polling page is signed out after the idle limit with the idle reason, an active tab is signed out at the absolute limit, and a member of a second org without limits is bound by the stricter one. Accept: the timings, screenshots and `auth.session.expired` rows recorded in the box tick.
+- [x] LV3 [live] On bench eu with the branch deployed: an org sets idle 15 minutes and absolute 1 hour; an untouched tab with a polling page is signed out after the idle limit with the idle reason, an active tab is signed out at the absolute limit, and a member of a second org without limits is bound by the stricter one. Accept: the timings, screenshots and `auth.session.expired` rows recorded in the box tick.
   Depends on: S3.
   Needs: bench-deploy
+    (ticked) 2026-12-20T19:36:09Z by d778be9d: bench eu 2026-12-20 (HEAD a20c658a38): org idle 15 min and absolute 1 h; idle refresh rc 401 SESSION_EXPIRED reason idle at +962 s; a member of a second org with no limits is bound by the stricter one at +1083 s; an active session refused rc 401 reason absolute at +3732 s, with auth.session.expired rows; browser screens of sessions moved past their limit (D1 UPDATE) show the idle and the maximum-length messages on the login page; shots /tmp/writers-now/lv/shots/lv3-idle-after.png lv3-absolute-after.png
 
 ### Phase 4: token, grant and unattended floors (1 week)
 
@@ -394,9 +395,10 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
   Depends on: P1, A2.
   Needs: none
     (ticked) 2026-12-06T04:41:09Z by d778be9d: commit:dcce5803cc cd private/account && npx vitest run org-security-stamp.test.ts rc 0 (4 passed)
-- [ ] LV10 [live] On bench eu with the branch deployed over a D1 copy holding orgs at today's defaults and orgs with tightened knobs: one scheduled run stamps every org, a dump of every registered column matches the pre-deploy dump, and no drift alert fires. Accept: the before and after dump digests, the stamped-level counts and the event count recorded in the box tick.
+- [x] LV10 [live] On bench eu with the branch deployed over a D1 copy holding orgs at today's defaults and orgs with tightened knobs: one scheduled run stamps every org, a dump of every registered column matches the pre-deploy dump, and no drift alert fires. Accept: the before and after dump digests, the stamped-level counts and the event count recorded in the box tick.
   Depends on: Z1.
   Needs: bench-deploy
+    (ticked) 2026-12-20T19:35:39Z by d778be9d: bench eu 2026-12-20: D1 copy of account-bench (clone_d1 rc 0, 218 tables, row parity) in scratch account-bench-lv10-scratch (deleted after); time-travel has no copy verb so pre-state rebuilt by nulling stamps; real OrgSecurityStampService.run stamped 65 orgs (64 standard, 1 hardened), 65 posture_stamped events, second run 0; registered-column digest 5cd3530a147d9111c28247142c91493f504786dcdcf892fa1a367209bde56221 before and after; drift events 15 unchanged, drift mails 0; /tmp/writers-now/1121-1-20261220T1900Z-evidence-bench.md
 - [x] LP-bench [live] Deploy the branch to bench eu (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) once LV1-LV10 hold, and record the account smoke on that tree. Accept: `live_proof record` VERIFIED.
   Accept: live-proof bench account-smoke
     (ticked) 2026-12-09T17:12:05Z by d778be9d: tick-proven: live-proof lp-7bf84924487d bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
