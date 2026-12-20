@@ -8474,8 +8474,8 @@
   {
     "id": "search-2737",
     "content": "21. معاينات طلبات السحب",
-    "body": "ينقل هذا الإعداد إلى معاينة لطلب سحب: يتحول rdc ووكيل خادم Rediacc على كل خادم يلمسه rdc إلى بنيات المعاينة، ويعيدك rdc preview leave إلى الإصدارات المنشورة. شغّل rdc preview use <name> بالاسم الذي حصلت عليه. <a id=\"cli-local-preview-use\"></a>",
-    "excerpt": "ينقل هذا الإعداد إلى معاينة لطلب سحب: يتحول rdc ووكيل خادم Rediacc على كل خادم يلمسه rdc إلى بنيات المعاينة، ويعيدك rdc preview leave إلى الإصدارات ال...",
+    "body": "ينقل هذا الإعداد إلى معاينة لطلب سحب: يتحول rdc ووكيل خادم Rediacc على كل خادم يتصل به rdc إلى بنيات المعاينة، ويعيدك rdc preview leave إلى الإصدارات المنشورة. شغّل rdc preview use <name> بالاسم الذي حصلت عليه. <a id=\"cli-local-preview-use\"></a>",
+    "excerpt": "ينقل هذا الإعداد إلى معاينة لطلب سحب: يتحول rdc ووكيل خادم Rediacc على كل خادم يتصل به rdc إلى بنيات المعاينة، ويعيدك rdc preview leave إلى الإصدارات...",
     "category": "Documentation",
     "page": "/ar/docs/cli-application",
     "fragment": "21-pr-previews",

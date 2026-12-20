@@ -8474,8 +8474,8 @@
   {
     "id": "search-17108",
     "content": "21. PRプレビュー",
-    "body": "この設定をプルリクエストのプレビューに切り替えます。rdc と、rdc が操作する各サーバー上の Rediacc サーバーエージェントがプレビューのビルドに移り、rdc preview leave で公開版に戻ります。渡された名前を指定して rdc preview use <name> を実行してください。 <a id=\"cli-local-preview-use\"></a>",
-    "excerpt": "この設定をプルリクエストのプレビューに切り替えます。rdc と、rdc が操作する各サーバー上の Rediacc サーバーエージェントがプレビューのビルドに移り、rdc preview leave で公開版に戻ります。渡された名前を指定して rdc preview use <name> を実行してく...",
+    "body": "この設定をプルリクエストのプレビューに切り替えます。rdc と、rdc が接続する各サーバー上の Rediacc サーバーエージェントがプレビューのビルドに移り、rdc preview leave で公開版に戻ります。渡された名前を指定して rdc preview use <name> を実行してください。 <a id=\"cli-local-preview-use\"></a>",
+    "excerpt": "この設定をプルリクエストのプレビューに切り替えます。rdc と、rdc が接続する各サーバー上の Rediacc サーバーエージェントがプレビューのビルドに移り、rdc preview leave で公開版に戻ります。渡された名前を指定して rdc preview use <name> を実行してく...",
     "category": "Documentation",
     "page": "/ja/docs/cli-application",
     "fragment": "21-pr-previews",

@@ -8474,8 +8474,8 @@
   {
     "id": "search-15055",
     "content": "21. Anteprime delle PR",
-    "body": "Passa questa configurazione a un'anteprima di una pull request: rdc e l'agente server di Rediacc di ogni server che rdc tocca passano alle build dell'anteprima, e rdc preview leave torna a quelle pubblicate. Esegui rdc preview use <name> con il nome che ti è stato dato. <a id=\"cli-local-preview-use\"></a>",
-    "excerpt": "Passa questa configurazione a un'anteprima di una pull request: rdc e l'agente server di Rediacc di ogni server che rdc tocca passano alle build dell'...",
+    "body": "Passa questa configurazione a un'anteprima di una pull request: rdc e l'agente server di Rediacc di ogni server a cui rdc si connette passano alle build dell'anteprima, e rdc preview leave torna a quelle pubblicate. Esegui rdc preview use <name> con il nome che ti è stato dato. <a id=\"cli-local-preview-use\"></a>",
+    "excerpt": "Passa questa configurazione a un'anteprima di una pull request: rdc e l'agente server di Rediacc di ogni server a cui rdc si connette passano alle bui...",
     "category": "Documentation",
     "page": "/it/docs/cli-application",
     "fragment": "21-pr-previews",

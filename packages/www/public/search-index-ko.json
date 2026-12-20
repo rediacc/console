@@ -8474,8 +8474,8 @@
   {
     "id": "search-19161",
     "content": "21. PR 프리뷰",
-    "body": "이 구성을 풀 리퀘스트의 프리뷰로 전환합니다. rdc와 rdc가 다루는 각 서버의 Rediacc 서버 에이전트가 프리뷰 빌드로 바뀌고, rdc preview leave로 게시된 버전으로 돌아갑니다. 받은 이름으로 rdc preview use <name>을 실행하세요. <a id=\"cli-local-preview-use\"></a>",
-    "excerpt": "이 구성을 풀 리퀘스트의 프리뷰로 전환합니다. rdc와 rdc가 다루는 각 서버의 Rediacc 서버 에이전트가 프리뷰 빌드로 바뀌고, rdc preview leave로 게시된 버전으로 돌아갑니다. 받은 이름으로 rdc preview use <name>을 실행하세요....",
+    "body": "이 구성을 풀 리퀘스트의 프리뷰로 전환합니다. rdc와 rdc가 접속하는 각 서버의 Rediacc 서버 에이전트가 프리뷰 빌드로 바뀌고, rdc preview leave로 게시된 버전으로 돌아갑니다. 받은 이름으로 rdc preview use <name>을 실행하세요. <a id=\"cli-local-preview-use\"></a>",
+    "excerpt": "이 구성을 풀 리퀘스트의 프리뷰로 전환합니다. rdc와 rdc가 접속하는 각 서버의 Rediacc 서버 에이전트가 프리뷰 빌드로 바뀌고, rdc preview leave로 게시된 버전으로 돌아갑니다. 받은 이름으로 rdc preview use <name>을 실행하세요....",
     "category": "Documentation",
     "page": "/ko/docs/cli-application",
     "fragment": "21-pr-previews",

@@ -8474,8 +8474,8 @@
   {
     "id": "search-13002",
     "content": "21. Aperçus de PR",
-    "body": "Basculer cette configuration vers un aperçu d'une pull request : rdc et l'agent serveur Rediacc de chaque serveur que rdc touche passent aux builds de l'aperçu, et rdc preview leave revient aux versions publiées. Lancez rdc preview use <name> avec le nom qui vous a été communiqué. <a id=\"cli-local-preview-use\"></a>",
-    "excerpt": "Basculer cette configuration vers un aperçu d'une pull request : rdc et l'agent serveur Rediacc de chaque serveur que rdc touche passent aux builds de...",
+    "body": "Basculer cette configuration vers un aperçu d'une pull request : rdc et l'agent serveur Rediacc de chaque serveur auquel rdc se connecte passent aux builds de l'aperçu, et rdc preview leave revient aux versions publiées. Lancez rdc preview use <name> avec le nom qui vous a été communiqué. <a id=\"cli-local-preview-use\"></a>",
+    "excerpt": "Basculer cette configuration vers un aperçu d'une pull request : rdc et l'agent serveur Rediacc de chaque serveur auquel rdc se connecte passent aux b...",
     "category": "Documentation",
     "page": "/fr/docs/cli-application",
     "fragment": "21-pr-previews",

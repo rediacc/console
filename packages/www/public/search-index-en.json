@@ -8474,8 +8474,8 @@
   {
     "id": "search-6843",
     "content": "21. PR Previews",
-    "body": "Switch this config to a preview of a pull request: rdc and the Rediacc server agent on each server rdc touches move to the preview's builds, and rdc preview leave returns to the published ones. Run rdc preview use <name> with the name you were given. <a id=\"cli-local-preview-use\"></a>",
-    "excerpt": "Switch this config to a preview of a pull request: rdc and the Rediacc server agent on each server rdc touches move to the preview's builds, and rdc p...",
+    "body": "Switch this config to a preview of a pull request: rdc and the Rediacc server agent on each server it connects to move to the preview's builds, and rdc preview leave returns to the published ones. Run rdc preview use <name> with the name you were given. <a id=\"cli-local-preview-use\"></a>",
+    "excerpt": "Switch this config to a preview of a pull request: rdc and the Rediacc server agent on each server it connects to move to the preview's builds, and rd...",
     "category": "Documentation",
     "page": "/en/docs/cli-application",
     "fragment": "21-pr-previews",

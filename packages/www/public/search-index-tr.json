@@ -8474,8 +8474,8 @@
   {
     "id": "search-25320",
     "content": "21. PR Önizlemeleri",
-    "body": "Bu yapılandırmayı bir çekme isteğinin önizlemesine geçirir: rdc ve rdc'nin dokunduğu her sunucudaki Rediacc sunucu ajanı önizlemenin derlemelerine geçer, rdc preview leave ise yayımlanmış sürümlere döndürür. Size verilen adla rdc preview use <name> komutunu çalıştırın. <a id=\"cli-local-preview-use\"></a>",
-    "excerpt": "Bu yapılandırmayı bir çekme isteğinin önizlemesine geçirir: rdc ve rdc'nin dokunduğu her sunucudaki Rediacc sunucu ajanı önizlemenin derlemelerine geç...",
+    "body": "Bu yapılandırmayı bir çekme isteğinin önizlemesine geçirir: rdc ve rdc'nin bağlandığı her sunucudaki Rediacc sunucu ajanı önizlemenin derlemelerine geçer, rdc preview leave ise yayımlanmış sürümlere döndürür. Size verilen adla rdc preview use <name> komutunu çalıştırın. <a id=\"cli-local-preview-use\"></a>",
+    "excerpt": "Bu yapılandırmayı bir çekme isteğinin önizlemesine geçirir: rdc ve rdc'nin bağlandığı her sunucudaki Rediacc sunucu ajanı önizlemenin derlemelerine ge...",
     "category": "Documentation",
     "page": "/tr/docs/cli-application",
     "fragment": "21-pr-previews",

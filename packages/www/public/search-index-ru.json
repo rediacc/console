@@ -8474,8 +8474,8 @@
   {
     "id": "search-23267",
     "content": "21. Превью PR",
-    "body": "Переключает эту конфигурацию на превью pull request: rdc и серверный агент Rediacc на каждом сервере, которого касается rdc, переходят на сборки превью, а rdc preview leave возвращает опубликованные. Выполните rdc preview use <name> с выданным вам именем. <a id=\"cli-local-preview-use\"></a>",
-    "excerpt": "Переключает эту конфигурацию на превью pull request: rdc и серверный агент Rediacc на каждом сервере, которого касается rdc, переходят на сборки превь...",
+    "body": "Переключает эту конфигурацию на превью pull request: rdc и серверный агент Rediacc на каждом сервере, к которому подключается rdc, переходят на сборки превью, а rdc preview leave возвращает опубликованные. Выполните rdc preview use <name> с выданным вам именем. <a id=\"cli-local-preview-use\"></a>",
+    "excerpt": "Переключает эту конфигурацию на превью pull request: rdc и серверный агент Rediacc на каждом сервере, к которому подключается rdc, переходят на сборки...",
     "category": "Documentation",
     "page": "/ru/docs/cli-application",
     "fragment": "21-pr-previews",

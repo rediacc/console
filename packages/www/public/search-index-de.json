@@ -8474,8 +8474,8 @@
   {
     "id": "search-4790",
     "content": "21. PR-Vorschauen",
-    "body": "Diese Konfiguration auf eine Vorschau eines Pull Requests umstellen: rdc und der Rediacc-Server-Agent auf jedem Server, den rdc anfasst, wechseln zu den Builds der Vorschau, und rdc preview leave führt zu den veröffentlichten zurück. Führen Sie rdc preview use <name> mit dem Namen aus, den Sie erhalten haben. <a id=\"cli-local-preview-use\"></a>",
-    "excerpt": "Diese Konfiguration auf eine Vorschau eines Pull Requests umstellen: rdc und der Rediacc-Server-Agent auf jedem Server, den rdc anfasst, wechseln zu d...",
+    "body": "Diese Konfiguration auf eine Vorschau eines Pull Requests umstellen: rdc und der Rediacc-Server-Agent auf jedem Server, mit dem sich rdc verbindet, wechseln zu den Builds der Vorschau, und rdc preview leave führt zu den veröffentlichten zurück. Führen Sie rdc preview use <name> mit dem Namen aus, den Sie erhalten haben. <a id=\"cli-local-preview-use\"></a>",
+    "excerpt": "Diese Konfiguration auf eine Vorschau eines Pull Requests umstellen: rdc und der Rediacc-Server-Agent auf jedem Server, mit dem sich rdc verbindet, we...",
     "category": "Documentation",
     "page": "/de/docs/cli-application",
     "fragment": "21-pr-previews",

@@ -8474,8 +8474,8 @@
   {
     "id": "search-10949",
     "content": "21. PR-i eelvaated",
-    "body": "Lülita see konfiguratsioon pull requesti eelvaatele: rdc ja Rediacci serveriagent igas serveris, mida rdc puudutab, lähevad üle eelvaate järkudele ning rdc preview leave toob tagasi avaldatud järgud. Käivita rdc preview use <name> sulle antud nimega. <a id=\"cli-local-preview-use\"></a>",
-    "excerpt": "Lülita see konfiguratsioon pull requesti eelvaatele: rdc ja Rediacci serveriagent igas serveris, mida rdc puudutab, lähevad üle eelvaate järkudele nin...",
+    "body": "Lülita see konfiguratsioon pull requesti eelvaatele: rdc ja Rediacci serveriagent igas serveris, millega rdc ühendub, lähevad üle eelvaate järkudele ning rdc preview leave toob tagasi avaldatud järgud. Käivita rdc preview use <name> sulle antud nimega. <a id=\"cli-local-preview-use\"></a>",
+    "excerpt": "Lülita see konfiguratsioon pull requesti eelvaatele: rdc ja Rediacci serveriagent igas serveris, millega rdc ühendub, lähevad üle eelvaate järkudele n...",
     "category": "Documentation",
     "page": "/et/docs/cli-application",
     "fragment": "21-pr-previews",

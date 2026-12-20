@@ -8474,8 +8474,8 @@
   {
     "id": "search-27373",
     "content": "21. PR 预览",
-    "body": "将此配置切换到某个拉取请求的预览：rdc 以及 rdc 所操作的每台服务器上的 Rediacc 服务器代理都会换成预览的构建，rdc preview leave 则切回已发布版本。请用你拿到的名称运行 rdc preview use <name>。 <a id=\"cli-local-preview-use\"></a>",
-    "excerpt": "将此配置切换到某个拉取请求的预览：rdc 以及 rdc 所操作的每台服务器上的 Rediacc 服务器代理都会换成预览的构建，rdc preview leave 则切回已发布版本。请用你拿到的名称运行 rdc preview use <name>。 <a id=\"cli-local-preview-...",
+    "body": "将此配置切换到某个拉取请求的预览：rdc 以及 rdc 所连接的每台服务器上的 Rediacc 服务器代理都会换成预览的构建，rdc preview leave 则切回已发布版本。请用你拿到的名称运行 rdc preview use <name>。 <a id=\"cli-local-preview-use\"></a>",
+    "excerpt": "将此配置切换到某个拉取请求的预览：rdc 以及 rdc 所连接的每台服务器上的 Rediacc 服务器代理都会换成预览的构建，rdc preview leave 则切回已发布版本。请用你拿到的名称运行 rdc preview use <name>。 <a id=\"cli-local-preview-...",
     "category": "Documentation",
     "page": "/zh/docs/cli-application",
     "fragment": "21-pr-previews",

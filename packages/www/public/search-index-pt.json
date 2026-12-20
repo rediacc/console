@@ -8474,8 +8474,8 @@
   {
     "id": "search-21214",
     "content": "21. Pré-visualizações de PR",
-    "body": "Mude esta configuração para uma pré-visualização de um pull request: o rdc e o agente de servidor Rediacc de cada servidor em que o rdc toca passam para as compilações da pré-visualização, e rdc preview leave volta às publicadas. Execute rdc preview use <name> com o nome que lhe foi dado. <a id=\"cli-local-preview-use\"></a>",
-    "excerpt": "Mude esta configuração para uma pré-visualização de um pull request: o rdc e o agente de servidor Rediacc de cada servidor em que o rdc toca passam pa...",
+    "body": "Mude esta configuração para uma pré-visualização de um pull request: o rdc e o agente de servidor Rediacc de cada servidor ao qual o rdc se liga passam para as compilações da pré-visualização, e rdc preview leave volta às publicadas. Execute rdc preview use <name> com o nome que lhe foi dado. <a id=\"cli-local-preview-use\"></a>",
+    "excerpt": "Mude esta configuração para uma pré-visualização de um pull request: o rdc e o agente de servidor Rediacc de cada servidor ao qual o rdc se liga passa...",
     "category": "Documentation",
     "page": "/pt/docs/cli-application",
     "fragment": "21-pr-previews",
