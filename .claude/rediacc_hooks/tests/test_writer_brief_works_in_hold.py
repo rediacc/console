@@ -88,3 +88,28 @@ def test_a_never_land_hold_refuses_even_when_the_brief_names_its_item(tmp_path):
     assert (
         "held lease" in G.exception_problems(str(tmp_path), core, None, LEASE, "fixes #f00e3569")[0]
     )
+
+
+def test_a_hold_waiting_on_more_than_the_item_still_refuses(tmp_path):
+    """Review d4abd0db.2: a hold whose `until` names another clause beside (or instead of) the item is not a hold for this brief's work."""
+    core, store = _core(tmp_path)
+    tree = tmp_path / "tree"
+    tree.mkdir()
+    _lease(store, tree)
+    (store / (LEASE + ".hold")).write_text(
+        json.dumps(
+            {
+                "reason": "wait",
+                "item": "f00e3569",
+                "until": "item:f00e3569,lease:other-1",
+                "state": "held",
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert (
+        "held lease" in G.exception_problems(str(tmp_path), core, None, LEASE, "fixes #f00e3569")[0]
+    )
+    # CONTROL: the same hold waiting on the item alone admits the brief.
+    _hold_item(store, "f00e3569")
+    assert G.exception_problems(str(tmp_path), core, None, LEASE, "fixes #f00e3569") == []

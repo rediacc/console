@@ -230,9 +230,14 @@ def _lease_tree_present(record):
 
 
 def _held_for_this_brief(hold, brief):
-    """True when `hold` waits on a worklist item that `brief` names as `#<id>` and is not a never-land hold."""
+    """True when `hold` waits on exactly one worklist item, which `brief` names as `#<id>`, and is not a never-land hold.
+
+    The hold's `until` must be that item's clause and nothing else (review d4abd0db.2), so a hold that also waits on a lease, a box or the operator still refuses. The item is open whenever such a hold still reads `held`: the land tail releases a hold once its item closes, so no worklist read is needed here (review d4abd0db.1).
+    """
     item = str((hold or {}).get("item") or "").strip().lstrip("#")
     if not item or _never_land(hold) or not re.fullmatch(r"[0-9a-f]{6,16}", item):
+        return False
+    if str((hold or {}).get("until") or "").strip() != "item:" + item:
         return False
     return re.search(r"(?<![0-9A-Za-z])#%s(?![0-9a-f])" % re.escape(item), brief or "") is not None
 

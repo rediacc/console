@@ -61,3 +61,51 @@ def test_retarget_of_an_empty_answer_still_carries_the_lead():
         "hookEventName": "SessionStart",
         "additionalContext": "LEAD",
     }
+
+
+def test_answer_runs_the_post_compact_members_and_answers_as_session_start(monkeypatch):
+    """Review abc7e197.1: the seam main() calls. A SessionStart(compact) call runs the post-compact pattern and its PostCompact answer comes back as SessionStart with the lead first; a PostCompact call runs nothing."""
+    ran = []
+
+    def fake(key, _payload, **_kwargs):
+        ran.append(key)
+        body = {
+            "hookSpecificOutput": {"hookEventName": "PostCompact", "additionalContext": "BRIEFING"}
+        }
+        return 0, json.dumps(body) + "\n", ""
+
+    monkeypatch.setattr(lifecycle, "run_pattern", fake)
+    rc, out, _err = lifecycle.answer(
+        "session-start", json.dumps({"source": "compact", "session_id": "d778be9d-x"}), {}
+    )
+    assert rc == 0
+    assert ran == ["post-compact"]
+    doc = json.loads(out)
+    assert doc["hookSpecificOutput"]["hookEventName"] == "SessionStart"
+    assert doc["hookSpecificOutput"]["additionalContext"].startswith("COMPACTION JUST HAPPENED")
+    assert doc["hookSpecificOutput"]["additionalContext"].endswith("BRIEFING")
+    # CONTROL: a plain session start runs its own pattern and is passed through untouched.
+    ran.clear()
+    _rc, out2, _ = lifecycle.answer("session-start", json.dumps({"source": "startup"}), {})
+    assert ran == ["session-start"]
+    assert json.loads(out2)["hookSpecificOutput"]["hookEventName"] == "PostCompact"
+    ran.clear()
+    assert lifecycle.answer("post-compact", "{}", {}) == (0, "", "")
+    assert ran == []
+
+
+def test_a_compaction_with_no_session_id_still_names_state_md():
+    """Review abc7e197.4."""
+    _key, _event, lead = lifecycle.route_compaction(
+        "session-start", json.dumps({"source": "compact"})
+    )
+    assert "STATE.md" in lead
+
+
+def test_a_non_object_specific_answer_is_kept_as_context():
+    """Review abc7e197.3."""
+    doc = json.loads(
+        lifecycle.retarget_event(json.dumps({"hookSpecificOutput": "text"}), "SessionStart", "LEAD")
+    )
+    assert doc["hookSpecificOutput"]["hookEventName"] == "SessionStart"
+    assert doc["hookSpecificOutput"]["additionalContext"] == "LEAD\n\ntext"

@@ -658,20 +658,25 @@ def route_compaction(key, payload):
 
     THE COMPACTION BRIEFING ANSWERS AS SessionStart. Claude Code fires both PostCompact and SessionStart with `source: compact` after a compaction, but it rejects `hookSpecificOutput` on a PostCompact answer ("Hook JSON output validation failed", seen on the compaction of 2026-12-20T07:50Z), so the STATE.md briefing the post-compact members build never reached the model and the operator had to ask for it by hand.
     The post-compact members therefore run under SessionStart(compact), whose `additionalContext` the harness accepts, and the PostCompact call itself runs nothing, since running the members twice would bump the context epoch twice.
+    On a compaction the session-start members are replaced, not joined (review abc7e197.2): the two worklist and report members decline `source: compact` themselves, onboard.py --arm is a member of both patterns, and only the GitHub status note is skipped, which the first Bash call of the new context prints again.
     """
     event = _payload_of(payload)
     if key == "post-compact":
         return None, None, None
     if key == "session-start" and str(event.get("source") or "").strip().lower() == "compact":
         sid8 = str(event.get("session_id") or "")[:8]
-        lead = None
-        if sid8:
-            lead = (
-                "COMPACTION JUST HAPPENED. Before the first reply, read agent/%s/STATE.md in full with the Read tool "
-                "(the resume point and the next actions are there), then continue from its newest entry. "
-                "The briefing below carries the same file; read the file anyway when the briefing is cut short."
-                % sid8
-            )
+        # With no session id the path cannot be spelled, so the lead names its shape rather than going silent (review abc7e197.4).
+        where = (
+            "agent/%s/STATE.md" % sid8
+            if sid8
+            else "agent/<the first 8 characters of this session id>/STATE.md"
+        )
+        lead = (
+            "COMPACTION JUST HAPPENED. Before the first reply, read %s in full with the Read tool "
+            "(the resume point and the next actions are there), then continue from its newest entry. "
+            "The briefing below carries the same file; read the file anyway when the briefing is cut short."
+            % where
+        )
         return "post-compact", "SessionStart", lead
     return key, None, None
 
@@ -684,7 +689,11 @@ def retarget_event(out, event_name, lead):
         doc = {"hookSpecificOutput": {"additionalContext": out}}
     if not isinstance(doc, dict):
         doc = {}
-    specific = doc.setdefault("hookSpecificOutput", {})
+    specific = doc.get("hookSpecificOutput")
+    if not isinstance(specific, dict):
+        # A member answering a non-object here would raise below and cost the whole briefing (review abc7e197.3); its text is kept as context.
+        specific = {"additionalContext": str(specific)} if specific else {}
+        doc["hookSpecificOutput"] = specific
     specific["hookEventName"] = event_name
     if lead:
         text = specific.get("additionalContext") or ""
@@ -707,16 +716,21 @@ def main(argv):
     # No member may wait on git's lazy fetch from the promisor remote, or on a credential prompt nobody can answer (#1198cd5a); a caller that set either keeps its value. The literal mirrors `hookio.CHILD_ENV_FLOOR`, which this runner does not import because it must start without the guard package, and tests/test_dispatch_ledger.py pins the two equal.
     for key, value in CHILD_ENV_FLOOR.items():
         env.setdefault(key, value)
-    payload = sys.stdin.read()
-    key, out_event, lead = route_compaction(argv[0], payload)
-    if key is None:
-        return 0
-    rc, out, err = run_pattern(key, payload, env=env)
-    if out_event:
-        out = retarget_event(out, out_event, lead)
+    rc, out, err = answer(argv[0], sys.stdin.read(), env)
     sys.stdout.write(out)
     sys.stderr.write(err)
     return rc
+
+
+def answer(key, payload, env):
+    """(rc, stdout, stderr) for one harness call of pattern `key`: the compaction routing, the pattern's members, and the re-addressed answer (review abc7e197.1 tests this seam)."""
+    run_key, out_event, lead = route_compaction(key, payload)
+    if run_key is None:
+        return 0, "", ""
+    rc, out, err = run_pattern(run_key, payload, env=env)
+    if out_event:
+        out = retarget_event(out, out_event, lead)
+    return rc, out, err
 
 
 if __name__ == "__main__":
