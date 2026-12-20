@@ -2,9 +2,9 @@
 
     PYTHONPATH=.ci python3 -m rediacc_ci.dev.land_migrations [--repo <account checkout>] [--records <dir>] [--bench-unapplied <tag>]... <sha>
 
-PLAN-landing-all D3 (box MG1). Two lease writers working in parallel both take the next free migration number, so the second one to land collides with the first (2026-12-03: two writers both numbered 0188 and the lead renumbered one by hand, d47f3485). This module is the lander's step for such a pick: it applies the commit with `cherry-pick -n`, and when HEAD already holds a migration number the commit adds, it renames the migration to the next free number (max + 1), rewrites its journal entry (`tag`, `idx`, `when`), rewrites the old tag, a `migration NNNN` mention of the old number and an old `NNNN_snapshot` name in the lines the commit itself adds to its own paths, renames a `migration-NNNN-<slug>.test.ts` (and an added `drizzle/meta/NNNN_snapshot.json`), checks the journal oracle in process, and commits with the lease commit's message, author and a `(cherry picked from commit <sha>)` line, so the result reads as `cherry-pick -x` would. A free number is left as it is.
+PLAN-landing-all D3 (box MG1). Two lease writers working in parallel both take the next free migration number, so the second one to land collides with the first (2026-12-03: two writers both numbered 0188 and the lead renumbered one by hand, d47f3485). This module is the lander's step for such a pick: it applies the commit with `cherry-pick -n`, and when HEAD already holds a migration number the commit adds, it renames the migration to the next free number (max + 1), rewrites its journal entry (`tag`, `idx`, `when`), rewrites the old tag, a `migration NNNN` mention of the old number and an old `NNNN_snapshot` name in the lines the commit itself adds to its own paths, renames a `migration-NNNN-<slug>.test.ts` (and an added `drizzle/meta/NNNN_snapshot.json`), checks the journal oracle in process, and commits with the lease commit's message (each prose paragraph joined to one line by the prose gate's own reflow, so the main tree's prose hook accepts it; subject and trailers kept), author and a `(cherry picked from commit <sha>)` line, so the result reads as `cherry-pick -x` would. A free number is left as it is.
 
-THE JOURNAL. `drizzle/meta/_journal.json` is rebuilt as HEAD's entries plus the entries the commit adds (those absent from its parent), each with `idx` at its position, HEAD's `when` values untouched and a brought entry's `when` raised above every one before it, so the journal never needs a textual merge; a journal conflict from the pick is resolved that way. A conflict on any other path stops with the pick applied and uncommitted, the journal and the renumbering staged, the paths named, and the exact commit command printed: `cherry-pick -n` leaves no CHERRY_PICK_HEAD, so `git cherry-pick --continue` cannot finish it.
+THE JOURNAL. `drizzle/meta/_journal.json` is rebuilt as HEAD's entries, less those the commit removes (present in its parent's journal, absent from its own), plus the entries the commit adds (those absent from its parent); an added entry that replaces a removed one (same `when`, else same `idx` in the two journals) keeps HEAD's `when` for it, and a number only a removed migration held is free, so a rename in place is never renumbered. Every entry then gets `idx` at its position, HEAD's `when` values stay untouched and a brought entry's `when` raised above every one before it, so the journal never needs a textual merge; a journal conflict from the pick is resolved that way. A conflict on any other path stops with the pick applied and uncommitted, the journal and the renumbering staged, the paths named, and the exact commit command printed: `cherry-pick -n` leaves no CHERRY_PICK_HEAD, so `git cherry-pick --continue` cannot finish it.
 
 THE ORACLE. The same rules as private/account/tests/integration/migration-journal.test.ts, plus one it lacks: every `when` is distinct (a pick below the newest number keeps HEAD's applied `when` values, so number order and `when` order may differ), `idx` equals position, the tags equal the `.sql` files, and no two files share a number prefix. HEAD is checked before anything is touched, the result before the commit.
 
@@ -29,6 +29,7 @@ from typing import TYPE_CHECKING
 
 from rediacc_ci import paths
 from rediacc_ci.dev import git_bounded
+from rediacc_ci.quality import prose_style
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -144,8 +145,12 @@ def _changed(repo, sha: str) -> list[tuple[str, str]]:
     return rows
 
 
-def _plan(head_tags: list[str], added: list[str], renumber: bool) -> list[tuple[str, str]]:
-    used = {_number(t) for t in head_tags}
+def _plan(
+    head_tags: list[str], added: list[str], renumber: bool, removed: Iterable[str] = ()
+) -> list[tuple[str, str]]:
+    """The renames for the tags `added`; a number only the commit's `removed` tags hold is free (1b128a95 renamed 0232_drop_stripe_columns to 0232_stripe_data_cleanup, and 0232 read as taken)."""
+    gone = set(removed)
+    used = {_number(t) for t in head_tags if t not in gone}
     renames = []
     for tag in sorted(added):
         if tag in head_tags:
@@ -218,8 +223,26 @@ def _bench_check(repo, renames, records_dir, bench_unapplied, remote_tags) -> li
     return waived
 
 
+def _unwrap(body: str) -> str:
+    """`body` with each prose paragraph joined to one line (wrapped again only past the prose rules' `max_line_length`), the subject and every trailer line kept as they are.
+
+    A lease commit's body may be hard-wrapped narrow, which the main tree's prose hook refuses as R19 once the landing message carries it (2026-12-20, land of 1b128a95); the reflow is the prose gate's own `reflow_markdown`, so the hook and this step agree on what a paragraph is."""
+    width = prose_style.load_rules_file(paths.repo_root())[0]["max_line_length"]
+    blocks = body.split("\n\n")
+    out = blocks[:1]
+    for block in blocks[1:]:
+        lines = block.split("\n")
+        cut = len(lines)
+        while cut and TRAILER_RE.match(lines[cut - 1]):
+            cut -= 1
+        prose = "\n".join(lines[:cut])
+        kept = [prose_style.reflow_markdown(prose, width)] if prose else []
+        out.append("\n".join(kept + lines[cut:]))
+    return "\n\n".join(out)
+
+
 def _message(repo, sha: str, renames, waived) -> str:
-    body = _git(repo, "log", "-1", "--format=%B", sha).stdout.rstrip("\n")
+    body = _unwrap(_git(repo, "log", "-1", "--format=%B", sha).stdout.rstrip("\n"))
     lines = ["Migration-Renumbered: %s -> %s" % pair for pair in renames]
     lines += ["Bench-Unapplied: %s" % tag for tag in waived]
     lines.append("(cherry picked from commit %s)" % sha)
@@ -242,13 +265,26 @@ def _author_env(repo, sha: str) -> dict:
 def _rebuild_journal(repo, sha: str, renames) -> None:
     rename = dict(renames)
     journal = _journal_at(repo, "HEAD")
-    before = {e.get("tag") for e in _journal_at(repo, "%s^" % sha)["entries"]}
-    entries = list(journal["entries"])
+    parent = _journal_at(repo, "%s^" % sha)["entries"]
+    picked_entries = _journal_at(repo, sha)["entries"]
+    before = {e.get("tag") for e in parent}
+    after = {e.get("tag") for e in picked_entries}
+    # An entry the commit's parent holds and the commit does not is one the commit removed or renamed (1b128a95 changed tag 0232_drop_stripe_columns to 0232_stripe_data_cleanup in place), so it leaves HEAD's journal too.
+    removed = {e.get("tag"): e for e in parent if e.get("tag") not in after}
+    head_removed = {e.get("tag"): e for e in journal["entries"] if e.get("tag") in removed}
+    entries = [e for e in journal["entries"] if e.get("tag") not in removed]
     brought = []
-    for picked in _journal_at(repo, sha)["entries"]:
+    for picked in picked_entries:
         if picked.get("tag") in before or any(e.get("tag") == picked.get("tag") for e in entries):
             continue
-        brought.append(dict(picked, tag=rename.get(picked.get("tag"), picked.get("tag"))))
+        entry = dict(picked, tag=rename.get(picked.get("tag"), picked.get("tag")))
+        replaced = _replaced(picked, removed, head_removed)
+        if replaced is None:
+            brought.append(entry)
+        else:
+            # A replacement keeps the slot HEAD gave the entry it replaces: the same `when`, so drizzle's applied history reads it as the commit meant.
+            entry["when"] = replaced["when"]
+            entries.append(entry)
     # Migration-number order, the order drizzle applies them in: a free number below HEAD's newest lands in its place.
     ordered = sorted([*entries, *brought], key=lambda e: str(e.get("tag")))
     # HEAD's `when` values are applied history (drizzle runs an entry whose `when` is above the newest applied one), so they stay as they are; a brought entry goes above every `when` seen so far.
@@ -261,6 +297,15 @@ def _rebuild_journal(repo, sha: str, renames) -> None:
     journal["entries"] = entries
     (pathlib.Path(repo) / JOURNAL).write_text(json.dumps(journal, indent=2) + "\n")
     _git(repo, "add", "--", JOURNAL)
+
+
+def _replaced(picked: dict, removed: dict, head_removed: dict) -> dict | None:
+    """HEAD's entry that `picked` replaces, taken out of `head_removed`: the removed entry of the parent journal with the same `when`, else the same `idx`; None for a plain addition."""
+    for key in ("when", "idx"):
+        for tag, gone in removed.items():
+            if tag in head_removed and gone.get(key) == picked.get(key):
+                return head_removed.pop(tag)
+    return None
 
 
 def _added_lines(repo, sha: str, path: str) -> set[str]:
@@ -399,7 +444,14 @@ def land_pick(
         for m in [MIGRATION_RE.match(p)]
         if m
     ]
-    renames = _plan(head_tags, added, renumber)
+    removed = [
+        m.group(1) + "_" + m.group(2)
+        for s, p in changed
+        if s == "D"
+        for m in [MIGRATION_RE.match(p)]
+        if m
+    ]
+    renames = _plan(head_tags, added, renumber, removed)
     waived = _bench_check(repo, renames, records_dir, list(bench_unapplied), remote_tags)
 
     done = _git(repo, "cherry-pick", "-n", sha, check=False)

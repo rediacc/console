@@ -11,7 +11,9 @@ import subprocess
 
 import pytest
 
+from rediacc_ci import paths as ci_paths
 from rediacc_ci.dev import land_migrations as lm
+from rediacc_ci.quality import prose_style
 
 JOURNAL = "drizzle/meta/_journal.json"
 BASE_TAGS = (
@@ -471,3 +473,131 @@ def test_the_oracle_flags_a_repeated_when_and_accepts_number_order_with_a_lower_
     assert lm.problems(held, ["0216_a", "0217_b"]) == []
     held[1]["when"] = 5
     assert any("repeats" in f for f in lm.problems(held, ["0216_a", "0217_b"]))
+
+
+def rename_commit(root, branch, old, new, message=None):
+    """A commit on `branch` that moves `drizzle/<old>.sql` to `drizzle-held/`, adds `drizzle/<new>.sql` and changes the journal entry's tag in place (same idx and `when`), as account commit 1b128a95 did; returns its sha. HEAD returns to live."""
+    sh(root, "switch", "-q", branch)
+    (root / "drizzle-held").mkdir(exist_ok=True)
+    sh(root, "mv", "--", "drizzle/%s.sql" % old, "drizzle-held/%s.sql" % old)
+    (root / "drizzle" / ("%s.sql" % new)).write_text("-- %s\n" % new)
+    journal = read_journal(root)
+    for entry in journal["entries"]:
+        if entry["tag"] == old:
+            entry["tag"] = new
+    (root / JOURNAL).write_text(json.dumps(journal, indent=2) + "\n")
+    body = (
+        message
+        or "fix(account): rename %s to %s\n\nPR-TASK: 79b7e92e\nPlan-Box: none -- fixture"
+        % (old, new)
+    )
+    # The move is staged by `git mv`; the old path no longer matches a pathspec, so the rest is added by name and the commit takes the whole index.
+    sh(root, "add", "--", "drizzle/%s.sql" % new, JOURNAL)
+    sh(root, "commit", "-q", "-m", body)
+    sha = sh(root, "rev-parse", "HEAD")
+    sh(root, "switch", "-q", "live")
+    return sha
+
+
+def test_a_commit_renaming_its_newest_migration_drops_the_old_entry_and_keeps_its_slot(
+    repo, tmp_path
+):
+    """1b128a95: the renamed tag stayed in the rebuilt journal beside the new one and the oracle failed with `no file for`."""
+    (tmp_path / "records").mkdir()
+    first = lease_commit(repo, "drop_stripe_columns", number="0192")
+    second = rename_commit(
+        repo, "lease-drop_stripe_columns", "0192_drop_stripe_columns", "0192_stripe_data_cleanup"
+    )
+    lm.land_pick(repo, first, records_dir=tmp_path / "records")
+    slot = {e["tag"]: (e["idx"], e["when"]) for e in read_journal(repo)["entries"]}[
+        "0192_drop_stripe_columns"
+    ]
+    lm.land_pick(repo, second, records_dir=tmp_path / "records")
+    entries = {e["tag"]: (e["idx"], e["when"]) for e in read_journal(repo)["entries"]}
+    assert "0192_drop_stripe_columns" not in entries
+    assert entries["0192_stripe_data_cleanup"] == slot
+    assert (repo / "drizzle-held/0192_drop_stripe_columns.sql").is_file()
+    assert_oracle(repo)
+
+
+def test_a_rename_below_the_newest_number_keeps_heads_idx_and_when(repo, tmp_path):
+    (tmp_path / "records").mkdir()
+    before = {e["tag"]: (e["idx"], e["when"]) for e in read_journal(repo)["entries"]}
+    sh(repo, "branch", "lease-rework", "live")
+    sha = rename_commit(repo, "lease-rework", "0190_identity_flows", "0190_identity_rework")
+    lm.land_pick(repo, sha, records_dir=tmp_path / "records")
+    entries = {e["tag"]: (e["idx"], e["when"]) for e in read_journal(repo)["entries"]}
+    assert entries["0190_identity_rework"] == before["0190_identity_flows"]
+    assert {t: v for t, v in entries.items() if t != "0190_identity_rework"} == {
+        t: v for t, v in before.items() if t != "0190_identity_flows"
+    }
+    assert_oracle(repo)
+
+
+def test_a_number_the_commit_frees_is_not_renumbered(repo, tmp_path):
+    """1b128a95: 0232 counted as taken by HEAD although the commit itself removed it, so the new tag was planned onto 0233."""
+    (tmp_path / "records").mkdir()
+    first = lease_commit(repo, "drop_stripe_columns", number="0192")
+    second = rename_commit(
+        repo, "lease-drop_stripe_columns", "0192_drop_stripe_columns", "0192_stripe_data_cleanup"
+    )
+    lm.land_pick(repo, first, records_dir=tmp_path / "records")
+    landed = lm.land_pick(repo, second, records_dir=tmp_path / "records")
+    assert landed.renames == []
+    assert "0193_stripe_data_cleanup" not in sql_tags(repo)
+    assert "Migration-Renumbered" not in sh(repo, "log", "-1", "--format=%B")
+
+
+def test_the_plan_counts_a_removed_number_as_free():
+    head = ["0191_owner_transfer", "0192_drop_stripe_columns"]
+    added = ["0192_stripe_data_cleanup"]
+    assert lm._plan(head, added, True, ["0192_drop_stripe_columns"]) == []
+    assert lm._plan(head, added, True, []) == [
+        ("0192_stripe_data_cleanup", "0193_stripe_data_cleanup")
+    ]
+
+
+NARROW_BODY = (
+    "fix(account): hold the stripe column drop back\n"
+    "\n"
+    "The drop of the stripe columns moves to drizzle-held so\n"
+    "that a deployed worker still reading them keeps working\n"
+    "until the cleanup migration has run on every region and\n"
+    "the readers are gone from the code.\n"
+    "\n"
+    "- first item wrapped\n"
+    "- second item\n"
+    "\n"
+    "PR-TASK: 79b7e92e\n"
+    "Plan-Box: none -- fixture with a narrow wrap\n"
+)
+
+
+def _r19(text):
+    globals_, rules = prose_style.load_rules_file(ci_paths.repo_root())
+    return [f for f in prose_style.lint_message(text, rules, globals_, "commit") if f.rule == "R19"]
+
+
+def test_the_landing_message_unwraps_a_narrow_wrapped_body_and_keeps_trailers(repo, tmp_path):
+    """The lease commit's narrow-wrapped body was copied into LAND_MIGRATION_MSG and the main-tree prose hook refused it (R19)."""
+    sha = lease_commit(repo, "alpha", message=NARROW_BODY)
+    lm.land_pick(repo, sha, records_dir=tmp_path / "records")
+    body = sh(repo, "log", "-1", "--format=%B")
+    assert _r19(body) == []
+    lines = body.splitlines()
+    assert lines[0] == "fix(account): hold the stripe column drop back"
+    assert (
+        "The drop of the stripe columns moves to drizzle-held so that a deployed worker still reading them "
+        "keeps working until the cleanup migration has run on every region and the readers are gone from the code."
+    ) in lines
+    assert "- first item wrapped" in lines
+    assert "- second item" in lines
+    assert lines[-3:] == [
+        "PR-TASK: 79b7e92e",
+        "Plan-Box: none -- fixture with a narrow wrap",
+        "(cherry picked from commit %s)" % sha,
+    ]
+
+
+def test_control_the_narrow_body_itself_fails_r19():
+    assert _r19(NARROW_BODY)
