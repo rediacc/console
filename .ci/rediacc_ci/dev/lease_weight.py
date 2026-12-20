@@ -676,7 +676,11 @@ def plan(
     pools=None,
     capacity=None,
 ):
-    """The (argv, env, note) to run. A lease root (unless the verb is `vm:check`) or a `heavy` run is wrapped in one user scope carrying the memory limits, plus the low CPU weight for a lease; anything else is unchanged. With `pools` and a delegated cpuset controller the scope lands in the heavy pool (`pool_placement`), and a proof run gets a scope carrying only that placement. A run already inside such a scope (`scoped`, the enclosing scope's cgroup path or True, or `MARK` in `env`) is not wrapped again, since a second `systemd-run --scope` would leave the enclosing cap for a cap of its own; a lease run there still gets `VITEST_MAX_WORKERS`, and `nested_weight` names the call that lowers the enclosing scope's CPU weight. `note` is the one stderr line of a fallback, else None; it is also set when no memory limit is known (MemTotal unreadable, no override), where a heavy run goes unscoped and a lease keeps its CPU-weight scope without a memory cap, and when the cpuset controller is not delegated."""
+    """The (argv, env, note) to run.
+
+    A lease root (unless the verb is `vm:check`) or a `heavy` run is wrapped in one user scope carrying the memory limits, plus the low CPU weight for a lease; anything else is unchanged. With `pools` and a delegated cpuset controller the scope lands in the heavy pool (`pool_placement`), and a proof run gets a scope carrying only that placement.
+    A run already inside such a scope (`scoped`, the enclosing scope's cgroup path or True, or `MARK` in `env`) is not wrapped again, since a second `systemd-run --scope` would leave the enclosing cap for a cap of its own; a lease run there still gets `VITEST_MAX_WORKERS`, and `nested_weight` names the call that lowers the enclosing scope's CPU weight. `note` is the one stderr line of a fallback, else None; it is also set when no memory limit is known (MemTotal unreadable, no override), where a heavy run goes unscoped and a lease keeps its CPU-weight scope without a memory cap, and when the cpuset controller is not delegated.
+    """
     env = dict(env)
     lease = lease_run(argv, root, is_lease)
     floor = lease and any(a.endswith(FLOOR_ENTRY) for a in argv)
