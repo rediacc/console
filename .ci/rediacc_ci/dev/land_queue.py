@@ -4101,6 +4101,7 @@ def drain(
     run_tip=None,
     run_reseed=None,
     early=None,
+    run_slim=None,
 ):
     """Take the entries in order until the queue is empty; with the queue empty, a lease deferred for staged changes is queued again once every index its refusal named reads clean, and while one still waits on a stage git reads as present the drainer stays up, polling every `STAGE_POLL_S` seconds (`sleep`, `clock`) for at most `stage_linger` seconds (default `stage_linger_s()`) since the wait began, so the lease lands without a hand requeue once the stage is committed (worklist a43284ad); returns 0, or 1 when another drainer holds the lock.
     Between entries it re-executes itself when its code changed (`_RestartCheck`); `run_reseed` is the seam for the dependency re-seed before each floor (`floor_reds`); `identity` and `reexec` are the seams for that.
@@ -4113,6 +4114,9 @@ def drain(
     # QS2: the early floors run while a batch runs (`EarlyFloors`); a test that passes its own `run_floor` gets none unless it passes `early`.
     if early is None and run_floor is None:
         early = EarlyFloors(default_floor)
+    # LB4 of PLAN-lease-backlog.md: the slim pass runs for the real drainer only; a test that passes its own `run_floor` gets none unless it passes `run_slim`.
+    if run_slim is None and run_floor is None:
+        run_slim = spawn_slim
     run_floor = default_floor if run_floor is None else run_floor
     run_canary = default_canary if run_canary is None else run_canary
     _log_dir(common).mkdir(parents=True, exist_ok=True)
@@ -4237,6 +4241,10 @@ def drain(
                 with _flock(common / QUEUE_LOCK):
                     _requeue_released(common, n)
             _try_repair_candidates(common, n, batch_entry, deferred, run_refresh, run_gates)
+            if run_slim is not None:
+                note = maybe_slim(common, run_slim)
+                if note:
+                    _drainer_log(common, note)
             if last is not None:
                 workers.append(_dispatch_then(common, last, rc, run_then))
             pushed = _dispatch_ci_push(common, n, batch_entry, ci_push)
@@ -4256,6 +4264,46 @@ def drain(
     for worker in workers:
         worker.join()
     return 0
+
+
+# LB4 of PLAN-lease-backlog.md: a set-aside lease keeps its seeded dependencies (about 4 GB) until someone runs `worktree gc --slim`; on 2026-12-20 163 trees filled the disk to 0 MB. After a batch the drainer starts that sanctioned slim pass in the background, at most once per SLIM_INTERVAL_S. The pass itself keeps every lease a queue entry or a live writer holds, and the floor re-seeds a slimmed lease before its next run (`run_reseed`).
+SLIM_INTERVAL_S = 1800
+SLIM_STAMP = "rediacc-land-slim-stamp"
+
+
+def spawn_slim(common):
+    """Start `./run.sh worktree gc --slim --write` of the main checkout beside `common` in the background, its output in the queue's log directory; returns the log path."""
+    root = pathlib.Path(common).resolve().parent
+    out = _log_dir(common) / "slim.log"
+    with open(out, "a", encoding="utf-8") as log_file:
+        subprocess.Popen(
+            [str(root / "run.sh"), "worktree", "gc", "--slim", "--write"],
+            cwd=str(root),
+            stdout=log_file,
+            stderr=subprocess.STDOUT,
+            stdin=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+    return str(out)
+
+
+def maybe_slim(common, run_slim, now=None):
+    """Start the slim pass through `run_slim(common)` when SLIM_INTERVAL_S have passed since the last one (the stamp file under `common`); returns the drainer log line, or "" when it is not due. A start that fails is named, and the stamp still moves so a broken slim does not retry every batch."""
+    stamp = pathlib.Path(common) / SLIM_STAMP
+    now = time.time() if now is None else now
+    try:
+        last = stamp.stat().st_mtime
+    except FileNotFoundError:
+        last = None
+    if last is not None and now - last < SLIM_INTERVAL_S:
+        return ""
+    stamp.write_text("%d\n" % int(now), encoding="utf-8")
+    os.utime(stamp, (now, now))
+    try:
+        where = run_slim(common)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return "slim: the set-aside slim pass could not start: %s" % exc
+    return "slim: started the slim pass of idle and set-aside leases (log %s)" % where
 
 
 def status_lines(common):

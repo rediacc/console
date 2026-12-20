@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-20T13:02:13.372Z",
+  "generatedAt": "2026-12-20T13:14:47.475Z",
   "legs": [
     {
       "index": 1,
@@ -651,6 +651,7 @@
         "pytest:.ci/rediacc_ci/tests/test_dev_land_delta_exempt.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_phase.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_preflight.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_land_queue_slim.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_pane_scope.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_unblock_facts.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree_refresh.py",
