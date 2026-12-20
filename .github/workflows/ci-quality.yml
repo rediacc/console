@@ -2976,8 +2976,8 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         # PYTEST_RUN_TIMEOUT_S is not set here: check_pytest.py's own per-leg
         # default (RUN_TIMEOUT_S, 840s; see the constant's comment for the
-        # derivation) applies uniformly to all four legs. An unsharded local
-        # run is bounded by the four legs' budget instead.
+        # derivation) applies uniformly to every leg of the matrix. An unsharded local
+        # run is bounded by the legs' combined budget instead.
         run: |
           bash .ci/bootstrap.sh
           npm run check:ci-pytest -- --shard-manifest .ci/config/shards/quality-pytest.json --shard "${{ matrix.shard }}/8"
