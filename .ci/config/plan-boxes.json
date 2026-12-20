@@ -3687,18 +3687,17 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 5,
-      "open_sigs": [
-        "0651b9d8",
-        "26a43c67",
-        "d95dbf4c"
-      ],
+      "open": 0,
+      "done": 8,
+      "open_sigs": [],
       "done_sigs": [
+        "0651b9d8",
         "08ed1b62",
+        "26a43c67",
         "4f5cbb9e",
         "6fe29138",
         "ca002b87",
+        "d95dbf4c",
         "fc2d133b"
       ]
     },
