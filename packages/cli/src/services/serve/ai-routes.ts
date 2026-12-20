@@ -178,7 +178,8 @@ export function registerAiRoutes(
   helpers: JobRouteHelpers,
   ai: AiRouteDeps
 ): void {
-  const chatBusy = createBusyCounter();
+  /** The dispatch counter tools count on; a turn marks chat as the last work (busy.ts). */
+  const busy = ai.chat?.busy ?? createBusyCounter();
   /** The question cards this executor's model asked, which every answer is judged against. */
   const cards = new FixQuestionCards();
   /** The user texts and judged answers of each conversation, which a turn's tool calls carry as facts. */
@@ -339,7 +340,7 @@ export function registerAiRoutes(
     ...followOf(session),
     ...(forensicsTicket ? { forensicsTicket: new ForensicsTicket(forensicsTicket) } : {}),
     deps,
-    busy: ai.chat?.busy ?? chatBusy,
+    busy,
     session,
     conversationId,
     forward,
@@ -367,19 +368,24 @@ export function registerAiRoutes(
   ): ChatToolHost['intents'] =>
     emitLine && helpers.intentAcks ? { emit: emitLine, acks: helpers.intentAcks } : undefined;
 
+  /** How one turn runs and where its events go. */
+  interface TurnIo {
+    signal: AbortSignal;
+    emit: (event: AiEvent) => void;
+    forward: (line: StreamLine) => void;
+    /** The user message of a task turn that continues after an approval or an answer (not the page's `resume` call list). */
+    continuation?: string;
+    /** Writes a config change line to the client reading the turn; absent for a task (intent-flush.ts). */
+    emitLine?: (line: StreamLine) => Promise<void>;
+  }
+
+  /** One turn of a chat or a task, chat work for the idle alarm once it settles (busy.ts). */
+  function runTurn(turn: RecordedTurn, io: TurnIo): Promise<void> {
+    return busy.chatTurn(() => turnOf(turn, io));
+  }
+
   /** One turn of a chat or a task: recorded, gated and run, its events handed to `emit`. */
-  async function runTurn(
-    turn: RecordedTurn,
-    io: {
-      signal: AbortSignal;
-      emit: (event: AiEvent) => void;
-      forward: (line: StreamLine) => void;
-      /** The user message of a task turn that continues after an approval or an answer (not the page's `resume` call list). */
-      continuation?: string;
-      /** Writes a config change line to the client reading the turn; absent for a task (intent-flush.ts). */
-      emitLine?: (line: StreamLine) => Promise<void>;
-    }
-  ): Promise<void> {
+  async function turnOf(turn: RecordedTurn, io: TurnIo): Promise<void> {
     const { built, session, body, record } = turn;
     const { model, profile } = built;
     const maxOutputTokens = profile.maxOutputTokens ?? ai.chat?.maxOutputTokens;

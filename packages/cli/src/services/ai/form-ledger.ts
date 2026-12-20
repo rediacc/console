@@ -152,6 +152,14 @@ export class AiFormLedger implements AiForms {
     }
   }
 
+  /** Forms shown and neither submitted, cancelled nor expired; read only, so a count never drops an entry. */
+  pendingCount(): number {
+    const now = this.now();
+    let count = 0;
+    for (const entry of this.forms.values()) if (entry.expiresAtMs > now) count += 1;
+    return count;
+  }
+
   private bindingsOf(
     principal: SessionPrincipal,
     conversationId: string,

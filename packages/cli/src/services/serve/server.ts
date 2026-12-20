@@ -38,6 +38,7 @@ import { streamText } from 'hono/streaming';
 import { VERSION } from '../../version.js';
 import { AiApprovalLedger } from '../ai/approvals.js';
 import { AiConversationStore } from '../ai/autonomy.js';
+import { AiFormLedger } from '../ai/form-ledger.js';
 import { AiTranscripts } from '../ai/recorder.js';
 import { outputService } from '../core/output.js';
 import {
@@ -50,7 +51,7 @@ import { type AiChatRecording, registerAiRoutes } from './ai-routes.js';
 import { aiSealedRelayMiddleware } from './ai-sealed-relay.js';
 import { AUDIT_UNAVAILABLE, AuditUnavailableError } from './audit.js';
 import { type AuthVerifier, authenticateBearer } from './auth.js';
-import { createBusyCounter } from './busy.js';
+import { createBusyCounter, registerBusyRoute } from './busy.js';
 import { dispatchCommand, prepareCommand } from './command-dispatch.js';
 import type { ServeDeps } from './deps.js';
 import { createEgressReporter, EGRESS_UNREACHABLE_CODE, egressGuidance } from './egress-report.js';
@@ -107,6 +108,9 @@ export function createServeApp(deps: ServeDeps): Hono {
   const app = new Hono();
   // Dispatches running now, which the proxy's alarm asks before it stops an idle container.
   const busy = createBusyCounter();
+  // The approval and form cards of the AI routes; the alarm holds the container while one is pending.
+  const approvals = new AiApprovalLedger();
+  const forms = new AiFormLedger();
   // The config changes of sliced runs waiting for their client to save them (intent-flush.ts).
   const intentAcks = new IntentAcks();
 
@@ -126,9 +130,11 @@ export function createServeApp(deps: ServeDeps): Hono {
   // The container tier only: a daemon has no Durable Object alarm to keep awake.
   if (deps.mode === 'container') {
     // A running unattended window counts as busy: its container must outlive every idle alarm until the window ends.
-    app.get(PROXY_ROUTES.busy, (c) =>
-      c.json({ busy: busy.count() + (deps.unattended?.running() ?? 0) })
-    );
+    registerBusyRoute(app, {
+      counter: busy,
+      unattended: () => deps.unattended?.running() ?? 0,
+      cards: [approvals, forms],
+    });
   }
 
   app.get(PROXY_ROUTES.serverInfo, (c) => {
@@ -501,7 +507,8 @@ export function createServeApp(deps: ServeDeps): Hono {
   // The AI mode, approval, chat and test routes (AP7 of PLAN-console-ai-providers).
   registerAiRoutes(app, deps, routeHelpers, {
     modes: new AiConversationStore(),
-    approvals: new AiApprovalLedger(),
+    approvals,
+    forms,
     chat: {
       busy,
       ...(deps.aiConfigs ? { aiConfigs: deps.aiConfigs } : {}),
