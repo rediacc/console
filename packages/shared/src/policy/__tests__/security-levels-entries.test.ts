@@ -29,6 +29,7 @@ describe('registry entries of the existing knobs (R2)', () => {
     expect(keys).toEqual(
       [
         'config.maxIdleLockMinutes',
+        // R4: the approval window maximum of PLAN-cli-approval-tap AP8, on config_stores
         'config.approvalWindowMaxMinutes',
         'config.dangerousAllow',
         'config.reinviteAfterKeyChange',
@@ -54,6 +55,26 @@ describe('registry entries of the existing knobs (R2)', () => {
         'notice.mandatorySecurityMails',
       ].sort(byText)
     );
+  });
+
+  it('the approval window maximum (R4) is 15, 5 and 0 minutes, monotonic, and member-tightened', () => {
+    const s = getSecuritySetting('config.approvalWindowMaxMinutes');
+    if (!s) throw new Error('config.approvalWindowMaxMinutes is not registered');
+    expect(s.storage).toEqual({
+      table: 'config_stores',
+      columns: ['approval_window_max_minutes'],
+    });
+    expect(s.apply).toEqual({ mode: 'preset' });
+    expect(s.direction).toBe('lower-stricter');
+    const levels = levelsOf('config.approvalWindowMaxMinutes');
+    expect(levels).toEqual({ standard: 15, hardened: 5, strict: 0 });
+    // A member's own window is min(own, org maximum) (approval-policy.service.ts
+    // effectiveApprovalWindow), so a member only tightens below the org floor.
+    expect(s.tightenBy).toBe('member');
+    expect(stricterOrEqual(s.direction, levels.hardened, levels.standard)).toBe(true);
+    expect(stricterOrEqual(s.direction, levels.strict, levels.hardened)).toBe(true);
+    // Every level is a window the server admits (APPROVAL_WINDOW_CHOICES, approval-policy.service.ts).
+    for (const v of Object.values(levels)) expect([0, 5, 15, 30, 60]).toContain(v);
   });
 
   it('each preset entry is monotonic: Hardened at least Standard, Strict at least Hardened', () => {
@@ -109,7 +130,8 @@ describe('registry entries of the existing knobs (R2)', () => {
     const std = (k: string) => levelsOf(k).standard;
     // private/account/src/db/config-schema.ts:66 max_idle_lock_minutes default 240
     expect(std('config.maxIdleLockMinutes')).toBe(240);
-    // private/account/src/db/config-schema.ts approval_window_max_minutes default 15 (migration 0231)
+    // private/account/src/db/config-schema.ts:70 approval_window_max_minutes default 15
+    // (APPROVAL_WINDOW_DEFAULT_MAX_MINUTES, migration 0231)
     expect(std('config.approvalWindowMaxMinutes')).toBe(15);
     // private/account/src/db/config-schema.ts:95 ssh_pass_horizon_days default 7
     expect(std('config.sshPassHorizonDays')).toBe(7);
