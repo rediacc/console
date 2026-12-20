@@ -3789,6 +3789,14 @@ def test_qs6_a_recent_failed_run_holds_the_next_one(common):
     assert "failed 1 gate(s) 10 min ago" in hold, hold
 
 
+def test_qs6_a_run_stopped_by_a_signal_holds_the_next_one_as_a_failure(common):
+    """A full check run stopped by a signal writes `ci:quick exited -15`; its exit used to read as no recorded run, so the next run started at once (2026-12-20, after entry 2590 was stopped at 21:40Z)."""
+    _previous_push(common, [], rc=-15, age_s=600)
+    assert lq.previous_push(common)[3] == -15
+    hold = lq.push_hold(common, {}, time.time())
+    assert "failed 0 gate(s) 10 min ago" in hold, hold
+
+
 def test_qs6_control_an_old_failure_now_green_lets_the_run_start(common):
     _previous_push(common, ["check:ci-source-rules"], age_s=7 * 3600)
     assert lq.push_hold(common, {"check:ci-source-rules": "ok"}, time.time()) == ""

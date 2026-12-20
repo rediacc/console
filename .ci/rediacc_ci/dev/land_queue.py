@@ -3806,7 +3806,8 @@ def _ci_push_worker(common, steps):
 PUSH_RETRY_S = 6 * 3600
 PUSH_IDLE_POLL_S = 60
 _FAILED_SECTION_RE = re.compile(r"^FAILED:\n((?:  \S.*\n?)+)", re.MULTILINE)
-_PUSH_EXIT_RE = re.compile(r"ci:quick exited (\d+)")
+# The exit line of a full check run; a run stopped by a signal exits negative (`ci:quick exited -15`), and reads as failed like any other non-zero exit.
+_PUSH_EXIT_RE = re.compile(r"ci:quick exited (-?\d+)")
 
 
 def previous_push(common):
