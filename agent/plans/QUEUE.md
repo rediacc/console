@@ -424,9 +424,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 39 of 208.
-- Boxes done: 2759 of 3496 (78%).
-- Boxes open: 737.
+- Plans done: 40 of 208.
+- Boxes done: 2762 of 3496 (79%).
+- Boxes open: 734.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -469,7 +469,7 @@ Promoted, from the plan files:
 | 37 | PLAN-hostinger-to-bench.md | 18/22 | 4 open |
 | 38 | PLAN-multi-region-bench.md | 21/23 | 2 open |
 | 39 | PLAN-root-api-token.md | 13/15 | 2 open |
-| 40 | PLAN-site-entry-points.md | 10/11 | 1 open |
+| 40 | PLAN-site-entry-points.md | 11/11 | done |
 | 41 | PLAN-root-grants.md | 16/19 | 3 open |
 | 42 | PLAN-push-decoupling.md | 21/23 | 2 open |
 | 43 | PLAN-stop-hook-store-status.md | 7/9 | 2 open |
@@ -579,7 +579,7 @@ Promoted, from the plan files:
 | 147 | PLAN-cncf-conformance.md | 2/5 | 3 open |
 | 148 | PLAN-family-loop-migrate.md | 9/10 | 1 open |
 | 149 | PLAN-zot-manifest-list-commit.md | 5/9 | 4 open |
-| 150 | PLAN-first-release-checks.md | 5/30 | 25 open |
+| 150 | PLAN-first-release-checks.md | 7/30 | 23 open |
 | 151 | PLAN-funnel-metrics.md | 8/9 | 1 open |
 | 152 | PLAN-ai-ask-form.md | 9/9 | done |
 | 153 | PLAN-config-modes.md | 26/34 | 8 open |

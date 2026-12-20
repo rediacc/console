@@ -558,7 +558,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-experience-feedback.md` | approved | 87 | 4 | 12 | 18415 |
 | `agent/plans/PLAN-extension-shaped-matchers.md` | compacted | 37 | 0 | 0 | 3104 |
 | `agent/plans/PLAN-family-loop-migrate.md` | proposed | 84 | 1 | 9 | 17245 |
-| `agent/plans/PLAN-first-release-checks.md` | approved | 184 | 25 | 5 | 25589 |
+| `agent/plans/PLAN-first-release-checks.md` | approved | 187 | 23 | 7 | 26883 |
 | `agent/plans/PLAN-fix-ci-contention-aware-timeouts.md` | compacted | 38 | 0 | 0 | 3425 |
 | `agent/plans/PLAN-fix-german-translation-artifacts.md` | compacted | 50 | 0 | 0 | 3117 |
 | `agent/plans/PLAN-fix-in-session-rule.md` | compacted | 55 | 0 | 0 | 3577 |
@@ -696,7 +696,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-shell-resource-profiling.md` | compacted | 38 | 0 | 0 | 3311 |
 | `agent/plans/PLAN-silent-failure-sweep.md` | approved | 224 | 0 | 10 | 31803 |
 | `agent/plans/PLAN-simple-two-tree-loop.md` | approved | 193 | 2 | 10 | 42730 |
-| `agent/plans/PLAN-site-entry-points.md` | approved | 164 | 1 | 10 | 23960 |
+| `agent/plans/PLAN-site-entry-points.md` | approved | 165 | 0 | 11 | 24537 |
 | `agent/plans/PLAN-skip-release-gates-r2-manifest.md` | compacted | 39 | 0 | 0 | 3156 |
 | `agent/plans/PLAN-sma-byo-relay.md` | approved | 226 | 21 | 2 | 45221 |
 | `agent/plans/PLAN-sma-chat-loop.md` | approved | 154 | 11 | 9 | 37096 |
