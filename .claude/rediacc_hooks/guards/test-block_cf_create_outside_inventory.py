@@ -300,6 +300,19 @@ SHELL = [
         ),
         True,
     ),
+    # Review 404cba36.1: a quoted or backslash-split spelling is the same word to the shell.
+    (
+        "a temp config name beside a backslash-split pnpm wrangler deploy",
+        shell(temp_config("T=$(mktemp -d)", "pnpm w\\rangler deploy --config $T/wrangler.toml")),
+        True,
+    ),
+    (
+        "a temp config name beside a quote-split pnpm wrangler deploy",
+        shell(
+            temp_config("T=$(mktemp -d)", 'pnpm "wr"\'\'"angler" deploy --config $T/wrangler.toml')
+        ),
+        True,
+    ),
     # Review 58160dc2.1: a run the walk does not lift as a wrangler run (a package runner's, or node's) is no local run.
     (
         "a temp config name beside a pnpm wrangler deploy",
@@ -482,6 +495,28 @@ SHELL = [
                 "npx wrangler d1 migrations apply DB --local --config $T/wrangler.toml --persist-to $T",
             ),
             sub="private/account",
+        ),
+        False,
+    ),
+    # Review 404cba36.3: a `.jsonc` config name and a longer word are no wrangler mention.
+    (
+        "a mktemp config copied from a committed jsonc config, beside a local d1 execute",
+        shell(
+            temp_config(
+                "T=$(mktemp -d)\ncp wrangler.dev.jsonc $T/wrangler.jsonc",
+                "npx wrangler d1 execute DB --local --config $T/wrangler.toml",
+            )
+        ),
+        False,
+    ),
+    (
+        "a mktemp config named wrangler-lab, beside a local d1 execute",
+        shell(
+            temp_config(
+                "T=$(mktemp -d)",
+                "npx wrangler d1 execute DB --local --config $T/wrangler.toml",
+                name='name = "wrangler-lab"\n',
+            )
         ),
         False,
     ),

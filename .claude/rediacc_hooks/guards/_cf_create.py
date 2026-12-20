@@ -152,14 +152,15 @@ def wrangler_runs(runs):
     ]
 
 
-# A standalone `wrangler` in the command's text: a run the walk does not lift as a wrangler run (`pnpm wrangler deploy`, `yarn wrangler`, `bunx wrangler`, `node .../wrangler.js`) is still one mention. A config file name (`wrangler.toml`, `wrangler.bench-eu.toml`, `wrangler.jsonc`) and a longer word (`wrangler-lab`) are none.
+# A standalone `wrangler` in the command's text, read with its quotes and backslashes removed (`pnpm w\rangler` and `pnpm "wr"angler` are the word the shell runs): a run the walk does not lift as a wrangler run (`pnpm wrangler deploy`, `yarn wrangler`, `bunx wrangler`, `node .../wrangler.js`) is still one mention. A config file name (`wrangler.toml`, `wrangler.bench-eu.toml`, `wrangler.jsonc`) and a longer word (`wrangler-lab`) are none. A `wrangler/` directory segment is one, on purpose: `node_modules/wrangler/bin/wrangler.js` must count, and an over-refusal costs a rewrite where an under-refusal costs an unowned Worker.
 _WRANGLER_WORD = re.compile(r"(?<![\w-])wrangler(?![\w-]|[\w.-]*\.(?:toml|jsonc?)\b)")
+_SPELLING = re.compile(r"[\\'\"]")
 
 
 def only_local_wrangler(cmd, runs):
-    """True when every `wrangler` the command spells is a walked run that touches no Cloudflare account (`_local_run`), and vacuously when it spells none. A mention the walk did not lift as a run (`pnpm wrangler deploy`) cannot be judged local, so it makes this False. A deploy hidden in a package script (`npm run deploy`) names no wrangler and is not read."""
+    """True when every `wrangler` the command spells is a walked run that touches no Cloudflare account (`_local_run`), and vacuously when it spells none. A mention the walk did not lift as a run (`pnpm wrangler deploy`) cannot be judged local, so it makes this False. Not read: a name built at run time (`W=wrangler; pnpm $W deploy`) and a deploy hidden in a package script (`npm run deploy`)."""
     flags = wrangler_runs(runs)
-    return all(flags) and len(_WRANGLER_WORD.findall(cmd)) <= len(flags)
+    return all(flags) and len(_WRANGLER_WORD.findall(_SPELLING.sub("", cmd))) <= len(flags)
 
 
 # THE TEMP DIRECTORY A COMMAND MAKES IS NO FILE OF THE CHECKOUT. `T=$(mktemp -d); cat > $T/wrangler.toml` was refused as a new Worker name in `private/account/$T/wrangler.toml` (2026-12-20): the walk places the typed word `$T/wrangler.toml` under the cwd, a path no checkout holds, and `relative` read it as a tracked scratch config. A write whose first expanded path segment is a variable every assignment of which is a temp directory, or a `$(mktemp -d)` itself, lands outside the checkout like the literal `/tmp/x/wrangler.toml` always did.
