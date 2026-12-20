@@ -387,6 +387,19 @@
       }
     },
     {
+      "includes": [
+        "private/account/web/src/lib/signed-in-hint.ts",
+        "private/account/web/src/api/__tests__/client-signed-in-hint.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noDocumentCookie": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": ["packages/cli/src/services/__tests__/persist-unification.test.ts"],
       "assist": {
         "actions": {
