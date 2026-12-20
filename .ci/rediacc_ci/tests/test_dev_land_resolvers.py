@@ -1039,12 +1039,29 @@ def test_gate_costs_a_figure_both_sides_re_took_keeps_head():
     assert result == lr.Resolved(costs(2, 1))
 
 
-def test_shard_manifest_keeps_head_and_regenerates_nothing():
+def test_shard_manifest_keeps_heads_plan_with_both_sides_placements_and_regenerates_nothing():
     ours = b({"lane": "quality-pytest", "legs": [{"index": 1, "ids": ["pytest:a", "pytest:b"]}]})
     theirs = b({"lane": "quality-pytest", "legs": [{"index": 1, "ids": ["pytest:a", "pytest:c"]}]})
     base = b({"lane": "quality-pytest", "legs": [{"index": 1, "ids": ["pytest:a"]}]})
+    merged = b(
+        {
+            "lane": "quality-pytest",
+            "legs": [{"index": 1, "ids": ["pytest:a", "pytest:b", "pytest:c"]}],
+        }
+    )
     result = _real(SHARDS, base, ours, theirs)
-    assert result == lr.Resolved(ours, "")
+    assert result == lr.Resolved(merged, "")
+
+
+def test_shard_manifest_a_pick_that_changes_nothing_of_heads_plan_keeps_heads_bytes():
+    ours = b({"lane": "quality-pytest", "legs": [{"index": 1, "ids": ["pytest:a", "pytest:b"]}]})
+    theirs = b(
+        {"lane": "quality-pytest", "generatedAt": "t1", "legs": [{"index": 1, "ids": ["pytest:a"]}]}
+    )
+    base = b(
+        {"lane": "quality-pytest", "generatedAt": "t0", "legs": [{"index": 1, "ids": ["pytest:a"]}]}
+    )
+    assert _real(SHARDS, base, ours, theirs) == lr.Resolved(ours, "")
 
 
 def test_shard_manifest_deleted_on_head_stops():
@@ -1090,13 +1107,30 @@ def test_shard_manifest_a_re_plan_on_both_sides_stops():
     assert "both re-planned" in result.reason
 
 
-def test_shard_manifest_a_head_placement_on_a_leg_the_re_plan_removed_stops():
+def test_shard_manifest_a_head_placement_on_a_leg_the_re_plan_removed_is_left_to_placement():
     base = _shards(2, ["pytest:a"], ["pytest:c"])
     ours = _shards(2, ["pytest:a"], ["pytest:c", "pytest:n"])
     theirs = _shards(1, ["pytest:a", "pytest:c"])
+    assert _real(SHARDS, base, ours, theirs) == lr.Resolved(theirs, "")
+
+
+def test_shard_manifest_a_refresh_onto_a_re_planned_tip_keeps_the_leases_own_placement():
+    """A lease that placed its new test on leg 2 of seven, refreshed onto a tip re-planned to eight legs: HEAD is the tip and the pick is the lease's commit, and the placement used to be dropped, so the lease's floor read its test on no leg."""
+    base = _shards(2, ["pytest:a", "pytest:b"], ["pytest:c", "pytest:d"])
+    ours = _shards(3, ["pytest:a"], ["pytest:c"], ["pytest:b", "pytest:d"])
+    theirs = _shards(2, ["pytest:a", "pytest:b"], ["pytest:c", "pytest:d", "pytest:t"])
     result = _real(SHARDS, base, ours, theirs)
-    assert isinstance(result, lr.Stop)
-    assert "pytest:n on leg 2" in result.reason
+    assert result == lr.Resolved(
+        _shards(3, ["pytest:a"], ["pytest:c", "pytest:t"], ["pytest:b", "pytest:d"]), ""
+    )
+
+
+def test_shard_manifest_an_id_the_pick_deleted_leaves_heads_plan():
+    base = _shards(2, ["pytest:a", "pytest:b"], ["pytest:c"])
+    ours = _shards(2, ["pytest:a", "pytest:b"], ["pytest:c", "pytest:n"])
+    theirs = _shards(2, ["pytest:a"], ["pytest:c"])
+    result = _real(SHARDS, base, ours, theirs)
+    assert result == lr.Resolved(_shards(2, ["pytest:a"], ["pytest:c", "pytest:n"]), "")
 
 
 def test_doc_registry_and_claude_md_regions_already_resolve_through_the_table():

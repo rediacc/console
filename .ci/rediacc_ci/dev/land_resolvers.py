@@ -616,10 +616,26 @@ def _replanned(base_doc, base_homes, side_doc, side_homes):
     return any(side_homes.get(unit, leg) != leg for unit, leg in base_homes.items())
 
 
-def shard_manifest(base, ours, theirs, path):
-    """HEAD's shard manifest, unless the pick re-planned the lane. The pick's new test files, and the ids of deleted ones, are placed and dropped by the shard placement step that runs after the picks (`npm run shard:place -- <lane>`), which never moves a placed id, so a pick that only adds or drops ids needs no merging here.
+def _fold(plan, plan_homes, base_homes, other_homes):
+    """`plan` with the other side's placement change against the base folded in: the ids it dropped are dropped, and each id it placed joins the leg it gave it when `plan` holds that leg and has not placed the id itself (one the plan has no leg for is left to the placement step). A leg kept sorted stays sorted, the way `shard:place` writes one."""
+    dropped = {unit for unit in base_homes if unit not in other_homes}
+    legs = {
+        leg["index"]: [unit for unit in leg["ids"] if unit not in dropped] for leg in plan["legs"]
+    }
+    was_sorted = {index: ids == sorted(ids) for index, ids in legs.items()}
+    for unit, index in other_homes.items():
+        if unit not in base_homes and unit not in plan_homes and index in legs:
+            legs[index].append(unit)
+    for index, ids in legs.items():
+        if was_sorted[index]:
+            ids.sort()
+    return {**plan, "legs": [{**leg, "ids": legs[leg["index"]]} for leg in plan["legs"]]}
 
-    A pick that re-planned the lane (a new leg count, or a placed unit moved, which `check-lane-budget.ts --rebalance <lane> --write` does) keeps its plan: HEAD's own placements since the base join the leg HEAD gave them, and the ids HEAD dropped are dropped. Keeping HEAD's manifest there discarded the re-plan while the workflow and `check_pytest.py` halves of the same commit landed (the eight-leg quality-pytest lease agent-aecf26d2d5eedda02, re-planned twice by hand after two refreshes). A re-plan on both sides, or a HEAD placement on a leg the pick's plan lacks, stops."""
+
+def shard_manifest(base, ours, theirs, path):
+    """One shard manifest from both sides' change against the base, a unit id being placed on one leg. The side that re-planned the lane (a new leg count, or a placed unit moved, which `check-lane-budget.ts --rebalance <lane> --write` does) gives the plan, HEAD's when neither did, and the other side's placements are folded in: its dropped ids dropped, its new ids on the leg it gave them. The shard placement step after the picks (`npm run shard:place -- <lane>`), which never moves a placed id, places whatever is still missing and drops what is gone.
+
+    Keeping HEAD's manifest whole lost the pick's side twice over. A re-plan was discarded while the workflow and `check_pytest.py` halves of the same commit landed (the eight-leg quality-pytest lease agent-aecf26d2d5eedda02, re-planned by hand after two refreshes), and a lease's own placement of its new test was dropped by every refresh onto a tip that had placed one, so its floor's lane-budget run read the test on no leg until it was placed again. A re-plan on both sides stops."""
     if ours is None:
         return Stop("%s: deleted on HEAD, so there is no manifest to keep" % path)
     try:
@@ -635,29 +651,18 @@ def shard_manifest(base, ours, theirs, path):
     if any(found is None for found in homes):
         return Resolved(ours)
     (b, o, t), (b_homes, o_homes, t_homes) = docs, homes
-    if not _replanned(b, b_homes, t, t_homes):
-        return Resolved(ours)
-    if _replanned(b, b_homes, o, o_homes):
+    pick_replanned = _replanned(b, b_homes, t, t_homes)
+    if pick_replanned and _replanned(b, b_homes, o, o_homes):
         return Stop(
             "%s: HEAD and the pick both re-planned the lane (a new leg count or a placed unit moved); re-run `check-lane-budget.ts --rebalance <lane> --write` over HEAD's manifest"
             % path
         )
-    dropped = {unit for unit in b_homes if unit not in o_homes}
-    legs = {leg["index"]: [unit for unit in leg["ids"] if unit not in dropped] for leg in t["legs"]}
-    was_sorted = {index: ids == sorted(ids) for index, ids in legs.items()}
-    for unit, index in o_homes.items():
-        if unit in b_homes or unit in t_homes:
-            continue
-        if index not in legs:
-            return Stop(
-                "%s: HEAD placed %s on leg %d, which the pick's re-plan has no more; place it again with `npm run shard:place -- <lane>`"
-                % (path, unit, index)
-            )
-        legs[index].append(unit)
-    for index, ids in legs.items():
-        if was_sorted[index]:
-            ids.sort()
-    merged = {**t, "legs": [{**leg, "ids": legs[leg["index"]]} for leg in t["legs"]]}
+    if pick_replanned:
+        merged = _fold(t, t_homes, b_homes, o_homes)
+    else:
+        merged = _fold(o, o_homes, b_homes, t_homes)
+    if merged == o:
+        return Resolved(ours)
     return Resolved(_dump_like(merged, ours))
 
 
