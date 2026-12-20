@@ -912,9 +912,11 @@ def box_id(body: str) -> str:
 
 
 def _block_ticked(lines: list[str], i: int) -> bool:
-    """Whether the box at line `i` carries a `(ticked)` line anywhere in its own block: the indented lines under it, up to a blank line, an unindented line or the next box. A fixed three-line window missed an evidence line written under a longer box (CS7, FR12 and U18 on 2026-12-20, so DR31 read FR12 as ticked without evidence)."""
+    """Whether the box at line `i` carries a `(ticked)` line anywhere in its own block: the indented lines under it, blank lines included, up to an unindented line or the next box. A fixed three-line window missed an evidence line written under a longer box (CS7, FR12 and U18 on 2026-12-20, so DR31 read FR12 as ticked without evidence)."""
     for line in lines[i + 1 :]:
-        if not line.strip() or not line[:1].isspace() or BOX_LINE_RE.match(line):
+        if not line.strip():
+            continue
+        if not line[:1].isspace() or BOX_LINE_RE.match(line):
             return False
         if TICKED_RE.match(line):
             return True
