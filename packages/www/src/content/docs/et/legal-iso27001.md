@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: et
-sourceHash: "b908cd695dff320c"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "4e34638f566a1e0a"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 ISO/IEC 27001:2022 on infoturbe juhtimissüsteemide (ISMS) rahvusvaheline standard. Viide: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -54,6 +54,33 @@ Auditilogi näitab, mida tehti, mitte seda, kas muudatus kiideti heaks. Heakskii
 - Auditilogi eksport toetab perioodilisi turvaülevaateid.
 - `rdc machine status <machine> --system` näitab masina tervist.
 - `rdc repo admin validate` kontrollib hoidla terviklikkust pärast ootamatut seiskamist või varukoopiat.
+
+## Organisatsiooni turvaseaded
+
+Omanikud ja administraatorid määravad need kontrollid kogu organisatsioonile portaali lehel Org turvalisus. Selle lehe vastavuse eksport loetleb iga seade koos praeguse väärtuse, väärtusega igal turvatasemel ja allpool toodud A-lisa meetmetega, nii et audiitor saab ekspordist võetud valimit selle tabeliga võrrelda. Vaata [Organisatsiooni turvalisus](/et/docs/organization-security).
+
+| Seade | Ekspordi võti | A-lisa meetmed |
+|---|---|---|
+| Nõua kahefaktorilist autentimist | `identity.twoFactorRequired` | A.5.17, A.8.5 |
+| Kahefaktorilise autentimise ajapikendus (päeva) | `identity.twoFactorGraceDays` | A.8.5 |
+| Seansi tegevusetuse ajalimiit (minutit) | `session.idleMinutes` | A.8.5 |
+| Seansi kestus (tundi) | `session.absoluteHours` | A.8.5 |
+| API tokeni maksimaalne kehtivus (päeva) | `token.apiMaxDays` | A.5.17, A.8.5 |
+| API tokenid peavad aeguma | `token.apiExpiryRequired` | A.5.18 |
+| Agendiloa maksimaalne kehtivus (päeva) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Järelevalveta akna maksimaalne kestus (tundi) | `console.unattendedMaxHours` | A.8.2 |
+| Kohustuslikud turvakirjad | `notice.mandatorySecurityMails` | A.8.15 |
+| Kutsedomeenid | `membership.inviteDomains` | A.5.16 |
+| Hoidla tegevusetuse lukustuse maksimum (minutit) | `config.maxIdleLockMinutes` | A.8.5 |
+| Kinnitusakna maksimum (minutit) | `config.approvalWindowMaxMinutes` | A.8.2, A.8.5 |
+| Ohtlik lubamine | `config.dangerousAllow` | A.8.2 |
+| Kutsu uuesti pärast võtmevahetust | `config.reinviteAfterKeyChange` | A.5.18 |
+| Täiendava kinnituse miinimum | `config.stepupMinimum` | A.5.17, A.8.5 |
+| Tehisintellekti režiimid keelatud | `console.aiModesDisabled` | A.8.2 |
+| SSH-pääsme ajahorisont (päeva) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| Nõua avamiseks pääsuvõtit | `config.requirePasskey` | A.8.5 |
+| Eraldi kinnitusvõti | `config.requireSeparateApprovalKey` | A.8.2 |
+| Turvakontakt | `notice.securityContact` | A.5.24 |
 
 ## Seotud
 

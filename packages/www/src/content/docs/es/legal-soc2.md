@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: es
-sourceHash: "4bcfe05f407bf004"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "24cad36a27a041db"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 SOC 2 es un marco de atestación del AICPA. Un auditor comprueba si los controles de una organización funcionan frente a cinco Trust Services Criteria: seguridad, disponibilidad, integridad del procesamiento, confidencialidad y privacidad. Referencia: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -53,6 +53,33 @@ Las operaciones de máquinas se anotan en el registro de auditoría con una marc
 - **Tokens de API.** Permisos con ámbito y vinculación a IP opcional. Los tokens se revocan cuando un miembro deja el equipo.
 - **Repositorios.** El acceso a un repositorio no concede acceso a otro de la misma máquina.
 - **Almacén de configuración.** Tokens rotatorios y revocación inmediata de miembros. Consulta [Almacenamiento de configuración](/es/docs/config-storage).
+
+## Ajustes de seguridad de la organización
+
+Los propietarios y administradores fijan estos controles para toda la organización en la página Seguridad de la org del portal. La exportación de cumplimiento de esa página recoge cada ajuste con su valor actual, su valor en cada nivel de seguridad y los criterios de abajo, de modo que un auditor puede cotejar una muestra de la exportación con esta tabla. Consulta [Seguridad de la organización](/es/docs/organization-security).
+
+| Ajuste | Clave de exportación | Criterios SOC 2 |
+|---|---|---|
+| Exigir autenticación de dos factores | `identity.twoFactorRequired` | CC6.1, CC6.2 |
+| Plazo de gracia de dos factores (días) | `identity.twoFactorGraceDays` | CC6.1 |
+| Tiempo de inactividad de la sesión (minutos) | `session.idleMinutes` | CC6.1 |
+| Duración de la sesión (horas) | `session.absoluteHours` | CC6.1 |
+| Máximo de los tokens de API (días) | `token.apiMaxDays` | CC6.1, CC6.2 |
+| Los tokens de API deben caducar | `token.apiExpiryRequired` | CC6.1, CC6.2 |
+| Máximo de las concesiones de agentes (días) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| Máximo de la ventana sin supervisión (horas) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
+| Correos de seguridad obligatorios | `notice.mandatorySecurityMails` | CC7.2 |
+| Dominios de invitación | `membership.inviteDomains` | CC6.2 |
+| Máximo del bloqueo por inactividad del almacén (minutos) | `config.maxIdleLockMinutes` | CC6.1 |
+| Máximo de la ventana de aprobación (minutos) | `config.approvalWindowMaxMinutes` | CC6.1, CC6.3 |
+| Permiso peligroso | `config.dangerousAllow` | CC6.3, CC8.1 |
+| Reinvitar tras un cambio de clave | `config.reinviteAfterKeyChange` | CC6.2, CC6.3 |
+| Mínimo de verificación adicional | `config.stepupMinimum` | CC6.1 |
+| Modos de IA desactivados | `console.aiModesDisabled` | CC6.3, CC8.1 |
+| Vigencia del pase SSH (días) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
+| Exigir passkey para desbloquear | `config.requirePasskey` | CC6.1 |
+| Clave de aprobación independiente | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| Contacto de seguridad | `notice.securityContact` | CC7.3 |
 
 ## Relacionado
 

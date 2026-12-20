@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: zh
-sourceHash: "b908cd695dff320c"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "4e34638f566a1e0a"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 ISO/IEC 27001:2022 是信息安全管理体系（ISMS）的国际标准。参考：[ISO/IEC 27001:2022](https://www.iso.org/standard/27001)。
@@ -54,6 +54,33 @@ Rediacc 是 ISMS 技术控制措施中的一个组成部分。它并不涵盖所
 - 审计日志导出可支持定期的安全审查。
 - `rdc machine status <machine> --system` 显示机器健康状况。
 - `rdc repo admin validate` 在意外关机或备份之后验证仓库的完整性。
+
+## 组织安全设置
+
+所有者和管理员在门户的“组织安全”页面为整个组织设置这些控制。该页面的合规导出列出每项设置的当前值、各安全级别下的取值以及下表中的附录 A 控制项，审计人员可以从导出中抽样，与本表核对。参见[组织安全](/zh/docs/organization-security)。
+
+| 设置 | 导出键 | 附录 A 控制项 |
+|---|---|---|
+| 要求双重验证 | `identity.twoFactorRequired` | A.5.17, A.8.5 |
+| 双重验证宽限期（天） | `identity.twoFactorGraceDays` | A.8.5 |
+| 会话空闲超时（分钟） | `session.idleMinutes` | A.8.5 |
+| 会话有效期（小时） | `session.absoluteHours` | A.8.5 |
+| API 令牌最长有效期（天） | `token.apiMaxDays` | A.5.17, A.8.5 |
+| API 令牌必须设置过期时间 | `token.apiExpiryRequired` | A.5.18 |
+| 代理授权最长有效期（天） | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| 无人值守时段最长时长（小时） | `console.unattendedMaxHours` | A.8.2 |
+| 强制安全邮件 | `notice.mandatorySecurityMails` | A.8.15 |
+| 邀请域名 | `membership.inviteDomains` | A.5.16 |
+| 存储空闲锁定上限（分钟） | `config.maxIdleLockMinutes` | A.8.5 |
+| 审批窗口上限（分钟） | `config.approvalWindowMaxMinutes` | A.8.2, A.8.5 |
+| 危险放行 | `config.dangerousAllow` | A.8.2 |
+| 密钥变更后重新邀请 | `config.reinviteAfterKeyChange` | A.5.18 |
+| 二次验证最低要求 | `config.stepupMinimum` | A.5.17, A.8.5 |
+| 已禁用 AI 模式 | `console.aiModesDisabled` | A.8.2 |
+| SSH 通行证期限（天） | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| 解锁需要通行密钥 | `config.requirePasskey` | A.8.5 |
+| 独立审批密钥 | `config.requireSeparateApprovalKey` | A.8.2 |
+| 安全联系人 | `notice.securityContact` | A.5.24 |
 
 ## 相关内容
 

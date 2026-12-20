@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: es
-sourceHash: "b908cd695dff320c"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "4e34638f566a1e0a"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 ISO/IEC 27001:2022 es la norma internacional para los sistemas de gestión de la seguridad de la información (SGSI). Referencia: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -54,6 +54,33 @@ El registro de auditoría muestra lo que se hizo, no si el cambio fue aprobado. 
 - La exportación del registro de auditoría permite las revisiones de seguridad periódicas.
 - `rdc machine status <machine> --system` muestra la salud de la máquina.
 - `rdc repo admin validate` verifica la integridad del repositorio tras un apagado inesperado o una copia de seguridad.
+
+## Ajustes de seguridad de la organización
+
+Los propietarios y administradores fijan estos controles para toda la organización en la página Seguridad de la org del portal. La exportación de cumplimiento de esa página recoge cada ajuste con su valor actual, su valor en cada nivel de seguridad y los controles del Anexo A de abajo, de modo que un auditor puede cotejar una muestra de la exportación con esta tabla. Consulta [Seguridad de la organización](/es/docs/organization-security).
+
+| Ajuste | Clave de exportación | Controles del Anexo A |
+|---|---|---|
+| Exigir autenticación de dos factores | `identity.twoFactorRequired` | A.5.17, A.8.5 |
+| Plazo de gracia de dos factores (días) | `identity.twoFactorGraceDays` | A.8.5 |
+| Tiempo de inactividad de la sesión (minutos) | `session.idleMinutes` | A.8.5 |
+| Duración de la sesión (horas) | `session.absoluteHours` | A.8.5 |
+| Máximo de los tokens de API (días) | `token.apiMaxDays` | A.5.17, A.8.5 |
+| Los tokens de API deben caducar | `token.apiExpiryRequired` | A.5.18 |
+| Máximo de las concesiones de agentes (días) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Máximo de la ventana sin supervisión (horas) | `console.unattendedMaxHours` | A.8.2 |
+| Correos de seguridad obligatorios | `notice.mandatorySecurityMails` | A.8.15 |
+| Dominios de invitación | `membership.inviteDomains` | A.5.16 |
+| Máximo del bloqueo por inactividad del almacén (minutos) | `config.maxIdleLockMinutes` | A.8.5 |
+| Máximo de la ventana de aprobación (minutos) | `config.approvalWindowMaxMinutes` | A.8.2, A.8.5 |
+| Permiso peligroso | `config.dangerousAllow` | A.8.2 |
+| Reinvitar tras un cambio de clave | `config.reinviteAfterKeyChange` | A.5.18 |
+| Mínimo de verificación adicional | `config.stepupMinimum` | A.5.17, A.8.5 |
+| Modos de IA desactivados | `console.aiModesDisabled` | A.8.2 |
+| Vigencia del pase SSH (días) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| Exigir passkey para desbloquear | `config.requirePasskey` | A.8.5 |
+| Clave de aprobación independiente | `config.requireSeparateApprovalKey` | A.8.2 |
+| Contacto de seguridad | `notice.securityContact` | A.5.24 |
 
 ## Relacionado
 

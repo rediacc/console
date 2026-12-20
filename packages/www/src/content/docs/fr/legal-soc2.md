@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: fr
-sourceHash: "4bcfe05f407bf004"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "24cad36a27a041db"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 SOC 2 est un cadre d'attestation de l'AICPA. Un auditeur vérifie si les contrôles d'une organisation fonctionnent selon cinq critères des services de confiance : sécurité, disponibilité, intégrité du traitement, confidentialité et vie privée. Référence : [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -53,6 +53,33 @@ Les opérations sur les machines sont enregistrées dans le journal d'audit avec
 - **Tokens d'API.** Permissions limitées et liaison facultative à l'IP. Les tokens sont révoqués lorsqu'un membre quitte l'équipe.
 - **Dépôts.** L'accès à un dépôt n'accorde pas l'accès à un autre sur la même machine.
 - **Stockage de configuration.** Tokens tournants et révocation immédiate des membres. Voir [Stockage de configuration](/fr/docs/config-storage).
+
+## Paramètres de sécurité de l'organisation
+
+Les propriétaires et les admins règlent ces contrôles pour toute l'organisation sur la page Sécurité de l'org du portail. L'export de conformité de cette page reprend chaque paramètre avec sa valeur actuelle, sa valeur à chaque niveau de sécurité et les critères ci-dessous, ce qui permet à un auditeur de rapprocher un échantillon de l'export de ce tableau. Voir [Sécurité de l'organisation](/fr/docs/organization-security).
+
+| Paramètre | Clé d'export | Critères SOC 2 |
+|---|---|---|
+| Exiger l'authentification à deux facteurs | `identity.twoFactorRequired` | CC6.1, CC6.2 |
+| Délai de grâce à deux facteurs (jours) | `identity.twoFactorGraceDays` | CC6.1 |
+| Délai d'inactivité de la session (minutes) | `session.idleMinutes` | CC6.1 |
+| Durée de la session (heures) | `session.absoluteHours` | CC6.1 |
+| Durée maximale des jetons d'API (jours) | `token.apiMaxDays` | CC6.1, CC6.2 |
+| Les jetons d'API doivent expirer | `token.apiExpiryRequired` | CC6.1, CC6.2 |
+| Durée maximale des autorisations d'agent (jours) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| Durée maximale de la fenêtre sans surveillance (heures) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
+| E-mails de sécurité obligatoires | `notice.mandatorySecurityMails` | CC7.2 |
+| Domaines d'invitation | `membership.inviteDomains` | CC6.2 |
+| Verrouillage par inactivité du stockage, maximum (minutes) | `config.maxIdleLockMinutes` | CC6.1 |
+| Fenêtre d'approbation, maximum (minutes) | `config.approvalWindowMaxMinutes` | CC6.1, CC6.3 |
+| Autorisation dangereuse | `config.dangerousAllow` | CC6.3, CC8.1 |
+| Réinviter après un changement de clé | `config.reinviteAfterKeyChange` | CC6.2, CC6.3 |
+| Minimum de réauthentification | `config.stepupMinimum` | CC6.1 |
+| Modes IA désactivés | `console.aiModesDisabled` | CC6.3, CC8.1 |
+| Validité du pass SSH (jours) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
+| Exiger une passkey pour déverrouiller | `config.requirePasskey` | CC6.1 |
+| Clé d'approbation distincte | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| Contact sécurité | `notice.securityContact` | CC7.3 |
 
 ## Voir aussi
 

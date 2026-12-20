@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: ar
-sourceHash: "4bcfe05f407bf004"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "24cad36a27a041db"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 SOC 2 إطار توثيق من AICPA. يختبر المدقق ما إذا كانت ضوابط المؤسسة تعمل وفق خمسة معايير لخدمات الثقة: الأمن والتوفر وسلامة المعالجة والسرية والخصوصية. المرجع: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -53,6 +53,33 @@ SOC 2 إطار توثيق من AICPA. يختبر المدقق ما إذا كان
 - **رموز API.** صلاحيات محددة النطاق وربط اختياري بعنوان IP. تُلغى الرموز عندما يغادر عضو الفريق.
 - **المستودعات.** الوصول إلى مستودع لا يمنح الوصول إلى آخر على الجهاز نفسه.
 - **مخزن الإعدادات.** رموز دوّارة وإلغاء فوري للأعضاء. راجع [تخزين الإعدادات](/ar/docs/config-storage).
+
+## إعدادات أمان المؤسسة
+
+يضبط المالكون والمسؤولون هذه الضوابط للمؤسسة كلها من صفحة أمان المؤسسة في البوابة. ويسرد تصدير الامتثال في تلك الصفحة كل إعداد مع قيمته الحالية وقيمته في كل مستوى أمان والمعايير الواردة أدناه، فيستطيع المدقق مطابقة عينات من التصدير مع هذا الجدول. راجع [أمان المؤسسة](/ar/docs/organization-security).
+
+| الإعداد | مفتاح التصدير | معايير SOC 2 |
+|---|---|---|
+| اشتراط المصادقة الثنائية | `identity.twoFactorRequired` | CC6.1, CC6.2 |
+| مهلة السماح للمصادقة الثنائية (أيام) | `identity.twoFactorGraceDays` | CC6.1 |
+| مهلة عدم نشاط الجلسة (دقائق) | `session.idleMinutes` | CC6.1 |
+| مدة الجلسة (ساعات) | `session.absoluteHours` | CC6.1 |
+| الحد الأقصى لرمز API (أيام) | `token.apiMaxDays` | CC6.1, CC6.2 |
+| يجب أن تنتهي صلاحية رموز API | `token.apiExpiryRequired` | CC6.1, CC6.2 |
+| الحد الأقصى لإذن الوكيل (أيام) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| الحد الأقصى لنافذة بلا إشراف (ساعات) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
+| رسائل الأمان الإلزامية | `notice.mandatorySecurityMails` | CC7.2 |
+| نطاقات الدعوة | `membership.inviteDomains` | CC6.2 |
+| الحد الأقصى لقفل المخزن عند الخمول (دقائق) | `config.maxIdleLockMinutes` | CC6.1 |
+| الحد الأقصى لنافذة الموافقة (دقائق) | `config.approvalWindowMaxMinutes` | CC6.1, CC6.3 |
+| سماح خطير | `config.dangerousAllow` | CC6.3, CC8.1 |
+| إعادة الدعوة بعد تغيير المفتاح | `config.reinviteAfterKeyChange` | CC6.2, CC6.3 |
+| الحد الأدنى للتحقق الإضافي | `config.stepupMinimum` | CC6.1 |
+| أوضاع الذكاء الاصطناعي معطّلة | `console.aiModesDisabled` | CC6.3, CC8.1 |
+| مدة صلاحية تصريح SSH (أيام) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
+| اشتراط مفتاح المرور للفتح | `config.requirePasskey` | CC6.1 |
+| مفتاح موافقة منفصل | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| جهة الاتصال الأمنية | `notice.securityContact` | CC7.3 |
 
 ## ذات صلة
 

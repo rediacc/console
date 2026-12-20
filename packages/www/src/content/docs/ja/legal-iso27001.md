@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: ja
-sourceHash: "b908cd695dff320c"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "4e34638f566a1e0a"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 ISO/IEC 27001:2022は、情報セキュリティマネジメントシステム（ISMS）の国際規格です。参照：[ISO/IEC 27001:2022](https://www.iso.org/standard/27001)
@@ -54,6 +54,33 @@ Rediaccは、ISMSにおける技術的な管理策の1つの構成要素です�
 - 監査ログのエクスポートは、定期的なセキュリティレビューに使えます。
 - `rdc machine status <machine> --system`は、マシンのヘルスを表示します。
 - `rdc repo admin validate`は、予期しないシャットダウンの後や、バックアップの後に、リポジトリの完全性を検証します。
+
+## 組織のセキュリティ設定
+
+オーナーと管理者は、ポータルの「組織のセキュリティ」ページで、組織全体に対してこれらの管理策を設定します。同じページのコンプライアンスエクスポートには、各設定の現在の値、セキュリティレベルごとの値、下表の附属書Aの管理策が載るため、監査人はエクスポートからサンプルを取ってこの表と照合できます。[組織のセキュリティ](/ja/docs/organization-security)を参照してください。
+
+| 設定 | エクスポートのキー | 附属書Aの管理策 |
+|---|---|---|
+| 二要素認証を必須にする | `identity.twoFactorRequired` | A.5.17, A.8.5 |
+| 二要素認証の猶予期間 (日) | `identity.twoFactorGraceDays` | A.8.5 |
+| セッションの無操作タイムアウト (分) | `session.idleMinutes` | A.8.5 |
+| セッションの有効期間 (時間) | `session.absoluteHours` | A.8.5 |
+| APIトークンの上限 (日) | `token.apiMaxDays` | A.5.17, A.8.5 |
+| APIトークンに有効期限を必須にする | `token.apiExpiryRequired` | A.5.18 |
+| エージェント許可の上限 (日) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| 無人ウィンドウの上限 (時間) | `console.unattendedMaxHours` | A.8.2 |
+| 必須のセキュリティメール | `notice.mandatorySecurityMails` | A.8.15 |
+| 招待ドメイン | `membership.inviteDomains` | A.5.16 |
+| ストレージのアイドルロック上限 (分) | `config.maxIdleLockMinutes` | A.8.5 |
+| 承認ウィンドウの上限 (分) | `config.approvalWindowMaxMinutes` | A.8.2, A.8.5 |
+| 危険な許可 | `config.dangerousAllow` | A.8.2 |
+| キー変更後に再招待 | `config.reinviteAfterKeyChange` | A.5.18 |
+| 追加認証の最低レベル | `config.stepupMinimum` | A.5.17, A.8.5 |
+| AIモードを無効化 | `console.aiModesDisabled` | A.8.2 |
+| SSHパスの有効期間 (日) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| ロック解除にパスキーを必須にする | `config.requirePasskey` | A.8.5 |
+| 別の承認キー | `config.requireSeparateApprovalKey` | A.8.2 |
+| セキュリティ連絡先 | `notice.securityContact` | A.5.24 |
 
 ## 関連ページ
 

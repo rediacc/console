@@ -7,6 +7,10 @@ tags:
 subcategory: frameworks
 order: 2
 language: en
+proofs:
+  - id: settings-controls
+    ref: packages/shared/src/policy/security-levels.ts#SECURITY_SETTINGS
+    hash: 8e0d37bb18a0
 ---
 
 SOC 2 is an attestation framework from the AICPA. An auditor tests whether an organization's controls work against five Trust Services Criteria: security, availability, processing integrity, confidentiality and privacy. Reference: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -51,6 +55,34 @@ The machine operations are recorded in the audit log with a timestamp and the ac
 - **API tokens.** Scoped permissions and optional IP binding. Tokens are revoked when a member leaves the team.
 - **Repositories.** Access to one repository does not grant access to another on the same machine.
 - **Config store.** Rotating tokens and immediate member revocation. See [Config Storage](/en/docs/config-storage).
+
+## Organization Security Settings
+<!-- proof: settings-controls -->
+
+Owners and admins set these controls for the whole organization on the Org security page of the portal. The compliance export on that page lists each setting with its current value, its value at each security level and the criteria below, so an auditor can sample the export against this table. See [Organization Security](/en/docs/organization-security).
+
+| Setting | Export key | SOC 2 criteria |
+|---|---|---|
+| Require two-factor | `identity.twoFactorRequired` | CC6.1, CC6.2 |
+| Two-factor grace (days) | `identity.twoFactorGraceDays` | CC6.1 |
+| Session idle timeout (minutes) | `session.idleMinutes` | CC6.1 |
+| Session lifetime (hours) | `session.absoluteHours` | CC6.1 |
+| API token maximum (days) | `token.apiMaxDays` | CC6.1, CC6.2 |
+| API tokens must expire | `token.apiExpiryRequired` | CC6.1, CC6.2 |
+| Agent grant maximum (days) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| Unattended window maximum (hours) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
+| Mandatory security mails | `notice.mandatorySecurityMails` | CC7.2 |
+| Invite domains | `membership.inviteDomains` | CC6.2 |
+| Store idle lock maximum (minutes) | `config.maxIdleLockMinutes` | CC6.1 |
+| Approval window maximum (minutes) | `config.approvalWindowMaxMinutes` | CC6.1, CC6.3 |
+| Dangerous allow | `config.dangerousAllow` | CC6.3, CC8.1 |
+| Reinvite after key change | `config.reinviteAfterKeyChange` | CC6.2, CC6.3 |
+| Step-up minimum | `config.stepupMinimum` | CC6.1 |
+| AI modes disabled | `console.aiModesDisabled` | CC6.3, CC8.1 |
+| SSH pass horizon (days) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
+| Require passkey to unlock | `config.requirePasskey` | CC6.1 |
+| Separate approval key | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| Security contact | `notice.securityContact` | CC7.3 |
 
 ## Related
 

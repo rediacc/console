@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: de
-sourceHash: "b908cd695dff320c"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "4e34638f566a1e0a"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 ISO/IEC 27001:2022 ist der internationale Standard für Informationssicherheits-Managementsysteme (ISMS). Referenz: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -54,6 +54,33 @@ Das Audit-Log zeigt, was getan wurde, nicht ob die Änderung genehmigt wurde. Di
 - Der Export des Audit-Logs unterstützt regelmäßige Sicherheitsprüfungen.
 - `rdc machine status <machine> --system` zeigt den Zustand der Maschine.
 - `rdc repo admin validate` prüft die Repository-Integrität nach einem unerwarteten Herunterfahren oder einem Backup.
+
+## Sicherheitseinstellungen der Organisation
+
+Inhaber und Admins legen diese Kontrollen auf der Seite Org-Sicherheit im Portal für die ganze Organisation fest. Der Compliance-Export auf dieser Seite führt jede Einstellung mit ihrem aktuellen Wert, ihrem Wert auf jeder Sicherheitsstufe und den unten genannten Annex-A-Kontrollen auf, sodass ein Prüfer Stichproben aus dem Export mit dieser Tabelle abgleichen kann. Siehe [Organisationssicherheit](/de/docs/organization-security).
+
+| Einstellung | Export-Schlüssel | Annex-A-Kontrollen |
+|---|---|---|
+| Zwei-Faktor verlangen | `identity.twoFactorRequired` | A.5.17, A.8.5 |
+| Frist für Zwei-Faktor (Tage) | `identity.twoFactorGraceDays` | A.8.5 |
+| Leerlauf-Timeout der Sitzung (Minuten) | `session.idleMinutes` | A.8.5 |
+| Sitzungsdauer (Stunden) | `session.absoluteHours` | A.8.5 |
+| Maximale Laufzeit von API-Token (Tage) | `token.apiMaxDays` | A.5.17, A.8.5 |
+| API-Token müssen ablaufen | `token.apiExpiryRequired` | A.5.18 |
+| Maximale Laufzeit von Agent-Freigaben (Tage) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Maximale Dauer unbeaufsichtigter Zeitfenster (Stunden) | `console.unattendedMaxHours` | A.8.2 |
+| Verpflichtende Sicherheitsmails | `notice.mandatorySecurityMails` | A.8.15 |
+| Einladungsdomains | `membership.inviteDomains` | A.5.16 |
+| Maximale Leerlaufsperre des Speichers (Minuten) | `config.maxIdleLockMinutes` | A.8.5 |
+| Maximales Genehmigungsfenster (Minuten) | `config.approvalWindowMaxMinutes` | A.8.2, A.8.5 |
+| Gefährliche Freigabe | `config.dangerousAllow` | A.8.2 |
+| Nach Schlüsselwechsel neu einladen | `config.reinviteAfterKeyChange` | A.5.18 |
+| Mindeststufe für Step-up | `config.stepupMinimum` | A.5.17, A.8.5 |
+| KI-Modi deaktiviert | `console.aiModesDisabled` | A.8.2 |
+| Gültigkeit des SSH-Passes (Tage) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| Passkey zum Entsperren verlangen | `config.requirePasskey` | A.8.5 |
+| Separater Genehmigungsschlüssel | `config.requireSeparateApprovalKey` | A.8.2 |
+| Sicherheitskontakt | `notice.securityContact` | A.5.24 |
 
 ## Verwandte Themen
 

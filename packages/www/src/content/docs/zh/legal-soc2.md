@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: zh
-sourceHash: "4bcfe05f407bf004"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "24cad36a27a041db"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 SOC 2 是 AICPA 的鉴证框架。审计员会依据五项信任服务标准测试组织的控制措施是否有效：安全性、可用性、处理完整性、保密性和隐私。参考：[AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)。
@@ -53,6 +53,33 @@ Rediacc 对自托管工具没有 SOC 2 报告，也无法让组织合规。它�
 - **API 令牌。** 限定范围的权限和可选的 IP 绑定。成员离开团队时令牌会被吊销。
 - **仓库。** 有权访问某个仓库，并不意味着有权访问同一台机器上的另一个仓库。
 - **配置存储。** 轮换的令牌和立即生效的成员吊销。参见[配置存储](/zh/docs/config-storage)。
+
+## 组织安全设置
+
+所有者和管理员在门户的“组织安全”页面为整个组织设置这些控制。该页面的合规导出列出每项设置的当前值、各安全级别下的取值以及下表中的准则，审计人员可以从导出中抽样，与本表核对。参见[组织安全](/zh/docs/organization-security)。
+
+| 设置 | 导出键 | SOC 2 准则 |
+|---|---|---|
+| 要求双重验证 | `identity.twoFactorRequired` | CC6.1, CC6.2 |
+| 双重验证宽限期（天） | `identity.twoFactorGraceDays` | CC6.1 |
+| 会话空闲超时（分钟） | `session.idleMinutes` | CC6.1 |
+| 会话有效期（小时） | `session.absoluteHours` | CC6.1 |
+| API 令牌最长有效期（天） | `token.apiMaxDays` | CC6.1, CC6.2 |
+| API 令牌必须设置过期时间 | `token.apiExpiryRequired` | CC6.1, CC6.2 |
+| 代理授权最长有效期（天） | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| 无人值守时段最长时长（小时） | `console.unattendedMaxHours` | CC6.3, CC8.1 |
+| 强制安全邮件 | `notice.mandatorySecurityMails` | CC7.2 |
+| 邀请域名 | `membership.inviteDomains` | CC6.2 |
+| 存储空闲锁定上限（分钟） | `config.maxIdleLockMinutes` | CC6.1 |
+| 审批窗口上限（分钟） | `config.approvalWindowMaxMinutes` | CC6.1, CC6.3 |
+| 危险放行 | `config.dangerousAllow` | CC6.3, CC8.1 |
+| 密钥变更后重新邀请 | `config.reinviteAfterKeyChange` | CC6.2, CC6.3 |
+| 二次验证最低要求 | `config.stepupMinimum` | CC6.1 |
+| 已禁用 AI 模式 | `console.aiModesDisabled` | CC6.3, CC8.1 |
+| SSH 通行证期限（天） | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
+| 解锁需要通行密钥 | `config.requirePasskey` | CC6.1 |
+| 独立审批密钥 | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| 安全联系人 | `notice.securityContact` | CC7.3 |
 
 ## 相关内容
 

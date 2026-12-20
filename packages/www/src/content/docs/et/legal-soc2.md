@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: et
-sourceHash: "4bcfe05f407bf004"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "24cad36a27a041db"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 SOC 2 on AICPA kinnitusraamistik. Audiitor testib, kas organisatsiooni kontrollid toimivad viie usaldusteenuste kriteeriumi vastu: turvalisus, saadavus, töötlemise terviklikkus, konfidentsiaalsus ja privaatsus. Viide: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -53,6 +53,33 @@ Masinatoimingud salvestatakse auditilogisse ajatempli ja tegutseva identiteediga
 - **API tokenid.** Ulatatud õigused ja valikuline IP-ga sidumine. Tokenid tühistatakse, kui liige meeskonnast lahkub.
 - **Hoidlad.** Ligipääs ühele hoidlale ei anna ligipääsu teisele samas masinas.
 - **Konfiguratsioonisalv.** Roteeruvad tokenid ja liikme kohene tühistamine. Vaata [Konfiguratsioonisalv](/et/docs/config-storage).
+
+## Organisatsiooni turvaseaded
+
+Omanikud ja administraatorid määravad need kontrollid kogu organisatsioonile portaali lehel Org turvalisus. Selle lehe vastavuse eksport loetleb iga seade koos praeguse väärtuse, väärtusega igal turvatasemel ja allpool toodud kriteeriumidega, nii et audiitor saab ekspordist võetud valimit selle tabeliga võrrelda. Vaata [Organisatsiooni turvalisus](/et/docs/organization-security).
+
+| Seade | Ekspordi võti | SOC 2 kriteeriumid |
+|---|---|---|
+| Nõua kahefaktorilist autentimist | `identity.twoFactorRequired` | CC6.1, CC6.2 |
+| Kahefaktorilise autentimise ajapikendus (päeva) | `identity.twoFactorGraceDays` | CC6.1 |
+| Seansi tegevusetuse ajalimiit (minutit) | `session.idleMinutes` | CC6.1 |
+| Seansi kestus (tundi) | `session.absoluteHours` | CC6.1 |
+| API tokeni maksimaalne kehtivus (päeva) | `token.apiMaxDays` | CC6.1, CC6.2 |
+| API tokenid peavad aeguma | `token.apiExpiryRequired` | CC6.1, CC6.2 |
+| Agendiloa maksimaalne kehtivus (päeva) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| Järelevalveta akna maksimaalne kestus (tundi) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
+| Kohustuslikud turvakirjad | `notice.mandatorySecurityMails` | CC7.2 |
+| Kutsedomeenid | `membership.inviteDomains` | CC6.2 |
+| Hoidla tegevusetuse lukustuse maksimum (minutit) | `config.maxIdleLockMinutes` | CC6.1 |
+| Kinnitusakna maksimum (minutit) | `config.approvalWindowMaxMinutes` | CC6.1, CC6.3 |
+| Ohtlik lubamine | `config.dangerousAllow` | CC6.3, CC8.1 |
+| Kutsu uuesti pärast võtmevahetust | `config.reinviteAfterKeyChange` | CC6.2, CC6.3 |
+| Täiendava kinnituse miinimum | `config.stepupMinimum` | CC6.1 |
+| Tehisintellekti režiimid keelatud | `console.aiModesDisabled` | CC6.3, CC8.1 |
+| SSH-pääsme ajahorisont (päeva) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
+| Nõua avamiseks pääsuvõtit | `config.requirePasskey` | CC6.1 |
+| Eraldi kinnitusvõti | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| Turvakontakt | `notice.securityContact` | CC7.3 |
 
 ## Seotud
 

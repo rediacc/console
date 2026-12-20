@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: tr
-sourceHash: "4bcfe05f407bf004"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "24cad36a27a041db"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 SOC 2, AICPA'nın bir güvence çerçevesidir. Bir denetçi, bir organizasyonun kontrollerinin beş Güven Hizmeti Ölçütüne göre çalışıp çalışmadığını sınar: güvenlik, erişilebilirlik, işleme bütünlüğü, gizlilik ve mahremiyet. Referans: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -53,6 +53,33 @@ Makine işlemleri denetim günlüğüne zaman damgası ve işlemi yapan kimlikle
 - **API token'ları.** Kapsamlı izinler ve isteğe bağlı IP bağlama. Bir üye ekipten ayrıldığında token'lar iptal edilir.
 - **Depolar.** Bir depoya erişim, aynı makinedeki başka bir depoya erişim vermez.
 - **Yapılandırma deposu.** Dönen token'lar ve anında üye iptali. Bkz. [Yapılandırma Depolama](/tr/docs/config-storage).
+
+## Kuruluş Güvenlik Ayarları
+
+Sahipler ve yöneticiler bu kontrolleri portaldaki Kuruluş güvenliği sayfasından tüm kuruluş için belirler. Aynı sayfadaki uyumluluk dışa aktarımı her ayarı geçerli değeri, her güvenlik seviyesindeki değeri ve aşağıdaki ölçütlerle birlikte listeler; böylece bir denetçi dışa aktarımdan aldığı örneği bu tabloyla karşılaştırabilir. Bkz. [Kuruluş Güvenliği](/tr/docs/organization-security).
+
+| Ayar | Dışa aktarım anahtarı | SOC 2 ölçütleri |
+|---|---|---|
+| İki faktörlü doğrulamayı zorunlu kıl | `identity.twoFactorRequired` | CC6.1, CC6.2 |
+| İki faktörlü doğrulama süre tanıma (gün) | `identity.twoFactorGraceDays` | CC6.1 |
+| Oturum boşta kalma zaman aşımı (dakika) | `session.idleMinutes` | CC6.1 |
+| Oturum süresi (saat) | `session.absoluteHours` | CC6.1 |
+| API belirteci azami süresi (gün) | `token.apiMaxDays` | CC6.1, CC6.2 |
+| API belirteçlerinin süresi dolmalı | `token.apiExpiryRequired` | CC6.1, CC6.2 |
+| Aracı yetkisi azami süresi (gün) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| Gözetimsiz pencere azami süresi (saat) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
+| Zorunlu güvenlik e-postaları | `notice.mandatorySecurityMails` | CC7.2 |
+| Davet alan adları | `membership.inviteDomains` | CC6.2 |
+| Depo boşta kilitleme azami süresi (dakika) | `config.maxIdleLockMinutes` | CC6.1 |
+| Onay penceresi azami süresi (dakika) | `config.approvalWindowMaxMinutes` | CC6.1, CC6.3 |
+| Tehlikeli izin | `config.dangerousAllow` | CC6.3, CC8.1 |
+| Anahtar değişiminden sonra yeniden davet et | `config.reinviteAfterKeyChange` | CC6.2, CC6.3 |
+| Ek doğrulama alt sınırı | `config.stepupMinimum` | CC6.1 |
+| Yapay zeka modları kapalı | `console.aiModesDisabled` | CC6.3, CC8.1 |
+| SSH geçişi ufku (gün) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
+| Kilidi açmak için passkey iste | `config.requirePasskey` | CC6.1 |
+| Ayrı onay anahtarı | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| Güvenlik iletişim kişisi | `notice.securityContact` | CC7.3 |
 
 ## İlgili sayfalar
 

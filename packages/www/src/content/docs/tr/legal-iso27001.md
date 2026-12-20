@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: tr
-sourceHash: "b908cd695dff320c"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "4e34638f566a1e0a"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 ISO/IEC 27001:2022, bilgi güvenliği yönetim sistemleri (ISMS) için uluslararası standarttır. Referans: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -54,6 +54,33 @@ Denetim günlüğü neyin yapıldığını gösterir, değişikliğin onaylanıp
 - Denetim günlüğü dışa aktarımı, dönemsel güvenlik incelemelerini destekler.
 - `rdc machine status <machine> --system` makine sağlığını gösterir.
 - `rdc repo admin validate`, beklenmedik bir kapanıştan veya bir yedekten sonra depo bütünlüğünü doğrular.
+
+## Kuruluş Güvenlik Ayarları
+
+Sahipler ve yöneticiler bu kontrolleri portaldaki Kuruluş güvenliği sayfasından tüm kuruluş için belirler. Aynı sayfadaki uyumluluk dışa aktarımı her ayarı geçerli değeri, her güvenlik seviyesindeki değeri ve aşağıdaki Ek A kontrolleriyle birlikte listeler; böylece bir denetçi dışa aktarımdan aldığı örneği bu tabloyla karşılaştırabilir. Bkz. [Kuruluş Güvenliği](/tr/docs/organization-security).
+
+| Ayar | Dışa aktarım anahtarı | Ek A kontrolleri |
+|---|---|---|
+| İki faktörlü doğrulamayı zorunlu kıl | `identity.twoFactorRequired` | A.5.17, A.8.5 |
+| İki faktörlü doğrulama süre tanıma (gün) | `identity.twoFactorGraceDays` | A.8.5 |
+| Oturum boşta kalma zaman aşımı (dakika) | `session.idleMinutes` | A.8.5 |
+| Oturum süresi (saat) | `session.absoluteHours` | A.8.5 |
+| API belirteci azami süresi (gün) | `token.apiMaxDays` | A.5.17, A.8.5 |
+| API belirteçlerinin süresi dolmalı | `token.apiExpiryRequired` | A.5.18 |
+| Aracı yetkisi azami süresi (gün) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Gözetimsiz pencere azami süresi (saat) | `console.unattendedMaxHours` | A.8.2 |
+| Zorunlu güvenlik e-postaları | `notice.mandatorySecurityMails` | A.8.15 |
+| Davet alan adları | `membership.inviteDomains` | A.5.16 |
+| Depo boşta kilitleme azami süresi (dakika) | `config.maxIdleLockMinutes` | A.8.5 |
+| Onay penceresi azami süresi (dakika) | `config.approvalWindowMaxMinutes` | A.8.2, A.8.5 |
+| Tehlikeli izin | `config.dangerousAllow` | A.8.2 |
+| Anahtar değişiminden sonra yeniden davet et | `config.reinviteAfterKeyChange` | A.5.18 |
+| Ek doğrulama alt sınırı | `config.stepupMinimum` | A.5.17, A.8.5 |
+| Yapay zeka modları kapalı | `console.aiModesDisabled` | A.8.2 |
+| SSH geçişi ufku (gün) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| Kilidi açmak için passkey iste | `config.requirePasskey` | A.8.5 |
+| Ayrı onay anahtarı | `config.requireSeparateApprovalKey` | A.8.2 |
+| Güvenlik iletişim kişisi | `notice.securityContact` | A.5.24 |
 
 ## İlgili sayfalar
 

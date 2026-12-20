@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: ko
-sourceHash: "b908cd695dff320c"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "4e34638f566a1e0a"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 ISO/IEC 27001:2022는 정보 보안 관리 체계(ISMS)에 대한 국제 표준입니다. 참고: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -54,6 +54,33 @@ Rediacc는 ISMS의 기술적 통제를 이루는 구성 요소 중 하나입니�
 - 감사 로그 내보내기는 정기적인 보안 검토를 뒷받침합니다.
 - `rdc machine status <machine> --system`은 머신 상태를 보여 줍니다.
 - `rdc repo admin validate`는 예기치 않은 종료나 백업 후에 리포지토리 무결성을 검증합니다.
+
+## 조직 보안 설정
+
+소유자와 관리자는 포털의 조직 보안 페이지에서 조직 전체에 적용할 이 통제 항목을 설정합니다. 같은 페이지의 규정 준수 내보내기는 각 설정의 현재 값, 보안 레벨별 값, 아래 부속서 A 통제 항목을 함께 보여 주므로 감사인은 내보내기에서 표본을 골라 이 표와 대조할 수 있습니다. [조직 보안](/ko/docs/organization-security)을 참고하세요.
+
+| 설정 | 내보내기 키 | 부속서 A 통제 항목 |
+|---|---|---|
+| 2단계 인증 필수 | `identity.twoFactorRequired` | A.5.17, A.8.5 |
+| 2단계 인증 유예 기간(일) | `identity.twoFactorGraceDays` | A.8.5 |
+| 세션 유휴 시간 제한(분) | `session.idleMinutes` | A.8.5 |
+| 세션 유지 시간(시간) | `session.absoluteHours` | A.8.5 |
+| API 토큰 최대 기간(일) | `token.apiMaxDays` | A.5.17, A.8.5 |
+| API 토큰 만료 필수 | `token.apiExpiryRequired` | A.5.18 |
+| 에이전트 권한 최대 기간(일) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| 무인 실행 구간 최대 시간(시간) | `console.unattendedMaxHours` | A.8.2 |
+| 필수 보안 메일 | `notice.mandatorySecurityMails` | A.8.15 |
+| 초대 도메인 | `membership.inviteDomains` | A.5.16 |
+| 저장소 유휴 잠금 최대 시간(분) | `config.maxIdleLockMinutes` | A.8.5 |
+| 승인 창 최대 시간(분) | `config.approvalWindowMaxMinutes` | A.8.2, A.8.5 |
+| 위험한 허용 | `config.dangerousAllow` | A.8.2 |
+| 키 변경 후 다시 초대 | `config.reinviteAfterKeyChange` | A.5.18 |
+| 추가 인증 최소 수준 | `config.stepupMinimum` | A.5.17, A.8.5 |
+| AI 모드 비활성화 | `console.aiModesDisabled` | A.8.2 |
+| SSH 패스 유효 기간(일) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| 잠금 해제에 패스키 필수 | `config.requirePasskey` | A.8.5 |
+| 별도 승인 키 | `config.requireSeparateApprovalKey` | A.8.2 |
+| 보안 담당자 | `notice.securityContact` | A.5.24 |
 
 ## 관련 문서
 

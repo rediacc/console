@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: pt
-sourceHash: "b908cd695dff320c"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "4e34638f566a1e0a"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 A ISO/IEC 27001:2022 é a norma internacional para sistemas de gestão de segurança da informação (SGSI). Referência: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -54,6 +54,33 @@ O registo de auditoria mostra o que foi feito, não se a alteração foi aprovad
 - A exportação do registo de auditoria apoia as revisões de segurança periódicas.
 - O `rdc machine status <machine> --system` mostra a saúde da máquina.
 - O `rdc repo admin validate` verifica a integridade do repositório após um encerramento inesperado ou um backup.
+
+## Configurações de segurança da organização
+
+Proprietários e administradores definem estes controles para toda a organização na página Segurança da org do portal. A exportação de conformidade dessa página traz cada configuração com o valor atual, o valor em cada nível de segurança e os controles do Anexo A abaixo, para que um auditor possa conferir uma amostra da exportação com esta tabela. Consulte [Segurança da organização](/pt/docs/organization-security).
+
+| Configuração | Chave da exportação | Controles do Anexo A |
+|---|---|---|
+| Exigir autenticação em dois fatores | `identity.twoFactorRequired` | A.5.17, A.8.5 |
+| Prazo de tolerância dos dois fatores (dias) | `identity.twoFactorGraceDays` | A.8.5 |
+| Tempo limite de inatividade da sessão (minutos) | `session.idleMinutes` | A.8.5 |
+| Duração da sessão (horas) | `session.absoluteHours` | A.8.5 |
+| Máximo dos tokens de API (dias) | `token.apiMaxDays` | A.5.17, A.8.5 |
+| Os tokens de API têm de expirar | `token.apiExpiryRequired` | A.5.18 |
+| Máximo das concessões de agente (dias) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Máximo da janela sem supervisão (horas) | `console.unattendedMaxHours` | A.8.2 |
+| E-mails de segurança obrigatórios | `notice.mandatorySecurityMails` | A.8.15 |
+| Domínios de convite | `membership.inviteDomains` | A.5.16 |
+| Máximo do bloqueio por inatividade do armazenamento (minutos) | `config.maxIdleLockMinutes` | A.8.5 |
+| Máximo da janela de aprovação (minutos) | `config.approvalWindowMaxMinutes` | A.8.2, A.8.5 |
+| Permissão perigosa | `config.dangerousAllow` | A.8.2 |
+| Convidar novamente após mudança de chave | `config.reinviteAfterKeyChange` | A.5.18 |
+| Mínimo de verificação adicional | `config.stepupMinimum` | A.5.17, A.8.5 |
+| Modos de IA desativados | `console.aiModesDisabled` | A.8.2 |
+| Validade do passe SSH (dias) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| Exigir chave de acesso para desbloquear | `config.requirePasskey` | A.8.5 |
+| Chave de aprovação separada | `config.requireSeparateApprovalKey` | A.8.2 |
+| Contacto de segurança | `notice.securityContact` | A.5.24 |
 
 ## Relacionado
 

@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: de
-sourceHash: "4bcfe05f407bf004"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "24cad36a27a041db"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 SOC 2 ist ein Attestierungs-Rahmenwerk des AICPA. Ein Prüfer testet, ob die Kontrollen einer Organisation gegenüber fünf Trust-Services-Kriterien wirken: Sicherheit, Verfügbarkeit, Verarbeitungsintegrität, Vertraulichkeit und Datenschutz. Referenz: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -53,6 +53,33 @@ Die Maschinenvorgänge werden im Audit-Log mit Zeitstempel und handelnder Identi
 - **API-Token.** Berechtigungen mit Scope und optionale IP-Bindung. Token werden widerrufen, wenn ein Mitglied das Team verlässt.
 - **Repositories.** Der Zugriff auf ein Repository gewährt keinen Zugriff auf ein anderes auf derselben Maschine.
 - **Config-Store.** Rotierende Token und sofortiger Widerruf bei Mitgliedern. Siehe [Config Storage](/de/docs/config-storage).
+
+## Sicherheitseinstellungen der Organisation
+
+Inhaber und Admins legen diese Kontrollen auf der Seite Org-Sicherheit im Portal für die ganze Organisation fest. Der Compliance-Export auf dieser Seite führt jede Einstellung mit ihrem aktuellen Wert, ihrem Wert auf jeder Sicherheitsstufe und den unten genannten Kriterien auf, sodass ein Prüfer Stichproben aus dem Export mit dieser Tabelle abgleichen kann. Siehe [Organisationssicherheit](/de/docs/organization-security).
+
+| Einstellung | Export-Schlüssel | SOC-2-Kriterien |
+|---|---|---|
+| Zwei-Faktor verlangen | `identity.twoFactorRequired` | CC6.1, CC6.2 |
+| Frist für Zwei-Faktor (Tage) | `identity.twoFactorGraceDays` | CC6.1 |
+| Leerlauf-Timeout der Sitzung (Minuten) | `session.idleMinutes` | CC6.1 |
+| Sitzungsdauer (Stunden) | `session.absoluteHours` | CC6.1 |
+| Maximale Laufzeit von API-Token (Tage) | `token.apiMaxDays` | CC6.1, CC6.2 |
+| API-Token müssen ablaufen | `token.apiExpiryRequired` | CC6.1, CC6.2 |
+| Maximale Laufzeit von Agent-Freigaben (Tage) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| Maximale Dauer unbeaufsichtigter Zeitfenster (Stunden) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
+| Verpflichtende Sicherheitsmails | `notice.mandatorySecurityMails` | CC7.2 |
+| Einladungsdomains | `membership.inviteDomains` | CC6.2 |
+| Maximale Leerlaufsperre des Speichers (Minuten) | `config.maxIdleLockMinutes` | CC6.1 |
+| Maximales Genehmigungsfenster (Minuten) | `config.approvalWindowMaxMinutes` | CC6.1, CC6.3 |
+| Gefährliche Freigabe | `config.dangerousAllow` | CC6.3, CC8.1 |
+| Nach Schlüsselwechsel neu einladen | `config.reinviteAfterKeyChange` | CC6.2, CC6.3 |
+| Mindeststufe für Step-up | `config.stepupMinimum` | CC6.1 |
+| KI-Modi deaktiviert | `console.aiModesDisabled` | CC6.3, CC8.1 |
+| Gültigkeit des SSH-Passes (Tage) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
+| Passkey zum Entsperren verlangen | `config.requirePasskey` | CC6.1 |
+| Separater Genehmigungsschlüssel | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| Sicherheitskontakt | `notice.securityContact` | CC7.3 |
 
 ## Verwandte Themen
 

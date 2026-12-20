@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: ko
-sourceHash: "4bcfe05f407bf004"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "24cad36a27a041db"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 SOC 2는 AICPA의 인증(attestation) 프레임워크입니다. 감사인은 조직의 통제가 다섯 가지 신뢰 서비스 기준(보안, 가용성, 처리 무결성, 기밀성, 개인정보 보호)에 비추어 작동하는지 시험합니다. 참고: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
@@ -53,6 +53,33 @@ Rediacc는 셀프 호스팅 도구에 대한 SOC 2 보고서를 보유하고 있
 - **API 토큰.** 범위가 지정된 권한과 선택적 IP 바인딩. 구성원이 팀을 떠나면 토큰이 폐기됩니다.
 - **리포지토리.** 리포지토리 하나에 대한 접근이 같은 머신의 다른 리포지토리에 대한 접근을 부여하지 않습니다.
 - **구성 저장소.** 순환하는 토큰과 즉각적인 구성원 접근 폐기. [구성 스토리지](/ko/docs/config-storage)를 참고하세요.
+
+## 조직 보안 설정
+
+소유자와 관리자는 포털의 조직 보안 페이지에서 조직 전체에 적용할 이 통제 항목을 설정합니다. 같은 페이지의 규정 준수 내보내기는 각 설정의 현재 값, 보안 레벨별 값, 아래 기준을 함께 보여 주므로 감사인은 내보내기에서 표본을 골라 이 표와 대조할 수 있습니다. [조직 보안](/ko/docs/organization-security)을 참고하세요.
+
+| 설정 | 내보내기 키 | SOC 2 기준 |
+|---|---|---|
+| 2단계 인증 필수 | `identity.twoFactorRequired` | CC6.1, CC6.2 |
+| 2단계 인증 유예 기간(일) | `identity.twoFactorGraceDays` | CC6.1 |
+| 세션 유휴 시간 제한(분) | `session.idleMinutes` | CC6.1 |
+| 세션 유지 시간(시간) | `session.absoluteHours` | CC6.1 |
+| API 토큰 최대 기간(일) | `token.apiMaxDays` | CC6.1, CC6.2 |
+| API 토큰 만료 필수 | `token.apiExpiryRequired` | CC6.1, CC6.2 |
+| 에이전트 권한 최대 기간(일) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| 무인 실행 구간 최대 시간(시간) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
+| 필수 보안 메일 | `notice.mandatorySecurityMails` | CC7.2 |
+| 초대 도메인 | `membership.inviteDomains` | CC6.2 |
+| 저장소 유휴 잠금 최대 시간(분) | `config.maxIdleLockMinutes` | CC6.1 |
+| 승인 창 최대 시간(분) | `config.approvalWindowMaxMinutes` | CC6.1, CC6.3 |
+| 위험한 허용 | `config.dangerousAllow` | CC6.3, CC8.1 |
+| 키 변경 후 다시 초대 | `config.reinviteAfterKeyChange` | CC6.2, CC6.3 |
+| 추가 인증 최소 수준 | `config.stepupMinimum` | CC6.1 |
+| AI 모드 비활성화 | `console.aiModesDisabled` | CC6.3, CC8.1 |
+| SSH 패스 유효 기간(일) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
+| 잠금 해제에 패스키 필수 | `config.requirePasskey` | CC6.1 |
+| 별도 승인 키 | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| 보안 담당자 | `notice.securityContact` | CC7.3 |
 
 ## 관련 문서
 

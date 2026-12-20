@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: ja
-sourceHash: "4bcfe05f407bf004"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "24cad36a27a041db"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 SOC 2は、AICPAによる保証の枠組みです。監査人は、組織の管理策が、5つのトラストサービス規準（セキュリティ、可用性、処理の完全性、機密性、プライバシー）に照らして機能しているかを検証します。参照：[AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)
@@ -53,6 +53,33 @@ Rediaccは、セルフホスト型のツールについてSOC 2レポートを�
 - **APIトークン。** スコープ付きの権限と、オプションのIPバインド。メンバーがチームを離れると、トークンは失効します。
 - **リポジトリ。** 1つのリポジトリへのアクセスで、同じマシン上の別のリポジトリにアクセスできるようになることはありません。
 - **configストア。** ローテーションするトークンと、メンバーの即時の失効。[Config Storage](/ja/docs/config-storage)を参照してください。
+
+## 組織のセキュリティ設定
+
+オーナーと管理者は、ポータルの「組織のセキュリティ」ページで、組織全体に対してこれらの管理策を設定します。同じページのコンプライアンスエクスポートには、各設定の現在の値、セキュリティレベルごとの値、下表の規準が載るため、監査人はエクスポートからサンプルを取ってこの表と照合できます。[組織のセキュリティ](/ja/docs/organization-security)を参照してください。
+
+| 設定 | エクスポートのキー | SOC 2 の規準 |
+|---|---|---|
+| 二要素認証を必須にする | `identity.twoFactorRequired` | CC6.1, CC6.2 |
+| 二要素認証の猶予期間 (日) | `identity.twoFactorGraceDays` | CC6.1 |
+| セッションの無操作タイムアウト (分) | `session.idleMinutes` | CC6.1 |
+| セッションの有効期間 (時間) | `session.absoluteHours` | CC6.1 |
+| APIトークンの上限 (日) | `token.apiMaxDays` | CC6.1, CC6.2 |
+| APIトークンに有効期限を必須にする | `token.apiExpiryRequired` | CC6.1, CC6.2 |
+| エージェント許可の上限 (日) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| 無人ウィンドウの上限 (時間) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
+| 必須のセキュリティメール | `notice.mandatorySecurityMails` | CC7.2 |
+| 招待ドメイン | `membership.inviteDomains` | CC6.2 |
+| ストレージのアイドルロック上限 (分) | `config.maxIdleLockMinutes` | CC6.1 |
+| 承認ウィンドウの上限 (分) | `config.approvalWindowMaxMinutes` | CC6.1, CC6.3 |
+| 危険な許可 | `config.dangerousAllow` | CC6.3, CC8.1 |
+| キー変更後に再招待 | `config.reinviteAfterKeyChange` | CC6.2, CC6.3 |
+| 追加認証の最低レベル | `config.stepupMinimum` | CC6.1 |
+| AIモードを無効化 | `console.aiModesDisabled` | CC6.3, CC8.1 |
+| SSHパスの有効期間 (日) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
+| ロック解除にパスキーを必須にする | `config.requirePasskey` | CC6.1 |
+| 別の承認キー | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| セキュリティ連絡先 | `notice.securityContact` | CC7.3 |
 
 ## 関連ページ
 

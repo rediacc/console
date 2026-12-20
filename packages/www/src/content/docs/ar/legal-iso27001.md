@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: ar
-sourceHash: "b908cd695dff320c"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "4e34638f566a1e0a"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 ISO/IEC 27001:2022 هو المعيار الدولي لأنظمة إدارة أمن المعلومات (ISMS). المرجع: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -54,6 +54,33 @@ Rediacc مكوّن واحد من الضوابط التقنية في نظام إ�
 - يدعم تصدير سجل التدقيق المراجعات الأمنية الدورية.
 - يعرض `rdc machine status <machine> --system` صحة الجهاز.
 - يتحقق `rdc repo admin validate` من سلامة المستودع بعد إيقاف غير متوقع أو نسخ احتياطي.
+
+## إعدادات أمان المؤسسة
+
+يضبط المالكون والمسؤولون هذه الضوابط للمؤسسة كلها من صفحة أمان المؤسسة في البوابة. ويسرد تصدير الامتثال في تلك الصفحة كل إعداد مع قيمته الحالية وقيمته في كل مستوى أمان وضوابط الملحق A الواردة أدناه، فيستطيع المدقق مطابقة عينات من التصدير مع هذا الجدول. راجع [أمان المؤسسة](/ar/docs/organization-security).
+
+| الإعداد | مفتاح التصدير | ضوابط الملحق A |
+|---|---|---|
+| اشتراط المصادقة الثنائية | `identity.twoFactorRequired` | A.5.17, A.8.5 |
+| مهلة السماح للمصادقة الثنائية (أيام) | `identity.twoFactorGraceDays` | A.8.5 |
+| مهلة عدم نشاط الجلسة (دقائق) | `session.idleMinutes` | A.8.5 |
+| مدة الجلسة (ساعات) | `session.absoluteHours` | A.8.5 |
+| الحد الأقصى لرمز API (أيام) | `token.apiMaxDays` | A.5.17, A.8.5 |
+| يجب أن تنتهي صلاحية رموز API | `token.apiExpiryRequired` | A.5.18 |
+| الحد الأقصى لإذن الوكيل (أيام) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| الحد الأقصى لنافذة بلا إشراف (ساعات) | `console.unattendedMaxHours` | A.8.2 |
+| رسائل الأمان الإلزامية | `notice.mandatorySecurityMails` | A.8.15 |
+| نطاقات الدعوة | `membership.inviteDomains` | A.5.16 |
+| الحد الأقصى لقفل المخزن عند الخمول (دقائق) | `config.maxIdleLockMinutes` | A.8.5 |
+| الحد الأقصى لنافذة الموافقة (دقائق) | `config.approvalWindowMaxMinutes` | A.8.2, A.8.5 |
+| سماح خطير | `config.dangerousAllow` | A.8.2 |
+| إعادة الدعوة بعد تغيير المفتاح | `config.reinviteAfterKeyChange` | A.5.18 |
+| الحد الأدنى للتحقق الإضافي | `config.stepupMinimum` | A.5.17, A.8.5 |
+| أوضاع الذكاء الاصطناعي معطّلة | `console.aiModesDisabled` | A.8.2 |
+| مدة صلاحية تصريح SSH (أيام) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| اشتراط مفتاح المرور للفتح | `config.requirePasskey` | A.8.5 |
+| مفتاح موافقة منفصل | `config.requireSeparateApprovalKey` | A.8.2 |
+| جهة الاتصال الأمنية | `notice.securityContact` | A.5.24 |
 
 ## ذات صلة
 

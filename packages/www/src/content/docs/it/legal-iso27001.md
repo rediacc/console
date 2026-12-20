@@ -8,8 +8,8 @@ tags:
 subcategory: frameworks
 order: 5
 language: it
-sourceHash: "b908cd695dff320c"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "4e34638f566a1e0a"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 ISO/IEC 27001:2022 è lo standard internazionale per i sistemi di gestione della sicurezza delle informazioni (ISMS). Riferimento: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
@@ -54,6 +54,33 @@ Il registro di audit mostra cosa è stato fatto, non se la modifica sia stata ap
 - L'esportazione del registro di audit supporta le revisioni periodiche della sicurezza.
 - `rdc machine status <machine> --system` mostra lo stato di salute della macchina.
 - `rdc repo admin validate` verifica l'integrità di un repository dopo uno spegnimento imprevisto o un backup.
+
+## Impostazioni di sicurezza dell'organizzazione
+
+Proprietari e amministratori impostano questi controlli per l'intera organizzazione nella pagina Sicurezza org del portale. L'esportazione per la conformità di quella pagina elenca ogni impostazione con il valore attuale, il valore a ciascun livello di sicurezza e i controlli dell'Allegato A qui sotto, così un auditor può confrontare un campione dell'esportazione con questa tabella. Vedi [Sicurezza dell'organizzazione](/it/docs/organization-security).
+
+| Impostazione | Chiave di esportazione | Controlli dell'Allegato A |
+|---|---|---|
+| Richiedi l'autenticazione a due fattori | `identity.twoFactorRequired` | A.5.17, A.8.5 |
+| Periodo di tolleranza per i due fattori (giorni) | `identity.twoFactorGraceDays` | A.8.5 |
+| Timeout di inattività della sessione (minuti) | `session.idleMinutes` | A.8.5 |
+| Durata della sessione (ore) | `session.absoluteHours` | A.8.5 |
+| Durata massima dei token API (giorni) | `token.apiMaxDays` | A.5.17, A.8.5 |
+| I token API devono scadere | `token.apiExpiryRequired` | A.5.18 |
+| Durata massima delle autorizzazioni degli agenti (giorni) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Durata massima della finestra non presidiata (ore) | `console.unattendedMaxHours` | A.8.2 |
+| Email di sicurezza obbligatorie | `notice.mandatorySecurityMails` | A.8.15 |
+| Domini di invito | `membership.inviteDomains` | A.5.16 |
+| Blocco per inattività dell'archivio, massimo (minuti) | `config.maxIdleLockMinutes` | A.8.5 |
+| Finestra di approvazione, massimo (minuti) | `config.approvalWindowMaxMinutes` | A.8.2, A.8.5 |
+| Consenso pericoloso | `config.dangerousAllow` | A.8.2 |
+| Reinvita dopo un cambio di chiave | `config.reinviteAfterKeyChange` | A.5.18 |
+| Livello minimo di verifica aggiuntiva | `config.stepupMinimum` | A.5.17, A.8.5 |
+| Modalità IA disattivate | `console.aiModesDisabled` | A.8.2 |
+| Validità del pass SSH (giorni) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| Richiedi la passkey per sbloccare | `config.requirePasskey` | A.8.5 |
+| Chiave di approvazione separata | `config.requireSeparateApprovalKey` | A.8.2 |
+| Contatto per la sicurezza | `notice.securityContact` | A.5.24 |
 
 ## Correlati
 
