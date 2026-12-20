@@ -101,6 +101,8 @@ NEEDS_SCRIPT = (
     ("rediacc_ci.deploy.sync_media_from_r2", "aws"),
     # The AI10 model publisher (5dc50111a5): it uploads the pinned Whisper files to the media bucket through `aws s3`.
     ("rediacc_ci.ops.publish_models", "aws"),
+    # The signed vulndb feed publisher: `upload_argv` puts `awscli.AWS` at the head of an `aws s3 cp` argv (publish_vulndb.py:447) and `run_command` execs it through `awscli.run`; the coverage scan found it without a row.
+    ("rediacc_ci.ops.publish_vulndb", "aws"),
     ("rediacc_ci.deploy.upload_to_r2", "aws"),
     ("rediacc_ci.ops.scrub_sentinel", "aws"),
     # PLAN-cd-errors-in-ci W4: ci.yml and cd-v2.yml run it as a module, and it lists R2 through `aws s3api` (cd_preflight.py:286).
@@ -120,6 +122,8 @@ NEEDS_SCRIPT = (
     # The shared Windows evaluation image upload and download (windows_image.py:217, the `s3 cp` argv) and the GitHub release asset check against R2 (create_github_release.py:219, :241) both put `awscli.AWS` at the head of an argv from inside the module; the coverage scan found them without a row.
     ("rediacc_ci.ops.windows_image", "aws"),
     ("rediacc_ci.release.create_github_release", "aws"),
+    # The signed host catalogue publisher (30e131a656): `upload_argv` puts `awscli.AWS` at the head of an `aws s3 cp` argv (publish_hostcatalog.py:229) and the default runner `publish_models._run` execs it through `awscli.run`; the coverage scan found it without a row.
+    ("rediacc_ci.ops.publish_hostcatalog", "aws"),
     # THE MODULE SPELLINGS OF check:ci-python-lint (PLAN-tooling-code-reduction CR2). The gate lost its npm key, so the runner and CI run `PYTHONPATH=.ci python3 -m rediacc_ci.quality.lint_config_liveness`, which runs the ruff lint (`python_lint.main`) first; `python_lint` is runnable on its own too. Both refuse with 77 when ruff is absent, which is this table's entry test. The NEEDS row keeps the gate id for `npm run ci -- --only check:ci-python-lint`.
     ("rediacc_ci.quality.lint_config_liveness", "ruff"),
     ("rediacc_ci.quality.python_lint", "ruff"),
