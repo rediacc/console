@@ -1048,16 +1048,19 @@ export function missingRan(r: Pick<Result, 'required' | 'ran'>): string[] {
 /** The exit code of a run that passed its bound, the one coreutils `timeout` uses. */
 export const NOT_FINISHED_RC = 124;
 
+/** The steps a doc-only change may plan and still read as doc-only: the pytest literal selection and the doc's own form checks. */
+const DOC_ONLY_KINDS: ReadonlySet<Step['kind']> = new Set(['pytest', 'markdown', 'prose']);
+
 /**
- * Why a prose-only change needs no step, or undefined. A change made only of `.md`/`.mdx` files that no step but the pytest selection reaches has nothing to run: the selection finds no test naming a doc, which is a verdict (nothing to verify), not a wrong selection. Any other file, or any non-pytest step, keeps the refusals.
+ * Why a prose-only change needs no step, or undefined. A change made only of `.md`/`.mdx` files that no step but the pytest selection and the doc's own form checks (`markdown`, `prose`) reaches has nothing else to run: the selection finds no test naming a doc, which is a verdict (nothing to verify), not a wrong selection. Any other file, or any other step (a gate, a typecheck), keeps the refusals.
  */
 export function docOnlyReason(
   changed: readonly string[],
   steps: readonly Pick<Step, 'kind'>[]
 ): string | undefined {
   if (changed.length === 0 || !changed.every((f) => DOC_RE.test(f))) return undefined;
-  if (steps.some((s) => s.kind !== 'pytest')) return undefined;
-  return `doc-only change (${changed.length} prose file(s)); no step covers prose, and no test names them`;
+  if (steps.some((s) => !DOC_ONLY_KINDS.has(s.kind))) return undefined;
+  return `doc-only change (${changed.length} prose file(s)); no step but the doc's own form checks covers prose, and no test names them`;
 }
 
 /** The refusal line for a plan with no step: it names the files, so a wrong selection is traceable to what it left out. */
