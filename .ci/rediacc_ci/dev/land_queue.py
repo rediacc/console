@@ -2771,7 +2771,7 @@ def requeue_labels(event, lease_id):
 
 
 def area_releases(events):
-    """`{lease id: {area: count}}` of the drainer requeues that released each lease from each area since its last enqueue that is no requeue (a hand or candidate enqueue resets the count), read from the `enqueue` events in order through `requeue_labels`; `DIRT_CLEAN`, `PREPICK_CLEAN`, `BATCH_STOP_CLEAN` and `STAGE_CLEAN` are not counted."""
+    """`{lease id: {area: count}}` of the drainer requeues that released each lease from each area since its last enqueue that is no requeue (a hand or candidate enqueue resets the count), read from the `enqueue` events in order through `requeue_labels`; `DIRT_CLEAN`, `PREPICK_CLEAN`, `BATCH_STOP_CLEAN`, `STAGE_CLEAN` and `UNJUDGED_CLEAN` are not counted."""
     out: dict[str, Any] = {}
     for ev in events:
         if ev.get("event") != "enqueue":
@@ -4133,7 +4133,8 @@ def drain(
     """Take the entries in order until the queue is empty; with the queue empty, a lease deferred for staged changes is queued again once every index its refusal named reads clean, and while one still waits on a stage git reads as present the drainer stays up, polling every `STAGE_POLL_S` seconds (`sleep`, `clock`) for at most `stage_linger` seconds (default `stage_linger_s()`) since the wait began, so the lease lands without a hand requeue once the stage is committed (worklist a43284ad); returns 0, or 1 when another drainer holds the lock.
     Between entries it re-executes itself when its code changed (`_RestartCheck`); `run_reseed` is the seam for the dependency re-seed before each floor (`floor_reds`); `identity` and `reexec` are the seams for that.
     After each batch the pick conflicts are refreshed (`_retry_conflicts`, `run_refresh` default `default_refresh`), an open area holding a deferred lease with no repair in flight is read again on the tip and its green gates close (`_recheck_held_areas`, whose closure requeues the leases it released), a lease held on an open area whose brief names a file it changes is tried as that area's repair (`_try_repair_candidates`, `run_gates` default `default_candidate_gates`), and a green marker with nothing open starts the full check run and push (`_dispatch_ci_push`, `ci_push` default a `CiQuickPush`).
-    `early` (default an `EarlyFloors` over the default floor, none when a test passes its own `run_floor`) floors the next entries' leases while a batch runs (QS2 of PLAN-land-queue-speed-2.md)."""
+    `early` (default an `EarlyFloors` over the default floor, none when a test passes its own `run_floor`) floors the next entries' leases while a batch runs (QS2 of PLAN-land-queue-speed-2.md).
+    After the repair candidates, `run_slim` (default `spawn_slim` for the real drainer only) starts the `gc --slim` pass of idle and set-aside leases, at most once per SLIM_INTERVAL_S (`maybe_slim`, LB4 of PLAN-lease-backlog.md)."""
     common = pathlib.Path(common)
     run_refresh = default_refresh if run_refresh is None else run_refresh
     run_gates = default_candidate_gates if run_gates is None else run_gates
@@ -4141,8 +4142,8 @@ def drain(
     # QS2: the early floors run while a batch runs (`EarlyFloors`); a test that passes its own `run_floor` gets none unless it passes `early`.
     if early is None and run_floor is None:
         early = EarlyFloors(default_floor)
-    # LB4 of PLAN-lease-backlog.md: the slim pass runs for the real drainer only; a test that passes its own `run_floor` gets none unless it passes `run_slim`.
-    if run_slim is None and run_floor is None:
+    # LB4 of PLAN-lease-backlog.md: the slim pass runs for the real drainer only; a caller that passes its own `run_floor` or `run_batch` gets none unless it passes `run_slim` (review aa2f745b.1).
+    if run_slim is None and run_floor is None and run_batch is default_batch:
         run_slim = spawn_slim
     run_floor = default_floor if run_floor is None else run_floor
     run_canary = default_canary if run_canary is None else run_canary

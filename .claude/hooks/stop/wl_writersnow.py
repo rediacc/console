@@ -2422,7 +2422,7 @@ def steer_free(
     setaside=None,
     verdict=None,
 ):
-    """`free` after the five steerings, in order, each recording what it took in `facts` (`red_steered`, `overlap_steered`, `plan_steered`, `backpressure_steered`, `steer_error`): `capacity`'s and any other reader's one path, so a staffing order built outside `capacity` cannot offer what the hook would not. `red`, `overlap` and `plans_live` are `capacity`'s injected readers (None: the real ones of `root`)."""
+    """`free` after the five steerings, in order, each recording what it took in `facts` (`red_steered`, `overlap_steered`, `plan_steered`, `backpressure_steered`, `verdict_steered`, the `pipeline` verdict itself, `steer_error`): `capacity`'s and any other reader's one path, so a staffing order built outside `capacity` cannot offer what the hook would not. `red`, `overlap` and `plans_live` are `capacity`'s injected readers (None: the real ones of `root`)."""
     # THE RED-AREA STEERING: a cluster whose files or plan touch an area the land holds open red is no free work, and the area's repair joins the free work in its place until an item or a queued entry carries it.
     free = steer_red(facts, free, red or (lambda: red_areas(root)), items, classes)
     # THE FILE-OVERLAP STEERING: a cluster whose files an unlanded lease already changed would conflict at that lease's landing, so it waits for the landing and the other clusters are offered.

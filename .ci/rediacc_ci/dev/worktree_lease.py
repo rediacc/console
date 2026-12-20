@@ -12,6 +12,7 @@ from __future__ import annotations
 import contextlib
 import datetime
 import fcntl
+import functools
 import hashlib
 import importlib
 import json
@@ -2277,17 +2278,30 @@ def _read_items(root):
 
 
 def superseder_commit(root, lease_id):
-    """The newest commit on the live branch carrying a `Supersedes-Lease: <lease_id>` trailer line, or "" for none or when git cannot say (PLAN-lease-backlog.md LB7). Such a commit names the never-held copy's superseder as `--by` would: on 2026-12-20 nine superseded leases were held never with no `--by`, and gc kept every one of them while the disk filled."""
+    """The newest commit on the live branch carrying a `Supersedes-Lease: <lease_id>` trailer line, or "" for none or when git cannot say (PLAN-lease-backlog.md LB7). Such a commit names the never-held copy's superseder as `--by` would: on 2026-12-20 nine superseded leases were held never with no `--by`, and gc kept every one of them while the disk filled. One `git log` per tree and HEAD answers every lease (`_superseders`, review f02bda22.3)."""
+    head = (_quiet(root, "rev-parse", "HEAD") or "").strip()
+    return _superseders(str(root), head).get(lease_id, "") if head else ""
+
+
+@functools.lru_cache(maxsize=8)
+def _superseders(root, head):
+    """{lease id: newest sha} of every `Supersedes-Lease:` trailer reachable from `head` in the tree at `root`; empty when git cannot say."""
     found = _quiet(
         root,
         "log",
-        "--format=%H",
-        "-1",
+        "--format=%H%x00%(trailers:key=Supersedes-Lease,valueonly,separator=%x01)",
         "--extended-regexp",
-        "--grep=^Supersedes-Lease: %s$" % re.escape(lease_id),
-        "HEAD",
+        "--grep=^Supersedes-Lease: ",
+        head,
     )
-    return (found or "").strip()
+    out = {}
+    for line in (found or "").splitlines():
+        sha, _, ids = line.partition("\0")
+        for raw in ids.split("\x01"):
+            lease_id = raw.strip()
+            if lease_id and lease_id not in out:
+                out[lease_id] = sha.strip()
+    return out
 
 
 def _never_superseded(world, lease_id, hold):
@@ -3191,7 +3205,8 @@ def _collected_row(world, lease_id, recorded, discarded):
         "landed": _collected_landed(world, lease_id),
     }
     if why == "never-by":
-        row["by"] = str(hold.get("by"))
+        # A superseder named by a landed `Supersedes-Lease:` commit is recorded as that commit (review f02bda22.1).
+        row["by"] = str(hold.get("by") or "commit:%s" % superseder_commit(world.root, lease_id))
     return row
 
 

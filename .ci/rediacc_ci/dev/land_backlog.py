@@ -140,12 +140,19 @@ def render(result) -> str:
     s = result.get("state") or {}
     head = "pipeline: %s" % result["verdict"].upper()
     if s:
+        # A missing green marker leaves the tip's reds unknown, so the line says so instead of a count (review b8de5213.1).
+        areas = s.get("areas")
+        tip = (
+            "%d red area(s) on the tip" % len(set(areas.values()))
+            if areas is not None
+            else "tip reds unknown (no green marker)"
+        )
         head += (
-            " -- %d queue entries open, %d leases set aside, %d red area(s) on the tip, %.1f GB disk free, load %.1f on %d cpus"
+            " -- %d queue entries open, %d leases set aside, %s, %.1f GB disk free, load %.1f on %d cpus"
             % (
                 s["open"],
                 s["set_aside"],
-                len(set((s.get("areas") or {}).values())) if s.get("areas") is not None else -1,
+                tip,
                 s["disk_free_gb"],
                 s["load1"],
                 s["cpus"],

@@ -5373,6 +5373,14 @@ def test_a_landed_supersedes_lease_commit_names_a_never_holds_superseder(unlande
     )
     row = row_of(run_gc(repo.root).stdout, "parked")
     assert row.split()[0] == "DELETE", row
+    # Review f02bda22.1: the collected ledger records the reason and the superseding commit.
+    head = spike.git(repo.root, "rev-parse", "HEAD").stdout.strip()
+    done = run_gc(repo.root, "--write")
+    assert done.returncode == 0, done.stdout + done.stderr
+    rows = [r for r in collected_rows(repo.root) if r["id"] == "parked"]
+    assert rows, collected_rows(repo.root)
+    assert rows[-1]["why"] == "never-by"
+    assert rows[-1]["by"] == "commit:%s" % head
 
 
 def test_a_supersedes_lease_trailer_puts_the_named_lease_in_never(unlanded_tree):

@@ -3840,3 +3840,38 @@ def test_qs6_a_queued_job_is_dropped_when_the_run_before_it_failed(common):
     assert _drainer_lines(
         common, "ci-quick-push (entry 9): not started: the last run (entry 7) failed"
     )
+
+
+def test_lb4_the_drainer_starts_the_slim_pass_after_a_batch(common, tmp_path):
+    """Review aa2f745b.2: the post-batch wiring of PLAN-lease-backlog.md LB4, driven through drain()."""
+    good = _lease_record(common, tmp_path, "b-1")
+    (good / "mod.ts").write_text("import { y } from './y.js'\n", encoding="utf-8")
+    runs = FakeRuns()
+    slims = []
+    lq.enqueue(common, ["b-1"], "me", None, spawn=lambda _c: None, trailers=lambda _c, _i: [])
+    lq.drain(
+        common,
+        runs.batch,
+        runs.then,
+        run_floor=_extension_floor,
+        run_slim=lambda c: slims.append(c) or "x.log",
+    )
+    assert slims == [common]
+    assert "started the slim pass" in (common / "rediacc-land-queue" / "drainer.log").read_text()
+
+
+def test_lb4_a_drain_with_its_own_floor_or_batch_never_starts_the_real_slim(
+    common, tmp_path, monkeypatch
+):
+    """Review aa2f745b.1 and .2: the real `gc --slim --write` is the default only for the real drainer."""
+
+    def boom(_common):
+        raise AssertionError("the real slim pass started in a test")
+
+    monkeypatch.setattr(lq, "spawn_slim", boom)
+    good = _lease_record(common, tmp_path, "b-1")
+    (good / "mod.ts").write_text("import { y } from './y.js'\n", encoding="utf-8")
+    runs = FakeRuns()
+    lq.enqueue(common, ["b-1"], "me", None, spawn=lambda _c: None, trailers=lambda _c, _i: [])
+    assert lq.drain(common, runs.batch, runs.then, run_floor=_extension_floor) == 0
+    assert runs.calls == [["b-1"]]

@@ -80,3 +80,15 @@ def test_a_partial_state_fails_closed():
     state = _state()
     del state["set_aside"]
     assert B.verdict(state)[0] == "unknown"
+
+
+def test_the_line_says_the_tip_reds_are_unknown_without_a_marker():
+    """Review b8de5213.1 and .3: no count, and never a negative one, when the green marker is missing."""
+    state = _state(areas=None)
+    line = B.render({"verdict": "unknown", "reasons": [], "state": state})
+    assert "tip reds unknown (no green marker)" in line
+    assert "-1" not in line
+    # CONTROL: with a marker the count is printed.
+    assert "0 red area(s) on the tip" in B.render(
+        {"verdict": "build", "reasons": [], "state": _state()}
+    )
