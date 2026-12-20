@@ -5355,6 +5355,26 @@ def test_never_is_skipped_by_batch_all_and_collected_once_a_superseder_is_named(
     assert row.split()[0] == "DELETE", row
 
 
+def test_a_landed_supersedes_lease_commit_names_a_never_holds_superseder(unlanded_tree):
+    """PLAN-lease-backlog.md LB7: a never hold with no `--by` is collected once a commit on the live branch carries `Supersedes-Lease: <id>`; on 2026-12-20 nine such holds kept their trees while the disk filled."""
+    repo = unlanded_tree
+    done = hold_until(repo, "--never", "--reason", "a superseded copy")
+    assert done.returncode == 0, done.stderr
+    row = row_of(run_gc(repo.root).stdout, "parked")
+    assert row.split()[0] == "KEEP", row
+    # CONTROL: a trailer naming another lease names no superseder of this one.
+    spike.git(
+        repo.root, "commit", "-q", "--allow-empty", "-m", "fix: y\n\nSupersedes-Lease: parked-2"
+    )
+    row = row_of(run_gc(repo.root).stdout, "parked")
+    assert row.split()[0] == "KEEP", row
+    spike.git(
+        repo.root, "commit", "-q", "--allow-empty", "-m", "fix: x\n\nSupersedes-Lease: parked"
+    )
+    row = row_of(run_gc(repo.root).stdout, "parked")
+    assert row.split()[0] == "DELETE", row
+
+
 def test_a_supersedes_lease_trailer_puts_the_named_lease_in_never(unlanded_tree):
     repo = unlanded_tree
     message = "fix: x\n\nSupersedes-Lease: parked\n"

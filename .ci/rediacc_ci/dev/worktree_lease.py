@@ -2276,6 +2276,27 @@ def _read_items(root):
         return None
 
 
+def superseder_commit(root, lease_id):
+    """The newest commit on the live branch carrying a `Supersedes-Lease: <lease_id>` trailer line, or "" for none or when git cannot say (PLAN-lease-backlog.md LB7). Such a commit names the never-held copy's superseder as `--by` would: on 2026-12-20 nine superseded leases were held never with no `--by`, and gc kept every one of them while the disk filled."""
+    found = _quiet(
+        root,
+        "log",
+        "--format=%H",
+        "-1",
+        "--extended-regexp",
+        "--grep=^Supersedes-Lease: %s$" % re.escape(lease_id),
+        "HEAD",
+    )
+    return (found or "").strip()
+
+
+def _never_superseded(world, lease_id, hold):
+    """True for a `never` hold whose superseder is named: by its own `--by`, or by a landed `Supersedes-Lease:` commit (`superseder_commit`)."""
+    return bool(hold.get("never")) and bool(
+        hold.get("by") or superseder_commit(world.root, lease_id)
+    )
+
+
 def _hold_problem(world, lease_id):
     """The phrase a hold keeps its tree by, or "" for no hold, a hold whose target landed (a hold cannot outlive its reason), a `never` hold whose superseder is named (gc collects that copy), and a hold the Stop hook does not honour either (`hold_check`: not the full item id, not the owner's). A `needs-decision` hold keeps the tree and says so (rail 5 (c))."""
     hold = world.holds.get(lease_id)
@@ -2287,7 +2308,7 @@ def _hold_problem(world, lease_id):
     if hold.get("never"):
         return (
             ""
-            if hold.get("by")
+            if _never_superseded(world, lease_id, hold)
             else "held never (a superseded copy; name its superseder with --by)"
         )
     if world.items is None:
@@ -2794,8 +2815,8 @@ def _judge(world, live, lease_id):
         why = [held, *why]
     problems = facts.problems
     hold = world.holds.get(lease_id) or {}
-    if hold.get("never") and hold.get("by"):
-        # Rail 5 (d): a superseded copy whose superseder is named holds nothing to land; its unlanded commits do not keep it.
+    if _never_superseded(world, lease_id, hold):
+        # Rail 5 (d): a superseded copy whose superseder is named (its `--by`, or a landed `Supersedes-Lease:` commit) holds nothing to land; its unlanded commits do not keep it.
         problems = [p for p in problems if not _is_unlanded_problem(p)]
     kind = "tree" if os.path.lexists(path) else "gone"
     return GcRow(lease_id, str(path), [*why, *problems], facts.subs if kind == "tree" else [], kind)
@@ -3155,7 +3176,7 @@ def _collected_landed(world, lease_id):
 def _collected_row(world, lease_id, recorded, discarded):
     """The `COLLECTED_LEDGER` row of a lease gc is about to delete; read before the removal, while its record and tree still answer."""
     hold = world.holds.get(lease_id) or {}
-    if hold.get("never") and hold.get("by"):
+    if _never_superseded(world, lease_id, hold):
         why = "never-by"
     elif any(r.get("dropped") for r in recorded):
         why = "dropped"
