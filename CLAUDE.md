@@ -140,6 +140,7 @@ ones before relying on them. Approved plans are wrong about real code often enou
 this session's own from earlier. Check the artifact, not the summary of it.
 - **Name the gates that ran, and the ones that were skipped.** Before calling a failure
 pre-existing or environmental, show that none of its findings are in files this session touched.
+- **An error seen is an error fixed, whoever caused it** (operator ruling 2026-12-20). Every red this session sees on its way (a failing test, a flaky one, a guard misfire, a hook error, an environmental failure) is fixed in this session: inline when small, otherwise by a lease writer started in the same turn. Showing that a failure is pre-existing only says whose it is. It never closes the failure, and "unrelated to this change" is never the last word on a red. Evidence: a collapsed-settings test that flaked under load was first recorded as unrelated and left, until the operator ordered it fixed.
 - **"Cannot be done here" is a claim, so probe it before making it.** Closing an item
 as impossible without running the command that proves it is how work gets abandoned while sounding diligent. A CRIU pin bump was reported as needing infrastructure this session did not have; `docker version` answered in one second, and it did.
 

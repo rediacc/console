@@ -27,7 +27,7 @@ A workaround is a bug report. Discovery is always in scope and so is the fix. Sw
 ## 4. Verification comes before the claim
 
 Run the real thing and read stdout and stderr separately. A plan's claim about unread code is a hypothesis. Do not trust a report that has not been spot-checked, including a subagent's and this session's own from earlier. Name the gates that ran and the ones that were skipped, and never call a failure pre-existing without showing that none of its findings are in files this session
-touched.
+touched. An error seen is an error fixed, whoever caused it: a red met on the way (a failing or flaky test, a guard misfire, a hook error) is fixed in this session, inline or by a lease writer started in the same turn, and calling it pre-existing only says whose it is.
 
 ## 5. The commit is the safety net
 
