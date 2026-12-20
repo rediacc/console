@@ -43,6 +43,7 @@ import dataclasses
 import fcntl
 import hashlib
 import http.client
+import importlib
 import json
 import os
 import re
@@ -1342,4 +1343,5 @@ def _record_ip(detect_ips: Callable[[], list[str]], state_path: Callable[[], str
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    # `python3 -m rediacc_ci.ops.login_bench` runs this file as `__main__`, a second copy beside the module `bench_ai_provider` and `bench_store` import by name. The login's last step (the AI-provider seed) signs in through that imported copy, whose `_HOLDER` is empty, so its `root_login_lock` would wait on the flock this copy holds, for ever (DEFECT-1, 2026-12-20). The run therefore goes through the imported copy, which makes one `_HOLDER` serve the whole process.
+    sys.exit(importlib.import_module("rediacc_ci.ops.login_bench").main())

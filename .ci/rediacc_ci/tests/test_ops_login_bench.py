@@ -5,6 +5,8 @@ import fcntl
 import importlib.util
 import json
 import os
+import runpy
+import subprocess
 import sys
 import threading
 import time
@@ -12,7 +14,7 @@ from typing import ClassVar
 
 import pytest
 
-from rediacc_ci.ops import bench_preflight, login_bench, totp
+from rediacc_ci.ops import bench_preflight, bench_store, login_bench, totp
 from rediacc_ci.tests.retired_hosts import RETIRED_BENCH_ORIGIN
 from rediacc_ci.well_known import (
     ACCOUNT_DEFAULT_ORIGIN,
@@ -1847,3 +1849,57 @@ def test_the_root_login_lock_is_reentrant_across_two_copies_of_the_module(tmp_pa
     worker.start()
     worker.join(timeout=10)
     assert done.is_set(), "the second module copy blocked on the lock the first copy holds"
+
+
+def test_the_entry_point_run_as_main_never_blocks_on_its_own_login_lock(tmp_path, monkeypatch):
+    """DEFECT-1 (2026-12-20): `python3 -m rediacc_ci.ops.login_bench` ran the module as `__main__`, a second copy beside the one `bench_store` imports, so the AI-provider seed's `bench_store.sign_in` met an empty `_HOLDER`, skipped the reentrant path and waited on a flock its own process held. The run below is that entry with the subprocess boundary and the seed's sign-in faked: it must return 0, and a blocking flock (nobody else holds the lock here) fails it at once."""
+    config_home = tmp_path / "xdg-config"
+    (config_home / login_bench.CONFIG_DIR_NAME).mkdir(parents=True)
+    pin = login_bench.store_org("eu")
+    (config_home / login_bench.CONFIG_DIR_NAME / "eu-bench.json").write_text(
+        json.dumps({"remote": {"apiUrl": login_bench.target_for("eu").server}})
+    )
+    (config_home / login_bench.CONFIG_DIR_NAME / "api-token-eu-bench.json").write_text(
+        json.dumps({"orgId": pin})
+    )
+    for name, value in {**VALUES, **ENROLL}.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(config_home))
+    # Both module copies must lock the same file: the `__main__` copy reads XDG_CACHE_HOME, the imported one is pinned to it.
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "xdg-cache"))
+    monkeypatch.setattr(login_bench, "lock_dir", lambda: str(tmp_path / "xdg-cache" / "rediacc"))
+    monkeypatch.setenv("REDIACC_BWS_PROFILES", bench_preflight.profile_for("login", "eu"))
+    monkeypatch.setattr("sys.argv", ["login_bench"])
+    # The stored token is reusable (rdc answers 0), so the run is `_enable_store` and the seed; the seed signs in again through bench_store.
+    monkeypatch.setattr(login_bench, "token_reusable", REAL_TOKEN_REUSABLE)
+    monkeypatch.setattr(login_bench, "token_file_org", REAL_TOKEN_FILE_ORG)
+    monkeypatch.setattr(
+        subprocess, "run", lambda argv, **_k: subprocess.CompletedProcess(argv, 0, "", "")
+    )
+    signed_in = []
+
+    def seed(*_a, **_k):
+        api = FakeApi()
+        bench_store.sign_in(api, VALUES, now=lambda: FIXED_NOW, sleep=lambda _s: None)
+        signed_in.append([route for route, _body in api.calls])
+        return "unchanged"
+
+    monkeypatch.setattr(login_bench.bench_ai_provider, "seed", seed)
+    real_flock = login_bench.fcntl.flock
+
+    def flock(fd, operation):
+        if operation & login_bench.fcntl.LOCK_EX and not operation & login_bench.fcntl.LOCK_NB:
+            raise AssertionError("a blocking flock on the login lock this process already holds")
+        return real_flock(fd, operation)
+
+    monkeypatch.setattr(login_bench.fcntl, "flock", flock)
+    with pytest.raises(SystemExit) as exited:
+        runpy.run_path(login_bench.__file__, run_name="__main__")
+    assert exited.value.code == 0
+    assert signed_in == [["login", "2fa/verify"]]
+    # The run released the lock: a fresh descriptor takes it without waiting.
+    fd = os.open(tmp_path / "xdg-cache" / "rediacc" / login_bench.ROOT_LOGIN_LOCK, os.O_RDWR)
+    try:
+        real_flock(fd, login_bench.fcntl.LOCK_EX | login_bench.fcntl.LOCK_NB)
+    finally:
+        os.close(fd)
