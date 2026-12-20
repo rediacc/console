@@ -219,6 +219,30 @@ export const DERIVED_COLUMN_WRITERS: Readonly<
     keys: ['postureStampedAt'],
     writers: ['src/services/org-security/stamp.ts'],
   },
+  'organizations.retention_hold_at': {
+    keys: ['retentionHoldAt'],
+    writers: ['src/services/account-lifecycle/lifecycle.service.ts'],
+  },
+  'organizations.retention_hold_by': {
+    keys: ['retentionHoldBy'],
+    writers: ['src/services/account-lifecycle/lifecycle.service.ts'],
+  },
+  'organizations.retention_hold_reason': {
+    keys: ['retentionHoldReason'],
+    writers: ['src/services/account-lifecycle/lifecycle.service.ts'],
+  },
+  'organizations.free_limits_suspended_at': {
+    keys: ['freeLimitsSuspendedAt'],
+    writers: ['src/services/abuse/abuse-admin.service.ts', 'src/routes/root-abuse.ts'],
+  },
+  'organizations.free_limits_suspended_by': {
+    keys: ['freeLimitsSuspendedBy'],
+    writers: ['src/services/abuse/abuse-admin.service.ts'],
+  },
+  'organizations.abuse_pool_id': {
+    keys: ['abusePoolId'],
+    writers: ['src/services/abuse/abuse-admin.service.ts', 'src/routes/root-abuse.ts'],
+  },
   'org_security_settings.two_factor_deadline': {
     keys: ['twoFactorDeadline'],
     writers: ['src/services/org-security/settings.service.ts'],
@@ -1167,14 +1191,14 @@ export function selftestCases(): ControlCase[] {
     },
     {
       name: 'a missing src leaves every named writer missing, so the gate refuses instead of passing',
-      ok:
-        missingWriters(new Map()).length === 2 &&
-        missingWriters(
-          new Map([
-            ['src/services/org-security/stamp.ts', ''],
-            ['src/services/org-security/settings.service.ts', ''],
-          ])
-        ).length === 0,
+      ok: (() => {
+        const all = [...new Set(Object.values(DERIVED_COLUMN_WRITERS).flatMap((d) => d.writers))];
+        return (
+          all.length > 2 &&
+          missingWriters(new Map()).length === all.length &&
+          missingWriters(new Map(all.map((wr) => [wr, '']))).length === 0
+        );
+      })(),
     },
     {
       name: 'readAccountSources reads a non-test .ts under src and skips a test file',
