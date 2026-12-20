@@ -3691,7 +3691,7 @@ def test_a_combined_tree_that_cannot_be_built_defers_the_group_once_compared(
     monkeypatch.setattr(lq, "CombinedFloorTree", refuse)
     compares: list[int] = []
 
-    def compare(_root, rc, _out, _tip, _step):
+    def compare(_root, rc, _out, _tip, _step, _changed=None):
         compares.append(rc)
         return None, "no test id"
 

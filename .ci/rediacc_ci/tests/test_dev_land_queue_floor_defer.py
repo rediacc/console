@@ -689,3 +689,157 @@ def test_a_group_tree_that_cannot_be_entered_is_a_red_of_the_group(common, tmp_p
 
     reds = _reds(common, tmp_path, lambda _t, **_k: (0, "ok"), make_combined=Combined)
     assert set(reds) == {"a-1", "b-1"}
+
+
+# ---- a floor finding located in a file the lease never changes is not the lease's (2026-12-20, lease a853d130 set aside twice for import-order findings in two account files it did not touch) ----
+
+ORDER = (
+    "tsx scripts/gates/check-import-order.ts --selftest && tsx scripts/gates/check-import-order.ts"
+)
+
+
+def _order_red(*files):
+    body = (
+        "  %d file(s). Repair with: npx biome check --only=source/organizeImports --write -- <file>...\n"
+        % len(files)
+    )
+    body += "".join("✗ %s  imports are not in organizeImports order\n" % f for f in files)
+    return (
+        "--- gate %s (+0.0s..+15.2s rc=1)\n%sverify: rc=1 15.2s gate %s\n"
+        "verify: FAILED (1 step(s))\n" % (ORDER, body, ORDER)
+    )
+
+
+STALE = (
+    "private/account/scripts/email-preview.ts",
+    "private/account/tests/integration/pq-cutover-notice.test.ts",
+)
+CHANGED = "packages/cli/src/a.ts"
+
+
+def _write(root, rel, text):
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def _order_floor_reds(common, tmp_path, monkeypatch, out, lease_text, tip_text):
+    """The floor of lease a-1 changing only CHANGED, red with `out`, its tree holding every STALE file as `lease_text` and the tip checkout as `tip_text`; the tip's import-order run is green."""
+    tree = _lease_record(common, tmp_path, "a-1")
+    root = tmp_path / "checkout"
+    for rel in STALE:
+        _write(tree, rel, lease_text)
+        _write(root, rel, tip_text)
+    _write(tree, CHANGED, "import b from 'b';\nimport a from 'a';\n")
+    _write(root, CHANGED, "import a from 'a';\n")
+    monkeypatch.setattr(lq, "lease_paths", lambda _c, _id: [CHANGED])
+    path = tmp_path / "floor.log"
+    reds = lq.floor_reds(
+        common,
+        2757,
+        {"ids": ["a-1"], "root": str(root)},
+        lambda _tree, **_kw: (1, out),
+        path,
+        run_reseed=lambda _root, _id: [],
+        read_deferral=lambda _tree: None,
+        read_holds=lambda _c, _e: {},
+        read_receipt=lambda _tree, _base: None,
+        run_step=lambda _root, _label: (0, "✓ import order: 0 file(s)\n"),
+    )
+    return reds, path.read_text()
+
+
+def test_a_stale_base_red_in_a_file_the_lease_never_changes_does_not_defer_it(
+    common, tmp_path, monkeypatch
+):
+    reds, text = _order_floor_reds(
+        common, tmp_path, monkeypatch, _order_red(*STALE), "unsorted\n", "sorted\n"
+    )
+    assert reds == {}
+    assert "floor-known: lease a-1" in text
+    assert "floor-red" not in text
+
+
+def test_control_an_import_order_red_in_a_file_the_lease_changes_still_defers_it(
+    common, tmp_path, monkeypatch
+):
+    reds, text = _order_floor_reds(
+        common, tmp_path, monkeypatch, _order_red(STALE[0], CHANGED), "unsorted\n", "sorted\n"
+    )
+    assert list(reds) == ["a-1"]
+    assert "floor-red: lease a-1" in text
+    compared = reds["a-1"].split(" new: ", 1)[-1]
+    assert "2 new finding(s)" in reds["a-1"]
+    assert "✗ %s" % CHANGED in compared
+
+
+def test_control_a_red_in_an_untouched_file_that_matches_the_tip_still_defers_it(
+    common, tmp_path, monkeypatch
+):
+    """A caller of a changed signature: the file is the tip's own, so its new finding comes from what the lease changed."""
+    reds, text = _order_floor_reds(
+        common, tmp_path, monkeypatch, _order_red(*STALE), "same\n", "same\n"
+    )
+    assert list(reds) == ["a-1"]
+    assert "3 new finding(s)" in reds["a-1"]
+    assert "floor-red: lease a-1" in text
+
+
+def test_the_new_findings_of_a_mixed_step_keep_only_the_leases_file(tmp_path):
+    out = _order_red(STALE[0], CHANGED)
+    new, _line = lq.floor_compare(
+        str(tmp_path),
+        1,
+        out,
+        lambda _r, _i: (0, ""),
+        lambda _r, _l: (0, ""),
+        lambda path: path != CHANGED,
+    )
+    assert [f.split(": ", 1)[1] for f in new] == [
+        "  2 file(s). Repair with: npx biome check --only=source/organizeImports --write -- <file>...",
+        "✗ %s  imports are not in organizeImports order" % CHANGED,
+    ]
+
+
+def test_unread_lease_paths_keep_every_finding_judged_as_before(common, tmp_path):
+    _lease_record(common, tmp_path, "a-1")
+
+    def unreadable(_c, _id):
+        raise RuntimeError("no record")
+
+    assert lq.floor_foreign(common, ["a-1"], tmp_path, unreadable) is None
+    new, _line = lq.floor_compare(
+        "/nonexistent",
+        1,
+        _order_red(*STALE),
+        lambda _r, _i: (0, ""),
+        lambda _r, _l: (0, ""),
+        None,
+    )
+    assert len(new) == 3
+
+
+def test_a_pathless_finding_of_a_step_with_no_located_line_stays_the_leases():
+    out = _gate_red("x: finding A")
+    new, _line = lq.floor_compare(
+        "/nonexistent", 1, out, lambda _r, _i: (0, ""), lambda _r, _l: (0, ""), lambda _p: True
+    )
+    assert new == ["gate %s: x: finding A" % GATE]
+
+
+@pytest.mark.parametrize(
+    ("line", "path"),
+    [
+        (
+            "✗ private/account/scripts/email-preview.ts  imports are not sorted",
+            "private/account/scripts/email-preview.ts",
+        ),
+        ("packages/cli/src/a.ts:12:5 lint/style", "packages/cli/src/a.ts"),
+        ("packages/cli/src/a.ts(12,5): error TS2304", "packages/cli/src/a.ts"),
+        ("  2 file(s). Repair with: npx biome", None),
+        ("quality-pytest leg 1/7: estimated 12.4m", None),
+        ("package.json: bad", None),
+    ],
+)
+def test_finding_path_reads_the_file_a_line_is_located_in(line, path):
+    assert lq.finding_path(line) == path

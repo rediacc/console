@@ -1420,8 +1420,34 @@ def floor_step_bodies(out):
     return {label: (rc, "\n".join(lines)) for label, (rc, lines) in sections.items()}
 
 
-def step_compare(root, out, labels, run_step):
-    """`(new findings, why)` of the red non-pytest steps `labels` against the landing tip: each step is rerun there (`run_step`, default `default_tip_step`) and the finding lines the lease's run has and the tip's lacks are new, the unit being the line as pytest's is the test id. `(None, why)` when a step has no rerun or no output to compare, or the tip run cannot start."""
+# A finding line LOCATED in a file: its first token, after a leading mark (`✗`, `×`, `-`, `*`, `•`, `!`) and blanks, is a repo path holding a `/` and an extension, optionally followed by `:<line>[:<col>]`, `(<line>,<col>)` or a blank. A root file such as `package.json` carries no `/` and is read as pathless, which keeps its finding judged as before.
+FINDING_PATH_RE = re.compile(
+    r"^[\s✗×•*!-]*(?P<path>[A-Za-z0-9_.@+\-\[\]]+(?:/[A-Za-z0-9_.@+\-\[\]]+)+\.[A-Za-z0-9]+)(?=$|[\s:(])"
+)
+
+
+def finding_path(line):
+    """The repo path a finding line is located in (`FINDING_PATH_RE`), or None for a pathless line (a count, a summary, a budget row)."""
+    m = FINDING_PATH_RE.match(line)
+    return m.group("path") if m else None
+
+
+def lease_owned_findings(new, is_foreign):
+    """`(kept, foreign)` of one step's new finding lines, `is_foreign(path)` (`floor_foreign`; None when unread, which keeps every line as before) telling a located line that is not the lease's.
+    A finding located in a file the lease's diff does not touch, whose content in the lease's tree differs from the tip's, is stale-base noise, never the lease's (a submodule checkout the live tip has since fixed, 2026-12-20: lease a853d130 set aside twice for import-order findings in two account files it never changed). Such lines are `foreign`. When every located line of the step is foreign, the step's pathless lines (its count and repair hint) summarize those findings and are foreign too; when one located line is the lease's, the pathless lines stay with it. A step with no located line at all is judged as before."""
+    if is_foreign is None:
+        return sorted(new), []
+    located = {f: finding_path(f) for f in new}
+    foreign = sorted(f for f, path in located.items() if path is not None and is_foreign(path))
+    if not foreign:
+        return sorted(new), []
+    if all(f in foreign for f, path in located.items() if path is not None):
+        return [], sorted(new)
+    return sorted(f for f in new if f not in foreign), foreign
+
+
+def step_compare(root, out, labels, run_step, is_foreign=None):
+    """`(new findings, why)` of the red non-pytest steps `labels` against the landing tip: each step is rerun there (`run_step`, default `default_tip_step`) and the finding lines the lease's run has and the tip's lacks are new, the unit being the line as pytest's is the test id. A new line located in a stale-base file the lease does not change (`is_foreign`, None when unread) is not the lease's (`lease_owned_findings`) and is left out. `(None, why)` when a step has no rerun or no output to compare, or the tip run cannot start."""
     bodies = floor_step_bodies(out)
     new: list[str] = []
     for label in labels:
@@ -1441,12 +1467,13 @@ def step_compare(root, out, labels, run_step):
         tip_rc, tip_out = tip
         if tip_rc != 0 and not step_findings(root, tip_out):
             return None, "a non-pytest step is red (%s); the tip run gave no findings" % label
-        new.extend("%s: %s" % (label, f) for f in sorted(findings - step_findings(root, tip_out)))
+        kept, _foreign = lease_owned_findings(findings - step_findings(root, tip_out), is_foreign)
+        new.extend("%s: %s" % (label, f) for f in kept)
     return new, ""
 
 
-def floor_compare(root, rc, out, run_tip, run_step=None):
-    """`(new, line)` of a red floor read against the landing tip, reusing `land_delta.judge`'s red delta: `new` the failing ids that pass on the tip or that it does not have, `line` the counts and the new ids by name. `new` is None (defer as before) when the floor is not a finished pytest red with named ids, or the tip run cannot be read; `line` then says why. The unit is the test id, as `land_delta.judge` judges a gate: a test already red on the tip is the tip's red, whatever its message (review ea9351e2.2)."""
+def floor_compare(root, rc, out, run_tip, run_step=None, is_foreign=None):
+    """`(new, line)` of a red floor read against the landing tip, reusing `land_delta.judge`'s red delta: `new` the failing ids that pass on the tip or that it does not have, `line` the counts and the new ids by name. `new` is None (defer as before) when the floor is not a finished pytest red with named ids, or the tip run cannot be read; `line` then says why. The unit is the test id, as `land_delta.judge` judges a gate: a test already red on the tip is the tip's red, whatever its message (review ea9351e2.2). `is_foreign` (`floor_foreign`, None when unread) leaves a non-pytest finding located in a stale-base file the lease does not change out of `new` (`lease_owned_findings`)."""
     matches = [m for line in (out or "").splitlines() if (m := FLOOR_STEP_RE.match(line))]
     steps = [(int(m.group(1)), m.group(2)) for m in matches]
     cut = [m.group(2) for m in matches if m.group(3)]
@@ -1458,7 +1485,7 @@ def floor_compare(root, rc, out, run_tip, run_step=None):
     step_new: list[str] = []
     if other:
         step_new, why = step_compare(
-            root, out, other, default_tip_step if run_step is None else run_step
+            root, out, other, default_tip_step if run_step is None else run_step, is_foreign
         )
         if step_new is None:
             return None, "no tip compare: %s" % why
@@ -2051,6 +2078,39 @@ def _start_early_floors(common, early, batch_entry, reds):
         early.start(leases, batch_entry.get("root") or ".")
 
 
+def _file_bytes(path):
+    """The bytes of `path`, or None when it is no readable file."""
+    try:
+        return path.read_bytes()
+    except OSError:
+        return None
+
+
+def floor_foreign(common, ids, root, read_paths):
+    """`is_foreign(path)` for the floor findings of the leases `ids`: True when no lease of them changes `path` (`read_paths`, default `lease_paths`) and the file differs in every lease tree from the tip checkout `root`, so the lease's tree only carries an older base of it (a stale submodule checkout above all). A file the leases do not change but that matches the tip stays theirs, since its new finding can only come from what they did change (a caller of a changed signature). None when any lease's paths or tree cannot be read, which keeps every finding judged as before."""
+    changed: set[str] = set()
+    trees = []
+    for lease_id in ids:
+        try:
+            paths_ = read_paths(common, lease_id)
+            found = lease_tree_bases(common, lease_id)
+        except (OSError, RuntimeError, subprocess.SubprocessError):
+            return None
+        if paths_ is None or found is None:
+            return None
+        changed.update(paths_)
+        trees.append(found[0])
+    tip = pathlib.Path(root)
+
+    def is_foreign(path):
+        if path in changed:
+            return False
+        at_tip = _file_bytes(tip / path)
+        return all(_file_bytes(tree / path) != at_tip for tree in trees)
+
+    return is_foreign
+
+
 def floor_reds(
     common,
     n,
@@ -2065,14 +2125,17 @@ def floor_reds(
     make_combined=None,
     read_receipt=None,
     early=None,
+    read_paths=None,
 ):
     """`{lease id: reason}` of the leases of `entry` whose changed paths fail the floor (WC4), each recorded as a `deferred` event of entry `n` and written to its log. The floor runs in the lease's tree before the batch, so only that lease is deferred; its reason carries the floor output and names the author agent to resume. A pytest red is read against the landing tip first (`floor_compare`, finding #22a751f9): only the failing ids run there (`run_tip`, default `default_tip_floor`), and a lease whose every failure also fails on the tip is not deferred, its counts logged as `floor-known`; a tip run that cannot be read defers as before and says why.
     The floors run at the same time, at most `FLOOR_WORKERS` at once; the tip compares then run one after another in lease order, since they share the queue's checkout, and the verdicts and log lines keep lease order. Before its floor, each lease's dependencies are re-seeded when they need it (`run_reseed`, default `default_reseed`, which returns `[]` for a lease that needs nothing): a slimmed lease, or one without its root `node_modules`, would otherwise fail the floor on missing modules alone (2026-12-15, after `gc --slim`). A re-seed that raises defers the lease with the seed's own error, not as a floor red, and its floor does not run; a re-seed that ran is named in the entry's log and on the drainer's log. A lease with no record or no tree has no floor here (the batch refuses it by name); a record that cannot be read (`lease_tree_bases` raises) is a floor red naming that error, and a red of that kind names no test id, so it defers without a tip compare.
     A DEPENDENCY GROUP IS JUDGED WHOLE. Leases of the batch tied by `Depends-On-Lease` or one `Land-Group` name (`floor_groups`, a cycle being one group) land together, and each may need another's change, so their own trees can never pass alone (2026-12-19: leases a316cc27 and a96ce9a0, each failing the secret-set check without the other).
     Their floor runs once on the combined tree (`make_combined`, default `CombinedFloorTree`), its red is recorded against every member as the group's, and a green passes them all; a group the combined tree refuses (`GroupFloorRefusedError`) runs each member's floor alone, as before, and the log says why.
-    A lone lease runs its floor in its own tree unless its floor receipt still holds (`read_receipt`, default `floor_receipt`): then the floor is skipped and the batch log and a `floor-reused` event say so; a combined group tree has no receipt and always runs its floor."""
+    A lone lease runs its floor in its own tree unless its floor receipt still holds (`read_receipt`, default `floor_receipt`): then the floor is skipped and the batch log and a `floor-reused` event say so; a combined group tree has no receipt and always runs its floor.
+    A non-pytest finding located in a file no lease of the group changes (`read_paths`, default `lease_paths`) and whose lease-tree content differs from the tip's is stale-base noise and never defers it (`floor_foreign`); a finding in a file the lease changes, or in an untouched file that matches the tip, is judged as before."""
     make_combined = CombinedFloorTree if make_combined is None else make_combined
     read_receipt = floor_receipt if read_receipt is None else read_receipt
+    read_paths = lease_paths if read_paths is None else read_paths
     bases, reused, early_used = {}, {}, {}
     run_tip = default_tip_floor if run_tip is None else run_tip
     run_reseed = default_reseed if run_reseed is None else run_reseed
@@ -2268,7 +2331,14 @@ def floor_reds(
         # A group's one floor output is compared with the tip once, not once per member.
         key = group_of or (lease_id,)
         if key not in compares:
-            compares[key] = floor_compare(entry.get("root") or ".", rc, out, run_tip, run_step)
+            compares[key] = floor_compare(
+                entry.get("root") or ".",
+                rc,
+                out,
+                run_tip,
+                run_step,
+                floor_foreign(common, key, entry.get("root") or ".", read_paths),
+            )
         new, compared = compares[key]
         if new == []:
             known_lines.append("floor-known: lease %s %s; not deferred\n" % (lease_id, compared))
