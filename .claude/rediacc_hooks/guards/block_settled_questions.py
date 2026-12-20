@@ -209,8 +209,10 @@ BENCH_LOGIN_ASK = (
 BENCH_ASK_SHAPE = r"(^|[^a-z])(you|your|please|operator|(should|shall|may|can) (i|we))([^a-z]|$)"
 # The vault is the operator's genuine door; `login_bench` (the module, not the npm script) is a design discussion about the tool.
 BENCH_OPERATOR_DOOR = (
-    r"placeholder|seed|bitwarden|(^|[^a-z])bws([^a-z]|$)|vault|machine token|rotate|login_bench"
+    r"placeholder|seed|bitwarden|(^|[^a-z])bws([^a-z]|$)|vault|machine token|rotate|login_bench|"
+    r"credentials?([^a-z]|$)|access keys?([^a-z]|$)|(^|[^a-z])mint(s|ing|ed)?([^a-z]|$)"
 )
+# Creating a credential, an access key or a token is the operator's own yes (standing rule), so a sentence asking leave to create or mint one is that door even when it names a second bench login to create (2026-12-20: "a second bench member login" inside a credential-creation ask was refused as a login ask, #57db95fe).
 _ASCII_LOWER = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
 
 NO_JQ = (

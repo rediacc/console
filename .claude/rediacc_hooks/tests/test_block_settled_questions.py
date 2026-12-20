@@ -240,6 +240,13 @@ BENCH_PASS = [
     ("a design question about the module", "Should we let login_bench retry a refused code?", ""),
     # Review dae87b66.1: addressed to the operator, yet the ask is for a code change, not a login.
     ("a request to fix the login test", "Do you want me to fix the bench login test?", ""),
+    # 2026-12-20 (#57db95fe): leave to CREATE a credential is the operator's yes, even when one is a second bench login.
+    (
+        "leave to create bench credentials, one a second member login",
+        "Steps need a new test credential on bench: a second bench member login and a scoped token. May I create bench-only credentials like these myself?",
+        "",
+    ),
+    ("leave to mint a bench token", "May I mint a throwaway bench token for the login probe?", ""),
 ]
 
 
