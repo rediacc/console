@@ -26,12 +26,12 @@ FAKE_TOTAL = 64 * GIB
 OOMD = [
     "ManagedOOMMemoryPressure=kill",
     "ManagedOOMMemoryPressureLimit=50%",
-    "ManagedOOMMemoryPressureDurationSec=30s",
+    "ManagedOOMMemoryPressureDurationSec=15s",
 ]
 FAKE_LIMITS = ["MemoryMax=26214M", "MemorySwapMax=4096M", *OOMD]
 # The floor of the scope's own oomd kill (operator ruling ASKED:2026-12-20T06:02Z, #2cc3cf80): at 20% for 10 s oomd killed light runs on a loaded host.
 PRESSURE_FLOOR_PERCENT = 50
-PRESSURE_FLOOR_SECONDS = 30
+PRESSURE_FLOOR_SECONDS = 15
 
 
 def _which(found):
@@ -381,17 +381,17 @@ def _below_pressure_floor(props):
 
 
 def test_a_memory_capped_scope_kills_on_oomd_pressure_no_sooner_than_50_percent_for_30_s():
-    """The scope carries its own oomd kill at 50% pressure for 30 s, so oomd kills a run whose own tasks stall on memory, and a light run on a loaded host rides out pressure it did not cause. At the earlier 20% for 10 s, 10 of the 13 scope kills between 2026-12-17T23:32Z and 2026-12-20T06:29Z were at 20-42% pressure, two of them `deploy_bench` runs (peak about 806 MB) at 41.59% and 33.12%, 33 and 34 s after their start at host load about 47 (#2cc3cf80). MemoryMax and MemorySwapMax still stop a runaway inside its own scope."""
+    """The scope carries its own oomd kill at 50% pressure for 15 s, so oomd kills a run whose own tasks stall on memory, and a light run on a loaded host rides out pressure it did not cause. At the earlier 20% for 10 s, 10 of the 13 scope kills between 2026-12-17T23:32Z and 2026-12-20T06:29Z were at 20-42% pressure, two of them `deploy_bench` runs (peak about 806 MB) at 41.59% and 33.12%, 33 and 34 s after their start at host load about 47 (#2cc3cf80). MemoryMax and MemorySwapMax still stop a runaway inside its own scope."""
     for argv, _, _ in (_plan(), _plan(["sh", "-c", "x"], pathlib.Path("/repo"), {}, heavy=True)):
         props = _props(argv)
         assert props[-3:] == OOMD, props
         assert not _below_pressure_floor(props), props
-    assert (lw.OOMD_PRESSURE_LIMIT, lw.OOMD_PRESSURE_DURATION) == ("50%", "30s")
+    assert (lw.OOMD_PRESSURE_LIMIT, lw.OOMD_PRESSURE_DURATION) == ("50%", "15s")
 
 
 @pytest.mark.parametrize(
     ("limit", "duration"),
-    [("20%", "10s"), ("49%", "30s"), ("50%", "29s"), ("20%", "30s"), ("50%", "10s")],
+    [("20%", "10s"), ("49%", "15s"), ("50%", "14s"), ("20%", "15s"), ("50%", "10s")],
 )
 def test_an_oomd_kill_below_the_floor_fails_the_pin(monkeypatch, limit, duration):
     """Control: a scope planned with the 2026-12-19 policy (20% for 10 s), or one step under the floor in either value, fails the floor check, so the pin above cannot pass by construction."""
@@ -404,6 +404,27 @@ def test_an_oomd_kill_below_the_floor_fails_the_pin(monkeypatch, limit, duration
     argv, _, _ = _plan()
     assert _props(argv)[-3:] == list(tighter)
     assert _below_pressure_floor(_props(argv))
+
+
+# user@.service's own oomd policy on this host (Ubuntu's 10-oomd-user-service-defaults.conf: 50% for oomd.conf's default 20 s).
+USER_MANAGER_PRESSURE_PERCENT = 50
+USER_MANAGER_PRESSURE_SECONDS = 20
+
+
+def test_the_scope_is_killed_before_the_user_manager_on_the_same_pressure():
+    """Review 62e45207.1: at the same 50% limit the scope's duration stays strictly under user@.service's, so oomd sheds the heavy scope before the whole user manager (and the desktop under it)."""
+    for argv, _, _ in (_plan(), _plan(["sh", "-c", "x"], pathlib.Path("/repo"), {}, heavy=True)):
+        policy = dict(
+            p.split("=", 1) for p in _props(argv) if p.startswith("ManagedOOMMemoryPressure")
+        )
+        assert (
+            int(policy["ManagedOOMMemoryPressureLimit"].removesuffix("%"))
+            >= USER_MANAGER_PRESSURE_PERCENT
+        )
+        assert (
+            int(policy["ManagedOOMMemoryPressureDurationSec"].removesuffix("s"))
+            < USER_MANAGER_PRESSURE_SECONDS
+        )
 
 
 def test_a_scope_without_a_memory_cap_carries_no_oomd_policy():
