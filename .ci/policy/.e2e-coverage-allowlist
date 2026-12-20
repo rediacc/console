@@ -96,3 +96,9 @@ checkpoint_validate
 
 # BLOCKER: KubeMethods.ts:157 declares kubeUpgrade and RenetFunctionsTestRunner.ts:1182 delegates to it, but no live test calls it, and no CLI command upgrades a k3s node, so nothing in CI dispatches the verb. Covering it is a case in suite 15 (playwright.k8s.config.ts) that upgrades the installed node and asserts the cluster answers healthy afterwards.
 kube_upgrade
+
+# BLOCKER: the exact-browse opt-in verbs (private/renet/cmd/renet/repository_toc_keyring.go, registered in pkg/functions/commands/repository.go) landed with X3 of agent/plans/PLAN-backup-toc-exact-opt-in.md before their callers: the rdc `repo exact-browse enable|disable|status` surface is box X2 and the fleet suite that drives them on a password-mounted repository (enable, remount, hot and cold snapshots, browse --at equal to a replayed restore, disable leaving no key) is box X8 in packages/e2e-tests/tests/25-backup-chunk-store.test.ts. Remove these four when X8 lands.
+repository_exact_browse_disable
+repository_exact_browse_disable_all
+repository_exact_browse_enable
+repository_exact_browse_status
