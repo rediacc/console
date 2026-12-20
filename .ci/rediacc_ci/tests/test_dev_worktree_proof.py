@@ -288,6 +288,101 @@ def test_a_failed_seed_rolls_the_tree_back(repo):
     assert "console-proof" not in spike.must(repo, "worktree", "list", "--porcelain")
 
 
+# --------------------------------------------------------------------------- the main checkout's bench-store record
+
+RECORD = '{"orgId": "org-agent", "region": "eu"}\n'
+
+
+def _bench_store(root, text=RECORD):
+    directory = root / ".ci" / "cache" / "bench-store"
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "eu.json").write_text(text, encoding="utf-8")
+    return directory
+
+
+def test_the_bench_store_record_of_the_main_checkout_is_read_in_the_proof_tree(repo):
+    """DEFECT-2 (2026-12-20): `agent_grant_proof rehydrate` in the proof tree answered "no agent store is recorded for eu" because `.ci/cache/bench-store/eu.json` (ignored by git, written in the main checkout) never reached it."""
+    source = _bench_store(repo)
+    path = make(repo)
+    record = path / ".ci" / "cache" / "bench-store" / "eu.json"
+    assert record.read_text(encoding="utf-8") == RECORD
+    # One record, not a copy: the main checkout's later write is the tree's read.
+    (source / "eu.json").write_text('{"orgId": "org-next"}\n', encoding="utf-8")
+    assert "org-next" in record.read_text(encoding="utf-8")
+    assert not landing.dirty(path)
+    # The tree's cache is still its own directory.
+    assert not (path / ".ci" / "cache").is_symlink()
+
+
+def test_a_move_keeps_the_link_and_a_second_move_changes_nothing(repo):
+    _bench_store(repo)
+    path = make(repo)
+    link = path / ".ci" / "cache" / "bench-store"
+    target = os.readlink(link)
+    commit(repo, "c.txt")
+    assert make(repo) == path
+    assert os.readlink(link) == target
+    assert (link / "eu.json").read_text(encoding="utf-8") == RECORD
+
+
+def test_a_main_checkout_with_no_record_links_nothing(repo):
+    path = make(repo)
+    assert not (path / ".ci" / "cache" / "bench-store").exists()
+    assert not (path / ".ci" / "cache" / "bench-store").is_symlink()
+
+
+def test_a_link_to_a_record_the_main_checkout_lost_is_removed(repo):
+    source = _bench_store(repo)
+    path = make(repo)
+    shutil.rmtree(source)
+    commit(repo, "c.txt")
+    make(repo)
+    assert not (path / ".ci" / "cache" / "bench-store").is_symlink()
+
+
+def test_a_hand_copied_record_identical_to_the_main_checkouts_becomes_the_link(repo):
+    """The state the 2026-12-20 runner left: a real directory holding a copy of the file."""
+    _bench_store(repo)
+    path = make(repo)
+    copy = path / ".ci" / "cache" / "bench-store"
+    copy.unlink()  # the link the first sync made: this tree is the older one
+    copy.mkdir()
+    (copy / "eu.json").write_text(RECORD, encoding="utf-8")
+    commit(repo, "c.txt")
+    make(repo)
+    assert copy.is_symlink()
+    assert (copy / "eu.json").read_text(encoding="utf-8") == RECORD
+
+
+def test_control_a_real_directory_with_a_record_of_its_own_is_kept_and_named(repo, capsys):
+    """Nothing the tree alone holds is replaced: a file the main checkout lacks, or holds differently, stays and the sync says so."""
+    _bench_store(repo)
+    path = make(repo)
+    own = path / ".ci" / "cache" / "bench-store"
+    own.unlink()  # the link the first sync made
+    own.mkdir()
+    (own / "eu.json").write_text('{"orgId": "org-proof-tree-only"}\n', encoding="utf-8")
+    commit(repo, "c.txt")
+    make(repo)
+    assert not own.is_symlink()
+    assert "org-proof-tree-only" in (own / "eu.json").read_text(encoding="utf-8")
+    assert "bench-store" in capsys.readouterr().err
+    # The main checkout's own record was not written through.
+    assert (repo / ".ci" / "cache" / "bench-store" / "eu.json").read_text(
+        encoding="utf-8"
+    ) == RECORD
+
+
+def test_removing_the_proof_tree_leaves_the_main_checkouts_record(repo):
+    source = _bench_store(repo)
+    path = make(repo)
+    age(path, DAY + 60)
+    rc, lines = worktree_proof.run_gc(repo, write=True, procs=list)
+    assert rc == 0, lines
+    assert not path.exists()
+    assert (source / "eu.json").read_text(encoding="utf-8") == RECORD
+
+
 # --------------------------------------------------------------------------- the bound's config
 
 

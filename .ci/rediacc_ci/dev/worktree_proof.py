@@ -1,6 +1,6 @@
 """`./run.sh worktree proof`: the proof tree, a detached sibling of the main checkout frozen at one snapshot of the development line (agent/plans/PLAN-proof-tree.md D4, box PT7, ruling R5).
 
-The tree sits at `<dirname of the main checkout>/<basename>-proof`. It is no lease and no landing tree: it lives outside `.claude/worktrees`, never holds a branch, and every tree in it (the console and each submodule at its gitlink) is a locked linked tree whose lock reason is `proof`, which is how `is_proof_tree` knows it. The dependencies come from the lease seed (`scripts/ci-runner/lease-seed.ts`, quick-clone's `cp -al` hard-link seed), so its node_modules are its own and another session's `npm ci` in the main checkout cannot break a run here. Its `.ci/cache` is its own directory, so the gateway record and receipts a run writes there are the tree's own. The snapshot it holds is written to `<proof>/.ci/cache/proof-snapshot.json`.
+The tree sits at `<dirname of the main checkout>/<basename>-proof`. It is no lease and no landing tree: it lives outside `.claude/worktrees`, never holds a branch, and every tree in it (the console and each submodule at its gitlink) is a locked linked tree whose lock reason is `proof`, which is how `is_proof_tree` knows it. The dependencies come from the lease seed (`scripts/ci-runner/lease-seed.ts`, quick-clone's `cp -al` hard-link seed), so its node_modules are its own and another session's `npm ci` in the main checkout cannot break a run here. Its `.ci/cache` is its own directory, so the gateway record and receipts a run writes there are the tree's own, except each `SHARED_CACHE` entry (`bench-store`), a link to the main checkout's directory so the bench agent store record that `bench_store provision` writes there is the one a live proof reads here. The snapshot it holds is written to `<proof>/.ci/cache/proof-snapshot.json`.
 
 THE SYNC RULE (R5). A snapshot is the development tip or an ancestor of it within `max_behind_bound()` (`proof_tree.max_behind` in .ci/config/proof-tiers.json, else `DEFAULT_MAX_BEHIND`). The verb refuses a sha more than that many commits back, and `assert_fresh` is the one check every proof step started in the tree calls before it proves anything, so a stale tree is refused with the `./run.sh worktree proof` line that re-syncs it, never proved.
 
@@ -50,6 +50,8 @@ IDLE_S = 24 * 3600
 LOCK_RESOURCE = "proof-tree"
 # The `dist` directories the lease seed copies with `cp -a` (lease-seed.ts BUILT_PACKAGES). A second seed over an existing one would nest `dist/dist`, so a move removes them first; they are ignored build output the seed makes again.
 SEEDED_DIST = ("packages/shared/dist", "packages/provisioning/dist", "packages/json/dist")
+# The ignored cache directories the proof tree points at the main checkout's own instead of owning one: each holds ONE record a tool writes in the main checkout and a live proof reads (`bench-store/<region>.json`, the agent bench org and its store, read by `agent_grant_proof rehydrate` and the live crawl). The seed carries no `.ci/cache` data, so a proof tree without the link answered "no agent store is recorded for eu" (2026-12-20); a copy would go stale beside a later `bench_store provision`. The lease seed shares its own caches the same way (lease-seed.ts LINKED_CACHES).
+SHARED_CACHE = (CACHE_REL / "bench-store",)
 
 PROOF_HELP = """\
 Usage: ./run.sh worktree proof [--at <sha>] [--pr-head <n>]
@@ -407,6 +409,51 @@ def _create(main, path, sha, seed):
         raise ProofRefusedError(message) from exc
 
 
+def _same_files(directory, other):
+    """True when every entry of `directory` is a file `other` holds under the same name with the same bytes (so replacing `directory` loses nothing)."""
+    for entry in directory.iterdir():
+        twin = other / entry.name
+        if entry.is_symlink() or not entry.is_file() or not twin.is_file():
+            return False
+        if entry.read_bytes() != twin.read_bytes():
+            return False
+    return True
+
+
+def _link_shared(source, link):
+    if not source.is_dir():
+        # Nothing recorded in the main checkout: a link an earlier sync made would dangle.
+        if link.is_symlink():
+            link.unlink()
+        return
+    if link.is_symlink():
+        if pathlib.Path(os.readlink(link)) == source:
+            return
+        link.unlink()
+    elif link.is_dir() and _same_files(link, source):
+        # The copy a hand step left (the runner of 2026-12-20): nothing in it that the main checkout lacks.
+        shutil.rmtree(link)
+    elif link.exists():
+        # The tree holds a record of its own: it stays, and the sync says that the main checkout's is not read here.
+        log.warn(
+            "the proof tree keeps its own %s (it holds a file the main checkout's %s lacks or differs on), so the main checkout's record is not read there"
+            % (link, source)
+        )
+        return
+    link.parent.mkdir(parents=True, exist_ok=True)
+    link.symlink_to(source, target_is_directory=True)
+
+
+def link_shared_cache(main, path):
+    """Point each `SHARED_CACHE` directory of the proof tree at `path` at the main checkout's own (idempotent). Raises `ProofRefusedError` when a link cannot be made."""
+    try:
+        for rel in SHARED_CACHE:
+            _link_shared(pathlib.Path(main) / rel, pathlib.Path(path) / rel)
+    except OSError as exc:
+        message = "proof tree %s has no link to the main checkout's cache: %s" % (path, exc)
+        raise ProofRefusedError(message) from exc
+
+
 # THE CLI'S EXECUTOR DAEMON. Every `rdc` call starts `executor-daemon run` detached on first use (packages/cli/src/services/executor/daemon/lifecycle.ts `spawnDaemon`), and it inherits the caller's cwd, so one `./rdc.sh --config eu-bench ...` from the proof tree leaves a daemon there that idles out only after five minutes. A move that met nothing else in the tree refused on it (2026-12-09). It is a warm-connection cache, not a run: a move stops it and goes on.
 CLI_BUNDLE_REL = pathlib.PurePath("packages", "cli", "dist", "cli-bundle.cjs")
 DAEMON_RUN = ("executor-daemon", "run")
@@ -569,6 +616,7 @@ def _make_locked(main, at, seed, tip_of, max_behind, path, procs, pr_head, pr_he
         _move(main, path, sha, seed, procs or live_processes)
     else:
         _create(main, path, sha, seed)
+    link_shared_cache(main, path)
     _write_snapshot(path, main, sha, tip, behind, number)
     mode = ("the head of PR #%s, " % number) if number else ""
     log.info(
