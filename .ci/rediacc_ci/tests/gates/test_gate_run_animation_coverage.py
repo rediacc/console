@@ -4,7 +4,7 @@ The gate holds every proxy-capable leaf to a verified run-animation overlay and 
 
 BOTH DIRECTIONS, ON THE REAL SHAPE. The selftest proves the rules against a small fixture. That proves the rules, not that the gate reads this tree as it is written, so the plants here start from a COPY OF THE REAL inputs (renet's Go sources, contract.json, the generated statics, animation-spec.ts, timeline.ts, the English console.json and the committed baseline) under a root override and change exactly one thing each. The unplanted copy is the control: it must be green, or every red below could be red for a reason unrelated to its plant.
 
-THE DRAIN CONTROL is the one the baseline lives by: a real verified overlay for a baseline `R1 <command>`, citing the real renet line that emits a baseline `R3 <id>`, makes both stale, `--write-baseline` removes exactly those two and adds nothing, and the gate is green again. Both entries are read from the committed baseline, so the control needs at least one `R1` entry and one `R3` entry that renet still emits: `_baseline_drain` fails the test, naming that, once the baseline holds none of either kind.
+THE DRAIN CONTROL is the one the baseline lives by: a real verified overlay for a baseline `R1 <command>`, citing the real renet line that emits a baseline `R3 <id>`, makes both stale, `--write-baseline` removes exactly those two and adds nothing, and the gate is green again. The `R3` entry is read from the committed baseline, so the control needs one that renet still emits, and `_baseline_drain` fails the test, naming that, once the baseline holds none. The `R1` entry is the committed one while one remains; once every leaf is drained, `_r1_entry` removes a stepless overlay from the copy and records its gap there, so the drain and growth controls keep a real gap to work on.
 
 ZERO INPUTS IS 77. An empty root, and a filter that selects no leaf, must say they cannot run, never report a clean set.
 
@@ -86,15 +86,38 @@ def _copy_root(tmp_path: pathlib.Path) -> pathlib.Path:
     return root
 
 
+def _r1_entry(gate, root: pathlib.Path) -> str:
+    """A baseline `R1 <command>` the copy really owes: the committed one while the baseline still holds one.
+
+    Once every leaf is drained, the copy makes its own: it removes a real overlay whose steps emit nothing (so no step id loses its only claimant and R3 stays silent) and records that command's gap in the copy's baseline, which leaves the copy green with one R1 entry to work on.
+    """
+    baseline_path = root / rac.BASELINE_REL
+    body = json.loads(baseline_path.read_text(encoding="utf-8"))
+    r1 = sorted(g for g in body["gaps"] if g.startswith("R1 "))
+    if r1:
+        return r1[0]
+    for ov_file in sorted((root / rac.OVERLAY_DIR_REL).glob("*.json")):
+        overlay = json.loads(ov_file.read_text(encoding="utf-8"))
+        if any(step.get("emits") for step in overlay.get("steps", [])):
+            continue
+        ov_file.unlink()
+        entry = "R1 %s" % overlay["command"]
+        body["gaps"] = sorted([*body["gaps"], entry])
+        baseline_path.write_text(json.dumps(body, indent=2) + "\n", encoding="utf-8")
+        return entry
+    gate.log_fail("no overlay without emits to turn into an R1 gap on the copy")
+    raise AssertionError("unreachable")
+
+
 def _baseline_drain(gate, root: pathlib.Path) -> tuple[str, str, str]:
     """A baseline `R1 <command>` and an `R3 <id>` that renet still emits (with its source line), so a plant can drain both."""
+    r1 = _r1_entry(gate, root)
     gaps = json.loads((root / rac.BASELINE_REL).read_text(encoding="utf-8"))["gaps"]
     emitted = spc.emitted_ids(str(REAL_RENET))["ids"]
-    r1 = sorted(g for g in gaps if g.startswith("R1 "))
     r3 = sorted(g for g in gaps if g.startswith("R3 ") and emitted.get(g[3:]))
-    if not r1 or not r3:
-        gate.log_fail("the committed baseline holds no R1 entry and emitted R3 entry to drain")
-    return r1[0], r3[0], emitted[r3[0][3:]][0]
+    if not r3:
+        gate.log_fail("the committed baseline holds no R3 entry renet still emits, so none drains")
+    return r1, r3[0], emitted[r3[0][3:]][0]
 
 
 def _write_overlay(root: pathlib.Path, overlay: dict) -> pathlib.Path:
@@ -240,6 +263,30 @@ def test_guessed_step_id_is_caught(gate, tmp_path):
     gate.log_pass("guessed id caught")
 
 
+def test_track_c_overlay_reverted_to_predicted_steps_fails_r3(gate, tmp_path):
+    """RA-TC control: a track C overlay put back to predicted step names is red under its own track's accept."""
+    gate.log_test(
+        "PLANT: repo up's overlay emits its step ids, the package's predicted names, under --family-track C"
+    )
+    _require_subject(gate)
+    root = _copy_root(tmp_path)
+    path = root / rac.OVERLAY_DIR_REL / rac.overlay_file_name("repo up")
+    ov = json.loads(path.read_text(encoding="utf-8"))
+    # The package named steps by what they draw (agent/programs/run-animations/package specs/commands/repo.fork.json: connect, flush, reflink, register) and left emits to be guessed from those names.
+    guesses = [step["id"] for step in ov["steps"]]
+    for step in ov["steps"]:
+        step["emits"] = [step["id"]]
+    path.write_text(json.dumps(ov, indent=2), encoding="utf-8")
+    result = _run("--family-track", "C", root=root)
+    gate.assert_exit(1, result, "a track C overlay on predicted names must fail its track")
+    gate.assert_contains(result.combined, "(--family-track C)", "the scope is named")
+    for name in guesses:
+        gate.assert_contains(
+            result.combined, "`emits` names `%s`, which no renet" % name, "R3 names %s" % name
+        )
+    gate.log_pass("track C reverted overlay caught")
+
+
 def test_baseline_entry_no_longer_a_gap_fails_then_drains(gate, tmp_path):
     gate.log_test(
         "PLANT: a real verified overlay drains two baseline entries; stale fails, the write removes exactly them"
@@ -275,9 +322,9 @@ def test_write_baseline_refuses_growth(gate, tmp_path):
     gate.log_test("PLANT: --write-baseline over a NEW gap refuses rather than enshrining it")
     _require_subject(gate)
     root = _copy_root(tmp_path)
+    dropped = _r1_entry(gate, root)
     baseline_path = root / rac.BASELINE_REL
     body = json.loads(baseline_path.read_text(encoding="utf-8"))
-    dropped = next(g for g in body["gaps"] if g.startswith("R1 "))
     body["gaps"].remove(dropped)
     baseline_path.write_text(json.dumps(body, indent=2), encoding="utf-8")
     result = _run("--write-baseline", root=root)

@@ -1,7 +1,7 @@
 {
   "command": "vscode serve stop",
   "family": "lifecycle",
-  "status": "gap",
+  "status": "implemented",
   "preview": "none",
   "cancel": "none",
   "retry": "whole-command",
@@ -30,7 +30,7 @@
     "cancelled": null
   },
   "backendGaps": [
-    "Direct SSH script (TERM, wait up to 5s, then KILL), not a renet job: no executor legs and no step events.",
+    "Direct SSH script (TERM, wait up to 5s, then KILL), not a renet job: no executor legs and no step events, so the console draws the stage pending until the result line ends the run.",
     "stopped=0 (nothing was running) is printed as a normal success line, so the end state cannot tell stopped from already stopped without parsing text."
   ],
   "source": {
@@ -38,7 +38,9 @@
       "packages/cli/src/commands/vscode-serve.ts:89",
       "packages/cli/src/commands/vscode-serve.ts:101",
       "packages/cli/src/services/core/vscode-server-remote.ts:344",
-      "packages/cli/src/services/core/vscode-server-remote.ts:359"
+      "packages/cli/src/services/core/vscode-server-remote.ts:352",
+      "packages/cli/src/services/core/vscode-server-remote.ts:359",
+      "packages/cli/src/services/core/vscode-server-remote.ts:363"
     ]
   }
 }
