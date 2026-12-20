@@ -400,6 +400,23 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
   Accept: live-proof bench account-smoke
     (ticked) 2026-12-09T17:12:05Z by d778be9d: tick-proven: live-proof lp-7bf84924487d bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
 
+### Phase 11: follow-ups of the governed routes (lead decisions 2026-12-20)
+
+Decided by the lead under R2 (ASKED:2026-12-03T08:09Z: "A preset writes only reversible floors; org values are floors that per-person and per-team values may only tighten"), R4, D8 and D10, on the options of the Fable consultant ae03953dc291a744f (2026-12-20); the writer of lease d778be9d-1764 raised all four.
+
+- [ ] OF1 [writer] A level apply never loosens: `planLevel` in packages/shared/src/policy/security-levels.ts plans a change only where the org's current value is looser than the level's floor, so Standard on a fresh org plans nothing and Hardened leaves Dangerously allow off; lowering the stamped level itself goes through `governance.propose` so the drift bar never drops silently; tests first: Standard on a fresh org plans nothing, Hardened on a fresh org keeps Dangerously allow off, Strict to Standard plans no loosening (the R1 test at security-levels.test.ts:202 is rewritten to this), and lowering the label is held. Accept: `cd packages/shared && npx vitest run src/policy/__tests__/security-levels.test.ts` rc 0 and `cd private/account && npx vitest run tests/integration/org-security-level-apply.test.ts` rc 0.
+  Depends on: A3.
+  Needs: none
+- [ ] OF2 [writer] The proposer's own 2FA is asked only when a change is held: in private/account/src/services/org-security/governance.service.ts `proposeMany` classifies first and demands 2FA (an authenticator app or a passkey) before any immediate write when anything in the batch is a loosening, so a mixed batch never half-applies; tightenings stay open to any owner or admin as before; tests first: a tightening without 2FA applies at once, a loosening without 2FA answers 403 `TWO_FACTOR_REQUIRED`, and a mixed batch without 2FA writes nothing. Accept: `cd private/account && npx vitest run tests/integration/org-security-governance.test.ts tests/integration/org-security-governed-routes.test.ts` rc 0.
+  Depends on: A3.
+  Needs: none
+- [ ] OF3 [writer] A level apply seals the AI modes and the step-up minimum per D8: OrgSecurity.tsx prompts for the config store unlock after apply (reusing the Permissions.tsx flow: `useSharedConfigSession`, `SharedConfigUnlock`, `session.pushPolicy` with the plaintext mirror) and seals every org-level policy record; a locked or cancelled unlock keeps a reworded pending notice; tests first: an unlocked apply pushes each org-level record with the mirror, a cancelled unlock leaves the notice and pushes nothing. Accept: `cd private/account/web && npx vitest run src/pages/__tests__/org-security-level-apply.test.tsx` rc 0.
+  Depends on: A3.
+  Needs: none
+- [ ] OF4 [writer] The pending banner of A4 is wired into the idle lock, approval window, SSH horizon, re-invite and Dangerously allow settings pages, so a held loosening (202) shows the banner instead of looking like nothing happened (#607b744a); test first: each page's save answered 202 renders the pending banner. Accept: `cd private/account/web && npx vitest run src/components/org-security/__tests__/pending-changes.test.tsx` rc 0.
+  Depends on: A3, A4.
+  Needs: none
+
 ## Done elsewhere (prerequisites, not boxed)
 
 Worklist item #92c93d47 (ASKED:2026-12-03T08:09Z) fixes three identity defects in a lease: org removal also removes config-store slots, SSH pass keys and machine secrets with a revocation receipt; a password change ends CLI logins; enabling or disabling 2FA revokes sessions. Phase 2's suspension and Phase 3's session limits assume those land first; a box that finds one missing records it in its tick rather than fixing it here.

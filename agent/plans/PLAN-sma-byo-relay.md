@@ -98,9 +98,11 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Depends on: none.
   Owns: private/ai-lab/spikes/relay/**
   Accept: `(cd private/ai-lab/spikes/relay && npx vitest run)` rc 0
+    (corrected 2026-12-20, d778be9d) Bench and production share one Cloudflare account (fa51...), so "refuses to run against a production account id" cannot hold as written; the harness instead refuses every account not listed in private/ai-lab/spikes/relay/accounts.json and touches only the one spike-named script it creates (lease d778be9d-1768).
 - [ ] BR0L [live] Run the BR0 harness on the bench Cloudflare account in a Worker named for the spike and deleted afterwards, and record the five rows; the design is adjusted in this plan where a row contradicts it. A separate account is used only if the bench token cannot create the class.
   Depends on: BR0.
   Owns: none -- runs only. Accept: `(cd private/ai-lab/spikes/relay && node run.mjs --account bench)` rc 0 printing five rows, and the spike Worker's deletion, recorded in the tick.
+    (corrected 2026-12-20, d778be9d) Lead decision on the options of the Fable consultant ae03953dc291a744f: the run stays on the shared bench account (the plan's own text and ASKED:2026-12-08T05:52Z allow it) and reads Account Analytics with the existing cf-usage-report token (`CLOUDFLARE_ANALYTICS_TOKEN`; reuse mints no credential); the separate preview account would need a new analytics-read token, which is the operator's.
 
 ### Phase Wave 1
 

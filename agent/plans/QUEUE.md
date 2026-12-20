@@ -425,8 +425,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 39 of 208.
-- Boxes done: 2759 of 3492 (79%).
-- Boxes open: 733.
+- Boxes done: 2759 of 3496 (78%).
+- Boxes open: 737.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -583,7 +583,7 @@ Promoted, from the plan files:
 | 151 | PLAN-funnel-metrics.md | 8/9 | 1 open |
 | 152 | PLAN-ai-ask-form.md | 9/9 | done |
 | 153 | PLAN-config-modes.md | 26/34 | 8 open |
-| 154 | PLAN-org-security-levels.md | 34/51 | 17 open |
+| 154 | PLAN-org-security-levels.md | 34/55 | 21 open |
 | 155 | PLAN-config-change-awareness.md | 17/20 | 3 open |
 | 156 | PLAN-identity-sso.md | 34/50 | 16 open |
 | 157 | PLAN-ui-findings-docs-proof.md | 38/44 | 6 open |
@@ -856,7 +856,7 @@ Promoted, from the plan files:
 2. agent/plans/PLAN-haiku-model-routing.md -- P1, executing, in progress (11 of 20 boxes ticked)
 3. agent/plans/PLAN-release-channel-consistency.md -- P1, approved, in progress (2 of 23 boxes ticked)
 4. agent/plans/PLAN-elite-to-onprem-rename.md -- P3, proposed, in progress (2 of 19 boxes ticked), dep-blocked
-5. agent/plans/PLAN-stripe-removal.md -- P3, active, in progress (2 of 3 boxes ticked)
+5. agent/plans/PLAN-stripe-removal.md -- P3, active, in progress (2 of 5 boxes ticked)
 6. agent/plans/PLAN-tutorial-rerecord.md -- P3, proposed, in progress (1 of 7 boxes ticked), dep-blocked
 7. agent/plans/PLAN-stop-hook-retro-20261209.md -- P2, ready, not started
 8. agent/plans/PLAN-release-path-protection-2027.md -- P3, approved, not started
