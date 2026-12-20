@@ -47,10 +47,12 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Depends on: FA1, PLAN-fu-foundation.md#FD8, PLAN-fu-rehearsal.md#RH7.
   Owns: new private/renet/pkg/apply/egresswindow.go and its test. Tests first: an unknown host is only logged. Accept: `cd private/renet && sudo go test ./pkg/apply/...` rc 0
 - [ ] FA5 [writer] Fix-flow takeover: a production caller for `composeFixPrompt` (fix-prompt.ts:158), the `fix` context accepted from the account (packages/cli/src/services/serve/ai-request-schemas.ts:212,262), the executor fix-approval route.
+    (corrected 2026-12-20, d778be9d) fix-prompt.ts:158 now at packages/cli/src/services/ai/fix-prompt.ts:158
   Depends on: PLAN-sma-security-first.md#SC2, PLAN-sma-security-first.md#SC3, PLAN-sma-executor-cost.md#EC1. File order only.
   Owns: ai-approval-routes.ts, ai-request-schemas.ts, ai-routes.ts, fix-prompt.ts. Tests first: a `fix` turn is refused. Accept: `cd packages/cli && npx vitest run src/services/serve src/services/ai` rc 0
     (corrected 2026-12-19, lead d778be9d, PLAN-sma-chat-loop.md#2a829b46 CL14) FA5 also carries FINDINGS J5: the plan hash in packages/shared/src/advisory/fix-plan.ts covers the strategy, the sorted repos and the keyed step digests and omits each step's `dataLoss` and the plan's `coverage`, and packages/cli/src/services/ai/autonomy.ts never reads `coverage`; both files join this box's Owns when it is leased.
 - [ ] FA6 [writer] "Fix with AI" sends the case context instead of the plain sentence of CaseDetail.tsx:157-165; English keys in en/advisories.json.
+    (corrected 2026-12-20, d778be9d) CaseDetail.tsx:157-165 now at private/account/web/src/pages/advisories/CaseDetail.tsx:157-165
   Depends on: FA5, PLAN-fu-approvals.md#AK5.
   Owns: CaseDetail.tsx, private/account/web/src/i18n/locales/en/advisories.json. Tests first: the plain chat sentence is sent. Accept: `cd private/account/web && npx vitest run src/pages/advisories` rc 0
 - [ ] FA7 [writer] Apply evidence events: policy version, digests, window, pause and rollback, with no clear repo name.

@@ -49,6 +49,7 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Depends on: AK1, PLAN-fu-detection.md#DT10.
   Owns: fix-approval.service.ts, fix-approver.service.ts, routes/fix-approvals.ts, FixApprove.tsx. Tests first: an approval the server asserts with no assertion forwarded is accepted. Accept: `cd private/account && npx vitest run tests/integration/fix-approvals.test.ts` rc 0
 - [ ] AK6 [writer] Consent kind `standing-approval` beside texts.ts:12; tiers: standing approvals from PROFESSIONAL through console-entitlement.service.ts; routes/unattended.ts records it.
+    (corrected 2026-12-20, d778be9d) texts.ts:12 now at private/account/src/services/consent/texts.ts:12
   Depends on: PLAN-fu-legal.md#FL2.
   Owns: private/account/src/services/consent/texts.ts, private/account/src/services/consent/consent.service.ts, routes/unattended.ts, console-entitlement.service.ts. Tests first: a COMMUNITY org can record the consent. Accept: `cd private/account && npx vitest run tests/integration/unattended-consent.test.ts` rc 0
 - [ ] AK7 [operator] Early access per signed addendum, then the general-availability switch once the counsel review closes.
