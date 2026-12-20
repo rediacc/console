@@ -8,6 +8,8 @@ import type { LanguageModel } from 'ai';
 import { type JudgeInput, type JudgeVerdict, judgeModelOf, runJudge } from '../ai/judge.js';
 import {
   createProviderModel,
+  type LocalEndpoint,
+  NO_LOCAL_ENDPOINT,
   type PromptSecretNet,
   type ProviderModelOptions,
   ProviderProfileError,
@@ -16,11 +18,13 @@ import type { BuiltModel } from './ai-chat-tools.js';
 import { AI_PROFILE_UNRESOLVED, type AiRouteDeps } from './ai-route-types.js';
 import type { SessionPrincipal } from './sessions.js';
 
-export function modelBuildersOf(ai: AiRouteDeps) {
+/** `local` is the executor's rules for an on-prem `local` profile (provider.ts `localEndpointPolicyOf`). */
+export function modelBuildersOf(ai: AiRouteDeps, local: LocalEndpoint = NO_LOCAL_ENDPOINT) {
   /**
    * The options a request's model is built with: the ids a Rediacc tier call is billed under (the
-   * authenticated person and a conversation; the smoke route names the fixed `smoke-test`), and the
-   * session redactor the second net masks every outgoing prompt with (provider.ts).
+   * authenticated person and a conversation; the smoke route names the fixed `smoke-test`), the
+   * session redactor the second net masks every outgoing prompt with (provider.ts), and a daemon's
+   * local endpoint rules (a container's are the default the provider applies when none is named).
    */
   const rediaccOf = (
     principal: SessionPrincipal,
@@ -29,6 +33,7 @@ export function modelBuildersOf(ai: AiRouteDeps) {
   ): ProviderModelOptions => ({
     rediacc: { userId: principal.userId, conversationId },
     secretNet,
+    ...(local.placement === 'daemon' ? { local } : {}),
   });
 
   const modelOf = (profile: Profile, options: ProviderModelOptions): LanguageModel =>

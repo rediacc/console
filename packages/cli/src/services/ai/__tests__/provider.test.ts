@@ -14,11 +14,17 @@ import { WK_ACCOUNT_EGRESS_HOST } from '@rediacc/shared/config/well-known.genera
 import { jsonSchema, streamText, tool } from 'ai';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { createRedactor } from '../../redact/redactor.js';
+import { modelBuildersOf } from '../../serve/ai-routes-model.js';
+import { AiApprovalLedger } from '../approvals.js';
+import { AiConversationStore } from '../autonomy.js';
 import { byCodeUnit, runAiTurn } from '../loop.js';
 import {
   createProviderModel,
   effortProviderOptions,
   guardedFetch,
+  LOCAL_ORIGINS_ENV,
+  type LocalEndpoint,
+  localEndpointPolicyOf,
   ProviderProfileError,
   promptCacheKeyOf,
 } from '../provider.js';
@@ -457,5 +463,171 @@ describe('the D5 guard', () => {
       })
     ).rejects.toThrow();
     expect(recorded.map((r) => r.path)).toEqual(['/v1/redirect/chat/completions']);
+  });
+});
+
+describe('the local preset (Design E of agent/plans/PLAN-sma-onprem-ai.md)', () => {
+  /** A local profile at the mock server, which listens on loopback over plain http. */
+  const localProfile = (over: Partial<Profile> = {}): Profile =>
+    openaiProfile({ baseURL: `${origin}/v1`, key: 'local-bearer', preset: 'local', ...over });
+  const daemon = (...allowedOrigins: string[]): LocalEndpoint => ({
+    placement: 'daemon',
+    allowedOrigins,
+  });
+  const container = (...allowedOrigins: string[]): LocalEndpoint => ({
+    placement: 'container',
+    allowedOrigins,
+  });
+  const post = { method: 'POST', body: '{}' };
+
+  it('refuses to build a local profile under the container executor, and with no policy at all', () => {
+    for (const local of [container(origin), undefined]) {
+      expect(() =>
+        createProviderModel(localProfile(), {
+          secretNet: createRedactor(),
+          ...(local ? { local } : {}),
+        })
+      ).toThrow(/runs only on the on-prem executor daemon/);
+    }
+    expect(recorded).toEqual([]);
+  });
+
+  it('refuses every call of a local profile under the container executor', async () => {
+    for (const send of [
+      guardedFetch(localProfile(), toMock, container(origin)),
+      guardedFetch(localProfile()),
+    ]) {
+      await expect(send(`${origin}/v1/chat/completions`, post)).rejects.toThrow(
+        /runs only on the on-prem executor daemon/
+      );
+    }
+    expect(recorded).toEqual([]);
+  });
+
+  it('streams a tool call from a listed local endpoint on the daemon, over http with its bearer key', async () => {
+    const model = createProviderModel(localProfile(), {
+      secretNet: createRedactor(),
+      local: daemon(origin),
+    });
+    const result = streamText({
+      model,
+      prompt: 'Call echo_nonce with nonce n-4242.',
+      tools: { echo_nonce: echoNonce },
+    });
+    const calls = await result.toolCalls;
+    expect(calls.map((c) => [c.toolName, c.input])).toEqual([['echo_nonce', { nonce: 'n-4242' }]]);
+    expect(recorded).toHaveLength(1);
+    expect(recorded[0].path).toBe('/v1/chat/completions');
+    expect(recorded[0].headers.authorization).toBe('Bearer local-bearer');
+  });
+
+  it('refuses a local endpoint the daemon does not list, at build and at call time', async () => {
+    const unlisted = daemon('http://10.0.0.5:8080');
+    expect(() =>
+      createProviderModel(localProfile(), { secretNet: createRedactor(), local: unlisted })
+    ).toThrow(/has not listed for local AI/);
+    await expect(
+      guardedFetch(localProfile(), toMock, unlisted)(`${origin}/v1/chat/completions`, post)
+    ).rejects.toThrow(/has not listed for local AI/);
+    expect(recorded).toEqual([]);
+  });
+
+  it('resolves a local host name once, at connect, and keeps every request on that address', async () => {
+    const named = `http://ai-chat.test:${new URL(origin).port}`;
+    const asked: string[] = [];
+    const send = guardedFetch(localProfile({ baseURL: `${named}/v1` }), toMock, {
+      ...daemon(named),
+      resolve: (host) => {
+        asked.push(host);
+        return Promise.resolve({ address: '127.0.0.1', family: 4 });
+      },
+    });
+    expect(asked).toEqual([]);
+    for (let i = 0; i < 2; i += 1) {
+      const answer = await send(`${named}/v1/chat/completions`, post);
+      expect(answer.status).toBe(200);
+      await answer.text();
+    }
+    expect(asked).toEqual(['ai-chat.test']);
+    // The request names the host it was sent to; only the connect went to the pinned address.
+    expect(recorded.map((r) => r.headers.host)).toEqual([new URL(named).host, new URL(named).host]);
+  });
+
+  it('refuses to connect a local host name that resolves to a link-local address', async () => {
+    const named = 'http://ai-chat.test:8080';
+    const send = guardedFetch(localProfile({ baseURL: `${named}/v1` }), toMock, {
+      ...daemon(named),
+      resolve: () => Promise.resolve({ address: '169.254.169.254', family: 4 }),
+    });
+    await expect(send(`${named}/v1/chat/completions`, post)).rejects.toThrow(/link-local/);
+    expect(recorded).toEqual([]);
+  });
+
+  it('refuses a redirect from the local endpoint instead of following it with the key', async () => {
+    const send = guardedFetch(localProfile(), toMock, daemon(origin));
+    await expect(send(`${origin}/v1/redirect/chat/completions`, post)).rejects.toThrow(/redirect/);
+    expect(recorded.map((r) => r.path)).toEqual(['/v1/redirect/chat/completions']);
+  });
+
+  it.each(['openai', 'litellm', undefined])(
+    'control: the %s preset still refuses the local URL on the daemon that lists it',
+    (preset) => {
+      const other = localProfile(preset ? { preset } : {});
+      if (!preset) delete (other as { preset?: string }).preset;
+      expect(() =>
+        createProviderModel(other, { secretNet: createRedactor(), local: daemon(origin) })
+      ).toThrow(/must use https/);
+    }
+  );
+
+  it("builds a chat's local model under the placement's rules: the daemon reaches it, a container refuses", async () => {
+    const sources = { team: { providers: { box: localProfile() }, default: 'box' } };
+    const principal = {
+      orgId: 'org-1',
+      teamId: null,
+      userId: 'user-1',
+      userEmail: 'user@example.com',
+      orgRole: 'owner' as const,
+    };
+    const routeDeps = { modes: new AiConversationStore(), approvals: new AiApprovalLedger() };
+    const builders = (local?: LocalEndpoint) => {
+      const built = modelBuildersOf(routeDeps, local);
+      return built.buildModel(
+        sources,
+        undefined,
+        built.rediaccOf(principal, 'conv-1', createRedactor())
+      );
+    };
+    for (const local of [container(origin), undefined]) {
+      expect(builders(local)).toMatchObject({ status: 422 });
+    }
+    const admitted = builders(daemon(origin));
+    if (!('model' in admitted)) throw new Error('the daemon refused its listed local endpoint');
+    const result = streamText({
+      model: admitted.model,
+      prompt: 'Call echo_nonce with nonce n-4242.',
+      tools: { echo_nonce: echoNonce },
+    });
+    expect((await result.toolCalls).map((c) => c.toolName)).toEqual(['echo_nonce']);
+    expect(recorded.map((r) => r.path)).toEqual(['/v1/chat/completions']);
+  });
+
+  it('reads the daemon admin list from the environment, and admits nothing in a container', () => {
+    const env = { [LOCAL_ORIGINS_ENV]: 'http://ai-chat:8080, http://10.0.0.5:8080' };
+    expect(localEndpointPolicyOf('daemon', env)).toEqual({
+      placement: 'daemon',
+      allowedOrigins: ['http://ai-chat:8080', 'http://10.0.0.5:8080'],
+    });
+    expect(localEndpointPolicyOf('container', env)).toEqual({
+      placement: 'container',
+      allowedOrigins: [],
+    });
+    expect(localEndpointPolicyOf('daemon', {})).toEqual({
+      placement: 'daemon',
+      allowedOrigins: [],
+    });
+    expect(() =>
+      localEndpointPolicyOf('daemon', { [LOCAL_ORIGINS_ENV]: 'http://ai-chat:8080/v1' })
+    ).toThrow(/REDIACC_AI_LOCAL_ORIGINS.*http:\/\/ai-chat:8080\/v1/);
   });
 });

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { WK_ACCOUNT_EGRESS_HOST, WK_OPENAI_API_BASE } from '../../config/well-known.generated.js';
 import { omitKey } from '../../utils/omit-key.js';
-import { buildProfile, getPreset, PRESETS } from '../presets.js';
+import type { LocalEndpointPolicy } from '../base-url.js';
+import { buildProfile, getPreset, LOCAL_AI_BASE_URL, PRESETS } from '../presets.js';
 import {
   AiConfigSchema,
   MAX_OUTPUT_TOKENS_CEILING,
@@ -115,7 +116,7 @@ describe('presets', () => {
     portkey: { host: 'api.portkey.ai' },
   };
 
-  it('ships the twelve presets of D4, with the DeepSeek Anthropic endpoint and Cloudflare Workers AI', () => {
+  it('ships the twelve presets of D4, with the DeepSeek Anthropic endpoint and Cloudflare Workers AI, and the on-prem local one', () => {
     expect(PRESETS.map((p) => p.id)).toEqual([
       'anthropic',
       'openai',
@@ -129,7 +130,9 @@ describe('presets', () => {
       'vercel-ai-gateway',
       'litellm',
       'portkey',
+      'local',
     ]);
+    expect(PRESETS.filter((p) => p.onPremOnly).map((p) => p.id)).toEqual(['local']);
   });
 
   it.each(PRESETS.map((p) => p.id))(
@@ -148,7 +151,9 @@ describe('presets', () => {
         model: preset.suggestedModel,
         preset: id,
       });
-      expect(built.profile.baseURL.startsWith('https://')).toBe(true);
+      // A cloud preset is https; the on-prem one names the template's own AI service.
+      if (preset.onPremOnly) expect(built.profile.baseURL).toBe(LOCAL_AI_BASE_URL);
+      else expect(built.profile.baseURL.startsWith('https://')).toBe(true);
       expect(built.profile.baseURL).not.toContain('{');
     }
   );
@@ -212,5 +217,81 @@ describe('presets', () => {
   it('refuses an unknown preset', () => {
     expect(buildProfile('nope')).toMatchObject({ ok: false, issues: [{ path: '/preset' }] });
     expect(getPreset('nope')).toBeUndefined();
+  });
+});
+
+describe('the local preset (Design E of agent/plans/PLAN-sma-onprem-ai.md)', () => {
+  const LAN = 'http://10.0.0.5:8080/v1';
+  const local: Profile = {
+    format: 'openai-chat',
+    baseURL: LAN,
+    key: 'local-bearer',
+    authScheme: 'bearer',
+    model: 'gemma-4-12b',
+    capabilities: { tools: true, streaming: true, parallelToolCalls: false, vision: false },
+    preset: 'local',
+  };
+  const policy = (
+    placement: LocalEndpointPolicy['placement'],
+    ...allowedOrigins: string[]
+  ): { local: LocalEndpointPolicy } => ({ local: { placement, allowedOrigins } });
+
+  it('refuses a local profile at a listed LAN URL under container mode and admits it under daemon mode', () => {
+    expect(validateProfile(local, policy('container', 'http://10.0.0.5:8080'))).toMatchObject({
+      ok: false,
+      issues: [{ path: '/baseURL', refusal: 'local-off-prem' }],
+    });
+    const admitted = validateProfile(local, policy('daemon', 'http://10.0.0.5:8080'));
+    expect(admitted.ok && admitted.profile.baseURL).toBe(LAN);
+  });
+
+  it('refuses a local profile naming an unlisted private address in daemon mode', () => {
+    expect(
+      validateProfile(
+        { ...local, baseURL: 'http://10.0.0.9:8080/v1' },
+        policy('daemon', 'http://10.0.0.5:8080')
+      )
+    ).toMatchObject({ ok: false, issues: [{ path: '/baseURL', refusal: 'local-unlisted' }] });
+  });
+
+  it.each([...PRESETS.filter((p) => p.id !== 'local').map((p) => p.id), undefined])(
+    'every other preset (%s) still refuses that URL, even on the daemon that lists it',
+    (preset) => {
+      const other = { ...local, ...(preset ? { preset } : {}) };
+      if (!preset) delete (other as { preset?: string }).preset;
+      for (const context of [policy('daemon', 'http://10.0.0.5:8080'), {}]) {
+        expect(validateProfile(other, context)).toMatchObject({
+          ok: false,
+          issues: [{ path: '/baseURL', refusal: 'not-https' }],
+        });
+        expect(
+          validateProfile({ ...other, baseURL: 'https://10.0.0.5:8080/v1' }, context)
+        ).toMatchObject({
+          ok: false,
+          issues: [{ path: '/baseURL', refusal: 'private-address' }],
+        });
+      }
+    }
+  );
+
+  it('checks the shape alone without a policy, so the account form can save it', () => {
+    expect(validateProfile(local).ok).toBe(true);
+    expect(validateProfile({ ...local, baseURL: 'http://169.254.169.254/v1' })).toMatchObject({
+      ok: false,
+      issues: [{ path: '/baseURL', refusal: 'link-local' }],
+    });
+  });
+
+  it('builds from the preset with a bearer key at the template AI service', () => {
+    const built = buildProfile('local', { key: 'local-bearer' });
+    expect(built).toMatchObject({
+      ok: true,
+      profile: {
+        baseURL: LOCAL_AI_BASE_URL,
+        authScheme: 'bearer',
+        format: 'openai-chat',
+        preset: 'local',
+      },
+    });
   });
 });

@@ -6,12 +6,17 @@
  * with a suggested default. A template may hold `{placeholders}` (an account id,
  * a self-hosted host name); each declares the pattern its value must match, so a
  * substituted value can never add path, query or credential text.
+ *
+ * The `local` preset is an on-prem server's own AI service (Design E of
+ * agent/plans/PLAN-sma-onprem-ai.md): offered only by an on-prem server's form, admitted only by the
+ * on-prem executor daemon for an origin its admin listed, and refused by the container executor.
  */
 import {
   WK_ANTHROPIC_API_BASE,
   WK_CF_API_BASE,
   WK_OPENAI_API_BASE,
 } from '../config/well-known.generated.js';
+import { LOCAL_PRESET_ID } from './base-url.js';
 import { DEFAULT_CLAUDE_MODEL } from './models.js';
 import type { AuthScheme, Capabilities, Profile, ProfileFormat } from './profile.js';
 import { type ProfileIssue, validateProfile } from './profile.js';
@@ -36,7 +41,15 @@ export interface Preset {
   byokOnly?: boolean;
   /** Header names the endpoint needs the operator to fill in, as a hint for the form. */
   headerHints?: readonly string[];
+  /** Offered only by an on-prem server's form: only the on-prem executor daemon reaches it. */
+  onPremOnly?: boolean;
 }
+
+/**
+ * The chat service of the elite template's `ai` compose profile, on the compose network, which the
+ * install lists for the executor daemon (agent/plans/PLAN-sma-onprem-ai.md Design D and E).
+ */
+export const LOCAL_AI_BASE_URL = 'http://ai-chat:8080/v1';
 
 const ALL: Capabilities = { tools: true, streaming: true, parallelToolCalls: true, vision: true };
 const ACCOUNT_SEGMENT = /^[A-Za-z0-9_-]{1,64}$/;
@@ -173,6 +186,19 @@ export const PRESETS: readonly Preset[] = [
     suggestedModel: 'gpt-4.1',
     capabilities: ALL,
     headerHints: ['x-portkey-api-key', 'x-portkey-provider'],
+  },
+  {
+    // llama.cpp's OpenAI-compatible server; the key is the bearer the install keeps in the box secrets.
+    id: LOCAL_PRESET_ID,
+    label: 'Local model on this server (on-prem)',
+    format: 'openai-chat',
+    authScheme: 'bearer',
+    baseURLTemplate: LOCAL_AI_BASE_URL,
+    placeholders: [],
+    // The 12 GB development profile's model (R28), as .ci/config/pins.json names it.
+    suggestedModel: 'gemma-4-12b-qat',
+    capabilities: { tools: true, streaming: true, parallelToolCalls: false, vision: false },
+    onPremOnly: true,
   },
 ];
 

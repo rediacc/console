@@ -9,10 +9,16 @@
  * `key` may be absent only on a `byokOnly` profile, where a gateway holds the
  * provider key (Cloudflare AI Gateway BYOK) and the profile carries the gateway
  * token in `headers`. The schema checks shape; `validateProfile` adds the base
- * URL guard of base-url.ts.
+ * URL guard of base-url.ts, or for the on-prem `local` preset its local check.
  */
 import { z } from 'zod';
-import { type BaseUrlRefusal, validateBaseUrl } from './base-url.js';
+import {
+  type BaseUrlRefusal,
+  LOCAL_PRESET_ID,
+  type LocalEndpointPolicy,
+  validateBaseUrl,
+  validateLocalBaseUrl,
+} from './base-url.js';
 
 /** The highest per-turn output token cap a profile may name. */
 export const MAX_OUTPUT_TOKENS_CEILING = 1_000_000;
@@ -88,8 +94,18 @@ export interface ProfileIssue {
 
 export type ProfileCheck = { ok: true; profile: Profile } | { ok: false; issues: ProfileIssue[] };
 
+/** Where a profile is checked. */
+export interface ProfileContext {
+  /**
+   * The executor's rules for a `local` profile (base-url.ts `validateLocalBaseUrl`). Absent, a local
+   * profile's base URL is checked for shape alone, as the account form and profile resolution do;
+   * the executor always passes its own, so a request never leaves on the shape check.
+   */
+  local?: LocalEndpointPolicy;
+}
+
 /** Shape check plus the base URL guard. Every problem is reported, not only the first. */
-export function validateProfile(input: unknown): ProfileCheck {
+export function validateProfile(input: unknown, context: ProfileContext = {}): ProfileCheck {
   const parsed = ProfileSchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -100,7 +116,10 @@ export function validateProfile(input: unknown): ProfileCheck {
       })),
     };
   }
-  const url = validateBaseUrl(parsed.data.baseURL);
+  const url =
+    parsed.data.preset === LOCAL_PRESET_ID
+      ? validateLocalBaseUrl(parsed.data.baseURL, context.local)
+      : validateBaseUrl(parsed.data.baseURL);
   if (!url.ok) {
     return {
       ok: false,

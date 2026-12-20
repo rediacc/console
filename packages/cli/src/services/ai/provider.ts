@@ -17,6 +17,13 @@
  * `ai.internal` host would fail it) and has only the call-time prefix check of rediacc-provider.ts.
  * Redirects are refused, so a provider answer cannot forward the key to another host.
  *
+ * A `local` profile (an on-prem server's own AI service, Design E of agent/plans/PLAN-sma-onprem-ai.md)
+ * may be http and private, so it takes its own check, at build and on every call: only the on-prem
+ * executor daemon admits it, and only for an exact origin its server admin listed in
+ * {@link LOCAL_ORIGINS_ENV}. A caller that passes no {@link LocalEndpoint} gets the container's answer,
+ * a refusal. Its host name is resolved once, at the first connect, and every request of the model
+ * goes to that pinned address over node:http(s), so a later DNS answer cannot move the key elsewhere.
+ *
  * Every model this module builds is wrapped with the second net (PLAN-sma-secrets Design 3): an
  * exact-value pass of the session's secret redactor over the whole outgoing prompt, with the value
  * list as it stands at send time, so a path that bypassed the fence, or a value learned after a
@@ -24,6 +31,11 @@
  * {@link SECRET_REDACTED_LATE}.
  */
 import { createHash } from 'node:crypto';
+import { lookup } from 'node:dns/promises';
+import { request as httpRequest, type IncomingHttpHeaders } from 'node:http';
+import { request as httpsRequest } from 'node:https';
+import { isIP, type LookupFunction } from 'node:net';
+import { Readable } from 'node:stream';
 import { createAnthropic } from '@ai-sdk/anthropic';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import {
@@ -34,6 +46,13 @@ import {
   validateBaseUrl,
   validateProfile,
 } from '@rediacc/shared/ai';
+import {
+  LOCAL_PRESET_ID,
+  type LocalEndpointPolicy,
+  localAddressRefusal,
+  parseLocalOrigins,
+  validateLocalBaseUrl,
+} from '@rediacc/shared/ai/base-url';
 import { type LanguageModel, type LanguageModelMiddleware, wrapLanguageModel } from 'ai';
 import type { RedactedText } from '../redact/redactor.js';
 import { createRediaccModel } from './rediacc-provider.js';
@@ -76,6 +95,49 @@ export interface ProviderModelOptions {
    * per-user and per-conversation caps key on these. Required to build a profile of that tier.
    */
   rediacc?: { userId: string; conversationId: string };
+  /**
+   * The executor's rules for a `local` profile; {@link NO_LOCAL_ENDPOINT} when absent, so only a
+   * caller that names the daemon's own policy reaches a local endpoint. A local profile's requests
+   * go out over the pinned transport, never through `fetch`.
+   */
+  local?: LocalEndpoint;
+}
+
+/** A host name's address, as the executor connects to it. */
+export type HostResolver = (hostname: string) => Promise<{ address: string; family: 4 | 6 }>;
+
+/** The local endpoint rules a model is built under, and how its host name is resolved. */
+export interface LocalEndpoint extends LocalEndpointPolicy {
+  /** `dns.lookup` when absent; tests pass one. */
+  resolve?: HostResolver;
+}
+
+/** The environment variable a daemon's server admin lists the local AI origins in (Design E, L2e). */
+export const LOCAL_ORIGINS_ENV = 'REDIACC_AI_LOCAL_ORIGINS';
+
+/** The rules of an executor that admits no local endpoint: the container's, and any caller's that names none. */
+export const NO_LOCAL_ENDPOINT: LocalEndpointPolicy = {
+  placement: 'container',
+  allowedOrigins: [],
+};
+
+/**
+ * The local endpoint rules of an executor placement: a daemon admits the origins its admin listed in
+ * {@link LOCAL_ORIGINS_ENV}, a container admits none whatever its environment says. An entry that is
+ * not a bare http or https origin is refused here, before the executor serves, never skipped.
+ */
+export function localEndpointPolicyOf(
+  mode: 'daemon' | 'container',
+  env: Readonly<Record<string, string | undefined>> = process.env
+): LocalEndpointPolicy {
+  if (mode !== 'daemon') return NO_LOCAL_ENDPOINT;
+  const { origins, invalid } = parseLocalOrigins(env[LOCAL_ORIGINS_ENV]);
+  if (invalid.length > 0) {
+    throw new Error(
+      `${LOCAL_ORIGINS_ENV} lists entries that are not a bare http or https origin (scheme, host and port): ${invalid.join(', ')}`
+    );
+  }
+  return { placement: 'daemon', allowedOrigins: origins };
 }
 
 /** The provider name the OpenAI-compatible SDK reports when a profile names no preset. */
@@ -131,9 +193,13 @@ function requestUrl(input: Parameters<FetchFunction>[0]): string {
   throw new TypeError('the guarded AI provider fetch takes a URL and an init, not a Request');
 }
 
-/** Why the call-time guard refuses `url`, or null when it may go out. */
-function refusalOf(url: string, prefix: string): ProviderProfileError | null {
-  const check = validateBaseUrl(url);
+/** Why the call-time guard refuses `url`, or null when it may go out; a local profile's under `local`. */
+function refusalOf(
+  url: string,
+  prefix: string,
+  local: LocalEndpointPolicy | undefined
+): ProviderProfileError | null {
+  const check = local ? validateLocalBaseUrl(url, local) : validateBaseUrl(url);
   if (!check.ok) {
     return new ProviderProfileError([
       { path: '/baseURL', message: check.message, refusal: check.reason },
@@ -161,24 +227,142 @@ function outgoingHeaders(init: RequestInit | undefined, headers: Record<string, 
 /**
  * The fetch every SDK request of `profile` goes through: the call-time D5 guard
  * on the request URL, the request kept under the profile's base URL, the SDK's
- * auth headers replaced by the profile's, and redirects refused.
+ * auth headers replaced by the profile's, and redirects refused. A `local`
+ * profile is checked under `local` instead and sent over the pinned transport.
  */
 export function guardedFetch(
   profile: Profile,
-  base: FetchFunction = globalThis.fetch
+  base: FetchFunction = globalThis.fetch,
+  local: LocalEndpoint = NO_LOCAL_ENDPOINT
 ): FetchFunction {
   const headers = profileHeaders(profile);
   const prefix = asPrefix(new URL(profile.baseURL).href);
+  const isLocal = profile.preset === LOCAL_PRESET_ID;
+  const send = isLocal ? pinnedFetch(new URL(profile.baseURL).hostname, local.resolve) : base;
   return async (input, init) => {
     const url = requestUrl(input);
-    const refusal = refusalOf(url, prefix);
+    const refusal = refusalOf(url, prefix, isLocal ? local : undefined);
     if (refusal) throw refusal;
-    return await base(url, {
+    return await send(url, {
       ...init,
       headers: outgoingHeaders(init, headers),
       redirect: 'error',
     });
   };
+}
+
+/** The address a local endpoint's requests connect to. */
+interface Pin {
+  address: string;
+  family: 4 | 6;
+}
+
+const lookupHost: HostResolver = async (hostname) => {
+  const answer = await lookup(hostname, { verbatim: true });
+  return { address: answer.address, family: answer.family === 6 ? 6 : 4 };
+};
+
+/** The address `hostname` (as `URL.hostname` writes it) connects to: a literal as it is, a name resolved. */
+async function pinOf(hostname: string, resolve: HostResolver): Promise<Pin> {
+  const literal = hostname.startsWith('[') ? hostname.slice(1, -1) : hostname;
+  const family = isIP(literal);
+  const pin = family === 0 ? await resolve(literal) : { address: literal, family: family as 4 | 6 };
+  const refusal = localAddressRefusal(pin.address);
+  if (refusal) {
+    throw new ProviderProfileError([
+      {
+        path: '/baseURL',
+        message: `${hostname} resolves to ${pin.address}, a ${refusal} address a local endpoint never uses`,
+        refusal,
+      },
+    ]);
+  }
+  return pin;
+}
+
+/**
+ * The transport of a local profile: its host name resolved once, at the first connect, and every
+ * request sent to that address. A failed resolution is not kept, so the next request resolves again.
+ */
+function pinnedFetch(hostname: string, resolve: HostResolver = lookupHost): FetchFunction {
+  let pinned: Promise<Pin> | undefined;
+  return async (input, init) => {
+    pinned ??= pinOf(hostname, resolve).catch((error: unknown) => {
+      pinned = undefined;
+      throw error;
+    });
+    return await sendPinned(new URL(requestUrl(input)), init, await pinned);
+  };
+}
+
+/** Statuses whose answer carries no body, which `Response` refuses one for. */
+const NULL_BODY_STATUSES = new Set([101, 204, 205, 304]);
+
+/** The bytes of a request body the SDKs send: JSON text, or bytes. */
+function bodyBytes(body: RequestInit['body']): Buffer | undefined {
+  if (body === undefined || body === null) return undefined;
+  if (typeof body === 'string') return Buffer.from(body, 'utf8');
+  if (body instanceof ArrayBuffer) return Buffer.from(body);
+  if (ArrayBuffer.isView(body)) return Buffer.from(body.buffer, body.byteOffset, body.byteLength);
+  throw new TypeError('a local AI endpoint takes a text or byte request body');
+}
+
+/** The headers of an answer as a `Headers`, repeated fields kept. */
+function answerHeaders(raw: IncomingHttpHeaders): Headers {
+  const headers = new Headers();
+  for (const [name, value] of Object.entries(raw)) {
+    if (value === undefined) continue;
+    for (const one of Array.isArray(value) ? value : [value]) headers.append(name, one);
+  }
+  return headers;
+}
+
+/**
+ * One request to a local endpoint, connected to the pinned address: the URL keeps its host name, so
+ * the Host header and an https certificate check name it, while the socket goes to `pin`. A redirect
+ * is refused, and the answer is asked uncompressed, since node:http does not decode it.
+ */
+function sendPinned(url: URL, init: RequestInit | undefined, pin: Pin): Promise<Response> {
+  const body = bodyBytes(init?.body);
+  const headers = Object.fromEntries(new Headers(init?.headers));
+  headers['accept-encoding'] = 'identity';
+  if (body) headers['content-length'] = String(body.byteLength);
+  const connectTo: LookupFunction = (_hostname, options, callback) => {
+    if (options.all) callback(null, [pin]);
+    else callback(null, pin.address, pin.family);
+  };
+  const send = url.protocol === 'https:' ? httpsRequest : httpRequest;
+  return new Promise<Response>((resolve, reject) => {
+    const request = send(
+      url,
+      {
+        method: init?.method ?? 'GET',
+        headers,
+        lookup: connectTo,
+        ...(init?.signal ? { signal: init.signal } : {}),
+      },
+      (answer) => {
+        const status = answer.statusCode ?? 0;
+        if (status >= 300 && status < 400) {
+          answer.resume();
+          reject(new TypeError(`the local AI endpoint answered a redirect (${status}), refused`));
+          return;
+        }
+        const stream = NULL_BODY_STATUSES.has(status)
+          ? null
+          : (Readable.toWeb(answer) as unknown as ReadableStream<Uint8Array>);
+        resolve(
+          new Response(stream, {
+            status,
+            statusText: answer.statusMessage ?? '',
+            headers: answerHeaders(answer.headers),
+          })
+        );
+      }
+    );
+    request.on('error', reject);
+    request.end(body);
+  });
 }
 
 /**
@@ -457,10 +641,11 @@ function unwrappedModel(
       ...(options.fetch ? { fetch: options.fetch } : {}),
     });
   }
-  const checked = validateProfile(profile);
+  const local = options.local ?? NO_LOCAL_ENDPOINT;
+  const checked = validateProfile(profile, { local });
   if (!checked.ok) throw new ProviderProfileError(checked.issues);
   const valid = checked.profile;
-  const fetch = guardedFetch(valid, options.fetch);
+  const fetch = guardedFetch(valid, options.fetch, local);
 
   if (valid.format === 'anthropic-messages') {
     return createAnthropic({ baseURL: valid.baseURL, apiKey: SDK_KEY_PLACEHOLDER, fetch })(

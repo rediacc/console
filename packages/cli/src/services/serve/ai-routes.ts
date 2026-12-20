@@ -91,7 +91,7 @@ import { FixQuestionCards } from '../ai/fix-question-cards.js';
 import { AiFormLedger } from '../ai/form-ledger.js';
 import { createJudgeTally } from '../ai/judge.js';
 import { runAiTurn } from '../ai/loop.js';
-import { promptCacheKeyOf } from '../ai/provider.js';
+import { localEndpointPolicyOf, promptCacheKeyOf } from '../ai/provider.js';
 import { SuggestionBudget } from '../ai/suggest.js';
 import { type AiGateCall, type AiToolGate } from '../ai/tools.js';
 import { turnUsage } from '../ai/usage.js';
@@ -249,7 +249,11 @@ export function registerAiRoutes(
     return (await ai.chat?.aiConfigs?.(principal, config, configSessionId)) ?? { team: config.ai };
   }
 
-  const { rediaccOf, modelOf, judgeOf, buildModel } = modelBuildersOf(ai);
+  // A daemon admits a `local` profile at the origins its admin listed; a container admits none.
+  const { rediaccOf, modelOf, judgeOf, buildModel } = modelBuildersOf(
+    ai,
+    localEndpointPolicyOf(deps.mode)
+  );
 
   /** The Auto-mode judge's verdict on one call the policy allowed; true for an allow (ai-chat-guards.ts). */
   const judged = (

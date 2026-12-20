@@ -12,17 +12,25 @@
  * This is a static check on the URL text. A public-looking hostname whose DNS
  * answer is private is not caught here; the executor's egress layer is the
  * boundary for that.
+ *
+ * The `local` preset is the one exception (Design E of agent/plans/PLAN-sma-onprem-ai.md): an
+ * on-prem server's own AI service, which may be http and private, checked by
+ * {@link validateLocalBaseUrl} instead. Only the on-prem executor daemon admits it, and only for an
+ * exact origin its server admin listed; the container executor refuses it.
  */
 
 export type BaseUrlRefusal =
   | 'unparseable'
   | 'not-https'
+  | 'not-http'
   | 'credentials'
   | 'internal-host'
   | 'loopback'
   | 'link-local'
   | 'private-address'
-  | 'unspecified';
+  | 'unspecified'
+  | 'local-off-prem'
+  | 'local-unlisted';
 
 export type BaseUrlCheck =
   { ok: true; url: URL } | { ok: false; reason: BaseUrlRefusal; message: string };
@@ -30,12 +38,16 @@ export type BaseUrlCheck =
 const REFUSAL_TEXT: Record<BaseUrlRefusal, string> = {
   unparseable: 'baseURL is not a valid URL',
   'not-https': 'baseURL must use https',
+  'not-http': 'baseURL of a local profile must use http or https',
   credentials: 'baseURL must not carry a user name or password',
   'internal-host': 'baseURL names an internal host',
   loopback: 'baseURL points at a loopback address',
   'link-local': 'baseURL points at a link-local address',
   'private-address': 'baseURL points at a private network address',
   unspecified: 'baseURL points at an unspecified address',
+  'local-off-prem': 'a local profile runs only on the on-prem executor daemon',
+  'local-unlisted':
+    "baseURL names an origin the server admin has not listed for local AI (the daemon's REDIACC_AI_LOCAL_ORIGINS)",
 };
 
 function refuse(reason: BaseUrlRefusal): BaseUrlCheck {
@@ -146,4 +158,99 @@ export function validateBaseUrl(raw: string): BaseUrlCheck {
   const host = url.hostname.toLowerCase().replace(/\.$/, '');
   const reason = host === '' ? 'unparseable' : refuseHost(host);
   return reason ? refuse(reason) : { ok: true, url };
+}
+
+/** The preset id of an on-prem server's own AI service (Design E of agent/plans/PLAN-sma-onprem-ai.md). */
+export const LOCAL_PRESET_ID = 'local';
+
+/** Where a `local` profile's requests would leave from, and the origins its server admin listed. */
+export interface LocalEndpointPolicy {
+  /** Only the on-prem executor daemon reaches a local endpoint; the container executor never does. */
+  placement: 'daemon' | 'container';
+  /** Exact origins (scheme, host and port) a `local` profile may name. */
+  allowedOrigins: readonly string[];
+}
+
+/** A local endpoint is never a link-local (cloud metadata) or unspecified address, listed or not. */
+function localHostRefusal(reason: BaseUrlRefusal | 'unparseable' | null): BaseUrlRefusal | null {
+  return reason === 'link-local' || reason === 'unspecified' || reason === 'unparseable'
+    ? reason
+    : null;
+}
+
+/** The URL of a local endpoint when its shape holds: http or https, no credentials, a usable host. */
+function localShape(raw: string): BaseUrlCheck {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return refuse('unparseable');
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return refuse('not-http');
+  if (url.username !== '' || url.password !== '') return refuse('credentials');
+  const host = url.hostname.toLowerCase().replace(/\.$/, '');
+  const reason = host === '' ? 'unparseable' : localHostRefusal(refuseHost(host));
+  return reason ? refuse(reason) : { ok: true, url };
+}
+
+/** The origin an allow-list entry names, or undefined when it names none. */
+function originOf(entry: string): string | undefined {
+  try {
+    return new URL(entry).origin;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Check a `local` profile's base URL (Design E). Without a policy only its shape is checked: the
+ * account form and profile resolution never send a request. With one, the executor's own rules
+ * apply: the on-prem daemon only, and only an exact origin (scheme, host and port) its admin listed.
+ */
+export function validateLocalBaseUrl(raw: string, policy?: LocalEndpointPolicy): BaseUrlCheck {
+  const shape = localShape(raw);
+  if (!shape.ok || policy === undefined) return shape;
+  if (policy.placement !== 'daemon') return refuse('local-off-prem');
+  const listed = policy.allowedOrigins.some((entry) => originOf(entry) === shape.url.origin);
+  return listed ? shape : refuse('local-unlisted');
+}
+
+/**
+ * The origins of a server admin's allow-list: entries separated by commas or white space, each a
+ * bare http or https origin (no path, query, fragment or credentials), normalised as `URL.origin`
+ * writes them. Every other entry is named in `invalid`, never guessed into an origin.
+ */
+export function parseLocalOrigins(text: string | undefined): {
+  origins: string[];
+  invalid: string[];
+} {
+  const origins: string[] = [];
+  const invalid: string[] = [];
+  for (const entry of (text ?? '').split(/[\s,]+/).filter(Boolean)) {
+    const shape = localShape(entry);
+    const bare =
+      shape.ok &&
+      /^https?:\/\//i.test(entry) &&
+      shape.url.pathname === '/' &&
+      shape.url.search === '' &&
+      shape.url.hash === '' &&
+      !entry.includes('?') &&
+      !entry.includes('#');
+    if (bare) origins.push(shape.url.origin);
+    else invalid.push(entry);
+  }
+  return { origins, invalid };
+}
+
+/**
+ * Why the executor must not connect a local endpoint to the address its host name resolved to
+ * (link-local, unspecified, or not an address), or null when it may connect there and pin it.
+ */
+export function localAddressRefusal(address: string): BaseUrlRefusal | null {
+  const host = address.includes(':') ? `[${address}]` : address;
+  const v4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(address);
+  if (!address.includes(':') && (!v4 || v4.slice(1).some((n) => Number(n) > 255))) {
+    return 'unparseable';
+  }
+  return localHostRefusal(refuseHost(host));
 }
