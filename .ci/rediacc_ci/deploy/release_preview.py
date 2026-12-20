@@ -13,7 +13,11 @@ THE RECORD. Every create and every delete is one row, `{op, kind, name, ok, deta
 
 THE D1 COPY HOLDS CUSTOMER ROWS. The preview has no route, never outlives the run, and the export file lives in a temporary directory removed afterwards.
 
-THE EXPORT HOLDS THE SOURCE DATABASE. Cloudflare's import/export page (developers.cloudflare.com/d1/best-practices/import-export-data/, read 2026-12-03) says: "A running export will block other database requests." So every second of `d1 export` is a second the region's production account API cannot read or write its database. `create` times the export, writes the measured hold into the D1 row's detail (`export held <source> for <s>s`), and fails the create when the hold passed EXPORT_BUDGET_S, so a database grown past the budget reds the preview stage (and with it that region's production deploy) instead of silently lengthening the hold release after release. The same page refuses an export of a database holding a virtual table; that surfaces as a failed `d1 export` row. The first bench figure is box L1's.
+THE EXPORT HOLDS THE SOURCE DATABASE. Cloudflare's import/export page (developers.cloudflare.com/d1/best-practices/import-export-data/, read 2026-12-03 and again 2026-12-20) says: "A running export will block other database requests." So every second the export job runs is a second the region's production account API cannot read or write its database. `create` times the export, writes the measured hold into the D1 row's detail (`export held <source> for <s>s`), and fails the create when the hold passed EXPORT_BUDGET_S, so a database grown past the budget reds the preview stage (and with it that region's production deploy) instead of silently lengthening the hold release after release. The same page refuses an export of a database holding a virtual table; that surfaces as a failed `d1 export` row. The first bench figure is box L1's.
+
+WHAT THE HOLD IS, AND WHAT IT IS NOT (bench 2026-12-20, `export held account-bench for 35.1s, past the 30s budget` on a 147 MB database that had passed the same day). `wrangler d1 export` (4.173.1, src/d1/export.ts `exportRemotely`) looks the database up, starts the export job and polls it, and only after the job reports complete downloads the dump from a signed URL. The database is blocked while the job runs, so start-up, the lookups and the download are no hold at all; the figure the budget judged was the whole process, which grows with the dump's size on the machine's own link as well as with the job. `marked_export` therefore reads the two lines wrangler prints on the job's edges (`Executing on remote database`, then `You can also download your export`) and the hold is the time between them; the whole-process time is recorded beside it. A run whose output carries no such pair (a wrangler whose lines changed) is judged by the whole process, so a format change can only tighten the budget. The budget itself stays 30 s for every target: it is the longest a region's users may be blocked, which a bigger database does not change, so scaling it with the size would turn the tripwire into a ratchet.
+
+Not options, with the evidence: a Time Travel bookmark yields no copy (`wrangler d1 export --help` lists --local, --remote, --output, --table, --no-schema, --no-data and --compatibility, no bookmark, and agent/plans/PLAN-d1-recovery-readiness.md records that a bookmark only rewinds the live database in place), and the import/export page names no read-replica export. A smaller staged dataset needs the table that holds the bulk, which no record names (the 147 MB figure is the database's `size_after`); if a run with the corrected measure still reads a hold past the budget, the next lever is that table, with `--table` naming the rest.
 
 Exit codes: 0 done (stage: smoke green and every delete read back as gone), 1 the smoke is red or a create failed, 3 a teardown failed (named on stderr, the surviving resource stays registered), 2 a bad argument.
 """
@@ -28,10 +32,13 @@ import os
 import pathlib
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
+import threading
 import time
 import tomllib
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from rediacc_ci import paths
@@ -44,10 +51,11 @@ from rediacc_ci.deploy import (
     preview_signer,
     set_preview_worker_secrets,
 )
+from rediacc_ci.enterprise import control_db
 from rediacc_ci.housekeeping import cf_inventory
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping, Sequence
+    from collections.abc import Mapping, Sequence
 
 SELF = "rediacc_ci.deploy.release_preview"
 PREFIX = "rel-"
@@ -74,9 +82,77 @@ READY_ATTEMPTS = 60
 READY_INTERVAL_S = 2.0
 # The hold the D1 export may take, judged after the fact: `d1 export` runs to completion (nothing interrupts it), and a measured hold above this fails the create so the next release does not repeat it. While it runs it blocks every other request to the region's production database.
 EXPORT_BUDGET_S = 30.0
+# The two lines `wrangler d1 export` prints on the edges of the export job (4.173.1, src/d1/export.ts `exportRemotely`): the first just before the job is started and polled, the second as soon as it reports complete and before the dump is downloaded. The database is blocked between them.
+EXPORT_START_MARK = "Executing on remote database"
+EXPORT_DONE_MARK = "You can also download your export"
 
 Runner = deploy_signer.Runner
 Result = deploy_signer.Result
+
+
+@dataclasses.dataclass(frozen=True)
+class Export:
+    """One `d1 export` run: wrangler's answer, the seconds the export job held the database, and the seconds the whole process took. `measured` is False when `held_s` is only the whole process, because wrangler's two job lines were not both read."""
+
+    result: Result
+    held_s: float
+    process_s: float
+    measured: bool
+
+
+# (argv, cwd, clock) -> Export. `create` takes one so a test swaps the process for a fake; with none given the export runs through `run` and is timed whole.
+ExportRunner = Callable[[list[str], pathlib.Path, Callable[[], float]], Export]
+
+
+def whole_process_export(run: Runner) -> ExportRunner:
+    """The export through `run`, timed as one piece: the hold is the whole process, the figure before the job lines were read."""
+
+    def export(argv: list[str], cwd: pathlib.Path, clock: Callable[[], float]) -> Export:
+        started = clock()
+        result = run(argv, cwd, None)
+        took = clock() - started
+        return Export(result, took, took, False)
+
+    return export
+
+
+def marked_export(
+    argv: list[str], cwd: pathlib.Path, clock: Callable[[], float] = time.monotonic
+) -> Export:
+    """Run `argv` (the wrangler export) with its output read line by line, so the clock is read as the job's start line and its done line arrive. The hold is the interval between them when both were read in that order, else the whole process. stderr is drained on a thread so a full pipe never stalls the child; wrangler writes its progress lines to stdout, which a pipe delivers as they are printed."""
+    started = clock()
+    out: list[str] = []
+    err: list[str] = []
+    job_start: float | None = None
+    job_done: float | None = None
+    with subprocess.Popen(
+        argv,
+        cwd=cwd,
+        env=control_db.wrangler_env(),
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    ) as proc:
+        stdout, stderr = proc.stdout, proc.stderr
+        if stdout is None or stderr is None:
+            raise PreviewError("%s: the export process opened no output pipes" % SELF)
+        drain = threading.Thread(target=lambda: err.append(stderr.read()), daemon=True)
+        drain.start()
+        for line in stdout:
+            out.append(line)
+            if job_start is None:
+                if EXPORT_START_MARK in line:
+                    job_start = clock()
+            elif job_done is None and EXPORT_DONE_MARK in line:
+                job_done = clock()
+        rc = proc.wait()
+        drain.join()
+    took = clock() - started
+    result = Result(rc, "".join(out), "".join(err))
+    if job_start is not None and job_done is not None:
+        return Export(result, job_done - job_start, took, True)
+    return Export(result, took, took, False)
 
 
 class PreviewError(Exception):
@@ -358,6 +434,15 @@ def _wait_ready(url: str, ready: Callable[[str], object], sleep: Callable[[float
     )
 
 
+def _took(exported: Export) -> str:
+    """The note beside the hold: the whole process, when the hold is the job alone."""
+    return (
+        " (the job alone; the wrangler process took %.1fs)" % exported.process_s
+        if exported.measured
+        else ""
+    )
+
+
 def create(
     repo_root: pathlib.Path,
     *,
@@ -372,6 +457,7 @@ def create(
     state: State | None = None,
     config: pathlib.Path | None = None,
     clock: Callable[[], float] = time.monotonic,
+    export: ExportRunner | None = None,
 ) -> State:
     """Make the preview of `region` (a slot name: a region id, or `<region>-<tag>` for a company), rendered from `config` when given, else the region's production account config. A failure raises CreateFailedError carrying what was made."""
     sha8 = check_inputs(region, sha)
@@ -401,13 +487,16 @@ def create(
         tmp = tempfile.mkdtemp(prefix="release-preview-")
         try:
             dump = os.path.join(tmp, "export.sql")
-            started = clock()
-            _must(run(clone_d1.export_argv(source_db, dump), account_dir, None), "d1 export")
-            held = clock() - started
+            exported = (export or whole_process_export(run))(
+                clone_d1.export_argv(source_db, dump), account_dir, clock
+            )
+            _must(exported.result, "d1 export")
+            held = exported.held_s
+            took = _took(exported)
             if held > EXPORT_BUDGET_S:
                 raise PreviewError(
-                    "%s: d1 export held %s for %.1fs, past the %.0fs budget"
-                    % (SELF, source_db, held, EXPORT_BUDGET_S)
+                    "%s: d1 export held %s for %.1fs%s, past the %.0fs budget"
+                    % (SELF, source_db, held, took, EXPORT_BUDGET_S)
                 )
             # The raw export is alphabetical and carries a transaction: imported bare, a child row lands before its parent table (bench 2026-12-15, `no such table: main.organizations`). clone_d1 wraps it: the strip, the FK pragmas and the DROP list.
             try:
@@ -427,7 +516,7 @@ def create(
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
         state.record(
-            "create", "d1", db, True, "copied; export held %s for %.1fs" % (source_db, held)
+            "create", "d1", db, True, "copied; export held %s for %.1fs%s" % (source_db, held, took)
         )
 
         # The preview signer, with its own delegated key pair.
@@ -591,6 +680,7 @@ def stage(
     keygen: Callable[[], tuple[str, str]] = preview_signer.generate_keys,
     inventory: pathlib.Path | None = None,
     config: pathlib.Path | None = None,
+    export: ExportRunner | None = None,
 ) -> tuple[int, State]:
     """Create, smoke, teardown (always). The exit code and the state with every record row."""
     sha8 = check_inputs(region, sha)
@@ -609,6 +699,7 @@ def stage(
             inventory=inventory,
             state=state,
             config=config,
+            export=export,
         )
         failed = account_api_smoke.failures(smoke(sha8, region, fetch=fetch, sleep=sleep))
         if failed:
@@ -673,6 +764,8 @@ def main(argv: Sequence[str] | None = None, *, run: Runner | None = None) -> int
     except SystemExit as exc:
         return EXIT_USAGE if exc.code else 0
     runner = run or deploy_signer.run_process
+    # The job timing needs the wrangler process's own output as it is printed, so only the real runner has it; an injected runner is timed whole.
+    export = marked_export if run is None else None
     root = paths.repo_root()
     slot = "%s-%s" % (args.region, args.tag) if args.tag else args.region
     try:
@@ -684,6 +777,7 @@ def main(argv: Sequence[str] | None = None, *, run: Runner | None = None) -> int
                 env=os.environ,
                 run=runner,
                 config=args.account_config,
+                export=export,
             )
             _emit(state, args.record)
             return code
@@ -695,6 +789,7 @@ def main(argv: Sequence[str] | None = None, *, run: Runner | None = None) -> int
                 env=os.environ,
                 run=runner,
                 config=args.account_config,
+                export=export,
             )
             _emit(state, args.record)
             return 0

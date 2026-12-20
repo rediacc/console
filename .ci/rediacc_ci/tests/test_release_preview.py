@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import itertools
 import json
 import pathlib
 import shutil
+import sys
 import tomllib
 from typing import TYPE_CHECKING
 
@@ -271,6 +273,121 @@ def test_create_an_export_past_the_budget_fails_before_the_import(
     assert not any(a[3:4] == ["deploy"] for a in world.calls)
     made = [(r.kind, r.name) for r in err.value.state.resources]
     assert made == [("d1", release_preview.db_name(SHA8, "eu"))]
+
+
+def _export_seam(world: World, *, held: float, process: float, measured: bool = True):
+    """An export runner: the wrangler fake does the export, and the timing it reports is the given one (what `marked_export` reads off wrangler's own output lines)."""
+
+    def export(argv, cwd, _clock):
+        return release_preview.Export(world(argv, cwd, None), held, process, measured)
+
+    return export
+
+
+def test_create_judges_the_export_by_the_hold_not_by_the_whole_wrangler_process(
+    tree: pathlib.Path, inventory: pathlib.Path
+) -> None:
+    # DEFECT-7, bench 2026-12-20: the 35.1 s of `d1 export held account-bench` was the whole wrangler process, start-up and the dump download included; `wrangler d1 export` blocks the database only while its export job runs (the download follows the job's completion). A job of 24.0 s inside a 35.1 s process is within the 30 s budget.
+    world = World("eu")
+    state = _create(tree, world, inventory, export=_export_seam(world, held=24.0, process=35.1))
+    row = next(r for r in state.rows if r["kind"] == "d1")
+    assert row["ok"]
+    assert "export held %s for 24.0s" % world.source in row["detail"]
+    assert "35.1s" in row["detail"]
+
+
+def test_create_still_fails_an_export_job_past_the_budget(
+    tree: pathlib.Path, inventory: pathlib.Path
+) -> None:
+    # CONTROL for the test above: the budget is not loosened, only measured on the interval the database is blocked.
+    world = World("eu")
+    over = release_preview.EXPORT_BUDGET_S + 0.5
+    with pytest.raises(release_preview.CreateFailedError) as err:
+        _create(tree, world, inventory, export=_export_seam(world, held=over, process=over + 9.0))
+    text = str(err.value)
+    assert "d1 export held %s for %.1fs" % (world.source, over) in text
+    assert "past the 30s budget" in text
+    assert "%.1fs" % (over + 9.0) in text
+    assert not any(a[3:5] == ["d1", "execute"] for a in world.calls)
+
+
+def test_create_without_a_job_timing_judges_the_whole_process_as_before(
+    tree: pathlib.Path, inventory: pathlib.Path
+) -> None:
+    # No timing markers read (a wrangler whose output changed) must never loosen the budget: the whole process is the figure.
+    world = World("eu")
+    over = release_preview.EXPORT_BUDGET_S + 0.5
+    with pytest.raises(release_preview.CreateFailedError) as err:
+        _create(
+            tree,
+            world,
+            inventory,
+            export=_export_seam(world, held=over, process=over, measured=False),
+        )
+    assert "past the" in str(err.value)
+
+
+def _ticking(step: float = 10.0) -> Callable[[], float]:
+    """A clock that reads 0, step, 2 * step, ... one reading per call."""
+    counter = itertools.count()
+    return lambda: next(counter) * step
+
+
+def _marked(body: str, rc: int = 0) -> release_preview.Export:
+    """`marked_export` over a real child process that prints `body` (Python statements) and exits `rc`."""
+    script = "import sys\n%s\nsys.exit(%d)\n" % (body, rc)
+    return release_preview.marked_export(
+        [sys.executable, "-c", script], pathlib.Path.cwd(), _ticking()
+    )
+
+
+START = "print('\\U0001f300 Executing on remote database account-bench (id):', flush=True)\n"
+DONE = "print('You can also download your export from the following URL manually.', flush=True)\n"
+NOISE = "print('wrangler start-up noise', flush=True)\n"
+
+
+def test_marked_export_times_the_job_between_wrangler_start_and_done_lines() -> None:
+    # A real process and real pipes; the clock reads are the process start (0), the job's start line (10), its done line (20) and the process end (30): the download after the done line is not in the hold.
+    out = _marked(NOISE + START + DONE)
+    assert out.result.rc == 0
+    assert out.measured
+    assert out.held_s == pytest.approx(10.0)
+    assert out.process_s == pytest.approx(30.0)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [DONE + START, START, DONE, ""],
+    ids=["done-before-start", "no-done-line", "no-start-line", "no-lines"],
+)
+def test_marked_export_falls_back_to_the_whole_process_when_a_marker_is_missing(
+    body: str,
+) -> None:
+    out = _marked(body)
+    assert not out.measured
+    assert out.held_s == out.process_s
+
+
+def test_marked_export_returns_a_failed_process_with_its_stderr() -> None:
+    out = _marked(START + "sys.stderr.write('boom\\n')\n", rc=3)
+    assert out.result.rc == 3
+    assert "boom" in out.result.stderr
+    assert not out.measured
+
+
+def test_main_times_the_export_job_only_on_the_real_runner(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[object] = []
+
+    def fake_create(_root, **kw):
+        seen.append(kw.get("export"))
+        return release_preview.State("eu", SHA8)
+
+    monkeypatch.setattr(release_preview, "create", fake_create)
+    world = World("eu")
+    args = ["create", "--region", "eu", "--sha", SHA]
+    assert release_preview.main(args) == 0
+    assert release_preview.main(args, run=world) == 0
+    assert seen == [release_preview.marked_export, None]
 
 
 def test_no_secret_value_reaches_argv(tree: pathlib.Path, inventory: pathlib.Path) -> None:
