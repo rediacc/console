@@ -158,7 +158,7 @@ _SPELLING = re.compile(r"[\\'\"]")
 
 
 def only_local_wrangler(cmd, runs):
-    """True when every `wrangler` the command spells is a walked run that touches no Cloudflare account (`_local_run`), and vacuously when it spells none. A mention the walk did not lift as a run (`pnpm wrangler deploy`) cannot be judged local, so it makes this False. Not read: a name built at run time (`W=wrangler; pnpm $W deploy`) and a deploy hidden in a package script (`npm run deploy`)."""
+    """True when every `wrangler` the command spells is a walked run that touches no Cloudflare account (`_local_run`), and vacuously when it spells none. A mention the walk did not lift as a run (`pnpm wrangler deploy`) cannot be judged local, so it makes this False. Not read: a name built from parts at run time (`W=wrang; pnpm ${W}ler deploy`) and a deploy hidden in a package script (`npm run deploy`). A whole name held in a variable (`W=wrangler; pnpm $W deploy`) is read, since the assignment spells the word."""
     flags = wrangler_runs(runs)
     return all(flags) and len(_WRANGLER_WORD.findall(_SPELLING.sub("", cmd))) <= len(flags)
 

@@ -313,6 +313,14 @@ SHELL = [
         ),
         True,
     ),
+    # Review 7946b431.1: a whole name held in a variable is spelled by its assignment, so it is a mention the walk did not lift.
+    (
+        "a temp config name beside a pnpm deploy through a variable holding wrangler",
+        shell(
+            temp_config("T=$(mktemp -d)", "W=wrangler; pnpm $W deploy --config $T/wrangler.toml")
+        ),
+        True,
+    ),
     # Review 58160dc2.1: a run the walk does not lift as a wrangler run (a package runner's, or node's) is no local run.
     (
         "a temp config name beside a pnpm wrangler deploy",
