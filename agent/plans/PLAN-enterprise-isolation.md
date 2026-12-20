@@ -170,6 +170,7 @@ This plan is public: no customer name appears in it or in any tracked file. `acm
     (ticked) 2026-11-23T09:16:28Z by ace763dd: V4 bench routing proof rc 0, 32 claims 0 broken, /tmp/bench-live4/proof-routing.log (bench-only proof) DEPS-WAIVED: live bench proof run 2026-11-23; the plan prerequisite gates other boxes, not this run
 - [ ] V5 [live] Rings: 4 fake companies across canary, small, medium, large with shortened pauses. A planted failure stops and names one company, the others and the fast tier stay unchanged, and `--skip-pauses` without `--order` is refused.
   Accept: `./run.sh enterprise proof release --bench` rc 0.
+  (corrected 2026-12-20, d778be9d) The run needs both enterprise bws profiles, as the 2026-12-20 bench drill log showed: `PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile enterprise --profile enterprise-mint -- ./run.sh enterprise proof release --bench` rc 0. The reset that refused every rehearsal after a ring re-smoke is fixed in lease agent-a3ff301b38701cccd (entry 2729); if the run then refuses on a foreign company's failed latch, it names `--resume 4.0.1 --company <id>`.
 - [x] V6 [live] Sessions, API tokens, config tokens and E2E envelopes from one fake company all fail on the other.
   Accept: `./run.sh enterprise proof replay --bench` rc 0.
     (ticked) 2026-11-16T17:16:05Z by d778be9d: run: ./run.sh enterprise proof replay --bench rc=0, 8 claims 0 broken log=/tmp/live-bench/ent-replay.log
