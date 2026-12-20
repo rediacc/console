@@ -93,6 +93,7 @@ import tempfile
 
 from rediacc_ci import paths
 from rediacc_ci import shacite as SC
+from rediacc_ci.dev import git_bounded
 from rediacc_ci.quality import plan_lifecycle as PL
 from rediacc_ci.quality import seams
 
@@ -651,23 +652,23 @@ def prime_commits(root, tokens):
     refs = ["HEAD"]
     if _rev(root, "refs/remotes/origin/main"):
         refs.append("refs/remotes/origin/main")
-    r = subprocess.run(
+    r = git_bounded.run(
         ["git", "-C", key, "rev-list", *refs],
+        timeout=git_bounded.GIT_TIMEOUT_S,
         capture_output=True,
         text=True,
-        check=False,
         env=env,
     )
     if r.returncode != 0:
         _PRIMED.pop(key, None)
         return
     reachable = frozenset(r.stdout.split())
-    b = subprocess.run(
+    b = git_bounded.run(
         ["git", "-C", key, "cat-file", "--batch-check=%(objectname) %(objecttype)"],
+        timeout=git_bounded.GIT_TIMEOUT_S,
         input="".join("%s^{commit}\n" % t for t in tokens),
         capture_output=True,
         text=True,
-        check=False,
         env=env,
     )
     answers = b.stdout.splitlines()
@@ -1736,12 +1737,12 @@ def _missing(root, oids):
     """The ids among `oids` this clone does not hold, asked with lazy fetching off."""
     if not oids:
         return []
-    r = subprocess.run(
+    r = git_bounded.run(
         ["git", "-C", str(root), "cat-file", "--batch-check"],
+        timeout=git_bounded.GIT_TIMEOUT_S,
         input="\n".join(oids) + "\n",
         capture_output=True,
         text=True,
-        check=False,
         env={**os.environ, "GIT_NO_LAZY_FETCH": "1"},
     )
     return [ln.split(" ", 1)[0] for ln in r.stdout.splitlines() if ln.endswith(" missing")]
@@ -1766,7 +1767,7 @@ class CommitView:
         if not want:
             return
         self.shape["fetches"] += 1
-        r = subprocess.run(
+        r = git_bounded.run(
             [
                 "git",
                 "-C",
@@ -1781,10 +1782,10 @@ class CommitView:
                 "--filter=blob:none",
                 "--stdin",
             ],
+            timeout=git_bounded.GIT_HOOKED_TIMEOUT_S,
             input="\n".join(want) + "\n",
             capture_output=True,
             text=True,
-            check=False,
         )
         if r.returncode == 0:
             self.shape["fetched"] += len(want)
