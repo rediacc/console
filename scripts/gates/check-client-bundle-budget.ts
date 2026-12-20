@@ -55,6 +55,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 import { SITE_LOCALES } from '@rediacc/locales';
+import { controlRecorder, controlsPass } from '../lib/controls.js';
 import { printTruncated } from '../lib/findings-report.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -464,14 +465,7 @@ export function evaluateBudgets(
 
 // Not routed through scripts/lib/controls.ts: this self-test builds one fixture dist on disk and walks it, printing PASS/FAIL with a detail line per check over that single walk, not a list of independent {name, ok} cases.
 function selftest(): boolean {
-  const failures: string[] = [];
-  const check = (name: string, ok: boolean, detail = '') => {
-    if (ok) console.log(`  PASS  ${name}`);
-    else {
-      console.error(`  FAIL  ${name}${detail ? `\n        ${detail}` : ''}`);
-      failures.push(name);
-    }
-  };
+  const { cases, check } = controlRecorder();
 
   const dist = fs.mkdtempSync(path.join(os.tmpdir(), 'bundle-budget-'));
   fs.mkdirSync(path.join(dist, 'assets'), { recursive: true });
@@ -759,12 +753,9 @@ function selftest(): boolean {
     JSON.stringify(gone.absent)
   );
 
+  const passed = controlsPass(cases);
   fs.rmSync(dist, { recursive: true, force: true });
-  if (failures.length > 0) {
-    console.error(`\n✗ ${failures.length} self-test failure(s)`);
-    return false;
-  }
-  return true;
+  return passed;
 }
 
 function main(): void {
