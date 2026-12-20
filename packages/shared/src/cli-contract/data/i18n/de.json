@@ -1586,7 +1586,7 @@
   "commands.plan.upgrade.descriptionShort": "Portalseite zum Upgrade des Tarifs öffnen",
   "commands.plan.upgrade.message": "Upgrade unter {{url}}. Der Tarif wird sofort aktiv; die Rechnung folgt und ist in 14 Tagen fällig.",
   "commands.plan.upgrade.optionNoOpen": "Link ausgeben, ohne einen Browser zu öffnen",
-  "commands.preview.description": "Diese Konfiguration auf eine Vorschau eines Pull Requests umstellen: rdc und der Rediacc-Server-Agent auf jedem Server, den rdc anfasst, wechseln zu den Builds der Vorschau, und `rdc preview leave` führt zu den veröffentlichten zurück. Führen Sie `rdc preview use <name>` mit dem Namen aus, den Sie erhalten haben.",
+  "commands.preview.description": "Diese Konfiguration auf eine Vorschau eines Pull Requests umstellen: rdc und der Rediacc-Server-Agent auf jedem Server, mit dem sich rdc verbindet, wechseln zu den Builds der Vorschau, und `rdc preview leave` führt zu den veröffentlichten zurück. Führen Sie `rdc preview use <name>` mit dem Namen aus, den Sie erhalten haben.",
   "commands.preview.descriptionShort": "Einen PR-Build auf den eigenen Maschinen testen und wieder zurückwechseln",
   "commands.preview.leave.description": "Die Server auflisten, auf denen der Server-Agent der Vorschau läuft, nachfragen und genau diese zurückwechseln; danach das vorherige rdc wiederherstellen und die in der Vorschau erstellten Repositories über das echte Konto neu lizenzieren. Ein nicht erreichbarer Server bleibt aufgelistet; schließen Sie ihn später mit --machine ab.",
   "commands.preview.leave.descriptionShort": "Zu den veröffentlichten Versionen von rdc und Server-Agent zurückkehren",

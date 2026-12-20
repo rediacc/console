@@ -1586,7 +1586,7 @@
   "commands.plan.upgrade.descriptionShort": "プランをアップグレードするポータルのページを開く",
   "commands.plan.upgrade.message": "{{url}} でアップグレードできます。プランはすぐに有効になり、請求書は後から届き、支払期限は14日後です。",
   "commands.plan.upgrade.optionNoOpen": "ブラウザを開かずにリンクを表示する",
-  "commands.preview.description": "この設定をプルリクエストのプレビューに切り替えます。rdc と、rdc が操作する各サーバー上の Rediacc サーバーエージェントがプレビューのビルドに移り、`rdc preview leave` で公開版に戻ります。渡された名前を指定して `rdc preview use <name>` を実行してください。",
+  "commands.preview.description": "この設定をプルリクエストのプレビューに切り替えます。rdc と、rdc が接続する各サーバー上の Rediacc サーバーエージェントがプレビューのビルドに移り、`rdc preview leave` で公開版に戻ります。渡された名前を指定して `rdc preview use <name>` を実行してください。",
   "commands.preview.descriptionShort": "PRのビルドを自分のマシンで試し、元に戻す",
   "commands.preview.leave.description": "プレビューのサーバーエージェントで動いているサーバーを一覧表示し、確認したうえで、それらだけを元に戻します。その後、以前の rdc を復元し、プレビューで作成したリポジトリを本来のアカウントで再ライセンスします。到達できないサーバーは一覧に残るので、後で --machine を付けて完了してください。",
   "commands.preview.leave.descriptionShort": "公開版の rdc とサーバーエージェントに戻る",

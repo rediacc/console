@@ -23366,7 +23366,7 @@ export const CLI_CONTRACT: CliContract = {
       "groupDescriptionShortKey": "commands.preview.descriptionShort",
       "groupDescriptionShort": "Test a PR build on your own machines, and switch back",
       "groupDescriptionKey": "commands.preview.description",
-      "groupDescription": "Switch this config to a preview of a pull request: rdc and the Rediacc server agent on each server rdc touches move to the preview's builds, and `rdc preview leave` returns to the published ones. Run `rdc preview use <name>` with the name you were given."
+      "groupDescription": "Switch this config to a preview of a pull request: rdc and the Rediacc server agent on each server it connects to move to the preview's builds, and `rdc preview leave` returns to the published ones. Run `rdc preview use <name>` with the name you were given."
     },
     {
       "name": "provider",

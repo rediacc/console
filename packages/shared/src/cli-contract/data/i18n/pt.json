@@ -1586,7 +1586,7 @@
   "commands.plan.upgrade.descriptionShort": "Abrir a página do portal para fazer upgrade do plano",
   "commands.plan.upgrade.message": "Faça upgrade em {{url}}. O plano ativa-se de imediato; a fatura segue-se e vence em 14 dias.",
   "commands.plan.upgrade.optionNoOpen": "Mostrar a ligação sem abrir um browser",
-  "commands.preview.description": "Mude esta configuração para uma pré-visualização de um pull request: o rdc e o agente de servidor Rediacc de cada servidor em que o rdc toca passam para as compilações da pré-visualização, e `rdc preview leave` volta às publicadas. Execute `rdc preview use <name>` com o nome que lhe foi dado.",
+  "commands.preview.description": "Mude esta configuração para uma pré-visualização de um pull request: o rdc e o agente de servidor Rediacc de cada servidor ao qual o rdc se liga passam para as compilações da pré-visualização, e `rdc preview leave` volta às publicadas. Execute `rdc preview use <name>` com o nome que lhe foi dado.",
   "commands.preview.descriptionShort": "Teste a compilação de um PR nas suas próprias máquinas e volte atrás",
   "commands.preview.leave.description": "Listar os servidores que executam o agente de servidor da pré-visualização, pedir confirmação e devolver exatamente esses; depois restaurar o rdc anterior e voltar a licenciar, a partir da conta real, os repositórios criados na pré-visualização. Um servidor inacessível continua na lista; conclua-o mais tarde com --machine.",
   "commands.preview.leave.descriptionShort": "Voltar ao rdc e ao agente de servidor publicados",

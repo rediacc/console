@@ -1586,7 +1586,7 @@
   "commands.plan.upgrade.descriptionShort": "Planı yükseltmek için portal sayfasını aç",
   "commands.plan.upgrade.message": "Yükseltmek için {{url}} adresini açın. Plan hemen etkinleşir; fatura ardından gelir ve 14 gün içinde vadesi dolar.",
   "commands.plan.upgrade.optionNoOpen": "Tarayıcı açmadan bağlantıyı yazdır",
-  "commands.preview.description": "Bu yapılandırmayı bir çekme isteğinin önizlemesine geçirir: rdc ve rdc'nin dokunduğu her sunucudaki Rediacc sunucu ajanı önizlemenin derlemelerine geçer, `rdc preview leave` ise yayımlanmış sürümlere döndürür. Size verilen adla `rdc preview use <name>` komutunu çalıştırın.",
+  "commands.preview.description": "Bu yapılandırmayı bir çekme isteğinin önizlemesine geçirir: rdc ve rdc'nin bağlandığı her sunucudaki Rediacc sunucu ajanı önizlemenin derlemelerine geçer, `rdc preview leave` ise yayımlanmış sürümlere döndürür. Size verilen adla `rdc preview use <name>` komutunu çalıştırın.",
   "commands.preview.descriptionShort": "Bir PR derlemesini kendi makinelerinizde deneyin ve geri dönün",
   "commands.preview.leave.description": "Önizlemenin sunucu ajanını çalıştıran sunucuları listeler, onay ister ve yalnızca bunları geri alır; ardından önceki rdc'yi geri yükler ve önizlemede oluşturulan depoları gerçek hesaptan yeniden lisanslar. Erişilemeyen bir sunucu listede kalır; daha sonra --machine ile tamamlayın.",
   "commands.preview.leave.descriptionShort": "Yayımlanmış rdc ve sunucu ajanına dön",

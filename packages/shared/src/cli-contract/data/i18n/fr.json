@@ -1586,7 +1586,7 @@
   "commands.plan.upgrade.descriptionShort": "Ouvrir la page du portail pour changer d’offre",
   "commands.plan.upgrade.message": "Passez à l’offre sur {{url}}. L’offre est activée immédiatement ; la facture suit et arrive à échéance sous 14 jours.",
   "commands.plan.upgrade.optionNoOpen": "Afficher le lien sans ouvrir de navigateur",
-  "commands.preview.description": "Basculer cette configuration vers un aperçu d'une pull request : rdc et l'agent serveur Rediacc de chaque serveur que rdc touche passent aux builds de l'aperçu, et `rdc preview leave` revient aux versions publiées. Lancez `rdc preview use <name>` avec le nom qui vous a été communiqué.",
+  "commands.preview.description": "Basculer cette configuration vers un aperçu d'une pull request : rdc et l'agent serveur Rediacc de chaque serveur auquel rdc se connecte passent aux builds de l'aperçu, et `rdc preview leave` revient aux versions publiées. Lancez `rdc preview use <name>` avec le nom qui vous a été communiqué.",
   "commands.preview.descriptionShort": "Tester le build d'une PR sur vos propres machines, puis revenir en arrière",
   "commands.preview.leave.description": "Lister les serveurs qui exécutent l'agent serveur de l'aperçu, demander confirmation et rebasculer exactement ceux-là ; puis restaurer le rdc précédent et relicencier, depuis le compte réel, les dépôts créés sur l'aperçu. Un serveur injoignable reste dans la liste ; terminez-le plus tard avec --machine.",
   "commands.preview.leave.descriptionShort": "Revenir au rdc et à l'agent serveur publiés",

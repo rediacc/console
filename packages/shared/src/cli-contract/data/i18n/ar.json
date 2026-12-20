@@ -1586,7 +1586,7 @@
   "commands.plan.upgrade.descriptionShort": "افتح صفحة البوابة لترقية الخطة",
   "commands.plan.upgrade.message": "قم بالترقية عبر {{url}}. تُفعَّل الخطة فورًا؛ وتصدر الفاتورة بعدها وتستحق خلال 14 يومًا.",
   "commands.plan.upgrade.optionNoOpen": "اطبع الرابط دون فتح المتصفح",
-  "commands.preview.description": "ينقل هذا الإعداد إلى معاينة لطلب سحب: يتحول rdc ووكيل خادم Rediacc على كل خادم يلمسه rdc إلى بنيات المعاينة، ويعيدك `rdc preview leave` إلى الإصدارات المنشورة. شغّل `rdc preview use <name>` بالاسم الذي حصلت عليه.",
+  "commands.preview.description": "ينقل هذا الإعداد إلى معاينة لطلب سحب: يتحول rdc ووكيل خادم Rediacc على كل خادم يتصل به rdc إلى بنيات المعاينة، ويعيدك `rdc preview leave` إلى الإصدارات المنشورة. شغّل `rdc preview use <name>` بالاسم الذي حصلت عليه.",
   "commands.preview.descriptionShort": "اختبر بناء طلب سحب على أجهزتك ثم ارجع إلى الإصدار السابق",
   "commands.preview.leave.description": "يعرض الخوادم التي تشغّل وكيل الخادم الخاص بالمعاينة، ويطلب التأكيد، ثم يعيد هذه الخوادم فقط؛ بعد ذلك يستعيد rdc السابق ويعيد ترخيص المستودعات المنشأة في المعاينة من الحساب الحقيقي. يبقى الخادم الذي يتعذر الوصول إليه في القائمة؛ أكمله لاحقًا باستخدام --machine.",
   "commands.preview.leave.descriptionShort": "العودة إلى rdc ووكيل الخادم المنشورين",

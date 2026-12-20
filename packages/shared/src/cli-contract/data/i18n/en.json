@@ -1586,7 +1586,7 @@
   "commands.plan.upgrade.descriptionShort": "Open the portal page to upgrade the plan",
   "commands.plan.upgrade.message": "Upgrade at {{url}}. The plan switches on at once; the invoice follows and is due in 14 days.",
   "commands.plan.upgrade.optionNoOpen": "Print the link without opening a browser",
-  "commands.preview.description": "Switch this config to a preview of a pull request: rdc and the Rediacc server agent on each server rdc touches move to the preview's builds, and `rdc preview leave` returns to the published ones. Run `rdc preview use <name>` with the name you were given.",
+  "commands.preview.description": "Switch this config to a preview of a pull request: rdc and the Rediacc server agent on each server it connects to move to the preview's builds, and `rdc preview leave` returns to the published ones. Run `rdc preview use <name>` with the name you were given.",
   "commands.preview.descriptionShort": "Test a PR build on your own machines, and switch back",
   "commands.preview.leave.description": "List the servers that run the preview's server agent, ask, and switch exactly those back; then restore the previous rdc and re-license the repositories created on the preview from the real account. A server that cannot be reached stays listed; finish it later with --machine.",
   "commands.preview.leave.descriptionShort": "Return to the published rdc and server agent",

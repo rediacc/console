@@ -4023,7 +4023,7 @@
         "at": "2026-12-08",
         "sourceHash": "d6ec6901bc6b324844571077ca29e6a42c21eb52ddad5295d34a68be3c82355c"
       },
-      "sourcesHash": "65f4dbd1c8ea6ee26f02fbe1a75ac5d3af41e10d8ce70771a31f4c173823f90d"
+      "sourcesHash": "55fe5d81dfe7906361401a66e921a3239720f5eff3570aafafd5d7cfd184ad55"
     },
     "repo secret list": {
       "purpose": "Lists the secret keys of a repository and their modes.",
@@ -4050,7 +4050,7 @@
         "at": "2026-12-08",
         "sourceHash": "d6ec6901bc6b324844571077ca29e6a42c21eb52ddad5295d34a68be3c82355c"
       },
-      "sourcesHash": "718e25111904855a6823b2edff6160962fac7048afde199f199be2d73d8ab626"
+      "sourcesHash": "0d83a4d87310a42a5c947a43d012a7da0731362c9e06405f834fb6c004587600"
     },
     "repo status": {
       "purpose": "Shows the status of a repository: mount state, Docker daemon, container count and disk usage.",

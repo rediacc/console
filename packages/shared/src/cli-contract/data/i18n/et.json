@@ -1586,7 +1586,7 @@
   "commands.plan.upgrade.descriptionShort": "Ava portaali leht paketi uuendamiseks",
   "commands.plan.upgrade.message": "Uuendage aadressil {{url}}. Pakett aktiveerub kohe; arve järgneb ja selle maksetähtaeg on 14 päeva.",
   "commands.plan.upgrade.optionNoOpen": "Prindi link brauserit avamata",
-  "commands.preview.description": "Lülita see konfiguratsioon pull requesti eelvaatele: rdc ja Rediacci serveriagent igas serveris, mida rdc puudutab, lähevad üle eelvaate järkudele ning `rdc preview leave` toob tagasi avaldatud järgud. Käivita `rdc preview use <name>` sulle antud nimega.",
+  "commands.preview.description": "Lülita see konfiguratsioon pull requesti eelvaatele: rdc ja Rediacci serveriagent igas serveris, millega rdc ühendub, lähevad üle eelvaate järkudele ning `rdc preview leave` toob tagasi avaldatud järgud. Käivita `rdc preview use <name>` sulle antud nimega.",
   "commands.preview.descriptionShort": "Testi PR-i järgu oma masinatel ja lülitu tagasi",
   "commands.preview.leave.description": "Loetleb serverid, mis kasutavad eelvaate serveriagenti, küsib kinnitust ja lülitab tagasi täpselt need; seejärel taastab eelmise rdc ja litsentsib eelvaates loodud hoidlad uuesti päris kontolt. Kättesaamatu server jääb loetellu; lõpeta see hiljem valikuga --machine.",
   "commands.preview.leave.descriptionShort": "Naase avaldatud rdc ja serveriagendi juurde",
