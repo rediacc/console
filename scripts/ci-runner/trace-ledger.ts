@@ -1559,13 +1559,13 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 4.2,
   },
   'check:ci-i18n-locale-only': {
-    tracedAt: '2026-11-24T08:49Z',
-    tree: 'dbafcae177477c6154df23d1be9cc8f7f49d6db6',
+    tracedAt: '2026-12-20T03:42Z',
+    tree: '3908adc3dab5e7efd6edea42879bbc3adb076e6b',
     verdict: 'paths',
-    reads: 20,
+    reads: 23,
     listed: 5,
-    coveragePct: 0.2,
-    seconds: 2.2,
+    coveragePct: 0.1,
+    seconds: 2,
   },
   'check:ci-i18n-media': {
     tracedAt: '2026-11-24T08:49Z',

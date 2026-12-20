@@ -2793,7 +2793,10 @@
       ".npmrc",
       "package.json",
       "packages/www/src/i18n/translations/**",
+      "scripts/data/locale-only-rulings.json",
       "scripts/gates/check-locale-only-edits.ts",
+      "scripts/lib/console.ts",
+      "scripts/lib/controls.ts",
       "scripts/lib/crc32.ts",
       "scripts/lib/entry-point.ts",
       "tsconfig.json"
