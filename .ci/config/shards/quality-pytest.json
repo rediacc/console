@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-19T20:29:40.086Z",
+  "generatedAt": "2026-12-20T02:33:57.021Z",
   "legs": [
     {
       "index": 1,
@@ -613,6 +613,7 @@
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_workflow_pr_environment.py",
         "pytest:.ci/rediacc_ci/tests/proof/test_vm_check_areas.py",
         "pytest:.ci/rediacc_ci/tests/test_bootstrap_agg.py",
+        "pytest:.ci/rediacc_ci/tests/test_bootstrap_lease_links.py",
         "pytest:.ci/rediacc_ci/tests/test_build_canonicalise_gpg_key.py",
         "pytest:.ci/rediacc_ci/tests/test_bws_map_projects.py",
         "pytest:.ci/rediacc_ci/tests/test_cf_inventory.py",
