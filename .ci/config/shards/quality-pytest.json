@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-20T08:04:57.709Z",
+  "generatedAt": "2026-12-20T13:02:13.372Z",
   "legs": [
     {
       "index": 1,
@@ -1050,6 +1050,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_verify_edge_endpoints.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_write_release_sentinel.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_git_optional_locks.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_land_backlog.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_queue_area_release.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_queue_pickfail.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_landing.py",
