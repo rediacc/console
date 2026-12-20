@@ -645,6 +645,53 @@ def repo_root():
     raise RuntimeError(msg)
 
 
+def _payload_of(payload):
+    try:
+        event = json.loads(payload or "{}")
+    except ValueError:
+        return {}
+    return event if isinstance(event, dict) else {}
+
+
+def route_compaction(key, payload):
+    """(pattern key to run, event name to answer as, lead line) for one hook call.
+
+    THE COMPACTION BRIEFING ANSWERS AS SessionStart. Claude Code fires both PostCompact and SessionStart with `source: compact` after a compaction, but it rejects `hookSpecificOutput` on a PostCompact answer ("Hook JSON output validation failed", seen on the compaction of 2026-12-20T07:50Z), so the STATE.md briefing the post-compact members build never reached the model and the operator had to ask for it by hand.
+    The post-compact members therefore run under SessionStart(compact), whose `additionalContext` the harness accepts, and the PostCompact call itself runs nothing, since running the members twice would bump the context epoch twice.
+    """
+    event = _payload_of(payload)
+    if key == "post-compact":
+        return None, None, None
+    if key == "session-start" and str(event.get("source") or "").strip().lower() == "compact":
+        sid8 = str(event.get("session_id") or "")[:8]
+        lead = None
+        if sid8:
+            lead = (
+                "COMPACTION JUST HAPPENED. Before the first reply, read agent/%s/STATE.md in full with the Read tool "
+                "(the resume point and the next actions are there), then continue from its newest entry. "
+                "The briefing below carries the same file; read the file anyway when the briefing is cut short."
+                % sid8
+            )
+        return "post-compact", "SessionStart", lead
+    return key, None, None
+
+
+def retarget_event(out, event_name, lead):
+    """The merged answer of the post-compact members, re-addressed to `event_name` with `lead` first in its context."""
+    try:
+        doc = json.loads(out) if out.strip() else {}
+    except ValueError:
+        doc = {"hookSpecificOutput": {"additionalContext": out}}
+    if not isinstance(doc, dict):
+        doc = {}
+    specific = doc.setdefault("hookSpecificOutput", {})
+    specific["hookEventName"] = event_name
+    if lead:
+        text = specific.get("additionalContext") or ""
+        specific["additionalContext"] = lead + ("\n\n" + text if text else "")
+    return json.dumps(doc) + "\n"
+
+
 def main(argv):
     if not argv:
         print(__doc__.strip(), file=sys.stderr)
@@ -660,7 +707,13 @@ def main(argv):
     # No member may wait on git's lazy fetch from the promisor remote, or on a credential prompt nobody can answer (#1198cd5a); a caller that set either keeps its value. The literal mirrors `hookio.CHILD_ENV_FLOOR`, which this runner does not import because it must start without the guard package, and tests/test_dispatch_ledger.py pins the two equal.
     for key, value in CHILD_ENV_FLOOR.items():
         env.setdefault(key, value)
-    rc, out, err = run_pattern(argv[0], sys.stdin.read(), env=env)
+    payload = sys.stdin.read()
+    key, out_event, lead = route_compaction(argv[0], payload)
+    if key is None:
+        return 0
+    rc, out, err = run_pattern(key, payload, env=env)
+    if out_event:
+        out = retarget_event(out, out_event, lead)
     sys.stdout.write(out)
     sys.stderr.write(err)
     return rc
