@@ -77,6 +77,9 @@ _STORE_BODY = (
     "\n"
     "  worklist events:  .claude/hooks/stop/worklist.py --add|--update|--lease|--tick|--defer <me> ...\n"
     "  reggate retire:   .claude/hooks/stop/worklist.py --reggate-retire <me> <sig8> ASKED:<YYYY-MM-DDTHH:MM>Z <reason>\n"
+    "  a locale ruling:  .claude/hooks/stop/worklist.py --locale-ruling <me> add <locale> <key> <was> <now> ASKED:<YYYY-MM-DDTHH:MM>Z\n"
+    "                    (scripts/data/locale-only-rulings.json: check:ci-i18n-locale-only admits an entry the base\n"
+    "                    lacks on its asked minute alone, which only the verb matches to an operator answer)\n"
     "  a ledger row:     the verb or module that owns it (worklist.py --plan-investigate, --box-progress,\n"
     "                    --writers-now-start; PYTHONPATH=.ci python3 -m rediacc_ci.ops.<module>)\n"
     "  reading one:      cat, jq, grep, git diff and git add/commit of the file all pass\n"
@@ -133,11 +136,13 @@ ROWS = {
         sanctioned=LEDGER_RECORDER,
     ),
     # Disjoint from live_proof_ledger by its lookahead, so at most one row refuses a given write (block_guarded_path_edit reads them in turn). A store directory itself is matched too, so `rm -r agent/reggate` is one.
+    # The locale rulings file rides this row (review d0f97b0d.1): check:ci-i18n-locale-only admits an entry its base copy lacks on a well-formed `asked` minute alone, so a hand-written entry with a copied minute admits a rewrite no operator answered; `worklist.py --locale-ruling` is its one writer. Both halves read this path, so the Edit/Write tools and a shell redirect, copy, move or remove of the file are refused alike.
     "agent_store": Rule(
         id="agent_store",
         path=re.compile(
-            r"(\A|/)agent/(?:(?:reggate|worklist|ledgers)/?\Z|reggate/[^/]"
+            r"(\A|/)(?:agent/(?:(?:reggate|worklist|ledgers)/?\Z|reggate/[^/]"
             r"|worklist/[^/]+\.jsonl\Z|ledgers/(?!live-proof\.jsonl\Z)[^/]+\.jsonl\Z)"
+            r"|scripts/data/locale-only-rulings\.json\Z)"
         ),
         passes=None,
         exempt=None,
