@@ -2448,13 +2448,14 @@ def pipeline_verdict(root) -> dict:
 
 
 def steer_verdict(facts, free, read) -> list[dict]:
-    """`free` without its code clusters while `read()` answers a verdict in VERDICT_HOLDS, each listed in `facts["verdict_steered"]` as {"id", "verdict"}; a `REPAIR-` cluster is kept. `facts["pipeline"]` records the verdict and its reasons. A read that raises keeps `free` whole and is named in `facts["steer_error"]`."""
+    """`free` without its code clusters while `read()` answers a verdict in VERDICT_HOLDS, each listed in `facts["verdict_steered"]` as {"id", "verdict"}; a `REPAIR-` cluster is kept. `facts["pipeline"]` records the verdict and its reasons. A read that raises is named in `facts["steer_error"]` and holds the code clusters back, as a `repair` verdict does."""
     try:
         got = read()
     except Exception as exc:
+        # A read that RAISES fails closed (review ec112409.1): `land_backlog.assess` already turns a failed read into `unknown`, so a raise means the verdict module itself is broken, and holding new code clusters until it is fixed costs little. The error is named.
         err = "verdict: %s: %s" % (type(exc).__name__, str(exc)[:160])
         facts["steer_error"] = "; ".join(filter(None, (facts.get("steer_error"), err)))
-        return free
+        got = {"verdict": "repair", "reasons": ["the pipeline verdict could not be read: %s" % err]}
     v = str((got or {}).get("verdict") or "unknown")
     facts["pipeline"] = {"verdict": v, "reasons": list((got or {}).get("reasons") or ())}
     if v not in VERDICT_HOLDS:

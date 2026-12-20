@@ -1717,9 +1717,9 @@ def verdict_cases(tmp):
 
     facts = steered(tmp, red({}), setaside=lambda: 0, verdict=blind)
     check(
-        "a verdict read that raises steers nothing and is named",
+        "a verdict read that raises holds the code clusters and is named (review ec112409.1)",
         (free_ids(facts), "verdict: RuntimeError" in (facts.get("steer_error") or "")),
-        (["CL-P", "CL-Q", "CL-G"], True),
+        ([], True),
     )
 
 
