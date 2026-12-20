@@ -2573,16 +2573,27 @@ def request_from(
 #
 # `reset_release(version)` takes `version`'s progress out of every bench control database, so a rehearsal meets companies that have not taken it: the `rollout` rows of that version and its `ring-resmoke` audit rows, the two things of a version's progress the ring runner reads (`rings_run.read_world`). The proof rehearses the version edge runs, so without the reset a stop latched by an earlier rehearsal of the same version stops the next one before its planted failure (the 2026-11-24 `proof release --bench` run was stopped by the 2026-11-22 stop of `proof-ring-canary`), and a rehearsal that finished leaves nothing to stop. The `deploy-record` audit rows stay: `proof cost` reads them.
 #
-# Only proof companies: a row naming a company that is not a `proof-*` company of the bench control databases (or is in none of them) is a `LabError` naming its id, raised before anything is deleted, so the reset never rewrites the history of a company the lab did not create. Returns the ids whose rows were taken out.
+# Only proof companies' rows, and the ring-level re-smoke rows, are taken out. The deletes name the proof company ids they take (`company_id IN (SELECT value FROM json_each(?))`), never the whole version, so a company that is not a `proof-*` company of the bench control databases (or is in none of them) keeps every row, and the reset never rewrites the history of a company the lab did not create. The two refusals left name what the lab cannot clear without deleting a foreign row: a foreign company whose last rollout row of the version is `failed` latches the ring runner's stop (`rings.decide`), which would stop the rehearsal before its planted failure, so it is a `LabError` naming the company and the `--resume` that clears it, raised before anything is deleted. A foreign company that finished, or has not started, the version blocks nothing and is left as it is. Returns the proof company ids whose rows were taken out.
+#
+# THE EMPTY ID IS A RING-LEVEL ROW, NOT A COMPANY (bench 2026-12-20, `proof release --bench` rc 1: "rows of 4.0.1 name , cd33be6e4c499a226"). `rings_run._resmoke` writes its `ring-resmoke` audit row once per control database and ring, with `company_id` NULL, since the row says "ring X was re-smoked for V", not that one company was; `audit.company_id` is nullable, while `rollout.company_id` is NOT NULL and a foreign key (private/account/control/migrations/0001_control.sql), so only an audit row can be empty. The old reset read NULL as the id "" and refused it as a foreign company, so every rehearsal after a ring re-smoke was refused for good. A NULL row belongs to no company, so it is taken out (`company_id IS NULL`) with the proof companies' rows. The writer stays as it is: attributing one row to one company of the ring would misstate it, and `rings_run.read_world` reads only the row's version and ring.
 
 
-RESET_ROLLOUT_SQL = "SELECT DISTINCT company_id FROM rollout WHERE version = ?"
-RESET_DELETE_ROLLOUT_SQL = "DELETE FROM rollout WHERE version = ?"
+RESET_ROLLOUT_SQL = (
+    "SELECT company_id, status FROM rollout WHERE version = ? ORDER BY finished_at, release_id"
+)
 RESMOKE_ACTION = "ring-resmoke"
+RESET_RESMOKE_SQL = "SELECT DISTINCT company_id FROM audit WHERE action = ? AND json_extract(detail, '$.version') = ?"
+
+
+# The company ids a delete may take travel as ONE parameter, a JSON array read back with `json_each`, so the statements are fixed text whatever the number of companies (and the bound-parameter limit never applies).
+RESET_DELETE_ROLLOUT_SQL = (
+    "DELETE FROM rollout WHERE version = ? AND company_id IN (SELECT value FROM json_each(?))"
+)
+# A ring-level row (no company) goes with the proof companies' rows.
 RESET_DELETE_RESMOKE_SQL = (
     "DELETE FROM audit WHERE action = ? AND json_extract(detail, '$.version') = ?"
+    " AND (company_id IS NULL OR company_id IN (SELECT value FROM json_each(?)))"
 )
-RESET_RESMOKE_SQL = "SELECT DISTINCT company_id FROM audit WHERE action = ? AND json_extract(detail, '$.version') = ?"
 
 
 def reset_release(
@@ -2592,29 +2603,45 @@ def reset_release(
     companies: Companies = all_companies,
 ) -> list[str]:
     names = {str(r.get("id")): str(r.get("name") or "") for r in companies(BENCH)}
+
+    def is_proof(company: str) -> bool:
+        return names.get(company, "").startswith(PROOF_COMPANY_PREFIX)
+
     databases = sorted(registry.databases(BENCH).values())
-    # Both deletes below are by version across companies, so the rows each one would take out are read first and every company they name is checked (review c2a8357f.1).
-    held = {
-        database: {
-            str(r.get("company_id") or "") for r in query(database, RESET_ROLLOUT_SQL, [version])
-        }
-        | {
-            str(r.get("company_id") or "")
-            for r in query(database, RESET_RESMOKE_SQL, [RESMOKE_ACTION, version])
-        }
+    # Every read comes before the first delete, so a refusal leaves every database as it was.
+    rollouts = {database: query(database, RESET_ROLLOUT_SQL, [version]) for database in databases}
+    resmoked = {
+        database: query(database, RESET_RESMOKE_SQL, [RESMOKE_ACTION, version])
         for database in databases
     }
-    ids = sorted(set().union(*held.values()))
-    foreign = [c for c in ids if not names.get(c, "").startswith(PROOF_COMPANY_PREFIX)]
-    if foreign:
+    latched: dict[str, str] = {}
+    for rows in rollouts.values():
+        last: dict[str, str] = {}
+        for row in rows:
+            last[str(row.get("company_id") or "")] = str(row.get("status") or "")
+        latched.update({c: s for c, s in last.items() if s == "failed" and not is_proof(c)})
+    if latched:
+        named = ", ".join(sorted(latched))
+        clears = "; ".join("--resume %s --company %s" % (version, c) for c in sorted(latched))
         raise proof.LabError(
-            "the rollout or ring-resmoke rows of %s name %s, not a proof company of the bench control databases; "
-            "the lab rewrites no other company's history" % (version, ", ".join(foreign))
+            "the rollout rows of %s leave a stop latched by %s, which is not a proof company of the bench control databases; "
+            "the lab rewrites no other company's history, so the rehearsal would stop on it before its planted failure "
+            "(the ring runner clears it with %s, or rehearse another version)"
+            % (version, named, clears)
         )
+    owned = {
+        database: sorted(
+            {str(r.get("company_id") or "") for r in rollouts[database]}
+            | {str(r.get("company_id") or "") for r in resmoked[database]}
+        )
+        for database in databases
+    }
+    owned = {d: [c for c in ids if c and is_proof(c)] for d, ids in owned.items()}
     for database in databases:
-        query(database, RESET_DELETE_ROLLOUT_SQL, [version])
-        query(database, RESET_DELETE_RESMOKE_SQL, [RESMOKE_ACTION, version])
-    return ids
+        mine = json.dumps(owned[database])
+        query(database, RESET_DELETE_ROLLOUT_SQL, [version, mine])
+        query(database, RESET_DELETE_RESMOKE_SQL, [RESMOKE_ACTION, version, mine])
+    return sorted(set().union(*owned.values()))
 
 
 # ==== box V8: deploy records, usage, the image rebuild and the limits (`proof cost`)

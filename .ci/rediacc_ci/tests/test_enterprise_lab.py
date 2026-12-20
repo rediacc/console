@@ -3046,9 +3046,18 @@ ROWS_RESET = [
     {"id": "c00000003", "name": "acme", "state": "active"},
 ]
 
+# A ring-resmoke audit row names no company: `rings_run._resmoke` writes one row per control database and ring with `company_id` NULL, since the row says "ring X was re-smoked for V", not that one company was. The control database's `rollout.company_id` is NOT NULL, so only the audit row can be empty. `None` stands for that row in the fakes below.
+RING_LEVEL = None
+
 
 class ResetDb:
-    def __init__(self, held: dict[str, list[str]], resmoke: dict[str, list[str]] | None = None):
+    """Recording fake. `held` and `resmoke` map a database to the company ids its rollout rows and ring-resmoke audit rows name; an entry of a rollout list may be `(id, status)` (status defaults to `deployed`)."""
+
+    def __init__(
+        self,
+        held: dict[str, list[str | tuple[str, str]]],
+        resmoke: dict[str, list[str | None]] | None = None,
+    ):
         self.held = held
         self.resmoke = resmoke or {}
         self.asked: list[tuple[str, str, list]] = []
@@ -3056,7 +3065,10 @@ class ResetDb:
     def __call__(self, database, sql, params):
         self.asked.append((database, sql, list(params)))
         if sql == lab.RESET_ROLLOUT_SQL:
-            return [{"company_id": c} for c in self.held.get(database, [])]
+            rows = [
+                (e, "deployed") if isinstance(e, str) else e for e in self.held.get(database, [])
+            ]
+            return [{"company_id": c, "status": s} for c, s in rows]
         if sql == lab.RESET_RESMOKE_SQL:
             return [{"company_id": c} for c in self.resmoke.get(database, [])]
         return []
@@ -3069,39 +3081,189 @@ def test_reset_release_takes_the_version_out_of_every_bench_control_database():
     db = ResetDb({"control-bench-eu": ["c00000001", "c00000002"], "control-bench-us": []})
     got = lab.reset_release("4.0.1", query=db, companies=lambda _bench: ROWS_RESET)
     assert got == ["c00000001", "c00000002"]
+    mine = json.dumps(["c00000001", "c00000002"])
     assert db.deletes() == [
-        ("control-bench-eu", lab.RESET_DELETE_ROLLOUT_SQL, ["4.0.1"]),
-        ("control-bench-eu", lab.RESET_DELETE_RESMOKE_SQL, ["ring-resmoke", "4.0.1"]),
-        ("control-bench-us", lab.RESET_DELETE_ROLLOUT_SQL, ["4.0.1"]),
-        ("control-bench-us", lab.RESET_DELETE_RESMOKE_SQL, ["ring-resmoke", "4.0.1"]),
+        ("control-bench-eu", lab.RESET_DELETE_ROLLOUT_SQL, ["4.0.1", mine]),
+        ("control-bench-eu", lab.RESET_DELETE_RESMOKE_SQL, ["ring-resmoke", "4.0.1", mine]),
+        # No proof company has a row here: the delete names no company, so only ring-level re-smoke rows can go.
+        ("control-bench-us", lab.RESET_DELETE_ROLLOUT_SQL, ["4.0.1", "[]"]),
+        ("control-bench-us", lab.RESET_DELETE_RESMOKE_SQL, ["ring-resmoke", "4.0.1", "[]"]),
     ]
     # The deploy records `proof cost` reads are never deleted.
     assert all("deploy-record" not in sql for _db, sql, _p in db.deletes())
 
 
-@pytest.mark.parametrize("cid", ["c00000003", "c0000000f"], ids=["not-proof", "unknown"])
-def test_reset_release_refuses_a_row_of_a_company_the_lab_did_not_create(cid):
-    db = ResetDb({"control-bench-eu": ["c00000001"], "control-bench-us": [cid]})
-    with pytest.raises(proof.LabError, match=cid):
-        lab.reset_release("4.0.1", query=db, companies=lambda _bench: ROWS_RESET)
-    assert db.deletes() == []
+def test_reset_release_treats_a_ring_resmoke_row_with_no_company_as_ring_level_not_foreign():
+    # DEFECT-6, bench 2026-12-20: the empty company id the refusal printed first is the NULL `company_id` of a ring-resmoke audit row, which `rings_run._resmoke` writes by design. It is the re-smoke marker of the version, not a company's row, so it is taken out with the rest and never named a foreign company.
+    db = ResetDb({}, resmoke={"control-bench-eu": [RING_LEVEL], "control-bench-us": [RING_LEVEL]})
+    got = lab.reset_release("4.0.1", query=db, companies=lambda _bench: ROWS_RESET)
+    assert got == []
+    assert db.deletes() == [
+        ("control-bench-eu", lab.RESET_DELETE_ROLLOUT_SQL, ["4.0.1", "[]"]),
+        ("control-bench-eu", lab.RESET_DELETE_RESMOKE_SQL, ["ring-resmoke", "4.0.1", "[]"]),
+        ("control-bench-us", lab.RESET_DELETE_ROLLOUT_SQL, ["4.0.1", "[]"]),
+        ("control-bench-us", lab.RESET_DELETE_RESMOKE_SQL, ["ring-resmoke", "4.0.1", "[]"]),
+    ]
 
 
 @pytest.mark.parametrize("cid", ["c00000003", "c0000000f"], ids=["not-proof", "unknown"])
-def test_reset_release_refuses_a_resmoke_audit_row_of_a_company_the_lab_did_not_create(cid):
-    # No rollout row names the company; only its ring-resmoke audit row of the version does (review c2a8357f.1).
-    db = ResetDb({}, resmoke={"control-bench-us": [cid]})
-    with pytest.raises(proof.LabError, match=cid):
+def test_reset_release_leaves_the_rows_of_a_company_the_lab_did_not_create(cid):
+    # The shape of the 2026-12-20 bench run: a ring-level re-smoke row, a proof company's rows and a foreign company's rollout row (it finished the version). The reset runs, returns the proof company only, and no delete statement names the foreign id.
+    db = ResetDb(
+        {"control-bench-eu": ["c00000001"], "control-bench-us": [cid]},
+        resmoke={"control-bench-eu": [RING_LEVEL, "c00000001"], "control-bench-us": [cid]},
+    )
+    got = lab.reset_release("4.0.1", query=db, companies=lambda _bench: ROWS_RESET)
+    assert got == ["c00000001"]
+    assert db.deletes()
+    assert all(cid not in " ".join(map(str, params)) for _db, _sql, params in db.deletes())
+    assert all(cid not in sql for _db, sql, _p in db.deletes())
+
+
+@pytest.mark.parametrize("cid", ["c00000003", "c0000000f"], ids=["not-proof", "unknown"])
+def test_reset_release_refuses_a_stop_a_foreign_company_latched_and_deletes_nothing(cid):
+    # A foreign company whose last rollout row of the version is `failed` latches the ring runner's stop (`rings.decide`), which the lab cannot clear without deleting that company's history; the rehearsal would stop on it before its planted failure, so the reset says so up front.
+    db = ResetDb({"control-bench-eu": ["c00000001"], "control-bench-us": [(cid, "failed")]})
+    with pytest.raises(proof.LabError, match=cid) as err:
         lab.reset_release("4.0.1", query=db, companies=lambda _bench: ROWS_RESET)
+    assert "--resume 4.0.1 --company %s" % cid in str(err.value)
     assert db.deletes() == []
+
+
+def test_reset_release_does_not_refuse_a_foreign_failure_that_was_resumed():
+    # CONTROL for the refusal above: only the LAST rollout row of a company decides (rings_run._status), so a `failed` row followed by a `deployed` one latches nothing.
+    db = ResetDb({"control-bench-eu": [("c00000003", "failed"), ("c00000003", "deployed")]})
+    assert lab.reset_release("4.0.1", query=db, companies=lambda _bench: ROWS_RESET) == []
+
+
+def test_reset_release_does_not_refuse_a_proof_companys_own_stop():
+    # CONTROL: a proof company's `failed` row is exactly what the reset exists to clear.
+    db = ResetDb({"control-bench-eu": [("c00000001", "failed")]})
+    got = lab.reset_release("4.0.1", query=db, companies=lambda _bench: ROWS_RESET)
+    assert got == ["c00000001"]
+    assert (
+        "control-bench-eu",
+        lab.RESET_DELETE_ROLLOUT_SQL,
+        ["4.0.1", '["c00000001"]'],
+    ) in db.deletes()
 
 
 def test_reset_release_takes_a_proof_companys_resmoke_audit_row_out_with_the_rest():
-    # CONTROL for the refusal above: a proof company's re-smoke row alone is reset, and reported.
+    # CONTROL: a proof company's re-smoke row alone is reset, and reported.
     db = ResetDb({}, resmoke={"control-bench-eu": ["c00000002"]})
     got = lab.reset_release("4.0.1", query=db, companies=lambda _bench: ROWS_RESET)
     assert got == ["c00000002"]
-    assert len(db.deletes()) == 4
+    assert (
+        "control-bench-eu",
+        lab.RESET_DELETE_RESMOKE_SQL,
+        ["ring-resmoke", "4.0.1", '["c00000002"]'],
+    ) in db.deletes()
+
+
+MIGRATION = pathlib.Path(paths.repo_root()) / "private/account/control/migrations/0001_control.sql"
+
+
+class SqliteControlDb:
+    """A real SQLite control database built from the control migration, one per database name: the delete statements reset_release sends run as written, so a clause that reaches a foreign company's row shows up as a surviving or missing row."""
+
+    COMPANIES = (
+        ("c00000001", "proof-ring-canary"),
+        ("c00000002", "proof-ring-small"),
+        ("cd33be6e4c499a226", "acme"),
+    )
+
+    def __init__(self):
+        self.dbs: dict[str, sqlite3.Connection] = {}
+
+    def conn(self, database: str) -> sqlite3.Connection:
+        if database not in self.dbs:
+            c = sqlite3.connect(":memory:")
+            c.row_factory = sqlite3.Row
+            c.executescript(MIGRATION.read_text(encoding="utf-8"))
+            for cid, name in self.COMPANIES:
+                c.execute(
+                    "INSERT INTO companies (id, name, region, state, created_at, updated_at) VALUES (?, ?, 'eu', 'active', 't', 't')",
+                    [cid, name],
+                )
+            self.dbs[database] = c
+        return self.dbs[database]
+
+    def __call__(self, database, sql, params):
+        cur = self.conn(database).execute(sql, params)
+        return [dict(r) for r in cur.fetchall()]
+
+    def rollout(self, database: str, version: str) -> set[tuple[str, str]]:
+        c = self.conn(database)
+        rows = c.execute(
+            "SELECT company_id, status FROM rollout WHERE version = ?", [version]
+        ).fetchall()
+        return {(r["company_id"], r["status"]) for r in rows}
+
+    def resmoke(self, database: str, version: str) -> set[str | None]:
+        c = self.conn(database)
+        rows = c.execute(
+            "SELECT company_id FROM audit WHERE action = 'ring-resmoke' AND json_extract(detail, '$.version') = ?",
+            [version],
+        ).fetchall()
+        return {r["company_id"] for r in rows}
+
+
+def _seed(db: SqliteControlDb, database: str) -> None:
+    c = db.conn(database)
+    for n, (cid, version, status) in enumerate(
+        [
+            ("c00000001", "4.0.1", "failed"),
+            ("c00000002", "4.0.1", "deployed"),
+            ("c00000001", "4.0.0", "deployed"),
+            ("cd33be6e4c499a226", "4.0.1", "deployed"),
+            ("cd33be6e4c499a226", "4.0.0", "deployed"),
+        ]
+    ):
+        c.execute(
+            "INSERT INTO rollout (release_id, company_id, ring, status, version, finished_at) VALUES (?, ?, 'canary', ?, ?, ?)",
+            [f"r{n}", cid, status, version, f"2026-12-20T00:00:0{n}Z"],
+        )
+    for cid, version, action in [
+        (None, "4.0.1", "ring-resmoke"),
+        ("c00000002", "4.0.1", "ring-resmoke"),
+        ("cd33be6e4c499a226", "4.0.1", "ring-resmoke"),
+        (None, "4.0.0", "ring-resmoke"),
+        ("c00000001", "4.0.1", "deploy-record"),
+    ]:
+        c.execute(
+            "INSERT INTO audit (at, company_id, actor, action, detail) VALUES ('t', ?, 'a', ?, ?)",
+            [cid, action, json.dumps({"version": version})],
+        )
+
+
+def test_reset_release_on_real_control_tables_takes_proof_and_ring_level_rows_and_nothing_else():
+    db = SqliteControlDb()
+    for database in ("control-bench-eu", "control-bench-us"):
+        _seed(db, database)
+    companies = [{"id": c, "name": n, "state": "active"} for c, n in SqliteControlDb.COMPANIES]
+    got = lab.reset_release("4.0.1", query=db, companies=lambda _bench: companies)
+    assert got == ["c00000001", "c00000002"]
+    for database in ("control-bench-eu", "control-bench-us"):
+        # The foreign company keeps both of its rollout rows and its re-smoke row; proof rows of 4.0.1 are gone; 4.0.0 is untouched.
+        assert db.rollout(database, "4.0.1") == {("cd33be6e4c499a226", "deployed")}
+        assert db.rollout(database, "4.0.0") == {
+            ("c00000001", "deployed"),
+            ("cd33be6e4c499a226", "deployed"),
+        }
+        assert db.resmoke(database, "4.0.1") == {"cd33be6e4c499a226"}
+        assert db.resmoke(database, "4.0.0") == {None}
+        kept = (
+            db.conn(database)
+            .execute("SELECT count(*) FROM audit WHERE action = 'deploy-record'")
+            .fetchone()[0]
+        )
+        assert kept == 1
+
+
+def test_reset_release_on_real_control_tables_leaves_a_run_with_no_rows_alone():
+    db = SqliteControlDb()
+    companies = [{"id": c, "name": n, "state": "active"} for c, n in SqliteControlDb.COMPANIES]
+    assert lab.reset_release("4.0.1", query=db, companies=lambda _bench: companies) == []
 
 
 class StatefulControlDb:
@@ -3113,10 +3275,15 @@ class StatefulControlDb:
     def __call__(self, _database, sql, params):
         if sql == lab.RESET_ROLLOUT_SQL:
             return [
-                {"company_id": r["company_id"]} for r in self.rollout if r["version"] == params[0]
+                {"company_id": r["company_id"], "status": r["status"]}
+                for r in self.rollout
+                if r["version"] == params[0]
             ]
         if sql == lab.RESET_DELETE_ROLLOUT_SQL:
-            self.rollout[:] = [r for r in self.rollout if r["version"] != params[0]]
+            version, ids = params[0], json.loads(params[1])
+            self.rollout[:] = [
+                r for r in self.rollout if not (r["version"] == version and r["company_id"] in ids)
+            ]
             return []
         if sql == rings_run.ROLLOUT_SQL:
             return list(self.rollout)
