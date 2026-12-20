@@ -3790,7 +3790,7 @@ def test_qs6_a_recent_failed_run_holds_the_next_one(common):
 
 
 def test_qs6_a_run_stopped_by_a_signal_holds_the_next_one_as_a_failure(common):
-    """A full check run stopped by a signal writes `ci:quick exited -15`; its exit used to read as no recorded run, so the next run started at once (2026-12-20, after entry 2590 was stopped at 21:40Z)."""
+    """A full check run stopped by a signal writes `ci:quick exited -15`; its exit used to read as no recorded run, so after entry 2590 was stopped at 21:40Z on 2026-12-19 the next run was dispatched at once (after batch 2635, 02:21Z on 2026-12-20)."""
     _previous_push(common, [], rc=-15, age_s=600)
     assert lq.previous_push(common)[3] == -15
     hold = lq.push_hold(common, {}, time.time())
