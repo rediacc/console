@@ -316,6 +316,64 @@ export function missingWriters(sources: ReadonlyMap<string, string>): string[] {
   return writers.filter((wr) => !sources.has(wr));
 }
 
+/** The verbs a Hono app registers a route with (`use` and `on` included: a gate is one of them). */
+const ROUTE_OPENER_VERBS = 'get|post|put|patch|delete|all|use|on';
+
+/**
+ * Why a route file is not root-gated, or undefined when it is. The file must bind `rootAuth()` and
+ * `requireRole('root')` to names, and every route it registers must list both names among its middleware
+ * (the text from the opener to the first arrow, which is the handler). A text scan: a gate applied some
+ * other way (`app.use(auth)`) is refused, which is the safe direction.
+ */
+export function rootGateProblem(text: string): string | undefined {
+  const auth = /\bconst\s+([\w$]+)\s*=\s*rootAuth\(\)/.exec(text)?.[1];
+  if (!auth) return 'it never binds rootAuth() to a name';
+  const root = /\bconst\s+([\w$]+)\s*=\s*requireRole\(\s*['"]root['"]\s*\)/.exec(text)?.[1];
+  if (!root) return "it never binds requireRole('root') to a name";
+  const app = /\bconst\s+([\w$]+)\s*=\s*new\s+Hono\b/.exec(text)?.[1];
+  if (!app) return 'it builds no Hono app';
+  const starts = [
+    ...text.matchAll(new RegExp(`\\b${app}\\.(?:${ROUTE_OPENER_VERBS})\\(`, 'g')),
+  ].map((m) => m.index);
+  if (starts.length === 0) return 'it registers no route, so there is nothing to prove gated';
+  for (const [i, start] of starts.entries()) {
+    const chunk = text.slice(start, starts[i + 1] ?? text.length);
+    const head = chunk.slice(0, chunk.includes('=>') ? chunk.indexOf('=>') : chunk.length);
+    for (const [label, name] of [
+      ['rootAuth()', auth],
+      ["requireRole('root')", root],
+    ] as const)
+      if (!new RegExp(`[\\s(,]${name.replace(/\$/g, '\\$')}\\s*[,)]`).test(head))
+        return `the route at offset ${start} (${chunk.split('\n')[0]?.trim()}) lacks ${label} (${name})`;
+  }
+  return undefined;
+}
+
+/**
+ * A route file named as a writer of a derived column is excused from the write scan, which is safe only when
+ * no owner can reach it: it must be a root-gated route file. Every `src/routes/` writer in DERIVED_COLUMN_WRITERS
+ * is judged by `rootGateProblem`; a service writer is not a route and is not judged here.
+ */
+export function rootGateFindings(
+  sources: ReadonlyMap<string, string>,
+  derived: typeof DERIVED_COLUMN_WRITERS = DERIVED_COLUMN_WRITERS
+): string[] {
+  const routeWriters = new Set(
+    Object.values(derived).flatMap((d) => d.writers.filter((wr) => wr.startsWith('src/routes/')))
+  );
+  const out: string[] = [];
+  for (const rel of routeWriters) {
+    const text = sources.get(rel);
+    if (text === undefined) continue; // missingWriters names an absent writer
+    const problem = rootGateProblem(text);
+    if (problem)
+      out.push(
+        `${rel} is a named writer of a root-only column but is not a root-gated route file: ${problem}`
+      );
+  }
+  return out;
+}
+
 export function readAccountSources(accountRoot: string): Map<string, string> {
   const out = new Map<string, string>();
   const walk = (dir: string): void => {
@@ -1230,6 +1288,54 @@ export function selftestCases(): ControlCase[] {
         ).length === 0,
     },
     {
+      name: 'every pinned writer of every derived column stays clean, the second of a pair included',
+      ok: Object.entries(DERIVED_COLUMN_WRITERS).every(([ref, d]) =>
+        d.writers.every(
+          (wr) =>
+            derivedWriteFindings(
+              new Map([[wr, d.keys.map((k) => `db.update(t).set({ ${k}: x });`).join('\n')]])
+            ).filter((f) => f.startsWith(`${ref} `)).length === 0
+        )
+      ),
+    },
+    {
+      name: 'the root gate passes a route file behind rootAuth and requireRole(root) on every route',
+      ok:
+        rootGateFindings(
+          new Map([
+            [
+              'src/routes/root-abuse.ts',
+              "const app = new Hono();\nconst auth = rootAuth();\nconst root = requireRole('root');\napp.get('/a', auth, root, async (c) => 1);\napp.post('/b', auth, root, elevated, async (c) => 2);",
+            ],
+          ])
+        ).length === 0,
+    },
+    {
+      name: 'the root gate fires on a pinned route writer with one route missing the root role',
+      ok:
+        rootGateFindings(
+          new Map([
+            [
+              'src/routes/root-abuse.ts',
+              "const app = new Hono();\nconst auth = rootAuth();\nconst root = requireRole('root');\napp.get('/a', auth, root, async (c) => 1);\napp.post('/b', auth, async (c) => 2);",
+            ],
+          ])
+        ).length === 1,
+    },
+    {
+      name: 'the root gate fires on a pinned route writer that registers no route, and skips a service writer',
+      ok:
+        rootGateFindings(
+          new Map([
+            [
+              'src/routes/root-abuse.ts',
+              "const app = new Hono();\nconst auth = rootAuth();\nconst root = requireRole('root');",
+            ],
+            ['src/services/abuse/abuse-admin.service.ts', 'const x = 1;'],
+          ])
+        ).length === 1,
+    },
+    {
       name: 'coverage fires on a column both registered and excused',
       ok: only({ ...w, notSecurityColumns: { 't.id': 'x', 't.idle': 'x' } }, 'coverage:t.idle'),
     },
@@ -1483,6 +1589,13 @@ export async function main(): Promise<void> {
     for (const f of derivedFindings) console.error(`    ${f}`);
     refuse(
       `${RED}✗${NC} ${derivedFindings.length} derived-column write(s) outside the named writer; if an owner may now set it, register it in ${REGISTRY_REL} and delete its NOT_SECURITY_COLUMNS line.`
+    );
+  }
+  const gateFindings = rootGateFindings(sources);
+  if (gateFindings.length > 0) {
+    for (const f of gateFindings) console.error(`    ${f}`);
+    refuse(
+      `${RED}✗${NC} ${gateFindings.length} named route writer(s) of a derived column not behind rootAuth and requireRole('root'); an exempt writer an owner can call defeats the pin.`
     );
   }
 

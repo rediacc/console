@@ -5,10 +5,16 @@
  *
  * Run with tsx, not vitest (the root vitest config refuses root runs). Each excused root switch is pinned in
  * DERIVED_COLUMN_WRITERS to the files that write it, and derivedWriteFindings reads the account sources; a route an
- * owner can call that writes one of them must be flagged, and the named writer must stay clean.
+ * owner can call that writes one of them must be flagged, and EVERY named writer must stay clean (a pinned list of
+ * two writers is two exemptions, so the second is exercised as much as the first). A named writer that is a route
+ * file must be root-gated: rootGateFindings refuses an exempt route an owner could call.
  */
 import assert from 'node:assert/strict';
-import { DERIVED_COLUMN_WRITERS, derivedWriteFindings } from '../check-security-levels.js';
+import {
+  DERIVED_COLUMN_WRITERS,
+  derivedWriteFindings,
+  rootGateFindings,
+} from '../check-security-levels.js';
 
 const ROOT_SWITCHES: Readonly<Record<string, string>> = {
   'organizations.retention_hold_at': 'retentionHoldAt',
@@ -23,16 +29,29 @@ for (const [ref, key] of Object.entries(ROOT_SWITCHES)) {
   const d = DERIVED_COLUMN_WRITERS[ref];
   assert.ok(d, `${ref} is excused as a root switch but not pinned to its writers`);
   assert.deepEqual(d.keys, [key], `${ref} watches the wrong key`);
-  const writer = d.writers[0] as string;
+  assert.ok(d.writers.length > 0, `${ref} pins no writer`);
   const ownerRoute = 'src/routes/org-settings.ts';
   const sources = new Map([
-    [writer, `await db.update(organizations).set({ ${key}: x });`],
+    ...d.writers.map((writer): [string, string] => [
+      writer,
+      `await db.update(organizations).set({ ${key}: x });`,
+    ]),
     [ownerRoute, `await db.update(organizations).set({ ${key}: x });`],
     ['src/routes/clean.ts', `const v = row.${key};`],
   ]);
   const findings = derivedWriteFindings(sources).filter((f) => f.startsWith(`${ref} `));
-  assert.equal(findings.length, 1, `${ref}: an owner route writing it must be flagged once`);
+  assert.equal(
+    findings.length,
+    1,
+    `${ref}: only the owner route may be flagged, every pinned writer (${d.writers.join(', ')}) stays clean: ${findings.join(' | ')}`
+  );
   assert.ok(findings[0]?.includes(ownerRoute), `${ref}: the finding names the owner route`);
+  for (const writer of d.writers) {
+    const alone = derivedWriteFindings(
+      new Map([[writer, `await db.update(organizations).set({ ${key}: x });`]])
+    ).filter((f) => f.startsWith(`${ref} `));
+    assert.deepEqual(alone, [], `${ref}: pinned writer ${writer} must stay clean`);
+  }
   const sql = new Map([
     [ownerRoute, `UPDATE organizations SET ${ref.split('.')[1]} = now() WHERE id = $1`],
   ]);
@@ -45,3 +64,67 @@ for (const [ref, key] of Object.entries(ROOT_SWITCHES)) {
 console.log(
   `check-security-levels root-switch controls: ${Object.keys(ROOT_SWITCHES).length} columns OK`
 );
+
+// A pinned route writer must be root-gated. `gated` is the shape of src/routes/root-abuse.ts.
+const gated = `
+import { Hono } from 'hono';
+export function r() {
+  const app = new Hono();
+  const auth = rootAuth();
+  const root = requireRole('root');
+  const elevated = requireElevated();
+  app.get('/a', auth, root, responds(x), async (c) => c.json(1));
+  for (const action of ['x', 'y'] as const) {
+    app.post(\`/a/\${action}\`, auth, root, elevated, responds(x), async (c) => c.json(2));
+  }
+  return app;
+}`;
+const routeWriters = [
+  ...new Set(
+    Object.values(DERIVED_COLUMN_WRITERS).flatMap((d) =>
+      d.writers.filter((w) => w.startsWith('src/routes/'))
+    )
+  ),
+];
+assert.ok(
+  routeWriters.length > 0,
+  'no pinned route writer: the root-gate control would be vacuous'
+);
+const gateOf = (text: string): string[] =>
+  rootGateFindings(new Map(routeWriters.map((w): [string, string] => [w, text])));
+assert.deepEqual(gateOf(gated), [], 'a route file behind rootAuth and requireRole(root) is clean');
+const plants: Record<string, string> = {
+  'a route without the root role': gated.replace("'/a', auth, root,", "'/a', auth,"),
+  'a route without root auth': gated.replace("'/a', auth, root,", "'/a', root,"),
+  'a second route left ungated': gated.replace(
+    /app\.post\([^\n]*\n/,
+    'app.post(`/b`, responds(x), async (c) => c.json(2));\n'
+  ),
+  'a file that never binds rootAuth': gated.replace('const auth = rootAuth();', 'const auth = x;'),
+  "a file that never binds requireRole('root')": gated.replace(
+    "requireRole('root')",
+    "requireRole('admin')"
+  ),
+  'a file with no route':
+    "const app = new Hono();\nconst auth = rootAuth();\nconst root = requireRole('root');",
+};
+for (const [name, text] of Object.entries(plants)) {
+  assert.notEqual(text, gated, `${name}: the plant did not change the source`);
+  const found = gateOf(text);
+  assert.equal(
+    found.length,
+    routeWriters.length,
+    `${name}: must be refused for every pinned route writer, got ${JSON.stringify(found)}`
+  );
+  for (const writer of routeWriters)
+    assert.ok(
+      found.some((f) => f.includes(writer)),
+      `${name}: the finding names ${writer}`
+    );
+}
+assert.deepEqual(
+  rootGateFindings(new Map([['src/services/abuse/abuse-admin.service.ts', 'const x = 1;']])),
+  [],
+  'a service writer is not a route and is not judged by the route gate'
+);
+console.log(`check-security-levels root-gate controls: ${routeWriters.length} route writer(s) OK`);
