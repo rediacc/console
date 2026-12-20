@@ -4415,21 +4415,6 @@
         "b5b806d8"
       ]
     },
-    "agent/plans/PLAN-pricing-plan-model.md": {
-      "status": "done",
-      "owner": "e08d0be9",
-      "folder": "agent/plans",
-      "moved_at": "",
-      "open": 0,
-      "done": 4,
-      "open_sigs": [],
-      "done_sigs": [
-        "28a18d24",
-        "6c105843",
-        "ac72c946",
-        "c0384c17"
-      ]
-    },
     "agent/plans/PLAN-pricing-public-calculator.md": {
       "status": "approved",
       "owner": "e08d0be9",
@@ -4447,22 +4432,6 @@
         "b2b07f78",
         "d122d0d4",
         "d9b3db2d"
-      ]
-    },
-    "agent/plans/PLAN-pricing-seat-repo-caps.md": {
-      "status": "done",
-      "owner": "e08d0be9",
-      "folder": "agent/plans",
-      "moved_at": "",
-      "open": 0,
-      "done": 5,
-      "open_sigs": [],
-      "done_sigs": [
-        "4cdd9a86",
-        "4e1b7dc9",
-        "bd726af5",
-        "c0384c17",
-        "db8fcb15"
       ]
     },
     "agent/plans/PLAN-printf-echo-pipefail-sweep.md": {
@@ -6358,25 +6327,6 @@
       "done": 0,
       "open_sigs": [],
       "done_sigs": []
-    },
-    "agent/plans/PLAN-stripe-disable.md": {
-      "status": "done",
-      "owner": "d778be9d",
-      "folder": "agent/plans",
-      "moved_at": "",
-      "open": 0,
-      "done": 8,
-      "open_sigs": [],
-      "done_sigs": [
-        "0bfa0623",
-        "2624faf1",
-        "28f87597",
-        "5fced6ed",
-        "97a9c407",
-        "b282bdd7",
-        "b823b7bb",
-        "f2db8fd0"
-      ]
     },
     "agent/plans/PLAN-stripe-removal.md": {
       "status": "active",
@@ -8320,6 +8270,37 @@
         "f6d864ca"
       ]
     },
+    "agent/plans/_done/PLAN-pricing-plan-model.md": {
+      "status": "done",
+      "owner": "e08d0be9",
+      "folder": "agent/plans/_done",
+      "moved_at": "2026-12-20",
+      "open": 0,
+      "done": 4,
+      "open_sigs": [],
+      "done_sigs": [
+        "28a18d24",
+        "6c105843",
+        "ac72c946",
+        "c0384c17"
+      ]
+    },
+    "agent/plans/_done/PLAN-pricing-seat-repo-caps.md": {
+      "status": "done",
+      "owner": "e08d0be9",
+      "folder": "agent/plans/_done",
+      "moved_at": "2026-12-20",
+      "open": 0,
+      "done": 5,
+      "open_sigs": [],
+      "done_sigs": [
+        "4cdd9a86",
+        "4e1b7dc9",
+        "bd726af5",
+        "c0384c17",
+        "db8fcb15"
+      ]
+    },
     "agent/plans/_done/PLAN-program-state-in-repo.md": {
       "status": "done",
       "owner": "d778be9d",
@@ -9094,6 +9075,25 @@
         "bf1dacc2",
         "db9249f9",
         "e1648399"
+      ]
+    },
+    "agent/plans/_done/PLAN-stripe-disable.md": {
+      "status": "done",
+      "owner": "d778be9d",
+      "folder": "agent/plans/_done",
+      "moved_at": "2026-12-20",
+      "open": 0,
+      "done": 8,
+      "open_sigs": [],
+      "done_sigs": [
+        "0bfa0623",
+        "2624faf1",
+        "28f87597",
+        "5fced6ed",
+        "97a9c407",
+        "b282bdd7",
+        "b823b7bb",
+        "f2db8fd0"
       ]
     },
     "agent/plans/_done/PLAN-submodule-branch-coordination-guard.md": {

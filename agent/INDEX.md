@@ -638,9 +638,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-pricing-cpu-ceiling.md` | approved | 60 | 1 | 6 | 9611 |
 | `agent/plans/PLAN-pricing-free-professional.md` | approved | 63 | 0 | 5 | 12387 |
 | `agent/plans/PLAN-pricing-partner-directory.md` | approved | 53 | 1 | 4 | 7017 |
-| `agent/plans/PLAN-pricing-plan-model.md` | done | 65 | 0 | 4 | 10967 |
 | `agent/plans/PLAN-pricing-public-calculator.md` | approved | 66 | 1 | 6 | 11116 |
-| `agent/plans/PLAN-pricing-seat-repo-caps.md` | done | 54 | 0 | 5 | 8236 |
 | `agent/plans/PLAN-printf-echo-pipefail-sweep.md` | compacted | 103 | 0 | 33 | 10281 |
 | `agent/plans/PLAN-product-domain-rename.md` | executing | 231 | 2 | 26 | 48541 |
 | `agent/plans/PLAN-production-key-only.md` | approved | 351 | 2 | 15 | 52554 |
@@ -723,7 +721,6 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-stop-hook-retro-20261209.md` | ready | 252 | 9 | 0 | 24547 |
 | `agent/plans/PLAN-stop-hook-store-status.md` | approved | 208 | 2 | 7 | 26610 |
 | `agent/plans/PLAN-stop-report-queue.md` | compacted | 38 | 0 | 0 | 2532 |
-| `agent/plans/PLAN-stripe-disable.md` | done | 92 | 0 | 8 | 16261 |
 | `agent/plans/PLAN-stripe-removal.md` | active | 38 | 1 | 2 | 3621 |
 | `agent/plans/PLAN-subagent-idle-detection.md` | compacted | 39 | 0 | 0 | 2696 |
 | `agent/plans/PLAN-sync-docker-latest-tag-with-releases.md` | compacted | 61 | 0 | 0 | 4171 |
@@ -811,6 +808,8 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/_done/PLAN-plan-preflight.md` | done | 191 | 0 | 8 | 29808 |
 | `agent/plans/_done/PLAN-portal-analytics.md` | superseded | 74 | 10 | 0 | 15795 |
 | `agent/plans/_done/PLAN-prepush-full-cpu.md` | done | 265 | 0 | 31 | 48580 |
+| `agent/plans/_done/PLAN-pricing-plan-model.md` | done | 65 | 0 | 4 | 10967 |
+| `agent/plans/_done/PLAN-pricing-seat-repo-caps.md` | done | 54 | 0 | 5 | 8236 |
 | `agent/plans/_done/PLAN-program-state-in-repo.md` | done | 48 | 0 | 5 | 7159 |
 | `agent/plans/_done/PLAN-rdc-readonly-mode.md` | done | 228 | 0 | 23 | 31216 |
 | `agent/plans/_done/PLAN-remove-cross-session-messaging.md` | done | 379 | 0 | 13 | 42487 |
@@ -846,6 +845,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/_done/PLAN-stop-hook-retro-20261123.md` | done | 217 | 0 | 8 | 30119 |
 | `agent/plans/_done/PLAN-stop-hook-rulings-campaign.md` | done | 132 | 0 | 17 | 14083 |
 | `agent/plans/_done/PLAN-stop-hook-turbo.md` | done | 191 | 0 | 23 | 31391 |
+| `agent/plans/_done/PLAN-stripe-disable.md` | done | 92 | 0 | 8 | 16261 |
 | `agent/plans/_done/PLAN-submodule-branch-coordination-guard.md` | superseded | 120 | 3 | 5 | 21051 |
 | `agent/plans/_done/PLAN-sync-remote-file-ownership.md` | done | 135 | 0 | 7 | 21483 |
 | `agent/plans/_done/PLAN-telemetry-export.md` | done | 208 | 0 | 19 | 51379 |
