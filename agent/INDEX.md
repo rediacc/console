@@ -545,7 +545,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-detached-jobs.md` | approved | 1069 | 8 | 33 | 195996 |
 | `agent/plans/PLAN-devbox-uid-derived-image.md` | compacted | 36 | 0 | 0 | 2750 |
 | `agent/plans/PLAN-docker-image-freshness-soak-filter.md` | compacted | 39 | 0 | 0 | 2715 |
-| `agent/plans/PLAN-dora-incident-reporting.md` | approved | 391 | 21 | 11 | 84468 |
+| `agent/plans/PLAN-dora-incident-reporting.md` | approved | 392 | 20 | 12 | 85078 |
 | `agent/plans/PLAN-drain-throughput.md` | approved | 71 | 4 | 11 | 13265 |
 | `agent/plans/PLAN-duplication-angle.md` | compacted | 37 | 0 | 0 | 2630 |
 | `agent/plans/PLAN-durable-reports-and-push-inbox.md` | compacted | 52 | 0 | 0 | 3692 |
@@ -583,7 +583,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-fu-foundation.md` | approved | 165 | 10 | 14 | 23174 |
 | `agent/plans/PLAN-fu-legal.md` | approved | 61 | 2 | 4 | 7980 |
 | `agent/plans/PLAN-fu-rehearsal.md` | approved | 107 | 12 | 4 | 13374 |
-| `agent/plans/PLAN-fu-secrets.md` | approved | 81 | 6 | 6 | 10271 |
+| `agent/plans/PLAN-fu-secrets.md` | approved | 82 | 5 | 7 | 10440 |
 | `agent/plans/PLAN-fu-security-now.md` | approved | 106 | 6 | 10 | 14839 |
 | `agent/plans/PLAN-fu-signed-updates.md` | approved | 62 | 4 | 3 | 6387 |
 | `agent/plans/PLAN-fu-surfaces.md` | approved | 80 | 12 | 2 | 10025 |

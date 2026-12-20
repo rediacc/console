@@ -52,9 +52,10 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Depends on: FK3.
   Owns: packages/shared/src/config-schema/secrets-schema.ts, packages/cli/src/commands/repo-secret.ts, GEN (packages/shared/src/cli-contract/data/contract.generated.ts, packages/cli/src/config/command-docs.ts, packages/cli/src/i18n/locales/*/cli.json). Tests first: a registerFork fixture shows a value copied into the fork where the policy says `none`. Accept: `(cd packages/shared && npx vitest run src/config-schema) && npm run check:cli-docs` rc 0
     (ticked) 2026-12-16T03:57:30Z by d778be9d: box judge tick: landed commit:fceb1b9b0a3e commit:99c609a2cefd commit:1a2afd4f0ccd commit:2f204ec45679; 5/5 clause(s) met; accept: 1 command(s) rc 0
-- [ ] FK5 [writer] The Secrets tab: key, mode, last changed, used-by and a repo/fork switch; set and rotate dispatch through the executor; English keys.
+- [x] FK5 [writer] The Secrets tab: key, mode, last changed, used-by and a repo/fork switch; set and rotate dispatch through the executor; English keys.
   Depends on: FK4, PLAN-run-animations.md#RA13.
   Owns: private/account/web/src/pages/console/RepoDetail.tsx, private/account/web/src/components/console/secrets/** (new), private/account/web/src/i18n/locales/en/console.json. Tests first: no secret value appears in the DOM, and rotate dispatches `repo secret set`. Accept: `cd private/account/web && npx vitest run src/pages/console/__tests__` rc 0
+    (ticked) 2026-12-20T14:28:08Z by d778be9d: landed commit:5e2dd0ea1f; cd private/account/web && npx vitest run src/pages/console/__tests__ rc=0 (26 files, 281 tests)
 - [ ] FK6 [writer] `.env` import from CLI stdin and from a dialog on the tab, plus one GEN edit.
   Depends on: FK5.
   Owns: packages/cli/src/commands/repo-secret.ts, private/account/web/src/components/console/secrets/EnvImport.tsx (new), GEN. Tests first: the import parses keys and logs no value. Accept: `(cd packages/cli && npx vitest run src/commands) && (cd private/account/web && npx vitest run src/components/console/secrets)` rc 0

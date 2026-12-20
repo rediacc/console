@@ -425,8 +425,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 41 of 209.
-- Boxes done: 2772 of 3504 (79%).
-- Boxes open: 732.
+- Boxes done: 2774 of 3504 (79%).
+- Boxes open: 730.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -613,7 +613,7 @@ Promoted, from the plan files:
 | 181 | PLAN-fu-security-now.md | 10/16 | 6 open |
 | 182 | PLAN-fu-signed-updates.md | 3/7 | 4 open |
 | 183 | PLAN-fu-legal.md | 4/6 | 2 open |
-| 184 | PLAN-fu-secrets.md | 6/12 | 6 open |
+| 184 | PLAN-fu-secrets.md | 7/12 | 5 open |
 | 185 | PLAN-fu-foundation.md | 14/24 | 10 open |
 | 186 | PLAN-fu-foundation-cluster.md | 5/7 | 2 open |
 | 187 | PLAN-fu-detection.md | 7/17 | 10 open |
@@ -629,7 +629,7 @@ Promoted, from the plan files:
 | 197 | PLAN-machine-access-approvals.md | 8/31 | 23 open |
 | 198 | PLAN-writer-chains-and-floor.md | 8/10 | 2 open |
 | 199 | PLAN-route-selftests-through-controls-lib.md | 4/5 | 1 open |
-| 200 | PLAN-dora-incident-reporting.md | 11/32 | 21 open |
+| 200 | PLAN-dora-incident-reporting.md | 12/32 | 20 open |
 | 201 | PLAN-post-quantum.md | 4/28 | 24 open |
 | 202 | PLAN-cli-approval-tap.md | 13/19 | 6 open |
 | 203 | PLAN-free-tier-org-binding.md | 1/9 | 8 open |
