@@ -159,6 +159,9 @@ PROTECTED_DATABASES = (
     "account-bench",
     "account-eu-j",
     "account-bench-j",
+    # The eu bench jurisdiction databases as actually created on 2026-11-23 (the relocation runner of 2026-12-20 found these names, not account-bench-j, in Cloudflare).
+    "account-bench-eu-j",
+    "control-bench-eu-j",
 )
 
 # The `sed` address at twin :52 and the `jq` program at twin :57, verbatim.

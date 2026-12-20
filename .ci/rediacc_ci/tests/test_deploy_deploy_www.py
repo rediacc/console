@@ -632,6 +632,8 @@ def test_fact_the_production_database_guard_cannot_fire() -> None:
         "account-bench",
         "account-eu-j",
         "account-bench-j",
+        "account-bench-eu-j",
+        "control-bench-eu-j",
     )
     for name in shared:
         assert port.is_protected(name) is True, name
