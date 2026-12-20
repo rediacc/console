@@ -143,6 +143,7 @@
       "ACCOUNT_X25519_PUBLIC_KEY",
       "ACCOUNT_X25519_PUBLIC_KEY_DEV",
       "AI_GATEWAY_LOGS_TOKEN",
+      "AI_GATEWAY_TOKEN",
       "ALERTS_FROM_EMAIL",
       "ALERTS_NOTIFY_EMAIL",
       "ANTHROPIC_API_KEY",
@@ -169,6 +170,10 @@
       "AWS_SES_SECRET_ACCESS_KEY_EU",
       "AWS_SES_SECRET_ACCESS_KEY_US",
       "AWS_SES_SMTP_PASSWORD_EU",
+      "BENCH_GRANT_MEMBER_EMAIL_EU",
+      "BENCH_GRANT_MEMBER_PASSWORD_EU",
+      "BENCH_GRANT_MEMBER_RECOVERY_CODE_EU",
+      "BENCH_GRANT_MEMBER_TOTP_SEED_EU",
       "BENCH_ROOT_PASSWORD",
       "BENCH_ROOT_PASSWORD_ASIA",
       "BENCH_ROOT_PASSWORD_EU",
@@ -286,6 +291,14 @@
       "LIVE_CONSOLE_ORG_B_TOTP_SECRET",
       "LIVE_CONSOLE_PROBE_SSH_KEY",
       "LIVE_CONSOLE_RECOVERY_CODE",
+      "LIVE_KEYCHANGE_ADMIN_EMAIL",
+      "LIVE_KEYCHANGE_ADMIN_PASSWORD",
+      "LIVE_KEYCHANGE_ADMIN_RECOVERY_CODE",
+      "LIVE_KEYCHANGE_ADMIN_TOTP_SECRET",
+      "LIVE_KEYCHANGE_MEMBER_EMAIL",
+      "LIVE_KEYCHANGE_MEMBER_PASSWORD",
+      "LIVE_KEYCHANGE_MEMBER_RECOVERY_CODE",
+      "LIVE_KEYCHANGE_MEMBER_TOTP_SECRET",
       "MAIL_ALERTS_PASSWORD",
       "MAIL_CONTACT_PASSWORD",
       "MATRIX_SECRET_SUFFIX",
@@ -380,6 +393,7 @@
       "REPORT_ED25519_PUBLIC_KEY_EU",
       "REPORT_ED25519_PUBLIC_KEY_US",
       "ROOT_API_TOKEN_ASIA",
+      "ROOT_API_TOKEN_BENCH_EU",
       "ROOT_API_TOKEN_EU",
       "ROOT_API_TOKEN_US",
       "ROOT_EMAIL",
@@ -887,6 +901,7 @@
       "HOUSEKEEPING_WORKFLOW_FILE",
       "INLINE_MAX_LOGIC",
       "JWT_SECRET",
+      "KEY_USAGE_UI_ROOT",
       "KEY_USAGE_WWW_SRC",
       "LABEL_GUIDE_LABELS_FILE",
       "LABEL_INVENTORY_LABELS_FILE",
@@ -1020,6 +1035,7 @@
       "SYNCPACK_SOURCES_ROOT",
       "TMP_CAPACITY_MIN_FREE_INODES",
       "TRACE",
+      "TRACE_HONEST_FREE_BYTES",
       "TRACKED_CRED_ROOT",
       "TRACKED_GLOB_SANDBOX",
       "TRANSLATION_FRESHNESS_CHANGED_FILES",
@@ -1309,6 +1325,7 @@
     ],
     "harness": [
       "ACCOUNT_API_PORT",
+      "ACCOUNT_DEV_ORIGIN",
       "AGENT_BROWSER_SESSION",
       "ARTIFACTS_DIR",
       "ASTRO_PORT",
@@ -1427,7 +1444,6 @@
       "E2E_SSH_USER",
       "ENABLE_HTTPS",
       "ENROL_TEST_PW",
-      "ENTERPRISE_PROOF_BAO_PATH",
       "ENTERPRISE_PROOF_CONFIG",
       "ENTERPRISE_PROOF_PROTECTED_STOP_ASKED",
       "ENTERPRISE_PROOF_REF",
@@ -1473,6 +1489,9 @@
       "ONBOARD_NOTICE",
       "ONLY_IN_EXPLICIT",
       "OPS_HEALTH_LOCK_HANDOFF",
+      "ORGPOLICY_WRITE_FIXTURES",
+      "PQ_CROSSLANG_WRITE",
+      "PQ_KAT_FIXTURES",
       "PROBE_BUCKET",
       "PROVIDER",
       "PROVISION_CEPH_CLUSTER",
@@ -2490,7 +2509,6 @@
         "CLOUDFLARE_ACCOUNT_ID",
         "CLOUDFLARE_API_TOKEN",
         "ENTERPRISE_LOOKUP_PEPPER",
-        "ENTERPRISE_PROOF_BAO_PATH",
         "ENTERPRISE_PROOF_CONFIG",
         "ENTERPRISE_PROOF_REF"
       ],
@@ -2800,7 +2818,8 @@
         "CF_EMAIL",
         "CF_GLOBAL_API_KEY",
         "REDIACC_BWS_PROFILES",
-        "ROOT_EMAIL"
+        "ROOT_EMAIL",
+        "XDG_CACHE_HOME"
       ],
       ".ci/rediacc_ci/ops/mirror_config_store.py": [
         "*dst_name",
@@ -3419,7 +3438,6 @@
         "RELEASE_GPG_PRIVATE_KEY"
       ],
       ".ci/rediacc_ci/release/local_gates.py": [
-        "GITHUB_REPOSITORY",
         "REDIACC_TRANSCRIPT_PATH",
         "RELEASE_RED_WAIVER"
       ],
@@ -3797,6 +3815,9 @@
       ],
       ".ci/rediacc_ci/tests/test_bootstrap_aws_resolver.py": [
         "HOME"
+      ],
+      ".ci/rediacc_ci/tests/test_bootstrap_lease_links.py": [
+        "PATH"
       ],
       ".ci/rediacc_ci/tests/test_build_build_json.py": [
         "HOME"
@@ -4427,6 +4448,9 @@
       ],
       ".claude/hooks/stop/test-opshealth.py": [
         "PYTHONPATH"
+      ],
+      ".claude/hooks/stop/test-plan-boxes-items.py": [
+        "CLAUDE_PROJECT_DIR"
       ],
       ".claude/hooks/stop/test-planrec.py": [
         "HOME",
