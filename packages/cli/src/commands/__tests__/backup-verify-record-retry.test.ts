@@ -17,8 +17,6 @@ function failure(status: number, code?: string): Error {
   return Object.assign(new Error(`HTTP ${status}`), { status, code });
 }
 
-const noWait = async () => {};
-
 describe('postVerification', () => {
   // A block body: mockReset returns the mock, and a function returned by beforeEach runs as a teardown.
   beforeEach(() => {
@@ -27,7 +25,9 @@ describe('postVerification', () => {
 
   it('repeats the post after a 504 deadline answer, since the server records it idempotently', async () => {
     mockFetch.mockRejectedValueOnce(failure(504, 'ACCOUNT_DEADLINE')).mockResolvedValueOnce(ANSWER);
-    const answer = await postVerification(SNAPSHOT, 'restore-test', 'proven', { sleep: noWait });
+    const answer = await postVerification(SNAPSHOT, 'restore-test', 'proven', {
+      sleep: async () => {},
+    });
     expect(answer).toEqual(ANSWER);
     expect(mockFetch).toHaveBeenCalledTimes(2);
     for (const call of mockFetch.mock.calls) {
@@ -46,7 +46,7 @@ describe('postVerification', () => {
       throw failure(503);
     });
     const error = await postVerification(SNAPSHOT, 'test-open', 'failed', {
-      sleep: noWait,
+      sleep: async () => {},
     }).catch((e: unknown) => e);
     expect((error as { status?: number }).status).toBe(503);
     expect(mockFetch.mock.calls.length).toBe(VERIFICATION_POST_ATTEMPTS);
@@ -57,9 +57,48 @@ describe('postVerification', () => {
       throw failure(404, 'NOT_FOUND');
     });
     const error = await postVerification(SNAPSHOT, 'test-open', 'proven', {
-      sleep: noWait,
+      sleep: async () => {},
     }).catch((e: unknown) => e);
     expect((error as { status?: number }).status).toBe(404);
     expect(mockFetch.mock.calls.length).toBe(1);
+  });
+
+  it('waits 2 s then 4 s between the attempts', async () => {
+    mockFetch.mockImplementation(async () => {
+      throw failure(503);
+    });
+    const sleep = vi.fn(async (_ms: number) => {});
+    await postVerification(SNAPSHOT, 'test-open', 'proven', { sleep }).catch(() => undefined);
+    expect(sleep.mock.calls.map((c) => c[0])).toEqual([2000, 4000]);
+  });
+
+  it('repeats a network failure that carries no status', async () => {
+    const lost = Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNRESET' } });
+    mockFetch.mockRejectedValueOnce(lost).mockResolvedValueOnce(ANSWER);
+    const sleep = vi.fn(async (_ms: number) => {});
+    expect(await postVerification(SNAPSHOT, 'test-open', 'proven', { sleep })).toEqual(ANSWER);
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(sleep.mock.calls.map((c) => c[0])).toEqual([2000]);
+  });
+
+  it('repeats a timeout that carries no status', async () => {
+    const timeout = Object.assign(new Error('timed out'), { name: 'TimeoutError' });
+    mockFetch.mockRejectedValueOnce(timeout).mockResolvedValueOnce(ANSWER);
+    await postVerification(SNAPSHOT, 'test-open', 'proven', { sleep: async () => {} });
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('throws a local error with no status at once, with no wait', async () => {
+    const local = new Error('config is missing the account server');
+    mockFetch.mockImplementation(async () => {
+      throw local;
+    });
+    const sleep = vi.fn(async (_ms: number) => {});
+    const error = await postVerification(SNAPSHOT, 'test-open', 'proven', { sleep }).catch(
+      (e: unknown) => e
+    );
+    expect(error).toBe(local);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(sleep).not.toHaveBeenCalled();
   });
 });
