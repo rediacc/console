@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import pathlib
 import shutil
 import subprocess
@@ -12,6 +13,7 @@ import tomllib
 import pytest
 
 from rediacc_ci import paths
+from rediacc_ci.core import bws_env
 from rediacc_ci.deploy import deploy_mcp as dm
 from rediacc_ci.well_known import MCP_EU_HOST, MCP_US_HOST
 
@@ -399,6 +401,31 @@ def test_main_re_executes_without_a_token_and_refuses_when_the_profile_is_bound_
     err = capsys.readouterr().err
     assert "CLOUDFLARE_API_TOKEN is required" in err
     assert dm.STABLE_PROFILE in err
+
+
+@pytest.mark.parametrize(
+    ("target", "profile"), [("bench", dm.BENCH_PROFILE), ("stable", dm.STABLE_PROFILE)]
+)
+def test_the_re_exec_leaves_its_profile_for_bws_env_to_bind(
+    monkeypatch: pytest.MonkeyPatch, target: str, profile: str
+) -> None:
+    """DEFECT-11 (2026-12-20): a bare `--smoke-only` re-executed under the profile and still answered "CLOUDFLARE_API_TOKEN is required". The parent handed `bws_env exec --profile P` an environment that already listed P in REDIACC_BWS_PROFILES, and `bws_env exec` skips a listed profile (it binds the names of the ones not listed), so the child ran with no token. The marker is `bws_env exec`'s own to set for the child."""
+    monkeypatch.delenv("CLOUDFLARE_API_TOKEN", raising=False)
+    monkeypatch.delenv(dm.PROFILES_ENV, raising=False)
+    seen: list[tuple[list[str], dict[str, str]]] = []
+
+    def fake_run(argv: list[str], **kwargs: dict[str, str]) -> subprocess.CompletedProcess[str]:
+        seen.append((argv, dict(kwargs.get("env") or os.environ)))
+        return subprocess.CompletedProcess(argv, 0)
+
+    monkeypatch.setattr(dm.subprocess, "run", fake_run)
+    assert dm.main(["--target", target, "--region", "eu", "--smoke-only"]) == 0
+    argv, env = seen[0]
+    assert argv[argv.index("--profile") + 1] == profile
+    listed = [p for p in env.get(bws_env.PROFILES_ENV, "").split(",") if p]
+    assert profile not in listed
+    # The environment is otherwise the caller's own, so the child still finds the package.
+    assert env.get("PATH") == os.environ.get("PATH")
 
 
 def test_a_dry_run_never_re_executes(

@@ -805,11 +805,8 @@ def main(argv: list[str] | None = None) -> int:
             raise RefusedError("--target needs --region")
         again = None if args.dry_run else reexec_argv(args.target, args_in)
         if again is not None:
-            env = {
-                **os.environ,
-                PROFILES_ENV: BENCH_PROFILE if args.target == BENCH_TARGET else STABLE_PROFILE,
-            }
-            return subprocess.run(again, env=env, check=False).returncode
+            # The environment goes through unchanged: `bws_env exec` skips a profile its environment already lists in REDIACC_BWS_PROFILES, so presetting it here left the child with no token (DEFECT-11, 2026-12-20). `bws_env exec` sets the marker for its child itself, which is what stops a second re-exec.
+            return subprocess.run(again, check=False).returncode
         run_deploy(
             root,
             args.target,
