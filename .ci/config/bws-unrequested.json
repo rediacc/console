@@ -584,6 +584,54 @@
       "kind": "no-github-twin",
       "reason": "The Stripe integration was deleted from the product (account 2c9d41a and 80ce788), so no workflow, profile or script reads this name. The vault entry is left in place for the operator to retire; it is never fetched."
     },
+    "BENCH_GRANT_MEMBER_EMAIL_EU": {
+      "kind": "no-github-twin",
+      "reason": "The email of the second eu bench member the agent-grant cascade drill signs in as (agent_grant_proof.py MEMBER_NAMES), read by agents through the bench-login-eu profile as BENCH_GRANT_MEMBER_EMAIL; created 2026-12-20 on the operator's approval of bench test users; no workflow fetches it."
+    },
+    "BENCH_GRANT_MEMBER_PASSWORD_EU": {
+      "kind": "no-github-twin",
+      "reason": "The password of the second eu bench member the agent-grant cascade drill signs in as (agent_grant_proof.py MEMBER_NAMES), read by agents through the bench-login-eu profile as BENCH_GRANT_MEMBER_PASSWORD; created 2026-12-20 on the operator's approval of bench test users; no workflow fetches it."
+    },
+    "BENCH_GRANT_MEMBER_TOTP_SEED_EU": {
+      "kind": "no-github-twin",
+      "reason": "The two-factor seed of the second eu bench member the agent-grant cascade drill signs in as (agent_grant_proof.py MEMBER_NAMES), read by agents through the bench-login-eu profile as BENCH_GRANT_MEMBER_TOTP_SEED; created 2026-12-20 on the operator's approval of bench test users; no workflow fetches it."
+    },
+    "BENCH_GRANT_MEMBER_RECOVERY_CODE_EU": {
+      "kind": "no-github-twin",
+      "reason": "The config store recovery code of the second eu bench member the agent-grant cascade drill signs in as (agent_grant_proof.py MEMBER_NAMES), read by agents through the bench-login-eu profile as BENCH_GRANT_MEMBER_RECOVERY_CODE; created 2026-12-20 on the operator's approval of bench test users; no workflow fetches it."
+    },
+    "LIVE_KEYCHANGE_ADMIN_EMAIL": {
+      "kind": "no-github-twin",
+      "reason": "The email of the admin of the dedicated eu bench org the live key-change spec rotates (private/account/e2e/tests/20-config-storage/20-92-live-key-change.test.ts), read through the live-console profile; no workflow fetches it."
+    },
+    "LIVE_KEYCHANGE_ADMIN_PASSWORD": {
+      "kind": "no-github-twin",
+      "reason": "The password of the admin of the dedicated eu bench org the live key-change spec rotates (private/account/e2e/tests/20-config-storage/20-92-live-key-change.test.ts), read through the live-console profile; no workflow fetches it."
+    },
+    "LIVE_KEYCHANGE_ADMIN_TOTP_SECRET": {
+      "kind": "no-github-twin",
+      "reason": "The two-factor secret of the admin of the dedicated eu bench org the live key-change spec rotates (private/account/e2e/tests/20-config-storage/20-92-live-key-change.test.ts), read through the live-console profile; no workflow fetches it."
+    },
+    "LIVE_KEYCHANGE_ADMIN_RECOVERY_CODE": {
+      "kind": "no-github-twin",
+      "reason": "The config store recovery code of the admin of the dedicated eu bench org the live key-change spec rotates (private/account/e2e/tests/20-config-storage/20-92-live-key-change.test.ts), read through the live-console profile; no workflow fetches it."
+    },
+    "LIVE_KEYCHANGE_MEMBER_EMAIL": {
+      "kind": "no-github-twin",
+      "reason": "The email of the member of the dedicated eu bench org the live key-change spec rotates (private/account/e2e/tests/20-config-storage/20-92-live-key-change.test.ts), read through the live-console profile; no workflow fetches it."
+    },
+    "LIVE_KEYCHANGE_MEMBER_PASSWORD": {
+      "kind": "no-github-twin",
+      "reason": "The password of the member of the dedicated eu bench org the live key-change spec rotates (private/account/e2e/tests/20-config-storage/20-92-live-key-change.test.ts), read through the live-console profile; no workflow fetches it."
+    },
+    "LIVE_KEYCHANGE_MEMBER_TOTP_SECRET": {
+      "kind": "no-github-twin",
+      "reason": "The two-factor secret of the member of the dedicated eu bench org the live key-change spec rotates (private/account/e2e/tests/20-config-storage/20-92-live-key-change.test.ts), read through the live-console profile; no workflow fetches it."
+    },
+    "LIVE_KEYCHANGE_MEMBER_RECOVERY_CODE": {
+      "kind": "no-github-twin",
+      "reason": "The config store recovery code of the member of the dedicated eu bench org the live key-change spec rotates (private/account/e2e/tests/20-config-storage/20-92-live-key-change.test.ts), read through the live-console profile; no workflow fetches it."
+    },
     "BENCH_STORE_RECOVERY_CODE_EU": {
       "kind": "no-github-twin",
       "reason": "The eu bench config store's recovery code, read by agents through the bench-login-eu profile (secret-supply.json binds it as BENCH_STORE_RECOVERY_CODE); no workflow fetches it."
