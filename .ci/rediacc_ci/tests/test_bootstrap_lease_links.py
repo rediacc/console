@@ -255,6 +255,19 @@ def test_the_main_checkout_install_still_writes_working_links(tmp_path):
     _assert_tools_stand_alone(main, None)
 
 
+def test_a_lease_install_replaces_a_dangling_ruff_link(tmp_path):
+    """Review c5fdbd61.1: a link left dangling by a collected lease is repaired by a lease-run install."""
+    main, lease = _trees(tmp_path)
+    bin_dir = _uv_tools(main) / "bin"
+    bin_dir.mkdir(parents=True)
+    (bin_dir / "ruff").symlink_to(
+        main / ".claude" / "worktrees" / "agent-gone" / ".ci/cache/toolchain/uv-tools/ruff/bin/ruff"
+    )
+    assert not (bin_dir / "ruff").exists()
+    _bootstrap(lease, _env(tmp_path), "install")
+    _assert_tools_stand_alone(main, lease)
+
+
 def _aws_pins(tmp_path: pathlib.Path) -> tuple[str, pathlib.Path]:
     """The pin lines that make the fake zip the one the checksum names, and the zip."""
     archive = tmp_path / "aws.zip"

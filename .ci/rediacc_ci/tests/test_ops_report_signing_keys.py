@@ -103,7 +103,21 @@ def test_the_comments_beside_the_counts_name_the_pair() -> None:
     assert "four PREFIXES" not in lines[head - 1]
     assert "report signing pair" in lines[head - 1]
     units = root.joinpath(".ci/rediacc_ci/tests/test_ops_units.py").read_text(encoding="utf-8")
-    assert (
-        "REPORT_ED25519"
-        in re.split(r"assert len\(payload\) == \d+", units)[0].rstrip().splitlines()[-1]
+    assert "REPORT_ED25519" in _comment_above_the_count_assert(units)
+
+
+def _comment_above_the_count_assert(units: str) -> str:
+    """The last line before the first `assert len(payload) == <n>` at or after the REPORT_ED25519 comment block."""
+    anchor = units.index("REPORT_ED25519")
+    start = units.rfind("\n", 0, anchor) + 1
+    return re.split(r"assert len\(payload\) == \d+", units[start:])[0].rstrip().splitlines()[-1]
+
+
+def test_a_count_assert_above_the_comment_block_is_not_the_one_read() -> None:
+    """Review 21d87864.1: the search starts at the comment block, so an earlier count assert is ignored."""
+    units = (
+        "    assert len(payload) == 99\n"
+        "    # 33 plus the two REPORT_ED25519 signing keys\n"
+        "    assert len(payload) == 58\n"
     )
+    assert "REPORT_ED25519" in _comment_above_the_count_assert(units)
