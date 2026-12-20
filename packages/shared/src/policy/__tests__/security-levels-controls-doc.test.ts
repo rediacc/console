@@ -37,7 +37,10 @@ function settingRows(page: string): Map<string, string[]> {
     const key = /^`([a-zA-Z.]+)`$/.exec(cells[2] ?? '')?.[1];
     if (!key || !keys.has(key)) continue;
     expect(rows.has(key), `${key} is listed twice`).toBe(false);
-    rows.set(key, [...(cells[3] ?? '').matchAll(CONTROL_ID)].map((m) => m[0]));
+    rows.set(
+      key,
+      [...(cells[3] ?? '').matchAll(CONTROL_ID)].map((m) => m[0])
+    );
   }
   return rows;
 }
