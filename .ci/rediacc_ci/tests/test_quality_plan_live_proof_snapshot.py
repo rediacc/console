@@ -1,8 +1,8 @@
 """`check:ci-plan-live-proof` LP5 snapshot rule (agent/plans/PLAN-proof-tree.md D5, box PT8).
 
-A row proves a box when its head is an ancestor of the ticking commit and contains every branch commit carrying a `Plan-Box: <plan>#<sig8>` trailer for that box, or, for a box with no trailer commit of its own (an LP box proves its plan's code, lead ruling on PT8), every commit carrying `Plan-Box: <same plan>#<any sig>`. A surface digest that moved between the row's head and the tick is the advisory `STALE-BY <n>`, never a finding. A plan with no trailer commit keeps the digest rule.
+A row proves a box when its head is an ancestor of the ticking commit and contains every branch commit carrying a `Plan-Box: <plan>#<sig8>` trailer for that box, or, for a box with no trailer commit of its own (an LP box proves its plan's code, lead ruling on PT8), every commit carrying `Plan-Box: <same plan>#<any sig>`. A surface digest that moved between the row's head and the tick is the advisory `STALE-BY <n>`, never a finding. A plan with no trailer commit up to the tick has no snapshot set to judge, and its moved digest is the same `STALE-BY` advisory, worded as a warning (operator ruling ASKED:2026-12-20T06:00Z, worklist #5c0976ef); the handover re-proof still owes it a newer row.
 
-The cases run over a real fixture repository: the trailers are read by the gate's own `trailer_commits` (through `wl_planbox.parse_plan_box`), the drift is counted by `surface_commits`, the digest is `surfaces.inputs` at each tree and ancestry is `git merge-base --is-ancestor`, wired through `judge_row` exactly as `_transition_oracles` wires them. THE CONTROL: the same admitted row judged with no trailer commit (the digest-equality rule alone) is refused, so the admission is the snapshot rule's doing.
+The cases run over a real fixture repository: the trailers are read by the gate's own `trailer_commits` (through `wl_planbox.parse_plan_box`), the drift is counted by `surface_commits`, the digest is `surfaces.inputs` at each tree and ancestry is `git merge-base --is-ancestor`, wired through `judge_row` exactly as `_transition_oracles` wires them. THE CONTROLS: a trailer read that fails keeps the digest-equality rule, so a warning never stands for an unread branch; a plan commit the receipt's head lacks stays red; a box with no receipt stays LP4.
 """
 
 from __future__ import annotations
@@ -103,15 +103,17 @@ def judge(
     level: str = "plan",
     inputs_at: Any = None,
 ) -> tuple[list[str], list[str]]:
-    """(problems, advisories) of one row judged at `tick`, the oracles wired as `_transition_oracles` wires them (`served_commits`). Two controls: `level` "box" reads the box's own trailer commits only (the rule before the lead's plan-level ruling), and "none" finds no trailer commit, so the digest rule alone judges."""
+    """(problems, advisories) of one row judged at `tick`, the oracles wired as `_transition_oracles` wires them (`served_commits`). Three controls: `level` "box" reads the box's own trailer commits only (the rule before the lead's plan-level ruling), "none" finds no trailer commit (a plan with none), and "unread" answers None, a trailer read that failed."""
     trailers = gate.trailer_commits(repo.root, repo.base)
     assert trailers is not None
 
     def ancestor(a: str, b: str) -> bool:
         return bool(a) and gate._git(repo.root, "merge-base", "--is-ancestor", a, b) is not None
 
-    def box_commits(r: dict[str, Any], commit: str) -> list[str]:
+    def box_commits(r: dict[str, Any], commit: str) -> list[str] | None:
         plan, box = str(r["plan"]).rsplit("/", 1)[-1], str(r["box"])
+        if level == "unread":
+            return None
         if level == "none":
             return []
         if level == "box":
@@ -184,13 +186,17 @@ def test_an_unreadable_tick_digest_is_refused_even_under_the_snapshot_rule(
     assert notes == [], "an unchecked digest is a problem, not a STALE-BY advisory"
 
 
-def test_control_the_digest_rule_alone_refuses_the_admitted_row(gate: Any, repo: Repo) -> None:
+def test_control_an_unreadable_trailer_read_keeps_the_digest_rule(gate: Any, repo: Repo) -> None:
+    """THE CONTROL for the no-trailer warning: a trailer read that failed is not "no Plan-Box commit", so the digest-equality rule refuses the same row the snapshot rule admits, with no advisory."""
     _commit(repo.root, {CLI: "a\n"}, "the box's code", SIG)
     head = _commit(repo.root, {"README.md": "snapshot\n"}, "snapshot tip", None)
     _commit(repo.root, {CLI: "b\n"}, "later surface code", None)
     tick = _commit(repo.root, {"README.md": "tick\n"}, "tick", None)
-    problems, notes = judge(gate, repo, repo.row(head), tick, level="none")
-    assert any("inputs digest at the ticking commit" in p for p in problems), problems
+    assert judge(gate, repo, repo.row(head), tick)[0] == [], "the snapshot rule admits the row"
+    problems, notes = judge(gate, repo, repo.row(head), tick, level="unread")
+    assert len(problems) == 1, problems
+    assert "inputs digest at the ticking commit %s differs" % tick[:12] in problems[0], problems
+    assert "trailers cannot be read" in problems[0], problems
     assert notes == []
 
 
@@ -215,16 +221,43 @@ def test_a_box_commit_after_the_tick_is_not_owed_by_that_tick(gate: Any, repo: R
     assert notes == [], "no surface code moved between the head and the tick"
 
 
-def test_a_plan_with_no_trailer_commit_keeps_the_digest_rule(gate: Any, repo: Repo) -> None:
+RULING = "ASKED:2026-12-20T06:00Z"
+
+
+def test_a_plan_with_no_trailer_commit_reads_a_moved_digest_as_a_stale_by_warning(
+    gate: Any, repo: Repo
+) -> None:
+    """Operator ruling ASKED:2026-12-20T06:00Z ("Count as warnings", worklist #5c0976ef): a plan with no `Plan-Box:` commit up to the tick has no snapshot set, so later landings of other plans move its digest; the drift is advisory (ruling R3 of agent/plans/PLAN-proof-tree.md), never LP5."""
     head = _commit(repo.root, {CLI: "a\n"}, "another plan's code", OTHER_SIG, "PLAN-other.md")
     _commit(repo.root, {CLI: "b\n"}, "later surface code", None)
     tick = _commit(repo.root, {"README.md": "tick\n"}, "tick", None)
-    problems, notes = judge(gate, repo, repo.row(head), tick)
-    assert any("inputs digest at the ticking commit" in p for p in problems), problems
-    assert notes == []
+    row = repo.row(head)
+    assert repo.inputs(tick) != row["inputs"], "the fixture must move the digest"
+    problems, notes = judge(gate, repo, row, tick)
+    assert problems == [], problems
+    assert len(notes) == 1, notes
+    assert notes[0].startswith("STALE-BY 1 lp-fixture "), notes
+    assert "PLAN-fx.md#%s" % SIG in notes[0]
+    assert "has no Plan-Box commit up to the tick" in notes[0], notes
+    assert RULING in notes[0], notes
+    assert "handover re-proof owes a newer row" in notes[0], notes
     still = _commit(repo.root, {"README.md": "z\n"}, "docs only", None)
     fresh = repo.row(_git(repo.root, "rev-parse", "HEAD~1"))
-    assert judge(gate, repo, fresh, still) == ([], []), "an unmoved digest still admits"
+    assert judge(gate, repo, fresh, still) == ([], []), "an unmoved digest admits with no note"
+
+
+def test_control_the_same_shape_with_a_plan_commit_missing_from_the_head_stays_red(
+    gate: Any, repo: Repo
+) -> None:
+    """THE CONTROL for the warning above: the later surface commit carries the plan's own trailer, so the plan has a Plan-Box commit the receipt's head lacks, and the row stays LP5."""
+    head = _commit(repo.root, {CLI: "a\n"}, "another plan's code", OTHER_SIG, "PLAN-other.md")
+    late = _commit(repo.root, {CLI: "b\n"}, "this plan's code after the proof", OTHER_SIG)
+    tick = _commit(repo.root, {"README.md": "tick\n"}, "tick", None)
+    problems, notes = judge(gate, repo, repo.row(head), tick)
+    assert len(problems) == 1, problems
+    assert late[:12] in problems[0]
+    assert "PLAN-fx.md#%s" % SIG in problems[0]
+    assert all("has no Plan-Box commit" not in n for n in notes), notes
 
 
 def test_a_head_that_is_not_an_ancestor_of_the_tick_is_refused_under_the_snapshot_rule(
@@ -293,19 +326,21 @@ def test_an_lp_box_is_admitted_by_its_plans_trailer_commits_with_stale_by(
     assert "2 Plan-Box commit(s)" in notes[0]
 
 
-def test_control_box_level_only_judges_no_lp_box_and_the_digest_refuses(
+def test_control_box_level_only_misses_a_plan_commit_the_plan_level_rule_owes(
     gate: Any, repo: Repo
 ) -> None:
+    """Box-level reading finds no commit of the LP box, so the row would pass on the no-trailer warning; the plan-level rule owes the plan's commit the head lacks and refuses it."""
     _commit(repo.root, {CLI: "a\n"}, "plan code, box one", SIG)
     head = _commit(repo.root, {"README.md": "snapshot\n"}, "snapshot tip", None)
-    _commit(repo.root, {CLI: "c\n"}, "later surface code", None)
+    late = _commit(repo.root, {CLI: "c\n"}, "plan code, box one, after the proof", SIG)
     tick = _commit(repo.root, {"README.md": "tick\n"}, "tick", None)
     problems, notes = judge(gate, repo, repo.row(head, LP_SIG), tick, level="box")
-    assert any("inputs digest at the ticking commit" in p for p in problems), problems
-    assert notes == []
+    assert problems == [], problems
+    assert len(notes) == 1, notes
+    assert "has no Plan-Box commit up to the tick" in notes[0], notes
     problems, notes = judge(gate, repo, repo.row(head, LP_SIG), tick)
-    assert problems == [], "the plan-level rule admits the same row"
-    assert len(notes) == 1
+    assert len(problems) == 1, "the plan-level rule owes the plan's later commit: %s" % problems
+    assert late[:12] in problems[0]
 
 
 def test_an_lp_box_row_missing_one_plan_commit_is_refused(gate: Any, repo: Repo) -> None:
@@ -467,6 +502,18 @@ def _boxes(rel: str, done: list[str], open_: list[str]) -> str:
 
 @pytest.fixture
 def branch(gate: Any, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> Branch:
+    return _make_branch(gate, tmp_path, monkeypatch, trailer=True)
+
+
+@pytest.fixture
+def bare_branch(gate: Any, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> Branch:
+    """The same branch with no `Plan-Box:` commit of the plan anywhere: its code commit carries `Plan-Box: none`."""
+    return _make_branch(gate, tmp_path, monkeypatch, trailer=False)
+
+
+def _make_branch(
+    gate: Any, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, *, trailer: bool
+) -> Branch:
     root = tmp_path / "console"
     root.mkdir()
     real = gate.LT.validate_row
@@ -488,7 +535,7 @@ def branch(gate: Any, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -
     }
     base = _commit(root, files, "base", None)
     repo = Repo(root, base)
-    served = _commit(root, {CLI: "a\n"}, "the plan's code", t1)
+    served = _commit(root, {CLI: "a\n"}, "the plan's code", t1 if trailer else None)
     snapshot = _commit(root, {"README.md": "snapshot\n"}, "snapshot tip", None)
     _commit(root, {CLI: "b\n"}, "surface code landed after the snapshot", None)
     tick = _commit(
@@ -611,3 +658,52 @@ def test_handover_judges_only_the_newest_row_of_a_box(gate: Any, branch: Branch)
         branch.row(fresh, rid="lp-fresh-row"),
     )
     assert branch.run(gate, "--handover") == 0
+
+
+# ------------------------------------------------------------------ a plan with no Plan-Box commit (ruling ASKED:2026-12-20T06:00Z)
+
+
+def test_a_bare_plan_box_with_a_moved_digest_passes_the_plain_run_as_stale_by(
+    gate: Any, bare_branch: Branch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The 17-box shape of worklist #5c0976ef: the row's head is an ancestor of the tick, the plan has no Plan-Box commit, and surface code of another plan landed between them. The plain run reads it as one `STALE-BY` warning and exits 0."""
+    bare_branch.ledger(bare_branch.row(bare_branch.snapshot, rid="lp-snap"))
+    assert bare_branch.run(gate) == 0
+    captured = capsys.readouterr()
+    assert "LP5" not in captured.err, captured.err
+    lines = [line for line in captured.out.splitlines() if "STALE-BY 1 lp-snap" in line]
+    assert len(lines) == 1, captured.out
+    assert "has no Plan-Box commit up to the tick" in lines[0]
+    assert "1 of them for a plan with no Plan-Box commit" in captured.out, captured.out
+
+
+def test_handover_owes_a_reproof_for_a_bare_plan_stale_by_box(
+    gate: Any, bare_branch: Branch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The warning does not weaken the handover (D6): the same box owes a row at the handed-over head before the merge."""
+    bare_branch.ledger(bare_branch.row(bare_branch.snapshot, rid="lp-snap"))
+    assert bare_branch.run(gate, "--handover") == 1
+    err = capsys.readouterr().err
+    found = [line for line in err.splitlines() if line.strip().startswith("HANDOVER ")]
+    assert len(found) == 1, err
+    assert "LP-bench (%s)" % bare_branch.lp_sig in found[0]
+    assert "lp-snap" in found[0]
+
+
+def test_handover_of_a_bare_plan_is_cleared_by_a_row_at_the_handed_over_head(
+    gate: Any, bare_branch: Branch
+) -> None:
+    bare_branch.ledger(
+        bare_branch.row(bare_branch.snapshot, rid="lp-snap"),
+        bare_branch.row(bare_branch.tick, rid="lp-batch", box="0badc0de"),
+    )
+    assert bare_branch.run(gate, "--handover") == 0
+
+
+def test_control_a_bare_plan_box_with_no_receipt_stays_lp4(
+    gate: Any, bare_branch: Branch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    bare_branch.ledger()
+    assert bare_branch.run(gate) == 1
+    err = capsys.readouterr().err
+    assert any(line.strip().startswith("LP4 %s" % PLAN) for line in err.splitlines()), err

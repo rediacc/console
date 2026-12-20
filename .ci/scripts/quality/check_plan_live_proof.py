@@ -35,8 +35,9 @@ THE RULES, EACH WITH A PLANTED CONTROL IN `--selftest`:
         rules, secret shapes, head/tree resolve, inputs at the row's tree, the kept
         log), plus its head is not an ancestor of the ticking commit (through the
         rebase successor map), plus the inputs digest at the ticking commit differs
-        from the row's (surface code changed after the proof). An unparseable
-        ledger line is LP5 too.
+        from the row's while the branch's trailers cannot be read (with them read,
+        a moved digest is the advisory below). An unparseable ledger line is LP5
+        too.
         THE SNAPSHOT RULE (agent/plans/PLAN-proof-tree.md D5, ruling R3): when
         the branch holds commits, up to the ticking commit, whose trailer block
         carries `Plan-Box: <plan>#<sig8>` for the box (`wl_planbox.parse_plan_box`
@@ -46,11 +47,16 @@ THE RULES, EACH WITH A PLANTED CONTROL IN `--selftest`:
         is not a finding. An LP box proves its plan's code (lead ruling on
         PT8), so a box with no trailer commit of its own is judged against
         every commit carrying `Plan-Box: <same plan>#<any sig>` up to the tick
-        (`served_commits`); a plan with no trailer commit at all keeps the
-        digest rule. Two commits are never owed: the ticking commit itself (no
-        receipt can contain the commit that ticks its box), and a commit that
-        touches no path of the row's surfaces (`surface_shas`, the selection
-        `STALE-BY` counts with), which cannot make a proof of them stale.
+        (`served_commits`). A plan with no trailer commit up to the tick has no
+        snapshot set: its moved digest is the same `STALE-BY <n>` advisory,
+        worded as a warning, not a finding (operator ruling
+        ASKED:2026-12-20T06:00Z, worklist #5c0976ef, under ruling R3), and the
+        handover re-proof owes it a newer row like any other; a trailer read
+        that fails keeps the digest rule. Two commits are never owed: the
+        ticking commit itself (no receipt can contain the commit that ticks its
+        box), and a commit that touches no path of the row's surfaces
+        (`surface_shas`, the selection `STALE-BY` counts with), which cannot
+        make a proof of them stale.
     LP6 a required plan reached a finished Status or `_done/` on this branch, after
         `baseline_at`, without a valid receipt per declared target, unless its
         `Ruling:` line resolves and names the live-proof waiver. An LP box already
@@ -62,9 +68,10 @@ THE RULES, EACH WITH A PLANTED CONTROL IN `--selftest`:
         --tick` in the same commit. The recorder admits a `_done/` plan only for a
         target `--owed` names, and LP4/LP5 judge the restored tick like any other.
     HANDOVER (`--handover` only, agent/plans/PLAN-proof-tree.md D6): a box this
-        branch closed whose newest valid matching row LP5's snapshot rule admitted
-        as `STALE-BY`, with no VERIFIED, clean, rc 0 row of the same target, check
-        and arguments whose head is the handed-over head (HEAD) or a descendant,
+        branch closed whose newest valid matching row LP5 admitted as `STALE-BY`
+        (the snapshot rule, or the no-Plan-Box warning), with no VERIFIED, clean,
+        rc 0 row of the same target, check and arguments whose head is the
+        handed-over head (HEAD) or a descendant,
         or an ancestor no surface commit of the row separates from HEAD (the
         record commit that carries the re-proof rows). The re-proof row's plan
         and box are not compared: one batch cycle at the PR head re-proves the
@@ -91,7 +98,7 @@ THE RULES, EACH WITH A PLANTED CONTROL IN `--selftest`:
         ruling R2: "The planner should really find no way to test/deploy locally to
         go with github.").
 
-ADVISORY, printed every run, red or green: every `Live-Proof: none` on a required plan, the PENDING (V7) set, every WAIVED VM LADDER still owed a confirmation, and every `STALE-BY` row the snapshot rule admitted (the landing tree's handover re-proof owes it a newer row, D6).
+ADVISORY, printed every run, red or green: every `Live-Proof: none` on a required plan, the PENDING (V7) set, every WAIVED VM LADDER still owed a confirmation, and every `STALE-BY` row LP5 admitted, by the snapshot rule or as the no-Plan-Box warning (the landing tree's handover re-proof owes it a newer row, D6).
 
 WAIVED VM LADDERS (operator ruling 2026-11-10, `live_proof record --vm-waived ASKED:<minute>Z`). A ledger row whose `ladder` carries `waived` was recorded with no VM receipt admitting its head tree. It is CONFIRMED when a VERIFIED `vm:check` receipt that ran every VM phase the row's surfaces need (`live_tier.ladder_phases`) has the row's `ladder.head_tree` as its tree, or a head that descends from the row's head (through the rebase successor map); until then it prints `OWED-VM <row id> <plan> <target>` with the receipt count it searched. ADVISORY, not a finding, for two reasons: the VM receipts live in the gitignored `.ci/cache/vm-check/`, so CI's fresh clone reads zero of them and a finding there could never clear, while the same tree would read green on the one machine that ran vm:check; and the ruling keeps a box ticked on a waived receipt tickable, so the owed confirmation is what stays visible, every run, never folded into green. The summary line counts waived, confirmed and owed rows and the receipts read, so "0 receipt(s) read" says the confirmation was not judgeable here rather than that nothing is owed. LP5 still judges a waived row's shape (`validate_row`: the minute form, `head_tree` equal to the row's tree, no run id beside the waiver, a VM phase to waive).
 
@@ -540,7 +547,7 @@ class Oracles:
     date_of: Callable[[str], str]
     judge_row: Callable[[dict[str, Any], str], list[str]]
     ticked_at_base: Callable[[str, str], bool] = lambda _r, _s: False
-    # Whether `judge_row(row, commit)`, already called, admitted the row under the snapshot rule with a `STALE-BY` advisory (the handover rule's input, D6).
+    # Whether `judge_row(row, commit)`, already called, admitted the row with a `STALE-BY` advisory, under the snapshot rule or as the no-Plan-Box warning (the handover rule's input, D6).
     stale_of: Callable[[dict[str, Any], str], bool] = lambda _r, _c: False
 
 
@@ -618,6 +625,9 @@ def tick_findings(
 
 
 STALE_BY = "STALE-BY"
+# Operator ruling ASKED:2026-12-20T06:00Z ("Count as warnings", worklist #5c0976ef): a plan with no `Plan-Box:` commit up to the tick has no snapshot set, so its moved digest is a `STALE-BY` warning, never LP5 (ruling R3 of agent/plans/PLAN-proof-tree.md: drift is advisory); the handover re-proof still owes it a newer row.
+NO_PLAN_BOX = "has no Plan-Box commit up to the tick"
+NO_PLAN_BOX_RULING = "ASKED:2026-12-20T06:00Z"
 
 
 def judge_row(
@@ -628,14 +638,14 @@ def judge_row(
     successor_of: Callable[[str], str | None],
     ancestor_fn: Callable[[str, str], bool],
     inputs_at: Callable[[str, list[str]], str | None],
-    box_commits: Callable[[dict[str, Any], str], list[str]] = lambda _r, _c: [],
+    box_commits: Callable[[dict[str, Any], str], list[str] | None] = lambda _r, _c: None,
     stale_by: Callable[[str, str, list[str]], int | None] = lambda _o, _n, _s: None,
     advise: Callable[[str], None] = lambda _m: None,
     touches: Callable[[str, list[str]], bool] = lambda _c, _n: True,
 ) -> list[str]:
     """LP5's reasons one matching row is invalid, judged against the commit that ticked its box.
 
-    `box_commits(row, commit)` are the branch commits up to `commit` whose trailer block names the row's box, or its plan when the box has none of its own (`served_commits`). With at least one, the snapshot rule judges: the row's head must contain each of them that `touches(sha, surfaces)` says changes a path of the row's surfaces (a commit that changes none cannot make a proof of them stale; an unknown surface list touches everything), and a moved digest is `advise`d as `STALE-BY <n>` (`stale_by` counting the surface commits between the head and the tick), never a problem. With none, the digest at the tick must equal the row's.
+    `box_commits(row, commit)` are the branch commits up to `commit` whose trailer block names the row's box, or its plan when the box has none of its own (`served_commits`). With at least one, the snapshot rule judges: the row's head must contain each of them that `touches(sha, surfaces)` says changes a path of the row's surfaces (a commit that changes none cannot make a proof of them stale; an unknown surface list touches everything), and a moved digest is `advise`d as `STALE-BY <n>` (`stale_by` counting the surface commits between the head and the tick), never a problem. With none, the plan has no snapshot set, and a moved digest is the same `STALE-BY <n>` advisory worded as a warning (operator ruling ASKED:2026-12-20T06:00Z, `NO_PLAN_BOX`). None (the default, a caller wiring no trailer reader) means the trailers could not be read, which is not "none": the digest at the tick must then equal the row's, so an unread branch never admits a drifted row.
     """
     problems = list(validate(row))
     head = str(row.get("head") or "")
@@ -646,7 +656,8 @@ def judge_row(
         problems.append(
             "head %s is not an ancestor of the ticking commit %s" % (head[:12], commit[:12])
         )
-    served = list(box_commits(row, commit))
+    read = box_commits(row, commit)
+    served = [] if read is None else list(read)
     names = row.get("surfaces")
     known = [str(n) for n in names] if isinstance(names, list) else []
     box = "%s#%s" % (str(row.get("plan") or "").rsplit("/", 1)[-1], row.get("box"))
@@ -668,18 +679,25 @@ def judge_row(
         return problems
     if at_tick == row.get("inputs"):
         return problems
-    if not served:
+    if read is None:
         problems.append(
-            "the inputs digest at the ticking commit %s differs from the row's: surface "
-            "code changed after the proof" % commit[:12]
+            "the inputs digest at the ticking commit %s differs from the row's, and the "
+            "branch's `Plan-Box:` trailers cannot be read, so the drift is unjudged: fix the "
+            "trailer read (git log of the branch) and run the gate again" % commit[:12]
         )
         return problems
     n = stale_by(mapped, commit, names)
     count = "?" if n is None else str(n)
+    why = (
+        "admitted by the snapshot rule, since the head contains the box's %d Plan-Box "
+        "commit(s)" % len(served)
+        if served
+        else "admitted as a warning, since %s %s (operator ruling %s)"
+        % (box.split("#", 1)[0], NO_PLAN_BOX, NO_PLAN_BOX_RULING)
+    )
     advise(
         "%s %s %s %s box %s: the %s inputs digest at the ticking commit %s differs from the "
-        "row's head %s (%s surface commit(s) between them); admitted by the snapshot rule, "
-        "since the head contains the box's %d Plan-Box commit(s), and the handover re-proof "
+        "row's head %s (%s surface commit(s) between them); %s, and the handover re-proof "
         "owes a newer row"
         % (
             STALE_BY,
@@ -691,7 +709,7 @@ def judge_row(
             commit[:12],
             head[:12],
             count,
-            len(served),
+            why,
         )
     )
     return problems
@@ -757,7 +775,7 @@ def handover_findings(
     head: str,
     tally: dict[str, int] | None = None,
 ) -> list[Finding]:
-    """The handover rule (agent/plans/PLAN-proof-tree.md D6), `--handover` only: a box this branch closed whose newest valid matching row the snapshot rule admitted as `STALE-BY` is a finding until a row `reproved(row, target, accept)` exists, so the landing tree re-proves the branch once at its head before the merge. A box with no valid row is LP4's or LP5's, never judged twice."""
+    """The handover rule (agent/plans/PLAN-proof-tree.md D6), `--handover` only: a box this branch closed whose newest valid matching row LP5 admitted as `STALE-BY` (the snapshot rule, or the no-Plan-Box warning) is a finding until a row `reproved(row, target, accept)` exists, so the landing tree re-proves the branch once at its head before the merge. A box with no valid row is LP4's or LP5's, never judged twice."""
     out: list[Finding] = []
     tally = {} if tally is None else tally
     for rel, sig in judged:
@@ -1281,7 +1299,7 @@ class Context:
     advisories: list[str] = dataclasses.field(default_factory=list)
     # The ids of the rows the snapshot rule judged (their box has a Plan-Box commit), so the summary shows the rule ran.
     snapshot_rows: set[str] = dataclasses.field(default_factory=set)
-    # (row id, ticking commit) of every row the snapshot rule admitted as `STALE-BY`: what `Oracles.stale_of` answers.
+    # (row id, ticking commit) of every row admitted as `STALE-BY`, by the snapshot rule or as the no-Plan-Box warning: what `Oracles.stale_of` answers.
     stale: set[tuple[str, str]] = dataclasses.field(default_factory=set)
 
     def advise(self, line: str) -> None:
@@ -1348,14 +1366,17 @@ def _transition_oracles(
     def validate(row: dict[str, Any]) -> list[str]:
         return LT.validate_row(row, checks=checks, root=root, successor_of=successor_of)
 
-    memo: dict[str, dict[tuple[str, str], list[str]]] = {}
+    memo: dict[str, dict[tuple[str, str], list[str]] | None] = {}
 
-    def box_commits(row: dict[str, Any], commit: str) -> list[str]:
-        # An unreadable range reads as no trailer commit, which leaves the stricter digest rule judging, never a vacuous admission.
+    def box_commits(row: dict[str, Any], commit: str) -> list[str] | None:
+        # An unreadable range is None, never "no trailer commit": judge_row keeps the stricter digest rule for it, so a failed read never admits a drifted row as a warning.
         if "t" not in memo:
-            memo["t"] = trailer_commits(root, base) or {}
+            memo["t"] = trailer_commits(root, base)
+        trailers = memo["t"]
+        if trailers is None:
+            return None
         got = served_commits(
-            memo["t"],
+            trailers,
             str(row.get("plan") or "").rsplit("/", 1)[-1],
             str(row.get("box") or ""),
             commit,
@@ -1509,7 +1530,7 @@ def transitions(
     line = (
         "base %s: %d box(es) closed on the branch, %d LP box(es) among them, %d bound after %s; "
         "%d surface plan(s) finished, %d bound; %d row(s) judged by the snapshot rule, "
-        "%d %s advisory(ies)"
+        "%d %s advisory(ies), %d of them for a plan with no Plan-Box commit (ruling %s)"
         % (
             base[:12],
             len(judged),
@@ -1521,6 +1542,8 @@ def transitions(
             len(ctx.snapshot_rows),
             len(ctx.advisories),
             STALE_BY,
+            sum(NO_PLAN_BOX in a for a in ctx.advisories),
+            NO_PLAN_BOX_RULING,
         )
     )
     if handover:
@@ -1555,20 +1578,30 @@ def _handover(
     def validate(row: dict[str, Any]) -> list[str]:
         return LT.validate_row(row, checks=checks, root=root, successor_of=successor_of)
 
+    # Every owed box of one target and check asks each row the same question, and each answer costs git reads (a `git log --name-only` over the row's head..HEAD), so each is read once: unmemoised, the walk read the same range once per owed box per row, and the no-Plan-Box warning made many more boxes owed at once.
+    same: dict[tuple[str, str, tuple[str, ...]], bool] = {}
+    answers: dict[tuple[int, str, str, tuple[str, ...]], bool] = {}
+
     def unchanged(old: str, new: str, names: list[str]) -> bool:
         # An unknown surface or an unreadable range is None, never 0, so it does not clear.
-        return surface_commits(root, old, new, names) == 0
+        key = (old, new, tuple(names))
+        if key not in same:
+            same[key] = surface_commits(root, old, new, names) == 0
+        return same[key]
 
     def reproved(row: dict[str, Any], target: str, accept: Any) -> bool:
-        return reproves(
-            row,
-            target,
-            accept,
-            validate=validate,
-            descends=descends,
-            head=head,
-            unchanged=unchanged,
-        )
+        key = (id(row), target, str(accept.check), tuple(str(a) for a in accept.args))
+        if key not in answers:
+            answers[key] = reproves(
+                row,
+                target,
+                accept,
+                validate=validate,
+                descends=descends,
+                head=head,
+                unchanged=unchanged,
+            )
+        return answers[key]
 
     found = handover_findings(
         judged, ctx.plans, ctx.rows, ctx.view.baseline_at, oracles, reproved, head, tally
@@ -2201,7 +2234,7 @@ class _Suite:
             judge_row(row, _C, **{**base_kw, "ancestor_fn": lambda _a, _b: False}),
         )
         c.truthy(
-            "judge_row: inputs moved after the proof fires",
+            "judge_row: inputs moved after the proof, with no trailer read, fires",
             judge_row(row, _C, **{**base_kw, "inputs_at": lambda _c, _n: "e" * 64}),
         )
         c.truthy(
@@ -2226,7 +2259,7 @@ class _Suite:
         self.argv_at_tree()
 
     def snapshot_rule(self, base_kw: dict[str, Any], row: dict[str, Any]) -> None:
-        """LP5's snapshot rule (PLAN-proof-tree D5): a row whose head contains every Plan-Box commit of its box is admitted past a moved digest with one STALE-BY note; one missing commit refuses; no trailer commit keeps the digest rule."""
+        """LP5's snapshot rule (PLAN-proof-tree D5): a row whose head contains every Plan-Box commit of its box is admitted past a moved digest with one STALE-BY note; one missing commit refuses; a plan with no trailer commit is admitted past a moved digest with one STALE-BY warning (operator ruling ASKED:2026-12-20T06:00Z), while a trailer read that failed keeps the digest rule."""
         c = self.c
         box_c, late = "b" * 40, "9" * 40
         moved = {**base_kw, "inputs_at": lambda _c, _n: "e" * 64}
@@ -2273,7 +2306,7 @@ class _Suite:
             [box_c, late],
         )
         c.check(
-            "served: a plan with no trailer commit gives none (digest rule)",
+            "served: a plan with no trailer commit gives none (the no-Plan-Box warning)",
             served_commits(trailers, "PLAN-c.md", "44444444", _C, reach),
             [],
         )
@@ -2306,7 +2339,17 @@ class _Suite:
         )
         c.check("control: an uncontained surface commit still fires", len(got), 1)
         got, notes = judged(set(), [])
-        c.truthy("control: no trailer commit keeps the digest rule", got)
+        c.check("no trailer commit: a moved digest is no problem", got, [])
+        c.check(
+            "no trailer commit: one STALE-BY 3 warning naming the ruling",
+            [(n.split(" ", 2)[:2], NO_PLAN_BOX in n and NO_PLAN_BOX_RULING in n) for n in notes],
+            [([STALE_BY, "3"], True)],
+        )
+        notes = []
+        got = judge_row(
+            row, _C, **{**moved, "box_commits": lambda _r, _c: None, "advise": notes.append}
+        )
+        c.truthy("control: a trailer read that failed keeps the digest rule", got)
         c.check("control: the digest rule prints no STALE-BY", notes, [])
 
     def argv_at_tree(self) -> None:
