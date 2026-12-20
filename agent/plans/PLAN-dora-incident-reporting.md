@@ -239,10 +239,11 @@ Wire: none -- data, catalog concepts and library code with no caller yet; DR7 ed
   Owns: private/account/web/src/data/enablement-content/core-capabilities.ts, private/account/web/src/data/enablement-content/pricing-explainer.ts, private/account/web/src/data/enablement-content/product-vs-services.ts, private/account/web/src/data/enablement-content/what-rediacc-is.ts, private/account/web/src/data/study-content/ms2-product-vs-services.ts
   Depends on: none.
   Accept: `(cd private/account/web && npx vitest run src/data/enablement-content/__tests__/section.test.ts src/components/__tests__/content-block-keys.test.tsx)` rc 0; `grep -rn "regime add-on" private/account/web/src/data/enablement-content private/account/web/src/data/study-content` lists all six edited places.
-- [ ] DR8 [lead] On-call process note (Decision 2, contract study section 3 item 5): the operator records who receives an incident signal at any hour, how a page reaches a person at night, the backup person when the operator is unreachable, and the step list that gets the first notice out within 4 hours of awareness.
+- [x] DR8 [lead] On-call process note (Decision 2, contract study section 3 item 5): the operator records who receives an incident signal at any hour, how a page reaches a person at night, the backup person when the operator is unreachable, and the step list that gets the first notice out within 4 hours of awareness.
   Owns: private/account/docs/security/provider-incident-on-call.md
   Depends on: operator.
   Accept: `test -s private/account/docs/security/provider-incident-on-call.md && grep -c "4 hours" private/account/docs/security/provider-incident-on-call.md` rc 0 with a count of at least 1; the operator's approval of the note quoted in the tick.
+    (ticked) 2026-12-20T06:34:08Z by d778be9d: operator ruling ASKED:2026-12-15T16:59Z "Approve, but soften the promise" (plan line 62, note Status line); note landed as account commit 44cf06fb (ancestor of the console gitlink, first bumped by commit:e09d707139); accept rerun 2026-12-20: test -s private/account/docs/security/provider-incident-on-call.md && grep -c "4 hours" on it prints 4, rc=0
 ### Phase 2 -- clocks, schema, entitlement and services
 Wire: none -- services stay unreachable until the Phase 3 surfaces call them; DR20's root-only, elevated admin routes are mounted in this phase
 

@@ -348,11 +348,12 @@ Rulings. One Claude session per tree: the landing session babysits and merges, t
 
 ### Measurement
 
-- [ ] M1 [lead] On the next PR after every box above has landed, run it to merge in the babysit phase and record per fix round: wall, carried and ran counts, the critical path, the cpu floor, check:ci-plan-implementation, check:ci-prose-style and check:ci-account-server wall and carry state, freeze refusals, and how many gates carried from a `ci` origin; compare against /tmp/m/ciq10-18.log and put the dev-track decision to the operator with those numbers.
+- [x] M1 [lead] On the next PR after every box above has landed, run it to merge in the babysit phase and record per fix round: wall, carried and ran counts, the critical path, the cpu floor, check:ci-plan-implementation, check:ci-prose-style and check:ci-account-server wall and carry state, freeze refusals, and how many gates carried from a `ci` origin; compare against /tmp/m/ciq10-18.log and put the dev-track decision to the operator with those numbers.
   Owns: none -- measurement.
   Depends on: F3, P1, C1, S1, A3 (or the A0 stop ruling), R4.
   Accept: a table of the rounds is on the plan item, and an operator question about the dev track is filed with it.
     (corrected 2026-12-18, lead d778be9d) Replaced by PLAN-simple-two-tree-loop.md B11: the first PR that runs the whole two-tree loop is measured there, with agent/ledgers/landing-rounds.jsonl rows, so this box closes as superseded and carries no measurement of its own.
+    (ticked) 2026-12-20T06:34:42Z by d778be9d: superseded: the correction line at agent/plans/PLAN-two-track-merge-dev.md:355 (corrected 2026-12-18, lead d778be9d) replaces M1 with PLAN-simple-two-tree-loop.md B11, which measures the first full two-tree PR; no measurement of its own. DEPS-WAIVED: superseded, the measurement moved to B11 so the listed dependencies no longer gate it
 
 ## Risks
 

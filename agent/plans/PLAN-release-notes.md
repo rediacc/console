@@ -117,11 +117,12 @@ D12. Docs. `docs/agent-reference/release-process.md` states that Latest is stabl
   Owns: none -- exercises the installed hook on real commits the lead makes anyway.
   Depends on: RN2.
   Accept: the two refusal lines (stderr) and the two landed shas quoted here.
-- [ ] RN11 [lead] Dry run against real tag ranges: `VERSION=4.0.1 GITHUB_SHA=$(git rev-parse 'v4.0.1^{commit}') GITHUB_REPOSITORY=rediacc/console PYTHONPATH=.ci python3 -m rediacc_ci.release.create_github_release --dry-run` and the same for the next version against the live branch tip.
+- [x] RN11 [lead] Dry run against real tag ranges: `VERSION=4.0.1 GITHUB_SHA=$(git rev-parse 'v4.0.1^{commit}') GITHUB_REPOSITORY=rediacc/console PYTHONPATH=.ci python3 -m rediacc_ci.release.create_github_release --dry-run` and the same for the next version against the live branch tip.
   Owns: none -- read-only dry runs; nothing is written to GitHub.
   Depends on: RN5.
   Accept: the v4.0.1 run prints `--notes-start-tag v3.0.1`, the v4.0.0 orphan line and the stable line naming v3.0.1; the next-version run prints `--notes-start-tag v4.0.1` and a body whose notes match the trailers since RN4 landed; both rc 0, outputs quoted here.
   (corrected 2026-12-18, lead d778be9d) the stable line names the live stable version, which is v4.0.1 today, so the v4.0.1 run prints "Stable: v4.0.1, marked Latest; this is an edge release." instead of a v3.0.1 line; the notes-start-tag, the orphan line and the v4.0.2 run (start tag v4.0.1, rc 0) are as the accept says. Outputs: v4.0.1 dry run rc=0 with `--notes-start-tag v3.0.1`; next-version dry run (VERSION=4.0.2 at 754534eb8d) rc=0 with `--notes-start-tag v4.0.1`.
+    (ticked) 2026-12-20T06:34:38Z by d778be9d: RN5 landed commit:e697c27b6a; reran both dry runs on 2026-12-20: VERSION=4.0.1 at aa829a19dc rc=0 printing --notes-start-tag v3.0.1, the v4.0.0 orphan line and "Stable: v4.0.1, marked Latest; this is an edge release." (the corrected stable line at agent/plans/PLAN-release-notes.md:124); VERSION=4.0.2 at the live tip rc=0 printing --notes-start-tag v4.0.1 and a body listing the Release-Note trailers since v4.0.1
 - [ ] RN12 [lead] First real edge Release with a trailer body: the first edge version cut after RN5 lands carries the grouped body, the stable line and a Full Changelog link starting at the previous version with a Release, and `cli/v<V>/release-notes.json` is served; the v4.0.1 body is unchanged.
   GitHub-only: CD -- a real GitHub Release body and the notes file on the releases origin are written only by an edge release; the local dry run is RN11
   Owns: none -- reads the published Release and the origin.

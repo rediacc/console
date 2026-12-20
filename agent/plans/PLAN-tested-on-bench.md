@@ -258,8 +258,9 @@ Worklist: pending -- filed at promotion
 - [x] V10 [writer] Ledger integrity (review findings 2a2941c4.1 and 2a2941c4.5). CI judges `agent/ledgers/live-proof.jsonl` with no secrets and no network, and LP5 checks only that a row's `id` hashes to its content, so a hand-written row with a recomputed id and `verdict: PASS` would pass the gate. A pre-edit and pre-bash guard refuses any write to that ledger except the append `python3 -m rediacc_ci.ops.live_proof record --write` makes, and the recorder stamps each row with the run's log digest that `verify` re-reads from `.ci/cache/live-proof/` when present. An `LP-<target>` or `LP-none` box tick names the V6 gate's pass on the same tree.
   - Accept: the guard's `test-*.py` rc=0 with a planted hand-appended row refused and a recorder append allowed; `pytest -q .ci/rediacc_ci/tests/test_ops_live_proof.py` rc=0 with a row whose log digest mismatches refused by `verify`.
     (ticked) 2026-10-28T14:59:29Z by d778be9d: V10: ledger guards in commit 37ede82ab; test-block_live_proof_ledger_write.py rc=0 (FAILURES 0), the shell-write guard test rc=0, test_ops_live_proof.py 37 passed including the log-digest mismatch refused by verify
-- [ ] LP-none: this plan carries `Live-Proof: none` because its Owns hit no deployable surface (proof tooling is excluded by item 2). V8 exercises the tooling end to end on both targets.
+- [x] LP-none: this plan carries `Live-Proof: none` because its Owns hit no deployable surface (proof tooling is excluded by item 2). V8 exercises the tooling end to end on both targets.
   - Accept: `npm run check:ci-plan-live-proof` rc=0 on the commit that ticks V8.
+    (ticked) 2026-12-20T06:36:52Z by d778be9d: first-draft twin of the revised LP-none (114951f1), closed with it by the plan rule; V8 is ticked (commit:58e5d26f7) and the V7 pilot receipts verified in commit:04ed6b88cb
 
 ### Tasks of the first draft (superseded by the revision above)
 
@@ -307,7 +308,8 @@ Kept byte for byte because a box is a durable record. Each closes, ticked with i
   - Accept: `npm run check:ci-plan-citations` rc=0, and the gates V9 names rc=0. (corrected 2026-11-04.)
     (ticked) 2026-11-04T16:26:47Z by d778be9d: commit:58e5d26f7 first-draft twin of V9, closed with it: check:ci-plan-citations rc=0 and the gates V9 names rc=0
     (ticked) 2026-11-04T09:36:25Z by d778be9d: fileline:docs/agent-reference/plan-records.md:115 V8 first-draft twin of V9, closed with it by the plan's rule. DEPS-WAIVED: this box's evidence does not depend on the open prerequisite
-- [ ] LP-none: this plan carries `Live-Proof: none` because its Owns hit no deployable surface. V7 is its live exercise.
+- [x] LP-none: this plan carries `Live-Proof: none` because its Owns hit no deployable surface. V7 is its live exercise.
+    (ticked) 2026-12-20T06:36:48Z by d778be9d: revised LP-none: V7, its live exercise, is ticked with both pilot receipts verified in commit:04ed6b88cb; check:ci-plan-live-proof reports no finding on this plan (rc=1 tree-wide from 23 findings in other plans, read 2026-12-20)
 
 ## Operator rulings 2026-11-04
 

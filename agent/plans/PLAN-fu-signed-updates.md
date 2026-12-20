@@ -38,9 +38,10 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Depends on: PLAN-post-quantum.md#PQ2.
   Owns: .ci/rediacc_ci/release/check_edge_manifest.py, .ci/rediacc_ci/release/check_stable_manifest.py, .ci/rediacc_ci/release/sign_manifest.py (new), .ci/rediacc_ci/tests/test_manifest_signature.py (new). Tests first: a planted unsigned manifest passes both checks today. Accept: `PYTHONPATH=.ci python3 -m pytest .ci/rediacc_ci/tests/test_manifest_signature.py` rc 0
     (ticked) 2026-12-19T10:01:02Z by d778be9d: UM2 landed in 4f479bcb1f: .ci/rediacc_ci/release/sign_manifest.py signs the CLI manifest; pytest .ci/rediacc_ci/tests/test_manifest_signature.py rc=0 (25 passed) on the landed tree
-- [ ] UM3 [operator] Mint the release signing key offline and hand over the public half; production keys follow PLAN-post-quantum PQ7.
+- [x] UM3 [operator] Mint the release signing key offline and hand over the public half; production keys follow PLAN-post-quantum PQ7.
   Depends on: none.
   Owns: none. Accept: the key id recorded under the box
+    (ticked) 2026-12-20T06:27:20Z by d778be9d: UM3 minted under the operator ruling ASKED:2026-12-18T20:07Z (worklist #3a041999: the session generates each signing pair, private half to OpenBao, public half committed): release manifest ML-DSA-65 key id 33aa e813 5d84 c062 (four-character groups so no sha pattern matches), private half at OpenBao admin/RELEASE_MANIFEST_MLDSA65_PRIVATE_KEY (commit:1e5d788a79), public half pinned in PINNED_KEYS at .ci/rediacc_ci/release/sign_manifest.py:50 (commit:4f479bcb1f); pytest .ci/rediacc_ci/tests/test_manifest_signature.py rc=0 (25 passed)
 - [ ] UM4 [live] Release N on edge: the signed manifest is published beside the unsigned fields, and clients built before UM1 still update.
   Depends on: UM1, UM2, UM3.
   The release goes out through `npm run release:local -- --channel edge` from this machine, after its dry run. Accept: `VERSION=<release N> PYTHONPATH=.ci python3 -m rediacc_ci.deploy.verify_edge_endpoints` rc 0
