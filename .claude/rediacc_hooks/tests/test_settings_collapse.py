@@ -24,7 +24,7 @@ from typing import Any
 
 import pytest
 
-from rediacc_hooks import guards, lifecycle
+from rediacc_hooks import dispatch, guards, lifecycle
 from rediacc_hooks.guards import _harness
 from rediacc_hooks.tests import guardcorpus
 
@@ -131,6 +131,8 @@ def hook_env():
     env = dict(os.environ)
     env["CLAUDE_PROJECT_DIR"] = str(ROOT)
     env["GIT_INDEX_FILE"] = clean_index()
+    # SAME DEADLINE ON BOTH SIDES. The separate side answers each guard in process through `dispatch.run_one`, which has no per-guard budget, while the collapsed side runs the real dispatcher, which cuts a guard off at GUARD_BUDGET_S (20 s). Under load `block_push_with_unrecorded_reviews` passed 20 s, so the separate side refused (rc 2) and the collapsed side reported HOOK GUARD TIMED OUT (rc 1): a timing difference, not a verdict difference (2026-12-20, pre-bash-01, #546d8312). The budget itself is tested in the dispatch suite; here it is lifted so only verdicts are compared.
+    env[dispatch.BUDGET_ENV] = "600"
     return with_stubs(env)
 
 

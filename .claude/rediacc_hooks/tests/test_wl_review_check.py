@@ -811,6 +811,64 @@ def test_patch_ids_agrees_on_a_root_commit_under_either_show_root_and_reports_a_
     assert R.patch_ids(tmp_path, "no-such-ref..HEAD") is None
 
 
+def test_patch_ids_cache_computes_only_the_commits_it_lacks(tmp_path, monkeypatch):
+    """#546d8312: the push guard recomputed every patch-id of a 6566-commit branch on each run (85 s, past its budget, so it failed open). A second call over the same range runs no `git log -p`, a new commit is computed alone, an empty commit stays absent from the answer, and the values equal the per-commit `patch_id`."""
+    env = {
+        **os.environ,
+        "GIT_AUTHOR_NAME": "t",
+        "GIT_AUTHOR_EMAIL": "t@t",
+        "GIT_COMMITTER_NAME": "t",
+        "GIT_COMMITTER_EMAIL": "t@t",
+    }
+
+    def run(*args):
+        return subprocess.run(
+            ["git", "-C", str(tmp_path), *args], check=True, capture_output=True, text=True, env=env
+        ).stdout.strip()
+
+    run("init", "-q", "-b", "main")
+    (tmp_path / "a.txt").write_text("a\n")
+    run("add", "a.txt")
+    run("commit", "-q", "-m", "base")
+    base = run("rev-parse", "HEAD")
+    for i in range(2):
+        (tmp_path / ("f%d.txt" % i)).write_text("%d\n" % i)
+        run("add", "f%d.txt" % i)
+        run("commit", "-q", "-m", "c%d" % i)
+    run("commit", "-q", "--allow-empty", "-m", "empty")
+    real_git = R.git
+    diffs = []
+
+    def spy(repo, *args, **kwargs):
+        if args[:2] == ("log", "-p"):
+            diffs.append(kwargs.get("stdin"))
+        return real_git(repo, *args, **kwargs)
+
+    monkeypatch.setattr(R, "git", spy)
+    first = R.patch_ids(tmp_path, "%s..HEAD" % base)
+    assert len(diffs) == 1
+    assert len(first) == 2
+    second = R.patch_ids(tmp_path, "%s..HEAD" % base)
+    assert second == first
+    assert len(diffs) == 1, "a warm cache runs no git log -p"
+    (tmp_path / "g.txt").write_text("g\n")
+    run("add", "g.txt")
+    run("commit", "-q", "-m", "new")
+    new = run("rev-parse", "HEAD")
+    third = R.patch_ids(tmp_path, "%s..HEAD" % base)
+    assert len(diffs) == 2
+    assert diffs[1].split() == [new], "only the missing commit is computed"
+    assert len(third) == 3
+    for sha, pid in third.items():
+        assert pid == R.patch_id(tmp_path, sha)
+    # CONTROL: with the cache file gone the whole range is read again.
+    for cached in (tmp_path / ".git").glob("rediacc-patch-ids-*.json"):
+        cached.unlink()
+    assert R.patch_ids(tmp_path, "%s..HEAD" % base) == third
+    assert len(diffs) == 3
+    assert diffs[2] is None
+
+
 def test_patch_ids_prefetches_a_partial_clone_and_skips_a_gitlink(tmp_path, monkeypatch):
     """In a partial clone the batch names both sides of every change and no gitlink, since a gitlink's commit lives in another repository and naming one fails the whole fetch. Outside a partial clone it fetches nothing."""
     env = {
@@ -851,6 +909,9 @@ def test_patch_ids_prefetches_a_partial_clone_and_skips_a_gitlink(tmp_path, monk
     R.patch_ids(tmp_path, "%s..HEAD" % base)
     assert fetched == [], "CONTROL: a full clone fetches nothing"
     run("config", "remote.origin.promisor", "true")
+    # The first call cached both patch-ids, and a cached commit needs no blob, so the cache is dropped to make this call read the diffs again.
+    for cached in (tmp_path / ".git").glob("rediacc-patch-ids-*.json"):
+        cached.unlink()
     R.patch_ids(tmp_path, "%s..HEAD" % base)
     assert fetched == [sorted([old, new])]
     # A pathspec limits the request to that file's versions.

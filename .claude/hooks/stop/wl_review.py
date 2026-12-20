@@ -1205,12 +1205,14 @@ def patch_id(repo, sha):
     return out.split()[0] if rc == 0 and out.split() else ""
 
 
-def prefetch_diff_blobs(repo, rev_range, *paths):
+def prefetch_diff_blobs(repo, rev_range, *paths, shas=None):
     """Fetch the blobs `rev_range`'s diffs read in one request, in a partial clone. CI's pytest job clones with `filter: blob:none`, where `git log -p` fetches them one commit at a time: over 200 s against 16 s for this repo's 1779 commits (measured 2026-11-01). `--raw` names both sides of every change without reading a blob. Mode 160000 is a gitlink, which is a commit of another repository, and naming one fails the whole fetch. `paths` limits the listing to a pathspec, for a walk over one file's versions. Best-effort: on any failure the diffs still fetch lazily."""
     rc, promisor = git(repo, "config", "--get", "remote.origin.promisor")
     if rc != 0 or promisor.strip() != "true":
         return
     pathspec = ("--", *paths) if paths else ()
+    # `shas` names the commits outright (the patch-id cache's misses), read through `--no-walk --stdin` in place of the range.
+    walk = ("--no-walk", "--stdin") if shas else (rev_range,)
     rc, raw = git(
         repo,
         "log",
@@ -1219,8 +1221,9 @@ def prefetch_diff_blobs(repo, rev_range, *paths):
         "--no-abbrev",
         "--no-merges",
         "--format=",
-        rev_range,
+        *walk,
         *pathspec,
+        stdin=("\n".join(shas) + "\n") if shas else None,
     )
     if rc != 0:
         return
@@ -1252,9 +1255,54 @@ def prefetch_diff_blobs(repo, rev_range, *paths):
         )
 
 
-def patch_ids(repo, rev_range):
-    """`{sha: patch-id}` for every non-merge commit of `rev_range`, from one `git log -p` piped to one `git patch-id --stable`: the same value `patch_id` gives each commit, without two subprocesses per commit (1759 commits took 19 s one by one, 5 s here). An empty commit has no diff and no entry, as `patch_id` returns "" for it. No `--root`: `git show` honours `log.showRoot` for a root commit, and so does `git log`, so the two agree under either setting. None when either git call fails, so a caller can fall back to `patch_id` per commit rather than read the whole range as unmapped."""
-    prefetch_diff_blobs(repo, rev_range)
+# THE PATCH-ID CACHE (#546d8312, measured 2026-12-20). A commit's patch-id never changes, yet every push guard run recomputed it for the whole branch: one `git log -p` piped to `git patch-id` over 6566 commits took 85 s of block_push_with_unrecorded_reviews' 90 s, past the dispatcher's budget, so the guard timed out and failed open on every push of the branch. The values now live in one file per repository under its git common dir, keyed by commit sha (with the log.showRoot setting in the name, since it changes a root commit's value), and only the misses are computed.
+PATCH_ID_CACHE = "rediacc-patch-ids-%s.json"
+# Past this many entries the file is cut back to the range just read, so a long-lived clone does not grow it without bound.
+PATCH_ID_CACHE_MAX = 50000
+
+
+def _patch_id_cache_path(repo):
+    common = git_out(repo, "rev-parse", "--git-common-dir")
+    if not common:
+        return None
+    show_root = git_out(repo, "config", "--bool", "--get", "log.showRoot") or "unset"
+    return pathlib.Path(repo, common) / (PATCH_ID_CACHE % show_root)
+
+
+def _patch_id_cache_load(path):
+    if path is None:
+        return {}
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+    return (
+        {k: v for k, v in data.items() if SHA40.match(k) and isinstance(v, str)}
+        if isinstance(data, dict)
+        else {}
+    )
+
+
+def _patch_id_cache_save(path, cache, keep):
+    """Atomic replace; a failed write only costs the next run a recompute."""
+    if path is None:
+        return
+    if len(cache) > PATCH_ID_CACHE_MAX:
+        cache = {k: cache[k] for k in keep if k in cache}
+    try:
+        fd, tmp = tempfile.mkstemp(prefix=path.name + ".", dir=str(path.parent))
+        with os.fdopen(fd, "w") as fh:
+            json.dump(cache, fh, separators=(",", ":"))
+        os.replace(tmp, path)
+    except OSError:
+        with contextlib.suppress(OSError, UnboundLocalError):
+            os.unlink(tmp)
+
+
+def _computed_patch_ids(repo, rev_range, shas):
+    """`{sha: patch-id}` for `shas` (every non-merge commit of `rev_range` when `shas` is None), from one `git log -p` piped to one `git patch-id --stable`; None when either git call fails."""
+    prefetch_diff_blobs(repo, rev_range, shas=shas)
+    walk = ("--no-walk", "--stdin") if shas else (rev_range,)
     rc, log = git(
         repo,
         "log",
@@ -1262,7 +1310,8 @@ def patch_ids(repo, rev_range):
         "--no-merges",
         "--no-color",
         "--format=commit %H",
-        rev_range,
+        *walk,
+        stdin=("\n".join(shas) + "\n") if shas else None,
         timeout=120,
     )
     if rc != 0:
@@ -1274,6 +1323,28 @@ def patch_ids(repo, rev_range):
         return None
     pairs = (line.split() for line in out.splitlines())
     return {row[1]: row[0] for row in pairs if len(row) == 2}
+
+
+def patch_ids(repo, rev_range):
+    """`{sha: patch-id}` for every non-merge commit of `rev_range`: the same value `patch_id` gives each commit, read from the patch-id cache, with only the commits the cache lacks computed in one batch (1759 commits took 19 s one by one, 5 s batched; 6566 cached commits take well under a second). An empty commit has no diff and no entry, as `patch_id` returns "" for it; the cache records it as "" so it is not recomputed. No `--root`: `git show` honours `log.showRoot` for a root commit, and so does `git log`, so the two agree under either setting. None when a git call fails, so a caller can fall back to `patch_id` per commit rather than read the whole range as unmapped."""
+    rc, listed = git(repo, "rev-list", "--no-merges", rev_range, timeout=120)
+    if rc != 0:
+        return None
+    shas = listed.split()
+    if not shas:
+        return {}
+    path = _patch_id_cache_path(repo)
+    cache = _patch_id_cache_load(path)
+    missing = [s for s in shas if s not in cache]
+    if missing:
+        # A cold cache reads the range itself, which is the one call the uncached form made.
+        fresh = _computed_patch_ids(repo, rev_range, None if len(missing) == len(shas) else missing)
+        if fresh is None:
+            return None
+        for sha in missing:
+            cache[sha] = fresh.get(sha, "")
+        _patch_id_cache_save(path, cache, shas)
+    return {s: cache[s] for s in shas if cache.get(s)}
 
 
 def uncovered(root, repo, branch, cfg=None, tip="HEAD"):
