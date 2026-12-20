@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 13.2
 language: tr
-sourceHash: "2f543883188c8ce5"
+sourceHash: "d1e215c6bfe4cba4"
 sourceCommit: "e9636003f5fe29386f92d4d7aa9e2dfd368212ec"
 ---
 
 # Kuruluş Güvenliği
 
-Portaldaki Kuruluş güvenliği sayfası, bir kuruluşun tüm üyeleri için geçerli korumaları belirler. Bu sayfa üyelerin iki faktör durumunu ve kuruluş genelindeki iki faktör zorunluluğunu anlatır.
+Portaldaki Kuruluş güvenliği sayfası, bir kuruluşun tüm üyeleri için geçerli korumaları belirler. Bu sayfa üyelerin iki faktör durumunu, kuruluş genelindeki iki faktör zorunluluğunu, portal oturumları, tokenler, ajan yetkileri ve gözetimsiz pencereler için sınırları, davet alan adlarını ve zorunlu güvenlik e-postalarını anlatır.
 
 ## Üyelerin iki faktör durumu
 
@@ -65,3 +65,43 @@ Askıdaki üye hesap ayarlarında TOTP'yi etkinleştirir veya bir passkey ekler.
 İki faktör isteyen bir kuruluşun sahibi kendi 2FA'sını kapatamaz. Önce zorunluluk kapatılmalıdır.
 
 Zorunluluğu kapatmak son tarihi siler.
+
+## Oturum sınırları
+
+Portal oturum sınırları kartı bir portal oturumunun ne kadar süreceğini sınırlar:
+
+- **Boşta kalma süresi.** Tuşa basılmadan ve imleç oynamadan geçen 15 ile 10.080 dakika. Açık bir sekmenin arka planda yaptığı sorgular etkinlik sayılmaz.
+- **Oturum ömrü.** Girişten sonra, etkinlik olsun ya da olmasın, 1 ile 8.760 saat.
+
+İki sınır da varsayılan olarak kapalıdır ve boş bırakılan alan o sınırı kapatır. Birden fazla kuruluşun üyesi olan kişiye hepsindeki en sıkı sınır uygulanır.
+
+Portal oturumunu en geç 15 dakikada bir yeniler ve her yenilemede iki sınır da denetlenir. Sınırı aşan oturum sona erer, giriş sayfası nedenini (boşta kalma ya da ömür) belirtir ve bir `auth.session.expired` olayı yazılır. CLI girişleri API token olduğu için onlara bunun yerine aşağıdaki token sınırı uygulanır.
+
+## Token, yetki ve gözetimsiz çalışma sınırları
+
+Token, yetki ve gözetimsiz çalışma sınırları kartı her erişimin kuruluşta en fazla ne kadar geçerli olacağını belirler:
+
+| Sınır | Aralık | Varsayılan |
+|---|---|---|
+| API token üst sınırı | 1 ile 365 gün | 365 gün |
+| Her API tokenin süresi dolmalı | açık ya da kapalı | kapalı |
+| Ajan yetkisi üst sınırı | 1 ile 30 gün | 30 gün |
+| Gözetimsiz pencere üst sınırı | 0 ile 24 saat, 0 kapalı demektir | 24 saat |
+
+Sınırı aşan istek, üst sınırı bildiren `ORG_TTL_FLOOR` ile reddedilir: süresi fazla uzun bir API token, süre sonu zorunluyken süresiz bir token, süresi fazla uzun bir ajan yetkisi ya da üst sınırı aşan bir gözetimsiz pencere. Yeni bir ajan yetkisi 7 gün, üst sınır daha kısaysa üst sınır kadar geçerlidir. 0 saatlik üst sınır her gözetimsiz pencereyi reddeder. Bir CLI giriş tokeni en geç API token üst sınırında sona erer.
+
+Bir sınırı düşürmek, verilmiş olanları da kısaltır. Daha uzun her API token ve ajan yetkisi şu andan itibaren yeni üst sınırda sona erer, açık bir gözetimsiz pencere ise başlangıcına yeni üst sınırın eklendiği anda kapanır. Süre sonunu zorunlu yapmak, süresiz her tokene şu andan itibaren üst sınırda bir bitiş verir. Hiçbir şey uzatılmaz.
+
+## Davet alan adları
+
+Davet alan adları kartı kimlerin katılabileceğini sınırlar. Liste tanımlıysa listenin dışındaki bir adrese gönderilen davet reddedilir; böyle bir adresle daveti kabul etmek de reddedilir, ikisinde de `INVITE_DOMAIN_NOT_ALLOWED` ile.
+
+- `example.com` yalnızca example.com adreslerini kabul eder.
+- `*.example.com`, `eu.example.com` gibi alt alan adlarını kabul eder; example.com'un kendisini ya da `example.com.evil.io` gibi bir taklidi kabul etmez.
+- Karşılaştırmada büyük-küçük harf farkı gözetilmez.
+
+Boş liste her alan adını kabul eder ve varsayılan budur. Listenin dışında kalan mevcut üyeler üye olarak kalır, iş ortağı davetleri ise denetlenmez.
+
+## Zorunlu güvenlik e-postaları
+
+Beş güvenlik e-postası her kullanıcı için isteğe bağlıdır: yeni cihazdan giriş, cihaz kodu onaylandı, API token oluşturuldu, başarısız girişler sonrası kilitlenme ve oturum iptal edildi. Bir kuruluş bunlardan herhangi birini zorunlu yapabilir. E-postayı kapatmış bir üye zorunlu e-postayı yine de alır ve Bildirimler sayfası ilgili anahtarı, bunu isteyen kuruluşun adıyla birlikte kilitli gösterir. Böyle bir kuruluşa üye olmayan kullanıcı kendi seçimini korur.

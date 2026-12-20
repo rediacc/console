@@ -24,11 +24,35 @@ proofs:
   - id: reminder-stage
     ref: private/account/src/services/org-security/two-factor-reminders.ts#dueStage
     hash: 39c1e4e2e9c7
+  - id: session-policy
+    ref: private/account/src/services/org-security/session-policy.ts#effectiveSessionPolicy
+    hash: 17d18f5ed6ed
+  - id: session-expiry
+    ref: private/account/src/services/session.service.ts#sessionExpiry
+    hash: 20ee55bb9b23
+  - id: token-floor
+    ref: private/account/src/services/org-security/token-floor.ts#enforceTokenFloor
+    hash: 506682925b4e
+  - id: token-shorten
+    ref: private/account/src/services/org-security/token-floor.ts#shortenOrgTokens
+    hash: 28def5bf3b12
+  - id: grant-shorten
+    ref: private/account/src/services/agent-grant.service.ts#shortenOrgAgentGrants
+    hash: 0fc153cec99c
+  - id: unattended-floor
+    ref: private/account/src/services/unattended/window.service.ts#UnattendedWindowService.applyOrgMaxHours
+    hash: 8c8eb0f71189
+  - id: invite-domains
+    ref: private/account/src/services/org.service.ts#OrgService.assertInviteDomainAllowed
+    hash: eeb2fe01a456
+  - id: mandatory-mails
+    ref: private/account/src/services/communication.service.ts#CommunicationService.mandatoryLocks
+    hash: 2bcd90dba23e
 ---
 
 # Organization Security
 
-The Org security page of the portal sets protections that apply to every member of an organization. This page covers the two-factor status of members and the organization-wide two-factor requirement.
+The Org security page of the portal sets protections that apply to every member of an organization. This page covers the two-factor status of members, the organization-wide two-factor requirement, the limits on portal sessions, tokens, agent grants and unattended windows, the invite domains and the mandatory security mails.
 
 ## Member two-factor status
 <!-- proof: member-two-factor -->
@@ -85,3 +109,47 @@ A suspended member enables TOTP or adds a passkey in account settings. Access re
 An owner of an organization that requires two-factor cannot disable their own. Turn the requirement off first.
 
 Turning the requirement off clears the deadline.
+
+## Session limits
+<!-- proof: session-policy, session-expiry -->
+
+The Portal session limits card bounds how long a portal session lives:
+
+- **Idle timeout.** 15 to 10,080 minutes without a key press or pointer move. Background polling of an open tab does not count as activity.
+- **Session lifetime.** 1 to 8,760 hours after sign-in, active or not.
+
+Both limits are off by default, and an empty field turns one off. A member of several organizations is bound by the strictest limit across all of them.
+
+The portal renews its session at most 15 minutes apart, and each renewal checks both limits. A session past a limit ends, the sign-in page names the reason (idle or lifetime), and an `auth.session.expired` event is written. CLI logins are API tokens, so the token limit below binds them instead.
+
+## Token, grant and unattended limits
+<!-- proof: token-floor, token-shorten, grant-shorten, unattended-floor -->
+
+The Token, grant and unattended limits card sets the longest each credential may last in the organization:
+
+| Limit | Range | Default |
+|---|---|---|
+| API token maximum | 1 to 365 days | 365 days |
+| Every API token must expire | on or off | off |
+| Agent grant maximum | 1 to 30 days | 30 days |
+| Unattended window maximum | 0 to 24 hours, 0 is off | 24 hours |
+
+A request beyond a limit is refused with `ORG_TTL_FLOOR`, which names the maximum: an API token that lasts too long, a token with no expiry while expiry is required, an agent grant that lasts too long, or an unattended window longer than the maximum. A new agent grant lasts 7 days, or the maximum when that is shorter. A maximum of 0 hours refuses every unattended window. A CLI login token ends at the API token maximum at the latest.
+
+Lowering a limit also shortens what was already issued. Each longer API token and agent grant ends at the new maximum from now, and an open unattended window ends at its start plus the new maximum. Requiring expiry gives each token with none an end at the maximum from now. Nothing is ever lengthened.
+
+## Invite domains
+<!-- proof: invite-domains -->
+
+The Invite domains card limits who can join. With a list set, an invitation to an address outside it is refused, and so is accepting an invitation with such an address, both with `INVITE_DOMAIN_NOT_ALLOWED`.
+
+- `example.com` admits addresses at example.com only.
+- `*.example.com` admits subdomains such as `eu.example.com`, but neither example.com itself nor a lookalike such as `example.com.evil.io`.
+- The comparison ignores case.
+
+An empty list admits any domain, which is the default. Existing members outside the list stay members, and partner invitations are not checked.
+
+## Mandatory security mails
+<!-- proof: mandatory-mails -->
+
+Five security mails are optional for each user: new device sign-in, device code approved, API token created, failed sign-in lockout and session revoked. An organization can make any of them mandatory. A member who opted out still receives a mandatory mail, and the Notifications page shows its switch locked with the name of the organization that requires it. A user in no such organization keeps their own choice.

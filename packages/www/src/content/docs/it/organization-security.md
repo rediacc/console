@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 13.2
 language: it
-sourceHash: "2f543883188c8ce5"
+sourceHash: "d1e215c6bfe4cba4"
 sourceCommit: "e9636003f5fe29386f92d4d7aa9e2dfd368212ec"
 ---
 
 # Sicurezza dell'organizzazione
 
-La pagina Sicurezza org del portale imposta protezioni che valgono per tutti i membri di un'organizzazione. Questa pagina tratta lo stato a due fattori dei membri e l'obbligo a due fattori per l'intera organizzazione.
+La pagina Sicurezza org del portale imposta protezioni che valgono per tutti i membri di un'organizzazione. Questa pagina tratta lo stato a due fattori dei membri, l'obbligo a due fattori per l'intera organizzazione, i limiti di sessioni del portale, token, deleghe agli agenti e finestre non presidiate, i domini per gli inviti e le email di sicurezza obbligatorie.
 
 ## Stato a due fattori dei membri
 
@@ -65,3 +65,43 @@ Un membro sospeso attiva TOTP o aggiunge una passkey nelle impostazioni dell'acc
 Il proprietario di un'organizzazione che richiede i due fattori non può disattivare i propri. Prima va disattivato l'obbligo.
 
 Disattivare l'obbligo cancella la scadenza.
+
+## Limiti di sessione
+
+La scheda Limiti della sessione del portale stabilisce quanto dura una sessione del portale:
+
+- **Timeout di inattività.** Da 15 a 10.080 minuti senza premere un tasto né muovere il puntatore. Il polling in background di una scheda aperta non conta come attività.
+- **Durata della sessione.** Da 1 a 8.760 ore dall'accesso, con o senza attività.
+
+Entrambi i limiti sono disattivati per impostazione predefinita, e un campo vuoto ne disattiva uno. Chi fa parte di più organizzazioni è vincolato dal limite più severo tra tutte.
+
+Il portale rinnova la propria sessione al massimo ogni 15 minuti, e ogni rinnovo controlla entrambi i limiti. Una sessione oltre un limite termina, la pagina di accesso ne indica il motivo (inattività o durata) e viene scritto un evento `auth.session.expired`. Gli accessi della CLI sono token API, quindi a loro si applica invece il limite dei token qui sotto.
+
+## Limiti per token, deleghe ed esecuzione non presidiata
+
+La scheda Limiti per token, deleghe ed esecuzione non presidiata fissa la durata massima di ogni credenziale nell'organizzazione:
+
+| Limite | Intervallo | Predefinito |
+|---|---|---|
+| Massimo dei token API | da 1 a 365 giorni | 365 giorni |
+| Ogni token API deve scadere | attivo o disattivo | disattivo |
+| Massimo delle deleghe agli agenti | da 1 a 30 giorni | 30 giorni |
+| Massimo delle finestre non presidiate | da 0 a 24 ore, 0 le disattiva | 24 ore |
+
+Una richiesta oltre un limite viene rifiutata con `ORG_TTL_FLOOR`, che indica il massimo: un token API troppo lungo, un token senza scadenza quando la scadenza è obbligatoria, una delega troppo lunga o una finestra non presidiata oltre il massimo. Una nuova delega a un agente dura 7 giorni, o il massimo se è più breve. Un massimo di 0 ore rifiuta ogni finestra non presidiata. Un token di accesso della CLI termina al più tardi al massimo dei token API.
+
+Abbassare un limite accorcia anche quanto già emesso. Ogni token API e ogni delega più lunghi terminano al nuovo massimo contato da adesso, e una finestra non presidiata aperta termina al suo inizio più il nuovo massimo. Rendere obbligatoria la scadenza dà a ogni token che ne è privo una fine al massimo contato da adesso. Nulla viene mai allungato.
+
+## Domini per gli inviti
+
+La scheda Domini per gli inviti limita chi può entrare. Con un elenco impostato, l'invito a un indirizzo fuori elenco viene rifiutato, e lo stesso vale per l'accettazione di un invito con un indirizzo simile, in entrambi i casi con `INVITE_DOMAIN_NOT_ALLOWED`.
+
+- `example.com` ammette solo indirizzi di example.com.
+- `*.example.com` ammette sottodomini come `eu.example.com`, ma né example.com stesso né un'imitazione come `example.com.evil.io`.
+- Il confronto non distingue maiuscole e minuscole.
+
+Un elenco vuoto ammette qualsiasi dominio, ed è l'impostazione predefinita. I membri già presenti fuori elenco restano membri, e gli inviti dei partner non vengono controllati.
+
+## Email di sicurezza obbligatorie
+
+Cinque email di sicurezza sono facoltative per ogni utente: accesso da un nuovo dispositivo, codice del dispositivo approvato, token API creato, blocco dopo accessi falliti e sessione revocata. Un'organizzazione può rendere obbligatoria ciascuna di esse. Un membro che vi ha rinunciato riceve comunque un'email obbligatoria, e la pagina Notifiche mostra il relativo interruttore bloccato con il nome dell'organizzazione che lo richiede. Chi non appartiene a nessuna organizzazione di questo tipo mantiene la propria scelta.

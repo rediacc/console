@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 13.2
 language: de
-sourceHash: "2f543883188c8ce5"
+sourceHash: "d1e215c6bfe4cba4"
 sourceCommit: "e9636003f5fe29386f92d4d7aa9e2dfd368212ec"
 ---
 
 # Organisationssicherheit
 
-Die Seite Org-Sicherheit im Portal legt Schutzmaßnahmen fest, die für alle Mitglieder einer Organisation gelten. Diese Seite behandelt den Zwei-Faktor-Status der Mitglieder und die organisationsweite Zwei-Faktor-Pflicht.
+Die Seite Org-Sicherheit im Portal legt Schutzmaßnahmen fest, die für alle Mitglieder einer Organisation gelten. Diese Seite behandelt den Zwei-Faktor-Status der Mitglieder, die organisationsweite Zwei-Faktor-Pflicht, die Limits für Portalsitzungen, Token, Agent-Grants und unbeaufsichtigte Zeitfenster, die Einladungs-Domains und die verpflichtenden Sicherheitsmails.
 
 ## Zwei-Faktor-Status der Mitglieder
 
@@ -65,3 +65,43 @@ Ein gesperrtes Mitglied aktiviert in den Kontoeinstellungen TOTP oder fügt eine
 Ein Inhaber einer Organisation mit Zwei-Faktor-Pflicht kann seine eigene 2FA nicht deaktivieren. Zuerst die Pflicht ausschalten.
 
 Beim Ausschalten der Pflicht wird die Deadline gelöscht.
+
+## Sitzungslimits
+
+Die Karte Limits für Portalsitzungen begrenzt, wie lange eine Portalsitzung besteht:
+
+- **Leerlauf-Timeout.** 15 bis 10.080 Minuten ohne Tastendruck oder Mausbewegung. Das Hintergrund-Polling eines offenen Tabs zählt nicht als Aktivität.
+- **Sitzungsdauer.** 1 bis 8.760 Stunden nach der Anmeldung, ob aktiv oder nicht.
+
+Beide Limits sind standardmäßig aus, und ein leeres Feld schaltet eines ab. Wer mehreren Organisationen angehört, unterliegt dem jeweils strengsten Limit aller Organisationen.
+
+Das Portal erneuert seine Sitzung spätestens alle 15 Minuten, und jede Erneuerung prüft beide Limits. Eine Sitzung jenseits eines Limits endet, die Anmeldeseite nennt den Grund (Leerlauf oder Dauer), und ein Ereignis `auth.session.expired` wird geschrieben. CLI-Anmeldungen sind API-Token, für sie gilt daher stattdessen das Token-Limit unten.
+
+## Limits für Token, Grants und unbeaufsichtigten Betrieb
+
+Die Karte Limits für Token, Grants und unbeaufsichtigten Betrieb legt fest, wie lange jede Berechtigung in der Organisation höchstens gilt:
+
+| Limit | Bereich | Standard |
+|---|---|---|
+| Maximum für API-Token | 1 bis 365 Tage | 365 Tage |
+| Jedes API-Token muss ablaufen | an oder aus | aus |
+| Maximum für Agent-Grants | 1 bis 30 Tage | 30 Tage |
+| Maximum für unbeaufsichtigte Zeitfenster | 0 bis 24 Stunden, 0 ist aus | 24 Stunden |
+
+Eine Anfrage jenseits eines Limits wird mit `ORG_TTL_FLOOR` abgelehnt, das das Maximum nennt: ein API-Token mit zu langer Laufzeit, ein Token ohne Ablauf, während Ablauf verlangt ist, ein Agent-Grant mit zu langer Laufzeit oder ein unbeaufsichtigtes Zeitfenster über dem Maximum. Ein neuer Agent-Grant gilt 7 Tage oder bis zum Maximum, wenn dieses kürzer ist. Ein Maximum von 0 Stunden lehnt jedes unbeaufsichtigte Zeitfenster ab. Ein CLI-Anmeldetoken endet spätestens beim Maximum für API-Token.
+
+Ein gesenktes Limit verkürzt auch bereits Ausgegebenes. Jedes längere API-Token und jeder längere Agent-Grant endet beim neuen Maximum ab jetzt, und ein offenes unbeaufsichtigtes Zeitfenster endet bei seinem Beginn plus dem neuen Maximum. Wird Ablauf verlangt, erhält jedes Token ohne Ablauf ein Ende beim Maximum ab jetzt. Verlängert wird nie etwas.
+
+## Einladungs-Domains
+
+Die Karte Einladungs-Domains begrenzt, wer beitreten kann. Ist eine Liste gesetzt, wird eine Einladung an eine Adresse außerhalb der Liste abgelehnt, ebenso die Annahme einer Einladung mit einer solchen Adresse, jeweils mit `INVITE_DOMAIN_NOT_ALLOWED`.
+
+- `example.com` lässt nur Adressen bei example.com zu.
+- `*.example.com` lässt Subdomains wie `eu.example.com` zu, aber weder example.com selbst noch eine Nachahmung wie `example.com.evil.io`.
+- Groß- und Kleinschreibung spielt beim Vergleich keine Rolle.
+
+Eine leere Liste lässt jede Domain zu, das ist der Standard. Bestehende Mitglieder außerhalb der Liste bleiben Mitglieder, und Partner-Einladungen werden nicht geprüft.
+
+## Verpflichtende Sicherheitsmails
+
+Fünf Sicherheitsmails sind für jede Person optional: Anmeldung auf neuem Gerät, Gerätecode bestätigt, API-Token erstellt, Sperre nach fehlgeschlagenen Anmeldungen und Sitzung widerrufen. Eine Organisation kann jede davon verpflichtend machen. Ein Mitglied, das sich abgemeldet hat, erhält eine verpflichtende Mail trotzdem, und die Seite Benachrichtigungen zeigt den Schalter gesperrt, mit dem Namen der Organisation, die ihn verlangt. Wer keiner solchen Organisation angehört, behält die eigene Wahl.

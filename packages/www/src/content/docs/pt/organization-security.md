@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 13.2
 language: pt
-sourceHash: "2f543883188c8ce5"
+sourceHash: "d1e215c6bfe4cba4"
 sourceCommit: "e9636003f5fe29386f92d4d7aa9e2dfd368212ec"
 ---
 
 # Segurança da organização
 
-A página Segurança da org do portal define proteções que valem para todos os membros de uma organização. Esta página trata do estado de dois fatores dos membros e da exigência de dois fatores em toda a organização.
+A página Segurança da org do portal define proteções que valem para todos os membros de uma organização. Esta página trata do estado de dois fatores dos membros, da exigência de dois fatores em toda a organização, dos limites das sessões do portal, dos tokens, das concessões a agentes e das janelas autónomas, dos domínios de convite e dos e-mails de segurança obrigatórios.
 
 ## Estado de dois fatores dos membros
 
@@ -65,3 +65,43 @@ Um membro suspenso ativa o TOTP ou adiciona uma passkey nas definições da cont
 O proprietário de uma organização que exige dois fatores não pode desativar os seus. Primeiro é preciso desativar a exigência.
 
 Desativar a exigência apaga o prazo.
+
+## Limites de sessão
+
+O cartão Limites da sessão do portal define quanto tempo dura uma sessão do portal:
+
+- **Tempo de inatividade.** De 15 a 10.080 minutos sem tecla premida nem movimento do ponteiro. A consulta em segundo plano de um separador aberto não conta como atividade.
+- **Duração da sessão.** De 1 a 8.760 horas após o início de sessão, com ou sem atividade.
+
+Os dois limites estão desligados por omissão, e um campo vazio desliga um deles. Quem pertence a várias organizações fica sujeito ao limite mais rigoroso de todas.
+
+O portal renova a sua sessão no máximo a cada 15 minutos, e cada renovação verifica os dois limites. Uma sessão que ultrapassa um limite termina, a página de início de sessão indica o motivo (inatividade ou duração) e é registado um evento `auth.session.expired`. Os inícios de sessão da CLI são tokens de API, por isso aplica-se a eles o limite de tokens abaixo.
+
+## Limites de tokens, concessões e execução autónoma
+
+O cartão Limites de tokens, concessões e execução autónoma define quanto tempo cada credencial pode durar, no máximo, na organização:
+
+| Limite | Intervalo | Predefinição |
+|---|---|---|
+| Máximo dos tokens de API | 1 a 365 dias | 365 dias |
+| Todo o token de API tem de expirar | ligado ou desligado | desligado |
+| Máximo das concessões a agentes | 1 a 30 dias | 30 dias |
+| Máximo das janelas autónomas | 0 a 24 horas, 0 desliga | 24 horas |
+
+Um pedido acima de um limite é recusado com `ORG_TTL_FLOOR`, que indica o máximo: um token de API demasiado longo, um token sem expiração quando a expiração é obrigatória, uma concessão a um agente demasiado longa ou uma janela autónoma acima do máximo. Uma nova concessão a um agente dura 7 dias, ou o máximo, se for menor. Um máximo de 0 horas recusa todas as janelas autónomas. Um token de início de sessão da CLI termina, no máximo, no limite dos tokens de API.
+
+Baixar um limite também encurta o que já foi emitido. Cada token de API e cada concessão mais longos terminam no novo máximo a contar de agora, e uma janela autónoma aberta termina no seu início mais o novo máximo. Exigir expiração dá a cada token sem ela um fim no máximo a contar de agora. Nada é prolongado.
+
+## Domínios de convite
+
+O cartão Domínios de convite limita quem pode entrar. Com uma lista definida, um convite para um endereço fora dela é recusado, tal como aceitar um convite com esse endereço, em ambos os casos com `INVITE_DOMAIN_NOT_ALLOWED`.
+
+- `example.com` admite apenas endereços de example.com.
+- `*.example.com` admite subdomínios como `eu.example.com`, mas nem example.com nem uma imitação como `example.com.evil.io`.
+- A comparação ignora maiúsculas e minúsculas.
+
+Uma lista vazia admite qualquer domínio, que é a predefinição. Os membros existentes fora da lista continuam membros, e os convites de parceiros não são verificados.
+
+## E-mails de segurança obrigatórios
+
+Cinco e-mails de segurança são opcionais para cada utilizador: início de sessão num novo dispositivo, código de dispositivo aprovado, token de API criado, bloqueio após falhas de início de sessão e sessão revogada. Uma organização pode tornar qualquer um deles obrigatório. Um membro que os desativou recebe na mesma um e-mail obrigatório, e a página Notificações mostra o interruptor bloqueado com o nome da organização que o exige. Quem não pertence a nenhuma organização assim mantém a sua escolha.

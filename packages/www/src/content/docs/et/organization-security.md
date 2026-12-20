@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 13.2
 language: et
-sourceHash: "2f543883188c8ce5"
+sourceHash: "d1e215c6bfe4cba4"
 sourceCommit: "e9636003f5fe29386f92d4d7aa9e2dfd368212ec"
 ---
 
 # Organisatsiooni turvalisus
 
-Portaali leht Org turvalisus määrab kaitsed, mis kehtivad kõigile organisatsiooni liikmetele. See leht käsitleb liikmete kaheastmelise autentimise olekut ja kogu organisatsiooni kaheastmelise autentimise nõuet.
+Portaali leht Org turvalisus määrab kaitsed, mis kehtivad kõigile organisatsiooni liikmetele. See leht käsitleb liikmete kaheastmelise autentimise olekut, kogu organisatsiooni kaheastmelise autentimise nõuet, portaali seansside, tokenite, agentide volituste ja järelevalveta akende piiranguid, kutsutavaid domeene ning kohustuslikke turvakirju.
 
 ## Liikmete kaheastmelise autentimise olek
 
@@ -65,3 +65,43 @@ Peatatud liige lülitab konto seadetes sisse TOTP või lisab passkey. Ligipääs
 Kaheastmelist autentimist nõudva organisatsiooni omanik ei saa oma 2FA-d välja lülitada. Kõigepealt tuleb nõue välja lülitada.
 
 Nõude väljalülitamine kustutab tähtaja.
+
+## Seansi piirangud
+
+Kaart Portaali seansi piirangud määrab, kui kaua portaali seanss kestab:
+
+- **Jõudeoleku ajalõpp.** 15 kuni 10 080 minutit ilma klahvivajutuse ja kursori liikumiseta. Avatud vahelehe taustapäringud tegevuseks ei loe.
+- **Seansi eluiga.** 1 kuni 8760 tundi pärast sisselogimist, olgu tegevust või mitte.
+
+Mõlemad piirangud on vaikimisi väljas ja tühi väli lülitab piirangu välja. Mitme organisatsiooni liikmele kehtib neist kõige rangem piirang.
+
+Portaal uuendab oma seanssi vähemalt iga 15 minuti järel ja iga uuendus kontrollib mõlemat piirangut. Piirangu ületanud seanss lõpeb, sisselogimisleht nimetab põhjuse (jõudeolek või eluiga) ja kirjutatakse sündmus `auth.session.expired`. CLI sisselogimised on API tokenid, seega kehtib neile hoopis allpool toodud tokenite piirang.
+
+## Tokenite, volituste ja järelevalveta töö piirangud
+
+Kaart Tokenite, volituste ja järelevalveta töö piirangud määrab, kui kaua iga juurdepääs organisatsioonis kõige kauem kehtib:
+
+| Piirang | Vahemik | Vaikimisi |
+|---|---|---|
+| API tokeni maksimum | 1 kuni 365 päeva | 365 päeva |
+| Iga API token peab aeguma | sees või väljas | väljas |
+| Agendi volituse maksimum | 1 kuni 30 päeva | 30 päeva |
+| Järelevalveta akna maksimum | 0 kuni 24 tundi, 0 lülitab välja | 24 tundi |
+
+Piirangut ületav päring lükatakse tagasi koodiga `ORG_TTL_FLOOR`, mis nimetab maksimumi: liiga pika elueaga API token, aegumata token ajal, mil aegumine on nõutud, liiga pika elueaga agendi volitus või maksimumist pikem järelevalveta aken. Uus agendi volitus kehtib 7 päeva või maksimumini, kui see on lühem. Maksimum 0 tundi lükkab tagasi iga järelevalveta akna. CLI sisselogimistoken lõpeb hiljemalt API tokeni maksimumi juures.
+
+Piirangu langetamine lühendab ka juba väljastatut. Iga pikem API token ja agendi volitus lõpeb uue maksimumi möödudes alates praegusest hetkest ning avatud järelevalveta aken lõpeb oma algushetk pluss uus maksimum. Aegumise nõudmine annab igale aegumata tokenile lõpu maksimumi möödudes alates praegusest. Midagi ei pikendata kunagi.
+
+## Kutsutavad domeenid
+
+Kaart Kutsutavad domeenid piirab, kes saab liituda. Kui loend on määratud, lükatakse tagasi kutse loendist väljaspool olevale aadressile ja ka sellise aadressiga kutse vastuvõtmine, mõlemal juhul koodiga `INVITE_DOMAIN_NOT_ALLOWED`.
+
+- `example.com` lubab ainult example.com aadresse.
+- `*.example.com` lubab alamdomeene, näiteks `eu.example.com`, kuid mitte example.com ennast ega jäljendust, näiteks `example.com.evil.io`.
+- Võrdlus ei arvesta suur- ja väiketähti.
+
+Tühi loend lubab mis tahes domeeni ja see on vaikimisi. Loendist väljapoole jäävad senised liikmed jäävad liikmeteks ning partnerikutseid ei kontrollita.
+
+## Kohustuslikud turvakirjad
+
+Viis turvakirja on iga kasutaja jaoks valikulised: sisselogimine uuest seadmest, seadme kood kinnitatud, API token loodud, lukustus ebaõnnestunud sisselogimiste järel ja seanss tühistatud. Organisatsioon võib neist mis tahes kohustuslikuks teha. Liige, kes on kirjast loobunud, saab kohustusliku kirja ikkagi ning leht Teavitused näitab selle lülitit lukustatuna koos seda nõudva organisatsiooni nimega. Kasutaja, kes ühtegi sellisesse organisatsiooni ei kuulu, säilitab oma valiku.
