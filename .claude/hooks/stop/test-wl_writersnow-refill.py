@@ -1391,6 +1391,8 @@ def red(open_delta, repairs=(), inputs=None, briefs=None):
 
 
 def steered(tmp, red_facts, items=(), **kw):
+    # The pipeline verdict reads the real queue, marker and disk; a case that does not test it gets a fixed `build` (PLAN-lease-backlog.md LB3).
+    kw.setdefault("verdict", lambda: {"verdict": "build"})
     return W.capacity(
         plant(tmp, text=STEER_SURVEY),
         ME,
@@ -1525,6 +1527,8 @@ def red_area_cases(tmp):
         agents=set,
         bound=set,
         ready=list,
+        # This case tests the red-area steering's real readers; the planted open area would also make the real pipeline verdict `repair` (PLAN-lease-backlog.md LB3), which `verdict_cases` covers.
+        verdict=lambda: {"verdict": "build"},
     )
     check(
         "the land's own marker and brief readers steer the cluster and name the repair",
@@ -1687,6 +1691,38 @@ def backpressure_cases(tmp):
     )
 
 
+def verdict_cases(tmp):
+    """Pipeline verdict steering (PLAN-lease-backlog.md LB3): under repair or drain no code cluster is offered."""
+    for v in ("drain", "repair"):
+        facts = steered(
+            tmp, red({}), setaside=lambda: 0, verdict=lambda v=v: {"verdict": v, "reasons": ["why"]}
+        )
+        check("a %s verdict offers no code cluster" % v, free_ids(facts), [])
+        check(
+            "each cluster held back by the %s verdict is named" % v,
+            [(row["id"], row["verdict"]) for row in facts.get("verdict_steered") or ()],
+            [("CL-P", v), ("CL-Q", v), ("CL-G", v)],
+        )
+    # Control: build and unknown offer every cluster and name nothing.
+    for v in ("build", "unknown"):
+        facts = steered(tmp, red({}), setaside=lambda: 0, verdict=lambda v=v: {"verdict": v})
+        check(
+            "a %s verdict offers every cluster" % v,
+            (free_ids(facts), facts.get("verdict_steered"), facts["pipeline"]["verdict"]),
+            (["CL-P", "CL-Q", "CL-G"], None, v),
+        )
+
+    def blind():
+        raise RuntimeError("pipeline unreadable")
+
+    facts = steered(tmp, red({}), setaside=lambda: 0, verdict=blind)
+    check(
+        "a verdict read that raises steers nothing and is named",
+        (free_ids(facts), "verdict: RuntimeError" in (facts.get("steer_error") or "")),
+        (["CL-P", "CL-Q", "CL-G"], True),
+    )
+
+
 def main():
     parse_cases()
     for group in (
@@ -1694,6 +1730,7 @@ def main():
         overlap_cases,
         plan_cases,
         backpressure_cases,
+        verdict_cases,
         settled_ready_cases,
         staffing_source_cases,
         staffing_cases,

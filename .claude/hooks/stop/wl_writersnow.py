@@ -1833,6 +1833,7 @@ def capacity(
     plans_live=None,
     load=None,
     setaside=None,
+    verdict=None,
 ) -> dict:
     """The refill facts of this session's newest round.
 
@@ -1991,6 +1992,7 @@ def capacity(
         overlap=overlap,
         plans_live=plans_live,
         setaside=setaside,
+        verdict=verdict,
     )
     # A cluster that cannot start carries a `runner-hold:<cluster-id>` item; while the hold stands the cluster is no free work, and a released or expired hold puts it back.
     facts["held_clusters"] = held_cluster_ids(status)
@@ -2418,8 +2420,9 @@ def steer_free(
     overlap=None,
     plans_live=None,
     setaside=None,
+    verdict=None,
 ):
-    """`free` after the four steerings, in order, each recording what it took in `facts` (`red_steered`, `overlap_steered`, `plan_steered`, `backpressure_steered`, `steer_error`): `capacity`'s and any other reader's one path, so a staffing order built outside `capacity` cannot offer what the hook would not. `red`, `overlap` and `plans_live` are `capacity`'s injected readers (None: the real ones of `root`)."""
+    """`free` after the five steerings, in order, each recording what it took in `facts` (`red_steered`, `overlap_steered`, `plan_steered`, `backpressure_steered`, `steer_error`): `capacity`'s and any other reader's one path, so a staffing order built outside `capacity` cannot offer what the hook would not. `red`, `overlap` and `plans_live` are `capacity`'s injected readers (None: the real ones of `root`)."""
     # THE RED-AREA STEERING: a cluster whose files or plan touch an area the land holds open red is no free work, and the area's repair joins the free work in its place until an item or a queued entry carries it.
     free = steer_red(facts, free, red or (lambda: red_areas(root)), items, classes)
     # THE FILE-OVERLAP STEERING: a cluster whose files an unlanded lease already changed would conflict at that lease's landing, so it waits for the landing and the other clusters are offered.
@@ -2428,7 +2431,40 @@ def steer_free(
     live = plans_live or (lambda: live_plan_map(root, session, items))
     free = steer_plans(facts, free, lambda clusters: plan_conflicts(root, clusters, classes, live))
     # THE SET-ASIDE BACK-PRESSURE: while the session holds SETASIDE_BACKPRESSURE set-aside leases a step can move, no new code cluster is offered; the Stop hook's set-aside order names those leases.
-    return steer_backpressure(facts, free, setaside or (lambda: setaside_count(root, session)))
+    free = steer_backpressure(facts, free, setaside or (lambda: setaside_count(root, session)))
+    # THE PIPELINE VERDICT (PLAN-lease-backlog.md LB3): under `repair` or `drain` no new code cluster is offered either, whatever this session's own set-aside count says.
+    return steer_verdict(facts, free, verdict or (lambda: pipeline_verdict(root)))
+
+
+# THE PIPELINE VERDICT STEERING (PLAN-lease-backlog.md LB3, operator in chat 2026-12-20). The set-aside back-pressure above counts only this session's movable leases; on 2026-12-20 the disk filled with 163 lease trees while checks stood red on the tip. `rediacc_ci.dev.land_backlog` reads the whole pipeline (open areas on the tip, the queue, free disk) and answers repair, drain, build or unknown; under repair or drain the refill offers only `REPAIR-` clusters. An unknown verdict steers nothing, as an unreadable set-aside count does.
+VERDICT_HOLDS = ("repair", "drain")
+
+
+def pipeline_verdict(root) -> dict:
+    """`land_backlog.assess(root)`: {"verdict", "reasons", ...}, through the scoped `.ci` loader."""
+    import wl_landqueue
+
+    return wl_landqueue._syspath_ci("rediacc_ci.dev.land_backlog").assess(pathlib.Path(root))
+
+
+def steer_verdict(facts, free, read) -> list[dict]:
+    """`free` without its code clusters while `read()` answers a verdict in VERDICT_HOLDS, each listed in `facts["verdict_steered"]` as {"id", "verdict"}; a `REPAIR-` cluster is kept. `facts["pipeline"]` records the verdict and its reasons. A read that raises keeps `free` whole and is named in `facts["steer_error"]`."""
+    try:
+        got = read()
+    except Exception as exc:
+        err = "verdict: %s: %s" % (type(exc).__name__, str(exc)[:160])
+        facts["steer_error"] = "; ".join(filter(None, (facts.get("steer_error"), err)))
+        return free
+    v = str((got or {}).get("verdict") or "unknown")
+    facts["pipeline"] = {"verdict": v, "reasons": list((got or {}).get("reasons") or ())}
+    if v not in VERDICT_HOLDS:
+        return free
+    facts["verdict_steered"] = [
+        {"id": cl["id"], "verdict": v}
+        for cl in free
+        if not str(cl["id"]).startswith(REPAIR_CLUSTER_PREFIX)
+    ]
+    return [cl for cl in free if str(cl["id"]).startswith(REPAIR_CLUSTER_PREFIX)]
 
 
 # THE SET-ASIDE BACK-PRESSURE (PLAN-land-queue-speed.md LS6, operator ruling ASKED:2026-12-19T06:07Z). Writers produced leases faster than the queue landed them: on 2026-12-19 about 50 leases held unlanded commits and 93 had been set aside, 45 of them three or more times, while each round staffed new code clusters. At this many set-aside leases a step can move, the refill offers only `REPAIR-` clusters and the set-aside order (`wl_landqueue.check_setaside`) is the work.
