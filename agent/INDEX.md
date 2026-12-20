@@ -551,7 +551,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-durable-reports-and-push-inbox.md` | compacted | 52 | 0 | 0 | 3692 |
 | `agent/plans/PLAN-elite-to-onprem-rename.md` | proposed | 95 | 17 | 2 | 29508 |
 | `agent/plans/PLAN-email-sender-separation.md` | approved | 277 | 2 | 16 | 51724 |
-| `agent/plans/PLAN-email-templates.md` | approved | 66 | 3 | 8 | 9950 |
+| `agent/plans/PLAN-email-templates.md` | approved | 67 | 2 | 9 | 10086 |
 | `agent/plans/PLAN-enterprise-isolation.md` | executing | 222 | 6 | 28 | 42582 |
 | `agent/plans/PLAN-enterprise-tenants.md` | approved | 501 | 8 | 39 | 71093 |
 | `agent/plans/PLAN-executor-account-routes.md` | executing | 112 | 2 | 6 | 33307 |

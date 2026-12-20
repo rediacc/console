@@ -58,8 +58,9 @@ D7. The gate gains the new block and layout files in TEMPLATE_FILES, a control f
 - [x] ET8 [writer] partner*.ts, digest.ts, newsletter.ts, contact.ts, lead-magnet.ts on the blocks, with `List-Unsubscribe` per D5 on newsletter and digests. Accept: snapshot tests rc 0, the i18n email gate rc 0.
   Depends on: ET1, ET4.
     (ticked) 2026-12-06T05:26:29Z by d778be9d: landed a93a80a81d51 (lease 633); accept: email snapshot + unsubscribe vitest rc 0 (165 passed), check:ci-i18n-account-email-templates rc 0, run 2026-12-06 on tip 472d9eda8e
-- [ ] ET9 [writer] Gate per D7 in scripts/gates/check-account-email-templates.ts with its control. Accept: `npm run check:ci-i18n-account-email-templates` rc 0, and the planted raw `<html` in a template fails it.
+- [x] ET9 [writer] Gate per D7 in scripts/gates/check-account-email-templates.ts with its control. Accept: `npm run check:ci-i18n-account-email-templates` rc 0, and the planted raw `<html` in a template fails it.
   Depends on: ET5, ET6, ET7, ET8.
+    (ticked) 2026-12-20T23:04:18Z by d778be9d: box judge tick: landed commit:087ba952ce01; 4/4 clause(s) met; accept: 1 command(s) rc 0
 - [ ] ET-L1 [live] LP-bench: a new-device sign-in on eu-bench delivers the new alert; the received HTML matches the ET3 snapshot structure. Accept: the bench capture store holds the mail with the notice, the table and the footer links.
   Depends on: ET3.
 - [ ] LP-bench [live] Fresh bench receipt through worklist.py --live-proof, after this plan's bench-deployable boxes land.

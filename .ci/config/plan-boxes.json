@@ -2299,11 +2299,10 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 8,
+      "open": 2,
+      "done": 9,
       "open_sigs": [
         "11388dba",
-        "bb8dd8ae",
         "f7e71441"
       ],
       "done_sigs": [
@@ -2314,6 +2313,7 @@
         "2b59df27",
         "30a3a108",
         "9738b035",
+        "bb8dd8ae",
         "e26e0717"
       ]
     },
