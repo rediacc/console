@@ -533,3 +533,19 @@ def test_the_prerequisite_message_names_a_command_per_distro_family() -> None:
         "zypper --non-interactive install bpftool",
     ):
         assert command in g.BPFTOOL_PREREQUISITE
+
+
+def test_cgroup_readout_verdict_routes_unreadable_to_prerequisite_and_readable_to_rules() -> None:
+    for raw in ("", "== dev\nNOPID: gone\n== base\nCGV=1\n"):
+        ok, why = g.cgroup_readout_verdict(raw, 255, dev="dev", base="base")
+        assert not ok
+        assert why.startswith("PREREQUISITE MISSING")
+        assert "rc=255" in why
+    readable = "== dev\n" + V1_BASE + "RULE:c 60:0 rwm\n== base\n" + V1_BASE
+    ok, why = g.cgroup_readout_verdict(readable, 0, dev="dev", base="base")
+    assert ok
+    assert "c 60:0 rwm" in why
+    same = "== dev\n" + V1_BASE + "== base\n" + V1_BASE
+    ok, why = g.cgroup_readout_verdict(same, 0, dev="dev", base="base")
+    assert not ok
+    assert not why.startswith("PREREQUISITE")

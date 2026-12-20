@@ -248,6 +248,15 @@ def cgroup_readout_problem(raw: str, sections: dict[str, str], names: tuple[str,
     )
 
 
+def cgroup_readout_verdict(raw: str, rc: Any, *, dev: str, base: str) -> tuple[bool, str]:
+    """(ok, evidence) of G1.4's rule half from the raw `cgroup_script` output: an unreadable readout is a PREREQUISITE failure, a readable one goes to `cgroup_rules_verdict`."""
+    sections = split_cgroup_sections(raw)
+    problem = cgroup_readout_problem(raw, sections, (dev, base))
+    if problem:
+        return False, "%s (rc=%s)" % (problem, rc)
+    return cgroup_rules_verdict(sections.get(dev, ""), sections.get(base, ""))
+
+
 BPFTOOL_PREREQUISITE = (
     "PREREQUISITE MISSING, not a device-cgroup verdict: v2 rule read needs bpftool on the worker and provisioning does not install it; "
     "the drill's own install (apt linux-tools-common + linux-tools-$(uname -r), else bpftool) failed on this worker; "
@@ -560,15 +569,9 @@ class _LiveG1:
         read = self.root(
             cgroup_script(new_docker_socket(self.nid["a"]), (self.ctr_dev, self.ctr_base))
         )
-        sections = split_cgroup_sections(read.out)
-        names = (self.ctr_dev, self.ctr_base)
-        problem = cgroup_readout_problem(read.out, sections, names)
-        if problem:
-            rules_ok, rules_why = False, "%s (rc=%s)" % (problem, read.rc)
-        else:
-            rules_ok, rules_why = cgroup_rules_verdict(
-                sections.get(self.ctr_dev, ""), sections.get(self.ctr_base, "")
-            )
+        rules_ok, rules_why = cgroup_readout_verdict(
+            read.out, read.rc, dev=self.ctr_dev, base=self.ctr_base
+        )
         log_path = self.ctx.keep_log(STEP_ID, "cgroup", ["cgroup_script"], read)
         self.ctx.check(
             STEP_ID,
