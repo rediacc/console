@@ -24,6 +24,7 @@ Each level has a distinct owner: this invocation > this shell/CI job > the persi
 | `REDIACC_REGION` | Region label (`eu`, `us`, `asia`) the container executor (`rdc serve --mode container`) puts on its telemetry as `rediacc.region`; set by the proxy Worker in the container env. Unset reports no region. | `services/telemetry/container-telemetry.ts` |
 | `REDIACC_EXECUTOR_TARGET` | The deployed target (`eu`, `bench-eu`, ...) a container executor signs its session offers for; set by the proxy Worker from its `REGION` and `ENVIRONMENT`. Unset is `dev`. | `services/serve/identity.ts` |
 | `REDIACC_EXECUTOR_IDENTITY_KEY` | The base64 PKCS8 Ed25519 identity key a container executor signs session offers with, pinned for its target; set by the proxy Worker from its `EXECUTOR_IDENTITY_KEY` secret. A deployed target without it refuses session opens (`EXECUTOR_IDENTITY_MISSING`). | `services/serve/identity.ts` |
+| `REDIACC_AI_LOCAL_ORIGINS` | The exact origins (scheme, host and port, separated by commas or spaces, such as `http://ai-chat:8080`) at which an on-prem executor daemon (`rdc serve --mode daemon`) admits a `local` AI provider profile. Unset admits none; an entry that is not a bare origin stops the daemon at start. The container executor ignores it and refuses every `local` profile. | `services/ai/provider.ts` |
 | `XDG_CONFIG_HOME` / `XDG_STATE_HOME` / `XDG_CACHE_HOME` | Standard base-dir overrides. | `packages/shared/src/paths/dirs.ts` |
 
 ## Who: credentials (headless / CI)

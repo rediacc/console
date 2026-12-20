@@ -123,15 +123,15 @@ export const NO_LOCAL_ENDPOINT: LocalEndpointPolicy = {
 
 /**
  * The local endpoint rules of an executor placement: a daemon admits the origins its admin listed in
- * {@link LOCAL_ORIGINS_ENV}, a container admits none whatever its environment says. An entry that is
- * not a bare http or https origin is refused here, before the executor serves, never skipped.
+ * {@link LOCAL_ORIGINS_ENV} (`listed`), a container admits none whatever its environment says. An
+ * entry that is not a bare http or https origin is refused here, before the executor serves.
  */
 export function localEndpointPolicyOf(
   mode: 'daemon' | 'container',
-  env: Readonly<Record<string, string | undefined>> = process.env
+  listed: string | undefined = process.env.REDIACC_AI_LOCAL_ORIGINS
 ): LocalEndpointPolicy {
   if (mode !== 'daemon') return NO_LOCAL_ENDPOINT;
-  const { origins, invalid } = parseLocalOrigins(env[LOCAL_ORIGINS_ENV]);
+  const { origins, invalid } = parseLocalOrigins(listed);
   if (invalid.length > 0) {
     throw new Error(
       `${LOCAL_ORIGINS_ENV} lists entries that are not a bare http or https origin (scheme, host and port): ${invalid.join(', ')}`

@@ -613,21 +613,30 @@ describe('the local preset (Design E of agent/plans/PLAN-sma-onprem-ai.md)', () 
   });
 
   it('reads the daemon admin list from the environment, and admits nothing in a container', () => {
-    const env = { [LOCAL_ORIGINS_ENV]: 'http://ai-chat:8080, http://10.0.0.5:8080' };
-    expect(localEndpointPolicyOf('daemon', env)).toEqual({
+    const listed = 'http://ai-chat:8080, http://10.0.0.5:8080';
+    expect(localEndpointPolicyOf('daemon', listed)).toEqual({
       placement: 'daemon',
       allowedOrigins: ['http://ai-chat:8080', 'http://10.0.0.5:8080'],
     });
-    expect(localEndpointPolicyOf('container', env)).toEqual({
+    expect(localEndpointPolicyOf('container', listed)).toEqual({
       placement: 'container',
       allowedOrigins: [],
     });
-    expect(localEndpointPolicyOf('daemon', {})).toEqual({
+    expect(localEndpointPolicyOf('daemon', undefined)).toEqual({
       placement: 'daemon',
       allowedOrigins: [],
     });
-    expect(() =>
-      localEndpointPolicyOf('daemon', { [LOCAL_ORIGINS_ENV]: 'http://ai-chat:8080/v1' })
-    ).toThrow(/REDIACC_AI_LOCAL_ORIGINS.*http:\/\/ai-chat:8080\/v1/);
+    expect(() => localEndpointPolicyOf('daemon', 'http://ai-chat:8080/v1')).toThrow(
+      /REDIACC_AI_LOCAL_ORIGINS.*http:\/\/ai-chat:8080\/v1/
+    );
+    // With no list passed, the daemon reads the process environment's.
+    const saved = process.env[LOCAL_ORIGINS_ENV];
+    process.env[LOCAL_ORIGINS_ENV] = 'http://ai-chat:8080';
+    try {
+      expect(localEndpointPolicyOf('daemon').allowedOrigins).toEqual(['http://ai-chat:8080']);
+    } finally {
+      if (saved === undefined) delete process.env[LOCAL_ORIGINS_ENV];
+      else process.env[LOCAL_ORIGINS_ENV] = saved;
+    }
   });
 });
