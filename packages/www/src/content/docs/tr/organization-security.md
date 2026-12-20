@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 13.2
 language: tr
-sourceHash: "d1e215c6bfe4cba4"
-sourceCommit: "e9636003f5fe29386f92d4d7aa9e2dfd368212ec"
+sourceHash: "8e44a8afd29d56c4"
+sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
 # Kuruluş Güvenliği
 
-Portaldaki Kuruluş güvenliği sayfası, bir kuruluşun tüm üyeleri için geçerli korumaları belirler. Bu sayfa üyelerin iki faktör durumunu, kuruluş genelindeki iki faktör zorunluluğunu, portal oturumları, tokenler, ajan yetkileri ve gözetimsiz pencereler için sınırları, davet alan adlarını ve zorunlu güvenlik e-postalarını anlatır.
+Portaldaki Kuruluş güvenliği sayfası, bir kuruluşun tüm üyeleri için geçerli korumaları belirler. Bu sayfa üyelerin iki faktör durumunu, kuruluş genelindeki iki faktör zorunluluğunu, portal oturumları, tokenler, ajan yetkileri ve gözetimsiz pencereler için sınırları, davet alan adlarını, zorunlu güvenlik e-postalarını, üç güvenlik düzeyini, kontrol listesini, bekletilen değişiklikleri ve uyumluluk dışa aktarımını anlatır.
 
 ## Üyelerin iki faktör durumu
 
@@ -36,7 +36,7 @@ Bir sahip veya yönetici, Kuruluş güvenliği sayfasında İki faktörlü kimli
 
 Etkinleştirme, son tarihi etkinleştirme anı artı ek süre olarak belirler ve sayfa bu tarihi değişiklik onaylanmadan önce gösterir. Ayarı hiç değiştirmemiş bir kuruluşta zorunluluk kapalıdır.
 
-Her değişiklik, eski ve yeni değeri içeren bir `org.security.setting_changed` olayı yazar.
+Her değişiklik, eski ve yeni değeri içeren bir `org.security.setting_changed` olayı yazar. Zorunluluğu açmak ya da süreyi kısaltmak hemen uygulanır; kapatmak ya da süreyi uzatmak kuruluşun korumasını gevşetir, bu yüzden değişiklik onay için bekletilir (bkz. [Bekletilen değişiklikler](#held-changes)).
 
 ## Ek süre ve askıya alma
 
@@ -105,3 +105,79 @@ Boş liste her alan adını kabul eder ve varsayılan budur. Listenin dışında
 ## Zorunlu güvenlik e-postaları
 
 Beş güvenlik e-postası her kullanıcı için isteğe bağlıdır: yeni cihazdan giriş, cihaz kodu onaylandı, API token oluşturuldu, başarısız girişler sonrası kilitlenme ve oturum iptal edildi. Bir kuruluş bunlardan herhangi birini zorunlu yapabilir. E-postayı kapatmış bir üye zorunlu e-postayı yine de alır ve Bildirimler sayfası ilgili anahtarı, bunu isteyen kuruluşun adıyla birlikte kilitli gösterir. Böyle bir kuruluşa üye olmayan kullanıcı kendi seçimini korur.
+
+## Güvenlik düzeyleri
+
+Güvenlik düzeyi kartı üç hazır ayar sunar. Standart, bir kuruluşun hiçbir şeyi değiştirmeden önceki durumudur; Güçlendirilmiş ve Sıkı, aşağıdaki ayarlar için her biri daha sıkı bir alt sınır koyar. Değerler uyumluluk dışa aktarımının yazdığı biçimde gösterilir: `off` sınır yok, `none` boş liste, `≤ 60` ise dakika cinsinden bir üst sınır demektir.
+
+| Ayar | Dışa aktarım anahtarı | Standart | Sıkılaştırılmış | Katı |
+|---|---|---|---|---|
+| İki faktörlü doğrulamayı zorunlu kıl | `identity.twoFactorRequired` | `off` | `on` | `on` |
+| İki faktörlü doğrulama süre tanıma (gün) | `identity.twoFactorGraceDays` | `30` | `14` | `7` |
+| Oturum boşta kalma zaman aşımı (dakika) | `session.idleMinutes` | `off` | `720` | `60` |
+| Oturum süresi (saat) | `session.absoluteHours` | `off` | `168` | `24` |
+| API belirteci azami süresi (gün) | `token.apiMaxDays` | `365` | `90` | `30` |
+| API belirteçlerinin süresi dolmalı | `token.apiExpiryRequired` | `off` | `on` | `on` |
+| Aracı yetkisi azami süresi (gün) | `token.agentGrantMaxDays` | `30` | `7` | `1` |
+| Gözetimsiz pencere azami süresi (saat) | `console.unattendedMaxHours` | `24` | `12` | `8` |
+| Zorunlu güvenlik e-postaları | `notice.mandatorySecurityMails` | `none` | `newDeviceLogin, failedLoginLockout` | `newDeviceLogin, failedLoginLockout, deviceCodeApproved, apiTokenCreated, sessionRevoked` |
+| Depo boşta kilitleme azami süresi (dakika) | `config.maxIdleLockMinutes` | `240` | `60` | `15` |
+| Onay penceresi azami süresi (dakika) | `config.approvalWindowMaxMinutes` | `15` | `5` | `0` |
+| Tehlikeli izin | `config.dangerousAllow` | `≤ 480` | `≤ 60` | `off` |
+| Anahtar değişiminden sonra yeniden davet et | `config.reinviteAfterKeyChange` | `off` | `off` | `on` |
+| Ek doğrulama alt sınırı | `config.stepupMinimum` | `password` | `totp` | `passkey` |
+| Yapay zeka modları kapalı | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
+| SSH geçişi ufku (gün) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+
+Güçlendirilmiş ve Sıkı ayrıca bazı güvenlik e-postalarını zorunlu yapar. Yapılandırma deposunun ayarları yalnızca deposu olan bir kuruluşa uygulanır. Bir hazır ayar, passkey zorunluluğu ya da güvenlik iletişim kişisi gibi kontrol listesindeki korumalara hiçbir zaman dokunmaz.
+
+## Özel ve karşılanan düzey
+
+Kart geçerli etiketi ve kuruluşun karşıladığı düzeyi gösterir. Karşılanan düzey, geçerli değerlerin tüm alt sınırlarına uyduğu en yüksek düzeydir. Etiket, uygulanan düzeyin her alt sınırı korunduğu sürece o düzeydir. Bir ayar, uygulanan düzeyin alt sınırından daha gevşek bir değere getirilirse etiket Özel olur; bir ayarı bir düzeyin ötesinde sıkılaştırmak ise etiketi korur. Özel altında her ayar tek tek değiştirilebilir.
+
+Hiç düzey uygulamamış bir kuruluşa, karşıladığı düzey bir kez işlenir; kuruluşun ayarladığı hiçbir şey değişmez.
+
+## Önizleme ve uygulama
+
+Bir düzey seçmek, hiçbir şey değişmeden önce bir önizleme gösterir: değişecek her ayar eski ve yeni değeriyle, bir de etkisi:
+
+- iki faktörü olmayan üyeler ve tanınacak süre;
+- bir sonraki yenilemede sona erecek oturumlar ve bunların üyeleri;
+- kısaltılacak API tokenleri ve ajan yetkileri, kapanacak gözetimsiz pencereler;
+- kapattığı e-postalar zorunlu hâle gelecek üyeler;
+- kısaltılacak, üyelerin seçtiği boşta kilitlenme süreleri.
+
+Onay, önizlemedeki planı aynen uygular ve yükseltilmiş oturum gerektirir. Önizlemeden sonra bir değer değiştiyse uygulama `LEVEL_PREVIEW_STALE` ile reddedilir ve yeni bir önizleme gerekir. Planın sıkılaştırdığı her ayar hemen uygulanır; gevşettikleri ise tek bir bekletilen değişiklik olarak birlikte bekler. Ek doğrulama alt sınırı ve yapay zekâ modları listesi, sunucunun yazamadığı mühürlü yapılandırma politikasının parçasıdır; bu yüzden uygulama onları beklemede bırakır ve kilidi açık bir yapılandırma deposundan kaydedilene kadar etiket Özel olur.
+
+## Güvenlik kontrol listesi
+
+Güvenlik kontrol listesi kartı, hiçbir hazır ayarın koymadığı korumaları listeler; her birinin bir durumu ve açık kaldığı sürece bir düzeltme bağlantısı vardır:
+
+- yapılandırma deposunun kilidini açmak için zorunlu passkey;
+- ayrı bir onay anahtarı;
+- ekip yalıtımı ve renet ile zorlama;
+- bir güvenlik iletişim kişisi;
+- sahip kurtarma: ikinci bir sahip ya da yönetici veya sahibin kurtarma kiti yuvası;
+- sahibin ve kimlik doğrulama uygulaması kullanan her yöneticinin kaydettiği yedek kodlar;
+- her sahip ve yönetici için iki faktör;
+- tanımlanmış davet alan adları.
+
+Bir satır tamamlandı, yapılacak, kullanılamıyor (çoklu oturum açma, SCIM, doğrulanmış alan adları, IP izin listesi ya da denetim dışa aktarımı gibi henüz sunulmayan bir koruma) veya uygulanamaz (yapılandırma deposu olmayan bir kuruluştaki depo satırı) olabilir. Puan, satırlar ve her düzey ayarı üzerinden karşılanan ağırlığın uygulanabilir ağırlığa oranıdır, 100 üzerinden; bir düzey ayarı Güçlendirilmiş alt sınırında ya da daha sıkıysa karşılanmış sayılır.
+
+## Bekletilen değişiklikler
+
+Bir düzey ayarını gevşeten değişiklik, hangi sayfadan gelirse gelsin hemen uygulanmaz: kuruluş ayarları, yapılandırma deposunun oturum, onay ve SSH geçişi ayarları, Dangerously allow, yeniden davet anahtarı, politika kaydı ya da bir düzey uygulaması. Yanıt, değerler değişmeden HTTP 202 olur ve Bekleyen güvenlik değişiklikleri kartı değişikliği listeler.
+
+- Öneren kişi dışında ikinci bir sahip ya da yönetici, iki faktör ve yükseltilmiş oturumla onaylar; değişiklik hemen uygulanır.
+- İkinci bir sahibi ya da yöneticisi olmayan kuruluş, bir sahip ya da yönetici daha önce iptal etmezse değişikliği 24 saat sonra uygular.
+- Bekletilen bir değişikliğin süresi 7 gün sonra dolar ve hiçbir şey uygulanmaz.
+
+Sıkılaştırma hemen uygulanır. Passkey zorunluluğunun, ayrı onay anahtarının ve davet alan adlarının düzeyi yoktur, bu yüzden her iki yönde de hemen uygulanır. Herhangi bir değişikliği önermek, önerenin kendi iki faktörünü gerektirir.
+
+## Sapma uyarıları
+
+Bir gevşetme uygulandığında ya da etiket Özel olduğunda, bir `org.security.posture_drift` olayı eski ve yeni etiketi, ayarları, işlemi yapanı ve onaylayanı kaydeder. Her sahip bir bildirim alır; her sahip ve güvenlik iletişim kişisi de bir e-posta alır. Uyarı zorunludur: hiçbir bildirim tercihi onu kapatmaz.
+
+## Uyumluluk dışa aktarımı
+
+Uyumluluk dışa aktarımı kartı sahipler ve yöneticiler için bir JSON ya da CSV dosyası indirir: her ayar için geçerli değeri, her düzeydeki değeri, etiket ve karşılanan düzey, SOC 2 ve ISO 27001 kontrolleri ile işlemi yapan ve onaylayanla birlikte son değişikliği içeren bir satır; ardından kontrol listesi satırları ve puan. Her indirme bir `org.security.exported` olayı yazar. [SOC 2](/tr/docs/legal-soc2) ve [ISO 27001](/tr/docs/legal-iso27001) sayfaları her dışa aktarım anahtarını kontrolleriyle eşler.

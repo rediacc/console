@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 13.2
 language: fr
-sourceHash: "d1e215c6bfe4cba4"
-sourceCommit: "e9636003f5fe29386f92d4d7aa9e2dfd368212ec"
+sourceHash: "8e44a8afd29d56c4"
+sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
 # Sécurité de l'organisation
 
-La page Sécurité de l'org du portail définit des protections qui s'appliquent à tous les membres d'une organisation. Cette page couvre l'état à deux facteurs des membres, l'obligation à deux facteurs pour toute l'organisation, les limites des sessions du portail, des jetons, des délégations d'agents et des fenêtres sans surveillance, les domaines d'invitation et les e-mails de sécurité obligatoires.
+La page Sécurité de l'org du portail définit des protections qui s'appliquent à tous les membres d'une organisation. Cette page couvre l'état à deux facteurs des membres, l'obligation à deux facteurs pour toute l'organisation, les limites des sessions du portail, des jetons, des délégations d'agents et des fenêtres sans surveillance, les domaines d'invitation, les e-mails de sécurité obligatoires, les trois niveaux de sécurité, la liste de contrôle, les modifications retenues et l'export de conformité.
 
 ## État à deux facteurs des membres
 
@@ -36,7 +36,7 @@ Un propriétaire ou un admin active Exiger l'authentification à deux facteurs s
 
 L'activation fixe l'échéance au moment de l'activation plus le délai de grâce, et la page affiche cette date avant la confirmation. Une organisation qui n'a jamais touché au réglage a l'obligation désactivée.
 
-Chaque changement écrit un événement `org.security.setting_changed` avec l'ancienne et la nouvelle valeur.
+Chaque changement écrit un événement `org.security.setting_changed` avec l'ancienne et la nouvelle valeur. Activer l'obligation ou raccourcir le délai s'applique immédiatement ; la désactiver ou allonger le délai assouplit l'organisation, si bien que la modification est retenue pour approbation (voir [Modifications retenues](#held-changes)).
 
 ## Délai de grâce et suspension
 
@@ -105,3 +105,79 @@ Une liste vide admet tous les domaines, ce qui est le réglage par défaut. Les 
 ## E-mails de sécurité obligatoires
 
 Cinq e-mails de sécurité sont facultatifs pour chaque utilisateur : connexion depuis un nouvel appareil, code d'appareil approuvé, jeton d'API créé, verrouillage après des échecs de connexion et session révoquée. Une organisation peut rendre chacun d'eux obligatoire. Un membre qui s'en est désabonné reçoit quand même un e-mail obligatoire, et la page Notifications affiche son interrupteur verrouillé avec le nom de l'organisation qui l'exige. Un utilisateur qui n'appartient à aucune organisation de ce type garde son propre choix.
+
+## Niveaux de sécurité
+
+La carte Niveau de sécurité propose trois préréglages. Standard correspond à ce qu'une organisation a avant tout changement ; Renforcé et Strict fixent chacun un seuil plus strict pour les paramètres ci-dessous. Les valeurs sont écrites comme dans l'export de conformité : `off` signifie aucune limite, `none` une liste vide, et `≤ 60` un plafond en minutes.
+
+| Paramètre | Clé d'export | Standard | Renforcé | Rigoureux |
+|---|---|---|---|---|
+| Exiger l'authentification à deux facteurs | `identity.twoFactorRequired` | `off` | `on` | `on` |
+| Délai de grâce à deux facteurs (jours) | `identity.twoFactorGraceDays` | `30` | `14` | `7` |
+| Délai d'inactivité de la session (minutes) | `session.idleMinutes` | `off` | `720` | `60` |
+| Durée de la session (heures) | `session.absoluteHours` | `off` | `168` | `24` |
+| Durée maximale des jetons d'API (jours) | `token.apiMaxDays` | `365` | `90` | `30` |
+| Les jetons d'API doivent expirer | `token.apiExpiryRequired` | `off` | `on` | `on` |
+| Durée maximale des autorisations d'agent (jours) | `token.agentGrantMaxDays` | `30` | `7` | `1` |
+| Durée maximale de la fenêtre sans surveillance (heures) | `console.unattendedMaxHours` | `24` | `12` | `8` |
+| E-mails de sécurité obligatoires | `notice.mandatorySecurityMails` | `none` | `newDeviceLogin, failedLoginLockout` | `newDeviceLogin, failedLoginLockout, deviceCodeApproved, apiTokenCreated, sessionRevoked` |
+| Verrouillage par inactivité du stockage, maximum (minutes) | `config.maxIdleLockMinutes` | `240` | `60` | `15` |
+| Fenêtre d'approbation, maximum (minutes) | `config.approvalWindowMaxMinutes` | `15` | `5` | `0` |
+| Autorisation dangereuse | `config.dangerousAllow` | `≤ 480` | `≤ 60` | `off` |
+| Réinviter après un changement de clé | `config.reinviteAfterKeyChange` | `off` | `off` | `on` |
+| Minimum de réauthentification | `config.stepupMinimum` | `password` | `totp` | `passkey` |
+| Modes IA désactivés | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
+| Validité du pass SSH (jours) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+
+Renforcé et Strict rendent aussi certains e-mails de sécurité obligatoires. Les paramètres du stockage de configuration ne s'appliquent qu'à une organisation qui en possède un. Un préréglage ne touche jamais aux protections de la liste de contrôle, comme l'obligation de passkey ou le contact de sécurité.
+
+## Personnalisé et niveau atteint
+
+La carte affiche le libellé actuel et le niveau que l'organisation atteint. Le niveau atteint est le plus élevé dont les valeurs actuelles respectent tous les seuils. Le libellé est le niveau appliqué tant que chacun de ses seuils est respecté. Un paramètre passé à une valeur plus souple que le seuil du niveau appliqué fait passer le libellé à Personnalisé, et durcir un paramètre au-delà d'un niveau conserve le libellé. En mode Personnalisé, chaque paramètre se modifie séparément.
+
+Une organisation qui n'a jamais appliqué de niveau reçoit une seule fois le niveau qu'elle atteint ; rien de ce qu'elle a réglé ne change.
+
+## Aperçu et application
+
+Choisir un niveau affiche un aperçu avant tout changement : chaque paramètre qui bouge, avec son ancienne et sa nouvelle valeur, et l'impact :
+
+- les membres sans authentification à deux facteurs et le délai qu'ils reçoivent ;
+- les sessions qui prennent fin à leur prochain renouvellement, et leurs membres ;
+- les jetons d'API et les délégations d'agents raccourcis, et les fenêtres sans surveillance qui se ferment ;
+- les membres dont les e-mails désactivés deviennent obligatoires ;
+- les choix de verrouillage par inactivité des membres qui sont plafonnés.
+
+La confirmation applique exactement le plan de l'aperçu et demande une session élevée. Si une valeur a changé depuis l'aperçu, l'application est refusée avec `LEVEL_PREVIEW_STALE` et un nouvel aperçu est nécessaire. Chaque paramètre que le plan durcit s'applique immédiatement ; ceux qu'il assouplit attendent ensemble sous forme d'une seule modification retenue. Le minimum de vérification renforcée et la liste des modes d'IA font partie de la politique scellée du stockage de configuration, que le serveur ne peut pas écrire : l'application les laisse en attente, et le libellé reste Personnalisé jusqu'à leur enregistrement depuis un stockage de configuration déverrouillé.
+
+## Liste de contrôle de sécurité
+
+La carte Liste de contrôle de sécurité énumère les protections qu'aucun préréglage ne règle, chacune avec un état et, tant qu'elle reste ouverte, un lien pour la corriger :
+
+- une passkey exigée pour déverrouiller le stockage de configuration ;
+- une clé d'approbation distincte ;
+- l'isolation des équipes et l'application par renet ;
+- un contact de sécurité ;
+- la récupération du propriétaire : un deuxième propriétaire ou admin, ou un emplacement de kit de récupération détenu par le propriétaire ;
+- des codes de secours enregistrés par le propriétaire et par chaque admin qui utilise une application d'authentification ;
+- l'authentification à deux facteurs pour chaque propriétaire et admin ;
+- des domaines d'invitation définis.
+
+Une ligne est faite, à faire, non disponible (une protection pas encore proposée, comme l'authentification unique, SCIM, les domaines vérifiés, une liste d'adresses IP autorisées ou un export d'audit) ou non applicable (une ligne du stockage de configuration dans une organisation qui n'en a pas). Le score est le poids atteint rapporté au poids applicable, sur 100, sur les lignes et chaque paramètre de niveau ; un paramètre de niveau compte comme atteint au seuil de Renforcé ou plus strict.
+
+## Modifications retenues
+
+Une modification qui assouplit un paramètre de niveau ne s'applique pas immédiatement, quelle que soit la page d'où elle vient : les paramètres de l'organisation, les réglages de session, d'approbation et de pass SSH du stockage de configuration, Dangerously allow, l'interrupteur de réinvitation, l'enregistrement de politique ou l'application d'un niveau. La réponse est HTTP 202 avec les valeurs inchangées, et la carte Modifications de sécurité en attente affiche la modification.
+
+- Un deuxième propriétaire ou admin, autre que l'auteur de la proposition, l'approuve avec l'authentification à deux facteurs et une session élevée, et elle s'applique immédiatement.
+- Une organisation sans deuxième propriétaire ni admin l'applique après 24 heures, sauf si un propriétaire ou un admin l'annule avant.
+- Une modification retenue expire au bout de 7 jours et n'applique rien.
+
+Un durcissement s'applique immédiatement. L'obligation de passkey, la clé d'approbation distincte et les domaines d'invitation n'ont pas de niveaux : ils s'appliquent donc immédiatement dans les deux sens. Proposer une modification demande l'authentification à deux facteurs de son auteur.
+
+## Alertes de dérive
+
+Quand un assouplissement s'applique, ou que le libellé passe à Personnalisé, un événement `org.security.posture_drift` enregistre l'ancien et le nouveau libellé, les paramètres, l'auteur et l'approbateur. Chaque propriétaire reçoit une notification, et chaque propriétaire ainsi que le contact de sécurité reçoivent un e-mail. L'alerte est obligatoire : aucune préférence de notification ne la désactive.
+
+## Export de conformité
+
+La carte Export de conformité télécharge, pour les propriétaires et les admins, un fichier JSON ou CSV : une ligne par paramètre avec sa valeur actuelle, sa valeur à chaque niveau, le libellé et le niveau atteint, les contrôles SOC 2 et ISO 27001 et la dernière modification avec son auteur et son approbateur, puis les lignes de la liste de contrôle et le score. Chaque téléchargement écrit un événement `org.security.exported`. Les pages [SOC 2](/fr/docs/legal-soc2) et [ISO 27001](/fr/docs/legal-iso27001) rattachent chaque clé d'export à ses contrôles.

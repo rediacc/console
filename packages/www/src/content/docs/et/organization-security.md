@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 13.2
 language: et
-sourceHash: "d1e215c6bfe4cba4"
-sourceCommit: "e9636003f5fe29386f92d4d7aa9e2dfd368212ec"
+sourceHash: "8e44a8afd29d56c4"
+sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
 # Organisatsiooni turvalisus
 
-Portaali leht Org turvalisus määrab kaitsed, mis kehtivad kõigile organisatsiooni liikmetele. See leht käsitleb liikmete kaheastmelise autentimise olekut, kogu organisatsiooni kaheastmelise autentimise nõuet, portaali seansside, tokenite, agentide volituste ja järelevalveta akende piiranguid, kutsutavaid domeene ning kohustuslikke turvakirju.
+Portaali leht Org turvalisus määrab kaitsed, mis kehtivad kõigile organisatsiooni liikmetele. See leht käsitleb liikmete kaheastmelise autentimise olekut, kogu organisatsiooni kaheastmelise autentimise nõuet, portaali seansside, tokenite, agentide volituste ja järelevalveta akende piiranguid, kutsutavaid domeene, kohustuslikke turvakirju, kolme turbetaset, kontrollnimekirja, kinnipeetud muudatusi ja vastavuse eksporti.
 
 ## Liikmete kaheastmelise autentimise olek
 
@@ -36,7 +36,7 @@ Omanik või admin lülitab lehel Org turvalisus sisse valiku Nõua kaheastmelist
 
 Sisselülitamisel on tähtaeg sisselülitamise hetk pluss armuaeg ning leht näitab seda kuupäeva enne muudatuse kinnitamist. Organisatsioonil, mis pole seadet kunagi muutnud, on nõue välja lülitatud.
 
-Iga muudatus kirjutab sündmuse `org.security.setting_changed` vana ja uue väärtusega.
+Iga muudatus kirjutab sündmuse `org.security.setting_changed` vana ja uue väärtusega. Nõude sisselülitamine või ajapikenduse lühendamine kehtib kohe; väljalülitamine või ajapikenduse pikendamine leevendab organisatsiooni kaitset, seega peetakse muudatus kinnitamiseks kinni (vaata [Kinnipeetud muudatused](#held-changes)).
 
 ## Armuaeg ja peatamine
 
@@ -105,3 +105,79 @@ Tühi loend lubab mis tahes domeeni ja see on vaikimisi. Loendist väljapoole j�
 ## Kohustuslikud turvakirjad
 
 Viis turvakirja on iga kasutaja jaoks valikulised: sisselogimine uuest seadmest, seadme kood kinnitatud, API token loodud, lukustus ebaõnnestunud sisselogimiste järel ja seanss tühistatud. Organisatsioon võib neist mis tahes kohustuslikuks teha. Liige, kes on kirjast loobunud, saab kohustusliku kirja ikkagi ning leht Teavitused näitab selle lülitit lukustatuna koos seda nõudva organisatsiooni nimega. Kasutaja, kes ühtegi sellisesse organisatsiooni ei kuulu, säilitab oma valiku.
+
+## Turbetasemed
+
+Kaart Turbetase pakub kolme eelseadistust. Standardne on see, mis organisatsioonil on enne mis tahes muutmist; Tugevdatud ja Range seavad kumbki allpool toodud seadetele rangema alampiiri. Väärtused on kirjas nii, nagu vastavuse eksport need kirjutab: `off` tähendab piirangut pole, `none` tühja loendit ja `≤ 60` ülempiiri minutites.
+
+| Seade | Ekspordi võti | Standardne | Karmistatud | Range |
+|---|---|---|---|---|
+| Nõua kahefaktorilist autentimist | `identity.twoFactorRequired` | `off` | `on` | `on` |
+| Kahefaktorilise autentimise ajapikendus (päeva) | `identity.twoFactorGraceDays` | `30` | `14` | `7` |
+| Seansi tegevusetuse ajalimiit (minutit) | `session.idleMinutes` | `off` | `720` | `60` |
+| Seansi kestus (tundi) | `session.absoluteHours` | `off` | `168` | `24` |
+| API tokeni maksimaalne kehtivus (päeva) | `token.apiMaxDays` | `365` | `90` | `30` |
+| API tokenid peavad aeguma | `token.apiExpiryRequired` | `off` | `on` | `on` |
+| Agendiloa maksimaalne kehtivus (päeva) | `token.agentGrantMaxDays` | `30` | `7` | `1` |
+| Järelevalveta akna maksimaalne kestus (tundi) | `console.unattendedMaxHours` | `24` | `12` | `8` |
+| Kohustuslikud turvakirjad | `notice.mandatorySecurityMails` | `none` | `newDeviceLogin, failedLoginLockout` | `newDeviceLogin, failedLoginLockout, deviceCodeApproved, apiTokenCreated, sessionRevoked` |
+| Hoidla tegevusetuse lukustuse maksimum (minutit) | `config.maxIdleLockMinutes` | `240` | `60` | `15` |
+| Kinnitusakna maksimum (minutit) | `config.approvalWindowMaxMinutes` | `15` | `5` | `0` |
+| Ohtlik lubamine | `config.dangerousAllow` | `≤ 480` | `≤ 60` | `off` |
+| Kutsu uuesti pärast võtmevahetust | `config.reinviteAfterKeyChange` | `off` | `off` | `on` |
+| Täiendava kinnituse miinimum | `config.stepupMinimum` | `password` | `totp` | `passkey` |
+| Tehisintellekti režiimid keelatud | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
+| SSH-pääsme ajahorisont (päeva) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+
+Tugevdatud ja Range muudavad ka mõned turvakirjad kohustuslikuks. Konfiguratsioonihoidla seaded kehtivad ainult organisatsioonile, kellel see on. Eelseadistus ei puuduta kunagi kontrollnimekirja kaitseid, näiteks pääsuvõtme nõuet või turvakontakti.
+
+## Kohandatud ja täidetud tase
+
+Kaart näitab praegust silti ja taset, mida organisatsioon täidab. Täidetud tase on kõrgeim tase, mille kõiki alampiire praegused väärtused järgivad. Silt on rakendatud tase seni, kuni selle iga alampiir peab. Kui seade muudetakse rakendatud taseme alampiirist leebemaks, muutub silt Kohandatuks, seade karmistamine üle taseme aga silti ei muuda. Kohandatud režiimis saab iga seadet eraldi muuta.
+
+Organisatsioon, kes pole kunagi taset rakendanud, saab ühe korra märgi tasemest, mida ta täidab; ükski tema seade sealjuures ei muutu.
+
+## Eelvaade ja rakendamine
+
+Taseme valimine näitab enne mis tahes muutust eelvaadet: iga seade, mis muutub, koos vana ja uue väärtusega, ning mõju:
+
+- kaheastmelise autentimiseta liikmed ja ajapikendus, mille nad saavad;
+- seansid, mis lõpevad järgmisel uuendusel, ja nende liikmed;
+- API tokenid ja agentide volitused, mida lühendatakse, ning järelevalveta aknad, mis lõpevad;
+- liikmed, kelle loobutud kirjad muutuvad kohustuslikuks;
+- liikmete jõudeoleku luku valikud, mida kärbitakse.
+
+Kinnitamine rakendab täpselt eelvaate plaani ja nõuab kõrgendatud seanssi. Kui mõni väärtus on pärast eelvaadet muutunud, lükatakse rakendamine tagasi koodiga `LEVEL_PREVIEW_STALE` ja vaja on uut eelvaadet. Iga seade, mida plaan karmistab, kehtib kohe; seaded, mida see leevendab, ootavad koos ühe kinnipeetud muudatusena. Lisakinnituse miinimum ja tehisintellekti režiimide loend kuuluvad konfiguratsioonihoidla pitseeritud poliitikasse, mida server kirjutada ei saa, seega jätab rakendamine need ootele ja silt on Kohandatud, kuni need salvestatakse lukust avatud konfiguratsioonihoidlast.
+
+## Turvakontrollnimekiri
+
+Kaart Turvakontrollnimekiri loetleb kaitsed, mida ükski eelseadistus ei sea, igaühel olek ja, kuni see on avatud, parandamise link:
+
+- konfiguratsioonihoidla avamiseks nõutav pääsuvõti;
+- eraldi kinnitusvõti;
+- meeskondade isoleerimine ja renet'i jõustamine;
+- turvakontakt;
+- omaniku taastamine: teine omanik või administraator või omaniku taastekomplekti pesa;
+- varukoodid, mille on salvestanud omanik ja iga administraator, kes kasutab autentimisrakendust;
+- kaheastmeline autentimine igal omanikul ja administraatoril;
+- määratud kutsutavad domeenid.
+
+Rida on tehtud, tegemata, pole saadaval (veel pakkumata kaitse, näiteks ühekordne sisselogimine, SCIM, kinnitatud domeenid, IP-lubade loend või auditi eksport) või ei kohaldu (konfiguratsioonihoidla rida organisatsioonis, kellel hoidlat pole). Skoor on täidetud kaal kohalduva kaalu suhtes 100-st, arvestades ridu ja iga taseme seadet; taseme seade loetakse täidetuks alates Tugevdatud taseme alampiirist või rangemast.
+
+## Kinnipeetud muudatused
+
+Muudatus, mis leevendab taseme seadet, ei kehti kohe, olenemata lehest, kust see tuleb: organisatsiooni seaded, konfiguratsioonihoidla seansi-, kinnitus- ja SSH-pääsme seaded, Dangerously allow, uuesti kutsumise lüliti, poliitika kirje või taseme rakendamine. Vastus on HTTP 202 muutmata väärtustega ja kaart Ootel turvamuudatused näitab muudatust.
+
+- Teine omanik või administraator, mitte muudatuse ettepaneku tegija, kinnitab selle kaheastmelise autentimise ja kõrgendatud seansiga ning see kehtib kohe.
+- Organisatsioon, kellel pole teist omanikku ega administraatorit, rakendab selle 24 tunni pärast, kui omanik või administraator seda enne ei tühista.
+- Kinnipeetud muudatus aegub 7 päeva pärast ega rakenda midagi.
+
+Karmistamine kehtib kohe. Pääsuvõtme nõudel, eraldi kinnitusvõtmel ja kutsutavatel domeenidel pole tasemeid, seega kehtivad need kohe mõlemas suunas. Iga muudatuse ettepanek nõuab ettepaneku tegija enda kaheastmelist autentimist.
+
+## Kõrvalekalde hoiatused
+
+Kui rakendub leevendus või silt muutub Kohandatuks, salvestab sündmus `org.security.posture_drift` vana ja uue sildi, seaded, tegutseja ja kinnitaja. Iga omanik saab teate ning iga omanik ja turvakontakt saavad kirja. Hoiatus on kohustuslik: ükski teavitusseade ei lülita seda välja.
+
+## Vastavuse eksport
+
+Kaart Vastavuse eksport laadib omanikele ja administraatoritele alla JSON- või CSV-faili: üks rida seade kohta praeguse väärtuse, väärtuse igal tasemel, sildi ja täidetud taseme, SOC 2 ja ISO 27001 kontrollide ning viimase muudatusega koos tegutseja ja kinnitajaga, seejärel kontrollnimekirja read ja skoor. Iga allalaadimine kirjutab sündmuse `org.security.exported`. Lehed [SOC 2](/et/docs/legal-soc2) ja [ISO 27001](/et/docs/legal-iso27001) seovad iga ekspordi võtme selle kontrollidega.

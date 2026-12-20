@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 13.2
 language: pt
-sourceHash: "d1e215c6bfe4cba4"
-sourceCommit: "e9636003f5fe29386f92d4d7aa9e2dfd368212ec"
+sourceHash: "8e44a8afd29d56c4"
+sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
 # Segurança da organização
 
-A página Segurança da org do portal define proteções que valem para todos os membros de uma organização. Esta página trata do estado de dois fatores dos membros, da exigência de dois fatores em toda a organização, dos limites das sessões do portal, dos tokens, das concessões a agentes e das janelas autónomas, dos domínios de convite e dos e-mails de segurança obrigatórios.
+A página Segurança da org do portal define proteções que valem para todos os membros de uma organização. Esta página trata do estado de dois fatores dos membros, da exigência de dois fatores em toda a organização, dos limites das sessões do portal, dos tokens, das concessões a agentes e das janelas autónomas, dos domínios de convite, dos e-mails de segurança obrigatórios, dos três níveis de segurança, da lista de verificação, das alterações retidas e da exportação de conformidade.
 
 ## Estado de dois fatores dos membros
 
@@ -36,7 +36,7 @@ Um proprietário ou administrador ativa Exigir autenticação de dois fatores na
 
 Ao ativar, o prazo fica no momento da ativação mais o período de tolerância, e a página mostra essa data antes de a alteração ser confirmada. Uma organização que nunca alterou a definição tem a exigência desativada.
 
-Cada alteração grava um evento `org.security.setting_changed` com o valor anterior e o novo.
+Cada alteração grava um evento `org.security.setting_changed` com o valor anterior e o novo. Ativar a exigência ou encurtar o prazo aplica-se de imediato; desativá-la ou alargar o prazo afrouxa a organização, por isso a alteração fica retida para aprovação (consulte [Alterações retidas](#held-changes)).
 
 ## Tolerância e suspensão
 
@@ -105,3 +105,79 @@ Uma lista vazia admite qualquer domínio, que é a predefinição. Os membros ex
 ## E-mails de segurança obrigatórios
 
 Cinco e-mails de segurança são opcionais para cada utilizador: início de sessão num novo dispositivo, código de dispositivo aprovado, token de API criado, bloqueio após falhas de início de sessão e sessão revogada. Uma organização pode tornar qualquer um deles obrigatório. Um membro que os desativou recebe na mesma um e-mail obrigatório, e a página Notificações mostra o interruptor bloqueado com o nome da organização que o exige. Quem não pertence a nenhuma organização assim mantém a sua escolha.
+
+## Níveis de segurança
+
+O cartão Nível de segurança oferece três predefinições. Padrão é o que uma organização tem antes de alterar alguma coisa; Reforçado e Estrito definem cada um um mínimo mais rigoroso para as configurações abaixo. Os valores aparecem tal como a exportação de conformidade os escreve: `off` é sem limite, `none` é uma lista vazia e `≤ 60` é um teto em minutos.
+
+| Configuração | Chave da exportação | Padrão | Reforçado | Rigoroso |
+|---|---|---|---|---|
+| Exigir autenticação em dois fatores | `identity.twoFactorRequired` | `off` | `on` | `on` |
+| Prazo de tolerância dos dois fatores (dias) | `identity.twoFactorGraceDays` | `30` | `14` | `7` |
+| Tempo limite de inatividade da sessão (minutos) | `session.idleMinutes` | `off` | `720` | `60` |
+| Duração da sessão (horas) | `session.absoluteHours` | `off` | `168` | `24` |
+| Máximo dos tokens de API (dias) | `token.apiMaxDays` | `365` | `90` | `30` |
+| Os tokens de API têm de expirar | `token.apiExpiryRequired` | `off` | `on` | `on` |
+| Máximo das concessões de agente (dias) | `token.agentGrantMaxDays` | `30` | `7` | `1` |
+| Máximo da janela sem supervisão (horas) | `console.unattendedMaxHours` | `24` | `12` | `8` |
+| E-mails de segurança obrigatórios | `notice.mandatorySecurityMails` | `none` | `newDeviceLogin, failedLoginLockout` | `newDeviceLogin, failedLoginLockout, deviceCodeApproved, apiTokenCreated, sessionRevoked` |
+| Máximo do bloqueio por inatividade do armazenamento (minutos) | `config.maxIdleLockMinutes` | `240` | `60` | `15` |
+| Máximo da janela de aprovação (minutos) | `config.approvalWindowMaxMinutes` | `15` | `5` | `0` |
+| Permissão perigosa | `config.dangerousAllow` | `≤ 480` | `≤ 60` | `off` |
+| Convidar novamente após mudança de chave | `config.reinviteAfterKeyChange` | `off` | `off` | `on` |
+| Mínimo de verificação adicional | `config.stepupMinimum` | `password` | `totp` | `passkey` |
+| Modos de IA desativados | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
+| Validade do passe SSH (dias) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+
+Reforçado e Estrito também tornam obrigatórios alguns e-mails de segurança. As configurações do armazenamento de configuração só se aplicam a uma organização que tenha um. Uma predefinição nunca toca nas proteções da lista de verificação, como a exigência de passkey ou o contacto de segurança.
+
+## Personalizado e nível cumprido
+
+O cartão mostra a etiqueta atual e o nível que a organização cumpre. O nível cumprido é o mais alto cujos mínimos são todos respeitados pelos valores atuais. A etiqueta é o nível aplicado enquanto cada um dos seus mínimos se mantém. Uma configuração alterada para um valor menos rigoroso que o mínimo do nível aplicado faz a etiqueta passar a Personalizado, e tornar uma configuração mais rigorosa do que um nível mantém a etiqueta. Em Personalizado, cada configuração pode ser alterada isoladamente.
+
+Uma organização que nunca aplicou um nível recebe uma única vez a marca do nível que cumpre; nada do que configurou muda.
+
+## Pré-visualização e aplicação
+
+Escolher um nível mostra uma pré-visualização antes de qualquer alteração: cada configuração que muda, com o valor antigo e o novo, e o impacto:
+
+- os membros sem dois fatores e o prazo que recebem;
+- as sessões que terminam na renovação seguinte, e os seus membros;
+- os tokens de API e as concessões a agentes que são encurtados, e as janelas autónomas que terminam;
+- os membros cujos e-mails desativados passam a ser obrigatórios;
+- as escolhas de bloqueio por inatividade dos membros que são limitadas.
+
+Confirmar aplica exatamente o plano da pré-visualização e exige uma sessão elevada. Se um valor mudou desde a pré-visualização, a aplicação é recusada com `LEVEL_PREVIEW_STALE` e é preciso uma nova pré-visualização. Cada configuração que o plano torna mais rigorosa aplica-se de imediato; as que afrouxa esperam juntas como uma única alteração retida. O mínimo de verificação reforçada e a lista de modos de IA fazem parte da política selada do armazenamento de configuração, que o servidor não pode escrever, por isso a aplicação deixa-os pendentes e a etiqueta mostra Personalizado até serem guardados a partir de um armazenamento de configuração desbloqueado.
+
+## Lista de verificação de segurança
+
+O cartão Lista de verificação de segurança enumera as proteções que nenhuma predefinição define, cada uma com um estado e, enquanto estiver em aberto, uma ligação para a resolver:
+
+- uma passkey obrigatória para desbloquear o armazenamento de configuração;
+- uma chave de aprovação separada;
+- o isolamento de equipas e a aplicação pelo renet;
+- um contacto de segurança;
+- a recuperação do proprietário: um segundo proprietário ou administrador, ou um slot de kit de recuperação do proprietário;
+- códigos de cópia de segurança guardados pelo proprietário e por cada administrador que usa uma aplicação de autenticação;
+- dois fatores para cada proprietário e administrador;
+- domínios de convite definidos.
+
+Uma linha está concluída, por fazer, indisponível (uma proteção ainda não oferecida, como o início de sessão único, SCIM, domínios verificados, uma lista de IP permitidos ou uma exportação de auditoria) ou não aplicável (uma linha do armazenamento de configuração numa organização sem armazenamento). A pontuação é o peso cumprido sobre o peso aplicável, em 100, entre as linhas e cada configuração de nível; uma configuração de nível conta como cumprida a partir do mínimo de Reforçado ou mais rigorosa.
+
+## Alterações retidas
+
+Uma alteração que afrouxa uma configuração de nível não se aplica de imediato, venha de que página vier: as configurações da organização, as configurações de sessão, aprovação e passes SSH do armazenamento de configuração, Dangerously allow, o interruptor de novo convite, o registo da política ou a aplicação de um nível. A resposta é HTTP 202 com os valores inalterados, e o cartão Alterações de segurança pendentes mostra a alteração.
+
+- Um segundo proprietário ou administrador, que não quem a propôs, aprova-a com dois fatores e uma sessão elevada, e ela aplica-se de imediato.
+- Uma organização sem um segundo proprietário ou administrador aplica-a ao fim de 24 horas, a não ser que um proprietário ou administrador a cancele antes.
+- Uma alteração retida expira ao fim de 7 dias e não aplica nada.
+
+Um reforço aplica-se de imediato. A exigência de passkey, a chave de aprovação separada e os domínios de convite não têm níveis, por isso aplicam-se de imediato nos dois sentidos. Propor qualquer alteração exige os dois fatores de quem a propõe.
+
+## Alertas de desvio
+
+Quando um afrouxamento se aplica, ou a etiqueta passa a Personalizado, um evento `org.security.posture_drift` regista a etiqueta antiga e a nova, as configurações, quem agiu e quem aprovou. Cada proprietário recebe um aviso, e cada proprietário e o contacto de segurança recebem um e-mail. O alerta é obrigatório: nenhuma preferência de notificação o desativa.
+
+## Exportação de conformidade
+
+O cartão Exportação de conformidade transfere, para proprietários e administradores, um ficheiro JSON ou CSV: uma linha por configuração com o valor atual, o valor em cada nível, a etiqueta e o nível cumprido, os controlos SOC 2 e ISO 27001 e a última alteração com quem agiu e quem aprovou; depois, as linhas da lista de verificação e a pontuação. Cada transferência escreve um evento `org.security.exported`. As páginas [SOC 2](/pt/docs/legal-soc2) e [ISO 27001](/pt/docs/legal-iso27001) associam cada chave da exportação aos seus controlos.

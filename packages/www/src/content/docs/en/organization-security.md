@@ -14,7 +14,7 @@ proofs:
     hash: 3907d3c6b833
   - id: require-route
     ref: private/account/src/routes/org-security.ts#orgSecurityRoute
-    hash: 1a90f1f3cfef
+    hash: 2de845a6ea82
   - id: grace-state
     ref: private/account/src/middleware/require-org-2fa.ts#orgTwoFactorState
     hash: aae523f5fa47
@@ -48,11 +48,35 @@ proofs:
   - id: mandatory-mails
     ref: private/account/src/services/communication.service.ts#CommunicationService.mandatoryLocks
     hash: 2bcd90dba23e
+  - id: levels-registry
+    ref: packages/shared/src/policy/security-levels.ts#SECURITY_SETTINGS
+    hash: 8e0d37bb18a0
+  - id: posture
+    ref: packages/shared/src/policy/security-levels.ts#computePosture
+    hash: 0e144ed8bdb7
+  - id: plan-level
+    ref: packages/shared/src/policy/security-levels.ts#planLevel
+    hash: 4ebb31629b70
+  - id: level-apply
+    ref: private/account/src/services/org-security/level-plan.service.ts#OrgSecurityLevelPlanService.apply
+    hash: 090abd9e656a
+  - id: checklist
+    ref: private/account/src/services/org-security/checklist.service.ts#OrgSecurityChecklistService
+    hash: 204b1e2756dd
+  - id: governance
+    ref: private/account/src/services/org-security/governance.service.ts#OrgSecurityGovernanceService.proposeMany
+    hash: b6a8f45a6b24
+  - id: drift
+    ref: private/account/src/services/org-security/drift.service.ts#OrgSecurityDriftService.alert
+    hash: '35681e243811'
+  - id: export
+    ref: private/account/src/services/org-security/export.service.ts#OrgSecurityExportService
+    hash: b8a031888223
 ---
 
 # Organization Security
 
-The Org security page of the portal sets protections that apply to every member of an organization. This page covers the two-factor status of members, the organization-wide two-factor requirement, the limits on portal sessions, tokens, agent grants and unattended windows, the invite domains and the mandatory security mails.
+The Org security page of the portal sets protections that apply to every member of an organization. This page covers the two-factor status of members, the organization-wide two-factor requirement, the limits on portal sessions, tokens, agent grants and unattended windows, the invite domains, the mandatory security mails, the three security levels, the checklist, held changes and the compliance export.
 
 ## Member two-factor status
 <!-- proof: member-two-factor -->
@@ -77,7 +101,7 @@ An owner or admin turns on Require two-factor authentication on the Org security
 
 Enabling sets the deadline to the moment of enabling plus the grace period, and the page shows that date before the change is confirmed. An organization that never changed the setting has the requirement off.
 
-Each change writes an `org.security.setting_changed` event with the old and the new value.
+Each change writes an `org.security.setting_changed` event with the old and the new value. Turning the requirement on, or shortening the grace, applies at once; turning it off or lengthening the grace loosens the organization, so the change is held for approval (see [Held changes](#held-changes)).
 
 ## Grace and suspension
 <!-- proof: grace-state -->
@@ -153,3 +177,86 @@ An empty list admits any domain, which is the default. Existing members outside 
 <!-- proof: mandatory-mails -->
 
 Five security mails are optional for each user: new device sign-in, device code approved, API token created, failed sign-in lockout and session revoked. An organization can make any of them mandatory. A member who opted out still receives a mandatory mail, and the Notifications page shows its switch locked with the name of the organization that requires it. A user in no such organization keeps their own choice.
+
+## Security levels
+<!-- proof: levels-registry -->
+
+The Security level card offers three presets. Standard is what an organization has before it changes anything; Hardened and Strict each set a stricter floor for the settings below. Values are shown as the compliance export writes them: `off` is no limit, `none` is an empty list, and `≤ 60` is a cap in minutes.
+
+| Setting | Export key | Standard | Hardened | Strict |
+|---|---|---|---|---|
+| Require two-factor | `identity.twoFactorRequired` | `off` | `on` | `on` |
+| Two-factor grace (days) | `identity.twoFactorGraceDays` | `30` | `14` | `7` |
+| Session idle timeout (minutes) | `session.idleMinutes` | `off` | `720` | `60` |
+| Session lifetime (hours) | `session.absoluteHours` | `off` | `168` | `24` |
+| API token maximum (days) | `token.apiMaxDays` | `365` | `90` | `30` |
+| API tokens must expire | `token.apiExpiryRequired` | `off` | `on` | `on` |
+| Agent grant maximum (days) | `token.agentGrantMaxDays` | `30` | `7` | `1` |
+| Unattended window maximum (hours) | `console.unattendedMaxHours` | `24` | `12` | `8` |
+| Mandatory security mails | `notice.mandatorySecurityMails` | `none` | `newDeviceLogin, failedLoginLockout` | `newDeviceLogin, failedLoginLockout, deviceCodeApproved, apiTokenCreated, sessionRevoked` |
+| Store idle lock maximum (minutes) | `config.maxIdleLockMinutes` | `240` | `60` | `15` |
+| Approval window maximum (minutes) | `config.approvalWindowMaxMinutes` | `15` | `5` | `0` |
+| Dangerous allow | `config.dangerousAllow` | `≤ 480` | `≤ 60` | `off` |
+| Reinvite after key change | `config.reinviteAfterKeyChange` | `off` | `off` | `on` |
+| Step-up minimum | `config.stepupMinimum` | `password` | `totp` | `passkey` |
+| AI modes disabled | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
+| SSH pass horizon (days) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+
+The Hardened and Strict levels also make some security mails mandatory. The settings of the config store apply only to an organization that has one. A preset never touches the protections of the checklist, such as the passkey requirement or the security contact.
+
+## Custom and meets
+<!-- proof: posture -->
+
+The card shows the current label and what the organization meets. Meets is the highest level whose every floor the current values hold. The label is the applied level while each floor of it holds. A setting changed to a value looser than the applied level's floor turns the label to Custom, and tightening a setting past a level keeps the label. Under Custom, each setting can be changed on its own.
+
+An organization that never applied a level is stamped once with the level it meets; nothing it set changes.
+
+## Preview and apply
+<!-- proof: plan-level, level-apply -->
+
+Choosing a level shows a preview before anything changes: each setting that moves, with its old and new value, and the impact:
+
+- members without two-factor and the grace they get;
+- sessions that end at their next renewal, and their members;
+- API tokens and agent grants that are shortened, and unattended windows that end;
+- members whose opted-out mails become mandatory;
+- member idle-lock choices that are clamped.
+
+Confirming applies exactly the previewed plan and needs an elevated session. If a value changed since the preview, the apply is refused with `LEVEL_PREVIEW_STALE`, and a new preview is needed. Each setting the plan tightens applies at once; the settings it loosens wait together as one held change. The step-up minimum and the AI mode list belong to the sealed config policy, which the server cannot write, so the apply leaves them pending, and the label reads Custom until they are saved from an unlocked config store.
+
+## Security checklist
+<!-- proof: checklist -->
+
+The Security checklist card lists the protections a preset never sets, each with a state and, while it is open, a fix link:
+
+- a passkey required to unlock the config store;
+- a separate approval key;
+- team isolation and renet enforcement;
+- a security contact;
+- owner recovery: a second owner or admin, or a recovery kit slot held by the owner;
+- backup codes saved by the owner and every admin who uses an authenticator app;
+- two-factor for every owner and admin;
+- invite domains set.
+
+A row is done, to do, not available (a protection not offered yet, such as single sign-on, SCIM, verified domains, an IP allowlist or an audit export) or not applicable (a config store row in an organization with no config store). The score is the met weight over the applicable weight, out of 100, across the rows and every level setting; a level setting counts as met at Hardened's floor or stricter.
+
+## Held changes
+<!-- proof: governance -->
+
+A change that loosens a level setting does not apply at once, whichever page makes it: the org settings, the config store session, approval and SSH pass settings, Dangerously allow, the re-invite switch, the policy record or a level apply. The answer is HTTP 202 with the values unchanged, and the Pending security changes card lists the change.
+
+- A second owner or admin, not the one who proposed it, approves it with two-factor and an elevated session, and it applies at once.
+- An organization with no second owner or admin applies it after 24 hours, unless an owner or admin cancels it first.
+- A held change expires after 7 days and applies nothing.
+
+A tightening applies at once. The passkey requirement, the separate approval key and the invite domains have no levels, so they apply at once either way. Proposing any change needs the proposer's own two-factor.
+
+## Drift alerts
+<!-- proof: drift -->
+
+When a loosening applies, or the label moves to Custom, an `org.security.posture_drift` event records the old and new label, the settings, the actor and the approver. Every owner gets a notice, and every owner and the security contact get a mail. The alert is mandatory: no notification preference turns it off.
+
+## Compliance export
+<!-- proof: export -->
+
+The Compliance export card downloads a JSON or CSV file for owners and admins: one row per setting with its current value, its value at each level, the label and meets, the SOC 2 and ISO 27001 controls and the last change with its actor and approver, then the checklist rows and the score. Each download writes an `org.security.exported` event. The [SOC 2](/en/docs/legal-soc2) and [ISO 27001](/en/docs/legal-iso27001) pages map each export key to its controls.

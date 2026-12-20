@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 13.2
 language: de
-sourceHash: "d1e215c6bfe4cba4"
-sourceCommit: "e9636003f5fe29386f92d4d7aa9e2dfd368212ec"
+sourceHash: "8e44a8afd29d56c4"
+sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
 # Organisationssicherheit
 
-Die Seite Org-Sicherheit im Portal legt Schutzmaßnahmen fest, die für alle Mitglieder einer Organisation gelten. Diese Seite behandelt den Zwei-Faktor-Status der Mitglieder, die organisationsweite Zwei-Faktor-Pflicht, die Limits für Portalsitzungen, Token, Agent-Grants und unbeaufsichtigte Zeitfenster, die Einladungs-Domains und die verpflichtenden Sicherheitsmails.
+Die Seite Org-Sicherheit im Portal legt Schutzmaßnahmen fest, die für alle Mitglieder einer Organisation gelten. Diese Seite behandelt den Zwei-Faktor-Status der Mitglieder, die organisationsweite Zwei-Faktor-Pflicht, die Limits für Portalsitzungen, Token, Agent-Grants und unbeaufsichtigte Zeitfenster, die Einladungs-Domains, die verpflichtenden Sicherheitsmails, die drei Sicherheitsstufen, die Checkliste, zurückgehaltene Änderungen und den Compliance-Export.
 
 ## Zwei-Faktor-Status der Mitglieder
 
@@ -36,7 +36,7 @@ Inhaber oder Admin aktiviert auf der Seite Org-Sicherheit die Option Zwei-Faktor
 
 Beim Aktivieren ergibt sich die Deadline aus dem Zeitpunkt der Aktivierung plus der Übergangsfrist, und die Seite zeigt dieses Datum vor der Bestätigung an. Eine Organisation, die die Einstellung nie geändert hat, hat die Pflicht ausgeschaltet.
 
-Jede Änderung schreibt ein Ereignis `org.security.setting_changed` mit altem und neuem Wert.
+Jede Änderung schreibt ein Ereignis `org.security.setting_changed` mit altem und neuem Wert. Das Einschalten der Pflicht oder eine kürzere Frist gilt sofort; das Ausschalten oder eine längere Frist lockert die Organisation, daher wird die Änderung zur Freigabe zurückgehalten (siehe [Zurückgehaltene Änderungen](#held-changes)).
 
 ## Übergangsfrist und Sperre
 
@@ -105,3 +105,79 @@ Eine leere Liste lässt jede Domain zu, das ist der Standard. Bestehende Mitglie
 ## Verpflichtende Sicherheitsmails
 
 Fünf Sicherheitsmails sind für jede Person optional: Anmeldung auf neuem Gerät, Gerätecode bestätigt, API-Token erstellt, Sperre nach fehlgeschlagenen Anmeldungen und Sitzung widerrufen. Eine Organisation kann jede davon verpflichtend machen. Ein Mitglied, das sich abgemeldet hat, erhält eine verpflichtende Mail trotzdem, und die Seite Benachrichtigungen zeigt den Schalter gesperrt, mit dem Namen der Organisation, die ihn verlangt. Wer keiner solchen Organisation angehört, behält die eigene Wahl.
+
+## Sicherheitsstufen
+
+Die Karte Sicherheitsstufe bietet drei Voreinstellungen. Standard ist das, was eine Organisation hat, bevor sie etwas ändert; Gehärtet und Streng setzen jeweils eine strengere Untergrenze für die folgenden Einstellungen. Die Werte stehen so da, wie der Compliance-Export sie schreibt: `off` heißt kein Limit, `none` eine leere Liste, und `≤ 60` ist eine Obergrenze in Minuten.
+
+| Einstellung | Export-Schlüssel | Standard | Gehärtet | Streng |
+|---|---|---|---|---|
+| Zwei-Faktor verlangen | `identity.twoFactorRequired` | `off` | `on` | `on` |
+| Frist für Zwei-Faktor (Tage) | `identity.twoFactorGraceDays` | `30` | `14` | `7` |
+| Leerlauf-Timeout der Sitzung (Minuten) | `session.idleMinutes` | `off` | `720` | `60` |
+| Sitzungsdauer (Stunden) | `session.absoluteHours` | `off` | `168` | `24` |
+| Maximale Laufzeit von API-Token (Tage) | `token.apiMaxDays` | `365` | `90` | `30` |
+| API-Token müssen ablaufen | `token.apiExpiryRequired` | `off` | `on` | `on` |
+| Maximale Laufzeit von Agent-Freigaben (Tage) | `token.agentGrantMaxDays` | `30` | `7` | `1` |
+| Maximale Dauer unbeaufsichtigter Zeitfenster (Stunden) | `console.unattendedMaxHours` | `24` | `12` | `8` |
+| Verpflichtende Sicherheitsmails | `notice.mandatorySecurityMails` | `none` | `newDeviceLogin, failedLoginLockout` | `newDeviceLogin, failedLoginLockout, deviceCodeApproved, apiTokenCreated, sessionRevoked` |
+| Maximale Leerlaufsperre des Speichers (Minuten) | `config.maxIdleLockMinutes` | `240` | `60` | `15` |
+| Maximales Genehmigungsfenster (Minuten) | `config.approvalWindowMaxMinutes` | `15` | `5` | `0` |
+| Gefährliche Freigabe | `config.dangerousAllow` | `≤ 480` | `≤ 60` | `off` |
+| Nach Schlüsselwechsel neu einladen | `config.reinviteAfterKeyChange` | `off` | `off` | `on` |
+| Mindeststufe für Step-up | `config.stepupMinimum` | `password` | `totp` | `passkey` |
+| KI-Modi deaktiviert | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
+| Gültigkeit des SSH-Passes (Tage) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+
+Gehärtet und Streng machen außerdem einige Sicherheitsmails verpflichtend. Die Einstellungen des Config-Stores gelten nur für eine Organisation, die einen hat. Eine Voreinstellung berührt nie die Schutzmaßnahmen der Checkliste, etwa die Passkey-Pflicht oder den Sicherheitskontakt.
+
+## Custom und erfüllte Stufe
+
+Die Karte zeigt das aktuelle Label und die Stufe, die die Organisation erfüllt. Erfüllt ist die höchste Stufe, deren Untergrenzen die aktuellen Werte alle einhalten. Das Label ist die angewendete Stufe, solange jede ihrer Untergrenzen eingehalten wird. Wird eine Einstellung auf einen lockereren Wert als die Untergrenze der angewendeten Stufe gesetzt, wechselt das Label zu Custom; eine Einstellung über eine Stufe hinaus zu verschärfen, behält das Label. Unter Custom lässt sich jede Einstellung einzeln ändern.
+
+Eine Organisation, die nie eine Stufe angewendet hat, wird einmalig mit der Stufe versehen, die sie erfüllt; nichts von dem, was sie eingestellt hat, ändert sich.
+
+## Vorschau und Anwenden
+
+Die Wahl einer Stufe zeigt eine Vorschau, bevor sich etwas ändert: jede Einstellung, die sich bewegt, mit altem und neuem Wert, und die Auswirkungen:
+
+- Mitglieder ohne 2FA und die Frist, die sie erhalten;
+- Sitzungen, die bei ihrer nächsten Erneuerung enden, und deren Mitglieder;
+- API-Token und Agent-Grants, die verkürzt werden, und unbeaufsichtigte Zeitfenster, die enden;
+- Mitglieder, deren abbestellte Mails verpflichtend werden;
+- Leerlaufsperren von Mitgliedern, die gekappt werden.
+
+Die Bestätigung wendet genau den Plan der Vorschau an und braucht eine erhöhte Sitzung. Hat sich seit der Vorschau ein Wert geändert, wird das Anwenden mit `LEVEL_PREVIEW_STALE` abgelehnt und eine neue Vorschau ist nötig. Jede Einstellung, die der Plan verschärft, gilt sofort; die Einstellungen, die er lockert, warten zusammen als eine zurückgehaltene Änderung. Das Step-up-Minimum und die Liste der KI-Modi gehören zur versiegelten Config-Policy, die der Server nicht schreiben kann; das Anwenden lässt sie daher offen, und das Label lautet Custom, bis sie aus einem entsperrten Config-Store gespeichert werden.
+
+## Sicherheits-Checkliste
+
+Die Karte Sicherheits-Checkliste führt die Schutzmaßnahmen auf, die keine Voreinstellung setzt, jede mit einem Status und, solange sie offen ist, einem Link zur Behebung:
+
+- ein Passkey als Pflicht zum Entsperren des Config-Stores;
+- ein separater Genehmigungsschlüssel;
+- Team-Isolation und Renet-Durchsetzung;
+- ein Sicherheitskontakt;
+- Wiederherstellung durch den Inhaber: ein zweiter Inhaber oder Admin oder ein Recovery-Kit-Slot des Inhabers;
+- gespeicherte Backup-Codes beim Inhaber und bei jedem Admin, der eine Authenticator-App nutzt;
+- 2FA für jeden Inhaber und Admin;
+- gesetzte Einladungs-Domains.
+
+Eine Zeile ist erledigt, offen, nicht verfügbar (ein noch nicht angebotener Schutz wie Single Sign-on, SCIM, verifizierte Domains, eine IP-Allowlist oder ein Audit-Export) oder nicht anwendbar (eine Config-Store-Zeile in einer Organisation ohne Config-Store). Die Punktzahl ist das erfüllte Gewicht im Verhältnis zum anwendbaren Gewicht, von 100, über die Zeilen und jede Stufeneinstellung; eine Stufeneinstellung zählt als erfüllt ab der Untergrenze von Gehärtet oder strenger.
+
+## Zurückgehaltene Änderungen
+
+Eine Änderung, die eine Stufeneinstellung lockert, gilt nicht sofort, gleich über welche Seite sie kommt: die Org-Einstellungen, die Sitzungs-, Genehmigungs- und SSH-Pass-Einstellungen des Config-Stores, Dangerously allow, der Schalter für erneute Einladungen, der Policy-Datensatz oder das Anwenden einer Stufe. Die Antwort ist HTTP 202 mit unveränderten Werten, und die Karte Ausstehende Sicherheitsänderungen führt die Änderung auf.
+
+- Ein zweiter Inhaber oder Admin, nicht die Person, die sie vorgeschlagen hat, gibt sie mit 2FA und erhöhter Sitzung frei, und sie gilt sofort.
+- Eine Organisation ohne zweiten Inhaber oder Admin wendet sie nach 24 Stunden an, sofern ein Inhaber oder Admin sie nicht vorher abbricht.
+- Eine zurückgehaltene Änderung verfällt nach 7 Tagen und wendet nichts an.
+
+Eine Verschärfung gilt sofort. Die Passkey-Pflicht, der separate Genehmigungsschlüssel und die Einladungs-Domains haben keine Stufen und gelten daher in beide Richtungen sofort. Jeder Vorschlag braucht die eigene 2FA der vorschlagenden Person.
+
+## Drift-Warnungen
+
+Wenn eine Lockerung angewendet wird oder das Label zu Custom wechselt, hält ein Ereignis `org.security.posture_drift` das alte und das neue Label, die Einstellungen, die handelnde und die freigebende Person fest. Jeder Inhaber erhält einen Hinweis, und jeder Inhaber sowie der Sicherheitskontakt erhalten eine Mail. Die Warnung ist verpflichtend: Keine Benachrichtigungseinstellung schaltet sie ab.
+
+## Compliance-Export
+
+Die Karte Compliance-Export lädt für Inhaber und Admins eine JSON- oder CSV-Datei herunter: eine Zeile je Einstellung mit aktuellem Wert, ihrem Wert auf jeder Stufe, Label und erfüllter Stufe, den SOC-2- und ISO-27001-Kontrollen und der letzten Änderung mit handelnder und freigebender Person, danach die Zeilen der Checkliste und die Punktzahl. Jeder Download schreibt ein Ereignis `org.security.exported`. Die Seiten [SOC 2](/de/docs/legal-soc2) und [ISO 27001](/de/docs/legal-iso27001) ordnen jeden Export-Schlüssel seinen Kontrollen zu.

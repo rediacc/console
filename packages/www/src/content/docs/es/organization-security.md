@@ -8,13 +8,13 @@ tags:
 subcategory: account
 order: 13.2
 language: es
-sourceHash: "d1e215c6bfe4cba4"
-sourceCommit: "e9636003f5fe29386f92d4d7aa9e2dfd368212ec"
+sourceHash: "8e44a8afd29d56c4"
+sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
 # Seguridad de la organización
 
-La página Seguridad de la org del portal define protecciones que se aplican a todos los miembros de una organización. Esta página trata el estado de dos pasos de los miembros, el requisito de dos pasos para toda la organización, los límites de las sesiones del portal, los tokens, las concesiones de agentes y las ventanas desatendidas, los dominios de invitación y los correos de seguridad obligatorios.
+La página Seguridad de la org del portal define protecciones que se aplican a todos los miembros de una organización. Esta página trata el estado de dos pasos de los miembros, el requisito de dos pasos para toda la organización, los límites de las sesiones del portal, los tokens, las concesiones de agentes y las ventanas desatendidas, los dominios de invitación, los correos de seguridad obligatorios, los tres niveles de seguridad, la lista de verificación, los cambios retenidos y la exportación de cumplimiento.
 
 ## Estado de dos pasos de los miembros
 
@@ -36,7 +36,7 @@ Un propietario o administrador activa Exigir autenticación en dos pasos en la p
 
 Al activarlo, la fecha límite es el momento de la activación más el periodo de gracia, y la página muestra esa fecha antes de confirmar el cambio. Una organización que nunca tocó el ajuste tiene el requisito desactivado.
 
-Cada cambio escribe un evento `org.security.setting_changed` con el valor anterior y el nuevo.
+Cada cambio escribe un evento `org.security.setting_changed` con el valor anterior y el nuevo. Activar el requisito o acortar el plazo se aplica al momento; desactivarlo o alargar el plazo relaja la organización, así que el cambio queda retenido para su aprobación (consulta [Cambios retenidos](#held-changes)).
 
 ## Gracia y suspensión
 
@@ -105,3 +105,79 @@ Una lista vacía admite cualquier dominio, que es lo predeterminado. Los miembro
 ## Correos de seguridad obligatorios
 
 Cinco correos de seguridad son opcionales para cada persona: inicio de sesión desde un dispositivo nuevo, código de dispositivo aprobado, token de API creado, bloqueo por intentos fallidos y sesión revocada. Una organización puede hacer obligatorio cualquiera de ellos. Un miembro que se dio de baja recibe igualmente un correo obligatorio, y la página Notificaciones muestra su interruptor bloqueado con el nombre de la organización que lo exige. Quien no pertenece a ninguna organización así conserva su propia elección.
+
+## Niveles de seguridad
+
+La tarjeta Nivel de seguridad ofrece tres preajustes. Estándar es lo que tiene una organización antes de cambiar nada; Reforzado y Estricto fijan cada uno un mínimo más exigente para los ajustes de abajo. Los valores aparecen tal como los escribe la exportación de cumplimiento: `off` es sin límite, `none` es una lista vacía y `≤ 60` es un tope en minutos.
+
+| Ajuste | Clave de exportación | Estándar | Reforzado | Estricto |
+|---|---|---|---|---|
+| Exigir autenticación de dos factores | `identity.twoFactorRequired` | `off` | `on` | `on` |
+| Plazo de gracia de dos factores (días) | `identity.twoFactorGraceDays` | `30` | `14` | `7` |
+| Tiempo de inactividad de la sesión (minutos) | `session.idleMinutes` | `off` | `720` | `60` |
+| Duración de la sesión (horas) | `session.absoluteHours` | `off` | `168` | `24` |
+| Máximo de los tokens de API (días) | `token.apiMaxDays` | `365` | `90` | `30` |
+| Los tokens de API deben caducar | `token.apiExpiryRequired` | `off` | `on` | `on` |
+| Máximo de las concesiones de agentes (días) | `token.agentGrantMaxDays` | `30` | `7` | `1` |
+| Máximo de la ventana sin supervisión (horas) | `console.unattendedMaxHours` | `24` | `12` | `8` |
+| Correos de seguridad obligatorios | `notice.mandatorySecurityMails` | `none` | `newDeviceLogin, failedLoginLockout` | `newDeviceLogin, failedLoginLockout, deviceCodeApproved, apiTokenCreated, sessionRevoked` |
+| Máximo del bloqueo por inactividad del almacén (minutos) | `config.maxIdleLockMinutes` | `240` | `60` | `15` |
+| Máximo de la ventana de aprobación (minutos) | `config.approvalWindowMaxMinutes` | `15` | `5` | `0` |
+| Permiso peligroso | `config.dangerousAllow` | `≤ 480` | `≤ 60` | `off` |
+| Reinvitar tras un cambio de clave | `config.reinviteAfterKeyChange` | `off` | `off` | `on` |
+| Mínimo de verificación adicional | `config.stepupMinimum` | `password` | `totp` | `passkey` |
+| Modos de IA desactivados | `console.aiModesDisabled` | `none` | `skip` | `auto, skip` |
+| Vigencia del pase SSH (días) | `config.sshPassHorizonDays` | `7` | `3` | `1` |
+
+Reforzado y Estricto también hacen obligatorios algunos correos de seguridad. Los ajustes del almacén de configuración solo se aplican a una organización que tenga uno. Un preajuste nunca toca las protecciones de la lista de verificación, como la exigencia de passkey o el contacto de seguridad.
+
+## Personalizado y nivel cumplido
+
+La tarjeta muestra la etiqueta actual y el nivel que cumple la organización. El nivel cumplido es el más alto cuyos mínimos respetan todos los valores actuales. La etiqueta es el nivel aplicado mientras se respeta cada uno de sus mínimos. Si un ajuste pasa a un valor más laxo que el mínimo del nivel aplicado, la etiqueta cambia a Personalizado, y endurecer un ajuste más allá de un nivel conserva la etiqueta. En Personalizado, cada ajuste se puede cambiar por separado.
+
+Una organización que nunca aplicó un nivel recibe una sola vez la marca del nivel que cumple; nada de lo que configuró cambia.
+
+## Vista previa y aplicación
+
+Elegir un nivel muestra una vista previa antes de que cambie nada: cada ajuste que se mueve, con su valor anterior y el nuevo, y el impacto:
+
+- los miembros sin verificación en dos pasos y el plazo que reciben;
+- las sesiones que terminan en su siguiente renovación, y sus miembros;
+- los tokens de API y las concesiones de agentes que se acortan, y las ventanas desatendidas que terminan;
+- los miembros cuyos correos dados de baja pasan a ser obligatorios;
+- las elecciones de bloqueo por inactividad de los miembros que se recortan.
+
+Confirmar aplica exactamente el plan de la vista previa y requiere una sesión elevada. Si un valor cambió desde la vista previa, la aplicación se rechaza con `LEVEL_PREVIEW_STALE` y hace falta una nueva vista previa. Cada ajuste que el plan endurece se aplica al momento; los que relaja esperan juntos como un único cambio retenido. El mínimo de verificación adicional y la lista de modos de IA forman parte de la política sellada del almacén de configuración, que el servidor no puede escribir, así que la aplicación los deja pendientes y la etiqueta muestra Personalizado hasta que se guardan desde un almacén de configuración desbloqueado.
+
+## Lista de verificación de seguridad
+
+La tarjeta Lista de seguridad enumera las protecciones que ningún preajuste fija, cada una con un estado y, mientras está pendiente, un enlace para resolverla:
+
+- una passkey obligatoria para desbloquear el almacén de configuración;
+- una clave de aprobación independiente;
+- el aislamiento de equipos y la aplicación en renet;
+- un contacto de seguridad;
+- la recuperación del propietario: un segundo propietario o administrador, o una ranura de kit de recuperación del propietario;
+- los códigos de respaldo guardados por el propietario y por cada administrador que usa una app de autenticación;
+- la verificación en dos pasos de cada propietario y administrador;
+- los dominios de invitación definidos.
+
+Una fila está hecha, pendiente, no disponible (una protección que aún no se ofrece, como el inicio de sesión único, SCIM, dominios verificados, una lista de IP permitidas o una exportación de auditoría) o no aplicable (una fila del almacén de configuración en una organización sin almacén). La puntuación es el peso cumplido sobre el peso aplicable, sobre 100, entre las filas y cada ajuste de nivel; un ajuste de nivel cuenta como cumplido a partir del mínimo de Reforzado o más estricto.
+
+## Cambios retenidos
+
+Un cambio que relaja un ajuste de nivel no se aplica al momento, venga de la página que venga: los ajustes de la organización, los ajustes de sesión, aprobación y pases SSH del almacén de configuración, Dangerously allow, el interruptor de reinvitación, el registro de política o la aplicación de un nivel. La respuesta es HTTP 202 con los valores sin cambios, y la tarjeta Cambios de seguridad pendientes muestra el cambio.
+
+- Un segundo propietario o administrador, distinto de quien lo propuso, lo aprueba con verificación en dos pasos y una sesión elevada, y se aplica al momento.
+- Una organización sin un segundo propietario o administrador lo aplica pasadas 24 horas, salvo que un propietario o administrador lo cancele antes.
+- Un cambio retenido caduca a los 7 días y no aplica nada.
+
+Un endurecimiento se aplica al momento. La exigencia de passkey, la clave de aprobación independiente y los dominios de invitación no tienen niveles, así que se aplican al momento en ambos sentidos. Proponer cualquier cambio requiere la verificación en dos pasos de quien lo propone.
+
+## Alertas de desviación
+
+Cuando se aplica una relajación, o la etiqueta pasa a Personalizado, un evento `org.security.posture_drift` registra la etiqueta anterior y la nueva, los ajustes, quien actuó y quien aprobó. Cada propietario recibe un aviso, y cada propietario y el contacto de seguridad reciben un correo. La alerta es obligatoria: ninguna preferencia de notificación la desactiva.
+
+## Exportación de cumplimiento
+
+La tarjeta Exportación de cumplimiento descarga, para propietarios y administradores, un archivo JSON o CSV: una fila por ajuste con su valor actual, su valor en cada nivel, la etiqueta y el nivel cumplido, los controles SOC 2 e ISO 27001 y el último cambio con quien actuó y quien aprobó; después, las filas de la lista de verificación y la puntuación. Cada descarga escribe un evento `org.security.exported`. Las páginas [SOC 2](/es/docs/legal-soc2) e [ISO 27001](/es/docs/legal-iso27001) relacionan cada clave de exportación con sus controles.
