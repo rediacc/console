@@ -1888,7 +1888,15 @@ def _floor_receipt(tree, base):
     if receipt.get("tree") != head_tree or receipt.get("base") != base_commit:
         return None
     status = git_bounded.run(
-        ["git", "-C", str(tree), "status", "--porcelain", "--untracked-files=normal"],
+        [
+            "git",
+            "-C",
+            str(tree),
+            "--no-optional-locks",
+            "status",
+            "--porcelain",
+            "--untracked-files=normal",
+        ],
         capture_output=True,
         text=True,
     )
@@ -1903,7 +1911,15 @@ def floor_key(tree, base):
         ["git", "-C", str(tree), "rev-parse", "HEAD^{tree}"], capture_output=True, text=True
     )
     status = git_bounded.run(
-        ["git", "-C", str(tree), "status", "--porcelain", "--untracked-files=normal"],
+        [
+            "git",
+            "-C",
+            str(tree),
+            "--no-optional-locks",
+            "status",
+            "--porcelain",
+            "--untracked-files=normal",
+        ],
         capture_output=True,
         text=True,
     )
