@@ -239,7 +239,10 @@ def _first_line(text):
 def _dirty_paths(cwd):
     """The staged and modified paths of `cwd`, for a git error that names none (`error: your local changes would be overwritten by cherry-pick.` prints no path list when the index holds staged changes; worklist #178f5dad)."""
     found: list[str] = []
-    for args in (("diff", "--cached", "--name-only"), ("diff", "--name-only")):
+    for args in (
+        ("diff", "--cached", "--name-only", "--no-renames"),
+        ("diff", "--name-only", "--no-renames"),
+    ):
         found += [p for p in git(cwd, *args).stdout.splitlines() if p and p not in found]
     return found
 
@@ -440,7 +443,7 @@ def record_paths_only(root, staged):
 
 def staged_names(d):
     """The paths staged in the checkout `d`, or None when git cannot answer."""
-    done = git(d, "diff", "--cached", "--name-only")
+    done = git(d, "diff", "--cached", "--name-only", "--no-renames")
     if done.returncode != 0:
         return None
     return [line for line in done.stdout.splitlines() if line.strip()]
@@ -1994,7 +1997,7 @@ def _recovery_line(plan, ctx, chosen, held):
 
 def _staged_paths(live):
     """The paths staged in `live`'s index; raises RuntimeError naming git's reason when the index cannot be read."""
-    done = git(live, "diff", "--cached", "--name-only", "-z")
+    done = git(live, "diff", "--cached", "--name-only", "--no-renames", "-z")
     if done.returncode:
         raise RuntimeError(
             "git diff --cached in %s failed: %s"
@@ -2075,7 +2078,7 @@ def _generate(plan, run, ctx, before, messages):
     CASCADE. An artifact can read another one's output (`command-tree` feeds `cli-docs`, `cli-contract` feeds `animation-specs` and `command-cards`), so the choice is made in rounds: each round chooses the artifacts hit by the picks' paths plus every output the generators moved so far, runs them, and the next round reads what they moved, until a round chooses nothing new and leaves nothing stale.
     Within a round the artifacts run in registry order, which knows no dependency, so a consumer can run before the producer that then moves its input (review 75aa50c5.1): every run records the paths it moved (`_content_marks` before and after), and an artifact already run whose input (not its own output) moved after its last run runs again in the next round (`_stale_since_run`). The rounds are bounded by one per registry entry plus one; a cascade still due past that bound is a cycle, a failed `generate` step naming the artifacts. In a checkout that holds gen-docs' entry (`GEN_ENTRY_REL`), gen-docs runs once at the end even when no output moved (`_commit_outputs`), unless it was the last generator to run."""
     live = plan.live
-    changed = git(live, "diff", "--name-only", "%s..HEAD" % before).stdout.split()
+    changed = git(live, "diff", "--name-only", "--no-renames", "%s..HEAD" % before).stdout.split()
     artifacts = _registry(live).get("artifacts", [])
     dirty = _status_paths(live)
     chosen: list[Any] = []
@@ -2976,7 +2979,8 @@ def _foreign(cwd, before, shas, subjects=()):
 
 
 def _staged(cwd):
-    listed = git(cwd, "diff", "--cached", "--name-only", "-z").stdout
+    """Every path staged in `cwd`, both sides of a rename included: `git diff` detects renames by default and names only the new path, so a stopped pick that renames a file would leave its deletion staged after the new path is put back (lease d778be9d-1770, `drizzle/0232_drop_stripe_columns.sql`)."""
+    listed = git(cwd, "diff", "--cached", "--name-only", "--no-renames", "-z").stdout
     return [p for p in listed.split("\0") if p]
 
 
@@ -3137,7 +3141,9 @@ def _batch_picks(leases, me, run, kw):
                 )
             return landed, deferred, True
         after = git(plan.live, "rev-parse", "HEAD").stdout.strip()
-        changed = git(plan.live, "diff", "--name-only", "%s..%s" % (before, after)).stdout.split()
+        changed = git(
+            plan.live, "diff", "--name-only", "--no-renames", "%s..%s" % (before, after)
+        ).stdout.split()
         run.notes.extend(ctx.notes)
         landed.append(_Landed(item, ctx, _lease_messages(plan), changed, after))
     for entry in landed if me else ():
@@ -3575,7 +3581,7 @@ def _is_gitlink(live, rev, path) -> bool:
 def _diff_paths(live, old, new="HEAD"):
     """The paths changed between two console commits, repository-relative. A moved gitlink is followed into its submodule, so the files changed there are named under `private/<name>/` beside the gitlink itself; a submodule git cannot diff keeps the gitlink alone."""
     found = []
-    for name in git(live, "diff", "--name-only", old, new).stdout.splitlines():
+    for name in git(live, "diff", "--name-only", "--no-renames", old, new).stdout.splitlines():
         found.append(name)
         if not _is_gitlink(live, new, name):
             continue
@@ -3583,7 +3589,7 @@ def _diff_paths(live, old, new="HEAD"):
         after = git(live, "rev-parse", "-q", "--verify", "%s:%s" % (new, name)).stdout.strip()
         if not before or not after:
             continue
-        inner = git(pathlib.Path(live) / name, "diff", "--name-only", before, after)
+        inner = git(pathlib.Path(live) / name, "diff", "--name-only", "--no-renames", before, after)
         found += ["%s/%s" % (name, p) for p in inner.stdout.splitlines()]
     return found
 

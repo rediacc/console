@@ -6069,6 +6069,28 @@ def test_take_back_staged_leaves_a_foreign_migration_file_alone(repo):
     assert lines == [], "no unstage step ran"
 
 
+def test_take_back_staged_puts_back_both_sides_of_a_staged_rename(repo):
+    """A stopped `cherry-pick -n` of a commit that renames a migration (lease d778be9d-1770, `drizzle/0232_drop_stripe_columns.sql` held under `drizzle-held/`) stages the rename. `git diff --cached --name-only` detects it and names only the new path, so the unstage put back the added side and left the deletion staged, and the rollback was refused with the account checkout ahead of its gitlink."""
+    (repo / "drizzle").mkdir()
+    (repo / "drizzle" / "0232_a.sql").write_text("ALTER TABLE t DROP COLUMN c;\n")
+    sh(repo, "add", "--", "drizzle/0232_a.sql")
+    sh(repo, "commit", "-q", "-m", "migration", "--", "drizzle/0232_a.sql")
+    sh(repo, "switch", "-q", "-c", "lease-rename", "live")
+    (repo / "drizzle-held").mkdir()
+    sh(repo, "mv", "drizzle/0232_a.sql", "drizzle-held/0232_a.sql")
+    sh(repo, "commit", "-q", "-m", "hold the migration")
+    sha = sh(repo, "rev-parse", "HEAD")
+    sh(repo, "switch", "-q", "live")
+    sh(repo, "cherry-pick", "-n", sha)
+    lines: list[str] = []
+    runner = run.Runner(lines.append)
+    assert run._take_back_staged("l1", ".", repo, [sha], runner) is True, lines
+    assert sh(repo, "status", "--porcelain") == "", lines
+    assert (repo / "drizzle" / "0232_a.sql").read_text() == "ALTER TABLE t DROP COLUMN c;\n"
+    assert not (repo / "drizzle-held" / "0232_a.sql").exists()
+    assert any("2 path(s) of the stopped pick put back to HEAD" in line for line in lines), lines
+
+
 def test_control_take_back_staged_ignores_a_foreign_drizzle_file_when_the_lease_has_no_migration(
     repo,
 ):
