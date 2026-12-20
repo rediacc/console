@@ -36,3 +36,4 @@ Owns: .claude/hooks/stop/worklist.py, .claude/hooks/stop/wl_planrec.py, .claude/
     (ticked) 2026-12-06T04:39:33Z by d778be9d: commit:4aca69dc05 pytest -q .claude/rediacc_hooks/tests/test_wl_plan_verbs.py rc 0 (6 passed), --plan-tick --investigate present landed in 4aca69dc05
 - [x] T16 Docs. `docs/agent-reference/plan-records.md` documents `--plan-new` and `--plan-tick --investigate present` (the half of PLAN-ci-consolidation T20 that moved here with Part D on 2026-10-06). Proof: `check:ci-prose-style` and `check:ci-doc-region-parity` rc 0.
     (ticked) 2026-12-10T14:28:01Z by d778be9d: landed 50c55640ff; prose check on plan-records.md rc=0; the named doc-region-parity gate retired in 1ac2f5e375, its successor npx tsx scripts/gen/gen-docs.ts --check rc=0 commit:50c55640ff
+  (corrected 2026-12-20, d778be9d) check:ci-doc-region-parity now at check:ci-gen-gates, which runs the doc-region check as one of its legs since 2026-11-23.

@@ -121,7 +121,7 @@ Shared files edited after their earlier owner lands: CommandForm.tsx (PLAN-conso
   Owns: private/account/web/src/i18n/locales/*/console.json, packages/cli/src/i18n/locales/*/cli.json
   Depends on: CL4, CL6, CL7, CL8, CL11, CL12.
   Accept: `npm run check:ci-i18n-account-key-usage` rc 0, `npm run check:ci-i18n-cli-key-usage` rc 0, and `npm run ci -- --narrow` rc 0.
-    (ticked) 2026-11-24T22:42:43Z by d778be9d: CL13 landed: completion and commandLine strings in all 12 CLI and console locales; check:i18n rc 0, check:ci-i18n-account-key-usage rc 0
+    (ticked) 2026-11-24T22:42:43Z by d778be9d: CL13 landed: completion and commandLine strings in all 12 CLI and console locales; the retired i18n aggregate rc 0, check:ci-i18n-account-key-usage rc 0
     (corrected 2026-11-27T04:16Z by CL-W-AGENT-2) check:ci-i18n-cli-key-usage rc 0; 'npm run ci -- --narrow' was not run (review ab71afbe.2)
 - [x] CL14 [writer] Keyboard and IME contract tests (C28): arrow, Tab, Esc, history and `aria-activedescendant` on the panel prompt, the form line and Cmd+K; composition through CDP `Input.imeSetComposition` then `Input.insertText` asserting no suggestion is accepted mid-composition and the committed text lands; an Arabic page keeps the box `dir="ltr"`.
   Owns: private/account/e2e/tests/27-console/27-05-command-line-keyboard.test.ts, private/account/e2e/tests/27-console/27-06-command-line-ime.test.ts

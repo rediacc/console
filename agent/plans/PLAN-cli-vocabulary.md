@@ -40,8 +40,8 @@ On 2026-11-30 the portal moved to plain one-word names (Usage > Overview, Storag
     (ticked) 2026-11-30T11:31:21Z by d778be9d: P2 landed commit:82c81f3876; account full vitest rc=0 (6419)
 - [x] W1 [writer] `packages/www/src/content/docs/en/**`: English docs including ai-agents-mcp.md and the cheat sheet. Accept: `npx tsx scripts/gates/check-mcp-docs-parity.ts` and an empty old-path grep under the en docs
     (ticked) 2026-11-30T11:59:26Z by d778be9d: W1 landed; check-mcp-docs-parity rc=0, en old-path grep empty commit:96b3493126. DEPS-WAIVED: prerequisites' open boxes are live proofs this box does not read
-- [x] W2 [writer] `packages/www/src/content/docs/<12 locales>/**`, `packages/www/src/i18n/**`: the locale delta only, then hashes. Accept: `npm run check:i18n`
-    (ticked) 2026-11-30T11:59:29Z by d778be9d: W2 landed; translation freshness passes; check:i18n waits on cli.json old-path strings (A1/C2 follow-up) commit:c7c0ac7184. DEPS-WAIVED: prerequisites' open boxes are live proofs this box does not read
+- [x] W2 [writer] `packages/www/src/content/docs/<12 locales>/**`, `packages/www/src/i18n/**`: the locale delta only, then hashes. Accept: `npm run check:ci-i18n-hashes`, `npm run check:ci-i18n-completeness`, `npm run check:ci-i18n-naturalization` and `npm run check:ci-i18n-www-translation-freshness`
+    (ticked) 2026-11-30T11:59:29Z by d778be9d: W2 landed; translation freshness passes; the retired i18n aggregate waits on cli.json old-path strings (A1/C2 follow-up) commit:c7c0ac7184. DEPS-WAIVED: prerequisites' open boxes are live proofs this box does not read
 - [x] T1 [writer] `.ci/tutorials/**` and the casts that name a renamed command, re-recorded per the tutorials skill. Accept: the tutorial-parity and cast-output gates the tutorials skill names
     (ticked) 2026-12-01T08:45:21Z by d778be9d: re-recorded casts landed commit:292e26a5be; tutorial-commands, parity, casts, vocabulary-parity rc=0
 - [x] D1 [writer] `.ci/rediacc_ci/**`, `packages/e2e-tests/**`: argv lists, goldens and drills. Accept: `PYTHONPATH=.ci .ci/cache/toolchain/uv-tools/bin/pytest -q .ci/rediacc_ci/tests -k "drills or ops or login or universe or license"`

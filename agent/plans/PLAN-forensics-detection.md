@@ -101,7 +101,7 @@ D12. **Air-gapped (F14).** `rdc server bundle` fetches the stable bundle into `m
   Owns: packages/cli/src/services/server/bundle/**, packages/cli/src/services/server/install.ts, packages/cli/src/commands/server.ts, packages/cli/src/services/server/__tests__/bundle*.test.ts
   Depends on: FD4.
   Accept: `cd packages/cli && npx vitest run src/services/server/__tests__/bundle.test.ts src/services/server/__tests__/bundle-cli.test.ts` rc 0; `npm run check:ci-cli-contract` rc 0.
-    (ticked) 2026-11-25T18:14:17Z by d778be9d: FD9 signed bundle manifest, --signer on install and upgrade, models fetch, 12 locales; verify --changed rc 0, check:i18n rc 0; landed 8380493cb2. DEPS-WAIVED: used prerequisites landed
+    (ticked) 2026-11-25T18:14:17Z by d778be9d: FD9 signed bundle manifest, --signer on install and upgrade, models fetch, 12 locales; verify --changed rc 0, the retired i18n aggregate rc 0; landed 8380493cb2. DEPS-WAIVED: used prerequisites landed
 - [x] FD10 [writer] Add `WK_PUBLIC_DATA_BUCKET`, `WK_PUBLIC_DATA_ORIGIN` and `WK_MODEL_ED25519_PUBLIC_KEY` to well-known.env, the `model-signing` profile and map entry, the key export in local_common.py and ci-build-renet.yml, and `rediacc_ci.ops.publish_models` (pack, sign, upload with D8 headers, edge percent, promote to stable, `--dry-run`) with its test.
   Owns: .ci/config/well-known.env, .ci/config/secret-supply.json, .ci/config/bws-secret-map.json, .ci/rediacc_ci/core/local_common.py, .github/workflows/ci-build-renet.yml, .ci/rediacc_ci/ops/publish_models.py, .ci/rediacc_ci/tests/test_ops_publish_models.py
   Depends on: FD5, FD6, PLAN-tooling-code-reduction.md#CR2.

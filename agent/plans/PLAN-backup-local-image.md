@@ -382,8 +382,8 @@ R2's changes:
   Owns: packages/cli/src/commands/backup-image.ts (new), packages/cli/src/services/backup-image/session.ts (new), packages/cli/src/services/backup-image/transfer.ts (new), packages/cli/src/remote/sync/image-rsync.ts (new), packages/cli/src/remote/sftp/client.ts (one execSession method only), packages/cli/src/commands/backup.ts (one register call and the restoredIdentity export only), packages/cli/scripts/generate-cli-contract.ts (two PROXY_EXCLUSIONS entries only), packages/cli/src/config/command-metadata.ts (two mcpExcludeReason entries only), packages/cli/src/utils/command-policy.ts (two CMD entries only), packages/shared/src/cli-contract/data/contract.generated.ts (regenerated only), packages/cli/src/i18n/locales/en/cli.json. Accept: the T1 command above rc 0, `npx tsc --noEmit --project packages/cli/tsconfig.json` rc 0, and `npm run check:ci-i18n-cli-key-usage` rc 0.
 
 - [x] I1 [writer] i18n in the 12 derived CLI locales. Follows C1. The new en keys and the reworded pool line are naturalized per docs/i18n/CONVENTIONS.md.
-  Owns: packages/cli/src/i18n/locales/*/cli.json (non-en). Accept: `npm run check:i18n` rc 0.
-    (ticked) 2026-10-29T14:57:23Z by d778be9d: commit:9099c59a5 check:i18n rc=0, check:i18n:hashes rc=0
+  Owns: packages/cli/src/i18n/locales/*/cli.json (non-en). Accept: `npm run check:ci-i18n-hashes` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-i18n-cli-key-usage` rc 0.
+    (ticked) 2026-10-29T14:57:23Z by d778be9d: commit:9099c59a5 the retired i18n aggregate rc=0, check:i18n:hashes rc=0
 
 - [x] D1 [writer] Docs. Follows C1.
   - A new page, backup-download.md, in English first, then translated into the 12 other languages. It covers:
@@ -395,8 +395,8 @@ R2's changes:
     - external drive caveats (FAT32, exFAT without sparse support, local CoW snapshots);
     - upload, and finding stale snapshots with `machine status` and `machine prune`.
   - The lead regenerates cli-application.md with `npm run generate:cli-docs -w @rediacc/www`.
-  Owns: packages/www/src/content/docs/*/backup-download.md (new), packages/www/src/content/docs/*/cli-application.md (regenerated only). Accept: `npm run check:i18n` rc 0.
-    (ticked) 2026-10-30T22:53:37Z by d778be9d: commit:8165aa358 packages/www/src/content/docs/en/backup-download.md:1; 13 locale pages; check:i18n rc 0
+  Owns: packages/www/src/content/docs/*/backup-download.md (new), packages/www/src/content/docs/*/cli-application.md (regenerated only). Accept: `npm run check:ci-i18n-www-translation-freshness` rc 0, `npm run check:ci-i18n-docs-untranslated` rc 0 and `npm run check:ci-i18n-www-cli-docs` rc 0.
+    (ticked) 2026-10-30T22:53:37Z by d778be9d: commit:8165aa358 packages/www/src/content/docs/en/backup-download.md:1; 13 locale pages; the retired i18n aggregate rc 0
 
 - [x] V1 [lead] The VM proof for the renet change. `npm run vm:check -- --changed` must report VERIFIED on the tree carrying R1 and R2, as the push guard requires for the renet trigger paths.
   Owns: agent/plans/PLAN-backup-local-image.md. Accept: `npm run vm:check -- --changed` rc 0 with a VERIFIED receipt, and `PYTHONPATH=.ci python3 -m rediacc_ci.testrun.e2e --workers 1 --config playwright.backup-storage.config.ts --test 26-backup-storage-cli --fail-on-skip` rc 0 (PLAN-jobs-backup-real-machine-tests E2).

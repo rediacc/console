@@ -107,7 +107,7 @@ D8. **Strings.** Report labels live in a server namespace `forensicsReport` (13 
   Owns: private/account/src/i18n/locales/*/forensicsReport.json, private/account/web/src/i18n/locales/*/forensics.json, packages/cli/src/i18n/locales/*/cli.json
   Depends on: FR8, FR9, FR10.
   Accept: the retired i18n aggregate check rc 0, `npm run check:ci-i18n-account-key-usage` rc 0 and `npm run check:ci-i18n-cli-key-usage` rc 0.
-    (ticked) 2026-11-25T17:44:05Z by d778be9d: FR11 forensicsReport keys in the 12 other locales, hashes locked; check:i18n rc 0 (forensics.json and cli.json halves wait on FR8 and FR9); landed 4474dcde99. DEPS-WAIVED: used prerequisites landed
+    (ticked) 2026-11-25T17:44:05Z by d778be9d: FR11 forensicsReport keys in the 12 other locales, hashes locked; the retired i18n aggregate rc 0 (forensics.json and cli.json halves wait on FR8 and FR9); landed 4474dcde99. DEPS-WAIVED: used prerequisites landed
 - [x] FR12 [lead] Mint one report key pair per target (bench, eu, the two other production regions), store each in bws, set `REPORT_ED25519_PRIVATE_KEY` and `REPORT_ED25519_PUBLIC_KEY` as account Worker secrets bench first, and upload the pinned Noto subsets to `data.rediacc.com/fonts/`.
   Owns: none -- Cloudflare secrets, bws entries and public-bucket objects only, no tracked file
   Depends on: FR5, FR6.
@@ -117,7 +117,7 @@ D8. **Strings.** Report labels live in a server namespace `forensicsReport` (13 
   Owns: private/account/e2e/tests/27-console/27-6*-forensics-reports.test.ts
   Depends on: FR8.
   Accept: `(cd private/account/e2e && npx playwright test tests/27-console/27-60-forensics-reports.test.ts --project=chromium)` rc 0.
-    (ticked) 2026-11-26T11:56:53Z by d778be9d: FR13 spec 27-60-forensics-reports passes live against a local TEST_MODE account server (chromium, 1 passed rc 0), report generation signing with the TEST_MODE report keys; web vitest 112 passed, check:i18n rc 0 commit:cb4565c16e plan:agent/plans/PLAN-forensics-reports.md
+    (ticked) 2026-11-26T11:56:53Z by d778be9d: FR13 spec 27-60-forensics-reports passes live against a local TEST_MODE account server (chromium, 1 passed rc 0), report generation signing with the TEST_MODE report keys; web vitest 112 passed, the retired i18n aggregate rc 0 commit:cb4565c16e plan:agent/plans/PLAN-forensics-reports.md
 - [x] LP-bench [live] Deploy the branch's account Worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`), declare an incident on a bench repo with captured flows, generate the early-warning and notification stages, scan the PDF's QR to the bench verify route, and verify the JSON with `./rdc.sh --config eu-bench forensics verify --report <file>`; cli-bench runs as additional verification.
   Accept: live-proof bench account-smoke
     (ticked) 2026-12-09T17:12:37Z by d778be9d: tick-proven: live-proof lp-22d1410ea10f bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d

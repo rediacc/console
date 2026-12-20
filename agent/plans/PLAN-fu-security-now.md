@@ -75,7 +75,7 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Depends on: FS7.
   Owns: packages/cli/src/commands/repo-autostart-list.ts, packages/cli/src/commands/__tests__/repo-autostart-list-needs-secrets.test.ts (new), packages/cli/src/i18n/locales/*/cli.json. Tests first: a render test for the new code. Accept: `(cd packages/cli && npx vitest run src/commands) && the retired i18n aggregate check rc 0
     (ticked) 2026-12-08T17:37:37Z by d778be9d: FS8 present: needs-secrets render and needsSecretsHint in all 13 CLI locales, commit c8ae8ab2d4; cd packages/cli && npx vitest run src/commands rc=0 (2863 passed) commit:c8ae8ab2d4
-- [x] FS9 [writer] S6 English: correct packages/www/src/content/docs/en/risk-free-upgrades.md:52-69, security-advisories-fixes.md:15 and :40-56, tutorial-forking.mdx:83 and ai-agents-safety-secrets.md:62 to what the code does today.
+- [x] FS9 [writer] S6 English: correct packages/www/src/content/docs/en/risk-free-upgrades.md:52-69, security-advisories-fixes.md:15 and :40-56, packages/www/src/content/docs/en/tutorial-forking.mdx:83 and packages/www/src/content/docs/en/ai-agents-safety-secrets.md:62 to what the code does today.
   (corrected 2026-12-18, plan citation repair) security-advisories-fixes.md:15 now at packages/www/src/content/docs/en/security-advisories-fixes.md:15.
   Depends on: none.
   Owns: those four English files. Text only, no red-first test. Accept: `npm run validate:content -w @rediacc/www` rc 0

@@ -90,7 +90,7 @@ Worklist: #14adbaec, PR-TASK 5eb69cff
 
 ### Wave 4: retention and docs
 - [ ] R1 [live] At cutover + 30 days: final `backup_d1` export of the old D1s, drop them from PROTECTED_DATABASES, `d1_relocate retire --yes-delete <name>` each, delete the old default-jurisdiction bench buckets after `--verify --deep`. Accept: `d1_relocate retire --from account-eu --to account-eu-j --write --yes-delete account-eu` rc 0
-- [ ] D1 [docs] data-regions.md and legal-data-sovereignty.md in every locale: the EU database row and bullet say "EU jurisdiction (guaranteed)" once P5 passes; private/account/docs for the D1 name. Accept: `npm run check:i18n` rc 0
+- [ ] D1 [docs] data-regions.md and legal-data-sovereignty.md in every locale: the EU database row and bullet say "EU jurisdiction (guaranteed)" once P5 passes; private/account/docs for the D1 name. Accept: `npm run check:ci-i18n-www-translation-freshness` rc 0 and `npm run check:ci-i18n-docs-untranslated` rc 0
 
 ## Risks
 - A freeze longer than about 25 minutes risks replicate messages reaching the DLQ; B6 timings size it and the hourly sweep re-kicks.

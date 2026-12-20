@@ -185,9 +185,9 @@ Order: S1; then A1 and C1 in parallel; A2-A4 after A1, C2-C4 after C1; P1-P2 aft
     Owns: packages/cli/src/i18n/locales/{ar,de,es,et,fr,it,ja,ko,pt,ru,tr,zh}/cli.json, private/account/web/src/i18n/locales/*/admin.json, private/account/web/src/i18n/locales/*/settings.json, the hash files `i18n:generate-hashes` writes
     Depends on: C4, P1, P2.
     Needs: none
-    Accept: `npm run check:i18n` exits 0, `check-i18n-naturalization` included.
+    Accept: `npm run check:ci-i18n-hashes`, `npm run check:ci-i18n-completeness`, `npm run check:ci-i18n-cli-key-usage`, `npm run check:ci-i18n-account-key-usage` and `npm run check:ci-i18n-naturalization` exit 0.
     (ticked) 2026-11-19T06:32:13Z by d778be9d: commit:49c8b1d0d commit:4b8970cc8 12 CLI + portal locales naturalized; completeness, hashes, command-parity rc 0
-    Note (2026-11-19): the Accept names `npm run check:i18n`; the tick recorded its three component checks only. A re-run on 2026-11-19 exits 1 on keys outside D2 (cli `commands.backup.verify.optionRestoreTo` changed and 10 new account-web `partner.customers.*` keys), so the D2 keys themselves are not among the stale ones.
+    Note (2026-11-19): the Accept named the retired i18n aggregate; the tick recorded its three component checks only. A re-run on 2026-11-19 exits 1 on keys outside D2 (cli `commands.backup.verify.optionRestoreTo` changed and 10 new account-web `partner.customers.*` keys), so the D2 keys themselves are not among the stale ones.
 - [x] D3 [writer] (W-DOCS) www docs: cli-application.md regenerated for every locale, the hint and `next` option described in ai-agents-json-output.md, `rdc feedback` rows in rdc-cheat-sheet.md
     Owns: packages/www/src/content/docs/*/cli-application.md, packages/www/src/content/docs/en/ai-agents-json-output.md, packages/www/src/content/docs/en/rdc-cheat-sheet.md
     Depends on: D2.

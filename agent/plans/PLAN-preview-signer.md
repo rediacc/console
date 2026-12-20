@@ -263,7 +263,7 @@ A fork preview never gets a signer. `deploy-preview` gains `github.event.pull_re
 - [x] I1 [lead] The other twelve CLI locales for C2's and C4's strings through the naturalization pipeline (docs/i18n/CONVENTIONS.md), then `npm run i18n:generate-hashes`.
   Owns: packages/cli/src/i18n/locales/**.
   Depends on: C2, C4.
-  Accept: `npm run -s check:i18n` rc 0.
+  Accept: `npm run -s check:ci-i18n-hashes` rc 0, `npm run -s check:ci-i18n-completeness` rc 0 and `npm run -s check:ci-i18n-cli-key-usage` rc 0.
     (ticked) 2026-11-23T09:14:12Z by ace763dd: commit:c6e89f9d76 fileline:packages/www/scripts/lib/cli-reference-catalog.js:1 -- 52 preview keys in all 12 CLI locales (plus cli.docs.sectionTitles.preview), hashes regenerated, LOCAL_GROUPS preview, www CLI docs and search index regenerated; check:ci-i18n-hashes, i18n-completeness, i18n-www-cli-docs, search-index, test-www (404) rc 0
 - [x] T1 [writer] The preview seed gives the smoke organisation a `pv-` subscription (D3), and the smoke test's three licence checks return (`PREVIEW_HAS_SIGNER = true`), removing the skip of 0226e1bd7, and verify the embedded cert chains to the production public key.
   Owns: .ci/scripts/test/smoke-test-preview.ts.

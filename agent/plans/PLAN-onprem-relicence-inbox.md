@@ -66,7 +66,7 @@ This plan moves every cert source onto one validator and one apply service, adds
     (ticked) landed: account 7a9e23a via gitlink commit:370c26926c
 - [x] D1 [writer] The docs: the cert-upload reason codes and the inbox relicence path, then the inbox and boot quarantine in `on-premise.md`, naturalized into the 12 locales, with the search index regenerated.
   Owns: packages/www/src/content/docs/*/on-premise.md, packages/www/src/content/docs/*/license-chain.md, packages/www/public/search-index-*.json
-  Accept: `npm run check:i18n` rc 0 and the www build rc 0.
+  Accept: `npm run check:ci-i18n-www-translation-freshness` rc 0, `npm run check:ci-i18n-docs-untranslated` rc 0 and the www build rc 0.
     (ticked) landed: commit:c09aaca393 (English reason codes) and commit:6f08c85a97 (12 locales); commit:d4b708d161 (English inbox and quarantine) and commit:416242399d (12 locales); commit:da20938bbf (search index)
 - [ ] L1 [live] hostinger acme.rediacc.io, through `./rdc.sh --config eu-bench`: `server upgrade` migrates any leftover `DELEGATION_CERT_BASE64`; `server licence` with the current cert answers already-current; a control with an older cert is rejected `not-newer` and the live cert is unchanged; after a revoke and reissue, `server licence` is applied and the `certId` is confirmed. Then a forced bad live file: the server stays up on the free tier, `server status` shows REFUSED, and `server licence` repairs it.
   Owns: none (runs only)

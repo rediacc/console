@@ -54,7 +54,7 @@ Worklist: #ad4d5f4e, PR-TASK 79b7e92e
     (ticked) 2026-11-13T11:01:11Z by d778be9d: commit:e3c2d2ef12 bench_access pins + verify-pinned; pytest test_ops_bench_access 67 passed
 - [x] W3 [writer] `rdc config import-machine` (Design 5) with i18n in every locale.
   Tests: absent repos and tags added; equal entries no-op; a same-name repo with a different GUID refuses; a differing strategy refuses without `--strategy-from-source`; no credential, key or GUID value in output; the write goes through `updateSyncedConfig`.
-  Accept: `cd packages/cli && npx vitest run src/commands/__tests__/config-import-machine.test.ts` rc 0, plus `npm run check:i18n` rc 0
+  Accept: `cd packages/cli && npx vitest run src/commands/__tests__/config-import-machine.test.ts` rc 0, plus `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-i18n-cli-key-usage` rc 0
     (ticked) 2026-11-13T12:02:54Z by d778be9d: commit:3cbf695ba106 vitest passed 11 at rc=0 on the landed tree. DEPS-WAIVED: the import-machine verb is pure CLI code and needs no output of the prerequisite plan
 - [x] W4 [writer] The rotation tool `rdcConfig` and its test move to eu-bench. Accept: `cd private/account && npx vitest run tests/integration/rotation-observability-restart.test.ts` rc 0
     (ticked) 2026-11-13T11:01:16Z by d778be9d: commit:df30b6993d rotation rdcConfig eu-bench; vitest rotation-observability-restart 9 passed

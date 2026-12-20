@@ -83,6 +83,7 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Depends on: AC7.
   Brief: package/docs/07-agent-workflow.md section 2 step 7 and section 4 ("every new English string has an i18n key in all 13 locales"); package/docs/02-decisions.md T8 (theme names stay as is in every locale).
     (ticked) 2026-12-19T13:04:01Z by d778be9d: landed through gitlink commit 1ce5ff5b74 on HEAD (the account submodule commit it carries adds the shell namespace in every locale): all 12 locale shell.json files hold the 13 shell keys; accept run 2026-12-19: check:ci-i18n-completeness, check:ci-i18n-cross-locale-core and check:ci-i18n-hashes rc=0, the placeholder check the box names having been folded into cross-locale-core by 7cef85102e
+  (corrected 2026-12-20, d778be9d) check:ci-i18n-placeholders now at check:ci-locale-values, the table-driven locale-values gate that replaced it on 2026-12-08.
 
 ### Phase P3: live proof
 

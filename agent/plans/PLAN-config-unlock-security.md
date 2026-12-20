@@ -398,7 +398,7 @@ The console's claim panel ships only once slices are live (H5 after E8 and E12),
     (ticked) 2026-12-02T00:41:33Z by d778be9d: E13 landed cc1aedceb1, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
 - [x] I4 [writer] Copy for phase 4 (slices, unattended approvals, the claim panel) in en and 12 locales. Accept: `npm run check:i18n` rc 0
   (corrected 2026-12-18, plan citation repair) the gate named above is retired.
-    (ticked) 2026-12-02T03:46:38Z by d778be9d: I4: landed commit:bfe934b2ad, verified on the landed tree (13 locales, check:i18n rc=0); HEAD commit:808614bce4 DEPS-WAIVED: dependency boxes landed in the same wave on this branch
+    (ticked) 2026-12-02T03:46:38Z by d778be9d: I4: landed commit:bfe934b2ad, verified on the landed tree (13 locales, the retired i18n aggregate rc=0); HEAD commit:808614bce4 DEPS-WAIVED: dependency boxes landed in the same wave on this branch
 - [x] H5 [writer] `TrustClaim.tsx`: the two-tier claim panel in console settings and on the executor picker (Design H), after E8 and E12 land.
   Accept: `(cd private/account/web && npx vitest run src/components/console/__tests__/TrustClaim.test.tsx)` rc 0
     (ticked) 2026-12-02T03:46:35Z by d778be9d: H5: landed commit:bfe934b2ad, verified on the landed tree (web agent-grants/trust/lib/pages 1199 passed); HEAD commit:808614bce4 DEPS-WAIVED: dependency boxes landed in the same wave on this branch

@@ -217,7 +217,7 @@ Most of this exists already, and A1 pins it with tests:
   - `--check` and `--dry-run` never send `dryRun:false`.
 
   Owns: packages/cli/src/commands/backup-reconcile.ts (new), packages/cli/src/commands/backup-storage.ts (the registerBackupStorageCommands line only), packages/cli/src/commands/__tests__/backup-reconcile.test.ts (new), packages/cli/src/i18n/locales/*/cli.json (reconcile keys only, under lease), packages/shared/src/cli-contract/** and packages/www/src/content/docs/*/cli-application.md (regenerated only).
-  Accept: `npm run test:unit -w @rediacc/cli -- backup-reconcile` rc 0, `npm run typecheck -w @rediacc/cli` rc 0, `npm run check:ci-cli-contract` rc 0 and `npm run check:i18n` rc 0.
+  Accept: `npm run test:unit -w @rediacc/cli -- backup-reconcile` rc 0, `npm run typecheck -w @rediacc/cli` rc 0, `npm run check:ci-cli-contract` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-i18n-cli-key-usage` rc 0.
 
 - [x] L0 [live, read-only, now] Capture hostinger's state before any nightly run or deploy.
   1. `./rdc.sh --config eu-remote backup usage -o json` records storedBytes, chunkCount and the mautic lineage row.

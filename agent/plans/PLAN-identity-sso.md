@@ -230,7 +230,7 @@ Identity rows are deleted on user erasure, keeping only `sha256(issuer|subject)`
   Depends on: L4.
   Needs: none
     (ticked) 2026-12-03T12:43:31Z by d778be9d: L9 portal sign-in UI landed in dca405285e: provider buttons, SsoContinue, the link card; identity-login 16 tests and three web suites rc 0 on the landed tree
-- [x] L10 [writer] Docs and translations for phases 0-1: packages/www/src/content/docs/en/single-sign-on.md (new: social sign-in, linking, the credential lock, org-bound sessions) and account-security.md (linked identities), then the new en keys of identity.json, auth.json, settings.json, cli.json and the pages into the 12 other locales through the naturalization pipeline (sonnet), hashes locked. Accept: `npm run check:i18n` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
+- [x] L10 [writer] Docs and translations for phases 0-1: packages/www/src/content/docs/en/single-sign-on.md (new: social sign-in, linking, the credential lock, org-bound sessions) and account-security.md (linked identities), then the new en keys of identity.json, auth.json, settings.json, cli.json and the pages into the 12 other locales through the naturalization pipeline (sonnet), hashes locked. Accept: `npm run check:ci-i18n-hashes` rc 0, `npm run check:ci-i18n-www-translation-freshness` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
   Depends on: F14, L7, L9.
   Needs: none
     (ticked) 2026-12-10T12:42:19Z by d778be9d: L10 already landed: en single-sign-on.md (2629de729c 83d343424b 47659c6c80) and 12 locales (5ee8d9e984 dfd4c2bd9c 6d9de5de81); i18n checks rc 0; claims match session.service.ts, github.ts, local-factor.ts, constants.ts commit:5ee8d9e984
@@ -276,7 +276,7 @@ Identity rows are deleted on user erasure, keeping only `sha256(issuer|subject)`
   Depends on: O4, O5, O8.
   Needs: none
     (ticked) 2026-12-07T16:48:24Z by d778be9d: spec landed in private/account b8e81372 08ac7312 a044df8e; account_e2e --grep @sso rc 0, 3 passed against a real Keycloak (bare npx playwright needs the harness env)
-- [ ] O10 [writer] Docs and translations for phase 2: single-sign-on.md (org connections, the login URL, verified domains, JIT and company-managed users, IdP MFA, break-glass) and the new keys and page into the 12 other locales (sonnet), hashes locked. Accept: `npm run check:i18n` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
+- [ ] O10 [writer] Docs and translations for phase 2: single-sign-on.md (org connections, the login URL, verified domains, JIT and company-managed users, IdP MFA, break-glass) and the new keys and page into the 12 other locales (sonnet), hashes locked. Accept: `npm run check:ci-i18n-hashes` rc 0, `npm run check:ci-i18n-www-translation-freshness` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
   Depends on: O8.
   Needs: none
 - [ ] LB2 [live] On bench eu with the branch deployed and the Zitadel free-tier connection of Operator step 7 on a PROFESSIONAL org: the TXT record verifies, a JIT user signs in through the org URL, the owner's break-glass works, a Zitadel back-channel logout ends the session. Accept: the response bodies, the event rows and screenshots recorded in the box tick.
@@ -300,7 +300,7 @@ Identity rows are deleted on user erasure, keeping only `sha256(issuer|subject)`
 - [ ] E5 [writer] Keycloak SCIM e2e in private/account/e2e/tests/31-sso/scim.spec.ts: a SCIM client adds two users and a group, the group maps to a team, a removal of a store key holder suspends instead of removing. Accept: `cd private/account/e2e && npx playwright test tests/31-sso/scim.spec.ts` rc 0.
   Depends on: E3, O9.
   Needs: none
-- [ ] E6 [writer] Support recovery runbook per D11 at private/account/docs/runtime/sso-support-recovery.md and the docs and translations for phase 3: single-sign-on.md (enforcement, SCIM, group mapping, frozen enforcement on downgrade), the new keys and page into the 12 other locales (sonnet), hashes locked. Accept: `npm run check:i18n` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
+- [ ] E6 [writer] Support recovery runbook per D11 at private/account/docs/runtime/sso-support-recovery.md and the docs and translations for phase 3: single-sign-on.md (enforcement, SCIM, group mapping, frozen enforcement on downgrade), the new keys and page into the 12 other locales (sonnet), hashes locked. Accept: `npm run check:ci-i18n-hashes` rc 0, `npm run check:ci-i18n-www-translation-freshness` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
   Depends on: E4.
   Needs: none
 - [ ] LB3 [live] On bench eu with the branch deployed on a BUSINESS org with the Zitadel connection: enforcement on ends a member's password session and CLI token for that org; a Zitadel SCIM push adds a user and a group mapped to a team; removing the store's second key holder suspends the membership with the owner alert; a lapse through `revertOverdue` leaves enforcement on and pauses SCIM. Accept: the response bodies, the CLI output, the event rows and screenshots recorded in the box tick.
@@ -318,7 +318,7 @@ Identity rows are deleted on user erasure, keeping only `sha256(issuer|subject)`
 - [ ] H3 [writer] Deployment scope per D13: identities on an on-premise instance carry the deployment id and never link to a shared-region identity; tests first: a shared-region identity key presented on a dedicated instance creates no link. Accept: `cd private/account && npx vitest run tests/integration/identity-deployment-scope.test.ts` rc 0.
   Depends on: H1.
   Needs: none
-- [ ] H4 [writer] Docs and translations for phase 4: single-sign-on.md (dedicated instances: SAML, LDAP, deployment-scoped identities) and private/account/docs/enterprise.md's sign-in section, the new keys and page into the 12 other locales (sonnet), hashes locked. Accept: `npm run check:i18n` rc 0 and `npm run check:ci-prose-style` rc 0.
+- [ ] H4 [writer] Docs and translations for phase 4: single-sign-on.md (dedicated instances: SAML, LDAP, deployment-scoped identities) and private/account/docs/enterprise.md's sign-in section, the new keys and page into the 12 other locales (sonnet), hashes locked. Accept: `npm run check:ci-i18n-hashes` rc 0, `npm run check:ci-i18n-completeness` rc 0, `npm run check:ci-i18n-www-translation-freshness` rc 0 and `npm run check:ci-prose-style` rc 0.
   Depends on: H2, H3.
   Needs: none
 - [ ] LB4 [live] A local on-premise container (private/account/Dockerfile, the on-premise entry) beside the Keycloak fixture: a SAML sign-in and an LDAP sign-in each bind a session to the instance's org, and the shared-region bundle built from the same tree carries neither library. Accept: the sign-in bodies, the bundle grep output and the container logs recorded in the box tick.

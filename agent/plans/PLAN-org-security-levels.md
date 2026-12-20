@@ -235,10 +235,10 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
   Depends on: T2.
   Needs: none
     (ticked) 2026-12-06T04:40:30Z by d778be9d: commit:a827ec8f85 cd packages/cli && npx vitest run org-2fa-client-text.test.ts rc 0 (3 passed)
-- [x] T6 [writer] Docs and translations for phases 1-2: packages/www/src/content/docs/en/organization-security.md (new page: member 2FA status, the requirement, grace, suspension, recovery) and account-security.md (backup-code confirm), then the new en keys of team.json, settings.json, orgSecurity.json, cli.json and the pages into the 12 other locales through the naturalization pipeline (sonnet), hashes locked. Accept: `npm run check:i18n` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
+- [x] T6 [writer] Docs and translations for phases 1-2: packages/www/src/content/docs/en/organization-security.md (new page: member 2FA status, the requirement, grace, suspension, recovery) and account-security.md (backup-code confirm), then the new en keys of team.json, settings.json, orgSecurity.json, cli.json and the pages into the 12 other locales through the naturalization pipeline (sonnet), hashes locked. Accept: `npm run check:ci-i18n-hashes` rc 0, `npm run check:ci-i18n-www-translation-freshness` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
   Depends on: M2, T3, T4, T5.
   Needs: none
-    (ticked) 2026-12-10T07:39:34Z by d778be9d: present: check:i18n rc 0, check:ci-i18n-completeness rc 0, prose-style no finding on the page (rc 1 from two R19 findings elsewhere) commit:6018c0db7b
+    (ticked) 2026-12-10T07:39:34Z by d778be9d: present: the retired i18n aggregate rc 0, check:ci-i18n-completeness rc 0, prose-style no finding on the page (rc 1 from two R19 findings elsewhere) commit:6018c0db7b
 - [ ] LV2 [live] On bench eu with the branch deployed: the owner enables the requirement with a 1-day grace through the portal; a member without 2FA gets the enable mail; with the deadline moved past by a test seam, the member's portal shows the setup screen, `rdc` with that member's token prints the org refusal, the member enables TOTP and both work again at once; the owner digest arrives; the events read back. Accept: the mails, the CLI output, screenshots and the event rows recorded in the box tick.
   Depends on: T6.
   Needs: bench-deploy
@@ -297,7 +297,7 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
   Depends on: D1, D2.
   Needs: none
     (ticked) 2026-12-06T04:40:48Z by d778be9d: commit:d23ab6822c cd private/account/web && npx vitest run invite-domains.test.tsx rc 0
-- [ ] I1 [writer] Docs and translations for phases 3-5: organization-security.md (sessions, the three floors, invite domains, mandatory mails), then the new keys and the page into the 12 other locales (sonnet), hashes locked. Accept: `npm run check:i18n` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
+- [ ] I1 [writer] Docs and translations for phases 3-5: organization-security.md (sessions, the three floors, invite domains, mandatory mails), then the new keys and the page into the 12 other locales (sonnet), hashes locked. Accept: `npm run check:ci-i18n-hashes` rc 0, `npm run check:ci-i18n-www-translation-freshness` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
   Depends on: S3, K4, D3.
   Needs: none
 - [ ] LV5 [live] On bench eu with the branch deployed: an invitation to an unlisted domain is refused in the portal, a listed subdomain is admitted, and a member who opted out of the new-device mail receives it after the org makes it mandatory. Accept: the refusal body, the received mail and screenshots recorded in the box tick.
@@ -364,7 +364,7 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
   Depends on: A1.
   Needs: none
     (ticked) 2026-12-06T04:41:03Z by d778be9d: commit:5c193722a1 cd private/account/web && npx vitest run pending-changes.test.tsx rc 0
-- [ ] I2 [writer] Docs and translations for phases 6-8: organization-security.md (levels with their values generated from the registry, Custom, the preview, the checklist and score, the approval and drift rules), then the new keys and the page into the 12 other locales (sonnet), hashes locked. Accept: `npm run check:i18n` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
+- [ ] I2 [writer] Docs and translations for phases 6-8: organization-security.md (levels with their values generated from the registry, Custom, the preview, the checklist and score, the approval and drift rules), then the new keys and the page into the 12 other locales (sonnet), hashes locked. Accept: `npm run check:ci-i18n-hashes` rc 0, `npm run check:ci-i18n-www-translation-freshness` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
   Depends on: P4, C2, A2, A4.
   Needs: none
 - [ ] LV8 [live] On bench eu with the branch deployed, an org at Hardened with one admin: the admin loosens the idle lock, gets the pending banner, the owner approves, the drift notice and mails reach the owner and the security contact; in an org with only its owner, a loosening applies after the 24 h seam and a cancel stops a second one. Accept: the pending rows, the mails, the events and screenshots recorded in the box tick.
@@ -380,7 +380,7 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
 - [ ] X2 [writer] Portal export button in OrgSecurity.tsx with the format choice; English keys; test first: the button downloads the chosen format. Accept: `cd private/account/web && npx vitest run src/pages/__tests__/org-security-export.test.tsx` rc 0.
   Depends on: X1.
   Needs: none
-- [ ] X3 [writer] Legal pages per D11: packages/www/src/content/docs/en/legal-soc2.md and legal-iso27001.md gain the settings-to-controls section, and a shared test asserts every control id in the registry appears on its page; then the 12 other locales (sonnet), hashes locked. Accept: `cd packages/shared && npx vitest run src/policy/__tests__/security-levels-controls-doc.test.ts` rc 0, `npm run check:i18n` rc 0 and `npm run check:ci-prose-style` rc 0.
+- [ ] X3 [writer] Legal pages per D11: packages/www/src/content/docs/en/legal-soc2.md and legal-iso27001.md gain the settings-to-controls section, and a shared test asserts every control id in the registry appears on its page; then the 12 other locales (sonnet), hashes locked. Accept: `cd packages/shared && npx vitest run src/policy/__tests__/security-levels-controls-doc.test.ts` rc 0, `npm run check:ci-i18n-www-translation-freshness` rc 0, `npm run check:ci-i18n-docs-untranslated` rc 0 and `npm run check:ci-prose-style` rc 0.
   Depends on: X1.
   Needs: none
 - [ ] LV9 [live] On bench eu with the branch deployed: the owner exports JSON and CSV, both list every registry entry with the org's values and the LV8 approver, and the export event reads back. Accept: both files' row counts, one sample row and the event row recorded in the box tick.

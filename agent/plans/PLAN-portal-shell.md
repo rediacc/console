@@ -49,7 +49,7 @@ Owner: d778be9d
     (ticked) 2026-12-01T09:33:32Z by d778be9d: landed, gitlink commit:1766e8a618; web 417 tests rc=0
 - [x] PS6 [writer] AI chat panel (Design 12): toggle and host hidden while the conversation has no run or approval, shown with the first run; the existing panel tests updated to a conversation with a run plus one for the empty state. Accept: `(cd private/account/web && npx vitest run src/pages/console/__tests__/ai-chat-page.test.tsx src/components/ai/chat)` rc 0
     (ticked) 2026-12-01T09:33:33Z by d778be9d: landed, gitlink commit:1766e8a618; web 417 tests rc=0
-- [x] PS7 [writer] Translate every new account-web key into the 12 other locales, naturalized per docs/i18n/CONVENTIONS.md, then `npm run i18n:generate-hashes -- --surface account-web`. Accept: `npm run check:i18n` rc 0, account and web typecheck rc 0, biome clean on the touched files
+- [x] PS7 [writer] Translate every new account-web key into the 12 other locales, naturalized per docs/i18n/CONVENTIONS.md, then `npm run i18n:generate-hashes -- --surface account-web`. Accept: `npm run check:ci-i18n-hashes` rc 0, `npm run check:ci-i18n-completeness` rc 0, `npm run check:ci-i18n-account-key-usage` rc 0, account and web typecheck rc 0, biome clean on the touched files
     (ticked) 2026-12-01T09:33:35Z by d778be9d: landed, gitlink commit:1766e8a618; web 417 tests rc=0
 - [x] LP-bench [live] Deploy the account Worker to the eu bench, sign in as a customer with a bench machine: the sidebar order and separators, Inventory cards filling and refreshing, a machine-slots request filed, approved by root on the Requests page with the slots raised and both notices shown, and the search tabs. Accept: screenshots and `live_proof record`
   Accept: live-proof bench account-smoke

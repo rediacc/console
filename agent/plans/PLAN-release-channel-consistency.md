@@ -96,7 +96,7 @@ Controls: each rule plants its violation into a temporary copy of the real file 
 
 ### Phase 4: CLI text
 
-- [ ] C1 [writer] `commands.update.channelDescription` reads "Set the release channel: edge (the public service), stable (the enterprise line) or pr-N" and `invalidChannel` reads "The channel name is empty. Use edge, stable or pr-N." in packages/cli/src/i18n/locales/en/cli.json, then the 12 locales through the pipeline (sonnet); tests first in packages/cli/src/commands/__tests__/update.test.ts: the help text names edge, stable and pr-N, and an empty `--channel ''` prints the new message and exits non-zero. The lead regenerates packages/shared/src/cli-contract/data/contract.generated.ts on the landed tree. Accept: `cd packages/cli && npx vitest run src/commands/__tests__/update.test.ts` rc 0 and `npm run check:ci-cli-contract` rc 0 and `npm run check:i18n` rc 0.
+- [ ] C1 [writer] `commands.update.channelDescription` reads "Set the release channel: edge (the public service), stable (the enterprise line) or pr-N" and `invalidChannel` reads "The channel name is empty. Use edge, stable or pr-N." in packages/cli/src/i18n/locales/en/cli.json, then the 12 locales through the pipeline (sonnet); tests first in packages/cli/src/commands/__tests__/update.test.ts: the help text names edge, stable and pr-N, and an empty `--channel ''` prints the new message and exits non-zero. The lead regenerates packages/shared/src/cli-contract/data/contract.generated.ts on the landed tree. Accept: `cd packages/cli && npx vitest run src/commands/__tests__/update.test.ts` rc 0 and `npm run check:ci-cli-contract` rc 0 and `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-i18n-cli-key-usage` rc 0.
   Needs: none
 
 ### Phase 5: agent docs and skills
