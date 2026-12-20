@@ -614,7 +614,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-local-first-delivery.md` | approved | 117 | 1 | 14 | 26550 |
 | `agent/plans/PLAN-local-load-github-feed.md` | approved | 76 | 4 | 8 | 26753 |
 | `agent/plans/PLAN-localize-cheat-sheet-rendering.md` | compacted | 50 | 0 | 0 | 4488 |
-| `agent/plans/PLAN-machine-access-approvals.md` | approved | 210 | 23 | 8 | 29546 |
+| `agent/plans/PLAN-machine-access-approvals.md` | approved | 210 | 23 | 8 | 29570 |
 | `agent/plans/PLAN-multi-region-bench.md` | approved | 350 | 2 | 21 | 61010 |
 | `agent/plans/PLAN-multicluster-local-suite.md` | proposed | 67 | 1 | 5 | 13023 |
 | `agent/plans/PLAN-native-host-rdc-feedback.md` | approved | 50 | 1 | 8 | 11124 |
@@ -681,7 +681,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-rmcp-writeback.md` | approved | 102 | 3 | 14 | 22381 |
 | `agent/plans/PLAN-root-api-token.md` | approved | 323 | 2 | 13 | 44321 |
 | `agent/plans/PLAN-root-grants.md` | approved | 336 | 3 | 16 | 37668 |
-| `agent/plans/PLAN-route-selftests-through-controls-lib.md` | executing | 35 | 1 | 4 | 7366 |
+| `agent/plans/PLAN-route-selftests-through-controls-lib.md` | executing | 36 | 0 | 5 | 7582 |
 | `agent/plans/PLAN-run-animations.md` | approved | 233 | 1 | 34 | 53511 |
 | `agent/plans/PLAN-run-result-store.md` | approved | 96 | 0 | 8 | 22531 |
 | `agent/plans/PLAN-runtime-caller-identity.md` | compacted | 39 | 0 | 0 | 2546 |

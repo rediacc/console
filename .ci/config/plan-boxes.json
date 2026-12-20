@@ -5514,16 +5514,15 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 4,
-      "open_sigs": [
-        "fb760010"
-      ],
+      "open": 0,
+      "done": 5,
+      "open_sigs": [],
       "done_sigs": [
         "368858e7",
         "8f96be7d",
         "e90e4478",
-        "f50b0c6b"
+        "f50b0c6b",
+        "fb760010"
       ]
     },
     "agent/plans/PLAN-run-animations.md": {
