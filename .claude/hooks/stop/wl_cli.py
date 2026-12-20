@@ -705,6 +705,45 @@ def _review_cli(argv):
     sys.exit(rc)
 
 
+def _locale_ruling_cli(argv):
+    """--locale-ruling <me> add <locale> <key> <was> <now> ASKED:<minute>Z [...]: the one writer of scripts/data/locale-only-rulings.json (review d0f97b0d.1).
+
+    The logic is wl_localeruling's; this arm parses and checks `<me>` like every other verb and supplies `asked_ok`, the `ASKED:` check against this session's own transcript (wl_checks._asked_in_transcript, the check `--reggate-retire` uses), so an entry is written only on a real operator answer. The file is written in the tree the command was typed in (a lease included), else the project root. A bare verb prints the usage and exits 2.
+    """
+    import wl_localeruling as LR
+
+    def die(msg):
+        print(msg, file=sys.stderr)
+        sys.exit(2)
+
+    if len(argv) < 2:
+        die(LR.USAGE)
+    me = argv[1]
+    if not C.PREFIX_RE.match(me):
+        die("bad prefix %r: pass YOUR session-id prefix first" % me)
+    _identity_or_die(me, die)
+    root = C.project_root(C.project_start())
+    try:
+        top = subprocess.run(
+            ["git", "rev-parse", "--show-toplevel"],
+            capture_output=True,
+            text=True,
+            timeout=20,
+            check=False,
+        )
+        if top.returncode == 0 and top.stdout.strip():
+            root = top.stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+    def asked_ok(text):
+        return CK._asked_in_transcript(text, _lead_transcript(me))
+
+    rc, text = LR.verb(root, argv[2:], asked_ok)
+    print(text, file=sys.stderr if rc else sys.stdout)
+    sys.exit(rc)
+
+
 def _plantick_present(planrec, root, rel, sig):
     """True when the box holds a non-retro `present` investigation row: the work was already in the tree."""
     row = planrec.investigation_for(root, rel, sig)
@@ -5911,6 +5950,9 @@ def main():
         return True
     if sys.argv[1:2] == ["--retro-brief"]:
         _retro_brief_cli(sys.argv[1:])
+        return True
+    if sys.argv[1:2] == ["--locale-ruling"]:
+        _locale_ruling_cli(sys.argv[1:])
         return True
     if sys.argv[1:2] and sys.argv[1] in ("--effort-propose", "--effort-answer"):
         # agent/plans/PLAN-stop-hook-effort-tuning.md T2 and T5; wl_checks carries the tuner.
