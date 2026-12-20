@@ -319,33 +319,153 @@ export function missingWriters(sources: ReadonlyMap<string, string>): string[] {
 /** The verbs a Hono app registers a route with (`use` and `on` included: a gate is one of them). */
 const ROUTE_OPENER_VERBS = 'get|post|put|patch|delete|all|use|on';
 
+const CLOSER: Readonly<Record<string, string>> = {
+  '(': ')',
+  '[': ']',
+  '{': '}',
+};
+
+/** The index just past the comment opening at `i`, or `i` when no comment opens there. */
+function skipComment(t: string, i: number): number {
+  if (t.startsWith('//', i)) {
+    const nl = t.indexOf('\n', i);
+    return nl < 0 ? t.length : nl;
+  }
+  if (t.startsWith('/*', i)) {
+    const end = t.indexOf('*/', i + 2);
+    return end < 0 ? t.length : end + 2;
+  }
+  return i;
+}
+
+/** The index just past the string or template literal opening at `i`, or -1 when it never closes. */
+function skipLiteral(t: string, i: number): number {
+  const quote = t[i];
+  for (let j = i + 1; j < t.length; j++) {
+    const ch = t[j];
+    if (ch === '\\') j++;
+    else if (ch === quote) return j + 1;
+    else if (quote === '`' && ch === '$' && t[j + 1] === '{') {
+      const close = balancedEnd(t, j + 1);
+      if (close < 0) return -1;
+      j = close;
+    } else if (quote !== '`' && ch === '\n') return -1;
+  }
+  return -1;
+}
+
+/**
+ * The index of the bracket closing the one at `open` (`(`, `[` or `{`), or -1 when the text never closes it,
+ * skipping strings, template literals and comments. The offsets of its top-level commas go into `commas`.
+ */
+function balancedEnd(t: string, open: number, commas?: number[]): number {
+  const want = [CLOSER[t[open] ?? '']];
+  let i = open + 1;
+  while (i < t.length) {
+    const ch = t[i] ?? '';
+    const past = skipComment(t, i);
+    if (past !== i) {
+      i = past;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === '`') {
+      i = skipLiteral(t, i);
+      if (i < 0) return -1;
+      continue;
+    }
+    if (CLOSER[ch]) want.push(CLOSER[ch]);
+    else if (ch === ')' || ch === ']' || ch === '}') {
+      if (want.pop() !== ch) return -1;
+      if (want.length === 0) return i;
+    } else if (ch === ',' && want.length === 1) commas?.push(i);
+    i++;
+  }
+  return -1;
+}
+
+/** The top-level arguments of the call whose `(` sits at `open`, trimmed, and the index of its `)`. */
+function callArguments(t: string, open: number): { args: string[]; end: number } | undefined {
+  const commas: number[] = [];
+  const end = balancedEnd(t, open, commas);
+  if (end < 0) return undefined;
+  const cuts = [open, ...commas, end];
+  const args = cuts
+    .slice(1)
+    .map((cut, k) => t.slice((cuts[k] ?? open) + 1, cut).trim())
+    .filter((a) => a !== '');
+  return { args, end };
+}
+
 /**
  * Why a route file is not root-gated, or undefined when it is. The file must bind `rootAuth()` and
- * `requireRole('root')` to names, and every route it registers must list both names among its middleware
- * (the text from the opener to the first arrow, which is the handler). A text scan: a gate applied some
- * other way (`app.use(auth)`) is refused, which is the safe direction.
+ * `requireRole('root')` to names, and every route registered on every Hono instance in it must pass both names
+ * as top-level arguments of the route call itself, ahead of the handler (its last argument; for `use` every
+ * argument is middleware). The instances are every `new Hono` binding and every name bound from one (an alias,
+ * `basePath`, a route call's return); a call chained onto a route call is a route too. The arguments are the
+ * call's own balanced argument list, so a name inside the handler body or after the call never counts. A text
+ * scan: an unbound `new Hono`, a mount of anything but a local instance (`app.route('/x', imported)`), a call
+ * the scan cannot close, or a gate applied some other way (`app.use(auth)` alone) is refused, which is the safe
+ * direction.
  */
 export function rootGateProblem(text: string): string | undefined {
   const auth = /\bconst\s+([\w$]+)\s*=\s*rootAuth\(\)/.exec(text)?.[1];
   if (!auth) return 'it never binds rootAuth() to a name';
   const root = /\bconst\s+([\w$]+)\s*=\s*requireRole\(\s*['"]root['"]\s*\)/.exec(text)?.[1];
   if (!root) return "it never binds requireRole('root') to a name";
-  const app = /\bconst\s+([\w$]+)\s*=\s*new\s+Hono\b/.exec(text)?.[1];
-  if (!app) return 'it builds no Hono app';
-  const starts = [
-    ...text.matchAll(new RegExp(`\\b${app}\\.(?:${ROUTE_OPENER_VERBS})\\(`, 'g')),
-  ].map((m) => m.index);
-  if (starts.length === 0) return 'it registers no route, so there is nothing to prove gated';
-  for (const [i, start] of starts.entries()) {
-    const chunk = text.slice(start, starts[i + 1] ?? text.length);
-    const head = chunk.slice(0, chunk.includes('=>') ? chunk.indexOf('=>') : chunk.length);
-    for (const [label, name] of [
-      ['rootAuth()', auth],
-      ["requireRole('root')", root],
-    ] as const)
-      if (!new RegExp(`[\\s(,]${name.replace(/\$/g, '\\$')}\\s*[,)]`).test(head))
-        return `the route at offset ${start} (${chunk.split('\n')[0]?.trim()}) lacks ${label} (${name})`;
+  const binding = /\b(?:const|let|var)\s+([\w$]+)\s*(?::[^=;]+)?=\s*new\s+Hono\b/g;
+  const apps = new Set([...text.matchAll(binding)].map((m) => m[1] ?? ''));
+  if (apps.size === 0) return 'it builds no Hono app';
+  const unbound = [...text.matchAll(/\bnew\s+Hono\b/g)].length - [...text.matchAll(binding)].length;
+  if (unbound > 0)
+    return `it builds ${unbound} Hono instance(s) bound to no name, whose routes cannot be followed`;
+  const esc = (name: string): string => name.replace(/\$/g, '\\$');
+  for (let grew = true; grew; ) {
+    grew = false;
+    const alias = new RegExp(
+      `\\b(?:const|let|var)\\s+([\\w$]+)\\s*(?::[^=;]+)?=\\s*(?:${[...apps].map(esc).join('|')})\\b`,
+      'g'
+    );
+    for (const m of text.matchAll(alias))
+      if (m[1] && !apps.has(m[1])) {
+        apps.add(m[1]);
+        grew = true;
+      }
   }
+  const names = [...apps].map(esc).join('|');
+  const lineOf = (at: number): number => text.slice(0, at).split('\n').length;
+  // Every call on an instance that returns one (a route, a mount, a basePath) is followed down its chain.
+  const verbs = `${ROUTE_OPENER_VERBS}|route|basePath`;
+  const opener = new RegExp(`(?<![\\w$.])(?:${names})\\s*\\.\\s*(${verbs})\\s*\\(`, 'g');
+  const chained = new RegExp(`^\\s*\\.\\s*(${verbs})\\s*\\(`);
+  let routes = 0;
+  for (const m of text.matchAll(opener)) {
+    let verb = m[1] ?? '';
+    let open = m.index + m[0].length - 1;
+    for (;;) {
+      const call = callArguments(text, open);
+      if (!call)
+        return `the call at line ${lineOf(open)} (.${verb}() has an argument list the scan cannot close`;
+      if (verb === 'route') {
+        const sub = call.args[1];
+        if (call.args.length !== 2 || !sub || !apps.has(sub))
+          return `the mount at line ${lineOf(open)} (.route(${call.args.join(', ')})) is not of a Hono instance built in this file, so its routes cannot be judged`;
+      } else if (verb !== 'basePath') {
+        routes++;
+        const middleware = verb === 'use' ? call.args : call.args.slice(0, -1);
+        for (const [label, name] of [
+          ['rootAuth()', auth],
+          ["requireRole('root')", root],
+        ] as const)
+          if (!middleware.includes(name))
+            return `the route at line ${lineOf(open)} (.${verb}(${call.args[0] ?? ''}, ...)) lacks ${label} (${name}) among its middleware`;
+      }
+      const next = chained.exec(text.slice(call.end + 1));
+      if (!next) break;
+      verb = next[1] ?? '';
+      open = call.end + 1 + next[0].length - 1;
+    }
+  }
+  if (routes === 0) return 'it registers no route, so there is nothing to prove gated';
   return undefined;
 }
 
@@ -1321,6 +1441,26 @@ export function selftestCases(): ControlCase[] {
             ],
           ])
         ).length === 1,
+    },
+    {
+      name: 'the root gate fires on an ungated route on a second Hono instance, and passes it gated',
+      ok:
+        rootGateProblem(
+          "const app = new Hono();\nconst auth = rootAuth();\nconst root = requireRole('root');\napp.get('/a', auth, root, async (c) => 1);\nconst sub = new Hono();\nsub.get('/x', async (c) => 2);\napp.route('/s', sub);"
+        ) !== undefined &&
+        rootGateProblem(
+          "const app = new Hono();\nconst auth = rootAuth();\nconst root = requireRole('root');\napp.get('/a', auth, root, async (c) => 1);\nconst sub = new Hono();\nsub.get('/x', auth, root, async (c) => 2);\napp.route('/s', sub);"
+        ) === undefined,
+    },
+    {
+      name: 'the root gate judges a named-function route by its own argument list, not a later bare root',
+      ok:
+        rootGateProblem(
+          "const app = new Hono();\nconst auth = rootAuth();\nconst root = requireRole('root');\napp.get('/a', auth, handler);\nfoo(root);"
+        ) !== undefined &&
+        rootGateProblem(
+          "const app = new Hono();\nconst auth = rootAuth();\nconst root = requireRole('root');\napp.get('/a', auth, root, handler);\nfoo(x);"
+        ) === undefined,
     },
     {
       name: 'the root gate fires on a pinned route writer that registers no route, and skips a service writer',
