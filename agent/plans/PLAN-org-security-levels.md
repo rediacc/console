@@ -209,9 +209,10 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
   Depends on: M1.
   Needs: none
     (ticked) 2026-12-03T10:05:42Z by d778be9d: landed commit:bb094d5998; vitest rc=0, typecheck rc=0
-- [ ] LV1 [live] On bench eu with the branch deployed (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`): an org with a TOTP member, a passkey member and a member with neither shows the three badges to the owner, the chip lists one member, and the member's own members request carries no 2FA field. Accept: the API bodies and screenshots recorded in the box tick.
+- [x] LV1 [live] On bench eu with the branch deployed (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`): an org with a TOTP member, a passkey member and a member with neither shows the three badges to the owner, the chip lists one member, and the member's own members request carries no 2FA field. Accept: the API bodies and screenshots recorded in the box tick.
   Depends on: M2.
   Needs: bench-deploy
+    (ticked) 2026-12-20T18:09:57Z by d778be9d: bench eu LV1 2026-12-20 (efd0847a08 at HEAD): owner GET /portal/org/members rc 200 total 4 shows TOTP, none and TOTP+Passkey badges; ?twoFactor=none rc 200 lists exactly one member; member request rc 200 carries no twoFactor field and its ?twoFactor=none is 403; bodies /tmp/writers-now/lv/lv1-bodies.json, screenshot /tmp/writers-now/lv/shots/lv1-owner-team.png; caveat: the passkey member also has TOTP (a passkey-only user needs a browser config-store join)
 
 ### Phase 2: org-wide 2FA requirement (1 to 2 weeks)
 

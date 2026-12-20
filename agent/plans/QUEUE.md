@@ -425,8 +425,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 42 of 209.
-- Boxes done: 2777 of 3504 (79%).
-- Boxes open: 727.
+- Boxes done: 2778 of 3504 (79%).
+- Boxes open: 726.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -583,7 +583,7 @@ Promoted, from the plan files:
 | 151 | PLAN-funnel-metrics.md | 8/9 | 1 open |
 | 152 | PLAN-ai-ask-form.md | 9/9 | done |
 | 153 | PLAN-config-modes.md | 26/34 | 8 open |
-| 154 | PLAN-org-security-levels.md | 34/55 | 21 open |
+| 154 | PLAN-org-security-levels.md | 35/55 | 20 open |
 | 155 | PLAN-config-change-awareness.md | 17/20 | 3 open |
 | 156 | PLAN-identity-sso.md | 34/50 | 16 open |
 | 157 | PLAN-ui-findings-docs-proof.md | 38/44 | 6 open |
