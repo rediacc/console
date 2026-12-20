@@ -1722,3 +1722,50 @@ def test_refresh_sets_aside_an_untracked_record_the_live_branch_tracks(tmp_path)
     assert (git_dir / "refresh-stale" / rel).read_text(encoding="utf-8") == "lease copy\n"
     assert "moved: r %s" % rel in result.stderr
     assert spike.must(tree, "status", "--porcelain") == ""
+
+
+def test_refresh_leaves_an_untracked_record_the_live_branch_does_not_track(tmp_path):
+    """A hook record the rebase target does not track is no obstacle: it stays in place and nothing is set aside."""
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    advance_live(repo)
+    rel = "agent/reviews/1121-1/" + "8" * 40 + ".md"
+    spike.write(tree / rel, "lease only\n")
+    result = run_refresh(repo.root, "r")
+    assert result.returncode == 0, result.stderr
+    assert (tree / rel).read_text(encoding="utf-8") == "lease only\n"
+    assert "moved:" not in result.stderr
+    git_dir = pathlib.Path(spike.must(tree, "rev-parse", "--absolute-git-dir"))
+    assert not (git_dir / "refresh-stale").exists()
+
+
+def test_set_aside_keeps_the_copy_of_an_earlier_refresh(tmp_path):
+    """A second set-aside of the same path keeps the first preserved copy and lands beside it."""
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    rel = "agent/reviews/1121-1/" + "7" * 40 + ".md"
+    spike.write(repo.root / rel, "tracked\n")
+    spike.commit_all(repo.root, "console: review record")
+    new = spike.must(repo.root, "rev-parse", "HEAD")
+    git_dir = pathlib.Path(spike.must(tree, "rev-parse", "--absolute-git-dir"))
+    for text in ("first\n", "second\n", "third\n"):
+        spike.write(tree / rel, text)
+        refresh_mod._set_aside("r", lease.CONSOLE, tree, repo.root / ".git", new, ["? " + rel])
+    base = git_dir / "refresh-stale" / rel
+    assert base.read_text(encoding="utf-8") == "first\n"
+    assert base.with_name(base.name + ".1").read_text(encoding="utf-8") == "second\n"
+    assert base.with_name(base.name + ".2").read_text(encoding="utf-8") == "third\n"
+
+
+def test_refresh_resolve_leaves_a_hook_record_in_a_stopped_tree(tmp_path):
+    """A hook record under agent/reviews in a tree stopped at a conflict is no stray: the second run finishes with the record still in place."""
+    repo, tree, _before, tip, _sub_tip = stopped_lease(tmp_path)
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    rel = "agent/reviews/1121-1/" + "6" * 40 + ".md"
+    spike.write(tree / rel, "record\n")
+    settle(tree)
+    result = run_refresh(repo.root, "r", "--resolve")
+    assert result.returncode == 0, result.stderr
+    assert not rebasing(tree)
+    assert (tree / rel).read_text(encoding="utf-8") == "record\n"
+    assert spike.must(tree, "merge-base", tip, "HEAD") == tip

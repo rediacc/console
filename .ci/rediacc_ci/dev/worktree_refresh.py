@@ -291,7 +291,7 @@ def _drop_waived(lease_id, key, tree, rows):
 
 
 def _set_aside(lease_id, key, tree, store, new, rows):
-    """Move each untracked hook record the rebase target tracks into `<git dir>/refresh-stale/<path>`, naming it in one `moved:` line. Git refuses to overwrite an untracked file the target holds, and the tracked copy is the one that counts; the lease copy is kept, never deleted."""
+    """Move each untracked hook record the rebase target tracks into `<git dir>/refresh-stale/<path>`, naming it in one `moved:` line. Git refuses to overwrite an untracked file the target holds, and the tracked copy is the one that counts; the lease copy is kept, never deleted: a path already set aside by an earlier refresh keeps its copy, and the new one lands beside it as `<path>.1`, `<path>.2`, and so on."""
     git_dir = pathlib.Path(spike.must(tree, "rev-parse", "--absolute-git-dir"))
     for row in rows:
         rel = _row_path(row)
@@ -299,6 +299,11 @@ def _set_aside(lease_id, key, tree, store, new, rows):
             continue
         target = git_dir / "refresh-stale" / rel
         target.parent.mkdir(parents=True, exist_ok=True)
+        first = target
+        count = 0
+        while target.exists():
+            count += 1
+            target = first.with_name("%s.%d" % (first.name, count))
         (tree / rel).replace(target)
         shown = rel if key == lease.CONSOLE else "%s/%s" % (key, rel)
         _say("moved: %s %s (the live branch tracks it; kept at %s)" % (lease_id, shown, target))
@@ -600,6 +605,11 @@ def refresh(root, lease_id, mode=""):
     for key, tree, _store, _old, _new in targets:
         if key in stopped_keys:
             rows = _strays(tree, stopped_keys, settles if mode == RESOLVE else None)
+            if rows:
+                records = [row for row in rows if lease_dirty.hook_record(row)]
+                if records:
+                    stale.append((key, tree, records))
+                rows = [row for row in rows if not lease_dirty.hook_record(row)]
         else:
             rows = lease._dirty_rows(tree)
             if rows:
