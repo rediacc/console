@@ -758,6 +758,11 @@ def gather(window: str) -> list[tuple[str, str]]:
     sections = [
         ("UTC now", datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%MZ")),
         ("Branch (this tree)", branch),
+        # PLAN-lease-backlog.md LB2: the one verdict (repair, drain, build) the brief leads with and picks its prompts by.
+        (
+            "Pipeline health",
+            _run(["env", "PYTHONPATH=.ci", "python3", "-m", "rediacc_ci.dev.land_backlog"], 60),
+        ),
         ("Trees (development, landing, proof, leases)", trees.result()),
         ("Land queue", _run(["./run.sh", "worktree", "land", "--queue", "--status"], 25)),
         (f"Commits on this branch since {window}", _run(["git", *log], 60)),

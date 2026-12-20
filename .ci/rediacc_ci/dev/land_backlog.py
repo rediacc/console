@@ -58,8 +58,9 @@ def read_state(root) -> dict[str, Any]:
     try:
         text = marker_path.read_text(encoding="utf-8")
     except FileNotFoundError:
-        text = ""
-    areas = dict(land_delta.parse_marker(text).open_delta or {})
+        # No marker written yet: the tip's reds are unknown, not absent (review fc63d919.1).
+        text = None
+    areas = None if text is None else dict(land_delta.parse_marker(text).open_delta or {})
     usage = shutil.disk_usage(str(root))
     load1 = os.getloadavg()[0]
     return {
@@ -76,14 +77,27 @@ def verdict(state) -> tuple[str, list[str]]:
     """`(verdict, reasons)` for the facts `state` (as `read_state` returns them); None reads as `unknown`."""
     if state is None:
         return "unknown", ["the pipeline state could not be read"]
+    missing = [
+        k
+        for k in ("open", "set_aside", "disk_free_gb")
+        if not isinstance(state.get(k), (int, float))
+    ]
+    if missing:
+        # A partial state fails closed (review fc63d919.3): a field that was not read is not a healthy zero.
+        return "unknown", ["the pipeline state lacks %s" % ", ".join(missing)]
     reasons = []
-    if state.get("set_aside", 0) >= DRAIN_SET_ASIDE:
+    if state["set_aside"] >= DRAIN_SET_ASIDE:
         reasons.append("%d leases set aside (limit %d)" % (state["set_aside"], DRAIN_SET_ASIDE))
-    if state.get("open", 0) >= DRAIN_OPEN:
+    if state["open"] >= DRAIN_OPEN:
         reasons.append("%d queue entries open (limit %d)" % (state["open"], DRAIN_OPEN))
-    if state.get("disk_free_gb", DISK_MIN_GB) < DISK_MIN_GB:
+    if state["disk_free_gb"] < DISK_MIN_GB:
         reasons.append("%.1f GB disk free (floor %d)" % (state["disk_free_gb"], DISK_MIN_GB))
-    areas = state.get("areas") or {}
+    areas = state.get("areas")
+    if areas is None:
+        # The green marker is missing, so a red on the tip cannot be ruled out: drain when a limit says so, else unknown, never build.
+        if reasons:
+            return "drain", reasons
+        return "unknown", ["no green marker is written, so the checks red on the tip are unknown"]
     if areas:
         names = sorted(set(areas.values()))
         # The drain reasons ride along: a repair comes first, and the backlog it leaves still needs draining.
@@ -131,7 +145,7 @@ def render(result) -> str:
             % (
                 s["open"],
                 s["set_aside"],
-                len(set((s.get("areas") or {}).values())),
+                len(set((s.get("areas") or {}).values())) if s.get("areas") is not None else -1,
                 s["disk_free_gb"],
                 s["load1"],
                 s["cpus"],

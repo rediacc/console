@@ -64,5 +64,19 @@ def test_the_live_tree_reads_a_verdict():
     root = pathlib.Path(__file__).resolve().parents[3]
     result = B.assess(root)
     assert result["verdict"] in B.VERDICTS
-    assert result["error"] == "" or result["verdict"] == "unknown"
+    # Review fc63d919.2: the read itself must succeed here; a missing marker may still make the verdict unknown.
+    assert result["error"] == ""
     assert B.render(result).startswith("pipeline: ")
+
+
+def test_a_missing_green_marker_is_unknown_unless_a_limit_drains():
+    """Review fc63d919.1: no marker means the tip's reds are unknown, so the verdict is never build."""
+    assert B.verdict(_state(areas=None))[0] == "unknown"
+    assert B.verdict(_state(areas=None, set_aside=B.DRAIN_SET_ASIDE))[0] == "drain"
+
+
+def test_a_partial_state_fails_closed():
+    """Review fc63d919.3."""
+    state = _state()
+    del state["set_aside"]
+    assert B.verdict(state)[0] == "unknown"
