@@ -42,6 +42,7 @@
 - 05:00Z: security fix landed (console 3c84b93489); its hash lock repaired (78bad827c9, account f7aec5b8, family:ci-i18n); marking 809b7460.1 waits on #8ebe6bf7 (review-mark cannot see submodule fixes); console-recipes.ts:48 comment and the AP17 correction line still owed (#2957fd01). Writers running: AI grand-gate safe-list review (d53717c5.1, 0b63bea2.1, security), account lint-suppression review fixes (a1ee4e95.1-.6). Open area family:test-cli from lease d778be9d-1656 (AI autonomy) still needs its repair read.
 - 05:50Z: AI grand gate: a cold or identity-changing snapshot of a grand repo now reads as grand (entry 2687, 7906e33e2d; plain snapshots and immutable forks stay free per ruling ASKED:2026-12-14T08:59Z #498ac6bc); mark d53717c5.1, 0b63bea2.1, 0b63bea2.2 fixed after it lands. Account lint fixes with a sanctioned biome cookie override (entry 2686). Only open area: pkg:packages/www (G9 repairs). Flaky ci-runner heavy-lock selftest #ff703665. Held, not queued: locale rulings lease agent-af5992d8f34ab84d9 (#c23200a2).
 - 06:30Z TICK WAVE (operator request: low-effort no-code ticks in parallel): six read-only tick-finders write READY tick commands (dry-run-checked) to /home/developer/.cache/d778-wr3/ticks/out-{unsure-present,lead-0,lead-1,operator,held-0,held-1}.md per BRIEF.md there; the lead runs each READY block's two commands (with --write), then check:ci-plan-boxes --update, check:ci-plan-record --update, and one commit by path with a Plan-Box trailer per box. FINDINGS sections are fixes to staff. Also running: bench hand-drill runner (evidence /home/developer/.cache/d778-wr3/bench-drills-evidence.md with ready tick lines; verify then tick), plan-citations review fixes 0f9d57b4.1-.4 (gate-author lease). /brief now ticks owed boxes first and ends with a hand-drill runner offer (10a8364ad4, ab7cf81afd, dd5bc26da9). Operator answers ASKED:2026-12-20T06:00Z/06:02Z are recorded on #c23200a2 #5c0976ef #7d0561d0 #0ad92fe6 #2cc3cf80 #e452f559 #4c47c9e7 and still need their work started (bench-proof rule change, Stripe deletion, memory-limit loosening, re-recording the 119 locale rulings after entry 2689 lands).
+- 07:40Z ULTRACODE WORKFLOW (operator: "ultrathink and ultracode for them"): workflow run wf_7c85cd91-ec6 (task w0mi7qlmm; watch with /workflows) runs eight writers, each cutting its own lease and queueing it when green: org-security-levels R4 X2 X3 I1 I2 (+A3); sma EC1 and OP5; byo-relay BR0 and run-animations RA-TC; findings (config-modes I11 test, email-templates ET9 check, client-bundle-budget selftest via controls lib); bench-proof STALE-BY rule (#5c0976ef); memory limit 50%/30 s (#2cc3cf80); Stripe deletion migration plus consent method removal (#7d0561d0 #0ad92fe6); main-checkout sweep of retired check:i18n citations (#645ffade). On completion: read each report, spot-check, tick boxes with the LANDED sha once their entries land, mark review findings. Also queued tonight: plan-citations rot fix entry 2691 (161 red until the sweep lands). Tick wave committed a4094c33a4 (14 boxes).
 - Parked for the operator ([?], DEFAULT executes when the window closes): #5c0976ef count no-trailer bench proofs as advisory (DEFAULT yes, NOT-BEFORE 2026-12-20T09:00Z); #2cc3cf80 memory-pressure kill on a busy host (DEFAULT keep the rule, add a retry to the bench deploy); #7d0561d0 Stripe columns (DEFAULT keep the columns, code readers already removed in lease agent-a8df5c73461c1f001, entry 2663); #0ad92fe6 the stripe-checkout consent method (DEFAULT keep it as history, correct SR2); #c23200a2 re-confirm the 119 locale rewrites of 2026-12-17 so they can be recorded with a verified answer minute (mechanism built and HELD unqueued in lease agent-af5992d8f34ab84d9, since landing it reds the locale-only check on all 119 entries until you re-confirm; on a yes, queue it and re-rule each entry with the new --locale-ruling verb; the high review finding d0f97b0d.1 stays open until then).
 - Also tonight: search index refreshed (67cc2e6372, pkg:packages/cli repair); locale-only gate re-traced (d041974625); PQ key usages typed and security-level pins (entry 2678); AP8 writer registering config_stores.approval_window_max_minutes for security levels.
 - Also queued tonight: tag-only Go packages no longer fail the floor (2662), Stripe code readers removed (2663).
@@ -63,25 +64,25 @@ AP-L1 2a92e9a8 after the bench chat run; DT2/RH7 via landing; #1ff907c2, #38b045
 
 ## Delegated
 <!-- stategen:delegated begin -->
-generated 2026-12-19T18:47Z sig ce9b7f2919aca64c
+generated 2026-12-20T06:37Z sig db16c1991ff28879
 - #020d96b8 worker:land:d778be9d-1555 lease 1555 template-ai.test.ts biome lint: noExcessiveCognitiveComplexity on interpolate and noUnnecessaryC...
-- #024200c4 worker:a31b080f179298035 QS7 G1 account web gates PLAN-land-queue-speed-2.md#703efdd4 agent a31b080f179298035 (d778be9d)
 - #02435ac6 worker:land:d778be9d-1555 Diagnose three floor-red leases agent a516e0b297b1459e9 (d778be9d)
 - #09cd0f64 worker:land:agent-a05b64294de9e67a2 Review findings 127fe2cf stop hook 127fe2cf.1 127fe2cf.4 127fe2cf.2 127fe2cf.3 agent a05b64294de9e67a2 (d77...
 - #09f862cb worker:land:agent-af534107275be8348 CL-RF1 review findings: 962a95bf.1 962a95bf.2 (shellscan, held on the format lease, #d39fe71a), ba8be7ff.1 ...
 - #0cfbb4d7 worker:land:agent-af534107275be8348 Tip reds: lint and code group agent af534107275be8348 (d778be9d)
 - #0f3f1afc worker:land:d778be9d-1713 Remove the resource-profiling layer agent a3ead3406d6c0b0c5 (d778be9d)
+- #14ccb59b worker:af319929faa63524e (d778be9d) tool defect: ./run.sh worktree refresh refuses a lease holding untracked agent/reviews/* or agen...
 - #158eb0f2 worker:land:d778be9d-1713 Remove the resource-profiling layer #63e88be3 agent a11e88e7eee8f5cf2 (d778be9d)
 - #170f743c worker:land:agent-a37dc1b02ff0d01bc Review findings 549ff63d cluster provision CL-RF1 549ff63d.1 549ff63d.2 agent a37dc1b02ff0d01bc (d778be9d)
 - #18524e49 worker:land:d778be9d-1555 Resolve 1590 and 1619 conflicts agent a508b6c1597990076 (d778be9d)
 - #19f2a466 worker:land:d778be9d-1712 Fix accept-terms lost in repo create agent a0f5b256947d69a91 (d778be9d)
-- #1a06983b worker:a2f899ce63effddd2 QS7 G9 small configs and cards PLAN-land-queue-speed-2.md#703efdd4 agent a2f899ce63effddd2 (d778be9d)
 - #1b064512 worker:land:d778be9d-1555 Finish deferred lease 1629 0f8d6d73.1 f9c1f1de.1 agent a73f85e4553e77296 (d778be9d)
 - #225c2218 worker:land:d778be9d-1566 Translate website: et (4) agent af3d034f9808c0c7b (d778be9d)
 - #22b850f5 worker:land:agent-a2be37f023335e035 Fix formatter exemption security finding d55f205c.1 c06f4735.1 agent a2be37f023335e035 (d778be9d)
 - #25278cb9 worker:land:d778be9d-1741 Resolve doc-floor lease conflict agent a95d8aa13900f70ea (d778be9d)
 - #25b3b5fb worker:land:d778be9d-1712 Fix review findings on refreshed leases 3b239460.1 3b239460.2 926f23c4.1 926f23c4.2 545ed833.1 545ed833.2 5...
 - #2622f84b worker:land:agent-a63f4d480a60fd0b1 Redo AI-lab prose baseline entry PLAN-sma-foundation.md#14eb66ca agent a63f4d480a60fd0b1 (d778be9d)
+- #2be87169 worker:a57fcec4fbd3fc426 Release check reads R2 manifest #1ff907c2 #38b045ed agent a57fcec4fbd3fc426 (d778be9d)
 - #2f2c5f46 worker:land:d778be9d-1661 tip reds seen in the lease 1658 narrow run, unowned unless noted: check:ci-import-order on bundle-ai.test.t...
 - #2f66b8c4 worker:a2a7ed06e381ef214 Bench runner C (deploys, D1, enterprise) agent a2a7ed06e381ef214 (d778be9d)
 - #31a04388 worker:land:d778be9d-1748 (d778be9d) review findings 5c8df021.1 5c8df021.2 on the report signing key deploy fix, with its author aa11...
@@ -89,7 +90,7 @@ generated 2026-12-19T18:47Z sig ce9b7f2919aca64c
 - #3902e721 worker:land:d778be9d-1566 Translate website: tr (4) agent a98707d1c2066f172 (d778be9d)
 - #3b98574a worker:land:d778be9d-1566 Translate website: ar (4) agent a93c6acd3d9e33d87 (d778be9d)
 - #3c229640 worker:land:agent-aab52630ab9a1e15f Tip red: Python type errors agent aab52630ab9a1e15f (d778be9d)
-- (+113 more, see the store)
+- (+112 more, see the store)
 <!-- stategen:delegated end -->
 
 ## Waiting to land
