@@ -6,7 +6,9 @@ Self-contained on purpose: a hook call imports no `.ci` module. The sanctioned p
 import collections
 import os
 import re
+import tempfile
 
+from rediacc_hooks import shellscan
 from rediacc_hooks.guards import _deploy_rows as rows
 
 PLAN = "agent/plans/PLAN-cloud-inventory.md (INV5)"
@@ -130,18 +132,88 @@ def _remote_flag(arg):
     return arg in ("--remote", "-r") or arg.startswith("--remote=")
 
 
-def local_wrangler(runs):
-    """True when the command runs wrangler and every wrangler run is a local verb with no `--remote` flag, so a scratch config it writes names no cloud resource. A `wrangler` run whose first word is not a bare verb (`wrangler --config x dev`) is not read as local, and a command with no wrangler run is not local."""
-    seen = 0
-    for run in runs:
-        base = run.name.rsplit("/", 1)[-1].split("@", 1)[0]
-        if base != "wrangler":
-            continue
-        argv = list(run.argv or ())
-        if not argv or argv[0] not in LOCAL_VERBS or any(_remote_flag(a) for a in argv):
-            return False
-        seen += 1
-    return seen > 0
+def _local_run(argv):
+    """True when the wrangler run with ARGV (the words after `wrangler`) touches no Cloudflare account: a bare local verb, or `d1 execute` and `d1 migrations apply` with an explicit `--local` (they then act on the SQLite file under `.wrangler/state` or `--persist-to`). A `--remote` flag, a first word that is no bare verb (`wrangler --config x dev`) and every other verb (`deploy`, `d1 create`, `d1 execute` with no `--local`) make it a run that may reach the account."""
+    if not argv or any(_remote_flag(a) for a in argv):
+        return False
+    if argv[0] in LOCAL_VERBS:
+        return True
+    if argv[0] != "d1" or "--local" not in argv:
+        return False
+    return argv[1:2] == ["execute"] or argv[1:3] == ["migrations", "apply"]
+
+
+def wrangler_runs(runs):
+    """One bool per wrangler run among RUNS, in order: True for a run that touches no Cloudflare account (`_local_run`). Empty when the command runs no wrangler."""
+    return [
+        _local_run(list(run.argv or ()))
+        for run in runs
+        if run.name.rsplit("/", 1)[-1].split("@", 1)[0] == "wrangler"
+    ]
+
+
+# THE TEMP DIRECTORY A COMMAND MAKES IS NO FILE OF THE CHECKOUT. `T=$(mktemp -d); cat > $T/wrangler.toml` was refused as a new Worker name in `private/account/$T/wrangler.toml` (2026-12-20): the walk places the typed word `$T/wrangler.toml` under the cwd, a path no checkout holds, and `relative` read it as a tracked scratch config. A write whose first expanded path segment is a variable every assignment of which is a temp directory, or a `$(mktemp -d)` itself, lands outside the checkout like the literal `/tmp/x/wrangler.toml` always did.
+# A temp value: `$(mktemp)` (or its backtick form) with flags that keep it under the system temp dir (no `-p`, no `--tmpdir=DIR`, a template only after `-t`), or a literal path under a system temp root, each optionally followed by plain segments (no `.` or `..`, which could climb out of it).
+TEMP_ROOTS = ("/tmp", "/var/tmp", "/dev/shm")
+_SEGMENT = r"/(?!\.{1,2}(?![\w.@+-]))[\w.@+-]+"
+_MKTEMP = r"(?:\$\([ \t]*|`[ \t]*)mktemp(?:[ \t]+(?:-[dqu]+|--directory|--quiet))*(?:[ \t]+-t[ \t]+[\w.-]+)?[ \t]*[)`]"
+_TEMP_VALUE = re.compile(
+    r"([\"']?)(?:%s|/(?:tmp|var/tmp|dev/shm)(?![\w.@+-]))(?:%s)*/?\1(?=[\s;&|)<>]|\Z)"
+    % (_MKTEMP, _SEGMENT)
+)
+_VARIABLE = re.compile(r"\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))\Z")
+# A command that assigns TMPDIR moves where `mktemp` lands.
+_TMPDIR_ASSIGNED = re.compile(r"(?<![\w$])TMPDIR\+?=|\$\{TMPDIR:?=")
+
+
+def _literal_temp(value):
+    """True when VALUE is an absolute path under a system temp root, with no `..` part."""
+    roots = (*TEMP_ROOTS, tempfile.gettempdir())
+    if not value.startswith("/") or ".." in value.split("/"):
+        return False
+    path = os.path.normpath(value)
+    return any(path == root or path.startswith(root.rstrip("/") + "/") for root in roots)
+
+
+def _only_temp_values(name, cmd):
+    """True when the command gives NAME a value, and every `NAME=value` it spells is a temp value. A `NAME+=` append keeps a value the command may not hold (`T+=/tmp/x` on a `T` from outside), and a TMPDIR the command assigns moves where `mktemp` lands; both make it False. A value `read`, `for`, `printf -v`, `source`, `eval` or a function sets is `shellscan._CLOBBERED` and never reaches here."""
+    given = list(re.finditer(r"(?<![\w$])%s(\+?)=" % re.escape(name), cmd))
+    if not given or any(m.group(1) for m in given):
+        return False
+    moved = _TMPDIR_ASSIGNED.search(cmd) is not None
+    values = [_TEMP_VALUE.match(cmd, m.end()) for m in given]
+    return all(v is not None and not (moved and "mktemp" in v.group(0)) for v in values)
+
+
+def _temp_variable(name, cmd, run):
+    """True when the variable NAME names a temp directory where RUN (the run that writes) reads it: the walk knows its value and it is under a temp root, or the walk cannot evaluate it (`T=$(mktemp -d)`) and every assignment in CMD is a temp value."""
+    held = (getattr(run, "vars", None) or {}).get(name)
+    if held is None or not isinstance(held[0], str) or shellscan._CLOBBERED in held[0]:
+        return False
+    if shellscan._UNRESOLVED not in held[0]:
+        return _literal_temp(held[0])
+    return _only_temp_values(name, cmd)
+
+
+def temp_rooted(write, cmd, cwd):
+    """True when WRITE, a `shellscan.Write` of command CMD run from CWD, lands under a temp directory the command names with an expansion. The first path part under CWD must be that expansion, because `tools/$T` is a directory of the checkout whatever `$T` holds: `$T` or `${T}` for a variable `_temp_variable` proves, or a `$(mktemp -d)` the walk could not evaluate (`cd "$(mktemp -d)"`, then a relative write)."""
+    base = os.path.normpath(cwd).rstrip("/") + "/"
+    if not write.path.startswith(base):
+        return False
+    root = write.path[len(base) :].split("/")[0]
+    named = _VARIABLE.match(root)
+    if named:
+        return _temp_variable(named.group(1) or named.group(2), cmd, write.run)
+    made = _TEMP_VALUE.fullmatch(root)
+    return made is not None and not _TMPDIR_ASSIGNED.search(cmd)
+
+
+def exempt(kind, write, cmd, runs, cwd):
+    """True when WRITE (a `shellscan.Write` of CMD run from CWD, whose walked runs are RUNS) of KIND needs no verdict. A Worker name in a wrangler config is admitted when every wrangler run of the command is local (`_local_run`): it creates nothing in the cloud. A write that lands under a temp directory (`temp_rooted`) is no tracked file, so only a Worker name written beside a wrangler run that may reach the account (`deploy`, `d1 create`, `--remote`) is still judged."""
+    flags = wrangler_runs(runs)
+    if kind == "wrangler" and flags and all(flags):
+        return True
+    return temp_rooted(write, cmd, cwd) and (kind != "wrangler" or all(flags))
 
 
 def finding(kind, added):

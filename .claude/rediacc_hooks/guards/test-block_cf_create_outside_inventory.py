@@ -38,6 +38,7 @@ FILES = {
     HELPER: "# helper\n",
     PROD: PROD_TEXT,
     SCRATCH: SCRATCH_TEXT,
+    "private/account/wrangler.toml": PROD_TEXT,
     "tools/notes.md": "notes\n",
 }
 for rel, text in FILES.items():
@@ -174,8 +175,17 @@ CASES = [
 ]
 
 
-def shell(cmd):
-    return {"tool_name": "Bash", "tool_input": {"command": cmd}, "cwd": str(WORLD)}
+def shell(cmd, sub=""):
+    return {"tool_name": "Bash", "tool_input": {"command": cmd}, "cwd": str(WORLD / sub)}
+
+
+# A scratch wrangler config named by a variable the command points at a directory: the walk places the typed `$T/wrangler.toml` under the cwd, which is no file of the checkout.
+NAME_LAB = 'name = "lab-worker"\n'
+
+
+def temp_config(assign, run, name=NAME_LAB):
+    """A command that assigns the directory variable with ASSIGN, writes a scratch config named NAME into `$T/wrangler.toml`, then runs RUN (empty for none)."""
+    return "%s\ncat > $T/wrangler.toml <<'EOF'\n%sEOF\n%s" % (assign, name, run)
 
 
 SHELL = [
@@ -249,6 +259,153 @@ SHELL = [
         shell("echo 'npx wrangler d1 create x' > scripts/lab.sh && npx wrangler dev"),
         True,
     ),
+    # The remote and the create forms of d1 are no local run: a scratch config name beside one still refuses.
+    (
+        "a scratch config name beside a remote d1 execute",
+        shell(
+            "cat > %s <<'EOF'\n%sEOF\nnpx wrangler d1 execute DB --remote --config %s"
+            % (SCRATCH, NAME_LAB, SCRATCH)
+        ),
+        True,
+    ),
+    (
+        "a scratch config name beside a d1 execute that names no side",
+        shell(
+            "cat > %s <<'EOF'\n%sEOF\nnpx wrangler d1 execute DB --config %s"
+            % (SCRATCH, NAME_LAB, SCRATCH)
+        ),
+        True,
+    ),
+    (
+        "a scratch config name beside a d1 execute naming both sides",
+        shell(
+            "cat > %s <<'EOF'\n%sEOF\nnpx wrangler d1 execute DB --local --remote --config %s"
+            % (SCRATCH, NAME_LAB, SCRATCH)
+        ),
+        True,
+    ),
+    (
+        "a scratch config name beside a local d1 execute and a d1 create",
+        shell(
+            "cat > %s <<'EOF'\n%sEOF\nnpx wrangler d1 execute DB --local && npx wrangler d1 create lab-db"
+            % (SCRATCH, NAME_LAB)
+        ),
+        True,
+    ),
+    (
+        "a scratch config name beside a d1 create naming --local",
+        shell(
+            "cat > %s <<'EOF'\n%sEOF\nnpx wrangler d1 create lab-db --local --config %s"
+            % (SCRATCH, NAME_LAB, SCRATCH)
+        ),
+        True,
+    ),
+    # A directory variable proves the write is outside the checkout only when every assignment of it is a temp directory.
+    (
+        "a temp config name beside wrangler deploy",
+        shell(temp_config("T=$(mktemp -d)", "npx wrangler deploy --config $T/wrangler.toml")),
+        True,
+    ),
+    (
+        "a temp config name beside a local d1 execute and a deploy",
+        shell(
+            temp_config(
+                "T=$(mktemp -d)",
+                "npx wrangler d1 execute DB --local --config $T/wrangler.toml && npx wrangler deploy",
+            )
+        ),
+        True,
+    ),
+    (
+        "a config name under a variable that is a tracked directory",
+        shell(temp_config("T=tools/lab", "")),
+        True,
+    ),
+    (
+        "a config name under a variable nothing in the command assigns",
+        shell(temp_config("true", "")),
+        True,
+    ),
+    (
+        "a config name under a variable reassigned to a tracked directory",
+        shell(temp_config("T=$(mktemp -d)\nT=tools/lab", "")),
+        True,
+    ),
+    (
+        "a config name under a variable that an append can walk out of the temp dir",
+        shell(temp_config("T=$(mktemp -d)\nT+=/../../tools", "")),
+        True,
+    ),
+    (
+        "a config name under a variable that is only appended to",
+        shell(temp_config("T+=/tmp/lab", "")),
+        True,
+    ),
+    (
+        "a config name under a temp variable a read rebinds",
+        shell(temp_config("T=$(mktemp -d)\nread T < tools/notes.md", "")),
+        True,
+    ),
+    (
+        "a config name under a variable a sourced file may set",
+        shell(temp_config("T=$(mktemp -d)\nsource tools/env.sh", "")),
+        True,
+    ),
+    (
+        "a config name under a mktemp that creates in a tracked directory",
+        shell(temp_config("T=$(mktemp -d -p tools)", "")),
+        True,
+    ),
+    (
+        "a config name under a mktemp template that creates in the cwd",
+        shell(temp_config("T=$(mktemp -d labXXXX)", "")),
+        True,
+    ),
+    (
+        "a config name under a mktemp whose TMPDIR the command moves into the checkout",
+        shell(temp_config("TMPDIR=tools\nT=$(mktemp -d)", "")),
+        True,
+    ),
+    (
+        "a config name under a cd into a mktemp that creates in a tracked directory",
+        shell("cd \"$(mktemp -d -p tools)\" && cat > wrangler.toml <<'EOF'\n%sEOF" % NAME_LAB),
+        True,
+    ),
+    (
+        "a config name under a tracked directory that holds a temp variable",
+        shell("T=$(mktemp -d)\ncat > tools/$T/wrangler.toml <<'EOF'\n%sEOF" % NAME_LAB),
+        True,
+    ),
+    # The path is outside the cwd (`private/account`), and `tools/fixtures1/` is as long as it, so a slice by the cwd's length lands on `$T`.
+    (
+        "a config name under a temp variable inside a tracked directory above the cwd",
+        shell(
+            "T=$(mktemp -d)\ncat > ../../tools/fixtures1/$T/wrangler.toml <<'EOF'\n%sEOF"
+            % NAME_LAB,
+            sub="private/account",
+        ),
+        True,
+    ),
+    (
+        "a config name under a variable that climbs out of the temp dir",
+        shell(temp_config("T=$(mktemp -d)/../../tools", "")),
+        True,
+    ),
+    (
+        "a config name under a variable that climbs out of /tmp",
+        shell(temp_config("T=/tmp/../tools", "")),
+        True,
+    ),
+    (
+        "a config name under a variable that names a sibling of /tmp",
+        shell(temp_config("T=/tmpx/lab", "")),
+        True,
+    ),
+    (
+        "a config name under a variable that is a tracked directory, run from private/account",
+        shell(temp_config("T=tools/lab", ""), sub="private/account"),
+        True,
+    ),
     # --- allowed ---
     (
         "a scratch config name beside a local wrangler dev",
@@ -261,6 +418,88 @@ SHELL = [
     (
         "a scratch config name beside wrangler types",
         shell("cat > %s <<'EOF'\nname = \"lab-worker\"\nEOF\nnpx wrangler types" % SCRATCH),
+        False,
+    ),
+    # A wrangler d1 run with --local touches no Cloudflare account, so a scratch config name beside one creates nothing.
+    (
+        "a scratch config name beside a local d1 execute",
+        shell(
+            "cat > %s <<'EOF'\n%sEOF\nnpx wrangler d1 execute DB --local --config %s --command 'select 1'"
+            % (SCRATCH, NAME_LAB, SCRATCH)
+        ),
+        False,
+    ),
+    (
+        "a scratch config name beside a local d1 migrations apply",
+        shell(
+            "cat > %s <<'EOF'\n%sEOF\nnpx wrangler d1 migrations apply DB --local --config %s"
+            % (SCRATCH, NAME_LAB, SCRATCH)
+        ),
+        False,
+    ),
+    # The reported refusal: a config copied into a mktemp directory, a local d1 run from private/account.
+    (
+        "a mktemp config name beside a local d1 migrations apply, run from private/account",
+        shell(
+            temp_config(
+                "T=$(mktemp -d)",
+                "npx wrangler d1 migrations apply DB --local --config $T/wrangler.toml --persist-to $T",
+            ),
+            sub="private/account",
+        ),
+        False,
+    ),
+    # No wrangler run in the command at all: the directory is outside the checkout, so no tracked config changes.
+    (
+        "a mktemp config name with no wrangler run in the command",
+        shell(temp_config("T=$(mktemp -d)", "bash scripts/run-local-d1.sh $T")),
+        False,
+    ),
+    (
+        "a mktemp config name written from private/account with no wrangler run",
+        shell(
+            temp_config("T=$(mktemp -d)", "bash scripts/run-local-d1.sh $T"), sub="private/account"
+        ),
+        False,
+    ),
+    (
+        "a braced and quoted mktemp variable",
+        shell('T=$(mktemp -d) && printf \'name = "lab-worker"\\n\' > "${T}/wrangler.toml"'),
+        False,
+    ),
+    (
+        "a quoted mktemp variable",
+        shell(temp_config('T="$(mktemp -d)"', "")),
+        False,
+    ),
+    (
+        "a backtick mktemp variable",
+        shell(temp_config("T=`mktemp -d`", "")),
+        False,
+    ),
+    (
+        "a mktemp -t variable with a suffix directory",
+        shell(temp_config("T=$(mktemp -d -t lab.XXXX)/sub", "")),
+        False,
+    ),
+    (
+        "a variable assigned a literal path under /tmp",
+        shell(temp_config("T=/tmp/lab-d1", "")),
+        False,
+    ),
+    (
+        "a variable assigned twice, both temp directories",
+        shell(temp_config("T=$(mktemp -d)\nT=/tmp/lab-d1", "")),
+        False,
+    ),
+    (
+        "a config name written after a cd into a mktemp directory",
+        shell("cd \"$(mktemp -d)\" && cat > wrangler.toml <<'EOF'\n%sEOF" % NAME_LAB),
+        False,
+    ),
+    (
+        "a create form written into a script under a mktemp directory",
+        shell("T=$(mktemp -d)\necho 'npx wrangler d1 create x' > $T/lab.sh"),
         False,
     ),
     # Review 0c5146da.7: the create is only RUN, by another run than the one that writes the script.

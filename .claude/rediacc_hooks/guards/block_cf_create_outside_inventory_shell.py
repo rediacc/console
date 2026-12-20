@@ -4,7 +4,9 @@ WHY (agent/plans/PLAN-cloud-inventory.md, INV5). The edit half judges the text a
 
 WHAT COUNTS AS A WRITE is the chain's one walk (`shellscan.event_write_records`: a redirect, `tee`, an in-place `sed`/`perl`, a copier, `truncate`, a Python write call's target), judged where it lands, under the nearest checkout holding .ci/config/cloud-inventory.json, by the same rules as the edit half (`_cf_create`): a create form the writing run's own text spells (its words and what is fed to it) that the file does not already hold (an append adds every line it writes), in a code or workflow file outside the allowed set, or a new `name = "..."` in a wrangler config that is no production deploy file. A command that only RUNS a create (no write onto a file) is not this guard's.
 
-A new Worker name in a wrangler config is admitted when every wrangler run of the same command is a local verb (`dev` without `--remote`, `types`, `whoami`): that creates nothing in the cloud, and a `deploy` or `dev --remote` beside it still refuses (`_cf_create.local_wrangler`).
+A new Worker name in a wrangler config is admitted when every wrangler run of the same command is local (`dev` without `--remote`, `types`, `whoami`, and `d1 execute` or `d1 migrations apply` with `--local`): that creates nothing in the cloud, and a `deploy`, a `d1 create` or a `--remote` run beside it still refuses (`_cf_create.exempt`).
+
+A write under a temp directory the command makes is no tracked file: a variable whose every assignment is `$(mktemp -d)` or a `/tmp` path, or a `cd "$(mktemp -d)"`, so `cat > $T/wrangler.toml` is admitted with or without a local wrangler run, unless a run that may reach the account (`deploy`, `d1 create`, `--remote`) sits beside a Worker name (`_cf_create.temp_rooted`).
 
 RESIDUE: a path assembled from parts, and a tracked script edited to write the file and then run, are not read. check:ci-cf-inventory still greps the tree.
 
@@ -37,9 +39,9 @@ MESSAGE = (
 )
 
 
-def _finding(cmd, records):
-    """(what, rel) for the first write that lands a create outside the helper, or (None, None)."""
-    local = create.local_wrangler(shellscan.every_run(cmd))
+def _finding(cmd, records, cwd):
+    """(what, rel) for the first write that lands a create outside the helper, or (None, None). CWD is the directory the command runs from."""
+    runs = shellscan.every_run(cmd)
     for write in records:
         if write.how not in _WRITES or not write.path or "\0" in write.path:
             continue
@@ -47,7 +49,7 @@ def _finding(cmd, records):
         if rel is None:
             continue
         kind = create.subject(rel)
-        if kind is None or (kind == "wrangler" and local):
+        if kind is None or create.exempt(kind, write, cmd, runs, cwd):
             continue
         added = create.shell_added(write, cmd)
         what = create.finding(kind, added)
@@ -60,7 +62,7 @@ def run(ev):
     cmd = ev.field("tool_input", "command")
     if not cmd:
         return hookio.ALLOW
-    what, rel = _finding(cmd, shellscan.event_write_records(ev))
+    what, rel = _finding(cmd, shellscan.event_write_records(ev), ev.field("cwd") or ev.cwd)
     if not what:
         return hookio.ALLOW
     ev.warn_raw(MESSAGE % (what, rel, create.HELPER, create.PLAN))
