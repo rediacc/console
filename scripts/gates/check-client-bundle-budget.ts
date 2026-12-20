@@ -463,7 +463,6 @@ export function evaluateBudgets(
   };
 }
 
-// Not routed through scripts/lib/controls.ts: this self-test builds one fixture dist on disk and walks it, printing PASS/FAIL with a detail line per check over that single walk, not a list of independent {name, ok} cases.
 function selftest(): boolean {
   const { cases, check } = controlRecorder();
 
