@@ -152,6 +152,16 @@ def wrangler_runs(runs):
     ]
 
 
+# A standalone `wrangler` in the command's text: a run the walk does not lift as a wrangler run (`pnpm wrangler deploy`, `yarn wrangler`, `bunx wrangler`, `node .../wrangler.js`) is still one mention. A config file name (`wrangler.toml`, `wrangler.bench-eu.toml`, `wrangler.jsonc`) and a longer word (`wrangler-lab`) are none.
+_WRANGLER_WORD = re.compile(r"(?<![\w-])wrangler(?![\w-]|[\w.-]*\.(?:toml|jsonc?)\b)")
+
+
+def only_local_wrangler(cmd, runs):
+    """True when every `wrangler` the command spells is a walked run that touches no Cloudflare account (`_local_run`), and vacuously when it spells none. A mention the walk did not lift as a run (`pnpm wrangler deploy`) cannot be judged local, so it makes this False. A deploy hidden in a package script (`npm run deploy`) names no wrangler and is not read."""
+    flags = wrangler_runs(runs)
+    return all(flags) and len(_WRANGLER_WORD.findall(cmd)) <= len(flags)
+
+
 # THE TEMP DIRECTORY A COMMAND MAKES IS NO FILE OF THE CHECKOUT. `T=$(mktemp -d); cat > $T/wrangler.toml` was refused as a new Worker name in `private/account/$T/wrangler.toml` (2026-12-20): the walk places the typed word `$T/wrangler.toml` under the cwd, a path no checkout holds, and `relative` read it as a tracked scratch config. A write whose first expanded path segment is a variable every assignment of which is a temp directory, or a `$(mktemp -d)` itself, lands outside the checkout like the literal `/tmp/x/wrangler.toml` always did.
 # A temp value: `$(mktemp)` (or its backtick form) with flags that keep it under the system temp dir (no `-p`, no `--tmpdir=DIR`, a template only after `-t`), or a literal path under a system temp root, each optionally followed by plain segments (no `.` or `..`, which could climb out of it).
 TEMP_ROOTS = ("/tmp", "/var/tmp", "/dev/shm")
@@ -209,11 +219,11 @@ def temp_rooted(write, cmd, cwd):
 
 
 def exempt(kind, write, cmd, runs, cwd):
-    """True when WRITE (a `shellscan.Write` of CMD run from CWD, whose walked runs are RUNS) of KIND needs no verdict. A Worker name in a wrangler config is admitted when every wrangler run of the command is local (`_local_run`): it creates nothing in the cloud. A write that lands under a temp directory (`temp_rooted`) is no tracked file, so only a Worker name written beside a wrangler run that may reach the account (`deploy`, `d1 create`, `--remote`) is still judged."""
-    flags = wrangler_runs(runs)
-    if kind == "wrangler" and flags and all(flags):
+    """True when WRITE (a `shellscan.Write` of CMD run from CWD, whose walked runs are RUNS) of KIND needs no verdict. A Worker name in a wrangler config is admitted when the command runs wrangler and every wrangler it spells is local (`only_local_wrangler`): it creates nothing in the cloud, and with no wrangler run at all it stays judged. A write that lands under a temp directory (`temp_rooted`) is no tracked file, so it is judged only for a Worker name beside a wrangler that may reach the account (`deploy`, `d1 create`, `--remote`, or a run the walk cannot read)."""
+    local = only_local_wrangler(cmd, runs)
+    if kind == "wrangler" and local and wrangler_runs(runs):
         return True
-    return temp_rooted(write, cmd, cwd) and (kind != "wrangler" or all(flags))
+    return temp_rooted(write, cmd, cwd) and (kind != "wrangler" or local)
 
 
 def finding(kind, added):

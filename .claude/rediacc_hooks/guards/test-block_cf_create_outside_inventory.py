@@ -300,6 +300,30 @@ SHELL = [
         ),
         True,
     ),
+    # Review 58160dc2.1: a run the walk does not lift as a wrangler run (a package runner's, or node's) is no local run.
+    (
+        "a temp config name beside a pnpm wrangler deploy",
+        shell(temp_config("T=$(mktemp -d)", "pnpm wrangler deploy --config $T/wrangler.toml")),
+        True,
+    ),
+    (
+        "a temp config name beside a node-run wrangler.js deploy",
+        shell(
+            temp_config(
+                "T=$(mktemp -d)",
+                "node node_modules/wrangler/bin/wrangler.js deploy --config $T/wrangler.toml",
+            )
+        ),
+        True,
+    ),
+    (
+        "a scratch config name beside a local dev and a pnpm wrangler deploy",
+        shell(
+            "cat > %s <<'EOF'\n%sEOF\nnpx wrangler dev --config %s && pnpm wrangler deploy"
+            % (SCRATCH, NAME_LAB, SCRATCH)
+        ),
+        True,
+    ),
     # A directory variable proves the write is outside the checkout only when every assignment of it is a temp directory.
     (
         "a temp config name beside wrangler deploy",
@@ -443,6 +467,18 @@ SHELL = [
         shell(
             temp_config(
                 "T=$(mktemp -d)",
+                "npx wrangler d1 migrations apply DB --local --config $T/wrangler.toml --persist-to $T",
+            ),
+            sub="private/account",
+        ),
+        False,
+    ),
+    # A committed config named in the command is no wrangler run: `wrangler.bench-eu.toml` is a file name.
+    (
+        "a mktemp config copied from a committed config, beside a local d1 migrations apply",
+        shell(
+            temp_config(
+                "T=$(mktemp -d)\ncp wrangler.bench-eu.toml $T/wrangler.toml",
                 "npx wrangler d1 migrations apply DB --local --config $T/wrangler.toml --persist-to $T",
             ),
             sub="private/account",

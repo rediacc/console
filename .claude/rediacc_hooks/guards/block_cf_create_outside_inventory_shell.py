@@ -4,11 +4,11 @@ WHY (agent/plans/PLAN-cloud-inventory.md, INV5). The edit half judges the text a
 
 WHAT COUNTS AS A WRITE is the chain's one walk (`shellscan.event_write_records`: a redirect, `tee`, an in-place `sed`/`perl`, a copier, `truncate`, a Python write call's target), judged where it lands, under the nearest checkout holding .ci/config/cloud-inventory.json, by the same rules as the edit half (`_cf_create`): a create form the writing run's own text spells (its words and what is fed to it) that the file does not already hold (an append adds every line it writes), in a code or workflow file outside the allowed set, or a new `name = "..."` in a wrangler config that is no production deploy file. A command that only RUNS a create (no write onto a file) is not this guard's.
 
-A new Worker name in a wrangler config is admitted when every wrangler run of the same command is local (`dev` without `--remote`, `types`, `whoami`, and `d1 execute` or `d1 migrations apply` with `--local`): that creates nothing in the cloud, and a `deploy`, a `d1 create` or a `--remote` run beside it still refuses (`_cf_create.exempt`).
+A new Worker name in a wrangler config is admitted when the command runs wrangler and every wrangler it spells is a local run (`dev` without `--remote`, `types`, `whoami`, and `d1 execute` or `d1 migrations apply` with `--local`): that creates nothing in the cloud, and a `deploy`, a `d1 create`, a `--remote` run or a wrangler the walk cannot read (`pnpm wrangler deploy`) beside it still refuses (`_cf_create.exempt`).
 
 A write under a temp directory the command makes is no tracked file: a variable whose every assignment is `$(mktemp -d)` or a `/tmp` path, or a `cd "$(mktemp -d)"`, so `cat > $T/wrangler.toml` is admitted with or without a local wrangler run, unless a run that may reach the account (`deploy`, `d1 create`, `--remote`) sits beside a Worker name (`_cf_create.temp_rooted`).
 
-RESIDUE: a path assembled from parts, and a tracked script edited to write the file and then run, are not read. check:ci-cf-inventory still greps the tree.
+RESIDUE: a path assembled from parts, a tracked script edited to write the file and then run, and a deploy hidden in a package script (`npm run deploy`) are not read. check:ci-cf-inventory still greps the tree.
 
 THIS GUARD HAS ITS OWN SUITE (`OWN_SUITE = True`): the shell rows of `test-block_cf_create_outside_inventory.py`, run by `test-block_cf_create_outside_inventory_shell.py`.
 """
