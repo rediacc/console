@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-20T05:39:15.287Z",
+  "generatedAt": "2026-12-20T06:50:02.260Z",
   "legs": [
     {
       "index": 1,
@@ -895,6 +895,7 @@
         "pytest:.ci/rediacc_ci/tests/test_ops_gitlab_mirror.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_job_latency.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_mail_events_ledger.py",
+        "pytest:.ci/rediacc_ci/tests/test_ops_publish_hostcatalog.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_r2_lifecycle.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_windows_image.py",
         "pytest:.ci/rediacc_ci/tests/test_path_trace.py",

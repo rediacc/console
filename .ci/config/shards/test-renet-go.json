@@ -1,7 +1,7 @@
 {
   "lane": "test-renet-go",
   "of": 2,
-  "generatedAt": "2026-12-19T08:35:37.521Z",
+  "generatedAt": "2026-12-20T06:50:03.363Z",
   "legs": [
     {
       "index": 1,
@@ -48,7 +48,9 @@
         "github.com/rediacc/renet/pkg/toolexec/devicemapper",
         "github.com/rediacc/renet/pkg/vaultcrypto",
         "github.com/rediacc/renet/pkg/systemctl",
-        "github.com/rediacc/renet/pkg/infra/vm/windows"
+        "github.com/rediacc/renet/pkg/infra/vm/windows",
+        "github.com/rediacc/renet/pkg/hostcatalog",
+        "github.com/rediacc/renet/pkg/vulndb/feed"
       ]
     },
     {
@@ -147,7 +149,8 @@
         "github.com/rediacc/renet/pkg/telemetry",
         "github.com/rediacc/renet/pkg/thinpool",
         "github.com/rediacc/renet/pkg/toolexec/ceph",
-        "github.com/rediacc/renet/pkg/trim"
+        "github.com/rediacc/renet/pkg/trim",
+        "github.com/rediacc/renet/pkg/vulndb"
       ]
     }
   ]
