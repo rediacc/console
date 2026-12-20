@@ -3682,6 +3682,25 @@
         "ff2a0ea6"
       ]
     },
+    "agent/plans/PLAN-lease-backlog.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 8,
+      "done": 0,
+      "open_sigs": [
+        "0651b9d8",
+        "08ed1b62",
+        "26a43c67",
+        "4f5cbb9e",
+        "6fe29138",
+        "ca002b87",
+        "d95dbf4c",
+        "fc2d133b"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-legal-wording-consistency.md": {
       "status": "draft",
       "owner": "d778be9d",
