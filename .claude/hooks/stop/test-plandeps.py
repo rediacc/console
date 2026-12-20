@@ -1363,6 +1363,24 @@ check(
     tstate("PLAN-y.md#T2"),
     D.LIVE,
 )
+LONG_BOXES = (
+    "\n## Tasks\n\n"
+    "- [x] T1 a box whose evidence sits under a longer body\n"
+    "    Depends on: none.\n    Owns: a/**.\n    Accept: true rc 0\n"
+    "    (ticked) 2026-12-20T15:53Z by cafe0000: abc1234\n"
+    "- [x] T2 a box ticked by hand, its neighbour's evidence below the next box\n"
+    "- [ ] T3 open\n    (ticked) 2026-12-20T15:53Z by cafe0000: belongs to nobody\n"
+)
+check(
+    "task: an evidence line four lines under its box still completes the edge",
+    tstate("PLAN-y.md#T1", boxes=LONG_BOXES),
+    D.COMPLETE,
+)
+check(
+    "task: a ticked line under the NEXT box does not count for the box above it",
+    tstate("PLAN-y.md#T2", boxes=LONG_BOXES),
+    D.LIVE,
+)
 check("task: the whole-plan twin of the open box is live too", tstate("PLAN-y.md"), D.LIVE)
 check("task: a retro-style id resolves", tstate("PLAN-y.md#R20260924.3"), D.LIVE)
 sig_t3 = next(b.sig for b in D.plan_boxes(ytext()) if b.id == "T3")

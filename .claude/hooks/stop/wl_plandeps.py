@@ -882,6 +882,7 @@ TASK_MISSING = "missing"
 BOX_ID_PATTERN = r"[A-Z][A-Za-z]{0,3}\d[\w.\-]*|[A-Z]{2,4}(?:-[A-Za-z0-9]+)+"
 BOX_ID_RE = re.compile(r"^(%s)" % BOX_ID_PATTERN)
 TICKED_RE = re.compile(r"^\s+\(ticked\)")
+BOX_LINE_RE = re.compile(r"^\s*[-*] \[[ xX?>]\]")
 # How many nearest boxes a D9 message names.
 SUGGEST_MAX = 2
 
@@ -910,6 +911,16 @@ def box_id(body: str) -> str:
     return m.group(1).rstrip(".:-,;)") if m else ""
 
 
+def _block_ticked(lines: list[str], i: int) -> bool:
+    """Whether the box at line `i` carries a `(ticked)` line anywhere in its own block: the indented lines under it, up to a blank line, an unindented line or the next box. A fixed three-line window missed an evidence line written under a longer box (CS7, FR12 and U18 on 2026-12-20, so DR31 read FR12 as ticked without evidence)."""
+    for line in lines[i + 1 :]:
+        if not line.strip() or not line[:1].isspace() or BOX_LINE_RE.match(line):
+            return False
+        if TICKED_RE.match(line):
+            return True
+    return False
+
+
 def plan_boxes(text: str) -> list[Box]:
     """Every box of a plan in file order, through the real box parser (`wl_planrec.open_boxes` / `done_boxes`, loaded by name because that module imports this one). [] when the parser cannot be loaded: a task edge then never resolves, which fails closed."""
     try:
@@ -926,7 +937,7 @@ def plan_boxes(text: str) -> list[Box]:
             sig,
             b,
             True,
-            any(TICKED_RE.match(x) for x in lines[i + 1 : i + 4]),
+            _block_ticked(lines, i),
             i,
         )
         for i, _l, b, sig in dones
