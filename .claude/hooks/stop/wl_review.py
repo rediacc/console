@@ -1259,6 +1259,8 @@ def prefetch_diff_blobs(repo, rev_range, *paths, shas=None):
 PATCH_ID_CACHE = "rediacc-patch-ids-%s.json"
 # Past this many entries the file is cut back to the range just read, so a long-lived clone does not grow it without bound.
 PATCH_ID_CACHE_MAX = 50000
+# Misses are computed and saved this many at a time, newest first, so a caller cut off at its budget (the push guard gets 20 s, and a cold branch of 6566 commits took 85 s) still leaves the chunks it finished on disk, and the next caller starts from there (review finding 8e36fef3.1). About 6 s per chunk on this host.
+PATCH_ID_CHUNK = 500
 
 
 def _patch_id_cache_path(repo):
@@ -1326,7 +1328,7 @@ def _computed_patch_ids(repo, rev_range, shas):
 
 
 def patch_ids(repo, rev_range):
-    """`{sha: patch-id}` for every non-merge commit of `rev_range`: the same value `patch_id` gives each commit, read from the patch-id cache, with only the commits the cache lacks computed in one batch (1759 commits took 19 s one by one, 5 s batched; 6566 cached commits take well under a second). An empty commit has no diff and no entry, as `patch_id` returns "" for it; the cache records it as "" so it is not recomputed. No `--root`: `git show` honours `log.showRoot` for a root commit, and so does `git log`, so the two agree under either setting. None when a git call fails, so a caller can fall back to `patch_id` per commit rather than read the whole range as unmapped."""
+    """`{sha: patch-id}` for every non-merge commit of `rev_range`: the same value `patch_id` gives each commit, read from the patch-id cache, with only the commits the cache lacks computed in chunks of PATCH_ID_CHUNK, each saved as it finishes (1759 commits took 19 s one by one and 5 s batched; 9459 cached commits read in 0.08 s, measured 2026-12-20). An empty commit has no diff and no entry, as `patch_id` returns "" for it; the cache records it as "" so it is not recomputed. No `--root`: `git show` honours `log.showRoot` for a root commit, and so does `git log`, so the two agree under either setting. None when a git call fails, so a caller can fall back to `patch_id` per commit rather than read the whole range as unmapped."""
     rc, listed = git(repo, "rev-list", "--no-merges", rev_range, timeout=120)
     if rc != 0:
         return None
@@ -1336,12 +1338,12 @@ def patch_ids(repo, rev_range):
     path = _patch_id_cache_path(repo)
     cache = _patch_id_cache_load(path)
     missing = [s for s in shas if s not in cache]
-    if missing:
-        # A cold cache reads the range itself, which is the one call the uncached form made.
-        fresh = _computed_patch_ids(repo, rev_range, None if len(missing) == len(shas) else missing)
+    for start in range(0, len(missing), PATCH_ID_CHUNK):
+        chunk = missing[start : start + PATCH_ID_CHUNK]
+        fresh = _computed_patch_ids(repo, rev_range, chunk)
         if fresh is None:
             return None
-        for sha in missing:
+        for sha in chunk:
             cache[sha] = fresh.get(sha, "")
         _patch_id_cache_save(path, cache, shas)
     return {s: cache[s] for s in shas if cache.get(s)}

@@ -866,7 +866,66 @@ def test_patch_ids_cache_computes_only_the_commits_it_lacks(tmp_path, monkeypatc
         cached.unlink()
     assert R.patch_ids(tmp_path, "%s..HEAD" % base) == third
     assert len(diffs) == 3
-    assert diffs[2] is None
+    assert sorted(diffs[2].split()) == sorted(run("rev-list", "%s..HEAD" % base).split())
+
+
+def test_patch_ids_cache_keeps_the_chunks_a_cut_off_run_finished(tmp_path, monkeypatch):
+    """Review finding 8e36fef3.1: a caller cut off at its budget (the push guard's 20 s against an 85 s cold branch) must still leave its finished chunks on disk, so the next caller does not start cold. With one commit per chunk and the second chunk's diff read failing, the first chunk's patch-id is saved and a second call computes only the rest."""
+    env = {
+        **os.environ,
+        "GIT_AUTHOR_NAME": "t",
+        "GIT_AUTHOR_EMAIL": "t@t",
+        "GIT_COMMITTER_NAME": "t",
+        "GIT_COMMITTER_EMAIL": "t@t",
+    }
+
+    def run(*args):
+        return subprocess.run(
+            ["git", "-C", str(tmp_path), *args], check=True, capture_output=True, text=True, env=env
+        ).stdout.strip()
+
+    run("init", "-q", "-b", "main")
+    (tmp_path / "a.txt").write_text("a\n")
+    run("add", "a.txt")
+    run("commit", "-q", "-m", "base")
+    base = run("rev-parse", "HEAD")
+    for i in range(3):
+        (tmp_path / ("f%d.txt" % i)).write_text("%d\n" % i)
+        run("add", "f%d.txt" % i)
+        run("commit", "-q", "-m", "c%d" % i)
+    monkeypatch.setattr(R, "PATCH_ID_CHUNK", 1)
+    real_git = R.git
+    calls = []
+
+    def flaky(repo, *args, **kwargs):
+        if args[:2] == ("log", "-p"):
+            calls.append(kwargs.get("stdin"))
+            if len(calls) == 2:
+                return 1, ""
+        return real_git(repo, *args, **kwargs)
+
+    monkeypatch.setattr(R, "git", flaky)
+    assert R.patch_ids(tmp_path, "%s..HEAD" % base) is None
+    saved = list((tmp_path / ".git").glob("rediacc-patch-ids-*.json"))
+    assert len(saved) == 1
+    first = calls[0].split()
+    assert list(json.loads(saved[0].read_text())) == first, "the finished chunk is on disk"
+    spy_calls = []
+
+    def spy(repo, *args, **kwargs):
+        if args[:2] == ("log", "-p"):
+            spy_calls.append(kwargs.get("stdin").split())
+        return real_git(repo, *args, **kwargs)
+
+    monkeypatch.setattr(R, "git", spy)
+    done = R.patch_ids(tmp_path, "%s..HEAD" % base)
+    assert len(done) == 3
+    # CONTROL: the second call read only the two commits the cut-off run did not finish, one chunk each.
+    assert len(spy_calls) == 2
+    assert first not in spy_calls
+    spy_calls.clear()
+    assert R.patch_ids(tmp_path, "%s..HEAD" % base) == done
+    assert spy_calls == [], "a warm cache reads no diff"
 
 
 def test_patch_ids_prefetches_a_partial_clone_and_skips_a_gitlink(tmp_path, monkeypatch):
