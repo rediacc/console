@@ -24,11 +24,12 @@ function levelsOf(key: string): NonNullable<SecuritySetting['levels']> {
 }
 
 describe('registry entries of the existing knobs (R2)', () => {
-  it('registers every existing knob of Context 11-12 except the approval window', () => {
+  it('registers every existing knob of Context 11-12 and the approval window', () => {
     const keys = ALL.map((s) => s.key).sort(byText);
     expect(keys).toEqual(
       [
         'config.maxIdleLockMinutes',
+        'config.approvalWindowMaxMinutes',
         'config.dangerousAllow',
         'config.reinviteAfterKeyChange',
         'config.stepupMinimum',
@@ -53,7 +54,6 @@ describe('registry entries of the existing knobs (R2)', () => {
         'notice.mandatorySecurityMails',
       ].sort(byText)
     );
-    expect(getSecuritySetting('config.approvalWindowMaxMinutes')).toBeUndefined();
   });
 
   it('each preset entry is monotonic: Hardened at least Standard, Strict at least Hardened', () => {
@@ -109,6 +109,8 @@ describe('registry entries of the existing knobs (R2)', () => {
     const std = (k: string) => levelsOf(k).standard;
     // private/account/src/db/config-schema.ts:66 max_idle_lock_minutes default 240
     expect(std('config.maxIdleLockMinutes')).toBe(240);
+    // private/account/src/db/config-schema.ts approval_window_max_minutes default 15 (migration 0231)
+    expect(std('config.approvalWindowMaxMinutes')).toBe(15);
     // private/account/src/db/config-schema.ts:95 ssh_pass_horizon_days default 7
     expect(std('config.sshPassHorizonDays')).toBe(7);
     // private/account/src/db/config-schema.ts:87-89 reinvite_after_key_change default false

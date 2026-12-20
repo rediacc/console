@@ -271,6 +271,20 @@ export const SECURITY_SETTINGS = [
     controls: { soc2: ['CC6.1'], iso27001: ['A.8.5'] },
   },
   {
+    // PLAN-cli-approval-tap D5: the longest a passkey tap may keep a window open for window-eligible
+    // gated commands; 0 forces a tap per command. The column defaults to 15 (migration 0231).
+    key: 'config.approvalWindowMaxMinutes',
+    class: 'config',
+    scope: 'store',
+    storage: { table: 'config_stores', columns: ['approval_window_max_minutes'] },
+    apply: { mode: 'preset' },
+    direction: 'lower-stricter',
+    levels: { standard: 15, hardened: 5, strict: 0 },
+    tightenBy: 'member',
+    weight: 10,
+    controls: { soc2: ['CC6.1', 'CC6.3'], iso27001: ['A.8.2', 'A.8.5'] },
+  },
+  {
     // Standard is the system maximum (enabled, 480 minutes), the loosest the server admits; the
     // column defaults to off, which meets every level. A null cap on an enabled row is unbounded.
     key: 'config.dangerousAllow',
