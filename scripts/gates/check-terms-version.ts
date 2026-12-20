@@ -587,7 +587,6 @@ function fixtureCatalog(
         webUsNotice: `[${locale}] US: see <a href="{{termsUrl}}#us-arbitration">Section 26</a>{{OPT_OUT_SENTENCE}}.`,
         cliPrompt: `[${locale}] Accept {{termsUrl}}?`,
         cliRefusal: `[${locale}] Pass --accept-terms or RDC_ACCEPT_TERMS=1 ({{termsUrl}})`,
-        stripeCheckout: `[${locale}] I accept {{termsUrl}} and {{privacyUrl}}`,
       },
     };
   }

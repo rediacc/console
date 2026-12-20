@@ -18,12 +18,7 @@ export const LEGAL_DOCUMENT_IDS = [
 export type LegalDocumentId = (typeof LEGAL_DOCUMENT_IDS)[number];
 
 /** How an acceptance was given. Each method has one consent notice per locale. */
-export const ACCEPTANCE_METHODS = [
-  'web-checkbox',
-  'cli-prompt',
-  'cli-flag-unattended',
-  'stripe-checkout',
-] as const;
+export const ACCEPTANCE_METHODS = ['web-checkbox', 'cli-prompt', 'cli-flag-unattended'] as const;
 export type AcceptanceMethod = (typeof ACCEPTANCE_METHODS)[number];
 
 /** One published version of a document. `version` and `effective` are UTC dates, YYYY-MM-DD. */

@@ -84,6 +84,11 @@ describe('termsAt', () => {
 });
 
 describe('the generated modules', () => {
+  it('the acceptance methods are the portal checkbox and the two CLI paths, and no checkout', () => {
+    // PLAN-stripe-removal SR2: no payment-provider checkout records an acceptance any more.
+    expect([...ACCEPTANCE_METHODS]).toEqual(['web-checkbox', 'cli-prompt', 'cli-flag-unattended']);
+  });
+
   it('every locale carries every acceptance method, and an empty notice has an empty hash', () => {
     expect(Object.keys(CONSENT_NOTICES)).toEqual([...SUPPORTED_LANGUAGES]);
     for (const locale of SUPPORTED_LANGUAGES) {

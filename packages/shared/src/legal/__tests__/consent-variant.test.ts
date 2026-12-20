@@ -15,19 +15,16 @@ vi.mock('../consent.generated.js', async () => {
         'web-checkbox': '',
         'cli-prompt': '',
         'cli-flag-unattended': '',
-        'stripe-checkout': '',
       }),
       en: {
         'web-checkbox': 'I agree to the Terms <T>.',
         'cli-prompt': 'Accept <T>?',
         'cli-flag-unattended': 'Pass --accept-terms.',
-        'stripe-checkout': 'I accept <T>.',
       },
       de: {
         'web-checkbox': 'Ich stimme zu <T>.',
         'cli-prompt': 'Annehmen <T>?',
         'cli-flag-unattended': '--accept-terms.',
-        'stripe-checkout': 'Ich akzeptiere <T>.',
       },
     },
     CONSENT_NOTICE_SHA256: {
@@ -35,19 +32,16 @@ vi.mock('../consent.generated.js', async () => {
         'web-checkbox': '',
         'cli-prompt': '',
         'cli-flag-unattended': '',
-        'stripe-checkout': '',
       }),
       en: {
         'web-checkbox': 'sha-en-label',
         'cli-prompt': 'sha-en-cli',
         'cli-flag-unattended': 'sha-en-flag',
-        'stripe-checkout': 'sha-en-stripe',
       },
       de: {
         'web-checkbox': 'sha-de-label',
         'cli-prompt': 'sha-de-cli',
         'cli-flag-unattended': 'sha-de-flag',
-        'stripe-checkout': 'sha-de-stripe',
       },
     },
     CONSENT_WEB_US_NOTICE: { ...per(''), en: 'US users: see Section 26 <T#us-arbitration>.' },
@@ -77,7 +71,7 @@ describe('consentNoticeFor', () => {
   });
 
   it('a non-web method returns the same notice under both variants', () => {
-    for (const method of ['cli-prompt', 'cli-flag-unattended', 'stripe-checkout'] as const) {
+    for (const method of ['cli-prompt', 'cli-flag-unattended'] as const) {
       const us = consentNoticeFor(method, 'en', 'US');
       expect(consentNoticeFor(method, 'en', 'DEFAULT')).toEqual(us);
       expect(us.text).not.toBe('');

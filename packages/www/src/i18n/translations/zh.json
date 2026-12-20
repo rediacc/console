@@ -245,7 +245,6 @@
     "consent": {
       "cliPrompt": "免费许可证需要接受 {{legalName}} 的服务条款（{{termsUrl}}）以及隐私政策（{{privacyUrl}}）；对于美国用户，条款要求个人仲裁并放弃集体诉讼。是否接受条款？",
       "cliRefusal": "免费许可证需要接受 {{legalName}} 的服务条款（{{termsUrl}}）以及隐私政策（{{privacyUrl}}）；对于美国用户，条款要求个人仲裁并放弃集体诉讼。本次运行为无人值守，因此没有接受任何内容，也没有获取任何内容。如需接受，请传入 --accept-terms 或设置 RDC_ACCEPT_TERMS=1；仅使用 --yes 不代表接受。条款对运行该自动化的人具有约束力。",
-      "stripeCheckout": "我同意 {{legalName}} 的服务条款（{{termsUrl}}），并已阅读隐私政策（{{privacyUrl}}）。美国用户同意个人有约束力的仲裁并放弃集体诉讼。订阅将在每个计费周期结束时自动续订，并持续从付款方式扣款，直至取消；如需停止下一次扣款，请在续订日期之前随时在账户门户中取消。",
       "webCheckbox": "我同意<a href=\"{{termsUrl}}\">服务条款</a>，并已阅读<a href=\"{{privacyUrl}}\">隐私政策</a>。",
       "webUsNotice": "美国用户请注意：争议将通过具有约束力的个人仲裁解决，而非诉诸法院，并且放弃集体诉讼。详情请参阅<a href=\"{{termsUrl}}#us-arbitration\">条款第 26 节</a>{{OPT_OUT_SENTENCE}}。"
     }

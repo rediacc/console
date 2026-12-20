@@ -72,7 +72,6 @@ export const CONSENT_KEYS = {
   'web-checkbox': 'webCheckbox',
   'cli-prompt': 'cliPrompt',
   'cli-flag-unattended': 'cliRefusal',
-  'stripe-checkout': 'stripeCheckout',
 } as const;
 export type AcceptanceMethod = keyof typeof CONSENT_KEYS;
 
