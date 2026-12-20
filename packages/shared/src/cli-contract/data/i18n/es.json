@@ -1287,7 +1287,7 @@
   "commands.machine.prune.noReposFound": "No se encontraron repositorios en la máquina",
   "commands.machine.prune.noUnknownRepos": "No se encontraron repositorios desconocidos, cada repo de máquina está en configuración local o tiene un espejo renet",
   "commands.machine.prune.orphanedReposCompleted": "Se limpiaron {{count}} repositorios huérfanos",
-  "commands.machine.prune.orphanedReposOption": "Elimina todas las imágenes de repositorio en la máquina que no estén en tu configuración local de la CLI. Es un método poco fino: también elimina forks creados por otras herramientas que no tienen entrada en la configuración local, incluso cuando la máquina los tiene registrados como forks. Usa --prune-unknown para el comportamiento más preciso que los conserva.",
+  "commands.machine.prune.orphanedReposOption": "Elimina todas las imágenes de repositorio en la máquina que no estén en la configuración local de la CLI. Es un método poco fino: también elimina forks creados por otras herramientas que no tienen entrada en la configuración local, incluso cuando la máquina los tiene registrados como forks. Usa --prune-unknown para el comportamiento más preciso que los conserva.",
   "commands.machine.prune.orphanedReposStarting": "Buscando repositorios huérfanos en {{machine}}...",
   "commands.machine.prune.orphanFormsNeedFinishedJob": "El trabajo de limpieza sigue en marcha, así que no han empezado los borrados de --orphaned-repos y --prune-unknown. Vuelve a ejecutar el comando cuando 'rdc job wait' indique que ha terminado.",
   "commands.machine.prune.previewEmpty": "No se encontraron recursos huérfanos del almacén de datos",

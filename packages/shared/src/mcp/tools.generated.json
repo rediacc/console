@@ -2107,7 +2107,7 @@
           },
           "orphaned_repos": {
             "type": "boolean",
-            "description": "Delete every repo image on the machine that is not in your local CLI config. Coarse: it also removes forks created by other tools that have no local config entry, even when the machine records them as forks. Use --prune-unknown for the narrower behavior that keeps them."
+            "description": "Delete every repo image on the machine that is not in the local CLI config. Coarse: it also removes forks created by other tools that have no local config entry, even when the machine records them as forks. Use --prune-unknown for the narrower behavior that keeps them."
           },
           "prune_unknown": {
             "type": "boolean",

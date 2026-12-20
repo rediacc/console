@@ -3078,7 +3078,7 @@
         "at": "2026-12-07",
         "sourceHash": "f514abcbcd1e0a25c9fb28bfe2e7be50b5cdf5089fba99432133eb51175250a7"
       },
-      "sourcesHash": "ff5dfec103cf0b35ed25f07b0bf7292fc98d9a15a117eb4cf5b457a0c22cc463"
+      "sourcesHash": "f6ef8e2cc00365b49f4c1dd4b7c1b2dd06b5731211944a6d2bbb4c10f830f707"
     },
     "repo delete": {
       "purpose": "Deletes a repository and its data.",
@@ -3105,7 +3105,7 @@
         "at": "2026-12-07",
         "sourceHash": "f514abcbcd1e0a25c9fb28bfe2e7be50b5cdf5089fba99432133eb51175250a7"
       },
-      "sourcesHash": "a71e9729f43a1276924f64c91d391c0cd0d95c9c5ad60b3fb6ce4473ca0becf0"
+      "sourcesHash": "2ad5e4c94ccfbe934a1d4f5eeff4645f93e84cc7516bb36598d217d646ab5a88"
     },
     "repo diff": {
       "purpose": "Shows a git style file level diff (added, modified, deleted, renamed) between two forked repositories.",

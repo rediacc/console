@@ -1287,7 +1287,7 @@
   "commands.machine.prune.noReposFound": "Makinede depo bulunamadı",
   "commands.machine.prune.noUnknownRepos": "Bilinmeyen depo bulunamadı, her makine deposu ya yerel yapılandırmada ya da bir renet aynasına sahip",
   "commands.machine.prune.orphanedReposCompleted": "{{count}} sahipsiz depo temizlendi",
-  "commands.machine.prune.orphanedReposOption": "Makinedeki, yerel CLI yapılandırmanızda bulunmayan her depo imajını sil. Kaba bir davranıştır: makine onları fork olarak kaydetmiş olsa bile, yerel yapılandırma girişi olmayan ve başka araçlarca oluşturulmuş fork'ları da kaldırır. Onları koruyan daha dar kapsamlı davranış için --prune-unknown kullanın.",
+  "commands.machine.prune.orphanedReposOption": "Makinedeki, yerel CLI yapılandırmasında bulunmayan her depo imajını sil. Kaba bir davranıştır: makine onları fork olarak kaydetmiş olsa bile, yerel yapılandırma girişi olmayan ve başka araçlarca oluşturulmuş fork'ları da kaldırır. Onları koruyan daha dar kapsamlı davranış için --prune-unknown kullanın.",
   "commands.machine.prune.orphanedReposStarting": "{{machine}} üzerinde sahipsiz depolar taranıyor...",
   "commands.machine.prune.orphanFormsNeedFinishedJob": "Temizleme işi hâlâ çalışıyor, bu yüzden --orphaned-repos ve --prune-unknown silmeleri başlamadı. 'rdc job wait' işin bittiğini bildirince komutu yeniden çalıştırın.",
   "commands.machine.prune.previewEmpty": "Artık veri deposu kaynağı bulunamadı",

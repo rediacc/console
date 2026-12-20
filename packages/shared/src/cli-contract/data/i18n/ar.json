@@ -1287,7 +1287,7 @@
   "commands.machine.prune.noReposFound": "لم يتم العثور على مستودعات على الجهاز",
   "commands.machine.prune.noUnknownRepos": "لم يتم العثور على مستودعات غير معروفة، كل مستودع آلة إما في التكوين المحلي أو لديه مرآة renet",
   "commands.machine.prune.orphanedReposCompleted": "تم تنظيف {{count}} مستودعات معزولة",
-  "commands.machine.prune.orphanedReposOption": "حذف كل صورة مستودع على الجهاز غير موجودة في تكوين CLI المحلي لديك. سلوك خشن: يحذف أيضًا النسخ المتفرعة التي أنشأتها أدوات أخرى ولا يوجد لها إدخال تكوين محلي، حتى عندما يسجّلها الجهاز كنسخ متفرعة. استخدم --prune-unknown للسلوك الأضيق الذي يُبقي عليها.",
+  "commands.machine.prune.orphanedReposOption": "حذف كل صورة مستودع على الجهاز غير موجودة في تكوين CLI المحلي. سلوك خشن: يحذف أيضًا النسخ المتفرعة التي أنشأتها أدوات أخرى ولا يوجد لها إدخال تكوين محلي، حتى عندما يسجّلها الجهاز كنسخ متفرعة. استخدم --prune-unknown للسلوك الأضيق الذي يُبقي عليها.",
   "commands.machine.prune.orphanedReposStarting": "جارٍ البحث عن المستودعات المعزولة على {{machine}}...",
   "commands.machine.prune.orphanFormsNeedFinishedJob": "مهمة التنظيف ما زالت قيد التشغيل، لذلك لم تبدأ عمليات الحذف الخاصة بـ --orphaned-repos و--prune-unknown. أعد تشغيل الأمر بعد أن يُبلغ 'rdc job wait' بانتهائها.",
   "commands.machine.prune.previewEmpty": "لم يتم العثور على موارد مخزن بيانات يتيمة",

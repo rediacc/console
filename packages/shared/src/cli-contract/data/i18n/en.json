@@ -1287,7 +1287,7 @@
   "commands.machine.prune.noReposFound": "No repositories found on machine",
   "commands.machine.prune.noUnknownRepos": "No unknown repositories found. Every machine repo is either in local config or has a renet mirror",
   "commands.machine.prune.orphanedReposCompleted": "Pruned {{count}} orphaned repositories",
-  "commands.machine.prune.orphanedReposOption": "Delete every repo image on the machine that is not in your local CLI config. Coarse: it also removes forks created by other tools that have no local config entry, even when the machine records them as forks. Use --prune-unknown for the narrower behavior that keeps them.",
+  "commands.machine.prune.orphanedReposOption": "Delete every repo image on the machine that is not in the local CLI config. Coarse: it also removes forks created by other tools that have no local config entry, even when the machine records them as forks. Use --prune-unknown for the narrower behavior that keeps them.",
   "commands.machine.prune.orphanedReposStarting": "Scanning for orphaned repositories on {{machine}}...",
   "commands.machine.prune.orphanFormsNeedFinishedJob": "The prune job is still running, so the deletions of --orphaned-repos and --prune-unknown did not start. Run the command again once 'rdc job wait' reports it finished.",
   "commands.machine.prune.previewEmpty": "No orphaned datastore resources found",

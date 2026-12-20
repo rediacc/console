@@ -1,5 +1,5 @@
 {
-  "version": "4ef2596aa6d001d9",
+  "version": "4517c133db9bba53",
   "languages": [
     "ar",
     "de",
@@ -11078,7 +11078,7 @@
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.machine.prune.orphanedReposOption",
-          "label": "Delete every repo image on the machine that is not in your local CLI config. Coarse: it also removes forks created by other tools that have no local config entry, even when the machine records them as forks. Use --prune-unknown for the narrower behavior that keeps them."
+          "label": "Delete every repo image on the machine that is not in the local CLI config. Coarse: it also removes forks created by other tools that have no local config entry, even when the machine records them as forks. Use --prune-unknown for the narrower behavior that keeps them."
         },
         {
           "flags": "--prune-unknown",

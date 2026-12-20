@@ -1287,7 +1287,7 @@
   "commands.machine.prune.noReposFound": "Keine Repositories auf dem Rechner gefunden",
   "commands.machine.prune.noUnknownRepos": "Keine unbekannten Repositories gefunden. Jedes Maschinen-Repo ist entweder in der lokalen Konfiguration oder hat einen renet-Mirror",
   "commands.machine.prune.orphanedReposCompleted": "{{count}} verwaiste Repositories bereinigt",
-  "commands.machine.prune.orphanedReposOption": "Löscht jedes Repo-Image auf der Maschine, das nicht in Ihrer lokalen CLI-Konfiguration steht. Grobkörnig: entfernt auch Forks, die von anderen Tools erstellt wurden und keinen lokalen Konfigurationseintrag haben, selbst wenn die Maschine sie als Forks führt. Verwenden Sie --prune-unknown für das engere Verhalten, das diese behält.",
+  "commands.machine.prune.orphanedReposOption": "Löscht jedes Repo-Image auf der Maschine, das nicht in der lokalen CLI-Konfiguration steht. Grobkörnig: entfernt auch Forks, die von anderen Tools erstellt wurden und keinen lokalen Konfigurationseintrag haben, selbst wenn die Maschine sie als Forks führt. Verwenden Sie --prune-unknown für das engere Verhalten, das diese behält.",
   "commands.machine.prune.orphanedReposStarting": "Suche nach verwaisten Repositories auf {{machine}}...",
   "commands.machine.prune.orphanFormsNeedFinishedJob": "Der Prune-Job läuft noch, daher haben die Löschvorgänge von --orphaned-repos und --prune-unknown nicht begonnen. Führen Sie den Befehl erneut aus, sobald 'rdc job wait' das Ende meldet.",
   "commands.machine.prune.previewEmpty": "Keine verwaisten Datastore-Ressourcen gefunden",

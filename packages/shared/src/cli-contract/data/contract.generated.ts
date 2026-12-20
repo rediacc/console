@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '4ef2596aa6d001d9';
+export const CLI_CONTRACT_VERSION = '4517c133db9bba53';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "4ef2596aa6d001d9",
+  "version": "4517c133db9bba53",
   "languages": [
     "ar",
     "de",
@@ -11086,7 +11086,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.machine.prune.orphanedReposOption",
-          "label": "Delete every repo image on the machine that is not in your local CLI config. Coarse: it also removes forks created by other tools that have no local config entry, even when the machine records them as forks. Use --prune-unknown for the narrower behavior that keeps them."
+          "label": "Delete every repo image on the machine that is not in the local CLI config. Coarse: it also removes forks created by other tools that have no local config entry, even when the machine records them as forks. Use --prune-unknown for the narrower behavior that keeps them."
         },
         {
           "flags": "--prune-unknown",

@@ -1287,7 +1287,7 @@
   "commands.machine.prune.noReposFound": "Aucun dépôt trouvé sur la machine",
   "commands.machine.prune.noUnknownRepos": "Aucun dépôt inconnu trouvé, chaque dépôt de machine est soit dans la configuration locale soit possède un miroir renet",
   "commands.machine.prune.orphanedReposCompleted": "{{count}} dépôts orphelins supprimés",
-  "commands.machine.prune.orphanedReposOption": "Supprimer chaque image de dépôt sur la machine absente de votre configuration CLI locale. Comportement grossier : supprime aussi les forks créés par d'autres outils sans entrée de configuration locale, même quand la machine les enregistre comme des forks. Utilisez --prune-unknown pour le comportement plus fin qui les conserve.",
+  "commands.machine.prune.orphanedReposOption": "Supprimer chaque image de dépôt sur la machine absente de la configuration CLI locale. Comportement grossier : supprime aussi les forks créés par d'autres outils sans entrée de configuration locale, même quand la machine les enregistre comme des forks. Utilisez --prune-unknown pour le comportement plus fin qui les conserve.",
   "commands.machine.prune.orphanedReposStarting": "Recherche des dépôts orphelins sur {{machine}}...",
   "commands.machine.prune.orphanFormsNeedFinishedJob": "Le job de nettoyage est toujours en cours : les suppressions de --orphaned-repos et --prune-unknown n'ont donc pas commencé. Relancez la commande quand 'rdc job wait' indique qu'il est terminé.",
   "commands.machine.prune.previewEmpty": "Aucune ressource de datastore orpheline trouvée",
