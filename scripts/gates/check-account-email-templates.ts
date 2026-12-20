@@ -62,6 +62,8 @@ const TEMPLATE_FILES = [
   'abuse.ts',
   // Added 2026-12-19 (PLAN-post-quantum PQ16): the customer notice before the post-quantum release, on disk since its plan and never listed.
   'pq-cutover.ts',
+  // Added 2026-12-20 (finding #9df48377): the system alert and sales digest mails, which `email.service.ts` used to wrap in a page of its own.
+  'admin-alert.ts',
 ];
 
 /** The CLDR plural categories `Intl.PluralRules` can select. */
@@ -182,8 +184,10 @@ const TEMPLATE_DIR_NON_TEMPLATES = new Set([
  * named entry a reader can act on, rather than a file nothing mentions. The fix
  * belongs in private/account, which is out of scope for the change that found this.
  * Remove this entry the moment the template takes a locale.
+ *
+ * `admin-alert.ts` is English-only for good: its readers are the team's alerts list and the sales address, never a customer, and its text is the free text of the alert itself, which no locale file could hold.
  */
-const NOT_YET_LOCALIZED = new Set(['delegation-cert-renewal-alert.ts']);
+const NOT_YET_LOCALIZED = new Set(['delegation-cert-renewal-alert.ts', 'admin-alert.ts']);
 
 /**
  * THE LIST ABOVE MUST COVER THE DIRECTORY, and until 2026-09-07 nothing said so.
@@ -249,6 +253,175 @@ function refuseIfListDrifted(): string[] {
   }
   return out;
 }
+
+/**
+ * THE MAIL PAGE SHELL IS ONE FILE'S, AND THE SCAN IS THE WHOLE ACCOUNT SOURCE (finding #9df48377,
+ * 2026-12-20). `layout.ts` writes the one `<!DOCTYPE>`, `<html lang dir>`, `<head>` and `<body>`
+ * every account mail ships in. A scan of the template folder alone could not see
+ * `email.service.ts`, whose private `buildAdminAlertHtml` wrote a second shell for the admin
+ * and sales mails (no lang, dir, preheader, dark mode or footer links) and passed every check:
+ * none of them reads markup outside `email/templates`. Every `.ts` file under
+ * `private/account/src` is read, comment lines excluded (`doorbell.service.ts` names a
+ * `<body>` in prose), and a shell tag in any of them is a finding.
+ */
+const SOURCE_DIR = submodulePath('private/account/src');
+const SHELL_OWNER = 'email/templates/layout.ts';
+const SOURCE_SHELL_TAG = /<!doctype\b|<(?:html|head|body)\b/gi;
+/**
+ * The floor: 581 `.ts` files today. A moved directory or a broken filter yields none, and an
+ * empty scan reports nothing, which every caller reads as a clean tree.
+ */
+const MIN_SOURCE_FILES = 100;
+
+/**
+ * Files that build a page shell for a BROWSER, not for a mail: the response of a link a
+ * customer clicks from a mail. Each is named with its reason, and an entry whose file no longer
+ * holds a shell (or is gone) is itself a finding, so the list cannot outlive the pages.
+ */
+const BROWSER_PAGES: Readonly<Record<string, string>> = {
+  'routes/account-closure.ts':
+    'the confirmation page of the dormant-account link, an HTML response to a browser',
+  'routes/statements.ts':
+    'the one-click unsubscribe page of the value statement mail, an HTML response to a browser',
+};
+
+interface SourceFile {
+  /** Path under `private/account/src`, with `/` separators. */
+  rel: string;
+  content: string;
+}
+
+/** A line that is only a comment (`//`, `/*`, or the ` *` of a block): prose, never markup. */
+function isCommentLine(line: string): boolean {
+  return /^\s*(?:\/\/|\/\*|\*)/.test(line);
+}
+
+function shellHits(content: string): Array<{ line: number; tag: string }> {
+  const hits: Array<{ line: number; tag: string }> = [];
+  for (const [index, line] of content.split('\n').entries()) {
+    if (isCommentLine(line)) continue;
+    for (const match of line.matchAll(SOURCE_SHELL_TAG)) {
+      hits.push({ line: index + 1, tag: match[0] });
+    }
+  }
+  return hits;
+}
+
+/** Findings for the shell tags in `files`; `browserPages` names the files that may hold one. */
+function sourceShellFindings(
+  files: readonly SourceFile[],
+  browserPages: Readonly<Record<string, string>>
+): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const file of files) {
+    seen.add(file.rel);
+    if (file.rel === SHELL_OWNER) continue;
+    const hits = shellHits(file.content);
+    if (Object.hasOwn(browserPages, file.rel)) {
+      if (hits.length === 0) {
+        out.push(
+          `src/${file.rel} is in BROWSER_PAGES but builds no page shell any more; remove its entry`
+        );
+      }
+      continue;
+    }
+    for (const hit of hits) {
+      out.push(
+        `src/${file.rel}:${hit.line}: builds "${hit.tag}" outside ${SHELL_OWNER}; render a mail through renderCommonLayout (email/templates/shared.ts) or renderLayout`
+      );
+    }
+  }
+  for (const rel of Object.keys(browserPages)) {
+    if (!seen.has(rel)) {
+      out.push(`BROWSER_PAGES names src/${rel}, which is not on disk; remove its entry`);
+    }
+  }
+  return out;
+}
+
+function readSourceFiles(dir: string, base = dir): SourceFile[] {
+  const out: SourceFile[] = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      out.push(...readSourceFiles(full, base));
+    } else if (entry.name.endsWith('.ts')) {
+      out.push({
+        rel: path.relative(base, full).split(path.sep).join('/'),
+        content: fs.readFileSync(full, 'utf8'),
+      });
+    }
+  }
+  return out;
+}
+
+/**
+ * Plants for the whole-source scan, run on every invocation. The live layout, read under
+ * another name, is a plant too: it must be reported, so a matcher that stopped seeing the real
+ * shell fails here instead of passing every file.
+ */
+function sourceShellControlFailures(files: readonly SourceFile[]): string[] {
+  const out: string[] = [];
+  const run = (rel: string, content: string, pages: Record<string, string> = {}) =>
+    sourceShellFindings([{ rel, content }], pages).filter((f) => f.startsWith('src/'));
+  if (run('services/x.ts', 'const p = `<!DOCTYPE html>\n<html>`;').length < 2) {
+    out.push('CONTROL: a service building its own doctype and <html was not reported');
+  }
+  if (!run('services/x.ts', 'const p = `<BODY style="margin: 0">`;')[0]?.includes('x.ts:1:')) {
+    out.push('CONTROL: an upper-case <BODY in a service was not reported with its line');
+  }
+  if (run('services/x.ts', '/**\n * `<timestamp>.<body>`\n */\n// <html lang>\n').length > 0) {
+    out.push('CONTROL: a shell tag named in a comment was reported');
+  }
+  if (run('services/x.ts', 'const m = renderCommonLayout(l, t, `<header></header>`);').length > 0) {
+    out.push('CONTROL: a mail rendered through the layout was reported');
+  }
+  if (run(SHELL_OWNER, 'const p = `<html><body>`;').length > 0) {
+    out.push(`CONTROL: ${SHELL_OWNER} itself was reported; the layout is where the shell lives`);
+  }
+  const page = 'return `<html><body>`;';
+  if (run('routes/p.ts', page, { 'routes/p.ts': 'a browser page' }).length > 0) {
+    out.push('CONTROL: a named browser page was reported');
+  }
+  const stale = sourceShellFindings([{ rel: 'routes/p.ts', content: 'return 1;' }], {
+    'routes/p.ts': 'a browser page',
+  });
+  if (!stale.some((f) => f.includes('remove its entry'))) {
+    out.push('CONTROL: a BROWSER_PAGES entry without a shell was not reported as stale');
+  }
+  if (
+    !sourceShellFindings([], { 'routes/gone.ts': 'a page' }).some((f) => f.includes('not on disk'))
+  ) {
+    out.push('CONTROL: a BROWSER_PAGES entry whose file is gone was not reported');
+  }
+  const layout = files.find((f) => f.rel === SHELL_OWNER);
+  if (!layout) {
+    out.push(`${SHELL_OWNER} is not under src, so no file owns the page shell this check guards`);
+  } else if (run('services/renamed-layout.ts', layout.content).length === 0) {
+    out.push(
+      `CONTROL: the live ${SHELL_OWNER}, read as another file, was not reported; the matcher no longer sees the shell it guards`
+    );
+  }
+  return out;
+}
+
+/** The whole-source shell scan: the floor, the controls, then every file. */
+function sourceShellCheck(): string[] {
+  if (!fs.existsSync(SOURCE_DIR)) {
+    return [
+      `VACUOUS: ${path.relative(ROOT_DIR, SOURCE_DIR)} does not exist, so no page shell was looked for. private/account is a submodule; initialise it, or repoint SOURCE_DIR.`,
+    ];
+  }
+  const files = readSourceFiles(SOURCE_DIR);
+  if (files.length < MIN_SOURCE_FILES) {
+    return [
+      `VACUOUS: ${path.relative(ROOT_DIR, SOURCE_DIR)} yielded ${files.length} file(s), below the floor of ${MIN_SOURCE_FILES}; the directory moved or the filter stopped matching.`,
+    ];
+  }
+  return [...sourceShellControlFailures(files), ...sourceShellFindings(files, BROWSER_PAGES)];
+}
+
 function flattenKeys(input: unknown, prefix = ''): string[] {
   if (typeof input === 'string') {
     return [prefix];
@@ -409,6 +582,7 @@ function main(): void {
 
   errors.push(...pluralControlFailures());
   errors.push(...keyControlFailures());
+  errors.push(...sourceShellCheck());
 
   const englishTree = readJson(path.join(LOCALES_DIR, 'en', 'emails.json'));
   const englishKeys = new Set(flattenKeys(englishTree));
