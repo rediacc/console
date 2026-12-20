@@ -1,9 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 import { type PqKeyUsage, pqSubtle, supportsPq } from '../pq-subtle.js';
-
-// tsc checks this file: a misspelled usage must not be assignable (it was while PqKeyUsage was `string`).
-type MisspellingRejected = 'encapsulate' extends PqKeyUsage ? never : true;
-const misspellingRejected: MisspellingRejected = true;
 
 describe('pq-subtle shim', () => {
   it('types the ML-KEM methods on the runtime SubtleCrypto', () => {
@@ -27,9 +23,15 @@ describe('pq-subtle shim', () => {
     expect(supportsPq('ML-KEM-9999')).toBe(false);
   });
 
+  // The `expectTypeOf` lines run at compile time only: vitest executes them as no-ops, and
+  // `tsc --noEmit -p packages/shared/tsconfig.test.json` (check:types) fails them when PqKeyUsage is
+  // widened back to `string`, which is the regression this guards (a misspelled usage was assignable then).
   it('accepts the standard and ML-KEM usages and rejects a misspelling at compile time', () => {
     const usages = ['deriveBits', 'encapsulateKey', 'decapsulateBits'] satisfies PqKeyUsage[];
     expect(usages).toHaveLength(3);
-    expect(misspellingRejected).toBe(true);
+    expectTypeOf<'encapsulate'>().not.toExtend<PqKeyUsage>();
+    expectTypeOf<'encapsulateBits' | 'decapsulateKey' | 'deriveKey'>().toExtend<PqKeyUsage>();
+    expectTypeOf<string>().not.toExtend<PqKeyUsage>();
+    expectTypeOf<PqKeyUsage>().not.toEqualTypeOf<string>();
   });
 });
