@@ -21,7 +21,7 @@ import subprocess
 import sys
 from typing import Any
 
-from rediacc_ci.dev import land_delta, land_queue, worktree_land_run
+from rediacc_ci.dev import git_bounded, land_delta, land_queue, worktree_land_run
 
 # Set-aside leases at or past this many make the verdict `drain` (89 on the morning of 2026-12-20; the queue lands about 35 a day).
 DRAIN_SET_ASIDE = 25
@@ -34,11 +34,10 @@ VERDICTS = ("repair", "drain", "build", "unknown")
 
 
 def _common_dir(root):
-    out = subprocess.run(
+    out = git_bounded.run(
         ["git", "-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir"],
         capture_output=True,
         text=True,
-        check=False,
         timeout=30,
     )
     if out.returncode != 0 or not out.stdout.strip():
