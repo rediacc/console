@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 6672,
-    "sourceCommit": "323a216b720a800128e7c00832ee2880df5dab7b"
+    "keyCount": 6671,
+    "sourceCommit": "f058cc8831287639e8f9c545190b008fd0e4b056"
   },
   "hashes": {
     "aiPage.cta.description": "f19c0ed4",
@@ -2452,7 +2452,7 @@
     "pages.sectorPages.financialServices.problem.timeline.oldSteps.3.text": "342d5e8d",
     "pages.sectorPages.financialServices.problem.title": "4f1d937a",
     "pages.sectorPages.financialServices.proof.certifications": "f35cb54d",
-    "pages.sectorPages.financialServices.proof.company": "943d5cf6",
+    "pages.sectorPages.financialServices.proof.company": "7a1a04c1",
     "pages.sectorPages.financialServices.proof.dpa": "e5764877",
     "pages.sectorPages.financialServices.proof.exit": "7908b5b2",
     "pages.sectorPages.financialServices.proof.offlineUpdates": "172b5477",
@@ -2566,7 +2566,7 @@
     "pages.sectorPages.healthcare.problem.timeline.oldSteps.3.text": "8a6add91",
     "pages.sectorPages.healthcare.problem.title": "5d8eb347",
     "pages.sectorPages.healthcare.proof.certifications": "0dc19c28",
-    "pages.sectorPages.healthcare.proof.company": "943d5cf6",
+    "pages.sectorPages.healthcare.proof.company": "7a1a04c1",
     "pages.sectorPages.healthcare.proof.dpa": "15ff3640",
     "pages.sectorPages.healthcare.proof.exit": "f2af3e61",
     "pages.sectorPages.healthcare.proof.offlineUpdates": "172b5477",
@@ -2676,7 +2676,7 @@
     "pages.sectorPages.publicSector.problem.timeline.oldSteps.2.text": "066d700d",
     "pages.sectorPages.publicSector.problem.title": "edaf77d0",
     "pages.sectorPages.publicSector.proof.certifications": "f35cb54d",
-    "pages.sectorPages.publicSector.proof.company": "943d5cf6",
+    "pages.sectorPages.publicSector.proof.company": "7a1a04c1",
     "pages.sectorPages.publicSector.proof.dpa": "41ed694b",
     "pages.sectorPages.publicSector.proof.exit": "49bedeec",
     "pages.sectorPages.publicSector.proof.offlineUpdates": "a2d088e6",
