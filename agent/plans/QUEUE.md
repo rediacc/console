@@ -425,8 +425,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 42 of 209.
-- Boxes done: 2775 of 3504 (79%).
-- Boxes open: 729.
+- Boxes done: 2777 of 3504 (79%).
+- Boxes open: 727.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -498,7 +498,7 @@ Promoted, from the plan files:
 | 66 | PLAN-rmcp-agent-grants.md | 16/19 | 3 open |
 | 67 | PLAN-console-ai-providers.md | 14/15 | 1 open |
 | 68 | PLAN-console-ai-assistant.md | 17/17 | done |
-| 69 | PLAN-console-ai-credits.md | 12/22 | 10 open |
+| 69 | PLAN-console-ai-credits.md | 13/22 | 9 open |
 | 70 | PLAN-console-ai-feedback.md | 9/9 | done |
 | 71 | PLAN-console-ai-in-pages.md | 10/10 | done |
 | 72 | PLAN-rmcp-config-edit-removal.md | 8/9 | 1 open |
@@ -517,7 +517,7 @@ Promoted, from the plan files:
 | 85 | PLAN-drain-throughput.md | 11/15 | 4 open |
 | 86 | PLAN-native-host-rdc-feedback.md | 8/9 | 1 open |
 | 87 | PLAN-host-temp-disposal.md | 16/19 | 3 open |
-| 88 | PLAN-cf-token-hardening.md | 4/8 | 4 open |
+| 88 | PLAN-cf-token-hardening.md | 5/8 | 3 open |
 | 89 | PLAN-nightly-green.md | 13/15 | 2 open |
 | 90 | PLAN-backup-schedule-origin-guard.md | 3/4 | 1 open |
 | 91 | PLAN-release-credits-compliance.md | 8/10 | 2 open |

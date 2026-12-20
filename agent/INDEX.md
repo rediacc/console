@@ -493,7 +493,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-box-lease-binding.md` | approved | 131 | 3 | 8 | 31318 |
 | `agent/plans/PLAN-bump-k3s-upstream-1-36-4.md` | compacted | 35 | 0 | 0 | 2420 |
 | `agent/plans/PLAN-canary-on-clusters.md` | proposed | 73 | 4 | 6 | 16985 |
-| `agent/plans/PLAN-cf-token-hardening.md` | draft | 63 | 4 | 4 | 10873 |
+| `agent/plans/PLAN-cf-token-hardening.md` | draft | 64 | 3 | 5 | 11519 |
 | `agent/plans/PLAN-chat-surface.md` | approved | 145 | 6 | 9 | 37748 |
 | `agent/plans/PLAN-chat-sync-share.md` | approved | 59 | 0 | 7 | 17941 |
 | `agent/plans/PLAN-chunk-store-browse-DECISION.md` | compacted | 37 | 0 | 0 | 2572 |
@@ -521,7 +521,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-config-sealed-local.md` | approved | 209 | 1 | 9 | 26329 |
 | `agent/plans/PLAN-config-unlock-security.md` | approved | 477 | 8 | 62 | 77064 |
 | `agent/plans/PLAN-console-ai-assistant.md` | approved | 167 | 0 | 17 | 35271 |
-| `agent/plans/PLAN-console-ai-credits.md` | approved | 178 | 10 | 12 | 34122 |
+| `agent/plans/PLAN-console-ai-credits.md` | approved | 179 | 9 | 13 | 34636 |
 | `agent/plans/PLAN-console-ai-feedback.md` | approved | 103 | 0 | 9 | 18008 |
 | `agent/plans/PLAN-console-ai-in-pages.md` | approved | 105 | 0 | 10 | 17818 |
 | `agent/plans/PLAN-console-ai-providers.md` | approved | 151 | 1 | 14 | 26616 |
