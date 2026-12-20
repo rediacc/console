@@ -873,9 +873,8 @@ def absent_submodules(root):
     return sorted(out)
 
 
-#: THE TICKED-BOX CORRECTION. A ticked box's text is signed by `check:ci-plan-boxes` and cannot be reworded, yet the code it cites moves on (a file split, a deletion the box's own work made) and a gate it named can turn out to carry another name. Ticking flips the bracket, which makes the line an addition again, so the gate judged a pointer that was true when written. The plans' own correction convention already answers this: a continuation line `(corrected <date>, <who>) <token> now at <replacement>` beneath the box. The gate honours exactly that form, and only on a TICKED box line, only for the token named, and only when the replacement itself resolves, so a correction cannot excuse anything the gate would not accept as a citation.
+#: THE BOX CORRECTION. A box's text, ticked or open, is signed by `check:ci-plan-boxes` and cannot be reworded, yet the code it cites moves on (a file split, a deletion the box's own work made) and a gate it named can turn out to carry another name. Ticking flips the bracket, which makes the line an addition again, so the gate judged a pointer that was true when written. The plans' own correction convention already answers this: a continuation line `(corrected <date>, <who>) <token> now at <replacement>` beneath the box. The gate honours exactly that form, and only on a box line (ticked or open; an open box joined 2026-12-20, since its text is keyed the same way), only for the token named, and only when the replacement itself resolves, so a correction cannot excuse anything the gate would not accept as a citation.
 CORRECTION_RE = re.compile(r"\(corrected\b[^)]*\)[^\n]*?(\S+) now at (\S+)")
-_TICKED_BOX_RE = re.compile(r"^\s*[-*+] \[[xX]\]")
 _BOX_RE = re.compile(r"^\s*[-*+] \[[ xX?>]\]")
 
 
@@ -891,8 +890,8 @@ def _bare(tok):
 
 
 def corrections_for(lines, idx):
-    """{old token: replacement} from the `(corrected ...) X now at Y` lines beneath the TICKED box at 0-based `idx`, else {}."""
-    if idx >= len(lines) or not _TICKED_BOX_RE.match(lines[idx]):
+    """{old token: replacement} from the `(corrected ...) X now at Y` lines beneath the box (ticked or open) at 0-based `idx`, else {}."""
+    if idx >= len(lines) or not _BOX_RE.match(lines[idx]):
         return {}
     box_indent = _indent(lines[idx])
     out = {}
@@ -953,13 +952,11 @@ def findings_for(root, rows, skip_prefixes=()):
         if lineno in fences[rel]:
             continue
         fixes = corrections_for(texts[rel], lineno - 1)
-        # A correction line is itself an added line that names the old token. Only the corrections beneath a ticked box count (corrections_for returns {} for any other line), and the box is the nearest ticked ancestor, so a plain sub-bullet between the box and the correction does not hide it, while an open box in between stops the search.
+        # A correction line is itself an added line that names the old token. Only the corrections beneath a box count (corrections_for returns {} for any other line), and the box is the nearest box ancestor, so a plain sub-bullet between the box and the correction does not hide it. An OPEN box counts as well as a ticked one: `check:ci-plan-boxes` keys an open box on its text just as it keys a ticked one, so a moved file an open box cites can only be re-pointed by a correction line (2026-12-20: CS1, FA5, FA6, AK6, D3 and E2 cited bare file names that the gate reds and the box guard forbids rewording).
         parent = _parent_line(texts[rel], lineno - 1)
         while parent is not None:
-            if _TICKED_BOX_RE.match(texts[rel][parent]):
-                fixes.update(corrections_for(texts[rel], parent))
-                break
             if _BOX_RE.match(texts[rel][parent]):
+                fixes.update(corrections_for(texts[rel], parent))
                 break
             parent = _parent_line(texts[rel], parent)
         for kind, token in citations(text):
@@ -1346,10 +1343,13 @@ def selftest(root, drift=False):
             len(fx_problems([tick, gone_fix])) == 1,
         )
         ck(
-            "CONTROL: the same correction beneath an OPEN box or a prose line excuses nothing",
-            len(fx_problems(["- [ ] T1: see lib.txt:99", line_fix])) == 1
-            and len(fx_problems(["prose sees lib.txt:99", line_fix])) == 1
-            and len(fx_all(["- [ ] T1: see lib.txt:99", line_fix])) == 2
+            "a correction beneath an OPEN box excuses its token too: the box text is keyed and cannot be reworded",
+            fx_problems(["- [ ] T1: see lib.txt:99", line_fix]) == []
+            and fx_all(["- [ ] T1: see lib.txt:99", line_fix]) == [],
+        )
+        ck(
+            "CONTROL: the same correction beneath a prose line excuses nothing",
+            len(fx_problems(["prose sees lib.txt:99", line_fix])) == 1
             and len(fx_all(["prose sees lib.txt:99", line_fix])) == 2,
         )
         ck(

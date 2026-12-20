@@ -733,7 +733,8 @@ def test_the_walk_up_passes_a_plain_sub_bullet_and_a_prose_line_to_reach_the_tic
     gate.log_pass("the walk-up reaches the ticked box through plain lines")
 
 
-def test_a_correction_under_an_open_box_or_a_prose_line_excuses_nothing(gate, tmp_path):
+def test_a_correction_under_an_open_box_excuses_its_token(gate, tmp_path):
+    """An open box's text is keyed by check:ci-plan-boxes as a ticked one's is, so a moved file it cites is re-pointed by a correction line (2026-12-20)."""
     problems_for = _problems_for_fn()
     for label, lines in (
         ("open box", ["- [ ] T1 open", "    - see `lib/old.py:1`", "        " + _CORRECTION]),
@@ -746,11 +747,23 @@ def test_a_correction_under_an_open_box_or_a_prose_line_excuses_nothing(gate, tm
                 "            " + _CORRECTION,
             ],
         ),
-        ("prose", ["Notes", "    - see `lib/old.py:1`", "        " + _CORRECTION]),
     ):
         case = tmp_path / label.replace(" ", "-")
         case.mkdir()
         root, rows = _correction_plan(case, lines)
-        if not problems_for(root, rows):
-            gate.log_fail("%s: a correction there must not excuse the dead token" % label)
-    gate.log_pass("only a ticked box owns a correction")
+        got = problems_for(root, rows)
+        if got:
+            gate.log_fail("%s: the open box's correction must excuse the token: %s" % (label, got))
+    gate.log_pass("an open box owns a correction as a ticked one does")
+
+
+def test_a_correction_under_a_prose_line_excuses_nothing(gate, tmp_path):
+    problems_for = _problems_for_fn()
+    case = tmp_path / "prose"
+    case.mkdir()
+    root, rows = _correction_plan(
+        case, ["Notes", "    - see `lib/old.py:1`", "        " + _CORRECTION]
+    )
+    if not problems_for(root, rows):
+        gate.log_fail("prose: a correction there must not excuse the dead token")
+    gate.log_pass("only a box owns a correction")
