@@ -58,7 +58,9 @@ describe('riskOf', () => {
   it('reads a fork of the grand as safe: it never changes the grand (operator ruling 2026-11-30)', () => {
     for (const target of [grand, unresolved, fork]) {
       for (const severity of ['caution', 'destructive'] as const) {
-        expect(riskOf({ severity, preview: false, target, readsGrandOnly: true })).toBe('safe');
+        expect(riskOf({ severity, preview: false, target, readsGrandOnly: true, params: {} })).toBe(
+          'safe'
+        );
       }
     }
     // Control: a destructive fork-target call without the flag stays destructive.
@@ -69,17 +71,23 @@ describe('riskOf', () => {
 
   // The executor's own path: run.ts feeds the contract entry's severity and readsGrandOnly to riskOf, and
   // the approval surface reads targetsGrand on the same entry (operator ruling ASKED:2026-12-14T08:59Z).
-  const executorRisk = (pathKey: string, target: DecisionTarget) => {
+  const executorRisk = (
+    pathKey: string,
+    target: DecisionTarget,
+    params: Record<string, unknown> = {}
+  ) => {
     const entry = getCommand(pathKey);
     if (!entry) throw new Error(`no contract entry ${pathKey}`);
+    const refPositional = entry.positionals.find((p) => p.kind === 'repo-ref')?.name ?? 'repo';
     return {
       risk: riskOf({
         severity: entry.severity,
         preview: false,
         target,
         readsGrandOnly: entry.readsGrandOnly === true,
+        params,
       }),
-      grand: targetsGrand(entry, { params: {}, positionals: { repo: 'shop' } }),
+      grand: targetsGrand(entry, { params, positionals: { [refPositional]: 'shop' } }),
     };
   };
 
@@ -90,6 +98,34 @@ describe('riskOf', () => {
       }
     }
     expect(executorRisk('backup snapshot', grand).grand).toBe(false);
+  });
+
+  it('asks a passkey for a cold or identity-changing snapshot of a live repo: it changes that repo', () => {
+    for (const target of [grand, unresolved]) {
+      for (const params of [{ cold: true }, { 'accept-identity-change': true }]) {
+        const run = executorRisk('backup snapshot', target, params);
+        expect(run.risk, JSON.stringify(params)).toBe('grand');
+        expect(run.grand, JSON.stringify(params)).toBe(true);
+      }
+    }
+    // A doubtful value counts as given, so it fails closed.
+    expect(executorRisk('backup snapshot', grand, { cold: 'false' }).risk).toBe('grand');
+    // Control: a plain (hot) snapshot of a live repo stays safe, per the ruling.
+    for (const params of [{}, { cold: false }, { 'dry-run': false }]) {
+      expect(executorRisk('backup snapshot', grand, params).risk).toBe('safe');
+      expect(executorRisk('backup snapshot', grand, params).grand).toBe(false);
+    }
+    // Control: the immutable fork of a live repo stays safe.
+    expect(executorRisk('repo fork', grand, { immutable: true, tag: 'snap' }).risk).toBe('safe');
+    expect(executorRisk('repo fork', grand, { immutable: true, tag: 'snap' }).grand).toBe(false);
+    // Control: a cold snapshot of a fork is no grand change.
+    expect(executorRisk('backup snapshot', fork, { cold: true }).risk).toBe('caution');
+  });
+
+  it('fails closed when a readsGrandOnly call carries no params to read', () => {
+    expect(
+      riskOf({ severity: 'caution', preview: false, target: grand, readsGrandOnly: true })
+    ).toBe('grand');
   });
 
   it('still asks a passkey for each live-repo change through the executor path', () => {

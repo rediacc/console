@@ -98,15 +98,40 @@ function namesGrandTarget(
 }
 
 /**
+ * Options that turn a `readsGrandOnly` run into a change of the live repo it reads: `--cold` stops
+ * its containers for the snapshot, and `--accept-identity-change` replaces its backup baseline.
+ * Only live-repo changes wait for a passkey (operator ruling ASKED:2026-12-14T08:59Z), so such a
+ * run is judged like any other command on that repo.
+ */
+const LIVE_CHANGE_OPTIONS: readonly string[] = ['cold', 'accept-identity-change'];
+
+/** A value counts as given unless it is plainly absent or off, so a doubtful one fails closed. */
+function optionGiven(value: unknown): boolean {
+  return value !== undefined && value !== null && value !== false && value !== '';
+}
+
+/**
+ * Whether this run of a command only reads the live repo it names: the contract says so
+ * (`readsGrandOnly`, a fork or a snapshot) and the run sets no option that changes that repo.
+ */
+export function readsGrandOnlyRun(
+  entry: Pick<ContractCommand, 'readsGrandOnly'>,
+  params: Record<string, unknown>
+): boolean {
+  if (!entry.readsGrandOnly) return false;
+  return !LIVE_CHANGE_OPTIONS.some((option) => optionGiven(params[option]));
+}
+
+/**
  * Whether a run acts on a grand repo (Design B3): the command creates one, or a repo-ref positional
  * or option names a grand ref (bare, tagged `base`, or one that does not parse, which fails closed). The server holds no config, so a bare ref counts as grand whatever the
- * config says; a command that only reads the grand repo and writes a fork does not count.
+ * config says; a run that only reads the grand repo (`readsGrandOnlyRun`) does not count.
  */
 export function targetsGrand(
   entry: GrandEntry,
   request: { params: Record<string, unknown>; positionals?: Record<string, unknown> }
 ): boolean {
-  if (entry.readsGrandOnly) return false;
+  if (readsGrandOnlyRun(entry, request.params)) return false;
   if (entry.createsGrand) return true;
   return namesGrandTarget(entry, request);
 }

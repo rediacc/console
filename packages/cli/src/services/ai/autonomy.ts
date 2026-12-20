@@ -4,7 +4,8 @@
  * `decide()` answers first, for an agent principal, and its refusal or confirmation always wins.
  * When it allows, the conversation's mode decides whether the command still waits for the user:
  *
- *   - a read (severity `none`) and a `readsGrandOnly` command (a fork) run in every mode;
+ *   - a read (severity `none`) and a run that only reads the repo it names (a fork, or a plain
+ *     snapshot; `readsGrandOnlyRun`) run in every mode;
  *   - a grand-repo target and a destructive command wait in every mode, Skip included;
  *   - a `caution` command waits in Ask, runs in Skip, and in Auto runs only on the judge's allow
  *     (judge.ts), a judge failure being a block;
@@ -43,6 +44,7 @@ import {
   planHash,
   type StepKey,
 } from '@rediacc/shared/advisory';
+import { readsGrandOnlyRun } from '@rediacc/shared/auth';
 import type { AiApprovalCommand, AiApprovalRisk } from '@rediacc/shared/cli-contract/wire';
 import type { AiDisableableMode, DecisionTarget } from '@rediacc/shared/policy';
 import type { AiMode } from '../serve/ai-routes.js';
@@ -124,17 +126,24 @@ export function isGrandTarget(target: DecisionTarget): boolean {
 /**
  * The risk of a command as the approval surfaces show it. `destructive` is the contract's own
  * severity with a preview run excluded by the caller; a changing command on a grand target is
- * `grand` whatever its severity. A command that only reads the repo it names and writes a new one
- * (`readsGrandOnly`, a fork) never changes that repo, so it is `safe` on any target (operator
- * ruling 2026-11-30).
+ * `grand` whatever its severity. A `readsGrandOnly` command only reads the repo it names: a fork
+ * writes a new repo (operator ruling 2026-11-30) and a backup snapshot adds objects to the backup
+ * store (operator ruling ASKED:2026-12-14T08:59Z). Such a run is `safe` on any target unless its
+ * params set an option that changes that repo (`--cold`, `--accept-identity-change`), and without
+ * params to read it is judged like any other command.
  */
 export function riskOf(args: {
   severity: 'none' | 'caution' | 'destructive';
   preview: boolean;
   target: DecisionTarget;
   readsGrandOnly?: boolean;
+  /** The run's params, read for the options that make a `readsGrandOnly` run change the repo. */
+  params?: Record<string, unknown>;
 }): AiApprovalRisk {
-  if (args.severity === 'none' || args.preview || args.readsGrandOnly) return 'safe';
+  if (args.severity === 'none' || args.preview) return 'safe';
+  if (args.params && readsGrandOnlyRun({ readsGrandOnly: args.readsGrandOnly }, args.params)) {
+    return 'safe';
+  }
   if (isGrandTarget(args.target)) return 'grand';
   return args.severity === 'destructive' ? 'destructive' : 'caution';
 }

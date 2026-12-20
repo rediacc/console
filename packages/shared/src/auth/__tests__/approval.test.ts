@@ -116,4 +116,23 @@ describe('alwaysAskReasons', () => {
       })
     ).toBe(false);
   });
+
+  it('a cold or identity-changing run of a readsGrandOnly command on a grand ref is grand', () => {
+    const snapshot = repoEntry({
+      pathKey: 'backup snapshot',
+      readsGrandOnly: true,
+      options: [{ long: 'cold' }, { long: 'accept-identity-change' }],
+    } as unknown as Partial<ContractCommand>);
+    const grandRef = { repo: 'mail' };
+    expect(targetsGrand(snapshot, { params: { cold: true }, positionals: grandRef })).toBe(true);
+    expect(
+      targetsGrand(snapshot, { params: { 'accept-identity-change': true }, positionals: grandRef })
+    ).toBe(true);
+    // Control: a plain snapshot of the grand and a cold one of a fork are not grand.
+    expect(targetsGrand(snapshot, { params: {}, positionals: grandRef })).toBe(false);
+    expect(targetsGrand(snapshot, { params: { cold: false }, positionals: grandRef })).toBe(false);
+    expect(
+      targetsGrand(snapshot, { params: { cold: true }, positionals: { repo: 'mail:t1' } })
+    ).toBe(false);
+  });
 });

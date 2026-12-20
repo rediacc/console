@@ -103,6 +103,7 @@ async function decideCall(
     preview: isPreviewRun(entry, params),
     target,
     readsGrandOnly: entry.readsGrandOnly === true,
+    params,
   });
   const call: GuardCall = {
     toolCallId,
