@@ -7,6 +7,7 @@ import datetime
 import hashlib
 import json
 import pathlib
+import subprocess
 from typing import TYPE_CHECKING
 
 import pytest
@@ -487,3 +488,31 @@ def test_the_version_defaults_to_the_run_time(source: pathlib.Path) -> None:
     runner = FakeRunner()
     publish(args_for(source), runner)
     assert "hostcatalog/manifests/%d.json" % int(NOW.timestamp()) in uploaded_keys(runner)
+
+
+def test_the_default_runner_sends_an_aws_step_through_the_resolver_and_nothing_else(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+
+    seen: list[tuple[str, list[str]]] = []
+
+    class Done:
+        returncode = 0
+
+    def fake_awscli_run(argv: list[str], **_: object) -> Done:
+        seen.append(("awscli", list(argv)))
+        return Done()
+
+    def fake_subprocess_run(argv: list[str], **_: object) -> Done:
+        seen.append(("subprocess", list(argv)))
+        return Done()
+
+    monkeypatch.setattr(ph.awscli, "run", fake_awscli_run)
+    monkeypatch.setattr(subprocess, "run", fake_subprocess_run)
+    upload = ph.upload_argv(
+        pathlib.Path("/tmp/x.json"), "manifests/1.json", "no-cache", "https://r2"
+    )
+    assert ph.run_step(upload, {}, None) == 0
+    assert ph.run_step(["modelsign", "sign"], {}, None) == 0
+    assert seen == [("awscli", upload), ("subprocess", ["modelsign", "sign"])]
+    assert ph.run.__kwdefaults__["runner"] is ph.run_step
