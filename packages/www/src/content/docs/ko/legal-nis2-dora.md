@@ -32,7 +32,7 @@ NIS2와 DORA는 핵심 분야와 EU 금융 분야에 사이버 보안과 운영 
 
 인시던트 선언은 인지한 시점을 기록하고 그 시점부터 세 개의 시계를 돌립니다. 조기 경보까지 24시간, 통지까지 72시간, 통지 후 달력상 1개월 뒤의 최종 보고서입니다. 각 단계는 지침에 대한 필드 매핑이 포함된, 서명된 PDF, JSON, STIX 2.1 보고서로 준비됩니다.
 
-인시던트가 중대한지, CSIRT나 관할 기관에 무엇을 보낼지는 고객의 판단과 신고로 남습니다. [인시던트 대응](/en/docs/incident-response)과 [인시던트 보고서](/en/docs/incident-reports)를 참고하세요.
+인시던트가 중대한지, CSIRT나 관할 기관에 무엇을 보낼지는 고객의 판단과 신고로 남습니다. [인시던트 대응](/ko/docs/incident-response)과 [인시던트 보고서](/ko/docs/incident-reports)를 참고하세요.
 
 ## DORA
 
@@ -57,6 +57,6 @@ NIS2와 DORA는 핵심 분야와 EU 금융 분야에 사이버 보안과 운영 
 
 ## 관련 문서
 
-- [규정 준수 개요](/en/docs/legal-overview)
-- [백업 대상](/en/docs/backup-destinations)
-- [보안 인시던트 대응](/en/docs/security-incident-response)
+- [규정 준수 개요](/ko/docs/legal-overview)
+- [백업 대상](/ko/docs/backup-destinations)
+- [보안 인시던트 대응](/ko/docs/security-incident-response)

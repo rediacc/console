@@ -47,6 +47,6 @@ PHI 리포지토리의 포크에는 PHI가 들어 있습니다. Rediaccfile의 `
 
 ## 관련 문서
 
-- [규정 준수 개요](/en/docs/legal-overview)
-- [구성 스토리지](/en/docs/config-storage)
-- [보안 모델](/en/docs/security-model)
+- [규정 준수 개요](/ko/docs/legal-overview)
+- [구성 스토리지](/ko/docs/config-storage)
+- [보안 모델](/ko/docs/security-model)

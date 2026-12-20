@@ -49,6 +49,6 @@ Rediacc의 계정 서비스는 리포지토리 내용이 아니라 계정과 라
 
 ## 관련 문서
 
-- [규정 준수 개요](/en/docs/legal-overview)
-- [아키텍처](/en/docs/architecture)
-- [계정 보안](/en/docs/account-security)
+- [규정 준수 개요](/ko/docs/legal-overview)
+- [아키텍처](/ko/docs/architecture)
+- [계정 보안](/ko/docs/account-security)

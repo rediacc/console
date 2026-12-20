@@ -25,7 +25,7 @@ Rediacc, bir ISMS'deki teknik kontrollerin yalnızca bir bileşenidir. Her kontr
 | Varlık envanteri | Her deponun benzersiz bir GUID'i vardır. `rdc machine status <machine> --repositories` bir makinedeki depoları listeler. |
 | Kriptografi | Her depo durağan halde kendi anahtarıyla şifrelenir. Uzak işlemler SSH üzerinden çalışır. Yapılandırma deposu istemcide şifrelenir. |
 | Erişim denetimi | SSH anahtarları, IP bağlamalı ve ekip kapsamlı API token'ları, isteğe bağlı iki aşamalı doğrulama. |
-| Yedekleme | Şifreli hedeflere `rdc repo push` ve `rdc repo pull`. `rdc repo admin validate` bütünlüğü denetler. Bkz. [Yedekleme Hedefleri](/en/docs/backup-destinations). |
+| Yedekleme | Şifreli hedeflere `rdc repo push` ve `rdc repo pull`. `rdc repo admin validate` bütünlüğü denetler. Bkz. [Yedekleme Hedefleri](/tr/docs/backup-destinations). |
 | Günlükleme ve izleme | Denetim günlüğü kimlik doğrulamayı, API token'larını, yapılandırma deposunu, lisanslamayı ve makine işlemlerini kaydeder. `rdc machine status` makine sağlığını gösterir. |
 | Ağ güvenliği | Depo başına bir Docker daemon'u ve ağ; böylece depolar birbiriyle iletişim kurmaz. |
 | Güvenli geliştirme | Fork'lar üretimle denk test ortamları sağlar. Bir fork, temizlenmedikçe üretim verisini yine de tutar. |
@@ -57,6 +57,6 @@ Denetim günlüğü neyin yapıldığını gösterir, değişikliğin onaylanıp
 
 ## İlgili sayfalar
 
-- [Uyumluluğa genel bakış](/en/docs/legal-overview)
-- [Mimari](/en/docs/architecture)
-- [Depolar](/en/docs/repositories)
+- [Uyumluluğa genel bakış](/tr/docs/legal-overview)
+- [Mimari](/tr/docs/architecture)
+- [Depolar](/tr/docs/repositories)

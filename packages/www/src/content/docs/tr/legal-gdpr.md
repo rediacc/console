@@ -38,7 +38,7 @@ Diğer makinelerdeki kopyalar, diğer hedeflerdeki yedekler ve dışa aktarımla
 
 ## İhlal Bildirimi
 
-Ücretli planlarda Olay Müdahalesi, seçilen depolar için ağ akışı verisini kaydeder, bir soruşturma zaman çizelgesi sağlar ve bir olay bildirildiğinde 24 saatlik, 72 saatlik ve bir aylık sayaçları başlatır. Akış kayıtları içeriği değil, hacmi ve hedefi gösterir. Bir ihlalin bildirilebilir olup olmadığı ve ne sunulacağı veri sorumlusunun kararında kalır. Bkz. [Olay Raporları](/en/docs/incident-reports).
+Ücretli planlarda Olay Müdahalesi, seçilen depolar için ağ akışı verisini kaydeder, bir soruşturma zaman çizelgesi sağlar ve bir olay bildirildiğinde 24 saatlik, 72 saatlik ve bir aylık sayaçları başlatır. Akış kayıtları içeriği değil, hacmi ve hedefi gösterir. Bir ihlalin bildirilebilir olup olmadığı ve ne sunulacağı veri sorumlusunun kararında kalır. Bkz. [Olay Raporları](/tr/docs/incident-reports).
 
 ## Üretim Dışı Kopyalar
 
@@ -46,10 +46,10 @@ Bir üretim fork'u üretim verisini taşır. Rediaccfile `up()` kancası, bir fo
 
 ## Veri Sorumlusu ve Veri İşleyen
 
-Depo verileri için müşteri hem veri sorumlusu hem veri işleyendir. Rediacc, üye e-postaları, lisanslama kayıtları ve denetim olayları gibi hesap verilerini işleyen hesap servisini işletir ve çözemeyeceği yapılandırma deposu şifreli verisini tutar. Bölge seçimi kalıcıdır: bkz. [Veri Bölgeleri](/en/docs/data-regions).
+Depo verileri için müşteri hem veri sorumlusu hem veri işleyendir. Rediacc, üye e-postaları, lisanslama kayıtları ve denetim olayları gibi hesap verilerini işleyen hesap servisini işletir ve çözemeyeceği yapılandırma deposu şifreli verisini tutar. Bölge seçimi kalıcıdır: bkz. [Veri Bölgeleri](/tr/docs/data-regions).
 
 ## İlgili sayfalar
 
-- [Uyumluluğa genel bakış](/en/docs/legal-overview)
-- [Veri Egemenliği](/en/docs/legal-data-sovereignty)
-- [Yapılandırma Depolama](/en/docs/config-storage)
+- [Uyumluluğa genel bakış](/tr/docs/legal-overview)
+- [Veri Egemenliği](/tr/docs/legal-data-sovereignty)
+- [Yapılandırma Depolama](/tr/docs/config-storage)

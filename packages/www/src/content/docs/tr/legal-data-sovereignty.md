@@ -26,7 +26,7 @@ Bu sayfa ilgili yasaları listeler. Belirli bir dağıtımın bir yasayı karş�
 
 ## Yerel Olmayanlar
 
-Rediacc hesap servisi (portal, lisanslama, denetim günlüğü, isteğe bağlı yapılandırma deposu), kayıt sırasında seçilen bölgede Rediacc tarafından barındırılır. Hesap verilerini ve şifreli yapılandırma bloblarını tutar, depo verilerini tutmaz. Her veri türünün nerede durduğu ve hangi yerleşimlerin garantili ya da elinden gelenin en iyisi olduğu için bkz. [Veri Bölgeleri](/en/docs/data-regions).
+Rediacc hesap servisi (portal, lisanslama, denetim günlüğü, isteğe bağlı yapılandırma deposu), kayıt sırasında seçilen bölgede Rediacc tarafından barındırılır. Hesap verilerini ve şifreli yapılandırma bloblarını tutar, depo verilerini tutmaz. Her veri türünün nerede durduğu ve hangi yerleşimlerin garantili ya da elinden gelenin en iyisi olduğu için bkz. [Veri Bölgeleri](/tr/docs/data-regions).
 
 ## Yargı Bölgeleri
 
@@ -34,7 +34,7 @@ Her satır, yasayı ve kendi sunucunuzda barındırmanın ele aldığı kural t�
 
 | Yargı bölgesi | Yasa | İlgili kural |
 |--------------|-----|---------------|
-| Avrupa Birliği | [GDPR](https://gdpr-info.eu/) | AB/AEA dışına aktarımlar bir aktarım mekanizması gerektirir. Bkz. [GDPR Uyumluluğu](/en/docs/legal-gdpr). |
+| Avrupa Birliği | [GDPR](https://gdpr-info.eu/) | AB/AEA dışına aktarımlar bir aktarım mekanizması gerektirir. Bkz. [GDPR Uyumluluğu](/tr/docs/legal-gdpr). |
 | Çin | [PIPL](http://www.npc.gov.cn/npc/c30834/202108/a8c4e3672c74491a80b53a172bb753fe.shtml) | Sınır ötesi aktarımlar bir güvenlik değerlendirmesi gerektirebilir. |
 | Brezilya | [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) | Güvenlik önlemleri ve kısıtlı uluslararası aktarımlar. |
 | Hindistan | [DPDP Act, 2023](https://www.meity.gov.in/content/digital-personal-data-protection-act-2023) | Aktarımlar listelenen ülkelerle sınırlandırılabilir. |
@@ -52,11 +52,11 @@ Her satır, yasayı ve kendi sunucunuzda barındırmanın ele aldığı kural t�
 ## Verileri Yargı Bölgesi İçinde Tutma
 
 1. Makineleri gereken ülkede veya bölgede çalıştırın.
-2. Yedek hedeflerini aynı yargı bölgesindeki depolamaya yönlendirin. Bkz. [Yedekleme Hedefleri](/en/docs/backup-destinations).
+2. Yedek hedeflerini aynı yargı bölgesindeki depolamaya yönlendirin. Bkz. [Yedekleme Hedefleri](/tr/docs/backup-destinations).
 3. Yasal gereksinimle eşleşen hesap bölgesini seçin. Seçim kalıcıdır.
 
 ## İlgili sayfalar
 
-- [Uyumluluğa genel bakış](/en/docs/legal-overview)
-- [Veri Bölgeleri](/en/docs/data-regions)
-- [GDPR Uyumluluğu](/en/docs/legal-gdpr)
+- [Uyumluluğa genel bakış](/tr/docs/legal-overview)
+- [Veri Bölgeleri](/tr/docs/data-regions)
+- [GDPR Uyumluluğu](/tr/docs/legal-gdpr)

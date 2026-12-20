@@ -19,14 +19,14 @@ Bu sayfalar mimarinin bir gereksinimi nasıl desteklediğini anlatır. Hiçbiri 
 
 | Çerçeve | Kapsam | Sayfa |
 |-----------|-------|------|
-| GDPR | AB veri koruması | [GDPR](/en/docs/legal-gdpr) |
-| SOC 2 | Güven hizmeti ölçütleri | [SOC 2](/en/docs/legal-soc2) |
-| HIPAA | ABD sağlık bilgileri | [HIPAA](/en/docs/legal-hipaa) |
-| CCPA | Kaliforniya gizlilik hakları | [CCPA](/en/docs/legal-ccpa) |
-| ISO 27001 | Bilgi güvenliği kontrolleri | [ISO 27001](/en/docs/legal-iso27001) |
-| PCI DSS | Ödeme kartı verileri | [PCI DSS](/en/docs/legal-pci-dss) |
-| NIS2 ve DORA | AB siber güvenliği ve finansal dayanıklılık | [NIS2 ve DORA](/en/docs/legal-nis2-dora) |
-| Veri ikameti yasaları | PIPL, LGPD, KVKK, PIPA ve diğerleri | [Veri Egemenliği](/en/docs/legal-data-sovereignty) |
+| GDPR | AB veri koruması | [GDPR](/tr/docs/legal-gdpr) |
+| SOC 2 | Güven hizmeti ölçütleri | [SOC 2](/tr/docs/legal-soc2) |
+| HIPAA | ABD sağlık bilgileri | [HIPAA](/tr/docs/legal-hipaa) |
+| CCPA | Kaliforniya gizlilik hakları | [CCPA](/tr/docs/legal-ccpa) |
+| ISO 27001 | Bilgi güvenliği kontrolleri | [ISO 27001](/tr/docs/legal-iso27001) |
+| PCI DSS | Ödeme kartı verileri | [PCI DSS](/tr/docs/legal-pci-dss) |
+| NIS2 ve DORA | AB siber güvenliği ve finansal dayanıklılık | [NIS2 ve DORA](/tr/docs/legal-nis2-dora) |
+| Veri ikameti yasaları | PIPL, LGPD, KVKK, PIPA ve diğerleri | [Veri Egemenliği](/tr/docs/legal-data-sovereignty) |
 
 ## Ortak Temeller
 
@@ -35,14 +35,14 @@ Her çerçeve sayfası aynı yeteneklere geri eşlenir.
 - **Durağan şifreleme.** Her depo, kendi anahtarıyla bekleme sırasında şifrelenir. Depo kimlik bilgileri operatörün yerel yapılandırmasında tutulur.
 - **Yalıtım.** Her depo kendi ağına sahip kendi Docker daemon'unda çalışır; bu yüzden farklı depoların konteynerleri iletişim kurmaz.
 - **Yerel fork'lar.** `rdc repo fork`, ağ aktarımı olmadan aynı makinede saniyeler içinde bir kopya yapar.
-- **Şifreli yedek.** `rdc repo push` ve `rdc repo pull`, şifreli birimleri SSH üzerinden taşır. Bkz. [Yedekleme Hedefleri](/en/docs/backup-destinations).
+- **Şifreli yedek.** `rdc repo push` ve `rdc repo pull`, şifreli birimleri SSH üzerinden taşır. Bkz. [Yedekleme Hedefleri](/tr/docs/backup-destinations).
 - **Denetim günlüğü.** Kimlik doğrulama, API token'ları, yapılandırma deposu işlemleri, lisanslama ve CLI makine işlemleri kaydedilir. Organizasyon yöneticileri bunları portal etkinlik sayfasından okur; dışa aktarma, istek üzerine destek aracılığıyla sağlanır.
-- **İsteğe bağlı yapılandırma deposu.** Yapılandırmalar yüklenmeden önce istemcide şifrelenir ve sunucu yalnızca şifreli veri tutar. Bkz. [Yapılandırma Depolama](/en/docs/config-storage).
-- **Olay kanıtı.** Ücretli planlar depo başına ağ akışı kayıtları, bir soruşturma zaman çizelgesi ve olay sayaçları ekler. Bkz. [Olay Müdahalesi](/en/docs/incident-response).
+- **İsteğe bağlı yapılandırma deposu.** Yapılandırmalar yüklenmeden önce istemcide şifrelenir ve sunucu yalnızca şifreli veri tutar. Bkz. [Yapılandırma Depolama](/tr/docs/config-storage).
+- **Olay kanıtı.** Ücretli planlar depo başına ağ akışı kayıtları, bir soruşturma zaman çizelgesi ve olay sayaçları ekler. Bkz. [Olay Müdahalesi](/tr/docs/incident-response).
 
 ## Kapsanmayanlar
 
-Hesap servisi (portal, lisanslama, denetim günlüğü, yapılandırma deposu) Rediacc tarafından işletilir ve üye e-postaları ile denetim olayları gibi hesap verilerini işler. Seçilen bölge, bu verinin nerede durduğunu belirler: bkz. [Veri Bölgeleri](/en/docs/data-regions).
+Hesap servisi (portal, lisanslama, denetim günlüğü, yapılandırma deposu) Rediacc tarafından işletilir ve üye e-postaları ile denetim olayları gibi hesap verilerini işler. Seçilen bölge, bu verinin nerede durduğunu belirler: bkz. [Veri Bölgeleri](/tr/docs/data-regions).
 
 ## Şartların Kabulü
 
@@ -53,6 +53,6 @@ Hesap servisi (portal, lisanslama, denetim günlüğü, yapılandırma deposu) R
 
 ## İlgili sayfalar
 
-- [Mimari](/en/docs/architecture)
-- [Depolar](/en/docs/repositories)
-- [Hesap Güvenliği](/en/docs/account-security)
+- [Mimari](/tr/docs/architecture)
+- [Depolar](/tr/docs/repositories)
+- [Hesap Güvenliği](/tr/docs/account-security)

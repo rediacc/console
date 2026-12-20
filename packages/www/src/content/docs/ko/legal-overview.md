@@ -19,14 +19,14 @@ Rediacc는 고객 자신의 머신에서 실행됩니다. 리포지토리 데이
 
 | 프레임워크 | 범위 | 페이지 |
 |-----------|-------|------|
-| GDPR | EU 개인정보 보호 | [GDPR](/en/docs/legal-gdpr) |
-| SOC 2 | 신뢰 서비스 기준 | [SOC 2](/en/docs/legal-soc2) |
-| HIPAA | 미국 건강 정보 | [HIPAA](/en/docs/legal-hipaa) |
-| CCPA | 캘리포니아 개인정보 권리 | [CCPA](/en/docs/legal-ccpa) |
-| ISO 27001 | 정보 보안 통제 | [ISO 27001](/en/docs/legal-iso27001) |
-| PCI DSS | 결제 카드 데이터 | [PCI DSS](/en/docs/legal-pci-dss) |
-| NIS2와 DORA | EU 사이버 보안과 금융 복원력 | [NIS2와 DORA](/en/docs/legal-nis2-dora) |
-| 데이터 거주 법률 | PIPL, LGPD, KVKK, PIPA 등 | [데이터 주권](/en/docs/legal-data-sovereignty) |
+| GDPR | EU 개인정보 보호 | [GDPR](/ko/docs/legal-gdpr) |
+| SOC 2 | 신뢰 서비스 기준 | [SOC 2](/ko/docs/legal-soc2) |
+| HIPAA | 미국 건강 정보 | [HIPAA](/ko/docs/legal-hipaa) |
+| CCPA | 캘리포니아 개인정보 권리 | [CCPA](/ko/docs/legal-ccpa) |
+| ISO 27001 | 정보 보안 통제 | [ISO 27001](/ko/docs/legal-iso27001) |
+| PCI DSS | 결제 카드 데이터 | [PCI DSS](/ko/docs/legal-pci-dss) |
+| NIS2와 DORA | EU 사이버 보안과 금융 복원력 | [NIS2와 DORA](/ko/docs/legal-nis2-dora) |
+| 데이터 거주 법률 | PIPL, LGPD, KVKK, PIPA 등 | [데이터 주권](/ko/docs/legal-data-sovereignty) |
 
 ## 공통 기반
 
@@ -35,14 +35,14 @@ Rediacc는 고객 자신의 머신에서 실행됩니다. 리포지토리 데이
 - **저장 시 암호화.** 모든 리포지토리는 자체 키로 저장 시 암호화됩니다. 리포지토리 자격 증명은 운영자의 로컬 구성에 보관됩니다.
 - **격리.** 각 리포지토리는 자체 네트워크를 가진 자체 Docker 데몬에서 실행되므로, 서로 다른 리포지토리의 컨테이너는 통신하지 않습니다.
 - **로컬 포크.** `rdc repo fork`는 네트워크 전송 없이 같은 머신에 몇 초 만에 사본을 만듭니다.
-- **암호화된 백업.** `rdc repo push`와 `rdc repo pull`은 암호화된 볼륨을 SSH로 옮깁니다. [백업 대상](/en/docs/backup-destinations)을 참고하세요.
+- **암호화된 백업.** `rdc repo push`와 `rdc repo pull`은 암호화된 볼륨을 SSH로 옮깁니다. [백업 대상](/ko/docs/backup-destinations)을 참고하세요.
 - **감사 로그.** 인증, API 토큰, 구성 저장소 작업, 라이선스, CLI 머신 작업이 기록됩니다. 조직 관리자는 포털 활동 페이지에서 이를 읽고, 내보내기는 요청 시 지원팀을 통해 제공됩니다.
-- **선택적 구성 저장소.** 구성은 업로드 전에 클라이언트에서 암호화되며 서버에는 암호문만 있습니다. [구성 스토리지](/en/docs/config-storage)를 참고하세요.
-- **인시던트 증거.** 유료 요금제는 리포지토리별 네트워크 플로 기록, 조사 타임라인, 인시던트 시계를 더합니다. [인시던트 대응](/en/docs/incident-response)을 참고하세요.
+- **선택적 구성 저장소.** 구성은 업로드 전에 클라이언트에서 암호화되며 서버에는 암호문만 있습니다. [구성 스토리지](/ko/docs/config-storage)를 참고하세요.
+- **인시던트 증거.** 유료 요금제는 리포지토리별 네트워크 플로 기록, 조사 타임라인, 인시던트 시계를 더합니다. [인시던트 대응](/ko/docs/incident-response)을 참고하세요.
 
 ## 다루지 않는 것
 
-계정 서비스(포털, 라이선스, 감사 로그, 구성 저장소)는 Rediacc가 운영하며 구성원 이메일과 감사 이벤트 같은 계정 데이터를 처리합니다. 선택한 리전이 그 데이터가 있는 위치를 정합니다. [데이터 리전](/en/docs/data-regions)을 참고하세요.
+계정 서비스(포털, 라이선스, 감사 로그, 구성 저장소)는 Rediacc가 운영하며 구성원 이메일과 감사 이벤트 같은 계정 데이터를 처리합니다. 선택한 리전이 그 데이터가 있는 위치를 정합니다. [데이터 리전](/ko/docs/data-regions)을 참고하세요.
 
 ## 약관 동의
 
@@ -53,6 +53,6 @@ Rediacc는 고객 자신의 머신에서 실행됩니다. 리포지토리 데이
 
 ## 관련 문서
 
-- [아키텍처](/en/docs/architecture)
-- [리포지토리](/en/docs/repositories)
-- [계정 보안](/en/docs/account-security)
+- [아키텍처](/ko/docs/architecture)
+- [리포지토리](/ko/docs/repositories)
+- [계정 보안](/ko/docs/account-security)

@@ -25,7 +25,7 @@ Rediacc는 ISMS의 기술적 통제를 이루는 구성 요소 중 하나입니�
 | 자산 목록 | 각 리포지토리에는 고유한 GUID가 있습니다. `rdc machine status <machine> --repositories`는 머신의 리포지토리를 나열합니다. |
 | 암호화 | 모든 리포지토리는 자체 키로 저장 시 암호화됩니다. 원격 작업은 SSH로 실행됩니다. 구성 저장소는 클라이언트에서 암호화됩니다. |
 | 접근 통제 | SSH 키, IP 바인딩과 팀 범위가 있는 API 토큰, 선택적 2단계 인증. |
-| 백업 | 암호화된 대상으로의 `rdc repo push`와 `rdc repo pull`. `rdc repo admin validate`가 무결성을 검사합니다. [백업 대상](/en/docs/backup-destinations)을 참고하세요. |
+| 백업 | 암호화된 대상으로의 `rdc repo push`와 `rdc repo pull`. `rdc repo admin validate`가 무결성을 검사합니다. [백업 대상](/ko/docs/backup-destinations)을 참고하세요. |
 | 로깅과 모니터링 | 감사 로그는 인증, API 토큰, 구성 저장소, 라이선스, 머신 작업을 기록합니다. `rdc machine status`는 머신 상태를 보여 줍니다. |
 | 네트워크 보안 | 리포지토리마다 Docker 데몬과 네트워크가 하나씩 있어서 리포지토리끼리 통신하지 않습니다. |
 | 보안 개발 | 포크는 프로덕션과 동일한 테스트 환경을 제공합니다. 정제하지 않으면 포크에도 프로덕션 데이터가 그대로 있습니다. |
@@ -57,6 +57,6 @@ Rediacc는 ISMS의 기술적 통제를 이루는 구성 요소 중 하나입니�
 
 ## 관련 문서
 
-- [규정 준수 개요](/en/docs/legal-overview)
-- [아키텍처](/en/docs/architecture)
-- [리포지토리](/en/docs/repositories)
+- [규정 준수 개요](/ko/docs/legal-overview)
+- [아키텍처](/ko/docs/architecture)
+- [리포지토리](/ko/docs/repositories)

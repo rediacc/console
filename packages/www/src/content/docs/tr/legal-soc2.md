@@ -20,7 +20,7 @@ Rediacc, kendi sunucunuzda barındırılan araçlar için bir SOC 2 raporuna sah
 | Ölçüt | Rediacc yeteneği |
 |----------|--------------------|
 | Güvenlik (CC6) | Depo başına durağan şifreleme, makinelere SSH anahtarıyla erişim, depo başına bir Docker daemon'u ve ağ. Kimlik bilgileri operatörün yerel yapılandırmasında kalır. |
-| Erişilebilirlik (A1) | `rdc repo push` ve `rdc repo pull` ile şifreli yedekler, geri alma için fork'lar. Bkz. [Yedekleme Hedefleri](/en/docs/backup-destinations). |
+| Erişilebilirlik (A1) | `rdc repo push` ve `rdc repo pull` ile şifreli yedekler, geri alma için fork'lar. Bkz. [Yedekleme Hedefleri](/tr/docs/backup-destinations). |
 | İşleme bütünlüğü (PI1) | Rediaccfile `up` ve `down` kancaları dağıtımları tekrarlanabilir kılar. `rdc repo admin validate` depo bütünlüğünü denetler. |
 | Gizlilik (C1) | Depo başına şifreleme ve yalıtım. Yapılandırma deposu istemcide şifrelenir ve sunucu yalnızca şifreli veri tutar. |
 | Mahremiyet (P1-P8) | Depo verileri müşterinin makinelerinde kalır. Şifreleme kimlik bilgileri müşteride kalır. |
@@ -35,7 +35,7 @@ Denetim günlüğü şunları kaydeder:
 - **Lisanslama.** Lisans düzenleme ve abonelik değişiklikleri.
 - **Makine işlemleri.** Depo oluşturma, başlatma, durdurma ve silme, fork, yedek push ve pull, dosya eşitleme ve terminal oturumları.
 
-Organizasyon yöneticileri portal etkinlik sayfasında türe ve tarihe göre filtreler ve kendi araçları için JSON dışa aktarır. Bkz. [Hesap Güvenliği](/en/docs/account-security).
+Organizasyon yöneticileri portal etkinlik sayfasında türe ve tarihe göre filtreler ve kendi araçları için JSON dışa aktarır. Bkz. [Hesap Güvenliği](/tr/docs/account-security).
 
 ## Değişiklik Yönetimi
 
@@ -52,10 +52,10 @@ Makine işlemleri denetim günlüğüne zaman damgası ve işlemi yapan kimlikle
 - **Makineler.** SSH anahtarıyla kimlik doğrulama.
 - **API token'ları.** Kapsamlı izinler ve isteğe bağlı IP bağlama. Bir üye ekipten ayrıldığında token'lar iptal edilir.
 - **Depolar.** Bir depoya erişim, aynı makinedeki başka bir depoya erişim vermez.
-- **Yapılandırma deposu.** Dönen token'lar ve anında üye iptali. Bkz. [Yapılandırma Depolama](/en/docs/config-storage).
+- **Yapılandırma deposu.** Dönen token'lar ve anında üye iptali. Bkz. [Yapılandırma Depolama](/tr/docs/config-storage).
 
 ## İlgili sayfalar
 
-- [Uyumluluğa genel bakış](/en/docs/legal-overview)
-- [Güvenlik Modeli](/en/docs/security-model)
-- [Depolar](/en/docs/repositories)
+- [Uyumluluğa genel bakış](/tr/docs/legal-overview)
+- [Güvenlik Modeli](/tr/docs/security-model)
+- [Depolar](/tr/docs/repositories)

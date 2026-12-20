@@ -26,7 +26,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## 로컬이 아닌 것
 
-Rediacc 계정 서비스(포털, 라이선스, 감사 로그, 선택적 구성 저장소)는 가입할 때 선택한 리전에서 Rediacc가 호스팅합니다. 이곳에는 리포지토리 데이터가 아니라 계정 데이터와 암호화된 구성 블롭이 있습니다. 각 데이터 유형이 있는 위치와 어떤 배치가 보장되고 어떤 것이 최선 노력인지는 [데이터 리전](/en/docs/data-regions)을 참고하세요.
+Rediacc 계정 서비스(포털, 라이선스, 감사 로그, 선택적 구성 저장소)는 가입할 때 선택한 리전에서 Rediacc가 호스팅합니다. 이곳에는 리포지토리 데이터가 아니라 계정 데이터와 암호화된 구성 블롭이 있습니다. 각 데이터 유형이 있는 위치와 어떤 배치가 보장되고 어떤 것이 최선 노력인지는 [데이터 리전](/ko/docs/data-regions)을 참고하세요.
 
 ## 관할권
 
@@ -34,7 +34,7 @@ Rediacc 계정 서비스(포털, 라이선스, 감사 로그, 선택적 구성 �
 
 | 관할권 | 법률 | 관련 규칙 |
 |--------------|-----|---------------|
-| 유럽 연합 | [GDPR](https://gdpr-info.eu/) | EU/EEA 밖으로의 이전에는 이전 수단이 필요합니다. [GDPR 준수](/en/docs/legal-gdpr)를 참고하세요. |
+| 유럽 연합 | [GDPR](https://gdpr-info.eu/) | EU/EEA 밖으로의 이전에는 이전 수단이 필요합니다. [GDPR 준수](/ko/docs/legal-gdpr)를 참고하세요. |
 | 중국 | [PIPL](http://www.npc.gov.cn/npc/c30834/202108/a8c4e3672c74491a80b53a172bb753fe.shtml) | 국경 간 이전에는 보안 평가가 필요할 수 있습니다. |
 | 브라질 | [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) | 보안 조치와 제한되는 국제 이전. |
 | 인도 | [DPDP Act, 2023](https://www.meity.gov.in/content/digital-personal-data-protection-act-2023) | 이전이 목록에 있는 국가로 제한될 수 있습니다. |
@@ -52,11 +52,11 @@ Rediacc 계정 서비스(포털, 라이선스, 감사 로그, 선택적 구성 �
 ## 데이터를 관할권 안에 두기
 
 1. 머신을 요구되는 국가나 리전에서 실행합니다.
-2. 백업 대상을 같은 관할권의 스토리지로 지정합니다. [백업 대상](/en/docs/backup-destinations)을 참고하세요.
+2. 백업 대상을 같은 관할권의 스토리지로 지정합니다. [백업 대상](/ko/docs/backup-destinations)을 참고하세요.
 3. 법적 요구에 맞는 계정 리전을 고릅니다. 선택은 바꿀 수 없습니다.
 
 ## 관련 문서
 
-- [규정 준수 개요](/en/docs/legal-overview)
-- [데이터 리전](/en/docs/data-regions)
-- [GDPR 준수](/en/docs/legal-gdpr)
+- [규정 준수 개요](/ko/docs/legal-overview)
+- [데이터 리전](/ko/docs/data-regions)
+- [GDPR 준수](/ko/docs/legal-gdpr)

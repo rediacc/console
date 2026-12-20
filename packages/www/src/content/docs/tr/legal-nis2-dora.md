@@ -32,7 +32,7 @@ NIS2 ve DORA, kritik sektörler ve AB finans sektörü için siber güvenlik ve 
 
 Declare incident, farkına varma anını kaydeder ve ondan üç sayaç işletir: erken uyarı için 24 saat, bildirim için 72 saat ve nihai rapor için bildirimden bir takvim ayı sonrası. Her aşama, Direktif'e bir alan eşlemesiyle birlikte PDF, JSON ve STIX 2.1 biçiminde imzalı bir rapor olarak hazırlanır.
 
-Bir olayın önemli olup olmadığı ve CSIRT'e veya yetkili makama ne gönderileceği müşterinin kararı ve bildirimidir. Bkz. [Olay Müdahalesi](/en/docs/incident-response) ve [Olay Raporları](/en/docs/incident-reports).
+Bir olayın önemli olup olmadığı ve CSIRT'e veya yetkili makama ne gönderileceği müşterinin kararı ve bildirimidir. Bkz. [Olay Müdahalesi](/tr/docs/incident-response) ve [Olay Raporları](/tr/docs/incident-reports).
 
 ## DORA
 
@@ -57,6 +57,6 @@ Fork, üretim verisini tutan aynı makinedeki bir kopyadır; bu yüzden erişim 
 
 ## İlgili sayfalar
 
-- [Uyumluluğa genel bakış](/en/docs/legal-overview)
-- [Yedekleme Hedefleri](/en/docs/backup-destinations)
-- [Güvenlik Olayı Müdahalesi](/en/docs/security-incident-response)
+- [Uyumluluğa genel bakış](/tr/docs/legal-overview)
+- [Yedekleme Hedefleri](/tr/docs/backup-destinations)
+- [Güvenlik Olayı Müdahalesi](/tr/docs/security-incident-response)

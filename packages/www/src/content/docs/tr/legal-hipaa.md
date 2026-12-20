@@ -47,6 +47,6 @@ Bir PHI deposunun fork'u PHI içerir. Rediaccfile `up()` kancaları, bir fork'ta
 
 ## İlgili sayfalar
 
-- [Uyumluluğa genel bakış](/en/docs/legal-overview)
-- [Yapılandırma Depolama](/en/docs/config-storage)
-- [Güvenlik Modeli](/en/docs/security-model)
+- [Uyumluluğa genel bakış](/tr/docs/legal-overview)
+- [Yapılandırma Depolama](/tr/docs/config-storage)
+- [Güvenlik Modeli](/tr/docs/security-model)

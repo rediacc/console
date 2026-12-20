@@ -49,6 +49,6 @@ Rediacc hesap servisi, depo içeriğini değil, hesap ve lisanslama verilerini i
 
 ## İlgili sayfalar
 
-- [Uyumluluğa genel bakış](/en/docs/legal-overview)
-- [Mimari](/en/docs/architecture)
-- [Hesap Güvenliği](/en/docs/account-security)
+- [Uyumluluğa genel bakış](/tr/docs/legal-overview)
+- [Mimari](/tr/docs/architecture)
+- [Hesap Güvenliği](/tr/docs/account-security)
