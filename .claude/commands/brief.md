@@ -1,7 +1,7 @@
 ---
 description: Plain-language status for the operator coming back after a while. Says what shipped (grouped by product feature, from git log on the branch and its submodules), what is waiting and why (finished but not landed, held live runs), what needs the operator's decision (open `[?]` items with their DEFAULT) and what runs right now, on one screen, then a table of the four trees and what each is doing, and a table of the open Promoted boxes by group with what each group waits for. Before printing it ticks the boxes whose work has already landed and passes its accept; otherwise it changes nothing. Free text after the command is a time window (`since 14:00`, `last 6 hours`) or a topic filter.
 argument-hint: "[window or topic: 'since yesterday', 'last 6 hours', 'backup'; omit for since the last /brief]"
-allowed-tools: Bash(python3 scripts/dev/brief_facts.py:*), Bash(python3 .claude/hooks/stop/worklist.py:*), Bash(git:*), Bash(npm run:*), Bash(npx:*)
+allowed-tools: Bash(python3 scripts/dev/brief_facts.py:*), Bash(python3 .claude/hooks/stop/worklist.py --plan-investigate:*), Bash(python3 .claude/hooks/stop/worklist.py --plan-tick:*), Bash(git merge-base --is-ancestor:*), Bash(npm run check:ci-plan-boxes:*), Bash(npm run check:ci-plan-record:*)
 ---
 
 ## Facts, gathered
@@ -15,7 +15,7 @@ Write one status for an operator who has been away. The gather above used the 24
 First, tick what only owes a tick (operator ruling 2026-12-20: "Tick them NOW ... it should tick them before printing the output"). The boxes the Box status facts count as "code present, only owing a tick" and "code landed but unticked" are rows of the survey the "Survey:" line names whose group cell reads `PRESENT (PRESENT` or `PRESENT (LANDED-UNTICKED` (not `IN-LEASE`, which waits for its landing). For each one:
 
 1. Read the box in its plan and the landed commit its evidence cell names; confirm the commit is an ancestor of HEAD (`git merge-base --is-ancestor <sha> HEAD`).
-2. Run the box's own `Accept:` commands (heavy ones through `python3 <root>/.ci/rediacc_ci/dev/lease_weight.py --heavy <root> <cmd>`) and read each exit code. A live accept (`live-proof ...`, a drill on a target) is not run here: that box stays for its runner and is named under "Waiting".
+2. Run the box's own `Accept:` commands (they are not pre-approved here, so each one asks for permission in a session that prompts; never run an accept line that does more than check, such as one that deploys, deletes or sends) (heavy ones through `python3 <root>/.ci/rediacc_ci/dev/lease_weight.py --heavy <root> <cmd>`) and read each exit code. A live accept (`live-proof ...`, a drill on a target) is not run here: that box stays for its runner and is named under "Waiting".
 3. Only when every accept passes: `worklist.py --plan-investigate <me> <plan> <sig> present commit:<sha> <second kind>:<token> -- <what was found> --write`, then `worklist.py --plan-tick <me> <plan> <sig> 'landed commit:<sha>; <each accept command> rc=0' --write`. A failing accept leaves the box open; name it with its exit code under "Waiting".
 4. After the last tick: `npm run check:ci-plan-boxes -- --update`, `npm run check:ci-plan-record -- --update`, and one commit by path of the plan files, `.ci/config/plan-boxes.json`, `agent/ledgers/plan-investigation.jsonl`, `agent/INDEX.md` and `agent/plans/QUEUE.md`, with `PR-TASK:` and one `Plan-Box:` trailer per ticked box.
 5. Rerun `python3 scripts/dev/brief_facts.py` and write the brief from that run, so the bars show the ticks.
