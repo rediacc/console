@@ -107,10 +107,26 @@ def test_the_comments_beside_the_counts_name_the_pair() -> None:
 
 
 def _comment_above_the_count_assert(units: str) -> str:
-    """The last line before the first `assert len(payload) == <n>` at or after the REPORT_ED25519 comment block."""
-    anchor = units.index("REPORT_ED25519")
-    start = units.rfind("\n", 0, anchor) + 1
-    return re.split(r"assert len\(payload\) == \d+", units[start:])[0].rstrip().splitlines()[-1]
+    """The last line before the first `assert len(payload) == <n>` at or after the comment line that names REPORT_ED25519."""
+    block = re.search(r"^[ \t]*#[^\n]*REPORT_ED25519[^\n]*$", units, re.MULTILINE)
+    assert block, "no comment line names REPORT_ED25519"
+    return (
+        re.split(r"assert len\(payload\) == \d+", units[block.start() :])[0]
+        .rstrip()
+        .splitlines()[-1]
+    )
+
+
+def test_the_name_in_code_above_the_comment_block_is_not_the_anchor() -> None:
+    """Review 6612ff05.1: the anchor is the comment line, not the first place the name appears, so a list entry above it leaves the read on the comment's own count assert."""
+    comment = "    # 33 plus the two REPORT_ED25519 signing keys"
+    units = (
+        '    names = ["REPORT_ED25519_PRIVATE_KEY"]\n'
+        "    assert len(payload) == 33\n"
+        f"{comment}\n"
+        "    assert len(payload) == 58\n"
+    )
+    assert _comment_above_the_count_assert(units) == comment
 
 
 def test_a_count_assert_above_the_comment_block_is_not_the_one_read() -> None:
