@@ -1031,7 +1031,6 @@ function selftest(): number {
           'web-checkbox': `Terms of ${LEGAL_ENTITY.legalName}`,
           'cli-prompt': '',
           'cli-flag-unattended': '',
-          'stripe-checkout': '',
         },
         usNotice: '',
         markup: { webCheckbox: '', webUsNotice: '' },
