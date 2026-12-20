@@ -353,11 +353,18 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     return args
 
 
+def run_step(argv: list[str], env: Mapping[str, str], cwd: Path | None) -> int:
+    """One step: an `aws` argv through the pinned, resolved CLI with the R2 settings, anything else as it is."""
+    if argv and argv[0] == awscli.AWS:
+        return awscli.run(argv, env=dict(env), cwd=cwd).returncode
+    return subprocess.run(argv, env=dict(env), cwd=cwd, check=False).returncode
+
+
 def run(
     args: argparse.Namespace,
     source: Mapping[str, str],
     *,
-    runner: Runner = pm._run,
+    runner: Runner = run_step,
     read_bucket: pm.Fetcher | None = None,
     key_id_of: Callable[[Mapping[str, str]], str] = signing_key_id,
     now: Callable[[], dt.datetime] = pv.utc_now,
