@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-20T06:50:02.260Z",
+  "generatedAt": "2026-12-20T08:04:57.709Z",
   "legs": [
     {
       "index": 1,
@@ -341,6 +341,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_githook_timing.py",
         "pytest:.claude/rediacc_hooks/tests/test_hooks_delegates.py",
         "pytest:.claude/rediacc_hooks/tests/test_hooks_fixtures.py",
+        "pytest:.claude/rediacc_hooks/tests/test_lifecycle_compaction_route.py",
         "pytest:.claude/rediacc_hooks/tests/test_pid_alive_hooks.py",
         "pytest:.claude/rediacc_hooks/tests/test_pr_body_guards_repo_scope.py",
         "pytest:.claude/rediacc_hooks/tests/test_push_receipt_table.py",
