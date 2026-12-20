@@ -24,8 +24,20 @@ export interface PqEncapsulatedKey {
 /** An algorithm argument: its name, or an object carrying one. */
 type PqAlgorithm = string | { name: string };
 
-/** A key usage name. A plain string: the DOM `KeyUsage` union lacks the ML-KEM usages and workerd types usages as strings. */
-type PqKeyUsage = string;
+/** A key usage name: the standard WebCrypto usages plus the four ML-KEM ones the DOM `KeyUsage` union lacks. Declared here so a misspelling fails to compile without the DOM lib. */
+export type PqKeyUsage =
+  | 'encrypt'
+  | 'decrypt'
+  | 'sign'
+  | 'verify'
+  | 'deriveKey'
+  | 'deriveBits'
+  | 'wrapKey'
+  | 'unwrapKey'
+  | 'encapsulateKey'
+  | 'decapsulateKey'
+  | 'encapsulateBits'
+  | 'decapsulateBits';
 
 /** The algorithm of the key an encapsulation yields: a name, or an HMAC or AES parameter object. */
 type SharedKeyAlgorithm = PqAlgorithm | { name: string; hash?: PqAlgorithm; length?: number };
