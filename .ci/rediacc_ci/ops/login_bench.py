@@ -58,7 +58,14 @@ from urllib.parse import urlsplit
 from rediacc_ci import log, paths
 from rediacc_ci.core import regions as region_reader
 from rediacc_ci.core import terms_notice, wrangler
-from rediacc_ci.ops import bench_access, bench_ai_provider, bench_preflight, deploy_bench, totp
+from rediacc_ci.ops import (
+    bench_access,
+    bench_ai_provider,
+    bench_preflight,
+    deploy_bench,
+    login_lock_state,
+    totp,
+)
 from rediacc_ci.well_known import BENCH_ORIGIN
 
 PROFILE_ROLE = "login"
@@ -865,7 +872,8 @@ class LoginLock:
         os.write(self.fd, json.dumps({"windows": self.windows}).encode("utf-8"))
 
 
-_HOLDER: dict[str, tuple[int, LoginLock]] = {}
+# Shared by every copy of this module (see login_lock_state): a per-copy holder blocked the reentrant lock on itself.
+_HOLDER: dict[str, tuple[int, LoginLock]] = login_lock_state.HOLDER
 
 
 @contextlib.contextmanager

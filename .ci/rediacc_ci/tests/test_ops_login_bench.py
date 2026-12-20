@@ -2,8 +2,10 @@
 
 import base64
 import fcntl
+import importlib.util
 import json
 import os
+import sys
 import threading
 import time
 from typing import ClassVar
@@ -1825,3 +1827,23 @@ def test_token_file_org_reads_the_config_dir_token(tmp_path):
 def test_the_root_login_lock_is_reentrant_in_one_thread():
     with login_bench.root_login_lock() as outer, login_bench.root_login_lock() as inner:
         assert inner is outer
+
+
+def test_the_root_login_lock_is_reentrant_across_two_copies_of_the_module(tmp_path, monkeypatch):
+    """Under `python3 -m` the running login_bench is `__main__` while bench_store imports a second copy; both must share one holder, or the nested lock blocks on its own flock (2026-12-20 hang)."""
+    spec = importlib.util.spec_from_file_location("__login_bench_copy__", login_bench.__file__)
+    copy = importlib.util.module_from_spec(spec)
+    monkeypatch.setitem(sys.modules, spec.name, copy)
+    spec.loader.exec_module(copy)
+    copy.lock_dir = lambda: str(tmp_path / "lock-cache")
+    assert copy is not login_bench
+    done = threading.Event()
+
+    def nested():
+        with login_bench.root_login_lock(), copy.root_login_lock():
+            done.set()
+
+    worker = threading.Thread(target=nested, daemon=True)
+    worker.start()
+    worker.join(timeout=10)
+    assert done.is_set(), "the second module copy blocked on the lock the first copy holds"
