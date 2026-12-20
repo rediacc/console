@@ -264,12 +264,13 @@ function refuseIfListDrifted(): string[] {
  * `private/account/src` is read (a symlink is not followed), comment lines excluded
  * (`doorbell.service.ts` names a `<body>` in prose; a line that opens with `//`, `/*` or `*`
  * counts as a comment even inside a template literal), and a shell tag in any of them is a
- * finding. The tag is matched in lower or upper case only: `Promise<Body>` and `Array<Head>`
- * are generics, not markup, and `<Html>` and `<Body>` read as the same.
+ * finding. A tag counts in any case (HTML does not care) unless an identifier character
+ * precedes its `<`: `Promise<Body>` and `Array<Head>` are generics, a `<Body style=` after a
+ * backtick, a quote or a space is markup.
  */
 const SOURCE_DIR = submodulePath('private/account/src');
 const SHELL_OWNER = 'email/templates/layout.ts';
-const SOURCE_SHELL_TAG = /<!(?:doctype|DOCTYPE)\b|<(?:html|head|body|HTML|HEAD|BODY)\b/g;
+const SOURCE_SHELL_TAG = /(?<![A-Za-z0-9_$])(?:<!doctype\b|<(?:html|head|body)\b)/gi;
 /**
  * The floor: 581 `.ts` files today. A moved directory or a broken filter yields none, and an
  * empty scan reports nothing, which every caller reads as a clean tree.
@@ -278,25 +279,17 @@ const MIN_SOURCE_FILES = 100;
 
 /**
  * Files that build a page shell for a BROWSER, not for a mail: the response of a link a
- * customer clicks from a mail. Each is named with its reason and the number of source LINES
- * that may hold a shell tag (both pages write the whole shell on one line), so a second shell
- * added to the file is a finding like any other. An entry whose file no longer holds a shell
- * (or is gone) is itself a finding, so the list cannot outlive the pages.
+ * customer clicks from a mail, each named with its reason. A file here holds ONE shell: a
+ * second doctype, `<html`, `<head` or `<body` (on another line or the same one) is a finding
+ * like any other, so a mail shell added beside the page cannot hide in the entry. An entry
+ * whose file no longer holds a shell (or is gone) is itself a finding, so the list cannot
+ * outlive the pages.
  */
-interface BrowserPage {
-  reason: string;
-  lines: number;
-}
-const BROWSER_PAGES: Readonly<Record<string, BrowserPage>> = {
-  'routes/account-closure.ts': {
-    reason: 'the confirmation page of the dormant-account link, an HTML response to a browser',
-    lines: 1,
-  },
-  'routes/statements.ts': {
-    reason:
-      'the one-click unsubscribe page of the value statement mail, an HTML response to a browser',
-    lines: 1,
-  },
+const BROWSER_PAGES: Readonly<Record<string, string>> = {
+  'routes/account-closure.ts':
+    'the confirmation page of the dormant-account link, an HTML response to a browser',
+  'routes/statements.ts':
+    'the one-click unsubscribe page of the value statement mail, an HTML response to a browser',
 };
 
 interface SourceFile {
@@ -321,10 +314,10 @@ function shellHits(content: string): Array<{ line: number; tag: string }> {
   return hits;
 }
 
-/** Findings for the shell tags in `files`; `browserPages` names the files that may hold some. */
+/** Findings for the shell tags in `files`; `browserPages` names the files that may hold one shell. */
 function sourceShellFindings(
   files: readonly SourceFile[],
-  browserPages: Readonly<Record<string, BrowserPage>>
+  browserPages: Readonly<Record<string, string>>
 ): string[] {
   const out: string[] = [];
   const seen = new Set<string>();
@@ -333,15 +326,22 @@ function sourceShellFindings(
     if (file.rel === SHELL_OWNER) continue;
     const hits = shellHits(file.content);
     if (Object.hasOwn(browserPages, file.rel)) {
-      const hitLines = [...new Set(hits.map((hit) => hit.line))];
-      if (hitLines.length === 0) {
+      if (hits.length === 0) {
         out.push(
           `src/${file.rel} is in BROWSER_PAGES but builds no page shell any more; remove its entry`
         );
-      } else if (hitLines.length > browserPages[file.rel].lines) {
-        out.push(
-          `src/${file.rel}: shell tags on line(s) ${hitLines.join(', ')}, but BROWSER_PAGES allows ${browserPages[file.rel].lines} line(s) of them; a second page shell belongs in the layout`
-        );
+      }
+      const lines = new Map<string, number[]>();
+      for (const hit of hits) {
+        const tag = hit.tag.toLowerCase();
+        lines.set(tag, [...(lines.get(tag) ?? []), hit.line]);
+      }
+      for (const [tag, at] of lines) {
+        if (at.length > 1) {
+          out.push(
+            `src/${file.rel}: ${at.length} "${tag}" tags (line ${at.join(', ')}); a browser page holds one shell, and a mail shell belongs in the layout`
+          );
+        }
       }
       continue;
     }
@@ -382,9 +382,9 @@ function readSourceFiles(dir: string, base = dir): SourceFile[] {
  */
 function sourceShellControlFailures(files: readonly SourceFile[]): string[] {
   const out: string[] = [];
-  const run = (rel: string, content: string, pages: Record<string, BrowserPage> = {}) =>
+  const run = (rel: string, content: string, pages: Record<string, string> = {}) =>
     sourceShellFindings([{ rel, content }], pages).filter((f) => f.startsWith('src/'));
-  const aPage: BrowserPage = { reason: 'a browser page', lines: 1 };
+  const aPage = 'a browser page';
   if (run('services/x.ts', 'const p = `<!DOCTYPE html>\n<html>`;').length < 2) {
     out.push('CONTROL: a service building its own doctype and <html was not reported');
   }
@@ -400,6 +400,9 @@ function sourceShellControlFailures(files: readonly SourceFile[]): string[] {
   if (run('services/x.ts', 'type A = Promise<Body>;\nconst b: Array<Head> = [];\n').length > 0) {
     out.push('CONTROL: the generics Promise<Body> and Array<Head> were reported as markup');
   }
+  if (run('services/x.ts', 'const p = `<Html lang="en"><Body style="margin: 0">`;').length < 2) {
+    out.push('CONTROL: a mixed-case <Html and <Body shell in a service was not reported');
+  }
   if (run(SHELL_OWNER, 'const p = `<html><body>`;').length > 0) {
     out.push(`CONTROL: ${SHELL_OWNER} itself was reported; the layout is where the shell lives`);
   }
@@ -407,11 +410,17 @@ function sourceShellControlFailures(files: readonly SourceFile[]): string[] {
   if (run('routes/p.ts', page, { 'routes/p.ts': aPage }).length > 0) {
     out.push('CONTROL: a named browser page was reported');
   }
-  const second = run('routes/p.ts', `${page}\nconst mail = \`<html lang="en">\`;`, {
+  const nextLine = run('routes/p.ts', `${page}\nconst mail = \`<html lang="en">\`;`, {
     'routes/p.ts': aPage,
   });
-  if (!second.some((f) => f.includes('line(s) 1, 2'))) {
-    out.push('CONTROL: a second shell line in a named browser page was not reported');
+  if (!nextLine.some((f) => f.includes('2 "<html" tags (line 1, 2)'))) {
+    out.push('CONTROL: a second shell on another line of a named browser page was not reported');
+  }
+  const sameLine = run('routes/p.ts', `${page} const mail = \`<html lang="en">\`;`, {
+    'routes/p.ts': aPage,
+  });
+  if (!sameLine.some((f) => f.includes('2 "<html" tags (line 1, 1)'))) {
+    out.push('CONTROL: a second shell on the line of a named browser page was not reported');
   }
   const stale = sourceShellFindings([{ rel: 'routes/p.ts', content: 'return 1;' }], {
     'routes/p.ts': aPage,
