@@ -1353,7 +1353,7 @@ def selftest(root, drift=False):
             and len(fx_all(["prose sees lib.txt:99", line_fix])) == 2,
         )
         ck(
-            "CONTROL: a correction line standing alone, under no ticked box, excuses its own old token nothing",
+            "CONTROL: a correction line standing alone, under no box, excuses its own old token nothing",
             len(fx_problems([gone_fix.strip()])) == 1,
         )
         ck(
