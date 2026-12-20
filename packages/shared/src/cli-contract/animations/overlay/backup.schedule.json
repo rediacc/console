@@ -68,9 +68,9 @@
     "cancelled": null
   },
   "backendGaps": [
-    "the plan step has no emitter: the strategy load, the origin check, the remote state read and the license refresh run over SFTP and HTTP before the job (backup-schedule.ts:546-598) and emit no step event.",
+    "the plan step has no emitter: the strategy load, the origin check, the remote state read and the license refresh run over SFTP and HTTP before the job (backup-schedule.ts:491-543) and emit no step event.",
     "the apply job prints `wrote <file>` and `enabled <timer>` as output events (private/renet/cmd/renet/job_backup_schedule.go:207,221), not step events, so per-unit progress needs step_start or run_data from renet.",
-    "a --dry-run returns before any job (backup-schedule.ts:582) and plans no record steps, so it draws only reach and plan.",
+    "a --dry-run returns before any job (backup-schedule.ts:527) and plans no record steps, so it draws only reach and plan.",
     "a failed apply may leave some unit files written (the `wrote` lines name them, job_backup_schedule.go:207); no left_behind event reports them.",
     "cancel is none: a partial apply is not rolled back, so aborting mid-write is not offered."
   ],
@@ -85,8 +85,8 @@
       "packages/cli/src/services/executor/command-kind-session.ts:87",
       "packages/cli/src/services/executor/command-kind-session.ts:45",
       "packages/cli/src/services/jobs/run-job.ts:196",
-      "packages/cli/src/services/backup/backup-schedule.ts:582",
-      "packages/cli/src/services/backup/backup-schedule.ts:613",
+      "packages/cli/src/services/backup/backup-schedule.ts:527",
+      "packages/cli/src/services/backup/backup-schedule.ts:558",
       "packages/cli/src/services/jobs/plans-machine.ts:39",
       "private/renet/cmd/renet/job_backup_schedule.go:207",
       "private/renet/cmd/renet/job_backup_schedule.go:221"
