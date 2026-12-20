@@ -1,34 +1,23 @@
-## SESSION d778be9d 2026-12-20T09:59:08Z
+## SESSION d778be9d 2026-12-20T14:37:11Z
 
-2026-12-20 ~10:00Z. Branch 1121-1, main checkout, draft PR #607 (GitHub at edabe10a59). Operator present. Effort `off` (pause), left as is.
-
-## Rulings today
-- 06:00Z/06:02Z: confirm 119 locale rewrites (#c23200a2); no-Plan-Box bench proofs are warnings; delete Stripe columns + consent method; release check strict; loosen heavy-scope memory kill.
-- 09:26Z: drill runners on bench and hostinger; production drills proved on bench-eu where bench can.
-- CLAUDE.md now: an error seen is fixed (de11cf8882); design/security asks go to a Fable consultant first (254b0b9e88).
-
-## Landed by the lead since 08:10Z
-abc7e1978b STATE.md reaches the model after compaction; 8e36fef300 + 53dcab96ab review push guard 86 s -> 1.9 s (was failing open); f900870fef hook budget red repaired (#2bca3ce9 class defect); 0d4bf90465 citation sweep (97 plans); 8765b0f0 three done plans to _done.
-
-## Running (all leased)
-- Bench drills #44143a1d, hostinger drills #c1bf30f5: evidence /tmp/writers-now/1121-1-20261220T0926Z-evidence-{bench,hostinger}.md.
-- Set-aside recheck workflow wf_536209ee-39d #ac45dda5 (89 leases; done < 20).
-- Time-gated investigator #5edd181b -> /home/developer/.cache/d778-wr3/time-boxes.md.
-- Fable consultant #df9d8190 (security levels, relay account, Stripe drop order).
-- Fix writers: guards #243e5004 #d23f44bb #1cdfd109; R2 orphans #896097b5; mail layout, flaky test, soc2 links #9df48377 #ff91693c.
+2026-12-20 ~14:40Z. Branch 1121-1, main checkout, draft PR #607. Operator present. Effort `off`, left as is.
 
 ## Next action
-1. Verify each runner's evidence and run its ready --plan-tick lines; one tick commit (plan-boxes + plan-record --update).
-2. One AskUserQuestion batch from the time investigator and the consultant; record answers on #5edd181b, #df9d8190.
-3. Recheck workflow report: spot-check, count set-aside, fix leftovers.
-4. On landing: 2689 -> re-record 119 locale entries (--locale-ruling ... ASKED:2026-12-20T06:00Z); 2697 -> hold lease agent-a8df5c73461c1f001 never (superseded); 2696 -> D5 amendment in PLAN-proof-tree.md (#ca6c0ff6); 2698 -> pending banner in five settings pages (#607b744a); 2687 -> mark d53717c5.1, 0b63bea2.1/.2; 2667 -> mark 9a59056b.1-.4, 4b5d50f8.1.
-5. Staff review findings 0c062f4b.1, 31bd7afe.1/.2, 30e131a6 (3).
-6. G7 format/lint, G8 knip, full check, push.
+1. Start the five repair writers the operator ordered (via /brief ~14:30Z), one lease per tip red, each queued with `--repair <area>`; repair briefs under .git/rediacc-land-briefs/: check:ci-account-boot-matrix (family:ci-account), check:ci-aws-resolver (family:ci-aws; rerun the check in the main checkout first, a lease can pass judging nothing), check:ci-search-index (family:ci-search; read 67cc2e6372 for the regen command), check:test-cli and check:test-shared (both pkg:packages/cli; suspect lease agent-ae272596b6d0777f8, landed 14:43Z with locale changes). Item #c3306034.
+2. They were refused at ~14:35Z by the lease hook: private/account checkout 4c32e561 sits ahead of its committed gitlink fbd12a97, with `D drizzle/0232_drop_stripe_columns.sql` staged and web/src/i18n/locales/.translation-hashes.json modified, left by the Stripe-split landing (lease d778be9d-1770); no CHERRY_PICK_HEAD. First check `git -C private/account status` and the drainer (entries 2721/2722 were running). If the drainer commits it, retry the spawns. If it stays stranded, that is a land defect: fix it, never undo it by hand with checkout/restore/stash.
+3. Pipeline verdict is REPAIR (`PYTHONPATH=.ci python3 -m rediacc_ci.dev.land_backlog`): no new code writers beyond those repairs until it reads DRAIN or BUILD.
+
+## Running
+- Bench hand-drill runner, third pass; evidence /tmp/writers-now/1121-1-20261220T1430Z-evidence-bench.md (verify, then run its tick lines).
+- Hostinger hand-drill runner #c1bf30f5; evidence /tmp/writers-now/1121-1-20261220T0926Z-evidence-hostinger.md.
 
 ## Big pieces
-- The 245 hand-run drills (prose-only ones need scripted checks, #593b111e).
-- The 89 set-aside leases (recheck running).
-- The full check and the push of 6,500+ unpushed commits.
+- The five tip reds (they hold most of the 86 set-aside leases).
+- 244 hand-run drills; bench ones blocked by two code defects (agent-grant GET /configs refused, console passkey approval) that wait behind the repair.
+- The full check and the push of 6,600+ unpushed commits.
 
 ## Owed ticks
-Code landed, live proof owed (box-audit): ai-security-fixes-mobile#e20fd178 canary-on-clusters#179cb8b9 cf-token-hardening#b7f42c74 chat-surface#1cc4aabe ciquick-cpu#81e84eee cli-approval-tap#5ab66520 cloud-inventory#fa0e72fd cncf-conformance#d35de403 console-ai-credits#a31af5bc console-ai-providers#2a92e9a8 csi-staging-redesign#5dba6edc dora-incident-reporting#ac612620 enterprise-tenants#5f5ca7ff free-tier-org-binding#7fbc5ae7 free-tier-org-binding#e052e907 fu-detection#427ada55 fu-rehearsal#eb9d70bc health-checks-local#85f55665 jobs-backup-real-machine-tests#fe5245eb land-queue-speed-2#703efdd4 local-load-github-feed#441d34c4 machine-access-approvals#2e537492 machine-access-approvals#928bb627 machine-access-approvals#eda27f9c openbao-migration#f73dfd6b openbao-migration#ff609af5 post-quantum#14c606fb rmcp-agent-grants#05121adc rmcp-agent-grants#6a8d35a0 rmcp-decide#795eb35a rmcp-local-mcp#6beaba55 settings-ui-migration#b6fbfb36 sma-byo-relay#77c3dafb sma-executor-cost#1b41043d sma-foundation#14eb66ca. The runners' passes tick some of these.
+- PLAN-lease-backlog.md is fully ticked. On landing: #c23200a2 re-record the 119 locale rulings after entry 2689; #ca6c0ff6 D5 amendment after 2696; #607b744a and OF1-OF4 after 2698; #28ef8a13 Accept lines after 2744; mark d53717c5.1, 0b63bea2.1/.2 after 2687.
+
+## Done today (commits)
+Compaction briefing fix abc7e1978b; review push check cache 8e36fef300/53dcab96ab; lease backlog plan fc63d91922, b8de52134d, ec11240937, aa2f745b8e, 79b1de9178, f02bda223d, af6eb44133, 1210431580; bench repair complete (0 missing refs); prod orphan objects deleted (163); CLAUDE.md rules de11cf8882, 254b0b9e88.
