@@ -32,3 +32,7 @@ Wire: none -- the poster and theater code is live in the site build that ships i
 - [ ] VS3 [writer] Review aid (R3): `?lead=0|1500|2500` overrides the hold length, any other value keeps the default. Files: video-theater.ts and its test. Accept: the same vitest file rc 0, with a test for each value and an invalid one.
 - [ ] VS4 [lead] The operator compares the three leads on a cold load and the chosen value becomes the default; the review aid stays or goes as the operator says. Accept: the chosen lead recorded here with the operator's answer.
 - [ ] VS5 [live] Validation: audio plays after the hold in Chromium and Firefox on the local site and on the bench-deployed site, and the operator checks a real iPhone (no muted start). Accept: the browser runs recorded here with their dates, and the operator's iPhone result.
+- [ ] LP-bench [live] The plan's bench live proof: the poster and the theater hold of VS1 to VS3 are served by the bench www Worker deployed from the branch.
+  Accept: live-proof bench www-smoke
+  Needs: bench-deploy
+  Depends on: VS1, VS2, VS3.
