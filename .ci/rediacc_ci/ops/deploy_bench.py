@@ -462,7 +462,52 @@ def _feed_stdin(popen: subprocess.Popen, stdin: str | None) -> threading.Thread 
     return thread
 
 
+class StepFailedError(DeployError):
+    """One step's child ended non-zero; `returncode` is its exit status."""
+
+    def __init__(self, message: str, returncode: int) -> None:
+        super().__init__(message)
+        self.returncode = returncode
+
+
+# A child ended by SIGKILL (rc 137 through a shell, -9 direct) on a loaded host is systemd-oomd's pressure kill, not a step failure; one retry after this wait runs the step again.
+OOM_KILL_RETURNCODES = (137, -9)
+OOM_RETRY_WAIT_S = 30.0
+
+
 def _run(
+    argv: list[str],
+    cwd,
+    what: str,
+    env: dict[str, str] | None = None,
+    stdin: str | None = None,
+    capture: bool = False,
+) -> str:
+    """Run one step, once more after `OOM_RETRY_WAIT_S` when the child was killed (rc 137 or -9); any other non-zero exit is never retried."""
+    try:
+        return _run_once(argv, cwd, what, env, stdin, capture)
+    except StepFailedError as first:
+        if first.returncode not in OOM_KILL_RETURNCODES:
+            raise
+        print(
+            "%s was killed (exit %d), likely systemd-oomd memory pressure; retrying once after %gs"
+            % (what, first.returncode, OOM_RETRY_WAIT_S),
+            file=sys.stderr,
+        )
+        time.sleep(OOM_RETRY_WAIT_S)
+        try:
+            return _run_once(argv, cwd, what, env, stdin, capture)
+        except StepFailedError as second:
+            if second.returncode not in OOM_KILL_RETURNCODES:
+                raise
+            raise StepFailedError(
+                "%s failed twice with a kill (attempt 1 exit %d, attempt 2 exit %d): systemd-oomd memory pressure on a loaded host"
+                % (what, first.returncode, second.returncode),
+                second.returncode,
+            ) from second
+
+
+def _run_once(
     argv: list[str],
     cwd,
     what: str,
@@ -490,7 +535,9 @@ def _run(
             if feeder is not None:
                 feeder.join()
         if popen.returncode != 0:
-            raise DeployError("%s failed (exit %d)" % (what, popen.returncode))
+            raise StepFailedError(
+                "%s failed (exit %d)" % (what, popen.returncode), popen.returncode
+            )
         return "".join(lines)
     proc = subprocess.run(
         argv,
@@ -501,7 +548,7 @@ def _run(
         check=False,
     )
     if proc.returncode != 0:
-        raise DeployError("%s failed (exit %d)" % (what, proc.returncode))
+        raise StepFailedError("%s failed (exit %d)" % (what, proc.returncode), proc.returncode)
     return (proc.stdout or "") if capture else ""
 
 

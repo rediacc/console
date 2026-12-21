@@ -1337,3 +1337,45 @@ def test_the_payload_carries_the_free_budget_key(monkeypatch):
     _bench_env(monkeypatch, FREE_BUDGET_KEY="")
     with pytest.raises(deploy_bench.DeployError, match="FREE_BUDGET_KEY"):
         deploy_bench.secrets_payload()
+
+
+def _scripted_once(monkeypatch, codes):
+    calls: list[int] = []
+    waits: list[float] = []
+
+    def fake_once(*_a, **_k):
+        code = codes[len(calls)]
+        calls.append(code)
+        if code != 0:
+            raise deploy_bench.StepFailedError("step failed (exit %d)" % code, code)
+        return "ok"
+
+    monkeypatch.setattr(deploy_bench, "_run_once", fake_once)
+    monkeypatch.setattr(deploy_bench.time, "sleep", waits.append)
+    return calls, waits
+
+
+def test_step_killed_once_by_oomd_is_retried_after_the_wait(monkeypatch, tmp_path):
+    calls, waits = _scripted_once(monkeypatch, [137, 0])
+    assert deploy_bench._run(["x"], tmp_path, "build") == "ok"
+    assert calls == [137, 0]
+    assert waits == [deploy_bench.OOM_RETRY_WAIT_S]
+
+
+def test_step_killed_twice_fails_naming_both_attempts_and_oomd(monkeypatch, tmp_path):
+    calls, waits = _scripted_once(monkeypatch, [137, -9])
+    with pytest.raises(
+        deploy_bench.DeployError, match="attempt 1 exit 137, attempt 2 exit -9"
+    ) as err:
+        deploy_bench._run(["x"], tmp_path, "build")
+    assert "oomd" in str(err.value)
+    assert len(calls) == 2
+    assert len(waits) == 1
+
+
+def test_step_with_another_failure_is_never_retried_and_does_not_wait(monkeypatch, tmp_path):
+    calls, waits = _scripted_once(monkeypatch, [1, 0])
+    with pytest.raises(deploy_bench.DeployError, match="exit 1"):
+        deploy_bench._run(["x"], tmp_path, "build")
+    assert calls == [1]
+    assert waits == []
