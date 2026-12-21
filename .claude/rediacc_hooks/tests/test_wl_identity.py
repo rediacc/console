@@ -35,7 +35,6 @@ ACCEPTED_RC = {
     "--hint-resolve": 2,
     "--armed-start": 1,
     "--survey-judge": 2,
-    "--locale-ruling": 2,
 }
 
 
@@ -604,12 +603,6 @@ def drive_l1(fix) -> L1Drive:
         ),
         # Listing mode (no --write): the fixture's TMPDIR holds no scratchpad, so the accepted run says so and deletes nothing, after the same _identity_or_die its --write mode runs.
         ("--prune-scratch", "--prune-scratch @WHO@", "nothing to prune"),
-        # The locale-ruling writer (review d0f97b0d.1). It WRITES scripts/data/locale-only-rulings.json, so a foreign `<me>` must be refused first; no locale holds the key `l1.key`, so the accepted run ends in a refusal of the verb's own (ACCEPTED_RC, needle `locale-ruling:`, which the prefix refusals never print), after the same _identity_or_die a real add runs, and writes nothing.
-        (
-            "--locale-ruling",
-            "--locale-ruling @WHO@ add tr l1.key 0123456789abcdef fedcba9876543210 ASKED:2026-12-17T10:00Z",
-            "locale-ruling:",
-        ),
         # The stop-hook retro brief (agent/plans/PLAN-stop-hook-retro-20260924.md R20260924.13). It WRITES: the first accepted run orders the band and adds the tracking item, so a foreign `<me>` must be refused before either.
         ("--retro-brief", "--retro-brief @WHO@ early", "STOP-HOOK RETRO for session"),
         # The operator-ruling verb (agent/plans/PLAN-stop-hook-rulings-campaign.md section 2), driven in its listing mode: a bare `<me>` prints the live rulings after the same _identity_or_die its record and revoke modes run.
