@@ -58,6 +58,19 @@
   visibility: hidden;
 }
 
+/* THE HOLD OVER THE FILM'S FIRST FRAME (scripts/video-theater.ts, showFirstFrame): the stand-in is gone and the
+   paused <video> is all that shows under the ring. Everything the skin draws over it (its poster, the centre play
+   and seek buttons, the control bar, the language toolbar) is hidden until the film is playing, so the frame under
+   the ring is the frame that starts moving. The stage takes no clicks: a click on the frame is the hold's skip,
+   not a play/pause toggle on the video that would fight it. */
+.video-theater-frame[data-first-frame] .video-theater-stage {
+  pointer-events: none;
+}
+
+.video-theater-frame[data-first-frame] .tvp-skin > :not(video) {
+  visibility: hidden;
+}
+
 .video-theater .tvp-shell,
 .video-theater .tvp-shell .tvp-root {
   /* The player's default is a docs-article margin. Nothing is above or below it here. */

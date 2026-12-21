@@ -12,6 +12,7 @@ const {
   createStartGate,
   delayedPlayLosesSound,
   parseLead,
+  parseUnlock,
   skipsHold,
   DEFAULT_LEAD_MS,
   MAX_LEAD_MS,
@@ -124,6 +125,48 @@ describe('createStartGate: the hold before the first play', () => {
     expect(start).toHaveBeenCalledTimes(1);
   });
 
+  it('a first frame ready before the hold ends swaps the stand-in for the paused video, once, and still starts at the lead', () => {
+    const start = vi.fn();
+    const showFrame = vi.fn();
+    const gate = createStartGate(1500, start, showFrame);
+    gate.ready(fakeVideo());
+    vi.advanceTimersByTime(400);
+    gate.frameReady();
+    expect(showFrame).toHaveBeenCalledTimes(1);
+    expect(start).not.toHaveBeenCalled();
+    // A later loadeddata/canplay/seeked does not swap twice.
+    gate.frameReady();
+    expect(showFrame).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(1100);
+    expect(start).toHaveBeenCalledTimes(1);
+  });
+
+  it('a first frame ready only after the hold ends keeps the stand-in path: no swap, start at ready', () => {
+    const start = vi.fn();
+    const showFrame = vi.fn();
+    const gate = createStartGate(1500, start, showFrame);
+    vi.advanceTimersByTime(2000);
+    gate.ready(fakeVideo());
+    gate.frameReady();
+    expect(showFrame).not.toHaveBeenCalled();
+    expect(start).toHaveBeenCalledTimes(1);
+  });
+
+  it('no swap after a skip, a close, or with no hold at all', () => {
+    for (const end of ['skip', 'close'] as const) {
+      const showFrame = vi.fn();
+      const gate = createStartGate(1500, vi.fn(), showFrame);
+      gate[end]();
+      gate.frameReady();
+      expect(showFrame).not.toHaveBeenCalled();
+    }
+    const showFrame = vi.fn();
+    const gate = createStartGate(0, vi.fn(), showFrame);
+    gate.ready(fakeVideo());
+    gate.frameReady();
+    expect(showFrame).not.toHaveBeenCalled();
+  });
+
   it('reduced motion changes nothing in the timing: the hold is the same, only the ring animation goes (CSS)', () => {
     const css = readFileSync(new URL('../../styles/video-theater.css', import.meta.url), 'utf8');
     const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
@@ -173,6 +216,19 @@ describe('parseLead: the ?lead= review aid', () => {
   it('defaults to 1500 ms and caps at 3000 ms', () => {
     expect(DEFAULT_LEAD_MS).toBe(1500);
     expect(MAX_LEAD_MS).toBe(3000);
+  });
+});
+
+describe('parseUnlock: the ?unlock= review aid for the Safari unlock', () => {
+  it.each([
+    ['', true],
+    ['?unlock=', true],
+    ['?unlock=1', true],
+    ['?lead=2500', true],
+    ['?unlock=0', false],
+    ['?lead=1500&unlock=0', false],
+  ])('%s -> %s', (search, expected) => {
+    expect(parseUnlock(search)).toBe(expected);
   });
 });
 

@@ -48,11 +48,30 @@
  * is the same and only the ring's animation goes (video-theater.css).
  *   Sound: Chromium and Firefox let a delayed play() keep its sound once the page has had a click (sticky
  * activation), which is why the hold costs nothing there. WebKit forwards a click's permission through a timer
- * for about a second only, so a 1500 ms hold would cost Safari its sound: there the hold is skipped and the film
- * starts when the player is ready, as before (delayedPlayLosesSound). The theater never starts muted; a refused
+ * for about a second only, so a 1500 ms hold would cost Safari its sound: there the hold depends on the unlock
+ * below, and without it the film starts when the player is ready, as before (delayedPlayLosesSound). The theater never starts muted; a refused
  * play() leaves the built, paused player, as it always did.
  *   REVIEW AID: `?lead=<ms>` on the page URL (clamped to 0..3000) overrides LEAD, so the operator can compare
  * `?lead=0` (no hold, no ring: the behaviour before this), `?lead=1500` and `?lead=2500` (parseLead).
+ *
+ * THE FILM'S OWN FIRST FRAME UNDER THE RING (operator decision 2026-12-21). The poster stand-in covers the hold
+ * only until the player is ready: as soon as its <video> is paused at 0:00 with that frame decoded (loadeddata,
+ * canplay or seeked, while the hold is still on), the stand-in goes and the ring sits over the paused video, so
+ * the hold shows the film's real opening and nothing changes when play starts (the gate's frameReady). The
+ * player's own chrome (its poster, centre play button, control bar, language toolbar) stays hidden over that
+ * frame until the video is playing, and the stage takes no clicks: a click anywhere on the frame is the hold's
+ * skip. A player that is ready only after the hold has ended keeps the stand-in until it plays, as before.
+ *
+ * THE SAFARI UNLOCK (operator, 2026-12-21: the hold for WebKit too). WebKit lets an element play with sound
+ * after a timer once play() has been called on THAT element inside a gesture, and it forwards a click through
+ * timers and promises for about a second. The player's <video> does not exist inside the click (its chunk is
+ * still in flight), so the unlock runs the moment it appears: play() at volume 0, paused again in the same task
+ * (so no sample reaches the speaker), the volume restored while paused (WebKit pauses a gesture-less video that
+ * is unmuted while playing; restoring a volume on a paused one changes nothing). The promise is the switch: an
+ * AbortError (our own pause) or a resolve means WebKit allowed it, and the hold runs as everywhere else; a
+ * NotAllowedError (the click's permission had lapsed) ends the hold at once, which is the WebKit behaviour
+ * before this (play at ready). Never muted: `muted` would be allowed without a gesture and so prove nothing.
+ * `?unlock=0` turns the unlock off, and with it WebKit's hold (parseUnlock), for the operator's device test.
  */
 
 import { FOCUSABLE, lockScroll } from '../utils/overlay-lock';
@@ -70,6 +89,8 @@ let opener: HTMLElement | null = null;
 let suspended = false;
 /** When the current stage's video may start: see the LEAD note above. One per stage build. */
 let gate: StartGate | null = null;
+/** WebKit with the unlock on: the current stage's video is unlocked the moment it appears (the SAFARI UNLOCK note). */
+let unlock = false;
 
 /** The default lead before a video's first play, in milliseconds. */
 export const DEFAULT_LEAD_MS = 1500;
@@ -104,6 +125,11 @@ export function delayedPlayLosesSound(nav: {
   );
 }
 
+/** The Safari unlock from the page's query string: on unless `?unlock=0` (a review aid, like `?lead=`). */
+export function parseUnlock(search: string): boolean {
+  return new URLSearchParams(search).get('unlock')?.trim() !== '0';
+}
+
 /** Whether a key pressed in the open theater skips the hold: Space or Enter during it, unless on the close button. */
 export function skipsHold(key: string, holding: boolean, onCloseButton: boolean): boolean {
   return holding && !onCloseButton && (key === ' ' || key === 'Enter');
@@ -125,15 +151,24 @@ export interface StartGate {
   close(): void;
   /** The theater opened again on the same video: no hold, it starts (resumes) as soon as the player exists. */
   reopen(): void;
+  /** The video's first frame is decoded and paused at 0:00: during the hold, `showFrame` runs (once). */
+  frameReady(): void;
 }
 
 /**
  * The start rule as a small state machine, apart from the DOM so it can be tested with fake timers.
  * `start` runs each time the video should play: after the hold (or at ready, if later), on a skip, on a re-open.
+ * `showFrame` runs once if the video's first frame is ready while the hold is still on: the stand-in gives way to
+ * the paused video under the ring. A frame that is ready only after the hold leaves the stand-in to `start`.
  */
-export function createStartGate(lead: number, start: (video: StartableVideo) => void): StartGate {
+export function createStartGate(
+  lead: number,
+  start: (video: StartableVideo) => void,
+  showFrame: () => void = () => {}
+): StartGate {
   let open = true;
   let holding = lead > 0;
+  let frameShown = false;
   let video: StartableVideo | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -175,6 +210,11 @@ export function createStartGate(lead: number, start: (video: StartableVideo) => 
       endHold();
       tryStart();
     },
+    frameReady() {
+      if (!open || !holding || frameShown) return;
+      frameShown = true;
+      showFrame();
+    },
   };
 }
 
@@ -189,6 +229,7 @@ export function closeTheater(): void {
   // Closed during the hold: the film does not start behind the visitor's back, and the glyph goes.
   gate?.close();
   removeHold();
+  showPlayerChrome();
   // Pause rather than stop: the player and its position survive a close, so re-opening resumes instead of starting the demo over.
   currentVideo()?.pause();
   root.hidden = true;
@@ -361,8 +402,67 @@ function removeHold(): void {
 function startVideo(video: StartableVideo): void {
   root?.querySelector('.video-theater-poster')?.remove();
   removeHold();
+  // The player's chrome comes back once the film is actually moving, not before: its own poster would otherwise
+  // paint over the first frame for the moment between play() and the first played frame.
+  if (video instanceof HTMLVideoElement && stage && frameOf(stage).hasAttribute('data-first-frame'))
+    video.addEventListener('playing', showPlayerChrome, { once: true });
   // The rejection path is not an error and is deliberately silent: a browser that refuses play() (an autoplay policy, or a click whose permission has lapsed) leaves exactly the paused, fully-built player the visitor would have had anyway.
-  video.play().catch(() => {});
+  video.play().catch(showPlayerChrome);
+}
+
+/** The hold over the paused video: the stand-in goes and the player's own chrome stays hidden (video-theater.css). */
+function showFirstFrame(): void {
+  if (!stage) return;
+  const frame = frameOf(stage);
+  frame.setAttribute('data-first-frame', '');
+  frame.querySelector('.video-theater-poster')?.remove();
+}
+
+/** The player's chrome back: the film is playing, play() was refused, or the theater closed. */
+function showPlayerChrome(): void {
+  if (stage) frameOf(stage).removeAttribute('data-first-frame');
+}
+
+/**
+ * Tells the gate when the video's first frame is on screen and still: decoded (readyState HAVE_CURRENT_DATA or
+ * more), paused, at 0:00 and not seeking. Checked now and on each event that can make it true, until it is, or the
+ * hold has ended, or another mount claimed the stage.
+ */
+function watchFirstFrame(video: HTMLVideoElement, owner: StartGate): void {
+  const events = ['loadeddata', 'canplay', 'seeked'] as const;
+  const stop = () => {
+    for (const name of events) video.removeEventListener(name, check);
+  };
+  function check(): void {
+    if (owner !== gate || !owner.holding) return stop();
+    if (video.readyState < 2 || video.seeking || !video.paused || video.currentTime > 0) return;
+    stop();
+    owner.frameReady();
+  }
+  for (const name of events) video.addEventListener(name, check);
+  check();
+}
+
+/**
+ * The Safari unlock (the note at the top): play() at volume 0 and pause() in the same task, the volume restored
+ * while paused. True unless WebKit refused the play (NotAllowedError).
+ */
+function unlockVideo(video: HTMLVideoElement): Promise<boolean> {
+  const volume = video.volume;
+  let attempt: Promise<void>;
+  try {
+    video.volume = 0;
+    attempt = video.play();
+  } catch (error) {
+    attempt = Promise.reject(error);
+  }
+  video.pause();
+  if (video.currentTime > 0) video.currentTime = 0;
+  video.volume = volume;
+  return attempt.then(
+    () => true,
+    (error: unknown) => !(error instanceof DOMException && error.name === 'NotAllowedError')
+  );
 }
 
 /** The close glyph, built as DOM nodes so no HTML string reaches an innerHTML sink. */
@@ -413,6 +513,7 @@ function prepareStage(target: HTMLElement, mount: HTMLElement): void {
   target.replaceChildren();
   frameOf(target).querySelector('.video-theater-poster')?.remove();
   removeHold();
+  showPlayerChrome();
   // The player reads its whole configuration off the dataset, so the stage becomes the mount for `mountPlayers`. The scheduling flags are deliberately not copied: they belong to the inline element's own lifecycle, not to this one.
   Object.entries(mount.dataset).forEach(([key, value]) => {
     if (value !== undefined) target.dataset[key] = value;
@@ -431,10 +532,13 @@ function prepareStage(target: HTMLElement, mount: HTMLElement): void {
     clone.setAttribute('aria-hidden', 'true');
     frameOf(target).appendChild(clone);
   }
-  // The lead is measured from the click: this runs inside the click's own handler.
-  const lead = delayedPlayLosesSound(navigator) ? 0 : parseLead(location.search);
+  // The lead is measured from the click: this runs inside the click's own handler. WebKit holds too, unless the
+  // unlock is switched off (the SAFARI UNLOCK note).
+  const webkit = delayedPlayLosesSound(navigator);
+  unlock = webkit && parseUnlock(location.search);
+  const lead = webkit && !unlock ? 0 : parseLead(location.search);
   if (lead > 0) frameOf(target).appendChild(holdButton(mount.dataset.title ?? '', lead));
-  gate = createStartGate(lead, startVideo);
+  gate = createStartGate(lead, startVideo, showFirstFrame);
 }
 
 /** Builds the player on the stage and hands its <video> to the gate that was current when the build began. */
@@ -445,7 +549,14 @@ function loadPlayer(stage: HTMLElement): void {
     .then((video) => {
       if (!owner || owner !== gate) return;
       if (video) {
+        // WebKit: the unlock first, while the click may still count; refused, the hold ends and the film starts
+        // at ready, as it did before the unlock.
+        if (unlock && owner.holding)
+          void unlockVideo(video).then((allowed) => {
+            if (!allowed && owner === gate) owner.skip();
+          });
         owner.ready(video);
+        watchFirstFrame(video, owner);
         return;
       }
       // No <video> after all: nothing to hold for, and the stand-in would hide the player's own state.
