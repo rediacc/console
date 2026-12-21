@@ -14,7 +14,6 @@ import process from 'node:process';
 import { cacheDirFor } from '../typecheck-cache-dir';
 import {
   budgetCut,
-  readLaneDurations,
   changedFiles,
   classifyBound,
   docOnlyReason,
@@ -41,6 +40,7 @@ import {
   pytestRanFiles,
   pytestReach,
   QUEUE_DEFER_THRESHOLD,
+  readLaneDurations,
   readVitestRan,
   receiptToWrite,
   releaseLock,
