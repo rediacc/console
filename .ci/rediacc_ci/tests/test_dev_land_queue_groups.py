@@ -334,7 +334,13 @@ def test_only_a_red_after_the_picks_reads_as_a_red_batch(tmp_path):
     log.write_text(
         PICKED + "red: lease a-1: new red: check:x; its ticks are withheld\nbatch rc=1\n"
     )
-    assert lq.size_outcome(1, log) is False, "CONTROL: a red after the picks still halves"
+    assert lq.size_outcome(1, log) is None, "a red pinned on one lease keeps the limit"
+    log.write_text(
+        PICKED
+        + "red: lease a-1: new red: check:x; its ticks are withheld\n"
+        + "red: lease b-1: new red: check:x; its ticks are withheld\nbatch rc=1\n"
+    )
+    assert lq.size_outcome(1, log) is False, "CONTROL: a red that stayed with the batch halves"
     log.write_text(PICKED + "batch rc=0\n")
     assert lq.size_outcome(0, log) is True
     assert lq.size_outcome(0, tmp_path / "missing.log") is None
@@ -364,10 +370,21 @@ def test_the_drainer_keeps_the_limit_after_a_batch_that_only_deferred(queue_dir,
     assert not (queue_dir / land_groups.SIZE_FILE).exists(), "nothing was recorded"
 
 
-def test_control_the_drainer_halves_the_limit_after_a_red_batch(queue_dir, monkeypatch):
+def test_the_drainer_keeps_the_limit_after_a_red_pinned_on_one_lease(queue_dir, monkeypatch):
     _inputs(monkeypatch, {"a1": ACCOUNT})
     _enqueue(queue_dir, ["a1"])
     runs = _LogRuns({"a1": 1}, {"a1": PICKED + "red: lease a1: new red: check:x; kept\n"})
+    lq.drain(queue_dir, runs.batch, runs.then)
+    assert land_groups.batch_limit(queue_dir) == land_groups.MIXED_CAP
+
+
+def test_control_the_drainer_halves_the_limit_after_a_red_that_stayed_with_the_batch(
+    queue_dir, monkeypatch
+):
+    _inputs(monkeypatch, {"a1": ACCOUNT, "a2": ACCOUNT})
+    _enqueue(queue_dir, ["a1", "a2"])
+    log = PICKED + "red: lease a1: new red: check:x; kept\nred: lease a2: new red: check:x; kept\n"
+    runs = _LogRuns({"a1": 1, "a2": 1}, {"a1": log, "a2": log})
     lq.drain(queue_dir, runs.batch, runs.then)
     assert land_groups.batch_limit(queue_dir) == land_groups.MIXED_CAP // 2
 

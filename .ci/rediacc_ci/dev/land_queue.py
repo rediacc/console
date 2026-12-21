@@ -749,15 +749,18 @@ POST_PICK_RED_RE = re.compile(r"^red: lease \S+: ", re.MULTILINE)
 
 
 def size_outcome(rc, path):
-    """What one batch says about the mixed-batch size (PLAN-land-queue-speed-2.md QS5): False when a lease went red after the picks (a `red: lease` line), the one outcome that halves the limit; True when it picked and exited 0; None otherwise, which leaves the limit alone: a log with no pick (a batch held or refused before picking), or a batch that picked and exited non-zero with no post-pick red (a deferral, an UNJUDGED lease, a `stop:`; none of them is caused by the batch's size). An unreadable log is None."""
+    """What one batch says about the mixed-batch size (PLAN-land-queue-speed-2.md QS5): False when the post-pick red stayed with the batch, that is two or more `red: lease` lines (the blame could not single out one lease), the one outcome that halves the limit; True when it picked and exited 0; None otherwise, which leaves the limit alone: a log with no pick (a batch held or refused before picking), a batch whose red was pinned on exactly one lease (one `red: lease` line: that lease stays deferred, the rest landed, and the batch's size did not cause it), or a batch that picked and exited non-zero with no post-pick red (a deferral, an UNJUDGED lease, a `stop:`). An unreadable log is None."""
     try:
         text = pathlib.Path(path).read_text(encoding="utf-8", errors="replace")
     except OSError:
         return None
     if not re.search(r"^step pick ", text, re.MULTILINE):
         return None
-    if POST_PICK_RED_RE.search(text):
+    reds = len(POST_PICK_RED_RE.findall(text))
+    if reds >= 2:
         return False
+    if reds == 1:
+        return None
     return True if rc == 0 else None
 
 

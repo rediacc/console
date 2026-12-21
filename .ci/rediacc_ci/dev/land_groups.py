@@ -10,7 +10,7 @@ from rediacc_ci.dev import land_delta
 
 GROUP_CAP = 4
 
-# Mixed batches (agent/plans/PLAN-land-queue-speed-2.md QS5, operator ruling ASKED:2026-12-19T17:56Z "Raise to 8, mixed, now"): a batch joins pending leases of any area, up to a limit pinned at MIXED_CAP (under the 12-lease BATCH_LEASE_CAP of ASKED:2026-12-09T13:53Z). Only a batch that went red after its picks (a `red: lease` line, `land_queue.size_outcome`) halves it, down to MIXED_FLOOR, and the next clean batch puts it back at MIXED_CAP. The first form grew by 2 after a clean batch and halved on any non-zero exit after a pick, a mere deferral included, so it sat at 2 for days (2026-12-21: about 2.6 leases an hour). The 2026-12-11 same-area grouping (GROUP_CAP) was set because blaming one lease of a red batch took about an hour; blame by halving now takes about a minute.
+# Mixed batches (agent/plans/PLAN-land-queue-speed-2.md QS5, operator ruling ASKED:2026-12-19T17:56Z "Raise to 8, mixed, now"): a batch joins pending leases of any area, up to a limit pinned at MIXED_CAP (under the 12-lease BATCH_LEASE_CAP of ASKED:2026-12-09T13:53Z). Only a batch whose red after the picks was not pinned on one lease (two or more `red: lease` lines, `land_queue.size_outcome`) halves it; one pinned red keeps the limit (2026-12-21: single-lease reds took 8 to 4 to 2 in two batches), down to MIXED_FLOOR, and the next clean batch puts it back at MIXED_CAP. The first form grew by 2 after a clean batch and halved on any non-zero exit after a pick, a mere deferral included, so it sat at 2 for days (2026-12-21: about 2.6 leases an hour). The 2026-12-11 same-area grouping (GROUP_CAP) was set because blaming one lease of a red batch took about an hour; blame by halving now takes about a minute.
 MIXED_CAP = 8
 MIXED_FLOOR = 2
 SIZE_FILE = "rediacc-land-queue-batch-size.json"
@@ -31,7 +31,7 @@ def batch_limit(common) -> int:
 
 
 def next_limit(limit: int, clean: bool) -> int:
-    """The limit after one batch: MIXED_CAP after a clean batch, halved (never under MIXED_FLOOR) after one that went red after its picks."""
+    """The limit after one batch: MIXED_CAP after a clean batch, halved (never under MIXED_FLOOR) after one whose post-pick red stayed with the batch."""
     return MIXED_CAP if clean else max(MIXED_FLOOR, min(MIXED_CAP, limit // 2))
 
 
