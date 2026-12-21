@@ -364,6 +364,12 @@ export function referencePatterns(src: string): string[] {
   for (const m of src.matchAll(/\{\{t:([^}\s]+)\}\}/g)) pats.push(m[1]);
   // Key paths carried as DATA in a config table, and template key paths built inline.
   for (const m of src.matchAll(/['"]([a-zA-Z][\w]*(?:\.[a-zA-Z][\w]*){2,})['"]/g)) pats.push(m[1]);
+  // A two-segment or hyphenated path carried as an object property named `*Key`
+  // (`labelKey: 'navigation.seeAllSolutions'`, `lineKey: 'navigation.personas.ai-agent.tagline'`),
+  // a shape the three-segment rule above cannot see.
+  for (const m of src.matchAll(/\b\w*Key\s*:\s*['"]([a-zA-Z][\w-]*(?:\.[a-zA-Z][\w-]*)+)['"]/g)) {
+    pats.push(m[1]);
+  }
   for (const m of src.matchAll(/`([a-zA-Z][\w]*(?:\.[a-zA-Z_${}][\w${}]*){2,})`/g)) {
     pats.push(resolveTemplate(m[1], ns));
   }
@@ -466,6 +472,21 @@ export const P = () => <h1>{t(\`\${ns}.hero.title\`)}</h1>;`;
     !reach(DYNAMIC, 'pages.pricing.plans.pro.features.0')
   );
 
+  check(
+    'a two-segment labelKey property is reachable (control)',
+    reach("{ labelKey: 'navigation.seeAllSolutions' }", 'navigation.seeAllSolutions')
+  );
+  check(
+    'a hyphenated lineKey property is reachable (control)',
+    reach(
+      "{ lineKey: 'navigation.personas.ai-agent.tagline' }",
+      'navigation.personas.ai-agent.tagline'
+    )
+  );
+  check(
+    'a two-segment key beside a labelKey property stays unreachable (PLANT)',
+    !reach("{ labelKey: 'navigation.seeAllSolutions' }", 'navigation.orphanNav')
+  );
   check(
     'a key carried as config DATA is reachable (control)',
     reach("{ key: 'linux', labelKey: 'hero.install.tabs.linux' }", 'hero.install.tabs.linux')
