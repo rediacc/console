@@ -750,8 +750,27 @@ def queued_ids(common):
 POST_PICK_RED_RE = re.compile(r"^red: lease \S+: ", re.MULTILINE)
 
 
+# A gc row that keeps a lease because it holds unlanded commits (`worktree gc` rule 4), and the summary's list of the leases that failed after the check.
+GC_UNLANDED_KEEP_RE = re.compile(r"^\s+KEEP\s+(\S+)\s+rule 4: .*unlanded commit", re.MULTILINE)
+GC_FAILED_RE = re.compile(r"^step gc (\S+) rc=[1-9]", re.MULTILINE)
+FAILED_AFTER_CHECK_RE = re.compile(r"\d+ failed after the check(?: \(([^)]*)\))?")
+UNJUDGED_LINE_RE = re.compile(r"^unjudged: lease ", re.MULTILINE)
+
+
+def late_commit_keeps(text):
+    """The lease ids whose only failure after the check was `worktree gc` keeping the lease for unlanded commits (rule 4), sorted; empty when the batch failed anything else. The picks took the commits of the lease's snapshot, so commits gc still finds arrived after it (2026-12-21, batch 2856: lease d778be9d-1451 gained two commits while it landed). The batch's own summary names the leases that failed after the check; each must have a `step gc <id> rc=` failure and a rule 4 KEEP row, a `stop:` or `refused:` line or an unjudged lease voids the reading, and so does any other id in the summary."""
+    hit = FAILED_AFTER_CHECK_RE.search(text)
+    if not hit or not hit.group(1):
+        return []
+    failed = set(hit.group(1).split())
+    kept = set(GC_UNLANDED_KEEP_RE.findall(text)) & set(GC_FAILED_RE.findall(text))
+    if failed != kept or STOP_LINE_RE.search(text) or UNJUDGED_LINE_RE.search(text):
+        return []
+    return sorted(failed)
+
+
 def size_outcome(rc, path):
-    """What one batch says about the mixed-batch size (PLAN-land-queue-speed-2.md QS5): False when the post-pick red stayed with the batch, that is two or more `red: lease` lines (the blame could not single out one lease), the one outcome that halves the limit; True when it picked and exited 0; None otherwise, which leaves the limit alone: a log with no pick (a batch held or refused before picking), a batch whose red was pinned on exactly one lease (one `red: lease` line: that lease stays deferred, the rest landed, and the batch's size did not cause it), or a batch that picked and exited non-zero with no post-pick red (a deferral, an UNJUDGED lease, a `stop:`). An unreadable log is None."""
+    """What one batch says about the mixed-batch size (PLAN-land-queue-speed-2.md QS5): False when the post-pick red stayed with the batch, that is two or more `red: lease` lines (the blame could not single out one lease), the one outcome that halves the limit; True when it picked and exited 0, or exited non-zero only because `worktree gc` kept leases that gained commits after the pick snapshot (`late_commit_keeps`, worklist #407efcec: that batch's size did not cause it, and it pinned the limit at 2); None otherwise, which leaves the limit alone: a log with no pick (a batch held or refused before picking), a batch whose red was pinned on exactly one lease (one `red: lease` line: that lease stays deferred, the rest landed, and the batch's size did not cause it), or a batch that picked and exited non-zero with no post-pick red (a deferral, an UNJUDGED lease, a `stop:`, any other failure after the check). An unreadable log is None."""
     try:
         text = pathlib.Path(path).read_text(encoding="utf-8", errors="replace")
     except OSError:
@@ -763,7 +782,56 @@ def size_outcome(rc, path):
         return False
     if reds == 1:
         return None
-    return True if rc == 0 else None
+    if rc == 0 or (rc != 0 and late_commit_keeps(text)):
+        return True
+    return None
+
+
+def requeue_late_commit_leases(common, n, entry, path):
+    """After batch `n`: each lease `late_commit_keeps` reads from its log is queued again as a new entry of the batch's session, checkout and env names, unless an entry already holds it, and the reason goes to the batch log and the drainer log. Returns the new entry number or None."""
+    try:
+        text = pathlib.Path(path).read_text(encoding="utf-8", errors="replace")
+    except OSError as exc:
+        _drainer_log(
+            common, "late-commits: the batch log of entry %d cannot be read: %s" % (n, exc)
+        )
+        return None
+    late = late_commit_keeps(text)
+    if not late:
+        return None
+    made = None
+    with _flock(pathlib.Path(common) / QUEUE_LOCK):
+        held = queued_ids(common)
+        ids = [i for i in late if i not in held]
+        if ids:
+            made = max(fold(common), default=0) + 1
+            _append(
+                common,
+                {
+                    "event": "enqueue",
+                    "n": made,
+                    "ids": ids,
+                    "me": entry["me"],
+                    "then": None,
+                    "env": list(entry.get("env") or ()),
+                    "root": entry["root"],
+                    "enqueued_at": _now(),
+                    "retry": "late commits: gc kept the lease after entry %d, which landed its pick snapshot"
+                    % n,
+                },
+            )
+    line = (
+        "late-commits: lease(s) %s gained commits after the pick snapshot of entry %d, so gc kept them; %s"
+        % (
+            " ".join(late),
+            n,
+            "queued again as entry %d" % made if made else "an entry already holds them",
+        )
+    )
+    with open(path, "a", encoding="utf-8") as out:
+        out.write(line + "\n")
+    _drainer_log(common, line)
+    return made
 
 
 def _record_outcome(common, n, ids, rc, path):
@@ -3420,7 +3488,7 @@ def _retry_conflicts(common, n, entry, deferred, run_refresh):
     for ev in _events(common):
         if ev.get("event") == "enqueue":
             for lease_id in ev.get("ids") or ():
-                retried[lease_id] = bool(ev.get("retry"))
+                retried[lease_id] = str(ev.get("retry") or "").startswith("conflict:")
     path = _log_dir(common) / ("%d.retry.log" % n)
     clean, hand = [], {}
     for lease_id, paths_in_conflict in conflicts.items():
@@ -4739,6 +4807,7 @@ def drain(
             if canary:
                 _drainer_log(common, canary)
                 break
+            requeue_late_commit_leases(common, n, batch_entry, path)
             _retry_conflicts(common, n, batch_entry, deferred, run_refresh)
             if _recheck_held_areas(common, batch_entry, run_gates):
                 with _flock(common / QUEUE_LOCK):

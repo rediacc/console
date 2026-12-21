@@ -105,3 +105,92 @@ def test_the_queue_floor_passes_a_time_budget_well_inside_its_deadline(tmp_path,
     budget = int(argv[argv.index("--queue-budget") + 1])
     assert budget == lq.FLOOR_PYTEST_BUDGET
     assert 0 < budget <= lq.FLOOR_DEADLINE // 2
+
+
+# ---- worklist #407efcec: a gc KEEP for commits that arrived after the pick snapshot is no failure of the batch's size.
+
+GC_KEEP_LOG = (
+    "step pick abc rc=0 1s\n"
+    "step picks a1 rc=0 1s\n"
+    "step gc a1 start at 2026-12-21T14:41:53Z\n"
+    "  KEEP    a1            rule 4: . holds 2 unlanded commit(s): 8ae6aab41f2b ecb900b6ddeb\n"
+    "1 row(s): 0 deletable, 1 kept; ignored files do not keep a tree and are deleted with it; deleted 0\n"
+    "step gc a1 rc=1 3s\n"
+    "batch: 1 lease(s) landed, 0 ticked, 0 red, 0 unjudged, 1 failed after the check (a1); 1 base run(s)\n"
+    "batch rc=1\n"
+)
+
+
+def test_a_gc_keep_for_late_commits_reads_as_a_clean_batch(tmp_path):
+    log = tmp_path / "1.log"
+    log.write_text(GC_KEEP_LOG)
+    assert lq.size_outcome(1, log) is True
+    assert lq.late_commit_keeps(GC_KEEP_LOG) == ["a1"]
+
+
+def test_control_any_other_failure_after_the_check_still_counts(tmp_path):
+    log = tmp_path / "1.log"
+    other = GC_KEEP_LOG.replace("(a1)", "(a1 b2)")
+    log.write_text(other)
+    assert lq.size_outcome(1, log) is None, "b2 failed with no gc keep: not read as clean"
+    log.write_text(GC_KEEP_LOG.replace("rule 4: . holds 2 unlanded", "rule 3: . holds 2 dirty"))
+    assert lq.size_outcome(1, log) is None, "a keep for another rule is not a late-commit keep"
+    log.write_text(GC_KEEP_LOG + "stop: the generated outputs x are left uncommitted\n")
+    assert lq.size_outcome(1, log) is None, "a stop voids the reading"
+    log.write_text(
+        GC_KEEP_LOG
+        + "red: lease a1: new red: check:x; its ticks are withheld\n"
+        + "red: lease b2: new red: check:x; its ticks are withheld\n"
+    )
+    assert lq.size_outcome(1, log) is False, "two post-pick reds still halve the limit"
+
+
+def _late_batch(queue_dir, limits, second_log):
+    """A run_batch whose first call leaves the gc keep log and rc=1, and whose later calls write `second_log`; each call notes the stored limit as it starts."""
+    calls: list = []
+
+    def batch(entry, path):
+        limits.append(land_groups.batch_limit(queue_dir))
+        calls.append(list(entry["ids"]))
+        late = len(calls) == 1
+        with open(path, "a", encoding="utf-8") as out:
+            out.write(GC_KEEP_LOG if late else second_log)
+        return 1 if late else 0
+
+    return batch, calls
+
+
+def test_a_late_commit_keep_restores_the_limit_and_queues_the_lease_again(queue_dir, monkeypatch):
+    (queue_dir / land_groups.SIZE_FILE).write_text(groups.LIMIT_TWO)
+    groups._inputs(monkeypatch, {"a1": groups.ACCOUNT})
+    groups._floor_red(monkeypatch, set(), [])
+    groups._enqueue(queue_dir, ["a1"])
+    limits: list = []
+    batch, calls = _late_batch(queue_dir, limits, "step pick abc rc=0 1s\nstep picks a1 rc=0 1s\n")
+    lq.drain(queue_dir, batch, lambda *_a: 0)
+    assert calls == [["a1"], ["a1"]], "the drainer queued the lease again itself"
+    assert limits == [2, land_groups.MIXED_CAP], "the first batch counted as clean"
+    entries = lq.fold(queue_dir)
+    assert any("late commits" in str(e.get("retry") or "") for e in entries.values())
+    log = lq.log_path(queue_dir, 1).read_text()
+    assert "late-commits: lease(s) a1 gained commits after the pick snapshot of entry 1" in log
+
+
+def test_control_a_real_failure_after_the_check_keeps_the_limit_and_queues_nothing(
+    queue_dir, monkeypatch
+):
+    (queue_dir / land_groups.SIZE_FILE).write_text(groups.LIMIT_TWO)
+    groups._inputs(monkeypatch, {"a1": groups.ACCOUNT})
+    groups._floor_red(monkeypatch, set(), [])
+    groups._enqueue(queue_dir, ["a1"])
+    calls: list = []
+
+    def batch(entry, path):
+        calls.append(list(entry["ids"]))
+        with open(path, "a", encoding="utf-8") as out:
+            out.write(GC_KEEP_LOG.replace("rule 4: . holds 2 unlanded", "rule 3: . holds 2 dirty"))
+        return 1
+
+    lq.drain(queue_dir, batch, lambda *_a: 0)
+    assert calls == [["a1"]], "nothing queued the lease again"
+    assert land_groups.batch_limit(queue_dir) == 2, "the limit stayed"
