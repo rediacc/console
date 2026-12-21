@@ -166,6 +166,8 @@ THEN_TARGETS = ("vm", "bench", "hostinger")
 FLOOR_DEADLINE = 1200
 # The subprocess bound, a minute over the deadline handed to verify-changed itself, so its own NOT FINISHED report (naming the step that ran out) arrives before the kill.
 FLOOR_TIMEOUT = FLOOR_DEADLINE + 60
+# The estimated pytest time (seconds, measured per-file durations of `.ci/config/lane-durations.json` over the floor's xdist workers) the queue floor may spend, passed as `--queue-budget`: half the deadline, so the floor's other steps and an estimate that runs low still finish inside it. Five floors ran to the deadline on 2026-12-21 (2814.log, 2842.log); the pytest files past the budget go to the batch gate in DEFERRAL_FILE.
+FLOOR_PYTEST_BUDGET = FLOOR_DEADLINE // 2
 # The rc verify-changed gives a run past its deadline (NOT FINISHED), and the reason prefix of a lease deferred on it.
 FLOOR_NOT_FINISHED_RC = 124
 FLOOR_UNJUDGED = "floor unjudged"
@@ -174,7 +176,7 @@ FLOOR_UNJUDGED = "floor unjudged"
 FLOOR_WORKERS = max(1, core_lease.granted_cores() // 4)
 # The xdist workers of one queued floor: the grant shared by the floors that run at once, never under the four a writer's own run gets (operator ruling 2026-12-17, "Uncap in queue, defer huge ones").
 FLOOR_PYTEST_WORKERS = max(4, core_lease.granted_cores() // max(1, FLOOR_WORKERS))
-# The record `verify-changed.ts --queue-floor` writes in the lease's git dir (its `DEFERRAL_FILE`): the test files the floor left to the batch gate, past its 200-file threshold or under a FULL verdict of the CI selector.
+# The record `verify-changed.ts --queue-floor` writes in the lease's git dir (its `DEFERRAL_FILE`): the test files the floor left to the batch gate, past its 200-file threshold, past its estimated-time budget (`FLOOR_PYTEST_BUDGET`) or under a FULL verdict of the CI selector.
 DEFERRAL_FILE = "floor-deferred.json"
 # The deferrals of queued leases that no green batch gate (`npm run ci:quick`, which runs FULL) has covered yet, one row per lease, in the queue's log dir.
 DEFERRALS_PENDING = "floor-deferred.pending.json"
@@ -1127,10 +1129,12 @@ def default_floor(tree, base=None):
             # The floor's own deadline, inside the subprocess bound: without it verify-changed applies its 600 s default and a 7 to 12 minute floor ends rc=124 (2026-12-15: leases 1536, 1702 and 1713 deferred on that alone).
             "--timeout",
             str(FLOOR_DEADLINE),
-            # The queue's floor lifts the writer's 60-file pytest cap: past 200 files (or under a FULL verdict) it runs the nearest 200 and defers the rest to the batch gate in DEFERRAL_FILE, with the grant's share of xdist workers.
+            # The queue's floor lifts the writer's 60-file pytest cap: past 200 files, past the time budget (or under a FULL verdict) it runs the nearest tiers that fit and defers the rest to the batch gate in DEFERRAL_FILE, with the grant's share of xdist workers.
             "--queue-floor",
             "--pytest-workers",
             str(FLOOR_PYTEST_WORKERS),
+            "--queue-budget",
+            str(FLOOR_PYTEST_BUDGET),
             *(["--base", base] if base else []),
         ],
         cwd=str(tree),

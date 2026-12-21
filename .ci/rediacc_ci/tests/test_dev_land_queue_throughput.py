@@ -88,3 +88,20 @@ def test_control_a_known_green_lease_is_refilled(queue_dir, monkeypatch):
     runs = base.FakeRuns()
     lq.drain(queue_dir, runs.batch, runs.then)
     assert runs.calls == [["c1", "a2"]]
+
+
+def test_the_queue_floor_passes_a_time_budget_well_inside_its_deadline(tmp_path, monkeypatch):
+    """`--queue-budget` carries the estimated-pytest-time bound to verify-changed, which cuts the set it defers; the budget sits well inside FLOOR_DEADLINE."""
+    seen = {}
+
+    def fake_run(argv, **_kw):
+        seen["argv"] = argv
+        return lq.subprocess.CompletedProcess(argv, 0, "ok", "")
+
+    monkeypatch.setattr(lq.subprocess, "run", fake_run)
+    lq.default_floor(tmp_path)
+    argv = seen["argv"]
+    assert "--queue-floor" in argv
+    budget = int(argv[argv.index("--queue-budget") + 1])
+    assert budget == lq.FLOOR_PYTEST_BUDGET
+    assert 0 < budget <= lq.FLOOR_DEADLINE // 2
