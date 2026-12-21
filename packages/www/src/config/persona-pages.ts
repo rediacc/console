@@ -130,7 +130,8 @@ export const PERSONA_PAGES: Record<string, PersonaPageConfig> = {
       en: 'If we are hit tonight, how soon do we sell again?',
     },
     secondary: {
-      href: '/pricing',
+      // A persona page speaks to a buyer in a company: its pricing link presets a team's size on the "Size it" bar (#teams, PLAN-pricing-audience-tabs.md PT4).
+      href: '/pricing#teams',
       labelKey: 'pages.personaPages.forCeos.bottomCta.secondary',
       labelEn: 'See pricing',
     },

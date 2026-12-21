@@ -226,9 +226,9 @@ describe('the proof block and the closing band (one shape on every sector page)'
     expect(subtree('pages.industries.proof')?.title).toBeTypeOf('string');
   });
 
-  it('ends every band with the same small links: on-premises pricing, then the partner directory', () => {
+  it('ends every band with the same small links: on-premises pricing (a team size preset), then the partner directory', () => {
     const links = sectorBandLinks('fr', (key) => key);
-    expect(links.map((l) => l.href)).toEqual(['/fr/pricing', '/fr/partners/find']);
+    expect(links.map((l) => l.href)).toEqual(['/fr/pricing#teams', '/fr/partners/find']);
     for (const link of links) expect(routeExists(link.href.replace(/^\/fr/, ''))).toBe(true);
   });
 });

@@ -67,14 +67,16 @@ export interface BandLink {
 /**
  * The closing band's small links under the two buttons, the same on every sector page and the overview (round 2
  * review fix 10: the bands drifted): on-premises pricing, then the partner directory. `t` is the page's
- * translator; the labels are the overview's (pages.industries.bottomCta).
+ * translator; the labels are the overview's (pages.industries.bottomCta). The pricing link lands on the pricing page's
+ * "Size it" bar with a team's size preset, Business lit (#teams, PLAN-pricing-audience-tabs.md PT4): a sector page
+ * speaks to an organization.
  */
 export function sectorBandLinks(
   lang: string,
   t: (key: string) => string
 ): [pricing: BandLink, partner: BandLink] {
   return [
-    { href: `/${lang}/pricing`, label: t('pages.industries.bottomCta.pricing.label') },
+    { href: `/${lang}/pricing#teams`, label: t('pages.industries.bottomCta.pricing.label') },
     { href: `/${lang}/partners/find`, label: t('pages.industries.bottomCta.secondary') },
   ];
 }
