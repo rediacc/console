@@ -30,7 +30,7 @@ import tempfile
 import time
 from typing import Any, NamedTuple
 
-from rediacc_ci import log, paths
+from rediacc_ci import core_lease, log, paths
 from rediacc_ci.core import host_slots
 from rediacc_ci.dev import (
     git_bounded,
@@ -3526,7 +3526,8 @@ def cmd_gc(args):
     return code
 
 
-LEASE_ROW_WORKERS = 8
+# Sized from the granted cores like every other parallel tool here (core_lease.granted_cores, .ci/policy/fixed-widths.json): each lease row is local git work, not a remote request limit.
+LEASE_ROW_WORKERS = max(2, core_lease.granted_cores())
 
 
 def lease_rows(root):
