@@ -42,8 +42,9 @@ One order carries over: multi-org ML5 reaches the three stable targets before du
   (corrected 2026-11-11, R2) GitHub-only: CD -- the edge deploy is triggered by the merge through the release pipeline; the stable EU step stays local per the deploy skill.
 - [x] Q12: The next 02:00 timer run completes on its own and uploads only changed cells. Accept: backup status shows the timer run; usage grows by a small delta.
     (ticked) 2026-12-20T10:22:26Z by d778be9d: run 2026-12-20T09:50Z through eu-bench: the 02:00Z timer ran unattended (backup usage -o json rc=0: 11 lineages updated 02:01:37Z-02:37:07Z); backup manifests ops@hostinger --limit 3 -o json rc=0: snapshot 20261220T020132Z addedBytes 8388608 (2 chunks) of totalBytes 1073741824 at cellSizeBytes 4194304, parent 20261219T020125Z also 2 chunks; backup status -m hostinger -o json rc=0 nightly-hot scheduled, result stored, verify ok
-- [ ] Q13: After a few runs, `./rdc.sh backup retention preview mail --config eu-remote`. Accept: nothing beyond the policy is listed, and the floor is kept.
+- [x] Q13: After a few runs, `./rdc.sh backup retention preview mail --config eu-remote`. Accept: nothing beyond the policy is listed, and the floor is kept.
   (note) Runs through `eu-bench`, not `eu-remote`: PLAN-tested-on-bench ruling 1 as extended on 2026-11-04. The text above keeps the old name because a box's first 120 characters are its identity.
+    (ticked) 2026-12-21T20:29:17Z by d778be9d: live on hostinger 2026-12-21: ./rdc.sh --config eu-bench backup retention preview mail@hostinger rc=0 (eu-bench replaced eu-remote): 8 declared streams, 77 kept, 23 deleted, no snapshot in both lists, the floor kept in every stream; raw /tmp/writers-now/h2/q13.out
 
 ## Moved from PLAN-cloudflare-proxy.md
 

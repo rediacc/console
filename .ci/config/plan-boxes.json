@@ -388,11 +388,9 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 55,
-      "open_sigs": [
-        "b472cb77"
-      ],
+      "open": 0,
+      "done": 56,
+      "open_sigs": [],
       "done_sigs": [
         "03d3059d",
         "0513471f",
@@ -434,6 +432,7 @@
         "a3eafdfc",
         "ac138ac4",
         "b03052b8",
+        "b472cb77",
         "b7391850",
         "c4316133",
         "d03ded4f",
@@ -770,12 +769,11 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 3,
-      "open_sigs": [
-        "0c5a074e"
-      ],
+      "open": 0,
+      "done": 4,
+      "open_sigs": [],
       "done_sigs": [
+        "0c5a074e",
         "5cb188b7",
         "6839190b",
         "b799ddf2"
@@ -863,17 +861,17 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 5,
+      "open": 2,
+      "done": 6,
       "open_sigs": [
         "2c527385",
-        "6f38eb52",
-        "b7f42c74"
+        "6f38eb52"
       ],
       "done_sigs": [
         "02ec9199",
         "5b9f392c",
         "68c3e4cb",
+        "b7f42c74",
         "e9be8b6d",
         "f118e1ab"
       ]
@@ -1986,18 +1984,18 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 6,
-      "done": 1,
+      "open": 4,
+      "done": 3,
       "open_sigs": [
-        "102c781f",
         "11388dba",
         "5fa4dd31",
-        "b66d0019",
         "c5286a39",
         "eaf9f485"
       ],
       "done_sigs": [
-        "9f7ca745"
+        "102c781f",
+        "9f7ca745",
+        "b66d0019"
       ]
     },
     "agent/plans/PLAN-d1-scaling.md": {
@@ -2505,8 +2503,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 22,
-      "done": 8,
+      "open": 21,
+      "done": 9,
       "open_sigs": [
         "03025314",
         "05a9a216",
@@ -2517,7 +2515,6 @@
         "54ed65e4",
         "5c6a8dc7",
         "60a18836",
-        "61fe2fa7",
         "7bdbed10",
         "7eda06b1",
         "87837610",
@@ -2536,6 +2533,7 @@
         "357547f9",
         "4e997389",
         "6175025c",
+        "61fe2fa7",
         "9cb0a359",
         "ae8fbab4",
         "d232a097",

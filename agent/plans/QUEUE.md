@@ -398,9 +398,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 45 of 212.
-- Boxes done: 2793 of 3538 (78%).
-- Boxes open: 745.
+- Plans done: 47 of 212.
+- Boxes done: 2799 of 3538 (79%).
+- Boxes open: 739.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -416,7 +416,7 @@ Promoted, from the plan files:
 | 10 | PLAN-backup-local-image.md | 12/14 | 2 open |
 | 11 | PLAN-jobs-backup-real-machine-tests.md | 10/11 | 1 open |
 | 12 | PLAN-free-license.md | 12/13 | 1 open |
-| 13 | PLAN-backup-integrity.md | 55/56 | 1 open |
+| 13 | PLAN-backup-integrity.md | 56/56 | done |
 | 14 | PLAN-backup-critical-tier.md | 49/51 | 2 open |
 | 15 | PLAN-rediaccfile-unprivileged.md | 21/23 | 2 open |
 | 16 | PLAN-worktree-lease.md | 15/16 | 1 open |
@@ -491,9 +491,9 @@ Promoted, from the plan files:
 | 85 | PLAN-drain-throughput.md | 11/15 | 4 open |
 | 86 | PLAN-native-host-rdc-feedback.md | 8/9 | 1 open |
 | 87 | PLAN-host-temp-disposal.md | 16/19 | 3 open |
-| 88 | PLAN-cf-token-hardening.md | 5/8 | 3 open |
+| 88 | PLAN-cf-token-hardening.md | 6/8 | 2 open |
 | 89 | PLAN-nightly-green.md | 13/15 | 2 open |
-| 90 | PLAN-backup-schedule-origin-guard.md | 3/4 | 1 open |
+| 90 | PLAN-backup-schedule-origin-guard.md | 4/4 | done |
 | 91 | PLAN-release-credits-compliance.md | 8/10 | 2 open |
 | 92 | PLAN-reggate-debt-collection.md | 9/11 | 2 open |
 | 93 | PLAN-retire-nightlies-and-mentions.md | 10/16 | 6 open |
@@ -553,7 +553,7 @@ Promoted, from the plan files:
 | 147 | PLAN-cncf-conformance.md | 2/5 | 3 open |
 | 148 | PLAN-family-loop-migrate.md | 9/10 | 1 open |
 | 149 | PLAN-zot-manifest-list-commit.md | 5/9 | 4 open |
-| 150 | PLAN-first-release-checks.md | 8/30 | 22 open |
+| 150 | PLAN-first-release-checks.md | 9/30 | 21 open |
 | 151 | PLAN-funnel-metrics.md | 8/9 | 1 open |
 | 152 | PLAN-ai-ask-form.md | 9/9 | done |
 | 153 | PLAN-config-modes.md | 27/34 | 7 open |
@@ -608,7 +608,7 @@ Promoted, from the plan files:
 | 202 | PLAN-cli-approval-tap.md | 13/19 | 6 open |
 | 203 | PLAN-free-tier-org-binding.md | 1/9 | 8 open |
 | 204 | PLAN-account-deadline-jobs.md | 0/5 | 5 open |
-| 205 | PLAN-d1-recovery-readiness.md | 1/7 | 6 open |
+| 205 | PLAN-d1-recovery-readiness.md | 3/7 | 4 open |
 | 206 | PLAN-land-queue-speed.md | 9/9 | done |
 | 207 | PLAN-worklist-retirement.md | 6/6 | done |
 | 208 | PLAN-land-queue-speed-2.md | 8/9 | 1 open |

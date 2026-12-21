@@ -480,7 +480,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-app-chrome.md` | approved | 105 | 0 | 10 | 27439 |
 | `agent/plans/PLAN-ask-flow-preemptive-settled-check.md` | compacted | 38 | 0 | 0 | 2358 |
 | `agent/plans/PLAN-backup-critical-tier.md` | approved | 800 | 2 | 49 | 116386 |
-| `agent/plans/PLAN-backup-integrity.md` | approved | 516 | 1 | 55 | 84008 |
+| `agent/plans/PLAN-backup-integrity.md` | approved | 517 | 0 | 56 | 84447 |
 | `agent/plans/PLAN-backup-list-executor-fix.md` | compacted | 55 | 0 | 0 | 5498 |
 | `agent/plans/PLAN-backup-local-image.md` | approved | 460 | 2 | 12 | 59129 |
 | `agent/plans/PLAN-backup-multi-target.md` | approved | 115 | 2 | 19 | 32273 |
@@ -488,12 +488,12 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-backup-quota-delta-gc.md` | compacted | 58 | 0 | 0 | 5584 |
 | `agent/plans/PLAN-backup-restore-path.md` | executing | 206 | 0 | 10 | 36702 |
 | `agent/plans/PLAN-backup-restore-target-license.md` | compacted | 56 | 0 | 0 | 5560 |
-| `agent/plans/PLAN-backup-schedule-origin-guard.md` | proposed | 48 | 1 | 3 | 7622 |
+| `agent/plans/PLAN-backup-schedule-origin-guard.md` | proposed | 49 | 0 | 4 | 8055 |
 | `agent/plans/PLAN-backup-toc-exact-opt-in.md` | proposed | 102 | 3 | 7 | 18323 |
 | `agent/plans/PLAN-box-lease-binding.md` | approved | 131 | 3 | 8 | 31318 |
 | `agent/plans/PLAN-bump-k3s-upstream-1-36-4.md` | compacted | 35 | 0 | 0 | 2420 |
 | `agent/plans/PLAN-canary-on-clusters.md` | proposed | 73 | 4 | 6 | 16985 |
-| `agent/plans/PLAN-cf-token-hardening.md` | draft | 64 | 3 | 5 | 11519 |
+| `agent/plans/PLAN-cf-token-hardening.md` | draft | 65 | 2 | 6 | 11695 |
 | `agent/plans/PLAN-chat-surface.md` | approved | 146 | 6 | 9 | 37851 |
 | `agent/plans/PLAN-chat-sync-share.md` | approved | 59 | 0 | 7 | 17941 |
 | `agent/plans/PLAN-chunk-store-browse-DECISION.md` | compacted | 37 | 0 | 0 | 2572 |
@@ -539,7 +539,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-consolidation-pressure.md` | compacted | 60 | 0 | 10 | 5277 |
 | `agent/plans/PLAN-csi-staging-redesign.md` | proposed | 84 | 1 | 11 | 16763 |
 | `agent/plans/PLAN-d1-eu-jurisdiction.md` | approved | 98 | 15 | 7 | 22336 |
-| `agent/plans/PLAN-d1-recovery-readiness.md` | approved | 57 | 6 | 1 | 12061 |
+| `agent/plans/PLAN-d1-recovery-readiness.md` | approved | 59 | 4 | 3 | 12357 |
 | `agent/plans/PLAN-d1-scaling.md` | approved | 224 | 7 | 24 | 46782 |
 | `agent/plans/PLAN-datastore-migrate-correctness.md` | proposed | 93 | 0 | 13 | 20693 |
 | `agent/plans/PLAN-detached-jobs.md` | approved | 1083 | 7 | 34 | 197752 |
@@ -558,7 +558,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-experience-feedback.md` | approved | 87 | 4 | 12 | 18415 |
 | `agent/plans/PLAN-extension-shaped-matchers.md` | compacted | 37 | 0 | 0 | 3104 |
 | `agent/plans/PLAN-family-loop-migrate.md` | proposed | 84 | 1 | 9 | 17245 |
-| `agent/plans/PLAN-first-release-checks.md` | approved | 190 | 22 | 8 | 28404 |
+| `agent/plans/PLAN-first-release-checks.md` | approved | 191 | 21 | 9 | 28716 |
 | `agent/plans/PLAN-fix-ci-contention-aware-timeouts.md` | compacted | 38 | 0 | 0 | 3425 |
 | `agent/plans/PLAN-fix-german-translation-artifacts.md` | compacted | 50 | 0 | 0 | 3117 |
 | `agent/plans/PLAN-fix-in-session-rule.md` | compacted | 55 | 0 | 0 | 3577 |
