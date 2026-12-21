@@ -10,6 +10,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { DEFAULTS, NETWORK_DEFAULTS } from '@rediacc/shared/config';
 import { getConfigDir } from '@rediacc/shared/paths';
+import { MACHINE_AUTO_RELEASE_HOURS } from '@rediacc/shared/subscription';
 import { t } from '../../i18n/index.js';
 import { ERROR_CODES } from '../../types/errors.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
@@ -321,6 +322,7 @@ async function releaseActivationSlot(machineName: string, machineId: string): Pr
       t('commands.machine.deprovision.deactivateFailed', {
         name: machineName,
         reason: error instanceof Error ? error.message : String(error),
+        slotHoldHours: MACHINE_AUTO_RELEASE_HOURS,
       })
     );
   }

@@ -1357,7 +1357,7 @@
         "descriptionShort": "Destruir una máquina aprovisionada en la nube y eliminar de la configuración",
         "completed": "Máquina {{name}} destruida y eliminada de la configuración",
         "confirm": "Esto destruirá permanentemente la máquina \"{{name}}\" y todos sus datos. ¿Continuar?",
-        "deactivateFailed": "No se pudo liberar el espacio de activación de la cuenta para {{name}}: {{reason}}. El espacio se libera solo 5 horas después de la última actividad.",
+        "deactivateFailed": "No se pudo liberar el espacio de activación de la cuenta para {{name}}: {{reason}}. El espacio se libera solo {{slotHoldHours}} horas después de que se emitiera o renovara por última vez una licencia en la máquina.",
         "description": "Destruir una máquina aprovisionada en la nube y eliminar de la configuración",
         "destroyFailed": "Falló la destrucción de infraestructura para {{name}}: {{error}}. Continuando con la eliminación de configuración (--force).",
         "destroying": "Destruyendo {{name}}...",
@@ -3458,7 +3458,7 @@
         "tokenOnArgv": "El token de API no se puede pasar en la línea de comandos (quedaría en el historial del shell y en la lista de procesos). Use `--token -` y envíe el token por stdin, o `--token-env <var>`.",
         "expired": "La autorización ha expirado. Por favor, inténtelo de nuevo.",
         "machines": "Máquinas: {{active}}/{{max}}",
-        "machinesOverLimit": "  {{count}} puesto(s) de máquina superan el límite.",
+        "machinesOverLimit": "  {{count}} máquina(s) superan el límite de máquinas: los nuevos servidores, copias, traslados y restauraciones esperan hasta que se libere un puesto o se añadan licencias.",
         "noSession": "El servidor de cuentas no devolvió ninguna sesión para el inicio de sesión sin navegador.",
         "noSubscription": "La cuenta no tiene ninguna suscripción para la que emitir un token de CLI.",
         "orgChosen": "Varias organizaciones en esta cuenta: se usa \"{{org}}\", la primera con una suscripción activa.",
@@ -3522,10 +3522,11 @@
         "issuanceLimitReached": "Se alcanzó el límite mensual de emisión de licencias de repositorio para el mes calendario UTC actual.",
         "issuanceUsageHigh80": "Las emisiones mensuales de licencias de repositorio superan el 80 % del límite UTC actual.",
         "issuanceUsageHigh95": "Las emisiones mensuales de licencias de repositorio superan el 95 % del límite UTC actual.",
-        "overLimitSummary": "  {{count}} máquina(s) están reclamadas de forma provisional más allá del límite de puestos de máquina. Las renovaciones siguen funcionando; los repositorios NUEVOS no se pueden licenciar hasta que liberes un puesto o aumentes el límite.",
+        "overLimitSummary": "  {{count}} máquina(s) superan el límite de máquinas. Sus licencias se siguen renovando y las copias de seguridad continúan; los nuevos servidores, copias, traslados y restauraciones se rechazan hasta que se libere un puesto o se añadan licencias.",
         "parseFailed": "  No se pudo analizar el archivo de licencia",
         "remote": "\nSuscripción remota:",
         "remoteMachineActivations": "  Activaciones de máquina: {{active}}/{{max}}",
+        "remoteMonthlyMachines": "  Máquinas distintas este mes (UTC): {{used}}/{{max}}",
         "remotePlan": "  Plan: {{plan}}",
         "remoteRepoLicenseIssuances": "  Solicitudes de licencia flotante: {{used}}/{{limit}}",
         "remoteRepoLicenses": "  Licencias de repositorio: {{totalTrackedRepos}} rastreados, {{validCount}} válidos, {{refreshRecommendedCount}} con renovación recomendada, {{hardExpiredCount}} vencidos",
@@ -4163,7 +4164,7 @@
     "invalidKey": "Clave inválida. Claves válidas: {{keys}}",
     "invalidOutputFormat": "Formato de salida no válido \"{{value}}\". Permitidos: {{allowed}}",
     "license": {
-      "machineSlotLimit": "Esta colocación necesita {{needed}} puesto(s) de máquina más, y la suscripción tiene {{free}} libre(s) ({{active}} de {{max}} en uso). Un puesto se libera automáticamente 5 horas después de la última actividad de esa máquina, o de inmediato cuando se elimina la máquina. Aumenta el límite mejorando el plan, o contacta con ventas para un límite de máquinas Enterprise o de socio negociado.",
+      "machineSlotLimit": "Esta colocación necesita {{needed}} puesto(s) de máquina más, y la suscripción tiene {{free}} libre(s) ({{active}} de {{max}} en uso). Un puesto se libera automáticamente {{slotHoldHours}} horas después de que se emitiera o renovara por última vez una licencia en esa máquina, o de inmediato cuando se elimina la máquina. Añade licencias o mejora el plan, o contacta con ventas para un límite de máquinas Enterprise o de socio negociado.",
       "nothingProvisioned": "No se aprovisionó nada: el repositorio no se creó.",
       "backupStoreMismatch": "Rechazado: el repositorio \"{{repo}}\" en {{machine}} tiene una licencia emitida por {{installed}}, así que este comando de copia de seguridad usaría el almacén de copias de esa cuenta y no el de {{expected}}, el servidor de cuentas de la configuración \"{{config}}\". Ejecútalo con la configuración cuyo servidor de cuentas es {{installed}}.",
       "backupStoreUnreadable": "Rechazado: no se pudieron leer las licencias instaladas para el repositorio \"{{repo}}\" en {{machine}}, así que no se sabe qué almacén de copias de qué cuenta usaría este comando de copia de seguridad. Comprueba que sudo sin contraseña funciona en {{machine}} y vuelve a intentarlo.",
@@ -4287,7 +4288,8 @@
       "boundElsewhereTransferHint": "Solicite una transferencia en el portal de cuentas: en cuanto el propietario actual la apruebe, el repositorio pertenecerá a esta organización.",
       "lineageMismatchHint": "Un fork lo licencia la organización a la que pertenece el repositorio del que procede. Licencie el fork allí o cree un repositorio nuevo en esta organización.",
       "freeLimitsSuspendedHint": "Los límites gratuitos de esta organización están en pausa mientras Rediacc revisa la cuenta. Los sistemas en ejecución siguen funcionando. Contacte con soporte o elija un plan de pago en la página Suscripción del portal.",
-      "renewalOverMachineLimitHint": "El plan Gratis solo renueva licencias dentro de su límite de máquinas. Elimine una máquina que ya no use o elija un plan de pago en la página Suscripción del portal.",
+      "renewalOverMachineLimitHint": "En un plan ofrecido sin coste, las licencias solo se renuevan dentro del límite de máquinas, salvo durante los {{softLandingDays}} días posteriores al fin de un plan de pago. Elimine una máquina que ya no use, espere a que un puesto inactivo se libere {{slotHoldHours}} horas después de su última actividad de licencia o elija un plan de pago en la página Suscripción del portal.",
+      "monthlyMachineLimit": "Esta licencia ya ha cubierto {{used}} máquinas distintas este mes natural (UTC), el máximo que cubre ({{max}}). Se rechaza licenciar una máquina que aún no se ha contado este mes; las renovaciones, las copias de seguridad y el trabajo en máquinas ya contadas continúan. El recuento vuelve a empezar el día 1 (UTC), o añada licencias en la página Suscripción del portal: {{url}}",
       "licenseSupersededHint": "Se emitió una licencia más reciente de este repositorio para otra máquina, así que esta copia ya no se renueva. Si el repositorio debe ejecutarse aquí, vuelva a emitir su licencia en esta máquina desde la CLI."
     },
     "sync": {
@@ -4743,6 +4745,7 @@
     "licenseSignatureRefreshed": "Se actualizaron {{count}} licencia(s) de repositorio con firmas inválidas después de la actualización de renet",
     "licenseSignatureRefreshFailed": "{{count}} licencia(s) de repositorio tienen firmas inválidas después de la actualización de renet. Ejecute: rdc plan refresh -m <machine>",
     "licenseForeignOriginSkipped": "La licencia de {{repo}} en {{machine}} se ha dejado intacta: la emitió {{licenseOrigin}}, y el servidor de cuenta de esta configuración es {{configOrigin}}. Sobrescribirla desde aquí rompe su cadena de renovación. Para mover las licencias de la máquina a {{configOrigin}}, ejecuta: rdc plan refresh -m {{machine}} --adopt-origin",
+    "machinesOverLimitNotice": "Por encima del límite de máquinas de su plan: {{active}} de {{max}} máquinas activas. Los servidores en funcionamiento y sus copias de seguridad no se ven afectados. Los nuevos servidores, copias, traslados y restauraciones se rechazan hasta que se libere un puesto ({{slotHoldHours}} horas después de la última actividad de una máquina) o añada licencias: {{url}}.",
     "secretNameSkipped": "El secreto {{name}} no tiene un nombre válido de variable de entorno; la sesión se inicia sin él."
   },
   "stack": {

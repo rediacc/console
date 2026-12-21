@@ -13,6 +13,7 @@
  * say the placement cannot fit, it refuses BEFORE anything is provisioned.
  */
 
+import { MACHINE_AUTO_RELEASE_HOURS } from '@rediacc/shared/subscription';
 import { t } from '../../i18n/index.js';
 import { ValidationError } from '../../utils/errors.js';
 import { accountServerFetch } from './account-client.js';
@@ -27,7 +28,7 @@ interface LicenseSlotStatus {
 /**
  * The message the operator gets when a placement cannot fit, and the same one
  * the server's MAX_MACHINES_REACHED refusal is aligned to: what the limit is,
- * that slots free themselves on the 5-hour float, and that a bigger ceiling is
+ * that slots free themselves on the MACHINE_AUTO_RELEASE_HOURS float, and that a bigger ceiling is
  * a plan upgrade or a negotiated Enterprise/partner deal rather than a support
  * ticket.
  */
@@ -41,6 +42,7 @@ export function machineSlotLimitMessage(input: {
     active: input.active,
     max: input.max,
     free: Math.max(0, input.max - input.active),
+    slotHoldHours: MACHINE_AUTO_RELEASE_HOURS,
   });
 }
 

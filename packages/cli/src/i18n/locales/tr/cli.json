@@ -1357,7 +1357,7 @@
         "descriptionShort": "Bulutta hazırlanan bir makineyi yok eder ve yapılandırmadan kaldırır",
         "completed": "Makine {{name}} yok edildi ve yapılandırmadan kaldırıldı",
         "confirm": "Bu, \"{{name}}\" makinesini ve tüm verilerini kalıcı olarak yok edecek. Devam edilsin mi?",
-        "deactivateFailed": "{{name}} için hesaptaki etkinleştirme yuvası serbest bırakılamadı: {{reason}}. Yuva, son etkinlikten 5 saat sonra kendiliğinden boşalır.",
+        "deactivateFailed": "{{name}} için hesaptaki etkinleştirme yuvası serbest bırakılamadı: {{reason}}. Yuva, makinede en son lisans verildikten veya yenilendikten {{slotHoldHours}} saat sonra kendiliğinden boşalır.",
         "description": "Bulutta oluşturulan makineyi yok et ve yapılandırmadan kaldır",
         "destroyFailed": "{{name}} için altyapı yok etme başarısız: {{error}}. Yapılandırma kaldırma ile devam ediliyor (--force).",
         "destroying": "{{name}} yok ediliyor...",
@@ -3458,7 +3458,7 @@
         "tokenOnArgv": "API belirteci komut satırında verilemez (kabuk geçmişinde ve işlem listesinde görünürdü). `--token -` kullanıp belirteci stdin üzerinden gönderin ya da `--token-env <var>` kullanın.",
         "expired": "Yetkilendirme zaman aşımına uğradı. Lütfen tekrar deneyin.",
         "machines": "Makineler: {{active}}/{{max}}",
-        "machinesOverLimit": "  {{count}} makine slotu sınırın üzerinde.",
+        "machinesOverLimit": "  {{count}} makine, makine sınırının üzerinde: yeni sunucular, kopyalar, taşımalar ve geri yüklemeler bir slot boşalana veya lisans eklenene kadar bekler.",
         "noSession": "Hesap sunucusu tarayıcısız oturum açma için oturum döndürmedi.",
         "noSubscription": "Hesapta CLI belirteci oluşturulabilecek bir abonelik yok.",
         "orgChosen": "Bu hesapta birden fazla kuruluş var: etkin aboneliği olan ilk kuruluş \"{{org}}\" kullanılıyor.",
@@ -3522,10 +3522,11 @@
         "issuanceLimitReached": "Geçerli UTC takvim ayı için aylık depo lisansı verme sınırına ulaşıldı.",
         "issuanceUsageHigh80": "Aylık depo lisansı verimleri mevcut UTC sınırının %80'inin üzerinde.",
         "issuanceUsageHigh95": "Aylık depo lisansı verimleri mevcut UTC sınırının %95'inin üzerinde.",
-        "overLimitSummary": "  {{count}} makine, makine slotu sınırının ötesinde geçici olarak tutuluyor. Yenilemeler başarılı olmaya devam ediyor; bir slot boşaltana veya sınırı artırana kadar YENİ depolar lisanslanamaz.",
+        "overLimitSummary": "  {{count}} makine, makine sınırının üzerinde. Lisansları yenilenmeye ve yedeklemeler sürmeye devam ediyor; bir slot boşalana veya lisans eklenene kadar yeni sunucular, kopyalar, taşımalar ve geri yüklemeler reddedilir.",
         "parseFailed": "  Lisans dosyası ayrıştırılamadı",
         "remote": "\nUzak abonelik:",
         "remoteMachineActivations": "  Makine etkinleştirmeleri: {{active}}/{{max}}",
+        "remoteMonthlyMachines": "  Bu ay farklı makineler (UTC): {{used}}/{{max}}",
         "remotePlan": "  Plan: {{plan}}",
         "remoteRepoLicenseIssuances": "  Yüzen lisans istekleri: {{used}}/{{limit}}",
         "remoteRepoLicenses": "  Depo lisansları: {{totalTrackedRepos}} izleniyor, {{validCount}} geçerli, {{refreshRecommendedCount}} yenileme öneriliyor, {{hardExpiredCount}} tamamen süresi dolmuş",
@@ -4163,7 +4164,7 @@
     "invalidKey": "Geçersiz anahtar. Geçerli anahtarlar: {{keys}}",
     "invalidOutputFormat": "Geçersiz çıktı biçimi \"{{value}}\". İzin verilenler: {{allowed}}",
     "license": {
-      "machineSlotLimit": "Bu yerleştirme {{needed}} makine slotu daha gerektiriyor ve abonelikte {{free}} boş slot var ({{max}} slotun {{active}} tanesi kullanımda). Bir slot, o makinenin son etkinliğinden 5 saat sonra otomatik olarak veya makine kaldırıldığında hemen serbest kalır. Planı yükselterek sınırı artırın veya anlaşmalı bir Enterprise ya da iş ortağı makine sınırı için satış ekibiyle iletişime geçin.",
+      "machineSlotLimit": "Bu yerleştirme {{needed}} makine slotu daha gerektiriyor ve abonelikte {{free}} boş slot var ({{max}} slotun {{active}} tanesi kullanımda). Bir slot, o makinede en son lisans verildikten veya yenilendikten {{slotHoldHours}} saat sonra otomatik olarak veya makine kaldırıldığında hemen serbest kalır. Lisans ekleyin veya planı yükseltin ya da anlaşmalı bir Enterprise veya iş ortağı makine sınırı için satış ekibiyle iletişime geçin.",
       "nothingProvisioned": "Hiçbir şey provizyonlanmadı: depo oluşturulmadı.",
       "backupStoreMismatch": "Reddedildi: {{machine}} üzerindeki \"{{repo}}\" deposunun lisansı {{installed}} tarafından verilmiş. Bu yedekleme komutu bu yüzden o hesabın yedek deposunu kullanırdı; \"{{config}}\" yapılandırmasının hesap sunucusu olan {{expected}} deposunu değil. Komutu, hesap sunucusu {{installed}} olan yapılandırmayla çalıştırın.",
       "backupStoreUnreadable": "Reddedildi: {{machine}} üzerindeki \"{{repo}}\" deposu için kurulu lisanslar okunamadı, bu yüzden bu yedekleme komutunun hangi hesabın yedek deposunu kullanacağı bilinmiyor. {{machine}} üzerinde parolasız sudo'nun çalıştığını kontrol edin, ardından yeniden deneyin.",
@@ -4287,7 +4288,8 @@
       "boundElsewhereTransferHint": "Hesap portalında bir devir talep edin: mevcut sahibi onayladığında depo bu kuruluşa ait olur.",
       "lineageMismatchHint": "Bir çatal, çatallandığı deponun sahibi olan kuruluş tarafından lisanslanır. Çatalı orada lisanslayın ya da bu kuruluşta yeni bir depo oluşturun.",
       "freeLimitsSuspendedHint": "Rediacc hesabı incelerken bu kuruluşun ücretsiz limitleri duraklatıldı. Çalışan sistemler çalışmaya devam eder. Destekle iletişime geçin ya da portaldaki Abonelik sayfasından ücretli bir plan seçin.",
-      "renewalOverMachineLimitHint": "Ücretsiz plan, lisansları yalnızca makine limiti içinde yeniler. Artık kullanmadığınız bir makineyi kaldırın ya da portaldaki Abonelik sayfasından ücretli bir plan seçin.",
+      "renewalOverMachineLimitHint": "Ücretsiz sağlanan bir planda lisanslar, ücretli bir planın bitişini izleyen {{softLandingDays}} gün dışında yalnızca makine sınırı içinde yenilenir. Artık kullanmadığınız bir makineyi kaldırın, boştaki bir slotun son lisans etkinliğinden {{slotHoldHours}} saat sonra boşalmasını bekleyin ya da portaldaki Abonelik sayfasından ücretli bir plan seçin.",
+      "monthlyMachineLimit": "Bu lisans bu takvim ayında (UTC) zaten {{used}} farklı makineyi kapsadı; kapsayabileceği en fazla sayı bu ({{max}}). Bu ay henüz sayılmamış bir makineye lisans vermek reddedilir; yenilemeler, yedeklemeler ve zaten sayılmış makinelerdeki çalışmalar sürer. Sayım ayın 1'inde (UTC) yeniden başlar ya da portaldaki Abonelik sayfasından lisans ekleyin: {{url}}",
       "licenseSupersededHint": "Bu depo için başka bir makineye daha yeni bir lisans verildi, bu yüzden bu kopya artık yenilenmiyor. Depo burada çalışacaksa lisansını CLI üzerinden bu makine için yeniden alın."
     },
     "sync": {
@@ -4743,6 +4745,7 @@
     "licenseSignatureRefreshed": "renet güncellemesinden sonra geçersiz imzalı {{count}} depo lisansı yenilendi",
     "licenseSignatureRefreshFailed": "renet güncellemesinden sonra {{count}} depo lisansının imzası geçersiz. Çalıştırın: rdc plan refresh -m <machine>",
     "licenseForeignOriginSkipped": "{{machine}} üzerindeki {{repo}} lisansına dokunulmadı: lisansı {{licenseOrigin}} verdi, bu yapılandırmanın hesap sunucusu ise {{configOrigin}}. Buradan üzerine yazmak yenileme zincirini bozar. Makinenin lisanslarını {{configOrigin}} hesap sunucusuna taşımak için şunu çalıştırın: rdc plan refresh -m {{machine}} --adopt-origin",
+    "machinesOverLimitNotice": "Planınızın makine sınırının üzerindesiniz: {{max}} makineden {{active}} tanesi etkin. Çalışan sunucular ve yedekleri etkilenmez. Bir slot boşalana (bir makinenin son etkinliğinden {{slotHoldHours}} saat sonra) veya lisans ekleyene kadar yeni sunucular, kopyalar, taşımalar ve geri yüklemeler reddedilir: {{url}}.",
     "secretNameSkipped": "{{name}} gizli değerinin adı geçerli bir ortam değişkeni adı değil; oturum onsuz başlıyor."
   },
   "stack": {

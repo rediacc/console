@@ -1357,7 +1357,7 @@
         "descriptionShort": "Cloud-bereitgestellte Maschine zerstören und aus Konfiguration entfernen",
         "completed": "Maschine {{name}} zerstört und aus Konfiguration entfernt",
         "confirm": "Dies wird Maschine \"{{name}}\" und alle ihre Daten dauerhaft zerstören. Fortfahren?",
-        "deactivateFailed": "Der Aktivierungsplatz im Konto für {{name}} konnte nicht freigegeben werden: {{reason}}. Der Platz wird 5 Stunden nach der letzten Aktivität von selbst frei.",
+        "deactivateFailed": "Der Aktivierungsplatz im Konto für {{name}} konnte nicht freigegeben werden: {{reason}}. Der Platz wird {{slotHoldHours}} Stunden, nachdem zuletzt eine Lizenz auf der Maschine ausgestellt oder erneuert wurde, von selbst frei.",
         "description": "Cloud-bereitgestellte Maschine zerstören und aus Konfiguration entfernen",
         "destroyFailed": "Infrastruktur-Zerstörung für {{name}} fehlgeschlagen: {{error}}. Fahre mit Konfigurationsentfernung fort (--force).",
         "destroying": "{{name}} wird zerstört...",
@@ -3458,7 +3458,7 @@
         "tokenOnArgv": "Das API-Token darf nicht in der Befehlszeile stehen (es wäre in der Shell-Historie und in Prozesslisten sichtbar). Verwenden Sie `--token -` und leiten Sie das Token über stdin ein, oder `--token-env <var>`.",
         "expired": "Autorisierung abgelaufen. Bitte versuchen Sie es erneut.",
         "machines": "Maschinen: {{active}}/{{max}}",
-        "machinesOverLimit": "  {{count}} Maschinen-Slot(s) sind über dem Limit.",
+        "machinesOverLimit": "  {{count}} Maschine(n) liegen über dem Maschinenlimit: Neue Server, Kopien, Verschiebungen und Wiederherstellungen warten, bis ein Slot frei wird oder Lizenzen hinzugefügt werden.",
         "noSession": "Der Kontoserver hat für die Headless-Anmeldung keine Sitzung zurückgegeben.",
         "noSubscription": "Das Konto hat kein Abonnement, für das ein CLI-Token ausgestellt werden könnte.",
         "orgChosen": "Mehrere Organisationen in diesem Konto: \"{{org}}\" wird verwendet, die erste mit aktivem Abonnement.",
@@ -3522,10 +3522,11 @@
         "issuanceLimitReached": "Das monatliche Kontingent für Repo-Lizenzerteilungen im aktuellen UTC-Kalendermonat ist erreicht.",
         "issuanceUsageHigh80": "Die monatlichen Repo-Lizenzerteilungen liegen über 80 % des aktuellen UTC-Limits.",
         "issuanceUsageHigh95": "Die monatlichen Repo-Lizenzerteilungen liegen über 95 % des aktuellen UTC-Limits.",
-        "overLimitSummary": "  {{count}} Maschine(n) sind über das Maschinen-Slot-Limit hinaus soft-beansprucht. Verlängerungen funktionieren weiterhin; NEUE Repositories können erst lizenziert werden, wenn Sie einen Slot freigeben oder das Limit erhöhen.",
+        "overLimitSummary": "  {{count}} Maschine(n) liegen über dem Maschinenlimit. Ihre Lizenzen werden weiter erneuert und Backups laufen weiter; neue Server, Kopien, Verschiebungen und Wiederherstellungen werden abgelehnt, bis ein Slot frei wird oder Lizenzen hinzugefügt werden.",
         "parseFailed": "  Lizenzdatei konnte nicht gelesen werden",
         "remote": "\nRemote-Abonnement:",
         "remoteMachineActivations": "  Maschinenaktivierungen: {{active}}/{{max}}",
+        "remoteMonthlyMachines": "  Verschiedene Maschinen in diesem Monat (UTC): {{used}}/{{max}}",
         "remotePlan": "  Tarif: {{plan}}",
         "remoteRepoLicenseIssuances": "  Floating-Lizenzanfragen: {{used}}/{{limit}}",
         "remoteRepoLicenses": "  Repo-Lizenzen: {{totalTrackedRepos}} verfolgt, {{validCount}} gültig, {{refreshRecommendedCount}} Aktualisierung empfohlen, {{hardExpiredCount}} hart abgelaufen",
@@ -4163,7 +4164,7 @@
     "invalidKey": "Ungültiger Schlüssel. Gültige Schlüssel: {{keys}}",
     "invalidOutputFormat": "Ungültiges Ausgabeformat \"{{value}}\". Erlaubt: {{allowed}}",
     "license": {
-      "machineSlotLimit": "Diese Platzierung benötigt {{needed}} weitere(n) Maschinen-Slot(s), und das Abonnement hat noch {{free}} frei ({{active}} von {{max}} in Verwendung). Ein Slot wird automatisch 5 Stunden nach der letzten Aktivität dieser Maschine freigegeben, oder sofort, wenn die Maschine entfernt wird. Erhöhen Sie das Limit durch ein Upgrade des Plans, oder wenden Sie sich an den Vertrieb für ein verhandeltes Enterprise- oder Partner-Maschinenlimit.",
+      "machineSlotLimit": "Diese Platzierung benötigt {{needed}} weitere(n) Maschinen-Slot(s), und das Abonnement hat noch {{free}} frei ({{active}} von {{max}} in Verwendung). Ein Slot wird automatisch {{slotHoldHours}} Stunden, nachdem zuletzt eine Lizenz auf dieser Maschine ausgestellt oder erneuert wurde, freigegeben, oder sofort, wenn die Maschine entfernt wird. Fügen Sie Lizenzen hinzu oder führen Sie ein Upgrade des Plans durch, oder wenden Sie sich an den Vertrieb für ein verhandeltes Enterprise- oder Partner-Maschinenlimit.",
       "nothingProvisioned": "Nichts wurde bereitgestellt: Das Repository wurde nicht erstellt.",
       "backupStoreMismatch": "Abgelehnt: Das Repository \"{{repo}}\" auf {{machine}} hat eine Lizenz von {{installed}}. Dieser Backup-Befehl würde deshalb den Backup-Speicher dieses Kontos verwenden und nicht den von {{expected}}, dem Account-Server der Konfiguration \"{{config}}\". Führen Sie ihn mit der Konfiguration aus, deren Account-Server {{installed}} ist.",
       "backupStoreUnreadable": "Abgelehnt: Die für das Repository \"{{repo}}\" auf {{machine}} installierten Lizenzen konnten nicht gelesen werden, daher ist unklar, welchen Backup-Speicher welches Kontos dieser Backup-Befehl verwenden würde. Prüfen Sie, ob passwortloses sudo auf {{machine}} funktioniert, und versuchen Sie es dann erneut.",
@@ -4287,7 +4288,8 @@
       "boundElsewhereTransferHint": "Beantragen Sie im Kontoportal eine Übertragung: Sobald der aktuelle Inhaber zustimmt, gehört das Repository dieser Organisation.",
       "lineageMismatchHint": "Ein Fork wird von der Organisation lizenziert, der das Repository gehört, von dem er abgezweigt wurde. Lizenzieren Sie den Fork dort oder erstellen Sie in dieser Organisation ein neues Repository.",
       "freeLimitsSuspendedHint": "Die kostenlosen Limits dieser Organisation sind ausgesetzt, während Rediacc das Konto prüft. Laufende Systeme arbeiten weiter. Wenden Sie sich an den Support oder wählen Sie im Portal auf der Seite Abonnement einen kostenpflichtigen Tarif.",
-      "renewalOverMachineLimitHint": "Der kostenlose Tarif erneuert Lizenzen nur innerhalb seines Maschinenlimits. Entfernen Sie eine nicht mehr benötigte Maschine oder wählen Sie im Portal auf der Seite Abonnement einen kostenpflichtigen Tarif.",
+      "renewalOverMachineLimitHint": "Bei einem kostenlos bereitgestellten Tarif werden Lizenzen nur innerhalb des Maschinenlimits erneuert, außer in den {{softLandingDays}} Tagen nach dem Ende eines kostenpflichtigen Tarifs. Entfernen Sie eine nicht mehr benötigte Maschine, warten Sie, bis ein ungenutzter Slot {{slotHoldHours}} Stunden nach seiner letzten Lizenzaktivität frei wird, oder wählen Sie im Portal auf der Seite Abonnement einen kostenpflichtigen Tarif.",
+      "monthlyMachineLimit": "Diese Lizenz hat in diesem Kalendermonat (UTC) bereits {{used}} verschiedene Maschinen abgedeckt, die Höchstzahl ({{max}}). Eine Maschine zu lizenzieren, die in diesem Monat noch nicht gezählt wurde, wird abgelehnt; Erneuerungen, Backups und die Arbeit auf bereits gezählten Maschinen gehen weiter. Die Zählung beginnt am 1. (UTC) neu, oder fügen Sie im Portal auf der Seite Abonnement Lizenzen hinzu: {{url}}",
       "licenseSupersededHint": "Für dieses Repository wurde einer anderen Maschine eine neuere Lizenz ausgestellt, daher wird diese Kopie nicht mehr erneuert. Soll das Repository hier laufen, stellen Sie seine Lizenz auf dieser Maschine über die CLI erneut aus."
     },
     "sync": {
@@ -4743,6 +4745,7 @@
     "licenseSignatureRefreshed": "{{count}} Repo-Lizenz(en) mit ungültigen Signaturen nach renet-Update aktualisiert",
     "licenseSignatureRefreshFailed": "{{count}} Repo-Lizenz(en) haben ungültige Signaturen nach renet-Update. Ausführen: rdc plan refresh -m <machine>",
     "licenseForeignOriginSkipped": "Lizenz von {{repo}} auf {{machine}} bleibt unverändert: Sie wurde von {{licenseOrigin}} ausgestellt, der Account-Server dieser Konfiguration ist jedoch {{configOrigin}}. Ein Überschreiben von hier aus unterbricht die Verlängerungskette. Um die Lizenzen der Maschine auf {{configOrigin}} umzuziehen, führen Sie aus: rdc plan refresh -m {{machine}} --adopt-origin",
+    "machinesOverLimitNotice": "Über dem Maschinenlimit Ihres Plans: {{active}} von {{max}} Maschinen aktiv. Laufende Server und ihre Backups sind nicht betroffen. Neue Server, Kopien, Verschiebungen und Wiederherstellungen werden abgelehnt, bis ein Slot frei wird ({{slotHoldHours}} Stunden nach der letzten Aktivität einer Maschine) oder Sie Lizenzen hinzufügen: {{url}}.",
     "secretNameSkipped": "Das Secret {{name}} hat keinen gültigen Namen für eine Umgebungsvariable; die Sitzung startet ohne es."
   },
   "stack": {

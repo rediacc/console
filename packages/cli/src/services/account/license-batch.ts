@@ -25,6 +25,11 @@ import {
   scanRemoteRepoLicenses,
   writeRepoLicense,
 } from './license-machine.js';
+import {
+  type MachineOverLimit,
+  monthlyMachinesRefusal,
+  warnMachineOverLimit,
+} from './license-machine-limit.js';
 import { abuseRefusalHint } from './license-refusal.js';
 import type {
   RemoteRepoLicenseScanEntry,
@@ -131,12 +136,13 @@ async function applySingleBatchRefreshResult(
   if (result.status === 'unchanged') {
     return { issued: 0, refreshed: 0, unchanged: 1, failed: 0 };
   }
-  // A per-repository refusal of the abuse controls carries its code when the server sends one; the hint follows it.
+  // A per-repository refusal of the abuse controls carries its code when the server sends one; the hint follows it. The monthly machine limit's refusal is answered in full from its details instead.
+  const monthly = monthlyMachinesRefusal(result.code, result.details);
   const hint = abuseRefusalHint(result.code, result.details);
   const error = result.error ?? DEFAULTS.CLOUD.UNKNOWN_ERROR;
   failures.push({
     repositoryGuid: result.repositoryGuid,
-    error: hint ? `${error} ${hint}` : error,
+    error: monthly ?? (hint ? `${error} ${hint}` : error),
   });
   return { issued: 0, refreshed: 0, unchanged: 0, failed: 1 };
 }
@@ -523,6 +529,7 @@ async function runRepoLicenseBatch(
       details?: Record<string, unknown>;
     }[];
     cpuCeiling?: CpuCeilingStatus;
+    overLimit?: MachineOverLimit;
   }>('/account/api/v1/licenses/activate-repo-batch', {
     method: 'POST',
     body: {
@@ -545,12 +552,16 @@ async function runRepoLicenseBatch(
           clusterId: clusterIdFor(machine),
           currentRefreshRecommendedAt: forceReissue ? undefined : repo.currentRefreshRecommendedAt,
           currentHardExpiresAt: forceReissue ? undefined : repo.currentHardExpiresAt,
+          // The licence the machine holds, as proof it held it: a due licence then renews as a renewal instead of
+          // counting as a new machine (operator ruling 2026-12-21). Sent with a forced reissue too; the server judges it.
+          currentLicense: repo.currentLicense,
         };
       }),
     },
   });
 
   warnCpuCeiling(body.cpuCeiling);
+  warnMachineOverLimit(body.overLimit);
 
   // Each blob goes back to the population its repo was scanned from. Two repos in a batch can legitimately carry the SAME guid on one machine (a same-node datastore fork does not remint guids), which is exactly why the store is scoped by datastore and why this map is keyed the way the server keys its results.
   const datastoreIdByGuid = new Map(
@@ -595,5 +606,6 @@ async function runRepoLicenseBatch(
     failures,
     recoveryFailureMode,
     serverErrorSample,
+    ...(body.overLimit ? { overLimit: body.overLimit } : {}),
   };
 }

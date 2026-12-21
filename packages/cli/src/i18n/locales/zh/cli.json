@@ -1357,7 +1357,7 @@
         "descriptionShort": "销毁云上预配的机器，并从配置中移除",
         "completed": "机器 {{name}} 已销毁并从配置中移除",
         "confirm": "这将永久销毁机器 \"{{name}}\" 及其所有数据。是否继续？",
-        "deactivateFailed": "无法释放 {{name}} 在账户中的激活名额：{{reason}}。名额会在最后一次活动 5 小时后自动释放。",
+        "deactivateFailed": "无法释放 {{name}} 在账户中的激活名额：{{reason}}。名额会在该机器上最后一次签发或续期许可证 {{slotHoldHours}} 小时后自动释放。",
         "description": "销毁云配置的机器并从配置中移除",
         "destroyFailed": "{{name}} 的基础设施销毁失败：{{error}}。继续移除配置 (--force)。",
         "destroying": "正在销毁 {{name}}...",
@@ -3458,7 +3458,7 @@
         "tokenOnArgv": "API 令牌不能通过命令行传入（会留在 shell 历史和进程列表中）。请使用 `--token -` 并通过 stdin 传入令牌，或使用 `--token-env <var>`。",
         "expired": "授权已超时。请重试。",
         "machines": "机器: {{active}}/{{max}}",
-        "machinesOverLimit": "  {{count}} 个机器名额超出限制。",
+        "machinesOverLimit": "  {{count}} 台机器超出了机器限额：新建服务器、复制、迁移和恢复将等待，直到有名额空出或添加许可证。",
         "noSession": "账户服务器没有为免浏览器登录返回会话。",
         "noSubscription": "该账户没有可用于签发 CLI 令牌的订阅。",
         "orgChosen": "此账户有多个组织：使用第一个拥有有效订阅的组织“{{org}}”。",
@@ -3522,10 +3522,11 @@
         "issuanceLimitReached": "当前 UTC 自然月的仓库许可证签发额度已用尽。",
         "issuanceUsageHigh80": "每月仓库许可证签发量已超过当前 UTC 限额的 80%。",
         "issuanceUsageHigh95": "每月仓库许可证签发量已超过当前 UTC 限额的 95%。",
-        "overLimitSummary": "  {{count}} 台机器被软占用，超出了机器名额限制。续期仍会成功；在释放名额或提高限制之前，无法为新仓库签发许可证。",
+        "overLimitSummary": "  {{count}} 台机器超出了机器限额。它们的许可证会继续续期，备份也会继续；在有名额空出或添加许可证之前，新建服务器、复制、迁移和恢复都会被拒绝。",
         "parseFailed": "  无法解析许可证文件",
         "remote": "\n远程订阅:",
         "remoteMachineActivations": "  机器激活: {{active}}/{{max}}",
+        "remoteMonthlyMachines": "  本月不同机器数 (UTC): {{used}}/{{max}}",
         "remotePlan": "  计划: {{plan}}",
         "remoteRepoLicenseIssuances": "  浮动许可证请求: {{used}}/{{limit}}",
         "remoteRepoLicenses": "  仓库许可证: 已跟踪 {{totalTrackedRepos}}，有效 {{validCount}}，建议刷新 {{refreshRecommendedCount}}，彻底过期 {{hardExpiredCount}}",
@@ -4163,7 +4164,7 @@
     "invalidKey": "无效的密钥。有效的密钥：{{keys}}",
     "invalidOutputFormat": "输出格式 \"{{value}}\" 无效。允许的值：{{allowed}}",
     "license": {
-      "machineSlotLimit": "此次部署还需要 {{needed}} 个机器名额，而订阅仅剩 {{free}} 个空闲名额（已使用 {{active}} / {{max}}）。名额会在该机器最后一次活动 5 小时后自动释放，或在机器被移除时立即释放。可通过升级套餐提高限制，或联系销售洽谈 Enterprise 或合作伙伴的机器限额。",
+      "machineSlotLimit": "此次部署还需要 {{needed}} 个机器名额，而订阅仅剩 {{free}} 个空闲名额（已使用 {{active}} / {{max}}）。名额会在该机器上最后一次签发或续期许可证 {{slotHoldHours}} 小时后自动释放，或在机器被移除时立即释放。可添加许可证或升级套餐，或联系销售洽谈 Enterprise 或合作伙伴的机器限额。",
       "nothingProvisioned": "未创建任何资源：仓库未被创建。",
       "backupStoreMismatch": "已拒绝：{{machine}} 上的仓库 \"{{repo}}\" 持有 {{installed}} 签发的许可证，因此该备份命令会使用那个账户的备份存储，而不是配置 \"{{config}}\" 的账户服务器 {{expected}} 的存储。请改用账户服务器为 {{installed}} 的配置运行。",
       "backupStoreUnreadable": "已拒绝：无法读取 {{machine}} 上仓库 \"{{repo}}\" 已安装的许可证，因此不清楚该备份命令会使用哪个账户的备份存储。请检查 {{machine}} 上的免密码 sudo 是否可用，然后重试。",
@@ -4287,7 +4288,8 @@
       "boundElsewhereTransferHint": "请在账户门户中申请转移：当前所有者批准后，该仓库即归属此组织。",
       "lineageMismatchHint": "分叉的许可证由持有其源仓库的组织签发。请在该组织为分叉取得许可证，或在此组织中创建新仓库。",
       "freeLimitsSuspendedHint": "Rediacc 审核该账户期间，此组织的免费限额已暂停。运行中的系统照常工作。请联系支持团队，或在门户的订阅页面选择付费套餐。",
-      "renewalOverMachineLimitHint": "免费套餐仅在其机器上限内续期许可证。请删除不再使用的机器，或在门户的订阅页面选择付费套餐。",
+      "renewalOverMachineLimitHint": "在免费提供的套餐中，许可证只在机器限额内续期，付费套餐结束后的 {{softLandingDays}} 天内除外。请移除不再使用的机器，等待空闲名额在其最后一次许可证活动 {{slotHoldHours}} 小时后释放，或在门户的订阅页面选择付费套餐。",
+      "monthlyMachineLimit": "此许可证在本自然月（UTC）内已覆盖 {{used}} 台不同的机器，已达其可覆盖的上限（{{max}}）。为本月尚未计入的机器签发许可证会被拒绝；续期、备份以及在已计入机器上的工作会继续。计数在每月 1 日（UTC）重新开始，也可以在门户的订阅页面添加许可证：{{url}}",
       "licenseSupersededHint": "此仓库的较新许可证已签发给另一台机器，因此这份副本不再续期。如果仓库应在此运行，请通过 CLI 在这台机器上重新签发其许可证。"
     },
     "sync": {
@@ -4743,6 +4745,7 @@
     "licenseSignatureRefreshed": "renet 更新后，已刷新 {{count}} 个签名无效的仓库许可证",
     "licenseSignatureRefreshFailed": "renet 更新后，{{count}} 个仓库许可证签名无效。请运行：rdc plan refresh -m <machine>",
     "licenseForeignOriginSkipped": "{{machine}} 上 {{repo}} 的许可证保持不变：它由 {{licenseOrigin}} 签发，而此配置的账户服务器是 {{configOrigin}}。从这里覆盖会破坏其续期链。要把该机器的许可证迁移到 {{configOrigin}}，请运行：rdc plan refresh -m {{machine}} --adopt-origin",
+    "machinesOverLimitNotice": "已超出套餐的机器限额：{{max}} 台中有 {{active}} 台机器处于活动状态。正在运行的服务器及其备份不受影响。在有名额空出（机器最后一次活动 {{slotHoldHours}} 小时后）或您添加许可证之前，新建服务器、复制、迁移和恢复都会被拒绝：{{url}}",
     "secretNameSkipped": "密钥 {{name}} 不是有效的环境变量名，会话将在没有它的情况下启动。"
   },
   "stack": {

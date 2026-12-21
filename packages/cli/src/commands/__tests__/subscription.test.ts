@@ -692,6 +692,41 @@ describe('subscription command helpers', () => {
     expect(mockRefreshRepoLicensesBatch).not.toHaveBeenCalled();
   });
 
+  it('the account status names the different machines this month and the machines over the limit', async () => {
+    mockFetchLicenseReportOrThrow.mockResolvedValue({
+      planCode: 'BUSINESS',
+      status: 'active',
+      machineSlots: {
+        active: 3,
+        max: 2,
+        machines: [
+          { machineId: 'm1', lastSeenAt: '2026-12-21T00:00:00Z' },
+          { machineId: 'm2', lastSeenAt: '2026-12-21T00:00:00Z' },
+          { machineId: 'm3', lastSeenAt: '2026-12-21T00:00:00Z', overLimit: true },
+        ],
+      },
+      monthlyMachines: {
+        monthKey: '2026-12',
+        licensedThisMonth: 7,
+        limitThisMonth: 10,
+        lastMonth: 4,
+        activeAtOnce: 3,
+        activeLimit: 2,
+        enforced: false,
+        enforcementDate: '2027-01-17',
+      },
+      repoLicenseIssuances: { used: 0, limit: 10 },
+      repoLicenses: { recent: [], totalTrackedRepos: 0 },
+    });
+
+    await executeAccountRefresh();
+
+    expect(mockOutputReport).toHaveBeenCalledWith(
+      'commands.plan.status.remoteMonthlyMachines:7:10'
+    );
+    expect(mockOutputWarn).toHaveBeenCalledWith('commands.plan.status.overLimitSummary:1');
+  });
+
   it('refresh with no flags fails when the account report cannot be read', async () => {
     mockFetchLicenseReportOrThrow.mockResolvedValue(null);
 

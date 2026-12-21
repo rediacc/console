@@ -1357,7 +1357,7 @@
         "descriptionShort": "Détruire une machine provisionnée dans le cloud et la supprimer de la configuration",
         "completed": "Machine {{name}} détruite et supprimée de la configuration",
         "confirm": "Cela détruira définitivement la machine \"{{name}}\" et toutes ses données. Continuer ?",
-        "deactivateFailed": "Impossible de libérer l'emplacement d'activation du compte pour {{name}} : {{reason}}. L'emplacement se libère de lui-même 5 heures après la dernière activité.",
+        "deactivateFailed": "Impossible de libérer l'emplacement d'activation du compte pour {{name}} : {{reason}}. L'emplacement se libère de lui-même {{slotHoldHours}} heures après la dernière émission ou le dernier renouvellement d'une licence sur la machine.",
         "description": "Détruire une machine provisionnée dans le cloud et la supprimer de la configuration",
         "destroyFailed": "Échec de la destruction de l'infrastructure pour {{name}} : {{error}}. Poursuite de la suppression de la configuration (--force).",
         "destroying": "Destruction de {{name}}...",
@@ -3458,7 +3458,7 @@
         "tokenOnArgv": "Le jeton d'API ne peut pas être passé en ligne de commande (il apparaîtrait dans l'historique du shell et la liste des processus). Utilisez `--token -` et transmettez le jeton sur stdin, ou `--token-env <var>`.",
         "expired": "L’autorisation a expiré. Veuillez réessayer.",
         "machines": "Machines : {{active}}/{{max}}",
-        "machinesOverLimit": "  {{count}} emplacement(s) de machine dépassent la limite.",
+        "machinesOverLimit": "  {{count}} machine(s) dépassent la limite de machines : les nouveaux serveurs, copies, déplacements et restaurations attendent qu'un emplacement se libère ou que des licences soient ajoutées.",
         "noSession": "Le serveur de comptes n'a renvoyé aucune session pour la connexion sans navigateur.",
         "noSubscription": "Le compte n'a aucun abonnement pour lequel émettre un jeton CLI.",
         "orgChosen": "Plusieurs organisations sur ce compte : \"{{org}}\" est utilisée, la première avec un abonnement actif.",
@@ -3522,10 +3522,11 @@
         "issuanceLimitReached": "La limite mensuelle d’émission de licences de dépôt a été atteinte pour le mois calendaire UTC en cours.",
         "issuanceUsageHigh80": "Les émissions mensuelles de licences de dépôt dépassent 80 % de la limite UTC actuelle.",
         "issuanceUsageHigh95": "Les émissions mensuelles de licences de dépôt dépassent 95 % de la limite UTC actuelle.",
-        "overLimitSummary": "  {{count}} machine(s) sont réclamées de façon provisoire au-delà de la limite d'emplacements de machine. Les renouvellements continuent de fonctionner ; les NOUVEAUX dépôts ne peuvent pas être licenciés tant que vous ne libérez pas un emplacement ou n'augmentez pas la limite.",
+        "overLimitSummary": "  {{count}} machine(s) dépassent la limite de machines. Leurs licences continuent d'être renouvelées et les sauvegardes se poursuivent ; les nouveaux serveurs, copies, déplacements et restaurations sont refusés jusqu'à ce qu'un emplacement se libère ou que des licences soient ajoutées.",
         "parseFailed": "  Impossible d’analyser le fichier de licence",
         "remote": "\nAbonnement distant :",
         "remoteMachineActivations": "  Activations de machine : {{active}}/{{max}}",
+        "remoteMonthlyMachines": "  Machines différentes ce mois-ci (UTC) : {{used}}/{{max}}",
         "remotePlan": "  Forfait : {{plan}}",
         "remoteRepoLicenseIssuances": "  Demandes de licence flottante : {{used}}/{{limit}}",
         "remoteRepoLicenses": "  Licences de dépôt : {{totalTrackedRepos}} suivis, {{validCount}} valides, {{refreshRecommendedCount}} actualisation recommandée, {{hardExpiredCount}} expirées définitivement",
@@ -4163,7 +4164,7 @@
     "invalidKey": "Clé invalide. Clés valides : {{keys}}",
     "invalidOutputFormat": "Format de sortie non valide \"{{value}}\". Valeurs autorisées : {{allowed}}",
     "license": {
-      "machineSlotLimit": "Ce placement nécessite {{needed}} emplacement(s) de machine supplémentaire(s), et l'abonnement dispose de {{free}} libre(s) ({{active}} sur {{max}} utilisés). Un emplacement est libéré automatiquement 5 heures après la dernière activité de cette machine, ou immédiatement lorsque la machine est supprimée. Augmentez la limite en mettant à niveau votre offre, ou contactez les ventes pour une limite de machines Enterprise ou partenaire négociée.",
+      "machineSlotLimit": "Ce placement nécessite {{needed}} emplacement(s) de machine supplémentaire(s), et l'abonnement dispose de {{free}} libre(s) ({{active}} sur {{max}} utilisés). Un emplacement est libéré automatiquement {{slotHoldHours}} heures après la dernière émission ou le dernier renouvellement d'une licence sur cette machine, ou immédiatement lorsque la machine est supprimée. Ajoutez des licences ou mettez à niveau votre offre, ou contactez les ventes pour une limite de machines Enterprise ou partenaire négociée.",
       "nothingProvisioned": "Rien n'a été provisionné : le dépôt n'a pas été créé.",
       "backupStoreMismatch": "Refusé : le dépôt \"{{repo}}\" sur {{machine}} détient une licence émise par {{installed}}. Cette commande de sauvegarde utiliserait donc le stockage de sauvegarde de ce compte, et non celui de {{expected}}, le serveur de compte de la configuration \"{{config}}\". Lancez-la avec la configuration dont le serveur de compte est {{installed}}.",
       "backupStoreUnreadable": "Refusé : les licences installées pour le dépôt \"{{repo}}\" sur {{machine}} n'ont pas pu être lues, on ignore donc quel stockage de sauvegarde de quel compte cette commande de sauvegarde utiliserait. Vérifiez que sudo sans mot de passe fonctionne sur {{machine}}, puis réessayez.",
@@ -4287,7 +4288,8 @@
       "boundElsewhereTransferHint": "Demandez un transfert dans le portail de compte : une fois que le propriétaire actuel l'a approuvé, le dépôt appartient à cette organisation.",
       "lineageMismatchHint": "Un fork reçoit sa licence de l'organisation qui détient le dépôt dont il est issu. Délivrez la licence du fork depuis cette organisation, ou créez un nouveau dépôt dans l'organisation actuelle.",
       "freeLimitsSuspendedHint": "Les limites gratuites de cette organisation sont suspendues pendant que Rediacc examine le compte. Les systèmes en cours d'exécution continuent de fonctionner. Contactez le support, ou choisissez une offre payante sur la page Abonnement du portail.",
-      "renewalOverMachineLimitHint": "L'offre Gratuit ne renouvelle les licences que dans la limite de son nombre de machines. Supprimez une machine que vous n'utilisez plus, ou choisissez une offre payante sur la page Abonnement du portail.",
+      "renewalOverMachineLimitHint": "Sur une offre fournie gratuitement, les licences ne sont renouvelées que dans la limite de machines, sauf pendant les {{softLandingDays}} jours qui suivent la fin d'une offre payante. Supprimez une machine que vous n'utilisez plus, attendez qu'un emplacement inactif se libère {{slotHoldHours}} heures après sa dernière activité de licence, ou choisissez une offre payante sur la page Abonnement du portail.",
+      "monthlyMachineLimit": "Cette licence a déjà couvert {{used}} machines différentes ce mois civil (UTC), le maximum qu'elle couvre ({{max}}). L'attribution d'une licence à une machine pas encore comptée ce mois-ci est refusée ; les renouvellements, les sauvegardes et le travail sur les machines déjà comptées continuent. Le décompte repart le 1er (UTC), ou ajoutez des licences sur la page Abonnement du portail : {{url}}",
       "licenseSupersededHint": "Une licence plus récente de ce dépôt a été délivrée à une autre machine ; cette copie n'est donc plus renouvelée. Si le dépôt doit tourner ici, délivrez à nouveau sa licence sur cette machine depuis la CLI."
     },
     "sync": {
@@ -4743,6 +4745,7 @@
     "licenseSignatureRefreshed": "{{count}} licence(s) de dépôt avec des signatures invalides actualisée(s) après la mise à jour de renet",
     "licenseSignatureRefreshFailed": "{{count}} licence(s) de dépôt ont des signatures invalides après la mise à jour de renet. Exécutez : rdc plan refresh -m <machine>",
     "licenseForeignOriginSkipped": "La licence de {{repo}} sur {{machine}} est laissée intacte : elle a été émise par {{licenseOrigin}}, alors que le serveur de compte de cette configuration est {{configOrigin}}. L'écraser depuis ici rompt sa chaîne de renouvellement. Pour transférer les licences de la machine vers {{configOrigin}}, exécutez : rdc plan refresh -m {{machine}} --adopt-origin",
+    "machinesOverLimitNotice": "Limite de machines de votre offre dépassée : {{active}} machines actives sur {{max}}. Les serveurs en cours d'exécution et leurs sauvegardes ne sont pas affectés. Les nouveaux serveurs, copies, déplacements et restaurations sont refusés jusqu'à ce qu'un emplacement se libère ({{slotHoldHours}} heures après la dernière activité d'une machine) ou que vous ajoutiez des licences : {{url}}.",
     "secretNameSkipped": "Le secret {{name}} n'a pas un nom de variable d'environnement valide ; la session démarre sans lui."
   },
   "stack": {

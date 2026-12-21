@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3717,
-    "sourceCommit": "86c93789308cff743f30afbd391733d3448a1a4a"
+    "keyCount": 3720,
+    "sourceCommit": "6514ae693f5180cca9f6af9f4f0647feb3520106"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -49,7 +49,7 @@
     "commands.auth.login.emptyToken": "116393f9",
     "commands.auth.login.expired": "0a38444c",
     "commands.auth.login.machines": "a9c86ee4",
-    "commands.auth.login.machinesOverLimit": "6f9db8e8",
+    "commands.auth.login.machinesOverLimit": "8a0e42fd",
     "commands.auth.login.noSession": "9b039503",
     "commands.auth.login.noSubscription": "8fee29e2",
     "commands.auth.login.openBrowser": "06885e18",
@@ -1176,7 +1176,7 @@
     "commands.machine.converge.unmanagedLine": "ef36ed2d",
     "commands.machine.deprovision.completed": "e5b9d350",
     "commands.machine.deprovision.confirm": "9241bcef",
-    "commands.machine.deprovision.deactivateFailed": "1b38a19d",
+    "commands.machine.deprovision.deactivateFailed": "3b8e32d5",
     "commands.machine.deprovision.description": "1894d9d6",
     "commands.machine.deprovision.descriptionShort": "1894d9d6",
     "commands.machine.deprovision.destroyFailed": "160fffec",
@@ -1595,11 +1595,12 @@
     "commands.plan.status.optionAll": "73f295fe",
     "commands.plan.status.othersHeader": "e90b4417",
     "commands.plan.status.overLimitCell": "1108e04b",
-    "commands.plan.status.overLimitSummary": "f9323464",
+    "commands.plan.status.overLimitSummary": "3a1b8755",
     "commands.plan.status.parseFailed": "696112e1",
     "commands.plan.status.refreshHint": "57f54f77",
     "commands.plan.status.remote": "b4f1dd1e",
     "commands.plan.status.remoteMachineActivations": "424c0da2",
+    "commands.plan.status.remoteMonthlyMachines": "f6c2623b",
     "commands.plan.status.remotePlan": "b1354969",
     "commands.plan.status.remoteRepoLicenseIssuances": "0582b0f9",
     "commands.plan.status.remoteRepoLicenses": "7f630578",
@@ -3304,7 +3305,7 @@
     "errors.license.clockRollbackGuidance": "33125558",
     "errors.license.foreignOriginSkipped": "4d5aef3f",
     "errors.license.freeGraceShort": "cfffc891",
-    "errors.license.machineSlotLimit": "4364dd2e",
+    "errors.license.machineSlotLimit": "4cb7d2ba",
     "errors.license.nothingProvisioned": "9c165bf2",
     "errors.license.orgMismatch": "9a2e4220",
     "errors.license.orgMismatchGuidance": "a58de621",
@@ -3407,8 +3408,9 @@
     "errors.subscription.ipRebind.wrongCode": "0c171665",
     "errors.subscription.licenseSupersededHint": "1687d989",
     "errors.subscription.lineageMismatchHint": "cd92fdc2",
+    "errors.subscription.monthlyMachineLimit": "9268526e",
     "errors.subscription.notLoggedIn": "a900729c",
-    "errors.subscription.renewalOverMachineLimitHint": "bb3add90",
+    "errors.subscription.renewalOverMachineLimitHint": "4d403667",
     "errors.subscription.repositoryLimitHint": "060a4228",
     "errors.subscription.tokenRequired": "2309dcef",
     "errors.subscription.tokenWarning": "f73c553b",
@@ -3722,6 +3724,7 @@
     "warnings.licenseForeignOriginSkipped": "c67ed9bd",
     "warnings.licenseSignatureRefreshed": "11180a3e",
     "warnings.licenseSignatureRefreshFailed": "5c25c062",
+    "warnings.machinesOverLimitNotice": "085c3062",
     "warnings.secretNameSkipped": "ab4b64ef"
   }
 }

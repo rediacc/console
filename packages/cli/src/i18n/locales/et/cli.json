@@ -1357,7 +1357,7 @@
         "descriptionShort": "Hävitab pilves ettevalmistatud masina ja eemaldab konfiguratsioonist",
         "completed": "Masin {{name}} hävitatud ja konfiguratsioonist eemaldatud",
         "confirm": "See hävitab masina \"{{name}}\" ja kõik selle andmed jäädavalt. Jätkad?",
-        "deactivateFailed": "Kontol oleva aktiveerimiskoht masinale {{name}} jäi vabastamata: {{reason}}. Koht vabaneb ise 5 tundi pärast viimast tegevust.",
+        "deactivateFailed": "Kontol oleva aktiveerimiskoht masinale {{name}} jäi vabastamata: {{reason}}. Koht vabaneb ise {{slotHoldHours}} tundi pärast seda, kui masinal viimati litsents väljastati või uuendati.",
         "description": "Hävitab pilves ettevalmistatud masina ja eemaldab konfiguratsioonist",
         "destroyFailed": "Infrastruktuuri hävitamine ebaõnnestus masina {{name}} jaoks: {{error}}. Jätkatakse konfiguratsiooni eemaldamisega (--force).",
         "destroying": "{{name}} hävitatakse...",
@@ -3458,7 +3458,7 @@
         "tokenOnArgv": "API tokenit ei saa käsureal edastada (see jääks kesta ajalukku ja protsesside loendisse). Kasutage `--token -` ja edastage token stdin-i kaudu või kasutage `--token-env <var>`.",
         "expired": "Autoriseerimine aegus. Palun proovi uuesti.",
         "machines": "Masinad: {{active}}/{{max}}",
-        "machinesOverLimit": "  {{count}} masinakoht(a) ületab limiiti.",
+        "machinesOverLimit": "  Üle masinalimiidi on {{count}} masinat: uued serverid, koopiad, teisaldused ja taastamised ootavad, kuni mõni koht vabaneb või litsentse lisatakse.",
         "noSession": "Kontoserver ei tagastanud brauserita sisselogimiseks seanssi.",
         "noSubscription": "Kontol pole tellimust, mille jaoks CLI tokenit välja anda.",
         "orgChosen": "Kontol on mitu organisatsiooni: kasutatakse \"{{org}}\", esimest aktiivse tellimusega.",
@@ -3522,10 +3522,11 @@
         "issuanceLimitReached": "Praeguse UTC kalendrikuu repositooriumi litsentside igakuine väljastamise limiit saavutatud.",
         "issuanceUsageHigh80": "Igakuised repositooriumi litsentside väljastamised ületavad 80% praegusest UTC limiidist.",
         "issuanceUsageHigh95": "Igakuised repositooriumi litsentside väljastamised ületavad 95% praegusest UTC limiidist.",
-        "overLimitSummary": "  {{count}} masin(at) on soft-hõivatud üle masinakohtade limiidi. Uuendamine töötab endiselt; UUSI repositooriume ei saa litsentsida enne, kui vabastate koha või tõstate limiiti.",
+        "overLimitSummary": "  Üle masinalimiidi on {{count}} masinat. Nende litsentsid uuenevad edasi ja varukoopiad jätkuvad; uued serverid, koopiad, teisaldused ja taastamised lükatakse tagasi, kuni mõni koht vabaneb või litsentse lisatakse.",
         "parseFailed": "  Kaugmasina olekut ei õnnestunud lugeda",
         "remote": "\nTellimus:",
         "remoteMachineActivations": "  Masina paigad: {{active}}/{{max}}",
+        "remoteMonthlyMachines": "  Erinevad masinad sel kuul (UTC): {{used}}/{{max}}",
         "remotePlan": "  Plaan: {{plan}}",
         "remoteRepoLicenseIssuances": "  Igakuised repositooriumi litsentside väljastamised: {{used}}/{{limit}}",
         "remoteRepoLicenses": "  Repositooriumi litsentsid: {{totalTrackedRepos}} jälgitavad, {{validCount}} kehtivad, {{refreshRecommendedCount}} soovitav uuendada, {{hardExpiredCount}} lõplikult aegunud",
@@ -4163,7 +4164,7 @@
     "invalidKey": "Vigane võti. Kehtivad võtmed: {{keys}}",
     "invalidOutputFormat": "Kehtetu väljundvorming \"{{value}}\". Lubatud: {{allowed}}",
     "license": {
-      "machineSlotLimit": "See paigutus vajab veel {{needed}} masinakoht(a) ja tellimusel on vaba {{free}} ({{active}} / {{max}} kasutusel). Koht vabaneb automaatselt 5 tundi pärast selle masina viimast aktiivsust või kohe, kui masin eemaldatakse. Tõsta limiiti paketti uuendades või võta ühendust müügiga, et leppida kokku Enterprise'i või partneri masinalimiit.",
+      "machineSlotLimit": "See paigutus vajab veel {{needed}} masinakoht(a) ja tellimusel on vaba {{free}} ({{active}} / {{max}} kasutusel). Koht vabaneb automaatselt {{slotHoldHours}} tundi pärast seda, kui sellel masinal viimati litsents väljastati või uuendati, või kohe, kui masin eemaldatakse. Lisa litsentse või uuenda paketti või võta ühendust müügiga, et leppida kokku Enterprise'i või partneri masinalimiit.",
       "nothingProvisioned": "Midagi ei loodud: repositooriumi ei loodud.",
       "backupStoreMismatch": "Keeldutud: masinas {{machine}} oleval repositooriumil \"{{repo}}\" on litsents, mille väljastas {{installed}}, seega kasutaks see varundamiskäsk selle konto varunduste salvestust, mitte konfiguratsiooni \"{{config}}\" kontoserveri {{expected}} oma. Käivitage see konfiguratsiooniga, mille kontoserver on {{installed}}.",
       "backupStoreUnreadable": "Keeldutud: masinas {{machine}} oleva repositooriumi \"{{repo}}\" paigaldatud litsentse ei õnnestunud lugeda, seega pole teada, millise konto varunduste salvestust see varundamiskäsk kasutaks. Kontrollige, et paroolita sudo töötab masinas {{machine}}, ja proovige siis uuesti.",
@@ -4287,7 +4288,8 @@
       "boundElsewhereTransferHint": "Taotle üleandmist kontoportaalis: kui praegune omanik selle kinnitab, kuulub hoidla sellele organisatsioonile.",
       "lineageMismatchHint": "Haru litsentsib organisatsioon, millele kuulub hoidla, millest haru loodi. Litsentsi haru seal või loo selles organisatsioonis uus hoidla.",
       "freeLimitsSuspendedHint": "Selle organisatsiooni tasuta piirangud on peatatud, kuni Rediacc kontot üle vaatab. Töötavad süsteemid jätkavad tööd. Võta ühendust toega või vali tasuline pakett portaali lehel Pakett.",
-      "renewalOverMachineLimitHint": "Tasuta pakett uuendab litsentse ainult oma masinapiirangu piires. Eemalda masin, mida sa enam ei kasuta, või vali tasuline pakett portaali lehel Pakett.",
+      "renewalOverMachineLimitHint": "Tasuta pakutaval paketil uuenevad litsentsid ainult masinalimiidi piires, välja arvatud {{softLandingDays}} päeva jooksul pärast tasulise paketi lõppemist. Eemalda masin, mida sa enam ei kasuta, oota, kuni jõude olev koht vabaneb {{slotHoldHours}} tundi pärast viimast litsentsitegevust, või vali tasuline pakett portaali lehel Pakett.",
+      "monthlyMachineLimit": "See litsents on selles kalendrikuus (UTC) juba katnud {{used}} erinevat masinat, mis on suurim arv, mida see katab ({{max}}). Selles kuus veel loendamata masinale litsentsi andmine lükatakse tagasi; uuendused, varukoopiad ja töö juba loendatud masinatel jätkuvad. Loendus algab uuesti kuu 1. kuupäeval (UTC) või lisa litsentse portaali lehel Pakett: {{url}}",
       "licenseSupersededHint": "Selle hoidla uuem litsents väljastati teisele masinale, seega seda koopiat enam ei uuendata. Kui hoidla peab töötama siin, väljasta selle litsents CLI abil sellel masinal uuesti."
     },
     "sync": {
@@ -4743,6 +4745,7 @@
     "licenseSignatureRefreshed": "Uuendati {{count}} hoidla litsentsi(de) kehtetud allkirjad pärast reneti uuendamist",
     "licenseSignatureRefreshFailed": "{{count}} hoidla litsentsil(-itsentsidel) on pärast reneti uuendamist kehtetud allkirjad. Käivita: rdc plan refresh -m <machine>",
     "licenseForeignOriginSkipped": "Masina {{machine}} hoidla {{repo}} litsents jäi puutumata: selle väljastas {{licenseOrigin}}, aga selle konfiguratsiooni kontoserver on {{configOrigin}}. Siit ülekirjutamine katkestab litsentsi uuendusahela. Masina litsentside üleviimiseks serverisse {{configOrigin}} käivita: rdc plan refresh -m {{machine}} --adopt-origin",
+    "machinesOverLimitNotice": "Paketi masinalimiit on ületatud: aktiivseid masinaid on {{active}} / {{max}}. Töötavaid servereid ja nende varukoopiaid see ei mõjuta. Uued serverid, koopiad, teisaldused ja taastamised lükatakse tagasi, kuni mõni koht vabaneb ({{slotHoldHours}} tundi pärast masina viimast tegevust) või lisad litsentse: {{url}}.",
     "secretNameSkipped": "Saladuse {{name}} nimi ei ole kehtiv keskkonnamuutuja nimi; seanss algab ilma selleta."
   },
   "stack": {

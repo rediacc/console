@@ -76,7 +76,7 @@ export function renderLoginSummary(
   if (terms) {
     outputService.info(termsSummaryLine(terms));
   }
-  // Soft-claimed slots: renewals still succeed, but new repositories cannot be licensed, so say it at login rather than at the next `repo create`.
+  // Machines over the limit keep renewing, but new servers, copies, moves and restores are refused, so say it at login rather than at the next `repo create`.
   if ((status.overLimitCount ?? 0) > 0) {
     outputService.warn(
       t('commands.auth.login.machinesOverLimit', { count: status.overLimitCount })

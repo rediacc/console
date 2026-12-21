@@ -3,6 +3,9 @@
  * account server's license report carries. Re-exported from `license.ts`.
  */
 
+import type { SignedRepoLicense } from '@rediacc/shared/subscription';
+import type { MachineOverLimit } from './license-machine-limit.js';
+
 export interface RemoteRepoLicenseScanEntry {
   repositoryGuid: string;
   /**
@@ -24,6 +27,12 @@ export interface RemoteRepoLicenseScanEntry {
   currentSubscriptionId?: string;
   /** The machine's online logical CPUs, forwarded in the issuance request for the plan's CPU ceiling. Absent from an older renet. */
   cpuCount?: number;
+  /**
+   * The signed licence installed for this repository, as renet holds it. The batch request forwards it as proof that
+   * this machine held the licence, so a due licence renews as a renewal rather than counting as a new machine
+   * (operator ruling 2026-12-21). Absent when none is installed or from a renet that does not report it. Never print it.
+   */
+  currentLicense?: SignedRepoLicense;
 }
 
 /** The persistent marker renet's backup gate writes when licensing refuses a backup. */
@@ -62,6 +71,8 @@ export interface RepoBatchRefreshResult {
   failures: { repositoryGuid: string; error: string }[];
   recoveryFailureMode: RepoBatchRecoveryFailureMode;
   serverErrorSample?: string;
+  /** The machine renewed over the plan's machine limit: X active of Y allowed. The notice is printed already. */
+  overLimit?: MachineOverLimit;
 }
 
 interface RepoLicenseIssuancesUsage {
@@ -88,12 +99,23 @@ export interface SubscriptionLicenseReport {
       machineId: string;
       lastSeenAt: string;
       activatedAt?: string;
-      /** A renewal soft-claimed this slot beyond the machine-slot limit. */
+      /** A renewal claimed this slot over the machine limit. */
       overLimit?: boolean;
       clusterId?: string;
     }[];
   };
   repoLicenseIssuances: RepoLicenseIssuancesUsage;
+  /** The different machines licensed this calendar month (UTC) against the monthly limit; absent from an older account server. */
+  monthlyMachines?: {
+    monthKey: string;
+    licensedThisMonth: number;
+    limitThisMonth: number;
+    lastMonth: number;
+    activeAtOnce: number;
+    activeLimit: number;
+    enforced: boolean;
+    enforcementDate: string;
+  };
   repoLicenses: {
     totalTrackedRepos: number;
     validCount: number;

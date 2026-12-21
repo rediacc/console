@@ -25,6 +25,7 @@ import {
   scanRemoteRepoLicenses,
   writeRepoLicense,
 } from './license-machine.js';
+import { monthlyMachinesRefusal } from './license-machine-limit.js';
 import { abuseRefusalHint } from './license-refusal.js';
 import type {
   MachineActivationStatus,
@@ -250,6 +251,12 @@ async function activateRepoOrHint(
     }>('/account/api/v1/licenses/activate-repo', { method: 'POST', body });
   } catch (error) {
     const { code, details } = error as { code?: string; details?: Record<string, unknown> };
+    // The monthly machine limit's refusal is answered in full from its details; every other refusal keeps the server's text and gains a hint.
+    const monthly = monthlyMachinesRefusal(code, details);
+    if (error instanceof Error && monthly) {
+      error.message = monthly;
+      throw error;
+    }
     const hint = licenseRefusalHint(code, details);
     if (error instanceof Error && hint) error.message = `${error.message}\n${hint}`;
     throw error;

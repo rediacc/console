@@ -41,10 +41,10 @@ describe('machine-slot pre-flight', () => {
     );
   });
 
-  it('names the limit, the 5-hour float and the upgrade path in the refusal', async () => {
+  it('names the limit, the 5-hour float and the add-licenses or upgrade path in the refusal', async () => {
     // The three things an operator stuck at the wall can actually act on. A bare "limit reached" leaves them with nothing but a support ticket.
     await expect(assertMachineSlotsAvailable({ machineCount: 9 })).rejects.toThrow(
-      /5 hours.*upgrading the plan.*Enterprise or partner/s
+      /5 hours.*Add licenses or upgrade the plan.*Enterprise or partner/s
     );
   });
 
