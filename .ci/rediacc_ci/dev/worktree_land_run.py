@@ -2753,6 +2753,7 @@ def _land_batch(
     bench_unapplied=(),
     holds=None,
     hold_of=None,
+    trial=None,
 ) -> int:
     """`./run.sh worktree land --batch <id>... --all --me <me>` and `--batch-all`: the preflight, the cached base, every lease's picks in order, one generate, one cycle (each lease's accept commands and ONE run of the touched gates), then per green lease its ticks, review-commit and gc around one after-picks, the red delta and the green marker. Returns 0 only when every lease landed green and every step passed. `gates` (a `GateCommands`) defaults to `GATES`.
 
@@ -2873,6 +2874,7 @@ def _land_batch(
             records_dir=records_dir,
             bench_unapplied=bench_unapplied,
             tree_hold=tree_hold,
+            trial=trial,
         )
         return _leave_clean(live, run, lock, start_head, start_dirty, leases, gen_cmd) or rc
     finally:
@@ -4431,10 +4433,29 @@ def _lazy_base(gates, read, cycle, base, emit):
     return cycle, base, (judged if done.finished else {}), unread
 
 
-def _batch_base(gates, lock, run, marker, touched, live) -> BaseRead:
+def _none_pickable(live, leases, emit, trial=None):
+    """True when the trial pick (`land_queue.trial_pick_holds`, `trial` in a test) finds that no lease of `leases` can be picked on the checkout's HEAD: each conflicts in a path no land resolver covers, and one `note:` line per lease says where. False when any lease applies or has no record to try, and when the trial cannot be read, so the base then runs as before."""
+    ids = [item.plan.lease_id for item in leases]
+    try:
+        if trial is None:
+            # land_queue imports this module at load, so it is read at call time.
+            trial = importlib.import_module("rediacc_ci.dev.land_queue").trial_pick_holds
+        common = git(live, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()
+        held = trial(pathlib.Path(common), {"ids": ids, "root": str(live)})
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+        return False
+    if not ids or any(i not in held for i in ids):
+        return False
+    for lease_id in ids:
+        emit("note: lease %s: %s" % (lease_id, held[lease_id]))
+    return True
+
+
+def _batch_base(gates, lock, run, marker, touched, live, none_pickable=None) -> BaseRead:
     """The base the cycle is judged against: the green marker's statuses still valid at HEAD (its newer pair, `land_delta.valid_base`) for the gates whose trace receipt matches (`Gates.receipted`, `land_delta.unreceipted`), plus one run (with the land lock held) of the touched gates it holds none for, so a touched gate with no matching receipt runs on the base as before.
     That run reads a private copy pinned at HEAD when the runner names a pinned form (`GateCommands.pinned`, worklist #514f8f11), and a gate the diff of a land that moved the checkout meanwhile selects is read once more in a copy pinned at the moved HEAD, so its reading holds where the picks land; with no pinned form, or a copy that cannot be set up, the run reads the checkout and such a gate loses its reading.
-    The reading persisted for the next batch is taken at the HEAD the walk started from and keeps no status of a killed or cut-short run, a moved gate, a blind gate or an uncached gate; while the carry rules cannot be read it keeps none at all."""
+    The reading persisted for the next batch is taken at the HEAD the walk started from and keeps no status of a killed or cut-short run, a moved gate, a blind gate or an uncached gate; while the carry rules cannot be read it keeps none at all.
+    Before a base run that would run gates now, `none_pickable()` (`_none_pickable`) is asked: when no lease of the batch can be picked, the run is skipped and its gates are blind, so a pick that lands against the trial's word reads their red UNJUDGED, never new (queue log 2730: a base of 1288 s for a batch that landed nothing)."""
     emit = run.emit
     head = git(live, "rev-parse", "HEAD").stdout.strip()
 
@@ -4535,6 +4556,12 @@ def _batch_base(gates, lock, run, marker, touched, live) -> BaseRead:
             "base: %d gate(s) an uncommitted path of the checkout selects run in the checkout, where the check after the picks reads them (%s); the other %d run in a copy pinned at %s"
             % (len(stay), _names(sorted(stay)), len(ids) - len(stay), head[:12])
         )
+    if none_pickable is not None and none_pickable():
+        emit(
+            "base: no lease of the batch can be picked on %s, so the base run of %d gate(s) is skipped; a red of theirs after a pick that lands anyway reads UNJUDGED"
+            % (head[:12], len(ids))
+        )
+        return BaseRead(base, set(ids), "", keep(base, ids), uncached, trusted)
     first, pinned = _base_run(gates, ids, stay, head)
     gates.base_runs += 1
     verdicts, finished, why = dict(first.verdicts or {}), first.finished, first.why
@@ -5004,7 +5031,15 @@ def _land_batch_locked(leases, me, run, **kw):
         )
         asked = set(touched)
         read = (
-            _batch_base(gates, lock, run, marker, touched, live)
+            _batch_base(
+                gates,
+                lock,
+                run,
+                marker,
+                touched,
+                live,
+                lambda: _none_pickable(live, leases, emit, kw.get("trial")),
+            )
             if leases
             else BaseRead(land_delta.Base(), set())
         )

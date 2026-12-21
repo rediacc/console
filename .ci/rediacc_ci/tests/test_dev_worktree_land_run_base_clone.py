@@ -11,6 +11,7 @@ import json
 import sys
 
 from rediacc_ci import paths
+from rediacc_ci.dev import land_queue, land_resolvers
 from rediacc_ci.dev import worktree_land_run as run
 from rediacc_ci.tests.test_dev_worktree_land_run import (
     FULL,
@@ -19,6 +20,7 @@ from rediacc_ci.tests.test_dev_worktree_land_run import (
     batch_lease,
     fake_gates,
     land_batch,
+    lease_record,
     repo,
     sh,
 )
@@ -232,3 +234,95 @@ def test_control_a_clean_checkout_runs_the_whole_base_pinned(repo, tmp_path):
     assert rc == 0, lines
     assert not any("an uncommitted path of the checkout selects" in line for line in lines), lines
     assert len(calls()) == 1, calls()
+
+
+# ---- no base run for a batch no lease of which can be picked (queue log 2730: a base of 1288 s, 0 landed) ----
+
+C_RULE = [("check:c", ["code.txt"], True)]
+
+
+def real_trial(common, entry):
+    """The queue's own trial pick, with an empty resolver table (the fixture repo holds none)."""
+    return land_queue.trial_pick_holds(common, entry, table=land_resolvers.Table([]))
+
+
+def recorded_lease(repo, tmp_path, lease_id, files):
+    """A batch lease with the record and the tree the trial pick reads: its base, and a clone checked out at its commit."""
+    base = sh(repo, "rev-parse", "HEAD")
+    item = batch_lease(repo, lease_id, files)
+    tree = tmp_path / ("%s-tree" % lease_id)
+    sh(tmp_path, "clone", "-q", "--shared", str(repo), str(tree))
+    sh(tree, "checkout", "-q", "--detach", item[2])
+    lease_record(repo, lease_id, path=str(tree), base={".": base})
+    return item
+
+
+def test_a_batch_whose_only_lease_cannot_be_picked_runs_no_base(repo, tmp_path):
+    gates, runs = fake_gates(tmp_path, rules=C_RULE, per_path=False)
+    one = recorded_lease(repo, tmp_path, "l1", {"code.txt": "lease\n"})
+    (repo / "code.txt").write_text("tip\n")
+    sh(repo, "commit", "-q", "-m", "chore: the tip moved", "--", "code.txt")
+    rc, lines = land_batch([one[0]], gates=gates, trial=real_trial)
+    assert rc == 1, lines
+    assert runs() == [], "no base run and, with nothing landed, no cycle: %s" % runs()
+    skipped = [line for line in lines if "the base run of 1 gate(s) is skipped" in line]
+    assert len(skipped) == 1, lines
+    assert any(
+        line.startswith("note: lease l1: trial pick:") and "code.txt" in line for line in lines
+    ), lines
+    assert any(line.startswith("deferred: lease l1") for line in lines), lines
+    assert any("batch: 0 lease(s) landed" in line for line in lines), lines
+
+
+def test_control_a_lease_that_applies_keeps_the_base_run(repo, tmp_path):
+    """CONTROL: the trial finds no conflict, so the base runs and excuses the red that was there before."""
+    gates, runs = fake_gates(tmp_path, rules=C_RULE, per_path=False)
+    one = recorded_lease(repo, tmp_path, "l1", {"code.txt": "lease\n"})
+    rc, lines = land_batch([one[0]], gates=gates, trial=real_trial)
+    assert rc == 0, lines
+    assert len(runs()) == 2, "the base and the cycle: %s" % runs()
+    assert not any("is skipped" in line for line in lines), lines
+
+
+def test_control_one_lease_that_applies_among_two_keeps_the_base_run(repo, tmp_path):
+    gates, runs = fake_gates(
+        tmp_path, rules=[*C_RULE, ("check:f", ["f1.txt"], True)], per_path=False
+    )
+    one = recorded_lease(repo, tmp_path, "l1", {"code.txt": "lease\n"})
+    two = recorded_lease(repo, tmp_path, "l2", {"f1.txt": "x\n"})
+    (repo / "code.txt").write_text("tip\n")
+    sh(repo, "commit", "-q", "-m", "chore: the tip moved", "--", "code.txt")
+    rc, lines = land_batch([one[0], two[0]], gates=gates, trial=real_trial)
+    assert not any("is skipped" in line for line in lines), lines
+    assert runs()[0] == ["check:c", "check:f"], "the base ran for the batch: %s" % runs()
+    assert two[1].ran == FULL, lines
+    assert rc == 1, "l1 is deferred on its conflict: %s" % lines
+
+
+def test_a_pick_that_lands_against_the_trial_reads_its_red_unjudged_never_new_or_known(
+    repo, tmp_path
+):
+    """Safety: the skipped base left no reading, so a red after a pick the trial called impossible is neither excused nor blamed."""
+    gates, runs = fake_gates(tmp_path, rules=C_RULE, per_path=False)
+    one = batch_lease(repo, "l1", {"code.txt": "lease\n"})
+
+    def wrong(_common, entry):
+        return dict.fromkeys(entry["ids"], "trial pick: planted")
+
+    rc, lines = land_batch([one[0]], gates=gates, trial=wrong)
+    assert rc == 1, lines
+    assert len(runs()) == 1, "only the cycle ran: %s" % runs()
+    assert any(line.startswith("unjudged: lease l1") for line in lines), lines
+    assert not any(line.startswith("red: lease l1") for line in lines), lines
+
+
+def test_a_trial_that_cannot_be_read_keeps_the_base_run(repo, tmp_path):
+    gates, runs = fake_gates(tmp_path, rules=C_RULE, per_path=False)
+    one = batch_lease(repo, "l1", {"code.txt": "lease\n"})
+
+    def broken(_common, _entry):
+        raise RuntimeError("planted")
+
+    rc, lines = land_batch([one[0]], gates=gates, trial=broken)
+    assert rc == 0, lines
+    assert len(runs()) == 2, runs()
