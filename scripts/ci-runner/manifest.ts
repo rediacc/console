@@ -25174,6 +25174,44 @@ export const GATES: readonly GateSpec[] = [
     },
   },
   {
+    id: 'check:ci-rule-registry',
+    run: 'npm run check:ci-rule-registry',
+    gate: true,
+    // Declared until the new files are tracked: path-trace refuses a trace that reads untracked files (whole-tree).
+    // Once committed, `npx tsx scripts/ci-runner/path-trace.ts --gate check:ci-rule-registry --write --replace-declared`.
+    paths: [
+      '.npmrc',
+      'package.json',
+      'packages/cli/src/i18n/locales/**',
+      'packages/shared/package.json',
+      'packages/shared/src/subscription/**',
+      'packages/www/src/content/docs/**',
+      'packages/www/src/i18n/translations/*.json',
+      'packages/www/src/i18n/translations/.naturalized-hashes.json',
+      'packages/www/src/i18n/translations/.translation-hashes.json',
+      'private/account',
+      'private/renet',
+      'scripts/gates/check-rule-registry.ts',
+      'scripts/lib/**',
+      'tsconfig.json',
+    ],
+    lists: [
+      'packages/shared/src',
+      'packages/shared/src/subscription',
+      'packages/www/src/content/docs',
+      'scripts',
+      'scripts/gates',
+    ],
+    pathsOrigin: 'declared',
+    leaves: ['scripts/gates/check-rule-registry.ts'],
+    ci: {
+      kind: 'step',
+      workflow: '.github/workflows/ci-quality.yml',
+      job: 'quality-content',
+      step: 'Licensing rules agree in every language',
+    },
+  },
+  {
     id: 'check:ci-seo',
     run: 'npm run check:ci-seo',
     slow: true, // needs build:www (131.9s); the runner demoted it anyway

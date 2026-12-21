@@ -2768,6 +2768,17 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 0.1,
     seconds: 0.3,
   },
+  'check:ci-rule-registry': {
+    tracedAt: '2026-12-21T18:10Z',
+    tree: '6c8ab27d336371175e6ec51b04a57e261aa9bfd6',
+    verdict: 'whole-tree',
+    reason:
+      'reads untracked files no manifest node builds (scripts/gates/check-rule-registry.ts (no manifest node builds it), packages/shared/src/subscription/prose-numbers.ts (no manifest node builds it), packages/shared/src/subscription/rule-number-words.ts (no manifest node builds it), and 3 more); no needs edge, paths or whole-tree hash covers an untracked file, so this verdict is not a fix. Local state a clean checkout never has: delete it, or re-trace in a lease (./run.sh worktree lease). Output CI has too: add the gate to .ci/policy/carry-exempt.json with kind cache',
+    reads: 269,
+    listed: 6,
+    coveragePct: 100,
+    seconds: 3.1,
+  },
   'check:ci-run-animation-coverage': {
     tracedAt: '2026-12-03T15:52Z',
     tree: 'fa0c6ae62f03742d0b4a94d176159ca4b52bf0bf',

@@ -1646,6 +1646,9 @@ jobs:
       - name: i18n value types match English
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.i18n_value_types
+      - name: Licensing rules agree in every language
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-rule-registry
       - name: Lint rule unit specs
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-lint-rule-units
