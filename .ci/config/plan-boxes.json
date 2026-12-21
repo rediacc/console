@@ -4364,6 +4364,26 @@
         "f9763990"
       ]
     },
+    "agent/plans/PLAN-pricing-audience-tabs.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 9,
+      "done": 0,
+      "open_sigs": [
+        "2c2fee9f",
+        "518cc89f",
+        "688c2aa2",
+        "9512a83e",
+        "a2f009d5",
+        "cbbdf593",
+        "d2ac3b23",
+        "dfd981d5",
+        "fdbd4a7f"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-pricing-billing-upgrade.md": {
       "status": "approved",
       "owner": "e08d0be9",
