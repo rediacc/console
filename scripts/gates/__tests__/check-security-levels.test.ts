@@ -316,6 +316,40 @@ const plants: Record<string, string> = {
     '  function a() {\n    return new Hono();\n  }\n  function b() {\n    return a();\n  }\n  b();\n  return app;'
   ),
   'an instance a default-exported function returns': `${gated}\nexport default function () {\n  return new Hono();\n}`,
+  // Review dfb54140: a helper whose instance is the body of an expression-bodied arrow, or one branch of a
+  // conditional, logical or sequence value, never becomes a factory; the bare use is refused where it sits.
+  'an instance an expression-bodied arrow builds, routed on the call': gated.replace(
+    '  return app;',
+    "  const make = () => new Hono();\n  make().get('/x', h);\n  return app;"
+  ),
+  'the app an expression-bodied arrow yields, routed on the call': gated.replace(
+    '  return app;',
+    "  const make = () => app;\n  make().get('/x', h);\n  return app;"
+  ),
+  'the app one branch of a returned conditional yields, routed on the call': gated.replace(
+    '  return app;',
+    "  function make() {\n    return x ? app : y;\n  }\n  make().get('/x', h);\n  return app;"
+  ),
+  'an instance one branch of an arrow conditional builds, routed on the call': gated.replace(
+    '  return app;',
+    "  const make = () => (x ? new Hono() : y);\n  make().get('/x', h);\n  return app;"
+  ),
+  'the app a returned ?? yields, routed on the call': gated.replace(
+    '  return app;',
+    "  function make() {\n    return x ?? app;\n  }\n  make().get('/x', h);\n  return app;"
+  ),
+  'the app a returned || yields, routed on the call': gated.replace(
+    '  return app;',
+    "  function make() {\n    return x || app;\n  }\n  make().get('/x', h);\n  return app;"
+  ),
+  'the app a returned sequence yields, routed on the call': gated.replace(
+    '  return app;',
+    "  function make() {\n    return (x, app);\n  }\n  make().get('/x', h);\n  return app;"
+  ),
+  'the app a conditional binds, routed on the binding': gated.replace(
+    '  return app;',
+    "  const pick = x ? app : y;\n  pick.get('/x', h);\n  return app;"
+  ),
   'a gate name shadowed by an enum': gated.replace(
     '  return app;',
     "  {\n    enum root { A }\n    app.get('/s', auth, root, h);\n  }\n  return app;"
@@ -397,6 +431,10 @@ const controls: Record<string, string> = {
   'a named top-level instance': gated
     .replace('  const app = new Hono();\n', '')
     .replace('\nexport function r()', '\nconst app = new Hono();\nexport function r()'),
+  'expression-bodied arrows, conditionals and logicals that yield no instance': gated.replace(
+    '  return app;',
+    "  const pickPath = () => (x ? '/a' : '/b');\n  const limit = x ?? 10;\n  const label = (y || 'none') && 'set';\n  app.get('/p', auth, root, async (c) => c.json(pickPath() ? limit : label));\n  return app;"
+  ),
   'a helper that returns the app, gated where its call is routed': gated.replace(
     '  return app;',
     "  const same = () => {\n    return app;\n  };\n  same().get('/z', auth, root, h);\n  return app;"
