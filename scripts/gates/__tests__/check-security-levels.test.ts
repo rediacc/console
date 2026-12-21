@@ -290,6 +290,32 @@ const plants: Record<string, string> = {
     '  return app;',
     "  function make() {\n    return app;\n  }\n  const reg = (make) => make().get('/x', auth, root, h);\n  return app;"
   ),
+  'an instance a helper returns, the helper never called': gated.replace(
+    '  return app;',
+    '  function make() {\n    return new Hono();\n  }\n  return app;'
+  ),
+  'an instance a helper returns, its call discarded': gated.replace(
+    '  return app;',
+    '  function make() {\n    return new Hono();\n  }\n  make();\n  return app;'
+  ),
+  'an instance a helper returns, routed and its call discarded': gated.replace(
+    '  return app;',
+    "  function make() {\n    return new Hono();\n  }\n  make().get('/x', auth, root, h);\n  return app;"
+  ),
+  'an instance an exported helper returns, its caller out of sight': gated.replace(
+    '\nexport function r()',
+    '\nexport function make() {\n  return new Hono();\n}\nexport function r()'
+  ),
+  'an instance built at depth and bound to no name': gated.replace(
+    '  return app;',
+    '  if (x) {\n    new Hono();\n  }\n  return app;'
+  ),
+  'an instance a helper returns, the helper exported by a specifier': `${gated}\nfunction make() {\n  return new Hono();\n}\nconst m = make();\nexport { make };`,
+  'an instance passed through two helpers, the outer call discarded': gated.replace(
+    '  return app;',
+    '  function a() {\n    return new Hono();\n  }\n  function b() {\n    return a();\n  }\n  b();\n  return app;'
+  ),
+  'an instance a default-exported function returns': `${gated}\nexport default function () {\n  return new Hono();\n}`,
   'a gate name shadowed by an enum': gated.replace(
     '  return app;',
     "  {\n    enum root { A }\n    app.get('/s', auth, root, h);\n  }\n  return app;"
@@ -364,6 +390,13 @@ const controls: Record<string, string> = {
     '  return app;',
     "  function sub() {\n    const s = new Hono();\n    s.get('/x', auth, root, h);\n    return s;\n  }\n  app.route('/s', sub());\n  sub().post('/y', root, auth, h);\n  return app;"
   ),
+  'a gated helper whose returned instance is bound, then mounted': gated.replace(
+    '  return app;',
+    "  function make() {\n    return new Hono();\n  }\n  const s = make();\n  s.get('/x', auth, root, h);\n  app.route('/s', s);\n  return app;"
+  ),
+  'a named top-level instance': gated
+    .replace('  const app = new Hono();\n', '')
+    .replace('\nexport function r()', '\nconst app = new Hono();\nexport function r()'),
   'a helper that returns the app, gated where its call is routed': gated.replace(
     '  return app;',
     "  const same = () => {\n    return app;\n  };\n  same().get('/z', auth, root, h);\n  return app;"

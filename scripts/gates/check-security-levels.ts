@@ -526,6 +526,10 @@ function isReference({ parent, key, binding }: Visit): boolean {
  *   expression statement, a `typeof`, or the target of a mount. Anywhere else (an argument to any other call,
  *   an inner arrow's result, an assignment, an object, a destructuring, `export { }`) routes could be added where
  *   the judge cannot follow, and it is refused.
+ * - an instance no name holds (a build, or a call of a helper that returns one, through its chain) must end bound
+ *   to a name, as the target of a mount, or in a `return` from a helper that is not exported and is called in this
+ *   file (whose call is then judged the same way). Discarded, returned from an exported or uncalled function, or
+ *   default-exported, it is counted as bound to no name and refused.
  *
  * A file oxc cannot parse, or one with no route, is refused: the safe direction.
  */
@@ -696,6 +700,56 @@ export function rootGateProblem(text: string): string | undefined {
     if (declared.filter((d) => d === f).length !== 1)
       return `the helper ${f} returns a Hono instance and its name is declared more than once, so a call of it may not be that helper`;
 
+  // An instance no name holds: a build, or a call of a helper that returns one, followed through its chain. Its
+  // routes are judged where they sit, but the instance itself must end up bound to a name, mounted, or returned
+  // from a helper this file calls; otherwise the caller that receives it is out of sight.
+  const anonymousFactories = new Set<string>();
+  const anonymous = (raw: AstNode): boolean => {
+    const n = unwrap(raw);
+    if (builds(n)) return true;
+    if (n.type !== 'CallExpression') return false;
+    const c = unwrap(n.callee as AstNode);
+    if (factoryCalled(n)) return anonymousFactories.has(name(c) ?? '');
+    return c.type === 'MemberExpression' && anonymous(c.object as AstNode);
+  };
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const { ret, fn } of instanceReturns())
+      if (fn && anonymous(ret.argument as AstNode))
+        for (const f of functionNames(fn))
+          if (!anonymousFactories.has(f)) {
+            anonymousFactories.add(f);
+            grew = true;
+          }
+  }
+  const calledFactories = new Set<string>();
+  for (const { node } of visits)
+    if (node.type === 'CallExpression' && factoryCalled(node))
+      calledFactories.add(name(unwrap(node.callee as AstNode)) ?? '');
+  const exportedNames = new Set<string>();
+  for (const { node } of visits)
+    if (node.type === 'ExportSpecifier') exportedNames.add(name(node.local) ?? '');
+  /** Whether a function leaves the file: a default export, or exported under any name it is called by. */
+  const exported = (fn: AstNode): boolean => {
+    const { parent } = climb(fn);
+    if (parent?.type === 'ExportDefaultDeclaration' || parent?.type === 'ExportNamedDeclaration')
+      return true;
+    if (parent?.type === 'VariableDeclarator') {
+      const declaration = parentOf.get(parent)?.parent;
+      if (declaration && climb(declaration).parent?.type === 'ExportNamedDeclaration') return true;
+    }
+    return functionNames(fn).some((f) => exportedNames.has(f));
+  };
+  /** Whether a `return` hands its instance to a caller in this file: a helper, not exported, called here. */
+  const returnsToCaller = (ret: AstNode): boolean => {
+    const fn = enclosingFunction(ret);
+    return (
+      fn !== undefined && !exported(fn) && functionNames(fn).some((f) => calledFactories.has(f))
+    );
+  };
+  const anon = new Set<AstNode>();
+  const unbound: AstNode[] = [];
+
   // The uses to judge: every instance a node starts (a reference to an instance name, a `new`, a createApp()),
   // and every Hono class name.
   const starts: AstNode[] = [];
@@ -711,7 +765,10 @@ export function rootGateProblem(text: string): string | undefined {
           return `line ${lineOf(node.start)} uses the helper ${n}, which returns a Hono instance, other than by calling it, so routes added on its result cannot be followed`;
       } else if (isHonoClass(n) && !(parent?.type === 'NewExpression' && key === 'callee'))
         return `line ${lineOf(node.start)} uses the Hono class ${n} other than by new, so its instances cannot be followed`;
-    } else if (builds(node) || factoryCalled(node)) starts.push(node);
+    } else if (builds(node) || factoryCalled(node)) {
+      starts.push(node);
+      if (anonymous(node)) anon.add(node);
+    }
   }
 
   const mountTargets = new Set<AstNode>();
@@ -793,17 +850,33 @@ export function rootGateProblem(text: string): string | undefined {
         if (problem) return problem;
         routes++;
       }
+      if (anon.has(use)) anon.add(call.parent);
       queue.push(call.parent);
       continue;
     }
     verdicts.push(() => {
+      const mounted = mountTargets.has(unwrap(child)) || mountTargets.has(use);
       if (parent?.type === 'VariableDeclarator' && key === 'init')
         return name(parent.id) ? undefined : handoff(use, `${label(child)} to a destructuring`);
+      if (
+        anon.has(use) &&
+        !mounted &&
+        !(parent?.type === 'ReturnStatement' && returnsToCaller(parent))
+      )
+        if (
+          parent?.type === 'ReturnStatement' ||
+          parent?.type === 'ExportDefaultDeclaration' ||
+          parent?.type === 'ExpressionStatement' ||
+          (parent?.type === 'UnaryExpression' && parent.operator === 'typeof')
+        ) {
+          unbound.push(use);
+          return undefined;
+        }
       if (parent?.type === 'ReturnStatement' || parent?.type === 'ExportDefaultDeclaration')
         return undefined;
       if (parent?.type === 'ExpressionStatement') return undefined;
       if (parent?.type === 'UnaryExpression' && parent.operator === 'typeof') return undefined;
-      if (mountTargets.has(unwrap(child)) || mountTargets.has(use)) return undefined;
+      if (mounted) return undefined;
       return handoff(use, label(child));
     });
   }
@@ -811,6 +884,12 @@ export function rootGateProblem(text: string): string | undefined {
     const problem = verdict();
     if (problem) return problem;
   }
+  if (unbound.length > 0)
+    return `it builds ${unbound.length} Hono instance(s) bound to no name (line ${unbound
+      .map((u) => lineOf(u.start))
+      .join(
+        ', '
+      )}), whose routes cannot be followed; bind each to a name that is mounted, or return it from a helper whose call is bound`;
   if (routes === 0) return 'it registers no route, so there is nothing to prove gated';
   return undefined;
 }
@@ -1806,6 +1885,23 @@ export function selftestCases(): ControlCase[] {
         ) !== undefined &&
         rootGateProblem(
           "const app = new Hono();\nconst auth = rootAuth();\nconst root = requireRole('root');\napp.get('/a', auth, root, handler);\nfoo(x);"
+        ) === undefined,
+    },
+    {
+      name: 'the root gate refuses an instance a helper returns that no name binds, and passes one bound and mounted',
+      ok:
+        /bound to no name/.test(
+          rootGateProblem(
+            "const app = new Hono();\nconst auth = rootAuth();\nconst root = requireRole('root');\napp.get('/a', auth, root, h);\nfunction make() {\n  return new Hono();\n}"
+          ) ?? ''
+        ) &&
+        /bound to no name/.test(
+          rootGateProblem(
+            "const app = new Hono();\nconst auth = rootAuth();\nconst root = requireRole('root');\napp.get('/a', auth, root, h);\nfunction make() {\n  return new Hono();\n}\nmake();"
+          ) ?? ''
+        ) &&
+        rootGateProblem(
+          "const app = new Hono();\nconst auth = rootAuth();\nconst root = requireRole('root');\napp.get('/a', auth, root, h);\nfunction make() {\n  return new Hono();\n}\nconst s = make();\ns.get('/x', auth, root, h);\napp.route('/s', s);"
         ) === undefined,
     },
     {
