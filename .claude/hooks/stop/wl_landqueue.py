@@ -91,6 +91,11 @@ def queue_view(common):
     return _queued(lq, common), {_lease_id(k): v for k, v in lq.deferred_leases(common).items()}
 
 
+def revive(common):
+    """Start the land queue's drainer again when it died with work owed (`land_queue.revive_drainer`, the second net after its watchdog): the line saying so, or "" when nothing was started. A watchdog killed with its whole process group left the queue idle until the next enqueue or `land --queue --status`, so the Stop hook runs this net every stop (fable report of lease agent-a663e0f734828c391, 2026-12-21)."""
+    return _land_queue().revive_drainer(common)
+
+
 def check(got, common):
     """The dropped lease ids of a stop's survey `got` (its `unlanded` rows; `parked` and `armed` ids count as held)."""
     queued, deferred = queue_view(common)

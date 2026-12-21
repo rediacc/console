@@ -4461,13 +4461,23 @@ def worktree_check(
                 )
         report = wl_worktrees.report_lines(got)
         held_by_arm = wl_worktrees.armed_lines(got)
+        revived = ""
+        try:
+            import wl_landqueue
+
+            revived = wl_landqueue.revive(wl_landqueue._land_queue().common_dir(pathlib.Path(root)))
+        except Exception as revive_exc:
+            revived = "drainer: the revive check raised %s: %s" % (
+                type(revive_exc).__name__,
+                str(revive_exc)[:160],
+            )
     except Exception as exc:
         text = M.N_WORKTREE_REPORT % ("  the survey raised %s: %s" % (type(exc).__name__, exc))
         outq_add(worklist, session_id, state_doc, "worktree-orphan", text, 3)
         return
     state_doc["worktrees"] = got["cache"]
     # Every note of this check rides ONE queue entry: `outq_add` keeps one entry per key, so a second call under "worktree-orphan" replaced the first (a hold or batching note was lost to the orphan report of the same stop).
-    notes = []
+    notes = [revived] if revived else []
     if got["unlanded"] and vm_check_running():
         # Landing a CLI or renet commit while an unpinned vm:check runs changes the tree it rebuilds from on every rdc call (a run of 2026-11-06 failed V1.1 that way), so the lease waits for the run: reported, not blocked. A pinned run builds from the kept clone, so vm_check_running reads False and the landing goes ahead.
         notes.append(M.N_WORKTREE_VMCHECK % wl_worktrees.unlanded_lines(got, session_id[:8]))

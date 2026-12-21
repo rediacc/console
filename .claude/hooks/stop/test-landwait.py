@@ -209,6 +209,23 @@ try:
     except RuntimeError:
         raised = True
     check("land_waiting: a reader failure propagates to the caller", raised, True)
+
+    # The Stop hook's second net for a drainer whose watchdog died with it: `revive` asks the queue's own revive_drainer with the common dir and passes its line through.
+    asked = []
+
+    class _Revive:
+        @staticmethod
+        def revive_drainer(common):
+            asked.append(common)
+            return "drainer: was not running with 2 entries owed (7 8); started again"
+
+    LQ._land_queue = lambda: _Revive
+    check(
+        "revive: the queue's revive line is passed through",
+        LQ.revive("/c")[:16],
+        "drainer: was not",
+    )
+    check("revive: the common dir reaches revive_drainer", asked, ["/c"])
 finally:
     LQ._land_queue = saved
 
