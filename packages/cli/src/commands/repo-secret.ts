@@ -37,6 +37,7 @@
 
 import { createHash } from 'node:crypto';
 import { type ConsoleSecretChangedData, consoleSecretChangedData } from '@rediacc/shared';
+import { POLICY_DEFAULTS } from '@rediacc/shared/config/defaults';
 import {
   canonicalJson,
   SECRET_FORK_POLICIES,
@@ -362,7 +363,7 @@ function secretEntryFromOptions(
   }
   const parsed = SecretEntrySchema.safeParse(entry);
   if (!parsed.success)
-    throw new ValidationError(parsed.error.issues[0]?.message ?? 'Invalid secret');
+    throw new ValidationError(parsed.error.issues[0]?.message ?? POLICY_DEFAULTS.INVALID_SECRET);
   return entry;
 }
 

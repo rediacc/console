@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { COMMITTED_FIXTURES, readManifest } from './kat-fixtures.js';
 
-const PLATFORMS = ['go', 'node', 'workerd', 'chromium'];
+const PLATFORMS = ['go', 'node', 'workerd', 'chromium'] as const;
 
 describe('PQ known-answer fixtures', () => {
   const m = readManifest();

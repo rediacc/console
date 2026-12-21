@@ -349,7 +349,8 @@ describe('a keyed raise (AP17, R7)', () => {
   });
 
   it('the schema refuses a hashed step that names no config key', async () => {
-    const { keyRef: _dropped, ...unnamed } = await hashedRaiseStep(RUN, KEY);
+    const { keyRef, ...unnamed } = await hashedRaiseStep(RUN, KEY);
+    expect(keyRef).toBeDefined();
     const parsed = RaiseActionRequestSchema.safeParse(
       await wireBody(unnamed, await keyedStepDigest(RUN, KEY))
     );

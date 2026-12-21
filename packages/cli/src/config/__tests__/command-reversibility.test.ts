@@ -72,7 +72,7 @@ const DISPUTED = [
   'repo pull',
   'repo push',
   'repo up',
-];
+] as const;
 
 function rowOf(pathKey: string): ReversibilityRow {
   const found = COMMAND_REVERSIBILITY[pathKey];
@@ -244,7 +244,7 @@ describe('approval tiers of the signed table', () => {
 
   it('follows the drafting rule for every other row', () => {
     for (const [pathKey, severity] of Object.entries(COMMAND_SEVERITY)) {
-      if (DISPUTED.includes(pathKey)) continue;
+      if ((DISPUTED as readonly string[]).includes(pathKey)) continue;
       expect(rowOf(pathKey).permitKind, pathKey).toEqual(draftedTiers(rowOf(pathKey), severity));
     }
   });

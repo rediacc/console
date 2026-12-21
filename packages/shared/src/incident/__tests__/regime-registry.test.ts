@@ -37,8 +37,8 @@ const AWARE = [
   '2024-02-29T00:00:00.000Z',
   '2026-12-31T12:30:00.000Z',
   '2026-03-30T08:15:00.000Z',
-];
-const OFFSETS_H = [0, 5, 30, 71];
+] as const;
+const OFFSETS_H = [0, 5, 30, 71] as const;
 
 function expectSameAsDirect(awareAt: string, offsetH: number, notified: boolean): void {
   const now = new Date(Date.parse(awareAt) + offsetH * 3_600_000);

@@ -13,7 +13,7 @@ import { loadFixtures, readManifest } from './kat-fixtures.js';
 
 const WORKER = fileURLToPath(new URL('./kat-worker.ts', import.meta.url));
 /** The flags PQ0 (b) sets on every crypto-running Worker. */
-const WORKERD_FLAGS = ['nodejs_compat', 'webcrypto_modern_algorithms'];
+const WORKERD_FLAGS = ['nodejs_compat', 'webcrypto_modern_algorithms'] as const;
 
 describe('PQ known answers on workerd', () => {
   it('opens and verifies every fixture case, refusing every negative', async () => {
@@ -30,7 +30,7 @@ describe('PQ known answers on workerd', () => {
       convertV4MiniflareOptions({
         modules: [{ type: 'ESModule', path: 'kat-worker.mjs', contents: out.outputFiles[0]!.text }],
         compatibilityDate: '2026-12-01',
-        compatibilityFlags: WORKERD_FLAGS,
+        compatibilityFlags: [...WORKERD_FLAGS],
       })
     );
     const fx = loadFixtures();

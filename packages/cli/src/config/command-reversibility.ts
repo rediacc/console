@@ -198,6 +198,7 @@ export function contractReversibility(
 ): ContractReversibility | undefined {
   const rowOf = COMMAND_REVERSIBILITY[input.pathKey];
   if (rowOf === undefined) return undefined;
-  const { reason: _reason, ...fields } = effectiveRow(rowOf, input, signedOff);
-  return fields;
+  const fields: Partial<ReversibilityRow> = { ...effectiveRow(rowOf, input, signedOff) };
+  delete fields.reason;
+  return fields as ContractReversibility;
 }

@@ -69,9 +69,11 @@ describe('repo licence payload v2 and v3', () => {
   });
 
   it('refuses a v3 payload missing a claim, and an unknown version', () => {
-    const { everPaid: _drop, ...noEverPaid } = v3;
+    const { everPaid, ...noEverPaid } = v3;
+    expect(everPaid).toBeDefined();
     expect(safeParseRepoLicense(noEverPaid)).toBeNull();
-    const { orgId: _org, ...noOrg } = v3;
+    const { orgId, ...noOrg } = v3;
+    expect(orgId).toBeDefined();
     expect(safeParseRepoLicense(noOrg)).toBeNull();
     expect(safeParseRepoLicense({ ...v3, version: 4 })).toBeNull();
     expect(safeParseRepoLicense({ ...v3, transferFrom: '' })).toBeNull();

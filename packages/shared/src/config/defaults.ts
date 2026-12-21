@@ -503,6 +503,9 @@ export const POLICY_DEFAULTS = {
 
   /** The label of a repo whose target carries no name */
   UNNAMED_REPO: 'an unnamed repo',
+
+  /** The message of a secret entry whose schema check names no issue */
+  INVALID_SECRET: 'Invalid secret',
 } as const;
 
 export const DEFAULTS = {

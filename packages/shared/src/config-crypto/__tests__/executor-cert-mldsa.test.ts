@@ -31,7 +31,7 @@ const ED_ROOT_PKCS8 = ED_ROOT.privateKey
 const COMPANY_SPKI = generateKeyPairSync('ed25519')
   .publicKey.export({ format: 'der', type: 'spki' })
   .toString('base64');
-const HOSTS = [`acme.${WK_PRODUCT_DOMAIN}`];
+const HOSTS = [`acme.${WK_PRODUCT_DOMAIN}`] as const;
 
 async function roots(): Promise<ExecutorCertRoot[]> {
   const eu = await importMldsaSeed(SEED_EU);

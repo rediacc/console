@@ -128,7 +128,7 @@ const SET = [
   'live-value',
   '--current',
   '',
-];
+] as const;
 
 describe('repo secret set: the per-key fork policy (PLAN-fu-secrets FK4)', () => {
   beforeEach(() => {
@@ -146,7 +146,7 @@ describe('repo secret set: the per-key fork policy (PLAN-fu-secrets FK4)', () =>
   });
 
   it('writes no policy by default, so the key is not carried into a fork', async () => {
-    await run(SET);
+    await run([...SET]);
     expect(mockWriteRepositorySecret).toHaveBeenCalledWith(
       expect.anything(),
       'app:latest',
@@ -215,7 +215,7 @@ describe('repo secret set: the per-key fork policy (PLAN-fu-secrets FK4)', () =>
     registerRepoSecretCommands(program.command('repo'));
     const set = program.commands[0]?.commands[0]?.commands.find((c) => c.name() === 'set');
     expect(set?.options.find((o) => o.long === '--fork')?.defaultValue).toBe('none');
-    await run(SET);
+    await run([...SET]);
     expect(mockWriteRepositorySecret.mock.calls[0]?.[3]).not.toHaveProperty('fork');
   });
 

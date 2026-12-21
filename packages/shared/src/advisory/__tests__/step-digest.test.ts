@@ -188,7 +188,8 @@ describe('the keyed step digest (AP17, R7)', () => {
     expect(await keyedStepDigest(ROTATE, rotated)).not.toBe(await keyedStepDigest(ROTATE, KEY));
     const otherConfig = { ...KEY, configId: 'cfg-2' };
     expect(await keyedStepDigest(ROTATE, otherConfig)).not.toBe(await keyedStepDigest(ROTATE, KEY));
-    const { keyRef: _dropped, ...unnamed } = hashed;
+    const { keyRef, ...unnamed } = hashed;
+    expect(keyRef).toBeDefined();
     await expect(hashedStepDigest(unnamed)).rejects.toBeInstanceOf(RawStepValueError);
   });
 
