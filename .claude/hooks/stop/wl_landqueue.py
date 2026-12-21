@@ -100,7 +100,11 @@ def revive_note(root):
     """The Stop hook's one line for `revive` under the checkout `root`: its line, "" when nothing was started, or the raise named as a note, so a broken queue reader never stops the worktree check (review fe113538.1)."""
     try:
         lq = _land_queue()
-        return lq.revive_drainer(lq.common_dir(pathlib.Path(root)))
+        # The common dir is read from the .git files (wl_core._repo_git_dirs), never by a git process: the Stop hook's git budget (test_wl_stop_speed_git.py) admits no new git site.
+        dirs = wl_core._repo_git_dirs(root)
+        if dirs is None:
+            return "drainer: the revive check could not run: no git dir above %s" % root
+        return lq.revive_drainer(dirs[1])
     except Exception as exc:
         return "drainer: the revive check raised %s: %s" % (type(exc).__name__, str(exc)[:160])
 

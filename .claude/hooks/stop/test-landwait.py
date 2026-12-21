@@ -35,6 +35,7 @@ def _by_file(name):
     return mod
 
 
+_REPO = str(pathlib.Path(__file__).resolve().parents[3])
 controls = _by_file("controls")
 T = controls.Controls("landwait", floor=24)
 check = T.check
@@ -237,23 +238,24 @@ try:
 
     class _Broken:
         @staticmethod
-        def common_dir(_root):
-            return "/c"
-
-        @staticmethod
         def revive_drainer(_common):
             raise OSError("queue log unreadable")
 
     LQ._land_queue = lambda: _Broken
     check(
         "revive_note: a raise is named as a note, never raised",
-        LQ.revive_note("/r"),
+        LQ.revive_note(_REPO),
         "drainer: the revive check raised OSError: queue log unreadable",
     )
     _Broken.revive_drainer = staticmethod(lambda _common: "drainer: started again")
     check(
+        "revive_note: a root with no git dir is named, never raised",
+        LQ.revive_note(_SCRATCH).startswith("drainer: the revive check could not run: no git dir"),
+        True,
+    )
+    check(
         "revive_note: the revive line reaches the note",
-        LQ.revive_note("/r"),
+        LQ.revive_note(_REPO),
         "drainer: started again",
     )
     # The worktree check's guard: an import failure of the queue reader is a note, never a raise (review 10b8d3e0.2).
@@ -264,7 +266,7 @@ try:
     _saved_mod = _sys.modules.get("wl_landqueue")
     _sys.modules["wl_landqueue"] = None  # makes `import wl_landqueue` raise ImportError
     try:
-        line = wl_checks.revive_line("/r")
+        line = wl_checks.revive_line(_REPO)
     finally:
         # Restore only what was there: a None entry would make every later import fail (review 482f1963.1).
         if _saved_mod is None:
@@ -279,7 +281,7 @@ try:
     LQ._land_queue = lambda: _Broken
     check(
         "revive_line: the revive note passes through",
-        wl_checks.revive_line("/r"),
+        wl_checks.revive_line(_REPO),
         "drainer: started again",
     )
 finally:
