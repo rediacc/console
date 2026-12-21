@@ -3416,8 +3416,8 @@ class GateCommands(NamedTuple):
 
 # scripts/ci-runner/quick-clone.ts LAND_BASE_UNAVAILABLE_EXIT: the pinned copy could not be set up and nothing ran.
 PINNED_UNAVAILABLE = 75
-# The batch's gate runs (the base, the cycle, the blame halving) take ci:quick's CPU share in the heavy pool (`REDIACC_SCOPE_CPU_WEIGHT`, read by lease_weight.py), so a landing is not starved by the lease runs beside it.
-CPU_WEIGHT_PREFIX = "REDIACC_SCOPE_CPU_WEIGHT=1000 "
+# The batch's gate runs (the base, the cycle, the blame halving) take ci:quick's CPU share in the heavy pool (`REDIACC_SCOPE_CPU_WEIGHT`, read by lease_weight.py), so a landing is not starved by the lease runs beside it; `REDIACC_RUN_WEIGHT` is the run's weight in the shared core grant, read by core_lease.py at run registration, so a gate run is not held to one floor's share of the cores either.
+CPU_WEIGHT_PREFIX = "REDIACC_SCOPE_CPU_WEIGHT=1000 REDIACC_RUN_WEIGHT=16 "
 # Read at call time, so a test of a caller (`worktree_lease`) plants its own.
 GATES = GateCommands(
     only=CPU_WEIGHT_PREFIX + "npm run ci --",

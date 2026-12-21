@@ -13,6 +13,7 @@ import time
 import pytest
 
 from rediacc_ci.dev import land_delta
+from rediacc_ci.dev import land_queue as lq
 from rediacc_ci.dev import worktree_land_run as run
 
 STUB = r"""
@@ -141,3 +142,24 @@ def test_the_gate_logs_are_pruned_to_the_newest(live, monkeypatch):
     left = sorted(p.name for p in folder.glob("gates.*.log"))
     assert left == ["gates.20260103T000000Z.1.0.log", "gates.20260104T000000Z.1.0.log"], left
     assert not fresh.exists()
+
+
+def test_the_batch_gate_runs_carry_the_run_weight():
+    """The batch's gate runs register with the core grant at weight 16 (core_lease.py reads REDIACC_RUN_WEIGHT), beside the scope's CPU weight."""
+    assert run.GATES.only.startswith("REDIACC_SCOPE_CPU_WEIGHT=1000 REDIACC_RUN_WEIGHT=16 ")
+    assert run.GATES.pinned.startswith("REDIACC_SCOPE_CPU_WEIGHT=1000 REDIACC_RUN_WEIGHT=16 ")
+
+
+def test_control_the_queue_floor_carries_no_run_weight(tmp_path, monkeypatch):
+    """A lease's floor keeps the default weight: its command line and environment name no REDIACC_RUN_WEIGHT."""
+    monkeypatch.delenv("REDIACC_RUN_WEIGHT", raising=False)
+    seen: dict = {}
+
+    def fake_run(argv, **kw):
+        seen["argv"], seen["env"] = argv, kw.get("env")
+        return subprocess.CompletedProcess(argv, 0, "", "")
+
+    monkeypatch.setattr(lq.subprocess, "run", fake_run)
+    lq.default_floor(tmp_path)
+    assert not any("REDIACC_RUN_WEIGHT" in str(a) for a in seen["argv"]), seen
+    assert "REDIACC_RUN_WEIGHT" not in (seen["env"] or {}), seen

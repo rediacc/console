@@ -4657,8 +4657,10 @@ def test_read_report_keeps_settled_gates_and_never_invents_an_end():
 
 def test_the_runner_commands_of_a_batch_are_the_touched_print_and_the_only_run():
     assert run.GATES.select.endswith("--narrow --touched --print --json")
-    assert run.GATES.only == "REDIACC_SCOPE_CPU_WEIGHT=1000 npm run ci --"
-    assert run.GATES.pinned.startswith("REDIACC_SCOPE_CPU_WEIGHT=1000 python3 "), run.GATES.pinned
+    assert run.GATES.only == "REDIACC_SCOPE_CPU_WEIGHT=1000 REDIACC_RUN_WEIGHT=16 npm run ci --"
+    assert run.GATES.pinned.startswith(
+        "REDIACC_SCOPE_CPU_WEIGHT=1000 REDIACC_RUN_WEIGHT=16 python3 "
+    ), run.GATES.pinned
     assert run.GATES.receipts == "npx tsx scripts/ci-runner/trace-receipt.ts --valid --json", (
         "the live runner reads the receipts; the empty stand-in is a test's alone"
     )
