@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: es
-sourceHash: "1f2b8700cb4fa251"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d7b52786d30bb780"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Cadena de licencias y delegación
@@ -37,7 +37,7 @@ Solo las operaciones que validan al nivel completo leen o avanzan el estado de c
 
 ## Cómo se emite y se renueva una licencia
 
-La estación de trabajo solicita una licencia con la sesión iniciada, y el servidor la firma con el siguiente número de secuencia. La renovación se ejecuta desde la máquina, que no tiene credenciales de cuenta: la propia licencia instalada es la prueba del derecho. Una renovación mantiene la identidad del repositorio y obtiene nuevas ventanas de validez. Nunca falla por superar el límite de máquinas, mientras que una emisión nueva sí. Consulta [Renovación de licencias en las máquinas](/es/docs/subscription-licensing-renewal).
+La estación de trabajo solicita una licencia con la sesión iniciada, y el servidor la firma con el siguiente número de secuencia. La renovación se ejecuta desde la máquina, que no tiene credenciales de cuenta: la propia licencia instalada es la prueba del derecho. Una renovación mantiene la identidad del repositorio y obtiene nuevas ventanas de validez. En un plan de pago nunca falla por superar el límite de máquinas, mientras que una emisión nueva sí. En un plan ofrecido sin coste, una renovación por encima del límite se rechaza, salvo durante los 30 días posteriores al fin de un plan de pago. Consulta [Renovación de licencias en las máquinas](/es/docs/subscription-licensing-renewal).
 
 Una renovación puede rechazarse con uno de estos códigos. Un rechazo deja intacta la licencia instalada.
 
@@ -48,6 +48,7 @@ Una renovación puede rechazarse con uno de estos códigos. Un rechazo deja inta
 | `DELEGATION_CERT_INVALID`, `DELEGATION_CERT_EXPIRED`, `DELEGATION_CERT_REVOKED` | El certificado de delegación adjunto falló, caducó o se revocó |
 | `LICENSE_IDENTITY_MISMATCH` | La máquina no es la licenciada y ha pasado la gracia de 40 días |
 | `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED`, `TRIAL_REQUIRED` | La suscripción necesita atención |
+| `RENEWAL_OVER_MACHINE_LIMIT` | En un plan ofrecido sin coste, la renovación superaría el límite de máquinas y ya han pasado los 30 días posteriores al fin de un plan de pago |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | El repositorio pertenece a otra suscripción |
 | `LICENSE_RENEWAL_FAILED` | Cualquier otro fallo |
 

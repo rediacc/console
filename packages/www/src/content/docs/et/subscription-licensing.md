@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: et
-sourceHash: "96f1e002bef721a3"
-sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
+sourceHash: "723426e0d1bf8f34"
+sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
 # Tellimus ja litsentsid
@@ -17,10 +17,10 @@ Litsentsimine otsustab, mitu masinat tellimus katab ja kas hoidlat tohib luua, s
 
 ## Kaks piirangu liiki
 
-- **Ujuvlitsentsid** loevad korraga aktiivseid masinaid. Masin hoiab pesa, kui see loob, kopeerib, teisaldab või taastab serverit või uuendab litsentsi, ning 5 tundi pärast seda. Vaata [Masinapesad ja klastrid](/et/docs/subscription-licensing-slots).
+- **Ujuvlitsentsid** loevad korraga aktiivseid masinaid. Masin hoiab pesa, kui see loob, kopeerib, teisaldab või taastab serverit või uuendab litsentsi, ning 5 tundi pärast seda; litsentsi värskendus, mis midagi ei muuda, pesa ei hoia. Alates 17. jaanuarist 2027 katab iga litsents kalendrikuus (UTC) kuni 5 erinevat masinat; tasuta pakutaval paketil on see arv 3 masinapesa kohta. Vaata [Masinapesad ja klastrid](/et/docs/subscription-licensing-slots).
 - **Hoidla litsentsid** on allkirjastatud failid, mis volitavad ühte hoidlat ühes masinas. Need kannavad plaani piiranguid ja aegumist. Vaata [Mida iga toiming vajab](/et/docs/subscription-licensing-operations).
 
-Plaani piirangud pärinevad ühest tabelist jagatud paketis ning test tagab, et [hinnalehe](/et/pricing) ujuvlitsentside ja meeskondade lahtrid vastavad samale tabelile. Iga ujuvlitsents aktiveerib ühe masina.
+Plaani piirangud pärinevad ühest tabelist jagatud paketis ning test tagab, et [hinnalehe](/et/pricing) ujuvlitsentside ja meeskondade lahtrid vastavad samale tabelile. Iga ujuvlitsents aktiveerib korraga ühe masina.
 
 | Pakett | Ujuvlitsentsid | Masinaid litsentsi kohta | Hoidla suurus (GB) | Seadistusi kuus | Kasutajad | Hoidlad | Protsessoreid masina kohta | Kuuhind litsentsi kohta (USD) |
 |---|---|---|---|---|---|---|---|---|

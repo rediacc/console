@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: tr
-sourceHash: "96f1e002bef721a3"
-sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
+sourceHash: "723426e0d1bf8f34"
+sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
 # Abonelik ve Lisanslama
@@ -17,10 +17,10 @@ Lisanslama, bir aboneliğin kaç makineyi kapsadığına ve bir deponun oluştur
 
 ## İki tür limit
 
-- **Kayan lisanslar** aynı anda etkin olan makineleri sayar. Bir makine; bir sunucu oluştururken, kopyalarken, taşırken veya geri yüklerken ya da bir lisansı yenilerken ve sonrasındaki 5 saat boyunca bir yuva tutar. Bkz. [Makine yuvaları ve kümeler](/en/docs/subscription-licensing-slots).
+- **Kayan lisanslar** aynı anda etkin olan makineleri sayar. Bir makine; bir sunucu oluştururken, kopyalarken, taşırken veya geri yüklerken ya da bir lisansı yenilerken ve sonrasındaki 5 saat boyunca bir yuva tutar; hiçbir şeyi değiştirmeyen bir lisans yenilemesi yuva tutmaz. 17 Ocak 2027'den itibaren her lisans bir takvim ayında (UTC) en fazla 5 farklı makineyi kapsar; ücretsiz sağlanan bir planda bu sayı makine yuvası başına 3'tür. Bkz. [Makine yuvaları ve kümeler](/en/docs/subscription-licensing-slots).
 - **Depo lisansları**, bir makinedeki bir depoya yetki veren imzalı dosyalardır. Plan limitlerini ve bir son kullanma tarihini taşırlar. Bkz. [Her işlemin ihtiyaç duyduğu](/en/docs/subscription-licensing-operations).
 
-Plan limitleri paylaşılan paketteki tek bir tablodan gelir ve [fiyatlandırma sayfasındaki](/en/pricing) değişken lisans ve ekip hücrelerinin aynı tabloyla uyumlu olduğunu bir test doğrular. Her değişken lisans bir makineyi etkinleştirir.
+Plan limitleri paylaşılan paketteki tek bir tablodan gelir ve [fiyatlandırma sayfasındaki](/en/pricing) değişken lisans ve ekip hücrelerinin aynı tabloyla uyumlu olduğunu bir test doğrular. Her değişken lisans aynı anda bir makineyi etkinleştirir.
 
 | Plan | Kayan lisanslar | Lisans başına makine | Depo boyutu (GB) | Aylık kurulum | Kullanıcılar | Depolar | Makine başına CPU | Lisans başına aylık fiyat (USD) |
 |---|---|---|---|---|---|---|---|---|

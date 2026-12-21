@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: zh
-sourceHash: "6c44d6285d00828e"
+sourceHash: "5df87def49a5710e"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -39,7 +39,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 ## 迁移虚拟机
 
-机器 ID 由硬件标识符派生而来，当提供商迁移虚拟机时会发生变化。在机器 ID 不再匹配之后，许可证仍会被接受 40 天，下一次刷新会把它绑定到新的 ID。仓库继续运行，无需任何手动步骤。用 `rdc machine status <machine> --system --licenses` 检查。
+机器 ID 由硬件标识符派生而来，当提供商迁移虚拟机时会发生变化。在机器 ID 不再匹配之后，许可证仍会被接受 40 天，下一次刷新会把它绑定到新的 ID。对于从未付费的组织，在免费提供的套餐上，这一宽限期为 72 小时。仓库继续运行，无需任何手动步骤；在这 40 天内，迁移后的机器在[每月不同机器数量限制](/zh/docs/subscription-licensing-slots#different-machines-in-a-month)中计为同一台机器。用 `rdc machine status <machine> --system --licenses` 检查。
 
 ## 故障恢复
 

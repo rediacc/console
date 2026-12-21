@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: pt
-sourceHash: "1f2b8700cb4fa251"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d7b52786d30bb780"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Cadeia de Licenças e Delegação
@@ -37,7 +37,7 @@ Só as operações que validam ao nível completo leem ou fazem avançar o estad
 
 ## Como uma licença é emitida e renovada
 
-A estação de trabalho pede uma licença enquanto está autenticada, e o servidor assina-a com o número de sequência seguinte. A renovação corre a partir da máquina, que não tem credenciais de conta: a própria licença instalada é a prova de direito. Uma renovação mantém a identidade do repositório e obtém novas janelas de validade. Nunca falha por se exceder o limite de máquinas, ao contrário de uma nova emissão. Consulte [Renovação de licenças nas máquinas](/pt/docs/subscription-licensing-renewal).
+A estação de trabalho pede uma licença enquanto está autenticada, e o servidor assina-a com o número de sequência seguinte. A renovação corre a partir da máquina, que não tem credenciais de conta: a própria licença instalada é a prova de direito. Uma renovação mantém a identidade do repositório e obtém novas janelas de validade. Num plano pago, nunca falha por se exceder o limite de máquinas, ao contrário de uma nova emissão. Num plano disponibilizado sem custos, uma renovação acima do limite é recusada, exceto durante os 30 dias após o fim de um plano pago. Consulte [Renovação de licenças nas máquinas](/pt/docs/subscription-licensing-renewal).
 
 Uma renovação pode ser recusada com um destes códigos. Uma recusa deixa a licença instalada intacta.
 
@@ -48,6 +48,7 @@ Uma renovação pode ser recusada com um destes códigos. Uma recusa deixa a lic
 | `DELEGATION_CERT_INVALID`, `DELEGATION_CERT_EXPIRED`, `DELEGATION_CERT_REVOKED` | O certificado de delegação anexado falhou, expirou ou foi revogado |
 | `LICENSE_IDENTITY_MISMATCH` | A máquina não é a licenciada e o período de tolerância de 40 dias já passou |
 | `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED`, `TRIAL_REQUIRED` | A subscrição precisa de atenção |
+| `RENEWAL_OVER_MACHINE_LIMIT` | Num plano disponibilizado sem custos, a renovação excederia o limite de máquinas e já passaram os 30 dias após o fim de um plano pago |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | O repositório pertence a uma subscrição diferente |
 | `LICENSE_RENEWAL_FAILED` | Qualquer outra falha |
 

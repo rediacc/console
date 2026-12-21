@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: tr
-sourceHash: "6c44d6285d00828e"
+sourceHash: "5df87def49a5710e"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -39,7 +39,7 @@ Doğrulama makinede gerçekleşir; bu yüzden çalışan komutlar hesap sunucusu
 
 ## Bir VM'yi taşıma
 
-Makine kimliği donanım tanımlayıcılarından türetilir ve bir sağlayıcı bir VM'yi taşıdığında değişir. Bir lisans, makine kimliği eşleşmeyi bıraktıktan sonra 40 gün daha kabul edilir ve sonraki yenileme onu yeni kimliğe bağlar. Depolar elle adım olmadan çalışmaya devam eder. `rdc machine status <machine> --system --licenses` ile denetleyin.
+Makine kimliği donanım tanımlayıcılarından türetilir ve bir sağlayıcı bir VM'yi taşıdığında değişir. Bir lisans, makine kimliği eşleşmeyi bıraktıktan sonra 40 gün daha kabul edilir ve sonraki yenileme onu yeni kimliğe bağlar. Hiç ödeme yapmamış bir kuruluşun ücretsiz sağlanan planında bu ek süre 72 saattir. Depolar elle adım olmadan çalışmaya devam eder ve bu 40 gün içinde taşınan makine, [aylık farklı makine sınırı](/en/docs/subscription-licensing-slots#different-machines-in-a-month) açısından aynı makine sayılır. `rdc machine status <machine> --system --licenses` ile denetleyin.
 
 ## Hatalardan kurtarma
 

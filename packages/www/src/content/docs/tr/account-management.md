@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: tr
-sourceHash: "150ce8acedc1c59e"
-sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
+sourceHash: "39ff740996bdce8e"
+sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
 # Hesap Yönetimi
@@ -23,7 +23,7 @@ Her organizasyonun benzersiz bir adı (varsayılan olarak sahibin e-postası), b
 
 ## Plan limitleri
 
-Her plan, bir aboneliğin taşıdığı kayan lisansları ve bunlardan doğan limitleri belirler. Bir kayan lisans bir makineyi etkinleştirir.
+Her plan, bir aboneliğin taşıdığı kayan lisansları ve bunlardan doğan limitleri belirler. Bir kayan lisans aynı anda bir makineyi etkinleştirir. Bir makinenin nasıl sayıldığı için [Makine Yuvaları ve Kümeler](/en/docs/subscription-licensing-slots) sayfasına bakın.
 
 | Plan | Kayan lisanslar | Lisans başına makine | Depo boyutu (GB) | Aylık kurulum | Kullanıcılar | Depolar | Makine başına CPU | Lisans başına aylık fiyat (USD) |
 |---|---|---|---|---|---|---|---|---|

@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.3
 language: it
-sourceHash: "211091fb9ee3fb61"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d06447a562a9bdfe"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Rinnovo della licenza sulle macchine
@@ -34,6 +34,7 @@ Un repository con licenza scaduta non blocca gli altri sulla stessa macchina.
 | L'abbonamento è scaduto, sospeso o oltre il periodo di tolleranza | Fatturazione. Il rinnovo riprende quando l'abbonamento è attivo |
 | Il certificato di delega è scaduto o revocato | Rinnova il certificato sul server on-premise |
 | La macchina non corrisponde più e i 40 giorni di tolleranza sono trascorsi | Riemetti dalla macchina attuale |
+| Su un piano fornito senza costi, il rinnovo porterebbe l'organizzazione oltre il suo limite di macchine, e i 30 giorni successivi alla fine del suo piano a pagamento sono trascorsi (`RENEWAL_OVER_MACHINE_LIMIT`) | Rimuovi una macchina che non usi più, attendi che uno slot inattivo si liberi 5 ore dopo la sua ultima attività, oppure scegli un piano a pagamento. Su un piano a pagamento questo rinnovo non viene mai rifiutato |
 
 Un rinnovo rifiutato lascia intatta la licenza installata, e la macchina continua a funzionare con essa finché non scade definitivamente.
 

@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.3
 language: et
-sourceHash: "211091fb9ee3fb61"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d06447a562a9bdfe"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Litsentsi uuendamine masinates
@@ -34,6 +34,7 @@ sudo renet license renew
 | Tellimus on aegunud, peatatud või ületanud armuaja | Arveldus. Uuendus jätkub, kui tellimus on aktiivne |
 | Delegeerimissertifikaat on aegunud või tühistatud | Uuenda sertifikaat kohapealses serveris |
 | Masin enam ei ühti ja 40-päevane armuaeg on möödas | Anna uuesti välja praegusest masinast |
+| Tasuta pakutaval paketil viiks uuendus organisatsiooni üle tema masinapiirangu ja 30 päeva pärast tema tasulise paketi lõppu on möödas (`RENEWAL_OVER_MACHINE_LIMIT`) | Eemalda masin, mida sa enam ei kasuta, oota, kuni jõude pesa vabaneb 5 tundi pärast viimast tegevust, või vali tasuline pakett. Tasulisel paketil seda uuendust kunagi tagasi ei lükata |
 
 Tagasi lükatud uuendus jätab paigaldatud litsentsi puutumata ja masin töötab sellega edasi, kuni see lõplikult aegub.
 

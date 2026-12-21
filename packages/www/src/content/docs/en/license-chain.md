@@ -35,7 +35,7 @@ Only operations that validate at the full level read or advance the recorded cha
 
 ## How a license is issued and renewed
 
-The workstation requests a license while authenticated, and the server signs it with the next sequence number. Renewal runs from the machine, which holds no account credentials: the installed license itself is the proof of entitlement. A renewal keeps the repository identity and gets new validity windows. It never fails for being over the machine limit, while a new issuance does. See [License renewal on machines](/en/docs/subscription-licensing-renewal).
+The workstation requests a license while authenticated, and the server signs it with the next sequence number. Renewal runs from the machine, which holds no account credentials: the installed license itself is the proof of entitlement. A renewal keeps the repository identity and gets new validity windows. On a paid plan it never fails for being over the machine limit, while a new issuance does. On a plan provided at no charge, a renewal over the limit is refused, except during the 30 days after a paid plan ends. See [License renewal on machines](/en/docs/subscription-licensing-renewal).
 
 A renewal can be refused with one of these codes. A refusal leaves the installed license untouched.
 
@@ -46,6 +46,7 @@ A renewal can be refused with one of these codes. A refusal leaves the installed
 | `DELEGATION_CERT_INVALID`, `DELEGATION_CERT_EXPIRED`, `DELEGATION_CERT_REVOKED` | The attached delegation certificate failed, lapsed or was revoked |
 | `LICENSE_IDENTITY_MISMATCH` | The machine is not the licensed one and the 40-day grace has passed |
 | `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED`, `TRIAL_REQUIRED` | The subscription needs attention |
+| `RENEWAL_OVER_MACHINE_LIMIT` | On a plan provided at no charge, the renewal would exceed the machine limit and the 30 days after a paid plan ended have passed |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | The repository belongs to a different subscription |
 | `LICENSE_RENEWAL_FAILED` | Any other failure |
 

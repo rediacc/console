@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15
 language: it
-sourceHash: "5baa6dd65c628062"
-sourceCommit: "4a998fea0a9c05d6f84d66c137d5bf40d45f4c12"
+sourceHash: "a3db929d1bd05adc"
+sourceCommit: "603cfcbf513eacf735cd0511bb0ffe910b28a252"
 ---
 
 # Inventario del portale
@@ -20,7 +20,7 @@ L'inventario è la home del portale, all'indirizzo **/account/dashboard**. Rispo
 La barra sopra le schede contiene tre riquadri, in quest'ordine:
 
 - **Archiviazione backup** mostra lo spazio di backup ospitato usato rispetto alla quota del piano. Quando le macchine segnalano backup non riusciti nelle ultime 24 ore, il riquadro aggiunge il conteggio e quante macchine hanno risposto.
-- **Slot macchina** mostra gli slot in uso rispetto al totale della sottoscrizione. Una macchina occupa uno slot appena attiva una licenza.
+- **Slot macchina** mostra gli slot in uso rispetto al totale della sottoscrizione. Una macchina occupa uno slot mentre una licenza viene emessa o rinnovata su di essa e per le 5 ore successive.
 - **Crediti IA** mostra i crediti rimasti, oppure `Con il tuo provider` quando l'organizzazione usa un proprio provider di modelli.
 
 Ogni riquadro si compila man mano che arriva la sua risposta, quindi una risposta lenta non blocca mai le altre.

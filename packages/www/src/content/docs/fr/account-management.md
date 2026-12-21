@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: fr
-sourceHash: "150ce8acedc1c59e"
-sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
+sourceHash: "39ff740996bdce8e"
+sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
 # Gestion des comptes
@@ -23,7 +23,7 @@ Chaque organisation a un nom unique, qui est par défaut l'e-mail du propriétai
 
 ## Limites du plan
 
-Chaque offre définit les licences flottantes incluses dans un abonnement et les limites qui en découlent. Une licence flottante active une machine.
+Chaque offre définit les licences flottantes incluses dans un abonnement et les limites qui en découlent. Une licence flottante active une machine à la fois. Voir [Emplacements de machine et clusters](/fr/docs/subscription-licensing-slots) pour savoir comment une machine est comptée.
 
 | Offre | Licences flottantes | Machines par licence | Taille du dépôt (Go) | Configurations par mois | Utilisateurs | Dépôts | CPU par machine | Prix mensuel par licence (USD) |
 |---|---|---|---|---|---|---|---|---|

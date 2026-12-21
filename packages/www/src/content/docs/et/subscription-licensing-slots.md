@@ -1,32 +1,40 @@
 ---
 title: "Masinapesad ja klastrid"
-description: "Kuidas ujuvlitsentsid masinapesasid hõivavad ja vabastavad, kuidas väljastus uuendusest erineb ja kuidas klastreid mõõdetakse."
+description: "Kuidas ujuvlitsentsid masinapesasid hõivavad ja vabastavad, mitut erinevat masinat üks litsents kuus katab, kuidas väljastus uuendusest erineb ja kuidas klastreid mõõdetakse."
 category: "Guides"
 tags:
   - account
 subcategory: account
 order: 7.1
 language: et
-sourceHash: "3d270cd7686f5ccc"
-sourceCommit: "e3fe4aeea5dfda6e29051ba8458d1b52ad4ac872"
+sourceHash: "9d744232870b3782"
+sourceCommit: "43462924e7e06e84093c7bae1192bfc215e0ed55"
 ---
 
 # Masinapesad ja klastrid
 
-Iga ujuvlitsents katab ühe masina. Kontoserver jälgib, millistel masinatel on pesa, ja keeldub lisamast mahtu üle tellimuse. Plaani litsentside arv on [hinnalehel](/et/pricing).
+Iga ujuvlitsents katab korraga ühe masina. Kontoserver jälgib, millistel masinatel on pesa, ja keeldub lisamast mahtu üle tellimuse. Plaani litsentside arv on [hinnalehel](/et/pricing).
 
 ## Kuidas pesa hoitakse
 
-Masin hoiab pesa, kui see loob, kopeerib, teisaldab või taastab serverit või uuendab töötava serveri litsentsi, ning 5 tundi pärast seda. Iga selline toiming alustab 5 tunni arvestust uuesti ja seejärel vabaneb pesa ise. Nende hetkede vahel ei hoia töötav server ühtegi pesa ja see töötab igal juhul edasi. Üks pesa võib seega kuu jooksul katta mitut masinat, kui need kõik pole korraga aktiivsed.
+Masin hoiab pesa, kui see loob, kopeerib, teisaldab või taastab serverit või uuendab töötava serveri litsentsi, ning 5 tundi pärast seda. Iga selline toiming alustab 5 tunni arvestust uuesti ja seejärel vabaneb pesa ise. Litsentsi värskendus, mis midagi ei muuda, sest iga litsents masinas kehtib veel, ei hoia pesa. Nende hetkede vahel ei hoia töötav server ühtegi pesa ja see töötab igal juhul edasi. Üks pesa võib seega kuu jooksul teenindada mitut masinat, ükshaaval, allpool kirjeldatud kuupiirangu piires.
 
 Lagi tuleb tellimusest, seega jõustub läbiräägitud arv kohe, kui see on seatud. Tasuta paketil on 1 pesa, Professional paketil, mis on tingimustele vastajale tasuta, on 3 ja tasulisel paketil on üks pesa iga ujuvlitsentsi kohta.
 
+### Erinevad masinad kuus
+
+Alates 17. jaanuarist 2027, kui jõustub kasutustingimuste versioon 2026-12-18, katab iga litsents kalendrikuus (UTC) kuni 5 erinevat masinat, ükshaaval. Tasuta pakutava paketi puhul on see arv 3 masinapesa kohta: Tasuta paketil 3 masinat kuus, tasuta Professional paketil 9 ja 3 seni, kuni tasuta Professional töötab ajutiste piirangutega. Arvud kehtivad ühiselt kogu tellimusele ning tellimusvorm võib määrata muu arvu.
+
+- Keeldutakse ainult sellise masina litsentsimisest, mida selles kuus veel loetud pole. Uuendustest, varukoopiatest ja tööst masinas, mis on selles kuus juba loetud, ei keelduta kunagi.
+- Server, mis kolib 40-päevase armuaja jooksul uuele riistvarale (vaata [VM-i liigutamine](/et/docs/subscription-licensing-operations#moving-a-vm)), loetakse samaks masinaks.
+
 ## Väljastus blokeerib, uuendus mitte
 
-- **Uue litsentsi väljastamine peatub laes.** Kui iga pesa on hõivatud, ebaõnnestub päring koodiga `MAX_MACHINES_REACHED` ja midagi ei looda.
-- **Olemasoleva litsentsi uuendamine ei peatu kunagi.** Masin, mis uueneb, kui iga pesa on hõivatud, töötab edasi ja selle pesa märgitakse piiri ületanuks. Märge on portaalis jaotises Settings > Usage > Machine slots ja käsus `rdc plan status` ning see kustub, kui masin on taas piiri sees.
+- **Uue litsentsi väljastamine peatub laes.** Kui iga pesa on hõivatud, ebaõnnestub serveri loomine, kopeerimine, teisaldamine või taastamine masinas, millel pesa pole, koodiga `MAX_MACHINES_REACHED` ja midagi ei looda. See toimib jälle, kui mõni pesa vabaneb või litsentse lisatakse.
+- **Tasulisel paketil ei peatu olemasoleva litsentsi uuendamine kunagi.** Masin, mis uueneb, kui iga pesa on hõivatud, töötab edasi, olgu masin uuenenud ise või `rdc` selle eest, ja selle pesa märgitakse piiri ületanuks. Märge on portaalis jaotises Settings > Usage > Machine slots ja käsus `rdc plan status` ning see kustub, kui masin on taas piiri sees. Varukoopiad jätkuvad.
+- **Tasuta pakutaval paketil lükatakse piiri ületav uuendus tagasi** koodiga `RENEWAL_OVER_MACHINE_LIMIT`, välja arvatud 30 päeva jooksul pärast tasulise paketi lõppu. Paigaldatud litsents jääb alles ja masin töötab sellega edasi, kuni see lõplikult aegub.
 
-Masin, mis uuendab litsentsi, mis tal juba on, pole uus maht ja sellest keeldumine peataks varukoopiad infrastruktuuril, mis oli juba tasutud.
+Tasulisel paketil pole masin, mis uuendab litsentsi, mis tal juba on, uus maht ja sellest keeldumine peataks varukoopiad infrastruktuuril, mis oli juba tasutud.
 
 ## Kuised hoidla litsentsi väljastused
 

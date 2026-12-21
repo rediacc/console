@@ -1,32 +1,40 @@
 ---
 title: "Slots de Máquina e Clusters"
-description: "Como as licenças flutuantes reivindicam e libertam slots de máquina, em que a emissão difere da renovação e como os clusters são medidos."
+description: "Como as licenças flutuantes reivindicam e libertam slots de máquina, quantas máquinas diferentes uma licença abrange num mês, em que a emissão difere da renovação e como os clusters são medidos."
 category: "Guides"
 tags:
   - account
 subcategory: account
 order: 7.1
 language: pt
-sourceHash: "3d270cd7686f5ccc"
-sourceCommit: "e3fe4aeea5dfda6e29051ba8458d1b52ad4ac872"
+sourceHash: "9d744232870b3782"
+sourceCommit: "43462924e7e06e84093c7bae1192bfc215e0ed55"
 ---
 
 # Slots de Máquina e Clusters
 
-Cada licença flutuante abrange uma máquina. O servidor de contas acompanha as máquinas que detêm um slot e recusa acrescentar capacidade além da subscrição. O número de licenças por plano está na [página de preços](/pt/pricing).
+Cada licença flutuante abrange uma máquina de cada vez. O servidor de contas acompanha as máquinas que detêm um slot e recusa acrescentar capacidade além da subscrição. O número de licenças por plano está na [página de preços](/pt/pricing).
 
 ## Como um slot é mantido
 
-Uma máquina detém um slot enquanto cria, copia, move ou restaura um servidor, ou renova a licença de um servidor em execução, e durante as 5 horas seguintes. Cada uma dessas operações reinicia as 5 horas, e depois o slot é libertado por si. Fora desses momentos, um servidor em execução não detém nenhum slot, e continua a funcionar em qualquer caso. Um único slot pode, por isso, abranger várias máquinas ao longo de um mês, desde que nem todas estejam ativas ao mesmo tempo.
+Uma máquina detém um slot enquanto cria, copia, move ou restaura um servidor, ou renova a licença de um servidor em execução, e durante as 5 horas seguintes. Cada uma dessas operações reinicia as 5 horas, e depois o slot é libertado por si. Uma atualização de licença que não altera nada, porque todas as licenças da máquina continuam válidas, não detém nenhum slot. Fora desses momentos, um servidor em execução não detém nenhum slot, e continua a funcionar em qualquer caso. Um único slot pode, por isso, servir várias máquinas num mês, uma de cada vez, dentro do limite mensal descrito abaixo.
 
 O limite vem da subscrição, pelo que uma contagem negociada produz efeito assim que é definida. O plano Gratuito tem 1 slot, o Professional, gratuito para quem cumpre os requisitos, tem 3, e um plano pago tem um slot por cada licença flutuante.
 
+### Máquinas diferentes num mês
+
+A partir de 17 de janeiro de 2027, quando entra em vigor a versão 2026-12-18 dos Termos de Serviço, cada licença abrange até 5 máquinas diferentes num mês civil (UTC), uma de cada vez. Num plano disponibilizado sem custos, o valor é de 3 por slot de máquina: 3 máquinas por mês no plano Gratuito, 9 no Professional sem custos e 3 enquanto o Professional sem custos funcionar com limites provisórios. Os valores são partilhados por toda a subscrição, e um Formulário de Encomenda pode definir outro valor.
+
+- Só é recusado o licenciamento de uma máquina que ainda não foi contada nesse mês. As renovações, os backups e o trabalho numa máquina já contada nesse mês nunca o são.
+- Um servidor que passa para hardware novo dentro da tolerância de 40 dias de [Mover uma VM](/pt/docs/subscription-licensing-operations#moving-a-vm) conta como a mesma máquina.
+
 ## A emissão bloqueia, a renovação não
 
-- **Emitir uma licença nova pára no limite.** Com todos os slots ocupados, o pedido falha com `MAX_MACHINES_REACHED` e nada é aprovisionado.
-- **Renovar uma licença existente nunca pára.** Uma máquina que renova enquanto todos os slots estão ocupados continua a funcionar, e o seu slot é assinalado como acima do limite. A marca aparece no portal em Settings > Usage > Machine slots e no `rdc plan status`, e desaparece quando a máquina volta a estar dentro do limite.
+- **Emitir uma licença nova pára no limite.** Com todos os slots ocupados, criar, copiar, mover ou restaurar um servidor numa máquina que não detém nenhum slot falha com `MAX_MACHINES_REACHED` e nada é aprovisionado. Volta a funcionar assim que um slot fica livre ou são acrescentadas licenças.
+- **Num plano pago, renovar uma licença existente nunca pára.** Uma máquina que renova enquanto todos os slots estão ocupados continua a funcionar, quer a máquina renove por si quer o `rdc` renove por ela, e o seu slot é assinalado como acima do limite. A marca aparece no portal em Settings > Usage > Machine slots e no `rdc plan status`, e desaparece quando a máquina volta a estar dentro do limite. Os backups continuam.
+- **Num plano disponibilizado sem custos, uma renovação acima do limite é recusada** com `RENEWAL_OVER_MACHINE_LIMIT`, exceto durante os 30 dias após o fim de um plano pago. A licença instalada mantém-se, e a máquina continua a funcionar com ela até esta expirar em definitivo.
 
-Uma máquina que renova uma licença que já tem não é capacidade nova, e recusá-la pararia os backups numa infraestrutura que já estava paga.
+Num plano pago, uma máquina que renova uma licença que já tem não é capacidade nova, e recusá-la pararia os backups numa infraestrutura que já estava paga.
 
 ## Emissões mensais de licenças de repositório
 

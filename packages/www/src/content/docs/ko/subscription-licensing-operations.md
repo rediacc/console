@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: ko
-sourceHash: "6c44d6285d00828e"
+sourceHash: "5df87def49a5710e"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -39,7 +39,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 ## VM 이동
 
-머신 ID는 하드웨어 식별자에서 파생되며 공급자가 VM을 마이그레이션하면 바뀝니다. 라이선스는 머신 ID가 더 이상 일치하지 않아도 40일 동안 받아들여지고, 다음 갱신이 새 ID에 묶습니다. 리포지토리는 수동 단계 없이 계속 실행됩니다. `rdc machine status <machine> --system --licenses`로 확인하세요.
+머신 ID는 하드웨어 식별자에서 파생되며 공급자가 VM을 마이그레이션하면 바뀝니다. 라이선스는 머신 ID가 더 이상 일치하지 않아도 40일 동안 받아들여지고, 다음 갱신이 새 ID에 묶습니다. 한 번도 결제한 적이 없는 조직의 무료로 제공되는 플랜에서는 이 유예 기간이 72시간입니다. 리포지토리는 수동 단계 없이 계속 실행되며, 이 40일 동안 옮겨진 머신은 [한 달 동안의 서로 다른 머신 한도](/en/docs/subscription-licensing-slots#different-machines-in-a-month)에서 같은 머신으로 집계됩니다. `rdc machine status <machine> --system --licenses`로 확인하세요.
 
 ## 실패에서 복구
 

@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: it
-sourceHash: "96f1e002bef721a3"
-sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
+sourceHash: "723426e0d1bf8f34"
+sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
 # Abbonamento e licenze
@@ -17,10 +17,10 @@ Le licenze decidono quante macchine copre un abbonamento e se un repository può
 
 ## Due tipi di limite
 
-- **Le licenze flottanti** contano le macchine attive contemporaneamente. Una macchina detiene uno slot mentre crea, copia, sposta o ripristina un server, o rinnova una licenza, e per le 5 ore successive. Vedi [Slot delle macchine e cluster](/it/docs/subscription-licensing-slots).
+- **Le licenze flottanti** contano le macchine attive contemporaneamente. Una macchina detiene uno slot mentre crea, copia, sposta o ripristina un server, o rinnova una licenza, e per le 5 ore successive; un aggiornamento della licenza che non cambia nulla non ne detiene nessuno. Dal 17 gennaio 2027 ogni licenza copre fino a 5 macchine diverse in un mese solare (UTC); su un piano fornito senza costi il valore è 3 per slot di macchina. Vedi [Slot delle macchine e cluster](/it/docs/subscription-licensing-slots).
 - **Le licenze dei repository** sono file firmati che autorizzano un repository su una macchina. Portano i limiti del piano e una scadenza. Vedi [Cosa richiede ogni operazione](/it/docs/subscription-licensing-operations).
 
-I limiti dei piani derivano da un'unica tabella nel pacchetto condiviso, e un test verifica che le celle delle licenze flottanti e dei team nella [pagina dei prezzi](/it/pricing) coincidano con quella stessa tabella. Ogni licenza flottante attiva una macchina.
+I limiti dei piani derivano da un'unica tabella nel pacchetto condiviso, e un test verifica che le celle delle licenze flottanti e dei team nella [pagina dei prezzi](/it/pricing) coincidano con quella stessa tabella. Ogni licenza flottante attiva una macchina alla volta.
 
 | Piano | Licenze flottanti | Macchine per licenza | Dimensione del repository (GB) | Configurazioni al mese | Utenti | Repository | CPU per macchina | Prezzo mensile per licenza (USD) |
 |---|---|---|---|---|---|---|---|---|

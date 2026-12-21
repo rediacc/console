@@ -30,7 +30,7 @@ Each organization has a unique name, which defaults to the owner's email, a subs
 
 <!-- proof: plan-limit-table, plan-default-activations -->
 
-Each plan sets the floating licenses a subscription carries and the limits that follow from them. One floating license activates one machine.
+Each plan sets the floating licenses a subscription carries and the limits that follow from them. One floating license activates one machine at a time. See [Machine Slots and Clusters](/en/docs/subscription-licensing-slots) for how a machine is counted.
 
 <!-- >>> gen-docs: plan-limits -->
 <!-- The plan limits, rendered from the one plan-limit table in packages/shared/src/subscription/plan-limit-table.ts. -->

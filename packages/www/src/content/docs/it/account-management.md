@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: it
-sourceHash: "150ce8acedc1c59e"
-sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
+sourceHash: "39ff740996bdce8e"
+sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
 # Gestione dell'account
@@ -23,7 +23,7 @@ Ogni organizzazione ha un nome univoco, che per impostazione predefinita è l'em
 
 ## Limiti del piano
 
-Ogni piano stabilisce le licenze flottanti incluse in un abbonamento e i limiti che ne derivano. Una licenza flottante attiva una macchina.
+Ogni piano stabilisce le licenze flottanti incluse in un abbonamento e i limiti che ne derivano. Una licenza flottante attiva una macchina alla volta. Vedi [Slot delle macchine e cluster](/it/docs/subscription-licensing-slots) per come viene conteggiata una macchina.
 
 | Piano | Licenze flottanti | Macchine per licenza | Dimensione del repository (GB) | Configurazioni al mese | Utenti | Repository | CPU per macchina | Prezzo mensile per licenza (USD) |
 |---|---|---|---|---|---|---|---|---|

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: et
-sourceHash: "1f2b8700cb4fa251"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d7b52786d30bb780"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Litsentsiahelad ja delegeerimine
@@ -37,7 +37,7 @@ Ainult toimingud, mis kontrollivad täielikul tasemel, loevad või edendavad sal
 
 ## Kuidas litsents väljastatakse ja uuendatakse
 
-Töökoht taotleb litsentsi autenditult ja server allkirjastab selle järgmise järjenumbriga. Uuendus käib masinast, millel pole konto mandaate: paigaldatud litsents ise on õiguse tõend. Uuendus säilitab hoidla identiteedi ja saab uued kehtivusaknad. See ei ebaõnnestu kunagi masinapiirangu ületamise tõttu, uus väljastus aga ebaõnnestub. Vaata [Litsentsi uuendamine masinates](/et/docs/subscription-licensing-renewal).
+Töökoht taotleb litsentsi autenditult ja server allkirjastab selle järgmise järjenumbriga. Uuendus käib masinast, millel pole konto mandaate: paigaldatud litsents ise on õiguse tõend. Uuendus säilitab hoidla identiteedi ja saab uued kehtivusaknad. Tasulisel paketil ei ebaõnnestu see kunagi masinapiirangu ületamise tõttu, uus väljastus aga ebaõnnestub. Tasuta pakutaval paketil lükatakse piiri ületav uuendus tagasi, välja arvatud 30 päeva jooksul pärast tasulise paketi lõppu. Vaata [Litsentsi uuendamine masinates](/et/docs/subscription-licensing-renewal).
 
 Uuendusest saab keelduda ühe nende koodidega. Keeldumine jätab paigaldatud litsentsi puutumata.
 
@@ -48,6 +48,7 @@ Uuendusest saab keelduda ühe nende koodidega. Keeldumine jätab paigaldatud lit
 | `DELEGATION_CERT_INVALID`, `DELEGATION_CERT_EXPIRED`, `DELEGATION_CERT_REVOKED` | Lisatud delegeerimissertifikaat ebaõnnestus, aegus või tühistati |
 | `LICENSE_IDENTITY_MISMATCH` | Masin pole litsentsitud masin ja 40-päevane armuaeg on möödas |
 | `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED`, `TRIAL_REQUIRED` | Tellimus vajab tähelepanu |
+| `RENEWAL_OVER_MACHINE_LIMIT` | Tasuta pakutaval paketil ületaks uuendus masinapiirangu ja 30 päeva pärast tasulise paketi lõppu on möödas |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | Hoidla kuulub teisele tellimusele |
 | `LICENSE_RENEWAL_FAILED` | Mis tahes muu tõrge |
 

@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.3
 language: de
-sourceHash: "211091fb9ee3fb61"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d06447a562a9bdfe"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Lizenzerneuerung auf Maschinen
@@ -34,6 +34,7 @@ Ein abgelaufenes Repository blockiert die anderen auf derselben Maschine nicht.
 | Das Abonnement ist ausgelaufen, ausgesetzt oder über die Kulanzfrist hinaus | Abrechnung. Die Erneuerung läuft weiter, sobald das Abonnement aktiv ist |
 | Das Delegierungszertifikat ist abgelaufen oder widerrufen | Das Zertifikat auf dem On-Premise-Server erneuern |
 | Die Maschine passt nicht mehr, und die 40-tägige Kulanz ist verstrichen | Von der aktuellen Maschine neu ausstellen |
+| Bei einem kostenlos bereitgestellten Tarif würde die Erneuerung die Organisation über ihr Maschinenlimit bringen, und die 30 Tage nach dem Ende ihres kostenpflichtigen Tarifs sind vorbei (`RENEWAL_OVER_MACHINE_LIMIT`) | Entfernen Sie eine Maschine, die Sie nicht mehr nutzen, warten Sie, bis ein ungenutzter Slot 5 Stunden nach seiner letzten Aktivität frei wird, oder wählen Sie einen kostenpflichtigen Tarif. Bei einem kostenpflichtigen Tarif wird diese Erneuerung nie abgelehnt |
 
 Eine abgelehnte Erneuerung lässt die installierte Lizenz unberührt, und die Maschine läuft damit weiter, bis sie hart abläuft.
 

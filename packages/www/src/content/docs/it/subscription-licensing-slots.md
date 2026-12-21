@@ -1,32 +1,40 @@
 ---
 title: "Slot delle macchine e cluster"
-description: "Come le licenze flottanti rivendicano e rilasciano gli slot delle macchine, in cosa l'emissione differisce dal rinnovo e come vengono misurati i cluster."
+description: "Come le licenze flottanti rivendicano e rilasciano gli slot delle macchine, quante macchine diverse copre una licenza in un mese, in cosa l'emissione differisce dal rinnovo e come vengono misurati i cluster."
 category: "Guides"
 tags:
   - account
 subcategory: account
 order: 7.1
 language: it
-sourceHash: "3d270cd7686f5ccc"
-sourceCommit: "e3fe4aeea5dfda6e29051ba8458d1b52ad4ac872"
+sourceHash: "9d744232870b3782"
+sourceCommit: "43462924e7e06e84093c7bae1192bfc215e0ed55"
 ---
 
 # Slot delle macchine e cluster
 
-Ogni licenza flottante copre una macchina. Il server account tiene traccia di quali macchine detengono uno slot e rifiuta di aggiungere capacità oltre l'abbonamento. Il numero di licenze per piano è nella [pagina dei prezzi](/it/pricing).
+Ogni licenza flottante copre una macchina alla volta. Il server account tiene traccia di quali macchine detengono uno slot e rifiuta di aggiungere capacità oltre l'abbonamento. Il numero di licenze per piano è nella [pagina dei prezzi](/it/pricing).
 
 ## Come viene detenuto uno slot
 
-Una macchina detiene uno slot mentre crea, copia, sposta o ripristina un server, o rinnova la licenza di un server in esecuzione, e per le 5 ore successive. Ognuna di queste operazioni fa ripartire le 5 ore, dopodiché lo slot si rilascia da solo. Al di fuori di quei momenti un server in esecuzione non detiene alcuno slot, e continua a funzionare in ogni caso. Un solo slot può quindi coprire più macchine nell'arco di un mese, purché non siano tutte attive contemporaneamente.
+Una macchina detiene uno slot mentre crea, copia, sposta o ripristina un server, o rinnova la licenza di un server in esecuzione, e per le 5 ore successive. Ognuna di queste operazioni fa ripartire le 5 ore, dopodiché lo slot si rilascia da solo. Un aggiornamento della licenza che non cambia nulla, perché ogni licenza sulla macchina è ancora valida, non detiene alcuno slot. Al di fuori di quei momenti un server in esecuzione non detiene alcuno slot, e continua a funzionare in ogni caso. Un solo slot può quindi servire più macchine in un mese, una alla volta, entro il limite mensile descritto più sotto.
 
 Il tetto deriva dall'abbonamento, quindi un numero negoziato ha effetto non appena viene impostato. Il piano Gratuito ha 1 slot, Professional, gratuito se hai i requisiti, ne ha 3, e un piano a pagamento ha uno slot per ogni licenza flottante.
 
+### Macchine diverse in un mese
+
+Dal 17 gennaio 2027, quando entra in vigore la versione 2026-12-18 dei Termini di servizio, ogni licenza copre fino a 5 macchine diverse in un mese solare (UTC), una alla volta. Su un piano fornito senza costi il valore è 3 per slot di macchina: 3 macchine al mese sul piano Gratuito, 9 su Professional senza costi e 3 finché Professional senza costi funziona con limiti provvisori. I valori sono condivisi sull'intero abbonamento e un Modulo d'Ordine può fissare un valore diverso.
+
+- Viene rifiutata solo la concessione della licenza a una macchina non ancora conteggiata in quel mese. Rinnovi, backup e lavoro su una macchina già conteggiata in quel mese non vengono mai rifiutati.
+- Un server spostato su nuovo hardware entro i 40 giorni di tolleranza di [Spostare una VM](/it/docs/subscription-licensing-operations#moving-a-vm) conta come la stessa macchina.
+
 ## L'emissione blocca, il rinnovo no
 
-- **L'emissione di una nuova licenza si ferma al tetto.** Con ogni slot occupato, la richiesta fallisce con `MAX_MACHINES_REACHED` e non viene creato nulla.
-- **Il rinnovo di una licenza esistente non si ferma mai.** Una macchina che rinnova mentre ogni slot è occupato continua a funzionare, e il suo slot viene segnalato come oltre il limite. La segnalazione compare nel portale in Settings > Usage > Machine slots e in `rdc plan status`, e scompare quando la macchina rientra nel limite.
+- **L'emissione di una nuova licenza si ferma al tetto.** Con ogni slot occupato, creare, copiare, spostare o ripristinare un server su una macchina che non detiene alcuno slot fallisce con `MAX_MACHINES_REACHED` e non viene creato nulla. Torna a funzionare appena uno slot si libera o vengono aggiunte licenze.
+- **Su un piano a pagamento, il rinnovo di una licenza esistente non si ferma mai.** Una macchina che rinnova mentre ogni slot è occupato continua a funzionare, sia che la macchina si rinnovi da sola sia che `rdc` la rinnovi per lei, e il suo slot viene segnalato come oltre il limite. La segnalazione compare nel portale in Settings > Usage > Machine slots e in `rdc plan status`, e scompare quando la macchina rientra nel limite. I backup continuano.
+- **Su un piano fornito senza costi, un rinnovo oltre il limite viene rifiutato** con `RENEWAL_OVER_MACHINE_LIMIT`, tranne nei 30 giorni successivi alla fine di un piano a pagamento. La licenza installata resta al suo posto, e la macchina continua a funzionare con essa finché non scade definitivamente.
 
-Una macchina che rinnova una licenza che già detiene non è nuova capacità, e rifiutarla fermerebbe i backup su un'infrastruttura già pagata.
+Su un piano a pagamento, una macchina che rinnova una licenza che già detiene non è nuova capacità, e rifiutarla fermerebbe i backup su un'infrastruttura già pagata.
 
 ## Emissioni mensili di licenze di repository
 

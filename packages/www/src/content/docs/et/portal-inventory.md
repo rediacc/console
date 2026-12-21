@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15
 language: et
-sourceHash: "5baa6dd65c628062"
-sourceCommit: "4a998fea0a9c05d6f84d66c137d5bf40d45f4c12"
+sourceHash: "a3db929d1bd05adc"
+sourceCommit: "603cfcbf513eacf735cd0511bb0ffe910b28a252"
 ---
 
 # Portaali inventar
@@ -20,7 +20,7 @@ Inventar on portaali avaleht aadressil **/account/dashboard**. See vastab ühe p
 Kaartide kohal olev riba koosneb kolmest paanist selles järjekorras:
 
 - **Varunduse salvestusruum** näitab kasutatud majutatud varundusruumi paketi kvoodi suhtes. Kui masinad teatavad viimase 24 tunni ebaõnnestunud varundustest, lisab paan nende arvu ja selle, mitu masinat vastas.
-- **Masinakohad** näitavad kasutusel olevaid kohti tellimuse kogusumma suhtes. Masin võtab koha kohe, kui ta litsentsi aktiveerib.
+- **Masinakohad** näitavad kasutusel olevaid kohti tellimuse kogusumma suhtes. Masin hoiab kohta, kui sellele litsentsi väljastatakse või seda uuendatakse, ning 5 tundi pärast seda.
 - **Tehisintellekti krediit** näitab allesjäänud krediiti või teksti `Kasutusel on teie enda pakkuja`, kui organisatsioon kasutab oma mudelipakkujat.
 
 Iga paan täitub siis, kui selle vastus saabub, nii et aeglane vastus ei blokeeri kunagi teisi.

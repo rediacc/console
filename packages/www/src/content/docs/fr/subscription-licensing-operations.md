@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: fr
-sourceHash: "6c44d6285d00828e"
+sourceHash: "5df87def49a5710e"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -39,7 +39,7 @@ La validation a lieu sur la machine : les commandes en cours n'ont donc besoin d
 
 ## Déplacer une VM
 
-L'ID d'une machine dérive d'identifiants matériels et change lorsqu'un fournisseur migre une VM. Une licence reste acceptée pendant 40 jours après que l'ID de sa machine cesse de correspondre, et le prochain rafraîchissement la lie au nouvel ID. Les dépôts continuent de tourner sans étape manuelle. Vérifiez avec `rdc machine status <machine> --system --licenses`.
+L'ID d'une machine dérive d'identifiants matériels et change lorsqu'un fournisseur migre une VM. Une licence reste acceptée pendant 40 jours après que l'ID de sa machine cesse de correspondre, et le prochain rafraîchissement la lie au nouvel ID. Sur une offre fournie gratuitement à une organisation qui n'a jamais payé, ce délai est de 72 heures. Les dépôts continuent de tourner sans étape manuelle, et pendant ces 40 jours la machine déplacée compte comme la même machine pour la [limite mensuelle de machines différentes](/fr/docs/subscription-licensing-slots#different-machines-in-a-month). Vérifiez avec `rdc machine status <machine> --system --licenses`.
 
 ## Reprise après des échecs
 

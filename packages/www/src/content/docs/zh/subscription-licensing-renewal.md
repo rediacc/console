@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.3
 language: zh
-sourceHash: "211091fb9ee3fb61"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d06447a562a9bdfe"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # 机器上的许可证续期
@@ -34,6 +34,7 @@ sudo renet license renew
 | 订阅已失效、已暂停或已超过宽限期 | 处理计费。订阅恢复有效后，续期随即恢复 |
 | 委托证书已过期或已被吊销 | 在本地部署服务器上续期证书 |
 | 机器不再匹配，且 40 天宽限期已过 | 从当前机器重新签发 |
+| 在免费提供的套餐上，续期会使组织超出其机器数量限制，且其付费套餐结束后的 30 天已过（`RENEWAL_OVER_MACHINE_LIMIT`） | 移除一台不再使用的机器，等待某个空闲槽位在最后一次活动 5 小时后释放，或选择付费套餐。在付费套餐上，这种续期从不会被拒绝 |
 
 被拒绝的续期不会影响已安装的许可证，机器会继续使用它运行，直到它彻底过期。
 

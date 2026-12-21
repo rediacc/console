@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.3
 language: es
-sourceHash: "211091fb9ee3fb61"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d06447a562a9bdfe"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Renovación de licencias en las máquinas
@@ -34,6 +34,7 @@ Un repositorio con la licencia caducada no bloquea a los demás de la misma máq
 | La suscripción venció, está suspendida o ha pasado su periodo de gracia | Facturación. La renovación se reanuda cuando la suscripción está activa |
 | El certificado de delegación ha caducado o se ha revocado | Renueva el certificado en el servidor on-premise |
 | La máquina ya no coincide y ha pasado la gracia de 40 días | Vuelve a emitir desde la máquina actual |
+| En un plan ofrecido sin coste, la renovación dejaría a la organización por encima de su límite de máquinas, y ya han pasado los 30 días posteriores al fin de su plan de pago (`RENEWAL_OVER_MACHINE_LIMIT`) | Quita una máquina que ya no uses, espera a que una plaza inactiva se libere 5 horas después de su última actividad o elige un plan de pago. En un plan de pago esta renovación nunca se rechaza |
 
 Una renovación rechazada deja intacta la licencia instalada, y la máquina sigue funcionando con ella hasta que caduca definitivamente.
 

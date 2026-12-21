@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: pt
-sourceHash: "96f1e002bef721a3"
-sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
+sourceHash: "723426e0d1bf8f34"
+sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
 # Subscrição e Licenciamento
@@ -17,10 +17,10 @@ O licenciamento decide quantas máquinas uma subscrição abrange e se um reposi
 
 ## Dois tipos de limite
 
-- **As licenças flutuantes** contam as máquinas ativas em simultâneo. Uma máquina detém um slot enquanto cria, copia, move ou restaura um servidor, ou renova uma licença, e durante as 5 horas seguintes. Consulte [Slots de máquina e clusters](/pt/docs/subscription-licensing-slots).
+- **As licenças flutuantes** contam as máquinas ativas em simultâneo. Uma máquina detém um slot enquanto cria, copia, move ou restaura um servidor, ou renova uma licença, e durante as 5 horas seguintes; uma atualização de licença que não altera nada não detém nenhum. A partir de 17 de janeiro de 2027, cada licença abrange até 5 máquinas diferentes num mês civil (UTC); num plano disponibilizado sem custos, o valor é de 3 por slot de máquina. Consulte [Slots de máquina e clusters](/pt/docs/subscription-licensing-slots).
 - **As licenças de repositório** são ficheiros assinados que autorizam um repositório numa máquina. Trazem os limites do plano e uma expiração. Consulte [O que cada operação precisa](/pt/docs/subscription-licensing-operations).
 
-Os limites dos planos vêm de uma única tabela no pacote partilhado, e um teste garante que as células de licenças flutuantes e de equipas da [página de preços](/pt/pricing) coincidem com essa mesma tabela. Cada licença flutuante ativa uma máquina.
+Os limites dos planos vêm de uma única tabela no pacote partilhado, e um teste garante que as células de licenças flutuantes e de equipas da [página de preços](/pt/pricing) coincidem com essa mesma tabela. Cada licença flutuante ativa uma máquina de cada vez.
 
 | Plano | Licenças flutuantes | Máquinas por licença | Tamanho do repositório (GB) | Configurações por mês | Utilizadores | Repositórios | CPUs por máquina | Preço mensal por licença (USD) |
 |---|---|---|---|---|---|---|---|---|

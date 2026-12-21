@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: et
-sourceHash: "150ce8acedc1c59e"
-sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
+sourceHash: "39ff740996bdce8e"
+sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
 # Kontohaldus
@@ -23,7 +23,7 @@ Igal organisatsioonil on unikaalne nimi, mis on vaikimisi omaniku e-post, tellim
 
 ## Paketi piirangud
 
-Iga pakett määrab, mitu ujuvlitsentsi tellimus sisaldab ja millised piirangud sellest tulenevad. Üks ujuvlitsents aktiveerib ühe masina.
+Iga pakett määrab, mitu ujuvlitsentsi tellimus sisaldab ja millised piirangud sellest tulenevad. Üks ujuvlitsents aktiveerib korraga ühe masina. Kuidas masinat loetakse, vaata lehelt [Masinapesad ja klastrid](/et/docs/subscription-licensing-slots).
 
 | Pakett | Ujuvlitsentsid | Masinaid litsentsi kohta | Hoidla suurus (GB) | Seadistusi kuus | Kasutajad | Hoidlad | Protsessoreid masina kohta | Kuuhind litsentsi kohta (USD) |
 |---|---|---|---|---|---|---|---|---|

@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.3
 language: tr
-sourceHash: "211091fb9ee3fb61"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d06447a562a9bdfe"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Makinelerde Lisans Yenileme
@@ -34,6 +34,7 @@ Süresi dolmuş tek bir depo, aynı makinedeki diğerlerini engellemez.
 | Abonelik sona erdi, askıya alındı veya ek süresini aştı | Faturalandırma. Abonelik etkinleşince yenileme sürer |
 | Yetki devri sertifikasının süresi doldu veya iptal edildi | Sertifikayı şirket içi sunucuda yenileyin |
 | Makine artık eşleşmiyor ve 40 günlük ek süre geçti | Mevcut makineden yeniden düzenleyin |
+| Ücretsiz sağlanan bir planda yenileme kuruluşu makine sınırının üstüne çıkaracak ve ücretli planının bitişini izleyen 30 gün geçmiş (`RENEWAL_OVER_MACHINE_LIMIT`) | Artık kullanmadığınız bir makineyi kaldırın, boştaki bir yuvanın son etkinliğinden 5 saat sonra serbest kalmasını bekleyin veya ücretli bir plan seçin. Ücretli bir planda bu yenileme asla reddedilmez |
 
 Reddedilen bir yenileme, kurulu lisansa dokunmaz ve makine kesin olarak sona erene kadar onunla çalışmaya devam eder.
 

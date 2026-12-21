@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.3
 language: pt
-sourceHash: "211091fb9ee3fb61"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d06447a562a9bdfe"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Renovação de Licenças nas Máquinas
@@ -34,6 +34,7 @@ Um repositório caducado não bloqueia os outros na mesma máquina.
 | A subscrição caducou, está suspensa ou passou o seu período de tolerância | Faturação. A renovação retoma quando a subscrição fica ativa |
 | O certificado de delegação expirou ou foi revogado | Renove o certificado no servidor on-premise |
 | A máquina já não coincide e a tolerância de 40 dias passou | Volte a emitir a partir da máquina atual |
+| Num plano disponibilizado sem custos, a renovação colocaria a organização acima do seu limite de máquinas, e já passaram os 30 dias após o fim do seu plano pago (`RENEWAL_OVER_MACHINE_LIMIT`) | Remova uma máquina que já não utiliza, aguarde que um slot inativo fique livre 5 horas após a sua última atividade, ou escolha um plano pago. Num plano pago, esta renovação nunca é recusada |
 
 Uma renovação recusada deixa a licença instalada intacta, e a máquina continua a funcionar com ela até esta expirar em definitivo.
 

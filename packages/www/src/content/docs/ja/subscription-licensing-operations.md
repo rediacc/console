@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: ja
-sourceHash: "6c44d6285d00828e"
+sourceHash: "5df87def49a5710e"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -39,7 +39,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 ## VMの移動
 
-マシンIDは、ハードウェアの識別子から導出され、プロバイダーがVMを移行すると変わります。ライセンスは、マシンIDが一致しなくなってから40日間は、引き続き受け付けられ、次回の更新で、新しいIDに結び付けられます。リポジトリは、手動の操作なしで動作し続けます。`rdc machine status <machine> --system --licenses`で確認します。
+マシンIDは、ハードウェアの識別子から導出され、プロバイダーがVMを移行すると変わります。ライセンスは、マシンIDが一致しなくなってから40日間は、引き続き受け付けられ、次回の更新で、新しいIDに結び付けられます。一度も支払いをしていない組織の、無料で提供されるプランでは、この猶予は72時間です。リポジトリは、手動の操作なしで動作し続け、この40日間、移動したマシンは、[月ごとの異なるマシンの上限](/ja/docs/subscription-licensing-slots#different-machines-in-a-month)では同じマシンとして数えられます。`rdc machine status <machine> --system --licenses`で確認します。
 
 ## 失敗からの復旧
 

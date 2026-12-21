@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: de
-sourceHash: "96f1e002bef721a3"
-sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
+sourceHash: "723426e0d1bf8f34"
+sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
 # Abonnement & Lizenzierung
@@ -17,10 +17,10 @@ Die Lizenzierung entscheidet, wie viele Maschinen ein Abonnement abdeckt und ob 
 
 ## Zwei Arten von Limits
 
-- **Floating-Lizenzen** zählen gleichzeitig aktive Maschinen. Eine Maschine hält einen Slot, während sie einen Server erstellt, kopiert, verschiebt oder wiederherstellt oder eine Lizenz verlängert, und noch 5 Stunden danach. Siehe [Maschinen-Slots und Cluster](/de/docs/subscription-licensing-slots).
+- **Floating-Lizenzen** zählen gleichzeitig aktive Maschinen. Eine Maschine hält einen Slot, während sie einen Server erstellt, kopiert, verschiebt oder wiederherstellt oder eine Lizenz verlängert, und noch 5 Stunden danach; eine Lizenzaktualisierung, die nichts ändert, hält keinen. Ab dem 17. Januar 2027 deckt jede Lizenz bis zu 5 verschiedene Maschinen pro Kalendermonat (UTC) ab; bei einem kostenlos bereitgestellten Tarif sind es 3 pro Maschinen-Slot. Siehe [Maschinen-Slots und Cluster](/de/docs/subscription-licensing-slots).
 - **Repository-Lizenzen** sind signierte Dateien, die ein Repository auf einer Maschine berechtigen. Sie tragen die Plangrenzen und ein Ablaufdatum. Siehe [Was jede Operation braucht](/de/docs/subscription-licensing-operations).
 
-Die Plangrenzen stammen aus einer einzigen Tabelle im gemeinsamen Paket, und ein Test stellt sicher, dass die Zellen für Floating-Lizenzen und Teams auf der [Preisseite](/de/pricing) mit derselben Tabelle übereinstimmen. Jede Floating-Lizenz aktiviert eine Maschine.
+Die Plangrenzen stammen aus einer einzigen Tabelle im gemeinsamen Paket, und ein Test stellt sicher, dass die Zellen für Floating-Lizenzen und Teams auf der [Preisseite](/de/pricing) mit derselben Tabelle übereinstimmen. Jede Floating-Lizenz aktiviert jeweils eine Maschine.
 
 | Plan | Floating-Lizenzen | Maschinen pro Lizenz | Repository-Größe (GB) | Setups pro Monat | Benutzer | Repositories | CPUs pro Maschine | Monatspreis pro Lizenz (USD) |
 |---|---|---|---|---|---|---|---|---|

@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: zh
-sourceHash: "150ce8acedc1c59e"
-sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
+sourceHash: "39ff740996bdce8e"
+sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
 # 账户管理
@@ -23,7 +23,7 @@ sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
 
 ## 套餐限额
 
-每个套餐规定订阅包含的浮动许可证数量，以及由此带来的各项限额。一个浮动许可证可激活一台机器。
+每个套餐规定订阅包含的浮动许可证数量，以及由此带来的各项限额。一个浮动许可证同一时间可激活一台机器。机器如何计数，参见[机器槽位与集群](/zh/docs/subscription-licensing-slots)。
 
 | 套餐 | 浮动许可证 | 每个许可证的机器数 | 仓库大小 (GB) | 每月设置次数 | 用户 | 仓库 | 每台机器的 CPU | 每个许可证的月价格 (USD) |
 |---|---|---|---|---|---|---|---|---|

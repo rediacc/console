@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: it
-sourceHash: "6c44d6285d00828e"
+sourceHash: "5df87def49a5710e"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -39,7 +39,7 @@ La convalida avviene sulla macchina, quindi i comandi in esecuzione non richiedo
 
 ## Spostare una VM
 
-L'ID di una macchina deriva da identificatori hardware e cambia quando un provider migra una VM. Una licenza viene comunque accettata per 40 giorni dopo che l'ID della macchina smette di corrispondere, e il successivo aggiornamento la associa al nuovo ID. Ogni repository continua a funzionare senza alcun passaggio manuale. Controlla con `rdc machine status <machine> --system --licenses`.
+L'ID di una macchina deriva da identificatori hardware e cambia quando un provider migra una VM. Una licenza viene comunque accettata per 40 giorni dopo che l'ID della macchina smette di corrispondere, e il successivo aggiornamento la associa al nuovo ID. Su un piano fornito senza costi a un'organizzazione che non ha mai pagato, questo margine è di 72 ore. Ogni repository continua a funzionare senza alcun passaggio manuale, e entro quei 40 giorni la macchina spostata conta come la stessa macchina per il [limite mensile di macchine diverse](/it/docs/subscription-licensing-slots#different-machines-in-a-month). Controlla con `rdc machine status <machine> --system --licenses`.
 
 ## Recupero dagli errori
 

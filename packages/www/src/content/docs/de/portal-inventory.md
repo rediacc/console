@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15
 language: de
-sourceHash: "5baa6dd65c628062"
-sourceCommit: "4a998fea0a9c05d6f84d66c137d5bf40d45f4c12"
+sourceHash: "a3db929d1bd05adc"
+sourceCommit: "603cfcbf513eacf735cd0511bb0ffe910b28a252"
 ---
 
 # Portal-Inventar
@@ -20,7 +20,7 @@ Das Inventar ist die Startseite des Portals unter **/account/dashboard**. Es bea
 Die Leiste über den Karten enthält drei Kacheln in dieser Reihenfolge:
 
 - **Backup-Speicher** zeigt den belegten Backup-Speicherplatz im Verhältnis zum Kontingent des Plans. Melden Maschinen in den letzten 24 Stunden fehlgeschlagene Backups, ergänzt die Kachel die Anzahl und wie viele Maschinen geantwortet haben.
-- **Maschinenplätze** zeigt die belegten Plätze im Verhältnis zur Gesamtzahl des Abonnements. Eine Maschine belegt einen Platz, sobald sie eine Lizenz aktiviert.
+- **Maschinenplätze** zeigt die belegten Plätze im Verhältnis zur Gesamtzahl des Abonnements. Eine Maschine belegt einen Platz, während auf ihr eine Lizenz ausgestellt oder erneuert wird, und noch 5 Stunden danach.
 - **KI-Guthaben** zeigt das verbleibende Guthaben oder `Mit eigenem Anbieter`, wenn die Organisation einen eigenen Modellanbieter nutzt.
 
 Jede Kachel füllt sich, sobald ihre Antwort eintrifft, sodass eine langsame Antwort die anderen nie blockiert.

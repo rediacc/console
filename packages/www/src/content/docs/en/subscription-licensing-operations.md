@@ -37,7 +37,7 @@ Validation happens on the machine, so running commands need no connection to the
 
 ## Moving a VM
 
-A machine ID derives from hardware identifiers and changes when a provider migrates a VM. A license is still accepted for 40 days after its machine ID stops matching, and the next refresh binds it to the new ID. Repositories keep running with no manual step. Check with `rdc machine status <machine> --system --licenses`.
+A machine ID derives from hardware identifiers and changes when a provider migrates a VM. A license is still accepted for 40 days after its machine ID stops matching, and the next refresh binds it to the new ID. On a plan provided at no charge to an organization that has never paid, that grace is 72 hours. Repositories keep running with no manual step, and within those 40 days the moved machine counts as the same machine for the [monthly limit of different machines](/en/docs/subscription-licensing-slots#different-machines-in-a-month). Check with `rdc machine status <machine> --system --licenses`.
 
 ## Recovery from failures
 

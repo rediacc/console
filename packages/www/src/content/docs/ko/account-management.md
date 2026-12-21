@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: ko
-sourceHash: "150ce8acedc1c59e"
-sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
+sourceHash: "39ff740996bdce8e"
+sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
 # 계정 관리
@@ -23,7 +23,7 @@ sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
 
 ## 플랜 한도
 
-각 플랜은 구독에 포함되는 플로팅 라이선스 수와 그에 따른 한도를 정합니다. 플로팅 라이선스 하나로 머신 한 대를 활성화할 수 있습니다.
+각 플랜은 구독에 포함되는 플로팅 라이선스 수와 그에 따른 한도를 정합니다. 플로팅 라이선스 하나로 한 번에 머신 한 대를 활성화할 수 있습니다. 머신이 집계되는 방식은 [머신 슬롯과 클러스터](/en/docs/subscription-licensing-slots)를 참고하세요.
 
 | 플랜 | 플로팅 라이선스 | 라이선스당 머신 수 | 리포지토리 크기 (GB) | 월별 설정 횟수 | 사용자 | 리포지토리 | 머신당 CPU | 라이선스당 월 가격 (USD) |
 |---|---|---|---|---|---|---|---|---|

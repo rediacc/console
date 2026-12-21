@@ -10,7 +10,7 @@ language: en
 proofs:
   - id: usage-strip
     ref: private/account/web/src/components/inventory/UsageStrip.tsx#UsageStrip
-    hash: '6a6933508221'
+    hash: '746eee75adac'
   - id: machine-card
     ref: private/account/web/src/components/inventory/MachineCard.tsx#MachineCard
     hash: 'a1eed240e31c'
@@ -29,7 +29,7 @@ Inventory is the portal home at **/account/dashboard**. It answers two questions
 The strip above the cards holds three tiles, in this order:
 
 - **Backup storage** shows the hosted backup space used out of the plan quota. When machines report failed backups in the last 24 hours, the tile adds the count and how many machines answered.
-- **Machine slots** shows the slots in use out of the subscription's total. A machine takes a slot once it activates a license.
+- **Machine slots** shows the slots in use out of the subscription's total. A machine holds a slot while a license is issued or renewed on it and for 5 hours after.
 - **AI credits** shows the credits left, or `Using your own provider` when the organization runs its own model provider.
 
 Each tile fills in as its own answer arrives, so a slow answer never blocks the others.

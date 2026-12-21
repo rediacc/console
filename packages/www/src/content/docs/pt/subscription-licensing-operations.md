@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: pt
-sourceHash: "6c44d6285d00828e"
+sourceHash: "5df87def49a5710e"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -39,7 +39,7 @@ A validação acontece na máquina, pelo que os comandos em execução não prec
 
 ## Mover uma VM
 
-O ID de uma máquina deriva de identificadores de hardware e muda quando um fornecedor migra uma VM. Uma licença continua a ser aceite durante 40 dias depois de o ID da máquina deixar de coincidir, e a atualização seguinte associa-a ao novo ID. Os repositórios continuam a funcionar sem nenhum passo manual. Verifique com `rdc machine status <machine> --system --licenses`.
+O ID de uma máquina deriva de identificadores de hardware e muda quando um fornecedor migra uma VM. Uma licença continua a ser aceite durante 40 dias depois de o ID da máquina deixar de coincidir, e a atualização seguinte associa-a ao novo ID. Num plano disponibilizado sem custos a uma organização que nunca pagou, essa tolerância é de 72 horas. Os repositórios continuam a funcionar sem nenhum passo manual e, dentro desses 40 dias, a máquina movida conta como a mesma máquina para o [limite mensal de máquinas diferentes](/pt/docs/subscription-licensing-slots#different-machines-in-a-month). Verifique com `rdc machine status <machine> --system --licenses`.
 
 ## Recuperação de falhas
 

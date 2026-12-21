@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: pt
-sourceHash: "150ce8acedc1c59e"
-sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
+sourceHash: "39ff740996bdce8e"
+sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
 # Gestão de Conta
@@ -23,7 +23,7 @@ Cada organização tem um nome único, que por omissão é o e-mail do propriet�
 
 ## Limites do plano
 
-Cada plano define as licenças flutuantes que uma subscrição inclui e os limites que daí decorrem. Uma licença flutuante ativa uma máquina.
+Cada plano define as licenças flutuantes que uma subscrição inclui e os limites que daí decorrem. Uma licença flutuante ativa uma máquina de cada vez. Consulte [Slots de máquina e clusters](/pt/docs/subscription-licensing-slots) para saber como uma máquina é contada.
 
 | Plano | Licenças flutuantes | Máquinas por licença | Tamanho do repositório (GB) | Configurações por mês | Utilizadores | Repositórios | CPUs por máquina | Preço mensal por licença (USD) |
 |---|---|---|---|---|---|---|---|---|

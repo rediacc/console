@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: ko
-sourceHash: "1f2b8700cb4fa251"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d7b52786d30bb780"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # 라이선스 체인과 위임
@@ -37,7 +37,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## 라이선스 발급과 갱신 방식
 
-워크스테이션이 인증된 상태에서 라이선스를 요청하면, 서버가 다음 시퀀스 번호로 서명합니다. 갱신은 계정 자격 증명이 없는 머신에서 실행되며, 설치된 라이선스 자체가 자격의 증거입니다. 갱신은 리포지토리 ID를 유지하고 새 유효 기간을 받습니다. 머신 한도를 넘었다는 이유로 실패하는 일은 없지만, 새 발급은 그렇습니다. [머신의 라이선스 갱신](/en/docs/subscription-licensing-renewal)을 참고하세요.
+워크스테이션이 인증된 상태에서 라이선스를 요청하면, 서버가 다음 시퀀스 번호로 서명합니다. 갱신은 계정 자격 증명이 없는 머신에서 실행되며, 설치된 라이선스 자체가 자격의 증거입니다. 갱신은 리포지토리 ID를 유지하고 새 유효 기간을 받습니다. 유료 플랜에서는 머신 한도를 넘었다는 이유로 실패하는 일은 없지만, 새 발급은 그렇습니다. 무료로 제공되는 플랜에서는 한도를 넘는 갱신이 거부되며, 유료 플랜이 끝난 뒤 30일 동안은 예외입니다. [머신의 라이선스 갱신](/en/docs/subscription-licensing-renewal)을 참고하세요.
 
 갱신은 다음 코드 중 하나로 거부될 수 있습니다. 거부는 설치된 라이선스를 건드리지 않습니다.
 
@@ -48,6 +48,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 | `DELEGATION_CERT_INVALID`, `DELEGATION_CERT_EXPIRED`, `DELEGATION_CERT_REVOKED` | 첨부된 위임 인증서가 실패했거나, 만료되었거나, 폐기됨 |
 | `LICENSE_IDENTITY_MISMATCH` | 머신이 라이선스를 받은 머신이 아니며 40일 유예가 지남 |
 | `SUBSCRIPTION_LAPSED`, `GRACE_PERIOD_ENDED`, `TRIAL_REQUIRED` | 구독에 조치가 필요함 |
+| `RENEWAL_OVER_MACHINE_LIMIT` | 무료로 제공되는 플랜에서 갱신이 머신 한도를 넘게 되고, 유료 플랜이 끝난 뒤 30일이 지남 |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | 리포지토리가 다른 구독에 속함 |
 | `LICENSE_RENEWAL_FAILED` | 그 밖의 모든 실패 |
 

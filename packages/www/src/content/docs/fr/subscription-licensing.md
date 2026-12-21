@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: fr
-sourceHash: "96f1e002bef721a3"
-sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
+sourceHash: "723426e0d1bf8f34"
+sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
 # Abonnement et licences
@@ -17,10 +17,10 @@ Les licences déterminent combien de machines un abonnement couvre et si un dép
 
 ## Deux types de limite
 
-- **Les licences flottantes** comptent les machines actives simultanément. Une machine détient un emplacement tant qu'elle crée, copie, déplace ou restaure un serveur, ou renouvelle une licence, et pendant les 5 heures qui suivent. Voir [Emplacements de machine et clusters](/fr/docs/subscription-licensing-slots).
+- **Les licences flottantes** comptent les machines actives simultanément. Une machine détient un emplacement tant qu'elle crée, copie, déplace ou restaure un serveur, ou renouvelle une licence, et pendant les 5 heures qui suivent ; un rafraîchissement de licence qui ne change rien n'en détient aucun. À partir du 17 janvier 2027, chaque licence couvre jusqu'à 5 machines différentes par mois civil (UTC) ; sur une offre fournie gratuitement, ce chiffre est de 3 par emplacement de machine. Voir [Emplacements de machine et clusters](/fr/docs/subscription-licensing-slots).
 - **Les licences de dépôt** sont des fichiers signés qui autorisent un dépôt sur une machine. Elles portent les limites de l'offre et une expiration. Voir [Ce dont chaque opération a besoin](/fr/docs/subscription-licensing-operations).
 
-Les limites des offres proviennent d'une seule table du paquet partagé, et un test vérifie que les cellules des licences flottantes et des équipes de la [page des tarifs](/fr/pricing) correspondent à cette même table. Chaque licence flottante active une machine.
+Les limites des offres proviennent d'une seule table du paquet partagé, et un test vérifie que les cellules des licences flottantes et des équipes de la [page des tarifs](/fr/pricing) correspondent à cette même table. Chaque licence flottante active une machine à la fois.
 
 | Offre | Licences flottantes | Machines par licence | Taille du dépôt (Go) | Configurations par mois | Utilisateurs | Dépôts | CPU par machine | Prix mensuel par licence (USD) |
 |---|---|---|---|---|---|---|---|---|

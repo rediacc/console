@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: es
-sourceHash: "96f1e002bef721a3"
-sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
+sourceHash: "723426e0d1bf8f34"
+sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
 # Suscripción y licencias
@@ -17,10 +17,10 @@ Las licencias deciden cuántas máquinas cubre una suscripción y si se puede cr
 
 ## Dos tipos de límite
 
-- **Las licencias flotantes** cuentan las máquinas activas a la vez. Una máquina ocupa una plaza mientras crea, copia, mueve o restaura un servidor, o renueva una licencia, y durante las 5 horas siguientes. Consulta [Plazas de máquina y clústeres](/es/docs/subscription-licensing-slots).
+- **Las licencias flotantes** cuentan las máquinas activas a la vez. Una máquina ocupa una plaza mientras crea, copia, mueve o restaura un servidor, o renueva una licencia, y durante las 5 horas siguientes; una actualización de licencia que no cambia nada no ocupa ninguna. A partir del 17 de enero de 2027, cada licencia cubre hasta 5 máquinas distintas en un mes natural (UTC); en un plan ofrecido sin coste, la cifra es de 3 por plaza de máquina. Consulta [Plazas de máquina y clústeres](/es/docs/subscription-licensing-slots).
 - **Las licencias de repositorio** son archivos firmados que autorizan un repositorio en una máquina. Llevan los límites del plan y un vencimiento. Consulta [Qué necesita cada operación](/es/docs/subscription-licensing-operations).
 
-Los límites de cada plan salen de una única tabla del paquete compartido, y una prueba garantiza que las celdas de licencias flotantes y equipos de la [página de precios](/es/pricing) coincidan con esa misma tabla. Cada licencia flotante activa una máquina.
+Los límites de cada plan salen de una única tabla del paquete compartido, y una prueba garantiza que las celdas de licencias flotantes y equipos de la [página de precios](/es/pricing) coincidan con esa misma tabla. Cada licencia flotante activa una máquina a la vez.
 
 | Plan | Licencias flotantes | Máquinas por licencia | Tamaño del repositorio (GB) | Configuraciones al mes | Usuarios | Repositorios | CPU por máquina | Precio mensual por licencia (USD) |
 |---|---|---|---|---|---|---|---|---|

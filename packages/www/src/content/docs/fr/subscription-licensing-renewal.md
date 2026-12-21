@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.3
 language: fr
-sourceHash: "211091fb9ee3fb61"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d06447a562a9bdfe"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Renouvellement des licences sur les machines
@@ -34,6 +34,7 @@ Un dépôt expiré ne bloque pas les autres sur la même machine.
 | L'abonnement est échu, suspendu ou au-delà de son délai de grâce | Facturation. Le renouvellement reprend dès que l'abonnement est actif |
 | Le certificat de délégation a expiré ou a été révoqué | Renouvelez le certificat sur le serveur sur site |
 | La machine ne correspond plus et la grâce de 40 jours est écoulée | Réémettez depuis la machine actuelle |
+| Sur une offre fournie gratuitement, le renouvellement ferait dépasser à l'organisation sa limite de machines, et les 30 jours qui suivent la fin de son offre payante sont écoulés (`RENEWAL_OVER_MACHINE_LIMIT`) | Retirez une machine que vous n'utilisez plus, attendez qu'un emplacement inactif se libère 5 heures après sa dernière activité, ou choisissez une offre payante. Sur une offre payante, ce renouvellement n'est jamais refusé |
 
 Un renouvellement refusé laisse la licence installée intacte, et la machine continue de fonctionner avec elle jusqu'à son expiration définitive.
 

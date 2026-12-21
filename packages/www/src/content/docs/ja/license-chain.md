@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: ja
-sourceHash: "1f2b8700cb4fa251"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d7b52786d30bb780"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # ライセンスチェーンと委任
@@ -37,7 +37,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## ライセンスの発行と更新
 
-ワークステーションは、認証された状態でライセンスを要求し、サーバーが次のシーケンス番号で署名します。更新は、アカウントの認証情報を持たないマシンから実行されます。インストール済みのライセンス自体が、権利の証明です。更新では、リポジトリのIDは維持され、新しい有効期間が付きます。マシンの上限を超えていても、更新が失敗することはありませんが、新規の発行は失敗します。[マシンでのライセンス更新](/ja/docs/subscription-licensing-renewal)を参照してください。
+ワークステーションは、認証された状態でライセンスを要求し、サーバーが次のシーケンス番号で署名します。更新は、アカウントの認証情報を持たないマシンから実行されます。インストール済みのライセンス自体が、権利の証明です。更新では、リポジトリのIDは維持され、新しい有効期間が付きます。有料プランでは、マシンの上限を超えていても、更新が失敗することはありませんが、新規の発行は失敗します。無料で提供されるプランでは、上限を超える更新は拒否されます。ただし、有料プランの終了後30日間は例外です。[マシンでのライセンス更新](/ja/docs/subscription-licensing-renewal)を参照してください。
 
 更新は、次のいずれかのコードで拒否されることがあります。拒否されても、インストール済みのライセンスは、そのまま残ります。
 
@@ -48,6 +48,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 | `DELEGATION_CERT_INVALID`、`DELEGATION_CERT_EXPIRED`、`DELEGATION_CERT_REVOKED` | 添付された委任証明書が、検証に失敗した、期限切れになった、または失効しました |
 | `LICENSE_IDENTITY_MISMATCH` | マシンがライセンスされたものではなく、40日間の猶予が過ぎています |
 | `SUBSCRIPTION_LAPSED`、`GRACE_PERIOD_ENDED`、`TRIAL_REQUIRED` | サブスクリプションの対応が必要です |
+| `RENEWAL_OVER_MACHINE_LIMIT` | 無料で提供されるプランで、更新がマシンの上限を超え、有料プランの終了後30日間が過ぎています |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | リポジトリが、別のサブスクリプションに属しています |
 | `LICENSE_RENEWAL_FAILED` | そのほかの失敗 |
 

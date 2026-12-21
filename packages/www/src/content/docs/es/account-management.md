@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: es
-sourceHash: "150ce8acedc1c59e"
-sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
+sourceHash: "39ff740996bdce8e"
+sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
 # Gestión de cuentas
@@ -23,7 +23,7 @@ Cada organización tiene un nombre único, que por defecto es el correo del prop
 
 ## Límites del plan
 
-Cada plan fija las licencias flotantes que incluye una suscripción y los límites que se derivan de ellas. Una licencia flotante activa una máquina.
+Cada plan fija las licencias flotantes que incluye una suscripción y los límites que se derivan de ellas. Una licencia flotante activa una máquina a la vez. Consulta [Plazas de máquina y clústeres](/es/docs/subscription-licensing-slots) para saber cómo se cuenta una máquina.
 
 | Plan | Licencias flotantes | Máquinas por licencia | Tamaño del repositorio (GB) | Configuraciones al mes | Usuarios | Repositorios | CPU por máquina | Precio mensual por licencia (USD) |
 |---|---|---|---|---|---|---|---|---|

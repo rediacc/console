@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: et
-sourceHash: "6c44d6285d00828e"
+sourceHash: "5df87def49a5710e"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -39,7 +39,7 @@ Valideerimine toimub masinas, seega töötavad käsud ei vaja ühendust kontoser
 
 ## VM-i liigutamine
 
-Masina ID tuletatakse riistvaraidentifikaatoritest ja see muutub, kui pakkuja migreerib VM-i. Litsentsi aktsepteeritakse veel 40 päeva pärast seda, kui selle masina ID enam ei ühti, ja järgmine värskendus seob selle uue ID-ga. Hoidlad töötavad edasi ilma käsitsi sammuta. Kontrolli käsuga `rdc machine status <machine> --system --licenses`.
+Masina ID tuletatakse riistvaraidentifikaatoritest ja see muutub, kui pakkuja migreerib VM-i. Litsentsi aktsepteeritakse veel 40 päeva pärast seda, kui selle masina ID enam ei ühti, ja järgmine värskendus seob selle uue ID-ga. Tasuta pakutaval paketil, mille organisatsioon pole kunagi maksnud, on see ajapikendus 72 tundi. Hoidlad töötavad edasi ilma käsitsi sammuta ja nende 40 päeva jooksul loetakse teisaldatud masin [erinevate masinate kuupiirangu](/et/docs/subscription-licensing-slots#different-machines-in-a-month) jaoks samaks masinaks. Kontrolli käsuga `rdc machine status <machine> --system --licenses`.
 
 ## Taastumine tõrgetest
 

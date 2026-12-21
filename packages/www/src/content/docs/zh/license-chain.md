@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: zh
-sourceHash: "1f2b8700cb4fa251"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "d7b52786d30bb780"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # 许可链与委托
@@ -37,7 +37,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 
 ## 许可证如何签发和续期
 
-工作站在已认证的状态下请求许可证，服务器用下一个序号对其签名。续期从机器上进行，机器不持有账户凭证：已安装的许可证本身就是授权的证明。续期会保留仓库标识，并获得新的有效期窗口。它不会因为超出机器数量限制而失败，而新的签发则会。参见[机器上的许可证续期](/zh/docs/subscription-licensing-renewal)。
+工作站在已认证的状态下请求许可证，服务器用下一个序号对其签名。续期从机器上进行，机器不持有账户凭证：已安装的许可证本身就是授权的证明。续期会保留仓库标识，并获得新的有效期窗口。在付费套餐上，它不会因为超出机器数量限制而失败，而新的签发则会。在免费提供的套餐上，超出限制的续期会被拒绝，但付费套餐结束后的 30 天内除外。参见[机器上的许可证续期](/zh/docs/subscription-licensing-renewal)。
 
 续期可能会以下列代码之一被拒绝。拒绝不会影响已安装的许可证。
 
@@ -48,6 +48,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 | `DELEGATION_CERT_INVALID`、`DELEGATION_CERT_EXPIRED`、`DELEGATION_CERT_REVOKED` | 附带的委托证书验证失败、已过期或已被吊销 |
 | `LICENSE_IDENTITY_MISMATCH` | 该机器不是获得许可的机器，且 40 天宽限期已过 |
 | `SUBSCRIPTION_LAPSED`、`GRACE_PERIOD_ENDED`、`TRIAL_REQUIRED` | 订阅需要处理 |
+| `RENEWAL_OVER_MACHINE_LIMIT` | 在免费提供的套餐上，续期会超出机器数量限制，且付费套餐结束后的 30 天已过 |
 | `REPO_GUID_OWNERSHIP_CONFLICT` | 该仓库属于另一个订阅 |
 | `LICENSE_RENEWAL_FAILED` | 其他任何失败 |
 

@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: de
-sourceHash: "150ce8acedc1c59e"
-sourceCommit: "a54d28bab4c3290915d6ff42fa2facfffc412447"
+sourceHash: "39ff740996bdce8e"
+sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
 # Kontoverwaltung
@@ -23,7 +23,7 @@ Jede Organisation hat einen eindeutigen Namen, der standardmäßig der E-Mail-Ad
 
 ## Plangrenzen
 
-Jeder Plan legt fest, wie viele Floating-Lizenzen ein Abonnement enthält und welche Grenzen sich daraus ergeben. Eine Floating-Lizenz aktiviert eine Maschine.
+Jeder Plan legt fest, wie viele Floating-Lizenzen ein Abonnement enthält und welche Grenzen sich daraus ergeben. Eine Floating-Lizenz aktiviert jeweils eine Maschine. Wie eine Maschine gezählt wird, steht unter [Maschinen-Slots und Cluster](/de/docs/subscription-licensing-slots).
 
 | Plan | Floating-Lizenzen | Maschinen pro Lizenz | Repository-Größe (GB) | Setups pro Monat | Benutzer | Repositories | CPUs pro Maschine | Monatspreis pro Lizenz (USD) |
 |---|---|---|---|---|---|---|---|---|
