@@ -1362,7 +1362,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .ci/config/pins.json | 22 | JSON value |
 | .ci/config/prose-style-rules.json | 13 | JSON value |
 | .ci/config/retired-terms.json | 16 | JSON value |
-| .ci/config/secret-supply.json | 24 | JSON value |
+| .ci/config/secret-supply.json | 19 | JSON value |
 | .ci/config/settings-ui-lint-exclusions.json | 160 | JSON value |
 | .ci/config/syncpack-source-exclusions.json | 11 | JSON value |
 | .ci/config/theme-contrast-baseline.json | 1 | JSON value |
