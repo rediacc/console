@@ -314,6 +314,38 @@ def test_the_bench_store_record_of_the_main_checkout_is_read_in_the_proof_tree(r
     assert not (path / ".ci" / "cache").is_symlink()
 
 
+def _failing_link(_source, _link):
+    raise OSError(13, "Permission denied")
+
+
+def test_a_failed_link_on_a_new_tree_names_the_state_and_a_rerun_repairs_it(repo, monkeypatch):
+    monkeypatch.setattr(worktree_proof, "_link_shared", _failing_link)
+    with pytest.raises(
+        worktree_proof.ProofRefusedError, match=r"no snapshot: \./run\.sh worktree proof"
+    ) as err:
+        make(repo)
+    assert "Permission denied" in str(err.value)
+    path = repo.parent / "console-proof"
+    assert path.is_dir()
+    assert worktree_proof.read_snapshot(path) is None
+    # Control: with the link working again the rerun records the snapshot.
+    monkeypatch.undo()
+    assert make(repo) == path
+    assert worktree_proof.read_snapshot(path) is not None
+
+
+def test_a_failed_link_on_a_moved_tree_leaves_no_snapshot(repo, monkeypatch):
+    path = make(repo)
+    assert worktree_proof.read_snapshot(path) is not None
+    commit(repo, "c.txt")
+    monkeypatch.setattr(worktree_proof, "_link_shared", _failing_link)
+    with pytest.raises(
+        worktree_proof.ProofRefusedError, match=r"no snapshot: \./run\.sh worktree proof"
+    ):
+        make(repo)
+    assert worktree_proof.read_snapshot(path) is None
+
+
 def test_a_move_keeps_the_link_and_a_second_move_changes_nothing(repo):
     _bench_store(repo)
     path = make(repo)

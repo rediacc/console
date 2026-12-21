@@ -896,15 +896,16 @@ def test_tofu_binary_resolution_order(
     monkeypatch.delenv("REDIACC_TOFU", raising=False)
     home = tmp_path / "home"
     assert m._tofu_binary(home) == "tofu"
-    # The bare name resolves through PATH: a `tofu` placed on PATH is the one it finds, and with none there it finds nothing.
+    # The bare name is returned as is and left to the caller's PATH lookup: with no `tofu` on PATH, and with one there, it is the same name, never a resolved path and never an error.
     bindir = tmp_path / "bin"
     bindir.mkdir()
     monkeypatch.setenv("PATH", str(bindir))
-    assert shutil.which(m._tofu_binary(home)) is None
+    assert m._tofu_binary(home) == "tofu"
     fake = bindir / "tofu"
     fake.write_text("#!/bin/sh\n")
     fake.chmod(0o755)
-    assert shutil.which(m._tofu_binary(home)) == str(fake)
+    assert m._tofu_binary(home) == "tofu"
+    assert shutil.which("tofu") == str(fake)
     installed = state / "rediacc/tools/opentofu" / pin.group(1) / "tofu"
     installed.parent.mkdir(parents=True)
     installed.write_text("#!/bin/sh\n")

@@ -616,7 +616,15 @@ def _make_locked(main, at, seed, tip_of, max_behind, path, procs, pr_head, pr_he
         _move(main, path, sha, seed, procs or live_processes)
     else:
         _create(main, path, sha, seed)
-    link_shared_cache(main, path)
+    try:
+        link_shared_cache(main, path)
+    except ProofRefusedError as exc:
+        # The tree is made or moved by now and the snapshot is written last, so it holds none: `assert_fresh` refuses it until a rerun links and records it.
+        message = "%s; the tree is at %s with no snapshot: ./run.sh worktree proof re-syncs it" % (
+            exc,
+            sha,
+        )
+        raise ProofRefusedError(message) from exc
     _write_snapshot(path, main, sha, tip, behind, number)
     mode = ("the head of PR #%s, " % number) if number else ""
     log.info(
