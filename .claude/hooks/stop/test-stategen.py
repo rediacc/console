@@ -35,19 +35,27 @@ ITEMS = [
 LEASES = [
     {
         "id": "d778be9d-1",
-        "unlanded": 2,
+        # The real `leases --json` shape: unlanded is {repo: [sha]} and each box a dict (the int fixture hid a crash on every real listing until 2026-12-21).
+        "unlanded": {"console": ["a1", "b2"], "private/account": ["c3"]},
         "dirty": 0,
-        "boxes": ["PLAN-x.md#abcd1234"],
+        "boxes": [
+            {
+                "at": "2026-12-19T04:46:38Z",
+                "plan": "PLAN-x.md",
+                "sig": "abcd1234",
+                "source": "trailer",
+            }
+        ],
         "hold": {"open": False},
     },
     {
         "id": "d778be9d-2",
-        "unlanded": 0,
+        "unlanded": {},
         "dirty": 0,
         "boxes": [],
         "hold": {"open": True, "reason": "waits on 387"},
     },
-    {"id": "d778be9d-3", "unlanded": 0, "dirty": 0, "boxes": [], "hold": {}},
+    {"id": "d778be9d-3", "unlanded": {}, "dirty": 0, "boxes": [], "hold": {}},
 ]
 HAND = "## Next action\n1. do the thing #aaaa1111\n\n## Delegated\n- hand line #zzzz9999 landed long ago\n\n## Waiting to land\n- hand lease 386\n"
 
@@ -62,7 +70,12 @@ check("delegated omits a peer's item", "dddd4444" in dele, False)
 check("hand line under Delegated is gone", "zzzz9999" in out, False)
 check("hand line under Waiting is gone", "hand lease 386" in out, False)
 check("the hand Next action section survives", "do the thing" in out, True)
-check("waiting names the unlanded lease", "d778be9d-1 unlanded:2" in wait, True)
+check("waiting names the unlanded lease", "d778be9d-1 unlanded:3" in wait, True)
+wide = dict(
+    LEASES[0], id="d778be9d-9", boxes=[{"plan": "PLAN-y.md", "sig": "%08x" % i} for i in range(9)]
+)
+check("a long box list is capped", "(+5 more)" in "\n".join(G.render_waiting([wide])), True)
+check("waiting names a box as plan#sig", "boxes:PLAN-x.md#abcd1234" in wait, True)
 check("waiting names the held lease", "d778be9d-2" in wait and "HELD(waits on 387)" in wait, True)
 check("waiting omits a clean lease", "d778be9d-3" in wait, False)
 check(

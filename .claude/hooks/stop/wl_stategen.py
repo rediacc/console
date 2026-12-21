@@ -66,20 +66,40 @@ def render_delegated(items, session_id):
     return _cap(lines) or ["(none)"]
 
 
+MAX_BOXES = 4
+
+
+def _count_unlanded(value):
+    """Unlanded commits of one `leases --json` row: `{repo: [sha]}` there, a bare count in older callers."""
+    if isinstance(value, dict):
+        return sum(len(v) for v in value.values() if isinstance(v, list))
+    return int(value or 0)
+
+
+def _box_ref(box):
+    """`PLAN-x.md#sig8` for a box row of the lease record (a dict), or the value as given."""
+    if isinstance(box, dict):
+        return "%s#%s" % (box.get("plan") or "?", box.get("sig") or "?")
+    return str(box)
+
+
 def render_waiting(leases):
     """One line per lease with unlanded commits, an open hold or dirty paths."""
     lines = []
     for lz in sorted(leases or [], key=lambda x: str(x.get("id"))):
         hold = lz.get("hold") or {}
         held = bool(hold.get("open"))
-        unlanded = int(lz.get("unlanded") or 0)
+        unlanded = _count_unlanded(lz.get("unlanded"))
         dirty = int(lz.get("dirty") or 0)
         if not (unlanded or held or dirty):
             continue
         row = "- %s unlanded:%d dirty:%d" % (lz.get("id"), unlanded, dirty)
         boxes = lz.get("boxes") or []
         if boxes:
-            row += " boxes:%s" % ",".join(str(b) for b in boxes)
+            refs = [_box_ref(b) for b in boxes]
+            row += " boxes:%s" % ",".join(refs[:MAX_BOXES])
+            if len(refs) > MAX_BOXES:
+                row += " (+%d more)" % (len(refs) - MAX_BOXES)
         if held:
             row += " HELD(%s)" % _short(hold.get("reason") or hold.get("item") or "")
         lines.append(row)
