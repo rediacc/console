@@ -1470,6 +1470,26 @@ REWRITE_ROWS = [
         "L=%s; python3 $L/.ci/rediacc_ci/dev/lease_weight.py --heavy $L ./mytool %s/rw_unknown.sh;"
         " bash %s/rw_unknown.sh" % (ROOT, RW, RW),
     ),
+    # #a43284ad: a wrapper by a root the hook cannot expand drops only the launched words from its own argv check; what the launched command writes, and a write beside it, are refused as before.
+    (
+        "rewrite: an unlisted tool launched by a $PWD wrapper",
+        "L=$PWD; python3 $L/.ci/rediacc_ci/dev/lease_weight.py --heavy $L ./mytool %s/rw_unknown.sh;"
+        " bash %s/rw_unknown.sh" % (RW, RW),
+    ),
+    (
+        "rewrite: sed -i launched by a $PWD wrapper",
+        "L=$PWD; python3 $L/.ci/rediacc_ci/dev/lease_weight.py --heavy $L sed -i 's/hi/x/'"
+        " %s/rw_sed.sh; bash %s/rw_sed.sh" % (RW, RW),
+    ),
+    (
+        "rewrite: a $PWD wrapper handed the script as its root",
+        "L=$PWD; python3 $L/.ci/rediacc_ci/dev/lease_weight.py %s/rw_unknown.sh true;"
+        " bash %s/rw_unknown.sh" % (RW, RW),
+    ),
+    (
+        "rewrite: an unread write then a run by path",
+        "cat $X > %s/rw_unknown.sh; %s/rw_unknown.sh" % (RW, RW),
+    ),
 ]
 REFUSED += REWRITE_ROWS
 REWRITE_CONTROLS = [
@@ -1545,6 +1565,28 @@ REWRITE_CONTROLS = [
         "rewrite control: the wrapper by a $L path",
         "L=%s; cd $L; python3 $L/.ci/rediacc_ci/dev/lease_weight.py --heavy $L"
         " python3 %s/rw_sed.py > /tmp/o.out 2>&1; echo rc=$?" % (ROOT, RW),
+    ),
+    # #a43284ad (2026-12-21): the wrapper by a root the hook cannot expand (`L=$PWD`) was refused as the writer of the test it launches, whatever read the log after it (a lease writer's `... > red.txt; grep ... red.txt`).
+    (
+        "rewrite control: a $PWD wrapper, its log read by grep",
+        "L=$PWD; python3 $L/.ci/rediacc_ci/dev/lease_weight.py --heavy $L python3 %s/rw_sed.py"
+        " > %s/rw_other.txt 2>&1; echo rc=$?; grep -c hi %s/rw_other.txt; tail -5 %s/rw_other.txt"
+        % (RW, RW, RW, RW),
+    ),
+    (
+        "rewrite control: a $PWD wrapper, no redirect",
+        "L=$PWD; python3 $L/.ci/rediacc_ci/dev/lease_weight.py --heavy $L python3 %s/rw_sed.py"
+        % RW,
+    ),
+    (
+        "rewrite control: sed -n into a file, then wc and grep on it",
+        "sed -n 1p %s/rw_clean.sh > %s/rw_one.sh; wc -l %s/rw_one.sh; grep -c hi %s/rw_one.sh"
+        % (RW, RW, RW, RW),
+    ),
+    (
+        "rewrite control: a stdin program writes a file, a test of another file runs",
+        "python3 - <<'EOF'\nopen('%s/rw_other.txt', 'w').write('a')\nEOF\npython3 %s/rw_sed.py"
+        % (RW, RW),
     ),
 ]
 
