@@ -46,7 +46,9 @@ import { fileURLToPath } from 'node:url';
  */
 
 export type VideoEncoderName = 'nvenc' | 'qsv' | 'cpu';
-export const ENCODER_NAMES: readonly VideoEncoderName[] = ['nvenc', 'qsv', 'cpu'];
+const FALLBACK_ENCODER: VideoEncoderName = 'cpu';
+const DEFAULT_LEASE_LABEL = 'tutorial-render';
+export const ENCODER_NAMES: readonly VideoEncoderName[] = ['nvenc', 'qsv', 'cpu'] as const;
 
 export interface EncoderSpec {
   codec: string;
@@ -111,7 +113,7 @@ export function requestedEncoder(
         `${ENCODER_NAMES.join('|')} (see .ci/media/encoder.json)`
     );
     if (!(env[contract.env] ?? '').trim()) {
-      return map[value] ?? map['0'] ?? 'cpu';
+      return map[value] ?? map['0'] ?? FALLBACK_ENCODER;
     }
   }
   const value = (env[contract.env] ?? '').trim().toLowerCase();
@@ -371,7 +373,7 @@ export function resolveVideoEncoder(
     works: (name) =>
       listsEncoder(ffmpeg, contract.encoders[name].codec) &&
       oneFrameEncode(ffmpeg, encoderPlan(contract, name, device)),
-    takeGpuLease: () => takeGpuLease(gpuLockFile(contract, env), opts.label ?? 'tutorial-render'),
+    takeGpuLease: () => takeGpuLease(gpuLockFile(contract, env), opts.label ?? DEFAULT_LEASE_LABEL),
   });
   const plan = encoderPlan(contract, choice.encoder, device);
   const detail = choice.skipped.length ? ` (${choice.skipped.join('; ')})` : '';

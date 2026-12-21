@@ -85,7 +85,7 @@ const FORBIDDEN = [
  * the product asks. safe-os-testing: how the tested update reaches the live website, with the swap's own data-loss
  * card before its promote. Every other page shows the AI acting under its rules with no card.
  */
-const CARD_PAGES = ['safe-os-testing'];
+const CARD_PAGES = ['safe-os-testing'] as const;
 
 const read = (file: string) =>
   ChatFileSchema.parse(JSON.parse(readFileSync(`${dir}${file}`, 'utf8')));
@@ -239,7 +239,9 @@ describe('solution sample chats', () => {
     });
 
     it('asks a card only where the product asks, the recommended option first and alone', () => {
-      expect(chat.trunk !== undefined, chat.id).toBe(CARD_PAGES.includes(chat.id));
+      expect(chat.trunk !== undefined, chat.id).toBe(
+        (CARD_PAGES as readonly string[]).includes(chat.id)
+      );
       const options = chat.trunk?.at(-1)?.question?.questions[0]?.options;
       if (!options) return;
       expect(options[0]?.recommended).toBe(true);

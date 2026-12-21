@@ -9,7 +9,7 @@
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
-const REPO_X = [136, 216, 296];
+const REPO_X = [136, 216, 296] as const;
 
 export const scene: Scene = {
   id: 'data-sovereignty',

@@ -26,7 +26,7 @@ const BASE: readonly SectionType[] = [
   'competitorComparison',
   'exploreSolutions',
   'bottomCta',
-];
+] as const;
 
 export const overrides: Record<string, GroupOverride> = {
   'production-parity': {

@@ -11,7 +11,7 @@
  */
 import type { NodeSpec, Scene } from '@rediacc/account-ui/visual-kit/core';
 
-const MACHINES = [40, 152, 264];
+const MACHINES = [40, 152, 264] as const;
 
 export const scene: Scene = {
   id: 'ceo-leave',

@@ -234,7 +234,14 @@ export function ConstellationPlayer({
               </Suspense>
             </div>
           </div>
-          <button type="button" className="cxp__button" onClick={replay} data-cxp-replay>
+          <button
+            type="button"
+            className="cxp__button"
+            onClick={replay}
+            data-cxp-replay
+            data-track="demo_control"
+            data-track-action="replay"
+          >
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
               <path d={REPLAY_ICON} />
             </svg>

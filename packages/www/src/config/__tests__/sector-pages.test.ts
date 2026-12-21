@@ -164,13 +164,13 @@ describe('the sector registry (src/config/sectors.ts)', () => {
     };
     expect(readinessProblems(ready)).toEqual([]);
     expect(readinessProblems({ ...ready, proof: { ...proof, offlineUpdates: 'x' } })).toEqual([]);
-    const { whatItIs: _w, proof: _p, ...bare } = ready;
+    const { whatItIs: droppedWhatItIs, proof: droppedProof, ...bare } = ready;
     expect(readinessProblems({ ...bare, bottomCta: {} })).toEqual([
       'no whatItIs',
       'no proof',
       'no bottomCta.contact',
     ]);
-    const { company: _c, ...noCompany } = proof;
+    const { company: droppedCompany, ...noCompany } = proof;
     expect(
       readinessProblems({
         ...ready,

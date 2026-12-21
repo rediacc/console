@@ -10,10 +10,10 @@
 import type { NodeSpec, Scene } from '@rediacc/account-ui/visual-kit/core';
 
 const SNAP_Y = 56;
-const XS = [16, 60, 104, 148];
+const XS = [16, 60, 104, 148] as const;
 const LAST = 192;
 const ATTACK = 236;
-const AFTER = [284, 328];
+const AFTER = [284, 328] as const;
 const before: NodeSpec[] = XS.map((x, i) => ({
   id: `snapshot-${i}`,
   kind: 'block',

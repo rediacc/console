@@ -148,6 +148,8 @@ export function StepNav({
           className="lv-nav__button"
           aria-label={nav.previous}
           onClick={onPrev}
+          data-track="demo_control"
+          data-track-action="previous"
           data-step-prev
         >
           <Icon d={ICON.prev} />
@@ -169,6 +171,8 @@ export function StepNav({
               aria-current={i === index ? 'step' : undefined}
               tabIndex={i === Math.max(0, index) ? 0 : -1}
               onClick={() => onSelect(i)}
+              data-track="demo_control"
+              data-track-action="step"
             />
           ))}
         </div>
@@ -177,6 +181,8 @@ export function StepNav({
           className="lv-nav__button"
           aria-label={nav.next}
           onClick={onNext}
+          data-track="demo_control"
+          data-track-action="next"
           data-step-next
         >
           <Icon d={ICON.next} />
@@ -187,6 +193,8 @@ export function StepNav({
             className="lv-nav__button lv-nav__button--toggle"
             aria-label={playing ? nav.pause : nav.play}
             onClick={onToggle}
+            data-track="demo_control"
+            data-track-action="toggle"
           >
             {ring && <SceneRing ring={ring} />}
             <Icon d={playing ? ICON.pause : ICON.play} />

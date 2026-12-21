@@ -248,7 +248,7 @@ function diagramOf(
 function fromMechanism(picture: MechanismPicture | undefined, lookup: Lookup) {
   if (!picture) return undefined;
   if (picture.kind === 'diagram') return diagramOf(picture.slug, picture.diagramKey, lookup);
-  const { kind: _kind, ...still } = picture;
+  const { kind: droppedKind, ...still } = picture;
   return { kind: 'run', still } satisfies ResolvedRowPicture;
 }
 
@@ -272,7 +272,7 @@ export function resolveRowPicture(
   if (picture.kind === 'diagram') {
     return diagramOf(picture.slug ?? diagramSlug(picture.key), picture.key, lookup);
   }
-  const { kind: _kind, ...still } = picture;
+  const { kind: droppedKind, ...still } = picture;
   return { kind: 'run', still };
 }
 

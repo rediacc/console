@@ -16,6 +16,8 @@ import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 're
 import { APPROVE_SHEET_MS, passkeyBeats } from './passkey-moment';
 import type { PickAct } from './question-path';
 
+const DEFAULT_AIM = 'origin';
+
 export interface PasskeyMomentProps {
   /** The control the pointer presses; without one the pointer stays out and the sheet still shows. */
   target: HTMLElement | null;
@@ -193,7 +195,7 @@ export function PickPointer({
     el.style.setProperty('--lv-pointer-y', r ? `${r.top - box.top + r.height * 0.55}px` : '92%');
   }, [cardRef, act.aim, option]);
   return (
-    <div className="lv-moment" aria-hidden="true" data-pick-pointer={act.aim ?? 'origin'}>
+    <div className="lv-moment" aria-hidden="true" data-pick-pointer={act.aim ?? DEFAULT_AIM}>
       <span ref={pointerRef} className="lv-moment__pointer" data-pressing={act.pressing}>
         <svg viewBox="0 0 24 24" width="22" height="22">
           <path d="M5 3l14 8-6.2 1.6L10 19z" />

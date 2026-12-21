@@ -49,6 +49,6 @@ export function solutionSampleChat(
  */
 export function withWorry(chat: SampleChat, worry: string): SampleChat {
   if (!chat.intent) return chat;
-  const { alternates: _alternates, ...intent } = chat.intent;
+  const { alternates: droppedAlternates, ...intent } = chat.intent;
   return { ...chat, intent: { ...intent, worry } };
 }

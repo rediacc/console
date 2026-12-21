@@ -44,8 +44,8 @@ const fixturesDir = `${repoRoot}private/account/ui/src/run-animations/families/f
  * card). The backup check and the move act under the AI's rules with no card: reads and the snapshot run on their
  * own, the move waits for the passkey.
  */
-const CARD_CHATS = ['fix-a-cve'];
-const NO_CARD = ['check-backups', 'move-a-repo'];
+const CARD_CHATS = ['fix-a-cve'] as const;
+const NO_CARD = ['check-backups', 'move-a-repo'] as const;
 const carded = sampleChats.filter((chat) => chat.branches !== undefined);
 const byName = (a: string, b: string) => a.localeCompare(b);
 
@@ -501,7 +501,7 @@ describe('sample chats with a question card', () => {
     const ask = chat?.trunk?.at(-1);
     const asked = ask?.question;
     if (!chat || !ask || !asked) throw new Error('no fix-a-cve card');
-    const { 'in-place': _gone, ...rest } = chat.branches ?? {};
+    const { 'in-place': droppedInPlace, ...rest } = chat.branches ?? {};
     expect(SampleChatSchema.safeParse({ ...chat, branches: rest }).success).toBe(false);
     const options = [...(asked.questions[0]?.options ?? [])].reverse();
     const swapped = { ...asked, questions: [{ ...asked.questions[0], options }] };

@@ -11,7 +11,7 @@
 import type { NodeSpec, Scene } from '@rediacc/account-ui/visual-kit/core';
 
 /** The cluster's machines, stacked inside its region. */
-const CLUSTER_Y = [36, 84, 132];
+const CLUSTER_Y = [36, 84, 132] as const;
 
 export const scene: Scene = {
   id: 'cto-beyond-one-server',

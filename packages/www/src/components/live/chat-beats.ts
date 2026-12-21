@@ -71,7 +71,7 @@ export function partialReply(body: AiMessageBody, k: number): AiMessageBody {
   // A run ref whose call is in a later step leaves too: the list would draw it as a row after the text.
   const calls = new Set(kept.flatMap((step) => (step.calls ?? []).map((call) => call.toolCallId)));
   const runs = (body.runs ?? []).filter((run) => calls.has(run.toolCallId));
-  const { runs: _runs, ...rest } = body;
+  const { runs: droppedRuns, ...rest } = body;
   return {
     ...rest,
     text: body.text.slice(0, chars),
@@ -129,12 +129,12 @@ export function resumeHeld(
   const steps = (reply.steps ?? [])
     .map((s): Step => {
       const calls = s.calls?.filter((c) => !resumed.has(c.toolCallId));
-      const { calls: _drop, ...rest } = s;
+      const { calls: droppedCalls, ...rest } = s;
       return calls && calls.length > 0 ? { ...rest, calls } : rest;
     })
     .filter((s) => (s.textChars ?? 0) > 0 || (s.calls?.length ?? 0) > 0);
   const runs = (reply.runs ?? []).filter((r) => !resumed.has(r.toolCallId));
-  const { runs: _runs, steps: _steps, ...base } = reply;
+  const { runs: droppedRuns, steps: droppedSteps, ...base } = reply;
   const rest: AiMessageBody = {
     ...base,
     ...(steps.length > 0 ? { steps } : {}),

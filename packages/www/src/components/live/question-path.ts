@@ -186,7 +186,7 @@ export function askingMsOf(frames: readonly ChatFrame[], at: number): number {
 function withoutCard(frame: ChatFrame): ChatFrame {
   const last = frame.messages.at(-1);
   if (!last?.question) return frame;
-  const { question: _card, ...rest } = last;
+  const { question: droppedCard, ...rest } = last;
   return { ...frame, messages: [...frame.messages.slice(0, -1), rest] };
 }
 

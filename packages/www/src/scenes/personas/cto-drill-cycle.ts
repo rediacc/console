@@ -12,7 +12,7 @@
  */
 import type { NodeSpec, Scene } from '@rediacc/account-ui/visual-kit/core';
 
-const DRILLS = [136, 224, 312];
+const DRILLS = [136, 224, 312] as const;
 
 export const scene: Scene = {
   id: 'cto-drill-cycle',

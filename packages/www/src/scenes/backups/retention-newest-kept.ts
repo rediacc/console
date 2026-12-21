@@ -9,10 +9,10 @@
 import type { NodeSpec, Scene } from '@rediacc/account-ui/visual-kit/core';
 
 const X = (i: number) => 16 + i * 36;
-const DELETED = [0, 1, 3, 4];
-const CHECKED = [2, 5];
+const DELETED = [0, 1, 3, 4] as const;
+const CHECKED = [2, 5] as const;
 const snapshots: NodeSpec[] = Array.from({ length: 10 }, (_, i): NodeSpec => {
-  if (DELETED.includes(i))
+  if ((DELETED as readonly number[]).includes(i))
     return {
       id: `snapshot-${i}`,
       kind: 'block',
@@ -21,7 +21,7 @@ const snapshots: NodeSpec[] = Array.from({ length: 10 }, (_, i): NodeSpec => {
       role: 'neutral',
       state: 'removed',
     };
-  if (CHECKED.includes(i))
+  if ((CHECKED as readonly number[]).includes(i))
     return { id: `snapshot-${i}`, kind: 'block', x: X(i), y: 100, role: 'pass', strong: true };
   return { id: `snapshot-${i}`, kind: 'block', x: X(i), y: 100, role: 'neutral' };
 });

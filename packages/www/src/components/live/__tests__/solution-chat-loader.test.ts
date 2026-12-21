@@ -23,7 +23,7 @@ const LABELS = { stepLabelSshConnect: 'Connect to the machine' };
  * Names the shared package's fixtures report as run values; the site's invented ones replace them (a `result`
  * event's data keeps the fixture's, as in the hero chats' runs: the families draw from the run values).
  */
-const FIXTURE_NAMES = ['mail:falcon', 'bench-1', 'hunter2', 'eu-1', 'eu-2', 'snap-0001'];
+const FIXTURE_NAMES = ['mail:falcon', 'bench-1', 'hunter2', 'eu-1', 'eu-2', 'snap-0001'] as const;
 
 /**
  * A drawn chat's one run: under the first row (`run`), or keyed by its own row when the chat first reads (`runs`,

@@ -36,6 +36,8 @@ import { familyRunOf, pictureRunOf } from './picture-run';
 import { type PathCues, pathCuesOf, storyOf } from './question-captions';
 import type { CaptionSet } from './step-captions';
 
+const DEFAULT_SCENARIO = 'succeeded';
+
 /** Lazy glob loaders by path (`import.meta.glob` without `eager`). */
 export interface Loaders<T> {
   readonly [path: string]: () => Promise<T>;
@@ -164,7 +166,7 @@ export async function runOf(
   const names = Object.keys(scenarios);
   const picked = pickScenario(
     names,
-    scenario ?? SCENARIO[chat.id] ?? 'succeeded',
+    scenario ?? SCENARIO[chat.id] ?? DEFAULT_SCENARIO,
     (s) => (scenarios[s]?.length ?? 0) > 0
   );
   if (!picked) return undefined;

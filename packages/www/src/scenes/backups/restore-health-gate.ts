@@ -9,7 +9,7 @@
 import type { NodeSpec, Scene } from '@rediacc/account-ui/visual-kit/core';
 
 // Each run of the command, along the time line: a pass mark above its tick.
-const RUNS = [184, 248, 312, 360];
+const RUNS = [184, 248, 312, 360] as const;
 const runs: NodeSpec[] = RUNS.map((x, i) => ({
   id: `run-${i}`,
   kind: 'check',
@@ -39,7 +39,16 @@ export const scene: Scene = {
     { id: 'service-b', kind: 'block', x: 32, y: 100, role: 'copy', strong: true },
     { id: 'service-c', kind: 'block', x: 32, y: 124, role: 'copy', strong: true },
     // The command, run at any time: one tick per run, every service healthy each time.
-    { id: 'when', kind: 'axis', x: 152, y: 104, w: 224, ticks: RUNS, tick: 20, role: 'neutral' },
+    {
+      id: 'when',
+      kind: 'axis',
+      x: 152,
+      y: 104,
+      w: 224,
+      ticks: [...RUNS],
+      tick: 20,
+      role: 'neutral',
+    },
     ...runs,
   ],
   edges: [{ id: 'check', from: 'copy', to: 'when', means: 'links', side: 'right', head: false }],

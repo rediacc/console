@@ -59,6 +59,7 @@ export interface CxLayout {
 }
 
 const DEG = Math.PI / 180;
+const DEFAULT_OTHER_THETA = 270;
 
 interface Geometry {
   width: number;
@@ -237,7 +238,7 @@ function bearingOf(
   if (!focus || focus === 'property') return { theta: ANCHOR_THETA[role], reach: 1 };
   if (role === focus) return { theta: 90, reach: RELATED.focusReach };
   const others = ARC_ROLES.filter((r) => r !== focus);
-  return { theta: RELATED.otherTheta[others.indexOf(role)] ?? 270, reach: 1 };
+  return { theta: RELATED.otherTheta[others.indexOf(role)] ?? DEFAULT_OTHER_THETA, reach: 1 };
 }
 
 /** An anchor's position: on its bearing, or, in a property page's related frame, in a row below the centre. */

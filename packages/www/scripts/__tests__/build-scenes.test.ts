@@ -28,6 +28,7 @@ import { SECTOR_ROW_PICTURES } from '../../src/components/solution-pages/rows-se
 import { SECTOR_PAGES, sectorContentPath } from '../../src/config/sector-pages';
 
 /** Every page's row pictures: solution and persona pages, and the sector pages (each sector's own file). */
+const DEFAULT_LINE = 'solid';
 const ALL_ROW_PICTURES = { ...ROW_PICTURES, ...SECTOR_ROW_PICTURES };
 
 /** Every page's mechanism picture: the solution and persona pages', and each sector config's own. */
@@ -197,7 +198,7 @@ describe('scene-drawn diagrams', () => {
     (_, r) => {
       for (const it of r.legend) {
         const mark = markOf(it as Parameters<typeof markOf>[0]);
-        const line = it.line ?? 'solid';
+        const line = it.line ?? DEFAULT_LINE;
         const drawn = r.marks.some((d) => d.mark === mark && d.role === it.role && d.line === line);
         expect(drawn, `"${it.text}": ${mark} ${line} in ${it.role} is not drawn`).toBe(true);
       }

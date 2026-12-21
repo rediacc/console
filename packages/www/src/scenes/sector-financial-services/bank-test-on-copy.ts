@@ -11,7 +11,7 @@
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
 /** The test's checks on the copy: two pass, the last fails. */
-const CHECKS = [184, 240];
+const CHECKS = [184, 240] as const;
 
 export const scene: Scene = {
   id: 'bank-test-on-copy',

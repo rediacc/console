@@ -12,7 +12,7 @@
 import type { NodeSpec, Scene } from '@rediacc/account-ui/visual-kit/core';
 
 /** The left edge of each system's column. */
-const COLUMNS = [16, 152, 288];
+const COLUMNS = [16, 152, 288] as const;
 
 export const scene: Scene = {
   id: 'hc-own-keys',

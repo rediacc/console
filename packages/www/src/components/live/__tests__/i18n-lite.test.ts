@@ -13,7 +13,7 @@ const LOCALES = fileURLToPath(
   new URL('../../../../../../private/account/web/src/i18n/locales/', import.meta.url)
 );
 const NAMESPACES = ['common', 'console', 'aiChat', 'aiTimeline', 'configStorage'] as const;
-const COUNTS = [0, 1, 2, 3, 5, 11, 21, 101, 1.5];
+const COUNTS = [0, 1, 2, 3, 5, 11, 21, 101, 1.5] as const;
 
 function keysOf(obj: Record<string, unknown>, prefix = ''): string[] {
   return Object.entries(obj).flatMap(([k, v]) =>

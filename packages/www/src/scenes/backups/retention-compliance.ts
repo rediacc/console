@@ -12,7 +12,7 @@
 import type { NodeSpec, Scene } from '@rediacc/account-ui/visual-kit/core';
 
 // Kept per rule, recent to yearly; each row's next snapshot is past its rule.
-const KEPT = [6, 5, 4, 3, 2];
+const KEPT = [6, 5, 4, 3, 2] as const;
 const Y = (i: number) => 24 + i * 36;
 const rows: NodeSpec[] = KEPT.flatMap((n, i): NodeSpec[] => [
   { id: `kept-${i}`, kind: 'row', x: 16, y: Y(i), count: n, role: 'neutral' },

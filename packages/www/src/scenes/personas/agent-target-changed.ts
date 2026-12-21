@@ -8,7 +8,7 @@
  */
 import type { NodeSpec, Scene } from '@rediacc/account-ui/visual-kit/core';
 
-const BLOCKS = [0, 1, 2, 3];
+const BLOCKS = [0, 1, 2, 3] as const;
 const CHANGED = 2;
 
 export const scene: Scene = {

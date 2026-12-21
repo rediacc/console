@@ -109,11 +109,21 @@ function IntroVideo({ video, title, lang, active, labels, pip }: IntroVideoProps
         data-lang={lang}
         data-pip={pipMode}
       />
-      {!ready && <img className="cxm__poster" src={video.poster} alt="" decoding="async" />}
+      {!ready && (
+        <img
+          className="cxm__poster"
+          src={video.poster}
+          alt=""
+          role="presentation"
+          decoding="async"
+        />
+      )}
       {muted && (
         <button
           type="button"
           className="cxm__unmute"
+          data-track="demo_control"
+          data-track-action="unmute"
           onClick={() => {
             const el = videoIn(stageRef.current);
             if (el) el.muted = false;

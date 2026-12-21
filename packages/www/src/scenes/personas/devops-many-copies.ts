@@ -8,8 +8,8 @@
  */
 import type { NodeSpec, Scene } from '@rediacc/account-ui/visual-kit/core';
 
-const BLOCKS = [40, 96, 152, 208, 264, 320];
-const COPIES = [16, 112, 208, 304];
+const BLOCKS = [40, 96, 152, 208, 264, 320] as const;
+const COPIES = [16, 112, 208, 304] as const;
 const DONE = 3;
 
 export const scene: Scene = {

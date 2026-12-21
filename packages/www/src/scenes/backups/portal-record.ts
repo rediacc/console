@@ -10,7 +10,7 @@
  */
 import type { NodeSpec, Scene } from '@rediacc/account-ui/visual-kit/core';
 
-const ROWS = [0, 1, 2, 3];
+const ROWS = [0, 1, 2, 3] as const;
 const cliLines: NodeSpec[] = ROWS.map((i) => ({
   id: `cli-${i}`,
   kind: 'card',

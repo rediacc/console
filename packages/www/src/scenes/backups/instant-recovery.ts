@@ -6,7 +6,7 @@
 import type { NodeSpec, Scene } from '@rediacc/account-ui/visual-kit/core';
 
 // The four parts the restore brings back: containers, data, settings, network.
-const PARTS = ['containers', 'data', 'settings', 'network'];
+const PARTS = ['containers', 'data', 'settings', 'network'] as const;
 const parts: NodeSpec[] = PARTS.flatMap((p, i): NodeSpec[] => [
   { id: `${p}-part`, kind: 'card', x: 224, y: 40 + i * 40, w: 144, h: 32, role: 'copy' },
   { id: `${p}-mark`, kind: 'block', x: 232, y: 46 + i * 40 - 2, role: 'copy', strong: true },

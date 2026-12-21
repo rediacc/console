@@ -58,7 +58,7 @@ export const SOLUTION_CATEGORY_ORDER: readonly SolutionCategory[] = [
   'multi-cloud',
   'encryption',
   'defense',
-];
+] as const;
 
 /** The solution pages of one category, in config order: `/<lang>/solutions/<slug>`, its label and blurb. */
 export function solutionLinks(lang: string, category: SolutionCategory): NavLink[] {

@@ -31,7 +31,7 @@ export const ILLUSTRATED_LIMITS: readonly string[] = [
   'approval',
   'copyReach',
   'scopedAccess',
-];
+] as const;
 
 /** The "How it connects" row with its picture (agentMcpTools). */
 export const CONNECT_ROW = 'listsTools';

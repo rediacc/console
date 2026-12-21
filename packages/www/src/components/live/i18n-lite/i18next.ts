@@ -42,6 +42,8 @@ function find(obj: unknown, tokens: readonly string[]): unknown {
   return undefined;
 }
 
+const DEFAULT_LANGUAGE = 'en';
+const DEFAULT_NAMESPACE = 'translation';
 const VAR = /\{\{-?(.+?)\}\}/g;
 
 /** `{{var}}` and `{{- var}}`: a missing variable stays as written, one passed as undefined becomes empty. */
@@ -67,9 +69,9 @@ export class LiteI18n {
 
   init(options: InitOptions): this {
     this.options = options;
-    this.language = options.lng ?? 'en';
+    this.language = options.lng ?? DEFAULT_LANGUAGE;
     this.resources = options.resources ?? {};
-    this.defaultNS = options.defaultNS ?? 'translation';
+    this.defaultNS = options.defaultNS ?? DEFAULT_NAMESPACE;
     return this;
   }
 

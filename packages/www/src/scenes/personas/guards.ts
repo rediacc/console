@@ -9,7 +9,7 @@
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
-const GATES = [136, 200, 264];
+const GATES = [136, 200, 264] as const;
 
 export const scene: Scene = {
   id: 'guards',

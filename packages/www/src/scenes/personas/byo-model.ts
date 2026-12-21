@@ -11,7 +11,7 @@
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
-const PROVIDERS = [32, 92, 152];
+const PROVIDERS = [32, 92, 152] as const;
 
 export const scene: Scene = {
   id: 'byo-model',

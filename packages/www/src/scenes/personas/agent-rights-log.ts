@@ -7,7 +7,7 @@
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
-const AT = [128, 176, 224, 272, 320];
+const AT = [128, 176, 224, 272, 320] as const;
 
 export const scene: Scene = {
   id: 'agent-rights-log',

@@ -10,7 +10,7 @@
  */
 import type { NodeSpec, Scene } from '@rediacc/account-ui/visual-kit/core';
 
-const APPS = [40, 152, 264];
+const APPS = [40, 152, 264] as const;
 
 export const scene: Scene = {
   id: 'public-department-keys',

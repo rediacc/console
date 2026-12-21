@@ -40,7 +40,7 @@ describe('persona pages', () => {
   it('tells the chat with the persona worry: alternates dropped, the result kept', () => {
     const chat = solutionSampleChat('vulnerability-management', sampleChats);
     if (!chat?.intent) throw new Error('no chat');
-    const { alternates: _alternates, ...intent } = chat.intent;
+    const { alternates: droppedAlternates, ...intent } = chat.intent;
     const told = withWorry({ ...chat, intent: { ...intent, alternates: ['x'] } }, 'My worry');
     expect(told.intent).toEqual({ ...intent, worry: 'My worry' });
     expect(told.intent?.alternates).toBeUndefined();

@@ -10,7 +10,7 @@
  */
 import type { Scene } from '@rediacc/account-ui/visual-kit/core';
 
-const CHECK_X = [164, 212, 260, 308, 356];
+const CHECK_X = [164, 212, 260, 308, 356] as const;
 
 export const scene: Scene = {
   id: 'cluster-fork',

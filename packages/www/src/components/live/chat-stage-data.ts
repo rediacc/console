@@ -16,6 +16,8 @@ import { familyRunOf, pictureRunOf } from './picture-run';
 import { replayRun } from './replay-props';
 import { ANSWER_TEXT, CVE_SUMMARY_TEXT } from './step-captions';
 
+const DEFAULT_SCENARIO = 'succeeded';
+
 type Translate = (key: string, fallback?: string) => string;
 type Catalog = Readonly<Record<string, unknown>>;
 
@@ -117,7 +119,7 @@ export function chatRunsOf(
     families.add(run.family);
   };
   for (const chat of chats) {
-    const scenario = SCENARIO[chat.id] ?? 'succeeded';
+    const scenario = SCENARIO[chat.id] ?? DEFAULT_SCENARIO;
     const { trunk, branches } = chat;
     if (!trunk || !branches) {
       // Under the row that plays the family (a move that first checks its target draws the move under the move).
