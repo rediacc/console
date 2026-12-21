@@ -94,7 +94,10 @@ DEFERRED_LINE_RE = re.compile(
     r"^deferred: lease ([A-Za-z0-9._-]+?):?(?:[ \t]+(.*))?$", re.MULTILINE
 )
 PICKED_LINE_RE = re.compile(r"^step picks ([A-Za-z0-9._-]+) rc=0\b", re.MULTILINE)
-STOP_LINE_RE = re.compile(r"^(?:refused|stop): .*$", re.MULTILINE)
+# A batch's `refused:` or `stop:` line; group `line` is the line less the `✗ ` mark (and its colour) that `log.error` puts before a refusal of `worktree land` itself (batch 2900: `✗ refused: no lease record <id>` read as no stop line at all).
+STOP_LINE_RE = re.compile(
+    r"^(?:\x1b\[[0-9;]*m)?(?:✗ )?(?P<line>(?:refused|stop): .*?)(?:\x1b\[[0-9;]*m)?$", re.MULTILINE
+)
 # The reason `land_delta.blocked` gives a lease the red limit holds, as `batch_outcome` records it.
 AREA_HOLD_RE = re.compile(r"^touches the open area (\S+) ")
 # The further areas `land_delta.blocked` names after the first, and each area name in that list (worklist #a43284ad).
@@ -171,6 +174,16 @@ FLOOR_PYTEST_BUDGET = FLOOR_DEADLINE // 2
 # The rc verify-changed gives a run past its deadline (NOT FINISHED), and the reason prefix of a lease deferred on it.
 FLOOR_NOT_FINISHED_RC = 124
 FLOOR_UNJUDGED = "floor unjudged"
+
+
+def floor_signal(rc):
+    """The signal that ended a floor, or None: rc -N (how `subprocess` reads a death by signal N) or 128+N (how a shell reports it), N from 1 to 64. Batch 2875 (2026-12-21) read two floors ended by SIGTERM (rc -15) as floor red, though such a floor judged nothing; it goes down the unjudged path, as a floor past its deadline does."""
+    if rc < 0 and -rc <= 64:
+        return -rc
+    if 128 < rc <= 128 + 64:
+        return rc - 128
+    return None
+
 
 # How many leases' floors of one batch run at the same time (`floor_reds`). Each floor is its own `lease_weight --heavy` scope (MemoryMax 40% of RAM, no queueing lock) and, with its pytest on FLOOR_PYTEST_WORKERS xdist workers (at least four, the grant's share); the grant divided by four floors at once fill the heavy core pool without leaving the pane's own work starved, where one at a time made a batch of seven leases wait over an hour on floors alone (batch 1407, 17:03-17:45Z on 2026-12-11).
 FLOOR_WORKERS = max(1, core_lease.granted_cores() // 4)
@@ -676,7 +689,7 @@ def batch_outcome(text, ids, rc):
     stop = STOP_LINE_RE.search(text)
     why = "the batch exited %d before picking it%s" % (
         rc,
-        ": %s" % stop.group(0) if stop else NO_STOP_LINE,
+        ": %s" % stop.group("line") if stop else NO_STOP_LINE,
     )
     for lease_id in ids:
         if lease_id not in picked and lease_id not in deferred:
@@ -2318,7 +2331,7 @@ def _refresh_if_behind(common, entry, lease_id, found, path, run_refresh, read_t
         % (
             lease_id,
             rc,
-            first.group(0) if first else (output.strip().splitlines() or ["no output"])[-1],
+            first.group("line") if first else (output.strip().splitlines() or ["no output"])[-1],
         ),
         None,
     )
@@ -2542,14 +2555,17 @@ def floor_reds(
                     "landed": False,
                 }
             continue
-        if rc == FLOOR_NOT_FINISHED_RC:
-            # QS2: a floor past its deadline judged nothing, so no tip compare is spent on it; the lease is deferred UNJUDGED with the step that ran out, and its author runs the floor in the lease tree before queueing it again.
+        signalled = floor_signal(rc)
+        if rc == FLOOR_NOT_FINISHED_RC or signalled is not None:
+            # QS2: a floor past its deadline judged nothing, so no tip compare is spent on it; the lease is deferred UNJUDGED with the step that ran out, and its author runs the floor in the lease tree before queueing it again. A floor a signal ended (rc -15, 143) judged nothing either, and takes the same path and its one retry.
             author = lease_author(common, lease_id)
             reds[lease_id] = (
-                "%s: the floor did not finish within %d s, so nothing was judged; %s; run `npx tsx scripts/ci-runner/verify-changed.ts --changed` in the lease tree, then queue it again%s"
+                "%s: %s, so nothing was judged; %s; run `npx tsx scripts/ci-runner/verify-changed.ts --changed` in the lease tree, then queue it again%s"
                 % (
                     FLOOR_UNJUDGED,
-                    FLOOR_DEADLINE,
+                    "the floor did not finish within %d s" % FLOOR_DEADLINE
+                    if signalled is None
+                    else "the floor was ended by signal %d (rc %d)" % (signalled, rc),
                     _tail(out),
                     "; resume author agent %s" % author if author else "",
                 )
@@ -2689,6 +2705,22 @@ def _run_land(args, entry, env, out):
     ).returncode
 
 
+def _unrecorded_in_log_dir(path, ids):
+    """`{lease id: its missing record path}` of the leases among `ids` with no record under `rediacc-worktrees/`, read from the git common dir that holds the batch log `path` (`<common>/rediacc-land-queue/<n>.log`). One missing record refused a whole batch (`land --batch` reads every lease's plan first; batch 2900 lost 8 leases to `no lease record agent-aedec30c08b300216`), so such a lease is set aside before the batch starts. A log outside that layout, or a common dir with no record directory, sets nothing aside: the batch judges."""
+    log_dir = pathlib.Path(path).parent
+    if log_dir.name != LOG_DIR:
+        return {}
+    records = log_dir.parent / RECORD_DIR
+    if not records.is_dir():
+        return {}
+    found = {}
+    for lease_id in ids:
+        record = records / ("%s.json" % lease_id)
+        if not record.is_file():
+            found[lease_id] = str(record)
+    return found
+
+
 def default_batch(entry, path):
     """The existing `land --batch <ids> --all --me <session>`, output to the entry's log."""
     env, missing = entry_env(entry)
@@ -2708,7 +2740,15 @@ def default_batch(entry, path):
             out.flush()
         keep = [i for i in entry["ids"] if i in set(entry.get("keep") or ())]
         batch = [i for i in entry["ids"] if i not in keep]
-        rc = 0
+        gone = _unrecorded_in_log_dir(path, batch)
+        out.writelines(
+            "deferred: lease %s: no lease record %s (landed and collected, or removed since it was queued), so it is left out and the rest of the batch lands\n"
+            % (lease_id, record)
+            for lease_id, record in gone.items()
+        )
+        out.flush()
+        batch = [i for i in batch if i not in gone]
+        rc = 1 if gone and not (batch or keep) else 0
         if batch:
             rc = _run_land(["--batch", *batch], entry, env, out)
         # A kept lease lands alone (`land <id> --all --me <me> --keep`: no gc, then a refresh), after the batch.
@@ -3520,7 +3560,7 @@ def _retry_conflicts(common, n, entry, deferred, run_refresh):
                     % (
                         lease_id,
                         rc,
-                        first.group(0)
+                        first.group("line")
                         if first
                         else (output.strip().splitlines() or ["no output"])[-1],
                     )
