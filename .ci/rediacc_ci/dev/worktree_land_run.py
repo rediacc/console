@@ -1986,6 +1986,151 @@ def _timed_out(done) -> bool:
     return bool(getattr(done, "timed_out", False))
 
 
+# A gate run whose report file holds no `gate` row this many seconds after it started is stopped and named stalled (0 disables the watchdog). Batch 2875 (2026-12-21) ran 129 gates for the whole 5400 s check bound and settled none of them, so 90 minutes went to a run that had stalled at its start. A run that settles even one gate is never cut by this bound, however slowly the rest follow.
+GATE_STALL = _env_seconds("REDIACC_LAND_GATE_STALL", 600.0)
+GATE_STALL_POLL = 2.0
+# The runner's stdout and stderr of each gate run are copied to `<git-common-dir>/rediacc-land-queue/gates.<stamp>.<pid>.<n>.log`, so a stall or a run that left no report can be read after the fact; the newest `GATES_LOG_KEEP` are kept.
+GATES_LOG_DIR = "rediacc-land-queue"
+GATES_LOG_KEEP = 40
+_GATES_LOG_COUNT = iter(range(1 << 62))
+
+
+def _report_has_gate_row(path) -> bool:
+    """Whether the incremental report at `path` already holds one `gate` row (scripts/ci-runner/report.ts `openReportFile`)."""
+    try:
+        text = pathlib.Path(path).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+    for line in text.splitlines():
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(row, dict) and row.get("t") == "gate":
+            return True
+    return False
+
+
+def gates_log_path(live) -> pathlib.Path:
+    """A fresh `gates.<UTC stamp>.<pid>.<n>.log` under the queue's log dir, after the oldest past `GATES_LOG_KEEP` are removed."""
+    folder = land_lock_path(live).with_name(GATES_LOG_DIR)
+    with contextlib.suppress(OSError):
+        folder.mkdir(parents=True, exist_ok=True)
+        old = sorted(folder.glob("gates.*.log"))
+        for stale in old[: max(0, len(old) - GATES_LOG_KEEP + 1)]:
+            with contextlib.suppress(OSError):
+                stale.unlink()
+    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+    return folder / ("gates.%s.%d.%d.log" % (stamp, os.getpid(), next(_GATES_LOG_COUNT)))
+
+
+def _stop_watched(proc):
+    """Stop `proc`'s whole process group: SIGTERM, ten seconds, then SIGKILL."""
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        with contextlib.suppress(OSError):
+            os.killpg(proc.pid, sig)
+        try:
+            proc.wait(timeout=10)
+            return
+        except subprocess.TimeoutExpired:
+            continue
+
+
+def _append_log(log_path, text):
+    """Append `text` to `log_path` (None writes nothing); a log that cannot be written never stops the run."""
+    if log_path is None:
+        return
+    with contextlib.suppress(OSError), open(log_path, "a", encoding="utf-8") as handle:
+        handle.write(text)
+
+
+def _watch(proc, report, limit, bound):
+    """Wait for `proc`; "timed_out" past `limit` seconds, "stalled" past `bound` seconds while `report` holds no `gate` row (the group is stopped in both cases), "" when it ended by itself."""
+    began = time.monotonic()
+    poll = min(GATE_STALL_POLL, max(bound / 5, 0.05)) if bound else GATE_STALL_POLL
+    settled = False
+    while True:
+        try:
+            proc.wait(timeout=poll)
+            return ""
+        except subprocess.TimeoutExpired:
+            pass
+        spent = time.monotonic() - began
+        ended = ""
+        if limit and spent >= limit:
+            ended = "timed_out"
+        elif bound and not settled:
+            settled = _report_has_gate_row(report)
+            if not settled and spent >= bound:
+                ended = "stalled"
+        if ended:
+            _stop_watched(proc)
+            return ended
+
+
+def _gate_bash(live, command, report, log_path, stall=None, timeout=None):
+    """`_bash` for a gate run, with a stall watchdog and a copy of the output. The run is bounded by `timeout` (default `CHECK_TIMEOUT`) as `_bash` bounds it; and while `report` holds no `gate` row, past `stall` seconds (default `GATE_STALL`, 0 for none) the whole group is stopped and the result is rc 124 with `stalled` set. Stdout and stderr are kept for the caller and appended, as they arrive, to `log_path` (None for no copy)."""
+    limit = CHECK_TIMEOUT if timeout is None else timeout
+    bound = GATE_STALL if stall is None else stall
+    argv = ["bash", "-c", command]
+    kept: dict = {"out": [], "err": []}
+    guard = threading.Lock()
+    _append_log(
+        log_path, "== %s %s\n" % (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), command)
+    )
+    proc = subprocess.Popen(
+        argv,
+        cwd=str(live),
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        errors="replace",
+        start_new_session=True,
+    )
+
+    def pump(stream, key):
+        for line in stream:
+            kept[key].append(line)
+            with guard:
+                _append_log(log_path, ("" if key == "out" else "[err] ") + line)
+
+    readers = [
+        threading.Thread(target=pump, args=(proc.stdout, "out"), daemon=True),
+        threading.Thread(target=pump, args=(proc.stderr, "err"), daemon=True),
+    ]
+    for reader in readers:
+        reader.start()
+    try:
+        ended = _watch(proc, report, limit, bound)
+    except BaseException:
+        _stop_watched(proc)
+        raise
+    finally:
+        for reader in readers:
+            reader.join(timeout=10)
+        for stream in (proc.stdout, proc.stderr):
+            with contextlib.suppress(OSError, ValueError):
+                stream.close()
+    if ended:
+        with guard:
+            _append_log(log_path, "== stopped: %s\n" % ended)
+    out, err = "".join(kept["out"]), "".join(kept["err"])
+    if ended == "timed_out":
+        why = (
+            "timed out after %d s and was stopped: no verdict (REDIACC_LAND_CHECK_TIMEOUT sets the limit)"
+            % limit
+        )
+        done: Any = subprocess.CompletedProcess(argv, TIMED_OUT, out, why)
+        done.timed_out = True
+        return done
+    if ended == "stalled":
+        done = subprocess.CompletedProcess(argv, TIMED_OUT, out, err)
+        done.stalled = True
+        return done
+    return subprocess.CompletedProcess(argv, proc.returncode, out, err)
+
+
 def _registry(live):
     try:
         return json.loads((pathlib.Path(live) / REGISTRY_REL).read_text(encoding="utf-8"))
@@ -3332,6 +3477,8 @@ class GateRun(NamedTuple):
     why: str = ""
     timed_out: bool = False
     pinned: str = ""
+    # The run settled no gate within `GATE_STALL` and was stopped (`_gate_bash`): no verdict, and unlike a timeout it is run once more (`_gate_cycle`).
+    stalled: bool = False
 
 
 def marker_path(live) -> pathlib.Path:
@@ -3576,7 +3723,10 @@ class Gates:
             ",".join(ids),
             shlex.quote(str(self.report)),
         )
-        done = _bash(self.live, command)
+        log_path = gates_log_path(self.live)
+        self.emit("note: the runner's output of this gate run is copied to %s" % log_path)
+        done = _gate_bash(self.live, command, self.report, log_path)
+        stalled = bool(getattr(done, "stalled", False))
         rc, was_killed = land_preflight.killed_rc(done.returncode)
         try:
             verdicts, findings, ended = read_report(self.report.read_text(encoding="utf-8"))
@@ -3588,6 +3738,14 @@ class Gates:
         self.report.unlink(missing_ok=True)
         if _timed_out(done):
             why = "timed out and was stopped"
+        elif stalled:
+            why = (
+                "settled no gate within %d s (REDIACC_LAND_GATE_STALL) and was stopped as stalled; its output is in %s"
+                % (
+                    GATE_STALL,
+                    log_path,
+                )
+            )
         elif was_killed:
             why = "was killed (rc %d)" % rc
         elif verdicts is None:
@@ -3597,7 +3755,7 @@ class Gates:
             why = "left a report without its end row (rc %d)" % rc
         else:
             why = ""
-        return GateRun(verdicts, findings, rc, not why, why, _timed_out(done))
+        return GateRun(verdicts, findings, rc, not why, why, _timed_out(done), stalled=stalled)
 
 
 def _unjudge(cycle, gates):

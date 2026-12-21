@@ -5098,11 +5098,11 @@ def test_a_gate_report_with_non_utf8_bytes_reads_as_no_report(repo, monkeypatch)
     gates = run.Gates(repo, types.SimpleNamespace(only="true"), lambda _line: None)
     real = run._bash
 
-    def fake(cwd, _command):
+    def fake(cwd, _command, *_args, **_kw):
         gates.report.write_bytes(b"\xff\xfe{")
         return real(cwd, "true")
 
-    monkeypatch.setattr(run, "_bash", fake)
+    monkeypatch.setattr(run, "_gate_bash", fake)
     result = gates.run_only(["g1"])
     assert not result.finished
     assert "left no report" in result.why, result.why
