@@ -710,7 +710,7 @@ check(
       "runPytest: a passed deadline is NOT FINISHED before the selector starts",
       late.notFinished === true && late.rc === NOT_FINISHED_RC,
     );
-    const slow = await runPytest(
+    const slowCut = await runPytest(
       [C],
       soon(),
       "HEAD",
@@ -719,8 +719,8 @@ check(
     check(
       "runPytest: a selector past the bound is NOT FINISHED, named as the map build",
       slow.notFinished === true &&
-        slow.rc === NOT_FINISHED_RC &&
-        (slow.note ?? "").includes("map build"),
+        slowCut.rc === NOT_FINISHED_RC &&
+        (slowCut.note ?? "").includes("map build"),
     );
     const bad = await runPytest(
       [C],
@@ -950,7 +950,7 @@ check(
       defaultMs: 1000,
     });
     ranWith.length = 0;
-    const slow = await runPytest(
+    const slowCut = await runPytest(
       [C],
       soon(),
       "HEAD",
@@ -963,13 +963,13 @@ check(
     );
     check(
       "queue budget: 10 files of 400 s each (1000 s over 4 workers) run the 6 that fit 600 s and defer 4",
-      slow.rc === 0 &&
+      slowCut.rc === 0 &&
         ranWith[0]?.length === 1 + 6 + 3 &&
-        (slow.deferred ?? []).length === 4 &&
-        (slow.note ?? "").includes("4 file(s) cut by the 600 s time budget"),
+        (slowCut.deferred ?? []).length === 4 &&
+        (slowCut.note ?? "").includes("4 file(s) cut by the 600 s time budget"),
     );
     ranWith.length = 0;
-    const fast = await runPytest(
+    const fastRun = await runPytest(
       [C],
       soon(),
       "HEAD",
@@ -982,13 +982,13 @@ check(
     );
     check(
       "queue budget: control, a fast set (default 1 s a file) runs whole and defers nothing",
-      fast.rc === 0 &&
+      fastRun.rc === 0 &&
         ranWith[0]?.length === 1 + 10 + 3 &&
-        (fast.deferred ?? []).length === 0 &&
-        !(fast.note ?? "").includes("time budget"),
+        (fastRun.deferred ?? []).length === 0 &&
+        !(fastRun.note ?? "").includes("time budget"),
     );
     ranWith.length = 0;
-    const big = await runPytest(
+    const bigRun = await runPytest(
       [C],
       soon(),
       "HEAD",
@@ -1001,12 +1001,12 @@ check(
     );
     check(
       "queue budget: control, the 200-file rule still defers 372 when every file is fast",
-      big.rc === 0 &&
+      bigRun.rc === 0 &&
         ranWith[0]?.length === 1 + 200 + 3 &&
-        (big.deferred ?? []).length === 372,
+        (bigRun.deferred ?? []).length === 372,
     );
     ranWith.length = 0;
-    const blind = await runPytest(
+    const blindRun = await runPytest(
       [C],
       soon(),
       "HEAD",
@@ -1019,10 +1019,10 @@ check(
     );
     check(
       "queue budget: an unreadable duration record keeps the 200-file rule and names why in the note",
-      blind.rc === 0 &&
-        (blind.deferred ?? []).length === 372 &&
-        (blind.note ?? "").includes("time budget not applied") &&
-        (blind.note ?? "").includes("planted: unreadable"),
+      blindRun.rc === 0 &&
+        (blindRun.deferred ?? []).length === 372 &&
+        (blindRun.note ?? "").includes("time budget not applied") &&
+        (blindRun.note ?? "").includes("planted: unreadable"),
     );
     const cutNear = budgetCut(
       ["t/far.py", "t/own.py", "t/near.py"],
@@ -1047,16 +1047,18 @@ check(
           1,
         ).files.length === 1,
     );
-    const missing = readLaneDurations("/nonexistent-root");
+    const missingRec = readLaneDurations("/nonexistent-root");
     check(
       "readLaneDurations: a missing record is a named problem, not a guess",
-      !missing.ok &&
-        missing.problem.includes("lane-durations.json cannot be read"),
+      !missingRec.ok &&
+        missingRec.problem.includes("lane-durations.json cannot be read"),
     );
-    const real = readLaneDurations(process.cwd());
+    const realRec = readLaneDurations(process.cwd());
     check(
       "readLaneDurations: the tracked record reads, with per-file entries and a default",
-      real.ok && Object.keys(real.perFileMs).length > 100 && real.defaultMs > 0,
+      realRec.ok &&
+        Object.keys(realRec.perFileMs).length > 100 &&
+        realRec.defaultMs > 0,
     );
     ranWith.length = 0;
     const others = Array.from(
