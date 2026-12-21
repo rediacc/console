@@ -14,8 +14,11 @@ import re
 import shutil
 import stat
 import subprocess
+import sys
 import zipfile
 from typing import TYPE_CHECKING
+
+import pytest
 
 from rediacc_ci import paths
 
@@ -279,6 +282,13 @@ def _aws_pins(tmp_path: pathlib.Path) -> tuple[str, pathlib.Path]:
     return "\nAWSCLI_SHA256_LINUX_%s=%s\n" % (arch, digest), archive
 
 
+needs_linux = pytest.mark.skipif(
+    sys.platform != "linux",
+    reason="bootstrap.sh installs the aws CLI through AWS's Linux installer",
+)
+
+
+@needs_linux
 def test_a_lease_aws_install_links_nothing_into_the_lease(tmp_path):
     pin_lines, archive = _aws_pins(tmp_path)
     main, lease = _trees(tmp_path, pin_lines)
@@ -293,6 +303,7 @@ def test_a_lease_aws_install_links_nothing_into_the_lease(tmp_path):
     _runs(aws_bin / "aws", "aws-cli/%s" % version)
 
 
+@needs_linux
 def test_the_main_checkout_aws_install_still_writes_a_working_link(tmp_path):
     """Control for the aws installer, run in the checkout that owns the toolchain."""
     pin_lines, archive = _aws_pins(tmp_path)
