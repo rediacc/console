@@ -41,8 +41,8 @@ Then the output, in this order, nothing else:
 After section 8, offer to start the hand-run drills (operator request 2026-12-20). A hand-run drill is a live check of a plan step whose proof is a manual command on a real target (an `rdc` verb, a drill script, a `curl`, an end-to-end suite), not a `live-proof` check the proof cycle collects; the Box status facts count them per target. Ask one `AskUserQuestion` (multiSelect, one option per target that has open drills), written for someone meeting the topic fresh: one plain sentence on what the drills are, then the question. Mark options `(Recommended)` by the case:
 
 - bench: recommended whenever bench drills are open and no bench runner is staffed (the live targets table shows it unstaffed); bench is allowed at any time.
-- VM fleet: recommended only when a VERIFIED vm:check receipt covers HEAD; otherwise offered with the note that it waits for that check.
-- hostinger: recommended only when the same checks already passed on a VM; otherwise offered with that note.
+- VM fleet: recommended whenever VM drills are open: VM proofs run pinned from the proof tree beside landing (operator ruling ASKED:2026-12-21T19:58Z), so they never wait for the land queue; boxes that need a VERIFIED vm:check receipt of HEAD say so.
+- hostinger: recommended whenever hostinger drills are open; only a box whose own text, `Needs:` or ladder ties it to a VM result waits for that VM pass (operator ruling 2026-12-21).
 - production: never recommended; offered last, with its risk named.
 - a target whose runner is already staffed is not offered; say so in the question's background.
 

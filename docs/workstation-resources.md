@@ -188,7 +188,7 @@ sudo systemctl set-property machine.slice MemoryHigh=24G MemoryMax=28G
 systemctl show machine.slice -p MemoryHigh,MemoryMax
 ```
 
-`set-property` without `--runtime` persists to `/etc/systemd/system.control/machine.slice.d/50-Memory{High,Max}.conf`. On nuc12dcmi9 (61 GB RAM) the orchestrator session set these values after the incident. The six-VM fleet is configured for 14.5 GB in total, but `machine.slice` had peaked at 34.5 GB before the cap. Size the cap to the host: leave enough for the desktop, IDE, agents and build tools.
+`set-property` without `--runtime` persists to `/etc/systemd/system.control/machine.slice.d/50-Memory{High,Max}.conf`. On nuc12dcmi9 (61 GB RAM) the orchestrator session set these values after the incident. The six-VM fleet is configured for 21 GiB in total (the bridge at 1 GiB and five guests at 4 GiB; the k3s-ceph legs size it to about 14.5 GiB), but `machine.slice` had peaked at 34.5 GB before the cap. Size the cap to the host: leave enough for the desktop, IDE, agents and build tools.
 
 ### 6. A kill inside a tmux pane must not stop the pane (`OOMPolicy=continue`)
 
@@ -362,11 +362,11 @@ sudo systemctl daemon-reload
 
 The new delegation reaches the running user manager only after it restarts (`sudo systemctl restart user@$(id -u).service`) or after a fresh login. The restart kills every tmux pane and every agent in them, so the session is paused first (effort off, running sub-agents finished and recorded, a resume point written) and the tmux layout is restored afterwards (section 4). Verify: the first file above lists `cpuset`.
 
-**`machine.slice` for the KVM VMs (R6).** The libvirt VMs live in `machine.slice` and belong to the heavy pool:
+**`machine.slice` for the KVM VMs (R6).** The libvirt VMs live in `machine.slice` on cores 12-23 (operator ruling 2026-12-21): the eight efficient threads plus two performance cores, which fits the full fleet of six guests and 11 vCPUs during the Kubernetes and Ceph legs, while landing and the gates keep the rest of the performance cores:
 
 ```bash
-sudo systemctl set-property machine.slice AllowedCPUs=$HEAVY_CPUS
-systemctl show machine.slice -p AllowedCPUs   # reads the HEAVY_CPUS value
+sudo systemctl set-property machine.slice AllowedCPUs=12-23
+systemctl show machine.slice -p AllowedCPUs   # reads 12-23
 ```
 
 `set-property` writes a drop-in under `/etc/systemd/system.control/machine.slice.d/`, like the memory caps of section 5. Undo with `sudo rm /etc/systemd/system.control/machine.slice.d/50-AllowedCPUs.conf && sudo systemctl daemon-reload`.
