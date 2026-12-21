@@ -1587,6 +1587,52 @@ def take_land_lock(live, lease_id, wait=0.0, emit=None):
             ticket.unlink(missing_ok=True)
 
 
+# A COMMIT IN THE LIVE CHECKOUT BETWEEN A LAND'S FIRST PICK AND ITS VERDICT VOIDS THE VERDICT (worklist #5790580c, 2026-12-21: three main-checkout commits landed while a direct land, a `land --batch` and a queue batch in `step gates` ran, and each batch read every lease UNJUDGED and withheld its ticks, after-picks and gc). The land lock alone does not say a landing is in that window, so the land writes `<git-common-dir>/rediacc-land-gates.json` from its first pick until its verdict, and the commit-policy pre-commit hook (`githooks.land_gates_commit_refusal`) refuses a commit in that checkout while the pid it names is alive. The land's own commits run below that pid and pass. Fields: `pid`, `start` (its /proc start ticks, 0 when unknown, so a reused pid reads stale), `live` (the checkout's realpath), `label`, `ids`, `log` (the file this process's stdout goes to, the queue entry's log for a queue batch, "" for a terminal) and `started_at`. Written whole through a rename; removed on every exit path by the landing's `finally`.
+GATES_MARKER = "rediacc-land-gates.json"
+
+
+def _stdout_log() -> str:
+    """The file this process's stdout is written to (a queue batch's `<n>.log`), "" for a terminal, a pipe or no /proc."""
+    try:
+        target = os.readlink("/proc/self/fd/1")
+    except OSError:
+        return ""
+    return target if os.path.isfile(target) else ""
+
+
+def enter_gates(live, label, pid=None) -> pathlib.Path:
+    """Write the gates marker for the landing `label` of the checkout `live` and return its path. Raises OSError when it cannot be written."""
+    pid = os.getpid() if pid is None else pid
+    path = land_lock_path(live).with_name(GATES_MARKER)
+    record = {
+        "pid": pid,
+        "start": land_phase.start_ticks(pid),
+        "live": os.path.realpath(str(live)),
+        "label": label,
+        "ids": land_phase.lease_ids(label),
+        "log": _stdout_log(),
+        "started_at": _utc_now(),
+    }
+    scratch = path.with_name("rediacc-land-gates-%d.tmp" % pid)
+    scratch.write_text(json.dumps(record, sort_keys=True) + "\n", encoding="utf-8")
+    os.replace(scratch, path)
+    return path
+
+
+def leave_gates(path, pid=None) -> None:
+    """Remove the gates marker at `path` while it still names `pid` (default this process), so a land never removes another land's marker. None and an absent or unreadable file are fine."""
+    if path is None:
+        return
+    pid = os.getpid() if pid is None else pid
+    try:
+        owner = json.loads(pathlib.Path(path).read_text(encoding="utf-8")).get("pid")
+    except (OSError, ValueError, AttributeError):
+        return
+    if owner == pid:
+        with contextlib.suppress(OSError):
+            pathlib.Path(path).unlink()
+
+
 class LandLock:
     """This land's hold on the land lock, taken once before the base run and held through the picks, generate, the check and the tail (worklist a43284ad); `take` while held is a no-op. `release` removes the file only while this object holds it, so it never removes another land's lock."""
 
@@ -1594,6 +1640,24 @@ class LandLock:
         self.live, self.label, self.emit = live, label, emit
         self.path = None
         self.marker = None
+        self.gates = None
+
+    def begin_gates(self):
+        """Write the gates marker (`GATES_MARKER`) as the first pick starts; idempotent while it stands. A marker that cannot be written is named, and the landing goes on without it."""
+        if self.gates is not None:
+            return
+        try:
+            self.gates = enter_gates(self.live, self.label)
+        except OSError as exc:
+            self.emit(
+                "note: the gates marker could not be written (%s), so a commit in this checkout is not held off until the verdict"
+                % exc
+            )
+
+    def end_gates(self):
+        """Remove the gates marker at the verdict and on every exit path; a no-op without one."""
+        path, self.gates = self.gates, None
+        leave_gates(path)
 
     def begin_check(self):
         """Write this land's check-phase marker (`land_phase`), which `worktree refresh` and the review hook read beside the lock. Called with the lock held, before the check runs. Idempotent while the marker stands. A marker that cannot be written is named, and the check runs without it."""
@@ -2760,6 +2824,7 @@ def land_all(
             holds=holds,
         )
     finally:
+        lock.end_gates()
         lock.release()
         lock.end_check()
 
@@ -2807,6 +2872,8 @@ def _land_all_locked(plan, me, steps, run, **kw):
                     return 1
     ctx = Context(plan.live)
     before = git(plan.live, "rev-parse", "HEAD").stdout.strip()
+    # From the first pick to the check's verdict a commit of this checkout is refused (`GATES_MARKER`).
+    lock.begin_gates()
     rc = execute(
         plan,
         emit=emit,
@@ -2843,6 +2910,7 @@ def _land_all_locked(plan, me, steps, run, **kw):
         else 1,
     ):
         return 1
+    lock.end_gates()
     if _retake(lock, run, "lease %s is landed and checked green" % plan.lease_id):
         return 1
     dirty_before = _dirty_digests(plan.live)
@@ -3155,6 +3223,7 @@ def _land_batch(
         )
         return _leave_clean(live, run, lock, start_head, start_dirty, leases, gen_cmd) or rc
     finally:
+        lock.end_gates()
         tree_hold.release_all()
         lock.release()
         lock.end_check()
@@ -5373,6 +5442,8 @@ def _land_batch_locked(leases, me, run, **kw):
     waiting = [*deferred, *held, *linked]
     # 3. Picks, one generate, the shard placement.
     before = git(live, "rev-parse", "HEAD").stdout.strip()
+    # From the first pick to the cycle's verdict a commit of this checkout is refused (`GATES_MARKER`).
+    lock.begin_gates()
     landed, conflicted, stopped = _batch_picks(leases, me, run, kw) if leases else ([], [], False)
     if stopped:
         return 1
@@ -5492,6 +5563,7 @@ def _land_batch_locked(leases, me, run, **kw):
             )
         cycle = _unjudge(cycle, foreign)
         causes.update(dict.fromkeys(foreign, land_delta.FOREIGN_CAUSE))
+    lock.end_gates()
     run.emit(
         "check: %d gate(s) run: %d green, %d red before the picks (%s), %d red and already open (%s), %d NEW red (%s), %d unjudged (%s)"
         % (

@@ -1803,11 +1803,16 @@ def lease_commit_refusal() -> int:
     return 0
 
 
+def _land_refusals() -> int:
+    """Both checks a running land asks of a commit in its checkout, timed as the one `land_pick` step: its stopped pick, then its running gates."""
+    return land_pick_commit_refusal() or land_gates_commit_refusal()
+
+
 def pre_commit(_argv: list[str]) -> int:
-    """The lease boundary, a running land's stopped pick, the staged Python's lint, then both generated-file checks, cheapest refusal first: the doc regions, then the registry's artifacts."""
+    """The lease boundary, a running land's stopped pick, a running land's gates, the staged Python's lint, then both generated-file checks, cheapest refusal first: the doc regions, then the registry's artifacts."""
     for name, check in (
         ("lease", lease_commit_refusal),
-        ("land_pick", land_pick_commit_refusal),
+        ("land_pick", _land_refusals),
         ("lint", python_lint_pre_commit),
         ("doc_regions", gen_docs_pre_commit),
         ("artifacts", artifacts_pre_commit),
@@ -1987,6 +1992,85 @@ def land_pick_commit_refusal() -> int:
             " and ".join(stopped),
             "\nRunning land queue: %s." % queue if queue else "",
             LAND_STATUS,
+        )
+    )
+
+
+# NO COMMIT MOVES THE CHECKOUT UNDER A LAND'S RUNNING GATES (worklist #5790580c, 2026-12-21). Three commits in the main checkout landed while a land was between its first pick and its verdict (a direct land, a `land --batch`, a queue batch in `step gates`); each moved HEAD under the gates, and the land read every lease of its batch UNJUDGED and withheld their ticks, after-picks and gc. The land lock is no witness for that window (a queue batch's gates ran with no holder `fuser` could see), so the land writes `<git-common-dir>/rediacc-land-gates.json` from its first pick until its verdict (`worktree_land_run.GATES_MARKER`, removed on every exit path), and a commit is refused while it names a live pid and this checkout (`live`, compared by realpath, so a lease tree, the landing tree and a submodule pass). The land's own commits (generate, shard manifests, review records, gitlink and tick commits) run below that pid and pass (`_is_ancestor`). A marker whose pid is gone, or now belongs to a process that started at another time, is stale: it is named on stderr and refuses nothing. A marker that cannot be read is named and refuses nothing, as `land_pick_commit_refusal` treats an unreadable lock. `COMMIT_POLICY_OK=1` passes before any of this (`main`).
+GATES_MARKER = "rediacc-land-gates.json"
+
+
+def _start_ticks(pid: int) -> int:
+    """`/proc/<pid>/stat` field 22 (start time in clock ticks), 0 when /proc cannot say; the format `land_phase.start_ticks` reads."""
+    try:
+        text = pathlib.Path("/proc", str(pid), "stat").read_text(encoding="utf-8", errors="replace")
+        return int(text.rsplit(")", 1)[1].split()[19])
+    except (OSError, ValueError, IndexError):
+        return 0
+
+
+def _pid_gone(pid: int, start: int) -> bool:
+    """True when `pid` is shown gone: no such process, or one that started at another time than `start` (when both are known)."""
+    if pid <= 1:
+        return True
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return True
+    except OSError:
+        return False
+    now = _start_ticks(pid)
+    return bool(start and now and now != start)
+
+
+def land_gates_commit_refusal() -> int:
+    """A commit in the checkout a live land is picking into or judging (the section above)."""
+    repo = _repo()
+    if not repo:
+        return 0
+    common = _git(["rev-parse", "--path-format=absolute", "--git-common-dir"])
+    if not common:
+        return 0
+    path = os.path.join(common, GATES_MARKER)
+    try:
+        record = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+        pid = int(record["pid"])
+        start = int(record.get("start") or 0)
+        live = str(record.get("live") or "")
+    except FileNotFoundError:
+        return 0
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        sys.stderr.write(
+            "commit-policy hook: the land gates marker %s could not be read (%s: %s), so whether a land is judging this checkout is unknown; the commit is not held for it\n"
+            % (path, type(exc).__name__, exc)
+        )
+        return 0
+    if not live or os.path.realpath(live) != os.path.realpath(repo):
+        return 0
+    if _pid_gone(pid, start):
+        sys.stderr.write(
+            "commit-policy hook: stale land gates marker %s (pid %d is gone); ignored. Remove it once no land runs: `rm %s`\n"
+            % (path, pid, path)
+        )
+        return 0
+    if _is_ancestor(pid):
+        return 0
+    label = str(record.get("label") or "")
+    log = str(record.get("log") or "")
+    return _refuse(
+        "a land (pid %d%s, since %s) is between its first pick and its verdict in this checkout\n"
+        "(%s). A commit here now moves HEAD under its running gates, and the land then reads\n"
+        "every lease of the batch UNJUDGED and withholds its ticks, after-picks and gc.\n"
+        "%s"
+        "Wait until the marker is gone (`%s`, or `while [ -e %s ]; do sleep 30; done`), then commit."
+        % (
+            pid,
+            ", %s" % label if label else "",
+            record.get("started_at") or "an unknown time",
+            path,
+            "Its log: %s\n" % log if log else "",
+            LAND_STATUS,
+            path,
         )
     )
 
