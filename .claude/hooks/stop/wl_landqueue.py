@@ -896,7 +896,8 @@ def setaside_groups(deferred, me, owner_of, skip=(), now=None):
     return groups, oldest
 
 
-def _age(age):
+def _seconds_age(age):
+    """A duration in seconds as "N min" or "H h M min"; `_age` above reads a timestamp. Two functions named `_age` let this one replace that one, so the kept-ticks report crashed (str // int)."""
     if age is None:
         return "age unknown"
     minutes = int(age // 60)
@@ -941,7 +942,7 @@ def setaside_lines(groups, me):
         for lease_id, age, why, log in rows:
             out.append(
                 "    %s (%s): %s%s"
-                % (lease_id, _age(age), why[:140], " [log %s]" % log if log else "")
+                % (lease_id, _seconds_age(age), why[:140], " [log %s]" % log if log else "")
             )
     return "\n".join(out)
 
