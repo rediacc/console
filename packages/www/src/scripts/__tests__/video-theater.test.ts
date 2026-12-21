@@ -1,0 +1,216 @@
+import { readFileSync } from 'node:fs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// The theater builds its DOM lazily (on the first open), so importing it in a node test touches no document; the
+// player modules are stubbed so no chunk loads.
+vi.mock('../tutorial-video-mount', () => ({
+  mountPlayers: () => Promise.resolve(),
+  whenVideoAppears: () => Promise.resolve(null),
+}));
+
+const {
+  createStartGate,
+  delayedPlayLosesSound,
+  parseLead,
+  skipsHold,
+  DEFAULT_LEAD_MS,
+  MAX_LEAD_MS,
+} = await import('../video-theater');
+
+function fakeVideo() {
+  return { play: vi.fn(() => Promise.resolve()) };
+}
+
+describe('createStartGate: the hold before the first play', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('starts at click + LEAD when the player is ready earlier', () => {
+    const start = vi.fn();
+    const gate = createStartGate(1500, start);
+    const video = fakeVideo();
+    vi.advanceTimersByTime(300);
+    gate.ready(video);
+    expect(start).not.toHaveBeenCalled();
+    expect(gate.holding).toBe(true);
+    vi.advanceTimersByTime(1199);
+    expect(start).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(start).toHaveBeenCalledWith(video);
+    expect(gate.holding).toBe(false);
+  });
+
+  it('starts at ready when the player is later than the lead', () => {
+    const start = vi.fn();
+    const gate = createStartGate(1500, start);
+    vi.advanceTimersByTime(2400);
+    expect(start).not.toHaveBeenCalled();
+    expect(gate.holding).toBe(false);
+    gate.ready(fakeVideo());
+    expect(start).toHaveBeenCalledTimes(1);
+  });
+
+  it('a skip starts at once, inside the gesture, when the player exists', () => {
+    const start = vi.fn();
+    const gate = createStartGate(1500, start);
+    gate.ready(fakeVideo());
+    vi.advanceTimersByTime(200);
+    gate.skip();
+    expect(start).toHaveBeenCalledTimes(1);
+    // The timer is gone: the lead ending later does not start it a second time.
+    vi.advanceTimersByTime(5000);
+    expect(start).toHaveBeenCalledTimes(1);
+  });
+
+  it('a skip before the player exists starts it the moment it does', () => {
+    const start = vi.fn();
+    const gate = createStartGate(1500, start);
+    gate.skip();
+    expect(start).not.toHaveBeenCalled();
+    expect(gate.holding).toBe(false);
+    gate.ready(fakeVideo());
+    expect(start).toHaveBeenCalledTimes(1);
+  });
+
+  it('a skip after the hold is a no-op', () => {
+    const start = vi.fn();
+    const gate = createStartGate(1500, start);
+    gate.ready(fakeVideo());
+    vi.advanceTimersByTime(1500);
+    gate.skip();
+    expect(start).toHaveBeenCalledTimes(1);
+  });
+
+  it('Escape (close) during the hold does not play, not even when the lead ends or the player arrives', () => {
+    const start = vi.fn();
+    const gate = createStartGate(1500, start);
+    vi.advanceTimersByTime(500);
+    gate.close();
+    expect(gate.holding).toBe(false);
+    vi.advanceTimersByTime(5000);
+    gate.ready(fakeVideo());
+    expect(start).not.toHaveBeenCalled();
+  });
+
+  it('a re-open after a close has no hold: it resumes at once', () => {
+    const start = vi.fn();
+    const gate = createStartGate(1500, start);
+    const video = fakeVideo();
+    gate.ready(video);
+    vi.advanceTimersByTime(1500);
+    expect(start).toHaveBeenCalledTimes(1);
+    gate.close();
+    gate.reopen();
+    expect(start).toHaveBeenCalledTimes(2);
+    expect(start).toHaveBeenLastCalledWith(video);
+  });
+
+  it('a re-open after closing during the hold starts as soon as the player exists, with no new hold', () => {
+    const start = vi.fn();
+    const gate = createStartGate(1500, start);
+    gate.close();
+    gate.reopen();
+    expect(gate.holding).toBe(false);
+    gate.ready(fakeVideo());
+    expect(start).toHaveBeenCalledTimes(1);
+  });
+
+  it('lead 0 is the behaviour before the hold: no hold, start at ready', () => {
+    const start = vi.fn();
+    const gate = createStartGate(0, start);
+    expect(gate.holding).toBe(false);
+    gate.ready(fakeVideo());
+    expect(start).toHaveBeenCalledTimes(1);
+  });
+
+  it('reduced motion changes nothing in the timing: the hold is the same, only the ring animation goes (CSS)', () => {
+    const css = readFileSync(new URL('../../styles/video-theater.css', import.meta.url), 'utf8');
+    const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+    expect(reduced).toMatch(/\.video-theater-hold-fill\s*\{[^}]*animation:\s*none/);
+    // The script itself never reads the motion setting, so the hold is identical.
+    const script = readFileSync(new URL('../video-theater.ts', import.meta.url), 'utf8');
+    expect(script).not.toMatch(/matchMedia/);
+  });
+});
+
+describe('skipsHold: the keys that start the film at once', () => {
+  it.each([
+    [' ', true, false, true],
+    ['Enter', true, false, true],
+    // The close button's Enter is its own: it closes.
+    ['Enter', true, true, false],
+    [' ', true, true, false],
+    // Escape closes (onKeyDown), it never plays.
+    ['Escape', true, false, false],
+    ['Tab', true, false, false],
+    ['a', true, false, false],
+    // After the hold the keys are the player's again.
+    [' ', false, false, false],
+    ['Enter', false, false, false],
+  ])('%j holding=%s onClose=%s -> %s', (key, holding, onClose, expected) => {
+    expect(skipsHold(key, holding, onClose)).toBe(expected);
+  });
+});
+
+describe('parseLead: the ?lead= review aid', () => {
+  it.each([
+    ['', DEFAULT_LEAD_MS],
+    ['?lead=', DEFAULT_LEAD_MS],
+    ['?lead=abc', DEFAULT_LEAD_MS],
+    ['?other=1', DEFAULT_LEAD_MS],
+    ['?lead=0', 0],
+    ['?lead=1500', 1500],
+    ['?lead=2500', 2500],
+    ['?lead=9000', MAX_LEAD_MS],
+    ['?lead=-20', 0],
+    ['?lead=1234.6', 1235],
+    ['?x=1&lead=2500', 2500],
+  ])('%s -> %d', (search, expected) => {
+    expect(parseLead(search)).toBe(expected);
+  });
+
+  it('defaults to 1500 ms and caps at 3000 ms', () => {
+    expect(DEFAULT_LEAD_MS).toBe(1500);
+    expect(MAX_LEAD_MS).toBe(3000);
+  });
+});
+
+describe('delayedPlayLosesSound: the WebKit branch that skips the hold', () => {
+  const ua = {
+    iphone:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
+    iphoneChrome:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1',
+    ipad: 'Mozilla/5.0 (iPad; CPU OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
+    // iPadOS asks for the desktop site and reports a Mac; its touch points give it away.
+    ipadDesktop:
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15',
+    macSafari:
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15',
+    macChrome:
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+    macFirefox:
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:133.0) Gecko/20100101 Firefox/133.0',
+    linuxChrome:
+      'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+    edge: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0',
+    android:
+      'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+  };
+
+  it.each([
+    ['iPhone Safari', ua.iphone, 5, true],
+    ['iPhone Chrome (WebKit too)', ua.iphoneChrome, 5, true],
+    ['iPad Safari', ua.ipad, 5, true],
+    ['iPadOS desktop mode', ua.ipadDesktop, 5, true],
+    ['Mac Safari', ua.macSafari, 0, true],
+    ['Mac Chrome', ua.macChrome, 0, false],
+    ['Mac Firefox', ua.macFirefox, 0, false],
+    ['Linux Chrome', ua.linuxChrome, 0, false],
+    ['Windows Edge', ua.edge, 0, false],
+    ['Android Chrome', ua.android, 5, false],
+  ])('%s -> %s', (_name, userAgent, maxTouchPoints, expected) => {
+    expect(delayedPlayLosesSound({ userAgent, maxTouchPoints })).toBe(expected);
+  });
+});

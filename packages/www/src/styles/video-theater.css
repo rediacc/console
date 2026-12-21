@@ -50,6 +50,14 @@
   width: min(90vw, calc(90vh * 16 / 9));
 }
 
+/* UNTIL THE FILM STARTS, THE STAND-IN IS ALL THERE IS. The player is built during the hold, and on a phone its
+   portrait cut is taller than the landscape stand-in, so it showed above and below it: two posters, one over the
+   other (measured at 390 px). Hidden, not removed: visibility keeps the <video> able to play() the moment the
+   stand-in goes, and the stage's box still sizes the frame. */
+.video-theater-frame:has(.video-theater-poster) .video-theater-stage {
+  visibility: hidden;
+}
+
 .video-theater .tvp-shell,
 .video-theater .tvp-shell .tvp-root {
   /* The player's default is a docs-article margin. Nothing is above or below it here. */
@@ -89,6 +97,11 @@
   width: min(90vw, calc(90vh * 16 / 9));
   aspect-ratio: 16 / 9;
   object-fit: contain;
+  /* Over the player once it is built, through the hold: the player's root is positioned and would otherwise
+     paint over this later sibling, showing its own play control under the hold's glyph (measured: the <video>
+     took the clicks aimed at the stand-in). */
+  position: relative;
+  z-index: 1;
   border-radius: var(--radius-md);
 }
 
@@ -123,4 +136,95 @@
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
+}
+
+/* THE HOLD BEFORE THE FIRST PLAY (scripts/video-theater.ts, the LEAD note): a 72 px play disc centred on the
+   poster stand-in, in a ring that fills over the lead. It sits in the frame's one grid cell, so it is centred on
+   the stand-in at every window shape, and it is last in the frame so it paints over the stand-in and the player.
+   Fixed colours, like the close button: it sits on a light poster in both themes (the stand-in carries no dark
+   filter), so the 88 px backing is a dark translucent disc and the ring is white on it (about 4.7:1 over the
+   poster's white ground). The disc is the poster button's orange, so the two read as one control. */
+.video-theater-hold {
+  position: relative;
+  z-index: 2;
+  inline-size: 88px;
+  block-size: 88px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+}
+
+.video-theater-hold:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.video-theater-hold::before {
+  content: '';
+  grid-area: 1 / 1;
+  inline-size: 72px;
+  block-size: 72px;
+  border-radius: 50%;
+  background: var(--color-primary, #e94e2b);
+  box-shadow: var(--shadow-md);
+}
+
+.video-theater-hold-ring,
+.video-theater-hold-glyph {
+  grid-area: 1 / 1;
+  position: relative;
+}
+
+.video-theater-hold-ring {
+  inline-size: 88px;
+  block-size: 88px;
+  /* The fill starts at twelve o'clock. */
+  transform: rotate(-90deg);
+}
+
+.video-theater-hold-track,
+.video-theater-hold-fill {
+  fill: none;
+  stroke-width: 4;
+}
+
+.video-theater-hold-track {
+  stroke: rgba(255, 255, 255, 0.28);
+}
+
+/* pathLength 100 on the circle, so the dash arithmetic is in percent of the ring. */
+.video-theater-hold-fill {
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: video-theater-hold-fill var(--video-theater-lead, 1500ms) linear forwards;
+}
+
+@keyframes video-theater-hold-fill {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.video-theater-hold-glyph {
+  inline-size: 2rem;
+  block-size: 2rem;
+  /* Optical centring: a triangle's mass sits left of its box centre. Physical, not logical: the glyph points
+     right in every writing direction. */
+  translate: 2px 0;
+  fill: currentColor;
+}
+
+/* Reduced motion: the same hold, the glyph still, and no ring filling (the track stays as the disc's edge). */
+@media (prefers-reduced-motion: reduce) {
+  .video-theater-hold-fill {
+    animation: none;
+    stroke-dashoffset: 100;
+  }
 }

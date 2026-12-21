@@ -38,6 +38,21 @@
  * from the page, brings the video back out of picture-in-picture. Firefox opens picture-in-picture in ways the
  * theater never hears about, so there the stage asks for the player with picture-in-picture off (`data-pip`):
  * its <video> carries `disablepictureinpicture` and the skin's PiP button is hidden.
+ *
+ * THE LEAD BEFORE THE FIRST PLAY (operator design, 2026-12-21). The first play of a video starts at
+ * max(player ready, click + LEAD), LEAD 1500 ms by default: the theater opens on the click as before, and for that
+ * moment its poster stand-in carries a large play glyph with a ring that fills over LEAD, so the film does not
+ * burst out mid-gesture. The glyph is a button and the frame is part of it: a click or tap on either, or Space or
+ * Enter, starts at once, with play() called inside that gesture. Escape and the backdrop close without playing.
+ * Re-opening the same video after a close has no hold: it resumes at once. Under prefers-reduced-motion the hold
+ * is the same and only the ring's animation goes (video-theater.css).
+ *   Sound: Chromium and Firefox let a delayed play() keep its sound once the page has had a click (sticky
+ * activation), which is why the hold costs nothing there. WebKit forwards a click's permission through a timer
+ * for about a second only, so a 1500 ms hold would cost Safari its sound: there the hold is skipped and the film
+ * starts when the player is ready, as before (delayedPlayLosesSound). The theater never starts muted; a refused
+ * play() leaves the built, paused player, as it always did.
+ *   REVIEW AID: `?lead=<ms>` on the page URL (clamped to 0..3000) overrides LEAD, so the operator can compare
+ * `?lead=0` (no hold, no ring: the behaviour before this), `?lead=1500` and `?lead=2500` (parseLead).
  */
 
 import { FOCUSABLE, lockScroll } from '../utils/overlay-lock';
@@ -53,6 +68,115 @@ let releaseScroll: (() => void) | null = null;
 let opener: HTMLElement | null = null;
 /** Hidden while its video plays in picture-in-picture, but still open: see the PICTURE-IN-PICTURE note. */
 let suspended = false;
+/** When the current stage's video may start: see the LEAD note above. One per stage build. */
+let gate: StartGate | null = null;
+
+/** The default lead before a video's first play, in milliseconds. */
+export const DEFAULT_LEAD_MS = 1500;
+/** The longest lead `?lead=` may ask for. */
+export const MAX_LEAD_MS = 3000;
+
+/** The lead from the page's query string (`?lead=0|1500|2500`, a review aid): clamped to 0..3000, else the default. */
+export function parseLead(search: string): number {
+  const raw = new URLSearchParams(search).get('lead');
+  if (raw === null || raw.trim() === '') return DEFAULT_LEAD_MS;
+  const ms = Number(raw);
+  if (!Number.isFinite(ms)) return DEFAULT_LEAD_MS;
+  return Math.round(Math.min(MAX_LEAD_MS, Math.max(0, ms)));
+}
+
+/**
+ * Whether a play() made after the hold would lose its sound: WebKit, which forwards a click's permission to play
+ * with sound through a timer for about a second only. Every iPhone and iPad browser is WebKit (iPadOS reports a
+ * Mac with touch points), and so is Safari on the Mac; Chrome, Edge and Firefox on the Mac are not.
+ */
+export function delayedPlayLosesSound(nav: {
+  userAgent: string;
+  maxTouchPoints?: number;
+}): boolean {
+  const ua = nav.userAgent;
+  if (/\b(iPhone|iPad|iPod)\b/.test(ua)) return true;
+  if (/\bMacintosh\b/.test(ua) && (nav.maxTouchPoints ?? 0) > 1) return true;
+  return (
+    /\bSafari\//.test(ua) &&
+    /\bVersion\//.test(ua) &&
+    !/\b(Chrome|Chromium|CriOS|Edg|FxiOS|Firefox|OPR)\//.test(ua)
+  );
+}
+
+/** Whether a key pressed in the open theater skips the hold: Space or Enter during it, unless on the close button. */
+export function skipsHold(key: string, holding: boolean, onCloseButton: boolean): boolean {
+  return holding && !onCloseButton && (key === ' ' || key === 'Enter');
+}
+
+/** What the gate starts: the player's <video>, or a stand-in in a test. */
+export interface StartableVideo {
+  play: () => Promise<void>;
+}
+
+export interface StartGate {
+  /** True from the click until the lead ends, a gesture skips it, or the theater closes. */
+  readonly holding: boolean;
+  /** The player exists: it starts now unless the hold is still on or the theater is shut. */
+  ready(video: StartableVideo): void;
+  /** A gesture during the hold: starts now if the player exists (inside the gesture), else as soon as it does. */
+  skip(): void;
+  /** The theater closed: the hold is dropped and nothing starts until reopen(). */
+  close(): void;
+  /** The theater opened again on the same video: no hold, it starts (resumes) as soon as the player exists. */
+  reopen(): void;
+}
+
+/**
+ * The start rule as a small state machine, apart from the DOM so it can be tested with fake timers.
+ * `start` runs each time the video should play: after the hold (or at ready, if later), on a skip, on a re-open.
+ */
+export function createStartGate(lead: number, start: (video: StartableVideo) => void): StartGate {
+  let open = true;
+  let holding = lead > 0;
+  let video: StartableVideo | null = null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const endHold = () => {
+    holding = false;
+    if (timer !== undefined) clearTimeout(timer);
+    timer = undefined;
+  };
+  const tryStart = () => {
+    if (open && !holding && video) start(video);
+  };
+  if (holding)
+    timer = setTimeout(() => {
+      timer = undefined;
+      if (!holding) return;
+      holding = false;
+      tryStart();
+    }, lead);
+
+  return {
+    get holding() {
+      return holding;
+    },
+    ready(v) {
+      video = v;
+      tryStart();
+    },
+    skip() {
+      if (!holding) return;
+      endHold();
+      tryStart();
+    },
+    close() {
+      open = false;
+      endHold();
+    },
+    reopen() {
+      open = true;
+      endHold();
+      tryStart();
+    },
+  };
+}
 
 function currentVideo(): HTMLVideoElement | null {
   return stage?.querySelector('video') ?? null;
@@ -62,6 +186,9 @@ export function closeTheater(): void {
   if (!root || (root.hidden && !suspended)) return;
   suspended = false;
   if (stage) void exitPip(document, stage);
+  // Closed during the hold: the film does not start behind the visitor's back, and the glyph goes.
+  gate?.close();
+  removeHold();
   // Pause rather than stop: the player and its position survive a close, so re-opening resumes instead of starting the demo over.
   currentVideo()?.pause();
   root.hidden = true;
@@ -92,6 +219,20 @@ function resumeTheater(): void {
 
 function onKeyDown(e: KeyboardEvent): void {
   if (!root || root.hidden) return;
+  // SPACE OR ENTER SKIPS THE HOLD, wherever focus is in the theater except on the close button, whose Enter is
+  // its own. preventDefault keeps the focused hold button from also taking the key as a click.
+  if (
+    gate &&
+    skipsHold(
+      e.key,
+      gate.holding,
+      document.activeElement === root.querySelector('.video-theater-close')
+    )
+  ) {
+    e.preventDefault();
+    gate.skip();
+    return;
+  }
   if (e.key === 'Escape') {
     // ESCAPE BELONGS TO FULLSCREEN FIRST. Someone who pressed the skin's fullscreen button
     // from inside the theater expects the first Escape to leave fullscreen and keep
@@ -142,6 +283,11 @@ function build(): HTMLElement {
   el.appendChild(close);
 
   el.addEventListener('click', (e) => {
+    // During the hold the frame (the poster stand-in and the glyph on it) is a play button, not a way out.
+    if (gate?.holding && e.target instanceof Node && frame.contains(e.target)) {
+      gate.skip();
+      return;
+    }
     if (e.target === el || e.target === frame) closeTheater();
   });
   document.addEventListener('keydown', onKeyDown);
@@ -156,6 +302,67 @@ function build(): HTMLElement {
 
   document.body.appendChild(el);
   return el;
+}
+
+/**
+ * The hold's glyph: a 72 px play disc in a ring that fills over the lead. A button, named like the poster's play
+ * control; the ring is decoration (its duration comes from `--video-theater-lead`).
+ */
+function holdButton(label: string, lead: number): HTMLButtonElement {
+  const ns = 'http://www.w3.org/2000/svg';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'video-theater-hold';
+  button.setAttribute('aria-label', label);
+  button.style.setProperty('--video-theater-lead', `${lead}ms`);
+
+  const ring = document.createElementNS(ns, 'svg');
+  ring.setAttribute('class', 'video-theater-hold-ring');
+  ring.setAttribute('viewBox', '0 0 88 88');
+  ring.setAttribute('aria-hidden', 'true');
+  ring.setAttribute('focusable', 'false');
+  // Spelled out, not built from a fragment, so the dead-CSS gate can see both classes rendered.
+  for (const name of ['video-theater-hold-track', 'video-theater-hold-fill']) {
+    const circle = document.createElementNS(ns, 'circle');
+    circle.setAttribute('class', name);
+    circle.setAttribute('cx', '44');
+    circle.setAttribute('cy', '44');
+    circle.setAttribute('r', '42');
+    circle.setAttribute('pathLength', '100');
+    ring.appendChild(circle);
+  }
+  button.appendChild(ring);
+
+  const glyph = document.createElementNS(ns, 'svg');
+  glyph.setAttribute('class', 'video-theater-hold-glyph');
+  glyph.setAttribute('viewBox', '0 0 24 24');
+  glyph.setAttribute('aria-hidden', 'true');
+  glyph.setAttribute('focusable', 'false');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', 'M8 5v14l11-7z');
+  glyph.appendChild(path);
+  button.appendChild(glyph);
+  return button;
+}
+
+/**
+ * The hold glyph goes, and focus moves to the close button rather than falling to the page: from the glyph
+ * itself, or from the body when a click on the stand-in (not focusable) took it off the glyph.
+ */
+function removeHold(): void {
+  const hold = root?.querySelector<HTMLElement>('.video-theater-hold');
+  if (!hold) return;
+  hold.remove();
+  if (root && !root.hidden && !root.contains(document.activeElement))
+    root.querySelector<HTMLElement>('.video-theater-close')?.focus();
+}
+
+/** The video starts: the stand-in and the glyph go, then play(). */
+function startVideo(video: StartableVideo): void {
+  root?.querySelector('.video-theater-poster')?.remove();
+  removeHold();
+  // The rejection path is not an error and is deliberately silent: a browser that refuses play() (an autoplay policy, or a click whose permission has lapsed) leaves exactly the paused, fully-built player the visitor would have had anyway.
+  video.play().catch(() => {});
 }
 
 /** The close glyph, built as DOM nodes so no HTML string reaches an innerHTML sink. */
@@ -181,28 +388,7 @@ export function openTheater(mount: HTMLElement): void {
 
   // REBUILD WHEN A DIFFERENT MOUNT CLAIMS THE STAGE. Every marketing page carries exactly one mount today, so this is defence rather than a live path -- but a stage still holding the previous mount's player would silently play the wrong video.
   const first = stageOwner !== mount;
-  if (first) {
-    stageOwner = mount;
-    stage.replaceChildren();
-    // The player reads its whole configuration off the dataset, so the stage becomes the mount for `mountPlayers`. The scheduling flags are deliberately not copied: they belong to the inline element's own lifecycle, not to this one.
-    Object.entries(mount.dataset).forEach(([key, value]) => {
-      if (value !== undefined) stage!.dataset[key] = value;
-    });
-    delete stage.dataset.hydrated;
-    delete stage.dataset.observed;
-    delete stage.dataset.clickToLoad;
-    // Picture-in-picture off in Firefox, whose own entries the theater cannot follow (utils/picture-in-picture.ts): the player builds its <video> with the attribute and without the PiP button.
-    stage.dataset.pip = dialogPipMode(document);
-
-    // A STAND-IN WHILE THE 122 KB CHUNK IS IN FLIGHT. The overlay opens in the same tick as the click, which is the whole point -- but the player is several hundred milliseconds behind it, and an empty black rectangle for that long reads as a broken click. The poster is already decoded in the page, so cloning it costs one element and paints immediately.
-    const poster = mount.querySelector('.video-poster-preview');
-    if (poster) {
-      const clone = poster.cloneNode(true) as HTMLElement;
-      clone.className = 'video-theater-poster';
-      clone.setAttribute('aria-hidden', 'true');
-      frameOf(stage).appendChild(clone);
-    }
-  }
+  if (first) prepareStage(stage, mount);
 
   // Opened again from the page while the video floats: it comes back into the theater.
   if (suspended) {
@@ -212,21 +398,60 @@ export function openTheater(mount: HTMLElement): void {
   opener = mount.querySelector<HTMLElement>('.video-poster-play') ?? mount;
   root.hidden = false;
   releaseScroll ??= lockScroll();
-  closeButton?.focus();
+  // Focus on the hold's glyph first, so Enter or Space starts the film at once; the close button stays in the trap.
+  (root.querySelector<HTMLElement>('.video-theater-hold') ?? closeButton)?.focus();
 
-  if (!first) {
-    currentVideo()
-      ?.play()
-      .catch(() => {});
-    return;
+  if (first) loadPlayer(stage);
+  // A re-open: no hold, the video resumes at once (or as soon as the player exists, if it is still loading).
+  else gate?.reopen();
+}
+
+/** The stage takes a new mount's video: its dataset, the poster stand-in, the hold glyph and a fresh start gate. */
+function prepareStage(target: HTMLElement, mount: HTMLElement): void {
+  stageOwner = mount;
+  gate?.close();
+  target.replaceChildren();
+  frameOf(target).querySelector('.video-theater-poster')?.remove();
+  removeHold();
+  // The player reads its whole configuration off the dataset, so the stage becomes the mount for `mountPlayers`. The scheduling flags are deliberately not copied: they belong to the inline element's own lifecycle, not to this one.
+  Object.entries(mount.dataset).forEach(([key, value]) => {
+    if (value !== undefined) target.dataset[key] = value;
+  });
+  delete target.dataset.hydrated;
+  delete target.dataset.observed;
+  delete target.dataset.clickToLoad;
+  // Picture-in-picture off in Firefox, whose own entries the theater cannot follow (utils/picture-in-picture.ts): the player builds its <video> with the attribute and without the PiP button.
+  target.dataset.pip = dialogPipMode(document);
+
+  // A STAND-IN WHILE THE 122 KB CHUNK IS IN FLIGHT, and through the hold. The overlay opens in the same tick as the click, which is the whole point -- but the player is several hundred milliseconds behind it, and an empty black rectangle for that long reads as a broken click. The poster is already decoded in the page, so cloning it costs one element and paints immediately.
+  const poster = mount.querySelector('.video-poster-preview');
+  if (poster) {
+    const clone = poster.cloneNode(true) as HTMLElement;
+    clone.className = 'video-theater-poster';
+    clone.setAttribute('aria-hidden', 'true');
+    frameOf(target).appendChild(clone);
   }
+  // The lead is measured from the click: this runs inside the click's own handler.
+  const lead = delayedPlayLosesSound(navigator) ? 0 : parseLead(location.search);
+  if (lead > 0) frameOf(target).appendChild(holdButton(mount.dataset.title ?? '', lead));
+  gate = createStartGate(lead, startVideo);
+}
 
+/** Builds the player on the stage and hands its <video> to the gate that was current when the build began. */
+function loadPlayer(stage: HTMLElement): void {
+  const owner = gate;
   void mountPlayers([stage])
-    .then(() => whenVideoAppears(stage!))
+    .then(() => whenVideoAppears(stage))
     .then((video) => {
+      if (!owner || owner !== gate) return;
+      if (video) {
+        owner.ready(video);
+        return;
+      }
+      // No <video> after all: nothing to hold for, and the stand-in would hide the player's own state.
+      owner.close();
       root?.querySelector('.video-theater-poster')?.remove();
-      // The rejection path is not an error and is deliberately silent: the chunk fetch can outlast the browser's user-gesture window, and a blocked play() leaves exactly the paused, fully-built player the visitor would have had anyway.
-      video?.play().catch(() => {});
+      removeHold();
     });
 }
 
