@@ -59,9 +59,10 @@ For every writer box the failing test and its fix land in one commit, with the r
   Owns: private/renet/pkg/changeresult/kube.go (new). Tests first: a golden for a cluster result fails until the producer exists.
   Accept: `cd private/renet && go test ./pkg/changeresult/...` rc 0
     (ticked) 2026-12-07T17:57:18Z by d778be9d: box judge tick: landed commit:964b1acb4678 commit:549f3c657d07 commit:20e9c33610a6; 4/4 clause(s) met; accept: 1 command(s) rc 0
-- [ ] FCV1 [live] renet vm:check.
+- [x] FCV1 [live] renet vm:check.
   Depends on: FC1, FC2, FC3, FC4.
   Accept: `npm run vm:check -- --changed` rc 0 with a VERIFIED receipt
+    (ticked) 2026-12-21T03:41:14Z by d778be9d: npm run vm:check -- --changed VERIFIED rc=0 at commit 3b01d0c00c, renet gitlink at that commit, 282 assertions 0 failed; the changed-surface vm:check ran the account and renet phases and was VERIFIED
 - [ ] FCL1 [live] KVM fleet: egress-deny including same-node host traffic, test 6 of agent/programs/fork-upgrades/package/02-review-r4.md section 4. No check id exists.
   Depends on: FCV1.
   Accept: suite 15 rc 0 on the KVM fleet (e2e-local recipe), its egress-deny case included

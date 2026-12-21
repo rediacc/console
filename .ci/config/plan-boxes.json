@@ -388,16 +388,16 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 53,
+      "open": 2,
+      "done": 54,
       "open_sigs": [
-        "06623ce1",
         "3bf5d6ea",
         "b472cb77"
       ],
       "done_sigs": [
         "03d3059d",
         "0513471f",
+        "06623ce1",
         "073bc40e",
         "09d50908",
         "0a241ef5",
@@ -1403,13 +1403,12 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 9,
-      "open_sigs": [
-        "38a8f72c"
-      ],
+      "open": 0,
+      "done": 10,
+      "open_sigs": [],
       "done_sigs": [
         "1580e62a",
+        "38a8f72c",
         "469bf3fc",
         "580f6ded",
         "6091bdf1",
@@ -1929,11 +1928,10 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 2,
-      "done": 10,
+      "open": 1,
+      "done": 11,
       "open_sigs": [
-        "5dba6edc",
-        "f7a1fc9a"
+        "5dba6edc"
       ],
       "done_sigs": [
         "1988f857",
@@ -1945,7 +1943,8 @@
         "a7da142f",
         "b269af02",
         "b5ddea47",
-        "f01e742a"
+        "f01e742a",
+        "f7a1fc9a"
       ]
     },
     "agent/plans/PLAN-d1-eu-jurisdiction.md": {
@@ -2049,11 +2048,9 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 12,
-      "open_sigs": [
-        "f9896a09"
-      ],
+      "open": 0,
+      "done": 13,
+      "open_sigs": [],
       "done_sigs": [
         "05ebb5c8",
         "18ca2b9c",
@@ -2066,6 +2063,7 @@
         "c044b85f",
         "d2381701",
         "f704803c",
+        "f9896a09",
         "fe78bf12"
       ]
     },
@@ -2963,15 +2961,15 @@
       "owner": "164e0358",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 2,
-      "done": 5,
+      "open": 1,
+      "done": 6,
       "open_sigs": [
-        "37b4ad99",
         "8b18e64a"
       ],
       "done_sigs": [
         "0008c5c0",
         "1919d18b",
+        "37b4ad99",
         "7238f54e",
         "a10f7fd1",
         "f255e09f"
@@ -3599,15 +3597,15 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 2,
-      "done": 6,
+      "open": 1,
+      "done": 7,
       "open_sigs": [
-        "4e19915d",
-        "a339836c"
+        "4e19915d"
       ],
       "done_sigs": [
         "15b0b694",
         "677924f9",
+        "a339836c",
         "a7b4383a",
         "d854595a",
         "da87b91e",

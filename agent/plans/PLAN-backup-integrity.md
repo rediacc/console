@@ -387,8 +387,9 @@ V1 to V6 share `backup.go`, `backup_snapshot.go` and `backup_restore.go`, and on
 
 ### P: proof before the merge (lead)
 
-- [ ] P1: VMs: the renet backup area on real cryptsetup and btrfs: a mounted repo with a wrong password keeps its TOC key, a wrong passphrase on restore places nothing, spot and deep run inside the scope.
+- [x] P1: VMs: the renet backup area on real cryptsetup and btrfs: a mounted repo with a wrong password keeps its TOC key, a wrong passphrase on restore places nothing, spot and deep run inside the scope.
   - Accept: `npm run vm:check` rc 0 with the backup leg VERIFIED, receipt recorded here.
+    (ticked) 2026-12-21T03:40:52Z by d778be9d: npm run vm:check -- --changed VERIFIED rc=0 at commit 3b01d0c00c, renet gitlink at that commit, 282 assertions 0 failed; the backup drill area passed: both backup drills VERIFIED on the same tree, legs a to s including the new p, q, r and s
 - [x] P2: Drills: `./run.sh drill backup` and `./run.sh drill backup-onprem`, with new legs p to s and their controls firing.
   - Accept: both rc 0; the receipt `block_backup_unverified_push` reads is fresh for this tree.
     (ticked) 2026-11-02T08:01:50Z by 45048a90: commit:ebd89f860. ./run.sh drill backup rc=0 and ./run.sh drill backup-onprem rc=0; receipt VERIFIED with legs a to s and onprem true; each new leg has a planted control, in commit 075c90af3.

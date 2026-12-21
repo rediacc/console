@@ -424,9 +424,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 42 of 209.
-- Boxes done: 2783 of 3504 (79%).
-- Boxes open: 721.
+- Plans done: 44 of 209.
+- Boxes done: 2789 of 3504 (79%).
+- Boxes open: 715.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -442,7 +442,7 @@ Promoted, from the plan files:
 | 10 | PLAN-backup-local-image.md | 12/14 | 2 open |
 | 11 | PLAN-jobs-backup-real-machine-tests.md | 10/11 | 1 open |
 | 12 | PLAN-free-license.md | 12/13 | 1 open |
-| 13 | PLAN-backup-integrity.md | 53/56 | 3 open |
+| 13 | PLAN-backup-integrity.md | 54/56 | 2 open |
 | 14 | PLAN-backup-critical-tier.md | 49/51 | 2 open |
 | 15 | PLAN-rediaccfile-unprivileged.md | 21/23 | 2 open |
 | 16 | PLAN-worktree-lease.md | 15/16 | 1 open |
@@ -524,14 +524,14 @@ Promoted, from the plan files:
 | 92 | PLAN-reggate-debt-collection.md | 9/11 | 2 open |
 | 93 | PLAN-retire-nightlies-and-mentions.md | 10/16 | 6 open |
 | 94 | PLAN-renet-i18n-baseline-drain.md | 16/16 | done |
-| 95 | PLAN-datastore-migrate-correctness.md | 12/13 | 1 open |
+| 95 | PLAN-datastore-migrate-correctness.md | 13/13 | done |
 | 96 | PLAN-backup-toc-exact-opt-in.md | 7/10 | 3 open |
 | 97 | PLAN-vscode-browser-exposure.md | 8/10 | 2 open |
 | 98 | PLAN-release-notes.md | 11/13 | 2 open |
 | 99 | PLAN-pr-path-ephemeral-credentials.md | 11/13 | 2 open |
 | 100 | PLAN-plan-verbs.md | 3/3 | done |
 | 101 | PLAN-windows-lane.md | 19/32 | 13 open |
-| 102 | PLAN-config-sealed-local.md | 9/10 | 1 open |
+| 102 | PLAN-config-sealed-local.md | 10/10 | done |
 | 103 | PLAN-proxied-licence-tunnel-auth-fix.md | 5/6 | 1 open |
 | 104 | PLAN-executor-account-routes.md | 6/8 | 2 open |
 | 105 | PLAN-pricing-partner-directory.md | 4/5 | 1 open |
@@ -569,8 +569,8 @@ Promoted, from the plan files:
 | 137 | PLAN-stop-hook-retro-20261125.md | 5/6 | 1 open |
 | 138 | PLAN-stop-hook-retro-20261202.md | 8/10 | 2 open |
 | 139 | PLAN-cluster-crosssite-transport.md | 6/7 | 1 open |
-| 140 | PLAN-csi-staging-redesign.md | 10/12 | 2 open |
-| 141 | PLAN-kubelet-cgroup-rediacc-slice.md | 6/8 | 2 open |
+| 140 | PLAN-csi-staging-redesign.md | 11/12 | 1 open |
+| 141 | PLAN-kubelet-cgroup-rediacc-slice.md | 7/8 | 1 open |
 | 142 | PLAN-cluster-live-proofs.md | 7/18 | 11 open |
 | 143 | PLAN-multicluster-local-suite.md | 5/6 | 1 open |
 | 144 | PLAN-terms-region-notice.md | 9/10 | 1 open |
@@ -615,7 +615,7 @@ Promoted, from the plan files:
 | 183 | PLAN-fu-legal.md | 4/6 | 2 open |
 | 184 | PLAN-fu-secrets.md | 7/12 | 5 open |
 | 185 | PLAN-fu-foundation.md | 14/24 | 10 open |
-| 186 | PLAN-fu-foundation-cluster.md | 5/7 | 2 open |
+| 186 | PLAN-fu-foundation-cluster.md | 6/7 | 1 open |
 | 187 | PLAN-fu-detection.md | 7/17 | 10 open |
 | 188 | PLAN-fu-rehearsal.md | 4/16 | 12 open |
 | 189 | PLAN-fu-cluster-rehearsal.md | 2/5 | 3 open |

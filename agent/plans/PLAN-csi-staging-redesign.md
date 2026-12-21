@@ -68,7 +68,8 @@ The test first asserts all four exist while the pod runs, so the "gone" assertio
 - [ ] V2 [live] Suite 17 with W5 on two free workers and a Ceph set that is not the live cluster on 21-23. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.testrun.e2e --workers 1 --test tests/kube/17-multinode-cluster.test.ts` rc 0 against a k8s and Ceph e2e env, the suite not skipped
     (ticked) 2026-12-18T11:59:56Z by d778be9d: start_backup_plane -- testrun.e2e --workers 1 --config playwright.k8s-multinode.config.ts --test tests/kube/17-multinode-cluster.test.ts --fail-on-skip rc=0, zero skipped, tests 1-7 incl 3b (CSI on the agent) and 6 (migrate) passed; log=.ci/cache/drills/vm/5dba6edc.log; local fleet only, Ceph is the 21-23 cluster with the suite own pool (no second Ceph set exists on the fleet)
     (corrected 2026-12-18, lead d778be9d) Reopened: the 2026-12-18 run used the live 21-23 Ceph cluster, which this box excludes (review ec124cf5.1); a second Ceph set on the fleet is still owed, and the run at .ci/cache/drills/vm/5dba6edc.log proves only the suite on the live cluster.
-- [ ] V3 [live] VM tier before the live receipts. Accept: `npm run vm:check -- --changed` rc 0 with a VERIFIED receipt
+- [x] V3 [live] VM tier before the live receipts. Accept: `npm run vm:check -- --changed` rc 0 with a VERIFIED receipt
+    (ticked) 2026-12-21T03:41:05Z by d778be9d: npm run vm:check -- --changed VERIFIED rc=0 at commit 3b01d0c00c, renet gitlink at that commit, 282 assertions 0 failed; the changed-surface vm:check ran the account and renet phases and was VERIFIED
 - [x] LP-bench [live] Fresh bench receipt for the regenerated renet contract under packages/shared.
   Accept: live-proof bench account-smoke
     (ticked) 2026-12-09T17:12:16Z by d778be9d: tick-proven: live-proof lp-265d03e019cb bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d

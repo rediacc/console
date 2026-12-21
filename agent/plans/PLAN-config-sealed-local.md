@@ -193,9 +193,10 @@ English source wording follows the prose style: no first or second person. Examp
   Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.drills.transfer --selftest` rc 0 and `PYTHONPATH=.ci python3 -m pytest .ci/rediacc_ci/tests/test_drills_universe_transfer.py` rc 0
   After: W3
     (ticked) 2026-12-03T13:20:43Z by d778be9d: present-sweep 2026-12-03: landed in 63648a5b53;  .ci/rediacc_ci/drills/transfer.py:5,555 sealed cache, keyringId, REDIACC_SECRET_STORE=file legs
-- [ ] V1 [live] vm:check with A2.2 green on the landed tree, with the receipt recorded.
+- [x] V1 [live] vm:check with A2.2 green on the landed tree, with the receipt recorded.
   Accept: `npm run vm:check` VERIFIED with A2.2 `transfer` PASSED, including the W8 assertions
   After: W5, W8
+    (ticked) 2026-12-21T03:40:56Z by d778be9d: npm run vm:check -- --changed VERIFIED rc=0 at commit 3b01d0c00c, renet gitlink at that commit, 282 assertions 0 failed; step A2.2, the config transfer drill, ran ok inside the VERIFIED vm:check run
 - [x] LP-bench [live] Fresh bench receipt after deploy, so the sealed api-token is read through `rdc.sh`.
   Accept: live-proof bench cli-bench
   Needs: bench-deploy

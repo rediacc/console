@@ -480,7 +480,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-app-chrome.md` | approved | 105 | 0 | 10 | 27439 |
 | `agent/plans/PLAN-ask-flow-preemptive-settled-check.md` | compacted | 38 | 0 | 0 | 2358 |
 | `agent/plans/PLAN-backup-critical-tier.md` | approved | 800 | 2 | 49 | 116386 |
-| `agent/plans/PLAN-backup-integrity.md` | approved | 514 | 3 | 53 | 83296 |
+| `agent/plans/PLAN-backup-integrity.md` | approved | 515 | 2 | 54 | 83584 |
 | `agent/plans/PLAN-backup-list-executor-fix.md` | compacted | 55 | 0 | 0 | 5498 |
 | `agent/plans/PLAN-backup-local-image.md` | approved | 460 | 2 | 12 | 59129 |
 | `agent/plans/PLAN-backup-multi-target.md` | approved | 115 | 2 | 19 | 32273 |
@@ -518,7 +518,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-config-change-awareness.md` | approved | 215 | 3 | 17 | 41480 |
 | `agent/plans/PLAN-config-editor.md` | approved | 49 | 1 | 8 | 11456 |
 | `agent/plans/PLAN-config-modes.md` | approved | 279 | 7 | 27 | 50943 |
-| `agent/plans/PLAN-config-sealed-local.md` | approved | 209 | 1 | 9 | 26329 |
+| `agent/plans/PLAN-config-sealed-local.md` | approved | 210 | 0 | 10 | 26575 |
 | `agent/plans/PLAN-config-unlock-security.md` | approved | 477 | 8 | 62 | 77064 |
 | `agent/plans/PLAN-console-ai-assistant.md` | approved | 167 | 0 | 17 | 35271 |
 | `agent/plans/PLAN-console-ai-credits.md` | approved | 179 | 9 | 13 | 34636 |
@@ -537,11 +537,11 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-console-run-index.md` | approved | 139 | 1 | 14 | 27998 |
 | `agent/plans/PLAN-console-run-timings.md` | approved | 47 | 0 | 6 | 12418 |
 | `agent/plans/PLAN-consolidation-pressure.md` | compacted | 60 | 0 | 10 | 5277 |
-| `agent/plans/PLAN-csi-staging-redesign.md` | proposed | 83 | 2 | 10 | 16516 |
+| `agent/plans/PLAN-csi-staging-redesign.md` | proposed | 84 | 1 | 11 | 16763 |
 | `agent/plans/PLAN-d1-eu-jurisdiction.md` | approved | 98 | 15 | 7 | 22336 |
 | `agent/plans/PLAN-d1-recovery-readiness.md` | approved | 57 | 6 | 1 | 12061 |
 | `agent/plans/PLAN-d1-scaling.md` | approved | 224 | 7 | 24 | 46782 |
-| `agent/plans/PLAN-datastore-migrate-correctness.md` | proposed | 92 | 1 | 12 | 20446 |
+| `agent/plans/PLAN-datastore-migrate-correctness.md` | proposed | 93 | 0 | 13 | 20693 |
 | `agent/plans/PLAN-detached-jobs.md` | approved | 1069 | 8 | 33 | 195996 |
 | `agent/plans/PLAN-devbox-uid-derived-image.md` | compacted | 36 | 0 | 0 | 2750 |
 | `agent/plans/PLAN-docker-image-freshness-soak-filter.md` | compacted | 39 | 0 | 0 | 2715 |
@@ -579,7 +579,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-fu-cluster-rehearsal.md` | approved | 61 | 3 | 2 | 5962 |
 | `agent/plans/PLAN-fu-detection.md` | approved | 112 | 10 | 7 | 14956 |
 | `agent/plans/PLAN-fu-docs-translation.md` | approved | 50 | 4 | 1 | 4473 |
-| `agent/plans/PLAN-fu-foundation-cluster.md` | approved | 76 | 2 | 5 | 7293 |
+| `agent/plans/PLAN-fu-foundation-cluster.md` | approved | 77 | 1 | 6 | 7540 |
 | `agent/plans/PLAN-fu-foundation.md` | approved | 165 | 10 | 14 | 23174 |
 | `agent/plans/PLAN-fu-legal.md` | approved | 61 | 2 | 4 | 7980 |
 | `agent/plans/PLAN-fu-rehearsal.md` | approved | 107 | 12 | 4 | 13374 |
@@ -603,7 +603,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-jobs-backup-real-machine-tests.md` | approved | 55 | 1 | 10 | 12683 |
 | `agent/plans/PLAN-judge-gate-worthiness-and-surface-scope.md` | compacted | 39 | 0 | 0 | 3232 |
 | `agent/plans/PLAN-judge-prompt-trap-conflation.md` | compacted | 54 | 0 | 8 | 3828 |
-| `agent/plans/PLAN-kubelet-cgroup-rediacc-slice.md` | proposed | 62 | 2 | 6 | 12592 |
+| `agent/plans/PLAN-kubelet-cgroup-rediacc-slice.md` | proposed | 63 | 1 | 7 | 12839 |
 | `agent/plans/PLAN-land-queue-speed-2.md` | approved | 64 | 1 | 8 | 12555 |
 | `agent/plans/PLAN-land-queue-speed.md` | approved | 62 | 0 | 9 | 13796 |
 | `agent/plans/PLAN-landing-all.md` | approved | 162 | 1 | 14 | 30321 |
