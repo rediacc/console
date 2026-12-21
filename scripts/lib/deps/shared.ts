@@ -105,9 +105,11 @@ export function rootWorkspaceNames(root: string = CONSOLE_ROOT): string[] {
   const packagesDir = path.join(root, 'packages');
   let declared: unknown;
   try {
-    declared = (JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf-8')) as {
-      workspaces?: unknown;
-    }).workspaces;
+    declared = (
+      JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf-8')) as {
+        workspaces?: unknown;
+      }
+    ).workspaces;
   } catch {
     return [];
   }
