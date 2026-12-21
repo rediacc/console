@@ -135,34 +135,150 @@
   background: var(--color-bg-alt);
 }
 
-/* In the poster's bottom corner, 48px (F5 review, item 8: centred, it covered the headline baked into the
-   poster). */
+/* THE PLAY CONTROL, in the poster's bottom corner (F5 review, item 8: centred, it covered the headline baked into
+   the poster). A 64 px orange disc on desktop (48 px on a phone, below) with a label pill, "Watch the video", that
+   grows out of it: the pill is the button's own text, so its accessible name is what it shows. Physical corner,
+   not logical: the poster is the same picture in every writing direction. */
 .video-poster-play {
   position: absolute;
+  z-index: 1;
   inset-block-end: 12px;
   inset-inline-end: 12px;
-  inline-size: 48px;
-  block-size: 48px;
-  box-shadow: var(--shadow-md);
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4) 0 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 999px;
+  box-shadow: var(--shadow-md);
   cursor: pointer;
-  background: var(--color-primary, #e94e2b);
+  /* Fixed colours: the pill sits on the baked poster, light in the light theme and inverted in the dark one, and
+     its white ink on the near-black pill is about 15:1 on either. */
+  background: rgba(17, 17, 19, 0.88);
   color: #fff;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold, 600);
   transition: transform 120ms ease;
 }
 
+.video-poster-play-disc {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 64px;
+  block-size: 64px;
+  border-radius: 50%;
+  background: var(--color-primary, #e94e2b);
+}
+
 .video-poster-play svg {
-  inline-size: 1.375rem;
-  block-size: 1.375rem;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  translate: 2px 0;
   fill: currentColor;
+}
+
+/* Wraps rather than nowrap: the thirteen labels are all short, but a longer translation must not push the pill
+   off the poster. */
+.video-poster-play-label {
+  max-inline-size: 12rem;
+  line-height: 1.2;
+  text-align: start;
 }
 
 .video-poster-play:hover,
 .video-poster-play:focus-visible {
-  transform: scale(1.08);
+  transform: scale(1.04);
+}
+
+.video-poster-play:focus-visible {
+  outline: 3px solid var(--color-primary, #e94e2b);
+  outline-offset: 3px;
+}
+
+/* THE WHOLE POSTER IS THE HIT TARGET (the hydrator listens on the mount), and hover or keyboard focus says so: a
+   soft scrim and a 72 px play glyph centred on the frame. Both are pseudo-elements of the mount, under the corner
+   button, and take no pointer events. */
+.video-player-mount[data-click-to-load]:not([data-hydrated])::before,
+.video-player-mount[data-click-to-load]:not([data-hydrated])::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--transition-duration-fast, 150ms) var(--ease-standard, ease);
+}
+
+.video-player-mount[data-click-to-load]:not([data-hydrated])::before {
+  inset: 0;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+/* A white triangle on the orange disc, drawn as one SVG so no markup is added for a hover state. */
+.video-player-mount[data-click-to-load]:not([data-hydrated])::after {
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 72px;
+  block-size: 72px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  box-shadow: var(--shadow-md);
+  background:
+    var(--color-primary, #e94e2b)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M8.5 5v14l11-7z'/%3E%3C/svg%3E")
+    center / 2rem no-repeat;
+}
+
+[dir='rtl'] .video-player-mount[data-click-to-load]:not([data-hydrated])::after {
+  translate: 50% -50%;
+}
+
+.video-player-mount[data-click-to-load]:not([data-hydrated]):hover::before,
+.video-player-mount[data-click-to-load]:not([data-hydrated]):hover::after,
+.video-player-mount[data-click-to-load]:not([data-hydrated]):has(:focus-visible)::before,
+.video-player-mount[data-click-to-load]:not([data-hydrated]):has(:focus-visible)::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video-poster-play,
+  .video-player-mount[data-click-to-load]:not([data-hydrated])::before,
+  .video-player-mount[data-click-to-load]:not([data-hydrated])::after {
+    transition: none;
+  }
+
+  .video-poster-play:hover,
+  .video-poster-play:focus-visible {
+    transform: none;
+  }
+}
+
+/* A PHONE KEEPS THE 48 px DISC AND NO VISIBLE PILL: its poster is about 342 x 160, where a pill would cover the
+   headline. The label stays in the accessibility tree (visually hidden), so the button keeps its name. */
+@media (max-width: 640px) {
+  .video-poster-play {
+    padding: 0;
+    background: transparent;
+  }
+
+  .video-poster-play-disc {
+    inline-size: 48px;
+    block-size: 48px;
+  }
+
+  .video-poster-play svg {
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+  }
+
+  .video-poster-play-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .video-player-mount:not([data-hydrated]) {

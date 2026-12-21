@@ -71,8 +71,15 @@ const here = localized[lang] ?? localized.en;
           (scripts/video-theater.ts), which this box is too small to substitute for at
           576px, and the poster is what the visitor comes back to when they close it. */}
       <img class="video-poster-preview" src={here.poster} alt="" loading="eager" decoding="async" />
-      <button class="video-poster-play" type="button" aria-label={t('video.playVideo')}>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" /></svg>
+      {/* THE PLAY CONTROL CARRIES ITS LABEL, "Watch the video" (the solution map's string), so its name is the
+          text it shows (WCAG 2.5.3). On a phone the label is visually hidden and still names the button. The
+          whole poster opens the theater (tutorial-video-hydrate.ts); the button is its keyboard and screen-reader
+          handle. */}
+      <button class="video-poster-play" type="button">
+        <span class="video-poster-play-disc">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" /></svg>
+        </span>
+        <span class="video-poster-play-label">{t('visual.constellation.watchVideo')}</span>
       </button>
     </div>
   )
