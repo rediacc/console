@@ -33,7 +33,8 @@ import { ACCOUNT_PATH } from '../../config/constants';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
 import { freeProfessionalApplyHref } from './free-professional-apply';
-import { formattersFor, renderCell, type RowId } from './plan-table';
+import type { RowId } from './plan-table';
+import { formattersFor, renderCell } from './plan-table-render';
 
 interface Props {
   lang: Language;

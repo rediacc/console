@@ -29,22 +29,18 @@ import {
   FOLD_FREE_GROUP,
   FOLD_PAID_GROUP,
   FOLD_QUALIFY_GROUP,
-  FOLD_SECTIONS,
   FREE_GROUP,
   FREE_LICENSE_FACTS,
   MAIN_COLUMNS,
   MAIN_ROWS,
   PAID_GROUP,
-  formattersFor,
-  isMarkRow,
-  mergeBand,
-  renderCell,
-  rowLabel,
   workedExample,
   type ColumnId,
   type FoldSection,
   type RowId,
 } from './plan-table';
+import { FOLD_SECTIONS, isMarkRow } from './plan-table-facts';
+import { formattersFor, mergeBand, renderCell, rowLabel } from './plan-table-render';
 
 interface Props {
   lang: Language;

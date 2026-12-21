@@ -22,7 +22,8 @@ import type { Language } from '../../i18n/types';
 import AccountLink from '../AccountLink.astro';
 import { annualSavingsPercent } from '../pricing-plans';
 import { freeProfessionalApplyHref, startupApplyHref } from './free-professional-apply';
-import { formattersFor, freeProfessionalFacts } from './plan-table';
+import { freeProfessionalFacts } from './plan-table';
+import { formattersFor } from './plan-table-render';
 
 interface Props {
   lang: Language;
