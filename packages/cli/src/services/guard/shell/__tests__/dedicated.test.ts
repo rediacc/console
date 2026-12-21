@@ -232,6 +232,7 @@ const PLAIN_REFUSED: Row[] = [
   ['free -m', STATUS],
   ['systemctl list-units', STATUS],
   ['systemctl list-units --type=service', STATUS],
+  ["systemctl list-units 'rediacc-docker-*'", STATUS],
   ['renet list all --json', STATUS],
 ];
 
@@ -268,6 +269,9 @@ const ALLOWED: Row[] = [
   ['kubectl get pods', null],
   ['kubectl describe pod pod-1', null],
   ['systemctl is-active nginx', null],
+  // Transient job units live under /run/systemd/transient, which `machine status --services` (the installed rediacc-*.service files) never lists (detached-jobs L4, 2026-12-21).
+  ["systemctl list-units 'rediacc-job-*' --all --no-legend", null],
+  ['systemctl list-units rediacc-job-j18f3331ac106b050-e4bedf43.service', null],
   ['docker login registry.example.com', null],
   ['docker inspect web', null],
   ['docker images', null],

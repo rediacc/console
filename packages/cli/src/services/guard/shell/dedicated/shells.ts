@@ -521,7 +521,17 @@ export function systemctlHandler(call: Call): void {
     false
   );
   const verb = textOf(parsed.operands[0]);
+  if (verb === 'list-units' && parsed.operands.slice(1).some(namesJobUnits)) return;
   if (verb === 'list-units' || parsed.operands.length === 0) refuseStatus(call, 'services');
+}
+
+/**
+ * A unit pattern naming renet's transient job units (`rediacc-job-<id>.service`, private/renet/pkg/jobs/jobs.go). They live under
+ * /run/systemd/transient, and `machine status --services` reads only the installed rediacc-*.service files, so no dedicated read covers them.
+ */
+function namesJobUnits(operand: Call['args'][number]): boolean {
+  const text = textOf(operand);
+  return text?.startsWith('rediacc-job-') === true;
 }
 
 // ---------------------------------------------------------------------------
