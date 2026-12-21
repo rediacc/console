@@ -76,6 +76,7 @@ from typing import TYPE_CHECKING, Any, ClassVar, Protocol
 from rediacc_ci import log, paths, runtmp
 from rediacc_ci.core import host_slots, prepare_lock
 from rediacc_ci.core.ops_fleet import ops_argv, rdc_ops
+from rediacc_ci.dev import land_phase, land_preflight, land_queue
 from rediacc_ci.drills import (
     backup_check_trigger,
     converge_preflight,
@@ -102,6 +103,8 @@ NAME = "vm:check"
 EXIT_VERIFIED = 0
 EXIT_FAILED = 1
 EXIT_NOT_VERIFIED = 77
+# An unpinned run refused because a land is moving the checkout it would build from (`land_in_progress`).
+EXIT_LAND_RUNNING = 2
 EXIT_CODES = {
     receipt_mod.VERIFIED: EXIT_VERIFIED,
     receipt_mod.FAILED: EXIT_FAILED,
@@ -5867,6 +5870,61 @@ def lease_refusal(root: pathlib.Path, argv: Sequence[str]) -> str | None:
     )
 
 
+def land_in_progress(live: pathlib.Path) -> str | None:
+    """What landing is moving the checkout `live` right now, or None. Read the way the land code marks one: `<git-common-dir>/rediacc-land.lock` naming a live land verb (`land_preflight.land_holder_alive`), a check-phase marker of a live landing (`land_phase.checks_live`), or a land-queue batch running (the drainer holds its lock and an entry has started with no `batch` result yet; a queue batch may run its gates without the land lock). Raises OSError when git cannot name the common dir in time."""
+    common = land_phase.common_dir(live)
+    if not common.is_dir():
+        return None
+    lock = common / land_phase.LOCK_NAME
+    try:
+        words = lock.read_text(encoding="utf-8").split(None, 1)
+    except OSError:
+        words = []
+    if words and words[0].isdigit() and land_preflight.land_holder_alive(int(words[0])):
+        return "a land holds %s (pid %s, %s)" % (
+            lock,
+            words[0],
+            words[1].strip() if len(words) > 1 else "no label",
+        )
+    checks = land_phase.checks_live(common)
+    if checks:
+        return "a landing is in its check phase (%s)" % ", ".join(
+            "pid %d %s" % (pid, label or "unreadable marker") for pid, label in checks
+        )
+    if land_queue._drainer_alive(common):
+        with land_queue._flock(common / land_queue.QUEUE_LOCK):
+            entries = land_queue.fold(common)
+        running = [n for n, e in entries.items() if e["state"] == "running" and "batch_rc" not in e]
+        if running:
+            return "the land-queue drainer runs batch %s (log %s)" % (
+                ",".join(str(n) for n in running),
+                land_queue.log_path(common, running[0]),
+            )
+    return None
+
+
+def land_refusal(
+    live: pathlib.Path, opts: argparse.Namespace, land_fn: Callable[[pathlib.Path], str | None]
+) -> str | None:
+    """Why an unpinned run may not start while a land moves `live`, or None (operator ruling #de3281fb, 2026-12-21). An unpinned run reads the tree once at its start and builds the CLI again on later `rdc` calls, so picks landed mid-run leave every later call waiting on a stale build stamp and a receipt naming a tree the run did not prove. A pinned run (`--commit`) builds only the kept clone and is never refused. A reading that cannot be taken lets the run through with a warning: the refusal guards soundness, and an unreadable common dir is no land."""
+    if opts.commit:
+        return None
+    try:
+        why = land_fn(live)
+    except (OSError, RuntimeError) as exc:
+        log.warn(
+            "%s: cannot tell whether a land runs in %s (%s); running unpinned" % (NAME, live, exc)
+        )
+        return None
+    if why is None:
+        return None
+    return (
+        "%s: REFUSED: %s, and an unpinned run builds from %s, which the land moves under it: later rdc calls would build moved code and the receipt would name a tree the run never proved. "
+        "Run it pinned beside the land: ./run.sh worktree proof cycle --me <me> --at green --targets vm (from the proof tree), or npm run vm:check -- --commit <sha>."
+        % (NAME, why, live)
+    )
+
+
 def kept_clone_dir(live: pathlib.Path, environ: Mapping[str, str]) -> pathlib.Path:
     """Where `ci:quick` keeps the clone of `live` (`cloneDirFor`, scripts/ci-runner/quick-clone.ts): `CI_QUICK_CLONE_DIR`, else `<cache>/rediacc/ci-quick-clones/<basename>-<sha8 of the real path>`."""
     override = environ.get("CI_QUICK_CLONE_DIR")
@@ -6075,6 +6133,7 @@ def main(
         [pathlib.Path, str], Mapping[str, str] | None
     ] = receipt_mod.renet_leg_key,
     vm_legs_fn: Callable[[pathlib.Path], tuple[str, list[str]]] | None = None,
+    land_fn: Callable[[pathlib.Path], str | None] = land_in_progress,
 ) -> int:
     refusal = lease_refusal(root or paths.repo_root(), argv)
     if refusal is not None:
@@ -6086,6 +6145,10 @@ def main(
     if opts.dry_run:
         return dry_run(root or paths.repo_root(), opts, out)
     live = root or paths.repo_root()
+    refusal = land_refusal(live, opts, land_fn)
+    if refusal is not None:
+        log.error(refusal)
+        return EXIT_LAND_RUNNING
     # The setting is the main checkout's, also for a pinned run: the operator's current choice, not the one at the pinned commit.
     vm_legs, problems = (vm_legs_fn or vm_legs_mode)(live)
     for problem in problems:
