@@ -10,9 +10,16 @@
  * file must be root-gated: rootGateFindings refuses an exempt route an owner could call.
  */
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   DERIVED_COLUMN_WRITERS,
   derivedWriteFindings,
+  HONO_CHAIN_MEMBERS,
+  HONO_INERT_MEMBERS,
+  HONO_REFUSED_MEMBERS,
+  HONO_ROUTE_MEMBERS,
   rootGateFindings,
 } from '../check-security-levels.js';
 
@@ -147,6 +154,67 @@ const plants: Record<string, string> = {
     '  return app;',
     "  return new Hono().get('/z', async (c) => c.json(1));"
   ),
+  'an ungated route chained after a line comment': gated.replace(
+    '  return app;',
+    "  app\n    .get('/c', auth, root, h)\n    // a note (with a paren\n    .post('/d', h);\n  return app;"
+  ),
+  'an ungated route chained after a block comment': gated.replace(
+    '  return app;',
+    "  app.get('/c', auth, root, h) /* a note */ .post('/d', h);\n  return app;"
+  ),
+  'an ungated route chained by optional chaining': gated.replace(
+    '  return app;',
+    "  app.get('/c', auth, root, h)?.post('/d', h);\n  return app;"
+  ),
+  'a comment between the instance and its route call': gated.replace(
+    '  return app;',
+    "  app /* a note */ .post('/l', h);\n  return app;"
+  ),
+  'a mount of a handler this file cannot see': gated.replace(
+    '  return app;',
+    "  app.mount('/m', importedHandler);\n  return app;"
+  ),
+  'a mount of a same-file instance with an option handler': gated.replace(
+    '  return app;',
+    "  const sub = new Hono();\n  sub.get('/x', auth, root, h);\n  app.mount('/m', sub.fetch, { optionHandler: (c) => x });\n  return app;"
+  ),
+  'an ungated route chained after a mount()': gated.replace(
+    '  return app;',
+    "  const sub = new Hono();\n  app.mount('/m', sub.fetch).get('/h', h);\n  return app;"
+  ),
+  'an ungated query route': gated.replace('  return app;', "  app.query('/q', h);\n  return app;"),
+  'an ungated options route': gated.replace(
+    '  return app;',
+    "  app.options('/o', h);\n  return app;"
+  ),
+  'a not-found handler': gated.replace(
+    '  return app;',
+    '  app.notFound((c) => c.json(1));\n  return app;'
+  ),
+  'an error handler': gated.replace(
+    '  return app;',
+    '  app.onError((e, c) => c.json(1));\n  return app;'
+  ),
+  'a route added on the router itself': gated.replace(
+    '  return app;',
+    "  app.router.add('POST', '/r', h);\n  return app;"
+  ),
+  'a route added by computed member access': gated.replace(
+    '  return app;',
+    "  app['post']('/k', h);\n  return app;"
+  ),
+  'an ungated route on a factory-built instance': gated.replace(
+    '  return app;',
+    "  const f = createFactory().createApp();\n  f.get('/y', h);\n  return app;"
+  ),
+  'an instance handed to a helper the scan cannot follow': gated.replace(
+    '  return app;',
+    '  registerMore(app);\n  return app;'
+  ),
+  'an instance stored where the scan cannot follow it': gated.replace(
+    '  return app;',
+    '  holder.app = app;\n  return app;'
+  ),
 };
 // Every plant is judged before the assertion, so one red names every hole at once.
 const missed: string[] = [];
@@ -173,6 +241,22 @@ const controls: Record<string, string> = {
     '  return app;',
     "  app.get('/c', auth, root, async (c) => c.json(')')).post('/d', auth, root, h);\n  return app;"
   ),
+  'a gated chain with a comment between its calls': gated.replace(
+    '  return app;',
+    "  app\n    .get('/c', auth, root, h) /* a note */\n    // a line note (with a paren\n    .post('/d', auth, root, h);\n  return app;"
+  ),
+  'a gated route on a same-file instance mounted with mount()': gated.replace(
+    '  return app;',
+    "  const sub = new Hono();\n  sub.get('/x', auth, root, h);\n  app.mount('/s', sub.fetch);\n  app.mount('/t', sub);\n  return app;"
+  ),
+  'instance names and members inside comments and strings': gated.replace(
+    '  return app;',
+    "  // app.notFound(h) and app.router are named here, and so is new Hono()\n  const note = 'app.onError(h); registerMore(app)';\n  return app;"
+  ),
+  'an exported instance and a test request': gated.replace(
+    '  return app;',
+    "  void app.request('/a');\n  return app;"
+  ),
 };
 for (const [name, text] of Object.entries(controls)) {
   assert.notEqual(text, gated, `${name}: the control did not change the source`);
@@ -184,3 +268,33 @@ assert.deepEqual(
   'a service writer is not a route and is not judged by the route gate'
 );
 console.log(`check-security-levels root-gate controls: ${routeWriters.length} route writer(s) OK`);
+
+// Every member of the installed hono's Hono class is sorted by the root gate, so an upgrade that adds a way to
+// register a handler fails here rather than passing as an unknown member nobody read. Each hono the account
+// worker or the root may resolve is read.
+const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const sorted = new Set<string>([
+  ...HONO_ROUTE_MEMBERS,
+  ...HONO_CHAIN_MEMBERS,
+  ...HONO_INERT_MEMBERS,
+  ...HONO_REFUSED_MEMBERS,
+]);
+const honoTypes = ['node_modules', 'private/account/node_modules']
+  .map((dir) => path.join(REPO, dir, 'hono/dist/types/hono-base.d.ts'))
+  .filter((file) => fs.existsSync(file));
+assert.ok(honoTypes.length > 0, 'no installed hono types: the member sweep would be vacuous');
+for (const file of honoTypes) {
+  const body = /declare class Hono\b[^{]*\{([\s\S]*?)\n\}/.exec(fs.readFileSync(file, 'utf8'))?.[1];
+  assert.ok(body, `${file}: the Hono class body was not found`);
+  const members = [
+    ...body
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .matchAll(/^\s+(?:(?:private|protected|public|readonly|static)\s+)*([#\w$]+)\??\s*[:(<;]/gm),
+  ]
+    .map((m) => m[1] ?? '')
+    .filter((name) => name !== 'constructor');
+  assert.ok(members.includes('get') && members.includes('mount'), `${file}: members misread`);
+  const unsorted = members.filter((name) => !sorted.has(name));
+  assert.deepEqual(unsorted, [], `${file}: Hono members the root gate does not sort`);
+}
+console.log(`check-security-levels hono member sweep: ${honoTypes.length} hono install(s) OK`);

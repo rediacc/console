@@ -316,8 +316,41 @@ export function missingWriters(sources: ReadonlyMap<string, string>): string[] {
   return writers.filter((wr) => !sources.has(wr));
 }
 
-/** The verbs a Hono app registers a route with (`use` and `on` included: a gate is one of them). */
-const ROUTE_OPENER_VERBS = 'get|post|put|patch|delete|all|use|on';
+/**
+ * Every member of a Hono instance (hono's `dist/types/hono-base.d.ts`), sorted by how the root gate treats it.
+ * A member in none of the lists is refused, and the test reads the installed hono's types to fail on one that
+ * a hono upgrade adds unsorted.
+ */
+/** The members that register a route with its own argument list: the handler last, for `use` every argument. */
+export const HONO_ROUTE_MEMBERS = [
+  'get',
+  'post',
+  'put',
+  'delete',
+  'options',
+  'patch',
+  'query',
+  'all',
+  'on',
+  'use',
+] as const;
+/** The members that return an instance and are followed down their chain; `route` and `mount` must take a same-file instance. */
+export const HONO_CHAIN_MEMBERS = ['route', 'mount', 'basePath'] as const;
+/** The members that register nothing: the serving and test entry points. */
+export const HONO_INERT_MEMBERS = ['fetch', 'request', 'fire'] as const;
+/**
+ * The members refused outright: a handler that runs outside every route's own middleware (`onError`,
+ * `notFound`), or a registration the scan cannot read (`router`, `routes`, `errorHandler`, `getPath`, `_basePath`).
+ */
+export const HONO_REFUSED_MEMBERS = [
+  'onError',
+  'notFound',
+  'router',
+  'routes',
+  'errorHandler',
+  'getPath',
+  '_basePath',
+] as const;
 
 const CLOSER: Readonly<Record<string, string>> = {
   '(': ')',
@@ -383,6 +416,70 @@ function balancedEnd(t: string, open: number, commas?: number[]): number {
   return -1;
 }
 
+/**
+ * `t` with every comment and the text of every string and template literal blanked to spaces (newlines kept),
+ * so offsets stay aligned with `t` and the code inside a template's `${}` stays readable; undefined when a
+ * literal never closes, since what follows it cannot be told apart from code.
+ */
+function codeOnly(t: string): string | undefined {
+  const out = t.split('');
+  const blank = (from: number, to: number): void => {
+    for (let k = from; k < to && k < out.length; k++) if (out[k] !== '\n') out[k] = ' ';
+  };
+  let open = false;
+  const template = (i: number): number => {
+    let j = i + 1;
+    while (j < t.length) {
+      const ch = t[j];
+      if (ch === '`') return j + 1;
+      if (ch === '\\') {
+        blank(j, j + 2);
+        j += 2;
+      } else if (ch === '$' && t[j + 1] === '{') j = code(j + 2, true) + 1;
+      else {
+        blank(j, j + 1);
+        j++;
+      }
+    }
+    open = true;
+    return j;
+  };
+  const code = (from: number, inBraces: boolean): number => {
+    let depth = 0;
+    let i = from;
+    while (i < t.length) {
+      const past = skipComment(t, i);
+      if (past !== i) {
+        blank(i, past);
+        i = past;
+        continue;
+      }
+      const ch = t[i];
+      if (ch === '"' || ch === "'") {
+        const end = skipLiteral(t, i);
+        if (end < 0) {
+          open = true;
+          return t.length;
+        }
+        blank(i + 1, end - 1);
+        i = end;
+      } else if (ch === '`') i = template(i);
+      else {
+        if (inBraces && ch === '{') depth++;
+        else if (inBraces && ch === '}') {
+          if (depth === 0) return i;
+          depth--;
+        }
+        i++;
+      }
+    }
+    if (inBraces) open = true;
+    return i;
+  };
+  code(0, false);
+  return open ? undefined : out.join('');
+}
+
 /** The top-level arguments of the call whose `(` sits at `open`, trimmed, and the index of its `)`. */
 function callArguments(t: string, open: number): { args: string[]; end: number } | undefined {
   const commas: number[] = [];
@@ -400,70 +497,118 @@ function callArguments(t: string, open: number): { args: string[]; end: number }
  * Why a route file is not root-gated, or undefined when it is. The file must bind `rootAuth()` and
  * `requireRole('root')` to names, and every route registered on every Hono instance in it must pass both names
  * as top-level arguments of the route call itself, ahead of the handler (its last argument; for `use` every
- * argument is middleware). The instances are every `new Hono` binding and every name bound from one (an alias,
- * `basePath`, a route call's return); a call chained onto a route call is a route too. The arguments are the
- * call's own balanced argument list, so a name inside the handler body or after the call never counts. A text
- * scan: an unbound `new Hono`, a mount of anything but a local instance (`app.route('/x', imported)`), a call
- * the scan cannot close, or a gate applied some other way (`app.use(auth)` alone) is refused, which is the safe
- * direction.
+ * argument is middleware). The instances are every `new ...Hono` and `createApp()` binding and every name
+ * bound from one (an alias, `basePath`, a route call's return); a call chained onto one is read too, across any
+ * whitespace and comments. The scan reads code only (comments and string text blanked), and the arguments are
+ * the call's own balanced argument list, so a name inside the handler body or after the call never counts. Each
+ * use of an instance name is judged: a member call by HONO_ROUTE_MEMBERS, HONO_CHAIN_MEMBERS and
+ * HONO_INERT_MEMBERS, anything else refused (`onError`, `notFound`, `router`, a computed `app['post']`, an
+ * unknown member), and a bare use passes only as a declaration, an alias, a `return`/`export default`, a
+ * `typeof`, or the target of a mount. A mount (`route`, `mount`) must take a same-file instance (`mount` also
+ * its `.fetch`) and nothing more. An unbound instance, a call the scan cannot close, a literal that never closes, an instance
+ * handed anywhere else, or a gate applied some other way (`app.use(auth)` alone) is refused, the safe direction.
  */
 export function rootGateProblem(text: string): string | undefined {
-  const auth = /\bconst\s+([\w$]+)\s*=\s*rootAuth\(\)/.exec(text)?.[1];
+  const code = codeOnly(text);
+  if (code === undefined) return 'it holds a string or template literal the scan cannot close';
+  // A binding counts only where it is code, never inside a comment or a string.
+  const firstInCode = (re: RegExp): RegExpExecArray | undefined => {
+    for (const m of text.matchAll(re)) if (code[m.index] === text[m.index]) return m;
+    return undefined;
+  };
+  const auth = firstInCode(/\bconst\s+([\w$]+)\s*=\s*rootAuth\(\)/g)?.[1];
   if (!auth) return 'it never binds rootAuth() to a name';
-  const root = /\bconst\s+([\w$]+)\s*=\s*requireRole\(\s*['"]root['"]\s*\)/.exec(text)?.[1];
+  const root = firstInCode(/\bconst\s+([\w$]+)\s*=\s*requireRole\(\s*['"]root['"]\s*\)/g)?.[1];
   if (!root) return "it never binds requireRole('root') to a name";
-  const binding = /\b(?:const|let|var)\s+([\w$]+)\s*(?::[^=;]+)?=\s*new\s+Hono\b/g;
-  const apps = new Set([...text.matchAll(binding)].map((m) => m[1] ?? ''));
+  const built = /\bnew\s+[\w$]*Hono\b|\bcreateApp\s*\(/g;
+  const binding =
+    /\b(?:const|let|var)\s+([\w$]+)\s*(?::[^=;]+)?=\s*(?:new\s+[\w$]*Hono\b|[^;=\n]*?\bcreateApp\s*\()/g;
+  const apps = new Set([...code.matchAll(binding)].map((m) => m[1] ?? ''));
   if (apps.size === 0) return 'it builds no Hono app';
-  const unbound = [...text.matchAll(/\bnew\s+Hono\b/g)].length - [...text.matchAll(binding)].length;
+  const unbound = [...code.matchAll(built)].length - [...code.matchAll(binding)].length;
   if (unbound > 0)
     return `it builds ${unbound} Hono instance(s) bound to no name, whose routes cannot be followed`;
   const esc = (name: string): string => name.replace(/\$/g, '\\$');
-  for (let grew = true; grew; ) {
-    grew = false;
-    const alias = new RegExp(
-      `\\b(?:const|let|var)\\s+([\\w$]+)\\s*(?::[^=;]+)?=\\s*(?:${[...apps].map(esc).join('|')})\\b`,
+  const aliasOf = (): RegExp =>
+    new RegExp(
+      `\\b(?:const|let|var)\\s+([\\w$]+)\\s*(?::[^=;]+)?=\\s*(?:${[...apps].map(esc).join('|')})(?![\\w$])`,
       'g'
     );
-    for (const m of text.matchAll(alias))
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const m of code.matchAll(aliasOf()))
       if (m[1] && !apps.has(m[1])) {
         apps.add(m[1]);
         grew = true;
       }
   }
-  const names = [...apps].map(esc).join('|');
+  const aliasInits = new Set([...code.matchAll(aliasOf())].map((m) => m.index + m[0].length));
   const lineOf = (at: number): number => text.slice(0, at).split('\n').length;
-  // Every call on an instance that returns one (a route, a mount, a basePath) is followed down its chain.
-  const verbs = `${ROUTE_OPENER_VERBS}|route|basePath`;
-  const opener = new RegExp(`(?<![\\w$.])(?:${names})\\s*\\.\\s*(${verbs})\\s*\\(`, 'g');
-  const chained = new RegExp(`^\\s*\\.\\s*(${verbs})\\s*\\(`);
+  const routeMembers: readonly string[] = HONO_ROUTE_MEMBERS;
+  const chainMembers: readonly string[] = HONO_CHAIN_MEMBERS;
+  const inertMembers: readonly string[] = HONO_INERT_MEMBERS;
+  const mountTargets: [number, number][] = [];
+  const bareUses: [number, string][] = [];
+  // A member after `at` (`.name` or `?.name`, across blanked comments), and whether a call opens after it.
+  const memberAfter = (at: number): { name: string; open: number | undefined } | undefined => {
+    const m = /^\s*\??\.\s*([\w$]+)\s*(\()?/.exec(code.slice(at));
+    if (!m) return undefined;
+    return { name: m[1] ?? '', open: m[2] ? at + m[0].length - 1 : undefined };
+  };
   let routes = 0;
-  for (const m of text.matchAll(opener)) {
-    let verb = m[1] ?? '';
-    let open = m.index + m[0].length - 1;
-    for (;;) {
-      const call = callArguments(text, open);
+  const instance = new RegExp(`(?<![\\w$])(?:${[...apps].map(esc).join('|')})(?![\\w$])`, 'g');
+  for (const m of code.matchAll(instance)) {
+    const before = code.slice(0, m.index).trimEnd();
+    if (/(?<!\.)\.$/.test(before) || /\b(?:const|let|var)$/.test(before)) continue;
+    let at = m.index + m[0].length;
+    if (/^\s*\[/.test(code.slice(at)))
+      return `line ${lineOf(m.index)} reads ${m[0]} by a computed member, which the scan cannot judge`;
+    let member = memberAfter(at);
+    if (!member) {
+      bareUses.push([m.index, m[0]]);
+      continue;
+    }
+    while (member) {
+      const { name, open } = member;
+      if (inertMembers.includes(name)) break;
+      if (open === undefined || !(routeMembers.includes(name) || chainMembers.includes(name)))
+        return `line ${lineOf(at)} uses .${name} of a Hono instance, which ${
+          (HONO_REFUSED_MEMBERS as readonly string[]).includes(name)
+            ? 'registers a handler outside the own middleware of every route, or one the scan cannot read'
+            : 'is not a route, a mount or a basePath the scan reads'
+        }`;
+      const call = callArguments(code, open);
       if (!call)
-        return `the call at line ${lineOf(open)} (.${verb}() has an argument list the scan cannot close`;
-      if (verb === 'route') {
-        const sub = call.args[1];
-        if (call.args.length !== 2 || !sub || !apps.has(sub))
-          return `the mount at line ${lineOf(open)} (.route(${call.args.join(', ')})) is not of a Hono instance built in this file, so its routes cannot be judged`;
-      } else if (verb !== 'basePath') {
+        return `the call at line ${lineOf(open)} (.${name}() has an argument list the scan cannot close`;
+      const shown = callArguments(text, open)?.args ?? call.args;
+      if (name === 'route' || name === 'mount') {
+        const sub = call.args[1] ?? '';
+        const target = name === 'route' ? sub : sub.replace(/\s*\.\s*fetch$/, '');
+        if (call.args.length !== 2 || !apps.has(target))
+          return `the mount at line ${lineOf(open)} (.${name}(${shown.join(', ')})) is not of a Hono instance built in this file, so its routes cannot be judged`;
+        mountTargets.push([open, call.end]);
+      } else if (name !== 'basePath') {
         routes++;
-        const middleware = verb === 'use' ? call.args : call.args.slice(0, -1);
-        for (const [label, name] of [
+        const middleware = name === 'use' ? call.args : call.args.slice(0, -1);
+        for (const [label, gate] of [
           ['rootAuth()', auth],
           ["requireRole('root')", root],
         ] as const)
-          if (!middleware.includes(name))
-            return `the route at line ${lineOf(open)} (.${verb}(${call.args[0] ?? ''}, ...)) lacks ${label} (${name}) among its middleware`;
+          if (!middleware.includes(gate))
+            return `the route at line ${lineOf(open)} (.${name}(${shown[0] ?? ''}, ...)) lacks ${label} (${gate}) among its middleware`;
       }
-      const next = chained.exec(text.slice(call.end + 1));
-      if (!next) break;
-      verb = next[1] ?? '';
-      open = call.end + 1 + next[0].length - 1;
+      at = call.end + 1;
+      member = memberAfter(at);
     }
+  }
+  // A bare use is a declaration's alias, a return or export, or a mount target; anywhere else routes could be
+  // added where the scan cannot follow.
+  for (const [at, name] of bareUses) {
+    const before = code.slice(0, at).trimEnd();
+    if (aliasInits.has(at + name.length)) continue;
+    if (/\b(?:return|export\s+default|typeof)$/.test(before)) continue;
+    if (mountTargets.some(([open, end]) => at > open && at < end)) continue;
+    return `line ${lineOf(at)} hands the Hono instance ${name} somewhere the scan cannot follow`;
   }
   if (routes === 0) return 'it registers no route, so there is nothing to prove gated';
   return undefined;
@@ -1460,6 +1605,26 @@ export function selftestCases(): ControlCase[] {
         ) !== undefined &&
         rootGateProblem(
           "const app = new Hono();\nconst auth = rootAuth();\nconst root = requireRole('root');\napp.get('/a', auth, root, handler);\nfoo(x);"
+        ) === undefined,
+    },
+    {
+      name: 'the root gate follows a chain across a comment, and passes it gated',
+      ok:
+        rootGateProblem(
+          "const app = new Hono();\nconst auth = rootAuth();\nconst root = requireRole('root');\napp.get('/a', auth, root, h)\n// note\n.post('/b', h);"
+        ) !== undefined &&
+        rootGateProblem(
+          "const app = new Hono();\nconst auth = rootAuth();\nconst root = requireRole('root');\napp.get('/a', auth, root, h)\n// note\n.post('/b', auth, root, h);"
+        ) === undefined,
+    },
+    {
+      name: 'the root gate refuses a mount() of a handler it cannot see, and passes one of a same-file instance',
+      ok:
+        rootGateProblem(
+          "const app = new Hono();\nconst auth = rootAuth();\nconst root = requireRole('root');\napp.get('/a', auth, root, h);\napp.mount('/m', other);"
+        ) !== undefined &&
+        rootGateProblem(
+          "const app = new Hono();\nconst sub = new Hono();\nconst auth = rootAuth();\nconst root = requireRole('root');\nsub.get('/a', auth, root, h);\napp.mount('/m', sub.fetch);"
         ) === undefined,
     },
     {
