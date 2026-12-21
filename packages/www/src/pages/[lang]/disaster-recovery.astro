@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AccountLink from '../../components/AccountLink.astro';
-import BillingToggle from '../../components/BillingToggle.astro';
 import CfPricingCard from '../../components/CfPricingCard.astro';
 import FAQSection from '../../components/FAQSection.astro';
 import { createTranslator } from '../../i18n/utils';
@@ -18,8 +17,8 @@ const { t, ta, to } = createTranslator(lang);
 
 const ns = 'pages.disasterRecovery';
 
-// Annual price is an explicit 15% off the 12-month rate, matching the shared
-// "Save 15%" billing-toggle label.
+// The yearly price of an engagement is 15% off twelve monthly payments. Each card shows
+// both prices (the monthly one, then "or $X/yr"), so there is no billing toggle.
 const annualFrom = (monthly: number) => Math.round(monthly * 12 * 0.85);
 
 // These are human-delivered recovery engagements, not software subscriptions,
@@ -76,7 +75,7 @@ const buildMetrics = (planId: string) =>
       </div>
     </section>
 
-    <!-- Pricing Toggle & Cards -->
+    <!-- Engagement cards: both prices on each -->
     <section id="plans" class="pricing-content section-light" data-pricing-scope>
       <div class="cf-pricing-container">
         <div class="pricing-overview">
@@ -90,8 +89,6 @@ const buildMetrics = (planId: string) =>
             ))}
           </ul>
         </div>
-
-        <BillingToggle lang={lang} />
 
         <div class:list={['cf-pricing-grid', allPlans.length === 2 ? 'two-up' : 'three-up']}>
           {allPlans.map(plan => (

@@ -1063,7 +1063,7 @@
           "title": "2. Definiciones",
           "items": [
             "<strong>\"Software Licenciado\"</strong> es el Software On-Premise y, cuando el Formulario de Pedido lo incluya, el software del servidor de cuentas autoalojado para ejecutar la Plataforma en la propia infraestructura del Cliente, en forma de código objeto, junto con las actualizaciones que proporcione Rediacc.",
-            "<strong>\"Límite de Activaciones\"</strong> es el número máximo de Máquinas que pueden tener una activación al mismo tiempo, según se indique en el Formulario de Pedido, o 25 si no se indica ninguno.",
+            "<strong>\"Límite de Activaciones\"</strong> es el número máximo de Máquinas que pueden tener una activación al mismo tiempo, según se indique en el Formulario de Pedido, o cuarenta (40) si no se indica ninguno.",
             "<strong>\"Plazo de la Suscripción\"</strong> es el período indicado en el Formulario de Pedido, incluidas las renovaciones.",
             "<strong>\"Socio\"</strong> es un revendedor o proveedor de servicios autorizado por Rediacc para vender Suscripciones Enterprise."
           ]
@@ -2499,17 +2499,13 @@
     },
     "pricing": {
       "calculator": {
-        "description": "Dos preguntas te dan una estimación con el plan, sus límites y el precio. No se guarda nada hasta que pidas un presupuesto.",
+        "description": "Usa tu tamaño de arriba. Añade quién eres y tu aplicación más grande para ver el plan, sus límites y los motivos, y luego obtén un presupuesto en PDF o una oferta de un partner. No se guarda nada hasta que lo pidas.",
         "fields": {
-          "cpus": "CPU lógicas de la máquina más grande",
-          "licenses": "Máquinas activas a la vez",
+          "cpus": "CPU de la máquina más grande",
           "repositories": "Repositorios",
-          "term": "Duración",
-          "licensesTip": "La mayoría de los equipos necesita 1 o 2; no es tu número total de servidores. Una máquina cuenta mientras crea, copia, mueve o restaura un servidor, o renueva la licencia de un servidor en marcha, y durante las 5 horas siguientes.",
-          "cpusTip": "CPU lógicas: núcleos por hilos; el comando nproc te lo muestra. Un servidor típico en la nube tiene de 2 a 16.",
-          "users": "Usuarios"
+          "cpusTip": "CPU lógicas: núcleos por hilos; el comando nproc te lo muestra. Un servidor típico en la nube tiene de 2 a 16."
         },
-        "heading": "Calcula tu precio",
+        "heading": "Pide un presupuesto por escrito",
         "kinds": {},
         "limits": {
           "cpus": "CPU por máquina",
@@ -2532,7 +2528,6 @@
           "number": "Presupuesto {{number}}, válido hasta el {{date}}.",
           "working": "Preparando el presupuesto"
         },
-        "termSave": "ahorra un {{pct}} %",
         "stepper": {},
         "qualify": {},
         "more": {
@@ -2556,7 +2551,7 @@
           "apply": "Solicitar"
         },
         "offer": {
-          "recap": "{{plan}} con {{licenses}}, {{term}}: {{price}}",
+          "recap": "{{plan}} con {{licenses}}: {{price}}",
           "licenseOne": "1 licencia",
           "licenseMany": "{{n}} licencias",
           "email": "Correo de trabajo",
@@ -2571,9 +2566,6 @@
             "nextDirect": "Te hemos enviado el PDF por correo. No se ha compartido nada con ningún partner."
           }
         },
-        "bar": {
-          "details": "Detalles"
-        },
         "band": {
           "legend": "¿Qué tamaño tiene tu organización?",
           "options": {
@@ -2583,12 +2575,13 @@
             "medium": "De 50 a 250",
             "large": "Más de 250"
           },
-          "specialEducation": "¿Educación o código abierto? Professional es gratis.",
-          "specialNoncommercial": "¿Uso no comercial? Professional es gratis."
+          "specialEducation": "educación o código abierto",
+          "specialNoncommercial": "uso personal o no comercial",
+          "specialLead": "Professional es gratis para:"
         },
         "size": {
           "legend": "¿Qué tamaño tiene hoy tu aplicación más grande, con su base de datos y sus archivos?",
-          "help": "Compruébalo con du o con la consulta de tamaño de tu base de datos; deja margen para crecer.",
+          "help": "Cuenta juntos la aplicación, su base de datos y los archivos subidos, y deja margen para crecer.",
           "options": {
             "under10": "Menos de 10 GB",
             "upto100": "De 10 a 100 GB",
@@ -2628,12 +2621,11 @@
         "why": {
           "cheaper": "{{plan}} te bastaría si {{conditions}}.",
           "beyondFree": "Tus cifras superan lo que cubre Professional, gratis si cumples los requisitos: 3 máquinas activas a la vez, 2 usuarios (10 para proyectos educativos y de código abierto), 25 repositorios y 100 GB por aplicación.",
-          "headroom": "{{plan}} cubre todo esto. Necesitarías {{next}} si {{conditions}}.",
+          "headroom": "Necesitarías {{next}} si {{conditions}}.",
           "and": "y",
           "or": "o",
           "sizeBusiness": "Hasta 500 GB entra en Business; por encima, bajo presupuesto.",
-          "qualifySolo": "Professional es gratis para particulares.",
-          "qualifyOrg": "Professional es gratis para organizaciones con menos de 50 personas y menos de 500 000 USD entre ingresos y financiación.",
+          "qualifyOrg": "Professional es gratis para empresas con menos de 50 empleados y menos de 500.000 USD entre ingresos y financiación, incluidos los negocios unipersonales.",
           "qualifySpecial": "Professional es gratis para educación, código abierto y uso no comercial.",
           "cond": {
             "size": "tu aplicación más grande no pasara de {{n}} GB",
@@ -2650,10 +2642,15 @@
             "users": "más de {{n}} personas necesitan acceso",
             "repositories": "necesitas más de {{n}} repositorios"
           },
-          "needMoreSolo": "¿Necesitas más? Professional es gratis para particulares: 2 usuarios, 25 repositorios, 100 GB.",
           "needMoreOrg": "¿Necesitas más? Professional es gratis para organizaciones con menos de 50 personas y menos de 500 000 USD entre ingresos y financiación: 2 usuarios, 25 repositorios, 100 GB.",
           "needMoreSpecial": "¿Necesitas más? Professional es gratis para educación, código abierto y uso no comercial: 2 usuarios (10 para proyectos educativos y de código abierto), 25 repositorios, 100 GB.",
-          "freeProWouldNotFit": "Professional gratis cubre hasta 2 usuarios (10 para proyectos educativos y de código abierto), 25 repositorios, 100 GB y 3 máquinas activas a la vez, así que aquí no sería suficiente."
+          "freeProMiss": {
+            "users": "Professional gratis cubre hasta {{limit}} usuarios; necesitas {{n}}.",
+            "machines": "Professional gratis cubre hasta {{limit}} máquinas activas a la vez; necesitas {{n}}.",
+            "repositories": "Professional gratis cubre hasta {{limit}} repositorios; necesitas {{n}}.",
+            "cpus": "Professional gratis cubre máquinas de hasta {{limit}} CPU; la tuya tiene {{n}}.",
+            "size": "Professional gratis cubre apps de hasta {{limit}} GB; la tuya es más grande."
+          }
         },
         "result": {
           "customEstimate": "Unos {{price}} al año a precio de lista",
@@ -2661,13 +2658,7 @@
           "plan": {
             "FREE": "Licencia gratuita (sin cuenta)"
           },
-          "amount": "{{price}} al {{unit}}",
-          "unitYear": "año",
-          "unitMonth": "mes",
           "breakdownAnnual": "{{perLicense}} por licencia, unos {{perMonth}} por licencia al mes",
-          "breakdownMonthly": "{{perLicense}} por licencia al mes",
-          "saving": "Ahorras {{amount}} al año frente a la facturación mensual",
-          "savingHint": "Paga al año y ahorra un {{pct}} %",
           "freeLicense": "{{price}}, sin registro",
           "freeAccount": "{{price}}, sin datos de pago",
           "freeProfessional": "{{price}}: cumples los requisitos para Professional gratis",
@@ -2681,35 +2672,30 @@
           "reposMany": "{{n}} repositorios",
           "empty": "Elige el tamaño de tu organización para ver una estimación.",
           "estimate": "Nuestra estimación: {{plan}}",
-          "assumed": "Hemos supuesto {{users}}, {{repositories}}, {{size}}, {{machines}} activas a la vez y {{cpus}} CPU por máquina. Son cifras típicas para un equipo de tu tamaño, no mediciones del tuyo.",
+          "assumed": "Hemos supuesto {{repositories}}, {{size}} y {{cpus}} CPU por máquina.",
           "machinesOne": "1 máquina",
           "machinesMany": "{{n}} máquinas",
+          "totals": "{{yearly}} al año, o {{monthly}} al mes (con el pago anual ahorras {{saved}})",
+          "math": "{{licenses}} × {{price}} = {{yearly}} al año, {{vat}}",
           "loading": "Calculando"
         },
-        "terms": {
-          "monthly": "Mensual",
-          "y1": "1 año",
-          "y2": "2 años",
-          "y3": "3 años"
-        },
+        "terms": {},
         "tiers": {}
       },
       "table": {
-        "caption": "Comparativa de planes de Rediacc: máquinas, repositorios, tamaño de repositorio, configuraciones de servidor, usuarios y almacenamiento de copias",
         "groups": {
           "free": "Gratis",
           "paid": "De pago",
           "qualify": "Si cumples los requisitos"
         },
         "planHeader": "Planes",
-        "bestForLabel": "Ideal para",
         "bestFor": {
           "free": "Probar Rediacc en una máquina, sin registrarte",
           "community": "Una persona con pocos repositorios y su propio almacenamiento de copias",
           "professionalFree": "Particulares, educación, código abierto, uso no comercial y organizaciones pequeñas",
           "professional": "Equipos pequeños con unas pocas máquinas en producción",
           "business": "Equipos en crecimiento que necesitan repositorios más grandes, más máquinas e inicio de sesión único obligatorio",
-          "enterprise": "{{n}} o más máquinas, contratado a través de un partner certificado"
+          "enterprise": "{{n}} o más licencias: máquinas que trabajan al mismo tiempo, no servidores en propiedad. Se contrata a través de un partner certificado."
         },
         "priceNote": {
           "free": "{{name}}, se renueva cada {{hours}} horas",
@@ -2722,7 +2708,6 @@
           "paid": "Elegir {{plan}}",
           "apply": "Solicitar"
         },
-        "licenseDefinition": "Una licencia queda libre {{hours}} horas después de que su máquina cree, copie, mueva o restaure un servidor o renueve una licencia por última vez, así que una licencia cubre muchas máquinas con el tiempo.",
         "example": "Ejemplo: {{licenses}} licencias Professional = {{repositories}} repositorios y {{setups}} configuraciones al mes.",
         "fairUse": {
           "line": "Uso razonable: {{n}} licencias gratuitas nuevas por red cada {{hours}} horas",
@@ -2731,18 +2716,19 @@
         "allPlansInclude": "Todos los planes incluyen repositorios cifrados, copias de sistemas en marcha en segundos y restauraciones desde puntos anteriores.",
         "qualify": {
           "cta": "Solicitarlo gratis",
-          "short": "Gratis si cumples los requisitos",
           "heading": "Professional gratis",
           "lead": "Para particulares, pequeñas empresas, educación y código abierto.",
           "points": {
-            "individuals": "Particulares y uso no comercial",
+            "individuals": "Particulares, para uso personal o no comercial",
             "education": "Proyectos educativos y de código abierto",
-            "companies": "Empresas con menos de 50 empleados y menos de 500.000 USD entre ingresos y financiación en los últimos 12 meses",
+            "companies": "Empresas con menos de 50 empleados y menos de 500.000 USD entre ingresos y financiación en los últimos 12 meses, incluidos los negocios unipersonales",
             "limits": "{{users}} usuarios ({{specialUsers}} para educación y código abierto), {{machinesAtOnce}}",
-            "machinesAtOnce": "{{machines}} máquinas activas a la vez"
+            "machinesAtOnce": "{{machines}} máquinas activas a la vez",
+            "onePerCompany": "Uno por empresa: los compañeros se unen a la organización de la empresa"
           },
           "machinesTip": "Algunas aprobaciones empiezan con 1 máquina; las {{machines}} completas llegan en un plazo de 14 días.",
-          "note": "Respuesta en 24 horas. Se renueva cada 12 meses."
+          "note": "Respuesta en 24 horas. Se renueva cada 12 meses.",
+          "short": "Gratis si cumples los requisitos"
         },
         "startup": {
           "heading": "Startups: 50 % de descuento",
@@ -2777,7 +2763,7 @@
         "rows": {
           "machines": {
             "label": "Máquinas activas a la vez",
-            "tip": "Una máquina cuenta mientras crea, copia, mueve o restaura un servidor, o renueva la licencia de un servidor en marcha, y durante las {{hours}} horas siguientes. Entre esos momentos, los servidores en marcha no cuentan, y siguen funcionando en cualquier caso."
+            "tip": "Máquinas que trabajan para Rediacc al mismo tiempo, no las máquinas que tienes. Al llegar al límite, las nuevas creaciones, copias, traslados y restauraciones se rechazan, no se ponen en cola, hasta que se libere una licencia o añadas licencias. Cómo se cuentan las máquinas se explica justo debajo de la tabla."
           },
           "repositories": {
             "label": "Repositorios",
@@ -2823,16 +2809,16 @@
             "tip": "Un registro de quién hizo qué en la cuenta, para revisiones y cumplimiento normativo."
           },
           "orgSso": {
-            "label": "Tu proveedor de identidad (SSO)",
-            "tip": "Los miembros del equipo inician sesión con el proveedor de identidad de la empresa (OIDC) en lugar de contraseñas separadas."
+            "label": "Inicio de sesión con tu proveedor de identidad (SSO)",
+            "tip": "Los miembros del equipo inician sesión con el proveedor de identidad de la empresa (OIDC) en lugar de contraseñas separadas: Professional (gratis o de pago), Business y Enterprise."
           },
           "domainsJit": {
             "label": "Dominios verificados y aprovisionamiento just-in-time",
             "tip": "Verifica los dominios de la empresa para que los compañeros se unan a la organización automáticamente al iniciar sesión por primera vez."
           },
           "ssoDirectory": {
-            "label": "SSO obligatorio y sincronización de directorio",
-            "tip": "Hace obligatorio el inicio de sesión de empresa y mantiene miembros y equipos sincronizados con el directorio de la empresa."
+            "label": "SSO obligatorio para todos y sincronización de directorio",
+            "tip": "Hace obligatorio el inicio de sesión de empresa para cada miembro y mantiene miembros y equipos sincronizados con el directorio de la empresa: Business y Enterprise."
           },
           "backupStorage": {
             "label": "Almacenamiento de copias",
@@ -2866,14 +2852,6 @@
             "label": "Si una suscripción caduca",
             "tip": "Los servidores en marcha siguen funcionando. Una factura impagada vence en {{due}} días; {{grace}} días después, la cuenta continúa en el plan Gratis."
           },
-          "byoServers": {
-            "label": "Tus servidores",
-            "tip": "Rediacc funciona en tus propias máquinas, en cualquier nube o en tus instalaciones, en todos los planes. Rediacc nunca aloja tus servidores."
-          },
-          "byoGpu": {
-            "label": "Tu GPU para IA local",
-            "tip": "Ejecuta modelos de IA en tu propia GPU NVIDIA: rdc server install --ai ajusta un modelo del catálogo, como Gemma, a la VRAM libre. Incluye paquetes para uso sin conexión."
-          },
           "byoBackup": {
             "label": "Tu almacenamiento de copias",
             "tip": "Haz copias en cualquier bucket compatible con S3 que sea tuyo. Su tamaño nunca se mide; la fila Destinos de copia indica cuántos puedes añadir."
@@ -2885,6 +2863,10 @@
           "checkpoints": {
             "label": "Puntos de control (rdc repo commit)",
             "tip": "Un punto de control guarda la aplicación entera (aplicación, base de datos, archivos) para que tú o un agente de IA podáis ver qué cambió y volver atrás en una copia nueva. Los puntos de control no cuentan para tu límite de repositorios."
+          },
+          "monthlyMachines": {
+            "label": "Máquinas distintas por licencia al mes",
+            "tip": "A partir del {{date}}. Una licencia cubre una máquina a la vez y hasta {{perLicense}} máquinas distintas por mes natural (UTC); los planes gratuitos cubren {{perSlot}} por plaza de máquina. Una máquina cuenta para el mes cuando se licencia en ella un nuevo servidor, una copia, un traslado o una restauración."
           }
         },
         "values": {
@@ -2898,7 +2880,7 @@
           "included": "Incluido",
           "notIncluded": "No incluido",
           "ownStorage": "Tu propio almacenamiento",
-          "freeMachines": "Cualquier máquina, hasta {{perMachine}} licencias gratuitas cada una",
+          "freeMachines": "Cualquier número, con uso razonable",
           "freeRepositories": "Hasta {{n}} por máquina",
           "fairUse": "Con uso razonable",
           "noAccountNeeded": "No requiere cuenta",
@@ -2941,7 +2923,6 @@
           "quoteDefault": "Según tu presupuesto ({{value}} por defecto)",
           "hostedQuoteDefault": "Alojado por Rediacc, según tu presupuesto ({{size}} por defecto)"
         },
-        "bestForTip": "A quién se adapta mejor cada plan. Cualquiera puede elegir el plan cuyos límites le encajen.",
         "trustLine": {
           "noLicense": "Las licencias cuentan máquinas activas, no cada servidor en marcha",
           "cancel": "Cancela el plan mensual cuando quieras",
@@ -2950,67 +2931,154 @@
         "payLess": {
           "heading": "Formas de pagar menos",
           "yearly": {
-            "heading": "Pago anual: ahorra un {{percent}} %",
-            "lead": "Para todos los planes de pago.",
-            "points": {
-              "plans": "Professional y Business",
-              "same": "Mismo plan, mismos límites",
-              "when": "Elige el pago anual al suscribirte"
-            },
-            "cta": "Ver precios anuales"
+            "points": {}
           },
           "rulesLink": "Normas de Professional gratis y del programa para startups"
         },
         "hostedFootnote": "Alojado por Rediacc = operado por Rediacc en nuestra infraestructura. Tus servidores siempre funcionan en la tuya.",
-        "byoLine": "Aporta tus propios servidores, almacenamiento de copias, clave de IA, GPU y proveedor de identidad: Rediacc nunca los mide ni los cobra.",
-        "freeAccounts": "Una organización gratuita por persona y un Professional gratuito por empresa. Un repositorio se queda en la organización que lo licenció primero."
+        "byoLine": "Aporta tus propios servidores, GPU, almacenamiento de copias y clave de IA en cualquier plan, y tu proveedor de identidad desde Professional: Rediacc nunca los mide ni los cobra.",
+        "freeAccounts": "Una organización gratuita por persona y un Professional gratuito por empresa. Un repositorio se queda en la organización que lo licenció primero.",
+        "caption": "Comparativa de planes de Rediacc: máquinas, repositorios, tamaño de repositorio, configuraciones de servidor, usuarios y almacenamiento de copias",
+        "bestForLabel": "Ideal para",
+        "bestForTip": "A quién se adapta mejor cada plan. Cualquiera puede elegir el plan cuyos límites le encajen.",
+        "highlight": {
+          "business": "Ideal para equipos en crecimiento"
+        }
       },
       "machinesBand": {
         "heading": "Pagas por las máquinas que trabajan, no por las máquinas que tienes.",
-        "body": "Una máquina cuenta mientras crea, copia, mueve o restaura un servidor, o renueva la licencia de un servidor en marcha, y durante las {{hours}} horas siguientes. Entre medias, los servidores en marcha no ocupan licencia, así que una licencia cubre muchas máquinas con el tiempo.",
+        "body": "Una máquina cuenta mientras crea, copia, mueve o restaura un servidor, o renueva la licencia de un servidor en marcha, y durante las {{hours}} horas siguientes; una comprobación de licencia que no cambia nada no cuenta. Los servidores que simplemente siguen en marcha entre medias no se cuentan. A partir del {{date}}, una licencia cubre además como máximo {{perLicense}} máquinas distintas por mes natural (UTC), una a la vez, y los planes gratuitos {{perSlot}} por plaza de máquina. Al llegar al límite, las nuevas creaciones, copias, traslados y restauraciones se rechazan, no se ponen en cola, hasta que se libere una licencia o añadas licencias.",
         "machine": "Máquina {{n}}",
         "license": "= 1 licencia",
         "figureLabel": "Tres máquinas, cada una ocupada en un momento distinto, comparten una licencia.",
         "link": "Cómo se cuentan las máquinas"
+      },
+      "tabs": {
+        "you": {},
+        "teams": {},
+        "cards": {},
+        "compare": {}
+      },
+      "sizeIt": {
+        "title": "Calcula tu plan",
+        "yourSize": "Tu tamaño",
+        "machines": {
+          "label": "Máquinas activas a la vez",
+          "helper": "Máquinas que trabajan al mismo tiempo, no los servidores que tienes. Ejemplo: 12 servidores que casi siempre solo están en marcha suelen necesitar muchas menos de 12 licencias.",
+          "helperLink": "Cómo se cuentan las máquinas",
+          "valueOne": "1 máquina",
+          "valueMany": "{{n}} máquinas",
+          "valueMore": "{{n}} máquinas o más",
+          "labelValue": "Máquinas activas a la vez: {{value}}"
+        },
+        "people": {
+          "label": "Personas que usan Rediacc",
+          "valueOne": "1 persona",
+          "valueMany": "{{n}} personas",
+          "valueMore": "{{n}} personas o más",
+          "labelValue": "Personas que usan Rediacc: {{value}}"
+        },
+        "result": {
+          "yearly": "{{yearly}} al año",
+          "monthly": "o {{monthly}} al mes (con el pago anual ahorras {{saved}})",
+          "math": "{{plan}} × {{licenses}} × {{price}} por licencia = {{yearly}} al año, {{vat}}",
+          "vatPlus": "más IVA cuando corresponda",
+          "vatIncluded": "IVA incluido, como estimación"
+        },
+        "licenseOne": "1 licencia",
+        "licenseMany": "{{n}} licencias",
+        "points": {
+          "community": "1 persona, almacenamiento propio, apps de hasta {{size}}.",
+          "professional": "{{users}} usuarios, copias alojadas por Rediacc.",
+          "business": "SSO obligatorio, sin límite de usuarios, apps de hasta {{size}}.",
+          "enterprise": "{{n}} o más licencias, límites según tu presupuesto."
+        },
+        "dock": {
+          "free": "{{price}}, sin datos de pago",
+          "paid": "{{yearly}}/año o {{monthly}}/mes"
+        },
+        "audience": {
+          "label": "Planes para",
+          "you": "Particulares",
+          "teams": "Equipos y empresas",
+          "all": "Todos los planes"
+        },
+        "switched": {
+          "you": "Se muestran los planes para particulares.",
+          "teams": "Se muestran los planes para equipos y empresas."
+        },
+        "orMore": "{{n}} o más",
+        "mayBeFree": "Puede ser gratis: comprueba si cumples los requisitos"
       },
       "faq": {
         "heading": "Preguntas frecuentes",
         "items": [
           {
             "id": "machines",
-            "answer": "Solo cuentan las máquinas que trabajan para Rediacc, no cada servidor que tienes en marcha. Una máquina ocupa una licencia mientras crea, copia, mueve o restaura un servidor, o renueva la licencia de un servidor en marcha, y durante las 5 horas siguientes; entre esos momentos, los servidores en marcha no ocupan ninguna y siguen funcionando. Cada máquina física o virtual cuenta una vez, las copias instantáneas hechas en ella no cuentan por separado, y cada nodo de un clúster cuenta como una máquina independiente desde que se colocan en él la primera app y sus datos. Professional ofrece de 1 a 5 licencias y Business de 1 a 39; Professional, gratis si cumples los requisitos, permite 3 máquinas activas a la vez y el plan Gratis 1. Operar 40 máquinas o más, incluido cada nodo de un clúster, corresponde a Enterprise, que se vende a través de nuestros partners. Si un proveedor de hosting traslada una máquina a otro hardware, sus licencias siguen funcionando durante 40 días y la siguiente comprobación las pasa a la nueva máquina.",
+            "answer": "Solo cuentan las máquinas que trabajan para Rediacc al mismo tiempo, no cada servidor que tienes en marcha o en propiedad; la regla completa está justo debajo de la tabla de planes. Cada máquina física o virtual cuenta una vez, las copias hechas en ella no cuentan por separado, y cada nodo de un clúster cuenta como una máquina propia desde que se colocan en él una app y sus datos.",
+            "linkLabel": "Cómo se cuentan las máquinas",
             "question": "¿Cómo se cuentan las máquinas?"
           },
           {
-            "id": "byo",
-            "answer": "Un plan paga lo que Rediacc aloja y proporciona: el portal de cuentas y la API, con compromiso de disponibilidad en los planes de pago; la consola alojada por Rediacc y sus créditos de IA; el almacenamiento de copias de seguridad alojado por Rediacc; las licencias que usan tus máquinas y los límites que las acompañan; y el soporte. Lo que aportas tú nunca se mide ni se cobra: tus servidores, tu almacenamiento de copias, tu clave de IA, tu GPU y tu proveedor de identidad.",
-            "question": "¿Por qué pagar si uso mis propios servidores?"
+            "id": "licenses",
+            "answer": "Una por cada máquina que trabaja para Rediacc al mismo tiempo, no una por servidor que tengas: {{exampleMachines}} servidores que casi siempre solo están en marcha suelen necesitar muchas menos de {{exampleMachines}} licencias. A partir del {{date}}, una licencia cubre además como máximo {{perLicense}} máquinas distintas al mes, así que un trabajo nuevo en {{exampleMachines}} máquinas distintas en un mismo mes necesita al menos {{exampleLicenses}} licencias. Professional vende de 1 a 5 licencias y Business de 1 a 39.",
+            "question": "¿Cuántas licencias necesito para mis servidores?"
+          },
+          {
+            "id": "limit",
+            "answer": "Las nuevas creaciones, copias, traslados y restauraciones se rechazan, no se ponen en cola, hasta que se libere una licencia o añadas licencias. En un plan de pago, los servidores que ya están en marcha siguen renovando sus licencias y las copias de seguridad continúan, y se te avisa de que superas el límite. En un plan gratuito, se rechaza una renovación por encima del límite, salvo durante los {{softDays}} días siguientes al fin de un plan de pago.",
+            "question": "¿Qué pasa al llegar al límite de máquinas?"
+          },
+          {
+            "id": "monthly",
+            "answer": "A partir del {{date}}, cada licencia cubre hasta {{perLicense}} máquinas distintas por mes natural (UTC), una a la vez, también en Enterprise salvo que el pedido indique otra cosa. Los planes gratuitos cubren {{perSlot}} por plaza de máquina: {{freeMonthly}} en la Cuenta gratuita y {{freeProMonthly}} en Professional gratis. Solo se rechaza licenciar una máquina que aún no se ha contado ese mes, nunca las renovaciones, las copias de seguridad ni el trabajo en una máquina ya contada.",
+            "question": "¿Hay un límite mensual de máquinas?"
+          },
+          {
+            "id": "hardware",
+            "answer": "Cuenta como la misma máquina. Sus licencias siguen funcionando durante {{graceDays}} días ({{freeGraceHours}} horas en un plan gratuito que nunca ha pagado), y la siguiente comprobación las pasa al nuevo hardware.",
+            "question": "¿Y si mi proveedor de hosting traslada mi máquina?"
+          },
+          {
+            "id": "shop",
+            "answer": "Nada para empezar: la Cuenta gratuita cuesta {{zero}}, no pide datos de pago y cubre una máquina y un usuario. Si tu tienda es una empresa con menos de 50 empleados y menos de 500.000 USD entre ingresos y financiación en los últimos 12 meses, Professional también es gratis, uno por empresa. Si no, Professional cuesta {{proMonthly}} por licencia al mes o {{proAnnual}} por licencia al año, más IVA cuando corresponda, y una licencia cubre esa única máquina.",
+            "question": "Tengo una tienda en un servidor. ¿Cuánto pago?"
           },
           {
             "id": "start",
-            "answer": "Sí, sin límite de tiempo. La Licencia gratuita no requiere cuenta, el plan Gratis no pide datos de pago y Professional es gratis si cumples los requisitos. Un partner de Rediacc también puede emitir una licencia Enterprise válida durante 30 días.",
-            "question": "¿Puedo empezar sin pagar?"
+            "question": "¿Puedo empezar sin pagar?",
+            "answer": "Sí, de tres formas y sin límite de tiempo: la Licencia gratuita no requiere cuenta, la Cuenta gratuita no pide datos de pago y Professional es gratis si cumples los requisitos. Un partner de Rediacc también puede emitir una licencia Enterprise válida durante 30 días."
           },
           {
             "id": "programmes",
-            "answer": "Professional gratis no cuesta nada. Está pensado para particulares, educación, código abierto, uso no comercial y organizaciones con menos de 50 empleados y menos de 500 mil USD entre ingresos y financiación en los últimos 12 meses (excepto administraciones públicas). Uno por empresa: los compañeros se unen a la organización de la empresa, mientras que los proyectos educativos y de código abierto lo solicitan por proyecto. La elegibilidad se solicita en la cuenta, Rediacc responde en 24 horas y el plan se renueva cada 12 meses. El plan tiene sus propios límites: 3 máquinas activas a la vez, 2 usuarios (10 para proyectos educativos y de código abierto), 25 repositorios, 500 configuraciones al mes y 25 GB de almacenamiento de copias alojado por Rediacc. Algunas aprobaciones empiezan con 1 máquina; las 3 completas llegan en un plazo de 14 días. El programa para startups es para empresas de menos de 5 años que han captado hasta 5 millones de USD: 50 % de descuento en Professional o Business de pago, con todos sus límites, durante 24 meses. Una persona revisa cada solicitud. Tras los 24 meses, el plan continúa a precio de lista, con aviso del nuevo precio antes de su primera factura, y puedes cambiarlo o cancelarlo antes de ese momento.",
-            "question": "¿Qué diferencia hay entre Professional gratis y el programa para startups?"
+            "question": "¿Qué diferencia hay entre Professional gratis y el programa para startups?",
+            "answer": "Professional gratis no cuesta nada. Está pensado para particulares (uso personal o no comercial), educación, código abierto y organizaciones con menos de 50 empleados y menos de 500 mil USD entre ingresos y financiación en los últimos 12 meses, incluidos los negocios unipersonales (excepto administraciones públicas). Uno por empresa: los compañeros se unen a la organización de la empresa, mientras que los proyectos educativos y de código abierto lo solicitan por proyecto. La elegibilidad se solicita en la cuenta, Rediacc responde en 24 horas y el plan se renueva cada 12 meses. El plan tiene sus propios límites: 3 máquinas activas a la vez, 2 usuarios (10 para proyectos educativos y de código abierto), 25 repositorios, 500 configuraciones al mes y 25 GB de almacenamiento de copias alojado por Rediacc. Algunas aprobaciones empiezan con 1 máquina; las 3 completas llegan en un plazo de 14 días. El programa para startups es para empresas de menos de 5 años que han captado hasta 5 millones de USD: 50 % de descuento en Professional o Business de pago, con todos sus límites, durante 24 meses. Una persona revisa cada solicitud. Tras los 24 meses, el plan continúa a precio de lista, con aviso del nuevo precio antes de su primera factura, y puedes cambiarlo o cancelarlo antes de ese momento."
           },
           {
             "id": "billing",
-            "answer": "Los planes de pago se facturan mensual o anualmente. El pago anual ahorra un {{percent}} %. Una mejora de plan tiene efecto inmediato y se factura: la factura vence dos semanas después de emitirse y, si sigue impagada una semana más, el plan vuelve al nivel gratuito. Los precios no incluyen el IVA, que se añade según los datos de facturación; una empresa con un número de IVA de la UE válido fuera de Estonia no lo paga. Las bajadas de plan se aplican al inicio del siguiente ciclo de facturación, sin penalizaciones ni cargos. Enterprise lo factura el partner.",
-            "question": "¿Cómo funciona la facturación?"
+            "question": "¿Cómo funciona la facturación?",
+            "answer": "Los planes de pago se facturan mensual o anualmente. El pago anual ahorra un {{percent}} %. Una mejora de plan tiene efecto inmediato y se factura: la factura vence dos semanas después de emitirse y, si sigue impagada una semana más, el plan vuelve al nivel gratuito. Las bajadas de plan se aplican al inicio del siguiente ciclo de facturación, sin penalizaciones ni cargos. Enterprise lo factura el partner."
+          },
+          {
+            "id": "vat",
+            "question": "¿Se cobra IVA?",
+            "answer": "Los precios están en USD y no incluyen el IVA. Los clientes de fuera de la UE no pagan IVA, ni tampoco una empresa de otro país de la UE con un número de IVA válido (inversión del sujeto pasivo). Los clientes de Estonia y los clientes de la UE sin un número de IVA válido pagan IVA, que se añade en la factura. Donde la página ofrece «Mostrar precios con IVA», muestra una estimación para tu país."
           },
           {
             "id": "cancel",
-            "answer": "Un plan de pago cancelado conserva sus funciones hasta el final del periodo de facturación; después, la cuenta pasa al plan Gratis, o a Professional gratis mientras siga cumpliendo los requisitos. Tus apps siguen funcionando, y las copias de seguridad alojadas por Rediacc y las renovaciones de máquinas tienen 30 días para cerrarse de forma ordenada.",
-            "linkLabel": "Qué sigue funcionando si dejas de pagar",
-            "question": "¿Qué pasa si cancelo?"
+            "question": "¿Qué pasa si cancelo?",
+            "answer": "Un plan de pago cancelado conserva sus funciones hasta el final del periodo de facturación; después, la cuenta pasa al plan Gratis, o a Professional gratis mientras siga cumpliendo los requisitos. Tus apps siguen funcionando, las copias de seguridad alojadas por Rediacc tienen 30 días para cerrarse de forma ordenada, y las máquinas por encima del límite del nuevo plan siguen renovando sus licencias durante 30 días.",
+            "linkLabel": "Qué sigue funcionando si dejas de pagar"
+          },
+          {
+            "id": "byo",
+            "question": "¿Por qué pagar si uso mis propios servidores?",
+            "answer": "Un plan paga lo que Rediacc aloja y proporciona: el portal de cuentas y la API, con compromiso de disponibilidad en los planes de pago; la consola alojada por Rediacc y sus créditos de IA; el almacenamiento de copias de seguridad alojado por Rediacc; las licencias que usan tus máquinas y los límites que las acompañan; y el soporte. Lo que aportas tú nunca se mide ni se cobra: tus servidores, tu almacenamiento de copias, tu clave de IA, tu GPU y tu proveedor de identidad."
           },
           {
             "id": "enterprise",
             "question": "¿Qué incluye Enterprise?",
-            "answer": "Enterprise se construye a medida y se vende a través de nuestros partners. Las condiciones son negociables, las cargas de trabajo se ejecutan en varias máquinas e incluye espacio de servidor dedicado, una promesa de recuperación personalizada y soporte 24/7/365. Además, revisiones de seguridad y simulacros periódicos."
+            "answer": "Enterprise empieza en {{enterpriseFrom}} licencias, es decir, {{enterpriseFrom}} máquinas trabajando al mismo tiempo, contando cada nodo de un clúster como una, no {{enterpriseFrom}} servidores en propiedad. Enterprise se construye a medida y se vende a través de nuestros partners. Las condiciones son negociables, las cargas de trabajo se ejecutan en varias máquinas e incluye espacio de servidor dedicado, una promesa de recuperación personalizada y soporte 24/7/365. Además, revisiones de seguridad y simulacros periódicos."
           },
           {
             "id": "servers",
@@ -3024,12 +3092,14 @@
           "startFree": "Crear cuenta gratuita",
           "talkToSales": "Habla con Ventas"
         },
-        "description": "Instala en 5 minutos. Crea una cuenta gratuita para empezar.",
-        "heading": "Protege tu infraestructura"
+        "description": "Instala en 5 minutos. Crea una cuenta gratuita para empezar; no hacen falta datos de pago.",
+        "heading": "Ejecuta tu primera app en tu propio servidor, gratis"
       },
       "hero": {
-        "subtitle": "Pagas por cada máquina que trabaja para Rediacc al mismo tiempo, no por usuario ni por cada servidor en marcha. Dos niveles gratuitos; planes de pago desde {{price}} al mes.",
-        "title": "Precios de Rediacc"
+        "title": "Precios de Rediacc",
+        "subtitle": "Compras licencias. Una licencia permite que una máquina trabaje para Rediacc a la vez; los servidores que simplemente siguen en marcha entre medias no se cuentan, y una licencia cubre hasta {{perLicense}} máquinas distintas al mes. Planes de pago desde {{price}} por licencia al mes.",
+        "start": "Empieza gratis de tres formas: sin cuenta, con una cuenta gratuita o con Professional gratis si cumples los requisitos.",
+        "glossary": "Términos de esta página: una máquina es un ordenador o una máquina virtual que ejecuta Rediacc; un repositorio es una app con su base de datos y sus archivos; un servidor es una copia en marcha de un repositorio."
       },
       "meta": {
         "description": "Empieza gratis sin cuenta o con una cuenta gratuita. Professional es gratis si cumples los requisitos, y los planes de pago se facturan. Sin cargos ocultos.",
@@ -3133,7 +3203,7 @@
           {
             "key": "floatingLicenses",
             "label": "Licencias flotantes",
-            "tooltip": "Cuántas máquinas pueden estar activas a la vez. Una máquina cuenta mientras crea, copia, mueve o restaura un servidor, o renueva la licencia de un servidor en marcha, y durante las 5 horas siguientes. Cada licencia flotante cubre una máquina. Professional vende de 1 a 5 licencias y Business de 1 a 39."
+            "tooltip": "Cuántas máquinas pueden estar activas a la vez. Una máquina cuenta mientras crea, copia, mueve o restaura un servidor, o renueva la licencia de un servidor en marcha, y durante las 5 horas siguientes. Cada licencia flotante cubre una máquina a la vez, y hasta 5 máquinas distintas por mes natural (UTC). Professional vende de 1 a 5 licencias y Business de 1 a 39."
           },
           {
             "key": "jobsPerMonth",
@@ -3188,19 +3258,23 @@
         "points": [
           {
             "title": "Tus apps siguen funcionando.",
-            "body": "Arrancar y ejecutar un servidor existente omite la comprobación de caducidad de la licencia, así que el fin de un plan no apaga nada."
+            "body": "Arrancar, reiniciar y ejecutar un servidor que ya tienes no comprueba si su licencia ha caducado, así que el fin de un plan no apaga nada."
           },
           {
             "title": "Tus datos siguen siendo tuyos.",
-            "body": "Se quedan en tus propias máquinas, accesibles por SSH con tus propias claves, sea cual sea el plan."
+            "body": "Se quedan en tus propias máquinas, a las que accedes con tus propias claves de acceso (SSH), sea cual sea el plan."
           },
           {
             "title": "Las copias de seguridad se pueden restaurar durante {{days}} días.",
             "body": "Las copias de seguridad alojadas por Rediacc no hacen copias nuevas, pero se pueden restaurar y descargar durante {{days}} días, con correos de recordatorio. Las copias en tu propio almacenamiento no se ven afectadas."
           },
           {
-            "title": "Las renovaciones tienen un aterrizaje suave de {{days}} días.",
-            "body": "Las máquinas por encima del límite del plan Gratis siguen renovando sus licencias durante {{days}} días, tiempo para reducirlas o volver a elegir un plan de pago."
+            "title": "Las renovaciones continúan durante {{days}} días.",
+            "body": "Cuando termina un plan de pago, las máquinas por encima del límite del plan Gratis siguen renovando sus licencias durante {{days}} días: tiempo para quitar algunas o volver a elegir un plan de pago."
+          },
+          {
+            "title": "Día {{day}}: los servidores en marcha siguen funcionando.",
+            "body": "A partir de entonces, se rechaza una renovación por encima del límite del plan Gratis. El servidor sigue en marcha y puede reiniciarse; cuando caduca su licencia (la de una copia, en un plazo de {{copyDays}} días), sus copias de seguridad se detienen hasta que vuelva a tener licencia."
           }
         ],
         "footer": "Solo crear o copiar servidores requiere un plan activo.",
@@ -3210,12 +3284,6 @@
         "subtitle": "Cuando un plan termina, la cuenta pasa al plan Gratis. No se apaga nada de lo que está en marcha."
       },
       "ui": {
-        "billingToggle": {
-          "annual": "Anual",
-          "annualSavings": "Ahorra {{percent}}%",
-          "ariaLabel": "Período de facturación",
-          "monthly": "Mensual"
-        },
         "contactUs": "Precio personalizado",
         "cta": {
           "enterprise": {
@@ -3227,6 +3295,11 @@
         "vat": {
           "included": "Los precios incluyen, como estimación, un IVA del {{rate}} % para {{country}}. Una empresa con un número de IVA válido puede no pagarlo.",
           "label": "Mostrar precios con IVA"
+        },
+        "price": {
+          "perMonth": "/mes",
+          "orYearly": "o {{price}}/año",
+          "orYearlySave": "o {{price}}/año (ahorra un {{percent}} %)"
         }
       }
     },
@@ -10007,7 +10080,7 @@
             "enterprise": {
               "title": "6.4 Plan Enterprise",
               "content": [
-                "Las Suscripciones Enterprise se venden a través de los socios de Rediacc, o directamente, mediante un Formulario de Pedido. Una Suscripción Enterprise se rige por estas Condiciones, la Licencia de Software Enterprise y el Formulario de Pedido. El Formulario de Pedido fija el límite máximo de activaciones de Máquinas; si no se negocia ningún límite, se aplican cuarenta (40) activaciones de Máquinas."
+                "Las Suscripciones Enterprise se venden a través de los socios de Rediacc, o directamente, mediante un Formulario de Pedido. Una Suscripción Enterprise se rige por estas Condiciones, la Licencia de Software Enterprise y el Formulario de Pedido. El Formulario de Pedido fija el límite máximo de activaciones de Máquinas y puede fijar el límite mensual de Máquinas de la Sección 6.5; si no se negocia ningún límite, se aplican cuarenta (40) activaciones de Máquinas."
               ]
             },
             "clusters": {
@@ -10015,8 +10088,9 @@
               "content": [
                 "Un <strong>\"Clúster\"</strong> es un conjunto de dos o más Máquinas que se operan juntas como un único conjunto de almacenamiento o de cómputo mediante los Servicios. Un <strong>\"Nodo\"</strong> es una Máquina que forma parte de un Clúster. Un Nodo es una Máquina a todos los efectos de estas Condiciones, y cada Nodo consume una activación de Máquina. Los Clústeres no se agrupan ni se descuentan: un Clúster de cinco Nodos consume cinco activaciones de Máquina.",
                 "El <strong>límite máximo de activaciones de Máquinas</strong> es el número máximo de Máquinas que pueden tener una activación al mismo tiempo. Se registra en la Suscripción. Las cifras publicadas de cada plan para el límite máximo de activaciones de Máquinas, el tamaño máximo de Repositorio, las configuraciones de servidor al mes y el almacenamiento de copias de seguridad alojado por Rediacc son los valores predeterminados estándar; una cifra acordada en un Formulario de Pedido o en un acuerdo con un socio sustituye al valor predeterminado para esa Suscripción, y un Formulario de Pedido Enterprise puede fijar cualquiera de ellas en un valor superior. La creación de clústeres solo está disponible con acuerdos Enterprise y de socios.",
-                "Una activación de Máquina se consume cuando se crea, copia o coloca un Repositorio en una Máquina, y se libera automáticamente tras un período de inactividad. Construir infraestructura por sí solo, incluido crear un Clúster y unir Nodos a él, no consume ninguna activación.",
-                "Cuando todas las activaciones están en uso, Rediacc puede negarse a activar una Máquina adicional. Las Máquinas que ya tienen una activación siguen funcionando y pueden renovar sus licencias existentes, y Rediacc puede registrar tales renovaciones como un exceso sobre el límite y ponerse en contacto con usted para regularizar la Suscripción. En una Cuenta del plan Gratis, puede denegarse una renovación que supere el límite, salvo durante los treinta (30) días siguientes a la finalización de una Suscripción de pago de esa Cuenta."
+                "Una activación de Máquina se consume cuando se crea, copia, traslada, restaura o coloca un Repositorio en una Máquina, o cuando se emite o renueva una licencia para un Repositorio en esa Máquina, y se libera automáticamente cinco (5) horas después del último de dichos eventos. Una solicitud que confirma una licencia existente sin emitirla ni renovarla no consume ninguna activación. Construir infraestructura por sí solo, incluido crear un Clúster y unir Nodos a él, no consume ninguna activación.",
+                "Cuando todas las activaciones están en uso, Rediacc puede negarse a activar una Máquina adicional hasta que se libere una activación o se aumente el límite. En una Suscripción de pago, las Máquinas que ya tienen una activación siguen funcionando y pueden renovar sus licencias existentes, tanto si la renovación la solicita la Máquina como si se solicita mediante la CLI, y Rediacc puede registrar tales renovaciones como un exceso sobre el límite, informarle de ello y ponerse en contacto con usted para regularizar la Suscripción. En un plan prestado sin coste, puede denegarse una renovación que supere el límite, salvo durante los treinta (30) días siguientes a la finalización de una Suscripción de pago de esa Cuenta.",
+                "Cada activación de Máquina puede ser utilizada por no más de cinco (5) Máquinas distintas en un mes natural (UTC), o tres (3) en un plan prestado sin coste, salvo que un Formulario de Pedido disponga otra cosa. Rediacc puede negarse a activar una Máquina adicional en ese mes; las renovaciones no se deniegan por este motivo. Una Máquina trasladada a un hardware distinto cuenta como la misma Máquina a efectos de este límite mientras sus licencias sigan aceptándose tras el traslado."
               ]
             },
             "eligibleOrganization": {

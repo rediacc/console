@@ -91,10 +91,12 @@ describe('PricingCalculator failed estimate', () => {
     expect(error.text).toBe('Could not estimate');
   });
 
-  it('clears the loading label and shows the server message on a non-ok reply', async () => {
-    const { price, error } = await run(reply(false, { error: 'Bad input' }));
+  it('clears the loading label and shows the translated label, never the server message, on a non-ok reply', async () => {
+    const { price, error } = await run(
+      reply(false, { error: 'eligibility.kind: Invalid option: expected one of "individual"' })
+    );
     expect(price.text).toBe('');
-    expect(error.text).toBe('Bad input');
+    expect(error.text).toBe('Could not estimate');
   });
 
   it('falls back to the label when an ok reply carries no resolution', async () => {

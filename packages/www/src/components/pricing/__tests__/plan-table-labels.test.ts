@@ -1,6 +1,6 @@
 /**
- * The plan table's row labels, the merged runs and strips of the fold, the AI models tip, the
- * annual saving and the plan-ending windows.
+ * The plan table's row labels, the bring-your-own and access rows, the monthly rule row, the strips of the fold,
+ * the AI models tip, the annual saving and the plan-ending windows.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +11,8 @@ import {
   FREE_PROFESSIONAL_LIMITS,
   FREE_PROFESSIONAL_MACHINES_AT_ONCE,
   FREE_PROFESSIONAL_SPECIAL_USER_CAP,
+  MONTHLY_MACHINES_PER_LICENSE,
+  MONTHLY_MACHINES_PER_SLOT_NO_CHARGE,
   PLAN_CAPS,
   PLAN_FLOATING_LICENCES,
   PLAN_LIMITS,
@@ -22,20 +24,14 @@ import {
   creditsPerUsd,
   FOLD_COLUMNS,
   freeProfessionalFacts,
-  MAIN_COLUMNS,
-  MAIN_ROWS,
+  MONTHLY_RULE,
+  monthlyRuleStart,
   SERVICE_TERMS,
   workedExample,
 } from '../plan-table';
-import { FOLD_SECTIONS, mergeRun } from '../plan-table-facts';
-import {
-  formattersFor,
-  mergeBand,
-  renderCell,
-  rowLabel,
-  type Translate,
-} from '../plan-table-render';
-import { BARE_ZERO_OR_DASH, en, GIB, lines, t, words } from '../plan-table-test-kit';
+import { FOLD_SECTIONS } from '../plan-table-facts';
+import { formattersFor, rowLabel, type Translate } from '../plan-table-render';
+import { en, GIB, lines, words } from '../plan-table-test-kit';
 
 describe('row labels', () => {
   it('gives Repositories and Largest repository a visible example, and Repositories a picture caption', () => {
@@ -49,20 +45,11 @@ describe('row labels', () => {
 });
 
 describe('bring your own', () => {
-  it('lists servers, GPU, backup storage, AI key and identity provider in one section', () => {
+  it('lists the backup storage and AI key rows; servers and GPU, the same on every plan, are said once under the table', () => {
     expect([...FOLD_SECTIONS.byo].sort((a, b) => a.localeCompare(b))).toEqual([
       'byoAiKey',
       'byoBackup',
-      'byoGpu',
-      'byoServers',
-      'orgSso',
     ]);
-    expect(FOLD_COLUMNS.map((col) => renderCell('byoServers', col, t, en).type)).toEqual(
-      Array(6).fill('yes')
-    );
-    expect(FOLD_COLUMNS.map((col) => renderCell('byoGpu', col, t, en).type)).toEqual(
-      Array(6).fill('yes')
-    );
     expect(words('byoBackup', 'free')).toBe('Local storage only');
     expect(words('byoBackup', 'community')).toBe('Any S3-compatible bucket');
     expect(lines('byoAiKey', 'free')).toEqual(['Local rdc and MCP']);
@@ -78,62 +65,41 @@ describe('bring your own', () => {
   });
 });
 
-describe('merged runs in the fold', () => {
-  const fullRows = ['byoServers', 'byoGpu'] as const;
-  const tailRows = ['byoAiKey', 'byoBackup', 'checkpoints'] as const;
-
-  it('never merges a row where every plan has the same fact: each cell shows its own check', () => {
-    for (const row of fullRows) {
-      expect(mergeRun(row, FOLD_COLUMNS), row).toBeNull();
-      expect(mergeBand(row, FOLD_COLUMNS, t, en), row).toBeNull();
-      for (const col of FOLD_COLUMNS) expect(words(row, col), col).toBe('Included');
-    }
-  });
-
-  it('merges every column but No account where those agree, and shows the value only', () => {
-    for (const row of tailRows) {
-      expect(mergeRun(row, FOLD_COLUMNS), row).toEqual({ from: 1, span: 5 });
-      const band = mergeBand(row, FOLD_COLUMNS, t, en);
-      expect(band?.mark, row).toBe(false);
-      expect(band?.label, row).toBe(words(row, 'community'));
-    }
-  });
-
-  it('never merges a staircase row, and the six visible rows never merge', () => {
-    // Snapshots kept, the lapse terms, the console size, backup storage, machines, hosted agents.
-    for (const row of [
-      'retention',
-      'grace',
-      'console',
-      'backupStorage',
-      'machines',
-      'agents',
-    ] as const) {
-      expect(mergeRun(row, FOLD_COLUMNS), row).toBeNull();
-    }
-    for (const row of MAIN_ROWS) {
-      expect(mergeRun(row, FOLD_COLUMNS), row).toBeNull();
-      expect(mergeRun(row, MAIN_COLUMNS), row).toBeNull();
-    }
-  });
-
-  it('merges exactly the three tail rows of the fold (own AI key, backup storage, checkpoints)', () => {
-    const merged = Object.values(FOLD_SECTIONS)
-      .flat()
-      .filter((row) => mergeRun(row, FOLD_COLUMNS) !== null);
-    expect([...merged].sort((a, b) => a.localeCompare(b))).toEqual(
-      [...tailRows].sort((a, b) => a.localeCompare(b))
-    );
-  });
-
-  it('gives every cell in a run the same non-empty words', () => {
+describe('rows that say something', () => {
+  it('keeps no fold row where every plan reads the same (an all-tick or all-dash row says nothing)', () => {
     for (const row of Object.values(FOLD_SECTIONS).flat()) {
-      const run = mergeRun(row, FOLD_COLUMNS);
-      if (!run) continue;
-      const texts = FOLD_COLUMNS.slice(run.from, run.from + run.span).map((col) => words(row, col));
-      expect(texts[0], row).not.toMatch(BARE_ZERO_OR_DASH);
-      expect(new Set(texts).size, row).toBe(1);
+      const texts = new Set(FOLD_COLUMNS.map((col) => words(row, col)));
+      expect(texts.size, row).toBeGreaterThan(1);
     }
+  });
+
+  it('puts signing in with the identity provider beside requiring it for everyone (Sign-in and access)', () => {
+    expect(FOLD_SECTIONS.access).toContain('orgSso');
+    expect(FOLD_SECTIONS.access).toContain('ssoDirectory');
+    expect(FOLD_SECTIONS.byo).not.toContain('orgSso');
+  });
+});
+
+describe('the monthly rule row (different machines per license a month)', () => {
+  it('reads the per-license and per-slot figures from the constants, from the Terms effective date', () => {
+    expect(monthlyRuleStart()).toBe('2027-01-17');
+    expect(en.date(monthlyRuleStart())).toBe('January 17, 2027');
+    expect(words('monthlyMachines', 'free')).toBe('Not applicable');
+    expect(words('monthlyMachines', 'community')).toBe(String(MONTHLY_MACHINES_PER_SLOT_NO_CHARGE));
+    expect(words('monthlyMachines', 'professionalFree')).toBe(
+      String(MONTHLY_MACHINES_PER_SLOT_NO_CHARGE * FREE_PROFESSIONAL_MACHINES_AT_ONCE)
+    );
+    for (const col of ['professional', 'business', 'enterprise'] as const) {
+      expect(words('monthlyMachines', col), col).toBe(
+        `${MONTHLY_MACHINES_PER_LICENSE} per license`
+      );
+    }
+    // The operator's figures (ruling 2026-12-21): 5 per license, Free 3, free Professional 9.
+    expect([
+      MONTHLY_RULE.perLicense,
+      words('monthlyMachines', 'community'),
+      words('monthlyMachines', 'professionalFree'),
+    ]).toEqual([5, '3', '9']);
   });
 });
 
@@ -234,12 +200,12 @@ describe('the annual saving (operator decision 2026-12-17)', () => {
     expect(annualSavingsPercent()).toBe(13);
   });
 
-  it('the toggle badge and the billing FAQ read it, and no one recomputes it from the markup', () => {
+  it("every paid column's yearly line and the billing FAQ read it, and no one recomputes it from the markup", () => {
     const read = (rel: string) =>
       readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
-    const toggle = read('../../BillingToggle.astro');
-    expect(toggle).toContain('annualSavingsPercent()');
-    expect(toggle).not.toContain('MONTHLY_BILLING_MARKUP');
+    const cards = read('../PricingPlanTable.astro');
+    expect(cards).toContain('annualSavingsPercent(plans)');
+    expect(cards).not.toContain('MONTHLY_BILLING_MARKUP');
     expect(read('../../../pages/[lang]/pricing.astro')).toContain(
       'percent: annualSavingsPercent(allPlans)'
     );

@@ -9,13 +9,21 @@ import { EXTERNAL_LINKS } from '../../config/constants';
 import LlmsInlineScript from '../../components/LlmsInlineScript.astro';
 import StructuredData from '../../components/StructuredData.astro';
 import PricingTrustSection from '../../components/PricingTrustSection.astro';
-import BillingToggle from '../../components/BillingToggle.astro';
 import PricingCalculator from '../../components/pricing/PricingCalculator.astro';
-import PricingVatToggle from '../../components/pricing/PricingVatToggle.astro';
 import PricingPlanTable from '../../components/pricing/PricingPlanTable.astro';
+import PricingSizeIt from '../../components/pricing/PricingSizeIt.astro';
 import PricingPayLess from '../../components/pricing/PricingPayLess.astro';
 import PricingMachinesBand from '../../components/pricing/PricingMachinesBand.astro';
+import {
+  MACHINE_AUTO_RELEASE_HOURS,
+  MACHINE_ID_GRACE_PERIOD_DAYS,
+} from '@rediacc/shared/subscription/constants';
+import { LICENSE_RULE_VALUES } from '@rediacc/shared/subscription/license-rule-values';
+import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
+import { MONTHLY_RULE, monthlyRuleStart, SERVICE_TERMS } from '../../components/pricing/plan-table';
+import { factFor } from '../../components/pricing/plan-table-facts';
 import { formattersFor } from '../../components/pricing/plan-table-render';
+import { planUpgradeHref } from '../../components/pricing/plan-upgrade';
 import { annualSavingsPercent, buildPlans, pricedPlans } from '../../components/pricing-plans';
 import '../../styles/pricing-page.css';
 
@@ -27,17 +35,52 @@ const { t, to } = createTranslator(lang);
 const ns = 'pages.pricing';
 
 const allPlans = buildPlans();
-// The subtitle's "from" price: the lowest published monthly price per license, excluding VAT (PLAN_PRICING).
+const fmt = formattersFor(lang);
+// The intro: what a license is (one machine at work at a time, up to MONTHLY_MACHINES_PER_LICENSE different machines a
+// month), the three free ways to start and the "from" price: the lowest published monthly price per license,
+// excluding VAT (PLAN_PRICING). Then the three words the page uses, defined once.
 const fromMonthly = Math.min(...pricedPlans(allPlans).map((p) => p.monthly));
-const heroSubtitle = t(`${ns}.hero.subtitle`, { price: formattersFor(lang).money(fromMonthly) });
+const heroSubtitle = t(`${ns}.hero.subtitle`, {
+  perLicense: fmt.number(MONTHLY_RULE.perLicense),
+  price: fmt.money(fromMonthly),
+});
+const heroStart = t(`${ns}.hero.start`);
+const heroGlossary = t(`${ns}.hero.glossary`);
 
 // FAQ items, read through t() so an answer can carry a figure from the constants: {{percent}} is the annual saving (PLAN_PRICING).
 // An item's `id` anchors it (#faq-machines, linked from the machines band); `linkLabel` adds a link to the section that says more.
 const faqRaw = to(`${ns}.faq.items`) as
   | Array<{ id?: string; question: string; answer: string; linkLabel?: string }>
   | undefined;
-const faqParams = { percent: annualSavingsPercent(allPlans) };
-const FAQ_LINKS: Record<string, string> = { cancel: '#stop-paying' };
+// The figures the answers name, from the constants: the monthly rule and its start, the free plans' monthly counts (the
+// table's own cells), the soft landing, the machine-id grace of a moved machine (renet's, by way of LICENSE_RULE_VALUES:
+// 40 days, 72 hours on a never-paid free plan), Professional's prices and Enterprise's first license count. The licenses
+// answer's example: 12 servers, and the licenses new work on 12 different machines in one month needs.
+const EXAMPLE_MACHINES = 12;
+const monthlyCount = (column: 'community' | 'professionalFree') => {
+  const fact = factFor('monthlyMachines', column);
+  return fact.kind === 'count' ? fact.n : 0;
+};
+const professional = allPlans.find((p) => p.id === 'professional');
+const faqParams = {
+  percent: annualSavingsPercent(allPlans),
+  hours: fmt.number(MACHINE_AUTO_RELEASE_HOURS),
+  date: fmt.date(monthlyRuleStart()),
+  perLicense: fmt.number(MONTHLY_RULE.perLicense),
+  perSlot: fmt.number(MONTHLY_RULE.perSlot),
+  freeMonthly: fmt.number(monthlyCount('community')),
+  freeProMonthly: fmt.number(monthlyCount('professionalFree')),
+  softDays: fmt.number(SERVICE_TERMS.lapse.softLandingDays),
+  graceDays: fmt.number(MACHINE_ID_GRACE_PERIOD_DAYS),
+  freeGraceHours: fmt.number(LICENSE_RULE_VALUES.freeMachineIdGraceHours),
+  exampleMachines: fmt.number(EXAMPLE_MACHINES),
+  exampleLicenses: fmt.number(Math.ceil(EXAMPLE_MACHINES / MONTHLY_RULE.perLicense)),
+  zero: fmt.money(0),
+  proMonthly: fmt.money(professional?.monthly ?? 0),
+  proAnnual: fmt.money(professional?.annual ?? 0),
+  enterpriseFrom: fmt.number(PLAN_LIMIT_TABLE.ENTERPRISE.floatingLicences.min),
+};
+const FAQ_LINKS: Record<string, string> = { cancel: '#stop-paying', machines: '#machines-at-work' };
 const faqItems = faqRaw?.map((item, i) => {
   const href = item.id ? FAQ_LINKS[item.id] : undefined;
   return {
@@ -47,6 +90,12 @@ const faqItems = faqRaw?.map((item, i) => {
     link: href && item.linkLabel ? { href, label: item.linkLabel } : undefined,
   };
 });
+// The final call's plan buttons (shown when Size it names a paid plan): a literal t() per name for the key gates.
+const finalPlanNames = {
+  professional: t('pages.pricing.plans.professional.name'),
+  business: t('pages.pricing.plans.business.name'),
+};
+
 const faqSchema = faqItems ? {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -94,13 +143,14 @@ const faqSchema = faqItems ? {
         <div class="pricing-intro">
           <h1>{t(`${ns}.hero.title`)}</h1>
           <p>{heroSubtitle}</p>
+          <p>{heroStart}</p>
+          <p class="pricing-glossary">{heroGlossary}</p>
         </div>
 
-        <!-- Both toggles on one row, with no reserved space below them. -->
-        <div class="pricing-toggles">
-          <BillingToggle lang={lang} />
-          <PricingVatToggle lang={lang} />
-        </div>
+        <!-- "Size it" on the table's columns (the result over the row labels, the sliders over the plans), then the
+             switch Individuals | Teams and companies | All plans, which filters the table's columns. Hidden without
+             script, where the table below shows all five plans. -->
+        <PricingSizeIt lang={lang} />
 
         <!-- One table: the Free group (no account, free account) and the Paid group, the trust
              line, and the "Compare every limit and feature" fold directly under it. -->
@@ -111,16 +161,18 @@ const faqSchema = faqItems ? {
       </div>
     </section>
 
+    <!-- How machines are counted, directly under the table: machines at work, not machines owned (#machines-at-work,
+         linked from the machines slider and the trust line) -->
+    <PricingMachinesBand lang={lang} />
+
     <!-- What happens if you stop paying (#stop-paying), next to the trust line that links to it -->
     <PricingTrustSection lang={lang} />
-
-    <!-- How machines are counted: machines at work, not machines owned (#machines-at-work) -->
-    <PricingMachinesBand lang={lang} />
 
     <!-- Ways to pay less: free Professional and the Startup programme, side by side -->
     <PricingPayLess lang={lang} />
 
-    <!-- The calculator and the quote panel (R2, R8): partner offer first, direct at list second -->
+    <!-- "Check the details or get a quote" (R9): prefilled from Size it; eligibility, the details, the partner offer
+         first and buying direct second -->
     <PricingCalculator lang={lang} />
 
     <!-- FAQ Section -->
@@ -132,7 +184,21 @@ const faqSchema = faqItems ? {
         <h2>{t(`${ns}.finalCta.heading`)}</h2>
         <p>{t(`${ns}.finalCta.description`)}</p>
         <div class="cta-actions">
+          <!-- Where Size it names a paid plan, its button leads (the block shows it and keeps its link current). -->
+          {(['professional', 'business'] as const).map((plan) => (
+            <span class="si-cta" data-si-cta={plan} hidden>
+              <AccountLink
+                href={planUpgradeHref(plan, 1)}
+                label={t(`${ns}.table.cta.paid`, { plan: finalPlanNames[plan] })}
+                className="btn btn-primary btn-large"
+                trackEvent="cta_click"
+                trackLabel="pricing-final-cta-plan"
+                trackDest={plan}
+              />
+            </span>
+          ))}
           <AccountLink
+            mode="signup"
             label={t(`${ns}.finalCta.buttons.startFree`)}
             className="btn btn-primary btn-large"
             trackEvent="cta_click"

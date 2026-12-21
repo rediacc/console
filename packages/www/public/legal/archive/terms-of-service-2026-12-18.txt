@@ -75,7 +75,7 @@ Professional and Business Subscriptions are purchased through the account portal
 
 6.4 Enterprise
 
-Enterprise Subscriptions are sold through Rediacc's partners, or directly, on an Order Form. An Enterprise Subscription is governed by these Terms, the Enterprise Software License and the Order Form. The Order Form sets the Machine activation ceiling; where no ceiling is negotiated, forty (40) Machine activations apply.
+Enterprise Subscriptions are sold through Rediacc's partners, or directly, on an Order Form. An Enterprise Subscription is governed by these Terms, the Enterprise Software License and the Order Form. The Order Form sets the Machine activation ceiling and may set the monthly Machine limit of Section 6.5; where no ceiling is negotiated, forty (40) Machine activations apply.
 
 6.5 Machine Activations, Clusters and Nodes
 
@@ -83,9 +83,11 @@ A "Cluster" means two or more Machines operated together as a single pool of sto
 
 The Machine activation ceiling is the maximum number of Machines that may hold an activation at one time. It is recorded on the Subscription. The published plan figures for the Machine activation ceiling, the largest Repository size, the server setups per month and the backup storage hosted by Rediacc are the standard defaults; a figure agreed in an Order Form or partner agreement replaces the default for that Subscription, and an Enterprise Order Form may set any of them higher. Clustering is available under Enterprise and partner agreements only.
 
-A Machine activation is consumed when a Repository is created, copied or placed on a Machine, and is released automatically after a period of inactivity. Building infrastructure alone, including creating a Cluster and joining Nodes to it, does not consume an activation.
+A Machine activation is consumed when a Repository is created, copied, moved, restored or placed on a Machine, or when a license for a Repository on that Machine is issued or renewed, and is released automatically five (5) hours after the last such event. A request that confirms an existing license without issuing or renewing it does not consume an activation. Building infrastructure alone, including creating a Cluster and joining Nodes to it, does not consume an activation.
 
-Where every activation is in use, Rediacc may refuse to activate an additional Machine. Machines that already hold an activation continue to operate and may renew their existing licenses, and Rediacc may record such renewals as exceeding the ceiling and contact you to reconcile the Subscription. On an Account on the Free plan, a renewal that would exceed the ceiling may be refused, except during the thirty (30) days after a paid Subscription of that Account ends.
+Where every activation is in use, Rediacc may refuse to activate an additional Machine until an activation is released or the ceiling is raised. On a paid Subscription, Machines that already hold an activation continue to operate and may renew their existing licenses, whether the renewal is requested by the Machine or through the CLI, and Rediacc may record such renewals as exceeding the ceiling, inform you of it and contact you to reconcile the Subscription. On a plan provided at no charge, a renewal that would exceed the ceiling may be refused, except during the thirty (30) days after a paid Subscription of that Account ends.
+
+Each Machine activation may be used by no more than five (5) different Machines in a calendar month (UTC), or three (3) on a plan provided at no charge, unless an Order Form states otherwise. Rediacc may refuse to activate a further Machine in that month; renewals are not refused on this ground. A Machine moved to different hardware counts as the same Machine for this limit while its licenses continue to be accepted after the move.
 
 6.6 Professional, Free for Eligible Organizations
 

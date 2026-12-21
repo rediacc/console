@@ -28,6 +28,7 @@ import {
   type FoldSection,
   GIB,
   MERGED_FLAGS,
+  MONTHLY_RULE,
   type RetentionPart,
   type RowId,
   SERVICE_TERMS,
@@ -132,6 +133,25 @@ function machinesFact({ code, isFree, isFreePro }: FactContext): Fact {
   if (range.max === null) return { kind: 'atLeast', n: range.min };
   if (range.min === range.max) return { kind: 'count', n: range.min };
   return { kind: 'range', min: range.min, max: range.max };
+}
+
+/**
+ * Different machines a month (the monthly rule): per license on a paid plan, per machine slot on a plan provided at no
+ * charge (the Free account's one slot, free Professional's FREE_PROFESSIONAL_MACHINES_AT_ONCE). The Free license has
+ * no subscription, so the rule does not apply to it.
+ */
+function monthlyMachinesFact({ code, isFree, isFreePro }: FactContext): Fact {
+  if (isFree) return { kind: 'notApplicable' };
+  if (isFreePro) {
+    return {
+      kind: 'count',
+      n: MONTHLY_RULE.perSlot * (PLAN_LIMIT_TABLE[code].freeEligibleActivations ?? 1),
+    };
+  }
+  if (!PLAN_METADATA[code].paid) {
+    return { kind: 'count', n: MONTHLY_RULE.perSlot * PLAN_LIMIT_TABLE[code].defaultActivations };
+  }
+  return { kind: 'count', n: MONTHLY_RULE.perLicense, perLicense: true };
 }
 
 function repositoriesFact({ column, limits, isFree }: FactContext): Fact {
@@ -319,6 +339,7 @@ function byoAiKeyFact({ code }: FactContext): Fact {
 /** One function per row, each reading the constants for one column. */
 const FACTS: Readonly<Record<RowId, (ctx: FactContext) => Fact>> = {
   machines: machinesFact,
+  monthlyMachines: monthlyMachinesFact,
   repositories: repositoriesFact,
   repoSize: repoSizeFact,
   setups: setupsFact,
@@ -344,11 +365,6 @@ const FACTS: Readonly<Record<RowId, (ctx: FactContext) => Fact>> = {
   ai: aiFact,
   sla: slaFact,
   grace: graceFact,
-  // Rediacc runs on the customer's own machines on every plan; it hosts none of them.
-  byoServers: () => ({ kind: 'included' }),
-  // PLAN-sma-onprem-ai.md: `rdc server install --ai` sizes a catalog model to the GPU's free
-  // VRAM (AI_MODE in the Rediaccfile), offline bundles included. The plan gates no tier.
-  byoGpu: () => ({ kind: 'included' }),
   // Any S3-compatible bucket, never metered by size (backup-store-registry.ts
   // backupStoreMetersBytes); the Free license has no account, so its backups stay local.
   byoBackup: ({ isFree }) => (isFree ? { kind: 'localOnly' } : { kind: 'anyS3' }),
@@ -370,39 +386,6 @@ export function factFor(row: RowId, column: ColumnId): Fact {
     isFree: code === 'FREE',
     isFreePro: basis === 'free-eligible',
   });
-}
-
-function sameFact(a: Fact, b: Fact): boolean {
-  return JSON.stringify(a) === JSON.stringify(b);
-}
-
-/** A run of adjacent columns that say the same thing: drawn as one band across them. */
-export interface MergeRun {
-  /** Index into `columns` of the run's first cell. */
-  from: number;
-  span: number;
-}
-
-/** A tail run (every column but the first, No account) is drawn only when it is this long. */
-const MIN_TAIL_RUN = 4;
-
-/**
- * Where a fold row's cells may be drawn as one band: every column but the first (No account)
- * when those agree and No account differs. A row where every plan agrees (byoServers, byoGpu)
- * is not merged: its marks read at a glance cell by cell, like any other row. Anything
- * else (a staircase that steps up by plan) is null and keeps its own cells. The facts are plain
- * data, so equal JSON is equal meaning; each cell keeps its own words (Cell.text, data-v), the
- * band is only how they are drawn.
- */
-export function mergeRun(row: RowId, columns: readonly ColumnId[]): MergeRun | null {
-  const facts = columns.map((col) => factFor(row, col));
-  if (facts.length < 2) return null;
-  if (facts.every((fact) => sameFact(fact, facts[0]))) return null;
-  const tail = facts.slice(1);
-  if (tail.length >= MIN_TAIL_RUN && tail.every((fact) => sameFact(fact, tail[0]))) {
-    return { from: 1, span: tail.length };
-  }
-  return null;
 }
 
 /**

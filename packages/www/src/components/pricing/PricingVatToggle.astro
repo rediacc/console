@@ -2,7 +2,9 @@
 /**
  * The "incl. VAT" toggle (PLAN-pricing-public-calculator.md R4). Prices stay excluding VAT by
  * default. The toggle appears only once the visitor's country is known (Cloudflare's
- * `/cdn-cgi/trace`) and has a rate in vat-rates.ts, and it labels the rate and country it used.
+ * `/cdn-cgi/trace`) and has a rate in vat-rates.ts, and it labels the rate and country it used. It switches
+ * both prices of every paid plan in the table, net or gross (there is no billing-period toggle), and reports the
+ * rate in use to the "Size it" bar with a `pricing:vat` event (0 while prices exclude VAT).
  */
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
@@ -45,26 +47,16 @@ const { t } = createTranslator(lang);
     let country = '';
     let rate = 0;
 
-    function activePeriod(): 'monthly' | 'annual' {
-      const btn = scope.querySelector<HTMLElement>('.billing-toggle-btn.active');
-      return btn?.dataset.period === 'annual' ? 'annual' : 'monthly';
-    }
-
+    // Every paid plan shows both prices: the monthly price carries data-base-monthly, and the yearly line
+    // data-base-annual with its translated template, whose {{price}} this fills, so no English text lives here.
     function apply(): void {
       const factor = input.checked ? 1 + rate / 100 : 1;
-      const period = activePeriod();
       scope.querySelectorAll<HTMLElement>('.cf-price[data-base-monthly]').forEach((price) => {
-        const monthly = money.format(Number(price.dataset.baseMonthly) * factor);
-        const annual = money.format(Number(price.dataset.baseAnnual) * factor);
-        price.dataset.monthly = monthly;
-        price.dataset.annual = annual;
-        price.textContent = period === 'annual' ? annual : monthly;
-        const note = price.closest('.cf-price-block')?.querySelector<HTMLElement>('.cf-annual-note');
-        if (note) {
-          note.dataset.monthly = `or ${annual}/yr`;
-          note.dataset.annual = `or ${monthly}/mo`;
-          note.textContent = period === 'annual' ? note.dataset.annual : note.dataset.monthly;
-        }
+        price.textContent = money.format(Number(price.dataset.baseMonthly) * factor);
+      });
+      scope.querySelectorAll<HTMLElement>('.cf-annual-note[data-base-annual][data-template]').forEach((line) => {
+        const annual = money.format(Number(line.dataset.baseAnnual) * factor);
+        line.textContent = (line.dataset.template ?? '').replaceAll('{{price}}', annual);
       });
       if (note) {
         const countryName =
@@ -75,13 +67,10 @@ const { t } = createTranslator(lang);
               .replaceAll('{{country}}', countryName)
           : (root.dataset.excludedText ?? '');
       }
+      document.dispatchEvent(new CustomEvent('pricing:vat', { detail: { rate: input.checked ? rate : 0 } }));
     }
 
     input.addEventListener('change', apply);
-    // A billing-period click rewrites the price text from its own data attributes, which apply() keeps current.
-    scope.querySelectorAll('.billing-toggle-btn').forEach((btn) => {
-      btn.addEventListener('click', () => window.setTimeout(apply, 0));
-    });
 
     fetch('/cdn-cgi/trace')
       .then((res) => (res.ok ? res.text() : ''))

@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { byCodeUnit, numbers } from '@rediacc/shared/subscription/prose-numbers';
 import { describe, expect, it } from 'vitest';
 
 // A locale's pricing tier facts (sizes, counts, percentages, trial length) must
@@ -7,20 +8,13 @@ import { describe, expect, it } from 'vitest';
 const dir = fileURLToPath(new URL('../translations/', import.meta.url));
 interface Pricing {
   technicalSummary: { values: Record<string, Record<string, string>> };
-  ui: { billingToggle: { annualSavings: string } };
+  ui: { price: { orYearlySave: string } };
   faq: { items: { answer: string }[] };
 }
 const load = (file: string) =>
   JSON.parse(readFileSync(`${dir}${file}`, 'utf8')) as { pages: { pricing: Pricing } };
 
-const byCodeUnit = (a: string, b: string): number => {
-  if (a < b) return -1;
-  return a > b ? 1 : 0;
-};
 const sorted = (items: string[]): string[] => [...items].sort(byCodeUnit);
-
-const numbers = (text: string): string[] =>
-  (text.replace(/(?<=\d)[,.  ](?=\d{3}\b)/g, '').match(/\d+(?:[.,]\d+)?/g) ?? []).sort(byCodeUnit);
 
 const trialAnswers = (items: { answer: string }[]): string[] =>
   items.map((item) => item.answer).filter((answer) => numbers(answer).includes('14'));
@@ -34,7 +28,10 @@ for (const [plan, values] of Object.entries(en.technicalSummary.values)) {
     facts.push([`technicalSummary.values.${plan}.${metric}`, value]);
   }
 }
-facts.push(['ui.billingToggle.annualSavings', en.ui.billingToggle.annualSavings]);
+// Every paid column's yearly line ("or $550/yr (save 13%)"): a locale states the saving and the price through the same
+// placeholders, so its figure is annualSavingsPercent's, never a typed number (checked below).
+const YEARLY_LINE = 'ui.price.orYearlySave';
+facts.push([YEARLY_LINE, en.ui.price.orYearlySave]);
 
 const at = (root: unknown, path: string): string | undefined =>
   path
@@ -57,6 +54,19 @@ describe('pricing numeric facts match English', () => {
       )
       .map(([path, english]) => `${path}: en "${english}" vs "${at(pricing, path)}"`);
     expect(drift).toEqual([]);
+  });
+
+  it.each(locales)("%s keeps the yearly line's {{price}} and {{percent}} placeholders", (file) => {
+    const line = at(load(file).pages.pricing, YEARLY_LINE);
+    // A locale the lead has not translated yet falls back to English at render time.
+    if (line === undefined) return;
+    expect(line).toContain('{{price}}');
+    expect(line).toContain('{{percent}}');
+  });
+
+  it('English states the yearly saving through placeholders only', () => {
+    expect(en.ui.price.orYearlySave).toContain('{{percent}}%');
+    expect(numbers(en.ui.price.orYearlySave)).toEqual([]);
   });
 
   // A FAQ answer naming 14 days: since the card trial ended with Stripe (2026-12-14) English names 14 only for the free Professional capacity reaching its full machines (pricing 2026-12-17), so a locale with more such answers still names the retired trial and one with fewer misses the capacity sentence.

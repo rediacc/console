@@ -1,14 +1,28 @@
 ---
 /**
- * The public pricing estimator (PLAN-pricing-public-calculator.md Design 5, R2 and R8).
+ * "Get a written quote" (PLAN-pricing-public-calculator.md Design 5, R2 and R8; reshaped by
+ * PLAN-pricing-audience-tabs.md R9): the details behind the "Size it" block above the table.
+ *
+ * Size it's machines and people are the machines and users figures (the `size-it:match` event; an organization size
+ * the visitor has not picked follows the people), so the form asks neither again; the estimate runs once the section
+ * comes into view, so a
+ * page view alone sends nothing. There is no term to choose: a paid list result shows both totals, the yearly first
+ * (one `y1` estimate carries the monthly total as monthlyPerYearCents), and no large self-serve headline price, which
+ * Size it already shows. The Enterprise list estimate stays (operator ruling). Buying directly opens the portal's
+ * upgrade with the plan and licenses (plan-upgrade.ts planUpgradeHref); the Startup line opens its application
+ * (startupApplyHref).
  *
  * Two visible questions: how big the organization is, and how big its largest application is.
- * The first fills typical figures (users, repositories, machines setting up servers at once,
- * CPUs) that the result card names as assumptions; "More details" shows them prefilled, and a
- * figure the visitor edits is marked "your figure" and never overwritten. Eligibility for free
- * Professional is folded in: "Just me" is an individual; 2-10 and 11-49 answer one revenue
- * question in the result; education or open source is one toggle and non-commercial use another,
- * because their free Professional user caps differ (freeProfessionalUserCap: 10 and 2). The
+ * The first fills typical figures (repositories, CPUs) that the result card names as assumptions; "More details"
+ * shows them prefilled, and a figure the visitor edits is marked "your figure" and never overwritten. Eligibility
+ * for free Professional is folded in, by its rules (Terms: individuals for personal or non-commercial use; companies
+ * under 50 staff and under USD 500,000 revenue plus funding): "Just me", 2-10 and 11-49 answer one revenue question
+ * in the result, since a one-person business qualifies as a small company and not as an individual; personal or
+ * non-commercial use is one toggle and education or open source another, because their free Professional user caps
+ * differ (freeProfessionalUserCap: 2 and 10), and the result shows the cap of the answer given. The eligibility sent
+ * is always one the account accepts (no `unspecified`: an unanswered revenue question is sent as an organization
+ * without the revenue answer, which the resolver prices at list), and a failed estimate shows the translated error,
+ * never the server's text. The
  * Startup programme is one line on a paid result. A paid result offers a partner offer inline
  * (Turnstile loads only then); free results link straight on, a free Professional one to the
  * portal application with the kind the answers name (freeProfessionalApplyHref; Rediacc answers
@@ -28,13 +42,15 @@ import {
   FREE_PROFESSIONAL_MACHINES_AT_ONCE,
   freeProfessionalUserCap,
   PLAN_LIMITS,
+  PLAN_PRICING,
 } from '@rediacc/shared/subscription/constants';
 import { ACCOUNT_PATH } from '../../config/constants';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
-import { freeProfessionalApplyHref } from './free-professional-apply';
+import { freeProfessionalApplyHref, startupApplyHref } from './free-professional-apply';
 import type { RowId } from './plan-table';
 import { formattersFor, renderCell } from './plan-table-render';
+import { planUpgradeHref } from './plan-upgrade';
 
 interface Props {
   lang: Language;
@@ -77,10 +93,6 @@ const sizes = [...Object.keys(SIZES), 'unsure'] as const;
  */
 const KIND_SIZES = { files: 500, erp: 100, analytics: 500, other: 100 } as const;
 const appKinds = Object.keys(KIND_SIZES) as (keyof typeof KIND_SIZES)[];
-const terms = ['monthly', 'y1', 'y2', 'y3'] as const;
-
-/** The account's plan and billing page, where the Startup programme application lives. */
-const startupPath = `${ACCOUNT_PATH}subscription`;
 
 const names = {
   FREE: t('pages.pricing.plans.free.name'),
@@ -122,9 +134,23 @@ const enterpriseLimits = Object.fromEntries(
   ])
 );
 
+/** Free Professional's user cap by the answer given (the resolver of an older account worker reports 10 for all). */
+const FREE_PRO_USERS = {
+  general: freeProfessionalUserCap('individual'),
+  education: freeProfessionalUserCap('education'),
+};
+
 const labels = {
   bands: BANDS,
   freeProFit: FREE_PRO_FIT,
+  freeProUsers: FREE_PRO_USERS,
+  // The per-license monthly prices (PLAN_PRICING), for a reply that carries no monthly total (an older account worker).
+  monthlyCents: {
+    PROFESSIONAL: PLAN_PRICING.PROFESSIONAL.monthlyPriceCents,
+    BUSINESS: PLAN_PRICING.BUSINESS.monthlyPriceCents,
+  } as Record<string, number>,
+  math: t(`${ns}.result.math`),
+  vatPlus: t('pages.pricing.sizeIt.result.vatPlus'),
   sizes: SIZES,
   kindSizes: KIND_SIZES,
   loading: t(`${ns}.result.loading`),
@@ -134,18 +160,11 @@ const labels = {
   perLicense: t(`${ns}.limits.perLicense`),
   sizeUpTo: t(`${ns}.limits.sizeUpTo`),
   enterpriseLimits,
-  terms: Object.fromEntries(terms.map((term) => [term, t(`${ns}.terms.${term}`)])),
-  termSave: t(`${ns}.termSave`),
   estimate: t(`${ns}.result.estimate`),
   headlineFree: t(`${ns}.result.plan.FREE`),
   price: {
-    amount: t(`${ns}.result.amount`),
-    unitYear: t(`${ns}.result.unitYear`),
-    unitMonth: t(`${ns}.result.unitMonth`),
+    totals: t(`${ns}.result.totals`),
     breakdownAnnual: t(`${ns}.result.breakdownAnnual`),
-    breakdownMonthly: t(`${ns}.result.breakdownMonthly`),
-    saving: t(`${ns}.result.saving`),
-    savingHint: t(`${ns}.result.savingHint`),
     enterprise: t(`${ns}.result.customEstimate`),
     freeLicense: t(`${ns}.result.freeLicense`),
     freeAccount: t(`${ns}.result.freeAccount`),
@@ -177,10 +196,14 @@ const labels = {
     sizeBusiness: t(`${ns}.why.sizeBusiness`),
     enterpriseMinimum: t(`${ns}.reasons.enterpriseMinimum`),
     qualifySpecial: t(`${ns}.why.qualifySpecial`),
-    qualifySolo: t(`${ns}.why.qualifySolo`),
     qualifyOrg: t(`${ns}.why.qualifyOrg`),
-    freeProWouldNotFit: t(`${ns}.why.freeProWouldNotFit`),
-    needMoreSolo: t(`${ns}.why.needMoreSolo`),
+    freeProMiss: {
+      users: t(`${ns}.why.freeProMiss.users`),
+      repositories: t(`${ns}.why.freeProMiss.repositories`),
+      licences: t(`${ns}.why.freeProMiss.machines`),
+      cpus: t(`${ns}.why.freeProMiss.cpus`),
+      size: t(`${ns}.why.freeProMiss.size`),
+    },
     needMoreOrg: t(`${ns}.why.needMoreOrg`),
     needMoreSpecial: t(`${ns}.why.needMoreSpecial`),
     cond: {
@@ -252,10 +275,13 @@ const captchaKey = ciMode ? '' : siteKey;
               </label>
             ))}
           </div>
-          <div class="pc-specials">
+          <!-- One compact line: "Professional is free for: education or open source · personal or non-commercial use". -->
+          <p class="pc-specials">
+            <span class="pc-specials-lead">{t(`${ns}.band.specialLead`)}</span>
             <button type="button" class="pc-link-button pc-special" data-pc-special="education" aria-pressed="false">{t(`${ns}.band.specialEducation`)}</button>
+            <span class="pc-specials-sep" aria-hidden="true">·</span>
             <button type="button" class="pc-link-button pc-special" data-pc-special="noncommercial" aria-pressed="false">{t(`${ns}.band.specialNoncommercial`)}</button>
-          </div>
+          </p>
         </fieldset>
 
         <fieldset class="pc-group">
@@ -284,24 +310,17 @@ const captchaKey = ciMode ? '' : siteKey;
 
         <details class="pc-fold" id="pc-more" data-pc-more>
           <summary>{t(`${ns}.more.summary`)}</summary>
+          <!-- One layout per field, on shared rows (subgrid): the label, the input, then any help text below it, so the
+               two inputs always line up. -->
           <div class="pc-fold-body pc-more-grid">
-            <div class="pc-field">
-              <label for="pc-users">{t(`${ns}.fields.users`)} <span class="pc-yours" data-pc-yours="users" hidden>{t(`${ns}.more.yours`)}</span></label>
-              <input id="pc-users" type="number" name="users" min="1" max="1000000" step="1" inputmode="numeric" data-pc-assumed="users" />
-            </div>
             <div class="pc-field">
               <label for="pc-repositories">{t(`${ns}.fields.repositories`)} <span class="pc-yours" data-pc-yours="repositories" hidden>{t(`${ns}.more.yours`)}</span></label>
               <input id="pc-repositories" type="number" name="repositories" min="0" max="1000000" step="1" inputmode="numeric" data-pc-assumed="repositories" />
             </div>
             <div class="pc-field">
-              <label for="pc-licenses">{t(`${ns}.fields.licenses`)} <span class="pc-yours" data-pc-yours="licences" hidden>{t(`${ns}.more.yours`)}</span></label>
-              <p class="pc-tip" id="pc-licenses-tip">{t(`${ns}.fields.licensesTip`)}</p>
-              <input id="pc-licenses" type="number" name="floatingLicences" min="1" max="100000" step="1" inputmode="numeric" aria-describedby="pc-licenses-tip" data-pc-assumed="licences" />
-            </div>
-            <div class="pc-field">
               <label for="pc-cpus">{t(`${ns}.fields.cpus`)} <span class="pc-yours" data-pc-yours="cpus" hidden>{t(`${ns}.more.yours`)}</span></label>
-              <p class="pc-tip" id="pc-cpus-tip">{t(`${ns}.fields.cpusTip`)}</p>
               <input id="pc-cpus" type="number" name="largestMachineCpus" min="1" max="4096" step="1" inputmode="numeric" aria-describedby="pc-cpus-tip" data-pc-assumed="cpus" />
+              <p class="pc-tip" id="pc-cpus-tip">{t(`${ns}.fields.cpusTip`)}</p>
             </div>
           </div>
         </details>
@@ -323,18 +342,6 @@ const captchaKey = ciMode ? '' : siteKey;
             <p class="pc-price" data-pc-price></p>
           </div>
           <p class="pc-sub" data-pc-breakdown hidden></p>
-          <p class="pc-sub pc-saving" data-pc-saving hidden></p>
-          <fieldset class="pc-group pc-terms" data-pc-terms>
-            <legend class="pc-visually-hidden">{t(`${ns}.fields.term`)}</legend>
-            <div class="pc-segments">
-              {terms.map((term, i) => (
-                <label class="pc-segment">
-                  <input type="radio" name="term" value={term} checked={term === 'monthly'} form="pc-form" />
-                  <span>{t(`${ns}.terms.${term}`)} <span class="pc-save" data-pc-save={term} hidden></span></span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
 
           <div class="pc-block">
             <p class="pc-block-title">{t(`${ns}.result.includes`)}</p>
@@ -349,17 +356,17 @@ const captchaKey = ciMode ? '' : siteKey;
             <button type="button" class="pc-link-button" data-pc-edit aria-controls="pc-more">{t(`${ns}.result.edit`)}</button>
           </p>
           <p class="pc-startup" data-pc-startup hidden>
-            {t(`${ns}.eligibility.startup`)} <a href={startupPath}>{t(`${ns}.eligibility.apply`)}</a>
+            {t(`${ns}.eligibility.startup`)} <a href={startupApplyHref()}>{t(`${ns}.eligibility.apply`)}</a>
           </p>
 
           <div class="pc-cta">
             <button type="button" class="btn btn-primary" data-pc-cta-offer aria-expanded="false" aria-controls="pc-offer" hidden>
               <span data-pc-offer-label>{t(`${ns}.cta.offer`)}</span>
             </button>
-            <a class="btn btn-primary" href={ACCOUNT_PATH} data-pc-cta-account hidden>{t(`${ns}.cta.createAccount`)}</a>
+            <a class="btn btn-primary" href={ACCOUNT_PATH} data-pc-cta-account data-account-mode="signup" hidden>{t(`${ns}.cta.createAccount`)}</a>
             <a class="btn btn-primary" href={freeProfessionalApplyHref()} data-pc-cta-apply hidden>{t(`${ns}.cta.apply`)}</a>
             <a class="btn btn-primary" href={`/${lang}/install`} data-pc-cta-cli hidden>{t(`${ns}.cta.installCli`)}</a>
-            <a class="pc-secondary-link" href={ACCOUNT_PATH} data-pc-cta-direct hidden>{t(`${ns}.cta.buyDirect`)}</a>
+            <a class="pc-secondary-link" href={planUpgradeHref('professional', 1)} data-pc-cta-direct hidden>{t(`${ns}.cta.buyDirect`)}</a>
           </div>
           <p class="pc-error" data-pc-error role="alert" hidden></p>
 
@@ -391,24 +398,23 @@ const captchaKey = ciMode ? '' : siteKey;
         </div>
       </div>
     </div>
-
-    <!-- Phones: the plan and price stay in view while the questions scroll. -->
-    <div class="pc-bar" data-pc-bar aria-hidden="true" hidden>
-      <span class="pc-bar-text"><strong data-pc-bar-tier></strong> <span data-pc-bar-price></span></span>
-      <a href="#pc-result" class="pc-bar-link" tabindex="-1">{t(`${ns}.bar.details`)}</a>
-    </div>
   </div>
 </section>
 
 <script>
   import { createCalculatorEstimator } from './calculator-estimator';
   import { freeProfessionalApplyHref } from './free-professional-apply';
+  import { planUpgradeHref } from './plan-upgrade';
 
   type Dict = Record<string, string>;
   type Figures = { users: number; repositories: number; licences: number; cpus: number };
   interface Labels {
     bands: Record<string, Figures>;
     freeProFit: Figures & { sizeGb: number };
+    freeProUsers: { general: number; education: number };
+    monthlyCents: Record<string, number>;
+    math: string;
+    vatPlus: string;
     sizes: Record<string, number>;
     kindSizes: Record<string, number>;
     loading: string;
@@ -418,8 +424,6 @@ const captchaKey = ciMode ? '' : siteKey;
     perLicense: string;
     sizeUpTo: string;
     enterpriseLimits: Dict;
-    terms: Dict;
-    termSave: string;
     estimate: string;
     headlineFree: string;
     price: Dict;
@@ -442,10 +446,8 @@ const captchaKey = ciMode ? '' : siteKey;
       sizeBusiness: string;
       enterpriseMinimum: string;
       qualifySpecial: string;
-      qualifySolo: string;
       qualifyOrg: string;
-      freeProWouldNotFit: string;
-      needMoreSolo: string;
+      freeProMiss: Record<'users' | 'repositories' | 'licences' | 'cpus' | 'size', string>;
       needMoreOrg: string;
       needMoreSpecial: string;
       cond: Dict;
@@ -521,8 +523,8 @@ const captchaKey = ciMode ? '' : siteKey;
   ]);
   /** Figures behind "More details": a reason on one of these opens it on a paid result. */
   const DETAIL_DIMENSIONS = new Set(['users', 'repositories', 'machines', 'cpus']);
-  /** The bands that answer the revenue question (under 50 staff). */
-  const SMALL_ORG_BANDS = new Set(['micro', 'small']);
+  /** The bands that answer the revenue question (under 50 staff): a one-person business is a small company. */
+  const SMALL_ORG_BANDS = new Set(['solo', 'micro', 'small']);
   /** The plan one step up, for the "you'd need" line. */
   const NEXT_PLAN: Record<string, string> = {
     FREE: 'COMMUNITY',
@@ -531,11 +533,9 @@ const captchaKey = ciMode ? '' : siteKey;
     PROFESSIONAL: 'BUSINESS',
     BUSINESS: 'ENTERPRISE',
   };
-  /** The more-details inputs, by the figure they hold. */
-  const FIGURE_INPUTS: Record<keyof Figures, string> = {
-    users: 'users',
+  /** The more-details inputs, by the figure they hold; machines and users are Size it's sliders. */
+  const FIGURE_INPUTS: Partial<Record<keyof Figures, string>> = {
     repositories: 'repositories',
-    licences: 'floatingLicences',
     cpus: 'largestMachineCpus',
   };
   const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -555,8 +555,6 @@ const captchaKey = ciMode ? '' : siteKey;
     const revenueBox = $('[data-pc-revenue]');
     const priceEl = $('[data-pc-price]');
     const breakdownEl = $('[data-pc-breakdown]');
-    const savingEl = $('[data-pc-saving]');
-    const termsEl = $('[data-pc-terms]');
     const limitsEl = $('[data-pc-limits]');
     const whyBlock = $('[data-pc-why-block]');
     const whyEl = $('[data-pc-why]');
@@ -569,7 +567,7 @@ const captchaKey = ciMode ? '' : siteKey;
     const ctaAccount = $('[data-pc-cta-account]');
     const ctaApply = $<HTMLAnchorElement>('[data-pc-cta-apply]');
     const ctaCli = $('[data-pc-cta-cli]');
-    const ctaDirect = $('[data-pc-cta-direct]');
+    const ctaDirect = $<HTMLAnchorElement>('[data-pc-cta-direct]');
     const offer = $('[data-pc-offer]');
     const quoteForm = $<HTMLFormElement>('[data-pc-quote]');
     const recapEl = $('[data-pc-recap]');
@@ -580,9 +578,6 @@ const captchaKey = ciMode ? '' : siteKey;
     const statusEl = $('[data-pc-status]');
     const submit = $<HTMLButtonElement>('[data-pc-submit]');
     const done = $('[data-pc-done]');
-    const bar = $('[data-pc-bar]');
-    const barTier = $('[data-pc-bar-tier]');
-    const barPrice = $('[data-pc-bar-price]');
 
     const locale = lang === 'en' ? 'en-US' : lang;
     const money = new Intl.NumberFormat(locale, {
@@ -606,8 +601,9 @@ const captchaKey = ciMode ? '' : siteKey;
     let revenue: boolean | null = null;
     let specialUse: '' | 'education' | 'noncommercial' = '';
     const own: Partial<Figures> = {};
+    const inputKeys = Object.keys(FIGURE_INPUTS) as (keyof Figures)[];
     const input = (key: keyof Figures) =>
-      form.elements.namedItem(FIGURE_INPUTS[key]) as HTMLInputElement;
+      form.elements.namedItem(FIGURE_INPUTS[key] ?? '') as HTMLInputElement;
 
     function figures(): Figures {
       const band = labels.bands[radio('band')] ?? labels.bands.solo;
@@ -622,7 +618,7 @@ const captchaKey = ciMode ? '' : siteKey;
     /** Fill the more-details inputs with the band's figures, never over a figure the visitor gave. */
     function syncInputs(): void {
       const f = figures();
-      for (const key of Object.keys(FIGURE_INPUTS) as (keyof Figures)[]) {
+      for (const key of inputKeys) {
         if (own[key] === undefined) input(key).value = String(f[key]);
         root.querySelector<HTMLElement>(`[data-pc-yours="${key}"]`)!.hidden = own[key] === undefined;
       }
@@ -634,17 +630,20 @@ const captchaKey = ciMode ? '' : siteKey;
       return labels.sizes[size];
     }
 
+    /**
+     * Always a kind the account accepts. Personal or non-commercial use and education are eligible on their own; a
+     * one-person business, like any company under 50 staff, qualifies only with the revenue answer (unanswered, it is
+     * left out and the plan is priced at list until the visitor says yes).
+     */
     function eligibility(): Record<string, unknown> {
       const band = radio('band');
       if (specialUse) return { kind: specialUse };
-      if (band === 'solo') return { kind: 'individual' };
       if (SMALL_ORG_BANDS.has(band)) {
-        if (revenue === null) return { kind: 'unspecified' };
         return {
           kind: 'organization',
           government: false,
           staffUnder50: true,
-          revenuePlusFundingUnder500k: revenue,
+          ...(revenue === null ? {} : { revenuePlusFundingUnder500k: revenue }),
         };
       }
       return { kind: 'organization', staffUnder50: false };
@@ -659,24 +658,23 @@ const captchaKey = ciMode ? '' : siteKey;
         users: f.users,
         repositories: f.repositories,
         ...(gb ? { largestRepositoryGb: gb } : {}),
-        term: radio('term') || 'monthly',
+        // Sent at 0 (the server's default) so an account worker that still requires the field accepts the input.
+        setupsPerMonth: 0,
+        // One yearly estimate: its monthlyPerYearCents is twelve monthly payments, so both totals come from it.
+        term: 'y1',
         eligibility: eligibility(),
       };
     }
 
-    function amount(cents: number, billing: Price['billing']): string {
-      return fill(labels.price.amount, {
-        price: usd(cents),
-        unit: billing === 'monthly' ? labels.price.unitMonth : labels.price.unitYear,
-      });
-    }
-
-    /** The headline price, the per-license breakdown and the saving against monthly billing. */
+    /**
+     * The price line: a free plan's $0, the Enterprise list estimate, or both totals of a self-serve plan, the yearly
+     * first (no headline figure: the Size it block above shows the same totals), with the per-license breakdown.
+     */
     function renderPrice(resolution: Resolution): string {
       const { price } = resolution;
       const p = labels.price;
       breakdownEl.hidden = true;
-      savingEl.hidden = true;
+      priceEl.classList.toggle('pc-price-totals', price.state === 'list' || price.state === 'startup');
       if (price.state === 'free') {
         const zero = money.format(0);
         if (resolution.tier === 'FREE') return fill(p.freeLicense, { price: zero });
@@ -687,30 +685,34 @@ const captchaKey = ciMode ? '' : siteKey;
       }
       const licences = Math.max(1, resolution.floatingLicences);
       const perLicence = price.pricePerPeriodCents / licences;
-      breakdownEl.textContent =
-        price.billing === 'monthly'
-          ? fill(p.breakdownMonthly, { perLicense: usd(perLicence) })
-          : fill(p.breakdownAnnual, { perLicense: usd(perLicence), perMonth: usd(perLicence / 12) });
+      breakdownEl.textContent = fill(p.breakdownAnnual, {
+        perLicense: usd(perLicence),
+        perMonth: usd(perLicence / 12),
+      });
       breakdownEl.hidden = false;
-      if (price.billing === 'annual' && price.monthlyPerYearCents) {
-        const saved = price.monthlyPerYearCents - price.pricePerPeriodCents;
-        if (saved > 0) {
-          savingEl.textContent = fill(p.saving, { amount: usd(saved) });
-          savingEl.hidden = false;
-        }
-      } else if (price.billing === 'monthly') {
-        const pct = resolution.termSavingsPct?.y1 ?? 0;
-        if (pct > 0) {
-          savingEl.textContent = fill(p.savingHint, { pct: String(pct) });
-          savingEl.hidden = false;
-        }
-      }
-      if (price.state === 'custom' && price.billing === 'annual' && resolution.estimate) {
+      if (price.state === 'custom' && resolution.estimate) {
         return fill(p.enterprise, { price: money.format(resolution.estimate.recurringAnnual) });
       }
-      return amount(price.pricePerPeriodCents, price.billing);
+      // The price math, as Size it shows it: plan × licenses × price per license = the yearly total.
+      breakdownEl.textContent = fill(labels.math, {
+        licenses: licences === 1 ? labels.licenseOne : fill(labels.licenseMany, { n: count.format(licences) }),
+        price: usd(perLicence),
+        yearly: usd(price.pricePerPeriodCents),
+        vat: labels.vatPlus,
+      });
+      const perMonth = labels.monthlyCents[resolution.tier];
+      const monthlyYear =
+        price.monthlyPerYearCents ?? (perMonth ? perMonth * licences * 12 : price.pricePerPeriodCents);
+      return fill(p.totals, {
+        yearly: usd(price.pricePerPeriodCents),
+        monthly: usd(monthlyYear / 12),
+        saved: usd(Math.max(0, monthlyYear - price.pricePerPeriodCents)),
+      });
     }
 
+    /** Free Professional's users follow the answer: 10 for education and open source, 2 for everyone else. */
+    const freeProUsers = () =>
+      specialUse === 'education' ? labels.freeProUsers.education : labels.freeProUsers.general;
     const PER_LICENSE_TIERS = new Set(['PROFESSIONAL', 'BUSINESS']);
     function limitValue(resolution: Resolution, key: string): string {
       const value = resolution.limits[key];
@@ -726,6 +728,9 @@ const captchaKey = ciMode ? '' : siteKey;
           n: count.format(resolution.fairUse.newLicences),
           hours: count.format(resolution.fairUse.windowHours),
         });
+      }
+      if (key === 'maxUsers' && resolution.pricingBasis === 'free-eligible') {
+        return count.format(freeProUsers());
       }
       if (value === null || value === undefined) return labels.unlimited;
       // Paid Professional and Business scale repositories per license: name both numbers.
@@ -761,9 +766,7 @@ const captchaKey = ciMode ? '' : siteKey;
       const text: string[] = [];
       // The free route first.
       if (landed === 'PROFESSIONAL_FREE') {
-        text.push(
-          specialUse ? w.qualifySpecial : radio('band') === 'solo' ? w.qualifySolo : w.qualifyOrg
-        );
+        text.push(specialUse ? w.qualifySpecial : w.qualifyOrg);
       }
       // A small organization whose figures free Professional cannot hold is told so, not asked.
       if (
@@ -773,7 +776,7 @@ const captchaKey = ciMode ? '' : siteKey;
         resolution.price.state !== 'free' &&
         !fitsFreePro()
       ) {
-        text.push(w.freeProWouldNotFit);
+        text.push(freeProMissText());
       }
       // The cheaper plan: the closest tier whose limits pointed at the plan we landed on.
       // An organization is not served by the single-user free tiers, so they are not named to it.
@@ -794,7 +797,7 @@ const captchaKey = ciMode ? '' : siteKey;
         (r) => LIMIT_CODES.has(r.code) && nameKey(r.tier, r.pricingBasis) === 'PROFESSIONAL_FREE'
       );
       if (freeProMiss && resolution.price.state !== 'free') {
-        text.push(w.beyondFree);
+        text.push(freeProMissText() || w.beyondFree);
       } else if (closest) {
         text.push(
           fill(w.cheaper, {
@@ -817,22 +820,18 @@ const captchaKey = ciMode ? '' : siteKey;
       }
       // A visitor who qualifies but fits a smaller free plan hears that free Professional is there
       // too, in place of the headroom line (the smallest free plan comes first, resolver order).
-      const eligible =
-        specialUse ||
-        radio('band') === 'solo' ||
-        (SMALL_ORG_BANDS.has(radio('band')) && revenue === true);
+      const eligible = specialUse || (SMALL_ORG_BANDS.has(radio('band')) && revenue === true);
       const next = NEXT_PLAN[landed];
       if (eligible && (landed === 'FREE' || landed === 'COMMUNITY')) {
-        text.push(
-          specialUse ? w.needMoreSpecial : radio('band') === 'solo' ? w.needMoreSolo : w.needMoreOrg
-        );
+        text.push(specialUse ? w.needMoreSpecial : w.needMoreOrg);
       } else if (next) {
         const l = resolution.limits;
         const grow: string[] = [];
         if (landed !== 'PROFESSIONAL_FREE' && typeof l.maxRepositorySizeGb === 'number') {
           grow.push(clause(w.grow.size, l.maxRepositorySizeGb));
         }
-        if (typeof l.maxUsers === 'number') grow.push(clause(w.grow.users, l.maxUsers));
+        const users = resolution.pricingBasis === 'free-eligible' ? freeProUsers() : l.maxUsers;
+        if (typeof users === 'number') grow.push(clause(w.grow.users, users));
         if (grow.length < 2 && typeof l.maxRepositories === 'number') {
           grow.push(clause(w.grow.repositories, l.maxRepositories));
         }
@@ -848,15 +847,6 @@ const captchaKey = ciMode ? '' : siteKey;
         text,
         details: fromCheaper.some((r) => DETAIL_DIMENSIONS.has(r.dimension ?? '')),
       };
-    }
-
-    function renderTermSavings(resolution: Resolution): void {
-      root.querySelectorAll<HTMLElement>('[data-pc-save]').forEach((el) => {
-        const pct = resolution.termSavingsPct?.[el.dataset.pcSave ?? ''] ?? 0;
-        // A small "save N%" badge on each longer term; monthly, and a free result, carry none.
-        el.textContent = pct > 0 ? fill(labels.termSave, { pct: String(pct) }) : '';
-        el.hidden = pct <= 0;
-      });
     }
 
     function assumptionText(): string {
@@ -884,7 +874,6 @@ const captchaKey = ciMode ? '' : siteKey;
       return fill(labels.recap, {
         plan: planName(nameKey(resolution.tier, resolution.pricingBasis)),
         licenses: n === 1 ? labels.licenseOne : fill(labels.licenseMany, { n: count.format(n) }),
-        term: labels.terms[radio('term')] ?? '',
         price: priceEl.textContent ?? '',
       });
     }
@@ -894,6 +883,9 @@ const captchaKey = ciMode ? '' : siteKey;
       const free = resolution.price.state === 'free';
       offerButton.hidden = !paid;
       ctaDirect.hidden = resolution.price.state !== 'list';
+      // Buying directly opens the portal's upgrade with this plan and its licenses, yearly.
+      const tier = resolution.tier === 'BUSINESS' ? 'business' : 'professional';
+      ctaDirect.href = planUpgradeHref(tier, resolution.floatingLicences);
       ctaCli.hidden = !(free && resolution.tier === 'FREE');
       // Free Professional applies in the portal: the deep link carries the kind the answers name.
       const freePro = free && resolution.pricingBasis === 'free-eligible';
@@ -914,6 +906,27 @@ const captchaKey = ciMode ? '' : siteKey;
     }
 
     /** Whether the current figures fit free Professional (an unknown size constrains nothing). */
+    /**
+     * The first free Professional limit the figures pass, said simply ("Free Professional covers up to 2 users; you
+     * need 5."), or '' when they all fit. The users cap is the answer's (education and open source 10, else 2).
+     */
+    function freeProMissText(): string {
+      const f = figures();
+      const cap = labels.freeProFit;
+      const gb = sizeGb() ?? 0;
+      const checks: [keyof Labels['why']['freeProMiss'], number, number][] = [
+        ['users', f.users, freeProUsers()],
+        ['licences', f.licences, cap.licences],
+        ['repositories', f.repositories, cap.repositories],
+        ['cpus', f.cpus, cap.cpus],
+        ['size', gb, cap.sizeGb],
+      ];
+      const miss = checks.find(([, needed, limit]) => needed > limit);
+      if (!miss) return '';
+      const [dim, needed, limit] = miss;
+      return fill(labels.why.freeProMiss[dim], { limit: count.format(limit), n: count.format(needed) });
+    }
+
     function fitsFreePro(): boolean {
       const f = figures();
       const cap = labels.freeProFit;
@@ -969,7 +982,8 @@ const captchaKey = ciMode ? '' : siteKey;
         })
       );
       const reasons = why(resolution);
-      whyEl.textContent = reasons.text.join(' ');
+      // Short: the two most telling sentences (the free route or the limit that rules it out, then the headroom).
+      whyEl.textContent = reasons.text.filter(Boolean).slice(0, 2).join(' ');
       whyBlock.hidden = reasons.text.length === 0;
       // Open "More details" when one of its figures forces a paid plan; once per new cause.
       const forced = reasons.details && resolution.price.state !== 'free';
@@ -977,13 +991,7 @@ const captchaKey = ciMode ? '' : siteKey;
       if (signature && signature !== detailsSignature) more.open = true;
       detailsSignature = signature;
       assumesEl.textContent = assumptionText();
-      renderTermSavings(resolution);
-      // A free result has no term to choose.
-      termsEl.hidden = resolution.price.state === 'free';
       renderCta(resolution);
-      barTier.textContent = tierEl.textContent;
-      barPrice.textContent = priceEl.textContent;
-      bar.hidden = false;
     }
 
     let timer: number | undefined;
@@ -1003,16 +1011,53 @@ const captchaKey = ciMode ? '' : siteKey;
       emptyEl.hidden = answered;
       body.hidden = !answered;
       window.clearTimeout(timer);
-      if (!answered) return;
+      // Nothing is sent until the section is in view (a prefilled size alone is not a question asked).
+      if (!answered || !inView) return;
       timer = window.setTimeout(() => void estimate(), 300);
     }
 
-    // Any answer, figure or term (the term buttons sit in the result card, tied to the form).
+    // Any answer or figure.
+    let bandChosen = false;
     root.addEventListener('change', (event) => {
       if (quoteForm.contains(event.target as Node)) return;
-      if ((event.target as HTMLInputElement).name === 'band') revenue = null;
+      if ((event.target as HTMLInputElement).name === 'band') {
+        revenue = null;
+        bandChosen = true;
+      }
       schedule();
     });
+
+    // Size it's machines and people are the visitor's figures here; an organization size the visitor has not picked
+    // follows the people (one person is "just me").
+    let inView = !('IntersectionObserver' in window);
+    const bandFor = (people: number) =>
+      people <= 1 ? 'solo' : people <= 10 ? 'micro' : people <= 49 ? 'small' : people <= 250 ? 'medium' : 'large';
+    const prefill = (size: { machines: number; people: number }) => {
+      own.licences = size.machines;
+      own.users = size.people;
+      if (!bandChosen) {
+        const band = form.querySelector<HTMLInputElement>(`input[name="band"][value="${bandFor(size.people)}"]`);
+        if (band) band.checked = true;
+      }
+      schedule();
+    };
+    document.addEventListener('size-it:match', (event) =>
+      prefill((event as CustomEvent<{ machines: number; people: number }>).detail)
+    );
+    const sized = document.querySelector<HTMLElement>('[data-size-it]')?.dataset.matchDetail;
+    if (sized) prefill(JSON.parse(sized) as { machines: number; people: number });
+    if (!inView) {
+      const seen = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          inView = true;
+          seen.disconnect();
+          schedule();
+        },
+        { rootMargin: '200px 0px' }
+      );
+      seen.observe(root);
+    }
     form.addEventListener('submit', (event) => event.preventDefault());
 
     // A figure the visitor types is theirs: marked, and never overwritten by a band change.
@@ -1137,8 +1182,9 @@ const captchaKey = ciMode ? '' : siteKey;
           partner?: { name: string } | null;
           error?: string;
         } | null;
+        // The translated message only: the server's own error text never reaches the page.
         if (!res.ok || !reply?.pdfUrl || !reply.quoteNumber) {
-          statusEl.textContent = reply?.error ?? labels.quoteError;
+          statusEl.textContent = labels.quoteError;
           return;
         }
         const validUntil = new Date(reply.validUntil ?? Date.now()).toLocaleDateString(lang);
@@ -1210,14 +1256,6 @@ const captchaKey = ciMode ? '' : siteKey;
     font-weight: 600;
     margin-bottom: 0.25rem;
   }
-  .pc-visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
   .pc-segments {
     display: flex;
     flex-wrap: wrap;
@@ -1256,18 +1294,6 @@ const captchaKey = ciMode ? '' : siteKey;
     outline: 2px solid var(--color-brand-primary);
     outline-offset: 2px;
   }
-  .pc-save {
-    display: inline-block;
-    margin-inline-start: 0.25rem;
-    padding: 0 0.375rem;
-    border-radius: 999px;
-    background: var(--color-success);
-    color: var(--color-on-brand);
-    font-size: 0.75em;
-    font-weight: 600;
-    line-height: 1.6;
-    vertical-align: middle;
-  }
   .pc-tip {
     margin: 0;
     color: var(--color-text-secondary);
@@ -1275,9 +1301,6 @@ const captchaKey = ciMode ? '' : siteKey;
   }
   .pc-kind {
     margin-top: 0.5rem;
-  }
-  .pc-terms {
-    margin-top: 0.25rem;
   }
   .pc-field {
     display: grid;
@@ -1312,8 +1335,20 @@ const captchaKey = ciMode ? '' : siteKey;
   }
   .pc-more-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-    align-items: start;
+    grid-template-rows: auto auto auto;
+    column-gap: 1rem;
+    row-gap: 0.25rem;
+  }
+  /* Each field spans the grid's three rows (label, input, help), so the inputs share one row. */
+  .pc-more-grid > .pc-field {
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    gap: 0.25rem;
+    align-items: end;
+  }
+  .pc-more-grid .pc-tip {
+    align-self: start;
+    font-size: 0.875rem;
   }
   .pc-check {
     display: flex;
@@ -1388,6 +1423,11 @@ const captchaKey = ciMode ? '' : siteKey;
     margin: 0;
     border-radius: 0.25rem;
   }
+  /* A self-serve plan's two totals: a line, not a headline (the Size it block shows the headline). */
+  .pc-price.pc-price-totals {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
   .pc-sub,
   .pc-why,
   .pc-assumes,
@@ -1397,14 +1437,20 @@ const captchaKey = ciMode ? '' : siteKey;
   .pc-recap {
     margin: 0;
   }
+  /* One scale in the estimate card: the title, the price line, body text at 0.9375rem, and every muted line (the
+     maths, the assumptions, the Startup line, notes) at 0.875rem in the secondary grey. */
   .pc-sub,
   .pc-assumes,
+  .pc-startup,
   .pc-note {
     color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.5;
   }
-  .pc-saving {
-    color: var(--color-success);
-    font-weight: 600;
+  .pc-why,
+  .pc-limits {
+    font-size: 0.9375rem;
+    line-height: 1.5;
   }
   .pc-block {
     display: grid;
@@ -1427,7 +1473,16 @@ const captchaKey = ciMode ? '' : siteKey;
   .pc-specials {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1rem;
+    align-items: baseline;
+    gap: 0.25rem 0.375rem;
+    margin: 0;
+    font-size: 0.875rem;
+  }
+  .pc-specials-lead {
+    color: var(--color-text-secondary);
+  }
+  .pc-specials-sep {
+    color: var(--color-text-tertiary);
   }
   .pc-special[aria-pressed='true'] {
     font-weight: 600;
@@ -1460,9 +1515,6 @@ const captchaKey = ciMode ? '' : siteKey;
   .pc-recap {
     font-weight: 600;
   }
-  .pc-bar {
-    display: none;
-  }
   @media (prefers-reduced-motion: no-preference) {
     .pc-flash {
       animation: pc-flash 0.8s ease-out;
@@ -1485,26 +1537,6 @@ const captchaKey = ciMode ? '' : siteKey;
     }
     .pc-more-grid {
       grid-template-columns: minmax(0, 1fr);
-    }
-    .pc-bar:not([hidden]) {
-      position: sticky;
-      bottom: 0;
-      margin-top: 1rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
-      padding: 0.75rem 1rem;
-      background: var(--color-bg);
-      border: 1px solid var(--color-border);
-      border-radius: 0.5rem;
-      box-shadow: 0 -4px 12px rgb(0 0 0 / 8%);
-    }
-    .pc-bar-text {
-      min-width: 0;
-    }
-    .pc-bar-link {
-      color: var(--color-brand-primary);
     }
   }
 </style>

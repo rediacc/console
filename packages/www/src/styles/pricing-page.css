@@ -91,6 +91,17 @@
   margin: 0;
 }
 
+.pricing-intro p + p {
+  margin-top: var(--space-2);
+}
+
+/* The three words the page uses (machine, repository, server), defined once under the intro. */
+.pricing-intro .pricing-glossary {
+  margin-top: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-tertiary);
+}
+
 /* Pricing Overview */
 .pricing-overview {
   display: grid;
@@ -818,6 +829,15 @@
   transform: none;
 }
 
+/* In the table's rows a hint opens downward: opened upward, the first rows' hints ran under the sticky plan header
+   and were cut off at its edge. */
+.pt tbody .cf-feature-info::after,
+.pt-fold-notes .cf-feature-info::after {
+  top: calc(100% + 8px);
+  bottom: auto;
+  z-index: calc(var(--z-sticky) + 1);
+}
+
 /* The small grey example under a row label, visible without hovering. */
 .pt-row-example {
   display: block;
@@ -890,34 +910,6 @@
 
 /* Cells: marks and words. The check is the success role, the dash the muted-text role; both
    paint with currentColor, so forced colors repaint them as text. */
-/* Both pricing toggles on one row, with no reserved space under them. */
-.pricing-toggles {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: var(--space-2) var(--space-6);
-  margin-bottom: var(--space-6);
-}
-
-.pricing-toggles .billing-toggle-wrapper {
-  flex-direction: row;
-  margin: 0;
-}
-
-.pricing-toggles .billing-toggle {
-  margin: 0;
-}
-
-/* The savings note shows only while annual is chosen, so the row stays centred. */
-.pricing-toggles .billing-toggle-savings:not(.visible) {
-  display: none;
-}
-
-.pricing-toggles .pricing-vat-toggle {
-  margin: 0;
-}
-
 /* Ways to pay less: three equal cards (free Professional, startups, pay yearly). From 900px up
    the cards share their rows through a subgrid, so the headings, the points and the actions line
    up across the three; below 900px they stack in the same order. */
@@ -933,7 +925,9 @@
 
 .pay-less-cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 56rem;
+  margin-inline: auto;
   grid-template-rows: repeat(5, auto);
   column-gap: var(--space-4);
   row-gap: 0;
@@ -1074,8 +1068,8 @@
     font-size: var(--font-size-sm);
   }
 
-  .pricing-toggles {
-    margin-bottom: var(--space-4);
+  .pricing-plans-section .pricing-intro .pricing-glossary {
+    font-size: var(--font-size-xs);
   }
 }
 
@@ -1121,49 +1115,30 @@
   display: inline-block;
 }
 
-.pt-sep {
-  padding-inline: var(--space-1);
-  color: var(--color-text-tertiary);
-}
-
 /* Free Professional is a column of the fold and of the phone picker, never of the wide table. */
 .pt-table .pt-picker-only {
   display: none;
 }
 
+/* One short line under the table, on the plan columns: what a license adds, and what Rediacc-hosted means. */
 .pt-notes {
-  display: grid;
-  grid-template-columns: 20% 32% 48%;
+  margin: calc(-1 * var(--space-3)) 0 0;
+  padding-inline: calc(20% + var(--space-4)) var(--space-4);
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
-  margin-top: calc(-1 * var(--space-3));
 }
 
-.pt-notes p {
+/* Under the full comparison: the free plans' fair use and the free organization rule. */
+.pt-fold-notes {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-6) 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.pt-fold-notes p {
   margin: 0;
-  padding: 0 var(--space-4);
-}
-
-.pt-note-fair {
-  grid-column: 2;
-}
-
-.pt-note-license {
-  grid-column: 3;
-}
-
-/* The footnotes that define "Rediacc-hosted" and the free account rule, full width under the two notes. */
-.pt-notes .pt-note-hosted,
-.pt-notes .pt-note-free-accounts {
-  grid-column: 2 / -1;
-  margin-top: var(--space-2);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
-}
-
-.pt-note-license strong {
-  color: var(--color-text);
-  font-weight: var(--font-weight-semibold);
 }
 
 .pt-picker {
@@ -1223,13 +1198,12 @@
 }
 
 .pt-fold-body {
-  padding: 0 var(--space-4) var(--space-4);
+  padding: 0 0 var(--space-4);
 }
 
 .pt-fold-names th {
   font-weight: var(--font-weight-semibold);
   color: var(--color-text);
-  width: 13.33%;
 }
 
 /* Section headers: full-width tinted bands. */
@@ -1253,7 +1227,9 @@
   background: color-mix(in srgb, var(--color-text) 4%, transparent);
 }
 
-/* Equal plan columns, so a band drawn across a run covers whole columns. */
+/* Equal plan columns, so a band drawn across a run covers whole columns. The fold spans the table's width and its
+   label column is the table's (20%); the shown plans share the rest equally, so no hidden audience column leaves an
+   empty strip on the right. */
 .pt-fold-table {
   table-layout: fixed;
 }
@@ -1269,92 +1245,6 @@
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-normal);
   color: var(--color-text-secondary);
-}
-
-/* Merged runs (plan-table.ts mergeRun): every plan keeps its real cell and words; on wide
-   screens the cells' values are hidden visually (not from screen readers) and the run's first
-   cell draws one aria-hidden band across the run. Phones keep the two picked cells. */
-.pt-band {
-  display: none;
-}
-
-@media (min-width: 48.0625rem) {
-  .pt-fold-table td[data-merge] {
-    position: relative;
-  }
-
-  /* Tall enough for the band's one line, which is absolutely placed and adds no height. */
-  .pt-fold-table tr[data-merge] > * {
-    height: 2.75rem;
-  }
-
-  .pt-fold-table td[data-merge] > .pt-cell-value {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border-width: 0;
-  }
-
-  /* No group seam inside a run: no line crosses the band's words. */
-  .pt-fold-table td[data-merge='part'] {
-    border-inline-start: 0;
-  }
-
-  /* The band is one outlined cell exactly as wide as the run's columns (equal fixed columns,
-     no borders inside the run), so the outline shows which plans share the value. */
-  .pt-band {
-    position: absolute;
-    inset-block: var(--space-1);
-    inset-inline-start: 0;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
-    box-sizing: border-box;
-    inline-size: calc(100% * var(--span));
-    padding-inline: var(--space-4);
-    text-align: center;
-    pointer-events: none;
-    /* Side lines only (operator): they mark where the shared value starts and ends. */
-    border-inline: 1px solid var(--color-border);
-  }
-
-  .pt-band .pt-mark {
-    flex: none;
-  }
-}
-
-@media (min-width: 48.0625rem) and (forced-colors: active) {
-  .pt-band {
-    border-inline-color: CanvasText;
-  }
-}
-
-/* Print draws the plain per-column cells: no band to misalign across a page break. */
-@media print {
-  .pt-band {
-    display: none;
-  }
-
-  .pt-fold-table td[data-merge] > .pt-cell-value {
-    position: static;
-    width: auto;
-    height: auto;
-    margin: 0;
-    overflow: visible;
-    clip-path: none;
-    white-space: normal;
-  }
-
-  .pt-fold-table tr[data-merge] > * {
-    height: auto;
-  }
 }
 
 @media (max-width: 64rem) {
@@ -1377,13 +1267,27 @@
     display: block;
   }
 
-  /* While the fold is open the picker stays in view, so its two names head the fold's columns. */
+  /* While the fold is open the picker stays in view, so its two names head the fold's columns. Compact: the two
+     selects only (the title stays for screen readers, the differences box scrolls away), about 60 px of the screen. */
   .pt:has(.pt-fold[open]) .pt-picker {
     position: sticky;
     top: var(--nav-top-offset);
     z-index: var(--z-sticky);
     padding-block: var(--space-2);
     background: var(--color-bg);
+  }
+
+  .pt:has(.pt-fold[open]) .pt-picker-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .pt:has(.pt-fold[open]) .pt-diff {
+    display: none;
   }
 
   .pt-picker-title {
@@ -1531,14 +1435,12 @@
   }
 
   .pt-notes {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
     margin-top: 0;
+    padding-inline: 0;
   }
 
-  .pt-notes p {
-    padding: 0;
+  .pt-fold-notes {
+    padding-inline: var(--space-4);
   }
 
   .pt-fold summary {
@@ -1547,6 +1449,629 @@
 
   .pt-fold-body {
     padding: 0 0 var(--space-2);
+  }
+}
+
+/* ===== "Size it" and the audience switch (components/pricing/PricingSizeIt.astro) =====
+   A block as wide as the plan table. From 75rem it sits on the table's columns: the result over the row labels (no
+   box), and over the plan columns the panel with the two sliders side by side and, under it on its start edge, the
+   switch (a segmented control); 20 px below, the table. The first column is the table's label column: 20% of the
+   table's inner width plus its 1 px border. Narrower it stacks: the result (on one row from 48rem), the panel, the
+   switch. Hidden without script (the `hidden` attribute), where the table below shows all five plans. On phones the
+   result is also a bar pinned to the bottom of the viewport while the table is in view. */
+.si-anchor {
+  scroll-margin-top: calc(var(--nav-top-offset) + var(--space-4));
+}
+
+.si {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin: 0 0 var(--space-5);
+}
+
+.si[hidden] {
+  display: none;
+}
+
+/* The result: plain text on the page. */
+.si-result {
+  display: flex;
+  flex-direction: column;
+  justify-content: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.si-result-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.si-result p {
+  margin: 0;
+}
+
+.si-plan {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.si-plan strong {
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+}
+
+.si-price {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-tight);
+  color: var(--color-text);
+}
+
+.si-sub,
+.si-points {
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-normal);
+  color: var(--color-text-secondary);
+}
+
+.si-points {
+  margin-top: var(--space-1);
+}
+
+/* The price math's tip beside the price: hidden on a free or quoted plan (the line keeps its height). */
+.si-math-tip {
+  vertical-align: middle;
+  margin-inline-start: var(--space-1);
+  font-weight: var(--font-weight-normal);
+}
+
+.si-math-tip[hidden] {
+  display: none;
+}
+
+/* "May be free" keeps its place when it does not apply; the result's reserved height (the script) does the rest. */
+.si-off {
+  visibility: hidden;
+}
+
+.si-sub[hidden] {
+  display: none;
+}
+
+.si-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.si-actions .btn {
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-sm);
+  white-space: normal;
+  text-align: center;
+}
+
+.si-free {
+  font-size: var(--font-size-sm);
+  color: var(--color-brand-primary);
+}
+
+/* Over the plan columns: the panel, then the switch. Its width decides the panel's columns (the container). */
+.si-right {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-self: start;
+  min-width: 0;
+}
+
+/* The sliders side by side: the labels, the tracks, then the machines helper and the VAT toggle. */
+.si-panel {
+  /* The track past the thumb. Light: the border grey. Dark: 3.43:1 on the panel (#1a1a1b), WCAG 1.4.11. */
+  --si-rest: var(--color-border);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    'mh ph'
+    'mt pt'
+    'help vat';
+  column-gap: var(--space-10);
+  row-gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+:root[data-theme='dark'] .si-panel {
+  --si-rest: #6e6e73;
+}
+
+.si-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.si-head-machines {
+  grid-area: mh;
+}
+
+.si-head-people {
+  grid-area: ph;
+}
+
+.si-track-machines {
+  grid-area: mt;
+}
+
+.si-track-people {
+  grid-area: pt;
+}
+
+.si-label {
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-tight);
+  color: var(--color-text);
+}
+
+.si-value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A track under the slider's own box: the tick marks sit under the thumb, which paints above them. */
+.si-track {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  --si-thumb: 1rem;
+}
+
+.si-range {
+  --p: calc(var(--si-fill, 0) * 100%);
+  --si-to: right;
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 1.5rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+
+/* Right to left the track fills from the right, as the thumb moves. */
+.si-range:dir(rtl) {
+  --si-to: left;
+}
+
+.si-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to var(--si-to),
+    var(--color-brand-primary) var(--p),
+    var(--si-rest) var(--p)
+  );
+}
+
+.si-range::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to var(--si-to),
+    var(--color-brand-primary) var(--p),
+    var(--si-rest) var(--p)
+  );
+}
+
+.si-range::-webkit-slider-thumb {
+  width: var(--si-thumb);
+  height: var(--si-thumb);
+  margin-top: calc((4px - var(--si-thumb)) / 2);
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-brand-fill);
+  box-shadow:
+    0 0 0 2px var(--color-bg-alt),
+    0 0 0 3px var(--color-brand-primary);
+  appearance: none;
+}
+
+.si-range::-moz-range-thumb {
+  width: var(--si-thumb);
+  height: var(--si-thumb);
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-brand-fill);
+  box-shadow:
+    0 0 0 2px var(--color-bg-alt),
+    0 0 0 3px var(--color-brand-primary);
+}
+
+/* Focus: a thicker ring on the thumb instead of an outline round the whole track. */
+.si-range:focus-visible {
+  outline: none;
+}
+
+.si-range:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 2px var(--color-bg-alt),
+    0 0 0 5px var(--color-brand-primary);
+}
+
+.si-range:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 2px var(--color-bg-alt),
+    0 0 0 5px var(--color-brand-primary);
+}
+
+/* The plan boundaries: a 1 x 6 px tick under the track where the thumb rests on that stop (mirrored right to left). */
+.si-tick {
+  position: absolute;
+  top: calc(50% + 4px);
+  inset-inline-start: calc(var(--si-thumb) / 2 + var(--si-at) * (100% - var(--si-thumb)));
+  width: 1px;
+  height: 6px;
+  background: var(--color-text-secondary);
+  pointer-events: none;
+}
+
+.si-helper {
+  grid-area: help;
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-normal);
+  color: var(--color-text-secondary);
+}
+
+.si-helper a {
+  color: var(--color-brand-primary);
+}
+
+.si-vat {
+  grid-area: vat;
+  font-size: var(--font-size-sm);
+}
+
+.si-vat .pricing-vat-toggle {
+  margin: 0;
+}
+
+/* A touch screen: a 44 px hit area round the 4 px track, pulled up under its label, and a larger thumb. */
+@media (pointer: coarse) {
+  .si-track {
+    --si-thumb: 1.375rem;
+  }
+
+  .si-range {
+    height: 2.75rem;
+    margin-top: -0.375rem;
+  }
+}
+
+/* A narrow panel: the sliders stacked, each with its helper or toggle under it. */
+@container (width < 40rem) {
+  .si-panel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'mh'
+      'mt'
+      'help'
+      'ph'
+      'pt'
+      'vat';
+    padding: var(--space-3);
+  }
+
+  .si-head-people {
+    margin-top: var(--space-3);
+  }
+
+  .si-range {
+    height: 2.75rem;
+    margin-top: -0.375rem;
+  }
+}
+
+/* The switch: a segmented control centred under the block, right above the table. */
+.si-tabs {
+  grid-column: 1 / -1;
+  justify-self: center;
+  display: inline-flex;
+  gap: 2px;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-bg);
+}
+
+/* One line each from 48rem, where the three names fit beside each other in every locale (measured: 428 px in
+   German, inside a 729 px panel at 768); a tab never grows past the row. Phones let the names wrap (below). */
+.si-tab {
+  max-width: 100%;
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.si-tab:hover {
+  color: var(--color-text);
+}
+
+.si-tab[aria-selected='true'] {
+  background: var(--color-brand-fill);
+  color: var(--color-on-brand);
+}
+
+.si-tab:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+.si-cta,
+.si-dock-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.si-cta[hidden],
+.si-dock[hidden],
+.pt-badge[hidden] {
+  display: none;
+}
+
+/* The dock exists for phones only. */
+.si-dock {
+  display: none;
+}
+
+/* Between a phone and the table's two columns: one column, the result on one row (its words, then its action). */
+@media (min-width: 48.0625rem) and (max-width: 74.9375rem) {
+  .si-result {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-inline: calc(1px + var(--space-5));
+  }
+
+  .si-actions {
+    flex-shrink: 0;
+    align-items: flex-end;
+  }
+}
+
+/* The table's columns: the result over the row labels, in line with them; the panel and the switch over the plans. */
+@media (min-width: 75rem) {
+  .si {
+    --si-label-col: calc((100% - 2px) * 0.2 + 1px);
+    grid-template-columns: var(--si-label-col) minmax(0, 1fr);
+    gap: var(--space-4) 0;
+  }
+
+  .si-result {
+    padding: var(--space-2) var(--space-4) 0 calc(1px + var(--space-4));
+    gap: var(--space-2);
+  }
+
+  /* Compact: the action and "May be free" share one row. */
+  .si-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-3);
+  }
+
+  .si-actions .btn {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .si-free {
+    flex: 1 1 4rem;
+    min-width: 0;
+    font-size: var(--font-size-xs);
+    line-height: var(--leading-tight);
+  }
+
+  /* Enterprise's partner button and its quote link share the row too. */
+  .si-actions .si-cta {
+    align-items: center;
+    column-gap: var(--space-3);
+  }
+
+  /* The panel takes the row's full height (the result's reserved one), its sliders centred: no empty strip. */
+  .si-right {
+    align-self: stretch;
+  }
+
+  .si-panel {
+    flex: 1;
+    align-content: center;
+  }
+}
+
+@media (forced-colors: active) {
+  .si-tab[aria-selected='true'] {
+    border: 2px solid Highlight;
+  }
+
+  .si-range:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+/* The audience filter (PricingPlanTable.astro): the shown audience's columns only. */
+.pt[data-audience='you']
+  :is(
+    [data-col='business'],
+    [data-col='enterprise'],
+    [data-col-def='business'],
+    [data-col-def='enterprise']
+  ),
+.pt[data-audience='teams']
+  :is(
+    [data-col='free'],
+    [data-col='community'],
+    [data-col='professionalFree'],
+    [data-col-def='free'],
+    [data-col-def='community'],
+    [data-col-def='professionalFree']
+  ) {
+  display: none;
+}
+
+/* Three plans share the width the five had, beside the same 20% label column as the fold below. Phones keep their
+   two picked columns at half the row each. */
+@media (min-width: 48.0625rem) {
+  .pt[data-audience] .pt-plan {
+    width: 26.667%;
+  }
+}
+
+/* Teams starts on Professional: no group seam before the first plan. */
+.pt[data-audience='teams'] .pt-paid-start {
+  border-inline-start: 0;
+}
+
+.pt-groups th[hidden] {
+  display: none;
+}
+
+/* The lit column of the plan table: Business by default ("Best for growing teams"), or the plan the bar names
+   ("Your size"). A tint across the column and an accent line over its header. */
+.pt-table .pt-lit {
+  background: var(--color-brand-tint);
+}
+
+.pt-table th.pt-lit {
+  box-shadow: inset 0 3px 0 var(--color-brand-primary);
+}
+
+/* The label sits on the column's top edge, so it moves no header line and the prices stay aligned. */
+.pt-plan {
+  position: relative;
+}
+
+.pt-badge {
+  position: absolute;
+  top: calc(-1 * var(--space-3));
+  inset-inline-start: var(--space-4);
+  max-width: calc(100% - var(--space-8));
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-brand-primary);
+  color: var(--color-bg);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.6;
+}
+
+@media (forced-colors: active) {
+  .pt-table th.pt-lit {
+    border-top: 3px solid Highlight;
+  }
+
+  .pt-badge {
+    border: 1px solid CanvasText;
+  }
+}
+
+@media (max-width: 48rem) {
+  /* Stacked: the result, the sliders, then the switch, which spans the row. */
+  .si {
+    margin-inline: var(--space-3);
+  }
+
+  .si-tabs {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    justify-self: stretch;
+    width: 100%;
+  }
+
+  /* A long middle name ("Teams und Unternehmen") takes two lines rather than leave its button. */
+  .si-tab {
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    font-size: 0.8125rem;
+    white-space: normal;
+    text-wrap: balance;
+  }
+
+  /* The pinned bar carries the plan's action and the table its differentiators on a phone; the block keeps the
+     plan, the totals and "May be free". */
+  .si-points,
+  .si-actions .si-cta {
+    display: none;
+  }
+
+  /* Phones drop the sticky header; the label still needs its column as the positioned box. */
+  .pt-table .pt-plan {
+    position: relative;
+    /* Not above the picker, which stays pinned while the fold is open. */
+    z-index: auto;
+  }
+
+  .si-dock:not([hidden]) {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: var(--z-sticky);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+    background: var(--color-bg);
+    border-top: 1px solid var(--color-border);
+    box-shadow: 0 -4px 12px rgb(0 0 0 / 8%);
+  }
+
+  .si-dock-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin: 0;
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-normal);
+    color: var(--color-text);
+  }
+
+  .si-dock-actions {
+    flex-shrink: 0;
+    max-width: 55%;
+  }
+
+  .si-dock-actions .btn {
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--font-size-sm);
+    white-space: normal;
+    text-align: center;
   }
 }
 
@@ -1731,6 +2256,19 @@
   z-index: 10;
 }
 
+/* A 24 px hit area round the 16 px icon everywhere, 44 px on a touch screen (WCAG 2.5.8; the icon stays small). */
+.cf-feature-info::before {
+  content: '';
+  position: absolute;
+  inset: -0.25rem;
+}
+
+@media (pointer: coarse) {
+  .cf-feature-info::before {
+    inset: -0.875rem;
+  }
+}
+
 .cf-feature-info:hover::after,
 .cf-feature-info:focus-visible::after {
   content: attr(data-tooltip);
@@ -1782,56 +2320,6 @@
   }
 }
 
-/* Billing period toggle (homepage pricing) */
-.billing-toggle {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-1);
-  margin-bottom: var(--space-8);
-  padding: var(--space-1);
-  background: var(--color-bg-alt);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  width: fit-content;
-  margin-inline: auto;
-}
-
-.billing-toggle-btn {
-  padding: var(--space-2) var(--space-5);
-  border: 1px solid transparent;
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-  transition:
-    background var(--transition-duration-base) var(--ease-standard),
-    color var(--transition-duration-base) var(--ease-standard),
-    border-color var(--transition-duration-base) var(--ease-standard);
-}
-
-.billing-toggle-btn:hover {
-  color: var(--color-text);
-  background: var(--color-bg);
-}
-
-.billing-toggle-btn.active {
-  background: var(--color-bg);
-  color: var(--color-brand-primary);
-  border-color: var(--color-brand-primary);
-  box-shadow: var(--shadow);
-}
-
-.billing-toggle-btn:focus-visible {
-  outline: 2px solid var(--color-brand-primary);
-  outline-offset: 2px;
-}
-
-.cf-savings-badge.visible {
-  visibility: visible;
-}
-
 .cf-price-subtitle {
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
@@ -1879,30 +2367,6 @@
   text-align: center;
 }
 
-/* Restored. A previous edit removed these two rules and left only the
-   `.visible` modifier, so the label had no layout and no hidden state: "Save
-   15%" rendered permanently, unstyled, against the left edge of every page
-   carrying a billing toggle (pricing, homepage preview, disaster recovery). */
-.billing-toggle-wrapper {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-8);
-}
-
-.billing-toggle-savings {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-success);
-  opacity: 0;
-  transition: opacity var(--transition-duration-base);
-}
-
-.billing-toggle-savings.visible {
-  opacity: 1;
-}
-
 /* Reduced motion is handled once, in public/styles/main.css. A local copy of
    that block only ever covers the selectors that existed the day it was written. */
 
@@ -1941,7 +2405,7 @@
 /* Four compact points: an icon chip beside a title and one sentence, four across on desktop, two on tablets, one on phones. */
 .pricing-trust-points {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--space-4);
   margin: 0;
   padding: 0;
@@ -2011,6 +2475,11 @@
 @media (max-width: 64rem) {
   .pricing-trust-points {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Five points in two columns: the last spans the row rather than sit alone. */
+  .pricing-trust-point:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
 
@@ -2135,4 +2604,24 @@
   display: block;
   margin-top: var(--space-2);
   font-weight: var(--font-weight-semibold);
+}
+
+/* Phones: every link and text button that stands on its own line is a 44 px tap target (WCAG 2.5.5); the words keep
+   their size. */
+@media (max-width: 48rem) {
+  .pt-trust a,
+  .pt-qualify-link,
+  .si-helper a,
+  .si-free,
+  .pay-less-rules a,
+  .machines-band-link,
+  .pricing-trust-footer a,
+  .pricing-cta-links a,
+  .pc-link-button,
+  .pc-secondary-link,
+  .faq-item-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
 }

@@ -23,7 +23,8 @@ interface Props {
 /*
  * The disaster-recovery engagement card. The pricing page used to render its plan grid
  * through here as well; it now has one plan table (pricing/PricingPlanTable.astro), so every
- * key below is the disaster-recovery catalog's, spelled out for check-dead-translation-keys.
+ * key below is the disaster-recovery catalog's, spelled out for check-dead-translation-keys, except the two
+ * shared price keys (pages.pricing.ui.price.*).
  */
 const { plan, metrics, lang } = Astro.props;
 const { t } = createTranslator(lang);
@@ -38,6 +39,9 @@ const priceFormatter = new Intl.NumberFormat(lang === 'en' ? 'en-US' : lang, {
   maximumFractionDigits: 0,
 });
 const formatPrice = (amount: number) => priceFormatter.format(amount);
+// Both prices on the card: the monthly one, then "or $X/yr" (the pricing page's shared price keys).
+const perMonth = t('pages.pricing.ui.price.perMonth');
+const orYearly = t('pages.pricing.ui.price.orYearly', { price: formatPrice(plan.annual) });
 ---
 
 <!-- A contact-only card carries no price attribute: the attribute is what scrapers and the structured data read, and a placeholder number is never a published price. -->
@@ -56,12 +60,10 @@ const formatPrice = (amount: number) => priceFormatter.format(amount);
     ) : (
       <>
         <div class="cf-price-line">
-          <span class="cf-price" data-monthly={formatPrice(plan.monthly)} data-annual={formatPrice(plan.annual)} data-base-monthly={plan.monthly} data-base-annual={plan.annual}>{formatPrice(plan.monthly)}</span>
-          <span class="cf-price-period" data-monthly="/mo" data-annual="/yr">/mo</span>
+          <span class="cf-price">{formatPrice(plan.monthly)}</span>
+          <span class="cf-price-period">{perMonth}</span>
         </div>
-        <div class="cf-price-subtitle cf-annual-note" data-monthly={`or ${formatPrice(plan.annual)}/yr`} data-annual={`or ${formatPrice(plan.monthly)}/mo`}>
-          or {formatPrice(plan.annual)}/yr
-        </div>
+        <div class="cf-price-subtitle cf-annual-note">{orYearly}</div>
       </>
     )}
   </div>

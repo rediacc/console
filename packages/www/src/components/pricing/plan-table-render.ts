@@ -2,19 +2,18 @@
  * The plan table's words and marks: turns the language-free facts of plan-table.ts into what the
  * pricing page draws (a mark, or translated words).
  */
-import {
-  LARGE_MACHINE_PASS,
-  MACHINE_AUTO_RELEASE_HOURS,
-} from '@rediacc/shared/subscription/constants';
+import { LARGE_MACHINE_PASS } from '@rediacc/shared/subscription/constants';
 import {
   type ColumnId,
   creditsPerUsd,
   type Fact,
+  MONTHLY_RULE,
+  monthlyRuleStart,
   type RetentionPart,
   type RowId,
   SERVICE_TERMS,
 } from './plan-table';
-import { factFor, type MergeRun, mergeRun } from './plan-table-facts';
+import { factFor } from './plan-table-facts';
 
 // ---------------------------------------------------------------------------
 // Words and marks
@@ -25,6 +24,8 @@ export type Translate = (key: string, params?: Record<string, string | number>) 
 export interface Formatters {
   number: (n: number) => string;
   money: (usd: number) => string;
+  /** A UTC calendar date (YYYY-MM-DD) in the page's language, e.g. "January 17, 2027". */
+  date: (iso: string) => string;
 }
 
 export function formattersFor(lang: string): Formatters {
@@ -35,7 +36,12 @@ export function formattersFor(lang: string): Formatters {
     currency: 'USD',
     maximumFractionDigits: 0,
   });
-  return { number: (n) => num.format(n), money: (n) => money.format(n) };
+  const day = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' });
+  return {
+    number: (n) => num.format(n),
+    money: (n) => money.format(n),
+    date: (iso) => day.format(new Date(`${iso}T00:00:00Z`)),
+  };
 }
 
 const V = 'pages.pricing.table.values';
@@ -134,7 +140,7 @@ export function renderFact(fact: Fact, t: Translate, f: Formatters): string {
         ? t(`${V}.days`, { days: f.number(fact.hours / 24) })
         : t(`${V}.hours`, { n: f.number(fact.hours) });
     case 'retention':
-      return retentionParts(fact, t, f).join(' · ');
+      return retentionParts(fact, t, f).join(', ');
     case 'keepAll':
       return t(`${V}.retention.keepAll`);
     case 'minutesPerDay':
@@ -241,28 +247,6 @@ export function renderCell(row: RowId, col: ColumnId, t: Translate, f: Formatter
   return { type: 'text', text, lines: cellLines };
 }
 
-/** How a merged run is drawn: the run's one value, with a check when the cells are Included. */
-export interface MergeBand extends MergeRun {
-  mark: boolean;
-  label: string;
-}
-
-/**
- * The band of a fold row, or null: the run's one value, drawn once across its columns. The
- * band is aria-hidden: the cells under it keep their own words for screen readers.
- */
-export function mergeBand(
-  row: RowId,
-  columns: readonly ColumnId[],
-  t: Translate,
-  f: Formatters
-): MergeBand | null {
-  const run = mergeRun(row, columns);
-  if (!run) return null;
-  const cell = renderCell(row, columns[run.from], t, f);
-  return { ...run, mark: cell.type === 'yes', label: cell.text };
-}
-
 /** The row labels and their hints: every row has one. Each key literal. */
 export interface RowText {
   label: string;
@@ -278,8 +262,15 @@ export function rowLabel(row: RowId, t: Translate, f: Formatters): RowText {
   const labels: Record<RowId, () => RowText> = {
     machines: () => ({
       label: t(`${R}.machines.label`),
-      tip: t(`${R}.machines.tip`, {
-        hours: f.number(MACHINE_AUTO_RELEASE_HOURS),
+      // A pointer: the full rule (the hours, the monthly count) is the machines band under the table.
+      tip: t(`${R}.machines.tip`),
+    }),
+    monthlyMachines: () => ({
+      label: t(`${R}.monthlyMachines.label`),
+      tip: t(`${R}.monthlyMachines.tip`, {
+        date: f.date(monthlyRuleStart()),
+        perLicense: f.number(MONTHLY_RULE.perLicense),
+        perSlot: f.number(MONTHLY_RULE.perSlot),
       }),
     }),
     repositories: () => ({
@@ -368,14 +359,6 @@ export function rowLabel(row: RowId, t: Translate, f: Formatters): RowText {
       tip: t(`${R}.offline.tip`),
     }),
     sla: () => ({ label: t(`${R}.sla.label`), tip: t(`${R}.sla.tip`) }),
-    byoServers: () => ({
-      label: t(`${R}.byoServers.label`),
-      tip: t(`${R}.byoServers.tip`),
-    }),
-    byoGpu: () => ({
-      label: t(`${R}.byoGpu.label`),
-      tip: t(`${R}.byoGpu.tip`),
-    }),
     byoBackup: () => ({
       label: t(`${R}.byoBackup.label`),
       tip: t(`${R}.byoBackup.tip`),

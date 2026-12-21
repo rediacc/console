@@ -7,7 +7,11 @@
  * - data stays yours: it lives on the customer's machines, reached over SSH (Terms section 21: Customer Data on your
  *   Machines stays under your control);
  * - hosted backups stay restorable and downloadable for SERVICE_TERMS.lapse.hostedRestoreDays, with reminders;
- * - renewals over the Free plan's machine limit pass for SERVICE_TERMS.lapse.softLandingDays (SOFT_LANDING_DAYS).
+ * - renewals over the Free plan's machine limit pass for SERVICE_TERMS.lapse.softLandingDays (SOFT_LANDING_DAYS);
+ * - the day after: a renewal over the limit is refused (subscription.service.ts), the server still starts and runs
+ *   (the operate tier above), and backup_push is renet's full tier (private/renet/pkg/license/tiermap.go), so its
+ *   backups stop once its license runs out: a copy's within SERVICE_TERMS.lapse.copyLicenseDays
+ *   (computeRepoLicenseWindows gives forks 7 days).
  * The resize note is a different window: a repository license issued on a paid plan hard-expires at the plan's end
  * plus SERVICE_TERMS.lapse.repoLicenseAfterEndDays (computeRepoLicenseWindows), and resize and expand are renet's
  * full tier, which checks that expiry. The 40-day hardware buffer is a machine-identity rule, not a plan ending, and
@@ -28,18 +32,21 @@ const { lang } = Astro.props;
 const { t, ta } = createTranslator(lang);
 const fmt = formattersFor(lang);
 const ns = 'pages.pricing.trustSection';
-const { hostedRestoreDays, softLandingDays, repoLicenseAfterEndDays } = SERVICE_TERMS.lapse;
+const { hostedRestoreDays, softLandingDays, repoLicenseAfterEndDays, copyLicenseDays } = SERVICE_TERMS.lapse;
 
-/** Icon and day count per point, in the catalog's order. */
-const POINTS = [
-  { icon: 'server', days: undefined },
-  { icon: 'lock', days: undefined },
-  { icon: 'download', days: hostedRestoreDays },
-  { icon: 'refresh', days: softLandingDays },
-] as const;
+/** Icon and figures per point, in the catalog's order. */
+const POINTS: { icon: string; params?: Record<string, number> }[] = [
+  { icon: 'server' },
+  { icon: 'lock' },
+  { icon: 'download', params: { days: hostedRestoreDays } },
+  { icon: 'refresh', params: { days: softLandingDays } },
+  { icon: 'clock', params: { day: softLandingDays + 1, copyDays: copyLicenseDays } },
+];
 const count = (ta(`${ns}.points`) as unknown[]).length;
 const points = POINTS.slice(0, count).map((point, i) => {
-  const params = point.days === undefined ? undefined : { days: fmt.number(point.days) };
+  const params = point.params
+    ? Object.fromEntries(Object.entries(point.params).map(([key, n]) => [key, fmt.number(n)]))
+    : undefined;
   return {
     icon: getIcon(point.icon),
     title: t(`${ns}.points.${i}.title`, params),

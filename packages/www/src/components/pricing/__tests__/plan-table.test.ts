@@ -35,9 +35,10 @@ import { renderCell } from '../plan-table-render';
 import { BARE_ZERO_OR_DASH, type Col, en, GIB, lines, t, words } from '../plan-table-test-kit';
 
 describe('the visible rows', () => {
-  it('has the six rows and the five columns of the two groups', () => {
+  it('has the seven rows and the five columns of the two groups', () => {
     expect(MAIN_ROWS).toEqual([
       'machines',
+      'monthlyMachines',
       'repositories',
       'repoSize',
       'setups',
@@ -255,7 +256,7 @@ describe('the fold', () => {
 
   it('keeps only rows a plan or the code backs, in a staircase per section', () => {
     const rows = Object.values(FOLD_SECTIONS).flat();
-    expect(rows).toHaveLength(27);
+    expect(rows).toHaveLength(26);
     for (const gone of [
       'permissionGroups',
       'ceph',
@@ -296,9 +297,11 @@ describe('the fold', () => {
 
   it('lists retention with the unlimited latest count and the keep-all option of the paid plans', () => {
     expect(words('retention', 'free')).toBe('Not applicable');
-    expect(lines('retention', 'community')).toEqual(['3 latest · 7 daily']);
+    // Plain commas, read the same on screen and by a screen reader (the "3 latest·" and lone "," of the old
+    // separators).
+    expect(lines('retention', 'community')).toEqual(['3 latest, 7 daily']);
     expect(lines('retention', 'professional')).toEqual([
-      'Unlimited latest · 7 daily · 4 weekly · 6 monthly',
+      'Unlimited latest, 7 daily, 4 weekly, 6 monthly',
       'Or keep all, within storage',
     ]);
   });

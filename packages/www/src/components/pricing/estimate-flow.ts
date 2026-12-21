@@ -13,7 +13,10 @@ interface EstimateBody<R> {
   error?: string;
 }
 
-/** The request's outcome: a resolution when the answer was ok and carried one, else the message to show. */
+/**
+ * The request's outcome: a resolution when the answer was ok and carried one, else the translated message. The
+ * server's own error text (a validation message such as `eligibility.kind: Invalid option`) is never shown.
+ */
 async function post<R>(
   fetchImpl: typeof fetch,
   url: string,
@@ -27,7 +30,7 @@ async function post<R>(
   });
   const body = (await res.json().catch(() => null)) as EstimateBody<R> | null;
   if (res.ok && body?.resolution) return { resolution: body.resolution, error: '' };
-  return { error: body?.error ?? errorLabel };
+  return { error: errorLabel };
 }
 
 export function createEstimator<R>(options: {

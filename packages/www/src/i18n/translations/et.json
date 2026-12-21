@@ -1059,7 +1059,7 @@
           "id": "definitions",
           "items": [
             "<strong>\"Litsentsitud tarkvara\"</strong> tähendab ettevõttesisest tarkvara ja, kui tellimusvorm selle sisaldab, isehostitud kontoserveri tarkvara platvormi käitamiseks kliendi enda infrastruktuuris, objektkoodina, koos Rediacc pakutavate uuendustega.",
-            "<strong>\"Aktiveerimiste ülempiir\"</strong> tähendab masinate maksimaalset arvu, millel võib korraga olla aktiveerimine, nagu on märgitud tellimusvormis, või 25, kui seda ei ole märgitud.",
+            "<strong>\"Aktiveerimiste ülempiir\"</strong> tähendab masinate maksimaalset arvu, millel võib korraga olla aktiveerimine, nagu on märgitud tellimusvormis, või nelikümmend (40), kui seda ei ole märgitud.",
             "<strong>\"Tellimuse periood\"</strong> tähendab tellimusvormis märgitud perioodi, sealhulgas pikendusi.",
             "<strong>\"Partner\"</strong> tähendab edasimüüjat või teenusepakkujat, kellele Rediacc on andnud volituse Enterprise-tellimusi müüa."
           ],
@@ -2493,17 +2493,13 @@
     },
     "pricing": {
       "calculator": {
-        "description": "Kaks küsimust annavad hinnangu koos paketi, selle piirangute ja hinnaga. Midagi ei salvestata enne, kui küsid pakkumist.",
+        "description": "Kasutab sinu ülal valitud suurust. Lisa, kes sa oled ja milline on sinu suurim rakendus, et näha paketti, selle piiranguid ja põhjuseid, seejärel saa PDF-hinnapakkumine või partneri pakkumine. Midagi ei salvestata enne, kui seda palud.",
         "fields": {
-          "cpus": "Suurima masina loogilised protsessorid",
-          "licenses": "Korraga aktiivsed masinad",
+          "cpus": "Suurima masina protsessorid",
           "repositories": "Hoidlad",
-          "term": "Tähtaeg",
-          "licensesTip": "Enamik meeskondi vajab 1 kuni 2; see ei ole sinu serverite koguarv. Masin läheb arvesse, kui see loob, kopeerib, teisaldab või taastab serverit või uuendab töötava serveri litsentsi, ning 5 tundi pärast seda.",
-          "cpusTip": "Loogilised protsessorid: tuumad korda lõimed; käsk nproc näitab seda. Tavalisel pilveserveril on neid 2 kuni 16.",
-          "users": "Kasutajad"
+          "cpusTip": "Loogilised protsessorid: tuumad korda lõimed; käsk nproc näitab seda. Tavalisel pilveserveril on neid 2 kuni 16."
         },
-        "heading": "Hinda oma hind",
+        "heading": "Saa kirjalik hinnapakkumine",
         "kinds": {},
         "limits": {
           "cpus": "Protsessoreid masina kohta",
@@ -2526,7 +2522,6 @@
           "number": "Pakkumine {{number}}, kehtib kuni {{date}}.",
           "working": "Pakkumist koostatakse"
         },
-        "termSave": "säästa {{pct}}%",
         "stepper": {},
         "qualify": {},
         "more": {
@@ -2550,7 +2545,7 @@
           "apply": "Taotle"
         },
         "offer": {
-          "recap": "Pakett {{plan}}, {{licenses}}, {{term}}: {{price}}",
+          "recap": "Pakett {{plan}}, {{licenses}}: {{price}}",
           "licenseOne": "1 litsents",
           "licenseMany": "{{n}} litsentsi",
           "email": "Töö e-posti aadress",
@@ -2565,9 +2560,6 @@
             "nextDirect": "Saatsime sulle PDF-i e-postiga. Partneriga ei jagatud midagi."
           }
         },
-        "bar": {
-          "details": "Üksikasjad"
-        },
         "band": {
           "legend": "Kui suur on sinu organisatsioon?",
           "options": {
@@ -2577,12 +2569,13 @@
             "medium": "50 kuni 250",
             "large": "Üle 250"
           },
-          "specialEducation": "Haridus või avatud lähtekood? Professional on tasuta.",
-          "specialNoncommercial": "Mitteäriline kasutus? Professional on tasuta."
+          "specialEducation": "haridus või avatud lähtekood",
+          "specialNoncommercial": "isiklik või mitteäriline kasutus",
+          "specialLead": "Professional on tasuta järgmistel juhtudel:"
         },
         "size": {
           "legend": "Kui suur on täna sinu suurim rakendus koos andmebaasi ja failidega?",
-          "help": "Kontrolli käsuga du või andmebaasi suuruse päringuga; jäta ruumi kasvuks.",
+          "help": "Arvesta rakendus, selle andmebaas ja üleslaaditud failid kokku ning jäta ruumi kasvuks.",
           "options": {
             "under10": "Alla 10 GB",
             "upto100": "10 kuni 100 GB",
@@ -2622,12 +2615,11 @@
         "why": {
           "cheaper": "{{plan}} sobiks, kui {{conditions}}.",
           "beyondFree": "Sinu näitajad ületavad seda, mida katab Professional (tingimustele vastajale tasuta): 3 korraga aktiivset masinat, 2 kasutajat (haridus- ja avatud lähtekoodiga projektidele 10), 25 hoidlat ja 100 GB rakenduse kohta.",
-          "headroom": "{{plan}} katab selle kõik. {{next}} oleks vaja, kui {{conditions}}.",
+          "headroom": "{{next}} oleks vaja, kui {{conditions}}.",
           "and": "ja",
           "or": "või",
           "sizeBusiness": "Kuni 500 GB mahub Business paketti; suurem maht on pakkumise järgi.",
-          "qualifySolo": "Professional on eraisikutele tasuta.",
-          "qualifyOrg": "Professional on tasuta organisatsioonidele, kus on alla 50 töötaja ja käive koos rahastusega jääb alla 500 000 USD.",
+          "qualifyOrg": "Professional on tasuta ettevõtetele, kus on alla 50 töötaja ja tulu koos rahastusega jääb alla 500 000 USD, sh ühe inimese ettevõtted.",
           "qualifySpecial": "Professional on tasuta haridusele, avatud lähtekoodile ja mitteäriliseks kasutuseks.",
           "cond": {
             "size": "sinu suurim rakendus jääks {{n}} GB piiresse",
@@ -2644,10 +2636,15 @@
             "users": "juurdepääsu vajab rohkem inimesi kui {{n}}",
             "repositories": "vajad rohkem hoidlaid kui {{n}}"
           },
-          "needMoreSolo": "Vajad rohkem? Professional on eraisikutele tasuta: 2 kasutajat, 25 hoidlat, 100 GB.",
           "needMoreOrg": "Vajad rohkem? Professional on tasuta organisatsioonidele, kus on alla 50 töötaja ja käive koos rahastusega jääb alla 500 000 USD: 2 kasutajat, 25 hoidlat, 100 GB.",
           "needMoreSpecial": "Vajad rohkem? Professional on tasuta haridusele, avatud lähtekoodile ja mitteäriliseks kasutuseks: 2 kasutajat (haridus- ja avatud lähtekoodiga projektidele 10), 25 hoidlat, 100 GB.",
-          "freeProWouldNotFit": "Tasuta Professional katab kuni 2 kasutajat (haridus- ja avatud lähtekoodiga projektidele 10), 25 hoidlat, 100 GB ja 3 korraga aktiivset masinat, seega siin sellest ei piisa."
+          "freeProMiss": {
+            "users": "Tasuta Professional: kasutajaid kuni {{limit}}, sinu vajadus: {{n}}.",
+            "machines": "Tasuta Professional: korraga aktiivseid masinaid kuni {{limit}}, sinu vajadus: {{n}}.",
+            "repositories": "Tasuta Professional: hoidlaid kuni {{limit}}, sinu vajadus: {{n}}.",
+            "cpus": "Tasuta Professional: protsessoreid masina kohta kuni {{limit}}, sinu masinal: {{n}}.",
+            "size": "Tasuta Professional: rakendused kuni {{limit}} GB, sinu oma on suurem."
+          }
         },
         "result": {
           "customEstimate": "Umbes {{price}} aastas hinnakirja hinnaga",
@@ -2655,13 +2652,7 @@
           "plan": {
             "FREE": "Tasuta litsents (kontot pole vaja)"
           },
-          "amount": "{{price}} / {{unit}}",
-          "unitYear": "aasta",
-          "unitMonth": "kuu",
           "breakdownAnnual": "{{perLicense}} litsentsi kohta, umbes {{perMonth}} litsentsi kohta kuus",
-          "breakdownMonthly": "{{perLicense}} litsentsi kohta kuus",
-          "saving": "Säästad {{amount}} aastas võrreldes kuise arveldusega",
-          "savingHint": "Maksa aasta kaupa ja säästa {{pct}}%",
           "freeLicense": "{{price}}, registreerumata",
           "freeAccount": "{{price}}, makseandmeid pole vaja",
           "freeProfessional": "{{price}}, vastad tingimustele: Professional tasuta",
@@ -2675,35 +2666,30 @@
           "reposMany": "{{n}} hoidlat",
           "empty": "Hinnangu nägemiseks vali oma organisatsiooni suurus.",
           "estimate": "Meie hinnang: {{plan}}",
-          "assumed": "Eeldasime järgmist: {{users}}, {{repositories}}, {{size}}, {{machines}}, mis on korraga aktiivsed, protsessoreid masina kohta {{cpus}}. Need on sinu suurusega meeskonna tüüpilised näitajad, mitte sinu enda mõõtmised.",
+          "assumed": "Eeldasime järgmist: {{repositories}}, {{size}} ja protsessoreid masina kohta {{cpus}}.",
           "machinesOne": "1 masin",
           "machinesMany": "{{n}} masinat",
+          "totals": "{{yearly}} aastas või {{monthly}} kuus (aastamaksega säästad {{saved}})",
+          "math": "{{licenses}} × {{price}} = {{yearly}} aastas, {{vat}}",
           "loading": "Arvutan"
         },
-        "terms": {
-          "monthly": "Kuine",
-          "y1": "1 aasta",
-          "y2": "2 aastat",
-          "y3": "3 aastat"
-        },
+        "terms": {},
         "tiers": {}
       },
       "table": {
-        "caption": "Rediacci pakettide võrdlus: masinad, hoidlad, hoidla suurus, serverite seadistused, kasutajad ja varunduse salvestusruum",
         "groups": {
           "free": "Tasuta",
           "paid": "Tasulised",
           "qualify": "Kui vastad tingimustele"
         },
         "planHeader": "Pakett",
-        "bestForLabel": "Sobib kõige paremini",
         "bestFor": {
           "free": "Rediacci proovimiseks masinal, ilma registreerumata",
           "community": "Ühele inimesele, kellel on mõni hoidla ja oma varundusmaht",
           "professionalFree": "Eraisikutele, haridusele, avatud lähtekoodile, mitteäriliseks kasutuseks ja väikestele organisatsioonidele",
           "professional": "Väikestele meeskondadele, kellel on mõni tootmismasin",
           "business": "Kasvavatele meeskondadele, kes vajavad suuremaid hoidlaid, rohkem masinaid ja kohustuslikku ühekordset sisselogimist",
-          "enterprise": "{{n}} või rohkem masinat, ostetakse sertifitseeritud partneri kaudu"
+          "enterprise": "{{n}} või rohkem litsentsi: samal ajal töötavad masinad, mitte omanduses olevad serverid. Ostetakse sertifitseeritud partneri kaudu."
         },
         "priceNote": {
           "free": "{{name}}, uueneb iga {{hours}} tunni järel",
@@ -2716,7 +2702,6 @@
           "paid": "Vali pakett {{plan}}",
           "apply": "Taotle"
         },
-        "licenseDefinition": "Litsents vabaneb {{hours}} tundi pärast seda, kui selle masin viimati serverit lõi, kopeeris, teisaldas või taastas või litsentsi uuendas, nii et aja jooksul katab üks litsents palju masinaid.",
         "example": "Näide: {{licenses}} Professional litsentsi = {{repositories}} hoidlat, {{setups}} seadistust kuus.",
         "fairUse": {
           "line": "Õiglane kasutus: {{n}} uut tasuta litsentsi võrgu kohta iga {{hours}} tunni järel",
@@ -2725,18 +2710,19 @@
         "allPlansInclude": "Igas paketis on krüpteeritud hoidlad, töötavate süsteemide koopiad sekunditega ja taastamine varasematest ajahetkedest.",
         "qualify": {
           "cta": "Taotle tasuta",
-          "short": "Tingimustele vastajale tasuta",
           "heading": "Tasuta Professional",
           "lead": "Eraisikutele, väikeettevõtetele, haridusele ja avatud lähtekoodile.",
           "points": {
-            "individuals": "Eraisikud ja mitteäriline kasutus",
+            "individuals": "Eraisikud, isiklikuks või mitteäriliseks kasutuseks",
             "education": "Haridus- ja avatud lähtekoodiga projektid",
-            "companies": "Ettevõtted, kus on alla 50 töötaja ja viimase 12 kuu tulu pluss rahastus jääb alla 500 000 USD",
+            "companies": "Ettevõtted, kus on alla 50 töötaja ja viimase 12 kuu tulu pluss rahastus jääb alla 500 000 USD, sh ühe inimese ettevõtted",
             "limits": "{{users}} kasutajat (hariduse ja avatud lähtekoodi puhul {{specialUsers}}), {{machinesAtOnce}}",
-            "machinesAtOnce": "{{machines}} korraga aktiivset masinat"
+            "machinesAtOnce": "{{machines}} korraga aktiivset masinat",
+            "onePerCompany": "Üks ettevõtte kohta: kolleegid liituvad ettevõtte organisatsiooniga"
           },
           "machinesTip": "Mõni heakskiit algab 1 masinaga; kõik {{machines}} lisanduvad 14 päeva jooksul.",
-          "note": "Vastus 24 tunni jooksul. Uuendatakse iga 12 kuu järel."
+          "note": "Vastus 24 tunni jooksul. Uuendatakse iga 12 kuu järel.",
+          "short": "Tingimustele vastajale tasuta"
         },
         "startup": {
           "heading": "Idufirmadele: 50% soodsamalt",
@@ -2771,7 +2757,7 @@
         "rows": {
           "machines": {
             "label": "Korraga aktiivsed masinad",
-            "tip": "Masin läheb arvesse, kui see loob, kopeerib, teisaldab või taastab serverit või uuendab töötava serveri litsentsi, ning {{hours}} tundi pärast seda. Nende hetkede vahel töötavaid servereid arvesse ei võeta ja need töötavad igal juhul edasi."
+            "tip": "Masinad, mis teevad samal ajal Rediacci tööd, mitte sinu omanduses olevad masinad. Piiri täitumisel uusi loomisi, kopeerimisi, teisaldamisi ja taastamisi ei panda järjekorda, vaid nendest keeldutakse, kuni mõni litsents vabaneb või lisad litsentse. Kuidas masinaid loetakse, on selgitatud kohe tabeli all."
           },
           "repositories": {
             "label": "Hoidlad",
@@ -2817,16 +2803,16 @@
             "tip": "Ülevaade sellest, kes mida kontol tegi, ülevaatuste ja vastavuse tarbeks."
           },
           "orgSso": {
-            "label": "Sinu identiteedipakkuja (SSO)",
-            "tip": "Meeskonnaliikmed logivad sisse ettevõtte identiteedipakkuja (OIDC) kaudu, mitte eraldi paroolidega."
+            "label": "Sisselogimine sinu identiteedipakkujaga (SSO)",
+            "tip": "Meeskonnaliikmed logivad sisse ettevõtte identiteedipakkuja (OIDC) kaudu, mitte eraldi paroolidega: Professional (tasuta või tasuline), Business ja Enterprise."
           },
           "domainsJit": {
             "label": "Kinnitatud domeenid ja automaatne kasutajate loomine",
             "tip": "Kinnitab ettevõtte domeenid, nii et kolleegid liituvad organisatsiooniga esimesel sisselogimisel automaatselt."
           },
           "ssoDirectory": {
-            "label": "Kohustuslik SSO ja kataloogi sünkroonimine",
-            "tip": "Muudab ettevõtte sisselogimise kohustuslikuks ning hoiab liikmed ja meeskonnad ettevõtte kataloogiga sünkroonis."
+            "label": "Kohustuslik SSO kõigile ja kataloogi sünkroonimine",
+            "tip": "Muudab ettevõtte sisselogimise kohustuslikuks igale liikmele ning hoiab liikmed ja meeskonnad ettevõtte kataloogiga sünkroonis: Business ja Enterprise."
           },
           "backupStorage": {
             "label": "Varunduse salvestusruum",
@@ -2860,14 +2846,6 @@
             "label": "Kui tellimus aegub",
             "tip": "Töötavad serverid jätkavad tööd. Tasumata arve maksetähtaeg on {{due}} päeva; {{grace}} päeva hiljem jätkab konto Tasuta paketiga."
           },
-          "byoServers": {
-            "label": "Sinu serverid",
-            "tip": "Rediacc töötab igas paketis sinu enda masinatel, mis tahes pilves või kohapeal. Rediacc ei majuta kunagi sinu servereid."
-          },
-          "byoGpu": {
-            "label": "Sinu GPU kohaliku AI jaoks",
-            "tip": "Käita AI-mudeleid oma NVIDIA GPU-l: rdc server install --ai sobitab kataloogi mudeli, näiteks Gemma, vaba VRAM-i mahuga. Võrguühenduseta paigalduskomplektid on kaasas."
-          },
           "byoBackup": {
             "label": "Sinu varunduse salvestusruum",
             "tip": "Varunda mis tahes S3-ühilduvasse bucketisse, mis kuulub sulle. Selle mahtu ei mõõdeta kunagi; rida Varunduse sihtkohad näitab, mitu saad lisada."
@@ -2879,6 +2857,10 @@
           "checkpoints": {
             "label": "Kontrollpunktid (rdc repo commit)",
             "tip": "Kontrollpunkt salvestab kogu rakenduse (rakendus, andmebaas, failid), nii et sina või AI-agent näete, mis muutus, ja saate uuel koopial tagasi minna. Kontrollpunkte hoidlate piirangu hulka ei arvestata."
+          },
+          "monthlyMachines": {
+            "label": "Erinevaid masinaid litsentsi kohta kuus",
+            "tip": "Alates {{date}}. Üks litsents katab korraga ühe masina ja kalendrikuu (UTC) jooksul kuni {{perLicense}} erinevat masinat; tasuta paketid katavad {{perSlot}} masinakoha kohta. Masin läheb kuu arvestusse, kui sellele litsentsitakse uus server, koopia, teisaldamine või taastamine."
           }
         },
         "values": {
@@ -2892,7 +2874,7 @@
           "included": "Sisaldub",
           "notIncluded": "Ei sisaldu",
           "ownStorage": "Oma salvestusruum",
-          "freeMachines": "Iga masin, igaühel kuni {{perMachine}} tasuta litsentsi",
+          "freeMachines": "Ükskõik kui palju, õiglase kasutuse piires",
           "freeRepositories": "Kuni {{n}} masina kohta",
           "fairUse": "Õiglase kasutuse piires",
           "noAccountNeeded": "Kontot pole vaja",
@@ -2935,7 +2917,6 @@
           "quoteDefault": "Määratakse sinu pakkumises (vaikimisi {{value}})",
           "hostedQuoteDefault": "Rediacci majutatud ruum määratakse sinu pakkumises (vaikimisi {{size}})"
         },
-        "bestForTip": "Kellele iga pakett kõige paremini sobib. Igaüks võib valida mis tahes paketi, mille piirangud sobivad.",
         "trustLine": {
           "noLicense": "Litsentsid loevad aktiivseid masinaid, mitte iga töötavat serverit",
           "cancel": "Kuupaketi saab igal ajal tühistada",
@@ -2944,67 +2925,154 @@
         "payLess": {
           "heading": "Kuidas vähem maksta",
           "yearly": {
-            "heading": "Maksa aasta kaupa: säästa {{percent}}%",
-            "lead": "Igale tasulisele paketile.",
-            "points": {
-              "plans": "Professional ja Business",
-              "same": "Sama pakett, samad piirangud",
-              "when": "Vali tellides aastane makse"
-            },
-            "cta": "Vaata aastahindu"
+            "points": {}
           },
           "rulesLink": "Tasuta Professional paketi ja idufirmade programmi reeglid"
         },
         "hostedFootnote": "Rediacci majutatud = Rediacc käitab seda meie taristul. Sinu serverid töötavad alati sinu omal.",
-        "byoLine": "Kasuta oma servereid, varunduse salvestusruumi, AI-võtit, GPU-d ja identiteedipakkujat: Rediacc ei mõõda neid kunagi ega võta nende eest tasu.",
-        "freeAccounts": "Üks tasuta organisatsioon inimese kohta ja üks tasuta Professional ettevõtte kohta. Hoidla jääb organisatsioonile, mis selle esimesena litsentsis."
+        "byoLine": "Kasuta igas paketis oma servereid, GPU-d, varunduse salvestusruumi ja AI-võtit ning alates Professional paketist ka oma identiteedipakkujat: Rediacc ei mõõda neid kunagi ega võta nende eest tasu.",
+        "freeAccounts": "Üks tasuta organisatsioon inimese kohta ja üks tasuta Professional ettevõtte kohta. Hoidla jääb organisatsioonile, mis selle esimesena litsentsis.",
+        "caption": "Rediacci pakettide võrdlus: masinad, hoidlad, hoidla suurus, serverite seadistused, kasutajad ja varunduse salvestusruum",
+        "bestForLabel": "Sobib kõige paremini",
+        "bestForTip": "Kellele iga pakett kõige paremini sobib. Igaüks võib valida mis tahes paketi, mille piirangud sobivad.",
+        "highlight": {
+          "business": "Parim kasvavatele meeskondadele"
+        }
       },
       "machinesBand": {
         "heading": "Maksad töötavate masinate eest, mitte masinate eest, mis sul on.",
-        "body": "Masin läheb arvesse, kui see loob, kopeerib, teisaldab või taastab serverit või uuendab töötava serveri litsentsi, ning {{hours}} tundi pärast seda. Nende hetkede vahel ei hoia töötavad serverid ühtegi litsentsi, nii et aja jooksul katab üks litsents palju masinaid.",
+        "body": "Masin läheb arvesse, kui see loob, kopeerib, teisaldab või taastab serverit või uuendab töötava serveri litsentsi, ning {{hours}} tundi pärast seda; litsentsikontroll, mis midagi ei muuda, arvesse ei lähe. Servereid, mis vahepeal lihtsalt edasi töötavad, arvesse ei võeta. Alates {{date}} katab üks litsents ka kalendrikuu (UTC) jooksul kõige rohkem {{perLicense}} erinevat masinat, korraga ühte, ja tasuta paketid {{perSlot}} masinakoha kohta. Piiri täitumisel uusi loomisi, kopeerimisi, teisaldamisi ja taastamisi ei panda järjekorda, vaid nendest keeldutakse, kuni mõni litsents vabaneb või lisad litsentse.",
         "machine": "Masin {{n}}",
         "license": "= 1 litsents",
         "figureLabel": "Kolm masinat, igaüks hõivatud eri ajal, jagavad üht litsentsi.",
         "link": "Kuidas masinaid loendatakse"
+      },
+      "tabs": {
+        "you": {},
+        "teams": {},
+        "cards": {},
+        "compare": {}
+      },
+      "sizeIt": {
+        "title": "Leia sobiv pakett",
+        "yourSize": "Sinu suurus",
+        "machines": {
+          "label": "Korraga aktiivsed masinad",
+          "helper": "Samal ajal töötavad masinad, mitte sinu omanduses olevad serverid. Näide: 12 serverit, mis enamasti lihtsalt töötavad, vajavad tavaliselt palju vähem kui 12 litsentsi.",
+          "helperLink": "Kuidas masinaid loetakse",
+          "valueOne": "1 masin",
+          "valueMany": "{{n}} masinat",
+          "valueMore": "{{n}} või rohkem masinat",
+          "labelValue": "Korraga aktiivsed masinad: {{value}}"
+        },
+        "people": {
+          "label": "Rediacci kasutavad inimesed",
+          "valueOne": "1 inimene",
+          "valueMany": "{{n}} inimest",
+          "valueMore": "{{n}} või rohkem inimest",
+          "labelValue": "Rediacci kasutavad inimesed: {{value}}"
+        },
+        "result": {
+          "yearly": "{{yearly}} aastas",
+          "monthly": "või {{monthly}} kuus (aastamaksega säästad {{saved}})",
+          "math": "{{plan}} × {{licenses}} × {{price}} litsentsi kohta = {{yearly}} aastas, {{vat}}",
+          "vatPlus": "pluss käibemaks, kui see kohaldub",
+          "vatIncluded": "käibemaksuga, hinnanguliselt"
+        },
+        "licenseOne": "1 litsents",
+        "licenseMany": "Litsentse: {{n}}",
+        "points": {
+          "community": "1 inimene, oma varundusruum, rakendused kuni {{size}}.",
+          "professional": "Kasutajaid: {{users}}, Rediacci majutatud varundus.",
+          "business": "Kohustuslik SSO, kasutajapiiranguta, rakendused kuni {{size}}.",
+          "enterprise": "Litsentse: {{n}} või rohkem, piirangud hinnapakkumises."
+        },
+        "dock": {
+          "free": "{{price}}, makseandmeid pole vaja",
+          "paid": "{{yearly}}/aasta või {{monthly}}/kuu"
+        },
+        "audience": {
+          "label": "Paketid",
+          "you": "Eraisikud",
+          "teams": "Meeskonnad ja ettevõtted",
+          "all": "Kõik paketid"
+        },
+        "switched": {
+          "you": "Kuvatakse paketid eraisikutele.",
+          "teams": "Kuvatakse paketid meeskondadele ja ettevõtetele."
+        },
+        "orMore": "{{n}} või rohkem",
+        "mayBeFree": "Võib olla tasuta: kontrolli, kas vastad tingimustele"
       },
       "faq": {
         "heading": "Korduma kippuvad küsimused",
         "items": [
           {
             "id": "machines",
-            "answer": "Arvesse lähevad ainult Rediacci tööd tegevad masinad, mitte kõik sinu töötavad serverid. Masin hoiab litsentsi, kui see loob, kopeerib, teisaldab või taastab serverit või uuendab töötava serveri litsentsi, ning 5 tundi pärast seda; nende hetkede vahel ei hoia töötavad serverid ühtegi litsentsi ja töötavad edasi. Iga füüsiline või virtuaalne masin läheb arvesse üks kord, sellel tehtud kohesed koopiad eraldi arvesse ei lähe ning iga klastri sõlm läheb arvesse nagu eraldiseisev masin alates hetkest, kui sellele paigutatakse esimene rakendus ja selle andmed. Professional müüakse 1 kuni 5 litsentsiga ja Business 1 kuni 39 litsentsiga; Professional, tingimustele vastajatele tasuta, lubab 3 korraga aktiivset masinat ja Tasuta pakett 1. Kui masinaid on 40 või rohkem, sh iga klastri sõlm, on see Enterprise, mida müüakse meie partnerite kaudu. Kui majutusteenuse pakkuja viib masina teisele riistvarale, töötavad selle litsentsid edasi 40 päeva ja järgmine kontroll viib need uuele masinale üle.",
+            "answer": "Arvesse lähevad ainult masinad, mis teevad samal ajal Rediacci tööd, mitte kõik sinu töötavad või omanduses olevad serverid; täielik reegel on kohe pakettide tabeli all. Iga füüsiline või virtuaalne masin läheb arvesse üks kord, sellel tehtud koopiad eraldi arvesse ei lähe ning iga klastri sõlm läheb arvesse eraldi masinana alates hetkest, kui sellele paigutatakse rakendus ja selle andmed.",
+            "linkLabel": "Kuidas masinaid loetakse",
             "question": "Kuidas masinaid loendatakse?"
           },
           {
-            "id": "byo",
-            "answer": "Pakett maksab selle eest, mida Rediacc majutab ja pakub: kontoportaal ja API, tasulistes pakettides koos käideldavuse lubadusega; Rediacci majutatud konsool ja selle AI-krediit; Rediacci majutatud varunduse salvestusruum; litsentsid, mida sinu masinad kasutavad, koos nendega kaasnevate piirangutega; ning tugi. Seda, mille tood ise, ei mõõdeta ega arveldata kunagi: sinu serverid, sinu varunduse salvestusruum, sinu AI-võti, sinu GPU ja sinu identiteedipakkuja.",
-            "question": "Miks maksta, kui mul on oma serverid?"
+            "id": "licenses",
+            "answer": "Ühe iga masina kohta, mis teeb samal ajal Rediacci tööd, mitte ühe iga omanduses oleva serveri kohta: {{exampleMachines}} serverit, mis enamasti lihtsalt töötavad, vajavad tavaliselt palju vähem kui {{exampleMachines}} litsentsi. Alates {{date}} katab üks litsents ka kõige rohkem {{perLicense}} erinevat masinat kuus, nii et uus töö {{exampleMachines}} erineval masinal ühe kuu jooksul vajab vähemalt {{exampleLicenses}} litsentsi. Professional müüb 1 kuni 5 litsentsi ja Business 1 kuni 39.",
+            "question": "Mitu litsentsi ma oma serverite jaoks vajan?"
+          },
+          {
+            "id": "limit",
+            "answer": "Uusi loomisi, kopeerimisi, teisaldamisi ja taastamisi ei panda järjekorda, vaid nendest keeldutakse, kuni mõni litsents vabaneb või lisad litsentse. Tasulises paketis uuendavad juba töötavad serverid oma litsentse edasi ja varundused jätkuvad ning sulle antakse teada, et oled piiri ületanud. Tasuta paketis keeldutakse piiri ületavast uuendusest, välja arvatud tasulise paketi lõppemisele järgneva {{softDays}} päeva jooksul.",
+            "question": "Mis juhtub, kui masinapiir täitub?"
+          },
+          {
+            "id": "monthly",
+            "answer": "Alates {{date}} katab iga litsents kalendrikuu (UTC) jooksul kuni {{perLicense}} erinevat masinat, korraga ühte, ka Enterprise paketis, kui tellimuses ei ole sätestatud teisiti. Tasuta paketid katavad {{perSlot}} masinakoha kohta: Tasuta kontol {{freeMonthly}} ja tasuta Professional paketil {{freeProMonthly}}. Keeldutakse ainult sellise masina litsentsimisest, mida selles kuus veel arvesse võetud ei ole, mitte kunagi uuendustest, varundustest ega tööst juba arvesse võetud masinal.",
+            "question": "Kas masinatel on kuupiirang?"
+          },
+          {
+            "id": "hardware",
+            "answer": "See loetakse samaks masinaks. Selle litsentsid töötavad edasi {{graceDays}} päeva (tasuta paketil, mille eest pole kunagi makstud, {{freeGraceHours}} tundi) ja järgmine kontroll viib need uuele riistvarale üle.",
+            "question": "Mis saab, kui majutusteenuse pakkuja viib mu masina mujale?"
+          },
+          {
+            "id": "shop",
+            "answer": "Alustamiseks mitte midagi: Tasuta konto maksab {{zero}}, ei vaja makseandmeid ning katab ühe masina ja ühe kasutaja. Kui sinu pood on ettevõte, kus on alla 50 töötaja ja viimase 12 kuu tulu pluss rahastus jääb alla 500 000 USD, on ka Professional tasuta, üks ettevõtte kohta. Muul juhul maksab Professional {{proMonthly}} litsentsi kohta kuus või {{proAnnual}} litsentsi kohta aastas, pluss käibemaks, kui see kohaldub, ja üks litsents katab selle ühe masina.",
+            "question": "Mul on üks pood ühes serveris. Kui palju ma maksan?"
           },
           {
             "id": "start",
-            "answer": "Jah, ja ilma igasuguse ajapiiranguta. Tasuta litsents ei vaja kontot, Tasuta pakett ei vaja makseandmeid ning tingimustele vastajatele on Professional tasuta. Rediacci partner saab välja anda ka 30-päevase Enterprise litsentsi.",
-            "question": "Kas saan alustada maksmata?"
+            "question": "Kas saan alustada maksmata?",
+            "answer": "Jah, kolmel viisil ja ilma igasuguse ajapiiranguta: Tasuta litsents ei vaja kontot, Tasuta konto ei vaja makseandmeid ning tingimustele vastajatele on Professional tasuta. Rediacci partner saab välja anda ka 30-päevase Enterprise litsentsi."
           },
           {
             "id": "programmes",
-            "answer": "Tasuta Professional ei maksa midagi. See on mõeldud eraisikutele, haridusele, avatud lähtekoodile, mitteärilisele kasutusele ning organisatsioonidele, kus on alla 50 töötaja ja viimase 12 kuu tulu koos rahastusega jääb alla 500K USD (v.a avalik sektor). Üks ettevõtte kohta: kolleegid liituvad ettevõtte organisatsiooniga, haridus- ja avatud lähtekoodiga projektid aga taotlevad iga projekti jaoks eraldi. Vastavust taotletakse kontol, Rediacc vastab 24 tunni jooksul ja paketti uuendatakse iga 12 kuu järel. Paketil on oma piirangud: 3 korraga aktiivset masinat, 2 kasutajat (haridus- ja avatud lähtekoodiga projektidel 10), 25 hoidlat, 500 serveri seadistust kuus ja 25 GB Rediacci majutatud varunduse salvestusruumi. Mõni heakskiit algab 1 masinaga; kõik 3 lisanduvad 14 päeva jooksul. Idufirmade programm on mõeldud alla 5 aasta vanustele ettevõtetele, kes on kaasanud kuni 5M USD: 50% soodustust tasulisele Professional või Business paketile koos nende täielike piirangutega 24 kuuks. Iga taotluse vaatab läbi inimene. Pärast 24 kuud jätkub pakett hinnakirjajärgse hinnaga, uuest hinnast teatatakse enne selle esimest arvet ning enne seda saab paketti muuta või tühistada.",
-            "question": "Mis vahe on tasuta Professional paketil ja idufirmade programmil?"
+            "question": "Mis vahe on tasuta Professional paketil ja idufirmade programmil?",
+            "answer": "Tasuta Professional ei maksa midagi. See on mõeldud eraisikutele (isiklik või mitteäriline kasutus), haridusele, avatud lähtekoodile ning organisatsioonidele, kus on alla 50 töötaja ja viimase 12 kuu tulu koos rahastusega jääb alla 500K USD, sh ühe inimese ettevõtted (v.a avalik sektor). Üks ettevõtte kohta: kolleegid liituvad ettevõtte organisatsiooniga, haridus- ja avatud lähtekoodiga projektid aga taotlevad iga projekti jaoks eraldi. Vastavust taotletakse kontol, Rediacc vastab 24 tunni jooksul ja paketti uuendatakse iga 12 kuu järel. Paketil on oma piirangud: 3 korraga aktiivset masinat, 2 kasutajat (haridus- ja avatud lähtekoodiga projektidel 10), 25 hoidlat, 500 serveri seadistust kuus ja 25 GB Rediacci majutatud varunduse salvestusruumi. Mõni heakskiit algab 1 masinaga; kõik 3 lisanduvad 14 päeva jooksul. Idufirmade programm on mõeldud alla 5 aasta vanustele ettevõtetele, kes on kaasanud kuni 5M USD: 50% soodustust tasulisele Professional või Business paketile koos nende täielike piirangutega 24 kuuks. Iga taotluse vaatab läbi inimene. Pärast 24 kuud jätkub pakett hinnakirjajärgse hinnaga, uuest hinnast teatatakse enne selle esimest arvet ning enne seda saab paketti muuta või tühistada."
           },
           {
             "id": "billing",
-            "answer": "Tasulised paketid arveldatakse kuu või aasta kaupa. Aastane arveldus säästab {{percent}}%. Kõrgemale paketile üleminek jõustub kohe ja selle eest esitatakse arve: arve tuleb tasuda kahe nädala jooksul pärast väljastamist ning kui see on veel nädal hiljem tasumata, naaseb pakett tasuta tasemele. Hinnad ei sisalda käibemaksu, mis lisatakse vastavalt arveldusandmetele; väljaspool Eestit asuv kehtiva ELi käibemaksukohustuslase numbriga ettevõte käibemaksu ei maksa. Madalamale paketile üleminek rakendub järgmise arveldustsükli algusest, ilma trahvide ja tasudeta. Enterprise paketi eest esitab arve partner.",
-            "question": "Kuidas arveldamine toimib?"
+            "question": "Kuidas arveldamine toimib?",
+            "answer": "Tasulised paketid arveldatakse kuu või aasta kaupa. Aastane arveldus säästab {{percent}}%. Kõrgemale paketile üleminek jõustub kohe ja selle eest esitatakse arve: arve tuleb tasuda kahe nädala jooksul pärast väljastamist ning kui see on veel nädal hiljem tasumata, naaseb pakett tasuta tasemele. Madalamale paketile üleminek rakendub järgmise arveldustsükli algusest, ilma trahvide ja tasudeta. Enterprise paketi eest esitab arve partner."
+          },
+          {
+            "id": "vat",
+            "question": "Kas te võtate käibemaksu?",
+            "answer": "Hinnad on USD-s ja ei sisalda käibemaksu. Väljaspool ELi asuvad kliendid käibemaksu ei maksa, samuti mitte teises ELi riigis asuv kehtiva käibemaksukohustuslase numbriga ettevõte (pöördmaksustamine). Eesti kliendid ja ilma kehtiva käibemaksukohustuslase numbrita ELi kliendid maksavad käibemaksu, mis lisatakse arvele. Kui leht pakub valikut „Näita hindu käibemaksuga”, näitab see sinu riigi jaoks hinnangulist summat."
           },
           {
             "id": "cancel",
-            "answer": "Tühistatud tasulise paketi funktsioonid jäävad kehtima arveldusperioodi lõpuni, seejärel läheb konto üle Tasuta paketile või, kui vastavus tingimustele kehtib, tasuta Professional paketile. Sinu rakendused töötavad edasi ning Rediacci majutatud varundustel ja masinate uuendustel on sujuvaks lõpetamiseks 30 päeva.",
-            "linkLabel": "Mis töötab edasi, kui lõpetad maksmise",
-            "question": "Mis juhtub, kui tühistan?"
+            "question": "Mis juhtub, kui tühistan?",
+            "answer": "Tühistatud tasulise paketi funktsioonid jäävad kehtima arveldusperioodi lõpuni, seejärel läheb konto üle Tasuta paketile või, kui vastavus tingimustele kehtib, tasuta Professional paketile. Sinu rakendused töötavad edasi, Rediacci majutatud varundustel on sujuvaks lõpetamiseks 30 päeva ning uue paketi piiri ületavad masinad uuendavad oma litsentse edasi 30 päeva.",
+            "linkLabel": "Mis töötab edasi, kui lõpetad maksmise"
+          },
+          {
+            "id": "byo",
+            "question": "Miks maksta, kui mul on oma serverid?",
+            "answer": "Pakett maksab selle eest, mida Rediacc majutab ja pakub: kontoportaal ja API, tasulistes pakettides koos käideldavuse lubadusega; Rediacci majutatud konsool ja selle AI-krediit; Rediacci majutatud varunduse salvestusruum; litsentsid, mida sinu masinad kasutavad, koos nendega kaasnevate piirangutega; ning tugi. Seda, mille tood ise, ei mõõdeta ega arveldata kunagi: sinu serverid, sinu varunduse salvestusruum, sinu AI-võti, sinu GPU ja sinu identiteedipakkuja."
           },
           {
             "id": "enterprise",
             "question": "Mida Enterprise sisaldab?",
-            "answer": "Enterprise kohandatakse vajaduste järgi ja seda müüakse meie partnerite kaudu. Tingimused on läbiräägitavad, töökoormused jooksevad mitmel masinal ning see sisaldab pühendatud serveriruumi, kohandatud taastamislubadust ja 24/7/365 tuge. Lisaks turvaülevaatused ja regulaarsed harjutused."
+            "answer": "Enterprise algab {{enterpriseFrom}} litsentsist ehk {{enterpriseFrom}} samal ajal töötavast masinast, kus iga klastri sõlm loetakse üheks, mitte {{enterpriseFrom}} omanduses olevast serverist. See kohandatakse vajaduste järgi ja seda müüakse meie partnerite kaudu. Tingimused on läbiräägitavad, töökoormused jooksevad mitmel masinal ning see sisaldab pühendatud serveriruumi, kohandatud taastamislubadust ja 24/7/365 tuge. Lisaks turvaülevaatused ja regulaarsed harjutused."
           },
           {
             "id": "servers",
@@ -3018,12 +3086,14 @@
           "startFree": "Loo tasuta konto",
           "talkToSales": "Räägi müügitiimiga"
         },
-        "description": "Alustamiseks loo tasuta konto. Paigaldus võtab 5 minutit.",
-        "heading": "Kaitse infrastruktuuri."
+        "description": "Paigaldus võtab 5 minutit. Alustamiseks loo tasuta konto; makseandmeid pole vaja.",
+        "heading": "Käivita oma esimene rakendus oma serveris tasuta"
       },
       "hero": {
-        "subtitle": "Maksad masinate eest, mis teevad samal ajal Rediacci tööd, mitte kasutajate ega iga töötava serveri eest. Kaks tasuta võimalust; tasulised paketid alates {{price}} kuus.",
-        "title": "Rediacci hinnad"
+        "title": "Rediacci hinnad",
+        "subtitle": "Sa ostad litsentse. Üks litsents lubab ühel masinal korraga Rediacci tööd teha; servereid, mis vahepeal lihtsalt edasi töötavad, arvesse ei võeta, ja üks litsents katab kuus kuni {{perLicense}} erinevat masinat. Tasulised paketid alates {{price}} litsentsi kohta kuus.",
+        "start": "Alusta tasuta kolmel viisil: ilma kontota, tasuta kontoga või tasuta Professional paketiga, kui vastad tingimustele.",
+        "glossary": "Selle lehe sõnad: masin on arvuti või virtuaalmasin, milles töötab Rediacc; hoidla on üks rakendus koos oma andmebaasi ja failidega; server on hoidla töötav koopia."
       },
       "meta": {
         "description": "Alusta tasuta: ilma kontota või tasuta kontoga. Tingimustele vastajatele on Professional tasuta, tasulised paketid arvega. Peidetud tasusid pole.",
@@ -3127,7 +3197,7 @@
           {
             "key": "floatingLicenses",
             "label": "Ujuvad litsentsid",
-            "tooltip": "Mitu masinat saab korraga aktiivne olla. Masin läheb arvesse, kui see loob, kopeerib, teisaldab või taastab serverit või uuendab töötava serveri litsentsi, ning 5 tundi pärast seda. Iga ujuv litsents katab ühe masina. Professional müüb 1 kuni 5 litsentsi ja Business 1 kuni 39."
+            "tooltip": "Mitu masinat saab korraga aktiivne olla. Masin läheb arvesse, kui see loob, kopeerib, teisaldab või taastab serverit või uuendab töötava serveri litsentsi, ning 5 tundi pärast seda. Iga ujuv litsents katab korraga ühe masina ja kalendrikuu (UTC) jooksul kuni 5 erinevat masinat. Professional müüb 1 kuni 5 litsentsi ja Business 1 kuni 39."
           },
           {
             "key": "jobsPerMonth",
@@ -3182,19 +3252,23 @@
         "points": [
           {
             "title": "Sinu rakendused töötavad edasi.",
-            "body": "Olemasoleva serveri käivitamine ja töös hoidmine jätavad litsentsi aegumise kontrolli vahele, nii et paketi lõppemine ei lülita midagi välja."
+            "body": "Olemasoleva serveri käivitamine, taaskäivitamine ja töös hoidmine ei kontrolli, kas selle litsents on aegunud, nii et paketi lõppemine ei lülita midagi välja."
           },
           {
             "title": "Sinu andmed jäävad sinu omaks.",
-            "body": "Need jäävad sinu enda masinatesse, kättesaadavaks SSH kaudu sinu enda võtmetega, olenemata paketist."
+            "body": "Need jäävad sinu enda masinatesse, kuhu pääsed oma sisselogimisvõtmetega (SSH), olenemata paketist."
           },
           {
             "title": "Varundused jäävad taastatavaks {{days}} päevaks.",
             "body": "Rediacci majutatud varundustesse uusi koopiaid enam ei lisandu, kuid need jäävad {{days}} päevaks taastatavaks ja allalaaditavaks ning selle kohta saadetakse meeldetuletusi. Sinu enda salvestusruumis olevaid varundusi see ei mõjuta."
           },
           {
-            "title": "Uuendustel on {{days}} päeva sujuvat üleminekut.",
-            "body": "Tasuta paketi piiri ületavad masinad uuendavad oma litsentse edasi {{days}} päeva, mis annab aega nende arvu vähendada või taas tasuline pakett valida."
+            "title": "Uuendused jätkuvad {{days}} päeva.",
+            "body": "Pärast tasulise paketi lõppemist uuendavad tasuta paketi piiri ületavad masinad oma litsentse edasi {{days}} päeva: aega, et osa neist eemaldada või taas tasuline pakett valida."
+          },
+          {
+            "title": "Päev {{day}}: töötavad serverid töötavad edasi.",
+            "body": "Sellest hetkest keeldutakse uuendusest, mis ületab tasuta paketi piiri. Server töötab edasi ja seda saab taaskäivitada; kui selle litsents aegub (koopia oma {{copyDays}} päeva jooksul), peatuvad selle varundused, kuni sel on taas litsents."
           }
         ],
         "footer": "Aktiivset paketti on vaja ainult serverite loomiseks või kopeerimiseks.",
@@ -3204,12 +3278,6 @@
         "subtitle": "Lõppenud pakett viib konto üle Tasuta paketile. Midagi töötavat välja ei lülitata."
       },
       "ui": {
-        "billingToggle": {
-          "annual": "Aastane",
-          "annualSavings": "Säästa {{percent}}%",
-          "ariaLabel": "Arvestusperiood",
-          "monthly": "Igakuine"
-        },
         "contactUs": "Kohandatud hind",
         "cta": {
           "enterprise": {
@@ -3221,6 +3289,11 @@
         "vat": {
           "included": "Hindades on hinnanguliselt sees {{rate}}% käibemaks riigi {{country}} jaoks. Kehtiva käibemaksukohustuslase numbriga ettevõte ei pruugi seda maksta.",
           "label": "Näita hindu käibemaksuga"
+        },
+        "price": {
+          "perMonth": "/kuu",
+          "orYearly": "või {{price}}/aasta",
+          "orYearlySave": "või {{price}}/aasta (säästa {{percent}}%)"
         }
       }
     },
@@ -9951,8 +10024,9 @@
               "content": [
                 "<strong>\"Klaster\"</strong> tähendab kahte või enamat masinat, mida teenuste abil käitatakse koos ühtse salvestus- või arvutusvaramuna. <strong>\"Sõlm\"</strong> tähendab ühte klastri liikmeks olevat masinat. Sõlm on käesolevate tingimuste tähenduses igas mõttes masin ja iga sõlm kulutab ühe masinaaktiveerimise. Klastreid ei koondata ega soodustata: viiest sõlmest koosnev klaster kulutab viis masinaaktiveerimist.",
                 "<strong>Masinaaktiveerimiste ülempiir</strong> tähendab masinate maksimaalset arvu, millel võib korraga olla aktiveerimine. See on tellimusele märgitud. Avaldatud paketinäitajad masinaaktiveerimiste ülempiiri, suurima hoidla mahu, kuus tehtavate serveriseadistuste ja Rediacci majutatud varunduse salvestusruumi kohta on standardsed vaikeväärtused; tellimusvormis või partnerilepingus kokku lepitud näitaja asendab selle tellimuse vaikeväärtuse ning Enterprise-tellimusvorm võib määrata ükskõik millise neist kõrgemaks. Klasterdamine on saadaval ainult Enterprise-lepingute ja partnerilepingute alusel.",
-                "Masinaaktiveerimine kulub, kui hoidla luuakse, kopeeritakse või paigutatakse masinale, ning vabastatakse automaatselt pärast tegevusetuse perioodi. Üksnes infrastruktuuri ehitamine, sealhulgas klastri loomine ja sellega sõlmede liitmine, aktiveerimist ei kuluta.",
-                "Kui kõik aktiveerimised on kasutusel, võib Rediacc keelduda täiendava masina aktiveerimisest. Masinad, millel juba on aktiveerimine, jätkavad tööd ja võivad oma olemasolevaid litsentse uuendada ning Rediacc võib sellised uuendused ülempiiri ületamisena registreerida ja teiega tellimuse korrastamiseks ühendust võtta. Tasuta paketiga konto puhul võidakse keelduda uuendamisest, mis ületaks ülempiiri, välja arvatud selle konto tasulise tellimuse lõppemisele järgneva kolmekümne (30) päeva jooksul."
+                "Masinaaktiveerimine kulub, kui hoidla luuakse, kopeeritakse, teisaldatakse, taastatakse või paigutatakse masinale või kui sellel masinal asuva hoidla litsents väljastatakse või seda uuendatakse, ning vabastatakse automaatselt viis (5) tundi pärast viimast sellist sündmust. Päring, mis kinnitab olemasolevat litsentsi seda väljastamata või uuendamata, aktiveerimist ei kuluta. Üksnes infrastruktuuri ehitamine, sealhulgas klastri loomine ja sellega sõlmede liitmine, aktiveerimist ei kuluta.",
+                "Kui kõik aktiveerimised on kasutusel, võib Rediacc keelduda täiendava masina aktiveerimisest, kuni mõni aktiveerimine vabaneb või ülempiiri tõstetakse. Tasulise tellimuse korral jätkavad masinad, millel juba on aktiveerimine, tööd ja võivad oma olemasolevaid litsentse uuendada, olenemata sellest, kas uuendust taotleb masin ise või see tehakse CLI kaudu, ning Rediacc võib sellised uuendused ülempiiri ületamisena registreerida, teid sellest teavitada ja teiega tellimuse korrastamiseks ühendust võtta. Tasuta pakutava paketi puhul võidakse keelduda uuendamisest, mis ületaks ülempiiri, välja arvatud selle konto tasulise tellimuse lõppemisele järgneva kolmekümne (30) päeva jooksul.",
+                "Kui tellimusvormis ei ole sätestatud teisiti, võib iga masinaaktiveerimist kalendrikuu (UTC) jooksul kasutada kõige rohkem viis (5) erinevat masinat või tasuta pakutava paketi puhul kolm (3). Rediacc võib keelduda selles kuus järgmise masina aktiveerimisest; uuendamisest sellel alusel ei keelduta. Teisele riistvarale viidud masin loetakse selle piirangu kohaldamisel samaks masinaks, kuni selle litsentse pärast üleviimist jätkuvalt aktsepteeritakse."
               ],
               "title": "6.5 Masinaaktiveerimised, klastrid ja sõlmed"
             },
@@ -9975,7 +10049,7 @@
             },
             "enterprise": {
               "content": [
-                "Enterprise-tellimusi müüakse Rediacc partnerite kaudu või otse tellimusvormi alusel. Enterprise-tellimuse suhtes kehtivad käesolevad tingimused, Enterprise-tarkvaralitsents ja tellimusvorm. Tellimusvorm määrab masinaaktiveerimiste ülempiiri; kui ülempiiri ei ole läbi räägitud, kehtib nelikümmend (40) masinaaktiveerimist."
+                "Enterprise-tellimusi müüakse Rediacc partnerite kaudu või otse tellimusvormi alusel. Enterprise-tellimuse suhtes kehtivad käesolevad tingimused, Enterprise-tarkvaralitsents ja tellimusvorm. Tellimusvorm määrab masinaaktiveerimiste ülempiiri ja võib määrata punktis 6.5 nimetatud igakuise masinapiirangu; kui ülempiiri ei ole läbi räägitud, kehtib nelikümmend (40) masinaaktiveerimist."
               ],
               "title": "6.4 Enterprise-pakett"
             },

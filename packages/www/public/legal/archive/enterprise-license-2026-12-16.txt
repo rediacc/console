@@ -10,7 +10,7 @@ Where an Enterprise Subscription is purchased through a partner, fees and paymen
 2. Definitions
 
 - "Licensed Software" means the On-Premise Software and, where the Order Form includes it, the self-hosted account server software for running the Platform on the Customer's own infrastructure, in object code form, together with the updates Rediacc provides.
-- "Activation Ceiling" means the maximum number of Machines that may hold an activation at one time, as stated in the Order Form, or 25 where none is stated.
+- "Activation Ceiling" means the maximum number of Machines that may hold an activation at one time, as stated in the Order Form, or forty (40) where none is stated.
 - "Subscription Term" means the period stated in the Order Form, including renewals.
 - "Partner" means a reseller or service provider authorized by Rediacc to sell Enterprise Subscriptions.
 

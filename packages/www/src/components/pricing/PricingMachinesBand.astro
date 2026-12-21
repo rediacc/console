@@ -1,7 +1,7 @@
 ---
 /**
- * "You pay for machines at work, not machines you own." (#machines-at-work): the floating-license model in one
- * sentence pair and a small CSS timeline. Three machine rows each carry one short busy bar (the work plus the
+ * "You pay for machines at work, not machines you own." (#machines-at-work): the floating-license model, explained
+ * in full here only (the table, the slider and the FAQ point to it), and a small CSS timeline. Three machine rows each carry one short busy bar (the work plus the
  * MACHINE_AUTO_RELEASE_HOURS tail), placed so no two overlap, and a bracket reads "= 1 license": the bars never run at
  * the same time, so one license covers all three. The drawing is an illustration, never a measurement; its label
  * says what it shows. The link opens the FAQ's machine question (FAQSection gives each item an id).
@@ -9,6 +9,7 @@
 import { MACHINE_AUTO_RELEASE_HOURS } from '@rediacc/shared/subscription/constants';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
+import { MONTHLY_RULE, monthlyRuleStart } from './plan-table';
 import { formattersFor } from './plan-table-render';
 
 interface Props {
@@ -26,7 +27,14 @@ const machines = [1, 2, 3].map((n) => t(`${ns}.machine`, { n: fmt.number(n) }));
   <div class="machines-band-inner">
     <div class="machines-band-text">
       <h2>{t(`${ns}.heading`)}</h2>
-      <p>{t(`${ns}.body`, { hours: fmt.number(MACHINE_AUTO_RELEASE_HOURS) })}</p>
+      <p>
+        {t(`${ns}.body`, {
+          hours: fmt.number(MACHINE_AUTO_RELEASE_HOURS),
+          date: fmt.date(monthlyRuleStart()),
+          perLicense: fmt.number(MONTHLY_RULE.perLicense),
+          perSlot: fmt.number(MONTHLY_RULE.perSlot),
+        })}
+      </p>
       <a class="machines-band-link" href="#faq-machines">{t(`${ns}.link`)} <span aria-hidden="true">&rarr;</span></a>
     </div>
     <div class="machines-band-figure" role="img" aria-label={t(`${ns}.figureLabel`)}>

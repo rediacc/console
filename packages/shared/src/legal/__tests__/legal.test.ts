@@ -1,6 +1,16 @@
 import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { SUPPORTED_LANGUAGES } from '../../i18n/types.js';
+import {
+  ENTERPRISE_MIN_FLOATING_LICENCES,
+  MONTHLY_MACHINES_PER_LICENSE,
+  MONTHLY_MACHINES_PER_SLOT_NO_CHARGE,
+} from '../../subscription/constants.js';
+import { normalizeDigits, numberValues } from '../../subscription/prose-numbers.js';
+import { RULE_NUMBER_WORDS } from '../../subscription/rule-number-words.js';
 import {
   ACCEPTANCE_METHODS,
   CONSENT_MARKUP,
@@ -178,4 +188,103 @@ describe('the classification of the declared versions', () => {
       expect(found?.material).toBe(true);
     }
   );
+});
+
+describe('the Terms version of the monthly machine rule (PLAN-licensing-monthly-machines.md LM7)', () => {
+  it('2026-12-18 is the newest Terms, material and effective 2027-01-17', () => {
+    const versions = documentVersions('terms-of-service');
+    const latest = versions[versions.length - 1];
+    expect(latest.version).toBe('2026-12-18');
+    expect(latest.effective).toBe('2027-01-17');
+    expect(latest.material).toBe(true);
+    expect(termsAt(new Date('2027-01-16T23:59:59Z')).upcoming?.version).toBe('2026-12-18');
+    expect(termsAt(new Date('2027-01-17T00:00:00Z')).current.version).toBe('2026-12-18');
+  });
+});
+
+describe('the figures of Terms 6.4, 6.5 and the Enterprise licence equal the constants (LM7 parity)', () => {
+  const archive = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    '../../../../www/public/legal/archive'
+  );
+  /** The newest archived text of a document, as the manifest names it. */
+  const newest = (id: 'terms-of-service' | 'enterprise-license'): string => {
+    const versions = documentVersions(id);
+    const file = `${id}-${versions[versions.length - 1].version}.txt`;
+    return normalizeDigits(fs.readFileSync(path.join(archive, file), 'utf8'));
+  };
+  /** The text of a numbered Terms section, up to the next numbered heading. */
+  const section = (text: string, number: string): string => {
+    const start = text.search(new RegExp(`^${number.replace('.', '\\.')} `, 'm'));
+    expect(start, `section ${number}`).toBeGreaterThanOrEqual(0);
+    const rest = text.slice(start + number.length);
+    const end = rest.search(/^\d+\.\d+ /m);
+    return end < 0 ? rest : rest.slice(0, end);
+  };
+  /** Each "word (digit)" figure a clause states, read with the rule registry's English number words. */
+  const legalFigures = (clause: string): { word: string; value: number }[] =>
+    [...clause.matchAll(/([a-z-]+) \((\d+)\)/gi)].map((m) => ({
+      word: m[1].toLowerCase(),
+      value: Number(m[2]),
+    }));
+  /** The figure stated right before `tail` ("five (5) different Machines"), as word and digit. */
+  const figureBefore = (clause: string, tail: string): { word: string; value: number } => {
+    const at = clause.indexOf(tail);
+    expect(at, tail).toBeGreaterThanOrEqual(0);
+    const found = legalFigures(clause.slice(0, at)).at(-1);
+    expect(found, tail).toBeDefined();
+    return found as { word: string; value: number };
+  };
+  const stated = (value: number) => ({ word: RULE_NUMBER_WORDS.en[value]?.[0], value });
+
+  it('6.5 states MONTHLY_MACHINES_PER_LICENSE a month per activation and MONTHLY_MACHINES_PER_SLOT_NO_CHARGE at no charge', () => {
+    const monthly = section(newest('terms-of-service'), '6.5')
+      .split('\n')
+      .find((p) => p.includes('in a calendar month (UTC)'));
+    expect(monthly).toBeDefined();
+    const clause = monthly ?? '';
+    expect(figureBefore(clause, ' different Machines in a calendar month')).toEqual(
+      stated(MONTHLY_MACHINES_PER_LICENSE)
+    );
+    expect(figureBefore(clause, ' on a plan provided at no charge')).toEqual(
+      stated(MONTHLY_MACHINES_PER_SLOT_NO_CHARGE)
+    );
+    expect(clause).toMatch(/unless an Order Form states otherwise/);
+  });
+
+  it('6.4 lets the Order Form set the monthly limit and defaults the ceiling to ENTERPRISE_MIN_FLOATING_LICENCES', () => {
+    const clause = section(newest('terms-of-service'), '6.4');
+    expect(clause).toMatch(/may set the monthly Machine limit of Section 6\.5/);
+    expect(figureBefore(clause, ' Machine activations apply')).toEqual(
+      stated(ENTERPRISE_MIN_FLOATING_LICENCES)
+    );
+  });
+
+  it('the Enterprise licence defaults the Activation Ceiling to ENTERPRISE_MIN_FLOATING_LICENCES', () => {
+    const definition = newest('enterprise-license')
+      .split('\n')
+      .find((l) => l.includes('"Activation Ceiling" means'));
+    expect(definition).toBeDefined();
+    const clause = definition ?? '';
+    expect(figureBefore(clause, ' where none is stated')).toEqual(
+      stated(ENTERPRISE_MIN_FLOATING_LICENCES)
+    );
+    expect(numberValues(clause)).toEqual([ENTERPRISE_MIN_FLOATING_LICENCES]);
+  });
+
+  it('control: the reader catches the old "or 25" default and a word beside another digit', () => {
+    const old =
+      '- "Activation Ceiling" means the maximum number of Machines, as stated in the Order Form, or 25 where none is stated.';
+    expect(legalFigures(old)).toEqual([]);
+    expect(numberValues(old)).not.toContain(ENTERPRISE_MIN_FLOATING_LICENCES);
+    const drifted = 'no more than five (6) different Machines in a calendar month (UTC)';
+    expect(figureBefore(drifted, ' different Machines')).not.toEqual(
+      stated(MONTHLY_MACHINES_PER_LICENSE)
+    );
+    const twoPerSlot =
+      'five (5) different Machines in a calendar month (UTC), or two (2) on a plan provided at no charge';
+    expect(figureBefore(twoPerSlot, ' on a plan provided at no charge')).not.toEqual(
+      stated(MONTHLY_MACHINES_PER_SLOT_NO_CHARGE)
+    );
+  });
 });

@@ -16,13 +16,19 @@
  * mirrored in SERVICE_TERMS below with the path each one comes from.
  */
 import { CREDIT_USD } from '@rediacc/shared/ai-credits';
+import { LEGAL_DOCUMENTS } from '@rediacc/shared/legal/documents.generated';
 import type { FeatureFlags, PlanCode } from '@rediacc/shared/subscription';
 import {
   FREE_PROFESSIONAL_SPECIAL_USER_CAP,
   getPlanBaseLimits,
+  MONTHLY_MACHINES_PER_LICENSE,
+  MONTHLY_MACHINES_PER_SLOT_NO_CHARGE,
+  PLAN_PRICING,
 } from '@rediacc/shared/subscription/constants';
+import { LICENSE_RULE_VALUES } from '@rediacc/shared/subscription/license-rule-values';
 import { ONPREM_FREE_TIER_LIMITS } from '@rediacc/shared/subscription/onprem-free-tier';
 import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
+import type { SizeItModel } from './size-it';
 
 export const GIB = 1024 ** 3;
 
@@ -77,9 +83,10 @@ export const FOLD_PAID_GROUP: readonly ColumnId[] = [
   'enterprise',
 ] as const;
 
-/** The six visible rows, in order. */
+/** The seven visible rows, in order. */
 export const MAIN_ROWS = [
   'machines',
+  'monthlyMachines',
   'repositories',
   'repoSize',
   'setups',
@@ -135,14 +142,40 @@ export const SERVICE_TERMS = {
    * SOFT_LANDING_DAYS, the days a machine renewal over the Free plan's limit still passes; `repoLicenseAfterEndDays` is
    * the hard expiry of a repository license issued on the paid plan, the plan's end plus 60 days
    * (computeRepoLicenseWindows), which is how long resizing and expanding keep working without a new license.
+   * `copyLicenseDays` is the longest a copy's (fork's) repository license lasts before it must renew (the same
+   * function: forks get 7 days), so a copy whose renewal is refused loses its current license within it. Both come from
+   * LICENSE_RULE_VALUES (generated from the account source and held to it by check-rule-registry), never typed here.
    */
   lapse: {
     invoiceDueDays: 14,
     unpaidGraceDays: 7,
     hostedRestoreDays: 30,
-    softLandingDays: 30,
+    softLandingDays: LICENSE_RULE_VALUES.softLandingDays,
     repoLicenseAfterEndDays: 60,
+    copyLicenseDays: LICENSE_RULE_VALUES.copyLicenseDays,
   },
+} as const;
+
+/**
+ * The monthly rule (MONTHLY_MACHINES_PER_LICENSE, MONTHLY_MACHINES_PER_SLOT_NO_CHARGE) is enforced from the effective
+ * date of the Terms version that introduced it, as private/account/src/services/monthly-machines.ts reads it
+ * (MONTHLY_MACHINES_TERMS_VERSION, with the same published fallback).
+ */
+const MONTHLY_RULE_TERMS_VERSION = '2026-12-18';
+const MONTHLY_RULE_FALLBACK = '2027-01-17';
+
+/** The UTC date (YYYY-MM-DD) from which the monthly rule is enforced. */
+export function monthlyRuleStart(): string {
+  const version = LEGAL_DOCUMENTS['terms-of-service']?.versions.find(
+    (v) => v.version === MONTHLY_RULE_TERMS_VERSION
+  );
+  return version?.effective ?? MONTHLY_RULE_FALLBACK;
+}
+
+/** The monthly rule's figures: per license (paid), per machine slot (no charge), and its start date. */
+export const MONTHLY_RULE = {
+  perLicense: MONTHLY_MACHINES_PER_LICENSE,
+  perSlot: MONTHLY_MACHINES_PER_SLOT_NO_CHARGE,
 } as const;
 
 /** Identity rows, from PLAN_FEATURES (PLAN-identity-sso.md R2: OIDC, domains and JIT from Professional; enforcement, SCIM and group mapping from Business). */
@@ -170,16 +203,15 @@ export type RowId =
   | 'offline'
   | 'sla'
   | 'grace'
-  | 'byoServers'
   | 'byoBackup'
-  | 'byoAiKey'
-  | 'byoGpu';
+  | 'byoAiKey';
 
 /** The fold's sections and their rows, before the staircase order. */
 export type FoldSection = 'usage' | 'byo' | 'backup' | 'console' | 'access' | 'service';
 export const FOLD_SECTION_ROWS: Readonly<Record<FoldSection, readonly RowId[]>> = {
   usage: [
     'machines',
+    'monthlyMachines',
     'repositories',
     'repoSize',
     'setups',
@@ -188,11 +220,14 @@ export const FOLD_SECTION_ROWS: Readonly<Record<FoldSection, readonly RowId[]>> 
     'cpus',
     'passes',
   ],
-  // Customer-supplied rows: what the customer brings and Rediacc never meters or charges for.
-  byo: ['byoServers', 'byoGpu', 'byoBackup', 'byoAiKey', 'orgSso'],
+  // Customer-supplied rows whose plans differ: the customer's own servers and GPU work the same on every plan, so the
+  // line under the table says it once instead of two rows of identical ticks.
+  byo: ['byoBackup', 'byoAiKey'],
   backup: ['backupStorage', 'destinations', 'retention', 'window', 'forensics'],
   console: ['agents', 'console', 'ai'],
-  access: ['domainsJit', 'auditLog', 'ssoDirectory'],
+  // Signing in with the company identity provider (every Professional, Business and Enterprise) beside requiring it
+  // for everyone with directory sync (Business and Enterprise).
+  access: ['orgSso', 'domainsJit', 'auditLog', 'ssoDirectory'],
   service: ['grace', 'offline', 'sla'],
 };
 
@@ -260,6 +295,82 @@ export function workedExample(): {
     licenses,
     repositories: (base.maxRepositories ?? 0) * licenses,
     setups: base.maxRepoLicenseIssuancesPerMonth * licenses,
+  };
+}
+
+/**
+ * The most machines and users a plan sells, for the "Size it" bar (size-it.ts): PLAN_FLOATING_LICENCES and
+ * PLAN_CAPS through PLAN_LIMIT_TABLE. `users` is null where the plan has no user limit.
+ */
+export function planCeilings(column: 'community' | 'professional' | 'business'): {
+  machines: number;
+  users: number | null;
+} {
+  const { code } = COLUMN_DEFS[column];
+  return {
+    machines:
+      PLAN_LIMIT_TABLE[code].floatingLicences.max ?? PLAN_LIMIT_TABLE[code].floatingLicences.min,
+    users: getPlanBaseLimits(code, 'paid').maxUsers,
+  };
+}
+
+/**
+ * The counts each audience of the "Size it" block opens with (operator ruling R9, 2026-12-21): one machine and one
+ * person for the individual audience (`you`, the Free account), three machines and five people for `teams`
+ * (Professional). Presets, not plan facts: sizeItModel checks they land inside each audience.
+ */
+export const SIZE_IT_DEFAULTS = {
+  you: { machines: 1, people: 1 },
+  teams: { machines: 3, people: 5 },
+} as const;
+
+/** Slider stops between the plan boundaries: round figures a visitor recognizes. */
+const MACHINE_STOPS_BETWEEN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 35];
+const PEOPLE_STOPS_BETWEEN = [1, 2, 3, 4, 5, 6, 8, 10, 15, 20];
+
+/**
+ * The "Size it" block's model, from the constants: the free account, Professional and Business up to their
+ * ceilings, then Enterprise with none; the per-license prices and license ceilings of the two self-serve paid plans
+ * (PLAN_PRICING, PLAN_FLOATING_LICENCES); the slider stops, which land on every boundary (Professional's 5
+ * machines and 25 users, Business's 39 machines, Enterprise's 40, and one person past Professional's users); the
+ * audience defaults; and the most machines and people free Professional holds.
+ */
+export function sizeItModel(): SizeItModel {
+  const step = (plan: 'community' | 'professional' | 'business') => {
+    const { machines, users } = planCeilings(plan);
+    return { plan, machines, people: users };
+  };
+  const price = (plan: 'professional' | 'business') => {
+    const { monthlyPriceCents, annualPriceCents } = PLAN_PRICING[COLUMN_DEFS[plan].code];
+    return { monthlyCents: monthlyPriceCents, annualCents: annualPriceCents };
+  };
+  const pro = planCeilings('professional');
+  const business = planCeilings('business');
+  const proUsers = pro.users ?? 0;
+  const enterpriseFrom = PLAN_LIMIT_TABLE.ENTERPRISE.floatingLicences.min;
+  const freePro = freeProfessionalFacts();
+  return {
+    ladder: [
+      step('community'),
+      step('professional'),
+      step('business'),
+      { plan: 'enterprise', machines: null, people: null },
+    ],
+    prices: { professional: price('professional'), business: price('business') },
+    licenceMax: { professional: pro.machines, business: business.machines },
+    defaults: {
+      you: { ...SIZE_IT_DEFAULTS.you },
+      teams: { ...SIZE_IT_DEFAULTS.teams },
+    },
+    stops: {
+      machines: [
+        ...MACHINE_STOPS_BETWEEN.filter((n) => n < business.machines),
+        business.machines,
+        enterpriseFrom,
+      ],
+      people: [...PEOPLE_STOPS_BETWEEN.filter((n) => n < proUsers), proUsers, proUsers + 1],
+    },
+    freePro: { machines: freePro.machines, people: freePro.specialUsers },
   };
 }
 

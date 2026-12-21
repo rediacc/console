@@ -1063,7 +1063,7 @@
           "title": "2. Begriffsbestimmungen",
           "items": [
             "<strong>„Lizenzierte Software“</strong> bezeichnet die On-Premise-Software und, soweit das Bestellformular sie umfasst, die Software des selbst gehosteten Kontoservers zum Betrieb der Plattform auf der eigenen Infrastruktur des Kunden, in Objektcode-Form, zusammen mit den von Rediacc bereitgestellten Updates.",
-            "<strong>„Aktivierungsobergrenze“</strong> bezeichnet die Höchstzahl an Maschinen, die gleichzeitig eine Aktivierung halten dürfen, wie im Bestellformular angegeben, oder 25, wenn keine angegeben ist.",
+            "<strong>„Aktivierungsobergrenze“</strong> bezeichnet die Höchstzahl an Maschinen, die gleichzeitig eine Aktivierung halten dürfen, wie im Bestellformular angegeben, oder vierzig (40), wenn keine angegeben ist.",
             "<strong>„Abonnementlaufzeit“</strong> bezeichnet den im Bestellformular genannten Zeitraum einschließlich Verlängerungen.",
             "<strong>„Partner“</strong> bezeichnet einen von Rediacc zum Verkauf von Enterprise-Abonnements autorisierten Wiederverkäufer oder Dienstleister."
           ]
@@ -2503,17 +2503,13 @@
     },
     "pricing": {
       "calculator": {
-        "description": "Zwei Fragen ergeben eine Schätzung mit Tarif, Limits und Preis. Gespeichert wird erst, wenn Sie ein Angebot anfordern.",
+        "description": "Nutzt Ihre Größe von oben. Geben Sie an, wer Sie sind und wie groß Ihre größte Anwendung ist, um den Tarif, seine Limits und die Gründe zu sehen, und fordern Sie dann ein PDF-Angebot oder ein Partnerangebot an. Gespeichert wird erst, wenn Sie es anfordern.",
         "fields": {
-          "cpus": "Logische CPUs der größten Maschine",
-          "licenses": "Gleichzeitig aktive Maschinen",
+          "cpus": "CPUs der größten Maschine",
           "repositories": "Anzahl der Repositories",
-          "term": "Laufzeit",
-          "licensesTip": "Die meisten Teams brauchen 1 bis 2; das ist nicht Ihre gesamte Serverzahl. Eine Maschine zählt, während sie einen Server erstellt, kopiert, verschiebt oder wiederherstellt oder die Lizenz eines laufenden Servers verlängert, und noch 5 Stunden danach.",
-          "cpusTip": "Logische CPUs: Kerne mal Threads; der Befehl nproc zeigt sie an. Ein typischer Cloud-Server hat 2 bis 16.",
-          "users": "Benutzer"
+          "cpusTip": "Logische CPUs: Kerne mal Threads; der Befehl nproc zeigt sie an. Ein typischer Cloud-Server hat 2 bis 16."
         },
-        "heading": "Preis berechnen",
+        "heading": "Schriftliches Angebot anfordern",
         "kinds": {},
         "limits": {
           "cpus": "CPUs pro Maschine",
@@ -2536,7 +2532,6 @@
           "number": "Angebot {{number}}, gültig bis {{date}}.",
           "working": "Angebot wird erstellt"
         },
-        "termSave": "{{pct}} % sparen",
         "stepper": {},
         "qualify": {},
         "more": {
@@ -2560,7 +2555,7 @@
           "apply": "Bewerben"
         },
         "offer": {
-          "recap": "{{plan}} mit {{licenses}}, {{term}}: {{price}}",
+          "recap": "{{plan}} mit {{licenses}}: {{price}}",
           "licenseOne": "1 Lizenz",
           "licenseMany": "{{n}} Lizenzen",
           "email": "Geschäftliche E-Mail-Adresse",
@@ -2575,9 +2570,6 @@
             "nextDirect": "Wir haben Ihnen das PDF per E-Mail geschickt. Es wurde nichts an einen Partner weitergegeben."
           }
         },
-        "bar": {
-          "details": "Einzelheiten"
-        },
         "band": {
           "legend": "Wie groß ist Ihre Organisation?",
           "options": {
@@ -2587,12 +2579,13 @@
             "medium": "50 bis 250",
             "large": "Über 250"
           },
-          "specialEducation": "Bildung oder Open Source? Professional ist kostenlos.",
-          "specialNoncommercial": "Nichtkommerzielle Nutzung? Professional ist kostenlos."
+          "specialEducation": "Bildung oder Open Source",
+          "specialNoncommercial": "private oder nichtkommerzielle Nutzung",
+          "specialLead": "Professional ist kostenlos für:"
         },
         "size": {
           "legend": "Wie groß ist Ihre größte Anwendung heute, mit Datenbank und Dateien?",
-          "help": "Prüfen Sie das mit du oder der Größenabfrage Ihrer Datenbank; planen Sie Luft für Wachstum ein.",
+          "help": "Zählen Sie die Anwendung, ihre Datenbank und hochgeladene Dateien zusammen, und planen Sie Luft für Wachstum ein.",
           "options": {
             "under10": "Unter 10 GB",
             "upto100": "10 bis 100 GB",
@@ -2632,12 +2625,11 @@
         "why": {
           "cheaper": "{{plan}} würde passen, wenn {{conditions}}.",
           "beyondFree": "Ihre Werte gehen über das hinaus, was Professional, kostenlos bei Erfüllung der Voraussetzungen, abdeckt: 3 gleichzeitig aktive Maschinen, 2 Benutzer (10 für Bildungs- und Open-Source-Projekte), 25 Repositories und 100 GB pro Anwendung.",
-          "headroom": "{{plan}} deckt all das ab. {{next}} bräuchten Sie, wenn {{conditions}}.",
+          "headroom": "{{next}} bräuchten Sie, wenn {{conditions}}.",
           "and": "und",
           "or": "oder",
           "sizeBusiness": "Bis 500 GB passt Business; mehr laut Angebot.",
-          "qualifySolo": "Professional ist für Einzelpersonen kostenlos.",
-          "qualifyOrg": "Professional ist kostenlos für Organisationen mit weniger als 50 Beschäftigten und unter 500.000 USD Umsatz plus Finanzierung.",
+          "qualifyOrg": "Professional ist kostenlos für Unternehmen mit weniger als 50 Beschäftigten und unter 500.000 USD Umsatz plus Finanzierung, Ein-Personen-Unternehmen eingeschlossen.",
           "qualifySpecial": "Professional ist kostenlos für Bildung, Open Source und nichtkommerzielle Nutzung.",
           "cond": {
             "size": "Ihre größte Anwendung höchstens {{n}} GB groß wäre",
@@ -2654,10 +2646,15 @@
             "users": "mehr als {{n}} Personen Zugriff brauchen",
             "repositories": "Sie mehr als {{n}} Repositories brauchen"
           },
-          "needMoreSolo": "Mehr nötig? Professional ist für Einzelpersonen kostenlos: 2 Benutzer, 25 Repositories, 100 GB.",
           "needMoreOrg": "Mehr nötig? Professional ist kostenlos für Organisationen mit weniger als 50 Beschäftigten und unter 500.000 USD Umsatz plus Finanzierung: 2 Benutzer, 25 Repositories, 100 GB.",
           "needMoreSpecial": "Mehr nötig? Professional ist kostenlos für Bildung, Open Source und nichtkommerzielle Nutzung: 2 Benutzer (10 für Bildungs- und Open-Source-Projekte), 25 Repositories, 100 GB.",
-          "freeProWouldNotFit": "Das kostenlose Professional umfasst bis zu 2 Benutzer (10 für Bildungs- und Open-Source-Projekte), 25 Repositories, 100 GB und 3 gleichzeitig aktive Maschinen und würde hier deshalb nicht ausreichen."
+          "freeProMiss": {
+            "users": "Das kostenlose Professional deckt bis zu {{limit}} Benutzer ab; Sie brauchen {{n}}.",
+            "machines": "Das kostenlose Professional deckt bis zu {{limit}} gleichzeitig aktive Maschinen ab; Sie brauchen {{n}}.",
+            "repositories": "Das kostenlose Professional deckt bis zu {{limit}} Repositories ab; Sie brauchen {{n}}.",
+            "cpus": "Das kostenlose Professional deckt Maschinen mit bis zu {{limit}} CPUs ab; Ihre hat {{n}}.",
+            "size": "Das kostenlose Professional deckt Apps bis {{limit}} GB ab; Ihre ist größer."
+          }
         },
         "result": {
           "customEstimate": "Etwa {{price}} pro Jahr zum Listenpreis",
@@ -2665,13 +2662,7 @@
           "plan": {
             "FREE": "Kostenlose Lizenz (ohne Konto)"
           },
-          "amount": "{{price}} pro {{unit}}",
-          "unitYear": "Jahr",
-          "unitMonth": "Monat",
           "breakdownAnnual": "{{perLicense}} pro Lizenz, etwa {{perMonth}} pro Lizenz und Monat",
-          "breakdownMonthly": "{{perLicense}} pro Lizenz und Monat",
-          "saving": "Spart {{amount}} pro Jahr gegenüber monatlicher Abrechnung",
-          "savingHint": "Jährlich zahlen und {{pct}} % sparen",
           "freeLicense": "{{price}}, ohne Registrierung",
           "freeAccount": "{{price}}, ohne Zahlungsdaten",
           "freeProfessional": "{{price}}, Professional ist für Sie kostenlos",
@@ -2685,35 +2676,30 @@
           "reposMany": "{{n}} Repositories",
           "empty": "Wählen Sie die Größe Ihrer Organisation, um eine Schätzung zu sehen.",
           "estimate": "Unsere Schätzung: {{plan}}",
-          "assumed": "Wir haben angenommen: {{users}}, {{repositories}}, {{size}}, {{machines}} gleichzeitig aktiv, {{cpus}} CPUs pro Maschine. Das sind typische Werte für ein Team Ihrer Größe, keine Messungen bei Ihnen.",
+          "assumed": "Angenommen haben wir {{repositories}}, {{size}} und {{cpus}} CPUs pro Maschine.",
           "machinesOne": "1 Maschine",
           "machinesMany": "{{n}} Maschinen",
+          "totals": "{{yearly}} pro Jahr oder {{monthly}} pro Monat (jährlich sparen Sie {{saved}})",
+          "math": "{{licenses}} × {{price}} = {{yearly}} pro Jahr, {{vat}}",
           "loading": "Wird berechnet"
         },
-        "terms": {
-          "monthly": "Monatlich",
-          "y1": "1 Jahr",
-          "y2": "2 Jahre",
-          "y3": "3 Jahre"
-        },
+        "terms": {},
         "tiers": {}
       },
       "table": {
-        "caption": "Rediacc-Tarife im Vergleich: Maschinen, Repositories, Repository-Größe, Server-Setups, Benutzer und Backup-Speicher",
         "groups": {
           "free": "Kostenlos",
           "paid": "Kostenpflichtig",
           "qualify": "Bei Berechtigung"
         },
         "planHeader": "Tarif",
-        "bestForLabel": "Ideal für",
         "bestFor": {
           "free": "Rediacc auf einer Maschine ausprobieren, ohne Registrierung",
           "community": "Eine Person mit wenigen Repositories und eigenem Backup-Speicher",
           "professionalFree": "Einzelpersonen, Bildung, Open Source, nichtkommerzielle Nutzung und kleine Organisationen",
           "professional": "Kleine Teams mit einigen Produktionsmaschinen",
           "business": "Wachsende Teams, die größere Repositories, mehr Maschinen und verpflichtendes Single Sign-on brauchen",
-          "enterprise": "{{n}} oder mehr Maschinen, erworben über einen zertifizierten Partner"
+          "enterprise": "{{n}} oder mehr Lizenzen: gleichzeitig arbeitende Maschinen, nicht Server in Ihrem Besitz. Erworben über einen zertifizierten Partner."
         },
         "priceNote": {
           "free": "{{name}}, wird alle {{hours}} Stunden erneuert",
@@ -2726,7 +2712,6 @@
           "paid": "{{plan}} wählen",
           "apply": "Bewerben"
         },
-        "licenseDefinition": "Eine Lizenz wird {{hours}} Stunden, nachdem ihre Maschine zuletzt einen Server erstellt, kopiert, verschoben oder wiederhergestellt oder eine Lizenz verlängert hat, wieder frei, sodass eine Lizenz mit der Zeit viele Maschinen abdeckt.",
         "example": "Beispiel: {{licenses}} Professional-Lizenzen = {{repositories}} Repositories, {{setups}} Setups pro Monat.",
         "fairUse": {
           "line": "Faire Nutzung: {{n}} neue Kostenlose Lizenzen pro Netzwerk alle {{hours}} Stunden",
@@ -2735,18 +2720,19 @@
         "allPlansInclude": "Jeder Tarif enthält verschlüsselte Repositories, Kopien laufender Systeme in Sekunden und Wiederherstellungen von früheren Zeitpunkten.",
         "qualify": {
           "cta": "Kostenlos bewerben",
-          "short": "Kostenlos bei Berechtigung",
           "heading": "Kostenloses Professional",
           "lead": "Für Einzelpersonen, kleine Unternehmen, Bildung und Open Source.",
           "points": {
-            "individuals": "Einzelpersonen und nichtkommerzielle Nutzung",
+            "individuals": "Einzelpersonen, für private oder nichtkommerzielle Nutzung",
             "education": "Bildungs- und Open-Source-Projekte",
-            "companies": "Unternehmen mit weniger als 50 Beschäftigten und weniger als 500.000 USD Umsatz plus Finanzierung in den letzten 12 Monaten",
+            "companies": "Unternehmen mit weniger als 50 Beschäftigten und weniger als 500.000 USD Umsatz plus Finanzierung in den letzten 12 Monaten, Ein-Personen-Unternehmen eingeschlossen",
             "limits": "{{users}} Benutzer ({{specialUsers}} für Bildung und Open Source), {{machinesAtOnce}}",
-            "machinesAtOnce": "{{machines}} gleichzeitig aktive Maschinen"
+            "machinesAtOnce": "{{machines}} gleichzeitig aktive Maschinen",
+            "onePerCompany": "Eines pro Unternehmen: Kolleginnen und Kollegen treten der Organisation des Unternehmens bei"
           },
           "machinesTip": "Manche Freigaben beginnen mit 1 Maschine; die vollen {{machines}} folgen innerhalb von 14 Tagen.",
-          "note": "Antwort innerhalb von 24 Stunden. Alle 12 Monate erneuert."
+          "note": "Antwort innerhalb von 24 Stunden. Alle 12 Monate erneuert.",
+          "short": "Kostenlos bei Berechtigung"
         },
         "startup": {
           "heading": "Startups: 50 % Rabatt",
@@ -2781,7 +2767,7 @@
         "rows": {
           "machines": {
             "label": "Gleichzeitig aktive Maschinen",
-            "tip": "Eine Maschine zählt, während sie einen Server erstellt, kopiert, verschiebt oder wiederherstellt oder die Lizenz eines laufenden Servers verlängert, und noch {{hours}} Stunden danach. Zwischen diesen Zeitpunkten zählen laufende Server nicht, und sie laufen in jedem Fall weiter."
+            "tip": "Maschinen, die gleichzeitig für Rediacc arbeiten, nicht Maschinen, die Sie besitzen. Ist das Limit erreicht, werden neue Erstellungen, Kopien, Verschiebungen und Wiederherstellungen abgelehnt, nicht in eine Warteschlange gestellt, bis eine Lizenz frei wird oder Sie Lizenzen hinzufügen. Wie Maschinen gezählt werden, steht direkt unter der Tabelle."
           },
           "repositories": {
             "label": "Anzahl Repositories",
@@ -2827,16 +2813,16 @@
             "tip": "Ein Protokoll darüber, wer was im Konto getan hat, für Prüfungen und Compliance."
           },
           "orgSso": {
-            "label": "Ihr Identitätsanbieter (SSO)",
-            "tip": "Teammitglieder melden sich über den Identitätsanbieter des Unternehmens (OIDC) an statt mit eigenen Passwörtern."
+            "label": "Anmeldung über Ihren Identitätsanbieter (SSO)",
+            "tip": "Teammitglieder melden sich über den Identitätsanbieter des Unternehmens (OIDC) an statt mit eigenen Passwörtern: Professional (kostenlos oder kostenpflichtig), Business und Enterprise."
           },
           "domainsJit": {
             "label": "Verifizierte Domains und Just-in-Time-Bereitstellung",
             "tip": "Weist Unternehmensdomains nach, sodass Kollegen bei ihrer ersten Anmeldung automatisch der Organisation beitreten."
           },
           "ssoDirectory": {
-            "label": "Verpflichtendes SSO und Verzeichnissynchronisierung",
-            "tip": "Macht die Anmeldung über das Unternehmen verpflichtend und hält Mitglieder und Teams mit dem Unternehmensverzeichnis synchron."
+            "label": "SSO für alle verpflichtend und Verzeichnissynchronisierung",
+            "tip": "Macht die Anmeldung über das Unternehmen für jedes Mitglied verpflichtend und hält Mitglieder und Teams mit dem Unternehmensverzeichnis synchron: Business und Enterprise."
           },
           "backupStorage": {
             "label": "Backup-Speicher",
@@ -2870,14 +2856,6 @@
             "label": "Wenn ein Abonnement ausläuft",
             "tip": "Laufende Server arbeiten weiter. Eine unbezahlte Rechnung ist nach {{due}} Tagen fällig; {{grace}} Tage später läuft das Konto im Gratis-Tarif weiter."
           },
-          "byoServers": {
-            "label": "Ihre Server",
-            "tip": "Rediacc läuft in jedem Tarif auf Ihren eigenen Maschinen, in jeder Cloud oder im eigenen Rechenzentrum. Rediacc hostet nie Ihre Server."
-          },
-          "byoGpu": {
-            "label": "Ihre GPU für lokale KI",
-            "tip": "Führen Sie KI-Modelle auf Ihrer eigenen NVIDIA-GPU aus: rdc server install --ai wählt ein Katalogmodell wie Gemma passend zum verfügbaren VRAM. Offline-Pakete inklusive."
-          },
           "byoBackup": {
             "label": "Ihr Backup-Speicher",
             "tip": "Sichern Sie in jeden S3-kompatiblen Bucket, der Ihnen gehört. Seine Größe wird nie abgerechnet; die Zeile Backup-Ziele zeigt, wie viele Sie hinzufügen können."
@@ -2889,6 +2867,10 @@
           "checkpoints": {
             "label": "Checkpoints (Befehl rdc repo commit)",
             "tip": "Ein Checkpoint sichert die ganze Anwendung (App, Datenbank, Dateien), damit Sie oder ein KI-Agent sehen können, was sich geändert hat, und auf einer neuen Kopie zurückgehen können. Checkpoints zählen nicht zu Ihrem Repository-Limit."
+          },
+          "monthlyMachines": {
+            "label": "Verschiedene Maschinen pro Lizenz und Monat",
+            "tip": "Ab {{date}}. Eine Lizenz deckt jeweils eine Maschine ab und bis zu {{perLicense}} verschiedene Maschinen pro Kalendermonat (UTC); kostenlose Tarife decken {{perSlot}} pro Maschinenplatz ab. Eine Maschine zählt für den Monat, wenn auf ihr ein neuer Server, eine Kopie, eine Verschiebung oder eine Wiederherstellung lizenziert wird."
           }
         },
         "values": {
@@ -2902,7 +2884,7 @@
           "included": "Inklusive",
           "notIncluded": "Nicht enthalten",
           "ownStorage": "Eigener Speicher",
-          "freeMachines": "Jede Maschine, bis zu {{perMachine}} Kostenlose Lizenzen je Maschine",
+          "freeMachines": "Beliebig viele, im Rahmen fairer Nutzung",
           "freeRepositories": "Bis zu {{n}} pro Maschine",
           "fairUse": "Im Rahmen fairer Nutzung",
           "noAccountNeeded": "Kein Konto nötig",
@@ -2945,7 +2927,6 @@
           "quoteDefault": "Laut Ihrem Angebot (Standard {{value}})",
           "hostedQuoteDefault": "Von Rediacc gehostet, laut Ihrem Angebot (Standard {{size}})"
         },
-        "bestForTip": "Für wen sich welcher Tarif am besten eignet. Jeder kann jeden Tarif wählen, dessen Limits passen.",
         "trustLine": {
           "noLicense": "Lizenzen zählen aktive Maschinen, nicht jeden laufenden Server",
           "cancel": "Monatlich jederzeit kündbar",
@@ -2954,67 +2935,154 @@
         "payLess": {
           "heading": "So zahlen Sie weniger",
           "yearly": {
-            "heading": "Jährlich zahlen: {{percent}} % sparen",
-            "lead": "Für jeden kostenpflichtigen Tarif.",
-            "points": {
-              "plans": "Professional und Business",
-              "same": "Gleicher Tarif, gleiche Limits",
-              "when": "Wählen Sie beim Abschluss die jährliche Zahlung"
-            },
-            "cta": "Jahrespreise ansehen"
+            "points": {}
           },
           "rulesLink": "Regeln für das kostenlose Professional und das Startup-Programm"
         },
         "hostedFootnote": "Von Rediacc gehostet = von Rediacc auf unserer Infrastruktur betrieben. Ihre Server laufen immer auf Ihrer.",
-        "byoLine": "Bringen Sie eigene Server, eigenen Backup-Speicher, KI-Schlüssel, GPU und Identitätsanbieter mit: Rediacc misst ihre Nutzung nie und berechnet nichts dafür.",
-        "freeAccounts": "Eine kostenlose Organisation pro Person und ein kostenloses Professional pro Unternehmen. Ein Repository bleibt bei der Organisation, die es zuerst lizenziert hat."
+        "byoLine": "Eigene Server, GPU, eigenen Backup-Speicher und KI-Schlüssel bringen Sie in jedem Tarif mit, Ihren Identitätsanbieter ab Professional: Rediacc misst ihre Nutzung nie und berechnet nichts dafür.",
+        "freeAccounts": "Eine kostenlose Organisation pro Person und ein kostenloses Professional pro Unternehmen. Ein Repository bleibt bei der Organisation, die es zuerst lizenziert hat.",
+        "caption": "Rediacc-Tarife im Vergleich: Maschinen, Repositories, Repository-Größe, Server-Setups, Benutzer und Backup-Speicher",
+        "bestForLabel": "Ideal für",
+        "bestForTip": "Für wen sich welcher Tarif am besten eignet. Jeder kann jeden Tarif wählen, dessen Limits passen.",
+        "highlight": {
+          "business": "Ideal für wachsende Teams"
+        }
       },
       "machinesBand": {
         "heading": "Sie zahlen für Maschinen bei der Arbeit, nicht für Maschinen, die Sie besitzen.",
-        "body": "Eine Maschine zählt, während sie einen Server erstellt, kopiert, verschiebt oder wiederherstellt oder die Lizenz eines laufenden Servers verlängert, und noch {{hours}} Stunden danach. Laufende Server belegen dazwischen keine Lizenz, so deckt eine Lizenz mit der Zeit viele Maschinen ab.",
+        "body": "Eine Maschine zählt, während sie einen Server erstellt, kopiert, verschiebt oder wiederherstellt oder die Lizenz eines laufenden Servers verlängert, und noch {{hours}} Stunden danach; eine Lizenzprüfung, die nichts ändert, zählt nicht. Server, die dazwischen einfach weiterlaufen, werden nicht gezählt. Ab {{date}} deckt eine Lizenz außerdem höchstens {{perLicense}} verschiedene Maschinen pro Kalendermonat (UTC) ab, jeweils eine gleichzeitig, und kostenlose Tarife {{perSlot}} pro Maschinenplatz. Ist das Limit erreicht, werden neue Erstellungen, Kopien, Verschiebungen und Wiederherstellungen abgelehnt, nicht in eine Warteschlange gestellt, bis eine Lizenz frei wird oder Sie Lizenzen hinzufügen.",
         "machine": "Maschine {{n}}",
         "license": "= 1 Lizenz",
         "figureLabel": "Drei Maschinen, jede zu einer anderen Zeit beschäftigt, teilen sich eine Lizenz.",
         "link": "Wie Maschinen gezählt werden"
+      },
+      "tabs": {
+        "you": {},
+        "teams": {},
+        "cards": {},
+        "compare": {}
+      },
+      "sizeIt": {
+        "title": "Den passenden Tarif finden",
+        "yourSize": "Ihre Größe",
+        "machines": {
+          "label": "Gleichzeitig aktive Maschinen",
+          "helper": "Gleichzeitig arbeitende Maschinen, nicht Server, die Sie besitzen. Beispiel: 12 Server, die meist einfach nur laufen, brauchen in der Regel weit weniger als 12 Lizenzen.",
+          "helperLink": "So werden Maschinen gezählt",
+          "valueOne": "1 Maschine",
+          "valueMany": "{{n}} Maschinen",
+          "valueMore": "{{n}} oder mehr Maschinen",
+          "labelValue": "Gleichzeitig aktive Maschinen: {{value}}"
+        },
+        "people": {
+          "label": "Personen, die Rediacc nutzen",
+          "valueOne": "1 Person",
+          "valueMany": "{{n}} Personen",
+          "valueMore": "{{n}} oder mehr Personen",
+          "labelValue": "Personen, die Rediacc nutzen: {{value}}"
+        },
+        "result": {
+          "yearly": "{{yearly}} pro Jahr",
+          "monthly": "oder {{monthly}} pro Monat (jährlich sparen Sie {{saved}})",
+          "math": "{{plan}} × {{licenses}} × {{price}} pro Lizenz = {{yearly}} pro Jahr, {{vat}}",
+          "vatPlus": "zuzüglich MwSt., sofern anfallend",
+          "vatIncluded": "MwSt. inklusive, als Schätzung"
+        },
+        "licenseOne": "1 Lizenz",
+        "licenseMany": "{{n}} Lizenzen",
+        "points": {
+          "community": "1 Person, eigener Backup-Speicher, Apps bis {{size}}.",
+          "professional": "{{users}} Benutzer, von Rediacc gehostete Backups.",
+          "business": "Verpflichtendes SSO, keine Benutzergrenze, Apps bis {{size}}.",
+          "enterprise": "{{n}} oder mehr Lizenzen, Grenzen laut Angebot."
+        },
+        "dock": {
+          "free": "{{price}}, ohne Zahlungsdaten",
+          "paid": "{{yearly}}/Jahr oder {{monthly}}/Monat"
+        },
+        "audience": {
+          "label": "Tarife für",
+          "you": "Einzelpersonen",
+          "teams": "Teams und Unternehmen",
+          "all": "Alle Tarife"
+        },
+        "switched": {
+          "you": "Angezeigt werden die Tarife für Einzelpersonen.",
+          "teams": "Angezeigt werden die Tarife für Teams und Unternehmen."
+        },
+        "orMore": "{{n}} oder mehr",
+        "mayBeFree": "Eventuell kostenlos: Prüfen Sie die Voraussetzungen"
       },
       "faq": {
         "heading": "Häufig gestellte Fragen",
         "items": [
           {
             "id": "machines",
-            "answer": "Es zählen nur Maschinen, die für Rediacc arbeiten, nicht jeder Server, den Sie betreiben. Eine Maschine belegt eine Lizenz, während sie einen Server erstellt, kopiert, verschiebt oder wiederherstellt oder die Lizenz eines laufenden Servers verlängert, und noch 5 Stunden danach; zwischen diesen Zeitpunkten belegen laufende Server keine Lizenz und laufen weiter. Jede physische oder virtuelle Maschine zählt einmal, Sofortkopien darauf zählen nicht separat, und jeder Knoten eines Clusters zählt wie eine eigenständige Maschine, sobald die erste App und ihre Daten darauf liegen. Professional bietet 1 bis 5 Lizenzen und Business 1 bis 39; Professional, kostenlos bei Erfüllung der Voraussetzungen, erlaubt 3 gleichzeitig aktive Maschinen, der Gratis-Tarif 1. Der Betrieb von 40 oder mehr Maschinen, einschließlich jedes Knotens eines Clusters, läuft über Enterprise, das über unsere Partner verkauft wird. Verlegt ein Hosting-Anbieter eine Maschine auf andere Hardware, funktionieren ihre Lizenzen 40 Tage lang weiter, und die nächste Rückmeldung überträgt sie auf die neue Maschine.",
+            "answer": "Es zählen nur Maschinen, die gleichzeitig für Rediacc arbeiten, nicht jeder Server, den Sie betreiben oder besitzen; die vollständige Regel steht direkt unter der Tariftabelle. Jede physische oder virtuelle Maschine zählt einmal, Kopien darauf zählen nicht separat, und jeder Knoten eines Clusters zählt als eigene Maschine, sobald eine App und ihre Daten darauf liegen.",
+            "linkLabel": "Wie Maschinen gezählt werden",
             "question": "Wie werden Maschinen gezählt?"
           },
           {
-            "id": "byo",
-            "answer": "Ein Tarif bezahlt das, was Rediacc hostet und bereitstellt: das Kontoportal und die API, in kostenpflichtigen Tarifen mit Verfügbarkeitszusage; die von Rediacc gehostete Konsole und ihr KI-Guthaben; von Rediacc gehosteten Backup-Speicher; die Lizenzen, die Ihre Maschinen nutzen, und die dazugehörigen Limits; und Support. Was Sie selbst mitbringen, wird nie gemessen oder berechnet: Ihre Server, Ihr Backup-Speicher, Ihr KI-Schlüssel, Ihre GPU und Ihr Identitätsanbieter.",
-            "question": "Warum zahlen, wenn ich eigene Server mitbringe?"
+            "id": "licenses",
+            "answer": "Eine für jede Maschine, die gleichzeitig für Rediacc arbeitet, nicht eine pro Server, den Sie besitzen: {{exampleMachines}} Server, die meist einfach nur laufen, brauchen in der Regel weit weniger als {{exampleMachines}} Lizenzen. Ab {{date}} deckt eine Lizenz außerdem höchstens {{perLicense}} verschiedene Maschinen pro Monat ab; neue Arbeit auf {{exampleMachines}} verschiedenen Maschinen in einem Monat braucht also mindestens {{exampleLicenses}} Lizenzen. Professional bietet 1 bis 5 Lizenzen, Business 1 bis 39.",
+            "question": "Wie viele Lizenzen brauche ich für meine Server?"
+          },
+          {
+            "id": "limit",
+            "answer": "Neue Erstellungen, Kopien, Verschiebungen und Wiederherstellungen werden abgelehnt, nicht in eine Warteschlange gestellt, bis eine Lizenz frei wird oder Sie Lizenzen hinzufügen. In einem kostenpflichtigen Tarif verlängern bereits laufende Server ihre Lizenzen weiter, Backups laufen weiter, und Sie werden informiert, dass Sie über dem Limit liegen. In einem kostenlosen Tarif wird eine Verlängerung über dem Limit abgelehnt, außer in den {{softDays}} Tagen nach dem Ende eines kostenpflichtigen Tarifs.",
+            "question": "Was passiert, wenn das Maschinenlimit erreicht ist?"
+          },
+          {
+            "id": "monthly",
+            "answer": "Ab {{date}} deckt jede Lizenz bis zu {{perLicense}} verschiedene Maschinen pro Kalendermonat (UTC) ab, jeweils eine gleichzeitig, auch bei Enterprise, sofern die Bestellung nichts anderes vorsieht. Kostenlose Tarife decken {{perSlot}} pro Maschinenplatz ab: {{freeMonthly}} im Gratis-Konto und {{freeProMonthly}} im kostenlosen Professional. Abgelehnt wird nur die Lizenzierung einer Maschine, die in diesem Monat noch nicht gezählt wurde, niemals Verlängerungen, Backups oder Arbeit auf einer bereits gezählten Maschine.",
+            "question": "Gibt es ein monatliches Limit für Maschinen?"
+          },
+          {
+            "id": "hardware",
+            "answer": "Sie zählt als dieselbe Maschine. Ihre Lizenzen funktionieren {{graceDays}} Tage lang weiter ({{freeGraceHours}} Stunden bei einem kostenlosen Tarif, für den nie bezahlt wurde), und die nächste Rückmeldung überträgt sie auf die neue Hardware.",
+            "question": "Was passiert, wenn mein Hosting-Anbieter meine Maschine verlegt?"
+          },
+          {
+            "id": "shop",
+            "answer": "Zum Start nichts: Das Gratis-Konto kostet {{zero}}, braucht keine Zahlungsdaten und umfasst eine Maschine und einen Benutzer. Ist Ihr Shop ein Unternehmen mit weniger als 50 Beschäftigten und unter 500.000 USD Umsatz plus Finanzierung in den letzten 12 Monaten, ist auch Professional kostenlos, eines pro Unternehmen. Andernfalls kostet Professional {{proMonthly}} pro Lizenz und Monat oder {{proAnnual}} pro Lizenz und Jahr, zuzüglich MwSt., sofern anfallend, und eine Lizenz deckt diese eine Maschine ab.",
+            "question": "Ich betreibe einen Shop auf einem Server. Was zahle ich?"
           },
           {
             "id": "start",
-            "answer": "Ja, ohne Zeitlimit. Die Kostenlose Lizenz braucht kein Konto, der Gratis-Tarif keine Zahlungsdaten, und Professional ist kostenlos, wenn Sie die Voraussetzungen erfüllen. Ein Rediacc-Partner kann außerdem eine 30 Tage gültige Enterprise-Lizenz ausstellen.",
-            "question": "Kann ich starten, ohne zu zahlen?"
+            "question": "Kann ich starten, ohne zu zahlen?",
+            "answer": "Ja, auf drei Wegen und ohne Zeitlimit: Die Kostenlose Lizenz braucht kein Konto, das Gratis-Konto keine Zahlungsdaten, und Professional ist kostenlos, wenn Sie die Voraussetzungen erfüllen. Ein Rediacc-Partner kann außerdem eine 30 Tage gültige Enterprise-Lizenz ausstellen."
           },
           {
             "id": "programmes",
-            "answer": "Das kostenlose Professional kostet nichts. Es richtet sich an Einzelpersonen, Bildung, Open Source, nichtkommerzielle Nutzung sowie Organisationen mit weniger als 50 Beschäftigten und weniger als 500 Tsd. USD Umsatz plus Finanzierung in den letzten 12 Monaten (keine Behörden). Eines pro Unternehmen: Kolleginnen und Kollegen treten der Organisation des Unternehmens bei, während Bildungs- und Open-Source-Projekte pro Projekt beantragen. Die Berechtigung beantragen Sie in Ihrem Konto, Rediacc antwortet innerhalb von 24 Stunden, und der Tarif wird alle 12 Monate erneuert. Der Tarif hat eigene Limits: 3 gleichzeitig aktive Maschinen, 2 Benutzer (10 für Bildungs- und Open-Source-Projekte), 25 Repositories, 500 Setups pro Monat und 25 GB von Rediacc gehosteter Backup-Speicher. Manche Freigaben beginnen mit 1 Maschine; die vollen 3 folgen innerhalb von 14 Tagen. Das Startup-Programm richtet sich an Unternehmen, die jünger als 5 Jahre sind und bis zu 5 Mio. USD eingeworben haben: 50 % Rabatt auf das kostenpflichtige Professional oder Business, mit deren vollen Limits, für 24 Monate. Jeder Antrag wird von einem Menschen geprüft. Nach den 24 Monaten läuft der Tarif zum Listenpreis weiter; vor der ersten Rechnung erhalten Sie eine Mitteilung mit dem neuen Preis und können den Tarif bis dahin wechseln oder kündigen.",
-            "question": "Was ist der Unterschied zwischen dem kostenlosen Professional und dem Startup-Programm?"
+            "question": "Was ist der Unterschied zwischen dem kostenlosen Professional und dem Startup-Programm?",
+            "answer": "Das kostenlose Professional kostet nichts. Es richtet sich an Einzelpersonen (private oder nichtkommerzielle Nutzung), Bildung, Open Source sowie Organisationen mit weniger als 50 Beschäftigten und weniger als 500 Tsd. USD Umsatz plus Finanzierung in den letzten 12 Monaten, Ein-Personen-Unternehmen eingeschlossen (keine Behörden). Eines pro Unternehmen: Kolleginnen und Kollegen treten der Organisation des Unternehmens bei, während Bildungs- und Open-Source-Projekte pro Projekt beantragen. Die Berechtigung beantragen Sie in Ihrem Konto, Rediacc antwortet innerhalb von 24 Stunden, und der Tarif wird alle 12 Monate erneuert. Der Tarif hat eigene Limits: 3 gleichzeitig aktive Maschinen, 2 Benutzer (10 für Bildungs- und Open-Source-Projekte), 25 Repositories, 500 Setups pro Monat und 25 GB von Rediacc gehosteter Backup-Speicher. Manche Freigaben beginnen mit 1 Maschine; die vollen 3 folgen innerhalb von 14 Tagen. Das Startup-Programm richtet sich an Unternehmen, die jünger als 5 Jahre sind und bis zu 5 Mio. USD eingeworben haben: 50 % Rabatt auf das kostenpflichtige Professional oder Business, mit deren vollen Limits, für 24 Monate. Jeder Antrag wird von einem Menschen geprüft. Nach den 24 Monaten läuft der Tarif zum Listenpreis weiter; vor der ersten Rechnung erhalten Sie eine Mitteilung mit dem neuen Preis und können den Tarif bis dahin wechseln oder kündigen."
           },
           {
             "id": "billing",
-            "answer": "Kostenpflichtige Tarife werden monatlich oder jährlich abgerechnet. Jährlich sparen Sie {{percent}} %. Ein Upgrade gilt sofort und wird in Rechnung gestellt: Die Rechnung ist zwei Wochen nach Ausstellung fällig, und bleibt sie eine weitere Woche unbezahlt, fällt der Tarif auf die Gratis-Stufe zurück. Die Preise verstehen sich ohne MwSt., die gemäß den Rechnungsangaben hinzukommt; Unternehmen mit gültiger EU-USt-IdNr. außerhalb Estlands zahlen keine. Downgrades gelten ab Beginn des nächsten Abrechnungszeitraums, ohne Strafen oder Gebühren. Enterprise wird vom Partner in Rechnung gestellt.",
-            "question": "Wie funktioniert die Abrechnung?"
+            "question": "Wie funktioniert die Abrechnung?",
+            "answer": "Kostenpflichtige Tarife werden monatlich oder jährlich abgerechnet. Jährlich sparen Sie {{percent}} %. Ein Upgrade gilt sofort und wird in Rechnung gestellt: Die Rechnung ist zwei Wochen nach Ausstellung fällig, und bleibt sie eine weitere Woche unbezahlt, fällt der Tarif auf die Gratis-Stufe zurück. Downgrades gelten ab Beginn des nächsten Abrechnungszeitraums, ohne Strafen oder Gebühren. Enterprise wird vom Partner in Rechnung gestellt."
+          },
+          {
+            "id": "vat",
+            "question": "Berechnen Sie Mehrwertsteuer?",
+            "answer": "Die Preise sind in USD angegeben und verstehen sich ohne MwSt. Kunden außerhalb der EU zahlen keine MwSt., ebenso wenig ein Unternehmen in einem anderen EU-Land mit gültiger USt-IdNr. (Umkehrung der Steuerschuldnerschaft). Kunden in Estland und EU-Kunden ohne gültige USt-IdNr. zahlen MwSt., die auf der Rechnung hinzugefügt wird. Wo die Seite „Preise inklusive MwSt. anzeigen“ anbietet, zeigt sie eine Schätzung für Ihr Land."
           },
           {
             "id": "cancel",
-            "answer": "Ein gekündigter kostenpflichtiger Tarif behält seine Funktionen bis zum Ende des Abrechnungszeitraums, danach wechselt das Konto in den Gratis-Tarif oder, solange die Berechtigung gilt, in das kostenlose Professional. Ihre Apps laufen weiter, und von Rediacc gehostete Backups sowie Maschinenverlängerungen laufen über 30 Tage aus.",
-            "linkLabel": "Was weiterläuft, wenn Sie nicht mehr zahlen",
-            "question": "Was passiert, wenn ich kündige?"
+            "question": "Was passiert, wenn ich kündige?",
+            "answer": "Ein gekündigter kostenpflichtiger Tarif behält seine Funktionen bis zum Ende des Abrechnungszeitraums, danach wechselt das Konto in den Gratis-Tarif oder, solange die Berechtigung gilt, in das kostenlose Professional. Ihre Apps laufen weiter, von Rediacc gehostete Backups laufen über 30 Tage aus, und Maschinen über dem Limit des neuen Tarifs verlängern ihre Lizenzen noch 30 Tage lang.",
+            "linkLabel": "Was weiterläuft, wenn Sie nicht mehr zahlen"
+          },
+          {
+            "id": "byo",
+            "question": "Warum zahlen, wenn ich eigene Server mitbringe?",
+            "answer": "Ein Tarif bezahlt das, was Rediacc hostet und bereitstellt: das Kontoportal und die API, in kostenpflichtigen Tarifen mit Verfügbarkeitszusage; die von Rediacc gehostete Konsole und ihr KI-Guthaben; von Rediacc gehosteten Backup-Speicher; die Lizenzen, die Ihre Maschinen nutzen, und die dazugehörigen Limits; und Support. Was Sie selbst mitbringen, wird nie gemessen oder berechnet: Ihre Server, Ihr Backup-Speicher, Ihr KI-Schlüssel, Ihre GPU und Ihr Identitätsanbieter."
           },
           {
             "id": "enterprise",
             "question": "Was ist in Enterprise enthalten?",
-            "answer": "Enterprise wird passgenau aufgebaut und über unsere Partner verkauft. Die Konditionen sind verhandelbar, Workloads laufen über mehrere Maschinen, und es umfasst dedizierten Serverplatz, ein individuelles Wiederherstellungsversprechen und Support rund um die Uhr, 24/7/365. Dazu Sicherheitsprüfungen und regelmäßige Übungen."
+            "answer": "Enterprise beginnt bei {{enterpriseFrom}} Lizenzen, also {{enterpriseFrom}} gleichzeitig arbeitenden Maschinen, wobei jeder Knoten eines Clusters als eine Maschine zählt, nicht {{enterpriseFrom}} Servern in Ihrem Besitz. Enterprise wird passgenau aufgebaut und über unsere Partner verkauft. Die Konditionen sind verhandelbar, Workloads laufen über mehrere Maschinen, und es umfasst dedizierten Serverplatz, ein individuelles Wiederherstellungsversprechen und Support rund um die Uhr, 24/7/365. Dazu Sicherheitsprüfungen und regelmäßige Übungen."
           },
           {
             "id": "servers",
@@ -3028,12 +3096,14 @@
           "startFree": "Kostenloses Konto erstellen",
           "talkToSales": "Sprechen Sie mit dem Vertrieb"
         },
-        "description": "In 5 Minuten installiert. Zum Start ein kostenloses Konto anlegen.",
-        "heading": "Infrastruktur schützen."
+        "description": "In 5 Minuten installiert. Legen Sie zum Start ein kostenloses Konto an; Zahlungsdaten sind nicht nötig.",
+        "heading": "Ihre erste App auf Ihrem eigenen Server betreiben, kostenlos"
       },
       "hero": {
-        "subtitle": "Sie zahlen pro Maschine, die gleichzeitig für Rediacc arbeitet, nicht pro Benutzer und nicht pro laufendem Server. Zwei kostenlose Stufen; kostenpflichtige Tarife ab {{price}} pro Monat.",
-        "title": "Rediacc-Preise"
+        "title": "Rediacc-Preise",
+        "subtitle": "Sie kaufen Lizenzen. Mit einer Lizenz kann jeweils eine Maschine für Rediacc arbeiten; Server, die dazwischen einfach weiterlaufen, werden nicht gezählt, und eine Lizenz deckt bis zu {{perLicense}} verschiedene Maschinen pro Monat ab. Kostenpflichtige Tarife ab {{price}} pro Lizenz und Monat.",
+        "start": "Kostenlos starten auf drei Wegen: ohne Konto, mit einem kostenlosen Konto oder mit dem kostenlosen Professional, wenn Sie die Voraussetzungen erfüllen.",
+        "glossary": "Begriffe auf dieser Seite: Eine Maschine ist ein Computer oder eine virtuelle Maschine, auf der Rediacc läuft; ein Repository ist eine App mit ihrer Datenbank und ihren Dateien; ein Server ist eine laufende Kopie eines Repositorys."
       },
       "meta": {
         "description": "Kostenlos starten, mit oder ohne Konto. Professional ist für Berechtigte kostenlos, bezahlte Tarife werden in Rechnung gestellt. Keine versteckten Gebühren.",
@@ -3137,7 +3207,7 @@
           {
             "key": "floatingLicenses",
             "label": "Floating-Lizenzen",
-            "tooltip": "Wie viele Maschinen gleichzeitig aktiv sein können. Eine Maschine zählt, während sie einen Server erstellt, kopiert, verschiebt oder wiederherstellt oder die Lizenz eines laufenden Servers verlängert, und noch 5 Stunden danach. Jede Floating-Lizenz deckt eine Maschine ab. Professional bietet 1 bis 5 Lizenzen, Business 1 bis 39."
+            "tooltip": "Wie viele Maschinen gleichzeitig aktiv sein können. Eine Maschine zählt, während sie einen Server erstellt, kopiert, verschiebt oder wiederherstellt oder die Lizenz eines laufenden Servers verlängert, und noch 5 Stunden danach. Jede Floating-Lizenz deckt jeweils eine Maschine ab und bis zu 5 verschiedene Maschinen pro Kalendermonat (UTC). Professional bietet 1 bis 5 Lizenzen, Business 1 bis 39."
           },
           {
             "key": "jobsPerMonth",
@@ -3192,19 +3262,23 @@
         "points": [
           {
             "title": "Ihre Apps laufen weiter.",
-            "body": "Das Starten und Betreiben eines bestehenden Servers überspringt die Ablaufprüfung der Lizenz, daher schaltet ein endender Tarif nichts ab."
+            "body": "Beim Starten, Neustarten und Betreiben eines bestehenden Servers wird nicht geprüft, ob seine Lizenz abgelaufen ist, daher schaltet ein endender Tarif nichts ab."
           },
           {
             "title": "Ihre Daten bleiben Ihre.",
-            "body": "Sie bleiben auf Ihren eigenen Maschinen, per SSH mit Ihren eigenen Schlüsseln erreichbar, in jedem Tarif."
+            "body": "Sie bleiben auf Ihren eigenen Maschinen, die Sie mit Ihren eigenen Anmeldeschlüsseln (SSH) erreichen, in jedem Tarif."
           },
           {
             "title": "Backups bleiben {{days}} Tage wiederherstellbar.",
             "body": "Von Rediacc gehostete Backups erstellen keine neuen Kopien, bleiben aber {{days}} Tage lang wiederherstellbar und herunterladbar, mit Erinnerungs-E-Mails. Backups in Ihrem eigenen Speicher sind nicht betroffen."
           },
           {
-            "title": "Verlängerungen laufen {{days}} Tage sanft aus.",
-            "body": "Maschinen über dem Limit des Gratis-Tarifs verlängern ihre Lizenzen noch {{days}} Tage lang. So bleibt Zeit, ihre Zahl zu verringern oder wieder einen kostenpflichtigen Tarif zu wählen."
+            "title": "Verlängerungen laufen noch {{days}} Tage weiter.",
+            "body": "Nach dem Ende eines kostenpflichtigen Tarifs verlängern Maschinen über dem Limit des Gratis-Tarifs ihre Lizenzen noch {{days}} Tage lang: Zeit, einige davon zu entfernen oder wieder einen kostenpflichtigen Tarif zu wählen."
+          },
+          {
+            "title": "Tag {{day}}: Laufende Server laufen weiter.",
+            "body": "Ab dann wird eine Verlängerung über dem Limit des Gratis-Tarifs abgelehnt. Der Server läuft weiter und kann neu gestartet werden; sobald seine Lizenz abläuft (bei einer Kopie innerhalb von {{copyDays}} Tagen), werden keine Backups mehr von ihm erstellt, bis er wieder eine Lizenz hat."
           }
         ],
         "footer": "Nur das Erstellen oder Kopieren von Servern erfordert einen aktiven Tarif.",
@@ -3214,12 +3288,6 @@
         "subtitle": "Endet ein Tarif, wechselt das Konto in den Gratis-Tarif. Nichts, was läuft, wird abgeschaltet."
       },
       "ui": {
-        "billingToggle": {
-          "annual": "Jährlich",
-          "annualSavings": "{{percent}} % sparen",
-          "ariaLabel": "Abrechnungszeitraum",
-          "monthly": "Monatlich"
-        },
         "contactUs": "Individueller Preis",
         "cta": {
           "enterprise": {
@@ -3231,6 +3299,11 @@
         "vat": {
           "included": "Die Preise enthalten schätzungsweise {{rate}} % MwSt. für {{country}}. Unternehmen mit gültiger USt-IdNr. zahlen unter Umständen keine.",
           "label": "Preise inklusive MwSt. anzeigen"
+        },
+        "price": {
+          "perMonth": "/Monat",
+          "orYearly": "oder {{price}}/Jahr",
+          "orYearlySave": "oder {{price}}/Jahr ({{percent}} % sparen)"
         }
       }
     },
@@ -10011,7 +10084,7 @@
             "enterprise": {
               "title": "6.4 Enterprise-Tarif",
               "content": [
-                "Enterprise-Abonnements werden über Partner von Rediacc oder direkt auf Grundlage eines Bestellformulars verkauft. Für ein Enterprise-Abonnement gelten diese Bedingungen, die Enterprise-Softwarelizenz und das Bestellformular. Das Bestellformular legt die Obergrenze für Maschinenaktivierungen fest; ist keine Obergrenze vereinbart, gelten vierzig (40) Maschinenaktivierungen."
+                "Enterprise-Abonnements werden über Partner von Rediacc oder direkt auf Grundlage eines Bestellformulars verkauft. Für ein Enterprise-Abonnement gelten diese Bedingungen, die Enterprise-Softwarelizenz und das Bestellformular. Das Bestellformular legt die Obergrenze für Maschinenaktivierungen fest und kann das monatliche Maschinenlimit nach Abschnitt 6.5 festlegen; ist keine Obergrenze vereinbart, gelten vierzig (40) Maschinenaktivierungen."
               ]
             },
             "clusters": {
@@ -10019,8 +10092,9 @@
               "content": [
                 "Ein <strong>„Cluster“</strong> sind zwei oder mehr Maschinen, die mithilfe der Dienste gemeinsam als ein Speicher- oder Rechenverbund betrieben werden. Ein <strong>„Knoten“</strong> ist eine Maschine, die Mitglied eines Clusters ist. Ein Knoten gilt im Sinne dieser Bedingungen in jeder Hinsicht als Maschine, und jeder Knoten verbraucht eine Maschinenaktivierung. Cluster werden weder gebündelt noch vergünstigt: Ein Cluster aus fünf Knoten verbraucht fünf Maschinenaktivierungen.",
                 "Die <strong>Obergrenze für Maschinenaktivierungen</strong> ist die Höchstzahl an Maschinen, die gleichzeitig eine Aktivierung halten dürfen. Sie ist im Abonnement hinterlegt. Die veröffentlichten Tarifwerte für die Obergrenze für Maschinenaktivierungen, die maximale Repository-Größe, die Server-Setups pro Monat und den von Rediacc gehosteten Backup-Speicher sind die Standardwerte; ein in einem Bestellformular oder Partnervertrag vereinbarter Wert ersetzt für dieses Abonnement den Standardwert, und ein Enterprise-Bestellformular kann jeden dieser Werte höher festlegen. Clustering ist nur im Rahmen von Enterprise- und Partnerverträgen verfügbar.",
-                "Eine Maschinenaktivierung wird verbraucht, wenn ein Repository auf einer Maschine erstellt, kopiert oder abgelegt wird, und nach einer Zeit der Inaktivität automatisch wieder freigegeben. Der bloße Aufbau von Infrastruktur, einschließlich des Anlegens eines Clusters und des Hinzufügens von Knoten, verbraucht keine Aktivierung.",
-                "Sind alle Aktivierungen belegt, kann Rediacc die Aktivierung einer weiteren Maschine verweigern. Maschinen, die bereits eine Aktivierung halten, laufen weiter und können ihre bestehenden Lizenzen erneuern. Rediacc kann solche Verlängerungen als Überschreitung der Obergrenze vermerken und Sie kontaktieren, um das Abonnement abzustimmen. Bei einem Konto im Gratis-Tarif kann eine Verlängerung, die die Obergrenze überschreiten würde, verweigert werden, außer in den dreißig (30) Tagen nach dem Ende eines kostenpflichtigen Abonnements dieses Kontos."
+                "Eine Maschinenaktivierung wird verbraucht, wenn ein Repository auf einer Maschine erstellt, kopiert, verschoben, wiederhergestellt oder abgelegt wird oder wenn eine Lizenz für ein Repository auf dieser Maschine ausgestellt oder verlängert wird, und fünf (5) Stunden nach dem letzten solchen Ereignis automatisch wieder freigegeben. Eine Anfrage, die eine bestehende Lizenz bestätigt, ohne sie auszustellen oder zu verlängern, verbraucht keine Aktivierung. Der bloße Aufbau von Infrastruktur, einschließlich des Anlegens eines Clusters und des Hinzufügens von Knoten, verbraucht keine Aktivierung.",
+                "Sind alle Aktivierungen belegt, kann Rediacc die Aktivierung einer weiteren Maschine verweigern, bis eine Aktivierung freigegeben oder die Obergrenze angehoben wird. Bei einem kostenpflichtigen Abonnement laufen Maschinen, die bereits eine Aktivierung halten, weiter und können ihre bestehenden Lizenzen verlängern, unabhängig davon, ob die Verlängerung von der Maschine oder über die CLI angefordert wird; Rediacc kann solche Verlängerungen als Überschreitung der Obergrenze vermerken, Sie darüber informieren und Sie kontaktieren, um das Abonnement abzustimmen. Bei einem unentgeltlich bereitgestellten Tarif kann eine Verlängerung, die die Obergrenze überschreiten würde, verweigert werden, außer in den dreißig (30) Tagen nach dem Ende eines kostenpflichtigen Abonnements dieses Kontos.",
+                "Jede Maschinenaktivierung darf in einem Kalendermonat (UTC) von höchstens fünf (5) verschiedenen Maschinen genutzt werden, bei einem unentgeltlich bereitgestellten Tarif von höchstens drei (3), sofern ein Bestellformular nichts anderes bestimmt. Rediacc kann die Aktivierung einer weiteren Maschine in diesem Monat verweigern; Verlängerungen werden aus diesem Grund nicht verweigert. Eine Maschine, die auf andere Hardware verlegt wird, gilt für dieses Limit als dieselbe Maschine, solange ihre Lizenzen nach der Verlegung weiterhin akzeptiert werden."
               ]
             },
             "eligibleOrganization": {
