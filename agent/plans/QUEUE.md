@@ -424,25 +424,25 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 44 of 209.
-- Boxes done: 2789 of 3504 (79%).
-- Boxes open: 715.
+- Plans done: 45 of 209.
+- Boxes done: 2792 of 3504 (79%).
+- Boxes open: 712.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
 | 1 | PLAN-ciquick-cpu.md | 32/38 | 6 open |
 | 2 | PLAN-backup-program.md | 191/192 | 1 open |
 | 3 | PLAN-sandbox-tenant-separation.md | 7/8 | 1 open |
-| 4 | PLAN-gpu-device-grants.md | 13/14 | 1 open |
+| 4 | PLAN-gpu-device-grants.md | 14/14 | done |
 | 5 | PLAN-proxy-cd-six-targets.md | 30/31 | 1 open |
 | 6 | PLAN-tested-on-bench.md | 20/20 | done |
 | 7 | PLAN-backup-restore-path.md | 10/10 | done |
 | 8 | PLAN-production-key-only.md | 15/17 | 2 open |
-| 9 | PLAN-detached-jobs.md | 33/41 | 8 open |
+| 9 | PLAN-detached-jobs.md | 34/41 | 7 open |
 | 10 | PLAN-backup-local-image.md | 12/14 | 2 open |
 | 11 | PLAN-jobs-backup-real-machine-tests.md | 10/11 | 1 open |
 | 12 | PLAN-free-license.md | 12/13 | 1 open |
-| 13 | PLAN-backup-integrity.md | 54/56 | 2 open |
+| 13 | PLAN-backup-integrity.md | 55/56 | 1 open |
 | 14 | PLAN-backup-critical-tier.md | 49/51 | 2 open |
 | 15 | PLAN-rediaccfile-unprivileged.md | 21/23 | 2 open |
 | 16 | PLAN-worktree-lease.md | 15/16 | 1 open |

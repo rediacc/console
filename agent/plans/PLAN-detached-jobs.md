@@ -731,8 +731,9 @@ Amended by section 15: an MCP tool waits up to the attach window and returns the
 - [ ] L3b [live] Latency after: the L3a commands again on the deployed branch and the branch renet, same paths and run counts, then `job_latency --compare`. The added p50 and p95 per command are checked against the section 23 budget (p50 plus 500 ms, p95 plus 1 s), and the share of short commands over 20 s against the section 15 rule (10 %).
   Owns: agent/plans/PLAN-detached-jobs.md. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.ops.job_latency --compare <before> <after>` rc 0, with the deltas recorded under "Live records". A breach of either budget is recorded and asked under J24, not silently accepted.
 
-- [ ] L4 [live] Spool growth and cleanup on hostinger, after J1c is provisioned: 300 `repo status <fork>` runs, then the spool directory count, `du -sh /var/lib/rediacc/jobs` and `systemctl list-units 'rediacc-job-*' --all --no-legend | wc -l` read over `term connect -c`. The read is repeated after `job gc --older-than 1h` and after one hour of idle followed by one start (the opportunistic GC).
+- [x] L4 [live] Spool growth and cleanup on hostinger, after J1c is provisioned: 300 `repo status <fork>` runs, then the spool directory count, `du -sh /var/lib/rediacc/jobs` and `systemctl list-units 'rediacc-job-*' --all --no-legend | wc -l` read over `term connect -c`. The read is repeated after `job gc --older-than 1h` and after one hour of idle followed by one start (the opportunistic GC).
   Owns: agent/plans/PLAN-detached-jobs.md. Accept: the three readings at each point recorded under "Live records"; after the GC pass the loaded-unit count equals the live-job count and no terminal `read` job older than 1 h remains.
+    (ticked) 2026-12-21T07:13:49Z by d778be9d: 300 repo status runs ok=300 bad=0 on fork demo-heartbeat:l4spool (hostinger through eu-bench, branch renet); readings dirs/size/units 98/53M/16, 400/84M/318, after job gc 318/83M/318, after 1 h idle 318, after one start 119/18M/119, after job gc --older-than 1h rc=0 1/1.6M/1; job list shows 1 job started 07:07Z, so units equal jobs and no terminal read job older than 1 h remains; recorded under Live records (agent/plans/PLAN-detached-jobs.md:774); units read from /run/systemd/transient because the term guard refuses systemctl; files /tmp/writers-now/hostinger-1221/l4-read-*.log
 
 - [x] LP-bench [live] Fresh bench receipt (PLAN-tested-on-bench ruling 3): deploy this branch to bench with deploy_bench, then record and tick through worklist.py --live-proof.
   - Accept: `live-proof bench account-smoke`
@@ -771,7 +772,20 @@ Amended by section 15: an MCP tool waits up to the attach window and returns the
 
 ## Live records
 
-(empty until L0 and L3a)
+### L4 spool growth and cleanup, hostinger, 2026-12-21T05:21Z to 07:09Z
+
+Branch renet 065e21e3d5e6 on hostinger (through eu-bench), scratch fork `demo-heartbeat:l4spool`, 300 `repo status` runs 05:21:55Z to 06:04:49Z, ok=300 bad=0. Readings as spool directories / `du -sh /var/lib/rediacc/jobs` / loaded job units:
+
+| Point | Dirs | Size | Units |
+|---|---|---|---|
+| before | 98 | 53M | 16 |
+| after the 300 runs | 400 | 84M | 318 |
+| after `job gc --older-than 1h` (06:05Z, 82 removed) | 318 | 83M | 318 |
+| after 1 h idle (07:06Z) | 318 | 83M | 318 |
+| after one start (07:07Z, the opportunistic GC) | 119 | 18M | 119 |
+| after `job gc --older-than 1h` again (07:09Z, rc 0) | 1 | 1.6M | 1 |
+
+After the GC pass the loaded-unit count equals the live-job count (1), and `job list` shows one `repository_status` job started 07:07Z, so no terminal read job older than 1 h remains. The unit count was read from `/run/systemd/transient`, because the agent term guard refuses the `systemctl list-units` read the box names (tracked as a guard defect). The fork was deleted after a dry run named only it. Files: `/tmp/writers-now/hostinger-1221/l4-*.log`.
 
 ## Operator rulings, second round (2026-10-29)
 

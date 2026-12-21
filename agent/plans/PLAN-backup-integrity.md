@@ -444,8 +444,9 @@ Every H box uses the branch-built `rdc` and renet while edge and stable are on h
 - [x] H7: A restore test of demo-heartbeat (2 GB): only the `-rt` copy is deleted.
   - Accept: `rdc --config eu-bench backup verify demo-heartbeat --restore-test` rc 0, then `repo list -m hostinger` shows the original with its GUID unchanged and no copy.
     (ticked) 2026-11-12T05:12:26Z by d778be9d: 2026-11-12 hostinger via eu-remote (hostinger-only proof, remote renet unchanged): rdc backup verify demo-heartbeat@hostinger --restore-test -o json rc 0, status proven, compare identical (sha256 2788bb37 both sides), cleanup deleted (copy restoretest-b092d2c4 deleted by the tool). repo list -m hostinger before and after identical (13 repos, GUIDs unchanged, original 1b8e6a28 present, no copy). Files /tmp/hostinger-run/r2-h7.json r2-before-repos.json r2-after-h7-repos.json
-- [ ] H8: `rdc backup check` on one listed repo marks a snapshot `proven`, and `backup verify demo-heartbeat --store` runs one real full pass on the smallest lineage.
+- [x] H8: `rdc backup check` on one listed repo marks a snapshot `proven`, and `backup verify demo-heartbeat --store` runs one real full pass on the smallest lineage.
   - Accept: both rc 0; `backup manifests` shows the states.
+    (ticked) 2026-12-21T07:13:29Z by d778be9d: backup check openbao@hostinger rc=0 status proven file=/tmp/writers-now/hostinger-1221/h8-check-openbao.log; backup verify demo-heartbeat@hostinger --store rc=0 checked 975 missing 0 corrupt 0 file=/tmp/writers-now/hostinger-1221/h8-verify-store.log; backup manifests rc=0 shows the states file=/tmp/writers-now/hostinger-1221/h8-manifests-hb.json; through eu-bench 2026-12-21
 - [x] H9: The alert path through a harmless planted failure: `renet backup report --test` from the released binary, with no repository involved.
   (corrected ASKED:2026-11-05T07:06Z) "The released binary" reads as the branch-built binary: `renet backup report --test` from the branch renet, still with no repository involved. The Accept stands.
   - Accept: the command rc 0, and the digest's receipt recorded here.
