@@ -491,7 +491,7 @@
         "title": "Experimente Grátis"
       },
       "hero": {
-        "subtitle": "Criada para equipas que mantêm produção 24/7 e não podem arriscar perdê-la.",
+        "subtitle": "A Rediacc é feita para equipas que mantêm sistemas de produção e não podem dar-se ao luxo de os perder.",
         "title": "Software de Backup e Recuperação Que Controla"
       },
       "meta": {
@@ -3619,7 +3619,7 @@
           "downloadButton": "Descarregar o briefing técnico",
           "eyebrow": "Descarregue grátis · PDF A4 · Nível CISO / CTO",
           "openInBrowser": "Abrir no browser",
-          "subtitle": "Os seus programadores escrevem código 4,5 horas por semana. O resto é espera por ambientes. Uma equipa de 50 engenheiros perde €720.000 a €1.200.000 anuais em setup.",
+          "subtitle": "Os seus programadores escrevem código 4,5 horas por semana. O resto é espera por ambientes. Uma equipa de 50 engenheiros perde US$ 720 mil a US$ 1,2 milhão por ano em configuração.",
           "title": "Ambientes de Desenvolvimento"
         },
         "meta": {
