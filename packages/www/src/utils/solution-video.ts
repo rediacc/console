@@ -1,6 +1,13 @@
+import fs from 'node:fs';
 import { SITE_LOCALES } from '@rediacc/locales';
 import { loadManifest } from '../../scripts/lib/update-video-manifest.ts';
-import { cdnBaseUrl, resolveMediaUrl } from './media-url.ts';
+import {
+  growthRoot,
+  resolveGrowthFile,
+  type SolutionVideoField,
+  videoSourceMode,
+} from './growth-video.ts';
+import { cdnBaseUrl } from './media-url.ts';
 import { SHARE_VIDEO_SIZE, type ShareVideo } from './share-meta.ts';
 
 /**
@@ -19,10 +26,14 @@ import { SHARE_VIDEO_SIZE, type ShareVideo } from './share-meta.ts';
  *   by the hard-fail CI gate `packages/www/scripts/check-solution-videos.ts`, so the
  *   resolver can assume presence and doesn't need to derive the set dynamically.
  *
- * URL choice is LOCAL FIRST (see `media-url.ts`): a file checked out under
- * `public/assets/videos/solutions/...` wins, so a developer previewing a
- * freshly-generated-but-not-yet-published render sees it; anything else is served from
- * the CDN named by the manifest's `baseUrl` (`PUBLIC_VIDEO_CDN_BASE_URL` overrides it).
+ * URL choice is CDN, except in DEV (`growthServes` below): solution videos are not kept
+ * under `public/` any more (the growth pipeline publishes from its originals), so a
+ * production build ALWAYS points at the CDN named by the manifest's `baseUrl`
+ * (`PUBLIC_VIDEO_CDN_BASE_URL` overrides it), and `check:ci-dist-solution-videos`
+ * fails a build whose HTML names `/assets/videos/solutions/`. Under `astro dev` a file the
+ * growth checkout holds may be served instead, from the dev-only Vite plugin
+ * (`plugins/vite-growth-video.ts`), as REDIACC_WWW_VIDEO_SOURCE decides (`growth-video.ts`).
+ * Tutorials keep their own public/-first rule (`media-url.ts`).
  */
 export const VIDEO_LANGS = SITE_LOCALES;
 
@@ -47,8 +58,47 @@ function manifest(): ReturnType<typeof loadManifest> {
   return manifestMemo;
 }
 
-function resolveUrl(slug: string, lang: VideoLang, field: 'mp4' | 'vertical' | 'poster'): string {
-  // The bucket key is the local path minus `/assets/`: generate-video-manifest.ts writes `videos/solutions/<lang>/<file>` and the pipeline mirrors that layout into `public/`. Deriving the key by convention keeps a slug the manifest has not recorded yet on the URL it WILL have once published, instead of a local path that 404s.
+// Widened on purpose, as in media-url.ts: Vite types env as always present, which is false under tsx and a native Node import. The literal `import.meta.env` stays, since that is the expression Vite rewrites.
+const viteEnv = import.meta.env as { DEV?: boolean } | undefined;
+
+/** One log line per file that `preview` serves although it differs from the published one. */
+const previewLogged = new Set<string>();
+
+/**
+ * Does this DEV page serve the growth original for one file? FAIL CLOSED: anything but
+ * `import.meta.env.DEV === true` (a build, `astro preview`, a tsx gate script) answers no
+ * without touching the disk, as do mode `r2`, no growth checkout, and a missing file.
+ * `auto` answers yes only for the published bytes (size equal to the manifest's entry);
+ * `preview` for any render, logging once per file that differs from the manifest.
+ */
+function growthServes(
+  slug: string,
+  lang: string,
+  field: SolutionVideoField,
+  publishedSize: number | undefined
+): boolean {
+  if (viteEnv?.DEV !== true) return false;
+  const mode = videoSourceMode();
+  if (mode === 'r2') return false;
+  const root = growthRoot();
+  if (!root) return false;
+  const file = resolveGrowthFile(root, { slug, lang, field });
+  if (!file) return false;
+  const size = fs.statSync(file).size;
+  if (size === publishedSize) return true;
+  if (mode === 'auto') return false;
+  const key = `${slug}/${lang}/${field}`;
+  if (!previewLogged.has(key)) {
+    previewLogged.add(key);
+    console.warn(
+      `[solution-video] preview: ${key} serves the latest render (${size} B), not the published file (${publishedSize ?? 'unpublished'})`
+    );
+  }
+  return true;
+}
+
+function resolveUrl(slug: string, lang: VideoLang, field: SolutionVideoField): string {
+  // The bucket key is the local path minus `/assets/`: the publisher uploads to `videos/solutions/<lang>/<file>` and the dev plugin answers the same layout under `/assets/`. Deriving the key by convention keeps a slug the manifest has not recorded yet on the URL it WILL have once published, instead of a local path that 404s.
   const fileName: Record<typeof field, string> = {
     mp4: `${slug}.mp4`,
     vertical: `${slug}.vertical.mp4`,
@@ -63,15 +113,14 @@ function resolveUrl(slug: string, lang: VideoLang, field: 'mp4' | 'vertical' | '
   // A page can legitimately render the video section before its videos are published; check-solution-videos.ts is the gate that catches that, and this path must not become a second, louder one.
   const solutions: Record<
     string,
-    Record<string, Record<string, { path?: string } | undefined> | undefined> | undefined
+    | Record<string, Record<string, { path?: string; size?: number } | undefined> | undefined>
+    | undefined
   > = manifest().solutions;
-  const manifestKey = solutions[slug]?.[lang]?.[field]?.path;
+  const entry = solutions[slug]?.[lang]?.[field];
+  const cdnKey = entry?.path ?? conventionalKey;
 
-  return resolveMediaUrl({
-    localPath,
-    cdnKey: manifestKey ?? conventionalKey,
-    cdnBase: cdnBaseUrl(manifest().baseUrl),
-  });
+  if (growthServes(slug, lang, field, entry?.size)) return localPath;
+  return `${cdnBaseUrl(manifest().baseUrl)}/${cdnKey.replace(/^\/+/, '')}`;
 }
 
 /**
@@ -83,7 +132,7 @@ function resolveUrl(slug: string, lang: VideoLang, field: 'mp4' | 'vertical' | '
  *
  * The set is read off the manifest rather than assumed, so a slug published in nine locales
  * offers nine. An empty manifest (fresh checkout, no publish yet) falls back to VIDEO_LANGS;
- * each of those then resolves local-first, CDN otherwise, like every other language.
+ * each of those then resolves like every other language (CDN, or the growth original in DEV).
  */
 export function resolveSolutionVideoSources(slug: string): Record<string, SolutionVideoUrls> {
   const solutions: Record<string, Record<string, unknown> | undefined> = manifest().solutions;
@@ -149,8 +198,8 @@ export function withPublishedVideo<T extends string>(
  * The page's video for its share tags (BaseLayout `shareVideo`, utils/share-meta.ts): the
  * poster and the landscape mp4 of the page's locale, else English, else none.
  *
- * ALWAYS THE CDN URL, never the local-first path the player uses: a crawler fetching the
- * share card cannot reach a file under a developer's `public/`, and an og:video must be
+ * ALWAYS THE CDN URL, never the dev-only local path the player may use: a crawler fetching
+ * the share card cannot reach a developer's growth checkout, and an og:video must be
  * an absolute URL. A base that is not an absolute http(s) URL yields no share video
  * rather than a relative one. `opts` is the test seam (manifest and CDN base).
  */

@@ -152,7 +152,8 @@ export CLOUDFLARE_R2_MEDIA_ACCESS_KEY_ID=... CLOUDFLARE_R2_MEDIA_SECRET_ACCESS_K
 PYTHONPATH=.ci python3 -m rediacc_ci.deploy.sync_media_to_r2                  # sync everything
 PYTHONPATH=.ci python3 -m rediacc_ci.deploy.sync_media_to_r2 --dry-run        # preview only
 PYTHONPATH=.ci python3 -m rediacc_ci.deploy.sync_media_to_r2 --tutorials-only # just tutorials/video/
-PYTHONPATH=.ci python3 -m rediacc_ci.deploy.sync_media_to_r2 --solutions-only # just videos/solutions/
+# Solution videos are not synced from public/: growth's `./run.sh --publish-www` uploads them
+# straight from the rendered originals (2026-12-21); `--solutions-only` is refused.
 ```
 
 The URL builders (`src/utils/solution-video.ts`,
@@ -204,10 +205,10 @@ export CLOUDFLARE_R2_MEDIA_ACCESS_KEY_ID=... CLOUDFLARE_R2_MEDIA_SECRET_ACCESS_K
 PYTHONPATH=.ci python3 -m rediacc_ci.deploy.sync_media_from_r2                  # restore everything
 PYTHONPATH=.ci python3 -m rediacc_ci.deploy.sync_media_from_r2 --dry-run        # preview only
 PYTHONPATH=.ci python3 -m rediacc_ci.deploy.sync_media_from_r2 --tutorials-only
-PYTHONPATH=.ci python3 -m rediacc_ci.deploy.sync_media_from_r2 --solutions-only
+# (no solutions leg: `astro dev` plays the growth originals when private/growth is present, else the CDN)
 ```
 
-Once the media directories are removed from git (see §6), this is the way to populate a local working copy — needed for pipeline development / offline work / local ffmpeg operations (`--tutorials-only` / `--solutions-only`), and for the tutorial-audio cache specifically (`--audio-only`, always needed — see §9). **Not** needed for normal `npm run dev` browsing of tutorial/solution
+Once the media directories are removed from git (see §6), this is the way to populate a local working copy — needed for pipeline development / offline work / local ffmpeg operations (`--tutorials-only`; solution videos play from the growth originals under `astro dev`, else from the CDN), and for the tutorial-audio cache specifically (`--audio-only`, always needed — see §9). **Not** needed for normal `npm run dev` browsing of tutorial/solution
 pages, since the site fetches videos straight from `media.rediacc.com` over the network once the URL builders point at the CDN, the same way a real visitor's browser does.
 
 ## 8. Verification

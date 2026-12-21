@@ -308,19 +308,21 @@ mix Latin (`"التفريع، Commit والاسترجاع"`, `"فتح في VS Co
 
 The nine Latin/Cyrillic locales still render byte-identically (verified by hash across en/de/tr/ru/et/es/fr/it/pt), because their family strings are unchanged.
 
-## Publishing: the four-step order, and the two traps that break it
+## Publishing: solution videos from the originals, tutorials through the sync
 
-Publishing is not "run the sync script". It is four steps, and skipping any one produces a silent partial publish that every gate reports as fine.
+**Solution videos (since 2026-12-21) publish in one command, from the originals.** `video_pipeline/run.sh --publish-www [--langs a,b]` reads `processing/<slug>/video/<slug>.<lang>.mp4`, `<slug>.vertical.<lang>.mp4` and the poster it extracts beside them (`<slug>.poster.<lang>.jpg`), and for every file the manifest does not already record byte for byte it calls `.ci/media/tools/upload-r2.sh --remote-name <slug>[.vertical].mp4|<slug>.poster.jpg`, which uploads under `videos/solutions/<lang>/` and merges the manifest entry. Nothing is staged into `packages/www/public` any more, `--solutions-only` on the sync modules is retired (refused by name), and `generate-video-manifest.ts` no longer scans solutions. **Before and after:** `uv run --frozen python -m video_pipeline.publish --dry-run` (with `MEDIA_SITE_ROOT` naming the console tree) lists every pending upload and poster extraction; after a real publish it must report `pending=0`. Do not trust the exit code alone. Then purge (below).
 
-1. **Stage** - `video_pipeline/run.sh --publish-www --langs a,b` copies rendered solution
-videos into `packages/www/public/assets/videos/solutions/<lang>/`. The sync script reads that directory and nothing else. **Trap:** a locale rendered but not staged uploads nothing and the sync still exits 0. Verified: ar/et had 63 files each sitting only in the pipeline's `processing/` dir, and a bare sync would have published neither.
-2. **Upload** - `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.sync_media_to_r2 [--audio-only|--tutorials-only|--solutions-only]`.
+**Previewing a render on the site** needs no publish: under `astro dev` the www dev server serves the originals (`packages/www/src/plugins/vite-growth-video.ts`). `REDIACC_WWW_VIDEO_SOURCE=preview` shows the latest render even when it differs from the published one; the default `auto` shows an original only when it is the published file; `r2` uses the CDN throughout. A build always uses the CDN (`check:ci-dist-solution-videos`).
+
+**Tutorial videos** still go through the sync:
+
+1. **Upload** - `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.sync_media_to_r2 [--audio-only|--tutorials-only]`.
 Always `--dry-run` first and count; verify afterwards by re-running the dry run, which must report zero pending. Do not trust the exit code alone.
-3. **Manifest** - `packages/www/scripts/generate-video-manifest.ts`.
-**⚠ It is a SCAN, not a merge.** It rebuilds the manifest from whatever media is on disk, and media is gitignored, so on a normal checkout most locales are absent. Running it blind DROPPED ten locales from 21 slugs to 2-3 each (-5361 lines). Always `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.sync_media_from_r2` first so the tree is complete, then regenerate.
-4. **Purge** - `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.purge_media_cache` (needs `CLOUDFLARE_API_TOKEN`, or
-`CF_GLOBAL_API_KEY` + `CF_EMAIL`). **Verify against the BUCKET, not the exit code**, and export `AWS_DEFAULT_REGION=auto`: the AWS CLI otherwise inherits a real region from ambient config and `list-objects-v2` returns an EMPTY list that reads as an empty bucket. The bucket is `rediacc-www-media`, hardcoded at `.ci/rediacc_ci/deploy/sync_media_to_r2.py:94`; nothing reads a bucket name from the
-environment. (Corrected 2026-09-02: this line claimed `R2_MEDIA_BUCKET` was not in `private/account/.env`. It was, under a comment saying publish.py and the sync scripts read it. Neither held, and the key is now deleted.) **Without the PURGE** the CDN keeps serving pre-publish copies, and `check-tutorial-caption-sync` - which fetches from `media.rediacc.com` - reports a large,
+2. **Manifest** - `packages/www/scripts/generate-video-manifest.ts`.
+**⚠ It is a SCAN, not a merge** (for tutorials; solution entries are carried over). It rebuilds the tutorial entries from whatever media is on disk, and media is gitignored, so on a normal checkout most locales are absent. Running it blind once DROPPED ten locales from 21 slugs to 2-3 each (-5361 lines). Always `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.sync_media_from_r2 --tutorials-only` first so the tree is complete, then regenerate.
+3. **Purge** (both kinds) - `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.purge_media_cache` (needs `CLOUDFLARE_API_TOKEN`, or
+`CF_GLOBAL_API_KEY` + `CF_EMAIL`). **Verify against the BUCKET, not the exit code**, and export `AWS_DEFAULT_REGION=auto`: the AWS CLI otherwise inherits a real region from ambient config and `list-objects-v2` returns an EMPTY list that reads as an empty bucket. The bucket is `media` (`WK_MEDIA_BUCKET`, `.ci/config/well-known.env`); nothing reads a bucket name from the
+environment. **Without the PURGE** the CDN keeps serving pre-publish copies, and `check-tutorial-caption-sync` - which fetches from `media.rediacc.com` - reports a large,
 entirely false failure set. This produced a bogus 53-combo report. **After a publish, purge before believing any mass failure.** Prove the cache is fresh by fetching one `words.json` and diffing it against the local file.
 
 Only then flip `VIDEO_LANGS` / widen gate language lists. The manifest must be a superset first; the reverse order fails `check:ci-solution-videos` across all 21 slugs.

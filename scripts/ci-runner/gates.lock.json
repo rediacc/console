@@ -27598,6 +27598,36 @@
     }
   },
   {
+    "id": "check:ci-dist-solution-videos",
+    "run": "npm run check:ci-dist-solution-videos",
+    "slow": true,
+    "budgetS": 30,
+    "gate": true,
+    "needs": [
+      "build:www"
+    ],
+    "paths": [
+      ".npmrc",
+      "package.json",
+      "scripts/gates/check-dist-solution-videos.ts",
+      "scripts/lib/console.ts",
+      "scripts/lib/controls.ts",
+      "scripts/lib/entry-point.ts",
+      "scripts/lib/findings-report.ts",
+      "tsconfig.json"
+    ],
+    "pathsOrigin": "declared",
+    "leaves": [
+      "scripts/gates/check-dist-solution-videos.ts"
+    ],
+    "ci": {
+      "kind": "step",
+      "workflow": ".github/workflows/ci-quality.yml",
+      "job": "quality-www-build",
+      "step": "Solution videos point at the CDN"
+    }
+  },
+  {
     "id": "check:ci-docker-image-freshness",
     "env": {
       "DOCKERHUB_TOKEN": "${{ env.BWS_DOCKERHUB_TOKEN }}"

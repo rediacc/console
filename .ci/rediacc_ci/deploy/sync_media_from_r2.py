@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Port of `.ci/scripts/deploy/sync-media-from-r2.sh`.
 
-The DOWNLOAD direction of the media sync: three `aws s3 sync` calls that pull `tutorials/video/`, `videos/` and `tutorials/audio/` out of the R2 bucket `media` into `packages/www/public/assets/`. Its upload counterpart is `sync-media-to-r2.sh`, ported beside this file as `rediacc_ci.deploy.sync_media_to_r2`. The two are twins in the campaign's sense and in the tree's:
-same bucket, same three prefixes, same flag vocabulary, and the differences between them are exactly the differences between reading a bucket and writing one.
+The DOWNLOAD direction of the media sync: two `aws s3 sync` calls that pull `tutorials/video/` and `tutorials/audio/` (the twin also pulled `videos/`; that leg is retired, see below) out of the R2 bucket `media` into `packages/www/public/assets/`. Its upload counterpart is `sync-media-to-r2.sh`, ported beside this file as `rediacc_ci.deploy.sync_media_to_r2`. The two are twins in the campaign's sense and in the tree's:
+same bucket, same prefixes, same flag vocabulary, and the differences between them are exactly the differences between reading a bucket and writing one.
 
-WHY A CHECKOUT NEEDS THIS AT ALL, carried over from the twin's header because it is the reason the audio prefix is here beside two video prefixes. Most `npm run dev` browsing does NOT need any of it: the URL builders read the manifest and point at media.rediacc.com, so the site fetches videos from the CDN exactly as production does. `tutorials/audio/` is different. It is a
+WHY A CHECKOUT NEEDS THIS AT ALL, carried over from the twin's header because it is the reason the audio prefix is here beside a video prefix. Most `npm run dev` browsing does NOT need any of it: the URL builders read the manifest and point at media.rediacc.com, so the site fetches videos from the CDN exactly as production does. `tutorials/audio/` is different. It is a
 build-time TTS cache read off LOCAL DISK by the tutorial-video pipeline, is not exposed on the public CDN at all, and is reachable only through this S3 API path, so restoring it is REQUIRED before re-running `./run.sh www tutorials generate|video` on a fresh checkout.
 
 -----------------------------------------------------------------------------
@@ -14,8 +14,8 @@ NOTHING HERE REACHES R2 IN A TEST
 for the "one real run" clause and says in as many words that the mocked parity
 ledger is a SEPARATE, achievable piece of work. This is that piece.
 
-THE CALL LOG IS THE PRIMARY EVIDENCE FOR THIS SCRIPT. Everything it prints is three `Restoring ...` lines plus at most one closing line, none of which is derived from what actually moved; the entire observable effect is the argv of the `aws s3 sync` calls, in order, with their filter flags. Two implementations can print identical output while syncing a different prefix, omitting
-`--dryrun`, or reordering the three legs.
+THE CALL LOG IS THE PRIMARY EVIDENCE FOR THIS SCRIPT. Everything it prints is one `Restoring ...` line per leg plus at most one closing line, none of which is derived from what actually moved; the entire observable effect is the argv of the `aws s3 sync` calls, in order, with their filter flags. Two implementations can print identical output while syncing a different prefix, omitting
+`--dryrun`, or reordering the legs.
 
 -----------------------------------------------------------------------------
 `mkdir` IS CALLED, NOT REIMPLEMENTED
@@ -56,6 +56,11 @@ The differential asserts BOTH directions so nobody "fixes" either side into the 
 
 THE ORDER OF THE THREE REFUSALS IS PART OF THE CONTRACT and is reproduced exactly: `require_var` on the access key, then `require_cmd aws`, then the secret, then the endpoint. A machine with no `aws` and no credentials at all reports the MISSING BINARY, not the missing key.
 
+-----------------------------------------------------------------------------
+THE SOLUTIONS LEG IS RETIRED (2026-12-21)
+-----------------------------------------------------------------------------
+The twin had a third leg, `videos/` <-> `packages/www/public/assets/videos/`, for the solution videos. They are no longer copied into public/: the growth pipeline's `--publish-www` uploads them straight from its originals (`private/growth/video_pipeline/processing/<slug>/video/`), and in dev the www Vite plugin (`packages/www/src/plugins/vite-growth-video.ts`) serves them from the same files. A local `videos/` tree is therefore never current, and restoring one would only stage stale copies no resolver reads. `--solutions-only` is refused by name (`SOLUTIONS_RETIRED`) rather than read as an unknown flag, so a caller learns where the videos went.
+
 K=5 LEDGER: the ledger (deleted in commit:936280cd35).
 """
 
@@ -71,10 +76,9 @@ from rediacc_ci.well_known import MEDIA_BUCKET
 # `BUCKET="media"` (twin :48), from the registry here (WK_MEDIA_BUCKET).
 BUCKET = MEDIA_BUCKET
 
-# The three legs, in the twin's order (twin :110-120), as (remote_prefix, local_path_relative_to_repo_root). ORDER IS OBSERVABLE: it is the order of the step lines and the order of the `aws` calls, and a reordered tuple is a different program even though the same bytes end up on disk. Every local path keeps its TRAILING SLASH because the twin's does, and `aws` is handed the string
+# The two legs (the twin had three; the solutions leg is retired, see the module docstring), in the twin's order (twin :110-120), as (remote_prefix, local_path_relative_to_repo_root). ORDER IS OBSERVABLE: it is the order of the step lines and the order of the `aws` calls, and a reordered tuple is a different program even though the same bytes end up on disk. Every local path keeps its TRAILING SLASH because the twin's does, and `aws` is handed the string
 # as written.
 TUTORIALS = ("tutorials/video/", "packages/www/public/assets/tutorials/video/")
-SOLUTIONS = ("videos/", "packages/www/public/assets/videos/")
 AUDIO = ("tutorials/audio/", "packages/www/public/assets/tutorials/audio/")
 
 # The environment names, as literals, for the messages and the registry.
@@ -97,6 +101,22 @@ class UnknownArgumentError(Exception):
         super().__init__("Unknown argument: %s" % argument)
         self.argument = argument
         self.code = 1
+
+
+# The refusal for the retired `--solutions-only` (see the module docstring).
+SOLUTIONS_RETIRED = (
+    "--solutions-only is retired: solution videos are no longer kept in "
+    "packages/www/public. The growth pipeline publishes them to R2 from its originals "
+    "(private/growth video_pipeline/publish.py) and the dev server serves them from there."
+)
+
+
+class RetiredFlagError(UnknownArgumentError):
+    """`--solutions-only`, refused by name. Exit 1, through the same arm as an unknown flag."""
+
+    def __init__(self, argument: str) -> None:
+        super().__init__(argument)
+        self.args = (SOLUTIONS_RETIRED,)
 
 
 class UnboundVariableError(Exception):
@@ -134,12 +154,10 @@ class Options:
         self,
         *,
         tutorials: bool = True,
-        solutions: bool = True,
         audio: bool = True,
         dry_run: bool = False,
     ) -> None:
         self.tutorials = tutorials
-        self.solutions = solutions
         self.audio = audio
         self.dry_run = dry_run
 
@@ -148,8 +166,6 @@ class Options:
         legs = []
         if self.tutorials:
             legs.append(TUTORIALS)
-        if self.solutions:
-            legs.append(SOLUTIONS)
         if self.audio:
             legs.append(AUDIO)
         return legs
@@ -158,18 +174,18 @@ class Options:
 def parse_args(argv: list[str]) -> Options:
     """The `while [[ $# -gt 0 ]]` loop (twin :55-83), verbatim in behaviour.
 
-    EACH `--*-only` FLAG SETS ALL THREE BOOLEANS, so they are not additive and the LAST one wins: `--tutorials-only --audio-only` restores audio alone. A port that OR-ed them would sync two prefixes where the twin syncs one. `--dry-run` is orthogonal and may appear anywhere in the line.
+    EACH `--*-only` FLAG SETS BOTH BOOLEANS, so they are not additive and the LAST one wins: `--tutorials-only --audio-only` restores audio alone. A port that OR-ed them would sync two prefixes where the twin syncs one. `--dry-run` is orthogonal and may appear anywhere in the line.
 
     An EMPTY STRING argument reaches the `*)` arm and is refused as `Unknown argument: ` with a trailing space, exactly as the twin's `log_error "Unknown argument: $1"` renders it.
     """
     opts = Options()
     for argument in argv:
         if argument == "--tutorials-only":
-            opts.tutorials, opts.solutions, opts.audio = True, False, False
+            opts.tutorials, opts.audio = True, False
         elif argument == "--solutions-only":
-            opts.tutorials, opts.solutions, opts.audio = False, True, False
+            raise RetiredFlagError(argument)
         elif argument == "--audio-only":
-            opts.tutorials, opts.solutions, opts.audio = False, False, True
+            opts.tutorials, opts.audio = False, True
         elif argument == "--dry-run":
             opts.dry_run = True
         else:

@@ -11,7 +11,7 @@ Tests for the two COMPATIBILITY ENTRY POINTS W10 phase 3 left behind, and for th
   3. The controls plant a broken shim and require every one of those assertions
      to fire, because a forwarding test that has never been watched failing
      proves only that something ran.
-  4. The ACCEPTED SURFACE of each relocated program is frozen as a SET: the seven
+  4. The ACCEPTED SURFACE of each relocated program is frozen as a SET: the eight
      flags upload-r2.sh parses and the environment variables run-in-tts.sh
      reads. Renaming `--defer-manifest` breaks private/growth's publish just as
      thoroughly as moving the file, and it would be caught by nothing at all.
@@ -48,7 +48,8 @@ R2_REAL = ".ci/media/tools/upload-r2.sh"
 TTS_CONTEXT = ".ci/media/tts"
 
 # THE FROZEN SURFACES. These two lists ARE the cross-repo contract. Adding an entry is a widening and is fine. REMOVING or RENAMING one is a breaking change that has to land in private/generative or private/growth in the same wave.
-UPLOAD_FLAGS_FROZEN = "--defer-manifest --engine --field --file --key --kind --lang"
+# 2026-12-21: --remote-name joins (a widening): the solution publisher uploads from the pipeline's originals, whose file names carry the language, under the site's bucket key.
+UPLOAD_FLAGS_FROZEN = "--defer-manifest --engine --field --file --key --kind --lang --remote-name"
 # 2026-12-16 (later): MEDIA_TTS_MING_MODEL_ID joins: English narrates on Ming-3.0-tts, and the offline-when-complete check names its snapshot (a caller may point it at another repo id).
 # 2026-12-16: MEDIA_HF_CACHE and MEDIA_MODELS_VOLUME left with the ~/.cache and named-volume mounts (no caller in private/generative or private/growth sets either); the weights now come from one host directory, MEDIA_TTS_MODELS_DIR (default private/generative/.models).
 # 2026-12-17: MEDIA_GPU_HELD joins: a GPU-budget holder's tokens forwarded to its children (gpu_lock.py NESTING), so a nested request inside the container never queues behind a partial waiter.
@@ -355,7 +356,7 @@ def test_the_cross_repo_surfaces_are_frozen(gate):
         "sets these by name",
     )
     gate.log_pass(
-        "the seven upload flags and the narration environment names match their frozen sets"
+        "the eight upload flags and the narration environment names match their frozen sets"
     )
 
 

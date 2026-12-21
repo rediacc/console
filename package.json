@@ -189,6 +189,7 @@
     "check:ci-landmarks": "tsx scripts/gates/check-landmarks.ts --selftest && tsx scripts/gates/check-landmarks.ts",
     "check:ci-ssr-locale": "tsx scripts/gates/check-ssr-locale.ts --selftest && tsx scripts/gates/check-ssr-locale.ts",
     "check:ci-dist-raw-translation-keys": "tsx scripts/gates/check-dist-raw-translation-keys.ts --selftest && tsx scripts/gates/check-dist-raw-translation-keys.ts",
+    "check:ci-dist-solution-videos": "tsx scripts/gates/check-dist-solution-videos.ts --selftest && tsx scripts/gates/check-dist-solution-videos.ts",
     "check:ci-docker-image-freshness": "tsx scripts/gates/check-docker-image-freshness.ts --selftest && tsx scripts/gates/check-docker-image-freshness.ts",
     "check:ci-baseline-key-semantics": "tsx scripts/gates/check-baseline-key-semantics.ts --selftest && tsx scripts/gates/check-baseline-key-semantics.ts",
     "check:ci-test-gate-wiring": "tsx scripts/gates/check-test-gate-wiring.ts --selftest && tsx scripts/gates/check-test-gate-wiring.ts",

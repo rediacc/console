@@ -168,7 +168,7 @@ function main(): number {
   }
   console.error('  # then publish, or the manifest keeps reporting the old engine:');
   console.error(
-    '  ./run.sh --publish-www && .ci/scripts/deploy/sync-media-to-r2.sh --solutions-only'
+    '  ./run.sh --publish-www   # uploads changed files to R2 and updates the manifest'
   );
   console.error('  PYTHONPATH=.ci python3 -m rediacc_ci.deploy.purge_media_cache');
   console.error(

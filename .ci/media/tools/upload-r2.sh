@@ -38,7 +38,13 @@
 #   upload-r2.sh --kind tutorials --key <castKey> --lang <lang> \
 #     --field mp4 --file <local-path>
 #   upload-r2.sh --kind solutions --key <slug> --lang <lang> \
-#     --field vertical --file <local-path>
+#     --field vertical --file <local-path> [--remote-name <slug>.vertical.mp4]
+#
+# --remote-name (optional) is the object's file name in the bucket, when the local file
+# is named differently. The solution publisher uploads straight from the pipeline's
+# originals (<slug>.vertical.<lang>.mp4, <slug>.poster.<lang>.jpg), whose names carry the
+# language, while the bucket key keeps the site's layout (videos/solutions/<lang>/<slug>.vertical.mp4).
+# Omitted, the key uses the local file's basename, as before.
 #
 # --field is one of: mp4, poster, vtt, chaptersVtt, wordsJson (tutorials) or
 # mp4, vertical, poster (solutions) -- must match a field name the manifest
@@ -109,6 +115,7 @@ FIELD=""
 FILE=""
 ENGINE=""
 DEFER_MANIFEST=""
+REMOTE_NAME=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -148,6 +155,12 @@ while [[ $# -gt 0 ]]; do
             DEFER_MANIFEST="$2"
             shift 2
             ;;
+        # OPTIONAL. The object's file name in the bucket (no slashes); defaults to the
+        # basename of --file. See the usage note above.
+        --remote-name)
+            REMOTE_NAME="$2"
+            shift 2
+            ;;
         *)
             log_error "Unknown argument: $1"
             exit 1
@@ -160,6 +173,10 @@ if [[ "$KIND" != "tutorials" && "$KIND" != "solutions" ]]; then
     exit 1
 fi
 require_var KEY LANG FIELD FILE
+if [[ -n "$REMOTE_NAME" && ! "$REMOTE_NAME" =~ ^[A-Za-z0-9._-]+$ ]]; then
+    log_error "--remote-name must be a plain file name (letters, digits, '.', '_', '-'), got '$REMOTE_NAME'"
+    exit 1
+fi
 require_file "$FILE"
 require_var CLOUDFLARE_R2_MEDIA_ACCESS_KEY_ID CLOUDFLARE_R2_MEDIA_SECRET_ACCESS_KEY CLOUDFLARE_R2_MEDIA_ENDPOINT
 # The aws CLI: AWS_BIN when set (CI exports the pinned install, .ci/bootstrap.sh
@@ -181,7 +198,7 @@ export AWS_DEFAULT_REGION="auto"
 # tree minus BOTH the "public/" and "assets/" prefixes (see
 # .ci/docs/r2-media-setup.md #1). tutorials -> tutorials/video/<lang>/<file>,
 # solutions -> videos/solutions/<lang>/<file>.
-FILENAME="$(basename "$FILE")"
+FILENAME="${REMOTE_NAME:-$(basename "$FILE")}"
 if [[ "$KIND" == "tutorials" ]]; then
     REMOTE_KEY="tutorials/video/${LANG}/${FILENAME}"
 else

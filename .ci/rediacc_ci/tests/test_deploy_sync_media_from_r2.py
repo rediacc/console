@@ -3,8 +3,8 @@
 A RECORDING FAKE `aws` ON A SCRATCH PATH. Nothing here reaches Cloudflare R2: the fake logs its exact argv, answers from the environment, and the only real credential name in the file is an environment KEY, never a value. the ledger (deleted in commit:936280cd35) records this path as blocked only for the "one real run" clause and says in as many words that the mocked parity ledger is a
 separate, achievable piece of work. This is that piece.
 
-THE CALL LOG IS COMPARED AS WELL AS THE TWO STREAMS, and for this script it is the more important half. Everything the program prints is three `Restoring ...` lines plus one closing line, none of it derived from what actually moved; the whole observable effect is which prefixes were synced, into which directories,
-with which flags. A port that dropped `--no-progress`, reordered the three legs
+THE CALL LOG IS COMPARED AS WELL AS THE TWO STREAMS, and for this script it is the more important half. Everything the program prints is one `Restoring ...` line per leg plus one closing line, none of it derived from what actually moved; the whole observable effect is which prefixes were synced, into which directories,
+with which flags. A port that dropped `--no-progress`, reordered the legs
 or pointed one at the wrong prefix would print identical output and exit 0. `test_planted_defect_is_caught` plants exactly that.
 
 EVERY RUN HAPPENS IN A COPIED TREE UNDER `tmp_path`, NEVER IN THE CHECKOUT, and that is a correctness requirement rather than tidiness. Both implementations derive `REPO_ROOT` from their OWN location (`<file>/../../..`), and the script's one on-disk side effect is `mkdir -p` under `packages/www/public/assets/`. Run
@@ -66,12 +66,12 @@ ACCESS_KEY = "fixture-access-key"
 SIGNING_KEY = "fixture-signing-key"
 ENDPOINT = "https://r2.example.invalid"
 
-# The three legs, as the RELATIVE local paths the twin builds from REPO_ROOT.
+# The two legs, as the RELATIVE local paths the twin builds from REPO_ROOT. The twin's third, `packages/www/public/assets/videos`, is retired (the port's module docstring): `RETIRED_DIR` is asserted NEVER created.
 LEG_DIRS = (
     "packages/www/public/assets/tutorials/video",
-    "packages/www/public/assets/videos",
     "packages/www/public/assets/tutorials/audio",
 )
+RETIRED_DIR = "packages/www/public/assets/videos"
 
 FAKE_AWS = """#!/usr/bin/python3
 import os
@@ -209,6 +209,13 @@ def _run(subject: str, tree: pathlib.Path, args: list[str], **kw):
         box["dirs"] = _created(tree)
         return proc.returncode, proc.stdout, proc.stderr
 
+    def port():
+        # A Rule-T re-record (`regolden --source port`): the twin is gone, so a case whose answer the port deliberately changed (the retired solutions leg) is recorded from the port, with the reason stamped on every record that moved.
+        proc, calls = _exec(PORT_REL, tree, args, **kw)
+        box["calls"] = calls
+        box["dirs"] = _created(tree)
+        return proc.returncode, proc.stdout, proc.stderr
+
     rc, out, err, live = diff.twin_run(
         TWIN_REL,
         [*args, repr(sorted(kw.items()))],
@@ -217,6 +224,7 @@ def _run(subject: str, tree: pathlib.Path, args: list[str], **kw):
             "calls": lambda: "\n".join(box["calls"]),
             "dirs": lambda: "\n".join(box["dirs"]),
         },
+        port=port,
         work=(tree.parent,),
     )
     calls = [_renamed(line) for line in live["calls"].split("\n") if line]
@@ -271,9 +279,9 @@ def _call(tree: pathlib.Path, remote_prefix: str, local_relative: str, *flags: s
     return "aws\t" + "\t".join(argv[1:])
 
 
-def test_the_default_run_restores_three_prefixes_in_order(tmp_path: pathlib.Path) -> None:
-    """THE WHOLE CONTRACT, PINNED AGAINST LITERAL BYTES rather than against the port's own helpers, so a change in both would still be caught. Three calls, in the twin's order, each with the endpoint and `--no-progress` and nothing
-    else."""
+def test_the_default_run_restores_two_prefixes_in_order(tmp_path: pathlib.Path) -> None:
+    """THE WHOLE CONTRACT, PINNED AGAINST LITERAL BYTES rather than against the port's own helpers, so a change in both would still be caught. Two calls, in the twin's order, each with the endpoint and `--no-progress` and nothing
+    else. Nothing comes down from `videos/`: the solutions leg is retired."""
     old, new, old_calls, new_calls = run_both(tmp_path, [])
     tree = _tree(tmp_path)
     assert old.returncode == 0
@@ -284,11 +292,6 @@ def test_the_default_run_restores_three_prefixes_in_order(tmp_path: pathlib.Path
             f"--endpoint-url\t{ENDPOINT}\t--no-progress"
         ),
         (
-            f"aws\ts3\tsync\ts3://{MEDIA_BUCKET}/videos/\t"
-            f"{tree}/packages/www/public/assets/videos/\t"
-            f"--endpoint-url\t{ENDPOINT}\t--no-progress"
-        ),
-        (
             f"aws\ts3\tsync\ts3://{MEDIA_BUCKET}/tutorials/audio/\t"
             f"{tree}/packages/www/public/assets/tutorials/audio/\t"
             f"--endpoint-url\t{ENDPOINT}\t--no-progress"
@@ -296,11 +299,11 @@ def test_the_default_run_restores_three_prefixes_in_order(tmp_path: pathlib.Path
     ]
     assert old.stderr == (
         f"→ Restoring s3://{MEDIA_BUCKET}/tutorials/video/ -> {tree}/packages/www/public/assets/tutorials/video/\n"
-        f"→ Restoring s3://{MEDIA_BUCKET}/videos/ -> {tree}/packages/www/public/assets/videos/\n"
         f"→ Restoring s3://{MEDIA_BUCKET}/tutorials/audio/ -> {tree}/packages/www/public/assets/tutorials/audio/\n"
         "✓ Restore complete.\n"
     )
-    assert f"call: aws s3 sync s3://{MEDIA_BUCKET}/videos/" in old.stdout
+    assert f"s3://{MEDIA_BUCKET}/videos/" not in new.stdout
+    assert RETIRED_DIR not in _created(tree)
     _assert_agree(old, new, "default", old_calls, new_calls)
 
 
@@ -311,7 +314,7 @@ def test_dry_run_appends_dryrun_last_and_drops_the_closing_line(tmp_path: pathli
     assert old.returncode == 0
     assert old.stderr.startswith("✓ Dry run: nothing will be downloaded.\n")
     assert "Restore complete" not in old.stderr
-    assert len(old_calls) == 3
+    assert len(old_calls) == 2
     assert all(c.endswith("--no-progress\t--dryrun") for c in old_calls)
     assert old_calls[0] == _call(
         tree, "tutorials/video/", "packages/www/public/assets/tutorials/video/", "--dryrun"
@@ -327,11 +330,18 @@ def test_tutorials_only_restores_one_prefix(tmp_path: pathlib.Path) -> None:
     _assert_agree(old, new, "tutorials-only", old_calls, new_calls)
 
 
-def test_solutions_only_restores_one_prefix(tmp_path: pathlib.Path) -> None:
-    old, new, old_calls, new_calls = run_both(tmp_path, ["--solutions-only"])
-    assert old.returncode == 0
-    assert len(old_calls) == 1
-    assert f"s3://{MEDIA_BUCKET}/videos/" in old_calls[0]
+def test_solutions_only_is_refused_by_name(tmp_path: pathlib.Path) -> None:
+    """The retired leg's flag is refused before any credential check, with a message that says where the solution videos went; nothing is downloaded and no directory is created. Driven with aws and the access key absent, so the refusal is the parse loop's."""
+    old, new, old_calls, new_calls = run_both(
+        tmp_path,
+        ["--solutions-only"],
+        drop="aws",
+        drop_env=("CLOUDFLARE_R2_MEDIA_ACCESS_KEY_ID",),
+    )
+    assert new.returncode == 1
+    assert new.stderr == f"✗ {port.SOLUTIONS_RETIRED}\n"
+    assert new_calls == []
+    assert _created(_tree(tmp_path)) == [], "a refused run created a directory"
     _assert_agree(old, new, "solutions-only", old_calls, new_calls)
 
 
@@ -344,7 +354,7 @@ def test_audio_only_restores_one_prefix(tmp_path: pathlib.Path) -> None:
 
 
 def test_the_only_flags_are_not_additive_and_the_last_one_wins(tmp_path: pathlib.Path) -> None:
-    """Each `--*-only` arm assigns ALL THREE booleans, so the flags overwrite rather than accumulate. A port that OR-ed them would restore two prefixes where the twin restores one, and would still print a plausible log."""
+    """Each `--*-only` arm assigns BOTH booleans, so the flags overwrite rather than accumulate. A port that OR-ed them would restore two prefixes where the twin restores one, and would still print a plausible log."""
     old, new, old_calls, new_calls = run_both(tmp_path, ["--tutorials-only", "--audio-only"])
     assert old.returncode == 0
     assert len(old_calls) == 1, "the two flags accumulated instead of overwriting"
@@ -506,7 +516,7 @@ def test_a_failing_aws_ends_the_run_with_its_status_and_no_further_legs(
 
 
 def test_defect_dry_run_still_creates_the_local_directories(tmp_path: pathlib.Path) -> None:
-    """THE DEFECT, PINNED. `mkdir -p "$local_dir"` sits above the `aws` call in `restore_dir` and is not conditioned on `DRY_RUN`, so the flag documented as "download nothing" writes three directories into the working copy. Harmless in a git sense and still a write from a read-only flag.
+    """THE DEFECT, PINNED. `mkdir -p "$local_dir"` sits above the `aws` call in `restore_dir` and is not conditioned on `DRY_RUN`, so the flag documented as "download nothing" writes a directory per leg into the working copy. Harmless in a git sense and still a write from a read-only flag.
 
     `run_both` already asserts the two sides leave the SAME directories behind;
     this names what those directories are, so the shared assertion cannot pass by both sides creating nothing.
@@ -523,6 +533,7 @@ def test_defect_dry_run_still_creates_the_local_directories(tmp_path: pathlib.Pa
     assert old.returncode == new.returncode == 0
     for leg in LEG_DIRS:
         assert leg in old_dirs, f"--dry-run stopped creating {leg}"
+    assert RETIRED_DIR not in new_dirs, "the retired solutions leg created its directory"
     assert new_dirs == old_dirs
     assert port.DRY_RUN_STILL_CREATES_THE_LOCAL_DIRECTORIES
     _assert_agree(old, new, "dry-run-creates-dirs", old_calls, new_calls)
@@ -551,20 +562,18 @@ def test_pure_helpers() -> None:
     """The exported helpers, driven directly. Both directions on the parse loop: something that must be refused, and flag combinations that must NOT be."""
     assert port.BUCKET == MEDIA_BUCKET
     assert port.TUTORIALS == ("tutorials/video/", "packages/www/public/assets/tutorials/video/")
-    assert port.SOLUTIONS == ("videos/", "packages/www/public/assets/videos/")
+    assert not hasattr(port, "SOLUTIONS"), "the retired solutions leg is back"
     assert port.AUDIO == ("tutorials/audio/", "packages/www/public/assets/tutorials/audio/")
 
     default = port.parse_args([])
-    assert (default.tutorials, default.solutions, default.audio, default.dry_run) == (
-        True,
-        True,
-        True,
-        False,
-    )
-    assert default.selected() == [port.TUTORIALS, port.SOLUTIONS, port.AUDIO]
+    assert (default.tutorials, default.audio, default.dry_run) == (True, True, False)
+    assert default.selected() == [port.TUTORIALS, port.AUDIO]
     assert port.parse_args(["--audio-only"]).selected() == [port.AUDIO]
     assert port.parse_args(["--audio-only", "--tutorials-only"]).selected() == [port.TUTORIALS]
-    assert port.parse_args(["--dry-run"]).selected() == [port.TUTORIALS, port.SOLUTIONS, port.AUDIO]
+    assert port.parse_args(["--dry-run"]).selected() == [port.TUTORIALS, port.AUDIO]
+    with pytest.raises(port.RetiredFlagError) as retired:
+        port.parse_args(["--tutorials-only", "--solutions-only"])
+    assert str(retired.value) == port.SOLUTIONS_RETIRED
     assert port.parse_args(["--dry-run", "--dry-run"]).dry_run is True
 
     for bad in ["--delete", "-n", "tutorials", "", "--dry_run"]:
@@ -598,14 +607,13 @@ def test_pure_helpers() -> None:
         port.require_secret_key({port.SIGNING_KEY_ENV: None})
     assert str(caught.value) == "CLOUDFLARE_R2_MEDIA_SECRET_ACCESS_KEY: unbound variable"
 
-    # `--audio-only` selects the audio leg and NOT the other two: the negative half of the control, without which a helper that returned all three legs
+    # `--audio-only` selects the audio leg and NOT the other: the negative half of the control, without which a helper that returned both legs
     # for every input would still pass everything above.
-    assert port.SOLUTIONS not in port.parse_args(["--audio-only"]).selected()
     assert port.TUTORIALS not in port.parse_args(["--audio-only"]).selected()
 
 
 def test_planted_defect_is_caught(tmp_path: pathlib.Path) -> None:
-    """ANTI-VACUITY, planted on `--no-progress` -- a flag whose absence changes NOTHING a reader can see through this harness (the fake aws prints the same line either way, the exit code is 0 either way, and the call COUNT is unchanged) while changing what the real `aws` writes to the terminal on every one of the three legs. Driven red, then the source is confirmed byte-identical
+    """ANTI-VACUITY, planted on `--no-progress` -- a flag whose absence changes NOTHING a reader can see through this harness (the fake aws prints the same line either way, the exit code is 0 either way, and the call COUNT is unchanged) while changing what the real `aws` writes to the terminal on every leg. Driven red, then the source is confirmed byte-identical
     and green.
     """
     original = (ROOT / PORT_REL).read_text(encoding="utf-8")
@@ -626,7 +634,7 @@ def test_planted_defect_is_caught(tmp_path: pathlib.Path) -> None:
     bad, bad_calls = _run(mutant, tree, [])
     assert bad.returncode == old.returncode == 0, "the plant is invisible in the exit code"
     assert bad.stderr == old.stderr, "the plant is invisible on stderr"
-    assert len(bad_calls) == len(old_calls) == 3, "the plant even keeps the call COUNT"
+    assert len(bad_calls) == len(old_calls) == 2, "the plant even keeps the call COUNT"
     assert bad_calls != old_calls, "the mutant still passed --no-progress"
     assert all("--no-progress" not in c for c in bad_calls)
 

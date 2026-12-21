@@ -26411,6 +26411,34 @@ export const GATES: readonly GateSpec[] = [
       step: 'Raw translation keys',
     },
   },
+  {
+    id: 'check:ci-dist-solution-videos',
+    run: 'npm run check:ci-dist-solution-videos',
+    slow: true,
+    budgetS: 30,
+    gate: true,
+    // Reads packages/www/dist; without it the gate refuses rather than passing over nothing. Hand-registered for this edge alone: a `---- gate ----` header has no `needs:` for a producer.
+    needs: ['build:www'],
+    // DECLARED, the same set check:ci-dist-raw-translation-keys traced for its twin shape (the gate file, its four scripts/lib imports, and the npm/tsx config); the dist itself arrives through `needs`.
+    paths: [
+      '.npmrc',
+      'package.json',
+      'scripts/gates/check-dist-solution-videos.ts',
+      'scripts/lib/console.ts',
+      'scripts/lib/controls.ts',
+      'scripts/lib/entry-point.ts',
+      'scripts/lib/findings-report.ts',
+      'tsconfig.json',
+    ],
+    pathsOrigin: 'declared',
+    leaves: ['scripts/gates/check-dist-solution-videos.ts'],
+    ci: {
+      kind: 'step',
+      workflow: '.github/workflows/ci-quality.yml',
+      job: 'quality-www-build',
+      step: 'Solution videos point at the CDN',
+    },
+  },
   // >>> gen-manifest: region 9
   {
     id: 'check:ci-docker-image-freshness',

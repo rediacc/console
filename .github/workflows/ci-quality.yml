@@ -2480,6 +2480,9 @@ jobs:
       - name: Raw translation keys
         if: ${{ !cancelled() && steps.build-www.outcome == 'success' }}
         run: npm run check:ci-dist-raw-translation-keys
+      - name: Solution videos point at the CDN
+        if: ${{ !cancelled() && steps.build-www.outcome == 'success' }}
+        run: npm run check:ci-dist-solution-videos
       - name: SSR locale
         if: ${{ !cancelled() && steps.build-www.outcome == 'success' }}
         run: npm run check:ci-ssr-locale

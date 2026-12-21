@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Port of `.ci/scripts/deploy/sync-media-to-r2.sh`.
 
-The UPLOAD direction of the media sync: three `aws s3 sync` calls that push
-`packages/www/public/assets/{tutorials/video,videos,tutorials/audio}` into the
-R2 bucket `media`. Its download counterpart is `sync-media-from-r2.sh`, ported beside this file as `rediacc_ci.deploy.sync_media_from_r2`. Same bucket, same three prefixes, same flag vocabulary; the differences between the two ports are exactly the differences between reading a bucket and writing one, and they are named where they occur rather than factored into a
+The UPLOAD direction of the media sync: two `aws s3 sync` calls that push
+`packages/www/public/assets/{tutorials/video,tutorials/audio}` (the twin also pushed `videos/`; that leg is retired, see below) into the
+R2 bucket `media`. Its download counterpart is `sync-media-from-r2.sh`, ported beside this file as `rediacc_ci.deploy.sync_media_from_r2`. Same bucket, same prefixes, same flag vocabulary; the differences between the two ports are exactly the differences between reading a bucket and writing one, and they are named where they occur rather than factored into a
 shared helper (see the last section).
 
 INCREMENTAL BY DESIGN, which is the twin's own headline and the reason there is no "changed files" logic to port: `aws s3 sync` uploads only what is new or whose size/mtime differs, so re-running after re-recording a handful of tutorials pushes those and not the whole 5GB+ tree.
@@ -17,7 +17,7 @@ NOTHING HERE REACHES R2 IN A TEST
 for the "one real run" clause and says in as many words that the mocked parity
 ledger is a SEPARATE, achievable piece of work. This is that piece.
 
-THE CALL LOG IS THE PRIMARY EVIDENCE. What this script prints is three `Syncing ...` lines plus a three-line closing recipe, none of it derived from what actually moved; the entire observable effect is the argv of the `aws s3 sync` calls. A port that dropped `--cache-control`, or appended `--delete` in the wrong position, would print byte-identical output and exit 0 while
+THE CALL LOG IS THE PRIMARY EVIDENCE. What this script prints is one `Syncing ...` line per leg plus a three-line closing recipe, none of it derived from what actually moved; the entire observable effect is the argv of the `aws s3 sync` calls. A port that dropped `--cache-control`, or appended `--delete` in the wrong position, would print byte-identical output and exit 0 while
 publishing objects with the wrong headers.
 
 -----------------------------------------------------------------------------
@@ -55,6 +55,11 @@ FACTORED OUT
 The two BASH twins share nothing but `common.sh`. There is no media-sync bash library, each file carries its own copy of the parse loop, its own copy of the credential block and its own `SYNC_ARGS`, and the copies are NOT identical: this one adds `--cache-control` and `--delete`, the other adds `mkdir -p`, and the `--dry-run` sentences differ word for word. A shared Python helper
 would have no bash counterpart, and an edit to one twin would silently change the other's port. Collapsing the pair belongs to the cutover box that deletes both bash files. Same ruling, and the same reason, as `promote_r2_to_stable.py` gives for its hotfix sibling.
 
+-----------------------------------------------------------------------------
+THE SOLUTIONS LEG IS RETIRED (2026-12-21)
+-----------------------------------------------------------------------------
+The twin had a third leg, `videos/` <-> `packages/www/public/assets/videos/`, for the solution videos. They are no longer copied into public/: the growth pipeline's `--publish-www` uploads them straight from its originals (`private/growth/video_pipeline/processing/<slug>/video/`), and in dev the www Vite plugin (`packages/www/src/plugins/vite-growth-video.ts`) serves them from the same files. A local `videos/` tree is therefore never current, and syncing it up with `--delete` would have removed every published solution video from the bucket. `--solutions-only` is refused by name (`SOLUTIONS_RETIRED`) rather than read as an unknown flag, so a caller learns where the videos went.
+
 K=5 LEDGER: the ledger (deleted in commit:936280cd35).
 """
 
@@ -76,9 +81,8 @@ BUCKET = MEDIA_BUCKET
 # different calls that a space-joined log renders identically.
 CACHE_CONTROL = "public, max-age=31536000"
 
-# The three legs, in the twin's order (twin :107-117), as (local_path_relative_to_repo_root, remote_prefix). ORDER IS OBSERVABLE: it is the order of the step lines and of the `aws` calls. Every local path keeps its TRAILING SLASH because the twin's does, and `aws` is handed it as written.
+# The two legs (the twin had three; the solutions leg is retired, see the module docstring), in the twin's order (twin :107-117), as (local_path_relative_to_repo_root, remote_prefix). ORDER IS OBSERVABLE: it is the order of the step lines and of the `aws` calls. Every local path keeps its TRAILING SLASH because the twin's does, and `aws` is handed it as written.
 TUTORIALS = ("packages/www/public/assets/tutorials/video/", "tutorials/video/")
-SOLUTIONS = ("packages/www/public/assets/videos/", "videos/")
 AUDIO = ("packages/www/public/assets/tutorials/audio/", "tutorials/audio/")
 
 # `main`'s refusal when every selected leg was skipped for a missing local directory.
@@ -113,6 +117,22 @@ class UnknownArgumentError(Exception):
         super().__init__("Unknown argument: %s" % argument)
         self.argument = argument
         self.code = 1
+
+
+# The refusal for the retired `--solutions-only` (see the module docstring).
+SOLUTIONS_RETIRED = (
+    "--solutions-only is retired: solution videos are no longer kept in "
+    "packages/www/public. The growth pipeline publishes them to R2 from its originals "
+    "(private/growth video_pipeline/publish.py) and the dev server serves them from there."
+)
+
+
+class RetiredFlagError(UnknownArgumentError):
+    """`--solutions-only`, refused by name. Exit 1, through the same arm as an unknown flag."""
+
+    def __init__(self, argument: str) -> None:
+        super().__init__(argument)
+        self.args = (SOLUTIONS_RETIRED,)
 
 
 class UnboundVariableError(Exception):
@@ -150,13 +170,11 @@ class Options:
         self,
         *,
         tutorials: bool = True,
-        solutions: bool = True,
         audio: bool = True,
         dry_run: bool = False,
         delete: bool = False,
     ) -> None:
         self.tutorials = tutorials
-        self.solutions = solutions
         self.audio = audio
         self.dry_run = dry_run
         self.delete = delete
@@ -166,8 +184,6 @@ class Options:
         legs = []
         if self.tutorials:
             legs.append(TUTORIALS)
-        if self.solutions:
-            legs.append(SOLUTIONS)
         if self.audio:
             legs.append(AUDIO)
         return legs
@@ -176,7 +192,7 @@ class Options:
 def parse_args(argv: list[str]) -> Options:
     """The `while [[ $# -gt 0 ]]` loop (twin :45-76), verbatim in behaviour.
 
-    EACH `--*-only` FLAG SETS ALL THREE BOOLEANS, so they are not additive and the LAST one wins: `--tutorials-only --audio-only` syncs audio alone. A port that OR-ed them would upload two prefixes where the twin uploads one. `--dry-run` and `--delete` are orthogonal and may appear anywhere.
+    EACH `--*-only` FLAG SETS BOTH BOOLEANS, so they are not additive and the LAST one wins: `--tutorials-only --audio-only` syncs audio alone. A port that OR-ed them would upload two prefixes where the twin uploads one. `--dry-run` and `--delete` are orthogonal and may appear anywhere.
 
     `--delete` IS A STRING IN THE TWIN (`DELETE_FLAG="--delete"`, tested with
     `-n`), not a boolean, and the string is what gets appended to `SYNC_ARGS`. A boolean here is the same thing observed through the same two questions ("was it given" and "what is appended"), and the appended literal lives in `sync_args` where the twin puts it.
@@ -186,11 +202,11 @@ def parse_args(argv: list[str]) -> Options:
     opts = Options()
     for argument in argv:
         if argument == "--tutorials-only":
-            opts.tutorials, opts.solutions, opts.audio = True, False, False
+            opts.tutorials, opts.audio = True, False
         elif argument == "--solutions-only":
-            opts.tutorials, opts.solutions, opts.audio = False, True, False
+            raise RetiredFlagError(argument)
         elif argument == "--audio-only":
-            opts.tutorials, opts.solutions, opts.audio = False, False, True
+            opts.tutorials, opts.audio = False, True
         elif argument == "--dry-run":
             opts.dry_run = True
         elif argument == "--delete":
