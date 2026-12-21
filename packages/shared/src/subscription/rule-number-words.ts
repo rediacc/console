@@ -1,0 +1,206 @@
+/**
+ * The number words of the licensing rule values, per site language, for check-rule-registry's legal mode: a Terms or
+ * Enterprise Software License clause states a figure as "five (5)", and the word must name the digit beside it in
+ * every language ("five (5)", "五(5)", "beş (5)" pass; "six (5)" and "five (6)" fail).
+ *
+ * Limited on purpose to the values the registry carries (2, 3, 5, 7, 13, 30, 40, 72), not a general number speller. Each
+ * entry lists every form a clause may use: the inflected forms of Russian, Estonian, Turkish and Arabic (case, gender,
+ * the Arabic dual noun "two machines"), and both the native and Sino-Korean numerals. A value with no entry in a
+ * language is a registry error the gate reports, never a pass.
+ */
+
+/** The 13 site languages, in the order the catalogs are listed. */
+export const RULE_LOCALES = [
+  'en',
+  'ar',
+  'de',
+  'es',
+  'et',
+  'fr',
+  'it',
+  'ja',
+  'ko',
+  'pt',
+  'ru',
+  'tr',
+  'zh',
+] as const;
+export type RuleLocale = (typeof RULE_LOCALES)[number];
+
+/** Languages written without spaces between words: a word is found as a run of characters, never as a token. */
+export const UNSPACED_LOCALES: readonly RuleLocale[] = ['ja', 'zh'];
+
+/**
+ * Languages whose number words are also everyday syllables or words ("두" in Korean "모두", "viis" the Estonian past
+ * of "to take", "sei" Italian "you are"), so a bare word cannot be read as a stated figure outside a "word (digit)"
+ * pair. The placeholder check reads only digits there; the legal check still reads the word beside the digit.
+ */
+export const WORD_SCAN_SKIPPED: readonly RuleLocale[] = ['ja', 'zh', 'ko', 'et', 'it'];
+
+export const RULE_NUMBER_WORDS: Readonly<
+  Record<RuleLocale, Readonly<Record<number, readonly string[]>>>
+> = {
+  en: {
+    2: ['two'],
+    3: ['three'],
+    5: ['five'],
+    7: ['seven'],
+    13: ['thirteen'],
+    30: ['thirty'],
+    40: ['forty'],
+    72: ['seventy-two', 'seventy two'],
+  },
+  ar: {
+    2: [
+      'اثنان',
+      'اثنين',
+      'اثنتان',
+      'اثنتين',
+      'جهازان',
+      'جهازين',
+      'يومان',
+      'يومين',
+      'ساعتان',
+      'ساعتين',
+    ],
+    3: ['ثلاث', 'ثلاثة'],
+    5: ['خمس', 'خمسة'],
+    7: ['سبع', 'سبعة'],
+    13: ['ثلاثة عشر', 'ثلاث عشرة'],
+    30: ['ثلاثون', 'ثلاثين'],
+    40: ['أربعون', 'أربعين'],
+    72: ['اثنان وسبعون', 'اثنتان وسبعون', 'اثنين وسبعين', 'اثنتين وسبعين'],
+  },
+  de: {
+    2: ['zwei'],
+    3: ['drei'],
+    5: ['fünf'],
+    7: ['sieben'],
+    13: ['dreizehn'],
+    30: ['dreißig'],
+    40: ['vierzig'],
+    72: ['zweiundsiebzig'],
+  },
+  es: {
+    2: ['dos'],
+    3: ['tres'],
+    5: ['cinco'],
+    7: ['siete'],
+    13: ['trece'],
+    30: ['treinta'],
+    40: ['cuarenta'],
+    72: ['setenta y dos'],
+  },
+  et: {
+    2: ['kaks', 'kahe', 'kahte'],
+    3: ['kolm', 'kolme', 'kolmel'],
+    5: ['viis', 'viie', 'viit'],
+    7: ['seitse', 'seitsme', 'seitset'],
+    13: ['kolmteist', 'kolmeteist', 'kolmeteistkümne'],
+    30: ['kolmkümmend', 'kolmekümne'],
+    40: ['nelikümmend', 'neljakümne'],
+    72: ['seitsekümmend kaks', 'seitsmekümne kahe'],
+  },
+  fr: {
+    2: ['deux'],
+    3: ['trois'],
+    5: ['cinq'],
+    7: ['sept'],
+    13: ['treize'],
+    30: ['trente'],
+    40: ['quarante'],
+    72: ['soixante-douze'],
+  },
+  it: {
+    2: ['due'],
+    3: ['tre'],
+    5: ['cinque'],
+    7: ['sette'],
+    13: ['tredici'],
+    30: ['trenta'],
+    40: ['quaranta'],
+    72: ['settantadue'],
+  },
+  ja: {
+    2: ['二'],
+    3: ['三'],
+    5: ['五'],
+    7: ['七'],
+    13: ['十三'],
+    30: ['三十'],
+    40: ['四十'],
+    72: ['七十二'],
+  },
+  ko: {
+    2: ['두', '둘', '이'],
+    3: ['세', '셋', '삼'],
+    5: ['다섯', '오'],
+    7: ['일곱', '칠'],
+    13: ['열셋', '십삼'],
+    30: ['서른', '삼십'],
+    40: ['마흔', '사십'],
+    72: ['일흔둘', '칠십이'],
+  },
+  pt: {
+    2: ['dois', 'duas'],
+    3: ['três'],
+    5: ['cinco'],
+    7: ['sete'],
+    13: ['treze'],
+    30: ['trinta'],
+    40: ['quarenta'],
+    72: ['setenta e dois', 'setenta e duas'],
+  },
+  ru: {
+    2: ['два', 'две', 'двух', 'двум', 'двумя'],
+    3: ['три', 'трёх', 'трех', 'трём', 'трем', 'тремя'],
+    5: ['пять', 'пяти', 'пятью'],
+    7: ['семь', 'семи', 'семью'],
+    13: ['тринадцать', 'тринадцати'],
+    30: ['тридцать', 'тридцати', 'тридцатью'],
+    40: ['сорок', 'сорока'],
+    72: ['семьдесят два', 'семьдесят две', 'семидесяти двух'],
+  },
+  tr: {
+    2: ['iki'],
+    3: ['üç'],
+    5: ['beş'],
+    7: ['yedi'],
+    13: ['on üç'],
+    30: ['otuz'],
+    40: ['kırk'],
+    72: ['yetmiş iki'],
+  },
+  zh: {
+    2: ['二', '两'],
+    3: ['三'],
+    5: ['五'],
+    7: ['七'],
+    13: ['十三'],
+    30: ['三十'],
+    40: ['四十'],
+    72: ['七十二'],
+  },
+};
+
+/** The Arabic prefixes a number word may carry: the article and the conjunctions and prepositions written onto it. */
+const AR_PREFIX = '(?:و|ب|ل|ف)?(?:ال)?';
+
+const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * A pattern that finds one of `words` as a whole word in `locale`: between non-letters in a spaced language (with the
+ * Arabic prefixes), as a plain run in Japanese and Chinese. `anchorEnd` requires it to end the text (the word before a
+ * "(5)").
+ */
+export function numberWordPattern(
+  locale: RuleLocale,
+  words: readonly string[],
+  anchorEnd = false
+): RegExp {
+  const alt = words.map(escape).join('|');
+  const end = anchorEnd ? '$' : '';
+  if (UNSPACED_LOCALES.includes(locale)) return new RegExp(`(?:${alt})${end}`, 'u');
+  const prefix = locale === 'ar' ? AR_PREFIX : '';
+  return new RegExp(`(?<![\\p{L}\\p{M}])${prefix}(?:${alt})(?![\\p{L}\\p{M}])${end}`, 'iu');
+}

@@ -451,6 +451,21 @@ export const FREE_PROFESSIONAL_LIMITS = {
  */
 export const FREE_PROFESSIONAL_MACHINES_AT_ONCE = 3;
 
+/**
+ * The monthly distinct-machine rule (operator ruling 2026-12-21, R13): the different machines a licence may cover in a
+ * UTC calendar month on a paid plan (PROFESSIONAL, BUSINESS, ENTERPRISE). The organization's monthly limit is this
+ * times its licences, pooled across them; an Order Form may set another figure per subscription. Checked only when a
+ * machine not yet counted this month is licensed; renewals are never refused.
+ */
+export const MONTHLY_MACHINES_PER_LICENSE = 5;
+
+/**
+ * The same rule on a plan provided at no charge: different machines a month per machine slot (`maxActivations`),
+ * pooled across the subscription, so a Free account covers 3 (3 x 1), free Professional 9 (3 x 3) and free
+ * Professional on its provisional limits 3 (3 x 1). The no-account Free License has no monthly rule.
+ */
+export const MONTHLY_MACHINES_PER_SLOT_NO_CHARGE = 3;
+
 /** The answers free Professional is granted on (PLAN-pricing-free-professional.md R1); the account's org_eligibility.kind. */
 export const FREE_PROFESSIONAL_ELIGIBILITY_KINDS = [
   'individual',

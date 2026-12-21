@@ -11,6 +11,8 @@ import { describe, expect, it } from 'vitest';
 import {
   FREE_PROFESSIONAL_LIMITS,
   FREE_PROFESSIONAL_MACHINES_AT_ONCE,
+  MONTHLY_MACHINES_PER_LICENSE,
+  MONTHLY_MACHINES_PER_SLOT_NO_CHARGE,
   PLAN_CAPS,
   PLAN_LIMITS,
   PLAN_ORDER,
@@ -90,6 +92,41 @@ describe('PLAN_LIMIT_TABLE is a view of the source constants', () => {
     expect(Object.isFrozen(PLAN_LIMIT_TABLE)).toBe(true);
     expect(Object.isFrozen(PLAN_LIMIT_TABLE.BUSINESS)).toBe(true);
     expect(Object.isFrozen(PLAN_LIMIT_TABLE.BUSINESS.floatingLicences)).toBe(true);
+  });
+});
+
+describe('the monthly distinct-machine figures beside the table (operator rulings 2026-12-21)', () => {
+  it('reads 5 different machines a month per paid licence and 3 per machine slot at no charge', () => {
+    expect(MONTHLY_MACHINES_PER_LICENSE).toBe(5);
+    expect(MONTHLY_MACHINES_PER_SLOT_NO_CHARGE).toBe(3);
+    expect(subscriptionIndex.MONTHLY_MACHINES_PER_LICENSE).toBe(MONTHLY_MACHINES_PER_LICENSE);
+    expect(subscriptionIndex.MONTHLY_MACHINES_PER_SLOT_NO_CHARGE).toBe(
+      MONTHLY_MACHINES_PER_SLOT_NO_CHARGE
+    );
+  });
+
+  it('pools the no-charge figure over the slots: Free 3, free Professional 9, provisional free Professional 3', () => {
+    // A Free account and a provisional free Professional run one slot; free Professional runs its seeded slots.
+    expect(PLAN_LIMIT_TABLE.FREE.defaultActivations * MONTHLY_MACHINES_PER_SLOT_NO_CHARGE).toBe(3);
+    const freeProSlots = PLAN_LIMIT_TABLE.PROFESSIONAL.freeEligibleActivations;
+    expect(freeProSlots).not.toBeNull();
+    expect((freeProSlots ?? 0) * MONTHLY_MACHINES_PER_SLOT_NO_CHARGE).toBe(9);
+    // Provisional free Professional runs one slot (private/account PROVISIONAL_MACHINES_AT_ONCE).
+    const provisionalSlots = 1;
+    expect(provisionalSlots * MONTHLY_MACHINES_PER_SLOT_NO_CHARGE).toBe(3);
+  });
+
+  it('pools the paid figure over the licences at each range bound', () => {
+    const pooled = (licences: number) => licences * MONTHLY_MACHINES_PER_LICENSE;
+    expect(pooled(PLAN_LIMIT_TABLE.PROFESSIONAL.floatingLicences.min)).toBe(5);
+    expect(pooled(PLAN_LIMIT_TABLE.PROFESSIONAL.floatingLicences.max ?? 0)).toBe(25);
+    expect(pooled(PLAN_LIMIT_TABLE.BUSINESS.floatingLicences.max ?? 0)).toBe(195);
+    expect(pooled(getDefaultActivations('ENTERPRISE'))).toBe(200);
+  });
+
+  it('keeps the no-charge figure under the paid one, so a paid licence never covers fewer (control)', () => {
+    expect(MONTHLY_MACHINES_PER_SLOT_NO_CHARGE).toBeLessThan(MONTHLY_MACHINES_PER_LICENSE);
+    expect(MONTHLY_MACHINES_PER_SLOT_NO_CHARGE).not.toBe(2);
   });
 });
 
