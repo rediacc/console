@@ -4,7 +4,7 @@ Order: each submodule's picks, then the gitlink commit that bumps it, then the c
 
 A pick that applies to nothing (HEAD already holds its change through another commit) is skipped with `cherry-pick --skip` and recorded in the superseded ledger with the HEAD that held it, the row gc reads as landed. A single land leaves a pick it cannot settle in progress for the lead. A batch (`land_batch`) leaves none: it aborts the pick, takes the lease's own commits back with `reset --keep` once every commit since the lease began is that lease's, names the lease `deferred:` and goes on with the next one.
 
-A batch (`land_batch`, `--batch` and `--batch-all`) is the big-batch landing of the operator rulings of 2026-12-04, built on `land_delta` (the red delta) and `land_preflight` (the stop lines and the accept directory). Its order: the preflight, one `stop:` line per cause before any run; the red limit, which defers a lease touching an area still open in the green marker unless the batch carries that area's `Land-Repair:` lease, and never on a gate that reads state outside the tree (`land_delta.outside_state_gates`), whose open row is named and dropped; the cached base of `<git-common-dir>/rediacc-land-green.json` (its newer pair: `base_sha`/`base_known`, else `sha`/`known`), of which only the touched gates with no valid status run on the pre-pick tree, and whose reading is written as the base pair before any pick; the picks, one generate and the shard placement, whose moved manifests the land commits; ONE cycle with the land lock held, each lease's accept commands in their package directory and one `--only <touched gates> --json --report-file` run; the tail of each green lease around one `after_picks`; the repair briefs of the new reds by area; and the marker, whose green `sha` moves only when no area is open and no lease is red, unjudged or held, and whose base pair moves every batch to the judged HEAD with the readings that still hold there. Nothing is bisected: a new red belongs to the leases whose paths select that gate. A killed run reads UNJUDGED, never red, and the gates it left run once more. Every gate runs under the land lock (worklist a43284ad), so no other land moves the checkout a run judges; a gate a commit that takes no land lock touched while the run went is left to the next batch.
+A batch (`land_batch`, `--batch` and `--batch-all`) is the big-batch landing of the operator rulings of 2026-12-04, built on `land_delta` (the red delta) and `land_preflight` (the stop lines and the accept directory). Its order: the preflight, one `stop:` line per cause before any run; the red limit, which defers a lease touching an area still open in the green marker unless the batch carries that area's `Land-Repair:` lease, and never on a gate that reads state outside the tree (`land_delta.outside_state_gates`), whose open row is named and dropped; the cached base of `<git-common-dir>/rediacc-land-green.json` (its newer pair: `base_sha`/`base_known`, else `sha`/`known`), of which only the touched gates with no valid status run on the pre-pick tree, and whose reading is written as the base pair before any pick; the picks, one generate and the shard placement, whose moved manifests the land commits; ONE cycle with the land lock held, each lease's accept commands in their package directory and one `--only <touched gates> --json --report-file` run (an open gate the recheck just read red at the pre-pick HEAD stays out of it when no lease of the batch repairs its area or selects it, `_cycle_gates`); the tail of each green lease around one `after_picks`; the repair briefs of the new reds by area; and the marker, whose green `sha` moves only when no area is open and no lease is red, unjudged or held, and whose base pair moves every batch to the judged HEAD with the readings that still hold there. Nothing is bisected: a new red belongs to the leases whose paths select that gate. A killed run reads UNJUDGED, never red, and the gates it left run once more. Every gate runs under the land lock (worklist a43284ad), so no other land moves the checkout a run judges; a gate a commit that takes no land lock touched while the run went is left to the next batch.
 
 `execute` is the testable core: it takes the resolved plan and runs git in the directories given.
 """
@@ -4212,7 +4212,7 @@ def _recheck_open_areas(live, gates, lock, marker, limiting, leases, selects, em
     """READ AN OPEN AREA AGAIN ON THE TIP BEFORE IT HOLDS A LEASE (worklist #e56c7d4e). Only a batch's gate run after its picks used to close an area, so a repair landed outside a batch (`land <id> --all`, a main-checkout commit with a `Land-Repair:` trailer, a hand fix) left its area open, and a batch whose leases that area holds landed nothing and read nothing: batch 8 of 2026-12-09 deferred 22 leases on family:ci-account while check:ci-account-backup exited 0 on the tip.
     Every area of `limiting` that would hold one of `leases` (`land_delta.blocked`) has its open gates (no `RECORD_STATE_GATES` gate, none the marker's base pair already reads red at this HEAD) run once with the land lock held, by the same runner as the batch's gate run (`Gates.run_only`, bounded by its timeout).
     A gate that reads `ok` in a run that finished, with HEAD where it was, leaves the marker under the land lock (read again first, `_marker_now`, so a row another land changed meanwhile is kept); any other verdict keeps its area open and its leases deferred. One `recheck:` line per area names each gate, its verdict and the run's rc.
-    Returns `({gate: area} closed, refusal)`."""
+    Returns `({gate: area} closed, refusal, {gate: HEAD} red)`: `red` holds each gate this run read red in a run that finished with HEAD where it was, with that HEAD, so the cycle after the picks does not read it a second time (`_open_gates_to_run`)."""
     holding = {
         area
         for area in sorted(set(limiting.values()))
@@ -4237,11 +4237,11 @@ def _recheck_open_areas(live, gates, lock, marker, limiting, leases, selects, em
                 % (area, ", ".join(already), head[:12])
             )
     if not want:
-        return {}, ""
+        return {}, "", {}
     done = gates.run_only(sorted(want))
     refusal = lock.take(LAND_WAIT)
     if refusal:
-        return {}, refusal
+        return {}, refusal, {}
     seen = git(live, "rev-parse", "HEAD").stdout.strip()
     verdicts = done.verdicts or {}
     why = ""
@@ -4257,6 +4257,7 @@ def _recheck_open_areas(live, gates, lock, marker, limiting, leases, selects, em
         if not why
         else {}
     )
+    red = {g: head for g in want if verdicts.get(g) in land_delta.RED_STATUSES} if not why else {}
     gone = {}
     if closing:
         now = _marker_now(live, marker)
@@ -4288,7 +4289,20 @@ def _recheck_open_areas(live, gates, lock, marker, limiting, leases, selects, em
                 "; %s" % why if why else "",
             )
         )
-    return gone, ""
+    return gone, "", red
+
+
+def _cycle_gates(selected, open_delta, limiting, rechecked_red, head, emit):
+    """The gates the cycle after the picks runs: `selected` (the gates the leases' paths and the generated outputs select, which always run) and every open gate, so an area closes in the first batch after its repair, whatever that batch touches. Less a gate `_recheck_open_areas` read red at `head`, the pre-pick HEAD, moments before (`check:ci-account-server` took 820 s and ran up to three times a batch: the recheck, the cycle, a repair attempt).
+    An open gate is left out only when it is still in `limiting` (its area is open and the batch carries no `Land-Repair:` lease for it, so no lease of the batch can turn it green) and no path of the batch selects it. It stays in `open_delta`, so no lease is blamed for it and the green marker keeps its area held. One `note:` line names the gates left out."""
+    extra = [g for g in sorted(open_delta) if g not in selected]
+    skipped = [g for g in extra if g in limiting and rechecked_red.get(g) == head]
+    if skipped:
+        emit(
+            "note: open gate(s) %s read red at %s by the recheck moments ago and no lease of the batch repairs their area or selects them, so the cycle does not read them again; they stay open and the green marker keeps their area held"
+            % (", ".join(skipped), head[:12])
+        )
+    return list(dict.fromkeys([*selected, *(g for g in extra if g not in skipped)]))
 
 
 def _gate_cycle(gates, touched, base, open_delta, emit):
@@ -5028,8 +5042,9 @@ def _land_batch_locked(leases, me, run, **kw):
         )
     try:
         # An open area whose gates read green on the tip is closed before it holds a lease (worklist #e56c7d4e).
+        rechecked_red: dict = {}
         if limiting:
-            closed, refusal = _recheck_open_areas(
+            closed, refusal, rechecked_red = _recheck_open_areas(
                 live,
                 gates,
                 lock,
@@ -5163,16 +5178,11 @@ def _land_batch_locked(leases, me, run, **kw):
     # Item #12c0af81: the gate run is the longest step of a batch (151 gates for 45 minutes and more on 2026-12-08), so its start, its bound and its end are each a line.
     run.begin("gates", "bound %ds (REDIACC_LAND_CHECK_TIMEOUT)" % CHECK_TIMEOUT)
     try:
-        touched = list(
-            dict.fromkeys(
-                [
-                    *(g for lease in delta for g in gates.selects(lease.paths)),
-                    *gates.selects(common),
-                    # Every open gate is read again, so an area closes in the first batch after its repair, whatever that batch touches.
-                    *sorted(marker.open_delta),
-                ]
-            )
-        )
+        selected = [
+            *(g for lease in delta for g in gates.selects(lease.paths)),
+            *gates.selects(common),
+        ]
+        touched = _cycle_gates(selected, marker.open_delta, limiting, rechecked_red, before, emit)
         cycle, verdicts, findings, cut = _gate_cycle(gates, touched, base, marker.open_delta, emit)
     except SelectError as exc:
         select_error = str(exc)
