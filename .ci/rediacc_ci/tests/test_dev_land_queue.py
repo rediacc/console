@@ -2319,7 +2319,9 @@ def test_4f12b868_the_drainer_a_lease_starts_runs_the_main_checkouts_code(tmp_pa
     monkeypatch.setattr(lq.subprocess, "Popen", FakePopen)
     lq._spawn_drainer(common)
     ((cmd, kw),) = started
-    assert cmd == lq.drainer_argv(common), cmd
+    assert cmd == lq.watch_argv(common), (
+        "the enqueue starts the drainer under its watchdog: %s" % cmd
+    )
     assert kw["cwd"] == str(main.resolve()), kw["cwd"]
     assert kw["env"]["PYTHONPATH"].split(os.pathsep)[0] == str(main.resolve() / ".ci"), kw["env"]
 

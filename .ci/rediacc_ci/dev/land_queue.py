@@ -41,6 +41,8 @@ A GREEN MARKER STARTS THE FULL CHECK RUN AND THE PUSH (operator ruling #9f7d2560
 FORWARDED ENV, NAMES ONLY. An enqueue records the names of the break-glass style variables it carries (`FORWARDED_ENV_NAMES` and `FORWARDED_ENV_PREFIXES`: `CF_BREAK_GLASS`, `COMMIT_POLICY_OK`, `REDIACC_ALLOW_*`) in the entry's `env`; their values are never written to the queue file. The drainer inherits the environment of the enqueue that started it, so a batch or then-step gets one of those names only when its own entry recorded it: the rest are removed from its environment, and a recorded name the drainer does not hold is written to the entry's log as not forwarded.
 
 A DRAINER RESTARTS ON NEW CODE (item #7a2126f6). A drainer imports this module once and drains as long as entries keep arriving: the one started at 07:44 CET on 2026-12-05 was still draining the next morning, so the deferred listing (item #ae2c208c) and the repair requeue (item #f8fda186), both landed meanwhile, never ran in its loop, and `--status` printed "0 deferred" while nine leases had deferred on pkg:packages/cli. Each batch is a fresh subprocess and already runs current code; only the loop went stale. So between entries, never mid-batch, the drainer hashes its own code (`code_files`: this module and the `rediacc_ci` modules it imports) and compares it with the hash taken at import. When it changed and no then-step or full-check worker of this drainer is alive (an exec ends every thread, and a worker holds its kind's lock and owes its entry a `done` or its push), the drainer writes "drainer: code changed since start, restarting" to `<git-common-dir>/rediacc-land-queue/drainer.log` and re-executes itself with the same argv (`drainer_argv`), carrying nothing over: the entries, the deferred list and the locks are on disk. The drainer lock's descriptor is close-on-exec, so the exec lets the lock go and the new image takes it again as the one drainer; an enqueue that slips into that instant starts a drainer of the same new code, and whichever takes the lock drains while the other leaves. An exec that raises is written to the same log and the old drainer keeps draining, retrying only when the code changes again; a code file it cannot read is written there too and the check waits for the next entry. While a then-step runs, the restart waits, and the log says so once.
+
+A DRAINER THAT DIED IS STARTED AGAIN (2026-12-21). Only an enqueue started a drainer, so one that died with entries pending (an uncaught error, a kill) left them waiting until somebody queued something. The enqueue now starts the drainer under a watchdog (`watch`, `--watch <git-common-dir>`): it runs the drainer as its child and, when the child exits non-zero while no drainer holds the drainer lock and the queue still owes work (`drainer_owed`: a pending entry, or a started one whose batch has no result), starts it again after a pause, at most `WATCH_RESTARTS` deaths in a row; each restart and the last line the dead drainer wrote to `drainer.stderr.log` go to the drainer log. The drainer lock stays the one arbiter: a restarted drainer that finds the lock taken leaves, as any second drainer does. A drainer that returns 0 left by itself (an empty queue, the seed canary's stop) and is not restarted. `land --queue --status` is the second net, for a watchdog killed with its drainer: it starts one when work is owed, nothing holds the lock and the last stop was not the canary's (`revive_drainer`).
 """
 
 from __future__ import annotations
@@ -884,12 +886,12 @@ def queue_root(common):
 
 
 def _spawn_drainer(common):
-    """Start the detached drainer in the main checkout of `common` (`queue_root`): the module of that checkout, with its `.ci` on the path, so a lease that enqueues never starts a drainer running its own tree's code."""
+    """Start the detached drainer, under its watchdog (`watch`), in the main checkout of `common` (`queue_root`): the module of that checkout, with its `.ci` on the path, so a lease that enqueues never starts a drainer running its own tree's code."""
     root = queue_root(common)
     ci_dir = str(root / ".ci")
     env = dict(os.environ, PYTHONPATH=ci_dir + os.pathsep + os.environ.get("PYTHONPATH", ""))
     subprocess.Popen(
-        drainer_argv(common),
+        watch_argv(common),
         cwd=str(root),
         env=env,
         stdin=subprocess.DEVNULL,
@@ -4101,6 +4103,124 @@ def drainer_argv(common):
     return [sys.executable, "-m", "rediacc_ci.dev.land_queue", "--drain", str(common)]
 
 
+def watch_argv(common):
+    """The watchdog's command line, the one `_spawn_drainer` starts; its child is `drainer_argv`."""
+    return [sys.executable, "-m", "rediacc_ci.dev.land_queue", "--watch", str(common)]
+
+
+# The drainer's watchdog (`watch`): how many deaths in a row it restarts, the pause before restart k (k times this), and how long a drainer must have run for its death to count as the first again.
+WATCH_RESTARTS = 5
+WATCH_BACKOFF_S = 30
+WATCH_RESET_S = 600
+DRAINER_STDERR = "drainer.stderr.log"
+# The seed canary's stop (`_seed_canary`) is deliberate: no watchdog starts a drainer over it.
+CANARY_STOP = "the drainer stops"
+
+
+def drainer_owed(common):
+    """The numbers of the entries a drainer still owes work: pending, or started with no batch result (a dead drainer's, which the next one closes). An entry whose batch is over and whose then-step runs owes nothing."""
+    with _flock(pathlib.Path(common) / QUEUE_LOCK):
+        entries = fold(common)
+    return sorted(n for n, e in entries.items() if e["state"] != "done" and "batch_rc" not in e)
+
+
+def _last_drainer_stderr(common):
+    """The last line the drainer wrote to its stderr file, cut to FLOOR_TAIL characters, or ""."""
+    try:
+        text = (_log_dir(common) / DRAINER_STDERR).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+    lines = [line for line in text.splitlines() if line.strip()]
+    return lines[-1][-FLOOR_TAIL:] if lines else ""
+
+
+def _run_drainer(common):
+    """One drainer as a child of the watchdog, its stderr in `drainer.stderr.log` (written anew each start, so the watchdog can name what a dead one said last); returns its exit code."""
+    _log_dir(common).mkdir(parents=True, exist_ok=True)
+    with open(_log_dir(common) / DRAINER_STDERR, "w", encoding="utf-8") as err:
+        return subprocess.call(
+            drainer_argv(common), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=err
+        )
+
+
+def watch(common, run=None, sleep=time.sleep, clock=time.monotonic):
+    """The drainer's watchdog: run the drainer (`run(common)` -> rc, default `_run_drainer`) and start it again when it died with work owed, so pending entries do not wait for the next enqueue. Returns the last drainer's rc.
+    A drainer that returns 0 left by itself and ends the watch. After a non-zero exit the watch ends when another drainer holds the drainer lock (this one left the queue to it) or nothing is owed (`drainer_owed`); otherwise the drainer is started again after `WATCH_BACKOFF_S` times the count of deaths in a row, which a run of `WATCH_RESET_S` resets, and after `WATCH_RESTARTS` deaths in a row the watch gives up and says what starts a drainer next. A queue that cannot be read ends the watch with that error on the drainer log."""
+    common = pathlib.Path(common)
+    run = _run_drainer if run is None else run
+    deaths = 0
+    while True:
+        started = clock()
+        rc = run(common)
+        if rc == 0:
+            return 0
+        try:
+            if _drainer_alive(common):
+                return rc
+            owed = drainer_owed(common)
+        except (OSError, RuntimeError) as exc:
+            _drainer_log(
+                common,
+                "watchdog: the drainer exited rc=%s and the queue cannot be read (%s); the watch ends"
+                % (rc, exc),
+            )
+            return rc
+        if not owed:
+            return rc
+        deaths = 1 if clock() - started >= WATCH_RESET_S else deaths + 1
+        said = _last_drainer_stderr(common)
+        what = "the drainer exited rc=%s with %d entr%s owed (%s)%s" % (
+            rc,
+            len(owed),
+            "y" if len(owed) == 1 else "ies",
+            " ".join(str(n) for n in owed[:8]),
+            "; it said last: %s" % said if said else "",
+        )
+        if deaths > WATCH_RESTARTS:
+            _drainer_log(
+                common,
+                "watchdog: %s; %d deaths in a row, so the watch gives up: the next `land --queue` or `land --queue --status` starts a drainer"
+                % (what, deaths),
+            )
+            return rc
+        _drainer_log(
+            common,
+            "watchdog: %s; restarting it in %ds (death %d of %d in a row)"
+            % (what, WATCH_BACKOFF_S * deaths, deaths, WATCH_RESTARTS),
+        )
+        sleep(WATCH_BACKOFF_S * deaths)
+
+
+def revive_drainer(common, spawn=None):
+    """Start a drainer (`spawn`, default `_spawn_drainer`) when work is owed (`drainer_owed`), no drainer holds the drainer lock and the drainer log's last line is not the seed canary's stop; returns the line that says so, or "" when nothing was started. A start that fails is named in the line and raises nothing. Two callers at once start two drainers, and the drainer lock leaves one."""
+    common = pathlib.Path(common)
+    spawn = _spawn_drainer if spawn is None else spawn
+    owed = drainer_owed(common)
+    if not owed or _drainer_alive(common):
+        return ""
+    try:
+        lines = (_log_dir(common) / DRAINER_LOG).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        lines = []
+    if lines and CANARY_STOP in lines[-1]:
+        return ""
+    try:
+        spawn(common)
+    except (OSError, subprocess.SubprocessError, QueueRefusedError) as exc:
+        return "drainer: not running with %d entr%s owed, and it could not be started: %s" % (
+            len(owed),
+            "y" if len(owed) == 1 else "ies",
+            exc,
+        )
+    text = "drainer: was not running with %d entr%s owed (%s); started again" % (
+        len(owed),
+        "y" if len(owed) == 1 else "ies",
+        " ".join(str(n) for n in owed[:8]),
+    )
+    _drainer_log(common, "watchdog: " + text)
+    return text
+
+
 def _exec(argv):
     sys.stdout.flush()
     sys.stderr.flush()
@@ -4647,7 +4767,11 @@ def cmd_queue(args, me, common, spawn=_spawn_drainer):
         if len(tail) != 1 or then or task or repair or keep or me:
             log.error("--status stands alone: %s" % USAGE)
             return 1
+        # The second net of the drainer's watchdog: a drainer (and its watchdog) killed with work owed is started again by the next status read.
+        revived = revive_drainer(common, spawn)
         sys.stdout.write("".join(line + "\n" for line in status_lines(common)))
+        if revived:
+            sys.stdout.write("  %s\n" % revived)
         return 0
     if flags:
         log.error(
@@ -4701,8 +4825,10 @@ def cmd_queue(args, me, common, spawn=_spawn_drainer):
 def main(argv):
     if len(argv) == 3 and argv[1] == "--drain":
         return drain(argv[2])
+    if len(argv) == 3 and argv[1] == "--watch":
+        return watch(argv[2])
     sys.stderr.write(
-        "usage: PYTHONPATH=.ci python3 -m rediacc_ci.dev.land_queue --drain <git-common-dir>\n"
+        "usage: PYTHONPATH=.ci python3 -m rediacc_ci.dev.land_queue --drain|--watch <git-common-dir>\n"
     )
     return 2
 
