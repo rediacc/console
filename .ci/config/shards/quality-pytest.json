@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-21T16:03:56.916Z",
+  "generatedAt": "2026-12-21T19:45:42.236Z",
   "legs": [
     {
       "index": 1,
@@ -896,6 +896,7 @@
         "pytest:.ci/rediacc_ci/tests/test_input_hash_names_parity.py",
         "pytest:.ci/rediacc_ci/tests/test_main.py",
         "pytest:.ci/rediacc_ci/tests/test_mcp_logging_guard.py",
+        "pytest:.ci/rediacc_ci/tests/test_migration_guard.py",
         "pytest:.ci/rediacc_ci/tests/test_onprem_suite_writeback.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_apply_cf_waf_rules.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_backup_cutover_preflight.py",
@@ -1273,6 +1274,7 @@
         "pytest:.ci/rediacc_ci/tests/test_enterprise_names.py",
         "pytest:.ci/rediacc_ci/tests/test_enterprise_reapply.py",
         "pytest:.ci/rediacc_ci/tests/test_enterprise_registry.py",
+        "pytest:.ci/rediacc_ci/tests/test_export_seal.py",
         "pytest:.ci/rediacc_ci/tests/test_feedback_classify.py",
         "pytest:.ci/rediacc_ci/tests/test_feedback_quarantine.py",
         "pytest:.ci/rediacc_ci/tests/test_gate_model_replay.py",
