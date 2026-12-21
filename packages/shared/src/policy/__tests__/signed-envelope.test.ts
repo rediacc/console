@@ -276,12 +276,12 @@ describe('verifyOrgPolicy', () => {
   });
 
   // The Go store adds three codes of its own (no copy held, an unreadable state file, a locked state), which the TypeScript verdicts never carry.
-  it('answers with the codes the Go side defines for the same checks', (ctx) => {
+  it('answers with the codes the Go side defines for the same checks', () => {
     const goSource = new URL(
       '../../../../../private/renet/pkg/orgpolicy/orgpolicy.go',
       import.meta.url
     );
-    if (!existsSync(goSource)) ctx.skip();
+    expect(existsSync(goSource)).toBe(true);
     const goCodes = [
       ...readFileSync(fileURLToPath(goSource), 'utf-8').matchAll(/^\tCode\w+\s*=\s*"([a-z_]+)"$/gm),
     ]
@@ -351,9 +351,9 @@ describe('cross-language fixtures', () => {
     new URL(`../../../../../private/renet/pkg/orgpolicy/testdata/${name}`, import.meta.url);
 
   // The fixture is rewritten only on request: ORGPOLICY_WRITE_FIXTURES=1 npx vitest run src/policy/__tests__/signed-envelope.test.ts, then the file is copied to private/renet/pkg/orgpolicy/testdata/ts-signed.json.
-  it.skipIf(process.env.ORGPOLICY_WRITE_FIXTURES !== '1')(
-    'writes the TS-signed fixture on request',
-    async () => {
+  // Registered only on request: a writer, not a check, so nothing is hidden when it is absent.
+  if (process.env.ORGPOLICY_WRITE_FIXTURES === '1') {
+    it('writes the TS-signed fixture on request', async () => {
       const admin = await adminKey('fixture');
       const fixture: Fixture = {
         publicKey: admin.publicKeyBase64,
@@ -363,8 +363,8 @@ describe('cross-language fixtures', () => {
         envelope: await signOrgPolicy(admin, draft(7)),
       };
       writeFileSync(fileURLToPath(tsSigned), `${JSON.stringify(fixture, null, 2)}\n`);
-    }
-  );
+    });
+  }
 
   for (const [name, url] of [
     ['TypeScript', tsSigned],
@@ -394,10 +394,11 @@ describe('cross-language fixtures', () => {
     expect(verdict).toEqual({ ok: false, code: 'expired' });
   });
 
-  it('keeps each fixture byte-identical to its copy in renet', (ctx) => {
+  it('keeps each fixture byte-identical to its copy in renet', () => {
     const goUpstream = renetTestdata('go-signed.json');
     const tsUpstream = renetTestdata('ts-signed.json');
-    if (!existsSync(goUpstream) || !existsSync(tsUpstream)) ctx.skip();
+    expect(existsSync(goUpstream)).toBe(true);
+    expect(existsSync(tsUpstream)).toBe(true);
     expect(readFileSync(fileURLToPath(goSigned)).equals(readFileSync(goUpstream))).toBe(true);
     expect(readFileSync(fileURLToPath(tsSigned)).equals(readFileSync(tsUpstream))).toBe(true);
   });

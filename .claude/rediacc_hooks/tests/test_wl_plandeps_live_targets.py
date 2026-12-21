@@ -75,8 +75,9 @@ def _outside_any_repository(tmp_path, *, mark):
     top = _tree(tmp_path / "top", repo=False, mark=mark)
     cwd = top / "sub" / "deep"
     cwd.mkdir(parents=True)
-    if any((d / ".git").exists() for d in (cwd, *cwd.parents)):
-        pytest.skip("the temp directory sits inside a repository, so the cwd has a git root")
+    assert not any((d / ".git").exists() for d in (cwd, *cwd.parents)), (
+        "the temp directory sits inside a repository, so the cwd has a git root"
+    )
     return top, cwd
 
 
