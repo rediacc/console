@@ -684,6 +684,7 @@ def route_compaction(key, payload):
 
 # Claude Code keeps a hook's additionalContext inline only up to 10,000 characters; past that it saves the text to a side file and shows the model a 2 KB preview (measured: every saved hook context under tool-results/ is 10,281 characters or more). The compaction of 2026-12-21T06:28Z sent 57,872 characters, so STATE.md never reached the model inline.
 INLINE_LIMIT = 9500
+HEADER_CAP = 240
 _SECTION_RE = re.compile(r"^=== .* ===$", re.MULTILINE)
 
 
@@ -699,30 +700,29 @@ def fit_inline(text, limit=INLINE_LIMIT):
     head = text[: starts[0]]
     sections = [text[a:b] for a, b in zip(starts, [*starts[1:], len(text)], strict=True)]
     state = [s for s in sections if "STATE.md" in s.split("\n", 1)[0]]
-    ordered = state + [s for s in sections if s not in state]
-    kept, dropped, used = [], [], len(head) + 400
-    for i, sec in enumerate(ordered):
+    others = [s for s in sections if s not in state]
+    # The note can name only sections other than STATE.md, so a note naming all of them (each header capped) is the exact room to hold back: no dropped section's name is ever cut (review 39f57830.1).
+    header = {id(sec): sec.split("\n", 1)[0][:HEADER_CAP] for sec in others}
+    note_intro = "\n[left out to stay under the hook inline limit; read each source when needed]\n"
+    reserve = len(note_intro) + sum(len(h) + 1 for h in header.values()) if others else 0
+    state_cut = "\n[STATE.md cut at the inline limit; read the whole file with the Read tool]\n"
+    kept, dropped, used = [], [], len(head) + reserve
+    for sec in state:
         if used + len(sec) <= limit:
             kept.append(sec)
             used += len(sec)
-        elif i == 0 and state:
-            room = max(limit - used - 120, 0)
-            kept.append(
-                sec[:room]
-                + "\n[STATE.md cut at the inline limit; read the whole file with the Read tool]\n"
-            )
-            used += room + 120
         else:
-            dropped.append(sec.split("\n", 1)[0])
-    note = ""
-    if dropped:
-        note = (
-            "\n[left out to stay under the hook inline limit; read each source when needed]\n"
-            + "\n".join(dropped)
-            + "\n"
-        )
-    out = head + "".join(kept) + note
-    return out[:limit]
+            room = max(limit - used - len(state_cut), 0)
+            kept.append(sec[:room] + state_cut)
+            used += room + len(state_cut)
+    for sec in others:
+        if used + len(sec) - len(header[id(sec)]) - 1 <= limit:
+            kept.append(sec)
+            used += len(sec) - len(header[id(sec)]) - 1
+        else:
+            dropped.append(header[id(sec)])
+    note = note_intro + "".join(h + "\n" for h in dropped) if dropped else ""
+    return head + "".join(kept) + note
 
 
 def retarget_event(out, event_name, lead):

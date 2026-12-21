@@ -71,6 +71,15 @@ check("hand line under Delegated is gone", "zzzz9999" in out, False)
 check("hand line under Waiting is gone", "hand lease 386" in out, False)
 check("the hand Next action section survives", "do the thing" in out, True)
 check("waiting names the unlanded lease", "d778be9d-1 unlanded:3" in wait, True)
+check(
+    "a per-repo bare count is counted", G._count_unlanded({"console": 2, "private/renet": ["x"]}), 3
+)
+try:
+    G._count_unlanded({"console": "two"})
+    odd = "no error"
+except TypeError:
+    odd = "TypeError"
+check("an unknown unlanded shape raises instead of counting 0", odd, "TypeError")
 wide = dict(
     LEASES[0], id="d778be9d-9", boxes=[{"plan": "PLAN-y.md", "sig": "%08x" % i} for i in range(9)]
 )

@@ -5674,3 +5674,66 @@ def test_bb6_land_batch_wires_the_judge_per_green_lease_and_none_for_the_red_one
     assert [(me, lid) for me, lid, _accepts in stub_box_judge] == [("feedface", LAND_ID)], (
         "the judge runs for the green lease alone, with this session's id"
     )
+
+
+def _parallel_world(tmp_path, ids):
+    return lease.World(
+        root=tmp_path,
+        tip="t",
+        stores={},
+        pins={},
+        listed={},
+        records={i: {"owner": "o-" + i} for i in ids},
+        policy=None,
+        holds={},
+        items=[],
+    )
+
+
+def _patch_rows(monkeypatch, tmp_path, ids, facts_of):
+    monkeypatch.setattr(lease, "_holding_checkout", lambda _root: None)
+    monkeypatch.setattr(lease, "_main_checkout", lambda _root: tmp_path)
+    monkeypatch.setattr(lease, "_read_world", lambda _root: _parallel_world(tmp_path, ids))
+    monkeypatch.setattr(lease, "_holder_entries", lambda _root: [])
+    monkeypatch.setattr(lease, "_place_problem", lambda *_a: "")
+    monkeypatch.setattr(lease, "_lease_facts", facts_of)
+
+
+def test_lease_rows_read_in_parallel_keep_sorted_order_and_each_lease_facts(monkeypatch, tmp_path):
+    # Review 4b0a73b6.1: the 8-thread read of lease facts must give the same rows, in sorted order, as one after another; later ids finish first here, so an order bug shows.
+    ids = ["lease-%02d" % i for i in range(20)]
+    lock = __import__("threading").Lock()
+    live = {"now": 0, "peak": 0}
+
+    def facts_of(_world, lease_id, _path, _record):
+        with lock:
+            live["now"] += 1
+            live["peak"] = max(live["peak"], live["now"])
+        time.sleep(0.05 - int(lease_id[-2:]) * 0.002)
+        with lock:
+            live["now"] -= 1
+        n = int(lease_id[-2:])
+        return lease.Facts(
+            repos={"console": {"dirty": n, "commits": ["c"] * n}}, problems=[], subs=[]
+        )
+
+    _patch_rows(monkeypatch, tmp_path, list(reversed(ids)), facts_of)
+    rows = lease.lease_rows(tmp_path)
+    assert [r["id"] for r in rows] == ids
+    for r in rows:
+        n = int(r["id"][-2:])
+        assert r["dirty"] == n
+        assert r["owner"] == "o-" + r["id"]
+        assert r["unlanded"] == ({"console": ["c"] * n} if n else {})
+    assert live["peak"] > 1  # the reads did overlap
+
+
+def test_lease_rows_raise_a_worker_failure(monkeypatch, tmp_path):
+    def facts_of(_world, lease_id, _path, _record):
+        if lease_id == "lease-03":
+            raise RuntimeError("git failed in lease-03")
+        return lease.Facts(repos={}, problems=[], subs=[])
+
+    _patch_rows(monkeypatch, tmp_path, ["lease-%02d" % i for i in range(6)], facts_of)
+    with pytest.raises(RuntimeError, match="lease-03"):
+        lease.lease_rows(tmp_path)

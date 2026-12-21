@@ -70,10 +70,18 @@ MAX_BOXES = 4
 
 
 def _count_unlanded(value):
-    """Unlanded commits of one `leases --json` row: `{repo: [sha]}` there, a bare count in older callers."""
-    if isinstance(value, dict):
-        return sum(len(v) for v in value.values() if isinstance(v, list))
-    return int(value or 0)
+    """Unlanded commits of one `leases --json` row: `{repo: [sha]}` there, a bare count per repo or in total from older callers. Any other shape raises, so the section shows a generator failure rather than a lease counted as 0 and hidden (review 13e1000b.1)."""
+    if not isinstance(value, dict):
+        return int(value or 0)
+    total = 0
+    for repo, shas in value.items():
+        if isinstance(shas, list):
+            total += len(shas)
+        elif isinstance(shas, int) and not isinstance(shas, bool):
+            total += shas
+        else:
+            raise TypeError("unlanded[%r] is %s, not a list of shas" % (repo, type(shas).__name__))
+    return total
 
 
 def _box_ref(box):
