@@ -17,6 +17,11 @@ from typing import Any
 
 MERGED_RE = re.compile(r"^merged into entry \d+")
 AREA_RE = re.compile(r"touches the open area (\S+?)(?:[ ,;(]|$)")
+# Lines of a batch log that name a lease the batch did not land clean: its run left no verdict (`unjudged:`), a red held its ticks (`red:`), or its picks committed nothing.
+WITHHELD_RE = re.compile(r"^(?:unjudged|red|withheld): lease (\S+?):", re.MULTILINE)
+NO_COMMIT_RE = re.compile(r"^note: lease (\S+) landed no commit", re.MULTILINE)
+GATES_RE = re.compile(r"^step gates rc=\d+ (\d+)s (\d+) gate\(s\)", re.MULTILINE)
+SLOWEST_RE = re.compile(r"slowest gate:? (\S+) (\d+(?:\.\d+)?)s", re.IGNORECASE)
 # The line LS2's floor receipt writes when the queue skips a lease's floor.
 REUSED_EVENT = "floor-reused"
 
@@ -79,7 +84,27 @@ def deferral_class(why):
     return "other"
 
 
-def stats(events, since=""):
+def default_logs_dir(log):
+    """The batch logs sit in the directory named like the queue log without its suffix (`rediacc-land-queue/<n>.log`)."""
+    return pathlib.Path(log).with_suffix("")
+
+
+def read_batch_log(logs_dir, n):
+    """What the batch log `<n>.log` says: the leases it did not land clean, its gate count and the slowest gate when it names one. None when the log is absent."""
+    path = pathlib.Path(logs_dir) / ("%s.log" % n) if logs_dir else None
+    if path is None or not path.is_file():
+        return None
+    text = path.read_text(encoding="utf-8", errors="replace")
+    gates = GATES_RE.search(text)
+    slow = SLOWEST_RE.search(text)
+    return {
+        "not_clean": set(WITHHELD_RE.findall(text)) | set(NO_COMMIT_RE.findall(text)),
+        "gates": int(gates.group(2)) if gates else None,
+        "slowest": "%s %ss" % slow.groups() if slow else None,
+    }
+
+
+def stats(events, since="", logs_dir=None):
     """The metrics of the window from `since` (an ISO prefix; empty takes all): the batches whose `done` falls in it, each read from all its events so its start before the window still counts, and the deferrals and reused floors recorded in it."""
     window = [e for e in events if str(e.get("at") or "") >= since]
     # A batch is read from all its events and counted when its `done` falls in the window, so a batch that started before `since` keeps its start (review 5e30117e.1).
@@ -99,8 +124,20 @@ def stats(events, since=""):
         minutes = (
             (_time(done[-1]["at"]) - _time(start[0]["at"])).total_seconds() / 60 if start else 0.0
         )
-        landed = sum(1 for r in rows if r.get("event") == "landed")
-        batches.append({"n": n, "minutes": minutes, "landed": landed})
+        picked = {str(r.get("id")) for r in rows if r.get("event") == "landed"}
+        info = read_batch_log(logs_dir, n)
+        clean = picked - info["not_clean"] if info else picked
+        batches.append(
+            {
+                "n": n,
+                "minutes": round(minutes, 1),
+                "picks": len(picked),
+                "landed": len(clean),
+                "gates": info["gates"] if info else None,
+                "slowest_gate": info["slowest"] if info else None,
+            }
+        )
+    picked_total = sum(b["picks"] for b in batches)
     landed_total = sum(b["landed"] for b in batches)
     batch_minutes = sum(b["minutes"] for b in batches)
     empty = [b for b in batches if b["landed"] == 0]
@@ -116,7 +153,9 @@ def stats(events, since=""):
         "batches_landing_nothing": len(empty),
         "hours_landing_nothing": round(sum(b["minutes"] for b in empty) / 60, 1),
         "batch_hours": round(batch_minutes / 60, 1),
+        "leases_picked": picked_total,
         "leases_landed": landed_total,
+        "per_batch": batches,
         "batch_minutes_per_landed_lease": round(batch_minutes / landed_total, 1)
         if landed_total
         else None,
@@ -144,12 +183,25 @@ def render(s):
             s["hours_landing_nothing"],
             s["batch_hours"],
         ),
-        "leases landed: %d, batch-minutes per landed lease: %s"
-        % (s["leases_landed"], s["batch_minutes_per_landed_lease"]),
+        "leases picked: %d, landed clean: %d, batch-minutes per clean landing: %s"
+        % (s["leases_picked"], s["leases_landed"], s["batch_minutes_per_landed_lease"]),
         "deferrals: %d over %d leases, %d leases deferred 3+ times"
         % (s["deferrals"], s["leases_deferred"], s["leases_deferred_3_or_more"]),
     ]
     lines += ["  %4d %s" % (v, k) for k, v in s["deferrals_by_class"].items()]
+    lines.append("per batch (wall minutes, picks, clean, gates, slowest gate):")
+    lines += [
+        "  %s %7.1f %3d %3d %4s %s"
+        % (
+            b["n"],
+            b["minutes"],
+            b["picks"],
+            b["landed"],
+            b["gates"] or "-",
+            b["slowest_gate"] or "-",
+        )
+        for b in s["per_batch"]
+    ]
     lines.append("floor runs reused by receipt: %d" % s["floor_runs_reused"])
     lines.append("open areas by deferrals (first and last deferral they caused):")
     lines += [
@@ -167,9 +219,15 @@ def main(argv=None):
     parser.add_argument(
         "--log", default=None, help="the queue log (default: under the git common dir)"
     )
+    parser.add_argument(
+        "--logs",
+        default=None,
+        help="the batch logs directory (default: the queue log's name without its suffix)",
+    )
     parser.add_argument("--json", action="store_true", help="print the metrics as JSON")
     args = parser.parse_args(argv)
-    result = stats(read_events(args.log or default_log()), args.since)
+    log = args.log or default_log()
+    result = stats(read_events(log), args.since, args.logs or default_logs_dir(log))
     print(json.dumps(result, indent=2) if args.json else render(result))
     return 0
 
