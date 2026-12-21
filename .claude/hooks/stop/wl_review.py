@@ -320,7 +320,16 @@ def repo_from_label(console_root, label):
     if label in ("", "console"):
         return pathlib.Path(console_root)
     path = pathlib.Path(label)
-    return path if path.is_absolute() else pathlib.Path(console_root) / path
+    path = path if path.is_absolute() else pathlib.Path(console_root) / path
+    # A review recorded in a lease names the lease's tree (`.claude/worktrees/<id>/<repo>`); once the lease lands and gc removes it, the same repository is the main checkout's (2026-12-21: findings 5ce8ef5c.1 and 971500d4.1 of lease d778be9d-1682 could not be closed after its landing).
+    parts = path.parts
+    if not path.exists() and ".claude" in parts:
+        i = parts.index(".claude")
+        if parts[i + 1 : i + 2] == ("worktrees",) and len(parts) > i + 3:
+            moved = pathlib.Path(console_root).joinpath(*parts[i + 3 :])
+            if moved.exists():
+                return moved
+    return path
 
 
 def current_branch(repo):

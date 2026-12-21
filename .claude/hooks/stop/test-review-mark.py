@@ -982,5 +982,27 @@ control(
     (1, 0),
 )
 
+# A review recorded in a lease names `.claude/worktrees/<id>/<repo>`; once gc removes the lease, the label resolves to the main checkout's same repository (findings 5ce8ef5c.1 and 971500d4.1 of lease d778be9d-1682, 2026-12-21).
+_root = _SCRATCH / "label-root"
+(_root / "private" / "account").mkdir(parents=True, exist_ok=True)
+control(
+    "a collected lease's repo label falls back to the main checkout's repository",
+    R.repo_from_label(_root, ".claude/worktrees/d778be9d-1682/private/account"),
+    _root / "private" / "account",
+)
+(_root / ".claude" / "worktrees" / "live-lease" / "private" / "account").mkdir(
+    parents=True, exist_ok=True
+)
+control(
+    "CONTROL: a lease that still exists keeps its own path",
+    R.repo_from_label(_root, ".claude/worktrees/live-lease/private/account"),
+    _root / ".claude" / "worktrees" / "live-lease" / "private" / "account",
+)
+control(
+    "CONTROL: a gone lease whose repository the main checkout lacks keeps the label path",
+    R.repo_from_label(_root, ".claude/worktrees/gone/private/elite"),
+    _root / ".claude" / "worktrees" / "gone" / "private" / "elite",
+)
+
 print("%d control(s), %d failed" % (Tally.count, Tally.fails))
 sys.exit(1 if Tally.fails else 0)
