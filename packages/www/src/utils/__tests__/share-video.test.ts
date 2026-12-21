@@ -56,8 +56,15 @@ describe('hasPublishedVideo / withPublishedVideo (the sector film slot)', () => 
     expect(SECTORS.length).toBeGreaterThan(0);
   });
 
-  it('the committed manifest has no sector video yet, so no sector page renders a slot', () => {
-    for (const s of SECTORS) expect(hasPublishedVideo(s.slug)).toBe(false);
+  // The three sector films were published with the thirteen-language manifest (2026-12-19), so every sector page
+  // renders its film slot; a sector added later without a film must not (the control above covers that path).
+  it('the committed manifest publishes every sector film, so each sector page renders its slot', () => {
+    for (const s of SECTORS) expect(hasPublishedVideo(s.slug), s.slug).toBe(true);
+    expect(SECTORS.map((s) => s.slug)).toEqual([
+      'public-sector',
+      'healthcare',
+      'financial-services',
+    ]);
   });
 });
 
