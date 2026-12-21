@@ -9,7 +9,7 @@ A chain script waited on the previous script's log, ran `land --batch <ids> --al
 
 A lease id whose batch is queued or running is refused by name, except a lease the running batch has already set aside (its floor red, or a `deferred: lease` line in the batch log; `set_aside_ids`), which is released from its entry at once and can be queued again while the batch runs on; once its batch has finished (landed, deferred or red) the id can be queued again while the entry's then-step still runs, because the duplicate check reads the entry's `batch` event and not its state. A drainer that died mid-batch leaves a `start` with no `done`; the next drainer closes it as "drainer died" instead of showing it running forever. PENDING ENTRIES MERGE INTO ONE BATCH (item #801a0628). Each `land --batch` run pays a full base and gate run, so thirteen single-entry batches took hours. When the drainer starts a batch it takes every pending entry of the same session (`--me`), checkout and forwarded env names with it, in enqueue order, and runs ONE `land --batch` over all their lease ids (each entry's order kept). Every merged entry is closed with the batch's rc; the first entry's log holds the batch, and each other entry's log names it and ends in the same `batch rc=<n>` line. A lease the batch defers or turns red keeps today's rule (the batch exits 1 and names it). A merged entry's then-step runs once: the last merged entry that asked for one runs it, and the earlier ones are closed as "then merged into entry <n>". An entry of another session stays pending for the next batch.
 
-A BATCH CARRIES AT MOST `BATCH_LEASE_CAP` (12) LEASES (operator ruling ASKED:2026-12-09T13:53Z, item #98a26e6f). A batch of ten leases or more took about 25 minutes and about 30 gate runs per landed lease, and a 69-lease batch 50 to 106 minutes. The merge stops at the first pending entry that would carry the batch past the cap, and that entry and every one after it wait for the next batch, repairs still first. An entry that alone holds more than the cap is split as it starts (`_split_head`): it keeps its first 12 ids and a new pending entry, `split_from` the source, carries the rest in the source's place in the order, with its then-step and task, so the then-step runs after the last part.
+A BATCH CARRIES AT MOST `BATCH_LEASE_CAP` (12) LEASES (operator ruling ASKED:2026-12-09T13:53Z, item #98a26e6f). A batch of ten leases or more took about 25 minutes and about 30 gate runs per landed lease, and a 69-lease batch 50 to 106 minutes. A pending entry that would carry the batch past the cap is passed over and waits for the next batch, and a later entry that still fits joins, repairs still first (2026-12-21: the merge used to stop at the first entry that did not fit, so one two-lease entry kept a batch at one lease). An entry that alone holds more than the cap is split as it starts (`_split_head`): it keeps its first 12 ids and a new pending entry, `split_from` the source, carries the rest in the source's place in the order, with its then-step and task, so the then-step runs after the last part.
 
 THE THEN-STEP RUNS BESIDE THE DRAIN, NOT IN IT (item #98622ce1). A proof cycle takes hours, and it used to run before the next entry's batch started, so later landings waited behind a live proof run. The drainer now hands the then-step to a worker thread (the proof cycle itself is started in its own process group) and goes on draining; at most one then-step of a kind runs at a time (a flock per kind, held across drainers), and a then-step that arrives while another of its kind runs is written to the kind's pending slot, replacing a pending one, whose entry is closed as "superseded by entry <n>" without ever running. The entry stays `running` until its then-step ends (or is superseded); the next drainer does not close it as "drainer died" while its then-step is live. The drainer joins its workers before it exits.
 
@@ -741,15 +741,21 @@ def queued_ids(common):
     }
 
 
+# `worktree_land_run` names a lease whose gate turned red after its picks with this line; a deferral, an UNJUDGED lease and a `stop:` have their own.
+POST_PICK_RED_RE = re.compile(r"^red: lease \S+: ", re.MULTILINE)
+
+
 def size_outcome(rc, path):
-    """What one batch says about the mixed-batch size (PLAN-land-queue-speed-2.md QS5): None when its log shows no pick (a batch held or refused before picking says nothing about size), True when it picked and exited 0, False when it picked and still exited non-zero (a red after the picks). An unreadable log is None."""
+    """What one batch says about the mixed-batch size (PLAN-land-queue-speed-2.md QS5): False when a lease went red after the picks (a `red: lease` line), the one outcome that halves the limit; True when it picked and exited 0; None otherwise, which leaves the limit alone: a log with no pick (a batch held or refused before picking), or a batch that picked and exited non-zero with no post-pick red (a deferral, an UNJUDGED lease, a `stop:`; none of them is caused by the batch's size). An unreadable log is None."""
     try:
         text = pathlib.Path(path).read_text(encoding="utf-8", errors="replace")
     except OSError:
         return None
     if not re.search(r"^step pick ", text, re.MULTILINE):
         return None
-    return rc == 0
+    if POST_PICK_RED_RE.search(text):
+        return False
+    return True if rc == 0 else None
 
 
 def _record_outcome(common, n, ids, rc, path):
@@ -2073,7 +2079,7 @@ def early_floor_leases(common, entries, skip, limit, root):
 
 
 def _start_early_floors(common, early, batch_entry, reds):
-    """Start the early floors of the next pending entries while `batch_entry` runs (QS2), at most the next batch's size (`land_groups.batch_limit`); a reading that fails starts none and is named on the drainer log, since the floors then run in their own turn as before."""
+    """Start the early floors of the next pending entries while `batch_entry` runs (QS2), at most a full batch (`land_groups.MIXED_CAP`, whatever the limit stands at now, so a refill after a floor red and a limit that is back at the cap both find their floors ready); a reading that fails starts none and is named on the drainer log, since the floors then run in their own turn as before."""
     if early is None:
         return
     try:
@@ -2081,7 +2087,7 @@ def _start_early_floors(common, early, batch_entry, reds):
             common,
             fold(common).values(),
             set(batch_entry["ids"]) | set(reds),
-            land_groups.batch_limit(common),
+            land_groups.MIXED_CAP,
             batch_entry.get("root") or ".",
         )
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
@@ -2754,8 +2760,9 @@ def _linked(batch_ids, ids, links):
     )
 
 
-def _merge_pending(common, entry, cap=None):
-    """The other pending entries that join `entry`'s batch (same session, checkout and forwarded env names, and an area in common with it or a `Depends-On-Lease` or `Land-Group` link to it; when the batch's leases have no readable paths, only an entry with none either, or a linked one), marked running, in start order (`_start_order`), while the batch stays within `GROUP_CAP` lease ids (a linked entry, and a batch with no readable paths, within `cap`, default `BATCH_LEASE_CAP`): the first joining entry that would carry it past the cap ends the merge, and it and every entry after it wait for the next batch."""
+def _merge_pending(common, entry, cap=None, have=None, refill=False):
+    """The other pending entries that join `entry`'s batch (same session, checkout and forwarded env names, whatever their area: mixed batches, PLAN-land-queue-speed-2.md QS5), marked running, in start order (`_start_order`), while the batch stays within the mixed limit (`land_groups.batch_limit`; an entry tied to the batch by `Depends-On-Lease` or `Land-Group`, and a batch with no readable paths, within `cap`, default `BATCH_LEASE_CAP`). An entry that would carry the batch past its limit is passed over and waits for the next batch, and a later entry that still fits joins; the walk ends once the batch holds `cap` leases.
+    `have` (default `entry`'s ids) are the leases the batch holds now. With `refill` (the drainer's refill after floor reds, `have` being the leases that passed) a tied entry is left for the next batch: its floor is judged on one combined tree with its mates, which have already been floored."""
     cap = BATCH_LEASE_CAP if cap is None else cap
     mixed_limit = land_groups.batch_limit(common)
     key = (entry["me"], entry["root"], tuple(entry.get("env") or ()))
@@ -2765,35 +2772,44 @@ def _merge_pending(common, entry, cap=None):
         for e in fold(common).values()
         if (e["me"], e["root"], tuple(e.get("env") or ())) == key
     }
+    head_inputs = (
+        lease_group_inputs(common, sorted(have)) if have is not None else inputs.get(entry["n"])
+    )
     with _flock(pathlib.Path(common) / QUEUE_LOCK):
-        batch_ids = set(entry["ids"])
+        batch_ids = set(entry["ids"] if have is None else have)
         paths_of, links = (
-            (
-                dict(inputs[entry["n"]][0]),
-                dict(inputs[entry["n"]][1]),
-            )
-            if entry["n"] in inputs
+            (dict(head_inputs[0]), dict(head_inputs[1]))
+            if head_inputs is not None
             else lease_group_inputs(common, sorted(batch_ids))
         )
         joined = []
         for e in _start_order(fold(common).values(), open_areas(common)):
+            if len(batch_ids) >= cap:
+                break
             if (e["me"], e["root"], tuple(e.get("env") or ())) != key:
                 continue
             e_paths, e_links = inputs.get(e["n"]) or lease_group_inputs(common, e["ids"])
             tied = _linked(batch_ids, e["ids"], {**links, **e_links})
-            # Mixed batches (PLAN-land-queue-speed-2.md QS5): any pending entry of the same key joins, whatever its area, up to the adaptive limit; a linked entry may take the batch to the full cap.
+            if tied and refill:
+                continue
+            # Mixed batches (PLAN-land-queue-speed-2.md QS5): any pending entry of the same key joins, whatever its area, up to the mixed limit; a linked entry may take the batch to the full cap.
             # Leases git cannot read carry no paths to judge a mix by; they keep the plain cap, as `_split_head` does for them.
             limit = cap if tied or not (paths_of or e_paths) else min(cap, mixed_limit)
-            paths_of.update(e_paths)
-            links.update(e_links)
             grown = batch_ids | set(e["ids"])
             if len(grown) > limit:
-                break
+                # Passed over, not the end of the merge: a smaller entry behind it may still fit.
+                continue
+            paths_of.update(e_paths)
+            links.update(e_links)
             batch_ids = grown
             joined.append(e)
         for e in joined:
             _append(common, {"event": "start", "n": e["n"], "at": _now()})
     return joined
+
+
+# How many times one batch is refilled after floor reds (`drain`): each round floors the leases it took, so the rounds are bounded.
+REFILL_ROUNDS = 2
 
 
 def _paths_clean(root, paths):
@@ -4305,6 +4321,43 @@ def drain(
                 common, n, batch_entry, run_floor, path, run_tip, run_reseed, early=early
             )
             batch_entry["ids"] = [i for i in batch_entry["ids"] if i not in reds]
+            # A floor red leaves its slot empty, and a batch pays its base and gate run whatever its size, so the slot is refilled from the pending entries (their floors mostly ran early, `EarlyFloors`) rather than left for a batch of its own.
+            for _round in range(REFILL_ROUNDS if reds else 0):
+                more = _merge_pending(common, entry, have=batch_entry["ids"], refill=True)
+                if not more:
+                    break
+                group.extend(more)
+                extra = dict(
+                    entry,
+                    ids=list(dict.fromkeys(i for e in more for i in e["ids"])),
+                )
+                _drainer_log(
+                    common,
+                    "refill: entry %d lost %d lease(s) to the floor and takes %s from entr%s %s"
+                    % (
+                        n,
+                        len(reds),
+                        " ".join(extra["ids"]),
+                        "y" if len(more) == 1 else "ies",
+                        " ".join(str(e["n"]) for e in more),
+                    ),
+                )
+                more_reds = floor_reds(
+                    common, n, extra, run_floor, path, run_tip, run_reseed, early=early
+                )
+                reds.update(more_reds)
+                batch_entry["ids"] = [
+                    *batch_entry["ids"],
+                    *(i for i in extra["ids"] if i not in reds and i not in batch_entry["ids"]),
+                ]
+                batch_entry["flagged_repairs"].update(
+                    {i: e["repair"] for e in more if e.get("repair") for i in e["ids"]}
+                )
+                batch_entry["keep"] = sorted(
+                    {*batch_entry["keep"], *(i for e in more for i in e.get("keep") or ())}
+                )
+                if not more_reds:
+                    break
             touching = shared_touchers(common, batch_entry["ids"])
             try:
                 if batch_entry["ids"]:

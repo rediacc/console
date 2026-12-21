@@ -10,17 +10,20 @@ from rediacc_ci.dev import land_delta
 
 GROUP_CAP = 4
 
-# Mixed batches (agent/plans/PLAN-land-queue-speed-2.md QS5, operator ruling ASKED:2026-12-19T17:56Z "Raise to 8, mixed, now"): a batch joins pending leases of any area, up to an adaptive limit that grows by MIXED_STEP after a clean batch and halves after a batch that went red after its picks, between MIXED_FLOOR and MIXED_CAP (under the 12-lease BATCH_LEASE_CAP of ASKED:2026-12-09T13:53Z). The 2026-12-11 same-area grouping (GROUP_CAP) was set because blaming one lease of a red batch took about an hour; blame by halving now takes about a minute.
+# Mixed batches (agent/plans/PLAN-land-queue-speed-2.md QS5, operator ruling ASKED:2026-12-19T17:56Z "Raise to 8, mixed, now"): a batch joins pending leases of any area, up to a limit pinned at MIXED_CAP (under the 12-lease BATCH_LEASE_CAP of ASKED:2026-12-09T13:53Z). Only a batch that went red after its picks (a `red: lease` line, `land_queue.size_outcome`) halves it, down to MIXED_FLOOR, and the next clean batch puts it back at MIXED_CAP. The first form grew by 2 after a clean batch and halved on any non-zero exit after a pick, a mere deferral included, so it sat at 2 for days (2026-12-21: about 2.6 leases an hour). The 2026-12-11 same-area grouping (GROUP_CAP) was set because blaming one lease of a red batch took about an hour; blame by halving now takes about a minute.
 MIXED_CAP = 8
 MIXED_FLOOR = 2
-MIXED_STEP = 2
 SIZE_FILE = "rediacc-land-queue-batch-size.json"
+# A record written by the first form (no `v`, or another one) was halved by deferrals and stops, so it is not read: the limit starts at MIXED_CAP again.
+SIZE_VERSION = 2
 
 
 def batch_limit(common) -> int:
-    """The adaptive batch limit under the git common dir `common`: MIXED_CAP when nothing is recorded or the record cannot be read, else the recorded limit clamped to [MIXED_FLOOR, MIXED_CAP]."""
+    """The batch limit under the git common dir `common`: MIXED_CAP when nothing is recorded, the record cannot be read or it is not of SIZE_VERSION, else the recorded limit clamped to [MIXED_FLOOR, MIXED_CAP]."""
     try:
         raw = json.loads((pathlib.Path(common) / SIZE_FILE).read_text(encoding="utf-8"))
+        if raw.get("v") != SIZE_VERSION:
+            return MIXED_CAP
         limit = int(raw.get("limit", MIXED_CAP))
     except (OSError, ValueError, TypeError, AttributeError):
         return MIXED_CAP
@@ -28,9 +31,8 @@ def batch_limit(common) -> int:
 
 
 def next_limit(limit: int, clean: bool) -> int:
-    """The limit after one batch: +MIXED_STEP after a clean batch, halved after one that went red after its picks, clamped to [MIXED_FLOOR, MIXED_CAP]."""
-    grown = limit + MIXED_STEP if clean else limit // 2
-    return max(MIXED_FLOOR, min(MIXED_CAP, grown))
+    """The limit after one batch: MIXED_CAP after a clean batch, halved (never under MIXED_FLOOR) after one that went red after its picks."""
+    return MIXED_CAP if clean else max(MIXED_FLOOR, min(MIXED_CAP, limit // 2))
 
 
 def record_batch(common, clean: bool) -> int:
@@ -38,7 +40,7 @@ def record_batch(common, clean: bool) -> int:
     limit = next_limit(batch_limit(common), clean)
     try:
         (pathlib.Path(common) / SIZE_FILE).write_text(
-            json.dumps({"limit": limit}) + "\n", encoding="utf-8"
+            json.dumps({"limit": limit, "v": SIZE_VERSION}) + "\n", encoding="utf-8"
         )
     except OSError as exc:
         print("land_groups: batch size not recorded: %s" % exc, file=sys.stderr)

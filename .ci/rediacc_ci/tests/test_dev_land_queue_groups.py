@@ -11,6 +11,8 @@ from rediacc_ci.dev import land_delta, land_groups
 from rediacc_ci.dev import land_queue as lq
 from rediacc_ci.tests import test_dev_land_queue as base
 
+# A stored limit of 2 in the form `land_groups.batch_limit` reads.
+LIMIT_TWO = json.dumps({"limit": 2, "v": land_groups.SIZE_VERSION}) + "\n"
 ACCOUNT = ["private/account/src/a.ts"]
 CLI = ["packages/cli/src/c.ts"]
 
@@ -86,7 +88,7 @@ def test_one_entry_of_two_areas_is_one_mixed_batch(queue_dir, monkeypatch):
 
 def test_a_mixed_batch_stops_at_the_adaptive_limit(queue_dir, monkeypatch):
     """QS5: the stored limit, not the area, bounds a batch; the rest queue as the next entry in order."""
-    (queue_dir / land_groups.SIZE_FILE).write_text('{"limit": 2}\n')
+    (queue_dir / land_groups.SIZE_FILE).write_text(LIMIT_TWO)
     table = {"a1": ACCOUNT, "c1": CLI, "a2": ACCOUNT, "c2": CLI, "a3": ACCOUNT}
     _inputs(monkeypatch, table)
     _enqueue(queue_dir, list(table))
@@ -106,7 +108,7 @@ def test_separate_entries_of_any_area_join(queue_dir, monkeypatch):
 
 
 def test_control_separate_entries_still_stop_at_the_limit(queue_dir, monkeypatch):
-    (queue_dir / land_groups.SIZE_FILE).write_text('{"limit": 2}\n')
+    (queue_dir / land_groups.SIZE_FILE).write_text(LIMIT_TWO)
     table = {"a1": ACCOUNT, "c1": CLI, "a2": ACCOUNT}
     _inputs(monkeypatch, table)
     for lease_id in table:
@@ -288,17 +290,27 @@ def test_a_lease_whose_log_git_cannot_read_counts_as_unreadable(queue_dir, tmp_p
     assert links == {}
 
 
-def test_the_limit_grows_after_a_clean_batch_and_halves_after_a_red_one(tmp_path):
-    """QS5: +2 after a clean batch, halved after a red one, clamped to [MIXED_FLOOR, MIXED_CAP]."""
-    assert land_groups.batch_limit(tmp_path) == land_groups.MIXED_CAP
+def test_the_limit_is_pinned_at_the_cap_and_only_a_red_batch_halves_it(tmp_path):
+    """Operator ruling ASKED:2026-12-19T17:56Z: the limit stands at MIXED_CAP; a batch red after its picks halves it, never under MIXED_FLOOR, and ONE clean batch puts it back (the first form climbed by 2)."""
+    assert land_groups.batch_limit(tmp_path) == land_groups.MIXED_CAP == 8
+    assert land_groups.record_batch(tmp_path, True) == 8
     assert land_groups.record_batch(tmp_path, False) == 4
     assert land_groups.record_batch(tmp_path, False) == 2
     assert land_groups.record_batch(tmp_path, False) == land_groups.MIXED_FLOOR
-    assert land_groups.record_batch(tmp_path, True) == 4
-    assert land_groups.batch_limit(tmp_path) == 4
-    for _ in range(5):
-        land_groups.record_batch(tmp_path, True)
+    assert land_groups.batch_limit(tmp_path) == land_groups.MIXED_FLOOR
+    assert land_groups.record_batch(tmp_path, True) == land_groups.MIXED_CAP
     assert land_groups.batch_limit(tmp_path) == land_groups.MIXED_CAP
+
+
+def test_a_record_of_the_first_form_is_not_read(tmp_path):
+    """The record deferrals halved to 2 (2026-12-21) carries no version, so the limit starts at the cap again."""
+    (tmp_path / land_groups.SIZE_FILE).write_text('{"limit": 2}\n')
+    assert land_groups.batch_limit(tmp_path) == land_groups.MIXED_CAP
+
+
+def test_control_a_record_of_this_form_is_read(tmp_path):
+    (tmp_path / land_groups.SIZE_FILE).write_text(LIMIT_TWO)
+    assert land_groups.batch_limit(tmp_path) == 2
 
 
 def test_control_an_unreadable_limit_reads_as_the_cap(tmp_path):
@@ -306,11 +318,146 @@ def test_control_an_unreadable_limit_reads_as_the_cap(tmp_path):
     assert land_groups.batch_limit(tmp_path) == land_groups.MIXED_CAP
 
 
-def test_only_a_batch_that_picked_moves_the_limit(tmp_path):
+PICKED = "step pick abc rc=0 1s\nstep picks a-1 rc=0 1s\n"
+
+
+def test_only_a_red_after_the_picks_reads_as_a_red_batch(tmp_path):
     log = tmp_path / "1.log"
     log.write_text("step phase base rc=0 1s\nbatch rc=1\n")
     assert lq.size_outcome(1, log) is None, "no pick: the batch says nothing about size"
-    log.write_text("step pick abc rc=0 1s\nbatch rc=1\n")
-    assert lq.size_outcome(1, log) is False
+    log.write_text(PICKED + "deferred: lease b-1: uncommitted work (? x)\nbatch rc=1\n")
+    assert lq.size_outcome(1, log) is None, "a deferral is no red of the batch's size"
+    log.write_text(PICKED + "unjudged: lease a-1: UNJUDGED: the run was killed\nbatch rc=1\n")
+    assert lq.size_outcome(1, log) is None, "an unjudged lease is no red"
+    log.write_text(PICKED + "stop: the generated outputs x are left uncommitted\nbatch rc=1\n")
+    assert lq.size_outcome(1, log) is None, "a stop is no red"
+    log.write_text(
+        PICKED + "red: lease a-1: new red: check:x; its ticks are withheld\nbatch rc=1\n"
+    )
+    assert lq.size_outcome(1, log) is False, "CONTROL: a red after the picks still halves"
+    log.write_text(PICKED + "batch rc=0\n")
     assert lq.size_outcome(0, log) is True
     assert lq.size_outcome(0, tmp_path / "missing.log") is None
+
+
+class _LogRuns(base.FakeRuns):
+    """A batch runner that writes `lines[first lease id]` to the batch log before its scripted rc."""
+
+    def __init__(self, rcs, lines):
+        super().__init__(rcs)
+        self.lines = lines
+
+    def batch(self, entry, log_path):
+        with open(log_path, "a", encoding="utf-8") as out:
+            out.write(self.lines.get(entry["ids"][0], ""))
+        return super().batch(entry, log_path)
+
+
+def test_the_drainer_keeps_the_limit_after_a_batch_that_only_deferred(queue_dir, monkeypatch):
+    """The wiring: a batch that picked and exited 1 on a deferral leaves the stored limit alone."""
+    _inputs(monkeypatch, {"a1": ACCOUNT})
+    _enqueue(queue_dir, ["a1"])
+    runs = _LogRuns({"a1": 1}, {"a1": PICKED + "deferred: lease zz: uncommitted work (? x)\n"})
+    lq.drain(queue_dir, runs.batch, runs.then)
+    assert runs.calls == [["a1"]]
+    assert land_groups.batch_limit(queue_dir) == land_groups.MIXED_CAP
+    assert not (queue_dir / land_groups.SIZE_FILE).exists(), "nothing was recorded"
+
+
+def test_control_the_drainer_halves_the_limit_after_a_red_batch(queue_dir, monkeypatch):
+    _inputs(monkeypatch, {"a1": ACCOUNT})
+    _enqueue(queue_dir, ["a1"])
+    runs = _LogRuns({"a1": 1}, {"a1": PICKED + "red: lease a1: new red: check:x; kept\n"})
+    lq.drain(queue_dir, runs.batch, runs.then)
+    assert land_groups.batch_limit(queue_dir) == land_groups.MIXED_CAP // 2
+
+
+def test_an_entry_that_does_not_fit_is_passed_over_and_a_later_one_joins(queue_dir, monkeypatch):
+    """The merge used to end at the first entry that would overflow, so a two-lease entry behind the head kept the batch at one lease."""
+    (queue_dir / land_groups.SIZE_FILE).write_text(LIMIT_TWO)
+    table = {"a1": ACCOUNT, "c1": CLI, "a2": ACCOUNT, "c2": CLI}
+    _inputs(monkeypatch, table)
+    _enqueue(queue_dir, ["a1"])
+    _enqueue(queue_dir, ["c1", "a2"])
+    _enqueue(queue_dir, ["c2"])
+    runs = base.FakeRuns()
+    lq.drain(queue_dir, runs.batch, runs.then)
+    assert runs.calls == [["a1", "c2"], ["c1", "a2"]]
+
+
+def test_eight_single_entries_are_one_batch(queue_dir, monkeypatch):
+    table = {"l%d" % i: (ACCOUNT if i % 2 else CLI) for i in range(9)}
+    _inputs(monkeypatch, table)
+    for lease_id in table:
+        _enqueue(queue_dir, [lease_id])
+    runs = base.FakeRuns()
+    lq.drain(queue_dir, runs.batch, runs.then)
+    assert [len(c) for c in runs.calls] == [8, 1]
+
+
+def _floor_red(monkeypatch, red_ids, seen):
+    """Plant `floor_reds`: the leases of `red_ids` fail their floor; `seen` collects each call's ids."""
+
+    def floors(_common, _n, entry, *_a, **_kw):
+        seen.append(list(entry["ids"]))
+        return {i: "floor red (planted)" for i in entry["ids"] if i in red_ids}
+
+    monkeypatch.setattr(lq, "floor_reds", floors)
+
+
+def test_a_floor_red_is_refilled_from_the_pending_entries(queue_dir, monkeypatch):
+    """A slot a floor red empties is filled from the queue: the batch pays its base and gate run whatever its size."""
+    (queue_dir / land_groups.SIZE_FILE).write_text(LIMIT_TWO)
+    table = {"a1": ACCOUNT, "c1": CLI, "a2": ACCOUNT}
+    _inputs(monkeypatch, table)
+    for lease_id in table:
+        _enqueue(queue_dir, [lease_id])
+    seen: list = []
+    _floor_red(monkeypatch, {"a1"}, seen)
+    runs = base.FakeRuns()
+    lq.drain(queue_dir, runs.batch, runs.then)
+    assert runs.calls == [["c1", "a2"]]
+    assert seen == [["a1", "c1"], ["a2"]], "only the refill's leases are floored in its round"
+    entries = lq.fold(queue_dir)
+    assert all(entries[n]["state"] == "done" for n in (1, 2, 3)), entries
+    assert "refill: entry 1 lost 1 lease(s)" in (lq._log_dir(queue_dir) / "drainer.log").read_text()
+
+
+def test_control_no_floor_red_takes_no_refill(queue_dir, monkeypatch):
+    (queue_dir / land_groups.SIZE_FILE).write_text(LIMIT_TWO)
+    table = {"a1": ACCOUNT, "c1": CLI, "a2": ACCOUNT}
+    _inputs(monkeypatch, table)
+    for lease_id in table:
+        _enqueue(queue_dir, [lease_id])
+    seen: list = []
+    _floor_red(monkeypatch, set(), seen)
+    runs = base.FakeRuns()
+    lq.drain(queue_dir, runs.batch, runs.then)
+    assert runs.calls == [["a1", "c1"], ["a2"]]
+
+
+def test_a_refill_leaves_a_linked_entry_for_the_next_batch(queue_dir, monkeypatch):
+    """A lease tied to the batch is floored on one combined tree with its mates, so a refill never takes it alone; the control is the first merge, which takes it."""
+    (queue_dir / land_groups.SIZE_FILE).write_text(LIMIT_TWO)
+    table = {"c1": CLI, "a2": ACCOUNT, "c2": CLI}
+    _inputs(monkeypatch, table, {"a2": land_delta.Link("a2", ("c1",))})
+    _enqueue(queue_dir, ["a2"])
+    _enqueue(queue_dir, ["c2"])
+    head = {"n": 99, "ids": ["c1"], "me": "me", "root": lq.fold(queue_dir)[1]["root"], "env": []}
+    refill = lq._merge_pending(queue_dir, head, have=["c1"], refill=True)
+    assert [e["ids"] for e in refill] == [["c2"]]
+    first = lq._merge_pending(queue_dir, head)
+    assert [e["ids"] for e in first] == [["a2"]], "CONTROL: the first merge takes the linked entry"
+
+
+def test_the_early_floors_cover_a_full_batch_whatever_the_limit(queue_dir, monkeypatch):
+    (queue_dir / land_groups.SIZE_FILE).write_text(LIMIT_TWO)
+    asked = {}
+
+    def leases(_common, _entries, _skip, limit, _root):
+        asked["limit"] = limit
+        return []
+
+    monkeypatch.setattr(lq, "early_floor_leases", leases)
+    lq._start_early_floors(queue_dir, object(), {"ids": ["a1"], "n": 1}, {})
+    assert asked == {"limit": land_groups.MIXED_CAP}
