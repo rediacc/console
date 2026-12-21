@@ -108,6 +108,11 @@ export const SELFTESTS: Readonly<Record<string, Standalone>> = {
   'scripts/gates/check-env-credential-drift.ts': { args: ['--selftest'] },
   '.ci/scripts/quality/check_proxy_image_smoke.py': { args: ['--selftest'] },
   '.ci/scripts/housekeeping/retire-shadowed-secrets.py': { args: ['--selftest'] },
+  // The root-gate plants and controls of check-security-levels.ts (every hole of the review rounds c3bb4ff2, 4275628d, e284dacf, 0147fb2e).
+  'scripts/gates/__tests__/check-security-levels.test.ts': {
+    args: [],
+    controls: /check-security-levels selftest: (\d+) plant\(s\) and control\(s\) passed/,
+  },
   // isEntryPoint (scripts/lib/entry-point.ts) through a symlink and a spaced path, with the old comparison as the control.
   'scripts/__tests__/entry-point.control.ts': { args: [] },
   // isEntryPoint's refusal of a module URL (scripts/lib/entry-point.ts): the throw that keeps a gate's main() from being skipped silently.

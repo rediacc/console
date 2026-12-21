@@ -331,6 +331,10 @@ assert.deepEqual(
   'a service writer is not a route and is not judged by the route gate'
 );
 console.log(`check-security-levels root-gate controls: ${routeWriters.length} route writer(s) OK`);
+// The standalone-selftests runner counts this line (its `controls` pattern): every plant refused and every control clean.
+console.log(
+  `check-security-levels selftest: ${Object.keys(plants).length + Object.keys(controls).length} plant(s) and control(s) passed`
+);
 
 // Every member of the installed hono's Hono class is sorted by the root gate, so an upgrade that adds a way to
 // register a handler fails here rather than passing as an unknown member nobody read. Each hono the account
