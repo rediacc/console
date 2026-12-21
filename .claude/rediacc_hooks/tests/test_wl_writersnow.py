@@ -2337,7 +2337,8 @@ def test_capacity_passes_the_real_resolver_and_names_the_session(hold_repo) -> N
 CLUSTER_HOLD = "runner-hold:CL-A until:lease:d778be9d-207 -- lease d778be9d-207 owns src/a.py"
 
 
-def cluster_cap(hold_repo, items, resolve):
+def cluster_cap(hold_repo, items, resolve, verdict=lambda: {"verdict": "build"}):
+    # The real verdict reads the host's free disk and load (a `drain` under 60 GB free held every cluster here), so the hold cases pin it to `build`.
     root = hold_repo["root"]
     survey = root / "survey.md"
     survey.write_text(HOLD_SURVEY, encoding="utf-8")
@@ -2356,6 +2357,7 @@ def cluster_cap(hold_repo, items, resolve):
         resolve=resolve,
         agents=set,
         bound=set,
+        verdict=verdict,
     )
 
 
@@ -2979,3 +2981,25 @@ def test_an_agent_named_lease_parses_as_a_lease_clause() -> None:
         ("CL-P", [("lease", "agent-a8a5588d30ea5caf7")], "the first part lands in that lease")
     ]
     assert WN.parse_until("lease:agent-zz") == [(WN.UNTIL_UNKNOWN, "lease:agent-zz")]
+
+
+def _raising_verdict():
+    raise RuntimeError("verdict module broken")
+
+
+def test_control_a_drain_verdict_holds_every_cluster(hold_repo) -> None:
+    got = cluster_cap(
+        hold_repo, [], answers({}), verdict=lambda: {"verdict": "drain", "reasons": ["low disk"]}
+    )
+    assert got["free"] == []
+
+
+def test_control_an_unknown_verdict_holds_nothing(hold_repo) -> None:
+    got = cluster_cap(hold_repo, [], answers({}), verdict=lambda: {"verdict": "unknown"})
+    assert [cl["id"] for cl in got["free"]] == ["CL-A", "CL-B"]
+
+
+def test_control_a_verdict_read_that_raises_holds_every_cluster(hold_repo) -> None:
+    got = cluster_cap(hold_repo, [], answers({}), verdict=_raising_verdict)
+    assert got["free"] == []
+    assert "verdict module broken" in got["steer_error"]
