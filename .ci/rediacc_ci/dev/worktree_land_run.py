@@ -1,4 +1,4 @@
-"""`./run.sh worktree land <id> --run`: execute the picks `land` prints (PLAN-drain-throughput Design D, DT12); `--all` (`land_all`, PLAN-landing-all D1 and D2) runs the whole landing around them: picks, generate, check, judge, after-picks, review-commit and gc. The land lock covers the whole landing, from the base run through the picks, generate, the check and the tail from judge to gc (worklist a43284ad: a direct land's narrow check ran while the queue drainer's batch picked into the same checkout, and reported that batch's 69 reds as its own), so one landing runs per checkout and a second waits with a `waiting:` line naming the holder's pid and lease, or is refused with them once its queue time runs out. A `land_phase` marker still names the landing while its check runs (`LandLock.begin_check` and `end_check`). A red read while something that takes no land lock moved the checkout (a hand commit) runs again once, and only when the red carries a gate the picks turned red (a red already red before the picks reads green and runs nothing more); a red over a checkout moved again during that rerun is void, never reported as this land's. The narrow check judges only what the picks made red: it runs once over the pre-pick tree and once after the picks, each with `--json`, and a gate red after the picks stops the land only when it was green or absent before (a base whose verdict cannot be read counts every red as new).
+"""`./run.sh worktree land <id> --run`: execute the picks `land` prints (PLAN-drain-throughput Design D, DT12); `--all` (`land_all`, PLAN-landing-all D1 and D2) runs the whole landing around them: picks, generate, check, judge, after-picks, review-commit and gc. The land lock covers the whole landing, from the base run through the picks, generate, the check and the tail from judge to gc (worklist a43284ad: a direct land's narrow check ran while the queue drainer's batch picked into the same checkout, and reported that batch's 69 reds as its own), so one landing runs per checkout and a second waits with a `waiting:` line naming the holder's pid and lease, or is refused with them once its queue time runs out. A `land_phase` marker still names the landing while its check runs (`LandLock.begin_check` and `end_check`). A red read while something that takes no land lock moved the checkout (a hand commit) runs again once, and only when the red carries a gate the picks turned red (a red already red before the picks reads green and runs nothing more); a red over a checkout moved again during that rerun is void, never reported as this land's. The narrow check judges only what the picks made red: it runs once over the pre-pick tree and once after the picks, each with `--json`, and a gate red after the picks stops the land only when it was green or absent before (a base whose verdict cannot be read counts every red as new). Where the runner names a pinned form and `lazy_base` (`GATES`), the pre-pick run is dropped: a gate red after the picks is read at the pre-pick commit in a pinned copy (`LazyBase`, the batch's `_lazy_base`), and one that cannot be read there stays new.
 
 Order: each submodule's picks, then the gitlink commit that bumps it, then the console's picks one at a time. A conflicted pick is settled from git's index stages by the resolver table (`.ci/config/land-resolvers.json`, read through `land_resolvers`, PLAN-landing-all D1): a console file whose every hunk sits inside a `gen-docs` region takes HEAD's side and gen-docs runs; any other path takes the first matching rule, and a rule that keeps HEAD's copy of a generated output runs that artifact's registry generator before the pick continues. Every conflicted path is classified before any is written, so one path no rule settles (a code file, a same-key JSON edit) stops the pick with every unsettled path and its reason printed and the conflict left as git marked it. A submodule commit that adds a `drizzle/NNNN_<slug>.sql` migration lands through `land_migrations.land_pick` (D3): a number HEAD already holds is renumbered to the next free one with the journal rebuilt. A git step refused because another git process holds the index lock (a background reviewer running git in the same repository) waits and retries a bounded number of times, resuming a pick left in progress with `cherry-pick --continue`; a lock still held is named as a lock, never as a conflict. Afterwards new test files are placed on a shard and the queued TICK rows are applied. One line per step, with its rc.
 
@@ -1633,7 +1633,7 @@ class LandLock:
 def locked_check(lock, run, command, base=None):
     """Run one check command with the land lock held (worklist a43284ad), so no other land writes into the tree it judges. Green is final: the tree it judged holds this land's commits. A red read while the checkout moved anyway (HEAD or the take count moved: a hand commit, a writer that takes no land lock) is not trusted, and the command runs once more. A red of that rerun over a checkout moved again is void: its reds judge a tree this land does not own, so they are not printed as this land's new reds, the verdict line says void, and the land stops unjudged with its picks landed (fail-closed, nothing ticked). A timeout is never run again.
 
-    With `base` (a `Base`, for a narrow command already carrying `--json`), each verdict is judged against it (`judge`): a red whose every red gate was red before the picks reads green and so runs nothing more, a red with a gate new against the base runs once more and is judged against the base again, and the lists of the verdict that stands are printed."""
+    With `base` (a `Base` or a `LazyBase`, for a narrow command already carrying `--json`), each verdict is judged against it (`judge`): a red whose every red gate was red before the picks reads green and so runs nothing more, a red with a gate new against the base runs once more and is judged against the base again, and the lists of the verdict that stands are printed."""
     lock.begin_check()
     try:
         mark = lock.mark()
@@ -1775,8 +1775,42 @@ def judge(done, base):
     return subprocess.CompletedProcess(done.args, 0, done.stdout, done.stderr), lines
 
 
+class LazyBase:
+    """The base of a single-lease landing read after the picks (QS1 of PLAN-land-queue-speed-2.md, for `land <id> --all` as `_lazy_base` is for a batch): no gate runs before the picks, and a red after them is read at `at`, the pre-pick HEAD, in a copy pinned there (`_lazy_base`, the land lock held, never the checkout, which holds the picks), only for the gates that are red. A gate red there too counts as red before the picks; a gate green there stays new, and so does one the copy could not read, so a copy that cannot be set up never excuses a red.
+    A gate's reading holds for the whole landing (the commit it reads is fixed), so the rerun `locked_check` makes over a moved checkout reads no gate twice. `Base.reds` of the verdict `base_for` returns names only the red gates that were read."""
+
+    def __init__(self, live, commands, at, emit):
+        self.live, self.at, self.emit = live, at, emit
+        self.gates = Gates(live, commands, emit)
+        self.read: set = set()
+        self.red: set = set()
+
+    def base_for(self, done):
+        """The `Base` `judge` reads `done` against: None for a green or timed-out run (nothing to read), a `Base` with the reds read so far otherwise; a report that cannot be read, or names no red gate, reads no gate (`judge` then names why the red stands)."""
+        if done.returncode == 0 or _timed_out(done):
+            return None
+        verdicts = gate_verdicts(done.stdout)
+        after = _reds(verdicts) if verdicts is not None else []
+        asked = [g for g in after if g not in self.read]
+        if asked:
+            cycle = land_delta.Cycle(new_red=tuple(asked))
+            read = BaseRead(land_delta.Base(), set(), lazy=frozenset(asked), at=self.at)
+            cycle, _base, _kept, unread = _lazy_base(
+                self.gates, read, cycle, land_delta.Base(), self.emit
+            )
+            self.read |= set(asked) - set(unread)
+            self.red |= set(cycle.known_red)
+            _note_dirty_reds(
+                self.gates, self.live, [g for g in after if g not in self.red], self.emit
+            )
+        return Base(frozenset(self.red))
+
+
 def _judged(live, command, base):
-    return judge(_bash(live, command), base)
+    done = _bash(live, command)
+    if isinstance(base, LazyBase):
+        base = base.base_for(done)
+    return judge(done, base)
 
 
 def _say(run, lines):
@@ -2298,7 +2332,7 @@ def killed_by(rc):
 
 
 def _check(run, ctx, box_text, narrow, messages, lock, base=None, narrow_gates=None, paths=None):
-    """Run the check commands in the main checkout with the land lock held (`locked_check`), stopping at the first red one. True when every one exited 0. With no commit landed there is nothing to check. The narrow run is cut to the landing gates (`landing_narrow` with `narrow_gates`; a set left empty runs nothing and reads rc 0), carries `--json` and is judged against `base`, the pre-pick verdict `base_verdict` read."""
+    """Run the check commands in the main checkout with the land lock held (`locked_check`), stopping at the first red one. True when every one exited 0. With no commit landed there is nothing to check. The narrow run is cut to the landing gates (`landing_narrow` with `narrow_gates`; a set left empty runs nothing and reads rc 0), carries `--json` and is judged against `base`, the pre-pick verdict `base_verdict` read or the `LazyBase` that reads the red gates at the pre-pick commit."""
     if not messages:
         run.emit("note: no commit landed, so the check step runs nothing")
         return True
@@ -2522,14 +2556,24 @@ def _land_all_locked(plan, me, steps, run, **kw):
     planned = _lease_messages(plan)
     paths = _lease_paths(plan) or None
     if any(planned) and not check_commands(planned, steps.box_text, _quiet):
-        cut = landing_narrow(plan.live, kw["narrow"], kw["narrow_gates"], emit, paths)
-        if cut is None:
-            emit("base: the narrow set before the picks is empty after the landing skips")
+        commands = kw["narrow_gates"]
+        if isinstance(commands, GateCommands) and commands.lazy_base and commands.pinned:
+            # The batch's lazy base (`_batch_base`) for a single lease: the eager base below ran 1014 to 2010 s before the picks (2026-12-21, the d778 video and floor lands) for a reading needed only when a gate is red after them.
+            at = git(plan.live, "rev-parse", "HEAD").stdout.strip()
+            base = LazyBase(plan.live, commands, at, emit)
+            emit(
+                "base: lazy: a gate red after the picks is read at %s in a copy pinned there (HEAD's committed tree); none runs before the picks"
+                % at[:12]
+            )
         else:
-            base, why = base_verdict(lock, run, json_command(cut))
-            if why:
-                emit("refused: %s; nothing was picked" % why)
-                return 1
+            cut = landing_narrow(plan.live, kw["narrow"], commands, emit, paths)
+            if cut is None:
+                emit("base: the narrow set before the picks is empty after the landing skips")
+            else:
+                base, why = base_verdict(lock, run, json_command(cut))
+                if why:
+                    emit("refused: %s; nothing was picked" % why)
+                    return 1
     ctx = Context(plan.live)
     before = git(plan.live, "rev-parse", "HEAD").stdout.strip()
     rc = execute(
