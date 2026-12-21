@@ -20,7 +20,7 @@ A lease directory owned by another user is refused (exit 69), never shared: its 
 
 THE POOL SIZE is `$REDIACC_CORE_LEASE_TOKENS` when set to a positive integer (the tests use 4), else `available_cores()`.
 
-RUN REGISTRATION (plan part 4, B11). Counting free tokens tells a run nothing about the other runs: two runs started together both read every token free and the first took them all. So each run also holds a marker, `runs/<pid>-<monotonic_ns>-<hex>.lock` under the lease directory, flock'd for the run's lifetime (`Pool.register`; created O_CREAT|O_EXCL and locked inside the pool mutex, so no counter can see an unlocked new marker and mistake it for a dead one). `Pool.live_runs` probes every marker under the mutex with a fresh open: a lock it can take means the owner is dead, and the marker is unlinked; a held one is live. A run's share of the pool is ceil(total / live_runs); `run` and `pytest` cap their `--max` at it (never below `--min`, never below 1), and the broker reports the count in its `free` reply for the scheduler to do the same. An unusable `runs/` is the same exit 69 as an unusable token directory.
+RUN REGISTRATION (plan part 4, B11). Counting free tokens tells a run nothing about the other runs: two runs started together both read every token free and the first took them all. So each run also holds a marker, `runs/<pid>-<monotonic_ns>-<hex>-w<weight>.lock` under the lease directory, flock'd for the run's lifetime (`Pool.register`; created O_CREAT|O_EXCL and locked inside the pool mutex, so no counter can see an unlocked new marker and mistake it for a dead one). `Pool.live_runs` probes every marker under the mutex with a fresh open: a lock it can take means the owner is dead, and the marker is unlinked; a held one is live. A run's share of the pool is weighted: each marker carries a weight, `-w<N>` in its name (`Pool.register` reads it from `$REDIACC_RUN_WEIGHT`, a positive integer capped at MAX_RUN_WEIGHT; unset, malformed or a name without `-w<N>` is weight 1), and a run's share is ceil(total * weight / sum of live weights), this run's own included (`weighted_share`). With every run at weight 1 that is ceil(total / live_runs), the rule before weights. The weight lives in the file name rather than the marker's body so a counter reads it atomically with the marker's creation. The land batch's gate run is the run that sets it (worktree_land_run.py), because the drainer's early floors and the writers' pytest beside it each count as a run, and at weight 1 the batch's critical gate (check:ci-account-server) got one core of 24 and ran 1,851-2,027 s against 406 s at two (2026-12-21, batches 2862-2890); a weight equal to the other runs' total gives it half the pool. `REDIACC_SCOPE_CPU_WEIGHT` is a different knob: cgroup CPU priority, never the grant's width. `run` and `pytest` cap their `--max` at the share (never below `--min`, never below 1), and the broker reports the count, this run's weight and the weight sum in its `free` reply for the scheduler to do the same (scripts/ci-runner/lease-client.ts `weightedShare`, the same formula). An unusable `runs/` is the same exit 69 as an unusable token directory.
 
 CLI (`python3 .ci/rediacc_ci/core_lease.py <verb> ...`). `--max` takes a positive integer or `all` (the pool size); `--min` defaults to 1 and `--max` to `all`.
 
@@ -35,7 +35,7 @@ CLI (`python3 .ci/rediacc_ci/core_lease.py <verb> ...`). `--max` takes a positiv
       The session pytest wrapper's verb (.ci/bootstrap.sh writes the wrapper). With `CI_CORE_LEASE_HELD` set, or for --version/-V/-VV/--help/-h, execs PYTEST untouched. Otherwise reads xdist's `-n` from ARGS and `PYTEST_ADDOPTS` (`-n N` asks for up to N tokens, `-n auto` and `-n logical` for the whole pool, no `-n` or `-n 0` for one), waits for at least one token, rewrites `-n` to the grant k, and execs PYTEST like `run`.
   broker [--label L]
       For a parent process (scripts/ci-runner/lease-client.ts). Registers a run marker at spawn and holds it for its lifetime. JSON lines on stdin, exactly one JSON line answered on stdout per request:
-        {"op":"free"}                                   -> {"free":F,"total":T,"held":[ids this broker holds],"runs":R}   (R = live registered runs, this broker's own included, at least 1)
+        {"op":"free"}                                   -> {"free":F,"total":T,"held":[ids this broker holds],"runs":R,"weight":W,"weights":S}   (R = live registered runs, this broker's own included, at least 1; W = this broker's run weight; S = the live runs' weight sum, at least W)
         {"op":"acquire","min":M,"max":N,"label":"g"}    -> {"k":K,"ids":[...]}  (M may be 0: whatever is free, possibly ids []; K is 0 and ids [] when fewer than M were free, and nothing is kept then; "max" may be "all"; "label" is optional)
         {"op":"release","ids":[...]}                    -> {"released":[...],"unknown":[ids this broker did not hold]}
         anything malformed                              -> {"error":"..."}
@@ -59,6 +59,7 @@ import fcntl
 import json
 import os
 import pathlib
+import re
 import secrets
 import shlex
 import sys
@@ -96,6 +97,11 @@ HEAVY_BYPASS = -1
 HEAVY_WAIT_ENV = "CI_RUNNER_HEAVY_WAIT_S"
 HEAVY_ACQUIRED_MARKER = "heavy-lock acquired after"
 RUNS_DIR = "runs"
+# The run's weight in the share (B11 above): a positive integer, read once at registration and kept in the marker's name.
+WEIGHT_ENV = "REDIACC_RUN_WEIGHT"
+# A weight above this is read as this, so one mistyped value cannot leave every other run its floor of one core forever.
+MAX_RUN_WEIGHT = 64
+_MARKER_WEIGHT_RE = re.compile(r"-w([0-9]+)\.lock$")
 MUTEX_TIMEOUT_S = 10.0
 MUTEX_SPIN_S = 0.001
 
@@ -129,16 +135,21 @@ DEFECTS: dict[str, tuple[str, str]] = {
     # Run markers are counted as files: a run killed by -9 leaves its marker, so it is counted live forever and the survivors' share stays too small.
     "runs-file-count": (
         "                with contextlib.suppress(OSError):\n                    marker.unlink()\n",
-        "                live += 1\n",
+        "                live += 1\n                weights += marker_weight(marker.name)\n",
     ),
     # A new marker is created and locked outside the pool mutex, with a pause between the two steps: a concurrent count finds the unlocked marker, takes it for a dead run's, unlinks it, and the new run counts 0 for itself.
     "runs-no-mutex": (
         "        with self._scan():\n            fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC, 0o600)\n",
         "        with contextlib.nullcontext():\n            fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC, 0o600)\n            time.sleep(0.005)\n",
     ),
+    # Live runs are counted but their weights are not: every live marker adds 1 to the sum, so a weight-4 run beside four weight-1 runs reads a sum of 5 and takes ceil(32 / 5) = 7 of 8 tokens where its share is 4.
+    "unweighted-count": (
+        "                    weights += marker_weight(marker.name)\n                    continue\n",
+        "                    weights += 1\n                    continue\n",
+    ),
     # The CLI verbs ignore the share and take whatever is free: first come takes all.
     "runs-no-cap": (
-        "    return max(minimum, 1, min(maximum, -(-pool.size // max(1, runs))))\n",
+        "    return max(minimum, min(maximum, weighted_share(pool.size, weight, weights)))\n",
         "    return maximum\n",
     ),
     # A waiter that wakes takes the tokens free at that instant and does not settle: a holder whose tokens are freed one by one leaves it a partial grant.
@@ -183,6 +194,28 @@ def pool_size(environ: Mapping[str, str] | None = None) -> int:
     """Tokens in the machine-wide pool: $REDIACC_CORE_LEASE_TOKENS, else one per core this process may run on."""
     env = os.environ if environ is None else environ
     return _positive_int(env.get(TOKENS_ENV)) or available_cores()
+
+
+def run_weight(environ: Mapping[str, str] | None = None) -> int:
+    """This run's weight in the share: `$REDIACC_RUN_WEIGHT` when a positive integer (at most MAX_RUN_WEIGHT), else 1."""
+    env = os.environ if environ is None else environ
+    value = _positive_int(env.get(WEIGHT_ENV))
+    return 1 if value is None else min(value, MAX_RUN_WEIGHT)
+
+
+def marker_weight(name: str) -> int:
+    """The weight a run marker's file name carries; a name without `-w<N>`, or with N out of range, is weight 1."""
+    match = _MARKER_WEIGHT_RE.search(name)
+    if match is None:
+        return 1
+    value = int(match.group(1))
+    return value if 1 <= value <= MAX_RUN_WEIGHT else 1
+
+
+def weighted_share(total: int, weight: int, weights: int) -> int:
+    """A run's share of `total` tokens: ceil(total * weight / weights), `weights` the live runs' weight sum with this run's own included (never read below `weight`), and never below 1. scripts/ci-runner/lease-client.ts `weightedShare` is the same formula."""
+    weight = max(1, weight)
+    return max(1, -(-(total * weight) // max(weight, weights)))
 
 
 def _owned_dir(path: str) -> bool:
@@ -293,6 +326,7 @@ class Run:
 
     path: pathlib.Path
     fd: int
+    weight: int = 1
 
     def close(self) -> None:
         """Release the marker's lock; the file is left for the next `live_runs` to sweep."""
@@ -422,10 +456,16 @@ class Pool:
         finally:
             os.close(fd)
 
-    def register(self, label: str = "") -> Run:
-        """Register this run: a new marker, created and flock'd inside the pool mutex, held until the handle closes or the process dies."""
+    def register(self, label: str = "", weight: int | None = None) -> Run:
+        """Register this run: a new marker, created and flock'd inside the pool mutex, held until the handle closes or the process dies. `weight` defaults to `$REDIACC_RUN_WEIGHT` (run_weight) and is clamped to 1..MAX_RUN_WEIGHT."""
         self._ensure_runs()
-        name = "%d-%d-%s.lock" % (os.getpid(), time.monotonic_ns(), secrets.token_hex(4))
+        weight = run_weight() if weight is None else max(1, min(weight, MAX_RUN_WEIGHT))
+        name = "%d-%d-%s-w%d.lock" % (
+            os.getpid(),
+            time.monotonic_ns(),
+            secrets.token_hex(4),
+            weight,
+        )
         path = self.runs_dir / name
         with self._scan():
             fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC, 0o600)
@@ -435,13 +475,23 @@ class Pool:
                 os.close(fd)
                 raise
         with contextlib.suppress(OSError):
-            os.write(fd, (json.dumps({"pid": os.getpid(), "label": label}) + "\n").encode())
-        return Run(path, fd)
+            os.write(
+                fd,
+                (
+                    json.dumps({"pid": os.getpid(), "label": label, "weight": weight}) + "\n"
+                ).encode(),
+            )
+        return Run(path, fd, weight)
 
     def live_runs(self) -> int:
-        """Registered runs alive right now. Under the pool mutex each marker is probed with a fresh open (flock is per open file description, so a marker this process holds reads as held): a lock that can be taken means its owner is dead, and the marker is unlinked."""
+        """Registered runs alive right now (live_load's count)."""
+        return self.live_load()[0]
+
+    def live_load(self) -> tuple[int, int]:
+        """Registered runs alive right now and the sum of their weights. Under the pool mutex each marker is probed with a fresh open (flock is per open file description, so a marker this process holds reads as held): a lock that can be taken means its owner is dead, and the marker is unlinked."""
         self._ensure_runs()
         live = 0
+        weights = 0
         with self._scan():
             for marker in sorted(self.runs_dir.glob("*.lock")):
                 try:
@@ -452,12 +502,13 @@ class Pool:
                     fcntl.flock(fd, LOCK_FLAGS)
                 except BlockingIOError:
                     live += 1
+                    weights += marker_weight(marker.name)
                     continue
                 finally:
                     os.close(fd)
                 with contextlib.suppress(OSError):
                     marker.unlink()
-        return live
+        return live, weights
 
     def _claim(self, index: int) -> int | None:
         """Token `index`'s locked descriptor, or None when someone holds it. Never blocks. Callers hold `_scan()`."""
@@ -603,11 +654,13 @@ class Pool:
             idle = row["idle_seconds"]
             row["idle"] = isinstance(idle, float) and idle >= IDLE_REPORT_SECONDS
             held.append(row)
+        runs, weights = self.live_load()
         return {
             "dir": str(self.directory),
             "total": self.size,
             "free": self.size - len(held),
-            "runs": self.live_runs(),
+            "runs": runs,
+            "weights": weights,
             "held": held,
         }
 
@@ -690,9 +743,11 @@ def _bounds(pool: Pool, minimum: int, maximum: int | str, floor: int = 1) -> tup
     return minimum, top
 
 
-def _share_cap(pool: Pool, minimum: int, maximum: int, runs: int) -> int:
-    """`maximum` capped at this run's share of the pool, ceil(total / runs), and never below `minimum` or 1."""
-    return max(minimum, 1, min(maximum, -(-pool.size // max(1, runs))))
+def _share_cap(pool: Pool, minimum: int, maximum: int, run: Run) -> int:
+    """`maximum` capped at `run`'s weighted share of the pool (weighted_share over the live weights), and never below `minimum` or 1."""
+    weight = run.weight
+    weights = pool.live_load()[1]
+    return max(minimum, min(maximum, weighted_share(pool.size, weight, weights)))
 
 
 def _err(message: str) -> None:
@@ -749,7 +804,7 @@ def _cmd_acquire(pool: Pool, ns: argparse.Namespace) -> int:
     marker: Run | None = None
     if ns.share:
         marker = pool.register(ns.label)
-        maximum = _share_cap(pool, minimum, maximum, pool.live_runs())
+        maximum = _share_cap(pool, minimum, maximum, marker)
     tokens = pool.acquire(
         minimum,
         maximum,
@@ -786,7 +841,7 @@ def _cmd_run(pool: Pool, ns: argparse.Namespace) -> int:
     minimum, maximum = _bounds(pool, ns.min, ns.max)
     label = ns.label or " ".join(cmd)
     marker = pool.register(label)
-    maximum = _share_cap(pool, minimum, maximum, pool.live_runs())
+    maximum = _share_cap(pool, minimum, maximum, marker)
     tokens = pool.acquire(
         minimum,
         maximum,
@@ -920,7 +975,7 @@ def _cmd_pytest(ns: argparse.Namespace) -> int:
     marker = pool.register("pytest " + " ".join(args))
     tokens = pool.acquire(
         1,
-        _share_cap(pool, 1, min(want or 1, pool.size), pool.live_runs()),
+        _share_cap(pool, 1, min(want or 1, pool.size), marker),
         wait=True,
         label="pytest " + " ".join(args),
         on_wait=_waiting_notice(pool, 1),
@@ -942,11 +997,14 @@ def _cmd_broker(pool: Pool, ns: argparse.Namespace) -> int:
             return {"error": "a request is a JSON object"}
         op = req.get("op")
         if op == "free":
+            runs, weights = pool.live_load()
             return {
                 "free": pool.free_count(),
                 "total": pool.size,
                 "held": sorted(held),
-                "runs": max(1, pool.live_runs()),
+                "runs": max(1, runs),
+                "weight": marker.weight,
+                "weights": max(marker.weight, weights),
             }
         if op == "acquire":
             minimum, maximum = req.get("min", 1), req.get("max", "all")
@@ -1014,8 +1072,8 @@ def _cmd_status(pool: Pool, ns: argparse.Namespace) -> int:
     if not isinstance(held, list):
         raise TypeError("held is not a list")
     print(
-        "core lease %s: %s of %s token(s) free, %s live run(s)"
-        % (report["dir"], report["free"], report["total"], report["runs"])
+        "core lease %s: %s of %s token(s) free, %s live run(s) of total weight %s"
+        % (report["dir"], report["free"], report["total"], report["runs"], report["weights"])
     )
     for row in held:
         who = "pid %s" % row.get("pid", "?")

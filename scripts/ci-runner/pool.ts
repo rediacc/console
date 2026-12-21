@@ -270,16 +270,27 @@ function withOrder(
   };
 }
 
-/** What the lease reports before a pass. `free`, `share` and `total` are Infinity when nothing is leased, and `runs` is absent. */
+/** What the lease reports before a pass. `free`, `share` and `total` are Infinity when nothing is leased, and `runs`, `weight` and `weights` are absent. */
 export interface LeaseView {
   /** Cores the pool may still start on beyond `inUse`: the broker's free tokens plus the slack of tokens this run already holds. */
   free: number;
-  /** This run's fair share of the machine, ceil(total / live runs), live runs counting this one. */
+  /** This run's weighted share of the machine, ceil(total * weight / weights) (lease-client.ts weightedShare), live runs counting this one; ceil(total / live runs) when every run is weight 1. */
   share: number;
   /** Tokens in the machine-wide pool. */
   total: number;
   /** Live runs on the lease, as the broker counts them; absent when nothing is leased. `share` is a ceil, so it cannot be divided back into this. */
   runs?: number;
+  /** This run's weight in the share (`REDIACC_RUN_WEIGHT` where the broker started, else 1); absent when nothing is leased. */
+  weight?: number;
+  /** The live runs' weight sum, this run's own included, never below `weight`; absent when nothing is leased. */
+  weights?: number;
+}
+
+/** What `reclaimableCores` splits the machine's idle by: weights / weight, this run's weighted part of it, or the live run count when the lease carries no weights. */
+export function idleDivisor(view: LeaseView | undefined): number {
+  if (view?.weight !== undefined && view.weights !== undefined && view.weight >= 1)
+    return Math.max(1, view.weights / view.weight);
+  return view?.runs ?? 1;
 }
 
 /**
@@ -526,7 +537,7 @@ export interface AdmitConfig {
   leaseFree?: number;
   /** Every gate not yet launched, ready or waiting on `needs`: the area term's backlog (their summed cpuMs) and the horizon the critical-path floor sizes against (`horizonMs`). Absent means an empty backlog and no floor. */
   pending?: readonly Candidate[];
-  /** This run's share of the lease, ceil(total / live runs) (LeaseView.share). Caps every elastic grant and the area rule's C; fixed-width gates are not capped, so a run whose neighbour leaves cores idle can still fill them. Absent means unbounded. */
+  /** This run's weighted share of the lease, ceil(total * weight / weights) (LeaseView.share). Caps every elastic grant and the area rule's C; fixed-width gates are not capped, so a run whose neighbour leaves cores idle can still fill them. Absent means unbounded. */
   leaseShare?: number;
   /** The lease's token total, for the settle's ceil(T / 2). */
   leaseTotal?: number;
@@ -767,7 +778,7 @@ function sizedAt(g: Candidate, k: number): Candidate {
  *
  * ELASTIC GATES (a declared `cores: {min, max}`) are sized here, not before the run: `elasticGrant` applies the area rule against what is free at this moment, the granted candidate is what every later check and the running set budget, and `grant` on each launched candidate is the number exported to the gate's process. Under `cores` the lease (`leaseFree`) is a fourth dimension: a gate wider than what the machine-wide lease can still give is held with `lease`, and an elastic gate reserves its start at its `min`. On an empty pool an elastic head takes max(min, what is free).
  *
- * THE SHARE (B11, agent/plans/PLAN-prepush-full-cpu.md part 4). Counting free tokens alone is first-come-takes-all: two runs started a second apart measured 23 cores against one. So an elastic grant is capped at `leaseShare`, ceil(T / live runs), and the area rule splits that share rather than the whole budget; fixed-width gates take what is free, so a neighbour's idle cores still get used. An elastic gate the lease would cut below min(its own grant, ceil(share / 2)) is held with `lease` for at most its fair wall (fairWall) and then runs at max(min, what is free), past the lease if it must. The progress guarantee never bypasses such a hold before its bound, and before `settleUntil` no elastic grant exceeds ceil(T / 2), so two runs started together both register before either takes a wide grant. `wakeAt` tells the pool when the earliest of these holds ends.
+ * THE SHARE (B11, agent/plans/PLAN-prepush-full-cpu.md part 4). Counting free tokens alone is first-come-takes-all: two runs started a second apart measured 23 cores against one. So an elastic grant is capped at `leaseShare`, ceil(T * weight / live weights) (ceil(T / live runs) when every run is weight 1; a run started with `REDIACC_RUN_WEIGHT` gets the larger part, core_lease.py's B11 note), and the area rule splits that share rather than the whole budget; fixed-width gates take what is free, so a neighbour's idle cores still get used. An elastic gate the lease would cut below min(its own grant, ceil(share / 2)) is held with `lease` for at most its fair wall (fairWall) and then runs at max(min, what is free), past the lease if it must. The progress guarantee never bypasses such a hold before its bound, and before `settleUntil` no elastic grant exceeds ceil(T / 2), so two runs started together both register before either takes a wide grant. `wakeAt` tells the pool when the earliest of these holds ends.
  */
 export function admit(
   ready: readonly Candidate[],
@@ -1629,7 +1640,7 @@ export async function runPool(
             borrowable:
               reading === undefined
                 ? undefined
-                : reclaimableCores(now, reading, [...borrows.values()], view?.runs ?? 1),
+                : reclaimableCores(now, reading, [...borrows.values()], idleDivisor(view)),
             leaseFree: finite(view?.free),
             leaseShare: finite(view?.share),
             leaseTotal: finite(view?.total),
