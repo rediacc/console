@@ -1852,7 +1852,7 @@ Scans: every tracked `.json`/`.jsonc` file in the four homes the driver contract
 | `.ci/policy/cf-leftovers-baseline.json` | .ci/policy | code: `.ci/rediacc_ci/housekeeping/cf_leftovers.py` | no -- hardcoded in `.ci/rediacc_ci/housekeeping/cf_leftovers.py` |
 | `.ci/policy/deploy-inventory-baseline.json` | .ci/policy | code: `.ci/rediacc_ci/quality/deploy_inventory.py` | no -- hardcoded in `.ci/rediacc_ci/quality/deploy_inventory.py` |
 | `.ci/policy/deps-major-exceptions.json` | .ci/policy | code: `.ci/rediacc_ci/policy_paths.py` | no -- hardcoded in `.ci/rediacc_ci/policy_paths.py` |
-| `.ci/policy/fixed-widths.json` | .ci/policy | code: `.ci/rediacc_ci/dev/worktree_lease.py` | no -- hardcoded in `.ci/rediacc_ci/dev/worktree_lease.py` |
+| `.ci/policy/fixed-widths.json` | .ci/policy | code: `.ci/rediacc_ci/policy_paths.py` | no -- hardcoded in `.ci/rediacc_ci/policy_paths.py` |
 | `.ci/policy/gate-contract-baseline.json` | .ci/policy | code: `.ci/rediacc_ci/policy_paths.py` | no -- hardcoded in `.ci/rediacc_ci/policy_paths.py` |
 | `.ci/policy/hook-exec-baseline.json` | .ci/policy | code: `.ci/rediacc_ci/quality/hook_exec_baseline.py` | no -- hardcoded in `.ci/rediacc_ci/quality/hook_exec_baseline.py` |
 | `.ci/policy/import-order-exemptions.json` | .ci/policy | code: `.ci/rediacc_ci/policy_paths.py` | no -- hardcoded in `.ci/rediacc_ci/policy_paths.py` |

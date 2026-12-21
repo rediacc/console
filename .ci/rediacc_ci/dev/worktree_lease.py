@@ -3526,7 +3526,7 @@ def cmd_gc(args):
     return code
 
 
-# Sized from the granted cores like every other parallel tool here (core_lease.granted_cores, .ci/policy/fixed-widths.json): each lease row is local git work, not a remote request limit.
+# Sized from the granted cores like every other parallel tool here (core_lease.granted_cores, the fixed-width policy of check:ci-record-paths): each lease row is local git work, not a remote request limit.
 LEASE_ROW_WORKERS = max(2, core_lease.granted_cores())
 
 
