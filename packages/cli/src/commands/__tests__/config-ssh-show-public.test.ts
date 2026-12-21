@@ -25,17 +25,19 @@ vi.mock('../../services/core/output.js', () => ({
   },
 }));
 
+import { generateSSHKeyPair } from '../../utils/ssh-keygen.js';
 import { registerSSHCommands } from '../config-ssh.js';
 
 function genKey(kind: 'ed25519' | 'rsa'): { privateKey: string; blob: Buffer; type: string } {
-  const pair =
+  // The ed25519 key comes from generateSSHKeyPair, which retries ssh2's mis-padded ed25519 output (about 1 in 200 draws, ssh-keygen.ts); a raw ssh2 draw made this test fail at that rate.
+  const privateKey =
     kind === 'ed25519'
-      ? ssh2.utils.generateKeyPairSync('ed25519')
-      : ssh2.utils.generateKeyPairSync('rsa', { bits: 2048 });
-  const parsed = ssh2.utils.parseKey(pair.private);
+      ? generateSSHKeyPair().privateKey
+      : ssh2.utils.generateKeyPairSync('rsa', { bits: 2048 }).private;
+  const parsed = ssh2.utils.parseKey(privateKey);
   const key = Array.isArray(parsed) ? parsed[0] : parsed;
   if (key instanceof Error) throw key;
-  return { privateKey: pair.private, blob: key.getPublicSSH(), type: key.type };
+  return { privateKey, blob: key.getPublicSSH(), type: key.type };
 }
 
 const fp = (blob: Buffer) =>

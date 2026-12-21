@@ -3,6 +3,7 @@ import { createServer as createNetServer } from 'node:net';
 import ssh2 from 'ssh2';
 import { afterEach, describe, expect, it } from 'vitest';
 import { HostKeyScanError, parseKnownHosts, scanHostKeys } from '../host-keys.js';
+import { generateSSHKeyPair } from '../ssh-keygen.js';
 
 /** The public blob of a private host key, base64, as known_hosts records it. */
 function publicBlob(privateKey: string): string {
@@ -12,7 +13,8 @@ function publicBlob(privateKey: string): string {
   return key.getPublicSSH().toString('base64');
 }
 
-const ed25519 = ssh2.utils.generateKeyPairSync('ed25519').private;
+// generateSSHKeyPair retries ssh2's mis-padded ed25519 output (about 1 in 200 draws, ssh-keygen.ts), which a server cannot load as a host key.
+const ed25519 = generateSSHKeyPair().privateKey;
 const rsa = ssh2.utils.generateKeyPairSync('rsa', { bits: 2048 }).private;
 
 const servers: Array<{ close: () => void }> = [];
