@@ -850,6 +850,29 @@ def test_a_box_a_runner_hold_cluster_holds_is_not_named(tmp_path, monkeypatch):
     assert "IDLE CAPACITY: 1 ready" in got, got
 
 
+def test_the_block_advises_the_hold_form_that_holds_and_a_plain_item_holds_nothing(
+    tmp_path, monkeypatch
+):
+    """2026-12-21: the block advised `--add <me> <plan stem> <box id> <sig> <why>`, an open item no reading counts, so ten boxes held that way were named again every stop. The advised `runner-hold:READY-<sig>` form is the one survey_holds reads."""
+    monkeypatch.setenv("TMPDIR", str(tmp_path / "tmp"))
+    root = _root(tmp_path, {"h": HOLD_PLAN}, ["h"])
+    x1 = _sig(HOLD_PLAN.replace("{name}", "h"), "X1")
+    first = _text(root)
+    assert "runner-hold:READY-<sig> until:" in first, first
+    # CONTROL: an open item naming the plan stem, the box id and the sig, as the old advice wrote it, holds nothing.
+    plain = [
+        {
+            "id": "0dd0a1d2",
+            "state": " ",
+            "owner": "d778be9d",
+            "text": "PLAN-h X1 %s held for the drain" % x1,
+        }
+    ]
+    assert "PLAN-h.md#%s" % x1 in _text(root, items=plain)
+    # The advised form holds it.
+    assert "PLAN-h.md#%s" % x1 not in _text(root, items=_hold_item("READY-%s" % x1))
+
+
 def test_a_released_runner_hold_holds_nothing(tmp_path, monkeypatch):
     monkeypatch.setenv("TMPDIR", str(tmp_path / "tmp"))
     root = _root(tmp_path, {"h": HOLD_PLAN}, ["h"])

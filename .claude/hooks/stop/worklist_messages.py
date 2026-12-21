@@ -3696,9 +3696,10 @@ V_IDLE_CAPACITY = (
     "%(boxes)s\n"
     "Start them on writers in leases, grouped by the files they touch:\n"
     "%(spawn)s\n"
-    "The hook never spawns. A box no writer should take now leaves this list once an item tracks "
-    "it: `worklist.py --add %(who)s <plan stem> <box id> <sig> <why>`, deferred with a DEFAULT "
-    "when the operator decides."
+    "The hook never spawns. A box no writer should take now leaves this list through a hold "
+    "whose name carries its sig (wl_boxready.survey_holds; a plain item naming the box holds "
+    "nothing): `worklist.py --add %(who)s 'runner-hold:READY-<sig> until:<clause> -- <why>'`, "
+    "the clause `item:<id>`, `lease:<id>`, `commit:<sha>` or `box:<plan>#<sig8>`."
 )
 IDLE_CAPACITY_BOX = "    %s#%s  %s"
 IDLE_CAPACITY_SPAWN = "    /writers-now %s"
