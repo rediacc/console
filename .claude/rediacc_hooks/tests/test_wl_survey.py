@@ -12,6 +12,7 @@ import importlib
 import json
 import pathlib
 import re
+import subprocess
 
 import pytest
 from rediacc_ci.well_known import ACCOUNT_DEFAULT_ORIGIN
@@ -180,12 +181,10 @@ def test_every_open_box_has_exactly_one_row_and_the_rule_is_in_the_evidence(root
     assert all(r.rule and r.rule in r.evidence for r in model.rows)
 
 
-def test_a_live_tag_with_no_readable_target_is_unsure_with_the_live_candidates(root):
+def test_a_live_tag_with_no_readable_target_and_no_accept_is_a_hand_drill_on_no_target(root):
     row = _row(_compile(root), "L4")
-    assert row.cls == "UNSURE"
-    assert row.rule.startswith("4-")
-    assert set(row.candidates) == {"LIVE-BENCH", "LIVE-VM", "LIVE-HOSTINGER", "LIVE-PROD"}
-    assert row.check
+    assert (row.cls, row.rule, row.drill_on) == ("HAND-DRILL", "4-accept-route", ""), row
+    assert "names no target" in row.evidence
 
 
 def test_a_binding_annotates_a_live_box_and_never_changes_its_group(root):
@@ -272,7 +271,7 @@ def test_a_hand_run_ops_vm_command_is_a_hand_drill_with_no_runner(root):
     assert (row.cls, row.target) == ("HAND-DRILL", ""), row
     text = S.render(model)
     assert WN.survey_rows(text)[sigs["V4"]][0] == "HAND-DRILL"
-    assert "### HAND-DRILL (2 boxes)" in text
+    assert "### HAND-DRILL (3 boxes)" in text
     assert "### VMCHECK-SUITE (2 boxes)" in text
 
 
@@ -375,7 +374,7 @@ def test_a_judged_live_vm_answer_takes_the_accept_route(root):
     """A judge's LIVE-VM answer on a box whose accept is vm:check reads as VMCHECK-SUITE: the route reads the accept, whatever classed the box."""
     boxes = {
         **BOXES,
-        "V6": "- [ ] V6 [live] read the fleet and the bench answers\n"
+        "V6": "- [ ] V6 [lead] read the fleet and the bench answers\n"
         "  - Accept: `npm run vm:check` rc 0\n",
     }
     sigs = _rewrite(root, boxes)
@@ -588,7 +587,7 @@ def test_capacity_reads_the_rendered_survey(root, tmp_path):
 def test_the_unsure_list_carries_block_candidates_and_failing_check(root):
     model = _compile(root)
     unsure = {u.sig: u for u in model.unsure}
-    assert set(unsure) == {SIG[b] for b in ("L4", "W3", "W7", "D2", "U1")}
+    assert set(unsure) == {SIG[b] for b in ("W3", "W7", "D2", "U1")}
     w7 = unsure[SIG["W7"]]
     assert w7.candidates[0] == "PRESENT"
     assert "docs/fx/exists.py" in w7.check
@@ -1529,3 +1528,154 @@ def test_the_facts_sidecar_carries_the_survey_facts_and_the_dry_run_flag(root, t
     assert sum(doc["totals"].values()) == len(model.rows)
     assert S.write_facts(model, survey, False, NOW) == path
     assert json.loads(path.read_text())["dry_run"] is False
+
+
+# ---- rule order: the accept route, landed trailers, stale lease copies, bare names, [docs] (judge of 2026-12-21) ----
+
+ROUTE_BOXES = {
+    "M1": "- [ ] M1 [live] read the bench and the hostinger answers\n"
+    "  - Accept: `live-proof hostinger timer-once`\n",
+    "M2": "- [ ] M2 [live] read the bench and the hostinger answers\n"
+    "  - Accept: `./rdc.sh machine info` rc 0\n",
+    "M3": "- [ ] M3 [live] the fake companies answer\n"
+    "  - Accept: `./run.sh enterprise proof release --bench` rc 0\n",
+    "M4": "- [ ] M4 [live] the suites pass on the bench and the hostinger trees\n"
+    "  - Accept: `npm run vm:check -- --changed` rc 0\n",
+}
+
+
+def test_a_live_box_with_no_readable_target_takes_the_accept_route_before_any_guess(root):
+    """Rule 4 guessed a target from the text and called the box UNSURE when the text named none or several; the Accept line already decides it (judge of 2026-12-21, PLAN-product-domain-rename.md L11, PLAN-landing-page-video-start.md VS5): a live-proof accept is that target's LIVE class, a vm:check accept VMCHECK-SUITE, an enterprise bench proof a hand drill on bench, and any other accept a hand drill."""
+    sigs = _rewrite(root, {**BOXES, **ROUTE_BOXES})
+    model = _compile(root)
+    got = {b: _row(model, b, sigs) for b in ("L4", "M1", "M2", "M3", "M4")}
+    assert (got["M1"].cls, got["M1"].target) == ("LIVE-HOSTINGER", "hostinger"), got["M1"]
+    assert (got["M2"].cls, got["M2"].drill_on) == ("HAND-DRILL", ""), got["M2"]
+    assert (got["M3"].cls, got["M3"].drill_on) == ("HAND-DRILL", "bench"), got["M3"]
+    assert got["M4"].cls == "VMCHECK-SUITE", got["M4"]
+    assert got["L4"].cls == "HAND-DRILL", got["L4"]
+    assert all(r.rule == "4-accept-route" for r in got.values()), got
+
+
+def test_control_a_live_box_naming_one_target_keeps_its_keyword_rule(root):
+    boxes = {**BOXES, "M5": "- [ ] M5 [live] read the hostinger answer\n"}
+    sigs = _rewrite(root, boxes)
+    row = _row(_compile(root), "M5", sigs)
+    assert (row.cls, row.rule, row.drill_on) == ("HAND-DRILL", "4-live-keyword", "hostinger"), row
+
+
+def _git(cwd, *args):
+    subprocess.run(
+        [
+            "git",
+            "-c",
+            "user.name=fx",
+            "-c",
+            "user.email=fx@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "-c",
+            "core.hooksPath=/dev/null",
+            "-C",
+            str(cwd),
+            *args,
+        ],
+        check=True,
+        capture_output=True,
+    )
+
+
+def _git_root(root):
+    """`root` as a repository on a branch `fx`, with `main` at its first commit, so the merge base is that commit."""
+    _git(root, "init", "-q", "-b", "fx")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "base")
+    _git(root, "branch", "main")
+
+
+def test_a_landed_trailer_classes_any_box_landed_unticked(root):
+    """B6 of PLAN-cf-token-hardening.md carries no tag, and three commits of the branch carry its `Plan-Box:` trailer; the binding reader had no row for it, and rule 10 called it UNSURE (judge of 2026-12-21). Check 2 reads the branch's trailers, whatever the tag."""
+    boxes = {
+        **BOXES,
+        "U2": "- [ ] U2 move the store to the scoped token in `docs/fx/u2.py`\n",
+        "D3": "- [ ] D3 [lead] close the plan record of the store\n",
+        "K2": "- [ ] K2 [docs] the store page in `docs/fx/k2.md`\n",
+    }
+    sigs = _rewrite(root, boxes)
+    _git_root(root)
+    trailers = "".join(
+        "Plan-Box: PLAN-fx.md#%s clauses=all\n" % sigs[b] for b in ("U2", "D3", "K2")
+    )
+    _git(root, "commit", "-q", "--allow-empty", "-m", "feat: the store\n\n" + trailers)
+    model = _compile(root)
+    for box_id in ("U2", "D3", "K2"):
+        row = _row(model, box_id, sigs)
+        assert (row.cls, row.rule) == ("LANDED-UNTICKED", "5-landed-trailer"), row
+        assert row.landed
+        assert row.accept == "local"
+    # The control: the untagged box with no trailer stays UNSURE.
+    assert _row(model, "U1", sigs).cls == "UNSURE"
+
+
+def test_a_path_only_a_stale_lease_copy_holds_is_absent(root, tmp_path):
+    """MA16 of PLAN-machine-access-approvals.md: the file it named exists in three leases cut before a commit moved it, and in no lease commit and no dirty path, yet rule 8 called it IN-LEASE work (judge of 2026-12-21). A lease holds work on a path only through an unlanded commit or a dirty path."""
+    gate = pathlib.Path(root) / "docs" / "fx" / "new_gate.py"
+    gate.write_text("x = 1\n", encoding="utf-8")
+    _git_root(root)
+    lease = tmp_path / "lease-b"
+    _git(tmp_path, "clone", "-q", root, str(lease))
+    _git(root, "rm", "-q", "docs/fx/new_gate.py")
+    _git(root, "commit", "-q", "-m", "move the gate")
+    _git(lease, "fetch", "-q", "origin")
+    row = _row(_compile(root, trees=[str(lease)]), "W6")
+    assert (row.cls, row.rule) == ("CODE-START", "8-absent"), row
+    # A dirty path in the lease is work on it.
+    (lease / "docs" / "fx" / "new_gate.py").write_text("x = 2\n", encoding="utf-8")
+    row = _row(_compile(root, trees=[str(lease)]), "W6")
+    assert (row.cls, row.rule) == ("UNSURE", "8-in-lease"), row
+    # So is an unlanded lease commit touching it.
+    _git(lease, "commit", "-q", "-am", "the gate")
+    row = _row(_compile(root, trees=[str(lease)]), "W6")
+    assert (row.cls, row.rule) == ("UNSURE", "8-in-lease"), row
+    assert "IN-LEASE" in row.candidates
+
+
+def test_a_bare_file_name_resolves_through_the_tracked_files(root):
+    """O10 and GR9 named `single-sign-on.md` and `guards/class-hold.ts`, no root-anchored path, so rule 8 looked for nothing (judge of 2026-12-21). A bare name or a relative path that exactly one tracked path ends with is that path."""
+    deep = pathlib.Path(root) / "docs" / "fx" / "deep"
+    deep.mkdir(parents=True)
+    (deep / "uniq_reader.py").write_text("x = 1\n", encoding="utf-8")
+    (deep / "exists.py").write_text("x = 1\n", encoding="utf-8")
+    boxes = {
+        **BOXES,
+        "N1": "- [ ] N1 [writer] one more case in uniq_reader.py.\n",
+        "N2": "- [ ] N2 [writer] one more case in `deep/uniq_reader.py`\n",
+        "N3": "- [ ] N3 [writer] one more case in exists.py\n",
+    }
+    sigs = _rewrite(root, boxes)
+    _git_root(root)
+    model = _compile(root)
+    for box_id in ("N1", "N2"):
+        row = _row(model, box_id, sigs)
+        assert (row.cls, row.rule) == ("UNSURE", "8-present"), row
+        assert "docs/fx/deep/uniq_reader.py" in row.check
+    # The control: a name two tracked paths end with resolves to neither.
+    assert _row(model, "N3", sigs).rule == "8-no-file"
+
+
+def test_a_docs_box_is_writer_work(root):
+    """D1 of PLAN-d1-eu-jurisdiction.md is tagged `[docs]`, which no rule read, so it was UNSURE under `10-no-rule` (judge of 2026-12-21); docs are written by a writer, so the box takes the writer rules."""
+    boxes = {
+        **BOXES,
+        "K1": "- [ ] K1 [docs] the page in `docs/fx/k1.md`\n",
+        "K3": "- [ ] K3 [docs] the second page in `docs/fx/k3.md`. Depends on: L2\n",
+        "K4": "- [ ] K4 [docs] the third page in `docs/fx/k4.md`. Depends on: W2\n",
+    }
+    sigs = _rewrite(root, boxes)
+    model = _compile(root)
+    k1, k3, k4 = (_row(model, b, sigs) for b in ("K1", "K3", "K4"))
+    assert (k1.cls, k1.rule) == ("CODE-START", "8-absent"), k1
+    assert (k3.cls, k3.rule) == ("HELD", "7-held-blocker"), k3
+    assert [(b.sig, b.cls) for b in k3.blockers] == [(sigs["L2"], "LIVE-HOSTINGER")]
+    assert k4.cls == "CODE-START", k4
+    assert "the lead ticks W2" in k4.unlock, k4

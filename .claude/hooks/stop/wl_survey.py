@@ -9,11 +9,11 @@ THE RULE ORDER, first match wins, and the rule's name is in each row's evidence:
 1. `1-correction-retires`: a `(corrected ...)` line under the box opens with Superseded, Retired, Withdrawn or Closed by (or says so of the box's own id) -> CLOSED-BY-RULING.
 2. `2-github-only`: a valid `GitHub-only:` tag (`wl_plandeps.box_github_wait`) -> GITHUB, or TIME for `soak`.
 3. `3-operator`: an `[operator]` tag word -> OPERATOR.
-4. `4-lp-box`, `4-local-route`, `4-target-tag`, `4-live-keyword`: an `LP-<target>` box, a valid `Local-route:` correction, a target tag word, or a `[live]` box whose text names exactly one target -> LIVE-<target>. A `[live]` box naming none or several is UNSURE (`4-live-target`). A binding only annotates "code landed" or "code in lease"; it never changes the group. THE ACCEPT ROUTE below then reads the box's Accept lines.
-5. `5-binding`: a `[writer]` box with an IN-FLIGHT binding -> IN-LEASE; LANDED-AWAITING-TICK -> LANDED-UNTICKED, `local` or `live` read from its accept (`wl_boxaudit.bindings`), so LANDED-UNTICKED is exactly the set `worklist.py --box-judge <me> --landed` judges. A JUDGED-PARTIAL box is never LANDED-UNTICKED (a judge already found clauses unmet; worklist #377d3dc9): a code remainder goes on to rules 6-8, where rule 8 makes a READY one CODE-START (`8-partial`) whatever files exist; an operator remainder -> OPERATOR, ci or post-push -> GITHUB, live -> UNSURE with the live candidates (`5-partial-*`).
+4. `4-lp-box`, `4-local-route`, `4-target-tag`, `4-live-keyword`: an `LP-<target>` box, a valid `Local-route:` correction, a target tag word, or a `[live]` box whose text names exactly one target -> LIVE-<target>. A live box naming none or several, an `LP-<name>` naming no target and a `Local-route:` naming several runner targets take THE ACCEPT ROUTE before any guess (`4-accept-route`): a live-proof accept -> that target, an enterprise bench proof -> bench, a vm:check accept -> VMCHECK-SUITE, anything else -> HAND-DRILL on the one target the text names or on none (judge of 2026-12-21). A binding only annotates "code landed" or "code in lease"; it never changes the group. THE ACCEPT ROUTE below then reads the box's Accept lines.
+5. `5-binding`, `5-landed-trailer`: a writer box (`[writer]` or `[docs]`, WRITER_TAGS) with an IN-FLIGHT binding -> IN-LEASE; a box of any tag with a LANDED-AWAITING-TICK binding, or with no binding and a `Plan-Box:` trailer on a commit of the branch (check 2, `landed_trailers`) -> LANDED-UNTICKED, `local` or `live` read from its accept (`wl_boxaudit.bindings`), so LANDED-UNTICKED is exactly the set `worklist.py --box-judge <me> --landed` judges. A JUDGED-PARTIAL box is never LANDED-UNTICKED (a judge already found clauses unmet; worklist #377d3dc9): a code remainder goes on to rules 6-8, where rule 8 makes a READY one CODE-START (`8-partial`) whatever files exist; an operator remainder -> OPERATOR, ci or post-push -> GITHUB, live -> UNSURE with the live candidates (`5-partial-*`).
 6. `6-conditional`: the block says CONTINGENCY, Conditional, Only if, optional, or "After <an open live box>" -> UNSURE, candidate HELD.
 7. `7-held-*`: the ready file holds the box (`wl_boxready.ready_boxes`) -> HELD, each blocker re-resolved against the class map: every blocker LANDED-UNTICKED, PRESENT or CLOSED-BY-RULING releases the box to rule 8 with "the lead ticks or closes X" as its unlock (closes for a blocker CLOSED-BY-RULING); a blocker IN-LEASE arms it behind that landing; a ref that names no box is UNSURE (the parser hold of check 4).
-8. `8-absent`: a READY (or released) box is CODE-START only when a file it names is absent in the main checkout and in every lease tree; with every named file present, a file found only in a lease, or no root-anchored file named, it is UNSURE, candidate PRESENT (`8-present`, `8-in-lease`, `8-no-file`).
+8. `8-absent`: a READY (or released) box is CODE-START only when a file it names is absent in the main checkout and in every lease tree; with every named file present, a file a lease holds work on (an unlanded commit or a dirty path there; a stale copy in a lease cut before the main checkout moved it is absence), or no file named, it is UNSURE, candidate PRESENT (`8-present`, `8-in-lease`, `8-no-file`). A block with no root-anchored path has its bare names and package-relative paths resolved through `git ls-files` first, each only when exactly one tracked path ends with it (`resolved_names`). A `[docs]` box the ready file does not list has its post-merge, `Needs:` and blocker holds read by `docs_hold`.
 9. `9-lead`: a `[lead]` box -> CODE-LEAD, unless its text names a live target, then UNSURE (`9-lead-target`).
 10. `10-untagged`, `10-no-rule`: everything else -> UNSURE.
 11. `11-note-hold` (after the rules, `apply_notes`): the box's newest `note` row of `agent/ledgers/plan-box-progress.jsonl` is shown in its evidence, and a note whose `lease:`, `item:` or `box:` unblocker has not moved since the note (or whose `time:`/`retry_after` lies ahead) turns a CODE-START box into HELD and makes a live box not startable (its needs cell reads `note-hold (<needs>)`). A moved unblocker or a past time releases it.
@@ -209,6 +209,19 @@ BOX_TEXT_MAX = 60
 EVIDENCE_MAX = 240
 SEED_CLASSES = {"armed": "ARMED", "unblocked": "UNBLOCKED", "review": "REVIEW", "more": "MORE"}
 SEED_PLAN = "seed"
+# The tag words a writer agent's work carries: `[docs]` pages are written by a writer like `[writer]` code (judge of 2026-12-21, PLAN-d1-eu-jurisdiction.md D1).
+WRITER_TAGS = ("writer", "docs")
+# A file name with no directory, or a path relative to a package, that rule 8 resolves through the tracked files when no root-anchored path is named.
+BARE_RE = re.compile(
+    r"(?<![\w./<>*{}@:-])((?:[\w.@-]+/)*[\w@-][\w.@-]*\.[A-Za-z][A-Za-z0-9]{0,7})(?![\w/*<>{}-])"
+)
+# The binding states that are not a landed, unticked box: a lease holds the work, or a judge found the landed work partial.
+_LANDED_STATES_SKIP = ("IN-FLIGHT", "JUDGED-PARTIAL")
+
+
+def writer_box(tags) -> bool:
+    """True when the box's tag words name a writer's work (WRITER_TAGS)."""
+    return any(t in tags for t in WRITER_TAGS)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -614,6 +627,9 @@ class _Compiler:
         self.pending: dict[tuple[str, str], _Box] = {}
         self.busy: set[tuple[str, str]] = set()
         self._vm: list[bool] = []
+        self._trailers: dict | None = None
+        self._tracked: dict[str, list[str]] | None = None
+        self._heads: dict[str, str] = {}
 
     # -- facts
 
@@ -637,6 +653,63 @@ class _Compiler:
     def anchored(self, path: str) -> bool:
         """A path whose first directory exists at the root: its absence is a fact. A path relative to a package (`tests/unit/x.test.ts` after a `cd`) is not judged."""
         return os.path.isdir(os.path.join(self.root, path.split("/", 1)[0]))
+
+    def _git(self, repo, *args) -> tuple[int, str]:
+        import wl_core as C
+
+        got = C.git_run(repo, list(args), timeout=60, opts=("--no-optional-locks",))
+        if got is None:
+            return 1, ""
+        return got[0], got[1].decode("utf-8", "replace")
+
+    def resolved_names(self, block: str) -> list[str]:
+        """The tracked paths of the main checkout that the block's bare file names and package-relative paths name, each only when exactly one tracked path (`git ls-files --recurse-submodules`) is it or ends with `/<name>` (judge of 2026-12-21: `single-sign-on.md`, `guards/class-hold.ts`). A name no tracked path or several end with resolves to nothing, so a word like `e.g` never claims absence."""
+        if self._tracked is None:
+            self._tracked = {}
+            rc, out = self._git(self.root, "ls-files", "--recurse-submodules")
+            for path in out.splitlines() if rc == 0 else ():
+                self._tracked.setdefault(path.rsplit("/", 1)[-1], []).append(path)
+        out: dict[str, None] = {}
+        for m in BARE_RE.finditer(_plain(block)):
+            name = m.group(1).rstrip(".")
+            if "." not in name or name.startswith(("http", "www.")):
+                continue
+            hits = [
+                p
+                for p in self._tracked.get(name.rsplit("/", 1)[-1], ())
+                if p == name or p.endswith("/" + name)
+            ]
+            if len(hits) == 1:
+                out.setdefault(hits[0])
+        return list(out)
+
+    def _repo_of(self, top: str, path: str) -> tuple[str, str]:
+        """(the repository under `top` that holds `path`, the path inside it): the deepest directory on the way with its own `.git`, a submodule, else `top`."""
+        parts = path.split("/")
+        for i in range(len(parts) - 1, 0, -1):
+            sub = os.path.join(top, *parts[:i])
+            if os.path.exists(os.path.join(sub, ".git")):
+                return sub, "/".join(parts[i:])
+        return top, path
+
+    def lease_touches(self, lease: str, path: str) -> bool:
+        """True when the lease named `lease` (a tree basename) holds work on `path`: a commit of the lease's HEAD the main checkout's HEAD lacks touches it, or the path is dirty or untracked there. A lease git cannot read counts as holding it, so the box stays a question rather than CODE-START."""
+        tree = next((t for t in self.trees if os.path.basename(t) == lease), "")
+        if not tree:
+            return True
+        repo, rel = self._repo_of(tree, path)
+        main_repo, _ = self._repo_of(self.root, path)
+        if main_repo not in self._heads:
+            rc, out = self._git(main_repo, "rev-parse", "HEAD")
+            self._heads[main_repo] = out.strip() if rc == 0 else ""
+        head = self._heads[main_repo]
+        if not head:
+            return True
+        rc, out = self._git(repo, "status", "--porcelain", "--untracked-files=all", "--", rel)
+        if rc != 0 or out.strip():
+            return True
+        rc, out = self._git(repo, "log", "--format=%H", "%s..HEAD" % head, "--", rel)
+        return rc != 0 or bool(out.strip())
 
     # -- building a row
 
@@ -751,7 +824,7 @@ class _Compiler:
     # -- pass 1: the rules that read one box
 
     def first_pass(self, box) -> Row | None:
-        ready, deps = self.B, self.D
+        deps = self.D
         tags = box.tags
         retired = retiring_line(box.block, box.id)
         if retired:
@@ -765,9 +838,9 @@ class _Compiler:
         live = self.live_rule(box, wait)
         if live is not None:
             return live
-        if ready.WRITER in tags:
-            bind = self.bind(box)
-            state = str(bind.get("state") or "")
+        bind = self.bind(box)
+        state = str(bind.get("state") or "")
+        if writer_box(tags):
             if state == "IN-FLIGHT":
                 return self.make(
                     box,
@@ -778,17 +851,47 @@ class _Compiler:
                 )
             if state == "JUDGED-PARTIAL":
                 return self.partial_rule(box, bind)
-            if state:
-                kind = accept_kind(box.block)
-                return self.make(
-                    box,
-                    LANDED_UNTICKED,
-                    "5-binding",
-                    "%s, accept %s, landed %s"
-                    % (state, kind, " ".join(str(s)[:10] for s in bind.get("landed") or ())),
-                    accept=kind,
-                )
+        if state and state not in _LANDED_STATES_SKIP:
+            kind = accept_kind(box.block)
+            return self.make(
+                box,
+                LANDED_UNTICKED,
+                "5-binding",
+                "%s, accept %s, landed %s"
+                % (state, kind, " ".join(str(s)[:10] for s in bind.get("landed") or ())),
+                accept=kind,
+            )
+        landed = () if state else self.landed_trailers(box)
+        if landed:
+            kind = accept_kind(box.block)
+            return self.make(
+                box,
+                LANDED_UNTICKED,
+                "5-landed-trailer",
+                "a Plan-Box trailer on the branch names the box, accept %s, landed %s"
+                % (kind, " ".join(s[:10] for s in landed)),
+                accept=kind,
+                landed=landed,
+            )
         return None
+
+    def landed_trailers(self, box) -> tuple[str, ...]:
+        """The shas of the branch's commits (merge base..HEAD, submodules included, `wl_boxaudit.trailer_links`) whose `Plan-Box:` trailer names the box: check 2 of the survey, read for every box whatever its tag, since the binding reader drops a box once an investigation row follows its landing. Compiled `static`, no git runs and the answer is ()."""
+        if self.static:
+            return ()
+        if self._trailers is None:
+            import wl_boxaudit as BA
+
+            try:
+                self._trailers = BA.trailer_links(self.root, BA.merge_base(self.root))
+            except Exception as exc:
+                print(
+                    "wl_survey: the branch's Plan-Box trailers could not be read (%r)" % exc,
+                    file=sys.stderr,
+                )
+                self._trailers = {}
+        got = self._trailers.get((os.path.basename(box.rel), box.sig)) or ()
+        return tuple(dict.fromkeys(str(sha) for sha, _clauses in got))
 
     def partial_rule(self, box, bind) -> Row | None:
         """Rule 5 for a JUDGED-PARTIAL writer box: a box-judge row read every landed commit and named clauses unmet, so nothing is left for the lead to tick (`--box-judge --landed` skips it too). A code remainder returns None, so the ready file (which lists it READY with the remainder, D3) and rules 6-8 class it; `absence` makes it CODE-START. Any other owed kind is held where it points: operator -> OPERATOR, ci or post-push -> GITHUB, live -> UNSURE with the live candidates."""
@@ -830,11 +933,8 @@ class _Compiler:
             target = ALIAS_TARGET.get(lp.group(1).lower())
             if target:
                 return self.live(box, target, "4-lp-box", "an LP-%s receipt box" % lp.group(1), 4)
-            return self.unsure(
-                box,
-                "4-live-target",
-                "LP-%s names no live target (%s)" % (lp.group(1), ", ".join(TARGETS)),
-                LIVE_CLASSES,
+            return self.accept_rule(
+                box, wait, "LP-%s names no live target (%s)" % (lp.group(1), ", ".join(TARGETS)), ()
             )
         if wait.route:
             routed = tuple(dict.fromkeys(RUNNER_TARGET.get(r, "") for r in wait.route))
@@ -844,13 +944,13 @@ class _Compiler:
                     box, named[0], "4-local-route", "Local-route: %s" % ", ".join(wait.route)
                 )
             if len(named) > 1:
-                return self.unsure(
+                return self.accept_rule(
                     box,
-                    "4-live-target",
+                    wait,
                     "Local-route: %s runs on %s" % (", ".join(wait.route), " and ".join(named)),
-                    tuple(live_class(t) for t in named),
+                    named,
                 )
-        if self.B.WRITER in tags:
+        if writer_box(tags):
             return None
         tagged = tuple(dict.fromkeys(TAG_TARGET[w] for w in tags if w in TAG_TARGET))
         if len(tagged) == 1:
@@ -869,11 +969,33 @@ class _Compiler:
             if not named
             else "a [live] box whose text names %s" % " and ".join(named)
         )
-        return self.unsure(
-            box, "4-live-target", check, tuple(live_class(t) for t in named) or LIVE_CLASSES
+        return self.accept_rule(box, wait, check, named)
+
+    def accept_rule(self, box, wait, check, named) -> Row:
+        """Rule 4 for a live box whose text gives no single target (`check` says why; `named` are the targets it names): THE ACCEPT ROUTE decides before any guess (`4-accept-route`, judge of 2026-12-21). A `live-proof <target> <check>` accept -> that target's LIVE class (which `make` still routes through the proof cycle's rule), an `enterprise proof ... --bench` accept -> bench, which `make` routes to a hand drill on bench, a vm:check accept or `Local-route: vm-check` -> VMCHECK-SUITE, and anything else -> HAND-DRILL, on the one target the text names or on none."""
+        routed, why = accept_route(box.block, wait.route)
+        rule = "4-accept-route"
+        if routed in LIVE_CLASSES:
+            return self.live(box, routed[len(LIVE_PREFIX) :].lower(), rule, "%s; %s" % (check, why))
+        if any(ENTERPRISE_BENCH_RE.search(a) for a in ACCEPT_RE.findall(_plain(box.block))):
+            return self.live(
+                box, "bench", rule, "%s; the accept is enterprise proof --bench" % check
+            )
+        if routed == VMCHECK_SUITE:
+            return self.live(box, "", rule, "%s; %s" % (check, why), cls=VMCHECK_SUITE)
+        on = named[0] if len(named) == 1 else ""
+        return self.live(
+            box,
+            "",
+            rule,
+            "%s; no live-proof accept, so the proof cycle collects nothing; run by hand%s"
+            % (check, " on %s" % on if on else ""),
+            cls=HAND_DRILL,
+            drill_on=on,
         )
 
-    def live(self, box, target, rule, evidence, order=None) -> Row:
+    def live(self, box, target, rule, evidence, order=None, cls="", drill_on="") -> Row:
+        """The row of a box a rule places on a live run: `target`'s LIVE class, or `cls` (VMCHECK-SUITE, HAND-DRILL on `drill_on`) when the accept route already decided it, with its run order and the blockers of its own `Depends on:` line."""
         if order is None:
             plain = _plain(box.block)
             order = (
@@ -895,6 +1017,10 @@ class _Compiler:
             evidence += "; waits on %s" % ", ".join(b.ref for b in blockers)
         if self.B.post_merge(box.block):
             evidence += "; post-merge"
+        if cls:
+            return self.make(
+                box, cls, rule, evidence, order=order, blockers=blockers, drill_on=drill_on
+            )
         return self.make(
             box, live_class(target), rule, evidence, target=target, order=order, blockers=blockers
         )
@@ -914,7 +1040,6 @@ class _Compiler:
         return row
 
     def second_pass(self, box) -> Row:
-        ready = self.B
         key = (box.rel, box.sig)
         plain = _plain(box.block)
         cond = CONDITIONAL_RE.search(plain)
@@ -923,7 +1048,7 @@ class _Compiler:
                 box,
                 "6-conditional",
                 "the box says %r: whether its trigger fired is not readable" % cond.group(0),
-                (HELD, CODE_START if ready.WRITER in box.tags else CODE_LEAD),
+                (HELD, CODE_START if writer_box(box.tags) else CODE_LEAD),
             )
         for ref in AFTER_RE.findall(plain):
             other = next((b for b in self.boxes if b.rel == box.rel and b.id == ref), None)
@@ -934,9 +1059,9 @@ class _Compiler:
                         box,
                         "6-conditional",
                         "the box comes after %s, an open %s box" % (ref, got.cls),
-                        (HELD, CODE_START if ready.WRITER in box.tags else CODE_LEAD),
+                        (HELD, CODE_START if writer_box(box.tags) else CODE_LEAD),
                     )
-        if ready.WRITER in box.tags:
+        if writer_box(box.tags):
             return self.writer_rule(box, key)
         named = targets_named(box.block)
         if "lead" in box.tags:
@@ -959,6 +1084,11 @@ class _Compiler:
         if key in self.ready:
             return self.absence(box, "")
         why = self.skipped.get(key)
+        if why is None and not self.B.writer_tagged(box.body):
+            # The ready file reads `[writer]` boxes only; a `[docs]` box gets its holds read here, in the ready file's order (post-merge, `Needs:`, blockers).
+            why = self.docs_hold(box)
+            if not why:
+                return self.absence(box, "")
         if why is None:
             reason = (
                 "its plan is held or says Writers: none"
@@ -1006,6 +1136,20 @@ class _Compiler:
             blockers=tuple(open_),
             armed=armed,
         )
+
+    def docs_hold(self, box) -> str:
+        """The hold `wl_boxready.ready_boxes` would give a writer box, read for a `[docs]` box it does not list: "post-merge", the `Needs:` hold, or "waits on ..." for its open blockers; "" when nothing holds it."""
+        if self.B.post_merge(box.block):
+            return "post-merge"
+        held = self.B.needs_hold(box.block, self.probe, box.owns or box.plan_owns)
+        if held:
+            return held
+        if box.rel not in self.graph.plans:
+            return ""
+        refs = self.graph.box_blockers(box.rel, box.block, clear=self.B.writer_clear(self.root))
+        if refs:
+            return "waits on %s" % ", ".join("%s (%s)" % (t, why) for t, why in refs[:3])
+        return ""
 
     def blockers(self, box) -> list[Blocker]:
         if box.rel not in self.graph.plans:
@@ -1062,6 +1206,8 @@ class _Compiler:
             )
         cands = (PRESENT, CODE_START)
         if not files:
+            files = self.resolved_names(box.block)
+        if not files:
             return self.unsure(
                 box,
                 "8-no-file",
@@ -1072,6 +1218,9 @@ class _Compiler:
         absent, in_lease = [], []
         for path in files:
             main, leases = self.exists_in(path)
+            if not main:
+                # A lease cut before the main checkout moved or deleted the path still holds a stale copy: only an unlanded commit or a dirty path there is work on it.
+                leases = [t for t in leases if self.lease_touches(t, path)]
             if not main and not leases:
                 absent.append(path)
             elif not main:
