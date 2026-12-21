@@ -1180,9 +1180,14 @@ def _earlier_rewrite(run_, targets, cmd, cwd, depth=0):
         ):
             continue
         # RUNNING A SCRIPT IS NOT WRITING IT (2026-12-17). The earlier run's own script operand is the program it runs, not a path it is handed, so it leaves `words`, once from the typed argv and once from the expanded one (`xargv` repeats it): `python3 .claude/hooks/stop/wl_wake.py X & python3 "$R"/.claude/hooks/stop/wl_wake.py Y` read the first run's operand as a path passed to a writer, since a spelling the hook cannot expand resolves apart from the literal one (`own` is the literal path, `targets` the unexpanded one; `$CLAUDE_PROJECT_DIR` does the same where the hook's environment lacks it). A second copy of the path among its arguments still counts, and the real writes (a redirect, `tee`, a copy, an in-place edit, an inline or stdin program naming the file) are refused above.
+        # A WRAPPER BY A PATH THE HOOK CANNOT EXPAND STILL LAUNCHES (#a43284ad, 2026-12-21). With its root in a variable the command fills at run time (`L=$PWD; python3 $L/.ci/rediacc_ci/dev/lease_weight.py --heavy $L npx tsx t.test.ts > o.txt; grep x o.txt`), `_repo_lease_weight` cannot find the wrapper on disk, so the command it starts, `t.test.ts` included, read as paths handed to a writer and the run of that test as a rewrite of it. The walk already opens that launch by the wrapper's path suffix and judges the launched run on its own, so the launched words leave `words`; the wrapper's own options and root stay. A wrapper whose path the hook can resolve is judged as before: the repository's own is skipped above, and an untracked or edited file of that name keeps its whole argv.
+        unknown_wrapper = "$" in known or shellscan._UNRESOLVED in known
         words = []
         for typed in (prior.argv, prior.xargv or ()):
             argv = list(typed)
+            start = shellscan._lease_weight_start(prior.name, argv) if unknown_wrapper else None
+            if start is not None:
+                argv = argv[: start[0]]
             if operand in argv:
                 argv.remove(operand)
             words += argv
