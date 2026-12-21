@@ -226,6 +226,8 @@ def note_run(note, root, items, monkeypatch):
     monkeypatch.setattr(note, "_live_rows", lambda _doc, _s: [{"id": LIVE, "writer": True}])
     monkeypatch.setattr(WN, "live_agent_ids", lambda _r, _s, ids: set(ids))
     monkeypatch.setattr(B, "live_agent_ids", lambda _r, _s, ids: set(ids))
+    # The note's own capacity read would run the real pipeline verdict (host disk and load); pinned like `verdict()` above.
+    monkeypatch.setattr(WN, "pipeline_verdict", lambda _root: {"verdict": "build"})
     return note.note_for({"session_id": SESSION, "cwd": str(root)})
 
 
@@ -248,6 +250,7 @@ def verdict(root, items):
         mem_gb=lambda: 64.0,
         # Pinned like the memory: the live load average differs between two reads.
         load=lambda: {"load1": 1.0, "cpus": 8, "mem_free": 0.5},
+        verdict=lambda: {"verdict": "build"},
     )
     cap.pop("age", None)
     return json.loads(
@@ -347,6 +350,7 @@ def test_capacity_reads_the_runner_items_once(tmp_path, monkeypatch):
         live_ids=(LIVE,),
         agents=lambda: {LIVE},
         mem_gb=lambda: 64.0,
+        verdict=lambda: {"verdict": "build"},
     )
     assert facts["read"] is True
     assert facts["targets"]

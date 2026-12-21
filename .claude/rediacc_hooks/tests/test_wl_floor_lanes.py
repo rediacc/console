@@ -297,6 +297,7 @@ def capacity(tmp_path, load):
         sets_now=dict,
         plans_live=dict,
         load=load,
+        verdict=lambda: {"verdict": "build"},
     )
 
 

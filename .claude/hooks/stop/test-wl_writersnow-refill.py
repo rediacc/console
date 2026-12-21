@@ -133,6 +133,7 @@ def cap(
         mem_gb=lambda: None,
         agents=agents,
         bound=bound,
+        verdict=lambda: {"verdict": "build"},
     )
 
 
@@ -732,6 +733,7 @@ def live_cap(tmp, items=(), done=(), opened=(), vm_ok=False, live_ids=(), text=L
         vm_verified=lambda: vm_ok,
         agents=lambda: {LIVE},
         bound=set,
+        verdict=lambda: {"verdict": "build"},
     )
 
 
@@ -1221,6 +1223,7 @@ def staffing_source_cases(tmp):
             mem_gb=lambda: None,
             live_ids={LIVE, SHELL},
             ready=list,
+            verdict=lambda: {"verdict": "build"},
         )
     check("the default readers are asked with live_ids and the items", asked, [{LIVE, SHELL}, 1])
     check("and the live agent's item staffs", free_ids(got), ["CL-A"])
@@ -1334,6 +1337,7 @@ def settled_ready_cases(tmp):
         agents=set,
         bound=set,
         ready=lambda: ready,
+        verdict=lambda: {"verdict": "build"},
     )
     missed = [c for c in facts["free"] if c.get("ready")]
     sigs = sorted(s for c in missed for s in c["sigs"])

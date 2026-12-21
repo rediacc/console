@@ -573,6 +573,7 @@ def test_capacity_reads_the_rendered_survey(root, tmp_path):
         sig_now=lambda: None,
         ready=lambda: B.ready_boxes(root, probe=PROBE)[0],
         mem_gb=lambda: None,
+        verdict=lambda: {"verdict": "build"},
     )
     assert facts["read"]
     free = {s for c in facts["free"] for s in c["sigs"]}
@@ -783,6 +784,7 @@ def test_the_surveys_staffing_order_is_byte_identical_to_the_hooks(root, tmp_pat
         mem_gb=lambda: None,
         ready=list,
         resolve=resolve,
+        verdict=lambda: {"verdict": "build"},
     )
     hook = WN.staffing_order(cap)
     verb = S.staffing_order(model, round_id=row["round"], survey=str(survey), me8=ME[:8])
@@ -822,6 +824,7 @@ def _hook_order(tmp_path, model, items, resolve):
         mem_gb=lambda: None,
         ready=list,
         resolve=resolve,
+        verdict=lambda: {"verdict": "build"},
     )
     verb = S.staffing_order(model, round_id=row["round"], survey=str(survey), me8=ME[:8])
     return WN.staffing_order(cap), verb
