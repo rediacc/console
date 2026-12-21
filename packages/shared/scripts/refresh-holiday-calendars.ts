@@ -8,8 +8,9 @@
  *   npx tsx scripts/refresh-holiday-calendars.ts --write [--years 2027,2028]
  *   npx tsx scripts/refresh-holiday-calendars.ts --check
  *
- * `--check` regenerates every file in memory and fails when a date differs from the file
- * on disk or the loader refuses a file; the retrieval date is not compared.
+ * `--check` regenerates every file in memory and fails when a date or the `source.url`
+ * differs from what the rule table expects, or the loader refuses a file; the retrieval
+ * date is not compared.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -58,6 +59,19 @@ export function build(cc: string, years: readonly number[], retrievedAt: string)
   };
 }
 
+/** The source URL a calendar's rule expects; every rule table cites the one EU public-holidays page. */
+export function expectedSourceUrl(cc: string): string {
+  if (!RULES[cc]) throw new Error(`no rules for ${cc}`);
+  return SOURCE_URL;
+}
+
+/** A named mismatch when a calendar's `source.url` is not the one its rule expects, else null. */
+export function sourceUrlMismatch(cc: string, source: { url?: string } | undefined): string | null {
+  const expected = expectedSourceUrl(cc);
+  if (source?.url === expected) return null;
+  return `${cc}: source.url is ${source?.url ?? '(missing)'}, the rule table expects ${expected}`;
+}
+
 function main(): void {
   const args = process.argv.slice(2);
   const yi = args.indexOf('--years');
@@ -91,6 +105,8 @@ function main(): void {
         bad.push(`${cc}: source or retrievedAt missing`);
         continue;
       }
+      const urlBad = sourceUrlMismatch(cc, disk.source);
+      if (urlBad) bad.push(urlBad);
       const fresh = build(cc, Object.keys(disk.years).map(Number), disk.retrievedAt ?? '');
       if (JSON.stringify(fresh.years) !== JSON.stringify(disk.years))
         bad.push(`${cc}: dates differ from the rule table`);
