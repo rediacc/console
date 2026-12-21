@@ -1336,6 +1336,11 @@ REWRITE_FIXTURES = {
 for rw_name, rw_text in REWRITE_FIXTURES.items():
     pathlib.Path(FIXTURE_DIR, rw_name).write_text(rw_text, encoding="utf-8")
 RW = FIXTURE_DIR
+# An untracked memory-cap wrapper at a path that resolves (review ae724e84.1).
+os.makedirs(os.path.join(FIXTURE_DIR, ".ci", "rediacc_ci", "dev"), exist_ok=True)
+pathlib.Path(FIXTURE_DIR, ".ci", "rediacc_ci", "dev", "lease_weight.py").write_text(
+    "import sys\n", encoding="utf-8"
+)
 # A tracked script run by path, read from the checkout the guard runs in (cwd ROOT, CLAUDE_PROJECT_DIR ROOT).
 WAKE = ".claude/hooks/stop/wl_wake.py"
 REWRITE_ROWS = [
@@ -1486,6 +1491,17 @@ REWRITE_ROWS = [
         "L=$PWD; python3 $L/.ci/rediacc_ci/dev/lease_weight.py %s/rw_unknown.sh true;"
         " bash %s/rw_unknown.sh" % (RW, RW),
     ),
+    # Review ae724e84.1: only a wrapper the hook cannot expand drops its launched words. One whose path resolves to an untracked lease_weight.py keeps its whole argv, so the test it launches still reads as handed to a writer, by a literal path and by a `$L` the command assigns.
+    (
+        "rewrite: an untracked lease_weight.py by a literal path launches a test",
+        "python3 %s/.ci/rediacc_ci/dev/lease_weight.py --heavy %s python3 %s/rw_sed.py"
+        % (RW, RW, RW),
+    ),
+    (
+        "rewrite: an untracked lease_weight.py by a $L path launches a test",
+        "L=%s; python3 $L/.ci/rediacc_ci/dev/lease_weight.py --heavy $L python3 %s/rw_sed.py"
+        % (RW, RW),
+    ),
     (
         "rewrite: an unread write then a run by path",
         "cat $X > %s/rw_unknown.sh; %s/rw_unknown.sh" % (RW, RW),
@@ -1572,6 +1588,11 @@ REWRITE_CONTROLS = [
         "L=$PWD; python3 $L/.ci/rediacc_ci/dev/lease_weight.py --heavy $L python3 %s/rw_sed.py"
         " > %s/rw_other.txt 2>&1; echo rc=$?; grep -c hi %s/rw_other.txt; tail -5 %s/rw_other.txt"
         % (RW, RW, RW, RW),
+    ),
+    (
+        "rewrite control: the tracked wrapper by a literal path launches a test",
+        "python3 %s/.ci/rediacc_ci/dev/lease_weight.py --heavy %s python3 %s/rw_sed.py"
+        % (ROOT, ROOT, RW),
     ),
     (
         "rewrite control: a $PWD wrapper, no redirect",
