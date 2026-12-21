@@ -98,9 +98,10 @@ REPORT_NIL_RE = re.compile(
     r"\boutside\s+(?:\w+\s+)?owns\b\W*(?:nothing|none)\b|\b(?:nothing|none)\b[^.]{0,40}\boutside\s+(?:\w+\s+){0,2}owns\b",
     re.IGNORECASE,
 )
-# A matched line that is a markdown heading or ends with a colon (a trailing `**` allowed) introduces a list; BULLET_RE is one item of it.
-REPORT_HEAD_RE = re.compile(r"^\s*#{1,6}\s|:\s*(?:\*\*|__)?\s*$")
-BULLET_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+\S")
+# A matched line that is a markdown heading, ends with a colon (a trailing `**` allowed) or is wholly bold (`**...**`, `__...__`) owns the block under it, up to the next heading.
+REPORT_HEAD_RE = re.compile(
+    r"^\s*#{1,6}\s|:\s*(?:\*\*|__)?\s*$|^\s*(?:\*\*[^*].*\*\*|__[^_].*__)\s*$"
+)
 OPEN_FINDING = "open"
 # An item a worker holds (`[>]`) is in flight, not missed work; `[ ]` and `[?]` are the open states a seed comes from.
 SEED_ITEM_STATES = (" ", "?")
@@ -3125,7 +3126,7 @@ def review_seeds(records, since) -> list[dict]:
 
 
 def report_seeds(reports, session, since) -> list[dict]:
-    """Seeds from captured sub-agent reports: `reports` is [(index entry, body text)]. A report of `session` captured at or after `since` gives each of its lines that REPORT_SEED_RE matches, at most REPORT_LINES_MAX per report."""
+    """Seeds from captured sub-agent reports: `reports` is [(index entry, body text)]. A report of `session` captured at or after `since` gives each of its lines that REPORT_SEED_RE matches (a heading line with the block under it as one seed; a judge-answer JSON line never), at most REPORT_LINES_MAX per report."""
     out = []
     for entry, body in reports:
         if not C.same_session(str(entry.get("session") or ""), str(session)):
@@ -3151,13 +3152,17 @@ def report_seeds(reports, session, since) -> list[dict]:
         while i < len(lines) and n < REPORT_LINES_MAX:
             line = lines[i]
             i += 1
-            if not REPORT_SEED_RE.search(line) or REPORT_NIL_RE.search(line):
+            if (
+                not REPORT_SEED_RE.search(line)
+                or REPORT_NIL_RE.search(line)
+                or _is_judge_answer(line)
+            ):
                 continue
             text = line
             if REPORT_HEAD_RE.search(line):
-                # A heading ("Two defects for the lead") or a line ending in a colon owns the bullets under it: they are the content, so they ride the same seed (bounded by SEED_TEXT_MAX through _clip).
-                bullets, i = _bullets_after(lines, i)
-                text = " ".join([line.strip(), *bullets])
+                # A heading ("Two defects for the lead"), a wholly bold line or a line ending in a colon owns the block under it, bullets and paragraphs alike: that block is the content, so it rides the same seed (bounded by SEED_TEXT_MAX through _clip).
+                block, i = _bullets_after(lines, i)
+                text = " ".join([line.strip(), *block])
             out.append(
                 {
                     "kind": "report",
@@ -3169,14 +3174,25 @@ def report_seeds(reports, session, since) -> list[dict]:
     return out
 
 
+def _is_judge_answer(line) -> bool:
+    """True for a line that parses as a JSON object with the keys `plan`, `sig` and `class`: a survey judge's answer quoted in a report, which is never a seed."""
+    try:
+        got = json.loads(str(line).strip())
+    except ValueError:
+        return False
+    return isinstance(got, dict) and {"plan", "sig", "class"} <= set(got)
+
+
 def _bullets_after(lines, start) -> tuple[list[str], int]:
-    """The bullet lines that follow a heading at `lines[start - 1]` (one blank line may sit between), and the index after the last one taken; a non-bullet line ends the run and is not consumed, and neither is a bullet REPORT_SEED_RE matches, which is a seed of its own and would be clipped away inside the heading's (c08df3b0.1)."""
+    """The lines of the block under the heading at `lines[start - 1]`, bullets and paragraph lines alike with blank lines skipped, and the index after the last one taken. The block ends at the next heading (not consumed), and a line REPORT_SEED_RE matches or a judge answer also ends it, since that line is a seed of its own and would be clipped away inside the heading's (c08df3b0.1). Nothing taken returns ([], start)."""
     out: list[str] = []
     i = start
-    if i < len(lines) and not lines[i].strip():
-        i += 1
-    while i < len(lines) and BULLET_RE.match(lines[i]) and not REPORT_SEED_RE.search(lines[i]):
-        out.append(lines[i].strip())
+    while i < len(lines):
+        line = lines[i]
+        if line.strip():
+            if REPORT_HEAD_RE.search(line) or REPORT_SEED_RE.search(line) or _is_judge_answer(line):
+                break
+            out.append(line.strip())
         i += 1
     return (out, i) if out else ([], start)
 

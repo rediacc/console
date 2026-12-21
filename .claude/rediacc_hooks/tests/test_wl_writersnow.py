@@ -470,7 +470,7 @@ def test_a_report_line_saying_nothing_fell_outside_owns_is_not_a_seed() -> None:
 
 
 def test_a_heading_for_the_lead_carries_the_bullets_under_it() -> None:
-    """The bullets under "Two defects for the lead" are the defects, so the seed keeps them; a plain line keeps only itself, and the text stays within SEED_TEXT_MAX."""
+    """The block under "Two defects for the lead" holds the defects, so the seed keeps it up to the next heading; a plain line keeps only itself, and the text stays within SEED_TEXT_MAX."""
     body = (
         "## Report\n### Two defects for the lead\n\n- the refill misses a cluster\n"
         "- the clock fires twice\n\nNext paragraph\n- not under the heading\n"
@@ -479,18 +479,51 @@ def test_a_heading_for_the_lead_carries_the_bullets_under_it() -> None:
     assert len(got) == 1, got
     assert "the refill misses a cluster" in got[0]["text"], got
     assert "the clock fires twice" in got[0]["text"], got
-    assert "not under the heading" not in got[0]["text"], got
+    assert "Next paragraph" in got[0]["text"], got
+    assert "not under the heading" in got[0]["text"], got
     colon = WN.report_seeds(
         [report("**Process notes for the lead:**\n1. one\n2. two\nprose")], ME8, SINCE
     )
     assert len(colon) == 1, colon
     assert "1. one" in colon[0]["text"], colon
     assert "2. two" in colon[0]["text"], colon
+    assert "prose" in colon[0]["text"], colon
     plain = WN.report_seeds([report("Defect for the lead here\n- stray bullet")], ME8, SINCE)
     assert [s["text"] for s in plain] == ["Defect for the lead here"], plain
     long_body = "Notes for the lead:\n" + "\n".join("- " + "x" * 80 for _ in range(10))
     (long,) = WN.report_seeds([report(long_body)], ME8, SINCE)
     assert len(long["text"]) <= WN.SEED_TEXT_MAX, long
+
+
+def test_a_wholly_bold_heading_without_a_colon_carries_its_block() -> None:
+    body = "**Findings for the lead**\n\nThe refill misses a cluster.\n- the clock fires twice\n\n## Next\nafter\n"
+    (got,) = WN.report_seeds([report(body)], ME8, SINCE)
+    assert "The refill misses a cluster." in got["text"], got
+    assert "the clock fires twice" in got["text"], got
+    assert "after" not in got["text"], got
+    # control: bold text that is not the whole line is no heading
+    (mid,) = WN.report_seeds([report("**Note** for the lead here\n- stray")], ME8, SINCE)
+    assert mid["text"] == "**Note** for the lead here", mid
+    # control: the same words as __bold__ headings behave alike
+    (und,) = WN.report_seeds([report("__Findings (for the lead)__\nbody line")], ME8, SINCE)
+    assert "body line" in und["text"], und
+
+
+def test_a_judge_answer_quoted_in_a_report_is_never_a_seed() -> None:
+    answer = (
+        '{"plan": "PLAN-x.md", "sig": "ab12cd34", "class": "CODE", "why": "owed=C2 for the lead"}'
+    )
+    assert WN.report_seeds([report(answer)], ME8, SINCE) == []
+    # control: JSON missing one of the keys, or plain prose, still seeds
+    assert (
+        len(
+            WN.report_seeds(
+                [report('{"plan": "x", "sig": "y", "why": "for the lead"}')], ME8, SINCE
+            )
+        )
+        == 1
+    )
+    assert len(WN.report_seeds([report("for the lead: class sig plan")], ME8, SINCE)) == 1
 
 
 def test_a_bullet_that_is_a_seed_under_a_heading_keeps_its_own_seed() -> None:
