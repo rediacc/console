@@ -3679,6 +3679,22 @@
         "ff2a0ea6"
       ]
     },
+    "agent/plans/PLAN-landing-page-video-start.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 5,
+      "done": 0,
+      "open_sigs": [
+        "2995de6d",
+        "3da0c88a",
+        "4bb074e9",
+        "a632d2f0",
+        "d127681f"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-lease-backlog.md": {
       "status": "approved",
       "owner": "d778be9d",

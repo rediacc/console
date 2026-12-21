@@ -424,9 +424,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 45 of 209.
-- Boxes done: 2792 of 3504 (79%).
-- Boxes open: 712.
+- Plans done: 45 of 210.
+- Boxes done: 2792 of 3509 (79%).
+- Boxes open: 717.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -639,6 +639,7 @@ Promoted, from the plan files:
 | 207 | PLAN-worklist-retirement.md | 6/6 | done |
 | 208 | PLAN-land-queue-speed-2.md | 8/9 | 1 open |
 | 209 | PLAN-lease-backlog.md | 8/8 | done |
+| 210 | PLAN-landing-page-video-start.md | 0/5 | 5 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
@@ -850,6 +851,7 @@ Promoted, from the plan files:
 207. agent/plans/PLAN-worklist-retirement.md -- operator ruling ASKED:2026-12-19T10:54Z, retire the worklist backlog and stop the inflow, inline
 208. agent/plans/PLAN-land-queue-speed-2.md -- operator ruling ASKED:2026-12-19T17:56Z, all four speed-ups by the lead, batches of 8 mixed, quiet push run, clear the 64 failing gates
 209. agent/plans/PLAN-lease-backlog.md -- operator in chat 2026-12-20 shortly before 13:00Z: write the backlog plan with the brief changes and implement inline
+210. agent/plans/PLAN-landing-page-video-start.md -- operator decision relayed 2026-12-21 by the landing-page-video-pipeline session; worked in lease d778be9d-1776
 
 ## Generated
 
