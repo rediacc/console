@@ -169,19 +169,23 @@ def _unbindable_names() -> set[str]:
 
 
 def test_the_residue_exemption_covers_only_names_without_a_vault_entry(monkeypatch):
-    # Control: the exemption is residue minus the vault map, so a residue name that gains a vault entry is no longer exempt.
-    unbindable = _unbindable_names()
-    assert {
-        "SELLER_PAYEE_NAME",
-        "SELLER_IBAN",
-        "SELLER_BANK_NAME",
-        "SELLER_BIC",
-        "SELLER_INVOICE_FOOTER",
-    } <= unbindable
-    assert not (unbindable & _vault_names())
-    real = _vault_names()
-    monkeypatch.setattr(sys.modules[__name__], "_vault_names", lambda: real | {"SELLER_IBAN"})
-    assert "SELLER_IBAN" not in _unbindable_names()
+    # Control on synthetic maps, so it holds whatever the live vault map holds: the exemption is residue minus the vault map, so a residue name that gains a vault entry is no longer exempt.
+    module = sys.modules[__name__]
+    monkeypatch.setattr(module, "_residue_names", lambda: {"NO_ENTRY_YET", "GAINED_ENTRY"})
+    monkeypatch.setattr(module, "_vault_names", set)
+    assert _unbindable_names() == {"NO_ENTRY_YET", "GAINED_ENTRY"}
+    monkeypatch.setattr(module, "_vault_names", lambda: {"GAINED_ENTRY"})
+    assert _unbindable_names() == {"NO_ENTRY_YET"}
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["SELLER_PAYEE_NAME", "SELLER_IBAN", "SELLER_BANK_NAME", "SELLER_BIC", "SELLER_INVOICE_FOOTER"],
+)
+def test_the_bank_names_have_a_vault_entry_and_are_not_exempt(name):
+    # The operator stored the five on 2026-12-21: each is in the vault map, so no profile may skip it.
+    assert name in _vault_names()
+    assert name not in _unbindable_names()
 
 
 def test_dry_run_prints_every_pushed_name_and_no_value(capsys, monkeypatch):

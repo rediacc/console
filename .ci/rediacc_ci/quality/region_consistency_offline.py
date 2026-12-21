@@ -709,10 +709,11 @@ def check_d1_ids(targets: list[Target], docs: dict[str, dict]) -> list[Finding]:
 
 
 def pusher_reads() -> frozenset[str]:
-    """The literal names set_account_worker_secrets.read_env reads, from its own source."""
-    return frozenset(
-        re.findall(r'os\.environ\.get\(\s*"([A-Z][A-Z0-9_]*)"', inspect.getsource(pusher.read_env))
+    """The names set_account_worker_secrets.read_env reads: its literals, from its own source, plus the bank names it reads in a loop over `SELLER_BANK_KEYS`."""
+    literal = re.findall(
+        r'os\.environ\.get\(\s*"([A-Z][A-Z0-9_]*)"', inspect.getsource(pusher.read_env)
     )
+    return frozenset([*literal, *pusher.SELLER_BANK_KEYS])
 
 
 def expected_store_names(t: Target, reads: frozenset[str], suffixes: set[str]) -> set[str]:
