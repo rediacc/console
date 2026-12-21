@@ -9,6 +9,7 @@ Only the last stdout line is data: the tree's normalized absolute path. Everythi
 
 from __future__ import annotations
 
+import concurrent.futures
 import contextlib
 import datetime
 import fcntl
@@ -3525,23 +3526,33 @@ def cmd_gc(args):
     return code
 
 
+LEASE_ROW_WORKERS = 8
+
+
 def lease_rows(root):
     """One dict per lease: what `leases --json` prints."""
     root = pathlib.Path(os.path.realpath(root))
     root = _main_checkout(_holding_checkout(root) or root)
     world = _read_world(root)
     rows = []
-    for lease_id in sorted({*world.records, *world.pins, *_holder_entries(root)}):
+    ids = sorted({*world.records, *world.pins, *_holder_entries(root)})
+
+    def facts_of(lease_id):
+        record = world.records.get(lease_id) or {}
+        path = root / spike.HOLDER / lease_id
+        # The same rule 1 gate as `gc`: a path it refuses is no lease, and no git runs in it.
+        place = _place_problem(world, lease_id, path, world.records.get(lease_id))
+        if place:
+            return Facts(repos={}, problems=[place], subs=[])
+        return _lease_facts(world, lease_id, path, record)
+
+    # Each lease costs about half a second of independent read-only git calls, so 153 leases read one after another took over 90 seconds on a loaded host and the STATE.md generator timed out (#3d5853a6). The reads run in a thread pool; the rows keep their sorted order.
+    with concurrent.futures.ThreadPoolExecutor(max_workers=LEASE_ROW_WORKERS) as pool:
+        all_facts = list(pool.map(facts_of, ids))
+    for lease_id, facts in zip(ids, all_facts, strict=True):
         record = world.records.get(lease_id) or {}
         path = root / spike.HOLDER / lease_id
         named = str(path)
-        # The same rule 1 gate as `gc`: a path it refuses is no lease, and no git runs in it.
-        place = _place_problem(world, lease_id, path, world.records.get(lease_id))
-        facts = (
-            Facts(repos={}, problems=[place], subs=[])
-            if place
-            else _lease_facts(world, lease_id, path, record)
-        )
         rows.append(
             {
                 "id": lease_id,
