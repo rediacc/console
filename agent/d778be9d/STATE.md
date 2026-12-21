@@ -1,24 +1,26 @@
-## SESSION d778be9d 2026-12-21T02:00:34Z
+## SESSION d778be9d 2026-12-21T06:22:50Z
 
-2026-12-21T02:00Z. Branch 1121-1, main checkout, draft PR #607. Operator AWAY since 2026-12-20T19:16Z. Effort off. Tip green (no open area). Verdict DRAIN (set-aside leases over 25, disk under 60 GB).
+2026-12-21T06:22Z. Branch 1121-1, main checkout. Operator present. Verdict DRAIN (queue ~70 open, set-aside 22 after the recheck). Disk freed to 71 GB (gc 17 trees, docker builder prune).
 
 ## Next action
-1. Read the backup drill + VM check run (background, logs /tmp/d778-db4.log, /tmp/d778-vmcheck-6.log); a VERIFIED receipt ticks ~21 VMCHECK-SUITE boxes: run --box-audit and tick each with the receipt.
-2. Keep the drainer alive (restarted after d7f1bb8cbf; log ~/.cache/d778-drain2.log) and repair any new tip red with a lease writer queued --repair.
-3. When the verdict reads BUILD: writers for #44f08c9b (bench AI gateways), #02902749 (mount org-security components), #1c3cdda2 (EU relocation tooling), #b6ae84af (env scanner alias).
+1. UNFINISHED EDIT (uncommitted): scripts/gates/check-standalone-selftests.ts now lists scripts/gates/__tests__/check-security-levels.test.ts in SELFTESTS (clears check:ci-test-file-orphans, rc 0), but check:ci-standalone-selftests is red: the test prints summary OK lines, not the PASS/control lines the runner counts (check-standalone-selftests.ts:220-224). Make the test print one control line per plant in the runner's format, rerun both checks, commit both files.
+2. Landing speed plan (operator asked "big fishes"; facts VALIDATED by the lead): write one plan + writers:
+   a. Adaptive batch limit (land_groups.py:14-33 MIXED_FLOOR 2, halves on any non-zero exit after picks via land_queue.py:744-752, incl. a mere deferral) sits at 2 (file .git/rediacc-land-queue-batch-size.json = 2); merge stops at it (land_queue.py:2786-2790, break). Operator ruling ASKED:2026-12-19T17:56Z "Raise to 8". Fix: pin 8, halve only on post-pick red, continue not break, refill after floor reds. ~3.5x throughput.
+   b. Base run forces every gate an uncommitted checkout path selects (worktree_land_run.py:4311 _dirty_gates, -uall); permanently dirty: .claude/settings.local.json, .ci/config/cloud-inventory.json, untracked resprofile-baseline.json, tree-shape-baseline.json (other sessions' files: not ours to commit). check:ci-guard-mutations-hooks is carry-exempt history (carry-exempt.json:307) and runs ~6 min in almost every base. Fix: judge base on HEAD's tree, not the dirty checkout. ~7 min/batch.
+   c. Empty batches still run base after every lease is deferred at preflight (2730.log: deferral line 9, base 1288 s, landed 0). Fix: skip base when nothing is pickable.
+   d. Drainer restarts only on enqueue (land_queue.py:6-7): a crash with work pending idles until the next enqueue; add a watchdog.
+   e. Lead's own direct lands/commits moved the checkout mid-base (2730.log) and dirty-checkout deferrals: avoid racing the queue.
+   f. Tip reds: check:ci-python-types (no pass since 12-15) and test-file-orphans (step 1).
+3. Open review findings: 0147fb2e.1 (helper returning new Hono unchecked), 0147fb2e.3, 1d1e6616 (1 low).
 
 ## Running
-Backup drills then vm:check (first run with the mirror fallback a4a195afaa and the login fix 379fcf6ef9). Drainer restarted.
+Hostinger runner #9ab09365 (branch renet publish + hostinger steps; evidence /tmp/writers-now/1121-1-20261221T0500Z-evidence-hostinger.md). Land queue draining the 74 rechecked leases.
 
 ## Big pieces
-94 set-aside leases; 244 hand drills; the full check and push of 6,600+ commits; production 3 weeks behind (#3fac26b6).
+Landing speed (above); 239 hand drills; full check + push of 6,700 commits; production 3 weeks behind.
 
 ## Owed ticks
-- PLAN-cf-token-hardening.md#b7f42c74 and PLAN-sma-onprem-ai.md#b012f55d: accepts pass, held in lease agent-a90ab10376d560665.
-- 35 live-owed boxes (--box-audit); the VMCHECK-SUITE ones wait on step 1.
+PLAN-cf-token-hardening.md#b7f42c74, PLAN-sma-onprem-ai.md#b012f55d on landing of agent-a90ab10376d560665; 35 live-owed boxes.
 
 ## Overnight
-Landed since 19:16Z: shard rebalance d0dfc90c94; landing journal 188210d27a; landing floor 65bab80c77; env register e897a4d857; oomd ordering 580b9394ed; VM mirror a4a195afaa; detect wasm 4365886563; xdist cleanup; backup retry cc28e04a37; security-levels gate 4275628d25; stripe-checkout removal bd8481dac1; sign-in 500 on plain-http hosts 379fcf6ef9; translations 5e0c8c8768, eaa78993ef. Inline: drainer decode crash d7f1bb8cbf, docs proof approval 3e38b856, deploy guard names 48408680c8, guard texts.
-Ticked: LV10, LB0, LV3 (03847fcd30).
-Decisions under away mode: renet mirror writer started despite DRAIN (VM check is the biggest lever); docs proof approved after reading the section.
-Parked [?]: #a49944e5 (production Stripe keys on us/asia) DEFAULT: leave until the next production account deploy, then delete there. No other new [?].
+Today: VERIFIED vm:check (282/282) ticked 6 boxes (773e0a9bea); bench drills ticked LV10, LB0, LV3; Stripe keys deleted on prod us/asia (ASKED:2026-12-21T04:26Z); bank values stored by operator and mapped (1d1e6616dd); ai-lab results committed; set-aside recheck 74 requeued / 9 superseded / 12 hand (#725d57bc, tooling defects #3b738d60).
