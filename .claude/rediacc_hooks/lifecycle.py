@@ -21,6 +21,7 @@ import io
 import json
 import os
 import pathlib
+import re
 import runpy
 import shlex
 import signal
@@ -681,6 +682,49 @@ def route_compaction(key, payload):
     return key, None, None
 
 
+# Claude Code keeps a hook's additionalContext inline only up to 10,000 characters; past that it saves the text to a side file and shows the model a 2 KB preview (measured: every saved hook context under tool-results/ is 10,281 characters or more). The compaction of 2026-12-21T06:28Z sent 57,872 characters, so STATE.md never reached the model inline.
+INLINE_LIMIT = 9500
+_SECTION_RE = re.compile(r"^=== .* ===$", re.MULTILINE)
+
+
+def fit_inline(text, limit=INLINE_LIMIT):
+    """`text` cut to `limit` characters by whole `=== ... ===` sections: the STATE.md section first and whole, then the others in order while they fit; each dropped section is named by its header line, which says where to read it."""
+    if len(text) <= limit:
+        return text
+    starts = [m.start() for m in _SECTION_RE.finditer(text)]
+    if not starts:
+        return (
+            text[: limit - 80] + "\n[briefing cut at the inline limit; read the file named above]"
+        )
+    head = text[: starts[0]]
+    sections = [text[a:b] for a, b in zip(starts, [*starts[1:], len(text)], strict=True)]
+    state = [s for s in sections if "STATE.md" in s.split("\n", 1)[0]]
+    ordered = state + [s for s in sections if s not in state]
+    kept, dropped, used = [], [], len(head) + 400
+    for i, sec in enumerate(ordered):
+        if used + len(sec) <= limit:
+            kept.append(sec)
+            used += len(sec)
+        elif i == 0 and state:
+            room = max(limit - used - 120, 0)
+            kept.append(
+                sec[:room]
+                + "\n[STATE.md cut at the inline limit; read the whole file with the Read tool]\n"
+            )
+            used += room + 120
+        else:
+            dropped.append(sec.split("\n", 1)[0])
+    note = ""
+    if dropped:
+        note = (
+            "\n[left out to stay under the hook inline limit; read each source when needed]\n"
+            + "\n".join(dropped)
+            + "\n"
+        )
+    out = head + "".join(kept) + note
+    return out[:limit]
+
+
 def retarget_event(out, event_name, lead):
     """The merged answer of the post-compact members, re-addressed to `event_name` with `lead` first in its context."""
     try:
@@ -697,6 +741,7 @@ def retarget_event(out, event_name, lead):
     specific["hookEventName"] = event_name
     if lead:
         text = specific.get("additionalContext") or ""
+        text = fit_inline(text, INLINE_LIMIT - len(lead) - 2) if text else ""
         specific["additionalContext"] = lead + ("\n\n" + text if text else "")
     return json.dumps(doc) + "\n"
 

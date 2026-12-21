@@ -109,3 +109,44 @@ def test_a_non_object_specific_answer_is_kept_as_context():
     )
     assert doc["hookSpecificOutput"]["hookEventName"] == "SessionStart"
     assert doc["hookSpecificOutput"]["additionalContext"] == "LEAD\n\ntext"
+
+
+def _briefing(state_len, rest_len):
+    state = "=== your agent/<you>/STATE.md (what is true now) ===\n" + ("S" * 79 + "\n") * (
+        state_len // 80
+    )
+    rules = "=== agent/RULES.md (settled facts) ===\n" + ("R" * 79 + "\n") * (rest_len // 160)
+    traps = "=== docs/agent-reference/TRAPS.md titles ===\n" + ("T" * 79 + "\n") * (rest_len // 160)
+    return "preamble line\n\n" + state + rules + traps, state
+
+
+def test_an_oversized_briefing_keeps_state_md_whole_under_the_inline_limit():
+    # The compaction of 2026-12-21T06:28Z: a 57,872-character briefing passed the harness's 10,000-character inline limit, so only a 2 KB preview reached the model and STATE.md sat in a side file.
+    text, state = _briefing(7200, 50000)
+    merged = json.dumps({"hookSpecificOutput": {"additionalContext": text}})
+    ctx = json.loads(lifecycle.retarget_event(merged, "SessionStart", "LEAD"))[
+        "hookSpecificOutput"
+    ]["additionalContext"]
+    assert len(ctx) <= lifecycle.INLINE_LIMIT
+    assert ctx.startswith("LEAD")
+    assert state.strip() in ctx
+    assert "agent/RULES.md" in ctx  # a dropped section is still named, with where to read it
+
+
+def test_a_state_md_past_the_limit_is_cut_with_a_pointer():
+    text, _ = _briefing(20000, 100)
+    merged = json.dumps({"hookSpecificOutput": {"additionalContext": text}})
+    ctx = json.loads(lifecycle.retarget_event(merged, "SessionStart", "LEAD"))[
+        "hookSpecificOutput"
+    ]["additionalContext"]
+    assert len(ctx) <= lifecycle.INLINE_LIMIT
+    assert "cut" in ctx.lower()
+
+
+def test_a_small_briefing_passes_unchanged():
+    text, _ = _briefing(800, 800)
+    merged = json.dumps({"hookSpecificOutput": {"additionalContext": text}})
+    ctx = json.loads(lifecycle.retarget_event(merged, "SessionStart", "LEAD"))[
+        "hookSpecificOutput"
+    ]["additionalContext"]
+    assert ctx == "LEAD\n\n" + text
