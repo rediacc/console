@@ -2084,6 +2084,17 @@ class EarlyFloors:
     def join(self):
         self.pool.shutdown(wait=True)
 
+    def known_green(self, lease_id, tree, base):
+        """True when this lease's early floor has finished green and its key still holds for `tree` and `base`; the result stays for `take`. A floor still running, one that raised or kept no result, a red one and a voided key are all False."""
+        future = self.futures.get(lease_id)
+        if future is None or not future.done() or future.exception() is not None:
+            return False
+        found = future.result()
+        if found is None:
+            return False
+        key, result, _seconds = found
+        return result[0] == 0 and floor_key(tree, base) == key
+
     def take(self, lease_id, tree, base):
         future = self.futures.pop(lease_id, None)
         if future is None or future.exception() is not None:
@@ -2827,9 +2838,29 @@ def _linked(batch_ids, ids, links):
     )
 
 
-def _merge_pending(common, entry, cap=None, have=None, refill=False):
+def floor_known_green_ids(common, ids, early, read_receipt=None):
+    """The leases of `ids` whose floor result is already known green: an early floor that finished green and still holds (`EarlyFloors.known_green`), or a floor receipt that still holds (`floor_receipt`, `read_receipt`). A lease whose record cannot be read is not known green; the reading's error is named on the drainer log."""
+    read_receipt = floor_receipt if read_receipt is None else read_receipt
+    known = set()
+    for lease_id in ids:
+        try:
+            found = lease_tree_bases(common, lease_id)
+        except RuntimeError as exc:
+            _drainer_log(common, "refill: lease %s is not known green: %s" % (lease_id, exc))
+            continue
+        if found is None or not found[0].is_dir():
+            continue
+        tree, base = found[0], (found[1] or {}).get(".")
+        if (early is not None and early.known_green(lease_id, tree, base)) or (
+            read_receipt(tree, base) is not None
+        ):
+            known.add(lease_id)
+    return known
+
+
+def _merge_pending(common, entry, cap=None, have=None, refill=False, ready=None):
     """The other pending entries that join `entry`'s batch (same session, checkout and forwarded env names, whatever their area: mixed batches, PLAN-land-queue-speed-2.md QS5), marked running, in start order (`_start_order`), while the batch stays within the mixed limit (`land_groups.batch_limit`; an entry tied to the batch by `Depends-On-Lease` or `Land-Group`, and a batch with no readable paths, within `cap`, default `BATCH_LEASE_CAP`). An entry that would carry the batch past its limit is passed over and waits for the next batch, and a later entry that still fits joins; the walk ends once the batch holds `cap` leases.
-    `have` (default `entry`'s ids) are the leases the batch holds now. With `refill` (the drainer's refill after floor reds, `have` being the leases that passed) a tied entry is left for the next batch: its floor is judged on one combined tree with its mates, which have already been floored."""
+    `have` (default `entry`'s ids) are the leases the batch holds now. With `refill` (the drainer's refill after floor reds, `have` being the leases that passed) a tied entry is left for the next batch: its floor is judged on one combined tree with its mates, which have already been floored. With `refill` and `ready` (a set of lease ids whose floor is known green) an entry holding any other lease is left pending, never dropped: a refill never waits on a floor that has not run."""
     cap = BATCH_LEASE_CAP if cap is None else cap
     mixed_limit = land_groups.batch_limit(common)
     key = (entry["me"], entry["root"], tuple(entry.get("env") or ()))
@@ -2859,6 +2890,8 @@ def _merge_pending(common, entry, cap=None, have=None, refill=False):
             tied = _linked(batch_ids, e["ids"], {**links, **e_links})
             if tied and refill:
                 continue
+            if refill and ready is not None and not set(e["ids"]) <= ready:
+                continue
             # Mixed batches (PLAN-land-queue-speed-2.md QS5): any pending entry of the same key joins, whatever its area, up to the mixed limit; a linked entry may take the batch to the full cap.
             # Leases git cannot read carry no paths to judge a mix by; they keep the plain cap, as `_split_head` does for them.
             limit = cap if tied or not (paths_of or e_paths) else min(cap, mixed_limit)
@@ -2875,7 +2908,7 @@ def _merge_pending(common, entry, cap=None, have=None, refill=False):
     return joined
 
 
-# How many times one batch is refilled after floor reds (`drain`): each round floors the leases it took, so the rounds are bounded.
+# How many times one batch is refilled after floor reds (`drain`). A refill takes only leases whose floor is already known green (`floor_known_green_ids`), so no round starts a floor and the rounds only bound how often the queue is read.
 REFILL_ROUNDS = 2
 
 
@@ -4506,9 +4539,22 @@ def drain(
                 common, n, batch_entry, run_floor, path, run_tip, run_reseed, early=early
             )
             batch_entry["ids"] = [i for i in batch_entry["ids"] if i not in reds]
-            # A floor red leaves its slot empty, and a batch pays its base and gate run whatever its size, so the slot is refilled from the pending entries (their floors mostly ran early, `EarlyFloors`) rather than left for a batch of its own.
+            # A floor red leaves its slot empty, and a batch pays its base and gate run whatever its size, so the slot is refilled from the pending entries whose floor is already known green (an early floor that finished, or a reused receipt) rather than left for a batch of its own; a pending lease with no floor result stays pending, and no refill round starts a floor.
             for _round in range(REFILL_ROUNDS if reds else 0):
-                more = _merge_pending(common, entry, have=batch_entry["ids"], refill=True)
+                pending_ids = [
+                    i
+                    for e in fold(common).values()
+                    if e["state"] == "pending"
+                    for i in e["ids"]
+                    if i not in batch_entry["ids"]
+                ]
+                more = _merge_pending(
+                    common,
+                    entry,
+                    have=batch_entry["ids"],
+                    refill=True,
+                    ready=floor_known_green_ids(common, pending_ids, early),
+                )
                 if not more:
                     break
                 group.extend(more)

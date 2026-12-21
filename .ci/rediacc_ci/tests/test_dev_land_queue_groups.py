@@ -423,7 +423,7 @@ def _floor_red(monkeypatch, red_ids, seen):
 
 
 def test_a_floor_red_is_refilled_from_the_pending_entries(queue_dir, monkeypatch):
-    """A slot a floor red empties is filled from the queue: the batch pays its base and gate run whatever its size."""
+    """A slot a floor red empties is filled from the queue (leases whose floor is known green, here planted): the batch pays its base and gate run whatever its size."""
     (queue_dir / land_groups.SIZE_FILE).write_text(LIMIT_TWO)
     table = {"a1": ACCOUNT, "c1": CLI, "a2": ACCOUNT}
     _inputs(monkeypatch, table)
@@ -431,6 +431,7 @@ def test_a_floor_red_is_refilled_from_the_pending_entries(queue_dir, monkeypatch
         _enqueue(queue_dir, [lease_id])
     seen: list = []
     _floor_red(monkeypatch, {"a1"}, seen)
+    monkeypatch.setattr(lq, "floor_known_green_ids", lambda _c, ids, _e, **_k: set(ids))
     runs = base.FakeRuns()
     lq.drain(queue_dir, runs.batch, runs.then)
     assert runs.calls == [["c1", "a2"]]
