@@ -79,6 +79,7 @@ import {
   rangeFloorMajor,
   readLockPackages,
   releaseLine,
+  rootWorkspaceNames,
   utcDay,
 } from '../lib/deps/shared.js';
 import { policyPath } from '../lib/policy-paths.js';
@@ -640,8 +641,7 @@ async function probeManifest(dir: string, isPrivate: boolean): Promise<ManifestR
     // The root's report covers its workspaces too, and a workspace dependency may sit in the workspace's own node_modules or hoisted to the root's.
     for (const e of blindEdges(dir, reported, [dir])) result.uninstalled.push(`${e.name} (root)`);
     const packagesDir = path.join(dir, 'packages');
-    const workspaces = fs.existsSync(packagesDir) ? fs.readdirSync(packagesDir).sort() : [];
-    for (const ws of workspaces) {
+    for (const ws of rootWorkspaceNames(dir)) {
       const wsDir = path.join(packagesDir, ws);
       if (!fs.existsSync(path.join(wsDir, 'package.json'))) continue;
       for (const e of blindEdges(wsDir, reported, [wsDir, dir])) {
@@ -2615,9 +2615,12 @@ async function selftest(): Promise<void> {
         vite: '^6.4.2',
         tsx: '^4.21.0',
       },
+      workspaces: ['packages/cli', 'packages/www'],
     });
     w('packages/cli/package.json', { dependencies: { tsx: '^4.22.1' } });
     w('packages/www/package.json', { dependencies: { tsx: '4.22.1' } });
+    // packages/mobile is its own npm project (no workspace of the root), as the real one is: `npm install -w=packages/mobile` fails "No workspaces found", so no step may name it.
+    w('packages/mobile/package.json', { devDependencies: { tsx: '^4.22.1', vite: '^6.4.2' } });
     w('private/account/package.json', { dependencies: { 'react-hook-form': '^7.88.0' } });
     const pk = (name: string, current: string, latest: string): PackageInfo => ({
       name,
@@ -2657,6 +2660,12 @@ async function selftest(): Promise<void> {
       'planner: an in-range bump is `npm update <names>`, ONE call per lockfile covering every workspace and the root, an out-of-range one `npm install name@exact` per manifest, judged per manifest range, in EVERY manifest that declares the package (tsx: root and both workspaces), and an exact pin (pinned, www tsx) installs with --save-exact so it stays exact, while an out-of-range tilde (tilded) installs with the default prefix',
       JSON.stringify(shown) === JSON.stringify(want),
       `got:\n${shown.join('\n')}\nwant:\n${want.join('\n')}`
+    );
+    expect(
+      'planner: a directory under packages/ that the root workspaces list does not name (packages/mobile, its own npm project) is no workspace, so no step carries -w=packages/mobile',
+      JSON.stringify(rootWorkspaceNames(planRoot)) === JSON.stringify(['cli', 'www']) &&
+        !shown.some((s) => s.includes('packages/mobile')),
+      `workspaces: ${JSON.stringify(rootWorkspaceNames(planRoot))}\nsteps:\n${shown.join('\n')}`
     );
     // TRANSITIVE FRESHNESS (2026-10-02): every step carries `--before=<cutoff>`, so npm cannot resolve a transitive release the window has not cleared.
     const cutoff = Date.UTC(2026, 9, 1) - 1;
