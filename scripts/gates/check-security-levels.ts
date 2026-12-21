@@ -61,6 +61,7 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
+import { parseSync } from 'oxc-parser';
 import {
   SECURITY_LEVELS_CONTROL_CHECKS,
   SECURITY_LEVELS_CONTROL_PLANTS,
@@ -340,7 +341,7 @@ export const HONO_CHAIN_MEMBERS = ['route', 'mount', 'basePath'] as const;
 export const HONO_INERT_MEMBERS = ['fetch', 'request', 'fire'] as const;
 /**
  * The members refused outright: a handler that runs outside every route's own middleware (`onError`,
- * `notFound`), or a registration the scan cannot read (`router`, `routes`, `errorHandler`, `getPath`, `_basePath`).
+ * `notFound`), or a registration the judge cannot read (`router`, `routes`, `errorHandler`, `getPath`, `_basePath`).
  */
 export const HONO_REFUSED_MEMBERS = [
   'onError',
@@ -352,263 +353,388 @@ export const HONO_REFUSED_MEMBERS = [
   '_basePath',
 ] as const;
 
-const CLOSER: Readonly<Record<string, string>> = {
-  '(': ')',
-  '[': ']',
-  '{': '}',
-};
-
-/** The index just past the comment opening at `i`, or `i` when no comment opens there. */
-function skipComment(t: string, i: number): number {
-  if (t.startsWith('//', i)) {
-    const nl = t.indexOf('\n', i);
-    return nl < 0 ? t.length : nl;
-  }
-  if (t.startsWith('/*', i)) {
-    const end = t.indexOf('*/', i + 2);
-    return end < 0 ? t.length : end + 2;
-  }
-  return i;
+/** An oxc ESTree node: its type, its source span and its fields. */
+interface AstNode {
+  readonly type: string;
+  readonly start: number;
+  readonly end: number;
+  readonly [k: string]: unknown;
 }
 
-/** The index just past the string or template literal opening at `i`, or -1 when it never closes. */
-function skipLiteral(t: string, i: number): number {
-  const quote = t[i];
-  for (let j = i + 1; j < t.length; j++) {
-    const ch = t[j];
-    if (ch === '\\') j++;
-    else if (ch === quote) return j + 1;
-    else if (quote === '`' && ch === '$' && t[j + 1] === '{') {
-      const close = balancedEnd(t, j + 1);
-      if (close < 0) return -1;
-      j = close;
-    } else if (quote !== '`' && ch === '\n') return -1;
+const isNode = (v: unknown): v is AstNode =>
+  typeof v === 'object' && v !== null && typeof (v as { type?: unknown }).type === 'string';
+
+/** The fields that hold a type, never a value: an identifier under one is a type name, not a use. */
+const TYPE_KEYS = new Set([
+  'typeAnnotation',
+  'typeArguments',
+  'typeParameters',
+  'superTypeArguments',
+  'returnType',
+  'implements',
+]);
+const TYPE_ONLY_NODES = new Set(['TSTypeAliasDeclaration', 'TSInterfaceDeclaration']);
+/** The nodes that wrap a value without changing it, which the judge climbs through. */
+const WRAPPERS = new Set([
+  'ParenthesizedExpression',
+  'TSAsExpression',
+  'TSSatisfiesExpression',
+  'TSNonNullExpression',
+  'TSTypeAssertion',
+  'ChainExpression',
+]);
+
+interface Visit {
+  readonly node: AstNode;
+  readonly parent: AstNode | undefined;
+  readonly key: string;
+  /** Inside a binding pattern (a declarator's name, a parameter, a catch), where an identifier declares a name. */
+  readonly binding: boolean;
+}
+
+/** Every value node of the program with its parent and the field it sits in; type positions are left out. */
+function valueNodes(program: AstNode): Visit[] {
+  const out: Visit[] = [];
+  const walk = (
+    node: AstNode,
+    parent: AstNode | undefined,
+    key: string,
+    binding: boolean
+  ): void => {
+    out.push({ node, parent, key, binding });
+    if (TYPE_ONLY_NODES.has(node.type)) return;
+    for (const [k, v] of Object.entries(node)) {
+      if (TYPE_KEYS.has(k)) continue;
+      // A pattern's default value and a computed key are values; a declarator's name, a parameter and a catch
+      // parameter are bindings.
+      const inner =
+        (node.type === 'AssignmentPattern' && k === 'right') ||
+        (node.type === 'Property' && k === 'key' && node.computed === true)
+          ? false
+          : binding ||
+            (node.type === 'VariableDeclarator' && k === 'id') ||
+            (/Function/.test(node.type) && k === 'params') ||
+            (node.type === 'CatchClause' && k === 'param');
+      if (Array.isArray(v)) {
+        for (const item of v) if (isNode(item)) walk(item, node, k, inner);
+      } else if (isNode(v)) walk(v, node, k, inner);
+    }
+  };
+  walk(program, undefined, '', false);
+  return out;
+}
+
+/** The names a binding pattern declares (`a`, `{ a, b: c }`, `[a, ...d]`, `a = 1`). */
+function patternNames(p: unknown): string[] {
+  if (!isNode(p)) return [];
+  switch (p.type) {
+    case 'Identifier':
+      return [String(p.name)];
+    case 'ObjectPattern':
+      return (p.properties as AstNode[]).flatMap((q) =>
+        patternNames(q.type === 'RestElement' ? q.argument : q.value)
+      );
+    case 'ArrayPattern':
+      return (p.elements as unknown[]).flatMap(patternNames);
+    case 'AssignmentPattern':
+      return patternNames(p.left);
+    case 'RestElement':
+      return patternNames(p.argument);
+    case 'TSParameterProperty':
+      return patternNames(p.parameter);
+    default:
+      return [];
   }
-  return -1;
+}
+
+/** Every name the file declares, once per declaration: variables, parameters, functions, classes, catches, imports. */
+function declaredNames(visits: readonly Visit[]): string[] {
+  const out: string[] = [];
+  for (const { node } of visits) {
+    if (node.type === 'VariableDeclarator') out.push(...patternNames(node.id));
+    if (/Function/.test(node.type))
+      for (const p of (node.params as unknown[] | undefined) ?? []) out.push(...patternNames(p));
+    if (/^(?:Function|Class)(?:Declaration|Expression)$/.test(node.type))
+      out.push(...patternNames(node.id));
+    if (node.type === 'CatchClause') out.push(...patternNames(node.param));
+    if (/^Import(?:Default|Namespace)?Specifier$/.test(node.type))
+      out.push(...patternNames(node.local));
+  }
+  return out;
+}
+
+/** Whether an identifier at this place names a value in scope, rather than a key, a label or a declaration. */
+function isReference({ parent, key, binding }: Visit): boolean {
+  if (!parent || binding) return false;
+  const t = parent.type;
+  if (t === 'MemberExpression' && key === 'property') return parent.computed === true;
+  if (
+    /^(?:Property|MethodDefinition|PropertyDefinition|TSPropertySignature)$/.test(t) &&
+    key === 'key'
+  )
+    return parent.computed === true;
+  if (/Function|^Class/.test(t) && key === 'id') return false;
+  if (t.startsWith('Import') || (t === 'ExportSpecifier' && key === 'exported')) return false;
+  if (/^(?:LabeledStatement|BreakStatement|ContinueStatement)$/.test(t)) return false;
+  return true;
 }
 
 /**
- * The index of the bracket closing the one at `open` (`(`, `[` or `{`), or -1 when the text never closes it,
- * skipping strings, template literals and comments. The offsets of its top-level commas go into `commas`.
- */
-function balancedEnd(t: string, open: number, commas?: number[]): number {
-  const want = [CLOSER[t[open] ?? '']];
-  let i = open + 1;
-  while (i < t.length) {
-    const ch = t[i] ?? '';
-    const past = skipComment(t, i);
-    if (past !== i) {
-      i = past;
-      continue;
-    }
-    if (ch === '"' || ch === "'" || ch === '`') {
-      i = skipLiteral(t, i);
-      if (i < 0) return -1;
-      continue;
-    }
-    if (CLOSER[ch]) want.push(CLOSER[ch]);
-    else if (ch === ')' || ch === ']' || ch === '}') {
-      if (want.pop() !== ch) return -1;
-      if (want.length === 0) return i;
-    } else if (ch === ',' && want.length === 1) commas?.push(i);
-    i++;
-  }
-  return -1;
-}
-
-/**
- * `t` with every comment and the text of every string and template literal blanked to spaces (newlines kept),
- * so offsets stay aligned with `t` and the code inside a template's `${}` stays readable; undefined when a
- * literal never closes, since what follows it cannot be told apart from code.
- */
-function codeOnly(t: string): string | undefined {
-  const out = t.split('');
-  const blank = (from: number, to: number): void => {
-    for (let k = from; k < to && k < out.length; k++) if (out[k] !== '\n') out[k] = ' ';
-  };
-  let open = false;
-  const template = (i: number): number => {
-    let j = i + 1;
-    while (j < t.length) {
-      const ch = t[j];
-      if (ch === '`') return j + 1;
-      if (ch === '\\') {
-        blank(j, j + 2);
-        j += 2;
-      } else if (ch === '$' && t[j + 1] === '{') j = code(j + 2, true) + 1;
-      else {
-        blank(j, j + 1);
-        j++;
-      }
-    }
-    open = true;
-    return j;
-  };
-  const code = (from: number, inBraces: boolean): number => {
-    let depth = 0;
-    let i = from;
-    while (i < t.length) {
-      const past = skipComment(t, i);
-      if (past !== i) {
-        blank(i, past);
-        i = past;
-        continue;
-      }
-      const ch = t[i];
-      if (ch === '"' || ch === "'") {
-        const end = skipLiteral(t, i);
-        if (end < 0) {
-          open = true;
-          return t.length;
-        }
-        blank(i + 1, end - 1);
-        i = end;
-      } else if (ch === '`') i = template(i);
-      else {
-        if (inBraces && ch === '{') depth++;
-        else if (inBraces && ch === '}') {
-          if (depth === 0) return i;
-          depth--;
-        }
-        i++;
-      }
-    }
-    if (inBraces) open = true;
-    return i;
-  };
-  code(0, false);
-  return open ? undefined : out.join('');
-}
-
-/** The top-level arguments of the call whose `(` sits at `open`, trimmed, and the index of its `)`. */
-function callArguments(t: string, open: number): { args: string[]; end: number } | undefined {
-  const commas: number[] = [];
-  const end = balancedEnd(t, open, commas);
-  if (end < 0) return undefined;
-  const cuts = [open, ...commas, end];
-  const args = cuts
-    .slice(1)
-    .map((cut, k) => t.slice((cuts[k] ?? open) + 1, cut).trim())
-    .filter((a) => a !== '');
-  return { args, end };
-}
-
-/**
- * Why a route file is not root-gated, or undefined when it is. The file must bind `rootAuth()` and
- * `requireRole('root')` to names, and every route registered on every Hono instance in it must pass both names
- * as top-level arguments of the route call itself, ahead of the handler (its last argument; for `use` every
- * argument is middleware). The instances are every `new ...Hono` and `createApp()` binding and every name
- * bound from one (an alias, `basePath`, a route call's return); a call chained onto one is read too, across any
- * whitespace and comments. The scan reads code only (comments and string text blanked), and the arguments are
- * the call's own balanced argument list, so a name inside the handler body or after the call never counts. Each
- * use of an instance name is judged: a member call by HONO_ROUTE_MEMBERS, HONO_CHAIN_MEMBERS and
- * HONO_INERT_MEMBERS, anything else refused (`onError`, `notFound`, `router`, a computed `app['post']`, an
- * unknown member), and a bare use passes only as a declaration, an alias, a `return`/`export default`, a
- * `typeof`, or the target of a mount. A mount (`route`, `mount`) must take a same-file instance (`mount` also
- * its `.fetch`) and nothing more. An unbound instance, a call the scan cannot close, a literal that never closes, an instance
- * handed anywhere else, or a gate applied some other way (`app.use(auth)` alone) is refused, the safe direction.
+ * Why a route file is not root-gated, or undefined when it is. The file is parsed (oxc, the parser the repo's
+ * other source gates share; typescript 7 ships no in-process parser), so the judge reads real call, member and
+ * binding nodes and a comment, a string or a line break cannot hide one.
+ *
+ * The file must bind `rootAuth()` and `requireRole('root')` with `const`, each name declared nowhere else (a
+ * parameter of the same name would pass an ungated value under it). The Hono instances are every `new` of a
+ * Hono class (any `...Hono`, or a local name imported as `Hono` from hono), every `createApp()`, every call on an
+ * instance that returns one (a route, `route`, `mount`, `basePath`), and every name bound to one. A Hono class
+ * name used other than by `new` (`extends Hono`, passed along) is refused.
+ *
+ * Every use of an instance is judged where it sits, after climbing parentheses, casts, `!` and `?.`:
+ * - a member: computed (`app['post']`, `app.get(...)?.['post']`) is refused, and a named one is sorted by
+ *   HONO_ROUTE_MEMBERS, HONO_CHAIN_MEMBERS and HONO_INERT_MEMBERS (anything else refused). A route or chain member
+ *   must be called on the spot, and its result is an instance judged the same way, which is how a chain is
+ *   followed to its end.
+ * - a route call: its leading path arguments (string, template or array literals) are skipped, and the next two
+ *   arguments must be the `rootAuth()` and `requireRole('root')` names, in either order, so no middleware runs
+ *   ahead of the gates; a non-`use` route needs a handler after them, and a spread argument is refused.
+ * - `route`/`mount`: exactly two arguments, the second a same-file instance (for `mount` also its `.fetch`).
+ * - a bare use passes only as a `const`/`let`/`var` name's whole initializer, a `return`, an `export default`, an
+ *   expression statement, a `typeof`, or the target of a mount. Anywhere else (an argument to any other call,
+ *   an inner arrow's result, an assignment, an object, a destructuring, `export { }`) routes could be added where
+ *   the judge cannot follow, and it is refused.
+ *
+ * A file oxc cannot parse, or one with no route, is refused: the safe direction.
  */
 export function rootGateProblem(text: string): string | undefined {
-  const code = codeOnly(text);
-  if (code === undefined) return 'it holds a string or template literal the scan cannot close';
-  // A binding counts only where it is code, never inside a comment or a string.
-  const firstInCode = (re: RegExp): RegExpExecArray | undefined => {
-    for (const m of text.matchAll(re)) if (code[m.index] === text[m.index]) return m;
+  const parsed = parseSync('route.ts', text, { sourceType: 'module', lang: 'ts' });
+  if (parsed.errors.length > 0)
+    return `it does not parse (${parsed.errors[0]?.message ?? 'unknown error'}), so its routes cannot be read`;
+  const visits = valueNodes(parsed.program as unknown as AstNode);
+  const lineOf = (at: number): number => text.slice(0, at).split('\n').length;
+  const parentOf = new Map<AstNode, Visit>(visits.map((v) => [v.node, v]));
+  const name = (n: unknown): string | undefined =>
+    isNode(n) && n.type === 'Identifier' ? String(n.name) : undefined;
+  const unwrap = (n: AstNode): AstNode => {
+    let cur = n;
+    while (WRAPPERS.has(cur.type) && isNode(cur.expression)) cur = cur.expression;
+    return cur;
+  };
+  /** The node's context: the first parent that is not a wrapper, the field it holds the value in, and the value. */
+  const climb = (n: AstNode): { parent: AstNode | undefined; key: string; child: AstNode } => {
+    let child = n;
+    let v = parentOf.get(child);
+    while (v?.parent && WRAPPERS.has(v.parent.type)) {
+      child = v.parent;
+      v = parentOf.get(child);
+    }
+    return { parent: v?.parent, key: v?.key ?? '', child };
+  };
+
+  // The gates: a const binding of rootAuth() and of requireRole('root'), each name declared once in the file.
+  const gateName = (want: (init: AstNode) => boolean): string | undefined => {
+    for (const { node, parent } of visits)
+      if (
+        node.type === 'VariableDeclarator' &&
+        parent?.kind === 'const' &&
+        isNode(node.init) &&
+        want(unwrap(node.init))
+      )
+        return name(node.id);
     return undefined;
   };
-  const auth = firstInCode(/\bconst\s+([\w$]+)\s*=\s*rootAuth\(\)/g)?.[1];
-  if (!auth) return 'it never binds rootAuth() to a name';
-  const root = firstInCode(/\bconst\s+([\w$]+)\s*=\s*requireRole\(\s*['"]root['"]\s*\)/g)?.[1];
-  if (!root) return "it never binds requireRole('root') to a name";
-  const built = /\bnew\s+[\w$]*Hono\b|\bcreateApp\s*\(/g;
-  const binding =
-    /\b(?:const|let|var)\s+([\w$]+)\s*(?::[^=;]+)?=\s*(?:new\s+[\w$]*Hono\b|[^;=\n]*?\bcreateApp\s*\()/g;
-  const apps = new Set([...code.matchAll(binding)].map((m) => m[1] ?? ''));
-  if (apps.size === 0) return 'it builds no Hono app';
-  const unbound = [...code.matchAll(built)].length - [...code.matchAll(binding)].length;
-  if (unbound > 0)
-    return `it builds ${unbound} Hono instance(s) bound to no name, whose routes cannot be followed`;
-  const esc = (name: string): string => name.replace(/\$/g, '\\$');
-  const aliasOf = (): RegExp =>
-    new RegExp(
-      `\\b(?:const|let|var)\\s+([\\w$]+)\\s*(?::[^=;]+)?=\\s*(?:${[...apps].map(esc).join('|')})(?![\\w$])`,
-      'g'
+  const callOf = (n: AstNode, callee: string): boolean =>
+    n.type === 'CallExpression' && name(n.callee) === callee;
+  const auth = gateName((n) => callOf(n, 'rootAuth') && (n.arguments as unknown[]).length === 0);
+  if (!auth) return 'it never binds rootAuth() to a const name';
+  const root = gateName((n) => {
+    const args = n.arguments as AstNode[] | undefined;
+    return (
+      callOf(n, 'requireRole') &&
+      args?.length === 1 &&
+      args[0]?.type === 'Literal' &&
+      args[0].value === 'root'
     );
-  for (let grew = true; grew; ) {
-    grew = false;
-    for (const m of code.matchAll(aliasOf()))
-      if (m[1] && !apps.has(m[1])) {
-        apps.add(m[1]);
-        grew = true;
-      }
-  }
-  const aliasInits = new Set([...code.matchAll(aliasOf())].map((m) => m.index + m[0].length));
-  const lineOf = (at: number): number => text.slice(0, at).split('\n').length;
+  });
+  if (!root) return "it never binds requireRole('root') to a const name";
+  const declared = declaredNames(visits);
+  for (const gate of [auth, root])
+    if (declared.filter((d) => d === gate).length !== 1)
+      return `the gate name ${gate} is declared more than once, so a use of it may not be the gate`;
+
+  // The Hono classes: any `...Hono` name, and every local name imported as Hono from hono.
+  const honoClasses = new Set<string>(['Hono']);
+  for (const { node, parent } of visits)
+    if (
+      node.type === 'ImportSpecifier' &&
+      name(node.imported) === 'Hono' &&
+      parent?.type === 'ImportDeclaration' &&
+      /^hono(?:\/|$)/.test(String((parent.source as AstNode | undefined)?.value ?? ''))
+    )
+      honoClasses.add(name(node.local) ?? '');
+  const isHonoClass = (n: string | undefined): boolean =>
+    n !== undefined && (honoClasses.has(n) || n.endsWith('Hono'));
+
   const routeMembers: readonly string[] = HONO_ROUTE_MEMBERS;
   const chainMembers: readonly string[] = HONO_CHAIN_MEMBERS;
   const inertMembers: readonly string[] = HONO_INERT_MEMBERS;
-  const mountTargets: [number, number][] = [];
-  const bareUses: [number, string][] = [];
-  // A member after `at` (`.name` or `?.name`, across blanked comments), and whether a call opens after it.
-  const memberAfter = (at: number): { name: string; open: number | undefined } | undefined => {
-    const m = /^\s*\??\.\s*([\w$]+)\s*(\()?/.exec(code.slice(at));
-    if (!m) return undefined;
-    return { name: m[1] ?? '', open: m[2] ? at + m[0].length - 1 : undefined };
-  };
-  let routes = 0;
-  const instance = new RegExp(`(?<![\\w$])(?:${[...apps].map(esc).join('|')})(?![\\w$])`, 'g');
-  for (const m of code.matchAll(instance)) {
-    const before = code.slice(0, m.index).trimEnd();
-    if (/(?<!\.)\.$/.test(before) || /\b(?:const|let|var)$/.test(before)) continue;
-    let at = m.index + m[0].length;
-    if (/^\s*\[/.test(code.slice(at)))
-      return `line ${lineOf(m.index)} reads ${m[0]} by a computed member, which the scan cannot judge`;
-    let member = memberAfter(at);
-    if (!member) {
-      bareUses.push([m.index, m[0]]);
-      continue;
+  const memberName = (m: AstNode): string | undefined =>
+    m.computed ? undefined : name(m.property);
+  /** A `new` of a Hono class or a createApp() call: an instance this node builds, not one a chain returns. */
+  const builds = (n: AstNode): boolean => {
+    if (n.type === 'NewExpression') {
+      const c = unwrap(n.callee as AstNode);
+      return isHonoClass(name(c) ?? (c.type === 'MemberExpression' ? memberName(c) : undefined));
     }
-    while (member) {
-      const { name, open } = member;
-      if (inertMembers.includes(name)) break;
-      if (open === undefined || !(routeMembers.includes(name) || chainMembers.includes(name)))
-        return `line ${lineOf(at)} uses .${name} of a Hono instance, which ${
-          (HONO_REFUSED_MEMBERS as readonly string[]).includes(name)
-            ? 'registers a handler outside the own middleware of every route, or one the scan cannot read'
-            : 'is not a route, a mount or a basePath the scan reads'
-        }`;
-      const call = callArguments(code, open);
-      if (!call)
-        return `the call at line ${lineOf(open)} (.${name}() has an argument list the scan cannot close`;
-      const shown = callArguments(text, open)?.args ?? call.args;
-      if (name === 'route' || name === 'mount') {
-        const sub = call.args[1] ?? '';
-        const target = name === 'route' ? sub : sub.replace(/\s*\.\s*fetch$/, '');
-        if (call.args.length !== 2 || !apps.has(target))
-          return `the mount at line ${lineOf(open)} (.${name}(${shown.join(', ')})) is not of a Hono instance built in this file, so its routes cannot be judged`;
-        mountTargets.push([open, call.end]);
-      } else if (name !== 'basePath') {
-        routes++;
-        const middleware = name === 'use' ? call.args : call.args.slice(0, -1);
-        for (const [label, gate] of [
-          ['rootAuth()', auth],
-          ["requireRole('root')", root],
-        ] as const)
-          if (!middleware.includes(gate))
-            return `the route at line ${lineOf(open)} (.${name}(${shown[0] ?? ''}, ...)) lacks ${label} (${gate}) among its middleware`;
+    if (n.type !== 'CallExpression') return false;
+    const c = unwrap(n.callee as AstNode);
+    return (
+      name(c) === 'createApp' || (c.type === 'MemberExpression' && memberName(c) === 'createApp')
+    );
+  };
+  const apps = new Set<string>();
+  /** Whether a value node is a Hono instance: built here, a name bound to one, or a call on one that returns one. */
+  const isInstance = (raw: AstNode): boolean => {
+    const n = unwrap(raw);
+    if (n.type === 'Identifier') return apps.has(String(n.name));
+    if (builds(n)) return true;
+    if (n.type !== 'CallExpression') return false;
+    const c = unwrap(n.callee as AstNode);
+    if (c.type !== 'MemberExpression') return false;
+    const m = memberName(c);
+    return (
+      m !== undefined &&
+      (routeMembers.includes(m) || chainMembers.includes(m)) &&
+      isInstance(c.object as AstNode)
+    );
+  };
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const { node } of visits) {
+      const bound = name(node.id);
+      if (
+        node.type === 'VariableDeclarator' &&
+        bound &&
+        !apps.has(bound) &&
+        isNode(node.init) &&
+        isInstance(node.init)
+      ) {
+        apps.add(bound);
+        grew = true;
       }
-      at = call.end + 1;
-      member = memberAfter(at);
     }
   }
-  // A bare use is a declaration's alias, a return or export, or a mount target; anywhere else routes could be
-  // added where the scan cannot follow.
-  for (const [at, name] of bareUses) {
-    const before = code.slice(0, at).trimEnd();
-    if (aliasInits.has(at + name.length)) continue;
-    if (/\b(?:return|export\s+default|typeof)$/.test(before)) continue;
-    if (mountTargets.some(([open, end]) => at > open && at < end)) continue;
-    return `line ${lineOf(at)} hands the Hono instance ${name} somewhere the scan cannot follow`;
+  if (apps.size === 0) return 'it builds no Hono app bound to a name';
+
+  // The uses to judge: every instance a node starts (a reference to an instance name, a `new`, a createApp()),
+  // and every Hono class name.
+  const starts: AstNode[] = [];
+  for (const visit of visits) {
+    const { node, parent, key } = visit;
+    if (node.type === 'Identifier' && isReference(visit)) {
+      const n = String(node.name);
+      if (apps.has(n)) starts.push(node);
+      else if (isHonoClass(n) && !(parent?.type === 'NewExpression' && key === 'callee'))
+        return `line ${lineOf(node.start)} uses the Hono class ${n} other than by new, so its instances cannot be followed`;
+    } else if (builds(node)) starts.push(node);
+  }
+
+  const mountTargets = new Set<AstNode>();
+  const middlewareOf = (
+    member: string,
+    args: readonly AstNode[],
+    at: number
+  ): string | undefined => {
+    if (args.some((a) => a.type === 'SpreadElement'))
+      return `the route at line ${lineOf(at)} (.${member}()) spreads an argument, which can hide middleware ahead of the gates`;
+    const isPath = (a: AstNode): boolean => {
+      const u = unwrap(a);
+      return (
+        (u.type === 'Literal' && typeof u.value === 'string') ||
+        u.type === 'TemplateLiteral' ||
+        (u.type === 'ArrayExpression' &&
+          (u.elements as unknown[]).every((e) => isNode(e) && isPath(e)))
+      );
+    };
+    let k = 0;
+    while (k < args.length && isPath(args[k] as AstNode)) k++;
+    const gates = args.slice(k, k + 2).map((a) => name(unwrap(a)));
+    const shown = args[0] && isPath(args[0]) ? text.slice(args[0].start, args[0].end) : '';
+    for (const [label, gate] of [
+      ['rootAuth()', auth],
+      ["requireRole('root')", root],
+    ] as const)
+      if (!gates.includes(gate))
+        return `the route at line ${lineOf(at)} (.${member}(${shown}, ...)) lacks ${label} (${gate}) as one of its first two middleware`;
+    if (member !== 'use' && args.length < k + 3)
+      return `the route at line ${lineOf(at)} (.${member}(${shown}, ...)) has no handler after its gates`;
+    return undefined;
+  };
+
+  let routes = 0;
+  const judged = new Set<AstNode>();
+  const queue = [...starts];
+  const handoff = (n: AstNode, what: string): string =>
+    `line ${lineOf(n.start)} hands the Hono instance ${what} somewhere the judge cannot follow`;
+  const label = (n: AstNode): string =>
+    text.slice(n.start, n.end).replace(/\s+/g, ' ').slice(0, 60);
+  // Mount targets are marked before the bare uses are judged, so a target is known whichever comes first.
+  const verdicts: Array<() => string | undefined> = [];
+  while (queue.length > 0) {
+    const use = queue.shift() as AstNode;
+    if (judged.has(use)) continue;
+    judged.add(use);
+    const { parent, key, child } = climb(use);
+    if (parent?.type === 'MemberExpression' && key === 'object') {
+      const member = memberName(parent);
+      if (member === undefined)
+        return `line ${lineOf(parent.start)} reads ${label(child)} by a computed member, which the judge cannot sort`;
+      if (inertMembers.includes(member)) continue;
+      if (!(routeMembers.includes(member) || chainMembers.includes(member)))
+        return `line ${lineOf(parent.start)} uses .${member} of a Hono instance, which ${
+          (HONO_REFUSED_MEMBERS as readonly string[]).includes(member)
+            ? 'registers a handler outside the own middleware of every route, or one the judge cannot read'
+            : 'is not a route, a mount or a basePath the judge reads'
+        }`;
+      const call = climb(parent);
+      if (call.parent?.type !== 'CallExpression' || call.key !== 'callee')
+        return `line ${lineOf(parent.start)} reads .${member} of a Hono instance without calling it there, so what it registers cannot be judged`;
+      const args = call.parent.arguments as AstNode[];
+      if (member === 'route' || member === 'mount') {
+        const target = args[1] ? unwrap(args[1]) : undefined;
+        const ok =
+          args.length === 2 &&
+          target !== undefined &&
+          (isInstance(target) ||
+            (member === 'mount' &&
+              target.type === 'MemberExpression' &&
+              memberName(target) === 'fetch' &&
+              isInstance(target.object as AstNode)));
+        if (!ok)
+          return `the mount at line ${lineOf(call.parent.start)} (${label(call.parent)}) is not of a Hono instance built in this file, so its routes cannot be judged`;
+        if (target) mountTargets.add(target);
+      } else if (member !== 'basePath') {
+        const problem = middlewareOf(member, args, call.parent.start);
+        if (problem) return problem;
+        routes++;
+      }
+      queue.push(call.parent);
+      continue;
+    }
+    verdicts.push(() => {
+      if (parent?.type === 'VariableDeclarator' && key === 'init')
+        return name(parent.id) ? undefined : handoff(use, `${label(child)} to a destructuring`);
+      if (parent?.type === 'ReturnStatement' || parent?.type === 'ExportDefaultDeclaration')
+        return undefined;
+      if (parent?.type === 'ExpressionStatement') return undefined;
+      if (parent?.type === 'UnaryExpression' && parent.operator === 'typeof') return undefined;
+      if (mountTargets.has(unwrap(child)) || mountTargets.has(use)) return undefined;
+      return handoff(use, label(child));
+    });
+  }
+  for (const verdict of verdicts) {
+    const problem = verdict();
+    if (problem) return problem;
   }
   if (routes === 0) return 'it registers no route, so there is nothing to prove gated';
   return undefined;

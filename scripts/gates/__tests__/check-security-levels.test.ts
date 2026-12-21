@@ -215,6 +215,53 @@ const plants: Record<string, string> = {
     '  return app;',
     '  holder.app = app;\n  return app;'
   ),
+  'an ungated route chained by computed member after a route call': gated.replace(
+    '  return app;',
+    "  app.get('/c', auth, root, h)['post']('/d', h);\n  return app;"
+  ),
+  'an ungated route chained by optional computed member': gated.replace(
+    '  return app;',
+    "  app.get('/c', auth, root, h)?.['post']('/d', h);\n  return app;"
+  ),
+  'an instance handed to a helper inside a mount argument': gated.replace(
+    '  return app;',
+    "  const sub = new Hono();\n  sub.get('/x', auth, root, h);\n  app.mount(register(app), sub.fetch);\n  return app;"
+  ),
+  'an instance handed to a helper inside a route() path': gated.replace(
+    '  return app;',
+    '  const sub = new Hono();\n  app.route(register(app), sub);\n  return app;'
+  ),
+  'a middleware ahead of the gates': gated.replace(
+    "'/a', auth, root,",
+    "'/a', earlyExit, auth, root,"
+  ),
+  'a spread argument hiding middleware': gated.replace(
+    "'/a', auth, root,",
+    "'/a', ...early, auth, root,"
+  ),
+  'a gate name shadowed by a parameter': gated.replace(
+    '  return app;',
+    "  const reg = (auth) => app.get('/s', auth, root, h);\n  return app;"
+  ),
+  'a route method read off the instance and called detached': gated.replace(
+    '  return app;',
+    "  const g = app.get;\n  g('/d', h);\n  return app;"
+  ),
+  'an instance destructured': gated.replace(
+    '  return app;',
+    '  const { post } = app;\n  return app;'
+  ),
+  'an instance returned from an inner arrow': gated.replace(
+    '  return app;',
+    '  const leak = () => app;\n  return app;'
+  ),
+  'a subclass of Hono': gated.replace(
+    '  return app;',
+    '  class Sub extends Hono {}\n  return app;'
+  ),
+  'a Hono imported under another name': gated
+    .replace('  return app;', "  const other = new H();\n  other.get('/o', h);\n  return app;")
+    .replace('\nexport function r()', "\nimport { Hono as H } from 'hono';\nexport function r()"),
 };
 // Every plant is judged before the assertion, so one red names every hole at once.
 const missed: string[] = [];
@@ -252,6 +299,22 @@ const controls: Record<string, string> = {
   'instance names and members inside comments and strings': gated.replace(
     '  return app;',
     "  // app.notFound(h) and app.router are named here, and so is new Hono()\n  const note = 'app.onError(h); registerMore(app)';\n  return app;"
+  ),
+  'a gated optional chain through a cast': gated.replace(
+    '  return app;',
+    "  (app as Hono).get('/c', root, auth, h)?.post('/d', auth, root, h);\n  return app;"
+  ),
+  'a gated mount() and route() beside a gated chained route': gated.replace(
+    '  return app;',
+    "  const sub = new Hono();\n  sub.get('/x', auth, root, h);\n  app.mount('/m', sub.fetch).get('/y', auth, root, h);\n  app.route('/r', sub);\n  return app;"
+  ),
+  'a gated use() with a path and a typeof the instance': gated.replace(
+    '  return app;',
+    "  app.use('/p/*', auth, root, elevated);\n  const t: typeof app | undefined = undefined;\n  return app;"
+  ),
+  'the Hono type named in a signature': gated.replace(
+    '  return app;',
+    "  const name = (x: Hono): string => 'n';\n  return app;"
   ),
   'an exported instance and a test request': gated.replace(
     '  return app;',
