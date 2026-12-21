@@ -1989,6 +1989,10 @@ def _timed_out(done) -> bool:
 # A gate run whose report file holds no `gate` row this many seconds after it started is stopped and named stalled (0 disables the watchdog). Batch 2875 (2026-12-21) ran 129 gates for the whole 5400 s check bound and settled none of them, so 90 minutes went to a run that had stalled at its start. A run that settles even one gate is never cut by this bound, however slowly the rest follow.
 GATE_STALL = _env_seconds("REDIACC_LAND_GATE_STALL", 600.0)
 GATE_STALL_POLL = 2.0
+# The bound is per run: never under GATE_STALL, and never under GATE_STALL_FACTOR times the longest expected duration of a gate the run selects, so a run of slow gates alone (`check:ci-account-server`, 400 to 2000 s on this host) is never cut before its first gate could settle. The expected duration is the larger of a gate's ewma and its largest recent wall in the runner's own measurement file (`GATE_DURATIONS_REL`, milliseconds, the numbers scripts/ci-runner/gate-timeout.ts derives its kill timer from); a gate measured nowhere that the lock declares `slow` counts its `budgetS`, or GATE_STALL_UNMEASURED_SLOW when it declares none (gate-timeout.ts GATE_TIMEOUT_UNMEASURED_SLOW_MS). An unmeasured gate not declared slow adds nothing.
+GATE_STALL_FACTOR = 1.5
+GATE_STALL_UNMEASURED_SLOW = 1800.0
+GATE_DURATIONS_REL = pathlib.PurePath(".ci", "cache", "gate-durations.json")
 # The runner's stdout and stderr of each gate run are copied to `<git-common-dir>/rediacc-land-queue/gates.<stamp>.<pid>.<n>.log`, so a stall or a run that left no report can be read after the fact; the newest `GATES_LOG_KEEP` are kept.
 GATES_LOG_DIR = "rediacc-land-queue"
 GATES_LOG_KEEP = 40
@@ -2009,6 +2013,50 @@ def _report_has_gate_row(path) -> bool:
         if isinstance(row, dict) and row.get("t") == "gate":
             return True
     return False
+
+
+def _expected_seconds(row):
+    """The longest wall a `gate-durations.json` row expects, in seconds (the larger of `ewma` and the largest of `recent`, both milliseconds); None when the row holds neither."""
+    if not isinstance(row, dict):
+        return None
+    walls = [row.get("ewma"), *(row.get("recent") or ())]
+    found = [w for w in walls if isinstance(w, (int, float)) and not isinstance(w, bool) and w > 0]
+    return max(found) / 1000.0 if found else None
+
+
+def stall_bound(live, ids, lock_rel="", base=None):
+    """The stall bound of one gate run of `ids` in the checkout `live`: `max(base, GATE_STALL_FACTOR x the longest expected duration among ids)`, `base` defaulting to `GATE_STALL` (0 keeps the watchdog off). The durations come from `GATE_DURATIONS_REL`, a slow gate's declaration from the lock at `lock_rel` ("" reads none); a file that cannot be read gives nothing, so the bound falls back to `base` for the gates it would have named."""
+    floor = GATE_STALL if base is None else base
+    if not floor:
+        return floor
+    try:
+        doc = json.loads((pathlib.Path(live) / GATE_DURATIONS_REL).read_text(encoding="utf-8"))
+        measured = doc.get("gates", doc) if isinstance(doc, dict) else {}
+    except (OSError, ValueError):
+        measured = {}
+    slow: dict = {}
+    if lock_rel:
+        try:
+            rows = json.loads((pathlib.Path(live) / lock_rel).read_text(encoding="utf-8"))
+            slow = {
+                r["id"]: r.get("budgetS")
+                for r in rows
+                if isinstance(r, dict) and isinstance(r.get("id"), str) and r.get("slow")
+            }
+        except (OSError, ValueError, TypeError):
+            slow = {}
+    longest = 0.0
+    for gate in ids:
+        seconds = _expected_seconds(measured.get(gate) if isinstance(measured, dict) else None)
+        if seconds is None and gate in slow:
+            budget = slow[gate]
+            seconds = (
+                float(budget)
+                if isinstance(budget, (int, float)) and not isinstance(budget, bool) and budget > 0
+                else GATE_STALL_UNMEASURED_SLOW
+            )
+        longest = max(longest, seconds or 0.0)
+    return max(floor, GATE_STALL_FACTOR * longest)
 
 
 def gates_log_path(live) -> pathlib.Path:
@@ -2961,12 +3009,14 @@ def _land_batch(
     if repeated:
         emit("refused: the batch names %s more than once" % ", ".join(repeated))
         return 1
-    lives = {os.path.realpath(str(item.plan.live)) for item in leases}
+    # A refused lease lands nothing, so its checkout does not decide the batch's (a lease with no record names the main checkout whatever the batch lands into).
+    landable = [item for item in leases if not item.refused] or leases
+    lives = {os.path.realpath(str(item.plan.live)) for item in landable}
     if len(lives) != 1:
         emit("refused: the leases land into different checkouts (%s)" % ", ".join(sorted(lives)))
         return 1
     # A named lease whose hold is open is deferred before any pick, as `--batch-all` already skips it (`hold_of(id)` -> the `held for #<item>: <reason>` text, or "").
-    reader = hold_of or (lambda i: open_hold_text(leases[0].plan.live, i))
+    reader = hold_of or (lambda i: open_hold_text(landable[0].plan.live, i))
     parked = []
     for item in leases:
         held_why, unreadable = _hold_line(reader, item.plan.lease_id)
@@ -3725,7 +3775,8 @@ class Gates:
         )
         log_path = gates_log_path(self.live)
         self.emit("note: the runner's output of this gate run is copied to %s" % log_path)
-        done = _gate_bash(self.live, command, self.report, log_path)
+        bound = stall_bound(self.live, ids, getattr(self.commands, "lock", ""))
+        done = _gate_bash(self.live, command, self.report, log_path, stall=bound)
         stalled = bool(getattr(done, "stalled", False))
         rc, was_killed = land_preflight.killed_rc(done.returncode)
         try:
@@ -3740,11 +3791,8 @@ class Gates:
             why = "timed out and was stopped"
         elif stalled:
             why = (
-                "settled no gate within %d s (REDIACC_LAND_GATE_STALL) and was stopped as stalled; its output is in %s"
-                % (
-                    GATE_STALL,
-                    log_path,
-                )
+                "settled no gate within %d s (the run's stall bound: REDIACC_LAND_GATE_STALL, or %.1f x its slowest gate's expected wall) and was stopped as stalled; its output is in %s"
+                % (bound, GATE_STALL_FACTOR, log_path)
             )
         elif was_killed:
             why = "was killed (rc %d)" % rc

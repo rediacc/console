@@ -41,6 +41,8 @@ def row(doc, how="a"):
 row({"t": "run", "v": 1, "planned": ids}, "w")
 if mode == "never":
     time.sleep(60)
+if mode == "late":
+    time.sleep(1.5)
 for k, gate in enumerate(ids):
     if mode == "slow":
         time.sleep(0.3 if k == 0 else 1.2)
@@ -163,3 +165,64 @@ def test_control_the_queue_floor_carries_no_run_weight(tmp_path, monkeypatch):
     lq.default_floor(tmp_path)
     assert not any("REDIACC_RUN_WEIGHT" in str(a) for a in seen["argv"]), seen
     assert "REDIACC_RUN_WEIGHT" not in (seen["env"] or {}), seen
+
+
+def plant_durations(live, walls_ms):
+    path = live / run.GATE_DURATIONS_REL
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps({"gates": {g: {"ewma": ms, "recent": [ms]} for g, ms in walls_ms.items()}}),
+        encoding="utf-8",
+    )
+
+
+def test_a_run_of_one_gate_expected_at_1800_s_is_not_cut_at_600_s(live, monkeypatch):
+    monkeypatch.setattr(run, "GATE_STALL", 600.0)
+    plant_durations(live, {"check:ci-account-server": 1_800_000, "check:fast": 2_000})
+    assert run.stall_bound(live, ["check:ci-account-server"]) == 2700.0
+    assert run.stall_bound(live, ["check:fast"]) == 600.0, "a fast run keeps the floor"
+
+
+def test_a_run_whose_slow_gate_settles_after_the_floor_is_not_cut(tmp_path, live, monkeypatch):
+    """Scaled down: a floor of 0.5 s and a gate expected at 2 s give a 3 s bound, and the first row at 1.5 s is inside it. Red with one fixed bound for every run."""
+    monkeypatch.setattr(run, "GATE_STALL", 0.5)
+    plant_durations(live, {"g-slow": 2_000})
+    lines: list[str] = []
+    gates, runs = stub_gates(tmp_path, live, ["late"], lines)
+    result = gates.run_only(["g-slow"])
+    assert runs() == 1, lines
+    assert result.finished, result
+    assert not result.stalled, result
+
+
+def test_control_a_run_of_short_gates_that_settles_nothing_is_still_cut(
+    tmp_path, live, monkeypatch
+):
+    monkeypatch.setattr(run, "GATE_STALL", 0.5)
+    plant_durations(live, {"g1": 100, "g2": 200})
+    lines: list[str] = []
+    gates, _runs = stub_gates(tmp_path, live, ["never"], lines)
+    began = time.monotonic()
+    result = gates.run_only(["g1", "g2"])
+    assert time.monotonic() - began < 30
+    assert result.stalled, result
+
+
+def test_an_unmeasured_slow_gate_counts_its_budget_or_the_unmeasured_ceiling(live, monkeypatch):
+    monkeypatch.setattr(run, "GATE_STALL", 600.0)
+    (live / "lock.json").write_text(
+        json.dumps(
+            [
+                {"id": "check:budgeted", "slow": True, "budgetS": 900},
+                {"id": "check:bare-slow", "slow": True},
+                {"id": "check:fast"},
+            ]
+        ),
+        encoding="utf-8",
+    )
+    assert run.stall_bound(live, ["check:budgeted"], "lock.json") == 1350.0
+    assert (
+        run.stall_bound(live, ["check:bare-slow"], "lock.json")
+        == 1.5 * run.GATE_STALL_UNMEASURED_SLOW
+    )
+    assert run.stall_bound(live, ["check:fast"], "lock.json") == 600.0

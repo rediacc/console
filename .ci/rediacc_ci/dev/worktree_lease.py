@@ -1891,12 +1891,16 @@ def _batch_item(root, lease_id, me):
 
 
 def _batch_item_or_refused(root, lease_id, me):
-    """`_batch_item`, except a lease `land_plan` refuses (a closed Plan-Box, a missing trailer) becomes a `refused_lease`, so `land_batch` defers it alone with the refusal text and the rest of the batch lands. A single-lease `land <id>` does not come through here and still refuses."""
+    """`_batch_item`, except a lease `land_plan` refuses (a closed Plan-Box, a missing trailer) becomes a `refused_lease`, so `land_batch` defers it alone with the refusal text and the rest of the batch lands. So does a lease with no record (batch 2900 lost 8 leases to `no lease record agent-aedec30c08b300216`): its plan names the main checkout, and `land_batch` judges the batch's checkout from the leases it may land. A single-lease `land <id>` does not come through here and still refuses."""
     try:
         return _batch_item(root, lease_id, me)
     except LeaseRefusedError as exc:
-        if not (_main_checkout(root) / ".git" / RECORD_DIR / ("%s.json" % lease_id)).is_file():
-            raise  # a lease with no record is no lease to defer: the batch is mis-named and refuses
+        main = _main_checkout(root)
+        record = main / ".git" / RECORD_DIR / ("%s.json" % lease_id)
+        if not record.is_file():
+            return worktree_land_run.refused_lease(
+                main, lease_id, "%s (no file %s)" % (exc, record)
+            )
         live = _live_dir(root, _record_of(root, lease_id))
         return worktree_land_run.refused_lease(live, lease_id, exc)
 

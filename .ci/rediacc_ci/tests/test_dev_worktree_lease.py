@@ -1889,17 +1889,14 @@ def test_land_batch_all_with_nothing_to_land_is_refused(landing, monkeypatch, ca
     assert spike.must(landing.repo.root, "rev-parse", "HEAD") == head
 
 
-def test_land_batch_refuses_when_one_lease_is_refused_and_lands_nothing(
-    landing, monkeypatch, capsys
-):
-    head = spike.must(landing.repo.root, "rev-parse", "HEAD")
+def test_land_batch_defers_a_lease_with_no_record_alone(landing, monkeypatch, capsys):
+    """Batch 2900: one lease with no record refused the whole batch; it is deferred alone and the batch goes on without it."""
     rc, out, _seen = land_batch_in_process(
         landing.repo, monkeypatch, capsys, "--batch", LAND_ID, "nosuch", "--all", "--me", "feedface"
     )
-    assert rc == 1
-    assert "no lease record nosuch" in out.err
-    assert spike.must(landing.repo.root, "rev-parse", "HEAD") == head
-    assert landing.tree.is_dir()
+    assert rc == 1, "a deferral is not a clean batch"
+    assert "deferred: lease nosuch: refused for landing: no lease record nosuch" in out.out, out
+    assert "refused: no lease record" not in out.err, out
 
 
 @pytest.mark.parametrize(
