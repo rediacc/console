@@ -3526,8 +3526,9 @@ def cmd_gc(args):
     return code
 
 
-# Sized from the granted cores like every other parallel tool here (core_lease.granted_cores, the fixed-width policy of check:ci-record-paths): each lease row is local git work, not a remote request limit.
-LEASE_ROW_WORKERS = max(2, core_lease.granted_cores())
+def lease_row_workers(environ=None):
+    """The thread count that reads lease rows: the granted cores (core_lease.granted_cores), at least 2. Each row is local git work, not a remote request limit, so the width follows the grant (the fixed-width policy of check:ci-record-paths); it is read when rows are read, not at import."""
+    return max(2, core_lease.granted_cores(environ))
 
 
 def lease_rows(root):
@@ -3548,7 +3549,7 @@ def lease_rows(root):
         return _lease_facts(world, lease_id, path, record)
 
     # Each lease costs about half a second of independent read-only git calls, so 153 leases read one after another took over 90 seconds on a loaded host and the STATE.md generator timed out (#3d5853a6). The reads run in a thread pool; the rows keep their sorted order.
-    with concurrent.futures.ThreadPoolExecutor(max_workers=LEASE_ROW_WORKERS) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=lease_row_workers()) as pool:
         all_facts = list(pool.map(facts_of, ids))
     for lease_id, facts in zip(ids, all_facts, strict=True):
         record = world.records.get(lease_id) or {}

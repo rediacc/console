@@ -24,7 +24,7 @@ from typing import Any, NamedTuple, cast
 
 import pytest
 
-from rediacc_ci import paths
+from rediacc_ci import core_lease, paths
 from rediacc_ci.dev import land_queue, lease_slim, lease_snapshot
 from rediacc_ci.dev import worktree_lease as lease
 from rediacc_ci.dev import worktree_spike as spike
@@ -5737,3 +5737,11 @@ def test_lease_rows_raise_a_worker_failure(monkeypatch, tmp_path):
     _patch_rows(monkeypatch, tmp_path, ["lease-%02d" % i for i in range(6)], facts_of)
     with pytest.raises(RuntimeError, match="lease-03"):
         lease.lease_rows(tmp_path)
+
+
+def test_lease_row_workers_follow_the_grant_with_a_floor_of_two():
+    # Review 73570784.1: the width is the core grant, never under 2 (a zero or missing grant reads the host's cores).
+    env = core_lease.ENV
+    assert lease.lease_row_workers({env: "6"}) == 6
+    assert lease.lease_row_workers({env: "1"}) == 2
+    assert lease.lease_row_workers({}) == max(2, core_lease.granted_cores({}))
