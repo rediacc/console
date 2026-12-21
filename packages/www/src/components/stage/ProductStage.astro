@@ -13,7 +13,8 @@
  * current. Below 900px the sidebar is hidden; the same recents show as a row of chips above the frame.
  *
  * With `jobs` (the home hero, operator decision 2026-12-17) the chip row names what a visitor wants done instead of
- * the chats' titles and shows at every width. The current chip fills as its chat plays (the island's
+ * the chats' titles, shows at every width and sits under the frame, below the player's step control (operator decision
+ * 2026-12-21; StageChips.astro), wrapping onto a second line on a phone. The current chip fills as its chat plays (the island's
  * `lv:chat-progress`; a still fill per step under reduced motion), a click starts its chat again, and the pointer or
  * keyboard focus on the row holds autoplay (`lv:hold-chat`) beside the player's pause button. Under the row, one line
  * names the shown chat's result (a polite live region, changed once per chat). The sidebar keeps the chats' titles
@@ -51,6 +52,7 @@ import {
   statusCommand,
   statusRows,
 } from './stage-data';
+import StageChips from './StageChips.astro';
 import '../../styles/stage.css';
 
 interface Props {
@@ -153,7 +155,6 @@ const chips = jobs
       current: i === 0,
     }))
   : recentList.map((r) => ({ ...r, result: undefined, resultTemplate: undefined }));
-const firstResult = chips[0]?.result;
 const Recents = jobs ? 'div' : 'nav';
 const fullLabel = t('visual.stage.fullscreen', 'View full screen');
 const exitLabel = t('visual.stage.exitFullscreen', 'Exit full screen');
@@ -166,39 +167,7 @@ const exitLabel = t('visual.stage.exitFullscreen', 'Exit full screen');
   role={label ? 'group' : undefined}
   aria-label={label}
 >
-  <nav class="rdui st-chips" aria-label={recentsLabel} data-recents data-jobs={jobs ? '' : undefined}>
-    <ul class="st-chips__list">
-      {
-        chips.map((r) => (
-          <li>
-            <button
-              type="button"
-              class="st-chips__chip"
-              data-recent-chat={r.chat}
-              data-template={r.template}
-              data-result={r.result}
-              data-result-template={r.resultTemplate}
-              aria-current={r.current ? 'true' : undefined}
-            >
-              {jobs && <span class="st-chips__fill" aria-hidden="true" />}
-              {r.title}
-            </button>
-          </li>
-        ))
-      }
-    </ul>
-  </nav>
-  {
-    jobs && firstResult && (
-      <p class="rdui st-result" aria-live="polite" aria-atomic="true">
-        <span class="st-result__label">{resultLabel}</span>
-        {/* Isolated: the chats are English on every locale, so a right-to-left page keeps the full stop at its end. */}
-        <bdi data-result-text>
-          {firstResult}
-        </bdi>
-      </p>
-    )
-  }
+  {!jobs && <StageChips chips={chips} jobs={false} label={recentsLabel} />}
   <div class="st-stage__frame">
     <button
       type="button"
@@ -321,6 +290,8 @@ const exitLabel = t('visual.stage.exitFullscreen', 'Exit full screen');
       }
     </div>
   </div>
+  {/* The job chips and the result line sit under the player and its step control (operator decision 2026-12-21). */}
+  {jobs && <StageChips chips={chips} jobs label={recentsLabel} resultLabel={resultLabel} />}
 </div>
 
 <script>

@@ -219,10 +219,20 @@
 }
 
 /* The home hero's job chips (ProductStage.astro `jobs`, operator decision 2026-12-17): the row shows at every width,
-   centred above the frame where it fits, and the current chip fills from its start as its chat plays. The fill is a
+   under the frame (operator decision 2026-12-21), centred and wrapping onto more lines rather than scrolling past the
+   screen's edge, and the current chip fills from its start as its chat plays. The fill is a
    transform the stage's script animates (one per stage); under reduced motion it steps with no animation. */
 .st-stage[data-stage='home-hero'] .st-chips {
   display: block;
+  margin-top: var(--space-4);
+}
+
+.st-chips[data-jobs] .st-chips__list {
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 0 0 var(--space-2);
+  overflow: visible;
+  mask-image: none;
 }
 
 .st-chips[data-jobs] .st-chips__chip {
@@ -250,7 +260,7 @@
 
 /* The shown chat's result, one line under the chips (two reserved on a phone, so a longer one moves nothing). */
 .st-result {
-  margin: var(--space-1) 0 var(--space-3);
+  margin: var(--space-1) 0 0;
   overflow: hidden;
   color: var(--muted-foreground);
   font-size: 14px;
@@ -266,18 +276,9 @@
   font-weight: var(--font-weight-medium, 500);
 }
 
-@media (min-width: 900px) {
-  .st-stage[data-stage='home-hero'] .st-chips__list {
-    justify-content: center;
-    padding: 0 0 var(--space-2);
-    mask-image: none;
-  }
-}
-
 @media (max-width: 899.98px) {
   .st-result {
     min-height: 2.8em;
-    text-align: start;
     white-space: normal;
   }
 }
@@ -515,6 +516,7 @@
 
 .st-stage[data-fullscreen] .st-result {
   padding-inline: var(--space-3);
+  margin-bottom: var(--space-3);
 }
 
 /* Touch-sized controls in full screen: at least 44px each. */
