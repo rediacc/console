@@ -88,6 +88,37 @@ describe('postVerification', () => {
     expect(mockFetch).toHaveBeenCalledTimes(2);
   });
 
+  it('repeats a bare fetch TypeError with no cause code, by its message alone', async () => {
+    mockFetch.mockRejectedValueOnce(new TypeError('fetch failed')).mockResolvedValueOnce(ANSWER);
+    const sleep = vi.fn(async (_ms: number) => {});
+    expect(await postVerification(SNAPSHOT, 'test-open', 'proven', { sleep })).toEqual(ANSWER);
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(sleep.mock.calls.map((c) => c[0])).toEqual([2000]);
+  });
+
+  it('repeats an AbortError that carries no status', async () => {
+    const aborted = Object.assign(new Error('The operation was aborted'), { name: 'AbortError' });
+    mockFetch.mockRejectedValueOnce(aborted).mockResolvedValueOnce(ANSWER);
+    const sleep = vi.fn(async (_ms: number) => {});
+    expect(await postVerification(SNAPSHOT, 'test-open', 'proven', { sleep })).toEqual(ANSWER);
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(sleep.mock.calls.map((c) => c[0])).toEqual([2000]);
+  });
+
+  it('throws a TypeError with another message at once, with no wait (control)', async () => {
+    const bad = new TypeError('Invalid URL');
+    mockFetch.mockImplementation(async () => {
+      throw bad;
+    });
+    const sleep = vi.fn(async (_ms: number) => {});
+    const error = await postVerification(SNAPSHOT, 'test-open', 'proven', { sleep }).catch(
+      (e: unknown) => e
+    );
+    expect(error).toBe(bad);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(sleep).not.toHaveBeenCalled();
+  });
+
   it('throws a local error with no status at once, with no wait', async () => {
     const local = new Error('config is missing the account server');
     mockFetch.mockImplementation(async () => {
