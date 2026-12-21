@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-21T21:05:02.911Z",
+  "generatedAt": "2026-12-21T21:17:01.683Z",
   "legs": [
     {
       "index": 1,
@@ -172,6 +172,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_output_landings.py",
         "pytest:.claude/rediacc_hooks/tests/test_rebase_standdown.py",
         "pytest:.claude/rediacc_hooks/tests/test_review_fix_in_lease.py",
+        "pytest:.claude/rediacc_hooks/tests/test_shellscan_unknown_redirect.py",
         "pytest:.claude/rediacc_hooks/tests/test_shellscan_writer_names.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_armed_cli.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_bgsweep_stop.py",
