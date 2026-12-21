@@ -2736,7 +2736,6 @@ export const GATES: readonly GateSpec[] = [
       '.npmrc',
       'package.json',
       'packages/www/src/i18n/translations/**',
-      'scripts/data/locale-only-rulings.json',
       'scripts/gates/check-locale-only-edits.ts',
       'scripts/lib/console.ts',
       'scripts/lib/controls.ts',
