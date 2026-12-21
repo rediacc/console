@@ -4461,9 +4461,16 @@ def worktree_check(
                 )
         report = wl_worktrees.report_lines(got)
         held_by_arm = wl_worktrees.armed_lines(got)
-        import wl_landqueue
+        try:
+            import wl_landqueue
 
-        revived = wl_landqueue.revive_note(root)
+            revived = wl_landqueue.revive_note(root)
+        except Exception as revive_exc:
+            # An import failure of the queue reader is a note too, never the survey's failure (review 90fecf3c.1).
+            revived = "drainer: the revive check could not run: %s: %s" % (
+                type(revive_exc).__name__,
+                str(revive_exc)[:160],
+            )
     except Exception as exc:
         text = M.N_WORKTREE_REPORT % ("  the survey raised %s: %s" % (type(exc).__name__, exc))
         outq_add(worklist, session_id, state_doc, "worktree-orphan", text, 3)

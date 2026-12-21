@@ -172,4 +172,6 @@ def test_every_dropped_section_is_named_even_when_their_headers_are_long():
 def test_a_preamble_past_the_limit_still_stays_under_it():
     # Review c1696fe9.1: with no room left after the preamble, the STATE stub and the note must not push the text past the limit.
     text = "P" * 12000 + "\n=== your agent/<you>/STATE.md ===\nS\n=== agent/RULES.md ===\nR\n"
-    assert len(lifecycle.fit_inline(text)) <= lifecycle.INLINE_LIMIT
+    out = lifecycle.fit_inline(text)
+    assert len(out) <= lifecycle.INLINE_LIMIT
+    assert out.endswith("read STATE.md with the Read tool]")  # the cut says so (review 90fecf3c.3)

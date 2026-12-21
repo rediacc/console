@@ -724,7 +724,10 @@ def fit_inline(text, limit=INLINE_LIMIT):
     note = note_intro + "".join(h + "\n" for h in dropped) if dropped else ""
     out = head + "".join(kept) + note
     # Only a preamble that alone eats the room (head plus the note's reserve past `limit`) gets here; the hard cut keeps the briefing inline, which matters more than the last names of the note (review c1696fe9.1).
-    return out if len(out) <= limit else out[:limit]
+    if len(out) <= limit:
+        return out
+    marker = "\n[briefing cut at the inline limit; read STATE.md with the Read tool]"
+    return out[: limit - len(marker)] + marker
 
 
 def retarget_event(out, event_name, lead):

@@ -70,13 +70,11 @@ MAX_BOXES = 4
 
 
 def _count_unlanded(value):
-    """Unlanded commits of one `leases --json` row: `{repo: [sha]}` there, a bare count per repo or in total from older callers. Any other shape raises, so the section shows a generator failure rather than a lease counted as 0 and hidden (review 13e1000b.1)."""
+    """Unlanded commits of one `leases --json` row: `{repo: [sha]}` there, a bare count per repo or in total from older callers. Any other shape, a null included (the lease tool lists a repo only with a non-empty commit list, so a null is a broken row), raises, so the section shows a generator failure rather than a lease counted as 0 and hidden (review 13e1000b.1)."""
     if not isinstance(value, dict):
         return int(value or 0)
     total = 0
     for repo, shas in value.items():
-        if shas is None:
-            continue
         if isinstance(shas, list):
             total += len(shas)
         elif isinstance(shas, int) and not isinstance(shas, bool):

@@ -71,7 +71,12 @@ check("hand line under Delegated is gone", "zzzz9999" in out, False)
 check("hand line under Waiting is gone", "hand lease 386" in out, False)
 check("the hand Next action section survives", "do the thing" in out, True)
 check("waiting names the unlanded lease", "d778be9d-1 unlanded:3" in wait, True)
-check("a per-repo null counts as no commits", G._count_unlanded({"console": None, "x": ["a"]}), 1)
+try:
+    G._count_unlanded({"console": None})
+    null_row = "no error"
+except TypeError:
+    null_row = "TypeError"
+check("a per-repo null raises, since the lease tool never writes one", null_row, "TypeError")
 check(
     "a per-repo bare count is counted", G._count_unlanded({"console": 2, "private/renet": ["x"]}), 3
 )
