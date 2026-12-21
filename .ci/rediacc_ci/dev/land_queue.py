@@ -77,6 +77,7 @@ from rediacc_ci.dev import (
     land_wait,
     worktree_land_run,
 )
+from rediacc_ci.policy_paths import policy_rel
 
 QUEUE = "rediacc-land-queue.jsonl"
 QUEUE_LOCK = "rediacc-land-queue.lock"
@@ -1502,9 +1503,39 @@ def step_compare(root, out, labels, run_step, is_foreign=None):
     return new, ""
 
 
-def floor_compare(root, rc, out, run_tip, run_step=None, is_foreign=None):
-    """`(new, line)` of a red floor read against the landing tip, reusing `land_delta.judge`'s red delta: `new` the failing ids that pass on the tip or that it does not have, `line` the counts and the new ids by name. `new` is None (defer as before) when the floor is not a finished red, a red non-pytest step (gate, typecheck) has no output or no admitted rerun on the tip, or the tip run cannot be read; `line` then says why. A red non-pytest step compares its finding lines against the tip's and `new` is the list of the new ones (`step_compare`). The unit is the test id, as `land_delta.judge` judges a gate: a test already red on the tip is the tip's red, whatever its message (review ea9351e2.2). `is_foreign` (`floor_foreign`, None when unread) leaves a non-pytest finding located in a stale-base file the lease does not change out of `new` (`lease_owned_findings`)."""
-    matches = [m for line in (out or "").splitlines() if (m := FLOOR_STEP_RE.match(line))]
+GATE_LABEL_PREFIX = "gate npm run "
+
+
+def landing_skipped_gates(root):
+    """`(gate ids, problem)`: the gates a landing never runs under the carry rules of `root` (`land_delta.landing_gates`, the filter `Gates.landing` applies: carry-exempt.json kinds network and clock, less a row with `"landing": "keep"`). The floor judges with the same filter, so a gate the landing drops is never a lease's red. Carry rules that cannot be read give an empty set and a `problem` naming why, so nothing is skipped on a guess, as `Gates.landing` drops nothing then."""
+    exempt = pathlib.Path(root) / policy_rel("carry-exempt.json")
+    try:
+        doc = json.loads(exempt.read_text("utf-8"))
+        kinds = {row["id"]: row.get("kind") for row in doc["exempt"]}
+        keep = land_delta.landing_kept(doc["exempt"])
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        return frozenset(), "the carry rules (%s) could not be read: %s" % (exempt, exc)
+    ids = tuple(kinds)
+    kept = frozenset(land_delta.landing_gates(ids, kinds, keep))
+    return frozenset(ids) - kept, ""
+
+
+def skipped_labels(labels, skips):
+    """The step labels of `labels` that run one gate of `skips` (`gate npm run <id>`)."""
+    return [
+        label
+        for label in labels
+        if label.startswith(GATE_LABEL_PREFIX) and label[len(GATE_LABEL_PREFIX) :].strip() in skips
+    ]
+
+
+def floor_compare(root, rc, out, run_tip, run_step=None, is_foreign=None, skip=()):
+    """`(new, line)` of a red floor read against the landing tip, reusing `land_delta.judge`'s red delta: `new` the failing ids that pass on the tip or that it does not have, `line` the counts and the new ids by name. `new` is None (defer as before) when the floor is not a finished red, a red non-pytest step (gate, typecheck) has no output or no admitted rerun on the tip, or the tip run cannot be read; `line` then says why. A red non-pytest step compares its finding lines against the tip's and `new` is the list of the new ones (`step_compare`). The unit is the test id, as `land_delta.judge` judges a gate: a test already red on the tip is the tip's red, whatever its message (review ea9351e2.2). `is_foreign` (`floor_foreign`, None when unread) leaves a non-pytest finding located in a stale-base file the lease does not change out of `new` (`lease_owned_findings`). The steps labelled in `skip` (a landing never runs their gate, `skipped_labels`) are not read."""
+    matches = [
+        m
+        for line in (out or "").splitlines()
+        if (m := FLOOR_STEP_RE.match(line)) and m.group(2) not in skip
+    ]
     steps = [(int(m.group(1)), m.group(2)) for m in matches]
     cut = [m.group(2) for m in matches if m.group(3)]
     other = [label for code, label in steps if code != 0 and not label.startswith("pytest")]
@@ -2163,13 +2194,16 @@ def floor_reds(
     read_receipt=None,
     early=None,
     read_paths=None,
+    read_skips=None,
 ):
     """`{lease id: reason}` of the leases of `entry` whose changed paths fail the floor (WC4), each recorded as a `deferred` event of entry `n` and written to its log. The floor runs in the lease's tree before the batch, so only that lease is deferred; its reason carries the floor output and names the author agent to resume. A pytest red is read against the landing tip first (`floor_compare`, finding #22a751f9): only the failing ids run there (`run_tip`, default `default_tip_floor`), and a lease whose every failure also fails on the tip is not deferred, its counts logged as `floor-known`; a tip run that cannot be read defers as before and says why.
     The floors run at the same time, at most `FLOOR_WORKERS` at once; the tip compares then run one after another in lease order, since they share the queue's checkout, and the verdicts and log lines keep lease order. Before its floor, each lease's dependencies are re-seeded when they need it (`run_reseed`, default `default_reseed`, which returns `[]` for a lease that needs nothing): a slimmed lease, or one without its root `node_modules`, would otherwise fail the floor on missing modules alone (2026-12-15, after `gc --slim`). A re-seed that raises defers the lease with the seed's own error, not as a floor red, and its floor does not run; a re-seed that ran is named in the entry's log and on the drainer's log. A lease with no record or no tree has no floor here (the batch refuses it by name); a record that cannot be read (`lease_tree_bases` raises) is a floor red naming that error, and a red of that kind names no test id, so it defers without a tip compare.
     A DEPENDENCY GROUP IS JUDGED WHOLE. Leases of the batch tied by `Depends-On-Lease` or one `Land-Group` name (`floor_groups`, a cycle being one group) land together, and each may need another's change, so their own trees can never pass alone (2026-12-19: leases a316cc27 and a96ce9a0, each failing the secret-set check without the other).
     Their floor runs once on the combined tree (`make_combined`, default `CombinedFloorTree`), its red is recorded against every member as the group's, and a green passes them all; a group the combined tree refuses (`GroupFloorRefusedError`) runs each member's floor alone, as before, and the log says why.
     A lone lease runs its floor in its own tree unless its floor receipt still holds (`read_receipt`, default `floor_receipt`): then the floor is skipped and the batch log and a `floor-reused` event say so; a combined group tree has no receipt and always runs its floor.
-    A non-pytest finding located in a file no lease of the group changes (`read_paths`, default `lease_paths`) and whose lease-tree content differs from the tip's is stale-base noise and never defers it (`floor_foreign`); a finding in a file the lease changes, or in an untouched file that matches the tip, is judged as before."""
+    A non-pytest finding located in a file no lease of the group changes (`read_paths`, default `lease_paths`) and whose lease-tree content differs from the tip's is stale-base noise and never defers it (`floor_foreign`); a finding in a file the lease changes, or in an untouched file that matches the tip, is judged as before.
+    A red gate step a landing never runs (`landing_skipped_gates` of the entry's checkout, read by `read_skips`) is never a lease's red: the landing drops it (`Gates.landing`), and a lease's new tests land on shards the landing rebalances after the picks. It is named as `floor-skipped` in the log; a floor whose every red step is such a gate passes, and one with other reds is judged on those. Carry rules that cannot be read skip nothing and the log names why."""
+    read_skips = landing_skipped_gates if read_skips is None else read_skips
     make_combined = CombinedFloorTree if make_combined is None else make_combined
     read_receipt = floor_receipt if read_receipt is None else read_receipt
     read_paths = lease_paths if read_paths is None else read_paths
@@ -2181,6 +2215,9 @@ def floor_reds(
     reds, known_lines, trees, unread = {}, [], [], {}
     notes: list[str] = []
     deferrals = {}
+    skips, skips_problem = read_skips(entry.get("root") or ".")
+    if skips_problem:
+        notes.append("floor-skipped: nothing is skipped: %s\n" % skips_problem)
     # A lease that depends on an unlanded lease outside the batch is deferred as dependent before its floor, as the picks would: its floor would run against a tree missing that lease's work, and the red would be recorded against its author.
     held = read_holds(common, entry)
     reds.update(held)
@@ -2365,6 +2402,19 @@ def floor_reds(
                 % (vacuous, "; resume author agent %s" % author if author else "")
             )
             continue
+        steps_red = [
+            m.group(2)
+            for line in out.splitlines()
+            if (m := FLOOR_STEP_RE.match(line)) and m.group(1) != "0"
+        ]
+        skip = skipped_labels(steps_red, skips)
+        if skip:
+            known_lines.append(
+                "floor-skipped: lease %s: %s; a landing never runs %s (network or clock gate), so it is not the lease's red\n"
+                % (lease_id, ", ".join(skip), "it" if len(skip) == 1 else "them")
+            )
+            if len(skip) == len(steps_red):
+                continue
         # A group's one floor output is compared with the tip once, not once per member.
         key = group_of or (lease_id,)
         if key not in compares:
@@ -2375,6 +2425,7 @@ def floor_reds(
                 run_tip,
                 run_step,
                 floor_foreign(common, key, entry.get("root") or ".", read_paths),
+                **({"skip": tuple(skip)} if skip else {}),
             )
         new, compared = compares[key]
         if new == []:
