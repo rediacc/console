@@ -17,6 +17,12 @@ function copyAsChunk(...rels: string[]): string {
   fs.mkdirSync(chunkDir, { recursive: true });
   for (const rel of rels)
     fs.copyFileSync(path.join(wwwRoot, rel), path.join(chunkDir, path.basename(rel)));
+  // A module split into a sibling directory (cli-reference-catalog/) keeps its parts beside the copy,
+  // as a bundle would inline them.
+  const entry = rels[0].replace(/\.[^.]+$/, '');
+  const split = path.join(wwwRoot, entry);
+  if (fs.existsSync(split) && fs.statSync(split).isDirectory())
+    fs.cpSync(split, path.join(chunkDir, path.basename(entry)), { recursive: true });
   return pathToFileURL(path.join(chunkDir, path.basename(rels[0]))).href;
 }
 
