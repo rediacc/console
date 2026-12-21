@@ -360,6 +360,10 @@ class World(vm_check.Host):
         self.disks: dict[str, int | str | None] = dict(over.pop("disks", {}))
         # The disks a recreated fleet has after `ops down` + `ops up` (None: the recipe's VM_DSK does not reach them, so they stay as they were).
         self.disks_after_down: dict[str, int | None] | None = over.pop("disks_after_down", None)
+        # The renewalUrl of the grand's installed licence as `PROBE_LICENSE_SCAN` reports it (None: a licence naming none), and that probe's rc (non-zero: unreadable).
+        self.grand_renewal_url: str | None = over.pop("grand_renewal_url", None)
+        self.license_scan_rc = over.pop("license_scan_rc", 0)
+        self.license_scans = 0
         assert not over, over
         self.store = root / "remote-store"
         self.mnt = root / "mnt"
@@ -476,6 +480,8 @@ class World(vm_check.Host):
                 return vm_check.Result(0, "%d\n" % size)
             if argv[-1] == "sudo sh -c %s" % shlex.quote(vm_check.inventory_script()):
                 return self._inventory()
+            if argv[-1] == vm_check.PROBE_LICENSE_SCAN:
+                return self._license_scan()
             if argv[-1].startswith("sudo install -d -o root -g root -m 755 "):
                 path = shlex.split(argv[-1])[-1]
                 guid, rel = path[len(vm_check.MOUNTS) + 1 :].split("/", 1)
@@ -770,6 +776,21 @@ class World(vm_check.Host):
             ]
         )
         return vm_check.Result(0, out + "\n")
+
+    def _license_scan(self) -> vm_check.Result:
+        """renet's `repository license-scan --output json`: a log line on stdout, then one entry per repository, the grand's carrying `grand_renewal_url`."""
+        self.license_scans += 1
+        if self.license_scan_rc:
+            return vm_check.Result(self.license_scan_rc, "", "sudo: a password is required")
+        entries = []
+        for name, guid in sorted(self.repos.items()):
+            entry: dict[str, Any] = {"repositoryGuid": guid, "requestedSizeGb": 2}
+            if name == PARENT and self.grand_renewal_url:
+                entry["currentRenewalUrl"] = self.grand_renewal_url
+            entries.append(entry)
+        return vm_check.Result(
+            0, 'time="x" level=info msg="Licensed to: vm-check"\n' + json.dumps(entries) + "\n"
+        )
 
     def _repo_data(self) -> list[dict[str, str]]:
         return [
@@ -3429,6 +3450,87 @@ def test_a_grand_present_on_the_worker_is_never_forgotten(tmp_path: pathlib.Path
     assert rc == vm_check.EXIT_VERIFIED, out
     assert _forgets(world) == []
     assert _creates(world) == []
+
+
+FOREIGN_RENEWAL = "http://%s:4801/account/api/v1/licenses/renew" % HOST_ADDR
+
+
+def test_a_grand_licensed_by_another_gateway_is_replaced_before_any_fork(
+    tmp_path: pathlib.Path,
+) -> None:
+    """2026-12-21 (vmc-12212014-d97864): the grand held a licence from the main checkout's gateway, the run's forks one from the proof tree's, and renet refused every fork's up phase as bound to another organization."""
+    world = make_world(tmp_path, grand_renewal_url=FOREIGN_RENEWAL, uuid_forks=True)
+    old_guid = str(uuid.uuid5(uuid.NAMESPACE_OID, PARENT))
+    world.repos[PARENT] = old_guid
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    calls = world.rdc_calls()
+    delete = calls.index(["repo", "delete", PARENT, "-y"])
+    create = calls.index(["repo", "create", PARENT, "-m", vm_check.OPS_WORKER_NAME, "--size", "2G"])
+    first_fork = next(i for i, c in enumerate(calls) if c[:2] == ["repo", "fork"])
+    assert delete < create < first_fork, calls
+    assert any(old_guid in script for script in world.purges), world.purges
+    assert "holds a licence from http://%s:4801" % HOST_ADDR in out, out
+    rows = [r for r in receipt["steps"] if r["id"] == "P5"]
+    assert len(rows) == 1, rows
+    assert rows[0]["verdict"] == "ok", rows
+    assert "replaced the grand licensed by http://%s:4801" % HOST_ADDR in rows[0]["evidence"], rows
+
+
+@pytest.mark.parametrize(
+    "over",
+    [
+        {"grand_renewal_url": GATEWAY + "/account/api/v1/licenses/renew"},
+        {"grand_renewal_url": None},
+        {"grand_renewal_url": FOREIGN_RENEWAL, "license_scan_rc": 1},
+    ],
+    ids=["same-gateway", "no-renewal-url", "unreadable-scan"],
+)
+def test_a_grand_licensed_by_this_run_or_unread_is_kept(
+    tmp_path: pathlib.Path, over: dict[str, Any]
+) -> None:
+    world = make_world(tmp_path, **over)
+    rc, out, _receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert world.license_scans == 1
+    assert ["repo", "delete", PARENT, "-y"] not in world.rdc_calls()
+    assert _creates(world) == []
+    if over.get("license_scan_rc"):
+        assert "the grand's licence origin is unread" in out, out
+
+
+def test_a_foreign_licensed_grand_off_the_ops_network_is_the_operators(
+    tmp_path: pathlib.Path,
+) -> None:
+    world = make_world(
+        tmp_path, grand_renewal_url=FOREIGN_RENEWAL, machines=NON_OPS_MACHINES, stored_ok=True
+    )
+    world.stored_server = GATEWAY
+    rc, out, receipt = run_check(tmp_path, world, "--machine", "prod-1")
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert receipt["reason"]["class"] == "parent-grand-foreign-licence", receipt["reason"]
+    assert "./rdc.sh repo delete %s -y" % PARENT in receipt["reason"]["detail"]
+    assert ["repo", "delete", PARENT, "-y"] not in world.rdc_calls()
+
+
+def test_a_failed_delete_of_a_foreign_licensed_grand_is_not_verified(
+    tmp_path: pathlib.Path,
+) -> None:
+    world = make_world(tmp_path, grand_renewal_url=FOREIGN_RENEWAL, undeletable_suffix=PARENT)
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert receipt["reason"]["class"] == "parent-grand-foreign-licence", receipt["reason"]
+    assert "device busy" in receipt["reason"]["detail"]
+    assert _creates(world) == []
+
+
+def test_renewal_origin_and_scan_entries() -> None:
+    assert vm_check.renewal_origin("http://h:1/a/b") == "http://h:1"
+    assert vm_check.renewal_origin("not a url") == ""
+    assert vm_check.scan_entries('log\n[{"repositoryGuid": "g"}]\n') == [{"repositoryGuid": "g"}]
+    assert vm_check.scan_entries("no array") is None
+    assert vm_check.scan_entries("[1, 2]") is None
+    assert vm_check.scan_entries("[broken") is None
 
 
 def test_a_missing_grand_absent_from_config_is_created_without_a_forget(

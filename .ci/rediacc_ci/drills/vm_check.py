@@ -27,7 +27,7 @@ PHASES. There are two sides, the trigger's `renet` and `account` (`rediacc_ci.pr
   P3  `machine scan-keys <worker>` before any other ssh, then the worker's /etc/os-release, which under `--os` must match a reused fleet (`fleet-os-mismatch`). A config with no SSH key (`config ssh show` says `embedded: no`) gets the key the ops VMs authorize (`config ssh set --key`, the license drill's step), since the CLI would otherwise offer ~/.ssh/id_rsa or id_ed25519, which the VMs reject; a config holding another key is never overwritten, and a failing `config ssh show` leaves the config alone and lets P5 judge. P3's own os-release probe uses the drill's key, not the CLI's, so its failure stays `fleet-unavailable`; the CLI's key is first used by the leftover check's `repo list`, where an ssh authentication refusal is `worker-ssh-key`.
       Then, also on an `--only` run and before any step creates anything, the LEFTOVER CHECK (`find_fleet_leftovers`): renet's repository list and every `rediacc-docker-*.service` read as root on the worker (`inventory_script`), the newest earlier receipt (`prior_receipt`) and the run's `repo list`. A worker repository counts when the earlier receipt's teardown named it (by guid or name) or its name is this harness's (`harness_repo_name`); a live daemon counts when no repository of the run's config has its network id. Any of them ends the run NOT_VERIFIED `fleet-leftovers`, naming each one with `sudo renet repository delete --name <guid> --force --stop-docker --datastore /mnt/rediacc --network-id <N>` (or `systemctl disable --now` for a daemon with no repository); nothing is deleted, and the leftovers ride into T's leftovers so the next run names them until they are gone. An unreadable inventory is `fleet-leftovers` too, since unchecked is not clean. The one exemption, said aloud, is a config-listed `<parent>:vmc-` fork older than an hour, which P5's sweep deletes on the same run (2026-11-06: run 7 failed U1, K1.5 and K1.9 on run 6's orphan fork and its U2 parent, not on its own tree).
   A2  account only, against the worker: A2.1 `PYTHONPATH=.ci python3 -m rediacc_ci.drills.universe --no-restart`, A2.2 `PYTHONPATH=.ci python3 -m rediacc_ci.drills.transfer --no-restart`, A2.3 `PYTHONPATH=.ci python3 -m rediacc_ci.drills.license --legs c,d,e,f --no-restart --seed-repo --vm <worker ip>`. Each drill is judged by its summary line (`%d assertions: %d passed, %d failed`, `classify_drill`): a failed assertion is a failed row naming the drill and the failed assertions by number and description (the row's `failedAssertions`, and the head of its evidence); rc 0 with a positive count and the PASSED line is ok; a SKIPPED line, 0 assertions, or rc 0 with no summary line at all is `account-drill-skipped`; anything else, such as a non-zero rc with no summary (a preflight `SystemExit`), is `account-drill-setup`. All three run; a failed row makes the run FAILED, otherwise the first could-not-judge class makes it NOT_VERIFIED, and either way the renet phase and the external legs still run and the A1 rows are still recorded at the join (KEEP GOING). A2 runs before P5 because the license drill deploys `bin/renet` to the worker, and P5 re-uploads that same binary before the V-steps; there is one licensed build, so neither rebuilds it.
-  P5  renet only. The parent must be a grand on the worker. When it is missing and the worker's configured address is on the ops VM network (OPS_VM_NETWORK, the predicate of packages/cli/src/utils/ops-vm.ts), the check creates it with `repo create <parent> -m <worker> --size 2G` under P4's credential, says so and records the creation as a P5 row: the ops VMs are development-only (operator ruling 2026-10-15, .claude/agents/ops-vms.md), so that step is never an operator's. A failed create is `parent-grand-missing` naming the CLI's error; on any other worker a missing grand stays `parent-grand-missing` naming the command for the operator. Stale `vmc-` forks of the parent older than an hour are deleted on every path once `repo list` answers, before the grand is judged (a missing grand that is then created included), nothing else is touched.
+  P5  renet only. The parent must be a grand on the worker. When it is missing and the worker's configured address is on the ops VM network (OPS_VM_NETWORK, the predicate of packages/cli/src/utils/ops-vm.ts), the check creates it with `repo create <parent> -m <worker> --size 2G` under P4's credential, says so and records the creation as a P5 row: the ops VMs are development-only (operator ruling 2026-10-15, .claude/agents/ops-vms.md), so that step is never an operator's. A failed create is `parent-grand-missing` naming the CLI's error; on any other worker a missing grand stays `parent-grand-missing` naming the command for the operator. Stale `vmc-` forks of the parent older than an hour are deleted on every path once `repo list` answers, before the grand is judged (a missing grand that is then created included), nothing else is touched. A grand that is present but whose installed licence names another account server than the run's (`grand_licence_origin`, read with PROBE_LICENSE_SCAN) is deleted, its licence state purged, and created again on an ops VM worker, and is `parent-grand-foreign-licence` naming the commands on any other: since renet binds a repository to the organization of its first licence (renet 3b3c7635, PLAN-free-tier-org-binding D2) and a fork carries its grand's binding, a fork licensed by this run's gateway under a grand another gateway licensed is refused at its up phase (2026-12-21, vmc-12212014-d97864: V1.1, G1, L1, K2 and K3 failed `repository is bound to another organization`, the grand licensed by the main checkout's gateway and the forks by the proof tree's).
   V1.1-V1.7  renet only: two forks, cross-repo read-only denial, the positive set, isolation, sync round trip, VS Code URL and SFTP confinement.
   REUSE  renet only, after A2 and before P5 (agent/plans/PLAN-proof-tree.md D8, `renet_reuse`): the renet leg is keyed on the sha256 of the `bin/renet` P1 proved and the cli-remote digest with the renet phase's instrument (`vm_tier.renet_leg_key`). When a VERIFIED receipt (the main checkout's on a pinned run) ran the renet phase at an equal key (`vm_tier.renet_leg_source`), P5, V1.1-V1.7, U1 and the extra drills do not run: each records one ok row naming that receipt's run id and tree, and the receipt records `legs.renet = {source: reused, receipt: {runId, tree}, key}`. Otherwise they run and `legs.renet = {source: ran, run, key}`. An account-only commit moves neither half of the key, so such a run skips the fleet legs; a rebuilt renet, a cli-remote edit or an instrument edit runs them. A `--windows-client` run always runs them.
   X   the external legs and XR, described under AREAS; they run after the base battery ends with the A1 join (after V1.7, U1 and the extra steps, or after A2 when the renet side is not required), and they run even when the battery has a finding (KEEP GOING).
@@ -134,6 +134,8 @@ REUSABLE_STATUSES = ("active", "inactive")
 # The development-only ops VM network, the /24 packages/cli/src/utils/ops-vm.ts exempts from the agent-mode grand guards (VM_NETWORK.BRIDGE_IP in @rediacc/shared). Like that predicate it ignores VM_NET_BASE: an environment variable cannot widen what counts as disposable.
 OPS_VM_NETWORK = "192.168.111"
 GRAND_SIZE = "2G"
+# The worker's installed licences with the account server each renews against (`currentRenewalUrl`), read as root over the drill's ssh: P5 compares the grand's with the run's gateway.
+PROBE_LICENSE_SCAN = "sudo -n renet repository license-scan --all-datastores --output json"
 # The CLI's refusal when the worker's datastore was never prepared ("Machine '<ip>' datastore at /mnt/rediacc is not BTRFS").
 NO_DATASTORE = "is not BTRFS"
 # The CLI's refusal when the config still lists the repo: `ops down` destroys the VMs (and the grand with them) but the local config keeps the entry (VC7(b), 2026-10-20).
@@ -1780,6 +1782,28 @@ def key_state(raw: str) -> tuple[Any, str]:
         return None, "its JSON data is a %s, not an object" % type(data).__name__
     embedded = (data or {}).get("embedded")
     return embedded, "" if embedded is not None else "its JSON has no data.embedded"
+
+
+def renewal_origin(url: str) -> str:
+    """The scheme://host[:port] of an account-server URL, "" when it names none (the CLI's `renewalOrigin`, packages/cli/src/services/account/license-batch.ts, keeps an unparsable URL as itself; here it matches nothing)."""
+    parsed = urllib.parse.urlsplit(url.strip())
+    if not parsed.scheme or not parsed.netloc:
+        return ""
+    return "%s://%s" % (parsed.scheme, parsed.netloc)
+
+
+def scan_entries(out: str) -> list[dict[str, Any]] | None:
+    """The entries of renet's `repository license-scan --output json` answer (a JSON array, possibly after log lines), None when stdout holds no such array."""
+    for i, line in enumerate(out.splitlines()):
+        if line.lstrip().startswith("["):
+            try:
+                data = json.loads("\n".join(out.splitlines()[i:]))
+            except ValueError:
+                return None
+            if isinstance(data, list) and all(isinstance(e, dict) for e in data):
+                return data
+            return None
+    return None
 
 
 def is_ops_vm_ip(ip: str) -> bool:
@@ -3939,12 +3963,86 @@ class VmCheck:
                 )
             self._create_grand(ip, grands, swept, sweep)
             return
+        guid = next(
+            (str(e.get("guid", "")) for e in entries if str(e.get("name", "")) == self.opts.parent),
+            "",
+        )
+        foreign = self.grand_licence_origin(guid)
+        if foreign:
+            self._replace_foreign_grand(guid, foreign, names, swept, sweep)
+            return
         self.record(
             "P5",
             "parent grand %s present; %d stale fork(s) swept" % (self.opts.parent, len(swept)),
             True,
             evidence=sweep,
         )
+
+    def run_licence_origin(self) -> str:
+        """The account-server origin this run's CLI asks for licences, which the account stamps into every licence's renewalUrl: the minted gateway, else the server the config an unflagged `./rdc.sh` reads names; "" when neither parses."""
+        return renewal_origin(self.account_server or self.host.stored_account_server(self.environ))
+
+    def grand_licence_origin(self, guid: str) -> str:
+        """The origin of the account server the grand's installed licence renews against, when it is not the run's (`run_licence_origin`); "" when it is the run's, the grand has no licence naming one, or the scan cannot be read (said, and the forks then judge the grand)."""
+        expected = self.run_licence_origin()
+        if not guid or not expected:
+            return ""
+        res = self.probe(PROBE_LICENSE_SCAN)
+        entries = scan_entries(res.out) if res.rc == 0 else None
+        if entries is None:
+            self.say(
+                "        the grand's licence origin is unread (%s rc=%d: %s); the forks judge it"
+                % (
+                    PROBE_LICENSE_SCAN,
+                    res.rc,
+                    last_lines(res.err) or last_lines(res.out) or "no output",
+                )
+            )
+            return ""
+        origins = {
+            renewal_origin(str(e.get("currentRenewalUrl") or ""))
+            for e in entries
+            if e.get("repositoryGuid") == guid and e.get("currentRenewalUrl")
+        }
+        foreign = sorted(o for o in origins if o != expected)
+        return ", ".join(foreign) if foreign and expected not in origins else ""
+
+    def _replace_foreign_grand(
+        self, guid: str, foreign: str, names: Sequence[str], swept: Sequence[str], sweep: str
+    ) -> None:
+        """Delete a grand another account server licensed, purge its licence state and create it again under this run's credential (ops VM workers only, operator ruling 2026-10-15); anywhere else it is `parent-grand-foreign-licence` naming the commands."""
+        expected = self.run_licence_origin()
+        ip = self._machine_ip()
+        delete_args = ("repo", "delete", self.opts.parent, "-y")
+        why = (
+            "grand %s (%s) on %s holds a licence from %s, not this run's account server %s, and renet "
+            "refuses a fork licensed by another organization than the one its grand is bound to"
+            % (self.opts.parent, guid, self.machine, foreign, expected)
+        )
+        if not is_ops_vm_ip(ip):
+            raise NotVerifiedError(
+                "parent-grand-foreign-licence",
+                "%s; the operator replaces it once, outside agent mode: ./rdc.sh %s, then ./rdc.sh repo create %s -m %s --size %s"
+                % (why, " ".join(delete_args), self.opts.parent, self.machine, GRAND_SIZE),
+            )
+        self.say("        %s; replacing it with ./rdc.sh %s" % (why, " ".join(delete_args)))
+        gone = self.rdc(*delete_args, refuse=False, timeout=600)
+        if gone.rc != 0:
+            raise NotVerifiedError(
+                "parent-grand-foreign-licence",
+                "%s, and deleting it failed: ./rdc.sh %s rc=%d: %s"
+                % (why, " ".join(delete_args), gone.rc, rdc_failure(gone)),
+            )
+        replaced = "replaced the grand licensed by %s: ./rdc.sh %s rc=0" % (
+            foreign,
+            " ".join(delete_args),
+        )
+        unpurged = self.purge_licences([guid], "the replaced grand")
+        if unpurged:
+            replaced += "; %s" % unpurged
+            self.sweep_leftovers.append(unpurged)
+        grands = sorted(n for n in names if n and ":" not in n and n != self.opts.parent)
+        self._create_grand(ip, grands, swept, "; ".join(e for e in (replaced, sweep) if e))
 
     def _sweep_stale_forks(
         self, names: Sequence[str], guids: Mapping[str, str] | None = None
