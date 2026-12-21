@@ -3219,7 +3219,7 @@ class GateCommands(NamedTuple):
     exempt: str = policy_rel("carry-exempt.json")
     receipts: str = "npx tsx scripts/ci-runner/trace-receipt.ts --valid --json"
     pinned: str = ""
-    # QS1 of PLAN-land-queue-speed-2.md: with a `pinned` form, read the base after the picks and only for the gates red there (`_lazy_base`); before the picks only the gates an uncommitted path of the checkout selects run. False (a test's stand-in, and the default) keeps the eager base.
+    # QS1 of PLAN-land-queue-speed-2.md: with a `pinned` form, read the base after the picks and only for the gates red there (`_lazy_base`), in a copy pinned at the pre-pick HEAD; no base gate runs before the picks. False (a test's stand-in, and the default) keeps the eager base.
     lazy_base: bool = False
 
 
@@ -4338,6 +4338,19 @@ def _dirty_gates(gates, live, ids, emit):
         return set(ids)
 
 
+def _note_dirty_reds(gates, live, new_red, emit):
+    """One `note:` line for the gates of `new_red` (red after the picks, green at the pre-pick commit) that an uncommitted path of the checkout selects too. The lazy base reads HEAD's committed tree and the check after the picks reads the checkout, so such a red is the lease's or the uncommitted path's; it stays new red, since calling it known would let a real red through, and the line tells the lease's author where else to look. A status or select that cannot be read says nothing."""
+    if not new_red:
+        return
+    problems: list = []
+    dirty = _dirty_gates(gates, live, new_red, problems.append)
+    if dirty and not problems:
+        emit(
+            "note: gate(s) %s are new red and an uncommitted path of the checkout selects them too; the base was read on HEAD's committed tree, so the red is the lease's or that uncommitted change's (`git status` in the checkout names the paths)"
+            % _names(sorted(dirty))
+        )
+
+
 def _base_run(gates, ids, stay, at):
     """One base run of `ids`: the ones not in `stay` in a copy pinned at `at`, the ones in it in the checkout. Returns `(GateRun, pinned ids)`, the run merged from its parts and the ids a pinned copy really read (none when the copy could not be set up and those gates ran in the checkout instead)."""
     parts, pinned = [], set()
@@ -4502,13 +4515,13 @@ def _batch_base(gates, lock, run, marker, touched, live) -> BaseRead:
     lazy: frozenset = frozenset()
     stay = None
     if ids and gates.commands.lazy_base and gates.commands.pinned:
-        # QS1: only the gates an uncommitted path of the checkout selects run now (a pinned copy cannot read those paths); the rest are read after the picks, and only if red there (`_lazy_base`).
-        stay = _dirty_gates(gates, live, ids, emit)
-        lazy = frozenset(ids) - frozenset(stay)
-        ids = sorted(stay)
+        # QS1: every touched gate with no base reading is read after the picks, and only if red there (`_lazy_base`), in a copy pinned at `head`: the base is HEAD's committed tree.
+        # Until 2026-12-21 a gate an uncommitted or untracked path of the checkout selected ran here, before the picks, in the checkout. The main checkout always holds such paths (other sessions' files), so the same gates ran in almost every batch, the six-minute check:ci-guard-mutations-hooks among them, for a reading the batch needed only when that gate turned red after the picks. A gate whose inputs a commit changed is not affected: `valid_base` drops its cached status, and the cycle after the picks runs every touched gate on the landed tree.
+        lazy = frozenset(ids)
+        ids = []
         emit(
-            "base: lazy: %d gate(s) are read after the picks, and only if red there, in a copy pinned at %s; %d an uncommitted path of the checkout selects run now"
-            % (len(lazy), head[:12], len(ids))
+            "base: lazy: %d gate(s) are read after the picks, and only if red there, in a copy pinned at %s (HEAD's committed tree, whatever the checkout holds uncommitted); none runs before the picks"
+            % (len(lazy), head[:12])
         )
     if not ids:
         if not lazy:
@@ -5115,6 +5128,7 @@ def _land_batch_locked(leases, me, run, **kw):
     if read.lazy:
         cycle, base, lazy_kept, lazy_unread = _lazy_base(gates, read, cycle, base, emit)
         blind = set(blind) | set(lazy_unread)
+        _note_dirty_reds(gates, live, [g for g in cycle.new_red if g in read.lazy], emit)
     # A red with no base reading cannot be called new, and a gate another land's commits touched while the run went belongs to the next batch.
     no_base = [g for g in cycle.new_red if g in blind or g not in asked]
     if no_base:

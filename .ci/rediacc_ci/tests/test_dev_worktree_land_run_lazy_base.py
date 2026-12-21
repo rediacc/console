@@ -1,6 +1,6 @@
-"""QS1 of PLAN-land-queue-speed-2.md: the lazy base. Before the picks only the gates an uncommitted path of the checkout selects run; after the picks, the base is read only for the gates red there, in a copy pinned at the pre-pick commit, with the land lock held.
+"""QS1 of PLAN-land-queue-speed-2.md: the lazy base. No base gate runs before the picks; after them, the base is read only for the gates red there, in a copy pinned at the pre-pick commit (HEAD's committed tree, whatever the checkout holds uncommitted), with the land lock held.
 
-On 2026-12-19 the base took 341 minutes over 28 runs while most batches' gates were green after the picks. The pinned stand-in of `test_dev_worktree_land_run_base_clone` records each pinned call, so these tests count the base gates that ran and where.
+On 2026-12-19 the base took 341 minutes over 28 runs while most batches' gates were green after the picks. Until 2026-12-21 a gate an uncommitted path of the checkout selected still ran before the picks, and the main checkout always holds such paths, so about six minutes of base ran in almost every batch. The pinned stand-in of `test_dev_worktree_land_run_base_clone` records each pinned call, so these tests count the base gates that ran and where.
 """
 
 from __future__ import annotations
@@ -133,3 +133,66 @@ def test_a_finished_lazy_read_keeps_its_readings_and_an_unfinished_one_keeps_non
     assert judged.known_red == ("check:a",), "what settled still judges this batch"
     assert kept == {}, "a run that did not finish keeps nothing for the next batch"
     assert unread == ["check:b"]
+
+
+# ---- the base is HEAD's committed tree: an uncommitted path of the checkout runs no gate before the picks ----
+
+K_RULE = ("check:k", ["f2.txt", "k-input.txt"])
+
+
+def pinned_at(calls):
+    return [call["sha"] for call in calls]
+
+
+def test_a_gate_an_uncommitted_path_selects_runs_no_base_before_the_picks(repo, tmp_path):
+    """The untracked `k-input.txt` selects check:k. It used to run in the checkout before the picks in every batch; a cycle green after the picks needs no base reading of it."""
+    gates, runs, calls = _lazy(tmp_path, [(*K_RULE, ["f2.txt", "BAD"])])
+    (repo / "k-input.txt").write_text("uncommitted\n")
+    one = batch_lease(repo, "l1", {"f2.txt": "fine\n"})
+    rc, lines = land_batch([one[0]], gates=gates)
+    assert rc == 0, lines
+    assert one[1].ran == FULL, lines
+    assert runs() == [["check:k"]], "only the cycle after the picks ran: %s" % runs()
+    assert calls() == [], calls()
+    assert any("none runs before the picks" in line for line in lines), lines
+
+
+def test_a_gate_an_uncommitted_path_selects_is_excused_when_the_committed_base_is_red(
+    repo, tmp_path
+):
+    """Its red after the picks is read at the pre-pick commit like any other lazy gate's, and a red there is known."""
+    gates, _runs, calls = _lazy(tmp_path, [(*K_RULE, True)])
+    (repo / "k-input.txt").write_text("uncommitted\n")
+    one = batch_lease(repo, "l1", {"f2.txt": "x\n"})
+    rc, lines = land_batch([one[0]], gates=gates)
+    assert rc == 0, lines
+    assert [only_ids(c) for c in calls()] == [["check:k"]], calls()
+    assert pinned_at(calls()) == [sh(repo, "rev-parse", "HEAD~1")], "read at the pre-pick commit"
+    assert any("1 red there too and read as known (check:k)" in line for line in lines), lines
+
+
+def test_control_a_gate_the_lease_turns_red_stays_new_and_the_note_names_the_uncommitted_path(
+    repo, tmp_path
+):
+    """CONTROL: the committed base is green, so the red is new and the lease is kept; the note says an uncommitted path selects the gate too."""
+    gates, _runs, calls = _lazy(tmp_path, [(*K_RULE, ["f2.txt", "BAD"])])
+    (repo / "k-input.txt").write_text("uncommitted\n")
+    one = batch_lease(repo, "l1", {"f2.txt": "BAD\n"})
+    rc, lines = land_batch([one[0]], gates=gates)
+    assert rc == 1, lines
+    assert len(calls()) == 1, calls()
+    assert any(line.startswith("red: lease l1: new red: check:k") for line in lines), lines
+    note = [
+        line for line in lines if "an uncommitted path of the checkout selects them too" in line
+    ]
+    assert len(note) == 1, lines
+    assert "check:k" in note[0], note
+
+
+def test_control_a_new_red_in_a_clean_checkout_carries_no_such_note(repo, tmp_path):
+    gates, _runs, _calls = _lazy(tmp_path, [(*K_RULE, ["f2.txt", "BAD"])])
+    one = batch_lease(repo, "l1", {"f2.txt": "BAD\n"})
+    rc, lines = land_batch([one[0]], gates=gates)
+    assert rc == 1, lines
+    assert any(line.startswith("red: lease l1: new red: check:k") for line in lines), lines
+    assert not any("selects them too" in line for line in lines), lines
