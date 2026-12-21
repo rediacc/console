@@ -135,15 +135,16 @@
   background: var(--color-bg-alt);
 }
 
-/* THE PLAY CONTROL, in the poster's bottom corner (F5 review, item 8: centred, it covered the headline baked into
-   the poster). A 64 px orange disc on desktop (48 px on a phone, below) with a label pill, "Watch the video", that
-   grows out of it: the pill is the button's own text, so its accessible name is what it shows. Physical corner,
-   not logical: the poster is the same picture in every writing direction. */
+/* THE PLAY CONTROL, in the poster's top-left corner (F5 review, item 8: centred, it covered the headline baked into
+   the poster; operator decision 2026-12-21: top-left, because the baked wordmark is top-right and the baked caption
+   is bottom-centre). A 64 px orange disc on desktop (48 px on a phone, below) with a label pill, "Watch the video",
+   that grows out of it: the pill is the button's own text, so its accessible name is what it shows. Physical
+   corner, not logical: the poster is the same picture in every writing direction. */
 .video-poster-play {
   position: absolute;
   z-index: 1;
-  inset-block-end: 12px;
-  inset-inline-end: 12px;
+  top: 12px;
+  left: 12px;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -160,6 +161,12 @@
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold, 600);
   transition: transform 120ms ease;
+}
+
+/* The disc stays in the corner in a right-to-left page too: the row runs left to right there, and the label, which
+   keeps its own direction, follows the disc. */
+[dir='rtl'] .video-poster-play {
+  flex-direction: row-reverse;
 }
 
 .video-poster-play-disc {
