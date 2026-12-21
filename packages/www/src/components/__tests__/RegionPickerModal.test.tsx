@@ -31,6 +31,12 @@ describe('modeFromPath', () => {
     ['/account/signup', 'signup'],
     ['/account/register?x=1', 'signup'],
     ['/account/signupfoo', 'login'],
+    ['/account/subscription?upgrade=PROFESSIONAL&licences=3&term=annual', 'signup'],
+    ['/account/subscription?upgrade=BUSINESS&licences=12&term=monthly', 'signup'],
+    ['/account/subscription?apply=free-professional&kind=individual', 'signup'],
+    ['/account/subscription?apply=startup', 'signup'],
+    ['/account/subscription?x=1&upgrade=BUSINESS', 'signup'],
+    ['/account/subscription?notupgrade=1', 'login'],
   ] as const)('%s -> %s', (path, mode) => {
     expect(modeFromPath(path)).toBe(mode);
   });

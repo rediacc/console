@@ -30,13 +30,19 @@ const captchaEnabled = !!turnstileSiteKey && !ciMode;
 export type PickerMode = 'login' | 'signup';
 
 /**
- * Mode comes from the target path, since every caller passes only a path. A checkout
- * deep link and the sign-up routes create an account, so the region decides where its
- * data lives and the visitor must choose. Any other /account/* path is a login.
+ * Mode comes from the target path, since every caller passes only a path. A checkout, an
+ * upgrade (`upgrade=`, the pricing page's plan buttons, plan-upgrade.ts) or an application
+ * (`apply=`, free-professional-apply.ts) deep link and the sign-up routes most often create an
+ * account, so the region decides where its data lives and the visitor must choose. Any other
+ * /account/* path is a login, unless the caller names the mode (an account link marked
+ * `data-account-mode="signup"`, such as "Create free account").
  */
 export function modeFromPath(path: string): PickerMode {
   const lower = path.toLowerCase();
-  if (lower.includes('checkout=') || /\/(signup|sign-up|register)(\/|\?|$)/.test(lower)) {
+  if (
+    /[?&](checkout|upgrade|apply)=/.test(lower) ||
+    /\/(signup|sign-up|register)(\/|\?|$)/.test(lower)
+  ) {
     return 'signup';
   }
   return 'login';
@@ -330,9 +336,9 @@ const RegionPickerModal: React.FC<RegionPickerModalProps> = ({ lang }) => {
   const pick = useCallback((id: string) => pickTracker.pick(id, setSelected), [pickTracker]);
 
   const begin = useCallback(
-    (path?: string, force = false) => {
+    (path?: string, force = false, mode?: PickerMode) => {
       const target = path ?? DEFAULT_TARGET_PATH;
-      const nextMode = modeFromPath(target);
+      const nextMode = mode ?? modeFromPath(target);
       const run = ++runRef.current;
       pickTracker.reset();
       const stored = getStoredRegion();
@@ -420,7 +426,7 @@ const RegionPickerModal: React.FC<RegionPickerModalProps> = ({ lang }) => {
 
   // Expose global functions. the login countdown applies to login only, after the region resolves (a stored region at once, else /api/geo; a stored region forwards after it unless cancelled); sign-up and forceOpenRegionPicker only show the cards.
   useEffect(() => {
-    window.openRegionPicker = begin;
+    window.openRegionPicker = (path?: string, mode?: PickerMode) => begin(path, false, mode);
     window.forceOpenRegionPicker = (path?: string) => begin(path, true);
     return () => {
       delete window.openRegionPicker;

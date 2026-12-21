@@ -499,7 +499,8 @@ const dir = currentLang === 'ar' ? 'rtl' : 'ltr';
                 });
               }
               if (window.openRegionPicker) {
-                window.openRegionPicker(target);
+                // An account link may name the picker's mode ("Create free account" signs up).
+                window.openRegionPicker(target, this.dataset.accountMode === 'signup' ? 'signup' : undefined);
               }
             });
           }

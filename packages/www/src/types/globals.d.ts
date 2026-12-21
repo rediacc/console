@@ -21,7 +21,8 @@
  *   `openRegionPicker` / `forceOpenRegionPicker`
  *                   RegionPickerModal.tsx assigns them (both open the picker) and DELETES
  *                   them on unmount, so both are optional; each takes an optional path and
- *                   returns void. The path also selects the mode: login counts down, sign-up asks.
+ *                   returns void. The path also selects the mode: login counts down, sign-up asks;
+ *                   openRegionPicker takes an optional mode that wins over the path's.
  *
  * Optional rather than required is the honest shape twice over: the analytics script is
  * blockable and may never define `plausible`, and the region picker removes its own
@@ -33,7 +34,7 @@ export {};
 declare global {
   interface Window {
     plausible?: (event: string, options?: { props?: Record<string, string | number | boolean> }) => void;
-    openRegionPicker?: (path?: string) => void;
+    openRegionPicker?: (path?: string, mode?: 'login' | 'signup') => void;
     forceOpenRegionPicker?: (path?: string) => void;
     __pa_get_utm?: () => Record<string, string>;
   }
