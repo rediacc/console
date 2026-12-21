@@ -118,6 +118,7 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  utimesSync,
   writeFileSync,
 } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
@@ -270,7 +271,85 @@ function assertSubjectPresent(arms: Arms): void {
   }
 }
 
+// A run killed before its cleanup (a timeout's SIGKILL, an oomd kill) leaves its sandbox, a full copy of packages/cli/src (24 MB found from 2026-12-16). A sandbox is swept when its pid is gone AND it is older than STALE_SANDBOX_MS: the name holds no pid namespace, so a run in a container could reuse a pid this host reads as dead, and a real run takes minutes, not hours.
+const STALE_SANDBOX_MS = 6 * 60 * 60 * 1000;
+const SANDBOX_NAME = /^\.guard-mutations\.(\d+)\.[0-9a-f]+\.tmp$/;
+
+function pidGone(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return false;
+  } catch (err) {
+    // EPERM: another user's live process; ESRCH: gone.
+    return (err as NodeJS.ErrnoException).code === 'ESRCH';
+  }
+}
+
+/** The stale sandboxes under `dir` (names matching SANDBOX_NAME, pid gone, mtime older than STALE_SANDBOX_MS at `now`); exported for the control. */
+export function staleSandboxes(
+  dir: string,
+  now: number,
+  gone: (pid: number) => boolean = pidGone
+): string[] {
+  let names: string[];
+  try {
+    names = readdirSync(dir);
+  } catch {
+    return [];
+  }
+  return names.filter((name) => {
+    const m = SANDBOX_NAME.exec(name);
+    if (!m || join(dir, name) === SANDBOX) return false;
+    let mtime: number;
+    try {
+      mtime = statSync(join(dir, name)).mtimeMs;
+    } catch {
+      return false;
+    }
+    return now - mtime > STALE_SANDBOX_MS && gone(Number(m[1]));
+  });
+}
+
+/** The stale-sandbox sweep's control: in a scratch dir, only a sandbox that is both old and of a gone pid is named; a young one, a live pid's and a non-sandbox name stay. */
+function staleSweepControl(): boolean {
+  const dir = mkdtempSync(join(tmpdir(), 'guard-mutations-sweep-'));
+  try {
+    const now = Date.now();
+    const old = new Date(now - STALE_SANDBOX_MS - 60_000);
+    for (const name of [
+      '.guard-mutations.111.aa.tmp',
+      '.guard-mutations.222.bb.tmp',
+      '.guard-mutations.333.cc.tmp',
+      'keep.tmp',
+    ]) {
+      mkdirSync(join(dir, name));
+    }
+    for (const name of ['.guard-mutations.111.aa.tmp', '.guard-mutations.333.cc.tmp', 'keep.tmp']) {
+      utimesSync(join(dir, name), old, old);
+    }
+    // 111: old and gone (swept); 222: gone but young (kept); 333: old but alive (kept).
+    const got = staleSandboxes(dir, now, (pid) => pid !== 333);
+    const ok = got.length === 1 && got[0] === '.guard-mutations.111.aa.tmp';
+    if (ok) {
+      console.log('  selftest ok  only an old sandbox of a gone pid is swept');
+    } else {
+      console.error(
+        `\n✗ SELFTEST FAILED: the stale-sandbox sweep named ${JSON.stringify(got)}, wanted only .guard-mutations.111.aa.tmp`
+      );
+    }
+    return ok;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 function buildSandbox(): void {
+  for (const name of staleSandboxes(PKG, Date.now())) {
+    console.log(
+      `guard-mutations: removing the stale sandbox ${name} of a run that ended without its cleanup`
+    );
+    rmSync(join(PKG, name), { recursive: true, force: true });
+  }
   rmSync(SANDBOX, { recursive: true, force: true });
   mkdirSync(SANDBOX, { recursive: true });
   cpSync(join(PKG, 'src'), join(SANDBOX, 'src'), { recursive: true });
@@ -370,6 +449,7 @@ function runCliArm(selftest: boolean): number {
 
   rmSync(SANDBOX, { recursive: true, force: true });
 
+  if (selftest && !staleSweepControl()) selftestFailed = true;
   if (selftestFailed) return 1;
   if (unprotected.length > 0) {
     console.error(
