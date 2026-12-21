@@ -266,7 +266,11 @@ try:
     try:
         line = wl_checks.revive_line("/r")
     finally:
-        _sys.modules["wl_landqueue"] = _saved_mod
+        # Restore only what was there: a None entry would make every later import fail (review 482f1963.1).
+        if _saved_mod is None:
+            _sys.modules.pop("wl_landqueue", None)
+        else:
+            _sys.modules["wl_landqueue"] = _saved_mod
     check(
         "revive_line: an import failure is named as a note",
         line.startswith("drainer: the revive check could not run: ModuleNotFoundError"),
