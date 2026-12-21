@@ -96,6 +96,15 @@ def revive(common):
     return _land_queue().revive_drainer(common)
 
 
+def revive_note(root):
+    """The Stop hook's one line for `revive` under the checkout `root`: its line, "" when nothing was started, or the raise named as a note, so a broken queue reader never stops the worktree check (review fe113538.1)."""
+    try:
+        lq = _land_queue()
+        return lq.revive_drainer(lq.common_dir(pathlib.Path(root)))
+    except Exception as exc:
+        return "drainer: the revive check raised %s: %s" % (type(exc).__name__, str(exc)[:160])
+
+
 def check(got, common):
     """The dropped lease ids of a stop's survey `got` (its `unlanded` rows; `parked` and `armed` ids count as held)."""
     queued, deferred = queue_view(common)

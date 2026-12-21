@@ -196,3 +196,17 @@ def test_control_a_new_red_in_a_clean_checkout_carries_no_such_note(repo, tmp_pa
     assert rc == 1, lines
     assert any(line.startswith("red: lease l1: new red: check:k") for line in lines), lines
     assert not any("selects them too" in line for line in lines), lines
+
+
+def test_a_red_only_an_uncommitted_path_causes_is_judged_new_against_the_lease(repo, tmp_path):
+    """The trade-off the HEAD-pinned base takes (review 8c40e42b.1): the uncommitted `k-input.txt` turns check:k red after the picks while HEAD's committed tree is green, so the red reads new and the lease is kept, with the note naming the uncommitted path; the pre-pick base in the checkout used to read it as known. A real red is never excused this way."""
+    gates, _runs, calls = _lazy(tmp_path, [(*K_RULE, ["k-input.txt", "BAD"])])
+    (repo / "k-input.txt").write_text("BAD\n")
+    one = batch_lease(repo, "l1", {"f2.txt": "fine\n"})
+    rc, lines = land_batch([one[0]], gates=gates)
+    assert rc == 1, lines
+    assert pinned_at(calls()) == [sh(repo, "rev-parse", "HEAD~1")], "read at the pre-pick commit"
+    assert any(line.startswith("red: lease l1: new red: check:k") for line in lines), lines
+    assert any("an uncommitted path of the checkout selects them too" in line for line in lines), (
+        lines
+    )

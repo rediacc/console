@@ -156,11 +156,20 @@ def test_every_dropped_section_is_named_even_when_their_headers_are_long():
     # Review 39f57830.1: a 400-character reserve let a long list of dropped headers be cut at the limit, so the last ones went unnamed.
     state = "=== your agent/<you>/STATE.md ===\n" + ("S" * 79 + "\n") * 110
     extra = "".join(
-        "=== section %02d %s ===\n" % (i, "x" * 150) + ("R" * 79 + "\n") * 60 for i in range(12)
+        "=== section %02d %s ===\n" % (i, "x" * (150 if i % 2 else 400)) + ("R" * 79 + "\n") * 60
+        for i in range(12)
     )
     text = "preamble\n\n" + state + extra
     out = lifecycle.fit_inline(text)
     assert len(out) <= lifecycle.INLINE_LIMIT
-    assert "STATE.md cut" in out or state.strip() in out
+    # 110 STATE lines (8,800 characters) plus the reserve for twelve headers pass the limit, so STATE.md is the one cut, with its pointer.
+    assert "STATE.md cut" in out
+    assert ("x" * 400) not in out  # a 400-character header is capped at HEADER_CAP
     for i in range(12):
         assert "=== section %02d" % i in out
+
+
+def test_a_preamble_past_the_limit_still_stays_under_it():
+    # Review c1696fe9.1: with no room left after the preamble, the STATE stub and the note must not push the text past the limit.
+    text = "P" * 12000 + "\n=== your agent/<you>/STATE.md ===\nS\n=== agent/RULES.md ===\nR\n"
+    assert len(lifecycle.fit_inline(text)) <= lifecycle.INLINE_LIMIT

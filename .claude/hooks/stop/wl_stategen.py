@@ -75,6 +75,8 @@ def _count_unlanded(value):
         return int(value or 0)
     total = 0
     for repo, shas in value.items():
+        if shas is None:
+            continue
         if isinstance(shas, list):
             total += len(shas)
         elif isinstance(shas, int) and not isinstance(shas, bool):

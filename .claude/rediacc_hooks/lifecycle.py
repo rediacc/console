@@ -689,7 +689,7 @@ _SECTION_RE = re.compile(r"^=== .* ===$", re.MULTILINE)
 
 
 def fit_inline(text, limit=INLINE_LIMIT):
-    """`text` cut to `limit` characters by whole `=== ... ===` sections: the STATE.md section first and whole, then the others in order while they fit; each dropped section is named by its header line, which says where to read it."""
+    """`text` cut to at most `limit` characters by whole `=== ... ===` sections: the STATE.md section first and whole, then the others in order while they fit; each dropped section is named by its header line (capped at HEADER_CAP), which says where to read it. A preamble too long to leave room for that is cut hard at `limit`."""
     if len(text) <= limit:
         return text
     starts = [m.start() for m in _SECTION_RE.finditer(text)]
@@ -722,7 +722,9 @@ def fit_inline(text, limit=INLINE_LIMIT):
         else:
             dropped.append(header[id(sec)])
     note = note_intro + "".join(h + "\n" for h in dropped) if dropped else ""
-    return head + "".join(kept) + note
+    out = head + "".join(kept) + note
+    # Only a preamble that alone eats the room (head plus the note's reserve past `limit`) gets here; the hard cut keeps the briefing inline, which matters more than the last names of the note (review c1696fe9.1).
+    return out if len(out) <= limit else out[:limit]
 
 
 def retarget_event(out, event_name, lead):

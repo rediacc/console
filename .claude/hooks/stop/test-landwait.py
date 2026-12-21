@@ -222,10 +222,40 @@ try:
     LQ._land_queue = lambda: _Revive
     check(
         "revive: the queue's revive line is passed through",
-        LQ.revive("/c")[:16],
-        "drainer: was not",
+        LQ.revive("/c"),
+        "drainer: was not running with 2 entries owed (7 8); started again",
     )
     check("revive: the common dir reaches revive_drainer", asked, ["/c"])
+
+    class _Quiet:
+        @staticmethod
+        def revive_drainer(_common):
+            return ""
+
+    LQ._land_queue = lambda: _Quiet
+    check("revive: a live drainer gives the empty line every stop sees", LQ.revive("/c"), "")
+
+    class _Broken:
+        @staticmethod
+        def common_dir(_root):
+            return "/c"
+
+        @staticmethod
+        def revive_drainer(_common):
+            raise OSError("queue log unreadable")
+
+    LQ._land_queue = lambda: _Broken
+    check(
+        "revive_note: a raise is named as a note, never raised",
+        LQ.revive_note("/r"),
+        "drainer: the revive check raised OSError: queue log unreadable",
+    )
+    _Broken.revive_drainer = staticmethod(lambda _common: "drainer: started again")
+    check(
+        "revive_note: the revive line reaches the note",
+        LQ.revive_note("/r"),
+        "drainer: started again",
+    )
 finally:
     LQ._land_queue = saved
 

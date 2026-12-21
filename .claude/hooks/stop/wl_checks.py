@@ -4461,16 +4461,9 @@ def worktree_check(
                 )
         report = wl_worktrees.report_lines(got)
         held_by_arm = wl_worktrees.armed_lines(got)
-        revived = ""
-        try:
-            import wl_landqueue
+        import wl_landqueue
 
-            revived = wl_landqueue.revive(wl_landqueue._land_queue().common_dir(pathlib.Path(root)))
-        except Exception as revive_exc:
-            revived = "drainer: the revive check raised %s: %s" % (
-                type(revive_exc).__name__,
-                str(revive_exc)[:160],
-            )
+        revived = wl_landqueue.revive_note(root)
     except Exception as exc:
         text = M.N_WORKTREE_REPORT % ("  the survey raised %s: %s" % (type(exc).__name__, exc))
         outq_add(worklist, session_id, state_doc, "worktree-orphan", text, 3)
