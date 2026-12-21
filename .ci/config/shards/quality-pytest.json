@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-21T19:45:42.236Z",
+  "generatedAt": "2026-12-21T20:52:36.763Z",
   "legs": [
     {
       "index": 1,
@@ -336,6 +336,7 @@
         "pytest:.ci/rediacc_ci/tests/test_version_bump.py",
         "pytest:.ci/rediacc_ci/tests/test_workflow_local_release_assist_admit.py",
         "pytest:.ci/rediacc_ci/tests/test_www_home_video_downloads_link.py",
+        "pytest:.claude/rediacc_hooks/tests/test_block_agent_store_lease_copy.py",
         "pytest:.claude/rediacc_hooks/tests/test_block_settled_questions.py",
         "pytest:.claude/rediacc_hooks/tests/test_githook_coauthor.py",
         "pytest:.claude/rediacc_hooks/tests/test_githook_lease_message_paths.py",
@@ -1185,6 +1186,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_planrec_prompt_stdin.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_regression_gate.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_repair_order.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_review_lease_root.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_reviewclass.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_silent_a.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_silent_waivers.py",
