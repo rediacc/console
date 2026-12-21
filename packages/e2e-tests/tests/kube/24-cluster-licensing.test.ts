@@ -477,12 +477,21 @@ test.describe
         return Number(m![1]);
       };
 
-      /** Machine slots as the server counts them right now. */
-      const machineSlots = async (): Promise<{ active: number; max: number }> => {
+      /**
+       * Machine slots as the server counts them right now, and the machines `plan status` flags over the limit: a paid
+       * plan renews over the limit with a soft claim (the slot is held and flagged), so active may pass max only by
+       * flagged machines.
+       */
+      const machineSlots = async (): Promise<{
+        active: number;
+        max: number;
+        overLimit: number;
+      }> => {
         const res = await cli.run(['plan', 'status']);
         const m = /Machine slots: (\d+)\/(\d+)/.exec(bothChannels(res));
         expect(m, `no machine-slot line in:\n${bothChannels(res).slice(-800)}`).not.toBeNull();
-        return { active: Number(m![1]), max: Number(m![2]) };
+        const over = /(\d+) machine\(s\) are over the machine limit/.exec(bothChannels(res));
+        return { active: Number(m![1]), max: Number(m![2]), overLimit: over ? Number(over[1]) : 0 };
       };
 
       test.beforeAll(async () => {
@@ -527,9 +536,11 @@ test.describe
           slots.active,
           'fewer active slots than nodes holding repositories'
         ).toBeGreaterThanOrEqual(2);
+        // Over the cap only by soft-claimed renewals, each flagged over the limit (R12: a paid renewal is never
+        // refused for the cap, the rdc batch refresh included when it proves the renewal with the signed licence).
         expect(
-          slots.active,
-          'active slots exceed the cap without a soft-claim'
+          slots.active - slots.overLimit,
+          'active slots exceed the cap by more than the machines flagged over the limit (a hard claim passed the cap)'
         ).toBeLessThanOrEqual(slots.max);
 
         // Per-machine cross-check: each node's own licence table is non-empty, so the count above is two real nodes rather than one counted twice.
