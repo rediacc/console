@@ -3736,6 +3736,29 @@
         "ff98bf33"
       ]
     },
+    "agent/plans/PLAN-licensing-monthly-machines.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 12,
+      "done": 0,
+      "open_sigs": [
+        "0c7dd5fb",
+        "13061528",
+        "1431d5fd",
+        "1cd8c75e",
+        "3f55c038",
+        "479e1d09",
+        "9261faf8",
+        "a3417b01",
+        "ae61d6f5",
+        "afa14d43",
+        "caa0562e",
+        "f56695b3"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-lint-css-ci-wiring.md": {
       "status": "compacted",
       "owner": "e6500e92",
