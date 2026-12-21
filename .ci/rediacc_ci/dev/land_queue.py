@@ -2197,6 +2197,65 @@ def floor_foreign(common, ids, root, read_paths):
     return is_foreign
 
 
+def live_tip(root):
+    """The development tip a lease is refreshed onto: `HEAD` of the checkout `root`; RuntimeError names a failed read."""
+    return _rev_parse(root, "HEAD")
+
+
+def _refresh_if_behind(common, entry, lease_id, found, path, run_refresh, read_tip):
+    """`(found, note, red)` for one lease before its floor: `found` is `lease_tree_bases` read again after a refresh that finished, `note` the log line (empty when the lease is on the tip), `red` the hand-resolution deferral reason of a refresh that conflicted, else None. A lease whose base of `.` is the tip is not refreshed. A refresh refused for any other reason, one that could not run, or a tip that cannot be read leaves the lease as cut, and the note names why. RuntimeError from the second record read is the caller's."""
+    root = entry.get("root") or "."
+    try:
+        tip = (live_tip if read_tip is None else read_tip)(root)
+    except RuntimeError as exc:
+        return (
+            found,
+            "stale-floor: lease %s floors as cut: the live tip cannot be read: %s"
+            % (lease_id, exc),
+            None,
+        )
+    if (found[1] or {}).get(".") == tip:
+        return found, "", None
+    try:
+        rc, output = run_refresh(entry, lease_id, path)
+    except (OSError, subprocess.SubprocessError) as exc:
+        rc, output = 255, "the refresh could not run: %s" % exc
+    if rc == 0:
+        again = lease_tree_bases(common, lease_id)
+        if again is None:
+            return (
+                found,
+                "stale-floor: lease %s was refreshed but its record names no tree now; it floors as cut"
+                % lease_id,
+                None,
+            )
+        return (
+            again,
+            "stale-floor: lease %s refreshed onto the live tip %s before its floor"
+            % (lease_id, tip[:12]),
+            None,
+        )
+    hit = REFRESH_CONFLICT_RE.search(output)
+    if hit:
+        paths_in_conflict = [p.strip() for p in hit.group(1).split(",") if p.strip()]
+        return (
+            found,
+            _hand_line(lease_id, paths_in_conflict),
+            "needs-hand-resolution: %s; %s" % (" ".join(paths_in_conflict), _hand_tail(lease_id)),
+        )
+    first = STOP_LINE_RE.search(output)
+    return (
+        found,
+        "stale-floor: the refresh of lease %s exited %d (%s); it floors as cut"
+        % (
+            lease_id,
+            rc,
+            first.group(0) if first else (output.strip().splitlines() or ["no output"])[-1],
+        ),
+        None,
+    )
+
+
 def floor_reds(
     common,
     n,
@@ -2213,6 +2272,8 @@ def floor_reds(
     early=None,
     read_paths=None,
     read_skips=None,
+    run_refresh=None,
+    read_tip=None,
 ):
     """`{lease id: reason}` of the leases of `entry` whose changed paths fail the floor (WC4), each recorded as a `deferred` event of entry `n` and written to its log. The floor runs in the lease's tree before the batch, so only that lease is deferred; its reason carries the floor output and names the author agent to resume. A pytest red is read against the landing tip first (`floor_compare`, finding #22a751f9): only the failing ids run there (`run_tip`, default `default_tip_floor`), and a lease whose every failure also fails on the tip is not deferred, its counts logged as `floor-known`; a tip run that cannot be read defers as before and says why.
     The floors run at the same time, at most `FLOOR_WORKERS` at once; the tip compares then run one after another in lease order, since they share the queue's checkout, and the verdicts and log lines keep lease order. Before its floor, each lease's dependencies are re-seeded when they need it (`run_reseed`, default `default_reseed`, which returns `[]` for a lease that needs nothing): a slimmed lease, or one without its root `node_modules`, would otherwise fail the floor on missing modules alone (2026-12-15, after `gc --slim`). A re-seed that raises defers the lease with the seed's own error, not as a floor red, and its floor does not run; a re-seed that ran is named in the entry's log and on the drainer's log. A lease with no record or no tree has no floor here (the batch refuses it by name); a record that cannot be read (`lease_tree_bases` raises) is a floor red naming that error, and a red of that kind names no test id, so it defers without a tip compare.
@@ -2220,7 +2281,8 @@ def floor_reds(
     Their floor runs once on the combined tree (`make_combined`, default `CombinedFloorTree`), its red is recorded against every member as the group's, and a green passes them all; a group the combined tree refuses (`GroupFloorRefusedError`) runs each member's floor alone, as before, and the log says why.
     A lone lease runs its floor in its own tree unless its floor receipt still holds (`read_receipt`, default `floor_receipt`): then the floor is skipped and the batch log and a `floor-reused` event say so; a combined group tree has no receipt and always runs its floor.
     A non-pytest finding located in a file no lease of the group changes (`read_paths`, default `lease_paths`) and whose lease-tree content differs from the tip's is stale-base noise and never defers it (`floor_foreign`); a finding in a file the lease changes, or in an untouched file that matches the tip, is judged as before.
-    A red gate step a landing never runs (`landing_skipped_gates` of the entry's checkout, read by `read_skips`) is never a lease's red: the landing drops it (`Gates.landing`), and a lease's new tests land on shards the landing rebalances after the picks. It is named as `floor-skipped` in the log; a floor whose every red step is such a gate passes, and one with other reds is judged on those. Carry rules that cannot be read skip nothing and the log names why."""
+    A red gate step a landing never runs (`landing_skipped_gates` of the entry's checkout, read by `read_skips`) is never a lease's red: the landing drops it (`Gates.landing`), and a lease's new tests land on shards the landing rebalances after the picks. It is named as `floor-skipped` in the log; a floor whose every red step is such a gate passes, and one with other reds is judged on those. Carry rules that cannot be read skip nothing and the log names why.
+    THE FLOOR JUDGES A LEASE ON THE LIVE TIP (worklist #1e7a1381). With `run_refresh` (the drainer passes its own, default `default_refresh`; a caller passing none judges every lease as cut), a lease whose base differs from the live tip (`read_tip`, default `live_tip`) is refreshed onto it by `worktree refresh` before its floor, so a red the tip already fixed is not held against it (2026-12-21: entries 2884 and 2886 failed `test_wl_kept_ticks.py`, fixed by tip commit 68b714588b). A refresh that conflicts leaves the lease as it is and defers it with the hand-resolution reason; a refresh refused for another reason (a dirty lease, the land lock) or a tip that cannot be read runs the floor on the lease as cut, and the log says why. A lease already on the tip is not refreshed."""
     read_skips = landing_skipped_gates if read_skips is None else read_skips
     make_combined = CombinedFloorTree if make_combined is None else make_combined
     read_receipt = floor_receipt if read_receipt is None else read_receipt
@@ -2250,6 +2312,20 @@ def floor_reds(
             continue
         if found is None or not found[0].is_dir():
             continue
+        if run_refresh is not None:
+            try:
+                found, note, red = _refresh_if_behind(
+                    common, entry, lease_id, found, path, run_refresh, read_tip
+                )
+            except RuntimeError as exc:
+                unread[lease_id] = (1, "the floor could not run: %s" % exc)
+                continue
+            if note:
+                notes.append(note + "\n")
+                _drainer_log(common, note)
+            if red:
+                reds[lease_id] = red
+                continue
         try:
             lines = run_reseed(entry.get("root") or common, lease_id)
         except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
@@ -4540,7 +4616,15 @@ def drain(
                 keep=sorted({i for e in group for i in e.get("keep") or ()}),
             )
             reds = floor_reds(
-                common, n, batch_entry, run_floor, path, run_tip, run_reseed, early=early
+                common,
+                n,
+                batch_entry,
+                run_floor,
+                path,
+                run_tip,
+                run_reseed,
+                early=early,
+                run_refresh=run_refresh,
             )
             batch_entry["ids"] = [i for i in batch_entry["ids"] if i not in reds]
             # A floor red leaves its slot empty, and a batch pays its base and gate run whatever its size, so the slot is refilled from the pending entries whose floor is already known green (an early floor that finished, or a reused receipt) rather than left for a batch of its own; a pending lease with no floor result stays pending, and no refill round starts a floor.
@@ -4578,7 +4662,15 @@ def drain(
                     ),
                 )
                 more_reds = floor_reds(
-                    common, n, extra, run_floor, path, run_tip, run_reseed, early=early
+                    common,
+                    n,
+                    extra,
+                    run_floor,
+                    path,
+                    run_tip,
+                    run_reseed,
+                    early=early,
+                    run_refresh=run_refresh,
                 )
                 reds.update(more_reds)
                 batch_entry["ids"] = [
