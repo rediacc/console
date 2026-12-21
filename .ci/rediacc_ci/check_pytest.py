@@ -121,6 +121,24 @@ RUN_TIMEOUT_S = int(os.environ.get("PYTEST_RUN_TIMEOUT_S") or 840)
 # The `of` of `.ci/config/shards/quality-pytest.json`, pinned by a selftest control against the committed manifest so the two cannot drift apart silently.
 WHOLE_CORPUS_LEGS = 8
 QUALITY_PYTEST_MANIFEST = ".ci/config/shards/quality-pytest.json"
+QUALITY_WORKFLOW = ".github/workflows/ci-quality.yml"
+
+
+def workflow_pytest_legs(workflow_text: str) -> tuple[int, int] | None:
+    """The leg counts the `quality-pytest` job declares: its `shard: [1, ..., N]` matrix length and the N of its `(${{ matrix.shard }}/N)` name, or None when the job or either line is missing."""
+    job = re.search(
+        r"^  quality-pytest:\n(.*?)(?=^  [A-Za-z0-9_-]+:\n)",
+        workflow_text,
+        re.MULTILINE | re.DOTALL,
+    )
+    if job is None:
+        return None
+    body = job.group(1)
+    matrix = re.search(r"^\s+shard:\s*\[([^\]]*)\]", body, re.MULTILINE)
+    name = re.search(r"matrix\.shard \}\}/(\d+)\)", body)
+    if matrix is None or name is None:
+        return None
+    return len([x for x in matrix.group(1).split(",") if x.strip()]), int(name.group(1))
 
 
 def whole_corpus_timeout_s() -> int:
@@ -1096,6 +1114,22 @@ def selftest(pytest_bin: str | None, *, verbose: bool = False) -> bool:
         "BUDGET: WHOLE_CORPUS_LEGS is the committed quality-pytest manifest's `of`",
         WHOLE_CORPUS_LEGS,
         manifest_of,
+    )
+    # The workflow's matrix and job name must carry the same leg count as the manifest: a manifest left at 7 under an 8-leg matrix priced seven overfull legs in check:ci-lane-budget while CI ran eight (review 6bbc423c.1).
+    wf_legs = workflow_pytest_legs(
+        (paths.repo_root() / QUALITY_WORKFLOW).read_text(encoding="utf-8")
+    )
+    c.check(
+        "BUDGET: the ci-quality.yml quality-pytest matrix and job name both carry the manifest's `of`",
+        wf_legs,
+        (manifest_of, manifest_of),
+    )
+    c.check(
+        "BUDGET: workflow_pytest_legs reads a 7-leg fixture as 7 (the control can fail)",
+        workflow_pytest_legs(
+            "jobs:\n  quality-pytest:\n    name: Pytest (${{ matrix.shard }}/7)\n    strategy:\n      matrix:\n        shard: [1, 2, 3, 4, 5, 6, 7]\n  next:\n    name: x\n"
+        ),
+        (7, 7),
     )
     saved_override = os.environ.pop("PYTEST_RUN_TIMEOUT_S", None)
     try:
