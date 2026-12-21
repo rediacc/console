@@ -512,8 +512,14 @@ def bare_branch(gate: Any, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPat
 
 
 def _make_branch(
-    gate: Any, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, *, trailer: bool
+    gate: Any,
+    tmp_path: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    trailer: bool,
+    under: str = "",
 ) -> Branch:
+    """The fixture branch; `under` is written beneath the LP box's Accept line in the ticking commit (a `(corrected ...)` or `(ticked)` line)."""
     root = tmp_path / "console"
     root.mkdir()
     real = gate.LT.validate_row
@@ -540,7 +546,7 @@ def _make_branch(
     _commit(root, {CLI: "b\n"}, "surface code landed after the snapshot", None)
     tick = _commit(
         root,
-        {PLAN: HANDOVER_PLAN % (CLI, "x"), gate.BOXES_REL: _boxes(PLAN, [lp], [t1])},
+        {PLAN: HANDOVER_PLAN % (CLI, "x") + under, gate.BOXES_REL: _boxes(PLAN, [lp], [t1])},
         "tick the LP box",
         None,
     )
@@ -707,3 +713,86 @@ def test_control_a_bare_plan_box_with_no_receipt_stays_lp4(
     assert bare_branch.run(gate) == 1
     err = capsys.readouterr().err
     assert any(line.strip().startswith("LP4 %s" % PLAN) for line in err.splitlines()), err
+
+
+# ------------------------------------------------------------------ a superseded LP box owes no receipt (worklist #881a3569)
+
+# The two real shapes: PLAN-settings-ui-gates.md (a `(corrected ...)` line opening with "superseded by") and PLAN-tutorial-recorder-licence.md (tick evidence opening with "superseded:"), read the way `wl_survey.retiring_line` reads a retiring correction.
+SUPERSEDED_CORRECTION = (
+    "    (corrected 2026-12-19, lead d778be9d) superseded by PLAN-other.md#dd264104: the other "
+    "plan carries this bench deploy.\n"
+    "    (ticked) 2026-12-19T13:02:51Z by d778be9d: closed as a duplicate of PLAN-other.md#dd264104\n"
+)
+SUPERSEDED_TICK = (
+    "    (ticked) 2026-12-02 by d778be9d: superseded: dropped after the local dev gateway route "
+    "change (operator ruling 2026-12-01, a29a1916d1)\n"
+)
+PLAIN_TICK = "    (ticked) 2026-12-02 by d778be9d: the bench smoke passed\n"
+NARROWING = (
+    "    (corrected 2026-12-19, lead d778be9d) narrowed to the settings page only; the crawl "
+    "moves to a later box.\n"
+    "    (ticked) 2026-12-19T13:02:51Z by d778be9d: the settings page smoke passed\n"
+)
+
+
+def _superseded_run(
+    gate: Any,
+    tmp_path: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    under: str,
+) -> tuple[int, str, str, Branch]:
+    branch = _make_branch(gate, tmp_path, monkeypatch, trailer=True, under=under)
+    branch.ledger()
+    rc = branch.run(gate)
+    captured = capsys.readouterr()
+    return rc, captured.out, captured.err, branch
+
+
+def _lp4_lines(err: str) -> list[str]:
+    return [line for line in err.splitlines() if line.strip().startswith("LP4 %s" % PLAN)]
+
+
+@pytest.mark.parametrize(
+    "under", [SUPERSEDED_CORRECTION, SUPERSEDED_TICK], ids=["corrected", "tick"]
+)
+def test_a_superseded_lp_box_with_no_receipt_is_an_advisory_not_lp4(
+    gate: Any,
+    tmp_path: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    under: str,
+) -> None:
+    rc, out, err, branch = _superseded_run(gate, tmp_path, monkeypatch, capsys, under)
+    assert _lp4_lines(err) == [], err
+    assert rc == 0, err
+    lines = [line for line in out.splitlines() if line.strip().startswith("SUPERSEDED ")]
+    assert len(lines) == 1, out
+    assert "LP-bench (%s)" % branch.lp_sig in lines[0], lines[0]
+    assert "superseded" in lines[0].split("):", 1)[1].lower(), lines[0]
+    assert "1 superseded" in out, out
+
+
+@pytest.mark.parametrize(
+    "under", [PLAIN_TICK, NARROWING], ids=["plain-tick", "narrowing-correction"]
+)
+def test_control_a_ticked_lp_box_with_no_supersession_word_stays_lp4(
+    gate: Any,
+    tmp_path: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    under: str,
+) -> None:
+    rc, out, err, _branch = _superseded_run(gate, tmp_path, monkeypatch, capsys, under)
+    assert rc == 1, out
+    assert len(_lp4_lines(err)) == 1, err
+    assert "SUPERSEDED " not in out, out
+
+
+def test_control_the_fixture_tick_keeps_the_box_sig(gate: Any) -> None:
+    """The lines written under the box must not move its sig, or the controls above would judge no box at all."""
+    sigs = set()
+    for under in ("", SUPERSEDED_CORRECTION, SUPERSEDED_TICK, PLAIN_TICK, NARROWING):
+        plan = gate.make_plan(PLAN, HANDOVER_PLAN % (CLI, "x") + under, ())
+        sigs |= {b.sig for t, b in gate.lp_boxes(plan)}
+    assert len(sigs) == 1, sigs

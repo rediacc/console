@@ -26,6 +26,11 @@ THE RULES, EACH WITH A PLANTED CONTROL IN `--selftest`:
     LP4 an `LP-<target>` box this branch moved open -> done, in a commit authored
         strictly after `baseline_at` (the author date, which a rebase keeps), with no ledger row matching plan, box sig,
         target, VERIFIED, rc 0, clean tree and the Accept line's check and arguments.
+        A box whose block retires it (`superseded_reason`: a `(corrected ...)` line
+        `wl_survey.retiring_line` reads as retiring, or tick evidence opening with
+        Superseded, Retired, Withdrawn or Closed by) proves nothing and owes no row:
+        it prints `SUPERSEDED <plan> box LP-<target> (<sig>): <line>`, ADVISORY,
+        every run, never LP4 (worklist #881a3569).
     LP5 every matching row is invalid: `live_tier.validate_row` (envelope, id,
         registry argv AT THE ROW'S OWN TREE: the map's `tiers.live`, well-known.env
         and regions.json read from that tree with `git show`, so a later move of an
@@ -160,6 +165,7 @@ try:
     import wl_planbox as PB
     import wl_plandeps as D
     import wl_planfile as PF
+    import wl_survey as SV
     from rediacc_ci.proof import live_tier as LT
     from rediacc_ci.proof import surfaces as S
     from rediacc_ci.proof import vm_tier as VT
@@ -568,6 +574,24 @@ def _bump(tally: dict[str, int], key: str) -> None:
     tally[key] = tally.get(key, 0) + 1
 
 
+SUPERSEDED = "SUPERSEDED"
+# The evidence of a `(ticked) <stamp> by <me>: <evidence>` line.
+_TICK_EVIDENCE_RE = re.compile(r"^\s*(?:[-*+]\s+)?\(ticked\)\s+\S+\s+by\s+[^\s:]+:\s*(.*)$")
+
+
+def superseded_reason(plan: Plan, box: Any) -> str:
+    """The line of the box's block that retires it, "" when none does. Two readings, both the one the Stop hook's survey uses (`wl_survey.retiring_line` and its word set): a `(corrected ...)` line opening with Superseded, Retired, Withdrawn or Closed by (or saying so of the box's own id), or a `(ticked)` line whose evidence opens with one of those words. A correction that only narrows scope, or tick evidence that merely mentions another box's supersession, retires nothing."""
+    block = D.box_block(plan.text, box.line)
+    line = SV.retiring_line(block, box.id)
+    if line:
+        return line
+    for ln in SV._plain(block).splitlines()[1:]:
+        m = _TICK_EVIDENCE_RE.match(ln)
+        if m and SV._RETIRES_RE.match(m.group(1)):
+            return ln.strip()
+    return ""
+
+
 def tick_findings(
     judged: Iterable[tuple[str, str]],
     plans: dict[str, Plan],
@@ -575,8 +599,9 @@ def tick_findings(
     baseline: object,
     oracles: Oracles,
     tally: dict[str, int] | None = None,
+    advise: Callable[[str], None] | None = None,
 ) -> list[Finding]:
-    """LP4 and LP5 over the boxes this branch closed."""
+    """LP4 and LP5 over the boxes this branch closed. A box with no matching row whose block retires it (`superseded_reason`) is the `SUPERSEDED` advisory, handed to `advise`, never LP4: a superseded or dropped live-proof box proves nothing, so it owes no receipt."""
     out: list[Finding] = []
     tally = {} if tally is None else tally
     for rel, sig in judged:
@@ -595,6 +620,15 @@ def tick_findings(
         accept = LT.accept_of(plan.text, box.line)
         found = matching_rows(rows, rel, sig, target, accept) if accept is not None else []
         if not found:
+            retired = superseded_reason(plan, box)
+            if retired:
+                _bump(tally, "lp_superseded")
+                if advise is not None:
+                    advise(
+                        "%s %s box LP-%s (%s): ticked with no receipt, owed none: %s"
+                        % (SUPERSEDED, rel, target, sig, retired)
+                    )
+                continue
             want = (
                 "live-proof %s %s%s" % (target, accept.check, "".join(" " + a for a in accept.args))
                 if accept is not None
@@ -1512,7 +1546,9 @@ def transitions(
     oracles = _transition_oracles(ctx, base, history, base_plans)
     tally: dict[str, int] = {}
     judged = PI.moved_to_done(base_plans, head_plans)
-    found = tick_findings(judged, ctx.plans, ctx.rows, ctx.view.baseline_at, oracles, tally)
+    found = tick_findings(
+        judged, ctx.plans, ctx.rows, ctx.view.baseline_at, oracles, tally, ctx.advise
+    )
     pairs = finished_pairs(base_plans, head_plans, history)
     found += finish_findings(
         pairs,
@@ -1528,8 +1564,8 @@ def transitions(
         handed, head = _handover(ctx, base, judged, oracles, tally)
         found += handed
     line = (
-        "base %s: %d box(es) closed on the branch, %d LP box(es) among them, %d bound after %s; "
-        "%d surface plan(s) finished, %d bound; %d row(s) judged by the snapshot rule, "
+        "base %s: %d box(es) closed on the branch, %d LP box(es) among them, %d bound after %s, "
+        "%d superseded with no receipt (advisory); %d surface plan(s) finished, %d bound; %d row(s) judged by the snapshot rule, "
         "%d %s advisory(ies), %d of them for a plan with no Plan-Box commit (ruling %s)"
         % (
             base[:12],
@@ -1537,10 +1573,11 @@ def transitions(
             tally.get("lp_closed", 0),
             tally.get("lp_bound", 0),
             ctx.view.baseline_at,
+            tally.get("lp_superseded", 0),
             tally.get("finished", 0),
             tally.get("finished_bound", 0),
             len(ctx.snapshot_rows),
-            len(ctx.advisories),
+            sum(a.startswith(STALE_BY) for a in ctx.advisories),
             STALE_BY,
             sum(NO_PLAN_BOX in a for a in ctx.advisories),
             NO_PLAN_BOX_RULING,
@@ -2144,7 +2181,52 @@ class _Suite:
         tally: dict[str, int] = {}
         tick_findings(judged, plans, [row], _BASE, oracles(), tally)
         c.check("the tally counts the bound box", tally.get("lp_bound"), 1)
+        self.superseded(oracles)
         self.handover(judged, plans, row, oracles)
+
+    def superseded(self, oracles: Callable[..., Oracles]) -> None:
+        """A retired LP box owes no receipt (worklist #881a3569): SUPERSEDED, advisory, never LP4. The controls keep LP4 for a plain tick and for a correction that only narrows scope."""
+        c = self.c
+        ticked = _GOOD_BOX.replace("- [ ]", "- [x]")
+
+        def judged_with(under: str) -> tuple[list[str], list[str], int]:
+            plan = _fixture(boxes=ticked + under)
+            sig = lp_boxes(plan)[0][1].sig
+            notes: list[str] = []
+            tally: dict[str, int] = {}
+            found = tick_findings(
+                [(_FX, sig)], {_FX: plan}, [], _BASE, oracles(), tally, notes.append
+            )
+            return _codes(found), [n.split()[0] for n in notes], tally.get("lp_superseded", 0)
+
+        corrected = "    (corrected 2026-12-19, lead cafe0000) superseded by PLAN-y.md#dd264104.\n"
+        dropped = "    (ticked) 2026-12-02 by cafe0000: superseded: dropped by ruling a29a1916d1\n"
+        retired = "    (ticked) 2026-12-02T10:00:00Z by cafe0000: Retired with the old route\n"
+        plain = "    (ticked) 2026-12-02 by cafe0000: the bench smoke passed\n"
+        narrow = "    (corrected 2026-12-19, lead cafe0000) narrowed to one page.\n" + plain
+        mention = "    (ticked) 2026-12-02 by cafe0000: passed; PLAN-y.md#1 is superseded\n"
+        for label, under in (
+            ("a superseding correction line", corrected),
+            ("tick evidence opening with superseded", dropped),
+            ("tick evidence opening with Retired", retired),
+        ):
+            c.check(
+                "SU: %s is SUPERSEDED, not LP4" % label,
+                judged_with(under),
+                ([], [SUPERSEDED], 1),
+            )
+        for label, under in (
+            ("a plain tick", plain),
+            ("a correction that only narrows scope", narrow),
+            ("tick evidence that only mentions another box's supersession", mention),
+            ("no line under the box", ""),
+        ):
+            c.check("SU CONTROL: %s stays LP4" % label, judged_with(under), (["LP4"], [], 0))
+        c.check(
+            "SU CONTROL: the lines under the box keep its sig",
+            len({lp_boxes(_fixture(boxes=ticked + u))[0][1].sig for u in ("", corrected, dropped)}),
+            1,
+        )
 
     def handover(
         self,
