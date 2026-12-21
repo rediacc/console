@@ -843,3 +843,19 @@ def test_a_pathless_finding_of_a_step_with_no_located_line_stays_the_leases():
 )
 def test_finding_path_reads_the_file_a_line_is_located_in(line, path):
     assert lq.finding_path(line) == path
+
+
+def test_a_floor_whose_output_ends_in_a_cut_utf8_character_is_read_not_raised(
+    tmp_path: pathlib.Path,
+) -> None:
+    """2026-12-21: a floor's output ended in a lone 0xc2 (a two-byte character cut in half), the strict decode raised UnicodeDecodeError, and the drainer aborted the whole queue. The floor's output is now read with errors replaced."""
+    wrapper = tmp_path / ".ci" / "rediacc_ci" / "dev" / "lease_weight.py"
+    wrapper.parent.mkdir(parents=True)
+    wrapper.write_text(
+        "import sys\nsys.stdout.buffer.write(b'floor said \\xc2')\nsys.stdout.flush()\nsys.exit(1)\n",
+        encoding="utf-8",
+    )
+    rc, output = REAL_DEFAULT_FLOOR(tmp_path)
+    assert rc == 1
+    assert output.startswith("floor said ")
+    assert "\ufffd" in output

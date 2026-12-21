@@ -323,6 +323,7 @@ def lease_repair_trailers(common, ids):
                     ["git", "-C", str(repo_tree), "log", "-1", "--format=%B", sha],
                     capture_output=True,
                     text=True,
+                    errors="replace",
                 )
                 if out.returncode != 0:
                     raise RuntimeError(
@@ -336,6 +337,7 @@ def lease_repair_trailers(common, ids):
                 ["git", "-C", str(tree / repo), "log", "--format=%B", "%s..HEAD" % base],
                 capture_output=True,
                 text=True,
+                errors="replace",
             )
             if out.returncode != 0:
                 raise RuntimeError(
@@ -360,6 +362,7 @@ def empty_leases(common, ids):
                 ["git", "-C", str(tree / repo), "rev-list", "--count", "%s..HEAD" % base],
                 capture_output=True,
                 text=True,
+                errors="replace",
             )
             counts.append(int(out.stdout.strip() or 1) if out.returncode == 0 else 1)
         if counts and not any(counts):
@@ -381,6 +384,7 @@ def rebasing_leases(common, ids):
                     ["git", "-C", str(tree / repo), "rev-parse", "--git-path", marker],
                     capture_output=True,
                     text=True,
+                    errors="replace",
                 )
                 if out.returncode != 0 or not out.stdout.strip():
                     continue
@@ -501,6 +505,7 @@ def _diff_body(repo, sha):
         ["git", "-C", str(repo), "show", "--format=", "--no-color", "--no-ext-diff", sha],
         capture_output=True,
         text=True,
+        errors="replace",
     )
     if done.returncode != 0:
         return None
@@ -1119,6 +1124,7 @@ def default_floor(tree, base=None):
         cwd=str(tree),
         capture_output=True,
         text=True,
+        errors="replace",
         timeout=FLOOR_TIMEOUT,
         check=False,
     )
@@ -1131,6 +1137,7 @@ def lease_deferral(tree):
         ["git", "-C", str(tree), "rev-parse", "--absolute-git-dir", "HEAD"],
         capture_output=True,
         text=True,
+        errors="replace",
     )
     # One path per line: a git dir whose path holds a space stays whole.
     parts = out.stdout.splitlines() if out.returncode == 0 else []
@@ -1225,6 +1232,7 @@ def default_canary(entry):
         cwd=str(shared),
         capture_output=True,
         text=True,
+        errors="replace",
         timeout=CANARY_TIMEOUT,
         check=False,
     )
@@ -1273,6 +1281,7 @@ def default_tip_floor(root, ids):
         cwd=str(root),
         capture_output=True,
         text=True,
+        errors="replace",
         timeout=FLOOR_TIMEOUT,
         check=False,
     )
@@ -1372,6 +1381,7 @@ def tip_step_argv(root, label):
             cwd=str(root),
             capture_output=True,
             text=True,
+            errors="replace",
         )
         return ["npx", "tsc", "--noEmit", "--project", config] if tracked.returncode == 0 else None
     return None
@@ -1387,6 +1397,7 @@ def default_tip_step(root, label):
         cwd=str(root),
         capture_output=True,
         text=True,
+        errors="replace",
         timeout=FLOOR_TIMEOUT,
         check=False,
     )
@@ -1548,6 +1559,7 @@ def _lease_messages(tree, bases):
             ["git", "-C", str(tree / repo), "log", "--format=%B", "%s..HEAD" % base],
             capture_output=True,
             text=True,
+            errors="replace",
         )
         if run.returncode != 0:
             raise RuntimeError(
@@ -1633,6 +1645,7 @@ def _conflicted(cwd, base, tip, head):
         ],
         capture_output=True,
         text=True,
+        errors="replace",
     )
     if run.returncode not in (0, 1):
         return None
@@ -1783,6 +1796,7 @@ class CombinedFloorTree:
                     ["git", "-C", str(tree / repo), "rev-list", "--count", "%s..HEAD" % base],
                     capture_output=True,
                     text=True,
+                    errors="replace",
                 )
                 if out.returncode != 0 or out.stdout.strip() != "0":
                     raise GroupFloorRefusedError(
@@ -1808,6 +1822,7 @@ class CombinedFloorTree:
                         ["git", "-C", str(self.common), "merge-base", "--is-ancestor", other, b],
                         capture_output=True,
                         text=True,
+                        errors="replace",
                     ).returncode
                     == 0
                     for other in bases
@@ -1898,6 +1913,7 @@ def _floor_receipt(tree, base):
         ],
         capture_output=True,
         text=True,
+        errors="replace",
     )
     if out.returncode != 0:
         return None
@@ -1928,6 +1944,7 @@ def _floor_receipt(tree, base):
         ],
         capture_output=True,
         text=True,
+        errors="replace",
     )
     if status.returncode != 0 or status.stdout.strip():
         return None
@@ -1951,6 +1968,7 @@ def floor_key(tree, base):
         ],
         capture_output=True,
         text=True,
+        errors="replace",
     )
     if head.returncode != 0 or status.returncode != 0 or status.stdout.strip():
         return None
@@ -2650,6 +2668,7 @@ def lease_group_inputs(common, ids):
                     ["git", "-C", str(tree / repo), "log", "--format=%B", "%s..HEAD" % base],
                     capture_output=True,
                     text=True,
+                    errors="replace",
                 )
                 if out.returncode != 0:
                     # A repo whose log git cannot read would drop its `Depends-On-Lease` and `Land-Group` trailers while the paths still place the lease in an area, so the pair could be split: the whole lease counts as unreadable (review 750ae527.1).
@@ -2786,6 +2805,7 @@ def _paths_clean(root, paths):
             ["git", "-C", str(root), "--no-optional-locks", "status", "--porcelain", "--", *paths],
             capture_output=True,
             text=True,
+            errors="replace",
             timeout=60,
         )
     except (OSError, subprocess.SubprocessError):
@@ -2800,6 +2820,7 @@ def _index_clean(root):
             ["git", "-C", str(root), "diff", "--cached", "--quiet"],
             capture_output=True,
             text=True,
+            errors="replace",
             timeout=60,
         )
     except (OSError, subprocess.SubprocessError) as exc:
@@ -2888,6 +2909,7 @@ def stage_state(root, dirs):
                 ["git", "-C", d, "diff", "--cached", "--quiet"],
                 capture_output=True,
                 text=True,
+                errors="replace",
                 timeout=60,
             )
         except (OSError, subprocess.SubprocessError) as exc:
@@ -3531,6 +3553,7 @@ def _head(root):
             ["git", "-C", str(root), "rev-parse", "--verify", "-q", "HEAD"],
             capture_output=True,
             text=True,
+            errors="replace",
             timeout=60,
         )
     except (OSError, subprocess.SubprocessError):
@@ -3711,6 +3734,7 @@ def _rev_parse(root, spec):
         ["git", "-C", str(root), "rev-parse", "--verify", "-q", spec],
         capture_output=True,
         text=True,
+        errors="replace",
     )
     if out.returncode != 0 or not out.stdout.strip():
         raise RuntimeError(
@@ -3778,6 +3802,7 @@ class CiQuickPush:
             ["git", "-C", str(root), "symbolic-ref", "-q", "--short", "HEAD"],
             capture_output=True,
             text=True,
+            errors="replace",
         )
         return out.stdout.strip() if out.returncode == 0 else ""
 
@@ -4481,6 +4506,7 @@ def common_dir(root):
         ["git", "-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir"],
         capture_output=True,
         text=True,
+        errors="replace",
     )
     if out.returncode != 0 or not out.stdout.strip():
         raise RuntimeError(
