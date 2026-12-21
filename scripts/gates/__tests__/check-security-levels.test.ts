@@ -262,6 +262,46 @@ const plants: Record<string, string> = {
   'a Hono imported under another name': gated
     .replace('  return app;', "  const other = new H();\n  other.get('/o', h);\n  return app;")
     .replace('\nexport function r()', "\nimport { Hono as H } from 'hono';\nexport function r()"),
+  'an instance a helper function returns, routed on the call': gated.replace(
+    '  return app;',
+    "  function make() {\n    return new Hono();\n  }\n  make().get('/x', h);\n  return app;"
+  ),
+  'the app a helper function returns, routed on a binding of the call': gated.replace(
+    '  return app;',
+    "  function again() {\n    return app;\n  }\n  const more = again();\n  more.post('/x', h);\n  return app;"
+  ),
+  'an instance a block-bodied arrow returns, routed on the call': gated.replace(
+    '  return app;',
+    "  const make = () => {\n    return new Hono();\n  };\n  make().get('/x', h);\n  return app;"
+  ),
+  'an instance returned from a function bound to no name': gated.replace(
+    '  return app;',
+    '  [1].map(function () {\n    return app;\n  });\n  return app;'
+  ),
+  'an instance returned from a method': gated.replace(
+    '  return app;',
+    '  const o = { m() {\n    return app;\n  } };\n  return app;'
+  ),
+  'a helper that returns an instance, handed along as a value': gated.replace(
+    '  return app;',
+    '  function make() {\n    return app;\n  }\n  register(make);\n  return app;'
+  ),
+  'a helper that returns an instance, its name shadowed by a parameter': gated.replace(
+    '  return app;',
+    "  function make() {\n    return app;\n  }\n  const reg = (make) => make().get('/x', auth, root, h);\n  return app;"
+  ),
+  'a gate name shadowed by an enum': gated.replace(
+    '  return app;',
+    "  {\n    enum root { A }\n    app.get('/s', auth, root, h);\n  }\n  return app;"
+  ),
+  'a gate name shadowed by an import-equals in a namespace': gated.replace(
+    '\nexport function r()',
+    '\nnamespace N {\n  import auth = X.y;\n}\nexport function r()'
+  ),
+  'a gate name shadowed by a namespace': gated.replace(
+    '\nexport function r()',
+    '\nnamespace root {\n  export const x = 1;\n}\nexport function r()'
+  ),
 };
 // Every plant is judged before the assertion, so one red names every hole at once.
 const missed: string[] = [];
@@ -319,6 +359,14 @@ const controls: Record<string, string> = {
   'an exported instance and a test request': gated.replace(
     '  return app;',
     "  void app.request('/a');\n  return app;"
+  ),
+  'a gated helper that builds a sub-app, mounted by its call': gated.replace(
+    '  return app;',
+    "  function sub() {\n    const s = new Hono();\n    s.get('/x', auth, root, h);\n    return s;\n  }\n  app.route('/s', sub());\n  sub().post('/y', root, auth, h);\n  return app;"
+  ),
+  'a helper that returns the app, gated where its call is routed': gated.replace(
+    '  return app;',
+    "  const same = () => {\n    return app;\n  };\n  same().get('/z', auth, root, h);\n  return app;"
   ),
 };
 for (const [name, text] of Object.entries(controls)) {

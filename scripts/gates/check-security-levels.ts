@@ -374,6 +374,11 @@ const TYPE_KEYS = new Set([
   'implements',
 ]);
 const TYPE_ONLY_NODES = new Set(['TSTypeAliasDeclaration', 'TSInterfaceDeclaration']);
+const FUNCTION_NODES = new Set([
+  'FunctionDeclaration',
+  'FunctionExpression',
+  'ArrowFunctionExpression',
+]);
 /** The nodes that wrap a value without changing it, which the judge climbs through. */
 const WRAPPERS = new Set([
   'ParenthesizedExpression',
@@ -442,15 +447,29 @@ function patternNames(p: unknown): string[] {
       return patternNames(p.argument);
     case 'TSParameterProperty':
       return patternNames(p.parameter);
+    case 'TSQualifiedName':
+      // `namespace a.b {}` declares `a`.
+      return patternNames(p.left);
     default:
       return [];
   }
 }
 
-/** Every name the file declares, once per declaration: variables, parameters, functions, classes, catches, imports. */
+/** The TypeScript declarations that bind a value name: an enum, a namespace and an `import x = ...`. */
+const TS_VALUE_DECLARATIONS = new Set([
+  'TSEnumDeclaration',
+  'TSModuleDeclaration',
+  'TSImportEqualsDeclaration',
+]);
+
+/**
+ * Every name the file declares, once per declaration: variables, parameters, functions, classes, catches, imports,
+ * and the TypeScript enums, namespaces and import-equals.
+ */
 function declaredNames(visits: readonly Visit[]): string[] {
   const out: string[] = [];
   for (const { node } of visits) {
+    if (TS_VALUE_DECLARATIONS.has(node.type)) out.push(...patternNames(node.id));
     if (node.type === 'VariableDeclarator') out.push(...patternNames(node.id));
     if (/Function/.test(node.type))
       for (const p of (node.params as unknown[] | undefined) ?? []) out.push(...patternNames(p));
@@ -474,6 +493,7 @@ function isReference({ parent, key, binding }: Visit): boolean {
   )
     return parent.computed === true;
   if (/Function|^Class/.test(t) && key === 'id') return false;
+  if ((TS_VALUE_DECLARATIONS.has(t) || t === 'TSEnumMember') && key === 'id') return false;
   if (t.startsWith('Import') || (t === 'ExportSpecifier' && key === 'exported')) return false;
   if (/^(?:LabeledStatement|BreakStatement|ContinueStatement)$/.test(t)) return false;
   return true;
@@ -487,8 +507,11 @@ function isReference({ parent, key, binding }: Visit): boolean {
  * The file must bind `rootAuth()` and `requireRole('root')` with `const`, each name declared nowhere else (a
  * parameter of the same name would pass an ungated value under it). The Hono instances are every `new` of a
  * Hono class (any `...Hono`, or a local name imported as `Hono` from hono), every `createApp()`, every call on an
- * instance that returns one (a route, `route`, `mount`, `basePath`), and every name bound to one. A Hono class
- * name used other than by `new` (`extends Hono`, passed along) is refused.
+ * instance that returns one (a route, `route`, `mount`, `basePath`), every call of a helper that `return`s one (at
+ * any depth), and every name bound to one. A Hono class name used other than by `new` (`extends Hono`, passed
+ * along) is refused. A helper that returns an instance is called by its declared name (once declared) and used no
+ * other way but a call or an `export { }`; a `return` of an instance from a function bound to no name (a callback,
+ * a method, an IIFE) other than a default export is refused, since its caller is out of sight.
  *
  * Every use of an instance is judged where it sits, after climbing parentheses, casts, `!` and `?.`:
  * - a member: computed (`app['post']`, `app.get(...)?.['post']`) is refused, and a named one is sorted by
@@ -593,11 +616,17 @@ export function rootGateProblem(text: string): string | undefined {
     );
   };
   const apps = new Set<string>();
-  /** Whether a value node is a Hono instance: built here, a name bound to one, or a call on one that returns one. */
+  /** The names of the helpers that `return` an instance: a call of one is an instance like any other. */
+  const factories = new Set<string>();
+  const factoryCalled = (n: AstNode): boolean => {
+    const callee = n.type === 'CallExpression' ? name(unwrap(n.callee as AstNode)) : undefined;
+    return callee !== undefined && factories.has(callee);
+  };
+  /** Whether a value node is a Hono instance: built here, a name bound to one, a call of a helper that returns one, or a call on one that returns one. */
   const isInstance = (raw: AstNode): boolean => {
     const n = unwrap(raw);
     if (n.type === 'Identifier') return apps.has(String(n.name));
-    if (builds(n)) return true;
+    if (builds(n) || factoryCalled(n)) return true;
     if (n.type !== 'CallExpression') return false;
     const c = unwrap(n.callee as AstNode);
     if (c.type !== 'MemberExpression') return false;
@@ -608,6 +637,30 @@ export function rootGateProblem(text: string): string | undefined {
       isInstance(c.object as AstNode)
     );
   };
+  /** The function a node sits in, at any depth. */
+  const enclosingFunction = (n: AstNode): AstNode | undefined => {
+    for (let v = parentOf.get(n); v?.parent; v = parentOf.get(v.parent))
+      if (FUNCTION_NODES.has(v.parent.type)) return v.parent;
+    return undefined;
+  };
+  /** The names a function is called by in this file: its own name, and the name its whole initializer binds. */
+  const functionNames = (fn: AstNode): string[] => {
+    const out: string[] = [];
+    const own = name(fn.id);
+    if (own) out.push(own);
+    const { parent, key } = climb(fn);
+    const bound = parent?.type === 'VariableDeclarator' && key === 'init' ? name(parent.id) : '';
+    if (bound) out.push(bound);
+    return out;
+  };
+  /** Every `return` of an instance, with the function it leaves. */
+  const instanceReturns = (): Array<{ ret: AstNode; fn: AstNode | undefined }> =>
+    visits
+      .filter(
+        ({ node }) =>
+          node.type === 'ReturnStatement' && isNode(node.argument) && isInstance(node.argument)
+      )
+      .map(({ node }) => ({ ret: node, fn: enclosingFunction(node) }));
   for (let grew = true; grew; ) {
     grew = false;
     for (const { node } of visits) {
@@ -623,8 +676,25 @@ export function rootGateProblem(text: string): string | undefined {
         grew = true;
       }
     }
+    for (const { fn } of instanceReturns())
+      for (const f of fn ? functionNames(fn) : [])
+        if (!factories.has(f)) {
+          factories.add(f);
+          grew = true;
+        }
   }
   if (apps.size === 0) return 'it builds no Hono app bound to a name';
+  // A function that returns an instance and is called by no name (a callback, a method, an IIFE) hands the instance
+  // to a caller the judge cannot see, which may add routes to it; only a default export has no caller in this file.
+  for (const { ret, fn } of instanceReturns())
+    if (
+      !fn ||
+      (functionNames(fn).length === 0 && climb(fn).parent?.type !== 'ExportDefaultDeclaration')
+    )
+      return `line ${lineOf(ret.start)} returns a Hono instance from a function bound to no name, so routes added on its result cannot be followed`;
+  for (const f of factories)
+    if (declared.filter((d) => d === f).length !== 1)
+      return `the helper ${f} returns a Hono instance and its name is declared more than once, so a call of it may not be that helper`;
 
   // The uses to judge: every instance a node starts (a reference to an instance name, a `new`, a createApp()),
   // and every Hono class name.
@@ -634,9 +704,14 @@ export function rootGateProblem(text: string): string | undefined {
     if (node.type === 'Identifier' && isReference(visit)) {
       const n = String(node.name);
       if (apps.has(n)) starts.push(node);
-      else if (isHonoClass(n) && !(parent?.type === 'NewExpression' && key === 'callee'))
+      else if (factories.has(n)) {
+        const use = climb(node);
+        const called = use.parent?.type === 'CallExpression' && use.key === 'callee';
+        if (!called && use.parent?.type !== 'ExportSpecifier')
+          return `line ${lineOf(node.start)} uses the helper ${n}, which returns a Hono instance, other than by calling it, so routes added on its result cannot be followed`;
+      } else if (isHonoClass(n) && !(parent?.type === 'NewExpression' && key === 'callee'))
         return `line ${lineOf(node.start)} uses the Hono class ${n} other than by new, so its instances cannot be followed`;
-    } else if (builds(node)) starts.push(node);
+    } else if (builds(node) || factoryCalled(node)) starts.push(node);
   }
 
   const mountTargets = new Set<AstNode>();
