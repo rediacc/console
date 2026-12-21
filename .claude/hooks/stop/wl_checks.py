@@ -4363,6 +4363,19 @@ def _lease_rows_only(lines):
     return "\n".join(line for line in lines.splitlines() if "worktree land --queue" not in line)
 
 
+def revive_line(root):
+    """The worktree check's drainer note: `wl_landqueue.revive_note(root)`, or the failure to import or run it named as a note, so it never ends the check as "the survey raised" (reviews 90fecf3c.1, 10b8d3e0.2)."""
+    try:
+        import wl_landqueue
+
+        return wl_landqueue.revive_note(root)
+    except Exception as exc:
+        return "drainer: the revive check could not run: %s: %s" % (
+            type(exc).__name__,
+            str(exc)[:160],
+        )
+
+
 def worktree_check(
     worklist,
     session_id,
@@ -4461,16 +4474,7 @@ def worktree_check(
                 )
         report = wl_worktrees.report_lines(got)
         held_by_arm = wl_worktrees.armed_lines(got)
-        try:
-            import wl_landqueue
-
-            revived = wl_landqueue.revive_note(root)
-        except Exception as revive_exc:
-            # An import failure of the queue reader is a note too, never the survey's failure (review 90fecf3c.1).
-            revived = "drainer: the revive check could not run: %s: %s" % (
-                type(revive_exc).__name__,
-                str(revive_exc)[:160],
-            )
+        revived = revive_line(root)
     except Exception as exc:
         text = M.N_WORKTREE_REPORT % ("  the survey raised %s: %s" % (type(exc).__name__, exc))
         outq_add(worklist, session_id, state_doc, "worktree-orphan", text, 3)

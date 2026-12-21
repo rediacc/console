@@ -256,6 +256,28 @@ try:
         LQ.revive_note("/r"),
         "drainer: started again",
     )
+    # The worktree check's guard: an import failure of the queue reader is a note, never a raise (review 10b8d3e0.2).
+    import sys as _sys
+
+    import wl_checks
+
+    _saved_mod = _sys.modules.get("wl_landqueue")
+    _sys.modules["wl_landqueue"] = None  # makes `import wl_landqueue` raise ImportError
+    try:
+        line = wl_checks.revive_line("/r")
+    finally:
+        _sys.modules["wl_landqueue"] = _saved_mod
+    check(
+        "revive_line: an import failure is named as a note",
+        line.startswith("drainer: the revive check could not run: ModuleNotFoundError"),
+        True,
+    )
+    LQ._land_queue = lambda: _Broken
+    check(
+        "revive_line: the revive note passes through",
+        wl_checks.revive_line("/r"),
+        "drainer: started again",
+    )
 finally:
     LQ._land_queue = saved
 
