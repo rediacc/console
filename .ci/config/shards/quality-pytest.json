@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-21T15:36:55.946Z",
+  "generatedAt": "2026-12-21T16:03:56.916Z",
   "legs": [
     {
       "index": 1,
@@ -533,6 +533,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_carry_from_at.py",
         "pytest:.claude/rediacc_hooks/tests/test_conftest_no_ambient_git_config.py",
         "pytest:.claude/rediacc_hooks/tests/test_dispatch.py",
+        "pytest:.claude/rediacc_hooks/tests/test_dispatch_unread.py",
         "pytest:.claude/rediacc_hooks/tests/test_gh_flag_spellings.py",
         "pytest:.claude/rediacc_hooks/tests/test_githook_backup_receipt.py",
         "pytest:.claude/rediacc_hooks/tests/test_githook_generated_artifacts.py",
