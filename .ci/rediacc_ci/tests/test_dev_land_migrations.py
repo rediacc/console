@@ -548,6 +548,65 @@ def test_a_number_the_commit_frees_is_not_renumbered(repo, tmp_path):
     assert "Migration-Renumbered" not in sh(repo, "log", "-1", "--format=%B")
 
 
+def replace_commit(root, old, new, when, content):
+    """A commit cut from live that deletes `drizzle/<old>.sql` with its journal entry and adds `drizzle/<new>.sql` (text `content`) with an entry at the removed entry's idx and `when` `when`; returns its sha. HEAD returns to live."""
+    sh(root, "switch", "-q", "-c", "lease-%s" % new, "live")
+    sh(root, "rm", "-q", "--", "drizzle/%s.sql" % old)
+    (root / "drizzle" / ("%s.sql" % new)).write_text(content)
+    journal = read_journal(root)
+    idx = next(e["idx"] for e in journal["entries"] if e["tag"] == old)
+    journal["entries"] = [e for e in journal["entries"] if e["tag"] != old]
+    journal["entries"].insert(
+        idx, {"idx": idx, "version": "6", "when": when, "tag": new, "breakpoints": True}
+    )
+    (root / JOURNAL).write_text(json.dumps(journal, indent=2) + "\n")
+    sh(root, "add", "--", "drizzle/%s.sql" % new, JOURNAL)
+    sh(
+        root,
+        "commit",
+        "-q",
+        "-m",
+        "feat(account): replace %s with %s\n\nPR-TASK: 79b7e92e\nPlan-Box: none -- fixture"
+        % (old, new),
+    )
+    sha = sh(root, "rev-parse", "HEAD")
+    sh(root, "switch", "-q", "live")
+    return sha
+
+
+@pytest.mark.parametrize("offset", [100, -3], ids=["when-above-head", "when-below-head"])
+def test_an_unrelated_migration_at_a_removed_entrys_idx_gets_a_fresh_when(repo, tmp_path, offset):
+    """188210d2.1: a commit deleting the newest entry and adding an unrelated migration at its idx gave the new one the removed entry's applied `when`, so drizzle would skip it."""
+    (tmp_path / "records").mkdir()
+    newest = max(e["when"] for e in read_journal(repo)["entries"])
+    sha = replace_commit(
+        repo,
+        "0191_owner_transfer",
+        "0192_audit_log",
+        newest + offset,
+        "CREATE TABLE audit_log (id INTEGER PRIMARY KEY, at INTEGER NOT NULL);\n",
+    )
+    lm.land_pick(repo, sha, records_dir=tmp_path / "records")
+    entries = {e["tag"]: e["when"] for e in read_journal(repo)["entries"]}
+    assert "0191_owner_transfer" not in entries
+    assert entries["0192_audit_log"] > newest
+    assert_oracle(repo)
+
+
+def test_a_git_detected_sql_rename_with_a_new_when_keeps_heads_when(repo, tmp_path):
+    """The commit renames the .sql file (git's rename detection pairs it) and gives the entry a new `when`: it is the same migration, so it keeps HEAD's applied `when`."""
+    (tmp_path / "records").mkdir()
+    before = {e["tag"]: e["when"] for e in read_journal(repo)["entries"]}
+    text = (repo / "drizzle/0190_identity_flows.sql").read_text()
+    sha = replace_commit(
+        repo, "0190_identity_flows", "0190_identity_rework", max(before.values()) + 50, text
+    )
+    lm.land_pick(repo, sha, records_dir=tmp_path / "records")
+    entries = {e["tag"]: e["when"] for e in read_journal(repo)["entries"]}
+    assert entries["0190_identity_rework"] == before["0190_identity_flows"]
+    assert_oracle(repo)
+
+
 def test_the_plan_counts_a_removed_number_as_free():
     head = ["0191_owner_transfer", "0192_drop_stripe_columns"]
     added = ["0192_stripe_data_cleanup"]
