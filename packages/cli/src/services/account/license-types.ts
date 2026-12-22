@@ -3,7 +3,6 @@
  * account server's license report carries. Re-exported from `license.ts`.
  */
 
-import type { SignedRepoLicense } from '@rediacc/shared/subscription';
 import type { MachineOverLimit } from './license-machine-limit.js';
 
 export interface RemoteRepoLicenseScanEntry {
@@ -27,12 +26,6 @@ export interface RemoteRepoLicenseScanEntry {
   currentSubscriptionId?: string;
   /** The machine's online logical CPUs, forwarded in the issuance request for the plan's CPU ceiling. Absent from an older renet. */
   cpuCount?: number;
-  /**
-   * The signed licence installed for this repository, as renet holds it. The batch request forwards it as proof that
-   * this machine held the licence, so a due licence renews as a renewal rather than counting as a new machine
-   * (operator ruling 2026-12-21). Absent when none is installed or from a renet that does not report it. Never print it.
-   */
-  currentLicense?: SignedRepoLicense;
 }
 
 /** The persistent marker renet's backup gate writes when licensing refuses a backup. */

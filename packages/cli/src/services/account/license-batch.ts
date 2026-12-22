@@ -20,6 +20,8 @@ import { type CpuCeilingStatus, warnCpuCeiling } from './license-cpu.js';
 import {
   clusterIdFor,
   DEFAULT_DATASTORE,
+  type HeldLicenseEntry,
+  readHeldLicenses,
   readRemoteMachineId,
   scanRemoteLicenseStatuses,
   scanRemoteRepoLicenses,
@@ -473,6 +475,31 @@ function remoteScan(
   return scanned ? Promise.resolve(scanned) : scanRemoteRepoLicenses(machineName, datastore);
 }
 
+/** One repository's key among the held licences: a datastore fork keeps the guid, so the guid alone names two repositories. */
+function heldLicenseKey(repo: { repositoryGuid: string; datastoreId?: string }): string {
+  return `${repo.datastoreId ?? ''}/${repo.repositoryGuid}`;
+}
+
+/**
+ * The signed licences the batch sends as proof, read only when a repository it sends holds one. A read that fails costs
+ * the proof and not the refresh: the account server then judges the request as it judges one from an older CLI.
+ */
+async function heldLicensesFor(
+  sftp: SFTPClient,
+  datastore: string,
+  remoteRenetPath: string | undefined,
+  repos: RemoteRepoLicenseScanEntry[]
+): Promise<Map<string, HeldLicenseEntry['currentLicense']>> {
+  if (!repos.some((repo) => repo.currentHardExpiresAt)) return new Map();
+  try {
+    const held = await readHeldLicenses(sftp, datastore, remoteRenetPath);
+    return new Map(held.map((entry) => [heldLicenseKey(entry), entry.currentLicense]));
+  } catch (error) {
+    telemetryService.trackError(error, { operation: 'license.read_held_licenses' });
+    return new Map();
+  }
+}
+
 /**
  * Scan, batch-refresh and install repo licenses over an established connection.
  * With `requiredGuid` (the repo renet refused) the batch only counts as a
@@ -516,6 +543,8 @@ async function runRepoLicenseBatch(
     );
   }
 
+  const heldLicenses = await heldLicensesFor(sftp, datastore, remoteRenetPath, knownRemoteRepos);
+
   const body = await accountServerFetch<{
     results: {
       repositoryGuid: string;
@@ -551,7 +580,7 @@ async function runRepoLicenseBatch(
           currentHardExpiresAt: forceReissue ? undefined : repo.currentHardExpiresAt,
           // The licence the machine holds, as proof it held it: a due licence then renews as a renewal instead of
           // counting as a new machine (operator ruling 2026-12-21). Sent with a forced reissue too; the server judges it.
-          currentLicense: repo.currentLicense,
+          currentLicense: heldLicenses.get(heldLicenseKey(repo)),
         };
       }),
     },

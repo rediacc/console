@@ -1,10 +1,11 @@
 /**
- * The signed licence renet's `license-scan` reports (`currentLicense`, operator ruling 2026-12-21) goes to the account
- * server's batch request and nowhere else: not into the batch's result (which `plan refresh`, the backup schedule and
- * the licence recovery print or log), not onto stdout or stderr, not into telemetry, not into the feedback ring
- * (`rdc feedback report --last`), not into the job ticket store a command job writes, and not onto the machine as the
- * licence to install (that is the server's new one). The scan runs for real here, through a fake executor, so the
- * blob takes the path renet's answer takes.
+ * The signed licence renet's `license-scan --with-license` reports (`currentLicense`, operator ruling 2026-12-21) is
+ * read over the connection the batch holds, outside any job, and goes to the account server's batch request and nowhere
+ * else: not through a job (whose output the machine journals and a served command returns), not into the batch's result
+ * (which `plan refresh`, the backup schedule and the licence recovery print or log), not onto stdout or stderr, not
+ * into telemetry, not into the feedback ring (`rdc feedback report --last`), not into the job ticket store a command
+ * job writes, and not onto the machine as the licence to install (that is the server's new one). The reads run for real
+ * here, through a fake executor and a fake connection, so the blob takes the path renet's answer takes.
  */
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -13,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const executeMock = vi.hoisted(() => vi.fn());
 const fetchMock = vi.hoisted(() => vi.fn());
+const execMock = vi.hoisted(() => vi.fn());
 const trackErrorMock = vi.hoisted(() => vi.fn());
 const telemetryOtherMock = vi.hoisted(() => vi.fn());
 
@@ -52,7 +54,7 @@ vi.mock('../../config/config-resources.js', () => ({
 vi.mock('../../machine/machine-connection.js', () => ({
   sftpConfigForMachine: () => ({}),
   withSharedOrPooledSftp: (_sftp: unknown, _c: unknown, fn: (s: unknown) => unknown) =>
-    fn({ exec: () => Promise.resolve(`${MACHINE_ID}\n`) }),
+    fn({ exec: execMock }),
 }));
 vi.mock('../../telemetry/telemetry.js', () => ({
   telemetryService: new Proxy(
@@ -84,17 +86,27 @@ import { runCommandJob, setCommandJobDeps } from '../../jobs/command-job.js';
 import { TicketStore } from '../../jobs/ticket-store.js';
 import { refreshRepoLicensesBatch } from '../license-batch.js';
 
-/** What renet's `license-scan` answers: the held licence on GUID, none on OTHER. */
+/** What renet's `license-scan` job answers: the dates of the licence held on GUID, none on OTHER, and no signed licence. */
 const SCAN = [
   {
     repositoryGuid: GUID,
     requestedSizeGb: 1,
     currentRefreshRecommendedAt: '2000-01-01T00:00:00.000Z',
     currentHardExpiresAt: '2099-01-01T00:00:00.000Z',
-    currentLicense: HELD,
   },
   { repositoryGuid: OTHER, requestedSizeGb: 1 },
 ];
+
+/** What `license-scan --with-license` answers on the connection: the same entries with the held licence on GUID. */
+const HELD_SCAN = SCAN.map((entry) =>
+  entry.repositoryGuid === GUID ? { ...entry, currentLicense: HELD } : entry
+);
+
+/** The connection: the machine id, and the held licences for the flagged scan only. */
+function fakeExec(command: string): Promise<string> {
+  if (command.includes('--with-license')) return Promise.resolve(JSON.stringify(HELD_SCAN));
+  return Promise.resolve(`${MACHINE_ID}\n`);
+}
 
 /** The payloads of every `license-write` job (what is installed on the machine). */
 const writes: string[] = [];
@@ -138,6 +150,7 @@ let previousState: string | undefined;
 
 beforeEach(() => {
   executeMock.mockReset().mockImplementation(fakeExecute);
+  execMock.mockReset().mockImplementation(fakeExec);
   fetchMock.mockReset();
   trackErrorMock.mockReset();
   telemetryOtherMock.mockReset();
@@ -177,11 +190,16 @@ describe("the scan's currentLicense stays between renet and the account server",
     });
     const result = await refresh();
     expect(result.refreshed).toBe(1);
-    // The scan is one captured job: renet's answer is read, not echoed live.
+    // The scan job names the datastore and nothing else, so it cannot ask renet for the signed licence.
     const scanCall = executeMock.mock.calls.find(
       ([options]) => options.commandKind?.name === 'license-scan'
     );
     expect(scanCall?.[0]).toMatchObject({ captureOutput: true });
+    expect(Object.keys(scanCall?.[0].commandKind.args)).toEqual(['datastore']);
+    // The licence is read as root over the held connection, on every attached datastore.
+    expect(execMock.mock.calls.map(([command]) => command)).toContain(
+      "sudo -n 'renet' repository license-scan --datastore '/mnt/rediacc' --all-datastores --with-license --output json"
+    );
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, request] = fetchMock.mock.calls[0];
     expect(url).toBe('/account/api/v1/licenses/activate-repo-batch');
@@ -194,6 +212,78 @@ describe("the scan's currentLicense stays between renet and the account server",
       expectNoBlob(payload, 'a license-write job');
       expect(JSON.parse(payload).license).toEqual(NEW_LICENSE);
     }
+  });
+
+  it('passes through no job: neither what a job is given nor what it answers carries it', async () => {
+    fetchMock.mockResolvedValue({
+      results: [{ repositoryGuid: GUID, status: 'refreshed', license: NEW_LICENSE }],
+    });
+    await refresh();
+    // Control: the licence was read and sent, so its absence below is not an empty run.
+    expect(JSON.stringify(fetchMock.mock.calls)).toContain(HELD.signature);
+    expect(executeMock.mock.calls.length).toBeGreaterThan(0);
+    expectNoBlob(JSON.stringify(executeMock.mock.calls), 'a job');
+    const answers = await Promise.all(executeMock.mock.results.map((r) => r.value));
+    expectNoBlob(JSON.stringify(answers), "a job's output");
+  });
+
+  it('is not taken from a job answer that carries one', async () => {
+    executeMock.mockImplementation((options: { commandKind?: { name: string } }) =>
+      Promise.resolve({
+        success: true,
+        exitCode: 0,
+        durationMs: 1,
+        stdout: options.commandKind?.name === 'license-scan' ? JSON.stringify(HELD_SCAN) : '[]',
+      })
+    );
+    execMock.mockResolvedValue(`${MACHINE_ID}\n`);
+    fetchMock.mockResolvedValue({ results: [] });
+    await refresh();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expectNoBlob(JSON.stringify(fetchMock.mock.calls), 'a request built from a job answer');
+  });
+
+  it.each([
+    [
+      'the read fails with the scan in its message',
+      () => Promise.reject(new Error(`Command exited with code 1: ${JSON.stringify(HELD_SCAN)}`)),
+    ],
+    ['the answer is not JSON', () => Promise.resolve(`[${JSON.stringify(HELD)}`)],
+    ['the answer starts with the licence', () => Promise.resolve(HELD.payload)],
+  ])('still refreshes without a proof, and shows no part of it, when %s', async (_name, answer) => {
+    execMock.mockImplementation((command: string) =>
+      command.includes('--with-license') ? answer() : fakeExec(command)
+    );
+    fetchMock.mockResolvedValue({
+      results: [{ repositoryGuid: GUID, status: 'refreshed', license: NEW_LICENSE }],
+    });
+    const result = await refresh();
+    expect(result.refreshed).toBe(1);
+    expectNoBlob(JSON.stringify(fetchMock.mock.calls), 'the request');
+    // Control: the failed read is recorded, without what it read.
+    expect(trackErrorMock).toHaveBeenCalledTimes(1);
+    const [error, attributes] = trackErrorMock.mock.calls[0];
+    expect(attributes).toEqual({ operation: 'license.read_held_licenses' });
+    expectNoBlob(`${error.message} ${error.stack} ${String(error.cause)}`, 'telemetry errors');
+    expectNoBlob(printed, 'stdout/stderr');
+  });
+
+  it('is not read when no repository holds a licence', async () => {
+    executeMock.mockImplementation((options: { commandKind?: { name: string } }) =>
+      Promise.resolve({
+        success: true,
+        exitCode: 0,
+        durationMs: 1,
+        stdout:
+          options.commandKind?.name === 'license-scan'
+            ? JSON.stringify([{ repositoryGuid: GUID, requestedSizeGb: 1 }])
+            : '[]',
+      })
+    );
+    fetchMock.mockResolvedValue({ results: [] });
+    await refresh();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(execMock.mock.calls.some(([command]) => command.includes('license-scan'))).toBe(false);
   });
 
   it('is absent from the batch result, the terminal and telemetry when the batch succeeds', async () => {
@@ -260,7 +350,7 @@ describe("the scan's currentLicense stays between renet and the account server",
               durationMs: 1,
               state: 'succeeded',
               jobId: 'job-1',
-              stdout: options.functionName === 'license-scan' ? JSON.stringify(SCAN) : '[]',
+              stdout: options.functionName === 'license-scan' ? JSON.stringify(HELD_SCAN) : '[]',
             }),
         }),
         store: () => store,

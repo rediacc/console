@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const fetchMock = vi.hoisted(() => vi.fn());
 const scanMock = vi.hoisted(() => vi.fn());
+const heldMock = vi.hoisted(() => vi.fn());
 const writeMock = vi.hoisted(() => vi.fn());
 const warnMock = vi.hoisted(() => vi.fn());
 const GUID = '11111111-1111-4111-8111-111111111111';
@@ -18,6 +19,7 @@ vi.mock('../account-client.js', () => ({ accountServerFetch: fetchMock }));
 vi.mock('../license-machine.js', () => ({
   DEFAULT_DATASTORE: 'default',
   clusterIdFor: () => undefined,
+  readHeldLicenses: heldMock,
   readRemoteMachineId: () => Promise.resolve('machine'),
   scanRemoteLicenseStatuses: () => Promise.resolve([]),
   scanRemoteRepoLicenses: scanMock,
@@ -94,9 +96,31 @@ describe('the batch and the licence the machine holds', () => {
         requestedSizeGb: 1,
         currentRefreshRecommendedAt: '2000-01-01T00:00:00.000Z',
         currentHardExpiresAt: '2099-01-01T00:00:00.000Z',
-        currentLicense: HELD,
       },
       { repositoryGuid: OTHER, requestedSizeGb: 1 },
+    ]);
+    heldMock.mockResolvedValue([{ repositoryGuid: GUID, currentLicense: HELD }]);
+    fetchMock.mockResolvedValue({ results: [] });
+    await refresh();
+    const repos = sentRepos();
+    expect(repos.find((r) => r.repositoryGuid === GUID)?.currentLicense).toEqual(HELD);
+    expect(repos.find((r) => r.repositoryGuid === OTHER)?.currentLicense).toBeUndefined();
+  });
+
+  it('sends the licence of the datastore the repository was scanned in, not of a fork with the same guid', async () => {
+    const expiry = '2099-01-01T00:00:00.000Z';
+    scanMock.mockResolvedValue([
+      {
+        repositoryGuid: GUID,
+        datastoreId: 'aaaaaaaa-01',
+        requestedSizeGb: 1,
+        currentHardExpiresAt: expiry,
+      },
+      { repositoryGuid: OTHER, datastoreId: 'aaaaaaaa-01', requestedSizeGb: 1 },
+    ]);
+    heldMock.mockResolvedValue([
+      { repositoryGuid: GUID, datastoreId: 'aaaaaaaa-01', currentLicense: HELD },
+      { repositoryGuid: OTHER, datastoreId: 'bbbbbbbb-02', currentLicense: HELD },
     ]);
     fetchMock.mockResolvedValue({ results: [] });
     await refresh();
@@ -107,8 +131,13 @@ describe('the batch and the licence the machine holds', () => {
 
   it('never prints the blob it forwards', async () => {
     scanMock.mockResolvedValue([
-      { repositoryGuid: GUID, requestedSizeGb: 1, currentLicense: HELD },
+      {
+        repositoryGuid: GUID,
+        requestedSizeGb: 1,
+        currentHardExpiresAt: '2099-01-01T00:00:00.000Z',
+      },
     ]);
+    heldMock.mockResolvedValue([{ repositoryGuid: GUID, currentLicense: HELD }]);
     fetchMock.mockResolvedValue({
       results: [],
       overLimit: { machineId: 'machine', activeMachines: 4, maxMachines: 3 },
@@ -126,9 +155,7 @@ describe('the over-limit notice', () => {
     fetchMock.mockReset();
     writeMock.mockReset().mockResolvedValue(undefined);
     warnMock.mockReset();
-    scanMock.mockResolvedValue([
-      { repositoryGuid: GUID, requestedSizeGb: 1, currentLicense: HELD },
-    ]);
+    scanMock.mockResolvedValue([{ repositoryGuid: GUID, requestedSizeGb: 1 }]);
   });
 
   it('prints the notice with the active and allowed machines and the add-licenses link, and reports overLimit', async () => {
