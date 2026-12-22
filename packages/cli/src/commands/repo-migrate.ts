@@ -17,6 +17,7 @@ import { t } from '../i18n/index.js';
 import { reconcileBackupSchedules } from '../services/backup/repo-change-hook.js';
 import { resolveExecutionTarget } from '../services/cluster/cluster-target.js';
 import { configService } from '../services/config/config-resources.js';
+import { storedGrandTag } from '../services/config/grand-tag.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { getExecutor, isBackgroundRequested } from '../services/executor/executor-factory.js';
@@ -273,20 +274,26 @@ async function deleteSourceImage(
  * forks is moved together with them (see migrateFamily). Exit 2 via ValidationError, the same precedent `repo
  * promote` uses.
  */
-function assertFamilyMigratable(name: string, tag: string, family: RepoFamily | undefined): void {
+export function assertFamilyMigratable(
+  name: string,
+  tag: string,
+  family: RepoFamily | undefined
+): void {
   if (!family) return;
-  if (tag !== family.grand) {
+  if (tag !== storedGrandTag(name, family)) {
     throw new ValidationError(t('commands.repo.migrate.forkRefError', { name, tag }));
   }
   // Refused before any provisioning or transfer: a chain of N jobs cannot ride the J4 successor model yet (PLAN-detached-jobs).
-  if (hasForks(family) && isBackgroundRequested()) {
+  if (hasForks(name, family) && isBackgroundRequested()) {
     throw new ValidationError(t('commands.repo.migrate.familyBackground', { name }));
   }
 }
 
 /** A family has forks when it records any tag besides the grand. */
-function hasForks(family: RepoFamily | undefined): family is RepoFamily {
-  return family !== undefined && Object.keys(family.tags).some((tg) => tg !== family.grand);
+function hasForks(name: string, family: RepoFamily | undefined): family is RepoFamily {
+  if (family === undefined) return false;
+  const grand = storedGrandTag(name, family);
+  return Object.keys(family.tags).some((tg) => tg !== grand);
 }
 
 /**
@@ -387,7 +394,7 @@ export async function migrateRepo(ref: string, options: MigrateOptions): Promise
     await assertNotMountedOnTarget(repoKey, repoConfig.repositoryGuid, to);
   }
 
-  if (hasForks(family)) {
+  if (hasForks(name, family)) {
     await migrateFamily({ name, family, from, to, options, migrationStart });
     return;
   }

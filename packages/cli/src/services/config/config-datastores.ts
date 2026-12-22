@@ -36,6 +36,7 @@ import { t } from '../../i18n/index.js';
 import { notFound } from '../../utils/cli-exit-error.js';
 import { ValidationError } from '../../utils/errors.js';
 import { configService } from './config-resources.js';
+import { storedGrandTag } from './grand-tag.js';
 import { updateSyncedConfig } from './synced-write.js';
 
 type DatastoreConfig = NonNullable<NonNullable<RdcConfig['resources']>['datastores']>[string];
@@ -184,8 +185,9 @@ export async function reposInDatastore(ref: string): Promise<string[]> {
     // Placement is a property of the FAMILY (every tag of a repo lives in the same datastore; a fork that moved is a different family). Report each tag so the operator sees exactly what a --force delete would take with it.
     const placement = family.placement;
     if (!placement || !('datastore' in placement) || placement.datastore !== ref) continue;
+    const grand = storedGrandTag(name, family);
     for (const tag of Object.keys(family.tags)) {
-      found.push(tag === family.grand ? name : `${name}:${tag}`);
+      found.push(tag === grand ? name : `${name}:${tag}`);
     }
   }
   return found.sort((a, b) => Number(a > b) - Number(a < b));

@@ -33,6 +33,7 @@ import { composeRef } from '@rediacc/shared/ref';
 import { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { getEffectiveConfigName } from '../services/config/config-name.js';
+import { storedGrandTag } from '../services/config/grand-tag.js';
 import { writeStdout } from '../services/core/request-context.js';
 import { ValidationError } from '../types/errors.js';
 import { handleError } from '../utils/errors.js';
@@ -237,6 +238,8 @@ function readConfigFile(file: string): Record<string, unknown> {
   return parsed;
 }
 
+type StoredFamily = Parameters<typeof storedGrandTag>[1];
+
 /** Every repository ref: the bare family name for the grand tag, `name:tag` for a fork. */
 function repoRefs(families: Record<string, unknown>, file: string): string[] {
   return Object.entries(families).flatMap(([family, record]) => {
@@ -245,7 +248,8 @@ function repoRefs(families: Record<string, unknown>, file: string): string[] {
         t('commands.completion.errors.configInvalid', { path: file, error: family })
       );
     }
-    const grand = record.grand;
+    // Only the fields the grand rule reads are taken from this unvalidated record.
+    const grand = storedGrandTag(family, record as unknown as StoredFamily);
     return Object.keys(record.tags).map((tag) =>
       composeRef(family, tag === grand ? undefined : tag)
     );

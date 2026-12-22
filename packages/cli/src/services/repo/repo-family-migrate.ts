@@ -1,5 +1,6 @@
 import type { RepoFamily } from '@rediacc/shared/config-schema';
 import { ValidationError } from '../../utils/errors.js';
+import { storedGrandTag } from '../config/grand-tag.js';
 
 /** One repository of a family: the grand (bare key) or a fork (`name:tag`). */
 export interface FamilyMember {
@@ -56,6 +57,7 @@ function resolveDepths(name: string, family: RepoFamily): Map<string, number> {
   for (const [tag, record] of Object.entries(family.tags))
     tagByGuid.set(record.repositoryGuid, tag);
 
+  const grand = storedGrandTag(name, family);
   const depths = new Map<string, number>();
   const resolve = (tag: string, visiting: string[]): number => {
     const known = depths.get(tag);
@@ -65,7 +67,7 @@ function resolveDepths(name: string, family: RepoFamily): Map<string, number> {
         `repository "${name}": the fork parents form a cycle (${[...visiting, tag].join(' -> ')}).`
       );
     }
-    if (tag === family.grand) {
+    if (tag === grand) {
       depths.set(tag, 0);
       return 0;
     }
@@ -93,18 +95,19 @@ function memberSeeds(record: RepoRecord): string[] {
  * every member's closest relative is on the destination when its seed list is read.
  */
 export function planFamilyMigration(name: string, family: RepoFamily): FamilyMigrationPlan {
-  if (!family.tags[family.grand]) {
-    throw new ValidationError(`repository "${name}": grand tag "${family.grand}" has no record.`);
+  const grand = storedGrandTag(name, family);
+  if (!family.tags[grand]) {
+    throw new ValidationError(`repository "${name}": grand tag "${grand}" has no record.`);
   }
   const depths = resolveDepths(name, family);
   const members: FamilyMember[] = Object.entries(family.tags)
     .map(([tag, record]) => ({
       tag,
-      repoKey: tag === family.grand ? name : `${name}:${tag}`,
+      repoKey: tag === grand ? name : `${name}:${tag}`,
       guid: record.repositoryGuid,
       ...(record.parentGuid === undefined ? {} : { parentGuid: record.parentGuid }),
       ...(record.grandGuid === undefined ? {} : { grandGuid: record.grandGuid }),
-      seeds: tag === family.grand ? [] : memberSeeds(record),
+      seeds: tag === grand ? [] : memberSeeds(record),
       depth: depths.get(tag) ?? 0,
     }))
     .sort((a, b) => a.depth - b.depth || compareTags(a.tag, b.tag));

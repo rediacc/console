@@ -22,6 +22,7 @@
 
 import type { MachineConfig, RdcConfig, RepoFamily } from '@rediacc/shared/config-schema';
 import { notFound, stateMismatch } from '../../utils/cli-exit-error.js';
+import { storedGrandTag } from '../config/grand-tag.js';
 import { placeConflictError } from './place-rules.js';
 import { parseRef } from './ref-parser.js';
 
@@ -95,7 +96,7 @@ export interface ResolvedMachine {
 
 /** Which stored tag key a parsed tag resolves to (bare/base => the grand tag). */
 function resolveStoredTag(name: string, family: RepoFamily, parsedTag: string | undefined): string {
-  if (parsedTag === undefined) return family.grand;
+  if (parsedTag === undefined) return storedGrandTag(name, family);
   if (!(parsedTag in family.tags)) {
     const known = Object.keys(family.tags).sort((a, b) => Number(a > b) - Number(a < b));
     throw notFound(`repository "${name}" has no tag "${parsedTag}".`, {

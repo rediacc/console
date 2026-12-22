@@ -23,6 +23,7 @@ import { parseCellSizeBytes, parseDurationSeconds, rpoCron } from '@rediacc/shar
 import { NETWORK_DEFAULTS } from '@rediacc/shared/config';
 import type { RdcConfig, RepoFamily } from '@rediacc/shared/config-schema';
 import type { BackupStrategyConfig } from '../../types/index.js';
+import { storedGrandTag } from '../config/grand-tag.js';
 
 /** One datastore of a machine that can carry a backup unit. */
 export interface ScheduleDatastore {
@@ -215,7 +216,12 @@ function resolveExactRef(
   const tag = colon === -1 ? undefined : ref.slice(colon + 1);
   if (tag === '*') return resolveRef(name, families, machineName, ds);
   if (!(name in families)) return resolveRef(ref, families, machineName, ds);
-  return resolveRef(`${name}:${tag ?? families[name].grand}`, families, machineName, ds);
+  return resolveRef(
+    `${name}:${tag ?? storedGrandTag(name, families[name])}`,
+    families,
+    machineName,
+    ds
+  );
 }
 
 /** Exact refs sort before family refs, so a repo named both ways takes its own entry. */

@@ -56,10 +56,18 @@ export function grandTagFor(
 }
 
 /**
- * The grand pointers of a config's families, for {@link resolveRepoKey}. A stored pointer is taken
- * as it stands, except on a commit: configs written before the rule above may point a commit's
- * GUID at a checkout of it, and the GUID always means the commit.
+ * The tag one stored family's bare name means: the only way to read `family.grand`. A stored
+ * pointer is taken as it stands, except on a commit: configs written before the rule above may
+ * point a commit's GUID at a checkout of it, and the GUID always means the commit.
  */
+export function storedGrandTag(
+  name: string,
+  family: { grand: string; tags?: Readonly<Record<string, GrandRuleRecord>> }
+): string {
+  return isCommitFamily(name, family.tags ?? {}) ? RESERVED_GRAND_TAG : family.grand;
+}
+
+/** {@link storedGrandTag} of every family of a config, for {@link resolveRepoKey}. */
 export function grandTagsOf(
   families:
     | Readonly<Record<string, { grand: string; tags?: Readonly<Record<string, GrandRuleRecord>> }>>
@@ -67,7 +75,7 @@ export function grandTagsOf(
 ): Readonly<Record<string, string>> {
   const out: Record<string, string> = {};
   for (const [name, family] of Object.entries(families ?? {})) {
-    out[name] = isCommitFamily(name, family.tags ?? {}) ? RESERVED_GRAND_TAG : family.grand;
+    out[name] = storedGrandTag(name, family);
   }
   return out;
 }

@@ -29,6 +29,7 @@ import type { Command } from 'commander';
 import { configFileStorage } from '../adapters/config-file-storage.js';
 import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
+import { storedGrandTag } from '../services/config/grand-tag.js';
 import { updateSyncedConfig } from '../services/config/synced-write.js';
 import { outputService } from '../services/core/output.js';
 import type { OutputFormat, RdcConfig } from '../types/index.js';
@@ -282,7 +283,7 @@ class Planner {
       this.row('repository', name, 'refused', 'placement-differs');
       return;
     }
-    if (existing.grand !== source.grand) {
+    if (storedGrandTag(name, existing) !== storedGrandTag(name, source)) {
       this.row('repository', name, 'refused', 'grand-differs');
       return;
     }

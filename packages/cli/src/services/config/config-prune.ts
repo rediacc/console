@@ -26,6 +26,7 @@ import { type ConfigAnchors, pruneCertsByAnchor } from '../account/cert-cache.js
 import { type DroppedRef, pruneDanglingRefs } from './config-refs-prune.js';
 import { configService } from './config-resources.js';
 import { buildArchivedRecord } from './config-resources-resolve.js';
+import { storedGrandTag } from './grand-tag.js';
 import { findGoneMachineRepos, type GoneMachineRepo, machineExists } from './machine-gone-repos.js';
 import { flattenRepositories } from './resource-state.js';
 import { updateSyncedConfig } from './synced-write.js';
@@ -380,7 +381,8 @@ export function findOrphanRepos(cfg: RdcConfig): OrphanRepoEntry[] {
         ('datastore' in placement && Boolean(placement.datastore)));
     if (placed) continue;
 
-    const grandTag = repo.grand ? repo.tags[repo.grand] : undefined;
+    const pointer = storedGrandTag(name, repo);
+    const grandTag = pointer ? repo.tags[pointer] : undefined;
     orphans.push({ name, guid: grandTag?.repositoryGuid });
   }
 
