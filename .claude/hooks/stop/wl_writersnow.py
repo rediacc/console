@@ -1222,7 +1222,7 @@ def landing_entry(root, lease_id) -> int | None:
         common = lq.common_dir(root)
     except RuntimeError:
         return None
-    for n, entry in lq.fold(common).items():
+    for n, entry in wl_landqueue.reading(lq, "fold", common).items():
         if entry.get("state") != "running" or "batch_rc" in entry:
             continue
         if lease_id in (entry.get("ids") or ()) and lq.entry_phase(common, entry) in (

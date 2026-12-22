@@ -378,7 +378,7 @@ def _lineage(entry):
     name = path.name
     if not (name.startswith("agent-") and name.endswith(".jsonl")):
         return "", {}
-    return name[len("agent-") : -len(".jsonl")], wl_roster.load_metas(path.parent)
+    return name[len("agent-") : -len(".jsonl")], wl_roster.metas_view(path.parent)
 
 
 def _unfinished_children(entry):

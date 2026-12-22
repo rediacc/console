@@ -92,6 +92,7 @@ BLINDNESS IS REPORTED, NEVER PASSED. A plan holding raw `- [ ]` lines that the p
 """
 
 import contextlib
+import functools
 import importlib
 import math
 import os
@@ -181,6 +182,19 @@ def _drop_lines(text, rx):
 
 
 def plan_boxes(text):
+    """`_plan_boxes(text)`, parsed once per process and text: a pure function of the plan body, asked 5,171 times by one stop over 70 plans. Each caller gets its own lists."""
+    opens, dones = _plan_boxes_kept(text, P.plan_tasks)
+    return list(opens), list(dones)
+
+
+@functools.lru_cache(maxsize=512)
+def _plan_boxes_kept(text, _parser):
+    """`_plan_boxes` as tuples. The parser is part of the key, so a replaced one is never answered from the old one's parse."""
+    opens, dones = _plan_boxes(text)
+    return tuple(opens), tuple(dones)
+
+
+def _plan_boxes(text):
     """(open_tasks, done_tasks) for one plan body, via wl_planfid.plan_tasks.
 
     Three calls to the REAL parser and two set differences -- see the module docstring for why this is not a re-implementation. Order is the plan's own, which is the order a reader will find them in the file.

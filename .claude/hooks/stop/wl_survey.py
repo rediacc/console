@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import dataclasses
 import datetime
+import functools
 import hashlib
 import json
 import os
@@ -2455,16 +2456,34 @@ def classify_boxes(root, rels, *, judgments=None, graph=None, bindings=None, clu
     return classes, [tuple(c.sigs) for c in code_clusters(rows, plan_owns)]
 
 
+def _class_digest(path, rel) -> bytes | None:
+    """The digest of one plan file as `_class_key` reads it, None when it cannot be read.
+
+    QUEUE.md is read without its in-flight block, which every stop rewrites with its own lease and writer rows and no rule here reads: with it in the key, each stop retired the answer the stop before had just computed."""
+    import wl_planqueue
+
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return None
+    if rel == wl_planqueue.QUEUE_REL:
+        text = data.decode("utf-8", "surrogateescape")
+        if wl_planqueue.INFLIGHT_HEADING in text:
+            data = wl_planqueue.with_inflight(text, "").encode("utf-8", "surrogateescape")
+    return hashlib.sha256(data).digest()
+
+
 def _class_key(root, rels) -> str:
+    import wl_core
+
     h = hashlib.sha256()
     h.update(json.dumps(list(rels)).encode("utf-8"))
     base = pathlib.Path(root)
     for path in sorted((base / "agent" / "plans").rglob("*.md")):
-        try:
-            data = path.read_bytes()
-        except OSError:
-            continue
-        h.update(b"\0p\0" + str(path.relative_to(base)).encode("utf-8") + b"\0" + data)
+        rel = path.relative_to(base).as_posix()
+        digest = wl_core.file_memo("class-key", path, functools.partial(_class_digest, path, rel))
+        if digest is not None:
+            h.update(b"\0p\0" + rel.encode("utf-8") + b"\0" + digest)
     for path in [base / LEDGER_REL] + [pathlib.Path(__file__).with_name(n) for n in _CLASS_SOURCES]:
         try:
             h.update(b"\0s\0" + path.read_bytes())

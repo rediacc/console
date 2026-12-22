@@ -759,7 +759,14 @@ def _plan_gate():
 def entry_counts(root, rel: str, gate=None) -> tuple[int, int, str]:
     """(open, done, why) for one Promoted plan by `plan_gate.open_boxes`, with the `_done/` fallback for an entry whose file was moved out of agent/plans. A plan with no boxes reads as (0, 0, "") so it renders as "no boxes", not as unreadable."""
     pg = gate or _plan_gate()
-    opened, done, why = pg.open_boxes(str(root), rel)
+    import wl_core
+
+    # Counted once per state of the plan file: one stop asks for each Promoted plan about four times.
+    opened, done, why = wl_core.file_memo(
+        "entry-counts:%d:%s" % (id(pg), rel),
+        pathlib.Path(root) / rel,
+        lambda: pg.open_boxes(str(root), rel),
+    )
     if why and not (pathlib.Path(root) / rel).is_file():
         moved = PROGRESS_DONE_DIR + rel.rsplit("/", 1)[-1]
         if (pathlib.Path(root) / moved).is_file():
@@ -1474,6 +1481,8 @@ def lease_lines(root, now: float | None = None, spawn=None) -> list[str]:
 def _lease_lines(root, now: float, spawn) -> list[str]:
     try:
         wt = _ci("worktree_lease")
+        import wl_landqueue
+
         lq = _ci("land_queue")
         watch = _wl("wl_worktrees")
         path = pathlib.Path(os.path.realpath(str(root)))
@@ -1505,12 +1514,12 @@ def _lease_lines(root, now: float, spawn) -> list[str]:
     queue_why = ""
     try:
         common = lq.common_dir(main)
-        for entry in lq.fold(common).values():
+        for entry in wl_landqueue.reading(lq, "fold", common).values():
             if entry.get("state") in ("pending", "running"):
                 for lease_id in entry.get("ids") or ():
                     if queued.get(lease_id) != "running":
                         queued[lease_id] = entry["state"]
-        deferred = lq.deferred_leases(common)
+        deferred = wl_landqueue.reading(lq, "deferred_leases", common)
     except Exception as exc:
         queue_why = _why_text(exc)
         queued = {}

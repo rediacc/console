@@ -208,6 +208,19 @@ def _deliverable_rows(root, parsed):
     return rows, met, len(parsed["deliverables"])
 
 
+class _LinkedItems:
+    """The records of `fold` that can carry a linkage token at all. Every token starts with `cl:` or `cl-owner:`, and the search of 11,800 records for each of 278 tokens took 37 s of one stop; the few records holding either marker are the only ones a token can match."""
+
+    def __init__(self, fold):
+        self.items = [
+            rec
+            for rec in (getattr(fold, "items", None) or [])
+            if any(
+                mark in (rec.get("line") or rec.get("text") or "") for mark in ("cl:", "cl-owner:")
+            )
+        ]
+
+
 def _covering_items(fold, token):
     """Live store records whose text carries the linkage token.
 
@@ -500,6 +513,7 @@ def checklist_findings(root, fold, session_id, projects_dir, worklist=None):
     """
     violations, advisories = [], []
     try:
+        fold = _LinkedItems(fold)
         paths = checklist_paths(root)
     except Exception as exc:
         # UNSCOPED, and deliberately so: the glob itself failed, so there is no slug to scope by, and this path returns immediately -- at most one such finding can exist per stop, so it has nothing to collide with.

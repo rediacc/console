@@ -21,9 +21,11 @@ the few this module needs are restated here as literals rather than imported: `F
 WHAT IS AND IS NOT A WRITER. Plan and Explore agents never wrote across 131 transcripts (plan F6), so their type is enough. Every other type is a writer, and so is ANY agent whose transcript shows an edit tool call, whatever its type claims. A reader promoted by evidence is never demoted again, which is the conservative direction for supervision.
 """
 
+import collections.abc
 import contextlib
 import datetime
 import functools
+import hashlib
 import json
 import os
 import pathlib
@@ -226,9 +228,19 @@ def load_metas(sub_dir):
     Each meta carries `type`, `parent` (the `parentAgentId`, or ""), `depth`, `desc`, `name`, the `jsonl` path and `spawned`: the meta file's mtime, which is the agent's last (re)START rather than its first spawn. Measured 2026-09-24: an agent listed in a 07:16Z Stop event carried a meta mtime of 08:05Z, because the harness rewrites the meta when an agent is resumed. That is the right clock for both
     consumers -- the newest (re)started writer is the last row the roster lists, and an agent (re)started after the last Stop event is exactly one that event cannot list.
     """
-    out: dict[Any, Any] = {}
+    return {aid: dict(row) for aid, row in metas_view(sub_dir).items()}
+
+
+def metas_view(sub_dir):
+    """`load_metas` without the copy, for a caller that only looks: one reading per run (`wl_core.run_memo`) of a directory of 18,006 entries that one stop listed 55 times. Neither the map nor a row may be changed."""
     if sub_dir is None:
-        return out
+        return {}
+    return C.memoized(("load-metas", str(sub_dir)), lambda: _load_metas(sub_dir))
+
+
+def _load_metas(sub_dir):
+    """`load_metas`, read from disk."""
+    out: dict[Any, Any] = {}
     try:
         # WORKFLOW AGENTS TOO (agent/plans/PLAN-stop-hook-continuity.md P1.9): a workflow's agents write under `subagents/workflows/<runId>/`, and a workflow agent that edits is a writer the roster must supervise.
         paths = list(sub_dir.glob("agent-*.meta.json")) + list(
@@ -1997,15 +2009,8 @@ def _edit_paths_in(data, root, strict):
 
 
 def _registry_signature(root):
-    """What `bash_write_paths`' regenerate route reads besides the transcript (the generator registry and the root package.json), as mtimes; a cached edit set read under another registry is read again."""
-    base = pathlib.Path(root)
-    sig: list[int | None] = []
-    for rel in (GENERATED_ARTIFACTS, "package.json"):
-        try:
-            sig.append((base / rel).stat().st_mtime_ns)
-        except OSError:
-            sig.append(None)
-    return sig
+    """What `bash_write_paths`' regenerate route reads besides the transcript (the generator registry and the root package.json), as the hash of the generator list the two parse to: a cached edit set read under another list is read again, and a landing that only touches package.json costs no second reading of every transcript (58 s on 2026-12-22)."""
+    return hashlib.sha1(repr(_generators(str(root))).encode("utf-8")).hexdigest()[:16]
 
 
 def edit_paths_cached(jsonl, root, cache, strict=False):
@@ -2016,7 +2021,8 @@ def edit_paths_cached(jsonl, root, cache, strict=False):
         st = jsonl.stat()
     except (OSError, AttributeError):
         return set()
-    key = str(jsonl)
+    # The two readings keep an entry each: the commit guard's strict one and the judge's would otherwise replace each other on every use.
+    key = str(jsonl) if strict else str(jsonl) + "#loose"
     reading = [str(root), bool(strict), _registry_signature(root)]
     ent = cache.get("edits", key)
     if (
@@ -2052,14 +2058,53 @@ def edit_paths_cached(jsonl, root, cache, strict=False):
     return {p for p in paths if not in_lease_tree(p)}
 
 
+class TickPaths(collections.abc.Mapping):
+    """{tick id: the paths of that ticked item's own leased agents}, each entry read when it is asked for.
+
+    WHY LAZY (PR-TASK a43284ad). The judge asks about the few ticks of ONE fix-set, and building the whole map read the transcripts of every agent any ticked item was ever leased to: about 4,000 items and 11 GB on 2026-12-22, 336 to 669 s of every judged stop at `on`, against 26 s for the model call itself.
+    An entry that cannot be read is not a member, which keeps the demand on the lead, and the failure is named (`wl_common.name_failure`)."""
+
+    def __init__(self, workers, read):
+        self._workers = workers
+        self._read = read
+        self._got: dict[str, frozenset | None] = {}
+
+    def _entry(self, tick):
+        if tick not in self._got:
+            try:
+                self._got[tick] = frozenset(self._read(self._workers[tick]))
+            except Exception as exc:
+                wl_common.name_failure("wl_roster.TickPaths", exc, tick)
+                self._got[tick] = None
+        return self._got[tick]
+
+    def __contains__(self, tick):
+        return tick in self._workers and self._entry(tick) is not None
+
+    def __getitem__(self, tick):
+        if tick not in self._workers or self._entry(tick) is None:
+            raise KeyError(tick)
+        return self._entry(tick)
+
+    def __iter__(self):
+        return (tick for tick in self._workers if tick in self)
+
+    def __len__(self):
+        return sum(1 for _ in self)
+
+    def __bool__(self):
+        # Whether any tick has workers; the default would size the map and read every transcript.
+        return bool(self._workers)
+
+
 class WriterPaths(set):
     """The paths the judge's tick-based fix-set subtracts, plus `by_tick`: {tick id: the paths of that ticked item's own leased agents}, with the paths each agent edited inside a worktree lease tree left out (`in_lease_tree`: they are not dirt in the main tree). A plain set to every caller that only subtracts; `wl_reggate.fixset_files` reads `by_tick` to answer a tick with its own writers' files (R20260925.2)."""
 
-    by_tick: dict
+    by_tick: collections.abc.Mapping
 
     def __init__(self, paths=(), by_tick=None):
         super().__init__(paths)
-        self.by_tick = dict(by_tick or {})
+        self.by_tick = {} if by_tick is None else by_tick
 
 
 def _agent_workers(rec, metas):
@@ -2077,11 +2122,12 @@ def live_writer_paths(cwd, session_id, event, now=None, fold=None):
 
     agent/plans/PLAN-stop-hook-retro-20260925.md R20260925.2 (Decision 1): a FINISHED writer's edits stay subtracted while any item ever leased to it (or to an agent above it) is not ticked. Uncommitted edits the lead has not verified have not landed: at 19:50:04 on 2026-09-24 A3 had finished 41 seconds earlier and its baseline rewrites drew a sweep the lead could not own. Once every such item is ticked the writer's paths are the lead's again. A finished writer that never held a lease is the lead's at once, as before.
 
-    `by_tick` maps each ticked item of this session that had agent lease workers to those workers' paths (their descendants included), keyed by `wl_reggate._tick_id` of its line. `fold` is the stop's own fold when the caller has one; it is loaded without syncing otherwise. Never raises: an unreadable roster subtracts nothing, which keeps the demand.
+    `by_tick` maps each ticked item of this session that had agent lease workers to those workers' paths (their descendants included), keyed by `wl_reggate._tick_id` of its line, each read when asked for (`TickPaths`). Transcripts are read through the session's `RosterCache`, so only what was appended since the last reading is parsed. `fold` is the stop's own fold when the caller has one; it is loaded without syncing otherwise. Never raises: an unreadable roster subtracts nothing, which keeps the demand.
     """
     now = time.time() if now is None else now
     try:
-        metas = load_metas(session_subagents_dir(cwd, session_id))
+        sub_dir = session_subagents_dir(cwd, session_id)
+        metas = load_metas(sub_dir)
         if not metas:
             return WriterPaths()
         kids = children_map(metas)
@@ -2095,6 +2141,7 @@ def live_writer_paths(cwd, session_id, event, now=None, fold=None):
         )
         root = C.project_root(start)
         cache: dict[str, set] = {}
+        kept = roster_cache(root, sub_dir)
 
         def paths_of(aids):
             out = set()
@@ -2103,8 +2150,9 @@ def live_writer_paths(cwd, session_id, event, now=None, fold=None):
                 if not m or m.get("jsonl") is None:
                     continue
                 if aid not in cache:
-                    cache[aid] = edit_paths(m["jsonl"], root)
+                    cache[aid] = edit_paths_cached(m["jsonl"], root, kept)
                 out |= cache[aid]
+            kept.save()
             return out
 
         def lineage(aids):
@@ -2134,10 +2182,13 @@ def live_writer_paths(cwd, session_id, event, now=None, fold=None):
             if not workers:
                 continue
             if rec.get("state") == "x":
-                by_tick[RG._tick_id(rec.get("line") or "")] = frozenset(paths_of(lineage(workers)))
+                by_tick[RG._tick_id(rec.get("line") or "")] = workers
             elif rec.get("state") not in LH.CLOSED_STATES:
                 pending |= set(workers)
-        return WriterPaths(paths_of(lineage(live | pending)), by_tick)
+        return WriterPaths(
+            paths_of(lineage(live | pending)),
+            TickPaths(by_tick, lambda workers: paths_of(lineage(workers))),
+        )
     except Exception:
         return WriterPaths()
 

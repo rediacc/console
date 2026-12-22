@@ -5,6 +5,7 @@ Stdlib-only, no sibling imports, no I/O beyond what each helper documents. Every
 
 import contextlib
 import datetime
+import functools
 import glob
 import hashlib
 import json
@@ -590,7 +591,16 @@ def worklist_for(start):
     return d / (slug + ".md")
 
 
+# Set by the Stop path (worklist.py): a function whose text is added to whatever this process answers. "" adds nothing.
+EMIT_NOTE: dict = {"fn": None}
+
+
 def emit(obj):
+    note = EMIT_NOTE["fn"]() if EMIT_NOTE["fn"] else ""
+    if note:
+        obj = dict(obj)
+        for key in ("systemMessage", "reason") if obj.get("reason") else ("systemMessage",):
+            obj[key] = "\n\n".join(p for p in (obj.get(key), note) if p)
     print(json.dumps(obj))
     sys.exit(0)
 
@@ -609,6 +619,274 @@ def commit_only_env(args):
         env["GIT_NO_LAZY_FETCH"] = "1"
         return env
     return None
+
+
+# ---- ONE READING PER RUN, AND ONE PARSE PER FILE STATE -----------------------
+#
+# WHY (PR-TASK a43284ad, measured 2026-12-22). One stop at `proof` took 100 to 214 s and one at `on` a median of 632 to 900 s, because each check read its sources again: the review ledger was parsed 29 times, the agents' metas 55 times, the lease world 12 times, and 2,419 git processes ran, most of them asking the same question or one whose answer is fixed by the commit shas it names.
+# `run_memo()` is the scope of one run: inside it `memoized` computes a value once per key; outside it every ask computes, so a long-lived process (the test suite) never reads a world older than its own writes. A computation that raises stores nothing. `wl_worktrees` re-exports both under their old names.
+_RUN: dict[str, dict | None] = {"memo": None}
+RUN_MEMO_STATS = {"hit": 0, "miss": 0}
+
+
+@contextlib.contextmanager
+def run_memo():
+    """The scope of one run's memo; nested scopes share the outermost one, which clears on exit."""
+    outer = _RUN["memo"] is not None
+    if not outer:
+        _RUN["memo"] = {}
+    try:
+        yield
+    finally:
+        if not outer:
+            _RUN["memo"] = None
+
+
+def memoized(key, compute):
+    """`compute()`, computed once per `key` inside `run_memo()`, and on every call outside it."""
+    memo = _RUN["memo"]
+    if memo is None:
+        return compute()
+    if key in memo:
+        RUN_MEMO_STATS["hit"] += 1
+        return memo[key]
+    RUN_MEMO_STATS["miss"] += 1
+    value = compute()
+    memo[key] = value
+    return value
+
+
+def forget(prefix):
+    """Drop this run's memo entries whose key's first element is `prefix`: a run that itself writes a source calls this, so its next read sees the write."""
+    memo = _RUN["memo"]
+    if memo:
+        for key in [k for k in memo if isinstance(k, tuple) and k and k[0] == prefix]:
+            del memo[key]
+
+
+def file_sig(path):
+    """What a parse of `path` depends on: (mtime_ns, size, inode, ctime_ns), or None when it cannot be read. The ctime is the part a same-size rewrite cannot hide."""
+    try:
+        st = os.stat(path)
+    except OSError:
+        return None
+    return (st.st_mtime_ns, st.st_size, st.st_ino, st.st_ctime_ns)
+
+
+_FILE_MEMO: dict[tuple, tuple] = {}
+FILE_MEMO_STATS = {"hit": 0, "miss": 0}
+
+
+def file_memo(kind, path, compute):
+    """`compute()`, a parse of the file `path`, kept for this process while the file's `file_sig` stands. A file that cannot be read, or that moved while it was parsed, is computed and not kept. The caller must not change the value it gets."""
+    sig = file_sig(path)
+    key = (kind, str(path))
+    if sig is not None:
+        hit = _FILE_MEMO.get(key)
+        if hit is not None and hit[0] == sig:
+            FILE_MEMO_STATS["hit"] += 1
+            return hit[1]
+    FILE_MEMO_STATS["miss"] += 1
+    value = compute()
+    if sig is not None and file_sig(path) == sig:
+        _FILE_MEMO[key] = (sig, value)
+    return value
+
+
+def kept_text(path):
+    """`path` read as UTF-8 with `errors="replace"`, once per file state and process (`file_memo`). Raises OSError as the read does."""
+    return file_memo(
+        "text", path, lambda: pathlib.Path(path).read_text(encoding="utf-8", errors="replace")
+    )
+
+
+# ---- GIT FACTS: ANSWERS FIXED BY THE SHAS THEY NAME --------------------------
+#
+# `merge-base --is-ancestor <sha> <sha>`, `cherry <sha> <sha>`, `log --no-walk <sha>` and their like read nothing but objects named by their full hash, so the answer cannot change: no ref, index or working tree is in it. What else such a call reads is the configuration, the attributes and the grafts, and their CONTENT is part of the key (`_facts_salt`). The table lives in the common git dir (`rediacc-gitfacts.json`), shared by every lease of the checkout, and a lost or unreadable table costs git calls, never an answer.
+# Kept: a zero exit, and exit 1 of `merge-base --is-ancestor` (a definite no; a missing object exits 128). A failure is never kept.
+FACTS_NAME = "rediacc-gitfacts.json"
+FACTS_MAX_BYTES = 12 << 20
+FACTS_MAX_ANSWER = 256 << 10
+FACT_STATS = {"hit": 0, "miss": 0}
+_FACTS: dict[str, dict] = {}
+_FACT_REV = re.compile(r"[0-9a-f]{40}(?:\^\{commit\}|\^)?\Z")
+_FACT_SUBS = frozenset(
+    {"merge-base", "cherry", "log", "rev-list", "show", "diff", "diff-tree", "rev-parse"}
+)
+# The options a fact may carry: each shapes the output or the walk from the named shas alone. An option not listed here (`--branches`, `--all`, `--since`, `-g`, `--dirty`, a pathspec) keeps the call out of the table.
+_FACT_OPTS = frozenset(
+    {
+        "--is-ancestor",
+        "--no-walk",
+        "--no-walk=unsorted",
+        "--reverse",
+        "--not",
+        "--no-merges",
+        "--name-only",
+        "--no-renames",
+        "--no-commit-id",
+        "--root",
+        "--no-color",
+        "--no-ext-diff",
+        "--diff-merges=first-parent",
+        "--verify",
+        "--quiet",
+        "-q",
+        "-r",
+        "-z",
+        "-F",
+        "-1",
+        "-U0",
+    }
+)
+_FACT_OPT_PREFIXES = ("--format=", "--grep=")
+# A format that reads the clock, a ref name, the reflog or the signature is not fixed by the shas.
+_FACT_FORMAT_REFUSED = re.compile(r"%[acg]?[dDrGgSN]|%\(|%[ac][hr]|%-?[<>]")
+
+
+def git_fact(args):
+    """True for a git call whose answer is fixed by the full shas it names (see GIT FACTS)."""
+    args = [str(a) for a in args]
+    if not args or args[0] not in _FACT_SUBS:
+        return False
+    shas = 0
+    for a in args[1:]:
+        if _FACT_REV.match(a):
+            shas += 1
+        elif a.startswith("--format="):
+            if _FACT_FORMAT_REFUSED.search(a):
+                return False
+        elif a not in _FACT_OPTS and not a.startswith(_FACT_OPT_PREFIXES):
+            return False
+    if args[0] == "merge-base":
+        return shas == 2 and args[1] == "--is-ancestor"
+    if args[0] in ("diff", "cherry"):
+        # One sha would compare against the index, the working tree or HEAD's upstream.
+        return shas == 2
+    if args[0] == "rev-parse":
+        return shas == 1 and "--verify" in args
+    # `log --not <sha>` alone walks from HEAD.
+    return shas > 0 and bool(
+        _FACT_REV.match(args[-1] if "--not" not in args else args[args.index("--not") - 1])
+    )
+
+
+def _facts_salt(gd, cd, root):
+    """The hash of every file a sha-only git call also reads: the configurations, the attributes, the grafts and the shallow list, by content, plus the GIT_CONFIG* variables and whether replace refs exist."""
+    home = os.path.expanduser("~")
+    files = (
+        cd / "config",
+        gd / "config.worktree",
+        pathlib.Path(os.environ.get("GIT_CONFIG_GLOBAL") or os.path.join(home, ".gitconfig")),
+        pathlib.Path(home) / ".config" / "git" / "config",
+        pathlib.Path(home) / ".config" / "git" / "attributes",
+        cd / "info" / "attributes",
+        cd / "info" / "grafts",
+        cd / "shallow",
+        pathlib.Path(root) / ".gitattributes",
+        pathlib.Path(root) / ".mailmap",
+    )
+
+    def content(path):
+        try:
+            return hashlib.sha1(path.read_bytes()).hexdigest()
+        except OSError:
+            return ""
+
+    parts = [file_memo("facts-salt", p, functools.partial(content, p)) for p in files]
+    replace = cd / "refs" / "replace"
+    parts.append(str(file_sig(replace)) if replace.exists() else "")
+    parts.append(
+        json.dumps(sorted([k, v] for k, v in os.environ.items() if k.startswith("GIT_CONFIG")))
+    )
+    return hashlib.sha1("\0".join(parts).encode("utf-8", "surrogateescape")).hexdigest()[:16]
+
+
+def _facts_read(path):
+    try:
+        disk = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    facts = disk.get("facts") if isinstance(disk, dict) and disk.get("v") == 1 else None
+    if not isinstance(facts, dict):
+        return {}
+    return {
+        k: v
+        for k, v in facts.items()
+        if isinstance(v, list) and len(v) == 2 and isinstance(v[0], int) and isinstance(v[1], str)
+    }
+
+
+def _facts_for(root):
+    """(the fact table entry, the salt) for the repository of `root`, or None when it has no readable git dir, a GIT_* variable points git elsewhere, or the read memo is off."""
+    if not read_memo_on() or any(k in os.environ for k in _GIT_REPO_ENV):
+        return None
+    dirs = _repo_git_dirs(root)
+    if dirs is None:
+        return None
+    gd, cd = dirs
+    entry = _FACTS.get(str(cd))
+    if entry is None:
+        entry = _FACTS[str(cd)] = {"facts": _facts_read(cd / FACTS_NAME), "new": {}}
+    return entry, memoized(("facts-salt", str(gd), str(root)), lambda: _facts_salt(gd, cd, root))
+
+
+def fact_get(root, args):
+    """(rc, text) of a kept fact, or None."""
+    got = _facts_for(root)
+    if got is None:
+        return None
+    entry, salt = got
+    hit = entry["facts"].get(json.dumps([salt, [str(a) for a in args]]))
+    if hit is None:
+        return None
+    FACT_STATS["hit"] += 1
+    return hit[0], hit[1]
+
+
+def fact_put(root, args, rc, text):
+    """Keep a fact for this process and, at exit, for the next one."""
+    got = _facts_for(root)
+    if got is None or len(text) > FACTS_MAX_ANSWER:
+        return
+    entry, salt = got
+    key = json.dumps([salt, [str(a) for a in args]])
+    entry["facts"][key] = entry["new"][key] = [rc, text]
+    FACT_STATS["miss"] += 1
+    if not _GIT_ATEXIT.get("facts"):
+        import atexit
+
+        atexit.register(flush_git_facts)
+        _GIT_ATEXIT["facts"] = True
+
+
+def flush_git_facts():
+    """Merge this process's new facts into each table (tmp + rename). The newest facts are kept when the table passes FACTS_MAX_BYTES; two processes writing at once lose facts, never correctness."""
+    for cd, entry in list(_FACTS.items()):
+        new, entry["new"] = entry["new"], {}
+        if not new:
+            continue
+        path = pathlib.Path(cd) / FACTS_NAME
+        merged = _facts_read(path)
+        for key in new:
+            merged.pop(key, None)
+        merged.update(new)
+        size, keep = 0, []
+        for key in reversed(merged):
+            size += len(key) + len(merged[key][1]) + 16
+            if size > FACTS_MAX_BYTES:
+                break
+            keep.append(key)
+        with contextlib.suppress(OSError, ValueError):
+            fd, tmp = tempfile.mkstemp(dir=cd, prefix=FACTS_NAME)
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                json.dump({"v": 1, "facts": {k: merged[k] for k in reversed(keep)}}, fh)
+            os.replace(tmp, path)
+
+
+def fact_kept(args, rc):
+    """True when the exit code of a fact call is an answer: 0, or 1 of `merge-base --is-ancestor`."""
+    return rc == 0 or (rc == 1 and str(args[0]) == "merge-base")
 
 
 def _git(root, *args):
@@ -819,9 +1097,22 @@ def flush_git_cache():
 def git_run(root, args, timeout=20, opts=()):
     """(returncode, stdout bytes) of `git <opts> -C root <args>`, or None when git could not run or timed out. A cacheable query on a readable repository is answered from the HEAD-keyed cache when the state it was read at still holds."""
     args = [str(a) for a in args]
-    cached = read_memo_on() and git_cacheable(args)
+    fact = git_fact(args)
+    if fact:
+        kept = fact_get(root, args)
+        if kept is not None:
+            return kept[0], kept[1].encode("utf-8", "surrogateescape")
+    cached = not fact and read_memo_on() and git_cacheable(args)
     index = git_reads_index(args)
-    key = git_state_key(root, index=index) if cached else None
+    # One state reading per run and checkout; the check below, before an answer is kept, always reads it afresh.
+    key = (
+        memoized(
+            ("git-state", str(_repo_git_dirs(root)), index),
+            lambda: git_state_key(root, index=index),
+        )
+        if cached
+        else None
+    )
     entry, akey, kh = None, None, None
     if key is not None:
         entry = _git_cache_for(_repo_git_dirs(root)[0])
@@ -841,6 +1132,8 @@ def git_run(root, args, timeout=20, opts=()):
         )
     except (OSError, subprocess.SubprocessError):
         return None
+    if fact and fact_kept(args, proc.returncode):
+        fact_put(root, args, proc.returncode, proc.stdout.decode("utf-8", "surrogateescape"))
     GIT_CACHE_STATS["miss"] += 1
     if (
         entry is not None

@@ -886,7 +886,15 @@ def parse_ledger(text):
 
 
 def read_ledger(path):
-    """(reviews, errors) for one ledger file; ([], []) when it does not exist."""
+    """(reviews, errors) for one ledger file; ([], []) when it does not exist. One parse per file state and process (`wl_core.file_memo`): a stop read the 4,539-line ledger 29 times. Each caller gets its own lists over shared records, which no reader changes (a ledger review has no finding to mark)."""
+    import wl_core
+
+    reviews, errors = wl_core.file_memo("review-ledger", path, lambda: _read_ledger(path))
+    return list(reviews), list(errors)
+
+
+def _read_ledger(path):
+    """`read_ledger`, parsed from disk."""
     try:
         text = pathlib.Path(path).read_text(encoding="utf-8")
     except FileNotFoundError:
@@ -930,6 +938,76 @@ def append_clean(root, branch, review, line=None):
         os.close(fd)
 
 
+# THE PARSED REVIEW FILES (PR-TASK a43284ad). The 5,400 `<sha40>.md` records of a long branch are read by every stop and change only when one is marked; their parse is kept in the git common dir as `{name: [file_sig, fields]}`, one table per review directory. A record whose stat moved, one the table lacks and every malformed one is parsed again from its file. PARSE_V joins the table's key with the hash of this module's text, so a changed parser never reads an older parser's answer.
+RECORDS_NAME = "rediacc-review-records-%s.json"
+
+
+def _records_path(d):
+    """The table of review directory `d`, or None outside a git checkout."""
+    import wl_core
+
+    dirs = wl_core._repo_git_dirs(d)
+    if dirs is None or not wl_core.read_memo_on():
+        return None
+    return dirs[1] / (
+        RECORDS_NAME % hashlib.sha1(os.path.realpath(d).encode("utf-8")).hexdigest()[:12]
+    )
+
+
+def _parser_id():
+    """The hash of the parser's own text: this module and the class names it checks against."""
+    text = pathlib.Path(__file__).read_bytes() + repr(sorted(_class_names())).encode("utf-8")
+    return hashlib.sha1(text).hexdigest()[:16]
+
+
+def _review_of(fields):
+    """The `Review` a table row holds, or None when the row does not fit the dataclasses."""
+    try:
+        fields = dict(fields)
+        fields["findings"] = [Finding(**f) for f in fields.get("findings") or []]
+        return Review(**fields)
+    except (TypeError, ValueError):
+        return None
+
+
+def _md_records(d):
+    """[(path, review or None, error)] for every `*.md` of review directory `d`, in name order, through the parsed table."""
+    import wl_core
+
+    table_path = _records_path(d)
+    parser = _parser_id() if table_path is not None else ""
+    table: dict = {}
+    moved = False
+    if table_path is not None:
+        with contextlib.suppress(OSError, ValueError):
+            disk = json.loads(table_path.read_text(encoding="utf-8"))
+            if isinstance(disk, dict) and disk.get("parser") == parser:
+                got = disk.get("rows")
+                table = got if isinstance(got, dict) else {}
+    rows, out = {}, []
+    for path in sorted(d.glob("*.md")):
+        sig = wl_core.file_sig(path)
+        row = table.get(path.name)
+        if sig is not None and isinstance(row, list) and len(row) == 2 and row[0] == list(sig):
+            review = _review_of(row[1])
+            if review is not None:
+                rows[path.name] = row
+                out.append((path, review, None))
+                continue
+        moved = True
+        review, err = read_review(path)
+        out.append((path, review, err))
+        if review is not None and sig is not None and wl_core.file_sig(path) == sig:
+            rows[path.name] = [list(sig), dataclasses.asdict(review)]
+    if table_path is not None and (moved or len(rows) != len(table)):
+        with contextlib.suppress(OSError, TypeError, ValueError):
+            write_atomic(
+                table_path,
+                json.dumps({"parser": parser, "rows": rows}, separators=(",", ":")),
+            )
+    return out
+
+
 def dir_records(d):
     """([(path, review)], [(path, error)]) for one review directory: every `*.md`, then every ledger line whose sha has no `.md` (the stricter record wins). A ledger review's path is the ledger itself."""
     d = pathlib.Path(d)
@@ -938,9 +1016,8 @@ def dir_records(d):
     if not d.is_dir():
         return records, malformed
     md_shas = set()
-    for path in sorted(d.glob("*.md")):
+    for path, review, err in _md_records(d):
         md_shas.add(path.stem)
-        review, err = read_review(path)
         if review is None:
             malformed.append((path, err))
             continue
@@ -1370,22 +1447,30 @@ def patch_ids(repo, rev_range):
     return {s: cache[s] for s in shas if cache.get(s)}
 
 
-def uncovered(root, repo, branch, cfg=None, tip="HEAD"):
+def uncovered(root, repo, branch, cfg=None, tip="HEAD", index=None):
     """Commits of the branch, newest first, that have no review record (a `.md` file or a ledger line, by sha or patch-id) and no live reviewer.
 
     Dropped before the question is asked: merge commits, commits that touch only `agent/reviews/` (no review of reviews), empty commits and commits authored before `review_epoch`.
+    `index` is `review_index(root, branch)` when the caller already read it for another repository of the same branch. The patch-ids come from the range's cache (`patch_ids`), read when the first commit without a record asks; a range git cannot answer falls back to one commit at a time.
     """
     cfg = cfg or load_config(root)
-    commits = branch_commits(repo, base_range(repo, branch, tip), int(cfg["max_uncovered_scan"]))
-    by_sha, by_patch = review_index(root, branch)
+    rng = base_range(repo, branch, tip)
+    commits = branch_commits(repo, rng, int(cfg["max_uncovered_scan"]))
+    by_sha, by_patch = index if index is not None else review_index(root, branch)
+    ranged = None
     out = []
     for c in commits:
         if not c["paths"] or reviews_only(c["paths"]) or before_epoch(c["author_date"], cfg):
             continue
         if c["sha"] in by_sha or lock_live(c["sha"]):
             continue
-        if by_patch and patch_id(repo, c["sha"]) in by_patch:
-            continue
+        if by_patch:
+            if ranged is None:
+                ranged = patch_ids(repo, rng)
+                if ranged is None:
+                    ranged = {k["sha"]: patch_id(repo, k["sha"]) for k in commits}
+            if ranged.get(c["sha"], "") in by_patch:
+                continue
         out.append(c["sha"])
     return out
 
@@ -2852,6 +2937,7 @@ def branch_state(root, branch, cfg=None, items=None, repos=None, extra_repos=(),
             (st["blocking"] if blocks else st["advisory"]).append((path, f))
             if blocks and any(f.id in text for text in leased.values()):
                 st["blocking_in_flight"].append((path, f))
+    index = None
     for label in sorted(set(repos if repos is not None else seen_repos) | set(extra_repos)):
         repo = repo_from_label(root, label)
         if not (repo / ".git").exists():
@@ -2862,7 +2948,9 @@ def branch_state(root, branch, cfg=None, items=None, repos=None, extra_repos=(),
         for sha in in_scope_shas(root, repo, branch, cfg, walk_tip):
             if lock_live(sha):
                 st["in_flight"].append((label, sha))
-        for sha in uncovered(root, repo, branch, cfg, walk_tip):
+        # One index for every repository of the walk: it reads the branch's review directory, which no repository changes.
+        index = review_index(root, branch) if index is None else index
+        for sha in uncovered(root, repo, branch, cfg, walk_tip, index):
             st["uncovered"].append((label, sha))
     return st
 
@@ -3688,6 +3776,28 @@ def branch_copies(repo, sha, pid, tip="HEAD"):
             "git merge-base --is-ancestor %s %s failed in %s (exit %s)" % (sha[:12], tip, repo, anc)
         )
     rng = _branch_range(repo, tip)
+    import wl_core
+
+    # Everything below is fixed by the reviewed sha, its patch-id and the range's two ends, so a found answer (an empty one too) is a git fact; a failed read raises and keeps nothing.
+    ends = tuple(
+        git_out(repo, "rev-parse", "-q", "--verify", "%s^{commit}" % end) for end in rng.split("..")
+    )
+    fact = (COPIES_FACT, sha, str(pid or ""), *ends) if all(ends) else None
+    kept = wl_core.fact_get(repo, fact) if fact else None
+    if kept is not None:
+        return kept[1].split()
+    found = _find_copies(repo, sha, pid, rng)
+    if fact:
+        wl_core.fact_put(repo, fact, 0, "\n".join(found))
+    return found
+
+
+# The key `branch_copies` keeps an answer under. The number moves when the search below or `_recut_twins` changes.
+COPIES_FACT = "branch-copies-1"
+
+
+def _find_copies(repo, sha, pid, rng):
+    """`branch_copies`' search over the range `rng` for a commit that is not an ancestor of its tip."""
     found = []
     rc, out = git(
         repo,

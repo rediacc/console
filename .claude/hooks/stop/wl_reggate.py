@@ -934,7 +934,7 @@ def fixset_files(root, ids, live_paths=None):
     `ids` are fix_signals' own ids: commit shas for a commit-based fix-set, a single tick id for a tick-based one. A tick id is not a tree-ish, so `_diff_tree_files` answers `[]` for it -- correct, because a tick-based fix-set's evidence is necessarily still UNCOMMITTED. Falls back to `git status --porcelain`, the same ground truth `gate_only_fixset`'s own docstring already calls
     out as the honest answer for that shape, so a hallucinated bulk transform can be checked against what git ACTUALLY shows changed rather than trusted from the judge's own prose (agent/plans/PLAN-judge-prompt-trap-conflation.md).
 
-    `live_paths` (wl_roster.live_writer_paths) is subtracted on the status arm ONLY, under provenance `"status-minus-live-writers"` (agent/plans/PLAN-stop-hook-retro-20260924.md R.1): the dirty tree is shared, and a writer's uncommitted edits are not the lead's fix-set while the writer is live or an item leased to it is un-ticked (R20260925.2). The obligation for them belongs in that writer's own tick: when `ids` is a tick whose item had agent lease workers (`live_paths.by_tick`), the answer is those workers' paths intersected with the dirty tree, under provenance `"item-writers"`. A path covers every file below it. A commit-based fix-set is never trimmed.
+    `live_paths` (wl_roster.live_writer_paths, or a function returning it, called only when the status arm needs it) is subtracted on the status arm ONLY, under provenance `"status-minus-live-writers"` (agent/plans/PLAN-stop-hook-retro-20260924.md R.1): the dirty tree is shared, and a writer's uncommitted edits are not the lead's fix-set while the writer is live or an item leased to it is un-ticked (R20260925.2). The obligation for them belongs in that writer's own tick: when `ids` is a tick whose item had agent lease workers (`live_paths.by_tick`), the answer is those workers' paths intersected with the dirty tree, under provenance `"item-writers"`. A path covers every file below it. A commit-based fix-set is never trimmed.
 
     A MOVED GITLINK IS EXPANDED into `<sub>/<file>` for every file the submodule's own range changed, on both arms (R20260924.19). The gitlink path alone stays listed. At 16:23:57Z on 2026-09-24 the judge said "no test files appear in this fix-set" while the tests sat in private/account commit aea435154, because the list carried `private/account` and nothing under it.
     """
@@ -952,7 +952,11 @@ def fixset_files(root, ids, live_paths=None):
     files.update(dirty)
     files.update(_expand_gitlinks(root, _gitlink_moves_status(root, sorted(dirty))))
     # A TICK ANSWERS FOR ITS OWN WRITERS (agent/plans/PLAN-stop-hook-retro-20260925.md R20260925.2). An item that had agent lease workers is asked about exactly the dirty files those workers changed, not the whole tree: at 19:47:31 on 2026-09-24 the judge picked a "class" out of another writer's uncommitted rewrites. An item that never had a worker lease keeps the status arm below.
-    by_tick = getattr(live_paths, "by_tick", None) or {}
+    if callable(live_paths):
+        live_paths = live_paths()
+    by_tick = getattr(live_paths, "by_tick", None)
+    # Never `or {}`: a lazy map (wl_roster.TickPaths) must not be sized, only asked about these ids.
+    by_tick = {} if by_tick is None else by_tick
     own = [by_tick[i] for i in ids or [] if i in by_tick]
     if own:
         mine = set().union(*own)
@@ -1102,11 +1106,13 @@ def fix_signals(root, items, session_id, state):
     unchecked."""
     head = C._git(root, "rev-parse", "HEAD")
     commits, new_ticks = _fix_commits(root, state["head"], head), []
+    # A set: thousands of ticked items against a list of thousands of seen ids cost over a second of every stop.
+    seen = set(state["seen_ticks"])
     for rec in items:
         if rec["state"] == "x" and C.owned_by_me(rec.get("owner"), session_id):
             line = rec["line"]
             tid = _tick_id(line)
-            if tid not in state["seen_ticks"]:
+            if tid not in seen:
                 evidence_text = rec.get("lastnote") or line
                 new_ticks.append((tid, line.strip(), evidence_text))
     # ONE UNIT PER STOP, oldest first. Until now every commit and every new tick of a stop were hashed into a SINGLE fix-set, so one verdict had to cover unrelated fixes and the judge's answers wandered across the bundle. Asking per item is what the operator asked for; asking about ALL of them at once would wall a busy stop in behind eight simultaneous demands, so the rest stay

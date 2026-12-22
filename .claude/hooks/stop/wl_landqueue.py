@@ -41,6 +41,16 @@ def _land_queue():
     return hop.import_from_ci("rediacc_ci.dev.land_queue")
 
 
+def reading(lq, name, common):
+    """`lq.<name>(common)` (`fold`, `deferred_leases`, `queued_ids`, `set_aside_ids`), read once per run (`wl_core.run_memo`) while the queue's event log stands: one stop parsed that log 25 times. Each caller gets its own container and its own rows."""
+    log = pathlib.Path(common) / str(getattr(lq, "QUEUE", ""))
+    got = wl_core.memoized(
+        ("land-queue", id(lq), name, str(common), wl_core.file_sig(log)),
+        lambda: getattr(lq, name)(common),
+    )
+    return {k: dict(v) for k, v in got.items()} if isinstance(got, dict) else set(got)
+
+
 def _syspath_ci(module):
     """`module` (a `rediacc_ci.*` name) through the same scoped `.ci` loader as `_land_queue`."""
     spec = importlib.util.spec_from_file_location("_wl_landqueue_syspath", _SYSPATH_HOP)
@@ -81,14 +91,16 @@ def _lease_id(raw) -> str:
 
 def _queued(lq, common):
     """The lease ids of the entries whose batch has not run or still runs, each reduced with `_lease_id`, minus the leases the queue set aside (`set_aside_ids`, raw ids reduced the same way: a later `deferred` event, so the open entry no longer holds them: worklist #5bd74c9a, entries 1539 and 1635)."""
-    aside = {_lease_id(i) for i in lq.set_aside_ids(common)}
-    return {_lease_id(i) for i in lq.queued_ids(common)} - aside
+    aside = {_lease_id(i) for i in reading(lq, "set_aside_ids", common)}
+    return {_lease_id(i) for i in reading(lq, "queued_ids", common)} - aside
 
 
 def queue_view(common):
     """`(queued ids, {deferred id: entry})` of the land queue under the git common dir `common`."""
     lq = _land_queue()
-    return _queued(lq, common), {_lease_id(k): v for k, v in lq.deferred_leases(common).items()}
+    return _queued(lq, common), {
+        _lease_id(k): v for k, v in reading(lq, "deferred_leases", common).items()
+    }
 
 
 def revive(common):
@@ -126,7 +138,7 @@ def land_waiting(common):
     """The lease ids the land queue under `common` still attends to: an entry whose batch has not run or still runs while the drainer lives (the same reading as `covered`), or a deferral that is not a hold (`HELD_DEFERRAL`: the lease never lands on purpose). The queue's own readers (`queued_ids`, `_drainer_alive`, `deferred_leases`) decide; a lease that landed, is held never-land or left the queue is not listed, nor a queued one whose drainer is dead, since nothing runs its entry. Raises when the queue cannot be read."""
     lq = _land_queue()
     out = _queued(lq, common) if lq._drainer_alive(common) else set()
-    for lease_id, entry in lq.deferred_leases(common).items():
+    for lease_id, entry in reading(lq, "deferred_leases", common).items():
         if not str((entry or {}).get("why") or "").startswith(HELD_DEFERRAL):
             out.add(_lease_id(lease_id))
     return out
@@ -142,7 +154,7 @@ def live_entries(common):
     """`({lease id: (entry number, state)}, drainer alive)` under the git common dir `common`: every lease of an entry whose batch has not run yet or still runs (pending, or running with no `batch` event, the reading of `queued_ids`), each with the first such entry that lists it, and whether a drainer holds its lock now. A lease the queue set aside (`set_aside_ids`: its latest event is a `deferred` one) is not listed even while an entry that still names it is open, since a fresh `--queue` may take it. Keys are lease ids: a path-enqueued id is reduced through `_lease_id`, on both the entries and the set-aside ids, before they are compared. One fold of the queue log."""
     lq = _land_queue()
     out: dict[str, tuple] = {}
-    entries = lq.fold(common)
+    entries = reading(lq, "fold", common)
     aside = {_lease_id(i) for i in lq.set_aside_ids(common, entries)}
     for n, entry in sorted(entries.items(), key=lambda kv: str(kv[0]).zfill(12)):
         if entry.get("state") == "done" or "batch_rc" in entry:
@@ -217,7 +229,7 @@ def land_waiting_at(root):
 def repair_entries(lq, common):
     """`{area: (entry number, state, lease ids)}` of the first repair entry (its `repairs`: a `Land-Repair:` trailer or `--repair`) per area, `all` included, whose batch has not run or still runs: the entries `land_queue.queued_repairs` counts."""
     out: dict[Any, Any] = {}
-    for n, entry in sorted(lq.fold(common).items()):
+    for n, entry in sorted(reading(lq, "fold", common).items()):
         if entry.get("state") == "done" or "batch_rc" in entry:
             continue
         for area in entry.get("repairs") or ():
@@ -246,7 +258,7 @@ def queued_trailer_areas(lq, common):
         return set()  # a dead drainer starts no entry, so nothing queued repairs anything
     areas = set()
     seen = set()
-    for _n, entry in sorted(lq.fold(common).items()):
+    for _n, entry in sorted(reading(lq, "fold", common).items()):
         if entry.get("state") == "done" or "batch_rc" in entry:
             continue
         for lease_id in entry.get("ids") or ():
@@ -265,7 +277,7 @@ def covered(rows, common):
     A finished lease with no entry, a dead drainer, or any other deferral (an open area no repair entry, hand-run landing or queued `Land-Repair:` lease covers, a pick conflict, uncommitted work, a dependency) is not covered: nothing attends to it."""
     lq = _land_queue()
     queued = _queued(lq, common) if lq._drainer_alive(common) else set()
-    deferred = lq.deferred_leases(common)
+    deferred = reading(lq, "deferred_leases", common)
     held_on = {}
     for row in rows:
         hit = lq.AREA_HOLD_RE.match(str((deferred.get(row.get("id")) or {}).get("why") or ""))
@@ -318,7 +330,7 @@ AREA_GATES_RE = re.compile(r"\(gate\(s\) ([^)]*)\)")
 def area_deferred(rows, common):
     """`[(lease id, area, gates)]` of the `rows` the newest batch that saw them deferred behind an open area's repair batch (`land_queue.AREA_HOLD_RE` on the reason; `gates` is the text after "gate(s)" in it, or ""), in row order, and only while the green marker still holds that area open (`land_queue.open_areas`) and no repair entry is pending or running for it and no live hand-run landing repairs it (`direct_repair_areas`; `covered` names those): a lease whose area has closed since is not named here, and `covered` says the drainer queues it again. Both a queue entry's batch and a batch started by hand record their deferrals in the queue's event log."""
     lq = _land_queue()
-    deferred = lq.deferred_leases(common)
+    deferred = reading(lq, "deferred_leases", common)
     opened = lq.open_areas(common)
     repairs = repair_entries(lq, common)
     direct = None
@@ -966,7 +978,7 @@ def _held(common, lease_id):
 
 def setaside_total(common, me):
     """How many set-aside leases of `me` a step of the session can move: every group of `check_setaside` but WAITS, live holds left out. The back-pressure of `wl_writersnow.steer_backpressure` reads it."""
-    deferred = _land_queue().deferred_leases(common)
+    deferred = reading(_land_queue(), "deferred_leases", common)
     held = {lease_id for lease_id in deferred if _held(common, lease_id)}
     groups, _oldest = setaside_groups(deferred, me, lambda i: _owner(common, i), held)
     return sum(len(rows) for group, rows in groups.items() if group != WAITS)
@@ -974,7 +986,7 @@ def setaside_total(common, me):
 
 def check_setaside(common, me, skip=(), now=None):
     """`(order text or "", oldest blocking age)` for the session `me` (its 8-character prefix) over the queue at `common`. A lease under a live `worktree hold` is left out: its hold names why it waits."""
-    deferred = _land_queue().deferred_leases(common)
+    deferred = reading(_land_queue(), "deferred_leases", common)
     held = {lease_id for lease_id in deferred if _held(common, lease_id)}
     groups, oldest = setaside_groups(
         deferred, me, lambda i: _owner(common, i), set(skip) | held, now

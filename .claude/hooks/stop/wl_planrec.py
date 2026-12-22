@@ -100,6 +100,7 @@ the file nor a reachable blob.
 from __future__ import annotations
 
 import contextlib
+import functools
 import hashlib
 import importlib
 import json
@@ -2360,6 +2361,21 @@ TICK_EVIDENCE_MAX = int(os.environ.get("WORKLIST_TICK_EVIDENCE_MAX", "300"))
 
 
 def open_boxes(text):
+    """`_open_boxes(text)`, scanned once per process and text (a pure function of the plan body); each caller gets its own list of the shared rows."""
+    return list(_boxes_kept(text, False, PF.plan_boxes))
+
+
+def done_boxes(text):
+    """`_done_boxes(text)`, kept the way `open_boxes` is."""
+    return list(_boxes_kept(text, True, PF.plan_boxes))
+
+
+@functools.lru_cache(maxsize=1024)
+def _boxes_kept(text, done, _parser):
+    return tuple(_done_boxes(text) if done else _open_boxes(text))
+
+
+def _open_boxes(text):
     """[(line_index, line, body, sig)] for every OPEN box the real parser resolves.
 
     The line index is what makes the flip surgical: the replacement rewrites one line at one offset and leaves every other byte of the plan alone, so a plan that happens to contain the same sentence twice cannot have the wrong copy edited.
@@ -2377,7 +2393,7 @@ def open_boxes(text):
     return out
 
 
-def done_boxes(text):
+def _done_boxes(text):
     """[(line_index, line, body, sig)] for every DONE box the real parser resolves.
 
     `open_boxes`'s mirror image, and it exists for the late-record writers (`plan_investigate(retro=True)`, `retro_evidence_text`), whose whole subject is a box that is ALREADY `[x]`. Written as a separate function rather than as a flag on `open_boxes`, because a flag would let a mistyped argument hand the tick verbs a done box, and the two verbs must never be able to reach each other's set.

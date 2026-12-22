@@ -276,6 +276,11 @@ def is_plan_stub(path):
 
 
 def plan_stub_target(path):
+    """`_plan_stub_target(path)`, probed once per file state and process."""
+    return C.file_memo("plan-stub", path, lambda: _plan_stub_target(path))
+
+
+def _plan_stub_target(path):
     """The path a stub points FORWARD to, or "" when `path` is not a stub.
 
     The same two-halves test `is_plan_stub` applies, returning the target instead of a bool, so a reader that has to FOLLOW the pointer does not parse the header a second time. `citation_state` is the reason it exists: a stub is five lines, so `agent/PLAN-x.md:3684` resolves to a real file and a line number past its end unless the hop is taken.

@@ -65,40 +65,20 @@ ORPHAN_PIN = "a pin with neither a record nor a tree"
 
 
 # ONE READING PER RUN. The writers-now note (`.claude/hooks/post-bash/writers_now_note.py`) measured 15.1 s cold on 2026-12-07 against the hook runner's 10 s kill, and part of it was the same answer read again: `read_world` five times, `wl_boxaudit.bindings` three times, the vm:check probe twice. Inside `run_memo()` a value `memoized` computes is computed once per key and every later ask in that run gets the same object; outside one, every ask computes, so a long-lived process (the test suite, a stop that writes leases) never reads a world older than its own writes. A computation that raises stores nothing and the exception propagates. `RUN_MEMO_STATS` counts hits and misses for the tests.
-# The live memo under "memo", None outside a run: a holder dict, so the scope is set without a module-level `global`.
-_RUN: dict[str, Any] = {"memo": None}
-RUN_MEMO_STATS = {"hit": 0, "miss": 0}
-
-
-@contextlib.contextmanager
-def run_memo():
-    """The scope of one run's memo; nested scopes share the outermost one, which clears on exit."""
-    outer = _RUN["memo"] is not None
-    if not outer:
-        _RUN["memo"] = {}
-    try:
-        yield
-    finally:
-        if not outer:
-            _RUN["memo"] = None
-
-
-def memoized(key, compute):
-    """`compute()`, computed once per `key` inside `run_memo()`, and on every call outside it."""
-    memo = _RUN["memo"]
-    if memo is None:
-        return compute()
-    if key in memo:
-        RUN_MEMO_STATS["hit"] += 1
-        return memo[key]
-    RUN_MEMO_STATS["miss"] += 1
-    value = compute()
-    memo[key] = value
-    return value
+# The scope and its counters live in wl_core, so the modules below this one share them; the names here are the same objects.
+_RUN = C._RUN
+RUN_MEMO_STATS = C.RUN_MEMO_STATS
+run_memo = C.run_memo
+memoized = C.memoized
 
 
 def _git(cwd, *args):
-    """stdout, or None when git failed or could not run. `--no-optional-locks` is load-bearing: a plain status rewrites the index the signature reads (wl_scratch.git_doubt records the same trap)."""
+    """stdout, or None when git failed or could not run. `--no-optional-locks` is load-bearing: a plain status rewrites the index the signature reads (wl_scratch.git_doubt records the same trap). A call fixed by the full shas it names is answered from the fact table (`wl_core.git_fact`), which every lease of the checkout shares."""
+    fact = C.git_fact(args)
+    if fact:
+        kept = C.fact_get(cwd, args)
+        if kept is not None:
+            return kept[1] if kept[0] == 0 else None
     try:
         done = subprocess.run(
             ["git", "--no-optional-locks", "-C", str(cwd), *args],
@@ -110,6 +90,8 @@ def _git(cwd, *args):
         )
     except (OSError, subprocess.SubprocessError):
         return None
+    if fact and C.fact_kept(args, done.returncode):
+        C.fact_put(cwd, args, done.returncode, done.stdout)
     return done.stdout if done.returncode == 0 else None
 
 
@@ -522,13 +504,42 @@ def transcript_names(jsonl, needle):
             tail = (tail + block)[-keep:] if keep > 0 else b""
 
 
+# How far past a lease directory's own path `_named_after` keeps what a transcript wrote: longer than any lease id.
+_NAME_WINDOW = 96
+
+
+def _named_after(jsonl, base):
+    """Every distinct run of _NAME_WINDOW bytes that follows `base` in the transcript, read once per file state: the survey asks each live transcript about each of some 90 leases of one directory. Raises OSError when the file cannot be read."""
+
+    def scan():
+        out = set()
+        with open(jsonl, "rb") as fh:
+            data = fh.read()
+        at = data.find(base)
+        while at >= 0:
+            start = at + len(base)
+            out.add(data[start : start + _NAME_WINDOW])
+            at = data.find(base, at + 1)
+        return out
+
+    return C.file_memo(b"named-after:" + base, jsonl, scan)
+
+
+def _transcript_names(jsonl, needle):
+    """`transcript_names`, answered from `_named_after` for a path whose last part fits its window."""
+    cut = needle.rfind(b"/") + 1
+    if not cut or len(needle) - cut > _NAME_WINDOW:
+        return transcript_names(jsonl, needle)
+    return any(run.startswith(needle[cut:]) for run in _named_after(jsonl, needle[:cut]))
+
+
 def transcript_holder(path, live):
     """(agent id, "") of the first live writer whose transcript names the lease `path`, or ("", why) naming the transcripts that could not be read (a lease is then never taken as held by them)."""
     needle = path.encode("utf-8")
     unreadable = []
     for aid, jsonl in live.get("transcripts") or ():
         try:
-            if transcript_names(jsonl, needle):
+            if _transcript_names(jsonl, needle):
                 return aid, ""
         except OSError as exc:
             unreadable.append("%s (%s)" % (aid, exc.strerror or exc))
@@ -575,7 +586,7 @@ def signature(repos, tips, pins, pending=frozenset()):
 
 def index_stamp(path):
     """[mtime_ns, size] of the index of the tree at `path`, [] when it cannot be read: what a cached `git status` count rests on."""
-    dirs = C._git_dirs(pathlib.Path(path))
+    dirs = C.memoized(("git-dirs", str(path)), lambda: C._git_dirs(pathlib.Path(path)))
     if dirs is None:
         return []
     try:
@@ -714,10 +725,14 @@ def _unlanded_detail(
 
 def ledger_path(tree):
     """The ledger file of the console's store as seen from `tree` (a console tree, or a submodule tree whose store sits below it), or None."""
-    common = _git(tree, "rev-parse", "--path-format=absolute", "--git-common-dir")
-    if not common or not common.strip():
-        return None
-    here = pathlib.Path(common.strip())
+    dirs = C._repo_git_dirs(tree)
+    if dirs is not None:
+        here = pathlib.Path(os.path.realpath(dirs[1]))
+    else:
+        common = _git(tree, "rev-parse", "--path-format=absolute", "--git-common-dir")
+        if not common or not common.strip():
+            return None
+        here = pathlib.Path(common.strip())
     for candidate in (here, *here.parents):
         if (candidate / RECORD_DIR).is_dir():
             return candidate / RECORD_DIR / SUPERSEDED_LEDGER
@@ -729,6 +744,11 @@ def ledger_rows(tree):
     path = ledger_path(tree)
     if path is None:
         return []
+    return list(C.file_memo("superseded-ledger", path, lambda: _ledger_rows(path)))
+
+
+def _ledger_rows(path):
+    """`ledger_rows`, parsed from the file; the callers only read the rows."""
     try:
         text = path.read_text(encoding="utf-8")
     except OSError:
@@ -830,9 +850,17 @@ def ledger_stamp(root):
 
 
 def _patch_id(tree, *diff_args):
-    """The stable patch-id of `git diff <diff_args>`, or "" for an empty patch or when git could not say."""
-    patch = _git(tree, "diff", "--no-ext-diff", *diff_args)
+    """The stable patch-id of `git diff <diff_args>`, or "" for an empty patch or when git could not say. Between two full shas it is a git fact, kept under a `patch-id` key so neither the diff nor the hash runs again."""
+    call = ("diff", "--no-ext-diff", *diff_args)
+    fact = ("patch-id", *call) if C.git_fact(call) else None
+    if fact:
+        kept = C.fact_get(tree, fact)
+        if kept is not None:
+            return kept[1]
+    patch = _git(tree, *call)
     if not patch:
+        if patch == "" and fact:
+            C.fact_put(tree, fact, 0, "")
         return ""
     try:
         done = subprocess.run(
@@ -846,7 +874,11 @@ def _patch_id(tree, *diff_args):
         )
     except (OSError, subprocess.SubprocessError):
         return ""
-    return done.stdout.split()[0] if done.returncode == 0 and done.stdout.split() else ""
+    if done.returncode != 0 or not done.stdout.split():
+        return ""
+    if fact:
+        C.fact_put(tree, fact, 0, done.stdout.split()[0])
+    return done.stdout.split()[0]
 
 
 def _same_file_set_commits(tree, shas):
@@ -1139,6 +1171,9 @@ def _file_sets(tree, shas):
 CLASS_IDENTICAL = "identical"
 CLASS_UNMATCHED = "unmatched"
 CLASS_UNREAD = "unread"
+# What `_entry_classes` keys on: the table and the module that reads it.
+RESOLVER_TABLE = ".ci/config/land-resolvers.json"
+RESOLVER_CODE = ".ci/rediacc_ci/dev/land_resolvers.py"
 _SYSPATH_HOP = pathlib.Path(__file__).resolve().parents[2] / "rediacc_hooks" / "syspath.py"
 
 
@@ -1173,6 +1208,20 @@ def resolver_classes(root, paths):
     if unmatched:
         ordered.append(CLASS_UNMATCHED)
     return ordered
+
+
+def _entry_classes(root, entry):
+    """`resolver_classes` of a cached lease reading, kept in the entry beside the paths it answers for while the resolver table's file and its reader stand; an unread table is never kept."""
+    where = pathlib.Path(root) / RESOLVER_TABLE
+    here = pathlib.Path(__file__).resolve().parents[3] / RESOLVER_CODE
+    sig = [list(C.file_sig(p) or ()) for p in (where, here)]
+    kept = entry.get("classes")
+    if isinstance(kept, list) and len(kept) == 2 and kept[0] == sig:
+        return list(kept[1])
+    classes = resolver_classes(root, entry.get("paths") or {})
+    if classes != [CLASS_UNREAD]:
+        entry["classes"] = [sig, list(classes)]
+    return classes
 
 
 def _record_orphans(world, trees):
@@ -1349,7 +1398,7 @@ def survey(root, session_id, items, live_fn, cache, role="", armed=None):
                 "path": str(record.get("path") or ""),
                 "dirty": entry["dirty"],
                 "commits": entry["commits"],
-                "classes": resolver_classes(root, entry.get("paths") or {}),
+                "classes": _entry_classes(root, entry),
                 "finished_at": finished_at(root, lease_id, record),
             }
             # An armed action naming this lease makes the hold legitimate while it covers (wl_armed.covers): the row is listed armed, and `armed-action-due` blocks once the trigger fires. An uncovered row (no arm, or one expired, voided or started) still blocks.
@@ -1379,6 +1428,49 @@ def _names_finding(message, finding_id):
 _FIXES_REVIEW_ID = re.compile(r"Fixes-Review:[ \t]*`?#?([0-9a-f]{8})\.(\d+)")
 
 
+def _full_sha(tree, short):
+    """`git rev-parse --verify -q <short>^{commit}`, asked once per run and object store: every lease of a checkout shares one."""
+    return memoized(
+        _full_sha_key(tree, short),
+        lambda: _git(tree, "rev-parse", "--verify", "-q", short + "^{commit}"),
+    )
+
+
+def _full_sha_key(tree, short):
+    dirs = C._repo_git_dirs(tree)
+    return ("full-sha", str(dirs[1]) if dirs else str(tree), short)
+
+
+def _resolve_trailers(asks):
+    """Answer `_full_sha` ahead for `asks` ([(tree, short)]), one `git cat-file --batch-check` per object store instead of one `rev-parse` per sha (60 of one stop's processes). Only inside a run, whose memo holds the answers; a store git cannot read answers nothing here and is asked sha by sha."""
+    stores: dict[str, tuple[Any, dict[str, tuple]]] = {}
+    for tree, short in asks:
+        key = _full_sha_key(tree, short)
+        stores.setdefault(key[1], (tree, {}))[1][short] = key
+    if C._RUN["memo"] is None:
+        return
+    for tree, wanted in stores.values():
+        try:
+            done = subprocess.run(
+                ["git", "--no-optional-locks", "-C", str(tree), "cat-file", "--batch-check"],
+                input="".join(short + "^{commit}\n" for short in wanted),
+                capture_output=True,
+                text=True,
+                errors="replace",
+                timeout=GIT_TIMEOUT_S,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError):
+            continue
+        rows = done.stdout.splitlines()
+        if done.returncode != 0 or len(rows) != len(wanted):
+            continue
+        for key, row in zip(wanted.values(), rows, strict=True):
+            parts = row.split()
+            found = parts[0] + "\n" if len(parts) == 3 and parts[1] == "commit" else None
+            memoized(key, lambda found=found: found)
+
+
 def _names_twin_finding(tree, message, finding_id):
     """True when `message` carries a `Fixes-Review: <old>.<n>` trailer whose `<old>` commit is the pre-rewrite twin of the commit `finding_id` (`<new>.<n>`) reviews: a refresh or a hand-resolved rebase rewrote `<old>` into `<new>`, the review queue raised the same finding again under the new id, and the fix still names the old one. The twin is the same patch (`git patch-id --stable`) or a rewrite that keeps the author, date, subject and files and holds every changed line (`rewritten_twins`); an `<old>` that no longer resolves in the tree is no twin."""
     new, _, index = finding_id.partition(".")
@@ -1387,22 +1479,67 @@ def _names_twin_finding(tree, message, finding_id):
     for old, n in _FIXES_REVIEW_ID.findall(message):
         if n != index or old == new:
             continue
-        old_sha = _git(tree, "rev-parse", "--verify", "-q", old + "^{commit}")
-        new_sha = _git(tree, "rev-parse", "--verify", "-q", new + "^{commit}")
+        old_sha, new_sha = _full_sha(tree, old), _full_sha(tree, new)
         if not old_sha or not new_sha:
             continue
         old_sha, new_sha = old_sha.strip(), new_sha.strip()
-        if (
-            old_sha == new_sha
-            or _git(tree, "merge-base", "--is-ancestor", old_sha, new_sha) is not None
-        ):
-            continue  # an ancestor is history, never a rewrite of the commit
-        pid = _patch_id(tree, old_sha + "^", old_sha)
-        if pid and pid == _patch_id(tree, new_sha + "^", new_sha):
-            return True
-        if old_sha in (rewritten_twins(tree, [old_sha], new_sha) or ()):
+        if _is_twin(tree, old_sha, new_sha):
             return True
     return False
+
+
+# The key a twin answer is kept under. The number moves when the test below changes, so an older test's answer is never read.
+TWIN_FACT = "review-twin-1"
+
+
+def _is_twin(tree, old_sha, new_sha):
+    """Whether the commit `old_sha` is the pre-rewrite twin of `new_sha`. Both are full shas and every reading behind the answer is of objects they reach, so a definite answer is a git fact; one git could not give is not kept."""
+    if old_sha == new_sha:
+        return False
+    fact = (TWIN_FACT, old_sha, new_sha)
+    kept = C.fact_get(tree, fact)
+    if kept is not None:
+        return kept[1] == "yes"
+    twins: set | None = set()
+    if _git(tree, "merge-base", "--is-ancestor", old_sha, new_sha) is not None:
+        found = False  # an ancestor is history, never a rewrite of the commit
+    else:
+        pid = _patch_id(tree, old_sha + "^", old_sha)
+        found = bool(pid) and pid == _patch_id(tree, new_sha + "^", new_sha)
+        if not found:
+            twins = rewritten_twins(tree, [old_sha], new_sha)
+            found = old_sha in (twins or ())
+    if twins is not None:
+        C.fact_put(tree, fact, 0, "yes" if found else "no")
+    return found
+
+
+def _lease_logs(world, landing_branch):
+    """{(lease id, repo): the messages of its commits the live tip lacks, oldest first} for every lease repo `review_fixes` reads, None where git could not say. One `git log` per tree, run at once (wl_parallel): a hundred of them in a row cost 1 to 3 s of every stop."""
+    asks = []
+    for lease_id in sorted(world["leases"]):
+        record = world["records"].get(lease_id)
+        if not record or record.get("broken"):
+            continue
+        repos, tips = world["leases"][lease_id], world["tips"]
+        if landing_branch and str(record.get("cut_from") or "") == landing_branch:
+            tips, why = landing_tips(repos, landing_branch)
+            if why:
+                continue
+        pins, base = world["pins"].get(lease_id) or {}, record.get("base") or {}
+        for repo in sorted(repos):
+            tip = tips.get(repo, "")
+            heads = [
+                h
+                for h in dict.fromkeys((repos[repo]["head"], pins.get(repo, "")))
+                if h and h != tip
+            ]
+            if not tip or not heads or all(h == base.get(repo) for h in heads):
+                continue
+            call = ("log", "--reverse", "--format=%H%x1f%B%x1e", *heads, "--not", tip)
+            asks.append(((lease_id, repo), (repos[repo]["path"], *call)))
+    got = wl_parallel.map_ordered(_git, [args for _key, args in asks])
+    return {key: text for (key, _args), text in zip(asks, got, strict=True)}
 
 
 def review_fixes(root, finding_ids, items=(), failures=None):
@@ -1420,6 +1557,20 @@ def review_fixes(root, finding_ids, items=(), failures=None):
     landing = C.landing_record(pathlib.Path(root))
     landing_branch = landing["branch"] if landing else ""
     out: dict[str, dict[str, str]] = {}
+    logs = _lease_logs(world, landing_branch)
+    index_of: dict[str, list[str]] = {fid.partition(".")[2]: [] for fid in wanted}
+    for fid in wanted:
+        index_of[fid.partition(".")[2]].append(fid.partition(".")[0])
+    _resolve_trailers(
+        [
+            (world["leases"][lease_id][repo]["path"], short)
+            for (lease_id, repo), text in logs.items()
+            for old, n in _FIXES_REVIEW_ID.findall(text or "")
+            for new in index_of.get(n, ())
+            if new and n and old != new
+            for short in (old, new)
+        ]
+    )
     for lease_id in sorted(world["leases"]):
         record = world["records"].get(lease_id)
         if not record or record.get("broken"):
@@ -1439,9 +1590,7 @@ def review_fixes(root, finding_ids, items=(), failures=None):
             heads = [h for h in dict.fromkeys((row["head"], pin)) if h and h != tip]
             if not tip or not heads or all(h == base.get(repo) for h in heads):
                 continue
-            text = _git(
-                row["path"], "log", "--reverse", "--format=%H%x1f%B%x1e", *heads, "--not", tip
-            )
+            text = logs.get((lease_id, repo))
             if text is None:
                 continue
             named: dict[str, str] = {}

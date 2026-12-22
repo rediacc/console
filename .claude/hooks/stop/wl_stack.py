@@ -130,11 +130,26 @@ def _resolves(root, ref: str) -> bool:
 
 
 def _cherry(root, upstream: str, head: str) -> list[str] | None:
-    """`git cherry <upstream> <head>` marks, one `+` or `-` per commit of `head` not in `upstream`; None when git fails."""
+    """`git cherry <upstream> <head>` marks, one `+` or `-` per commit of `head` not in `upstream`; None when git fails. Fixed by the two tips' full shas, so the marks are kept as a git fact (`wl_core.fact_put`) and the 1 to 2 s call runs again only once a tip moves; a name that does not resolve is asked as it stands."""
+    import wl_core as C
+
+    tips = [
+        _git(root, "rev-parse", "--verify", "--quiet", r + "^{commit}") for r in (upstream, head)
+    ]
+    fact = None
+    if all(rc == 0 and out for rc, out in tips):
+        upstream, head = tips[0][1], tips[1][1]
+        fact = ("cherry-marks", upstream, head)
+        kept = C.fact_get(root, fact)
+        if kept is not None:
+            return list(kept[1])
     rc, out = _git(root, "cherry", upstream, head)
     if rc != 0:
         return None
-    return [line[:1] for line in out.splitlines() if line[:1] in "+-"]
+    marks = [line[:1] for line in out.splitlines() if line[:1] in "+-"]
+    if fact:
+        C.fact_put(root, fact, 0, "".join(marks))
+    return marks
 
 
 # A merged PR stays merged, so a yes is kept for good in this sidecar beside the worklist and every later stop skips the gh call (0.65 s per stop, measured 2026-11-24, agent/plans/PLAN-tooling-speed.md SP8). A no and a failed read are never kept.

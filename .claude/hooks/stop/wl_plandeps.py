@@ -924,6 +924,20 @@ def _block_ticked(lines: list[str], i: int) -> bool:
 
 
 def plan_boxes(text: str) -> list[Box]:
+    """`_plan_boxes(text)`, sorted once per process and text while the box parser is the same one; each caller gets its own list of frozen boxes."""
+    try:
+        rec = importlib.import_module("wl_planrec")
+        return list(_plan_boxes_kept(text, rec.open_boxes, rec.done_boxes))
+    except (ImportError, AttributeError, ValueError, TypeError):
+        return []
+
+
+@functools.lru_cache(maxsize=512)
+def _plan_boxes_kept(text: str, _opens, _dones) -> tuple[Box, ...]:
+    return tuple(_plan_boxes(text))
+
+
+def _plan_boxes(text: str) -> list[Box]:
     """Every box of a plan in file order, through the real box parser (`wl_planrec.open_boxes` / `done_boxes`, loaded by name because that module imports this one). [] when the parser cannot be loaded: a task edge then never resolves, which fails closed."""
     try:
         rec = importlib.import_module("wl_planrec")
@@ -1306,6 +1320,12 @@ def github_wait_introduced(
 
 
 def _read_head(path: pathlib.Path) -> str | None:
+    """The first HEAD_BYTES of a plan as text, read once per file state and process: one stop loads the graph five times. None when it cannot be read."""
+    core = importlib.import_module("wl_core")
+    return core.file_memo("plan-head", path, lambda: _head_from_disk(path))
+
+
+def _head_from_disk(path: pathlib.Path) -> str | None:
     try:
         with path.open("rb") as fh:
             return fh.read(HEAD_BYTES).decode("utf-8", errors="replace")

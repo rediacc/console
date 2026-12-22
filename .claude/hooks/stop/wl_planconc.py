@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import contextlib
 import dataclasses
+import functools
 import json
 import os
 import pathlib
@@ -289,6 +290,8 @@ def _meet(a: tuple, b: tuple) -> str | None:
 
 def seg_intersect(p: str, q: str) -> str | None:
     """A string both segment patterns match, or None when they share none. Exact over `*`, `?`, literals and classes; a class-vs-class meet is searched over the classes' own members and a fixed alphabet, which can only err toward "overlap" when a negated class excludes that whole alphabet."""
+    if p and q and not _has_wild(p) and not _has_wild(q):
+        return p if p == q else None
     tp, tq = _tokens(p), _tokens(q)
     memo: dict[tuple[int, int], str | None] = {}
 
@@ -345,9 +348,21 @@ def path_intersect(p: str, q: str) -> str | None:
     return got
 
 
+def _apart(sp: list[str], sq: list[str]) -> bool:
+    """True when two segment lists, read in step up to the first `**` of either, hold two different wildcard-free segments: no path can match both. Most pairs a survey asks about differ in their first literal directory, and the search below cost 6 s of one stop on them."""
+    for a, b in zip(sp, sq, strict=False):
+        if a == "**" or b == "**":
+            return False
+        if a != b and not _has_wild(a) and not _has_wild(b):
+            return True
+    return False
+
+
 def _path_intersect(p: str, q: str) -> str | None:
     sp = [s for s in p.split("/") if s]
     sq = [s for s in q.split("/") if s]
+    if _apart(sp, sq) or _apart(sp[::-1], sq[::-1]):
+        return None
     memo: dict[tuple[int, int], list[str] | None] = {}
 
     def go(i: int, j: int) -> list[str] | None:
@@ -390,10 +405,15 @@ def _path_intersect(p: str, q: str) -> str | None:
     return "/".join(got) if got else "x"
 
 
+@functools.lru_cache(maxsize=4096)
+def _plain_owns(globs: tuple[str, ...]) -> tuple[str, ...]:
+    """`normalize_owns(globs)`' globs without a root: a pure function of the strings, asked 20,834 times by one stop."""
+    return tuple(normalize_owns(globs)[0])
+
+
 def owns_overlap(a, b) -> list[tuple[str, str, str]]:
     """[(glob of a, glob of b, witness path)] for every pair of normalised globs that share a path, IGNORED_GLOBS excluded. Both sides are normalised first; a refused glob on either side is skipped here (it is D14's finding, not an overlap)."""
-    na, _pa = normalize_owns(a)
-    nb, _pb = normalize_owns(b)
+    na, nb = _plain_owns(tuple(map(str, a or ()))), _plain_owns(tuple(map(str, b or ())))
     out = []
     for ga in na:
         if is_ignored(ga):

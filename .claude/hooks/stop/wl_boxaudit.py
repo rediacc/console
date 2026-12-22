@@ -117,6 +117,17 @@ def _trailer_boxes(out):
 
 
 def trailer_links(root, base):
+    """`_trailer_links(root, base)`, read once per run (`wl_core.run_memo`): one stop asked it for each of its two binding readings. Each caller gets its own lists."""
+    import wl_core as C
+
+    got = C.memoized(
+        ("trailer-links", os.path.realpath(str(root)), str(base)),
+        lambda: _trailer_links(root, base),
+    )
+    return {key: list(rows) for key, rows in got.items()}
+
+
+def _trailer_links(root, base):
     """{(plan basename, sig): [(landed sha, clauses)]} from the Plan-Box trailers of base..HEAD, the console log first and then each submodule's (`submodule_trailer_links`)."""
     rng = "%s..HEAD" % base if base else "HEAD"
     rc, out = _git(root, "log", "--format=%H%x00%B%x1e", rng)
@@ -354,6 +365,7 @@ def _row_of(b):
 def open_plan_boxes(root, only=None):
     """[(rel, sig, body)] of every open box of a live plan under agent/plans/ (records and terminal folders excluded)."""
     import wl_checks as CK
+    import wl_core as C
     import wl_planrec as R
 
     out = []
@@ -363,7 +375,7 @@ def open_plan_boxes(root, only=None):
         if only and not PB.same_plan(rel, only):
             continue
         try:
-            text = pathlib.Path(root, rel).read_text(encoding="utf-8", errors="replace")
+            text = C.kept_text(pathlib.Path(root, rel))
         except OSError:
             continue
         out += [(rel, sig, body) for _i, _line, body, sig in R.open_boxes(text)]
@@ -682,6 +694,17 @@ def past_base_links(root, base, wanted):
     """{(plan basename, sig): [(sha, clauses)]} for the keys in `wanted` from the `Plan-Box:` trailers of the history BEFORE the merge base (`base` and its ancestors), so an open box whose landed commit a rebase moved below the merge base keeps its link (PLAN-box-lease-binding.md Context 9). One `git log` serves every box; {} with no base (the in-range reading already covered all of HEAD) or nothing wanted. A failed `git log` raises `BindingsUnreadableError`: an empty answer would read a box landed below the merge base as unbound."""
     if not base or not wanted:
         return {}
+    import wl_core as C
+
+    got = C.memoized(
+        ("past-base-links", os.path.realpath(str(root)), str(base)),
+        lambda: _past_base_links(root, base),
+    )
+    return {key: list(rows) for key, rows in got.items() if key in wanted}
+
+
+def _past_base_links(root, base):
+    """Every link of `past_base_links`, whatever box it names."""
     rc, out = _git(root, "log", "-F", "--grep=Plan-Box:", "--format=%H%x00%B%x1e", base)
     if rc != 0:
         raise BindingsUnreadableError("git log below the merge base %s failed" % base[:12])
@@ -692,8 +715,7 @@ def past_base_links(root, base, wanted):
             continue
         for box in PB.parse_plan_box(msg).boxes:
             key = (box.plan.rsplit("/", 1)[-1], box.sig)
-            if key in wanted:
-                links.setdefault(key, []).append((sha.strip(), box.clauses))
+            links.setdefault(key, []).append((sha.strip(), box.clauses))
     return links
 
 

@@ -92,6 +92,12 @@ def _proc_table_ps():
 
 
 def proc_table():
+    """The process table, read once per run (`wl_core.run_memo`): one stop read every process five times over."""
+    table = C.memoized(("proc-table",), _proc_table)
+    return None if table is None else list(table)
+
+
+def _proc_table():
     if os.path.isdir("/proc"):
         t = _proc_table_linux()
         if t is not None:
@@ -365,6 +371,19 @@ WORKER_IDLE_BLOCK_MIN = int(os.environ.get("WORKER_IDLE_BLOCK_MIN", "15"))
 IDLE_EDGE_EPSILON_S = float(os.environ.get("WORKLIST_IDLE_EDGE_EPSILON_S", "2"))
 
 
+def _named_metas(scopes):
+    """{agent name: [its meta files]} over the `subagents` directories `scopes`, in directory order. Read once per run: one stop looked up each teammate by reading every meta again."""
+    import wl_roster
+
+    out: dict[str, list] = {}
+    for scope in scopes:
+        for aid, row in wl_roster.metas_view(scope).items():
+            # The scope's own agents only: a workflow's agents sit below it and are never leased by name.
+            if row["name"] and row["jsonl"].parent == scope:
+                out.setdefault(row["name"], []).append(scope / ("agent-%s.meta.json" % aid))
+    return out
+
+
 def _teammate_meta(cwd, session_id, name):
     """Resolve a teammate NAME to (jsonl path, agent id), or (None, None).
 
@@ -387,13 +406,8 @@ def _teammate_meta(cwd, session_id, name):
     if not scopes:
         return None, None
     best, best_mtime, best_id = None, -1.0, None
-    for meta in (m for sc in scopes for m in sc.glob("*.meta.json")):
-        try:
-            info = json.loads(meta.read_text(encoding="utf-8", errors="replace"))
-        except (OSError, ValueError):
-            continue
-        if not isinstance(info, dict) or info.get("name") != name:
-            continue
+    named = C.memoized(("named-metas", *map(str, scopes)), lambda: _named_metas(scopes))
+    for meta in named.get(name, ()):
         jsonl = meta.with_name(meta.name[: -len(".meta.json")] + ".jsonl")
         try:
             mtime = jsonl.stat().st_mtime
