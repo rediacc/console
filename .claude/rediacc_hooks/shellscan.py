@@ -10849,6 +10849,27 @@ def _in_place_parser(run):
     return None
 
 
+def reformats_python(run_, target, head):
+    """Is `run_`, already known to be a pinned formatter, a `ruff format` that leaves `target` (its first bytes `head`) doing what it did, so the file on disk is what a later clause runs (#0ec40c2f)? Python source keeps its meaning. A tool wrapper in the toolchain bin directory that does not parse as Python (the bootstrap's bash `pytest`) cannot be parsed by `ruff format`, so cannot be rewritten. Only `format`: a lint fix may rewrite meaning, and `--extension` and `--config` can map another language onto Python."""
+    if not run_.argv or run_.argv[0] != "format":
+        return False
+    if any(w.startswith(("--config", "--extension")) for w in (*run_.argv, *(run_.xargv or ()))):
+        return False
+    first = head.split(b"\n", 1)[0]
+    if target.endswith((".py", ".pyi")) or (first.startswith(b"#!") and b"python" in first):
+        return True
+    if not os.path.dirname(target).endswith(
+        os.path.join(".ci", "cache", "toolchain", "uv-tools", "bin")
+    ):
+        return False
+    try:
+        with open(target, "rb") as handle:
+            ast.parse(handle.read())
+    except (SyntaxError, ValueError):
+        return True
+    return False
+
+
 def in_place_edit(run):
     """`(scripts, files)` for a sed or perl run that edits files IN PLACE, or None for any other run. `scripts` are the sed scripts or perl `-e` programs written on the command line; `files` the operands it rewrites.
 

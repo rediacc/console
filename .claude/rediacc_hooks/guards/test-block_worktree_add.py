@@ -3398,6 +3398,74 @@ TOOL_ROWS = [
     ("stdin program after a bare echo", "echo 'print(1)' | python3", 0, TOOL_ENV),
     ("stdin program after an echo typed by path", "./tools/echo 'print(1)' | python3", 2, TOOL_ENV),
 ]
+# A FORMATTER KEEPS A PROGRAM'S MEANING (#0ec40c2f). The pinned `ruff format` leaves a Python source doing what it did, so the file on disk, which this guard judges, is the program that runs. Each allowed row was refused (rc 2) at 10bbb0ec7e. A lint fix, an option that maps other files onto Python, a second writer, a shell script, and a source that already holds the verb stay refused.
+pathlib.Path(TOOL_DIR, "u.py").write_text("print(1)\n", encoding="utf-8")
+pathlib.Path(TOOL_DIR, "pyt").write_text("#!/usr/bin/env python3\nprint(1)\n", encoding="utf-8")
+os.chmod(os.path.join(TOOL_DIR, "pyt"), 0o700)
+pathlib.Path(TOOL_DIR, "bad.py").write_text(
+    "import subprocess\nsubprocess.run(['git', 'work' 'tree', 'add', 'x'])\n", encoding="utf-8"
+)
+TOOL_ROWS += [
+    ("python source after a format of a word", '%s format "$F"; python3 u.py' % PIN_RUFF, 0),
+    ("python source after a format of itself", "%s format u.py; python3 u.py" % PIN_RUFF, 0),
+    ("python shebang run after a file-list format", '%s format -- "$F"; ./pyt' % PIN_RUFF, 0),
+    ("python source after a lint fix", '%s check --fix "$F"; python3 u.py' % PIN_RUFF, 2),
+    (
+        "python source after a mapped extension",
+        '%s format --extension sh:python "$F"; python3 u.py' % PIN_RUFF,
+        2,
+    ),
+    (
+        "python source after a config override",
+        '%s format --config x.toml "$F"; python3 u.py' % PIN_RUFF,
+        2,
+    ),
+    ("python source after an impostor format", './tools/ruff format "$F"; python3 u.py', 2),
+    (
+        "python source after a format and a tee",
+        '%s format "$F"; tee "$F" < p.txt; python3 u.py' % PIN_RUFF,
+        2,
+    ),
+    (
+        "a source holding the verb, formatted then run",
+        '%s format "$F"; python3 bad.py' % PIN_RUFF,
+        2,
+    ),
+]
+# The bootstrap writes `pytest` as a bash wrapper beside the pinned tools. `ruff format` cannot parse it, so cannot rewrite it; a shell script elsewhere, a wrapper that would parse as Python, and any other writer of the word stay refused.
+pathlib.Path(TOOL_DIR, TOOL_PIN, "pytest").write_text(
+    '#!/usr/bin/env bash\nif true; then exec python3 -m pytest "$@"; fi\n', encoding="utf-8"
+)
+pathlib.Path(TOOL_DIR, TOOL_PIN, "poly").write_text(
+    "#!/usr/bin/env bash\nx = 1\n", encoding="utf-8"
+)
+for tool_name in ("pytest", "poly"):
+    os.chmod(os.path.join(TOOL_DIR, TOOL_PIN, tool_name), 0o700)
+PIN_DIR = PIN_RUFF.rsplit("/", 1)[0]
+TOOL_ROWS += [
+    (
+        "bash tool wrapper after a format of a word",
+        '%s format "$F"; %s/pytest u.py' % (PIN_RUFF, PIN_DIR),
+        0,
+    ),
+    (
+        "bash tool wrapper after a tee onto the word",
+        'tee "$F" < p.txt; %s/pytest u.py' % PIN_DIR,
+        2,
+    ),
+    (
+        "bash tool wrapper after an in-place edit",
+        "sed -i 's/a/b/' \"$F\"; %s/pytest u.py" % PIN_DIR,
+        2,
+    ),
+    ("a bash file that parses as python", '%s format "$F"; %s/poly' % (PIN_RUFF, PIN_DIR), 2),
+    (
+        "a mapped-extension format of the wrapper",
+        '%s format --extension x:python "$F"; %s/pytest' % (PIN_RUFF, PIN_DIR),
+        2,
+    ),
+]
+TOOL_ROWS = [row if len(row) == 4 else (*row, TOOL_ENV) for row in TOOL_ROWS]
 for tool_label, tool_cmd, tool_want, tool_env in TOOL_ROWS:
     tool_rc, _tool_err = run_guard(tool_cmd, cwd=TOOL_DIR, env=tool_env)
     print(

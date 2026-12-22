@@ -1133,10 +1133,8 @@ def _plain_name(name, cmd, run_=None):
 
 
 def _installed_program(target, rec, cmd, cwd):
-    """Whether `target` is a compiled program on disk that `rec`, a write to a word the walk cannot expand, cannot have rewritten: the word is a plain argument of a run of the pinned build of one of SOURCE_FORMATTERS (`_pinned_formatter`) that names no output option."""
-    if rec.word_index is None:
-        return False
-    if not _pinned_formatter(rec.run, cmd, cwd):
+    """Whether `target` is a program on disk that the write `rec` leaves doing what it did: the word is a plain argument of a run of the pinned build of one of SOURCE_FORMATTERS (`_pinned_formatter`) that names no output option, and `target` is compiled, which no formatter can rewrite, or Python source under `ruff format` (`shellscan.reformats_python`)."""
+    if rec.word_index is None or not _pinned_formatter(rec.run, cmd, cwd):
         return False
     if any(OUTPUT_OPTION.match(word) for word in (*rec.run.argv, *(rec.run.xargv or ()))):
         return False
@@ -1144,7 +1142,9 @@ def _installed_program(target, rec, cmd, cwd):
         if not os.path.isfile(target):
             return False
         with open(target, "rb") as handle:
-            return _binary(handle.read(512))
+            return _binary(head := handle.read(512)) or shellscan.reformats_python(
+                rec.run, target, head
+            )
     except OSError:
         return False
 
@@ -1224,7 +1224,7 @@ def _earlier_rewrite(run_, targets, cmd, cwd, depth=0):
                 continue
             clause = clause or _clause(rec.run)
             continue
-        if rec.path not in targets:
+        if rec.path not in targets or _installed_program(rec.path, rec, cmd, cwd or os.getcwd()):
             continue
         if (
             rec.how in _KNOWN_WRITES
@@ -1260,8 +1260,8 @@ def _earlier_rewrite(run_, targets, cmd, cwd, depth=0):
         # The memory-cap wrapper names the command it launches in its own argv, which is that command's run to judge, not a rewrite of it; a `$L/...` path to it is read with the value the command gives L (#a2b0b46a).
         known = _with_session_values(cmd, _with_assigned_values(prior, operand or ""))
         if (
-            own is None
-            or own in targets
+            own in (None, *targets)
+            or _pinned_formatter(prior, cmd, cwd or os.getcwd())  # its writes are records, above
             or _repo_lease_weight(own)
             or _repo_lease_weight(shellscan._script_path(known, prior.cwd, cwd))
         ):
