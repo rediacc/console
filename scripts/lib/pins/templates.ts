@@ -687,7 +687,7 @@ export function selftestCases(): ControlCase[] {
     detail: multi.entries.map((e) => e.id).join(),
   });
   const ghcrLine = 'x:\n  image: ghcr.io/a/b:server-cuda-b1@sha256:' + 'd'.repeat(64) + '\n';
-  const ghcrFile = 'packages/cli/templates/t/docker-compose.yml';
+  const ghcrFile = 'packages/cli/templates/elite/docker-compose.yml';
   const ghcrImg = composeImages(ghcrLine, ghcrFile)[0];
   const ghcrSite = ghcrImg ? templateEntry(ghcrImg, 'cli-template:t.b').sites[0] : undefined;
   cases.push({

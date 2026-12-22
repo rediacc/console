@@ -205,7 +205,7 @@ function main(): void {
     remedy: [
       '\nA production page must name the CDN (media.rediacc.com/videos/solutions/...). The',
       'site-relative path exists only under `astro dev` (packages/www/src/utils/solution-video.ts,',
-      'growthServes). Delete any packages/www/public/assets/videos/solutions/ copy and rebuild.',
+      'growthServes). Delete any copy in packages/www/public under assets/videos/solutions and rebuild.',
     ],
   });
   if (withCdn === 0) {
