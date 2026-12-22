@@ -2809,19 +2809,26 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 8,
-      "done": 1,
+      "open": 14,
+      "done": 2,
       "open_sigs": [
         "11388dba",
+        "178833e6",
         "3d3a45a1",
         "410e4fbc",
         "4c8acd65",
+        "566d3f08",
+        "76e58273",
+        "7b6ed60f",
         "7fbc5ae7",
         "8f35b935",
-        "c01fd2c1",
+        "a0a7c4ec",
+        "aab888a1",
+        "d1006153",
         "e052e907"
       ],
       "done_sigs": [
+        "c01fd2c1",
         "da36afed"
       ]
     },
