@@ -88,12 +88,18 @@ THEN_LOCK = "rediacc-land-queue.then-%s.lock"
 LOG_DIR = "rediacc-land-queue"
 DRAINER_LOG = "drainer.log"
 RECORD_DIR = "rediacc-worktrees"
+# The ledger gc appends one row to per lease it removes (`worktree_lease.COLLECTED_LEDGER`, held equal by test_dev_land_queue_collected.py; not imported, since `worktree_lease` reaches this module's import chain).
+COLLECTED_LEDGER = "rediacc-lease-collected.jsonl"
 RESOLVED_DIR = "rediacc-land-resolved"
 # The reason stays on its own line: `[ \t]` never crosses a newline, so a line with no reason never takes the next line as one.
 DEFERRED_LINE_RE = re.compile(
     r"^deferred: lease ([A-Za-z0-9._-]+?):?(?:[ \t]+(.*))?$", re.MULTILINE
 )
 PICKED_LINE_RE = re.compile(r"^step picks ([A-Za-z0-9._-]+) rc=0\b", re.MULTILINE)
+# A lease the drainer dropped before the batch because gc already recorded it landed and collected (`default_batch`); it counts as landed.
+DROPPED_LINE_RE = re.compile(
+    r"^dropped: lease ([A-Za-z0-9._-]+): landed and collected\b", re.MULTILINE
+)
 # A batch's `refused:` or `stop:` line; group `line` is the line less the `✗ ` mark (and its colour) that `log.error` puts before a refusal of `worktree land` itself (batch 2900: `✗ refused: no lease record <id>` read as no stop line at all).
 STOP_LINE_RE = re.compile(
     r"^(?:\x1b\[[0-9;]*m)?(?:✗ )?(?P<line>(?:refused|stop): .*?)(?:\x1b\[[0-9;]*m)?$", re.MULTILINE
@@ -675,13 +681,14 @@ def queued_flagged_repairs(common, ids):
 def batch_outcome(text, ids, rc):
     """`(landed ids, {id: reason})` of one batch over `ids` from its log `text` and exit code `rc`.
 
-    A `deferred: lease <id>` line defers that lease with the line's reason (the last line of an id wins); a `step picks <id> rc=0` line lands it. A batch that exits 0 lands every lease it did not defer. A batch that exits non-zero leaves a lease it neither picked nor deferred unlanded, and that lease is deferred with the batch's first `refused:` or `stop:` line, so it is never dropped in silence."""
+    A `deferred: lease <id>` line defers that lease with the line's reason (the last line of an id wins); a `step picks <id> rc=0` line lands it, and so does a `dropped: lease <id>: landed and collected` line (`default_batch`). A batch that exits 0 lands every lease it did not defer. A batch that exits non-zero leaves a lease it neither picked nor deferred unlanded, and that lease is deferred with the batch's first `refused:` or `stop:` line, so it is never dropped in silence."""
     wanted = set(ids)
     deferred = {}
     for lease_id, why in DEFERRED_LINE_RE.findall(text):
         if lease_id in wanted:
             deferred[lease_id] = why.strip()
     picked = {i for i in PICKED_LINE_RE.findall(text) if i in wanted}
+    picked |= {i for i in DROPPED_LINE_RE.findall(text) if i in wanted}
     landed = [i for i in ids if i in picked and i not in deferred]
     if rc == 0:
         landed = [i for i in ids if i not in deferred]
@@ -2721,6 +2728,31 @@ def _unrecorded_in_log_dir(path, ids):
     return found
 
 
+def _collected_landed_in_log_dir(path, ids):
+    """`{lease id: its collection time}` of the leases among `ids` that `COLLECTED_LEDGER` records as landed (`why: landed`), read from the git common dir that holds the batch log `path`; the last row of an id wins. Batch 2916 (2026-12-21) set aside many leases as `no lease record` that had landed and been collected, so each read as deferred although its work was in. A log outside the queue's layout or a ledger that cannot be read gives nothing."""
+    log_dir = pathlib.Path(path).parent
+    if log_dir.name != LOG_DIR:
+        return {}
+    try:
+        text = (log_dir.parent / COLLECTED_LEDGER).read_text(encoding="utf-8")
+    except OSError:
+        return {}
+    wanted = set(ids)
+    found: dict = {}
+    for line in text.splitlines():
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(row, dict) or row.get("id") not in wanted:
+            continue
+        if row.get("why") == "landed":
+            found[row["id"]] = str(row.get("time") or "an unrecorded time")
+        else:
+            found.pop(row["id"], None)
+    return found
+
+
 def default_batch(entry, path):
     """The existing `land --batch <ids> --all --me <session>`, output to the entry's log."""
     env, missing = entry_env(entry)
@@ -2741,13 +2773,20 @@ def default_batch(entry, path):
         keep = [i for i in entry["ids"] if i in set(entry.get("keep") or ())]
         batch = [i for i in entry["ids"] if i not in keep]
         gone = _unrecorded_in_log_dir(path, batch)
+        landed = _collected_landed_in_log_dir(path, gone)
+        out.writelines(
+            "dropped: lease %s: landed and collected at %s, so it is left out of the batch\n"
+            % (lease_id, when)
+            for lease_id, when in landed.items()
+        )
+        gone = {i: r for i, r in gone.items() if i not in landed}
         out.writelines(
             "deferred: lease %s: no lease record %s (landed and collected, or removed since it was queued), so it is left out and the rest of the batch lands\n"
             % (lease_id, record)
             for lease_id, record in gone.items()
         )
         out.flush()
-        batch = [i for i in batch if i not in gone]
+        batch = [i for i in batch if i not in gone and i not in landed]
         rc = 1 if gone and not (batch or keep) else 0
         if batch:
             rc = _run_land(["--batch", *batch], entry, env, out)
