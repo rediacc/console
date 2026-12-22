@@ -6448,10 +6448,32 @@ def python_path_literals(tree):
     modules: set[str] = set()
     parsers: set[str] = set()
     parser_modules: set[str] = set()
-    # A name that anything but a parser's import binds, anywhere in the module, is no parser (`import json`, then `import store as json` or `json = store`).
-    rebound = {
-        n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)
-    } | {n.arg for n in ast.walk(tree) if isinstance(n, ast.arg)}
+    # A name that anything but a parser's import binds, anywhere in the module, is no parser (`import json`, then `json = store`, `class json:` or `json.load = f`), and a star import may bind any name.
+    rebound: set[str] = set()
+    starred = False
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Name) and not isinstance(n.ctx, ast.Load):
+            rebound.add(n.id)
+        elif isinstance(n, ast.Attribute) and not isinstance(n.ctx, ast.Load):
+            rebound.update(x.id for x in ast.walk(n) if isinstance(x, ast.Name))
+        elif isinstance(n, ast.arg):
+            rebound.add(n.arg)
+        elif isinstance(
+            n,
+            (
+                ast.ClassDef,
+                ast.FunctionDef,
+                ast.AsyncFunctionDef,
+                ast.ExceptHandler,
+                ast.MatchAs,
+                ast.MatchStar,
+            ),
+        ):
+            rebound.add(n.name or "")
+        elif isinstance(n, ast.MatchMapping):
+            rebound.add(n.rest or "")
+        elif isinstance(n, ast.ImportFrom):
+            starred = starred or any(a.name == "*" for a in n.names)
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             modules.update((a.asname or a.name).split(".")[0] for a in node.names)
@@ -6540,6 +6562,8 @@ def python_path_literals(tree):
 
         def parses(func):
             """Is a `_PY_FILE_READS` call a parser's (`json.load`, a `load` imported from one), so its argument is a file it reads? Any other one keeps its arguments, an imported module's too: `store.read(p)` may return `p` (reviews 962a95bf.1 and 481bee16.1)."""
+            if starred:
+                return False
             if isinstance(func, ast.Name):
                 return func.id in parsers - rebound
             return isinstance(func.value, ast.Name) and func.value.id in parser_modules - rebound

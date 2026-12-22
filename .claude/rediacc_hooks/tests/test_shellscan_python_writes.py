@@ -220,6 +220,19 @@ FAIL_CLOSED = [
         "load on a parser's name bound to something else",
         "json = object()\nopen(json.load('" + LOCK + "'), 'w')\n",
     ),
+    # Review a881f6f6.1: every other way a module binds a name, or swaps the parser's own function.
+    *[
+        ("load on a parser's name, " + how, body + "\nopen(json.load('" + LOCK + "'), 'w')\n")
+        for how, body in (
+            ("a class", "class json:\n    load = staticmethod(lambda p: p)"),
+            ("a function", "def json():\n    pass"),
+            ("an exception", "try:\n    pass\nexcept Exception as json:\n    pass"),
+            ("a match capture", "match 1:\n    case json:\n        pass"),
+            ("a match rest", "match {}:\n    case {**json}:\n        pass"),
+            ("a star import", "from store import *"),
+            ("its load replaced", "json.load = lambda p: p"),
+        )
+    ],
     ("a split string", "open('" + LOCK + "'.split(',')[0], 'w')\n"),
     ("an encode and decode", "open('" + LOCK + "'.encode().decode(), 'w')\n"),
     ("a lowered string", "open('" + LOCK + "'.lower(), 'w')\n"),
