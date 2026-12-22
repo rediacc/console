@@ -318,6 +318,37 @@ Two code changes follow from the same incident. Heavy build and test entry point
 
 ### 13. CPU load on the right cores, `vm_legs` and the live proof order
 
+#### TEMPORARY since 2026-12-22: the AI windows run on 20 threads, not 8
+
+Operator order of 2026-12-22 on nuc12dcmi9: many AI sessions write in parallel, the efficient cores were 100% busy and the performance threads about 13%. Until the operator orders the switch back, the pane pool is `4-23` instead of `16-23`. Threads 0-3 stay for heavy work alone, and 4-15 are shared by the AI windows, the desktop apps, landings, full checks and the VMs. Right after the change 4-15 read 70% busy and 16-23 read 86%.
+
+Two limits hold the windows, and both were widened: each tmux scope (`pane_scope.py`) and their parent `app.slice`. Widening the scopes alone changes nothing and still exits 0. What was run:
+
+```bash
+systemctl --user set-property app.slice AllowedCPUs=4-23          # stored, survives a restart
+tmux set-environment -g REDIACC_PANE_CPUS 4-23                    # new windows, until the tmux server ends
+REDIACC_PANE_CPUS=4-23 python3 .ci/rediacc_ci/dev/pane_scope.py --all
+```
+
+**Switch back to 8 cores** (no root needed, no window closes):
+
+```bash
+systemctl --user set-property app.slice AllowedCPUs=16-23
+tmux set-environment -gu REDIACC_PANE_CPUS
+env -u REDIACC_PANE_CPUS python3 .ci/rediacc_ci/dev/pane_scope.py --all
+```
+
+Check, before and after; every line reads the pool in force (`4-23` now, `16-23` after the switch back):
+
+```bash
+cd /sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/app.slice
+cat cpuset.cpus.effective tmux-spawn-*.scope/cpuset.cpus.effective | sort | uniq -c
+```
+
+After the switch back this whole part is deleted, and the worklist item that tracks it (#ac4a2a7b) is ticked. The permanent rule is the one below.
+
+#### The permanent rule
+
 Memory is not the only shared resource. A ci:quick run needs about 23,000 CPU-seconds, and on a hybrid CPU the Claude panes compete with it for the same cores, which makes hook latency and pane responsiveness depend on build load. The plan is agent/plans/PLAN-local-load-github-feed.md (rulings R2, R3, R4 and R6). Every box below is marked built or planned with its id.
 
 **Core split on a hybrid CPU (R2).** On nuc12dcmi9 (i9-12900) CPUs 0-15 are the 8 performance cores with two threads each (5.0 GHz) and CPUs 16-23 are the 8 efficient cores (3.8 GHz). The ruling is a split into two pools:
