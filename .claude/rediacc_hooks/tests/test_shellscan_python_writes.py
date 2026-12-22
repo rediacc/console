@@ -162,6 +162,12 @@ def test_land_queue_writes_no_lock(tmp_path):
     assert not any(p.endswith(("/why", "/at")) for p in found), found
 
 
+def test_a_local_function_named_like_a_getter_keeps_its_key(tmp_path):
+    """A local `get` that returns its argument is no dict getter: its key stays part of the result (review 04fe7586.1)."""
+    body = "def get(k):\n    return k\n\nopen(sorted([get('" + LOCK + "')])[0], 'w')\n"
+    assert _lock_written(tmp_path, body)
+
+
 # FAIL CLOSED (review a0464386.1, a0464386.2): a call, subscript or node the path reading does not model keeps the old whole reading of that subexpression, so a target spelled through a builtin, an unknown method, a comprehension or a loop over a call is still read as a write of the lock.
 FAIL_CLOSED = [
     ("a builtin call's argument", "open(sorted(['" + LOCK + "'])[0], 'w')\n"),

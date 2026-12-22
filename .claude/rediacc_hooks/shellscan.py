@@ -6534,7 +6534,7 @@ def python_path_literals(tree):
                     called = getattr(func, "id", getattr(func, "attr", None))
                     if called in _PY_FILE_READS and called not in defs:
                         continue
-                    if called in _PY_GETTERS and n.args:
+                    if called in _PY_GETTERS and called not in defs and n.args:
                         # A getter's first argument is the key looked up, never a part of the result.
                         todo.extend(n.args[1:])
                         todo.extend(kw.value for kw in n.keywords)
