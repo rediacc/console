@@ -6002,7 +6002,9 @@ def land_in_progress(live: pathlib.Path) -> str | None:
 
 
 def land_refusal(
-    live: pathlib.Path, opts: argparse.Namespace, land_fn: Callable[[pathlib.Path], str | None]
+    live: pathlib.Path,
+    opts: argparse.Namespace | Options,
+    land_fn: Callable[[pathlib.Path], str | None],
 ) -> str | None:
     """Why an unpinned run may not start while a land moves `live`, or None (operator ruling #de3281fb, 2026-12-21). An unpinned run reads the tree once at its start and builds the CLI again on later `rdc` calls, so picks landed mid-run leave every later call waiting on a stale build stamp and a receipt naming a tree the run did not prove. A pinned run (`--commit`) builds only the kept clone and is never refused. A reading that cannot be taken lets the run through with a warning: the refusal guards soundness, and an unreadable common dir is no land."""
     if opts.commit:

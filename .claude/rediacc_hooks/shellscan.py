@@ -1386,8 +1386,8 @@ _WRAPPER_READINGS = 64
 
 def _wrapper_starts(table, argv):
     """Every distinct `_wrapper_start` result for `argv`, one per reading of its disagreeing ambiguous prefixes, the all-flags reading first; [] when no reading names a command."""
-    out = []
-    queue = [()]
+    out: list[tuple] = []
+    queue: list[tuple[bool, ...]] = [()]
     while queue and len(out) < _WRAPPER_READINGS:
         choices = queue.pop(0)
         found, mixed = _wrapper_scan(table, argv, choices)

@@ -131,19 +131,19 @@ def manifest_findings(version: str) -> list[str]:
                 % (where, version)
             )
             continue
-        named, untrusted = named
-        shown = "%d.%d.%d" % named
-        if channel == "stable" and named == candidate:
+        release, untrusted = named
+        shown = "%d.%d.%d" % release
+        if channel == "stable" and release == candidate:
             found.append(
                 "Release v%s already exists (%s names it). Aborting to prevent duplicate publish."
                 % (version, where)
             )
-        elif channel == "stable" and named > candidate:
+        elif channel == "stable" and release > candidate:
             found.append(
                 "%s names v%s, newer than v%s. Aborting to prevent duplicate publish."
                 % (where, shown, version)
             )
-        elif channel == "edge" and named > candidate:
+        elif channel == "edge" and release > candidate:
             found.append(
                 "%s names v%s, newer than v%s; publishing v%s would move the edge pointer backwards. Aborting to prevent duplicate publish."
                 % (where, shown, version, version)

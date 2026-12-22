@@ -666,8 +666,8 @@ class _Compiler:
         """The tracked paths of the main checkout that the block's bare file names and package-relative paths name, each only when exactly one tracked path (`git ls-files --recurse-submodules`) is it or ends with `/<name>` (judge of 2026-12-21: `single-sign-on.md`, `guards/class-hold.ts`). A name no tracked path or several end with resolves to nothing, so a word like `e.g` never claims absence."""
         if self._tracked is None:
             self._tracked = {}
-            rc, out = self._git(self.root, "ls-files", "--recurse-submodules")
-            for path in out.splitlines() if rc == 0 else ():
+            rc, listing = self._git(self.root, "ls-files", "--recurse-submodules")
+            for path in listing.splitlines() if rc == 0 else ():
                 self._tracked.setdefault(path.rsplit("/", 1)[-1], []).append(path)
         out: dict[str, None] = {}
         for m in BARE_RE.finditer(_plain(block)):

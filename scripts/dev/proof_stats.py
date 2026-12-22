@@ -51,7 +51,7 @@ def cycles(cache, since, until):
 
 def command_costs(cache, since, until):
     """Wall time per command the cycle ran, dearest first: the stamp in the log's name to its last write."""
-    total = collections.defaultdict(lambda: [0, 0.0])
+    total: collections.defaultdict[str, list[float]] = collections.defaultdict(lambda: [0, 0.0])
     for path in pathlib.Path(cache).glob("*.log"):
         m = COMMAND_RE.match(path.name)
         if not m:
@@ -66,7 +66,7 @@ def command_costs(cache, since, until):
 
 def proven(ledger, since, until):
     """When each step whose FIRST verified live row falls in the window was proven; a repeat proves nothing new."""
-    first = {}
+    first: dict[tuple, float] = {}
     for line in pathlib.Path(ledger).read_text().splitlines():
         try:
             row = json.loads(line)
@@ -136,7 +136,7 @@ COMPARED = (
 
 def read_records(path):
     """The readable rows of the cycle record, oldest first."""
-    rows = []
+    rows: list[dict] = []
     try:
         lines = path.read_text().splitlines()
     except OSError:

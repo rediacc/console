@@ -2260,7 +2260,8 @@ def _gate_bash(live, command, report, log_path, stall=None, timeout=None, start=
             reader.join(timeout=10)
         for stream in (proc.stdout, proc.stderr):
             with contextlib.suppress(OSError, ValueError):
-                stream.close()
+                if stream is not None:
+                    stream.close()
     if ended:
         with guard:
             _append_log(log_path, "== stopped: %s\n" % ended)

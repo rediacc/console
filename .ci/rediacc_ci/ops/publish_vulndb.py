@@ -254,7 +254,7 @@ def reduce_eol(doc: Mapping[str, Any]) -> tuple[list[dict[str, Any]], dict[str, 
                     else None,
                 ]
             )
-        releases.sort(key=lambda r: r[0])
+        releases.sort(key=lambda r: str(r[0]))
         products.append({"name": name, "docker": images, "releases": releases})
     if not products:
         raise PublishError("the eol catalogue holds no product")

@@ -598,7 +598,7 @@ def _shard_homes(doc):
     legs = doc.get("legs") if isinstance(doc, dict) else None
     if not isinstance(legs, list):
         return None
-    homes = {}
+    homes: dict[Any, Any] = {}
     for leg in legs:
         if not isinstance(leg, dict) or not isinstance(leg.get("index"), int):
             return None

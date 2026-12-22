@@ -90,6 +90,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from typing import Any
 
 from rediacc_ci import paths
 from rediacc_ci import shacite as SC
@@ -1760,7 +1761,7 @@ class CommitView:
         self.remote = _promisor_remote(root)
         self.subs = submodule_paths(root) if self.root == ROOT else ()
         self.done = set()
-        self.shape = {"commits": set(), "fetched": 0, "fetches": 0}
+        self.shape: dict[str, Any] = {"commits": set(), "fetched": 0, "fetches": 0}
 
     def fetch(self, repo, oids):
         """Fetch the `oids` `repo` lacks in ONE `git fetch`, counted in `fetches`; a full clone fetches nothing."""
@@ -1816,7 +1817,7 @@ class CommitView:
         """Fetch every blob the `(sha, rel)` pairs name, one batch per repository; a full clone lists nothing. A pair git cannot list is skipped here and refused where it is read."""
         if not self.remote:
             return
-        by_repo = {}
+        by_repo: dict[Any, list] = {}
         for sha, rel in sorted(set(pairs)):
             try:
                 got = self.locate(sha, rel)

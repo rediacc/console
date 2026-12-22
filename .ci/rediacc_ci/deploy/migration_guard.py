@@ -486,7 +486,7 @@ def judge_export(
         problems = ["no bookmark was taken before the export"]
     else:
         problems = export_problems(record, database=database, bookmark=bookmark)
-    if not problems:
+    if record is not None and not problems:
         v.lines.append(
             "  export guard: destructive %s admitted on %s with export %s (sha256 %s)"
             % (names, target, record["object_key"], str(record["sha256"])[:16])

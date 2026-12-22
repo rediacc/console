@@ -1894,7 +1894,8 @@ def slice_lease_history(sink: Sink, path: pathlib.Path, now: datetime.datetime) 
         kind, n = e.get("event"), e.get("n")
         if kind == "enqueue":
             entries[n] = {"at": _event_at(e), "ids": list(e.get("ids") or ()), "idx": i}
-            named = e.get("heads") if isinstance(e.get("heads"), dict) else {}
+            by_lease = e.get("heads")
+            named = by_lease if isinstance(by_lease, dict) else {}
             for lid in e.get("ids") or ():
                 enqueued += 1
                 head = str(named.get(lid) or e.get("head") or "")

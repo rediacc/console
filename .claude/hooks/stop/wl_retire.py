@@ -210,8 +210,9 @@ def run_retire(argv, me, root, worklist, out=print):
     landed = Landed(root)
     plan_sigs = _open_plan_sigs(root)
     trees = {p.name for p in (pathlib.Path(root) / ".claude/worktrees").glob("*") if p.is_dir()}
-    admitted, refused = [], collections.Counter()
-    by_class = collections.Counter()
+    admitted = []
+    refused: collections.Counter[str] = collections.Counter()
+    by_class: collections.Counter[str] = collections.Counter()
     # Duplicates are judged last, against what stays open: an original this run retires, or one judged a duplicate itself, cannot carry its duplicates.
     ordered = sorted(
         rows.items(), key=lambda kv: (str(kv[1].get("verdict", "")).upper() == "DUPLICATE", kv[0])

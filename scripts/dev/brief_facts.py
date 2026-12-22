@@ -38,6 +38,7 @@ import re
 import subprocess
 import sys
 import time
+from typing import Any
 
 # The gatherer's own start: /brief expands it under a 120 s limit, so the survey rebuild is budgeted against this instant.
 _START = time.monotonic()
@@ -746,7 +747,7 @@ def gather(window: str) -> list[tuple[str, str]]:
     branch = _run(["git", "branch", "--show-current"], 2).strip()
     # The bars start first and run beside the other sections: a stale survey takes about a minute to rebuild, and /brief expands this script under a 120 s limit.
     # The slow reads (the tree map about 18 s, the lease listing over 120 s on 2026-12-17) start beside them, each cut off by `_run` at the budget.
-    jobs = [
+    jobs: list[tuple[Any, ...]] = [
         (progress_bars, branch),
         (_run, ["./run.sh", "worktree", "landing", "--status"], 10),
         (_run, ["./run.sh", "worktree", "leases"], 30),
@@ -828,7 +829,8 @@ def worklist_health(items: list[dict], retired: int, now: datetime.datetime) -> 
     ]
     open_rows = [r for r in items if r.get("state") == " "]
     ages = {label: 0 for _d, label in AGE_BUCKETS}
-    old, origins = [], {}
+    old: list = []
+    origins: dict[str, int] = {}
     for r in open_rows:
         age = _age_days(str(r.get("upd") or r.get("first") or ""), now)
         for limit, label in AGE_BUCKETS:
