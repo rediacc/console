@@ -357,7 +357,7 @@ USER vscode
 # GOLANGCI_LINT_VERSION would not match at all and the freshness gate would
 # silently watch nothing. Renaming it means widening the shared parser first.
 ARG GOPLS_VERSION=0.25.0
-ARG DLV_VERSION=1.27.2
+ARG DLV_VERSION=1.28.0
 # staticcheck ships TWO names for one build: the GitHub release is tagged
 # with a calendar version while the Go module version is STATICCHECK_VERSION below (written without the
 # leading v, which the install line adds). `go install` speaks module
@@ -484,8 +484,8 @@ USER root
 # Pinned to an exact release; the values below are whatever the last bump chose.
 # Bumping is a one-line edit per tool; there is deliberately no freshness gate on
 # these two, because a CLI whose version nothing depends on is not worth a red build.
-ARG CODEX_VERSION=0.177.4
-ARG GEMINI_CLI_VERSION=0.73.0
+ARG CODEX_VERSION=0.179.0
+ARG GEMINI_CLI_VERSION=0.74.1
 #
 # NPM_BEFORE is the release-age cutoff (`PYTHONPATH=.ci python3 -m rediacc_ci.core.release_age
 # npm-before`, passed by every build site as a build-arg). A global install resolves its whole
@@ -692,7 +692,7 @@ RUN ARCH=$(dpkg --print-architecture) \
 # version of its own, so a bump here moves the devbox and CI together. A devbox that
 # disagreed with CI would be worse than one that is merely behind, because it answers
 # confidently.
-ARG AGENT_BROWSER_VERSION=0.45.0
+ARG AGENT_BROWSER_VERSION=0.45.1
 RUN npm install -g agent-browser@${AGENT_BROWSER_VERSION} --allow-scripts=agent-browser --before "${NPM_BEFORE}" \
     && npm cache clean --force
 
