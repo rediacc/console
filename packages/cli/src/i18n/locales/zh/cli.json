@@ -4229,6 +4229,8 @@
       "policyDenied": "当前策略不允许“rdc {{command}}”。拒绝它的规则见详细信息。",
       "policyUnjudged": "“rdc {{command}}”须由配置“{{name}}”的策略判定，但无法打开其会话，且本设备没有保存先前会话的判定，因此未执行任何操作：{{error}}\n\n请先恢复访问（rdc auth login 或 rdc vault status），再重新运行。",
       "grandRepoDenied": "“rdc {{command}}”会更改 grand（生产）仓库“{{name}}”，而当前策略不允许更改 grand 仓库。\n\n请改为在分叉上操作：\n  rdc repo fork {{name}} --tag <tag-name>",
+      "unresolvedRepo": "未找到“{{name}}”：此配置中没有这个仓库。无法识别的仓库按 grand（生产）仓库处理，因此“rdc {{command}}”被拒绝。\n\n请使用“rdc repo list”核对名称。",
+      "unresolvedRepoOptIn": "用户提示：如果该仓库确实存在，只是此配置中没有，请在启动代理会话之前在终端中设置 REDIACC_ALLOW_GRAND_REPO={{name}}。",
       "clusterOpsDenied": "“rdc {{command}}”是集群操作，而当前策略不允许集群操作。",
       "confirmationRequired": "“rdc {{command}}”是破坏性命令，会更改 grand（生产）仓库“{{name}}”。\n\n请先征得用户确认，然后加上 {{flag}} {{value}} 再次运行同一命令。",
       "confirmTitle": "确认",

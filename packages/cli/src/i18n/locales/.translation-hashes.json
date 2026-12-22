@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3831,
-    "sourceCommit": "371ee6b4ee750b47d96a09308ae85cc8b2c7ff9e"
+    "keyCount": 3833,
+    "sourceCommit": "ea3ef20def538b4532a2709ad476dba440e01865"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -3295,6 +3295,8 @@
     "errors.agent.rotateRequiresTty": "f6e89ede",
     "errors.agent.showReveal": "def1cb5f",
     "errors.agent.showRevealRequiresTty": "36f0d7a0",
+    "errors.agent.unresolvedRepo": "c7edcd8e",
+    "errors.agent.unresolvedRepoOptIn": "d9a99e86",
     "errors.approval.approveAt": "794445c8",
     "errors.approval.declined": "944f9d3a",
     "errors.approval.expired": "b01542a2",

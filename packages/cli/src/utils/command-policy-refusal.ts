@@ -105,6 +105,33 @@ function optInMessage(command: DecisionCommand, name: string): string {
   return command.createsGrand ? createOptInMessage(name) : grandOptInMessage(name);
 }
 
+/**
+ * Whether the grand-repo rule refused a ref the config does not name. Such a ref counts as a grand
+ * so the refusal stands, but calling it a grand repository would be false: it was not found.
+ */
+function refusedAsUnknown(
+  decision: Decision,
+  command: DecisionCommand,
+  target: DecisionTarget
+): boolean {
+  if (target.repo?.state !== 'unresolved') return false;
+  if (command.createsGrand || isClusterLifecycleCommand(command)) return false;
+  return UNKNOWN_REPO_CODES.has(decision.code);
+}
+
+const UNKNOWN_REPO_CODES: ReadonlySet<string> = new Set([
+  'AGENT_OPT_IN_MISSING',
+  'GRAND_REPO_DENIED',
+  'CONFIRMATION_REQUIRED',
+]);
+
+/** The not-found refusal, with the opt-in a human may still set (a proxy client's config names no repo). */
+function unknownRepoMessage(decision: Decision, command: DecisionCommand, name: string): string {
+  const message = t('errors.agent.unresolvedRepo', { command: command.pathKey, name });
+  if (decision.code !== 'AGENT_OPT_IN_MISSING') return message;
+  return `${message}\n\n${t('errors.agent.unresolvedRepoOptIn', { name })}`;
+}
+
 /** The translated message of a refusal, chosen by its stable code. */
 function decisionMessage(
   decision: Decision,
@@ -112,6 +139,9 @@ function decisionMessage(
   target: DecisionTarget
 ): string {
   const name = target.repo?.name ?? POLICY_DEFAULTS.UNNAMED_REPO;
+  if (refusedAsUnknown(decision, command, target)) {
+    return unknownRepoMessage(decision, command, name);
+  }
   switch (decision.code) {
     case 'AGENT_BLOCKED':
       return t('errors.agent.commandBlocked', { command: command.pathKey });
@@ -139,7 +169,11 @@ function decisionMessage(
 
 /** A refusal as the CLI error: the translated message, then the code, the reason and the way past. */
 export function refusalError(decision: Decision, command: DecisionCommand, target: DecisionTarget) {
-  const { code, reason, next } = decision;
+  const { code, next } = decision;
+  const unknown = refusedAsUnknown(decision, command, target);
+  const reason = unknown
+    ? `"${target.repo?.name}" names no repository in this config (not found), so it counts as a grand.`
+    : decision.reason;
   return new CliExitError(
     ERROR_CODES.VALIDATION_ERROR,
     decisionMessage(decision, command, target),
@@ -147,7 +181,8 @@ export function refusalError(decision: Decision, command: DecisionCommand, targe
       details: [
         code,
         reason,
-        ...(next?.run ? [next.run] : []),
+        // A fork of a repository that does not exist is no way past.
+        ...(next?.run && !unknown ? [next.run] : []),
         ...(next?.confirm ? [`${CONFIRM_GRAND_FLAG} ${next.confirm.value}`] : []),
       ],
     }

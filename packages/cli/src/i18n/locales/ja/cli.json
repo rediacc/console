@@ -4229,6 +4229,8 @@
       "policyDenied": "現在のポリシーでは「rdc {{command}}」は許可されていません。拒否したルールは詳細に示されています。",
       "policyUnjudged": "「rdc {{command}}」は構成「{{name}}」のポリシーで判定する必要がありますが、セッションを開けず、このデバイスには以前のセッションの判定も残っていないため、何も実行していません: {{error}}\n\nアクセスを回復してから（rdc auth login または rdc vault status）、もう一度実行してください。",
       "grandRepoDenied": "「rdc {{command}}」は grand（本番）リポジトリ「{{name}}」を変更しますが、現在のポリシーでは grand リポジトリの変更は許可されていません。\n\n代わりにフォークで作業してください:\n  rdc repo fork {{name}} --tag <tag-name>",
+      "unresolvedRepo": "「{{name}}」が見つかりません。この設定にはその名前のリポジトリがありません。特定できないリポジトリは grand（本番）リポジトリとして扱われるため、「rdc {{command}}」は拒否されます。\n\n「rdc repo list」で名前を確認してください。",
+      "unresolvedRepoOptIn": "ユーザーへ: リポジトリが存在し、この設定にだけ含まれていない場合は、エージェントセッションを開始する前にターミナルで REDIACC_ALLOW_GRAND_REPO={{name}} を設定してください。",
       "clusterOpsDenied": "「rdc {{command}}」はクラスター操作ですが、現在のポリシーではクラスター操作は許可されていません。",
       "confirmationRequired": "「rdc {{command}}」は破壊的なコマンドで、grand（本番）リポジトリ「{{name}}」を変更します。\n\nユーザーに確認を求めてから、同じコマンドを {{flag}} {{value}} を付けて再実行してください。",
       "confirmTitle": "確認",

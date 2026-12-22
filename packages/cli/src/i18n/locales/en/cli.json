@@ -4174,6 +4174,8 @@
       "policyDenied": "\"rdc {{command}}\" is not allowed by the policy in force. The details name the rule that refused it.",
       "policyUnjudged": "\"rdc {{command}}\" must be judged by the policy of config \"{{name}}\", but its session could not be opened and this device holds no judgement from an earlier session, so nothing ran: {{error}}\n\nRestore access (rdc auth login, or rdc vault status), then run it again.",
       "grandRepoDenied": "\"rdc {{command}}\" would change \"{{name}}\", a grand (production) repository, and the policy in force does not allow changes to grand repositories.\n\nWork on a fork instead:\n  rdc repo fork {{name}} --tag <tag-name>",
+      "unresolvedRepo": "\"{{name}}\" was not found: this config names no such repository. \"rdc {{command}}\" is refused, because a repository that cannot be identified is treated as a grand (production) repository.\n\nCheck the name with \"rdc repo list\".",
+      "unresolvedRepoOptIn": "User: if the repository exists and only this config lacks it, set REDIACC_ALLOW_GRAND_REPO={{name}} in the terminal before starting the agent session.",
       "clusterOpsDenied": "\"rdc {{command}}\" is a cluster operation, and the policy in force does not allow cluster operations.",
       "confirmationRequired": "\"rdc {{command}}\" is destructive and would change \"{{name}}\", a grand (production) repository.\n\nAsk the user to confirm, then run the same command again with {{flag}} {{value}}.",
       "confirmTitle": "Confirm",

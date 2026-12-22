@@ -4229,6 +4229,8 @@
       "policyDenied": "La política vigente no permite \"rdc {{command}}\". Los detalles indican la regla que lo rechazó.",
       "policyUnjudged": "\"rdc {{command}}\" debe pasar por la política de la configuración \"{{name}}\", pero no se pudo abrir su sesión y este dispositivo no guarda ninguna evaluación de una sesión anterior, así que no se ejecutó nada: {{error}}\n\nRecupera el acceso (rdc auth login, o rdc vault status) y vuelve a ejecutarlo.",
       "grandRepoDenied": "\"rdc {{command}}\" modificaría \"{{name}}\", un repositorio grand (producción), y la política vigente no permite cambios en repositorios grand.\n\nTrabaja en un fork:\n  rdc repo fork {{name}} --tag <tag-name>",
+      "unresolvedRepo": "No se encontró \"{{name}}\": esta configuración no tiene ningún repositorio con ese nombre. \"rdc {{command}}\" se rechaza porque un repositorio que no se puede identificar se trata como un repositorio grand (producción).\n\nCompruebe el nombre con \"rdc repo list\".",
+      "unresolvedRepoOptIn": "Usuario: si el repositorio existe y solo falta en esta configuración, establezca REDIACC_ALLOW_GRAND_REPO={{name}} en la terminal antes de iniciar la sesión del agente.",
       "clusterOpsDenied": "\"rdc {{command}}\" es una operación de clúster, y la política vigente no permite operaciones de clúster.",
       "confirmationRequired": "\"rdc {{command}}\" es destructivo y modificaría \"{{name}}\", un repositorio grand (producción).\n\nPide confirmación al usuario y vuelve a ejecutar el mismo comando con {{flag}} {{value}}.",
       "confirmTitle": "Confirmar",

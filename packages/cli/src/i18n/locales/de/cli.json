@@ -4229,6 +4229,8 @@
       "policyDenied": "\"rdc {{command}}\" ist nach der geltenden Richtlinie nicht erlaubt. Die Details nennen die Regel, die den Befehl abgelehnt hat.",
       "policyUnjudged": "\"rdc {{command}}\" muss von der Richtlinie der Konfiguration \"{{name}}\" geprüft werden. Die Sitzung ließ sich aber nicht öffnen, und dieses Gerät hat keine Prüfung aus einer früheren Sitzung gespeichert, daher wurde nichts ausgeführt: {{error}}\n\nStellen Sie den Zugang wieder her (rdc auth login, oder rdc vault status) und führen Sie den Befehl erneut aus.",
       "grandRepoDenied": "\"rdc {{command}}\" würde \"{{name}}\" ändern, ein Grand-Repository (Produktion), und die geltende Richtlinie erlaubt keine Änderungen an Grand-Repositories.\n\nArbeiten Sie stattdessen mit einem Fork:\n  rdc repo fork {{name}} --tag <tag-name>",
+      "unresolvedRepo": "\"{{name}}\" wurde nicht gefunden: Diese Konfiguration kennt kein solches Repository. \"rdc {{command}}\" wird abgelehnt, weil ein nicht identifizierbares Repository wie ein Grand-Repository (Produktion) behandelt wird.\n\nPrüfen Sie den Namen mit \"rdc repo list\".",
+      "unresolvedRepoOptIn": "Benutzer: Falls das Repository existiert und nur in dieser Konfiguration fehlt, setzen Sie REDIACC_ALLOW_GRAND_REPO={{name}} im Terminal, bevor Sie die Agenten-Sitzung starten.",
       "clusterOpsDenied": "\"rdc {{command}}\" ist eine Cluster-Operation, und die geltende Richtlinie erlaubt keine Cluster-Operationen.",
       "confirmationRequired": "\"rdc {{command}}\" ist destruktiv und würde \"{{name}}\" ändern, ein Grand-Repository (Produktion).\n\nBitten Sie den Benutzer um Bestätigung und führen Sie denselben Befehl dann erneut mit {{flag}} {{value}} aus.",
       "confirmTitle": "Bestätigen",

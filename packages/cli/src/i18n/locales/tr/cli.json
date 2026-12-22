@@ -4229,6 +4229,8 @@
       "policyDenied": "Geçerli politika \"rdc {{command}}\" komutuna izin vermiyor. Ayrıntılar, komutu reddeden kuralı belirtir.",
       "policyUnjudged": "\"rdc {{command}}\" komutunun \"{{name}}\" yapılandırmasının politikasıyla değerlendirilmesi gerekiyor, ancak oturum açılamadı ve bu cihazda önceki bir oturumdan kalan bir değerlendirme yok; bu yüzden hiçbir şey çalıştırılmadı: {{error}}\n\nErişimi geri kazanın (rdc auth login, veya rdc vault status), ardından komutu yeniden çalıştırın.",
       "grandRepoDenied": "\"rdc {{command}}\", bir grand (üretim) deposu olan \"{{name}}\" deposunu değiştirir ve geçerli politika grand depolarında değişikliğe izin vermiyor.\n\nBunun yerine bir fork üzerinde çalışın:\n  rdc repo fork {{name}} --tag <tag-name>",
+      "unresolvedRepo": "\"{{name}}\" bulunamadı: bu yapılandırmada böyle bir depo yok. Tanımlanamayan bir depo grand (üretim) deposu sayıldığı için \"rdc {{command}}\" reddedildi.\n\nAdı \"rdc repo list\" ile kontrol edin.",
+      "unresolvedRepoOptIn": "Kullanıcı: depo mevcutsa ve yalnızca bu yapılandırmada eksikse, ajan oturumunu başlatmadan önce terminalde REDIACC_ALLOW_GRAND_REPO={{name}} ayarlayın.",
       "clusterOpsDenied": "\"rdc {{command}}\" bir küme işlemidir ve geçerli politika küme işlemlerine izin vermiyor.",
       "confirmationRequired": "\"rdc {{command}}\" yıkıcı bir komuttur ve bir grand (üretim) deposu olan \"{{name}}\" deposunu değiştirir.\n\nKullanıcıdan onay isteyin, ardından aynı komutu {{flag}} {{value}} ile yeniden çalıştırın.",
       "confirmTitle": "Onayla",
