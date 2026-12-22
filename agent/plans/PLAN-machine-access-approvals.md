@@ -193,10 +193,10 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
 - [ ] MA-LV6 [live] eu bench: a personal doorbell receives one signed ids-only call on raise. Accept: the evidence records the received body and a verified signature.
 - [ ] LP-bench [live] Fresh bench receipt through worklist.py --live-proof, after this plan's bench-deployable boxes land.
   Accept: live-proof bench account-smoke
-- [x] LP-hostinger [live] Fresh hostinger receipt through worklist.py --live-proof, after this plan's hostinger-deployable boxes land.
+- [ ] LP-hostinger [live] Fresh hostinger receipt through worklist.py --live-proof, after this plan's hostinger-deployable boxes land.
   Accept: live-proof hostinger renet-live machine=hostinger
     (reopened 2026-12-22T07:51Z by d778be9d: the land queue's tick-proven step ticked this past the plan's unfinished Depends-On prerequisites; per operator ruling ASKED:2026-12-22T04:37Z the prerequisites are worked first, and receipt lp-d8abbeb6fddb is kept as the proof for the later tick)
-    (ticked) 2026-12-22T10:30:29Z by d778be9d: tick-proven: live-proof lp-d8abbeb6fddb hostinger renet-live rc=0 v=renet@sha256:b93917920987c26978f1897e8f90765bf3bc9bab86485a11be66e5da3bccbbea
+    (reopened 2026-12-22T10:38Z by d778be9d: the tick-proven step of land batch 2971 ticked this from lp-d8abbeb6fddb; its prerequisite plans still have open boxes (ruling ASKED:2026-12-22T04:37Z); the receipt stays on the ledger)
 
 ## Risks
 

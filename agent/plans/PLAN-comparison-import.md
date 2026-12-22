@@ -1,0 +1,36 @@
+# PLAN: an honest comparison on the pricing page, one shared list of vendor facts, and import help in rdc
+
+Status: approved -- operator answers ASKED:2026-12-22T10:10Z, given in the landing-page-video-pipeline session (cyber) and read there by the lead
+Depends-On: no-dep -- rides the pricing work of PLAN-pricing-audience-tabs.md in the same lease, d778be9d-1776
+Priority: P1 -- the pricing page is the revenue page, and its import text must match what rdc does
+Concurrency: parallel -- the website boxes and the CLI box own disjoint files; the import box shares no file with a live plan's boxes
+Owns: agent/plans/PLAN-comparison-import.md, packages/www/src/data/market/**, packages/www/src/components/pricing/**, packages/www/src/pages/[lang]/pricing.astro, packages/www/src/i18n/translations/**, scripts/gates/check-market-facts.ts, packages/cli/src/**, private/renet/**, packages/www/src/content/docs/en/migration*.md, .claude/skills/rdc/**
+Live-Proof: vm -- one compose app with its data arrives in a repository on a fleet VM and serves (box CM-L1)
+Owner: d778be9d
+Updated: 2026-12-22
+First-Seen: 2026-12-22
+
+## Rulings
+
+- R1 (ASKED:2026-12-22T10:10Z) All three tabs ship at launch and name vendors with their prices: provider snapshots (Hetzner, DigitalOcean, AWS EC2), backup products (Veeam, AWS Backup, Comet) and deploy panels (Coolify, Laravel Forge, Ploi). The section admits where another product is cheaper.
+- R2 (ASKED:2026-12-22T10:10Z) "Build now, publish now. Validate the facts/laws with other agent." No lawyer reviews it; the independent agent of CM3 does, and that is not legal advice.
+- R3 (ASKED:2026-12-22T10:10Z) The work rides lease d778be9d-1776 together with the pricing work, and nothing of it lands before the operator releases that lease.
+- R4 (ASKED:2026-12-22T10:10Z) rdc gains import hints. Linux with containers is the usual easy case; on Windows it reports what can move, for example an application that has to be containerised first. The pricing page speaks in the present tense, and only about what works at landing.
+- R5 The other 28 solution, persona and sector pages move to the shared list in a later round.
+
+## Boxes
+
+### Phase 1: the comparison and the import help
+
+Wire: none -- the page section and the command are live once they land, with no switch
+
+- [ ] CM1 [writer] One shared list of vendor facts, prices and sources in packages/www/src/data/market/, read with the Rediacc prices from packages/shared constants, and the gate check:ci-market-facts: a source and a check date for every fact, no row with one value in every column, no unknown tool. A price older than 120 days is not shown, and ageing fails only the scheduled run. Accept: a red self-test per rule, the gate rc 0 on the real list.
+- [ ] CM2 [writer] The comparison section on the pricing page, id `without-rediacc`, after "Ways to pay less": what Rediacc adds, one price row, a "does not" row, two worked bills of which one costs more with Rediacc, the VM note, and dated sources with the trademark line. Accept: every figure computed from the list or the constants, one vendor at a time on a phone, no layout shift, axe clean, the client script within its budget.
+  Depends on: CM1.
+- [ ] CM3 [writer] An independent check of the facts and the advertising law by an agent that wrote none of it: every vendor cell and price read again at its source, every Rediacc claim checked against code or a recorded run, and the text read against Directive 2006/114/EC, German UWG section 6, the Estonian Advertising Act and the vendors' trademark rules. Accept: no open "wrong" or "unsupported" finding.
+  Depends on: CM2.
+- [ ] CM4 [writer] Import help in rdc: a read-only check of an existing application or server that says what can move, what needs work first and what cannot, then prepares the next steps, for people and as JSON. It changes nothing on the source and prints no secret value. Accept: tests over a compose application with a database, plain containers and a service outside containers, each refusing to guess; an honest report for Windows; docs/en/migration.md and the rdc skill updated.
+- [ ] CM5 [writer] The page's import text matches what CM4 does, in the present tense, or says only what works; the "no time limit" FAQ line is corrected; one translation wave covers all new text in the 12 languages. Accept: check:ci-i18n-completeness, check:ci-i18n-hashes and check:ci-i18n-naturalization rc 0.
+  Depends on: CM2, CM3, CM4.
+- [ ] CM-L1 [live] vm: one compose application with its data is checked, moved into a repository on a fleet VM by the steps CM4 prepares, and serves there with its data intact.
+  Depends on: CM4.

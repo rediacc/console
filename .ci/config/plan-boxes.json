@@ -1288,6 +1288,23 @@
       "open_sigs": [],
       "done_sigs": []
     },
+    "agent/plans/PLAN-comparison-import.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 6,
+      "done": 0,
+      "open_sigs": [
+        "38928475",
+        "48496450",
+        "4e02da91",
+        "853502f1",
+        "bd08ec01",
+        "d6465808"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-completion-strategy.md": {
       "status": "compacted",
       "owner": "f4da5c2e",
@@ -3746,12 +3763,14 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 10,
-      "done": 2,
+      "open": 12,
+      "done": 0,
       "open_sigs": [
         "0c7dd5fb",
         "13061528",
         "1431d5fd",
+        "1cd8c75e",
+        "3f55c038",
         "479e1d09",
         "9261faf8",
         "a3417b01",
@@ -3760,10 +3779,7 @@
         "caa0562e",
         "f56695b3"
       ],
-      "done_sigs": [
-        "1cd8c75e",
-        "3f55c038"
-      ]
+      "done_sigs": []
     },
     "agent/plans/PLAN-lint-css-ci-wiring.md": {
       "status": "compacted",
@@ -3851,8 +3867,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 22,
-      "done": 9,
+      "open": 23,
+      "done": 8,
       "open_sigs": [
         "0002d633",
         "052dc855",
@@ -3874,6 +3890,7 @@
         "e6cff3b5",
         "e96075e9",
         "eda27f9c",
+        "ef318b56",
         "f1e2974a",
         "fc585097"
       ],
@@ -3885,8 +3902,7 @@
         "75213c39",
         "83545a1f",
         "a155e780",
-        "b588ae60",
-        "ef318b56"
+        "b588ae60"
       ]
     },
     "agent/plans/PLAN-multi-region-bench.md": {
@@ -4650,6 +4666,33 @@
       "open": 0,
       "done": 0,
       "open_sigs": [],
+      "done_sigs": []
+    },
+    "agent/plans/PLAN-proof-auto.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 16,
+      "done": 0,
+      "open_sigs": [
+        "2d5ddb5d",
+        "36363ea3",
+        "4ae18f69",
+        "58c158c1",
+        "68c2526d",
+        "79f53556",
+        "89fc6eee",
+        "8d966db8",
+        "94a9d801",
+        "be05d673",
+        "bea1b4c8",
+        "ca97dc85",
+        "dab324fd",
+        "dbd1a764",
+        "f27e4c06",
+        "fd962e29"
+      ],
       "done_sigs": []
     },
     "agent/plans/PLAN-proof-tree.md": {
@@ -5789,22 +5832,22 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 8,
+      "open": 7,
+      "done": 4,
       "open_sigs": [
+        "2d7cd699",
         "4ff309a6",
+        "685ca0cd",
+        "8b0c0234",
         "a90c377d",
-        "b6fbfb36"
+        "b6fbfb36",
+        "dd264104"
       ],
       "done_sigs": [
         "135b1179",
-        "2d7cd699",
-        "685ca0cd",
         "7dead78e",
-        "8b0c0234",
         "cad8bbae",
-        "d9858ce7",
-        "dd264104"
+        "d9858ce7"
       ]
     },
     "agent/plans/PLAN-shell-command-gate-regex-fix.md": {
