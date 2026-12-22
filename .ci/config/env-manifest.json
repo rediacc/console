@@ -528,6 +528,7 @@
       "COMMIT_SHA",
       "COMPANY",
       "CONFIRMATION",
+      "D1_EXPORT_RECORD",
       "DATE_TAG",
       "DEFAULT_BRANCH",
       "DEPLOY_RECORD_BRANCH",
