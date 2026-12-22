@@ -1,7 +1,7 @@
 /**
  * The small line under each plan button of the table: what the button does ("3 licenses, billed yearly", with the
- * count its link carries), and, where the visitor's size does not fit the plan, the first limit it passes ("Covers up to
- * 25 machines a month. Your size: 50."). Pure and without plan constants: the page builds the limits on the server
+ * count its link carries), and, where the visitor's size does not fit the plan, the first limit it passes, followed
+ * by the size the visitor set. Pure and without plan constants: the page builds the limits on the server
  * and hands them over as JSON.
  */
 import {
@@ -72,7 +72,7 @@ export function planNotes(model: SizeItModel, { text, does, limits }: NoteData, 
   const licenses = (plan: string, counts: SizeItCounts) =>
     isPriced(plan) ? licencesFor(model, plan, counts) : null;
 
-  /** The note of one plan for a size: up to two sentences, one per line. "Your size" is said of the visitor's own only. */
+  /** The note of one plan for a size: up to two sentences, one per line. The size is named only when the visitor set it. */
   function note(plan: string, counts: SizeItCounts, isOwn = true): string {
     const count = licenses(plan, counts);
     const field = SIZE_IT_FIELDS.find(

@@ -62,11 +62,9 @@ WINDOW = 24 * HOUR
 # A day row is stamped with its first visit, so the day holding the window's start is up to two windows old.
 READ_BACK = 72 * HOUR
 # No plan states a figure beyond "no phase starved over 24 hours", so this one is derived from the code.
-# The sweep cron is hourly (cloudflare.ts BACKUP_SWEEP_CRON) and a visit offers every phase a turn in one
-# fixed order: a phase that spends its share stops and the next one starts, nothing rotates. One missed turn
-# is by design: a failed phase starts the next visit past itself, and a run out of its 800 store calls or
-# 5 minutes leaves a subscription to the next run. That is a 2 h gap, plus cron delay and the run's own 5
-# minutes. Two missed visits in a row (3 h) happen only when something keeps refusing the phase.
+# The sweep cron is hourly (cloudflare.ts BACKUP_SWEEP_CRON) and a visit offers every phase a turn in one fixed order: a phase that spends its share stops and the next one starts, nothing rotates.
+# One missed turn is by design: a failed phase starts the next visit past itself, and a run out of its 800 store calls or 5 minutes leaves a subscription to the next run. That is a 2 h gap, plus cron delay and the run's own 5 minutes.
+# Two missed visits in a row (3 h) happen only when something keeps refusing the phase.
 MAX_PHASE_GAP = 2.5 * HOUR
 # The daily cron, with an hour of slack.
 MAX_SWEEP_GAP = 25 * HOUR

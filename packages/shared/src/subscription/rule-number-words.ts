@@ -20,7 +20,7 @@ export const UNSPACED_LOCALES = ['ja', 'zh'] as const satisfies readonly RuleLoc
 
 /**
  * Languages whose number words are also everyday syllables or words ("두" in Korean "모두", "viis" the Estonian past
- * of "to take", "sei" Italian "you are"), so a bare word cannot be read as a stated figure outside a "word (digit)"
+ * of "to take", "sei" also a form of the Italian verb "to be"), so a bare word cannot be read as a stated figure outside a "word (digit)"
  * pair. The placeholder check reads only digits there; the legal check still reads the word beside the digit.
  */
 const BARE_WORD_IS_AMBIGUOUS: Partial<Record<RuleLocale, true>> = {

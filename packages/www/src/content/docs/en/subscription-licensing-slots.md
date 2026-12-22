@@ -40,7 +40,7 @@ The portal usage page and `rdc plan status -m <machine>` show the count for the 
 
 ## Clusters
 
-Clustering is part of an Enterprise agreement, from a certified partner in your country or directly from Rediacc. It is not a self-serve option.
+Clustering is part of an Enterprise agreement, from a certified local partner or directly from Rediacc. It is not a self-serve option.
 
 1. **A node is a machine.** A cluster has no licensing identity. Each node counts like a standalone machine.
 2. **No pooling.** A node claims its own slot the first time a repository is placed on it, with the same 5-hour hold.

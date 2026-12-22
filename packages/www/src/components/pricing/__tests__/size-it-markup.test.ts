@@ -178,7 +178,7 @@ describe('the markup', () => {
     expect(css).toMatch(/\.si\[data-example\] \.si-example \{\s*display: block;/);
     expect(block).toContain("root!.toggleAttribute('data-example', example);");
     expect(block).toContain('example && !exampleSaid ? `${text.example}. ${state.spoken}`');
-    // The table then says no "Your size: 5" of them either.
+    // The table then names no size of its own either.
     expect(table).toContain('notes.note(plan, counts, !example)');
   });
 
