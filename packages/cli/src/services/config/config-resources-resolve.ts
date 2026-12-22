@@ -11,6 +11,9 @@
 import { RESERVED_TAG } from '@rediacc/shared/ref';
 import type { ArchivedRepository, RepositoryConfig } from '../../types/index.js';
 import { parseRepoRef, RESERVED_GRAND_TAG } from '../../utils/config-schema.js';
+import { grandTagFor, isForkConfig } from './grand-tag.js';
+
+export { grandTagsOf } from './grand-tag.js';
 
 /** A repository whose base name matches an operator's bare ref. */
 export interface RepoCandidate {
@@ -48,68 +51,6 @@ function collectCandidates(
     if (parseRepoRef(key).name !== baseName) continue;
     const isFork = !!(cfg.grandGuid && cfg.grandGuid !== cfg.repositoryGuid);
     out.push({ key, kind: isFork ? 'fork' : 'grand', guid: cfg.repositoryGuid });
-  }
-  return out;
-}
-
-/** The fields of a stored or flat repository record the grand rule reads. */
-interface GrandRuleRecord {
-  repositoryGuid: string;
-  grandGuid?: string;
-  immutable?: boolean;
-}
-
-/**
- * Whether a family is a commit object: named by its own GUID, with the frozen record under
- * `latest`. A checkout adds writable forks to that family, and none of its records looks like a
- * grand, so the bare GUID is held on the commit by this test and not by tag order.
- */
-export function isCommitFamily(
-  name: string,
-  tags: Readonly<Record<string, GrandRuleRecord>>
-): boolean {
-  if (!(RESERVED_GRAND_TAG in tags)) return false;
-  const own = tags[RESERVED_GRAND_TAG];
-  return own.immutable === true && own.repositoryGuid === name;
-}
-
-/**
- * The one rule for which tag a bare family name means, used to write the stored pointer
- * (resource-state.ts) and to derive it for a family that has none yet:
- *
- * 1. a tag that is a grand by its GUIDs, `latest` first, else the first by name;
- * 2. a commit's own `latest`;
- * 3. the recorded pointer while its tag exists, so adding a fork never moves an existing name;
- * 4. `latest`, else the first tag by name.
- */
-export function grandTagFor(
-  name: string,
-  tags: Readonly<Record<string, GrandRuleRecord>>,
-  recorded?: string
-): string | undefined {
-  const keys = Object.keys(tags).sort((a, b) => Number(a > b) - Number(a < b));
-  const grands = keys.filter((tag) => !isForkConfig(tags[tag]));
-  if (grands.length > 0) {
-    return grands.includes(RESERVED_GRAND_TAG) ? RESERVED_GRAND_TAG : grands[0];
-  }
-  if (isCommitFamily(name, tags)) return RESERVED_GRAND_TAG;
-  if (recorded !== undefined && recorded in tags) return recorded;
-  return keys.includes(RESERVED_GRAND_TAG) ? RESERVED_GRAND_TAG : keys[0];
-}
-
-/**
- * The grand pointers of a config's families, for {@link resolveRepoKey}. A stored pointer is taken
- * as it stands, except on a commit: configs written before the rule above may point a commit's
- * GUID at a checkout of it, and the GUID always means the commit.
- */
-export function grandTagsOf(
-  families:
-    | Readonly<Record<string, { grand: string; tags?: Readonly<Record<string, GrandRuleRecord>> }>>
-    | undefined
-): Readonly<Record<string, string>> {
-  const out: Record<string, string> = {};
-  for (const [name, family] of Object.entries(families ?? {})) {
-    out[name] = isCommitFamily(name, family.tags ?? {}) ? RESERVED_GRAND_TAG : family.grand;
   }
   return out;
 }
@@ -162,15 +103,6 @@ export function resolveRepoKey(
   if (grand === undefined) return undefined;
   const key = `${baseName}:${grand}`;
   return key in repos ? key : undefined;
-}
-
-/**
- * True iff this config entry is a fork. A fork has a `grandGuid` pointing
- * at a different repository (its production source). A grand repo either
- * lacks `grandGuid` or has it equal to its own `repositoryGuid`.
- */
-function isForkConfig(cfg: GrandRuleRecord): boolean {
-  return !!(cfg.grandGuid && cfg.grandGuid !== cfg.repositoryGuid);
 }
 
 /**

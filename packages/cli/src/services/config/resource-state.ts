@@ -39,7 +39,7 @@ import type {
   SSHContent,
 } from '../../types/index.js';
 import { outputService } from '../core/output.js';
-import { grandTagFor, isCommitFamily } from './config-resources-resolve.js';
+import { grandTagFor, isCommitFamily } from './grand-tag.js';
 import { announcePush, isNoopPush } from './push-visibility.js';
 import { formatConflictExhausted, mergeRemoteIntoCache, writeRemoteCache } from './remote-cache.js';
 import { assertStoredKeyConsent } from './stored-key-consent.js';
