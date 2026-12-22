@@ -319,17 +319,17 @@ def _failing_link(_source, _link):
 
 
 def test_a_failed_link_on_a_new_tree_names_the_state_and_a_rerun_repairs_it(repo, monkeypatch):
-    monkeypatch.setattr(worktree_proof, "_link_shared", _failing_link)
-    with pytest.raises(
-        worktree_proof.ProofRefusedError, match=r"no snapshot: \./run\.sh worktree proof"
-    ) as err:
-        make(repo)
+    with monkeypatch.context() as failing:
+        failing.setattr(worktree_proof, "_link_shared", _failing_link)
+        with pytest.raises(
+            worktree_proof.ProofRefusedError, match=r"no snapshot: \./run\.sh worktree proof"
+        ) as err:
+            make(repo)
     assert "Permission denied" in str(err.value)
     path = repo.parent / "console-proof"
     assert path.is_dir()
     assert worktree_proof.read_snapshot(path) is None
-    # Control: with the link working again the rerun records the snapshot.
-    monkeypatch.undo()
+    # Control: with the link working again the rerun records the snapshot. The patch is scoped to the block above, so the autouse fixture's own lock directory stays (a bare undo() dropped it and the rerun took the user's real proof-tree lock, which a live proof cycle holds).
     assert make(repo) == path
     assert worktree_proof.read_snapshot(path) is not None
 
