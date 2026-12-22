@@ -57,6 +57,11 @@ function storedConfig(): RdcConfig {
   } as unknown as RdcConfig;
 }
 
+function urlOf(input: Parameters<typeof fetch>[0]): string {
+  if (typeof input === 'string') return input;
+  return input instanceof URL ? input.href : input.url;
+}
+
 describe('sealed sends of one session', () => {
   let executor: ContainerExecutor | undefined;
 
@@ -74,7 +79,7 @@ describe('sealed sends of one session', () => {
     const realFetch = globalThis.fetch;
     let delayed = false;
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
-      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      const url = urlOf(input);
       if (!delayed && url.startsWith(executor!.baseUrl) && url.endsWith('/v1/command')) {
         delayed = true;
         await new Promise((resolve) => setTimeout(resolve, 150));

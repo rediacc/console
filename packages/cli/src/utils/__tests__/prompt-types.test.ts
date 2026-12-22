@@ -20,12 +20,12 @@ function listSources(dir: string): string[] {
 }
 
 /** Every source file under `root` that imports inquirer or the prompt helper. */
-export function discoverWrappers(root: string): string[] {
+function discoverWrappers(root: string): string[] {
   return listSources(root).filter((f) => WRAPPER_IMPORT.test(readFileSync(f, 'utf8')));
 }
 
 /** Every `type: <literal>` in the wrapper sources (any quote style, any identifier characters). */
-export function typeLiterals(root: string): { file: string; type: string }[] {
+function typeLiterals(root: string): { file: string; type: string }[] {
   return discoverWrappers(root).flatMap((file) =>
     [...readFileSync(file, 'utf8').matchAll(TYPE_LITERAL)].map((m) => ({ file, type: m[2] }))
   );

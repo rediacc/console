@@ -100,8 +100,8 @@ function restoreInheritedRegion(): void {
 export function setFreeLicenseRegion(regionId: string | undefined): void {
   requestedRegion = regionId;
   // Also in the environment, as `--accept-terms` is: the licence pre-flight of `repo create` runs in the executor daemon, which inherits the environment it was spawned under and never sees this module state.
-  if (regionId !== undefined) process.env.RDC_LICENSE_REGION = regionId;
-  else restoreInheritedRegion();
+  if (regionId === undefined) restoreInheritedRegion();
+  else process.env.RDC_LICENSE_REGION = regionId;
 }
 
 /** The region the run asked for: the flag in this process, else `RDC_LICENSE_REGION` (the form a daemon inherits). */

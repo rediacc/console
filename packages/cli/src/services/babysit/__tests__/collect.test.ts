@@ -115,14 +115,16 @@ describe('commandProducers advisory read (DT9)', () => {
     const calls: string[] = [];
     const producers = commandProducers({
       machines: async () => ['m1'],
-      read: async (pathKey, machine) => {
+      read: (pathKey, machine) => {
         calls.push(`${pathKey}@${machine}`);
         if (pathKey === 'repo scan') {
-          return {
+          return Promise.resolve({
             verdicts: [{ repo: 'shop', container: 'web', advisoryId: 'CVE-1', verdict: 'exposed' }],
-          };
+          });
         }
-        return pathKey === 'machine health' ? { findings: [] } : { containers: [] };
+        return Promise.resolve(
+          pathKey === 'machine health' ? { findings: [] } : { containers: [] }
+        );
       },
       advisory: true,
     });

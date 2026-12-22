@@ -197,6 +197,16 @@ export async function resolveAndSyncServer(options: { server?: string }): Promis
   return serverUrl;
 }
 
+/** Refuses two token sources at once, and a literal `--token <value>`. */
+function assertTokenSource(options: { token?: string; tokenEnv?: string }): void {
+  if (options.token !== undefined && options.tokenEnv !== undefined) {
+    throw new ValidationError(t('commands.auth.login.tokenConflict'));
+  }
+  if (options.token !== undefined && options.token !== '-') {
+    throw new ValidationError(t('commands.auth.login.tokenOnArgv'));
+  }
+}
+
 /**
  * The login token, never from argv (shell history, `ps` and /proc/<pid>/cmdline would show it):
  * `--token -` reads it from stdin, `--token-env <var>` from that environment variable. A literal
@@ -207,12 +217,7 @@ export async function resolveLoginToken(options: {
   token?: string;
   tokenEnv?: string;
 }): Promise<string | undefined> {
-  if (options.token !== undefined && options.tokenEnv !== undefined) {
-    throw new ValidationError(t('commands.auth.login.tokenConflict'));
-  }
-  if (options.token !== undefined && options.token !== '-') {
-    throw new ValidationError(t('commands.auth.login.tokenOnArgv'));
-  }
+  assertTokenSource(options);
   if (options.token === undefined && options.tokenEnv === undefined) return undefined;
   const raw = options.token === '-' ? await readStdinValue() : process.env[options.tokenEnv ?? ''];
   const token = (raw ?? '').trim();

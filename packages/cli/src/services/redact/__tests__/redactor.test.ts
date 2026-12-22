@@ -238,6 +238,32 @@ function exposedAtFirstArrival(
   });
 }
 
+/**
+ * One two-chunk split of `stream`: asserts the streamed path against `reference`, and says whether
+ * masking each chunk alone leaks a fragment at this cut.
+ */
+function checkSplit(
+  stream: (typeof SPLIT_STREAMS)[number],
+  reference: string,
+  cut: number
+): boolean {
+  const whole = stream.whole;
+  const chunks = [whole.slice(0, cut), whole.slice(cut)];
+  const arrivals = maskedAfterEachArrival(sessionRedactor(), chunks);
+  const last = arrivals[arrivals.length - 1]!;
+  expect(last, `cut ${cut}`).toBe(reference);
+  // The intermediate arrival never exposes a whole secret, except an unterminated URL password at the cut.
+  expect(
+    exposedAtFirstArrival(whole, stream.secrets, cut, arrivals[0]!),
+    `cut ${cut} first arrival`
+  ).toEqual([]);
+  // The final arrival leaks no fragment either.
+  for (const secret of stream.secrets)
+    expect(leaksFragment(last, secret), `cut ${cut}`).toBe(false);
+  const naive = maskedChunkByChunk(sessionRedactor(), chunks);
+  return stream.secrets.some((secret) => leaksFragment(naive, secret));
+}
+
 describe('a secret split across chunks of a stream', () => {
   const passthrough = { redact: (text: string) => text } as ReturnType<typeof sessionRedactor>;
   const firstArrival = (
@@ -282,21 +308,7 @@ describe('a secret split across chunks of a stream', () => {
       for (const secret of stream.secrets) expect(reference).not.toContain(secret);
       let leakedChunkByChunk = false;
       for (let cut = 1; cut < whole.length; cut++) {
-        const chunks = [whole.slice(0, cut), whole.slice(cut)];
-        const arrivals = maskedAfterEachArrival(sessionRedactor(), chunks);
-        const last = arrivals[arrivals.length - 1]!;
-        expect(last, `cut ${cut}`).toBe(reference);
-        // The intermediate arrival never exposes a whole secret, except an unterminated URL password at the cut.
-        expect(
-          exposedAtFirstArrival(whole, stream.secrets, cut, arrivals[0]!),
-          `cut ${cut} first arrival`
-        ).toEqual([]);
-        // The final arrival leaks no fragment either.
-        for (const secret of stream.secrets)
-          expect(leaksFragment(last, secret), `cut ${cut}`).toBe(false);
-        const naive = maskedChunkByChunk(sessionRedactor(), chunks);
-        if (stream.secrets.some((secret) => leaksFragment(naive, secret)))
-          leakedChunkByChunk = true;
+        if (checkSplit(stream, reference, cut)) leakedChunkByChunk = true;
       }
       // Control: the per-chunk path leaks at some cut, so the comparison above can fail.
       expect(leakedChunkByChunk, 'masking each chunk alone must leak at some cut').toBe(true);

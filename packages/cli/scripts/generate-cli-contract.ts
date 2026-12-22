@@ -420,7 +420,7 @@ export const commands: ContractCommand[] = walked.map((w) => {
     destructive: mcp?.destructive,
     mcpExcludeReason: meta?.mcpExcludeReason,
   });
-  // A command with no table row would silently keep the MCP `destructive` flag; the generator refuses it instead of leaving that to scripts/gen/reversibility.ts.
+  // The row's class decides `destructive`, so the generator refuses a command with no row instead of leaving that to scripts/gen/reversibility.ts.
   if (!reversibility) {
     throw new Error(
       `COMMAND_REVERSIBILITY["${w.pathKey}"]: missing; every command needs a row (packages/cli/src/config/command-reversibility.ts)`
@@ -449,7 +449,7 @@ export const commands: ContractCommand[] = walked.map((w) => {
     ...(keywords ? { keywords } : {}),
     ...(output ? { output } : {}),
 
-    ...(mcp ? { destructive: destructive ?? mcp.destructive, idempotent: mcp.idempotent } : {}),
+    ...(mcp ? { destructive, idempotent: mcp.idempotent } : {}),
     ...(reversibility ? { reversibility } : {}),
     ...(mcp ? { timeout: mcp.timeout } : {}),
     ...(mcp ? { timeoutMs: mcp.timeout === 'write' ? WRITE_TIMEOUT : READ_TIMEOUT } : {}),

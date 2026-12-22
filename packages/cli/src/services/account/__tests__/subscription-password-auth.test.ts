@@ -293,6 +293,29 @@ describe('loginWithPassword with a named org', () => {
   const ORG = '35eb74dc-f9b7-baed-363f-ab09c20f9c71';
   const AGENT_ORG = '5bea9645-0000-4000-8000-000000000000';
 
+  /** The me read: without an org it asks for a selection. */
+  function meReply(url: string): Response {
+    const id = new URL(url).searchParams.get('orgId');
+    if (!id) return reply(200, { subscription: null, orgSelectionRequired: true });
+    return reply(200, { subscription: { id: `sub-${id.slice(0, 4)}`, status: 'active' } });
+  }
+
+  function multiOrgReply(url: string): Response {
+    if (url.includes('/auth/login'))
+      return reply(200, { requiresTwoFactor: true, challengeToken: 'c' });
+    if (url.includes('/auth/2fa/verify')) return reply(200, {}, 'sess');
+    if (url.includes('/portal/org/list')) {
+      return reply(200, {
+        organizations: [
+          { id: AGENT_ORG, name: 'Agent bench' },
+          { id: ORG, name: 'Operator' },
+        ],
+      });
+    }
+    if (url.includes('/portal/me')) return meReply(url);
+    return reply(200, { token: 'tok' });
+  }
+
   /** A multi-org account whose newest session is the agent org: /portal/me without an org asks for a selection. */
   function stubMultiOrg(): string[] {
     const urls: string[] = [];
@@ -300,23 +323,7 @@ describe('loginWithPassword with a named org', () => {
       'fetch',
       vi.fn((url: string) => {
         urls.push(url);
-        if (url.includes('/auth/login'))
-          return reply(200, { requiresTwoFactor: true, challengeToken: 'c' });
-        if (url.includes('/auth/2fa/verify')) return reply(200, {}, 'sess');
-        if (url.includes('/portal/org/list')) {
-          return reply(200, {
-            organizations: [
-              { id: AGENT_ORG, name: 'Agent bench' },
-              { id: ORG, name: 'Operator' },
-            ],
-          });
-        }
-        if (url.includes('/portal/me')) {
-          const id = new URL(url).searchParams.get('orgId');
-          if (!id) return reply(200, { subscription: null, orgSelectionRequired: true });
-          return reply(200, { subscription: { id: `sub-${id.slice(0, 4)}`, status: 'active' } });
-        }
-        return reply(200, { token: 'tok' });
+        return multiOrgReply(url);
       })
     );
     return urls;

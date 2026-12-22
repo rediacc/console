@@ -158,7 +158,6 @@ function isForkTag(tag: string | undefined): tag is string {
 function autoRouteHost(
   c: LabeledContainer,
   parentName: string,
-  repoName: string,
   tag: string | undefined,
   machineDomain: string
 ): string {
@@ -205,14 +204,13 @@ function extractCustomHosts(matched: LabeledContainer[]): Set<string> {
 // anything (so the caller can decide whether to fall back to the template).
 function emitResolvedLines(
   matched: LabeledContainer[],
-  repoName: string,
   parentName: string,
   tag: string | undefined,
   machineDomain: string
 ): boolean {
   const serviceContainers = matched.filter((c) => c.labels?.['rediacc.service_port'] !== undefined);
   for (const c of serviceContainers) {
-    const host = autoRouteHost(c, parentName, repoName, tag, machineDomain);
+    const host = autoRouteHost(c, parentName, tag, machineDomain);
     outputService.info(`Exposed: https://${host}`);
   }
   const customHosts = extractCustomHosts(matched);
@@ -240,7 +238,7 @@ export async function printResolvedServiceUrls(
       (c) => c.labels?.['rediacc.repo_name'] === repoName
     );
 
-    const emitted = emitResolvedLines(matched, repoName, parentName, tag, machineDomain);
+    const emitted = emitResolvedLines(matched, parentName, tag, machineDomain);
     if (!emitted) {
       printServiceUrlPattern(repoName, machineDomain);
     }

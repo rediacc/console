@@ -13,7 +13,7 @@
  * no new exposure, so a config that already stores its key is not asked on every edit.
  */
 
-import { EXIT_CODES, type RdcConfig } from '../../types/index.js';
+import type { RdcConfig } from '../../types/index.js';
 import { writeStderr } from '../core/request-context.js';
 
 /** The fixed flag an unattended push needs to send a stored own SSH key. */
@@ -21,9 +21,6 @@ export const ALLOW_STORED_KEY_FLAG = '--allow-stored-key';
 
 /** Stable first words of the refusal, for scripts that match on it. */
 export const STORED_KEY_REFUSAL_CODE = 'STORED_KEY_CONSENT_REQUIRED';
-
-/** The exit code of a refused push. */
-export const STORED_KEY_EXIT_CODE = EXIT_CODES.INVALID_ARGUMENTS;
 
 export const STORED_KEY_WARNING =
   'This config holds a stored SSH private key (credentials.ssh.privateKey). Pushing it puts the key in the synced copy: it is long-lived, every member who can open the config can read it, and it is not revoked when a member leaves.';

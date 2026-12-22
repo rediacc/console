@@ -83,6 +83,7 @@ vi.mock('../core/request-context.js', async (importOriginal) => ({
   writeStderr: mockWriteStderr,
 }));
 
+import { compareCodeUnits } from '@rediacc/shared/mcp/schema';
 import { API_TOKEN_IP_REBIND_PATH } from '@rediacc/shared/subscription/types';
 import { accountServerFetch } from '../account/account-client.js';
 import { resetTokenIpRebindState } from '../account/token-ip-rebind.js';
@@ -336,7 +337,7 @@ describe('accountServerFetch TOKEN_IP_MISMATCH rebind', () => {
       accountServerFetch<{ value: string }>(DATA_PATH),
     ]);
 
-    expect(results.map((r) => r.value).sort()).toEqual(['one', 'two']);
+    expect(results.map((r) => r.value).sort(compareCodeUnits)).toEqual(['one', 'two']);
     expect(mockAskInput).toHaveBeenCalledTimes(1);
     expect(rebindCalls()).toHaveLength(1);
     expect(sent).toHaveLength(5);

@@ -21,23 +21,31 @@ interface OverlayShape {
   data?: unknown;
 }
 
+/** The step keys the overlay's steps emit, each once, in first-seen order. */
+function plannedKeys(steps: unknown): string[] {
+  const planned: string[] = [];
+  if (!Array.isArray(steps)) return planned;
+  for (const step of steps as ({ emits?: unknown } | null)[]) {
+    if (!Array.isArray(step?.emits)) continue;
+    for (const key of step.emits) {
+      if (typeof key === 'string' && !planned.includes(key)) planned.push(key);
+    }
+  }
+  return planned;
+}
+
+/** The `data` keys the overlay reads from an event. */
+function eventKeys(data: unknown): string[] {
+  if (data === null || typeof data !== 'object') return [];
+  return Object.entries(data)
+    .filter(([, source]) => (source as { from?: unknown } | null)?.from === 'event')
+    .map(([key]) => key);
+}
+
 /** The hints of one parsed overlay, or undefined when it names no step and no event data. */
 function hintsOf(overlay: OverlayShape): OverlayHints | undefined {
-  const planned: string[] = [];
-  if (Array.isArray(overlay.steps)) {
-    for (const step of overlay.steps as { emits?: unknown }[]) {
-      if (!Array.isArray(step?.emits)) continue;
-      for (const key of step.emits) {
-        if (typeof key === 'string' && !planned.includes(key)) planned.push(key);
-      }
-    }
-  }
-  const allow: string[] = [];
-  if (overlay.data !== null && typeof overlay.data === 'object') {
-    for (const [key, source] of Object.entries(overlay.data)) {
-      if ((source as { from?: unknown } | null)?.from === 'event') allow.push(key);
-    }
-  }
+  const planned = plannedKeys(overlay.steps);
+  const allow = eventKeys(overlay.data);
   if (planned.length === 0 && allow.length === 0) return undefined;
   return {
     ...(planned.length > 0 ? { planned } : {}),

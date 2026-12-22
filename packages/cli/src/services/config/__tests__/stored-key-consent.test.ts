@@ -63,14 +63,9 @@ vi.mock('../../../utils/prompt.js', () => ({
 vi.mock('../../../utils/agent-guard.js', () => ({ isAgentEnvironment: () => false }));
 
 import { seed } from '../../../commands/config-remote-enable.js';
-import { EXIT_CODES } from '../../../types/index.js';
 import { ValidationError } from '../../../utils/errors.js';
 import { RemoteResourceState } from '../resource-state.js';
-import {
-  STORED_KEY_EXIT_CODE,
-  STORED_KEY_REFUSAL_CODE,
-  setAllowStoredKeyFlag,
-} from '../stored-key-consent.js';
+import { STORED_KEY_REFUSAL_CODE, setAllowStoredKeyFlag } from '../stored-key-consent.js';
 
 function config(): RdcConfig {
   return {
@@ -129,7 +124,6 @@ describe('stored SSH key push consent (MA12)', () => {
     // errors.ts maps a ValidationError to EXIT_CODES.INVALID_ARGUMENTS.
     expect(error).toBeInstanceOf(ValidationError);
     expect((error as Error).message).toContain(STORED_KEY_REFUSAL_CODE);
-    expect(STORED_KEY_EXIT_CODE).toBe(EXIT_CODES.INVALID_ARGUMENTS);
     expect(h.pushed).toHaveLength(0);
     expect(h.cacheWrites).toBe(0);
     expect(h.cache.credentials).toBeUndefined();

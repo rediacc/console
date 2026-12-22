@@ -42,9 +42,7 @@ describe('postVerification', () => {
   });
 
   it('gives up after the last attempt and throws the server error', async () => {
-    mockFetch.mockImplementation(async () => {
-      throw failure(503);
-    });
+    mockFetch.mockImplementation(() => Promise.reject(failure(503)));
     const error = await postVerification(SNAPSHOT, 'test-open', 'failed', {
       sleep: async () => {},
     }).catch((e: unknown) => e);
@@ -53,9 +51,7 @@ describe('postVerification', () => {
   });
 
   it('never repeats a 4xx refusal (control)', async () => {
-    mockFetch.mockImplementation(async () => {
-      throw failure(404, 'NOT_FOUND');
-    });
+    mockFetch.mockImplementation(() => Promise.reject(failure(404, 'NOT_FOUND')));
     const error = await postVerification(SNAPSHOT, 'test-open', 'proven', {
       sleep: async () => {},
     }).catch((e: unknown) => e);
@@ -64,9 +60,7 @@ describe('postVerification', () => {
   });
 
   it('waits 2 s then 4 s between the attempts', async () => {
-    mockFetch.mockImplementation(async () => {
-      throw failure(503);
-    });
+    mockFetch.mockImplementation(() => Promise.reject(failure(503)));
     const sleep = vi.fn(async (_ms: number) => {});
     await postVerification(SNAPSHOT, 'test-open', 'proven', { sleep }).catch(() => undefined);
     expect(sleep.mock.calls.map((c) => c[0])).toEqual([2000, 4000]);
@@ -107,9 +101,7 @@ describe('postVerification', () => {
 
   it('throws a TypeError with another message at once, with no wait (control)', async () => {
     const bad = new TypeError('Invalid URL');
-    mockFetch.mockImplementation(async () => {
-      throw bad;
-    });
+    mockFetch.mockImplementation(() => Promise.reject(bad));
     const sleep = vi.fn(async (_ms: number) => {});
     const error = await postVerification(SNAPSHOT, 'test-open', 'proven', { sleep }).catch(
       (e: unknown) => e
@@ -121,9 +113,7 @@ describe('postVerification', () => {
 
   it('throws a local error with no status at once, with no wait', async () => {
     const local = new Error('config is missing the account server');
-    mockFetch.mockImplementation(async () => {
-      throw local;
-    });
+    mockFetch.mockImplementation(() => Promise.reject(local));
     const sleep = vi.fn(async (_ms: number) => {});
     const error = await postVerification(SNAPSHOT, 'test-open', 'proven', { sleep }).catch(
       (e: unknown) => e
