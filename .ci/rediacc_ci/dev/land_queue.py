@@ -533,9 +533,9 @@ def _diff_body(repo, sha):
     )
     if done.returncode != 0:
         return None
-    # A rebase onto a grown tip moves the hunk offsets but not the change, so the `@@ -a,b +c,d @@` numbers are dropped too; the hunk text after them stays.
+    # A rebase onto a grown tip moves the hunk offsets but not the change, so the `@@ -a,b +c,d @@` numbers and the section text git prints after them (the nearest preceding function line, which a tip that renamed it changes) are dropped too; the hunk body stays.
     return "\n".join(
-        re.sub(r"^@@ -\d+(?:,\d+)? \+\d+(?:,\d+)? @@", "@@", line)
+        re.sub(r"^@@ -\d+(?:,\d+)? \+\d+(?:,\d+)? @@.*$", "@@", line)
         for line in done.stdout.splitlines()
         if not line.startswith("index ")
     )

@@ -2619,6 +2619,38 @@ def test_a_twin_rebased_onto_a_grown_file_counts_as_reviewed(tmp_path):
     assert lq.reviewed_shas(main, [reviewed, twin]) == {reviewed, twin}
 
 
+def test_a_twin_rebased_onto_a_renamed_hunk_context_counts_as_reviewed(tmp_path):
+    """A rebase onto a tip that renamed the line a hunk header names (its trailing section text) leaves the twin's change as it was; it still counts as reviewed (lease d778be9d-1741 was refused on that header text alone)."""
+    paths_mod = importlib.import_module("rediacc_ci.paths")
+    paths_mod.on_sys_path(paths_mod.hooks_stop_dir(paths_mod.CI_DIR.parent))
+    wl_review = importlib.import_module("wl_review")
+    main = tmp_path / "main"
+    main.mkdir()
+    _git(main, "init", "-q", "-b", "1121-1")
+    for name in ("user.email", "user.name"):
+        _git(main, "config", name, "t@example.invalid" if name == "user.email" else "t")
+    body = "".join("line %d\n" % i for i in range(20))
+    (main / "f.txt").write_text(body, encoding="utf-8")
+    _git(main, "add", "f.txt")
+    _git(main, "commit", "-q", "-m", "base")
+    base = _git(main, "rev-parse", "HEAD").strip()
+    (main / "f.txt").write_text(body.replace("line 15\n", "line 15 changed\n"), encoding="utf-8")
+    _git(main, "commit", "-q", "-am", "the change")
+    reviewed = _git(main, "rev-parse", "HEAD").strip()
+    _git(main, "checkout", "-q", "-b", "other", base)
+    (main / "f.txt").write_text(body.replace("line 11\n", "line 11 renamed\n"), encoding="utf-8")
+    _git(main, "commit", "-q", "-am", "the file grows at the top")
+    _git(main, "cherry-pick", reviewed)
+    twin = _git(main, "rev-parse", "HEAD").strip()
+    _git(main, "checkout", "-q", "1121-1")
+    pid = wl_review.patch_id(str(main), reviewed)
+    assert pid == wl_review.patch_id(str(main), twin), "the two share a patch-id"
+    reviews = main / "agent" / "reviews" / "1121-1"
+    reviews.mkdir(parents=True)
+    (reviews / ("%s.md" % reviewed)).write_text("Patch-Id: %s\n" % pid, encoding="utf-8")
+    assert lq.reviewed_shas(main, [reviewed, twin]) == {reviewed, twin}
+
+
 def _lease_record(common, tmp_path, lease_id, agent="AG-" + "1"):
     tree = tmp_path / "trees" / lease_id
     tree.mkdir(parents=True)
