@@ -494,7 +494,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-bump-k3s-upstream-1-36-4.md` | compacted | 35 | 0 | 0 | 2420 |
 | `agent/plans/PLAN-canary-on-clusters.md` | proposed | 73 | 4 | 6 | 16985 |
 | `agent/plans/PLAN-cf-token-hardening.md` | draft | 65 | 2 | 6 | 11695 |
-| `agent/plans/PLAN-chat-surface.md` | approved | 147 | 5 | 10 | 38014 |
+| `agent/plans/PLAN-chat-surface.md` | approved | 148 | 4 | 11 | 38347 |
 | `agent/plans/PLAN-chat-sync-share.md` | approved | 59 | 0 | 7 | 17941 |
 | `agent/plans/PLAN-chunk-store-browse-DECISION.md` | compacted | 37 | 0 | 0 | 2572 |
 | `agent/plans/PLAN-chunk-store-browse-engine.md` | compacted | 56 | 0 | 0 | 5233 |
@@ -511,14 +511,14 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-cli-vocabulary.md` | approved | 69 | 1 | 16 | 12455 |
 | `agent/plans/PLAN-cloud-inventory.md` | approved | 171 | 10 | 20 | 47794 |
 | `agent/plans/PLAN-cluster-crosssite-transport.md` | proposed | 66 | 1 | 6 | 15714 |
-| `agent/plans/PLAN-cluster-live-proofs.md` | proposed | 81 | 11 | 7 | 22854 |
+| `agent/plans/PLAN-cluster-live-proofs.md` | proposed | 83 | 10 | 8 | 23383 |
 | `agent/plans/PLAN-cncf-conformance.md` | approved | 60 | 3 | 2 | 10790 |
 | `agent/plans/PLAN-cold-path.md` | compacted | 52 | 0 | 0 | 4022 |
 | `agent/plans/PLAN-comparison-import.md` | approved | 38 | 6 | 0 | 5048 |
 | `agent/plans/PLAN-completion-strategy.md` | compacted | 39 | 0 | 0 | 3945 |
 | `agent/plans/PLAN-config-change-awareness.md` | approved | 216 | 2 | 18 | 41774 |
 | `agent/plans/PLAN-config-editor.md` | approved | 50 | 0 | 9 | 11750 |
-| `agent/plans/PLAN-config-modes.md` | approved | 279 | 7 | 27 | 50943 |
+| `agent/plans/PLAN-config-modes.md` | approved | 280 | 6 | 28 | 51330 |
 | `agent/plans/PLAN-config-sealed-local.md` | approved | 210 | 0 | 10 | 26575 |
 | `agent/plans/PLAN-config-unlock-security.md` | approved | 477 | 8 | 62 | 77064 |
 | `agent/plans/PLAN-console-ai-assistant.md` | approved | 167 | 0 | 17 | 35271 |
@@ -551,7 +551,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-durable-reports-and-push-inbox.md` | compacted | 52 | 0 | 0 | 3692 |
 | `agent/plans/PLAN-elite-to-onprem-rename.md` | proposed | 95 | 17 | 2 | 29508 |
 | `agent/plans/PLAN-email-sender-separation.md` | approved | 277 | 2 | 16 | 51724 |
-| `agent/plans/PLAN-email-templates.md` | approved | 68 | 1 | 10 | 10249 |
+| `agent/plans/PLAN-email-templates.md` | approved | 69 | 0 | 11 | 10551 |
 | `agent/plans/PLAN-enterprise-isolation.md` | executing | 222 | 6 | 28 | 42582 |
 | `agent/plans/PLAN-enterprise-tenants.md` | approved | 502 | 7 | 40 | 71333 |
 | `agent/plans/PLAN-executor-account-routes.md` | executing | 112 | 2 | 6 | 33307 |
@@ -610,7 +610,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-landing-page-video-start.md` | approved | 38 | 6 | 0 | 4582 |
 | `agent/plans/PLAN-lease-backlog.md` | approved | 50 | 0 | 8 | 9040 |
 | `agent/plans/PLAN-legal-wording-consistency.md` | draft | 84 | 0 | 10 | 13912 |
-| `agent/plans/PLAN-licensing-monthly-machines.md` | approved | 108 | 12 | 0 | 26544 |
+| `agent/plans/PLAN-licensing-monthly-machines.md` | approved | 108 | 12 | 0 | 26556 |
 | `agent/plans/PLAN-lint-css-ci-wiring.md` | compacted | 54 | 0 | 0 | 4377 |
 | `agent/plans/PLAN-lint-rule-matrix-probe.md` | compacted | 50 | 0 | 0 | 3583 |
 | `agent/plans/PLAN-local-first-delivery.md` | approved | 117 | 1 | 14 | 26550 |
@@ -626,7 +626,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-npm-ci-parallel-parity.md` | compacted | 40 | 0 | 0 | 3252 |
 | `agent/plans/PLAN-onprem-relicence-inbox.md` | approved | 81 | 1 | 12 | 14170 |
 | `agent/plans/PLAN-openbao-migration.md` | approved | 75 | 8 | 4 | 13868 |
-| `agent/plans/PLAN-org-security-levels.md` | approved | 451 | 15 | 40 | 75271 |
+| `agent/plans/PLAN-org-security-levels.md` | approved | 453 | 13 | 42 | 75874 |
 | `agent/plans/PLAN-page-docs.md` | approved | 131 | 1 | 18 | 21597 |
 | `agent/plans/PLAN-partner-sales-track.md` | proposed | 98 | 0 | 13 | 20126 |
 | `agent/plans/PLAN-plan-verbs.md` | draft | 39 | 0 | 3 | 4544 |
@@ -641,7 +641,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-pricing-coupons.md` | approved | 59 | 0 | 5 | 9394 |
 | `agent/plans/PLAN-pricing-cpu-ceiling.md` | approved | 60 | 1 | 6 | 9611 |
 | `agent/plans/PLAN-pricing-free-professional.md` | approved | 63 | 0 | 5 | 12387 |
-| `agent/plans/PLAN-pricing-partner-directory.md` | approved | 53 | 1 | 4 | 7017 |
+| `agent/plans/PLAN-pricing-partner-directory.md` | approved | 66 | 0 | 5 | 8216 |
 | `agent/plans/PLAN-pricing-public-calculator.md` | approved | 66 | 1 | 6 | 11116 |
 | `agent/plans/PLAN-printf-echo-pipefail-sweep.md` | compacted | 103 | 0 | 33 | 10281 |
 | `agent/plans/PLAN-product-domain-rename.md` | executing | 232 | 2 | 26 | 49694 |

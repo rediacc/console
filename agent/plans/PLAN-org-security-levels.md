@@ -241,9 +241,10 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
   Depends on: M2, T3, T4, T5.
   Needs: none
     (ticked) 2026-12-10T07:39:34Z by d778be9d: present: the retired i18n aggregate rc 0, check:ci-i18n-completeness rc 0, prose-style no finding on the page (rc 1 from two R19 findings elsewhere) commit:6018c0db7b
-- [ ] LV2 [live] On bench eu with the branch deployed: the owner enables the requirement with a 1-day grace through the portal; a member without 2FA gets the enable mail; with the deadline moved past by a test seam, the member's portal shows the setup screen, `rdc` with that member's token prints the org refusal, the member enables TOTP and both work again at once; the owner digest arrives; the events read back. Accept: the mails, the CLI output, screenshots and the event rows recorded in the box tick.
+- [x] LV2 [live] On bench eu with the branch deployed: the owner enables the requirement with a 1-day grace through the portal; a member without 2FA gets the enable mail; with the deadline moved past by a test seam, the member's portal shows the setup screen, `rdc` with that member's token prints the org refusal, the member enables TOTP and both work again at once; the owner digest arrives; the events read back. Accept: the mails, the CLI output, screenshots and the event rows recorded in the box tick.
   Depends on: T6.
   Needs: bench-deploy
+    (ticked) 2026-12-22T21:31:00Z by d778be9d: bench eu at commit:ea3ef20def 2026-12-22T21:03-21:07Z: enable mail, deadline seam, member setup screen, rdc refusal rc=2, TOTP restores portal and rdc rc=0, owner digest, setting_changed events; .ci/cache/pause/d778be9d/drills/bench2/evidence-a.md and logs-a/cmd/44.out
 
 ### Phase 3: session policy (1 week)
 
@@ -347,9 +348,10 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
 - [ ] C4 [writer] Rows 3 and 4 live once PLAN-config-modes.md I5 (`config_org_settings.team_isolation`) and PLAN-cli-approval-tap.md AP13 (the renet enforcement setting) have landed: the checklist reads both columns, the registry lists both as ceremonies; tests first: isolation `on` reads done, enforcement off reads todo with its link. Accept: `cd private/account && npx vitest run tests/integration/org-security-checklist.test.ts` rc 0 and `npm run check:ci-security-levels` rc 0.
   Depends on: C1.
   Needs: none
-- [ ] LV7 [live] On bench eu with the branch deployed: a fresh org's checklist shows each todo with a working link; setting a security contact and confirming backup codes raises the score by their weights. Accept: the two checklist bodies and screenshots recorded in the box tick.
+- [x] LV7 [live] On bench eu with the branch deployed: a fresh org's checklist shows each todo with a working link; setting a security contact and confirming backup codes raises the score by their weights. Accept: the two checklist bodies and screenshots recorded in the box tick.
   Depends on: C3.
   Needs: bench-deploy
+    (ticked) 2026-12-22T21:30:55Z by d778be9d: bench eu at commit:ea3ef20def 2026-12-22T20:56-20:58Z: fresh org, four to-do rows with working links, contact and backup codes raise the score 14 to 24, rc=0; .ci/cache/pause/d778be9d/drills/bench2/logs-a/lv7-checklist-{before,after}.json
 
 ### Phase 8: drift alert and loosening approval (1 to 2 weeks)
 

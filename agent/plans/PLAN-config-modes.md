@@ -173,9 +173,10 @@ Checked: the PRF salt is per user credential and global, not per store (Context 
   Depends on: O4, O5, O6.
   Needs: none
     (ticked) 2026-12-03T12:54:31Z by d778be9d: box audit tickable-now: landed in 936bf18fda with a present investigation row; the box's clauses are covered by the landed commits
-- [ ] LV1 [live] On bench eu with the branch deployed: an admin sets `one`, a second `rdc vault enable` for the same team is refused with 409 and attaches on the prompt; setting `multiple` admits a second config; switching back to `one` is refused naming the team; the portal opens the default on every reload; the `config.settings.changed` events read back. Accept: the CLI outputs, screenshots and the event rows recorded in the box tick.
+- [x] LV1 [live] On bench eu with the branch deployed: an admin sets `one`, a second `rdc vault enable` for the same team is refused with 409 and attaches on the prompt; setting `multiple` admits a second config; switching back to `one` is refused naming the team; the portal opens the default on every reload; the `config.settings.changed` events read back. Accept: the CLI outputs, screenshots and the event rows recorded in the box tick.
   Depends on: O7.
   Needs: bench-deploy
+    (ticked) 2026-12-22T21:30:13Z by d778be9d: bench eu at commit:ea3ef20def 2026-12-22T20:42-20:51Z: a second vault enable refused rc=2 (already holds a config, one per team) and attaches on the prompt; multiple admits a second; back to one 409 naming Default; reload opens the default; config.settings.changed read back; .ci/cache/pause/d778be9d/drills/bench2/logs-a/cmd/{4,13,17}.out
 
 ### Step 2: encrypted names (2 to 3 weeks)
 

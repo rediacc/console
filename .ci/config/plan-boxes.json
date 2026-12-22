@@ -882,10 +882,9 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 5,
-      "done": 10,
+      "open": 4,
+      "done": 11,
       "open_sigs": [
-        "1cc4aabe",
         "4d5ab87a",
         "d0392b71",
         "d2378fc2",
@@ -894,6 +893,7 @@
       "done_sigs": [
         "11388dba",
         "137e3e34",
+        "1cc4aabe",
         "1e5f2f25",
         "1fd30d3f",
         "206b82c9",
@@ -1236,8 +1236,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 11,
-      "done": 7,
+      "open": 10,
+      "done": 8,
       "open_sigs": [
         "05ebcafd",
         "19b520df",
@@ -1248,8 +1248,7 @@
         "b3fe13d3",
         "b9589faf",
         "cceab686",
-        "ef241650",
-        "f71f5c81"
+        "ef241650"
       ],
       "done_sigs": [
         "00574ea8",
@@ -1258,6 +1257,7 @@
         "59b97e2b",
         "a9932509",
         "d394907b",
+        "f71f5c81",
         "fdcc799a"
       ]
     },
@@ -1372,12 +1372,11 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 7,
-      "done": 27,
+      "open": 6,
+      "done": 28,
       "open_sigs": [
         "3e5c74c0",
         "3e6dda8d",
-        "5b30be0c",
         "a304067e",
         "ae5f8e5a",
         "b8104ab4",
@@ -1396,6 +1395,7 @@
         "4091d880",
         "449eea3f",
         "5978b0b9",
+        "5b30be0c",
         "6a799d88",
         "72969069",
         "79bd11eb",
@@ -2288,11 +2288,9 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 10,
-      "open_sigs": [
-        "f7e71441"
-      ],
+      "open": 0,
+      "done": 11,
+      "open_sigs": [],
       "done_sigs": [
         "01284389",
         "11388dba",
@@ -2303,7 +2301,8 @@
         "30a3a108",
         "9738b035",
         "bb8dd8ae",
-        "e26e0717"
+        "e26e0717",
+        "f7e71441"
       ]
     },
     "agent/plans/PLAN-enterprise-isolation.md": {
@@ -4076,15 +4075,13 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 15,
-      "done": 40,
+      "open": 13,
+      "done": 42,
       "open_sigs": [
-        "219feec6",
         "2b371181",
         "3bf99fa0",
         "3de3febe",
         "3efd18c6",
-        "54b0cdec",
         "550602c0",
         "6494291d",
         "78a68554",
@@ -4103,6 +4100,7 @@
         "19f4a275",
         "1d26f4e2",
         "1f2a27f3",
+        "219feec6",
         "29f95c3c",
         "3114959b",
         "31e3ac3f",
@@ -4110,6 +4108,7 @@
         "4d3bec9d",
         "4f3c73dc",
         "4f6a714d",
+        "54b0cdec",
         "5534dced",
         "5da5cca9",
         "63819f84",
@@ -4487,13 +4486,12 @@
       "owner": "e08d0be9",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 4,
-      "open_sigs": [
-        "50a61f99"
-      ],
+      "open": 0,
+      "done": 5,
+      "open_sigs": [],
       "done_sigs": [
         "21a97188",
+        "50a61f99",
         "5a96d024",
         "751a26ef",
         "b5b806d8"

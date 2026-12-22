@@ -47,7 +47,20 @@ Live-Proof: bench -- the public directory route runs on the account worker and t
 - [x] LP-bench [live] Deploy the branch's account and www workers to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after PD1-PD3 land.
   Accept: live-proof bench account-smoke
     (ticked) 2026-12-09T17:12:56Z by d778be9d: tick-proven: live-proof lp-a49211f1ea66 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
-- [ ] PD-L1 [live] eu bench: a test partner opts in, an admin approves, the directory page lists it under its country filter, and the route response carries no discount or deal field.
+- [x] PD-L1 [live] eu bench: a test partner opts in, an admin approves, the directory page lists it under its country filter, and the route response carries no discount or deal field.
   Accept: the transcript and the response body recorded under `## Outcome`
+    (ticked) 2026-12-22T21:30:03Z by d778be9d: bench eu at commit:ea3ef20def 2026-12-22T20:57Z: opted in, approved, listed under country EE, no discount or deal field; transcript and body under the Outcome heading; .ci/cache/pause/d778be9d/drills/bench2/logs-www/pd-page.log rc=0
 
 ## Outcome
+
+PD-L1, bench eu at ea3ef20def, 2026-12-22 (UTC):
+
+- 20:51:37 a test partner applies (200), 20:51:38 an admin approves the partner.
+- 20:54:00 the directory answers `{"partners": []}` before the opt-in, and still does at 20:54:01 after the opt-in and before the approval of the listing.
+- 20:54:01 the admin approves the listing (200).
+- 20:57:08 `GET /account/api/v1/partners/directory?country=EE` answers 200, and /en/partners/find with the filter EE lists the partner.
+- The response holds no discount, deal, commission, email or organization field. The listing was set to unlisted after the run.
+
+```json
+{"partners":[{"id":"b70cd2d1-07f0-48fb-8c36-cf07934bf6a4","name":"Bench Directory Partner 54171d","tier":"registered","website":"https://example.com","description":"Test partner for the bench directory proof.","logoUrl":null,"countries":["DE","EE"],"languages":["en"],"services":[],"certificateCount":0}]}
+```
