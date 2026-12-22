@@ -670,7 +670,7 @@ def publish(
         )
     for label, argv in plan:
         log.info("upload %s: %s" % (label, argv[4]))
-        code = runner(argv, env, None)
+        code = runner(awscli.argv(argv), env, None)
         if code != 0:
             raise PublishError("upload of %s exited %d" % (argv[4], code))
     return 0

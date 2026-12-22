@@ -63,7 +63,7 @@ def test_red_line_withholds_one_lease(tmp_path):
 
 
 def test_a_batch_that_landed_red_work_did_not_land_nothing(tmp_path):
-    """2026-12-22: 101 of 161 batches read as "landing nothing" while 35 of them had landed work that was red or unjudged."""
+    """2026-12-22: 101 of 161 batches read as "landing nothing" while 30 of them had landed work that was red or unjudged."""
     log = "red: lease b0: accept red: check is red; its ticks are withheld\n"
     s = _batch(tmp_path, 8, ["b0"], log)
     assert (s["batches_landing_nothing"], s["batches_landing_none_clean"]) == (0, 1)
