@@ -29,10 +29,14 @@ function block(text: string): void {
 /** Printed where a fact could not be read. */
 const UNKNOWN_MARK = '?';
 
+/** A missing fact is null or empty, depending on where it was read. */
+const known = (value: string | null): string =>
+  value === null || value === '' ? UNKNOWN_MARK : value;
+
 function facts(app: AppReport): void {
   for (const image of app.images) {
     say(
-      `  ${label('image')}: ${image.ref} (${image.architecture || UNKNOWN_MARK}, ${humanSize(image.sizeBytes)})`
+      `  ${label('image')}: ${image.ref} (${known(image.architecture)}, ${humanSize(image.sizeBytes)})`
     );
   }
   for (const item of app.data) {
