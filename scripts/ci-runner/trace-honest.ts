@@ -40,7 +40,7 @@ import { pathToFileURL } from 'node:url';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { policyPath } from '../lib/policy-paths.js';
 import { shared as runRoot } from '../lib/runtmp.js';
-import { spawnWatched } from './exec.js';
+import { LEASE_HELD_ENV, spawnWatched } from './exec.js';
 import { GateCores, gateCoresSelftest } from './gate-cores.js';
 import { catBlobs, gainedImports, makeNewImports } from './import-drift.js';
 import { CARRY_EXEMPT_REL, exemptIdsOf, matchGlob } from './input-hash.js';
@@ -824,6 +824,15 @@ function removeSparse(dir: string): void {
     );
 }
 
+/** Which runs touch the trace receipts: a run that traces and names no gate writes them (a named run is the seed's), and only `--quick --mode trace` without `--full` drops a receipted gate (a receipt vouches for no sparse verdict). */
+export function receiptUse(a: Pick<Args, 'quick' | 'full' | 'mode' | 'gates'>): {
+  write: boolean;
+  drop: boolean;
+} {
+  const write = a.mode !== 'sparse' && a.gates.length === 0;
+  return { write, drop: write && a.quick && !a.full && a.mode === 'trace' };
+}
+
 interface Args {
   mode: 'trace' | 'sparse' | 'both';
   quick: boolean;
@@ -1125,7 +1134,7 @@ async function main(argv: string[]): Promise<number> {
   let judge: string | undefined;
   const judgeNow = (): string =>
     judgeKey({ codeRoot: REPO_ROOT, policyRoot: args.root, strace: straceVersion() }).key;
-  if (args.mode !== 'sparse' && args.gates.length === 0) {
+  if (receiptUse(args).write) {
     try {
       receiptsFile = receiptsPath(args.root);
       judge = judgeNow();
@@ -1188,7 +1197,7 @@ async function main(argv: string[]): Promise<number> {
       makeNewImports(args.root),
       mergeBase,
       args.full,
-      receiptsFile === undefined || judge === undefined || args.mode !== 'trace'
+      receiptsFile === undefined || judge === undefined || !receiptUse(args).drop
         ? undefined
         : (touched) => {
             const file = receiptsFile as string;
@@ -1903,6 +1912,24 @@ async function selftest(): Promise<number> {
       `CONTROL: a receipted gate whose declared modules drifted is still judged, and not counted as already judged (got ${ids(rDrift)}; judged ${rDrift.judged.join() || 'none'})`
     );
     {
+      const use = (argv: string[]): string => {
+        const u = receiptUse(parseArgs(argv));
+        return `${u.write ? 'w' : '-'}${u.drop ? 'd' : '-'}`;
+      };
+      const rows = [
+        use(['--quick', '--mode', 'trace']),
+        use(['--quick', '--mode', 'both']),
+        use(['--quick', '--mode', 'sparse']),
+        use(['--quick', '--full', '--mode', 'trace']),
+        use(['--gate', 'x', '--mode', 'trace']),
+        use(['--rotation', '1/3', '--mode', 'trace']),
+      ];
+      check(
+        rows.join() === 'wd,w-,--,w-,--,w-',
+        `judged: only --quick --mode trace drops on a receipt; both, sparse, --full and a rotation drop nothing, and a named or sparse run writes none (${rows.join()})`
+      );
+    }
+    {
       // Only a clean, whole, exit-0 trace over an unchanged entry and closure issues a receipt.
       const fp0: Fingerprint = { entry: 'E', closure: 'C', files: 1, capped: false };
       const ok = { exit: 0, capped: false };
@@ -2214,6 +2241,14 @@ async function selftest(): Promise<number> {
       const r = spawnSync(tsx, [self, '--root', dir, ...a], { encoding: 'utf8' });
       return { status: r.status, err: r.stderr };
     };
+    // A run inside a held lease (exec.ts LEASE_HELD_ENV) takes no machine-wide core token, so a timing control measures the wall budget and not the queue for a token: at load 47 (16 tokens held by 12 runs) g:slow waited past the 3 s budget and was "not started", never "cut".
+    const runHeld = (...a: string[]): { status: number | null; err: string } => {
+      const r = spawnSync(tsx, [self, '--root', dir, ...a], {
+        encoding: 'utf8',
+        env: { ...process.env, [LEASE_HELD_ENV]: '1' },
+      });
+      return { status: r.status, err: r.stderr };
+    };
     for (const mode of ['trace', 'sparse']) {
       const honest = run('--mode', mode, '--gate', 'g:honest');
       check(
@@ -2229,7 +2264,7 @@ async function selftest(): Promise<number> {
     }
     // THE WALL BUDGET: a trace still running at the budget is cut and the gate queued behind it never starts; both are named failures, never a pass.
     const t0 = Date.now();
-    const cut = run(
+    const cut = runHeld(
       '--mode',
       'trace',
       '--jobs',
