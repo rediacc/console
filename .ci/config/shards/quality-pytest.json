@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-22T20:18:04.330Z",
+  "generatedAt": "2026-12-22T23:07:52.280Z",
   "legs": [
     {
       "index": 1,
@@ -314,6 +314,7 @@
         "pytest:.ci/rediacc_ci/tests/test_tmp_capacity.py",
         "pytest:.ci/rediacc_ci/tests/test_version_inject_env.py",
         "pytest:.ci/rediacc_ci/tests/test_wrangler_cwd_sweep.py",
+        "pytest:.ci/rediacc_ci/tests/test_www_assets_security_contact.py",
         "pytest:.claude/rediacc_hooks/tests/test_bash_semantics.py",
         "pytest:.claude/rediacc_hooks/tests/test_block_agent_store_lease_copy.py",
         "pytest:.claude/rediacc_hooks/tests/test_block_short_wake_timeout_form.py",
@@ -1395,6 +1396,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_intake_command.py",
         "pytest:.claude/rediacc_hooks/tests/test_proc.py",
         "pytest:.claude/rediacc_hooks/tests/test_project_dir_fallback.py",
+        "pytest:.claude/rediacc_hooks/tests/test_reformats_python_folder.py",
         "pytest:.claude/rediacc_hooks/tests/test_shellscan_feed_stages.py",
         "pytest:.claude/rediacc_hooks/tests/test_shellscan_temp_rooted.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_area_deferred_direct.py",
