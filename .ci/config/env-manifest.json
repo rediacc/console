@@ -528,7 +528,6 @@
       "COMMIT_SHA",
       "COMPANY",
       "CONFIRMATION",
-      "D1_EXPORT_RECORD",
       "DATE_TAG",
       "DEFAULT_BRANCH",
       "DEPLOY_RECORD_BRANCH",
@@ -1252,6 +1251,13 @@
       "XDG_STATE_HOME"
     ],
     "product-runtime": [
+      "AI_API_KEY",
+      "AI_CTX",
+      "AI_KV",
+      "AI_MODE",
+      "AI_MODEL",
+      "AI_QUANT",
+      "AI_SLOTS",
       "CLAUDECODE",
       "COPILOT_CLI",
       "CURSOR_TRACE_ID",

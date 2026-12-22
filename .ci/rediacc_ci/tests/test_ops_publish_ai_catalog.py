@@ -235,10 +235,10 @@ class FakeHub:
         self.ranges = 0
 
     def files(self, repo: str) -> dict[str, bytes]:
-        return {"g/gemma": CHAT, "b/bge": EMBED}.get(repo, b"") and {
+        return {
             "g/gemma": {"gemma.gguf": GEMMA, "LICENSE": LICENSE},
             "b/bge": {"bge.gguf": BGE, "LICENSE": LICENSE},
-        }[repo]
+        }.get(repo, {})
 
     def tree(self, repo: str, _revision: str) -> list[dict[str, Any]]:
         out = []
@@ -432,11 +432,7 @@ def test_an_unsigned_pointer_and_a_wrong_key_are_refused(tmp_path: pathlib.Path)
         sig_text(OTHER_SEED, (out / "channels" / "stable.json").read_bytes())
     )
     with pytest.raises(pac.PublishError, match="not signed by the catalog key"):
-        pac.run(
-            upload_args(out), SECRETS, runner=FakeRunner(), read_bytes=None
-        ) if False else pac.run(
-            upload_args(out), SECRETS, runner=FakeRunner(), read_bucket=BUCKET.get
-        )
+        pac.run(upload_args(out), SECRETS, runner=FakeRunner(), read_bucket=BUCKET.get)
 
 
 def test_no_pinned_key_refuses_everything(tmp_path: pathlib.Path) -> None:
@@ -546,7 +542,7 @@ def test_verify_remote_refuses_a_tampered_manifest_and_a_missing_pointer(
     with pytest.raises(pac.PublishError, match="the manifest is"):
         pac.run(verify_args(), {}, get=files.get)
     with pytest.raises(pac.PublishError, match="no stable pointer"):
-        pac.run(verify_args(), {}, get={}.get)
+        pac.run(verify_args(), {}, get=lambda _url: None)
 
 
 def test_repo_root_is_the_lease() -> None:

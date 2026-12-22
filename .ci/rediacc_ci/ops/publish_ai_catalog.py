@@ -111,7 +111,7 @@ class Hub(Protocol):
 
 class Runner(Protocol):
     def __call__(
-        self, argv: list[str], env: Mapping[str, str], cwd: pathlib.Path | None
+        self, argv: list[str], env: Mapping[str, str], cwd: pathlib.Path | None, /
     ) -> int: ...
 
 
@@ -239,7 +239,7 @@ def model_pins(root: pathlib.Path | None = None) -> list[Pin]:
     registry = json.loads((root / ".ci" / "config" / "pins.json").read_text())
     out: list[Pin] = []
     for leaf in (
-        registry.get("entries", registry.get("pins", []))
+        (registry.get("entries", registry.get("pins")) or [])
         if isinstance(registry, dict)
         else registry
     ):
