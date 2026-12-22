@@ -8,8 +8,8 @@ tags:
 subcategory: commands
 order: 41.2
 language: zh
-sourceHash: "1631dbc469c9833a"
-sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
+sourceHash: "d8c930220364651e"
+sourceCommit: "b389db63c496da16f6b73e9c0f0b6bf3becb1395"
 ---
 
 # 增量推送与拉取
@@ -30,8 +30,8 @@ rdc repo push my-app:work --to backup-1    # later pushes: changed blocks only
 ## 固定基础镜像
 
 ```bash
-rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b9d8e
-rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2a1b9d8e
+rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76
+rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76
 rdc repo pull my-app:work --from backup-1 --force
 ```
 

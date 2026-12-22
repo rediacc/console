@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0.3
 language: de
-sourceHash: "73fb3f39497d7da9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "12b0797642388fb0"
+sourceCommit: "b389db63c496da16f6b73e9c0f0b6bf3becb1395"
 ---
 
 # Checkpoints und Verlauf
@@ -22,7 +22,7 @@ Ein **Checkpoint** ist ein gesicherter Zustand eines ganzen Repositorys: die Anw
 rdc repo commit my-app:work --message "before the schema migration"
 ```
 
-Die Arbeitskopie muss eingebunden sein und darf laufen. Der Checkpoint hält eine Nachricht, einen Autor, die Zeit und seinen Parent-Checkpoint fest, sodass Checkpoints einen Verlauf bilden. Die Arbeitskopie läuft unverändert weiter.
+Die Arbeitskopie muss eingebunden sein und darf laufen. Der Checkpoint hält eine Nachricht, einen Autor, die Zeit und seinen Parent-Checkpoint fest, sodass Checkpoints einen Verlauf bilden. Die Arbeitskopie läuft unverändert weiter. Der Befehl gibt die GUID des Checkpoints aus und vermerkt in der lokalen Config, wo der Checkpoint liegt.
 
 Ein Checkpoint ist schreibgeschützt. Er lässt sich weder einbinden noch starten, und nichts kann ihn nachträglich ändern. Genau das macht ihn zu einem verlässlichen Punkt für die Rückkehr. Um einen Checkpoint auszuführen oder zu bearbeiten, checken Sie ihn in eine neue Kopie aus (siehe [Zurückgehen](#go-back)).
 
@@ -41,7 +41,7 @@ rdc repo log my-app:work
 ## Sehen, was sich geändert hat
 
 ```bash
-rdc repo diff my-app:work --base 4f3c2a1b9d8e
+rdc repo diff my-app:work --base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76
 ```
 
 `diff` listet die Dateien auf, die zwischen zwei verwandten Zuständen hinzugefügt, geändert, gelöscht oder umbenannt wurden, etwa zwischen einem Checkpoint und der Arbeitskopie oder zwischen zwei Checkpoints. Es arbeitet, ohne die Daten des Repositorys zu lesen. Der Aufwand richtet sich daher nach dem Umfang der Änderung, nicht nach der Größe des Repositorys. `--content <path>` zeigt einen zeilenweisen Diff einer Textdatei. Alle Optionen finden Sie unter [rdc repo diff](/de/docs/repo-diff).
@@ -55,7 +55,7 @@ rdc repo checkout before-migration --from my-app:work --tag rollback-test
 rdc repo up my-app:rollback-test
 ```
 
-Das erste Argument ist ein Branch-Name auf der Arbeitskopie (siehe [Branch-Namen](#branch-names)) oder, ohne `--from`, eine Checkpoint-GUID aus `rdc repo log`. Starten Sie die neue Kopie, prüfen Sie sie und behalten oder löschen Sie sie. Soll sie die Produktion ersetzen, macht `rdc repo promote my-app:rollback-test` sie zum Produktions-Repository. Promote ist destruktiv, weil es ersetzt, was die Produktion enthält. Es ändert also ein Grand-Repository und verlangt immer eine Freigabe, nämlich ein Antippen des Passkeys, wenn die Config in [Config Storage](/de/docs/config-storage) liegt.
+Das erste Argument ist ein Branch-Name auf der Arbeitskopie (siehe [Branch-Namen](#branch-names)) oder, ohne `--from`, die vollständige GUID eines Checkpoints, wie `rdc repo commit` und `rdc repo log` sie ausgeben. In der Form `<guid>@<machine>` nennt sie auch die Maschine, auf der der Checkpoint liegt. Starten Sie die neue Kopie, prüfen Sie sie und behalten oder löschen Sie sie. Soll sie die Produktion ersetzen, macht `rdc repo promote my-app:rollback-test` sie zum Produktions-Repository. Promote ist destruktiv, weil es ersetzt, was die Produktion enthält. Es ändert also ein Grand-Repository und verlangt immer eine Freigabe, nämlich ein Antippen des Passkeys, wenn die Config in [Config Storage](/de/docs/config-storage) liegt.
 
 ## Zusammenführen
 

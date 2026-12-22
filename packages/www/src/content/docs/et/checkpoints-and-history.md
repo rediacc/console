@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0.3
 language: et
-sourceHash: "73fb3f39497d7da9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "12b0797642388fb0"
+sourceCommit: "b389db63c496da16f6b73e9c0f0b6bf3becb1395"
 ---
 
 # Kontrollpunktid ja ajalugu
@@ -22,7 +22,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 rdc repo commit my-app:work --message "before the schema migration"
 ```
 
-Töökoopia peab olema haagitud ja see võib töötada. Kontrollpunkt salvestab sõnumi, autori, aja ja oma vanemkontrollpunkti, nii et kontrollpunktidest moodustub ajalugu. Töökoopia jätkab muutumatult.
+Töökoopia peab olema haagitud ja see võib töötada. Kontrollpunkt salvestab sõnumi, autori, aja ja oma vanemkontrollpunkti, nii et kontrollpunktidest moodustub ajalugu. Töökoopia jätkab muutumatult. Käsk väljastab kontrollpunkti GUID-i ja märgib kohalikku konfiguratsiooni, kus kontrollpunkt asub.
 
 Kontrollpunkt on kirjutuskaitstud. Seda ei saa haakida ega käivitada ning miski ei saa seda hiljem muuta, mistõttu on see usaldusväärne punkt, kuhu naasta. Selle käivitamiseks või muutmiseks võta see välja uude koopiasse (vaata [Tagasi minek](#go-back)).
 
@@ -41,7 +41,7 @@ rdc repo log my-app:work
 ## Mis muutus
 
 ```bash
-rdc repo diff my-app:work --base 4f3c2a1b9d8e
+rdc repo diff my-app:work --base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76
 ```
 
 `diff` loetleb failid, mis lisati, muudeti, kustutati või nimetati ümber kahe seotud oleku vahel, näiteks kontrollpunkti ja töökoopia või kahe kontrollpunkti vahel. See töötab hoidla andmeid lugemata, nii et selle kulu sõltub muudatuse, mitte hoidla suurusest. `--content <path>` näitab ühe tekstifaili reapõhist erinevust. Kõik valikud on lehel [rdc repo diff](/et/docs/repo-diff).
@@ -55,7 +55,7 @@ rdc repo checkout before-migration --from my-app:work --tag rollback-test
 rdc repo up my-app:rollback-test
 ```
 
-Esimene argument on töökoopia harunimi (vaata [Harunimed](#branch-names)) või ilma lipuga `--from` kontrollpunkti GUID käsu `rdc repo log` väljundist. Käivita uus koopia, kontrolli seda ning jäta alles või kustuta. Kui see peab tootmise asendama, teeb `rdc repo promote my-app:rollback-test` sellest tootmishoidla. Promote on hävitav, sest see asendab tootmise sisu, seega muudab see grand-hoidlat ja küsib alati kinnitust: passkey puudutust, kui konfiguratsioon on [Konfiguratsioonisalves](/et/docs/config-storage).
+Esimene argument on töökoopia harunimi (vaata [Harunimed](#branch-names)) või ilma lipuga `--from` kontrollpunkti täielik GUID, nagu selle väljastavad `rdc repo commit` ja `rdc repo log`. Kujul `<guid>@<machine>` nimetab see ka masina, mis kontrollpunkti hoiab. Käivita uus koopia, kontrolli seda ning jäta alles või kustuta. Kui see peab tootmise asendama, teeb `rdc repo promote my-app:rollback-test` sellest tootmishoidla. Promote on hävitav, sest see asendab tootmise sisu, seega muudab see grand-hoidlat ja küsib alati kinnitust: passkey puudutust, kui konfiguratsioon on [Konfiguratsioonisalves](/et/docs/config-storage).
 
 ## Liitmine
 

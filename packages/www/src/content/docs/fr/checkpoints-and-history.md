@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0.3
 language: fr
-sourceHash: "73fb3f39497d7da9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "12b0797642388fb0"
+sourceCommit: "b389db63c496da16f6b73e9c0f0b6bf3becb1395"
 ---
 
 # Points de contrôle et historique
@@ -22,7 +22,7 @@ Un **point de contrôle** est un état enregistré d'un dépôt entier : l'appli
 rdc repo commit my-app:work --message "before the schema migration"
 ```
 
-La copie de travail doit être montée, et elle peut être en marche. Le point de contrôle enregistre un message, un auteur, l'heure et son point de contrôle parent : les points de contrôle forment ainsi un historique. La copie de travail continue inchangée.
+La copie de travail doit être montée, et elle peut être en marche. Le point de contrôle enregistre un message, un auteur, l'heure et son point de contrôle parent : les points de contrôle forment ainsi un historique. La copie de travail continue inchangée. La commande affiche le GUID du point de contrôle et note dans la configuration locale où il se trouve.
 
 Un point de contrôle est en lecture seule. Il ne peut être ni monté ni démarré, et rien ne peut le modifier ensuite : c'est ce qui en fait un point de retour fiable. Pour en exécuter ou en modifier un, récupérez-le dans une nouvelle copie (voir [Revenir en arrière](#go-back)).
 
@@ -41,7 +41,7 @@ rdc repo log my-app:work
 ## Voir ce qui a changé
 
 ```bash
-rdc repo diff my-app:work --base 4f3c2a1b9d8e
+rdc repo diff my-app:work --base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76
 ```
 
 `diff` liste les fichiers ajoutés, modifiés, supprimés ou renommés entre deux états liés, comme un point de contrôle et la copie de travail, ou deux points de contrôle. Il fonctionne sans lire les données du dépôt : son coût dépend donc de la taille du changement, et non de celle du dépôt. `--content <path>` affiche un diff ligne par ligne d'un fichier texte. Voir [rdc repo diff](/fr/docs/repo-diff) pour toutes les options.
@@ -55,7 +55,7 @@ rdc repo checkout before-migration --from my-app:work --tag rollback-test
 rdc repo up my-app:rollback-test
 ```
 
-Le premier argument est un nom de branche de la copie de travail (voir [Noms de branches](#branch-names)), ou un GUID de point de contrôle issu de `rdc repo log`, sans `--from`. Démarrez la nouvelle copie, vérifiez-la, puis gardez-la ou supprimez-la. Lorsqu'elle doit remplacer la production, `rdc repo promote my-app:rollback-test` en fait le dépôt de production. La promotion est destructrice, puisqu'elle remplace le contenu de la production : elle modifie donc un dépôt grand et demande toujours une approbation, une touche de passkey lorsque la configuration se trouve dans le [stockage de configuration](/fr/docs/config-storage).
+Le premier argument est un nom de branche de la copie de travail (voir [Noms de branches](#branch-names)) ou, sans `--from`, le GUID complet d'un point de contrôle, tel que l'affichent `rdc repo commit` et `rdc repo log`. Écrit sous la forme `<guid>@<machine>`, il désigne aussi la machine qui détient le point de contrôle. Démarrez la nouvelle copie, vérifiez-la, puis gardez-la ou supprimez-la. Lorsqu'elle doit remplacer la production, `rdc repo promote my-app:rollback-test` en fait le dépôt de production. La promotion est destructrice, puisqu'elle remplace le contenu de la production : elle modifie donc un dépôt grand et demande toujours une approbation, une touche de passkey lorsque la configuration se trouve dans le [stockage de configuration](/fr/docs/config-storage).
 
 ## Fusionner
 

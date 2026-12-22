@@ -8,8 +8,8 @@ tags:
 subcategory: commands
 order: 41
 language: zh
-sourceHash: "d2c791b3a7fdba66"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "bc3cbc366cf18cbc"
+sourceCommit: "00f0d9ca6834ec1c2f44ded20bc1e8c7b8ca887a"
 ---
 
 # 类 Git 的分支
@@ -51,7 +51,7 @@ rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback-test
 rdc repo checkout staging --from my-app:work --tag staging-copy
 ```
 
-第一种形式检出某个提交的 GUID。带 `--from` 时，第一个参数是该工作分叉上的分支名称。无论仓库多大，检出都近乎即时。
+第一种形式按完整 GUID 检出提交，该 GUID 由 `rdc repo commit` 打印。缩短的 GUID 找不到。带 `--from` 时，第一个参数是该工作分叉上的分支名称。无论仓库多大，检出都近乎即时。
 
 ## 遍历历史
 

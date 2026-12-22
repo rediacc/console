@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0.3
 language: zh
-sourceHash: "73fb3f39497d7da9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "12b0797642388fb0"
+sourceCommit: "b389db63c496da16f6b73e9c0f0b6bf3becb1395"
 ---
 
 # 检查点与历史
@@ -22,7 +22,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 rdc repo commit my-app:work --message "before the schema migration"
 ```
 
-工作副本必须已挂载，并且可以处于运行状态。检查点会记录消息、作者、时间和父检查点，因此检查点构成一段历史。工作副本保持不变，继续运行。
+工作副本必须已挂载，并且可以处于运行状态。检查点会记录消息、作者、时间和父检查点，因此检查点构成一段历史。工作副本保持不变，继续运行。该命令会打印检查点的 GUID，并在本地配置中记录检查点所在的位置。
 
 检查点是只读的。它不能被挂载或启动，之后也没有任何操作能更改它，这正是它成为可靠回退点的原因。要运行或编辑某个检查点，请把它检出为新的副本（参见[回退](#go-back)）。
 
@@ -41,7 +41,7 @@ rdc repo log my-app:work
 ## 查看变更
 
 ```bash
-rdc repo diff my-app:work --base 4f3c2a1b9d8e
+rdc repo diff my-app:work --base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76
 ```
 
 `diff` 列出两个相关状态之间新增、修改、删除或重命名的文件，例如一个检查点与工作副本之间，或两个检查点之间。它无需读取仓库的数据即可工作，因此其成本取决于变更的大小，而不是仓库的大小。`--content <path>` 显示单个文本文件的逐行差异。全部选项请参见 [rdc repo diff](/zh/docs/repo-diff)。
@@ -55,7 +55,7 @@ rdc repo checkout before-migration --from my-app:work --tag rollback-test
 rdc repo up my-app:rollback-test
 ```
 
-第一个参数是工作副本上的分支名称（参见[分支名称](#branch-names)），或者不带 `--from` 时，是来自 `rdc repo log` 的检查点 GUID。启动新副本并检查，然后保留或删除它。当它应当取代生产环境时，`rdc repo promote my-app:rollback-test` 会把它设为生产仓库。promote 具有破坏性，因为它会替换生产环境中的内容，所以它更改的是 grand 仓库，并且始终需要审批；当配置位于[配置存储](/zh/docs/config-storage)中时，需要轻触通行密钥。
+第一个参数是工作副本上的分支名称（参见[分支名称](#branch-names)），或者不带 `--from` 时，是检查点的完整 GUID，即 `rdc repo commit` 和 `rdc repo log` 打印出的值。写成 `<guid>@<machine>` 时，还会指明保存该检查点的机器。启动新副本并检查，然后保留或删除它。当它应当取代生产环境时，`rdc repo promote my-app:rollback-test` 会把它设为生产仓库。promote 具有破坏性，因为它会替换生产环境中的内容，所以它更改的是 grand 仓库，并且始终需要审批；当配置位于[配置存储](/zh/docs/config-storage)中时，需要轻触通行密钥。
 
 ## 合并
 

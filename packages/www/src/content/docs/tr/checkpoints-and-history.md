@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0.3
 language: tr
-sourceHash: "73fb3f39497d7da9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "12b0797642388fb0"
+sourceCommit: "b389db63c496da16f6b73e9c0f0b6bf3becb1395"
 ---
 
 # Kontrol noktaları ve geçmiş
@@ -22,7 +22,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 rdc repo commit my-app:work --message "before the schema migration"
 ```
 
-Çalışma kopyası bağlı olmalıdır ve çalışıyor olabilir. Kontrol noktası bir mesajı, bir yazarı, zamanı ve üst kontrol noktasını kaydeder; böylece kontrol noktaları bir geçmiş oluşturur. Çalışma kopyası değişmeden devam eder.
+Çalışma kopyası bağlı olmalıdır ve çalışıyor olabilir. Kontrol noktası bir mesajı, bir yazarı, zamanı ve üst kontrol noktasını kaydeder; böylece kontrol noktaları bir geçmiş oluşturur. Çalışma kopyası değişmeden devam eder. Komut, kontrol noktasının GUID'ini yazdırır ve kontrol noktasının nerede bulunduğunu yerel yapılandırmaya kaydeder.
 
 Kontrol noktası salt okunurdur. Bağlanamaz veya başlatılamaz ve sonradan hiçbir şey onu değiştiremez; onu güvenilir bir dönüş noktası yapan da budur. Birini çalıştırmak veya düzenlemek için onu yeni bir kopyaya checkout edin (bkz. [Geri dönme](#go-back)).
 
@@ -41,7 +41,7 @@ rdc repo log my-app:work
 ## Neyin değiştiğini görme
 
 ```bash
-rdc repo diff my-app:work --base 4f3c2a1b9d8e
+rdc repo diff my-app:work --base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76
 ```
 
 `diff`, birbiriyle ilişkili iki durum arasında (örneğin bir kontrol noktası ile çalışma kopyası ya da iki kontrol noktası) eklenen, değiştirilen, silinen veya yeniden adlandırılan dosyaları listeler. Deponun verisini okumadan çalışır; bu yüzden maliyeti deponun boyutunu değil, değişikliğin boyutunu izler. `--content <path>`, tek bir metin dosyasının satır farkını gösterir. Tüm seçenekler için [rdc repo diff](/en/docs/repo-diff) sayfasına bakın.
@@ -55,7 +55,7 @@ rdc repo checkout before-migration --from my-app:work --tag rollback-test
 rdc repo up my-app:rollback-test
 ```
 
-İlk argüman, çalışma kopyasındaki bir dal adı (bkz. [Dal adları](#branch-names)) veya `--from` olmadan, `rdc repo log` çıktısındaki bir kontrol noktası GUID'idir. Yeni kopyayı başlatın, kontrol edin, ardından saklayın ya da silin. Üretimin yerini alması gerektiğinde `rdc repo promote my-app:rollback-test` onu üretim deposu yapar. Promote, üretimdekinin yerine geçtiği için yıkıcıdır; bu yüzden bir grand depoyu değiştirir ve her zaman onay ister: yapılandırma [Yapılandırma Depolama](/en/docs/config-storage) içindeyse bir passkey dokunuşu.
+İlk argüman, çalışma kopyasındaki bir dal adı (bkz. [Dal adları](#branch-names)) veya `--from` olmadan, bir kontrol noktasının `rdc repo commit` ve `rdc repo log` tarafından yazdırılan tam GUID'idir. `<guid>@<machine>` biçiminde yazıldığında kontrol noktasını tutan makineyi de belirtir. Yeni kopyayı başlatın, kontrol edin, ardından saklayın ya da silin. Üretimin yerini alması gerektiğinde `rdc repo promote my-app:rollback-test` onu üretim deposu yapar. Promote, üretimdekinin yerine geçtiği için yıkıcıdır; bu yüzden bir grand depoyu değiştirir ve her zaman onay ister: yapılandırma [Yapılandırma Depolama](/en/docs/config-storage) içindeyse bir passkey dokunuşu.
 
 ## Birleştirme
 

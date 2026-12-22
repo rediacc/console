@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0.3
 language: ja
-sourceHash: "73fb3f39497d7da9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "12b0797642388fb0"
+sourceCommit: "b389db63c496da16f6b73e9c0f0b6bf3becb1395"
 ---
 
 # チェックポイントと履歴
@@ -22,7 +22,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 rdc repo commit my-app:work --message "before the schema migration"
 ```
 
-作業コピーはマウントされている必要がありますが、実行中でも構いません。チェックポイントには、メッセージ、作成者、時刻、親のチェックポイントが記録されるため、チェックポイントは履歴を形作ります。作業コピーはそのまま変わらずに使い続けられます。
+作業コピーはマウントされている必要がありますが、実行中でも構いません。チェックポイントには、メッセージ、作成者、時刻、親のチェックポイントが記録されるため、チェックポイントは履歴を形作ります。作業コピーはそのまま変わらずに使い続けられます。コマンドはチェックポイントのGUIDを表示し、チェックポイントの保存先をローカルのconfigに記録します。
 
 チェックポイントは読み取り専用です。マウントも起動もできず、後から何かが変更することもありません。だからこそ、確実に戻れるポイントになります。実行や編集をするには、新しいコピーにチェックアウトします([以前の状態に戻る](#go-back)を参照)。
 
@@ -41,7 +41,7 @@ rdc repo log my-app:work
 ## 変更内容を確認する
 
 ```bash
-rdc repo diff my-app:work --base 4f3c2a1b9d8e
+rdc repo diff my-app:work --base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76
 ```
 
 `diff`は、チェックポイントと作業コピー、あるいは2つのチェックポイントのような、関連する2つの状態の間で追加、変更、削除、名前変更されたファイルを一覧表示します。リポジトリのデータを読み取らずに動作するため、コストはリポジトリのサイズではなく変更の大きさに比例します。`--content <path>`は、1つのテキストファイルの行単位の差分を表示します。すべてのオプションは[rdc repo diff](/ja/docs/repo-diff)を参照してください。
@@ -55,7 +55,7 @@ rdc repo checkout before-migration --from my-app:work --tag rollback-test
 rdc repo up my-app:rollback-test
 ```
 
-最初の引数は、作業コピーのブランチ名([ブランチ名](#branch-names)を参照)、または`--from`を付けない場合は`rdc repo log`で得たチェックポイントのGUIDです。新しいコピーを起動して確認し、残すか削除します。本番を置き換えるべき場合は、`rdc repo promote my-app:rollback-test`で、それを本番リポジトリにします。昇格は本番の内容を置き換える破壊的な操作です。grandリポジトリを変更するため、必ず承認を求めます。configが[Config Storage](/ja/docs/config-storage)にある場合は、パスキーのタップで承認します。
+最初の引数は、作業コピーのブランチ名([ブランチ名](#branch-names)を参照)、または`--from`を付けない場合はチェックポイントの完全なGUID(`rdc repo commit`と`rdc repo log`が表示するもの)です。`<guid>@<machine>`の形で書くと、チェックポイントを保持するマシンも指定できます。新しいコピーを起動して確認し、残すか削除します。本番を置き換えるべき場合は、`rdc repo promote my-app:rollback-test`で、それを本番リポジトリにします。昇格は本番の内容を置き換える破壊的な操作です。grandリポジトリを変更するため、必ず承認を求めます。configが[Config Storage](/ja/docs/config-storage)にある場合は、パスキーのタップで承認します。
 
 ## マージ
 

@@ -8,8 +8,8 @@ tags:
 subcategory: commands
 order: 41
 language: ko
-sourceHash: "d2c791b3a7fdba66"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "bc3cbc366cf18cbc"
+sourceCommit: "00f0d9ca6834ec1c2f44ded20bc1e8c7b8ca887a"
 ---
 
 # Git 방식 브랜칭
@@ -51,7 +51,7 @@ rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback-test
 rdc repo checkout staging --from my-app:work --tag staging-copy
 ```
 
-첫 번째 형태는 커밋 GUID를 체크아웃합니다. `--from`을 쓰면 첫 번째 인수는 그 작업 포크의 브랜치 이름입니다. 체크아웃은 리포지토리 크기와 관계없이 거의 즉시 끝납니다.
+첫 번째 형태는 `rdc repo commit`이 출력하는 전체 GUID로 커밋을 체크아웃합니다. 줄여 쓴 GUID는 찾지 못합니다. `--from`을 쓰면 첫 번째 인수는 그 작업 포크의 브랜치 이름입니다. 체크아웃은 리포지토리 크기와 관계없이 거의 즉시 끝납니다.
 
 ## 이력 따라가기
 

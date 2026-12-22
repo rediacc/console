@@ -8,8 +8,8 @@ tags:
 subcategory: commands
 order: 41
 language: de
-sourceHash: "d2c791b3a7fdba66"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "bc3cbc366cf18cbc"
+sourceCommit: "00f0d9ca6834ec1c2f44ded20bc1e8c7b8ca887a"
 ---
 
 # Git-ähnliches Branching
@@ -51,7 +51,7 @@ rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback-test
 rdc repo checkout staging --from my-app:work --tag staging-copy
 ```
 
-Die erste Form checkt eine Commit-GUID aus. Mit `--from` ist das erste Argument ein Branch-Name auf diesem Arbeits-Fork. Der Checkout ist bei jeder Repository-Größe fast sofort erledigt.
+Die erste Form checkt einen Commit über seine vollständige GUID aus, die `rdc repo commit` ausgibt. Eine gekürzte GUID wird nicht gefunden. Mit `--from` ist das erste Argument ein Branch-Name auf diesem Arbeits-Fork. Der Checkout ist bei jeder Repository-Größe fast sofort erledigt.
 
 ## Den Verlauf durchlaufen
 

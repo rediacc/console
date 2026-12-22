@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0.3
 language: es
-sourceHash: "73fb3f39497d7da9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "12b0797642388fb0"
+sourceCommit: "b389db63c496da16f6b73e9c0f0b6bf3becb1395"
 ---
 
 # Puntos de control e historial
@@ -22,7 +22,7 @@ Un **punto de control** es un estado guardado de un repositorio entero: la aplic
 rdc repo commit my-app:work --message "before the schema migration"
 ```
 
-La copia de trabajo debe estar montada y puede estar en ejecución. El punto de control registra un mensaje, un autor, la hora y su punto de control padre, de modo que los puntos de control forman un historial. La copia de trabajo continúa sin cambios.
+La copia de trabajo debe estar montada y puede estar en ejecución. El punto de control registra un mensaje, un autor, la hora y su punto de control padre, de modo que los puntos de control forman un historial. La copia de trabajo continúa sin cambios. El comando muestra el GUID del punto de control y anota en la configuración local dónde se encuentra.
 
 Un punto de control es de solo lectura. No se puede montar ni arrancar, y nada puede modificarlo después, y eso es lo que lo convierte en un punto fiable al que volver. Para ejecutarlo o editarlo, obtenlo con checkout en una copia nueva (consulta [Volver atrás](#go-back)).
 
@@ -41,7 +41,7 @@ rdc repo log my-app:work
 ## Ver qué cambió
 
 ```bash
-rdc repo diff my-app:work --base 4f3c2a1b9d8e
+rdc repo diff my-app:work --base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76
 ```
 
 `diff` lista los archivos añadidos, modificados, eliminados o renombrados entre dos estados relacionados, como un punto de control y la copia de trabajo, o dos puntos de control. Funciona sin leer los datos del repositorio, de modo que su coste depende del tamaño del cambio y no del tamaño del repositorio. `--content <path>` muestra un diff por líneas de un archivo de texto. Consulta [rdc repo diff](/es/docs/repo-diff) para ver todas las opciones.
@@ -55,7 +55,7 @@ rdc repo checkout before-migration --from my-app:work --tag rollback-test
 rdc repo up my-app:rollback-test
 ```
 
-El primer argumento es el nombre de una rama de la copia de trabajo (consulta [Nombres de rama](#branch-names)), o el GUID de un punto de control obtenido con `rdc repo log`, sin `--from`. Arranca la copia nueva, compruébala y consérvala o elimínala. Cuando deba sustituir a producción, `rdc repo promote my-app:rollback-test` la convierte en el repositorio de producción. Promote es destructivo, ya que sustituye lo que contiene producción, así que modifica un repositorio grand y siempre pide aprobación, un toque de passkey cuando la configuración está en [Almacenamiento de configuración](/es/docs/config-storage).
+El primer argumento es el nombre de una rama de la copia de trabajo (consulta [Nombres de rama](#branch-names)) o, sin `--from`, el GUID completo de un punto de control, tal como lo muestran `rdc repo commit` y `rdc repo log`. Escrito como `<guid>@<machine>`, indica además la máquina que guarda el punto de control. Arranca la copia nueva, compruébala y consérvala o elimínala. Cuando deba sustituir a producción, `rdc repo promote my-app:rollback-test` la convierte en el repositorio de producción. Promote es destructivo, ya que sustituye lo que contiene producción, así que modifica un repositorio grand y siempre pide aprobación, un toque de passkey cuando la configuración está en [Almacenamiento de configuración](/es/docs/config-storage).
 
 ## Fusionar
 

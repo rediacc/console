@@ -8,8 +8,8 @@ tags:
 subcategory: commands
 order: 41
 language: pt
-sourceHash: "d2c791b3a7fdba66"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "bc3cbc366cf18cbc"
+sourceCommit: "00f0d9ca6834ec1c2f44ded20bc1e8c7b8ca887a"
 ---
 
 # Ramificação ao estilo Git
@@ -51,7 +51,7 @@ rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback-test
 rdc repo checkout staging --from my-app:work --tag staging-copy
 ```
 
-A primeira forma faz checkout de um GUID de commit. Com `--from`, o primeiro argumento é o nome de um ramo nesse fork de trabalho. O checkout é quase instantâneo, qualquer que seja o tamanho do repositório.
+A primeira forma faz checkout de um commit pelo seu GUID completo, que o `rdc repo commit` mostra. Um GUID abreviado não é encontrado. Com `--from`, o primeiro argumento é o nome de um ramo nesse fork de trabalho. O checkout é quase instantâneo, qualquer que seja o tamanho do repositório.
 
 ## Percorrer o histórico
 

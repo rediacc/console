@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0.3
 language: ko
-sourceHash: "73fb3f39497d7da9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "12b0797642388fb0"
+sourceCommit: "b389db63c496da16f6b73e9c0f0b6bf3becb1395"
 ---
 
 # 체크포인트와 이력
@@ -22,7 +22,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 rdc repo commit my-app:work --message "before the schema migration"
 ```
 
-작업 사본은 마운트되어 있어야 하며, 실행 중이어도 됩니다. 체크포인트는 메시지, 작성자, 시각, 부모 체크포인트를 기록하므로 체크포인트들이 하나의 이력을 이룹니다. 작업 사본은 변함없이 계속됩니다.
+작업 사본은 마운트되어 있어야 하며, 실행 중이어도 됩니다. 체크포인트는 메시지, 작성자, 시각, 부모 체크포인트를 기록하므로 체크포인트들이 하나의 이력을 이룹니다. 작업 사본은 변함없이 계속됩니다. 명령은 체크포인트의 GUID를 출력하고, 체크포인트가 있는 위치를 로컬 구성에 기록합니다.
 
 체크포인트는 읽기 전용입니다. 마운트하거나 시작할 수 없고 나중에 아무것도 이를 바꿀 수 없으며, 그래서 믿고 돌아갈 수 있는 지점이 됩니다. 체크포인트를 실행하거나 편집하려면 새 복사본으로 체크아웃하세요([되돌아가기](#go-back) 참고).
 
@@ -41,7 +41,7 @@ rdc repo log my-app:work
 ## 변경 사항 보기
 
 ```bash
-rdc repo diff my-app:work --base 4f3c2a1b9d8e
+rdc repo diff my-app:work --base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76
 ```
 
 `diff`는 서로 관련된 두 상태(예: 체크포인트와 작업 사본, 또는 두 체크포인트) 사이에서 추가, 수정, 삭제, 이름 변경된 파일을 나열합니다. 리포지토리의 데이터를 읽지 않고 동작하므로, 비용은 리포지토리 크기가 아니라 변경 크기를 따릅니다. `--content <path>`는 텍스트 파일 하나의 줄 단위 diff를 보여 줍니다. 모든 옵션은 [rdc repo diff](/en/docs/repo-diff)를 참고하세요.
@@ -55,7 +55,7 @@ rdc repo checkout before-migration --from my-app:work --tag rollback-test
 rdc repo up my-app:rollback-test
 ```
 
-첫 번째 인수는 작업 사본의 브랜치 이름([브랜치 이름](#branch-names) 참고)이거나, `--from` 없이 쓰는 경우 `rdc repo log`에 나온 체크포인트 GUID입니다. 새 복사본을 시작해 확인한 뒤 보관하거나 삭제하세요. 이 복사본으로 프로덕션을 대체해야 한다면 `rdc repo promote my-app:rollback-test`가 이를 프로덕션 리포지토리로 만듭니다. 승격은 프로덕션의 내용을 대체하는 파괴적인 작업이므로 그랜드 리포지토리를 변경하며, 항상 승인을 요구합니다. 구성이 [구성 스토리지](/en/docs/config-storage)에 있다면 패스키 탭 한 번으로 승인합니다.
+첫 번째 인수는 작업 사본의 브랜치 이름([브랜치 이름](#branch-names) 참고)이거나, `--from` 없이 쓰는 경우 `rdc repo commit`과 `rdc repo log`가 출력하는 체크포인트의 전체 GUID입니다. `<guid>@<machine>` 형식으로 쓰면 체크포인트를 보관한 머신도 함께 지정합니다. 새 복사본을 시작해 확인한 뒤 보관하거나 삭제하세요. 이 복사본으로 프로덕션을 대체해야 한다면 `rdc repo promote my-app:rollback-test`가 이를 프로덕션 리포지토리로 만듭니다. 승격은 프로덕션의 내용을 대체하는 파괴적인 작업이므로 그랜드 리포지토리를 변경하며, 항상 승인을 요구합니다. 구성이 [구성 스토리지](/en/docs/config-storage)에 있다면 패스키 탭 한 번으로 승인합니다.
 
 ## 병합
 

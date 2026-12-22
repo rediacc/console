@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 0.3
 language: pt
-sourceHash: "73fb3f39497d7da9"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "12b0797642388fb0"
+sourceCommit: "b389db63c496da16f6b73e9c0f0b6bf3becb1395"
 ---
 
 # Checkpoints e histórico
@@ -22,7 +22,7 @@ Um **checkpoint** é um estado guardado de um repositório inteiro: a aplicaçã
 rdc repo commit my-app:work --message "before the schema migration"
 ```
 
-A cópia de trabalho tem de estar montada e pode estar em execução. O checkpoint regista uma mensagem, um autor, a hora e o checkpoint pai, pelo que os checkpoints formam um histórico. A cópia de trabalho continua inalterada.
+A cópia de trabalho tem de estar montada e pode estar em execução. O checkpoint regista uma mensagem, um autor, a hora e o checkpoint pai, pelo que os checkpoints formam um histórico. A cópia de trabalho continua inalterada. O comando mostra o GUID do checkpoint e regista na configuração local onde ele se encontra.
 
 Um checkpoint é só de leitura. Não pode ser montado nem iniciado, e nada o pode alterar mais tarde, o que faz dele um ponto fiável para onde regressar. Para executar ou editar um checkpoint, faça checkout dele para uma nova cópia (consulte [Voltar atrás](#go-back)).
 
@@ -41,7 +41,7 @@ O `log` lista os checkpoints por trás de uma cópia de trabalho, do mais recent
 ## Ver o que mudou
 
 ```bash
-rdc repo diff my-app:work --base 4f3c2a1b9d8e
+rdc repo diff my-app:work --base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76
 ```
 
 O `diff` lista os ficheiros adicionados, modificados, eliminados ou renomeados entre dois estados relacionados, como um checkpoint e a cópia de trabalho, ou dois checkpoints. Funciona sem ler os dados do repositório, pelo que o seu custo depende do tamanho da alteração e não do tamanho do repositório. O `--content <path>` mostra as diferenças linha a linha de um ficheiro de texto. Consulte [rdc repo diff](/pt/docs/repo-diff) para ver todas as opções.
@@ -55,7 +55,7 @@ rdc repo checkout before-migration --from my-app:work --tag rollback-test
 rdc repo up my-app:rollback-test
 ```
 
-O primeiro argumento é um nome de ramo na cópia de trabalho (consulte [Nomes de ramos](#branch-names)), ou um GUID de checkpoint obtido com `rdc repo log`, sem `--from`. Inicie a nova cópia, verifique-a e guarde-a ou elimine-a. Quando tiver de substituir a produção, o `rdc repo promote my-app:rollback-test` torna-a o repositório de produção. A promoção é destrutiva, porque substitui o que a produção contém, por isso altera um repositório grand e pede sempre aprovação, um toque na passkey quando a configuração está no [Armazenamento de Configuração](/pt/docs/config-storage).
+O primeiro argumento é um nome de ramo na cópia de trabalho (consulte [Nomes de ramos](#branch-names)) ou, sem `--from`, o GUID completo de um checkpoint, tal como o `rdc repo commit` e o `rdc repo log` o mostram. Escrito como `<guid>@<machine>`, indica também a máquina que guarda o checkpoint. Inicie a nova cópia, verifique-a e guarde-a ou elimine-a. Quando tiver de substituir a produção, o `rdc repo promote my-app:rollback-test` torna-a o repositório de produção. A promoção é destrutiva, porque substitui o que a produção contém, por isso altera um repositório grand e pede sempre aprovação, um toque na passkey quando a configuração está no [Armazenamento de Configuração](/pt/docs/config-storage).
 
 ## Fundir
 
