@@ -8,9 +8,9 @@
 
   1. RustFS, the config blob store, in its own container (`rediacc-onprem-rustfs`) on host port 9100 when free, else a free port (`--rustfs-port N` fixes it, and a busy fixed port is refused naming its holder; `ONPREM_RUSTFS_PORT` carries the choice). A RustFS that already answers on the chosen port is refused: `down` stops what `up` started, and a store this run did not start is not its to stop.
   2. The account server on the ON-PREMISE entry, as the `rediacc-server-onprem:dev` image (default; `rediacc_ci.ops.build_server onprem` builds it) or from source with `--from-source` (`tsx src/entry/on-premise.ts`, for fast iteration), with `TEST_MODE` on. The on-premise route factory mounts the `/test/*` seams under TEST_MODE (`private/account/src/routes/test-mount.ts`), so step 3 seeds the on-premise entry itself; `--entry node --from-source` runs the full-route entry (`src/entry/node.ts`) instead, for comparing the two. Seeding against a server that 404s a seam (an image built before the seams were mounted) is refused naming the seam.
-  3. Seeding through the TEST_MODE seams `start_account` already drives (`/test/ensure-login`, `/test/ensure-subscription`, a minted API token) plus `/test/seed-config-store` with `emptyStore`, which returns the machine secret that enrolls a headless host (D46). Three tokens come out: the daemon's own `proxy:exec` token, an enrolment token, and the `proxy:exec` token of a second org, which the `daemon` suite presents to the daemon to prove the org pin refuses it. The machine secret is written beside them (a suite that needs a second device enrols it with the same secret) and the env file names its id, its file and the state file.
+  3. Seeding through the TEST_MODE seams `start_account` already drives (`/test/ensure-login`, `/test/ensure-subscription`, a minted API token) plus `/test/seed-config-store`, which makes a store with one org-level config (an agent grant is cut with the policy key of the org-level config, so a store without one refuses every grant) and returns the machine secret that enrolls a headless host (D46). Three tokens come out: the daemon's own `proxy:exec` token, an enrolment token, and the `proxy:exec` token of a second org, which the `daemon` suite presents to the daemon to prove the org pin refuses it. The machine secret is written beside them (a suite that needs a second device enrols it with the same secret) and the env file names its id, its file and the state file.
   4. The machines: `--machines container` runs one sshd container (alpine, a throwaway key pair, published on 127.0.0.1 only), `--machines vm` uses the bridge and the first worker of the ops fleet, reached with the fleet's own login and staging key. A fleet that already runs is used as it is; only when one of the two is absent does `./rdc.sh --config dev ops up --basic` (`rediacc_ci.core.ops_fleet`) start it, and only the VMs that were absent are recorded.
-  5. The daemon's config: a named local config with the stack's machine added, enrolled with `rdc vault enable --machine-secret <id>` (the secret travels in `REDIACC_MACHINE_SECRET`, never argv), which seeds the empty store from that config. The seed carries the machine's SSH key, so the call names `--allow-stored-key`: without it the CLI refuses the push with exit 2.
+  5. The daemon's config: a named local config enrolled with `rdc vault enable --machine-secret <id>` (the secret travels in `REDIACC_MACHINE_SECRET`, never argv), then the stack's machine and its SSH key added to it. The key travels into the store, so that call names `--allow-stored-key`: without it the CLI refuses the push with exit 2.
   6. `rdc serve --mode daemon` on 127.0.0.1 (Design 9) with the executor token, answering `/v1/server-info` as `daemon`.
 
 `.onprem/stack.env` names every URL, port, file and config name a suite needs, one `KEY=value` per line. It carries no secret: tokens are files under `.onprem/` (mode 0600) and the env file names the paths.
@@ -70,6 +70,8 @@ VM_ABSENT = "not found"
 LOG_TAIL = 600
 EMAIL = "onprem-stack@rediacc.io"
 OTHER_EMAIL = "onprem-other-org@rediacc.io"
+# An executor refuses a write it cannot record, so its token carries the audit scope beside proxy:exec.
+EXECUTOR_SCOPES = ["proxy:exec", "audit:write"]
 ENTRIES = ("on-premise", "node")
 MACHINE_KINDS = ("container", "vm")
 HEALTH_TRIES = 60
@@ -285,8 +287,9 @@ class Runtime:
     def sleep(self, seconds: float) -> None:
         time.sleep(seconds)
 
-    def seed(self, port: int, email: str, name: str, scopes: list[str]) -> str:
-        """The API token of `email` with `scopes`, seeded and minted through the account server's TEST_MODE seams."""
+    def seed(self, port: int, email: str, wanted: dict[str, list[str]]) -> list[str]:
+        """The API tokens of `email`, one per name and scopes of `wanted`, minted through the account server's TEST_MODE seams on one subscription: `/test/ensure-subscription` replaces the user's subscription, so seeding a user twice leaves the first tokens with none."""
+        (name, scopes), *others = wanted.items()
         opts = start_account.Options()
         opts.port = str(port)
         opts.email = email
@@ -294,18 +297,24 @@ class Runtime:
         opts.scopes = ",".join(scopes)
         api = start_account.Api(str(port), "/account/api/v1")
         try:
-            token, _ = start_account.seed_and_mint(api, opts)
+            token, subscription = start_account.seed_and_mint(api, opts)
+            tokens = [token]
+            for name, scopes in others:
+                body = {"subscriptionId": subscription, "name": name, "scopes": scopes}
+                code, raw = api.call("POST", "/api-tokens", body)
+                minted = wire.lookup(wire.parse(raw), "token") if 200 <= code < 300 else None
+                if not isinstance(minted, str) or not minted:
+                    raise StackError("minting %s for %s answered HTTP %d" % (name, email, code))
+                tokens.append(minted)
         except start_account.LegError as exc:
             raise StackError("seeding %s failed: %s" % (email, exc)) from None
-        return token
+        return tokens
 
     def seed_store(self, port: int, email: str) -> dict:
-        """`/test/seed-config-store` with an empty store; the answer carries the machine secret id and secret."""
+        """`/test/seed-config-store`: a store holding one org-level config; the answer carries the machine secret id and secret."""
         api = start_account.Api(str(port), "/account/api/v1")
         try:
-            code, raw = api.call(
-                "POST", "/test/seed-config-store", {"email": email, "emptyStore": True}
-            )
+            code, raw = api.call("POST", "/test/seed-config-store", {"email": email})
         except start_account.LegError as exc:
             raise StackError(str(exc)) from None
         if not 200 <= code < 300:
@@ -442,26 +451,11 @@ class Seeded:
     machine_secret: str
 
 
-def container_endpoint(endpoint: str) -> str:
-    """`endpoint` with a loopback host (127.0.0.1, localhost or [::1]) renamed to the name the account container reaches the host by; any other host is left alone, and so is an endpoint urllib cannot parse (a bad port or an unbalanced bracket), which the container then rejects (the earlier urlsplit-based version raised ValueError on it instead). Userinfo, port, path and query are kept."""
-    try:
-        parts = urllib.parse.urlsplit(endpoint)
-        host, port = parts.hostname, parts.port
-    except ValueError:
-        return endpoint
-    if host not in {"127.0.0.1", "localhost", "::1"}:
-        return endpoint
-    userinfo = parts.netloc.rpartition("@")[0]
-    netloc = "host.docker.internal" + ("" if port is None else ":%d" % port)
-    return urllib.parse.urlunsplit(
-        parts._replace(netloc=(userinfo + "@" if userinfo else "") + netloc)
-    )
-
-
 class Stack:
     def __init__(self, layout: Layout, runtime: Runtime | None = None) -> None:
         self.layout = layout
         self.rt = runtime or Runtime()
+        self.portal = 0
         self.state: dict[str, list] = {"groups": [], "containers": [], "compose": [], "vms": []}
 
     # ── state file ──────────────────────────────────────────────────────────
@@ -662,6 +656,11 @@ class Stack:
             "ONPREM_RUSTFS_PORT": str(opts.rustfs_port),
             "ONPREM_ACCOUNT_URL": account_url,
             "ONPREM_ACCOUNT_PORT": str(opts.account_port),
+            **(
+                {"ONPREM_PORTAL_URL": "http://localhost:%d/account/" % self.portal}
+                if self.portal
+                else {}
+            ),
             "ONPREM_ACCOUNT_SQLITE": str(self.layout.sqlite),
             "ONPREM_ACCOUNT_ENTRY": opts.entry,
             "ONPREM_DAEMON_URL": daemon_url,
@@ -705,6 +704,8 @@ class Stack:
             "ROOT_EMAIL": "root@rediacc.invalid",
             "PORT": str(opts.account_port),
             "TEST_MODE": "true",
+            # Off: the default pulls the advisory feed of the hosted production server at start.
+            "ADVISORY_TICK_MS": "0",
             "DATABASE_PATH": str(self.layout.sqlite),
             # The single-org fallback of the per-org executor resolver: a revoked agent grant is pushed to this daemon (PLAN-rmcp-agent-grants.md Design 8).
             "EXECUTOR_URL": "http://127.0.0.1:%d" % opts.daemon_port,
@@ -741,20 +742,26 @@ class Stack:
                 n
                 for n in env
                 if (n.startswith(("ACCOUNT_", "CONFIG_R2_")) and n != "CONFIG_R2_ENDPOINT")
-                or n in {"ROOT_EMAIL", "PORT", "TEST_MODE", "ON_PREMISE_MODE", "EXECUTOR_URL"}
+                or n
+                in {
+                    "ROOT_EMAIL",
+                    "PORT",
+                    "TEST_MODE",
+                    "ON_PREMISE_MODE",
+                    "EXECUTOR_URL",
+                    "ADVISORY_TICK_MS",
+                }
             ]
-            # The port is PUBLISHED on loopback rather than sharing the host network: on Docker Desktop a host-network container binds inside the VM, so the stack's own health check never reached it (measured 2026-11-24, `curl 127.0.0.1:4910` refused while the server answered inside the container). The blob store lives on the host, so the container reaches it as host.docker.internal.
+            # The port is PUBLISHED on loopback rather than sharing the host network: on Docker Desktop a host-network container binds inside the VM, so the stack's own health check never reached it (measured 2026-11-24, `curl 127.0.0.1:4910` refused while the server answered inside the container). The blob store is reached by its container name over a link: its own port is published on the host's loopback, which on Linux no container can reach (measured 2026-12-22, the config seed answered 500).
             port = opts.account_port
             argv = ["docker", "run", "-d", "--name", ACCOUNT_CONTAINER]
             argv += ["-p", "127.0.0.1:%d:%d" % (port, port)]
-            argv += ["--add-host", "host.docker.internal:host-gateway"]
+            # The portal: the image's nginx on port 80, which forwards the API to its own account server.
+            argv += ["-p", "127.0.0.1:%d:80" % self.portal_port()]
+            argv += ["-e", "ACCOUNT_BACKEND=127.0.0.1:%d" % port]
+            argv += ["--link", RUSTFS_CONTAINER]
             argv += ["-v", "%s:/data" % self.layout.dir, "-e", "DATABASE_PATH=/data/account.db"]
-            endpoint = env.get("CONFIG_R2_ENDPOINT", "")
-            if endpoint:
-                argv += [
-                    "-e",
-                    "CONFIG_R2_ENDPOINT=" + container_endpoint(endpoint),
-                ]
+            argv += ["-e", "CONFIG_R2_ENDPOINT=http://%s:9000" % RUSTFS_CONTAINER]
             for name in passthrough:
                 argv += ["-e", name]
             argv.append(IMAGE)
@@ -764,6 +771,12 @@ class Stack:
         url = "http://127.0.0.1:%d" % opts.account_port
         self.wait_http(url + "/health", "the account server")
         return url
+
+    def portal_port(self) -> int:
+        """The loopback port of the image's portal, chosen once per stack; a from-source server serves the API only."""
+        if self.portal == 0:
+            self.portal = self.rt.free_port()
+        return self.portal
 
     def wait_http(
         self, url: str, what: str, accept: str | None = None, pgid: int | None = None
@@ -789,9 +802,10 @@ class Stack:
     def seed(self, opts: Options) -> Seeded:
         log.step("Seeding the account server...")
         port = opts.account_port
-        executor = self.rt.seed(port, EMAIL, "onprem-executor", ["proxy:exec"])
-        enroll = self.rt.seed(port, EMAIL, "onprem-enroll", ["config:enroll"])
-        other = self.rt.seed(port, OTHER_EMAIL, "onprem-other", ["proxy:exec"])
+        executor, enroll = self.rt.seed(
+            port, EMAIL, {"onprem-executor": EXECUTOR_SCOPES, "onprem-enroll": ["config:enroll"]}
+        )
+        (other,) = self.rt.seed(port, OTHER_EMAIL, {"onprem-other": EXECUTOR_SCOPES})
         store = self.rt.seed_store(port, EMAIL)
         # A suite that needs a second device enrols it with the same machine secret, so it is a file like the tokens.
         for name, token in (
@@ -950,24 +964,23 @@ class Stack:
             ) from None
         env = self.cli_env(account_url, seeded.enroll)
         self.rdc(env, "config", "init", CONFIG_NAME)
+        # The secret reaches the CLI through its environment, never argv.
+        self.rdc(
+            {**env, "REDIACC_MACHINE_SECRET": seeded.machine_secret},
+            "--config", CONFIG_NAME, "vault", "enable",
+            "--machine-secret", seeded.machine_secret_id,
+            "--api-url", account_url,
+        )  # fmt: skip
         self.rdc(
             env, "--config", CONFIG_NAME, "machine", "add", MACHINE_NAME,
             "--ip", machine["ONPREM_MACHINE_IP"],
             "--user", machine["ONPREM_MACHINE_USER"],
             "--port", machine["ONPREM_MACHINE_PORT"],
         )  # fmt: skip
-        if machine.get("ONPREM_MACHINE_KEY"):
-            # This key is the only one the machine's sshd accepts; without it the CLI answers SSH_AUTH_FAILED.
-            self.rdc(
-                env, "--config", CONFIG_NAME, "config", "ssh", "set",
-                "--key", machine["ONPREM_MACHINE_KEY"],
-            )  # fmt: skip
-        # The secret reaches the CLI through its environment, never argv.
+        # This key is the only one the machine's sshd accepts; without it the CLI answers SSH_AUTH_FAILED. It travels into the store with the push, which the CLI refuses with exit 2 unless the call consents.
         self.rdc(
-            {**env, "REDIACC_MACHINE_SECRET": seeded.machine_secret},
-            "--config", CONFIG_NAME, "--allow-stored-key", "vault", "enable",
-            "--machine-secret", seeded.machine_secret_id,
-            "--api-url", account_url,
+            env, "--config", CONFIG_NAME, "--allow-stored-key", "config", "ssh", "set",
+            "--key", machine["ONPREM_MACHINE_KEY"],
         )  # fmt: skip
 
     def start_daemon(self, opts: Options, account_url: str, executor_token: str) -> str:

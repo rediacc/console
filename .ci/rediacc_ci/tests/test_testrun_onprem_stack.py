@@ -35,6 +35,8 @@ class FakeRuntime(mod.Runtime):
         self.killed: list[int] = []
         self.starts: dict[int, str | None] = {}
         self.runs: list[tuple[list[str], dict[str, str] | None]] = []
+        self.seeded: list[str] = []
+        self.scopes: dict[str, list[str]] = {}
         self.rustfs_started = False
         self.rustfs_port = 0
         self.rustfs_up = False
@@ -128,10 +130,12 @@ class FakeRuntime(mod.Runtime):
     def sleep(self, _seconds: float) -> None:
         return
 
-    def seed(self, _port: int, _email: str, name: str, _scopes: list[str]) -> str:
+    def seed(self, _port: int, email: str, wanted: dict[str, list[str]]) -> list[str]:
         if self.fail == "seed":
             raise mod.StackError("seeding failed")
-        return "%s-%s" % (TOKEN_VALUE, name)
+        self.seeded.append(email)
+        self.scopes.update(wanted)
+        return ["%s-%s" % (TOKEN_VALUE, name) for name in wanted]
 
     def seed_store(self, _port: int, _email: str) -> dict:
         return {
@@ -697,12 +701,12 @@ def _call(rt: FakeRuntime, *words: str) -> list[str]:
 def test_enrolling_consents_to_the_stored_key_it_pushes(
     layout: mod.Layout, machines: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The seed push of `vault enable` sends the key `config ssh set` stored, which the CLI refuses with exit 2 without this flag."""
+    """`config ssh set` on an enrolled config pushes the key into the store, which the CLI refuses with exit 2 without this flag."""
     monkeypatch.setenv("SSH_USER", "fleetuser")
     monkeypatch.setenv("SSH_KEY", "/keys/staging_rsa")
     rt = FakeRuntime()
     assert _up(layout, rt, "--machines", machines) == 0
-    assert "--allow-stored-key" in _call(rt, "vault", "enable")
+    assert "--allow-stored-key" in _call(rt, "ssh", "set")
     key, user = _call(rt, "ssh", "set", "--key")[-1], _call(rt, "machine", "add")
     if machines == "vm":
         # The VMs authorize the fleet's own account and staging key; root is not one of their logins.
@@ -711,6 +715,57 @@ def test_enrolling_consents_to_the_stored_key_it_pushes(
         assert user[user.index("--ip") + 1] == "192.168.111.11"
     else:
         assert key == str(layout.ssh_key)
+
+
+def test_each_user_is_seeded_once_for_all_its_tokens(layout: mod.Layout) -> None:
+    """`/test/ensure-subscription` replaces the subscription, so a second seeding of a user kills the tokens of the first: the daemon then read its own token as not active."""
+    rt = FakeRuntime()
+    assert _up(layout, rt) == 0
+    assert rt.seeded == [mod.EMAIL, mod.OTHER_EMAIL]
+    # Without audit:write the daemon answers 503 to every write.
+    assert rt.scopes["onprem-executor"] == ["proxy:exec", "audit:write"]
+
+
+def test_the_account_server_pulls_no_production_feed(layout: mod.Layout) -> None:
+    """The server's default advisory tick reads the hosted production feed at start; the image gets the switch by name."""
+    rt = FakeRuntime()
+    assert _up(layout, rt) == 0
+    assert rt.groups[0][1]["ADVISORY_TICK_MS"] == "0"
+    assert _down(layout, rt) == 0
+    image = FakeRuntime()
+    assert mod.main(["up"], runtime=image, root=layout.root) == 0
+    assert "ADVISORY_TICK_MS" in _call(image, "run", mod.IMAGE)
+
+
+def test_seeding_mints_every_token_on_one_subscription(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[tuple[str, str, dict]] = []
+
+    class Api:
+        def __init__(self, *_unused) -> None: ...
+
+        def call(self, method: str, path: str, body: dict) -> tuple[int, str]:
+            calls.append((method, path, body))
+            return 201, json.dumps({"token": "second"})
+
+    monkeypatch.setattr(mod.start_account, "Api", Api)
+    monkeypatch.setattr(mod.start_account, "seed_and_mint", lambda _api, _opts: ("first", "sub-1"))
+    wanted = {"a": ["proxy:exec"], "b": ["config:enroll"]}
+    assert mod.Runtime().seed(4910, "x@example.com", wanted) == ["first", "second"]
+    minted = {"subscriptionId": "sub-1", "name": "b", "scopes": ["config:enroll"]}
+    assert calls == [("POST", "/api-tokens", minted)]
+
+
+def test_a_refused_second_token_fails_the_seeding(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Api:
+        def __init__(self, *_unused) -> None: ...
+
+        def call(self, *_unused) -> tuple[int, str]:
+            return 403, "no"
+
+    monkeypatch.setattr(mod.start_account, "Api", Api)
+    monkeypatch.setattr(mod.start_account, "seed_and_mint", lambda _api, _opts: ("first", "sub-1"))
+    with pytest.raises(mod.StackError, match="403"):
+        mod.Runtime().seed(4910, "x@example.com", {"a": ["proxy:exec"], "b": ["config:enroll"]})
 
 
 def test_a_failed_cli_step_shows_what_the_cli_said_on_stdout(
@@ -795,44 +850,28 @@ def _image_run_argv(layout: mod.Layout) -> list[str]:
     return next(a for a, _ in rt.runs if a[:2] == ["docker", "run"] and mod.IMAGE in a)
 
 
-def test_image_run_publishes_the_loopback_port_and_names_the_host_gateway(
+def test_image_run_publishes_the_loopback_port_and_reaches_the_blob_store_by_name(
     tmp_path: pathlib.Path,
 ) -> None:
-    """5f43b688.2: the published port and host-gateway alias replaced host networking, and a regression to the host-network argv must fail."""
+    """5f43b688.2: a regression to the host-network argv must fail. The blob store's port is published on the host's loopback only, so the container reaches the store itself."""
     argv = _image_run_argv(mod.Layout(tmp_path))
     port = mod.Options().account_port
     assert argv[argv.index("-p") + 1] == "127.0.0.1:%d:%d" % (port, port)
-    assert argv[argv.index("--add-host") + 1] == "host.docker.internal:host-gateway"
     assert "--network" not in argv
+    assert argv[argv.index("--link") + 1] == mod.RUSTFS_CONTAINER
+    assert "CONFIG_R2_ENDPOINT=http://%s:9000" % mod.RUSTFS_CONTAINER in argv
 
 
-@pytest.mark.parametrize(
-    ("endpoint", "expected"),
-    [
-        ("http://127.0.0.1:9000", "http://host.docker.internal:9000"),
-        ("http://localhost:9000", "http://host.docker.internal:9000"),
-        ("http://localhost", "http://host.docker.internal"),
-        ("http://[::1]:9000/bucket", "http://host.docker.internal:9000/bucket"),
-        ("https://r2.example.com:443", "https://r2.example.com:443"),
-        ("http://localhost.example.com:9000", "http://localhost.example.com:9000"),
-        # d2b53f71.1: userinfo survives the rename.
-        ("http://key:secret@127.0.0.1:9000", "http://key:secret@host.docker.internal:9000"),
-        # d2b53f71.2: an endpoint urllib cannot parse passes through instead of raising.
-        ("http://127.0.0.1:99999", "http://127.0.0.1:99999"),
-        ("http://[::1:9000", "http://[::1:9000"),
-    ],
-)
-def test_container_endpoint_renames_only_loopback_hosts(endpoint: str, expected: str) -> None:
-    """5f43b688.1: `localhost` is a loopback host too; a hostname that merely starts with it is not."""
-    assert mod.container_endpoint(endpoint) == expected
-
-
-def test_a_localhost_endpoint_reaches_the_container_as_the_host_name(
-    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setenv("CONFIG_R2_ENDPOINT", "http://localhost:9000")
-    argv = _image_run_argv(mod.Layout(tmp_path))
-    assert "CONFIG_R2_ENDPOINT=http://host.docker.internal:%d" % mod.RUSTFS_PORT in argv
+def test_the_image_stack_names_its_portal_and_a_source_stack_has_none(layout: mod.Layout) -> None:
+    rt = FakeRuntime()
+    assert mod.main(["up"], runtime=rt, root=layout.root) == 0
+    argv = _call(rt, "run", mod.IMAGE)
+    assert "127.0.0.1:9201:80" in argv
+    assert "ACCOUNT_BACKEND=127.0.0.1:%d" % mod.DEFAULT_ACCOUNT_PORT in argv
+    assert "ONPREM_PORTAL_URL=http://localhost:9201/account/\n" in layout.env_file.read_text()
+    assert _down(layout, rt) == 0
+    assert _up(layout, FakeRuntime()) == 0
+    assert "ONPREM_PORTAL_URL" not in layout.env_file.read_text()
 
 
 class _NoOpRuntime(mod.Runtime):
@@ -860,6 +899,7 @@ def _machine() -> dict[str, str]:
         "ONPREM_MACHINE_IP": "127.0.0.1",
         "ONPREM_MACHINE_PORT": "2222",
         "ONPREM_MACHINE_USER": "root",
+        "ONPREM_MACHINE_KEY": "/k/id",
     }
 
 
