@@ -703,14 +703,15 @@ describe('the version check against the account agent scope (bench LB-eu, 403 ag
     expect(sessions.has(a.grantId)).toBe(false);
   });
 
-  it('an account that does not admit the org-level policy read fails a team grant naming agent_config_scope', async () => {
+  it('an account that does not admit the org-level policy read refuses a team grant and drops it', async () => {
     const { a, account, sessions } = await teamGrant();
     account.admitOrgPolicy = false;
     const failure = sessions.acquire(a.grantId, a.secret);
-    await expect(failure).rejects.toBeInstanceOf(AgentSessionUnavailable);
+    await expect(failure).rejects.toBeInstanceOf(AgentSessionRefused);
     await expect(failure).rejects.toThrow(
-      new RegExp(`GET /configs/${ORG_CONFIG_ID}/policy answered 403 agent_config_scope`)
+      new RegExp(`GET /configs/${ORG_CONFIG_ID}/policy answered 403`)
     );
+    expect(sessions.has(a.grantId)).toBe(false);
   });
 });
 
