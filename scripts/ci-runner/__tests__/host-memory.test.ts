@@ -1,7 +1,7 @@
 /**
  * Controls for scripts/lib/host-memory.mjs (run with `npx tsx`): the worker cap derivation and the cgroup headroom the ci runner and the vitest configs plan into.
  *
- * The cases: the cap is half the cores on a roomy host and the memory share on a tight one, never below one; a scope's memory.high under a roomy MemAvailable wins; a looser ancestor limit does not; no finite limit is no headroom; a host with no cgroup file is no headroom.
+ * The cases: the cap is half the cores on a roomy host and the memory share on a tight one, never below one; a scope's memory.high under a roomy MemAvailable wins; a looser ancestor limit does not; reclaimable page cache is headroom, anon is not; no finite limit is no headroom; a host with no cgroup file is no headroom.
  */
 import process from 'node:process';
 import {
@@ -77,6 +77,29 @@ check(
 check(
   'control: MemAvailable is the budget when it is smaller',
   memoryBudgetMb(fs(loose)) === 30 * GIB
+);
+// PAGE CACHE IS NOT USED MEMORY (2026-12-21: a drainer scope at memory.current 23.86 GB held 21.8 GB of file cache, so M fell to about 1.8 GB and heavy gates ran one at a time). The kernel reclaims inactive_file and active_file before it enforces memory.max, so they count as headroom.
+const DRAIN = '/user.slice/run-drain.scope';
+const cached = (fileGb: number, anonGb: number): Record<string, string> => ({
+  '/proc/self/cgroup': `0::${DRAIN}\n`,
+  '/proc/meminfo': `MemAvailable: ${60 * GIB * 1024} kB\n`,
+  [`/sys/fs/cgroup${DRAIN}/memory.max`]: String(26 * GIB * BYTES),
+  [`/sys/fs/cgroup${DRAIN}/memory.current`]: String(24 * GIB * BYTES),
+  [`/sys/fs/cgroup${DRAIN}/memory.stat`]: `anon ${anonGb * GIB * BYTES}\nfile ${fileGb * GIB * BYTES}\ninactive_file ${(fileGb / 2) * GIB * BYTES}\nactive_file ${(fileGb / 2) * GIB * BYTES}\nshmem 0\n`,
+});
+const cacheRoom = cgroupHeadroomMb(fs(cached(22, 2)));
+check(
+  'reclaimable page cache counts as headroom: max 26, current 24, file 22 -> 24 GB',
+  cacheRoom === 24 * GIB,
+  cacheRoom
+);
+const anonRoom = cgroupHeadroomMb(fs(cached(0, 22)));
+check('control: the same current held as anon leaves 2 GB', anonRoom === 2 * GIB, anonRoom);
+const noStat = { ...cached(22, 2) };
+delete noStat[`/sys/fs/cgroup${DRAIN}/memory.stat`];
+check(
+  'control: an unreadable memory.stat falls back to max less current',
+  cgroupHeadroomMb(fs(noStat)) === 2 * GIB
 );
 const unlimited = { '/proc/self/cgroup': '0::/\n', '/sys/fs/cgroup/memory.max': 'max' };
 check('no finite limit on the path is no headroom', cgroupHeadroomMb(fs(unlimited)) === undefined);

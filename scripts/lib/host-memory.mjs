@@ -66,7 +66,25 @@ function cgroupValue(read, file) {
   }
 }
 
-/** The headroom in MB at one cgroup level, Infinity when that level carries no finite limit. */
+/** Bytes of page cache at one cgroup level the kernel reclaims before it enforces the limit (memory.stat `inactive_file` + `active_file`); 0 when the file is unreadable or carries neither line. */
+function reclaimableFileBytes(read, base) {
+  let text;
+  try {
+    text = read(`${base}/memory.stat`);
+  } catch {
+    return 0;
+  }
+  let sum = 0;
+  for (const key of ['inactive_file', 'active_file']) {
+    const m = new RegExp(`^${key} (\\d+)$`, 'm').exec(text);
+    if (m !== null) sum += Number(m[1]);
+  }
+  return sum;
+}
+
+/**
+ * The headroom in MB at one cgroup level, Infinity when that level carries no finite limit. memory.current counts page cache, which the kernel reclaims before it enforces memory.high or memory.max, so the reclaimable file pages are subtracted from it: on 2026-12-21 a drainer scope read current 23.86 GB of which 21.8 GB was file cache, its budget fell to about 1.8 GB and heavy gates ran one at a time.
+ */
 function levelHeadroomMb(read, dir) {
   const base = `/sys/fs/cgroup${dir === '/' ? '' : dir}`;
   const limit = Math.min(
@@ -75,7 +93,9 @@ function levelHeadroomMb(read, dir) {
   );
   if (!Number.isFinite(limit)) return Number.POSITIVE_INFINITY;
   const current = cgroupValue(read, `${base}/memory.current`);
-  const used = Number.isFinite(current) ? current : 0;
+  const used = Number.isFinite(current)
+    ? Math.max(0, current - reclaimableFileBytes(read, base))
+    : 0;
   return Math.max(0, limit - used) / MB;
 }
 
