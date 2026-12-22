@@ -2445,6 +2445,23 @@ def test_target_vm_writes_a_vm_row_that_then_admits_hostinger(bed: Bed) -> None:
     assert host.row["ladder"]["vm_row"] == out.row["id"]
 
 
+def test_a_box_that_accepts_the_vm_target_itself_is_proven_on_a_vm(bed: Bed) -> None:
+    """2026-12-22: a plan whose machine proof is the ops VMs alone declared `vm` and was refused for not declaring hostinger."""
+    plan = bed.root / PLAN_REL
+    text = plan.read_text(encoding="utf-8")
+    header = next(line for line in text.splitlines() if line.startswith("Live-Proof:"))
+    text = text.replace(header, "Live-Proof: vm -- the ops VMs alone")
+    old = next(line for line in text.splitlines() if "live-proof hostinger renet-live" in line)
+    text = text.replace(old, "  Accept: live-proof vm renet-live")
+    req = bed.request("renet-live", target="hostinger")
+    plan.write_text(text, encoding="utf-8")
+    _commit(bed.root, "the plan names the ops VMs")
+    out = bed.record(dataclasses.replace(req, target=LT.VM_TARGET, machine=None))
+    assert out.status == R.VERIFIED, out.message
+    assert out.row is not None
+    assert out.row["target"] == "vm"
+
+
 def test_target_vm_needs_a_box_that_accepts_a_machine_target_of_the_same_check(bed: Bed) -> None:
     req = dataclasses.replace(bed.request("cli-bench"), target=LT.VM_TARGET, check="renet-live")
     with pytest.raises(LP.RequestError, match="a vm run proves a box that accepts"):

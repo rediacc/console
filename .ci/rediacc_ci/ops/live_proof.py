@@ -380,8 +380,9 @@ def _read_plan(root: pathlib.Path, req: Request, check: LT.Check, world: World) 
             )
     proof = header.live_proof
     declared_targets = tuple(proof.targets) if proof is not None else ()
-    # A `vm` run proves a machine box first, so its plan declares the machine target (module docstring, THE PROOF ORDER).
-    wants = LT.VM_FIRST_TARGETS if req.target == LT.VM_TARGET else (req.target,)
+    # A `vm` run proves a machine box first, so its plan declares the machine target (module docstring, THE PROOF ORDER), or the ops VMs themselves when they are all the plan asks for.
+    vm_boxes = (LT.VM_TARGET, *LT.VM_FIRST_TARGETS)
+    wants = vm_boxes if req.target == LT.VM_TARGET else (req.target,)
     if not set(wants) & set(declared_targets):
         declared = ", ".join(declared_targets) or "none"
         raise RequestError(
@@ -402,11 +403,11 @@ def _read_plan(root: pathlib.Path, req: Request, check: LT.Check, world: World) 
             f"box {req.box} of {rel} carries no `Accept: live-proof <target> <check-id> [args]` line"
         )
     if req.target == LT.VM_TARGET:
-        # The machine box's own Accept line, of the same check; its machine argument names a machine of that target, not an ops VM.
-        if accept.target not in LT.VM_FIRST_TARGETS or accept.check != check.id:
+        # The machine box's own Accept line, or one that names the ops VMs, of the same check; a machine argument names a machine of that target, not an ops VM.
+        if accept.target not in vm_boxes or accept.check != check.id:
             raise RequestError(
                 f"box {req.box} accepts `{_accept_text(accept)}`; a {LT.VM_TARGET} run proves a box that accepts "
-                f"`live-proof {'|'.join(LT.VM_FIRST_TARGETS)} {check.id}`"
+                f"`live-proof {'|'.join(vm_boxes)} {check.id}`"
             )
         return _Plan(rel, touched, accept)
     wanted = LT.Accept(req.target, check.id, tuple(LT.check_args(req.machine)))
