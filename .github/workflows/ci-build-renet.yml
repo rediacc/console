@@ -550,8 +550,9 @@ jobs:
         shell: bash
         run: |
           cd private/renet
-          # Keep the version in sync with .ci/scripts/quality/lint.sh
-          GOLANGCI_VERSION="v2.14.0"
+          # Read from lint.sh, the pinned site, so this step cannot lag it.
+          GOLANGCI_VERSION="v$(sed -n 's/^GOLANGCI_VERSION="\([^"]*\)"$/\1/p' .ci/scripts/quality/lint.sh)"
+          [ "$GOLANGCI_VERSION" != "v" ] || { echo "::error::no GOLANGCI_VERSION in lint.sh"; exit 1; }
           # Installer pinned to the RELEASE TAG, not master. Piping a script from
           # a moving branch into sh means the thing being executed can change
           # between two runs of the same commit; the tagged copy cannot. The
