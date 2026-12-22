@@ -1,20 +1,18 @@
-## SESSION d778be9d 2026-12-22T09:12:06Z
+## SESSION d778be9d 2026-12-22T11:36:06Z
 
-Branch 1121-1, main checkout. Operator PRESENT, effort on (resumed 08:23Z after the Claude Code update).
+Branch 1121-1, main checkout. Operator PRESENT, effort `proof` since 10:35Z (4537baa70d): the hook asks for no writers, runners, surveys or backlog.
 
 ## Next action
-1. OPERATOR ORDER #1b687786 (automatic, faster proof runs). Files: .ci/cache/proof-auto/{findings.md,plan-draft.md,hand-drill-classes.jsonl}. Consultant (Fable) af8fcfb6d54ead22d; its commit order: stats, skip proven boxes (owed = a dry tick accepts), access checks first, renet source-identity digest (surfaces.py _digest), registrations + www deploy, portal driver, stop grace + pause re-read, decision module (no HEAD rule, tokens read from the heavy scope), switch, ticks as pending rows, timer + after-batch trigger + brief, hostinger, run rows, A1 carry. Implement INLINE, no writer agents, commits only in batch gaps, each test red first.
-   ANSWERED ASKED:2026-12-22T09:07Z: separate proof_auto switch (two levels stay, /pause in any checkout stops proofs); reuse VM proof when renet source identity + Go toolchain unchanged; unattended ticks wait for the next batch or session.
-   OPEN, ask again: hostinger update. Operator: restarting ALL repos makes sense for some cases, not all; 37 min is a lot, expects 1 min per repo; "check the remote server to see where do we spend the time". Now: read hostinger's journal read-only for 07:10-07:48Z (units rediacc-docker-*; 12 units, 2222 s, no per-unit times in the log). Code: private/renet/cmd/renet/daemons_upgrade.go restartUnit, recoverRepoContainers (5 min floor, health budget), restart-services --repo exists; renet-live needs stale_binary == [] for the whole machine (live_proof.py:645). Then consult af8fcfb6d54ead22d (scope of the restart, speed), then AskUserQuestion.
-   Then write scripts/dev/proof_stats.py (step logs .ci/cache/proof-cycle/steps-*.log: step lines with gap/start/end).
-2. In the next batch gap commit, one each: msg-heavylabel.txt (land_queue.py + test_dev_land_queue.py, tested green); PLAN-pricing-audience-tabs.md (R12, box PT13 20494a2d; run check:ci-plan-boxes and plan-record --update first); QUEUE.md + this STATE.
-3. Lease d778be9d-1776 (cyber) is HELD until the operator releases it, relayed by the cyber session (tmux 1:6, "landing-page-video-pipeline"). Never land it before.
-4. Land queue: batch 2958-2966+3002+3004 was in its gates at 08:58Z. Then 3001 (cross-OS repair) closes #5790580c; 3007 = a430579 + takeover a537; requeue aa442 (#d0c04b8f) and 1555 once the heavy-label fix is in. Marks: #33fc61e2, #c41887ba, #6a06621b.
-5. Running: writer ab73585d16711ae19 (tick-step defects), VM drill runner a32604e8e1bd40734 (evidence .ci/cache/pause/d778be9d/evidence-vm-20261222.md). Bench runner done: evidence-bench-20261222b.md; AP-L1 2a92e9a8 NOT ticked (its spec exited 1). Its findings to track: the cloudflare-workers-ai preset fails on the second tool turn (packages/cli/src/services/ai/provider.ts:470, content null gives HTTP 400), AI gateways missing on the bench account, spec 27-93 unreliable; next bench boxes config-unlock LV1-LV3.
-6. Prompt audit (/doctor) delivered, nothing applied; the operator may pick hunks. Conflicts awaiting a decision: output style vs CLAUDE.md on writer commits, hotfix push, merge condition; CLAUDE.md:48 "max 4" vs :157.
+1. PLAN-proof-auto.md (promoted) is the plan of operator order #1b687786; the lead writes inline. On the branch: proof level e3becb63ec, .ci/rediacc_ci/dev/proof_auto.py, scripts/dev/proof_stats.py, /proof a1f197fade, /proof afk + mail/cloud f110fa871d, tick-step fix 41b41be633. Next: PA5 owed = dry tick accepts, PA6 pause stops a cycle cleanly (STOP_GRACE_SECONDS in proof_cycle.py, marker re-read), PA7 pending ticks, PA8 timer + brief; then PA9 to PA15.
+2. PA4: the overlapped restart round is in lease d778be9d-1778 (renet ae42de2a, 66f1da08), entry 3012. After it lands: pinned VM proof, then the first hostinger round inside 02:00-06:00 (PA-L1).
+3. `mail` and `cloud` on hostinger: no fork, exec, sync, backup, restore; restart only 02:00-06:00; machine-wide licence renewal allowed (ASKED 11:06Z, 11:20Z).
+4. Drill runners (operator's choice), files under .ci/cache/pause/d778be9d/: bench a7244bd21166d9312 (evidence-bench-20261222d.md), VM aa1ad8a216abafa25 (evidence-vm-20261222c.md), hostinger a026971efa5de17db (evidence-hostinger-20261222.md): --confirm-grand gr11-1222 is allowed for that repository only and it must be deleted; check it is gone. Verify a PASS against its raw log before ticking; commit only between land batches.
+5. Lease d778be9d-1776 (cyber) is held on the operator's word (#6af67f43). Side session `partners` works in lease d778be9d-1779; its area is off limits here.
+6. Land batch 2980-2989 started 11:22Z; .ci/cache/pause/d778be9d/batch-wait.sh waits for its end. Reds to fix in a gap: check:ci-pin-registry, check:ci-prose-style (#9f9bf66d).
+7. Defects tracked today: #2aaa1d28 (first passkey for a recovery-only member, blocks config-unlock LV1-LV3 and machine-access), #39c882d4, #848aba13, #3a317823, #47e974ee, #dc80c1cc, #ef8fc22a, #b60401bb, #b309ebe1, #3c1e6e70, #5700161d.
 
 ## Owed ticks
-PLAN-free-tier-org-binding.md#566d3f08 #178833e6 #a0a7c4ec, machine-access LP-bench lp-5c54be92fd15 and LP-hostinger lp-d8abbeb6fddb (prerequisites first), licensing LP-hostinger after 1776. The box audit (`--box-audit d778be9d`) lists the rest.
+PLAN-proof-auto.md PA1 2d5ddb5d, PA2 4ae18f69, PA3 f27e4c06 are done and untied; PA15 79f53556 is partial. Never from DEPS-WAIVED lines: licensing 3f55c038 and 1cd8c75e wait on lease 1776; settings-ui 2d7cd699 8b0c0234 685ca0cd dd264104 on SU6; settings-ui a90c377d b6fbfb36 and machine-access 11388dba 2e537492 928bb627 eda27f9c on live runs or prerequisites. `--box-audit d778be9d` lists the rest.
 
 ## Big pieces
-Automatic proof runs (#1b687786); landing backlog (48 open, 34 set aside); 263 hand drills; licensing before 2027-01-17 (held lease 1776); org-binding takeover FB11-FB14; preview certifier port #a821ddbb.
+Automatic proofs (#1b687786); landing backlog (28 open, 38 set aside); 262 hand drills; pricing, licensing (due before 2027-01-17), comparison and import in held lease 1776; org-binding takeover FB11-FB14.

@@ -35,7 +35,8 @@ Measured 2026-12-18 to 2026-12-22 with `scripts/dev/proof_stats.py`: 16 cycles, 
 - [x] PA3 [lead] The start decision: load, memory, disk, core tokens, locks and the pause marker, each refusing alone and when unreadable. Accept: pytest test_dev_proof_auto.py rc 0.
     (ticked) 2026-12-22T11:49:36Z by d778be9d: commit:e3becb63ec and commit:a1f197fade the start decision; pytest test_dev_proof_auto.py rc=0
 - [ ] PA4 [lead] The overlapped restart round in the engine (R7). Accept: go test ./cmd/renet rc 0 in private/renet, then a VERIFIED VM proof.
-- [ ] PA5 [lead] A box is owed only when a dry tick would accept its proof, so proven steps are not proven again. Accept: a red-first test in test_dev_proof_cycle.py, rc 0.
+- [x] PA5 [lead] A box is owed only when a dry tick would accept its proof, so proven steps are not proven again. Accept: a red-first test in test_dev_proof_cycle.py, rc 0.
+    (ticked) 2026-12-22T11:54:48Z by d778be9d: commit:2c01283dd9; pytest test_dev_proof_cycle.py rc=0 (215 passed), each rule's test fails with the rule off
 - [ ] PA6 [lead] A pause stops a running cycle cleanly: the marker is read again after the proof lock and before each box, and VM teardown gets time to finish. Accept: a test with a slow teardown child, rc 0, and no process left.
   Depends on: PA3.
 - [ ] PA7 [lead] Unattended ticks are written as pending rows that the next landing batch or session applies (R4). Accept: a red-first test, rc 0.

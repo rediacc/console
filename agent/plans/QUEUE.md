@@ -396,8 +396,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 50 of 214.
-- Boxes done: 2821 of 3568 (79%).
-- Boxes open: 747.
+- Boxes done: 2822 of 3568 (79%).
+- Boxes open: 746.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -613,7 +613,7 @@ Promoted, from the plan files:
 | 210 | PLAN-landing-page-video-start.md | 0/6 | 6 open |
 | 211 | PLAN-pricing-audience-tabs.md | 1/17 | 16 open |
 | 212 | PLAN-licensing-monthly-machines.md | 0/12 | 12 open |
-| 213 | PLAN-proof-auto.md | 3/16 | 13 open |
+| 213 | PLAN-proof-auto.md | 4/16 | 12 open |
 | 214 | PLAN-comparison-import.md | 0/6 | 6 open |
 <!-- queue:progress:end -->
 
