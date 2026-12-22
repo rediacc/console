@@ -32,6 +32,8 @@ By default the unlock key also serves as the approval key. A person, or the orga
 
 Every member holds a recovery code (`RC1-`, 160 random bits) as an unlock key, and is asked to add a second unlock key, so losing one device never locks anyone out. The server refuses a removal that would leave the store with fewer than two key holders and no recovery code.
 
+A change to these keys takes a passkey tap over exactly that change, on top of the session. That covers adding, replacing or removing an unlock method, adding or removing a separate approval key, binding or clearing a passkey, and registering or replacing the member's personal key. Three flows need no tap, because the person holds no unlock method on the store's current key yet or changes none: a first-time member accepting an invite, a member re-invited after a key change, and a slot catching up after a key change under the secret it already has. A membership is accepted once, and the accept stores every unlock method in one step or none, so an accept that stopped halfway is simply repeated.
+
 ## Approvals
 
 A dangerous command is one that changes or deletes data on a machine or repository, as the command contract marks it.
