@@ -596,7 +596,7 @@
           "targets": ["bench"],
           "surfaces": ["account", "account-worker"],
           "deploy": "bench-cache",
-          "what": "rediacc_ci.ops.backup_maintenance_proof: a read-only query of the bench D1 event log over the last 24 hours: each maintenance phase with its runs, longest gap and span, no phase starved, and the audit sweep daily. It fails until the account records a backup_maintenance_run event, since a clean run writes none today",
+          "what": "rediacc_ci.ops.backup_maintenance_proof: a read-only query of the bench D1 event log: from the backup_maintenance_run day records, each maintenance phase with its runs, longest gap and span, no phase starved over 24 hours, and the audit sweep daily. It can pass once the records span 24 hours, about 25 hours after the deploy that first writes them",
           "steps": [
             {
               "id": "maintenance",
