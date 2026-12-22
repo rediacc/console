@@ -277,7 +277,8 @@ export function computeRoi(inputs: RoiInputs): RoiOutputs {
 /** Format a number as compact currency: $1.2M, $450K, $3,200 */
 export function formatCurrency(value: number): string {
   const abs = Math.abs(value);
-  const sign = value < 0 ? '-' : '';
+  // The mark keeps the minus in front of the amount in right-to-left text, where it would go behind it.
+  const sign = value < 0 ? '\u200e-' : '';
   if (abs >= 1_000_000) return `${sign}$${(abs / 1_000_000).toFixed(1)}M`;
   if (abs >= 10_000) return `${sign}$${Math.round(abs / 1_000)}K`;
   if (abs >= 1_000) return `${sign}$${Number(abs.toFixed(0)).toLocaleString('en-US')}`;

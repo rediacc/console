@@ -131,7 +131,8 @@ const interest = Astro.url.searchParams.get('interest') || '';
 
 @media (max-width: 48rem) {
   .contact-grid {
-    grid-template-columns: 1fr;
+    /* The interest list is as wide as its longest option; 0 lets the column be narrower than that. */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-8);
   }
 

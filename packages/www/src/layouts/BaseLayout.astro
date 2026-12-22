@@ -343,31 +343,37 @@ const dir = currentLang === 'ar' ? 'rtl' : 'ltr';
 
     <!-- Skip Navigation Styles -->
     <style>
-      .skip-nav {
-        position: absolute;
-        top: -100px;
-        inset-inline-start: 0;
-        z-index: var(--z-max);
-      }
-
+      /* Hidden by its own rule, never by an offset: the links used to be parked 100px above a box that was itself
+         100px above the page, so focus moved them to -100px, and a label that wrapped was taller than its offset. */
       .skip-nav-link {
-        position: absolute;
-        top: -100px;
+        position: fixed;
+        top: 0;
         inset-inline-start: var(--space-2);
+        z-index: var(--z-max);
+        width: max-content;
+        max-width: calc(100vw - 2 * var(--space-2));
         background: var(--color-text);
         color: var(--color-bg-alt);
         padding: var(--space-2) var(--space-4);
         text-decoration: none;
         font-size: var(--font-size-sm);
         border-radius: 0 0 var(--radius-sm) var(--radius-sm);
-        transition: top var(--transition-duration-slow) var(--ease-standard);
         border: 2px solid var(--color-bg-alt);
       }
 
+      .skip-nav-link:not(:focus) {
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        border: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
       .skip-nav-link:focus {
-        top: 0;
         outline: 3px solid var(--color-brand-primary);
-        outline-offset: 2px;
+        outline-offset: -5px;
       }
 
       .skip-nav-link:focus:hover {

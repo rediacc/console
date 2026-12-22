@@ -25,6 +25,8 @@
  *      belonged to. The only surviving cue was a 20%-alpha tint.
  *   4. LAYOUT SHIFT. The pricing page moved its plan table by 566px at 390 when its script
  *      arrived, a shift of 0.515 against the 0.1 that counts as good (scripts/lib/layout-shift.ts).
+ *   5. PAGE FRAME. Skip links off the screen with focus or shown without it, and a footer wider
+ *      than the window (scripts/lib/page-frame.ts).
  *
  * It runs against `packages/www/dist`, never a dev server: a long-lived dev server in a
  * busy tree goes stale and reports failures that are not in the shipped site.
@@ -36,6 +38,13 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { judgeShift, measureShift, SHIFT_VISITS, withoutBoot } from '../lib/layout-shift.ts';
+import {
+  FRAME_CONTROLS,
+  FRAME_ROUTES,
+  FRAME_WIDTHS,
+  judgeFrame,
+  measureFrame,
+} from '../lib/page-frame.ts';
 import { serveDist } from '../lib/serve-dist.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
@@ -199,8 +208,8 @@ const PROBE_SRC = String.raw`(() => {
   // /en/solutions/instant-recovery at 1024x768: right=1251 against a 1024 client width,
   // 227px of horizontal overflow with nothing visible on screen to explain it.
   //
-  // The repo carries FOUR more rules in the same shape (.cf-feature-info::after,
-  // .docs-card-description, .tvp-caption, .tvp-chapter-tooltip). None reproduces today,
+  // The repo carries THREE more rules in the same shape (.docs-card-description,
+  // .tvp-caption, .tvp-chapter-tooltip). None reproduces today,
   // which is exactly why this is an assertion and not a note: the next one to drift is
   // invisible to a reader and to every static check, because the element renders nothing.
   //
@@ -431,6 +440,19 @@ async function main(): Promise<void> {
       }
     }
 
+    // The frame every page shares, in the languages that strain it.
+    if (!routeArg) {
+      for (const route of FRAME_ROUTES) {
+        for (const width of FRAME_WIDTHS) {
+          const frame = await measureFrame(browser, `${base}${route}`, width);
+          measured += 1;
+          for (const detail of judgeFrame(frame)) {
+            findings.push({ route, viewport: `${width}px`, kind: 'page-frame', detail });
+          }
+        }
+      }
+    }
+
     if (selftest) {
       // CONTROL, one per assertion. A gate that cannot be shown to fail is a gate that has not been shown to run: each case below is the real defect, reconstructed.
       const controls: { name: string; probe: Probe; width: number; expect: string }[] = [
@@ -562,6 +584,14 @@ async function main(): Promise<void> {
       console.log(
         `  ${caught ? '\x1b[32mPASS\x1b[0m' : '\x1b[31mFAIL\x1b[0m'}  CONTROL: a block that opens only when its script runs is reported (${planted.total.toFixed(3)})`
       );
+      for (const c of FRAME_CONTROLS) {
+        const frame = await measureFrame(browser, `${base}${c.route}`, c.width, c.css);
+        const fired = judgeFrame(frame).some((detail) => detail.includes(c.expect));
+        allFired &&= fired;
+        console.log(
+          `  ${fired ? '\x1b[32mPASS\x1b[0m' : '\x1b[31mFAIL\x1b[0m'}  CONTROL: ${c.name} is reported`
+        );
+      }
       for (const c of controls) {
         const got = judge('control', 'control', c.width, c.probe);
         // An empty `expect` is the INVERSE control: this shape must produce nothing. Without it a tolerance can be tightened to zero and every run becomes a finding.
@@ -615,7 +645,7 @@ async function main(): Promise<void> {
   }
 
   console.log(
-    `\x1b[32m✓\x1b[0m ${measured} page/viewport pairs: CTA in the fold, reserved space occupied, columns labelled, nothing hidden overflowing, nothing moving while the pricing page loads.`
+    `\x1b[32m✓\x1b[0m ${measured} page/viewport pairs: CTA in the fold, reserved space occupied, columns labelled, nothing hidden overflowing, nothing moving while the pricing page loads, skip links and footer in place.`
   );
 }
 

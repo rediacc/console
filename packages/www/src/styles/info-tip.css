@@ -1,0 +1,116 @@
+/* The info tip (components/InfoTip.astro): a 16 px "i" in a circle and the text it opens. */
+
+.info-tip {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.info-tip[hidden] {
+  display: none;
+}
+
+/* The circle takes the "i"'s own colour: a border token is 1.5:1 on the page, under the 3:1 a control needs. */
+.info-tip-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  margin: 1px 0 0;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  line-height: 1;
+  cursor: help;
+}
+
+/* A 24 px hit area round the 16 px icon everywhere, 44 px on a touch screen (WCAG 2.5.8; the icon stays small). */
+.info-tip-icon::before {
+  content: '';
+  position: absolute;
+  inset: -0.25rem;
+}
+
+@media (pointer: coarse) {
+  .info-tip-icon::before {
+    inset: -0.875rem;
+  }
+}
+
+.info-tip-icon:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+/* The words around the icon may be bold, centred or upper case; the text is not. */
+.info-tip-text {
+  width: max-content;
+  max-width: min(16rem, calc(100vw - 1rem));
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--color-text);
+  color: var(--color-bg-alt);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--leading-normal);
+  letter-spacing: normal;
+  text-align: start;
+  text-transform: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* A tip that holds a picture: a light card, so the picture keeps its colours. */
+.info-tip-card {
+  width: 16rem;
+  padding: var(--space-3);
+  border-color: var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-alt);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-text);
+}
+
+/* Opened by the script, which writes left and top. */
+.info-tip-text:popover-open {
+  position: fixed;
+  inset: auto;
+}
+
+/* A tip is no dialog: the page behind it stays as it is. */
+.info-tip-text::backdrop {
+  display: none;
+}
+
+/* Without the script: closed takes no room at all, and hover or focus opens it above the icon. */
+.info-tip-text:not([popover]) {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + var(--space-2));
+  inset-inline-start: 0;
+  z-index: var(--z-popover);
+}
+
+.info-tip:hover .info-tip-text:not([popover]),
+.info-tip:focus-within .info-tip-text:not([popover]) {
+  display: block;
+}
+
+/* Without the script on a phone, an icon at the edge would open its text off the screen: it goes to the bottom of it. */
+@media (max-width: 48rem) {
+  .info-tip-text:not([popover]) {
+    position: fixed;
+    bottom: var(--space-2);
+    inset-inline: var(--space-2);
+    width: auto;
+    max-width: none;
+  }
+}

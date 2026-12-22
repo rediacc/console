@@ -32,6 +32,14 @@
   }
 }
 
+/* On a phone a button in the page may take two lines: a long label on one line was wider than the screen. */
+@media (max-width: 36rem) {
+  main .btn {
+    white-space: normal;
+    text-align: center;
+  }
+}
+
 /* Small tablets (576px and up) */
 @media (min-width: 36rem) {
   .footer-bottom {
@@ -57,8 +65,9 @@
   }
 }
 
-/* Desktop (1024px and up) */
-@media (min-width: 64rem) {
+/* Desktop (1200px and up). Not from 1024px: one word there can be wider than a sixth of the row ("Auftragsverarbeitungsvertrag"),
+   and a grid column never gets narrower than its longest word, so the footer pushed the whole page sideways. */
+@media (min-width: 75rem) {
   .footer-columns {
     grid-template-columns: auto repeat(5, 1fr);
   }

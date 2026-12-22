@@ -53,7 +53,6 @@ type PlanId = 'assessment' | 'program' | 'retainer';
 const buildMetrics = (planId: string) =>
   technicalMetrics.map((metric: any) => ({
     label: metric.label,
-    tooltip: metric.tooltip,
     value: technicalValues?.[planId as PlanId]?.[metric.key as keyof typeof technicalValues[PlanId]] ?? '—',
   }));
 ---

@@ -2,6 +2,7 @@
 import { EXTERNAL_LINKS } from '../config/constants';
 import { createTranslator } from '../i18n/utils';
 import type { Language } from '../i18n/types';
+import { moneyFormatter } from '../utils/money';
 import AccountLink from './AccountLink.astro';
 
 interface Props {
@@ -16,7 +17,7 @@ interface Props {
      */
     contactOnly?: boolean;
   };
-  metrics: Array<{ label: string; tooltip?: string; value: string }>;
+  metrics: Array<{ label: string; value: string }>;
   lang: Language;
 }
 
@@ -33,12 +34,7 @@ const planName = t(`pages.disasterRecovery.plans.${plan.id}.name`);
 const contactUs = t('pages.disasterRecovery.ui.contactUs');
 const contactUsSub = t('pages.disasterRecovery.ui.contactUsSub');
 const ctaLabel = t(`pages.disasterRecovery.ui.cta.${plan.id}.primary`);
-const priceFormatter = new Intl.NumberFormat(lang === 'en' ? 'en-US' : lang, {
-  style: 'currency',
-  currency: 'USD',
-  maximumFractionDigits: 0,
-});
-const formatPrice = (amount: number) => priceFormatter.format(amount);
+const formatPrice = moneyFormatter(lang);
 // Both prices on the card: the monthly one, then "or $X/yr" (the pricing page's shared price keys).
 const perMonth = t('pages.pricing.ui.price.perMonth');
 const orYearly = t('pages.pricing.ui.price.orYearly', { price: formatPrice(plan.annual) });
@@ -72,14 +68,6 @@ const orYearlyTemplate = t('pages.pricing.ui.price.orYearly', { price: '{{price}
   <ul class="cf-features">
     {metrics.map((metric) => (
       <li>
-        <span
-          class="cf-feature-info"
-          data-tooltip={metric.tooltip ?? metric.label}
-          aria-label={metric.tooltip ?? metric.label}
-          tabindex="0"
-        >
-          i
-        </span>
         <span><strong>{metric.value}</strong> {metric.label}</span>
       </li>
     ))}

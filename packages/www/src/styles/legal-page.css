@@ -18,8 +18,10 @@
   width: 100%;
 }
 
+/* The title grows with a phone's screen: at full size one German word ("Nutzungsbedingungen") is wider than it. */
 .legal-hero h1 {
-  font-size: var(--font-size-4xl);
+  font-size: clamp(1.75rem, 9vw, var(--font-size-4xl));
+  overflow-wrap: anywhere;
   font-weight: var(--font-weight-bold);
   margin-bottom: var(--space-4);
   color: white;
@@ -105,6 +107,8 @@
 }
 
 .legal-body h2 {
+  hyphens: auto;
+  overflow-wrap: anywhere;
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text);

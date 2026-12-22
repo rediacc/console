@@ -689,6 +689,8 @@ h4,
 h5,
 h6 {
   text-wrap: balance;
+  /* Only for a word wider than its line, such as "Geschäftskontinuität" at 320px: it pushed the page sideways. */
+  overflow-wrap: break-word;
 }
 
 p {
