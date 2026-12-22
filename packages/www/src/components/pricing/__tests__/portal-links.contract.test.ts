@@ -2,8 +2,8 @@
  * The contract between the site and the account portal (PLAN-pricing-audience-tabs.md PT12, R11): every portal link
  * the pricing page builds is parsed here with the portal's own parsers, private/account/web/src/lib/
  * application-intent.ts (the free Professional and Startup applications) and upgrade-intent.ts (a plan choice), and
- * must come back as the intent it was built for. A parameter renamed on either side fails this test. Skipped only
- * where the private account package is absent (a public checkout).
+ * must come back as the intent it was built for. A parameter renamed on either side fails this test. private/account
+ * is a submodule that every lane checks out, so a missing portal module fails here instead of skipping.
  */
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -32,7 +32,14 @@ const searchOf = (href: string) => {
   return url.search;
 };
 
-describe.skipIf(!existsSync(APPLICATION))('application links (application-intent.ts)', () => {
+describe('application links (application-intent.ts)', () => {
+  it('reads the checked-out portal module', () => {
+    expect(
+      existsSync(APPLICATION),
+      `private/account is not checked out: ${APPLICATION} is missing`
+    ).toBe(true);
+  });
+
   const load = async () => {
     const mod = (await import(/* @vite-ignore */ APPLICATION)) as {
       applicationIntentFromSearch: unknown;
@@ -84,7 +91,13 @@ describe.skipIf(!existsSync(APPLICATION))('application links (application-intent
   });
 });
 
-describe.skipIf(!existsSync(UPGRADE))('upgrade links (upgrade-intent.ts)', () => {
+describe('upgrade links (upgrade-intent.ts)', () => {
+  it('reads the checked-out portal module', () => {
+    expect(existsSync(UPGRADE), `private/account is not checked out: ${UPGRADE} is missing`).toBe(
+      true
+    );
+  });
+
   const load = async () => {
     const mod = (await import(/* @vite-ignore */ UPGRADE)) as { parseUpgradeIntent: unknown };
     return mod.parseUpgradeIntent as (

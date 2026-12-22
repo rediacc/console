@@ -126,6 +126,8 @@ describe('check-rule-registry control: a doc sentence saying "2 machines per slo
     expect(before.filter((f) => f.startsWith(where))).toEqual([]);
 
     const planted = structuredClone(real);
+    // The plant replaces exactly one occurrence, so the needle must be there once.
+    expect(page.split(RIGHT).length).toBe(2);
     planted.docs.en[FILE] = page.replace(RIGHT, STALE);
     const fresh = gate.runChecks(planted, registry).filter((f) => !before.includes(f));
     expect(fresh.some((f) => f.startsWith(where))).toBe(true);

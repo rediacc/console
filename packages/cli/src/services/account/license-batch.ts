@@ -25,11 +25,8 @@ import {
   scanRemoteRepoLicenses,
   writeRepoLicense,
 } from './license-machine.js';
-import {
-  type MachineOverLimit,
-  monthlyMachinesRefusal,
-  warnMachineOverLimit,
-} from './license-machine-limit.js';
+import type { MachineOverLimit } from './license-machine-limit.js';
+import { monthlyMachinesRefusal, warnMachineOverLimit } from './license-machine-limit.js';
 import { abuseRefusalHint } from './license-refusal.js';
 import type {
   RemoteRepoLicenseScanEntry,
