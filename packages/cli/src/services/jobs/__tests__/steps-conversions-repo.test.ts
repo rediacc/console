@@ -20,7 +20,7 @@ vi.mock('../../config/config-resources.js', () => ({
 
 const { REPO_CONVERSION_STEPS } = await import('../steps-conversions-repo.js');
 
-async function recordCommit(placement: Record<string, string>): Promise<void> {
+async function recordCommit(placement: { machine?: string; datastore?: string }): Promise<void> {
   repos.set('app:work', {
     repositoryGuid: 'work-guid',
     networkId: 100,

@@ -26,7 +26,7 @@ function refuse(
     target: { repo: { name: REF, state }, isOpsVm: false },
     policy: null,
     overrides: { grandRepos, clusterOps: null, source: 'env' },
-    confirmation: {},
+    confirmation: { granted: false },
   };
   const decision = decide(context);
   expect(decision.verdict).not.toBe('allow');
