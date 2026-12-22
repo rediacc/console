@@ -90,7 +90,7 @@
       "packages/cli/src/commands/backup-check.ts:210",
       "packages/cli/src/commands/backup-check.ts:229",
       "packages/cli/src/commands/backup-check.ts:239",
-      "packages/cli/src/services/executor/local-executor.ts:461"
+      "packages/cli/src/services/executor/local-executor.ts:471"
     ]
   }
 }

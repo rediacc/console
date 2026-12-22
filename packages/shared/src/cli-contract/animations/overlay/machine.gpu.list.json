@@ -61,7 +61,7 @@
       "packages/cli/src/commands/machine/gpu.ts:158",
       "packages/cli/src/commands/machine/gpu.ts:164",
       "private/renet/pkg/functions/commands/system.go:506",
-      "packages/cli/src/services/executor/local-executor.ts:399"
+      "packages/cli/src/services/executor/local-executor.ts:409"
     ]
   }
 }
