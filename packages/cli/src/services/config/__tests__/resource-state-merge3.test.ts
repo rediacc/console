@@ -223,6 +223,36 @@ describe('remote replay merges leaf by leaf', () => {
   });
 });
 
+describe('a commit pointer that an older version stored on a checkout', () => {
+  const COMMIT = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+  const lineage = { grandGuid: '11111111-1111-4111-8111-111111111111' };
+
+  it('goes back to the commit with the next push, also through a replay, and is reported once', async () => {
+    const repositories = {
+      [COMMIT]: {
+        grand: 'c1',
+        tags: {
+          c1: { ...lineage, repositoryGuid: 'ffffffff-ffff-4fff-8fff-ffffffffffff' },
+          latest: { ...lineage, repositoryGuid: COMMIT, immutable: true },
+        },
+      },
+    };
+    h.cache.resources = { ...h.cache.resources, repositories: structuredClone(repositories) };
+    h.server.resources = { ...h.server.resources, repositories: structuredClone(repositories) };
+    const view = openRemote();
+    anotherDevicePushes((machines) => {
+      machines.m1.user = 'deploy';
+    });
+    const machines = view.getMachines();
+    machines.m2 = { ...machines.m2, user: 'admin' };
+    await view.setMachines(machines);
+    await view.setMachines({ ...view.getMachines(), m3: { ip: '192.0.2.3', user: 'root' } });
+
+    expect(h.server.resources?.repositories?.[COMMIT].grand).toBe('latest');
+    expect(stderr.filter((line) => line.includes(COMMIT))).toHaveLength(1);
+  });
+});
+
 const LOCAL = 'merge3-local';
 
 function localPath(): string {

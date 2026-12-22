@@ -3941,6 +3941,7 @@
       "conflictRetryExhaustedHead": "配置 \"{{config}}\" 在 3 次尝试后仍有冲突：服务器版本为 v{{version}}（由 {{author}} 于 {{age}} 前更新）。请运行 `{{cmd}}` 后重试。",
       "unknownAuthor": "另一台设备",
       "mergeKeptLocal": "配置 {{config}}：{{pointer}} 在 v{{version}} 中也被修改过，已保留本命令的值",
+      "commitPointerRepaired": "配置 {{config}}：提交 {{commit}} 的名称原先指向其检出副本 \"{{tag}}\"，现已恢复为指向该提交",
       "preconditionFailed": "配置“{{config}}”：服务器拒绝了删除 {{paths}} 的更改，因为此设备无法证明它见过已存储的值。请用“{{cmd}}”刷新后重新运行该命令。",
       "secretStore": {
         "keyctlMissing": "此设备没有地方保存其配置存储密钥： 未安装 `keyctl`，因此无法使用内核密钥环。 未保存任何内容。 请安装 keyutils 软件包，或设置 REDIACC_SECRET_STORE=file，改为将密钥保存在磁盘上的文件中（权限 0600）。",

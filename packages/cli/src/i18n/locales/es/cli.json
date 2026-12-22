@@ -3941,6 +3941,7 @@
       "conflictRetryExhaustedHead": "La configuración \"{{config}}\" sigue en conflicto tras 3 intentos: el servidor está en la v{{version}} (de {{author}}, hace {{age}}). Ejecute `{{cmd}}` y vuelva a intentarlo.",
       "unknownAuthor": "otro dispositivo",
       "mergeKeptLocal": "configuración {{config}}: {{pointer}} también cambió en v{{version}}; se conservó el valor de este comando",
+      "commitPointerRepaired": "configuración {{config}}: el nombre del commit {{commit}} apuntaba a su checkout \"{{tag}}\"; ahora vuelve a designar el commit",
       "preconditionFailed": "Configuración \"{{config}}\": el servidor rechazó un cambio que elimina {{paths}}, porque este dispositivo no pudo demostrar que había visto los valores guardados. Actualiza con \"{{cmd}}\" y vuelve a ejecutar el comando.",
       "secretStore": {
         "keyctlMissing": "Este dispositivo no tiene dónde guardar su clave del almacenamiento de configuración: `keyctl` no está instalado, así que el llavero del kernel queda fuera de alcance. No se guardó nada. Instala el paquete keyutils, o define REDIACC_SECRET_STORE=file para guardar la clave en un archivo en disco (modo 0600).",

@@ -3941,6 +3941,7 @@
       "conflictRetryExhaustedHead": "설정 \"{{config}}\"이(가) 3번 시도한 뒤에도 계속 충돌합니다. 서버는 v{{version}}입니다({{author}}, {{age}} 전). `{{cmd}}`을(를) 실행한 뒤 다시 시도하세요.",
       "unknownAuthor": "다른 기기",
       "mergeKeptLocal": "설정 {{config}}: {{pointer}}이(가) v{{version}}에서도 변경되었지만, 이 명령의 값을 유지했습니다",
+      "commitPointerRepaired": "설정 {{config}}: 커밋 {{commit}}의 이름이 체크아웃 \"{{tag}}\"을(를) 가리키고 있어, 다시 커밋을 가리키도록 바로잡았습니다",
       "preconditionFailed": "구성 \"{{config}}\": 이 기기가 저장된 값을 확인했다는 것을 증명하지 못해, 서버가 {{paths}}을(를) 제거하는 변경을 거부했습니다. \"{{cmd}}\"로 새로 고친 뒤 명령을 다시 실행하세요.",
       "secretStore": {
         "keyctlMissing": "이 기기에는 설정 스토리지용 키를 보관할 곳이 없습니다: `keyctl`이 설치되어 있지 않아 커널 키링을 사용할 수 없습니다. 저장된 것은 없습니다. keyutils 패키지를 설치하거나, REDIACC_SECRET_STORE=file을 설정해 키를 디스크의 파일(모드 0600)에 보관하세요.",

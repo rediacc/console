@@ -3941,6 +3941,7 @@
       "conflictRetryExhaustedHead": "設定 \"{{config}}\" は3回試行しても競合が解消されません。サーバーはv{{version}}です（{{author}}が{{age}}前に更新）。`{{cmd}}` を実行してから再試行してください。",
       "unknownAuthor": "別のデバイス",
       "mergeKeptLocal": "設定 {{config}}: {{pointer}} は v{{version}} でも変更されていましたが、このコマンドの値を残しました",
+      "commitPointerRepaired": "設定 {{config}}: コミット {{commit}} の名前がチェックアウト \"{{tag}}\" を指していたため、コミット自体を指すように直しました",
       "preconditionFailed": "構成「{{config}}」: {{paths}} を削除する変更をサーバーが拒否しました。保存済みの値を確認したことを、このデバイスが証明できなかったためです。「{{cmd}}」で更新してから、コマンドを再実行してください。",
       "secretStore": {
         "keyctlMissing": "このデバイスには設定ストレージ用のキーを保管する場所がありません: `keyctl` がインストールされていないため、カーネルキーリングを利用できません。 何も保存されていません。 keyutils パッケージをインストールするか、REDIACC_SECRET_STORE=file を設定してキーをディスク上のファイル (モード 0600) に保管してください。",

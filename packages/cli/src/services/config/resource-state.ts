@@ -39,6 +39,7 @@ import type {
   SSHContent,
 } from '../../types/index.js';
 import { outputService } from '../core/output.js';
+import { grandTagFor, isCommitFamily } from './config-resources-resolve.js';
 import { announcePush, isNoopPush } from './push-visibility.js';
 import { formatConflictExhausted, mergeRemoteIntoCache, writeRemoteCache } from './remote-cache.js';
 import { assertStoredKeyConsent } from './stored-key-consent.js';
@@ -111,17 +112,6 @@ export function flattenRepositories(
   return flat;
 }
 
-/** Which tag is the production (grand) line: grandGuid unset or self-referential. */
-function deriveGrand(tags: Record<string, RepoRecord>): string {
-  const keys = Object.keys(tags).sort((a, b) => Number(a > b) - Number(a < b));
-  const grands = keys.filter((t) => {
-    const g = tags[t].grandGuid;
-    return !g || g === tags[t].repositoryGuid;
-  });
-  if (grands.includes('latest')) return 'latest';
-  return grands[0] ?? keys[0];
-}
-
 interface FamilyGroup {
   tags: Record<string, RepoRecord>;
   runtime: Record<string, RepoRuntime>;
@@ -144,8 +134,14 @@ function groupFlatRepos(flat: Record<string, RepositoryConfig>): Map<string, Fam
   return grouped;
 }
 
-/** Decompose the flat view back into v3 families + state.repos. */
-function decomposeRepositories(flat: Record<string, RepositoryConfig>): {
+/**
+ * Decompose the flat view back into v3 families + state.repos. The flat view carries no grand
+ * pointer, so `recorded` (the families of the document being written over) supplies the stored ones.
+ */
+function decomposeRepositories(
+  flat: Record<string, RepositoryConfig>,
+  recorded: Readonly<Record<string, RepoFamily>>
+): {
   families: Record<string, RepoFamily>;
   stateRepos: Record<string, Record<string, RepoRuntime>>;
 } {
@@ -153,8 +149,10 @@ function decomposeRepositories(flat: Record<string, RepositoryConfig>): {
   const families: Record<string, RepoFamily> = {};
   const stateRepos: Record<string, Record<string, RepoRuntime>> = {};
   for (const [base, group] of grouped) {
+    const stored = base in recorded ? recorded[base].grand : undefined;
     families[base] = {
-      grand: deriveGrand(group.tags),
+      // A group holds at least one tag, so the rule always answers.
+      grand: grandTagFor(base, group.tags, stored) ?? DEFAULTS.REPOSITORY.TAG,
       tags: group.tags,
       ...(group.placement ? { placement: group.placement } : {}),
     };
@@ -227,7 +225,10 @@ function loadLocalState(source: RdcConfig): LocalState {
  * as the whole section deleted, a conflict with any record another writer added.
  */
 function persistPatch(state: LocalState, cfg: RdcConfig, keepEmpty = false): RdcConfig {
-  const { families, stateRepos } = decomposeRepositories(state.repositories);
+  const { families, stateRepos } = decomposeRepositories(
+    state.repositories,
+    cfg.resources?.repositories ?? {}
+  );
   const sshContent = state.sshContent;
   const section = <T extends object>(rec: T): T | undefined => (keepEmpty ? rec : nonEmpty(rec));
   return {
@@ -254,6 +255,22 @@ function persistPatch(state: LocalState, cfg: RdcConfig, keepEmpty = false): Rdc
       repos: section(stateRepos),
     },
   };
+}
+
+/**
+ * Say on stderr which commit pointers a write corrected. Older versions could store a commit's
+ * pointer on a checkout of it; reads already take such a GUID as the commit (`grandTagsOf`), and the
+ * first write stores the right pointer, so each repair is reported once.
+ */
+function announcePointerRepairs(configName: string, before: RdcConfig, after: RdcConfig): void {
+  const written = after.resources?.repositories ?? {};
+  for (const [commit, family] of Object.entries(before.resources?.repositories ?? {})) {
+    if (!(commit in written) || !isCommitFamily(commit, family.tags)) continue;
+    if (family.grand === written[commit].grand) continue;
+    outputService.warn(
+      t('commands.vault.commitPointerRepaired', { config: configName, commit, tag: family.grand })
+    );
+  }
 }
 
 // =============================================================================
@@ -333,12 +350,16 @@ export class LocalResourceState implements ResourceState {
    * The view was loaded when the command started, and another process may have written the file since. Writing the view whole put that stale copy back and deleted every record the other process added in between (a `repo create` that exited 0 lost its entry to a longer command that persisted later, 2026-10-15). Inside the lock, this process's edits are rebased onto the file as it is now, leaf by leaf (`rebaseOnto`), as RemoteResourceState rebases onto a fresh server copy.
    */
   private async persist(): Promise<void> {
-    await configFileStorage.update(this.configName, (cfg) => {
+    // The last run of the updater is the one that was written, so its input is what the write replaced.
+    const replaced: { config?: RdcConfig } = {};
+    const written = await configFileStorage.update(this.configName, (cfg) => {
+      replaced.config = structuredClone(cfg);
       const next = rebaseOnto(this.configName, this.base, this.state, cfg, cfg.version);
       // Re-seat on what is written, in its on-disk keys (a bare `name` is stored as `name:<default tag>`), so the next persist diffs like against like.
       this.state = loadLocalState(next);
       return next;
     });
+    if (replaced.config) announcePointerRepairs(this.configName, replaced.config, written);
     this.base = structuredClone(this.state);
   }
 }
@@ -568,6 +589,7 @@ export class RemoteResourceState implements ResourceState {
       const from = this.version;
       this.version = result.version;
       announcePush(this.configName, from, result.version, merged, base);
+      announcePointerRepairs(this.configName, base, merged);
       let cached: RdcConfig = merged;
       await configFileStorage.updateCache(this.configName, () => {
         cached = mergeRemoteIntoCache(merged, merged, result.version);

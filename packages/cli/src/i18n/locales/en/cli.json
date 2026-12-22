@@ -4004,6 +4004,7 @@
       "conflictRetryExhaustedHead": "Config \"{{config}}\" is still conflicting after 3 attempts: the server is at v{{version}} (by {{author}}, {{age}} ago). Run `{{cmd}}` and retry.",
       "unknownAuthor": "another device",
       "mergeKeptLocal": "config {{config}}: {{pointer}} was also changed in v{{version}}; this command's value was kept",
+      "commitPointerRepaired": "config {{config}}: the name of commit {{commit}} pointed at its checkout \"{{tag}}\"; it means the commit again",
       "preconditionFailed": "Config \"{{config}}\": the server refused a change that removes {{paths}}, because this device could not prove it saw the stored values. Refresh with \"{{cmd}}\" and run the command again.",
       "passkeySecretMissing": "This device no longer holds its key for config storage (on Linux the kernel keyring is emptied at every restart). Enroll this device again with: {{cmd}}",
       "passkeySecretNotEnrolled": "This config is not enrolled for config storage on this device. Enroll this device with: {{cmd}}",

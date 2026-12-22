@@ -3941,6 +3941,7 @@
       "conflictRetryExhaustedHead": "\"{{config}}\" yapılandırması 3 denemeden sonra hâlâ çakışıyor: sunucu v{{version}} sürümünde ({{author}} tarafından, {{age}} önce). `{{cmd}}` komutunu çalıştırıp yeniden deneyin.",
       "unknownAuthor": "başka bir cihaz",
       "mergeKeptLocal": "{{config}} yapılandırması: {{pointer}} v{{version}} sürümünde de değişmişti; bu komutun değeri korundu",
+      "commitPointerRepaired": "{{config}} yapılandırması: {{commit}} commit'inin adı, ondan alınan \"{{tag}}\" checkout'unu gösteriyordu; artık yeniden commit'in kendisini gösteriyor",
       "preconditionFailed": "\"{{config}}\" yapılandırması: sunucu {{paths}} öğesini kaldıran bir değişikliği reddetti, çünkü bu cihaz kayıtlı değerleri gördüğünü kanıtlayamadı. \"{{cmd}}\" ile yenileyip komutu tekrar çalıştırın.",
       "secretStore": {
         "keyctlMissing": "Bu cihazın yapılandırma depolaması anahtarını tutacak yeri yok: `keyctl` kurulu değil, bu yüzden çekirdek anahtarlığına ulaşılamıyor. Hiçbir şey kaydedilmedi. keyutils paketini kurun ya da anahtarı diskte bir dosyada (0600 kipi) tutmak için REDIACC_SECRET_STORE=file ayarlayın.",

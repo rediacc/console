@@ -3941,6 +3941,7 @@
       "conflictRetryExhaustedHead": "Konfiguration \"{{config}}\" steht auch nach 3 Versuchen im Konflikt: Der Server steht bei v{{version}} (von {{author}}, vor {{age}}). Führen Sie `{{cmd}}` aus und versuchen Sie es erneut.",
       "unknownAuthor": "einem anderen Gerät",
       "mergeKeptLocal": "Konfiguration {{config}}: {{pointer}} wurde auch in v{{version}} geändert; der Wert dieses Befehls wurde beibehalten",
+      "commitPointerRepaired": "Konfiguration {{config}}: Der Name des Commits {{commit}} zeigte auf dessen Checkout \"{{tag}}\"; er steht jetzt wieder für den Commit",
       "preconditionFailed": "Konfiguration „{{config}}“: Der Server hat eine Änderung abgelehnt, die {{paths}} entfernt, weil dieses Gerät nicht nachweisen konnte, dass es die gespeicherten Werte kannte. Aktualisieren Sie mit „{{cmd}}“ und führen Sie den Befehl erneut aus.",
       "secretStore": {
         "keyctlMissing": "Dieses Gerät hat keinen Ort für seinen Schlüssel zum Konfigurationsspeicher: `keyctl` ist nicht installiert, der Kernel-Schlüsselbund ist also nicht erreichbar. Es wurde nichts gespeichert. Installiere das Paket keyutils oder setze REDIACC_SECRET_STORE=file, um den Schlüssel stattdessen in einer Datei auf der Festplatte (Modus 0600) abzulegen.",

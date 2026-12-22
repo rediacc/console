@@ -3941,6 +3941,7 @@
       "conflictRetryExhaustedHead": "Konfiguratsioon \"{{config}}\" on 3 katse järel endiselt vastuolus: server on versioonil v{{version}} (autor: {{author}}, {{age}} tagasi). Käivitage `{{cmd}}` ja proovige uuesti.",
       "unknownAuthor": "teine seade",
       "mergeKeptLocal": "konfiguratsioon {{config}}: {{pointer}} muutus ka versioonis v{{version}}; selle käsu väärtus jäi alles",
+      "commitPointerRepaired": "konfiguratsioon {{config}}: sissekande {{commit}} nimi osutas sellest tehtud hargnemisele \"{{tag}}\"; nüüd tähistab see taas sissekannet",
       "preconditionFailed": "Konfiguratsioon „{{config}}“: server lükkas tagasi muudatuse, mis eemaldab {{paths}}, sest see seade ei suutnud tõestada, et nägi salvestatud väärtusi. Värskendage käsuga „{{cmd}}“ ja käivitage käsk uuesti.",
       "secretStore": {
         "keyctlMissing": "Sellel seadmel pole kohta, kus hoida oma konfiguratsioonihoidla võtit: `keyctl` ei ole paigaldatud, seega pole kerneli võtmerõngas kättesaadav. Midagi ei salvestatud. Paigalda pakett keyutils või määra REDIACC_SECRET_STORE=file, et hoida võtit selle asemel kettal failis (režiim 0600).",
