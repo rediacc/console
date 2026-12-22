@@ -2010,16 +2010,18 @@ def vm_deferred_note(tree):
 
 
 def _drills_step(ctx):
-    """The `drills` Outcome, or None when vm:check's receipt-first precondition already holds for the snapshot tree. A missing backup receipt runs its producing drills in order; the first red drill stops there."""
+    """The `drills` Outcome, or None when vm:check's receipt-first precondition already holds for the snapshot tree. A missing backup receipt runs every producing drill in order: each boots its own server over its own throwaway data, so a red one stops none of the others, and the detail names every red one with the first one's rc."""
     ok, _text = ctx.runners.receipt(ctx.tree, head_tree_of(ctx.tree))
     if ok:
         return None
+    reds: list[tuple[int, str]] = []
     for name in BACKUP_DRILLS:
         got = ctx.runners.drill(ctx.tree, name)
         rc, why = got if isinstance(got, tuple) else (got, "")
         if rc != 0:
-            detail = "drill %s" % name + (": %s" % why if why else "")
-            return Outcome(rc, detail)
+            reds.append((rc, "drill %s" % name + (": %s" % why if why else "")))
+    if reds:
+        return Outcome(reds[0][0], "; ".join(detail for _rc, detail in reds))
     ok, text = ctx.runners.receipt(ctx.tree, head_tree_of(ctx.tree))
     if not ok:
         return Outcome(

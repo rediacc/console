@@ -3937,6 +3937,26 @@ def test_batch_accepts_run_nothing_for_a_lease_that_is_not_judged(repo):
     assert (repo / "accept.ran").is_file(), "control: a judged lease's accept command runs"
 
 
+def test_batch_accepts_name_every_red_command_of_a_lease(repo):
+    """Operator rule 2026-12-22: the loop left a lease at its first red or killed command, so its later ones stayed unread until the next landing."""
+    lines: list[str] = []
+    message = NONE_BOX + "Land-Check: exit 3\nLand-Check: touch later.ran\nLand-Check: exit 4\n"
+    killed = NONE_BOX + "Land-Check: exit 137\nLand-Check: exit 5\n"
+    landed = [_landed(repo, "l1", [message], ["f1.txt"]), _landed(repo, "l2", [killed], ["f2.txt"])]
+    judged = {"l1": ["f1.txt"], "l2": ["f2.txt"]}
+    red, blind = run._batch_accepts(landed, run.Runner(lines.append), judged)
+    assert (repo / "later.ran").is_file(), lines
+    assert red == {
+        "l1": "check `exit 3` is red; check `exit 4` is red",
+        "l2": "check `exit 5` is red",
+    }, lines
+    assert blind == {}, "a lease with a real red is red, whatever else was killed"
+    only = [_landed(repo, "l3", [NONE_BOX + "Land-Check: exit 137\n"], ["f3.txt"])]
+    red, blind = run._batch_accepts(only, run.Runner(lines.append), {"l3": ["f3.txt"]})
+    assert red == {}, "CONTROL: a kill alone is no red"
+    assert "exit 137" in blind["l3"], blind
+
+
 # ---- #17ede5e7 (3): review-mark names the landed commit's test files with --test ----
 
 

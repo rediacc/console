@@ -2098,11 +2098,18 @@ def test_a_red_drill_stops_before_vm_and_names_the_drill(repo, fake):
     assert "vm" not in fake.kinds()
 
 
-def test_a_red_first_drill_skips_the_second(repo, fake):
+def test_a_red_first_drill_does_not_skip_the_second(repo, fake):
+    """Each drill boots its own server over its own throwaway data (operator rule 2026-12-22: a failure stops only what depends on it)."""
     fake.receipt_ok = False
     fake.rcs["drill-backup"] = 1
-    cycle(repo, fake)
-    assert ("drill", "backup-onprem") not in fake.calls
+    fake.rcs["drill-backup-onprem"] = 3
+    rc, out = cycle(repo, fake)
+    assert rc == 1
+    assert ("drill", "backup-onprem") in fake.calls
+    assert step_of(out, "drills") == ["drills", "rc=1"]
+    for name in ("drill backup: ", "drill backup-onprem: "):
+        assert name in line_of(out, "drills"), "one line names every red drill"
+    assert "vm" not in fake.kinds(), "vm:check needs the receipt of both"
 
 
 def test_green_drills_that_leave_the_receipt_missing_stop_before_vm(repo, fake):

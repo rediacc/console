@@ -4618,7 +4618,7 @@ def _accept_dir(live, command, changed, emit):
 
 
 def _batch_accepts(landed, run, judged):
-    """`(red, unjudged)`, each `{lease id: detail}`, from the accept commands of the leases in `judged`: every distinct command once per directory, with the land lock held. A killed command runs once more and then reads unjudged, never red."""
+    """`(red, unjudged)`, each `{lease id: detail}`, from the accept commands of the leases in `judged`: every distinct command once per directory, with the land lock held. A red command stops none of the ones after it, and the detail names every red one. A killed command runs once more and then reads unjudged, never red; a lease with a red command is red whatever else of it was killed."""
     red: dict = {}
     blind: dict = {}
     seen: dict = {}
@@ -4634,6 +4634,8 @@ def _batch_accepts(landed, run, judged):
                 "it landed commits that change no path and names no accept command, so nothing can judge it"
             )
             continue
+        reds: list[str] = []
+        killed: list[str] = []
         for command in commands:
             cwd = _accept_dir(entry.item.plan.live, command, judged[name], run.emit)
             key = (str(cwd), command)
@@ -4654,11 +4656,13 @@ def _batch_accepts(landed, run, judged):
                     "step check %s %s rc=%d %s UNJUDGED %s"
                     % (name, command, rc, run.elapsed(), tail)
                 )
-                blind[name] = "accept command `%s` was killed or timed out (rc %d)" % (command, rc)
-                break
-            if run.step("check %s %s" % (name, command), rc, tail):
-                red[name] = "check `%s` is red" % command
-                break
+                killed.append("accept command `%s` was killed or timed out (rc %d)" % (command, rc))
+            elif run.step("check %s %s" % (name, command), rc, tail):
+                reds.append("check `%s` is red" % command)
+        if reds:
+            red[name] = "; ".join(reds)
+        elif killed:
+            blind[name] = "; ".join(killed)
     return red, blind
 
 
