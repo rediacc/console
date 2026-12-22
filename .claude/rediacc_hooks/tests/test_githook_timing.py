@@ -231,6 +231,28 @@ def test_process_ms_reads_the_named_procfs_root(monkeypatch, tmp_path):
     assert GH.process_ms() == round((100.0 - 1000 / hertz) * 1000, 1)
 
 
+def test_start_ticks_reads_the_named_procfs_root(monkeypatch, tmp_path):
+    fields = ["S"] + ["0"] * 18 + ["4242"]
+    (tmp_path / "77").mkdir()
+    (tmp_path / "77" / "stat").write_text(
+        "77 (a ) b) " + " ".join(fields) + " 0\n", encoding="ascii"
+    )
+    monkeypatch.setattr(GH, "PROCFS_ROOT", str(tmp_path))
+    assert GH._start_ticks(77) == 4242
+
+
+def test_start_ticks_is_zero_when_procfs_is_absent(monkeypatch, tmp_path):
+    monkeypatch.setattr(GH, "PROCFS_ROOT", str(tmp_path / "no-procfs"))
+    assert GH._start_ticks(os.getpid()) == 0
+
+
+def test_start_ticks_is_zero_when_the_stat_is_unparseable(monkeypatch, tmp_path):
+    (tmp_path / "77").mkdir()
+    (tmp_path / "77" / "stat").write_text("garbage", encoding="ascii")
+    monkeypatch.setattr(GH, "PROCFS_ROOT", str(tmp_path))
+    assert GH._start_ticks(77) == 0
+
+
 def test_git_hook_rows_stay_out_of_the_guard_budgets():
     path = pathlib.Path(__file__).resolve().parents[2] / "hooks" / "stop" / "wl_hookreport.py"
     spec = importlib.util.spec_from_file_location("wl_hookreport_git_rows", path)
