@@ -106,10 +106,12 @@ function stripQuoted(cmd: string): string {
  * `node scripts/with-dist-lock.mjs [--lock-dir <dir>] -- [sh -c '<body>' | <command>]`
  * is `<body>` / `<command>`. Unwrapped BEFORE quote neutralisation, because the quoted `sh -c`
  * body is exactly what the neutraliser erases (packages/www `build` lost its
- * generate-search-index edge that way). Only this named wrapper is read through.
+ * generate-search-index edge that way). Only this named wrapper is read through: the repo's
+ * `scripts/with-dist-lock.mjs`, reached by its own path with any `./` or `../` hops, never a
+ * same-named file in another folder or a longer name ending in it.
  */
 const DIST_LOCK_RE =
-  /(?:\bnode\s+)?(?:\S*\/)?with-dist-lock\.mjs\s+(?:--lock-dir\s+\S+\s+)?--\s+(?:sh\s+-c\s+(?:'([^']*)'|"((?:[^"\\]|\\.)*)")|)/g;
+  /(?:\bnode\s+)?(?<![\w./-])(?:(?:\.\.?\/)*scripts\/)with-dist-lock\.mjs\s+(?:--lock-dir\s+\S+\s+)?--\s+(?:sh\s+-c\s+(?:'([^']*)'|"((?:[^"\\]|\\.)*)")|)/g;
 
 function unwrapDistLock(cmd: string): string {
   return cmd.replace(
@@ -797,6 +799,19 @@ function control(): void {
       );
       if (direct[0] !== 'scripts/gen/gen-x.ts') {
         fail('the dist-lock wrapper around a direct command hides the command');
+      }
+      // CONTROL: a same-named file outside scripts/ or a longer name ending in the wrapper's is not the wrapper (review 12af1f99.1).
+      for (const impostor of [
+        `node tools/with-dist-lock.mjs -- sh -c '${body}'`,
+        `node scripts/xwith-dist-lock.mjs -- sh -c '${body}'`,
+        `node vendor/scripts/with-dist-lock.mjs -- sh -c '${body}'`,
+      ]) {
+        if (leaves(impostor).includes('biome')) {
+          fail(`a look-alike of the dist-lock wrapper was read through: ${impostor}`);
+        }
+      }
+      if (!leaves(`node ../../scripts/with-dist-lock.mjs -- sh -c '${body}'`).includes('biome')) {
+        fail('the dist-lock wrapper reached by a relative hop is not read through');
       }
       // CONTROL: an unknown wrapper is still the wrapper, never read through.
       if (leaves(`node scripts/other-wrapper.mjs -- sh -c '${body}'`).includes('biome')) {
