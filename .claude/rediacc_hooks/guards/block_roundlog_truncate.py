@@ -1041,6 +1041,8 @@ class _V(NamedTuple):
 _DATA = _V("data")
 _UNK = _V("unk")
 _MAX_LITS = 16
+# The unknown directory in front of a fixed file name: an f-string path whose holes all sit before its last `/`. No glob character and no log stem, so only the name after it is judged.
+_UNKNOWN_DIR = "\x00/"
 
 
 def _vjoin(a: _V | None, b: _V | None) -> _V | None:
@@ -1048,6 +1050,10 @@ def _vjoin(a: _V | None, b: _V | None) -> _V | None:
     if a is None or b is None:
         return b if a is None else a
     if a.kind != b.kind:
+        # `p = pathlib.Path(p)`: a literal string and a literal path name the same files, and reading both as a path judges every write through either (a `str.replace` on it reads as a rename, which is the stricter way to be wrong).
+        if {a.kind, b.kind} == {"data", "path"} and a.lits is not None and b.lits is not None:
+            both = a.lits | b.lits
+            return _V("path", both if len(both) <= _MAX_LITS else None)
         return _UNK
     if a.kind in ("func", "module"):
         return a if a.lits == b.lits else _UNK
@@ -1146,8 +1152,10 @@ def _mode_replaces(mode: str) -> bool:
 class _PythonReader:
     """One walk of a parsed python program. `sites` are the targets of its writes (the literal strings each may name, or None), `lost` is why it could not be followed."""
 
-    def __init__(self, tree: ast.AST) -> None:
+    def __init__(self, tree: ast.AST, unnamed: bool = False) -> None:
         self.tree = tree
+        # No round log is named by the program or the command around it, so a path whose file name alone is fixed is judged on that name.
+        self.unnamed = unnamed
         self.env: dict[str, _V] = {}
         self.defs: dict[str, ast.FunctionDef | ast.Lambda] = {}
         self.rets: dict[str, _V] = {}
@@ -1313,6 +1321,9 @@ class _PythonReader:
     def elem(self, value: _V | None) -> _V | None:
         """What iterating or indexing `value` yields."""
         if value is None or value.kind in ("data", "path"):
+            # A slice or an element of a partly known path no longer ends in its file name.
+            if value is not None and any(_UNKNOWN_DIR in text for text in value.lits or ()):
+                return _V(value.kind)
             return value
         return _DATA if value.kind == "handle" else _UNK
 
@@ -1464,7 +1475,10 @@ class _PythonReader:
                         spelled = frozenset(a + b for a in spelled for b in piece)
                         if len(spelled) > _MAX_LITS or any(len(t) > 512 for t in spelled):
                             spelled = None
-            return _V("data", spelled) if spelled else _DATA
+            if spelled:
+                return _V("data", spelled)
+            name = self.fixed_name(node) if self.unnamed else None
+            return _V("data", frozenset((_UNKNOWN_DIR + name,))) if name else _DATA
         if isinstance(node, (ast.Compare, ast.UnaryOp)):
             for child in ast.iter_child_nodes(node):
                 if isinstance(child, ast.expr):
@@ -1478,6 +1492,16 @@ class _PythonReader:
             return self.get(node.value)
         self.lost.append("a %s expression" % type(node).__name__)
         return _UNK
+
+    def fixed_name(self, node: ast.JoinedStr) -> str | None:
+        """The file name an f-string path ends in, when the literal text after its last hole holds the last `/`: `f'{d}/x.json'` names `x.json` whatever `d` is. None otherwise."""
+        tail = ""
+        for part in reversed(node.values):
+            if not isinstance(part, ast.Constant):
+                break
+            tail = str(part.value) + tail
+        name = tail.rsplit("/", 1)[-1]
+        return name if "/" in tail and name not in ("", ".", "..") else None
 
     def display(self, values: list[_V | None]) -> _V | None:
         """A list, tuple, set or dict display: the join of what it holds (an empty one is data)."""
@@ -1595,8 +1619,10 @@ class _PythonReader:
             if dynamic or kw or len(pos) != 1:
                 return _V("path", frozenset((".",)) if not pos and not dynamic else None)
             only = pos[0]
-            known = only is not None and only.kind in ("data", "path") and only.lits
-            return _V("path", only.lits if only is not None and known else None)
+            if only is None:
+                return None  # Unbound on the first walk (a parameter before its call): a path pinned unknown here poisons the name; the second walk reads `unk`.
+            known = only.kind in ("data", "path") and only.lits
+            return _V("path", only.lits if known else None)
         if canon in ("pathlib.Path.cwd", "pathlib.Path.home"):
             return _V("path")
         if canon in _PY_OPENERS:
@@ -1713,13 +1739,13 @@ class _PythonReader:
         return _UNK
 
 
-def _follow_python(code):
+def _follow_python(code, unnamed=False):
     """`(literals, lost, commands)` for a python program: every literal string its writes may land on, whether anything in it could not be followed (an unresolved write target included), and the shell commands it runs from literals (`_PythonReader.command_of`)."""
     try:
         tree = ast.parse(textwrap.dedent(code))
     except (SyntaxError, ValueError, RecursionError):
         return [], True, []
-    reader = _PythonReader(tree)
+    reader = _PythonReader(tree, unnamed)
     try:
         reader.read()
     except RecursionError:
@@ -1950,10 +1976,10 @@ def _follow_words(code, family):
     return literals, lost
 
 
-def _follow(code, family):
+def _follow(code, family, unnamed=False):
     """`(literals, lost, commands)` by the reader for the program's language; a language with no reader is not followed. Only the python reader lifts commands out."""
     if family == "python":
-        return _follow_python(code)
+        return _follow_python(code, unnamed)
     words = "js" if family in _JS_FAMILIES else family
     if words in _KNOWN_WORDS:
         return (*_follow_words(code, words), [])
@@ -1974,7 +2000,8 @@ def _program_truncates(code, handed=False, family="python", context=None, cwd=No
     """
     if not handed and not _program_could_name_log(code, family, context):
         return False
-    literals, lost, commands = _follow(code, family)
+    unnamed = not handed and _LOG_STEM not in code and _LOG_STEM not in (context or "")
+    literals, lost, commands = _follow(code, family, unnamed)
     if lost or any(_literal_names_log(text) for text in literals):
         return True
     if commands and depth >= _COMMAND_DEPTH:

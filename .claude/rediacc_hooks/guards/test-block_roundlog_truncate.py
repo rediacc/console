@@ -377,6 +377,43 @@ CASES = [
         "python3 - <<'PY'\nimport subprocess, sys\nfiles = subprocess.run(['git', 'ls-files', '*.md'], capture_output=True, text=True).stdout.split()\nsubprocess.run(sys.argv[1:] + files)\nPY",
         True,
     ),
+    # 2026-12-22, two writers: a helper rewriting files handed as literal paths was refused because a comment opener in the replaced text put a round log in play, and the walk lost the path. The first rebinds its parameter to a `Path`, the second writes through an f-string whose file name is fixed. Each was refused (rc 2) at 9a84f9ae2c.
+    (
+        "a helper that rebinds its path parameter to a Path",
+        "python3 - <<'PY'\nimport pathlib\ndef edit(p, old, new):\n    p = pathlib.Path(p)\n    p.write_text(p.read_text().replace(old, new))\nedit('src/a.ts', 'x', '/**\\n * `note`\\n */')\nedit('src/b.ts', 'y', 'z')\nPY",
+        False,
+    ),
+    (
+        "a helper writing an f-string with a fixed file name",
+        "python3 - <<'PY'\nimport json\ndef edit(p, text):\n    d = json.loads(open(p).read())\n    d['k'] = text\n    open(p, 'w').write(json.dumps(d))\nfor lang, text in {'de': '/**\\n * `a`', 'fr': 'b'}.items():\n    edit(f'src/i18n/locales/{lang}/orgSecurity.json', text)\nPY",
+        False,
+    ),
+    (
+        "the path-rebinding helper handed a round log",
+        "python3 - <<'PY'\nimport pathlib\ndef edit(p):\n    p = pathlib.Path(p)\n    p.write_text('x')\nedit('src/a.ts')\nedit('%s')\nPY"
+        % LOG,
+        True,
+    ),
+    (
+        "the path-rebinding helper fed by a glob over agent",
+        "python3 - <<'PY'\nimport glob, pathlib\ndef edit(p):\n    p = pathlib.Path(p)\n    p.write_text('x')\nfor f in glob.glob('agent/*.md'):\n    edit(f)\nPY",
+        True,
+    ),
+    (
+        "an f-string whose file name is the unknown part",
+        "python3 - <<'PY'\nnames = {'a': '/**\\n * `a`'}\nfor name, text in names.items():\n    open(f'agent/{name}', 'w').write(text)\nPY",
+        True,
+    ),
+    (
+        "an f-string with a fixed file name beside a named round log",
+        "python3 - <<'PY'\nimport sys\nfor d in sys.argv:\n    open(f'{d}/CHECKLIST.md', 'w').write('/**\\n * pr-babysit')\nPY",
+        True,
+    ),
+    (
+        "a slice of an f-string path is no longer its file name",
+        "python3 - <<'PY'\nnames = {'a': '/**\\n * `a`'}\nfor name, text in names.items():\n    open(f'{name}/x.json'[:-7], 'w').write(text)\nPY",
+        True,
+    ),
 ]
 
 # The two readers overlap (each alone refuses the same rows), so the plant takes both.
@@ -531,6 +568,32 @@ MUTANTS = [
                 "            False\n            and isinstance(node.slice, ast.Constant)\n",
             )
         ],
+    ),
+    (
+        "a literal string rebound to a Path is unknown (2026-12-22)",
+        [
+            (
+                '        if {a.kind, b.kind} == {"data", "path"}',
+                '        if False and {a.kind, b.kind} == {"data", "path"}',
+            )
+        ],
+    ),
+    (
+        "a Path of a parameter not yet bound pins it unknown (2026-12-22)",
+        [
+            (
+                "                return None  # Unbound on the first walk",
+                '                return _V("path", None)  # Unbound on the first walk',
+            )
+        ],
+    ),
+    (
+        "a fixed file name read even where a round log is named",
+        [("    unnamed = not handed and", "    unnamed = True or not handed and")],
+    ),
+    (
+        "a slice of a partly known path keeps its file name",
+        [("any(_UNKNOWN_DIR in text for text in value.lits or ())", "False")],
     ),
 ]
 
