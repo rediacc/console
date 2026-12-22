@@ -162,6 +162,7 @@ describe('invokedDirectly', () => {
     expect(() => invokedDirectly('/nonexistent/vca.js')).toThrow();
   });
 
+  // The child process reads every page of the site, which takes longer than the default 5 s on a busy machine.
   it('runs main() through a symlink and exits 0 with its summary on the clean tree', () => {
     const dir = mkdtempSync(join(tmpdir(), 'vca-'));
     try {
@@ -173,5 +174,5 @@ describe('invokedDirectly', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
-  });
+  }, 60_000);
 });
