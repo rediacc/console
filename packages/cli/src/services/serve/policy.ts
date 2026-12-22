@@ -266,14 +266,13 @@ function noPolicyGrandRefusal(command: DecisionCommand, target: DecisionTarget):
     ? `names ${repoName}, a repository that was not found in this config and is refused like a grand repo`
     : known;
   const wayPast = unknown
-    ? 'Check the name with "rdc repo list".'
-    : 'Target a fork instead, or author such a policy in the console under Permissions.';
+    ? '. Check the name with "rdc repo list".'
+    : ': grand-repo changes need an org policy with allowGrandRepos. Target a fork instead, or author such a policy in the console under Permissions.';
   return {
     verdict: 'deny',
     code: 'GRAND_REPO_DENIED',
     reason:
-      `"rdc ${command.pathKey}" ${subject}, and the executor refuses grand-repo changes with no policy: ` +
-      `grand-repo changes need an org policy with allowGrandRepos. ` +
+      `"rdc ${command.pathKey}" ${subject}, and the executor refuses grand-repo changes with no policy` +
       wayPast,
     next: { run: `rdc repo fork ${repoName ?? POLICY_DEFAULTS.REPO_NAME_PLACEHOLDER} --tag <tag>` },
   };

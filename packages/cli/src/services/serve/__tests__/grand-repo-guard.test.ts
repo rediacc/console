@@ -303,8 +303,11 @@ describe('executor pre-run refusals', () => {
 
         expect(status).toBe(403);
         expect(code).toBe('GRAND_REPO_DENIED');
+        // A ref the config does not name is told so, and is not sent to the policy.
         expect(error).toMatch(
-          /no policy: grand-repo changes need an org policy with allowGrandRepos/
+          Object.values(positionals).includes('nosuchrepo')
+            ? /was not found in this config .* with no policy\. Check the name/
+            : /no policy: grand-repo changes need an org policy with allowGrandRepos/
         );
         expect(error).toMatch(/Next step: rdc repo fork \S+ --tag <tag>/);
         expect(executed).toHaveLength(0);

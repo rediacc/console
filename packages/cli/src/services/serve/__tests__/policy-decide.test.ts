@@ -138,6 +138,8 @@ describe('authorize: a ref the config does not name', () => {
       next: { run: 'rdc repo fork nope --tag <tag>' },
     });
     expect(got.reason).toContain('nope, a repository that was not found in this config');
+    // Opting grands in would not make this ref resolve, so the sentence does not send the reader there.
+    expect(got.reason).not.toContain('allowGrandRepos');
     expect(got.reason).not.toContain('a grand repo (not a fork)');
   });
 
