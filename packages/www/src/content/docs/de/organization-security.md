@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: de
-sourceHash: "8e44a8afd29d56c4"
+sourceHash: "1050283d9d827f99"
 sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
@@ -155,7 +155,7 @@ Die Karte Sicherheits-Checkliste führt die Schutzmaßnahmen auf, die keine Vore
 
 - ein Passkey als Pflicht zum Entsperren des Config-Stores;
 - ein separater Genehmigungsschlüssel;
-- Team-Isolation und Renet-Durchsetzung;
+- Team-Isolation und ihre Durchsetzung auf der Maschine;
 - ein Sicherheitskontakt;
 - Wiederherstellung durch den Inhaber: ein zweiter Inhaber oder Admin oder ein Recovery-Kit-Slot des Inhabers;
 - gespeicherte Backup-Codes beim Inhaber und bei jedem Admin, der eine Authenticator-App nutzt;

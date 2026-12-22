@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: ja
-sourceHash: "8e44a8afd29d56c4"
+sourceHash: "1050283d9d827f99"
 sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
@@ -155,7 +155,7 @@ sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 
 - 設定ストアのロック解除にパスキーを必須にする
 - 別の承認キー
-- チームの分離と renet による強制
+- チームの分離とマシン上での強制
 - セキュリティ連絡先
 - オーナーの復旧手段：2 人目のオーナーまたは管理者、あるいはオーナーが持つリカバリーキットのスロット
 - オーナーと、認証アプリを使う各管理者によるバックアップコードの保存

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: et
-sourceHash: "8e44a8afd29d56c4"
+sourceHash: "1050283d9d827f99"
 sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
@@ -155,7 +155,7 @@ Kaart Turvakontrollnimekiri loetleb kaitsed, mida ükski eelseadistus ei sea, ig
 
 - konfiguratsioonihoidla avamiseks nõutav pääsuvõti;
 - eraldi kinnitusvõti;
-- meeskondade isoleerimine ja renet'i jõustamine;
+- meeskondade isoleerimine ja selle jõustamine masinas;
 - turvakontakt;
 - omaniku taastamine: teine omanik või administraator või omaniku taastekomplekti pesa;
 - varukoodid, mille on salvestanud omanik ja iga administraator, kes kasutab autentimisrakendust;

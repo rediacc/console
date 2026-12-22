@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: fr
-sourceHash: "8e44a8afd29d56c4"
+sourceHash: "1050283d9d827f99"
 sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
@@ -155,7 +155,7 @@ La carte Liste de contrôle de sécurité énumère les protections qu'aucun pr�
 
 - une passkey exigée pour déverrouiller le stockage de configuration ;
 - une clé d'approbation distincte ;
-- l'isolation des équipes et l'application par renet ;
+- l'isolation des équipes et son application sur la machine ;
 - un contact de sécurité ;
 - la récupération du propriétaire : un deuxième propriétaire ou admin, ou un emplacement de kit de récupération détenu par le propriétaire ;
 - des codes de secours enregistrés par le propriétaire et par chaque admin qui utilise une application d'authentification ;

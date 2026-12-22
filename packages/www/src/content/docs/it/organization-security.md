@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: it
-sourceHash: "8e44a8afd29d56c4"
+sourceHash: "1050283d9d827f99"
 sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
@@ -155,7 +155,7 @@ La scheda Checklist di sicurezza elenca le protezioni che nessuna preimpostazion
 
 - una passkey obbligatoria per sbloccare l'archivio di configurazione;
 - una chiave di approvazione separata;
-- l'isolamento dei team e l'applicazione tramite renet;
+- l'isolamento dei team e la sua applicazione sulla macchina;
 - un contatto di sicurezza;
 - il recupero del proprietario: un secondo proprietario o amministratore, oppure uno slot del kit di recupero del proprietario;
 - i codici di backup salvati dal proprietario e da ogni amministratore che usa un'app di autenticazione;

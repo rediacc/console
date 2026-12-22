@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: ko
-sourceHash: "8e44a8afd29d56c4"
+sourceHash: "1050283d9d827f99"
 sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
@@ -155,7 +155,7 @@ sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 
 - 구성 저장소 잠금 해제에 패스키 필수
 - 별도 승인 키
-- 팀 격리와 renet 적용
+- 팀 격리와 머신에서의 강제 적용
 - 보안 담당자
 - 소유자 복구 수단: 두 번째 소유자나 관리자, 또는 소유자의 복구 키트 슬롯
 - 소유자와 인증 앱을 쓰는 모든 관리자의 백업 코드 저장

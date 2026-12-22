@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: es
-sourceHash: "8e44a8afd29d56c4"
+sourceHash: "1050283d9d827f99"
 sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
@@ -155,7 +155,7 @@ La tarjeta Lista de seguridad enumera las protecciones que ningún preajuste fij
 
 - una passkey obligatoria para desbloquear el almacén de configuración;
 - una clave de aprobación independiente;
-- el aislamiento de equipos y la aplicación en renet;
+- el aislamiento de equipos y su aplicación en la máquina;
 - un contacto de seguridad;
 - la recuperación del propietario: un segundo propietario o administrador, o una ranura de kit de recuperación del propietario;
 - los códigos de respaldo guardados por el propietario y por cada administrador que usa una app de autenticación;

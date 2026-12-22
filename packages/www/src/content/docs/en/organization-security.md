@@ -231,7 +231,7 @@ The Security checklist card lists the protections a preset never sets, each with
 
 - a passkey required to unlock the config store;
 - a separate approval key;
-- team isolation and renet enforcement;
+- team isolation and its enforcement on the machine;
 - a security contact;
 - owner recovery: a second owner or admin, or a recovery kit slot held by the owner;
 - backup codes saved by the owner and every admin who uses an authenticator app;

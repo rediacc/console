@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: zh
-sourceHash: "8e44a8afd29d56c4"
+sourceHash: "1050283d9d827f99"
 sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
@@ -155,7 +155,7 @@ sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 
 - 解锁配置存储时必须使用通行密钥；
 - 独立的审批密钥；
-- 团队隔离和 renet 强制执行；
+- 团队隔离及其在机器上的强制执行；
 - 安全联系人；
 - 所有者恢复手段：第二位所有者或管理员，或所有者持有的恢复包槽位；
 - 所有者以及每位使用身份验证器应用的管理员已保存备用代码；
