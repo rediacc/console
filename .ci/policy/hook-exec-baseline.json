@@ -78,7 +78,8 @@
       "2026-12-16: block_uncapped_heavy_run raised 123 -> 149 by hand (PR-TASK 9f92c43e, Land-Repair family:ci-hook), the tip being red on guardLines (149 > 123); each growth is a landed fix of the memory-cap guard, none of it dead code. 661436857b (+1, only a --heavy launch through the repo's lease_weight.py counts as capped), 4e5f57b928 (+23, the wrapper-trust check: `_tree_root`, `_where` and `_wrappers_trusted` accept only the tree's own lease_weight.py, review 4361b4ef.2), 777d49ac55 (+7, that wrapper is trusted only while git tracks it unchanged, #97191955, review 4e5f57b9.1), and d971c84466 (+2, systemd-run, strace and lease_weight.py walked as launchers).",
       "2026-12-16: block_worktree_add raised 2960 -> 3016 by hand (2848 -> 2902 as written, rebased onto the 2960 raise of e64f9f21f8) for reviews d55f205c.1-.3 (PR-TASK a43284ad), in the commit `fix(hooks): a source formatter is trusted only as the pinned toolchain binary`: `_pinned_formatter` and `_pinned_tools` resolve the writer to `.ci/cache/toolchain/uv-tools/bin/<name>`, `_plain_name` keeps a writer or feeder typed by path or shadowed by PATH, a function or an alias from being read by its basename, and OUTPUT_OPTION reads every spelling of an output option.",
       "2026-12-16: block_worktree_add raised 3016 -> 3035 by hand (2902 -> 2920 as written, rebased onto the 2960 raise of e64f9f21f8) for review d55f205c.2 (PR-TASK a43284ad), in the commit `fix(hooks): an option's attached value is a landing of the run that names it`, after 254b938774: `_earlier_rewrite` reads `--outfile=$F` and `-o$F` of a writing run as a landing (OPTION_VALUE, `_word_pattern`), since `shellscan.write_records` records neither.",
-      "2026-12-19: block_worktree_add raised 3035 -> 3047 by hand (2920 -> 2930 as written, rebased onto the 2960 raise of e64f9f21f8) for reviews 926f23c4.1, 926f23c4.2, 545ed833.2 and 545ed833.3 (PR-TASK a43284ad), in the commit `fix(hooks): the pinned formatter is a link into a uv tool environment, option values are output options only`: the pinned-tool check, the env-prefixed feeder and the typed option-value match."
+      "2026-12-19: block_worktree_add raised 3035 -> 3047 by hand (2920 -> 2930 as written, rebased onto the 2960 raise of e64f9f21f8) for reviews 926f23c4.1, 926f23c4.2, 545ed833.2 and 545ed833.3 (PR-TASK a43284ad), in the commit `fix(hooks): the pinned formatter is a link into a uv tool environment, option values are output options only`: the pinned-tool check, the env-prefixed feeder and the typed option-value match.",
+      "2026-12-22: block_worktree_add raised 3047 -> 3052 by hand (3047 as written before the rebase, 3052 after it onto b282190e88) for reviews d55f205c.1-.3 (PR-TASK a43284ad): the landed `shellscan.unknown_pattern` replaced the guard's own copy of the pattern builder, and the rebased commits keep `_word_pattern` as a thin call to it and the typed-path pattern beside the cwd-joined one."
     ],
     "processesPerCall": {
       "slack": 0.25,
@@ -191,7 +192,7 @@
         "block_user_only_command": 107,
         "block_user_only_command_shell_write": 522,
         "block_vm_unverified_push": 778,
-        "block_worktree_add": 3047,
+        "block_worktree_add": 3052,
         "block_writer_brief": 580,
         "warn_hook_change": 65,
         "warn_remote_drift": 217,
