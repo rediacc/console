@@ -1430,6 +1430,64 @@ export function schedulerSelftest(): { failures: string[]; assertions: number; t
     `borrowers must not move a reserved start: ${resOn.starts.get('reserved')} against ${resOff.starts.get('reserved')} ms, borrowed ${resOn.borrowed.size}`
   );
 
+  // 20b. A LONG ELASTIC GATE KEEPS ITS WIDTH BEHIND A SHORT WIDE RESERVATION (land batch of 2026-12-22T09:52Z): check:ci-guard-mutations-hooks (13 cores, 240 s) reserved the end of the running web suite, and check:ci-account-server was narrowed to the one core that left spare, so it ran 2,099 s on 1 core instead of about 495 s on 6. Both one after the other end long before the narrow gate alone.
+  const longBehind = (acctMs: number, wideMs: number): { grant?: number; at?: number } => {
+    const fixed = (id: string, cores: number, estMs: number): Candidate => ({
+      id,
+      slots: cores,
+      cores,
+      memMb: 200,
+      estMs,
+      heavy: false,
+      mutex: [],
+      reads: [],
+      cpuMs: cores * estMs,
+    });
+    const wide = fixed('wide', 13, wideMs);
+    const long: Candidate = {
+      ...fixed('long', 1, acctMs),
+      minWallMs: acctMs / 16,
+      areaMs: acctMs,
+      elastic: { min: 1, max: 16, workMs: acctMs, perCore: 1, measured: true },
+    };
+    const pass = admit(
+      [wide, long],
+      [{ gate: fixed('web', 2, 390_000), endsAt: 390_000 }],
+      {
+        sched: 'cores',
+        jobs: 16,
+        heavyLimit: 4,
+        budget: { cores: 16, epsilon: 0.1, memMb: 60_000, maxProcs: 32 },
+        leaseFree: 6,
+        leaseTotal: 16,
+        leaseShare: 15,
+        pending: [wide, long],
+      },
+      6_000
+    );
+    return {
+      grant: pass.launch.find((g) => g.id === 'long')?.grant,
+      at: pass.reservation?.at,
+    };
+  };
+  const kept = longBehind(2_970_000, 240_000);
+  table.push(
+    `  long behind a reservation: launched on ${kept.grant} core(s), the wide gate reserved for ${((kept.at ?? 0) / 1000).toFixed(0)} s`
+  );
+  check(
+    kept.grant === 6,
+    `a long elastic gate must keep its 6 free cores when both gates in series end before it would alone on what the reservation leaves, got ${kept.grant}`
+  );
+  check(
+    (kept.at ?? 0) >= 6_000 + 2_970_000 / 6,
+    `the reservation must move behind the long gate it waits for, got ${kept.at}`
+  );
+  const short = longBehind(300_000, 900_000);
+  check(
+    short.grant === 1,
+    `CONTROL: a gate that ends sooner on the spare core than after a long wide one must still narrow, got ${short.grant}`
+  );
+
   // 21. TWO RUNS, ONE IDLE: each has a quiet wide gate and a queue. Each reads the same machine, so each may spend only its half (the pure line in 22 holds the split), and a borrow takes no token, so the neighbour's grant and its budget are what they were. What the lease does with two runs on its own is unchanged, including the over-lease the bounded hold already admits; the borrow may add nothing to it.
   const twoMix = (prefix: string): SimGate[] =>
     tailMix([{ atFrac: 0.05, cores: 0.4 }], { prefix, machineWide: false, queuedCores: 6 });

@@ -1040,8 +1040,21 @@ export function admit(
           g0.elastic !== undefined &&
           g.cores > spare.cores + FIT_TOLERANCE &&
           narrow >= g0.elastic.min
-        )
-          g = sizedAt(g0, narrow);
+        ) {
+          const slim = sizedAt(g0, narrow);
+          // THE LONG GATE KEEPS ITS WIDTH (land batch of 2026-12-22T09:52Z): a grant is fixed for the life of its process, so a long gate narrowed for a short reserved one stays narrow long after that one ended. When this gate at its width and the reserved gate after it, one behind the other, end before this gate would alone on what is spare, it launches wide and the reservation moves behind it.
+          if (
+            scales(g0.elastic) &&
+            reservedGate !== undefined &&
+            g.estMs + reservedGate.estMs < slim.estMs
+          ) {
+            const later = reservedGate;
+            go(g);
+            reserve(later);
+            continue;
+          }
+          g = slim;
+        }
         if (g.cores > spare.cores + FIT_TOLERANCE || g.memMb > spare.mem || spare.procs < 1) {
           held.push([g.id, 'reservation']);
           continue;
