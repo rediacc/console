@@ -514,7 +514,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-cluster-live-proofs.md` | proposed | 81 | 11 | 7 | 22854 |
 | `agent/plans/PLAN-cncf-conformance.md` | approved | 60 | 3 | 2 | 10790 |
 | `agent/plans/PLAN-cold-path.md` | compacted | 52 | 0 | 0 | 4022 |
-| `agent/plans/PLAN-comparison-import.md` | approved | 36 | 6 | 0 | 4652 |
+| `agent/plans/PLAN-comparison-import.md` | approved | 38 | 6 | 0 | 5048 |
 | `agent/plans/PLAN-completion-strategy.md` | compacted | 39 | 0 | 0 | 3945 |
 | `agent/plans/PLAN-config-change-awareness.md` | approved | 215 | 3 | 17 | 41480 |
 | `agent/plans/PLAN-config-editor.md` | approved | 50 | 0 | 9 | 11750 |
@@ -627,7 +627,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-npm-ci-parallel-parity.md` | compacted | 40 | 0 | 0 | 3252 |
 | `agent/plans/PLAN-onprem-relicence-inbox.md` | approved | 81 | 1 | 12 | 14170 |
 | `agent/plans/PLAN-openbao-migration.md` | approved | 75 | 8 | 4 | 13868 |
-| `agent/plans/PLAN-org-security-levels.md` | approved | 450 | 16 | 39 | 74867 |
+| `agent/plans/PLAN-org-security-levels.md` | approved | 451 | 15 | 40 | 75271 |
 | `agent/plans/PLAN-page-docs.md` | approved | 131 | 1 | 18 | 21597 |
 | `agent/plans/PLAN-partner-sales-track.md` | proposed | 98 | 0 | 13 | 20126 |
 | `agent/plans/PLAN-plan-verbs.md` | draft | 39 | 0 | 3 | 4544 |
@@ -648,7 +648,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-product-domain-rename.md` | executing | 232 | 2 | 26 | 49673 |
 | `agent/plans/PLAN-production-key-only.md` | approved | 351 | 2 | 15 | 52554 |
 | `agent/plans/PLAN-promote-mutation-runner.md` | compacted | 39 | 0 | 0 | 2977 |
-| `agent/plans/PLAN-proof-auto.md` | approved | 58 | 16 | 0 | 6268 |
+| `agent/plans/PLAN-proof-auto.md` | approved | 61 | 13 | 3 | 6728 |
 | `agent/plans/PLAN-proof-tree.md` | approved | 142 | 1 | 11 | 31291 |
 | `agent/plans/PLAN-proxied-licence-tunnel-auth-fix.md` | executing | 122 | 1 | 5 | 26489 |
 | `agent/plans/PLAN-proxy-cd-six-targets.md` | approved | 420 | 1 | 30 | 71332 |

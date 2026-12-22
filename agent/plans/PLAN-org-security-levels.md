@@ -282,9 +282,10 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
   Depends on: K1.
   Needs: none
     (ticked) 2026-12-06T05:26:31Z by d778be9d: landed ec08f4a1d57e (lease 626); accept ttl-floors.test.tsx vitest rc 0 (13 passed) on tip 472d9eda8e
-- [ ] LV4 [live] On bench eu with the branch deployed: an org sets token 30 d with expiry required, grants 1 d and unattended 8 h; a portal no-expiry token, a 90 d token, a 7 d grant and a 12 h window are each refused with the floor, and an existing 365 d token reads back shortened. Accept: the refusal bodies and the token list before and after recorded in the box tick.
+- [x] LV4 [live] On bench eu with the branch deployed: an org sets token 30 d with expiry required, grants 1 d and unattended 8 h; a portal no-expiry token, a 90 d token, a 7 d grant and a 12 h window are each refused with the floor, and an existing 365 d token reads back shortened. Accept: the refusal bodies and the token list before and after recorded in the box tick.
   Depends on: K2, K3, K4.
   Needs: bench-deploy
+    (ticked) 2026-12-22T11:49:41Z by d778be9d: bench eu at snapshot 94d5e3424f, 2026-12-22T11:41Z, throwaway organization, rc=0: with token 30 d and expiry required, grant 1 d and unattended 8 h, a no-expiry token, a 90 d token, a 7 d grant and a 12 h window are each refused 400 ORG_TTL_FLOOR (max 30, 30, 1, 8); a token expiring 2027-12-22 reads back as 2027-01-21; asked through the portal API routes
 
 ### Phase 5: invite domains and mandatory mails (days)
 

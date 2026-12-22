@@ -28,9 +28,12 @@ Measured 2026-12-18 to 2026-12-22 with `scripts/dev/proof_stats.py`: 16 cycles, 
 
 ### Phase 1: runs start by themselves
 
-- [ ] PA1 [lead] The numbers command. Accept: `scripts/dev/proof_stats.py` prints the baseline above in under a minute; pytest test_dev_proof_stats.py rc 0.
-- [ ] PA2 [lead] The `proof` effort level (R1). Accept: pytest test_wl_effort.py, test_wl_starve.py, test_wl_queue_settings.py and test_wl_wake.py rc 0, and QUEUE.md set to `proof`.
-- [ ] PA3 [lead] The start decision: load, memory, disk, core tokens, locks and the pause marker, each refusing alone and when unreadable. Accept: pytest test_dev_proof_auto.py rc 0.
+- [x] PA1 [lead] The numbers command. Accept: `scripts/dev/proof_stats.py` prints the baseline above in under a minute; pytest test_dev_proof_stats.py rc 0.
+    (ticked) 2026-12-22T11:49:26Z by d778be9d: commit:e3becb63ec scripts/dev/proof_stats.py prints the baseline; pytest test_dev_proof_stats.py rc=0
+- [x] PA2 [lead] The `proof` effort level (R1). Accept: pytest test_wl_effort.py, test_wl_starve.py, test_wl_queue_settings.py and test_wl_wake.py rc 0, and QUEUE.md set to `proof`.
+    (ticked) 2026-12-22T11:49:31Z by d778be9d: commit:e3becb63ec the level, commit:4537baa70d QUEUE.md at effort proof; the level suites rc=0 (297 passed on the branch)
+- [x] PA3 [lead] The start decision: load, memory, disk, core tokens, locks and the pause marker, each refusing alone and when unreadable. Accept: pytest test_dev_proof_auto.py rc 0.
+    (ticked) 2026-12-22T11:49:36Z by d778be9d: commit:e3becb63ec and commit:a1f197fade the start decision; pytest test_dev_proof_auto.py rc=0
 - [ ] PA4 [lead] The overlapped restart round in the engine (R7). Accept: go test ./cmd/renet rc 0 in private/renet, then a VERIFIED VM proof.
 - [ ] PA5 [lead] A box is owed only when a dry tick would accept its proof, so proven steps are not proven again. Accept: a red-first test in test_dev_proof_cycle.py, rc 0.
 - [ ] PA6 [lead] A pause stops a running cycle cleanly: the marker is read again after the proof lock and before each box, and VM teardown gets time to finish. Accept: a test with a slow teardown child, rc 0, and no process left.

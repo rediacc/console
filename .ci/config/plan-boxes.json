@@ -4101,8 +4101,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 16,
-      "done": 39,
+      "open": 15,
+      "done": 40,
       "open_sigs": [
         "219feec6",
         "2b371181",
@@ -4113,7 +4113,6 @@
         "550602c0",
         "6494291d",
         "78a68554",
-        "860dd7ac",
         "866208a6",
         "8fd06da3",
         "c68cce21",
@@ -4145,6 +4144,7 @@
         "72f72eb5",
         "7e3c9243",
         "804fba29",
+        "860dd7ac",
         "8c3445a5",
         "8f008ac1",
         "8f409b2c",
@@ -4671,12 +4671,10 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 16,
-      "done": 0,
+      "open": 13,
+      "done": 3,
       "open_sigs": [
-        "2d5ddb5d",
         "36363ea3",
-        "4ae18f69",
         "58c158c1",
         "68c2526d",
         "79f53556",
@@ -4688,10 +4686,13 @@
         "ca97dc85",
         "dab324fd",
         "dbd1a764",
-        "f27e4c06",
         "fd962e29"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "2d5ddb5d",
+        "4ae18f69",
+        "f27e4c06"
+      ]
     },
     "agent/plans/PLAN-proof-tree.md": {
       "status": "approved",
