@@ -6447,11 +6447,22 @@ def python_path_literals(tree):
     attrs: dict[typing.Any, list[typing.Any]] = {}
     modules: set[str] = set()
     parsers: set[str] = set()
+    parser_modules: set[str] = set()
+    # A name that anything but a parser's import binds, anywhere in the module, is no parser (`import json`, then `import store as json` or `json = store`).
+    rebound = {
+        n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)
+    } | {n.arg for n in ast.walk(tree) if isinstance(n, ast.arg)}
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             modules.update((a.asname or a.name).split(".")[0] for a in node.names)
-        elif isinstance(node, ast.ImportFrom) and node.module in _PY_PARSER_MODULES:
-            parsers.update(a.asname or a.name for a in node.names)
+            for a in node.names:
+                (parser_modules if a.name in _PY_PARSER_MODULES else rebound).add(
+                    a.asname or a.name.split(".")[0]
+                )
+        elif isinstance(node, ast.ImportFrom):
+            (parsers if node.module in _PY_PARSER_MODULES else rebound).update(
+                a.asname or a.name for a in node.names
+            )
         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             defs.setdefault(node.name, []).append(node)
         elif isinstance(node, ast.Call):
@@ -6528,10 +6539,10 @@ def python_path_literals(tree):
             return True
 
         def parses(func):
-            """Is a `_PY_FILE_READS` call a parser's (`json.load`, a `load` imported from one), so its argument is a file it reads? Any other one keeps its arguments: `store.read(p)` may return `p` (review 962a95bf.1)."""
+            """Is a `_PY_FILE_READS` call a parser's (`json.load`, a `load` imported from one), so its argument is a file it reads? Any other one keeps its arguments, an imported module's too: `store.read(p)` may return `p` (reviews 962a95bf.1 and 481bee16.1)."""
             if isinstance(func, ast.Name):
-                return func.id in parsers
-            return isinstance(func.value, ast.Name) and func.value.id in modules
+                return func.id in parsers - rebound
+            return isinstance(func.value, ast.Name) and func.value.id in parser_modules - rebound
 
         def whole_read(node):
             """The old whole-expression reading of `node` (`_PyWhole`), in `ast.walk`'s order, except that a file read (`_PY_FILE_READS`, no local def of that name) is left out whole, receiver and arguments with it: it returns what a file holds, not the path it opened (worklist #cbd277f3). A getter's key (`get`, `pop`) and a subscript's key pick an element and spell no part of the result, so they are left out too."""

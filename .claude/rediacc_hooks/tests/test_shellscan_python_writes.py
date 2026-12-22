@@ -210,6 +210,16 @@ FAIL_CLOSED = [
         "an imported name that spells a read",
         "from somewhere import load\nopen(load('" + LOCK + "'), 'w')\n",
     ),
+    # Review 481bee16.1: an imported module is a parser only when it is one of the known ones, whatever name it was given.
+    ("read on an imported module", "import store\nopen(store.read('" + LOCK + "'), 'w')\n"),
+    (
+        "load on a module that borrows a parser's name",
+        "import store as json\nopen(json.load('" + LOCK + "'), 'w')\n",
+    ),
+    (
+        "load on a parser's name bound to something else",
+        "json = object()\nopen(json.load('" + LOCK + "'), 'w')\n",
+    ),
     ("a split string", "open('" + LOCK + "'.split(',')[0], 'w')\n"),
     ("an encode and decode", "open('" + LOCK + "'.encode().decode(), 'w')\n"),
     ("a lowered string", "open('" + LOCK + "'.lower(), 'w')\n"),
