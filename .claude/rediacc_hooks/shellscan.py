@@ -10858,9 +10858,10 @@ def reformats_python(run_, target, head):
     first = head.split(b"\n", 1)[0]
     if target.endswith((".py", ".pyi")) or (first.startswith(b"#!") and b"python" in first):
         return True
-    if not os.path.dirname(target).endswith(
-        os.path.join(".ci", "cache", "toolchain", "uv-tools", "bin")
-    ):
+    # The whole directory name, so `x.ci/cache/toolchain/uv-tools/bin` is no toolchain (review bcfcf141.1).
+    toolchain = os.path.join(".ci", "cache", "toolchain", "uv-tools", "bin")
+    folder = os.path.dirname(target)
+    if folder != toolchain and not folder.endswith(os.sep + toolchain):
         return False
     try:
         with open(target, "rb") as handle:
