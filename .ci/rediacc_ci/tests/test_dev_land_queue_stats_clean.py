@@ -60,3 +60,19 @@ def test_red_line_withholds_one_lease(tmp_path):
     log = "red: lease b0: accept red: check is red; its ticks are withheld\n"
     s = _batch(tmp_path, 7, ["b0", "b1"], log)
     assert (s["leases_picked"], s["leases_landed"]) == (2, 1)
+
+
+def test_a_batch_that_landed_red_work_did_not_land_nothing(tmp_path):
+    """2026-12-22: 101 of 161 batches read as "landing nothing" while 35 of them had landed work that was red or unjudged."""
+    log = "red: lease b0: accept red: check is red; its ticks are withheld\n"
+    s = _batch(tmp_path, 8, ["b0"], log)
+    assert (s["batches_landing_nothing"], s["batches_landing_none_clean"]) == (0, 1)
+    assert s["hours_landing_none_clean"] == 0.5
+    line = "landing nothing: 0 (0.0 of 0.5 batch-hours), landing work but none clean: 1 (0.5)"
+    assert line in LQS.render(s)
+
+
+def test_picks_that_committed_nothing_land_nothing(tmp_path):
+    log = "note: lease b0 landed no commit, so its check runs nothing\n"
+    s = _batch(tmp_path, 9, ["b0"], log)
+    assert (s["batches_landing_nothing"], s["batches_landing_none_clean"]) == (1, 0)

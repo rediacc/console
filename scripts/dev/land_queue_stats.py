@@ -99,6 +99,7 @@ def read_batch_log(logs_dir, n):
     slow = SLOWEST_RE.search(text)
     return {
         "not_clean": set(WITHHELD_RE.findall(text)) | set(NO_COMMIT_RE.findall(text)),
+        "no_commit": set(NO_COMMIT_RE.findall(text)),
         "gates": int(gates.group(2)) if gates else None,
         "slowest": "%s %ss" % slow.groups() if slow else None,
     }
@@ -133,6 +134,7 @@ def stats(events, since="", logs_dir=None):
                 "minutes": round(minutes, 1),
                 "picks": len(picked),
                 "landed": len(clean),
+                "committed": len(picked - info["no_commit"] if info else picked),
                 "gates": info["gates"] if info else None,
                 "slowest_gate": info["slowest"] if info else None,
             }
@@ -140,7 +142,9 @@ def stats(events, since="", logs_dir=None):
     picked_total = sum(b["picks"] for b in batches)
     landed_total = sum(b["landed"] for b in batches)
     batch_minutes = sum(b["minutes"] for b in batches)
-    empty = [b for b in batches if b["landed"] == 0]
+    empty = [b for b in batches if b["committed"] == 0]
+    # These batches put commits on the branch, and every lease of them was red or left without a verdict.
+    none_clean = [b for b in batches if b["committed"] and b["landed"] == 0]
     deferred = distinct_deferrals([e for e in window if e.get("event") == "deferred"])
     per_lease = collections.Counter(str(e.get("id")) for e in deferred)
     areas = collections.defaultdict(list)
@@ -152,6 +156,8 @@ def stats(events, since="", logs_dir=None):
         "batches": len(batches),
         "batches_landing_nothing": len(empty),
         "hours_landing_nothing": round(sum(b["minutes"] for b in empty) / 60, 1),
+        "batches_landing_none_clean": len(none_clean),
+        "hours_landing_none_clean": round(sum(b["minutes"] for b in none_clean) / 60, 1),
         "batch_hours": round(batch_minutes / 60, 1),
         "leases_picked": picked_total,
         "leases_landed": landed_total,
@@ -176,12 +182,14 @@ def stats(events, since="", logs_dir=None):
 def render(s):
     lines = [
         "window: %s" % (s["since"] or "all"),
-        "batches: %d, landing nothing: %d (%.1f of %.1f batch-hours)"
+        "batches: %d, landing nothing: %d (%.1f of %.1f batch-hours), landing work but none clean: %d (%.1f)"
         % (
             s["batches"],
             s["batches_landing_nothing"],
             s["hours_landing_nothing"],
             s["batch_hours"],
+            s["batches_landing_none_clean"],
+            s["hours_landing_none_clean"],
         ),
         "leases picked: %d, landed clean: %d, batch-minutes per clean landing: %s"
         % (s["leases_picked"], s["leases_landed"], s["batch_minutes_per_landed_lease"]),
