@@ -542,7 +542,6 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-d1-eu-jurisdiction.md` | approved | 98 | 15 | 7 | 22336 |
 | `agent/plans/PLAN-d1-recovery-readiness.md` | approved | 60 | 3 | 4 | 12520 |
 | `agent/plans/PLAN-d1-scaling.md` | approved | 224 | 7 | 24 | 46782 |
-| `agent/plans/PLAN-datastore-migrate-correctness.md` | done | 93 | 0 | 13 | 20802 |
 | `agent/plans/PLAN-detached-jobs.md` | approved | 1084 | 6 | 35 | 198086 |
 | `agent/plans/PLAN-devbox-uid-derived-image.md` | compacted | 36 | 0 | 0 | 2750 |
 | `agent/plans/PLAN-docker-image-freshness-soak-filter.md` | compacted | 39 | 0 | 0 | 2715 |
@@ -787,6 +786,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/_done/PLAN-config-team-scoping.md` | done | 245 | 0 | 11 | 31530 |
 | `agent/plans/_done/PLAN-console-executor-multi-org.md` | done | 379 | 0 | 18 | 68135 |
 | `agent/plans/_done/PLAN-converge-preflight-and-repo-recovery.md` | done | 95 | 0 | 19 | 34395 |
+| `agent/plans/_done/PLAN-datastore-migrate-correctness.md` | done | 93 | 0 | 13 | 20802 |
 | `agent/plans/_done/PLAN-deferred-findings-block-merge.md` | done | 250 | 0 | 17 | 28410 |
 | `agent/plans/_done/PLAN-docker-pin-digest.md` | done | 120 | 0 | 9 | 20082 |
 | `agent/plans/_done/PLAN-docker-sock-listener-preflight-detect.md` | done | 61 | 0 | 5 | 6003 |

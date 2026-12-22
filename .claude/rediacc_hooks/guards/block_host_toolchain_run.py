@@ -103,6 +103,8 @@ NEEDS_SCRIPT = (
     ("rediacc_ci.ops.publish_models", "aws"),
     # The signed vulndb feed publisher: `upload_argv` puts `awscli.AWS` at the head of an `aws s3 cp` argv (publish_vulndb.py:447) and `run_command` execs it through `awscli.run`; the coverage scan found it without a row.
     ("rediacc_ci.ops.publish_vulndb", "aws"),
+    # The signed AI catalog publisher uploads through `aws s3 cp` the same way (`upload_argv`, publish_ai_catalog.py:581); the coverage scan found it without a row.
+    ("rediacc_ci.ops.publish_ai_catalog", "aws"),
     ("rediacc_ci.deploy.upload_to_r2", "aws"),
     ("rediacc_ci.ops.scrub_sentinel", "aws"),
     # PLAN-cd-errors-in-ci W4: ci.yml and cd-v2.yml run it as a module, and it lists R2 through `aws s3api` (cd_preflight.py:286).

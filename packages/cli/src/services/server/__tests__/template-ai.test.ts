@@ -14,7 +14,7 @@ import { parse } from 'yaml';
 
 const dir = new URL('../../../../templates/elite/', import.meta.url);
 const compose = readFileSync(new URL('docker-compose.yml', dir), 'utf8');
-const AI_SERVICES = ['ai-chat', 'ai-embed'];
+const AI_SERVICES = ['ai-chat', 'ai-embed'] as const;
 
 type Env = Record<string, string | undefined>;
 

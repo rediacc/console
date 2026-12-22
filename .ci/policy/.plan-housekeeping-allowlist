@@ -22,13 +22,9 @@
 2026-11-03  agent/plans/PLAN-renet-fetch-hardening.md
 # BLOCKER: its four open boxes are lead chores (a hook probe, the lessons sweep with its curator, promoting the 125 proposals, a two-week comparison) held while the lead builds the land queue speed round and clears the 64 red gates of the full check (PLAN-land-queue-speed-2.md QS7); taken up once that check is green.
 2026-12-27  agent/plans/PLAN-experience-feedback.md
-# BLOCKER: its one open box (backup drill legs p and q with a dev-gateway-only session TTL seam) is code that gets a writer once the full check is green again (PLAN-land-queue-speed-2.md QS7), since landings until then queue behind that check.
-2026-12-27  agent/plans/PLAN-jobs-backup-real-machine-tests.md
 # BLOCKER: its one open box is two base `npm run vm:check` runs on one main pointer, which needs a VERIFIED vm:check of the tree, held until the full check is green (PLAN-land-queue-speed-2.md QS7).
 2026-12-27  agent/plans/PLAN-local-first-delivery.md
-# BLOCKER: its open boxes are the K1 rows on the local VM fleet and the same proof on hostinger after a VERIFIED K1, both waiting on a VERIFIED vm:check of the tree, held until the full check is green (PLAN-land-queue-speed-2.md QS7).
-2026-12-27  agent/plans/PLAN-renet-down-before-kill.md
-# BLOCKER: its open boxes are the K2 and K3 rows on the local VM fleet and their hostinger proof on a test fork, all waiting on a VERIFIED vm:check of the tree, held until the full check is green (PLAN-land-queue-speed-2.md QS7).
-2026-12-27  agent/plans/PLAN-repo-resource-limits.md
 # BLOCKER: its one open box is an operator window after a release, on one machine (`rdc machine converge <m> --dry-run`); no release ships until the full check is green (PLAN-land-queue-speed-2.md QS7).
 2026-12-27  agent/plans/PLAN-sandbox-tenant-separation.md
+# BLOCKER: its one open box (V3) is a live VM fleet cycle of a FAILED run, a fix, `--only` of the failed step and a push the guard admits; it can only be proven on the next full `npm run vm:check`, which runs after the push this branch is being readied for.
+2027-01-05  agent/plans/PLAN-vmcheck-incremental.md

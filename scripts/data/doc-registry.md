@@ -1385,7 +1385,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .ci/policy/.host-toolchain-exceptions | 1 | prose only (no live entry) |
 | .ci/policy/.language-policy-allowlist | 41 | # comment |
 | .ci/policy/.pins-upgrade-blocklist | 27 | inline |
-| .ci/policy/.plan-housekeeping-allowlist | 9 | # comment |
+| .ci/policy/.plan-housekeeping-allowlist | 7 | # comment |
 | .ci/policy/.profiler-coverage-allowlist | 5 | # comment |
 | .ci/policy/.runner-advice-allowlist | 1 | prose only (no live entry) |
 | .ci/policy/.unverified-download-allowlist | 4 | # comment |

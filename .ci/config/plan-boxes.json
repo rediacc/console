@@ -2058,30 +2058,6 @@
         "f5bbdc26"
       ]
     },
-    "agent/plans/PLAN-datastore-migrate-correctness.md": {
-      "status": "done",
-      "owner": "d778be9d",
-      "folder": "agent/plans",
-      "moved_at": "",
-      "open": 0,
-      "done": 13,
-      "open_sigs": [],
-      "done_sigs": [
-        "05ebb5c8",
-        "18ca2b9c",
-        "30858a7f",
-        "5eeb48f3",
-        "68791382",
-        "8a3c6a3c",
-        "9a2d68ae",
-        "b9a5b860",
-        "c044b85f",
-        "d2381701",
-        "f704803c",
-        "f9896a09",
-        "fe78bf12"
-      ]
-    },
     "agent/plans/PLAN-detached-jobs.md": {
       "status": "approved",
       "owner": "d778be9d",
@@ -7815,6 +7791,30 @@
         "d61fcd63",
         "ec8aabe0",
         "fcb61e61"
+      ]
+    },
+    "agent/plans/_done/PLAN-datastore-migrate-correctness.md": {
+      "status": "done",
+      "owner": "d778be9d",
+      "folder": "agent/plans/_done",
+      "moved_at": "2026-12-22",
+      "open": 0,
+      "done": 13,
+      "open_sigs": [],
+      "done_sigs": [
+        "05ebb5c8",
+        "18ca2b9c",
+        "30858a7f",
+        "5eeb48f3",
+        "68791382",
+        "8a3c6a3c",
+        "9a2d68ae",
+        "b9a5b860",
+        "c044b85f",
+        "d2381701",
+        "f704803c",
+        "f9896a09",
+        "fe78bf12"
       ]
     },
     "agent/plans/_done/PLAN-deferred-findings-block-merge.md": {
