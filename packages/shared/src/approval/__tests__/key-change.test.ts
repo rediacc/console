@@ -38,6 +38,26 @@ describe('key-change steps carry their targets readable', () => {
     ).toEqual({ slot: 'pathKey', why: 'differs' });
   });
 
+  it('a store policy step names the store, the policy and both of its values', async () => {
+    const targets = {
+      storeId: 's-a',
+      policy: 'requirePasskey',
+      enabled: 'true',
+      revokeNonPasskeySlots: 'false',
+    } as const;
+    const step = await keyChangeStep('vault policy set', targets, KEY);
+    expect(keyChangeTargetMismatch(step, 'vault policy set', targets)).toBeNull();
+    for (const [slot, value] of [
+      ['policy', 'requireSeparateApprovalKey'],
+      ['enabled', 'false'],
+      ['revokeNonPasskeySlots', 'true'],
+    ]) {
+      expect(
+        keyChangeTargetMismatch(step, 'vault policy set', { ...targets, [slot]: value })
+      ).toEqual({ slot, why: 'differs' });
+    }
+  });
+
   it('a hashed or absent target is refused, and a plain value outside the targets is not wire-fit', () => {
     const hashed = {
       pathKey: 'vault rotate-key begin',

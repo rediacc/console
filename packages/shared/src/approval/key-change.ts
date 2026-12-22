@@ -1,9 +1,9 @@
 /**
- * The account's own key, slot and machine-secret changes as approval steps (PLAN-cli-approval-tap D3, AP5, AP17).
+ * The account's own key, slot, machine-secret and passkey-policy changes as approval steps (PLAN-cli-approval-tap D3, AP5, AP17).
  *
  * Each change is its own step path, carried to the account server in `X-Console-Step` beside the tap or receipt
  * that admits it. Its target slots (the store, the slot method, the machine secret's name, scope and id, the
- * rotation) travel readable as tagged plain values (operator ruling "Readable targets, secrets hashed",
+ * rotation, the policy and its values) travel readable as tagged plain values (operator ruling "Readable targets, secrets hashed",
  * ASKED:2026-12-17T06:54Z), so the server holds each one to the field of the request it arrived on: a step for
  * store A never admits a change to store B. Every other slot travels only as a keyed value hash.
  *
@@ -41,6 +41,7 @@ export const KEY_CHANGE_TARGETS = {
   'vault slot remove': ['storeId', 'method'],
   'vault machine-secret add': ['storeId', 'label', 'teamId', 'configId'],
   'vault machine-secret remove': ['storeId', 'id'],
+  'vault policy set': ['storeId', 'policy', 'enabled', 'revokeNonPasskeySlots'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type KeyChangePath = keyof typeof KEY_CHANGE_TARGETS;
