@@ -69,7 +69,7 @@ export const LEGAL_DOCUMENTS: Readonly<Partial<Record<LegalDocumentId, LegalDocu
         version: '2026-12-18',
         effective: '2027-01-17',
         material: true,
-        sha256: 'f2b1b4658bbedbb00cbe82023458762703d71ceeb7610894e8146f98843599ec',
+        sha256: 'b069524782147fe2148b1b8382819b4f05f30d419e0bfc82a6a9f264f39234d1',
         archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/terms-of-service-2026-12-18.txt`,
       },
     ],

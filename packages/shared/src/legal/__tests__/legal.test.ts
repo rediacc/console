@@ -238,7 +238,7 @@ describe('the figures of Terms 6.4, 6.5 and the Enterprise licence equal the con
   };
   const stated = (value: number) => ({ word: RULE_NUMBER_WORDS.en[value]?.[0], value });
 
-  it('6.5 states MONTHLY_MACHINES_PER_LICENSE a month per activation and MONTHLY_MACHINES_PER_SLOT_NO_CHARGE at no charge', () => {
+  it('6.5 states MONTHLY_MACHINES_PER_LICENSE a month for each activation of the ceiling and MONTHLY_MACHINES_PER_SLOT_NO_CHARGE at no charge, pooled over the Subscription', () => {
     const monthly = section(newest('terms-of-service'), '6.5')
       .split('\n')
       .find((p) => p.includes('in a calendar month (UTC)'));
@@ -251,6 +251,11 @@ describe('the figures of Terms 6.4, 6.5 and the Enterprise licence equal the con
       stated(MONTHLY_MACHINES_PER_SLOT_NO_CHARGE)
     );
     expect(clause).toMatch(/unless an Order Form states otherwise/);
+    // The server counts the month's machines once per Subscription (monthly-machines.ts), so the clause limits the
+    // Subscription and says the Machines are counted together. A limit on each activation alone would be another rule.
+    expect(clause).toMatch(/^For each Machine activation in its ceiling, a Subscription may use /);
+    expect(clause).toContain('one limit for the whole Subscription');
+    expect(clause).not.toMatch(/activation may be used by/);
   });
 
   it('6.5 releases an activation MACHINE_AUTO_RELEASE_HOURS after the last event', () => {
