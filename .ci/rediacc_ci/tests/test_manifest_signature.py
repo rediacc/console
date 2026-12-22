@@ -25,6 +25,7 @@ from rediacc_ci.release import (
     mldsa65,
     sign_manifest,
 )
+from rediacc_ci.well_known import GH_ORIGIN, GH_REPO, RELEASES_ORIGIN
 
 if TYPE_CHECKING:
     import pathlib
@@ -101,11 +102,11 @@ sys.exit({rc})
 UNSIGNED: dict[str, object] = {
     "version": "1.2.3",
     "releaseDate": "2026-12-19T00:00:00Z",
-    "releaseNotesUrl": "https://github.com/rediacc/console/releases/tag/v1.2.3",
+    "releaseNotesUrl": "%s/%s/releases/tag/v1.2.3" % (GH_ORIGIN, GH_REPO),
     "commit": "0123456789abcdef0123456789abcdef01234567",
     "binaries": {
         "linux-x64": {
-            "url": "https://releases.rediacc.com/cli/v1.2.3/rdc-linux-x64",
+            "url": "%s/cli/v1.2.3/rdc-linux-x64" % RELEASES_ORIGIN,
             "sha256": "ab" * 32,
         }
     },

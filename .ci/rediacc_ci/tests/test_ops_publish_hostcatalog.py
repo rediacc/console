@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any
 import pytest
 
 from rediacc_ci.ops import publish_hostcatalog as ph
+from rediacc_ci.well_known import PRODUCT_DOMAIN
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -32,7 +33,7 @@ HOSTS = {
         {"host": "pypi.org", "class": 2},
         {"host": "github.com", "class": 2, "flags": ["dual_use"]},
         {"host": "hooks.slack.com", "class": 8},
-        {"host": "rediacc.cloud", "class": 4, "flags": ["sub"]},
+        {"host": PRODUCT_DOMAIN, "class": 4, "flags": ["sub"]},
         {"host": "docker.io", "class": 1},
     ],
 }

@@ -5,6 +5,7 @@
  * the llama.cpp image as `/NGC-DL-CONTAINER-LICENSE` and travels with the image tar, unmodified.
  */
 
+import { WK_LLAMA_CPP_IMAGE_REPO } from '@rediacc/shared/config/well-known.generated';
 import type { CatalogEntry } from './catalog.js';
 
 /** The operator's licence sign-off (worklist #3a041999, batch 4), recorded in each notice. */
@@ -59,7 +60,7 @@ export function buildNotice(
   lines.push(
     '',
     'Runtime',
-    `- llama.cpp server ${LLAMA_CPP_BUILD} (ghcr.io/ggml-org/llama.cpp): MIT, text in ${LLAMA_CPP_LICENCE_FILE}`,
+    `- llama.cpp server ${LLAMA_CPP_BUILD} (${WK_LLAMA_CPP_IMAGE_REPO}): MIT, text in ${LLAMA_CPP_LICENCE_FILE}`,
     `- NVIDIA CUDA runtime ${CUDA_RUNTIME} inside the llama.cpp image: NVIDIA Deep Learning Container License,`,
     '  kept in the image as /NGC-DL-CONTAINER-LICENSE. It may run only on systems with NVIDIA GPUs and is',
     '  distributed only as part of this product, never as a stand-alone product.',

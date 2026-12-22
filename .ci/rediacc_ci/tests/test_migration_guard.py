@@ -16,6 +16,7 @@ from rediacc_ci.deploy import console_executor, deploy_record
 from rediacc_ci.deploy import deploy_account as port
 from rediacc_ci.deploy import migration_guard as mg
 from rediacc_ci.ops import backup_d1
+from rediacc_ci.well_known import PRODUCT_DOMAIN
 
 if TYPE_CHECKING:
     import pathlib
@@ -139,7 +140,7 @@ def _target(worker_dir: pathlib.Path, *, bench: bool) -> console_executor.Compan
         name="acme",
         company_id="cd33be6e4c499a226",
         region="eu",
-        domain="rediacc.cloud",
+        domain=PRODUCT_DOMAIN,
         account_config=worker_dir / "enterprise.acme.toml",
         bench=bench,
     )

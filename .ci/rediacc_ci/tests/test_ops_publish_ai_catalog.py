@@ -13,6 +13,7 @@ import pytest
 from rediacc_ci import paths
 from rediacc_ci.ops import gguf_meta
 from rediacc_ci.ops import publish_ai_catalog as pac
+from rediacc_ci.well_known import LLAMA_CPP_IMAGE_REPO
 
 if TYPE_CHECKING:
     import pathlib
@@ -200,7 +201,7 @@ def make_root(tmp_path: pathlib.Path, gemma_sha: str | None = None) -> pathlib.P
         % ("a" * 40, gemma_sha or sha(GEMMA), "b" * 40, sha(BGE))
     )
     (root / "private" / "ai-lab" / "engine" / "compose.yml").write_text(
-        "    image: ghcr.io/ggml-org/llama.cpp:server-cuda-b13024@sha256:" + "c" * 64 + "\n"
+        "    image: %s:server-cuda-b13024@sha256:%s\n" % (LLAMA_CPP_IMAGE_REPO, "c" * 64)
     )
 
     def leaf(ident: str, repo: str, file: str, rev: str, digest: str) -> dict[str, Any]:

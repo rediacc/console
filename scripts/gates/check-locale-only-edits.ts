@@ -70,6 +70,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { WK_SITE_ORIGIN } from '../../packages/shared/src/config/well-known.generated.js';
 import { type ControlCase, runControls } from '../lib/controls.js';
 import { flattenAndHash } from '../lib/crc32.js';
 import { exitWithMainIfEntryPoint } from '../lib/entry-point.js';
@@ -1323,8 +1324,7 @@ const FACT_EN: Flat = {
   'pricing.multi': 'Multi-machine floating licenses',
   'pricing.geo': 'Geo-redundant storage (3 regions)',
   'terms.enterprise': '6.4 Enterprise',
-  'newsletter.description':
-    'Get new posts about {{topic}} from Rediacc. Details at https://www.rediacc.com/blog.',
+  'newsletter.description': `Get new posts about {{topic}} from Rediacc. Details at ${WK_SITE_ORIGIN}/blog.`,
   'pricing.price': 'From $29 per month, billed by Rediacc',
   'docs.command': 'Run `rdc repo up` to start the repository on Docker.',
 };
@@ -1355,8 +1355,8 @@ const FACT_CONTROLS: { name: string; key: string; was: string; now: string; pass
   {
     name: 'a pt-BR -> pt-PT rewording that keeps the placeholder, the URL, the name and no digit moved passes',
     key: 'newsletter.description',
-    was: 'Receba novos posts sobre {{topic}} da Rediacc. Detalhes em https://www.rediacc.com/blog.',
-    now: 'Receba novas publicações sobre {{topic}} da Rediacc. Pormenores em https://www.rediacc.com/blog.',
+    was: `Receba novos posts sobre {{topic}} da Rediacc. Detalhes em ${WK_SITE_ORIGIN}/blog.`,
+    now: `Receba novas publicações sobre {{topic}} da Rediacc. Pormenores em ${WK_SITE_ORIGIN}/blog.`,
     pass: true,
   },
   {
@@ -1376,22 +1376,22 @@ const FACT_CONTROLS: { name: string; key: string; was: string; now: string; pass
   {
     name: 'CONTROL: a rewrite that renames the {{topic}} placeholder is RED',
     key: 'newsletter.description',
-    was: 'Receba novos posts sobre {{topic}} da Rediacc. Detalhes em https://www.rediacc.com/blog.',
-    now: 'Receba novas publicações sobre {{tema}} da Rediacc. Pormenores em https://www.rediacc.com/blog.',
+    was: `Receba novos posts sobre {{topic}} da Rediacc. Detalhes em ${WK_SITE_ORIGIN}/blog.`,
+    now: `Receba novas publicações sobre {{tema}} da Rediacc. Pormenores em ${WK_SITE_ORIGIN}/blog.`,
     pass: false,
   },
   {
     name: 'CONTROL: a rewrite that changes the URL is RED',
     key: 'newsletter.description',
-    was: 'Receba novos posts sobre {{topic}} da Rediacc. Detalhes em https://www.rediacc.com/blog.',
+    was: `Receba novos posts sobre {{topic}} da Rediacc. Detalhes em ${WK_SITE_ORIGIN}/blog.`,
     now: 'Receba novas publicações sobre {{topic}} da Rediacc. Pormenores em https://www.rediacc.pt/blog.',
     pass: false,
   },
   {
     name: 'CONTROL: a rewrite that drops the product name is RED',
     key: 'newsletter.description',
-    was: 'Receba novos posts sobre {{topic}} da Rediacc. Detalhes em https://www.rediacc.com/blog.',
-    now: 'Receba novas publicações sobre {{topic}} da empresa. Pormenores em https://www.rediacc.com/blog.',
+    was: `Receba novos posts sobre {{topic}} da Rediacc. Detalhes em ${WK_SITE_ORIGIN}/blog.`,
+    now: `Receba novas publicações sobre {{topic}} da empresa. Pormenores em ${WK_SITE_ORIGIN}/blog.`,
     pass: false,
   },
   {
