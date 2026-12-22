@@ -1,6 +1,11 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { byCodeUnit, numbers } from '@rediacc/shared/subscription/prose-numbers';
+import {
+  FREE_PROFESSIONAL_MACHINES_AT_ONCE,
+  MONTHLY_MACHINES_PER_LICENSE,
+  MONTHLY_MACHINES_PER_SLOT_NO_CHARGE,
+} from '@rediacc/shared/subscription/constants';
+import { byCodeUnit, numbers, numberValues } from '@rediacc/shared/subscription/prose-numbers';
 import { describe, expect, it } from 'vitest';
 
 // A locale's pricing tier facts (sizes, counts, percentages, trial length) must
@@ -90,5 +95,71 @@ describe('pricing numeric facts match English', () => {
     expect(
       en.faq.items.filter((item: { answer: string }) => /\btrial\b/i.test(item.answer))
     ).toEqual([]);
+  });
+});
+
+/**
+ * The monthly machine rule in every language's FAQ and docs (operator rulings 2026-12-21): so many different machines a
+ * month per license, and fewer per machine slot at no charge. The FAQ takes both figures as placeholders, whose values
+ * plan-table-labels.test.ts holds to the constants; the docs type them, so their figures are compared here.
+ */
+describe('the monthly machine rule in every language', () => {
+  const languages = ['en.json', ...locales].map((file) => file.slice(0, 2));
+  const docsDir = fileURLToPath(new URL('../../content/docs/', import.meta.url));
+  const doc = (language: string, page: string) =>
+    readFileSync(`${docsDir}${language}/${page}`, 'utf8');
+  const free = MONTHLY_MACHINES_PER_SLOT_NO_CHARGE;
+
+  /** The paragraphs of a page that state the rule: each names the calendar month's zone and the per-license figure's date. */
+  const rule = (text: string) =>
+    text
+      .split('\n')
+      .filter((line) => /[(（]UTC[)）]/.test(line) && numberValues(line).includes(2027));
+
+  /** The FAQ answers of a language that state the per-slot figure. */
+  const slotAnswers = (language: string) =>
+    load(`${language}.json`)
+      .pages.pricing.faq.items.map((item) => item.answer)
+      .filter((answer) => answer.includes('{{perSlot}}'));
+
+  /** Each docs page that states the rule, with the machine figures its statement carries, in order of size. */
+  const STATED: [page: string, figures: number[]][] = [
+    ['subscription-licensing.md', [MONTHLY_MACHINES_PER_LICENSE, free]],
+    [
+      'subscription-licensing-slots.md',
+      // Per license, per slot, then the Free plan, free Professional and free Professional while provisional.
+      [MONTHLY_MACHINES_PER_LICENSE, free, free, free * FREE_PROFESSIONAL_MACHINES_AT_ONCE, free],
+    ],
+  ];
+
+  /** The figures missing from a statement, or the retired figure of 2 per slot in it; empty when it is right. */
+  function faults(line: string, figures: number[]): string[] {
+    const left = numberValues(line);
+    const out: string[] = [];
+    for (const figure of figures) {
+      const i = left.indexOf(figure);
+      if (i === -1) out.push(`${figure} is missing`);
+      else left.splice(i, 1);
+    }
+    if (left.includes(2)) out.push('2 is left');
+    return out;
+  }
+
+  describe.each(languages)('%s', (language) => {
+    it.each(STATED)('%s states the figures of the constants and no 2', (page, figures) => {
+      const lines = rule(doc(language, page));
+      expect(lines, `the statement on ${language}/${page}`).toHaveLength(1);
+      expect(faults(lines[0], figures)).toEqual([]);
+      // Control: the same statement at the retired figure of 2 per slot, in this language's own words, is refused.
+      const retired = lines[0].replaceAll(/(?<!\d)3(?!\d)/g, '2');
+      expect(faults(retired, figures)).toContain('2 is left');
+    });
+
+    it('the FAQ states both figures once, through the placeholders, and types none', () => {
+      const answers = slotAnswers(language);
+      expect(answers).toHaveLength(1);
+      expect(answers[0]).toContain('{{perLicense}}');
+      expect(numberValues(answers[0])).toEqual([]);
+    });
   });
 });
