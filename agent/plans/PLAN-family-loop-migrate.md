@@ -3,7 +3,7 @@
 Status: proposed -- converted from console#606 (operator picked this item 2026-11-16); awaiting operator approval
 Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
-Depends-On: PLAN-datastore-migrate-correctness.md, PLAN-detached-jobs.md
+Depends-On: PLAN-detached-jobs.md
 Priority: P3 -- a family with forks cannot migrate at all today, but it refuses loudly with a teaching message and `repo push` per fork is a working manual path
 Concurrency: parallel -- CLI migrate files plus one new e2e suite; renet backup_push.go is touched only if M1 refutes sharing, and that file waits on PLAN-datastore-migrate-correctness.md by Depends-On
 Owns: agent/plans/PLAN-family-loop-migrate.md, packages/cli/src/commands/repo-migrate.ts, packages/cli/src/services/repo/repo-family-migrate.ts (new), packages/cli/src/services/repo/__tests__/repo-family-migrate.test.ts (new), packages/cli/src/services/jobs/steps.ts (migratePlacement step only), packages/cli/src/i18n/locales/*/cli.json, packages/e2e-tests/tests/23c-cli-migrate-family.test.ts (new), packages/e2e-tests/src/utils/cliMigrateHarness.ts, private/renet/cmd/renet/backup_push.go (seed path only, F6 only), docs/design/spec/13-wave2-ledger.md (status lines only)

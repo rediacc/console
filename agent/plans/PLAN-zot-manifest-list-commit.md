@@ -3,7 +3,7 @@
 Status: proposed -- converted from console#523 (item #96) on 2026-11-16; awaiting operator approval
 Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
-Depends-On: PLAN-datastore-migrate-correctness.md
+Depends-On: no-dep -- PLAN-datastore-migrate-correctness.md is done (2026-12-22, 13 of 13 boxes), so nothing waits on it
 Priority: P3 -- pulls still succeed through containerd's upstream fallback, so nothing is down; the cache's fork/migrate purpose (spec/04 section 7b) is defeated until this lands
 Concurrency: parallel -- zot config renderer, its goldens and suite 15 only; the conditional bump files are shared with the datastore plan's pin box, hence the Depends-On
 Owns: agent/plans/PLAN-zot-manifest-list-commit.md, private/renet/pkg/kube/registry/zot.go, private/renet/pkg/kube/registry/zot_golden_test.go, private/renet/pkg/kube/registry/zot_verify_test.go, private/renet/pkg/kube/registry/testdata/zot-config-*.golden, packages/e2e-tests/tests/kube/15-k8s-repo.test.ts, private/renet/Dockerfile, private/renet/embed-assets.lock.json, private/renet/pkg/embed/credits_data.go, packages/cli/src/data/third-party-credits.json, private/renet/pkg/infra/docker/service.go, private/renet/pkg/infra/opsconfig/config.go
