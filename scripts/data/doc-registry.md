@@ -1364,7 +1364,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .ci/config/docker-npm-pin-exclusions.json | 1 | JSON value |
 | .ci/config/live-state-tables.json | 14 | JSON value |
 | .ci/config/override-range-exceptions.json | 2 | JSON value |
-| .ci/config/pins.json | 22 | JSON value |
+| .ci/config/pins.json | 24 | JSON value |
 | .ci/config/prose-style-rules.json | 13 | JSON value |
 | .ci/config/retired-terms.json | 16 | JSON value |
 | .ci/config/secret-supply.json | 19 | JSON value |
