@@ -543,7 +543,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-d1-recovery-readiness.md` | approved | 60 | 3 | 4 | 12520 |
 | `agent/plans/PLAN-d1-scaling.md` | approved | 224 | 7 | 24 | 46782 |
 | `agent/plans/PLAN-datastore-migrate-correctness.md` | done | 93 | 0 | 13 | 20802 |
-| `agent/plans/PLAN-detached-jobs.md` | approved | 1083 | 7 | 34 | 197752 |
+| `agent/plans/PLAN-detached-jobs.md` | approved | 1084 | 6 | 35 | 198086 |
 | `agent/plans/PLAN-devbox-uid-derived-image.md` | compacted | 36 | 0 | 0 | 2750 |
 | `agent/plans/PLAN-docker-image-freshness-soak-filter.md` | compacted | 39 | 0 | 0 | 2715 |
 | `agent/plans/PLAN-dora-incident-reporting.md` | approved | 392 | 20 | 12 | 85078 |
