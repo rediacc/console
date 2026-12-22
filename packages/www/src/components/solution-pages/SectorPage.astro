@@ -22,6 +22,7 @@ import SolutionTemplate from './SolutionTemplate.astro';
 import Breadcrumb from '../Breadcrumb.astro';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
+import { pageContentFor } from '../../data/market/restrictions';
 import { SECTOR_PAGES, sectorContentPath } from '../../config/sector-pages';
 import { INDUSTRIES_SEGMENT } from '../../config/sectors';
 import { PERSONA_PRIMARY_HREF } from '../../config/persona-pages';
@@ -48,7 +49,11 @@ if (!config) throw new Error(`No sector page ${slug}`);
 
 const { t, to } = createTranslator(lang);
 const contentPath = sectorContentPath(config);
-const content = to(`pages.sectorPages.${config.contentKey}` as any) as Record<string, any>;
+const content = pageContentFor(
+  lang,
+  config.contentKey,
+  to(`pages.sectorPages.${config.contentKey}` as any) as Record<string, any>
+);
 const metaTitle = t(`pages.sectorPages.${config.contentKey}.meta.title` as any);
 const metaDescription = t(`pages.sectorPages.${config.contentKey}.meta.description` as any);
 

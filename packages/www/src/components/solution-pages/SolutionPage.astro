@@ -20,6 +20,7 @@ import { slugsForRole } from './constellation';
 import { mechanismOf } from './mechanism';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
+import { pageContentFor } from '../../data/market/restrictions';
 import { SOLUTION_PAGES, solutionBottomCtaHrefs } from '../../config/solution-pages';
 import { SITE_URL, ACCOUNT_PATH } from '../../config/constants';
 import Breadcrumb from '../Breadcrumb.astro';
@@ -39,7 +40,7 @@ if (!config) {
 }
 
 const { t, to } = createTranslator(lang);
-const content = to(`pages.solutionPages.${config.contentKey}` as any);
+const content = pageContentFor(lang, config.contentKey, to(`pages.solutionPages.${config.contentKey}` as any));
 const metaPath = `pages.solutionPages.${config.contentKey}.meta`;
 
 const has = (section: string) => config.sections.includes(section as any);
@@ -170,7 +171,7 @@ const breadcrumbItems = [
       </div>
     )}
 
-    {has('competitorComparison') && config.competitors && (
+    {has('competitorComparison') && config.competitors && (content as any).comparison && (
       <SPComparisonTable
         triggerLabel={t('solutions.disclosure.comparison')}
         popId="sp-pop-comparison"

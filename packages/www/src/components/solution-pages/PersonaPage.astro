@@ -11,6 +11,7 @@ import StructuredData from '../StructuredData.astro';
 import SolutionTemplate from './SolutionTemplate.astro';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
+import { pageContentFor } from '../../data/market/restrictions';
 import { PERSONA_PAGES, PERSONA_PRIMARY_HREF } from '../../config/persona-pages';
 import { SITE_URL } from '../../config/constants';
 import Breadcrumb from '../Breadcrumb.astro';
@@ -34,7 +35,7 @@ if (!config) {
 
 const { t, to } = createTranslator(lang);
 const contentPath = `pages.personaPages.${config.contentKey}`;
-const content = to(contentPath as any) as Record<string, any>;
+const content = pageContentFor(lang, config.contentKey, to(contentPath as any) as Record<string, any>);
 
 // The share tags follow the film: a page that shows its video shares its poster and mp4 (BaseLayout `shareVideo`).
 const shareVideo = config.sections.includes('video') ? resolveShareVideo(slug, lang) : undefined;
