@@ -24,9 +24,9 @@ const DIR = join(dirname(fileURLToPath(import.meta.url)), '../src/incident/calen
 const DEFAULT_YEARS = [2026, 2027] as const;
 const SOURCE_URL = WK_EU_PUBLIC_HOLIDAYS_URL;
 
-export const CODES = Object.keys(RULES).sort();
+export const CODES = Object.keys(RULES).sort((a, b) => a.localeCompare(b));
 
-interface DiskCalendar {
+export interface DiskCalendar {
   source?: Partial<CalendarOut['source']>;
   retrievedAt?: string;
   years: CalendarOut['years'];
@@ -72,6 +72,24 @@ export function sourceUrlMismatch(cc: string, source: { url?: string } | undefin
   return `${cc}: source.url is ${source?.url ?? '(missing)'}, the rule table expects ${expected}`;
 }
 
+/** What `--check` refuses in one calendar read from disk: a missing source or date, a `source.url` its rule does not expect, dates the rule table does not give. */
+export function checkCalendar(cc: string, disk: DiskCalendar): string[] {
+  if (
+    !disk.source?.url ||
+    !disk.source?.name ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(disk.retrievedAt ?? '')
+  ) {
+    return [`${cc}: source or retrievedAt missing`];
+  }
+  const bad: string[] = [];
+  const urlBad = sourceUrlMismatch(cc, disk.source);
+  if (urlBad) bad.push(urlBad);
+  const fresh = build(cc, Object.keys(disk.years).map(Number), disk.retrievedAt ?? '');
+  if (JSON.stringify(fresh.years) !== JSON.stringify(disk.years))
+    bad.push(`${cc}: dates differ from the rule table`);
+  return bad;
+}
+
 function main(): void {
   const args = process.argv.slice(2);
   const yi = args.indexOf('--years');
@@ -97,19 +115,7 @@ function main(): void {
         bad.push(`${cc}: file missing or unreadable`);
         continue;
       }
-      if (
-        !disk.source?.url ||
-        !disk.source?.name ||
-        !/^\d{4}-\d{2}-\d{2}$/.test(disk.retrievedAt ?? '')
-      ) {
-        bad.push(`${cc}: source or retrievedAt missing`);
-        continue;
-      }
-      const urlBad = sourceUrlMismatch(cc, disk.source);
-      if (urlBad) bad.push(urlBad);
-      const fresh = build(cc, Object.keys(disk.years).map(Number), disk.retrievedAt ?? '');
-      if (JSON.stringify(fresh.years) !== JSON.stringify(disk.years))
-        bad.push(`${cc}: dates differ from the rule table`);
+      bad.push(...checkCalendar(cc, disk));
     }
     if (bad.length > 0) {
       console.error(bad.join('\n'));
