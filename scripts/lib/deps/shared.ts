@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compareCodeUnits } from '../../../packages/shared/src/mcp/schema.js';
+
+const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // CHECK_DEPS_ROOT is the selftest's seam: it points the whole gate (manifests, lockfiles, blocklist, allow file, release-age config) at a synthetic fixture tree so the --upgrade path can be driven end to end without touching the real one. When it is set, changelog lookups are skipped too, because a fixture never needs them and they are the only network call left.
@@ -130,7 +131,7 @@ export function rootWorkspaceNames(root: string = CONSOLE_ROOT): string[] {
     const m = rel.match(/^packages\/([^/*]+)$/);
     if (m) names.add(m[1]);
   }
-  return [...names].sort(compareCodeUnits);
+  return [...names].sort(byCodeUnit);
 }
 
 /**

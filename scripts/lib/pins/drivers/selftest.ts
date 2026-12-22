@@ -16,7 +16,6 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { WK_CEPH_IMAGE_REPO } from '../../../../packages/shared/src/config/well-known.generated.js';
-import { compareCodeUnits } from '../../../../packages/shared/src/mcp/schema.js';
 import { runControls } from '../../controls.js';
 import { isEntryPoint } from '../../entry-point.js';
 import { policyPath } from '../../policy-paths.js';
@@ -59,6 +58,8 @@ import { osCephHostDriver } from './os.js';
 import { planBiomeSchema } from './pin-manifests.js';
 import { realProviderDriver } from './realprovider.js';
 import { type Deps, T8_MUTANTS, type T8Mutant } from './shared.js';
+
+const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 const DAY = 86_400_000;
 const NOW = Date.parse('2026-10-14T12:00:00Z');
@@ -1089,7 +1090,7 @@ async function dockerCases(
     ub,
     cu
   );
-  const lateVersions = late.releases.map((r) => r.version).sort(compareCodeUnits);
+  const lateVersions = late.releases.map((r) => r.version).sort(byCodeUnit);
   out.push({
     name: 'docker: CONTROL a future ubuntu tag (26.10, 27.04) is no release under the fixed clock and is one past its release month',
     ok:
