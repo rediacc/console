@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { SUPPORTED_LANGUAGES } from '../../i18n/types.js';
 import {
   ENTERPRISE_MIN_FLOATING_LICENCES,
+  MACHINE_AUTO_RELEASE_HOURS,
   MONTHLY_MACHINES_PER_LICENSE,
   MONTHLY_MACHINES_PER_SLOT_NO_CHARGE,
 } from '../../subscription/constants.js';
@@ -250,6 +251,16 @@ describe('the figures of Terms 6.4, 6.5 and the Enterprise licence equal the con
       stated(MONTHLY_MACHINES_PER_SLOT_NO_CHARGE)
     );
     expect(clause).toMatch(/unless an Order Form states otherwise/);
+  });
+
+  it('6.5 releases an activation MACHINE_AUTO_RELEASE_HOURS after the last event', () => {
+    const release = section(newest('terms-of-service'), '6.5')
+      .split('\n')
+      .find((p) => p.includes('released automatically'));
+    expect(release).toBeDefined();
+    expect(figureBefore(release ?? '', ' hours after the last such event')).toEqual(
+      stated(MACHINE_AUTO_RELEASE_HOURS)
+    );
   });
 
   it('6.4 lets the Order Form set the monthly limit and defaults the ceiling to ENTERPRISE_MIN_FLOATING_LICENCES', () => {

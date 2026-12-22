@@ -42,6 +42,8 @@ const formatPrice = (amount: number) => priceFormatter.format(amount);
 // Both prices on the card: the monthly one, then "or $X/yr" (the pricing page's shared price keys).
 const perMonth = t('pages.pricing.ui.price.perMonth');
 const orYearly = t('pages.pricing.ui.price.orYearly', { price: formatPrice(plan.annual) });
+// The VAT toggle (PricingVatToggle) re-prices both lines from these bases and fills this template's {{price}}.
+const orYearlyTemplate = t('pages.pricing.ui.price.orYearly', { price: '{{price}}' });
 ---
 
 <!-- A contact-only card carries no price attribute: the attribute is what scrapers and the structured data read, and a placeholder number is never a published price. -->
@@ -60,10 +62,10 @@ const orYearly = t('pages.pricing.ui.price.orYearly', { price: formatPrice(plan.
     ) : (
       <>
         <div class="cf-price-line">
-          <span class="cf-price">{formatPrice(plan.monthly)}</span>
+          <span class="cf-price" data-base-monthly={plan.monthly}>{formatPrice(plan.monthly)}</span>
           <span class="cf-price-period">{perMonth}</span>
         </div>
-        <div class="cf-price-subtitle cf-annual-note">{orYearly}</div>
+        <div class="cf-price-subtitle cf-annual-note" data-base-annual={plan.annual} data-template={orYearlyTemplate}>{orYearly}</div>
       </>
     )}
   </div>
