@@ -46,7 +46,7 @@ import { globSync } from 'glob';
 import { GREEN, NC, RED } from '../lib/console.js';
 import { type ControlCase, summarizeControls } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
-import { refuseFindings } from '../lib/findings-report.js';
+import { refuseAny } from '../lib/findings-report.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 // THE SEAM, driven by controls() below (distControls): RAW_KEYS_DIST points the scan at a
@@ -231,18 +231,15 @@ function main(): void {
       findings.push(`${path.relative(DIST, page)}: ${key}`);
     }
   }
-  if (findings.length > 0) {
-    refuseFindings({
-      header: `\n${RED}✗${NC} ${findings.length} raw translation key(s) rendered in built pages:\n`,
-      items: findings,
-      limit: 40,
-      remedy: [
-        '\nEach is a key t() could not resolve, shown to the reader in place of copy. Add the',
-        'key to packages/www/src/i18n/translations/en.json and the 12 locales, or stop asking',
-        'for it (a dynamic `${...}` key whose varying part gained a value nobody translated).',
-      ],
-    });
-  }
+  refuseAny(findings, {
+    what: 'raw translation key(s) rendered in built pages',
+    limit: 40,
+    remedy: [
+      '\nEach is a key t() could not resolve, shown to the reader in place of copy. Add the',
+      'key to packages/www/src/i18n/translations/en.json and the 12 locales, or stop asking',
+      'for it (a dynamic `${...}` key whose varying part gained a value nobody translated).',
+    ],
+  });
   console.log(`${GREEN}✓${NC} ${pages.length} built page(s): no raw translation key rendered.`);
 }
 

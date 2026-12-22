@@ -38,7 +38,7 @@ import { globSync } from 'glob';
 import { GREEN, NC, RED } from '../lib/console.js';
 import { type ControlCase, summarizeControls } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
-import { refuseFindings } from '../lib/findings-report.js';
+import { refuseAny } from '../lib/findings-report.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 // THE SEAM, driven by distControls() below: SOLUTION_VIDEOS_DIST points the scan at a scratch
@@ -199,18 +199,15 @@ function main(): void {
   for (const file of globSync('assets/videos/solutions/**/*', { cwd: DIST, nodir: true })) {
     findings.push(`${file}: shipped in the build (a stale public/ copy)`);
   }
-  if (findings.length > 0) {
-    refuseFindings({
-      header: `\n${RED}✗${NC} ${findings.length} site-relative solution-video reference(s) in the build:\n`,
-      items: findings,
-      limit: 40,
-      remedy: [
-        '\nA production page must name the CDN (media.rediacc.com/videos/solutions/...). The',
-        'site-relative path exists only under `astro dev` (packages/www/src/utils/solution-video.ts,',
-        'growthServes). Delete any packages/www/public/assets/videos/solutions/ copy and rebuild.',
-      ],
-    });
-  }
+  refuseAny(findings, {
+    what: 'site-relative solution-video reference(s) in the build',
+    limit: 40,
+    remedy: [
+      '\nA production page must name the CDN (media.rediacc.com/videos/solutions/...). The',
+      'site-relative path exists only under `astro dev` (packages/www/src/utils/solution-video.ts,',
+      'growthServes). Delete any packages/www/public/assets/videos/solutions/ copy and rebuild.',
+    ],
+  });
   if (withCdn === 0) {
     console.error(
       `${RED}✗${NC} VACUOUS: no built page references a solution video (${CDN_KEY}); the scan proved nothing about solution pages.`

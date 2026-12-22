@@ -11,13 +11,15 @@
  * are among it, and the page's width. On a phone: that at every step of the way through the block the price line or the
  * bar shows, and that each picker shows every plan's whole name.
  */
+import { subset } from '@rediacc/locales';
 import type { Browser, Page } from 'playwright';
 
 /** The most of a screen the site header and the plan header may fill: just over what plan-table-head.ts allows. */
 export const MAX_PINNED = 0.47;
 
-const LANGS = ['en', 'de', 'ru', 'ja', 'ar'];
-const visits = (langs: string[], width: number, height: number) =>
+/** One per shape of text: short, long, Cyrillic, unspaced and right to left. */
+const LANGS = subset('pricing-room', ['en', 'de', 'ru', 'ja', 'ar']);
+const visits = (langs: readonly string[], width: number, height: number) =>
   langs.map((lang) => ({ route: `/${lang}/pricing#all`, width, height }));
 export const ROOM_VISITS = [
   ...visits(LANGS, 844, 390),

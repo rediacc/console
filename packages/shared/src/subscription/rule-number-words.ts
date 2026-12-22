@@ -9,33 +9,29 @@
  * language is a registry error the gate reports, never a pass.
  */
 
-/** The 13 site languages, in the order the catalogs are listed. */
-export const RULE_LOCALES = [
-  'en',
-  'ar',
-  'de',
-  'es',
-  'et',
-  'fr',
-  'it',
-  'ja',
-  'ko',
-  'pt',
-  'ru',
-  'tr',
-  'zh',
-] as const;
+import { SUPPORTED_LANGUAGES } from '../i18n/types.js';
+
+/** The 13 site languages. */
+export const RULE_LOCALES = SUPPORTED_LANGUAGES;
 export type RuleLocale = (typeof RULE_LOCALES)[number];
 
 /** Languages written without spaces between words: a word is found as a run of characters, never as a token. */
-export const UNSPACED_LOCALES: readonly RuleLocale[] = ['ja', 'zh'];
+export const UNSPACED_LOCALES = ['ja', 'zh'] as const satisfies readonly RuleLocale[];
 
 /**
  * Languages whose number words are also everyday syllables or words ("두" in Korean "모두", "viis" the Estonian past
  * of "to take", "sei" Italian "you are"), so a bare word cannot be read as a stated figure outside a "word (digit)"
  * pair. The placeholder check reads only digits there; the legal check still reads the word beside the digit.
  */
-export const WORD_SCAN_SKIPPED: readonly RuleLocale[] = ['ja', 'zh', 'ko', 'et', 'it'];
+const BARE_WORD_IS_AMBIGUOUS: Partial<Record<RuleLocale, true>> = {
+  ja: true,
+  zh: true,
+  ko: true,
+  et: true,
+  it: true,
+};
+export const isWordScanSkipped = (locale: RuleLocale): boolean =>
+  BARE_WORD_IS_AMBIGUOUS[locale] === true;
 
 export const RULE_NUMBER_WORDS: Readonly<
   Record<RuleLocale, Readonly<Record<number, readonly string[]>>>
@@ -200,7 +196,8 @@ export function numberWordPattern(
 ): RegExp {
   const alt = words.map(escape).join('|');
   const end = anchorEnd ? '$' : '';
-  if (UNSPACED_LOCALES.includes(locale)) return new RegExp(`(?:${alt})${end}`, 'u');
+  if ((UNSPACED_LOCALES as readonly RuleLocale[]).includes(locale))
+    return new RegExp(`(?:${alt})${end}`, 'u');
   const prefix = locale === 'ar' ? AR_PREFIX : '';
   return new RegExp(`(?<![\\p{L}\\p{M}])${prefix}(?:${alt})(?![\\p{L}\\p{M}])${end}`, 'iu');
 }

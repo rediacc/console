@@ -57,11 +57,11 @@ import process from 'node:process';
 import { MACHINE_ID_GRACE_PERIOD_DAYS } from '@rediacc/shared/subscription/constants';
 import { normalizeDigits, numberValues } from '@rediacc/shared/subscription/prose-numbers';
 import {
+  isWordScanSkipped,
   numberWordPattern,
   RULE_LOCALES,
   RULE_NUMBER_WORDS,
   type RuleLocale,
-  WORD_SCAN_SKIPPED,
 } from '@rediacc/shared/subscription/rule-number-words';
 import {
   type AppStatement,
@@ -76,6 +76,7 @@ import { GREEN, NC, RED, YELLOW } from '../lib/console.js';
 import { type ControlCase, controlRecorder, requireControls } from '../lib/controls.js';
 import { flattenAndHash } from '../lib/crc32.js';
 import { isEntryPoint } from '../lib/entry-point.js';
+import { reportFindings } from '../lib/findings-report.js';
 import { REPO_ROOT } from '../lib/repo-root.js';
 
 const TRANSLATIONS = 'packages/www/src/i18n/translations';
@@ -226,7 +227,7 @@ export function proseProblem(locale: RuleLocale, text: string, value: number): s
   const bare = stripPlaceholders(normalizeDigits(text));
   if (numberValues(bare).includes(value))
     return `states ${value} as a digit; the key states the rule in words`;
-  if (!WORD_SCAN_SKIPPED.includes(locale)) {
+  if (!isWordScanSkipped(locale)) {
     const words = RULE_NUMBER_WORDS[locale][value];
     if (!words)
       return `registry error: no ${locale} number word for ${value} in rule-number-words.ts`;
@@ -247,7 +248,7 @@ export function countedAmong(
 ): number[] {
   const allowed = new Set(expect);
   const out = numberValues(text).filter((n) => allowed.has(n));
-  if (!WORD_SCAN_SKIPPED.includes(locale)) {
+  if (!isWordScanSkipped(locale)) {
     for (const value of allowed) {
       const words = RULE_NUMBER_WORDS[locale][value];
       if (!words) continue;
@@ -353,7 +354,7 @@ export function placeholderProblem(
   if (digits > incidental) {
     return `states ${value} as a digit beside {{${name}}} (${digits} times, ${incidental} registered as incidental)`;
   }
-  if (incidental === 0 && !WORD_SCAN_SKIPPED.includes(locale)) {
+  if (incidental === 0 && !isWordScanSkipped(locale)) {
     const words = RULE_NUMBER_WORDS[locale][value];
     if (!words)
       return `registry error: no ${locale} number word for ${value} in rule-number-words.ts`;
@@ -1641,13 +1642,16 @@ function main(argv: string[]): number {
     console.log(`${GREEN}✓${NC} every licensing rule statement agrees with its value (${summary})`);
     return 0;
   }
-  console.error(`\n${RED}✗${NC} ${findings.length} finding(s):\n`);
-  for (const f of findings) console.error(`  ${f}`);
-  console.error(`\n${summary}`);
-  console.error(
-    'Correct the statement (a placeholder key through a fragment and retranslation; a Terms or ESL clause with the word and digit; a docs section with the registered figures), or register the new statement in packages/shared/src/subscription/rule-registry.ts. Never type a value into the registry.'
-  );
-  return 1;
+  return reportFindings({
+    header: `\n${RED}✗${NC} ${findings.length} finding(s):\n`,
+    items: findings,
+    limit: Infinity,
+    indent: '  ',
+    remedy: [
+      `\n${summary}`,
+      'Correct the statement (a placeholder key through a fragment and retranslation; a Terms or ESL clause with the word and digit; a docs section with the registered figures), or register the new statement in packages/shared/src/subscription/rule-registry.ts. Never type a value into the registry.',
+    ],
+  });
 }
 
 if (isEntryPoint(import.meta.filename)) process.exit(main(process.argv.slice(2)));

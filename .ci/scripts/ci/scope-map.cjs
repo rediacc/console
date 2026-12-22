@@ -204,6 +204,12 @@ const RULES = [
     match: (p) => p === 'scripts/docs-proof/cli.ts',
     full: 'harness',
   },
+  // Executed by the scheduled ops-rule-registry-semantic.yml, so a delta touching only it changes what that job judges.
+  {
+    name: 'scripts-rule-registry-semantic',
+    match: (p) => p === 'scripts/ops/rule-registry-semantic.ts',
+    full: 'harness',
+  },
   // The tofu provider pins script and its data snapshot feed the pins freshness jobs in .github/workflows, so a delta touching only them changes what those jobs read.
   {
     name: 'scripts-tofu-provider-pins',
