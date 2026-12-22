@@ -59,7 +59,7 @@ proofs:
     hash: 4ebb31629b70
   - id: level-apply
     ref: private/account/src/services/org-security/level-plan.service.ts#OrgSecurityLevelPlanService.apply
-    hash: 090abd9e656a
+    hash: 8c36d3ad940a
   - id: checklist
     ref: private/account/src/services/org-security/checklist.service.ts#OrgSecurityChecklistService
     hash: 204b1e2756dd
@@ -222,7 +222,7 @@ Choosing a level shows a preview before anything changes: each setting that move
 - members whose opted-out mails become mandatory;
 - member idle-lock choices that are clamped.
 
-Confirming applies exactly the previewed plan and needs an elevated session. If a value changed since the preview, the apply is refused with `LEVEL_PREVIEW_STALE`, and a new preview is needed. Each setting the plan tightens applies at once; the settings it loosens wait together as one held change. The step-up minimum and the AI mode list belong to the sealed config policy, which the server cannot write, so the apply leaves them pending, and the label reads Custom until they are saved from an unlocked config store.
+Confirming applies exactly the previewed plan and needs an elevated session. If a value changed since the preview, the apply is refused with `LEVEL_PREVIEW_STALE`, and a new preview is needed. Each setting the plan tightens applies at once; the settings it loosens wait together as one held change. The step-up minimum and the AI mode list belong to the sealed config policy, which the server cannot write, so the apply leaves them pending until they are saved from an unlocked config store. The level is recorded only when all of it is applied: while a step is pending or a change is held, the label keeps following the level recorded before (see [Custom and meets](#custom-and-meets)), and applying the level again once that part has landed records it.
 
 ## Security checklist
 <!-- proof: checklist -->
