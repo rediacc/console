@@ -23,8 +23,11 @@
  * The phone picker offers the visible plans only. Choose Professional and Choose Business
  * open the portal's upgrade with the size's licenses (plan-upgrade.ts planUpgradeHref).
  *
+ * Under each button a small line says what it does, with the count its link carries, and names the limit the
+ * visitor's size passes (plan-table-notes.ts); its longest text is reserved, so nothing moves.
+ *
  * Client script: the audience filter, the phone picker (two selects that name the two visible columns) and the lit
- * column; the tooltips are the CSS-only `.cf-feature-info` the disaster-recovery cards use.
+ * column; the tooltips are InfoTip.astro.
  */
 import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
 import { createTranslator } from '../../i18n/utils';
@@ -33,6 +36,7 @@ import AccountLink from '../AccountLink.astro';
 import { freeProfessionalApplyHref } from './free-professional-apply';
 import { planUpgradeHref } from './plan-upgrade';
 import { AUDIENCE_COLUMNS, type Audience } from './size-it';
+import { sizeItModel } from './size-it-model';
 import { bootScript, groupBoot, tableBoot } from './size-it-boot';
 import { annualSavingsPercent, buildPlans } from '../pricing-plans';
 import PlanCell from './PlanCell.astro';
@@ -58,6 +62,8 @@ import {
 } from './plan-table';
 import { FOLD_SECTIONS, isMarkRow, rowRuns } from './plan-table-facts';
 import { formattersFor, renderCell, rowLabel } from './plan-table-render';
+import { type NoteData, noteLimits, planNotes } from './plan-table-notes';
+import { pickerBoot } from './plan-table-picker';
 import { applySpans, spanAttributes } from './plan-table-spans';
 
 interface Props {
@@ -124,6 +130,7 @@ const cellClass = (id: ColumnId) =>
     .join(' ');
 const quoted = t(`${T}.enterprisePrice`);
 const zero = fmt.money(0);
+const qualifyText = t('pages.pricing.sizeIt.result.free', { price: zero });
 
 const groupFree = t(`${T}.groups.free`);
 const groupPaid = t(`${T}.groups.paid`);
@@ -176,12 +183,36 @@ const track = { 'data-track': 'cta_click', 'data-track-label': 'pricing-table' }
 const TABLE_COLUMNS = FOLD_COLUMNS;
 const DEFAULT_A: ColumnId = 'community';
 const DEFAULT_B: ColumnId = 'professional';
+/** The line under each plan button (plan-table-notes.ts); the free license without an account limits the app's size only. */
+const sizeModel = sizeItModel();
+const noteData: NoteData = {
+  text: {
+    one: t(`${T}.ctaNote.one`),
+    many: t(`${T}.ctaNote.many`),
+    over: t(`${T}.ctaNote.over`),
+    more: t(`${T}.values.atLeast`),
+    gb: t(`${T}.values.gb`),
+    short: {
+      machines: t(`${T}.ctaNote.machines`),
+      people: t(`${T}.ctaNote.people`),
+      size: t(`${T}.ctaNote.size`),
+      apps: t(`${T}.ctaNote.apps`),
+    },
+  },
+  does: {
+    free: t(`${T}.ctaNote.free`),
+    community: t(`${T}.ctaNote.community`),
+    enterprise: t(`${T}.ctaNote.enterprise`),
+  },
+  limits: noteLimits(sizeModel, { size: FREE_LICENSE_FACTS.repoSizeGb }),
+};
+const notes = planNotes(sizeModel, noteData, lang);
 /** How many plans of a group an audience shows. */
 const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
   group.filter((id) => AUDIENCE_COLUMNS[audience].includes(id)).length;
 ---
 
-<div class="pt" id="plan-table" data-pt data-a={DEFAULT_A} data-b={DEFAULT_B} data-lit={DEFAULT_LIT} data-lit-default>
+<div class="pt" id="plan-table" data-pt data-a={DEFAULT_A} data-b={DEFAULT_B} data-notes={JSON.stringify(noteData)} data-lit={DEFAULT_LIT} data-lit-default>
   <!-- Before anything of the table is painted: the columns the "Size it" block opens with (size-it-boot.ts). -->
   <script is:inline set:html={bootScript(tableBoot)} />
   <!-- Phones: compare two plans. Two selects name the two visible columns; without script the default pair shows. -->
@@ -190,13 +221,13 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
     <div class="pt-picker-fields" role="group" aria-labelledby="pt-picker-title">
       <label>
         <span class="sr-only">{t(`${T}.picker.first`)}</span>
-        <select data-pt-select="a">
+        <select data-pt-select="a" autocomplete="off">
           {FOLD_COLUMNS.map((id) => <option value={id} selected={id === DEFAULT_A}>{pickerNames[id]}</option>)}
         </select>
       </label>
       <label>
         <span class="sr-only">{t(`${T}.picker.second`)}</span>
-        <select data-pt-select="b">
+        <select data-pt-select="b" autocomplete="off">
           {FOLD_COLUMNS.map((id) => <option value={id} selected={id === DEFAULT_B}>{pickerNames[id]}</option>)}
         </select>
       </label>
@@ -205,6 +236,8 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
       <input type="checkbox" data-pt-diff />
       <span>{t(`${T}.picker.diffOnly`)}</span>
     </label>
+    <p class="sr-only" role="status" data-pt-swapped data-template={t(`${T}.picker.swapped`)}></p>
+    <script is:inline set:html={bootScript(pickerBoot)} />
   </div>
 
   <table class="pt-table">
@@ -227,6 +260,7 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
               {id === DEFAULT_LIT && <span class="pt-badge" data-pt-badge-default>{defaultBadge}</span>}
               <span class="pt-name">{names[id]}</span>
               <div class="cf-price-block pt-price">
+                <div>
                 {id === 'enterprise' ? (
                   <div class="pt-price-quoted">{quoted}</div>
                 ) : priced ? (
@@ -240,7 +274,7 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
                       {yearlyLine(fmt.money(plan.annual))}
                     </div>
                     {id === 'professional' && (
-                      <a class="cf-price-subtitle pt-qualify-link" href="#pay-less">{t('pages.pricing.sizeIt.result.free', { price: zero })}</a>
+                      <a class="cf-price-subtitle pt-qualify-link" href="#pay-less">{qualifyText}</a>
                     )}
                   </>
                 ) : (
@@ -248,6 +282,18 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
                     <div class="cf-price-line"><span class="cf-price">{zero}</span></div>
                     <div class="cf-price-subtitle">{priceNote[id]}</div>
                   </>
+                )}
+                </div>
+                {id !== 'professional' && (
+                  <div class="pt-price-ghost" aria-hidden="true">
+                    <div class="cf-price-line">
+                      <span class="cf-price" data-text={fmt.money(prices.professional.monthly)} />
+                      <span class="cf-price-period" data-text={perMonth} />
+                    </div>
+                    <div class="cf-price-subtitle" data-text={perLicense} />
+                    <div class="cf-price-subtitle cf-annual-note" data-text={yearlyLine(fmt.money(prices.professional.annual))} />
+                    <div class="cf-price-subtitle pt-qualify-link" data-text={qualifyText} />
+                  </div>
                 )}
               </div>
               {id === 'free' ? (
@@ -290,6 +336,18 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
           );
         })}
       </tr>
+      <!-- What each button does. A row of its own, so it scrolls away under the pinned header. -->
+      <tr class="pt-notes-row">
+        <td></td>
+        {TABLE_COLUMNS.map((id) => (
+          <td data-col={id} class={cellClass(id)}>
+            <p class="pt-cta-note">
+              <span data-pt-note>{notes.note(id, sizeModel.defaults.you)}</span>
+              {notes.longest(id).map((text) => <span class="pt-cta-ghost" data-text={text} aria-hidden="true" />)}
+            </p>
+          </td>
+        ))}
+      </tr>
     </thead>
     <tbody>
       <tr class="pt-for" data-row>
@@ -306,7 +364,7 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
               <RowLabel label={text} tip={tip} id={`pt-tip-${row}`} example={example} picture={pictures[row]} caption={caption} />
             </th>
             {TABLE_COLUMNS.map((id) => (
-              <PlanCell cell={cell(row, id)} col={id} class={cellClass(id)} span={runs ? spanAttributes(runs, id, ids, DEFAULT_LIT) : undefined} />
+              <PlanCell cell={cell(row, id)} col={id} tipId={`pt-tip-${row}-${id}`} class={cellClass(id)} span={runs ? spanAttributes(runs, id, ids, DEFAULT_LIT) : undefined} />
             ))}
             {runs && <script is:inline set:html={bootScript(applySpans)} />}
           </tr>
@@ -369,7 +427,7 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
                     <RowLabel label={text} tip={tip} id={`pt-fold-tip-${row}`} example={example} picture={pictures[row]} caption={caption} />
                   </th>
                   {FOLD_COLUMNS.map((id) => (
-                    <PlanCell cell={cell(row, id)} col={id} class={foldGroupStarts.has(id) ? 'pt-paid-start' : undefined} span={runs ? spanAttributes(runs, id, ids) : undefined} />
+                    <PlanCell cell={cell(row, id)} col={id} tipId={`pt-fold-tip-${row}-${id}`} class={foldGroupStarts.has(id) ? 'pt-paid-start' : undefined} span={runs ? spanAttributes(runs, id, ids) : undefined} />
                   ))}
                 </tr>
               );
@@ -389,13 +447,14 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
 </div>
 
 <script>
+  import { type NoteData, planNotes } from './plan-table-notes';
+  import { columnOrder, inTableOrder, orderCells, pairAfter } from './plan-table-picker';
   import { applySpans } from './plan-table-spans';
-  import { planUpgradeHref } from './plan-upgrade';
+  import { isUpgradePlan, planUpgradeHref } from './plan-upgrade';
   import {
     AUDIENCE_COLUMNS,
     AUDIENCE_FOLD_COLUMNS,
     AUDIENCE_PAIR,
-    licencesFor,
     pairFor,
     type Audience,
     type SizeItCounts,
@@ -426,14 +485,28 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
       });
       root.toggleAttribute('data-diff', diff?.checked === true);
     };
-    const pick = (key: 'a' | 'b', value: string) => {
-      const select = root.querySelector<HTMLSelectElement>(`[data-pt-select="${key}"]`);
-      if (select) select.value = value;
-      root.dataset[key] = value;
+    const allPicker = selects[0] ? [...selects[0].options].map((option) => option.value) : [];
+    const phone = matchMedia('(max-width: 48rem)');
+    const paired = () => ({ a: root.dataset.a ?? '', b: root.dataset.b ?? '' });
+    // The one way the two plans are set: the pickers, the columns and their order together (plan-table-picker.ts).
+    const pick = (pair: { a: string; b: string }) => {
+      root.dataset.a = pair.a;
+      root.dataset.b = pair.b;
+      selects.forEach((select) => {
+        select.value = select.dataset.ptSelect === 'a' ? pair.a : pair.b;
+      });
+      orderCells(root, columnOrder(pair, allPicker, phone.matches));
     };
+    const swapped = root.querySelector<HTMLElement>('[data-pt-swapped]');
+    const nameOf = (plan: string) => selects[0]?.options[allPicker.indexOf(plan)]?.text ?? '';
     selects.forEach((select) => {
       select.addEventListener('change', () => {
-        root.dataset[select.dataset.ptSelect === 'a' ? 'a' : 'b'] = select.value;
+        const { isSwap, ...pair } = pairAfter(paired(), select.dataset.ptSelect === 'a' ? 'a' : 'b', select.value);
+        pick(pair);
+        if (swapped) {
+          const said = (swapped.dataset.template ?? '').replace('{{first}}', nameOf(pair.a)).replace('{{second}}', nameOf(pair.b));
+          swapped.textContent = isSwap ? said : '';
+        }
         mark();
       });
     });
@@ -441,7 +514,6 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
     mark();
 
     const table = root.querySelector<HTMLElement>('.pt-table');
-    const allPicker = selects[0] ? [...selects[0].options].map((option) => option.value) : [];
     let audience: Audience | null = null;
 
     /**
@@ -477,8 +549,7 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
         });
       });
       if (next && (!shown.includes(root.dataset.a ?? '') || !shown.includes(root.dataset.b ?? ''))) {
-        pick('a', AUDIENCE_PAIR[next][0]);
-        pick('b', AUDIENCE_PAIR[next][1]);
+        pick(inTableOrder(AUDIENCE_PAIR[next], allPicker));
       }
       // The switch's selected button names this table as its panel: an audience's, or All plans.
       const tab = document.getElementById(`si-tab-${next ?? 'all'}`);
@@ -508,26 +579,28 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
         badge.hidden = true;
       });
       const visible = audience ? AUDIENCE_COLUMNS[audience] : allPicker.filter((col) => col !== 'professionalFree');
-      const [a, b] = pairFor(plan, visible);
-      pick('a', a);
-      pick('b', b);
+      pick(inTableOrder(pairFor(plan, visible), allPicker));
       mark();
     };
 
-    // Choose Professional and Choose Business ask the portal for the size's licenses, within what each plan sells.
+    // Choose Professional and Choose Business ask the portal for the size's licenses, within what each plan sells, and the
+    // line under every button says so.
     const bar = document.querySelector<HTMLElement>('[data-size-it]');
     const model = bar ? (JSON.parse(bar.dataset.model ?? '{}') as SizeItModel) : null;
+    const notes = model ? planNotes(model, JSON.parse(root.dataset.notes ?? '{}') as NoteData, document.documentElement.lang) : null;
     const relink = (counts: SizeItCounts) => {
-      if (!model) return;
-      for (const plan of ['professional', 'business'] as const) {
-        table
-          ?.querySelectorAll<HTMLAnchorElement>(`th[data-col="${plan}"] a[href*="upgrade="]`)
-          .forEach((a) => a.setAttribute('href', planUpgradeHref(plan, licencesFor(model, plan, counts))));
-      }
+      table?.querySelectorAll<HTMLElement>('th[data-col]').forEach((head) => {
+        const plan = head.dataset.col ?? '';
+        const line = table.querySelector(`td[data-col="${plan}"] [data-pt-note]`);
+        if (!notes || !line) return;
+        line.textContent = notes.note(plan, counts);
+        const licenses = notes.licenses(plan, counts);
+        const link = head.querySelector('a[href*="upgrade="]');
+        if (link && licenses && isUpgradePlan(plan)) link.setAttribute('href', planUpgradeHref(plan, licenses));
+      });
     };
 
     // The merged cells of the view shown, the lit plan and the width; a slider's step that changes none is skipped.
-    const phone = matchMedia('(max-width: 48rem)');
     let merged = '';
     const merge = () => {
       const state = [audience, root.dataset.lit, phone.matches].join();
@@ -535,7 +608,10 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
       merged = state;
       applySpans(root);
     };
-    phone.addEventListener('change', merge);
+    phone.addEventListener('change', () => {
+      pick(paired());
+      merge();
+    });
 
     const apply = (match: Match) => {
       filter(match.audience);

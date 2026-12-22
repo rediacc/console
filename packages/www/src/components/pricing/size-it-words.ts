@@ -3,11 +3,14 @@
  * shared: the page renders the opening state on the server with it, and the script paints every later state with the
  * same function, so the first paint and the script's never differ and nothing moves when the script arrives.
  */
+import { moneyFormatter } from '../../utils/money';
 import {
   type Audience,
+  type FreeFor,
   isOpenEnded,
   isOver,
   mayBeFree,
+  quotedForSize,
   type SizeItCounts,
   type SizeItField,
   type SizeItModel,
@@ -26,9 +29,12 @@ export interface SizeItText {
   gb: string;
   free: string;
   freeNote: string;
-  freeSub: string;
   yearly: string;
-  spokenFree: string;
+  /** The free option by whom it is open to, and the same aloud. */
+  freeFor: Record<FreeFor, string>;
+  spokenFree: Record<FreeFor, string>;
+  /** What the licenses cover: machines a month and at once. */
+  licenses: { one: string; many: string; free: string };
   monthly: string;
   quoted: string;
   dockPaid: string;
@@ -39,9 +45,15 @@ export interface SizeItText {
   licenseOne: string;
   licenseMany: string;
   switched: Record<Audience, string>;
+  /** Said while the shown view lacks the size's plan, by the audience that has it, and the button that shows it. */
+  elsewhere: Record<Audience, string> & { show: Record<Audience, string> };
   value: Record<SizeItField, { one: string; many: string; more: string }>;
   names: Record<SizeItPlan, string>;
-  included: Omit<IncludedWords, 'item' | 'join'> & { size: string; enterprise: string };
+  included: Omit<IncludedWords, 'item' | 'join'> & {
+    size: string;
+    enterprise: string;
+    largeApp: string;
+  };
 }
 
 /** One state of the result; an empty string is a line the state does not have. */
@@ -54,8 +66,10 @@ export interface SizeItResult {
   amount: string;
   after: string;
   quoted: string;
-  /** Whether "or $0 if you qualify" stands beside the price. */
-  free: boolean;
+  /** The free option beside the price ("$0 for education and open source"), with whom it is open to. */
+  free: string;
+  /** "5 licenses: up to 25 machines a month, 5 at once." */
+  covers: string;
   sub: string;
   math: string;
   included: string;
@@ -71,11 +85,7 @@ const fill = (template: string, values: Record<string, string>) =>
 export function sizeItWords(model: SizeItModel, text: SizeItText, lang: string) {
   const locale = lang === 'en' ? 'en-US' : lang;
   // Whole dollars, as the table and the calculator show them.
-  const money = new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 0,
-  });
+  const money = moneyFormatter(lang);
   const count = new Intl.NumberFormat(locale);
   // "5 machines, 25 people and 100 apps", joined as the language joins a list.
   const list = new Intl.ListFormat(lang === 'en' ? 'en-GB' : lang, { type: 'conjunction' });
@@ -116,28 +126,62 @@ export function sizeItWords(model: SizeItModel, text: SizeItText, lang: string) 
   };
 
   type Lines = Omit<SizeItResult, 'plan' | 'name' | 'free' | 'included' | 'marked'>;
-  const EMPTY = { licenses: '', before: '', amount: '', after: '', quoted: '', sub: '', math: '' };
+  const EMPTY = {
+    licenses: '',
+    before: '',
+    amount: '',
+    after: '',
+    quoted: '',
+    sub: '',
+    math: '',
+    covers: '',
+  };
 
   function quotedLines(name: string): Lines {
     return { ...EMPTY, quoted: text.quoted, dock: text.quoted, spoken: `${name}: ${text.quoted}.` };
   }
 
   function freeLines(name: string): Lines {
-    const amount = money.format(0);
+    const amount = money(0);
     const dock = fill(text.free, { price: amount });
-    const spoken = `${name}: ${dock}. ${text.freeSub}`;
-    return { ...EMPTY, amount, after: text.freeNote, sub: text.freeSub, dock, spoken };
+    const [account] = model.offers;
+    const covers = fill(text.licenses.free, { perSlot: count.format(account.machinesPerLicense) });
+    return {
+      ...EMPTY,
+      amount,
+      after: text.freeNote,
+      covers,
+      dock,
+      spoken: `${name}: ${dock}. ${covers}`,
+    };
   }
 
-  function paidLines(name: string, totals: SizeItTotals, vatRate: number, free: boolean): Lines {
+  /** One license works on one machine at a time, so as many licenses work on as many at once. */
+  function coversLine(plan: SizeItPlan, licenses: number): string {
+    const perLicense = model.offers.find((offer) => offer.plan === plan)?.machinesPerLicense ?? 0;
+    return fill(licenses === 1 ? text.licenses.one : text.licenses.many, {
+      n: count.format(licenses),
+      perLicense: count.format(perLicense),
+      machines: count.format(perLicense * licenses),
+    });
+  }
+
+  function paidLines(
+    plan: SizeItPlan,
+    totals: SizeItTotals,
+    vatRate: number,
+    free: FreeFor | null
+  ): Lines {
+    const name = text.names[plan];
+    const covers = coversLine(plan, totals.licenses);
     const licenses =
       totals.licenses === 1
         ? text.licenseOne
         : fill(text.licenseMany, { n: count.format(totals.licenses) });
     const values = {
-      monthly: money.format(totals.monthly),
-      yearly: money.format(totals.yearly),
-      saved: money.format(totals.saved),
+      monthly: money(totals.monthly),
+      yearly: money(totals.yearly),
+      saved: money(totals.saved),
     };
     const [before = '', after = ''] = text.yearly.split('{{yearly}}').map((words) => words.trim());
     const sub = fill(text.monthly, values);
@@ -148,19 +192,33 @@ export function sizeItWords(model: SizeItModel, text: SizeItText, lang: string) 
       amount: values.yearly,
       after,
       sub,
+      covers,
       math: fill(text.math, {
         plan: name,
         licenses,
-        price: money.format(totals.yearly / totals.licenses),
+        price: money(totals.yearly / totals.licenses),
         yearly: values.yearly,
         vat: vatRate > 0 ? text.vatIncluded : text.vatPlus,
       }),
-      dock: fill(free ? text.dockPaidOrFree : text.dockPaid, values),
+      dock: free
+        ? fill(text.dockPaidOrFree, { ...values, free: text.freeFor[free] })
+        : fill(text.dockPaid, values),
       // Aloud, a plan that may be free is one sentence, not two prices against each other.
       spoken: free
-        ? fill(text.spokenFree, { plan: name, licenses, yearly: values.yearly })
+        ? fill(text.spokenFree[free], { plan: name, licenses, yearly: values.yearly })
         : `${name}, ${licenses}: ${fill(text.yearly, values)}. ${sub}`,
     };
+  }
+
+  function priceLines(
+    plan: SizeItPlan,
+    totals: SizeItTotals | null,
+    vatRate: number,
+    free: FreeFor | null
+  ): Lines {
+    if (!totals) return quotedLines(text.names[plan]);
+    if (totals.licenses === 0) return freeLines(text.names[plan]);
+    return paidLines(plan, totals, vatRate, free);
   }
 
   /** The result for a size, net or with VAT at `vatRate` percent. */
@@ -169,15 +227,15 @@ export function sizeItWords(model: SizeItModel, text: SizeItText, lang: string) 
     const name = text.names[plan];
     const free = mayBeFree(model, plan, counts);
     const totals = sizeItTotals(model, plan, licenses, vatRate);
-    const unpaid = totals ? freeLines(name) : quotedLines(name);
-    const lines = totals && totals.licenses > 0 ? paidLines(name, totals, vatRate, free) : unpaid;
+    const lines = priceLines(plan, totals, vatRate, free);
     const line = includedLine(model, counts, includedWords);
-    const included = line || text.included.enterprise;
+    const quoted = quotedForSize(model, counts) ? text.included.largeApp : text.included.enterprise;
+    const included = line || quoted;
     return {
       ...lines,
       plan,
       name,
-      free,
+      free: free ? text.freeFor[free] : '',
       included,
       marked: line !== '' && line !== text.included.full,
       spoken: `${lines.spoken} ${included}`,

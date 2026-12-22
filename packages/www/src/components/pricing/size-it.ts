@@ -64,6 +64,8 @@ export interface SizeItModel {
   stops: Record<SizeItField, number[]>;
   /** The most free Professional can hold (people: the education and open-source cap). */
   freePro: SizeItCounts;
+  /** The most people free Professional holds for everyone else who qualifies. */
+  freeProEveryone: number;
 }
 
 /** The plan table's columns each audience shows; the fold adds free Professional for Individuals. */
@@ -184,14 +186,30 @@ export function audienceFor(model: SizeItModel, counts: SizeItCounts): Audience 
   return alone ? 'you' : 'teams';
 }
 
+/** The audience to look under when the shown one's table lacks the size's plan, or null when it shows it. */
+export function elsewhereFor(
+  model: SizeItModel,
+  view: AudienceView,
+  counts: SizeItCounts
+): Audience | null {
+  if (view === 'all' || AUDIENCE_COLUMNS[view].includes(sizeItPlan(model, counts))) return null;
+  return audienceFor(model, counts);
+}
+
+/** Every plan of the table, smallest first. */
+const PLAN_ORDER = ['free', 'community', 'professional', 'business', 'enterprise'];
+
 /**
  * The two columns the phone picker shows for a matched plan: the plan beside the next visible column up, or the
- * one below when it is the last (Free account beside Professional, Enterprise beside Business).
+ * one below when it is the last (Free account beside Professional, Enterprise beside Business). For a plan the view
+ * lacks, the two visible plans nearest to it.
  */
 export function pairFor(plan: string, visible: readonly string[]): [string, string] {
   const i = visible.indexOf(plan);
-  if (i < 0) return [visible[0], visible[1] ?? visible[0]];
-  return [plan, visible[i + 1] ?? visible[i - 1] ?? plan];
+  if (i >= 0) return [plan, visible[i + 1] ?? visible[i - 1] ?? plan];
+  const above = PLAN_ORDER.indexOf(plan) > PLAN_ORDER.indexOf(visible[visible.length - 1]);
+  const [a, b = a] = above ? visible.slice(-2) : visible;
+  return [a, b];
 }
 
 export interface SizeItTotals {
@@ -205,7 +223,7 @@ export interface SizeItTotals {
 
 /**
  * The totals for a plan and its licenses, net or with VAT at `vatRate` percent; null for a plan the page never
- * prices (Enterprise is quoted through a partner). A free plan is zero.
+ * prices (Enterprise is priced on request). A free plan is zero.
  */
 export function sizeItTotals(
   model: SizeItModel,
@@ -236,12 +254,28 @@ export function licencesFor(model: SizeItModel, plan: SizeItPlan, counts: SizeIt
   return Math.min(offer.maxLicenses, licensesNeeded(open, counts) ?? offer.maxLicenses);
 }
 
-/** Whether a Professional size also fits free Professional, so the price line carries the free option. */
-export function mayBeFree(model: SizeItModel, plan: SizeItPlan, counts: SizeItCounts): boolean {
-  return (
-    plan === 'professional' &&
-    SIZE_IT_FIELDS.every((field) => counts[field] <= model.freePro[field])
-  );
+/** Whom free Professional is open to at a size: everyone who qualifies, or education and open source only. */
+export type FreeFor = 'everyone' | 'special';
+
+/**
+ * Whether a Professional size also fits free Professional, and for whom: its user limit is higher for education and
+ * open-source projects. Null when it does not fit, or the plan is another one.
+ */
+export function mayBeFree(
+  model: SizeItModel,
+  plan: SizeItPlan,
+  counts: SizeItCounts
+): FreeFor | null {
+  const fits = SIZE_IT_FIELDS.every((field) => counts[field] <= model.freePro[field]);
+  if (plan !== 'professional' || !fits) return null;
+  return counts.people <= model.freeProEveryone ? 'everyone' : 'special';
+}
+
+/** Whether the largest app alone makes a size Enterprise: with an app Business holds, a self-serve plan would fit. */
+export function quotedForSize(model: SizeItModel, counts: SizeItCounts): boolean {
+  const largest = Math.max(...model.offers.map((offer) => offer.size));
+  const smaller = { ...counts, size: Math.min(counts.size, largest) };
+  return sizeItPlan(model, counts) === 'enterprise' && sizeItPlan(model, smaller) !== 'enterprise';
 }
 
 /** The switch's button a page hash names (one of AUDIENCE_VIEWS), or null. */
@@ -250,7 +284,7 @@ export function audienceFromHash(hash: string): AudienceView | null {
   return (AUDIENCE_VIEWS as readonly string[]).includes(name) ? (name as AudienceView) : null;
 }
 
-/** The counts a button opens with when the sliders' size does not belong to it: All plans opens Individuals'. */
+/** The counts a button opens with until the visitor has a size of their own: All plans opens Individuals'. */
 export function viewDefaults(model: SizeItModel, view: AudienceView): SizeItCounts {
   return { ...model.defaults[view === 'all' ? 'you' : view] };
 }
@@ -278,6 +312,8 @@ export interface SizeItStart {
   counts: SizeItCounts;
   /** Whether the address named a size or an audience, so the page scrolls to the block. */
   addressed: boolean;
+  /** Whether the counts are the visitor's (a link's or a remembered size), which no button replaces with its defaults. */
+  own: boolean;
 }
 
 /**
@@ -291,26 +327,13 @@ export function storedCounts(model: SizeItModel, value: unknown): SizeItCounts |
   return fillCounts(model, read);
 }
 
-/** The opening with the remembered slider values, or null when there are none or they do not belong to the addressed button. */
-function keptStart(
-  model: SizeItModel,
-  preferred: AudienceView,
-  addressed: boolean,
-  kept: SizeItCounts | null
-): SizeItStart | null {
-  if (!kept) return null;
-  if (preferred === 'all') return { audience: 'all', counts: kept, addressed };
-  const audience = audienceFor(model, kept);
-  return audience === preferred || !addressed ? { audience, counts: kept, addressed } : null;
-}
-
 /**
  * Where the page opens. A size in the address (`?machines=&people=&size=&apps=`) wins, over a hash too: those counts,
- * and the audience they belong to (audienceFor; All plans shows every plan, so it stays). Else the slider values a
- * previous visit left are kept, with All plans or with the audience they belong to; a hash naming the other audience
- * opens that button's defaults instead. With no size
- * remembered: the hash of a button, else the remembered button, else Individuals, each with its default
- * counts (All plans opens at Individuals'). An old `?billing=` link names no size and is ignored.
+ * and the audience they belong to (audienceFor; All plans shows every plan, so it stays). Else a size the visitor set
+ * on an earlier visit is kept, under the button the hash names, else the remembered one, else its own audience: a
+ * button never replaces the visitor's numbers (operator decision 2026-12-22). With no size of the visitor's: the hash
+ * of a button, else the remembered button, else Individuals, each with its default counts (All plans opens at
+ * Individuals'). An old `?billing=` link names no size and is ignored.
  */
 export function sizeItStart(
   model: SizeItModel,
@@ -320,18 +343,17 @@ export function sizeItStart(
   storedSize: unknown = null
 ): SizeItStart {
   const fromHash = audienceFromHash(hash);
-  const remembered = audienceFromHash(`#${stored ?? ''}`);
-  const preferred: AudienceView = fromHash ?? remembered ?? 'you';
-  const counts = countsFromSearch(model, search);
-  if (counts) {
-    const audience = preferred === 'all' ? 'all' : audienceFor(model, counts);
-    return { audience, counts, addressed: true };
+  const chosen = fromHash ?? audienceFromHash(`#${stored ?? ''}`);
+  const linked = countsFromSearch(model, search);
+  if (linked) {
+    const audience = chosen === 'all' ? 'all' : audienceFor(model, linked);
+    return { audience, counts: linked, addressed: true, own: true };
   }
-  const kept = keptStart(model, preferred, fromHash !== null, storedCounts(model, storedSize));
-  if (kept) return kept;
-  return {
-    audience: preferred,
-    counts: viewDefaults(model, preferred),
-    addressed: fromHash !== null,
-  };
+  const addressed = fromHash !== null;
+  const kept = storedCounts(model, storedSize);
+  if (kept) {
+    return { audience: chosen ?? audienceFor(model, kept), counts: kept, addressed, own: true };
+  }
+  const audience = chosen ?? 'you';
+  return { audience, counts: viewDefaults(model, audience), addressed, own: false };
 }

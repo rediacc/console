@@ -122,15 +122,12 @@ export function sizeItBoot(root: HTMLElement, config: BootConfig): void {
   const named = viewOf(location.hash.slice(1));
   const sized = config.fields.some((field) => whole(address.get(field)) > 0);
   const size = sized ? fillIn((field) => address.get(field)) : remembered();
-  let view = named ?? viewOf(read(config.viewKey)) ?? 'you';
-  let counts: Counts = model.defaults[view === 'teams' ? 'teams' : 'you'];
-  // A size in the address wins over a hash; a remembered one never opens the other audience than a hash names.
-  const belongs = (own: Counts) =>
-    [sized, view === 'all', !named, audienceOf(own) === view].some(Boolean);
-  if (size && belongs(size)) {
-    counts = size;
-    view = view === 'all' ? 'all' : audienceOf(size);
-  }
+  const chosen = named ?? viewOf(read(config.viewKey));
+  // A size in the address wins over a hash; a remembered one stays under the button the visitor chose.
+  const viewAt = (own: Counts) =>
+    sized && chosen !== 'all' ? audienceOf(own) : (chosen ?? audienceOf(own));
+  const view = size ? viewAt(size) : (chosen ?? 'you');
+  const counts: Counts = size ?? model.defaults[view === 'teams' ? 'teams' : 'you'];
   const plan = planOf(counts);
   const audience = view === 'all' ? null : view;
   root.dataset.boot = JSON.stringify({ view, audience, plan, pair: config.pairs[view][plan] });

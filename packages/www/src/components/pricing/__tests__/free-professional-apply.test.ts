@@ -91,6 +91,7 @@ describe('old billing links and anchors (behaviour)', () => {
         audience: 'you',
         counts: model.defaults.you,
         addressed: false,
+        own: false,
       });
     }
     for (const file of [

@@ -2,20 +2,19 @@
 /**
  * A row label of the plan table with its optional hint. The info icon sits at the logical
  * start of the label, in a slot every label reserves, so labels with and without an icon
- * line up. The icon is keyboard-focusable, shows the hint on hover and focus (a tap focuses it
- * on a phone), and points at the hint text with aria-describedby, so a screen reader reads the
- * hint too.
+ * line up. The hint is the site's info tip (InfoTip.astro).
  *
  * Two optional extras: `example`, a small grey line under the label that is visible without
  * hovering; and `picture` (static SVG markup from the visual kit, inside `.rdui`, the root that
  * declares the kit tokens) with its `caption`, which turns
- * the hint into a small card: the drawing is aria-hidden, the words carry the meaning. The card
- * is pure CSS (shown while the icon is hovered or focused), so it adds no client script.
+ * the hint into a small card: the drawing is aria-hidden, the words carry the meaning.
  */
+import InfoTip from '../InfoTip.astro';
+
 interface Props {
   label: string;
   tip?: string;
-  /** Unique per page: the id the icon's aria-describedby names. */
+  /** Unique per page: the id of the hint's text. */
   id: string;
   example?: string;
   picture?: string;
@@ -28,21 +27,17 @@ const { label, tip, id, example, picture, caption } = Astro.props;
 <span class="pt-row-label">
   <span class="pt-icon-slot">
     {tip && picture ? (
-      <span class="cf-feature-info pt-rich" aria-label={label} aria-describedby={id} tabindex="0">
-        i
-        <span class="pt-pop" id={id} role="tooltip">
-          <span class="pt-pop-picture rdui" aria-hidden="true" set:html={picture} />
-          {caption && <span class="pt-pop-caption">{caption}</span>}
-          <span class="pt-pop-text">{tip}</span>
-        </span>
-      </span>
+      <InfoTip label={label} id={id} card>
+        <span class="pt-pop-picture rdui" aria-hidden="true" set:html={picture} />
+        {caption && <span class="pt-pop-caption">{caption}</span>}
+        <span class="pt-pop-text">{tip}</span>
+      </InfoTip>
     ) : tip ? (
-      <span class="cf-feature-info" data-tooltip={tip} aria-label={label} aria-describedby={id} tabindex="0">i</span>
+      <InfoTip label={label} id={id} text={tip} />
     ) : null}
   </span>
   <span>
     {label}
-    {tip && !picture && <span id={id} class="sr-only">{tip}</span>}
     {example && <span class="pt-row-example">{example}</span>}
   </span>
 </span>

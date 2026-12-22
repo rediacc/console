@@ -154,6 +154,8 @@ const labels = {
   } as Record<string, number>,
   math: t(`${ns}.result.math`),
   vatPlus: t('pages.pricing.sizeIt.result.vatPlus'),
+  // One large app is quoted: no estimate at the Enterprise license minimum, as Size it names none.
+  quoted: t('pages.pricing.table.enterprisePrice'),
   sizes: SIZES,
   kindSizes: KIND_SIZES,
   loading: t(`${ns}.result.loading`),
@@ -241,12 +243,18 @@ const labels = {
   licenseOne: t(`${ns}.offer.licenseOne`),
   licenseMany: t(`${ns}.offer.licenseMany`),
   quoteNumber: t(`${ns}.quote.number`),
+  // One large app: the quote shows no price, so the form promises no price hold (public-quote-pdf.ts).
+  quoteNumberQuoted: t(`${ns}.quote.numberQuoted`),
+  micro: t(`${ns}.offer.micro`),
+  microQuoted: t(`${ns}.offer.microQuoted`),
   quoteWorking: t(`${ns}.quote.working`),
   quoteError: t(`${ns}.quote.error`),
   quoteCaptcha: t(`${ns}.quote.captcha`),
   nextPartner: t(`${ns}.offer.done.nextPartner`),
   nextNoPartner: t(`${ns}.offer.done.nextNoPartner`),
   nextDirect: t(`${ns}.offer.done.nextDirect`),
+  // Enterprise is not bought in the account: without a partner, Rediacc sells it.
+  nextRediacc: t(`${ns}.offer.done.nextRediacc`),
 };
 
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
@@ -390,7 +398,7 @@ const captchaKey = ciMode ? '' : siteKey;
               <label class="pc-check"><input type="checkbox" name="share" data-pc-share /> <span>{t(`${ns}.quote.consentShare`)}</span></label>
               <div data-pc-captcha></div>
               <button type="submit" class="btn btn-primary" data-pc-submit>{t(`${ns}.offer.submit`)}</button>
-              <p class="pc-note">{t(`${ns}.offer.micro`)}</p>
+              <p class="pc-note" data-pc-micro>{t(`${ns}.offer.micro`)}</p>
               <p class="pc-note">{t(`${ns}.offer.privacy`)} <a href={`/${lang}/privacy-policy`}>{t(`${ns}.offer.privacyLink`)}</a></p>
               <p class="pc-status" data-pc-status role="status"></p>
             </form>
@@ -411,6 +419,8 @@ const captchaKey = ciMode ? '' : siteKey;
   import { createCalculatorEstimator } from './calculator-estimator';
   import { freeProfessionalApplyHref } from './free-professional-apply';
   import { planUpgradeHref } from './plan-upgrade';
+  import { moneyFormatter } from '../../utils/money';
+  import { quotedForAppSize } from './quote-reasons';
 
   type Dict = Record<string, string>;
   type Figures = { users: number; repositories: number; machines: number; cpus: number };
@@ -422,6 +432,7 @@ const captchaKey = ciMode ? '' : siteKey;
     monthlyCents: Record<string, number>;
     math: string;
     vatPlus: string;
+    quoted: string;
     sizes: Record<string, number>;
     kindSizes: Record<string, number>;
     loading: string;
@@ -467,12 +478,16 @@ const captchaKey = ciMode ? '' : siteKey;
     licenseOne: string;
     licenseMany: string;
     quoteNumber: string;
+    quoteNumberQuoted: string;
+    micro: string;
+    microQuoted: string;
     quoteWorking: string;
     quoteError: string;
     quoteCaptcha: string;
     nextPartner: string;
     nextNoPartner: string;
     nextDirect: string;
+    nextRediacc: string;
   }
   interface Price {
     state: 'free' | 'startup' | 'list' | 'custom';
@@ -579,6 +594,7 @@ const captchaKey = ciMode ? '' : siteKey;
     const offer = $('[data-pc-offer]');
     const quoteForm = $<HTMLFormElement>('[data-pc-quote]');
     const recapEl = $('[data-pc-recap]');
+    const microEl = $('[data-pc-micro]');
     const emailInput = $<HTMLInputElement>('[data-pc-email]');
     const companyInput = $<HTMLInputElement>('[data-pc-company]');
     const shareBox = $<HTMLInputElement>('[data-pc-share]');
@@ -588,15 +604,11 @@ const captchaKey = ciMode ? '' : siteKey;
     const done = $('[data-pc-done]');
 
     const locale = lang === 'en' ? 'en-US' : lang;
-    const money = new Intl.NumberFormat(locale, {
-      style: 'currency',
-      currency: 'USD',
-      maximumFractionDigits: 0,
-    });
+    const money = moneyFormatter(lang);
     const count = new Intl.NumberFormat(locale);
     const fill = (tpl: string, values: Record<string, string>) =>
       tpl.replace(/\{\{(\w+)\}\}/g, (_m, k: string) => values[k] ?? '');
-    const usd = (cents: number) => money.format(cents / 100);
+    const usd = (cents: number) => money(cents / 100);
     const nameKey = (tier: string, basis?: string) =>
       tier === 'PROFESSIONAL' && basis === 'free-eligible' ? 'PROFESSIONAL_FREE' : tier;
     const planName = (key: string) => labels.names[key] ?? key;
@@ -692,13 +704,14 @@ const captchaKey = ciMode ? '' : siteKey;
       breakdownEl.hidden = true;
       priceEl.classList.toggle('pc-price-totals', price.state === 'list' || price.state === 'startup');
       if (price.state === 'free') {
-        const zero = money.format(0);
+        const zero = money(0);
         if (resolution.tier === 'FREE') return fill(p.freeLicense, { price: zero });
         if (resolution.tier === 'COMMUNITY') return fill(p.freeAccount, { price: zero });
         breakdownEl.textContent = p.freeProfessionalNote;
         breakdownEl.hidden = false;
         return fill(p.freeProfessional, { price: zero });
       }
+      if (quotedForAppSize(resolution.tier, resolution.reasons)) return labels.quoted;
       const licences = Math.max(1, resolution.floatingLicences);
       const perLicence = price.pricePerPeriodCents / licences;
       breakdownEl.textContent = fill(p.breakdownAnnual, {
@@ -707,7 +720,7 @@ const captchaKey = ciMode ? '' : siteKey;
       });
       breakdownEl.hidden = false;
       if (price.state === 'custom' && resolution.estimate) {
-        return fill(p.enterprise, { price: money.format(resolution.estimate.recurringAnnual) });
+        return fill(p.enterprise, { price: money(resolution.estimate.recurringAnnual) });
       }
       // The price math, as Size it shows it: plan × licenses × price per license = the yearly total.
       breakdownEl.textContent = fill(labels.math, {
@@ -834,7 +847,7 @@ const captchaKey = ciMode ? '' : siteKey;
       const minimum = resolution.reasons.find(
         (r) => r.code === 'enterprise-size' && (r.needed ?? 0) < (r.allowed ?? 0)
       );
-      if (minimum) {
+      if (minimum && !quotedForAppSize(resolution.tier, resolution.reasons)) {
         text.push(fill(w.enterpriseMinimum, { allowed: count.format(minimum.allowed ?? 0) }));
       }
       // A visitor who qualifies but fits a smaller free plan hears that free Professional is there
@@ -896,8 +909,10 @@ const captchaKey = ciMode ? '' : siteKey;
 
     function recap(resolution: Resolution): string {
       const n = resolution.floatingLicences;
+      const plan = planName(nameKey(resolution.tier, resolution.pricingBasis));
+      if (quotedForAppSize(resolution.tier, resolution.reasons)) return `${plan}: ${labels.quoted}`;
       return fill(labels.recap, {
-        plan: planName(nameKey(resolution.tier, resolution.pricingBasis)),
+        plan,
         licenses: n === 1 ? labels.licenseOne : fill(labels.licenseMany, { n: count.format(n) }),
         price: priceEl.textContent ?? '',
       });
@@ -921,6 +936,9 @@ const captchaKey = ciMode ? '' : siteKey;
       offerLabel.textContent = resolution.tier === 'ENTERPRISE' ? labels.ctaRequest : labels.ctaOffer;
       if (!paid) setOffer(false);
       recapEl.textContent = recap(resolution);
+      microEl.textContent = quotedForAppSize(resolution.tier, resolution.reasons)
+        ? labels.microQuoted
+        : labels.micro;
     }
 
     function flash(): void {
@@ -1153,7 +1171,7 @@ const captchaKey = ciMode ? '' : siteKey;
     );
     if (window.location.hash === '#pc-eligibility') toEligibility();
 
-    // The partner offer, expanded inline. Turnstile loads on the first expand only.
+    // The offer form, expanded inline. Turnstile loads on the first expand only.
     let captchaToken: string | null = null;
     let widgetId: string | undefined;
     let captchaLoaded = false;
@@ -1223,6 +1241,7 @@ const captchaKey = ciMode ? '' : siteKey;
           validUntil?: string;
           pdfUrl?: string;
           partner?: { name: string } | null;
+          resolution?: Resolution;
           error?: string;
         } | null;
         // The translated message only: the server's own error text never reaches the page.
@@ -1231,16 +1250,22 @@ const captchaKey = ciMode ? '' : siteKey;
           return;
         }
         const validUntil = new Date(reply.validUntil ?? Date.now()).toLocaleDateString(lang);
-        $('[data-pc-done-number]').textContent = fill(labels.quoteNumber, {
+        // The quote's own plan, which a figure changed since the last estimate may move.
+        const quoted = reply.resolution ?? current;
+        const onRequest = quoted !== null && quotedForAppSize(quoted.tier, quoted.reasons);
+        const numberText = onRequest ? labels.quoteNumberQuoted : labels.quoteNumber;
+        $('[data-pc-done-number]').textContent = fill(numberText, {
           number: reply.quoteNumber,
           date: validUntil,
         });
         $<HTMLAnchorElement>('[data-pc-pdf]').href = reply.pdfUrl;
-        $('[data-pc-done-next]').textContent = !share
-          ? labels.nextDirect
-          : reply.partner?.name
-            ? fill(labels.nextPartner, { partner: reply.partner.name })
-            : labels.nextNoPartner;
+        $('[data-pc-done-next]').textContent = reply.partner?.name
+          ? fill(labels.nextPartner, { partner: reply.partner.name })
+          : quoted?.tier === 'ENTERPRISE'
+            ? labels.nextRediacc
+            : share
+              ? labels.nextNoPartner
+              : labels.nextDirect;
         statusEl.textContent = '';
         quoteForm.hidden = true;
         done.hidden = false;

@@ -43,7 +43,7 @@ export function buildPlans(): PricingPlan[] {
       id,
       monthly: PLAN_PRICING[code].monthlyPriceCents / 100,
       annual: PLAN_PRICING[code].annualPriceCents / 100,
-      // Enterprise is quoted through a partner, never priced on the page.
+      // Enterprise is priced on request, never on the page.
       contactOnly: id === 'enterprise',
       free: PLAN_PRICING[code].monthlyPriceCents === 0,
     };

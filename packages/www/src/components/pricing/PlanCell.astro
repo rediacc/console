@@ -10,16 +10,19 @@
  * Every plan has its cell, with its own value. Where neighbouring plans say the same, `span` makes the first one's cell
  * cover the others (plan-table-spans.ts); on a phone each shows its own again.
  */
+import InfoTip from '../InfoTip.astro';
 import type { Cell } from './plan-table-render';
 
 interface Props {
   cell: Cell;
   col: string;
+  /** Unique per page: the id of the tip's text, where the cell has a tip. */
+  tipId: string;
   class?: string;
   span?: Record<string, string>;
 }
 
-const { cell, col, class: className, span } = Astro.props;
+const { cell, col, tipId, class: className, span } = Astro.props;
 ---
 
 <td data-col={col} data-v={cell.text} class={className} {...span}>
@@ -50,7 +53,7 @@ const { cell, col, class: className, span } = Astro.props;
                 ))
               : line.text}
             {n === 0 && cell.tip && (
-              <span class="cf-feature-info pt-tip-end" data-tooltip={cell.tip} aria-label={cell.tip} tabindex="0">i</span>
+              <InfoTip label={line.parts?.join(', ') ?? line.text} id={tipId} text={cell.tip} />
             )}
           </span>
         ))}

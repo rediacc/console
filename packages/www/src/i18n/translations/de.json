@@ -2706,7 +2706,7 @@
         },
         "priceNote": {
           "free": "{{name}}, wird alle {{hours}} Stunden erneuert",
-          "community": "Tarif {{name}}, ohne Zahlungsdaten",
+          "community": "{{name}}-Tarif, ohne Zahlungsdaten",
           "professionalFree": "Bei Erfüllung der Voraussetzungen: Antwort innerhalb von 24 Stunden, 12 Monate, verlängerbar"
         },
         "enterprisePrice": "Angebot über einen Partner",

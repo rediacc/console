@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import en from '../../../i18n/translations/en.json';
+import { AUDIENCE_COLUMNS } from '../size-it';
 
 const source = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
 
@@ -64,9 +65,13 @@ describe('the markup', () => {
     expect(block).toContain("window.addEventListener('hashchange'");
     expect(block).toContain('localStorage.setItem(VIEW_KEY, view)');
     // The switch follows the sliders and announces it; it never moves a slider by itself; All plans stays.
-    expect(block).toContain("if (view !== 'all') {");
-    expect(block).toContain('const follow = audienceFor(model, counts);');
-    expect(block).toContain('if (follow !== view) setView(follow, true);');
+    expect(block).toContain("if (follow && view !== 'all') {");
+    expect(block).toContain('if (audience !== view) setView(audience, true);');
+    // Only a slider makes it follow, so a button pressed by hand stays; and only a slider makes the size the visitor's.
+    expect(block.match(/render\(true\)/g)).toHaveLength(1);
+    expect(block.match(/own = true;/g)).toHaveLength(1);
+    expect(block).toContain('if (!own && next !==');
+    expect(block).toContain('if (own) localStorage.setItem(SIZE_KEY, JSON.stringify(counts));');
     expect(block).toContain('aria-live="polite"');
     // Said once, in a line of its own that the next slider step does not repeat.
     expect(block.match(/switchedLine\.textContent = text\.switched\[next\]/g)).toHaveLength(1);
@@ -82,7 +87,7 @@ describe('the markup', () => {
     );
     const order = [
       '<label class="si-label" for={`si-${field.id}-range`}>{field.label}</label>',
-      'data-tooltip={field.tip}',
+      'text={field.tip}',
       'class="si-range"',
       '<div class="si-amount" aria-hidden="true">',
     ];
@@ -97,7 +102,6 @@ describe('the markup', () => {
     expect(block).not.toContain('type="number"');
     // The visible helper says the count is one machine at a time, and links the machines section.
     expect(block).toContain('class="si-helper-link" href="#machines-at-work"');
-    expect(block).toContain('{ perLicense: fmt.number(MONTHLY_RULE.perLicense) }');
   });
 
   it('the value column is as wide as its widest value, so no track moves with one', () => {
@@ -132,7 +136,9 @@ describe('the markup', () => {
 
   it('the plan buttons carry the license count the result shows', () => {
     expect(block).toContain('const href = planUpgradeHref(matched, fit.licenses);');
-    expect(table).toContain('planUpgradeHref(plan, licencesFor(model, plan, counts))');
+    expect(table).toContain('planUpgradeHref(plan, licenses)');
+    // The count and the line under the button are one figure (plan-table-notes.test.ts).
+    expect(table).toContain('const licenses = notes.licenses(plan, counts);');
   });
 
   it('the amount is large between the words of its own template, never found by its currency sign', () => {
@@ -154,9 +160,30 @@ describe('the markup', () => {
     );
   });
 
-  it('Enterprise is never priced: a partner and a quote, no amount', () => {
-    expect(block).toContain('/partners/find');
-    expect(block).toContain('#quote');
+  it('a view that lacks the plan says so in the place of the helper, with a button that leads there', () => {
+    expect(block).toContain(
+      '<button type="button" class="si-elsewhere-show" data-si-elsewhere-show>'
+    );
+    // Announced with the switch; the visible note is not a second live region.
+    expect(block).toContain('switchedLine.textContent = showElsewhere();');
+    const css = source('../../../styles/pricing-page.css');
+    expect(css).toMatch(/\.si-elsewhere \{\s*position: absolute;\s*inset: 0;/);
+    expect(css).toMatch(/\.si-foot\[data-elsewhere\][^{]*\{\s*visibility: hidden;/);
+  });
+
+  it('the bar shows whenever the result is off the screen, and focus scrolls clear of it', () => {
+    expect(block).toContain('if (dock) dock.hidden = resultInView;');
+    expect(block).toContain(').observe(resultEl);');
+    expect(block).toContain('keepFocusRoom(dock,');
+    const css = source('../../../styles/pricing-page.css');
+    expect(css).toMatch(/scroll-padding-bottom: calc\(var\(--si-dock-height, 0px\)/);
+  });
+
+  it('Enterprise is never priced: the button opens the quote form, a partner is the second link', () => {
+    const buttons = [...block.matchAll(/<a href=("#quote"|\{`[^`]*`\}) class="btn btn-primary"/g)];
+    // The block and the phone bar.
+    expect(buttons.map((m) => m[1])).toEqual(['"#quote"', '"#quote"']);
+    expect(block).toMatch(/partners\/find`\} class="si-free"/);
     expect(block).toContain("quoted: t('pages.pricing.table.enterprisePrice')");
   });
 
@@ -189,12 +216,12 @@ describe('the markup', () => {
       block.indexOf('data-si-sub hidden=')
     );
     expect(price).toMatch(
-      /data-si-or-free hidden=\{!result\.free\}>\{freeBefore\}<a href="#pc-eligibility" \{\.\.\.track\} data-track-dest="eligibility">\{freeText\}<\/a>/
+      /data-si-or-free hidden=\{!result\.free\}>\{freeBefore\}<a href="#pc-eligibility" \{\.\.\.track\} data-track-dest="eligibility" data-si-free-text>\{result\.free\}<\/a>/
     );
     expect(block.match(/#pc-eligibility/g)).toHaveLength(1);
-    expect(block).toContain('orFree.hidden = !state.free;');
+    expect(block).toContain("orFree.hidden = state.free === '';");
     expect(block).toMatch(/t\(`\$\{S\}\.result\.free`, \{ price: fmt\.money\(0\) \}\)/);
-    expect(table).toContain("{t('pages.pricing.sizeIt.result.free', { price: zero })}");
+    expect(table).toContain("t('pages.pricing.sizeIt.result.free', { price: zero })");
     const { result, dock } = en.pages.pricing.sizeIt;
     expect(result.free).toBe('{{price}} if you qualify');
     // One "or": the monthly line starts with its price in every state.
@@ -224,10 +251,17 @@ describe('the markup', () => {
     const math = (en as unknown as { pages: { pricing: { sizeIt: { result: { math: string } } } } })
       .pages.pricing.sizeIt.result.math;
     expect(math).toContain('{{price}} per license');
-    // One paragraph: the three free options, then the "from" price. What a license covers is the helper's to say.
-    const { hero } = en.pages.pricing;
-    expect(hero.start).toMatch(/no account.*free account.*free Professional/);
-    expect(hero.subtitle).toBe('Paid plans from {{price}} per license a month.');
+    // One paragraph: what Rediacc does, then the "from" price.
+    const { hero, plans, sizeIt } = en.pages.pricing;
+    expect(hero.start).toBe(
+      'Rediacc copies, backs up and moves your apps with their data, on your own servers.'
+    );
+    // The three free ways, once named here, are the table's: two plans at $0 and the free option in Professional's price.
+    expect([plans.free.short, plans.community.short]).toEqual(['No account', 'Free account']);
+    expect(AUDIENCE_COLUMNS.you).toEqual(['free', 'community', 'professional']);
+    expect(sizeIt.result.free).toBe('{{price}} if you qualify');
+    expect(table).toContain('pages.pricing.sizeIt.result.free');
+    expect(hero.subtitle).toBe('Start free, paid plans from {{price}} per license a month.');
     expect(hero).not.toHaveProperty('glossary');
     expect(page).toContain('<p>{heroStart} {heroSubtitle}</p>');
     expect(page.match(/<div class="pricing-intro">[\s\S]*?<\/div>/)?.[0].match(/<p/g)).toHaveLength(

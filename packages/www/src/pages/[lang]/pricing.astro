@@ -125,7 +125,7 @@ const faqSchema = faqItems ? {
   <StructuredData
     type="offer"
     data={{
-      // Only the plans with a published price: the two free plans carry none, and Enterprise is quoted through a partner, so its number must never reach the page source.
+      // Only the plans with a published price: the two free plans carry none, and Enterprise is priced on request, so its number must never reach the page source.
       plans: pricedPlans(allPlans).map((p) => ({
         name: t(`${ns}.plans.${p.id}.name`),
         price: p.monthly,
@@ -173,7 +173,7 @@ const faqSchema = faqItems ? {
         COMPARISON_HIDDEN_IN */}
     {isComparisonShown(lang) && <PricingWithoutRediacc lang={lang} />}
 
-    <!-- "Check the details or get a quote" (R9): prefilled from Size it; eligibility, the details, the partner offer
+    <!-- "Check the details or get a quote" (R9): prefilled from Size it; eligibility, the details, the offer
          first and buying direct second -->
     <PricingCalculator lang={lang} />
 
@@ -220,7 +220,7 @@ const faqSchema = faqItems ? {
         <!-- Secondary paths: help from Rediacc's engineers, or buying through a partner. -->
         <p class="pricing-cta-links">
           <a href={`/${lang}/professional-services`} data-track="cta_click" data-track-label="pricing-final-cta-services">{t(`${ns}.professionalServices.header.title`)}</a>
-          <a href={`/${lang}/partners`} data-track="cta_click" data-track-label="pricing-final-cta-partners">{t(`${ns}.partnerStrip.cta`)}</a>
+          <a href={`/${lang}/partners/find`} data-track="cta_click" data-track-label="pricing-final-cta-partners">{t(`${ns}.partnerStrip.cta`)}</a>
         </p>
       </div>
     </section>

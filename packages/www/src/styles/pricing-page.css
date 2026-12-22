@@ -436,6 +436,7 @@
 }
 
 .package-header h3 {
+  hyphens: auto;
   font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-bold);
   color: white;
@@ -638,7 +639,8 @@
   }
 
   .service-packages-grid {
-    grid-template-columns: 1fr;
+    /* 0, not the longest word: "Wiederherstellung" made the card wider than a phone. */
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .factors-grid {
@@ -770,9 +772,23 @@
   margin: 0 0 var(--space-3);
   padding: 0;
   border: 0;
-  /* Tall enough for the Professional column's four lines, so every button starts on one line. */
-  min-height: 7.5rem;
+  display: grid;
   font-weight: var(--font-weight-normal);
+}
+
+/* Every column keeps the height of the Professional one's lines, the tallest in each language, so every button starts on
+   one line. The unseen copy is no text of the page. */
+.pt .pt-price > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.pt-price-ghost {
+  visibility: hidden;
+}
+
+.pt-price-ghost [data-text]::before {
+  content: attr(data-text);
 }
 
 .pt .pt-price .cf-price {
@@ -794,6 +810,46 @@
   white-space: normal;
 }
 
+/* What the button does, and the limit the visitor's size passes. The unseen copies are the longest notes the plan can
+   show: they hold the height, so a changing note moves nothing. Their words are no text of the page. */
+.pt-cta-note {
+  display: grid;
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-normal);
+  color: var(--color-text-secondary);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* One block with the header above it: the line that closes the header stands under the notes. */
+.pt-table .pt-head > * {
+  padding-bottom: var(--space-2);
+  border-bottom: 0;
+}
+
+.pt-table .pt-notes-row > * {
+  padding-top: 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.pt-cta-note > * {
+  grid-area: 1 / 1;
+}
+
+.pt-cta-ghost {
+  visibility: hidden;
+}
+
+.pt-cta-ghost::before {
+  content: attr(data-text);
+}
+
+/* Until the script knows the size, the opening's words would be another size's. */
+.pt[data-booting] .pt-cta-note {
+  visibility: hidden;
+}
+
 .pt-for td {
   color: var(--color-text-secondary);
 }
@@ -812,22 +868,6 @@
   padding-top: 0.125rem;
 }
 
-/* The hint opens from the icon toward the line's end (the start-side icon would push a
-   centred tooltip off the screen), and a cell's icon opens toward the start. */
-.pt .pt-row-label .cf-feature-info::after {
-  inset-inline-start: 0;
-  transform: none;
-}
-
-/* In the table's rows a hint opens downward: opened upward, the first rows' hints ran under the sticky plan header
-   and were cut off at its edge. */
-.pt tbody .cf-feature-info::after,
-.pt-fold-notes .cf-feature-info::after {
-  top: calc(100% + 8px);
-  bottom: auto;
-  z-index: calc(var(--z-sticky) + 1);
-}
-
 /* The small grey example under a row label, visible without hovering. */
 .pt-row-example {
   display: block;
@@ -837,42 +877,7 @@
   color: var(--color-text-tertiary);
 }
 
-/* A hint with a picture: a small card opened by hovering or focusing the icon (a tap focuses it
-   on a phone). Pure CSS; the empty attr() pill of the plain hint is switched off for it. */
-.pt .pt-row-label .pt-rich::after {
-  display: none;
-}
-
-.pt-rich {
-  position: relative;
-}
-
-.pt-pop {
-  display: none;
-  position: absolute;
-  top: calc(100% + var(--space-2));
-  inset-inline-start: 0;
-  z-index: var(--z-popover);
-  width: 16rem;
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-alt);
-  box-shadow: var(--shadow-lg);
-  color: var(--color-text);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-normal);
-  line-height: var(--leading-normal);
-  text-align: start;
-  cursor: auto;
-}
-
-.pt-rich:hover .pt-pop,
-.pt-rich:focus .pt-pop,
-.pt-rich:focus-within .pt-pop {
-  display: block;
-}
-
+/* The picture, its caption and the words of a hint that is a small card (RowLabel.astro). */
 .pt-pop-picture svg {
   display: block;
   width: 100%;
@@ -890,12 +895,6 @@
   display: block;
   margin-top: var(--space-2);
   color: var(--color-text-secondary);
-}
-
-.pt .pt-tip-end::after {
-  inset-inline-start: auto;
-  inset-inline-end: 0;
-  transform: none;
 }
 
 /* Cells: marks and words. The check is the success role, the dash the muted-text role; both
@@ -975,16 +974,9 @@
 }
 
 /* The tip icon after the machine ceiling. */
-.pay-less-term .cf-feature-info {
-  display: inline-flex;
+.pay-less-term .info-tip {
   margin-inline-start: var(--space-1);
   vertical-align: text-top;
-}
-
-/* A tap focuses the tip without :focus-visible on a phone, so plain focus opens it too. */
-.pay-less-term .cf-feature-info:focus::after {
-  content: attr(data-tooltip);
-  opacity: 1;
 }
 
 .pay-less-cta {
@@ -1024,6 +1016,7 @@
 
 .pricing-cta-links {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-6);
   margin: var(--space-6) 0 0;
@@ -1087,8 +1080,7 @@
   color: var(--color-text-secondary);
 }
 
-.pt-line .cf-feature-info {
-  display: inline-flex;
+.pt-line .info-tip {
   margin-inline-start: var(--space-1);
   vertical-align: text-top;
 }
@@ -1249,13 +1241,13 @@
   }
 
   .pt-picker {
-    order: -1;
-    display: block;
+    display: contents;
   }
 
-  /* While the fold is open the picker stays in view, so its two names head the fold's columns. Compact: the two
-     selects only (the title stays for screen readers, the differences box scrolls away), about 60 px of the screen. */
-  .pt:has(.pt-fold[open]) .pt-picker {
+  /* Only the two pickers stay in view while either table scrolls under them, about 60 px of the screen: they head the
+     columns. Their box is no box of its own, so they stick for the whole length of the tables; the title and the
+     differences box scroll away. */
+  .pt-picker-fields {
     position: sticky;
     top: var(--nav-top-offset);
     z-index: var(--z-sticky);
@@ -1263,21 +1255,20 @@
     background: var(--color-bg);
   }
 
-  .pt:has(.pt-fold[open]) .pt-picker-title {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  .pt-picker-title,
+  .pt-picker-fields,
+  .pt-diff {
+    order: -1;
   }
 
-  .pt:has(.pt-fold[open]) .pt-diff {
-    display: none;
+  /* What takes the focus or a link's jump stops under the pinned pickers, never behind them. */
+  .pt-table :is(a, button),
+  .pt-notes ~ * :is(a, button, summary) {
+    scroll-margin-top: calc(var(--nav-top-offset) + 4.5rem);
   }
 
   .pt-picker-title {
-    margin: 0 0 var(--space-2);
+    margin: 0 0 calc(-1 * var(--space-5));
     font-weight: var(--font-weight-semibold);
     color: var(--color-text);
   }
@@ -1304,7 +1295,7 @@
     display: flex;
     gap: var(--space-2);
     align-items: center;
-    margin-top: var(--space-2);
+    margin-top: calc(-1 * var(--space-6));
     font-size: var(--font-size-sm);
     color: var(--color-text);
   }
@@ -1321,16 +1312,17 @@
   .pt-table tr,
   .pt-fold-table tr {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: var(--space-3);
-    padding-inline: var(--space-3);
+    /* Half the row each, however long a word is. */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-inline: var(--space-1);
   }
 
   .pt-table th,
   .pt-table td,
   .pt-fold-table th,
   .pt-fold-table td {
-    padding-inline: 0;
+    /* The cell's own space, so a tinted column's words keep off its edge. */
+    padding-inline: var(--space-2);
     border-bottom: 0;
   }
 
@@ -1369,9 +1361,17 @@
     border-bottom: 0;
   }
 
-  .pt-table tr.pt-head {
+  .pt-table tr.pt-notes-row {
     border-bottom: 1px solid var(--color-border);
     padding-bottom: var(--space-3);
+  }
+
+  .pt-table .pt-notes-row > * {
+    border-bottom: 0;
+  }
+
+  .pt-table .pt-notes-row > :not([data-col]) {
+    display: none;
   }
 
   .pt-paid-start {
@@ -1400,7 +1400,19 @@
   .pt[data-b='business'] [data-col='business'],
   .pt[data-a='enterprise'] [data-col='enterprise'],
   .pt[data-b='enterprise'] [data-col='enterprise'] {
-    display: block;
+    display: var(--pt-cell, block);
+  }
+
+  /* The two headers share their rows: names, prices, buttons and the lines under them each start on one line. */
+  .pt-table .pt-plan {
+    --pt-cell: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+  }
+
+  .pt-table .pt-cta {
+    display: grid;
+    place-content: center;
   }
 
   .pt[data-diff] tr[data-same],
@@ -1412,8 +1424,13 @@
     font-size: var(--font-size-base);
   }
 
-  .pt .pt-price {
-    min-height: 0;
+  /* The two shown share their rows, so neither keeps room for a plan that is not there. */
+  .pt-price-ghost {
+    display: none;
+  }
+
+  .pt-table tbody tr:last-child {
+    border-bottom: 0;
   }
 
   .pt .pt-price .cf-price {
@@ -1543,6 +1560,12 @@
   display: none;
 }
 
+.si-covers {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--color-text);
+}
+
 .si-sub {
   font-size: 0.8125rem;
   line-height: 1.4;
@@ -1578,6 +1601,7 @@
   text-decoration: underline;
 }
 
+.si-covers[hidden],
 .si-sub[hidden] {
   display: none;
 }
@@ -1822,6 +1846,7 @@
 
 /* Under the rows: the license helper and its link on one line. */
 .si-foot {
+  position: relative;
   grid-column: 1 / -1;
   margin-top: var(--space-1);
   font-size: 0.8125rem;
@@ -1841,6 +1866,35 @@
 .si-helper-link {
   color: var(--color-brand-primary);
   text-decoration: underline;
+}
+
+/* "Your size fits Business. See it under Teams and companies": in the helper's place while the shown view lacks the
+   plan, so it comes and goes without moving anything. */
+.si-elsewhere {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  color: var(--color-text);
+}
+
+.si-elsewhere[hidden] {
+  display: none;
+}
+
+.si-foot[data-elsewhere] :is(.si-helper, .si-helper-link) {
+  visibility: hidden;
+}
+
+.si-elsewhere-show {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  text-align: start;
+  text-decoration: underline;
+  color: var(--color-brand-primary);
+  cursor: pointer;
 }
 
 .si-vat {
@@ -1895,6 +1949,23 @@
     justify-content: space-between;
     column-gap: var(--space-3);
     padding-bottom: var(--space-1);
+  }
+
+  /* The words on the helper's lines, the button on the link's: 44 px tall, and clear of the VAT box when it is there. */
+  .si-elsewhere {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-bottom: var(--space-1);
+  }
+
+  .si-elsewhere-show {
+    align-self: flex-start;
+    min-height: 2.75rem;
+  }
+
+  .si-foot:has(.pricing-vat-toggle:not([hidden])) .si-elsewhere-show {
+    max-width: calc(100% - 10.5rem);
   }
 
   /* Small enough to share the link's line on a 375 px phone. */
@@ -2205,6 +2276,15 @@
     z-index: auto;
   }
 
+  /* The page ends above the bar, and a focused control scrolls clear of it, also when that scroll brings the bar up. */
+  html:has(.si-dock) {
+    scroll-padding-bottom: calc(var(--si-dock-height, 0px) + var(--space-2));
+  }
+
+  body:has(.si-dock) {
+    padding-bottom: var(--si-dock-height, 0px);
+  }
+
   .si-dock:not([hidden]) {
     position: fixed;
     inset-inline: 0;
@@ -2378,87 +2458,6 @@
 
 .cf-features li strong {
   color: var(--color-text);
-}
-
-.cf-feature-info {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1rem;
-  height: 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  line-height: 1;
-  cursor: help;
-  margin-top: 1px;
-  flex-shrink: 0;
-}
-
-/* The tooltip is hidden with `content: ''`, not with `opacity: 0` alone.
-   `opacity: 0` leaves the box in layout, and with `white-space: nowrap` the
-   longest of these strings rendered 575px wide off the edge of the last card:
-   that single pseudo-element was the whole 133px of horizontal overflow on
-   /en/pricing at 1440, and on the homepage that embeds these cards. Two
-   independent sweeps missed it because querySelectorAll('*') never returns a
-   pseudo-element. It also wraps now, so a long string cannot reach past the
-   card no matter how the copy grows. */
-.cf-feature-info::after {
-  content: '';
-  position: absolute;
-  inset-inline-start: 50%;
-  bottom: calc(100% + 8px);
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: 14rem;
-  background: var(--color-text);
-  color: var(--color-bg-alt);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  font-size: var(--font-size-xs);
-  text-align: center;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--transition-duration-fast) var(--ease-standard);
-  z-index: 10;
-}
-
-/* A 24 px hit area round the 16 px icon everywhere, 44 px on a touch screen (WCAG 2.5.8; the icon stays small). */
-.cf-feature-info::before {
-  content: '';
-  position: absolute;
-  inset: -0.25rem;
-}
-
-@media (pointer: coarse) {
-  .cf-feature-info::before {
-    inset: -0.875rem;
-  }
-}
-
-.cf-feature-info:hover::after,
-.cf-feature-info:focus-visible::after {
-  content: attr(data-tooltip);
-  opacity: 1;
-}
-
-/* In the "Size it" block a hint opens downward (a link to a size scrolls the block right under the navigation, which
-   would cover one opened upward), a tap opens it too (it focuses the icon without :focus-visible), and right to left it
-   is centred on its icon. */
-.si .cf-feature-info::after {
-  top: calc(100% + 8px);
-  bottom: auto;
-}
-
-.si .cf-feature-info:focus::after {
-  content: attr(data-tooltip);
-  opacity: 1;
-}
-
-.si .cf-feature-info:dir(rtl)::after {
-  transform: translateX(50%);
 }
 
 .cf-cta-btn {
@@ -2796,8 +2795,8 @@
 @media (max-width: 48rem) {
   .si-or-free a {
     display: inline-block;
-    padding-block: 0.75rem;
-    margin-block: -0.75rem;
+    padding-block: 0.875rem;
+    margin-block: -0.875rem;
   }
 }
 

@@ -683,4 +683,12 @@ const oldest = (list: Source[]) => list.map((s) => s.checkedOn).reduce((a, b) =>
       columns: 1;
     }
   }
+
+  /* On the narrowest phones three tabs of long words ("Varundustooted") were wider than the screen. */
+  @media (max-width: 24rem) {
+    .wr-tab {
+      padding-inline: var(--space-1);
+      font-size: var(--font-size-xs);
+    }
+  }
 </style>

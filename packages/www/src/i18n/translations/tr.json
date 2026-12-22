@@ -2689,7 +2689,7 @@
         },
         "priceNote": {
           "free": "{{name}}, {{hours}} saatte bir yenilenir",
-          "community": "{{name}} planı, ödeme bilgisi gerekmez",
+          "community": "{{name}} plan, ödeme bilgisi gerekmez",
           "professionalFree": "Koşulları karşılıyorsanız: 24 saat içinde yanıt, 12 ay, yenilenebilir"
         },
         "enterprisePrice": "İş ortağı üzerinden teklif",

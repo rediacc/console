@@ -32,6 +32,7 @@ const { t } = createTranslator(lang);
 </div>
 
 <script>
+  import { moneyFormatter } from '../../utils/money';
   import { countryFromTrace, vatRateFor } from './vat-rates';
 
   function init(root: HTMLElement): void {
@@ -39,11 +40,7 @@ const { t } = createTranslator(lang);
     const input = root.querySelector<HTMLInputElement>('[data-vat-input]')!;
     const scope = root.closest<HTMLElement>('[data-pricing-scope]') ?? document.body;
     const note = scope.querySelector<HTMLElement>('.pricing-tax-note');
-    const money = new Intl.NumberFormat(lang === 'en' ? 'en-US' : lang, {
-      style: 'currency',
-      currency: 'USD',
-      maximumFractionDigits: 0,
-    });
+    const money = moneyFormatter(lang);
     let country = '';
     let rate = 0;
 
@@ -52,10 +49,10 @@ const { t } = createTranslator(lang);
     function apply(): void {
       const factor = input.checked ? 1 + rate / 100 : 1;
       scope.querySelectorAll<HTMLElement>('.cf-price[data-base-monthly]').forEach((price) => {
-        price.textContent = money.format(Number(price.dataset.baseMonthly) * factor);
+        price.textContent = money(Number(price.dataset.baseMonthly) * factor);
       });
       scope.querySelectorAll<HTMLElement>('.cf-annual-note[data-base-annual][data-template]').forEach((line) => {
-        const annual = money.format(Number(line.dataset.baseAnnual) * factor);
+        const annual = money(Number(line.dataset.baseAnnual) * factor);
         line.textContent = (line.dataset.template ?? '').replaceAll('{{price}}', annual);
       });
       if (note) {

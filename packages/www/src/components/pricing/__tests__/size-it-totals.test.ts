@@ -10,13 +10,30 @@ import {
   PLAN_PRICING,
 } from '@rediacc/shared/subscription/constants';
 import { describe, expect, it } from 'vitest';
-import { type SizeItCounts, sizeItFit, sizeItTotals } from '../size-it';
+import type { PlanResolverInput } from '../../../../../../private/account/src/pricing/plan-resolver';
+import { quotedForAppSize } from '../quote-reasons';
+import {
+  mayBeFree,
+  quotedForSize,
+  SIZE_IT_FIELDS,
+  type SizeItCounts,
+  sizeItFit,
+  sizeItPlan,
+  sizeItTotals,
+} from '../size-it';
 import { SIZE_IT_DEFAULTS, sizeItModel } from '../size-it-model';
 
 const model = sizeItModel();
 /** Each of the sizes at each of a slider's values. */
 const vary = (sizes: SizeItCounts[], field: keyof SizeItCounts, values: readonly number[]) =>
   sizes.flatMap((counts) => values.map((n) => ({ ...counts, [field]: n })));
+
+/** Every size on every stop. */
+const everySize = () =>
+  SIZE_IT_FIELDS.reduce(
+    (sizes, field) => vary(sizes, field, model.stops[field]),
+    [{ ...SIZE_IT_DEFAULTS.you } as SizeItCounts]
+  );
 
 describe('the totals', () => {
   it('the teams default, Professional with 1 license: $53 a month, $550 a year, saves $86', () => {
@@ -105,7 +122,11 @@ describe('the totals equal the calculator (plan-resolver.ts)', () => {
       '../../../../../../private/account/src/pricing/catalog.default'
     );
     const catalog = toPublicCatalog(CATALOG);
-    return (counts: SizeItCounts, term: string) =>
+    return (
+      counts: SizeItCounts,
+      term: string,
+      eligibility: PlanResolverInput['eligibility'] = { kind: 'unspecified' }
+    ) =>
       resolvePlan(
         {
           floatingLicences: Math.ceil(counts.machines / MONTHLY_MACHINES_PER_LICENSE),
@@ -115,7 +136,7 @@ describe('the totals equal the calculator (plan-resolver.ts)', () => {
           repositories: counts.apps,
           // As the form's "Under 10 GB" answer: an app under the free account's limit asks for that limit.
           largestRepositoryGb: Math.max(counts.size, PLAN_LIMITS.COMMUNITY.maxRepositorySizeGb),
-          eligibility: { kind: 'unspecified' },
+          eligibility,
           term,
         },
         catalog
@@ -154,14 +175,46 @@ describe('the totals equal the calculator (plan-resolver.ts)', () => {
       const licenses = price.state === 'free' ? 0 : floatingLicences;
       return [plan, licenses, monthly.price.pricePerPeriodCents, yearly, saved];
     };
-    // Every size on every stop.
-    let sizes: SizeItCounts[] = [{ machines: 1, people: 1, size: 10, apps: 1 }];
-    sizes = vary(sizes, 'machines', model.stops.machines);
-    sizes = vary(sizes, 'apps', model.stops.apps);
-    sizes = vary(sizes, 'people', model.stops.people);
-    sizes = vary(sizes, 'size', model.stops.size);
+    const sizes = everySize();
     expect(sizes.length).toBe(13 * 14 * 10 * 9);
     const wrong = sizes.filter((counts) => String(block(counts)) !== String(form(counts)));
     expect(wrong.slice(0, 5)).toEqual([]);
+  }, 60_000);
+
+  /** The same estimate for someone who answered the form's eligibility question. */
+  const answered = async () => {
+    const resolve = await estimator();
+    const small = {
+      kind: 'organization',
+      government: false,
+      staffUnder50: true,
+      revenuePlusFundingUnder500k: true,
+    } as const;
+    const isFree = (counts: SizeItCounts, eligibility: PlanResolverInput['eligibility']) =>
+      resolve(counts, 'y1', eligibility).pricingBasis === 'free-eligible';
+    return (counts: SizeItCounts) => {
+      if (isFree(counts, small)) return 'everyone';
+      return isFree(counts, { kind: 'education' }) ? 'special' : null;
+    };
+  };
+
+  it('"$0" names whom the form would give free Professional at every size', async () => {
+    const freeFor = await answered();
+    const wrong = everySize().filter(
+      (counts) => mayBeFree(model, sizeItPlan(model, counts), counts) !== freeFor(counts)
+    );
+    expect(wrong.slice(0, 5)).toEqual([]);
+  }, 60_000);
+
+  it('the form names one large app as the reason for a quote exactly where the block does', async () => {
+    const resolve = await estimator();
+    const wrong = everySize().filter((counts) => {
+      const { tier, reasons } = resolve(counts, 'y1');
+      return quotedForAppSize(tier, reasons) !== quotedForSize(model, counts);
+    });
+    expect(wrong.slice(0, 5)).toEqual([]);
+    const large = resolve({ machines: 1, people: 1, size: 501, apps: 1 }, 'y1');
+    // The resolver itself still prices the Enterprise minimum there, so the form shows no price.
+    expect([large.tier, large.floatingLicences]).toEqual(['ENTERPRISE', 40]);
   }, 60_000);
 });

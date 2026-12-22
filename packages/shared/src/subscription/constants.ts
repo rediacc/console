@@ -639,7 +639,7 @@ export const PLAN_METADATA: Record<PlanCode, PlanMetadata> = {
   },
   ENTERPRISE: {
     displayName: PLAN_DISPLAY_NAMES.ENTERPRISE.name,
-    description: 'Multi-machine deployments, sold through partners; contact us',
+    description: 'Multi-machine deployments, sold by certified partners or by Rediacc on request',
     paid: true,
     featured: false,
     selfServe: false,

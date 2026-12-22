@@ -171,7 +171,8 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
       app: ['perLicense'],
     },
     statements: [
-      S.sizeItHelper,
+      S.sizeItLicenseOne,
+      S.sizeItLicenseMany,
       S.machinesFaq,
       {
         surface: 'www',
@@ -255,6 +256,7 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
       S.monthlyFaq('perSlot'),
       S.monthlyTip('perSlot'),
       S.machinesBand('perSlot'),
+      S.sizeItLicenseFree,
       S.terms65Monthly,
       S.docsTwoKinds,
       S.docsMonth,

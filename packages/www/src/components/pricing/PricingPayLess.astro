@@ -8,8 +8,8 @@
  *
  * - Free Professional is the PROFESSIONAL code on the free-eligible basis
  *   (PLAN-pricing-free-professional.md R1, R2). Its limits come from freeProfessionalFacts(); the
- *   machine ceiling carries the provisional-start hint in the site's CSS tip (focus or hover, a tap
- *   focuses it). "Apply free" is the portal deep link freeProfessionalApplyHref().
+ *   machine ceiling carries the provisional-start hint in the site's info
+ *   tip. "Apply free" is the portal deep link freeProfessionalApplyHref().
  * - The Startup programme (R3) links the portal's startup application (startupApplyHref()).
  *
  * The card says plainly who qualifies (a one-person business included) and that it is one per company; the rest of
@@ -19,6 +19,7 @@
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
 import AccountLink from '../AccountLink.astro';
+import InfoTip from '../InfoTip.astro';
 import { freeProfessionalApplyHref, startupApplyHref } from './free-professional-apply';
 import { freeProfessionalFacts } from './plan-table';
 import { formattersFor } from './plan-table-render';
@@ -94,16 +95,9 @@ const cards = [
                 {limitsBefore}
                 <span class="pay-less-term">
                   {machinesAtOnce}
-                  <span
-                    class="cf-feature-info"
-                    data-tooltip={machinesTip}
-                    aria-label={machinesAtOnce}
-                    aria-describedby="pay-less-tip-machines"
-                    tabindex="0"
-                  >i</span>
+                  <InfoTip label={machinesAtOnce} id="pay-less-tip-machines" text={machinesTip} />
                 </span>
                 {limitsAfter}
-                <span id="pay-less-tip-machines" class="sr-only">{machinesTip}</span>
               </li>
             )}
           </ul>

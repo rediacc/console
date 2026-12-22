@@ -1,6 +1,7 @@
 /** The shared list in words: a fact, a price or a source as one page draws it. No answer or amount is typed here. */
 import type { PriceLine } from '../../data/market/table';
 import type { Fact, FactValue, Price, PriceUnit, Source } from '../../data/market/types';
+import { moneyFormatter } from '../../utils/money';
 import type { Formatters, Translate } from './plan-table-render';
 
 const ANSWERS: Readonly<Record<Exclude<FactValue, 'worded'>, string>> = {
@@ -46,16 +47,16 @@ export function factWords(fact: Fact, source: Source, t: Translate, fmt: Formatt
 
 /** An amount in its own currency: whole where it is whole, with its cents or fractions where it has them. */
 export function amountText(price: Price, lang: string): string {
-  const locale = lang === 'en' ? 'en-US' : lang;
   if (price.currency === 'percent') {
-    return new Intl.NumberFormat(locale, { style: 'percent' }).format(price.amount / 100);
+    return new Intl.NumberFormat(lang === 'en' ? 'en-US' : lang, { style: 'percent' }).format(
+      price.amount / 100
+    );
   }
-  return new Intl.NumberFormat(locale, {
-    style: 'currency',
+  return moneyFormatter(lang, {
     currency: price.currency,
     minimumFractionDigits: Number.isInteger(price.amount) ? 0 : 2,
     maximumFractionDigits: 4,
-  }).format(price.amount);
+  })(price.amount);
 }
 
 /** "Snapshots: $0.06 per GB a month", or a pointer to the vendor's page once the reading is too old to print. */

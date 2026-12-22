@@ -19,6 +19,7 @@ import {
   audienceFor,
   audienceFromHash,
   ceilingOf,
+  elsewhereFor,
   isOpenEnded,
   isOver,
   licencesFor,
@@ -81,7 +82,14 @@ describe('the slider stops (from the constants)', () => {
   });
 
   it('the model carries figures only', () => {
-    expect(Object.keys(model)).toEqual(['offers', 'prices', 'defaults', 'stops', 'freePro']);
+    expect(Object.keys(model)).toEqual([
+      'offers',
+      'prices',
+      'defaults',
+      'stops',
+      'freePro',
+      'freeProEveryone',
+    ]);
   });
 
   it('a count from the address keeps its value and the thumb rests on the stop at or below it (17 on 15)', () => {
@@ -202,7 +210,9 @@ describe('the audience switch (PT11)', () => {
     expect(pairFor('professional', AUDIENCE_COLUMNS.you)).toEqual(['professional', 'community']);
     expect(pairFor('enterprise', AUDIENCE_COLUMNS.teams)).toEqual(['enterprise', 'business']);
     expect(pairFor('business', MAIN_COLUMNS)).toEqual(['business', 'enterprise']);
-    expect(pairFor('business', AUDIENCE_COLUMNS.you)).toEqual(['free', 'community']);
+    // A plan the view lacks: the two visible plans nearest to it.
+    expect(pairFor('business', AUDIENCE_COLUMNS.you)).toEqual(['community', 'professional']);
+    expect(pairFor('community', AUDIENCE_COLUMNS.teams)).toEqual(['professional', 'business']);
   });
 
   it('a fold cell always shows its own value: no merged band hides which plan a value belongs to', () => {
@@ -227,19 +237,20 @@ describe('the result', () => {
       size: 100,
       apps: freePro.repositories,
     });
-    expect(mayBeFree(model, 'professional', model.freePro)).toBe(true);
+    expect(model.freeProEveryone).toBe(freePro.users);
+    expect(mayBeFree(model, 'professional', model.freePro)).toBe('special');
     for (const field of SIZE_IT_FIELDS) {
       const past = { ...model.freePro, [field]: model.freePro[field] + 1 };
-      expect(mayBeFree(model, 'professional', past), field).toBe(false);
+      expect(mayBeFree(model, 'professional', past), field).toBeNull();
     }
-    expect(mayBeFree(model, 'business', at({ people: 2 }))).toBe(false);
+    expect(mayBeFree(model, 'business', at({ people: 2 }))).toBeNull();
     // The teams default may be free for education or open source.
-    expect(mayBeFree(model, 'professional', SIZE_IT_DEFAULTS.teams)).toBe(true);
+    expect(mayBeFree(model, 'professional', SIZE_IT_DEFAULTS.teams)).toBe('special');
   });
 
   it('the free option shows from 1 machine and 2 people to 10 people, and never for Business', () => {
     const shows = (counts: Partial<SizeItCounts>) =>
-      mayBeFree(model, sizeItPlan(model, at(counts)), at(counts));
+      mayBeFree(model, sizeItPlan(model, at(counts)), at(counts)) !== null;
     expect(shows({ people: 2 })).toBe(true);
     // Education and open-source projects have 10 users.
     expect(shows({ people: 10 })).toBe(true);
@@ -275,6 +286,7 @@ describe('the page address', () => {
       audience: 'you',
       counts: SIZE_IT_DEFAULTS.you,
       addressed: false,
+      own: false,
     });
     expect(sizeItStart(model, '#faq-machines', '').audience).toBe('you');
   });
@@ -284,16 +296,19 @@ describe('the page address', () => {
       audience: 'teams',
       counts: SIZE_IT_DEFAULTS.teams,
       addressed: true,
+      own: false,
     });
     expect(sizeItStart(model, '#you', '')).toEqual({
       audience: 'you',
       counts: SIZE_IT_DEFAULTS.you,
       addressed: true,
+      own: false,
     });
     expect(sizeItStart(model, '#all', '')).toEqual({
       audience: 'all',
       counts: SIZE_IT_DEFAULTS.you,
       addressed: true,
+      own: false,
     });
     expect(audienceFromHash('#teams')).toBe('teams');
     expect(audienceFromHash('#you')).toBe('you');
@@ -302,30 +317,34 @@ describe('the page address', () => {
     expect(audienceFromHash('')).toBeNull();
   });
 
-  it('the remembered slider values survive a reload and a link to #all; a button that cannot show them opens its own', () => {
+  it('a remembered size survives a reload and every link to a button: a button never replaces it', () => {
     const kept = { machines: 12, people: 30, size: 200, apps: 40 };
     expect(sizeItStart(model, '', '', 'teams', kept)).toEqual({
       audience: 'teams',
       counts: kept,
       addressed: false,
+      own: true,
     });
     expect(sizeItStart(model, '#all', '', 'teams', kept)).toEqual({
       audience: 'all',
       counts: kept,
       addressed: true,
+      own: true,
     });
     expect(sizeItStart(model, '', '', 'all', kept).counts).toEqual(kept);
-    // Only the memory named Individuals: the button the size belongs to opens, with the values.
+    // Individuals was pressed by hand at a Business size: it stays pressed, with the values.
     expect(sizeItStart(model, '', '', 'you', kept)).toEqual({
-      audience: 'teams',
+      audience: 'you',
       counts: kept,
       addressed: false,
+      own: true,
     });
-    // The address names Individuals, which cannot show Business: its defaults.
+    // The address names Individuals, which cannot show Business: the values stay, and a note says where Business is.
     expect(sizeItStart(model, '#you', '', 'teams', kept)).toEqual({
       audience: 'you',
-      counts: viewDefaults(model, 'you'),
+      counts: kept,
       addressed: true,
+      own: true,
     });
     // ?machines= still wins; garbage is ignored.
     expect(sizeItStart(model, '', '?machines=2&people=1', 'all', kept).counts).toEqual(
@@ -338,15 +357,26 @@ describe('the page address', () => {
     expect(storedCounts(model, { machines: 3, people: 0 })).toBeNull();
   });
 
-  it('a remembered size opens the audience it belongs to, whatever button was remembered', () => {
+  it('a remembered size with no button remembered opens the audience it belongs to', () => {
     const alone = at({ machines: 5 });
-    expect(sizeItStart(model, '', '', 'teams', alone)).toEqual({
-      audience: 'you',
+    expect(sizeItStart(model, '', '', null, alone).audience).toBe('you');
+    expect(sizeItStart(model, '', '', null, at({ people: 5 })).audience).toBe('teams');
+    expect(sizeItStart(model, '#teams', '', 'you', alone)).toEqual({
+      audience: 'teams',
       counts: alone,
-      addressed: false,
+      addressed: true,
+      own: true,
     });
-    // An address naming the other audience opens that button's defaults.
-    expect(sizeItStart(model, '#teams', '', 'you', alone).counts).toEqual(SIZE_IT_DEFAULTS.teams);
+  });
+
+  it('a view that lacks the plan names the audience that has it, and only then', () => {
+    expect(elsewhereFor(model, 'you', at({ machines: 50 }))).toBe('teams');
+    expect(elsewhereFor(model, 'you', at({ size: 501 }))).toBe('teams');
+    expect(elsewhereFor(model, 'teams', at({}))).toBe('you');
+    // Professional is in both, and All plans lacks nothing.
+    expect(elsewhereFor(model, 'you', at({ people: 5 }))).toBeNull();
+    expect(elsewhereFor(model, 'teams', at({ machines: 5 }))).toBeNull();
+    expect(elsewhereFor(model, 'all', at({ machines: 50 }))).toBeNull();
   });
 
   it('values the older two-slider block stored still open, with the new sliders at their defaults', () => {
@@ -354,6 +384,7 @@ describe('the page address', () => {
       audience: 'teams',
       counts: at({ machines: 3, people: 5 }),
       addressed: false,
+      own: true,
     });
     // Its last stops, "40 or more" machines and "26 or more" people.
     expect(storedCounts(model, { machines: 40, people: 26 })).toEqual(
@@ -379,12 +410,14 @@ describe('the page address', () => {
       audience: 'teams',
       counts,
       addressed: true,
+      own: true,
     });
     expect(sizeItStart(model, '#you', '?machines=12&people=30').audience).toBe('teams');
     expect(sizeItStart(model, '#teams', '?machines=1&people=1')).toEqual({
       audience: 'you',
       counts: SIZE_IT_DEFAULTS.you,
       addressed: true,
+      own: true,
     });
     // The size wins over a hash that disagrees, on Professional too.
     expect(sizeItStart(model, '#teams', '?machines=3&people=4').audience).toBe('teams');
@@ -395,6 +428,7 @@ describe('the page address', () => {
       audience: 'all',
       counts,
       addressed: true,
+      own: true,
     });
   });
 
@@ -443,8 +477,11 @@ describe('the labels', () => {
 
   it('the page glossary calls a running copy of a repository a server, so no slider says "server"', () => {
     for (const field of SIZE_IT_FIELDS) expect(sizeIt[field].label).not.toMatch(/server/i);
-    expect(sizeIt.machines.helper).toContain('one at a time');
-    expect(sizeIt.machines.helper).toContain('{{perLicense}}');
+    // What the licenses cover is the line under the price; the helper adds only what it does not say.
+    expect(sizeIt.licenses.one).toContain('up to {{perLicense}} machines a month, one at a time');
+    expect(sizeIt.licenses.many).toContain('{{n}} at once');
+    expect(sizeIt.licenses.free).toContain('{{perSlot}}');
+    expect(sizeIt.machines.helper).toBe('Several machines at once need a license each.');
   });
 
   it('the last stop shows ">195" and "500+", and is read out in words', () => {

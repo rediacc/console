@@ -733,8 +733,8 @@
       },
       "hero": {
         "title": "Rediacc pricing",
-        "subtitle": "Paid plans from {{price}} per license a month.",
-        "start": "Start free with no account, with a free account, or with free Professional if you qualify."
+        "subtitle": "Start free, paid plans from {{price}} per license a month.",
+        "start": "Rediacc copies, backs up and moves your apps with their data, on your own servers."
       },
       "plans": {
         "free": {
@@ -752,7 +752,7 @@
         },
         "enterprise": {
           "name": "Enterprise",
-          "description": "40 or more floating licenses, sold through partners with their own prices and terms."
+          "description": "40 or more floating licenses. From a certified partner in your country, or directly from Rediacc."
         },
         "community": {
           "name": "Free",
@@ -863,7 +863,7 @@
           {
             "id": "billing",
             "question": "How does billing work?",
-            "answer": "Paid plans bill monthly or annually. Annual saves {{percent}}%. An upgrade takes effect at once and is invoiced: the invoice is due two weeks after it is issued, and after one more week unpaid the plan returns to the free tier. Downgrades apply at the start of the next billing cycle, with no penalties or fees. Enterprise is invoiced by the partner."
+            "answer": "Paid plans bill monthly or annually. Annual saves {{percent}}%. An upgrade takes effect at once and is invoiced: the invoice is due two weeks after it is issued, and after one more week unpaid the plan returns to the free tier. Downgrades apply at the start of the next billing cycle, with no penalties or fees. Enterprise is invoiced by the certified partner or by Rediacc, whoever sells it."
           },
           {
             "id": "vat",
@@ -884,7 +884,7 @@
           {
             "id": "enterprise",
             "question": "What does Enterprise include?",
-            "answer": "Enterprise starts at {{enterpriseFrom}} licenses, that is {{enterpriseFrom}} machines working at the same time with each cluster node counted as one, not {{enterpriseFrom}} servers owned. It is built to fit and sold through our partners. Terms are negotiable, workloads run across multiple machines, and it includes dedicated server space, a custom recovery promise, and 24/7/365 support. Plus security reviews and regular drills."
+            "answer": "Enterprise starts at {{enterpriseFrom}} licenses, that is {{enterpriseFrom}} machines working at the same time with each cluster node counted as one, not {{enterpriseFrom}} servers owned. It is built to fit and comes from a certified partner in your country, or directly from Rediacc. Terms are negotiable, workloads run across multiple machines, and it includes dedicated server space, a custom recovery promise, and 24/7/365 support. Plus security reviews and regular drills."
           },
           {
             "id": "servers",
@@ -935,7 +935,7 @@
         "taxDisclaimer": "All prices are in USD and exclude applicable taxes, levies, and duties.",
         "cta": {
           "enterprise": {
-            "primary": "Build your quote"
+            "primary": "Get an offer"
           }
         },
         "contactUs": "Custom price",
@@ -1019,7 +1019,7 @@
       },
       "calculator": {
         "heading": "Get a written quote",
-        "description": "Uses your size from above. Add who you are to see the plan, its limits and the reasons, then get a PDF quote or a partner offer. Nothing is saved until you ask.",
+        "description": "Uses your size from above. Add who you are to see the plan, its limits and the reasons, then get a PDF quote or an offer. Nothing is saved until you ask.",
         "fields": {
           "cpus": "CPUs of the largest machine",
           "repositories": "Repositories",
@@ -1071,6 +1071,7 @@
           "company": "Company",
           "download": "Download PDF quote",
           "number": "Quote {{number}}, valid until {{date}}.",
+          "numberQuoted": "Quote {{number}}: price on request.",
           "working": "Preparing the quote",
           "error": "The quote could not be created. Check the details and try again.",
           "captcha": "Complete the security check first.",
@@ -1092,7 +1093,7 @@
         },
         "cta": {
           "offer": "Get this price as a partner offer",
-          "request": "Request a partner offer",
+          "request": "Get an offer",
           "buyDirect": "Buy directly in your account",
           "createAccount": "Create free account",
           "installCli": "Install the CLI",
@@ -1104,14 +1105,16 @@
           "licenseMany": "{{n}} licenses",
           "email": "Work email",
           "submit": "Send my offer and PDF",
-          "micro": "Non-binding. Price held 30 days. No sales call unless you ask. A certified partner replies by email.",
+          "micro": "Non-binding. Price held 30 days. No sales call unless you ask. With your consent, a certified partner in your country replies by email; otherwise you buy directly from Rediacc.",
+          "microQuoted": "Non-binding. The offer names the price. No sales call unless you ask. With your consent, a certified partner in your country replies by email; otherwise you buy directly from Rediacc.",
           "privacy": "Used only for this quote. You can withdraw your consent at any time by emailing our privacy contact.",
           "privacyLink": "Privacy policy",
           "done": {
             "heading": "Your quote is ready",
             "nextPartner": "We emailed you the PDF. {{partner}}, a certified partner in your region, will send you an offer by email.",
             "nextNoPartner": "We emailed you the PDF. No certified partner serves your region yet, so nothing was shared; you can buy directly in your account.",
-            "nextDirect": "We emailed you the PDF. Nothing was shared with a partner."
+            "nextDirect": "We emailed you the PDF. Nothing was shared with a partner.",
+            "nextRediacc": "We emailed you the PDF. Nothing was shared with a partner. For an offer directly from Rediacc, contact us with the quote number."
           }
         },
         "band": {
@@ -1213,24 +1216,24 @@
         "planHeader": "Plan",
         "bestFor": {
           "free": "Trying Rediacc on a machine, with no sign-up",
-          "community": "One person with a few repositories and their own backup storage",
+          "community": "One person with a few apps and their own backup storage",
           "professionalFree": "Individuals, education, open source, non-commercial use and small organizations",
           "professional": "Small teams running a few production machines",
-          "business": "Growing teams that need larger repositories, more machines and enforced single sign-on",
-          "enterprise": "{{n}} or more licenses: machines working at the same time, not servers owned. Bought through a certified partner."
+          "business": "Growing teams that need larger apps, more machines and enforced single sign-on",
+          "enterprise": "{{n}} or more licenses: machines working at the same time, not servers owned. From a certified partner in your country, or directly from Rediacc."
         },
         "priceNote": {
           "free": "{{name}}, renews every {{hours}} hours",
           "community": "{{name}} plan, no payment details",
           "professionalFree": "If you qualify: answer within 24 hours, 12 months, renewable"
         },
-        "enterprisePrice": "Quoted through a partner",
+        "enterprisePrice": "Price on request",
         "cta": {
           "free": "Install the CLI",
           "paid": "Choose {{plan}}",
           "apply": "Apply"
         },
-        "example": "Example: {{licenses}} Professional licenses = {{repositories}} repositories, {{setups}} setups a month.",
+        "example": "Example: {{licenses}} Professional licenses = {{repositories}} apps, {{setups}} setups a month.",
         "fairUse": {
           "line": "Fair use: {{n}} new free licenses per network every {{hours}} hours",
           "tip": "A network is one IPv4 address or one IPv6 /64. Renewals do not count, and a free license renews without limit."
@@ -1266,7 +1269,8 @@
           "title": "Compare two plans",
           "first": "First plan",
           "second": "Second plan",
-          "diffOnly": "Show differences only"
+          "diffOnly": "Show differences only",
+          "swapped": "The two plans changed places: {{first}} first, {{second}} second."
         },
         "fold": {
           "summary": "Compare every limit and feature",
@@ -1287,19 +1291,19 @@
             "tip": "Machines doing Rediacc work at the same time, not machines you own. At the limit, new creates, copies, moves and restores are refused, not queued, until a license frees up or you add licenses. How machines are counted is explained right under the table."
           },
           "repositories": {
-            "label": "Repositories",
-            "tip": "One application with its data and settings, kept in one encrypted disk image. A web shop with its database and uploaded files is one repository. Copies don't count. Not a git repository.",
-            "example": "e.g. a web shop with its database = 1 repository",
+            "label": "Apps (repositories)",
+            "tip": "One application with its data and settings, kept in one encrypted disk image called a repository. A web shop with its database and uploaded files is one app. Copies don't count. Not a git repository.",
+            "example": "e.g. a web shop with its database = 1 app",
             "caption": "Copy, back up and move as one"
           },
           "repoSize": {
-            "label": "Largest repository",
-            "tip": "The biggest single repository the plan holds. Larger data needs a higher plan.",
+            "label": "Largest app (repository)",
+            "tip": "The biggest single app the plan holds, with its data. Larger data needs a higher plan.",
             "example": "e.g. the web shop's app, database and files together"
           },
           "setups": {
             "label": "Server setups a month",
-            "tip": "How many servers can be created or copied each month. A server is a running copy of a repository. Each new or copied server counts once."
+            "tip": "How many servers can be created or copied each month. A server is a running copy of an app. Each new or copied server counts once."
           },
           "users": {
             "label": "Users",
@@ -1387,7 +1391,7 @@
           },
           "checkpoints": {
             "label": "Checkpoints (rdc repo commit)",
-            "tip": "A checkpoint saves the whole application (app, database, files) so you or an AI agent can see what changed and go back on a new copy. Checkpoints don't count toward your repository limit."
+            "tip": "A checkpoint saves the whole application (app, database, files) so you or an AI agent can see what changed and go back on a new copy. Checkpoints don't count toward your app limit."
           },
           "monthlyMachines": {
             "label": "Different machines per license a month",
@@ -1420,7 +1424,7 @@
             "unlimitedLatest": "Unlimited latest",
             "keepAll": "Or keep all, within storage"
           },
-          "freeRepositoriesTip": "One free license per repository, {{gb}} GB each.",
+          "freeRepositoriesTip": "One free license per app (repository), {{gb}} GB each.",
           "days": "{{days}} days",
           "hosted": "{{size}} Rediacc-hosted",
           "notApplicable": "Not applicable",
@@ -1464,11 +1468,23 @@
         "hostedFootnote": "Rediacc-hosted = operated by Rediacc on our infrastructure. Your servers always run on yours.",
         "byoLine": "Bring your own servers, GPU, backup storage and AI key on every plan, and your identity provider from Professional: Rediacc never meters or charges for them.",
         "freeAccounts": "One free organization per person and one free Professional per company. A repository stays with the organization that first licensed it.",
-        "caption": "Rediacc plans compared: machines, repositories, repository size, server setups, users and backup storage",
+        "caption": "Rediacc plans compared: machines, apps, largest app, server setups, users and backup storage",
         "bestForLabel": "Best for",
         "bestForTip": "Who each plan suits best. Anyone can choose any plan whose limits fit.",
         "highlight": {
           "business": "Best for growing teams"
+        },
+        "ctaNote": {
+          "one": "1 license, billed yearly",
+          "many": "{{n}} licenses, billed yearly",
+          "over": "over {{n}}",
+          "machines": "Covers up to {{limit}} machines a month. Your size: {{n}}.",
+          "people": "Users included: {{limit}}. Your size: {{n}}.",
+          "size": "Holds apps up to {{limit}}. Your size: {{n}}.",
+          "apps": "Covers up to {{limit}} apps. Your size: {{n}}.",
+          "free": "Opens the installation guide",
+          "community": "Opens sign-up",
+          "enterprise": "Opens the quote form on this page"
         }
       },
       "machinesBand": {
@@ -1528,7 +1544,7 @@
         "yourSize": "Your size",
         "machines": {
           "label": "Machines you run",
-          "helper": "One license covers up to {{perLicense}} machines a month, one at a time. Working on several at once needs a license for each.",
+          "helper": "Several machines at once need a license each.",
           "helperLink": "How machines are counted",
           "valueOne": "1 machine",
           "valueMany": "{{n}} machines",
@@ -1551,12 +1567,14 @@
           "orFree": "or {{free}}",
           "spokenFree": "{{plan}}, {{licenses}}: {{yearly}} a year, or free of charge if you qualify.",
           "freeNote": "no payment details",
-          "freeSub": "One machine at a time."
+          "freeSpecial": "{{price}} for education and open source",
+          "spokenFreeSpecial": "{{plan}}, {{licenses}}: {{yearly}} a year, or free of charge for education and open source."
         },
         "licenseOne": "1 license",
         "licenseMany": "{{n}} licenses",
         "points": {
-          "enterprise": "{{n}} or more licenses, limits in your quote."
+          "enterprise": "{{n}} or more licenses, limits in your quote.",
+          "largeApp": "Apps over {{size}} need a quote."
         },
         "dock": {
           "free": "{{price}}, no payment details",
@@ -1581,7 +1599,7 @@
           "valueOne": "1 app",
           "valueMany": "{{n}} apps",
           "valueMore": "over {{n}} apps",
-          "tip": "One app with its database, files and settings. A web shop with its database and uploaded files is one app. Copies don't count. The plan table calls an app a repository."
+          "tip": "One app with its database, files and settings. A web shop with its database and uploaded files is one app. Copies don't count. Rediacc calls an app with its data a repository."
         },
         "over": "over {{n}}",
         "included": {
@@ -1593,7 +1611,17 @@
           "sameAnyPeople": "Same price up to {{list}}, with any number of people."
         },
         "overShort": ">{{n}}",
-        "orMoreShort": "{{n}}+"
+        "orMoreShort": "{{n}}+",
+        "licenses": {
+          "one": "1 license: up to {{perLicense}} machines a month, one at a time.",
+          "many": "{{n}} licenses: up to {{machines}} machines a month, {{n}} at once.",
+          "free": "Up to {{perSlot}} machines a month, one at a time."
+        },
+        "elsewhere": {
+          "plan": "Your size fits {{plan}}.",
+          "free": "Your size fits the Free account.",
+          "show": "See it under {{view}}"
+        }
       }
     },
     "blog": {

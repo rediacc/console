@@ -99,6 +99,7 @@ export function sizeItModel(): SizeItModel {
       size: getPlanBaseLimits('PROFESSIONAL', 'free-eligible').maxRepositorySizeGb,
       apps: freePro.repositories,
     },
+    freeProEveryone: freePro.users,
   };
 }
 
@@ -118,8 +119,9 @@ export function longestSizes(model: SizeItModel): SizeItCounts[] {
   });
   return [
     needing(1, 1),
-    needing(1, 2),
-    needing(2, 2),
+    // One person more than everyone's free Professional holds: "for education and open source" is the longer text.
+    needing(1, model.freeProEveryone + 1),
+    needing(2, model.freeProEveryone + 1),
     ...paid.map((offer) => needing(offer.maxLicenses, 2)),
   ];
 }

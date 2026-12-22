@@ -2689,7 +2689,7 @@
         },
         "priceNote": {
           "free": "{{name}}، يتجدد كل {{hours}} ساعة",
-          "community": "خطة {{name}}، بلا بيانات دفع",
+          "community": "{{name}}، بلا بيانات دفع",
           "professionalFree": "إن استوفيت الشروط: رد خلال 24 ساعة، لمدة 12 شهرًا، قابلة للتجديد"
         },
         "enterprisePrice": "بعرض سعر عبر شريك",

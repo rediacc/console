@@ -28,7 +28,7 @@ const text: SizeItText = {
   free: dock.free,
   quoted: table.enterprisePrice,
   dockPaid: dock.paid,
-  dockPaidOrFree: dock.paidOrFree.replace('{{free}}', '$0 if you qualify'),
+  dockPaidOrFree: dock.paidOrFree,
   value: {
     machines: forms(machines),
     people: forms(people),
@@ -41,7 +41,22 @@ const text: SizeItText = {
     business: plans.business.name,
     enterprise: plans.enterprise.name,
   },
-  included: { ...included, enterprise: 'Limits in your quote.' },
+  freeFor: {
+    everyone: result.free.replace('{{price}}', '$0'),
+    special: result.freeSpecial.replace('{{price}}', '$0'),
+  },
+  spokenFree: { everyone: result.spokenFree, special: result.spokenFreeSpecial },
+  licenses: sizeIt.licenses,
+  elsewhere: {
+    you: sizeIt.elsewhere.free,
+    teams: sizeIt.elsewhere.plan,
+    show: { you: 'Individuals', teams: 'Teams' },
+  },
+  included: {
+    ...included,
+    enterprise: 'Limits in your quote.',
+    largeApp: sizeIt.points.largeApp.replace('{{size}}', '500 GB'),
+  },
 };
 const words = sizeItWords(sizeItModel(), text, 'en');
 const at = (counts: Partial<SizeItCounts>, vat = 0) =>
@@ -54,22 +69,24 @@ describe('the lines of the result', () => {
       licenses: '',
       amount: '$0',
       after: 'no payment details',
-      sub: 'One machine at a time.',
+      sub: '',
+      covers: 'Up to 3 machines a month, one at a time.',
       math: '',
-      free: false,
+      free: '',
       marked: true,
     });
   });
 
   it('a paid plan that may be free: the amount apart from its words, and one price aloud', () => {
-    const state = at({ machines: 3, people: 5 });
+    const state = at({ machines: 3, people: 2 });
     expect(state).toMatchObject({
       name: 'Professional',
       licenses: '1 license',
       before: '',
       amount: '$550',
       after: 'a year',
-      free: true,
+      free: '$0 if you qualify',
+      covers: '1 license: up to 5 machines a month, one at a time.',
       sub: '$53 a month if paid monthly. Yearly saves $86.',
       dock: '$550/yr or $0 if you qualify',
     });
@@ -78,7 +95,7 @@ describe('the lines of the result', () => {
 
   it('a paid plan past free Professional says both prices, with VAT when it is shown', () => {
     const state = at({ machines: 50 }, 19);
-    expect(state).toMatchObject({ licenses: '10 licenses', amount: '$8,330', free: false });
+    expect(state).toMatchObject({ licenses: '10 licenses', amount: '$8,330', free: '' });
     expect(state.math).toContain(result.vatIncluded);
     expect(state.spoken).toContain('$8,330 a year. $797 a month if paid monthly.');
   });
@@ -86,11 +103,41 @@ describe('the lines of the result', () => {
   it('Enterprise has words for a price and nothing under them', () => {
     expect(at({ machines: 196 })).toMatchObject({
       amount: '',
-      quoted: 'Quoted through a partner',
+      quoted: 'Price on request',
       sub: '',
       included: 'Limits in your quote.',
       marked: false,
     });
+  });
+});
+
+describe('free Professional beside the price', () => {
+  it('3 to 10 people: education and open source only; up to 2, everyone who qualifies', () => {
+    for (const people of [3, 5, 10]) {
+      const state = at({ machines: 3, people });
+      expect(state.free).toBe('$0 for education and open source');
+      expect(state.dock).toBe('$550/yr or $0 for education and open source');
+      expect(state.spoken).toContain('or free of charge for education and open source.');
+    }
+    for (const people of [1, 2]) expect(at({ machines: 4, people }).free).toBe('$0 if you qualify');
+    expect(at({ people: 11 }).free).toBe('');
+  });
+});
+
+describe('the license line', () => {
+  it('follows the machines and the apps: machines a month, and as many at once as licenses', () => {
+    expect(at({ machines: 25 }).covers).toBe('5 licenses: up to 25 machines a month, 5 at once.');
+    expect(at({ apps: 1000 }).covers).toBe('4 licenses: up to 20 machines a month, 4 at once.');
+    expect(at({ machines: 196 }).covers).toBe('');
+  });
+});
+
+describe('why a size is quoted', () => {
+  it('one large app alone needs a quote; the 40 licenses belong to machines and apps', () => {
+    expect(at({ size: 501 }).included).toBe('Apps over 500 GB need a quote.');
+    expect(at({ size: 501, machines: 195, people: 500 }).included).toContain('need a quote');
+    expect(at({ size: 501, machines: 196 }).included).toBe('Limits in your quote.');
+    expect(at({ apps: 9751 }).included).toBe('Limits in your quote.');
   });
 });
 

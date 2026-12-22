@@ -217,7 +217,9 @@ describe('the page', () => {
     expect(table).toContain(`{runs && ${script}}\n          </tr>`);
     expect(table).toContain(`${script}\n      </table>`);
     expect(table).toMatch(/relink\(match\);\s*merge\(\);/);
-    expect(table).toContain("phone.addEventListener('change', merge);");
+    expect(table).toMatch(
+      /phone\.addEventListener\('change', \(\) => \{\s*pick\(paired\(\)\);\s*merge\(\);/
+    );
   });
 
   it('hides a covered cell on wide screens only, where the script and the styles share one phone width', () => {

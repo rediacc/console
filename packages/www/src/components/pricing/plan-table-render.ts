@@ -3,6 +3,7 @@
  * pricing page draws (a mark, or translated words).
  */
 import { LARGE_MACHINE_PASS } from '@rediacc/shared/subscription/constants';
+import { moneyFormatter } from '../../utils/money';
 import {
   type ColumnId,
   creditsPerUsd,
@@ -31,15 +32,10 @@ export interface Formatters {
 export function formattersFor(lang: string): Formatters {
   const locale = lang === 'en' ? 'en-US' : lang;
   const num = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
-  const money = new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 0,
-  });
   const day = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' });
   return {
     number: (n) => num.format(n),
-    money: (n) => money.format(n),
+    money: moneyFormatter(lang),
     date: (iso) => day.format(new Date(`${iso}T00:00:00Z`)),
   };
 }
