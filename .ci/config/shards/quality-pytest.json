@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-22T14:05:06.144Z",
+  "generatedAt": "2026-12-22T15:43:30.979Z",
   "legs": [
     {
       "index": 1,
@@ -1346,6 +1346,7 @@
         "pytest:.ci/rediacc_ci/tests/test_ops_prune_worker_secrets.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_r2_lifecycle.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_report_signing_keys.py",
+        "pytest:.ci/rediacc_ci/tests/test_proof_protected.py",
         "pytest:.ci/rediacc_ci/tests/test_proof_receipt.py",
         "pytest:.ci/rediacc_ci/tests/test_proxies_cli_manifest.py",
         "pytest:.ci/rediacc_ci/tests/test_proxies_linux_packages.py",

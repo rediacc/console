@@ -2563,3 +2563,27 @@ def test_a_record_in_the_ledger_root_admits_a_run_whose_tree_holds_none(
     assert LP._cache_record(bed.root, bench, run) is not None
     run = LP._Run(bed.request("account-smoke"), check, ["account"], ident, LP._Log(), {})
     assert LP._cache_record(bed.root, bench, run, record_root=main) is None
+
+
+@pytest.mark.parametrize(
+    ("argv", "why"),
+    [
+        (
+            ["./rdc.sh", "--config", "eu-bench", "repo", "exec", "mail@hostinger", "--", "id"],
+            "mail",
+        ),
+        (["./rdc.sh", "--config", "eu-bench", "machine", "restart-services", "hostinger"], "02:00"),
+    ],
+)
+def test_a_check_the_do_not_touch_list_refuses_is_held_and_runs_nothing(
+    bed, monkeypatch, argv, why
+):
+    """The fixture's clock reads 11:00 in Berlin. The refused step comes last, so a refusal met on the way would have run the first."""
+    items = LT.expand(LT.registry()["renet-live"], "hostinger")
+    last = dataclasses.replace(items[-1], argv=tuple(argv))
+    monkeypatch.setattr(LT, "expand", lambda *_a, **_k: [*items[:-1], last])
+    out = bed.record(bed.request("renet-live", target="hostinger"))
+    assert (out.status, out.code) == (R.NOT_VERIFIED, LP.CODE_HELD)
+    assert why in out.message
+    ran = [c for c in bed.fake.calls if "hostinger" in " ".join(map(str, c))]
+    assert ran == []

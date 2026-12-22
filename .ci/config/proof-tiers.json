@@ -494,7 +494,11 @@
       ],
       "targets": {
         "bench": {"origin_wk": "WK_BENCH_ORIGIN", "config": "eu-bench"},
-        "hostinger": {"config": "eu-bench", "machines": ["hostinger"]},
+        "hostinger": {
+          "config": "eu-bench",
+          "machines": ["hostinger"],
+          "protected": {"repos": ["cloud", "mail"], "restart_window": ["02:00", "06:00"], "time_zone": "Europe/Berlin"}
+        },
         "vm": {"config": "dev", "machines": ["ops-worker"]}
       },
       "checks": {

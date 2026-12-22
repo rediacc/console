@@ -2798,6 +2798,78 @@ def test_a_ladder_box_skipped_on_a_red_vm_provisions_nothing(repo):
     assert "not run" in line_of(out, "provision:hostinger")
 
 
+NOON = datetime.datetime(2026, 12, 22, 11, 0, tzinfo=datetime.UTC)
+NIGHT = datetime.datetime(2026, 12, 22, 2, 0, tzinfo=datetime.UTC)  # 03:00 in Berlin
+
+
+@pytest.fixture(autouse=True)
+def _at_night(monkeypatch):
+    """The do-not-touch list reads the clock, so every test runs at 03:00 in Berlin unless it sets another time."""
+    monkeypatch.setattr(proof_cycle, "_utc_now", lambda: NIGHT)
+
+
+@pytest.mark.parametrize(
+    "now",
+    [NOON, NIGHT.replace(hour=3, minute=50)],
+    ids=["by day", "too late for the restart that follows"],
+)
+def test_run_provision_leaves_the_machine_alone_outside_the_night(tmp_path, monkeypatch, now):
+    """2026-12-22: an engine update restarted mail and cloud with every other repository at any hour."""
+    tree, _local = _proof_renet(tmp_path)
+    world = ProvisionWorld(["0" * 64])
+    monkeypatch.setattr(proof_cycle, "_logged", world)
+    monkeypatch.setattr(proof_cycle, "_utc_now", lambda: now)
+    rc, detail = proof_cycle.run_provision(tree, tmp_path / "main", "hostinger", "hostinger")
+    assert rc == proof_cycle.RC_PROTECTED
+    assert "only between 02:00 and 06:00 Europe/Berlin" in detail
+    assert not any("setup" in a for a in world.argvs)
+
+
+def test_run_restart_runs_nothing_by_day(monkeypatch, tmp_path):
+    monkeypatch.setattr(proof_cycle, "_utc_now", lambda: NOON)
+    ran, (rc, cause, _fix) = restart_with(monkeypatch, tmp_path, (0, "done\n"))
+    assert rc == proof_cycle.RC_PROTECTED
+    assert "cloud and mail" in cause
+    assert ran == []
+
+
+def test_run_restart_asks_the_clock_again_after_a_wait(monkeypatch, tmp_path):
+    """The wait for another job may outlast the night: the restart is refused then, not run by day."""
+    clock = iter([NIGHT, NOON])
+    monkeypatch.setattr(proof_cycle, "_utc_now", lambda: next(clock))
+    ran, (rc, _cause, _fix) = restart_with(
+        monkeypatch,
+        tmp_path,
+        (proof_cycle.RC_BUSY, "job j1-0123abcd holds the machine\n"),
+        (0, "ok\n"),
+        (0, "done\n"),
+    )
+    assert rc == proof_cycle.RC_PROTECTED
+    assert ran.count(RESTART) == 1
+
+
+def test_a_machine_the_list_keeps_holds_its_boxes_and_reds_nothing(repo):
+    fake = Fake(repo.parent / "console-proof", boxes=(HOST_BOX,))
+    fake.provisions["eu-bench"] = (
+        proof_cycle.RC_PROTECTED,
+        "renet on eu-bench is not replaced now",
+    )
+    rc, out = cycle(repo, fake, targets=["hostinger"])
+    assert rc == 0, out
+    assert "record" not in fake.kinds()
+    assert "restart" not in fake.kinds()
+    assert any("held live:hostinger 1 box(es)" in str(x) for x in out)
+
+
+def test_a_refused_restart_holds_the_boxes_too(repo):
+    fake = Fake(repo.parent / "console-proof", boxes=(HOST_BOX,))
+    fake.replaced = {"eu-bench"}
+    fake.restarts["eu-bench"] = (proof_cycle.RC_PROTECTED, "not restarted now", "restart")
+    rc, out = cycle(repo, fake, targets=["hostinger"])
+    assert rc == 0, out
+    assert "record" not in fake.kinds()
+
+
 class ProvisionWorld:
     """`proof_cycle._logged` faked: the hash step answers `hashes` in order, and every argv is logged."""
 

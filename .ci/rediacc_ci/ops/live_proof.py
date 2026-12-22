@@ -50,9 +50,9 @@ from rediacc_ci.core import jsonl_append, secrets
 from rediacc_ci.deploy import deploy_proxy, deploy_record, deploy_www, proxy_configs
 from rediacc_ci.ops import bench_production, cf_auth, deploy_bench, login_bench
 from rediacc_ci.proof import live_tier as LT
+from rediacc_ci.proof import protected, vm_tier
 from rediacc_ci.proof import receipt as R
 from rediacc_ci.proof import surfaces as S
-from rediacc_ci.proof import vm_tier
 from rediacc_ci.review import successor as SUCC
 
 paths.on_sys_path(paths.hooks_stop_dir(paths.CI_DIR.parent))
@@ -944,7 +944,16 @@ def record(
             return _refuse(run, root, world, R.NOT_VERIFIED, CODE_RAN_BY, why)
         return _judge_and_write(run, root, world, write, ledger_root)
     relogged = False
-    for item in LT.expand(check, req.target, req.machine, req.region):
+    items = LT.expand(check, req.target, req.machine, req.region)
+    # The do-not-touch list is read for every step before the first one runs, so a refused check leaves nothing half done.
+    clock = datetime.fromisoformat(world.now())
+    for item in items:
+        why = protected.refusal(item.argv, clock)
+        if why:
+            return _refuse(
+                run, root, world, R.NOT_VERIFIED, CODE_HELD, f"step {item.step.id}: {why}"
+            )
+    for item in items:
         label = item.step.id + (f"@{item.machine}" if item.machine else "")
         result = world.run(item.argv, root, item.step.timeout_s, step_env)
         log_.run(label, item.argv, result)

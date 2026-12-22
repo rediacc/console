@@ -55,9 +55,9 @@ from rediacc_ci.drills import vm_check
 from rediacc_ci.enterprise import proof as enterprise_proof
 from rediacc_ci.ops import bench_access
 from rediacc_ci.proof import live_tier as LT
+from rediacc_ci.proof import protected, vm_tier
 from rediacc_ci.proof import receipt as R
 from rediacc_ci.proof import surfaces as S
-from rediacc_ci.proof import vm_tier
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Sequence
@@ -720,6 +720,8 @@ PROVISION_ARGV = (
     "--no-converge",
 )
 PROVISION_TIMEOUT_S = 1800
+# The answer of a provision or a restart the do-not-touch list refuses (`proof.protected`): nothing ran, the boxes that need it are held and the target is not red.
+RC_PROTECTED = 75
 SHA256_LINE_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -805,6 +807,12 @@ def run_provision(tree, main, target, machine):
             )
         if remote == local:
             return 0, "renet on %s is the proof tree's %s" % (machine, local[:12])
+        # The restart that follows must still be allowed once the setup has used its whole time, or the machine would keep daemons of the replaced renet until the next night.
+        now = _utc_now()
+        for at in (now, now + datetime.timedelta(seconds=PROVISION_TIMEOUT_S)):
+            why = protected.refusal(setup, at)
+            if why:
+                return RC_PROTECTED, "renet on %s is not replaced now: %s" % (machine, why)
         rc, _out = _logged(tree, setup, PROVISION_TIMEOUT_S, sink)
         if rc != 0:
             return rc, "renet on %s is %s, the proof tree's %s; `%s` exited %d; log %s" % (
@@ -1049,6 +1057,9 @@ def run_restart(tree, main, target, machine):
     fix = shlex.join(restart)
     log_path = _preflight_log(main, target, "restart-%s" % machine)
     with open(log_path, "w", encoding="utf-8") as sink:
+        why = protected.refusal(restart, _utc_now())
+        if why:
+            return RC_PROTECTED, "the daemons of %s are not restarted now: %s" % (machine, why), fix
         rc, out = _logged(tree, restart, RESTART_TIMEOUT_S, sink)
         # RESTART_ATTEMPTS holder waits, so one more restart than waits: the answer of the last restart is handled like any other (a lost follow or a detach waits on its own job), and only a BUSY answer with no wait left ends the loop.
         for attempt in range(RESTART_ATTEMPTS + 1):
@@ -1098,7 +1109,14 @@ def run_restart(tree, main, target, machine):
                 )
             if rc != RC_BUSY:
                 return 0, "daemons on %s restarted (job %s)" % (machine, job.group(0)), fix
-            # The holder finished; the restart itself has not run yet.
+            # The holder finished; the restart itself has not run yet, and the wait may have outlasted the night window.
+            why = protected.refusal(restart, _utc_now())
+            if why:
+                return (
+                    RC_PROTECTED,
+                    "the daemons of %s are not restarted now: %s" % (machine, why),
+                    fix,
+                )
             rc, out = _logged(tree, restart, RESTART_TIMEOUT_S, sink)
     return (
         1,
@@ -1315,6 +1333,8 @@ def run_target(target, boxes, ctx, gate=None, provisions=None):
     shared: dict[tuple, str] = {}
     shared_red: dict[tuple, tuple[str, str]] = {}
     provisioned: set[str] = set()
+    # `{machine: why}`: a machine the do-not-touch list kept as it is, whose renet-hash boxes are held.
+    kept: dict[str, str] = {}
     # The `vm` recorder run of each check a hostinger box needed first: `{check id: (rc, reason)}`.
     vm_runs: dict[str, tuple[int, str]] = {}
     # The first red preflight `(cause, fix)` of the target; once set, no box of the target runs and none is held on its own.
@@ -1343,11 +1363,16 @@ def run_target(target, boxes, ctx, gate=None, provisions=None):
             provisioned.add(machine)
             rc, detail = ctx.runners.provision(ctx.tree, ctx.main, target, machine)
             provisions.append((machine, rc, detail))
+            if rc == RC_PROTECTED:
+                kept[machine] = detail
             if rc != 0:
                 continue
             if provision_replaced(detail):
                 rrc, cause, fix = ctx.runners.restart(ctx.tree, ctx.main, target, machine)
                 provisions.append((machine, rrc, cause))
+                if rrc == RC_PROTECTED:
+                    kept[machine] = cause
+                    continue
                 if rrc != 0:
                     pre_red.append((cause, fix))
                     continue
@@ -1375,6 +1400,11 @@ def run_target(target, boxes, ctx, gate=None, provisions=None):
         if pre_red:
             pre_skipped.append(box.sig)
             return
+        if kept and box.deploy == LT.RENET_HASH:
+            why = next((kept[m] for m in _machines_of(box) if m in kept), "")
+            if why:
+                held.append((box.sig, "%s %s: %s" % (R.NOT_VERIFIED, CODE_HELD, why)))
+                return
         ran_by = shared.get(share)
         if ran_by:
             answer = ctx.runners.record(ctx.tree, ctx.main, box, ctx.me, ran_by=ran_by)
@@ -1476,10 +1506,10 @@ def _row_id_of(ctx, box):
 
 
 def provision_outcome(provisions):
-    """The `provision:<target>` step of the renet provisions a target ran (`(machine, rc, detail)`, run_target): red when any is red."""
+    """The `provision:<target>` step of the renet provisions a target ran (`(machine, rc, detail)`, run_target): red when any is red. A provision the do-not-touch list refused is held, not red."""
     if not provisions:
         return Outcome(0, "not run: no renet-hash box of the target started")
-    rc = next((rc for _m, rc, _d in provisions if rc != 0), 0)
+    rc = next((rc for _m, rc, _d in provisions if rc not in (0, RC_PROTECTED)), 0)
     return Outcome(rc, "; ".join(detail for _m, _rc, detail in provisions))
 
 
