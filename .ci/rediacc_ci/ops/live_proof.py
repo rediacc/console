@@ -525,11 +525,25 @@ def _live_version(root: pathlib.Path, cache: DeployCache, world: World, log_: _L
     return version if parsed else None
 
 
-def _cache_record(root: pathlib.Path, cache: DeployCache, run: _Run) -> str | None:
+def _record_root(
+    root: pathlib.Path, cache: DeployCache, ledger_root: pathlib.Path | None
+) -> pathlib.Path:
+    """The checkout whose `.ci/cache` holds `cache`'s record: the bench account record is written by `deploy_bench` in the ledger root (`deploy_bench.record_home`), so a proof-tree run reads it there; the proxy and www records stay in the tree that deployed."""
+    return ledger_root if ledger_root is not None and cache.label == "bench" else root
+
+
+def _cache_record(
+    root: pathlib.Path,
+    cache: DeployCache,
+    run: _Run,
+    record_root: pathlib.Path | None = None,
+) -> str | None:
     """Fill run.deploy from the cache's deploy record (its head and its surface digest) and judge it by `live_tier.admit_deploy_record`; the refusal message, or None."""
     rel = "/".join(cache.record)
     try:
-        record = json.loads(root.joinpath(*cache.record).read_text(encoding="utf-8"))
+        record = json.loads(
+            (record_root or root).joinpath(*cache.record).read_text(encoding="utf-8")
+        )
     except (OSError, ValueError) as exc:
         return f"no {cache.label} deploy record at {rel} ({exc.__class__.__name__}); {cache.remedy}"
     if not isinstance(record, dict):
@@ -909,7 +923,7 @@ def record(
             run.ladder["vm_row_waived"] = req.vm_waived
     if cache is not None:
         deploy["source"] = check.deploy
-        why = _cache_record(root, cache, run)
+        why = _cache_record(root, cache, run, _record_root(root, cache, ledger_root))
         if why is not None:
             return _refuse(run, root, world, R.NOT_VERIFIED, R.NOT_LIVE, why)
     if req.ran_by is not None:

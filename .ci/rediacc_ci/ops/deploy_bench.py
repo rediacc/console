@@ -40,6 +40,7 @@ import dataclasses
 import functools
 import json
 import os
+import pathlib
 import re
 import shutil
 import string
@@ -68,7 +69,6 @@ from rediacc_ci.proof import surfaces as proof_surfaces
 from rediacc_ci.well_known import BENCH_ORIGIN, CONTACT_EMAIL, INFRA_DOMAIN, PRODUCT_DOMAIN
 
 if TYPE_CHECKING:
-    import pathlib
     from collections.abc import Callable
 
 BENCH_HOST = BENCH_ORIGIN.removeprefix("https://")
@@ -591,6 +591,31 @@ def refuse_moved(root, built: dict, region: str = DEFAULT_REGION) -> None:
         )
 
 
+LEDGER_ROOT_ENV = "REDIACC_LEDGER_ROOT"
+
+
+def record_home(root) -> pathlib.Path:
+    """The checkout whose `.ci/cache` holds the deploy record: `$REDIACC_LEDGER_ROOT` when set, else the main checkout of `root` when `root` is a linked worktree (the proof tree, which `live_proof --ledger-root` reads the record from), else `root` itself."""
+    named = os.environ.get(LEDGER_ROOT_ENV)
+    if named:
+        return pathlib.Path(named)
+    root = pathlib.Path(root)
+    try:
+        done = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return root
+    common = pathlib.Path(done.stdout.strip()) if done.returncode == 0 else None
+    if common is None or common.name != ".git" or common.parent.resolve() == root.resolve():
+        return root
+    return common.parent
+
+
 def record_version(root, output: str, live_version: str, region: str = DEFAULT_REGION) -> dict:
     """Write the region's deploy record (`.ci/cache/live-deploys/bench-<region>.json`) from `proof.receipt.identity` plus the version bench serves, and return it. DeployError, with nothing written, when the deploy `output` carries no `Current Version ID:` or `live_version` is empty.
 
@@ -613,7 +638,9 @@ def record_version(root, output: str, live_version: str, region: str = DEFAULT_R
         **receipt.identity(root, BENCH_SURFACES),
         "at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
-    receipt.write_atomic(root.joinpath(*record_rel), json.dumps(record, indent=2) + "\n")
+    receipt.write_atomic(
+        record_home(root).joinpath(*record_rel), json.dumps(record, indent=2) + "\n"
+    )
     return record
 
 
@@ -1236,20 +1263,47 @@ def _http_status(url: str) -> int:
         return 0
 
 
+def _refresh_allowlist() -> bool:
+    """`bench_access add-current` in a child that binds its own `bench-access` profile (the deploy profile's Cloudflare names are removed from its environment); True when it exits 0."""
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if k not in ("CF_JOB_TOKEN", "CF_MANAGEMENT_TOKEN", "CF_GLOBAL_API_KEY", "CF_EMAIL")
+        and not k.startswith("CLOUDFLARE_")
+    }
+    ci = str(paths.repo_root() / ".ci")
+    env["PYTHONPATH"] = ci + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    done = subprocess.run(
+        [sys.executable, "-m", "rediacc_ci.ops.bench_access", "add-current"], env=env, check=False
+    )
+    return done.returncode == 0
+
+
 def smoke(
     fetch: account_api_smoke.Fetch | None = None,
     sleep: Callable[[float], None] = time.sleep,
     region: str = DEFAULT_REGION,
+    unblock: Callable[[], bool] | None = None,
 ) -> None:
-    """The deployed Worker must serve its API: the account API smoke (health, server-info, portal/me 401, telemetry/config) retried while the new version propagates. A route still red is a DeployError naming each, and a 403 carries the block hint."""
+    """The deployed Worker must serve its API: the account API smoke (health, server-info, portal/me 401, telemetry/config) retried while the new version propagates. A 403 is the bench IP restriction: `unblock` (default `_refresh_allowlist`, the step of `bench_access add-current`) runs once and the smoke is retried once. A route still red is a DeployError naming each, and a 403 carries the block hint."""
     origin = "https://%s" % target(region).domain
-    outcomes = account_api_smoke.run(
-        origin,
-        attempts=SMOKE_ATTEMPTS,
-        wait_s=SMOKE_WAIT_S,
-        fetch=fetch or account_api_smoke.http_fetch,
-        sleep=sleep,
-    )
+
+    def probe() -> list[account_api_smoke.Outcome]:
+        return account_api_smoke.run(
+            origin,
+            attempts=SMOKE_ATTEMPTS,
+            wait_s=SMOKE_WAIT_S,
+            fetch=fetch or account_api_smoke.http_fetch,
+            sleep=sleep,
+        )
+
+    outcomes = probe()
+    if any(o.status == 403 for o in outcomes):
+        log.warn("bench smoke: 403 from the bench IP restriction; refreshing the allowlist once")
+        if (unblock or _refresh_allowlist)():
+            outcomes = probe()
+        else:
+            log.warn("bench smoke: the allowlist refresh failed")
     red = account_api_smoke.failures(outcomes)
     if not red:
         log.info("bench smoke: %s answered every probe as expected" % origin)
@@ -1397,6 +1451,7 @@ def _deploy(
         stdin=body,
     )
     log.info("Worker secrets pushed")
+    smoke_failure: DeployError | None = None
     if drill_forensics_partial:
         # The drilled Worker answers 500 on the smoke's routes and on the register route by design; the runner's `edge_region_smoke --origin` is the proof, and the redeploy without the switch is the way back.
         log.warn(
@@ -1404,8 +1459,13 @@ def _deploy(
             "again without the switch" % (DRILL_FORENSICS_PARTIAL, domain)
         )
     else:
-        smoke(region=region)
-        _seed_and_report(region)
+        try:
+            smoke(region=region)
+        except DeployError as exc:
+            # The Worker is already pushed and live: the record is written below, and only this step fails.
+            smoke_failure = exc
+        else:
+            _seed_and_report(region)
     # After the whole deploy, so a missing id fails a finished deploy rather than leaving secrets unpushed.
     exists, live_version = deploy_record.worker_version(worker_dir, config, worker_name)
     if not exists or not live_version:
@@ -1416,6 +1476,11 @@ def _deploy(
     refuse_moved(root, built, region)
     record_version(root, deploy_output, live_version, region)
     log.info("Bench version recorded in %s" % "/".join(bench.record_rel))
+    if smoke_failure is not None:
+        raise DeployError(
+            "the Worker %s is deployed and its version is recorded, but the smoke step failed "
+            "and the root seed did not run: %s" % (worker_name, smoke_failure)
+        )
 
     print()
     log.info("bench is live: https://%s" % domain)

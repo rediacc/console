@@ -2530,3 +2530,35 @@ def test_a_standing_ruling_for_another_region_is_not_borrowed(bed: Bed, monkeypa
     with pytest.raises(LP.RequestError, match="ask again"):
         bed.record(req, world=_days_later_world(bed, _Asked()))
     assert bed.fake.calls == []
+
+
+def test_the_bench_deploy_record_is_read_from_the_ledger_root(
+    bed: Bed, tmp_path: pathlib.Path
+) -> None:
+    """A proof-tree run (`--ledger-root <main>`) reads the record `deploy_bench` wrote in the main checkout, and the proxy and www records stay in the tree that wrote them."""
+    main = tmp_path / "main"
+    bench = LP.CACHES[LT.BENCH_CACHE]
+    assert LP._record_root(bed.root, bench, main) == main
+    assert LP._record_root(bed.root, bench, None) == bed.root
+    for kind in (LT.BENCH_PROXY_CACHE, LT.BENCH_WWW_CACHE):
+        assert LP._record_root(bed.root, LP.CACHES[kind], main) == bed.root
+
+
+def test_a_record_in_the_ledger_root_admits_a_run_whose_tree_holds_none(
+    bed: Bed, tmp_path: pathlib.Path
+) -> None:
+    ident = R.identity(bed.root, ["account"])
+    check = LT.registry()["account-smoke"]
+    main = tmp_path / "main"
+    main.mkdir()
+    record = {
+        "version_id": UUID,
+        **R.identity(bed.root, deploy_bench.BENCH_SURFACES),
+        "at": "2026-10-28T09:00:00Z",
+    }
+    _write(main, ".ci/cache/live-deploys/bench-eu.json", json.dumps(record))
+    bench = LP.CACHES[LT.BENCH_CACHE]
+    run = LP._Run(bed.request("account-smoke"), check, ["account"], ident, LP._Log(), {})
+    assert LP._cache_record(bed.root, bench, run) is not None
+    run = LP._Run(bed.request("account-smoke"), check, ["account"], ident, LP._Log(), {})
+    assert LP._cache_record(bed.root, bench, run, record_root=main) is None

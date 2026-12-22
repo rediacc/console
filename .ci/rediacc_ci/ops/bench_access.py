@@ -360,8 +360,22 @@ def save(api: Api, hosts: list[str], entries: list[Entry]) -> list[Entry]:
     if answer.get("success") is not True:
         raise _fail("writing the bench allowlist rule", answer)
     stored = current_entries(api)
+    wanted = [ip for ip, _ in entries]
+    if stored is None or [ip for ip, _ in stored] != wanted:
+        raise AccessError(
+            "the rule allows %s after writing, not the intended %s"
+            % (
+                "nothing (no rule)" if stored is None else ", ".join(ip for ip, _ in stored),
+                ", ".join(wanted),
+            )
+        )
     if stored != entries:
-        raise AccessError("the stored list is %s after writing %s" % (stored, entries))
+        # The enforced list is right; only the add times differ (Cloudflare kept the expression but not the whole description). Not a failure: an unstamped address is read as legacy and dropped by the next mutating run.
+        log.warn(
+            "the allowlist is written, but Cloudflare kept the add times of only %d of %d addresses; "
+            "the others read as legacy and the next mutating run drops them"
+            % (sum(1 for _, at in stored if at is not None), len(stored))
+        )
     return entries
 
 

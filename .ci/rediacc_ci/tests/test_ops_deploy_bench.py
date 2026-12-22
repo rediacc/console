@@ -1256,7 +1256,13 @@ def test_refuse_moved_refuses_an_account_checkout_that_moved(tmp_path):
 
 
 def _deploy_with_events(
-    monkeypatch, tmp_path, events, refuse=None, keep_payload=False, **deploy_kwargs
+    monkeypatch,
+    tmp_path,
+    events,
+    refuse=None,
+    keep_payload=False,
+    smoke_error=None,
+    **deploy_kwargs,
 ):
     worker = tmp_path / "workers" / "account"
     worker.mkdir(parents=True)
@@ -1273,7 +1279,13 @@ def _deploy_with_events(
     monkeypatch.setattr(deploy_bench, "capture_bookmark", lambda *_a, **_k: None)
     monkeypatch.setattr(deploy_bench, "_rotation_check", lambda _r: None)
     monkeypatch.setattr(deploy_bench, "_remove_retired_secrets", lambda *_a, **_k: [])
-    monkeypatch.setattr(deploy_bench, "smoke", lambda *_a, **_k: events.append("smoke"))
+
+    def fake_smoke(*_a, **_k):
+        events.append("smoke")
+        if smoke_error:
+            raise deploy_bench.DeployError(smoke_error)
+
+    monkeypatch.setattr(deploy_bench, "smoke", fake_smoke)
     monkeypatch.setattr(deploy_bench, "_seed_and_report", lambda *_a, **_k: events.append("seed"))
     monkeypatch.setattr(deploy_bench.deploy_record, "worker_version", lambda *_a: (True, "live"))
     monkeypatch.setattr(
@@ -1379,3 +1391,85 @@ def test_step_with_another_failure_is_never_retried_and_does_not_wait(monkeypatc
         deploy_bench._run(["x"], tmp_path, "build")
     assert calls == [1]
     assert waits == []
+
+
+def test_a_failed_smoke_still_records_the_pushed_worker_and_then_fails(monkeypatch, tmp_path):
+    """The Worker is live once `wrangler deploy` and the secrets push are done, so a red smoke writes the deploy record before the deploy exits 1 (2026-12-22: a 403 smoke left no record and every later receipt read not-live)."""
+    events: list[str] = []
+    with pytest.raises(deploy_bench.DeployError, match="bench smoke failed"):
+        _deploy_with_events(monkeypatch, tmp_path, events, smoke_error="bench smoke failed: 403")
+    assert events[-2:] == ["refuse_moved", "record"]
+    assert "seed" not in events
+
+
+def _fetch_403_then_ok(calls):
+    def fetch(url):
+        path = url.split(deploy_bench.DOMAIN)[1]
+        if not calls["unblocked"]:
+            return 403, ""
+        return (401 if path.endswith("/portal/me") else 200), ""
+
+    return fetch
+
+
+def test_a_403_smoke_refreshes_the_allowlist_and_retries_once():
+    calls = {"unblocked": False, "n": 0}
+
+    def unblock():
+        calls["n"] += 1
+        calls["unblocked"] = True
+        return True
+
+    deploy_bench.smoke(_fetch_403_then_ok(calls), lambda _s: None, unblock=unblock)
+    assert calls["n"] == 1
+
+
+def test_a_403_that_the_refresh_does_not_cure_still_fails_the_smoke_with_the_hint():
+    calls = {"unblocked": False, "n": 0}
+
+    def unblock():
+        calls["n"] += 1
+        return True
+
+    with pytest.raises(deploy_bench.DeployError, match="bench smoke failed") as exc:
+        deploy_bench.smoke(_fetch_403_then_ok(calls), lambda _s: None, unblock=unblock)
+    assert calls["n"] == 1
+    assert "bench_access" in str(exc.value)
+
+
+def test_a_500_smoke_never_touches_the_allowlist():
+    def unblock():
+        raise AssertionError("a 500 is not an IP block")
+
+    with pytest.raises(deploy_bench.DeployError, match="answered 500"):
+        deploy_bench.smoke(lambda _u: (500, ""), lambda _s: None, unblock=unblock)
+
+
+def test_the_record_lands_in_the_ledger_root_a_proof_tree_names(monkeypatch, tmp_path):
+    """`proof_cycle` runs `deploy_bench` from the proof tree while `live_proof` reads the main checkout's cache, so the record follows REDIACC_LEDGER_ROOT (2026-12-22: receipts failed until a hand copy)."""
+    world = World(tmp_path / "console")
+    main = tmp_path / "main"
+    main.mkdir()
+    monkeypatch.setenv("REDIACC_LEDGER_ROOT", str(main))
+    deploy_bench.record_version(world.root, "Current Version ID: " + VID, VID)
+    assert (main / ".ci/cache/live-deploys/bench-eu.json").is_file()
+    assert not (world.root / ".ci/cache/live-deploys/bench-eu.json").exists()
+
+
+def test_a_proof_tree_without_the_env_records_in_the_main_checkout(monkeypatch, tmp_path):
+    """The proof tree is a linked worktree of the main checkout, so its git common dir names the ledger root with no env."""
+    monkeypatch.delenv("REDIACC_LEDGER_ROOT", raising=False)
+    main = tmp_path / "main"
+    subprocess.run(["git", "init", "-q", str(main)], check=True)
+    subprocess.run(
+        ["git", "-C", str(main), "config", "user.email", "t@example.invalid"], check=True
+    )
+    subprocess.run(["git", "-C", str(main), "config", "user.name", "t"], check=True)
+    subprocess.run(["git", "-C", str(main), "commit", "-q", "--allow-empty", "-m", "x"], check=True)
+    tree = tmp_path / "proof"
+    subprocess.run(
+        ["git", "-C", str(main), "worktree", "add", "-q", "--detach", str(tree)], check=True
+    )
+    assert deploy_bench.record_home(tree) == main.resolve()
+    assert deploy_bench.record_home(main) == main
+    assert deploy_bench.record_home(tmp_path / "not-a-repo") == tmp_path / "not-a-repo"

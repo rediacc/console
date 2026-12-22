@@ -942,3 +942,34 @@ def test_is_edge_block_tells_cloudflares_block_from_an_api_refusal():
     assert not ba.is_edge_block(403, {}, '{"error": "Not your organization"}')
     assert not ba.is_edge_block(401, {"cf-mitigated": "block"}, "")
     assert not ba.is_edge_block(403, None, b"")
+
+
+class StampDroppingCloudflare(FakeCloudflare):
+    """A Cloudflare that stores the expression whole but cuts the description back to its marker."""
+
+    def request(self, method, path, body=None):
+        if body is not None and "description" in body:
+            body = {**body, "description": ba.RULE_DESCRIPTION}
+        elif body is not None and "rules" in body:
+            body = {"rules": [{**r, "description": ba.RULE_DESCRIPTION} for r in body["rules"]]}
+        return super().request(method, path, body)
+
+
+def test_a_write_whose_ips_read_back_is_a_success_even_when_stamps_are_not_kept(capsys, caplog):
+    PINS[:] = [PIN4, PIN6]
+    api = StampDroppingCloudflare()
+    assert _run(api, "add-current") == 0
+    assert set(ba.ips_of(api.mine()[0]["expression"])) == {PIN4, PIN6, "198.51.100.7"}
+    assert "after writing" not in capsys.readouterr().err + caplog.text
+
+
+def test_a_write_whose_ips_do_not_read_back_is_still_a_failure():
+    class Lossy(FakeCloudflare):
+        def request(self, method, path, body=None):
+            answer = super().request(method, path, body)
+            if method == "PUT":
+                self.ruleset["rules"][0]["expression"] = ba.expression(HOSTS, ["192.0.2.1"])
+            return answer
+
+    with pytest.raises(ba.AccessError, match="after writing"):
+        _run(Lossy(), "add-current")
