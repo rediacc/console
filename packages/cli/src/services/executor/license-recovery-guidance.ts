@@ -4,6 +4,7 @@
  */
 
 import type { PreviewOverlay } from '@rediacc/shared/config-schema';
+import { LICENSE_RULE_VALUES } from '@rediacc/shared/subscription/license-rule-values';
 import { t } from '../../i18n/index.js';
 import type { RepoBatchRecoveryFailureMode } from '../account/license.js';
 import { readPreviewOverlay, readRealAccountServer } from '../preview/state.js';
@@ -160,7 +161,7 @@ export function resolveLicenseRecoveryGuidance(
         errorCode: 'REPO_LICENSE_REFRESH_REQUIRED',
         guidance: `Refresh repo licenses explicitly with: rdc plan refresh -m ${machineName}`,
         recoveryFailedMessage: t('errors.license.freeGraceShort', {
-          hours: 72,
+          hours: LICENSE_RULE_VALUES.freeMachineIdGraceHours,
           machine: machineName,
         }),
       };
