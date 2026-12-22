@@ -10,6 +10,9 @@ import { generateMldsaSeed, importMldsaSeed } from '../../config-crypto/mldsa65.
 
 const SCRIPT = path.resolve(__dirname, '../../../../../scripts/pq/mldsa-pubkey.ts');
 
+// Each case starts the script twice through npx, which takes longer than the default 5 s on a busy machine.
+const SCRIPT_RUNS_MS = 130_000;
+
 function run(script: string, stdin: string) {
   return spawnSync('npx', ['tsx', script], { input: stdin, encoding: 'utf8', timeout: 60_000 });
 }
@@ -27,7 +30,7 @@ describe('mldsa-pubkey script', () => {
     const linked = run(link, seed);
     expect(linked.status).toBe(0);
     expect(linked.stdout.trim()).toBe(expected);
-  });
+  }, SCRIPT_RUNS_MS);
 
   it('exits 2 on an empty or invalid seed and never echoes the input', () => {
     const empty = run(SCRIPT, '');
@@ -37,5 +40,5 @@ describe('mldsa-pubkey script', () => {
     expect(bad.status).toBe(2);
     expect(bad.stdout).toBe('');
     expect(bad.stderr).not.toContain('c2VjcmV0LXNlZWQtdmFsdWU=');
-  });
+  }, SCRIPT_RUNS_MS);
 });
