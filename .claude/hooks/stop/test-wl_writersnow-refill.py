@@ -424,7 +424,7 @@ def cfg(effort, note=None):
 
 def segment_cases(tmp):
     # THE STAFFING FLOOR (operator ruling ASKED:2026-12-04, item #57610e77): a free startable cluster is `ready-unstaffed`, a FLOOR key, and no longer a refill under `writers-now-due`.
-    ready = "READY WORK UNSTAFFED (blocks at every effort level)"
+    ready = "READY WORK UNSTAFFED (blocks at effort `on`)"
     check("a free cluster no longer fires the cadence key", run_segment(tmp, [LEASED_B]), [])
     fired = run_segment(tmp, [LEASED_B], key=READY)
     check(

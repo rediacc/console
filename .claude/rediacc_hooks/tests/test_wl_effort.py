@@ -20,7 +20,7 @@ E = wlfix.import_wl("wl_effort")
 FLOOR = wlfix.import_wl("wl_floor")
 K = wlfix.import_wl("wl_checks")
 M = wlfix.import_wl("worklist_messages")
-LEVELS = ("off", "on")
+LEVELS = ("off", "proof", "on")
 PAUSE = "pause: an operator restart"
 
 
@@ -45,7 +45,7 @@ def blocked_keys(fx) -> set[str]:
 # ---- the dial -----------------------------------------------------------------------------------
 
 
-def test_the_dial_has_two_levels_and_on_is_the_fail_safe():
+def test_the_dial_has_three_levels_and_on_is_the_fail_safe():
     assert E.LEVELS == LEVELS
     assert E.FAILSAFE == "on"
     assert (E.BLOCK, E.ADVISE, E.OFF) == ("block", "advise", "off")
@@ -54,6 +54,8 @@ def test_the_dial_has_two_levels_and_on_is_the_fail_safe():
     assert set(table["bundles"]) == set(LEVELS)
     assert table["bundles"]["on"]["judge"] == "full"
     assert table["bundles"]["off"]["judge"] == "off"
+    # `proof` asks for nothing, so it judges and hints at nothing.
+    assert table["bundles"]["proof"] == table["bundles"]["off"]
 
 
 @pytest.mark.parametrize("retired", ["smart", "high", "low", "quiet"])
@@ -71,9 +73,19 @@ def test_paused_needs_the_off_level_and_a_pause_note_with_a_reason():
     assert not E.paused("on", PAUSE)
 
 
+def test_a_level_that_starts_nothing_is_a_pause_or_proof():
+    """Ruling ASKED:2026-12-22T09:54Z: at `proof` the hook asks for no writer and no runner; the proofs start by themselves."""
+    assert E.starts_nothing("proof", None)
+    assert E.starts_nothing("off", PAUSE)
+    assert not E.starts_nothing("off", None)
+    assert not E.starts_nothing("on", None)
+    # `proof` is no pause: the hook still runs and the FLOOR still blocks.
+    assert not E.paused("proof", PAUSE)
+
+
 # ---- the table, one key per family --------------------------------------------------------------
 
-# (family, key, verdict at off, on)
+# (family, key, verdict at off and proof, on)
 FAMILIES = [
     ("floor", "ci-red", ("block", "block")),
     ("staffing-floor", "ready-unstaffed", ("block", "block")),
@@ -89,7 +101,7 @@ FAMILIES = [
 @pytest.mark.parametrize(("family", "key", "want"), FAMILIES, ids=[f[0] for f in FAMILIES])
 def test_one_key_per_family_through_both_levels(family, key, want):
     del family
-    assert tuple(E.verdict(key, level) for level in LEVELS) == want
+    assert tuple(E.verdict(key, level) for level in LEVELS) == (want[0], *want)
     # A `:<subject>` suffix is the same check class.
     assert E.verdict(key + ":x", "on") == want[1]
 
@@ -107,12 +119,12 @@ def test_only_an_advise_row_advises_and_only_at_on():
 
 def test_a_none_row_is_off_at_every_level_and_never_shown():
     planted = {"checks": {"plan-drift": {"block": "none"}, "agent-hint": {"block": "none"}}}
-    assert [E.verdict("plan-drift", lv, planted) for lv in LEVELS] == ["off", "off"]
-    assert [E.advises("agent-hint", lv, planted) for lv in LEVELS] == [False, False]
+    assert [E.verdict("plan-drift", lv, planted) for lv in LEVELS] == ["off", "off", "off"]
+    assert [E.advises("agent-hint", lv, planted) for lv in LEVELS] == [False, False, False]
     # CONTROL: the same keys as `on` rows block and show at `on`.
     planted = {"checks": {"plan-drift": {"block": "on"}, "agent-hint": {"block": "on"}}}
-    assert [E.verdict("plan-drift", lv, planted) for lv in LEVELS] == ["off", "block"]
-    assert [E.advises("agent-hint", lv, planted) for lv in LEVELS] == [False, True]
+    assert [E.verdict("plan-drift", lv, planted) for lv in LEVELS] == ["off", "off", "block"]
+    assert [E.advises("agent-hint", lv, planted) for lv in LEVELS] == [False, False, True]
 
 
 def test_the_floor_blocks_at_off_whatever_the_table_says():
@@ -137,8 +149,8 @@ def test_an_unreadable_table_an_unlisted_key_a_malformed_row_or_an_unknown_level
 
 
 def test_advisory_keys_are_shown_at_on_and_hidden_at_off():
-    assert [E.advises("agent-hint", lv) for lv in LEVELS] == [False, True]
-    assert [E.advises("ci-report:pr-review", lv) for lv in LEVELS] == [False, True]
+    assert [E.advises("agent-hint", lv) for lv in LEVELS] == [False, False, True]
+    assert [E.advises("ci-report:pr-review", lv) for lv in LEVELS] == [False, False, True]
     assert E.advises("unread-reports", "off") is True  # a FLOOR key is shown at every level too
     assert E.advises("agent-hint", None) is True  # no stop in progress: everything passes
 
@@ -247,7 +259,7 @@ def cap(**kw):
 def test_ready_unstaffed_names_the_unstaffed_target_and_the_free_cluster():
     assert K.ready_unstaffed(cap()) == {"clusters": ["CL-A"], "targets": ["bench"], "lanes": []}
     text = K.staffing_text(cap(), "deadbeef")
-    assert text.startswith("READY WORK UNSTAFFED (blocks at every effort level)")
+    assert text.startswith("READY WORK UNSTAFFED (blocks at effort `on`)")
     assert "effort=off -- pause: <why>" in text
     assert "CL-A" in text
     assert "bench" in text
@@ -340,10 +352,11 @@ def test_e3_one_world_through_both_levels(world):
     assert blocked == want, (want, blocked)
     assert decision == "block"
     assert not set(watched) & queued, queued
-    # At `off` the same world allows: nothing blocks, and no check rides the advisory queue in a block's place.
-    decision, blocked, queued = stop_at(world, "off", PAUSE)
-    assert (decision, blocked) == ("allow", set())
-    assert not set(watched) & queued, queued
+    # At `off` and at `proof` the same world allows: nothing blocks, and no check rides the advisory queue in a block's place.
+    for level, note in (("off", PAUSE), ("proof", None)):
+        decision, blocked, queued = stop_at(world, level, note)
+        assert (decision, blocked) == ("allow", set()), level
+        assert not set(watched) & queued, (level, queued)
 
 
 def test_e3_a_retired_level_is_refused_and_blocks_like_on(world):
@@ -361,6 +374,7 @@ def test_e3_a_retired_level_is_refused_and_blocks_like_on(world):
         assert "no-remaining" in blocked_keys(world), retired
 
 
+@pytest.mark.parametrize(("level", "note"), [("off", PAUSE), ("proof", None)])
 @pytest.mark.parametrize(
     ("label", "kw"),
     [
@@ -368,8 +382,8 @@ def test_e3_a_retired_level_is_refused_and_blocks_like_on(world):
         ("background wait with no wake-up timer", {}),
     ],
 )
-def test_e3_the_floor_blocks_at_off(world, label, kw):
-    world.settings(PAUSE, effort="off")
+def test_e3_the_floor_blocks_at_off_and_at_proof(world, label, kw, level, note):
+    world.settings(note, effort=level)
     if not kw:
         world.bg = json.dumps(
             [{"id": "b1", "type": "shell", "status": "running", "description": "x"}]

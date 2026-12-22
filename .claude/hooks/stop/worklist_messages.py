@@ -795,9 +795,10 @@ CLI_ADOPT_DONE = (
 CLI_QUEUE_SET_USAGE = (
     'usage: --queue-set <me> [key=value ...] [--note "<text>" | -- <note...>]\n'
     "Writes the `## Settings` block of agent/plans/QUEUE.md. `effort` "
-    "(on|off) is the only key; its bundle in .claude/config/effort.json "
+    "(on|proof|off) is the only key; its bundle in .claude/config/effort.json "
     "decides judge, cadence, agent_hint and agent_pushback, and any other key is refused. "
-    "`on` is every check. `off` keeps only the FLOOR and starts nothing; /pause writes it, and it "
+    "`on` is every check. `proof` lets owed proof runs start by themselves and keeps only the FLOOR, "
+    "asking for no writer and no runner. `off` keeps only the FLOOR and starts nothing; /pause writes it, and it "
     "needs its reason: `effort=off -- pause: <why>`. "
     "An empty value (`effort=`) drops the line, so the fail-safe level `on` decides. "
     "Every pair is validated before the file is touched, the write is atomic, and nothing is "
@@ -2672,7 +2673,7 @@ Operator rulings (agent/rulings/<session>.jsonl, rendered into agent/RULES.md):
 
 Plan queue switchboard (agent/plans/QUEUE.md `## Settings`):
   --queue-set <me> [key=value ...] [--note "<text>"]
-                                write effort (on|off), the
+                                write effort (on|proof|off), the
                                 only key; its bundle decides judge, cadence,
                                 agent_hint and agent_pushback, and any other
                                 key is refused (`effort=` drops the line,
@@ -3562,7 +3563,7 @@ V_WRITERS_NOW_SHORT = (
 
 # `ready-unstaffed` (a FLOOR key, wl_floor; operator ruling ASKED:2026-12-04, item #57610e77): ready work has no writer or runner and no hold. It took STAFF RUNNERS and REFILL from `writers-now-due`. Fields: who (the session prefix) and order (wl_writersnow.staffing_order: each free cluster with its lease command, each unstaffed target with its proof-cycle command, a released hold with its ready tick line, and the two exits per target).
 V_READY_UNSTAFFED = (
-    "READY WORK UNSTAFFED (blocks at every effort level). Only a pause "
+    "READY WORK UNSTAFFED (blocks at effort `on`). Only a pause "
     "(`worklist.py --queue-set %(who)s effort=off -- pause: <why>`), the landing tree and the "
     "merge phase stand this down; a target that cannot run now takes a checkable hold.\n%(order)s"
 )

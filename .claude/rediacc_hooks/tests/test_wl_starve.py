@@ -12,6 +12,7 @@ import pathlib
 import subprocess
 import types
 
+import pytest
 from rediacc_ci.dev import land_phase as phase
 
 from rediacc_hooks.tests import wlfix
@@ -564,7 +565,7 @@ class Patched:
             setattr(obj, name, value)
 
 
-def segment(tmp_path, items):
+def segment(tmp_path, items, effort="on", note=None):
     path = tmp_path / "survey.md"
     path.write_text(SURVEY, encoding="utf-8")
     stamp = NOW.timestamp() - 12 * 60
@@ -595,6 +596,7 @@ def segment(tmp_path, items):
         "fold": types.SimpleNamespace(items=[leased_a, *items]),
         "_live_worker_ids": {LIVE},
         "_roster": {"writers": ["w1"]},
+        "_cfg": types.SimpleNamespace(effort=effort, notes={"effort": note} if note else {}),
     }
     with Patched(rows):
         CHECKS._stop_store_freshness(ns)
@@ -609,6 +611,16 @@ def test_the_segment_fires_starving_hold_and_ready_unstaffed_over_the_measured_h
     assert "120 startable bench box(es)" in got[KEY]
     assert READY in got, "a starving hold no longer counts as staffing"
     assert "bench: 120 startable box(es)" in got[READY]
+
+
+@pytest.mark.parametrize(
+    ("effort", "note", "asks"),
+    [("proof", None, False), ("off", "pause: a break", False), ("off", None, True)],
+)
+def test_the_proof_level_and_a_pause_ask_for_no_staffing(tmp_path, effort, note, asks) -> None:
+    """Ruling ASKED:2026-12-22T09:54Z: at `proof` owed proofs start by themselves, so the hook orders no runner, no writer and no released hold over the very world that orders them at `on`."""
+    got = segment(tmp_path, [hold_item("h1", "bench", 540), waited()], effort, note)
+    assert (KEY in got, READY in got) == (asks, asks), sorted(got)
 
 
 def test_control_the_segment_stays_silent_with_a_live_worker_on_the_item(tmp_path) -> None:

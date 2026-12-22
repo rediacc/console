@@ -247,11 +247,12 @@ def test_wk10b_ready_unstaffed_work_tightens_the_sleep_at_every_level_but_a_paus
         _queue_at(tmp_path, level)
         assert wake._writers_now_due_in(ME, tmp_path) == wake.READY_WAKE_MIN, level
     assert wake.READY_WAKE_MIN < wake.WAKE_DEFAULT_MIN
-    # A pause stands the floor down, so the timer does not ask and keeps the plain sleep.
-    del asked[:]
-    _queue_at(tmp_path, "off -- pause: an operator restart")
-    assert wake._writers_now_due_in(ME, tmp_path) == float(wake.WAKE_DEFAULT_MIN)
-    assert asked == []
+    # A pause and the `proof` level stand the staffing down, so the timer does not ask and keeps the plain sleep.
+    for level in ("off -- pause: an operator restart", "proof"):
+        del asked[:]
+        _queue_at(tmp_path, level)
+        assert wake._writers_now_due_in(ME, tmp_path) == float(wake.WAKE_DEFAULT_MIN), level
+        assert asked == [], level
     # CONTROL: with nothing ready the level decides as before.
     monkeypatch.setattr(wake, "_ready_unstaffed", lambda _me, _root: False)
     _queue_at(tmp_path, "off")
@@ -529,7 +530,7 @@ def test_wk19_an_and_arm_fires_at_its_latest_not_before():
 # A lead stayed inside one turn for about nine hours, waiting through `Yield` and re-arming this timer every 30 minutes, so the Stop hook's `ready-unstaffed` and `writers-now-due` never ran. The arm now refuses while the same order is non-empty.
 
 OWED_ORDER = (
-    "READY WORK UNSTAFFED (blocks at every effort level).\n"
+    "READY WORK UNSTAFFED (blocks at effort `on`).\n"
     "STAFF READY WORK: 1 cluster(s) and 0 live target(s) of round feedf00d's survey s.md have ready work."
 )
 

@@ -346,7 +346,7 @@ def staffing_owed(me: str, root=None, session: str | None = None) -> dict:
     except Exception as exc:
         out["notes"].append("QUEUE.md settings unreadable (%s: %s)" % (type(exc).__name__, exc))
         return out
-    if wl_effort.paused(cfg.effort, (cfg.notes or {}).get("effort")):
+    if wl_effort.starts_nothing(cfg.effort, (cfg.notes or {}).get("effort")):
         out["paused"] = True
         return out
     # THE MASTER STAND-DOWN (operator ruling R61): staffing is the development master's duty, so a peer owes none, exactly as its Stop hook blocks on none. Read-only (`write=False`): an arm or a Yield never claims the role, the next stop does.
@@ -591,7 +591,7 @@ def _writers_now_due_in(me: str, root=None) -> float:
         root = pathlib.Path(root) if root else pathlib.Path(__file__).resolve().parents[3]
         cfg = wl_planqueue.settings_for(root)[0]
         level = cfg.effort
-        if wl_effort.paused(level, (cfg.notes or {}).get("effort")):
+        if wl_effort.starts_nothing(level, (cfg.notes or {}).get("effort")):
             return float(WAKE_DEFAULT_MIN)
         if _ready_unstaffed(me, root):
             return READY_WAKE_MIN

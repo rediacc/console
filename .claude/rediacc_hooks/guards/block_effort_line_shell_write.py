@@ -37,7 +37,7 @@ QUEUE = re.compile(r"(?:\A|/)agent/plans/QUEUE\.md\Z")
 MARKER_NAME = "rediacc-stop-off.json"
 EFFORT = re.compile(r"\beffort\b", re.IGNORECASE)
 
-VERB = "python3 .claude/hooks/stop/worklist.py --queue-set <me> effort=<on|off> [-- pause: <why>]"
+VERB = "python3 .claude/hooks/stop/worklist.py --queue-set <me> effort=<on|proof|off> [-- pause: <why>]"
 
 MESSAGE = (
     "BLOCKED: this command %s.\n"

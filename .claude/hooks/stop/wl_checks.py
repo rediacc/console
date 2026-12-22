@@ -9410,7 +9410,7 @@ def _stop_store_freshness(ns):
         import wl_writersnow
 
         _sh_cfg = ns.get("_cfg")
-        if not wl_writersnow.stand_down(ns["_loop"]) and not wl_effort.paused(
+        if not wl_writersnow.stand_down(ns["_loop"]) and not wl_effort.starts_nothing(
             getattr(_sh_cfg, "effort", None), (getattr(_sh_cfg, "notes", None) or {}).get("effort")
         ):
             _sh_cap = _wn_cap
@@ -9449,7 +9449,7 @@ def _stop_store_freshness(ns):
     try:
         _ru_cfg = ns.get("_cfg")
         _ru = ready_unstaffed(_wn_cap)
-        if (_ru["targets"] or _ru["clusters"] or _ru["lanes"]) and not wl_effort.paused(
+        if (_ru["targets"] or _ru["clusters"] or _ru["lanes"]) and not wl_effort.starts_nothing(
             getattr(_ru_cfg, "effort", None), (getattr(_ru_cfg, "notes", None) or {}).get("effort")
         ):
             # The verdict segment keeps this key under the concurrency wait while it names a live target (`wait_keeps`).

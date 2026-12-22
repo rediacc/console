@@ -118,7 +118,7 @@ def fresh_tmp(tmp_path, monkeypatch):
     # A STAFFING STATE OF THIS TEST'S OWN. block_idle_with_ready_work reads the live queue, survey and roster unless WL_STAFFING_STATE pins the facts, so the pre-yield chain had no deny witness (its only edge cases carry a session, and a machine with nothing owed admits them) and the verdict would be this machine's. An owed document, kept beside TMPDIR so `reset` does not empty it, makes the session-carrying wait refuse and the session-less neutral wait pass, in both legs.
     staffing = tmp_path / "staffing.json"
     staffing.write_text(
-        '{"order": "READY WORK UNSTAFFED (blocks at every effort level).\\nSTAFF READY WORK: 1 cluster(s)."}'
+        '{"order": "READY WORK UNSTAFFED (blocks at effort `on`).\\nSTAFF READY WORK: 1 cluster(s)."}'
     )
     monkeypatch.setenv("WL_STAFFING_STATE", str(staffing))
 

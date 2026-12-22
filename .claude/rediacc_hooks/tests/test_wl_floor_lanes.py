@@ -149,7 +149,7 @@ def test_ready_unstaffed_counts_the_free_lanes_and_the_text_orders_them():
     got = K.ready_unstaffed(model())
     assert got == {"clusters": [], "targets": [], "lanes": ALL_LANES}
     text = K.staffing_text(model(), ME8)
-    assert text.startswith("READY WORK UNSTAFFED (blocks at every effort level)")
+    assert text.startswith("READY WORK UNSTAFFED (blocks at effort `on`)")
     assert "STAFF LANES: 5 lane(s)" in text
     assert "(2 live agent(s), the lanes stop at 16; load 2.0 on 8 CPU(s), 50% of the memory" in text
     assert "  - drill-bench: 2 free hand-run check(s) on bench" in text

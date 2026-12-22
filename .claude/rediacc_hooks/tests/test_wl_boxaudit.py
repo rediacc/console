@@ -1099,8 +1099,9 @@ def test_stopcheck_the_key_is_in_the_effort_table_and_off_at_off():
     assert "plan-box-owed" in blocking
     assert effort.verdict("plan-box-owed", "off") == "off"
     assert effort.verdict("plan-box-owed", "on") == "block"
-    # Review 1f562c00.3: every level outside `off` is pinned. The dial has two levels since 2026-12-04, so that is `on`; the retired words are no levels, and an unknown level blocks.
-    assert effort.LEVELS == ("off", "on")
+    # Review 1f562c00.3: every level outside `off` is pinned. The dial has `on` and, since 2026-12-22, `proof`; the retired words are no levels, and an unknown level blocks.
+    assert effort.LEVELS == ("off", "proof", "on")
+    assert effort.verdict("plan-box-owed", "proof") == "off"
     assert effort.verdict("plan-box-owed", "high") == "block"
 
 

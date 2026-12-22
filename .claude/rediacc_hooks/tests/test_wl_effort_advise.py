@@ -346,10 +346,16 @@ def test_quiet_is_off_without_a_pause_note_and_a_pause_is_off_with_one():
     assert E.quiet("off", "pause:")  # a pause note needs its reason
     assert not E.quiet("off", PAUSE)
     assert not E.quiet("on", None)
-    # Never both: `off` is a pause or the quiet level, and `on` is neither.
-    for level, note in (("off", None), ("off", PAUSE), ("on", None), ("on", PAUSE)):
+    # Never both: `off` is a pause or the quiet level, `proof` is quiet about everything but the FLOOR, and `on` is neither.
+    for level, note in (
+        ("off", None),
+        ("off", PAUSE),
+        ("proof", None),
+        ("on", None),
+        ("on", PAUSE),
+    ):
         assert not (E.quiet(level, note) and E.paused(level, note))
-        assert (E.quiet(level, note) or E.paused(level, note)) is (level == "off")
+        assert (E.quiet(level, note) or E.paused(level, note)) is (level != "on")
 
 
 def test_the_hook_reads_the_projects_own_table_before_the_one_beside_it(tmp_path):

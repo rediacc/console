@@ -1,7 +1,7 @@
 {
   "$why": [
-    "The Stop hook's one effort dial (agent/plans/PLAN-stop-hook-effort.md; two levels by operator ruling ASKED:2026-12-04, item #57610e77, the `advise` mark and the quiet level by operator ruling 2026-12-18). agent/plans/QUEUE.md `## Settings` names a level, `effort: on|off`; this file says what each level turns on. `effort` is the only setting (agent/plans/PLAN-simple-two-tree-loop.md B5).",
-    "`on` is every check: an `on` row blocks and an `advise` row rides the advisory digest. `off` with no `pause:` note is the quiet level: the FLOOR alone runs and blocks, ready work with nobody on it included, and every other check is silent. `off` with a `pause: <why>` note is a pause, written by /pause as `worklist.py --queue-set <me> effort=off -- pause: <why>` with its marker: the Stop hook exits at once and runs no check. `quiet`, `smart`, `high` and `low` are retired as level names: `wl_planqueue.settings` refuses one in the `effort:` line and the hook runs as `on`.",
+    "The Stop hook's one effort dial (agent/plans/PLAN-stop-hook-effort.md; the levels by operator rulings ASKED:2026-12-04, item #57610e77, and ASKED:2026-12-22T09:54Z, the `advise` mark and the quiet level by operator ruling 2026-12-18). agent/plans/QUEUE.md `## Settings` names a level, `effort: on|proof|off`; this file says what each level turns on. `effort` is the only setting (agent/plans/PLAN-simple-two-tree-loop.md B5).",
+    "`on` is every check: an `on` row blocks and an `advise` row rides the advisory digest. `proof` lets owed proof runs start by themselves: the FLOOR blocks except its two staffing checks (`ready-unstaffed`, `starving-hold`), and every other check is silent. `off` with no `pause:` note is the quiet level: the FLOOR alone runs and blocks, ready work with nobody on it included, and every other check is silent. `off` with a `pause: <why>` note is a pause, written by /pause as `worklist.py --queue-set <me> effort=off -- pause: <why>` with its marker: the Stop hook exits at once and runs no check. `quiet`, `smart`, `high` and `low` are retired as level names: `wl_planqueue.settings` refuses one in the `effort:` line and the hook runs as `on`.",
     "`bundles` gives each level its switch values: cadence, judge, agent_hint and agent_pushback. They resolve from the level alone; the QUEUE.md fence takes no override line (`wl_planqueue.settings`). commit_remind_min (15, wl_checks.COMMIT_REMIND_MIN) is fixed in code, and there is no writer limit (agent/plans/PLAN-unlimited-writers.md).",
     "`checks` gives every Stop-hook check key exactly once, as one `block` value. `on`: a blocking key (a `vadd` in wl_checks.py) blocks at `on` and an advisory-only key (an `outq_add`) is shown at `on`; both are off at `off`. `advise` (the noisy checks of the 2026-12-17 outcome record): the key never blocks by itself; at `on` it is one line of the advisory digest, at most five lines printed at most once every 30 minutes per session, and an advisory whose content stood unchanged for 24 hours blocks once and then advises again; off at `off`. `none`: the emission is recorded in the outcome ledger and never shown, at any level. `floor`: the key blocks at every level, and the set is the literal in .claude/hooks/stop/wl_floor.py, not this file.",
     "Kept honest by the effort-table rule of `npm run check:ci-plan-record`: every key the hook can produce appears once, no unknown key, every FLOOR key is `floor` and nothing else is, and every other row is `on`, `advise` or `none`.",
@@ -9,10 +9,17 @@
   ],
   "levels": [
     "off",
+    "proof",
     "on"
   ],
   "bundles": {
     "off": {
+      "cadence": true,
+      "judge": "off",
+      "agent_hint": false,
+      "agent_pushback": false
+    },
+    "proof": {
       "cadence": true,
       "judge": "off",
       "agent_hint": false,

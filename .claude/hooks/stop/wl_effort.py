@@ -2,9 +2,9 @@
 
 THE ASK (operator 2026-10-14): one `effort` instead of a hook switch, a focus verb, turbo and four more booleans, with "a modifiable list, to move some of the checks/tasks between the options instead of that complex switchings". agent/plans/QUEUE.md `## Settings` names the level; `.claude/config/effort.json` is the modifiable list.
 
-THE LEVELS (operator rulings ASKED:2026-12-04, item #57610e77, and 2026-12-18): `on` (every `on` row blocks, every `advise` row rides the advisory digest) and `off`. `off` reads two ways, told apart by the note on the `effort:` line (`quiet`). With a `pause: <why>` note it is a pause: /pause writes it through `worklist.py --queue-set <me> effort=off -- pause: <why>`, which leaves a marker, and worklist.py then exits the Stop hook at once and runs no check. Without that note it is the quiet level: the FLOOR (wl_floor) still runs and blocks, `ready-unstaffed` included, and every other check is silent. Any other word in the `effort:` line is refused by `wl_planqueue.settings` with a message naming `off|on`, and the hook runs as `on`.
+THE LEVELS (operator rulings ASKED:2026-12-04, item #57610e77, 2026-12-18 and ASKED:2026-12-22T09:54Z): `on` (every `on` row blocks, every `advise` row rides the advisory digest), `proof` and `off`. At `proof` owed proof runs start by themselves and the hook asks for no other work: the FLOOR (wl_floor) blocks, `ready-unstaffed` and `starving-hold` stand down, and every other check is silent. `off` reads two ways, told apart by the note on the `effort:` line (`quiet`). With a `pause: <why>` note it is a pause: /pause writes it through `worklist.py --queue-set <me> effort=off -- pause: <why>`, which leaves a marker, and worklist.py then exits the Stop hook at once and runs no check. Without that note it is the quiet level: the FLOOR (wl_floor) still runs and blocks, `ready-unstaffed` included, and every other check is silent. Any other word in the `effort:` line is refused by `wl_planqueue.settings` with a message naming `off|proof|on`, and the hook runs as `on`.
 
-ONE VERDICT PER KEY AND LEVEL, `verdict(key, level)`: `block`, `advise` or `off`. Each table row is `{"block": "on"}` (blocks at `on`, off at `off`), `{"block": "advise"}` (never blocks by itself: at `on` it joins the advisory digest of `wl_checks`, at most ADVISE_DIGEST_LINES lines once per ADVISE_DIGEST_MIN minutes, and blocks once when its content has stood unchanged for ADVISE_STALE_HOURS hours; off at `off`), `{"block": "none"}` (never shown: the emission is recorded in the outcome ledger and nothing else, which is where the tuner demotes a key to) or `{"block": "floor"}` (a FLOOR key, `wl_floor`: blocks at every level, and the set is read from wl_floor, never from the table). For an advisory-only key (an `outq_add`) the same field says where the advisory is shown: `on` in the advisory queue, `advise` in the digest. An unreadable table, or a key the table does not list, BLOCKS: the dial can only quiet the hook on purpose, and the effort-table rule of `npm run check:ci-plan-record` keeps the table complete so the second case does not ship.
+ONE VERDICT PER KEY AND LEVEL, `verdict(key, level)`: `block`, `advise` or `off`. Each table row is `{"block": "on"}` (blocks at `on`, off at `proof` and `off`), `{"block": "advise"}` (never blocks by itself: at `on` it joins the advisory digest of `wl_checks`, at most ADVISE_DIGEST_LINES lines once per ADVISE_DIGEST_MIN minutes, and blocks once when its content has stood unchanged for ADVISE_STALE_HOURS hours; off at `off`), `{"block": "none"}` (never shown: the emission is recorded in the outcome ledger and nothing else, which is where the tuner demotes a key to) or `{"block": "floor"}` (a FLOOR key, `wl_floor`: blocks at every level, and the set is read from wl_floor, never from the table). For an advisory-only key (an `outq_add`) the same field says where the advisory is shown: `on` in the advisory queue, `advise` in the digest. An unreadable table, or a key the table does not list, BLOCKS: the dial can only quiet the hook on purpose, and the effort-table rule of `npm run check:ci-plan-record` keeps the table complete so the second case does not ship.
 
 THE ADVISORY QUEUE IS GATED HERE TOO. `wl_checks.outq_add` asks `digested(key)` and then `advises(key)` against the level `activate` set for this stop; with no level active (a verb, a SessionStart) every advisory passes to the queue. `ADVISE` is the verdict of an `advise` row at `on`, and the recorded verdict of a shown advisory in the outcome ledger.
 
@@ -19,10 +19,12 @@ import pathlib
 
 import wl_floor
 
-LEVELS = ("off", "on")
+LEVELS = ("off", "proof", "on")
 # The level a missing or unparseable `effort:` line resolves to: every check. A broken line must never be what quiets the hook.
 FAILSAFE = "on"
 OFF_LEVEL = "off"
+# The level at which owed proof runs start by themselves (.ci/rediacc_ci/dev/proof_auto.py) and the hook asks for nothing (operator ruling ASKED:2026-12-22T09:54Z): the FLOOR blocks, minus the two staffing checks (`starts_nothing`).
+PROOF_LEVEL = "proof"
 # Words that name no level: the effort-table rule of `npm run check:ci-plan-record` asserts none is a level and none stays in the table. No code reads one as a level.
 RETIRED = ("quiet", "smart", "high", "low")
 # The note `--queue-set effort=off` must carry, and the one that stands `ready-unstaffed` down: a pause starts nothing on purpose.
@@ -67,13 +69,18 @@ def pause_note(note) -> bool:
 
 
 def paused(level, note) -> bool:
-    """True when the hook is paused: effort `off` with a pause note. The staffing floor (`ready-unstaffed`, `starving-hold`) stands down on it, and worklist.py runs no check at all once `--queue-set` has left the pause marker."""
+    """True when the hook is paused: effort `off` with a pause note. worklist.py runs no check at all once `--queue-set` has left the pause marker."""
     return level == OFF_LEVEL and pause_note(note)
 
 
 def quiet(level, note) -> bool:
-    """True at the quiet level: effort `off` with no pause note (a plain `off`, or `off` with any other note). The FLOOR runs and blocks, `ready-unstaffed` included, and every other check is silent. Never true together with `paused`."""
-    return level == OFF_LEVEL and not pause_note(note)
+    """True where the FLOOR alone speaks: effort `proof`, or `off` with no pause note (a plain `off`, or `off` with any other note). Every other check is silent. Never true together with `paused`."""
+    return level == PROOF_LEVEL or (level == OFF_LEVEL and not pause_note(note))
+
+
+def starts_nothing(level, note) -> bool:
+    """True where the staffing floor (`ready-unstaffed`, `starving-hold`) stands down: a pause, and `proof`, whose runs start by themselves and which asks for no writer and no runner."""
+    return level == PROOF_LEVEL or paused(level, note)
 
 
 # The table of the stop in progress, None for the hook's own (TABLE_PATH). `use(root)` sets it.
@@ -128,7 +135,7 @@ def _mark(key: str, table):
 
 
 def verdict(key: str, level: str, table=None, compaction_due: bool = False) -> str:
-    """`block`, `advise` or `off` for violation `key` at `level`. A FLOOR key, a key with no readable row and an unknown level all block. At `on` an `on` row blocks and an `advise` row advises; at `off` both are off, and a `none` row is off at every level."""
+    """`block`, `advise` or `off` for violation `key` at `level`. A FLOOR key, a key with no readable row and an unknown level all block. At `on` an `on` row blocks and an `advise` row advises; at `proof` and `off` both are off, and a `none` row is off at every level."""
     if wl_floor.floored(key, compaction_due):
         return BLOCK
     table = load()[0] if table is None else table

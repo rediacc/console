@@ -77,7 +77,7 @@ def test_defaults_when_there_is_no_settings_section():
 # ---- the effort level (agent/plans/PLAN-stop-hook-effort.md E2) ------------------------------------
 
 
-@pytest.mark.parametrize("level", ["off", "on"])
+@pytest.mark.parametrize("level", ["off", "proof", "on"])
 def test_every_level_resolves_its_bundle(level):
     got, problems = PQ.settings(block("effort: %s" % level))
     assert problems == []
@@ -90,18 +90,18 @@ def test_every_level_resolves_its_bundle(level):
 
 
 def test_the_levels_differ_where_the_plan_says_they_do():
-    assert E.LEVELS == ("off", "on")
+    assert E.LEVELS == ("off", "proof", "on")
     by = {lv: PQ.settings(block("effort: %s" % lv))[0] for lv in E.LEVELS}
-    assert [by[lv].judge for lv in E.LEVELS] == ["off", "full"]
-    assert [by[lv].agent_pushback for lv in E.LEVELS] == [False, True]
+    assert [by[lv].judge for lv in E.LEVELS] == ["off", "off", "full"]
+    assert [by[lv].agent_pushback for lv in E.LEVELS] == [False, False, True]
 
 
 def test_ultra_is_refused_and_falls_back_to_high():
     """B5: `ultra` left with the throughput knobs, so `effort: ultra` is a problem naming the levels, and the level is the fail-safe one."""
     got, problems = PQ.settings(block("effort: ultra"))
-    assert problems == ["%s: effort: expected off|on, got 'ultra'" % PQ.QUEUE_REL]
+    assert problems == ["%s: effort: expected off|proof|on, got 'ultra'" % PQ.QUEUE_REL]
     assert got.effort == "on"
-    with pytest.raises(ValueError, match=r"expected off\|on, got .ultra."):
+    with pytest.raises(ValueError, match=r"expected off\|proof\|on, got .ultra."):
         PQ.set_settings(block("effort: off"), {"effort": "ultra"})
     # CONTROL: `effort: off` parses with no problem, and is not the fail-safe level.
     quiet, none = PQ.settings(block("effort: off"))
@@ -817,16 +817,16 @@ def test_queue_set_refreshes_the_inflight_block(wl):
     assert PQ.inflight_mode(path.read_text(encoding="utf-8"))["effort"] == "on"
 
 
-# ---- two levels (operator ruling ASKED:2026-12-04, item #57610e77): `on` and `off`; `quiet`, `smart`, `high` and `low` are retired ----
+# ---- the levels (operator rulings ASKED:2026-12-04, item #57610e77, and ASKED:2026-12-22T09:54Z): `on`, `proof` and `off`; `quiet`, `smart`, `high` and `low` are retired ----
 
 
-def test_the_levels_are_off_and_on_and_the_writer_refuses_a_retired_one():
-    assert E.LEVELS == ("off", "on")
+def test_the_levels_are_off_proof_and_on_and_the_writer_refuses_a_retired_one():
+    assert E.LEVELS == ("off", "proof", "on")
     assert E.FAILSAFE == "on"
     for retired in E.RETIRED:
-        with pytest.raises(ValueError, match=r"expected off\|on, got .%s." % retired):
+        with pytest.raises(ValueError, match=r"expected off\|proof\|on, got .%s." % retired):
             PQ.set_settings(block("effort: on"), {"effort": retired})
-    # CONTROL: the writer takes each of the two.
+    # CONTROL: the writer takes each of the three.
     for level in E.LEVELS:
         assert (
             PQ.settings(PQ.set_settings(block("effort: on"), {"effort": level}))[0].effort == level
@@ -835,9 +835,9 @@ def test_the_levels_are_off_and_on_and_the_writer_refuses_a_retired_one():
 
 @pytest.mark.parametrize("retired", ["smart", "high", "low", "quiet"])
 def test_a_stored_retired_level_is_refused_by_a_message_naming_on_and_off(retired):
-    """The dial has two levels and no alias for the old names: a stored one is a settings problem naming `off|on`, and the hook falls back to `on`, every check."""
+    """The dial has no alias for the old names: a stored one is a settings problem naming `off|proof|on`, and the hook falls back to `on`, every check."""
     got, problems = PQ.settings(block("effort: %s -- an old reason" % retired))
-    assert problems == ["%s: effort: expected off|on, got %r" % (PQ.QUEUE_REL, retired)]
+    assert problems == ["%s: effort: expected off|proof|on, got %r" % (PQ.QUEUE_REL, retired)]
     assert got.effort == "on"
     # CONTROL: the same line with a current level has no problem.
     assert PQ.settings(block("effort: on -- an old reason"))[1] == []
@@ -846,7 +846,7 @@ def test_a_stored_retired_level_is_refused_by_a_message_naming_on_and_off(retire
 def test_a_retired_level_under_a_pause_note_is_refused_and_does_not_pause():
     """`quiet` under a `pause:` note was a pause once; it is a refused word now, so the hook is `on` and not paused."""
     got, problems = PQ.settings(block("effort: quiet -- pause: operator restart"))
-    assert problems == ["%s: effort: expected off|on, got 'quiet'" % PQ.QUEUE_REL]
+    assert problems == ["%s: effort: expected off|proof|on, got 'quiet'" % PQ.QUEUE_REL]
     assert got.effort == "on"
     assert not E.paused(got.effort, got.notes.get("effort"))
     # CONTROLS: the current `off` under the same note is a pause, and a word the dial never had is refused too.
@@ -855,7 +855,7 @@ def test_a_retired_level_under_a_pause_note_is_refused_and_does_not_pause():
     assert E.paused(got.effort, got.notes.get("effort"))
     got, problems = PQ.settings(block("effort: ultra"))
     assert got.effort == "on"
-    assert problems == ["%s: effort: expected off|on, got 'ultra'" % PQ.QUEUE_REL]
+    assert problems == ["%s: effort: expected off|proof|on, got 'ultra'" % PQ.QUEUE_REL]
 
 
 def test_the_shipped_table_names_the_two_levels_and_four_row_values():
