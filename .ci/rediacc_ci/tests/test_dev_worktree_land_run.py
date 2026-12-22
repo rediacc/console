@@ -6164,6 +6164,49 @@ def test_batch_a_red_the_branch_already_had_writes_no_brief_for_a_gate_read_outs
     assert one[1].ran == FULL, "the lease is not blamed: its ticks run"
 
 
+def _whole_tree_batch(repo, tmp_path, gate, **row):
+    """One batch whose lease adds f1.txt, over a lock that holds `gate`; the runner's selection never names it, and it is red once f1.txt exists. Returns `(lines, gate runs)`."""
+    fake, runs = fake_gates(tmp_path, rules=[(gate, ["never/**"], "f1.txt")], per_path=False)
+    _carry_rules(repo)
+    lock = "scripts/ci-runner/gates.lock.json"
+    (repo / lock).write_text(json.dumps([{"id": gate, "gate": True, **row}]))
+    live_commit(repo, {lock: (repo / lock).read_text()}, "chore: the lock")
+    plant_marker(repo, known={gate: "ok"})
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    _rc, lines = land_batch([one[0]], gates=_carrying(fake))
+    return lines, runs()
+
+
+def test_batch_runs_a_gate_that_declares_no_input_though_no_path_selects_it(repo, tmp_path):
+    """2026-12-22: check:ci-env-registry declares no paths, so none of 40 gate runs read it and seven unregistered reads landed."""
+    lines, runs = _whole_tree_batch(repo, tmp_path, "check:whole")
+    assert ["check:whole"] in runs, lines
+    assert any("1 NEW red (check:whole)" in line for line in lines), "\n".join(lines)
+    assert marker_of(repo)["open_delta"] == {"check:whole": "family:whole"}, "the red is held open"
+
+
+@pytest.mark.parametrize(
+    ("gate", "row"),
+    [
+        ("check:scoped", {"paths": ["never/**"]}),
+        ("check:listed", {"lists": ["never"]}),
+        ("check:named", {"names": ["never/*"]}),
+        ("check:ci-only", {"ciOnly": "a reason"}),
+        ("check:ci-pytest", {}),
+    ],
+)
+def test_control_a_scoped_ci_only_or_heavy_gate_is_not_added(repo, tmp_path, gate, row):
+    _lines, runs = _whole_tree_batch(repo, tmp_path, gate, **row)
+    assert not any(gate in ids for ids in runs), runs
+
+
+def test_every_heavy_gate_left_out_is_a_live_gate_without_inputs():
+    """An entry that no longer names such a gate hides nothing and is dead weight, so it goes."""
+    rows = json.loads((paths.repo_root() / "scripts/ci-runner/gates.lock.json").read_text())
+    whole = {r["id"] for r in rows if run.reads_whole_tree(r)}
+    assert set(run.WHOLE_TREE_HEAVY) <= whole
+
+
 def test_control_the_same_batch_with_the_gate_carried_blames_the_lease_and_writes_the_brief(
     repo, tmp_path
 ):

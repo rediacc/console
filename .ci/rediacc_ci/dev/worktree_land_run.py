@@ -3717,6 +3717,30 @@ def _select_ids(text):
     return None
 
 
+# The gates without a declared input that a batch still leaves out, because one run costs minutes or needs an image, a browser or the network. The full lane runs them.
+WHOLE_TREE_HEAVY = frozenset(
+    {
+        "check:ci-pytest",
+        "check:ci-lint-scope-coverage",
+        "check:ci-browser-smoke",
+        "check:ci-anchor-integrity",
+        "check:ci-renet-govulncheck",
+        "check:ci-docker-image-freshness",
+        "check:ci-proxy-license-e2e",
+        "check:ci-proxy-go-unit",
+        "check:ci-proxy-image-smoke",
+        "check:ci-proxy-wrangler-dev-e2e",
+    }
+)
+
+
+def reads_whole_tree(row) -> bool:
+    """A lock row of a gate that declares no `paths`, `lists` or `names`, so the runner's touched set never names it (quick-select.ts `readsWholeTree`)."""
+    return bool(row.get("gate")) and not any(
+        row.get(key) for key in ("paths", "lists", "names", "ciOnly")
+    )
+
+
 class Gates:
     """The runner as a batch uses it: `selects` (cached per path list, so the delta module may ask per lease and per file) and `run_only`. `base_runs` and `cycle_runs` count the gate runs of each kind."""
 
@@ -3843,6 +3867,12 @@ class Gates:
         """`ids` in their order less the network and clock gates a landing never runs (`land_delta.landing_gates` over the checkout's carry rules; a row carrying `"landing": "keep"` stays). Carry rules that cannot be read drop nothing."""
         kinds = self._carry_rules()[1]
         return land_delta.landing_gates(ids, kinds, self._keep)
+
+    def whole_tree(self):
+        """The gates no path selects, because they declare no input, less `WHOLE_TREE_HEAVY` and the gates a landing never runs. A batch runs each once, so a red of theirs is seen when it lands."""
+        rows = self._carry_rules()[0]
+        ids = [r["id"] for r in rows if isinstance(r, dict) and reads_whole_tree(r)]
+        return self.landing([i for i in ids if i not in WHOLE_TREE_HEAVY])
 
     def selects(self, paths):
         """The gate ids the runner's touched set names for `paths`, in the runner's order, less the gates a landing never runs (`landing`)."""
@@ -5413,6 +5443,7 @@ def _land_batch_locked(leases, me, run, **kw):
                 [
                     *(g for item in leases for g in gates.selects(paths_of[item.plan.lease_id])),
                     *gates.selects(_predicted_outputs(live, union, every)),
+                    *(gates.whole_tree() if leases else ()),
                 ]
             )
         )
@@ -5511,6 +5542,7 @@ def _land_batch_locked(leases, me, run, **kw):
         selected = [
             *(g for lease in delta for g in gates.selects(lease.paths)),
             *gates.selects(common),
+            *(gates.whole_tree() if delta else ()),
         ]
         touched = _cycle_gates(selected, marker.open_delta, limiting, rechecked_red, before, emit)
         cycle, verdicts, findings, cut = _gate_cycle(gates, touched, base, marker.open_delta, emit)
