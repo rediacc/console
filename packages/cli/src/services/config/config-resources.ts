@@ -55,6 +55,7 @@ import {
   withGpuDevices,
   withLifecycleGrant,
 } from './config-resources-resolve.js';
+import { machineNotFoundError, noMachinesError } from './machine-lookup.js';
 import type { ResourceState } from './resource-state.js';
 import { updateSyncedConfig } from './synced-write.js';
 
@@ -148,7 +149,7 @@ class ConfigService extends ConfigAccessService {
     const configName = this.getEffectiveConfigName();
 
     if (Object.keys(machines).length === 0) {
-      throw new Error(`Config "${configName}" has no machines configured`);
+      throw await noMachinesError(configName);
     }
 
     // Stored key (until box F7), else the member pass, else the local default key: services/account/ssh-pass.ts. Loaded lazily, so the account client is not imported at module load.
@@ -194,8 +195,7 @@ class ConfigService extends ConfigAccessService {
     const localConfig = await this.getLocalConfig();
     const machine = localConfig.machines[machineName];
     if (!machine) {
-      const available = Object.keys(localConfig.machines).join(', ');
-      throw new Error(`Machine "${machineName}" not found. Available: ${available}`);
+      throw await machineNotFoundError(machineName, localConfig.machines);
     }
     return machine;
   }

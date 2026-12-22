@@ -25,6 +25,7 @@ import type { SFTPClient } from '../../remote/sftp/index.js';
 import type { BackupStrategyConfig } from '../../types/index.js';
 import { refreshRepoLicensesBatch } from '../account/license.js';
 import { configService } from '../config/config-resources.js';
+import { machineNotFoundError } from '../config/machine-lookup.js';
 import { outputService } from '../core/output.js';
 import { setExitCode } from '../core/request-context.js';
 import { pendingExitCode, runCommandJob } from '../jobs/command-job.js';
@@ -477,8 +478,7 @@ export async function pushBackupSchedule(
   const localConfig = await configService.getLocalConfig();
   const machine = localConfig.machines[machineName];
   if (!machine) {
-    const available = Object.keys(localConfig.machines).join(', ');
-    throw new Error(`Machine "${machineName}" not found. Available: ${available}`);
+    throw await machineNotFoundError(machineName, localConfig.machines);
   }
 
   const strategyNames = machine.backupStrategies ?? [];

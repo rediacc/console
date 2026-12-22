@@ -18,6 +18,7 @@ import type { SFTPClient } from '../../remote/sftp/index.js';
 import type { AcmeCertCache } from '../../types/index.js';
 import { parseCertAnchor } from '../../utils/cert-anchor.js';
 import { configService } from '../config/config-resources.js';
+import { machineNotFoundError } from '../config/machine-lookup.js';
 import { outputService } from '../core/output.js';
 import { machineConnections } from '../machine/machine-connection.js';
 
@@ -413,8 +414,7 @@ async function connectToMachine(
   const localConfig = await configService.getLocalConfig();
   const machine = localConfig.machines[machineName];
   if (!machine) {
-    const available = Object.keys(localConfig.machines).join(', ');
-    throw new Error(`Machine "${machineName}" not found. Available: ${available}`);
+    throw await machineNotFoundError(machineName, localConfig.machines);
   }
 
   if (sharedSftp) {

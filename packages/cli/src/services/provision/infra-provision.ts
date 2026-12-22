@@ -11,6 +11,7 @@ import { t } from '../../i18n/index.js';
 import { parentRepoName } from '../../remote/repository/index.js';
 import type { InfraConfig } from '../../types/index.js';
 import { configService } from '../config/config-resources.js';
+import { machineNotFoundError } from '../config/machine-lookup.js';
 import { outputService } from '../core/output.js';
 import { setExitCode } from '../core/request-context.js';
 import { pendingExitCode, runCommandJob } from '../jobs/command-job.js';
@@ -337,8 +338,7 @@ export async function pushInfraConfig(
   const localConfig = await configService.getLocalConfig();
   const machine = localConfig.machines[machineName];
   if (!machine) {
-    const available = Object.keys(localConfig.machines).join(', ');
-    throw new Error(`Machine "${machineName}" not found. Available: ${available}`);
+    throw await machineNotFoundError(machineName, localConfig.machines);
   }
 
   if (!machine.infra) {

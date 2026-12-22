@@ -8,6 +8,7 @@
 import { DEFAULTS, NETWORK_DEFAULTS } from '@rediacc/shared/config';
 import { repoDockerHost, repoDockerSocketPath } from '@rediacc/shared/config/runtime-paths';
 import { configService } from './config/config-resources.js';
+import { machineNotFoundError } from './config/machine-lookup.js';
 import { readSSHKey } from './renet/renet-execution.js';
 
 /** Generic mutation result */
@@ -99,8 +100,7 @@ class LocalVaultProvider implements VaultProvider {
     const localConfig = await configService.getLocalConfig();
     const machine = localConfig.machines[machineName];
     if (!machine) {
-      const available = Object.keys(localConfig.machines).join(', ');
-      throw new Error(`Machine "${machineName}" not found. Available: ${available}`);
+      throw await machineNotFoundError(machineName, localConfig.machines);
     }
 
     const sshPrivateKey =
