@@ -72,15 +72,15 @@ export function planNotes(model: SizeItModel, { text, does, limits }: NoteData, 
   const licenses = (plan: string, counts: SizeItCounts) =>
     isPriced(plan) ? licencesFor(model, plan, counts) : null;
 
-  /** The note of one plan for a size: up to two sentences, one per line. */
-  function note(plan: string, counts: SizeItCounts): string {
+  /** The note of one plan for a size: up to two sentences, one per line. "Your size" is said of the visitor's own only. */
+  function note(plan: string, counts: SizeItCounts, isOwn = true): string {
     const count = licenses(plan, counts);
     const field = SIZE_IT_FIELDS.find(
       (f) => counts[f] > (limits[plan]?.[f] ?? Number.POSITIVE_INFINITY)
     );
     return join(
       count === null ? (does[plan] ?? '') : buys(count),
-      field ? tooSmall(plan, field, counts[field]) : ''
+      field && isOwn ? tooSmall(plan, field, counts[field]) : ''
     );
   }
 

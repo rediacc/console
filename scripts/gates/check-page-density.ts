@@ -27,6 +27,8 @@
  *      arrived, a shift of 0.515 against the 0.1 that counts as good (scripts/lib/layout-shift.ts).
  *   5. PAGE FRAME. Skip links off the screen with focus or shown without it, and a footer wider
  *      than the window (scripts/lib/page-frame.ts).
+ *   5. PRICING ROOM. On a phone on its side the plan table's sticky header left 38px for the rows, and on a phone
+ *      neither the price nor its bar showed for 150px of scrolling (scripts/lib/pricing-room.ts).
  *
  * It runs against `packages/www/dist`, never a dev server: a long-lived dev server in a
  * busy tree goes stale and reports failures that are not in the shipped site.
@@ -45,6 +47,13 @@ import {
   judgeFrame,
   measureFrame,
 } from '../lib/page-frame.ts';
+import {
+  judgeRoom,
+  LATE_BAR,
+  measureRoom,
+  ROOM_CONTROLS,
+  ROOM_VISITS,
+} from '../lib/pricing-room.ts';
 import { serveDist } from '../lib/serve-dist.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
@@ -453,6 +462,17 @@ async function main(): Promise<void> {
       }
     }
 
+    // The pricing page on small screens: rows under the pinned header, a price or its bar, whole plan names.
+    if (!routeArg) {
+      for (const { route, width, height } of ROOM_VISITS) {
+        const room = await measureRoom(browser, `${base}${route}`, { width, height });
+        measured += 1;
+        for (const detail of judgeRoom(room)) {
+          findings.push({ route, viewport: `${width}x${height}`, kind: 'pricing-room', detail });
+        }
+      }
+    }
+
     if (selftest) {
       // CONTROL, one per assertion. A gate that cannot be shown to fail is a gate that has not been shown to run: each case below is the real defect, reconstructed.
       const controls: { name: string; probe: Probe; width: number; expect: string }[] = [
@@ -592,6 +612,20 @@ async function main(): Promise<void> {
           `  ${fired ? '\x1b[32mPASS\x1b[0m' : '\x1b[31mFAIL\x1b[0m'}  CONTROL: ${c.name} is reported`
         );
       }
+      const rooms = [
+        { name: 'a bar that comes up late', expect: 'neither the price', room: LATE_BAR },
+      ];
+      for (const { name, expect, visit, css } of ROOM_CONTROLS) {
+        const room = await measureRoom(browser, `${base}${visit.route}`, visit, css);
+        rooms.push({ name, expect, room });
+      }
+      for (const { name, expect, room } of rooms) {
+        const fired = judgeRoom(room).some((detail) => detail.includes(expect));
+        allFired &&= fired;
+        console.log(
+          `  ${fired ? '\x1b[32mPASS\x1b[0m' : '\x1b[31mFAIL\x1b[0m'}  CONTROL: ${name} is reported`
+        );
+      }
       for (const c of controls) {
         const got = judge('control', 'control', c.width, c.probe);
         // An empty `expect` is the INVERSE control: this shape must produce nothing. Without it a tolerance can be tightened to zero and every run becomes a finding.
@@ -645,7 +679,7 @@ async function main(): Promise<void> {
   }
 
   console.log(
-    `\x1b[32m✓\x1b[0m ${measured} page/viewport pairs: CTA in the fold, reserved space occupied, columns labelled, nothing hidden overflowing, nothing moving while the pricing page loads, skip links and footer in place.`
+    `\x1b[32m✓\x1b[0m ${measured} page/viewport pairs: CTA in the fold, reserved space occupied, columns labelled, nothing hidden overflowing, nothing moving while the pricing page loads, skip links and footer in place, room for the plan table's rows and the price on small screens.`
   );
 }
 

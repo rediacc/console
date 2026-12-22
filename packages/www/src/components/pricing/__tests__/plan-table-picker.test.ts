@@ -127,7 +127,17 @@ describe('before the first paint', () => {
     expect(pairs.length).toBeGreaterThan(8);
     for (const [a, b] of pairs) {
       const root = { dataset: { a, b } };
-      const select = () => ({ options: ORDER.map((value) => ({ value })), value: '' });
+      const select = () => ({
+        options: ORDER.map((value) => ({ value })),
+        value: '',
+        shown: { textContent: '' },
+        get selectedOptions() {
+          return [{ text: `name of ${this.value}` }];
+        },
+        get parentElement() {
+          return { querySelector: () => this.shown };
+        },
+      });
       const selects = [select(), select()];
       const picker = { closest: () => root, querySelectorAll: () => selects };
       new Function('document', bootScript(pickerBoot))({
@@ -135,6 +145,10 @@ describe('before the first paint', () => {
       });
       expect(root.dataset).toEqual(inTableOrder([a, b], ORDER));
       expect(selects.map(({ value }) => value)).toEqual([root.dataset.a, root.dataset.b]);
+      expect(selects.map(({ shown }) => shown.textContent)).toEqual([
+        `name of ${root.dataset.a}`,
+        `name of ${root.dataset.b}`,
+      ]);
     }
   });
 });

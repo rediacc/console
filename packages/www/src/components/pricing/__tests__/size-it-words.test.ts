@@ -18,6 +18,7 @@ const forms = (field: { valueOne: string; valueMany: string; valueMore: string }
 });
 const text: SizeItText = {
   ...result,
+  example: sizeIt.example,
   over: sizeIt.over,
   overShort: sizeIt.overShort,
   orMoreShort: sizeIt.orMoreShort,

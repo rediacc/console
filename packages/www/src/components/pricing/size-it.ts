@@ -284,6 +284,11 @@ export function audienceFromHash(hash: string): AudienceView | null {
   return (AUDIENCE_VIEWS as readonly string[]).includes(name) ? (name as AudienceView) : null;
 }
 
+/** Whether the figures are the typical team Teams and companies opens with, untouched: the page then says so. */
+export function isExample(model: SizeItModel, counts: SizeItCounts, isOwn: boolean): boolean {
+  return !isOwn && audienceFor(model, counts) === 'teams';
+}
+
 /** The counts a button opens with until the visitor has a size of their own: All plans opens Individuals'. */
 export function viewDefaults(model: SizeItModel, view: AudienceView): SizeItCounts {
   return { ...model.defaults[view === 'all' ? 'you' : view] };

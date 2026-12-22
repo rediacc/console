@@ -23,6 +23,8 @@ import { type IncludedWords, includedLine } from './size-it-included';
 
 /** The translated templates, handed to the script as JSON, so no English lives in it. */
 export interface SizeItText {
+  /** Beside the sliders while they show the typical team, which is nobody's own size. */
+  example: string;
   over: string;
   overShort: string;
   orMoreShort: string;

@@ -10,6 +10,7 @@ import { MAIN_COLUMNS } from '../plan-table';
 import {
   AUDIENCE_COLUMNS,
   AUDIENCE_VIEWS,
+  isExample,
   pairFor,
   SIZE_IT_FIELDS,
   SIZE_KEY,
@@ -114,6 +115,7 @@ function expected({ hash = '', search = '', view, size }: Visit) {
       plan,
       pair: pairFor(plan, columns),
     },
+    example: isExample(model, start.counts, start.own),
     pending:
       start.audience !== 'you' ||
       SIZE_IT_FIELDS.some((field) => start.counts[field] !== SIZE_IT_DEFAULTS.you[field]),
@@ -125,10 +127,23 @@ describe('the block before the first paint', () => {
     expect(VISITS.length).toBeGreaterThan(3000);
     const wrong = VISITS.filter((visit) => {
       const { root, opening } = open(visit);
-      const now = { opening, pending: root.has('data-pending') };
+      const now = { opening, example: root.has('data-example'), pending: root.has('data-pending') };
       return JSON.stringify([root.hidden, now]) !== JSON.stringify([false, expected(visit)]);
     });
     expect(wrong.slice(0, 3)).toEqual([]);
+  });
+
+  it('marks the typical team under Teams and companies, never a size of the visitor or Individuals', () => {
+    const marked = (visit: Visit) => open(visit).root.has('data-example');
+    expect(marked({ hash: '#teams' })).toBe(true);
+    expect(marked({ view: 'teams' })).toBe(true);
+    expect(marked({})).toBe(false);
+    expect(marked({ hash: '#all' })).toBe(false);
+    expect(marked({ hash: '#teams', search: '?machines=3&people=5&size=50&apps=10' })).toBe(false);
+    expect(marked({ hash: '#teams', size: { ...model.defaults.teams } })).toBe(false);
+    // Under All plans, reached from an untouched Teams and companies, they stay an example; a moved slider ends it.
+    expect(isExample(model, model.defaults.teams, false)).toBe(true);
+    expect(isExample(model, model.defaults.teams, true)).toBe(false);
   });
 
   it('a first visit shows the state the page is written in at once', () => {

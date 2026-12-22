@@ -1617,6 +1617,7 @@
           "many": "{{n}} licenses: up to {{machines}} machines a month, {{n}} at once.",
           "free": "Up to {{perSlot}} machines a month, one at a time."
         },
+        "example": "Example: a typical team",
         "elsewhere": {
           "plan": "Your size fits {{plan}}.",
           "free": "Your size fits the Free account.",

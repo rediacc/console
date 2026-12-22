@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 6878,
-    "sourceCommit": "d70e522df19cda3102569ac14254f1ff060e34b5"
+    "keyCount": 6879,
+    "sourceCommit": "d210d28612bbe8643ccc0875ff644331d7e9891d"
   },
   "hashes": {
     "aiPage.cta.description": "f19c0ed4",
@@ -1792,6 +1792,7 @@
     "pages.pricing.sizeIt.elsewhere.free": "8589ad39",
     "pages.pricing.sizeIt.elsewhere.plan": "70c10ede",
     "pages.pricing.sizeIt.elsewhere.show": "473cb5f6",
+    "pages.pricing.sizeIt.example": "7cafe4d1",
     "pages.pricing.sizeIt.included.free": "98016ccc",
     "pages.pricing.sizeIt.included.full": "f344a17f",
     "pages.pricing.sizeIt.included.onlyAnyPeople": "8880c6a4",

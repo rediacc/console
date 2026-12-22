@@ -30,6 +30,10 @@ function barHeight(bar: HTMLElement | null): number {
   return height;
 }
 
+/** Whether a pinned part carries the control itself, or stands beside it in the same pinned table row: neither covers it. */
+export const standsWith = (part: Element, control: Element): boolean =>
+  part.contains(control) || part.closest('tr')?.contains(control) === true;
+
 export interface Span {
   top: number;
   bottom: number;
@@ -65,9 +69,11 @@ export function keepFocusRoom(bar: HTMLElement | null, table: HTMLElement | null
     const header = document.querySelector('#navigation, .nav');
     const rows = [
       header,
-      ...(table?.contains(control) ? table.querySelectorAll('th, .pt-picker') : []),
+      ...(table?.contains(control)
+        ? table.querySelectorAll('th, .pt-prices > td, .pt-picker-fields')
+        : []),
     ];
-    const pinned = rows.filter((row) => row !== null && !row.contains(control) && isPinned(row));
+    const pinned = rows.filter((row) => row !== null && !standsWith(row, control) && isPinned(row));
     // Scrolling up can bring a row over the control that was not over it before (the last row of a table pushes its
     // sticky names out of the way), so it is looked at again.
     for (let step = 0; step < 3; step++) {

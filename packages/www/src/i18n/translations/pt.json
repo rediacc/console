@@ -3060,6 +3060,7 @@
           "many": "{{n}} licenças: até {{machines}} máquinas por mês, {{n}} em simultâneo.",
           "free": "Até {{perSlot}} máquinas por mês, uma de cada vez."
         },
+        "example": "Exemplo: uma equipa típica",
         "elsewhere": {
           "plan": "A sua dimensão cabe no plano {{plan}}.",
           "free": "A sua dimensão cabe na Conta gratuita.",

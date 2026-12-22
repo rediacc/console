@@ -131,6 +131,8 @@ export function sizeItBoot(root: HTMLElement, config: BootConfig): void {
   const plan = planOf(counts);
   const audience = view === 'all' ? null : view;
   root.dataset.boot = JSON.stringify({ view, audience, plan, pair: config.pairs[view][plan] });
+  // The typical team, until a slider moves (size-it.ts isExample).
+  root.toggleAttribute('data-example', !size && audienceOf(counts) === 'teams');
   // The page carries Individuals' default state; any other waits, unseen in its place, for the script to write it.
   const first = model.defaults.you;
   const asWritten =

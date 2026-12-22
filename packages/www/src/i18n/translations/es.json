@@ -3060,6 +3060,7 @@
           "many": "{{n}} licencias: hasta {{machines}} máquinas al mes, {{n}} a la vez.",
           "free": "Hasta {{perSlot}} máquinas al mes, una a la vez."
         },
+        "example": "Ejemplo: un equipo típico",
         "elsewhere": {
           "plan": "Tu tamaño encaja en el plan {{plan}}.",
           "free": "Tu tamaño encaja en la Cuenta gratuita.",

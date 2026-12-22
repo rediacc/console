@@ -3047,6 +3047,7 @@
           "many": "{{n}} lisans: ayda en fazla {{machines}} makine, aynı anda {{n}}.",
           "free": "Ayda en fazla {{perSlot}} makine, her seferinde biri."
         },
+        "example": "Örnek: tipik bir ekip",
         "elsewhere": {
           "plan": "Boyutunuz {{plan}} planına uyuyor.",
           "free": "Boyutunuz Ücretsiz hesaba uyuyor.",

@@ -66,6 +66,15 @@ describe('the line under a plan button', () => {
     }
   });
 
+  it("never calls the typical team the visitor's size", () => {
+    for (const counts of SIZES) {
+      for (const plan of ['free', 'community', ...PAID, 'enterprise']) {
+        const [does] = notes.note(plan, counts).split('\n');
+        expect(notes.note(plan, counts, false)).toBe(does);
+      }
+    }
+  });
+
   it('in the words of the sliders', () => {
     const at = (plan: string, counts: Partial<SizeItCounts>) =>
       notes.note(plan, size(counts)).split('\n');

@@ -3054,6 +3054,7 @@
           "many": "{{n}} litsentsi: kuus kuni {{machines}} masinat, korraga aktiivseid {{n}}.",
           "free": "Kuus kuni {{perSlot}} masinat, korraga üks."
         },
+        "example": "Näide: tavaline meeskond",
         "elsewhere": {
           "plan": "Sinu suurusele sobib {{plan}}.",
           "free": "Sinu suurusele sobib Tasuta konto.",

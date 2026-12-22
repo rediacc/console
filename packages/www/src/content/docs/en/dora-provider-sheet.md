@@ -15,10 +15,10 @@ proofs:
     ref: packages/shared/src/config/well-known.generated.ts#WK_ACCOUNT_DEFAULT_ORIGIN
     hash: '9af9211a78a7'
   - id: dpa-subprocessors
-    ref: packages/www/src/i18n/translations/en.json:3250-3265
+    ref: packages/www/src/i18n/translations/en.json:3251-3266
     hash: '07896d1bf431'
   - id: terms-governing-law
-    ref: packages/www/src/i18n/translations/en.json:2423-2428
+    ref: packages/www/src/i18n/translations/en.json:2424-2429
     hash: '1269ed6a2adf'
   - id: stage-deadlines
     ref: private/account/src/types/security-incident.ts#stageDeadlines

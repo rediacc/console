@@ -36,7 +36,8 @@
  * moved, a link, an earlier visit); after that it changes the table alone, and where the table lacks the size's plan a
  * note in the helper's place names it and leads to it, until a slider moves (operator decision 2026-12-22). Narrower than the table's two columns the block stacks
  * (result, sliders, switch); on a phone the label and the value share a line above the track and the result is also a bar pinned to the
- * bottom of the viewport while the result itself is off the screen. Without script the block and the switch stay hidden and the table
+ * bottom of the viewport while the price line is off the screen. Until a slider moves, Teams and companies shows a typical
+ * team's figures and says so on the panel's edge, also under All plans (size-it.ts isExample). Without script the block and the switch stay hidden and the table
  * shows all five plans.
  */
 import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
@@ -86,6 +87,7 @@ const gbText = glued(t('pages.pricing.table.values.gb'));
 
 /** The script's words: templates it fills, so no English lives in the script. */
 const text: SizeItText = {
+  example: t(`${S}.example`),
   over: t(`${S}.over`),
   overShort: t(`${S}.overShort`),
   orMoreShort: t(`${S}.orMoreShort`),
@@ -248,6 +250,8 @@ const upgrade = (plan: SizeItPlan) =>
     </div>
     <!-- A row per slider in a panel: its label, its track and its value. -->
     <div class="si-right">
+      <!-- On the panel's top edge, where it takes no room: these are a typical team's figures, not the visitor's. -->
+      <p class="si-example">{text.example}</p>
       <div class="si-panel">
         {fields.map((field) => (
           <div class="si-row">
@@ -294,7 +298,7 @@ const upgrade = (plan: SizeItPlan) =>
   </section>
 </div></div></div>
 
-<!-- Phones: the result pinned to the bottom of the viewport while the result itself is off the screen. The live line above speaks;
+<!-- Phones: the result pinned to the bottom of the viewport while its price line is off the screen. The live line above speaks;
      this one only repeats it. -->
 <div class="si-dock" data-si-dock hidden>
   <p class="si-dock-text">
@@ -323,6 +327,7 @@ const upgrade = (plan: SizeItPlan) =>
     audienceFor,
     audienceFromHash,
     elsewhereFor,
+    isExample,
     SIZE_IT_FIELDS,
     SIZE_KEY,
     sizeItFit,
@@ -388,7 +393,9 @@ const upgrade = (plan: SizeItPlan) =>
     // Whether the size is the visitor's: a slider moved, or it came from a link or an earlier visit. Until then a button
     // sets its own defaults; after, it only changes which plans the table shows.
     let own = false;
-    let resultInView = true;
+    let priceInView = true;
+    // Whether the live line has said that the figures are an example; again when they become one again.
+    let exampleSaid = false;
 
     /**
      * The thumb rests on the stop at or below the count, the track filled up to it and marked on to the furthest
@@ -411,8 +418,8 @@ const upgrade = (plan: SizeItPlan) =>
     }
 
     const showDock = () => {
-      // Whenever the result is off the screen, above or below: the dock never repeats a line on it.
-      if (dock) dock.hidden = resultInView;
+      // Whenever the price line is off the screen, above or below, though the block's other lines be on it.
+      if (dock) dock.hidden = priceInView;
     };
 
     /**
@@ -520,7 +527,10 @@ const upgrade = (plan: SizeItPlan) =>
           .querySelectorAll<HTMLAnchorElement>(`[data-si-cta="${matched}"] a[href^="/account"]`)
           .forEach((a) => a.setAttribute('href', href));
       }
-      live.textContent = state.spoken;
+      const example = isExample(model, counts, own);
+      root!.toggleAttribute('data-example', example);
+      live.textContent = example && !exampleSaid ? `${text.example}. ${state.spoken}` : state.spoken;
+      exampleSaid = example;
       if (dockPlan) dockPlan.textContent = state.name;
       if (dockPrice) dockPrice.textContent = state.dock;
       showDock();
@@ -532,7 +542,7 @@ const upgrade = (plan: SizeItPlan) =>
       }
       // Kept on the block too, for the scripts that run after this one (the table, the calculator, the final call).
       // `audience` is null for All plans: the table shows all five.
-      const detail = { plan: matched, audience: view === 'all' ? null : view, licenses: fit.licenses, ...counts };
+      const detail = { plan: matched, audience: view === 'all' ? null : view, licenses: fit.licenses, example, ...counts };
       root!.dataset.matchDetail = JSON.stringify(detail);
       document.dispatchEvent(new CustomEvent('size-it:match', { detail }));
     }
@@ -594,17 +604,19 @@ const upgrade = (plan: SizeItPlan) =>
       render();
     });
 
+    /** How much of the price line must show for the bar to stay away: half a line cannot be read. */
+    const PRICE_SEEN = 0.75;
     const navHeight = () =>
       (document.getElementById('navigation') ?? document.querySelector('.nav'))?.getBoundingClientRect().height ?? 80;
     if (dock && 'IntersectionObserver' in window) {
       new IntersectionObserver(
         (entries) => {
-          resultInView = entries.at(-1)?.isIntersecting ?? true;
+          priceInView = (entries.at(-1)?.intersectionRatio ?? 1) >= PRICE_SEEN;
           showDock();
         },
         // Under the site header is off the screen too.
-        { rootMargin: `-${Math.round(navHeight())}px 0px 0px` }
-      ).observe(resultEl);
+        { rootMargin: `-${Math.round(navHeight())}px 0px 0px`, threshold: PRICE_SEEN }
+      ).observe(q('.si-price'));
     }
     keepFocusRoom(dock, document.querySelector<HTMLElement>('[data-pt]'));
 

@@ -63,6 +63,12 @@ export function orderCells(root: HTMLElement, columns: readonly string[]): void 
   }
 }
 
+/** The chosen name as the picker shows it: on up to two lines, which a select's own text cannot take. */
+export function showPicked(select: HTMLSelectElement): void {
+  const shown = select.parentElement?.querySelector('[data-pt-shown]');
+  if (shown) shown.textContent = select.selectedOptions[0]?.text ?? '';
+}
+
 /** Before the table is painted: the opening's two plans in the table's order, in the pickers as in the columns. */
 export function pickerBoot(picker: HTMLElement): void {
   const root = picker.closest<HTMLElement>('[data-pt]');
@@ -75,5 +81,7 @@ export function pickerBoot(picker: HTMLElement): void {
   root.dataset.b = pair[1];
   selects.forEach((select, i) => {
     select.value = pair[i];
+    const shown = select.parentElement?.querySelector('[data-pt-shown]');
+    if (shown) shown.textContent = select.selectedOptions[0].text;
   });
 }

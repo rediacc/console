@@ -3062,6 +3062,7 @@
           "many": "{{n}} licences : jusqu'à {{machines}} machines par mois, {{n}} simultanément.",
           "free": "Jusqu'à {{perSlot}} machines par mois, une à la fois."
         },
+        "example": "Exemple : une équipe type",
         "elsewhere": {
           "plan": "{{plan}} convient à votre taille.",
           "free": "Le Compte gratuit convient à votre taille.",

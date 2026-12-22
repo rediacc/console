@@ -75,7 +75,7 @@ describe('the markup', () => {
     expect(block).toContain('aria-live="polite"');
     // Said once, in a line of its own that the next slider step does not repeat.
     expect(block.match(/switchedLine\.textContent = text\.switched\[next\]/g)).toHaveLength(1);
-    expect(block).toContain('live.textContent = state.spoken;');
+    expect(block.match(/live\.textContent = /g)).toHaveLength(1);
   });
 
   it('four labelled sliders over the stops: label, track, value, no typed field and no track labels', () => {
@@ -171,9 +171,20 @@ describe('the markup', () => {
     expect(css).toMatch(/\.si-foot\[data-elsewhere\][^{]*\{\s*visibility: hidden;/);
   });
 
-  it('the bar shows whenever the result is off the screen, and focus scrolls clear of it', () => {
-    expect(block).toContain('if (dock) dock.hidden = resultInView;');
-    expect(block).toContain(').observe(resultEl);');
+  it("a typical team's figures say so beside the sliders, out of the flow, and once aloud", () => {
+    const css = source('../../../styles/pricing-page.css');
+    expect(block).toContain('<p class="si-example">{text.example}</p>');
+    expect(css).toMatch(/\.si-example \{\s*position: absolute;[^}]*display: none;/);
+    expect(css).toMatch(/\.si\[data-example\] \.si-example \{\s*display: block;/);
+    expect(block).toContain("root!.toggleAttribute('data-example', example);");
+    expect(block).toContain('example && !exampleSaid ? `${text.example}. ${state.spoken}`');
+    // The table then says no "Your size: 5" of them either.
+    expect(table).toContain('notes.note(plan, counts, !example)');
+  });
+
+  it('the bar shows whenever the price line is off the screen, whatever else of the result is on it, and focus scrolls clear of it', () => {
+    expect(block).toContain('if (dock) dock.hidden = priceInView;');
+    expect(block).toContain(".observe(q('.si-price'));");
     expect(block).toContain('keepFocusRoom(dock,');
     const css = source('../../../styles/pricing-page.css');
     expect(css).toMatch(/scroll-padding-bottom: calc\(var\(--si-dock-height, 0px\)/);

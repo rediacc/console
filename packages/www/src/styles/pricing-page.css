@@ -745,8 +745,8 @@
   border-inline-start: 1px solid var(--color-border);
 }
 
-.pt-head th,
-.pt-head td,
+.pt-names th,
+.pt-names td,
 .pt-fold-names th,
 .pt-fold-names td {
   position: sticky;
@@ -754,6 +754,76 @@
   z-index: var(--z-sticky);
   background: var(--color-bg-alt);
   border-bottom: 1px solid var(--color-border);
+}
+
+/* What stays in view over the rows (plan-table-head.ts): names, prices and buttons where the screen is tall enough, else
+   the names alone, with room above them for "Your size", which hangs over its column's edge. That room is drawn by the
+   cells themselves with the line of the row above, so at rest it looks the same. */
+.pt-prices > * {
+  background: var(--color-bg-alt);
+}
+
+@media (min-width: 48.0625rem) {
+  .pt[data-head='full'] .pt-prices > * {
+    position: sticky;
+    top: calc(var(--nav-top-offset) + var(--pt-names));
+    z-index: var(--z-sticky);
+  }
+
+  .pt:not([data-head='full']) .pt-names > * {
+    top: calc(var(--nav-top-offset) + var(--space-3));
+    background-image: linear-gradient(var(--color-border), var(--color-border));
+    background-repeat: no-repeat;
+    background-position: bottom;
+    background-size: 100% 1px;
+  }
+
+  .pt:not([data-head='full']) .pt-names > *::before {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--space-3)) 0 100%;
+    background: var(--color-bg-alt);
+  }
+
+  .pt:not([data-head='full']) .pt-names > [data-col]::before {
+    border-bottom: 2px solid var(--color-border);
+  }
+}
+
+/* Between a phone and a wide screen a long word would push its column past its share, and the table past the page: it is
+   hyphenated, or broken where the browser knows no hyphens for the language. */
+@media (min-width: 48.0625rem) and (max-width: 74.9375rem) {
+  .pt :is(.pt-table, .pt-fold-table) :is(th, td) {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    hyphenate-limit-chars: 12;
+  }
+
+  /* An amount stays whole; the words after it take the next line. */
+  .pt .pt-price .cf-price-line {
+    flex-wrap: wrap;
+    overflow-wrap: normal;
+    hyphens: manual;
+  }
+}
+
+/* A small tablet, or a phone on its side: less padding and smaller names, so fewer words need that. */
+@media (min-width: 48.0625rem) and (max-width: 63.9375rem) {
+  .pt :is(.pt-table, .pt-fold-table) :is(th, td) {
+    padding-inline: var(--space-2);
+  }
+
+  .pt .pt-name {
+    font-size: var(--font-size-base);
+  }
+
+  .pt .pt-price .cf-price {
+    font-size: var(--font-size-xl);
+  }
+
+  .pt .pt-cta {
+    padding-inline: var(--space-1);
+  }
 }
 
 .pt-plan {
@@ -785,6 +855,8 @@
 
 .pt-price-ghost {
   visibility: hidden;
+  /* The Professional cell gives one pixel to the line before it: the copy wraps where its words do. */
+  margin-inline-end: 1px;
 }
 
 .pt-price-ghost [data-text]::before {
@@ -822,9 +894,15 @@
   overflow-wrap: anywhere;
 }
 
-/* One block with the header above it: the line that closes the header stands under the notes. */
-.pt-table .pt-head > * {
-  padding-bottom: var(--space-2);
+/* One block, three rows: the names, the prices with the buttons, and the notes; the line that closes it stands under the
+   notes. */
+.pt-table .pt-names > * {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.pt-table .pt-prices > * {
+  padding-block: 0 var(--space-2);
   border-bottom: 0;
 }
 
@@ -1279,6 +1357,50 @@
     gap: var(--space-2);
   }
 
+  .pt-picker label {
+    position: relative;
+  }
+
+  /* The chosen name over its picker, on up to two lines: a select cuts a long one off, and while the table scrolls these
+     names are the columns' only headers. The select keeps its own text, unseen, for its size and for assistive tools. */
+  .pt-picker-shown {
+    position: absolute;
+    inset: 1px;
+    display: flex;
+    align-items: center;
+    padding-inline: var(--space-2) var(--space-6);
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-tight);
+    overflow-wrap: anywhere;
+    color: var(--color-text);
+    pointer-events: none;
+  }
+
+  /* The system's colours draw the select's own words, so ours would stand over them. */
+  @media (forced-colors: active) {
+    .pt-picker-shown {
+      display: none;
+    }
+  }
+
+  /* The arrow, ours too: the select's own takes the colour of its unseen words. */
+  .pt-picker-shown::after {
+    content: '';
+    position: absolute;
+    inset-inline-end: var(--space-3);
+    top: 50%;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-75%) rotate(45deg);
+  }
+
+  .pt-picker option {
+    color: var(--color-text);
+    background: var(--color-bg-alt);
+  }
+
   .pt-picker select {
     width: 100%;
     min-height: 2.75rem;
@@ -1286,9 +1408,10 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     background: var(--color-bg-alt);
-    color: var(--color-text);
+    color: transparent;
     font: inherit;
     font-size: var(--font-size-sm);
+    /* Drawn by .pt-picker-shown. */
   }
 
   .pt-diff {
@@ -1355,8 +1478,8 @@
     display: none;
   }
 
-  .pt-head th,
-  .pt-head td {
+  .pt-names th,
+  .pt-names td {
     position: static;
     border-bottom: 0;
   }
@@ -1370,7 +1493,7 @@
     border-bottom: 0;
   }
 
-  .pt-table .pt-notes-row > :not([data-col]) {
+  .pt-table :is(.pt-prices, .pt-notes-row) > :not([data-col]) {
     display: none;
   }
 
@@ -1403,10 +1526,10 @@
     display: var(--pt-cell, block);
   }
 
-  /* The two headers share their rows: names, prices, buttons and the lines under them each start on one line. */
-  .pt-table .pt-plan {
+  /* The two plans share their rows: prices and buttons each start on one line. */
+  .pt-table .pt-prices > [data-col] {
     --pt-cell: grid;
-    grid-row: span 3;
+    grid-row: span 2;
     grid-template-rows: subgrid;
   }
 
@@ -1654,6 +1777,31 @@
 
 :root[data-theme='dark'] .si-panel {
   --si-rest: #6e6e73;
+}
+
+/* A typical team's figures say so, small, across the panel's top edge: out of the flow, so it moves nothing. */
+.si-right {
+  position: relative;
+}
+
+.si-example {
+  position: absolute;
+  top: 0;
+  inset-inline-start: var(--space-4);
+  display: none;
+  max-width: calc(100% - var(--space-8));
+  margin: 0;
+  padding-inline: var(--space-1);
+  transform: translateY(-50%);
+  /* It covers the edge's line and lets the page above it through. */
+  background: linear-gradient(transparent 50%, var(--color-bg-alt) 50%);
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+}
+
+.si[data-example] .si-example {
+  display: block;
 }
 
 .si-row {
@@ -2289,7 +2437,8 @@
     position: fixed;
     inset-inline: 0;
     bottom: 0;
-    z-index: var(--z-sticky);
+    /* Over the plan pickers, which stick too and stand later in the page. */
+    z-index: calc(var(--z-sticky) + 1);
     display: flex;
     align-items: center;
     justify-content: space-between;

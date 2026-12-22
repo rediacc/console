@@ -26,6 +26,9 @@
  * Under each button a small line says what it does, with the count its link carries, and names the limit the
  * visitor's size passes (plan-table-notes.ts); its longest text is reserved, so nothing moves.
  *
+ * The plan names head the rows while they scroll; the prices and buttons, a row of their own, stay with them where the
+ * screen is tall enough (plan-table-head.ts).
+ *
  * Client script: the audience filter, the phone picker (two selects that name the two visible columns) and the lit
  * column; the tooltips are InfoTip.astro.
  */
@@ -224,12 +227,14 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
         <select data-pt-select="a" autocomplete="off">
           {FOLD_COLUMNS.map((id) => <option value={id} selected={id === DEFAULT_A}>{pickerNames[id]}</option>)}
         </select>
+        <span class="pt-picker-shown" aria-hidden="true" data-pt-shown>{pickerNames[DEFAULT_A]}</span>
       </label>
       <label>
         <span class="sr-only">{t(`${T}.picker.second`)}</span>
         <select data-pt-select="b" autocomplete="off">
           {FOLD_COLUMNS.map((id) => <option value={id} selected={id === DEFAULT_B}>{pickerNames[id]}</option>)}
         </select>
+        <span class="pt-picker-shown" aria-hidden="true" data-pt-shown>{pickerNames[DEFAULT_B]}</span>
       </label>
     </div>
     <label class="pt-diff">
@@ -249,16 +254,23 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
         <th scope="colgroup" colspan={PAID_GROUP.length} data-pt-group={PAID_GROUP.join(' ')} data-span-you={spanIn('you', PAID_GROUP)} data-span-teams={spanIn('teams', PAID_GROUP)}>{groupPaid}</th>
         <script is:inline set:html={bootScript(groupBoot)} />
       </tr>
-      <tr class="pt-head" id="plan-prices">
+      <tr class="pt-names" id="plan-prices">
         <td class="pt-head-corner"><span class="sr-only">{planHeader}</span></td>
+        {TABLE_COLUMNS.map((id) => (
+          <th scope="col" id={`pt-plan-${id}`} data-col={id} class:list={['pt-plan', cellClass(id)]}>
+            <span class="pt-badge" data-pt-badge-size hidden>{yourSize}</span>
+            {id === DEFAULT_LIT && <span class="pt-badge" data-pt-badge-default>{defaultBadge}</span>}
+            <span class="pt-name">{names[id]}</span>
+          </th>
+        ))}
+      </tr>
+      <tr class="pt-prices">
+        <td></td>
         {TABLE_COLUMNS.map((id) => {
           const plan = prices[id];
           const priced = plan && !plan.free && !plan.contactOnly && plan.monthly > 0;
           return (
-            <th scope="col" id={`pt-plan-${id}`} data-col={id} class:list={['pt-plan', cellClass(id)]}>
-              <span class="pt-badge" data-pt-badge-size hidden>{yourSize}</span>
-              {id === DEFAULT_LIT && <span class="pt-badge" data-pt-badge-default>{defaultBadge}</span>}
-              <span class="pt-name">{names[id]}</span>
+            <td data-col={id} class={cellClass(id)}>
               <div class="cf-price-block pt-price">
                 <div>
                 {id === 'enterprise' ? (
@@ -332,7 +344,7 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
                   trackDest={id}
                 />
               )}
-            </th>
+            </td>
           );
         })}
       </tr>
@@ -447,8 +459,9 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
 </div>
 
 <script>
+  import { keepHead } from './plan-table-head';
   import { type NoteData, planNotes } from './plan-table-notes';
-  import { columnOrder, inTableOrder, orderCells, pairAfter } from './plan-table-picker';
+  import { columnOrder, inTableOrder, orderCells, pairAfter, showPicked } from './plan-table-picker';
   import { applySpans } from './plan-table-spans';
   import { isUpgradePlan, planUpgradeHref } from './plan-upgrade';
   import {
@@ -465,6 +478,8 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
   interface Match extends SizeItCounts {
     plan: SizeItPlan;
     audience: Audience | null;
+    /** The figures are the preset of Teams and companies, not the visitor's. */
+    example: boolean;
   }
 
   document.querySelectorAll<HTMLElement>('[data-pt]').forEach((root) => {
@@ -494,6 +509,7 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
       root.dataset.b = pair.b;
       selects.forEach((select) => {
         select.value = select.dataset.ptSelect === 'a' ? pair.a : pair.b;
+        showPicked(select);
       });
       orderCells(root, columnOrder(pair, allPicker, phone.matches));
     };
@@ -514,6 +530,7 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
     mark();
 
     const table = root.querySelector<HTMLElement>('.pt-table');
+    keepHead(root);
     let audience: Audience | null = null;
 
     /**
@@ -588,14 +605,14 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
     const bar = document.querySelector<HTMLElement>('[data-size-it]');
     const model = bar ? (JSON.parse(bar.dataset.model ?? '{}') as SizeItModel) : null;
     const notes = model ? planNotes(model, JSON.parse(root.dataset.notes ?? '{}') as NoteData, document.documentElement.lang) : null;
-    const relink = (counts: SizeItCounts) => {
-      table?.querySelectorAll<HTMLElement>('th[data-col]').forEach((head) => {
-        const plan = head.dataset.col ?? '';
-        const line = table.querySelector(`td[data-col="${plan}"] [data-pt-note]`);
-        if (!notes || !line) return;
-        line.textContent = notes.note(plan, counts);
+    const relink = ({ example, ...counts }: Match) => {
+      if (!notes) return;
+      table?.querySelectorAll<HTMLElement>('[data-pt-note]').forEach((line) => {
+        const plan = line.closest<HTMLElement>('[data-col]')?.dataset.col ?? '';
+        line.textContent = notes.note(plan, counts, !example);
+        // The button stands in the row above its line, in the same column.
         const licenses = notes.licenses(plan, counts);
-        const link = head.querySelector('a[href*="upgrade="]');
+        const link = table.querySelector(`.pt-prices [data-col="${plan}"] a[href*="upgrade="]`);
         if (link && licenses && isUpgradePlan(plan)) link.setAttribute('href', planUpgradeHref(plan, licenses));
       });
     };
