@@ -103,12 +103,15 @@ function candidateList(shown: readonly string[], more: number): string {
 }
 
 /**
- * The question card of a stop: which resource is meant, the candidates as options (at most four,
- * with a way to pick none when fewer than two), the whole bounded list in the question. Null when the
- * card would not pass the card schema.
+ * The question card of a stop: which resource is meant, the whole bounded list of candidates in the
+ * question, and as options the resource the call was on when it is a candidate, then the others in
+ * order, and always a way to pick none. A card that left out the resource it asks about would send a
+ * quick click to another one. Null when the card would not pass the card schema.
  */
 function questionsOf(
   stop: { target: string; kind: string; pathKey: string; ambiguous: boolean },
+  /** Every candidate, the ones past the list's bound included, so the resource asked about is never lost. */
+  pool: readonly string[],
   shown: readonly string[],
   more: number
 ): AiQuestion[] | null {
@@ -119,8 +122,8 @@ function questionsOf(
     : `${asked}, which this conversation has not named.`;
   const listed = candidateList(shown, more).replace('The candidates in this config', 'Candidates');
   const question = `${why} Which ${kind} is meant? ${listed}`.slice(0, CARD_QUESTION_MAX);
-  const labels = shown.slice(0, CARD_OPTIONS_MAX);
-  if (labels.length < 2) labels.push(NONE_OF_THESE);
+  const ordered = pool.includes(target) ? [target, ...pool.filter((n) => n !== target)] : pool;
+  const labels = [...ordered.slice(0, CARD_OPTIONS_MAX - 1), NONE_OF_THESE];
   const questions = [
     {
       header: `Which ${kind}`,
@@ -145,6 +148,7 @@ function stopFor(
   const { shown, more } = shownOf(all, matching);
   const questions = questionsOf(
     { target, kind, pathKey: call.command.pathKey, ambiguous },
+    matching.length > 0 ? matching : all,
     shown,
     more
   );

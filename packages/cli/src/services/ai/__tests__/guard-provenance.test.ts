@@ -335,7 +335,8 @@ describe('a target this turn created (control)', () => {
       expect(AiQuestionsSchema.safeParse(card).success).toBe(true);
       expect(card?.[0]?.question).toMatch(/shop:b/);
       expect(card?.[0]?.question).toMatch(/db, shop, shop:a, shop:b, shop:other/);
-      expect(labelsOf(card)).toEqual(['db', 'shop', 'shop:a', 'shop:b']);
+      // The repo the call was on leads, whatever its place in the alphabet, and none is always a choice.
+      expect(labelsOf(card)).toEqual(['shop:b', 'db', 'shop', 'None of these']);
       expect(runs).toHaveLength(0);
     });
 
@@ -352,8 +353,20 @@ describe('a target this turn created (control)', () => {
       ).toMatchObject({ status: 'refused', code: AI_TARGET_AMBIGUOUS });
       const card = asked.get('up-1');
       expect(AiQuestionsSchema.safeParse(card).success).toBe(true);
-      expect(labelsOf(card)).toEqual(['shop', 'shop:a', 'shop:b', 'shop:other']);
+      expect(labelsOf(card)).toEqual(['shop:a', 'shop', 'shop:b', 'None of these']);
       expect(card?.[0]?.question).toMatch(/several repositories/);
+    });
+
+    it('a name the user gave leads over the repo the call was on', async () => {
+      const { run } = recorder();
+      const { facts, asked } = asking(['restart db']);
+      await runAiTool(
+        contextOf(run, facts),
+        spec('repo_up'),
+        { ref: 'shop:b' },
+        { toolCallId: 'up-2' }
+      );
+      expect(labelsOf(asked.get('up-2'))).toEqual(['db', 'None of these']);
     });
 
     it('one candidate still makes a valid card, with a way to say none of them', async () => {
@@ -389,7 +402,7 @@ describe('a target this turn created (control)', () => {
       const card = asked.get('m-1');
       expect(AiQuestionsSchema.safeParse(card).success).toBe(true);
       expect(card?.[0]?.header).toBe('Which machine');
-      expect(labelsOf(card)).toEqual(['m1', 'm2']);
+      expect(labelsOf(card)).toEqual(['m2', 'm1', 'None of these']);
     });
 
     it('control: with no card host, or a candidate no card can carry, the refusal tells the model to ask', async () => {
