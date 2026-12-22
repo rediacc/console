@@ -166,6 +166,31 @@ def test_control_verified_row_whose_head_head_does_not_reach_does_not_tick(wl):
     assert "no ancestor of HEAD" in dry.out, dry.out
 
 
+def test_a_receipt_older_than_the_plans_code_does_not_tick(wl):
+    """2026-12-22: a bench receipt taken before the plan's code landed ticked its live box three times, since only commits naming the live box itself were compared."""
+    sigs = seed(wl, {"PLAN-lp.md": [CODE_BOX % ("A1", "first"), LP_BOX % "ready"]})
+    before = head(wl)
+    land(wl, "src/code.py", ["Plan-Box: PLAN-lp.md#%s clauses=all" % sigs["PLAN-lp.md"]["A1"]])
+    sig = sigs["PLAN-lp.md"]["LP-bench"]
+    live_row(wl, "agent/plans/PLAN-lp.md", sig, before)
+    dry = wl.cli("--tick-proven", ME)
+    assert "SKIP    PLAN-lp.md#%s: live run not verified" % sig in dry.out, dry.out
+    assert "predates code of its plan" in dry.out, dry.out
+
+
+def test_control_a_receipt_that_covers_the_plans_code_ticks_past_a_later_record_commit(wl):
+    sigs = seed(wl, {"PLAN-lp.md": [CODE_BOX % ("A1", "first"), LP_BOX % "ready"]})
+    code = sigs["PLAN-lp.md"]["A1"]
+    land(wl, "src/code.py", ["Plan-Box: PLAN-lp.md#%s clauses=all" % code])
+    covered = head(wl)
+    # A tick commit names the box too and changes records only, so it takes no new receipt.
+    land(wl, "agent/notes.md", ["Plan-Box: PLAN-lp.md#%s clauses=all" % code])
+    sig = sigs["PLAN-lp.md"]["LP-bench"]
+    live_row(wl, "agent/plans/PLAN-lp.md", sig, covered)
+    dry = wl.cli("--tick-proven", ME)
+    assert "WOULD   PLAN-lp.md#%s (live)" % sig in dry.out, dry.out
+
+
 def test_dry_run_writes_nothing(wl):
     sigs = seed(wl, {"PLAN-fx.md": [CODE_BOX % ("A1", "first")]})
     land(wl, "src/a.txt", ["Plan-Box: PLAN-fx.md#%s clauses=all" % sigs["PLAN-fx.md"]["A1"]])

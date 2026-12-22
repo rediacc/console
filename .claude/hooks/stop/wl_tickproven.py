@@ -64,6 +64,8 @@ COMMIT_SUBJECT = "docs(plans): tick %d proven box(es) with tick-proven"
 RELEASE_NOTE = "Release-Note: none -- plan bookkeeping only"
 QUEUE_REL = "agent/plans/QUEUE.md"
 HINT_RESOLUTIONS_REL = "agent/ledgers/hint-resolutions.jsonl"
+# The box ledger a tick rewrites; with `agent/**` it is all a record-only commit touches.
+RECORD_LEDGER = ".ci/config/plan-boxes.json"
 
 
 @dataclasses.dataclass
@@ -277,6 +279,47 @@ def _accept_map(accepts):
     return out
 
 
+def _after(root, repo, rhead, memo):
+    """The commits of `repo` ("." or a submodule path) that HEAD reaches and the console snapshot `rhead` does not, read once per pair."""
+    key = ("after", repo, rhead)
+    if key not in memo:
+        if repo == ".":
+            _rc, out = _git(root, "rev-list", "HEAD", "^" + rhead)
+        else:
+            _rc, tip = _git(root, "rev-parse", "-q", "--verify", "HEAD:" + repo)
+            old_rc, old = _git(root, "rev-parse", "-q", "--verify", "%s:%s" % (rhead, repo))
+            args = ["rev-list", tip.strip()] + (["^" + old.strip()] if old_rc == 0 else [])
+            _rc, out = _git(root / repo, *args)
+        memo[key] = set(out.split())
+    return memo[key]
+
+
+def _changes_code(root, link, memo):
+    """Whether the commit of `link` changes more than records (`agent/**` and the plan-box ledger): a tick commit names boxes too and moves no code. A submodule commit always does."""
+    if link.repo != ".":
+        return True
+    key = ("code", link.sha)
+    if key not in memo:
+        rc, out = _git(root, "diff-tree", "--no-commit-id", "--name-only", "-r", "-m", link.sha)
+        paths = [x for x in out.splitlines() if x]
+        memo[key] = bool(
+            rc or any(not x.startswith("agent/") and x != RECORD_LEDGER for x in paths)
+        )
+    return memo[key]
+
+
+def _code_after(root, base_name, rhead, ctx):
+    """The first landed code commit of any box of the plan that the snapshot `rhead` lacks, or "": a live receipt proves the plan's code, not its own box's alone."""
+    memo = ctx["memo"]
+    for (plan, _sig), links in ctx["links"].items():
+        if plan != base_name:
+            continue
+        for lk in links:
+            if lk.sha in _after(root, lk.repo, rhead, memo) and _changes_code(root, lk, memo):
+                return lk.sha
+    return ""
+
+
 def _live_receipts(root, rel, sig, landed, ctx):
     """`(good rows, why the others do not count)` of the box's live-proof rows."""
     good, why_not = [], []
@@ -292,7 +335,11 @@ def _live_receipts(root, rel, sig, landed, ctx):
         elif not all(_is_ancestor(root, lk.cited, rhead, memo) for lk in landed):
             why_not.append("row %s predates the box's landed code" % r.get("id"))
         else:
-            good.append(r)
+            missed = _code_after(pathlib.Path(root), rel.rsplit("/", 1)[-1], rhead, ctx)
+            if missed:
+                why_not.append("row %s predates code of its plan (%s)" % (r.get("id"), missed[:12]))
+            else:
+                good.append(r)
     return good, why_not
 
 
