@@ -1450,6 +1450,10 @@ const captchaKey = ciMode ? '' : siteKey;
     font-size: 1.5rem;
     margin: 0;
   }
+  /* No estimate yet, or none to be had: a heading without words is not announced. */
+  .pc-tier:empty {
+    display: none;
+  }
   .pc-route {
     display: grid;
     gap: 0.5rem;

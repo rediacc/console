@@ -8,11 +8,13 @@ import { existsSync } from 'node:fs';
  * Every static gate in this repo was green at the time, because not one of them loads a
  * page and looks at it. A site can satisfy 250 static checks and still ship a blank nav.
  *
- * The three things it asserts are the three the operator actually reported, in the order
- * they were reported:
+ * The first three things it asserts are the three the operator actually reported, in the order
+ * they were reported; the fourth is what axe found on every page family (2026-12-22):
  *   1. ZERO console errors and zero uncaught page errors.
  *   2. The primary navigation renders visible links.
  *   3. The language switcher opens AND switching actually changes locale.
+ *   4. No heading without words, no skipped heading level (the footer's included), and the
+ *      language button's name holds the language it shows. See `headingAndNameFindings`.
  *
  * It runs against `packages/www/dist`, never a dev server. A long-lived dev server in a
  * busy tree goes stale and reports failures that do not exist in the shipped site, which
@@ -73,6 +75,41 @@ async function openLangMenu(
     n = Math.max(n, await poll());
   }
   return n;
+}
+
+/**
+ * Three axe rules, checked without axe (it is installed for the account e2e tests only): `empty-heading`,
+ * `heading-order` over the headings a screen reader meets, and `label-content-name-mismatch` for the language
+ * buttons that show a language. Returns one line per problem.
+ */
+async function headingAndNameFindings(page: import('playwright').Page): Promise<string[]> {
+  const { headings, buttons } = await page.evaluate(() => ({
+    headings: [...document.querySelectorAll('h1, h2, h3, h4, h5, h6')]
+      .filter(
+        (h) => h.checkVisibility({ visibilityProperty: true }) && !h.closest('[aria-hidden="true"]')
+      )
+      .map((h) => ({
+        level: Number(h.localName[1]),
+        text: (h.getAttribute('aria-label') ?? h.textContent ?? '').trim(),
+        hasImage: h.querySelector('img[alt]:not([alt=""]), svg[aria-label]') !== null,
+        where: h.id ? `#${h.id}` : `${h.localName}.${h.className}`,
+      })),
+    buttons: [...document.querySelectorAll('.language-trigger')].map((b) => ({
+      name: b.getAttribute('aria-label'),
+      shown: (b.querySelector('.language-name')?.textContent ?? '').trim(),
+    })),
+  }));
+  const out: string[] = [];
+  headings.forEach((h, i) => {
+    if (!h.text && !h.hasImage) out.push(`heading without words: ${h.where}`);
+    const before = headings[i - 1];
+    if (before && h.level > before.level + 1)
+      out.push(`heading level skipped: h${before.level} then h${h.level} (${h.where})`);
+  });
+  for (const b of buttons)
+    if (b.name !== null && !b.name.includes(b.shown))
+      out.push(`the language button shows "${b.shown}" but is named "${b.name}"`);
+  return out;
 }
 
 interface Finding {
@@ -216,6 +253,9 @@ async function main(): Promise<void> {
       if (navLinks < 5)
         findings.push({ route, kind: 'nav', detail: `only ${navLinks} nav link(s) rendered` });
 
+      for (const detail of await headingAndNameFindings(page))
+        findings.push({ route, kind: 'a11y', detail });
+
       // The language switcher is an island: if it fails to hydrate, the trigger is inert and the visitor is stranded in one locale. Assert the whole path, not its markup.
       const hasTrigger = await page.locator('.language-trigger-icon').count();
       if (hasTrigger > 0) {
@@ -294,6 +334,38 @@ async function main(): Promise<void> {
         process.exit(1);
       }
 
+      // CONTROLS for the headings and the language button: each fault is reported once, and a page with none, or with the fault hidden, reports nothing.
+      const faults = await browser.newPage();
+      const lines = async (body: string) => {
+        await faults.setContent(body);
+        return headingAndNameFindings(faults);
+      };
+      const button = (name: string) =>
+        `<button class="language-trigger" aria-label="${name}"><span class="language-name">Deutsch</span></button>`;
+      const a11yCases: [string, string[], number][] = [
+        ['an empty heading', await lines('<h1>a</h1><h2 class="x"></h2>'), 1],
+        ['a skipped level', await lines('<h1>a</h1><h2>b</h2><h4 id="f">c</h4>'), 1],
+        ['a button named without its language', await lines(button('Sprache auswählen')), 1],
+        [
+          'nothing on a sound page',
+          await lines(
+            `<h1>a</h1><h2>b</h2><h3>c</h3><h2>d</h2><h5 hidden></h5>${button('Sprache auswählen: Deutsch')}`
+          ),
+          0,
+        ],
+      ];
+      await faults.close();
+      const a11yOk = a11yCases.every(([, found, expected]) => found.length === expected);
+      for (const [name, found, expected] of a11yCases)
+        console.log(
+          `  ${found.length === expected ? '\x1b[32mPASS\x1b[0m' : '\x1b[31mFAIL\x1b[0m'}  CONTROL: ${name} is reported ${expected} time(s) (${found.join('; ')})`
+        );
+      if (!a11yOk) {
+        await browser.close();
+        await close();
+        process.exit(1);
+      }
+
       // CONTROL: a page whose island is deliberately broken must be REPORTED, or a green run here means nothing. Inject a throwing script and require a console finding.
       const page = await browser.newPage();
       const seen: string[] = [];
@@ -339,7 +411,7 @@ async function main(): Promise<void> {
     process.exit(1);
   }
   console.log(
-    `\x1b[32m✓\x1b[0m ${checked} route(s): no console errors, nav renders, language switching works.` +
+    `\x1b[32m✓\x1b[0m ${checked} route(s): no console errors, nav renders, language switching works, headings and the language button name are sound.` +
       (degraded.length
         ? `\n  ${degraded.length} route(s) never reached network quiet and were checked after \`domcontentloaded\` instead: ${degraded.join(', ')}. A request that never finishes (a CDN video in a sandboxed container) does that; the assertions still ran.`
         : '')

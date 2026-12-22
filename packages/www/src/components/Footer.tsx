@@ -103,11 +103,11 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
             </ul>
           </nav>
 
-          {/* Product Column */}
+          {/* Product Column. The column titles are h2, not h4: whatever level a page's last heading has, an h2 never skips one. */}
           <nav className="footer-column" aria-labelledby="footer-product-heading">
-            <h4 className="footer-heading" id="footer-product-heading">
+            <h2 className="footer-heading" id="footer-product-heading">
               {t('footer.columns.product')}
-            </h4>
+            </h2>
             <ul className="footer-list">
               <li>
                 <a
@@ -180,9 +180,9 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
 
           {/* Organization Column */}
           <nav className="footer-column" aria-labelledby="footer-org-heading">
-            <h4 className="footer-heading" id="footer-org-heading">
+            <h2 className="footer-heading" id="footer-org-heading">
               {t('footer.columns.organization')}
-            </h4>
+            </h2>
             <ul className="footer-list">
               <li>
                 <a
@@ -227,9 +227,9 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
 
           {/* Legal Column */}
           <nav className="footer-column" aria-labelledby="footer-legal-heading">
-            <h4 className="footer-heading" id="footer-legal-heading">
+            <h2 className="footer-heading" id="footer-legal-heading">
               {t('footer.columns.legal')}
-            </h4>
+            </h2>
             <ul className="footer-list">
               <li>
                 <a

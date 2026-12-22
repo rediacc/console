@@ -59,7 +59,7 @@ const NewsletterHeader: React.FC<{
   if (variant === 'footer') {
     return (
       <div className="newsletter-header">
-        <h4 className="footer-heading">{t('newsletter.title')}</h4>
+        <h2 className="footer-heading">{t('newsletter.title')}</h2>
         <p className="newsletter-footer-desc">{t('newsletter.description')}</p>
       </div>
     );

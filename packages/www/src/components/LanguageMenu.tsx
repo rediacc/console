@@ -305,13 +305,14 @@ const LanguageMenu: React.FC<LanguageMenuProps> = ({
     }
 
     // flag-name and full-list variants
+    // The name holds the language the button shows, so a voice user can say what they see (WCAG 2.5.3).
     return (
       <button
         type="button"
         ref={triggerRef}
         className={`language-trigger ${className ?? ''}`}
         onClick={() => setIsOpen(!isOpen)}
-        aria-label={ariaLabel}
+        aria-label={`${ariaLabel}: ${getLanguageName(currentLang)}`}
         aria-expanded={isOpen}
         aria-haspopup="menu"
         data-track="cta_click"
