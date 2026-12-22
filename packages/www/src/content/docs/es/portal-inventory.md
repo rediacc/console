@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15
 language: es
-sourceHash: "a3db929d1bd05adc"
-sourceCommit: "603cfcbf513eacf735cd0511bb0ffe910b28a252"
+sourceHash: "73778dfdcc7a63a1"
+sourceCommit: "179579d10a0f5e61d32cf703b58c6ba864638a9a"
 ---
 
 # Inventario del portal
@@ -20,7 +20,7 @@ El inventario es la página de inicio del portal, en **/account/dashboard**. Res
 La franja situada sobre las tarjetas tiene tres mosaicos, en este orden:
 
 - **Almacenamiento de copias** muestra el espacio de copias alojado que se usa respecto a la cuota del plan. Si las máquinas informan de copias fallidas en las últimas 24 horas, el mosaico añade el recuento y cuántas máquinas han respondido.
-- **Plazas de máquina** muestra las plazas ocupadas respecto al total de la suscripción. Una máquina ocupa una plaza mientras se emite o renueva una licencia en ella y durante las 5 horas siguientes.
+- **Plazas de máquina** muestra las plazas ocupadas respecto al total de la suscripción. Una máquina ocupa una plaza mientras se emite o renueva una licencia en ella y durante las 5 horas siguientes. Una segunda línea cuenta las máquinas distintas de este mes (UTC) frente al límite mensual y se pone en ámbar al acercarse a él.
 - **Créditos de IA** muestra los créditos que quedan, o `Con tu propio proveedor` cuando la organización usa su propio proveedor de modelos.
 
 Cada mosaico se rellena cuando llega su respuesta, así que una respuesta lenta nunca bloquea a las demás.

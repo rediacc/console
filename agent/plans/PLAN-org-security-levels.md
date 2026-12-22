@@ -302,9 +302,10 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
   Depends on: D1, D2.
   Needs: none
     (ticked) 2026-12-06T04:40:48Z by d778be9d: commit:d23ab6822c cd private/account/web && npx vitest run invite-domains.test.tsx rc 0
-- [ ] I1 [writer] Docs and translations for phases 3-5: organization-security.md (sessions, the three floors, invite domains, mandatory mails), then the new keys and the page into the 12 other locales (sonnet), hashes locked. Accept: `npm run check:ci-i18n-hashes` rc 0, `npm run check:ci-i18n-www-translation-freshness` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
+- [x] I1 [writer] Docs and translations for phases 3-5: organization-security.md (sessions, the three floors, invite domains, mandatory mails), then the new keys and the page into the 12 other locales (sonnet), hashes locked. Accept: `npm run check:ci-i18n-hashes` rc 0, `npm run check:ci-i18n-www-translation-freshness` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
   Depends on: S3, K4, D3.
   Needs: none
+    (ticked) 2026-12-22T22:58:18Z by d778be9d: landed commit:8a65a353e7: sessions, the three floors, invite domains and mandatory mails in 13 languages; check:ci-i18n-hashes rc=0, check:ci-i18n-www-translation-freshness rc=0, check:ci-i18n-completeness rc=0, check:ci-prose-style rc=0
 - [ ] LV5 [live] On bench eu with the branch deployed: an invitation to an unlisted domain is refused in the portal, a listed subdomain is admitted, and a member who opted out of the new-device mail receives it after the org makes it mandatory. Accept: the refusal body, the received mail and screenshots recorded in the box tick.
   Depends on: I1.
   Needs: bench-deploy
@@ -370,9 +371,10 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
   Depends on: A1.
   Needs: none
     (ticked) 2026-12-06T04:41:03Z by d778be9d: commit:5c193722a1 cd private/account/web && npx vitest run pending-changes.test.tsx rc 0
-- [ ] I2 [writer] Docs and translations for phases 6-8: organization-security.md (levels with their values generated from the registry, Custom, the preview, the checklist and score, the approval and drift rules), then the new keys and the page into the 12 other locales (sonnet), hashes locked. Accept: `npm run check:ci-i18n-hashes` rc 0, `npm run check:ci-i18n-www-translation-freshness` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
+- [x] I2 [writer] Docs and translations for phases 6-8: organization-security.md (levels with their values generated from the registry, Custom, the preview, the checklist and score, the approval and drift rules), then the new keys and the page into the 12 other locales (sonnet), hashes locked. Accept: `npm run check:ci-i18n-hashes` rc 0, `npm run check:ci-i18n-www-translation-freshness` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
   Depends on: P4, C2, A2, A4.
   Needs: none
+    (ticked) 2026-12-22T22:58:25Z by d778be9d: landed commit:8a65a353e7: levels, Custom, preview, checklist, approval and drift in 13 languages; check:ci-i18n-hashes rc=0, check:ci-i18n-www-translation-freshness rc=0, check:ci-i18n-completeness rc=0, check:ci-prose-style rc=0
 - [ ] LV8 [live] On bench eu with the branch deployed, an org at Hardened with one admin: the admin loosens the idle lock, gets the pending banner, the owner approves, the drift notice and mails reach the owner and the security contact; in an org with only its owner, a loosening applies after the 24 h seam and a cancel stops a second one. Accept: the pending rows, the mails, the events and screenshots recorded in the box tick.
   Depends on: I2, A3.
   Needs: bench-deploy
@@ -387,9 +389,10 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
   Depends on: X1.
   Needs: none
     (ticked) 2026-12-22T07:48:32Z by d778be9d: box judge tick: landed commit:c58627750542 commit:ef9a36f47e5e; 5/5 clause(s) met; accept: 1 command(s) rc 0
-- [ ] X3 [writer] Legal pages per D11: packages/www/src/content/docs/en/legal-soc2.md and legal-iso27001.md gain the settings-to-controls section, and a shared test asserts every control id in the registry appears on its page; then the 12 other locales (sonnet), hashes locked. Accept: `cd packages/shared && npx vitest run src/policy/__tests__/security-levels-controls-doc.test.ts` rc 0, `npm run check:ci-i18n-www-translation-freshness` rc 0, `npm run check:ci-i18n-docs-untranslated` rc 0 and `npm run check:ci-prose-style` rc 0.
+- [x] X3 [writer] Legal pages per D11: packages/www/src/content/docs/en/legal-soc2.md and legal-iso27001.md gain the settings-to-controls section, and a shared test asserts every control id in the registry appears on its page; then the 12 other locales (sonnet), hashes locked. Accept: `cd packages/shared && npx vitest run src/policy/__tests__/security-levels-controls-doc.test.ts` rc 0, `npm run check:ci-i18n-www-translation-freshness` rc 0, `npm run check:ci-i18n-docs-untranslated` rc 0 and `npm run check:ci-prose-style` rc 0.
   Depends on: X1.
   Needs: none
+    (ticked) 2026-12-22T22:58:31Z by d778be9d: landed commit:8a65a353e7: vitest run src/policy/__tests__/security-levels-controls-doc.test.ts 30 tests rc=0, check:ci-i18n-www-translation-freshness rc=0, check:ci-i18n-docs-untranslated rc=0, check:ci-prose-style rc=0
 - [ ] LV9 [live] On bench eu with the branch deployed: the owner exports JSON and CSV, both list every registry entry with the org's values and the LV8 approver, and the export event reads back. Accept: both files' row counts, one sample row and the event row recorded in the box tick.
   Depends on: X2, X3.
   Needs: bench-deploy

@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15
 language: tr
-sourceHash: "a3db929d1bd05adc"
-sourceCommit: "603cfcbf513eacf735cd0511bb0ffe910b28a252"
+sourceHash: "73778dfdcc7a63a1"
+sourceCommit: "179579d10a0f5e61d32cf703b58c6ba864638a9a"
 ---
 
 # Portal Envanteri
@@ -20,7 +20,7 @@ Envanter, **/account/dashboard** adresindeki portal ana sayfasıdır. İki soruy
 Kartların üstündeki şerit, şu sırayla üç kutucuk içerir:
 
 - **Yedek depolama**, barındırılan yedek alanının plan kotasına göre ne kadarının kullanıldığını gösterir. Makineler son 24 saatte başarısız yedek bildirirse kutucuk sayıyı ve kaç makinenin yanıt verdiğini de ekler.
-- **Makine yuvaları**, aboneliğin toplamına göre kullanımdaki yuvaları gösterir. Bir makine, üzerinde bir lisans düzenlenirken veya yenilenirken ve sonrasındaki 5 saat boyunca bir yuva tutar.
+- **Makine yuvaları**, aboneliğin toplamına göre kullanımdaki yuvaları gösterir. Bir makine, üzerinde bir lisans düzenlenirken veya yenilenirken ve sonrasındaki 5 saat boyunca bir yuva tutar. İkinci satır, bu ayki farklı makineleri (UTC) aylık sınıra göre sayar ve sınıra yaklaşınca kehribar rengine döner.
 - **Yapay zeka kredisi**, kalan krediyi gösterir. Kuruluş kendi model sağlayıcısını kullanıyorsa `Kendi sağlayıcınız kullanılıyor` yazar.
 
 Her kutucuk kendi yanıtı geldiğinde dolar, bu yüzden yavaş bir yanıt diğerlerini hiçbir zaman engellemez.

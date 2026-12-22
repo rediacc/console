@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15
 language: pt
-sourceHash: "a3db929d1bd05adc"
-sourceCommit: "603cfcbf513eacf735cd0511bb0ffe910b28a252"
+sourceHash: "73778dfdcc7a63a1"
+sourceCommit: "179579d10a0f5e61d32cf703b58c6ba864638a9a"
 ---
 
 # Inventário do portal
@@ -20,7 +20,7 @@ O inventário é a página inicial do portal, em **/account/dashboard**. Respond
 A faixa acima dos cartões tem três blocos, nesta ordem:
 
 - **Armazenamento de backup** mostra o espaço de backup alojado utilizado face à quota do plano. Quando as máquinas reportam backups com falha nas últimas 24 horas, o bloco acrescenta a contagem e quantas máquinas responderam.
-- **Slots de máquina** mostra os slots em utilização face ao total da subscrição. Uma máquina ocupa um slot enquanto uma licença é emitida ou renovada nela e durante as 5 horas seguintes.
+- **Slots de máquina** mostra os slots em utilização face ao total da subscrição. Uma máquina ocupa um slot enquanto uma licença é emitida ou renovada nela e durante as 5 horas seguintes. Uma segunda linha conta as máquinas diferentes deste mês (UTC) face ao limite mensal e fica âmbar quando se aproxima dele.
 - **Créditos de IA** mostra os créditos restantes, ou `A usar o seu próprio fornecedor` quando a organização utiliza o seu próprio fornecedor de modelos.
 
 Cada bloco é preenchido assim que a sua resposta chega, pelo que uma resposta lenta nunca bloqueia as outras.
