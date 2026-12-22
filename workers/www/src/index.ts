@@ -220,6 +220,14 @@ function isAccountApiPath(pathname: string): boolean {
   return pathname.startsWith('/account/api/') || pathname === '/account/api';
 }
 
+/** The public endpoints the website's own pages call, each by its exact path: `/partner/` also holds the signed-in partner routes, which stay with the regional workers. */
+const PUBLIC_SITE_ENDPOINTS = new Set([
+  '/account/api/v1/partner/apply',
+  '/account/api/v1/partners/directory',
+  '/account/api/v1/pricing/estimate',
+  '/account/api/v1/pricing/quote',
+]);
+
 // Account API: served here only on PR previews (env.DB bound by deploy-www.sh). On stable / edge the regional workers serve it. Public marketing endpoints (contact submit, newsletter subscribe) are forwarded via the ACCOUNT service binding so the forms on
 // www.rediacc.com keep working; everything else 410s so the SPA
 // region picker routes authenticated traffic to the right region.
@@ -228,6 +236,7 @@ function handleAccountApi(request: Request, env: Env, url: URL): Response | Prom
     return accountApp.fetch(request, env);
   }
   const isPublicMarketingEndpoint =
+    PUBLIC_SITE_ENDPOINTS.has(url.pathname) ||
     url.pathname.startsWith('/account/api/v1/contact/') ||
     url.pathname.startsWith('/account/api/v1/newsletter/');
   if (isPublicMarketingEndpoint && env.ACCOUNT) {

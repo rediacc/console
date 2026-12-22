@@ -335,6 +335,37 @@ describe('fetch handler — /account/api/* routing', () => {
     expect(res.status).toBe(200);
   });
 
+  // 2026-12-22: the partner form, the partner directory and the price calculator call their own origin and got a 410 on the live site.
+  test.each([
+    '/account/api/v1/partner/apply',
+    '/account/api/v1/partners/directory',
+    '/account/api/v1/pricing/estimate',
+    '/account/api/v1/pricing/quote',
+  ])('%s forwards to the ACCOUNT binding', async (path) => {
+    const env = mkEnv(
+      () => new Response('not found', { status: 404 }),
+      (req) => new Response(new URL(req.url).pathname, { status: 200 })
+    );
+    const res = path.endsWith('/directory') ? await hit(path, env) : await post(path, {}, env);
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe(path);
+  });
+
+  // CONTROL: the signed-in partner routes share the prefix and stay with the regional workers.
+  test.each([
+    '/account/api/v1/partner/offers',
+    '/account/api/v1/partner/apply/extra',
+    '/account/api/v1/partners',
+    '/account/api/v1/pricing',
+  ])('%s still answers 410 with ACCOUNT bound', async (path) => {
+    const env = mkEnv(
+      () => new Response('not found', { status: 404 }),
+      () => new Response('should not be called', { status: 500 })
+    );
+    expect((await hit(path, env)).status).toBe(410);
+    expect(env.ACCOUNT?.fetch).not.toHaveBeenCalled();
+  });
+
   test('non-marketing /account/api endpoints still 410 even with ACCOUNT bound', async () => {
     // /auth/login etc. is the SPA's responsibility — region picker decides which regional worker to hit. Forwarding it from www would skip that selection.
     const env = mkEnv(
