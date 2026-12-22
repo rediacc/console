@@ -222,6 +222,8 @@ describe('CLI contract', () => {
     excluded.push('server status', 'server upgrade', 'server backup', 'server cert apply');
     // Judged against every config the caller can read: an executor would judge against its own configs and could delete an image the caller's config names.
     excluded.push('repo admin orphan list', 'repo admin orphan delete');
+    // Reads a source tree on the caller's disk (--path) or the caller's own computer, and asks the caller's renet for the verdict.
+    excluded.push('repo import-check');
 
     for (const pathKey of excluded) {
       const cmd = getCommand(pathKey);
