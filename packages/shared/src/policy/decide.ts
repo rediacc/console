@@ -255,9 +255,20 @@ function clusterRule(ctx: DecisionContext, policyCtx: PolicyContext): Decision |
   return null;
 }
 
+/**
+ * What a grand-repo refusal says the command would do. A repo the config does not name is refused
+ * like a grand (it never counts as a fork), but calling it one would be false: it was not found.
+ */
+function grandSubject(ctx: DecisionContext, grandWords: string): string {
+  const label = ctx.target.repo?.name ?? POLICY_DEFAULTS.UNNAMED_REPO;
+  return ctx.target.repo?.state === 'unresolved'
+    ? `names ${label}, a repository that was not found in this config and is refused like a grand repo`
+    : `would change ${label}, ${grandWords}`;
+}
+
 function grandRule(ctx: DecisionContext, policyCtx: PolicyContext): Decision | null {
   const repoName = ctx.target.repo?.name;
-  const label = repoName ?? POLICY_DEFAULTS.UNNAMED_REPO;
+  const subject = grandSubject(ctx, 'a grand repo (not a fork)');
   const ceiling = evaluateEffectivePolicy(ctx.policy ?? noPolicy, {
     ...policyCtx,
     isGrandRepo: true,
@@ -265,7 +276,7 @@ function grandRule(ctx: DecisionContext, policyCtx: PolicyContext): Decision | n
   if (!ceiling.allowed) {
     return deny(
       'GRAND_REPO_DENIED',
-      `"rdc ${ctx.command.pathKey}" would change ${label}, a grand repo (not a fork). ${ceiling.reason}`,
+      `"rdc ${ctx.command.pathKey}" ${subject}. ${ceiling.reason}`,
       forkHint(repoName)
     );
   }
@@ -273,29 +284,26 @@ function grandRule(ctx: DecisionContext, policyCtx: PolicyContext): Decision | n
   if (!grandOptInCovers(ctx, repoName)) {
     return deny(
       'AGENT_OPT_IN_MISSING',
-      `"rdc ${ctx.command.pathKey}" would change ${label}, a grand repo (not a fork), and no grand-repo opt-in set by a human covers it.${wildcardNote(ctx)}`,
+      `"rdc ${ctx.command.pathKey}" ${subject}, and no grand-repo opt-in set by a human covers it.${wildcardNote(ctx)}`,
       forkHint(repoName)
     );
   }
-  return approvalRule(ctx, repoName, label);
+  return approvalRule(ctx, repoName);
 }
 
 /**
  * Rule 6: the approval an agent cleared by rule 5 still needs on the grand. The opt-in is a
  * pre-approval: it stands in for a `click`, never for a `tap`.
  */
-function approvalRule(
-  ctx: DecisionContext,
-  repoName: string | undefined,
-  label: string
-): Decision | null {
+function approvalRule(ctx: DecisionContext, repoName: string | undefined): Decision | null {
+  const subject = grandSubject(ctx, 'a grand repo');
   const tier = ctx.command.grandApproval;
   if (tier === 'tap') {
     if (ctx.confirmation.tapped) return null;
     return {
       verdict: 'needs_confirmation',
       code: 'CONFIRMATION_REQUIRED',
-      reason: `"rdc ${ctx.command.pathKey}" would change ${label}, a grand repo, and needs a security-key tap on this exact call; a pre-approval does not cover it.`,
+      reason: `"rdc ${ctx.command.pathKey}" ${subject}, and needs a security-key tap on this exact call; a pre-approval does not cover it.`,
       next: { confirm: { argument: 'confirm', value: repoName ?? ctx.command.pathKey }, tap: true },
     };
   }
@@ -304,7 +312,7 @@ function approvalRule(
     return {
       verdict: 'needs_confirmation',
       code: 'CONFIRMATION_REQUIRED',
-      reason: `"rdc ${ctx.command.pathKey}" is destructive and would change ${label}, a grand repo. Confirm to proceed.`,
+      reason: `"rdc ${ctx.command.pathKey}" is destructive and ${subject}. Confirm to proceed.`,
       next: { confirm: { argument: 'confirm', value: repoName ?? ctx.command.pathKey } },
     };
   }

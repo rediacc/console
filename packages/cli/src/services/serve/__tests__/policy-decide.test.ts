@@ -126,6 +126,33 @@ describe('authorize: no policy document (the executor fails closed on a grand re
   });
 });
 
+describe('authorize: a ref the config does not name', () => {
+  const UNKNOWN: DecisionTarget = { ...GRAND, repo: { name: 'nope', state: 'unresolved' } };
+  const base = { principal: OWNER, commandPath: 'repo up', target: UNKNOWN } as const;
+
+  it('is refused with no policy as not found, with the code and the next step of before', () => {
+    const got = outcome({ ...base, config: configWith() }) as Decision;
+    expect(got).toMatchObject({
+      verdict: 'deny',
+      code: 'GRAND_REPO_DENIED',
+      next: { run: 'rdc repo fork nope --tag <tag>' },
+    });
+    expect(got.reason).toContain('nope, a repository that was not found in this config');
+    expect(got.reason).not.toContain('a grand repo (not a fork)');
+  });
+
+  it('is refused for an agent under a policy as not found', () => {
+    const got = outcome({ ...base, config: configWith(GRAND_OK), agentGrant: grantOf() });
+    expect(got).toMatchObject({ verdict: 'deny', code: 'AGENT_OPT_IN_MISSING' });
+    expect((got as Decision).reason).toContain('was not found in this config');
+  });
+
+  it('still calls a grand a grand (control)', () => {
+    const got = outcome({ ...base, target: GRAND, config: configWith() }) as Decision;
+    expect(got.reason).toContain('shop, a grand repo (not a fork)');
+  });
+});
+
 describe('authorize: a remote-MCP grant principal', () => {
   const base = { principal: OWNER, commandPath: 'repo up', target: GRAND } as const;
 

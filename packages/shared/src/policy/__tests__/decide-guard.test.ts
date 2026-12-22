@@ -41,6 +41,69 @@ describe('the fork hint (K2)', () => {
   });
 });
 
+describe('a repo the config does not name', () => {
+  const target: DecisionContext['target'] = {
+    repo: { name: 'nope', state: 'unresolved' },
+    isOpsVm: false,
+  };
+  const NOT_FOUND = 'nope, a repository that was not found in this config';
+
+  it('is refused without an opt-in as not found', () => {
+    const got = decide(ctx({ target, overrides: NO_OPT_IN }));
+    expect(got).toMatchObject({
+      verdict: 'deny',
+      code: 'AGENT_OPT_IN_MISSING',
+      next: { run: 'rdc repo fork nope --tag <tag>' },
+    });
+    expect(got.reason).toContain(NOT_FOUND);
+    expect(got.reason).not.toContain('a grand repo (not a fork)');
+  });
+
+  it('is refused by the policy ceiling as not found', () => {
+    const got = decide(
+      ctx({
+        target,
+        principal: { kind: 'human', userEmail: 'owner@example.com', orgRole: 'member' },
+        policy: {
+          org: { version: 1, defaults: { commands: { allow: ['*'] } } },
+          locked: [],
+          ignoredLocked: [],
+        },
+      })
+    );
+    expect(got).toMatchObject({ verdict: 'deny', code: 'GRAND_REPO_DENIED' });
+    expect(got.reason).toContain(NOT_FOUND);
+    expect(got.reason).not.toContain('a grand repo (not a fork)');
+  });
+
+  it.each(['tap', undefined] as const)('asks for confirmation as not found (tier %s)', (tier) => {
+    const command = { pathKey: 'repo merge', grandGuard: true, destructive: true } as const;
+    const got = decide(
+      ctx({
+        target,
+        command: tier ? { ...command, grandApproval: tier } : command,
+        overrides: { grandRepos: ['nope'], clusterOps: null, source: 'env' },
+      })
+    );
+    expect(got.code).toBe('CONFIRMATION_REQUIRED');
+    expect(got.reason).toContain(NOT_FOUND);
+  });
+
+  it('never counts as a fork: a fork passes where it is refused', () => {
+    const fork: DecisionContext['target'] = {
+      repo: { name: 'nope', state: 'fork' },
+      isOpsVm: false,
+    };
+    expect(decide(ctx({ target: fork, overrides: NO_OPT_IN })).verdict).toBe('allow');
+    expect(decide(ctx({ target, overrides: NO_OPT_IN })).verdict).toBe('deny');
+  });
+
+  it('leaves a command that names no repo with the grand sentence (control)', () => {
+    const got = decide(ctx({ target: { isOpsVm: false }, overrides: NO_OPT_IN }));
+    expect(got.reason).toContain('a grand repo (not a fork)');
+  });
+});
+
 describe('a wildcard opt-in', () => {
   /** The product AI's opt-in: an agent grant row (rdc serve, the AI chat tools, remote MCP). */
   const productAi: DecisionContext['overrides'] = {
