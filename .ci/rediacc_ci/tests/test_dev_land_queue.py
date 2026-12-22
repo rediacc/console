@@ -4030,3 +4030,19 @@ def test_tip_step_refuses_a_tsconfig_reached_through_a_symlinked_directory(tmp_p
     subprocess.run(["git", "add", "tsconfig.json"], cwd=outside, check=True)
     (root / "private" / "link").symlink_to(outside)
     assert lq.tip_step_argv(root, "typecheck private/link/tsconfig.json") is None
+
+
+def test_a_network_gate_started_through_the_heavy_lock_is_skipped_by_its_id():
+    """check:deps runs as `core_lease.py heavy-lock -- npm run check:deps`, and the prefix match read that label as no gate, so a registry release set lease d778be9d-1555 aside (entry 2958)."""
+    wrapped = "gate python3 .ci/rediacc_ci/core_lease.py heavy-lock -- npm run check:deps"
+    plain = "gate npm run check:ci-lane-budget"
+    skips = {"check:deps", "check:ci-lane-budget"}
+    assert lq.skipped_labels([wrapped, plain], skips) == [wrapped, plain]
+    # CONTROL: a gate outside the skip set, another wrapper and an extra argument stay the lease's red.
+    kept = [
+        "gate python3 .ci/rediacc_ci/core_lease.py heavy-lock -- npm run check:lint",
+        "gate python3 tools/other.py -- npm run check:deps",
+        wrapped + " -- --fix",
+        "pytest check:deps",
+    ]
+    assert lq.skipped_labels(kept, skips) == []

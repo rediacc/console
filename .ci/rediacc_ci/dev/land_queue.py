@@ -1599,6 +1599,8 @@ def step_compare(root, out, labels, run_step, is_foreign=None):
 
 
 GATE_LABEL_PREFIX = "gate npm run "
+# A gate that needs the heavy lock runs as `core_lease.py heavy-lock -- npm run <id>` (check:deps); only that wrapper is read through, and nothing may follow the id.
+HEAVY_GATE_LABEL_PREFIX = "gate python3 .ci/rediacc_ci/core_lease.py heavy-lock -- npm run "
 
 
 def landing_skipped_gates(root):
@@ -1616,11 +1618,12 @@ def landing_skipped_gates(root):
 
 
 def skipped_labels(labels, skips):
-    """The step labels of `labels` that run one gate of `skips` (`gate npm run <id>`)."""
+    """The step labels of `labels` that run one gate of `skips` (`gate npm run <id>`, or the same through the heavy lock)."""
     return [
         label
         for label in labels
-        if label.startswith(GATE_LABEL_PREFIX) and label[len(GATE_LABEL_PREFIX) :].strip() in skips
+        for prefix in (GATE_LABEL_PREFIX, HEAVY_GATE_LABEL_PREFIX)
+        if label.startswith(prefix) and label[len(prefix) :].strip() in skips
     ]
 
 
