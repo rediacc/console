@@ -610,13 +610,13 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-landing-page-video-start.md` | approved | 38 | 6 | 0 | 4582 |
 | `agent/plans/PLAN-lease-backlog.md` | approved | 50 | 0 | 8 | 9040 |
 | `agent/plans/PLAN-legal-wording-consistency.md` | draft | 84 | 0 | 10 | 13912 |
-| `agent/plans/PLAN-licensing-monthly-machines.md` | approved | 104 | 12 | 0 | 25689 |
+| `agent/plans/PLAN-licensing-monthly-machines.md` | approved | 106 | 10 | 2 | 26033 |
 | `agent/plans/PLAN-lint-css-ci-wiring.md` | compacted | 54 | 0 | 0 | 4377 |
 | `agent/plans/PLAN-lint-rule-matrix-probe.md` | compacted | 50 | 0 | 0 | 3583 |
 | `agent/plans/PLAN-local-first-delivery.md` | approved | 117 | 1 | 14 | 26550 |
 | `agent/plans/PLAN-local-load-github-feed.md` | approved | 76 | 4 | 8 | 26753 |
 | `agent/plans/PLAN-localize-cheat-sheet-rendering.md` | compacted | 50 | 0 | 0 | 4488 |
-| `agent/plans/PLAN-machine-access-approvals.md` | approved | 211 | 23 | 8 | 29863 |
+| `agent/plans/PLAN-machine-access-approvals.md` | approved | 212 | 22 | 9 | 30056 |
 | `agent/plans/PLAN-multi-region-bench.md` | approved | 350 | 2 | 21 | 61010 |
 | `agent/plans/PLAN-multicluster-local-suite.md` | proposed | 67 | 1 | 5 | 13023 |
 | `agent/plans/PLAN-native-host-rdc-feedback.md` | approved | 50 | 1 | 8 | 11124 |
@@ -695,7 +695,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-sentence-aware-wrapping.md` | compacted | 38 | 0 | 0 | 2804 |
 | `agent/plans/PLAN-settings-ui-components.md` | approved | 55 | 0 | 7 | 16079 |
 | `agent/plans/PLAN-settings-ui-gates.md` | approved | 77 | 1 | 8 | 12979 |
-| `agent/plans/PLAN-settings-ui-migration.md` | approved | 80 | 7 | 4 | 43817 |
+| `agent/plans/PLAN-settings-ui-migration.md` | approved | 84 | 3 | 8 | 44421 |
 | `agent/plans/PLAN-shell-command-gate-regex-fix.md` | compacted | 39 | 0 | 0 | 3165 |
 | `agent/plans/PLAN-shell-resource-profiling.md` | compacted | 38 | 0 | 0 | 3311 |
 | `agent/plans/PLAN-silent-failure-sweep.md` | approved | 224 | 0 | 10 | 31803 |
