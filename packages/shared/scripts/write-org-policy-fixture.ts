@@ -1,4 +1,3 @@
-#!/usr/bin/env npx tsx
 /**
  * Org-policy TypeScript-signed fixture writer
  *

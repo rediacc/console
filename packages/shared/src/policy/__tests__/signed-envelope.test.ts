@@ -1,8 +1,11 @@
 /**
  * The signed org policy object (PLAN-fu-foundation FD14): what verifies, what each refusal code means, the serial floor, and the byte-for-byte agreement with renet's Go twin (private/renet/pkg/orgpolicy) through two signed fixtures, one made by each side and read by the other.
  */
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
@@ -386,6 +389,28 @@ describe('cross-language fixtures', () => {
     expect(readFileSync(fileURLToPath(goSigned)).equals(readFileSync(goUpstream))).toBe(true);
     expect(readFileSync(fileURLToPath(tsSigned)).equals(readFileSync(tsUpstream))).toBe(true);
   });
+
+  it('writes a TS-signed fixture with the writer script that verifies and keeps the tracked key', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'org-policy-fixture-'));
+    try {
+      const out = join(dir, 'ts-signed.json');
+      const script = fileURLToPath(
+        new URL('../../../scripts/write-org-policy-fixture.ts', import.meta.url)
+      );
+      execFileSync('npx', ['tsx', script, out], { stdio: 'pipe' });
+      const written = JSON.parse(readFileSync(out, 'utf-8')) as Fixture;
+      const tracked = JSON.parse(readFileSync(fileURLToPath(tsSigned), 'utf-8')) as Fixture;
+      expect(written.publicKey).toBe(tracked.publicKey);
+      const verdict = await verifyOrgPolicy(written.envelope, {
+        trustedKeys: [written.publicKey],
+        orgId: written.orgId,
+        nowSeconds: written.nowSeconds,
+      });
+      expect(verdict.ok).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 60_000);
 
   it('derives the same key from a label as the Go tests', async () => {
     const fixture = JSON.parse(readFileSync(fileURLToPath(goSigned), 'utf-8')) as Fixture;
