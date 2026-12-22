@@ -13,6 +13,7 @@ NOON = datetime.datetime(2026, 12, 22, 11, 0, tzinfo=datetime.UTC)
 NIGHT = datetime.datetime(2026, 12, 22, 2, 0, tzinfo=datetime.UTC)  # 03:00 in Berlin
 RDC = ["./rdc.sh", "--config", "eu-bench"]
 RESTART = [*RDC, "machine", "restart-services", "hostinger", "--include-docker"]
+ONE = "rdc machine restart-services hostinger --repo nextcloud"
 
 
 @pytest.mark.parametrize("now", [NOON, NIGHT])
@@ -55,6 +56,12 @@ def test_a_protected_repository_is_refused_at_any_hour(shape, repo, now):
             "-c",
             "rdc machine restart-services hostinger && rdc repo up x --repo nextcloud",
         ],
+        # Review f328165c.1: a command inside the single-repository one.
+        [*RDC, "term", "connect", "hostinger", "-c", ONE + " $(systemctl restart docker)"],
+        [*RDC, "term", "connect", "hostinger", "-c", ONE + " `reboot`"],
+        [*RDC, "machine", "restart-services", "hostinger", "--repo", "x$(reboot)"],
+        [*RDC, "machine", "restart-services", "hostinger", "--repo", ""],
+        [*RDC, "machine", "restart-services", "hostinger", "--repo"],
     ],
 )
 def test_a_restart_of_everything_waits_for_the_night(argv):

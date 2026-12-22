@@ -21,15 +21,12 @@ MAP_REL = ".ci/config/proof-tiers.json"
 ROUND_MARGIN_MIN = 45
 # The targets that must carry a list: a map without one refuses, it does not open the machine.
 REQUIRED = ("hostinger",)
-# The rdc verbs and remote commands that restart repositories. `restart-services --repo <name>` restarts that one alone.
+# The rdc verbs and remote commands that restart repositories. `restart-services --repo <name>` restarts that one alone (`_restarts_one`).
 RESTART_RE = re.compile(
     r"\brestart-services\b|\bmachine\s+(?:setup|provision|update|reboot)\b|\bdaemons?[ -](?:upgrade|restart)\b"
     r"|\bsystemctl\s+(?:restart|stop|kill)\b|\b(?:reboot|shutdown|poweroff)\b"
 )
-# That one clause is taken out of the text before the rest is searched, so it excuses no other restart beside it (review 7596468a.2).
-ONE_REPO_RE = re.compile(
-    r"(?:\bmachine\s+)?\brestart-services\b[^;&|\n]*\s--repo(?:=|\s+)[^\s;&|]+[^;&|\n]*"
-)
+PLAIN_WORD_RE = re.compile(r"[\w.:@/=,-]+")
 
 
 class ProtectedListError(ValueError):
@@ -73,6 +70,14 @@ def _names(argv: Sequence[str], repos: Sequence[str]) -> str:
     return ""
 
 
+def _restarts_one(argv: Sequence[str]) -> bool:
+    """Whether `argv` is the plain command `... machine restart-services <m> --repo <name>`. Every word must be plain, so no shell text can carry a second command beside it (reviews 7596468a.2 and f328165c.1); the same command inside a `-c` string is judged like a full restart."""
+    if "restart-services" not in argv or not all(PLAIN_WORD_RE.fullmatch(w) for w in argv):
+        return False
+    named = any(a == "--repo" and not b.startswith("-") for a, b in itertools.pairwise(argv))
+    return named or any(re.fullmatch(r"--repo=[^=]+", w) for w in argv)
+
+
 def _concerns(argv: Sequence[str], target: str, entry: dict[str, Any]) -> bool:
     """Whether `argv` reaches the target: a word holds its name or one of its machines, or `--config` names its rdc config."""
     machines = [target, *(str(m) for m in entry.get("machines") or ())]
@@ -108,7 +113,7 @@ def refusal(
                     "%s on %s is on the do-not-touch list: no check or drill uses it at any hour"
                     % (named, target)
                 )
-            if RESTART_RE.search(ONE_REPO_RE.sub(" ", " ".join(words))):
+            if RESTART_RE.search(" ".join(words)) and not _restarts_one(words):
                 at = now or datetime.datetime.now(datetime.UTC)
                 if not window_open(rule, at):
                     return (
