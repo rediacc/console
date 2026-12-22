@@ -2414,7 +2414,7 @@
               "title": "Recuperar",
               "description": "Algo avariou? Faça checkout do último commit bom. Um commit guardado fica como estava, por isso pode sempre voltar a ele.",
               "icon": "shield",
-              "command": "rdc repo checkout 4f3c2a1b9d8e --tag rollback"
+              "command": "rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback"
             }
           ],
           "title": "Um comando copia a aplicação inteira"

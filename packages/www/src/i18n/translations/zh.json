@@ -2393,7 +2393,7 @@
               "title": "恢复",
               "description": "出问题了？检出最近一次正常的提交。已保存的提交保持原样，随时可以回到它。",
               "icon": "shield",
-              "command": "rdc repo checkout 4f3c2a1b9d8e --tag rollback"
+              "command": "rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback"
             }
           ],
           "title": "一条命令复制整个应用"

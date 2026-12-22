@@ -3,7 +3,7 @@
     "algorithm": "crc32",
     "sourceLanguage": "en",
     "keyCount": 6879,
-    "sourceCommit": "d210d28612bbe8643ccc0875ff644331d7e9891d"
+    "sourceCommit": "fa48b6c7b72855cbcd549f88b0de4578aa2b3175"
   },
   "hashes": {
     "aiPage.cta.description": "f19c0ed4",
@@ -1460,7 +1460,7 @@
     "pages.personaPages.forDevops.howItWorks.steps.1.description": "8ad482c7",
     "pages.personaPages.forDevops.howItWorks.steps.1.icon": "77153098",
     "pages.personaPages.forDevops.howItWorks.steps.1.title": "f37cc7be",
-    "pages.personaPages.forDevops.howItWorks.steps.2.command": "2b806799",
+    "pages.personaPages.forDevops.howItWorks.steps.2.command": "570697f8",
     "pages.personaPages.forDevops.howItWorks.steps.2.description": "eefa7077",
     "pages.personaPages.forDevops.howItWorks.steps.2.icon": "1e93d2e8",
     "pages.personaPages.forDevops.howItWorks.steps.2.title": "3a35c8d1",

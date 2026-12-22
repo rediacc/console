@@ -2416,7 +2416,7 @@
               "title": "Récupérer",
               "description": "Quelque chose casse ? Rechargez le dernier bon commit. Un commit enregistré reste tel quel, vous pouvez donc toujours y revenir.",
               "icon": "shield",
-              "command": "rdc repo checkout 4f3c2a1b9d8e --tag rollback"
+              "command": "rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback"
             }
           ],
           "title": "Une commande copie toute l'application"

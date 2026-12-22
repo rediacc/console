@@ -2414,7 +2414,7 @@
               "title": "Recuperar",
               "description": "¿Algo se rompe? Recupera el último commit bueno. Un commit guardado se queda tal como estaba, así que siempre puedes volver a él.",
               "icon": "shield",
-              "command": "rdc repo checkout 4f3c2a1b9d8e --tag rollback"
+              "command": "rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback"
             }
           ],
           "title": "Un comando copia la aplicación entera"

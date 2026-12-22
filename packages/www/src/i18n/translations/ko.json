@@ -2411,7 +2411,7 @@
               "title": "복구",
               "description": "뭔가 깨졌나요? 마지막으로 정상이던 커밋을 체크아웃하세요. 저장한 커밋은 그대로 남아 있어서 언제든 돌아갈 수 있어요.",
               "icon": "shield",
-              "command": "rdc repo checkout 4f3c2a1b9d8e --tag rollback"
+              "command": "rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback"
             }
           ],
           "title": "명령 하나로 앱 전체를 복사해요"

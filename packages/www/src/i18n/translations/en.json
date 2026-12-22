@@ -8213,7 +8213,7 @@
               "title": "Recover",
               "description": "Something breaks? Check out the last good commit. A saved commit stays as it was, so it is there to return to.",
               "icon": "shield",
-              "command": "rdc repo checkout 4f3c2a1b9d8e --tag rollback"
+              "command": "rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback"
             }
           ]
         },

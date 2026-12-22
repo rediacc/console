@@ -183,6 +183,25 @@ try {
   if (probe(wordHref.stamp.map(([k]) => k).join() !== 'p.other.methodologyHref'))
     fail('a lowercase slug path under methodologyHref was refused');
 
+  // A typed `rdc` command under a `.command` key stays byte-identical; a sentence there, or one about rdc elsewhere, is prose.
+  const cmdValues = {
+    'p.command': 'rdc repo list',
+    'p.x.command': 'Run rdc now',
+    'p.note': 'rdc is free',
+  };
+  const cmd = planStamps({
+    enValues: cmdValues,
+    enHashes: { 'p.command': '6', 'p.x.command': '7', 'p.note': '8' },
+    localeValues: { de: cmdValues },
+    ledger: { languages: {} },
+    prefixes: ['p'],
+    langs: ['de'],
+  }).de;
+  if (probe(cmd.stamp.map(([k]) => k).join() !== 'p.command'))
+    fail(`an rdc command: stamped ${JSON.stringify(cmd.stamp)}`);
+  if (probe(cmd.refused.map((r) => r.key).join() !== 'p.x.command,p.note'))
+    fail(`prose about rdc: refused ${JSON.stringify(cmd.refused)}`);
+
   // (6) control: the scope assertion must reject the pre-dot matcher `k.startsWith(p)`,
   // which treats `legalNotes.c` as under `legal`. Real planner first, then the mutant.
   const enHashes = { 'legal.consent.a': '1', 'legalNotes.c': '2' };

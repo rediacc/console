@@ -140,7 +140,7 @@ async function handleBranch(ref: string, options: { branch: string }): Promise<v
     const workingKey = (await configService.getRepositoryKey(repoKey)) ?? repoKey;
     await configService.addRepository(workingKey, { ...cfg, branches });
     outputService.success(
-      t('commands.repo.branch.completed', { branch: options.branch, commit: tip.slice(0, 12) })
+      t('commands.repo.branch.completed', { branch: options.branch, commit: tip })
     );
   } catch (error) {
     handleError(error);

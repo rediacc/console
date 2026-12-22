@@ -2401,7 +2401,7 @@
               "title": "Kurtar",
               "description": "Bir şey mi bozuldu? Son sağlam commit'i checkout edin. Kaydedilmiş bir commit olduğu gibi kalır, geri dönmek için hazır bekler.",
               "icon": "shield",
-              "command": "rdc repo checkout 4f3c2a1b9d8e --tag rollback"
+              "command": "rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback"
             }
           ],
           "title": "Tek komut uygulamanın tamamını kopyalar"

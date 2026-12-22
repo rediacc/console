@@ -2418,7 +2418,7 @@
               "title": "Wiederherstellen",
               "description": "Etwas geht kaputt? Checken Sie den letzten guten Commit aus. Ein gespeicherter Commit bleibt, wie er war, und steht zur Rückkehr bereit.",
               "icon": "shield",
-              "command": "rdc repo checkout 4f3c2a1b9d8e --tag rollback"
+              "command": "rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback"
             }
           ],
           "title": "Ein Befehl kopiert die ganze App"

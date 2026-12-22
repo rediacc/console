@@ -2408,7 +2408,7 @@
               "title": "Taasta",
               "description": "Midagi läks katki? Võta ette viimane toimiv commit. Salvestatud commit jääb samaks, nii et sinna saab alati tagasi.",
               "icon": "shield",
-              "command": "rdc repo checkout 4f3c2a1b9d8e --tag rollback"
+              "command": "rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback"
             }
           ],
           "title": "Üks käsk kopeerib kogu rakenduse"

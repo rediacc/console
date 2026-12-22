@@ -2409,7 +2409,7 @@
               "title": "復旧",
               "description": "何か壊れた？最後に正常だったコミットをチェックアウトしましょう。保存したコミットは保存したときのまま残るので、いつでも戻れます。",
               "icon": "shield",
-              "command": "rdc repo checkout 4f3c2a1b9d8e --tag rollback"
+              "command": "rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback"
             }
           ],
           "title": "コマンド1つでアプリ全体をコピー"

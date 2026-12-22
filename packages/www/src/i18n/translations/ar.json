@@ -2401,7 +2401,7 @@
               "title": "الاستعادة",
               "description": "تعطّل شيء؟ استرجع آخر إيداع سليم. فالإيداع المحفوظ يبقى كما كان، فيمكنك العودة إليه.",
               "icon": "shield",
-              "command": "rdc repo checkout 4f3c2a1b9d8e --tag rollback"
+              "command": "rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback"
             }
           ],
           "title": "أمر واحد ينسخ التطبيق كله"
