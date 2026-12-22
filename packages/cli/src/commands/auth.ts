@@ -245,6 +245,7 @@ async function loginWithToken(token: string, serverUrl: string): Promise<void> {
         activeMachineCount?: number;
         maxMachines?: number;
         overLimitCount?: number;
+        monthlyMachines?: { licensedThisMonth: number; limitThisMonth: number };
         teamId?: string;
         teamName?: string;
       }>('/account/api/v1/licenses/status', { token, serverUrl }),

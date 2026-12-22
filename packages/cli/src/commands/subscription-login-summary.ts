@@ -53,6 +53,7 @@ export function renderLoginSummary(
     activeMachineCount?: number;
     maxMachines?: number;
     overLimitCount?: number;
+    monthlyMachines?: { licensedThisMonth: number; limitThisMonth: number };
   },
   teamName: string | undefined,
   serverUrl: string,
@@ -73,6 +74,15 @@ export function renderLoginSummary(
       max: status.maxMachines ?? SUBSCRIPTION_DEFAULTS.UNKNOWN_QUOTA,
     })
   );
+  if (status.monthlyMachines) {
+    // The line `plan status` prints, without the indent it has under that command's heading.
+    outputService.info(
+      t('commands.plan.status.remoteMonthlyMachines', {
+        used: status.monthlyMachines.licensedThisMonth,
+        max: status.monthlyMachines.limitThisMonth,
+      }).trim()
+    );
+  }
   if (terms) {
     outputService.info(termsSummaryLine(terms));
   }

@@ -23,6 +23,8 @@ interface LicenseStatusResponse {
   maxMachines?: number;
   /** Active machines soft-claimed beyond maxMachines by a renewal. */
   overLimitCount?: number;
+  /** The different machines licensed this calendar month (UTC) against the monthly limit; absent from an older account server. */
+  monthlyMachines?: { licensedThisMonth: number; limitThisMonth: number };
   teamId?: string;
   teamName?: string;
 }
