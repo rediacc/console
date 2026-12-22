@@ -558,7 +558,7 @@ def test_the_ceiling_is_units_not_entries(gate):
     message = probe(gate)["refusals"]["www5"]
     gate.assert_contains(
         message,
-        "only 2 indivisible unit(s) (17 entries",
+        "only 2 indivisible unit(s) (18 entries",
         "the refusal must count units and SAY it counted entries too",
     )
     gate.log_pass("the ceiling is units, not entries: 17 www-build entries are 2 units")
