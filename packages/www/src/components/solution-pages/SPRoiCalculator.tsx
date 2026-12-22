@@ -200,13 +200,19 @@ const SPRoiCalculator: React.FC<Props> = ({ content }) => {
     label: string
   ) => {
     const val = values[slider.id as keyof RoiInputs];
+    const shown = formatSliderValue(val, slider.format);
+    // The label names the slider; the figure in it is the slider's value, which `aria-valuetext` already says.
     return (
       <div className="sp-roi-slider" key={slider.id}>
-        <label>
+        <label htmlFor={`roi-${slider.id}`}>
           {label}
-          <span className="sp-roi-slider-value">{formatSliderValue(val, slider.format)}</span>
+          <span className="sp-roi-slider-value" aria-hidden="true">
+            {shown}
+          </span>
         </label>
         <input
+          id={`roi-${slider.id}`}
+          aria-valuetext={shown}
           type="range"
           min={slider.min}
           max={slider.max}

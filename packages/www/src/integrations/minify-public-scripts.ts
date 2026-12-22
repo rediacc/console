@@ -2,7 +2,7 @@
  * Minifies the classic scripts BaseLayout loads on every page (`public/scripts/*.js`) in the
  * BUILD OUTPUT, never in `public/`.
  *
- * WHY. Files under `public/` are copied verbatim, so these six scripts shipped with every
+ * WHY. Files under `public/` are copied verbatim, so these scripts shipped with every
  * comment and indent: 32,420 B of the homepage's eager JavaScript, against 15,885 B minified.
  * check:ci-client-bundle-budget counts them (decoded bytes, eager), and the 16.5 KB is what
  * made room for the Industries menu under the 500,000 B ceiling without raising it.

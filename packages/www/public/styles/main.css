@@ -900,6 +900,13 @@ a:focus-visible {
   border-radius: var(--radius-sm);
 }
 
+/* A table or code block that scrolls sideways takes the keyboard's focus (public/scripts/scroll-focus.js). The ring is
+   inside, because a code block's frame cuts off what is outside, and in the text's own colour, which stands out on it. */
+[data-scroll-focus]:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: -2px;
+}
+
 /* Body text links have underlines for accessibility */
 p a,
 li a:not(:where(.nav-row, .nav-footer-link, .nav-trigger)) {

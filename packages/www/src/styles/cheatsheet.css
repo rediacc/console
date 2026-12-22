@@ -77,6 +77,11 @@
   opacity: 0.9;
 }
 
+/* On the dark header a link takes the text's colour; its underline marks it. */
+.cs-cards section:first-child p a {
+  color: inherit;
+}
+
 /* --------------------------------------------------------------------------
    Category sections — subtle background tints
    Applied by CheatSheetGrid.astro, cycling by card index.
@@ -250,6 +255,11 @@
   border: 1px solid var(--cs-color-border);
   font-size: 11px;
   color: var(--cs-color-text);
+}
+
+/* The cards stay light in the dark theme, so their heads do too, over the article's own `th` background. */
+.cs-cards table th {
+  background: var(--cs-color-bg-alt);
 }
 
 .cs-cards td {

@@ -62,7 +62,11 @@ const STRUCTURE_ROUTES = [
   '/en/blog/welcome',
   '/en/resources/encryption-control-brief',
   '/en/privacy-policy',
+  '/en/for-ai-agents',
 ];
+
+/** Pages with tables and code blocks wider than a phone, read at that width by `scrollFocusFindings`. */
+const SCROLL_ROUTES = ['/en/install', '/en/docs/rdc-cheat-sheet', '/en/docs/quick-start'];
 
 /**
  * Open the language menu and wait for its options, instead of counting once.
@@ -95,12 +99,13 @@ async function openLangMenu(
 }
 
 /**
- * Four axe rules, checked without axe (it is installed for the account e2e tests only): `empty-heading`,
+ * Six axe rules, checked without axe (it is installed for the account e2e tests only): `empty-heading`,
  * `heading-order` over the headings a screen reader meets, `label-content-name-mismatch` for the buttons in `named`,
- * and `link-in-text-block` as "a plain link in an article or legal text is underlined". One line per problem.
+ * `link-in-text-block` as "a plain link in an article or legal text is underlined", `label` for sliders, and
+ * `landmark-unique` for sections. One line per problem.
  */
 async function structureFindings(page: import('playwright').Page): Promise<string[]> {
-  const { headings, buttons, links } = await page.evaluate(() => ({
+  const { headings, buttons, links, sliders, sections } = await page.evaluate(() => ({
     headings: [...document.querySelectorAll('h1, h2, h3, h4, h5, h6')]
       .filter(
         (h) => h.checkVisibility({ visibilityProperty: true }) && !h.closest('[aria-hidden="true"]')
@@ -128,6 +133,17 @@ async function structureFindings(page: import('playwright').Page): Promise<strin
         text: (a.textContent ?? '').trim(),
         underlined: getComputedStyle(a).textDecorationLine.includes('underline'),
       })),
+    sliders: [...document.querySelectorAll<HTMLInputElement>('input[type="range"]')]
+      .filter(
+        (i) => !i.labels?.length && !i.ariaLabel && !i.getAttribute('aria-labelledby') && !i.title
+      )
+      .map((i) => i.id || i.name || `${i.min} to ${i.max}`),
+    sections: [...document.querySelectorAll('section[aria-label], section[aria-labelledby]')]
+      .filter((e) => e.checkVisibility({ visibilityProperty: true }))
+      .map((e) => {
+        const by = document.getElementById(e.getAttribute('aria-labelledby') ?? '');
+        return (by?.textContent ?? e.getAttribute('aria-label') ?? '').trim();
+      }),
   }));
   const out: string[] = [];
   headings.forEach((h, i) => {
@@ -139,10 +155,51 @@ async function structureFindings(page: import('playwright').Page): Promise<strin
   for (const b of buttons)
     if (b.name !== null && !b.name.toLowerCase().includes(b.shown.toLowerCase()))
       out.push(`a button shows "${b.shown}" but is named "${b.name}"`);
+  for (const s of sliders) out.push(`a slider without a name: ${s}`);
+  for (const name of new Set(sections.filter((n, i) => n && sections.indexOf(n) !== i)))
+    out.push(`more than one section is named "${name}"`);
   const bare = links.filter((l) => !l.underlined);
   if (bare.length > 0)
     out.push(`${bare.length} link(s) in running text not underlined, the first "${bare[0].text}"`);
   return out;
+}
+
+/**
+ * The tables and code blocks a keyboard cannot scroll, or stops at for nothing (public/scripts/scroll-focus.js). The
+ * script answers fonts and layout, so the page is asked until it is sound or `waitMs` is over. `seen` counts the
+ * blocks that do scroll: none at all on a phone means the page was not read.
+ */
+async function scrollFocusFindings(
+  page: import('playwright').Page,
+  waitMs = 5_000
+): Promise<{ found: string[]; seen: number }> {
+  const read = async () => {
+    const blocks = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('main :is(pre, table, div:has(> table))')].map(
+        (b) => ({
+          what: `${b.localName} "${(b.textContent ?? '').trim().slice(0, 30)}"`,
+          scrolls:
+            b.scrollWidth > b.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(b).overflowX),
+          stop: b.tabIndex >= 0,
+          named:
+            Boolean(b.getAttribute('aria-label')) || b.querySelector(':scope > caption') !== null,
+        })
+      )
+    );
+    const found = blocks.flatMap((b) => {
+      if (b.scrolls && !b.stop) return [`scrolls but is no tab stop: ${b.what}`];
+      if (b.scrolls && !b.named) return [`a tab stop without a name: ${b.what}`];
+      return !b.scrolls && b.stop ? [`fits but is a tab stop: ${b.what}`] : [];
+    });
+    return { found, seen: blocks.filter((b) => b.scrolls).length };
+  };
+  const deadline = Date.now() + waitMs;
+  let result = await read();
+  while ((result.found.length > 0 || result.seen === 0) && Date.now() < deadline) {
+    await page.waitForTimeout(200);
+    result = await read();
+  }
+  return result;
 }
 
 interface Finding {
@@ -340,6 +397,36 @@ async function main(): Promise<void> {
       await page.close();
     }
 
+    for (const route of argRoutes > -1 ? [] : SCROLL_ROUTES) {
+      const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+      try {
+        await page.goto(base + route, { waitUntil: 'domcontentloaded', timeout: 30_000 });
+        // Islands start as they come into view and may swap their blocks then, so the page is walked through first.
+        await page.evaluate(async () => {
+          for (let y = 0; y < document.documentElement.scrollHeight; y += 700) {
+            window.scrollTo({ top: y, behavior: 'instant' });
+            await new Promise((done) => setTimeout(done, 60));
+          }
+        });
+        await page
+          .waitForFunction(() => !document.querySelector('main astro-island[ssr]'), undefined, {
+            timeout: 10_000,
+          })
+          .catch(() => undefined);
+        const { found, seen } = await scrollFocusFindings(page);
+        if (seen === 0) found.push('no table or code block scrolls here at 390px: was it read?');
+        for (const detail of found) findings.push({ route, kind: 'a11y', detail });
+        structureChecked++;
+      } catch (e) {
+        findings.push({
+          route,
+          kind: 'nav-timeout',
+          detail: (e as Error).message.split('\n')[0],
+        });
+      }
+      await page.close();
+    }
+
     if (selftest) {
       const scopeOk =
         isAbsentByDesign('http://x/cdn-cgi/trace') &&
@@ -404,6 +491,12 @@ async function main(): Promise<void> {
         ['an empty heading', await lines('<h1>a</h1><h2 class="x"></h2>'), 1],
         ['a skipped level', await lines('<h1>a</h1><h2>b</h2><h4 id="f">c</h4>'), 1],
         ['a button named without its language', await lines(button('Sprache auswählen')), 1],
+        ['a slider without a name', await lines('<input type="range" id="s">'), 1],
+        [
+          'two sections of one name',
+          await lines('<section aria-label="A">a</section><section aria-label="A">b</section>'),
+          1,
+        ],
         [
           'a docs button named without its words',
           await lines('<button class="docs-search-trigger" aria-label="Find">Search docs</button>'),
@@ -422,6 +515,31 @@ async function main(): Promise<void> {
           0,
         ],
       ];
+      const scrolling = async (html: string) => {
+        await faults.setContent(`<main>${html}</main>`);
+        return (await scrollFocusFindings(faults, 0)).found;
+      };
+      const blocks = (attributes: string) =>
+        scrolling(
+          `<pre ${attributes} style="overflow-x:auto;width:90px">${'wide '.repeat(30)}</pre><pre>fits</pre>`
+        );
+      a11yCases.push(
+        ['a scrolling block the keyboard cannot reach', await blocks(''), 1],
+        ['a scrolling block without a name', await blocks('tabindex="0"'), 1],
+        [
+          'a scrolling box around a table',
+          await scrolling(
+            '<div style="overflow-x:auto;width:50px"><table><tr><td><p style="width:200px">a</p></td></tr></table></div>'
+          ),
+          1,
+        ],
+        ['nothing for a named one', await blocks('tabindex="0" aria-label="Install"'), 0]
+      );
+      a11yCases.push([
+        'a tab stop on a block that fits',
+        await scrolling('<pre tabindex="0">fits</pre>'),
+        1,
+      ]);
       await faults.close();
       const a11yOk = a11yCases.every(([, found, expected]) => found.length === expected);
       for (const [name, found, expected] of a11yCases)
@@ -479,7 +597,7 @@ async function main(): Promise<void> {
     process.exit(1);
   }
   console.log(
-    `\x1b[32m✓\x1b[0m ${checked} route(s): no console errors, nav renders, language switching works; headings, button names and text links are sound there and on ${structureChecked} more.` +
+    `\x1b[32m✓\x1b[0m ${checked} route(s): no console errors, nav renders, language switching works; headings, names, text links and scrolling blocks are sound there and on ${structureChecked} more.` +
       (degraded.length
         ? `\n  ${degraded.length} route(s) never reached network quiet and were checked after \`domcontentloaded\` instead: ${degraded.join(', ')}. A request that never finishes (a CDN video in a sandboxed container) does that; the assertions still ran.`
         : '')

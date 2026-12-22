@@ -220,6 +220,7 @@
 .code-block pre {
   margin: 0;
   padding: var(--space-4) var(--space-5);
+  color: #cdd6f4;
   overflow-x: auto;
 }
 
