@@ -39,6 +39,40 @@ const MIN_VALUE_WALL_MS = 1000;
 /** The Beta prior's weight in pseudo-observations: MIN_GATE_OBS, so a gate's own rate outweighs the global rate exactly when it has enough observations to clear the coverage bar. */
 const PRIOR_STRENGTH = MIN_GATE_OBS;
 
+/** THE RANKING DECISION'S WALL DEADLINE. The decision is synchronous and runs before the first launch, so a simulation that does not end holds the whole run: on 2026-12-21 two land batches printed the core-lease line and then spun one thread at 100% for about 55 minutes before the pid line. Five seconds is far past a normal decision (a few hundred ms for 130 gates); past it ranking turns OFF and the run proceeds in today's order. `CI_RUNNER_RANK_DEADLINE_MS` overrides it (run.ts). */
+export const RANKING_DEADLINE_MS = 5_000;
+
+/** A wall-clock bound a synchronous loop polls once per iteration. `check` throws SimDeadlineError naming where the loop stood when it expired. */
+export interface Deadline {
+  readonly limitMs: number;
+  expired(): boolean;
+  check(where: () => string): void;
+}
+
+/** Thrown by `Deadline.check` once the wall deadline has passed; `where` names the loop and its state. */
+export class SimDeadlineError extends Error {
+  constructor(
+    readonly limitMs: number,
+    readonly where: string
+  ) {
+    super(`passed its wall deadline of ${limitMs} ms (${where})`);
+    this.name = 'SimDeadlineError';
+  }
+}
+
+/** A deadline `limitMs` from now on the `now` clock (Date.now unless a test passes its own). */
+export function wallDeadline(limitMs: number, now: () => number = Date.now): Deadline {
+  const at = now() + limitMs;
+  const expired = (): boolean => now() >= at;
+  return {
+    limitMs,
+    expired,
+    check(where) {
+      if (expired()) throw new SimDeadlineError(limitMs, where());
+    },
+  };
+}
+
 // ---------------------------------------------------------------- model.json v1
 
 /** One gate's line in model.json v1. */
@@ -442,13 +476,33 @@ export type RankingDecision =
   | { on: false; reason: string; baseMs?: number; rankedMs?: number };
 
 /**
- * THE SAFETY CHECK. Simulate today's order (T*), build the learned order against it, and simulate that; while it is more than `slackMs` slower, pin the gate whose simulated start moved latest against today's and simulate again, at most `iterations` times. Still slower: ranking OFF with the simulated difference. `iterations` 0 with `longPins` false is the control that shows an unpinned order can be slower.
+ * THE SAFETY CHECK. Simulate today's order (T*), build the learned order against it, and simulate that; while it is more than `slackMs` slower, pin the gate whose simulated start moved latest against today's and simulate again, at most `iterations` times. Still slower: ranking OFF with the simulated difference. `iterations` 0 with `longPins` false is the control that shows an unpinned order can be slower. Under `deadline` (polled before each simulation and handed to `simulate`, whose engine polls it once per iteration) a decision that runs past it is ranking OFF naming where it stood.
  */
 export function planRanking(
   input: Omit<RankInput, 'makespanMs'>,
-  simulate: (order: RankOrder | undefined) => SimOutcome,
-  opts: { slackMs?: number; iterations?: number; longPins?: boolean } = {}
+  simulate: (order: RankOrder | undefined, deadline?: Deadline) => SimOutcome,
+  opts: { slackMs?: number; iterations?: number; longPins?: boolean; deadline?: Deadline } = {}
 ): RankingDecision {
+  try {
+    return planRankingWithin(input, simulate, opts);
+  } catch (e) {
+    if (!(e instanceof SimDeadlineError)) throw e;
+    return { on: false, reason: `the ranking decision ${e.message}` };
+  }
+}
+
+function planRankingWithin(
+  input: Omit<RankInput, 'makespanMs'>,
+  simulateRaw: (order: RankOrder | undefined, deadline?: Deadline) => SimOutcome,
+  opts: { slackMs?: number; iterations?: number; longPins?: boolean; deadline?: Deadline }
+): RankingDecision {
+  const deadline = opts.deadline;
+  let sims = 0;
+  const simulate = (order: RankOrder | undefined): SimOutcome => {
+    deadline?.check(() => `before simulation ${sims + 1}`);
+    sims += 1;
+    return simulateRaw(order, deadline);
+  };
   const slack = opts.slackMs ?? WALL_SLACK_MS;
   const iterations = opts.iterations ?? PIN_ITERATIONS;
   const longPins = opts.longPins ?? true;
@@ -678,6 +732,36 @@ export function rankSelftest(): { failures: string[]; assertions: number } {
   check(
     !unpinned.on && /simulated \+5s/.test(unpinned.reason),
     `CONTROL: with no pins allowed the slower order must turn ranking OFF by its simulated delta, got ${JSON.stringify(unpinned)}`
+  );
+  // THE WALL DEADLINE (2026-12-21: two land batches spun ~55 min between the core-lease line and the pid line). A simulation that never returns on its own, polling the deadline the way the engine does once per iteration, turns ranking OFF within the deadline and names where it stood.
+  const spinStart = Date.now();
+  const spun = planRanking(
+    safeInput,
+    (_o, deadline) => {
+      for (let i = 0; ; i += 1) deadline?.check(() => `spin iteration ${i}`);
+    },
+    { deadline: wallDeadline(50) }
+  );
+  const spinMs = Date.now() - spinStart;
+  check(
+    !spun.on && /deadline of 50 ms/.test(spun.reason) && /spin iteration \d+/.test(spun.reason),
+    `DEADLINE: a simulation that never returns must turn ranking OFF naming the deadline and its loop, got ${JSON.stringify(spun)}`
+  );
+  check(
+    spinMs < 2_000,
+    `DEADLINE: ranking must give up within the deadline, took ${spinMs} ms against 50 ms`
+  );
+  check(
+    !wallDeadline(60_000).expired() && wallDeadline(0, () => 0).expired(),
+    'DEADLINE: a fresh deadline has not expired and a zero one has'
+  );
+  // CONTROL: the same safety loop under a generous deadline decides exactly what it decides with none.
+  const withinDeadline = planRanking(safeInput, sim, { deadline: wallDeadline(60_000) });
+  check(
+    JSON.stringify(withinDeadline.on ? withinDeadline.pinsAdded : withinDeadline) ===
+      JSON.stringify(pinnedOn.on ? pinnedOn.pinsAdded : pinnedOn) &&
+      withinDeadline.on === pinnedOn.on,
+    `DEADLINE CONTROL: a normal ranking under the deadline must be unchanged, got ${JSON.stringify(withinDeadline)}`
   );
   // K2, THE PREFLIGHT FLOOR: a clock or network gate under the cap joins the preflight whatever the model says (here p_red 0.05 and in neither clock_set nor an association); one over PREFLIGHT_MAX_GATE_MS stays out; with no floor the same gate is not preflight.
   const floorModel: ModelV1 = {

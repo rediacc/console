@@ -182,11 +182,12 @@ import {
   coldStart,
   type ModelV1,
   parseModel,
-  planRanking,
+  RANKING_DEADLINE_MS,
   type RankingDecision,
   rankSelftest,
   resumeOf,
   reuseFloor,
+  wallDeadline,
 } from './rank';
 import {
   type CarriedEntry,
@@ -215,7 +216,13 @@ import {
   selectSelftest,
 } from './select';
 import { legIds, parseShardManifest, shardManifestPath } from './shard-manifest';
-import { predictMakespan, reclaimLoopSelftest, schedulerSelftest, virtualClock } from './sim';
+import {
+  decideRankingFrom,
+  type RankingInputs,
+  reclaimLoopSelftest,
+  schedulerSelftest,
+  virtualClock,
+} from './sim';
 import { cacheDirFor } from './typecheck-cache-dir';
 import { unitsFrom } from './unit-enumerators';
 import { leaseBase as recordedLeaseBase } from './verify-changed';
@@ -5936,7 +5943,8 @@ async function selftest(): Promise<number> {
         decideRanking(
           fxGraph,
           { model: parsedModel, classes: [], carried: [], ...extra } as unknown as RunContext,
-          { jobs: 4, heavyLimit: 1, durations: fxDurations, sched: 'slots' }
+          { jobs: 4, heavyLimit: 1, durations: fxDurations, sched: 'slots' },
+          false
         );
       // A FAKE CLOCK (review 7de2a5ff.1): every gate starts at 0 and settles at its duration, fed to the stream in settling order; the stop's time is the moment the stream returns it, so a stop that waits on the 600 s gate reads 600 s and fails the 60 s bound.
       const stopsAt = (decision: RankingDecision): { stop?: StageStop; atMs: number } => {
@@ -7420,8 +7428,40 @@ function machineCores(): number {
   return Math.max(1, os.availableParallelism());
 }
 
+/** Where decideRanking records each decision's inputs before it simulates, and how many it keeps. */
+const RANKING_INPUTS_DIR = path.join(REPO_ROOT, '.ci', 'cache', 'ranking-inputs');
+const RANKING_INPUTS_KEEP = 5;
+
+/** The ranking decision's wall deadline: CI_RUNNER_RANK_DEADLINE_MS when it is a positive number, else rank.ts RANKING_DEADLINE_MS. */
+function rankingDeadlineMs(env: NodeJS.ProcessEnv = process.env): number {
+  const raw = Number(env.CI_RUNNER_RANK_DEADLINE_MS);
+  return Number.isFinite(raw) && raw > 0 ? raw : RANKING_DEADLINE_MS;
+}
+
+/** Write one decision's inputs under RANKING_INPUTS_DIR and drop all but the newest RANKING_INPUTS_KEEP; the path, or undefined with the reason printed when the write fails (a record is a diagnosis aid and never costs the run). */
+function recordRankingInputs(inp: RankingInputs, warn: (line: string) => void): string | undefined {
+  try {
+    fs.mkdirSync(RANKING_INPUTS_DIR, { recursive: true });
+    const file = path.join(
+      RANKING_INPUTS_DIR,
+      `ranking-${inp.at.replace(/[:.]/g, '-')}-${process.pid}.json`
+    );
+    fs.writeFileSync(file, JSON.stringify(inp));
+    const old = fs
+      .readdirSync(RANKING_INPUTS_DIR)
+      .filter((f) => f.startsWith('ranking-') && f.endsWith('.json'))
+      .sort()
+      .slice(0, -RANKING_INPUTS_KEEP);
+    for (const f of old) fs.rmSync(path.join(RANKING_INPUTS_DIR, f), { force: true });
+    return file;
+  } catch (e) {
+    warn(`ranking: inputs not recorded (${(e as Error).message})\n`);
+    return undefined;
+  }
+}
+
 /**
- * THE RANKING DECISION for one graph: cold start, then the safety simulation (rank.ts planRanking over sim.ts predictMakespan). Never throws: a simulation that fails turns ranking off with the reason.
+ * THE RANKING DECISION for one graph: cold start, then the safety simulation (rank.ts planRanking over sim.ts predictMakespan, through sim.ts decideRankingFrom). Never throws: a simulation that fails turns ranking off with the reason. Its inputs are recorded first (RANKING_INPUTS_DIR) when `record` is set, and the whole decision runs under a wall deadline (rankingDeadlineMs) that the engine polls once per iteration, so a simulation that does not end costs the run its ranking, never its start: on 2026-12-21 two land batches spun about 55 minutes here.
  */
 function decideRanking(
   graph: readonly GateSpec[],
@@ -7433,32 +7473,52 @@ function decideRanking(
     sched: Sched;
     budget?: CoreBudget;
     costs?: Map<string, GateCost>;
-  }
+  },
+  record: boolean
 ): RankingDecision {
   if ('error' in ctx.model) return { on: false, reason: ctx.model.error };
   const model = ctx.model.model;
   const gateIds = graph.filter((s) => s.gate).map((s) => s.id);
   const cold = coldStart(model, gateIds);
   if (!cold.on) return cold;
+  const deadlineMs = rankingDeadlineMs();
+  const deadline = wallDeadline(deadlineMs);
   try {
-    const { byId } = planAdmission(graph, plan);
-    const inGraph = new Set(graph.map((s) => s.id));
-    return planRanking(
-      {
-        model,
-        ids: graph.map((s) => s.id),
-        gates: new Set(gateIds),
-        needs: new Map(graph.map((s) => [s.id, (s.needs ?? []).filter((n) => inGraph.has(n))])),
-        mutex: new Map(graph.map((s) => [s.id, s.mutex ?? []])),
-        wallMs: (id) => plan.durations.get(id),
-        width: (id) => byId.get(id)?.cores ?? 1,
-        cores: plan.budget?.cores ?? plan.jobs,
-        classes: ctx.classes,
-        floor: ctx.floor,
-        ...resumeInput(ctx.lastFailed, gateIds),
+    const resume = resumeInput(ctx.lastFailed, gateIds);
+    const inp: RankingInputs = {
+      v: 1,
+      at: new Date().toISOString(),
+      machineCores: machineCores(),
+      graph: [...graph],
+      plan: {
+        jobs: plan.jobs,
+        heavyLimit: plan.heavyLimit,
+        durations: [...plan.durations],
+        sched: plan.sched,
+        budget:
+          plan.budget === undefined
+            ? undefined
+            : {
+                ...plan.budget,
+                memMb: Number.isFinite(plan.budget.memMb) ? plan.budget.memMb : null,
+              },
+        costs: plan.costs === undefined ? undefined : [...plan.costs],
       },
-      (order) => predictMakespan(graph, { ...plan, order }, machineCores())
-    );
+      model,
+      classes: [...ctx.classes],
+      floor: ctx.floor === undefined ? undefined : [...ctx.floor],
+      failedFirst: resume.failedFirst === undefined ? undefined : [...resume.failedFirst],
+      neverRan: resume.neverRan === undefined ? undefined : [...resume.neverRan],
+    };
+    const recorded = record
+      ? recordRankingInputs(inp, (line) => process.stderr.write(line))
+      : undefined;
+    const decision = decideRankingFrom(inp, deadline);
+    if (!decision.on && /wall deadline/.test(decision.reason))
+      process.stderr.write(
+        `ci-runner: ranking turned OFF after its ${deadlineMs} ms wall deadline (CI_RUNNER_RANK_DEADLINE_MS overrides it); this run proceeds unranked${recorded === undefined ? '' : `; replay with: npx tsx scripts/ci-runner/sim.ts --replay-ranking ${recorded}`}\n`
+      );
+    return decision;
   } catch (e) {
     return { on: false, reason: `the safety simulation failed (${(e as Error).message})` };
   }
@@ -7568,7 +7628,13 @@ async function runGraph(
   const ranking =
     ctx === undefined
       ? undefined
-      : decideRanking(graph, ctx, { jobs, heavyLimit, durations: estimates, sched, budget, costs });
+      : decideRanking(
+          graph,
+          ctx,
+          { jobs, heavyLimit, durations: estimates, sched, budget, costs },
+          // A synthetic manifest (the selftest's child runners) records nothing, so its runs never rotate a real run's inputs out.
+          opts.manifest === undefined
+        );
   const order = ranking?.on === true ? ranking.order : undefined;
   let stream: ReturnType<typeof createStream> | undefined;
   let stopping = false;

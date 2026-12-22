@@ -10,6 +10,7 @@
  *
  * Run directly for the comparison table: `npx tsx scripts/ci-runner/sim.ts`.
  */
+import fs from 'node:fs';
 import { isEntryPoint } from '../lib/entry-point.js';
 import type { GateSpec } from './manifest';
 import {
@@ -35,6 +36,14 @@ import {
   type ScheduleOrder,
   SETTLE_MS,
 } from './pool';
+import {
+  type Deadline,
+  type ModelV1,
+  planRanking,
+  type RankingDecision,
+  SimDeadlineError,
+  wallDeadline,
+} from './rank';
 import { type CpuTick, idleCoreMsBetween } from './report';
 
 /**
@@ -118,6 +127,8 @@ interface SimConfig {
   order?: ScheduleOrder;
   /** Feed admit() the idle this simulated machine measures, and re-read it on RECLAIM_POLL_MS, as runPool does when it has an `idleCoreMs`. Off is the budget alone. */
   conserve?: boolean;
+  /** A wall-clock bound the engine polls once per iteration (rank.ts RANKING_DEADLINE_MS); past it the engine throws SimDeadlineError naming its iteration and simulated moment. */
+  deadline?: Deadline;
 }
 
 /** Several runs on one machine drawing from one token pool, the way core_lease.py's broker serves them. */
@@ -391,13 +402,14 @@ function engine(
         budget: cfg.budget,
         pending,
         borrowable,
+        // Always, as runPool passes it: the progress guarantee bounds a held head by when it was first held, and without the map every pass reads "first held now", so a lone gate the floor holds was held forever (test 27).
+        leaseHeldSince: s.leaseSince,
         ...(leased
           ? {
               leaseFree: freeTokens() + Math.max(0, s.tokens - inUse(s)),
               leaseShare: Math.ceil(total / Math.max(1, live)),
               leaseTotal: total,
               settleUntil: s.run.startMs + SETTLE_MS,
-              leaseHeldSince: s.leaseSince,
             }
           : {}),
       },
@@ -456,7 +468,13 @@ function engine(
   };
 
   t = Math.min(...states.map((s) => s.run.startMs));
+  let iteration = 0;
   while (states.some((s) => !s.done)) {
+    cfg.deadline?.check(
+      () =>
+        `engine iteration ${iteration} at simulated ${t} ms, ${states.reduce((n, s) => n + s.running.size, 0)} running, ${states.reduce((n, s) => n + s.ends.size, 0)} of ${states.reduce((n, s) => n + s.specs.length, 0)} ended`
+    );
+    iteration += 1;
     for (const s of states) if (!s.done && started(s) && (s.dirty || s.wake <= t + EPS_MS)) pass(s);
 
     let demand = 0;
@@ -576,7 +594,8 @@ type PlanInputs = Pick<
 export function predictMakespan(
   specs: readonly GateSpec[],
   plan: PlanInputs,
-  machineCores: number
+  machineCores: number,
+  deadline?: Deadline
 ): { makespanMs: number; starts: Map<string, number> } {
   const inGraph = new Set(specs.map((s) => s.id));
   const sched = plan.sched ?? 'slots';
@@ -635,8 +654,72 @@ export function predictMakespan(
       memMb: Number.POSITIVE_INFINITY,
     },
     order: plan.order,
+    deadline,
   });
   return { makespanMs: r.makespanMs, starts: r.starts };
+}
+
+/**
+ * EVERYTHING THE RANKING DECISION READS, as plain JSON (run.ts decideRanking writes one per run under .ci/cache/ranking-inputs/ before it simulates), so a decision that hangs or surprises can be replayed by itself: `npx tsx scripts/ci-runner/sim.ts --replay-ranking <file>`. Maps travel as entry lists and sets as arrays; an unbounded memory budget travels as null.
+ */
+export interface RankingInputs {
+  v: 1;
+  at: string;
+  machineCores: number;
+  graph: GateSpec[];
+  plan: {
+    jobs: number;
+    heavyLimit: number;
+    durations: [string, number][];
+    sched: Sched;
+    budget?: Omit<CoreBudget, 'memMb'> & { memMb: number | null };
+    costs?: [string, GateCost][];
+  };
+  model: ModelV1;
+  classes: string[];
+  floor?: string[];
+  failedFirst?: string[];
+  neverRan?: string[];
+}
+
+/**
+ * THE RANKING DECISION from its inputs: planRanking over predictMakespan, both under `deadline`, which the engine polls once per iteration. Throws only what planAdmission or the engine throws for a reason other than the deadline; run.ts turns that into ranking OFF.
+ */
+export function decideRankingFrom(inp: RankingInputs, deadline?: Deadline): RankingDecision {
+  const graph = inp.graph;
+  const budget =
+    inp.plan.budget === undefined
+      ? undefined
+      : { ...inp.plan.budget, memMb: inp.plan.budget.memMb ?? Number.POSITIVE_INFINITY };
+  const plan = {
+    jobs: inp.plan.jobs,
+    heavyLimit: inp.plan.heavyLimit,
+    durations: new Map(inp.plan.durations),
+    sched: inp.plan.sched,
+    budget,
+    costs: inp.plan.costs === undefined ? undefined : new Map(inp.plan.costs),
+  };
+  const { byId } = planAdmission(graph, plan);
+  const inGraph = new Set(graph.map((s) => s.id));
+  const gateIds = graph.filter((s) => s.gate).map((s) => s.id);
+  return planRanking(
+    {
+      model: inp.model,
+      ids: graph.map((s) => s.id),
+      gates: new Set(gateIds),
+      needs: new Map(graph.map((s) => [s.id, (s.needs ?? []).filter((n) => inGraph.has(n))])),
+      mutex: new Map(graph.map((s) => [s.id, s.mutex ?? []])),
+      wallMs: (id) => plan.durations.get(id),
+      width: (id) => byId.get(id)?.cores ?? 1,
+      cores: plan.budget?.cores ?? plan.jobs,
+      classes: inp.classes,
+      floor: inp.floor === undefined ? undefined : new Set(inp.floor),
+      ...(inp.failedFirst === undefined ? {} : { failedFirst: inp.failedFirst }),
+      ...(inp.neverRan === undefined ? {} : { neverRan: new Set(inp.neverRan) }),
+    },
+    (order, d) => predictMakespan(graph, { ...plan, order }, inp.machineCores, d),
+    { deadline }
+  );
 }
 
 /** A small deterministic generator, so every run of the selftest simulates the same mix. */
@@ -1654,6 +1737,67 @@ export function schedulerSelftest(): { failures: string[]; assertions: number; t
     `CONTROL: an all-core gate with nothing else ready must take all 4 cores, got ${alone.grants.get('lane-long')}`
   );
 
+  // 26. THE ENGINE POLLS THE WALL DEADLINE once per iteration (2026-12-21: the ranking decision spun ~55 min). An expired deadline stops predictMakespan on its first iteration with a SimDeadlineError naming the loop and the simulated moment; the control under a generous deadline returns the makespan it returns with none.
+  const deadlineSpecs: GateSpec[] = syntheticMix().slice(0, 40).map(specOf);
+  const deadlinePlan = {
+    jobs: 22,
+    heavyLimit: 5,
+    durations: new Map(syntheticMix().map((g) => [g.id, g.wallMs])),
+    sched: 'cores' as Sched,
+    budget: P24.budget,
+  };
+  let dlStopped: unknown;
+  try {
+    predictMakespan(
+      deadlineSpecs,
+      deadlinePlan,
+      24,
+      wallDeadline(0, () => 0)
+    );
+  } catch (e) {
+    dlStopped = e;
+  }
+  check(
+    dlStopped instanceof SimDeadlineError &&
+      /engine iteration 0 at simulated 0 ms/.test(dlStopped.where),
+    `an expired deadline must stop the engine on its first iteration naming it, got ${String(dlStopped)}`
+  );
+  const dlFree = predictMakespan(deadlineSpecs, deadlinePlan, 24);
+  const dlBounded = predictMakespan(deadlineSpecs, deadlinePlan, 24, wallDeadline(60_000));
+  check(
+    dlFree.makespanMs > 0 && dlBounded.makespanMs === dlFree.makespanMs,
+    `CONTROL: a generous deadline must not change the makespan, got ${dlBounded.makespanMs} against ${dlFree.makespanMs}`
+  );
+
+  // 27. THE SPIN ITSELF (reproduced 2026-12-22 from recorded ranking inputs: 63 of 150 random 60-130 gate selections of the real lock spun). A lone elastic gate whose floor wants a width the memory budget cannot pay (check:ci-account-backup's shape: 411 cpu-s, 212 s planned, 6.2 GB, M 6.8 GB) is held, nothing runs, and the progress guarantee bounds a held head by `leaseHeldSince` + its planned wall. runPool always passes `leaseHeldSince`; the simulator passed it only under a lease, so the bound restarted every pass and the engine stepped one poll at a time forever. It must end after the bounded hold, as runPool's would; the control with memory to spare runs it at once.
+  const starved: GateSpec = {
+    ...specOf({ id: 'starved', cores: 1, wallMs: 0 }),
+    cores: { min: 1, max: 'all' },
+  };
+  const starvedPlan = (memMb: number) => ({
+    jobs: 22,
+    heavyLimit: 5,
+    durations: new Map([['starved', 211_679]]),
+    sched: 'cores' as Sched,
+    budget: { cores: 22, epsilon: 0.1, maxProcs: 44, memMb },
+    costs: new Map([['starved', { cpuMs: 410_815, wallMs: 200_000, rssMb: 6_182, perCore: 0.97 }]]),
+  });
+  const roomy = predictMakespan([starved], starvedPlan(64_000), 24, wallDeadline(5_000)).makespanMs;
+  let starvedOut: number | string;
+  try {
+    starvedOut = predictMakespan([starved], starvedPlan(6_800), 24, wallDeadline(5_000)).makespanMs;
+  } catch (e) {
+    starvedOut = (e as Error).message;
+  }
+  check(
+    typeof starvedOut === 'number' && starvedOut > roomy && starvedOut <= 3 * roomy,
+    `a lone elastic gate the memory budget starves must end after its bounded hold (more than the unstarved ${roomy} ms, at most three times it), got ${starvedOut}`
+  );
+  check(
+    roomy > 0 && roomy < 211_679,
+    `CONTROL: with memory to spare the same gate starts at once and ends under its planned wall, got ${roomy}`
+  );
+
   return { failures, assertions, table };
 }
 
@@ -1745,7 +1889,25 @@ export async function reclaimLoopSelftest(): Promise<string[]> {
   return failures;
 }
 
-if (isEntryPoint(import.meta.filename)) {
+/** `--replay-ranking <file> [deadline-ms]`: one recorded decision, replayed with its wall time and verdict; exit 1 when it passed the deadline. */
+function replayRanking(file: string, deadlineMs: number): number {
+  const inp = JSON.parse(fs.readFileSync(file, 'utf-8')) as RankingInputs;
+  const started = Date.now();
+  const decision = decideRankingFrom(inp, wallDeadline(deadlineMs));
+  const ms = Date.now() - started;
+  process.stdout.write(
+    `replay: ${inp.graph.length} node(s), M ${inp.plan.budget?.memMb ?? 'unbounded'} MB, C ${inp.plan.budget?.cores ?? inp.plan.jobs}: ${decision.on ? `ranking ON, simulated ${decision.rankedMs} ms against ${decision.baseMs} ms` : `ranking OFF (${decision.reason})`} in ${ms} ms\n`
+  );
+  return !decision.on && /wall deadline/.test(decision.reason) ? 1 : 0;
+}
+
+if (isEntryPoint(import.meta.filename) && process.argv[2] === '--replay-ranking') {
+  const file = process.argv[3];
+  if (file === undefined) {
+    process.stderr.write('usage: sim.ts --replay-ranking <file> [deadline-ms]\n');
+    process.exitCode = 2;
+  } else process.exitCode = replayRanking(file, Number(process.argv[4] ?? 60_000));
+} else if (isEntryPoint(import.meta.filename)) {
   const { failures, assertions, table } = schedulerSelftest();
   // A promise chain, not a top-level await: run.ts imports this file, and a scratch tree with no `"type": "module"` loads it as CJS, where esbuild refuses a top-level await.
   void reclaimLoopSelftest().then((loop) => {
