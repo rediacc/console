@@ -136,8 +136,9 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Depends on: CS1, CS2, CS3, CS4, CS6, CS7, CS8, CS9, CS11, PLAN-run-result-store.md#RS4.
   Brief: package/reference/screenshots/chat/*.png and *.jpg (the before and target set); package/docs/04-chat-run-card.md "States" (every state to show); package/docs/07-agent-workflow.md section 4 (bench proof in Light and in one dark style).
     (ticked) 2026-12-09T17:11:44Z by d778be9d: tick-proven: live-proof lp-b73ff89eb42f bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
-- [ ] LP-bench [live] Fresh bench receipt through worklist.py --live-proof, after this plan's bench-deployable boxes land.
+- [x] LP-bench [live] Fresh bench receipt through worklist.py --live-proof, after this plan's bench-deployable boxes land.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-22T06:37:51Z by d778be9d: live-proof lp-9452b146575a bench account-smoke rc=0, bench Worker version 113ecf4d deployed from the proof snapshot
 
 ## Risks
 

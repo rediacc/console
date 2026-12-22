@@ -196,9 +196,10 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
   Depends on: R2.
   Needs: none
     (ticked) 2026-12-03T10:11:57Z by d778be9d: gate landed commit:be3020dbaf; check:ci-security-levels rc=0, gen:gates --check rc=0
-- [ ] R4 [writer] Register `config.approvalWindowMaxMinutes` (15, 5, 0) once PLAN-cli-approval-tap.md AP8 has landed `config_stores.approval_window_max_minutes`; tests first: the entry is monotonic and its Standard equals the column default 15. Accept: `npm run check:ci-security-levels` rc 0 and `cd packages/shared && npx vitest run src/policy/__tests__/security-levels-entries.test.ts` rc 0.
+- [x] R4 [writer] Register `config.approvalWindowMaxMinutes` (15, 5, 0) once PLAN-cli-approval-tap.md AP8 has landed `config_stores.approval_window_max_minutes`; tests first: the entry is monotonic and its Standard equals the column default 15. Accept: `npm run check:ci-security-levels` rc 0 and `cd packages/shared && npx vitest run src/policy/__tests__/security-levels-entries.test.ts` rc 0.
   Depends on: R3.
   Needs: none
+    (ticked) 2026-12-22T07:48:02Z by d778be9d: box judge tick: landed commit:c58627750542 commit:14cd9d1f4a11 commit:ef9a36f47e5e; 6/6 clause(s) met; accept: 2 command(s) rc 0
 
 ### Phase 1: member 2FA status (days)
 
@@ -379,9 +380,10 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
   Depends on: A1, C1.
   Needs: none
     (ticked) 2026-12-06T04:41:06Z by d778be9d: commit:5d6b0e4d76 cd private/account && npx vitest run org-security-export.test.ts rc 0 (5 passed)
-- [ ] X2 [writer] Portal export button in OrgSecurity.tsx with the format choice; English keys; test first: the button downloads the chosen format. Accept: `cd private/account/web && npx vitest run src/pages/__tests__/org-security-export.test.tsx` rc 0.
+- [x] X2 [writer] Portal export button in OrgSecurity.tsx with the format choice; English keys; test first: the button downloads the chosen format. Accept: `cd private/account/web && npx vitest run src/pages/__tests__/org-security-export.test.tsx` rc 0.
   Depends on: X1.
   Needs: none
+    (ticked) 2026-12-22T07:48:32Z by d778be9d: box judge tick: landed commit:c58627750542 commit:ef9a36f47e5e; 5/5 clause(s) met; accept: 1 command(s) rc 0
 - [ ] X3 [writer] Legal pages per D11: packages/www/src/content/docs/en/legal-soc2.md and legal-iso27001.md gain the settings-to-controls section, and a shared test asserts every control id in the registry appears on its page; then the 12 other locales (sonnet), hashes locked. Accept: `cd packages/shared && npx vitest run src/policy/__tests__/security-levels-controls-doc.test.ts` rc 0, `npm run check:ci-i18n-www-translation-freshness` rc 0, `npm run check:ci-i18n-docs-untranslated` rc 0 and `npm run check:ci-prose-style` rc 0.
   Depends on: X1.
   Needs: none

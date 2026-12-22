@@ -30,16 +30,17 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 5,
-      "done": 0,
+      "open": 3,
+      "done": 2,
       "open_sigs": [
-        "11388dba",
         "141bd9d8",
         "48b556d8",
-        "b827918c",
-        "ef318b56"
+        "b827918c"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "11388dba",
+        "ef318b56"
+      ]
     },
     "agent/plans/PLAN-account-notices.md": {
       "status": "approved",
@@ -881,10 +882,9 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 6,
-      "done": 9,
+      "open": 5,
+      "done": 10,
       "open_sigs": [
-        "11388dba",
         "1cc4aabe",
         "4d5ab87a",
         "d0392b71",
@@ -892,6 +892,7 @@
         "f5a38ea2"
       ],
       "done_sigs": [
+        "11388dba",
         "137e3e34",
         "1e5f2f25",
         "1fd30d3f",
@@ -1984,16 +1985,16 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 4,
-      "done": 3,
+      "open": 3,
+      "done": 4,
       "open_sigs": [
-        "11388dba",
         "5fa4dd31",
         "c5286a39",
         "eaf9f485"
       ],
       "done_sigs": [
         "102c781f",
+        "11388dba",
         "9f7ca745",
         "b66d0019"
       ]
@@ -2042,7 +2043,7 @@
       ]
     },
     "agent/plans/PLAN-datastore-migrate-correctness.md": {
-      "status": "proposed",
+      "status": "done",
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
@@ -2295,14 +2296,14 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 2,
-      "done": 9,
+      "open": 1,
+      "done": 10,
       "open_sigs": [
-        "11388dba",
         "f7e71441"
       ],
       "done_sigs": [
         "01284389",
+        "11388dba",
         "1b00280f",
         "1df15323",
         "1faf2ade",
@@ -2481,12 +2482,11 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 9,
-      "open_sigs": [
-        "023e1756"
-      ],
+      "open": 0,
+      "done": 10,
+      "open_sigs": [],
       "done_sigs": [
+        "023e1756",
         "173666eb",
         "33e9fa3b",
         "4348c386",
@@ -2809,10 +2809,9 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 13,
-      "done": 3,
+      "open": 11,
+      "done": 5,
       "open_sigs": [
-        "11388dba",
         "178833e6",
         "3d3a45a1",
         "410e4fbc",
@@ -2823,12 +2822,13 @@
         "8f35b935",
         "a0a7c4ec",
         "aab888a1",
-        "d1006153",
         "e052e907"
       ],
       "done_sigs": [
+        "11388dba",
         "7fbc5ae7",
         "c01fd2c1",
+        "d1006153",
         "da36afed"
       ]
     },
@@ -4062,23 +4062,23 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 10,
-      "done": 2,
+      "open": 8,
+      "done": 4,
       "open_sigs": [
-        "11388dba",
         "3280906f",
         "63dc84eb",
         "6586a9fd",
         "a262967d",
         "b23ac1fa",
         "b7e34ebf",
-        "ef318b56",
         "f73dfd6b",
         "ff609af5"
       ],
       "done_sigs": [
+        "11388dba",
         "5e24cf86",
-        "66d86ca4"
+        "66d86ca4",
+        "ef318b56"
       ]
     },
     "agent/plans/PLAN-org-security-levels.md": {
@@ -4086,8 +4086,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 18,
-      "done": 37,
+      "open": 16,
+      "done": 39,
       "open_sigs": [
         "219feec6",
         "2b371181",
@@ -4101,8 +4101,6 @@
         "860dd7ac",
         "866208a6",
         "8fd06da3",
-        "a1e47a87",
-        "c4532f45",
         "c68cce21",
         "ccc9743b",
         "cccfef6d",
@@ -4135,11 +4133,13 @@
         "8c3445a5",
         "8f008ac1",
         "8f409b2c",
+        "a1e47a87",
         "a37043c5",
         "a5d2d2b5",
         "b020d293",
         "b67f6489",
         "c346f08e",
+        "c4532f45",
         "c8114669",
         "ea1abfaf",
         "edfa59cb",
@@ -7145,12 +7145,11 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 4,
-      "done": 5,
+      "open": 3,
+      "done": 6,
       "open_sigs": [
         "0b2d8d84",
         "644bb88b",
-        "a339836c",
         "b70b92ec"
       ],
       "done_sigs": [
@@ -7158,6 +7157,7 @@
         "36ab58a4",
         "677924f9",
         "687e6853",
+        "a339836c",
         "f16f3214"
       ]
     },

@@ -63,5 +63,6 @@ D7. The gate gains the new block and layout files in TEMPLATE_FILES, a control f
     (ticked) 2026-12-20T23:04:18Z by d778be9d: box judge tick: landed commit:087ba952ce01; 4/4 clause(s) met; accept: 1 command(s) rc 0
 - [ ] ET-L1 [live] LP-bench: a new-device sign-in on eu-bench delivers the new alert; the received HTML matches the ET3 snapshot structure. Accept: the bench capture store holds the mail with the notice, the table and the footer links.
   Depends on: ET3.
-- [ ] LP-bench [live] Fresh bench receipt through worklist.py --live-proof, after this plan's bench-deployable boxes land.
+- [x] LP-bench [live] Fresh bench receipt through worklist.py --live-proof, after this plan's bench-deployable boxes land.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-22T06:37:43Z by d778be9d: live-proof lp-df1d4ca2af26 bench account-smoke rc=0, bench Worker version 113ecf4d deployed from the proof snapshot

@@ -29,7 +29,9 @@ Wire: none -- the jobs are reached through the existing rdc commands, so the cod
 - [ ] DJ2 [writer] Store verify as a job: `backup verify <repo> --store` starts the server-side re-hash as a job and polls it, the same way as DJ1. Tests as DJ1. Accept: the account route tests and the CLI backup tests rc 0.
 - [ ] DJ3 [live] On hostinger through eu-bench, with the account deployed to bench: `backup retention preview mail` and `backup verify demo-heartbeat@hostinger --store` finish with a result, not a deadline. Target hostinger.
   Depends on: DJ1, DJ2.
-- [ ] LP-bench [live] Fresh bench receipt through worklist.py --live-proof, after this plan's bench-deployable boxes land.
+- [x] LP-bench [live] Fresh bench receipt through worklist.py --live-proof, after this plan's bench-deployable boxes land.
   Accept: live-proof bench account-smoke
-- [ ] LP-hostinger [live] Fresh hostinger receipt through worklist.py --live-proof, after this plan's hostinger-deployable boxes land.
+    (ticked) 2026-12-22T06:39:28Z by d778be9d: live-proof lp-1f5505f09942 bench account-smoke rc=0, bench Worker version 113ecf4d deployed from the proof snapshot
+- [x] LP-hostinger [live] Fresh hostinger receipt through worklist.py --live-proof, after this plan's hostinger-deployable boxes land.
   Accept: live-proof hostinger renet-live machine=hostinger
+    (ticked) 2026-12-22T07:49:44Z by d778be9d: live-proof lp-269c8efb0614 VERIFIED hostinger renet-live rc=0 at the proof snapshot (proof cycle 4 hostinger rerun)

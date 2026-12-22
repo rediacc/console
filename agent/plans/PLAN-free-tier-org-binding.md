@@ -77,7 +77,8 @@ Wire: none -- FB7 is the switch: it records the version floor and turns enforcem
 
 Wire: none -- each box ships behind its own tests; FB14 is the live proof.
 
-- [ ] FB8 [writer] Fork count per R17: in private/account/src/services/repository-count.service.ts and the lineage bind of repository-binding.service.ts, a fork whose grandGuid the caller holds no counted original for counts against maxRepositories as an original. Accept: the account repository-count and repository-binding tests rc 0, with a red-first case of an uncounted fork of a never-licensed lineage.
+- [x] FB8 [writer] Fork count per R17: in private/account/src/services/repository-count.service.ts and the lineage bind of repository-binding.service.ts, a fork whose grandGuid the caller holds no counted original for counts against maxRepositories as an original. Accept: the account repository-count and repository-binding tests rc 0, with a red-first case of an uncounted fork of a never-licensed lineage.
+    (ticked) 2026-12-22T07:32:24Z by d778be9d: landed commit:c9b32338b2 (account e5350628, b113f7b4); account vitest seat-repo-caps, repository-bindings, license-renew, repo-license-summary rc=0 (91 passed) in the lease, landing batch 2944 green
 - [ ] FB9 [writer] The `repository.takeover` key per R15 in packages/shared/src/policy/security-levels.ts (Standard proof plus 7 days, Hardened proof plus 30 days, Strict approval only), read from the losing organization, with registry tests. Accept: the shared security-levels tests rc 0.
   (corrected ASKED:2026-12-22T05:29Z) The account storage (migration 0235 adding `org_security_settings.repository_takeover` with default `possession-7d`, the Drizzle column, posture, level-plan, settings, the PATCH route and the portal English labels) rides the same lease, since `check:ci-security-levels` refuses a key without its column.
 - [ ] FB10 [writer] renet proof-of-possession challenge per R15: a command that signs a server nonce with the machine id and the repository's LUKS UUID, run as root on the machine with the repository mounted, with tests. Accept: `cd private/renet && go test` for the touched packages rc 0.
@@ -91,7 +92,8 @@ Wire: none -- each box ships behind its own tests; FB14 is the live proof.
 - [ ] FB14 [live] On bench: a paid organization takes a Standard organization's repository by proof of possession after the window (a test seam shortens it), a reject stops it, and a Strict organization's repository refuses. Target bench.
   Depends on: FB11, FB12.
   Depends on: FB5, FB6.
-- [ ] LP-bench [live] Fresh bench receipt through worklist.py --live-proof, after this plan's bench-deployable boxes land.
+- [x] LP-bench [live] Fresh bench receipt through worklist.py --live-proof, after this plan's bench-deployable boxes land.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-22T06:38:09Z by d778be9d: live-proof lp-6ef885b55945 bench account-smoke rc=0, bench Worker version 113ecf4d deployed from the proof snapshot
 - [ ] LP-vm [live] Fresh VM fleet receipt through worklist.py --live-proof, after this plan's machine-side boxes land.
   Accept: live-proof vm renet-live

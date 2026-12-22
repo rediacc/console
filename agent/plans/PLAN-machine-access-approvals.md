@@ -195,6 +195,7 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Accept: live-proof bench account-smoke
 - [ ] LP-hostinger [live] Fresh hostinger receipt through worklist.py --live-proof, after this plan's hostinger-deployable boxes land.
   Accept: live-proof hostinger renet-live machine=hostinger
+    (reopened 2026-12-22T07:51Z by d778be9d: the land queue's tick-proven step ticked this past the plan's unfinished Depends-On prerequisites; per operator ruling ASKED:2026-12-22T04:37Z the prerequisites are worked first, and receipt lp-d8abbeb6fddb is kept as the proof for the later tick)
 
 ## Risks
 

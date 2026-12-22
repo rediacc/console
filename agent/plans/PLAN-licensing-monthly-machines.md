@@ -101,3 +101,4 @@ Wire: none -- the bench deploy of the account Worker and the hostinger renet ser
 - [ ] LP-hostinger [live] Fresh hostinger receipt through worklist.py --live-proof, after LM5's renet lands, so `repository license-scan` returns the signed licence on a real machine.
   Accept: live-proof hostinger renet-live machine=hostinger
   Depends on: LM5.
+    (reopened 2026-12-22T07:51Z by d778be9d: the land queue's tick-proven step ticked this from a hostinger receipt taken on a snapshot without this plan's code (lease d778be9d-1776, unlanded); it re-ticks after that lease lands and a fresh receipt covers it)

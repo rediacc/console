@@ -398,9 +398,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 47 of 212.
-- Boxes done: 2801 of 3545 (79%).
-- Boxes open: 744.
+- Plans done: 48 of 212.
+- Boxes done: 2814 of 3545 (79%).
+- Boxes open: 731.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -551,20 +551,20 @@ Promoted, from the plan files:
 | 145 | PLAN-www-funnel-truthfulness.md | 12/12 | done |
 | 146 | PLAN-partner-sales-track.md | 13/13 | done |
 | 147 | PLAN-cncf-conformance.md | 2/5 | 3 open |
-| 148 | PLAN-family-loop-migrate.md | 9/10 | 1 open |
-| 149 | PLAN-zot-manifest-list-commit.md | 5/9 | 4 open |
+| 148 | PLAN-family-loop-migrate.md | 10/10 | done |
+| 149 | PLAN-zot-manifest-list-commit.md | 6/9 | 3 open |
 | 150 | PLAN-first-release-checks.md | 9/30 | 21 open |
 | 151 | PLAN-funnel-metrics.md | 8/9 | 1 open |
 | 152 | PLAN-ai-ask-form.md | 9/9 | done |
 | 153 | PLAN-config-modes.md | 27/34 | 7 open |
-| 154 | PLAN-org-security-levels.md | 37/55 | 18 open |
+| 154 | PLAN-org-security-levels.md | 39/55 | 16 open |
 | 155 | PLAN-config-change-awareness.md | 17/20 | 3 open |
 | 156 | PLAN-identity-sso.md | 35/50 | 15 open |
 | 157 | PLAN-ui-findings-docs-proof.md | 38/44 | 6 open |
 | 158 | PLAN-landing-all.md | 14/15 | 1 open |
 | 159 | PLAN-proof-tree.md | 11/12 | 1 open |
 | 160 | PLAN-run-animations.md | 34/35 | 1 open |
-| 161 | PLAN-email-templates.md | 9/11 | 2 open |
+| 161 | PLAN-email-templates.md | 10/11 | 1 open |
 | 162 | PLAN-box-lease-binding.md | 8/11 | 3 open |
 | 163 | PLAN-settings-ui-components.md | 7/7 | done |
 | 164 | PLAN-settings-ui-migration.md | 4/11 | 7 open |
@@ -572,7 +572,7 @@ Promoted, from the plan files:
 | 166 | PLAN-app-chrome.md | 10/10 | done |
 | 167 | PLAN-ui-themes.md | 7/7 | done |
 | 168 | PLAN-run-result-store.md | 8/8 | done |
-| 169 | PLAN-chat-surface.md | 9/15 | 6 open |
+| 169 | PLAN-chat-surface.md | 10/15 | 5 open |
 | 170 | PLAN-sma-foundation.md | 9/12 | 3 open |
 | 171 | PLAN-sma-security-first.md | 10/10 | done |
 | 172 | PLAN-sma-guardrails.md | 12/26 | 14 open |
@@ -598,7 +598,7 @@ Promoted, from the plan files:
 | 192 | PLAN-fu-surfaces.md | 2/14 | 12 open |
 | 193 | PLAN-fu-cluster-apply.md | 2/5 | 3 open |
 | 194 | PLAN-fu-docs-translation.md | 1/5 | 4 open |
-| 195 | PLAN-openbao-migration.md | 2/12 | 10 open |
+| 195 | PLAN-openbao-migration.md | 4/12 | 8 open |
 | 196 | PLAN-local-load-github-feed.md | 8/12 | 4 open |
 | 197 | PLAN-machine-access-approvals.md | 8/31 | 23 open |
 | 198 | PLAN-writer-chains-and-floor.md | 8/10 | 2 open |
@@ -606,9 +606,9 @@ Promoted, from the plan files:
 | 200 | PLAN-dora-incident-reporting.md | 12/32 | 20 open |
 | 201 | PLAN-post-quantum.md | 4/28 | 24 open |
 | 202 | PLAN-cli-approval-tap.md | 13/19 | 6 open |
-| 203 | PLAN-free-tier-org-binding.md | 3/16 | 13 open |
-| 204 | PLAN-account-deadline-jobs.md | 0/5 | 5 open |
-| 205 | PLAN-d1-recovery-readiness.md | 3/7 | 4 open |
+| 203 | PLAN-free-tier-org-binding.md | 5/16 | 11 open |
+| 204 | PLAN-account-deadline-jobs.md | 2/5 | 3 open |
+| 205 | PLAN-d1-recovery-readiness.md | 4/7 | 3 open |
 | 206 | PLAN-land-queue-speed.md | 9/9 | done |
 | 207 | PLAN-worklist-retirement.md | 6/6 | done |
 | 208 | PLAN-land-queue-speed-2.md | 8/9 | 1 open |

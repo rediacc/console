@@ -1,6 +1,6 @@
 # PLAN: datastore and migrate correctness (phase-1 base prune, fork-ref slugs, slug collisions, datastore presence, zot image pin)
 
-Status: proposed -- converted from console#523 on 2026-11-16; awaiting operator approval
+Status: done -- 2026-12-22, every box ticked (13 of 13); the work was ordered through the Promoted queue and its prerequisite readers (zot, family-loop) are proven on VM receipt vmc-12220124-818f00
 Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: no-dep -- every file it edits is outside the open plans' Owns at conversion time; PLAN-zot-manifest-list-commit.md waits on this one, not the reverse
