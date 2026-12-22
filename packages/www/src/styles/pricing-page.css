@@ -1213,7 +1213,7 @@
   background: color-mix(in srgb, var(--color-text) 4%, transparent);
 }
 
-/* Equal plan columns, so a band drawn across a run covers whole columns. The fold spans the table's width and its
+/* Equal plan columns. The fold spans the table's width and its
    label column is the table's (20%); the shown plans share the rest equally, so no hidden audience column leaves an
    empty strip on the right. */
 .pt-fold-table {
@@ -2093,6 +2093,50 @@
 
 .pt-table th.pt-lit {
   box-shadow: inset 0 3px 0 var(--color-brand-primary);
+}
+
+/* A merged cell (plan-table-spans.ts): neighbouring plans with the same value, shown once, centred between a left and a
+   right line that mark the plans it covers. The lines fall on the first pixel of a column, over the group seam or the
+   table's edge where one runs there, and are darker than both: else a value shared by all three paid plans would show
+   no lines of its own and read as the middle plan's. Phones keep one cell per plan. */
+@media (min-width: 48.0625rem) {
+  .pt td[data-covered] {
+    display: none;
+  }
+
+  .pt td[data-span] {
+    position: relative;
+    isolation: isolate;
+    text-align: center;
+  }
+
+  .pt td[data-span]::before {
+    content: '';
+    position: absolute;
+    inset-block: var(--space-1);
+    inset-inline: 0 -1px;
+    border-inline: 1px solid var(--color-text-tertiary);
+    pointer-events: none;
+  }
+
+  .pt:not([data-audience='teams']) .pt-paid-start[data-span]::before {
+    inset-inline-start: -1px;
+  }
+
+  /* The lit column runs on through a merged cell: its share of the width is tinted, not the whole cell. */
+  .pt-table td[data-span].pt-lit {
+    background: none;
+  }
+
+  .pt-table td[data-lit-at]::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline-start: calc(100% / var(--pt-span) * var(--pt-at));
+    width: calc(100% / var(--pt-span));
+    background: var(--color-brand-tint);
+  }
 }
 
 /* The label sits on the column's top edge, so it moves no header line and the prices stay aligned. */

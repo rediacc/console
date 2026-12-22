@@ -18,9 +18,9 @@
  * (the fold adds free Professional), Teams and companies shows Professional, Business and Enterprise (size-it.ts
  * AUDIENCE_COLUMNS), and All plans or a page without script shows every column. The fold spans the table's width
  * on the same 20% label column, its section headers span the shown columns only, and the shown plans share the
- * rest. The rows stay the same rows; the FREE and PAID group headers span the columns shown; every fold cell shows
- * its own value (no merged bands: a reader always sees which plan a value belongs to). The phone picker offers the
- * visible plans only. Choose Professional and Choose Business
+ * rest. The rows stay the same rows; the FREE and PAID group headers span the columns shown; neighbouring
+ * plans with the same value share one wide cell, worked out per view (plan-table-facts.ts rowRuns, plan-table-spans.ts).
+ * The phone picker offers the visible plans only. Choose Professional and Choose Business
  * open the portal's upgrade with the size's licenses (plan-upgrade.ts planUpgradeHref).
  *
  * Client script: the audience filter, the phone picker (two selects that name the two visible columns) and the lit
@@ -56,8 +56,9 @@ import {
   type FoldSection,
   type RowId,
 } from './plan-table';
-import { FOLD_SECTIONS, isMarkRow } from './plan-table-facts';
+import { FOLD_SECTIONS, isMarkRow, rowRuns } from './plan-table-facts';
 import { formattersFor, renderCell, rowLabel } from './plan-table-render';
+import { applySpans, spanAttributes } from './plan-table-spans';
 
 interface Props {
   lang: Language;
@@ -158,6 +159,9 @@ const sectionNotes: Partial<Record<FoldSection, string>> = {
 const tr = (key: string, params?: Record<string, string | number>) => t(key, params);
 const cell = (row: RowId, col: ColumnId) => renderCell(row, col, tr, fmt);
 const label = (row: RowId) => rowLabel(row, tr, fmt);
+/** The ids a merged cell's `headers` names: its row's header and the header of each plan it covers. */
+const mainIds = (row: RowId) => ({ row: `pt-row-${row}`, plan: (id: string) => `pt-plan-${id}` });
+const foldIds = (row: RowId) => ({ row: `pt-fold-row-${row}`, plan: (id: string) => `pt-fold-plan-${id}` });
 /** Hint pictures, rendered once on the server as static SVG from the visual kit (no client script). */
 const pictures: Partial<Record<RowId, string>> = {
   repositories: renderToStaticMarkup(staticSvg(repositoryPicture)),
@@ -218,7 +222,7 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
           const plan = prices[id];
           const priced = plan && !plan.free && !plan.contactOnly && plan.monthly > 0;
           return (
-            <th scope="col" data-col={id} class:list={['pt-plan', cellClass(id)]}>
+            <th scope="col" id={`pt-plan-${id}`} data-col={id} class:list={['pt-plan', cellClass(id)]}>
               <span class="pt-badge" data-pt-badge-size hidden>{yourSize}</span>
               {id === DEFAULT_LIT && <span class="pt-badge" data-pt-badge-default>{defaultBadge}</span>}
               <span class="pt-name">{names[id]}</span>
@@ -294,14 +298,17 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
       </tr>
       {MAIN_ROWS.map((row) => {
         const { label: text, tip, example, caption } = label(row);
+        const runs = rowRuns(row, MAIN_COLUMNS);
+        const ids = mainIds(row);
         return (
-          <tr data-row>
-            <th scope="row">
+          <tr data-row data-merge={runs && JSON.stringify(runs)}>
+            <th scope="row" id={ids.row}>
               <RowLabel label={text} tip={tip} id={`pt-tip-${row}`} example={example} picture={pictures[row]} caption={caption} />
             </th>
             {TABLE_COLUMNS.map((id) => (
-              <PlanCell cell={cell(row, id)} col={id} class={cellClass(id)} />
+              <PlanCell cell={cell(row, id)} col={id} class={cellClass(id)} span={runs ? spanAttributes(runs, id, ids, DEFAULT_LIT) : undefined} />
             ))}
+            {runs && <script is:inline set:html={bootScript(applySpans)} />}
           </tr>
         );
       })}
@@ -340,7 +347,7 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
           <tr class="pt-fold-names">
             <td><span class="sr-only">{planHeader}</span></td>
             {FOLD_COLUMNS.map((id) => (
-              <th scope="col" data-col={id} class:list={[foldGroupStarts.has(id) && 'pt-paid-start']}>{names[id]}</th>
+              <th scope="col" id={`pt-fold-plan-${id}`} data-col={id} class:list={[foldGroupStarts.has(id) && 'pt-paid-start']}>{names[id]}</th>
             ))}
           </tr>
         </thead>
@@ -354,19 +361,22 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
             </tr>
             {FOLD_SECTIONS[section].map((row) => {
               const { label: text, tip, example, caption } = label(row);
+              const runs = rowRuns(row, FOLD_COLUMNS);
+              const ids = foldIds(row);
               return (
-                <tr data-row class:list={[isMarkRow(row) && 'pt-row-mark']}>
-                  <th scope="row">
+                <tr data-row data-merge={runs && JSON.stringify(runs)} class:list={[isMarkRow(row) && 'pt-row-mark']}>
+                  <th scope="row" id={ids.row}>
                     <RowLabel label={text} tip={tip} id={`pt-fold-tip-${row}`} example={example} picture={pictures[row]} caption={caption} />
                   </th>
                   {FOLD_COLUMNS.map((id) => (
-                    <PlanCell cell={cell(row, id)} col={id} class={foldGroupStarts.has(id) ? 'pt-paid-start' : undefined} />
+                    <PlanCell cell={cell(row, id)} col={id} class={foldGroupStarts.has(id) ? 'pt-paid-start' : undefined} span={runs ? spanAttributes(runs, id, ids) : undefined} />
                   ))}
                 </tr>
               );
             })}
           </tbody>
         ))}
+        <script is:inline set:html={bootScript(applySpans)} />
       </table>
       <div class="pt-fold-notes">
         <p>
@@ -379,6 +389,7 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
 </div>
 
 <script>
+  import { applySpans } from './plan-table-spans';
   import { planUpgradeHref } from './plan-upgrade';
   import {
     AUDIENCE_COLUMNS,
@@ -515,10 +526,22 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
       }
     };
 
+    // The merged cells of the view shown, the lit plan and the width; a slider's step that changes none is skipped.
+    const phone = matchMedia('(max-width: 48rem)');
+    let merged = '';
+    const merge = () => {
+      const state = [audience, root.dataset.lit, phone.matches].join();
+      if (state === merged) return;
+      merged = state;
+      applySpans(root);
+    };
+    phone.addEventListener('change', merge);
+
     const apply = (match: Match) => {
       filter(match.audience);
       light(match.plan);
       relink(match);
+      merge();
     };
     document.addEventListener('size-it:match', (event) => apply((event as CustomEvent<Match>).detail));
     // The block may have named a size before this script ran: it keeps its last match.

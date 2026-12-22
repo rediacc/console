@@ -7,8 +7,8 @@
  * applicable" words are muted. A plan that gets several things shows one line each; retention
  * parts break only between parts, each comma staying with the part before it.
  *
- * Every cell shows its own value, in the fold too: a value shared by several plans is repeated in each column, so a
- * reader never has to guess which plan a value belongs to.
+ * Every plan has its cell, with its own value. Where neighbouring plans say the same, `span` makes the first one's cell
+ * cover the others (plan-table-spans.ts); on a phone each shows its own again.
  */
 import type { Cell } from './plan-table-render';
 
@@ -16,12 +16,13 @@ interface Props {
   cell: Cell;
   col: string;
   class?: string;
+  span?: Record<string, string>;
 }
 
-const { cell, col, class: className } = Astro.props;
+const { cell, col, class: className, span } = Astro.props;
 ---
 
-<td data-col={col} data-v={cell.text} class={className}>
+<td data-col={col} data-v={cell.text} class={className} {...span}>
   <span>
     {cell.type === 'yes' ? (
       <>

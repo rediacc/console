@@ -33,6 +33,7 @@ import {
   type RowId,
   SERVICE_TERMS,
 } from './plan-table';
+import { AUDIENCE_FOLD_COLUMNS } from './size-it';
 
 /** Rows whose cells are all yes or no: drawn as marks, and denser. */
 export function isMarkRow(row: RowId): boolean {
@@ -388,6 +389,44 @@ export function factFor(row: RowId, column: ColumnId): Fact {
     isFree: code === 'FREE',
     isFreePro: basis === 'free-eligible',
   });
+}
+
+/** The merged cells of a row in each view of the switch, each as the plans it covers. */
+export interface RowRuns {
+  all: ColumnId[][];
+  you: ColumnId[][];
+  teams: ColumnId[][];
+}
+
+/**
+ * Neighbouring plans among `columns` that say the same thing share one cell. Facts are plain data and carry
+ * everything a cell draws (each detail line, the tooltip's figure), so equal JSON is an equal cell. A check or a dash
+ * is never merged: a mark is read under its own plan's name.
+ */
+export function mergeRuns(row: RowId, columns: readonly ColumnId[]): ColumnId[][] {
+  const runs: ColumnId[][] = [];
+  let last = '';
+  for (const column of columns) {
+    const fact = factFor(row, column);
+    const isMark = fact.kind === 'included' || fact.kind === 'notIncluded';
+    const key = isMark ? '' : JSON.stringify(fact);
+    if (key !== '' && key === last) runs[runs.length - 1].push(column);
+    else runs.push([column]);
+    last = key;
+  }
+  return runs.filter((run) => run.length > 1);
+}
+
+/** The runs of every view, over the columns that view shows of a table's `columns`; null when no view merges. */
+export function rowRuns(row: RowId, columns: readonly ColumnId[]): RowRuns | null {
+  const shown = (audience: 'you' | 'teams') =>
+    columns.filter((column) => AUDIENCE_FOLD_COLUMNS[audience].includes(column));
+  const runs: RowRuns = {
+    all: mergeRuns(row, columns),
+    you: mergeRuns(row, shown('you')),
+    teams: mergeRuns(row, shown('teams')),
+  };
+  return Object.values(runs).some((view) => view.length > 0) ? runs : null;
 }
 
 /**
