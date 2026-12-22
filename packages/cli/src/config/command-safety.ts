@@ -194,6 +194,7 @@ export const COMMAND_SEVERITY: Readonly<Record<string, CommandSeverity>> = {
   'repo admin template apply': 'caution',
   'repo admin template list': 'none',
   'repo admin validate': 'none',
+  'repo import-check': 'none',
   'repo branch': 'caution',
   'repo canary create': 'caution',
   'repo canary remove': 'destructive',

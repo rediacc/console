@@ -1997,6 +1997,133 @@
             "basic": "Point a repository's routes back at the repository itself."
           }
         }
+      },
+      "importCheck": {
+        "descriptionShort": "Check an existing app before moving it into a repository",
+        "description": "Check an app that runs outside Rediacc and prepare its move into a repository. The source is a Linux machine from the config (-m), a source tree on this computer (--path), or this computer. The report gives a verdict for each app, its images, data sizes, databases, ports and the names of its secrets, then a draft Rediaccfile, the changes its compose file needs and the commands of the move in order. The check only reads: it changes nothing on the source, installs nothing there, runs none of the commands, and never prints a secret value.",
+        "optionMachine": "Linux machine to check over SSH (from the config; it needs no setup)",
+        "optionPath": "Source tree on this computer to check instead of running apps",
+        "optionTo": "Machine the repository is meant for, filled into the printed commands",
+        "oneSource": "--machine and --path name two sources. Use one of them.",
+        "notADirectory": "{{path}} is not a directory on this computer.",
+        "interrupted": "The check of the source stopped before it finished, so there is no report. Run it again.",
+        "verdict": {
+          "ready": "ready",
+          "needs-changes": "needs changes",
+          "needs-container": "needs a container first",
+          "cannot-move": "cannot be moved as it is",
+          "unknown": "unknown"
+        },
+        "label": {
+          "source": "Source",
+          "apps": "Apps",
+          "unknown": "unknown",
+          "noApps": "No apps found.",
+          "image": "Image",
+          "data": "Data",
+          "database": "Database",
+          "databaseRunning": "Database (running)",
+          "ports": "Published ports (host:container)",
+          "secrets": "Secrets, by name",
+          "size": "Repository size",
+          "sizeAtLeast": "Repository size, at least",
+          "rediaccfile": "Draft Rediaccfile",
+          "compose": "Draft docker-compose.yml",
+          "steps": "Steps (nothing has been run)",
+          "changes": "Changes to the compose file",
+          "changesSource": "changes the source, for its owner to run",
+          "agentOptIn": "an AI agent needs a human's opt-in",
+          "listeners": "Listening ports no app above explains",
+          "notSeen": "Not checked",
+          "checklist": "Checklist for a Windows source"
+        },
+        "reason": {
+          "accepted": "A repository accepts the compose file as it is.",
+          "acceptedAfterChanges": "A repository accepts the compose file after {{count}} changes.",
+          "refused": "A repository refuses these settings, and no change in this report removes them. The app can move only if it works without them.",
+          "checkNotRun": "The rules of a repository could not be checked, because the local renet program is missing or too old. No verdict is given.",
+          "composeUnreadable": "The compose file could not be read, so there is no verdict.",
+          "composeStructure": "The compose setup uses {{what}}, which this check does not combine. Merge it into one file in the project directory and check again.",
+          "unresolvedPath": "The location of this data could not be found: {{paths}}. Check it by hand.",
+          "unmounted": "No container mounts these volumes: {{volumes}}. Their data is not measured and not in the copy steps.",
+          "windowsImage": "The app uses a Windows container image. A repository runs Linux containers only.",
+          "sharedNetwork": "These containers share the network {{network}} and may call each other by name, so they are planned as one app.",
+          "outsideContainer": "{{unit}} runs {{binary}} directly on the system. It needs a container image and a compose file before it can move.",
+          "databaseDump": "{{engine}} data is not safe to copy while it runs. Write a copy with {{tool}} and load it into the new container.",
+          "databaseStop": "{{engine}} data is not safe to copy while it runs. Stop the service before copying its files.",
+          "dataElsewhere": "The compose file names data that is not in this directory. It has to be copied from where the app runs.",
+          "dockerfileOnly": "There is a Dockerfile ({{file}}) and no compose file. A compose file that builds it is needed.",
+          "noDockerfile": "This is a {{languages}} project with no Dockerfile. It needs a container image and a compose file first.",
+          "nothingKnown": "No compose file, Dockerfile or known project file was found in this directory.",
+          "windowsParts": "It declares parts that work on Windows only: {{parts}}. Replace or remove them before a move to Linux.",
+          "dotnet": {
+            "modern": "{{file}} targets {{targets}}, which runs on Linux. A Linux container image and a compose file are needed.",
+            "framework": "{{file}} targets {{targets}}. .NET Framework runs on Windows only, so the app has to be ported to a current .NET version first.",
+            "windows": "{{file}} targets {{targets}}, which is built for Windows only.",
+            "library": "{{file}} targets {{targets}}. It is a library, so the app that uses it decides.",
+            "unknown": "{{file}} has the target {{targets}}, which this check does not know."
+          }
+        },
+        "change": {
+          "volume": "Replace the volume {{volume}} with the directory {{to}}, so its data can be uploaded.",
+          "undeclaredVolume": "The image keeps data in {{target}} that the compose file does not mention. Mount {{to}} there.",
+          "hostPath": "Copy {{source}} into the project and mount {{to}} instead.",
+          "absolutePath": "Write {{source}} as {{to}}.",
+          "ports": "Remove ports. For each port that must be reachable from outside ({{ports}}), add the label rediacc.service_port for HTTP, or rediacc.tcp_ports or rediacc.udp_ports for anything else.",
+          "networks": "Remove the top-level networks. Services in one repository reach each other by service name.",
+          "networkMode": "Remove network_mode. Every service gets its own address.",
+          "sharedNetwork": "It uses the network of another container ({{mode}}). In a repository it gets its own address, so check that the app still works, above all behind a VPN container.",
+          "noNetwork": "It runs with no network. In a repository every service has one.",
+          "fixedAddress": "It has a fixed IP address. Use the service name wherever that address is written.",
+          "outsideFile": "{{source}} lies outside the project directory. Copy it in and change the path.",
+          "secretFile": "Store the secret {{name}} as a repository secret and set its file to {{file}}.",
+          "localImage": "The image {{image}} exists only on the source. Push it to a registry or build it in the repository.",
+          "deviceGrant": "It needs a device grant from the operator: {{detail}}",
+          "newCompose": "There is no compose file. Start from the draft, which carries over the image, variable names, mounts, ports, user, restart policy and privileges. Other options of docker run are not in it.",
+          "command": "The container may run another command than its image does. Its arguments can hold secrets, so they are not shown. Read them on the source and add command or entrypoint.",
+          "dockerSocket": "Mount ${DOCKER_SOCKET} instead of the system Docker socket. It then sees and controls this repository's containers only."
+        },
+        "step": {
+          "stop": "Stop the app, so nothing writes while its data is copied. This also covers a database kept in a file.",
+          "prepare": "Create the directory the repository is prepared in.",
+          "copy": "Copy the files. This needs an SSH login to the source that may use sudo without a password, and rsync on both computers.",
+          "copyLocal": "Copy the files.",
+          "start": "Start the app again. What it writes from here on is not in the copy, so repeat the stop and the copy for the final switch.",
+          "dump": "For less downtime, a database can be copied while it runs with its own tool instead ({{tools}}). Load that copy into the new container.",
+          "env": "Write these names with their values from the source into {{dir}}/.env, or store them as repository secrets: {{names}}",
+          "edit": "Save the Rediaccfile in {{dir}} and make the compose file changes there.",
+          "create": "Create the repository.",
+          "secret": "Store the secret from {{file}}. The command reads the value from standard input.",
+          "preview": "Preview the upload.",
+          "upload": "Upload the files.",
+          "ownership": "Give the files the common owner of repository files.",
+          "up": "Start the app.",
+          "verify": "Check that the containers run, then test the app and its data."
+        },
+        "unseen": {
+          "dockerMissing": "Docker is not installed, so there are no containers to check.",
+          "dockerRefused": "The login may not use Docker, so its containers were not checked. Log in with a user that can.",
+          "notRoot": "The login is not root and has no passwordless sudo, so some files, sizes and process names may be missing.",
+          "podman": "Podman is installed. Its containers are not checked.",
+          "orchestrator": "Kubernetes or Docker Swarm is present. What it runs is not checked.",
+          "services": "The system services could not be listed.",
+          "systemServices": "{{count}} running services look like part of the operating system and are not listed.",
+          "listeners": "The listening ports could not be listed.",
+          "sizes": "Some data sizes are unknown, because the path could not be read or took too long to measure.",
+          "always": "Scheduled jobs, stopped services, other Docker daemons on the same machine and addresses stored inside the app's own data are not checked.",
+          "treeOnly": "Only the files in this directory were read. A running app, its data and its databases are not checked.",
+          "treeIncomplete": "The directory is very large or partly unreadable, so the report may miss files.",
+          "notLinux": "This source is not Linux, or it has no shell this check can use. Nothing on it was inspected."
+        },
+        "checklist": {
+          "inventory": "List what runs: services, IIS sites, scheduled tasks and databases. For each app, find its source code and check it with --path.",
+          "dotnetModern": ".NET Core and .NET 5 or later usually run in a Linux container. Build an image from the project and test it.",
+          "dotnetFramework": ".NET Framework (4.8 and earlier) runs on Windows only. It has to be ported to a current .NET version first.",
+          "windowsParts": "IIS modules, COM, the Windows registry, Windows services and Windows sign-in do not exist in a Linux container. Each needs a replacement first.",
+          "sqlServer": "Microsoft offers SQL Server as a Linux container. Move its data with a backup and a restore, not by copying files.",
+          "paths": "Look for drive letters, backslashes in paths, and file names that differ only by case. They break on Linux.",
+          "next": "When the app runs from a compose file on a Linux machine, check it again with -m."
+        }
       }
     },
     "backup": {
@@ -3451,7 +3578,8 @@
       "serverCertApply": "Mints the certificate with the caller's login and records it in the caller's local install record; a remote executor holds neither. Run it without --proxy.",
       "serverCertMint": "Mints the certificate with the caller's login and writes it to the caller's file; a remote executor holds neither. Run it without --proxy.",
       "serverStatus": "Finds the server through the caller's local install record; a remote executor holds none. Run it without --proxy.",
-      "serverUpgrade": "Drives child commands and the caller's local install record (and --local-image, the caller's Docker); a remote executor would act from its own. Run it without --proxy."
+      "serverUpgrade": "Drives child commands and the caller's local install record (and --local-image, the caller's Docker); a remote executor would act from its own. Run it without --proxy.",
+      "repoImportCheck": "Checks the caller's own computer, source tree or a machine with the caller's local renet; a remote executor would check itself. Run it without --proxy."
     },
     "advisory": {
       "description": "Curated security advisories Rediacc publishes as a signed feed, and the deterministic exposure check that runs an advisory's probe spec over a repository's containers. Every advisory is verified under the signing keys shipped with the CLI before it is shown or probed.",

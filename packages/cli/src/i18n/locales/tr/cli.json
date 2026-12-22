@@ -2737,6 +2737,133 @@
             "basic": "Bir deponun rotalarını yeniden deponun kendisine yönlendirin."
           }
         }
+      },
+      "importCheck": {
+        "descriptionShort": "Mevcut bir uygulamayı depoya taşımadan önce denetle",
+        "description": "Rediacc dışında çalışan bir uygulamayı denetle ve bir depoya taşınmasını hazırla. Kaynak, yapılandırmadaki bir Linux makinesi (-m), bu bilgisayardaki bir kaynak ağacı (--path) veya bu bilgisayarın kendisidir. Rapor her uygulama için bir sonuç, imajlarını, veri boyutlarını, veritabanlarını, portlarını ve sırlarının adlarını verir. Ardından taslak bir Rediaccfile, compose dosyasında gereken değişiklikleri ve taşıma komutlarını sırasıyla verir. Denetim yalnızca okur: kaynakta hiçbir şeyi değiştirmez, oraya hiçbir şey kurmaz, komutların hiçbirini çalıştırmaz ve hiçbir sır değerini yazdırmaz.",
+        "optionMachine": "SSH üzerinden denetlenecek Linux makinesi (yapılandırmadan; kurulum gerektirmez)",
+        "optionPath": "Çalışan uygulamalar yerine denetlenecek, bu bilgisayardaki kaynak ağacı",
+        "optionTo": "Deponun hedeflendiği makine; yazdırılan komutlara eklenir",
+        "oneSource": "--machine ve --path iki ayrı kaynak belirtiyor. Yalnızca birini kullanın.",
+        "notADirectory": "{{path}} bu bilgisayarda bir dizin değil.",
+        "interrupted": "Kaynağın denetimi bitmeden durdu, bu yüzden rapor yok. Yeniden çalıştırın.",
+        "verdict": {
+          "ready": "hazır",
+          "needs-changes": "değişiklik gerekiyor",
+          "needs-container": "önce bir konteyner gerekiyor",
+          "cannot-move": "bu haliyle taşınamaz",
+          "unknown": "bilinmiyor"
+        },
+        "label": {
+          "source": "Kaynak",
+          "apps": "Uygulamalar",
+          "unknown": "bilinmiyor",
+          "noApps": "Uygulama bulunamadı.",
+          "image": "İmaj",
+          "data": "Veri",
+          "database": "Veritabanı",
+          "databaseRunning": "Veritabanı (çalışıyor)",
+          "ports": "Yayımlanan portlar (ana makine:konteyner)",
+          "secrets": "Sırlar (ada göre)",
+          "size": "Depo boyutu",
+          "sizeAtLeast": "Depo boyutu, en az",
+          "rediaccfile": "Taslak Rediaccfile",
+          "compose": "Taslak docker-compose.yml",
+          "steps": "Adımlar (hiçbiri çalıştırılmadı)",
+          "changes": "Compose dosyasındaki değişiklikler",
+          "changesSource": "kaynağı değiştirir, sahibi çalıştırmalıdır",
+          "agentOptIn": "yapay zekâ aracısı için bir insanın onayı gerekir",
+          "listeners": "Yukarıdaki hiçbir uygulamanın açıklamadığı dinleyen portlar",
+          "notSeen": "Denetlenmedi",
+          "checklist": "Windows kaynağı için kontrol listesi"
+        },
+        "reason": {
+          "accepted": "Depo, compose dosyasını olduğu gibi kabul eder.",
+          "acceptedAfterChanges": "Depo, compose dosyasını {{count}} değişiklikten sonra kabul eder.",
+          "refused": "Depo bu ayarları reddeder ve bu rapordaki hiçbir değişiklik onları kaldırmaz. Uygulama ancak bunlar olmadan çalışıyorsa taşınabilir.",
+          "checkNotRun": "Yerel renet programı eksik veya çok eski olduğu için depo kuralları denetlenemedi. Sonuç verilmiyor.",
+          "composeUnreadable": "Compose dosyası okunamadı, bu yüzden sonuç yok.",
+          "composeStructure": "Compose kurulumu {{what}} kullanıyor; bu denetim onu birleştirmez. Proje dizininde tek bir dosyada birleştirip yeniden denetleyin.",
+          "unresolvedPath": "Bu verilerin konumu bulunamadı: {{paths}}. Elle kontrol edin.",
+          "unmounted": "Hiçbir konteyner şu birimleri bağlamıyor: {{volumes}}. Verileri ölçülmez ve kopyalama adımlarında yer almaz.",
+          "windowsImage": "Uygulama bir Windows konteyner imajı kullanıyor. Depo yalnızca Linux konteynerleri çalıştırır.",
+          "sharedNetwork": "Bu konteynerler {{network}} ağını paylaşıyor ve birbirlerini adla çağırabilir, bu yüzden tek bir uygulama olarak planlanır.",
+          "outsideContainer": "{{unit}}, {{binary}} programını doğrudan sistemde çalıştırıyor. Taşınmadan önce bir konteyner imajı ve compose dosyası gerekir.",
+          "databaseDump": "{{engine}} verisini çalışırken kopyalamak güvenli değildir. {{tool}} ile bir kopya alın ve yeni konteynere yükleyin.",
+          "databaseStop": "{{engine}} verisini çalışırken kopyalamak güvenli değildir. Dosyalarını kopyalamadan önce servisi durdurun.",
+          "dataElsewhere": "Compose dosyası bu dizinde olmayan verilere başvuruyor. Bunların uygulamanın çalıştığı yerden kopyalanması gerekir.",
+          "dockerfileOnly": "Bir Dockerfile ({{file}}) var ama compose dosyası yok. Onu derleyen bir compose dosyası gerekir.",
+          "noDockerfile": "Bu, Dockerfile içermeyen bir {{languages}} projesi. Önce bir konteyner imajı ve compose dosyası gerekir.",
+          "nothingKnown": "Bu dizinde compose dosyası, Dockerfile veya bilinen bir proje dosyası bulunamadı.",
+          "windowsParts": "Yalnızca Windows'ta çalışan bileşenler bildiriyor: {{parts}}. Linux'a taşımadan önce bunları değiştirin veya kaldırın.",
+          "dotnet": {
+            "modern": "{{file}}, Linux'ta çalışan {{targets}} hedefini kullanıyor. Bir Linux konteyner imajı ve compose dosyası gerekir.",
+            "framework": "{{file}}, {{targets}} hedefini kullanıyor. .NET Framework yalnızca Windows'ta çalışır, bu yüzden uygulamanın önce güncel bir .NET sürümüne taşınması gerekir.",
+            "windows": "{{file}}, yalnızca Windows için derlenen {{targets}} hedefini kullanıyor.",
+            "library": "{{file}}, {{targets}} hedefini kullanıyor. Bu bir kitaplıktır, bu yüzden kararı onu kullanan uygulama belirler.",
+            "unknown": "{{file}} dosyasının hedefi {{targets}}; bu denetim onu tanımıyor."
+          }
+        },
+        "change": {
+          "volume": "Verileri yüklenebilsin diye {{volume}} birimini {{to}} diziniyle değiştirin.",
+          "undeclaredVolume": "İmaj, compose dosyasında anılmayan {{target}} konumunda veri tutuyor. Oraya {{to}} dizinini bağlayın.",
+          "hostPath": "{{source}} yolunu projeye kopyalayın ve onun yerine {{to}} yolunu bağlayın.",
+          "absolutePath": "{{source}} yolunu {{to}} olarak yazın.",
+          "ports": "ports bölümünü kaldırın. Dışarıdan erişilmesi gereken her port ({{ports}}) için HTTP ise rediacc.service_port etiketini, diğerleri için rediacc.tcp_ports veya rediacc.udp_ports etiketini ekleyin.",
+          "networks": "Üst düzeydeki networks bölümünü kaldırın. Aynı depodaki servisler birbirine servis adıyla ulaşır.",
+          "networkMode": "network_mode ayarını kaldırın. Her servis kendi adresini alır.",
+          "sharedNetwork": "Başka bir konteynerin ağını kullanıyor ({{mode}}). Depoda kendi adresini alır, bu yüzden özellikle bir VPN konteynerinin arkasındaysa uygulamanın hâlâ çalıştığını kontrol edin.",
+          "noNetwork": "Ağ olmadan çalışıyor. Depoda her servisin bir ağı vardır.",
+          "fixedAddress": "Sabit bir IP adresi var. O adresin yazılı olduğu her yerde servis adını kullanın.",
+          "outsideFile": "{{source}} proje dizininin dışında. İçine kopyalayın ve yolu değiştirin.",
+          "secretFile": "{{name}} sırrını depo sırrı olarak saklayın ve file değerini {{file}} yapın.",
+          "localImage": "{{image}} imajı yalnızca kaynakta var. Bir kayıt defterine gönderin veya depoda derleyin.",
+          "deviceGrant": "Operatörden bir cihaz izni gerekiyor: {{detail}}",
+          "newCompose": "Compose dosyası yok. İmajı, değişken adlarını, bağlamaları, portları, kullanıcıyı, yeniden başlatma politikasını ve ayrıcalıkları aktaran taslaktan başlayın. docker run komutunun diğer seçenekleri taslakta yoktur.",
+          "command": "Konteyner, imajındakinden farklı bir komut çalıştırıyor olabilir. Argümanları sır içerebileceği için gösterilmez. Bunları kaynakta okuyun ve command veya entrypoint ekleyin.",
+          "dockerSocket": "Sistemin Docker soketi yerine ${DOCKER_SOCKET} bağlayın. Böylece yalnızca bu deponun konteynerlerini görür ve yönetir."
+        },
+        "step": {
+          "stop": "Veriler kopyalanırken hiçbir şey yazılmaması için uygulamayı durdurun. Bu, dosyada tutulan bir veritabanı için de geçerlidir.",
+          "prepare": "Deponun hazırlanacağı dizini oluşturun.",
+          "copy": "Dosyaları kopyalayın. Bunun için kaynakta parolasız sudo kullanabilen bir SSH oturumu ve her iki bilgisayarda rsync gerekir.",
+          "copyLocal": "Dosyaları kopyalayın.",
+          "start": "Uygulamayı yeniden başlatın. Bundan sonra yazdıkları kopyada yoktur, bu yüzden son geçişte durdurma ve kopyalama adımlarını tekrarlayın.",
+          "dump": "Kesintiyi kısaltmak için veritabanı, bunun yerine çalışırken kendi aracıyla ({{tools}}) kopyalanabilir. Bu kopyayı yeni konteynere yükleyin.",
+          "env": "Bu adları kaynaktaki değerleriyle {{dir}}/.env dosyasına yazın veya depo sırrı olarak saklayın: {{names}}",
+          "edit": "Rediaccfile dosyasını {{dir}} içine kaydedin ve compose dosyasındaki değişiklikleri orada yapın.",
+          "create": "Depoyu oluşturun.",
+          "secret": "Sırrı {{file}} dosyasından saklayın. Komut değeri standart girdiden okur.",
+          "preview": "Yüklemeyi önizleyin.",
+          "upload": "Dosyaları yükleyin.",
+          "ownership": "Dosyalara depo dosyalarının ortak sahibini atayın.",
+          "up": "Uygulamayı başlatın.",
+          "verify": "Konteynerlerin çalıştığını kontrol edin, ardından uygulamayı ve verilerini sınayın."
+        },
+        "unseen": {
+          "dockerMissing": "Docker kurulu değil, bu yüzden denetlenecek konteyner yok.",
+          "dockerRefused": "Bu oturum Docker kullanamıyor, bu yüzden konteynerleri denetlenmedi. Kullanabilen bir kullanıcıyla oturum açın.",
+          "notRoot": "Oturum root değil ve parolasız sudo yetkisi yok, bu yüzden bazı dosyalar, boyutlar ve süreç adları eksik olabilir.",
+          "podman": "Podman kurulu. Konteynerleri denetlenmez.",
+          "orchestrator": "Kubernetes veya Docker Swarm var. Çalıştırdıkları denetlenmez.",
+          "services": "Sistem servisleri listelenemedi.",
+          "systemServices": "Çalışan {{count}} servis işletim sisteminin parçası gibi görünüyor ve listelenmiyor.",
+          "listeners": "Dinleyen portlar listelenemedi.",
+          "sizes": "Yol okunamadığı veya ölçüm çok uzun sürdüğü için bazı veri boyutları bilinmiyor.",
+          "always": "Zamanlanmış görevler, durdurulmuş servisler, aynı makinedeki diğer Docker daemon'ları ve uygulamanın kendi verisinde saklanan adresler denetlenmez.",
+          "treeOnly": "Yalnızca bu dizindeki dosyalar okundu. Çalışan bir uygulama, verileri ve veritabanları denetlenmez.",
+          "treeIncomplete": "Dizin çok büyük veya kısmen okunamıyor, bu yüzden raporda bazı dosyalar eksik olabilir.",
+          "notLinux": "Bu kaynak Linux değil veya bu denetimin kullanabileceği bir kabuğu yok. Üzerinde hiçbir şey incelenmedi."
+        },
+        "checklist": {
+          "inventory": "Neyin çalıştığını listeleyin: servisler, IIS siteleri, zamanlanmış görevler ve veritabanları. Her uygulamanın kaynak kodunu bulun ve --path ile denetleyin.",
+          "dotnetModern": ".NET Core ile .NET 5 ve sonrası genellikle bir Linux konteynerinde çalışır. Projeden bir imaj derleyip sınayın.",
+          "dotnetFramework": ".NET Framework (4.8 ve öncesi) yalnızca Windows'ta çalışır. Önce güncel bir .NET sürümüne taşınması gerekir.",
+          "windowsParts": "IIS modülleri, COM, Windows kayıt defteri, Windows hizmetleri ve Windows oturum açma Linux konteynerinde yoktur. Her biri için önce bir alternatif gerekir.",
+          "sqlServer": "Microsoft, SQL Server'ı Linux konteyneri olarak sunar. Verilerini dosya kopyalayarak değil, yedekleme ve geri yükleme ile taşıyın.",
+          "paths": "Sürücü harflerini, yollardaki ters eğik çizgileri ve yalnızca büyük/küçük harfle ayrılan dosya adlarını arayın. Bunlar Linux'ta sorun çıkarır.",
+          "next": "Uygulama bir Linux makinesinde compose dosyasıyla çalışmaya başlayınca -m ile yeniden denetleyin."
+        }
       }
     },
     "serve": {
@@ -3428,7 +3555,8 @@
       "serverCertApply": "Sertifikayı çağıranın oturumuyla üretir ve çağıranın yerel kurulum kaydına işler; uzak bir yürütücüde ikisi de yoktur. --proxy olmadan çalıştırın.",
       "serverCertMint": "Sertifikayı çağıranın oturumuyla üretir ve çağıranın dosyasına yazar; uzak bir yürütücüde ikisi de yoktur. --proxy olmadan çalıştırın.",
       "serverStatus": "Sunucuyu çağıranın yerel kurulum kaydı üzerinden bulur; uzak bir yürütücüde böyle bir kayıt yoktur. --proxy olmadan çalıştırın.",
-      "serverUpgrade": "Alt komutları ve çağıranın yerel kurulum kaydını (ve --local-image ile çağıranın Docker'ını) yönetir; uzak bir yürütücü kendi ortamından hareket ederdi. --proxy olmadan çalıştırın."
+      "serverUpgrade": "Alt komutları ve çağıranın yerel kurulum kaydını (ve --local-image ile çağıranın Docker'ını) yönetir; uzak bir yürütücü kendi ortamından hareket ederdi. --proxy olmadan çalıştırın.",
+      "repoImportCheck": "Çağıranın kendi bilgisayarını, kaynak ağacını veya bir makineyi çağıranın yerel renet programıyla denetler; uzak bir yürütücü kendisini denetlerdi. --proxy olmadan çalıştırın."
     },
     "auth": {
       "descriptionShort": "Bu cihazda hesap sunucusunda oturum aç",

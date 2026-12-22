@@ -2570,6 +2570,32 @@
       "arguments": [],
       "subcommands": [
         {
+          "name": "import-check",
+          "descriptionKey": "commands.repo.importCheck.description",
+          "options": [
+            {
+              "flags": "-m, --machine <name>",
+              "descriptionKey": "commands.repo.importCheck.optionMachine",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--path <dir>",
+              "descriptionKey": "commands.repo.importCheck.optionPath",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--to <machine>",
+              "descriptionKey": "commands.repo.importCheck.optionTo",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [],
+          "subcommands": []
+        },
+        {
           "name": "create",
           "descriptionKey": "commands.repo.create.description",
           "options": [

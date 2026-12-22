@@ -14,6 +14,8 @@ language: en
 
 Every repository runs its own Docker daemon, and each of its services gets its own address. A compose file written for ordinary Docker needs a few deletions before it runs under `renet compose`. Nothing needs to be added.
 
+`rdc repo import-check` lists the changes a compose file needs, checked against the rules a repository applies. See [Check the app first](/en/docs/migration#check-the-app-first).
+
 ## Before and after
 
 Traditional file:

@@ -8,13 +8,42 @@ tags:
 subcategory: data-protection
 order: 11
 language: fr
-sourceHash: "5e57054e217a547b"
+sourceHash: "6abd17898dd3e378"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Guide de migration
 
 Un projet existant, sur un serveur traditionnel ou une machine de développement, passe dans un dépôt chiffré en six étapes : créer le dépôt, envoyer les fichiers, corriger la propriété, ajouter un Rediaccfile, adapter le fichier compose et démarrer les services. Les prérequis sont la [CLI rdc](/fr/docs/installation) installée et une machine qui a suivi la [Configuration d'une machine](/fr/docs/setup).
+
+Un dépôt contient l'application et ses données. Le système d'exploitation du serveur source n'est pas déplacé.
+
+## Vérifier d'abord l'application
+
+`rdc repo import-check` vérifie une application là où elle tourne aujourd'hui et prépare son déplacement. La commande ne fait que lire : elle ne change rien sur la source, n'y installe rien et n'exécute aucune des étapes qu'elle affiche.
+
+```bash
+rdc machine add old-server --ip 192.0.2.10 --user admin
+rdc repo import-check -m old-server --to server-1
+```
+
+La source est une machine Linux qui accepte la clé SSH de la configuration. Elle n'a pas besoin de `rdc machine setup`. Sans `-m`, la commande vérifie l'ordinateur sur lequel elle s'exécute, et `--path <dir>` vérifie une arborescence de code source.
+
+Le rapport commence par une ligne pour chaque application et son verdict :
+
+| Verdict | Signification |
+|---------|---------|
+| prête | Un dépôt accepte le fichier compose tel quel |
+| changements nécessaires | Un dépôt l'accepte après les changements listés |
+| il faut d'abord un conteneur | L'application tourne hors d'un conteneur, ou son code source n'a pas de Dockerfile |
+| ne peut pas être déplacée en l'état | Un dépôt refuse un réglage que l'application utilise, ou l'application ne fonctionne que sous Windows |
+| inconnue | Quelque chose n'a pas pu être lu, et le rapport dit quoi |
+
+Une application prête ou qui demande des changements reçoit aussi une taille de dépôt, un brouillon de Rediaccfile et les commandes du déplacement dans l'ordre. Le rapport nomme les secrets et n'affiche jamais leurs valeurs. Il se termine par ce qui n'a pas été vérifié. Avec `-o json`, un agent IA lit le même rapport.
+
+Une base de données ne doit pas être copiée fichier par fichier pendant qu'elle écrit. Les étapes arrêtent l'application pour la copie et la redémarrent ensuite.
+
+Une machine Windows ne peut pas être inspectée. La commande le dit et affiche à la place une liste de contrôle. Avec `--path`, elle lit les projets .NET d'une arborescence de code source et indique lesquels peuvent fonctionner sous Linux.
 
 ## 1. Créer un dépôt
 
@@ -85,7 +114,7 @@ rdc machine status server-1 --containers
 
 ## Bases de données et dépendances
 
-Pour les projets avec une base de données, comme WordPress avec MariaDB ou une API avec Redis, envoyez les fichiers, exécutez `repo up` pour que les conteneurs créent leurs répertoires de données, puis exécutez la correction de propriété. Ne téléversez pas `node_modules` et installez les dépendances dans `up()`.
+Pour les projets avec une base de données, comme WordPress avec MariaDB ou une API avec Redis, envoyez les fichiers, exécutez `repo up` pour que les conteneurs créent leurs répertoires de données, puis exécutez la correction de propriété. Une base de données qui contient déjà des données est arrêtée sur la source avant la copie de ses fichiers, ou déplacée avec son propre outil de dump. Ne téléversez pas `node_modules` et installez les dépendances dans `up()`.
 
 ## Dépannage
 

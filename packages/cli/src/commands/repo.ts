@@ -35,6 +35,7 @@ import {
 } from './repo-freeze.js';
 import { registerRepoGpuCommands } from './repo-gpu.js';
 import { registerRepoHealthCommand } from './repo-health.js';
+import { registerRepoImportCheckCommand } from './repo-import-check.js';
 import { registerRepoMaintenanceCommands } from './repo-maintenance.js';
 import { registerRepoMigrateCommand } from './repo-migrate.js';
 import { registerRepoPermissionCommands } from './repo-permission.js';
@@ -193,6 +194,7 @@ export function registerRepoCommands(program: Command): void {
     repo.addHelpText('after', t('help.repo.keyConcepts'));
   }
 
+  registerRepoImportCheckCommand(repo);
   registerRepoCreateDeleteCommands(repo);
 
   // repo up [ref], positional ref (single), or --all --machine <m> (batch).

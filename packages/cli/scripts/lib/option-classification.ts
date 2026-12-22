@@ -63,6 +63,7 @@ export const OPTION_KIND_OVERRIDES: Readonly<Record<string, OptionKindOverride>>
   // ── Directional flags whose long says nothing about the noun ────────────
   'datastore attach --to': ['machine'],
   'datastore fork --attach-to': ['machine'],
+  'repo import-check --to': ['machine'],
   'repo push --to': ['machine'],
   'repo pull --from': ['machine'],
   'repo migrate --to': ['machine', 'cluster'],

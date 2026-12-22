@@ -8,11 +8,52 @@ tags:
 subcategory: data-protection
 order: 11
 language: en
+proofs:
+  - id: import-check-verdicts
+    ref: packages/cli/src/services/import-check/types.ts#Verdict
+    hash: '73d9fb475f19'
+  - id: import-check-judge
+    ref: packages/cli/src/services/import-check/report.ts#judge
+    hash: 'cf48604014d0'
+  - id: import-check-script
+    ref: packages/cli/src/services/import-check/collect-script.ts#COLLECT_SCRIPT
+    hash: 'f40bfa07319e'
 ---
 
 # Migration Guide
 
 An existing project, whether on a traditional server or a development machine, moves into an encrypted repository in six steps: create the repository, upload the files, fix ownership, add a Rediaccfile, adapt the compose file, and start the services. Prerequisites are an installed [rdc CLI](/en/docs/installation) and a machine that has been through [Machine Setup](/en/docs/setup).
+
+A repository holds the app and its data. The operating system of the source server is not moved.
+
+## Check the app first
+
+<!-- proof: import-check-verdicts, import-check-judge, import-check-script -->
+
+`rdc repo import-check` checks an app where it runs today and prepares its move. It only reads: it changes nothing on the source, installs nothing there and runs none of the steps it prints.
+
+```bash
+rdc machine add old-server --ip 192.0.2.10 --user admin
+rdc repo import-check -m old-server --to server-1
+```
+
+The source is a Linux machine that accepts the SSH key of the config. It needs no `rdc machine setup`. Without `-m` the command checks the computer it runs on, and `--path <dir>` checks a source tree.
+
+The report starts with one line for each app and its verdict:
+
+| Verdict | Meaning |
+|---------|---------|
+| ready | A repository accepts the compose file as it is |
+| needs changes | A repository accepts it after the listed changes |
+| needs a container first | The app runs outside a container, or its source has no Dockerfile |
+| cannot be moved as it is | A repository refuses a setting the app uses, or the app runs on Windows only |
+| unknown | Something could not be read, and the report says what |
+
+An app that is ready or needs changes also gets a repository size, a draft Rediaccfile, and the commands of the move in order. The report names secrets and never shows their values. It ends with what was not checked. With `-o json` an AI agent reads the same report.
+
+A database must not be copied file by file while it writes. The steps stop the app for the copy and start it again afterwards.
+
+A Windows machine cannot be inspected. The command says so and prints a checklist instead. With `--path` it reads the .NET projects of a source tree and tells which of them can run on Linux.
 
 ## 1. Create a repository
 
@@ -83,7 +124,7 @@ rdc machine status server-1 --containers
 
 ## Databases and dependencies
 
-For projects with a database, such as WordPress with MariaDB or an API with Redis, upload the files, run `repo up` so the containers create their data directories, then run the ownership fix. Skip `node_modules` on upload and install dependencies in `up()`.
+For projects with a database, such as WordPress with MariaDB or an API with Redis, upload the files, run `repo up` so the containers create their data directories, then run the ownership fix. A database that already holds data is stopped on the source before its files are copied, or moved with its own dump tool. Skip `node_modules` on upload and install dependencies in `up()`.
 
 ## Troubleshooting
 

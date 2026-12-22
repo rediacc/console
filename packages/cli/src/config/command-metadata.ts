@@ -631,6 +631,10 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     grandGuard: true,
     mcpExcludeReason: 'Requires local filesystem paths on the MCP host. Run it from the CLI.',
   },
+  'repo import-check': {
+    mcpExcludeReason:
+      "Reads the caller's own Docker, services or source tree, or a machine that holds no repository. Run it from the CLI.",
+  },
   'repo sync status': {
     mcpExcludeReason: 'Requires local filesystem paths on the MCP host. Run it from the CLI.',
   },

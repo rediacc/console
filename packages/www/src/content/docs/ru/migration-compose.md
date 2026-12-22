@@ -8,13 +8,15 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: ru
-sourceHash: "705bcaea18a029c6"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "b5c39205902f909a"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Перенос файлов compose
 
 Каждый репозиторий запускает собственный Docker daemon, и каждый его сервис получает собственный адрес. Файлу compose, написанному для обычного Docker, перед запуском через `renet compose` нужно удалить несколько строк. Ничего добавлять не требуется.
+
+`rdc repo import-check` перечисляет изменения, нужные файлу compose, сверяя его с правилами, которые применяет репозиторий. См. [Сначала проверьте приложение](/ru/docs/migration#check-the-app-first).
 
 ## До и после
 

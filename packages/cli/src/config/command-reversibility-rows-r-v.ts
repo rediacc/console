@@ -78,6 +78,11 @@ export const ROWS_R_V: Readonly<Record<string, ReversibilityRow>> = {
     FREE,
     'Validate repository integrity. Reads only.'
   ),
+  'repo import-check': row(
+    'R machine handoff',
+    FREE,
+    'Check an app outside Rediacc and print how it would move into a repository. Reads only.'
+  ),
   'repo branch': row(
     'R source-only handoff',
     CLICK,

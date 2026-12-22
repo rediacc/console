@@ -8,13 +8,42 @@ tags:
 subcategory: data-protection
 order: 11
 language: de
-sourceHash: "5e57054e217a547b"
+sourceHash: "6abd17898dd3e378"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Migrationsleitfaden
 
 Ein bestehendes Projekt, ob auf einem herkömmlichen Server oder einer Entwicklungsmaschine, zieht in sechs Schritten in ein verschlüsseltes Repository um: das Repository anlegen, die Dateien hochladen, die Eigentümerschaft korrigieren, ein Rediaccfile hinzufügen, die Compose-Datei anpassen und die Dienste starten. Voraussetzungen sind eine installierte [rdc-CLI](/de/docs/installation) und eine Maschine, die die [Maschineneinrichtung](/de/docs/setup) durchlaufen hat.
+
+Ein Repository enthält die App und ihre Daten. Das Betriebssystem des Quellservers wird nicht mit verschoben.
+
+## Zuerst die App prüfen
+
+`rdc repo import-check` prüft eine App dort, wo sie heute läuft, und bereitet ihren Umzug vor. Der Befehl liest nur: Er ändert nichts an der Quelle, installiert dort nichts und führt keinen der Schritte aus, die er ausgibt.
+
+```bash
+rdc machine add old-server --ip 192.0.2.10 --user admin
+rdc repo import-check -m old-server --to server-1
+```
+
+Die Quelle ist eine Linux-Maschine, die den SSH-Schlüssel der Konfiguration akzeptiert. Sie braucht kein `rdc machine setup`. Ohne `-m` prüft der Befehl den Computer, auf dem er läuft, und `--path <dir>` prüft einen Quellcodebaum.
+
+Der Bericht beginnt mit einer Zeile für jede App und ihr Ergebnis:
+
+| Ergebnis | Bedeutung |
+|---------|---------|
+| bereit | Ein Repository akzeptiert die Compose-Datei, wie sie ist |
+| Änderungen nötig | Ein Repository akzeptiert sie nach den aufgelisteten Änderungen |
+| braucht zuerst einen Container | Die App läuft außerhalb eines Containers, oder ihr Quellcode hat kein Dockerfile |
+| kann so nicht umziehen | Ein Repository lehnt eine Einstellung ab, die die App verwendet, oder die App läuft nur unter Windows |
+| unbekannt | Etwas konnte nicht gelesen werden, und der Bericht sagt, was |
+
+Eine App, die bereit ist oder Änderungen braucht, erhält außerdem eine Repository-Größe, einen Entwurf für das Rediaccfile und die Befehle für den Umzug in der richtigen Reihenfolge. Der Bericht nennt Secrets und zeigt nie ihre Werte. Am Ende steht, was nicht geprüft wurde. Mit `-o json` liest ein KI-Agent denselben Bericht.
+
+Eine Datenbank darf nicht Datei für Datei kopiert werden, während sie schreibt. Die Schritte stoppen die App für die Kopie und starten sie danach wieder.
+
+Eine Windows-Maschine kann nicht untersucht werden. Der Befehl sagt das und gibt stattdessen eine Checkliste aus. Mit `--path` liest er die .NET-Projekte eines Quellcodebaums und sagt, welche davon unter Linux laufen können.
 
 ## 1. Ein Repository anlegen
 
@@ -85,7 +114,7 @@ rdc machine status server-1 --containers
 
 ## Datenbanken und Abhängigkeiten
 
-Bei Projekten mit einer Datenbank, etwa WordPress mit MariaDB oder einer API mit Redis, laden Sie die Dateien hoch, führen `repo up` aus, damit die Container ihre Datenverzeichnisse anlegen, und führen dann die Korrektur der Eigentümerschaft aus. Lassen Sie `node_modules` beim Upload weg und installieren Sie Abhängigkeiten in `up()`.
+Bei Projekten mit einer Datenbank, etwa WordPress mit MariaDB oder einer API mit Redis, laden Sie die Dateien hoch, führen `repo up` aus, damit die Container ihre Datenverzeichnisse anlegen, und führen dann die Korrektur der Eigentümerschaft aus. Eine Datenbank, die bereits Daten enthält, wird auf der Quelle gestoppt, bevor ihre Dateien kopiert werden, oder mit ihrem eigenen Dump-Werkzeug übertragen. Lassen Sie `node_modules` beim Upload weg und installieren Sie Abhängigkeiten in `up()`.
 
 ## Fehlerbehebung
 

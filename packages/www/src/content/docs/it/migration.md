@@ -8,13 +8,42 @@ tags:
 subcategory: data-protection
 order: 11
 language: it
-sourceHash: "5e57054e217a547b"
+sourceHash: "6abd17898dd3e378"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Guida alla migrazione
 
 Un progetto esistente, su un server tradizionale o su una macchina di sviluppo, passa in un repository cifrato in sei passaggi: creare il repository, caricare i file, correggere la proprietà, aggiungere un Rediaccfile, adattare il file compose e avviare i servizi. Come prerequisiti servono la [CLI rdc](/it/docs/installation) installata e una macchina che ha completato la [configurazione della macchina](/it/docs/setup).
+
+Un repository contiene l'app e i suoi dati. Il sistema operativo del server di origine non viene spostato.
+
+## Controllare prima l'app
+
+`rdc repo import-check` controlla un'app dove gira oggi e ne prepara lo spostamento. Il comando legge soltanto: non modifica nulla sull'origine, non vi installa nulla e non esegue nessuno dei passaggi che stampa.
+
+```bash
+rdc machine add old-server --ip 192.0.2.10 --user admin
+rdc repo import-check -m old-server --to server-1
+```
+
+L'origine è una macchina Linux che accetta la chiave SSH della configurazione. Non serve `rdc machine setup`. Senza `-m` il comando controlla il computer su cui è in esecuzione, e `--path <dir>` controlla un albero di sorgenti.
+
+Il report inizia con una riga per ogni app e il relativo esito:
+
+| Esito | Significato |
+|---------|---------|
+| pronta | Un repository accetta il file compose così com'è |
+| servono modifiche | Un repository lo accetta dopo le modifiche elencate |
+| serve prima un container | L'app gira fuori da un container, o i suoi sorgenti non hanno un Dockerfile |
+| non si può spostare così com'è | Un repository rifiuta un'impostazione usata dall'app, oppure l'app funziona solo su Windows |
+| sconosciuta | Qualcosa non è stato possibile leggerlo, e il report dice cosa |
+
+Un'app pronta, o che richiede modifiche, riceve anche una dimensione per il repository, una bozza di Rediaccfile e i comandi dello spostamento in ordine. Il report nomina i secret e non ne mostra mai i valori. Termina con ciò che non è stato controllato. Con `-o json` un agente IA legge lo stesso report.
+
+Un database non va copiato file per file mentre sta scrivendo. I passaggi fermano l'app per la copia e poi la riavviano.
+
+Una macchina Windows non può essere ispezionata. Il comando lo dice e stampa invece una checklist. Con `--path` legge i progetti .NET di un albero di sorgenti e indica quali di essi possono girare su Linux.
 
 ## 1. Creare un repository
 
@@ -85,7 +114,7 @@ rdc machine status server-1 --containers
 
 ## Database e dipendenze
 
-Per i progetti con un database, come WordPress con MariaDB o un'API con Redis, carica i file, esegui `repo up` in modo che i container creino le proprie directory di dati, poi esegui la correzione della proprietà. Salta `node_modules` nel caricamento e installa le dipendenze in `up()`.
+Per i progetti con un database, come WordPress con MariaDB o un'API con Redis, carica i file, esegui `repo up` in modo che i container creino le proprie directory di dati, poi esegui la correzione della proprietà. Un database che contiene già dati viene fermato sull'origine prima di copiarne i file, oppure spostato con il suo strumento di dump. Salta `node_modules` nel caricamento e installa le dipendenze in `up()`.
 
 ## Risoluzione dei problemi
 

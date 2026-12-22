@@ -8,13 +8,14 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: fr
-sourceHash: "705bcaea18a029c6"
+sourceHash: "b5c39205902f909a"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Migrer des fichiers Compose
 
 Chaque dépôt exécute son propre daemon Docker, et chacun de ses services reçoit sa propre adresse. Un fichier compose écrit pour Docker ordinaire demande quelques suppressions avant de s'exécuter sous `renet compose`. Rien n'est à ajouter.
+`rdc repo import-check` liste les changements dont un fichier compose a besoin, vérifiés d'après les règles qu'un dépôt applique. Voir [Vérifier d'abord l'application](/fr/docs/migration#check-the-app-first).
 
 ## Avant et après
 

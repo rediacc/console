@@ -35,6 +35,7 @@ export const COMMAND_KEYWORDS: Record<string, readonly string[]> = {
   'repo sync upload': ['push', 'copy', 'rsync', 'files'],
   'repo sync download': ['pull', 'fetch', 'rsync', 'files'],
   'repo secret set': ['env', 'credential', 'password', 'store'],
+  'repo import-check': ['import', 'onboard', 'existing', 'migrate', 'move', 'inspect', 'scan'],
   'repo secret get': ['env', 'credential', 'read', 'reveal'],
   // ── machine ──────────────────────────────────────────────────────────────
   'machine add': ['register', 'host', 'server', 'node'],

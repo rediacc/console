@@ -8,13 +8,15 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: tr
-sourceHash: "705bcaea18a029c6"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "b5c39205902f909a"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Compose Dosyalarını Taşıma
 
 Her depo kendi Docker daemon'unu çalıştırır ve servislerinin her biri kendi adresini alır. Sıradan Docker için yazılmış bir compose dosyası, `renet compose` altında çalışmadan önce birkaç silme gerektirir. Hiçbir şey eklenmesi gerekmez.
+
+`rdc repo import-check`, bir compose dosyasının gerektirdiği değişiklikleri, bir deponun uyguladığı kurallara göre denetleyip listeler. Bkz. [Önce uygulamayı denetleyin](/tr/docs/migration#önce-uygulamayı-denetleyin).
 
 ## Öncesi ve sonrası
 

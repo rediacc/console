@@ -2737,6 +2737,133 @@
             "basic": "Devolver las rutas de un repositorio al propio repositorio."
           }
         }
+      },
+      "importCheck": {
+        "descriptionShort": "Comprobar una aplicación existente antes de moverla a un repositorio",
+        "description": "Comprueba una aplicación que se ejecuta fuera de Rediacc y prepara su traslado a un repositorio. El origen es una máquina Linux de la configuración (-m), un árbol de código en este equipo (--path) o este mismo equipo. El informe da un veredicto para cada aplicación, sus imágenes, el tamaño de sus datos, sus bases de datos, puertos y los nombres de sus secretos. Después muestra un borrador de Rediaccfile, los cambios que necesita su archivo compose y los comandos del traslado en orden. La comprobación solo lee: no cambia nada en el origen, no instala nada allí, no ejecuta ninguno de los comandos y nunca muestra el valor de un secreto.",
+        "optionMachine": "Máquina Linux que se comprobará por SSH (de la configuración; no necesita preparación)",
+        "optionPath": "Árbol de código en este equipo que se comprobará en lugar de las aplicaciones en ejecución",
+        "optionTo": "Máquina a la que va destinado el repositorio, se rellena en los comandos mostrados",
+        "oneSource": "--machine y --path indican dos orígenes. Usa solo uno.",
+        "notADirectory": "{{path}} no es un directorio en este equipo.",
+        "interrupted": "La comprobación del origen se detuvo antes de terminar, así que no hay informe. Vuelve a ejecutarla.",
+        "verdict": {
+          "ready": "lista",
+          "needs-changes": "necesita cambios",
+          "needs-container": "primero necesita un contenedor",
+          "cannot-move": "no se puede mover tal como está",
+          "unknown": "desconocida"
+        },
+        "label": {
+          "source": "Origen",
+          "apps": "Aplicaciones",
+          "unknown": "desconocido",
+          "noApps": "No se encontraron aplicaciones.",
+          "image": "Imagen",
+          "data": "Datos",
+          "database": "Base de datos",
+          "databaseRunning": "Base de datos (en ejecución)",
+          "ports": "Puertos publicados (host:contenedor)",
+          "secrets": "Secretos, por nombre",
+          "size": "Tamaño del repositorio",
+          "sizeAtLeast": "Tamaño del repositorio, como mínimo",
+          "rediaccfile": "Borrador de Rediaccfile",
+          "compose": "Borrador de docker-compose.yml",
+          "steps": "Pasos (no se ha ejecutado nada)",
+          "changes": "Cambios en el archivo compose",
+          "changesSource": "cambia el origen, lo debe ejecutar su propietario",
+          "agentOptIn": "un agente de IA necesita la autorización de una persona",
+          "listeners": "Puertos en escucha que ninguna aplicación de arriba explica",
+          "notSeen": "Sin comprobar",
+          "checklist": "Lista de comprobación para un origen Windows"
+        },
+        "reason": {
+          "accepted": "Un repositorio acepta el archivo compose tal como está.",
+          "acceptedAfterChanges": "Un repositorio acepta el archivo compose después de {{count}} cambios.",
+          "refused": "Un repositorio rechaza estos ajustes y ningún cambio de este informe los elimina. La aplicación solo puede moverse si funciona sin ellos.",
+          "checkNotRun": "No se pudieron comprobar las reglas de un repositorio porque el programa local renet falta o es demasiado antiguo. No se da ningún veredicto.",
+          "composeUnreadable": "No se pudo leer el archivo compose, así que no hay veredicto.",
+          "composeStructure": "La configuración de compose usa {{what}}, que esta comprobación no combina. Únelo todo en un solo archivo en el directorio del proyecto y vuelve a comprobar.",
+          "unresolvedPath": "No se encontró la ubicación de estos datos: {{paths}}. Compruébala a mano.",
+          "unmounted": "Ningún contenedor monta estos volúmenes: {{volumes}}. Sus datos no se miden ni se incluyen en los pasos de copia.",
+          "windowsImage": "La aplicación usa una imagen de contenedor de Windows. Un repositorio solo ejecuta contenedores Linux.",
+          "sharedNetwork": "Estos contenedores comparten la red {{network}} y pueden llamarse entre sí por nombre, así que se planifican como una sola aplicación.",
+          "outsideContainer": "{{unit}} ejecuta {{binary}} directamente en el sistema. Antes de moverse necesita una imagen de contenedor y un archivo compose.",
+          "databaseDump": "No es seguro copiar los datos de {{engine}} mientras está en marcha. Haz una copia con {{tool}} y cárgala en el contenedor nuevo.",
+          "databaseStop": "No es seguro copiar los datos de {{engine}} mientras está en marcha. Detén el servicio antes de copiar sus archivos.",
+          "dataElsewhere": "El archivo compose nombra datos que no están en este directorio. Hay que copiarlos desde donde se ejecuta la aplicación.",
+          "dockerfileOnly": "Hay un Dockerfile ({{file}}) y no hay archivo compose. Se necesita un archivo compose que lo construya.",
+          "noDockerfile": "Este es un proyecto de {{languages}} sin Dockerfile. Primero necesita una imagen de contenedor y un archivo compose.",
+          "nothingKnown": "En este directorio no se encontró ningún archivo compose, Dockerfile ni archivo de proyecto conocido.",
+          "windowsParts": "Declara componentes que solo funcionan en Windows: {{parts}}. Sustitúyelos o quítalos antes de pasar a Linux.",
+          "dotnet": {
+            "modern": "{{file}} apunta a {{targets}}, que funciona en Linux. Se necesitan una imagen de contenedor Linux y un archivo compose.",
+            "framework": "{{file}} apunta a {{targets}}. .NET Framework solo funciona en Windows, así que primero hay que migrar la aplicación a una versión actual de .NET.",
+            "windows": "{{file}} apunta a {{targets}}, que se compila solo para Windows.",
+            "library": "{{file}} apunta a {{targets}}. Es una biblioteca, así que lo decide la aplicación que la usa.",
+            "unknown": "{{file}} tiene el destino {{targets}}, que esta comprobación no conoce."
+          }
+        },
+        "change": {
+          "volume": "Sustituye el volumen {{volume}} por el directorio {{to}} para poder subir sus datos.",
+          "undeclaredVolume": "La imagen guarda datos en {{target}}, que el archivo compose no menciona. Monta {{to}} ahí.",
+          "hostPath": "Copia {{source}} en el proyecto y monta {{to}} en su lugar.",
+          "absolutePath": "Escribe {{source}} como {{to}}.",
+          "ports": "Quita ports. Para cada puerto que deba ser accesible desde fuera ({{ports}}), añade la etiqueta rediacc.service_port para HTTP, o rediacc.tcp_ports o rediacc.udp_ports para todo lo demás.",
+          "networks": "Quita el bloque networks de nivel superior. Los servicios de un mismo repositorio se comunican por el nombre del servicio.",
+          "networkMode": "Quita network_mode. Cada servicio recibe su propia dirección.",
+          "sharedNetwork": "Usa la red de otro contenedor ({{mode}}). En un repositorio recibe su propia dirección, así que comprueba que la aplicación sigue funcionando, sobre todo detrás de un contenedor VPN.",
+          "noNetwork": "Se ejecuta sin red. En un repositorio todos los servicios tienen una.",
+          "fixedAddress": "Tiene una dirección IP fija. Usa el nombre del servicio allí donde esté escrita esa dirección.",
+          "outsideFile": "{{source}} está fuera del directorio del proyecto. Cópialo dentro y cambia la ruta.",
+          "secretFile": "Guarda el secreto {{name}} como secreto del repositorio y define su archivo como {{file}}.",
+          "localImage": "La imagen {{image}} solo existe en el origen. Súbela a un registro o constrúyela en el repositorio.",
+          "deviceGrant": "Necesita que el operador le conceda acceso a un dispositivo: {{detail}}",
+          "newCompose": "No hay archivo compose. Empieza con el borrador, que conserva la imagen, los nombres de variables, los montajes, los puertos, el usuario, la política de reinicio y los privilegios. No incluye otras opciones de docker run.",
+          "command": "Puede que el contenedor ejecute un comando distinto al de su imagen. Sus argumentos pueden contener secretos, así que no se muestran. Léelos en el origen y añade command o entrypoint.",
+          "dockerSocket": "Monta ${DOCKER_SOCKET} en lugar del socket de Docker del sistema. Así solo ve y controla los contenedores de este repositorio."
+        },
+        "step": {
+          "stop": "Detén la aplicación para que nada escriba mientras se copian sus datos. Esto incluye una base de datos guardada en un archivo.",
+          "prepare": "Crea el directorio donde se prepara el repositorio.",
+          "copy": "Copia los archivos. Hace falta un inicio de sesión SSH en el origen que pueda usar sudo sin contraseña, y rsync en los dos equipos.",
+          "copyLocal": "Copia los archivos.",
+          "start": "Vuelve a iniciar la aplicación. Lo que escriba a partir de ahora no está en la copia, así que repite la parada y la copia para el cambio definitivo.",
+          "dump": "Para reducir el tiempo de inactividad, se puede copiar una base de datos en marcha con su propia herramienta ({{tools}}). Carga esa copia en el contenedor nuevo.",
+          "env": "Escribe estos nombres con sus valores del origen en {{dir}}/.env, o guárdalos como secretos del repositorio: {{names}}",
+          "edit": "Guarda el Rediaccfile en {{dir}} y haz allí los cambios del archivo compose.",
+          "create": "Crea el repositorio.",
+          "secret": "Guarda el secreto de {{file}}. El comando lee el valor de la entrada estándar.",
+          "preview": "Revisa la subida en una vista previa.",
+          "upload": "Sube los archivos.",
+          "ownership": "Asigna a los archivos el propietario habitual de los archivos del repositorio.",
+          "up": "Inicia la aplicación.",
+          "verify": "Comprueba que los contenedores están en marcha y después prueba la aplicación y sus datos."
+        },
+        "unseen": {
+          "dockerMissing": "Docker no está instalado, así que no hay contenedores que comprobar.",
+          "dockerRefused": "El usuario de la sesión no puede usar Docker, así que no se comprobaron sus contenedores. Inicia sesión con un usuario que pueda.",
+          "notRoot": "El usuario de la sesión no es root ni tiene sudo sin contraseña, así que pueden faltar algunos archivos, tamaños y nombres de procesos.",
+          "podman": "Podman está instalado. Sus contenedores no se comprueban.",
+          "orchestrator": "Hay Kubernetes o Docker Swarm. Lo que ejecutan no se comprueba.",
+          "services": "No se pudieron listar los servicios del sistema.",
+          "systemServices": "{{count}} servicios en ejecución parecen parte del sistema operativo y no se muestran.",
+          "listeners": "No se pudieron listar los puertos en escucha.",
+          "sizes": "Se desconoce el tamaño de algunos datos porque no se pudo leer la ruta o se tardaba demasiado en medirlo.",
+          "always": "No se comprueban las tareas programadas, los servicios detenidos, otros demonios de Docker en la misma máquina ni las direcciones guardadas dentro de los datos de la aplicación.",
+          "treeOnly": "Solo se leyeron los archivos de este directorio. No se comprueban la aplicación en ejecución, sus datos ni sus bases de datos.",
+          "treeIncomplete": "El directorio es muy grande o no se puede leer en parte, así que puede que al informe le falten archivos.",
+          "notLinux": "Este origen no es Linux o no tiene una shell que esta comprobación pueda usar. No se inspeccionó nada en él."
+        },
+        "checklist": {
+          "inventory": "Haz una lista de lo que se ejecuta: servicios, sitios de IIS, tareas programadas y bases de datos. Para cada aplicación, localiza su código fuente y compruébalo con --path.",
+          "dotnetModern": ".NET Core y .NET 5 o posterior suelen funcionar en un contenedor Linux. Construye una imagen a partir del proyecto y pruébala.",
+          "dotnetFramework": ".NET Framework (4.8 y anteriores) solo funciona en Windows. Primero hay que migrar la aplicación a una versión actual de .NET.",
+          "windowsParts": "Los módulos de IIS, COM, el registro de Windows, los servicios de Windows y el inicio de sesión de Windows no existen en un contenedor Linux. Primero hay que buscar un sustituto para cada uno.",
+          "sqlServer": "Microsoft ofrece SQL Server como contenedor Linux. Traslada sus datos con una copia de seguridad y una restauración, no copiando archivos.",
+          "paths": "Busca letras de unidad, barras invertidas en las rutas y nombres de archivo que solo se diferencian por mayúsculas y minúsculas. En Linux fallan.",
+          "next": "Cuando la aplicación se ejecute desde un archivo compose en una máquina Linux, vuelve a comprobarla con -m."
+        }
       }
     },
     "serve": {
@@ -3428,7 +3555,8 @@
       "serverCertApply": "Emite el certificado con el inicio de sesión de quien llama y lo registra en el registro de instalación local de quien llama; un ejecutor remoto no tiene ninguno de los dos. Ejecútalo sin --proxy.",
       "serverCertMint": "Emite el certificado con el inicio de sesión de quien llama y lo escribe en el archivo de quien llama; un ejecutor remoto no tiene ninguno de los dos. Ejecútalo sin --proxy.",
       "serverStatus": "Localiza el servidor a través del registro de instalación local de quien llama; un ejecutor remoto no tiene ninguno. Ejecútalo sin --proxy.",
-      "serverUpgrade": "Dirige comandos hijos y el registro de instalación local de quien llama (y con --local-image, el Docker de quien llama); un ejecutor remoto actuaría desde el suyo. Ejecútalo sin --proxy."
+      "serverUpgrade": "Dirige comandos hijos y el registro de instalación local de quien llama (y con --local-image, el Docker de quien llama); un ejecutor remoto actuaría desde el suyo. Ejecútalo sin --proxy.",
+      "repoImportCheck": "Comprueba el propio equipo de quien lo ejecuta, un árbol de código o una máquina con su renet local; un ejecutor remoto se comprobaría a sí mismo. Ejecútalo sin --proxy."
     },
     "auth": {
       "descriptionShort": "Iniciar sesión de este dispositivo en el servidor de cuentas",

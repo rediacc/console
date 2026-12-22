@@ -33,6 +33,8 @@ export const PROXY_EXCLUSIONS: Record<string, string> = {
   // Registered as a dry-run download: it still shells out to a client-side rsync that diffs against the operator's local tree.
   'repo sync status':
     'Diffs the machine against the local filesystem with a client-side rsync; a remote executor has no copy of the local tree. Run it without --proxy.',
+  'repo import-check':
+    "Checks the caller's own computer, source tree or a machine with the caller's local renet; a remote executor would check itself. Run it without --proxy.",
   'backup download':
     'Copies the repository image to a local directory with a client-side rsync; a remote executor would write the image onto its own disk. Run it without --proxy.',
   'backup upload':

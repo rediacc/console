@@ -60,6 +60,8 @@ export const JOB_EXCEPTIONS: Readonly<Record<string, string>> = {
   'backup churn': 'a client-side loop of probes that must forget its base when it ends',
   'backup repair': OPERATOR_CREDENTIAL,
   'backup toc-key sync': OPERATOR_CREDENTIAL,
+  'repo import-check':
+    'one fixed read-only script over SSH or on this computer, with no renet call on the source (section 24)',
   'repo sync download': LOCAL_SYNC,
   'repo sync status': LOCAL_SYNC,
   'repo sync upload': LOCAL_SYNC,

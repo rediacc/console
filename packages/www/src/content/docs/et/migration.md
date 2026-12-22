@@ -8,13 +8,42 @@ tags:
 subcategory: data-protection
 order: 11
 language: et
-sourceHash: "5e57054e217a547b"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "6abd17898dd3e378"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Migratsioonijuhend
 
 Olemasolev projekt, olgu see traditsioonilises serveris või arendusmasinas, liigub krüptitud hoidlasse kuues sammus: loo hoidla, laadi failid üles, paranda omand, lisa Rediaccfile, kohanda compose-fail ja käivita teenused. Eeltingimused on paigaldatud [rdc CLI](/et/docs/installation) ja masin, mis on läbinud [Masina ülesseadmise](/et/docs/setup).
+
+Hoidlas on rakendus ja selle andmed. Lähteserveri operatsioonisüsteemi ei teisaldata.
+
+## Kontrolli kõigepealt rakendust
+
+`rdc repo import-check` kontrollib rakendust seal, kus see praegu töötab, ja valmistab ette selle kolimise. Käsk ainult loeb: ta ei muuda lähtemasinas midagi, ei paigalda sinna midagi ega käivita ühtegi sammu, mille ta välja kirjutab.
+
+```bash
+rdc machine add old-server --ip 192.0.2.10 --user admin
+rdc repo import-check -m old-server --to server-1
+```
+
+Lähteks on Linuxi masin, mis võtab vastu konfiguratsiooni SSH-võtme. See ei vaja käsku `rdc machine setup`. Ilma `-m` liputa kontrollib käsk arvutit, milles ta töötab, ja `--path <dir>` kontrollib lähtekoodi puud.
+
+Aruanne algab iga rakenduse kohta ühe reaga, kus on selle otsus:
+
+| Otsus | Tähendus |
+|---------|---------|
+| valmis | Hoidla võtab compose-faili vastu sellisena, nagu see on |
+| vajab muudatusi | Hoidla võtab selle vastu pärast loetletud muudatusi |
+| vajab kõigepealt konteinerit | Rakendus töötab väljaspool konteinerit või selle lähtekoodis pole Dockerfile'i |
+| praegusel kujul ei saa kolida | Hoidla keeldub seadest, mida rakendus kasutab, või rakendus töötab ainult Windowsis |
+| teadmata | Midagi ei õnnestunud lugeda ja aruanne ütleb, mida |
+
+Valmis või muudatusi vajav rakendus saab lisaks hoidla suuruse, Rediaccfile'i mustandi ja kolimise käsud õiges järjekorras. Aruanne nimetab saladused, kuid ei näita kunagi nende väärtusi. Lõpus on kirjas, mida ei kontrollitud. Lipuga `-o json` loeb sama aruannet AI-agent.
+
+Andmebaasi ei tohi fail-faili haaval kopeerida ajal, mil see kirjutab. Sammud peatavad rakenduse kopeerimise ajaks ja käivitavad selle pärast uuesti.
+
+Windowsi masinat ei saa kontrollida. Käsk ütleb seda ja trükib selle asemel kontrollnimekirja. Lipuga `--path` loeb ta lähtekoodi puu .NET-projekte ja ütleb, millised neist saavad töötada Linuxis.
 
 ## 1. Hoidla loomine
 
@@ -85,7 +114,7 @@ rdc machine status server-1 --containers
 
 ## Andmebaasid ja sõltuvused
 
-Andmebaasiga projektide puhul, näiteks WordPress koos MariaDB-ga või API koos Redisega, lae failid üles, käivita `repo up`, et konteinerid loovad oma andmekataloogid, ja käivita seejärel omandi parandus. Jäta `node_modules` üleslaadimisel vahele ja paigalda sõltuvused funktsioonis `up()`.
+Andmebaasiga projektide puhul, näiteks WordPress koos MariaDB-ga või API koos Redisega, lae failid üles, käivita `repo up`, et konteinerid loovad oma andmekataloogid, ja käivita seejärel omandi parandus. Juba andmeid sisaldav andmebaas peatatakse lähtemasinas enne selle failide kopeerimist või kolitakse selle enda tõmmisetööriistaga. Jäta `node_modules` üleslaadimisel vahele ja paigalda sõltuvused funktsioonis `up()`.
 
 ## Probleemide lahendamine
 

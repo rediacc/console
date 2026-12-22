@@ -8,13 +8,15 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: ko
-sourceHash: "705bcaea18a029c6"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "b5c39205902f909a"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # Compose 파일 마이그레이션
 
 모든 리포지토리는 자체 Docker 데몬을 실행하며, 각 서비스는 자체 주소를 받습니다. 일반 Docker용으로 작성된 compose 파일은 `renet compose`에서 실행하려면 몇 군데를 지워야 합니다. 추가할 것은 없습니다.
+
+`rdc repo import-check`는 리포지토리가 적용하는 규칙에 따라 compose 파일에 필요한 변경 사항을 나열합니다. [먼저 앱 확인하기](/ko/docs/migration#check-the-app-first)를 참고하세요.
 
 ## 변경 전과 후
 

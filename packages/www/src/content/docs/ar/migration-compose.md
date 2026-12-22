@@ -8,13 +8,15 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: ar
-sourceHash: "705bcaea18a029c6"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "b5c39205902f909a"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # ترحيل ملفات Compose
 
 يشغّل كل مستودع خدمة Docker خاصة به، وتحصل كل خدمة من خدماته على عنوانها الخاص. يحتاج ملف compose المكتوب لـ Docker العادي إلى بعض الحذف قبل أن يعمل تحت `renet compose`. ولا حاجة إلى إضافة شيء.
+
+يسرد `rdc repo import-check` التغييرات التي يحتاج إليها ملف compose، بعد مطابقته بالقواعد التي يطبقها المستودع. راجع [افحص التطبيق أولاً](/ar/docs/migration#check-the-app-first).
 
 ## قبل وبعد
 

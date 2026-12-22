@@ -172,8 +172,9 @@ describe('command plane coverage', () => {
     // 257 -> 258, other 60 -> 61: `plan redeem` calls the account server's redeem route with the login token and reaches no machine (PLAN-pricing-coupons CP3).
     // 258 -> 259, other 61 -> 62: `plan upgrade` opens the portal Subscription page and reaches no machine (PLAN-pricing-billing-upgrade BU3).
     // 259 -> 260, machine 133 -> 134: `machine enrol` logs in to the machine once and installs the trust line (PLAN-machine-access-approvals MA15).
-    expect(COMMANDS.length).toBe(260);
-    expect(counts).toEqual({ config: 64, machine: 134, other: 62 });
+    // 260 -> 261, machine 134 -> 135: `repo import-check` reads a source machine over SSH with one fixed script (PLAN-comparison-import CM4).
+    expect(COMMANDS.length).toBe(261);
+    expect(counts).toEqual({ config: 64, machine: 135, other: 62 });
   });
 
   it('records the interactive commands', () => {
@@ -240,7 +241,8 @@ describe('command plane coverage', () => {
     // 122 -> 126: `repo freeze|thaw` and `repo route switch|reset` (PLAN-ai-security-fixes-mobile RV3, RV4).
     // 126 -> 127: `stack propose` (PLAN-ai-security-fixes-mobile SL2).
     // 127 -> 128: `machine enrol` is machine-plane and non-interactive (MA15).
-    expect(machineNonInteractive.length).toBe(128);
+    // 128 -> 129: `repo import-check` is machine-plane and non-interactive, and PROXY_EXCLUSIONS keeps it off the proxy (CM4).
+    expect(machineNonInteractive.length).toBe(129);
   });
 
   it('plane and interactive entries all point at real commands', () => {

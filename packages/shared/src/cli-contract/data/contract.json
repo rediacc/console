@@ -1,5 +1,5 @@
 {
-  "version": "72db9cb5faeaedbb",
+  "version": "3e98f88b2657782c",
   "languages": [
     "ar",
     "de",
@@ -16497,6 +16497,95 @@
       "repoOption": null,
       "machinePositional": null,
       "repoPositional": "ref"
+    },
+    {
+      "path": [
+        "repo",
+        "import-check"
+      ],
+      "pathKey": "repo import-check",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.importCheck.description",
+      "label": "Check an app that runs outside Rediacc and prepare its move into a repository. The source is a Linux machine from the config (-m), a source tree on this computer (--path), or this computer. The report gives a verdict for each app, its images, data sizes, databases, ports and the names of its secrets, then a draft Rediaccfile, the changes its compose file needs and the commands of the move in order. The check only reads: it changes nothing on the source, installs nothing there, runs none of the commands, and never prints a secret value.",
+      "summaryKey": "commands.repo.importCheck.descriptionShort",
+      "summary": "Check an existing app before moving it into a repository",
+      "severity": "none",
+      "options": [
+        {
+          "flags": "-m, --machine <name>",
+          "long": "machine",
+          "short": "m",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "kinds": [
+            "machine"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.repo.importCheck.optionMachine",
+          "label": "Linux machine to check over SSH (from the config; it needs no setup)"
+        },
+        {
+          "flags": "--path <dir>",
+          "long": "path",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "format": "path",
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.importCheck.optionPath",
+          "label": "Source tree on this computer to check instead of running apps"
+        },
+        {
+          "flags": "--to <machine>",
+          "long": "to",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "kinds": [
+            "machine"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.repo.importCheck.optionTo",
+          "label": "Machine the repository is meant for, filled into the printed commands"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "keywords": [
+        "import",
+        "onboard",
+        "existing",
+        "migrate",
+        "move",
+        "inspect",
+        "scan"
+      ],
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "mcpExcludeReason": "Reads the caller's own Docker, services or source tree, or a machine that holds no repository. Run it from the CLI.",
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Checks the caller's own computer, source tree or a machine with the caller's local renet; a remote executor would check itself. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.repoImportCheck",
+      "detachable": false,
+      "machineOption": "machine",
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
     },
     {
       "path": [

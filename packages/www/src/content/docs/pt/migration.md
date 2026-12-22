@@ -8,13 +8,42 @@ tags:
 subcategory: data-protection
 order: 11
 language: pt
-sourceHash: "5e57054e217a547b"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "6abd17898dd3e378"
+sourceCommit: "32c22c8c3aa38817b0c06f7b5eba4297dd2eb890"
 ---
 
 # Guia de Migração
 
 Um projeto existente, quer esteja num servidor tradicional quer numa máquina de desenvolvimento, passa para um repositório encriptado em seis passos: criar o repositório, enviar os ficheiros, corrigir a propriedade, acrescentar um Rediaccfile, adaptar o ficheiro compose e iniciar os serviços. Os pré-requisitos são a [CLI rdc](/pt/docs/installation) instalada e uma máquina que já passou pela [Configuração da Máquina](/pt/docs/setup).
+
+Um repositório contém a aplicação e os seus dados. O sistema operativo do servidor de origem não é movido.
+
+## Verifique primeiro a aplicação
+
+`rdc repo import-check` verifica uma aplicação onde corre hoje e prepara a sua mudança. Apenas lê: não altera nada na origem, não instala lá nada e não executa nenhum dos passos que apresenta.
+
+```bash
+rdc machine add old-server --ip 192.0.2.10 --user admin
+rdc repo import-check -m old-server --to server-1
+```
+
+A origem é uma máquina Linux que aceita a chave SSH da configuração. Não precisa de `rdc machine setup`. Sem `-m`, o comando verifica o computador em que corre, e `--path <dir>` verifica uma árvore de código-fonte.
+
+O relatório começa com uma linha por cada aplicação e o respetivo veredito:
+
+| Veredito | Significado |
+|---------|---------|
+| ready | Um repositório aceita o ficheiro compose tal como está |
+| needs changes | Um repositório aceita-o depois das alterações listadas |
+| needs a container first | A aplicação corre fora de um contentor, ou o seu código-fonte não tem Dockerfile |
+| cannot be moved as it is | Um repositório recusa uma definição que a aplicação usa, ou a aplicação só corre em Windows |
+| unknown | Não foi possível ler algo, e o relatório diz o quê |
+
+Uma aplicação que está pronta ou precisa de alterações recebe também um tamanho de repositório, um rascunho de Rediaccfile e os comandos da mudança por ordem. O relatório nomeia os segredos e nunca mostra os seus valores. Termina com o que não foi verificado. Com `-o json`, um agente de IA lê o mesmo relatório.
+
+Uma base de dados não pode ser copiada ficheiro a ficheiro enquanto está a escrever. Os passos param a aplicação para a cópia e voltam a iniciá-la depois.
+
+Uma máquina Windows não pode ser inspecionada. O comando diz isso e apresenta em alternativa uma lista de verificação. Com `--path`, lê os projetos .NET de uma árvore de código-fonte e indica quais podem correr em Linux.
 
 ## 1. Criar um repositório
 
@@ -85,7 +114,7 @@ O `repo up` monta o repositório, inicia o seu daemon Docker e executa o `up()` 
 
 ## Bases de dados e dependências
 
-Nos projetos com base de dados, como o WordPress com MariaDB ou uma API com Redis, envie os ficheiros, execute `repo up` para que os contentores criem os seus diretórios de dados e execute depois a correção de propriedade. Dispense o `node_modules` no envio e instale as dependências no `up()`.
+Nos projetos com base de dados, como o WordPress com MariaDB ou uma API com Redis, envie os ficheiros, execute `repo up` para que os contentores criem os seus diretórios de dados e execute depois a correção de propriedade. Uma base de dados que já contém dados é parada na origem antes de os seus ficheiros serem copiados, ou é movida com a sua própria ferramenta de dump. Dispense o `node_modules` no envio e instale as dependências no `up()`.
 
 ## Resolução de problemas
 

@@ -2737,6 +2737,133 @@
             "basic": "Rediriger les routes d'un dépôt vers le dépôt lui-même."
           }
         }
+      },
+      "importCheck": {
+        "descriptionShort": "Vérifier une application existante avant de la déplacer dans un dépôt",
+        "description": "Vérifie une application qui tourne hors de Rediacc et prépare son passage dans un dépôt. La source est une machine Linux de la configuration (-m), une arborescence source sur cet ordinateur (--path) ou cet ordinateur lui-même. Le rapport donne un verdict pour chaque application, ses images, la taille de ses données, ses bases de données, ses ports et les noms de ses secrets. Viennent ensuite un brouillon de Rediaccfile, les changements à apporter à son fichier compose et les commandes du déplacement dans l'ordre. La vérification ne fait que lire : elle ne change rien sur la source, n'y installe rien, n'exécute aucune des commandes et n'affiche jamais la valeur d'un secret.",
+        "optionMachine": "Machine Linux à vérifier par SSH (issue de la configuration ; aucune préparation nécessaire)",
+        "optionPath": "Arborescence source sur cet ordinateur à vérifier à la place des applications en cours d'exécution",
+        "optionTo": "Machine à laquelle le dépôt est destiné, reprise dans les commandes affichées",
+        "oneSource": "--machine et --path désignent deux sources. N'en utilisez qu'une.",
+        "notADirectory": "{{path}} n'est pas un répertoire sur cet ordinateur.",
+        "interrupted": "La vérification de la source s'est arrêtée avant la fin, il n'y a donc pas de rapport. Relancez-la.",
+        "verdict": {
+          "ready": "prête",
+          "needs-changes": "changements nécessaires",
+          "needs-container": "il faut d'abord un conteneur",
+          "cannot-move": "ne peut pas être déplacée en l'état",
+          "unknown": "inconnue"
+        },
+        "label": {
+          "source": "Origine",
+          "apps": "Applications",
+          "unknown": "inconnu",
+          "noApps": "Aucune application trouvée.",
+          "image": "Image",
+          "data": "Données",
+          "database": "Base de données",
+          "databaseRunning": "Base de données (en cours d'exécution)",
+          "ports": "Ports publiés (hôte:conteneur)",
+          "secrets": "Secrets, par nom",
+          "size": "Taille du dépôt",
+          "sizeAtLeast": "Taille du dépôt, au minimum",
+          "rediaccfile": "Brouillon de Rediaccfile",
+          "compose": "Brouillon de docker-compose.yml",
+          "steps": "Étapes (rien n'a été exécuté)",
+          "changes": "Changements dans le fichier compose",
+          "changesSource": "modifie la source, à exécuter par son propriétaire",
+          "agentOptIn": "un agent IA a besoin de l'accord d'une personne",
+          "listeners": "Ports en écoute qu'aucune application ci-dessus n'explique",
+          "notSeen": "Non vérifié",
+          "checklist": "Liste de contrôle pour une source Windows"
+        },
+        "reason": {
+          "accepted": "Un dépôt accepte le fichier compose tel quel.",
+          "acceptedAfterChanges": "Un dépôt accepte le fichier compose après {{count}} changements.",
+          "refused": "Un dépôt refuse ces réglages et aucun changement de ce rapport ne les supprime. L'application ne peut être déplacée que si elle fonctionne sans eux.",
+          "checkNotRun": "Les règles d'un dépôt n'ont pas pu être vérifiées, car le programme local renet est absent ou trop ancien. Aucun verdict n'est donné.",
+          "composeUnreadable": "Le fichier compose n'a pas pu être lu, il n'y a donc pas de verdict.",
+          "composeStructure": "La configuration compose utilise {{what}}, que cette vérification ne combine pas. Fusionnez le tout dans un seul fichier du répertoire du projet, puis relancez la vérification.",
+          "unresolvedPath": "L'emplacement de ces données est introuvable : {{paths}}. Vérifiez-le à la main.",
+          "unmounted": "Aucun conteneur ne monte ces volumes : {{volumes}}. Leurs données ne sont pas mesurées et ne figurent pas dans les étapes de copie.",
+          "windowsImage": "L'application utilise une image de conteneur Windows. Un dépôt n'exécute que des conteneurs Linux.",
+          "sharedNetwork": "Ces conteneurs partagent le réseau {{network}} et peuvent s'appeler par leur nom. Ils sont donc traités comme une seule application.",
+          "outsideContainer": "{{unit}} exécute {{binary}} directement sur le système. Il lui faut une image de conteneur et un fichier compose avant de pouvoir être déplacé.",
+          "databaseDump": "Copier les données {{engine}} pendant qu'il tourne n'est pas sûr. Faites une copie avec {{tool}} et chargez-la dans le nouveau conteneur.",
+          "databaseStop": "Copier les données {{engine}} pendant qu'il tourne n'est pas sûr. Arrêtez le service avant de copier ses fichiers.",
+          "dataElsewhere": "Le fichier compose désigne des données qui ne sont pas dans ce répertoire. Il faut les copier depuis l'endroit où tourne l'application.",
+          "dockerfileOnly": "Il y a un Dockerfile ({{file}}) et aucun fichier compose. Il faut un fichier compose qui le construit.",
+          "noDockerfile": "C'est un projet {{languages}} sans Dockerfile. Il lui faut d'abord une image de conteneur et un fichier compose.",
+          "nothingKnown": "Aucun fichier compose, Dockerfile ou fichier de projet connu n'a été trouvé dans ce répertoire.",
+          "windowsParts": "Il déclare des éléments qui ne fonctionnent que sous Windows : {{parts}}. Remplacez-les ou retirez-les avant de passer à Linux.",
+          "dotnet": {
+            "modern": "{{file}} cible {{targets}}, qui fonctionne sous Linux. Il faut une image de conteneur Linux et un fichier compose.",
+            "framework": "{{file}} cible {{targets}}. .NET Framework ne fonctionne que sous Windows : l'application doit d'abord être portée vers une version actuelle de .NET.",
+            "windows": "{{file}} cible {{targets}}, conçu uniquement pour Windows.",
+            "library": "{{file}} cible {{targets}}. C'est une bibliothèque : c'est l'application qui l'utilise qui décide.",
+            "unknown": "{{file}} a la cible {{targets}}, que cette vérification ne connaît pas."
+          }
+        },
+        "change": {
+          "volume": "Remplacez le volume {{volume}} par le répertoire {{to}} pour que ses données puissent être envoyées.",
+          "undeclaredVolume": "L'image conserve des données dans {{target}}, que le fichier compose ne mentionne pas. Montez {{to}} à cet endroit.",
+          "hostPath": "Copiez {{source}} dans le projet et montez {{to}} à la place.",
+          "absolutePath": "Écrivez {{source}} sous la forme {{to}}.",
+          "ports": "Retirez ports. Pour chaque port qui doit être accessible de l'extérieur ({{ports}}), ajoutez le label rediacc.service_port pour HTTP, ou rediacc.tcp_ports ou rediacc.udp_ports pour tout le reste.",
+          "networks": "Retirez la section networks de premier niveau. Les services d'un même dépôt se joignent par leur nom de service.",
+          "networkMode": "Retirez network_mode. Chaque service reçoit sa propre adresse.",
+          "sharedNetwork": "Il utilise le réseau d'un autre conteneur ({{mode}}). Dans un dépôt, il reçoit sa propre adresse : vérifiez que l'application fonctionne toujours, surtout derrière un conteneur VPN.",
+          "noNetwork": "Il tourne sans réseau. Dans un dépôt, chaque service en a un.",
+          "fixedAddress": "Il a une adresse IP fixe. Utilisez le nom du service partout où cette adresse est écrite.",
+          "outsideFile": "{{source}} se trouve hors du répertoire du projet. Copiez-le à l'intérieur et changez le chemin.",
+          "secretFile": "Enregistrez le secret {{name}} comme secret de dépôt et définissez son fichier sur {{file}}.",
+          "localImage": "L'image {{image}} n'existe que sur la source. Envoyez-la vers un registre ou construisez-la dans le dépôt.",
+          "deviceGrant": "Il a besoin d'une autorisation d'accès à un périphérique, accordée par l'opérateur : {{detail}}",
+          "newCompose": "Il n'y a pas de fichier compose. Partez du brouillon, qui reprend l'image, les noms de variables, les montages, les ports, l'utilisateur, la politique de redémarrage et les privilèges. Les autres options de docker run n'y sont pas.",
+          "command": "Le conteneur exécute peut-être une autre commande que celle de son image. Ses arguments peuvent contenir des secrets, ils ne sont donc pas affichés. Lisez-les sur la source et ajoutez command ou entrypoint.",
+          "dockerSocket": "Montez ${DOCKER_SOCKET} au lieu du socket Docker du système. Il ne verra et ne contrôlera alors que les conteneurs de ce dépôt."
+        },
+        "step": {
+          "stop": "Arrêtez l'application pour que rien n'écrive pendant la copie de ses données. Cela vaut aussi pour une base de données stockée dans un fichier.",
+          "prepare": "Créez le répertoire dans lequel le dépôt est préparé.",
+          "copy": "Copiez les fichiers. Il faut pour cela une connexion SSH à la source autorisée à utiliser sudo sans mot de passe, et rsync sur les deux ordinateurs.",
+          "copyLocal": "Copiez les fichiers.",
+          "start": "Redémarrez l'application. Ce qu'elle écrit à partir de maintenant n'est pas dans la copie : répétez l'arrêt et la copie pour la bascule finale.",
+          "dump": "Pour réduire l'interruption, une base de données peut plutôt être copiée en marche avec son propre outil ({{tools}}). Chargez cette copie dans le nouveau conteneur.",
+          "env": "Écrivez ces noms avec leurs valeurs de la source dans {{dir}}/.env, ou enregistrez-les comme secrets de dépôt : {{names}}",
+          "edit": "Enregistrez le Rediaccfile dans {{dir}} et faites-y les changements du fichier compose.",
+          "create": "Créez le dépôt.",
+          "secret": "Enregistrez le secret provenant de {{file}}. La commande lit la valeur sur l'entrée standard.",
+          "preview": "Prévisualisez l'envoi.",
+          "upload": "Envoyez les fichiers.",
+          "ownership": "Attribuez aux fichiers le propriétaire habituel des fichiers de dépôt.",
+          "up": "Démarrez l'application.",
+          "verify": "Vérifiez que les conteneurs tournent, puis testez l'application et ses données."
+        },
+        "unseen": {
+          "dockerMissing": "Docker n'est pas installé, il n'y a donc aucun conteneur à vérifier.",
+          "dockerRefused": "L'utilisateur connecté n'a pas le droit d'utiliser Docker, ses conteneurs n'ont donc pas été vérifiés. Connectez-vous avec un utilisateur qui en a le droit.",
+          "notRoot": "L'utilisateur connecté n'est pas root et n'a pas sudo sans mot de passe. Certains fichiers, tailles et noms de processus peuvent donc manquer.",
+          "podman": "Podman est installé. Ses conteneurs ne sont pas vérifiés.",
+          "orchestrator": "Kubernetes ou Docker Swarm est présent. Ce qu'il exécute n'est pas vérifié.",
+          "services": "Impossible de lister les services du système.",
+          "systemServices": "{{count}} services en cours d'exécution semblent faire partie du système d'exploitation et ne sont pas listés.",
+          "listeners": "Impossible de lister les ports en écoute.",
+          "sizes": "La taille de certaines données est inconnue, car le chemin n'a pas pu être lu ou la mesure prenait trop de temps.",
+          "always": "Les tâches planifiées, les services arrêtés, les autres démons Docker de la même machine et les adresses enregistrées dans les données de l'application ne sont pas vérifiés.",
+          "treeOnly": "Seuls les fichiers de ce répertoire ont été lus. L'application en cours d'exécution, ses données et ses bases de données ne sont pas vérifiées.",
+          "treeIncomplete": "Le répertoire est très volumineux ou en partie illisible, le rapport peut donc omettre des fichiers.",
+          "notLinux": "Cette source n'est pas sous Linux, ou n'a pas de shell utilisable par cette vérification. Rien n'y a été inspecté."
+        },
+        "checklist": {
+          "inventory": "Dressez la liste de ce qui tourne : services, sites IIS, tâches planifiées et bases de données. Pour chaque application, retrouvez son code source et vérifiez-le avec --path.",
+          "dotnetModern": ".NET Core et .NET 5 ou version ultérieure tournent généralement dans un conteneur Linux. Construisez une image à partir du projet et testez-la.",
+          "dotnetFramework": ".NET Framework (4.8 et antérieur) ne fonctionne que sous Windows. L'application doit d'abord être portée vers une version actuelle de .NET.",
+          "windowsParts": "Les modules IIS, COM, le registre Windows, les services Windows et l'authentification Windows n'existent pas dans un conteneur Linux. Il faut d'abord remplacer chacun d'eux.",
+          "sqlServer": "Microsoft propose SQL Server sous forme de conteneur Linux. Transférez ses données par une sauvegarde puis une restauration, pas en copiant les fichiers.",
+          "paths": "Cherchez les lettres de lecteur, les barres obliques inverses dans les chemins et les noms de fichiers qui ne diffèrent que par la casse. Ils posent problème sous Linux.",
+          "next": "Quand l'application tourne à partir d'un fichier compose sur une machine Linux, vérifiez-la de nouveau avec -m."
+        }
       }
     },
     "serve": {
@@ -3428,7 +3555,8 @@
       "serverCertApply": "Émet le certificat avec la connexion de l'appelant et l'enregistre dans le registre d'installation local de l'appelant ; un exécuteur distant ne détient ni l'une ni l'autre. Lancez-la sans --proxy.",
       "serverCertMint": "Émet le certificat avec la connexion de l'appelant et l'écrit dans le fichier de l'appelant ; un exécuteur distant ne détient ni l'une ni l'autre. Lancez-la sans --proxy.",
       "serverStatus": "Trouve le serveur grâce au registre d'installation local de l'appelant ; un exécuteur distant n'en a aucun. Lancez-la sans --proxy.",
-      "serverUpgrade": "Pilote des commandes filles et le registre d'installation local de l'appelant (et, avec --local-image, le Docker de l'appelant) ; un exécuteur distant agirait depuis le sien. Lancez-la sans --proxy."
+      "serverUpgrade": "Pilote des commandes filles et le registre d'installation local de l'appelant (et, avec --local-image, le Docker de l'appelant) ; un exécuteur distant agirait depuis le sien. Lancez-la sans --proxy.",
+      "repoImportCheck": "Vérifie l'ordinateur de l'appelant, une arborescence source ou une machine avec le renet local de l'appelant ; un exécuteur distant se vérifierait lui-même. Lancez-la sans --proxy."
     },
     "auth": {
       "descriptionShort": "Connecter cet appareil au serveur de comptes",

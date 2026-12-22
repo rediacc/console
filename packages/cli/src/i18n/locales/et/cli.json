@@ -2737,6 +2737,133 @@
             "basic": "Suuna repositooriumi marsruudid tagasi repositooriumile endale."
           }
         }
+      },
+      "importCheck": {
+        "descriptionShort": "Kontrolli olemasolevat rakendust enne selle hoidlasse viimist",
+        "description": "Kontrolli väljaspool Rediacci töötavat rakendust ja valmista ette selle kolimine hoidlasse. Allikaks on konfiguratsioonis olev Linuxi masin (-m), selles arvutis olev lähtekoodi puu (--path) või see arvuti. Aruanne annab iga rakenduse kohta otsuse, selle kujutised, andmete mahu, andmebaasid, pordid ja saladuste nimed. Seejärel tulevad Rediaccfile'i mustand, compose-failis vajalikud muudatused ja kolimise käsud õiges järjekorras. Kontroll ainult loeb: see ei muuda allikas midagi, ei paigalda sinna midagi, ei käivita ühtegi neist käskudest ega näita kunagi saladuse väärtust.",
+        "optionMachine": "SSH kaudu kontrollitav Linuxi masin (konfiguratsioonist; seadistamist see ei vaja)",
+        "optionPath": "Selles arvutis olev lähtekoodi puu, mida kontrollida töötavate rakenduste asemel",
+        "optionTo": "Masin, kuhu hoidla on mõeldud; see lisatakse väljastatud käskudesse",
+        "oneSource": "--machine ja --path määravad kaks allikat. Kasuta ainult üht.",
+        "notADirectory": "{{path}} ei ole selles arvutis kataloog.",
+        "interrupted": "Allika kontroll katkes enne lõpetamist, seega aruannet ei ole. Käivita see uuesti.",
+        "verdict": {
+          "ready": "valmis",
+          "needs-changes": "vajab muudatusi",
+          "needs-container": "vajab kõigepealt konteinerit",
+          "cannot-move": "praegusel kujul ei saa kolida",
+          "unknown": "teadmata"
+        },
+        "label": {
+          "source": "Allikas",
+          "apps": "Rakendused",
+          "unknown": "teadmata",
+          "noApps": "Rakendusi ei leitud.",
+          "image": "Kujutis",
+          "data": "Andmed",
+          "database": "Andmebaas",
+          "databaseRunning": "Andmebaas (töötab)",
+          "ports": "Avaldatud pordid (host:konteiner)",
+          "secrets": "Saladused nimede kaupa",
+          "size": "Hoidla suurus",
+          "sizeAtLeast": "Hoidla suurus vähemalt",
+          "rediaccfile": "Rediaccfile'i mustand",
+          "compose": "docker-compose.yml-i mustand",
+          "steps": "Sammud (midagi pole käivitatud)",
+          "changes": "Muudatused compose-failis",
+          "changesSource": "muudab allikat, käivitab selle omanik",
+          "agentOptIn": "AI-agent vajab inimese nõusolekut",
+          "listeners": "Kuulavad pordid, mida ükski ülaltoodud rakendus ei selgita",
+          "notSeen": "Kontrollimata",
+          "checklist": "Windowsi allika kontrollnimekiri"
+        },
+        "reason": {
+          "accepted": "Hoidla võtab compose-faili vastu sellisena, nagu see on.",
+          "acceptedAfterChanges": "Hoidla võtab compose-faili vastu pärast {{count}} muudatust.",
+          "refused": "Hoidla keeldub neist seadetest ja ükski selle aruande muudatus neid ei eemalda. Rakendust saab kolida ainult siis, kui see töötab ilma nendeta.",
+          "checkNotRun": "Hoidla reegleid ei saanud kontrollida, sest kohalik renet-programm puudub või on liiga vana. Otsust ei anta.",
+          "composeUnreadable": "Compose-faili ei õnnestunud lugeda, seega otsust ei ole.",
+          "composeStructure": "Compose'i seadistus kasutab järgmist: {{what}}. See kontroll ei pane seda kokku. Ühenda see projekti kataloogis üheks failiks ja kontrolli uuesti.",
+          "unresolvedPath": "Nende andmete asukohta ei leitud: {{paths}}. Kontrolli seda käsitsi.",
+          "unmounted": "Ükski konteiner ei haagi neid köiteid: {{volumes}}. Nende andmeid ei mõõdeta ja need ei ole kopeerimise sammudes.",
+          "windowsImage": "Rakendus kasutab Windowsi konteinerikujutist. Hoidla käitab ainult Linuxi konteinereid.",
+          "sharedNetwork": "Need konteinerid jagavad võrku {{network}} ja võivad üksteist nime järgi kutsuda, seega kavandatakse need ühe rakendusena.",
+          "outsideContainer": "{{unit}} käivitab programmi {{binary}} otse süsteemis. Enne kolimist vajab see konteinerikujutist ja compose-faili.",
+          "databaseDump": "{{engine}} andmeid ei ole töötamise ajal turvaline kopeerida. Tee koopia tööriistaga {{tool}} ja laadi see uude konteinerisse.",
+          "databaseStop": "{{engine}} andmeid ei ole töötamise ajal turvaline kopeerida. Peata teenus enne selle failide kopeerimist.",
+          "dataElsewhere": "Compose-fail viitab andmetele, mida selles kataloogis ei ole. Need tuleb kopeerida sealt, kus rakendus töötab.",
+          "dockerfileOnly": "Olemas on Dockerfile ({{file}}), kuid compose-faili ei ole. Vaja on compose-faili, mis selle ehitab.",
+          "noDockerfile": "See on {{languages}} projekt ilma Dockerfile'ita. Kõigepealt on vaja konteinerikujutist ja compose-faili.",
+          "nothingKnown": "Sellest kataloogist ei leitud compose-faili, Dockerfile'i ega tuntud projektifaili.",
+          "windowsParts": "See deklareerib osad, mis töötavad ainult Windowsis: {{parts}}. Asenda või eemalda need enne Linuxisse kolimist.",
+          "dotnet": {
+            "modern": "{{file}} sihtplatvorm on {{targets}}, mis töötab Linuxis. Vaja on Linuxi konteinerikujutist ja compose-faili.",
+            "framework": "{{file}} sihtplatvorm on {{targets}}. .NET Framework töötab ainult Windowsis, seega tuleb rakendus kõigepealt viia üle .NET-i praegusele versioonile.",
+            "windows": "{{file}} sihtplatvorm on {{targets}}, mis on ehitatud ainult Windowsi jaoks.",
+            "library": "{{file}} sihtplatvorm on {{targets}}. See on teek, seega otsustab seda kasutav rakendus.",
+            "unknown": "{{file}} sihtplatvorm on {{targets}}, mida see kontroll ei tunne."
+          }
+        },
+        "change": {
+          "volume": "Asenda köide {{volume}} kataloogiga {{to}}, et selle andmeid saaks üles laadida.",
+          "undeclaredVolume": "Kujutis hoiab andmeid asukohas {{target}}, mida compose-fail ei maini. Haagi sinna {{to}}.",
+          "hostPath": "Kopeeri {{source}} projekti ja haagi selle asemel {{to}}.",
+          "absolutePath": "Kirjuta {{source}} kujul {{to}}.",
+          "ports": "Eemalda ports. Iga pordi jaoks, mis peab väljast ligipääsetav olema ({{ports}}), lisa HTTP puhul silt rediacc.service_port, muul juhul rediacc.tcp_ports või rediacc.udp_ports.",
+          "networks": "Eemalda ülataseme networks. Ühe hoidla teenused jõuavad üksteiseni teenuse nime kaudu.",
+          "networkMode": "Eemalda network_mode. Iga teenus saab oma aadressi.",
+          "sharedNetwork": "See kasutab teise konteineri võrku ({{mode}}). Hoidlas saab see oma aadressi, seega kontrolli, et rakendus ikka töötab, eriti VPN-konteineri taga.",
+          "noNetwork": "See töötab ilma võrguta. Hoidlas on igal teenusel võrk.",
+          "fixedAddress": "Sellel on püsiv IP-aadress. Kasuta teenuse nime kõikjal, kus see aadress on kirjas.",
+          "outsideFile": "{{source}} asub väljaspool projekti kataloogi. Kopeeri see sisse ja muuda teed.",
+          "secretFile": "Salvesta saladus {{name}} hoidla saladusena ja määra selle file väärtuseks {{file}}.",
+          "localImage": "Kujutis {{image}} on olemas ainult allikas. Saada see registrisse või ehita see hoidlas.",
+          "deviceGrant": "See vajab operaatorilt seadmeõigust: {{detail}}",
+          "newCompose": "Compose-faili ei ole. Alusta mustandist, mis võtab üle kujutise, muutujate nimed, haakepunktid, pordid, kasutaja, taaskäivituspoliitika ja õigused. Muid docker run valikuid selles ei ole.",
+          "command": "Konteiner võib käivitada muu käsu kui selle kujutis. Käsu argumendid võivad sisaldada saladusi, seega neid ei näidata. Loe need allikast ja lisa command või entrypoint.",
+          "dockerSocket": "Haagi süsteemi Dockeri sokli asemel ${DOCKER_SOCKET}. Siis näeb ja juhib see ainult selle hoidla konteinereid."
+        },
+        "step": {
+          "stop": "Peata rakendus, et andmete kopeerimise ajal midagi ei kirjutataks. See kehtib ka failis hoitava andmebaasi kohta.",
+          "prepare": "Loo kataloog, kus hoidlat ette valmistatakse.",
+          "copy": "Kopeeri failid. Selleks on vaja SSH-ligipääsu allikale kasutajaga, kellel on paroolita sudo-õigus, ja rsynci mõlemas arvutis.",
+          "copyLocal": "Kopeeri failid.",
+          "start": "Käivita rakendus uuesti. Edaspidi kirjutatav koopiasse ei jõua, seega korda lõplikul üleminekul peatamist ja kopeerimist.",
+          "dump": "Lühema seisaku jaoks võib andmebaasi kopeerida hoopis töötamise ajal selle enda tööriistaga ({{tools}}). Laadi see koopia uude konteinerisse.",
+          "env": "Kirjuta need nimed koos allika väärtustega faili {{dir}}/.env või salvesta need hoidla saladustena: {{names}}",
+          "edit": "Salvesta Rediaccfile kataloogi {{dir}} ja tee seal compose-faili muudatused.",
+          "create": "Loo hoidla.",
+          "secret": "Salvesta saladus failist {{file}}. Käsk loeb väärtuse standardsisendist.",
+          "preview": "Vaata üleslaadimise eelvaadet.",
+          "upload": "Laadi failid üles.",
+          "ownership": "Määra failidele hoidla failide ühine omanik.",
+          "up": "Käivita rakendus.",
+          "verify": "Kontrolli, et konteinerid töötavad, seejärel testi rakendust ja selle andmeid."
+        },
+        "unseen": {
+          "dockerMissing": "Docker ei ole paigaldatud, seega pole konteinereid, mida kontrollida.",
+          "dockerRefused": "See kasutaja ei tohi Dockerit kasutada, seega konteinereid ei kontrollitud. Logi sisse kasutajaga, kellel see õigus on.",
+          "notRoot": "Sisse ei ole logitud root-kasutajana ja paroolita sudo-õigust ei ole, seega võivad mõned failid, suurused ja protsesside nimed puududa.",
+          "podman": "Podman on paigaldatud. Selle konteinereid ei kontrollita.",
+          "orchestrator": "Masinas on Kubernetes või Docker Swarm. Seda, mida need käitavad, ei kontrollita.",
+          "services": "Süsteemiteenuseid ei õnnestunud loetleda.",
+          "systemServices": "{{count}} töötavat teenust näivad kuuluvat operatsioonisüsteemi juurde ja neid ei loetleta.",
+          "listeners": "Kuulavaid porte ei õnnestunud loetleda.",
+          "sizes": "Mõne andmemahu suurus on teadmata, sest teed ei saanud lugeda või mõõtmine võttis liiga kaua.",
+          "always": "Ajastatud töid, peatatud teenuseid, sama masina teisi Dockeri deemoneid ega rakenduse enda andmetes salvestatud aadresse ei kontrollita.",
+          "treeOnly": "Loeti ainult selle kataloogi faile. Töötavat rakendust, selle andmeid ja andmebaase ei kontrollita.",
+          "treeIncomplete": "Kataloog on väga suur või osaliselt loetamatu, seega võivad mõned failid aruandest puududa.",
+          "notLinux": "See allikas ei ole Linux või puudub sellel kest, mida see kontroll saaks kasutada. Sellel ei uuritud midagi."
+        },
+        "checklist": {
+          "inventory": "Pane kirja, mis töötab: teenused, IIS-i saidid, ajastatud tegumid ja andmebaasid. Leia iga rakenduse lähtekood ja kontrolli seda valikuga --path.",
+          "dotnetModern": ".NET Core ning .NET 5 ja uuemad töötavad tavaliselt Linuxi konteineris. Ehita projektist kujutis ja testi seda.",
+          "dotnetFramework": ".NET Framework (4.8 ja varasemad) töötab ainult Windowsis. See tuleb kõigepealt viia üle .NET-i praegusele versioonile.",
+          "windowsParts": "IIS-i moodulid, COM, Windowsi register, Windowsi teenused ja Windowsi sisselogimine puuduvad Linuxi konteineris. Igaüks neist vajab kõigepealt asendust.",
+          "sqlServer": "Microsoft pakub SQL Serverit Linuxi konteinerina. Vii andmed üle varundamise ja taastamisega, mitte failide kopeerimisega.",
+          "paths": "Otsi kettatähti, kurakaldkriipse teedes ja failinimesid, mis erinevad ainult suur- ja väiketähtede poolest. Linuxis need ei tööta.",
+          "next": "Kui rakendus töötab Linuxi masinas compose-failist, kontrolli seda uuesti valikuga -m."
+        }
       }
     },
     "serve": {
@@ -3428,7 +3555,8 @@
       "serverCertApply": "Väljastab sertifikaadi kutsuja sisselogimisega ja salvestab selle kutsuja kohalikku paigaldusjärjendisse; kaugtäitjal pole ei üht ega teist. Käivita see ilma valikuta --proxy.",
       "serverCertMint": "Väljastab sertifikaadi kutsuja sisselogimisega ja kirjutab selle kutsuja faili; kaugtäitjal pole ei üht ega teist. Käivita see ilma valikuta --proxy.",
       "serverStatus": "Leiab serveri kutsuja kohaliku paigaldusjärjendi kaudu; kaugtäitjal seda pole. Käivita see ilma valikuta --proxy.",
-      "serverUpgrade": "Juhib alamkäske ja kutsuja kohalikku paigaldusjärjendit (ning valikuga --local-image kutsuja Dockerit); kaugtäitja tegutseks enda omadest. Käivita see ilma valikuta --proxy."
+      "serverUpgrade": "Juhib alamkäske ja kutsuja kohalikku paigaldusjärjendit (ning valikuga --local-image kutsuja Dockerit); kaugtäitja tegutseks enda omadest. Käivita see ilma valikuta --proxy.",
+      "repoImportCheck": "Kontrollib kutsuja enda arvutit, lähtekoodi puud või masinat kutsuja kohaliku renetiga; kaugtäitur kontrolliks iseennast. Käivita ilma --proxy liputa."
     },
     "auth": {
       "descriptionShort": "Logi see seade kontoserverisse sisse",

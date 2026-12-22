@@ -1148,6 +1148,18 @@ Destroy a datastore and everything in it. It detaches first; if it will not deta
 
 ## Repositories
 
+### rdc repo import-check
+
+Check an app that runs outside Rediacc and prepare its move into a repository. The source is a Linux machine from the config (-m), a source tree on this computer (--path), or this computer. The report gives a verdict for each app, its images, data sizes, databases, ports and the names of its secrets, then a draft Rediaccfile, the changes its compose file needs and the commands of the move in order. The check only reads: it changes nothing on the source, installs nothing there, runs none of the commands, and never prints a secret value.
+
+**Options:**
+
+- `-m, --machine <name>`: Linux machine to check over SSH (from the config; it needs no setup)
+- `--path <dir>`: Source tree on this computer to check instead of running apps
+- `--to <machine>`: Machine the repository is meant for, filled into the printed commands
+
+> MCP excluded: Reads the caller's own Docker, services or source tree, or a machine that holds no repository. Run it from the CLI.
+
 ### rdc repo create <name>
 
 Create a new repository. State its home once: a machine or a datastore.

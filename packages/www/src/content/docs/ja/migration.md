@@ -8,13 +8,54 @@ tags:
 subcategory: data-protection
 order: 11
 language: ja
-sourceHash: "5e57054e217a547b"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+proofs:
+  - id: import-check-verdicts
+    ref: packages/cli/src/services/import-check/types.ts#Verdict
+    hash: '73d9fb475f19'
+  - id: import-check-judge
+    ref: packages/cli/src/services/import-check/report.ts#judge
+    hash: 'cf48604014d0'
+  - id: import-check-script
+    ref: packages/cli/src/services/import-check/collect-script.ts#COLLECT_SCRIPT
+    hash: 'f40bfa07319e'
+sourceHash: "6abd17898dd3e378"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
 # 移行ガイド
 
 従来のサーバーや開発マシンにある既存のプロジェクトは、6つの手順で暗号化されたリポジトリに移せます。リポジトリを作成し、ファイルをアップロードし、所有者を修正し、Rediaccfileを追加し、composeファイルを調整して、サービスを起動します。前提条件は、インストール済みの[rdc CLI](/ja/docs/installation)と、[マシンのセットアップ](/ja/docs/setup)を終えたマシンです。
+
+リポジトリには、アプリとそのデータが入ります。移行元サーバーのオペレーティングシステムは移しません。
+
+## 先にアプリを確認する
+
+<!-- proof: import-check-verdicts, import-check-judge, import-check-script -->
+
+`rdc repo import-check`は、アプリを今動いている場所で調べ、移行の準備をします。読み取るだけです。移行元は何も変更せず、何もインストールせず、表示する手順も一切実行しません。
+
+```bash
+rdc machine add old-server --ip 192.0.2.10 --user admin
+rdc repo import-check -m old-server --to server-1
+```
+
+移行元は、そのconfigのSSH鍵を受け付けるLinuxマシンです。`rdc machine setup`は不要です。`-m`を指定しない場合、コマンドは実行しているコンピューターを調べます。`--path <dir>`を指定するとソースツリーを調べます。
+
+レポートは、アプリごとに一行の判定から始まります。
+
+| 判定 | 意味 |
+|---------|---------|
+| 移行可能 | リポジトリはcomposeファイルをそのまま受け付けます |
+| 変更が必要 | 記載の変更を行えば、リポジトリが受け付けます |
+| 先にコンテナ化が必要 | アプリがコンテナの外で動いているか、ソースにDockerfileがありません |
+| このままでは移行不可 | アプリが使う設定をリポジトリが拒否するか、アプリがWindowsでしか動きません |
+| 不明 | 読み取れないものがありました。何かはレポートに示されます |
+
+移行可能または変更が必要なアプリには、リポジトリのサイズ、Rediaccfileの下書き、順に並んだ移行コマンドも示されます。レポートはシークレットの名前を示しますが、値は一切表示しません。末尾には確認しなかった項目が記載されます。`-o json`を使うと、AIエージェントが同じレポートを読み取れます。
+
+データベースは、書き込み中にファイル単位でコピーしてはいけません。手順では、コピーの間アプリを停止し、その後で再び起動します。
+
+Windowsマシンは調べられません。コマンドはその旨を表示し、代わりにチェックリストを出力します。`--path`を指定すると、ソースツリーの.NETプロジェクトを読み取り、どれがLinuxで動くかを示します。
 
 ## 1. リポジトリを作成する
 
@@ -85,7 +126,7 @@ rdc machine status server-1 --containers
 
 ## データベースと依存関係
 
-WordPressとMariaDB、APIとRedisのように、データベースを持つプロジェクトでは、ファイルをアップロードし、`repo up`を実行してコンテナーにデータディレクトリを作成させてから、所有者の修正を実行します。`node_modules`はアップロードせず、`up()`の中で依存関係をインストールしてください。
+WordPressとMariaDB、APIとRedisのように、データベースを持つプロジェクトでは、ファイルをアップロードし、`repo up`を実行してコンテナーにデータディレクトリを作成させてから、所有者の修正を実行します。すでにデータがあるデータベースは、ファイルをコピーする前に移行元で停止するか、データベース自身のダンプツールで移します。`node_modules`はアップロードせず、`up()`の中で依存関係をインストールしてください。
 
 ## トラブルシューティング
 

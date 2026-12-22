@@ -80,6 +80,24 @@ rdc repo logs <app-name> -c <container-name> --lines 20
 
 For first-time setup (new VMs), see prerequisites in [ops.md](ops.md) and [config.md](config.md).
 
+## Quick-start: Bring an existing app into a repo
+
+`repo import-check` is the first step for an app that runs outside Rediacc. It only reads the source and runs none of the steps it prints.
+
+```bash
+rdc machine add <source> --ip <ip> --user <user>        # no `machine setup`: nothing is installed on a source
+rdc repo import-check -m <source> --to <machine> -o json      # or --path <dir> for a source tree, or neither for this computer
+```
+
+1. Read `data.apps[]`. `verdict` is `ready`, `needs-changes`, `needs-container`, `cannot-move` or `unknown`; `reasons[].code` and `changes[].code` are stable, the messages follow the language.
+2. Tell the user the verdicts and everything in `notSeen`. Never turn `unknown` into a guess: name what was missing.
+3. For `ready` and `needs-changes`, follow `plan.steps` in order. Write `plan.rediaccfile` as the Rediaccfile, make the `changes` in a copy of the compose file, and use `plan.compose` when the app has none.
+4. A step with `changesSource: true` stops or starts the app on the source. Ask the user before each one, and never copy a running database's files.
+5. A step with `agentOptIn: true` needs the human opt-in described under "Security". Ask for it, do not work around it.
+6. Secrets are reported by name only. Ask the user to put the values in place, and do not read them from the source.
+7. `needs-container` means an image and a compose file have to be made first. Then check the result with `--path`.
+8. A Windows machine is not inspected. Work through `checklist` with the user, and check each source tree with `--path`.
+
 ## Quick-start: Push a repo to another machine
 
 ```bash

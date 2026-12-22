@@ -2737,6 +2737,133 @@
             "basic": "Die Routen eines Repositorys wieder auf das Repository selbst richten."
           }
         }
+      },
+      "importCheck": {
+        "descriptionShort": "Eine bestehende App prüfen, bevor sie in ein Repository umzieht",
+        "description": "Eine App prüfen, die außerhalb von Rediacc läuft, und ihren Umzug in ein Repository vorbereiten. Quelle ist eine Linux-Maschine aus der Konfiguration (-m), ein Quellverzeichnis auf diesem Computer (--path) oder dieser Computer selbst. Der Bericht gibt für jede App ein Urteil ab und nennt Images, Datengrößen, Datenbanken, Ports und die Namen der Geheimnisse. Danach folgen ein Entwurf für das Rediaccfile, die nötigen Änderungen an der Compose-Datei und die Befehle für den Umzug in der richtigen Reihenfolge. Die Prüfung liest nur: Sie ändert nichts an der Quelle, installiert dort nichts, führt keinen der Befehle aus und gibt nie den Wert eines Geheimnisses aus.",
+        "optionMachine": "Linux-Maschine, die über SSH geprüft wird (aus der Konfiguration; kein Setup nötig)",
+        "optionPath": "Quellverzeichnis auf diesem Computer, das statt laufender Apps geprüft wird",
+        "optionTo": "Zielmaschine des Repositorys, wird in die ausgegebenen Befehle eingesetzt",
+        "oneSource": "--machine und --path nennen zwei Quellen. Verwenden Sie nur eine davon.",
+        "notADirectory": "{{path}} ist kein Verzeichnis auf diesem Computer.",
+        "interrupted": "Die Prüfung der Quelle wurde vorzeitig abgebrochen, daher gibt es keinen Bericht. Starten Sie sie erneut.",
+        "verdict": {
+          "ready": "bereit",
+          "needs-changes": "Änderungen nötig",
+          "needs-container": "braucht zuerst einen Container",
+          "cannot-move": "kann so nicht umziehen",
+          "unknown": "unbekannt"
+        },
+        "label": {
+          "source": "Quelle",
+          "apps": "Anwendungen",
+          "unknown": "unbekannt",
+          "noApps": "Keine Apps gefunden.",
+          "image": "Image",
+          "data": "Daten",
+          "database": "Datenbank",
+          "databaseRunning": "Datenbank (läuft)",
+          "ports": "Veröffentlichte Ports (Host:Container)",
+          "secrets": "Geheimnisse, nach Namen",
+          "size": "Repository-Größe",
+          "sizeAtLeast": "Repository-Größe, mindestens",
+          "rediaccfile": "Entwurf für das Rediaccfile",
+          "compose": "Entwurf für docker-compose.yml",
+          "steps": "Schritte (nichts wurde ausgeführt)",
+          "changes": "Änderungen an der Compose-Datei",
+          "changesSource": "ändert die Quelle, vom Besitzer auszuführen",
+          "agentOptIn": "ein KI-Agent braucht die Zustimmung eines Menschen",
+          "listeners": "Lauschende Ports, die zu keiner App oben gehören",
+          "notSeen": "Nicht geprüft",
+          "checklist": "Checkliste für eine Windows-Quelle"
+        },
+        "reason": {
+          "accepted": "Ein Repository akzeptiert die Compose-Datei unverändert.",
+          "acceptedAfterChanges": "Ein Repository akzeptiert die Compose-Datei nach {{count}} Änderungen.",
+          "refused": "Ein Repository lehnt diese Einstellungen ab, und keine Änderung in diesem Bericht entfernt sie. Die App kann nur umziehen, wenn sie ohne diese Einstellungen funktioniert.",
+          "checkNotRun": "Die Regeln eines Repositorys konnten nicht geprüft werden, weil das lokale Programm renet fehlt oder zu alt ist. Es wird kein Urteil abgegeben.",
+          "composeUnreadable": "Die Compose-Datei konnte nicht gelesen werden, daher gibt es kein Urteil.",
+          "composeStructure": "Das Compose-Setup verwendet {{what}}. Das kann diese Prüfung nicht zusammenführen. Führen Sie alles in einer Datei im Projektverzeichnis zusammen und prüfen Sie erneut.",
+          "unresolvedPath": "Der Speicherort dieser Daten wurde nicht gefunden: {{paths}}. Prüfen Sie ihn von Hand.",
+          "unmounted": "Kein Container bindet diese Volumes ein: {{volumes}}. Ihre Daten werden nicht gemessen und fehlen in den Kopierschritten.",
+          "windowsImage": "Die App verwendet ein Windows-Container-Image. Ein Repository führt nur Linux-Container aus.",
+          "sharedNetwork": "Diese Container teilen sich das Netzwerk {{network}} und rufen sich möglicherweise über den Namen auf. Deshalb werden sie als eine App geplant.",
+          "outsideContainer": "{{unit}} führt {{binary}} direkt auf dem System aus. Vor dem Umzug braucht es ein Container-Image und eine Compose-Datei.",
+          "databaseDump": "{{engine}}-Daten lassen sich im laufenden Betrieb nicht sicher kopieren. Erstellen Sie mit {{tool}} eine Kopie und laden Sie sie in den neuen Container.",
+          "databaseStop": "{{engine}}-Daten lassen sich im laufenden Betrieb nicht sicher kopieren. Stoppen Sie den Dienst, bevor Sie seine Dateien kopieren.",
+          "dataElsewhere": "Die Compose-Datei nennt Daten, die nicht in diesem Verzeichnis liegen. Sie müssen von dort kopiert werden, wo die App läuft.",
+          "dockerfileOnly": "Es gibt ein Dockerfile ({{file}}), aber keine Compose-Datei. Nötig ist eine Compose-Datei, die es baut.",
+          "noDockerfile": "Dies ist ein {{languages}}-Projekt ohne Dockerfile. Es braucht zuerst ein Container-Image und eine Compose-Datei.",
+          "nothingKnown": "In diesem Verzeichnis wurde keine Compose-Datei, kein Dockerfile und keine bekannte Projektdatei gefunden.",
+          "windowsParts": "Es deklariert Teile, die nur unter Windows funktionieren: {{parts}}. Ersetzen oder entfernen Sie sie vor einem Umzug nach Linux.",
+          "dotnet": {
+            "modern": "{{file}} zielt auf {{targets}}, das unter Linux läuft. Nötig sind ein Linux-Container-Image und eine Compose-Datei.",
+            "framework": "{{file}} zielt auf {{targets}}. .NET Framework läuft nur unter Windows, daher muss die App zuerst auf eine aktuelle .NET-Version portiert werden.",
+            "windows": "{{file}} zielt auf {{targets}}, das nur für Windows gebaut wird.",
+            "library": "{{file}} zielt auf {{targets}}. Es ist eine Bibliothek, also entscheidet die App, die sie verwendet.",
+            "unknown": "{{file}} hat das Ziel {{targets}}, das diese Prüfung nicht kennt."
+          }
+        },
+        "change": {
+          "volume": "Ersetzen Sie das Volume {{volume}} durch das Verzeichnis {{to}}, damit seine Daten hochgeladen werden können.",
+          "undeclaredVolume": "Das Image speichert Daten in {{target}}, was die Compose-Datei nicht erwähnt. Binden Sie dort {{to}} ein.",
+          "hostPath": "Kopieren Sie {{source}} in das Projekt und binden Sie stattdessen {{to}} ein.",
+          "absolutePath": "Schreiben Sie {{source}} als {{to}}.",
+          "ports": "Entfernen Sie ports. Fügen Sie für jeden Port, der von außen erreichbar sein muss ({{ports}}), das Label rediacc.service_port für HTTP hinzu, sonst rediacc.tcp_ports oder rediacc.udp_ports.",
+          "networks": "Entfernen Sie networks auf oberster Ebene. Dienste in einem Repository erreichen sich über den Dienstnamen.",
+          "networkMode": "Entfernen Sie network_mode. Jeder Dienst bekommt eine eigene Adresse.",
+          "sharedNetwork": "Er nutzt das Netzwerk eines anderen Containers ({{mode}}). In einem Repository bekommt er eine eigene Adresse. Prüfen Sie daher, ob die App noch funktioniert, vor allem hinter einem VPN-Container.",
+          "noNetwork": "Er läuft ohne Netzwerk. In einem Repository hat jeder Dienst eines.",
+          "fixedAddress": "Er hat eine feste IP-Adresse. Verwenden Sie überall dort den Dienstnamen, wo diese Adresse steht.",
+          "outsideFile": "{{source}} liegt außerhalb des Projektverzeichnisses. Kopieren Sie es hinein und passen Sie den Pfad an.",
+          "secretFile": "Speichern Sie das Geheimnis {{name}} als Repository-Secret und setzen Sie seine Datei auf {{file}}.",
+          "localImage": "Das Image {{image}} gibt es nur auf der Quelle. Laden Sie es in eine Registry hoch oder bauen Sie es im Repository.",
+          "deviceGrant": "Er braucht eine Gerätefreigabe durch den Betreiber: {{detail}}",
+          "newCompose": "Es gibt keine Compose-Datei. Beginnen Sie mit dem Entwurf. Er übernimmt Image, Variablennamen, Mounts, Ports, Benutzer, Neustart-Richtlinie und Privilegien. Andere Optionen von docker run sind nicht enthalten.",
+          "command": "Der Container führt möglicherweise einen anderen Befehl aus als sein Image. Die Argumente können Geheimnisse enthalten und werden deshalb nicht angezeigt. Lesen Sie sie auf der Quelle ab und ergänzen Sie command oder entrypoint.",
+          "dockerSocket": "Binden Sie ${DOCKER_SOCKET} statt des Docker-Sockets des Systems ein. Dann sieht und steuert er nur die Container dieses Repositorys."
+        },
+        "step": {
+          "stop": "Stoppen Sie die App, damit beim Kopieren nichts in ihre Daten schreibt. Das gilt auch für eine Datenbank, die in einer Datei liegt.",
+          "prepare": "Legen Sie das Verzeichnis an, in dem das Repository vorbereitet wird.",
+          "copy": "Kopieren Sie die Dateien. Dafür brauchen Sie eine SSH-Anmeldung an der Quelle, die sudo ohne Passwort nutzen darf, und rsync auf beiden Computern.",
+          "copyLocal": "Kopieren Sie die Dateien.",
+          "start": "Starten Sie die App wieder. Was sie ab jetzt schreibt, ist nicht in der Kopie. Wiederholen Sie daher Stoppen und Kopieren für die endgültige Umstellung.",
+          "dump": "Für weniger Ausfallzeit lässt sich eine Datenbank stattdessen im laufenden Betrieb mit ihrem eigenen Werkzeug kopieren ({{tools}}). Laden Sie diese Kopie in den neuen Container.",
+          "env": "Tragen Sie diese Namen mit ihren Werten aus der Quelle in {{dir}}/.env ein oder speichern Sie sie als Repository-Secrets: {{names}}",
+          "edit": "Speichern Sie das Rediaccfile in {{dir}} und ändern Sie dort die Compose-Datei.",
+          "create": "Erstellen Sie das Repository.",
+          "secret": "Speichern Sie das Geheimnis aus {{file}}. Der Befehl liest den Wert von der Standardeingabe.",
+          "preview": "Sehen Sie sich den Upload vorab in der Vorschau an.",
+          "upload": "Laden Sie die Dateien hoch.",
+          "ownership": "Geben Sie den Dateien den üblichen Besitzer für Repository-Dateien.",
+          "up": "Starten Sie die App.",
+          "verify": "Prüfen Sie, ob die Container laufen, und testen Sie dann die App und ihre Daten."
+        },
+        "unseen": {
+          "dockerMissing": "Docker ist nicht installiert, daher gibt es keine Container zu prüfen.",
+          "dockerRefused": "Diese Anmeldung darf Docker nicht verwenden, daher wurden die Container nicht geprüft. Melden Sie sich mit einem Benutzer an, der das darf.",
+          "notRoot": "Die Anmeldung ist nicht root und hat kein sudo ohne Passwort. Deshalb können einige Dateien, Größen und Prozessnamen fehlen.",
+          "podman": "Podman ist installiert. Seine Container werden nicht geprüft.",
+          "orchestrator": "Kubernetes oder Docker Swarm ist vorhanden. Was darin läuft, wird nicht geprüft.",
+          "services": "Die Systemdienste konnten nicht aufgelistet werden.",
+          "systemServices": "{{count}} laufende Dienste scheinen zum Betriebssystem zu gehören und werden nicht aufgeführt.",
+          "listeners": "Die lauschenden Ports konnten nicht aufgelistet werden.",
+          "sizes": "Einige Datengrößen sind unbekannt, weil der Pfad nicht gelesen werden konnte oder die Messung zu lange dauerte.",
+          "always": "Geplante Aufgaben, gestoppte Dienste, andere Docker-Daemons auf derselben Maschine und Adressen, die in den Daten der App selbst gespeichert sind, werden nicht geprüft.",
+          "treeOnly": "Es wurden nur die Dateien in diesem Verzeichnis gelesen. Eine laufende App, ihre Daten und ihre Datenbanken werden nicht geprüft.",
+          "treeIncomplete": "Das Verzeichnis ist sehr groß oder teilweise nicht lesbar, daher können im Bericht Dateien fehlen.",
+          "notLinux": "Diese Quelle ist kein Linux oder hat keine Shell, die diese Prüfung nutzen kann. Dort wurde nichts untersucht."
+        },
+        "checklist": {
+          "inventory": "Listen Sie auf, was läuft: Dienste, IIS-Sites, geplante Aufgaben und Datenbanken. Suchen Sie für jede App den Quellcode und prüfen Sie ihn mit --path.",
+          "dotnetModern": ".NET Core sowie .NET 5 und neuer laufen meist in einem Linux-Container. Bauen Sie aus dem Projekt ein Image und testen Sie es.",
+          "dotnetFramework": ".NET Framework (4.8 und älter) läuft nur unter Windows. Die App muss zuerst auf eine aktuelle .NET-Version portiert werden.",
+          "windowsParts": "IIS-Module, COM, die Windows-Registrierung, Windows-Dienste und die Windows-Anmeldung gibt es in einem Linux-Container nicht. Für jedes davon braucht es zuerst einen Ersatz.",
+          "sqlServer": "Microsoft bietet SQL Server als Linux-Container an. Übertragen Sie die Daten per Sicherung und Wiederherstellung, nicht durch Kopieren der Dateien.",
+          "paths": "Achten Sie auf Laufwerksbuchstaben, Backslashes in Pfaden und Dateinamen, die sich nur in der Groß- und Kleinschreibung unterscheiden. Unter Linux führen sie zu Fehlern.",
+          "next": "Wenn die App auf einer Linux-Maschine aus einer Compose-Datei läuft, prüfen Sie sie erneut mit -m."
+        }
       }
     },
     "serve": {
@@ -3428,7 +3555,8 @@
       "serverCertApply": "Stellt das Zertifikat mit der Anmeldung des Aufrufers aus und hält es im lokalen Installationsprotokoll des Aufrufers fest; ein entfernter Executor besitzt beides nicht. Ohne --proxy ausführen.",
       "serverCertMint": "Stellt das Zertifikat mit der Anmeldung des Aufrufers aus und schreibt es in die Datei des Aufrufers; ein entfernter Executor besitzt beides nicht. Ohne --proxy ausführen.",
       "serverStatus": "Findet den Server über das lokale Installationsprotokoll des Aufrufers; ein entfernter Executor hat keines. Ohne --proxy ausführen.",
-      "serverUpgrade": "Steuert Kindbefehle und das lokale Installationsprotokoll des Aufrufers an (und mit --local-image das Docker des Aufrufers); ein entfernter Executor würde von seinem eigenen aus handeln. Ohne --proxy ausführen."
+      "serverUpgrade": "Steuert Kindbefehle und das lokale Installationsprotokoll des Aufrufers an (und mit --local-image das Docker des Aufrufers); ein entfernter Executor würde von seinem eigenen aus handeln. Ohne --proxy ausführen.",
+      "repoImportCheck": "Prüft den eigenen Computer des Aufrufers, ein Quellverzeichnis oder eine Maschine mit dem lokalen renet des Aufrufers; ein Remote-Executor würde sich selbst prüfen. Ohne --proxy ausführen."
     },
     "auth": {
       "descriptionShort": "Dieses Gerät am Kontoserver anmelden",

@@ -8,13 +8,42 @@ tags:
 subcategory: data-protection
 order: 11
 language: tr
-sourceHash: "5e57054e217a547b"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "6abd17898dd3e378"
+sourceCommit: "32c22c8c3aa38817b0c06f7b5eba4297dd2eb890"
 ---
 
 # Taşıma Rehberi
 
 Geleneksel bir sunucudaki ya da bir geliştirme makinesindeki mevcut bir proje, altı adımda şifreli bir depoya taşınır: depoyu oluşturun, dosyaları yükleyin, sahipliği düzeltin, bir Rediaccfile ekleyin, compose dosyasını uyarlayın ve servisleri başlatın. Ön koşullar kurulu bir [rdc CLI](/en/docs/installation) ve [Makine Kurulumu](/en/docs/setup) adımlarından geçmiş bir makinedir.
+
+Bir depo, uygulamayı ve verilerini barındırır. Kaynak sunucunun işletim sistemi taşınmaz.
+
+## Önce uygulamayı denetleyin
+
+`rdc repo import-check`, bir uygulamayı bugün çalıştığı yerde denetler ve taşınmasını hazırlar. Yalnızca okur: kaynakta hiçbir şeyi değiştirmez, oraya hiçbir şey kurmaz ve yazdırdığı adımların hiçbirini çalıştırmaz.
+
+```bash
+rdc machine add old-server --ip 192.0.2.10 --user admin
+rdc repo import-check -m old-server --to server-1
+```
+
+Kaynak, yapılandırmanın SSH anahtarını kabul eden bir Linux makinesidir. `rdc machine setup` gerektirmez. `-m` verilmezse komut üzerinde çalıştığı bilgisayarı, `--path <dir>` ile de bir kaynak kod ağacını denetler.
+
+Rapor, her uygulama ve kararı için bir satırla başlar:
+
+| Karar | Anlamı |
+|---------|---------|
+| ready | Depo, compose dosyasını olduğu gibi kabul eder |
+| needs changes | Depo, listelenen değişikliklerden sonra kabul eder |
+| needs a container first | Uygulama konteyner dışında çalışıyor veya kaynağında Dockerfile yok |
+| cannot be moved as it is | Depo, uygulamanın kullandığı bir ayarı reddediyor veya uygulama yalnızca Windows'ta çalışıyor |
+| unknown | Bir şey okunamadı; rapor neyin okunamadığını söyler |
+
+Hazır olan veya değişiklik gerektiren bir uygulama için ayrıca bir depo boyutu, taslak bir Rediaccfile ve taşıma komutları sırasıyla verilir. Rapor gizli bilgilerin adlarını yazar, değerlerini asla göstermez. Sonunda neyin denetlenmediği belirtilir. `-o json` ile bir yapay zeka ajanı aynı raporu okur.
+
+Bir veritabanı, yazma sürerken dosya dosya kopyalanmamalıdır. Adımlar kopyalama için uygulamayı durdurur ve ardından yeniden başlatır.
+
+Bir Windows makinesi incelenemez. Komut bunu söyler ve bunun yerine bir kontrol listesi yazdırır. `--path` ile bir kaynak kod ağacındaki .NET projelerini okur ve hangilerinin Linux üzerinde çalışabileceğini bildirir.
 
 ## 1. Depo oluşturma
 
@@ -85,7 +114,7 @@ rdc machine status server-1 --containers
 
 ## Veritabanları ve bağımlılıklar
 
-MariaDB'li WordPress ya da Redis'li bir API gibi veritabanı olan projelerde dosyaları yükleyin, konteynerlerin veri dizinlerini oluşturması için `repo up` çalıştırın, ardından sahipliği düzeltin. Yüklemede `node_modules`'u atlayın ve bağımlılıkları `up()` içinde kurun.
+MariaDB'li WordPress ya da Redis'li bir API gibi veritabanı olan projelerde dosyaları yükleyin, konteynerlerin veri dizinlerini oluşturması için `repo up` çalıştırın, ardından sahipliği düzeltin. Halihazırda veri içeren bir veritabanı, dosyaları kopyalanmadan önce kaynakta durdurulur veya kendi döküm (dump) aracıyla taşınır. Yüklemede `node_modules`'u atlayın ve bağımlılıkları `up()` içinde kurun.
 
 ## Sorun giderme
 
