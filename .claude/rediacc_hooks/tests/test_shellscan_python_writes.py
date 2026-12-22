@@ -196,6 +196,20 @@ FAIL_CLOSED = [
         "a comprehension over a builtin call",
         "open([p for p in sorted(['" + LOCK + "'])][0], 'w')\n",
     ),
+    # Review 962a95bf.1: a call named like a file read on an unknown receiver may return its argument.
+    ("read on an unknown object", "store = object()\nopen(store.read('" + LOCK + "'), 'w')\n"),
+    (
+        "load on an unknown object",
+        "registry = object()\nopen(registry.load('" + LOCK + "'), 'w')\n",
+    ),
+    (
+        "read on an unknown object, inside a whole reading",
+        "store = object()\nopen(sorted([store.read('" + LOCK + "')])[0], 'w')\n",
+    ),
+    (
+        "an imported name that spells a read",
+        "from somewhere import load\nopen(load('" + LOCK + "'), 'w')\n",
+    ),
     ("a split string", "open('" + LOCK + "'.split(',')[0], 'w')\n"),
     ("an encode and decode", "open('" + LOCK + "'.encode().decode(), 'w')\n"),
     ("a lowered string", "open('" + LOCK + "'.lower(), 'w')\n"),
@@ -235,6 +249,10 @@ READ_THROUGH_WHOLE = [
     (
         "read of an open handle",
         "text = open('" + LOCK + "').read()\ncommon = text.strip()" + _ENTRY,
+    ),
+    (
+        "json.load bound by a from import",
+        "from json import load\nrows = load(open('" + LOCK + "'))\ncommon = rows[0]" + _ENTRY,
     ),
     (
         "read_bytes",

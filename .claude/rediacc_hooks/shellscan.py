@@ -6359,6 +6359,7 @@ _PY_GETTERS = frozenset(("get", "getenv", "pop", "setdefault"))
 _PY_TRANSFORMS = frozenset(("split", "rsplit", "encode", "decode", "loads", "dumps"))
 # A file-read call returns what a file holds; its receiver and arguments only name the file.
 _PY_FILE_READS = frozenset(("load", "read", "read_text", "read_bytes", "readline", "readlines"))
+_PY_PARSER_MODULES = frozenset(("json", "tomllib", "pickle", "marshal", "yaml"))
 # A builtin that returns a number or a truth value spells no path from its arguments (`'out-%d' % len(meta)`).
 _PY_SCALAR_CALLS = frozenset(
     (
@@ -6445,9 +6446,12 @@ def python_path_literals(tree):
     calls: dict[typing.Any, list[typing.Any]] = {}
     attrs: dict[typing.Any, list[typing.Any]] = {}
     modules: set[str] = set()
+    parsers: set[str] = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             modules.update((a.asname or a.name).split(".")[0] for a in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module in _PY_PARSER_MODULES:
+            parsers.update(a.asname or a.name for a in node.names)
         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             defs.setdefault(node.name, []).append(node)
         elif isinstance(node, ast.Call):
@@ -6523,6 +6527,12 @@ def python_path_literals(tree):
             seen.add(key)
             return True
 
+        def parses(func):
+            """Is a `_PY_FILE_READS` call a parser's (`json.load`, a `load` imported from one), so its argument is a file it reads? Any other one keeps its arguments: `store.read(p)` may return `p` (review 962a95bf.1)."""
+            if isinstance(func, ast.Name):
+                return func.id in parsers
+            return isinstance(func.value, ast.Name) and func.value.id in modules
+
         def whole_read(node):
             """The old whole-expression reading of `node` (`_PyWhole`), in `ast.walk`'s order, except that a file read (`_PY_FILE_READS`, no local def of that name) is left out whole, receiver and arguments with it: it returns what a file holds, not the path it opened (worklist #cbd277f3). A getter's key (`get`, `pop`) and a subscript's key pick an element and spell no part of the result, so they are left out too."""
             todo, k = [node], 0
@@ -6533,6 +6543,10 @@ def python_path_literals(tree):
                     func = n.func
                     called = getattr(func, "id", getattr(func, "attr", None))
                     if called in _PY_FILE_READS and called not in defs:
+                        if not parses(func):
+                            todo.extend(
+                                [*n.args, *(k.value for k in n.keywords if k.arg != "encoding")]
+                            )
                         continue
                     if called in _PY_GETTERS and called not in defs and n.args:
                         # A getter's first argument is the key looked up, never a part of the result.
@@ -6604,8 +6618,15 @@ def python_path_literals(tree):
                         walk(func.value)
                     for arg in args[1:] if name in _PY_GETTERS else args:
                         walk(arg)
-                elif local or name in _PY_FILE_READS:
+                elif local:
                     pass
+                elif name in _PY_FILE_READS:
+                    if not parses(func):
+                        for arg in [
+                            *node.args,
+                            *(k.value for k in node.keywords if k.arg != "encoding"),
+                        ]:
+                            whole_read(arg)
                 elif not (isinstance(func, ast.Name) and name in _PY_SCALAR_CALLS):
                     # FAIL CLOSED (review a0464386.1): any other call (a builtin such as `sorted` or `dict`, an unknown method, an imported helper) keeps the old whole reading of the call.
                     whole_read(node)

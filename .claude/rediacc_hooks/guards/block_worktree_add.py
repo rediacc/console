@@ -1279,7 +1279,7 @@ def _earlier_rewrite(run_, targets, cmd, cwd, depth=0):
                 argv.remove(operand)
             words += argv
         if any(os.path.basename(w) in names for w in words if "/" in w or w in names):
-            if _reviewed_reader(own, words):
+            if _reviewed_reader(own, words, names):
                 continue
             return _clause(prior), False
     return None, appended
@@ -1292,8 +1292,12 @@ WRITE_WORD = re.compile(
 )
 
 
-def _reviewed_reader(own, words):
-    """Is the earlier run of the script `own`, handed `words`, a reader of the paths it names: the script tracked and unchanged from HEAD, and no word asking it to write?"""
+def _reviewed_reader(own, words, names):
+    """Is the earlier run of the script `own`, handed `words`, a reader of the paths it names: a checker by its name (`check_x.py`, `check-x.ts`) or a script handed only its own path, tracked and unchanged from HEAD, with no word asking it to write? A tracked writer with a positional output is neither (review 4e17e921.1)."""
+    name = os.path.basename(own)
+    handed = {os.path.basename(w) for w in words} & set(names)
+    if not re.match(r"check[-_]", name) and handed != {name}:
+        return False
     if any(WRITE_WORD.match(word) for word in words):
         return False
     return _tracked_unchanged(own)

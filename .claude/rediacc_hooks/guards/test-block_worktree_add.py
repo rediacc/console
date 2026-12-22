@@ -1688,6 +1688,12 @@ READ_NOT_RUN_CONTROLS = [
 ]
 # The refusals the narrowing keeps: a program that can launch something still runs the path it names (a launcher, an evaluator, a module this hook cannot read, the pager `help` starts), a stdin or substitution fed by the program is still read, and a write the earlier clause declares (an output option, an untracked program, a heredoc, a copy) is still a rewrite. The typed verb, `-C` and the script that runs it are the "the plain add", "-C before the verb" and "a script named for the phrase that runs it" rows.
 READ_NOT_RUN_ROWS = [
+    # Review 4e17e921.1: a tracked script that writes the path it is handed is no checker, whatever its words say.
+    (
+        "writer, not checker: a tracked fixture writer, then its output",
+        "npx tsx packages/shared/scripts/write-org-policy-fixture.ts %s/rw_absent.ts && npx tsx %s/rw_absent.ts"
+        % (RW, RW),
+    ),
     ("launch: os.system of a phrase file", "python3 -c \"import os; os.system('%s')\"" % NAMED),
     ("launch: exec of a phrase file", "python3 -c \"exec(open('%s').read())\"" % NAMED),
     ("launch: runpy of a phrase file", "python3 -c \"import runpy; runpy.run_path('%s')\"" % NAMED),
