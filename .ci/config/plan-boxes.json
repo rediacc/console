@@ -1293,17 +1293,18 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 6,
-      "done": 0,
+      "open": 4,
+      "done": 2,
       "open_sigs": [
         "38928475",
         "48496450",
-        "4e02da91",
         "853502f1",
-        "bd08ec01",
-        "d6465808"
+        "bd08ec01"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "4e02da91",
+        "d6465808"
+      ]
     },
     "agent/plans/PLAN-completion-strategy.md": {
       "status": "compacted",
@@ -2800,8 +2801,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 11,
-      "done": 5,
+      "open": 10,
+      "done": 6,
       "open_sigs": [
         "178833e6",
         "3d3a45a1",
@@ -2811,13 +2812,13 @@
         "76e58273",
         "7b6ed60f",
         "8f35b935",
-        "a0a7c4ec",
         "aab888a1",
         "e052e907"
       ],
       "done_sigs": [
         "11388dba",
         "7fbc5ae7",
+        "a0a7c4ec",
         "c01fd2c1",
         "d1006153",
         "da36afed"
@@ -3678,17 +3679,18 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 6,
-      "done": 0,
+      "open": 5,
+      "done": 1,
       "open_sigs": [
         "2995de6d",
         "3da0c88a",
         "4bb074e9",
         "a632d2f0",
-        "d06a65ba",
-        "d127681f"
+        "d06a65ba"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "d127681f"
+      ]
     },
     "agent/plans/PLAN-lease-backlog.md": {
       "status": "approved",
@@ -4387,28 +4389,28 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 16,
-      "done": 1,
+      "open": 7,
+      "done": 10,
       "open_sigs": [
         "20494a2d",
         "2c2fee9f",
+        "55bb54a9",
+        "984790ce",
+        "d2ac3b23",
+        "dfd981d5",
+        "f1b8c92d"
+      ],
+      "done_sigs": [
         "4073cd60",
         "43e2138f",
         "50fb827f",
         "518cc89f",
-        "55bb54a9",
         "688c2aa2",
         "9512a83e",
-        "984790ce",
+        "a2f009d5",
         "cbbdf593",
-        "d2ac3b23",
         "d5b2f043",
-        "dfd981d5",
-        "f1b8c92d",
         "fdbd4a7f"
-      ],
-      "done_sigs": [
-        "a2f009d5"
       ]
     },
     "agent/plans/PLAN-pricing-billing-upgrade.md": {

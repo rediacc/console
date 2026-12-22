@@ -394,8 +394,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 52 of 213.
-- Boxes done: 2824 of 3555 (79%).
-- Boxes open: 731.
+- Boxes done: 2837 of 3555 (79%).
+- Boxes open: 718.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -600,18 +600,18 @@ Promoted, from the plan files:
 | 199 | PLAN-dora-incident-reporting.md | 12/32 | 20 open |
 | 200 | PLAN-post-quantum.md | 4/28 | 24 open |
 | 201 | PLAN-cli-approval-tap.md | 13/19 | 6 open |
-| 202 | PLAN-free-tier-org-binding.md | 5/16 | 11 open |
+| 202 | PLAN-free-tier-org-binding.md | 6/16 | 10 open |
 | 203 | PLAN-account-deadline-jobs.md | 2/5 | 3 open |
 | 204 | PLAN-d1-recovery-readiness.md | 4/7 | 3 open |
 | 205 | PLAN-land-queue-speed.md | 9/9 | done |
 | 206 | PLAN-worklist-retirement.md | 6/6 | done |
 | 207 | PLAN-land-queue-speed-2.md | 8/9 | 1 open |
 | 208 | PLAN-lease-backlog.md | 8/8 | done |
-| 209 | PLAN-landing-page-video-start.md | 0/6 | 6 open |
-| 210 | PLAN-pricing-audience-tabs.md | 1/17 | 16 open |
+| 209 | PLAN-landing-page-video-start.md | 1/6 | 5 open |
+| 210 | PLAN-pricing-audience-tabs.md | 10/17 | 7 open |
 | 211 | PLAN-licensing-monthly-machines.md | 0/12 | 12 open |
 | 212 | PLAN-proof-auto.md | 4/16 | 12 open |
-| 213 | PLAN-comparison-import.md | 0/6 | 6 open |
+| 213 | PLAN-comparison-import.md | 2/6 | 4 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue

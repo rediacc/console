@@ -88,7 +88,8 @@ Wire: none -- each box ships behind its own tests; FB14 is the live proof.
   Depends on: FB9, FB10.
 - [ ] FB12 [writer] CLI per R15 and D6: the org_bound refusal names the takeover path the losing organization allows, and `rdc repo transfer --prove` runs the challenge and the request; English, then the 12 locales. Rides FB4's files and writer. Accept: the CLI licence tests and `npm run check:ci-i18n-naturalization` rc 0.
   Depends on: FB4, FB11.
-- [ ] FB13 [writer] Pricing row per R16: a security feature row "repository ownership protection" in packages/www/src/components/pricing (plan-table rows and the label text), one plain sentence per plan saying what protects a repository from being taken, English then the 12 locales. Lands after the pricing audience-tab lease d778be9d-1776 (land queue entry 2925), which edits the same table. Accept: the pricing plan-table tests and `npm run check:ci-i18n-naturalization` rc 0.
+- [x] FB13 [writer] Pricing row per R16: a security feature row "repository ownership protection" in packages/www/src/components/pricing (plan-table rows and the label text), one plain sentence per plan saying what protects a repository from being taken, English then the 12 locales. Lands after the pricing audience-tab lease d778be9d-1776 (land queue entry 2925), which edits the same table. Accept: the pricing plan-table tests and `npm run check:ci-i18n-naturalization` rc 0.
+    (ticked) 2026-12-22T21:48:43Z by d778be9d: landed commit:5bedf09119: row, label and one sentence per plan in 13 languages, packages/www/src/components/pricing/__tests__/plan-table-labels.test.ts:107; packages/www vitest rc=0, check:ci-i18n-naturalization rc=0
 - [ ] FB14 [live] On bench: a paid organization takes a Standard organization's repository by proof of possession after the window (a test seam shortens it), a reject stops it, and a Strict organization's repository refuses. Target bench.
   Depends on: FB11, FB12.
   Depends on: FB5, FB6.
