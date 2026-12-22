@@ -17,7 +17,7 @@
 # Pinned by digest (the multi-arch index of the tag beside it), so a rebuild of one
 # release is the same base. `npm run pins -- bump image:proxy-node` moves the tag
 # and the digest together, and check:ci-docker-image-freshness fails when they disagree.
-FROM node:26.15.0-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818
+FROM node:26.15.1-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e
 # Drill marker (PLAN-executor-durable-object-policy L0 drill 3, operator ruling 2026-10-29): a label change forces a new image upload.
 LABEL com.rediacc.drill="l0-drill3-20261029"
 
