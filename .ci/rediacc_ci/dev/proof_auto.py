@@ -6,6 +6,8 @@ LEVEL. Runs start by themselves only at `effort: proof` in agent/plans/QUEUE.md 
 
 PAUSE. The marker `/pause` writes (`<git-common-dir>/rediacc-stop-off.json`) refuses on its own, whatever it holds and whatever the `effort:` line says. The common dir is shared, so a pause in any checkout counts in every one.
 
+The one None that passes is the age of the last cycle, which means that no cycle has run yet.
+
 LOAD. The performance cores are what landings, gates and proofs share; the panes and most agent work run on the efficiency cores, so the host-wide load average says little. Three readings stand for it: the average use of the performance cores since the previous tick, the CPU pressure of the heavy slice, and the free core tokens of the pool the heavy runs draw from.
 
 Usage: PYTHONPATH=.ci python3 -m rediacc_ci.dev.proof_auto --dry-run
@@ -36,6 +38,7 @@ TOKENS_MIN = 4  # what vm_check takes
 FLOORS_MAX = 1  # writer checks running at once; the worst neighbour measured on 2026-12-22
 DISK_MIN_GIB = 40.0
 IDLE_MIN = 20.0  # minutes since the last cycle ended
+SAMPLE_S = 3.0  # how long the cores are watched when no earlier tick is there to measure from
 LOCKS = (worktree_proof.LOCK_RESOURCE, "fleet")
 CPU_LIST = pathlib.Path("/sys/devices/cpu_core/cpus")
 TICKS_REL = pathlib.PurePath(".ci", "cache", "proof-auto", "ticks.jsonl")
@@ -56,7 +59,7 @@ class State:
     floors: int | None
     disk_gib: float | None
     idle_min: float | None
-    load_refused: bool  # whether the previous tick was refused for load
+    load_refused: bool  # whether the previous tick was refused for a busy host: cores, pressure, memory, tokens or writer checks
 
 
 @dataclasses.dataclass(frozen=True)
@@ -237,6 +240,17 @@ def busy_percent(before, after) -> float | None:
     return 100.0 * (after[0] - before[0]) / (after[1] - before[1])
 
 
+def core_use(before, cpus, sleep=time.sleep):
+    """(percent busy, counters) of `cpus`: the average since the reading `before`, or over a short sample when there is none."""
+    if not cpus:
+        return None, None
+    if not before:
+        before = read_counters(cpus)
+        sleep(SAMPLE_S)
+    counters = read_counters(cpus)
+    return busy_percent(before, counters), counters
+
+
 def heavy_pressure_file() -> pathlib.Path:
     uid = os.getuid()
     return pathlib.Path(
@@ -327,13 +341,13 @@ def read_state(root, now=None) -> tuple[State, list[int] | None]:
     now = time.time() if now is None else now
     before = last_tick(pathlib.Path(root) / TICKS_REL)
     cpus = p_cores()
-    counters = read_counters(cpus) if cpus else None
+    p_busy, counters = core_use(before.get("counters"), cpus)
     ended = last_cycle_end(root)
     state = State(
         effort=read_effort(root),
         paused=read_paused(root),
         holder=read_holder(),
-        p_busy=busy_percent(before.get("counters"), counters),
+        p_busy=p_busy,
         psi=read_psi(heavy_pressure_file()),
         mem_gib=read_mem_gib(),
         tokens=read_tokens(cpus),

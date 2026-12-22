@@ -145,6 +145,17 @@
       ]
     },
     {
+      "id": "devbox-proof-stats",
+      "paths": ["scripts/dev/proof_stats.py"],
+      "home": "scripts/dev",
+      "stays": true,
+      "why": "The numbers PLAN-proof-auto.md and the /proof command are judged by, read from the proof cycle's logs, the live-proof ledger and the host's CPU history. The command file runs it by path and a pytest module loads it from there, so it stays beside the other fact gatherers.",
+      "breaksIfMoved": [
+        ".claude/commands/proof.md runs scripts/dev/proof_stats.py as its gather line and names it in allowed-tools.",
+        ".ci/rediacc_ci/tests/test_dev_proof_stats.py loads the module from this path."
+      ]
+    },
+    {
       "id": "devbox-bao-rotation",
       "paths": ["scripts/dev/bao-rotate.py"],
       "home": "scripts/dev",

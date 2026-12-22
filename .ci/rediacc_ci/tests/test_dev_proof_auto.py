@@ -96,6 +96,18 @@ def test_a_pause_in_the_main_checkout_reaches_a_second_worktree(tmp_path):
     assert PA.read_paused(other) is True
 
 
+def test_with_no_earlier_tick_the_cores_are_sampled_for_a_moment(monkeypatch):
+    readings = iter([[10, 100], [40, 200]])
+    monkeypatch.setattr(PA, "read_counters", lambda _cpus: next(readings))
+    slept = []
+    assert PA.core_use(None, {0}, slept.append) == (pytest.approx(30.0), [40, 200])
+    assert slept == [PA.SAMPLE_S]
+    # CONTROL: an earlier tick is measured from, with no wait.
+    monkeypatch.setattr(PA, "read_counters", lambda _cpus: [60, 300])
+    assert PA.core_use([40, 200], {0}, slept.append) == (pytest.approx(20.0), [60, 300])
+    assert slept == [PA.SAMPLE_S]
+
+
 def test_core_use_is_the_average_since_the_previous_tick(tmp_path):
     stat = tmp_path / "stat"
     head = "cpu  0 0 0 0 0 0 0 0 0 0\n"

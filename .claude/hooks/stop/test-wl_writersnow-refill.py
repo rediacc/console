@@ -463,7 +463,7 @@ def segment_cases(tmp):
         [k for k, _t in run_segment(tmp, [LEASED_B], writers, key=READY)],
         [READY],
     )
-    # It blocks at every level: `on`, and `off` with no pause note. Only a pause stands it down.
+    # It blocks at `on`, and at `off` with no pause note. The `proof` level and a pause stand it down.
     for label, settings, want in (
         ("effort on", cfg("on"), [READY]),
         ("effort off with no pause note", cfg("off"), [READY]),

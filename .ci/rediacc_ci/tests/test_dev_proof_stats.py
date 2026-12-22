@@ -112,6 +112,31 @@ def test_quiet_time_leaves_out_samples_a_proof_run_covers():
     assert ps.quiet_seconds(samples, runs) == 1200
 
 
+def test_a_record_measures_from_the_previous_one_and_shows_both(cache, tmp_path, capsys):
+    root = tmp_path / "root"
+    (root / ".ci" / "cache" / "proof-auto").mkdir(parents=True)
+    cache.rename(root / ".ci" / "cache" / "proof-cycle")
+    (root / "agent" / "ledgers").mkdir(parents=True)
+    ledger(root / "agent" / "ledgers", [row("new", "2026-12-20T10:20:00Z")])
+
+    def run(*argv):
+        assert ps.main(["--root", str(root), *argv]) == 0
+        return capsys.readouterr().out
+
+    assert "no cycle recorded" in run("--history", "5")
+    first = run(
+        "--since", "2026-12-20T00:00:00Z", "--until", "2026-12-20T11:00:00Z", "--record", "none"
+    )
+    assert "no earlier record" in first
+    second = run("--until", "2026-12-20T13:00:00Z", "--record", "skip proven steps")
+    # The second window starts where the first ended: one cycle of 10 minutes, nothing new proven.
+    assert "minutes_per_cycle: 30.0 -> 10.0" in second
+    assert "proven: 1 -> 0" in second
+    history = run("--history", "5")
+    assert history.count("\n") == 2
+    assert "skip proven steps" in history
+
+
 def test_missing_cpu_history_reads_unknown_not_zero(cache, tmp_path):
     by_hand = row("hand", "2026-12-20T18:00:00Z")
     path = ledger(tmp_path, [row("new", "2026-12-20T10:20:00Z"), by_hand])

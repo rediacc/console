@@ -3563,7 +3563,7 @@ V_WRITERS_NOW_SHORT = (
 
 # `ready-unstaffed` (a FLOOR key, wl_floor; operator ruling ASKED:2026-12-04, item #57610e77): ready work has no writer or runner and no hold. It took STAFF RUNNERS and REFILL from `writers-now-due`. Fields: who (the session prefix) and order (wl_writersnow.staffing_order: each free cluster with its lease command, each unstaffed target with its proof-cycle command, a released hold with its ready tick line, and the two exits per target).
 V_READY_UNSTAFFED = (
-    "READY WORK UNSTAFFED (blocks at effort `on`). Only a pause "
+    "READY WORK UNSTAFFED (blocks at effort `on`). Only the `proof` level, a pause "
     "(`worklist.py --queue-set %(who)s effort=off -- pause: <why>`), the landing tree and the "
     "merge phase stand this down; a target that cannot run now takes a checkable hold.\n%(order)s"
 )

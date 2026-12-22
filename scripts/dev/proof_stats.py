@@ -1,8 +1,10 @@
 """The numbers the automatic proof runs are judged by: time per cycle, steps proven per hour, and quiet hours in which no proof ran.
 
-Read-only. The sources are the proof cycle's step logs and command logs (`.ci/cache/proof-cycle/`), the live-proof ledger and the host's own CPU history (`sadf`). A source that cannot be read prints as unknown, never as 0.
+Read-only but for `--record`. The sources are the proof cycle's step logs and command logs (`.ci/cache/proof-cycle/`), the live-proof ledger and the host's own CPU history (`sadf`). A source that cannot be read prints as unknown, never as 0.
 
-Usage: python3 scripts/dev/proof_stats.py [--since <ISO8601Z>] [--until <ISO8601Z>] [--json]
+`--record <improvement>` ends a proof cycle: it measures from the previous record to now, appends the numbers to `.ci/cache/proof-auto/cycles.jsonl` with the improvement that was live, and prints each number beside the previous one. `--history <n>` prints the last records.
+
+Usage: python3 scripts/dev/proof_stats.py [--since <ISO8601Z>] [--until <ISO8601Z>] [--json | --record <improvement> | --history <n>]
 """
 
 import argparse
@@ -120,6 +122,61 @@ def quiet_seconds(samples, runs):
     return total
 
 
+CYCLES_REL = pathlib.PurePath(".ci", "cache", "proof-auto", "cycles.jsonl")
+# What a record keeps and compares, in print order.
+COMPARED = (
+    "cycles",
+    "red_cycles",
+    "minutes_per_cycle",
+    "proven",
+    "proven_per_cycle_hour",
+    "quiet_hours_without_proof",
+)
+
+
+def read_records(path):
+    """The readable rows of the cycle record, oldest first."""
+    rows = []
+    try:
+        lines = path.read_text().splitlines()
+    except OSError:
+        return rows
+    for line in lines:
+        try:
+            rows.append(json.loads(line))
+        except ValueError:
+            continue
+    return rows
+
+
+def record(path, result, change):
+    """Append this window's numbers and return them beside the previous record's."""
+    before = (read_records(path) or [None])[-1]
+    top = result["commands"][0] if result["commands"] else None
+    row = {"since": result["since"], "at": result["until"], "change": change, "top_cost": top}
+    row.update({key: result[key] for key in COMPARED})
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as out:
+        out.write(json.dumps(row) + "\n")
+    lines = ["recorded; live improvement: %s" % change]
+    if before is None:
+        return "\n".join(
+            [*lines, "no earlier record to compare with", *(f"{k}: {row[k]}" for k in COMPARED)]
+        )
+    return "\n".join([*lines, *(f"{k}: {before.get(k)} -> {row[k]}" for k in COMPARED)])
+
+
+def history(path, count):
+    """One line per record, newest last."""
+    rows = read_records(path)[-count:]
+    if not rows:
+        return "no cycle recorded yet"
+    return "\n".join(
+        f"{datetime.datetime.fromtimestamp(r['at'], UTC):%Y-%m-%dT%H:%MZ}  {r['minutes_per_cycle']} min per cycle, {r['proven']} proven, {r['red_cycles']} of {r['cycles']} red; improvement: {r['change']}"
+        for r in rows
+    )
+
+
 def stats(cache, ledger, samples, since, until):
     runs = cycles(cache, since, until)
     minutes = sum(r["end"] - r["start"] for r in runs) / 60
@@ -169,11 +226,27 @@ def render(s):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     now = datetime.datetime.now(UTC).timestamp()
-    parser.add_argument("--since", type=stamp, default=now - 4 * 86400, help="default: 4 days ago")
+    parser.add_argument(
+        "--since",
+        type=stamp,
+        default=None,
+        help="default: 4 days ago, or the previous record with --record",
+    )
     parser.add_argument("--until", type=stamp, default=now, help="default: now")
     parser.add_argument("--root", type=pathlib.Path, default=ROOT, help="the main checkout")
     parser.add_argument("--json", action="store_true", help="print the numbers as JSON")
+    parser.add_argument(
+        "--record", metavar="IMPROVEMENT", help="end a proof cycle: append its numbers"
+    )
+    parser.add_argument("--history", type=int, metavar="N", help="print the last N recorded cycles")
     args = parser.parse_args(argv)
+    path = args.root / CYCLES_REL
+    if args.history is not None:
+        print(history(path, args.history))
+        return 0
+    if args.since is None:
+        earlier = read_records(path) if args.record is not None else []
+        args.since = earlier[-1]["at"] if earlier else args.until - 4 * 86400
     result = stats(
         args.root / ".ci" / "cache" / "proof-cycle",
         args.root / "agent" / "ledgers" / "live-proof.jsonl",
@@ -181,6 +254,9 @@ def main(argv=None):
         args.since,
         args.until,
     )
+    if args.record is not None:
+        print(record(path, result, args.record))
+        return 0
     print(json.dumps(result, indent=2) if args.json else render(result))
     return 0
 
