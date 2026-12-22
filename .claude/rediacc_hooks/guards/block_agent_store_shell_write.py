@@ -105,11 +105,6 @@ def _lands_on_store(path, cleanup=False):
     return any(_is_store(p.replace("\\", "/"), cleanup) for p in landed)
 
 
-def _moves_store(path):
-    """`_lands_on_store` for the source of a `mv`, a cleanup."""
-    return _lands_on_store(path, cleanup=True)
-
-
 def _unexpanded_store(word):
     """A word the walk could not expand whose text still names a store directory."""
     if not word or not (_UNEXPANDED & set(word) or shellscan._UNRESOLVED in word):
@@ -655,7 +650,7 @@ def run(ev):
     except RuntimeError:
         cwd = ev.cwd
     what = _offending(cmd, cwd, shellscan.event_write_records(ev))
-    what = what or _write_rules.moved_store(cmd, cwd, _moves_store)
+    what = what or _write_rules.moved_store(cmd, cwd, lambda p: _lands_on_store(p, cleanup=True))
     if not what:
         return hookio.ALLOW
     ev.warn_raw(MESSAGE % what)

@@ -35,7 +35,6 @@ DEFECT = (
 
 # The event's top-level key a test world names its probe directory in, instead of the live cgroup and host (the module docstring's THE PROBE paragraph). Never an environment variable, never `tool_input`.
 PROBE_FIELD = "rediacc_cap_probe"
-LAUNCHERS = ("npx", "npm")
 
 MESSAGE = (
     "BLOCKED: `%s` is a heavy run (%s), and this shell is not inside a memory-capped scope.\n"
@@ -43,9 +42,7 @@ MESSAGE = (
     "Agent shells run in the terminal pane's scope, which has no memory cap; on 2026-12-09 heavy\n"
     "runs there pushed one pane to 50.9 GiB (docs/workstation-resources.md). Run it inside its own\n"
     "capped scope instead (MemoryMax, MemorySwapMax and its own systemd-oomd policy):\n"
-    "\n"
-    "  %s\n"
-    "\n"
+    "\n  %s\n\n"
     "Inside a compound command, wrap that one run in place. `npm run ci` and `npm run ci:quick`\n"
     "wrap themselves; `vm` and `vm:check` are never refused.\n"
 )
@@ -84,8 +81,7 @@ def run(ev):
         return hookio.ALLOW
     lw = syspath.import_from_ci("rediacc_ci.dev.lease_weight")
     cwd = ev.field("cwd") or ev.cwd
-    probed = None
-    prev = None
+    probed = prev = None
     runs = list(shellscan.every_run(cmd))
     trusted = wrapper_trust.wrappers_trusted(runs, cwd, ev.env)
     for one in runs:
@@ -105,7 +101,7 @@ def run(ev):
         root = wrapper_trust.tree_root(where, ev.project_dir or cwd)
         words = [one.name, *one.argv]
         # `npx vitest` is listed as the npx run, then the vitest run it starts: the paste-ready form keeps the launcher, which is what finds the tool.
-        if launcher is not None and launcher.name.rsplit("/", 1)[-1] in LAUNCHERS:
+        if launcher is not None and launcher.name.rsplit("/", 1)[-1] in ("npx", "npm"):
             outer = [launcher.name, *launcher.argv]
             if outer[len(outer) - len(words) :] == words:
                 words = outer

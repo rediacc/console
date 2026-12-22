@@ -2909,11 +2909,6 @@ UNOPENED_MESSAGE = (
 )
 
 
-def _unopened_launch(cmd):
-    """Did the walk leave text of `cmd` unread at its nesting cap (`shellscan.not_fully_read`): wrappers, `sh -c` payloads, `eval`s or substitutions nested past it?"""
-    return shellscan.not_fully_read(cmd)
-
-
 def _refusal(ev, cmd, cwd):
     """The message refusing `cmd` run in `cwd`, or None."""
     messages = {
@@ -2957,7 +2952,7 @@ def run(ev):
     if cmd == "":
         return hookio.ALLOW
     cwd = ev.field("cwd") or None
-    message = UNOPENED_MESSAGE if _unopened_launch(cmd) else _refusal(ev, cmd, cwd)
+    message = UNOPENED_MESSAGE if shellscan.not_fully_read(cmd) else _refusal(ev, cmd, cwd)
     if message:
         ev.warn(message)
         return hookio.DENY
