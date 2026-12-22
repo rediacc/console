@@ -10,6 +10,8 @@
  *
  * WHICH GATES. Every lock entry with `paths`, `lists` or `names` and `gate: true` that is not carry-exempt or ciOnly is a candidate. `--quick` judges the candidates whose lock entry changed, or one of whose leaf-closure files changed, since the last push (quick-select.ts `resolvePushBase`), and every traced gate whose declared TS modules gained, in that same change, an import its inputs do not name (import-drift.ts read from the push base: static, no strace, so a drifted trace is re-traced without a rotation; `--full` reads the drift since each gate's own ledger tree instead, quickSelection); an unresolvable base is a failure, never an empty pass. The trace pass has a wall budget (`--budget-s`, QUICK_BUDGET_S by default in `--quick`, none otherwise): no trace starts after it, a running one is cut at it, and every gate it left is a named failure. `--rotation <i>/<n>` judges bucket i of n, balanced by measured cost; `--rotation auto` takes i from the UTC day of the year over n = 3. Sparse mode takes the `--sparse-top` (default 10) costliest gates of the selection.
  *
+ * ALREADY JUDGED. A push base can sit thousands of commits back (2026-12-07: 3,298 unpushed commits on the development branch, 288 of 290 candidates touched, past 300 s), so the touched half alone re-judges the same gates on every run of an unchanged tree. The record of a judged gate is its trace receipt (trace-receipt.ts: the lock entry, the leaf closure and the judge key it traced clean at). `--quick` drops from its touched half every gate whose receipt still matches, so the wall budget goes to work nobody has judged; the import-drift half is never dropped, since a receipt does not cover the declared modules. `--quick --full`, a rotation and a named `--gate` drop nothing. A trace that judged a gate clean (exit 0, no finding, not capped, its fingerprint and the judge unchanged across the trace) writes its receipt; a named run writes none, since `trace-receipt.ts --gate` is the seed that names gates and writes its own. A FAIL writes nothing and is judged again on every run.
+ *
  * NEVER GREEN ON NOTHING. Zero candidates in the lock is a failure (the gate is not seeing the estate). A selection of zero is green only in `--quick`, and says how many candidates it saw and against which base. A red gate is a finding: its trace may be partial and its sparse verdict is meaningless.
  *
  * Usage:
@@ -76,6 +78,17 @@ import {
   traceFindings,
 } from './trace-judge.js';
 import { TRACE_LEDGER } from './trace-ledger.js';
+import {
+  type Fingerprint,
+  fingerprint,
+  foldReceipts,
+  judgeKey,
+  RECEIPT_VERSION,
+  type Receipt,
+  receiptsPath,
+  straceVersion,
+  validity,
+} from './trace-receipt.js';
 
 /** Read-only toolchain caches the sparse directory links rather than copies (quick-clone.ts LINKED_CACHES). */
 const LINKED_CACHES = ['.ci/cache/toolchain', '.ci/cache/bin', '.venv'];
@@ -159,6 +172,68 @@ export interface QuickSelection {
   selected: Array<{ id: string; why: string }>;
   /** Traced gates whose drift was read against the run's base, not since their own trace tree (0 under `full`). */
   sinceBase: number;
+  /** Touched gates dropped because their trace receipt still matches (always empty under `full`). */
+  judged: string[];
+}
+
+/** Splits the touched half into the gates still to judge and the ones whose trace receipt (trace-receipt.ts `validity`) still matches their lock entry, leaf closure and the judge `judge`. Only the touched gates are fingerprinted. */
+export function dropReceipted<T extends { id: string }>(
+  touched: readonly T[],
+  receipts: ReadonlyMap<string, Receipt>,
+  byId: ReadonlyMap<string, LockEntry>,
+  fingerprintOf: (e: LockEntry) => Fingerprint,
+  judge: string
+): { kept: T[]; judged: string[] } {
+  const ids = new Set(touched.map((t) => t.id));
+  const mine = new Map([...receipts].filter(([id]) => ids.has(id)));
+  const valid = new Set(validity(mine, byId, fingerprintOf, judge).valid);
+  return {
+    kept: touched.filter((t) => !valid.has(t.id)),
+    judged: touched.filter((t) => valid.has(t.id)).map((t) => t.id),
+  };
+}
+
+/** Appends a trace receipt for every gate this run traced clean, unless the judge moved while the traces ran (a changed judge vouches for none of them). A write that fails is a warning: the next run judges those gates again. */
+export function writeCleanReceipts(
+  file: string,
+  root: string,
+  clean: ReadonlyArray<{ id: string; fp: Fingerprint; wallS: number }>,
+  judge: string,
+  judgeNow: () => string
+): number {
+  try {
+    if (judgeNow() !== judge) {
+      console.error(
+        'trace-honest: WARNING the trace judge changed while the traces ran, so no trace receipt is written'
+      );
+      return 0;
+    }
+    const head = git(root, ['rev-parse', 'HEAD'])?.trim() ?? '';
+    const at = new Date().toISOString();
+    const rows = clean.map((c) => {
+      const r: Receipt = {
+        v: RECEIPT_VERSION,
+        gate: c.id,
+        judge,
+        entry: c.fp.entry,
+        closure: c.fp.closure,
+        files: c.fp.files,
+        head,
+        at,
+        cpuS: null,
+        wallS: c.wallS,
+      };
+      return `${JSON.stringify(r)}\n`;
+    });
+    // tree-write: safe appends receipt rows to the receipts file under the git common dir (trace-receipt.ts receiptsPath), not the work tree
+    fs.appendFileSync(file, rows.join(''));
+    return rows.length;
+  } catch (err) {
+    console.error(
+      `trace-honest: WARNING no trace receipt was written (${(err as Error).message}); the next run judges these gates again`
+    );
+    return 0;
+  }
 }
 
 /**
@@ -174,9 +249,17 @@ export function quickSelection(
     rows: ReadonlyArray<{ e: LockEntry; tree: string }>
   ) => ReadonlyMap<string, readonly string[] | null>,
   base: string,
-  full: boolean
+  full: boolean,
+  /** The already-judged split of the touched half (dropReceipted); never applied under `full`. */
+  drop?: (touched: Array<{ id: string; why: string }>) => {
+    kept: Array<{ id: string; why: string }>;
+    judged: string[];
+  }
 ): QuickSelection {
-  const selected = touchedCandidates(candidates, baseLock, changed, leafFilesOf);
+  const touched = touchedCandidates(candidates, baseLock, changed, leafFilesOf);
+  const split = !full && drop !== undefined ? drop(touched) : { kept: touched, judged: [] };
+  const selected = split.kept;
+  // A dropped gate stays open to the drift half: its receipt does not cover its declared modules.
   const have = new Set(selected.map((x) => x.id));
   const rows = candidates.flatMap((e) => {
     const row = ledger[e.id];
@@ -192,7 +275,7 @@ export function quickSelection(
         why: `its declared modules gained ${g.length} import(s) outside its paths since ${full ? 'its trace' : 'the base'} (${g.slice(0, 2).join(', ')})`,
       });
   }
-  return { selected, sinceBase: full ? 0 : rows.length };
+  return { selected, sinceBase: full ? 0 : rows.length, judged: split.judged };
 }
 
 // ---------------------------------------------------------------------------
@@ -1013,6 +1096,22 @@ async function main(argv: string[]): Promise<number> {
     }
     return s;
   };
+  // ALREADY JUDGED: the trace receipts (trace-receipt.ts) are read by --quick and written after a clean trace; a named run is the seed's and touches neither.
+  let receiptsFile: string | undefined;
+  let judge: string | undefined;
+  const judgeNow = (): string =>
+    judgeKey({ codeRoot: REPO_ROOT, policyRoot: args.root, strace: straceVersion() }).key;
+  if (args.mode !== 'sparse' && args.gates.length === 0) {
+    try {
+      receiptsFile = receiptsPath(args.root);
+      judge = judgeNow();
+    } catch (err) {
+      receiptsFile = undefined;
+      console.error(
+        `trace-honest: WARNING no trace receipt is read or written (${(err as Error).message}); every touched gate is judged`
+      );
+    }
+  }
   let selected: Array<{ id: string; why: string }> = [];
   let scope = '';
   if (args.gates.length > 0) {
@@ -1064,14 +1163,33 @@ async function main(argv: string[]): Promise<number> {
       TRACE_LEDGER,
       makeNewImports(args.root),
       mergeBase,
-      args.full
+      args.full,
+      receiptsFile === undefined || judge === undefined
+        ? undefined
+        : (touched) => {
+            const file = receiptsFile as string;
+            const receipts = fs.existsSync(file)
+              ? foldReceipts(fs.readFileSync(file, 'utf8'))
+              : new Map<string, Receipt>();
+            return dropReceipted(
+              touched,
+              receipts,
+              byId,
+              (e) => fingerprint(args.root, e),
+              judge as string
+            );
+          }
     );
     selected = q.selected;
+    if (q.judged.length > 0)
+      console.error(
+        `trace-honest: ${q.judged.length} touched gate(s) already judged clean at their current lock entry and leaf closure (trace receipts); \`--quick --full\` judges them again`
+      );
     if (q.sinceBase > 0)
       console.error(
         `trace-honest: import drift of ${q.sinceBase} traced gate(s) read since the base (${mergeBase.slice(0, 10)}), NOT since each gate's own trace; \`--quick --full\` reads it since each trace`
       );
-    scope = `quick${args.full ? ' --full' : ''}: ${changed.size} changed file(s) since ${via} (${mergeBase.slice(0, 10)})`;
+    scope = `quick${args.full ? ' --full' : ''}: ${changed.size} changed file(s) since ${via} (${mergeBase.slice(0, 10)}); ${q.judged.length} already judged`;
   } else if (args.rotation !== undefined) {
     const { index, of } = rotationIndex(args.rotation, new Date());
     selected = rotation([...byId.keys()], ledgerCost(TRACE_LEDGER), index, of).map((id) => ({
@@ -1123,6 +1241,7 @@ async function main(argv: string[]): Promise<number> {
   // THE WALL BUDGET (--budget-s, QUICK_BUDGET_S in --quick): no trace starts after it and a running one is cut at it; each gate it left is named below and fails the pass.
   const deadline = args.budgetS > 0 ? Date.now() + args.budgetS * 1000 : Number.POSITIVE_INFINITY;
   const unreached: Array<{ id: string; state: string }> = [];
+  const clean: Array<{ id: string; fp: Fingerprint; wallS: number }> = [];
   if (args.mode !== 'sparse') {
     const ownClosure = needsClosure(SELF_ID, lockById);
     // Size the pool to the disk before any trace starts: fewer jobs when the full width would not fit, an at-once refusal when not even one does.
@@ -1175,6 +1294,7 @@ async function main(argv: string[]): Promise<number> {
           unreached.push({ id, state: 'not started' });
           return;
         }
+        const before = receiptsFile === undefined ? undefined : fingerprint(args.root, e);
         const run = await traceCommand(
           e.run,
           view.root,
@@ -1197,12 +1317,19 @@ async function main(argv: string[]): Promise<number> {
             );
         traced++;
         findings.push(...f);
+        if (f.length === 0 && run.exit === 0 && !run.capped && before !== undefined) {
+          const after = fingerprint(args.root, e);
+          if (!before.capped && before.entry === after.entry && before.closure === after.closure)
+            clean.push({ id, fp: after, wallS: run.seconds });
+        }
         console.error(
           `  trace  ${f.length === 0 ? 'PASS' : 'FAIL'}  ${id} (${why}; ${run.seconds}s, ${e.paths?.length ?? 0} glob(s), ${e.lists?.length ?? 0} list(s), ${e.names?.length ?? 0} names glob(s))`
         );
         if (run.exit !== 0) console.error(run.outputTail.replace(/^/gm, '      | '));
       }
     );
+    if (receiptsFile !== undefined && clean.length > 0)
+      writeCleanReceipts(receiptsFile, args.root, clean, judge as string, judgeNow);
   }
   if (args.mode !== 'trace') {
     const cost = costOf(args.root);
@@ -1690,6 +1817,98 @@ async function selftest(): Promise<number> {
         trees.join() === 'q:drift@t0,q:declared@t0',
       `CONTROL: --quick --full still reads every traced gate's drift since its own trace (got ${ids(full)})`
     );
+    // ALREADY JUDGED: a touched gate whose receipt still matches is dropped by --quick and never by --full; a moved closure, another judge and no receipt are judged.
+    const fpOf = (e: LockEntry): Fingerprint => ({
+      entry: `E:${e.id}`,
+      closure: e.id === 'r:moved' ? 'C:new' : `C:${e.id}`,
+      files: 1,
+      capped: false,
+    });
+    const rc = (gate: string, judgeId = 'J'): Receipt => ({
+      v: RECEIPT_VERSION,
+      gate,
+      judge: judgeId,
+      entry: `E:${gate}`,
+      closure: `C:${gate}`,
+      files: 1,
+      head: 'h',
+      at: 'now',
+      cpuS: null,
+      wallS: 1,
+    });
+    const rIds = ['r:ok', 'r:moved', 'r:judge', 'r:none'];
+    const rById = new Map(rIds.map((id) => [id, { ...entry, id, paths: [`${id}/**`] }]));
+    const receipts = new Map([
+      ['r:ok', rc('r:ok')],
+      ['r:moved', rc('r:moved')],
+      ['r:judge', rc('r:judge', 'OTHER')],
+    ]);
+    const touched = rIds.map((id) => ({ id, why: 'lock entry changed' }));
+    const split = dropReceipted(touched, receipts, rById, fpOf, 'J');
+    check(
+      split.judged.join() === 'r:ok' &&
+        split.kept.map((x) => x.id).join() === 'r:moved,r:judge,r:none',
+      `judged: only a receipt matching the entry, the closure and the judge drops a touched gate (dropped ${split.judged.join() || 'none'})`
+    );
+    const rBase = new Map<string, LockEntry>(); // every gate is a new lock entry, so all four are touched
+    const rPick = (full: boolean, drift: readonly string[] = []): QuickSelection =>
+      quickSelection(
+        [...rById.values()],
+        rBase,
+        new Set(),
+        () => new Set(),
+        Object.fromEntries(rIds.map((id) => [id, { tree: 't0', verdict: 'paths' }])),
+        (rows) => new Map(rows.map((r) => [r.e.id, drift.includes(r.e.id) ? ['z.ts'] : []])),
+        'BASE',
+        full,
+        (t) => dropReceipted(t, receipts, rById, fpOf, 'J')
+      );
+    const rQuick = rPick(false);
+    check(
+      ids(rQuick) === 'r:moved,r:judge,r:none' && rQuick.judged.join() === 'r:ok',
+      `judged: --quick drops the touched gate its receipt vouches for (got ${ids(rQuick)})`
+    );
+    const rFull = rPick(true);
+    check(
+      ids(rFull) === 'r:ok,r:moved,r:judge,r:none' && rFull.judged.length === 0,
+      `CONTROL: --quick --full drops nothing on a receipt (got ${ids(rFull)})`
+    );
+    const rDrift = rPick(false, ['r:ok']);
+    check(
+      ids(rDrift).split(',').includes('r:ok'),
+      `CONTROL: a receipted gate whose declared modules drifted is still judged (got ${ids(rDrift)})`
+    );
+    {
+      const rdir = fs.mkdtempSync(path.join(os.tmpdir(), 'trace-honest-rc-'));
+      try {
+        const file = path.join(rdir, 'receipts.jsonl');
+        const fp = fpOf(rById.get('r:ok') as LockEntry);
+        const wrote = writeCleanReceipts(
+          file,
+          rdir,
+          [{ id: 'r:ok', fp, wallS: 2 }],
+          'J',
+          () => 'J'
+        );
+        const back = foldReceipts(fs.readFileSync(file, 'utf8'));
+        const moved = writeCleanReceipts(
+          file,
+          rdir,
+          [{ id: 'r:none', fp, wallS: 2 }],
+          'J',
+          () => 'K'
+        );
+        check(
+          wrote === 1 &&
+            validity(back, rById, fpOf, 'J').valid.join() === 'r:ok' &&
+            moved === 0 &&
+            !foldReceipts(fs.readFileSync(file, 'utf8')).has('r:none'),
+          `judged: a clean trace writes a receipt the next --quick reads as valid, and none when the judge moved during the run (wrote ${wrote}, then ${moved})`
+        );
+      } finally {
+        fs.rmSync(rdir, { recursive: true, force: true });
+      }
+    }
     check(
       budgetedTimeoutS(1800, Number.POSITIVE_INFINITY, 5) === 1800 &&
         budgetedTimeoutS(1800, 10_000, 4_000) === 6 &&
