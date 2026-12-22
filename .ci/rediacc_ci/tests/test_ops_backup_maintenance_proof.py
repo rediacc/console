@@ -26,18 +26,37 @@ def row(hours_ago: float, kind: str, sub: str | None = SUB, **data: object) -> d
     }
 
 
+def records(
+    ages: range | list[int],
+    skip: dict[str, set[int]] | None = None,
+    sub: str = SUB,
+    turns: dict[str, str] | None = None,
+) -> list[dict]:
+    """The day rows of one visit at each age in hours; `skip` records a phase as refused on those ages, `turns` names what a phase's turn was (default `ran`)."""
+    days: dict[str, dict] = {}
+    first: dict[str, int] = {}
+    for h in sorted(ages, reverse=True):
+        at = NOW - datetime.timedelta(hours=h)
+        day = at.date().isoformat()
+        first.setdefault(day, h)
+        data = days.setdefault(day, {"day": day, "storeId": "home", "visits": 0, "phases": {}})
+        data["visits"] += 1
+        for phase in bmp.STORE_PHASES:
+            turn = (turns or {}).get(phase, "ran")
+            if h in (skip or {}).get(phase, set()):
+                turn = "budget"
+            data["phases"].setdefault(phase, {}).setdefault(turn, []).append(
+                at.hour * 60 + at.minute
+            )
+    return [row(first[day], bmp.RUN_EVENT, sub, **data) for day, data in days.items()]
+
+
+SWEEPS = [row(9.5, bmp.SWEEP_EVENT, None), row(33.5, bmp.SWEEP_EVENT, None)]
+
+
 def healthy(skip: dict[str, set[int]] | None = None) -> list[dict]:
-    """30 hourly runs of every phase and two daily sweeps; `skip` drops a phase from the runs of the given ages."""
-    rows = [
-        row(
-            h,
-            bmp.RUN_EVENT,
-            phases=[p for p in bmp.STORE_PHASES if h not in (skip or {}).get(p, set())],
-        )
-        for h in range(30)
-    ]
-    rows += [row(9.5, bmp.SWEEP_EVENT, None), row(33.5, bmp.SWEEP_EVENT, None)]
-    return rows
+    """30 hourly visits of every phase and two daily sweeps."""
+    return [*records(range(30), skip), *SWEEPS]
 
 
 def test_a_healthy_day_holds_and_reports_every_phase() -> None:
@@ -45,29 +64,80 @@ def test_a_healthy_day_holds_and_reports_every_phase() -> None:
     assert failed == []
     for phase in bmp.STORE_PHASES:
         assert any(
-            "phase %s: 25 runs, longest gap 1.0 h, span 25.0 h" % phase in line for line in report
+            "phase %s: 25 ran, 0 not due, 0 refused" % phase in line and "longest gap 1.0 h" in line
+            for line in report
         ), report
+    assert any("visits span 29.0 h" in line for line in report), report
 
 
-def test_a_phase_missing_for_hours_is_starved() -> None:
+def test_one_missed_visit_is_not_starvation() -> None:
+    _, failed = bmp.judge(healthy({"chunk-gc": {5}}), NOW)
+    assert failed == []
+
+
+def test_two_missed_visits_in_a_row_are() -> None:
+    _, failed = bmp.judge(healthy({"chunk-gc": {5, 6}}), NOW)
+    assert len(failed) == 1, failed
+    assert "phase chunk-gc starved: longest gap 3.0 h" in failed[0]
+
+
+def test_a_phase_refused_for_hours_is_starved() -> None:
     _, failed = bmp.judge(healthy({"chunk-gc": set(range(3, 9))}), NOW)
-    assert any("phase chunk-gc starved: longest gap 7.0 h" in line for line in failed), failed
-    assert len(failed) == 1
+    assert len(failed) == 1, failed
+    assert "phase chunk-gc starved: longest gap 7.0 h" in failed[0]
 
 
-def test_a_phase_that_never_ran_is_starved() -> None:
+def test_a_phase_refused_since_the_first_record_is_starved() -> None:
+    _, failed = bmp.judge(healthy({"verify-sample": set(range(4, 30))}), NOW)
+    assert any("phase verify-sample starved: longest gap 21.0 h" in line for line in failed), failed
+
+
+def test_a_phase_that_never_had_a_turn_is_starved() -> None:
     _, failed = bmp.judge(healthy({"verify-sample": set(range(30))}), NOW)
-    assert failed == ["subscription sub-0000 phase verify-sample never ran in the window: starved"]
+    assert (
+        "subscription sub-0000 store home phase verify-sample never had a turn: starved" in failed
+    )
+
+
+def test_nothing_due_is_a_turn() -> None:
+    quiet = records(range(30), turns={"verify-reconcile": "notDue"})
+    ran_once = records(range(30), sub="sub-other000")
+    report, failed = bmp.judge([*quiet, *ran_once, *SWEEPS], NOW)
+    assert failed == []
+    assert any("phase verify-reconcile: 0 ran, 25 not due" in line for line in report), report
+
+
+def test_a_phase_that_only_ever_had_nothing_due_is_no_proof_it_runs() -> None:
+    rows = [*records(range(30), turns={"chunk-gc": "notDue"}), *SWEEPS]
+    _, failed = bmp.judge(rows, NOW)
+    assert failed == ["phase chunk-gc ran for no subscription in the read"]
 
 
 def test_records_shorter_than_a_day_fail_on_their_span() -> None:
-    rows = [
-        r
-        for r in healthy()
-        if r["timestamp"] >= "2026-12-22T00:00:00Z" or r["type"] != bmp.RUN_EVENT
-    ]
-    _, failed = bmp.judge(rows, NOW)
-    assert any("shorter than 24 h" in line for line in failed), failed
+    _, failed = bmp.judge([*records(range(12)), *SWEEPS], NOW)
+    assert failed == ["no subscription's visits span 24 h: the longest is 11.0 h"]
+
+
+def test_a_new_subscription_beside_a_full_one_holds() -> None:
+    _, failed = bmp.judge([*healthy(), *records(range(3), sub="sub-new00000")], NOW)
+    assert failed == []
+
+
+def test_a_subscription_whose_backup_data_was_deleted_is_not_judged() -> None:
+    gone = records(range(30, 60), sub="sub-gone0000")
+    deleted = row(29.5, bmp.DELETED_EVENT, "sub-gone0000", reason="retention_sweep")
+    report, failed = bmp.judge([*healthy(), *gone, deleted], NOW)
+    assert failed == []
+    assert any("sub-gone store home: backup data deleted" in line for line in report), report
+    _, starved = bmp.judge([*healthy(), *gone], NOW)
+    assert starved, "without the deletion the silence is starvation"
+
+
+def test_turns_dated_after_now_are_not_counted() -> None:
+    """The bench test route runs maintenance at a chosen instant, and a drill picks a future one."""
+    ahead = records([-2, -1])
+    _, failed = bmp.judge([*ahead, *records(range(5, 30)), *SWEEPS], NOW)
+    assert any("starved: longest gap 5.0 h" in line for line in failed), failed
 
 
 @pytest.mark.parametrize(
@@ -121,11 +191,22 @@ def test_the_phases_are_the_account_services() -> None:
     assert tuple(re.findall(r"'([a-z-]+)'", block.group(1))) == bmp.STORE_PHASES
 
 
+def test_the_names_are_the_account_services() -> None:
+    source = paths.from_root("private/account/src/services/backup-gc.service.ts")
+    if not source.exists():
+        pytest.skip("private/account is not checked out")
+    text = source.read_text("utf-8")
+    assert "const BACKUP_MAINTENANCE_RUN_EVENT = '%s'" % bmp.RUN_EVENT in text
+    union = re.search(r"type PhaseTurn = ([^;]+);", text)
+    assert union
+    assert set(re.findall(r"'([A-Za-z]+)'", union.group(1))) == {*bmp.SERVED, *bmp.UNSERVED}
+
+
 def test_the_read_is_one_select_over_fixed_names() -> None:
     sql = bmp.sql_for(NOW)
     assert sql.startswith("SELECT ")
     assert ";" not in sql
-    assert "timestamp >= '2026-12-20T12:30:00Z'" in sql
+    assert "timestamp >= '2026-12-19T12:30:00Z'" in sql
 
 
 def test_main_reads_and_sets_the_exit_code(capsys: pytest.CaptureFixture[str]) -> None:

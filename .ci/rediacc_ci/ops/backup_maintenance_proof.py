@@ -8,11 +8,14 @@ WHAT IS READ. The bench D1 `event_log`, read only, by the `wrangler d1 execute` 
 
 WHAT IS JUDGED, over the last 24 hours and each clause even after an earlier one failed:
 
-  phase runs: for every subscription and every phase of `STORE_PHASES` (private/account/src/services/backup-gc.service.ts), the runs, the longest gap and the time span. A phase is starved when its longest gap passes MAX_PHASE_GAP (three hourly crons: a phase that stops on its budget resumes on the next one), and the span of its records must reach 24 hours.
+  phase turns: for every subscription, store and phase of `STORE_PHASES` (private/account/src/services/backup-gc.service.ts), the turns, the longest gap and, for the store, the span of its visits. A turn is a visit that reached the phase: it ran, or it found nothing due. A phase is starved when the gap between two turns passes MAX_PHASE_GAP.
+  runs: every phase ran for at least one subscription in the read, so a phase that is only ever not due proves nothing.
+  deleted: a subscription with a `backup_data_deleted` event after its last turn is listed and not judged.
+  span: at least one subscription's visits span 24 hours. A younger one is judged on its gaps and reported.
   audit sweep: the `retention_sweep` events (the 03:00 cron) come at least daily.
-  budget and failures: a `backup_maintenance_budget_exceeded` or `backup_maintenance_subscription_failed` event is listed with its phase; a phase that stopped on its budget on every run of the window counts as starved through the run records, a failed phase fails here.
+  budget and failures: a `backup_maintenance_budget_exceeded` or `backup_maintenance_subscription_failed` event is listed with its phase; a failed phase fails here.
 
-WHAT THE ACCOUNT DOES NOT RECORD YET. A maintenance run that finishes writes no event: the report `runMaintenance` returns is dropped by the cron, and the event log holds only the runs that hit a budget or failed. So no existing read shows a phase's runs, and the phase clause fails until the account writes one system event per subscription visit, `backup_maintenance_run` with `subscriptionId` and `data.phases` (the store phases that ran), from `BackupGcService.runMaintenance`. That is the whole change: the read above already serves it, and no route is needed. The absence of budget and failure events is never read as proof that a phase ran.
+THE RECORD. `BackupGcService.recordVisits` keeps one `backup_maintenance_run` system event per subscription, store and UTC day, and each later visit of the day updates it in place: `data.day`, `data.visits` and `data.phases.<phase>.<turn>` as minutes of that day, where the turn is `ran`, `notDue`, `budget` (refused before its first store call), `failed` or `unreached`. Turns closer than 15 minutes are kept once. A run that did not reach a subscription writes nothing for it, which the gap shows. The row's timestamp is that of the day's first visit, so the read reaches back three windows.
 
 Exit 0: every clause held. 1: a clause failed (all are listed) or the read failed. 2: a refusal before anything ran.
 """
@@ -37,7 +40,9 @@ RUN_EVENT = "backup_maintenance_run"
 BUDGET_EVENT = "backup_maintenance_budget_exceeded"
 FAILED_EVENT = "backup_maintenance_subscription_failed"
 SWEEP_EVENT = "retention_sweep"
-EVENTS = (RUN_EVENT, BUDGET_EVENT, FAILED_EVENT, SWEEP_EVENT)
+# deleteSubscriptionBackups: the tenant leaves the visit list, so its records stop for good.
+DELETED_EVENT = "backup_data_deleted"
+EVENTS = (RUN_EVENT, BUDGET_EVENT, FAILED_EVENT, SWEEP_EVENT, DELETED_EVENT)
 # backup-gc.service.ts STORE_PHASES, held equal by the test of this module.
 STORE_PHASES = (
     "orphan-expiry",
@@ -48,11 +53,21 @@ STORE_PHASES = (
     "verify-sample",
     "verify-reconcile",
 )
+# backup-gc.service.ts PhaseTurn, held equal by the test of this module.
+SERVED = ("ran", "notDue")
+UNSERVED = ("budget", "failed", "unreached")
 HOUR = datetime.timedelta(hours=1)
+MINUTE = datetime.timedelta(minutes=1)
 WINDOW = 24 * HOUR
-# The read reaches back twice the window, so the run before the window is there to measure the first gap and the span.
-READ_BACK = 48 * HOUR
-MAX_PHASE_GAP = 3 * HOUR
+# A day row is stamped with its first visit, so the day holding the window's start is up to two windows old.
+READ_BACK = 72 * HOUR
+# No plan states a figure beyond "no phase starved over 24 hours", so this one is derived from the code.
+# The sweep cron is hourly (cloudflare.ts BACKUP_SWEEP_CRON) and a visit offers every phase a turn in one
+# fixed order: a phase that spends its share stops and the next one starts, nothing rotates. One missed turn
+# is by design: a failed phase starts the next visit past itself, and a run out of its 800 store calls or
+# 5 minutes leaves a subscription to the next run. That is a 2 h gap, plus cron delay and the run's own 5
+# minutes. Two missed visits in a row (3 h) happen only when something keeps refusing the phase.
+MAX_PHASE_GAP = 2.5 * HOUR
 # The daily cron, with an hour of slack.
 MAX_SWEEP_GAP = 25 * HOUR
 ROW_LIMIT = 10000
@@ -108,63 +123,107 @@ def decode(rows: Sequence[Mapping[str, object]]) -> list[tuple[datetime.datetime
     return out
 
 
-def gaps(times: Sequence[datetime.datetime], now: datetime.datetime) -> tuple[list, object, object]:
-    """(the runs inside the window, the longest gap, the span) of `times`: the gaps run from the last run before the window, through the runs in it, to `now`; the span runs from that first run to the last."""
+def gaps(
+    times: Sequence[datetime.datetime],
+    now: datetime.datetime,
+    since: datetime.datetime | None = None,
+) -> tuple[list, object]:
+    """(the times inside the window, the longest gap) of `times`: the gaps run from the last one before the window, or from `since` when there is none, through those in the window, to `now`."""
     ordered = sorted(times)
     before = [t for t in ordered if t < now - WINDOW]
     inside = [t for t in ordered if t >= now - WINDOW]
-    chain = before[-1:] + inside
+    start = before[-1:] or ([max(since, now - WINDOW)] if since else [])
+    chain = start + inside
     if not chain:
-        return inside, None, datetime.timedelta()
+        return inside, None
     edges = [*chain, now]
-    longest = max(b - a for a, b in itertools.pairwise(edges))
-    return inside, longest, chain[-1] - chain[0]
+    return inside, max(b - a for a, b in itertools.pairwise(edges))
 
 
 def hours(delta: datetime.timedelta) -> str:
     return "%.1f h" % (delta / HOUR)
 
 
-def judge_phases(events: Sequence[tuple], now: datetime.datetime) -> tuple[list[str], list[str]]:
-    """(report lines, failures) of the phase runs."""
-    runs: dict[str, dict[str, list[datetime.datetime]]] = {}
-    for at, kind, sub, data in events:
+def turn_times(
+    events: Sequence[tuple], now: datetime.datetime
+) -> dict[tuple[str, str], dict[tuple[str, str], list[datetime.datetime]]]:
+    """(subscription, store) -> (phase, turn) -> the instants of the day rows, up to `now`."""
+    out: dict[tuple[str, str], dict[tuple[str, str], list[datetime.datetime]]] = {}
+    for _, kind, sub, data in events:
         if kind != RUN_EVENT:
             continue
-        phases = runs.setdefault(sub, {})
-        for phase in data.get("phases") or []:
-            phases.setdefault(str(phase), []).append(at)
-    if not runs:
+        day = parse_time(data["day"])
+        store = out.setdefault((sub, str(data.get("storeId") or "home")), {})
+        for phase, turns in data["phases"].items():
+            for turn, minutes in turns.items():
+                instants = (day + datetime.timedelta(minutes=m) for m in minutes)
+                store.setdefault((str(phase), str(turn)), []).extend(
+                    t for t in instants if t <= now
+                )
+    return out
+
+
+def judge_phases(events: Sequence[tuple], now: datetime.datetime) -> tuple[list[str], list[str]]:
+    """(report lines, failures) of the phase turns."""
+    stores = turn_times(events, now)
+    if not any(times for turns in stores.values() for times in turns.values()):
         return [], [
-            "no run of any phase is recorded: the account writes no `%s` event, so whether a phase was starved cannot be read"
+            "no run of any phase is recorded: no `%s` event, so whether a phase was starved cannot be read"
             % RUN_EVENT
         ]
     report: list[str] = []
     failed: list[str] = []
-    for sub, phases in sorted(runs.items()):
-        for phase in STORE_PHASES:
-            inside, longest, span = gaps(phases.get(phase, []), now)
-            name = "subscription %s phase %s" % (sub[:8], phase)
-            if longest is None:
-                failed.append("%s never ran in the window: starved" % name)
-                continue
+    spans: list[datetime.timedelta] = []
+    ran: set[str] = set()
+    deleted = {sub: at for at, kind, sub, _ in events if kind == DELETED_EVENT}
+    for (sub, store), turns in sorted(stores.items()):
+        visits = sorted(t for times in turns.values() for t in times)
+        if not visits:
+            continue
+        owner = "subscription %s store %s" % (sub[:8], store)
+        # A minute of slack: a turn is recorded to the minute, the deletion to the second.
+        if sub in deleted and deleted[sub] >= visits[-1] - MINUTE:
             report.append(
-                "%s: %d runs, longest gap %s, span %s"
-                % (name, len(inside), hours(longest), hours(span))
+                "%s: backup data deleted at %s, not judged" % (owner, stamp(deleted[sub]))
+            )
+            continue
+        spans.append(visits[-1] - visits[0])
+        report.append("%s: visits span %s" % (owner, hours(spans[-1])))
+        for phase in STORE_PHASES:
+            count = {
+                turn: sum(1 for t in turns.get((phase, turn), []) if t >= now - WINDOW)
+                for turn in (*SERVED, *UNSERVED)
+            }
+            if turns.get((phase, "ran")):
+                ran.add(phase)
+            served = [t for turn in SERVED for t in turns.get((phase, turn), [])]
+            name = "%s phase %s" % (owner, phase)
+            if not served:
+                failed.append("%s never had a turn: starved" % name)
+                continue
+            _, longest = gaps(served, now, since=visits[0])
+            report.append(
+                "%s: %d ran, %d not due, %d refused, %d failed, %d unreached, longest gap %s"
+                % (name, *(count[t] for t in (*SERVED, *UNSERVED)), hours(longest))
             )
             if longest > MAX_PHASE_GAP:
                 failed.append(
                     "%s starved: longest gap %s, over %s"
                     % (name, hours(longest), hours(MAX_PHASE_GAP))
                 )
-            if span < WINDOW:
-                failed.append("%s: the records span %s, shorter than 24 h" % (name, hours(span)))
+    failed += [
+        "phase %s ran for no subscription in the read" % phase
+        for phase in STORE_PHASES
+        if phase not in ran
+    ]
+    if spans and max(spans) < WINDOW:
+        failed.append("no subscription's visits span 24 h: the longest is %s" % hours(max(spans)))
     return report, failed
 
 
 def judge_sweep(events: Sequence[tuple], now: datetime.datetime) -> tuple[list[str], list[str]]:
     times = [at for at, kind, _, _ in events if kind == SWEEP_EVENT]
-    inside, longest, _ = gaps(times, now)
+    inside, longest = gaps(times, now)
     if longest is None:
         return [], ["the audit sweep (retention_sweep) is not recorded at all"]
     line = "audit sweep: %d runs in the window, longest gap %s" % (len(inside), hours(longest))
