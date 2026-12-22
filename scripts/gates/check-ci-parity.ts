@@ -101,6 +101,23 @@ function stripQuoted(cmd: string): string {
   return cmd.replace(/"(?:[^"\\]|\\.)*"/g, '""').replace(/'[^']*'/g, "''");
 }
 
+/**
+ * The dist-lock wrapper runs the command after its `--` and changes nothing else:
+ * `node scripts/with-dist-lock.mjs [--lock-dir <dir>] -- [sh -c '<body>' | <command>]`
+ * is `<body>` / `<command>`. Unwrapped BEFORE quote neutralisation, because the quoted `sh -c`
+ * body is exactly what the neutraliser erases (packages/www `build` lost its
+ * generate-search-index edge that way). Only this named wrapper is read through.
+ */
+const DIST_LOCK_RE =
+  /(?:\bnode\s+)?(?:\S*\/)?with-dist-lock\.mjs\s+(?:--lock-dir\s+\S+\s+)?--\s+(?:sh\s+-c\s+(?:'([^']*)'|"((?:[^"\\]|\\.)*)")|)/g;
+
+function unwrapDistLock(cmd: string): string {
+  return cmd.replace(
+    DIST_LOCK_RE,
+    (_m, single?: string, double?: string) => single ?? double ?? ''
+  );
+}
+
 function splitSegments(cmd: string): string[] {
   return cmd
     .split(/\n|&&|\|\||;|(?<!\|)\|(?!\|)/g)
@@ -157,7 +174,7 @@ export function resolveInvocations(
   const out: Invocation[] = [];
   const leaf = (l: string, argv: string[] = []): Invocation => ({ leaf: l, argv });
   let curScope = scope;
-  for (const rawSeg of splitSegments(stripQuoted(cmd))) {
+  for (const rawSeg of splitSegments(stripQuoted(unwrapDistLock(cmd)))) {
     let toks = rawSeg.split(/\s+/).filter(Boolean);
     while (toks.length > 0) {
       const t = toks[0] ?? '';
@@ -764,6 +781,27 @@ function control(): void {
     }
     if (leaves('python3 scripts/gen/gen-x.ts heavy-lock -- npx biome check .')[0] === 'biome') {
       fail('a wrapper other than the heavy lock was read through');
+    }
+    // The dist-lock wrapper is transparent too: `node scripts/with-dist-lock.mjs -- sh -c '<body>'` runs the body, so the leaves match the unwrapped script (red before the unwrap existed: the quoted body was neutralised and only the wrapper was a leaf).
+    {
+      const body = 'npx tsx scripts/gen/gen-x.ts && npx biome check .';
+      const bare = leaves(body);
+      const wrapped = leaves(`node scripts/with-dist-lock.mjs -- sh -c '${body}'`);
+      if (bare.length === 0 || JSON.stringify(bare) !== JSON.stringify(wrapped)) {
+        fail(
+          `the dist-lock sh -c wrapper hides its body: [${wrapped.join(', ')}] vs unwrapped [${bare.join(', ')}]`
+        );
+      }
+      const direct = leaves(
+        'node scripts/with-dist-lock.mjs --lock-dir /tmp/l -- npx tsx scripts/gen/gen-x.ts'
+      );
+      if (direct[0] !== 'scripts/gen/gen-x.ts') {
+        fail('the dist-lock wrapper around a direct command hides the command');
+      }
+      // CONTROL: an unknown wrapper is still the wrapper, never read through.
+      if (leaves(`node scripts/other-wrapper.mjs -- sh -c '${body}'`).includes('biome')) {
+        fail('an unknown wrapper was read through like the dist lock');
+      }
     }
   }
 
