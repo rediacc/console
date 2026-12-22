@@ -35,10 +35,12 @@ export function isCommitFamily(
  * The one rule for which tag a bare family name means, used to write the stored pointer
  * (resource-state.ts) and to derive it for a family that has none yet:
  *
- * 1. a tag that is a grand by its GUIDs, `latest` first, else the first by name;
- * 2. a commit's own `latest`;
- * 3. the recorded pointer while its tag exists, so adding a fork never moves an existing name;
- * 4. `latest`, else the first tag by name.
+ * 1. a commit's own `latest`, whatever else the family holds;
+ * 2. the recorded pointer while it names a tag that is a grand by its GUIDs, so a second grand
+ *    never takes over an existing name;
+ * 3. else a tag that is a grand by its GUIDs, `latest` first, else the first by name;
+ * 4. else the recorded pointer while its tag exists, so adding a fork never moves a name;
+ * 5. `latest`, else the first tag by name.
  */
 export function grandTagFor(
   name: string,
@@ -46,11 +48,12 @@ export function grandTagFor(
   recorded?: string
 ): string | undefined {
   const keys = Object.keys(tags).sort((a, b) => Number(a > b) - Number(a < b));
+  if (isCommitFamily(name, tags)) return RESERVED_GRAND_TAG;
   const grands = keys.filter((tag) => !isForkConfig(tags[tag]));
+  if (recorded !== undefined && grands.includes(recorded)) return recorded;
   if (grands.length > 0) {
     return grands.includes(RESERVED_GRAND_TAG) ? RESERVED_GRAND_TAG : grands[0];
   }
-  if (isCommitFamily(name, tags)) return RESERVED_GRAND_TAG;
   if (recorded !== undefined && recorded in tags) return recorded;
   return keys.includes(RESERVED_GRAND_TAG) ? RESERVED_GRAND_TAG : keys[0];
 }
