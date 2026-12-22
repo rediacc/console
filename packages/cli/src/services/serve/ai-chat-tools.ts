@@ -497,12 +497,21 @@ export function chatTools(host: ChatToolHost): ToolSet {
   };
 }
 
-/** The effort of one turn: the conversation's choice, else the profile's default, else none. */
+/**
+ * The effort a chat asks for on a model whose own default is lower than the one chats ran at before:
+ * Sonnet 5.6 defaults to `medium` where Sonnet 5.5 defaults to `high`. Opus 5.5 and 5.6 share
+ * `medium`, so Opus keeps the provider's default.
+ */
+const CHAT_DEFAULT_EFFORT: Readonly<Record<string, EffortLevel>> = { 'claude-sonnet-5-6': 'high' };
+
+/** The effort of one turn: the conversation's choice, else the profile's, else the chat default of its model, else none. */
 export function turnEffortOf(
   body: { effort?: EffortLevel },
-  profile: { effort?: EffortLevel }
+  profile: Partial<Pick<Profile, 'effort' | 'format' | 'model'>>
 ): { effort?: EffortLevel } {
-  const effort = body.effort ?? profile.effort;
+  const fallback =
+    profile.format === 'anthropic-messages' ? CHAT_DEFAULT_EFFORT[profile.model ?? ''] : undefined;
+  const effort = body.effort ?? profile.effort ?? fallback;
   return effort ? { effort } : {};
 }
 

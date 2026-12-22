@@ -27,6 +27,7 @@ import {
   parseJudgeVerdict,
   runJudge,
 } from '../judge.js';
+import { SHORT_ANSWER_MAX_OUTPUT_TOKENS } from '../provider.js';
 
 const USAGE = {
   inputTokens: { total: 10, noCache: 10, cacheRead: undefined, cacheWrite: undefined },
@@ -216,6 +217,78 @@ describe('judge verdict', () => {
     const verdict = await runJudge(PROFILE, buildJudgeInput([], COMMAND), { model: failing });
     expect(verdict.verdict).toBe('block');
     expect(verdict.reason).toContain('529 overloaded');
+  });
+});
+
+describe('an answer that holds no verdict', () => {
+  const ending = (text: string, unified: 'stop' | 'length' | 'content-filter') =>
+    new MockLanguageModelV4({
+      doGenerate: () =>
+        Promise.resolve({
+          content: text === '' ? [] : [{ type: 'text' as const, text }],
+          finishReason: { unified, raw: unified },
+          usage: USAGE,
+          warnings: [],
+        }),
+    });
+  const ask = (model: MockLanguageModelV4) =>
+    runJudge(PROFILE, buildJudgeInput(CONVERSATION, COMMAND), { model });
+
+  it.each([
+    ['', 'length', 'cut off at the output limit'],
+    ['{"verdict":"allow","rea', 'length', 'cut off at the output limit'],
+    ['', 'stop', 'was empty'],
+    ['', 'content-filter', "the provider's safety check"],
+    // A declined request never counts as an allow, whatever text came before the stop.
+    ['{"verdict":"allow","reason":"asked for"}', 'content-filter', 'safety check'],
+  ] as const)('%j ending with %s blocks as undecided', async (text, reason, says) => {
+    const verdict = await ask(ending(text, reason));
+    expect(verdict).toMatchObject({ verdict: 'block', undecided: true });
+    expect(verdict.reason).toContain(says);
+  });
+
+  it('keeps a block the judge did state, and prose, as a plain block', async () => {
+    expect(await ask(ending('{"verdict":"block","reason":"not asked for"}', 'stop'))).toEqual(
+      block
+    );
+    expect(await ask(ending('Looks fine.', 'stop'))).not.toHaveProperty('undecided');
+  });
+
+  it('does not count toward the fallback to Ask, nor start the count over', () => {
+    const tally = createJudgeTally();
+    const undecided: JudgeVerdict = { verdict: 'block', reason: 'none', undecided: true };
+    for (let n = 0; n < JUDGE_TOTAL_BLOCK_LIMIT; n++) {
+      expect(tally.record('a', undecided)).toBeUndefined();
+    }
+    tally.record('a', block);
+    tally.record('a', undecided);
+    expect(tally.get('a')).toEqual({ consecutive: 1, total: 1 });
+  });
+});
+
+describe('what the judge call asks for', () => {
+  const sentTo = async (model: string): Promise<Record<string, unknown>> => {
+    let body: Record<string, unknown> = {};
+    await runJudge({ ...PROFILE, model }, buildJudgeInput([], COMMAND), {
+      secretNet: createRedactor(),
+      fetch: (_input, init) => {
+        body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+        return Promise.reject(new Error('stop here'));
+      },
+    });
+    return body;
+  };
+
+  it('leaves room for thinking, and asks for low effort only of a model that takes it', async () => {
+    for (const model of ['claude-sonnet-5-6', 'claude-opus-5-6', 'claude-haiku-5-5']) {
+      expect(await sentTo(model)).toMatchObject({
+        max_tokens: SHORT_ANSWER_MAX_OUTPUT_TOKENS,
+        output_config: { effort: 'low' },
+      });
+    }
+    for (const model of ['claude-haiku-4-5', 'deepseek-v4-pro']) {
+      expect(await sentTo(model)).not.toHaveProperty('output_config');
+    }
   });
 });
 

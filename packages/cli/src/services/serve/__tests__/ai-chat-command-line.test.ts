@@ -48,4 +48,18 @@ describe('turnEffortOf', () => {
     expect(turnEffortOf({}, { effort: 'high' })).toEqual({ effort: 'high' });
     expect(turnEffortOf({}, {})).toEqual({});
   });
+
+  it('keeps chats on Sonnet 5.6 at the effort they had on Sonnet 5.5, below any choice', () => {
+    const sonnet = { format: 'anthropic-messages', model: 'claude-sonnet-5-6' } as const;
+    expect(turnEffortOf({}, sonnet)).toEqual({ effort: 'high' });
+    expect(turnEffortOf({ effort: 'low' }, sonnet)).toEqual({ effort: 'low' });
+    expect(turnEffortOf({}, { ...sonnet, effort: 'medium' })).toEqual({ effort: 'medium' });
+    // Every other model, and a gateway that names Sonnet its own way, keeps the provider's default.
+    for (const model of ['claude-sonnet-5-5', 'claude-opus-5-6', 'claude-haiku-4-5']) {
+      expect(turnEffortOf({}, { ...sonnet, model })).toEqual({});
+    }
+    expect(
+      turnEffortOf({}, { format: 'openai-chat', model: 'anthropic/claude-sonnet-5.6' })
+    ).toEqual({});
+  });
 });

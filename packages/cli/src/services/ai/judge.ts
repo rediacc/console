@@ -11,7 +11,10 @@
  * is kept like any other assistant text, so the defence is partial.
  *
  * The answer is strict JSON, `{"verdict":"allow"|"block","reason":"..."}`; anything else, a
- * provider failure included, is a block. The model is the profile's `judgeModel`, else its `model`.
+ * provider failure included, is a block. An answer that is empty, cut off at the output cap or
+ * declined by the provider's safety check is a block marked `undecided`: the command still waits for
+ * the user, and it does not count toward the limits below, since the judge objected to nothing. The
+ * model is the profile's `judgeModel`, else its `model`.
  *
  * Three consecutive blocks, or twenty blocks since the conversation's last fallback, switch it back
  * to Ask. Both counts start over at each fallback and at no other time (a manual switch to Ask and back keeps them).
@@ -21,7 +24,12 @@ import type { Profile } from '@rediacc/shared/ai';
 import type { ModelMessage } from 'ai';
 import { generateText, type LanguageModel } from 'ai';
 import { z } from 'zod';
-import { createProviderModel, type ProviderModelOptions } from './provider.js';
+import {
+  createProviderModel,
+  type ProviderModelOptions,
+  SHORT_ANSWER_MAX_OUTPUT_TOKENS,
+  shortAnswerOptions,
+} from './provider.js';
 
 /** Consecutive blocks (since the last allow or fallback) that switch the conversation back to Ask. */
 export const JUDGE_CONSECUTIVE_BLOCK_LIMIT = 3;
@@ -62,7 +70,8 @@ const JudgeVerdictSchema = z.strictObject({
   verdict: z.enum(['allow', 'block']),
   reason: z.string().min(1).max(2000),
 });
-type JudgeVerdict = z.infer<typeof JudgeVerdictSchema>;
+/** The judge's answer; `undecided` marks the block of an answer that held no verdict. */
+type JudgeVerdict = z.infer<typeof JudgeVerdictSchema> & { undecided?: true };
 
 export type { JudgeVerdict };
 
@@ -134,6 +143,13 @@ export function parseJudgeVerdict(text: string): JudgeVerdict {
     : { verdict: 'block', reason: 'The judge answered JSON outside the verdict shape.' };
 }
 
+/** Why a finished judge call holds no verdict to read, or undefined when the judge said something. */
+function noVerdictReason(text: string, finishReason: string): string | undefined {
+  if (finishReason === 'content-filter') return "the provider's safety check declined the request";
+  if (finishReason === 'length') return 'its answer was cut off at the output limit';
+  return text === '' ? 'its answer was empty' : undefined;
+}
+
 /** The model name the judge runs on. */
 export function judgeModelOf(profile: Profile): string {
   return profile.judgeModel ?? profile.model;
@@ -170,10 +186,15 @@ export async function runJudge(
       model,
       system: JUDGE_SYSTEM_PROMPT,
       prompt: JSON.stringify(input),
-      maxOutputTokens: 400,
+      maxOutputTokens: SHORT_ANSWER_MAX_OUTPUT_TOKENS,
+      ...shortAnswerOptions(model),
       ...(options.abortSignal ? { abortSignal: options.abortSignal } : {}),
     });
-    return parseJudgeVerdict(result.text.trim());
+    const text = result.text.trim();
+    const why = noVerdictReason(text, result.finishReason);
+    return why
+      ? { verdict: 'block', reason: `The judge gave no verdict: ${why}.`, undecided: true }
+      : parseJudgeVerdict(text);
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
     return { verdict: 'block', reason: `The judge could not be asked: ${detail}`.slice(0, 2000) };
@@ -213,6 +234,7 @@ function counted(
   before: JudgeTallyEntry,
   verdict: JudgeVerdict
 ): { entry: JudgeTallyEntry; reason?: JudgeFallbackReason } {
+  if (verdict.undecided) return { entry: before };
   if (verdict.verdict === 'allow') return { entry: { consecutive: 0, total: before.total } };
   const entry = { consecutive: before.consecutive + 1, total: before.total + 1 };
   const reason = fallbackReason(entry);

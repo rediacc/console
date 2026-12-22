@@ -17,12 +17,11 @@ import {
   createProviderModel,
   type ProviderModelOptions,
   ProviderProfileError,
+  SHORT_ANSWER_MAX_OUTPUT_TOKENS,
+  shortAnswerOptions,
 } from './provider.js';
 
 export const SMOKE_TOOL_NAME = 'echo_nonce';
-
-/** Output cap of the smoke turn: a tool call and one short sentence. */
-const SMOKE_MAX_OUTPUT_TOKENS = 512;
 
 type SmokeFailureReason =
   'profile-refused' | 'provider-error' | 'no-tool-call' | 'wrong-nonce' | 'no-final-message';
@@ -176,7 +175,8 @@ export async function runSmoke(
       tools: { [SMOKE_TOOL_NAME]: echoNonce },
       // The tool call, then the final message.
       stopWhen: isStepCount(2),
-      maxOutputTokens: SMOKE_MAX_OUTPUT_TOKENS,
+      maxOutputTokens: SHORT_ANSWER_MAX_OUTPUT_TOKENS,
+      ...shortAnswerOptions(model),
       // A smoke reports the first answer; a retry would hide a rate limit or an overload.
       maxRetries: 0,
       abortSignal: options.abortSignal,

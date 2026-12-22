@@ -396,6 +396,26 @@ export function effortProviderOptions(
 }
 
 /**
+ * The output cap of a call that needs a short answer (a judge verdict, the connection test). Claude 5
+ * models think on every call and the thinking counts toward the cap: a verdict measured 58 to 259
+ * tokens on Opus 5.6 and Sonnet 5.6 (2026-12-22), so this leaves room. It is a limit, not a cost.
+ */
+export const SHORT_ANSWER_MAX_OUTPUT_TOKENS = 2048;
+
+/** The Claude generation that thinks unless asked for less, and takes `output_config.effort`. */
+const CLAUDE_5_MODEL = /^claude-(?:fable|mythos|opus|sonnet|haiku)-5(?:-|$)/;
+
+/**
+ * The provider options of a call that needs a short answer: low effort on a Claude 5 model, and
+ * nothing on any other, since an endpoint or model without effort levels refuses the field.
+ */
+export function shortAnswerOptions(model: LanguageModel): { providerOptions?: never } {
+  if (typeof model === 'string' || !isAnthropicMessagesModel(model)) return {};
+  if (!CLAUDE_5_MODEL.test(model.modelId)) return {};
+  return { providerOptions: effortProviderOptions(model, 'low') as never };
+}
+
+/**
  * The cache marker of the stable prefix (the tool catalog and the system prompt): an hour, since
  * that prefix is the same on every step of every turn of every conversation on one profile.
  */

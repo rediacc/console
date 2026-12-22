@@ -13,6 +13,7 @@ import { APICallError, simulateReadableStream } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, it } from 'vitest';
 import { createRedactor } from '../../redact/redactor.js';
+import { SHORT_ANSWER_MAX_OUTPUT_TOKENS } from '../provider.js';
 import { runSmoke, SMOKE_TOOL_NAME, smokeProfile } from '../smoke.js';
 
 /** A part of a mock model's stream, read off the mock itself rather than a package the CLI does not declare. */
@@ -84,7 +85,7 @@ describe('runSmoke', () => {
     const [first, second] = mock.doStreamCalls;
     expect(first.tools?.map((t) => t.name)).toEqual([SMOKE_TOOL_NAME]);
     expect(JSON.stringify(first.prompt)).toContain(NONCE);
-    expect(first.maxOutputTokens).toBe(512);
+    expect(first.maxOutputTokens).toBe(SHORT_ANSWER_MAX_OUTPUT_TOKENS);
     expect(JSON.stringify(second.prompt)).toContain('tool-result');
   });
 

@@ -88,6 +88,10 @@ export async function judgedCall(
     }
     throw error;
   }
+  // The hold itself says only that the judge did not allow the call, so the missing verdict is warned here.
+  if (judgment.verdict.undecided) {
+    outputService.warn(`AI judge on "rdc ${call.command.pathKey}": ${judgment.verdict.reason}`);
+  }
   return judgment.verdict.verdict === 'allow';
 }
 
