@@ -11,6 +11,7 @@ import dataclasses
 import hashlib
 import importlib.util
 import json
+import shutil
 import subprocess
 import sys
 import types
@@ -2113,6 +2114,28 @@ def test_a_proxy_run_whose_cli_moved_since_the_deploy_refuses_not_live(bed: Bed)
     out = bed.record(bed.request("proxy-ready"))
     assert (out.status, out.code) == (R.NOT_VERIFIED, R.NOT_LIVE)
     assert LT.RECORD_INPUTS_MOVED in out.message
+
+
+@pytest.mark.parametrize("region", [None, "eu"])
+def test_a_proof_tree_run_reads_the_main_checkouts_bench_record_with_a_region_named(
+    bed: Bed, region: str | None
+) -> None:
+    """2026-12-22: `--region eu` renames the cache's label to `bench eu`, so a test on the label read the proof tree's own stale record and refused not-live."""
+    proof = _proof_tree(bed)
+    # The proof tree holds its submodules, as the real one does; a copy of the fixture's checkouts stands in.
+    for sub in (S.ACCOUNT_SUBMODULE, S.RENET_SUBMODULE):
+        shutil.copytree(bed.root / sub, proof / sub, dirs_exist_ok=True)
+    bed.bench_json(**R.identity(proof, deploy_bench.BENCH_SURFACES))
+    assert not (proof / ".ci" / "cache" / "live-deploys").exists(), (
+        "only the main checkout holds it"
+    )
+    out = LP.record(
+        proof,
+        bed.request("account-smoke", region=region),
+        world=bed.lp_world(),
+        ledger_root=bed.root,
+    )
+    assert out.status == R.VERIFIED, out.message
 
 
 def test_control_without_ledger_root_the_row_lands_in_the_proof_trees_own_ledger(

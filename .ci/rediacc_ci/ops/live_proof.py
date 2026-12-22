@@ -110,6 +110,8 @@ class DeployCache:
     config: str
     profile: str
     remedy: str
+    # The record is written in the ledger root (`deploy_bench.record_home`), not in the tree that deployed; a region keeps this, its label does not.
+    in_ledger_root: bool = False
 
 
 CACHES = {
@@ -122,6 +124,7 @@ CACHES = {
         deploy_bench.CONFIG,
         deploy_bench.PROFILE,
         "run deploy_bench from this head",
+        in_ledger_root=True,
     ),
     LT.BENCH_PROXY_CACHE: DeployCache(
         "bench proxy",
@@ -530,7 +533,7 @@ def _record_root(
     root: pathlib.Path, cache: DeployCache, ledger_root: pathlib.Path | None
 ) -> pathlib.Path:
     """The checkout whose `.ci/cache` holds `cache`'s record: the bench account record is written by `deploy_bench` in the ledger root (`deploy_bench.record_home`), so a proof-tree run reads it there; the proxy and www records stay in the tree that deployed."""
-    return ledger_root if ledger_root is not None and cache.label == "bench" else root
+    return ledger_root if ledger_root is not None and cache.in_ledger_root else root
 
 
 def _cache_record(
