@@ -2493,7 +2493,7 @@
     },
     "pricing": {
       "calculator": {
-        "description": "Kasutab sinu ülal valitud suurust. Lisa, kes sa oled, et näha paketti, selle piiranguid ja põhjuseid, seejärel saa PDF-hinnapakkumine või partneri pakkumine. Midagi ei salvestata enne, kui seda palud.",
+        "description": "Kasutab sinu ülal valitud suurust. Lisa, kes sa oled, et näha paketti, selle piiranguid ja põhjuseid, seejärel saa PDF-hinnaarvestus või pakkumine. Midagi ei salvestata enne, kui seda palud.",
         "fields": {
           "cpus": "Suurima masina protsessorid",
           "repositories": "Hoidlad",
@@ -2520,7 +2520,8 @@
           "download": "Laadi pakkumine alla PDF-ina",
           "error": "Pakkumist ei õnnestunud luua. Kontrolli andmeid ja proovi uuesti.",
           "number": "Pakkumine {{number}}, kehtib kuni {{date}}.",
-          "working": "Pakkumist koostatakse"
+          "working": "Pakkumist koostatakse",
+          "numberQuoted": "Pakkumine {{number}}: hind küsimisel."
         },
         "stepper": {},
         "qualify": {},
@@ -2538,7 +2539,7 @@
         },
         "cta": {
           "offer": "Saa see hind partneri pakkumisena",
-          "request": "Küsi partneri pakkumist",
+          "request": "Küsi pakkumist",
           "buyDirect": "Osta otse oma kontol",
           "createAccount": "Loo tasuta konto",
           "installCli": "Paigalda CLI",
@@ -2550,15 +2551,17 @@
           "licenseMany": "{{n}} litsentsi",
           "email": "Töö e-posti aadress",
           "submit": "Saada mulle pakkumine ja PDF",
-          "micro": "Mittesiduv. Hind kehtib 30 päeva. Müügikõnet ei tule, kui sa seda ise ei palu. Sertifitseeritud partner vastab e-postiga.",
+          "micro": "Mittesiduv. Hind kehtib 30 päeva. Müügikõnet ei tule, kui sa seda ise ei palu. Sinu nõusolekul vastab sertifitseeritud partner sinu riigis e-postiga; muidu ostad otse Rediaccilt.",
           "privacy": "Kasutatakse ainult selle hinnapakkumise jaoks. Võid oma nõusoleku igal ajal tagasi võtta, saates e-kirja meie privaatsusküsimuste kontaktile.",
           "privacyLink": "Privaatsuspoliitika",
           "done": {
             "heading": "Sinu hinnapakkumine on valmis",
             "nextPartner": "Saatsime sulle PDF-i e-postiga. {{partner}}, sinu piirkonna sertifitseeritud partner, saadab sulle pakkumise e-postiga.",
             "nextNoPartner": "Saatsime sulle PDF-i e-postiga. Sinu piirkonda ei teeninda veel ükski sertifitseeritud partner, seega midagi ei jagatud; võid osta otse oma kontol.",
-            "nextDirect": "Saatsime sulle PDF-i e-postiga. Partneriga ei jagatud midagi."
-          }
+            "nextDirect": "Saatsime sulle PDF-i e-postiga. Partneriga ei jagatud midagi.",
+            "nextRediacc": "Saatsime PDF-i sulle e-postiga. Partneriga ei jagatud midagi. Otse Rediaccilt pakkumise saamiseks võta meiega ühendust ja märgi pakkumise number."
+          },
+          "microQuoted": "Mittesiduv. Hind on kirjas pakkumises. Müügikõnet ei tule, kui sa seda ise ei palu. Sinu nõusolekul vastab sertifitseeritud partner sinu riigis e-postiga; muidu ostad otse Rediaccilt."
         },
         "band": {
           "legend": "Kui suur on sinu organisatsioon?",
@@ -2688,24 +2691,24 @@
         "planHeader": "Pakett",
         "bestFor": {
           "free": "Rediacci proovimiseks masinal, ilma registreerumata",
-          "community": "Ühele inimesele, kellel on mõni hoidla ja oma varundusmaht",
+          "community": "Ühele inimesele, kellel on mõni rakendus ja oma varundusmaht",
           "professionalFree": "Eraisikutele, haridusele, avatud lähtekoodile, mitteäriliseks kasutuseks ja väikestele organisatsioonidele",
           "professional": "Väikestele meeskondadele, kellel on mõni tootmismasin",
-          "business": "Kasvavatele meeskondadele, kes vajavad suuremaid hoidlaid, rohkem masinaid ja kohustuslikku ühekordset sisselogimist",
-          "enterprise": "{{n}} või rohkem litsentsi: samal ajal töötavad masinad, mitte omanduses olevad serverid. Ostetakse sertifitseeritud partneri kaudu."
+          "business": "Kasvavatele meeskondadele, kes vajavad suuremaid rakendusi, rohkem masinaid ja kohustuslikku ühekordset sisselogimist",
+          "enterprise": "{{n}} või rohkem litsentsi: samal ajal töötavad masinad, mitte omanduses olevad serverid. Sertifitseeritud partnerilt sinu riigis või otse Rediaccilt."
         },
         "priceNote": {
           "free": "{{name}}, uueneb iga {{hours}} tunni järel",
           "community": "{{name}} pakett, makseandmeid pole vaja",
           "professionalFree": "Tingimustele vastajale: vastus 24 tunni jooksul, 12 kuud, pikendatav"
         },
-        "enterprisePrice": "Hinnapakkumine partneri kaudu",
+        "enterprisePrice": "Hind küsimisel",
         "cta": {
           "free": "Paigalda CLI",
           "paid": "Vali pakett {{plan}}",
           "apply": "Taotle"
         },
-        "example": "Näide: {{licenses}} Professional litsentsi = {{repositories}} hoidlat, {{setups}} seadistust kuus.",
+        "example": "Näide: {{licenses}} Professional litsentsi = {{repositories}} rakendust, {{setups}} seadistust kuus.",
         "fairUse": {
           "line": "Õiglane kasutus: {{n}} uut tasuta litsentsi võrgu kohta iga {{hours}} tunni järel",
           "tip": "Võrk on üks IPv4-aadress või üks IPv6 /64. Uuendused ei lähe arvesse ja tasuta litsentsi saab uuendada piiramatult."
@@ -2741,7 +2744,8 @@
           "title": "Võrdle kahte paketti",
           "first": "Esimene pakett",
           "second": "Teine pakett",
-          "diffOnly": "Näita ainult erinevusi"
+          "diffOnly": "Näita ainult erinevusi",
+          "swapped": "Paketid vahetasid kohad: esimene {{first}}, teine {{second}}."
         },
         "fold": {
           "summary": "Võrdle kõiki piiranguid ja funktsioone",
@@ -2762,19 +2766,19 @@
             "tip": "Masinad, mis teevad samal ajal Rediacci tööd, mitte sinu omanduses olevad masinad. Piiri täitumisel uusi loomisi, kopeerimisi, teisaldamisi ja taastamisi ei panda järjekorda, vaid nendest keeldutakse, kuni mõni litsents vabaneb või lisad litsentse. Kuidas masinaid loetakse, on selgitatud kohe tabeli all."
           },
           "repositories": {
-            "label": "Hoidlad",
-            "tip": "Üks rakendus koos andmete ja seadetega, hoitud ühes krüptitud kettatõmmises. Veebipood koos andmebaasi ja üles laaditud failidega on üks hoidla. Koopiaid arvesse ei võeta. See ei ole git-hoidla.",
-            "example": "nt veebipood koos andmebaasiga = 1 hoidla",
+            "label": "Rakendused (hoidlad)",
+            "tip": "Üks rakendus koos andmete ja seadetega ühes krüptitud kettatõmmises, mida nimetatakse hoidlaks. Veebipood koos andmebaasi ja üles laaditud failidega on üks rakendus. Koopiaid arvesse ei võeta. See ei ole git-hoidla.",
+            "example": "nt veebipood koos andmebaasiga = 1 rakendus",
             "caption": "Kopeeri, varunda ja teisalda ühe tervikuna"
           },
           "repoSize": {
-            "label": "Suurim hoidla",
-            "tip": "Suurim üksik hoidla, mida pakett mahutab. Suurem andmemaht vajab kõrgemat paketti.",
+            "label": "Suurim rakendus (hoidla)",
+            "tip": "Suurim üksik rakendus koos andmetega, mida pakett mahutab. Suurem andmemaht vajab kõrgemat paketti.",
             "example": "nt veebipoe rakendus, andmebaas ja failid kokku"
           },
           "setups": {
             "label": "Serverite seadistusi kuus",
-            "tip": "Mitu serverit saab igas kuus luua või kopeerida. Server on hoidla töötav koopia. Iga uus või kopeeritud server läheb arvesse üks kord."
+            "tip": "Mitu serverit saab igas kuus luua või kopeerida. Server on rakenduse töötav koopia. Iga uus või kopeeritud server läheb arvesse üks kord."
           },
           "users": {
             "label": "Kasutajad",
@@ -2862,7 +2866,7 @@
           },
           "checkpoints": {
             "label": "Kontrollpunktid (rdc repo commit)",
-            "tip": "Kontrollpunkt salvestab kogu rakenduse (rakendus, andmebaas, failid), nii et sina või AI-agent näete, mis muutus, ja saate uuel koopial tagasi minna. Kontrollpunkte hoidlate piirangu hulka ei arvestata."
+            "tip": "Kontrollpunkt salvestab kogu rakenduse (rakendus, andmebaas, failid), nii et sina või AI-agent näete, mis muutus, ja saate uuel koopial tagasi minna. Kontrollpunkte rakenduste piirangu hulka ei arvestata."
           },
           "monthlyMachines": {
             "label": "Erinevaid masinaid litsentsi kohta kuus",
@@ -2895,7 +2899,7 @@
             "unlimitedLatest": "Viimased piiranguta",
             "keepAll": "Või säilita kõik, mahu piires"
           },
-          "freeRepositoriesTip": "Üks tasuta litsents hoidla kohta, igaüks {{gb}} GB.",
+          "freeRepositoriesTip": "Üks tasuta litsents rakenduse (hoidla) kohta, igaüks {{gb}} GB.",
           "days": "{{days}} päeva",
           "hosted": "{{size}} Rediacci majutatud ruumi",
           "notApplicable": "Ei kohaldu",
@@ -2939,11 +2943,23 @@
         "hostedFootnote": "Rediacci majutatud = Rediacc käitab seda meie taristul. Sinu serverid töötavad alati sinu omal.",
         "byoLine": "Kasuta igas paketis oma servereid, GPU-d, varunduse salvestusruumi ja AI-võtit ning alates Professional paketist ka oma identiteedipakkujat: Rediacc ei mõõda neid kunagi ega võta nende eest tasu.",
         "freeAccounts": "Üks tasuta organisatsioon inimese kohta ja üks tasuta Professional ettevõtte kohta. Hoidla jääb organisatsioonile, mis selle esimesena litsentsis.",
-        "caption": "Rediacci pakettide võrdlus: masinad, hoidlad, hoidla suurus, serverite seadistused, kasutajad ja varunduse salvestusruum",
+        "caption": "Rediacci pakettide võrdlus: masinad, rakendused, suurim rakendus, serverite seadistused, kasutajad ja varunduse salvestusruum",
         "bestForLabel": "Sobib kõige paremini",
         "bestForTip": "Kellele iga pakett kõige paremini sobib. Igaüks võib valida mis tahes paketi, mille piirangud sobivad.",
         "highlight": {
           "business": "Parim kasvavatele meeskondadele"
+        },
+        "ctaNote": {
+          "one": "1 litsents, aastane arveldus",
+          "many": "{{n}} litsentsi, aastane arveldus",
+          "over": "üle {{n}}",
+          "machines": "Masinaid kuus: kuni {{limit}}. Sinu suurus: {{n}}.",
+          "people": "Kasutajaid paketis: {{limit}}. Sinu suurus: {{n}}.",
+          "size": "Mahutab rakendusi kuni {{limit}}. Sinu suurus: {{n}}.",
+          "apps": "Rakendusi: kuni {{limit}}. Sinu suurus: {{n}}.",
+          "free": "Avab paigaldusjuhendi",
+          "community": "Avab registreerimise",
+          "enterprise": "Avab sellel lehel pakkumise vormi"
         }
       },
       "machinesBand": {
@@ -2965,7 +2981,7 @@
         "yourSize": "Sinu suurus",
         "machines": {
           "label": "Sinu masinad",
-          "helper": "Üks litsents katab kuus kuni {{perLicense}} masinat, korraga ühte. Mitmega korraga töötamiseks on igaühele vaja litsentsi.",
+          "helper": "Mitme korraga aktiivse masina puhul vajab igaüks oma litsentsi.",
           "helperLink": "Kuidas masinaid loetakse",
           "valueOne": "1 masin",
           "valueMany": "{{n}} masinat",
@@ -2988,12 +3004,14 @@
           "orFree": "või {{free}}",
           "spokenFree": "{{plan}}, {{licenses}}: {{yearly}} aastas või tasuta, kui vastad tingimustele.",
           "freeNote": "makseandmeid pole vaja",
-          "freeSub": "Korraga üks masin."
+          "freeSpecial": "{{price}} haridusele ja avatud lähtekoodile",
+          "spokenFreeSpecial": "{{plan}}, {{licenses}}: {{yearly}} aastas või tasuta haridusele ja avatud lähtekoodile."
         },
         "licenseOne": "1 litsents",
         "licenseMany": "Litsentse: {{n}}",
         "points": {
-          "enterprise": "Litsentse: {{n}} või rohkem, piirangud hinnapakkumises."
+          "enterprise": "Litsentse: {{n}} või rohkem, piirangud hinnapakkumises.",
+          "largeApp": "Üle {{size}} rakendused vajavad hinnapakkumist."
         },
         "dock": {
           "free": "{{price}}, makseandmeid pole vaja",
@@ -3018,7 +3036,7 @@
           "valueOne": "1 rakendus",
           "valueMany": "{{n}} rakendust",
           "valueMore": "üle {{n}} rakenduse",
-          "tip": "Üks rakendus koos andmebaasi, failide ja seadetega. Veebipood koos andmebaasi ja üles laaditud failidega on üks rakendus. Koopiaid ei loeta. Pakettide tabelis nimetatakse rakendust hoidlaks."
+          "tip": "Üks rakendus koos andmebaasi, failide ja seadetega. Veebipood koos andmebaasi ja üles laaditud failidega on üks rakendus. Koopiaid ei loeta. Rediaccis nimetatakse rakendust koos andmetega hoidlaks."
         },
         "over": "üle {{n}}",
         "included": {
@@ -3030,7 +3048,17 @@
           "sameAnyPeople": "Sama hind mis tahes arvu inimestega, kuni {{list}}."
         },
         "overShort": ">{{n}}",
-        "orMoreShort": "{{n}}+"
+        "orMoreShort": "{{n}}+",
+        "licenses": {
+          "one": "1 litsents: kuus kuni {{perLicense}} masinat, korraga üks.",
+          "many": "{{n}} litsentsi: kuus kuni {{machines}} masinat, korraga aktiivseid {{n}}.",
+          "free": "Kuus kuni {{perSlot}} masinat, korraga üks."
+        },
+        "elsewhere": {
+          "plan": "Sinu suurusele sobib {{plan}}.",
+          "free": "Sinu suurusele sobib Tasuta konto.",
+          "show": "Vaata jaotises „{{view}}“"
+        }
       },
       "faq": {
         "heading": "Korduma kippuvad küsimused",
@@ -3079,7 +3107,7 @@
           {
             "id": "billing",
             "question": "Kuidas arveldamine toimib?",
-            "answer": "Tasulised paketid arveldatakse kuu või aasta kaupa. Aastane arveldus säästab {{percent}}%. Kõrgemale paketile üleminek jõustub kohe ja selle eest esitatakse arve: arve tuleb tasuda kahe nädala jooksul pärast väljastamist ning kui see on veel nädal hiljem tasumata, naaseb pakett tasuta tasemele. Madalamale paketile üleminek rakendub järgmise arveldustsükli algusest, ilma trahvide ja tasudeta. Enterprise paketi eest esitab arve partner."
+            "answer": "Tasulised paketid arveldatakse kuu või aasta kaupa. Aastane arveldus säästab {{percent}}%. Kõrgemale paketile üleminek jõustub kohe ja selle eest esitatakse arve: arve tuleb tasuda kahe nädala jooksul pärast väljastamist ning kui see on veel nädal hiljem tasumata, naaseb pakett tasuta tasemele. Madalamale paketile üleminek rakendub järgmise arveldustsükli algusest, ilma trahvide ja tasudeta. Enterprise paketi eest esitab arve sertifitseeritud partner või Rediacc, olenevalt sellest, kes seda müüb."
           },
           {
             "id": "vat",
@@ -3100,7 +3128,7 @@
           {
             "id": "enterprise",
             "question": "Mida Enterprise sisaldab?",
-            "answer": "Enterprise algab {{enterpriseFrom}} litsentsist ehk {{enterpriseFrom}} samal ajal töötavast masinast, kus iga klastri sõlm loetakse üheks, mitte {{enterpriseFrom}} omanduses olevast serverist. See kohandatakse vajaduste järgi ja seda müüakse meie partnerite kaudu. Tingimused on läbiräägitavad, töökoormused jooksevad mitmel masinal ning see sisaldab pühendatud serveriruumi, kohandatud taastamislubadust ja 24/7/365 tuge. Lisaks turvaülevaatused ja regulaarsed harjutused."
+            "answer": "Enterprise algab {{enterpriseFrom}} litsentsist ehk {{enterpriseFrom}} samal ajal töötavast masinast, kus iga klastri sõlm loetakse üheks, mitte {{enterpriseFrom}} omanduses olevast serverist. See kohandatakse vajaduste järgi ja selle saab sertifitseeritud partnerilt sinu riigis või otse Rediaccilt. Tingimused on läbiräägitavad, töökoormused jooksevad mitmel masinal ning see sisaldab pühendatud serveriruumi, kohandatud taastamislubadust ja 24/7/365 tuge. Lisaks turvaülevaatused ja regulaarsed harjutused."
           },
           {
             "id": "servers",
@@ -3119,8 +3147,8 @@
       },
       "hero": {
         "title": "Rediacci hinnad",
-        "subtitle": "Tasulised paketid alates {{price}} litsentsi kohta kuus.",
-        "start": "Alusta tasuta: ilma kontota, tasuta kontoga või tasuta Professional paketiga, kui vastad tingimustele."
+        "subtitle": "Alusta tasuta, tasulised paketid alates {{price}} litsentsi kohta kuus.",
+        "start": "Rediacc kopeerib, varundab ja teisaldab sinu rakendusi koos andmetega sinu enda serverites."
       },
       "meta": {
         "description": "Alusta tasuta: ilma kontota või tasuta kontoga. Tingimustele vastajatele on Professional tasuta, tasulised paketid arvega. Peidetud tasusid pole.",
@@ -3136,7 +3164,7 @@
           "name": "Business"
         },
         "enterprise": {
-          "description": "40 või rohkem ujuvat litsentsi, müügil partnerite kaudu nende enda hindade ja tingimustega.",
+          "description": "40 või rohkem ujuvat litsentsi. Sertifitseeritud partnerilt sinu riigis või otse Rediaccilt.",
           "name": "Enterprise"
         },
         "community": {
@@ -3308,7 +3336,7 @@
         "contactUs": "Kohandatud hind",
         "cta": {
           "enterprise": {
-            "primary": "Koosta oma pakkumine"
+            "primary": "Küsi pakkumist"
           }
         },
         "perLicense": "litsentsi kohta",
@@ -3666,7 +3694,7 @@
             },
             "paidTiers": {
               "content": [
-                "Tasulised tellimused (Professional {{professionalMonthlyPrice}} kuus või {{professionalAnnualPrice}} aastas ujuvlitsentsi kohta ning Business {{businessMonthlyPrice}} kuus või {{businessAnnualPrice}} aastas ujuvlitsentsi kohta) arveldatakse ette kuu või aasta kaupa. Enterprise'i paketid lepitakse kokku eraldi meie partnerite kaudu. Kuna neid teenuseid osutatakse digitaalselt ja ressursid eraldatakse tasulise tellimuse algusega, ei tagastata tellimusi üldjuhul.",
+                "Tasulised tellimused (Professional {{professionalMonthlyPrice}} kuus või {{professionalAnnualPrice}} aastas ujuvlitsentsi kohta ning Business {{businessMonthlyPrice}} kuus või {{businessAnnualPrice}} aastas ujuvlitsentsi kohta) arveldatakse ette kuu või aasta kaupa. Enterprise'i paketid lepitakse kokku eraldi, sertifitseeritud partneri kaudu või otse Rediacciga. Kuna neid teenuseid osutatakse digitaalselt ja ressursid eraldatakse tasulise tellimuse algusega, ei tagastata tellimusi üldjuhul.",
                 "Siiski pakume tagastusi järgmistel asjaoludel:"
               ],
               "items": [

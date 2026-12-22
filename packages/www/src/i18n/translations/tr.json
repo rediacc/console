@@ -2486,7 +2486,7 @@
     },
     "pricing": {
       "calculator": {
-        "description": "Yukarıdaki boyutunuzu kullanır. Planı, sınırlarını ve gerekçelerini görmek için kim olduğunuzu ekleyin, ardından bir PDF fiyat teklifi veya iş ortağı teklifi alın. Siz istemedikçe hiçbir şey kaydedilmez.",
+        "description": "Yukarıdaki boyutunuzu kullanır. Planı, sınırlarını ve gerekçelerini görmek için kim olduğunuzu ekleyin, ardından bir PDF fiyat teklifi ya da bir satış teklifi alın. Siz istemedikçe hiçbir şey kaydedilmez.",
         "fields": {
           "cpus": "En büyük makinenin CPU sayısı",
           "repositories": "Depolar",
@@ -2513,7 +2513,8 @@
           "download": "Teklifi PDF olarak indirin",
           "error": "Teklif oluşturulamadı. Bilgileri kontrol edip yeniden deneyin.",
           "number": "Teklif {{number}}, son geçerlilik tarihi {{date}}.",
-          "working": "Teklif hazırlanıyor"
+          "working": "Teklif hazırlanıyor",
+          "numberQuoted": "Fiyat teklifi {{number}}: fiyat talep üzerine."
         },
         "stepper": {},
         "qualify": {},
@@ -2531,7 +2532,7 @@
         },
         "cta": {
           "offer": "Bu fiyatı iş ortağı teklifi olarak alın",
-          "request": "İş ortağı teklifi isteyin",
+          "request": "Teklif isteyin",
           "buyDirect": "Doğrudan hesabınızdan satın alın",
           "createAccount": "Ücretsiz hesap oluştur",
           "installCli": "CLI'ı kurun",
@@ -2543,15 +2544,17 @@
           "licenseMany": "{{n}} lisans",
           "email": "İş e-postası",
           "submit": "Teklifimi ve PDF'i gönderin",
-          "micro": "Bağlayıcı değildir. Fiyat 30 gün korunur. Siz istemedikçe satış araması yapılmaz. Sertifikalı bir iş ortağı e-postayla yanıt verir.",
+          "micro": "Bağlayıcı değildir. Fiyat 30 gün korunur. Siz istemedikçe satış araması yapılmaz. Onay verirseniz ülkenizdeki sertifikalı bir iş ortağı e-postayla yanıt verir; vermezseniz doğrudan Rediacc'ten satın alırsınız.",
           "privacy": "Yalnızca bu fiyat teklifi için kullanılır. Gizlilik irtibat adresimize e-posta göndererek onayınızı istediğiniz zaman geri çekebilirsiniz.",
           "privacyLink": "Gizlilik Politikası",
           "done": {
             "heading": "Fiyat teklifiniz hazır",
             "nextPartner": "PDF'i size e-postayla gönderdik. Bölgenizdeki sertifikalı iş ortağı {{partner}}, size e-postayla bir teklif gönderecek.",
             "nextNoPartner": "PDF'i size e-postayla gönderdik. Bölgenizde henüz sertifikalı bir iş ortağı bulunmadığı için hiçbir bilgi paylaşılmadı; doğrudan hesabınızdan satın alabilirsiniz.",
-            "nextDirect": "PDF'i size e-postayla gönderdik. Hiçbir bilgi bir iş ortağıyla paylaşılmadı."
-          }
+            "nextDirect": "PDF'i size e-postayla gönderdik. Hiçbir bilgi bir iş ortağıyla paylaşılmadı.",
+            "nextRediacc": "PDF'i size e-postayla gönderdik. Hiçbir iş ortağıyla bilgi paylaşılmadı. Doğrudan Rediacc'ten teklif almak için fiyat teklifi numarasıyla bize ulaşın."
+          },
+          "microQuoted": "Bağlayıcı değildir. Fiyat teklifte belirtilir. Siz istemedikçe satış araması yapılmaz. Onay verirseniz ülkenizdeki sertifikalı bir iş ortağı e-postayla yanıt verir; vermezseniz doğrudan Rediacc'ten satın alırsınız."
         },
         "band": {
           "legend": "Kuruluşunuz ne büyüklükte?",
@@ -2681,24 +2684,24 @@
         "planHeader": "Planlar",
         "bestFor": {
           "free": "Kayıt olmadan Rediacc'ı bir makinede denemek",
-          "community": "Birkaç deposu ve kendi yedekleme depolaması olan tek kişi",
+          "community": "Birkaç uygulaması ve kendi yedekleme depolaması olan tek kişi",
           "professionalFree": "Bireyler, eğitim, açık kaynak, ticari olmayan kullanım ve küçük kuruluşlar",
           "professional": "Birkaç üretim makinesi çalıştıran küçük ekipler",
-          "business": "Daha büyük depolara, daha fazla makineye ve zorunlu tek oturum açmaya ihtiyaç duyan büyüyen ekipler",
-          "enterprise": "{{n}} veya daha fazla lisans: sahip olunan sunucular değil, aynı anda çalışan makineler. Sertifikalı bir iş ortağından satın alınır."
+          "business": "Daha büyük uygulamalara, daha fazla makineye ve zorunlu tek oturum açmaya ihtiyaç duyan büyüyen ekipler",
+          "enterprise": "{{n}} veya daha fazla lisans: sahip olunan sunucular değil, aynı anda çalışan makineler. Ülkenizdeki sertifikalı bir iş ortağından veya doğrudan Rediacc'ten."
         },
         "priceNote": {
           "free": "{{name}}, {{hours}} saatte bir yenilenir",
           "community": "{{name}} plan, ödeme bilgisi gerekmez",
           "professionalFree": "Koşulları karşılıyorsanız: 24 saat içinde yanıt, 12 ay, yenilenebilir"
         },
-        "enterprisePrice": "İş ortağı üzerinden teklif",
+        "enterprisePrice": "Fiyat talep üzerine",
         "cta": {
           "free": "CLI'ı kurun",
           "paid": "{{plan}} planını seçin",
           "apply": "Başvurun"
         },
-        "example": "Örnek: {{licenses}} Professional lisansı = {{repositories}} depo, ayda {{setups}} kurulum.",
+        "example": "Örnek: {{licenses}} Professional lisansı = {{repositories}} uygulama, ayda {{setups}} kurulum.",
         "fairUse": {
           "line": "Adil kullanım: her ağ için {{hours}} saatte bir {{n}} yeni Ücretsiz Lisans",
           "tip": "Bir ağ, tek bir IPv4 adresi veya tek bir IPv6 /64 bloğudur. Yenilemeler sayılmaz; Ücretsiz Lisans sınırsız yenilenir."
@@ -2734,7 +2737,8 @@
           "title": "İki planı karşılaştırın",
           "first": "Birinci plan",
           "second": "İkinci plan",
-          "diffOnly": "Yalnızca farkları göster"
+          "diffOnly": "Yalnızca farkları göster",
+          "swapped": "İki plan yer değiştirdi: birinci {{first}}, ikinci {{second}}."
         },
         "fold": {
           "summary": "Tüm limitleri ve özellikleri karşılaştırın",
@@ -2755,19 +2759,19 @@
             "tip": "Sahip olduğunuz makineler değil, aynı anda Rediacc işi yapan makineler. Sınıra ulaşıldığında yeni oluşturma, kopyalama, taşıma ve geri yükleme işlemleri sıraya alınmaz; bir lisans boşalana veya lisans ekleyene kadar reddedilir. Makinelerin nasıl sayıldığı tablonun hemen altında açıklanır."
           },
           "repositories": {
-            "label": "Depolar",
-            "tip": "Verileri ve ayarlarıyla birlikte, tek bir şifreli disk imajında tutulan tek bir uygulama. Veritabanı ve yüklenen dosyalarıyla bir web mağazası tek bir depodur. Kopyalar sayılmaz. Bir git deposu değildir.",
-            "example": "ör. veritabanıyla bir web mağazası = 1 depo",
+            "label": "Uygulamalar (depolar)",
+            "tip": "Verileri ve ayarlarıyla birlikte, depo adı verilen tek bir şifreli disk imajında tutulan tek bir uygulama. Veritabanı ve yüklenen dosyalarıyla bir web mağazası tek bir uygulamadır. Kopyalar sayılmaz. Bir git deposu değildir.",
+            "example": "ör. veritabanıyla bir web mağazası = 1 uygulama",
             "caption": "Tek parça olarak kopyalayın, yedekleyin ve taşıyın"
           },
           "repoSize": {
-            "label": "En büyük depo",
-            "tip": "Planın barındırabildiği en büyük tek depo. Daha büyük veriler için daha üst bir plan gerekir.",
+            "label": "En büyük uygulama (depo)",
+            "tip": "Planın barındırabildiği, verileriyle birlikte en büyük tek uygulama. Daha büyük veriler için daha üst bir plan gerekir.",
             "example": "ör. web mağazasının uygulaması, veritabanı ve dosyaları birlikte"
           },
           "setups": {
             "label": "Aylık sunucu kurulumu",
-            "tip": "Her ay kaç sunucu oluşturulabileceği veya kopyalanabileceği. Sunucu, bir deponun çalışan kopyasıdır. Her yeni ya da kopyalanan sunucu bir kez sayılır."
+            "tip": "Her ay kaç sunucu oluşturulabileceği veya kopyalanabileceği. Sunucu, bir uygulamanın çalışan kopyasıdır. Her yeni ya da kopyalanan sunucu bir kez sayılır."
           },
           "users": {
             "label": "Kullanıcılar",
@@ -2855,7 +2859,7 @@
           },
           "checkpoints": {
             "label": "Kontrol noktaları (rdc repo commit)",
-            "tip": "Kontrol noktası tüm uygulamayı (uygulama, veritabanı, dosyalar) kaydeder; böylece siz veya bir yapay zeka ajanı neyin değiştiğini görebilir ve yeni bir kopyada geri dönebilir. Kontrol noktaları depo sınırınıza sayılmaz."
+            "tip": "Kontrol noktası tüm uygulamayı (uygulama, veritabanı, dosyalar) kaydeder; böylece siz veya bir yapay zeka ajanı neyin değiştiğini görebilir ve yeni bir kopyada geri dönebilir. Kontrol noktaları uygulama sınırınıza sayılmaz."
           },
           "monthlyMachines": {
             "label": "Lisans başına aylık farklı makine",
@@ -2888,7 +2892,7 @@
             "unlimitedLatest": "Sınırsız en son",
             "keepAll": "Ya da depolama el verdiğince tümü"
           },
-          "freeRepositoriesTip": "Depo başına bir Ücretsiz Lisans, her biri {{gb}} GB.",
+          "freeRepositoriesTip": "Uygulama (depo) başına bir Ücretsiz Lisans, her biri {{gb}} GB.",
           "days": "{{days}} gün",
           "hosted": "Rediacc tarafından barındırılan {{size}}",
           "notApplicable": "Geçerli değil",
@@ -2932,11 +2936,23 @@
         "hostedFootnote": "Rediacc tarafından barındırılan = Rediacc tarafından kendi altyapımızda işletilir. Sunucularınız her zaman sizin altyapınızda çalışır.",
         "byoLine": "Her planda kendi sunucularınızı, GPU'nuzu, yedekleme depolamanızı ve yapay zeka anahtarınızı, Professional'dan itibaren de kimlik sağlayıcınızı kullanın: Rediacc bunları asla ölçmez ve ücretlendirmez.",
         "freeAccounts": "Kişi başına bir ücretsiz kuruluş ve şirket başına bir ücretsiz Professional. Bir depo, onu ilk lisanslayan kuruluşta kalır.",
-        "caption": "Rediacc planlarının karşılaştırması: makineler, depolar, depo boyutu, sunucu kurulumları, kullanıcılar ve yedekleme depolaması",
+        "caption": "Rediacc planlarının karşılaştırması: makineler, uygulamalar, en büyük uygulama, sunucu kurulumları, kullanıcılar ve yedekleme depolaması",
         "bestForLabel": "Kimler için",
         "bestForTip": "Her planın en uygun olduğu kullanıcılar. Limitleri yeten her planı herkes seçebilir.",
         "highlight": {
           "business": "Büyüyen ekipler için en iyisi"
+        },
+        "ctaNote": {
+          "one": "1 lisans, yıllık faturalanır",
+          "many": "{{n}} lisans, yıllık faturalanır",
+          "over": "{{n}} üzeri",
+          "machines": "Ayda en fazla {{limit}} makineyi kapsar. Boyutunuz: {{n}}.",
+          "people": "Dahil kullanıcı: {{limit}}. Boyutunuz: {{n}}.",
+          "size": "Uygulama boyutu sınırı: {{limit}}. Boyutunuz: {{n}}.",
+          "apps": "En fazla {{limit}} uygulamayı kapsar. Boyutunuz: {{n}}.",
+          "free": "Kurulum rehberini açar",
+          "community": "Kayıt sayfasını açar",
+          "enterprise": "Bu sayfadaki teklif formunu açar"
         }
       },
       "machinesBand": {
@@ -2958,7 +2974,7 @@
         "yourSize": "Boyutunuz",
         "machines": {
           "label": "Çalıştırdığınız makineler",
-          "helper": "Tek lisans, her seferinde biri olmak üzere ayda en fazla {{perLicense}} makineyi kapsar. Birkaçında aynı anda çalışmak her biri için bir lisans gerektirir.",
+          "helper": "Aynı anda birkaç makine için her birine bir lisans gerekir.",
           "helperLink": "Makineler nasıl sayılır",
           "valueOne": "1 makine",
           "valueMany": "{{n}} makine",
@@ -2981,12 +2997,14 @@
           "orFree": "veya {{free}}",
           "spokenFree": "{{plan}}, {{licenses}}: yıllık {{yearly}} veya koşulları karşılıyorsanız ücretsiz.",
           "freeNote": "ödeme bilgisi gerekmez",
-          "freeSub": "Her seferinde bir makine."
+          "freeSpecial": "eğitim ve açık kaynak için {{price}}",
+          "spokenFreeSpecial": "{{plan}}, {{licenses}}: yıllık {{yearly}} veya eğitim ve açık kaynak için ücretsiz."
         },
         "licenseOne": "1 lisans",
         "licenseMany": "{{n}} lisans",
         "points": {
-          "enterprise": "{{n}} veya daha fazla lisans, sınırlar teklifinizde."
+          "enterprise": "{{n}} veya daha fazla lisans, sınırlar teklifinizde.",
+          "largeApp": "{{size}} üzeri uygulamalar için fiyat teklifi gerekir."
         },
         "dock": {
           "free": "{{price}}, ödeme bilgisi gerekmez",
@@ -3011,7 +3029,7 @@
           "valueOne": "1 uygulama",
           "valueMany": "{{n}} uygulama",
           "valueMore": "{{n}} üzeri uygulama",
-          "tip": "Veritabanı, dosyaları ve ayarlarıyla tek bir uygulama. Veritabanı ve yüklenen dosyalarıyla bir web mağazası tek bir uygulamadır. Kopyalar sayılmaz. Plan tablosu uygulamaya depo der."
+          "tip": "Veritabanı, dosyaları ve ayarlarıyla tek bir uygulama. Veritabanı ve yüklenen dosyalarıyla bir web mağazası tek bir uygulamadır. Kopyalar sayılmaz. Rediacc, verileriyle birlikte bir uygulamaya depo der."
         },
         "over": "{{n}} üzeri",
         "included": {
@@ -3023,7 +3041,17 @@
           "sameAnyPeople": "Kişi sayısı ne olursa olsun {{list}} sınırına kadar fiyat aynı."
         },
         "overShort": ">{{n}}",
-        "orMoreShort": "{{n}}+"
+        "orMoreShort": "{{n}}+",
+        "licenses": {
+          "one": "1 lisans: ayda en fazla {{perLicense}} makine, her seferinde biri.",
+          "many": "{{n}} lisans: ayda en fazla {{machines}} makine, aynı anda {{n}}.",
+          "free": "Ayda en fazla {{perSlot}} makine, her seferinde biri."
+        },
+        "elsewhere": {
+          "plan": "Boyutunuz {{plan}} planına uyuyor.",
+          "free": "Boyutunuz Ücretsiz hesaba uyuyor.",
+          "show": "“{{view}}” sekmesinde görün"
+        }
       },
       "faq": {
         "heading": "Sıkça Sorulan Sorular",
@@ -3072,7 +3100,7 @@
           {
             "id": "billing",
             "question": "Faturalandırma nasıl işliyor?",
-            "answer": "Ücretli planlar aylık ya da yıllık faturalanır. Yıllık ödemede %{{percent}} tasarruf edersiniz. Yükseltme hemen geçerli olur ve faturalandırılır: fatura, kesildikten iki hafta sonra ödenmelidir; bir hafta daha ödenmezse plan ücretsiz seviyeye döner. Plan düşürmeleri bir sonraki fatura döneminin başında uygulanır; ceza veya ücret alınmaz. Enterprise, iş ortağı tarafından faturalandırılır."
+            "answer": "Ücretli planlar aylık ya da yıllık faturalanır. Yıllık ödemede %{{percent}} tasarruf edersiniz. Yükseltme hemen geçerli olur ve faturalandırılır: fatura, kesildikten iki hafta sonra ödenmelidir; bir hafta daha ödenmezse plan ücretsiz seviyeye döner. Plan düşürmeleri bir sonraki fatura döneminin başında uygulanır; ceza veya ücret alınmaz. Enterprise, satışı hangisi yapıyorsa o tarafından, yani sertifikalı iş ortağı veya Rediacc tarafından faturalandırılır."
           },
           {
             "id": "vat",
@@ -3093,7 +3121,7 @@
           {
             "id": "enterprise",
             "question": "Enterprise neleri içerir?",
-            "answer": "Enterprise {{enterpriseFrom}} lisanstan başlar; yani sahip olunan {{enterpriseFrom}} sunucu değil, her küme düğümü bir sayılarak aynı anda çalışan {{enterpriseFrom}} makine. İhtiyaca göre kurulur ve iş ortaklarımız aracılığıyla satılır. Koşullar pazarlığa açıktır, iş yükleri birden çok makinede çalışır ve özel sunucu alanı, özel bir kurtarma taahhüdü ve 7/24/365 destek içerir. Buna güvenlik incelemeleri ve düzenli tatbikatlar eklenir."
+            "answer": "Enterprise {{enterpriseFrom}} lisanstan başlar; yani sahip olunan {{enterpriseFrom}} sunucu değil, her küme düğümü bir sayılarak aynı anda çalışan {{enterpriseFrom}} makine. İhtiyaca göre kurulur ve ülkenizdeki sertifikalı bir iş ortağından veya doğrudan Rediacc'ten alınır. Koşullar pazarlığa açıktır, iş yükleri birden çok makinede çalışır ve özel sunucu alanı, özel bir kurtarma taahhüdü ve 7/24/365 destek içerir. Buna güvenlik incelemeleri ve düzenli tatbikatlar eklenir."
           },
           {
             "id": "servers",
@@ -3112,8 +3140,8 @@
       },
       "hero": {
         "title": "Rediacc fiyatlandırması",
-        "subtitle": "Ücretli planlar lisans başına aylık {{price}} fiyatından başlar.",
-        "start": "Hesapsız, ücretsiz bir hesapla veya koşulları karşılıyorsanız ücretsiz Professional ile ücretsiz başlayın."
+        "subtitle": "Ücretsiz başlayın; ücretli planlar lisans başına aylık {{price}} fiyatından başlar.",
+        "start": "Rediacc, uygulamalarınızı verileriyle birlikte kendi sunucularınızda kopyalar, yedekler ve taşır."
       },
       "meta": {
         "description": "Hesapsız ya da ücretsiz bir hesapla ücretsiz başlayın. Professional, koşulları karşılayanlar için ücretsizdir; ücretli planlar faturalanır. Gizli ücret yok.",
@@ -3129,7 +3157,7 @@
           "name": "Business"
         },
         "enterprise": {
-          "description": "40 veya daha fazla slot, kendi fiyat ve koşullarını belirleyen iş ortakları üzerinden satılır.",
+          "description": "40 veya daha fazla kayan lisans. Ülkenizdeki sertifikalı bir iş ortağından veya doğrudan Rediacc'ten.",
           "name": "Enterprise"
         },
         "community": {
@@ -3301,7 +3329,7 @@
         "contactUs": "Özel fiyat",
         "cta": {
           "enterprise": {
-            "primary": "Teklifinizi oluşturun"
+            "primary": "Teklif isteyin"
           }
         },
         "perLicense": "lisans başına",
@@ -3649,7 +3677,7 @@
             },
             "paidTiers": {
               "content": [
-                "Ücretli abonelikler (Professional kayan lisans başına aylık {{professionalMonthlyPrice}} veya yıllık {{professionalAnnualPrice}}, Business kayan lisans başına aylık {{businessMonthlyPrice}} veya yıllık {{businessAnnualPrice}}) aylık ya da yıllık olarak peşin faturalandırılır. Enterprise planları iş ortaklarımız aracılığıyla ayrıca düzenlenir. Bu hizmetler dijital olarak sunulduğundan ve kaynaklar ücretli abonelik başladığında tahsis edildiğinden, abonelikler genel olarak iade edilemez.",
+                "Ücretli abonelikler (Professional kayan lisans başına aylık {{professionalMonthlyPrice}} veya yıllık {{professionalAnnualPrice}}, Business kayan lisans başına aylık {{businessMonthlyPrice}} veya yıllık {{businessAnnualPrice}}) aylık ya da yıllık olarak peşin faturalandırılır. Enterprise planları, sertifikalı bir iş ortağı aracılığıyla veya doğrudan Rediacc ile ayrıca düzenlenir. Bu hizmetler dijital olarak sunulduğundan ve kaynaklar ücretli abonelik başladığında tahsis edildiğinden, abonelikler genel olarak iade edilemez.",
                 "Ancak aşağıdaki durumlarda iade sunuyoruz:"
               ],
               "items": [

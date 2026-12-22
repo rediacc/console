@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.1
 language: de
-sourceHash: "9d744232870b3782"
+sourceHash: "dcc886e5a8c9e94f"
 sourceCommit: "43462924e7e06e84093c7bae1192bfc215e0ed55"
 ---
 
@@ -42,7 +42,7 @@ Die Nutzungsseite des Portals und `rdc plan status -m <machine>` zeigen die Zahl
 
 ## Cluster
 
-Clustering wird über Partner als Teil einer Enterprise-Vereinbarung verkauft. Eine Selbstbedienung über das Portal gibt es dafür nicht.
+Clustering ist Teil einer Enterprise-Vereinbarung, von einem zertifizierten Partner in Ihrem Land oder direkt von Rediacc. Eine Selbstbedienung über das Portal gibt es dafür nicht.
 
 1. **Ein Node ist eine Maschine.** Ein Cluster hat keine Lizenzidentität. Jeder Node zählt wie eine eigenständige Maschine.
 2. **Kein Pooling.** Ein Node belegt seinen eigenen Slot, sobald erstmals ein Repository darauf platziert wird, mit derselben Haltezeit von 5 Stunden.

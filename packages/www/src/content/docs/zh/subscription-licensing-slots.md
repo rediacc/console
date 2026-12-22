@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: zh
-sourceHash: "9d744232870b3782"
-sourceCommit: "43462924e7e06e84093c7bae1192bfc215e0ed55"
+sourceHash: "dcc886e5a8c9e94f"
+sourceCommit: "d70e522df19cda3102569ac14254f1ff060e34b5"
 ---
 
 # 机器槽位与集群
@@ -42,7 +42,7 @@ sourceCommit: "43462924e7e06e84093c7bae1192bfc215e0ed55"
 
 ## 集群
 
-集群功能通过合作伙伴作为 Enterprise 协议的一部分销售，不是自助选项。
+集群功能是 Enterprise 协议的一部分，可通过你所在国家/地区的认证合作伙伴购买，也可直接向 Rediacc 购买。它不是自助选项。
 
 1. **节点就是机器。** 集群没有许可标识。每个节点都像独立的机器一样计数。
 2. **不能合并。** 节点在第一次有仓库放置到它上面时占用自己的槽位，保留时间同样是 5 小时。

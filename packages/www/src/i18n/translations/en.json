@@ -2664,7 +2664,7 @@
             "paidTiers": {
               "title": "2.2 Paid Tiers",
               "content": [
-                "Paid subscriptions (Professional at {{professionalMonthlyPrice}}/month or {{professionalAnnualPrice}}/year per floating license, and Business at {{businessMonthlyPrice}}/month or {{businessAnnualPrice}}/year per floating license) are billed in advance on a monthly or annual basis. Enterprise plans are arranged separately through our partners. Because these services are delivered digitally and resources are provisioned when a paid subscription begins, subscriptions are generally non-refundable.",
+                "Paid subscriptions (Professional at {{professionalMonthlyPrice}}/month or {{professionalAnnualPrice}}/year per floating license, and Business at {{businessMonthlyPrice}}/month or {{businessAnnualPrice}}/year per floating license) are billed in advance on a monthly or annual basis. Enterprise plans are arranged separately, through a certified partner or directly with Rediacc. Because these services are delivered digitally and resources are provisioned when a paid subscription begins, subscriptions are generally non-refundable.",
                 "However, we offer refunds in the following circumstances:"
               ],
               "items": [

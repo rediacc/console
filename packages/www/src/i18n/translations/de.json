@@ -2503,7 +2503,7 @@
     },
     "pricing": {
       "calculator": {
-        "description": "Nutzt Ihre Größe von oben. Geben Sie an, wer Sie sind, um den Tarif, seine Limits und die Gründe zu sehen, und fordern Sie dann ein PDF-Angebot oder ein Partnerangebot an. Gespeichert wird erst, wenn Sie es anfordern.",
+        "description": "Nutzt Ihre Größe von oben. Geben Sie an, wer Sie sind, um den Tarif, seine Limits und die Gründe zu sehen, und holen Sie sich dann ein PDF-Preisangebot oder ein Angebot. Gespeichert wird erst, wenn Sie es anfordern.",
         "fields": {
           "cpus": "CPUs der größten Maschine",
           "repositories": "Anzahl der Repositories",
@@ -2530,7 +2530,8 @@
           "download": "Angebot als PDF herunterladen",
           "error": "Das Angebot konnte nicht erstellt werden. Bitte Angaben prüfen und erneut versuchen.",
           "number": "Angebot {{number}}, gültig bis {{date}}.",
-          "working": "Angebot wird erstellt"
+          "working": "Angebot wird erstellt",
+          "numberQuoted": "Preisangebot {{number}}: Preis auf Anfrage."
         },
         "stepper": {},
         "qualify": {},
@@ -2548,7 +2549,7 @@
         },
         "cta": {
           "offer": "Diesen Preis als Partnerangebot erhalten",
-          "request": "Partnerangebot anfordern",
+          "request": "Angebot anfordern",
           "buyDirect": "Direkt in Ihrem Konto kaufen",
           "createAccount": "Kostenloses Konto erstellen",
           "installCli": "CLI installieren",
@@ -2560,15 +2561,17 @@
           "licenseMany": "{{n}} Lizenzen",
           "email": "Geschäftliche E-Mail-Adresse",
           "submit": "Angebot und PDF an mich senden",
-          "micro": "Unverbindlich. Der Preis gilt 30 Tage. Kein Verkaufsgespräch, außer Sie wünschen es. Ein zertifizierter Partner antwortet per E-Mail.",
+          "micro": "Unverbindlich. Der Preis gilt 30 Tage. Kein Verkaufsgespräch, außer Sie wünschen es. Mit Ihrer Zustimmung antwortet ein zertifizierter Partner in Ihrem Land per E-Mail; andernfalls kaufen Sie direkt bei Rediacc.",
           "privacy": "Wird nur für dieses Angebot verwendet. Sie können Ihre Einwilligung jederzeit durch eine E-Mail an unseren Ansprechpartner für Datenschutz widerrufen.",
           "privacyLink": "Datenschutzerklärung",
           "done": {
             "heading": "Ihr Angebot ist fertig",
             "nextPartner": "Wir haben Ihnen das PDF per E-Mail geschickt. {{partner}}, ein zertifizierter Partner in Ihrer Region, sendet Ihnen ein Angebot per E-Mail.",
             "nextNoPartner": "Wir haben Ihnen das PDF per E-Mail geschickt. In Ihrer Region gibt es noch keinen zertifizierten Partner, daher wurde nichts weitergegeben; Sie können direkt in Ihrem Konto kaufen.",
-            "nextDirect": "Wir haben Ihnen das PDF per E-Mail geschickt. Es wurde nichts an einen Partner weitergegeben."
-          }
+            "nextDirect": "Wir haben Ihnen das PDF per E-Mail geschickt. Es wurde nichts an einen Partner weitergegeben.",
+            "nextRediacc": "Wir haben Ihnen das PDF per E-Mail geschickt. Nichts wurde an einen Partner weitergegeben. Für ein Angebot direkt von Rediacc kontaktieren Sie uns mit der Angebotsnummer."
+          },
+          "microQuoted": "Unverbindlich. Das Angebot nennt den Preis. Kein Verkaufsgespräch, außer Sie wünschen es. Mit Ihrer Zustimmung antwortet ein zertifizierter Partner in Ihrem Land per E-Mail; andernfalls kaufen Sie direkt bei Rediacc."
         },
         "band": {
           "legend": "Wie groß ist Ihre Organisation?",
@@ -2698,24 +2701,24 @@
         "planHeader": "Tarif",
         "bestFor": {
           "free": "Rediacc auf einer Maschine ausprobieren, ohne Registrierung",
-          "community": "Eine Person mit wenigen Repositories und eigenem Backup-Speicher",
+          "community": "Eine Person mit wenigen Apps und eigenem Backup-Speicher",
           "professionalFree": "Einzelpersonen, Bildung, Open Source, nichtkommerzielle Nutzung und kleine Organisationen",
           "professional": "Kleine Teams mit einigen Produktionsmaschinen",
-          "business": "Wachsende Teams, die größere Repositories, mehr Maschinen und verpflichtendes Single Sign-on brauchen",
-          "enterprise": "{{n}} oder mehr Lizenzen: gleichzeitig arbeitende Maschinen, nicht Server in Ihrem Besitz. Erworben über einen zertifizierten Partner."
+          "business": "Wachsende Teams, die größere Apps, mehr Maschinen und verpflichtendes Single Sign-on brauchen",
+          "enterprise": "{{n}} oder mehr Lizenzen: gleichzeitig arbeitende Maschinen, nicht Server in Ihrem Besitz. Von einem zertifizierten Partner in Ihrem Land oder direkt von Rediacc."
         },
         "priceNote": {
           "free": "{{name}}, wird alle {{hours}} Stunden erneuert",
           "community": "{{name}}-Tarif, ohne Zahlungsdaten",
           "professionalFree": "Bei Erfüllung der Voraussetzungen: Antwort innerhalb von 24 Stunden, 12 Monate, verlängerbar"
         },
-        "enterprisePrice": "Angebot über einen Partner",
+        "enterprisePrice": "Preis auf Anfrage",
         "cta": {
           "free": "CLI installieren",
           "paid": "{{plan}} wählen",
           "apply": "Bewerben"
         },
-        "example": "Beispiel: {{licenses}} Professional-Lizenzen = {{repositories}} Repositories, {{setups}} Setups pro Monat.",
+        "example": "Beispiel: {{licenses}} Professional-Lizenzen = {{repositories}} Apps, {{setups}} Setups pro Monat.",
         "fairUse": {
           "line": "Faire Nutzung: {{n}} neue Kostenlose Lizenzen pro Netzwerk alle {{hours}} Stunden",
           "tip": "Ein Netzwerk ist eine IPv4-Adresse oder ein IPv6-/64-Präfix. Verlängerungen zählen nicht, und eine Kostenlose Lizenz lässt sich unbegrenzt verlängern."
@@ -2751,7 +2754,8 @@
           "title": "Zwei Tarife vergleichen",
           "first": "Erster Tarif",
           "second": "Zweiter Tarif",
-          "diffOnly": "Nur Unterschiede anzeigen"
+          "diffOnly": "Nur Unterschiede anzeigen",
+          "swapped": "Die beiden Tarife haben die Plätze getauscht: {{first}} zuerst, {{second}} danach."
         },
         "fold": {
           "summary": "Alle Limits und Funktionen vergleichen",
@@ -2772,19 +2776,19 @@
             "tip": "Maschinen, die gleichzeitig für Rediacc arbeiten, nicht Maschinen, die Sie besitzen. Ist das Limit erreicht, werden neue Erstellungen, Kopien, Verschiebungen und Wiederherstellungen abgelehnt, nicht in eine Warteschlange gestellt, bis eine Lizenz frei wird oder Sie Lizenzen hinzufügen. Wie Maschinen gezählt werden, steht direkt unter der Tabelle."
           },
           "repositories": {
-            "label": "Anzahl Repositories",
-            "tip": "Eine Anwendung mit ihren Daten und Einstellungen, abgelegt in einem verschlüsselten Disk-Image. Ein Webshop mit seiner Datenbank und hochgeladenen Dateien ist ein Repository. Kopien zählen nicht. Kein Git-Repository.",
-            "example": "z. B. ein Webshop mit seiner Datenbank = 1 Repository",
+            "label": "Apps (Repositories)",
+            "tip": "Eine Anwendung mit ihren Daten und Einstellungen, abgelegt in einem verschlüsselten Disk-Image, das Repository heißt. Ein Webshop mit seiner Datenbank und hochgeladenen Dateien ist eine App. Kopien zählen nicht. Kein Git-Repository.",
+            "example": "z. B. ein Webshop mit seiner Datenbank = 1 App",
             "caption": "Als Einheit kopieren, sichern und verschieben"
           },
           "repoSize": {
-            "label": "Größtes Repository",
-            "tip": "Das größte einzelne Repository, das der Tarif umfasst. Für mehr Daten ist ein höherer Tarif nötig.",
+            "label": "Größte App (Repository)",
+            "tip": "Die größte einzelne App, die der Tarif fasst, mit ihren Daten. Für mehr Daten ist ein höherer Tarif nötig.",
             "example": "z. B. App, Datenbank und Dateien des Webshops zusammen"
           },
           "setups": {
             "label": "Server-Setups pro Monat",
-            "tip": "Wie viele Server pro Monat erstellt oder kopiert werden können. Ein Server ist eine laufende Kopie eines Repositorys. Jeder neue oder kopierte Server zählt einmal."
+            "tip": "Wie viele Server pro Monat erstellt oder kopiert werden können. Ein Server ist eine laufende Kopie einer App. Jeder neue oder kopierte Server zählt einmal."
           },
           "users": {
             "label": "Benutzer",
@@ -2872,7 +2876,7 @@
           },
           "checkpoints": {
             "label": "Checkpoints (Befehl rdc repo commit)",
-            "tip": "Ein Checkpoint sichert die ganze Anwendung (App, Datenbank, Dateien), damit Sie oder ein KI-Agent sehen können, was sich geändert hat, und auf einer neuen Kopie zurückgehen können. Checkpoints zählen nicht zu Ihrem Repository-Limit."
+            "tip": "Ein Checkpoint sichert die ganze Anwendung (App, Datenbank, Dateien), damit Sie oder ein KI-Agent sehen können, was sich geändert hat, und auf einer neuen Kopie zurückgehen können. Checkpoints zählen nicht zu Ihrem App-Limit."
           },
           "monthlyMachines": {
             "label": "Verschiedene Maschinen pro Lizenz und Monat",
@@ -2905,7 +2909,7 @@
             "unlimitedLatest": "Neueste unbegrenzt",
             "keepAll": "Oder alle behalten, im Rahmen des Speichers"
           },
-          "freeRepositoriesTip": "Eine Kostenlose Lizenz pro Repository, je {{gb}} GB.",
+          "freeRepositoriesTip": "Eine Kostenlose Lizenz pro App (Repository), je {{gb}} GB.",
           "days": "{{days}} Tage",
           "hosted": "{{size}} von Rediacc gehostet",
           "notApplicable": "Entfällt",
@@ -2949,11 +2953,23 @@
         "hostedFootnote": "Von Rediacc gehostet = von Rediacc auf unserer Infrastruktur betrieben. Ihre Server laufen immer auf Ihrer.",
         "byoLine": "Eigene Server, GPU, eigenen Backup-Speicher und KI-Schlüssel bringen Sie in jedem Tarif mit, Ihren Identitätsanbieter ab Professional: Rediacc misst ihre Nutzung nie und berechnet nichts dafür.",
         "freeAccounts": "Eine kostenlose Organisation pro Person und ein kostenloses Professional pro Unternehmen. Ein Repository bleibt bei der Organisation, die es zuerst lizenziert hat.",
-        "caption": "Rediacc-Tarife im Vergleich: Maschinen, Repositories, Repository-Größe, Server-Setups, Benutzer und Backup-Speicher",
+        "caption": "Rediacc-Tarife im Vergleich: Maschinen, Apps, größte App, Server-Setups, Benutzer und Backup-Speicher",
         "bestForLabel": "Ideal für",
         "bestForTip": "Für wen sich welcher Tarif am besten eignet. Jeder kann jeden Tarif wählen, dessen Limits passen.",
         "highlight": {
           "business": "Ideal für wachsende Teams"
+        },
+        "ctaNote": {
+          "one": "1 Lizenz, jährliche Abrechnung",
+          "many": "{{n}} Lizenzen, jährliche Abrechnung",
+          "over": "über {{n}}",
+          "machines": "Maschinen pro Monat: bis {{limit}}. Ihre Größe: {{n}}.",
+          "people": "Enthaltene Benutzer: {{limit}}. Ihre Größe: {{n}}.",
+          "size": "Apps bis {{limit}}. Ihre Größe: {{n}}.",
+          "apps": "Apps: bis {{limit}}. Ihre Größe: {{n}}.",
+          "free": "Öffnet die Installationsanleitung",
+          "community": "Öffnet die Registrierung",
+          "enterprise": "Öffnet das Angebotsformular auf dieser Seite"
         }
       },
       "machinesBand": {
@@ -2975,7 +2991,7 @@
         "yourSize": "Ihre Größe",
         "machines": {
           "label": "Ihre Maschinen",
-          "helper": "Eine Lizenz deckt bis zu {{perLicense}} Maschinen pro Monat ab, jeweils eine gleichzeitig. Wer an mehreren zugleich arbeitet, braucht für jede eine Lizenz.",
+          "helper": "Mehrere Maschinen gleichzeitig brauchen je eine Lizenz.",
           "helperLink": "So werden Maschinen gezählt",
           "valueOne": "1 Maschine",
           "valueMany": "{{n}} Maschinen",
@@ -2998,12 +3014,14 @@
           "orFree": "oder {{free}}",
           "spokenFree": "{{plan}}, {{licenses}}: {{yearly}} pro Jahr, oder kostenlos, wenn Sie die Voraussetzungen erfüllen.",
           "freeNote": "ohne Zahlungsdaten",
-          "freeSub": "Eine Maschine gleichzeitig."
+          "freeSpecial": "{{price}} für Bildung und Open Source",
+          "spokenFreeSpecial": "{{plan}}, {{licenses}}: {{yearly}} pro Jahr, oder kostenlos für Bildung und Open Source."
         },
         "licenseOne": "1 Lizenz",
         "licenseMany": "{{n}} Lizenzen",
         "points": {
-          "enterprise": "{{n}} oder mehr Lizenzen, Grenzen laut Angebot."
+          "enterprise": "{{n}} oder mehr Lizenzen, Grenzen laut Angebot.",
+          "largeApp": "Apps über {{size}} brauchen ein Angebot."
         },
         "dock": {
           "free": "{{price}}, ohne Zahlungsdaten",
@@ -3028,7 +3046,7 @@
           "valueOne": "1 App",
           "valueMany": "{{n}} Apps",
           "valueMore": "über {{n}} Apps",
-          "tip": "Eine App mit ihrer Datenbank, ihren Dateien und Einstellungen. Ein Webshop mit Datenbank und hochgeladenen Dateien ist eine App. Kopien zählen nicht. In der Tariftabelle heißt eine App Repository."
+          "tip": "Eine App mit ihrer Datenbank, ihren Dateien und Einstellungen. Ein Webshop mit Datenbank und hochgeladenen Dateien ist eine App. Kopien zählen nicht. Rediacc nennt eine App mit ihren Daten Repository."
         },
         "over": "über {{n}}",
         "included": {
@@ -3040,7 +3058,17 @@
           "sameAnyPeople": "Gleicher Preis bis zu {{list}}, mit beliebig vielen Personen."
         },
         "overShort": ">{{n}}",
-        "orMoreShort": "{{n}}+"
+        "orMoreShort": "{{n}}+",
+        "licenses": {
+          "one": "1 Lizenz: bis zu {{perLicense}} Maschinen pro Monat, jeweils eine gleichzeitig.",
+          "many": "{{n}} Lizenzen: bis zu {{machines}} Maschinen pro Monat, {{n}} gleichzeitig.",
+          "free": "Bis zu {{perSlot}} Maschinen pro Monat, jeweils eine gleichzeitig."
+        },
+        "elsewhere": {
+          "plan": "Ihre Größe passt zu {{plan}}.",
+          "free": "Ihre Größe passt zum Gratis-Konto.",
+          "show": "Unter „{{view}}“ ansehen"
+        }
       },
       "faq": {
         "heading": "Häufig gestellte Fragen",
@@ -3089,7 +3117,7 @@
           {
             "id": "billing",
             "question": "Wie funktioniert die Abrechnung?",
-            "answer": "Kostenpflichtige Tarife werden monatlich oder jährlich abgerechnet. Jährlich sparen Sie {{percent}} %. Ein Upgrade gilt sofort und wird in Rechnung gestellt: Die Rechnung ist zwei Wochen nach Ausstellung fällig, und bleibt sie eine weitere Woche unbezahlt, fällt der Tarif auf die Gratis-Stufe zurück. Downgrades gelten ab Beginn des nächsten Abrechnungszeitraums, ohne Strafen oder Gebühren. Enterprise wird vom Partner in Rechnung gestellt."
+            "answer": "Kostenpflichtige Tarife werden monatlich oder jährlich abgerechnet. Jährlich sparen Sie {{percent}} %. Ein Upgrade gilt sofort und wird in Rechnung gestellt: Die Rechnung ist zwei Wochen nach Ausstellung fällig, und bleibt sie eine weitere Woche unbezahlt, fällt der Tarif auf die Gratis-Stufe zurück. Downgrades gelten ab Beginn des nächsten Abrechnungszeitraums, ohne Strafen oder Gebühren. Enterprise wird vom zertifizierten Partner oder von Rediacc in Rechnung gestellt, je nachdem, wer es verkauft."
           },
           {
             "id": "vat",
@@ -3110,7 +3138,7 @@
           {
             "id": "enterprise",
             "question": "Was ist in Enterprise enthalten?",
-            "answer": "Enterprise beginnt bei {{enterpriseFrom}} Lizenzen, also {{enterpriseFrom}} gleichzeitig arbeitenden Maschinen, wobei jeder Knoten eines Clusters als eine Maschine zählt, nicht {{enterpriseFrom}} Servern in Ihrem Besitz. Enterprise wird passgenau aufgebaut und über unsere Partner verkauft. Die Konditionen sind verhandelbar, Workloads laufen über mehrere Maschinen, und es umfasst dedizierten Serverplatz, ein individuelles Wiederherstellungsversprechen und Support rund um die Uhr, 24/7/365. Dazu Sicherheitsprüfungen und regelmäßige Übungen."
+            "answer": "Enterprise beginnt bei {{enterpriseFrom}} Lizenzen, also {{enterpriseFrom}} gleichzeitig arbeitenden Maschinen, wobei jeder Knoten eines Clusters als eine Maschine zählt, nicht {{enterpriseFrom}} Servern in Ihrem Besitz. Enterprise wird passgenau aufgebaut und kommt von einem zertifizierten Partner in Ihrem Land oder direkt von Rediacc. Die Konditionen sind verhandelbar, Workloads laufen über mehrere Maschinen, und es umfasst dedizierten Serverplatz, ein individuelles Wiederherstellungsversprechen und Support rund um die Uhr, 24/7/365. Dazu Sicherheitsprüfungen und regelmäßige Übungen."
           },
           {
             "id": "servers",
@@ -3129,8 +3157,8 @@
       },
       "hero": {
         "title": "Rediacc-Preise",
-        "subtitle": "Kostenpflichtige Tarife ab {{price}} pro Lizenz und Monat.",
-        "start": "Kostenlos starten: ohne Konto, mit einem kostenlosen Konto oder mit dem kostenlosen Professional, wenn Sie die Voraussetzungen erfüllen."
+        "subtitle": "Kostenlos starten, kostenpflichtige Tarife ab {{price}} pro Lizenz und Monat.",
+        "start": "Rediacc kopiert, sichert und verschiebt Ihre Apps mit ihren Daten, auf Ihren eigenen Servern."
       },
       "meta": {
         "description": "Kostenlos starten, mit oder ohne Konto. Professional ist für Berechtigte kostenlos, bezahlte Tarife werden in Rechnung gestellt. Keine versteckten Gebühren.",
@@ -3146,7 +3174,7 @@
           "name": "Business"
         },
         "enterprise": {
-          "description": "40 oder mehr Floating-Lizenzen, über Partner verkauft, mit eigenen Preisen und Bedingungen.",
+          "description": "40 oder mehr Floating-Lizenzen. Von einem zertifizierten Partner in Ihrem Land oder direkt von Rediacc.",
           "name": "Enterprise"
         },
         "community": {
@@ -3318,7 +3346,7 @@
         "contactUs": "Individueller Preis",
         "cta": {
           "enterprise": {
-            "primary": "Angebot zusammenstellen"
+            "primary": "Angebot anfordern"
           }
         },
         "perLicense": "pro Lizenz",
@@ -3670,7 +3698,7 @@
             },
             "paidTiers": {
               "content": [
-                "Kostenpflichtige Abonnements (Professional für {{professionalMonthlyPrice}} pro Monat oder {{professionalAnnualPrice}} pro Jahr je Floating-Lizenz, Business für {{businessMonthlyPrice}} pro Monat oder {{businessAnnualPrice}} pro Jahr je Floating-Lizenz) werden monatlich oder jährlich im Voraus abgerechnet. Enterprise-Pläne werden gesondert über unsere Partner vereinbart. Da diese Leistungen digital erbracht werden und die Ressourcen mit Beginn eines kostenpflichtigen Abonnements bereitgestellt werden, sind Abonnements grundsätzlich nicht erstattungsfähig.",
+                "Kostenpflichtige Abonnements (Professional für {{professionalMonthlyPrice}} pro Monat oder {{professionalAnnualPrice}} pro Jahr je Floating-Lizenz, Business für {{businessMonthlyPrice}} pro Monat oder {{businessAnnualPrice}} pro Jahr je Floating-Lizenz) werden monatlich oder jährlich im Voraus abgerechnet. Enterprise-Pläne werden gesondert vereinbart, über einen zertifizierten Partner oder direkt mit Rediacc. Da diese Leistungen digital erbracht werden und die Ressourcen mit Beginn eines kostenpflichtigen Abonnements bereitgestellt werden, sind Abonnements grundsätzlich nicht erstattungsfähig.",
                 "Wir bieten jedoch in folgenden Fällen Erstattungen an:"
               ],
               "items": [

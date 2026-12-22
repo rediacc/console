@@ -2474,7 +2474,7 @@
     },
     "pricing": {
       "calculator": {
-        "description": "沿用上面的规模。补充你的身份，即可查看方案、其限制及原因，然后获取 PDF 报价或合作伙伴报价。在你提出申请之前，不会保存任何内容。",
+        "description": "沿用上面的规模。补充你的身份，即可查看方案、其限制及原因，然后获取 PDF 报价单或正式报价。在你提出申请之前，不会保存任何内容。",
         "fields": {
           "cpus": "最大一台机器的 CPU 数",
           "repositories": "仓库数",
@@ -2501,7 +2501,8 @@
           "download": "下载 PDF 报价单",
           "error": "无法生成报价，请检查信息后重试。",
           "number": "报价单 {{number}}，有效期至 {{date}}。",
-          "working": "正在准备报价"
+          "working": "正在准备报价",
+          "numberQuoted": "报价单 {{number}}：价格按需提供。"
         },
         "stepper": {},
         "qualify": {},
@@ -2519,7 +2520,7 @@
         },
         "cta": {
           "offer": "通过合作伙伴报价获取此价格",
-          "request": "申请合作伙伴报价",
+          "request": "获取报价",
           "buyDirect": "在账户中直接购买",
           "createAccount": "创建免费账户",
           "installCli": "安装 CLI",
@@ -2531,15 +2532,17 @@
           "licenseMany": "{{n}} 个许可证",
           "email": "工作邮箱",
           "submit": "发送报价和 PDF",
-          "micro": "不具约束力。价格保留 30 天。除非你要求，否则不会有销售电话。认证合作伙伴会通过邮件回复。",
+          "micro": "不具约束力。价格保留 30 天。除非你要求，否则不会有销售电话。经你同意，你所在国家/地区的认证合作伙伴会通过邮件回复；否则你直接向 Rediacc 购买。",
           "privacy": "仅用于本次报价。你可以随时发送邮件至我们的隐私联系人，撤回你的同意。",
           "privacyLink": "隐私政策",
           "done": {
             "heading": "你的报价已生成",
             "nextPartner": "我们已将 PDF 发送到你的邮箱。你所在地区的认证合作伙伴 {{partner}} 会通过邮件向你发送报价。",
             "nextNoPartner": "我们已将 PDF 发送到你的邮箱。你所在地区暂无认证合作伙伴，因此未分享任何信息；你可以在账户中直接购买。",
-            "nextDirect": "我们已将 PDF 发送到你的邮箱。未与任何合作伙伴分享信息。"
-          }
+            "nextDirect": "我们已将 PDF 发送到你的邮箱。未与任何合作伙伴分享信息。",
+            "nextRediacc": "我们已将 PDF 发送到你的邮箱。没有向任何合作伙伴分享信息。如需 Rediacc 直接报价，请附上报价单编号联系我们。"
+          },
+          "microQuoted": "不具约束力。报价中会注明价格。除非你要求，否则不会有销售电话。经你同意，你所在国家/地区的认证合作伙伴会通过邮件回复；否则你直接向 Rediacc 购买。"
         },
         "band": {
           "legend": "你的组织有多大？",
@@ -2669,24 +2672,24 @@
         "planHeader": "方案",
         "bestFor": {
           "free": "无需注册，在一台机器上试用 Rediacc",
-          "community": "个人用户，仓库不多，自备备份存储",
+          "community": "个人用户，应用不多，自备备份存储",
           "professionalFree": "个人、教育、开源、非商业用途以及小型组织",
           "professional": "运行少量生产机器的小型团队",
-          "business": "需要更大仓库、更多机器和强制单点登录的成长型团队",
-          "enterprise": "{{n}} 个及以上许可证：同时在工作的机器，而不是拥有的服务器。通过认证合作伙伴购买。"
+          "business": "需要更大应用、更多机器和强制单点登录的成长型团队",
+          "enterprise": "{{n}} 个及以上许可证：指同时工作的机器，而不是拥有的服务器。可通过你所在国家/地区的认证合作伙伴购买，也可直接向 Rediacc 购买。"
         },
         "priceNote": {
           "free": "{{name}}，每 {{hours}} 小时续期",
           "community": "{{name}}，无需付款信息",
           "professionalFree": "符合条件即可：24 小时内答复，12 个月，可续期"
         },
-        "enterprisePrice": "由合作伙伴报价",
+        "enterprisePrice": "按需报价",
         "cta": {
           "free": "安装 CLI",
           "paid": "选择 {{plan}}",
           "apply": "申请"
         },
-        "example": "示例：{{licenses}} 个 Professional 许可证 = {{repositories}} 个仓库，每月 {{setups}} 次部署。",
+        "example": "示例：{{licenses}} 个 Professional 许可证 = {{repositories}} 个应用，每月 {{setups}} 次部署。",
         "fairUse": {
           "line": "合理使用：每个网络每 {{hours}} 小时可获取 {{n}} 个新的免费许可证",
           "tip": "一个网络指一个 IPv4 地址或一个 IPv6 /64 网段。续期不计入，免费许可证可无限次续期。"
@@ -2722,7 +2725,8 @@
           "title": "对比两个方案",
           "first": "第一个方案",
           "second": "第二个方案",
-          "diffOnly": "仅显示差异"
+          "diffOnly": "仅显示差异",
+          "swapped": "两个方案已互换位置：{{first}} 在前，{{second}} 在后。"
         },
         "fold": {
           "summary": "比较全部限制和功能",
@@ -2743,19 +2747,19 @@
             "tip": "同时执行 Rediacc 工作的机器，而不是你拥有的机器。达到上限时，新的创建、复制、迁移和恢复会被拒绝，而不是排队等待，直到有许可证空出或你增加许可证。机器的计数方式见表格正下方的说明。"
           },
           "repositories": {
-            "label": "仓库",
-            "tip": "一个应用连同其数据和设置，保存在一个加密磁盘镜像中。一个网店连同其数据库和上传的文件就是一个仓库。副本不计数。这不是 git 仓库。",
-            "example": "例如：一个网店连同其数据库 = 1 个仓库",
+            "label": "应用（仓库）",
+            "tip": "一个应用连同其数据和设置，保存在一个称为仓库的加密磁盘镜像中。一个网店连同其数据库和上传的文件就是一个应用。副本不计数。这不是 git 仓库。",
+            "example": "例如：一个网店连同其数据库 = 1 个应用",
             "caption": "作为一个整体复制、备份和迁移"
           },
           "repoSize": {
-            "label": "单个仓库上限",
-            "tip": "方案可容纳的最大单个仓库。数据更大需要更高的方案。",
+            "label": "最大应用（仓库）",
+            "tip": "方案可容纳的最大单个应用（含数据）。数据更大需要更高的方案。",
             "example": "例如：网店的应用、数据库和文件合计"
           },
           "setups": {
             "label": "每月服务器部署次数",
-            "tip": "每月可创建或复制的服务器数量。服务器是仓库的一个运行中副本。每台新建或复制的服务器计一次。"
+            "tip": "每月可创建或复制的服务器数量。服务器是应用的一个运行中副本。每台新建或复制的服务器计一次。"
           },
           "users": {
             "label": "用户",
@@ -2843,7 +2847,7 @@
           },
           "checkpoints": {
             "label": "检查点（rdc repo commit）",
-            "tip": "检查点保存整个应用（应用、数据库、文件），让你或 AI 代理能看到发生了哪些变化，并在新副本上回到之前的状态。检查点不计入仓库限额。"
+            "tip": "检查点保存整个应用（应用、数据库、文件），让你或 AI 代理能看到发生了哪些变化，并在新副本上回到之前的状态。检查点不计入应用限额。"
           },
           "monthlyMachines": {
             "label": "每个许可证每月可覆盖的不同机器数",
@@ -2876,7 +2880,7 @@
             "unlimitedLatest": "最新快照不限",
             "keepAll": "或在存储范围内全部保留"
           },
-          "freeRepositoriesTip": "每个仓库一个免费许可证，每个 {{gb}} GB。",
+          "freeRepositoriesTip": "每个应用（仓库）一个免费许可证，每个 {{gb}} GB。",
           "days": "{{days}} 天",
           "hosted": "{{size}}（Rediacc 托管）",
           "notApplicable": "不适用",
@@ -2920,11 +2924,23 @@
         "hostedFootnote": "Rediacc 托管 = 由 Rediacc 在我们的基础设施上运营。你的服务器始终运行在你自己的基础设施上。",
         "byoLine": "所有方案都可自备服务器、GPU、备份存储和 AI 密钥，从 Professional 起还可自备身份提供商：Rediacc 从不对其计量或收费。",
         "freeAccounts": "每人一个免费组织，每家公司一个免费 Professional。仓库始终归属最先为其取得许可证的组织。",
-        "caption": "Rediacc 方案对比：机器、仓库、仓库大小、服务器部署、用户和备份存储",
+        "caption": "Rediacc 方案对比：机器、应用、最大应用、服务器部署、用户和备份存储",
         "bestForLabel": "适合谁",
         "bestForTip": "各方案最适合的用户。只要限制合适，任何人都可以选择任何方案。",
         "highlight": {
           "business": "最适合成长中的团队"
+        },
+        "ctaNote": {
+          "one": "1 个许可证，按年计费",
+          "many": "{{n}} 个许可证，按年计费",
+          "over": "超过 {{n}}",
+          "machines": "每月最多 {{limit}} 台机器。你的规模：{{n}}。",
+          "people": "包含用户数：{{limit}}。你的规模：{{n}}。",
+          "size": "应用最大 {{limit}}。你的规模：{{n}}。",
+          "apps": "最多 {{limit}} 个应用。你的规模：{{n}}。",
+          "free": "打开安装指南",
+          "community": "打开注册页面",
+          "enterprise": "打开本页的报价表单"
         }
       },
       "machinesBand": {
@@ -2946,7 +2962,7 @@
         "yourSize": "你的规模",
         "machines": {
           "label": "你运行的机器",
-          "helper": "一个许可证每月最多覆盖 {{perLicense}} 台机器，同一时间一台。要同时在多台上工作，则每台各需要一个。",
+          "helper": "同时使用多台机器时，每台各需一个许可证。",
           "helperLink": "机器如何计数",
           "valueOne": "1 台机器",
           "valueMany": "{{n}} 台机器",
@@ -2969,12 +2985,14 @@
           "orFree": "或{{free}}",
           "spokenFree": "{{plan}}，{{licenses}}：每年 {{yearly}}，符合条件则免费。",
           "freeNote": "无需付款信息",
-          "freeSub": "同一时间一台机器。"
+          "freeSpecial": "教育/开源为 {{price}}",
+          "spokenFreeSpecial": "{{plan}}，{{licenses}}：每年 {{yearly}}，教育和开源用途免费。"
         },
         "licenseOne": "1 个许可证",
         "licenseMany": "{{n}} 个许可证",
         "points": {
-          "enterprise": "{{n}} 个及以上许可证，限制在报价中确定。"
+          "enterprise": "{{n}} 个及以上许可证，限制在报价中确定。",
+          "largeApp": "超过 {{size}} 的应用需要报价。"
         },
         "dock": {
           "free": "{{price}}，无需付款信息",
@@ -2999,7 +3017,7 @@
           "valueOne": "1 个应用",
           "valueMany": "{{n}} 个应用",
           "valueMore": "超过 {{n}} 个应用",
-          "tip": "一个应用连同其数据库、文件和设置。一个网店连同其数据库和上传的文件就是一个应用。副本不计数。方案表格中把应用称为仓库。"
+          "tip": "一个应用连同其数据库、文件和设置。一个网店连同其数据库和上传的文件就是一个应用。副本不计数。Rediacc 把应用及其数据称为仓库。"
         },
         "over": "超过 {{n}}",
         "included": {
@@ -3011,7 +3029,17 @@
           "sameAnyPeople": "{{list}}以内价格相同，人数不限。"
         },
         "overShort": ">{{n}}",
-        "orMoreShort": "{{n}}+"
+        "orMoreShort": "{{n}}+",
+        "licenses": {
+          "one": "1 个许可证：每月最多 {{perLicense}} 台机器，同时 1 台。",
+          "many": "{{n}} 个许可证：每月最多 {{machines}} 台机器，同时 {{n}} 台。",
+          "free": "每月最多 {{perSlot}} 台机器，同时 1 台。"
+        },
+        "elsewhere": {
+          "plan": "适合你规模的方案：{{plan}}。",
+          "free": "你的规模适合免费账户。",
+          "show": "在“{{view}}”中查看"
+        }
       },
       "faq": {
         "heading": "常见问题",
@@ -3060,7 +3088,7 @@
           {
             "id": "billing",
             "question": "计费是如何进行的？",
-            "answer": "付费方案按月或按年计费，按年计费可节省 {{percent}}%。升级立即生效并开具发票：发票在开具后两周到期，到期后再过一周仍未付款，方案将回到免费层级。降级在下一个计费周期开始时生效，没有违约金或额外费用。Enterprise 由合作伙伴开具发票。"
+            "answer": "付费方案按月或按年计费，按年计费可节省 {{percent}}%。升级立即生效并开具发票：发票在开具后两周到期，到期后再过一周仍未付款，方案将回到免费层级。降级在下一个计费周期开始时生效，没有违约金或额外费用。Enterprise 由销售方（认证合作伙伴或 Rediacc）开具发票。"
           },
           {
             "id": "vat",
@@ -3081,7 +3109,7 @@
           {
             "id": "enterprise",
             "question": "Enterprise 包含什么？",
-            "answer": "Enterprise 从 {{enterpriseFrom}} 个许可证起，即同时在工作的 {{enterpriseFrom}} 台机器（集群的每个节点计为一台），而不是拥有的 {{enterpriseFrom}} 台服务器。它量身打造，通过我们的合作伙伴销售。条款可以协商，工作负载跨多台机器运行，并包含专属服务器空间、定制的恢复承诺和 24/7/365 支持，另有安全评审和定期演练。"
+            "answer": "Enterprise 从 {{enterpriseFrom}} 个许可证起，即同时在工作的 {{enterpriseFrom}} 台机器（集群的每个节点计为一台），而不是拥有的 {{enterpriseFrom}} 台服务器。它量身打造，可通过你所在国家/地区的认证合作伙伴购买，也可直接向 Rediacc 购买。条款可以协商，工作负载跨多台机器运行，并包含专属服务器空间、定制的恢复承诺和 24/7/365 支持，另有安全评审和定期演练。"
           },
           {
             "id": "servers",
@@ -3100,8 +3128,8 @@
       },
       "hero": {
         "title": "Rediacc 价格",
-        "subtitle": "付费方案每个许可证每月 {{price}} 起。",
-        "start": "免费开始：无需账户、使用免费账户，或在符合条件时使用免费 Professional。"
+        "subtitle": "免费开始使用，付费方案每个许可证每月 {{price}} 起。",
+        "start": "Rediacc 在你自己的服务器上复制、备份和迁移应用及其数据。"
       },
       "meta": {
         "description": "无需账户即可免费起步，也可以注册免费账户。符合条件者可免费使用 Professional，付费方案以发票结算。没有隐藏费用。",
@@ -3117,7 +3145,7 @@
           "name": "Business"
         },
         "enterprise": {
-          "description": "40 个及以上浮动许可证，通过合作伙伴销售，价格和条款由合作伙伴自定。",
+          "description": "40 个及以上浮动许可证。可通过你所在国家/地区的认证合作伙伴购买，也可直接向 Rediacc 购买。",
           "name": "Enterprise"
         },
         "community": {
@@ -3289,7 +3317,7 @@
         "contactUs": "定制价格",
         "cta": {
           "enterprise": {
-            "primary": "生成报价"
+            "primary": "获取报价"
           }
         },
         "perLicense": "每个许可证",
@@ -3629,7 +3657,7 @@
             },
             "paidTiers": {
               "content": [
-                "付费订阅（Professional 每个浮动许可证每月 {{professionalMonthlyPrice}} 或每年 {{professionalAnnualPrice}}，Business 每个浮动许可证每月 {{businessMonthlyPrice}} 或每年 {{businessAnnualPrice}}）按月或按年预付。Enterprise 方案通过我们的合作伙伴另行约定。由于这些服务以数字方式交付，且资源在付费订阅开始时即已开通，订阅通常不可退款。",
+                "付费订阅（Professional 每个浮动许可证每月 {{professionalMonthlyPrice}} 或每年 {{professionalAnnualPrice}}，Business 每个浮动许可证每月 {{businessMonthlyPrice}} 或每年 {{businessAnnualPrice}}）按月或按年预付。Enterprise 方案通过认证合作伙伴或直接与 Rediacc 另行约定。由于这些服务以数字方式交付，且资源在付费订阅开始时即已开通，订阅通常不可退款。",
                 "但是，我们在以下情况下提供退款："
               ],
               "items": [

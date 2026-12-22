@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: et
-sourceHash: "9d744232870b3782"
-sourceCommit: "43462924e7e06e84093c7bae1192bfc215e0ed55"
+sourceHash: "dcc886e5a8c9e94f"
+sourceCommit: "d70e522df19cda3102569ac14254f1ff060e34b5"
 ---
 
 # Masinapesad ja klastrid
@@ -42,7 +42,7 @@ Portaali kasutuse leht ja `rdc plan status -m <machine>` näitavad jooksva kalen
 
 ## Klastrid
 
-Klasterdamist müüakse partnerite kaudu osana Enterprise'i lepingust. See pole iseteenindusvalik.
+Klasterdamine kuulub Enterprise'i lepingu juurde, mille saab sertifitseeritud partnerilt sinu riigis või otse Rediaccilt. See pole iseteenindusvalik.
 
 1. **Sõlm on masin.** Klastril pole litsentsimisidentiteeti. Iga sõlm loetakse nagu eraldiseisev masin.
 2. **Ühendamist pole.** Sõlm hõivab oma pesa esimesel korral, kui sellele hoidla paigutatakse, sama 5-tunnise hoidmisega.

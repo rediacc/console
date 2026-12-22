@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.1
 language: fr
-sourceHash: "9d744232870b3782"
+sourceHash: "dcc886e5a8c9e94f"
 sourceCommit: "43462924e7e06e84093c7bae1192bfc215e0ed55"
 ---
 
@@ -42,7 +42,7 @@ La page d'utilisation du portail et `rdc plan status -m <machine>` affichent le 
 
 ## Clusters
 
-Le clustering est vendu par l'intermédiaire de partenaires dans le cadre d'un accord Enterprise. Ce n'est pas une option en libre-service.
+Le clustering fait partie d'un accord Enterprise, auprès d'un partenaire certifié de votre pays ou directement auprès de Rediacc. Ce n'est pas une option en libre-service.
 
 1. **Un nœud est une machine.** Un cluster n'a pas d'identité de licence. Chaque nœud compte comme une machine autonome.
 2. **Pas de mutualisation.** Un nœud réserve son propre emplacement la première fois qu'un dépôt y est placé, avec la même conservation de 5 heures.

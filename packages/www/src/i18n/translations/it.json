@@ -2507,7 +2507,7 @@
     },
     "pricing": {
       "calculator": {
-        "description": "Usa le tue dimensioni indicate sopra. Aggiungi chi sei per vedere il piano, i suoi limiti e i motivi, poi ottieni un preventivo in PDF o un'offerta di un partner. Non viene salvato nulla finché non lo richiedi.",
+        "description": "Usa le tue dimensioni indicate sopra. Aggiungi chi sei per vedere il piano, i suoi limiti e i motivi, poi ottieni un preventivo in PDF o un'offerta. Non viene salvato nulla finché non lo richiedi.",
         "fields": {
           "cpus": "CPU della macchina più grande",
           "repositories": "Repository",
@@ -2534,7 +2534,8 @@
           "download": "Scarica il preventivo in PDF",
           "error": "Non è stato possibile creare il preventivo. Controlla i dati e riprova.",
           "number": "Preventivo {{number}}, valido fino al {{date}}.",
-          "working": "Preparazione del preventivo"
+          "working": "Preparazione del preventivo",
+          "numberQuoted": "Preventivo {{number}}: prezzo su richiesta."
         },
         "stepper": {},
         "qualify": {},
@@ -2552,7 +2553,7 @@
         },
         "cta": {
           "offer": "Ricevi questo prezzo come offerta di un partner",
-          "request": "Richiedi un'offerta a un partner",
+          "request": "Richiedi un'offerta",
           "buyDirect": "Acquista direttamente nel tuo account",
           "createAccount": "Crea un account gratuito",
           "installCli": "Installa la CLI",
@@ -2564,15 +2565,17 @@
           "licenseMany": "{{n}} licenze",
           "email": "Email di lavoro",
           "submit": "Inviami l'offerta e il PDF",
-          "micro": "Non vincolante. Prezzo garantito per 30 giorni. Nessuna chiamata commerciale, salvo tua richiesta. Un partner certificato risponde via email.",
+          "micro": "Non vincolante. Prezzo garantito per 30 giorni. Nessuna chiamata commerciale, salvo tua richiesta. Con il tuo consenso, un partner certificato nel tuo Paese risponde via email; altrimenti acquisti direttamente da Rediacc.",
           "privacy": "Usati solo per questo preventivo. Puoi revocare il consenso in qualsiasi momento scrivendo via email al nostro contatto per la privacy.",
           "privacyLink": "Informativa sulla privacy",
           "done": {
             "heading": "Il tuo preventivo è pronto",
             "nextPartner": "Ti abbiamo inviato il PDF via email. {{partner}}, un partner certificato della tua zona, ti invierà un'offerta via email.",
             "nextNoPartner": "Ti abbiamo inviato il PDF via email. Nessun partner certificato serve ancora la tua zona, quindi non abbiamo condiviso nulla; puoi acquistare direttamente nel tuo account.",
-            "nextDirect": "Ti abbiamo inviato il PDF via email. Non abbiamo condiviso nulla con alcun partner."
-          }
+            "nextDirect": "Ti abbiamo inviato il PDF via email. Non abbiamo condiviso nulla con alcun partner.",
+            "nextRediacc": "Ti abbiamo inviato il PDF via email. Nulla è stato condiviso con un partner. Per un'offerta direttamente da Rediacc, contattaci con il numero del preventivo."
+          },
+          "microQuoted": "Non vincolante. L'offerta indica il prezzo. Nessuna chiamata commerciale, salvo tua richiesta. Con il tuo consenso, un partner certificato nel tuo Paese risponde via email; altrimenti acquisti direttamente da Rediacc."
         },
         "band": {
           "legend": "Quanto è grande la tua organizzazione?",
@@ -2702,24 +2705,24 @@
         "planHeader": "Piano",
         "bestFor": {
           "free": "Provare Rediacc su una macchina, senza registrazione",
-          "community": "Una persona con pochi repository e il proprio storage di backup",
+          "community": "Una persona con poche app e il proprio storage di backup",
           "professionalFree": "Privati, istruzione, open source, uso non commerciale e piccole organizzazioni",
           "professional": "Piccoli team con alcune macchine in produzione",
-          "business": "Team in crescita che hanno bisogno di repository più grandi, più macchine e single sign-on obbligatorio",
-          "enterprise": "{{n}} o più licenze: macchine che lavorano nello stesso momento, non server posseduti. Acquistate tramite un partner certificato."
+          "business": "Team in crescita che hanno bisogno di app più grandi, più macchine e single sign-on obbligatorio",
+          "enterprise": "{{n}} o più licenze: macchine che lavorano nello stesso momento, non server posseduti. Da un partner certificato nel tuo Paese, o direttamente da Rediacc."
         },
         "priceNote": {
           "free": "{{name}}, si rinnova ogni {{hours}} ore",
           "community": "Piano {{name}}, senza dati di pagamento",
           "professionalFree": "Se hai i requisiti: risposta entro 24 ore, 12 mesi, rinnovabile"
         },
-        "enterprisePrice": "Preventivo tramite partner",
+        "enterprisePrice": "Prezzo su richiesta",
         "cta": {
           "free": "Installa la CLI",
           "paid": "Scegli {{plan}}",
           "apply": "Fai domanda"
         },
-        "example": "Esempio: {{licenses}} licenze Professional = {{repositories}} repository, {{setups}} setup al mese.",
+        "example": "Esempio: {{licenses}} licenze Professional = {{repositories}} app, {{setups}} setup al mese.",
         "fairUse": {
           "line": "Uso corretto: {{n}} nuove licenze gratuite per rete ogni {{hours}} ore",
           "tip": "Una rete è un indirizzo IPv4 o un /64 IPv6. I rinnovi non contano, e una licenza gratuita si rinnova senza limiti."
@@ -2755,7 +2758,8 @@
           "title": "Confronta due piani",
           "first": "Primo piano",
           "second": "Secondo piano",
-          "diffOnly": "Mostra solo le differenze"
+          "diffOnly": "Mostra solo le differenze",
+          "swapped": "I due piani si sono scambiati di posto: {{first}} per primo, {{second}} per secondo."
         },
         "fold": {
           "summary": "Confronta tutti i limiti e le funzionalità",
@@ -2776,19 +2780,19 @@
             "tip": "Macchine che lavorano per Rediacc nello stesso momento, non le macchine che possiedi. Al limite, nuove creazioni, copie, spostamenti e ripristini vengono rifiutati, non messi in coda, finché non si libera una licenza o non aggiungi licenze. Come si contano le macchine è spiegato subito sotto la tabella."
           },
           "repositories": {
-            "label": "Repository",
-            "tip": "Un'applicazione con i suoi dati e le sue impostazioni, conservata in un'unica immagine disco cifrata. Un negozio online con il suo database e i file caricati è un solo repository. Le copie non contano. Non è un repository git.",
-            "example": "es. un negozio online con il suo database = 1 repository",
+            "label": "App (repository)",
+            "tip": "Un'applicazione con i suoi dati e le sue impostazioni, conservata in un'unica immagine disco cifrata chiamata repository. Un negozio online con il suo database e i file caricati è una sola app. Le copie non contano. Non è un repository git.",
+            "example": "es. un negozio online con il suo database = 1 app",
             "caption": "Copia, backup e spostamento in blocco"
           },
           "repoSize": {
-            "label": "Repository più grande",
-            "tip": "Il singolo repository più grande che il piano supporta. Per dati più grandi serve un piano superiore.",
+            "label": "App più grande (repository)",
+            "tip": "La singola app più grande che il piano supporta, con i suoi dati. Per dati più grandi serve un piano superiore.",
             "example": "es. app, database e file del negozio online insieme"
           },
           "setups": {
             "label": "Setup di server al mese",
-            "tip": "Quanti server si possono creare o copiare ogni mese. Un server è una copia in esecuzione di un repository. Ogni server nuovo o copiato conta una volta."
+            "tip": "Quanti server si possono creare o copiare ogni mese. Un server è una copia in esecuzione di un'app. Ogni server nuovo o copiato conta una volta."
           },
           "users": {
             "label": "Utenti",
@@ -2876,7 +2880,7 @@
           },
           "checkpoints": {
             "label": "Checkpoint (rdc repo commit)",
-            "tip": "Un checkpoint salva l'intera applicazione (app, database, file), così tu o un agente IA potete vedere cosa è cambiato e tornare indietro su una nuova copia. I checkpoint non contano nel limite dei repository."
+            "tip": "Un checkpoint salva l'intera applicazione (app, database, file), così tu o un agente IA potete vedere cosa è cambiato e tornare indietro su una nuova copia. I checkpoint non contano nel limite delle app."
           },
           "monthlyMachines": {
             "label": "Macchine diverse per licenza al mese",
@@ -2909,7 +2913,7 @@
             "unlimitedLatest": "Più recenti illimitati",
             "keepAll": "Oppure conserva tutto, nei limiti dello storage"
           },
-          "freeRepositoriesTip": "Una licenza gratuita per repository, da {{gb}} GB ciascuno.",
+          "freeRepositoriesTip": "Una licenza gratuita per app (repository), da {{gb}} GB ciascuna.",
           "days": "{{days}} giorni",
           "hosted": "{{size}} ospitati da Rediacc",
           "notApplicable": "Non applicabile",
@@ -2953,11 +2957,23 @@
         "hostedFootnote": "Ospitato da Rediacc = eseguito da Rediacc sulla nostra infrastruttura. I tuoi server girano sempre sulla tua.",
         "byoLine": "Usa i tuoi server, la tua GPU, il tuo storage di backup e la tua chiave IA su ogni piano, e il tuo identity provider da Professional in su: Rediacc non li conteggia né li fa mai pagare.",
         "freeAccounts": "Un'organizzazione gratuita per persona e un Professional gratuito per azienda. Un repository resta all'organizzazione che per prima ne ha ottenuto la licenza.",
-        "caption": "Piani Rediacc a confronto: macchine, repository, dimensione dei repository, setup di server, utenti e storage di backup",
+        "caption": "Piani Rediacc a confronto: macchine, app, app più grande, setup di server, utenti e storage di backup",
         "bestForLabel": "Ideale per",
         "bestForTip": "A chi si adatta meglio ciascun piano. Chiunque può scegliere qualsiasi piano i cui limiti siano adatti.",
         "highlight": {
           "business": "Ideale per i team in crescita"
+        },
+        "ctaNote": {
+          "one": "1 licenza, fatturata annualmente",
+          "many": "{{n}} licenze, fatturate annualmente",
+          "over": "oltre {{n}}",
+          "machines": "Macchine al mese: fino a {{limit}}. Per te: {{n}}.",
+          "people": "Utenti inclusi: {{limit}}. Per te: {{n}}.",
+          "size": "App fino a {{limit}}. Per te: {{n}}.",
+          "apps": "App: fino a {{limit}}. Per te: {{n}}.",
+          "free": "Apre la guida all'installazione",
+          "community": "Apre la registrazione",
+          "enterprise": "Apre il modulo di preventivo in questa pagina"
         }
       },
       "machinesBand": {
@@ -2979,7 +2995,7 @@
         "yourSize": "Le tue dimensioni",
         "machines": {
           "label": "Macchine che gestisci",
-          "helper": "Una licenza copre fino a {{perLicense}} macchine al mese, una alla volta. Per lavorare su più macchine contemporaneamente serve una licenza per ciascuna.",
+          "helper": "Più macchine contemporaneamente: una licenza ciascuna.",
           "helperLink": "Come si contano le macchine",
           "valueOne": "1 macchina",
           "valueMany": "{{n}} macchine",
@@ -3002,12 +3018,14 @@
           "orFree": "o {{free}}",
           "spokenFree": "{{plan}}, {{licenses}}: {{yearly}} all'anno, o gratis se hai i requisiti.",
           "freeNote": "senza dati di pagamento",
-          "freeSub": "Una macchina alla volta."
+          "freeSpecial": "{{price}} per istruzione e open source",
+          "spokenFreeSpecial": "{{plan}}, {{licenses}}: {{yearly}} all'anno, o gratis per istruzione e open source."
         },
         "licenseOne": "1 licenza",
         "licenseMany": "{{n}} licenze",
         "points": {
-          "enterprise": "{{n}} o più licenze, limiti nel preventivo."
+          "enterprise": "{{n}} o più licenze, limiti nel preventivo.",
+          "largeApp": "Le app oltre {{size}} richiedono un preventivo."
         },
         "dock": {
           "free": "{{price}}, senza dati di pagamento",
@@ -3032,7 +3050,7 @@
           "valueOne": "1 app",
           "valueMany": "{{n}} app",
           "valueMore": "oltre {{n}} app",
-          "tip": "Un'app con il suo database, i file e le impostazioni. Un negozio online con il suo database e i file caricati è un'app. Le copie non contano. La tabella dei piani chiama un'app repository."
+          "tip": "Un'app con il suo database, i file e le impostazioni. Un negozio online con il suo database e i file caricati è un'app. Le copie non contano. Rediacc chiama repository un'app con i suoi dati."
         },
         "over": "oltre {{n}}",
         "included": {
@@ -3044,7 +3062,17 @@
           "sameAnyPeople": "Stesso prezzo fino a {{list}}, con qualsiasi numero di persone."
         },
         "overShort": ">{{n}}",
-        "orMoreShort": "{{n}}+"
+        "orMoreShort": "{{n}}+",
+        "licenses": {
+          "one": "1 licenza: fino a {{perLicense}} macchine al mese, una alla volta.",
+          "many": "{{n}} licenze: fino a {{machines}} macchine al mese, {{n}} contemporaneamente.",
+          "free": "Fino a {{perSlot}} macchine al mese, una alla volta."
+        },
+        "elsewhere": {
+          "plan": "{{plan}} è adatto alle tue dimensioni.",
+          "free": "L'Account gratuito è adatto alle tue dimensioni.",
+          "show": "Vedi in «{{view}}»"
+        }
       },
       "faq": {
         "heading": "Domande frequenti",
@@ -3093,7 +3121,7 @@
           {
             "id": "billing",
             "question": "Come funziona la fatturazione?",
-            "answer": "I piani a pagamento si fatturano mensilmente o annualmente. Con l'annuale risparmi il {{percent}}%. Un upgrade ha effetto subito e viene fatturato: la fattura scade due settimane dopo l'emissione e, se resta non pagata per un'altra settimana, il piano torna al livello gratuito. I downgrade si applicano all'inizio del ciclo di fatturazione successivo, senza penali né costi. Enterprise viene fatturato dal partner."
+            "answer": "I piani a pagamento si fatturano mensilmente o annualmente. Con l'annuale risparmi il {{percent}}%. Un upgrade ha effetto subito e viene fatturato: la fattura scade due settimane dopo l'emissione e, se resta non pagata per un'altra settimana, il piano torna al livello gratuito. I downgrade si applicano all'inizio del ciclo di fatturazione successivo, senza penali né costi. Enterprise viene fatturato dal partner certificato o da Rediacc, a seconda di chi lo vende."
           },
           {
             "id": "vat",
@@ -3114,7 +3142,7 @@
           {
             "id": "enterprise",
             "question": "Cosa include Enterprise?",
-            "answer": "Enterprise parte da {{enterpriseFrom}} licenze, cioè {{enterpriseFrom}} macchine che lavorano nello stesso momento, con ogni nodo di un cluster contato come una, non {{enterpriseFrom}} server posseduti. Enterprise è pensato su misura e si vende tramite i nostri partner. I termini sono negoziabili, i carichi di lavoro girano su più macchine e include spazio server dedicato, una promessa di ripristino personalizzata e supporto 24/7/365. In più, revisioni di sicurezza e simulazioni periodiche."
+            "answer": "Enterprise parte da {{enterpriseFrom}} licenze, cioè {{enterpriseFrom}} macchine che lavorano nello stesso momento, con ogni nodo di un cluster contato come una, non {{enterpriseFrom}} server posseduti. Enterprise è pensato su misura e si acquista da un partner certificato nel tuo Paese, o direttamente da Rediacc. I termini sono negoziabili, i carichi di lavoro girano su più macchine e include spazio server dedicato, una promessa di ripristino personalizzata e supporto 24/7/365. In più, revisioni di sicurezza e simulazioni periodiche."
           },
           {
             "id": "servers",
@@ -3133,8 +3161,8 @@
       },
       "hero": {
         "title": "Prezzi di Rediacc",
-        "subtitle": "Piani a pagamento da {{price}} per licenza al mese.",
-        "start": "Inizia gratis senza account, con un account gratuito o con Professional gratuito se hai i requisiti."
+        "subtitle": "Inizia gratis, piani a pagamento da {{price}} per licenza al mese.",
+        "start": "Rediacc copia, fa il backup e sposta le tue app con i loro dati, sui tuoi server."
       },
       "meta": {
         "description": "Inizia gratis senza account o con un account gratuito. Professional è gratuito se hai i requisiti, e i piani a pagamento sono fatturati. Nessun costo nascosto.",
@@ -3150,7 +3178,7 @@
           "name": "Business"
         },
         "enterprise": {
-          "description": "40 o più licenze Floating, vendute tramite partner con prezzi e condizioni propri.",
+          "description": "40 o più licenze Floating. Da un partner certificato nel tuo Paese, o direttamente da Rediacc.",
           "name": "Enterprise"
         },
         "community": {
@@ -3322,7 +3350,7 @@
         "contactUs": "Prezzo su misura",
         "cta": {
           "enterprise": {
-            "primary": "Crea il tuo preventivo"
+            "primary": "Richiedi un'offerta"
           }
         },
         "perLicense": "per licenza",
@@ -3682,7 +3710,7 @@
             },
             "paidTiers": {
               "content": [
-                "Gli abbonamenti a pagamento (Professional a {{professionalMonthlyPrice}} al mese o {{professionalAnnualPrice}} all'anno per licenza flottante, e Business a {{businessMonthlyPrice}} al mese o {{businessAnnualPrice}} all'anno per licenza flottante) vengono fatturati in anticipo, con cadenza mensile o annuale. I piani Enterprise sono concordati separatamente tramite i nostri partner. Poiché questi servizi sono erogati in forma digitale e le risorse vengono attivate all'avvio di un abbonamento a pagamento, gli abbonamenti non sono in genere rimborsabili.",
+                "Gli abbonamenti a pagamento (Professional a {{professionalMonthlyPrice}} al mese o {{professionalAnnualPrice}} all'anno per licenza flottante, e Business a {{businessMonthlyPrice}} al mese o {{businessAnnualPrice}} all'anno per licenza flottante) vengono fatturati in anticipo, con cadenza mensile o annuale. I piani Enterprise sono concordati separatamente, tramite un partner certificato o direttamente con Rediacc. Poiché questi servizi sono erogati in forma digitale e le risorse vengono attivate all'avvio di un abbonamento a pagamento, gli abbonamenti non sono in genere rimborsabili.",
                 "Tuttavia, sono previsti rimborsi nelle seguenti circostanze:"
               ],
               "items": [
