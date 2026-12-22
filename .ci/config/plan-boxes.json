@@ -6096,15 +6096,15 @@
       "owner": "5646b51c",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 9,
+      "open": 2,
+      "done": 10,
       "open_sigs": [
         "14eb66ca",
-        "21276730",
         "60106c2b"
       ],
       "done_sigs": [
         "127c8a6d",
+        "21276730",
         "357f9f0a",
         "45753a03",
         "56d8363a",
