@@ -23,12 +23,10 @@ import {
   getPlanBaseLimits,
   MONTHLY_MACHINES_PER_LICENSE,
   MONTHLY_MACHINES_PER_SLOT_NO_CHARGE,
-  PLAN_PRICING,
 } from '@rediacc/shared/subscription/constants';
 import { LICENSE_RULE_VALUES } from '@rediacc/shared/subscription/license-rule-values';
 import { ONPREM_FREE_TIER_LIMITS } from '@rediacc/shared/subscription/onprem-free-tier';
 import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
-import type { SizeItModel } from './size-it';
 
 export const GIB = 1024 ** 3;
 
@@ -304,82 +302,6 @@ export function workedExample(): {
     licenses,
     repositories: (base.maxRepositories ?? 0) * licenses,
     setups: base.maxRepoLicenseIssuancesPerMonth * licenses,
-  };
-}
-
-/**
- * The most machines and users a plan sells, for the "Size it" bar (size-it.ts): PLAN_FLOATING_LICENCES and
- * PLAN_CAPS through PLAN_LIMIT_TABLE. `users` is null where the plan has no user limit.
- */
-export function planCeilings(column: 'community' | 'professional' | 'business'): {
-  machines: number;
-  users: number | null;
-} {
-  const { code } = COLUMN_DEFS[column];
-  return {
-    machines:
-      PLAN_LIMIT_TABLE[code].floatingLicences.max ?? PLAN_LIMIT_TABLE[code].floatingLicences.min,
-    users: getPlanBaseLimits(code, 'paid').maxUsers,
-  };
-}
-
-/**
- * The counts each audience of the "Size it" block opens with (operator ruling R9, 2026-12-21): one machine and one
- * person for the individual audience (`you`, the Free account), three machines and five people for `teams`
- * (Professional). Presets, not plan facts: sizeItModel checks they land inside each audience.
- */
-export const SIZE_IT_DEFAULTS = {
-  you: { machines: 1, people: 1 },
-  teams: { machines: 3, people: 5 },
-} as const;
-
-/** Slider stops between the plan boundaries: round figures a visitor recognizes. */
-const MACHINE_STOPS_BETWEEN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 35];
-const PEOPLE_STOPS_BETWEEN = [1, 2, 3, 4, 5, 6, 8, 10, 15, 20];
-
-/**
- * The "Size it" block's model, from the constants: the free account, Professional and Business up to their
- * ceilings, then Enterprise with none; the per-license prices and license ceilings of the two self-serve paid plans
- * (PLAN_PRICING, PLAN_FLOATING_LICENCES); the slider stops, which land on every boundary (Professional's 5
- * machines and 25 users, Business's 39 machines, Enterprise's 40, and one person past Professional's users); the
- * audience defaults; and the most machines and people free Professional holds.
- */
-export function sizeItModel(): SizeItModel {
-  const step = (plan: 'community' | 'professional' | 'business') => {
-    const { machines, users } = planCeilings(plan);
-    return { plan, machines, people: users };
-  };
-  const price = (plan: 'professional' | 'business') => {
-    const { monthlyPriceCents, annualPriceCents } = PLAN_PRICING[COLUMN_DEFS[plan].code];
-    return { monthlyCents: monthlyPriceCents, annualCents: annualPriceCents };
-  };
-  const pro = planCeilings('professional');
-  const business = planCeilings('business');
-  const proUsers = pro.users ?? 0;
-  const enterpriseFrom = PLAN_LIMIT_TABLE.ENTERPRISE.floatingLicences.min;
-  const freePro = freeProfessionalFacts();
-  return {
-    ladder: [
-      step('community'),
-      step('professional'),
-      step('business'),
-      { plan: 'enterprise', machines: null, people: null },
-    ],
-    prices: { professional: price('professional'), business: price('business') },
-    licenceMax: { professional: pro.machines, business: business.machines },
-    defaults: {
-      you: { ...SIZE_IT_DEFAULTS.you },
-      teams: { ...SIZE_IT_DEFAULTS.teams },
-    },
-    stops: {
-      machines: [
-        ...MACHINE_STOPS_BETWEEN.filter((n) => n < business.machines),
-        business.machines,
-        enterpriseFrom,
-      ],
-      people: [...PEOPLE_STOPS_BETWEEN.filter((n) => n < proUsers), proUsers, proUsers + 1],
-    },
-    freePro: { machines: freePro.machines, people: freePro.specialUsers },
   };
 }
 

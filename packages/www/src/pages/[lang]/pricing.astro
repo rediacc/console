@@ -13,6 +13,7 @@ import PricingCalculator from '../../components/pricing/PricingCalculator.astro'
 import PricingPlanTable from '../../components/pricing/PricingPlanTable.astro';
 import PricingSizeIt from '../../components/pricing/PricingSizeIt.astro';
 import PricingPayLess from '../../components/pricing/PricingPayLess.astro';
+import PricingWithoutRediacc from '../../components/pricing/PricingWithoutRediacc.astro';
 import PricingMachinesBand from '../../components/pricing/PricingMachinesBand.astro';
 import {
   MACHINE_AUTO_RELEASE_HOURS,
@@ -24,6 +25,7 @@ import { MONTHLY_RULE, monthlyRuleStart, SERVICE_TERMS } from '../../components/
 import { factFor } from '../../components/pricing/plan-table-facts';
 import { formattersFor } from '../../components/pricing/plan-table-render';
 import { planUpgradeHref } from '../../components/pricing/plan-upgrade';
+import { isComparisonShown } from '../../data/market/restrictions';
 import { annualSavingsPercent, buildPlans, pricedPlans } from '../../components/pricing-plans';
 import '../../styles/pricing-page.css';
 
@@ -36,16 +38,14 @@ const ns = 'pages.pricing';
 
 const allPlans = buildPlans();
 const fmt = formattersFor(lang);
-// The intro: what a license is (one machine at work at a time, up to MONTHLY_MACHINES_PER_LICENSE different machines a
-// month), the three free ways to start and the "from" price: the lowest published monthly price per license,
-// excluding VAT (PLAN_PRICING). Then the three words the page uses, defined once.
+// The intro, one paragraph: the three free ways to start, then the "from" price: the lowest published monthly price per
+// license, excluding VAT (PLAN_PRICING). What a license covers is the "Size it" helper's and the machines section's to
+// say, and the words machine, app and server are explained by the tips beside them.
 const fromMonthly = Math.min(...pricedPlans(allPlans).map((p) => p.monthly));
 const heroSubtitle = t(`${ns}.hero.subtitle`, {
-  perLicense: fmt.number(MONTHLY_RULE.perLicense),
   price: fmt.money(fromMonthly),
 });
 const heroStart = t(`${ns}.hero.start`);
-const heroGlossary = t(`${ns}.hero.glossary`);
 
 // FAQ items, read through t() so an answer can carry a figure from the constants: {{percent}} is the annual saving (PLAN_PRICING).
 // An item's `id` anchors it (#faq-machines, linked from the machines band); `linkLabel` adds a link to the section that says more.
@@ -55,7 +55,7 @@ const faqRaw = to(`${ns}.faq.items`) as
 // The figures the answers name, from the constants: the monthly rule and its start, the free plans' monthly counts (the
 // table's own cells), the soft landing, the machine-id grace of a moved machine (renet's, by way of LICENSE_RULE_VALUES:
 // 40 days, 72 hours on a never-paid free plan), Professional's prices and Enterprise's first license count. The licenses
-// answer's example: 12 servers, and the licenses new work on 12 different machines in one month needs.
+// answer's example: 12 machines, and the licenses new work on 12 different machines in one month needs.
 const EXAMPLE_MACHINES = 12;
 const monthlyCount = (column: 'community' | 'professionalFree') => {
   const fact = factFor('monthlyMachines', column);
@@ -142,12 +142,10 @@ const faqSchema = faqItems ? {
       <div class="cf-pricing-container">
         <div class="pricing-intro">
           <h1>{t(`${ns}.hero.title`)}</h1>
-          <p>{heroSubtitle}</p>
-          <p>{heroStart}</p>
-          <p class="pricing-glossary">{heroGlossary}</p>
+          <p>{heroStart} {heroSubtitle}</p>
         </div>
 
-        <!-- "Size it" on the table's columns (the result over the row labels, the sliders over the plans), then the
+        <!-- "Size it" (the result beside the sliders), then the
              switch Individuals | Teams and companies | All plans, which filters the table's columns. Hidden without
              script, where the table below shows all five plans. -->
         <PricingSizeIt lang={lang} />
@@ -170,6 +168,10 @@ const faqSchema = faqItems ? {
 
     <!-- Ways to pay less: free Professional and the Startup programme, side by side -->
     <PricingPayLess lang={lang} />
+
+    {/* What Rediacc adds (#without-rediacc), from the shared list in data/market; left out in the page languages of
+        COMPARISON_HIDDEN_IN */}
+    {isComparisonShown(lang) && <PricingWithoutRediacc lang={lang} />}
 
     <!-- "Check the details or get a quote" (R9): prefilled from Size it; eligibility, the details, the partner offer
          first and buying direct second -->

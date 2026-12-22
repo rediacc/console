@@ -32,6 +32,8 @@ import type { Language } from '../../i18n/types';
 import AccountLink from '../AccountLink.astro';
 import { freeProfessionalApplyHref } from './free-professional-apply';
 import { planUpgradeHref } from './plan-upgrade';
+import { AUDIENCE_COLUMNS, type Audience } from './size-it';
+import { bootScript, groupBoot, tableBoot } from './size-it-boot';
 import { annualSavingsPercent, buildPlans } from '../pricing-plans';
 import PlanCell from './PlanCell.astro';
 import RowLabel from './RowLabel.astro';
@@ -170,9 +172,14 @@ const track = { 'data-track': 'cta_click', 'data-track-label': 'pricing-table' }
 const TABLE_COLUMNS = FOLD_COLUMNS;
 const DEFAULT_A: ColumnId = 'community';
 const DEFAULT_B: ColumnId = 'professional';
+/** How many plans of a group an audience shows. */
+const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
+  group.filter((id) => AUDIENCE_COLUMNS[audience].includes(id)).length;
 ---
 
 <div class="pt" id="plan-table" data-pt data-a={DEFAULT_A} data-b={DEFAULT_B} data-lit={DEFAULT_LIT} data-lit-default>
+  <!-- Before anything of the table is painted: the columns the "Size it" block opens with (size-it-boot.ts). -->
+  <script is:inline set:html={bootScript(tableBoot)} />
   <!-- Phones: compare two plans. Two selects name the two visible columns; without script the default pair shows. -->
   <div class="pt-picker" data-pt-picker>
     <p class="pt-picker-title" id="pt-picker-title">{t(`${T}.picker.title`)}</p>
@@ -201,8 +208,9 @@ const DEFAULT_B: ColumnId = 'professional';
     <thead>
       <tr class="pt-groups">
         <td></td>
-        <th scope="colgroup" colspan={FREE_GROUP.length} data-pt-group={FREE_GROUP.join(' ')}>{groupFree}</th>
-        <th scope="colgroup" colspan={PAID_GROUP.length} data-pt-group={PAID_GROUP.join(' ')}>{groupPaid}</th>
+        <th scope="colgroup" colspan={FREE_GROUP.length} data-pt-group={FREE_GROUP.join(' ')} data-span-you={spanIn('you', FREE_GROUP)} data-span-teams={spanIn('teams', FREE_GROUP)}>{groupFree}</th>
+        <th scope="colgroup" colspan={PAID_GROUP.length} data-pt-group={PAID_GROUP.join(' ')} data-span-you={spanIn('you', PAID_GROUP)} data-span-teams={spanIn('teams', PAID_GROUP)}>{groupPaid}</th>
+        <script is:inline set:html={bootScript(groupBoot)} />
       </tr>
       <tr class="pt-head" id="plan-prices">
         <td class="pt-head-corner"><span class="sr-only">{planHeader}</span></td>
@@ -228,7 +236,7 @@ const DEFAULT_B: ColumnId = 'professional';
                       {yearlyLine(fmt.money(plan.annual))}
                     </div>
                     {id === 'professional' && (
-                      <a class="cf-price-subtitle pt-qualify-link" href="#pay-less">{t(`${T}.qualify.short`)}</a>
+                      <a class="cf-price-subtitle pt-qualify-link" href="#pay-less">{t('pages.pricing.sizeIt.result.free', { price: zero })}</a>
                     )}
                   </>
                 ) : (
@@ -379,15 +387,14 @@ const DEFAULT_B: ColumnId = 'professional';
     licencesFor,
     pairFor,
     type Audience,
+    type SizeItCounts,
     type SizeItModel,
     type SizeItPlan,
   } from './size-it';
 
-  interface Match {
+  interface Match extends SizeItCounts {
     plan: SizeItPlan;
     audience: Audience | null;
-    machines: number;
-    people: number;
   }
 
   document.querySelectorAll<HTMLElement>('[data-pt]').forEach((root) => {
@@ -479,6 +486,7 @@ const DEFAULT_B: ColumnId = 'professional';
     const light = (plan: string) => {
       root.dataset.lit = plan;
       root.removeAttribute('data-lit-default');
+      root.removeAttribute('data-booting');
       table?.querySelectorAll<HTMLElement>('[data-col]').forEach((el) => {
         el.classList.toggle('pt-lit', el.dataset.col === plan);
       });
@@ -498,19 +506,19 @@ const DEFAULT_B: ColumnId = 'professional';
     // Choose Professional and Choose Business ask the portal for the size's licenses, within what each plan sells.
     const bar = document.querySelector<HTMLElement>('[data-size-it]');
     const model = bar ? (JSON.parse(bar.dataset.model ?? '{}') as SizeItModel) : null;
-    const relink = (machines: number) => {
+    const relink = (counts: SizeItCounts) => {
       if (!model) return;
       for (const plan of ['professional', 'business'] as const) {
         table
           ?.querySelectorAll<HTMLAnchorElement>(`th[data-col="${plan}"] a[href*="upgrade="]`)
-          .forEach((a) => a.setAttribute('href', planUpgradeHref(plan, licencesFor(model, plan, machines))));
+          .forEach((a) => a.setAttribute('href', planUpgradeHref(plan, licencesFor(model, plan, counts))));
       }
     };
 
     const apply = (match: Match) => {
       filter(match.audience);
       light(match.plan);
-      relink(match.machines);
+      relink(match);
     };
     document.addEventListener('size-it:match', (event) => apply((event as CustomEvent<Match>).detail));
     // The block may have named a size before this script ran: it keeps its last match.

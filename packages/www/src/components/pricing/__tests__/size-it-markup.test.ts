@@ -46,13 +46,13 @@ describe('the markup', () => {
   it('the switch is a tablist of three equal tabs controlling the table: Individuals, Teams and companies, All plans', () => {
     expect(block).toContain('role="tablist"');
     // Named by its own label: no visible "Plans for" line.
-    expect(block).toContain('aria-label={t(`${S}.audience.label`)}');
+    expect(block).toMatch(/aria-label=\{t\(`\$\{S\}\.audience\.label`\)\}/);
     expect(block).not.toContain('si-switch-label');
     expect(block).not.toContain('aria-labelledby="si-switch-label"');
     expect(block.match(/role="tab"/g)).toHaveLength(1);
-    expect(block).toContain("{ id: 'you', label: t(`${S}.audience.you`) }");
-    expect(block).toContain("{ id: 'teams', label: t(`${S}.audience.teams`) }");
-    expect(block).toContain("{ id: 'all', label: t(`${S}.audience.all`) }");
+    expect(block).toMatch(/\{ id: 'you', label: t\(`\$\{S\}\.audience\.you`\) \}/);
+    expect(block).toMatch(/\{ id: 'teams', label: t\(`\$\{S\}\.audience\.teams`\) \}/);
+    expect(block).toMatch(/\{ id: 'all', label: t\(`\$\{S\}\.audience\.all`\) \}/);
     expect(block).toContain('aria-controls="plan-table"');
     expect(table).toContain('<div class="pt" id="plan-table"');
     // All plans is a tab too: the table is its panel.
@@ -62,36 +62,96 @@ describe('the markup', () => {
     // The address names the button without a jump, and remembers it.
     expect(block).toContain('history.replaceState');
     expect(block).toContain("window.addEventListener('hashchange'");
-    expect(block).toContain('localStorage.setItem(STORAGE_KEY, view)');
+    expect(block).toContain('localStorage.setItem(VIEW_KEY, view)');
     // The switch follows the sliders and announces it; it never moves a slider by itself; All plans stays.
     expect(block).toContain("if (view !== 'all') {");
-    expect(block).toContain('const follow = audienceFor(matched, view);');
+    expect(block).toContain('const follow = audienceFor(model, counts);');
     expect(block).toContain('if (follow !== view) setView(follow, true);');
     expect(block).toContain('aria-live="polite"');
+    // Said once, in a line of its own that the next slider step does not repeat.
+    expect(block.match(/switchedLine\.textContent = text\.switched\[next\]/g)).toHaveLength(1);
+    expect(block).toContain('live.textContent = state.spoken;');
   });
 
-  it('two labelled sliders over the stops: each label shows its value, no typed field and no track labels', () => {
-    expect(block).toContain('class="si-range" type="range" min="0" max={field.stops.length - 1}');
-    expect(block).toContain('<label class="si-label" for={`si-${field.id}-range`}>');
-    // The value is bold inside the label, the template split around {{value}}.
-    expect(block).toContain('<span class="si-value" data-si-value={field.id}>');
-    expect(block).toContain("template.split('{{value}}')");
-    expect(block).toContain('aria-label={field.label}');
-    expect(block).toContain('t(`${S}.machines.labelValue`');
-    expect(block).toContain('t(`${S}.people.labelValue`');
-    expect(block).toContain('values[field].textContent = labelValue(field, n);');
-    // The track fills up to the thumb; the plan boundaries get a tick, hidden from assistive technology.
-    expect(block).toContain(
-      "ranges[field].style.setProperty('--si-fill', String(stopFraction(model.stops[field], index)));"
+  it('four labelled sliders over the stops: label, track, value, no typed field and no track labels', () => {
+    expect(block).toContain('const fields = SIZE_IT_FIELDS.map((id) => {');
+    expect(block).toContain('class="si-range" type="range" min="0" max={field.last}');
+    const row = block.slice(
+      block.indexOf('<div class="si-row">'),
+      block.indexOf('<div class="si-foot">')
     );
-    expect(block).toContain('class="si-tick"');
-    expect(block).toContain('aria-hidden="true"');
+    const order = [
+      '<label class="si-label" for={`si-${field.id}-range`}>{field.label}</label>',
+      'data-tooltip={field.tip}',
+      'class="si-range"',
+      '<div class="si-amount" aria-hidden="true">',
+    ];
+    const places = order.map((part) => row.indexOf(part));
+    expect(places.every((at) => at >= 0)).toBe(true);
+    expect(places).toEqual([...places].sort((a, b) => a - b));
+    expect(row).toContain('aria-valuetext={field.valueText}');
+    // The label names the slider and the value text says its value: the visible value is not read a second time.
+    expect(row).not.toContain('aria-label={field.label} aria-describedby={field.id');
     expect(block).toContain("setAttribute('aria-valuetext'");
+    expect(block).toContain('values[field].textContent = words.shownValue(field, n);');
     expect(block).not.toContain('type="number"');
-    expect(block).not.toContain('si-marks');
-    // The machines slider's visible helper links the machines band; its tip stays words only.
-    expect(block).toContain('<a href="#machines-at-work"');
-    expect(block).toContain('data-tooltip={field.tip}');
+    // The visible helper says the count is one machine at a time, and links the machines section.
+    expect(block).toContain('class="si-helper-link" href="#machines-at-work"');
+    expect(block).toContain('{ perLicense: fmt.number(MONTHLY_RULE.perLicense) }');
+  });
+
+  it('the value column is as wide as its widest value, so no track moves with one', () => {
+    const css = source('../../../styles/pricing-page.css');
+    expect(css).toMatch(
+      /\.si-panel \{[^}]*grid-template-columns: fit-content\(40%\) minmax\(0, 1fr\) auto;/
+    );
+    expect(css).toMatch(/\.si-row \{[^}]*grid-template-columns: subgrid;/);
+    expect(css).toMatch(/\.si-amount \{[^}]*justify-items: end;/);
+    expect(block).toContain('<span class="si-value si-ghost">{field.widest}</span>');
+    expect(css).toMatch(/\.si-ghost \{\s*visibility: hidden;/);
+  });
+
+  it('a band on each track marks what the same price covers, and the line under the price says it', () => {
+    expect(block).toContain('const reach = reachOf(model, counts, field)?.stop ?? index;');
+    expect(block).toContain('stretches[field].hidden = reach === index;');
+    expect(block).toContain('includedEl.textContent = state.included;');
+    const css = source('../../../styles/pricing-page.css');
+    // Not by colour alone: an outlined band, taller than the track.
+    expect(css).toMatch(
+      /\.si-included \{[^}]*height: 10px;[^}]*border: 1\.5px solid var\(--color-brand-primary\);/
+    );
+    // Never a price per machine: it goes up from Professional to Business.
+    expect(JSON.stringify(en.pages.pricing.sizeIt)).not.toMatch(/(per|a) machine/i);
+  });
+
+  it("the phone's plan cells drop the sticky header's offset, so no button covers the first row", () => {
+    expect(source('../../../styles/pricing-page.css')).toMatch(
+      /\.pt-table \.pt-plan \{\s*position: relative;[^}]*top: auto;/
+    );
+  });
+
+  it('the plan buttons carry the license count the result shows', () => {
+    expect(block).toContain('const href = planUpgradeHref(matched, fit.licenses);');
+    expect(table).toContain('planUpgradeHref(plan, licencesFor(model, plan, counts))');
+  });
+
+  it('the amount is large between the words of its own template, never found by its currency sign', () => {
+    expect(block).toContain('<span class="si-num" data-si-price>{result.amount}</span>');
+    expect(source('../size-it-words.ts')).toContain("text.yearly.split('{{yearly}}')");
+    expect(block).not.toMatch(/\\\$|[€£]/);
+  });
+
+  it('the last stop is short on screen and in words aloud', () => {
+    expect(block).toContain('widest: lines.lastValue(id),');
+    // "100 GB" never breaks between the figure and its unit.
+    expect(block).toContain("template.replace('{{n}} ', '{{n}}\\u00a0')");
+  });
+
+  it('the chosen audience is tinted and outlined, not filled like a plan button', () => {
+    const css = source('../../../styles/pricing-page.css');
+    expect(css).toMatch(
+      /\.si-tab\[aria-selected='true'\] \{\s*background: var\(--color-brand-tint\);\s*color: var\(--color-text\);\s*box-shadow: inset 0 0 0 2px/
+    );
   });
 
   it('Enterprise is never priced: a partner and a quote, no amount', () => {
@@ -123,12 +183,40 @@ describe('the markup', () => {
     expect(css).toMatch(/\.si-tabs \{\s*grid-column: 1 \/ -1;\s*justify-self: center;/);
   });
 
-  it('"May be free" keeps its place (visibility) and the result reserves its tallest state, so the table never moves', () => {
-    expect(block).toContain('class="si-free si-off"');
-    expect(block).toContain("freeLink.classList.toggle('si-off'");
+  it('"or $0 if you qualify" sits in the price line as a link to the eligibility question, once, in the words of the table', () => {
+    const price = block.slice(
+      block.indexOf('<p class="si-price">'),
+      block.indexOf('data-si-sub hidden=')
+    );
+    expect(price).toMatch(
+      /data-si-or-free hidden=\{!result\.free\}>\{freeBefore\}<a href="#pc-eligibility" \{\.\.\.track\} data-track-dest="eligibility">\{freeText\}<\/a>/
+    );
+    expect(block.match(/#pc-eligibility/g)).toHaveLength(1);
+    expect(block).toContain('orFree.hidden = !state.free;');
+    expect(block).toMatch(/t\(`\$\{S\}\.result\.free`, \{ price: fmt\.money\(0\) \}\)/);
+    expect(table).toContain("{t('pages.pricing.sizeIt.result.free', { price: zero })}");
+    const { result, dock } = en.pages.pricing.sizeIt;
+    expect(result.free).toBe('{{price}} if you qualify');
+    // One "or": the monthly line starts with its price in every state.
+    expect(result.orFree).toBe('or {{free}}');
+    expect(result.monthly).toMatch(/^\{\{monthly\}\} a month if paid monthly/);
+    expect(dock.paidOrFree).toBe('{{yearly}}/yr or {{free}}');
+    // Aloud, one sentence with one price.
+    expect(result.spokenFree.match(/\{\{(yearly|monthly|price|saved)\}\}/g)).toEqual([
+      '{{yearly}}',
+    ]);
+  });
+
+  it('the result reserves its tallest state, so the table never moves', () => {
     expect(block).toContain('function reserve(): void');
     expect(block).toContain('resultEl.style.minHeight');
-    expect(source('../../../styles/pricing-page.css')).toMatch(/\.si-off \{\s*visibility: hidden;/);
+    expect(block).toContain(
+      "const PROBES: SizeItCounts[] = [...walk('machines'), ...walk('apps')];"
+    );
+    // The longest states hold that height from the first paint, before the script measures.
+    expect(source('../../../styles/pricing-page.css')).toMatch(
+      /\.si-state \{\s*grid-area: 1 \/ 1;/
+    );
   });
 
   it('the result shows the price math with "per license", and the intro says per license', () => {
@@ -136,12 +224,15 @@ describe('the markup', () => {
     const math = (en as unknown as { pages: { pricing: { sizeIt: { result: { math: string } } } } })
       .pages.pricing.sizeIt.result.math;
     expect(math).toContain('{{price}} per license');
-    const hero = (
-      en as unknown as { pages: { pricing: { hero: { subtitle: string; start: string } } } }
-    ).pages.pricing.hero;
-    expect(hero.subtitle).toContain('{{price}} per license');
-    // The three free options, named once at the top.
+    // One paragraph: the three free options, then the "from" price. What a license covers is the helper's to say.
+    const { hero } = en.pages.pricing;
     expect(hero.start).toMatch(/no account.*free account.*free Professional/);
+    expect(hero.subtitle).toBe('Paid plans from {{price}} per license a month.');
+    expect(hero).not.toHaveProperty('glossary');
+    expect(page).toContain('<p>{heroStart} {heroSubtitle}</p>');
+    expect(page.match(/<div class="pricing-intro">[\s\S]*?<\/div>/)?.[0].match(/<p/g)).toHaveLength(
+      1
+    );
   });
 
   it('every paid column shows both prices; there is no billing toggle', () => {

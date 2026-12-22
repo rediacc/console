@@ -318,6 +318,26 @@ const ALLOWED_IDENTICAL = new Set([
   // The account portal's name in the site header (operator 2026-12-16): Latin-script locales keep "Dashboard" as the
   // UI term; ja/ko/zh/ar/ru use their standard native word, kept distinct from the in-portal "Console".
   'Dashboard',
+  // The pricing page's vendor comparison (market.items): the vendors' own plan and product names, a citation, and
+  // "Snapshots" with a region, the established loanword in de, es and pt.
+  'Community Edition',
+  'Coolify Cloud',
+  'Hobby',
+  'Growth',
+  'Basic',
+  'Unlimited',
+  'Amazon S3 Pricing 2024',
+  'Snapshots',
+  'Snapshots, Frankfurt',
+  'Snapshots, N. Virginia',
+  // Slider end values and counts on the pricing page: a symbol and a number, or the loanword "app" (es, it, pt)
+  '>{{n}}',
+  '{{n}}+',
+  '{{n}} apps',
+  '{{n}} GB per app',
+  '1 app',
+  '1 machine',
+  '{{n}} machines',
   // Brand tagline and sign-off (must remain identical across all locales)
   'Rediacc — Clone Production. Break Nothing⚡',
   '— Rediacc',

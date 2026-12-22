@@ -2496,7 +2496,7 @@
     },
     "pricing": {
       "calculator": {
-        "description": "위에서 정한 규모를 사용해요. 사용자 유형과 가장 큰 앱을 추가하면 플랜과 그 한도, 이유를 확인할 수 있고, PDF 견적이나 파트너 제안을 받을 수 있어요. 요청하기 전에는 아무것도 저장되지 않아요.",
+        "description": "위에서 정한 규모를 사용해요. 사용자 유형을 추가하면 플랜과 그 한도, 이유를 확인할 수 있고, PDF 견적이나 파트너 제안을 받을 수 있어요. 요청하기 전에는 아무것도 저장되지 않아요.",
         "fields": {
           "cpus": "가장 큰 머신의 CPU 수",
           "repositories": "리포지터리",
@@ -2598,7 +2598,9 @@
             "under10": "가장 큰 애플리케이션 10 GB 미만",
             "upto100": "가장 큰 애플리케이션 최대 100 GB",
             "upto1t": "가장 큰 애플리케이션 최대 500 GB",
-            "over1t": "가장 큰 애플리케이션 1 TB 초과"
+            "over1t": "가장 큰 애플리케이션 1 TB 초과",
+            "exact": "가장 큰 애플리케이션 최대 {{n}} GB",
+            "over": "가장 큰 애플리케이션 {{n}} GB 초과"
           },
           "assumedKind": {
             "files": "가장 큰 애플리케이션 최대 500 GB(파일 및 미디어 기준 가정)",
@@ -2632,7 +2634,8 @@
             "cpus": "모든 머신의 CPU가 {{n}}개 이하",
             "setups": "월 서버 셋업이 {{n}}회 이하",
             "usersOne": "접근이 필요한 사람이 한 명뿐",
-            "machinesOne": "동시 활성 머신이 한 대뿐"
+            "machinesOne": "동시 활성 머신이 한 대뿐",
+            "monthlyMachines": "월 작업 머신이 {{n}}대 이하"
           },
           "grow": {
             "size": "애플리케이션 하나가 {{n}} GB를 넘는 경우",
@@ -2643,7 +2646,7 @@
           "needMoreSpecial": "더 필요하신가요? 교육, 오픈소스, 비상업적 용도는 Professional을 무료로 쓸 수 있어요: 사용자 2명(교육 및 오픈 소스 프로젝트는 10명), 리포지터리 25개, 100 GB.",
           "freeProMiss": {
             "users": "무료 Professional은 사용자 최대 {{limit}}명까지예요. 필요한 인원은 {{n}}명이에요.",
-            "machines": "무료 Professional은 동시 활성 머신 최대 {{limit}}대까지예요. 필요한 수는 {{n}}대예요.",
+            "machines": "무료 Professional은 월 머신 최대 {{limit}}대까지예요. 필요한 수는 {{n}}대예요.",
             "repositories": "무료 Professional은 리포지터리 최대 {{limit}}개까지예요. 필요한 수는 {{n}}개예요.",
             "cpus": "무료 Professional은 CPU 최대 {{limit}}개 머신까지예요. 사용 중인 머신의 CPU는 {{n}}개예요.",
             "size": "무료 Professional은 최대 {{limit}} GB 앱까지예요. 사용 중인 앱은 이보다 커요."
@@ -2669,7 +2672,7 @@
           "reposMany": "리포지터리 {{n}}개",
           "empty": "조직 규모를 선택하면 예상 결과를 볼 수 있어요.",
           "estimate": "예상 플랜: {{plan}}",
-          "assumed": "{{repositories}}, {{size}}, 머신당 CPU {{cpus}}개로 가정했어요.",
+          "assumed": "{{machines}}, {{users}}, {{repositories}}, {{size}} 기준이에요. 머신당 CPU는 {{cpus}}개로 가정했어요.",
           "machinesOne": "머신 1대",
           "machinesMany": "머신 {{n}}대",
           "totals": "연 {{yearly}} 또는 월 {{monthly}}(연간 결제 시 {{saved}} 절약)",
@@ -2724,8 +2727,7 @@
             "onePerCompany": "회사당 하나: 동료는 회사의 조직에 합류해요"
           },
           "machinesTip": "일부 승인은 머신 1대로 시작하고, 14일 이내에 {{machines}}대 전체가 제공돼요.",
-          "note": "24시간 이내 답변. 12개월마다 갱신.",
-          "short": "자격 충족 시 무료"
+          "note": "24시간 이내 답변. 12개월마다 갱신."
         },
         "startup": {
           "heading": "스타트업: 50% 할인",
@@ -2775,7 +2777,7 @@
           },
           "setups": {
             "label": "월간 서버 셋업",
-            "tip": "매달 생성하거나 복사할 수 있는 서버 수예요. 새로 만들거나 복사한 서버는 각각 한 번씩 계산해요."
+            "tip": "매달 생성하거나 복사할 수 있는 서버 수예요. 서버는 저장소의 실행 중인 복사본이에요. 새로 만들거나 복사한 서버는 각각 한 번씩 계산해요."
           },
           "users": {
             "label": "사용자",
@@ -2948,8 +2950,8 @@
         }
       },
       "machinesBand": {
-        "heading": "소유한 머신이 아니라 작업 중인 머신에 대해 비용을 내요.",
-        "body": "머신은 서버를 생성, 복사, 이동 또는 복원하거나 실행 중인 서버의 라이선스를 갱신하는 동안과 그 후 {{hours}}시간 동안 계산돼요. 아무것도 바꾸지 않는 라이선스 확인은 계산하지 않아요. 그 사이에 그냥 계속 실행되는 서버도 계산하지 않아요. {{date}} 이후로는 라이선스 하나가 역월(UTC) 동안 한 번에 한 대씩, 서로 다른 머신을 최대 {{perLicense}}대까지 커버하며, 무료 플랜은 머신 슬롯당 {{perSlot}}대까지 커버해요. 한도에 도달하면 라이선스가 비거나 라이선스를 추가할 때까지 새로운 생성, 복사, 이동, 복원은 대기열에 들어가지 않고 거부돼요.",
+        "heading": "라이선스 하나로 여러 머신을, 한 번에 한 대씩.",
+        "body": "머신은 서버를 생성, 복사, 이동 또는 복원하거나 실행 중인 서버의 라이선스를 갱신하는 동안과 그 후 {{hours}}시간 동안 계산돼요. 아무것도 바꾸지 않는 라이선스 확인은 계산하지 않아요. 그 사이에 그냥 계속 실행되는 서버도 계산하지 않아요. {{date}} 이후로는 라이선스 하나가 역월(UTC) 동안 한 번에 한 대씩, 서로 다른 머신을 최대 {{perLicense}}대까지 커버하며, 무료 플랜은 머신 슬롯당 {{perSlot}}대까지 커버해요. 한도에 도달하면 라이선스가 비거나 라이선스를 추가할 때까지 새로운 생성, 복사, 이동, 복원은 대기열에 들어가지 않고 거부돼요. 위의 규모 슬라이더는 운영하는 머신을 한 번에 한 대씩 작업할 때 필요한 최소 라이선스 수를 계산해요.",
         "machine": "머신 {{n}}",
         "license": "= 라이선스 1개",
         "figureLabel": "서로 다른 시간에 작업하는 머신 세 대가 라이선스 하나를 함께 써요.",
@@ -2965,39 +2967,41 @@
         "title": "플랜 규모 정하기",
         "yourSize": "내 규모",
         "machines": {
-          "label": "동시 활성 머신",
-          "helper": "보유한 서버가 아니라 동시에 작업하는 머신 수예요. 예: 대부분 그냥 실행만 되는 서버 12대라면 보통 라이선스가 12개보다 훨씬 적게 필요해요.",
+          "label": "운영하는 머신",
+          "helper": "라이선스 하나로 한 달에 머신 최대 {{perLicense}}대, 한 번에 한 대씩이에요. 여러 대에서 동시에 작업하려면 각각 라이선스가 필요해요.",
           "helperLink": "머신 계산 방식",
           "valueOne": "머신 1대",
           "valueMany": "머신 {{n}}대",
-          "valueMore": "머신 {{n}}대 이상",
-          "labelValue": "동시 활성 머신: {{value}}"
+          "valueMore": "머신 {{n}}대 초과",
+          "tip": "Rediacc를 실행하는 컴퓨터 또는 가상 머신이에요."
         },
         "people": {
           "label": "Rediacc 사용 인원",
           "valueOne": "1명",
           "valueMany": "{{n}}명",
-          "valueMore": "{{n}}명 이상",
-          "labelValue": "Rediacc 사용 인원: {{value}}"
+          "valueMore": "{{n}}명 이상"
         },
         "result": {
           "yearly": "연 {{yearly}}",
-          "monthly": "또는 월 {{monthly}}(연간 결제 시 {{saved}} 절약)",
+          "monthly": "월 결제 시 월 {{monthly}}. 연간 결제 시 {{saved}} 절약돼요.",
           "math": "{{plan}} × {{licenses}} × 라이선스당 {{price}} = 연 {{yearly}}, {{vat}}",
           "vatPlus": "해당되는 경우 VAT 별도",
-          "vatIncluded": "VAT 포함 예상 금액"
+          "vatIncluded": "VAT 포함 예상 금액",
+          "free": "자격 충족 시 {{price}}",
+          "orFree": "또는 {{free}}",
+          "spokenFree": "{{plan}}, {{licenses}}: 연 {{yearly}}, 자격을 충족하면 무료예요.",
+          "freeNote": "결제 정보 불필요",
+          "freeSub": "한 번에 머신 한 대."
         },
         "licenseOne": "라이선스 1개",
         "licenseMany": "라이선스 {{n}}개",
         "points": {
-          "community": "1명, 자체 백업 스토리지, 최대 {{size}} 앱.",
-          "professional": "사용자 {{users}}명, Rediacc 호스팅 백업.",
-          "business": "SSO 필수, 사용자 수 무제한, 최대 {{size}} 앱.",
           "enterprise": "라이선스 {{n}}개 이상, 한도는 견적에서."
         },
         "dock": {
           "free": "{{price}}, 결제 정보 불필요",
-          "paid": "{{yearly}}/년 또는 {{monthly}}/월"
+          "paid": "{{yearly}}/년 또는 {{monthly}}/월",
+          "paidOrFree": "{{yearly}}/년 또는 {{free}}"
         },
         "audience": {
           "label": "요금제 대상",
@@ -3009,22 +3013,41 @@
           "you": "개인용 요금제를 보여 드리고 있어요.",
           "teams": "팀 및 기업용 요금제를 보여 드리고 있어요."
         },
-        "orMore": "{{n}} 이상",
-        "mayBeFree": "무료일 수 있어요: 자격 요건 확인하기"
+        "size": {
+          "label": "가장 큰 앱"
+        },
+        "apps": {
+          "label": "앱 수",
+          "valueOne": "앱 1개",
+          "valueMany": "앱 {{n}}개",
+          "valueMore": "앱 {{n}}개 초과",
+          "tip": "데이터베이스, 파일, 설정을 포함한 앱 하나예요. 데이터베이스와 업로드 파일을 포함한 웹 쇼핑몰은 앱 하나예요. 복사본은 계산하지 않아요. 플랜 표에서는 앱을 저장소라고 불러요."
+        },
+        "over": "{{n}} 초과",
+        "included": {
+          "same": "{{list}}까지 같은 가격이에요.",
+          "onlyAnyPeople": "인원수와 관계없이 같은 가격이에요.",
+          "free": "1인 기준 {{list}}까지 무료예요.",
+          "full": "이 규모는 가격에 포함된 것을 모두 사용해요.",
+          "size": "앱당 {{n}} GB",
+          "sameAnyPeople": "{{list}}까지 같은 가격이며, 인원수는 상관없어요."
+        },
+        "overShort": ">{{n}}",
+        "orMoreShort": "{{n}}+"
       },
       "faq": {
         "heading": "자주 묻는 질문",
         "items": [
           {
             "id": "machines",
-            "answer": "실행하거나 보유한 모든 서버가 아니라 동시에 Rediacc 작업을 하는 머신만 계산해요. 전체 규칙은 플랜 표 바로 아래에 있어요. 물리 머신이나 가상 머신은 각각 한 번만 계산하고, 그 위에서 만든 복사본은 따로 계산하지 않으며, 클러스터의 각 노드는 앱과 데이터가 올라가면 각각 별도의 머신으로 계산해요.",
+            "answer": "라이선스는 보유한 모든 서버가 아니라 Rediacc 작업을 하는 머신에 적용돼요. 한 번에 머신 한 대, 한 달에 서로 다른 머신 최대 {{perLicense}}대까지예요. 전체 규칙은 플랜 표 바로 아래에 있어요. 물리 머신이나 가상 머신은 각각 한 번만 계산하고, 그 위에서 만든 복사본은 따로 계산하지 않으며, 클러스터의 각 노드는 앱과 데이터가 올라가면 각각 별도의 머신으로 계산해요.",
             "linkLabel": "머신 계산 방식",
             "question": "머신은 어떻게 산정되나요?"
           },
           {
             "id": "licenses",
-            "answer": "보유한 서버마다 하나가 아니라 동시에 Rediacc 작업을 하는 머신마다 하나예요. 대부분 그냥 실행만 되는 서버 {{exampleMachines}}대라면 보통 라이선스가 {{exampleMachines}}개보다 훨씬 적게 필요해요. {{date}} 이후로는 라이선스 하나가 한 달에 서로 다른 머신을 최대 {{perLicense}}대까지 커버하므로, 한 달 동안 서로 다른 머신 {{exampleMachines}}대에서 새 작업을 하려면 라이선스가 최소 {{exampleLicenses}}개 필요해요. Professional은 1~5개, Business는 1~39개를 판매해요.",
-            "question": "내 서버에 라이선스가 몇 개 필요한가요?"
+            "answer": "한 달 동안 작업하는 서로 다른 머신 {{perLicense}}대마다 최소 1개, 그리고 동시에 Rediacc 작업을 하는 머신마다 1개가 필요해요. 한 달에 서로 다른 머신 {{exampleMachines}}대에서 한 번에 한 대씩 새 작업을 하면 라이선스가 최소 {{exampleLicenses}}개 필요하고, 그중 여러 대에서 동시에 작업하려면 각 머신에 하나씩 필요해요. 월 한도는 {{date}}부터 적용돼요. 라이선스마다 담을 수 있는 저장소 수가 정해져 있어서, 앱 수에 따라 필요한 개수가 늘 수도 있어요. Professional은 1~5개, Business는 1~39개를 판매해요.",
+            "question": "내 머신에 라이선스가 몇 개 필요한가요?"
           },
           {
             "id": "limit",
@@ -3049,7 +3072,7 @@
           {
             "id": "start",
             "question": "결제 없이 시작할 수 있나요?",
-            "answer": "네, 세 가지 방법으로 기간 제한 없이 시작할 수 있어요. 무료 라이선스는 계정이 필요 없고, 무료 계정은 결제 정보가 필요 없으며, Professional은 자격을 갖추면 무료예요. Rediacc 파트너를 통해 30일 동안 유효한 Enterprise 라이선스를 받을 수도 있어요."
+            "answer": "네, 세 가지 방법이 있어요. 무료 라이선스는 계정이 필요 없고, 무료 계정은 결제 정보가 필요 없으며, Professional은 자격을 갖추면 무료예요. Rediacc 파트너가 30일 Enterprise 라이선스를 발급해 드릴 수도 있어요."
           },
           {
             "id": "programmes",
@@ -3099,9 +3122,8 @@
       },
       "hero": {
         "title": "Rediacc 요금",
-        "subtitle": "라이선스를 구매해요. 라이선스 하나로 머신 한 대가 한 번에 Rediacc 작업을 할 수 있어요. 그 사이에 그냥 계속 실행되는 서버는 계산하지 않으며, 라이선스 하나는 한 달에 서로 다른 머신을 최대 {{perLicense}}대까지 커버해요. 유료 플랜 가격은 라이선스당 월 {{price}} 이상이에요.",
-        "start": "세 가지 방법으로 무료로 시작하세요: 계정 없이, 무료 계정으로, 또는 자격을 충족하면 무료 Professional로.",
-        "glossary": "이 페이지의 용어: 머신은 Rediacc를 실행하는 컴퓨터나 가상 머신이에요. 저장소는 데이터베이스와 파일을 포함한 앱 하나예요. 서버는 실행 중인 저장소 복사본이에요."
+        "subtitle": "유료 플랜은 라이선스당 월 {{price}}부터예요.",
+        "start": "무료로 시작하세요: 계정 없이, 무료 계정으로, 또는 자격을 충족하면 무료 Professional로."
       },
       "meta": {
         "description": "계정 없이, 또는 무료 계정으로 무료로 시작하세요. Professional은 자격을 갖추면 무료이고, 유료 플랜은 청구서로 결제해요. 숨은 수수료는 없어요.",
@@ -3302,6 +3324,44 @@
           "perMonth": "/월",
           "orYearly": "또는 {{price}}/년",
           "orYearlySave": "또는 {{price}}/년 ({{percent}}% 절약)"
+        }
+      },
+      "without": {
+        "heading": "지금 쓰는 도구에 Rediacc가 더하는 것",
+        "lead": "Rediacc는 한 번에 앱 하나를 데이터와 함께 다뤄요. 같은 서버에서 원본 옆에 앱을 복사하고, 백업하고, 다른 제공업체의 서버로 옮겨요. 어떤 작업에는 다른 도구가 더 낫거나 더 저렴하며, 어떤 도구인지 표에 나와 있어요.",
+        "tabsLabel": "Rediacc와 비교할 대상",
+        "pickerLabel": "Rediacc 비교 대상",
+        "rowHeader": "기능",
+        "provider": {
+          "tab": "제공업체 스냅샷",
+          "intro": "Rediacc는 이들 제공업체의 서버에서 실행돼요. 제공업체를 대체하지 않아요. 서버와 그 요금은 그대로예요.",
+          "cheaper": "작은 서버 한두 대의 백업이라면 제공업체의 자체 백업이 Rediacc 라이선스보다 저렴해요."
+        },
+        "backup": {
+          "tab": "백업 제품",
+          "intro": "이 제품들은 여러 종류의 머신을 백업해요. Rediacc는 Linux 컨테이너의 앱을 백업하며, 각 백업에는 앱 하나와 그 데이터가 담겨요.",
+          "cheaper": "이 제품들은 더 많은 종류의 머신을 지원하며, 비용이 더 저렴할 수도 있어요. Veeam의 Community Edition은 워크로드 최대 {{count}}개까지 무료예요."
+        },
+        "panel": {
+          "tab": "배포 패널",
+          "intro": "배포 패널은 코드를 서버에 올려요. Rediacc는 거기서 실행되는 앱을 데이터와 함께 복사하고 백업하고 옮겨요.",
+          "cheaper": "Coolify는 내 서버에서 무료이고, Laravel Forge는 Rediacc 라이선스 가격보다 낮은 가격부터 시작해요. 세 가지 모두 Git에서 배포해요. Rediacc는 그렇지 않아요."
+        },
+        "price": {
+          "label": "정가예요. VAT가 추가될 수 있어요. 서버 비용은 포함되지 않아요.",
+          "rediacc": "Professional: 라이선스당 월 {{monthly}} 또는 연 {{annual}}. 무료 플랜도 있어요."
+        },
+        "vm": {
+          "heading": "지금 가상 머신을 쓰고 있나요?",
+          "body": "Rediacc는 이미 있는 Linux 가상 머신에 설치돼요. rdc repo import-check 명령은 SSH로 Linux 서버를 아무것도 바꾸지 않고 살펴봐요. 발견한 앱마다 Rediacc 저장소로 옮길 수 있는지 알려 주고, 옮길 수 있는 앱에는 필요한 변경 사항과 명령을 나열해요. 컨테이너 밖의 앱은 먼저 컨테이너화해야 해요. 운영 체제는 그대로 있어요.",
+          "link": "마이그레이션 가이드 읽기"
+        },
+        "sources": {
+          "summary": "출처({{date}} 확인)",
+          "readOn": "{{date}} 확인",
+          "mark": "출처 {{n}}: {{publisher}}, {{date}} 확인",
+          "rights": "제품 이름은 각 소유자의 상표이며, 소유자는 이 페이지에 관여하지 않았어요. 가격과 기능은 저희가 확인한 날에 업체가 게시한 내용이며, 지역과 플랜에 따라 다를 수 있어요.",
+          "correct": "잘못된 내용을 발견했나요? 알려 주시면 바로잡을게요."
         }
       }
     },
@@ -7788,13 +7848,13 @@
           "title": "Kubernetes 클러스터 포크 또는 이동 | Rediacc"
         },
         "problem": {
-          "description": "Kubernetes는 앱을 이식 가능하게 만들었어요. 하지만 클러스터 자체는 아니에요. 데이터는 한 데이터센터에 갇혀 있죠. 옮기려면 거의 재구축 수준의 작업이 필요해요. 새 노드, 새 스토리지, 백업 복원, 모든 것 재테스트. 그래서 대부분의 팀은 절대 옮기지 않아요. 그리고 클라우드 제공업체도 이걸 알아요.",
+          "description": "Kubernetes는 앱을 이식 가능하게 만들었어요. 하지만 클러스터 자체는 아니에요. 데이터는 한 데이터센터에 있어요. 옮기려면 재구축 프로젝트가 필요해요. 새 노드, 새 스토리지, 백업 복원, 모든 것 재테스트. 그래서 대부분의 팀은 절대 옮기지 않아요.",
           "statCallouts": [
             {
               "number": "$0.09/GB",
               "ref": 1,
-              "source": "AWS/Azure/GCP Pricing 2024",
-              "text": "데이터를 내보낼 때 내는 요금으로, 떠나기 어렵게 만들려는 설계예요"
+              "source": "Amazon S3 Pricing 2024",
+              "text": "Amazon S3에서 인터넷으로 데이터를 전송하는 요금(월 첫 10 TB)"
             }
           ],
           "timeline": {
@@ -9113,7 +9173,7 @@
           "title": "제공업체 간 이동 - 독점 형식 없음 | Rediacc"
         },
         "problem": {
-          "description": "가격이 좋을 때 계약했습니다. 이제는 꼼짝달싹 못합니다. 이전하려면 몇 달이 걸립니다. 데이터는 그들의 형식으로 저장되어 있습니다. 도구는 그들의 API에 의존합니다. 떠날 수 없다는 것을 그들도 알고 있습니다. 그래서 가격은 계속 오릅니다.",
+          "description": "계약할 때는 가격이 좋았습니다. 이제 옮기려면 몇 달이 걸립니다. 데이터는 그들의 형식으로 저장되어 있습니다. 도구는 그들의 시스템에 의존합니다. 가격이 올라도 떠나는 데는 시간과 비용이 많이 듭니다.",
           "statCallouts": [
             {
               "number": "27%",
@@ -9130,8 +9190,8 @@
             {
               "number": "$0.09/GB",
               "ref": 3,
-              "source": "AWS/Azure/GCP Pricing 2024",
-              "text": "이탈을 비싸게 만들기 위해 설계된 이그레스 요금"
+              "source": "Amazon S3 Pricing 2024",
+              "text": "Amazon S3에서 인터넷으로 데이터를 전송하는 요금(월 첫 10 TB)"
             }
           ],
           "timeline": {
@@ -9161,7 +9221,7 @@
               }
             ]
           },
-          "title": "벤더 종속성은 불리한 가격에 묶어둡니다"
+          "title": "벤더 종속은 가격 인상을 거절하기 어렵게 만듭니다"
         },
         "references": {
           "items": [
@@ -12534,6 +12594,122 @@
     },
     "video": {
       "title": "Rediacc는 이렇게 동작해요"
+    }
+  },
+  "market": {
+    "answers": {
+      "yes": "예",
+      "no": "아니요",
+      "notStated": "{{publisher}} 문서에서 관련 설명을 찾지 못했어요"
+    },
+    "capabilities": {
+      "copyHolds": "복사본 하나에 담기는 것",
+      "runACopy": "복사본이 실행되는 곳",
+      "moveProvider": "다른 제공업체로 이전",
+      "wholeMachine": "운영 체제를 포함한 머신 전체 복사",
+      "startFromBackup": "백업에서 시작할 수 있는 것",
+      "restoreElsewhere": "다른 곳에 복원",
+      "protects": "머신 전체 및 Windows 백업",
+      "lockedBackups": "정해진 기간 동안 백업 삭제 잠금",
+      "copyWithData": "실제 데이터가 있는 테스트 복사본",
+      "backupHolds": "백업에 담기는 것",
+      "moveServer": "앱을 다른 서버로 이동",
+      "deployOnPush": "Git에 푸시하면 배포"
+    },
+    "values": {
+      "oneApp": "데이터베이스, 파일, 설정을 포함한 앱 하나.",
+      "oneAppLimit": "앱 실행 중에 만들면 전원이 끊긴 뒤의 상태가 돼요. 기본적으로 메모리에만 있는 내용은 함께 가져오지 않아요.",
+      "serverDisk": "서버의 디스크. 연결된 볼륨은 포함되지 않아요.",
+      "serverDiskVolumesApart": "서버의 디스크. 연결된 볼륨은 포함되지 않으며, 볼륨은 별도의 스냅샷이 있어요.",
+      "serverVolumes": "디스크 하나 또는 서버 한 대의 모든 디스크.",
+      "sameServer": "같은 서버에서 원본 옆에. 복사본은 바뀌지 않은 디스크 부분을 공유해요.",
+      "sameServerLimit": "실행 중인 복사본마다 자체 메모리와 CPU가 필요해요.",
+      "newServer": "스냅샷으로 만든 새 서버에서.",
+      "newServerOrDisk": "새 서버에서, 또는 기존 서버에 연결한 새 디스크에서.",
+      "supportedServer": "지원되는 Linux 서버로.",
+      "rsyncFiles": "스냅샷 형태로는 불가능해요. 스냅샷은 다운로드할 수 없어요. DigitalOcean은 rsync 같은 도구로 파일을 복사하도록 안내해요.",
+      "exportImage": "이미지를 VM 파일로 내보내서 옮길 수 있지만 제한이 있어요. 예를 들어 암호화된 스냅샷이 있는 이미지는 내보낼 수 없어요.",
+      "containersOnly": "Rediacc는 Linux 컨테이너에서 실행되는 앱을 복사해요.",
+      "containersOnlyLimit": "운영 체제, Windows, 컨테이너 밖의 소프트웨어는 포함되지 않아요.",
+      "startAnyBackup": "앱 전체를 새 이름으로, 같은 서버의 원본 옆이나 다른 서버에서.",
+      "startAnyBackupLimit": "앱 실행 중에 만든 백업이라면 전원이 끊긴 뒤의 상태예요.",
+      "cometMachines": "머신을 가상 머신으로 복원. 예: 디스크 이미지 백업을 Proxmox로.",
+      "isolatedLab": "머신. 패치와 업그레이드를 시험하는 격리된 랩에서, 또는 몇 분 안에 복구.",
+      "ec2AndTests": "EC2 서버 전체 또는 기타 AWS 리소스. 테스트 복원은 일정에 따라 실행할 수 있어요.",
+      "anyLinuxServer": "지원되는 Linux 서버로.",
+      "veeamClouds": "AWS, Azure, Google Cloud, Oracle Cloud 등으로.",
+      "awsBackupRegions": "다른 AWS 리전으로. VMware 머신은 VMware로 되돌리거나 EC2로도 복원할 수 있어요.",
+      "cometOtherDevice": "다른 장치로, 또는 Proxmox, VMware, Hyper-V 간에.",
+      "linuxContainers": "Rediacc는 Linux 컨테이너에서 실행되는 앱을 백업해요.",
+      "linuxContainersLimit": "지원되는 Linux 시스템에서만.",
+      "veeamProtects": "가상 머신, Windows 및 Linux 서버, 노트북, 파일 공유.",
+      "awsProtects": "AWS 서비스와 AWS 외부의 VMware 머신, Windows 및 Linux 서버.",
+      "cometProtects": "Windows, macOS, Linux 머신, 가상 머신, Microsoft 365.",
+      "delayedDeletion": "Rediacc 호스팅 백업에서는 삭제가 기본 {{days}}일({{min}}~{{max}}) 동안 대기하며, 그 전까지는 취소할 수 있어요.",
+      "delayedDeletionLimit": "스토리지 자체는 잠기지 않으며, 소유자나 관리자는 대기 기간이 지나기를 기다릴 수 있어요.",
+      "hardenedRepository": "강화(hardened) 리포지터리에서.",
+      "vaultLock": "AWS Backup Vault Lock으로.",
+      "objectLock": "S3 Object Lock으로, 이를 지원하는 스토리지에서.",
+      "copiedTogether": "앱, 데이터베이스, 파일을 함께.",
+      "copiedTogetherLimit": "앱 실행 중에 복사하면 전원이 끊긴 뒤의 상태가 돼요.",
+      "cloneWithData": "클론에는 명명된 볼륨의 데이터를 포함할 수 있어요. 복사하는 동안 실행 중인 앱은 멈춰요. 바인드 마운트와 별도 데이터베이스는 포함되지 않아요. 풀 리퀘스트 미리보기에는 데이터가 따라오지 않아요.",
+      "ploiStaging": "스테이징 사이트. Ploi는 파일만 복사하며 데이터베이스는 복사하지 않아요.",
+      "wholeAppSnapshot": "앱 전체: 데이터베이스, 파일, 설정.",
+      "wholeAppSnapshotLimit": "앱 실행 중에 만들면 전원이 끊긴 뒤의 상태예요. 완전히 깨끗한 복사본이 필요하면 먼저 앱을 멈추세요.",
+      "dumpsAndArchives": "데이터베이스 백업과 별도의 파일 아카이브. Coolify는 아카이브 중에 바뀐 파일이 일관되지 않을 수 있다고 안내하며, 먼저 컨테이너를 멈출 수도 있어요.",
+      "forgeDatabaseBackups": "데이터베이스 백업, Business 플랜에서. 파일에 관한 설명은 찾지 못했어요.",
+      "ploiBackups": "데이터베이스 백업과 파일 백업, Pro 및 Unlimited 플랜에서.",
+      "oneCommandMove": "명령 하나로 실행 중인 상태에서 복사해 다른 서버에서 시작해요.",
+      "oneCommandMoveLimit": "마지막 변경분을 반영할 때는 멈춰요.",
+      "coolifyClone": "같은 Coolify의 다른 서버에 클론하며, 명명된 볼륨은 요청하면 포함돼요. 데이터를 복사하는 동안 실행 중인 앱은 멈춰요. 바인드 마운트는 복사되지 않아요.",
+      "ploiClone": "사이트를 다른 서버로 클론할 수 있어요. Pro 및 Unlimited 플랜에서.",
+      "deployByCommand": "배포는 직접 실행하는 명령이거나 내 파이프라인의 한 단계예요."
+    },
+    "items": {
+      "snapshots": "스냅샷",
+      "dailyBackups": "일간 백업",
+      "weeklyBackups": "주간 백업",
+      "usageBackups": "사용량 기반 백업",
+      "snapshotsUsEast": "스냅샷(버지니아 북부)",
+      "snapshotsFrankfurt": "스냅샷(프랑크푸르트)",
+      "veeamFoundation": "Foundation 에디션",
+      "communityEdition": "Community Edition",
+      "diskBackupsUsEast": "디스크 백업(버지니아 북부)",
+      "selfHostedPlans": "내 서버에 설치",
+      "cometHosted": "Comet 호스팅",
+      "selfHosted": "내 서버에 설치",
+      "cloud": "Coolify Cloud",
+      "cloudFurther": "서버 추가 시 대당",
+      "hobbyPlan": "Hobby",
+      "growthPlan": "Growth",
+      "businessPlan": "Business",
+      "freePlan": "무료 플랜",
+      "basicPlan": "Basic",
+      "proPlan": "Pro",
+      "unlimitedPlan": "Unlimited"
+    },
+    "units": {
+      "gbMonth": "{{item}}: GB당 월 {{price}}.",
+      "fromGbMonth": "{{item}}: GiB당 월 {{price}}부터.",
+      "month": "{{item}}: 월 {{price}}.",
+      "fromMonth": "{{item}}: 월 {{price}}부터.",
+      "fromMonthPlusMachines": "{{item}}: 월 {{price}}부터, 머신당 {{perMachine}}부터 추가.",
+      "monthOneServer": "{{item}}: 월 {{price}}, 내 서버 1대와 Laravel VPS 서버 대상.",
+      "serversMonth": "{{item}}: 서버 최대 {{count}}대에 월 {{price}}.",
+      "instancesYear": "{{item}}: 인스턴스 {{count}}개에 연 {{price}}.",
+      "percentOfServer": "{{item}}: 서버 가격의 {{price}}.",
+      "free": "{{item}}: 무료.",
+      "freeOneServer": "{{item}}: 서버 1대.",
+      "freeWorkloads": "{{item}}: 워크로드 최대 {{count}}개까지 무료.",
+      "seeVendor": "가격은 {{publisher}} 페이지를 확인하세요."
+    },
+    "notes": {
+      "compressedSize": "압축된 크기 기준으로 청구돼요.",
+      "lastKept": "최근 {{kept}}개가 보관돼요.",
+      "ownUseOnly": "자체 용도로만 쓸 수 있고, 타인에게 서비스를 제공하는 용도는 안 돼요.",
+      "awsBackupCharges": "최소 요금과 설치비는 없어요. 복원은 요금이 청구돼요.",
+      "pricePerMachine": "머신마다 요금도 부과돼요.",
+      "ploiFree": "사이트 1개, 월 배포 {{deployments}}회."
     }
   }
 }

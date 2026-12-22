@@ -2474,7 +2474,7 @@
     },
     "pricing": {
       "calculator": {
-        "description": "沿用上面的规模。补充你的身份和最大的应用，即可查看方案、其限制及原因，然后获取 PDF 报价或合作伙伴报价。在你提出申请之前，不会保存任何内容。",
+        "description": "沿用上面的规模。补充你的身份，即可查看方案、其限制及原因，然后获取 PDF 报价或合作伙伴报价。在你提出申请之前，不会保存任何内容。",
         "fields": {
           "cpus": "最大一台机器的 CPU 数",
           "repositories": "仓库数",
@@ -2576,7 +2576,9 @@
             "under10": "最大应用不足 10 GB",
             "upto100": "最大应用不超过 100 GB",
             "upto1t": "最大应用不超过 500 GB",
-            "over1t": "最大应用超过 1 TB"
+            "over1t": "最大应用超过 1 TB",
+            "exact": "最大应用不超过 {{n}} GB",
+            "over": "最大应用超过 {{n}} GB"
           },
           "assumedKind": {
             "files": "最大应用不超过 500 GB（按文件和媒体类应用估计）",
@@ -2610,7 +2612,8 @@
             "cpus": "每台机器的 CPU 不超过 {{n}} 个",
             "setups": "每月服务器设置不超过 {{n}} 次",
             "usersOne": "只有一人需要访问",
-            "machinesOne": "同时只有一台机器处于活动状态"
+            "machinesOne": "同时只有一台机器处于活动状态",
+            "monthlyMachines": "每月工作过的机器不超过 {{n}} 台"
           },
           "grow": {
             "size": "任一应用超过 {{n}} GB",
@@ -2621,7 +2624,7 @@
           "needMoreSpecial": "需要更多？Professional 对教育、开源和非商业用途免费：2 名用户（教育和开源项目为 10 名）、25 个仓库、100 GB。",
           "freeProMiss": {
             "users": "免费 Professional 最多支持 {{limit}} 名用户；你需要 {{n}} 名。",
-            "machines": "免费 Professional 最多支持同时 {{limit}} 台机器处于活动状态；你需要 {{n}} 台。",
+            "machines": "免费 Professional 每月最多覆盖 {{limit}} 台机器；你需要 {{n}} 台。",
             "repositories": "免费 Professional 最多支持 {{limit}} 个仓库；你需要 {{n}} 个。",
             "cpus": "免费 Professional 支持最多 {{limit}} 个 CPU 的机器；你的机器有 {{n}} 个。",
             "size": "免费 Professional 支持最大 {{limit}} GB 的应用；你的应用更大。"
@@ -2647,7 +2650,7 @@
           "reposMany": "{{n}} 个仓库",
           "empty": "选择你的组织规模，即可查看估算。",
           "estimate": "我们的估算：{{plan}}",
-          "assumed": "我们假设 {{repositories}}、{{size}}，每台机器 {{cpus}} 个 CPU。",
+          "assumed": "按 {{machines}}、{{users}}、{{repositories}}、{{size}} 计算。我们假设每台机器有 {{cpus}} 个 CPU。",
           "machinesOne": "1 台机器",
           "machinesMany": "{{n}} 台机器",
           "totals": "每年 {{yearly}}，或每月 {{monthly}}（按年付费可节省 {{saved}}）",
@@ -2702,8 +2705,7 @@
             "onePerCompany": "每家公司限一个：同事加入公司的组织"
           },
           "machinesTip": "部分批准先从 1 台机器开始，完整的 {{machines}} 台会在 14 天内开通。",
-          "note": "24 小时内答复。每 12 个月更新一次。",
-          "short": "符合条件可免费"
+          "note": "24 小时内答复。每 12 个月更新一次。"
         },
         "startup": {
           "heading": "初创企业：享 50% 折扣",
@@ -2753,7 +2755,7 @@
           },
           "setups": {
             "label": "每月服务器部署次数",
-            "tip": "每月可创建或复制的服务器数量。每台新建或复制的服务器计一次。"
+            "tip": "每月可创建或复制的服务器数量。服务器是仓库的一个运行中副本。每台新建或复制的服务器计一次。"
           },
           "users": {
             "label": "用户",
@@ -2926,8 +2928,8 @@
         }
       },
       "machinesBand": {
-        "heading": "你为工作中的机器付费，而不是为你拥有的机器付费。",
-        "body": "机器在创建、复制、迁移或恢复服务器，或为运行中的服务器续期许可证时计入，并在之后 {{hours}} 小时内继续计入；不做任何更改的许可证检查不计入。在这之间只是持续运行的服务器不计入。自 {{date}} 起，一个许可证在一个日历月（UTC）内最多还可覆盖 {{perLicense}} 台不同的机器（同一时间一台），免费方案为每个机器名额 {{perSlot}} 台。达到上限时，新的创建、复制、迁移和恢复会被拒绝，而不是排队等待，直到有许可证空出或你增加许可证。",
+        "heading": "一个许可证覆盖多台机器，同一时间一台。",
+        "body": "机器在创建、复制、迁移或恢复服务器，或为运行中的服务器续期许可证时计入，并在之后 {{hours}} 小时内继续计入；不做任何更改的许可证检查不计入。在这之间只是持续运行的服务器不计入。自 {{date}} 起，一个许可证在一个日历月（UTC）内最多还可覆盖 {{perLicense}} 台不同的机器（同一时间一台），免费方案为每个机器名额 {{perSlot}} 台。达到上限时，新的创建、复制、迁移和恢复会被拒绝，而不是排队等待，直到有许可证空出或你增加许可证。上方的规模滑块按逐台工作计算你运行的机器所需的最少许可证数。",
         "machine": "机器 {{n}}",
         "license": "= 1 个许可证",
         "figureLabel": "三台机器分别在不同时间工作，共用一个许可证。",
@@ -2943,39 +2945,41 @@
         "title": "估算你的方案",
         "yourSize": "你的规模",
         "machines": {
-          "label": "同时处于活动状态的机器数",
-          "helper": "指同时在工作的机器，而不是你拥有的服务器。例如：12 台大多只是持续运行的服务器，通常需要的许可证远少于 12 个。",
+          "label": "你运行的机器",
+          "helper": "一个许可证每月最多覆盖 {{perLicense}} 台机器，同一时间一台。要同时在多台上工作，则每台各需要一个。",
           "helperLink": "机器如何计数",
           "valueOne": "1 台机器",
           "valueMany": "{{n}} 台机器",
-          "valueMore": "{{n}} 台及以上机器",
-          "labelValue": "同时处于活动状态的机器数：{{value}}"
+          "valueMore": "超过 {{n}} 台机器",
+          "tip": "运行 Rediacc 的计算机或虚拟机。"
         },
         "people": {
           "label": "使用 Rediacc 的人数",
           "valueOne": "1 人",
           "valueMany": "{{n}} 人",
-          "valueMore": "{{n}} 人及以上",
-          "labelValue": "使用 Rediacc 的人数：{{value}}"
+          "valueMore": "{{n}} 人及以上"
         },
         "result": {
           "yearly": "每年 {{yearly}}",
-          "monthly": "或每月 {{monthly}}（按年付费可节省 {{saved}}）",
+          "monthly": "按月付费为每月 {{monthly}}。按年付费可节省 {{saved}}。",
           "math": "{{plan}} × {{licenses}} × 每个许可证 {{price}} = 每年 {{yearly}}，{{vat}}",
           "vatPlus": "如适用，另加增值税",
-          "vatIncluded": "含增值税，为估算值"
+          "vatIncluded": "含增值税，为估算值",
+          "free": "符合条件时 {{price}}",
+          "orFree": "或{{free}}",
+          "spokenFree": "{{plan}}，{{licenses}}：每年 {{yearly}}，符合条件则免费。",
+          "freeNote": "无需付款信息",
+          "freeSub": "同一时间一台机器。"
         },
         "licenseOne": "1 个许可证",
         "licenseMany": "{{n}} 个许可证",
         "points": {
-          "community": "1 人，自有备份存储，应用最大 {{size}}。",
-          "professional": "{{users}} 个用户，Rediacc 托管备份。",
-          "business": "强制 SSO，不限用户数，应用最大 {{size}}。",
           "enterprise": "{{n}} 个及以上许可证，限制在报价中确定。"
         },
         "dock": {
           "free": "{{price}}，无需付款信息",
-          "paid": "{{yearly}}/年或 {{monthly}}/月"
+          "paid": "{{yearly}}/年或 {{monthly}}/月",
+          "paidOrFree": "{{yearly}}/年或{{free}}"
         },
         "audience": {
           "label": "方案适用对象",
@@ -2987,22 +2991,41 @@
           "you": "正在显示个人方案。",
           "teams": "正在显示团队和企业方案。"
         },
-        "orMore": "{{n}} 及以上",
-        "mayBeFree": "可能免费：看看你是否符合条件"
+        "size": {
+          "label": "最大应用"
+        },
+        "apps": {
+          "label": "应用数量",
+          "valueOne": "1 个应用",
+          "valueMany": "{{n}} 个应用",
+          "valueMore": "超过 {{n}} 个应用",
+          "tip": "一个应用连同其数据库、文件和设置。一个网店连同其数据库和上传的文件就是一个应用。副本不计数。方案表格中把应用称为仓库。"
+        },
+        "over": "超过 {{n}}",
+        "included": {
+          "same": "{{list}}以内价格相同。",
+          "onlyAnyPeople": "任意人数价格相同。",
+          "free": "限一人使用，{{list}}以内免费。",
+          "full": "这一规模已用满该价格包含的全部内容。",
+          "size": "每个应用 {{n}} GB",
+          "sameAnyPeople": "{{list}}以内价格相同，人数不限。"
+        },
+        "overShort": ">{{n}}",
+        "orMoreShort": "{{n}}+"
       },
       "faq": {
         "heading": "常见问题",
         "items": [
           {
             "id": "machines",
-            "answer": "只有同时执行 Rediacc 工作的机器才计数，而不是你运行或拥有的每台服务器；完整规则见方案表格正下方。每台物理或虚拟机器只计一次，在其上创建的副本不单独计算；集群的每个节点一旦放上应用及其数据，就作为一台独立机器计数。",
+            "answer": "许可证覆盖的是执行 Rediacc 工作的机器，而不是你拥有的每台服务器：同一时间一台机器，每月最多 {{perLicense}} 台不同的机器。完整规则见方案表格正下方。每台物理或虚拟机器只计一次，在其上创建的副本不单独计算；集群的每个节点一旦放上应用及其数据，就作为一台独立机器计数。",
             "linkLabel": "机器如何计数",
             "question": "机器数量是如何计算的？"
           },
           {
             "id": "licenses",
-            "answer": "同时执行 Rediacc 工作的每台机器需要一个，而不是你拥有的每台服务器一个：{{exampleMachines}} 台大多只是持续运行的服务器，通常需要的许可证远少于 {{exampleMachines}} 个。自 {{date}} 起，一个许可证每月最多还可覆盖 {{perLicense}} 台不同的机器，因此一个月内在 {{exampleMachines}} 台不同机器上开展新工作，至少需要 {{exampleLicenses}} 个许可证。Professional 提供 1 到 5 个许可证，Business 提供 1 到 39 个。",
-            "question": "我的服务器需要多少个许可证？"
+            "answer": "一个月内，你工作过的不同机器每 {{perLicense}} 台至少需要一个许可证；同时执行 Rediacc 工作的每台机器也各需要一个。一个月内在 {{exampleMachines}} 台不同机器上开展新工作，逐台进行时至少需要 {{exampleLicenses}} 个许可证；如果要同时在其中多台上工作，则每台各需要一个。每月上限自 {{date}} 起适用。应用数量也可能使所需许可证增加，因为每个许可证可容纳的仓库数量是固定的。Professional 提供 1 到 5 个许可证，Business 提供 1 到 39 个。",
+            "question": "我的机器需要多少个许可证？"
           },
           {
             "id": "limit",
@@ -3027,7 +3050,7 @@
           {
             "id": "start",
             "question": "可以不付费就开始吗？",
-            "answer": "可以，有三种方式，且没有期限：免费许可证无需账户，免费账户无需填写付款信息，符合条件者还可免费使用 Professional。Rediacc 合作伙伴也可以签发有效期 30 天的 Enterprise 许可证。"
+            "answer": "可以，有三种方式：免费许可证无需账户，免费账户无需付款信息，符合条件者可免费使用 Professional。Rediacc 合作伙伴也可以签发有效期 30 天的 Enterprise 许可证。"
           },
           {
             "id": "programmes",
@@ -3077,9 +3100,8 @@
       },
       "hero": {
         "title": "Rediacc 价格",
-        "subtitle": "你购买的是许可证。一个许可证让一台机器在同一时间执行 Rediacc 工作；在这之间只是持续运行的服务器不计入，并且一个许可证每月最多覆盖 {{perLicense}} 台不同的机器。付费方案每个许可证每月 {{price}} 起。",
-        "start": "三种免费起步方式：无需账户、使用免费账户，或在符合条件时使用免费 Professional。",
-        "glossary": "本页用语：机器是运行 Rediacc 的计算机或虚拟机；仓库是一个应用连同其数据库和文件；服务器是仓库的一个运行中副本。"
+        "subtitle": "付费方案每个许可证每月 {{price}} 起。",
+        "start": "免费开始：无需账户、使用免费账户，或在符合条件时使用免费 Professional。"
       },
       "meta": {
         "description": "无需账户即可免费起步，也可以注册免费账户。符合条件者可免费使用 Professional，付费方案以发票结算。没有隐藏费用。",
@@ -3280,6 +3302,44 @@
           "perMonth": "/月",
           "orYearly": "或 {{price}}/年",
           "orYearlySave": "或 {{price}}/年（节省 {{percent}}%）"
+        }
+      },
+      "without": {
+        "heading": "Rediacc 为你现有的工具增添什么",
+        "lead": "Rediacc 一次处理一个应用及其数据。它在同一台服务器上于原应用旁复制出应用副本，对其备份，并将其迁移到另一家提供商的服务器上。在某些任务上，其他工具更合适或费用更低，表格中会注明是哪些。",
+        "tabsLabel": "与 Rediacc 比较的对象",
+        "pickerLabel": "与 Rediacc 比较",
+        "rowHeader": "功能",
+        "provider": {
+          "tab": "提供商快照",
+          "intro": "Rediacc 运行在这些提供商的服务器上。它并不取代它们。服务器及其账单仍归你。",
+          "cheaper": "如果只备份一两台小型服务器，提供商自带的备份比一个 Rediacc 许可证费用更低。"
+        },
+        "backup": {
+          "tab": "备份产品",
+          "intro": "这些产品可备份多种类型的机器。Rediacc 备份 Linux 容器中的应用，每个备份包含一个应用及其数据。",
+          "cheaper": "这些产品覆盖的机器类型更多，费用也可能更低。Veeam 的 Community Edition 在 {{count}} 个以内的工作负载上免费。"
+        },
+        "panel": {
+          "tab": "部署面板",
+          "intro": "部署面板把你的代码放到服务器上。Rediacc 则复制、备份和迁移在那里运行的应用及其数据。",
+          "cheaper": "Coolify 在你自己的服务器上免费，Laravel Forge 的起价低于一个 Rediacc 许可证的价格。这三款都支持从 Git 部署。Rediacc 不支持。"
+        },
+        "price": {
+          "label": "标价。可能另加增值税。不含你的服务器费用。",
+          "rediacc": "Professional：每个许可证每月 {{monthly}} 或每年 {{annual}}。另有免费方案。"
+        },
+        "vm": {
+          "heading": "目前在用虚拟机？",
+          "body": "Rediacc 安装在你现有的 Linux 虚拟机上。命令 rdc repo import-check 通过 SSH 检查一台 Linux 服务器，不做任何更改。它会针对找到的每个应用说明该应用能否迁入 Rediacc 仓库，并为可迁入的应用列出所需的改动和命令。容器之外的应用需要先容器化。操作系统保持原样。",
+          "link": "阅读迁移指南"
+        },
+        "sources": {
+          "summary": "来源（查阅于 {{date}}）",
+          "readOn": "查阅于 {{date}}",
+          "mark": "来源 {{n}}：{{publisher}}，查阅于 {{date}}",
+          "rights": "产品名称是其各自所有者的商标，这些所有者未参与本页面。价格和功能以我们查阅当日厂商公布的信息为准，并可能因地区和方案而异。",
+          "correct": "发现错误？请告诉我们，我们会更正。"
         }
       }
     },
@@ -7732,13 +7792,13 @@
           "title": "克隆或迁移您的完整 Kubernetes 集群方案 | Rediacc"
         },
         "problem": {
-          "description": "Kubernetes 让应用随处运行，但集群本身做不到。数据始终存储在一个数据中心。想要迁移，就意味着一个重建项目：新节点、新存储、从备份恢复、重新测试。所以大多数团队从不迁移，而供应商对此心知肚明。",
+          "description": "Kubernetes 让应用可以移植，但集群本身不能。数据位于一个数据中心。要迁移就意味着一个重建项目：新节点、新存储、从备份恢复、全部重新测试。所以大多数团队从不迁移。",
           "statCallouts": [
             {
               "number": "$0.09/GB",
               "ref": 1,
-              "source": "AWS/Azure/GCP Pricing 2024",
-              "text": "的数据流出费用，其设计就是让离开变得昂贵"
+              "source": "Amazon S3 Pricing 2024",
+              "text": "为从 Amazon S3 向互联网传输数据的费用（每月前 10 TB）"
             }
           ],
           "timeline": {
@@ -9053,7 +9113,7 @@
           "title": "在服务商之间自由迁移 - 没有任何专有格式 | Rediacc"
         },
         "problem": {
-          "description": "你在价格合理时注册了。现在你被困住了。迁移需要数月。你的数据在他们的格式中。你的工具依赖他们的 API。他们知道你走不了。所以价格一直涨。",
+          "description": "签约时价格合适。现在迁移则需要数月。数据采用对方的格式。工具依赖对方的系统。一旦涨价，离开既慢又费钱。",
           "statCallouts": [
             {
               "number": "27%",
@@ -9070,8 +9130,8 @@
             {
               "number": "$0.09/GB",
               "ref": 3,
-              "source": "AWS/Azure/GCP Pricing 2024",
-              "text": "设计上让离开变得昂贵的出站流量费"
+              "source": "Amazon S3 Pricing 2024",
+              "text": "为从 Amazon S3 向互联网传输数据的费用（每月前 10 TB）"
             }
           ],
           "timeline": {
@@ -9101,7 +9161,7 @@
               }
             ]
           },
-          "title": "厂商锁定用高价困住你"
+          "title": "厂商锁定让涨价难以拒绝"
         },
         "references": {
           "items": [
@@ -12466,6 +12526,122 @@
     },
     "video": {
       "title": "Rediacc 如何工作"
+    }
+  },
+  "market": {
+    "answers": {
+      "yes": "是",
+      "no": "否",
+      "notStated": "我们在 {{publisher}} 的文档中未找到相关说明"
+    },
+    "capabilities": {
+      "copyHolds": "一个副本包含什么",
+      "runACopy": "副本在哪里运行",
+      "moveProvider": "迁移到其他提供商",
+      "wholeMachine": "复制整台机器，包括操作系统",
+      "startFromBackup": "可从备份启动什么",
+      "restoreElsewhere": "恢复到其他位置",
+      "protects": "备份整台机器和 Windows",
+      "lockedBackups": "在设定时间内锁定备份以防删除",
+      "copyWithData": "带真实数据的测试副本",
+      "backupHolds": "备份包含什么",
+      "moveServer": "将应用迁移到另一台服务器",
+      "deployOnPush": "推送到 Git 时部署"
+    },
+    "values": {
+      "oneApp": "一个应用连同其数据库、文件和设置。",
+      "oneAppLimit": "在应用运行时生成的副本，相当于断电后的状态。默认情况下，仅保存在内存中的内容不会一并带走。",
+      "serverDisk": "服务器的磁盘。不包括附加的卷。",
+      "serverDiskVolumesApart": "服务器的磁盘。不包括附加的卷；附加卷有单独的快照。",
+      "serverVolumes": "一块磁盘，或一台服务器的全部磁盘。",
+      "sameServer": "在同一台服务器上，与原应用并存。副本共享未更改部分的磁盘数据。",
+      "sameServerLimit": "每个运行中的副本都需要自己的内存和 CPU。",
+      "newServer": "在由快照创建的新服务器上。",
+      "newServerOrDisk": "在新服务器上，或在挂载到现有服务器的新磁盘上。",
+      "supportedServer": "到受支持的 Linux 服务器。",
+      "rsyncFiles": "无法以快照形式迁移：快照不能下载。DigitalOcean 建议使用 rsync 等工具复制文件。",
+      "exportImage": "可将映像导出为虚拟机文件，但有限制。例如，带有加密快照的映像无法导出。",
+      "containersOnly": "Rediacc 复制在 Linux 容器中运行的应用。",
+      "containersOnlyLimit": "操作系统、Windows 以及容器之外的软件不在覆盖范围内。",
+      "startAnyBackup": "整个应用，使用新名称，在同一台服务器上与原应用并存，或在另一台服务器上。",
+      "startAnyBackupLimit": "如果备份是在应用运行时生成的，则为断电后的状态。",
+      "cometMachines": "机器，以虚拟机形式恢复。例如，将磁盘映像备份恢复到 Proxmox 中。",
+      "isolatedLab": "机器：在隔离实验环境中测试补丁和升级，或在数分钟内恢复。",
+      "ec2AndTests": "整台 EC2 服务器或其他 AWS 资源。测试恢复可按计划运行。",
+      "anyLinuxServer": "到受支持的 Linux 服务器。",
+      "veeamClouds": "到 AWS、Azure、Google Cloud 和 Oracle Cloud 等。",
+      "awsBackupRegions": "到其他 AWS 区域。VMware 机器也可以恢复回 VMware，或恢复到 EC2。",
+      "cometOtherDevice": "到另一台设备，或在 Proxmox、VMware 和 Hyper-V 之间。",
+      "linuxContainers": "Rediacc 备份在 Linux 容器中运行的应用。",
+      "linuxContainersLimit": "仅限受支持的 Linux 系统。",
+      "veeamProtects": "虚拟机、Windows 和 Linux 服务器、笔记本电脑和文件共享。",
+      "awsProtects": "AWS 服务，以及 AWS 之外的 VMware 机器、Windows 和 Linux 服务器。",
+      "cometProtects": "Windows、macOS 和 Linux 机器、虚拟机以及 Microsoft 365。",
+      "delayedDeletion": "在 Rediacc 托管的备份中，删除默认等待 {{days}} 天（{{min}} 至 {{max}}）后执行，在此之前可以撤销。",
+      "delayedDeletionLimit": "存储本身并未锁定，所有者或管理员可以等到等待期结束。",
+      "hardenedRepository": "在强化存储库（hardened repository）上。",
+      "vaultLock": "通过 AWS Backup Vault Lock。",
+      "objectLock": "通过 S3 Object Lock，需使用支持该功能的存储。",
+      "copiedTogether": "应用、数据库和文件一起复制。",
+      "copiedTogetherLimit": "在应用运行时复制，得到的是断电后的状态。",
+      "cloneWithData": "克隆可以包含命名卷中的数据。复制期间，运行中的应用会停止。不包括绑定挂载和独立的数据库。拉取请求预览不会带上数据。",
+      "ploiStaging": "预发布站点。Ploi 只复制文件，不复制数据库。",
+      "wholeAppSnapshot": "整个应用：数据库、文件和设置。",
+      "wholeAppSnapshotLimit": "在应用运行时生成的备份，是断电后的状态。如需完全干净的副本，请先停止应用。",
+      "dumpsAndArchives": "数据库备份，以及单独的文件归档。Coolify 提示，归档期间发生更改的文件可能不一致，并且可以先停止容器。",
+      "forgeDatabaseBackups": "数据库备份，Business 方案提供。我们未找到关于文件的说明。",
+      "ploiBackups": "数据库备份和文件备份，Pro 和 Unlimited 方案提供。",
+      "oneCommandMove": "一条命令即可在应用运行时复制它，并在另一台服务器上启动。",
+      "oneCommandMoveLimit": "同步最后的改动时，应用会停止。",
+      "coolifyClone": "克隆到同一 Coolify 中的另一台服务器，可按需包含命名卷。复制数据时，运行中的应用会停止。不复制绑定挂载。",
+      "ploiClone": "站点可以克隆到其他服务器，Pro 和 Unlimited 方案提供。",
+      "deployByCommand": "部署是你运行的一条命令，或你自己流水线中的一个步骤。"
+    },
+    "items": {
+      "snapshots": "快照",
+      "dailyBackups": "每日备份",
+      "weeklyBackups": "每周备份",
+      "usageBackups": "按用量计费的备份",
+      "snapshotsUsEast": "快照（弗吉尼亚北部）",
+      "snapshotsFrankfurt": "快照（法兰克福）",
+      "veeamFoundation": "Foundation 版",
+      "communityEdition": "Community Edition",
+      "diskBackupsUsEast": "磁盘备份（弗吉尼亚北部）",
+      "selfHostedPlans": "部署在自己的服务器上",
+      "cometHosted": "由 Comet 托管",
+      "selfHosted": "部署在自己的服务器上",
+      "cloud": "Coolify Cloud",
+      "cloudFurther": "每增加一台服务器",
+      "hobbyPlan": "Hobby",
+      "growthPlan": "Growth",
+      "businessPlan": "Business",
+      "freePlan": "免费方案",
+      "basicPlan": "Basic",
+      "proPlan": "Pro",
+      "unlimitedPlan": "Unlimited"
+    },
+    "units": {
+      "gbMonth": "{{item}}：每 GB 每月 {{price}}。",
+      "fromGbMonth": "{{item}}：每 GiB 每月 {{price}} 起。",
+      "month": "{{item}}：每月 {{price}}。",
+      "fromMonth": "{{item}}：每月 {{price}} 起。",
+      "fromMonthPlusMachines": "{{item}}：每月 {{price}} 起，另加每台机器 {{perMachine}} 起。",
+      "monthOneServer": "{{item}}：每月 {{price}}，可用于一台自有服务器以及 Laravel VPS 服务器。",
+      "serversMonth": "{{item}}：每月 {{price}}，最多 {{count}} 台服务器。",
+      "instancesYear": "{{item}}：{{count}} 个实例每年 {{price}}。",
+      "percentOfServer": "{{item}}：服务器价格的 {{price}}。",
+      "free": "{{item}}：免费。",
+      "freeOneServer": "{{item}}：一台服务器。",
+      "freeWorkloads": "{{item}}：{{count}} 个以内的工作负载免费。",
+      "seeVendor": "价格请见 {{publisher}} 的页面。"
+    },
+    "notes": {
+      "compressedSize": "按压缩后的大小计费。",
+      "lastKept": "保留最近 {{kept}} 份。",
+      "ownUseOnly": "仅限自用，不得用于向他人提供服务。",
+      "awsBackupCharges": "无最低消费，无开通费。恢复会收费。",
+      "pricePerMachine": "每台机器另行收费。",
+      "ploiFree": "一个站点，每月 {{deployments}} 次部署。"
     }
   }
 }

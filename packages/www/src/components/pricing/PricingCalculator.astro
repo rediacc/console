@@ -3,18 +3,20 @@
  * "Get a written quote" (PLAN-pricing-public-calculator.md Design 5, R2 and R8; reshaped by
  * PLAN-pricing-audience-tabs.md R9): the details behind the "Size it" block above the table.
  *
- * Size it's machines and people are the machines and users figures (the `size-it:match` event; an organization size
- * the visitor has not picked follows the people), so the form asks neither again; the estimate runs once the section
- * comes into view, so a
- * page view alone sends nothing. There is no term to choose: a paid list result shows both totals, the yearly first
+ * Size it's four counts are the figures here (the `size-it:match` event): machines run in a month, users, repositories
+ * and the largest application's size, so the estimate names the same plan and licenses as the block. The form asks
+ * neither machines nor users again; the size question and the repositories field open on the block's figures, an answer
+ * the visitor gives here replaces them, and moving that slider again puts the block's back. An organization size the
+ * visitor has not picked follows the people. The estimate runs once the section comes into view, so a page view alone
+ * sends nothing. There is no term to choose: a paid list result shows both totals, the yearly first
  * (one `y1` estimate carries the monthly total as monthlyPerYearCents), and no large self-serve headline price, which
  * Size it already shows. The Enterprise list estimate stays (operator ruling). Buying directly opens the portal's
  * upgrade with the plan and licenses (plan-upgrade.ts planUpgradeHref); the Startup line opens its application
  * (startupApplyHref).
  *
  * Two visible questions: how big the organization is, and how big its largest application is.
- * The first fills typical figures (repositories, CPUs) that the result card names as assumptions; "More details"
- * shows them prefilled, and a figure the visitor edits is marked "your figure" and never overwritten. Eligibility
+ * The first fills the CPUs with a typical figure that the result card names as an assumption; "More details"
+ * shows it and the repositories prefilled, and a figure the visitor edits is marked "your figure" and never overwritten. Eligibility
  * for free Professional is folded in, by its rules (Terms: individuals for personal or non-commercial use; companies
  * under 50 staff and under USD 500,000 revenue plus funding): "Just me", 2-10 and 11-49 answer one revenue question
  * in the result, since a one-person business qualifies as a small company and not as an individual; personal or
@@ -48,7 +50,7 @@ import { ACCOUNT_PATH } from '../../config/constants';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
 import { freeProfessionalApplyHref, startupApplyHref } from './free-professional-apply';
-import type { RowId } from './plan-table';
+import { MONTHLY_RULE, type RowId } from './plan-table';
 import { formattersFor, renderCell } from './plan-table-render';
 import { planUpgradeHref } from './plan-upgrade';
 
@@ -66,15 +68,15 @@ const ns = 'pages.pricing.calculator';
  * and Eurostat's 2024 ICT-specialist shares by enterprise size; CPUs follow the ControlUp VM
  * study (about 5 vCPU on average, so 8 is the common small server and 16 to 32 the larger
  * ones); repositories (one per application with its database and files) are an assumption
- * scaled with headcount; machines setting up servers at the same time have no published
- * evidence and are an assumption (most teams provision one server at a time).
+ * scaled with headcount; machines have no published evidence and are an assumption.
+ * Size it's counts replace users, repositories and machines as soon as its script runs.
  */
 const BANDS = {
-  solo: { users: 1, repositories: 3, licences: 1, cpus: 8 }, // just me
-  micro: { users: 2, repositories: 5, licences: 1, cpus: 8 }, // 2 to 10 people
-  small: { users: 3, repositories: 10, licences: 2, cpus: 16 }, // 11 to 49
-  medium: { users: 6, repositories: 20, licences: 3, cpus: 16 }, // 50 to 250
-  large: { users: 20, repositories: 40, licences: 8, cpus: 32 }, // over 250
+  solo: { users: 1, repositories: 3, machines: 1, cpus: 8 }, // just me
+  micro: { users: 2, repositories: 5, machines: 1, cpus: 8 }, // 2 to 10 people
+  small: { users: 3, repositories: 10, machines: 2, cpus: 16 }, // 11 to 49
+  medium: { users: 6, repositories: 20, machines: 3, cpus: 16 }, // 50 to 250
+  large: { users: 20, repositories: 40, machines: 8, cpus: 32 }, // over 250
 } as const;
 const bands = Object.keys(BANDS) as (keyof typeof BANDS)[];
 
@@ -104,15 +106,15 @@ const names = {
 };
 
 /**
- * What free Professional holds for a small organization (3 machines active at once and 2 users,
- * operator decisions 2026-12-17): the revenue question is asked only when these fit.
+ * What free Professional holds for a small organization (3 machines active at once, each slot good for
+ * MONTHLY_MACHINES_PER_SLOT_NO_CHARGE machines a month, and 2 users, operator decisions 2026-12-17): the revenue question is asked only when these fit.
  */
 const FREE_PRO_FIT = {
   users: freeProfessionalUserCap('organization'),
   repositories: FREE_PROFESSIONAL_LIMITS.maxRepositories,
   cpus: FREE_PROFESSIONAL_LIMITS.maxCpusPerMachine,
   sizeGb: PLAN_LIMITS.PROFESSIONAL.maxRepositorySizeGb,
-  licences: FREE_PROFESSIONAL_MACHINES_AT_ONCE,
+  machines: FREE_PROFESSIONAL_MACHINES_AT_ONCE * MONTHLY_RULE.perSlot,
 };
 
 /**
@@ -144,6 +146,7 @@ const labels = {
   bands: BANDS,
   freeProFit: FREE_PRO_FIT,
   freeProUsers: FREE_PRO_USERS,
+  machinesPerLicense: MONTHLY_RULE.perLicense,
   // The per-license monthly prices (PLAN_PRICING), for a reply that carries no monthly total (an older account worker).
   monthlyCents: {
     PROFESSIONAL: PLAN_PRICING.PROFESSIONAL.monthlyPriceCents,
@@ -184,6 +187,8 @@ const labels = {
     upto100: t(`${ns}.size.phrase.upto100`),
     upto1t: t(`${ns}.size.phrase.upto1t`),
     over1t: t(`${ns}.size.phrase.over1t`),
+    exact: t(`${ns}.size.phrase.exact`),
+    over: t(`${ns}.size.phrase.over`),
   },
   kindPhrase: Object.fromEntries(appKinds.map((k) => [k, t(`${ns}.size.assumedKind.${k}`)])),
   names,
@@ -200,7 +205,7 @@ const labels = {
     freeProMiss: {
       users: t(`${ns}.why.freeProMiss.users`),
       repositories: t(`${ns}.why.freeProMiss.repositories`),
-      licences: t(`${ns}.why.freeProMiss.machines`),
+      machines: t(`${ns}.why.freeProMiss.machines`),
       cpus: t(`${ns}.why.freeProMiss.cpus`),
       size: t(`${ns}.why.freeProMiss.size`),
     },
@@ -211,6 +216,7 @@ const labels = {
       users: t(`${ns}.why.cond.users`),
       repositories: t(`${ns}.why.cond.repositories`),
       machines: t(`${ns}.why.cond.machines`),
+      monthlyMachines: t(`${ns}.why.cond.monthlyMachines`),
       usersOne: t(`${ns}.why.cond.usersOne`),
       machinesOne: t(`${ns}.why.cond.machinesOne`),
       cpus: t(`${ns}.why.cond.cpus`),
@@ -407,11 +413,12 @@ const captchaKey = ciMode ? '' : siteKey;
   import { planUpgradeHref } from './plan-upgrade';
 
   type Dict = Record<string, string>;
-  type Figures = { users: number; repositories: number; licences: number; cpus: number };
+  type Figures = { users: number; repositories: number; machines: number; cpus: number };
   interface Labels {
     bands: Record<string, Figures>;
     freeProFit: Figures & { sizeGb: number };
     freeProUsers: { general: number; education: number };
+    machinesPerLicense: number;
     monthlyCents: Record<string, number>;
     math: string;
     vatPlus: string;
@@ -447,7 +454,7 @@ const captchaKey = ciMode ? '' : siteKey;
       enterpriseMinimum: string;
       qualifySpecial: string;
       qualifyOrg: string;
-      freeProMiss: Record<'users' | 'repositories' | 'licences' | 'cpus' | 'size', string>;
+      freeProMiss: Record<'users' | 'repositories' | 'machines' | 'cpus' | 'size', string>;
       needMoreOrg: string;
       needMoreSpecial: string;
       cond: Dict;
@@ -515,6 +522,7 @@ const captchaKey = ciMode ? '' : siteKey;
   const ACCOUNT_API = `${window.location.origin}/account/api/v1`;
   const LIMIT_CODES = new Set([
     'licence-range',
+    'monthly-machine-cap',
     'user-cap',
     'repo-cap',
     'cpu-ceiling',
@@ -522,7 +530,7 @@ const captchaKey = ciMode ? '' : siteKey;
     'size-cap',
   ]);
   /** Figures behind "More details": a reason on one of these opens it on a paid result. */
-  const DETAIL_DIMENSIONS = new Set(['users', 'repositories', 'machines', 'cpus']);
+  const DETAIL_DIMENSIONS = new Set(['users', 'repositories', 'machines', 'monthlyMachines', 'cpus']);
   /** The bands that answer the revenue question (under 50 staff): a one-person business is a small company. */
   const SMALL_ORG_BANDS = new Set(['solo', 'micro', 'small']);
   /** The plan one step up, for the "you'd need" line. */
@@ -601,6 +609,9 @@ const captchaKey = ciMode ? '' : siteKey;
     let revenue: boolean | null = null;
     let specialUse: '' | 'education' | 'noncommercial' = '';
     const own: Partial<Figures> = {};
+    /** Size it's counts, and its largest app until the visitor answers the size question here. */
+    let block: { machines: number; people: number; size: number; apps: number } | null = null;
+    let blockSize: number | undefined;
     const inputKeys = Object.keys(FIGURE_INPUTS) as (keyof Figures)[];
     const input = (key: keyof Figures) =>
       form.elements.namedItem(FIGURE_INPUTS[key] ?? '') as HTMLInputElement;
@@ -608,14 +619,14 @@ const captchaKey = ciMode ? '' : siteKey;
     function figures(): Figures {
       const band = labels.bands[radio('band')] ?? labels.bands.solo;
       return {
-        users: own.users ?? band.users,
-        repositories: own.repositories ?? band.repositories,
-        licences: own.licences ?? band.licences,
+        users: block?.people ?? band.users,
+        repositories: own.repositories ?? block?.apps ?? band.repositories,
+        machines: block?.machines ?? band.machines,
         cpus: own.cpus ?? band.cpus,
       };
     }
 
-    /** Fill the more-details inputs with the band's figures, never over a figure the visitor gave. */
+    /** Fill the more-details inputs with the block's and the band's figures, never over a figure the visitor gave. */
     function syncInputs(): void {
       const f = figures();
       for (const key of inputKeys) {
@@ -625,6 +636,8 @@ const captchaKey = ciMode ? '' : siteKey;
     }
 
     function sizeGb(): number | undefined {
+      // An app under 10 GB asks what the "Under 10 GB" answer asks: room up to the free account's limit.
+      if (blockSize !== undefined) return Math.max(blockSize, labels.sizes.under10);
       const size = radio('size');
       if (size === 'unsure') return labels.kindSizes[radio('appKind')];
       return labels.sizes[size];
@@ -653,7 +666,10 @@ const captchaKey = ciMode ? '' : siteKey;
       const f = figures();
       const gb = sizeGb();
       return {
-        floatingLicences: f.licences,
+        // The fewest licenses for the machines, one at a time; the resolver adds what the repositories need and holds
+        // the free plans to their own monthly figure.
+        floatingLicences: Math.ceil(f.machines / labels.machinesPerLicense),
+        machinesPerMonth: f.machines,
         largestMachineCpus: f.cpus,
         users: f.users,
         repositories: f.repositories,
@@ -789,9 +805,12 @@ const captchaKey = ciMode ? '' : siteKey;
           (solo || (r.tier !== 'FREE' && r.tier !== 'COMMUNITY'))
       );
       const closest = decisive.at(-1);
-      const fromCheaper = closest
+      const sameTier = closest
         ? decisive.filter((r) => r.tier === closest.tier && r.pricingBasis === closest.pricingBasis)
         : [];
+      // The licenses follow from the machines a month, so the reason names those and not the license range as well.
+      const monthly = sameTier.some((r) => r.dimension === 'monthlyMachines');
+      const fromCheaper = sameTier.filter((r) => !(monthly && r.dimension === 'machines'));
       // The eligible prospect free Professional could not hold: say so with its limits.
       const freeProMiss = resolution.reasons.some(
         (r) => LIMIT_CODES.has(r.code) && nameKey(r.tier, r.pricingBasis) === 'PROFESSIONAL_FREE'
@@ -854,14 +873,20 @@ const captchaKey = ciMode ? '' : siteKey;
       const size = radio('size');
       const kind = radio('appKind');
       const sizeText =
-        size === 'unsure' && kind
+        blockSize !== undefined
+          ? // Past the largest self-serve size the slider reads "over 500 GB", and so does this.
+            clause(
+              blockSize > labels.sizes.upto1t ? labels.sizePhrase.over : labels.sizePhrase.exact,
+              Math.min(blockSize, labels.sizes.upto1t)
+            )
+          : size === 'unsure' && kind
           ? (labels.kindPhrase[kind] ?? '')
           : (labels.sizePhrase[size && size !== 'unsure' ? size : 'none'] ?? '');
       return fill(labels.assumed, {
         users: plural(f.users, labels.usersOne, labels.usersMany),
         repositories: plural(f.repositories, labels.reposOne, labels.reposMany),
         size: sizeText,
-        machines: plural(f.licences, labels.machinesOne, labels.machinesMany),
+        machines: plural(f.machines, labels.machinesOne, labels.machinesMany),
         cpus: count.format(f.cpus),
       });
     }
@@ -916,7 +941,7 @@ const captchaKey = ciMode ? '' : siteKey;
       const gb = sizeGb() ?? 0;
       const checks: [keyof Labels['why']['freeProMiss'], number, number][] = [
         ['users', f.users, freeProUsers()],
-        ['licences', f.licences, cap.licences],
+        ['machines', f.machines, cap.machines],
         ['repositories', f.repositories, cap.repositories],
         ['cpus', f.cpus, cap.cpus],
         ['size', gb, cap.sizeGb],
@@ -933,7 +958,7 @@ const captchaKey = ciMode ? '' : siteKey;
       return (
         f.users <= cap.users &&
         f.repositories <= cap.repositories &&
-        f.licences <= cap.licences &&
+        f.machines <= cap.machines &&
         f.cpus <= cap.cpus &&
         (sizeGb() ?? 0) <= cap.sizeGb
       );
@@ -1024,28 +1049,46 @@ const captchaKey = ciMode ? '' : siteKey;
         revenue = null;
         bandChosen = true;
       }
+      // The visitor's own answer to the size question replaces the slider's figure.
+      if ((event.target as HTMLInputElement).name === 'size') blockSize = undefined;
       schedule();
     });
 
-    // Size it's machines and people are the visitor's figures here; an organization size the visitor has not picked
-    // follows the people (one person is "just me").
+    // Size it's counts are the visitor's figures here; an organization size the visitor has not picked follows the
+    // people (one person is "just me").
     let inView = !('IntersectionObserver' in window);
     const bandFor = (people: number) =>
       people <= 1 ? 'solo' : people <= 10 ? 'micro' : people <= 49 ? 'small' : people <= 250 ? 'medium' : 'large';
-    const prefill = (size: { machines: number; people: number }) => {
-      own.licences = size.machines;
-      own.users = size.people;
-      if (!bandChosen) {
-        const band = form.querySelector<HTMLInputElement>(`input[name="band"][value="${bandFor(size.people)}"]`);
-        if (band) band.checked = true;
+    /** The size answer an app of this many GB falls in ("100 GB-1 TB" for 600 GB). */
+    const sizeFor = (gb: number) =>
+      gb <= labels.sizes.under10
+        ? 'under10'
+        : gb <= labels.sizes.upto100
+          ? 'upto100'
+          : gb < labels.sizes.over1t
+            ? 'upto1t'
+            : 'over1t';
+    const check = (name: string, value: string) => {
+      const el = form.querySelector<HTMLInputElement>(`input[name="${name}"][value="${value}"]`);
+      if (el) el.checked = true;
+    };
+    type BlockCounts = NonNullable<typeof block>;
+    const prefill = (size: BlockCounts) => {
+      // A slider that moved wins over the answer given here before it; the others leave that answer alone.
+      if (size.size !== block?.size) {
+        blockSize = size.size;
+        check('size', sizeFor(size.size));
       }
+      if (size.apps !== block?.apps) delete own.repositories;
+      block = { machines: size.machines, people: size.people, size: size.size, apps: size.apps };
+      if (!bandChosen) check('band', bandFor(size.people));
       schedule();
     };
     document.addEventListener('size-it:match', (event) =>
-      prefill((event as CustomEvent<{ machines: number; people: number }>).detail)
+      prefill((event as CustomEvent<BlockCounts>).detail)
     );
     const sized = document.querySelector<HTMLElement>('[data-size-it]')?.dataset.matchDetail;
-    if (sized) prefill(JSON.parse(sized) as { machines: number; people: number });
+    if (sized) prefill(JSON.parse(sized) as BlockCounts);
     if (!inView) {
       const seen = new IntersectionObserver(
         (entries) => {

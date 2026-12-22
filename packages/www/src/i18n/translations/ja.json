@@ -2494,7 +2494,7 @@
     },
     "pricing": {
       "calculator": {
-        "description": "上で選んだ規模を使います。お客様の属性と最大のアプリケーションを加えると、プラン、その上限と理由が表示され、PDFの見積もりまたはパートナーの提案を入手できます。依頼するまで、何も保存されません。",
+        "description": "上で選んだ規模を使います。お客様の属性を加えると、プラン、その上限と理由が表示され、PDFの見積もりまたはパートナーの提案を入手できます。依頼するまで、何も保存されません。",
         "fields": {
           "cpus": "最大のマシンのCPU数",
           "repositories": "リポジトリ数",
@@ -2596,7 +2596,9 @@
             "under10": "最大アプリケーション10 GB未満",
             "upto100": "最大アプリケーション100 GBまで",
             "upto1t": "最大アプリケーション500 GBまで",
-            "over1t": "最大アプリケーション1 TB超"
+            "over1t": "最大アプリケーション1 TB超",
+            "exact": "最大アプリケーション{{n}} GBまで",
+            "over": "最大アプリケーション{{n}} GB超"
           },
           "assumedKind": {
             "files": "最大アプリケーション500 GBまで（ファイル・メディアの想定値）",
@@ -2630,7 +2632,8 @@
             "cpus": "どのマシンもCPUが{{n}}個以下である",
             "setups": "サーバーのセットアップが月{{n}}回以下である",
             "usersOne": "アクセスが必要なのが一人だけである",
-            "machinesOne": "同時に有効なマシンが一台だけである"
+            "machinesOne": "同時に有効なマシンが一台だけである",
+            "monthlyMachines": "作業したマシンが月{{n}}台以下である"
           },
           "grow": {
             "size": "いずれかのアプリケーションが{{n}} GBを超える",
@@ -2641,7 +2644,7 @@
           "needMoreSpecial": "もっと必要ですか？ Professionalは、教育、オープンソース、非商用の用途なら無料です：ユーザー2人（教育およびオープンソースプロジェクトは10人）、リポジトリ25個、100 GB。",
           "freeProMiss": {
             "users": "無料のProfessionalはユーザー{{limit}}人までです。必要なのは{{n}}人です。",
-            "machines": "無料のProfessionalは同時に有効なマシン{{limit}}台までです。必要なのは{{n}}台です。",
+            "machines": "無料のProfessionalは月に{{limit}}台のマシンまでです。必要なのは{{n}}台です。",
             "repositories": "無料のProfessionalはリポジトリ{{limit}}個までです。必要なのは{{n}}個です。",
             "cpus": "無料のProfessionalの対象は{{limit}} CPUまでのマシンです。お使いのマシンは{{n}} CPUです。",
             "size": "無料のProfessionalの対象は{{limit}} GBまでのアプリです。お使いのアプリはそれより大きいです。"
@@ -2667,7 +2670,7 @@
           "reposMany": "リポジトリ{{n}}個",
           "empty": "組織の規模を選ぶと、見積もりが表示されます。",
           "estimate": "見積もり：{{plan}}",
-          "assumed": "{{repositories}}、{{size}}、マシンあたり{{cpus}} CPUを想定しました。",
+          "assumed": "{{machines}}、{{users}}、{{repositories}}、{{size}}の場合です。マシンあたり{{cpus}} CPUと想定しました。",
           "machinesOne": "1台",
           "machinesMany": "{{n}}台",
           "totals": "年額{{yearly}}、または月額{{monthly}}（年払いで{{saved}}お得）",
@@ -2722,8 +2725,7 @@
             "onePerCompany": "一社につき一つ：同僚は会社の組織に参加します"
           },
           "machinesTip": "承認によっては最初はマシン1台から始まり、14日以内に{{machines}}台すべてが使えるようになります。",
-          "note": "24時間以内に回答。12か月ごとに更新。",
-          "short": "条件を満たせば無料"
+          "note": "24時間以内に回答。12か月ごとに更新。"
         },
         "startup": {
           "heading": "スタートアップ:50%オフ",
@@ -2773,7 +2775,7 @@
           },
           "setups": {
             "label": "月あたりのサーバーセットアップ数",
-            "tip": "毎月作成またはコピーできるサーバーの数。新規またはコピーしたサーバーは、それぞれ一回とカウントされます。"
+            "tip": "毎月作成またはコピーできるサーバーの数。サーバーとは、リポジトリの稼働中のコピーです。新規またはコピーしたサーバーは、それぞれ一回と数えます。"
           },
           "users": {
             "label": "ユーザー",
@@ -2946,8 +2948,8 @@
         }
       },
       "machinesBand": {
-        "heading": "料金の対象は、所有するマシンではなく、作業中のマシンです。",
-        "body": "マシンが数えられるのは、サーバーを作成、コピー、移動、復元している間、または稼働中のサーバーのライセンスを更新している間と、その後{{hours}}時間です。何も変更しないライセンス確認は数えられません。その間、単に動作を続けているだけのサーバーは数えられません。{{date}}以降、一つのライセンスで対象にできるのは暦月（UTC）あたり最大{{perLicense}}台の異なるマシン（同時に一台ずつ）で、無料プランではマシン枠ごとに{{perSlot}}台です。上限に達すると、ライセンスが空くかライセンスを追加するまで、新しい作成、コピー、移動、復元は待機されずに拒否されます。",
+        "heading": "一つのライセンスで複数のマシンを、同時に一台ずつ。",
+        "body": "マシンが数えられるのは、サーバーを作成、コピー、移動、復元している間、または稼働中のサーバーのライセンスを更新している間と、その後{{hours}}時間です。何も変更しないライセンス確認は数えられません。その間、単に動作を続けているだけのサーバーは数えられません。{{date}}以降、一つのライセンスで対象にできるのは暦月（UTC）あたり最大{{perLicense}}台の異なるマシン（同時に一台ずつ）で、無料プランではマシン枠ごとに{{perSlot}}台です。上限に達すると、ライセンスが空くかライセンスを追加するまで、新しい作成、コピー、移動、復元は待機されずに拒否されます。上の規模スライダーは、稼働するマシンで一台ずつ作業する場合に必要な最少のライセンス数を示します。",
         "machine": "マシン{{n}}",
         "license": "= ライセンス1つ",
         "figureLabel": "それぞれ異なる時間に作業する三台のマシンが、一つのライセンスを共有します。",
@@ -2963,39 +2965,41 @@
         "title": "プランの規模を見積もる",
         "yourSize": "規模",
         "machines": {
-          "label": "同時に有効なマシン数",
-          "helper": "所有しているサーバーではなく、同時に作業しているマシンの数です。例：ほとんど動作を続けているだけのサーバー12台なら、通常は12ライセンスよりはるかに少なくて済みます。",
+          "label": "稼働させるマシン",
+          "helper": "一つのライセンスで月に最大{{perLicense}}台、同時には一台です。複数台で同時に作業するには、それぞれにライセンスが必要です。",
           "helperLink": "マシンの数え方",
           "valueOne": "マシン1台",
           "valueMany": "マシン{{n}}台",
-          "valueMore": "マシン{{n}}台以上",
-          "labelValue": "同時に有効なマシン数：{{value}}"
+          "valueMore": "マシン{{n}}台超",
+          "tip": "Rediaccを動かすコンピューターまたは仮想マシンです。"
         },
         "people": {
           "label": "Rediaccを使う人数",
           "valueOne": "1人",
           "valueMany": "{{n}}人",
-          "valueMore": "{{n}}人以上",
-          "labelValue": "Rediaccを使う人数：{{value}}"
+          "valueMore": "{{n}}人以上"
         },
         "result": {
           "yearly": "年額{{yearly}}",
-          "monthly": "または月額{{monthly}}（年払いで{{saved}}お得）",
+          "monthly": "月払いなら月額{{monthly}}。年払いで{{saved}}お得です。",
           "math": "{{plan}} × {{licenses}} × ライセンスあたり{{price}} = 年額{{yearly}}、{{vat}}",
           "vatPlus": "該当する場合はVAT別",
-          "vatIncluded": "VAT込み（概算）"
+          "vatIncluded": "VAT込み（概算）",
+          "free": "条件を満たせば{{price}}",
+          "orFree": "または{{free}}",
+          "spokenFree": "{{plan}}、{{licenses}}：年額{{yearly}}、条件を満たせば無料です。",
+          "freeNote": "支払い情報不要",
+          "freeSub": "同時に一台。"
         },
         "licenseOne": "1ライセンス",
         "licenseMany": "{{n}}ライセンス",
         "points": {
-          "community": "1人、自前のバックアップ先、最大{{size}}のアプリ。",
-          "professional": "{{users}}ユーザー、Rediaccホスト型バックアップ。",
-          "business": "SSO必須、ユーザー数無制限、最大{{size}}のアプリ。",
           "enterprise": "{{n}}ライセンス以上、上限はお見積もりで。"
         },
         "dock": {
           "free": "{{price}}、支払い情報不要",
-          "paid": "{{yearly}}/年または{{monthly}}/月"
+          "paid": "{{yearly}}/年または{{monthly}}/月",
+          "paidOrFree": "{{yearly}}/年または{{free}}"
         },
         "audience": {
           "label": "プランの対象",
@@ -3007,22 +3011,41 @@
           "you": "個人向けのプランを表示しています。",
           "teams": "チーム・企業向けのプランを表示しています。"
         },
-        "orMore": "{{n}}以上",
-        "mayBeFree": "無料になる場合があります：条件を確認してください"
+        "size": {
+          "label": "最大のアプリ"
+        },
+        "apps": {
+          "label": "アプリ数",
+          "valueOne": "アプリ1個",
+          "valueMany": "アプリ{{n}}個",
+          "valueMore": "アプリ{{n}}個超",
+          "tip": "一つのアプリとそのデータベース、ファイル、設定です。データベースとアップロードされたファイルを含むWebショップは、一つのアプリです。コピーは数えません。プラン表ではアプリをリポジトリと呼びます。"
+        },
+        "over": "{{n}}超",
+        "included": {
+          "same": "{{list}}まで同じ料金です。",
+          "onlyAnyPeople": "何人でも同じ料金です。",
+          "free": "1人なら{{list}}まで無料です。",
+          "full": "この規模で、料金に含まれる分をすべて使います。",
+          "size": "アプリあたり{{n}} GB",
+          "sameAnyPeople": "{{list}}まで同じ料金で、人数は問いません。"
+        },
+        "overShort": ">{{n}}",
+        "orMoreShort": "{{n}}+"
       },
       "faq": {
         "heading": "よくある質問",
         "items": [
           {
             "id": "machines",
-            "answer": "数えるのは同時にRediaccの作業をしているマシンだけで、稼働中または所有しているすべてのサーバーではありません。詳しいルールはプラン表のすぐ下にあります。物理マシンと仮想マシンはそれぞれ一台として数え、その上で作成したコピーは別には数えません。クラスタの各ノードは、アプリとそのデータが置かれた時点から、それぞれ一台のマシンとして数えます。",
+            "answer": "ライセンスの対象はRediaccの作業をするマシンで、所有するすべてのサーバーではありません。同時には一台、一か月では最大{{perLicense}}台の異なるマシンが対象です。詳しいルールはプラン表のすぐ下にあります。物理マシンと仮想マシンはそれぞれ一台として数え、その上で作成したコピーは別には数えません。クラスタの各ノードは、アプリとそのデータが置かれた時点から、それぞれ一台のマシンとして数えます。",
             "linkLabel": "マシンの数え方",
             "question": "マシンはどのようにカウントされますか？"
           },
           {
             "id": "licenses",
-            "answer": "必要なのは、所有するサーバーごとに一つではなく、同時にRediaccの作業をしているマシンごとに一つです。ほとんど動作を続けているだけのサーバー{{exampleMachines}}台なら、通常は{{exampleMachines}}ライセンスよりはるかに少なくて済みます。{{date}}以降、一つのライセンスで対象にできる異なるマシンは月に最大{{perLicense}}台のため、一か月に{{exampleMachines}}台の異なるマシンで新しい作業を行うには、少なくとも{{exampleLicenses}}ライセンスが必要です。Professionalは1〜5ライセンス、Businessは1〜39ライセンスを提供します。",
-            "question": "サーバーに必要なライセンスはいくつですか？"
+            "answer": "一か月に作業する異なるマシン{{perLicense}}台ごとに少なくとも一つ、そして同時にRediaccの作業をするマシンごとに一つ必要です。一か月に{{exampleMachines}}台の異なるマシンで新しい作業を一台ずつ行う場合は、少なくとも{{exampleLicenses}}ライセンスが必要です。そのうち複数台で同時に作業するには、それぞれにライセンスが必要です。月ごとの上限は{{date}}から適用されます。各ライセンスが持てるリポジトリの数は決まっているため、アプリの数によって必要数が増えることもあります。Professionalは1〜5ライセンス、Businessは1〜39ライセンスを販売しています。",
+            "question": "自分のマシンにはライセンスがいくつ必要ですか？"
           },
           {
             "id": "limit",
@@ -3047,7 +3070,7 @@
           {
             "id": "start",
             "question": "支払いなしで始められますか？",
-            "answer": "はい、三つの方法で、期間の制限なく始められます。無料ライセンスはアカウント不要、無料アカウントはお支払い情報不要で、条件を満たせばProfessionalも無料です。Rediaccのパートナーから、30日間有効なEnterpriseライセンスを発行してもらうこともできます。"
+            "answer": "はい、三つの方法があります。無料ライセンスはアカウント不要、無料アカウントはお支払い情報不要で、条件を満たせばProfessionalも無料です。Rediaccのパートナーから、30日間有効なEnterpriseライセンスを発行してもらうこともできます。"
           },
           {
             "id": "programmes",
@@ -3097,9 +3120,8 @@
       },
       "hero": {
         "title": "Rediaccの料金",
-        "subtitle": "お客様が購入するのはライセンスです。一つのライセンスで、一度に一台のマシンがRediaccの作業を行えます。その間、単に動作を続けているだけのサーバーは数えられず、一つのライセンスで月に最大{{perLicense}}台の異なるマシンをまかなえます。有料プランはライセンスあたり月額{{price}}から。",
-        "start": "無料で始める方法は三つあります。アカウントなし、無料アカウント、または条件を満たせば無料のProfessionalです。",
-        "glossary": "このページの用語：マシンとは、Rediaccを実行するコンピューターまたは仮想マシンです。リポジトリとは、データベースとファイルを含む一つのアプリです。サーバーとは、リポジトリの稼働中のコピーです。"
+        "subtitle": "有料プランはライセンスあたり月額{{price}}から。",
+        "start": "アカウントなし、無料アカウント、または条件を満たせば無料のProfessionalで、無料で始められます。"
       },
       "meta": {
         "description": "アカウントなしでも、無料アカウントでも、無料で始められます。条件を満たせばProfessionalも無料。有料プランは請求書払いで、隠れた費用はありません。",
@@ -3300,6 +3322,44 @@
           "perMonth": "/月",
           "orYearly": "または{{price}}/年",
           "orYearlySave": "または{{price}}/年（{{percent}}%お得）"
+        }
+      },
+      "without": {
+        "heading": "お使いのツールにRediaccが加えるもの",
+        "lead": "Rediaccは一度に一つのアプリを、そのデータと一緒に扱います。同じサーバー上で元のアプリの横にコピーし、バックアップし、別のプロバイダーのサーバーへ移動します。用途によっては他のツールのほうが適していたり安かったりします。どれかは表に示しています。",
+        "tabsLabel": "Rediaccと比較する対象",
+        "pickerLabel": "Rediaccと比較",
+        "rowHeader": "機能",
+        "provider": {
+          "tab": "プロバイダーのスナップショット",
+          "intro": "Rediaccはこれらのプロバイダーのサーバー上で動きます。置き換えるものではありません。サーバーもその請求もそのままです。",
+          "cheaper": "小規模なサーバー一、二台のバックアップなら、プロバイダー自身のバックアップのほうがRediaccのライセンスより安く済みます。"
+        },
+        "backup": {
+          "tab": "バックアップ製品",
+          "intro": "これらの製品は多くの種類のマシンをバックアップします。RediaccがバックアップするのはLinuxコンテナ内のアプリで、各バックアップには一つのアプリとそのデータが含まれます。",
+          "cheaper": "これらの製品は対応するマシンの種類がより多く、費用が安くなる場合もあります。VeeamのCommunity Editionは最大{{count}}ワークロードまで無料です。"
+        },
+        "panel": {
+          "tab": "デプロイパネル",
+          "intro": "デプロイパネルは、コードをサーバーに配置します。Rediaccは、そこで動くアプリをデータと一緒にコピー、バックアップ、移動します。",
+          "cheaper": "Coolifyは自分のサーバーなら無料で、Laravel Forgeの最低価格はRediaccのライセンス一つより安いです。三つともGitからデプロイできます。Rediaccにはその機能はありません。"
+        },
+        "price": {
+          "label": "定価です。VATが加算される場合があります。サーバー代は含まれません。",
+          "rediacc": "Professional：ライセンスあたり月額{{monthly}}または年額{{annual}}。無料プランもあります。"
+        },
+        "vm": {
+          "heading": "今は仮想マシンをお使いですか？",
+          "body": "Rediaccは、今お使いのLinux仮想マシンにインストールします。rdc repo import-checkコマンドは、SSH経由でLinuxサーバーを変更せずに調べます。見つかったアプリごとに、Rediaccのリポジトリに移せるかどうかを示し、移せるアプリには必要な変更とコマンドを一覧にします。コンテナ外のアプリは、先にコンテナ化が必要です。オペレーティングシステムはそのままです。",
+          "link": "移行ガイドを読む"
+        },
+        "sources": {
+          "summary": "出典（{{date}}に確認）",
+          "readOn": "{{date}}に確認",
+          "mark": "出典{{n}}：{{publisher}}、{{date}}に確認",
+          "rights": "製品名は各所有者の商標であり、所有者は本ページに関与していません。価格と機能は、確認した日にベンダーが公開していたもので、地域やプランによって異なる場合があります。",
+          "correct": "誤りを見つけたら、お知らせください。修正します。"
         }
       }
     },
@@ -7791,13 +7851,13 @@
           "title": "Kubernetesクラスタのフォーク・移動 | Rediacc"
         },
         "problem": {
-          "description": "Kubernetesはアプリを可搬にしました。クラスタそのものはそうではありません。データは1つのデータセンターに存在します。移動するには再構築プロジェクトが必要です：新しいノード、新しいストレージ、バックアップからの復元、すべての再テスト。だからほとんどのチームは移動しません。プロバイダーはそれを知っています。",
+          "description": "Kubernetesはアプリを可搬にしました。クラスタそのものはそうではありません。データは1つのデータセンターにあります。移すには再構築プロジェクトが必要です：新しいノード、新しいストレージ、バックアップからの復元、すべての再テスト。だからほとんどのチームは移動しません。",
           "statCallouts": [
             {
               "number": "1GBあたり$0.09",
               "ref": 1,
-              "source": "AWS/Azure/GCP Pricing 2024",
-              "text": "データを外へ出すための料金。乗り換えを高くつかせる仕組み"
+              "source": "Amazon S3 Pricing 2024",
+              "text": "Amazon S3からインターネットへのデータ転送料金（月間最初の10 TB）"
             }
           ],
           "timeline": {
@@ -9126,7 +9186,7 @@
           "title": "プロバイダー間の移動も自由に - 独自形式なし | Rediacc"
         },
         "problem": {
-          "description": "価格が良い時にサインアップしました。今は身動きが取れません。移行には数ヶ月かかります。データは独自フォーマット。ツールは彼らのAPIに依存。あなたが離れられないことを知っています。だから価格が上がります。",
+          "description": "契約した時の価格は良いものでした。今では移行に数か月かかります。データは相手の形式です。ツールは相手のシステムに依存しています。値上げされても、離れるには時間も費用もかかります。",
           "statCallouts": [
             {
               "number": "27%",
@@ -9143,8 +9203,8 @@
             {
               "number": "$0.09/GB",
               "ref": 3,
-              "source": "AWS/Azure/GCP Pricing 2024",
-              "text": "設計上、離脱を高くするエグレス料金"
+              "source": "Amazon S3 Pricing 2024",
+              "text": "Amazon S3からインターネットへのデータ転送料金（月間最初の10 TB）"
             }
           ],
           "timeline": {
@@ -9174,7 +9234,7 @@
               }
             ]
           },
-          "title": "ベンダーロックインは不当な価格で捕らえる"
+          "title": "ベンダーロックインで値上げを断りにくくなる"
         },
         "references": {
           "items": [
@@ -12547,6 +12607,122 @@
     },
     "video": {
       "title": "Rediaccのしくみ"
+    }
+  },
+  "market": {
+    "answers": {
+      "yes": "はい",
+      "no": "いいえ",
+      "notStated": "{{publisher}}のドキュメントには記載が見つかりませんでした"
+    },
+    "capabilities": {
+      "copyHolds": "一つのコピーに含まれるもの",
+      "runACopy": "コピーが動く場所",
+      "moveProvider": "別のプロバイダーへの移行",
+      "wholeMachine": "OSを含むマシン全体をコピー",
+      "startFromBackup": "バックアップから起動できるもの",
+      "restoreElsewhere": "別の場所への復元",
+      "protects": "マシン全体とWindowsのバックアップ",
+      "lockedBackups": "一定期間バックアップの削除をロック",
+      "copyWithData": "実データ入りのテスト用コピー",
+      "backupHolds": "バックアップに含まれるもの",
+      "moveServer": "アプリを別のサーバーへ移動",
+      "deployOnPush": "Gitへのプッシュでデプロイ"
+    },
+    "values": {
+      "oneApp": "一つのアプリとそのデータベース、ファイル、設定。",
+      "oneAppLimit": "アプリの稼働中に取得した場合は、電源断後の状態になります。既定では、メモリ上にしかないものは含まれません。",
+      "serverDisk": "サーバーのディスク。接続されたボリュームは含まれません。",
+      "serverDiskVolumesApart": "サーバーのディスク。接続されたボリュームは含まれず、ボリュームには別のスナップショットがあります。",
+      "serverVolumes": "ディスク一つ、または一つのサーバーの全ディスク。",
+      "sameServer": "同じサーバー上で、元のアプリの横。変更していないディスク部分はコピー間で共有します。",
+      "sameServerLimit": "稼働するコピーごとに、専用のメモリとCPUが必要です。",
+      "newServer": "スナップショットから作成した新しいサーバー上。",
+      "newServerOrDisk": "新しいサーバー上、または既存のサーバーに接続した新しいディスクから。",
+      "supportedServer": "対応するLinuxサーバーへ。",
+      "rsyncFiles": "スナップショットのままでは移せません。スナップショットはダウンロードできないためです。DigitalOceanは、rsyncなどのツールでファイルをコピーすることを勧めています。",
+      "exportImage": "イメージをVMファイルとしてエクスポートして移せますが、制限があります。たとえば、暗号化されたスナップショットを持つイメージはエクスポートできません。",
+      "containersOnly": "RediaccがコピーするのはLinuxコンテナで動くアプリです。",
+      "containersOnlyLimit": "オペレーティングシステム、Windows、コンテナ外のソフトウェアは対象外です。",
+      "startAnyBackup": "アプリ全体を、新しい名前で、同じサーバー上の元のアプリの横、または別のサーバー上に。",
+      "startAnyBackupLimit": "アプリの稼働中に取得したバックアップは、電源断後の状態です。",
+      "cometMachines": "マシンを仮想マシンとして復元。たとえば、ディスクイメージのバックアップをProxmoxに復元できます。",
+      "isolatedLab": "マシン。パッチやアップグレードを試すための隔離されたラボで起動するか、数分で復旧します。",
+      "ec2AndTests": "EC2サーバー全体、またはその他のAWSリソース。テスト復元はスケジュール実行できます。",
+      "anyLinuxServer": "対応するLinuxサーバーへ。",
+      "veeamClouds": "AWS、Azure、Google Cloud、Oracle Cloudなどへ。",
+      "awsBackupRegions": "他のAWSリージョンへ。VMwareマシンは、VMwareに戻すか、EC2へ復元することもできます。",
+      "cometOtherDevice": "別のデバイスへ、またはProxmox、VMware、Hyper-Vの間で。",
+      "linuxContainers": "RediaccがバックアップするのはLinuxコンテナで動くアプリです。",
+      "linuxContainersLimit": "対応するLinuxシステムのみです。",
+      "veeamProtects": "仮想マシン、WindowsとLinuxのサーバー、ノートパソコン、ファイル共有。",
+      "awsProtects": "AWSのサービスと、AWS外のVMwareマシン、WindowsおよびLinuxサーバー。",
+      "cometProtects": "Windows、macOS、Linuxのマシン、仮想マシン、Microsoft 365。",
+      "delayedDeletion": "Rediaccホスト型バックアップでは、削除は既定で{{days}}日間（{{min}}〜{{max}}）保留され、それまでは取り消せます。",
+      "delayedDeletionLimit": "ストレージ自体はロックされないため、所有者や管理者は保留期間が過ぎるのを待てます。",
+      "hardenedRepository": "ハードニングされたリポジトリで利用できます。",
+      "vaultLock": "AWS Backup Vault Lockを使います。",
+      "objectLock": "S3 Object Lockを使います（対応するストレージが必要です）。",
+      "copiedTogether": "アプリ、データベース、ファイルをまとめて。",
+      "copiedTogetherLimit": "アプリの稼働中にコピーすると、電源断後の状態になります。",
+      "cloneWithData": "クローンには、名前付きボリュームのデータを含められます。コピー中、稼働中のアプリは停止します。バインドマウントと別立てのデータベースは含まれません。プルリクエストのプレビューにはデータは引き継がれません。",
+      "ploiStaging": "ステージングサイト。Ploiがコピーするのはファイルのみで、データベースはコピーしません。",
+      "wholeAppSnapshot": "アプリ全体：データベース、ファイル、設定。",
+      "wholeAppSnapshotLimit": "アプリの稼働中に取得すると、電源断後の状態になります。完全にきれいなコピーが必要な場合は、先にアプリを停止してください。",
+      "dumpsAndArchives": "データベースのバックアップと、別のファイルアーカイブ。Coolifyは、アーカイブ中に変更されたファイルは不整合になる可能性があると注意しており、先にコンテナを停止することもできます。",
+      "forgeDatabaseBackups": "データベースのバックアップ（Businessプラン）。ファイルに関する記載は見つかりませんでした。",
+      "ploiBackups": "データベースとファイルのバックアップ（ProとUnlimitedプラン）。",
+      "oneCommandMove": "一つのコマンドで、稼働中のままコピーして、別のサーバーで起動します。",
+      "oneCommandMoveLimit": "最後の変更分を反映する間は停止します。",
+      "coolifyClone": "同じCoolify内の別のサーバーへのクローン。名前付きボリュームは指定すれば含められます。データのコピー中、稼働中のアプリは停止します。バインドマウントはコピーされません。",
+      "ploiClone": "サイトを他のサーバーにクローンできます（ProとUnlimitedプラン）。",
+      "deployByCommand": "デプロイは、自分で実行するコマンド、または自分のパイプラインの一ステップです。"
+    },
+    "items": {
+      "snapshots": "スナップショット",
+      "dailyBackups": "日次バックアップ",
+      "weeklyBackups": "週次バックアップ",
+      "usageBackups": "従量制バックアップ",
+      "snapshotsUsEast": "スナップショット（バージニア北部）",
+      "snapshotsFrankfurt": "スナップショット（フランクフルト）",
+      "veeamFoundation": "Foundationエディション",
+      "communityEdition": "Community Edition",
+      "diskBackupsUsEast": "ディスクバックアップ（バージニア北部）",
+      "selfHostedPlans": "自分のサーバー",
+      "cometHosted": "Cometによるホスティング",
+      "selfHosted": "自分のサーバー",
+      "cloud": "Coolify Cloud",
+      "cloudFurther": "追加サーバー1台ごと",
+      "hobbyPlan": "Hobby",
+      "growthPlan": "Growth",
+      "businessPlan": "Business",
+      "freePlan": "無料プラン",
+      "basicPlan": "Basic",
+      "proPlan": "Pro",
+      "unlimitedPlan": "Unlimited"
+    },
+    "units": {
+      "gbMonth": "{{item}}：1 GBあたり月額{{price}}。",
+      "fromGbMonth": "{{item}}：1 GiBあたり月額{{price}}から。",
+      "month": "{{item}}：月額{{price}}。",
+      "fromMonth": "{{item}}：月額{{price}}から。",
+      "fromMonthPlusMachines": "{{item}}：月額{{price}}から、さらにマシン1台あたり{{perMachine}}から。",
+      "monthOneServer": "{{item}}：月額{{price}}。自分のサーバー1台とLaravel VPSサーバーが対象。",
+      "serversMonth": "{{item}}：サーバー{{count}}台まで月額{{price}}。",
+      "instancesYear": "{{item}}：{{count}}インスタンスで年額{{price}}。",
+      "percentOfServer": "{{item}}：サーバー料金の{{price}}。",
+      "free": "{{item}}：無料。",
+      "freeOneServer": "{{item}}：サーバー1台。",
+      "freeWorkloads": "{{item}}：最大{{count}}ワークロードまで無料。",
+      "seeVendor": "価格は{{publisher}}のページをご覧ください。"
+    },
+    "notes": {
+      "compressedSize": "圧縮後のサイズで課金されます。",
+      "lastKept": "直近の{{kept}}件が保持されます。",
+      "ownUseOnly": "自社利用のみで、他者へのサービス提供には使えません。",
+      "awsBackupCharges": "最低料金と初期費用はありません。復元は課金されます。",
+      "pricePerMachine": "マシンごとの料金もかかります。",
+      "ploiFree": "サイト1つ、デプロイは月{{deployments}}回。"
     }
   }
 }

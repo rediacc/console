@@ -2493,7 +2493,7 @@
     },
     "pricing": {
       "calculator": {
-        "description": "Kasutab sinu ülal valitud suurust. Lisa, kes sa oled ja milline on sinu suurim rakendus, et näha paketti, selle piiranguid ja põhjuseid, seejärel saa PDF-hinnapakkumine või partneri pakkumine. Midagi ei salvestata enne, kui seda palud.",
+        "description": "Kasutab sinu ülal valitud suurust. Lisa, kes sa oled, et näha paketti, selle piiranguid ja põhjuseid, seejärel saa PDF-hinnapakkumine või partneri pakkumine. Midagi ei salvestata enne, kui seda palud.",
         "fields": {
           "cpus": "Suurima masina protsessorid",
           "repositories": "Hoidlad",
@@ -2595,7 +2595,9 @@
             "under10": "suurim rakendus alla 10 GB",
             "upto100": "suurim rakendus kuni 100 GB",
             "upto1t": "suurim rakendus kuni 500 GB",
-            "over1t": "suurim rakendus üle 1 TB"
+            "over1t": "suurim rakendus üle 1 TB",
+            "exact": "suurim rakendus kuni {{n}} GB",
+            "over": "suurim rakendus üle {{n}} GB"
           },
           "assumedKind": {
             "files": "suurim rakendus kuni 500 GB, eeldus failide ja meedia puhul",
@@ -2629,7 +2631,8 @@
             "cpus": "ühelgi masinal ei oleks rohkem protsessoreid kui {{n}}",
             "setups": "teeksid kuus kuni {{n}} serveri seadistust",
             "usersOne": "juurdepääsu vajaks ainult üks inimene",
-            "machinesOne": "korraga oleks aktiivne ainult üks masin"
+            "machinesOne": "korraga oleks aktiivne ainult üks masin",
+            "monthlyMachines": "töötaksid kuus kuni {{n}} masinaga"
           },
           "grow": {
             "size": "mõni rakendus kasvab suuremaks kui {{n}} GB",
@@ -2640,7 +2643,7 @@
           "needMoreSpecial": "Vajad rohkem? Professional on tasuta haridusele, avatud lähtekoodile ja mitteäriliseks kasutuseks: 2 kasutajat (haridus- ja avatud lähtekoodiga projektidele 10), 25 hoidlat, 100 GB.",
           "freeProMiss": {
             "users": "Tasuta Professional: kasutajaid kuni {{limit}}, sinu vajadus: {{n}}.",
-            "machines": "Tasuta Professional: korraga aktiivseid masinaid kuni {{limit}}, sinu vajadus: {{n}}.",
+            "machines": "Tasuta Professional: masinaid kuus kuni {{limit}}, sinu vajadus: {{n}}.",
             "repositories": "Tasuta Professional: hoidlaid kuni {{limit}}, sinu vajadus: {{n}}.",
             "cpus": "Tasuta Professional: protsessoreid masina kohta kuni {{limit}}, sinu masinal: {{n}}.",
             "size": "Tasuta Professional: rakendused kuni {{limit}} GB, sinu oma on suurem."
@@ -2666,7 +2669,7 @@
           "reposMany": "{{n}} hoidlat",
           "empty": "Hinnangu nägemiseks vali oma organisatsiooni suurus.",
           "estimate": "Meie hinnang: {{plan}}",
-          "assumed": "Eeldasime järgmist: {{repositories}}, {{size}} ja protsessoreid masina kohta {{cpus}}.",
+          "assumed": "Arvutuse alus: {{machines}}, {{users}}, {{repositories}} ja {{size}}. Protsessoreid masina kohta eeldasime {{cpus}}.",
           "machinesOne": "1 masin",
           "machinesMany": "{{n}} masinat",
           "totals": "{{yearly}} aastas või {{monthly}} kuus (aastamaksega säästad {{saved}})",
@@ -2721,8 +2724,7 @@
             "onePerCompany": "Üks ettevõtte kohta: kolleegid liituvad ettevõtte organisatsiooniga"
           },
           "machinesTip": "Mõni heakskiit algab 1 masinaga; kõik {{machines}} lisanduvad 14 päeva jooksul.",
-          "note": "Vastus 24 tunni jooksul. Uuendatakse iga 12 kuu järel.",
-          "short": "Tingimustele vastajale tasuta"
+          "note": "Vastus 24 tunni jooksul. Uuendatakse iga 12 kuu järel."
         },
         "startup": {
           "heading": "Idufirmadele: 50% soodsamalt",
@@ -2772,7 +2774,7 @@
           },
           "setups": {
             "label": "Serverite seadistusi kuus",
-            "tip": "Mitu serverit saab igas kuus luua või kopeerida. Iga uus või kopeeritud server läheb arvesse üks kord."
+            "tip": "Mitu serverit saab igas kuus luua või kopeerida. Server on hoidla töötav koopia. Iga uus või kopeeritud server läheb arvesse üks kord."
           },
           "users": {
             "label": "Kasutajad",
@@ -2945,8 +2947,8 @@
         }
       },
       "machinesBand": {
-        "heading": "Maksad töötavate masinate eest, mitte masinate eest, mis sul on.",
-        "body": "Masin läheb arvesse, kui see loob, kopeerib, teisaldab või taastab serverit või uuendab töötava serveri litsentsi, ning {{hours}} tundi pärast seda; litsentsikontroll, mis midagi ei muuda, arvesse ei lähe. Servereid, mis vahepeal lihtsalt edasi töötavad, arvesse ei võeta. Alates {{date}} katab üks litsents ka kalendrikuu (UTC) jooksul kõige rohkem {{perLicense}} erinevat masinat, korraga ühte, ja tasuta paketid {{perSlot}} masinakoha kohta. Piiri täitumisel uusi loomisi, kopeerimisi, teisaldamisi ja taastamisi ei panda järjekorda, vaid nendest keeldutakse, kuni mõni litsents vabaneb või lisad litsentse.",
+        "heading": "Üks litsents katab mitut masinat, korraga ühte.",
+        "body": "Masin läheb arvesse, kui see loob, kopeerib, teisaldab või taastab serverit või uuendab töötava serveri litsentsi, ning {{hours}} tundi pärast seda; litsentsikontroll, mis midagi ei muuda, arvesse ei lähe. Servereid, mis vahepeal lihtsalt edasi töötavad, arvesse ei võeta. Alates {{date}} katab üks litsents ka kalendrikuu (UTC) jooksul kõige rohkem {{perLicense}} erinevat masinat, korraga ühte, ja tasuta paketid {{perSlot}} masinakoha kohta. Piiri täitumisel uusi loomisi, kopeerimisi, teisaldamisi ja taastamisi ei panda järjekorda, vaid nendest keeldutakse, kuni mõni litsents vabaneb või lisad litsentse. Ülal olevad suuruse liugurid arvutavad sinu masinate jaoks väikseima litsentside arvu, eeldusel et nendega töötatakse ükshaaval.",
         "machine": "Masin {{n}}",
         "license": "= 1 litsents",
         "figureLabel": "Kolm masinat, igaüks hõivatud eri ajal, jagavad üht litsentsi.",
@@ -2962,39 +2964,41 @@
         "title": "Leia sobiv pakett",
         "yourSize": "Sinu suurus",
         "machines": {
-          "label": "Korraga aktiivsed masinad",
-          "helper": "Samal ajal töötavad masinad, mitte sinu omanduses olevad serverid. Näide: 12 serverit, mis enamasti lihtsalt töötavad, vajavad tavaliselt palju vähem kui 12 litsentsi.",
+          "label": "Sinu masinad",
+          "helper": "Üks litsents katab kuus kuni {{perLicense}} masinat, korraga ühte. Mitmega korraga töötamiseks on igaühele vaja litsentsi.",
           "helperLink": "Kuidas masinaid loetakse",
           "valueOne": "1 masin",
           "valueMany": "{{n}} masinat",
-          "valueMore": "{{n}} või rohkem masinat",
-          "labelValue": "Korraga aktiivsed masinad: {{value}}"
+          "valueMore": "üle {{n}} masina",
+          "tip": "Arvuti või virtuaalmasin, milles töötab Rediacc."
         },
         "people": {
           "label": "Rediacci kasutavad inimesed",
           "valueOne": "1 inimene",
           "valueMany": "{{n}} inimest",
-          "valueMore": "{{n}} või rohkem inimest",
-          "labelValue": "Rediacci kasutavad inimesed: {{value}}"
+          "valueMore": "{{n}} või rohkem inimest"
         },
         "result": {
           "yearly": "{{yearly}} aastas",
-          "monthly": "või {{monthly}} kuus (aastamaksega säästad {{saved}})",
+          "monthly": "{{monthly}} kuus, kui maksad kuukaupa. Aastamaksega säästad {{saved}}.",
           "math": "{{plan}} × {{licenses}} × {{price}} litsentsi kohta = {{yearly}} aastas, {{vat}}",
           "vatPlus": "pluss käibemaks, kui see kohaldub",
-          "vatIncluded": "käibemaksuga, hinnanguliselt"
+          "vatIncluded": "käibemaksuga, hinnanguliselt",
+          "free": "{{price}}, kui sobid",
+          "orFree": "või {{free}}",
+          "spokenFree": "{{plan}}, {{licenses}}: {{yearly}} aastas või tasuta, kui vastad tingimustele.",
+          "freeNote": "makseandmeid pole vaja",
+          "freeSub": "Korraga üks masin."
         },
         "licenseOne": "1 litsents",
         "licenseMany": "Litsentse: {{n}}",
         "points": {
-          "community": "1 inimene, oma varundusruum, rakendused kuni {{size}}.",
-          "professional": "Kasutajaid: {{users}}, Rediacci majutatud varundus.",
-          "business": "Kohustuslik SSO, kasutajapiiranguta, rakendused kuni {{size}}.",
           "enterprise": "Litsentse: {{n}} või rohkem, piirangud hinnapakkumises."
         },
         "dock": {
           "free": "{{price}}, makseandmeid pole vaja",
-          "paid": "{{yearly}}/aasta või {{monthly}}/kuu"
+          "paid": "{{yearly}}/aasta või {{monthly}}/kuu",
+          "paidOrFree": "{{yearly}}/aasta või {{free}}"
         },
         "audience": {
           "label": "Paketid",
@@ -3006,22 +3010,41 @@
           "you": "Kuvatakse paketid eraisikutele.",
           "teams": "Kuvatakse paketid meeskondadele ja ettevõtetele."
         },
-        "orMore": "{{n}} või rohkem",
-        "mayBeFree": "Võib olla tasuta: kontrolli, kas vastad tingimustele"
+        "size": {
+          "label": "Suurim rakendus"
+        },
+        "apps": {
+          "label": "Rakenduste arv",
+          "valueOne": "1 rakendus",
+          "valueMany": "{{n}} rakendust",
+          "valueMore": "üle {{n}} rakenduse",
+          "tip": "Üks rakendus koos andmebaasi, failide ja seadetega. Veebipood koos andmebaasi ja üles laaditud failidega on üks rakendus. Koopiaid ei loeta. Pakettide tabelis nimetatakse rakendust hoidlaks."
+        },
+        "over": "üle {{n}}",
+        "included": {
+          "same": "Sama hind kuni {{list}}.",
+          "onlyAnyPeople": "Sama hind mis tahes arvu inimestega.",
+          "free": "Ühele inimesele tasuta kuni {{list}}.",
+          "full": "See suurus kasutab ära kõik, mida hind sisaldab.",
+          "size": "{{n}} GB rakenduse kohta",
+          "sameAnyPeople": "Sama hind mis tahes arvu inimestega, kuni {{list}}."
+        },
+        "overShort": ">{{n}}",
+        "orMoreShort": "{{n}}+"
       },
       "faq": {
         "heading": "Korduma kippuvad küsimused",
         "items": [
           {
             "id": "machines",
-            "answer": "Arvesse lähevad ainult masinad, mis teevad samal ajal Rediacci tööd, mitte kõik sinu töötavad või omanduses olevad serverid; täielik reegel on kohe pakettide tabeli all. Iga füüsiline või virtuaalne masin läheb arvesse üks kord, sellel tehtud koopiad eraldi arvesse ei lähe ning iga klastri sõlm läheb arvesse eraldi masinana alates hetkest, kui sellele paigutatakse rakendus ja selle andmed.",
+            "answer": "Litsents katab Rediacci tööd tegevaid masinaid, mitte kõiki sinu omanduses olevaid servereid: korraga ühte masinat ja kuus kuni {{perLicense}} erinevat masinat. Täielik reegel on kohe pakettide tabeli all. Iga füüsiline või virtuaalne masin läheb arvesse üks kord, sellel tehtud koopiad eraldi arvesse ei lähe ning iga klastri sõlm läheb arvesse eraldi masinana alates hetkest, kui sellele paigutatakse rakendus ja selle andmed.",
             "linkLabel": "Kuidas masinaid loetakse",
             "question": "Kuidas masinaid loendatakse?"
           },
           {
             "id": "licenses",
-            "answer": "Ühe iga masina kohta, mis teeb samal ajal Rediacci tööd, mitte ühe iga omanduses oleva serveri kohta: {{exampleMachines}} serverit, mis enamasti lihtsalt töötavad, vajavad tavaliselt palju vähem kui {{exampleMachines}} litsentsi. Alates {{date}} katab üks litsents ka kõige rohkem {{perLicense}} erinevat masinat kuus, nii et uus töö {{exampleMachines}} erineval masinal ühe kuu jooksul vajab vähemalt {{exampleLicenses}} litsentsi. Professional müüb 1 kuni 5 litsentsi ja Business 1 kuni 39.",
-            "question": "Mitu litsentsi ma oma serverite jaoks vajan?"
+            "answer": "Vähemalt üks iga {{perLicense}} erineva masina kohta, millega kuu jooksul töötad, ja üks iga masina kohta, mis teeb samal ajal Rediacci tööd. Uus töö {{exampleMachines}} erineval masinal ühe kuu jooksul vajab vähemalt {{exampleLicenses}} litsentsi, kui töötad korraga ühe masinaga; kui töötad neist mitmega korraga, on igaühele vaja litsentsi. Kuupiirang kehtib alates {{date}}. Ka rakenduste arv võib litsentside arvu suurendada, sest igale litsentsile mahub kindel arv hoidlaid. Professionali saab osta 1 kuni 5 litsentsi ja Businessi 1 kuni 39.",
+            "question": "Mitu litsentsi ma oma masinate jaoks vajan?"
           },
           {
             "id": "limit",
@@ -3046,7 +3069,7 @@
           {
             "id": "start",
             "question": "Kas saan alustada maksmata?",
-            "answer": "Jah, kolmel viisil ja ilma igasuguse ajapiiranguta: Tasuta litsents ei vaja kontot, Tasuta konto ei vaja makseandmeid ning tingimustele vastajatele on Professional tasuta. Rediacci partner saab välja anda ka 30-päevase Enterprise litsentsi."
+            "answer": "Jah, kolmel viisil: Tasuta litsents ei vaja kontot, Tasuta konto ei vaja makseandmeid ning tingimustele vastajatele on Professional tasuta. Rediacci partner saab välja anda ka 30-päevase Enterprise litsentsi."
           },
           {
             "id": "programmes",
@@ -3096,9 +3119,8 @@
       },
       "hero": {
         "title": "Rediacci hinnad",
-        "subtitle": "Sa ostad litsentse. Üks litsents lubab ühel masinal korraga Rediacci tööd teha; servereid, mis vahepeal lihtsalt edasi töötavad, arvesse ei võeta, ja üks litsents katab kuus kuni {{perLicense}} erinevat masinat. Tasulised paketid alates {{price}} litsentsi kohta kuus.",
-        "start": "Alusta tasuta kolmel viisil: ilma kontota, tasuta kontoga või tasuta Professional paketiga, kui vastad tingimustele.",
-        "glossary": "Selle lehe sõnad: masin on arvuti või virtuaalmasin, milles töötab Rediacc; hoidla on üks rakendus koos oma andmebaasi ja failidega; server on hoidla töötav koopia."
+        "subtitle": "Tasulised paketid alates {{price}} litsentsi kohta kuus.",
+        "start": "Alusta tasuta: ilma kontota, tasuta kontoga või tasuta Professional paketiga, kui vastad tingimustele."
       },
       "meta": {
         "description": "Alusta tasuta: ilma kontota või tasuta kontoga. Tingimustele vastajatele on Professional tasuta, tasulised paketid arvega. Peidetud tasusid pole.",
@@ -3299,6 +3321,44 @@
           "perMonth": "/kuu",
           "orYearly": "või {{price}}/aasta",
           "orYearlySave": "või {{price}}/aasta (säästa {{percent}}%)"
+        }
+      },
+      "without": {
+        "heading": "Mida Rediacc sinu tööriistadele lisab",
+        "lead": "Rediacc töötab korraga ühe rakendusega koos selle andmetega. Ta kopeerib rakenduse samas serveris originaali kõrvale, varundab selle ja teisaldab selle teise teenusepakkuja serverisse. Mõne töö jaoks on teised tööriistad paremad või odavamad ja tabelid ütlevad, millised.",
+        "tabsLabel": "Millega Rediacci võrrelda",
+        "pickerLabel": "Rediacci kõrval näita",
+        "rowHeader": "Omadus",
+        "provider": {
+          "tab": "Pakkuja hetktõmmised",
+          "intro": "Rediacc töötab nende pakkujate serverites. Ta ei asenda neid. Server ja selle arve jäävad sulle.",
+          "cheaper": "Ühe või kahe väikese serveri varundamiseks on pakkuja enda varukoopiad odavamad kui Rediacci litsents."
+        },
+        "backup": {
+          "tab": "Varundustooted",
+          "intro": "Need tooted varundavad mitut liiki masinaid. Rediacc varundab Linuxi konteinerites töötavaid rakendusi ja igas varukoopias on üks rakendus koos andmetega.",
+          "cheaper": "Need tooted katavad rohkem masinaliike ja võivad olla odavamad. Veeami Community Edition on tasuta kuni {{count}} töökoormusele."
+        },
+        "panel": {
+          "tab": "Juurutus­paneelid",
+          "intro": "Juurutuspaneel paneb sinu koodi serverisse. Rediacc kopeerib, varundab ja teisaldab seal töötavat rakendust koos selle andmetega.",
+          "cheaper": "Coolify on sinu enda serveris tasuta ja Laravel Forge'i hinnad algavad allpool Rediacci litsentsi hinda. Kõik kolm juurutavad Gitist. Rediacc seda ei tee."
+        },
+        "price": {
+          "label": "Hinnakirja hind. Lisanduda võib käibemaks. Sinu server ei kuulu hinna sisse.",
+          "rediacc": "Professional: {{monthly}} kuus või {{annual}} aastas litsentsi kohta. On ka tasuta paketid."
+        },
+        "vm": {
+          "heading": "Kasutad praegu virtuaalmasinaid?",
+          "body": "Rediacc paigaldatakse Linuxi virtuaalmasinale, mis sul juba on. Käsk rdc repo import-check vaatab Linuxi serverit SSH kaudu, seda muutmata. Iga leitud rakenduse kohta ütleb ta, kas selle saab teisaldada Rediacci hoidlasse, ja loetleb teisaldatavate jaoks muudatused ja käsud. Konteineriväline rakendus vajab kõigepealt konteinerit. Operatsioonisüsteem jääb sinna, kus ta on.",
+          "link": "Loe migratsioonijuhendit"
+        },
+        "sources": {
+          "summary": "Allikad, loetud {{date}}",
+          "readOn": "loetud {{date}}",
+          "mark": "Allikas {{n}}: {{publisher}}, loetud {{date}}",
+          "rights": "Tootenimed on nende omanike kaubamärgid ja omanikud pole selle lehe koostamises osalenud. Hinnad ja funktsioonid on need, mille tarnijad olid avaldanud päeval, mil me neid lugesime, ning need võivad piirkonniti ja paketiti erineda.",
+          "correct": "Leidsid vea? Anna meile teada ja me parandame selle."
         }
       }
     },
@@ -7829,13 +7889,13 @@
           "title": "Forki või teisalda Kubernetese klaster | Rediacc"
         },
         "problem": {
-          "description": "Kubernetes muutis sinu rakendused kaasaskantavaks. Klaster ise ei ole. Andmed on lukus ühes andmekeskuses. Selle liigutamine tähendab tervet uuestiehitamist: uued sõlmed, uus salvestus, varukoopiast taastumine, kõik uuesti testida. Seepärast enamik meeskondi kunagi minna ei hakka. Ja nende teenusepakkuja seda teab.",
+          "description": "Kubernetes muutis rakendused kaasaskantavaks. Klaster ise ei ole. Andmed asuvad ühes andmekeskuses. Selle kolimine tähendab uuestiehitamise projekti: uued sõlmed, uus salvestus, varukoopiast taastamine, kõik uuesti testida. Seepärast enamik meeskondi ei koli kunagi.",
           "statCallouts": [
             {
               "number": "0,09 $/GB",
               "ref": 1,
-              "source": "AWS/Azure/GCP Pricing 2024",
-              "text": "tasudena andmete väljaviimise eest, mis on mõeldud lahkumise kalliks tegemiseks"
+              "source": "Amazon S3 Pricing 2024",
+              "text": "andmete edastamise eest Amazon S3-st internetti (esimesed 10 TB kuus)"
             }
           ],
           "timeline": {
@@ -9164,7 +9224,7 @@
           "title": "Liikumine pakkujate vahel - ilma omavorminguta | Rediacc"
         },
         "problem": {
-          "description": "Registreerisite end, kui hind oli soodne. Nüüd olete lõksus. Lahkumine võtaks kuid. Teie andmed on nende vormingus. Teie tööriistad sõltuvad nende API-dest. Nad teavad, et te ei saa lahkuda. Nii hind tõuseb.",
+          "description": "Liitumisel oli hind hea. Nüüd võtaks kolimine kuid. Andmed on nende vormingus. Tööriistad sõltuvad nende süsteemidest. Kui hind tõuseb, on lahkumine aeglane ja kulukas.",
           "statCallouts": [
             {
               "number": "27%",
@@ -9181,8 +9241,8 @@
             {
               "number": "$0,09/GB",
               "ref": 3,
-              "source": "AWS/Azure/GCP Pricing 2024",
-              "text": "väljamineva liikluse tasud, mis muudavad lahkumise kalliks disainist"
+              "source": "Amazon S3 Pricing 2024",
+              "text": "andmete edastamise eest Amazon S3-st internetti (esimesed 10 TB kuus)"
             }
           ],
           "timeline": {
@@ -9212,7 +9272,7 @@
               }
             ]
           },
-          "title": "Tarnija lukustus lõksustab teid halva hinnaga"
+          "title": "Tarnija lukustus teeb hinnatõusust keeldumise raskeks"
         },
         "references": {
           "items": [
@@ -12593,6 +12653,122 @@
     },
     "video": {
       "title": "Kuidas Rediacc töötab"
+    }
+  },
+  "market": {
+    "answers": {
+      "yes": "Jah",
+      "no": "Ei",
+      "notStated": "Me ei leidnud {{publisher}} dokumentidest sellekohast märget"
+    },
+    "capabilities": {
+      "copyHolds": "Mida üks koopia sisaldab",
+      "runACopy": "Kus koopia töötab",
+      "moveProvider": "Kolimine teise pakkuja juurde",
+      "wholeMachine": "Kopeerib kogu masina koos operatsioonisüsteemiga",
+      "startFromBackup": "Mida saab varukoopiast käivitada",
+      "restoreElsewhere": "Taastamine mujale",
+      "protects": "Varundab terveid masinaid ja Windowsi",
+      "lockedBackups": "Lukustab varukoopiad määratud ajaks kustutamise vastu",
+      "copyWithData": "Testkoopia päris andmetega",
+      "backupHolds": "Mida varukoopia sisaldab",
+      "moveServer": "Rakenduse teisaldamine teise serverisse",
+      "deployOnPush": "Juurutab, kui teed Giti push'i"
+    },
+    "values": {
+      "oneApp": "Üks rakendus koos andmebaasi, failide ja seadetega.",
+      "oneAppLimit": "Töötava rakenduse pealt võetuna on see seis nagu pärast voolukatkestust. Vaikimisi ei tule kaasa see, mis on ainult mälus.",
+      "serverDisk": "Serveri ketas. Külge ühendatud köited ei ole kaasas.",
+      "serverDiskVolumesApart": "Serveri ketas. Külge ühendatud köited ei ole kaasas; neil on oma hetktõmmised.",
+      "serverVolumes": "Üks ketas või ühe serveri kõik kettad.",
+      "sameServer": "Samas serveris, originaali kõrval. Koopiad jagavad seda kettaosa, mida nad pole muutnud.",
+      "sameServerLimit": "Iga töötav koopia vajab oma mälu ja protsessorit.",
+      "newServer": "Uues serveris, mis on loodud hetktõmmisest.",
+      "newServerOrDisk": "Uues serveris või uuelt kettalt, mis on ühendatud sinu olemasoleva serveriga.",
+      "supportedServer": "Toetatud Linuxi serverisse.",
+      "rsyncFiles": "Mitte hetktõmmisena: hetktõmmiseid ei saa alla laadida. DigitalOcean soovitab failide kopeerimiseks tööriistu nagu rsync.",
+      "exportImage": "Tõmmise eksportimisega virtuaalmasina failina, piirangutega. Näiteks krüptitud hetktõmmistega tõmmiseid ei saa eksportida.",
+      "containersOnly": "Rediacc kopeerib Linuxi konteinerites töötavaid rakendusi.",
+      "containersOnlyLimit": "Operatsioonisüsteemi, Windowsi ja konteineriväliseid programme see ei hõlma.",
+      "startAnyBackup": "Kogu rakendus uue nime all, originaali kõrval samas serveris või teises.",
+      "startAnyBackupLimit": "Kui varukoopia tehti rakenduse töötamise ajal, on see seis nagu pärast voolukatkestust.",
+      "cometMachines": "Masinad, mis taastatakse virtuaalmasinatena. Näiteks kettatõmmise varukoopia Proxmoxi.",
+      "isolatedLab": "Masinad: isoleeritud laboris paikade ja uuenduste testimiseks või taastatud minutitega.",
+      "ec2AndTests": "Terve EC2 server või muud AWS-i ressursid. Taastamise teste saab käivitada ajakava järgi.",
+      "anyLinuxServer": "Toetatud Linuxi serverisse.",
+      "veeamClouds": "Muu hulgas AWS-i, Azure'i, Google Cloudi ja Oracle Cloudi.",
+      "awsBackupRegions": "Teistesse AWS-i regioonidesse. VMware'i masinad saab taastada ka tagasi VMware'i või EC2-sse.",
+      "cometOtherDevice": "Teise seadmesse või Proxmoxi, VMware'i ja Hyper-V vahel.",
+      "linuxContainers": "Rediacc varundab Linuxi konteinerites töötavaid rakendusi.",
+      "linuxContainersLimit": "Ainult toetatud Linuxi süsteemides.",
+      "veeamProtects": "Virtuaalmasinad, Windowsi ja Linuxi serverid, sülearvutid ja jagatud kaustad.",
+      "awsProtects": "AWS-i teenused ning VMware'i masinad ja Windowsi ja Linuxi serverid väljaspool AWS-i.",
+      "cometProtects": "Windowsi, macOS-i ja Linuxi masinad, virtuaalmasinad ja Microsoft 365.",
+      "delayedDeletion": "Rediacci majutatud varunduses ootab kustutamine vaikimisi {{days}} päeva ({{min}} kuni {{max}}) ja selle saab seni tagasi võtta.",
+      "delayedDeletionLimit": "Salvestusruum ise ei ole lukustatud ning omanik või administraator saab ooteaja ära oodata.",
+      "hardenedRepository": "Tugevdatud (hardened) hoidlas.",
+      "vaultLock": "AWS Backup Vault Lockiga.",
+      "objectLock": "S3 Object Lockiga, seda toetavas salvestusruumis.",
+      "copiedTogether": "Rakendus, andmebaas ja failid koos.",
+      "copiedTogetherLimit": "Rakenduse töötamise ajal kopeerituna on see seis nagu pärast voolukatkestust.",
+      "cloneWithData": "Kloon võib sisaldada nimega köidete andmeid. Töötav rakendus peatatakse kopeerimise ajaks. Bind mount'e ja eraldi andmebaase kaasa ei võeta. Pull requesti eelvaade andmeid kaasa ei too.",
+      "ploiStaging": "Staging-sait. Ploi kopeerib ainult failid, mitte andmebaasi.",
+      "wholeAppSnapshot": "Kogu rakendus: andmebaas, failid ja seaded.",
+      "wholeAppSnapshotLimit": "Töötava rakenduse pealt võetuna on see seis nagu pärast voolukatkestust. Täiesti puhta koopia saamiseks peata rakendus enne.",
+      "dumpsAndArchives": "Andmebaaside varukoopiad ja eraldi failiarhiivid. Coolify hoiatab, et arhiveerimise ajal muutunud failid võivad olla ebakõlas, ja oskab konteinerid enne peatada.",
+      "forgeDatabaseBackups": "Andmebaaside varukoopiad paketis Business. Failide kohta me märget ei leidnud.",
+      "ploiBackups": "Andmebaaside ja failide varukoopiad pakettides Pro ja Unlimited.",
+      "oneCommandMove": "Üks käsk kopeerib töötava rakenduse ja käivitab selle teises serveris.",
+      "oneCommandMoveLimit": "Viimaste muudatuste ajaks rakendus peatub.",
+      "coolifyClone": "Kloon sama Coolify teises serveris, nimega köited soovi korral kaasas. Töötav rakendus peatub andmete kopeerimise ajaks. Bind mount'e ei kopeerita.",
+      "ploiClone": "Saite saab kloonida teistesse serveritesse pakettides Pro ja Unlimited.",
+      "deployByCommand": "Juurutus on käsk, mille sa käivitad, või samm sinu enda torujuhtmes."
+    },
+    "items": {
+      "snapshots": "Hetktõmmised",
+      "dailyBackups": "Igapäevased varukoopiad",
+      "weeklyBackups": "Iganädalased varukoopiad",
+      "usageBackups": "Kasutuspõhised varukoopiad",
+      "snapshotsUsEast": "Hetktõmmised, Põhja-Virginia",
+      "snapshotsFrankfurt": "Hetktõmmised, Frankfurt",
+      "veeamFoundation": "Foundation väljaanne",
+      "communityEdition": "Community Edition",
+      "diskBackupsUsEast": "Ketaste varukoopiad, Põhja-Virginia",
+      "selfHostedPlans": "Sinu enda serveris",
+      "cometHosted": "Comet'i majutusel",
+      "selfHosted": "Sinu enda serveris",
+      "cloud": "Coolify Cloud",
+      "cloudFurther": "Iga järgmine server",
+      "hobbyPlan": "Hobby",
+      "growthPlan": "Growth",
+      "businessPlan": "Business",
+      "freePlan": "Tasuta pakett",
+      "basicPlan": "Basic",
+      "proPlan": "Pro",
+      "unlimitedPlan": "Unlimited"
+    },
+    "units": {
+      "gbMonth": "{{item}}: {{price}} GB kohta kuus.",
+      "fromGbMonth": "{{item}}: alates {{price}} GiB kohta kuus.",
+      "month": "{{item}}: {{price}} kuus.",
+      "fromMonth": "{{item}}: alates {{price}} kuus.",
+      "fromMonthPlusMachines": "{{item}}: alates {{price}} kuus, lisaks alates {{perMachine}} masina kohta.",
+      "monthOneServer": "{{item}}: {{price}} kuus ühe enda serveri eest, lisaks Laravel VPS serverid.",
+      "serversMonth": "{{item}}: {{price}} kuus kuni {{count}} serveri eest.",
+      "instancesYear": "{{item}}: {{price}} aastas {{count}} instantsi eest.",
+      "percentOfServer": "{{item}}: {{price}} serveri hinnast.",
+      "free": "{{item}}: tasuta.",
+      "freeOneServer": "{{item}}: üks server.",
+      "freeWorkloads": "{{item}}: tasuta kuni {{count}} töökoormusele.",
+      "seeVendor": "Vaata hinda {{publisher}} lehelt."
+    },
+    "notes": {
+      "compressedSize": "Arveldatakse tihendatud mahu järgi.",
+      "lastKept": "Alles hoitakse viimased {{kept}}.",
+      "ownUseOnly": "Ainult oma tarbeks, mitte teistele teenuste pakkumiseks.",
+      "awsBackupCharges": "Miinimumtasu ja seadistustasu pole. Taastamine on tasuline.",
+      "pricePerMachine": "Iga masina eest võetakse samuti tasu.",
+      "ploiFree": "Üks sait, juurutusi kuus: {{deployments}}."
     }
   }
 }

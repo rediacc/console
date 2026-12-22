@@ -176,6 +176,19 @@ export const S = {
     why: 'pages.pricing.technicalSummary is read by the plan-table gates and LLM summaries, not rendered through t()',
     expect: [MACHINE_AUTO_RELEASE_HOURS, MONTHLY_MACHINES_PER_LICENSE, PROFESSIONAL_MAX_LICENCES],
   } satisfies LiteralCatalogStatement,
+  /** The helper under the pricing page's "Size it" sliders, and the FAQ answer that sums up the same rule. */
+  sizeItHelper: {
+    surface: 'www',
+    key: `${PRICING}.sizeIt.machines.helper`,
+    mode: 'placeholder',
+    name: 'perLicense',
+  } satisfies PlaceholderStatement,
+  machinesFaq: {
+    surface: 'www',
+    key: `${PRICING}.faq.items.#machines.answer`,
+    mode: 'placeholder',
+    name: 'perLicense',
+  } satisfies PlaceholderStatement,
   monthlyFaq: (name: string): PlaceholderStatement => ({
     surface: 'www',
     key: `${PRICING}.faq.items.#monthly.answer`,

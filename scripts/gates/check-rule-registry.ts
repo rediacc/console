@@ -1086,11 +1086,12 @@ const CONTROLS: Control[] = [
   },
   {
     name: 'D: a retired phrase in English',
-    expect: 'D monthly-machines-per-license en.json pages.pricing.hero.subtitle: retired claim',
+    expect:
+      'D monthly-machines-per-license en.json pages.pricing.sizeIt.machines.helper: retired claim',
     plant: (s) =>
       setKey(
         s.catalogs.en,
-        'pages.pricing.hero.subtitle',
+        'pages.pricing.sizeIt.machines.helper',
         (t) => `${t} Use many machines over time.`
       ),
   },
@@ -1347,8 +1348,9 @@ const APP_CONTROLS: Control[] = [
   {
     name: 'L www: the English of a registered key changes and the hash ledger is not rewritten',
     expect:
-      'L monthly-machines-per-license www en pages.pricing.hero.subtitle: the English hash is',
-    plant: (s) => setKey(s.catalogs.en, 'pages.pricing.hero.subtitle', (t) => `${t} Corrected.`),
+      'L monthly-machines-per-license www en pages.pricing.sizeIt.machines.helper: the English hash is',
+    plant: (s) =>
+      setKey(s.catalogs.en, 'pages.pricing.sizeIt.machines.helper', (t) => `${t} Corrected.`),
   },
   {
     name: 'L www: ja keeps a translation naturalized against the old English of Terms 6.5',

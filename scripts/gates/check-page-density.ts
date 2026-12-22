@@ -23,6 +23,8 @@
  *   3. COLUMN IDENTITY. At <=768px the tech-diff grid collapsed to one column and its two
  *      headers stayed at the top, so ten cells carried no indication of which side they
  *      belonged to. The only surviving cue was a 20%-alpha tint.
+ *   4. LAYOUT SHIFT. The pricing page moved its plan table by 566px at 390 when its script
+ *      arrived, a shift of 0.515 against the 0.1 that counts as good (scripts/lib/layout-shift.ts).
  *
  * It runs against `packages/www/dist`, never a dev server: a long-lived dev server in a
  * busy tree goes stale and reports failures that are not in the shipped site.
@@ -33,6 +35,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import { judgeShift, measureShift, SHIFT_VISITS, withoutBoot } from '../lib/layout-shift.ts';
 import { serveDist } from '../lib/serve-dist.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
@@ -415,6 +418,19 @@ async function main(): Promise<void> {
       }
     }
 
+    // The pricing page, each way it opens, on a phone and a desktop.
+    if (!routeArg) {
+      for (const visit of SHIFT_VISITS) {
+        for (const vp of VIEWPORTS.filter((v) => v.label === 'mobile' || v.label === 'desktop')) {
+          const detail = judgeShift(visit, await measureShift(browser, base, visit, vp));
+          measured += 1;
+          if (detail) {
+            findings.push({ route: visit.route, viewport: vp.label, kind: 'layout-shift', detail });
+          }
+        }
+      }
+    }
+
     if (selftest) {
       // CONTROL, one per assertion. A gate that cannot be shown to fail is a gate that has not been shown to run: each case below is the real defect, reconstructed.
       const controls: { name: string; probe: Probe; width: number; expect: string }[] = [
@@ -538,6 +554,14 @@ async function main(): Promise<void> {
         },
       ];
       let allFired = true;
+      // The real defect, planted in the real page: without its inline scripts the block opens late and the table jumps.
+      const [first] = SHIFT_VISITS;
+      const planted = await measureShift(browser, base, first, VIEWPORTS[0], withoutBoot);
+      const caught = planted.paintedFirst && judgeShift(first, planted) !== '';
+      allFired &&= caught;
+      console.log(
+        `  ${caught ? '\x1b[32mPASS\x1b[0m' : '\x1b[31mFAIL\x1b[0m'}  CONTROL: a block that opens only when its script runs is reported (${planted.total.toFixed(3)})`
+      );
       for (const c of controls) {
         const got = judge('control', 'control', c.width, c.probe);
         // An empty `expect` is the INVERSE control: this shape must produce nothing. Without it a tolerance can be tightened to zero and every run becomes a finding.
@@ -591,7 +615,7 @@ async function main(): Promise<void> {
   }
 
   console.log(
-    `\x1b[32m✓\x1b[0m ${measured} page/viewport pairs: CTA in the fold, reserved space occupied, columns labelled, nothing hidden overflowing.`
+    `\x1b[32m✓\x1b[0m ${measured} page/viewport pairs: CTA in the fold, reserved space occupied, columns labelled, nothing hidden overflowing, nothing moving while the pricing page loads.`
   );
 }
 

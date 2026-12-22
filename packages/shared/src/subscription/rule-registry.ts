@@ -171,7 +171,8 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
       app: ['perLicense'],
     },
     statements: [
-      { surface: 'www', key: `${PRICING}.hero.subtitle`, mode: 'placeholder', name: 'perLicense' },
+      S.sizeItHelper,
+      S.machinesFaq,
       {
         surface: 'www',
         key: `${PRICING}.faq.items.#licenses.answer`,

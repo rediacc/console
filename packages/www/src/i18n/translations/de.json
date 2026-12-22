@@ -2503,7 +2503,7 @@
     },
     "pricing": {
       "calculator": {
-        "description": "Nutzt Ihre Größe von oben. Geben Sie an, wer Sie sind und wie groß Ihre größte Anwendung ist, um den Tarif, seine Limits und die Gründe zu sehen, und fordern Sie dann ein PDF-Angebot oder ein Partnerangebot an. Gespeichert wird erst, wenn Sie es anfordern.",
+        "description": "Nutzt Ihre Größe von oben. Geben Sie an, wer Sie sind, um den Tarif, seine Limits und die Gründe zu sehen, und fordern Sie dann ein PDF-Angebot oder ein Partnerangebot an. Gespeichert wird erst, wenn Sie es anfordern.",
         "fields": {
           "cpus": "CPUs der größten Maschine",
           "repositories": "Anzahl der Repositories",
@@ -2605,7 +2605,9 @@
             "under10": "größte Anwendung unter 10 GB",
             "upto100": "größte Anwendung bis 100 GB",
             "upto1t": "größte Anwendung bis 500 GB",
-            "over1t": "größte Anwendung über 1 TB"
+            "over1t": "größte Anwendung über 1 TB",
+            "exact": "größte Anwendung bis {{n}} GB",
+            "over": "größte Anwendung über {{n}} GB"
           },
           "assumedKind": {
             "files": "größte Anwendung bis 500 GB, angenommen für Dateien und Medien",
@@ -2639,7 +2641,8 @@
             "cpus": "keine Maschine mehr als {{n}} CPUs hätte",
             "setups": "Sie höchstens {{n}} Server-Setups pro Monat ausführen würden",
             "usersOne": "nur eine Person Zugriff bräuchte",
-            "machinesOne": "nur eine Maschine gleichzeitig aktiv wäre"
+            "machinesOne": "nur eine Maschine gleichzeitig aktiv wäre",
+            "monthlyMachines": "Sie an höchstens {{n}} Maschinen pro Monat arbeiten würden"
           },
           "grow": {
             "size": "eine einzelne Anwendung über {{n}} GB wächst",
@@ -2650,7 +2653,7 @@
           "needMoreSpecial": "Mehr nötig? Professional ist kostenlos für Bildung, Open Source und nichtkommerzielle Nutzung: 2 Benutzer (10 für Bildungs- und Open-Source-Projekte), 25 Repositories, 100 GB.",
           "freeProMiss": {
             "users": "Das kostenlose Professional deckt bis zu {{limit}} Benutzer ab; Sie brauchen {{n}}.",
-            "machines": "Das kostenlose Professional deckt bis zu {{limit}} gleichzeitig aktive Maschinen ab; Sie brauchen {{n}}.",
+            "machines": "Das kostenlose Professional deckt bis zu {{limit}} Maschinen pro Monat ab; Sie brauchen {{n}}.",
             "repositories": "Das kostenlose Professional deckt bis zu {{limit}} Repositories ab; Sie brauchen {{n}}.",
             "cpus": "Das kostenlose Professional deckt Maschinen mit bis zu {{limit}} CPUs ab; Ihre hat {{n}}.",
             "size": "Das kostenlose Professional deckt Apps bis {{limit}} GB ab; Ihre ist größer."
@@ -2676,7 +2679,7 @@
           "reposMany": "{{n}} Repositories",
           "empty": "Wählen Sie die Größe Ihrer Organisation, um eine Schätzung zu sehen.",
           "estimate": "Unsere Schätzung: {{plan}}",
-          "assumed": "Angenommen haben wir {{repositories}}, {{size}} und {{cpus}} CPUs pro Maschine.",
+          "assumed": "Für {{machines}}, {{users}}, {{repositories}} und {{size}}. Angenommen haben wir {{cpus}} CPUs pro Maschine.",
           "machinesOne": "1 Maschine",
           "machinesMany": "{{n}} Maschinen",
           "totals": "{{yearly}} pro Jahr oder {{monthly}} pro Monat (jährlich sparen Sie {{saved}})",
@@ -2731,8 +2734,7 @@
             "onePerCompany": "Eines pro Unternehmen: Kolleginnen und Kollegen treten der Organisation des Unternehmens bei"
           },
           "machinesTip": "Manche Freigaben beginnen mit 1 Maschine; die vollen {{machines}} folgen innerhalb von 14 Tagen.",
-          "note": "Antwort innerhalb von 24 Stunden. Alle 12 Monate erneuert.",
-          "short": "Kostenlos bei Berechtigung"
+          "note": "Antwort innerhalb von 24 Stunden. Alle 12 Monate erneuert."
         },
         "startup": {
           "heading": "Startups: 50 % Rabatt",
@@ -2782,7 +2784,7 @@
           },
           "setups": {
             "label": "Server-Setups pro Monat",
-            "tip": "Wie viele Server pro Monat erstellt oder kopiert werden können. Jeder neue oder kopierte Server zählt einmal."
+            "tip": "Wie viele Server pro Monat erstellt oder kopiert werden können. Ein Server ist eine laufende Kopie eines Repositorys. Jeder neue oder kopierte Server zählt einmal."
           },
           "users": {
             "label": "Benutzer",
@@ -2955,8 +2957,8 @@
         }
       },
       "machinesBand": {
-        "heading": "Sie zahlen für Maschinen bei der Arbeit, nicht für Maschinen, die Sie besitzen.",
-        "body": "Eine Maschine zählt, während sie einen Server erstellt, kopiert, verschiebt oder wiederherstellt oder die Lizenz eines laufenden Servers verlängert, und noch {{hours}} Stunden danach; eine Lizenzprüfung, die nichts ändert, zählt nicht. Server, die dazwischen einfach weiterlaufen, werden nicht gezählt. Ab {{date}} deckt eine Lizenz außerdem höchstens {{perLicense}} verschiedene Maschinen pro Kalendermonat (UTC) ab, jeweils eine gleichzeitig, und kostenlose Tarife {{perSlot}} pro Maschinenplatz. Ist das Limit erreicht, werden neue Erstellungen, Kopien, Verschiebungen und Wiederherstellungen abgelehnt, nicht in eine Warteschlange gestellt, bis eine Lizenz frei wird oder Sie Lizenzen hinzufügen.",
+        "heading": "Eine Lizenz deckt mehrere Maschinen ab, jeweils eine gleichzeitig.",
+        "body": "Eine Maschine zählt, während sie einen Server erstellt, kopiert, verschiebt oder wiederherstellt oder die Lizenz eines laufenden Servers verlängert, und noch {{hours}} Stunden danach; eine Lizenzprüfung, die nichts ändert, zählt nicht. Server, die dazwischen einfach weiterlaufen, werden nicht gezählt. Ab {{date}} deckt eine Lizenz außerdem höchstens {{perLicense}} verschiedene Maschinen pro Kalendermonat (UTC) ab, jeweils eine gleichzeitig, und kostenlose Tarife {{perSlot}} pro Maschinenplatz. Ist das Limit erreicht, werden neue Erstellungen, Kopien, Verschiebungen und Wiederherstellungen abgelehnt, nicht in eine Warteschlange gestellt, bis eine Lizenz frei wird oder Sie Lizenzen hinzufügen. Die Größenregler oben zählen die wenigsten Lizenzen für die Maschinen, die Sie betreiben, wenn an ihnen nacheinander gearbeitet wird.",
         "machine": "Maschine {{n}}",
         "license": "= 1 Lizenz",
         "figureLabel": "Drei Maschinen, jede zu einer anderen Zeit beschäftigt, teilen sich eine Lizenz.",
@@ -2972,39 +2974,41 @@
         "title": "Den passenden Tarif finden",
         "yourSize": "Ihre Größe",
         "machines": {
-          "label": "Gleichzeitig aktive Maschinen",
-          "helper": "Gleichzeitig arbeitende Maschinen, nicht Server, die Sie besitzen. Beispiel: 12 Server, die meist einfach nur laufen, brauchen in der Regel weit weniger als 12 Lizenzen.",
+          "label": "Ihre Maschinen",
+          "helper": "Eine Lizenz deckt bis zu {{perLicense}} Maschinen pro Monat ab, jeweils eine gleichzeitig. Wer an mehreren zugleich arbeitet, braucht für jede eine Lizenz.",
           "helperLink": "So werden Maschinen gezählt",
           "valueOne": "1 Maschine",
           "valueMany": "{{n}} Maschinen",
-          "valueMore": "{{n}} oder mehr Maschinen",
-          "labelValue": "Gleichzeitig aktive Maschinen: {{value}}"
+          "valueMore": "über {{n}} Maschinen",
+          "tip": "Ein Computer oder eine virtuelle Maschine, auf der Rediacc läuft."
         },
         "people": {
           "label": "Personen, die Rediacc nutzen",
           "valueOne": "1 Person",
           "valueMany": "{{n}} Personen",
-          "valueMore": "{{n}} oder mehr Personen",
-          "labelValue": "Personen, die Rediacc nutzen: {{value}}"
+          "valueMore": "{{n}} oder mehr Personen"
         },
         "result": {
           "yearly": "{{yearly}} pro Jahr",
-          "monthly": "oder {{monthly}} pro Monat (jährlich sparen Sie {{saved}})",
+          "monthly": "{{monthly}} pro Monat bei monatlicher Zahlung. Jährlich sparen Sie {{saved}}.",
           "math": "{{plan}} × {{licenses}} × {{price}} pro Lizenz = {{yearly}} pro Jahr, {{vat}}",
           "vatPlus": "zuzüglich MwSt., sofern anfallend",
-          "vatIncluded": "MwSt. inklusive, als Schätzung"
+          "vatIncluded": "MwSt. inklusive, als Schätzung",
+          "free": "{{price}} für Berechtigte",
+          "orFree": "oder {{free}}",
+          "spokenFree": "{{plan}}, {{licenses}}: {{yearly}} pro Jahr, oder kostenlos, wenn Sie die Voraussetzungen erfüllen.",
+          "freeNote": "ohne Zahlungsdaten",
+          "freeSub": "Eine Maschine gleichzeitig."
         },
         "licenseOne": "1 Lizenz",
         "licenseMany": "{{n}} Lizenzen",
         "points": {
-          "community": "1 Person, eigener Backup-Speicher, Apps bis {{size}}.",
-          "professional": "{{users}} Benutzer, von Rediacc gehostete Backups.",
-          "business": "Verpflichtendes SSO, keine Benutzergrenze, Apps bis {{size}}.",
           "enterprise": "{{n}} oder mehr Lizenzen, Grenzen laut Angebot."
         },
         "dock": {
           "free": "{{price}}, ohne Zahlungsdaten",
-          "paid": "{{yearly}}/Jahr oder {{monthly}}/Monat"
+          "paid": "{{yearly}}/Jahr oder {{monthly}}/Monat",
+          "paidOrFree": "{{yearly}}/Jahr oder {{free}}"
         },
         "audience": {
           "label": "Tarife für",
@@ -3016,22 +3020,41 @@
           "you": "Angezeigt werden die Tarife für Einzelpersonen.",
           "teams": "Angezeigt werden die Tarife für Teams und Unternehmen."
         },
-        "orMore": "{{n}} oder mehr",
-        "mayBeFree": "Eventuell kostenlos: Prüfen Sie die Voraussetzungen"
+        "size": {
+          "label": "Größte App"
+        },
+        "apps": {
+          "label": "Anzahl Apps",
+          "valueOne": "1 App",
+          "valueMany": "{{n}} Apps",
+          "valueMore": "über {{n}} Apps",
+          "tip": "Eine App mit ihrer Datenbank, ihren Dateien und Einstellungen. Ein Webshop mit Datenbank und hochgeladenen Dateien ist eine App. Kopien zählen nicht. In der Tariftabelle heißt eine App Repository."
+        },
+        "over": "über {{n}}",
+        "included": {
+          "same": "Gleicher Preis bis zu {{list}}.",
+          "onlyAnyPeople": "Gleicher Preis für beliebig viele Personen.",
+          "free": "Kostenlos bis zu {{list}}, für eine Person.",
+          "full": "Diese Größe nutzt alles aus, was im Preis enthalten ist.",
+          "size": "{{n}} GB pro App",
+          "sameAnyPeople": "Gleicher Preis bis zu {{list}}, mit beliebig vielen Personen."
+        },
+        "overShort": ">{{n}}",
+        "orMoreShort": "{{n}}+"
       },
       "faq": {
         "heading": "Häufig gestellte Fragen",
         "items": [
           {
             "id": "machines",
-            "answer": "Es zählen nur Maschinen, die gleichzeitig für Rediacc arbeiten, nicht jeder Server, den Sie betreiben oder besitzen; die vollständige Regel steht direkt unter der Tariftabelle. Jede physische oder virtuelle Maschine zählt einmal, Kopien darauf zählen nicht separat, und jeder Knoten eines Clusters zählt als eigene Maschine, sobald eine App und ihre Daten darauf liegen.",
+            "answer": "Eine Lizenz gilt für Maschinen, die für Rediacc arbeiten, nicht für jeden Server, den Sie besitzen: jeweils eine Maschine gleichzeitig und bis zu {{perLicense}} verschiedene Maschinen pro Monat. Die vollständige Regel steht direkt unter der Tariftabelle. Jede physische oder virtuelle Maschine zählt einmal, Kopien darauf zählen nicht separat, und jeder Knoten eines Clusters zählt als eigene Maschine, sobald eine App und ihre Daten darauf liegen.",
             "linkLabel": "Wie Maschinen gezählt werden",
             "question": "Wie werden Maschinen gezählt?"
           },
           {
             "id": "licenses",
-            "answer": "Eine für jede Maschine, die gleichzeitig für Rediacc arbeitet, nicht eine pro Server, den Sie besitzen: {{exampleMachines}} Server, die meist einfach nur laufen, brauchen in der Regel weit weniger als {{exampleMachines}} Lizenzen. Ab {{date}} deckt eine Lizenz außerdem höchstens {{perLicense}} verschiedene Maschinen pro Monat ab; neue Arbeit auf {{exampleMachines}} verschiedenen Maschinen in einem Monat braucht also mindestens {{exampleLicenses}} Lizenzen. Professional bietet 1 bis 5 Lizenzen, Business 1 bis 39.",
-            "question": "Wie viele Lizenzen brauche ich für meine Server?"
+            "answer": "Mindestens eine für je {{perLicense}} verschiedene Maschinen, an denen Sie in einem Monat arbeiten, und eine für jede Maschine, die gleichzeitig für Rediacc arbeitet. Neue Arbeit auf {{exampleMachines}} verschiedenen Maschinen in einem Monat braucht mindestens {{exampleLicenses}} Lizenzen, wenn jeweils nur eine Maschine arbeitet; arbeiten mehr davon gleichzeitig, braucht jede eine eigene Lizenz. Das Monatslimit gilt ab {{date}}. Auch die Zahl Ihrer Apps kann den Bedarf erhöhen, da jede Lizenz eine feste Zahl von Repositories umfasst. Professional bietet 1 bis 5 Lizenzen, Business 1 bis 39.",
+            "question": "Wie viele Lizenzen brauche ich für meine Maschinen?"
           },
           {
             "id": "limit",
@@ -3056,7 +3079,7 @@
           {
             "id": "start",
             "question": "Kann ich starten, ohne zu zahlen?",
-            "answer": "Ja, auf drei Wegen und ohne Zeitlimit: Die Kostenlose Lizenz braucht kein Konto, das Gratis-Konto keine Zahlungsdaten, und Professional ist kostenlos, wenn Sie die Voraussetzungen erfüllen. Ein Rediacc-Partner kann außerdem eine 30 Tage gültige Enterprise-Lizenz ausstellen."
+            "answer": "Ja, auf drei Wegen: Die Kostenlose Lizenz braucht kein Konto, das Gratis-Konto keine Zahlungsdaten, und Professional ist kostenlos, wenn Sie die Voraussetzungen erfüllen. Ein Rediacc-Partner kann außerdem eine 30 Tage gültige Enterprise-Lizenz ausstellen."
           },
           {
             "id": "programmes",
@@ -3106,9 +3129,8 @@
       },
       "hero": {
         "title": "Rediacc-Preise",
-        "subtitle": "Sie kaufen Lizenzen. Mit einer Lizenz kann jeweils eine Maschine für Rediacc arbeiten; Server, die dazwischen einfach weiterlaufen, werden nicht gezählt, und eine Lizenz deckt bis zu {{perLicense}} verschiedene Maschinen pro Monat ab. Kostenpflichtige Tarife ab {{price}} pro Lizenz und Monat.",
-        "start": "Kostenlos starten auf drei Wegen: ohne Konto, mit einem kostenlosen Konto oder mit dem kostenlosen Professional, wenn Sie die Voraussetzungen erfüllen.",
-        "glossary": "Begriffe auf dieser Seite: Eine Maschine ist ein Computer oder eine virtuelle Maschine, auf der Rediacc läuft; ein Repository ist eine App mit ihrer Datenbank und ihren Dateien; ein Server ist eine laufende Kopie eines Repositorys."
+        "subtitle": "Kostenpflichtige Tarife ab {{price}} pro Lizenz und Monat.",
+        "start": "Kostenlos starten: ohne Konto, mit einem kostenlosen Konto oder mit dem kostenlosen Professional, wenn Sie die Voraussetzungen erfüllen."
       },
       "meta": {
         "description": "Kostenlos starten, mit oder ohne Konto. Professional ist für Berechtigte kostenlos, bezahlte Tarife werden in Rechnung gestellt. Keine versteckten Gebühren.",
@@ -3309,6 +3331,44 @@
           "perMonth": "/Monat",
           "orYearly": "oder {{price}}/Jahr",
           "orYearlySave": "oder {{price}}/Jahr ({{percent}} % sparen)"
+        }
+      },
+      "without": {
+        "heading": "Was Rediacc Ihren Werkzeugen hinzufügt",
+        "lead": "Rediacc arbeitet jeweils mit einer App und ihren Daten. Es kopiert die App neben das Original auf demselben Server, sichert sie und verschiebt sie auf einen Server bei einem anderen Anbieter. Für manche Aufgaben sind die anderen Werkzeuge besser oder günstiger, und die Tabellen sagen, für welche.",
+        "tabsLabel": "Womit Rediacc vergleichen",
+        "pickerLabel": "Rediacc vergleichen mit",
+        "rowHeader": "Funktion",
+        "provider": {
+          "tab": "Anbieter-Snapshots",
+          "intro": "Rediacc läuft auf Servern dieser Anbieter. Es ersetzt sie nicht. Sie behalten den Server und seine Rechnung.",
+          "cheaper": "Für Backups von ein oder zwei kleinen Servern kosten die Backups des Anbieters weniger als eine Rediacc-Lizenz."
+        },
+        "backup": {
+          "tab": "Backup-Produkte",
+          "intro": "Diese Produkte sichern viele Arten von Maschinen. Rediacc sichert Apps in Linux-Containern, und jedes Backup enthält eine App mit ihren Daten.",
+          "cheaper": "Diese Produkte decken mehr Arten von Maschinen ab und können weniger kosten. Die Community Edition von Veeam ist für bis zu {{count}} Workloads kostenlos."
+        },
+        "panel": {
+          "tab": "Deploy-Panels",
+          "intro": "Ein Deploy-Panel bringt Ihren Code auf einen Server. Rediacc kopiert, sichert und verschiebt die App, die dort läuft, mit ihren Daten.",
+          "cheaper": "Coolify ist auf Ihrem eigenen Server kostenlos, und Laravel Forge beginnt unter dem Preis einer Rediacc-Lizenz. Alle drei deployen aus Git. Rediacc nicht."
+        },
+        "price": {
+          "label": "Listenpreis. Ggf. zzgl. MwSt. Ihr Server ist nicht enthalten.",
+          "rediacc": "Professional: {{monthly}} pro Monat oder {{annual}} pro Jahr und Lizenz. Es gibt kostenlose Tarife."
+        },
+        "vm": {
+          "heading": "Heute auf virtuellen Maschinen?",
+          "body": "Rediacc wird auf der virtuellen Linux-Maschine installiert, die Sie schon haben. Der Befehl rdc repo import-check sieht sich einen Linux-Server über SSH an, ohne ihn zu verändern. Für jede gefundene App sagt er, ob sie in ein Rediacc-Repository umziehen kann, und nennt für die, die es können, die Änderungen und Befehle. Apps außerhalb von Containern brauchen zuerst einen Container. Das Betriebssystem bleibt, wo es ist.",
+          "link": "Zum Migrationsleitfaden"
+        },
+        "sources": {
+          "summary": "Quellen, gelesen am {{date}}",
+          "readOn": "gelesen am {{date}}",
+          "mark": "Quelle {{n}}: {{publisher}}, gelesen am {{date}}",
+          "rights": "Produktnamen sind Marken ihrer Inhaber, die an dieser Seite nicht beteiligt sind. Preise und Funktionen sind die von den Herstellern veröffentlichten am Tag unserer Lektüre und können je nach Region und Tarif abweichen.",
+          "correct": "Fehler gefunden? Sagen Sie es uns, und wir korrigieren ihn."
         }
       }
     },
@@ -7853,13 +7913,13 @@
           "title": "Kubernetes-Cluster forken oder verschieben | Rediacc"
         },
         "problem": {
-          "description": "Kubernetes hat Ihre Apps portabel gemacht. Der Cluster selbst ist es nicht. Die Daten liegen in einem einzigen Rechenzentrum. Ihn zu verschieben bedeutet ein Neuaufbau-Projekt: neue Nodes, neuer Speicher, Wiederherstellung aus dem Backup, alles neu testen. Deshalb ziehen die meisten Teams nie um. Und ihr Anbieter weiß das.",
+          "description": "Kubernetes hat die Apps portabel gemacht. Der Cluster selbst ist es nicht. Die Daten liegen in einem einzigen Rechenzentrum. Ihn zu verschieben bedeutet ein Neuaufbau-Projekt: neue Nodes, neuer Speicher, Wiederherstellung aus dem Backup, alles neu testen. Deshalb ziehen die meisten Teams nie um.",
           "statCallouts": [
             {
               "number": "0,09 $/GB",
               "ref": 1,
-              "source": "AWS/Azure/GCP Pricing 2024",
-              "text": "Gebühren fürs Herausholen von Daten, gemacht, um das Verlassen teuer zu machen"
+              "source": "Amazon S3 Pricing 2024",
+              "text": "für die Datenübertragung von Amazon S3 ins Internet (erste 10 TB pro Monat)"
             }
           ],
           "timeline": {
@@ -9204,7 +9264,7 @@
           "title": "Anbieter wechseln - kein proprietäres Format | Rediacc"
         },
         "problem": {
-          "description": "Sie haben sich angemeldet, als der Preis gut war. Jetzt stecken Sie fest. Ein Wechsel würde Monate dauern. Ihre Daten sind in deren Format. Ihre Tools hängen von deren APIs ab. Sie wissen, dass Sie nicht gehen können. Also steigt der Preis.",
+          "description": "Bei der Anmeldung war der Preis gut. Jetzt würde ein Wechsel Monate dauern. Die Daten liegen in deren Format. Die Tools hängen von deren Systemen ab. Steigt der Preis, ist das Weggehen langsam und teuer.",
           "statCallouts": [
             {
               "number": "27%",
@@ -9221,8 +9281,8 @@
             {
               "number": "$0,09/GB",
               "ref": 3,
-              "source": "AWS/Azure/GCP Pricing 2024",
-              "text": "Egress-Gebühren, die das Verlassen absichtlich teuer machen"
+              "source": "Amazon S3 Pricing 2024",
+              "text": "für die Datenübertragung von Amazon S3 ins Internet (erste 10 TB pro Monat)"
             }
           ],
           "timeline": {
@@ -9252,7 +9312,7 @@
               }
             ]
           },
-          "title": "Anbieter-Lock-in fesselt Sie mit schlechten Preisen"
+          "title": "Anbieter-Lock-in macht eine Preiserhöhung schwer abzulehnen"
         },
         "references": {
           "items": [
@@ -12625,6 +12685,122 @@
     },
     "video": {
       "title": "So funktioniert Rediacc"
+    }
+  },
+  "market": {
+    "answers": {
+      "yes": "Ja",
+      "no": "Nein",
+      "notStated": "Wir haben in der Doku von {{publisher}} keine Angabe gefunden"
+    },
+    "capabilities": {
+      "copyHolds": "Was eine Kopie enthält",
+      "runACopy": "Wo eine Kopie läuft",
+      "moveProvider": "Umzug zu einem anderen Anbieter",
+      "wholeMachine": "Kopiert die ganze Maschine samt Betriebssystem",
+      "startFromBackup": "Was sich aus einem Backup starten lässt",
+      "restoreElsewhere": "Wiederherstellung an anderem Ort",
+      "protects": "Sichert ganze Maschinen und Windows",
+      "lockedBackups": "Sperrt Backups für eine festgelegte Zeit gegen Löschen",
+      "copyWithData": "Eine Testkopie mit den echten Daten",
+      "backupHolds": "Was ein Backup enthält",
+      "moveServer": "Umzug einer App auf einen anderen Server",
+      "deployOnPush": "Deployt beim Push nach Git"
+    },
+    "values": {
+      "oneApp": "Eine App mit ihrer Datenbank, ihren Dateien und Einstellungen.",
+      "oneAppLimit": "Bei laufender App erstellt, ist es der Stand wie nach einem Stromausfall. Was nur im Arbeitsspeicher liegt, kommt standardmäßig nicht mit.",
+      "serverDisk": "Die Festplatte des Servers. Angehängte Volumes sind nicht enthalten.",
+      "serverDiskVolumesApart": "Die Festplatte des Servers. Angehängte Volumes sind nicht enthalten; sie haben eigene Snapshots.",
+      "serverVolumes": "Eine Festplatte oder alle Festplatten eines Servers.",
+      "sameServer": "Auf demselben Server, neben dem Original. Kopien teilen sich den Speicherplatz, den sie nicht geändert haben.",
+      "sameServerLimit": "Jede laufende Kopie braucht eigenen Arbeitsspeicher und eigene CPU.",
+      "newServer": "Auf einem neuen Server, der aus dem Snapshot erstellt wird.",
+      "newServerOrDisk": "Auf einem neuen Server oder von einer neuen Festplatte, die an einen vorhandenen Server angehängt wird.",
+      "supportedServer": "Auf einen unterstützten Linux-Server.",
+      "rsyncFiles": "Nicht als Snapshot: Snapshots können nicht heruntergeladen werden. DigitalOcean empfiehlt Werkzeuge wie rsync, um die Dateien zu kopieren.",
+      "exportImage": "Durch Export eines Images als VM-Datei, mit Einschränkungen. So können zum Beispiel Images mit verschlüsselten Snapshots nicht exportiert werden.",
+      "containersOnly": "Rediacc kopiert Apps, die in Linux-Containern laufen.",
+      "containersOnlyLimit": "Das Betriebssystem, Windows und Software außerhalb von Containern sind nicht abgedeckt.",
+      "startAnyBackup": "Die ganze App unter neuem Namen, neben dem Original auf demselben Server oder auf einem anderen.",
+      "startAnyBackupLimit": "Wurde das Backup bei laufender App erstellt, ist es der Stand wie nach einem Stromausfall.",
+      "cometMachines": "Maschinen, als virtuelle Maschinen wiederhergestellt. Zum Beispiel ein Disk-Image-Backup nach Proxmox.",
+      "isolatedLab": "Maschinen, in einem isolierten Labor zum Testen von Patches und Upgrades oder in Minuten wiederhergestellt.",
+      "ec2AndTests": "Ein ganzer EC2-Server oder andere AWS-Ressourcen. Testwiederherstellungen können nach Zeitplan laufen.",
+      "anyLinuxServer": "Auf einen unterstützten Linux-Server.",
+      "veeamClouds": "Unter anderem nach AWS, Azure, Google Cloud und Oracle Cloud.",
+      "awsBackupRegions": "In andere AWS-Regionen. VMware-Maschinen können auch zurück zu VMware oder nach EC2.",
+      "cometOtherDevice": "Auf ein anderes Gerät oder zwischen Proxmox, VMware und Hyper-V.",
+      "linuxContainers": "Rediacc sichert Apps, die in Linux-Containern laufen.",
+      "linuxContainersLimit": "Nur auf unterstützten Linux-Systemen.",
+      "veeamProtects": "Virtuelle Maschinen, Windows- und Linux-Server, Laptops und Dateifreigaben.",
+      "awsProtects": "AWS-Dienste sowie VMware-Maschinen, Windows- und Linux-Server außerhalb von AWS.",
+      "cometProtects": "Windows-, macOS- und Linux-Maschinen, virtuelle Maschinen und Microsoft 365.",
+      "delayedDeletion": "Beim von Rediacc gehosteten Backup warten Löschungen standardmäßig {{days}} Tage ({{min}} bis {{max}}) und lassen sich bis dahin rückgängig machen.",
+      "delayedDeletionLimit": "Der Speicher selbst ist nicht gesperrt, und ein Eigentümer oder Administrator kann die Frist abwarten.",
+      "hardenedRepository": "Auf einem Hardened Repository.",
+      "vaultLock": "Mit AWS Backup Vault Lock.",
+      "objectLock": "Mit S3 Object Lock, auf Speicher, der das unterstützt.",
+      "copiedTogether": "App, Datenbank und Dateien zusammen.",
+      "copiedTogetherLimit": "Bei laufender App kopiert, ist es der Stand wie nach einem Stromausfall.",
+      "cloneWithData": "Ein Klon kann die Daten in benannten Volumes enthalten. Die laufende App stoppt, während sie kopiert werden. Bind-Mounts und separate Datenbanken sind nicht enthalten. Eine Pull-Request-Vorschau bringt die Daten nicht mit.",
+      "ploiStaging": "Eine Staging-Site. Ploi kopiert nur die Dateien, nicht die Datenbank.",
+      "wholeAppSnapshot": "Die ganze App: Datenbank, Dateien und Einstellungen.",
+      "wholeAppSnapshotLimit": "Bei laufender App erstellt, ist es der Stand wie nach einem Stromausfall. Für eine vollständig saubere Kopie zuerst die App stoppen.",
+      "dumpsAndArchives": "Datenbank-Backups und separate Dateiarchive. Coolify warnt, dass Dateien, die sich während der Archivierung ändern, inkonsistent sein können, und kann die Container vorher stoppen.",
+      "forgeDatabaseBackups": "Datenbank-Backups, im Business-Tarif. Zu Dateien haben wir keine Angabe gefunden.",
+      "ploiBackups": "Datenbank-Backups und Datei-Backups, in den Tarifen Pro und Unlimited.",
+      "oneCommandMove": "Ein Befehl kopiert sie, während sie läuft, und startet sie auf dem anderen Server.",
+      "oneCommandMoveLimit": "Für die letzten Änderungen stoppt sie.",
+      "coolifyClone": "Ein Klon auf einem anderen Server desselben Coolify, mit benannten Volumes auf Wunsch. Eine laufende App stoppt, während ihre Daten kopiert werden. Bind-Mounts werden nicht kopiert.",
+      "ploiClone": "Sites können auf andere Server geklont werden, in den Tarifen Pro und Unlimited.",
+      "deployByCommand": "Ein Deployment ist ein Befehl, den Sie ausführen, oder ein Schritt in Ihrer eigenen Pipeline."
+    },
+    "items": {
+      "snapshots": "Snapshots",
+      "dailyBackups": "Tägliche Backups",
+      "weeklyBackups": "Wöchentliche Backups",
+      "usageBackups": "Nutzungsbasierte Backups",
+      "snapshotsUsEast": "Snapshots, Nord-Virginia",
+      "snapshotsFrankfurt": "Snapshots, Frankfurt",
+      "veeamFoundation": "Foundation Edition",
+      "communityEdition": "Community Edition",
+      "diskBackupsUsEast": "Disk-Backups, Nord-Virginia",
+      "selfHostedPlans": "Auf Ihrem eigenen Server",
+      "cometHosted": "Von Comet gehostet",
+      "selfHosted": "Auf Ihrem eigenen Server",
+      "cloud": "Coolify Cloud",
+      "cloudFurther": "Jeder weitere Server",
+      "hobbyPlan": "Hobby",
+      "growthPlan": "Growth",
+      "businessPlan": "Business",
+      "freePlan": "Gratis-Tarif",
+      "basicPlan": "Basic",
+      "proPlan": "Pro",
+      "unlimitedPlan": "Unlimited"
+    },
+    "units": {
+      "gbMonth": "{{item}}: {{price}} pro GB und Monat.",
+      "fromGbMonth": "{{item}}: ab {{price}} pro GiB und Monat.",
+      "month": "{{item}}: {{price}} pro Monat.",
+      "fromMonth": "{{item}}: ab {{price}} pro Monat.",
+      "fromMonthPlusMachines": "{{item}}: ab {{price}} pro Monat, plus ab {{perMachine}} pro Maschine.",
+      "monthOneServer": "{{item}}: {{price}} pro Monat, für einen eigenen Server plus Laravel-VPS-Server.",
+      "serversMonth": "{{item}}: {{price}} pro Monat für bis zu {{count}} Server.",
+      "instancesYear": "{{item}}: {{price}} pro Jahr für {{count}} Instanzen.",
+      "percentOfServer": "{{item}}: {{price}} des Serverpreises.",
+      "free": "{{item}}: kostenlos.",
+      "freeOneServer": "{{item}}: ein Server.",
+      "freeWorkloads": "{{item}}: kostenlos für bis zu {{count}} Workloads.",
+      "seeVendor": "Preis siehe Seite von {{publisher}}."
+    },
+    "notes": {
+      "compressedSize": "Abgerechnet nach komprimierter Größe.",
+      "lastKept": "Aufbewahrt werden die letzten {{kept}}.",
+      "ownUseOnly": "Nur für den eigenen Gebrauch, nicht für Dienste für andere.",
+      "awsBackupCharges": "Keine Mindestgebühr und keine Einrichtungsgebühr. Wiederherstellungen werden berechnet.",
+      "pricePerMachine": "Jede Maschine wird zusätzlich berechnet.",
+      "ploiFree": "Eine Site und {{deployments}} Deployments pro Monat."
     }
   }
 }

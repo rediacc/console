@@ -13,8 +13,8 @@ import {
   freeProfessionalApplyHref,
   startupApplyHref,
 } from '../free-professional-apply';
-import { sizeItModel } from '../plan-table';
 import { sizeItStart } from '../size-it';
+import { sizeItModel } from '../size-it-model';
 
 const source = (file: string) =>
   readFileSync(fileURLToPath(new URL(`../${file}`, import.meta.url)), 'utf8');

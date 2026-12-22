@@ -1,15 +1,17 @@
 /**
- * The pricing page's "Size it" block and audience switch (PLAN-pricing-audience-tabs.md PT1b, PT11; R9): two
- * counts, machines active at once and people who use Rediacc, name the plan that fits, its licenses and both
- * totals, and the switch "Individuals" / "Teams and companies" / "All plans" filters the plan table's columns and
- * follows the counts. This module is pure and imports nothing, so the client scripts carry no plan constants: the
- * page builds a SizeItModel on the server from the shared constants (plan-table.ts sizeItModel) and hands it over
- * as JSON.
+ * The pricing page's "Size it" block and audience switch (PLAN-pricing-audience-tabs.md PT1b, PT11; R9; operator
+ * decision 2026-12-22): four counts, the machines the visitor runs, the people who use Rediacc, the largest app in GB
+ * and the number of apps, name the cheapest plan that fits, the fewest licenses that cover them and both totals; the
+ * switch "Individuals" / "Teams and companies" / "All plans" filters the plan table's columns and follows the counts.
+ * This module is pure and imports nothing, so the client scripts carry no plan constants: the page builds a
+ * SizeItModel on the server from the shared constants (size-it-model.ts sizeItModel) and hands it over as JSON.
  *
- * The totals follow the calculator's price rule (private/account plan-resolver.ts selfServePrice): a self-serve
- * plan costs its per-license price times the licenses, monthly or yearly, and the yearly saving is twelve monthly
- * payments less the yearly price. With VAT shown, every figure is the net one times (1 + rate), as the VAT toggle
- * does for the table's prices.
+ * The licenses are a minimum: one license works on one machine at a time, so it covers its monthly machines
+ * (MONTHLY_MACHINES_PER_LICENSE) one after the other, and a visitor who works on several at once needs one for each.
+ * The plan, the licenses and the totals follow the calculator's rules (private/account plan-resolver.ts resolvePlan
+ * and selfServePrice): a self-serve plan costs its per-license price times the licenses, monthly or yearly, and the
+ * yearly saving is twelve monthly payments less the yearly price. With VAT shown, every figure is the net one times
+ * (1 + rate), as the VAT toggle does for the table's prices.
  */
 
 /** The plans the block can name, smallest first. */
@@ -22,39 +24,49 @@ export const AUDIENCES: readonly Audience[] = ['you', 'teams'];
 export type AudienceView = Audience | 'all';
 export const AUDIENCE_VIEWS: readonly AudienceView[] = ['you', 'teams', 'all'];
 
-export interface SizeItStep {
-  plan: SizeItPlan;
-  /** The most machines active at once the plan covers, or null for no ceiling. */
-  machines: number | null;
-  /** The most people the plan has room for, or null for no user limit. */
-  people: number | null;
-}
-
+/** The visitor's figures: machines run, people, the largest app in GB, the number of apps. */
 export interface SizeItCounts {
   machines: number;
   people: number;
+  size: number;
+  apps: number;
+}
+/** The four sliders, in their order. */
+export type SizeItField = keyof SizeItCounts;
+export const SIZE_IT_FIELDS: readonly SizeItField[] = ['machines', 'people', 'size', 'apps'];
+
+/** What one plan holds. Machines and apps grow with its licenses; people and the app size never do. */
+export interface SizeItOffer {
+  plan: Exclude<SizeItPlan, 'enterprise'>;
+  /** The most licenses it sells (1 for the free account, whose one machine slot stands for its license). */
+  maxLicenses: number;
+  /** Different machines a month, and apps, per license. */
+  machinesPerLicense: number;
+  appsPerLicense: number;
+  /** The most people it has room for, or null for no user limit. */
+  people: number | null;
+  /** The largest app it holds, in GB. */
+  size: number;
 }
 
 export interface SizeItModel {
-  /** The plans in order; the first whose ceilings hold both counts fits. The last has no ceilings. */
-  ladder: SizeItStep[];
+  /** The free account and the self-serve plans, smallest first; a size none of them holds is Enterprise. */
+  offers: SizeItOffer[];
   /** Per-license prices in cents (PLAN_PRICING) of the plans the block prices. */
   prices: Partial<Record<SizeItPlan, { monthlyCents: number; annualCents: number }>>;
-  /** The most licenses each self-serve plan sells (PLAN_FLOATING_LICENCES). */
-  licenceMax: Partial<Record<SizeItPlan, number>>;
-  /** The counts each audience opens with: 1 and 1 for you, 3 and 5 for teams. */
+  /** The counts each audience opens with. */
   defaults: Record<Audience, SizeItCounts>;
   /**
-   * The slider stops, ascending: they land on every plan boundary. The last stop stands for itself "or more"
-   * (40 or more machines, 26 or more people); a count from the address is the real one and the thumb rests on the
+   * The slider stops, ascending: they land on every plan boundary. The last stop stands for everything from there
+   * on: one past the largest self-serve ceiling, or a round figure where that plan has no limit (people). A count from the address is the real one and the thumb rests on the
    * stop at or below it.
    */
-  stops: { machines: number[]; people: number[] };
-  /** The most machines and people free Professional can hold (people: the education and open-source cap). */
+  stops: Record<SizeItField, number[]>;
+  /** The most free Professional can hold (people: the education and open-source cap). */
   freePro: SizeItCounts;
 }
 
-/** The plan table's columns each audience shows; the fold adds free Professional for you. */
+/** The plan table's columns each audience shows; the fold adds free Professional for Individuals. */
 export const AUDIENCE_COLUMNS: Readonly<Record<Audience, readonly string[]>> = {
   you: ['free', 'community', 'professional'],
   teams: ['professional', 'business', 'enterprise'],
@@ -69,6 +81,10 @@ export const AUDIENCE_PAIR: Readonly<Record<Audience, readonly [string, string]>
   teams: ['professional', 'business'],
 };
 
+/** The remembered button and slider values (localStorage), read on a visit whose address names no size. */
+export const VIEW_KEY = 'rediacc_pricing_audience';
+export const SIZE_KEY = 'rediacc_pricing_size';
+
 /** The highest count the address takes; any larger figure is clamped to it. */
 export const SIZE_IT_MAX = 9999;
 
@@ -79,15 +95,48 @@ export function sizeCount(value: unknown): number | null {
   return Math.min(SIZE_IT_MAX, Math.floor(n));
 }
 
-/** The smallest plan whose machine and user ceilings hold both counts. */
-export function sizeItPlan(model: SizeItModel, { machines, people }: SizeItCounts): SizeItPlan {
-  const fits = (step: SizeItStep) =>
-    (step.machines === null || machines <= step.machines) &&
-    (step.people === null || people <= step.people);
-  return (model.ladder.find(fits) ?? model.ladder[model.ladder.length - 1]).plan;
+/**
+ * The fewest licenses of a plan that cover the machines and the apps, or null when a ceiling (its people, its app
+ * size or its license range) does not hold the counts.
+ */
+export function licensesNeeded(offer: SizeItOffer, counts: SizeItCounts): number | null {
+  if (offer.people !== null && counts.people > offer.people) return null;
+  if (counts.size > offer.size) return null;
+  const licenses = Math.max(
+    1,
+    Math.ceil(counts.machines / offer.machinesPerLicense),
+    Math.ceil(counts.apps / offer.appsPerLicense)
+  );
+  return licenses <= offer.maxLicenses ? licenses : null;
 }
 
-/** The index of the stop a count rests on: the highest stop at or below it (17 rests on 15, 40 and up on 40+). */
+export interface SizeItFit {
+  plan: SizeItPlan;
+  /** The licenses to buy: 0 on the free account and for Enterprise, which is quoted. */
+  licenses: number;
+}
+
+/** The cheapest plan and license count that hold the counts (the smaller plan on equal prices), else Enterprise. */
+export function sizeItFit(model: SizeItModel, counts: SizeItCounts): SizeItFit {
+  let best: SizeItFit = { plan: 'enterprise', licenses: 0 };
+  let bestCents = Number.POSITIVE_INFINITY;
+  for (const offer of model.offers) {
+    const licenses = licensesNeeded(offer, counts);
+    if (licenses === null) continue;
+    const price = model.prices[offer.plan];
+    const cents = (price?.annualCents ?? 0) * licenses;
+    if (cents >= bestCents) continue;
+    best = { plan: offer.plan, licenses: price ? licenses : 0 };
+    bestCents = cents;
+  }
+  return best;
+}
+
+export function sizeItPlan(model: SizeItModel, counts: SizeItCounts): SizeItPlan {
+  return sizeItFit(model, counts).plan;
+}
+
+/** The index of the stop a count rests on: the highest stop at or below it (17 rests on 15). */
 export function stopIndex(stops: readonly number[], count: number): number {
   let index = 0;
   for (let i = 0; i < stops.length; i++) if (stops[i] <= count) index = i;
@@ -100,8 +149,11 @@ export function stopValue(stops: readonly number[], index: number): number {
   return stops[i];
 }
 
-/** Whether a count sits on the last stop, which reads "N or more". */
-export function isOrMore(stops: readonly number[], count: number): boolean {
+/**
+ * Whether a count sits on the last stop: "over N" past the largest self-serve ceiling, "N or more" for people, whom
+ * the largest self-serve plan never limits.
+ */
+export function isOver(stops: readonly number[], count: number): boolean {
   return count >= stops[stops.length - 1];
 }
 
@@ -110,34 +162,26 @@ export function stopFraction(stops: readonly number[], index: number): number {
   return stops.length > 1 ? Math.min(1, Math.max(0, index / (stops.length - 1))) : 0;
 }
 
-/**
- * The plan boundaries a slider marks with a tick: each plan ceiling that is a stop between the first and the last
- * (5 and 39 machines, 25 people), as the fraction of the track it sits at.
- */
-export function boundaryTicks(
-  model: SizeItModel,
-  field: keyof SizeItCounts
-): { value: number; at: number }[] {
-  const stops = model.stops[field];
-  const ceilings = model.ladder.map((step) => step[field]).filter((n): n is number => n !== null);
-  return [...new Set(ceilings)]
-    .map((value) => ({ value, index: stops.indexOf(value) }))
-    .filter(({ index }) => index > 0 && index < stops.length - 1)
-    .map(({ value, index }) => ({ value, at: stopFraction(stops, index) }));
+/** Whether the largest self-serve plan has no limit on a figure, so its slider's last stop reads "N or more". */
+export function isOpenEnded(model: SizeItModel, field: SizeItField): boolean {
+  return model.offers.some((offer) => ceilingOf(offer, field) === null);
 }
 
-/** Whether an audience's table shows a plan. */
-export function audienceShows(audience: Audience, plan: string): boolean {
-  return AUDIENCE_COLUMNS[audience].includes(plan);
+/** The most of one figure a plan holds at its largest size, or null for no limit. */
+export function ceilingOf(offer: SizeItOffer, field: SizeItField): number | null {
+  if (field === 'machines') return offer.maxLicenses * offer.machinesPerLicense;
+  if (field === 'apps') return offer.maxLicenses * offer.appsPerLicense;
+  return offer[field];
 }
 
 /**
- * The audience that shows a plan: the current one when it does (Professional is in both), else the one that does.
- * The switch follows the sliders this way and never moves them.
+ * The audience a size belongs to, by the size alone: one person whose plan is the Free account or Professional is an
+ * individual; more people, Business and Enterprise are teams. The same size gives the same audience whichever way a
+ * slider came to it (Professional is in both tables). The switch follows the sliders this way and never moves them.
  */
-export function audienceFor(plan: SizeItPlan, current: Audience): Audience {
-  if (audienceShows(current, plan)) return current;
-  return AUDIENCES.find((audience) => audienceShows(audience, plan)) ?? current;
+export function audienceFor(model: SizeItModel, counts: SizeItCounts): Audience {
+  const alone = counts.people <= 1 && AUDIENCE_COLUMNS.you.includes(sizeItPlan(model, counts));
+  return alone ? 'you' : 'teams';
 }
 
 /**
@@ -151,7 +195,7 @@ export function pairFor(plan: string, visible: readonly string[]): [string, stri
 }
 
 export interface SizeItTotals {
-  /** Licenses billed: one per machine active at once. */
+  /** Licenses billed. */
   licenses: number;
   /** Dollars a month, a year, and the yearly saving against twelve monthly payments. */
   monthly: number;
@@ -160,19 +204,18 @@ export interface SizeItTotals {
 }
 
 /**
- * The totals for a plan and its machines, net or with VAT at `vatRate` percent; null for a plan the page never
+ * The totals for a plan and its licenses, net or with VAT at `vatRate` percent; null for a plan the page never
  * prices (Enterprise is quoted through a partner). A free plan is zero.
  */
 export function sizeItTotals(
   model: SizeItModel,
   plan: SizeItPlan,
-  machines: number,
+  licenses: number,
   vatRate = 0
 ): SizeItTotals | null {
   if (plan === 'enterprise') return null;
   const price = model.prices[plan];
   if (!price) return { licenses: 0, monthly: 0, yearly: 0, saved: 0 };
-  const licenses = machines;
   const monthlyCents = price.monthlyCents * licenses;
   const yearlyCents = price.annualCents * licenses;
   const factor = 1 + vatRate / 100;
@@ -184,39 +227,50 @@ export function sizeItTotals(
   };
 }
 
-/** The licenses a plan button asks the portal for: the machines, within what the plan sells. */
-export function licencesFor(model: SizeItModel, plan: SizeItPlan, machines: number): number {
-  const max = model.licenceMax[plan] ?? SIZE_IT_MAX;
-  return Math.min(max, Math.max(1, Math.floor(machines)));
+/** The licenses a plan's button asks the portal for: what the counts need of that plan, within what it sells. */
+export function licencesFor(model: SizeItModel, plan: SizeItPlan, counts: SizeItCounts): number {
+  const offer = model.offers.find((o) => o.plan === plan);
+  if (!offer) return 1;
+  // Ceilings that rule the plan out (people, app size) do not change what its licenses would cover.
+  const open = { ...offer, people: null, size: counts.size, maxLicenses: SIZE_IT_MAX };
+  return Math.min(offer.maxLicenses, licensesNeeded(open, counts) ?? offer.maxLicenses);
 }
 
-/** Whether a Professional size also fits free Professional, so the result offers "May be free". */
+/** Whether a Professional size also fits free Professional, so the price line carries the free option. */
 export function mayBeFree(model: SizeItModel, plan: SizeItPlan, counts: SizeItCounts): boolean {
   return (
     plan === 'professional' &&
-    counts.machines <= model.freePro.machines &&
-    counts.people <= model.freePro.people
+    SIZE_IT_FIELDS.every((field) => counts[field] <= model.freePro[field])
   );
 }
 
-/** The switch's button a page hash names (#you, #teams, #all), or null. */
+/** The switch's button a page hash names (one of AUDIENCE_VIEWS), or null. */
 export function audienceFromHash(hash: string): AudienceView | null {
   const name = hash.replace(/^#/, '');
   return (AUDIENCE_VIEWS as readonly string[]).includes(name) ? (name as AudienceView) : null;
 }
 
-/** The counts a button opens with when the sliders' plan is not among its plans: All plans opens Individuals'. */
+/** The counts a button opens with when the sliders' size does not belong to it: All plans opens Individuals'. */
 export function viewDefaults(model: SizeItModel, view: AudienceView): SizeItCounts {
   return { ...model.defaults[view === 'all' ? 'you' : view] };
 }
 
-/** The counts `?machines=N&people=M` name (one alone takes 1 for the other), or null. */
-export function countsFromSearch(search: string): SizeItCounts | null {
+/**
+ * Whole counts for every slider, a missing or bad one at Individuals' default, so a link or a memory of the older
+ * two-slider block (machines and people) still opens.
+ */
+function fillCounts(model: SizeItModel, read: (field: SizeItField) => number | null): SizeItCounts {
+  const counts = { ...model.defaults.you };
+  for (const field of SIZE_IT_FIELDS) counts[field] = read(field) ?? counts[field];
+  return counts;
+}
+
+/** The counts `?machines=N&people=M&size=GB&apps=K` name (any one alone is enough), or null. */
+export function countsFromSearch(model: SizeItModel, search: string): SizeItCounts | null {
   const params = new URLSearchParams(search);
-  const machines = sizeCount(params.get('machines'));
-  const people = sizeCount(params.get('people'));
-  if (machines === null && people === null) return null;
-  return { machines: machines ?? 1, people: people ?? 1 };
+  const read = (field: SizeItField) => sizeCount(params.get(field));
+  if (SIZE_IT_FIELDS.every((field) => read(field) === null)) return null;
+  return fillCounts(model, read);
 }
 
 export interface SizeItStart {
@@ -226,16 +280,18 @@ export interface SizeItStart {
   addressed: boolean;
 }
 
-/** The slider values a previous visit left (localStorage), or null when they are missing or not two counts. */
-export function storedCounts(value: unknown): SizeItCounts | null {
+/**
+ * The slider values a previous visit left (localStorage), or null when its machines or people are missing or not
+ * counts. The older block stored those two only.
+ */
+export function storedCounts(model: SizeItModel, value: unknown): SizeItCounts | null {
   if (!value || typeof value !== 'object') return null;
-  const { machines, people } = value as Record<string, unknown>;
-  const m = sizeCount(machines);
-  const p = sizeCount(people);
-  return m === null || p === null ? null : { machines: m, people: p };
+  const read = (field: SizeItField) => sizeCount((value as Record<string, unknown>)[field]);
+  if (read('machines') === null || read('people') === null) return null;
+  return fillCounts(model, read);
 }
 
-/** The opening with the remembered slider values, or null when there are none or the addressed button cannot show them. */
+/** The opening with the remembered slider values, or null when there are none or they do not belong to the addressed button. */
 function keptStart(
   model: SizeItModel,
   preferred: AudienceView,
@@ -244,17 +300,17 @@ function keptStart(
 ): SizeItStart | null {
   if (!kept) return null;
   if (preferred === 'all') return { audience: 'all', counts: kept, addressed };
-  const audience = audienceFor(sizeItPlan(model, kept), preferred);
+  const audience = audienceFor(model, kept);
   return audience === preferred || !addressed ? { audience, counts: kept, addressed } : null;
 }
 
 /**
- * Where the page opens. `?machines=&people=` wins: those counts, and the audience that shows their plan (All plans
- * shows every plan, so it stays). Else the slider values a previous visit left are kept: with All plans, with the
- * button the address or the memory names when that button shows their plan, or with the button that does when only
- * the memory named one; a hash naming a button that cannot show them opens that button's defaults. With no size
- * remembered: the hash (#you, #teams, #all), else the remembered button, else Individuals, each with its default
- * counts (All plans opens at Individuals' 1 and 1). An old `?billing=` link names no size and is ignored.
+ * Where the page opens. A size in the address (`?machines=&people=&size=&apps=`) wins, over a hash too: those counts,
+ * and the audience they belong to (audienceFor; All plans shows every plan, so it stays). Else the slider values a
+ * previous visit left are kept, with All plans or with the audience they belong to; a hash naming the other audience
+ * opens that button's defaults instead. With no size
+ * remembered: the hash of a button, else the remembered button, else Individuals, each with its default
+ * counts (All plans opens at Individuals'). An old `?billing=` link names no size and is ignored.
  */
 export function sizeItStart(
   model: SizeItModel,
@@ -266,13 +322,12 @@ export function sizeItStart(
   const fromHash = audienceFromHash(hash);
   const remembered = audienceFromHash(`#${stored ?? ''}`);
   const preferred: AudienceView = fromHash ?? remembered ?? 'you';
-  const counts = countsFromSearch(search);
+  const counts = countsFromSearch(model, search);
   if (counts) {
-    const audience =
-      preferred === 'all' ? 'all' : audienceFor(sizeItPlan(model, counts), preferred);
+    const audience = preferred === 'all' ? 'all' : audienceFor(model, counts);
     return { audience, counts, addressed: true };
   }
-  const kept = keptStart(model, preferred, fromHash !== null, storedCounts(storedSize));
+  const kept = keptStart(model, preferred, fromHash !== null, storedCounts(model, storedSize));
   if (kept) return kept;
   return {
     audience: preferred,

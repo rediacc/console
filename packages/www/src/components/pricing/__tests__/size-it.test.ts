@@ -1,24 +1,15 @@
 /**
- * "Size it" and the audience switch (PLAN-pricing-audience-tabs.md PT1b, PT11; R9b): the plan each size lands on at
- * every boundary, read from the constants; the slider stops and the value each label shows ("40 or more"); totals
- * equal to the calculator's for the same plan, licenses and term, with VAT off and on; the columns each audience
- * shows, the switch following the sliders, the defaults, `#you`, `#teams` and `#all` and the ?machines=&people= deep
- * links; and the markup that keeps the block accessible, on the table's columns, and the table whole without script.
+ * "Size it" and the audience switch (PLAN-pricing-audience-tabs.md PT1b, PT11; R9b; four sliders by operator decision
+ * 2026-12-22): the slider stops, the ticks and the "over N" stop; the columns each audience shows, the switch following
+ * the sliders, the defaults, `#you`, `#teams` and `#all`, the ?machines=&people=&size=&apps= deep links and the values
+ * an older visit stored. The plan and the licenses each size lands on are size-it-plans.test.ts, the totals
+ * size-it-totals.test.ts, the markup size-it-markup.test.ts.
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { getPlanBaseLimits, PLAN_FLOATING_LICENCES } from '@rediacc/shared/subscription/constants';
-import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
 import { describe, expect, it } from 'vitest';
 import en from '../../../i18n/translations/en.json';
-import {
-  type ColumnId,
-  FOLD_COLUMNS,
-  freeProfessionalFacts,
-  MAIN_COLUMNS,
-  SIZE_IT_DEFAULTS,
-  sizeItModel,
-} from '../plan-table';
+import { type ColumnId, FOLD_COLUMNS, freeProfessionalFacts, MAIN_COLUMNS } from '../plan-table';
 import { FOLD_SECTIONS, factFor } from '../plan-table-facts';
 import {
   AUDIENCE_COLUMNS,
@@ -27,12 +18,16 @@ import {
   AUDIENCE_VIEWS,
   audienceFor,
   audienceFromHash,
-  boundaryTicks,
-  isOrMore,
+  ceilingOf,
+  isOpenEnded,
+  isOver,
   licencesFor,
   mayBeFree,
   pairFor,
+  SIZE_IT_FIELDS,
   SIZE_IT_MAX,
+  type SizeItCounts,
+  type SizeItField,
   sizeCount,
   sizeItPlan,
   sizeItStart,
@@ -42,160 +37,83 @@ import {
   storedCounts,
   viewDefaults,
 } from '../size-it';
+import { SIZE_IT_DEFAULTS, sizeItModel } from '../size-it-model';
 
 const model = sizeItModel();
-const plan = (machines: number, people: number) => sizeItPlan(model, { machines, people });
+/** Individuals' defaults with some counts changed. */
+const at = (counts: Partial<SizeItCounts>): SizeItCounts => ({
+  ...SIZE_IT_DEFAULTS.you,
+  ...counts,
+});
 const source = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
 
-describe('the plan a size lands on (boundaries from the constants)', () => {
-  const pro = PLAN_FLOATING_LICENCES.PROFESSIONAL.max ?? 0;
-  const proUsers = getPlanBaseLimits('PROFESSIONAL', 'paid').maxUsers ?? 0;
-  const business = PLAN_FLOATING_LICENCES.BUSINESS.max ?? 0;
-
-  it('reads its ceilings from PLAN_FLOATING_LICENCES and PLAN_CAPS', () => {
-    expect(model.ladder).toEqual([
-      {
-        plan: 'community',
-        machines: PLAN_LIMIT_TABLE.COMMUNITY.floatingLicences.max,
-        people: getPlanBaseLimits('COMMUNITY', 'paid').maxUsers,
-      },
-      { plan: 'professional', machines: pro, people: proUsers },
-      { plan: 'business', machines: business, people: null },
-      { plan: 'enterprise', machines: null, people: null },
-    ]);
-    expect([pro, proUsers, business, PLAN_FLOATING_LICENCES.ENTERPRISE.min]).toEqual([
-      5, 25, 39, 40,
-    ]);
-  });
-
-  it('1 machine and 1 person: Free account', () => {
-    expect(plan(1, 1)).toBe('community');
-  });
-
-  it('a second machine or a second person: Professional', () => {
-    expect(plan(2, 1)).toBe('professional');
-    expect(plan(1, 2)).toBe('professional');
-  });
-
-  it('5 machines and 25 people: Professional, its last size', () => {
-    expect(plan(pro, proUsers)).toBe('professional');
-  });
-
-  it('one past either Professional ceiling: Business (6/6, 6/1, 5/26)', () => {
-    expect(plan(6, 6)).toBe('business');
-    expect(plan(pro + 1, 1)).toBe('business');
-    expect(plan(pro, proUsers + 1)).toBe('business');
-  });
-
-  it('39 machines: Business, at any number of people', () => {
-    expect(plan(business, 1)).toBe('business');
-    expect(plan(business, 5000)).toBe('business');
-  });
-
-  it('40 machines or more: Enterprise', () => {
-    expect(plan(business + 1, 1)).toBe('enterprise');
-    expect(plan(50, 60)).toBe('enterprise');
-    expect(plan(SIZE_IT_MAX, SIZE_IT_MAX)).toBe('enterprise');
-  });
-
-  it('the differentiators the result names hold: Business enforces SSO and has no user limit, Professional does not', () => {
-    expect(factFor('ssoDirectory', 'business').kind).toBe('included');
-    expect(factFor('ssoDirectory', 'professional').kind).not.toBe('included');
-    expect(getPlanBaseLimits('BUSINESS', 'paid').maxUsers).toBeNull();
-  });
-
-  it('3 machines and 5 people (the teams default): Professional', () => {
-    expect(plan(3, 5)).toBe('professional');
-  });
-});
-
 describe('the slider stops (from the constants)', () => {
-  const pro = PLAN_FLOATING_LICENCES.PROFESSIONAL.max ?? 0;
-  const business = PLAN_FLOATING_LICENCES.BUSINESS.max ?? 0;
-  const enterprise = PLAN_LIMIT_TABLE.ENTERPRISE.floatingLicences.min;
-  const proUsers = getPlanBaseLimits('PROFESSIONAL', 'paid').maxUsers ?? 0;
-  const machines = model.stops.machines;
-  const people = model.stops.people;
+  const { machines, people, size, apps } = model.stops;
 
-  it('machines stop at 1 to 10, 12, 15, 20, 25, 30, 35, 39 and 40 (or more), on every plan boundary', () => {
-    expect(machines).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 35, 39, 40]);
-    for (const boundary of [pro, pro + 1, business, enterprise])
-      expect(machines).toContain(boundary);
+  it('grow faster and faster, on every plan boundary, to "over N" or "N or more"', () => {
+    expect(machines).toEqual([1, 2, 3, 4, 5, 10, 15, 20, 25, 50, 100, 195, 196]);
+    expect(people).toEqual([1, 2, 3, 5, 10, 25, 50, 100, 250, 500]);
+    expect(size).toEqual([1, 5, 10, 25, 50, 100, 250, 500, 501]);
+    expect(apps).toEqual([1, 3, 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 9750, 9751]);
   });
 
-  it('people stop at 1 to 6, 8, 10, 15, 20, 25 and 26 (or more)', () => {
-    expect(people).toEqual([1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 25, 26]);
-    expect(people).toContain(proUsers);
-    expect(people[people.length - 1]).toBe(proUsers + 1);
+  it('hold every ceiling of every plan, read from the constants', () => {
+    for (const offer of model.offers) {
+      for (const field of SIZE_IT_FIELDS) {
+        const ceiling = ceilingOf(offer, field);
+        if (ceiling !== null)
+          expect(model.stops[field], `${offer.plan} ${field}`).toContain(ceiling);
+      }
+    }
   });
 
-  it('the model carries no track labels: each label shows its value instead', () => {
-    expect(Object.keys(model)).toEqual([
-      'ladder',
-      'prices',
-      'licenceMax',
-      'defaults',
-      'stops',
-      'freePro',
-    ]);
+  it('only people have no self-serve limit, so only their last stop reads "or more"', () => {
+    expect(SIZE_IT_FIELDS.filter((field) => isOpenEnded(model, field))).toEqual(['people']);
+    expect(isOver(people, 500)).toBe(true);
+    expect(isOver(people, 499)).toBe(false);
   });
 
-  it('every stop lands on the plan the count names, and each plan boundary is a stop', () => {
-    expect(
-      sizeItPlan(model, { machines: stopValue(machines, machines.indexOf(pro)), people: 1 })
-    ).toBe('professional');
-    expect(
-      sizeItPlan(model, { machines: stopValue(machines, machines.indexOf(business)), people: 1 })
-    ).toBe('business');
-    expect(
-      sizeItPlan(model, { machines: stopValue(machines, machines.length - 1), people: 1 })
-    ).toBe('enterprise');
-    expect(
-      sizeItPlan(model, { machines: 1, people: stopValue(people, people.indexOf(proUsers)) })
-    ).toBe('professional');
-    expect(sizeItPlan(model, { machines: 1, people: stopValue(people, people.length - 1) })).toBe(
-      'business'
-    );
+  it('every audience default is a stop, so the thumb rests on the count the label shows', () => {
+    for (const counts of [SIZE_IT_DEFAULTS.you, SIZE_IT_DEFAULTS.teams]) {
+      for (const field of SIZE_IT_FIELDS)
+        expect(model.stops[field], field).toContain(counts[field]);
+    }
+  });
+
+  it('the model carries figures only', () => {
+    expect(Object.keys(model)).toEqual(['offers', 'prices', 'defaults', 'stops', 'freePro']);
   });
 
   it('a count from the address keeps its value and the thumb rests on the stop at or below it (17 on 15)', () => {
     expect(stopValue(machines, stopIndex(machines, 17))).toBe(15);
-    expect(stopValue(machines, stopIndex(machines, 11))).toBe(10);
-    expect(stopValue(people, stopIndex(people, 7))).toBe(6);
-    expect(sizeItPlan(model, { machines: 17, people: 1 })).toBe('business');
+    expect(stopValue(people, stopIndex(people, 7))).toBe(5);
+    expect(stopValue(size, stopIndex(size, 120))).toBe(100);
+    expect(stopIndex(size, 3)).toBe(0);
+    expect(stopValue(machines, stopIndex(machines, 30))).toBe(25);
   });
 
-  it('never confuses 39 and 40: 39 is its own stop (Business), 40 and up rest on 40+ (Enterprise)', () => {
-    expect(stopIndex(machines, 39)).toBe(machines.length - 2);
-    expect(stopIndex(machines, 40)).toBe(machines.length - 1);
-    expect(stopIndex(machines, 41)).toBe(machines.length - 1);
+  it('never confuses the largest self-serve size with the stop past it', () => {
+    expect(isOver(machines, 195)).toBe(false);
+    expect(isOver(machines, 196)).toBe(true);
+    expect(isOver(machines, SIZE_IT_MAX)).toBe(true);
     expect(stopIndex(machines, SIZE_IT_MAX)).toBe(machines.length - 1);
-    expect(isOrMore(machines, 39)).toBe(false);
-    expect(isOrMore(machines, 40)).toBe(true);
-    expect(sizeItPlan(model, { machines: 39, people: 1 })).toBe('business');
-    expect(sizeItPlan(model, { machines: 40, people: 1 })).toBe('enterprise');
+    // The highest stop is inside what the address takes.
+    for (const field of SIZE_IT_FIELDS)
+      expect(model.stops[field].at(-1) ?? 0).toBeLessThanOrEqual(SIZE_IT_MAX);
   });
 
   it('a stop index out of range clamps to the ends', () => {
     expect(stopValue(machines, -3)).toBe(1);
-    expect(stopValue(machines, 99)).toBe(40);
+    expect(stopValue(machines, 99)).toBe(196);
     expect(stopIndex(machines, 0)).toBe(0);
   });
-  it('the track fills to the stop: 0 on the first, 1 on the last, 39 short of the end', () => {
+
+  it('the track fills to the stop: 0 on the first, 1 on the last', () => {
     expect(stopFraction(machines, 0)).toBe(0);
     expect(stopFraction(machines, machines.length - 1)).toBe(1);
-    expect(stopFraction(machines, machines.indexOf(39))).toBeCloseTo(16 / 17);
+    expect(stopFraction(machines, machines.indexOf(195))).toBeCloseTo(11 / 12);
     expect(stopFraction(machines, 99)).toBe(1);
     expect(stopFraction([1], 0)).toBe(0);
-  });
-
-  it('a tick marks each plan boundary inside the track: 5 and 39 machines, 25 people', () => {
-    const ticks = (field: 'machines' | 'people') =>
-      boundaryTicks(model, field).map((tick) => tick.value);
-    expect(ticks('machines')).toEqual([pro, business]);
-    expect(ticks('people')).toEqual([proUsers]);
-    for (const tick of boundaryTicks(model, 'machines'))
-      expect(tick.at).toBe(stopFraction(machines, machines.indexOf(tick.value)));
   });
 });
 
@@ -223,29 +141,55 @@ describe('the audience switch (PT11)', () => {
     }
   });
 
-  it('the switch follows the sliders: a plan the shown audience lacks switches it, Professional keeps either', () => {
-    expect(audienceFor('community', 'teams')).toBe('you');
-    expect(audienceFor('business', 'you')).toBe('teams');
-    expect(audienceFor('enterprise', 'you')).toBe('teams');
-    expect(audienceFor('professional', 'you')).toBe('you');
-    expect(audienceFor('professional', 'teams')).toBe('teams');
-    expect(audienceFor('community', 'you')).toBe('you');
+  /** The audience at each value one slider passes, in that order, with the other sliders as given. */
+  const drag = (
+    field: SizeItField,
+    values: readonly number[],
+    others: Partial<SizeItCounts> = {}
+  ) => values.map((n) => audienceFor(model, at({ ...others, [field]: n })));
+
+  it('one person on the Free account or Professional is an individual; more people, Business and Enterprise are teams', () => {
+    expect(audienceFor(model, at({}))).toBe('you');
+    expect(audienceFor(model, at({ machines: 25 }))).toBe('you');
+    expect(audienceFor(model, at({ people: 2 }))).toBe('teams');
+    expect(audienceFor(model, at({ machines: 50 }))).toBe('teams');
+    expect(audienceFor(model, at({ machines: 196 }))).toBe('teams');
   });
 
-  it('the defaults: Individuals 1/1 lights Free account beside Professional; teams 3/5 lights Professional beside Business; All plans opens at 1/1', () => {
-    expect(model.defaults).toEqual(SIZE_IT_DEFAULTS);
-    expect(model.defaults.you).toEqual({ machines: 1, people: 1 });
-    expect(model.defaults.teams).toEqual({ machines: 3, people: 5 });
-    expect(viewDefaults(model, 'you')).toEqual({ machines: 1, people: 1 });
-    expect(viewDefaults(model, 'teams')).toEqual({ machines: 3, people: 5 });
-    expect(viewDefaults(model, 'all')).toEqual({ machines: 1, people: 1 });
+  it('a slider up and back down switches there and back', () => {
+    expect(drag('machines', [4, 50, 4, 1])).toEqual(['you', 'teams', 'you', 'you']);
+    expect(drag('people', [1, 2, 1], { machines: 4 })).toEqual(['you', 'teams', 'you']);
+  });
+
+  it('every slider gives the same audience at a stop from either direction, and its table shows the plan', () => {
+    for (const field of SIZE_IT_FIELDS) {
+      const stops = model.stops[field];
+      const down = [...stops].reverse();
+      for (const others of [{}, { machines: 4 }, { people: 2 }, { apps: 250 }, { size: 250 }]) {
+        expect(drag(field, down, others).reverse(), field).toEqual(drag(field, stops, others));
+        for (const n of stops) {
+          const counts = at({ ...others, [field]: n });
+          expect(AUDIENCE_COLUMNS[audienceFor(model, counts)]).toContain(sizeItPlan(model, counts));
+        }
+      }
+    }
+  });
+
+  it('the defaults: Individuals lights Free account beside Professional; teams Professional beside Business; All plans opens as Individuals', () => {
+    expect(model.defaults).toEqual({
+      you: { machines: 1, people: 1, size: 1, apps: 1 },
+      teams: { machines: 3, people: 5, size: 50, apps: 10 },
+    });
+    expect(viewDefaults(model, 'you')).toEqual(SIZE_IT_DEFAULTS.you);
+    expect(viewDefaults(model, 'teams')).toEqual(SIZE_IT_DEFAULTS.teams);
+    expect(viewDefaults(model, 'all')).toEqual(SIZE_IT_DEFAULTS.you);
     const you = sizeItPlan(model, model.defaults.you);
     const teams = sizeItPlan(model, model.defaults.teams);
     expect(you).toBe('community');
     expect(teams).toBe('professional');
     // Each default lands inside its own audience, so opening a tab never switches it.
-    expect(audienceFor(you, 'you')).toBe('you');
-    expect(audienceFor(teams, 'teams')).toBe('teams');
+    expect(audienceFor(model, model.defaults.you)).toBe('you');
+    expect(audienceFor(model, model.defaults.teams)).toBe('teams');
     expect(pairFor(you, AUDIENCE_COLUMNS.you)).toEqual(['community', 'professional']);
     expect(pairFor(teams, AUDIENCE_COLUMNS.teams)).toEqual(['professional', 'business']);
     expect(AUDIENCE_PAIR).toEqual({
@@ -275,58 +219,80 @@ describe('the audience switch (PT11)', () => {
 describe('the result', () => {
   const freePro = freeProfessionalFacts();
 
-  it('"May be free" shows for a Professional size free Professional can hold, never for another plan', () => {
-    expect(model.freePro).toEqual({ machines: freePro.machines, people: freePro.specialUsers });
-    expect(mayBeFree(model, 'professional', { machines: freePro.machines, people: 2 })).toBe(true);
-    expect(mayBeFree(model, 'professional', { machines: freePro.machines + 1, people: 2 })).toBe(
-      false
-    );
-    expect(
-      mayBeFree(model, 'professional', { machines: 1, people: freePro.specialUsers + 1 })
-    ).toBe(false);
-    expect(mayBeFree(model, 'community', { machines: 1, people: 1 })).toBe(false);
-    expect(mayBeFree(model, 'business', { machines: 1, people: 30 })).toBe(false);
-    // The teams default (3 machines, 5 people) may be free for education or open source.
-    expect(mayBeFree(model, 'professional', model.defaults.teams)).toBe(true);
+  it('the free option shows for a Professional size free Professional can hold, never for another plan', () => {
+    // 3 machine slots, 3 different machines a month each.
+    expect(model.freePro).toEqual({
+      machines: 9,
+      people: freePro.specialUsers,
+      size: 100,
+      apps: freePro.repositories,
+    });
+    expect(mayBeFree(model, 'professional', model.freePro)).toBe(true);
+    for (const field of SIZE_IT_FIELDS) {
+      const past = { ...model.freePro, [field]: model.freePro[field] + 1 };
+      expect(mayBeFree(model, 'professional', past), field).toBe(false);
+    }
+    expect(mayBeFree(model, 'business', at({ people: 2 }))).toBe(false);
+    // The teams default may be free for education or open source.
+    expect(mayBeFree(model, 'professional', SIZE_IT_DEFAULTS.teams)).toBe(true);
   });
 
-  it('the plan buttons ask for the machines as licenses, within what the plan sells', () => {
-    expect(model.licenceMax).toEqual({
-      professional: PLAN_FLOATING_LICENCES.PROFESSIONAL.max,
-      business: PLAN_FLOATING_LICENCES.BUSINESS.max,
-    });
-    expect(licencesFor(model, 'professional', 3)).toBe(3);
-    expect(licencesFor(model, 'professional', 17)).toBe(5);
-    expect(licencesFor(model, 'business', 17)).toBe(17);
-    expect(licencesFor(model, 'business', 400)).toBe(39);
-    expect(licencesFor(model, 'business', 0)).toBe(1);
+  it('the free option shows from 1 machine and 2 people to 10 people, and never for Business', () => {
+    const shows = (counts: Partial<SizeItCounts>) =>
+      mayBeFree(model, sizeItPlan(model, at(counts)), at(counts));
+    expect(shows({ people: 2 })).toBe(true);
+    // Education and open-source projects have 10 users.
+    expect(shows({ people: 10 })).toBe(true);
+    expect(shows({ people: 11 })).toBe(false);
+    expect([shows({ machines: 9 }), shows({ machines: 10 })]).toEqual([true, false]);
+    expect([shows({ size: 100 }), shows({ size: 101 })]).toEqual([true, false]);
+    expect([shows({ apps: 25 }), shows({ apps: 26 })]).toEqual([true, false]);
+    // The free account is free already.
+    expect(shows({})).toBe(false);
+    for (const people of model.stops.people)
+      for (const apps of model.stops.apps) {
+        const counts = at({ people, apps });
+        if (sizeItPlan(model, counts) === 'business') expect(shows(counts)).toBe(false);
+      }
+  });
+
+  it('each plan button asks for the licenses the size needs of that plan, within what the plan sells', () => {
+    expect(licencesFor(model, 'professional', SIZE_IT_DEFAULTS.teams)).toBe(1);
+    expect(licencesFor(model, 'professional', at({ machines: 12 }))).toBe(3);
+    // 300 apps: 3 Professional licenses or 2 Business ones.
+    expect(licencesFor(model, 'professional', at({ apps: 300 }))).toBe(3);
+    expect(licencesFor(model, 'business', at({ apps: 300 }))).toBe(2);
+    // Past the plan's range, or a size the plan cannot hold for another reason.
+    expect(licencesFor(model, 'professional', at({ machines: 60 }))).toBe(5);
+    expect(licencesFor(model, 'business', at({ machines: 400 }))).toBe(39);
+    expect(licencesFor(model, 'professional', at({ machines: 12, people: 30, size: 400 }))).toBe(3);
   });
 });
 
 describe('the page address', () => {
-  it('a plain visit opens Individuals at 1 machine and 1 person', () => {
+  it('a plain visit opens Individuals at its defaults', () => {
     expect(sizeItStart(model, '', '')).toEqual({
       audience: 'you',
-      counts: { machines: 1, people: 1 },
+      counts: SIZE_IT_DEFAULTS.you,
       addressed: false,
     });
     expect(sizeItStart(model, '#faq-machines', '').audience).toBe('you');
   });
 
-  it('#teams opens teams at 3 and 5 (Professional); #you opens Individuals; #all opens All plans at 1 and 1', () => {
+  it('#teams opens the teams size; #you opens Individuals; #all opens All plans at the Individuals size', () => {
     expect(sizeItStart(model, '#teams', '')).toEqual({
       audience: 'teams',
-      counts: { machines: 3, people: 5 },
+      counts: SIZE_IT_DEFAULTS.teams,
       addressed: true,
     });
     expect(sizeItStart(model, '#you', '')).toEqual({
       audience: 'you',
-      counts: { machines: 1, people: 1 },
+      counts: SIZE_IT_DEFAULTS.you,
       addressed: true,
     });
     expect(sizeItStart(model, '#all', '')).toEqual({
       audience: 'all',
-      counts: { machines: 1, people: 1 },
+      counts: SIZE_IT_DEFAULTS.you,
       addressed: true,
     });
     expect(audienceFromHash('#teams')).toBe('teams');
@@ -337,7 +303,7 @@ describe('the page address', () => {
   });
 
   it('the remembered slider values survive a reload and a link to #all; a button that cannot show them opens its own', () => {
-    const kept = { machines: 12, people: 20 };
+    const kept = { machines: 12, people: 30, size: 200, apps: 40 };
     expect(sizeItStart(model, '', '', 'teams', kept)).toEqual({
       audience: 'teams',
       counts: kept,
@@ -349,7 +315,7 @@ describe('the page address', () => {
       addressed: true,
     });
     expect(sizeItStart(model, '', '', 'all', kept).counts).toEqual(kept);
-    // Only the memory named Individuals: the button that shows Business opens, with the values.
+    // Only the memory named Individuals: the button the size belongs to opens, with the values.
     expect(sizeItStart(model, '', '', 'you', kept)).toEqual({
       audience: 'teams',
       counts: kept,
@@ -362,15 +328,40 @@ describe('the page address', () => {
       addressed: true,
     });
     // ?machines= still wins; garbage is ignored.
-    expect(sizeItStart(model, '', '?machines=2&people=1', 'all', kept).counts).toEqual({
-      machines: 2,
-      people: 1,
-    });
+    expect(sizeItStart(model, '', '?machines=2&people=1', 'all', kept).counts).toEqual(
+      at({ machines: 2 })
+    );
     expect(sizeItStart(model, '', '', 'you', { machines: 'x' }).counts).toEqual(
       viewDefaults(model, 'you')
     );
-    expect(storedCounts(null)).toBeNull();
-    expect(storedCounts({ machines: 3, people: 0 })).toBeNull();
+    expect(storedCounts(model, null)).toBeNull();
+    expect(storedCounts(model, { machines: 3, people: 0 })).toBeNull();
+  });
+
+  it('a remembered size opens the audience it belongs to, whatever button was remembered', () => {
+    const alone = at({ machines: 5 });
+    expect(sizeItStart(model, '', '', 'teams', alone)).toEqual({
+      audience: 'you',
+      counts: alone,
+      addressed: false,
+    });
+    // An address naming the other audience opens that button's defaults.
+    expect(sizeItStart(model, '#teams', '', 'you', alone).counts).toEqual(SIZE_IT_DEFAULTS.teams);
+  });
+
+  it('values the older two-slider block stored still open, with the new sliders at their defaults', () => {
+    expect(sizeItStart(model, '', '', 'teams', { machines: 3, people: 5 })).toEqual({
+      audience: 'teams',
+      counts: at({ machines: 3, people: 5 }),
+      addressed: false,
+    });
+    // Its last stops, "40 or more" machines and "26 or more" people.
+    expect(storedCounts(model, { machines: 40, people: 26 })).toEqual(
+      at({ machines: 40, people: 26 })
+    );
+    expect(storedCounts(model, { machines: 2, people: 2, size: 'x', apps: null })).toEqual(
+      at({ machines: 2, people: 2 })
+    );
   });
 
   it('the remembered choice opens a plain visit; a hash wins over it', () => {
@@ -382,41 +373,52 @@ describe('the page address', () => {
     expect(sizeItStart(model, '', '', 'garbage').audience).toBe('you');
   });
 
-  it('?machines=N&people=M wins over the hash, and the audience follows its plan', () => {
-    expect(sizeItStart(model, '', '?machines=12&people=8')).toEqual({
+  it('?machines=N&people=M, the older link, wins over the hash, and the audience follows its plan', () => {
+    const counts = at({ machines: 12, people: 30 });
+    expect(sizeItStart(model, '', '?machines=12&people=30')).toEqual({
       audience: 'teams',
-      counts: { machines: 12, people: 8 },
+      counts,
       addressed: true,
     });
-    expect(sizeItStart(model, '#you', '?machines=12&people=8').audience).toBe('teams');
+    expect(sizeItStart(model, '#you', '?machines=12&people=30').audience).toBe('teams');
     expect(sizeItStart(model, '#teams', '?machines=1&people=1')).toEqual({
       audience: 'you',
-      counts: { machines: 1, people: 1 },
+      counts: SIZE_IT_DEFAULTS.you,
       addressed: true,
     });
-    // Professional is in both: the hash keeps its audience.
+    // The size wins over a hash that disagrees, on Professional too.
     expect(sizeItStart(model, '#teams', '?machines=3&people=4').audience).toBe('teams');
-    expect(sizeItStart(model, '#you', '?machines=3&people=4').audience).toBe('you');
+    expect(sizeItStart(model, '#you', '?machines=3&people=4').audience).toBe('teams');
+    expect(sizeItStart(model, '#teams', '?machines=5&people=1').audience).toBe('you');
     // All plans shows every plan, so the size never moves it.
-    expect(sizeItStart(model, '#all', '?machines=12&people=8')).toEqual({
+    expect(sizeItStart(model, '#all', '?machines=12&people=30')).toEqual({
       audience: 'all',
-      counts: { machines: 12, people: 8 },
+      counts,
       addressed: true,
-    });
-    expect(sizeItStart(model, '', '?people=60&machines=50').counts).toEqual({
-      machines: 50,
-      people: 60,
     });
   });
 
-  it('one count alone takes 1 for the other; a bad count is ignored; a huge one is clamped', () => {
+  it('?size= and ?apps= join them; any one alone is enough, the others at their defaults', () => {
     const counts = (search: string) => sizeItStart(model, '', search).counts;
-    expect(counts('?machines=3')).toEqual({ machines: 3, people: 1 });
-    expect(counts('?people=30')).toEqual({ machines: 1, people: 30 });
-    expect(counts('?machines=abc&people=0')).toEqual(model.defaults.you);
-    expect(counts('?machines=-4')).toEqual(model.defaults.you);
-    expect(counts('?machines=2.7&people=1')).toEqual({ machines: 2, people: 1 });
-    expect(counts('?machines=1e9')).toEqual({ machines: SIZE_IT_MAX, people: 1 });
+    expect(counts('?apps=300&size=200&people=60&machines=50')).toEqual({
+      machines: 50,
+      people: 60,
+      size: 200,
+      apps: 300,
+    });
+    expect(counts('?machines=3')).toEqual(at({ machines: 3 }));
+    expect(counts('?people=30')).toEqual(at({ people: 30 }));
+    expect(counts('?size=250')).toEqual(at({ size: 250 }));
+    expect(counts('?apps=7')).toEqual(at({ apps: 7 }));
+  });
+
+  it('a bad count is ignored, a huge one clamped, a small app keeps its size', () => {
+    const counts = (search: string) => sizeItStart(model, '', search).counts;
+    expect(counts('?machines=abc&people=0')).toEqual(SIZE_IT_DEFAULTS.you);
+    expect(counts('?machines=-4')).toEqual(SIZE_IT_DEFAULTS.you);
+    expect(counts('?machines=2.7&people=1')).toEqual(at({ machines: 2 }));
+    expect(counts('?machines=1e9')).toEqual(at({ machines: SIZE_IT_MAX }));
+    expect(counts('?size=2')).toEqual(at({ size: 2 }));
   });
 
   it('sizeCount takes whole positive counts only', () => {
@@ -428,33 +430,29 @@ describe('the page address', () => {
   });
 });
 
-describe('one label everywhere: "Machines active at once"', () => {
-  const { pricing } = (
-    en as unknown as {
-      pages: {
-        pricing: {
-          table: { rows: { machines: { label: string } } };
-          calculator: { fields: Record<string, string> };
-          sizeIt: {
-            machines: { label: string; labelValue: string };
-            people: { label: string; labelValue: string };
-          };
-        };
-      };
-    }
-  ).pages;
-  it('the table row and the slider read the same words; the quote form asks no machines or users again', () => {
-    const label = pricing.table.rows.machines.label;
-    expect(label).toBe('Machines active at once');
-    expect(pricing.sizeIt.machines.label).toBe(label);
-    expect(pricing.calculator.fields.licenses).toBeUndefined();
-    expect(pricing.calculator.fields.users).toBeUndefined();
+describe('the labels', () => {
+  const { sizeIt, table, calculator } = en.pages.pricing;
+
+  it('the slider asks for the machines the visitor runs; the table keeps the plan limit', () => {
+    expect(sizeIt.machines.label).toBe('Machines you run');
+    expect(table.rows.machines.label).toBe('Machines active at once');
+    // The quote form asks no machines or users again.
+    expect(calculator.fields).not.toHaveProperty('licenses');
+    expect(calculator.fields).not.toHaveProperty('users');
   });
 
-  it('each slider label shows its value after its name, so the visible label holds the accessible name', () => {
-    for (const field of [pricing.sizeIt.machines, pricing.sizeIt.people]) {
-      expect(field.labelValue.startsWith(field.label)).toBe(true);
-      expect(field.labelValue).toContain('{{value}}');
-    }
+  it('the page glossary calls a running copy of a repository a server, so no slider says "server"', () => {
+    for (const field of SIZE_IT_FIELDS) expect(sizeIt[field].label).not.toMatch(/server/i);
+    expect(sizeIt.machines.helper).toContain('one at a time');
+    expect(sizeIt.machines.helper).toContain('{{perLicense}}');
+  });
+
+  it('the last stop shows ">195" and "500+", and is read out in words', () => {
+    expect(sizeIt.overShort).toBe('>{{n}}');
+    expect(sizeIt.orMoreShort).toBe('{{n}}+');
+    // The app size is read out as "over 500 GB".
+    expect(sizeIt.over).toBe('over {{n}}');
+    expect(sizeIt.machines.valueMore).toBe('over {{n}} machines');
+    expect(sizeIt.people.valueMore).toBe('{{n}} or more people');
   });
 });

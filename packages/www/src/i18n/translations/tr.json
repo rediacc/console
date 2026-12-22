@@ -2486,7 +2486,7 @@
     },
     "pricing": {
       "calculator": {
-        "description": "Yukarıdaki boyutunuzu kullanır. Planı, sınırlarını ve gerekçelerini görmek için kim olduğunuzu ve en büyük uygulamanızı ekleyin, ardından bir PDF fiyat teklifi veya iş ortağı teklifi alın. Siz istemedikçe hiçbir şey kaydedilmez.",
+        "description": "Yukarıdaki boyutunuzu kullanır. Planı, sınırlarını ve gerekçelerini görmek için kim olduğunuzu ekleyin, ardından bir PDF fiyat teklifi veya iş ortağı teklifi alın. Siz istemedikçe hiçbir şey kaydedilmez.",
         "fields": {
           "cpus": "En büyük makinenin CPU sayısı",
           "repositories": "Depolar",
@@ -2588,7 +2588,9 @@
             "under10": "en büyük uygulama 10 GB altında",
             "upto100": "en büyük uygulama en fazla 100 GB",
             "upto1t": "en büyük uygulama en fazla 500 GB",
-            "over1t": "en büyük uygulama 1 TB üzerinde"
+            "over1t": "en büyük uygulama 1 TB üzerinde",
+            "exact": "en büyük uygulama en fazla {{n}} GB",
+            "over": "en büyük uygulama {{n}} GB üzerinde"
           },
           "assumedKind": {
             "files": "en büyük uygulama en fazla 500 GB (dosyalar ve medya için varsayım)",
@@ -2622,7 +2624,8 @@
             "cpus": "hiçbir makinedeki CPU sayısının {{n}} sınırını aşmaması",
             "setups": "aylık sunucu kurulumu sayınızın en fazla {{n}} olması",
             "usersOne": "erişime yalnızca bir kişinin ihtiyaç duyması",
-            "machinesOne": "aynı anda yalnızca bir makinenin etkin olması"
+            "machinesOne": "aynı anda yalnızca bir makinenin etkin olması",
+            "monthlyMachines": "bir ayda üzerinde çalıştığınız makine sayısının en fazla {{n}} olması"
           },
           "grow": {
             "size": "herhangi bir uygulamanın {{n}} GB sınırını aşması",
@@ -2633,7 +2636,7 @@
           "needMoreSpecial": "Daha fazlası mı gerekiyor? Professional eğitim, açık kaynak ve ticari olmayan kullanım için ücretsizdir: 2 kullanıcı (eğitim ve açık kaynak projeleri için 10), 25 depo, 100 GB.",
           "freeProMiss": {
             "users": "Ücretsiz Professional en fazla {{limit}} kullanıcıyı kapsar; ihtiyacınız: {{n}}.",
-            "machines": "Ücretsiz Professional aynı anda en fazla {{limit}} etkin makineyi kapsar; ihtiyacınız: {{n}}.",
+            "machines": "Ücretsiz Professional ayda en fazla {{limit}} makineyi kapsar; ihtiyacınız: {{n}}.",
             "repositories": "Ücretsiz Professional en fazla {{limit}} depoyu kapsar; ihtiyacınız: {{n}}.",
             "cpus": "Ücretsiz Professional en fazla {{limit}} CPU içeren makineleri kapsar; sizin makinenizde: {{n}}.",
             "size": "Ücretsiz Professional en fazla {{limit}} GB boyutundaki uygulamaları kapsar; sizinki daha büyük."
@@ -2659,7 +2662,7 @@
           "reposMany": "{{n}} depo",
           "empty": "Bir tahmin görmek için kuruluşunuzun büyüklüğünü seçin.",
           "estimate": "Tahminimiz: {{plan}}",
-          "assumed": "{{repositories}}, {{size}} ve makine başına {{cpus}} CPU varsaydık.",
+          "assumed": "Hesaba katılanlar: {{machines}}, {{users}}, {{repositories}} ve {{size}}. Makine başına {{cpus}} CPU varsaydık.",
           "machinesOne": "1 makine",
           "machinesMany": "{{n}} makine",
           "totals": "yıllık {{yearly}} veya aylık {{monthly}} (yıllık ödemede {{saved}} tasarruf)",
@@ -2714,8 +2717,7 @@
             "onePerCompany": "Şirket başına bir tane: iş arkadaşları şirketin kuruluşuna katılır"
           },
           "machinesTip": "Bazı onaylar 1 makineyle başlar; toplam {{machines}} makine 14 gün içinde açılır.",
-          "note": "24 saat içinde yanıt. Her 12 ayda bir yenilenir.",
-          "short": "Koşullar karşılanırsa ücretsiz"
+          "note": "24 saat içinde yanıt. Her 12 ayda bir yenilenir."
         },
         "startup": {
           "heading": "Startup'lar: %50 indirim",
@@ -2765,7 +2767,7 @@
           },
           "setups": {
             "label": "Aylık sunucu kurulumu",
-            "tip": "Her ay kaç sunucu oluşturulabileceği veya kopyalanabileceği. Her yeni ya da kopyalanan sunucu bir kez sayılır."
+            "tip": "Her ay kaç sunucu oluşturulabileceği veya kopyalanabileceği. Sunucu, bir deponun çalışan kopyasıdır. Her yeni ya da kopyalanan sunucu bir kez sayılır."
           },
           "users": {
             "label": "Kullanıcılar",
@@ -2938,8 +2940,8 @@
         }
       },
       "machinesBand": {
-        "heading": "Sahip olduğunuz makineler için değil, çalışan makineler için ödersiniz.",
-        "body": "Bir makine; bir sunucu oluştururken, kopyalarken, taşırken veya geri yüklerken ya da çalışan bir sunucunun lisansını yenilerken ve sonrasındaki {{hours}} saat boyunca sayılır; hiçbir şeyi değiştirmeyen bir lisans denetimi sayılmaz. Bu anların arasında yalnızca çalışmaya devam eden sunucular sayılmaz. {{date}} tarihinden itibaren tek lisans ayrıca bir takvim ayında (UTC), her seferinde bir tane olmak üzere en fazla {{perLicense}} farklı makineyi kapsar; ücretsiz planlarda bu sayı makine slotu başına {{perSlot}} olur. Sınıra ulaşıldığında yeni oluşturma, kopyalama, taşıma ve geri yükleme işlemleri sıraya alınmaz; bir lisans boşalana veya lisans ekleyene kadar reddedilir.",
+        "heading": "Tek lisans, her seferinde biri olmak üzere birkaç makineyi kapsar.",
+        "body": "Bir makine; bir sunucu oluştururken, kopyalarken, taşırken veya geri yüklerken ya da çalışan bir sunucunun lisansını yenilerken ve sonrasındaki {{hours}} saat boyunca sayılır; hiçbir şeyi değiştirmeyen bir lisans denetimi sayılmaz. Bu anların arasında yalnızca çalışmaya devam eden sunucular sayılmaz. {{date}} tarihinden itibaren tek lisans ayrıca bir takvim ayında (UTC), her seferinde bir tane olmak üzere en fazla {{perLicense}} farklı makineyi kapsar; ücretsiz planlarda bu sayı makine slotu başına {{perSlot}} olur. Sınıra ulaşıldığında yeni oluşturma, kopyalama, taşıma ve geri yükleme işlemleri sıraya alınmaz; bir lisans boşalana veya lisans ekleyene kadar reddedilir. Yukarıdaki boyut kaydırıcıları, her seferinde birinde çalışıldığında, çalıştırdığınız makineler için gereken en az lisans sayısını hesaplar.",
         "machine": "Makine {{n}}",
         "license": "= 1 lisans",
         "figureLabel": "Her biri farklı bir zamanda meşgul olan üç makine tek bir lisansı paylaşır.",
@@ -2955,39 +2957,41 @@
         "title": "Planınızı boyutlandırın",
         "yourSize": "Boyutunuz",
         "machines": {
-          "label": "Aynı anda etkin makine",
-          "helper": "Sahip olduğunuz sunucular değil, aynı anda çalışan makineler. Örnek: çoğunlukla yalnızca çalışan 12 sunucu genellikle 12 lisanstan çok daha azını gerektirir.",
+          "label": "Çalıştırdığınız makineler",
+          "helper": "Tek lisans, her seferinde biri olmak üzere ayda en fazla {{perLicense}} makineyi kapsar. Birkaçında aynı anda çalışmak her biri için bir lisans gerektirir.",
           "helperLink": "Makineler nasıl sayılır",
           "valueOne": "1 makine",
           "valueMany": "{{n}} makine",
-          "valueMore": "{{n}} veya daha fazla makine",
-          "labelValue": "Aynı anda etkin makine: {{value}}"
+          "valueMore": "{{n}} üzeri makine",
+          "tip": "Rediacc çalıştıran bir bilgisayar veya sanal makine."
         },
         "people": {
           "label": "Rediacc kullanan kişiler",
           "valueOne": "1 kişi",
           "valueMany": "{{n}} kişi",
-          "valueMore": "{{n}} veya daha fazla kişi",
-          "labelValue": "Rediacc kullanan kişiler: {{value}}"
+          "valueMore": "{{n}} veya daha fazla kişi"
         },
         "result": {
           "yearly": "yıllık {{yearly}}",
-          "monthly": "veya aylık {{monthly}} (yıllık ödemede {{saved}} tasarruf)",
+          "monthly": "Aylık ödemede ayda {{monthly}}. Yıllık ödeme {{saved}} kazandırır.",
           "math": "{{plan}} × {{licenses}} × lisans başına {{price}} = yıllık {{yearly}}, {{vat}}",
           "vatPlus": "uygulanan yerlerde KDV eklenir",
-          "vatIncluded": "KDV dahil, tahmini"
+          "vatIncluded": "KDV dahil, tahmini",
+          "free": "koşulları karşılıyorsanız {{price}}",
+          "orFree": "veya {{free}}",
+          "spokenFree": "{{plan}}, {{licenses}}: yıllık {{yearly}} veya koşulları karşılıyorsanız ücretsiz.",
+          "freeNote": "ödeme bilgisi gerekmez",
+          "freeSub": "Her seferinde bir makine."
         },
         "licenseOne": "1 lisans",
         "licenseMany": "{{n}} lisans",
         "points": {
-          "community": "1 kişi, kendi yedek depolamanız, {{size}} boyuta kadar uygulamalar.",
-          "professional": "{{users}} kullanıcı, Rediacc tarafından barındırılan yedekler.",
-          "business": "Zorunlu SSO, kullanıcı sınırı yok, {{size}} boyuta kadar uygulamalar.",
           "enterprise": "{{n}} veya daha fazla lisans, sınırlar teklifinizde."
         },
         "dock": {
           "free": "{{price}}, ödeme bilgisi gerekmez",
-          "paid": "yıllık {{yearly}} veya aylık {{monthly}}"
+          "paid": "yıllık {{yearly}} veya aylık {{monthly}}",
+          "paidOrFree": "{{yearly}}/yıl veya {{free}}"
         },
         "audience": {
           "label": "Planlar kimin için",
@@ -2999,22 +3003,41 @@
           "you": "Bireyler için planlar gösteriliyor.",
           "teams": "Ekipler ve şirketler için planlar gösteriliyor."
         },
-        "orMore": "{{n}} veya daha fazla",
-        "mayBeFree": "Ücretsiz olabilir: koşulları karşılayıp karşılamadığınızı kontrol edin"
+        "size": {
+          "label": "En büyük uygulama"
+        },
+        "apps": {
+          "label": "Uygulama sayısı",
+          "valueOne": "1 uygulama",
+          "valueMany": "{{n}} uygulama",
+          "valueMore": "{{n}} üzeri uygulama",
+          "tip": "Veritabanı, dosyaları ve ayarlarıyla tek bir uygulama. Veritabanı ve yüklenen dosyalarıyla bir web mağazası tek bir uygulamadır. Kopyalar sayılmaz. Plan tablosu uygulamaya depo der."
+        },
+        "over": "{{n}} üzeri",
+        "included": {
+          "same": "{{list}} sınırına kadar fiyat aynı.",
+          "onlyAnyPeople": "Kişi sayısı ne olursa olsun fiyat aynı.",
+          "free": "Tek kişi için {{list}} sınırına kadar ücretsiz.",
+          "full": "Bu boyut, fiyata dahil olan her şeyi kullanıyor.",
+          "size": "uygulama başına {{n}} GB",
+          "sameAnyPeople": "Kişi sayısı ne olursa olsun {{list}} sınırına kadar fiyat aynı."
+        },
+        "overShort": ">{{n}}",
+        "orMoreShort": "{{n}}+"
       },
       "faq": {
         "heading": "Sıkça Sorulan Sorular",
         "items": [
           {
             "id": "machines",
-            "answer": "Çalıştırdığınız veya sahip olduğunuz her sunucu değil, yalnızca aynı anda Rediacc işi yapan makineler sayılır; kuralın tamamı plan tablosunun hemen altındadır. Her fiziksel veya sanal makine bir kez sayılır, üzerinde alınan kopyalar ayrıca sayılmaz ve bir kümenin her düğümü, bir uygulama ve verileri üzerine yerleştirildiği andan itibaren ayrı bir makine olarak sayılır.",
+            "answer": "Lisans, sahip olduğunuz her sunucuyu değil, Rediacc işi yapan makineleri kapsar: her seferinde bir makine ve ayda en fazla {{perLicense}} farklı makine. Kuralın tamamı plan tablosunun hemen altındadır. Her fiziksel veya sanal makine bir kez sayılır, üzerinde alınan kopyalar ayrıca sayılmaz ve bir kümenin her düğümü, bir uygulama ve verileri üzerine yerleştirildiği andan itibaren ayrı bir makine olarak sayılır.",
             "linkLabel": "Makineler nasıl sayılır",
             "question": "Makineler nasıl sayılır?"
           },
           {
             "id": "licenses",
-            "answer": "Sahip olduğunuz her sunucu için bir tane değil, aynı anda Rediacc işi yapan her makine için bir tane: çoğunlukla yalnızca çalışan {{exampleMachines}} sunucu genellikle {{exampleMachines}} lisanstan çok daha azını gerektirir. {{date}} tarihinden itibaren tek lisans ayrıca ayda en fazla {{perLicense}} farklı makineyi kapsar; bu yüzden bir ay içinde {{exampleMachines}} farklı makinede yapılan yeni işler için en az {{exampleLicenses}} lisans gerekir. Professional 1 ile 5, Business 1 ile 39 arasında lisansla satılır.",
-            "question": "Sunucularım için kaç lisansa ihtiyacım var?"
+            "answer": "Bir ayda üzerinde çalıştığınız her {{perLicense}} farklı makine için en az bir, aynı anda Rediacc işi yapan her makine için de bir lisans. Bir ayda {{exampleMachines}} farklı makinede yapılan yeni işler, her seferinde bir makine olmak üzere, en az {{exampleLicenses}} lisans gerektirir; bunların daha fazlasında aynı anda çalışmak her biri için bir lisans gerektirir. Aylık sınır {{date}} tarihinden itibaren uygulanır. Her lisans belirli sayıda depo barındırdığından, uygulama sayınız da bu sayıyı artırabilir. Professional 1 ile 5, Business 1 ile 39 arasında lisansla satılır.",
+            "question": "Makinelerim için kaç lisansa ihtiyacım var?"
           },
           {
             "id": "limit",
@@ -3039,7 +3062,7 @@
           {
             "id": "start",
             "question": "Ödeme yapmadan başlayabilir miyim?",
-            "answer": "Evet, üç yolla ve herhangi bir süre sınırı olmadan: Ücretsiz Lisans hesap gerektirmez, Ücretsiz hesap ödeme bilgisi gerektirmez ve Professional, koşulları karşılayanlar için ücretsizdir. Bir Rediacc iş ortağı ayrıca 30 günlük bir Enterprise lisansı da sağlayabilir."
+            "answer": "Evet, üç yolla: Ücretsiz Lisans hesap gerektirmez, Ücretsiz hesap ödeme bilgisi gerektirmez ve Professional, koşulları karşılayanlar için ücretsizdir. Bir Rediacc iş ortağı ayrıca 30 günlük bir Enterprise lisansı da sağlayabilir."
           },
           {
             "id": "programmes",
@@ -3089,9 +3112,8 @@
       },
       "hero": {
         "title": "Rediacc fiyatlandırması",
-        "subtitle": "Lisans satın alırsınız. Tek lisans, bir makinenin aynı anda Rediacc işi yapmasını sağlar; aradaki sürede yalnızca çalışmaya devam eden sunucular sayılmaz ve tek lisans ayda en fazla {{perLicense}} farklı makineyi kapsar. Ücretli planlar lisans başına aylık {{price}} fiyatından başlar.",
-        "start": "Ücretsiz başlamanın üç yolu var: hesapsız, ücretsiz bir hesapla veya koşulları karşılıyorsanız ücretsiz Professional ile.",
-        "glossary": "Bu sayfadaki terimler: makine, Rediacc çalıştıran bir bilgisayar veya sanal makinedir; depo, veritabanı ve dosyalarıyla birlikte tek bir uygulamadır; sunucu, bir deponun çalışan kopyasıdır."
+        "subtitle": "Ücretli planlar lisans başına aylık {{price}} fiyatından başlar.",
+        "start": "Hesapsız, ücretsiz bir hesapla veya koşulları karşılıyorsanız ücretsiz Professional ile ücretsiz başlayın."
       },
       "meta": {
         "description": "Hesapsız ya da ücretsiz bir hesapla ücretsiz başlayın. Professional, koşulları karşılayanlar için ücretsizdir; ücretli planlar faturalanır. Gizli ücret yok.",
@@ -3292,6 +3314,44 @@
           "perMonth": "/ay",
           "orYearly": "veya yıllık {{price}}",
           "orYearlySave": "veya yıllık {{price}} (%{{percent}} tasarruf)"
+        }
+      },
+      "without": {
+        "heading": "Rediacc, kullandığınız araçlara ne ekler",
+        "lead": "Rediacc her seferinde tek bir uygulama üzerinde, verileriyle birlikte çalışır. Uygulamayı aynı sunucuda aslının yanına kopyalar, yedekler ve başka bir sağlayıcıdaki sunucuya taşır. Bazı işlerde diğer araçlar daha iyidir veya daha ucuzdur; tablolar hangileri olduğunu gösterir.",
+        "tabsLabel": "Rediacc neyle karşılaştırılsın",
+        "pickerLabel": "Rediacc'i şununla karşılaştır",
+        "rowHeader": "Özellik",
+        "provider": {
+          "tab": "Sağlayıcı anlık görüntüleri",
+          "intro": "Rediacc bu sağlayıcıların sunucularında çalışır. Onların yerini almaz. Sunucu da faturası da sizde kalır.",
+          "cheaper": "Bir veya iki küçük sunucunun yedeği için sağlayıcının kendi yedekleri bir Rediacc lisansından ucuzdur."
+        },
+        "backup": {
+          "tab": "Yedekleme ürünleri",
+          "intro": "Bu ürünler birçok makine türünü yedekler. Rediacc Linux konteynerlerindeki uygulamaları yedekler ve her yedek, verileriyle birlikte tek bir uygulama içerir.",
+          "cheaper": "Bu ürünler daha fazla makine türünü kapsar ve daha ucuz olabilir. Veeam'in Community Edition sürümü en fazla {{count}} iş yükü için ücretsizdir."
+        },
+        "panel": {
+          "tab": "Dağıtım panelleri",
+          "intro": "Dağıtım paneli kodunuzu bir sunucuya koyar. Rediacc ise orada çalışan uygulamayı verileriyle birlikte kopyalar, yedekler ve taşır.",
+          "cheaper": "Coolify kendi sunucunuzda ücretsizdir, Laravel Forge ise bir Rediacc lisansının fiyatının altından başlar. Üçü de Git'ten dağıtım yapar. Rediacc yapmaz."
+        },
+        "price": {
+          "label": "Liste fiyatı. KDV eklenebilir. Sunucunuz dahil değildir.",
+          "rediacc": "Professional: lisans başına aylık {{monthly}} veya yıllık {{annual}}. Ücretsiz planlar vardır."
+        },
+        "vm": {
+          "heading": "Bugün sanal makine mi kullanıyorsunuz?",
+          "body": "Rediacc, halihazırdaki Linux sanal makinenize kurulur. rdc repo import-check komutu bir Linux sunucusunu SSH üzerinden, hiçbir şeyini değiştirmeden inceler. Bulduğu her uygulama için bir Rediacc deposuna taşınıp taşınamayacağını söyler ve taşınabilenler için değişiklikleri ve komutları listeler. Konteyner dışındaki uygulamalar için önce bir konteyner gerekir. İşletim sistemi olduğu yerde kalır.",
+          "link": "Taşıma rehberini okuyun"
+        },
+        "sources": {
+          "summary": "Kaynaklar, {{date}} tarihinde okundu",
+          "readOn": "{{date}} tarihinde okundu",
+          "mark": "Kaynak {{n}}: {{publisher}}, {{date}} tarihinde okundu",
+          "rights": "Ürün adları sahiplerinin ticari markalarıdır; sahiplerinin bu sayfada hiçbir payı yoktur. Fiyatlar ve özellikler, okuduğumuz gün sağlayıcıların yayımladıklarıdır ve bölgeye ve plana göre değişebilir.",
+          "correct": "Bir hata mı buldunuz? Bize bildirin, düzeltelim."
         }
       }
     },
@@ -7812,13 +7872,13 @@
           "title": "Kubernetes Kümesini Fork'la veya Taşı | Rediacc"
         },
         "problem": {
-          "description": "Kubernetes uygulamalarınızı taşınabilir yaptı. Kümeyi değil. Veriler tek bir veri merkezinde kalır. Onu taşımak yeniden kurmak demektir: yeni node'lar, yeni depolama, yedekten geri yükleme, hepsi test. Çoğu ekip taşınmıyor hiç. Ve sağlayıcıları bunu iyi bilirler.",
+          "description": "Kubernetes uygulamaları taşınabilir yaptı. Kümenin kendisi ise taşınabilir değil. Veriler tek bir veri merkezinde durur. Kümeyi taşımak yeniden kurma projesi demektir: yeni node'lar, yeni depolama, yedekten geri yükleme, her şeyi yeniden test etme. Bu yüzden çoğu ekip hiç taşınmaz.",
           "statCallouts": [
             {
               "number": "0,09 $/GB",
               "ref": 1,
-              "source": "AWS/Azure/GCP Pricing 2024",
-              "text": "verinin dışarı taşınması için alınan ücretler; ayrılmayı pahalı kılmak için tasarlanmıştır"
+              "source": "Amazon S3 Pricing 2024",
+              "text": "Amazon S3'ten internete veri aktarımı ücreti (ayda ilk 10 TB)"
             }
           ],
           "timeline": {
@@ -9155,7 +9215,7 @@
           "title": "Sağlayıcılar Arasında Taşıma - Özel Biçim Yok | Rediacc"
         },
         "problem": {
-          "description": "Fiyat iyiyken kaydoldunuz. Şimdi takıldınız. Taşınmak aylar alacaktı. Verileriniz onların formatında. Araçlarınız onların API'lerine bağlı. Ayrılamayacağınızı biliyorlar. Bu yüzden fiyat artıyor.",
+          "description": "Kaydolurken fiyat iyiydi. Şimdi taşınmak aylar sürer. Veriler onların formatında. Araçlar onların sistemlerine bağlı. Fiyat artarsa ayrılmak yavaş ve maliyetlidir.",
           "statCallouts": [
             {
               "number": "27%",
@@ -9172,8 +9232,8 @@
             {
               "number": "$0,09/GB",
               "ref": 3,
-              "source": "AWS/Azure/GCP Pricing 2024",
-              "text": "ayrılmayı tasarım gereği pahalı hale getiren çıkış ücretleri"
+              "source": "Amazon S3 Pricing 2024",
+              "text": "Amazon S3'ten internete veri aktarımı ücreti (ayda ilk 10 TB)"
             }
           ],
           "timeline": {
@@ -9203,7 +9263,7 @@
               }
             ]
           },
-          "title": "Sağlayıcı bağımlılığı sizi kötü fiyatlandırmayla tuzağa düşürür"
+          "title": "Sağlayıcı bağımlılığı fiyat artışını reddetmeyi zorlaştırır"
         },
         "references": {
           "items": [
@@ -12584,6 +12644,122 @@
     },
     "video": {
       "title": "Rediacc nasıl çalışır"
+    }
+  },
+  "market": {
+    "answers": {
+      "yes": "Evet",
+      "no": "Hayır",
+      "notStated": "{{publisher}} belgelerinde buna dair bir ifade bulamadık"
+    },
+    "capabilities": {
+      "copyHolds": "Bir kopyanın içerdiği",
+      "runACopy": "Kopyanın çalıştığı yer",
+      "moveProvider": "Başka bir sağlayıcıya taşınma",
+      "wholeMachine": "İşletim sistemiyle birlikte tüm makineyi kopyalar",
+      "startFromBackup": "Bir yedekten neyi başlatabilirsiniz",
+      "restoreElsewhere": "Başka bir yere geri yükleme",
+      "protects": "Tüm makineleri ve Windows'u yedekler",
+      "lockedBackups": "Yedekleri belirli bir süre silinmeye karşı kilitler",
+      "copyWithData": "Gerçek verilerle bir test kopyası",
+      "backupHolds": "Bir yedeğin içerdiği",
+      "moveServer": "Uygulamayı başka bir sunucuya taşıma",
+      "deployOnPush": "Git'e push yaptığınızda dağıtır"
+    },
+    "values": {
+      "oneApp": "Veritabanı, dosyaları ve ayarlarıyla tek bir uygulama.",
+      "oneAppLimit": "Uygulama çalışırken alınırsa elektrik kesintisi sonrasındaki durumdur. Varsayılan olarak yalnızca bellekte tutulanlar birlikte gelmez.",
+      "serverDisk": "Sunucunun diski. Bağlı birimler dahil değildir.",
+      "serverDiskVolumesApart": "Sunucunun diski. Bağlı birimler dahil değildir; onların kendi anlık görüntüleri vardır.",
+      "serverVolumes": "Bir sunucunun tek diski veya tüm diskleri.",
+      "sameServer": "Aynı sunucuda, aslının yanında. Kopyalar değiştirmedikleri diski paylaşır.",
+      "sameServerLimit": "Çalışan her kopya kendi belleğine ve CPU'suna ihtiyaç duyar.",
+      "newServer": "Anlık görüntüden oluşturulan yeni bir sunucuda.",
+      "newServerOrDisk": "Yeni bir sunucuda veya mevcut bir sunucunuza bağlanan yeni bir diskten.",
+      "supportedServer": "Desteklenen bir Linux sunucusuna.",
+      "rsyncFiles": "Anlık görüntü olarak değil: anlık görüntüler indirilemez. DigitalOcean, dosyaları kopyalamak için rsync gibi araçlar önerir.",
+      "exportImage": "Bir imajı sanal makine dosyası olarak dışa aktararak, sınırlamalarla. Örneğin şifreli anlık görüntülü imajlar dışa aktarılamaz.",
+      "containersOnly": "Rediacc, Linux konteynerlerinde çalışan uygulamaları kopyalar.",
+      "containersOnlyLimit": "İşletim sistemi, Windows ve konteyner dışındaki yazılımlar kapsanmaz.",
+      "startAnyBackup": "Uygulamanın tamamı, yeni bir adla, aynı sunucuda aslının yanında veya başka bir sunucuda.",
+      "startAnyBackupLimit": "Yedek uygulama çalışırken alındıysa elektrik kesintisi sonrasındaki durumdur.",
+      "cometMachines": "Sanal makine olarak geri yüklenen makineler. Örneğin bir disk imajı yedeğinden Proxmox'a.",
+      "isolatedLab": "Yamaları ve yükseltmeleri test etmek için yalıtılmış bir laboratuvardaki veya dakikalar içinde kurtarılan makineler.",
+      "ec2AndTests": "Tüm bir EC2 sunucusu veya diğer AWS kaynakları. Test geri yüklemeleri zamanlanarak çalıştırılabilir.",
+      "anyLinuxServer": "Desteklenen bir Linux sunucusuna.",
+      "veeamClouds": "AWS, Azure, Google Cloud ve Oracle Cloud gibi ortamlara.",
+      "awsBackupRegions": "Diğer AWS bölgelerine. VMware makineleri VMware'e veya EC2'ye de geri dönebilir.",
+      "cometOtherDevice": "Başka bir cihaza veya Proxmox, VMware ve Hyper-V arasında.",
+      "linuxContainers": "Rediacc, Linux konteynerlerinde çalışan uygulamaları yedekler.",
+      "linuxContainersLimit": "Yalnızca desteklenen Linux sistemlerinde.",
+      "veeamProtects": "Sanal makineler, Windows ve Linux sunucuları, dizüstü bilgisayarlar ve dosya paylaşımları.",
+      "awsProtects": "AWS hizmetleri ile AWS dışındaki VMware makineleri, Windows ve Linux sunucuları.",
+      "cometProtects": "Windows, macOS ve Linux makineleri, sanal makineler ve Microsoft 365.",
+      "delayedDeletion": "Rediacc tarafından barındırılan yedeklemede silmeler varsayılan olarak {{days}} gün bekler ({{min}} ile {{max}} arası) ve o zamana kadar geri alınabilir.",
+      "delayedDeletionLimit": "Depolamanın kendisi kilitli değildir; bir sahip veya yönetici bekleme süresinin dolmasını bekleyebilir.",
+      "hardenedRepository": "Güçlendirilmiş bir depoda (hardened repository).",
+      "vaultLock": "AWS Backup Vault Lock ile.",
+      "objectLock": "Destekleyen depolamada S3 Object Lock ile.",
+      "copiedTogether": "Uygulama, veritabanı ve dosyalar birlikte.",
+      "copiedTogetherLimit": "Uygulama çalışırken kopyalanırsa elektrik kesintisi sonrasındaki durumdur.",
+      "cloneWithData": "Bir klon, adlandırılmış birimlerdeki verileri içerebilir. Çalışan uygulama kopyalanırken durur. Bind mount'lar ve ayrı veritabanları dahil değildir. Pull request önizlemesi verileri getirmez.",
+      "ploiStaging": "Bir staging sitesi. Ploi yalnızca dosyaları kopyalar, veritabanını kopyalamaz.",
+      "wholeAppSnapshot": "Uygulamanın tamamı: veritabanı, dosyalar ve ayarlar.",
+      "wholeAppSnapshotLimit": "Uygulama çalışırken alınırsa elektrik kesintisi sonrasındaki durumdur. Tamamen temiz bir kopya için önce uygulamayı durdurun.",
+      "dumpsAndArchives": "Veritabanı yedekleri ve ayrı dosya arşivleri. Coolify, arşivleme sırasında değişen dosyaların tutarsız olabileceği konusunda uyarır ve önce konteynerleri durdurabilir.",
+      "forgeDatabaseBackups": "Business planında veritabanı yedekleri. Dosyalarla ilgili bir ifade bulamadık.",
+      "ploiBackups": "Pro ve Unlimited planlarında veritabanı yedekleri ve dosya yedekleri.",
+      "oneCommandMove": "Tek komut, uygulamayı çalışırken kopyalar ve diğer sunucuda başlatır.",
+      "oneCommandMoveLimit": "Son değişiklikler için durur.",
+      "coolifyClone": "Aynı Coolify'ın başka bir sunucusunda, istek üzerine adlandırılmış birimlerle bir klon. Verileri kopyalanırken çalışan uygulama durur. Bind mount'lar kopyalanmaz.",
+      "ploiClone": "Pro ve Unlimited planlarında siteler başka sunuculara klonlanabilir.",
+      "deployByCommand": "Dağıtım, çalıştırdığınız bir komut veya kendi pipeline'ınızdaki bir adımdır."
+    },
+    "items": {
+      "snapshots": "Anlık görüntüler",
+      "dailyBackups": "Günlük yedekler",
+      "weeklyBackups": "Haftalık yedekler",
+      "usageBackups": "Kullanıma göre yedekler",
+      "snapshotsUsEast": "Anlık görüntüler, N. Virginia",
+      "snapshotsFrankfurt": "Anlık görüntüler, Frankfurt",
+      "veeamFoundation": "Foundation sürümü",
+      "communityEdition": "Community Edition",
+      "diskBackupsUsEast": "Disk yedekleri, N. Virginia",
+      "selfHostedPlans": "Kendi sunucunuzda",
+      "cometHosted": "Comet tarafından barındırılan",
+      "selfHosted": "Kendi sunucunuzda",
+      "cloud": "Coolify Cloud",
+      "cloudFurther": "Her ek sunucu",
+      "hobbyPlan": "Hobby",
+      "growthPlan": "Growth",
+      "businessPlan": "Business",
+      "freePlan": "Ücretsiz plan",
+      "basicPlan": "Basic",
+      "proPlan": "Pro",
+      "unlimitedPlan": "Unlimited"
+    },
+    "units": {
+      "gbMonth": "{{item}}: GB başına aylık {{price}}.",
+      "fromGbMonth": "{{item}}: GiB başına aylık {{price}} fiyatından başlar.",
+      "month": "{{item}}: aylık {{price}}.",
+      "fromMonth": "{{item}}: aylık {{price}} fiyatından başlar.",
+      "fromMonthPlusMachines": "{{item}}: aylık {{price}} fiyatından başlar, ayrıca makine başına {{perMachine}} fiyatından başlayan ücret.",
+      "monthOneServer": "{{item}}: aylık {{price}}; kendinize ait bir sunucu ve ek olarak Laravel VPS sunucuları için.",
+      "serversMonth": "{{item}}: en fazla {{count}} sunucu için aylık {{price}}.",
+      "instancesYear": "{{item}}: {{count}} örnek için yıllık {{price}}.",
+      "percentOfServer": "{{item}}: sunucu fiyatının {{price}} kadarı.",
+      "free": "{{item}}: ücretsiz.",
+      "freeOneServer": "{{item}}: bir sunucu.",
+      "freeWorkloads": "{{item}}: en fazla {{count}} iş yükü için ücretsiz.",
+      "seeVendor": "Fiyat için {{publisher}} sayfasına bakın."
+    },
+    "notes": {
+      "compressedSize": "Sıkıştırılmış boyut üzerinden faturalanır.",
+      "lastKept": "Son {{kept}} tanesi saklanır.",
+      "ownUseOnly": "Yalnızca kendi kullanımınız içindir, başkalarına hizmet vermek için değil.",
+      "awsBackupCharges": "Asgari ücret ve kurulum ücreti yoktur. Geri yüklemeler ücretlidir.",
+      "pricePerMachine": "Her makine için de ücret alınır.",
+      "ploiFree": "Bir site ve ayda {{deployments}} dağıtım."
     }
   }
 }
