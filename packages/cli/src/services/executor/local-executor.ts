@@ -146,7 +146,17 @@ class LocalExecutorService {
 
     // A job still running past its window may already have created repos, but the identity refresh needs the finished repo on disk. The `identityRefresh` plan step (packages/cli/src/services/jobs/plans.ts) is meant to run it when the job is seen to finish; the step runner is not wired to repo verbs until PLAN-detached-jobs J16, so until then a backgrounded create refreshes no identity.
     if (result.success && result.state !== 'running' && !options.deferIdentityRefresh) {
-      await maybeRefreshRepoIdentity(options, machine, sshPrivateKey, remoteRenetPath, sftp);
+      // Warn-only, like the `identityRefresh` job step: renet already did the work, and a thrown refresh turned it into a failure whose record the caller never wrote (a `repo commit` image no config names). Licence enforcement is renet's, on the blob the machine holds.
+      try {
+        await maybeRefreshRepoIdentity(options, machine, sshPrivateKey, remoteRenetPath, sftp);
+      } catch (error) {
+        outputService.warn(
+          t('warnings.licenseIdentityRefreshFailed', {
+            machine: options.machineName,
+            reason: error instanceof Error ? error.message : String(error),
+          })
+        );
+      }
     }
 
     const operationDurationMs = result.operationDurationMs ?? result.durationMs;
