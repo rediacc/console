@@ -23,6 +23,8 @@ Measured 2026-12-18 to 2026-12-22 with `scripts/dev/proof_stats.py`: 16 cycles, 
 - R5 (ASKED:2026-12-22T09:17Z) An engine change that only reaches commands is proven by a separate check with no restart: the new engine is installed and a command works on one repository. `renet-live` stays as it is.
 - R6 (ASKED:2026-12-22T09:17Z) A full restart round may touch every repository between 02:00 and 06:00, and at any other time every repository outside an exclude list: `cloud`, and `mail` since ASKED:2026-12-22T11:06Z. No check or drill uses either one at any hour. Both may restart in the night window, and the machine-wide licence renewal that a repository create or delete triggers may include them (ASKED:2026-12-22T11:20Z).
 - R7 (ASKED:2026-12-22T09:17Z) The restart round overlaps the settling of at most two repositories and stops at the first failure.
+- R8 (ASKED:2026-12-22T12:38Z) The bench portal driver (PA14) is built before the automatic start (PA8).
+- R9 (ASKED:2026-12-22T15:26Z) The night window of R6 is German time, and a full restart starts by 05:15 so that a round of about 34 minutes ends before 06:00. The tool enforces the list and the window for its own runs; hand-typed commands keep the written rule only.
 
 ## Boxes
 
@@ -52,6 +54,7 @@ Wire: none -- every box changes the running cycle or its checks and is live once
 - [ ] PA10 [lead] The VM proof is keyed on the engine's source identity (R3). Accept: a test-only engine commit reuses the proof and a code change does not, rc 0.
 - [ ] PA11 [lead] The no-restart check and its guard (R5), falling back to `renet-live` on any doubt. Accept: red-first tests for a daemon change, an unlisted file and a failed package listing, rc 0.
 - [ ] PA12 [lead] The exclude list, a repeatable `--repo` and the night window (R6). Accept: a day round leaves `cloud` alone and says so, a night round restarts it; tests rc 0.
+  - (partial 2026-12-22) The list and the night window are in the proof tool (`.ci/rediacc_ci/proof/protected.py`): a step naming `cloud` or `mail` is refused at any hour, and an engine update or full restart outside 02:00 to 05:15 German time is held. Left: the repeatable `--repo`, so a day round can restart the other repositories.
   (corrected ASKED:2026-12-22T11:06Z) The list holds `cloud` and `mail`, and the accept covers both.
   Depends on: PA4.
 - [ ] PA13 [lead] Registrations of the hand drills whose check already exists, and the website deploy in the cycle. Accept: `collect_boxes` returns them; tests rc 0.
