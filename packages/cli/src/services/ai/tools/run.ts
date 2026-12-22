@@ -74,6 +74,22 @@ function policyAnswer(
 }
 
 /**
+ * The gate of one call: the grant an approval left for its exact command is spent once and then
+ * answers every slot that holds the call, so one approval lets the call through the repeat guard, the
+ * turn budget, a policy confirmation and the mode's hold together.
+ */
+function oneGrantGate(gate: AiToolGate): AiToolGate {
+  let spent = false;
+  return {
+    ...gate,
+    takeGrant: (command) => {
+      spent ||= gate.takeGrant(command);
+      return spent;
+    },
+  };
+}
+
+/**
  * The checked call the guard pipeline reads, and the answer for it: null when it may run, the
  * refusal or approval request otherwise. The slots run in Design 1's order (guards/registry.ts);
  * two are core steps (guards/pipeline.ts) wired here because they consume grants. `decide` answers policy first; a
@@ -89,7 +105,7 @@ async function decideCall(
   toolCallId: string
 ): Promise<{ answer: AiToolResult | null; call: GuardCall }> {
   const { entry } = prepared;
-  const { gate } = ctx;
+  const gate = oneGrantGate(ctx.gate);
   const { params, positionals } = request;
   const machineName = targetFrom(entry.machineOption, entry.machinePositional, params, positionals);
   const target = await resolveExecutorTarget(

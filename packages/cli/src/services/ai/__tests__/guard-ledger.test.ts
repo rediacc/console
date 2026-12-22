@@ -19,6 +19,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRedactor } from '../../redact/redactor.js';
 import type { DispatchOutcome } from '../../serve/command-dispatch.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
+import { argvHashOf } from '../approvals.js';
 import {
   AI_REPEAT_AFTER_FAILURE,
   AI_REPEAT_REPLAYED,
@@ -28,7 +29,13 @@ import {
 } from '../guards/ledger.js';
 import { type AiConversationFacts, TEST_GATE } from '../guards/pipeline.js';
 import { GUARD_MODULES } from '../guards/registry.js';
-import { type AiToolContext, type AiToolGate, type AiToolRun, runAiTool } from '../tools.js';
+import {
+  type AiToolContext,
+  type AiToolGate,
+  type AiToolResult,
+  type AiToolRun,
+  runAiTool,
+} from '../tools.js';
 
 const OWNER: SessionPrincipal = {
   orgId: 'org-1',
@@ -174,6 +181,39 @@ describe('the repeat guard', () => {
     expect(await runAiTool(ctx, spec('repo_up'), { ref: 'shop:b' }, nextCall())).toMatchObject({
       status: 'ok',
     });
+    expect(runs).toHaveLength(2);
+  });
+
+  it('an approved retry after a failure runs once; the next change on the repo asks again', async () => {
+    const { runs, run } = recorder((request) =>
+      request.prepared.entry.pathKey === 'repo exec' ? { success: false, exitCode: 1 } : {}
+    );
+    const grants = new Set<string>();
+    const ctx = contextOf(run, turn('1'));
+    // The chat's gate: every change waits for its card, and an approval leaves one grant for its exact argv.
+    ctx.gate = {
+      ...ctx.gate,
+      hold: () => Promise.resolve({ code: 'AI_HOLD_ASK', reason: 'waits' }),
+      takeGrant: (command) => grants.delete(argvHashOf(command)),
+    };
+    const approve = (held: AiToolResult) => {
+      if (held.status !== 'approval_required') throw new Error('the change was not held');
+      grants.add(argvHashOf(held.command));
+    };
+    const exec = { ref: 'shop:trial', cmd: 'touch /x' };
+    approve(await runAiTool(ctx, spec('repo_exec'), exec, nextCall()));
+    expect(await runAiTool(ctx, spec('repo_exec'), exec, nextCall())).toMatchObject({
+      status: 'failed',
+    });
+    const up = () => runAiTool(ctx, spec('repo_up'), { ref: 'shop:trial' }, nextCall());
+    const held = await up();
+    expect(held).toMatchObject({ status: 'approval_required', code: AI_REPEAT_AFTER_FAILURE });
+    approve(held);
+    expect(await up()).toMatchObject({ status: 'ok' });
+    expect(runs).toHaveLength(2);
+    expect(grants.size).toBe(0);
+    const down = await runAiTool(ctx, spec('repo_down'), { ref: 'shop:trial' }, nextCall());
+    expect(down).toMatchObject({ status: 'approval_required', code: AI_REPEAT_AFTER_FAILURE });
     expect(runs).toHaveLength(2);
   });
 

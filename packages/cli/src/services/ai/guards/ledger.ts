@@ -14,7 +14,7 @@
  *     and retries does not run the command twice. A refused or held call never reaches `shape`, so
  *     it is not recorded, and its retry (after a recovery point, say) runs;
  *   - after a failed state-changing call on a repo, further changes on that repo stop for the turn
- *     and the executor asks.
+ *     and the executor asks; an approval of exactly that call lets it run.
  *
  * Scope: one ledger per user turn of one conversation of one principal, keyed over the dispatcher's
  * requestId (guards/pipeline.ts `AiConversationFacts.requestIdOf`, `<conversation>:<toolCallId>`):
@@ -171,7 +171,7 @@ function repeatCheck(call: GuardCall): GuardStop | null {
     return { verdict: 'refused', code: AI_REPEAT_REPLAYED, reason: replayReason(recorded) };
   }
   const repo = repoOf(call);
-  if (repo !== null && ledger.failedRepos.has(repo)) {
+  if (repo !== null && ledger.failedRepos.has(repo) && !call.gate?.takeGrant(call.command)) {
     return {
       verdict: 'held',
       code: AI_REPEAT_AFTER_FAILURE,

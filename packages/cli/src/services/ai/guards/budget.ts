@@ -129,7 +129,7 @@ export function turnBudgetGuard(
     check(call): GuardStop | null {
       if (!changesState(call)) return null;
       const over = overBudget(call, turnBudgetOf(settingsOf(call)));
-      if (over === null) return null;
+      if (over === null || call.gate?.takeGrant(call.command)) return null;
       return {
         verdict: 'held',
         code: AI_TURN_BUDGET,

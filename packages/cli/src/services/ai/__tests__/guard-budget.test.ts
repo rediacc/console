@@ -17,6 +17,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRedactor } from '../../redact/redactor.js';
 import type { DispatchOutcome } from '../../serve/command-dispatch.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
+import { argvHashOf } from '../approvals.js';
 import {
   AI_TURN_BUDGET,
   orgTurnBudgetSettings,
@@ -149,6 +150,27 @@ describe('the turn budget', () => {
       expect(held).toMatchObject({ status: 'approval_required', code: AI_TURN_BUDGET });
       expect((held as { reason: string }).reason).toMatch(/5 state-changing calls/);
     }
+  });
+
+  it('an approved call over the budget runs once, and the one after it asks again', async () => {
+    const { runs, run } = recorder();
+    const grants = new Set<string>();
+    const ctx = contextOf(run, turn('1'));
+    ctx.gate = { ...ctx.gate, takeGrant: (command) => grants.delete(argvHashOf(command)) };
+    for (const ref of ['shop:trial', 'shop:b', 'shop:c']) {
+      await runAiTool(ctx, spec('repo_up'), { ref }, nextCall());
+    }
+    const fourth = () => runAiTool(ctx, spec('repo_up'), { ref: 'shop:d' }, nextCall());
+    const held = await fourth();
+    if (held.status !== 'approval_required') throw new Error('the fourth repo was not held');
+    grants.add(argvHashOf(held.command));
+    expect(await fourth()).toMatchObject({ status: 'ok' });
+    expect(runs).toHaveLength(4);
+    expect(grants.size).toBe(0);
+    const next = await runAiTool(ctx, spec('repo_down'), { ref: 'shop:trial' }, nextCall());
+    expect(next).toMatchObject({ status: 'ok' });
+    const sixth = await runAiTool(ctx, spec('repo_down'), { ref: 'shop:b' }, nextCall());
+    expect(sixth).toMatchObject({ status: 'approval_required', code: AI_TURN_BUDGET });
   });
 
   it('a fourth repo in one turn asks', async () => {
