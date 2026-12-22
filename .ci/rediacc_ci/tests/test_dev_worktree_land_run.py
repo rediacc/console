@@ -1356,6 +1356,21 @@ def test_all_a_land_resumed_after_a_red_check_runs_the_check_it_still_owes(repo)
     assert not any("test -f fixed" in line for line in lines), "a green check is owed no more"
 
 
+def test_all_a_land_stopped_between_the_picks_and_the_check_still_owes_it(repo, monkeypatch):
+    """Review 83ed1168.1: a red generate or shard placement returned before the owed check was written down."""
+    message = boxed_message("Land-Check: touch checked.ran\n")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    calls = Calls(repo)
+    with monkeypatch.context() as patch:
+        patch.setattr(run, "_place_and_commit", lambda *_a, **_k: False)
+        rc, lines = land_all(repo, [sha], calls, messages={sha: message})
+    assert rc == 1, lines
+    assert not (repo / "checked.ran").exists()
+    rc, lines = land_all(repo, [], calls)
+    assert rc == 0, lines
+    assert (repo / "checked.ran").is_file(), lines
+
+
 def test_all_an_owed_check_that_cannot_be_read_refuses(repo):
     path = run.owed_path(repo, "lease-x")
     path.parent.mkdir(parents=True, exist_ok=True)

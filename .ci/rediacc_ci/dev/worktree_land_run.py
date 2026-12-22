@@ -2954,22 +2954,8 @@ def _land_all_locked(plan, me, steps, run, **kw):
         bench_unapplied=kw["bench_unapplied"],
         ctx=ctx,
     )
-    if run.step("picks", rc):
-        return 1
-    messages = [
-        plan.messages.get(sha, "")
-        for sha in [*(s for _k, _d, shas in plan.subs for s in shas), *plan.console]
-    ]
-    if run.step("generate", 0 if _generate(plan, run, ctx, before, messages) else 1):
-        return 1
-    # Working-tree design 5: the placement and its manifest commit run before the check, as the batch's do, so the check judges the tree the land leaves.
-    if not _place_and_commit(
-        plan.live, run, kw["shard_check"] or SHARD_CHECK, [plan.lease_id], messages
-    ):
-        emit(
-            "stop: the shard placement or the commit of its manifests failed; the lease is landed and not checked or ticked"
-        )
-        return 1
+    messages = planned
+    # Written before the picks' own verdict is read: a pick that failed halfway leaves the ones before it on HEAD, and every stop from here to the green check owes the same check (review 83ed1168.1).
     if owed:
         emit(
             "note: a landing of %s stopped before a green check, so its commits already on HEAD are checked now"
@@ -2978,7 +2964,7 @@ def _land_all_locked(plan, me, steps, run, **kw):
         messages = list(dict.fromkeys([*owed["messages"], *messages]))
         paths = sorted({*owed["paths"], *(paths or ())}) or None
         ctx.migrations = ctx.migrations or owed["migrations"]
-    if messages:
+    if messages and (ctx.landed or not rc):
         write_owed(
             plan.live,
             plan.lease_id,
@@ -2989,13 +2975,22 @@ def _land_all_locked(plan, me, steps, run, **kw):
                 "migrations": bool(ctx.migrations),
             },
         )
-        if any(x.startswith(SHARED_SRC) for x in paths or ()) and run.step(
-            "build shared", rebuild_shared(plan.live, emit)
-        ):
-            emit(
-                "stop: the shared package does not build; the picks stay landed and the lease is kept"
-            )
-            return 1
+    if run.step("picks", rc):
+        return 1
+    if run.step("generate", 0 if _generate(plan, run, ctx, before, messages) else 1):
+        return 1
+    # Working-tree design 5: the placement and its manifest commit run before the check, as the batch's do, so the check judges the tree the land leaves.
+    if not _place_and_commit(
+        plan.live, run, kw["shard_check"] or SHARD_CHECK, [plan.lease_id], messages
+    ):
+        emit(
+            "stop: the shard placement or the commit of its manifests failed; the lease is landed and not checked or ticked"
+        )
+        return 1
+    shared = bool(messages) and any(x.startswith(SHARED_SRC) for x in paths or ())
+    if shared and run.step("build shared", rebuild_shared(plan.live, emit)):
+        emit("stop: the shared package does not build; the picks stay landed and the lease is kept")
+        return 1
     if run.step(
         "check",
         0
