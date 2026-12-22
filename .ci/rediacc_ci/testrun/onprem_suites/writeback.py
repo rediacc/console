@@ -10,13 +10,12 @@ THE SECOND DEVICE is a separate XDG config home (`<daemon home>/device2`) enroll
 from __future__ import annotations
 
 import concurrent.futures
-import json
 import pathlib
 import secrets
 import signal
 from typing import TYPE_CHECKING
 
-from rediacc_ci.testrun.onprem_suites import Result, failed, passed, scenario
+from rediacc_ci.testrun.onprem_suites import Result, cli_data, failed, passed, scenario
 
 if TYPE_CHECKING:
     import subprocess
@@ -27,6 +26,7 @@ if TYPE_CHECKING:
 # One config version per served command: the executor pushes the record once, after the host job settles.
 EXPECTED_VERSIONS = 1
 REPO_SIZE = "1G"
+REPOSITORIES = "/resources/repositories"
 ACCOUNT_CONTAINER = "rediacc-onprem-account"
 STALLED_COMMAND_TIMEOUT_S = 90
 
@@ -84,19 +84,31 @@ def version_count(ctx: Context, home: str) -> int:
     done = ctx.rdc("--output", "json", "vault", "versions", home=home)
     if done.returncode != 0:
         raise RuntimeError("vault versions exited %d: %s" % (done.returncode, _tail(done)))
-    versions = json.loads(done.stdout)
+    versions = cli_data(done.stdout)
     if isinstance(versions, list):
         return len(versions)
     raise RuntimeError("vault versions did not print a JSON list")
 
 
-def listed_repos(ctx: Context, home: str) -> str:
-    done = ctx.rdc("--output", "json", "repo", "list", home=home)
+def listed_repos(ctx: Context, home: str) -> set[str]:
+    """The refs (`name` and `name:tag`) of the repository records the second device reads from the store. `repo list` reads a machine, not the records, so it cannot answer this."""
+    done = ctx.rdc(
+        "--output", "json", "config", "field", "get", "--pointer", REPOSITORIES, home=home
+    )
     if done.returncode != 0:
         raise RuntimeError(
-            "the second device's repo list exited %d: %s" % (done.returncode, _tail(done))
+            "the second device's read of its repositories exited %d: %s"
+            % (done.returncode, _tail(done))
         )
-    return done.stdout
+    data = cli_data(done.stdout)
+    entries = data.get("value") if isinstance(data, dict) else None
+    if entries is None:
+        raise RuntimeError("config field get printed no repository records")
+    return {ref for name, entry in entries.items() for ref in (name, *_tagged(name, entry))}
+
+
+def _tagged(name: str, entry: dict) -> list[str]:
+    return ["%s:%s" % (name, tag) for tag in entry.get("tags") or {}]
 
 
 def check_new_versions(
@@ -143,7 +155,7 @@ def create_pushes_one_version(ctx: Context) -> Result:
         return result
     if name not in listed_repos(ctx, home):
         _delete(ctx, name)
-        return failed("the second device's repo list does not show %s" % name, result.code)
+        return failed("the second device's records do not show %s" % name, result.code)
     removed = _delete(ctx, name)
     if removed.returncode != 0:
         return failed(
@@ -165,7 +177,7 @@ def delete_pushes_one_version(ctx: Context) -> Result:
         ctx, home, lambda: _delete(ctx, name), EXPECTED_VERSIONS, "served repo delete"
     )
     if result.ok and name in listed_repos(ctx, home):
-        return failed("the second device's repo list still shows %s" % name, result.code)
+        return failed("the second device's records still show %s" % name, result.code)
     return result
 
 
@@ -185,9 +197,7 @@ def fork_pushes_one_version(ctx: Context) -> Result:
         "served repo fork",
     )
     if result.ok and "%s:%s" % (name, tag) not in listed_repos(ctx, home):
-        result = failed(
-            "the second device's repo list does not show %s:%s" % (name, tag), result.code
-        )
+        result = failed("the second device's records do not show %s:%s" % (name, tag), result.code)
     for ref in ("%s:%s" % (name, tag), name):
         removed = _delete(ctx, ref)
         if removed.returncode != 0 and result.ok:

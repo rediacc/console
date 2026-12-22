@@ -34,6 +34,11 @@ def done(argv: list[str], rc: int = 0, out: str = "", err: str = "") -> subproce
     return subprocess.CompletedProcess(argv, rc, out, err)
 
 
+def answer(argv: list[str], data: object) -> subprocess.CompletedProcess:
+    """What `rdc --output json` prints: the CLI's envelope around `data`."""
+    return done(argv, 0, json.dumps({"success": True, "data": data, "errors": None}))
+
+
 class FakeStack(onprem_stack.Runtime):
     def __init__(self, sqlite_path: pathlib.Path) -> None:
         super().__init__()
@@ -72,11 +77,9 @@ class FakeStack(onprem_stack.Runtime):
                 self.seed_event(args[2])
             return done(argv)
         if args[:2] == ["repo", "list"]:
-            listing = [
-                {"name": n, "tags": {"latest": {"repositoryGuid": g}}}
-                for n, g in self.entries.items()
-            ]
-            return done(argv, 0, json.dumps(listing))
+            if "--machine" not in args:
+                return done(argv, 2, "", "A target machine (-m) or cluster (--cluster) is required")
+            return answer(argv, [{"name": n, "guid": g} for n, g in self.entries.items()])
         if args[:3] == ["config", "field", "unset"]:
             if self.unset_fails:
                 return done(argv, 1, "", "refused")
@@ -97,7 +100,7 @@ class FakeStack(onprem_stack.Runtime):
                     else "not in any config"
                 )
                 rows.append({"guid": image, "verdict": "orphaned", "reason": reason})
-            return done(argv, 0, json.dumps(rows))
+            return answer(argv, rows)
         if args[:4] == ["repo", "admin", "orphan", "delete"]:
             self.images.discard(args[4].split("@")[0])
             return done(argv)
@@ -179,7 +182,7 @@ def test_a_config_entry_that_cannot_be_dropped_fails_setup(
 
 
 def test_entry_guid_reads_the_named_entry_only() -> None:
-    listing = json.dumps([{"name": "a", "guid": GUID}, {"name": "b"}])
+    listing = json.dumps({"data": [{"name": "a:latest", "guid": GUID}, {"name": "b"}]})
     assert orphan.entry_guid(listing, "a") == GUID
     assert orphan.entry_guid(listing, "b") is None
     assert orphan.entry_guid("not json", "a") is None
@@ -189,8 +192,10 @@ def test_entry_guid_reads_the_repository_field_not_a_neighbour() -> None:
     """Review 6bb1e3c0.3: a GUID in another field of the entry is never the one settle() deletes."""
     other = "11111111-2222-3333-4444-555555555555"
     entry = {"name": "a", "parentGuid": other, "tags": {"latest": {"repositoryGuid": GUID}}}
-    assert orphan.entry_guid(json.dumps([entry]), "a") == GUID
-    assert orphan.entry_guid(json.dumps([{"name": "a", "parentGuid": other}]), "a") is None
+    assert orphan.entry_guid(json.dumps({"data": [entry]}), "a") == GUID
+    assert (
+        orphan.entry_guid(json.dumps({"data": [{"name": "a", "parentGuid": other}]}), "a") is None
+    )
 
 
 def test_a_planted_image_that_cannot_be_removed_fails_the_scenario(

@@ -29,6 +29,11 @@ def done(argv: list[str], rc: int = 0, out: str = "", err: str = "") -> subproce
     return subprocess.CompletedProcess(argv, rc, out, err)
 
 
+def answer(argv: list[str], data: object) -> subprocess.CompletedProcess:
+    """What `rdc --output json` prints: the CLI's envelope around `data`."""
+    return done(argv, 0, json.dumps({"success": True, "data": data, "errors": None}))
+
+
 class FakeStore(onprem_stack.Runtime):
     """The CLI, the daemon and the config store in one state machine."""
 
@@ -71,16 +76,22 @@ class FakeStore(onprem_stack.Runtime):
         if args[0] == "--output":
             args = args[2:]
         if args[:2] == ["vault", "versions"]:
-            return done(argv, 0, json.dumps([{"version": i} for i in range(self.versions)]))
+            return answer(argv, [{"version": i} for i in range(self.versions)])
         if args[:2] == ["config", "init"] or args[:2] == ["vault", "enable"]:
             return done(argv)
         if args[:2] == ["repo", "list"]:
-            if "--machine" in args:
-                return done(argv, 0, json.dumps(sorted(self.host_repos)))
+            if "--machine" not in args:
+                return done(argv, 2, "", "A target machine (-m) or cluster (--cluster) is required")
+            return answer(argv, sorted(self.host_repos))
+        if args == ["config", "field", "get", "--pointer", "/resources/repositories"]:
             names = (
                 self.repos if (not self.device2(env) or self.second_device_sees_repos) else set()
             )
-            return done(argv, 0, json.dumps(sorted(names)))
+            entries: dict[str, dict] = {}
+            for ref in sorted(names):
+                name, _, tag = ref.partition(":")
+                entries.setdefault(name, {"tags": {}})["tags"][tag or "latest"] = {}
+            return answer(argv, {"pointer": args[-1], "value": entries})
         if args[:2] == ["repo", "create"]:
             if proxied and self.paused:
                 if self.host_job_despite_pause:
@@ -261,7 +272,7 @@ def test_a_delete_that_leaves_the_record_visible_fails(
     monkeypatch.setattr(store, "run", run)
     verdict = _run(ctx, "delete_pushes_one_version")
     assert verdict["ok"] is False
-    assert "still shows" in verdict["detail"]
+    assert "still show" in verdict["detail"]
 
 
 def test_a_fork_the_second_device_cannot_see_fails(

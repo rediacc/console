@@ -17,7 +17,7 @@ import sys
 import tempfile
 from typing import TYPE_CHECKING
 
-from rediacc_ci.testrun.onprem_suites import Result, failed, passed, scenario
+from rediacc_ci.testrun.onprem_suites import Result, cli_data, failed, passed, scenario
 
 if TYPE_CHECKING:
     import subprocess
@@ -53,14 +53,13 @@ def _guid_fields(entry: dict) -> list[str]:
 
 
 def entry_guid(listing: str, name: str) -> str | None:
-    """The GUID of repository `name` in `rdc --output json repo list`: the first one `_guid_fields` reads from its entry."""
+    """The GUID of repository `name` in `rdc --output json repo list --machine <name>`: the first one `_guid_fields` reads from its entry."""
     try:
-        data = json.loads(listing)
+        entries = cli_data(listing)
     except ValueError:
         return None
-    entries = data if isinstance(data, list) else data.get("repositories", [])
-    for entry in entries:
-        if isinstance(entry, dict) and entry.get("name") == name:
+    for entry in entries if isinstance(entries, list) else []:
+        if isinstance(entry, dict) and entry.get("name") in {name, "%s:latest" % name}:
             guids = _guid_fields(entry)
             return guids[0] if guids else None
     return None
@@ -106,7 +105,8 @@ def listing_marks(ctx: Context, events_file: pathlib.Path, guid: str) -> str | N
     )
     if done.returncode != 0:
         raise RuntimeError("repo admin orphan list exited %d: %s" % (done.returncode, _tail(done)))
-    for row in json.loads(done.stdout):
+    rows = cli_data(done.stdout)
+    for row in rows if isinstance(rows, list) else []:
         if str(row.get("guid", "")).lower() == guid and row.get("verdict") == "orphaned":
             reason = str(row.get("reason", ""))
             return reason if EXECUTOR_REASON in reason else None
@@ -144,7 +144,7 @@ def planted_orphan_is_named_by_tool_and_listing(ctx: Context) -> Result:
         return failed(
             "setup: repo create exited %d: %s" % (made.returncode, _tail(made)), made.returncode
         )
-    listed = ctx.rdc("--output", "json", "repo", "list")
+    listed = ctx.rdc("--output", "json", "repo", "list", "--machine", machine)
     guid = entry_guid(listed.stdout, name) if listed.returncode == 0 else None
     if guid is None:
         ctx.rdc("repo", "delete", name, "--yes")

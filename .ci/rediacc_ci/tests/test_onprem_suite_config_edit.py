@@ -26,6 +26,11 @@ def done(argv: list[str], rc: int = 0, out: str = "", err: str = "") -> subproce
     return subprocess.CompletedProcess(argv, rc, out, err)
 
 
+def answer(argv: list[str], data: object) -> subprocess.CompletedProcess:
+    """What `rdc --output json` prints: the CLI's envelope around `data`."""
+    return done(argv, 0, json.dumps({"success": True, "data": data, "errors": None}))
+
+
 class FakeStore(onprem_stack.Runtime):
     def __init__(self) -> None:
         super().__init__()
@@ -44,7 +49,7 @@ class FakeStore(onprem_stack.Runtime):
         self.calls.append((args, env))
         agent = env.get("CLAUDECODE") == "1"
         if args == VERSIONS_ARGS:
-            return done(argv, 0, json.dumps([{"version": i} for i in range(self.versions)]))
+            return answer(argv, [{"version": i} for i in range(self.versions)])
         if args[:3] == ["config", "edit", "--dump"]:
             return done(argv, 1 if (agent and self.dump_refused) else 0, "{}", "")
         mutating = args[:3] in (["config", "edit", "--apply"], ["config", "field", "rotate"])

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import dataclasses
 import importlib
+import json
 import pkgutil
 from typing import TYPE_CHECKING
 
@@ -27,6 +28,14 @@ class Result:
     ok: bool
     code: int | None = None
     detail: str = ""
+
+
+def cli_data(stdout: str) -> object:
+    """The `data` of the envelope `rdc --output json` prints; a ValueError when stdout is not one."""
+    envelope = json.loads(stdout)
+    if not isinstance(envelope, dict) or "data" not in envelope:
+        raise ValueError("rdc --output json printed no envelope with data")
+    return envelope["data"]
 
 
 def passed(detail: str = "", code: int | None = 0) -> Result:

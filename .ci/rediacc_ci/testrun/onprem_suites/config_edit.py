@@ -7,12 +7,11 @@ The old config-edit override is gone, so an agent environment that exported it b
 
 from __future__ import annotations
 
-import json
 import pathlib
 import tempfile
 from typing import TYPE_CHECKING
 
-from rediacc_ci.testrun.onprem_suites import Result, failed, passed, scenario
+from rediacc_ci.testrun.onprem_suites import Result, cli_data, failed, passed, scenario
 from rediacc_ci.well_known import PRODUCT_DOMAIN
 
 if TYPE_CHECKING:
@@ -39,7 +38,7 @@ def latest_version(ctx: Context) -> int:
     done = ctx.rdc("--output", "json", "vault", "versions")
     if done.returncode != 0:
         raise RuntimeError("vault versions exited %d: %s" % (done.returncode, _tail(done)))
-    versions = json.loads(done.stdout)
+    versions = cli_data(done.stdout)
     if not isinstance(versions, list) or not versions:
         raise RuntimeError("vault versions did not print a non-empty JSON list")
     return len(versions)
