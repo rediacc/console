@@ -655,6 +655,22 @@
       }
     },
     {
+      "id": "cron:.github/workflows/ops-rule-registry-semantic.yml#23 4 * * 1",
+      "kind": "cron",
+      "ref": {
+        "workflow": ".github/workflows/ops-rule-registry-semantic.yml",
+        "cron": "23 4 * * 1"
+      },
+      "owner": ".github/workflows/ops-rule-registry-semantic.yml",
+      "purpose": "the scheduled run of ops-rule-registry-semantic.yml",
+      "capabilities": {
+        "stale-alarm": {
+          "stale_by": ".claude/hooks/stop/wl_schedred.py",
+          "max_age": "337h"
+        }
+      }
+    },
+    {
       "id": "cron:.github/workflows/ops-telemetry-probe.yml#17 */6 * * *",
       "kind": "cron",
       "ref": {

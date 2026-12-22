@@ -229,4 +229,6 @@ Source: `/home/developer/rag-probe/discovery/QUESTIONS.md`. Each took the recomm
 
 **R64** (ASKED:2026-12-22T17:08Z): the trust option is "don't ask on <named fork>", one hour by default and at most eight, with a visible countdown and a stop button. It covers shell commands on that fork whatever its network. It never covers an original or an irreversible call, and an organisation can disable it.
 
+**R65** (ASKED:2026-12-22T19:30Z, "yes, use this rule for both"): an approval card shows one of three risk levels, the same rule as in the messy-user tests. Disaster, red: an original repo deleted or overwritten, or a machine or cluster destroyed. Careful, orange: a fork deleted or overwritten. Normal, plain: a restart, a setting, or anything that can be undone. Original or fork is decided by the repo's recorded identity, never by its name, and a repo that cannot be resolved counts as an original. Red is there to catch people who approve without reading. The card is shown to the operator as a picture before it is built (GR9).
+
 Open before R63 is relied on: whether `repo commit` works on a fork, and whether a busy database opens from such a commit (a live run, worklist). Order: after the simulator work and SF8, together with GR9.
