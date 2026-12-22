@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: fr
-sourceHash: "1050283d9d827f99"
+sourceHash: "e083e3a4a0dfe364"
 sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
@@ -147,7 +147,7 @@ Choisir un niveau affiche un aperçu avant tout changement : chaque paramètre q
 - les membres dont les e-mails désactivés deviennent obligatoires ;
 - les choix de verrouillage par inactivité des membres qui sont plafonnés.
 
-La confirmation applique exactement le plan de l'aperçu et demande une session élevée. Si une valeur a changé depuis l'aperçu, l'application est refusée avec `LEVEL_PREVIEW_STALE` et un nouvel aperçu est nécessaire. Chaque paramètre que le plan durcit s'applique immédiatement ; ceux qu'il assouplit attendent ensemble sous forme d'une seule modification retenue. Le minimum de vérification renforcée et la liste des modes d'IA font partie de la politique scellée du stockage de configuration, que le serveur ne peut pas écrire : l'application les laisse en attente, et le libellé reste Personnalisé jusqu'à leur enregistrement depuis un stockage de configuration déverrouillé.
+La confirmation applique exactement le plan de l'aperçu et demande une session élevée. Si une valeur a changé depuis l'aperçu, l'application est refusée avec `LEVEL_PREVIEW_STALE` et un nouvel aperçu est nécessaire. Chaque paramètre que le plan durcit s'applique immédiatement ; ceux qu'il assouplit attendent ensemble sous forme d'une seule modification retenue. Le minimum de vérification renforcée et la liste des modes d'IA font partie de la politique scellée du stockage de configuration, que le serveur ne peut pas écrire : l'application les laisse en attente jusqu'à leur enregistrement depuis un stockage de configuration déverrouillé. Le niveau n'est consigné qu'une fois entièrement appliqué : tant qu'une étape est en attente ou qu'une modification est retenue, le libellé continue de suivre le niveau consigné auparavant (voir [Personnalisé et niveau atteint](#custom-and-meets)), et appliquer de nouveau le niveau une fois cette partie effectuée le consigne.
 
 ## Liste de contrôle de sécurité
 

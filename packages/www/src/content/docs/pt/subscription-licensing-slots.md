@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.1
 language: pt
-sourceHash: "dcc886e5a8c9e94f"
+sourceHash: "2ac19ebd64b49ce5"
 sourceCommit: "d70e522df19cda3102569ac14254f1ff060e34b5"
 ---
 
@@ -42,7 +42,7 @@ A página de utilização do portal e o `rdc plan status -m <machine>` mostram a
 
 ## Clusters
 
-O clustering faz parte de um acordo Enterprise, através de um parceiro certificado no seu país ou diretamente com a Rediacc. Não é uma opção de autosserviço.
+O clustering faz parte de um acordo Enterprise, através de um parceiro local certificado ou diretamente com a Rediacc. Não é uma opção de autosserviço.
 
 1. **Um nó é uma máquina.** Um cluster não tem identidade de licenciamento. Cada nó conta como uma máquina autónoma.
 2. **Sem partilha.** Um nó reivindica o seu próprio slot na primeira vez que um repositório é colocado nele, com a mesma retenção de 5 horas.

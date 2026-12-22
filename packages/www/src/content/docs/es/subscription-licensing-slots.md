@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.1
 language: es
-sourceHash: "dcc886e5a8c9e94f"
+sourceHash: "2ac19ebd64b49ce5"
 sourceCommit: "d70e522df19cda3102569ac14254f1ff060e34b5"
 ---
 
@@ -42,7 +42,7 @@ La página de uso del portal y `rdc plan status -m <machine>` muestran el recuen
 
 ## Clústeres
 
-La agrupación en clústeres forma parte de un acuerdo Enterprise, a través de un partner certificado en tu país o directamente con Rediacc. No es una opción de autoservicio.
+La agrupación en clústeres forma parte de un acuerdo Enterprise, a través de un partner local certificado o directamente con Rediacc. No es una opción de autoservicio.
 
 1. **Un nodo es una máquina.** Un clúster no tiene identidad de licencia. Cada nodo cuenta como una máquina independiente.
 2. **Sin agrupación.** Un nodo reclama su propia plaza la primera vez que se sitúa un repositorio en él, con la misma retención de 5 horas.

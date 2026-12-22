@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.1
 language: tr
-sourceHash: "dcc886e5a8c9e94f"
+sourceHash: "2ac19ebd64b49ce5"
 sourceCommit: "d70e522df19cda3102569ac14254f1ff060e34b5"
 ---
 
@@ -42,7 +42,7 @@ Portal kullanım sayfası ve `rdc plan status -m <machine>`, mevcut takvim ayı 
 
 ## Kümeler
 
-Kümeleme, ülkenizdeki sertifikalı bir iş ortağından veya doğrudan Rediacc'ten alınan bir Enterprise sözleşmesinin parçasıdır. Self servis bir seçenek değildir.
+Kümeleme, yerel, sertifikalı bir iş ortağından veya doğrudan Rediacc'ten alınan bir Enterprise sözleşmesinin parçasıdır. Self servis bir seçenek değildir.
 
 1. **Bir düğüm bir makinedir.** Bir kümenin lisans kimliği yoktur. Her düğüm bağımsız bir makine gibi sayılır.
 2. **Havuzlama yok.** Bir düğüm, üzerine ilk kez bir depo yerleştirildiğinde, aynı 5 saatlik tutmayla kendi yuvasını alır.

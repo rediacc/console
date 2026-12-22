@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.1
 language: it
-sourceHash: "dcc886e5a8c9e94f"
+sourceHash: "2ac19ebd64b49ce5"
 sourceCommit: "43462924e7e06e84093c7bae1192bfc215e0ed55"
 ---
 
@@ -42,7 +42,7 @@ La pagina di utilizzo del portale e `rdc plan status -m <machine>` mostrano il c
 
 ## Cluster
 
-Il clustering fa parte di un accordo Enterprise, con un partner certificato nel tuo Paese o direttamente con Rediacc. Non è un'opzione self-service.
+Il clustering fa parte di un accordo Enterprise, con un partner locale certificato o direttamente con Rediacc. Non è un'opzione self-service.
 
 1. **Un nodo è una macchina.** Un cluster non ha un'identità di licenza. Ogni nodo conta come una macchina autonoma.
 2. **Nessun pooling.** Un nodo rivendica il proprio slot la prima volta che vi viene collocato un repository, con la stessa conservazione di 5 ore.

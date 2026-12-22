@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: de
-sourceHash: "1050283d9d827f99"
+sourceHash: "e083e3a4a0dfe364"
 sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
@@ -147,7 +147,7 @@ Die Wahl einer Stufe zeigt eine Vorschau, bevor sich etwas ändert: jede Einstel
 - Mitglieder, deren abbestellte Mails verpflichtend werden;
 - Leerlaufsperren von Mitgliedern, die gekappt werden.
 
-Die Bestätigung wendet genau den Plan der Vorschau an und braucht eine erhöhte Sitzung. Hat sich seit der Vorschau ein Wert geändert, wird das Anwenden mit `LEVEL_PREVIEW_STALE` abgelehnt und eine neue Vorschau ist nötig. Jede Einstellung, die der Plan verschärft, gilt sofort; die Einstellungen, die er lockert, warten zusammen als eine zurückgehaltene Änderung. Das Step-up-Minimum und die Liste der KI-Modi gehören zur versiegelten Config-Policy, die der Server nicht schreiben kann; das Anwenden lässt sie daher offen, und das Label lautet Custom, bis sie aus einem entsperrten Config-Store gespeichert werden.
+Die Bestätigung wendet genau den Plan der Vorschau an und braucht eine erhöhte Sitzung. Hat sich seit der Vorschau ein Wert geändert, wird das Anwenden mit `LEVEL_PREVIEW_STALE` abgelehnt und eine neue Vorschau ist nötig. Jede Einstellung, die der Plan verschärft, gilt sofort; die Einstellungen, die er lockert, warten zusammen als eine zurückgehaltene Änderung. Das Step-up-Minimum und die Liste der KI-Modi gehören zur versiegelten Config-Policy, die der Server nicht schreiben kann; das Anwenden lässt sie daher offen, bis sie aus einem entsperrten Config-Store gespeichert werden. Die Stufe wird erst festgehalten, wenn sie vollständig angewendet ist: Solange ein Schritt offen ist oder eine Änderung zurückgehalten wird, richtet sich das Label weiter nach der zuvor festgehaltenen Stufe (siehe [Custom und erfüllte Stufe](#custom-and-meets)). Wird die Stufe erneut angewendet, sobald dieser Teil durchgeführt ist, wird sie festgehalten.
 
 ## Sicherheits-Checkliste
 

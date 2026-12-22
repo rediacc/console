@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: tr
-sourceHash: "1050283d9d827f99"
+sourceHash: "e083e3a4a0dfe364"
 sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
@@ -147,7 +147,7 @@ Bir düzey seçmek, hiçbir şey değişmeden önce bir önizleme gösterir: de�
 - kapattığı e-postalar zorunlu hâle gelecek üyeler;
 - kısaltılacak, üyelerin seçtiği boşta kilitlenme süreleri.
 
-Onay, önizlemedeki planı aynen uygular ve yükseltilmiş oturum gerektirir. Önizlemeden sonra bir değer değiştiyse uygulama `LEVEL_PREVIEW_STALE` ile reddedilir ve yeni bir önizleme gerekir. Planın sıkılaştırdığı her ayar hemen uygulanır; gevşettikleri ise tek bir bekletilen değişiklik olarak birlikte bekler. Ek doğrulama alt sınırı ve yapay zekâ modları listesi, sunucunun yazamadığı mühürlü yapılandırma politikasının parçasıdır; bu yüzden uygulama onları beklemede bırakır ve kilidi açık bir yapılandırma deposundan kaydedilene kadar etiket Özel olur.
+Onay, önizlemedeki planı aynen uygular ve yükseltilmiş oturum gerektirir. Önizlemeden sonra bir değer değiştiyse uygulama `LEVEL_PREVIEW_STALE` ile reddedilir ve yeni bir önizleme gerekir. Planın sıkılaştırdığı her ayar hemen uygulanır; gevşettikleri ise tek bir bekletilen değişiklik olarak birlikte bekler. Ek doğrulama alt sınırı ve yapay zekâ modları listesi, sunucunun yazamadığı mühürlü yapılandırma politikasının parçasıdır; bu yüzden uygulama, kilidi açık bir yapılandırma deposundan kaydedilene kadar onları beklemede bırakır. Düzey yalnızca tamamı uygulandığında kaydedilir: bir adım beklerken veya bir değişiklik bekletilirken etiket, daha önce kaydedilen düzeye göre belirlenmeye devam eder (bkz. [Özel ve karşılanan düzey](#custom-and-meets)); o bölüm tamamlandıktan sonra düzeyi yeniden uygulamak onu kaydeder.
 
 ## Güvenlik kontrol listesi
 

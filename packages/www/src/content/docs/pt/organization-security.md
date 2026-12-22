@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: pt
-sourceHash: "1050283d9d827f99"
+sourceHash: "e083e3a4a0dfe364"
 sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
@@ -147,7 +147,7 @@ Escolher um nível mostra uma pré-visualização antes de qualquer alteração:
 - os membros cujos e-mails desativados passam a ser obrigatórios;
 - as escolhas de bloqueio por inatividade dos membros que são limitadas.
 
-Confirmar aplica exatamente o plano da pré-visualização e exige uma sessão elevada. Se um valor mudou desde a pré-visualização, a aplicação é recusada com `LEVEL_PREVIEW_STALE` e é preciso uma nova pré-visualização. Cada configuração que o plano torna mais rigorosa aplica-se de imediato; as que afrouxa esperam juntas como uma única alteração retida. O mínimo de verificação reforçada e a lista de modos de IA fazem parte da política selada do armazenamento de configuração, que o servidor não pode escrever, por isso a aplicação deixa-os pendentes e a etiqueta mostra Personalizado até serem guardados a partir de um armazenamento de configuração desbloqueado.
+Confirmar aplica exatamente o plano da pré-visualização e exige uma sessão elevada. Se um valor mudou desde a pré-visualização, a aplicação é recusada com `LEVEL_PREVIEW_STALE` e é preciso uma nova pré-visualização. Cada configuração que o plano torna mais rigorosa aplica-se de imediato; as que afrouxa esperam juntas como uma única alteração retida. O mínimo de verificação reforçada e a lista de modos de IA fazem parte da política selada do armazenamento de configuração, que o servidor não pode escrever, por isso a aplicação deixa-os pendentes até serem guardados a partir de um armazenamento de configuração desbloqueado. O nível só é registado quando está totalmente aplicado: enquanto houver um passo pendente ou uma alteração retida, a etiqueta continua a seguir o nível registado antes (consulte [Personalizado e nível cumprido](#custom-and-meets)), e voltar a aplicar o nível depois de essa parte estar feita regista-o.
 
 ## Lista de verificação de segurança
 

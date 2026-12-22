@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: et
-sourceHash: "1050283d9d827f99"
+sourceHash: "e083e3a4a0dfe364"
 sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
@@ -147,7 +147,7 @@ Taseme valimine näitab enne mis tahes muutust eelvaadet: iga seade, mis muutub,
 - liikmed, kelle loobutud kirjad muutuvad kohustuslikuks;
 - liikmete jõudeoleku luku valikud, mida kärbitakse.
 
-Kinnitamine rakendab täpselt eelvaate plaani ja nõuab kõrgendatud seanssi. Kui mõni väärtus on pärast eelvaadet muutunud, lükatakse rakendamine tagasi koodiga `LEVEL_PREVIEW_STALE` ja vaja on uut eelvaadet. Iga seade, mida plaan karmistab, kehtib kohe; seaded, mida see leevendab, ootavad koos ühe kinnipeetud muudatusena. Lisakinnituse miinimum ja tehisintellekti režiimide loend kuuluvad konfiguratsioonihoidla pitseeritud poliitikasse, mida server kirjutada ei saa, seega jätab rakendamine need ootele ja silt on Kohandatud, kuni need salvestatakse lukust avatud konfiguratsioonihoidlast.
+Kinnitamine rakendab täpselt eelvaate plaani ja nõuab kõrgendatud seanssi. Kui mõni väärtus on pärast eelvaadet muutunud, lükatakse rakendamine tagasi koodiga `LEVEL_PREVIEW_STALE` ja vaja on uut eelvaadet. Iga seade, mida plaan karmistab, kehtib kohe; seaded, mida see leevendab, ootavad koos ühe kinnipeetud muudatusena. Lisakinnituse miinimum ja tehisintellekti režiimide loend kuuluvad konfiguratsioonihoidla pitseeritud poliitikasse, mida server kirjutada ei saa, seega jätab rakendamine need ootele, kuni need salvestatakse lukust avatud konfiguratsioonihoidlast. Tase märgitakse üles alles siis, kui see on tervenisti rakendatud: kuni mõni samm on ootel või muudatus kinni peetud, lähtub silt endiselt varem üles märgitud tasemest (vt [Kohandatud ja täidetud tase](#custom-and-meets)) ning kui tase pärast selle osa tegemist uuesti rakendada, märgitakse see üles.
 
 ## Turvakontrollnimekiri
 

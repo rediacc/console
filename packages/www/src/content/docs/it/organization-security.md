@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: it
-sourceHash: "1050283d9d827f99"
+sourceHash: "e083e3a4a0dfe364"
 sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
@@ -147,7 +147,7 @@ La scelta di un livello mostra un'anteprima prima che cambi qualcosa: ogni impos
 - i membri le cui email disattivate diventano obbligatorie;
 - le scelte di blocco per inattività dei membri che vengono ridotte.
 
-La conferma applica esattamente il piano dell'anteprima e richiede una sessione elevata. Se un valore è cambiato dopo l'anteprima, l'applicazione viene rifiutata con `LEVEL_PREVIEW_STALE` e serve una nuova anteprima. Ogni impostazione che il piano rende più severa vale subito; quelle che allenta attendono insieme come un'unica modifica trattenuta. Il minimo di verifica aggiuntiva e l'elenco delle modalità IA fanno parte della policy sigillata dell'archivio di configurazione, che il server non può scrivere: l'applicazione li lascia in sospeso e l'etichetta resta Personalizzato finché non vengono salvati da un archivio di configurazione sbloccato.
+La conferma applica esattamente il piano dell'anteprima e richiede una sessione elevata. Se un valore è cambiato dopo l'anteprima, l'applicazione viene rifiutata con `LEVEL_PREVIEW_STALE` e serve una nuova anteprima. Ogni impostazione che il piano rende più severa vale subito; quelle che allenta attendono insieme come un'unica modifica trattenuta. Il minimo di verifica aggiuntiva e l'elenco delle modalità IA fanno parte della policy sigillata dell'archivio di configurazione, che il server non può scrivere: l'applicazione li lascia in sospeso finché non vengono salvati da un archivio di configurazione sbloccato. Il livello viene registrato solo quando è applicato per intero: finché un passaggio è in sospeso o una modifica è trattenuta, l'etichetta continua a seguire il livello registrato in precedenza (vedi [Personalizzato e livello raggiunto](#custom-and-meets)), e applicare di nuovo il livello una volta completata quella parte lo registra.
 
 ## Checklist di sicurezza
 

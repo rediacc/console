@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.1
 language: ko
-sourceHash: "dcc886e5a8c9e94f"
+sourceHash: "2ac19ebd64b49ce5"
 sourceCommit: "d70e522df19cda3102569ac14254f1ff060e34b5"
 ---
 
@@ -42,7 +42,7 @@ sourceCommit: "d70e522df19cda3102569ac14254f1ff060e34b5"
 
 ## 클러스터
 
-클러스터링은 Enterprise 계약의 일부이며, 해당 국가의 인증 파트너 또는 Rediacc에서 직접 구매할 수 있습니다. 셀프 서비스 옵션이 아닙니다.
+클러스터링은 Enterprise 계약의 일부이며, 현지 인증 파트너 또는 Rediacc에서 직접 구매할 수 있습니다. 셀프 서비스 옵션이 아닙니다.
 
 1. **노드는 머신입니다.** 클러스터에는 라이선스 ID가 없습니다. 각 노드는 독립 머신처럼 계산됩니다.
 2. **풀링 없음.** 노드는 처음 리포지토리가 배치될 때 자신의 슬롯을 점유하며, 같은 5시간 유지가 적용됩니다.

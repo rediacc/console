@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: es
-sourceHash: "1050283d9d827f99"
+sourceHash: "e083e3a4a0dfe364"
 sourceCommit: "3b6fbdc0050d7afcdffd53766847dff4226e6a76"
 ---
 
@@ -147,7 +147,7 @@ Elegir un nivel muestra una vista previa antes de que cambie nada: cada ajuste q
 - los miembros cuyos correos dados de baja pasan a ser obligatorios;
 - las elecciones de bloqueo por inactividad de los miembros que se recortan.
 
-Confirmar aplica exactamente el plan de la vista previa y requiere una sesión elevada. Si un valor cambió desde la vista previa, la aplicación se rechaza con `LEVEL_PREVIEW_STALE` y hace falta una nueva vista previa. Cada ajuste que el plan endurece se aplica al momento; los que relaja esperan juntos como un único cambio retenido. El mínimo de verificación adicional y la lista de modos de IA forman parte de la política sellada del almacén de configuración, que el servidor no puede escribir, así que la aplicación los deja pendientes y la etiqueta muestra Personalizado hasta que se guardan desde un almacén de configuración desbloqueado.
+Confirmar aplica exactamente el plan de la vista previa y requiere una sesión elevada. Si un valor cambió desde la vista previa, la aplicación se rechaza con `LEVEL_PREVIEW_STALE` y hace falta una nueva vista previa. Cada ajuste que el plan endurece se aplica al momento; los que relaja esperan juntos como un único cambio retenido. El mínimo de verificación adicional y la lista de modos de IA forman parte de la política sellada del almacén de configuración, que el servidor no puede escribir, así que la aplicación los deja pendientes hasta que se guardan desde un almacén de configuración desbloqueado. El nivel solo se registra cuando está aplicado por completo: mientras haya un paso pendiente o un cambio retenido, la etiqueta sigue dependiendo del nivel registrado antes (véase [Personalizado y nivel cumplido](#custom-and-meets)), y volver a aplicar el nivel cuando esa parte ya esté hecha lo registra.
 
 ## Lista de verificación de seguridad
 
