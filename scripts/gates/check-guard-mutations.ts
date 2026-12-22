@@ -71,8 +71,9 @@
  *     and requires LEAKED; runs the declaration reader over a planted guards
  *     directory (stale, ambiguous, unreadable, valid); drives the scope rules
  *     both ways (one changed guard runs only it, a shared helper or no base runs
- *     the full set, and a behaviour-neutral plant in a chosen guard still comes
- *     back UNDETECTED); and runs a mutant of THIS FILE that skips the hook arm,
+ *     the full set, a module runs the guards a planted checkout's reach gives it,
+ *     a reading that cannot be used runs them all, and a behaviour-neutral plant
+ *     in a chosen guard still comes back UNDETECTED); and runs a mutant of THIS FILE that skips the hook arm,
  *     which must exit non-zero.
  *
  * ADDING A CLI GUARD: append to MUTANTS. `find` must occur exactly once in `file`.
@@ -89,9 +90,13 @@
  * read and classified on every run, but only the suites of guards the run's
  * change set reaches are run: the diff from the merge-base with the run's base
  * (`CI_RUNNER_BASE`, else the quick lane's push base) to the working tree. A
- * change to the harness, a shared guard helper or any module the guards import
- * runs the full set, and so does a run with no base, a GitHub Actions run, and
- * `--all`; the scope line names which and why. The rules are `scopeGuards`.
+ * change to the harness or a shared guard helper runs the full set, and so does a
+ * run with no base, a GitHub Actions run, and `--all`; the scope line names which
+ * and why. The rules are `scopeGuards`. A module under SHARED_TREES runs the
+ * guards that can reach it, read statically by
+ * `.ci/rediacc_ci/quality/guard_reach.py`, plus every WIDE guard, whose reach that
+ * reader could not decide. Until 2026-12-22 such a module ran the full set: 53 of
+ * 85 land check cycles in 72 h.
  *
  * TWO GATES, ONE FILE. `--cli-only` is check:ci-guard-mutations, `--hook-only`
  * is check:ci-guard-mutations-hooks, each with its own traced inputs, so a
@@ -256,6 +261,7 @@ function assertSubjectPresent(arms: Arms): void {
         '.claude/rediacc_hooks/guards',
         '.ci/rediacc_ci/quality/guard_mutants.py',
         '.ci/rediacc_ci/quality/guard_mutant_site.py',
+        '.ci/rediacc_ci/quality/guard_reach.py',
         `.claude/rediacc_hooks/guards/test-${HOOK_CONTROL_STEM}.py`,
         `.claude/rediacc_hooks/guards/${HOOK_UNLOADED_STEM}.py`,
       ]
@@ -523,26 +529,48 @@ export interface ScopeGuard {
   text: string;
 }
 
-/** Which guards' suites the hook arm runs. `all` is the full set; otherwise exactly `selected`. `why` maps each selected stem (or `*` for the full set) to the changed path that chose it. */
+/** Which guards' suites the hook arm runs. `all` is the full set; otherwise exactly `selected`. `why` maps each selected stem (or `*` for the full set) to the changed path that chose it. `wide` maps each guard picked because its reach could not be decided to the reader's reason. */
 export interface GuardScope {
   all: boolean;
   selected: Set<string>;
   why: Map<string, string>;
+  wide: Map<string, string>;
+}
+
+/** What `guard_reach.py` prints: per declaring guard the repo-relative files it can reach, or why that could not be decided, and the Python files it could not parse. */
+export interface ReachReading {
+  guards: Record<string, { reach: string[]; wide: string | null }>;
+  unparsed: Record<string, string>;
+}
+
+/** Rule 6's two questions about the tree, asked only when a SHARED_TREES path changed. `reach` throws, or returns nothing usable, when the reader cannot answer. */
+export interface ScopeSources {
+  reach: (changed: readonly string[]) => unknown;
+  exists: (rel: string) => boolean;
 }
 
 const HOOKS_REL = '.claude/rediacc_hooks/';
 const GUARDS_REL = `${HOOKS_REL}guards/`;
 
-/** The harness: a change here can move EVERY verdict, so it runs the full set. The gate, the controls library it refuses through, the declaration reader, and the redirect that loads the planted copy. */
+/** The harness: a change here can move EVERY verdict, so it runs the full set. The gate, the controls library it refuses through, the declaration reader, the redirect that loads the planted copy, and the reach reader that chooses the guards. */
 export const HARNESS_FILES: readonly string[] = [
   'scripts/gates/check-guard-mutations.ts',
   'scripts/lib/controls.ts',
   '.ci/rediacc_ci/quality/guard_mutants.py',
   '.ci/rediacc_ci/quality/guard_mutant_site.py',
+  '.ci/rediacc_ci/quality/guard_reach.py',
 ];
 
-/** Trees of Python the guards and their suites import transitively by package (`rediacc_hooks.*`, the stop hook's `wl_*` modules, `rediacc_ci.*`). Nothing here maps a file to the guards that reach it, so a change under any of them runs the full set: the wide answer, never a guess. */
+/** Trees of Python the guards and their suites import transitively by package (`rediacc_hooks.*`, the stop hook's `wl_*` modules, `rediacc_ci.*`). `guard_reach.py` maps a file here to the guards that reach it; where it cannot, the full set runs. */
 export const SHARED_TREES: readonly string[] = [HOOKS_REL, '.claude/hooks/', '.ci/rediacc_ci/'];
+
+/** The sources of a caller that gives none: nothing can be placed, so rule 6 stays the full set. */
+const NO_SOURCES: ScopeSources = {
+  reach: () => {
+    throw new Error('no reach reading was given');
+  },
+  exists: () => true,
+};
 
 function escapeRe(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -557,19 +585,21 @@ function escapeRe(s: string): string {
  *   3. a module under `guards/` whose name starts with `_` (`_harness`, `_edit_suite`, `__init__` and its `tables`), a non-Python file there, or a `tests/guard_cases/` module that is not one guard's table: the full set.
  *   4. any other module under `guards/` (a guard that declares nothing): every declaring guard whose text names its stem as a word.
  *   5. a suite of a guard that declares nothing (`guards/test-<x>.py`), a pytest module (`tests/test_*.py`) or a golden (`tests/goldens/**`): nothing, since no guard suite imports any of them and the goldens are only the delegated guards' subject.
- *   6. anything else under SHARED_TREES: the full set.
+ *   6. anything else under SHARED_TREES: every declaring guard whose reach (`guard_reach.py`) holds the file, plus every WIDE guard. The full set when the file is gone (deleted, or the old half of a rename), does not parse, or is no Python file and in no guard's reach, and when the reader fails or knows another set of guards than the declarations.
  *   7. any other path: every declaring guard whose text contains the path's file name (a guard reads `.ci/config/proof-tiers.json` by name).
  */
 export function scopeGuards(
   guards: readonly ScopeGuard[],
   changed: readonly string[] | undefined,
-  noBaseWhy = 'no base resolved'
+  noBaseWhy = 'no base resolved',
+  sources: ScopeSources = NO_SOURCES
 ): GuardScope {
-  const scope: GuardScope = { all: false, selected: new Set(), why: new Map() };
+  const scope: GuardScope = { all: false, selected: new Set(), why: new Map(), wide: new Map() };
   const full = (why: string): GuardScope => ({
     all: true,
     selected: new Set(guards.map((g) => g.stem)),
     why: new Map([['*', why]]),
+    wide: new Map(),
   });
   if (changed === undefined) return full(noBaseWhy);
   const declaring = new Set(guards.map((g) => g.stem));
@@ -583,6 +613,7 @@ export function scopeGuards(
     const word = new RegExp(`\\b${escapeRe(stem)}\\b`);
     for (const g of guards) if (g.stem !== stem && word.test(g.text)) pick(g.stem, why);
   };
+  const shared: string[] = [];
   for (const raw of changed) {
     const p = raw.replace(/\\/g, '/');
     if (p.includes('/__pycache__/')) continue;
@@ -611,12 +642,92 @@ export function scopeGuards(
     }
     if (p.startsWith(`${HOOKS_REL}tests/goldens/`)) continue;
     if (p.startsWith(`${HOOKS_REL}tests/`) && depth === 4 && /^test_.*\.py$/.test(base)) continue;
-    if (SHARED_TREES.some((t) => p.startsWith(t)))
-      return full(`a module the guards import changed: ${p}`);
+    if (SHARED_TREES.some((t) => p.startsWith(t))) {
+      shared.push(p);
+      continue;
+    }
     for (const g of guards) if (g.text.includes(base)) pick(g.stem, p);
+  }
+  if (shared.length === 0) return scope;
+  const gone = shared.find((p) => !sources.exists(p));
+  if (gone !== undefined)
+    return full(`a file in a tree the guards import from is gone (deleted or renamed): ${gone}`);
+  const reading = readReach(guards, shared, sources);
+  if (typeof reading === 'string')
+    return full(`${reading}, so nothing places the change to ${shared[0]}`);
+  for (const p of shared) {
+    if (Object.hasOwn(reading.unparsed, p))
+      return full(`a changed Python file does not parse: ${p} (${reading.unparsed[p]})`);
+    const reaching = guards.filter((g) => reading.guards[g.stem].reach.includes(p));
+    if (reaching.length === 0 && !p.endsWith('.py'))
+      return full(`a changed file that is not Python is in no guard's reach: ${p}`);
+    for (const g of reaching) pick(g.stem, p);
+  }
+  for (const g of guards) {
+    const wide = reading.guards[g.stem].wide;
+    if (wide === null) continue;
+    scope.wide.set(g.stem, wide);
+    pick(g.stem, `wide, any change to those trees runs it: ${shared[0]}`);
   }
   return scope;
 }
+
+/** The reader's document, checked against the declarations, or why it cannot be used. */
+function readReach(
+  guards: readonly ScopeGuard[],
+  shared: readonly string[],
+  sources: ScopeSources
+): ReachReading | string {
+  let got: Record<string, unknown> | null | undefined;
+  try {
+    got = sources.reach(shared) as Record<string, unknown> | null | undefined;
+  } catch (err) {
+    return `the reach reader failed (${(err instanceof Error ? err.message : String(err)).trim().slice(-300)})`;
+  }
+  if (!got?.guards || !got.unparsed) return 'the reach reader printed no reading';
+  const { guards: rows, unparsed } = got as unknown as ReachReading;
+  const known = Object.keys(rows);
+  const missing = guards.filter((g) => !Object.hasOwn(rows, g.stem)).map((g) => g.stem);
+  const declared = new Set(guards.map((g) => g.stem));
+  const extra = known.filter((k) => !declared.has(k));
+  if (missing.length > 0 || extra.length > 0)
+    return `the reach reader knows ${known.length} guard(s) and ${guards.length} are declared (${[...missing, ...extra].slice(0, 5).join(', ')})`;
+  const bad = known.find((k) => !Array.isArray(rows[k].reach) || rows[k].wide === undefined);
+  if (bad !== undefined) return `the reach reader's row for ${bad} is malformed`;
+  // A guard always reaches its own file, so an empty reach is a reader that lost the tree.
+  const empty = known.find((k) => rows[k].reach.length === 0);
+  if (empty !== undefined) return `the reach reader found no file for ${empty}`;
+  return { guards: rows, unparsed };
+}
+
+/** `guard_reach.py` over the checkout at `root`, handed the changed files so it parses the ones no guard reaches too. */
+export function treeSources(root: string): ScopeSources {
+  return {
+    reach: (changed) =>
+      JSON.parse(
+        execFileSync('python3', ['-m', 'rediacc_ci.quality.guard_reach', root, ...changed], {
+          encoding: 'utf8',
+          env: {
+            ...process.env,
+            PYTHONPATH: process.env.PYTHONPATH ? `${CI_DIR}:${process.env.PYTHONPATH}` : CI_DIR,
+          },
+          maxBuffer: 256 * 1024 * 1024,
+          stdio: ['ignore', 'pipe', 'pipe'],
+        })
+      ),
+    exists: (rel) => existsSync(join(root, rel)),
+  };
+}
+
+/** This run's reading of the real tree, kept so the selftest can judge it without a second reading. */
+let liveReading: unknown;
+const LIVE_SOURCES: ScopeSources = {
+  ...treeSources(REPO),
+  reach: (changed) => {
+    liveReading = treeSources(REPO).reach(changed);
+    return liveReading;
+  },
+};
 
 /** `git` in the repository, trimmed, or undefined when it fails. */
 function gitIn(args: readonly string[]): string | undefined {
@@ -967,7 +1078,7 @@ async function runHookArm(opts: {
   } else {
     const cs = changeSet();
     label = cs.label;
-    scope = scopeGuards(scopeView(report.guards), cs.files, cs.label);
+    scope = scopeGuards(scopeView(report.guards), cs.files, cs.label, LIVE_SOURCES);
   }
   report.full = scope.all;
   const jobs: Job[] = [];
@@ -1049,8 +1160,13 @@ async function runHookArm(opts: {
     report.scopeLine = `  scope: FULL SET, all ${report.suiteGuards} guard(s) with a suite run: ${scope.why.get('*') ?? label}`;
   } else {
     const named = [...scope.why].map(([stem, why]) => `${stem} (${why})`);
+    const wide = [...scope.wide].map(([stem, why]) => `${stem} (${why})`);
     report.scopeLine =
-      `  scope: ${chosen} of ${report.suiteGuards} guard(s) with a suite run, chosen by ${label}` +
+      `  scope: ${chosen} of ${report.suiteGuards} guard(s) with a suite run, ` +
+      (wide.length > 0
+        ? `${wide.length} declaring guard(s) of undecided reach among them [${wide.join('; ')}], `
+        : '') +
+      `chosen by ${label}` +
       (named.length > 0
         ? `: ${named.slice(0, 40).join(', ')}${named.length > 40 ? ', ...' : ''}`
         : '; no changed path reaches a guard, so NO hook suite runs');
@@ -1267,6 +1383,122 @@ interface Control {
   detail?: string;
 }
 
+/** A planted checkout for the reach reader: three guards, each reaching its own module by another route, and one that loads a module nothing names. */
+function plantedReachTree(): string {
+  const root = join(HOOK_SCRATCH, 'planted-reach');
+  const plant = (rel: string, text: string): void => {
+    mkdirSync(dirname(join(root, rel)), { recursive: true });
+    writeFileSync(join(root, rel), text);
+  };
+  const defect = 'DEFECT = ("return 1", "return 0")\n';
+  for (const init of ['.claude/rediacc_hooks', `${HOOKS_REL}guards`, '.ci/rediacc_ci'])
+    plant(`${init}/__init__.py`, '');
+  plant(
+    `${GUARDS_REL}block_import.py`,
+    `${defect}from rediacc_ci import one\ndef run(ev):\n    return one.go()\n`
+  );
+  plant(
+    `${GUARDS_REL}block_program.py`,
+    `${defect}import subprocess\ndef run(ev):\n    from rediacc_ci import lazy\n    subprocess.run(["bash", "-c", "cd x && python3 -m rediacc_ci.prog --y"])\n    return 1\n`
+  );
+  plant(
+    `${GUARDS_REL}block_wide.py`,
+    `${defect}import importlib, os\ndef run(ev):\n    importlib.import_module(os.environ["X"])\n    return 1\n`
+  );
+  plant('.ci/rediacc_ci/one.py', 'from rediacc_ci import two\ndef go():\n    return two.X\n');
+  for (const leaf of ['two', 'lazy', 'prog', 'nobody'])
+    plant(`.ci/rediacc_ci/${leaf}.py`, 'X = 1\n');
+  plant('.ci/rediacc_ci/broken.py', 'def (:\n');
+  plant('.ci/rediacc_ci/table.txt', 'x\n');
+  return root;
+}
+
+/** Rule 6's controls: the reader over a planted checkout, the refusals over planted readings, and the real tree when this run read it. */
+function reachControls(): Control[] {
+  const controls: Control[] = [];
+  const planted = treeSources(plantedReachTree());
+  const guards: ScopeGuard[] = ['block_import', 'block_program', 'block_wide'].map((stem) => ({
+    stem,
+    text: '',
+  }));
+  const show = (s: GuardScope): string =>
+    s.all ? `ALL (${s.why.get('*')})` : [...s.selected].join(',');
+  const pick = (changed: string[], from: ScopeSources = planted): string =>
+    show(scopeGuards(guards, changed, 'no base', from));
+  const C = '.ci/rediacc_ci/';
+  const routes: [string, string, string][] = [
+    ['a module one guard imports', 'one.py', 'block_import,block_wide'],
+    ['a module two imports away', 'two.py', 'block_import,block_wide'],
+    ['a module imported inside a function', 'lazy.py', 'block_program,block_wide'],
+    ['a module a shell string runs with python3 -m', 'prog.py', 'block_program,block_wide'],
+    ['a module no guard reaches (only the wide guard runs)', 'nobody.py', 'block_wide'],
+  ];
+  for (const [what, file, want] of routes) {
+    const got = pick([C + file]);
+    controls.push({
+      name: `reach: a change to ${what} runs ${want}`,
+      ok: got === want,
+      detail: got,
+    });
+  }
+  const wide = scopeGuards(guards, [`${C}nobody.py`], 'no base', planted).wide;
+  controls.push({
+    name: 'reach: a load whose module nothing names makes that guard wide, with the reason, and no other',
+    ok:
+      [...wide.keys()].join() === 'block_wide' && (wide.get('block_wide') ?? '').includes('loads'),
+    detail: JSON.stringify([...wide]),
+  });
+  const reading = planted.reach([]) as ReachReading;
+  const using = (doc: unknown): ScopeSources => ({ ...planted, reach: () => doc });
+  const full: [string, string[], ScopeSources][] = [
+    ['a deleted file', [`${C}gone.py`], planted],
+    ['a changed file that does not parse', [`${C}broken.py`], planted],
+    ['a file that is not Python and no guard names', [`${C}table.txt`], planted],
+    ['a reader that fails', [`${C}one.py`], treeSources(join(HOOK_SCRATCH, 'no-such-tree'))],
+    ['a reader that prints nothing', [`${C}one.py`], using(null)],
+    [
+      'a reader that lost a declared guard',
+      [`${C}one.py`],
+      using({ ...reading, guards: { block_import: reading.guards.block_import } }),
+    ],
+    [
+      'a reader that knows a guard nothing declares',
+      [`${C}one.py`],
+      using({ ...reading, guards: { ...reading.guards, block_other: reading.guards.block_wide } }),
+    ],
+    [
+      'a reader that found no file for a guard',
+      [`${C}one.py`],
+      using({ ...reading, guards: { ...reading.guards, block_import: { reach: [], wide: null } } }),
+    ],
+  ];
+  for (const [what, changed, from] of full) {
+    const got = pick(changed, { ...from, exists: planted.exists });
+    controls.push({
+      name: `reach: ${what} runs the full set`,
+      ok: got.startsWith('ALL ('),
+      detail: got,
+    });
+  }
+
+  if (liveReading === undefined) {
+    console.log(
+      '  selftest note  no changed path needed the reach of the real tree; test_quality_guard_reach.py judges it'
+    );
+    return controls;
+  }
+  const live: ScopeSources = { ...LIVE_SOURCES, reach: () => liveReading };
+  const real = scopeView(readHookDeclarations(GUARDS_DIR));
+  const count = (rel: string): number => scopeGuards(real, [rel], 'no base', live).selected.size;
+  const few = count(`${C}dev/land_queue.py`);
+  const all = count(`${HOOKS_REL}hookio.py`);
+  controls.push({
+    name: `reach live: a change to dev/land_queue.py runs ${few} of ${real.length} guards, fewer than half, and one to hookio.py, which they all import, runs ${all}`,
+    ok: few > 0 && few * 2 < real.length && all === real.length,
+  });
+  return controls;
+}
+
 async function hookSelftest(): Promise<Control[]> {
   const controls: Control[] = [];
   ensureSite();
@@ -1413,7 +1645,7 @@ async function hookSelftest(): Promise<Control[]> {
   });
   const noBase = scopeGuards(fx, undefined, 'no push base resolved');
   controls.push({
-    name: 'scope: a shared guard helper, a shared case module, a hook module, a rediacc_ci module, the harness, or NO BASE runs the full set, naming why',
+    name: 'scope: a shared guard helper, a shared case module, the harness, NO BASE, or a module the guards import when nothing can place it runs the full set, naming why',
     ok:
       [
         [`${G}_harness.py`],
@@ -1424,6 +1656,7 @@ async function hookSelftest(): Promise<Control[]> {
         ['.ci/rediacc_ci/core/paths.py'],
         ['docs/x.md', ...HARNESS_FILES.slice(0, 1)],
         ['.ci/rediacc_ci/quality/guard_mutant_site.py'],
+        ['.ci/rediacc_ci/quality/guard_reach.py'],
       ].every((c) => sel(c) === 'ALL') &&
       noBase.all &&
       noBase.why.get('*') === 'no push base resolved',
@@ -1438,6 +1671,8 @@ async function hookSelftest(): Promise<Control[]> {
         `${G}test-warn_x.py`,
       ]) === '',
   });
+
+  controls.push(...reachControls());
 
   // 3. Live runs of a real suite, through the same runner the arm uses.
   const guardPath = join(GUARDS_DIR, `${HOOK_CONTROL_STEM}.py`);
