@@ -400,8 +400,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 48 of 214.
-- Boxes done: 2821 of 3568 (79%).
-- Boxes open: 747.
+- Boxes done: 2814 of 3568 (78%).
+- Boxes open: 754.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -568,7 +568,7 @@ Promoted, from the plan files:
 | 161 | PLAN-email-templates.md | 10/11 | 1 open |
 | 162 | PLAN-box-lease-binding.md | 8/11 | 3 open |
 | 163 | PLAN-settings-ui-components.md | 7/7 | done |
-| 164 | PLAN-settings-ui-migration.md | 8/11 | 3 open |
+| 164 | PLAN-settings-ui-migration.md | 4/11 | 7 open |
 | 165 | PLAN-settings-ui-gates.md | 8/9 | 1 open |
 | 166 | PLAN-app-chrome.md | 10/10 | done |
 | 167 | PLAN-ui-themes.md | 7/7 | done |
@@ -601,7 +601,7 @@ Promoted, from the plan files:
 | 194 | PLAN-fu-docs-translation.md | 1/5 | 4 open |
 | 195 | PLAN-openbao-migration.md | 4/12 | 8 open |
 | 196 | PLAN-local-load-github-feed.md | 8/12 | 4 open |
-| 197 | PLAN-machine-access-approvals.md | 9/31 | 22 open |
+| 197 | PLAN-machine-access-approvals.md | 8/31 | 23 open |
 | 198 | PLAN-writer-chains-and-floor.md | 8/10 | 2 open |
 | 199 | PLAN-route-selftests-through-controls-lib.md | 5/5 | done |
 | 200 | PLAN-dora-incident-reporting.md | 12/32 | 20 open |
@@ -616,7 +616,7 @@ Promoted, from the plan files:
 | 209 | PLAN-lease-backlog.md | 8/8 | done |
 | 210 | PLAN-landing-page-video-start.md | 0/6 | 6 open |
 | 211 | PLAN-pricing-audience-tabs.md | 1/17 | 16 open |
-| 212 | PLAN-licensing-monthly-machines.md | 2/12 | 10 open |
+| 212 | PLAN-licensing-monthly-machines.md | 0/12 | 12 open |
 | 213 | PLAN-proof-auto.md | 0/16 | 16 open |
 | 214 | PLAN-comparison-import.md | 0/6 | 6 open |
 <!-- queue:progress:end -->

@@ -168,7 +168,7 @@ def record(path, result, change):
 
 def history(path, count):
     """One line per record, newest last."""
-    rows = read_records(path)[-count:]
+    rows = read_records(path)[-count:] if count > 0 else []
     if not rows:
         return "no cycle recorded yet"
     return "\n".join(

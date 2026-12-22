@@ -21,7 +21,7 @@ Measured 2026-12-18 to 2026-12-22 with `scripts/dev/proof_stats.py`: 16 cycles, 
 - R3 (ASKED:2026-12-22T09:07Z) A VM proof is reused when the engine's source identity and the Go toolchain are unchanged.
 - R4 (ASKED:2026-12-22T09:07Z) Unattended ticks wait for the next landing batch or session.
 - R5 (ASKED:2026-12-22T09:17Z) An engine change that only reaches commands is proven by a separate check with no restart: the new engine is installed and a command works on one repository. `renet-live` stays as it is.
-- R6 (ASKED:2026-12-22T09:17Z) A full restart round may touch every repository between 02:00 and 06:00, and at any other time every repository outside an exclude list, whose first entry is `cloud`.
+- R6 (ASKED:2026-12-22T09:17Z) A full restart round may touch every repository between 02:00 and 06:00, and at any other time every repository outside an exclude list: `cloud`, and `mail` since ASKED:2026-12-22T11:06Z. No check or drill uses either one at any hour. Both may restart in the night window, and the machine-wide licence renewal that a repository create or delete triggers may include them (ASKED:2026-12-22T11:20Z).
 - R7 (ASKED:2026-12-22T09:17Z) The restart round overlaps the settling of at most two repositories and stops at the first failure.
 
 ## Boxes
@@ -48,6 +48,7 @@ Wire: none -- every box changes the running cycle or its checks and is live once
 - [ ] PA10 [lead] The VM proof is keyed on the engine's source identity (R3). Accept: a test-only engine commit reuses the proof and a code change does not, rc 0.
 - [ ] PA11 [lead] The no-restart check and its guard (R5), falling back to `renet-live` on any doubt. Accept: red-first tests for a daemon change, an unlisted file and a failed package listing, rc 0.
 - [ ] PA12 [lead] The exclude list, a repeatable `--repo` and the night window (R6). Accept: a day round leaves `cloud` alone and says so, a night round restarts it; tests rc 0.
+  (corrected ASKED:2026-12-22T11:06Z) The list holds `cloud` and `mail`, and the accept covers both.
   Depends on: PA4.
 - [ ] PA13 [lead] Registrations of the hand drills whose check already exists, and the website deploy in the cycle. Accept: `collect_boxes` returns them; tests rc 0.
 - [ ] PA14 [lead] The bench portal driver, then the proxied-command driver. Accept: each driver settles its first box with a VERIFIED row.

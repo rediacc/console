@@ -15,6 +15,8 @@ allowed-tools: Bash(python3 .claude/hooks/stop/wl_away.py:*), Bash(.claude/hooks
 
 ## How to work while the operator is away
 
+**With `effort: proof` in force, `/proof` says what the night works on** (`.claude/commands/proof.md`, section "A night with nobody at the keyboard"). The rules below on questions, parking, recording and the digest hold unchanged, and so does landing what is already queued. Rules 4 and 7 then order nothing beyond the proof loop: no code writer, no survey, no new worktree, no runner started by hand.
+
 The operator is away from the keyboard. Nobody reads a question until they return, so a question costs the whole wait. The mode ends by itself at their next message (a typed turn, an interrupt, or a message sent mid-turn); `python3 .claude/hooks/stop/wl_away.py clear` ends it by hand.
 
 1. **No questions.** `AskUserQuestion` is refused by `block_away_questions` (chain `pre-ask`). No question goes into prose at the end of a turn either: a report ends with what was done and what runs, never with a request for permission.

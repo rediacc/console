@@ -135,6 +135,7 @@ def test_a_record_measures_from_the_previous_one_and_shows_both(cache, tmp_path,
     history = run("--history", "5")
     assert history.count("\n") == 2
     assert "skip proven steps" in history
+    assert "no cycle recorded" in run("--history", "0")
 
 
 def test_missing_cpu_history_reads_unknown_not_zero(cache, tmp_path):

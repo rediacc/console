@@ -1,13 +1,14 @@
 ---
-description: Run the proof loop. Switches the Stop hook to the `proof` level (as /pause switches it to off), runs full proof cycles from the proof tree with the VM, bench and hostinger lanes side by side, ticks what a run really proved, reports in at most eight lines, and after every full cycle makes one measured improvement to the biggest cost, this command included. Free text after the command limits the targets (`bench`, `vm hostinger`) or sets the number of cycles (`once`).
-argument-hint: "[targets and/or `once`, e.g. 'bench' or 'vm hostinger once'; empty = every target, cycle after cycle]"
-allowed-tools: Bash(date:*), Bash(git branch --show-current), Bash(grep:*), Bash(python3 .claude/hooks/stop/worklist.py:*), Bash(python3 .claude/hooks/stop/wl_wake.py:*), Bash(PYTHONPATH=.ci python3 -m rediacc_ci.dev.proof_auto --dry-run), Bash(python3 scripts/dev/proof_stats.py:*), Bash(./run.sh worktree proof cycle:*), Bash(./run.sh worktree landing --status), Bash(./run.sh worktree land --queue --status), Bash(git log:*), Bash(git diff:*), Bash(git status:*)
+description: Run the proof loop. Switches the Stop hook to the `proof` level (as /pause switches it to off), runs full proof cycles from the proof tree with the VM, bench and hostinger lanes side by side, ticks what a run really proved, reports in at most eight lines, and after every full cycle makes one measured improvement to the biggest cost, this command included. Free text after the command limits the targets (`bench`, `vm hostinger`) sets the number of cycles (`once`), or works through a night with nobody at the keyboard (`afk`).
+argument-hint: "[targets, `once` and/or `afk`, e.g. 'bench once' or 'afk'; empty = every target, cycle after cycle]"
+allowed-tools: Bash(date:*), Bash(git branch --show-current), Bash(grep:*), Bash(python3 .claude/hooks/stop/worklist.py:*), Bash(python3 .claude/hooks/stop/wl_wake.py:*), Bash(python3 .claude/hooks/stop/wl_away.py:*), Bash(PYTHONPATH=.ci python3 -m rediacc_ci.dev.proof_auto --dry-run), Bash(python3 scripts/dev/proof_stats.py:*), Bash(./run.sh worktree proof cycle:*), Bash(./run.sh worktree landing --status), Bash(./run.sh worktree land --queue --status), Bash(git log:*), Bash(git diff:*), Bash(git status:*)
 ---
 
 ## Now
 
 - UTC now: !`date -u +%FT%H:%MZ`
 - Branch: !`git branch --show-current`
+- Away: !`python3 .claude/hooks/stop/wl_away.py status`
 - Effort in force: !`grep -m1 '^effort:' agent/plans/QUEUE.md`
 - May a run start: !`PYTHONPATH=.ci python3 -m rediacc_ci.dev.proof_auto --dry-run`
 - The last cycles: !`python3 scripts/dev/proof_stats.py --history 5`
@@ -28,7 +29,7 @@ One cycle holds the proof tree at a time, and its lanes run side by side: `./run
 - **The snapshot** is the newest commit that no running land batch is still checking: the development tip when no batch runs, else the commit before that batch's first pick.
 - **What is left out**: a target whose steps are all proven or all wait on an unfinished step. `vm` is named only when an owed step waits on a VM proof, since a full VM run takes 45 to 67 minutes.
 - **May it start**: the "May a run start" lines above. A refusal for a lock or a pause is final for now. A refusal for load waits for the next look; the wake timer brings it.
-- **Hostinger** runs its checks at any hour. An engine update there restarts repositories: any hour for every repository outside the exclude list (`cloud` first), and all of them only between 02:00 and 06:00 local. Until the exclude list exists in the tool (box PA12), a cycle that would update the engine takes hostinger only in that window.
+- **Hostinger** runs its checks at any hour. An engine update there restarts repositories: any hour for every repository outside the exclude list (`cloud` and `mail`), and all of them only between 02:00 and 06:00 local. No drill or check forks, enters or changes `cloud` or `mail` at any hour. Until the exclude list exists in the tool (box PA12), a cycle that would update the engine takes hostinger only in that window.
 - **Never**: production as an automatic lane, wiping production or hostinger data, a check loosened to go faster.
 
 ### 3. Use the time while it runs
@@ -61,6 +62,16 @@ A full cycle is one whose lanes all ended, red or green. After each:
 
 Speed never buys correctness: a gate, a guard, an accept line or a dependency is not weakened by an improvement. When three cycles in a row bring no measurable gain, the report says so and names what would.
 
-### 6. Go again
+### 6. A night with nobody at the keyboard
+
+`/proof afk` sets away mode itself (`python3 .claude/hooks/stop/wl_away.py set proof night`, before step 1), and `/proof` followed by `/afk` gives the same night. The other order does not work: away mode ends at the operator's next message, and `/proof` is one.
+
+- **No question is asked.** A decision that is the operator's is parked with its DEFAULT (`.claude/commands/afk.md` rule 3), and the loop goes on with what does not wait for it.
+- **The loop keeps itself awake.** Every stop of an away night has a wake timer armed, also when nothing runs and the last answer was "not now" for load or "nothing owed": a session with no timer sleeps until morning. Each wake looks again at step 2.
+- **The hostinger window is used.** A cycle whose hostinger lane needs an engine update starts so that the update falls between 02:00 and 06:00 local. The VM proof of that engine comes first, so it runs in the evening.
+- **Three reds in a row for one cause** end the retries of that step for the night; the other lanes go on.
+- **The morning report** is the `## Overnight` section of STATE.md: per cycle one line (time, minutes, proven, red), then the improvements with their numbers, what waits for the operator, and what is still running. The first reply after the operator returns is that report.
+
+### 7. Go again
 
 With `once`, stop after step 5. Otherwise start the next cycle when a step is owed and a run may start, and say in the report when that is. With nothing owed, say what would make a step owed and stop: an empty cycle proves nothing.
