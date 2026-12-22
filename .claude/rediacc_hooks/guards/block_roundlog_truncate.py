@@ -431,6 +431,69 @@ def _is_python_program(literal):
     return True
 
 
+# A BLOCK COMMENT'S MARKERS IN SOURCE TEXT. An edit script holds the old and the new text of another file as literals, and a JSDoc opener is a word `/**`, a glob of everything under `/`. Two live edit scripts that named no round log were refused for it (rc 2, 2026-12-22). A marker counts as one only at the start of a line with comment text after it, so `': > /**'`, `'rm /**'` and a bare `'/**'` stay globs.
+_COMMENT_MARKS = re.compile(
+    r"(?m)^[ \t]*/\*\*?(?=[ \t]+\S|[ \t]*\n[ \t]*\*)|^[ \t]+\*/?(?=[ \t]|$)"
+)
+
+
+# The str methods whose arguments are text searched for or put in place, never file names.
+_TEXT_METHODS = frozenset(
+    ("replace", "index", "rindex", "find", "rfind", "count", "split", "partition", "startswith")
+)
+
+
+class _DropPatternGlobs(ast.NodeTransformer):
+    """A tree without its `glob` imports and its `glob` calls on written-out patterns: such a call is handed no value of the program, and its pattern is judged as a literal of its own."""
+
+    def visit_Import(self, node):
+        node.names = [a for a in node.names if a.name != "glob"]
+        return node if node.names else ast.Pass()
+
+    def visit_Call(self, node):
+        self.generic_visit(node)
+        func = node.func
+        if (
+            isinstance(func, ast.Attribute)
+            and isinstance(func.value, ast.Name)
+            and func.value.id == "glob"
+            and func.attr in ("glob", "iglob")
+            and all(isinstance(a, ast.Constant) for a in node.args)
+            and all(isinstance(k.value, ast.Constant) for k in node.keywords)
+        ):
+            return ast.Constant("")
+        return node
+
+
+def _text_operand_offsets(text, family):
+    """The offsets of the python string constants that are source text being edited: an argument of a str method (`_TEXT_METHODS`), an item of a list or tuple (the old and new pairs handed to a helper), or a side of a `+`. Empty unless the program imports inert modules alone (and `glob` for written-out patterns, `_DropPatternGlobs`) and its code, every string emptied, holds no shell-out, computed name, other glob call or directory listing (`_EXPANDS`). A dict value or a plain binding is not one, since the name can be handed anywhere."""
+    if family != "python":
+        return frozenset()
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError, RecursionError):
+        return frozenset()
+    starts = [0, *(m.end() for m in re.finditer(r"\r\n|\r|\n", text))]
+    operands = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and getattr(node.func, "attr", "") in _TEXT_METHODS:
+            operands.extend(node.args)
+        elif isinstance(node, (ast.List, ast.Tuple)):
+            operands.extend(node.elts)
+        elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+            operands.extend((node.left, node.right))
+    found = frozenset(
+        _node_offset(text, starts, o)
+        for o in operands
+        if isinstance(o, ast.Constant) and isinstance(o.value, str)
+    )
+    rest = _DropPatternGlobs().visit(tree)
+    for _value, node in list(_string_constants(rest)):
+        node.value = ""
+    code = ast.unparse(rest)
+    return found if _imports_inert(code, family) and not _EXPANDS.search(code) else frozenset()
+
+
 def _program_could_name_log(code, family="python", context=None):
     """Could an interpreter program's own text spell a round-log path? It names the round-log stem (`pr-babysit`, in a literal or an f-string alike), or one of its STRING LITERALS is a glob or brace that can meet the round-log pattern (`glob.glob('agent/*.md')`) in a program that is not provably inert (`_program_inert`). Code outside a literal is never read for globs: `3 * 4`, `from os import *` and `r']*'` are Python, not paths (#e5b0540a's false positive, reported live by w2).
 
@@ -447,6 +510,12 @@ def _program_could_name_log(code, family="python", context=None):
     if literals is None:
         # Every single- or double-quoted string literal, escapes kept (shell, JS, perl and ruby alike, and python that does not parse): an EXTRACTOR over program text the walk already chose (`_QUOTED`).
         literals = _quoted_literals(code)
+    else:
+        operands = _text_operand_offsets(text, family)
+        literals = [
+            (_COMMENT_MARKS.sub("", literal) if at in operands else literal, at)
+            for literal, at in literals
+        ]
     meeting = [
         literal
         for literal, at in literals

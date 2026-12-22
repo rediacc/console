@@ -414,10 +414,60 @@ CASES = [
         "python3 - <<'PY'\nnames = {'a': '/**\\n * `a`'}\nfor name, text in names.items():\n    open(f'{name}/x.json'[:-7], 'w').write(text)\nPY",
         True,
     ),
+    # A JSDoc opener inside a block of source text an edit script replaces: `/**` was read as a glob of every file under `/`, and live edit scripts that named no round log were refused (rc 2, 2026-12-22).
+    (
+        "an edit script whose replacement text opens a JSDoc block",
+        "python3 - <<'PY'\nimport os\np = os.environ['TARGET']\ns = open(p).read()\nopen(p, 'w').write(s.replace('/**\\n * Old doc.\\n */\\n', '/** New doc with a `name`. */\\n'))\nPY",
+        False,
+    ),
+    (
+        "the same edit beside a glob over a written-out pattern",
+        "python3 - <<'PY'\nimport glob, os\np = os.environ['TARGET']\nopen(p, 'w').write(open(p).read().replace('/**\\n * Old `doc`.\\n */\\n', ''))\nfor q in glob.glob('packages/www/docs/*/a.md'):\n    print(q)\nPY",
+        False,
+    ),
+    (
+        "a glob handed the edited text (control)",
+        "python3 - <<'PY'\nimport glob\nfor pat in ['/** x']:\n    for p in glob.glob(pat.split()[0], recursive=True):\n        open(p, 'w').write('')\nPY",
+        True,
+    ),
+    (
+        "a JSDoc literal beside a glob call over a round log (control)",
+        "python3 - <<'PY'\nimport glob\ndoc = '/** Doc. */\\n'\nfor p in glob.glob('agent/*.md'):\n    open(p, 'w').write(doc)\nPY",
+        True,
+    ),
+    (
+        "an opener handed to a glob call inside the pattern (control)",
+        "python3 - <<'PY'\nimport glob\nfor p in glob.glob('/** x'.split()[0], recursive=True):\n    open(p, 'w').write('')\nPY",
+        True,
+    ),
+    (
+        "a shell string that redirects onto a recursive glob (control)",
+        "python3 - <<'PY'\nimport os\nos.system(': > /** ')\nPY",
+        True,
+    ),
+    ("a redirect onto a round log (control)", "echo x > " + LOG, True),
+    (
+        "a python write onto a round log (control)",
+        f"python3 -c \"open('{LOG}', 'w').write('')\"",
+        True,
+    ),
 ]
 
 # The two readers overlap (each alone refuses the same rows), so the plant takes both.
 MUTANTS = [
+    (
+        "a comment opener in edited text read as a glob (2026-12-22)",
+        [('_COMMENT_MARKS.sub("", literal) if at in operands else literal', "literal")],
+    ),
+    (
+        "comment openers dropped whatever the program globs (2026-12-22)",
+        [
+            (
+                "    return found if _imports_inert(code, family) and not _EXPANDS.search(code) else frozenset()\n",
+                "    return found\n",
+            )
+        ],
+    ),
     (
         "a multi-line literal is never word-read (5e60680a.2)",
         [("                not _is_python_program(literal)\n", "                False\n")],
