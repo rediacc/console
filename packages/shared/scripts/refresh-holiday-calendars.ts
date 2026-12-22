@@ -69,7 +69,8 @@ export function expectedSourceUrl(cc: string): string {
 export function sourceUrlMismatch(cc: string, source: { url?: string } | undefined): string | null {
   const expected = expectedSourceUrl(cc);
   if (source?.url === expected) return null;
-  return `${cc}: source.url is ${source?.url ?? '(missing)'}, the rule table expects ${expected}`;
+  const found = source?.url ? `is ${source.url}` : 'is missing';
+  return `${cc}: source.url ${found}, the rule table expects ${expected}`;
 }
 
 /** What `--check` refuses in one calendar read from disk: a missing source or date, a `source.url` its rule does not expect, dates the rule table does not give. */

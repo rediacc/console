@@ -316,8 +316,7 @@ const plants: Record<string, string> = {
     '  function a() {\n    return new Hono();\n  }\n  function b() {\n    return a();\n  }\n  b();\n  return app;'
   ),
   'an instance a default-exported function returns': `${gated}\nexport default function () {\n  return new Hono();\n}`,
-  // Review dfb54140: a helper whose instance is the body of an expression-bodied arrow, or one branch of a
-  // conditional, logical or sequence value, never becomes a factory; the bare use is refused where it sits.
+  // Review dfb54140: a helper whose instance is the body of an expression-bodied arrow, or one branch of a conditional, logical or sequence value, never becomes a factory; the bare use is refused where it sits.
   'an instance an expression-bodied arrow builds, routed on the call': gated.replace(
     '  return app;',
     "  const make = () => new Hono();\n  make().get('/x', h);\n  return app;"
@@ -455,9 +454,7 @@ console.log(
   `check-security-levels selftest: ${Object.keys(plants).length + Object.keys(controls).length} plant(s) and control(s) passed`
 );
 
-// Every member of the installed hono's Hono class is sorted by the root gate, so an upgrade that adds a way to
-// register a handler fails here rather than passing as an unknown member nobody read. Each hono the account
-// worker or the root may resolve is read.
+// Every member of the installed hono's Hono class is sorted by the root gate, so an upgrade that adds a way to register a handler fails here rather than passing as an unknown member nobody read. Each hono the account worker or the root may resolve is read.
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const sorted = new Set<string>([
   ...HONO_ROUTE_MEMBERS,

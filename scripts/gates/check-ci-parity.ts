@@ -76,8 +76,7 @@ const EXEMPT_FILE = path.relative(ROOT, EXEMPT_PATH);
  * That pattern could not see test-write-once-guard.sh or test-install-script.sh,
  * which ran in Quality/Static and nowhere else (plan finding F3).
  */
-// EXTENSION-SHAPED ONCE, AND IT COST A CUTOVER. This read `check-[\w.-]+\.sh`, so the moment W7 P4 repointed a gate at its Python port the leaf stopped being gate-shaped and rules R2/R3 quietly stopped judging it -- the same class as a `paths:` glob of `**/*.sh` that stops selecting its own gate once the leaf is a `.py`. Both spellings are matched now: the bash twins are
-// `check-name.sh`, the ports are `check_name.py`, and a gate is a gate under either.
+// EXTENSION-SHAPED ONCE, AND IT COST A CUTOVER. This read `check-[\w.-]+\.sh`, so the moment W7 P4 repointed a gate at its Python port the leaf stopped being gate-shaped and rules R2/R3 quietly stopped judging it -- the same class as a `paths:` glob of `**/*.sh` that stops selecting its own gate once the leaf is a `.py`. Both spellings are matched now: the bash twins are `check-name.sh`, the ports are `check_name.py`, and a gate is a gate under either.
 const GATE_SHAPED =
   /^(?:\.ci\/scripts\/(?:quality|security)\/check[-_][\w.-]+\.(?:sh|py)|\.ci\/scripts\/test\/test[-_][\w.-]+\.(?:sh|py))$/;
 
@@ -180,8 +179,7 @@ export function resolveInvocations(
     let toks = rawSeg.split(/\s+/).filter(Boolean);
     while (toks.length > 0) {
       const t = toks[0] ?? '';
-      // `cd X` moves the manifest scope: `cd workers/www && npm run test:unit`
-      // resolves that key in workers/www's manifest, not the root one.
+      // `cd X` moves the manifest scope: `cd workers/www && npm run test:unit` resolves that key in workers/www's manifest, not the root one.
       if (t === 'cd') {
         curScope = path.posix.normalize(path.posix.join(curScope, toks[1] ?? '.'));
         if (curScope === '.') curScope = '';
@@ -201,8 +199,7 @@ export function resolveInvocations(
     if (toks.length === 0) continue;
     let prog = toks[0] ?? '';
     let rest = toks.slice(1);
-    // `npx tsx <file>` and `npx node <file>` RUN THE FILE, the way `tsx <file>` does. gate-bind spells a local bin through npx in a workflow step (a step has no node_modules/.bin on PATH), and before this arm the resolver read `tsx` as a bare tool run through npx, so a direct-run .ts gate resolved to the leaf `tsx` and its correct `leaves:` read as a pointer to a step that runs something else.
-    // The machine-wide heavy lock wraps a gate's command without changing what it runs: `python3 .ci/rediacc_ci/core_lease.py heavy-lock -- <command>` is `<command>`, so every leaf below `--` is a leaf of the entry. Read as a plain `python3 <script>` it resolved to core_lease.py alone and the gate's own closure went unread.
+    // `npx tsx <file>` and `npx node <file>` RUN THE FILE, the way `tsx <file>` does. gate-bind spells a local bin through npx in a workflow step (a step has no node_modules/.bin on PATH), and before this arm the resolver read `tsx` as a bare tool run through npx, so a direct-run .ts gate resolved to the leaf `tsx` and its correct `leaves:` read as a pointer to a step that runs something else. The machine-wide heavy lock wraps a gate's command without changing what it runs: `python3 .ci/rediacc_ci/core_lease.py heavy-lock -- <command>` is `<command>`, so every leaf below `--` is a leaf of the entry. Read as a plain `python3 <script>` it resolved to core_lease.py alone and the gate's own closure went unread.
     if (
       (prog === 'python3' || prog === 'python') &&
       rest[0] === HEAVY_LOCK_SCRIPT &&
@@ -231,12 +228,7 @@ export function resolveInvocations(
         : wsIdx >= 0
           ? (rest[wsIdx + 1] ?? undefined)
           : undefined;
-      // `--workspace` TAKES A NAME OR A DIRECTORY, and resolving only the name made a
-      // real leaf invisible. `npm run typecheck --workspace packages/www` fell through
-      // `nameToDir` (which has no such key) to `curScope`, so it resolved against the
-      // ROOT manifest and `astro` -- a leaf check:types genuinely executes -- never
-      // reached the parity surface. A silent fallback to the root is the worst answer
-      // available here: it produces a plausible leaf set for the wrong package.
+      // `--workspace` TAKES A NAME OR A DIRECTORY, and resolving only the name made a real leaf invisible. `npm run typecheck --workspace packages/www` fell through `nameToDir` (which has no such key) to `curScope`, so it resolved against the ROOT manifest and `astro` -- a leaf check:types genuinely executes -- never reached the parity surface. A silent fallback to the root is the worst answer available here: it produces a plausible leaf set for the wrong package.
       const nextScope = ws ? (u.nameToDir.get(ws) ?? (u.byDir.has(ws) ? ws : curScope)) : curScope;
       const sig = `${nextScope}\0${key}`;
       if (seen.has(sig)) continue;
@@ -258,20 +250,11 @@ export function resolveInvocations(
 
     // `python3 -m <module>` RESOLVES TO THE MODULE'S FILE, not to `python3`.
     //
-    // Without this arm the tokenizer took the program word and stopped, so every
-    // `-m` invocation resolved to the bare leaf `python3` and its `leaves:` could never
-    // match a tracked path. That is why the whole W7 estate registers gates as bare FILE
-    // paths instead: `scripts/ci-runner/gate-spec.ts:derivedRun` records the trap by name.
-    // The registration shape is not being changed here -- this only stops the resolver
-    // lying about a form the repo may legitimately use.
+    // Without this arm the tokenizer took the program word and stopped, so every `-m` invocation resolved to the bare leaf `python3` and its `leaves:` could never match a tracked path. That is why the whole W7 estate registers gates as bare FILE paths instead: `scripts/ci-runner/gate-spec.ts:derivedRun` records the trap by name. The registration shape is not being changed here -- this only stops the resolver lying about a form the repo may legitimately use.
     //
     // A DOTTED MODULE IS A PATH WITH THE DOTS SWAPPED, and the package root has to come
     // from the tree rather than a constant: `rediacc_ci.quality.npmrc` lives under `.ci`,
-    // which no other Python root in this repo shares. Both spellings are tried and the
-    // TRACKED one wins; a module resolving to nothing tracked is reported as
-    // `missing-module:<name>` rather than silently becoming `python3`, because a leaf
-    // nobody can find is the failure this gate exists to catch.
-    // AN ABSOLUTE INTERPRETER PATH IS THE SAME INTERPRETER. `release:local` runs `/usr/bin/python3 -P -s -m rediacc_ci.release.local` on purpose (no venv on the release path), and before this the arm missed it and resolved the leaf to `/usr/bin/python3`, so its honest `leaves:` read as a registration error.
+    // which no other Python root in this repo shares. Both spellings are tried and the TRACKED one wins; a module resolving to nothing tracked is reported as `missing-module:<name>` rather than silently becoming `python3`, because a leaf nobody can find is the failure this gate exists to catch. AN ABSOLUTE INTERPRETER PATH IS THE SAME INTERPRETER. `release:local` runs `/usr/bin/python3 -P -s -m rediacc_ci.release.local` on purpose (no venv on the release path), and before this the arm missed it and resolved the leaf to `/usr/bin/python3`, so its honest `leaves:` read as a registration error.
     if (/^(?:\/usr(?:\/local)?\/bin\/)?python3?$/.test(prog)) {
       const mIdx = rest.findIndex((a) => a === '-m');
       if (mIdx >= 0) {

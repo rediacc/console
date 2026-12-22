@@ -1,8 +1,5 @@
 #!/usr/bin/env node
-// Runs a command that writes packages/www/dist while holding one lock per checkout.
-// The machine-wide heavy lock lets a second caller from the same checkout bypass, so two
-// builds (a land check and an npm run ci) could rewrite dist at once and one copy hit ENOENT.
-// Usage: with-dist-lock.mjs [--lock-dir <dir>] -- <command> [args...]
+// Runs a command that writes packages/www/dist while holding one lock per checkout. The machine-wide heavy lock lets a second caller from the same checkout bypass, so two builds (a land check and an npm run ci) could rewrite dist at once and one copy hit ENOENT. Usage: with-dist-lock.mjs [--lock-dir <dir>] -- <command> [args...]
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';

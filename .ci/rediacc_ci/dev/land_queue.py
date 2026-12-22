@@ -1643,7 +1643,11 @@ def skipped_labels(labels, skips):
 
 
 def floor_compare(root, rc, out, run_tip, run_step=None, is_foreign=None, skip=()):
-    """`(new, line)` of a red floor read against the landing tip, reusing `land_delta.judge`'s red delta: `new` the failing ids that pass on the tip or that it does not have, `line` the counts and the new ids by name. `new` is None (defer as before) when the floor is not a finished red, a red non-pytest step (gate, typecheck) has no output or no admitted rerun on the tip, or the tip run cannot be read; `line` then says why. A red non-pytest step compares its finding lines against the tip's and `new` is the list of the new ones (`step_compare`). The unit is the test id, as `land_delta.judge` judges a gate: a test already red on the tip is the tip's red, whatever its message (review ea9351e2.2). `is_foreign` (`floor_foreign`, None when unread) leaves a non-pytest finding located in a stale-base file the lease does not change out of `new` (`lease_owned_findings`). The steps labelled in `skip` (a landing never runs their gate, `skipped_labels`) are not read."""
+    """`(new, line)` of a red floor read against the landing tip, reusing `land_delta.judge`'s red delta: `new` the failing ids that pass on the tip or that it does not have, `line` the counts and the new ids by name.
+
+    `new` is None (defer as before) when the floor is not a finished red, a red non-pytest step (gate, typecheck) has no output or no admitted rerun on the tip, or the tip run cannot be read; `line` then says why. A red non-pytest step compares its finding lines against the tip's and `new` is the list of the new ones (`step_compare`).
+
+    The unit is the test id, as `land_delta.judge` judges a gate: a test already red on the tip is the tip's red, whatever its message (review ea9351e2.2). `is_foreign` (`floor_foreign`, None when unread) leaves a non-pytest finding located in a stale-base file the lease does not change out of `new` (`lease_owned_findings`). The steps labelled in `skip` (a landing never runs their gate, `skipped_labels`) are not read."""
     matches = [
         m
         for line in (out or "").splitlines()
@@ -2390,7 +2394,11 @@ def floor_reds(
     A lone lease runs its floor in its own tree unless its floor receipt still holds (`read_receipt`, default `floor_receipt`): then the floor is skipped and the batch log and a `floor-reused` event say so; a combined group tree has no receipt and always runs its floor.
     A non-pytest finding located in a file no lease of the group changes (`read_paths`, default `lease_paths`) and whose lease-tree content differs from the tip's is stale-base noise and never defers it (`floor_foreign`); a finding in a file the lease changes, or in an untouched file that matches the tip, is judged as before.
     A red gate step a landing never runs (`landing_skipped_gates` of the entry's checkout, read by `read_skips`) is never a lease's red: the landing drops it (`Gates.landing`), and a lease's new tests land on shards the landing rebalances after the picks. It is named as `floor-skipped` in the log; a floor whose every red step is such a gate passes, and one with other reds is judged on those. Carry rules that cannot be read skip nothing and the log names why.
-    THE FLOOR JUDGES A LEASE ON THE LIVE TIP (worklist #1e7a1381). With `run_refresh` (the drainer passes its own, default `default_refresh`; a caller passing none judges every lease as cut), a lease whose base differs from the live tip (`read_tip`, default `live_tip`) is refreshed onto it by `worktree refresh` before its floor, so a red the tip already fixed is not held against it (2026-12-21: entries 2884 and 2886 failed `test_wl_kept_ticks.py`, fixed by tip commit 68b714588b). A refresh that conflicts leaves the lease as it is and defers it with the hand-resolution reason; a refresh refused for another reason (a dirty lease, the land lock) or a tip that cannot be read runs the floor on the lease as cut, and the log says why. A lease already on the tip is not refreshed."""
+    THE FLOOR JUDGES A LEASE ON THE LIVE TIP (worklist #1e7a1381).
+
+    With `run_refresh` (the drainer passes its own, default `default_refresh`; a caller passing none judges every lease as cut), a lease whose base differs from the live tip (`read_tip`, default `live_tip`) is refreshed onto it by `worktree refresh` before its floor, so a red the tip already fixed is not held against it (2026-12-21: entries 2884 and 2886 failed `test_wl_kept_ticks.py`, fixed by tip commit 68b714588b).
+
+    A refresh that conflicts leaves the lease as it is and defers it with the hand-resolution reason; a refresh refused for another reason (a dirty lease, the land lock) or a tip that cannot be read runs the floor on the lease as cut, and the log says why. A lease already on the tip is not refreshed."""
     read_skips = landing_skipped_gates if read_skips is None else read_skips
     make_combined = CombinedFloorTree if make_combined is None else make_combined
     read_receipt = floor_receipt if read_receipt is None else read_receipt

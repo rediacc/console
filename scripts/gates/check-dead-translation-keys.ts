@@ -378,14 +378,10 @@ export function referencePatterns(src: string): string[] {
     const re = new RegExp(`\\b${v}\\.([A-Za-z][\\w]*(?:\\.[A-Za-z][\\w]*)*)`, 'g');
     for (const m of src.matchAll(re)) pats.push(m[1]);
   }
-  // A `to()` subtree bound to a variable vouches only for the properties actually read.
-  // Applied LAST because it REMOVES patterns the rules above emitted: the same key text is
-  // produced both by the `to()` call and by rule 3 seeing the backtick, and leaving either
-  // copy in would restore the whole subtree and undo the narrowing.
+  // A `to()` subtree bound to a variable vouches only for the properties actually read. Applied LAST because it REMOVES patterns the rules above emitted: the same key text is produced both by the `to()` call and by rule 3 seeing the backtick, and leaving either copy in would restore the whole subtree and undo the narrowing.
   const { drop, add } = subtreeNarrowing(src, ns);
   const all = drop.size === 0 ? pats : [...pats.filter((p) => !drop.has(p)), ...add];
-  // An opaque pattern vouches for everything, so it vouches for nothing: main() reports its
-  // site via unresolvableSites() and fails.
+  // An opaque pattern vouches for everything, so it vouches for nothing: main() reports its site via unresolvableSites() and fails.
   return all.filter((p) => !isOpaquePattern(p));
 }
 
@@ -405,8 +401,7 @@ export function buildMatcher(patterns: Iterable<string>): (key: string) => boole
   const prefixSet = new Set(prefixes);
   return (key: string): boolean => {
     if (exact.has(key)) return true;
-    // Walk the key's own ancestors rather than every pattern: 9,190 keys against 1,300
-    // patterns is 12 million comparisons, and each key has fewer than ten ancestors.
+    // Walk the key's own ancestors rather than every pattern: 9,190 keys against 1,300 patterns is 12 million comparisons, and each key has fewer than ten ancestors.
     const parts = key.split('.');
     for (let i = 1; i <= parts.length; i++) {
       if (prefixSet.has(`${parts.slice(0, i).join('.')}.`)) return true;

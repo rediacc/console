@@ -23,9 +23,7 @@ describe('pq-subtle shim', () => {
     expect(supportsPq('ML-KEM-9999')).toBe(false);
   });
 
-  // The `expectTypeOf` lines run at compile time only: vitest executes them as no-ops, and
-  // `tsc --noEmit -p packages/shared/tsconfig.test.json` (check:types) fails them when PqKeyUsage is
-  // widened back to `string`, which is the regression this guards (a misspelled usage was assignable then).
+  // The `expectTypeOf` lines run at compile time only: vitest executes them as no-ops, and `tsc --noEmit -p packages/shared/tsconfig.test.json` (check:types) fails them when PqKeyUsage is widened back to `string`, which is the regression this guards (a misspelled usage was assignable then).
   it('accepts the standard and ML-KEM usages and rejects a misspelling at compile time', () => {
     const usages = ['deriveBits', 'encapsulateKey', 'decapsulateBits'] satisfies PqKeyUsage[];
     expect(usages).toHaveLength(3);

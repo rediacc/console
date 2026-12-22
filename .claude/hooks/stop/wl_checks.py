@@ -5384,7 +5384,7 @@ def stand_down_keeps(profile, key, always, compaction_due):
 def wait_keeps(profile, key, always, compaction_due, background_wait, targets_owed=False):
     """True when violation `key` still blocks on a stood-down stop: `stand_down_keeps`, widened for the background wait (`wl_roster.background_wait`) to its own check-in (`bg-report`) and to the whole FLOOR (wl_floor), so ready work with no writer and an unshaped cluster block there as at every effort level. Under the concurrency wait, `ready-unstaffed` also blocks while `targets_owed` says its order names a live target: a queued item held behind a plan's mutex says nothing about a target whose startable boxes (its hand drills among them) no runner works, and a runner edits no tracked file, so no mutex holds it.
 
-    Why (operator order ASKED:2026-12-17T13:26Z): "You're idle and wait for stop hook most of the time ... remind you to go for it when you're idle and when there is open items to go manually." A lead whose every item was leased or queued stopped while hundreds of hand-drill boxes sat with no runner.
+    Why (operator order ASKED:2026-12-17T13:26Z): an idle session is reminded to run the open hand drills instead of waiting for the Stop hook A lead whose every item was leased or queued stopped while hundreds of hand-drill boxes sat with no runner.
 
     Why: on 2026-12-11T09:05Z the background wait of session d778be9d parked `ready-unstaffed` and four `cl-shape:` keys under the CONC_WAIT profile, which keeps CORE but not the FLOOR, while N_BG_WAIT told the lead those still blocked."""
     if background_wait and (key == "bg-report" or wl_floor.floored(key, compaction_due)):
