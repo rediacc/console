@@ -517,7 +517,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-comparison-import.md` | approved | 36 | 6 | 0 | 4652 |
 | `agent/plans/PLAN-completion-strategy.md` | compacted | 39 | 0 | 0 | 3945 |
 | `agent/plans/PLAN-config-change-awareness.md` | approved | 215 | 3 | 17 | 41480 |
-| `agent/plans/PLAN-config-editor.md` | approved | 49 | 1 | 8 | 11456 |
+| `agent/plans/PLAN-config-editor.md` | approved | 50 | 0 | 9 | 11750 |
 | `agent/plans/PLAN-config-modes.md` | approved | 279 | 7 | 27 | 50943 |
 | `agent/plans/PLAN-config-sealed-local.md` | approved | 210 | 0 | 10 | 26575 |
 | `agent/plans/PLAN-config-unlock-security.md` | approved | 477 | 8 | 62 | 77064 |
@@ -601,7 +601,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-host-temp-disposal.md` | approved | 142 | 3 | 16 | 39275 |
 | `agent/plans/PLAN-hostinger-to-bench.md` | approved | 117 | 4 | 18 | 25859 |
 | `agent/plans/PLAN-identity-sso.md` | approved | 369 | 15 | 35 | 69106 |
-| `agent/plans/PLAN-jobs-backup-real-machine-tests.md` | approved | 55 | 1 | 10 | 12683 |
+| `agent/plans/PLAN-jobs-backup-real-machine-tests.md` | approved | 56 | 0 | 11 | 13058 |
 | `agent/plans/PLAN-judge-gate-worthiness-and-surface-scope.md` | compacted | 39 | 0 | 0 | 3232 |
 | `agent/plans/PLAN-judge-prompt-trap-conflation.md` | compacted | 54 | 0 | 8 | 3828 |
 | `agent/plans/PLAN-kubelet-cgroup-rediacc-slice.md` | proposed | 63 | 1 | 7 | 12839 |
@@ -759,7 +759,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-writer-chains-and-floor.md` | approved | 52 | 2 | 8 | 12787 |
 | `agent/plans/PLAN-www-bundle-determinism.md` | compacted | 38 | 0 | 0 | 2592 |
 | `agent/plans/PLAN-www-funnel-truthfulness.md` | proposed | 83 | 0 | 12 | 21493 |
-| `agent/plans/PLAN-zot-manifest-list-commit.md` | proposed | 74 | 3 | 6 | 12369 |
+| `agent/plans/PLAN-zot-manifest-list-commit.md` | proposed | 75 | 2 | 7 | 12667 |
 | `agent/plans/_done/PLAN-account-env-to-bws.md` | done | 131 | 0 | 20 | 26622 |
 | `agent/plans/_done/PLAN-account-vm-check.md` | done | 144 | 0 | 7 | 28880 |
 | `agent/plans/_done/PLAN-armed-actions.md` | done | 107 | 0 | 6 | 29626 |

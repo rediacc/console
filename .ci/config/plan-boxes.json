@@ -1352,11 +1352,9 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 8,
-      "open_sigs": [
-        "b65bb3b6"
-      ],
+      "open": 0,
+      "done": 9,
+      "open_sigs": [],
       "done_sigs": [
         "2a576c1a",
         "2a602c5c",
@@ -1364,6 +1362,7 @@
         "79b89319",
         "8d8a6fa5",
         "9647f1d7",
+        "b65bb3b6",
         "ca05f447",
         "df3b978d"
       ]
@@ -3566,11 +3565,9 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 10,
-      "open_sigs": [
-        "fe5245eb"
-      ],
+      "open": 0,
+      "done": 11,
+      "open_sigs": [],
       "done_sigs": [
         "11388dba",
         "29c37ab0",
@@ -3581,7 +3578,8 @@
         "afaa0431",
         "b54d76a6",
         "f64eeedf",
-        "fd679fde"
+        "fd679fde",
+        "fe5245eb"
       ]
     },
     "agent/plans/PLAN-judge-gate-worthiness-and-surface-scope.md": {
@@ -7190,14 +7188,14 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 6,
+      "open": 2,
+      "done": 7,
       "open_sigs": [
-        "0b2d8d84",
         "644bb88b",
         "b70b92ec"
       ],
       "done_sigs": [
+        "0b2d8d84",
         "34b859aa",
         "36ab58a4",
         "677924f9",

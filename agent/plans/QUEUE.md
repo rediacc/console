@@ -399,9 +399,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 48 of 214.
-- Boxes done: 2814 of 3568 (78%).
-- Boxes open: 754.
+- Plans done: 50 of 214.
+- Boxes done: 2817 of 3568 (78%).
+- Boxes open: 751.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -415,7 +415,7 @@ Promoted, from the plan files:
 | 8 | PLAN-production-key-only.md | 15/17 | 2 open |
 | 9 | PLAN-detached-jobs.md | 34/41 | 7 open |
 | 10 | PLAN-backup-local-image.md | 12/14 | 2 open |
-| 11 | PLAN-jobs-backup-real-machine-tests.md | 10/11 | 1 open |
+| 11 | PLAN-jobs-backup-real-machine-tests.md | 11/11 | done |
 | 12 | PLAN-free-license.md | 12/13 | 1 open |
 | 13 | PLAN-backup-integrity.md | 56/56 | done |
 | 14 | PLAN-backup-critical-tier.md | 49/51 | 2 open |
@@ -535,7 +535,7 @@ Promoted, from the plan files:
 | 128 | PLAN-config-unlock-security.md | 62/70 | 8 open |
 | 129 | PLAN-agent-tree-lifecycle.md | 7/7 | done |
 | 130 | PLAN-legal-wording-consistency.md | 10/10 | done |
-| 131 | PLAN-config-editor.md | 8/9 | 1 open |
+| 131 | PLAN-config-editor.md | 9/9 | done |
 | 132 | PLAN-tutorial-recorder-licence.md | 13/17 | 4 open |
 | 133 | PLAN-fix-upgrade-drills-flat-daemon-bringup.md | 1/2 | 1 open |
 | 134 | PLAN-ghcr-registry-cleanup.md | 6/7 | 1 open |
@@ -553,7 +553,7 @@ Promoted, from the plan files:
 | 146 | PLAN-partner-sales-track.md | 13/13 | done |
 | 147 | PLAN-cncf-conformance.md | 2/5 | 3 open |
 | 148 | PLAN-family-loop-migrate.md | 10/10 | done |
-| 149 | PLAN-zot-manifest-list-commit.md | 6/9 | 3 open |
+| 149 | PLAN-zot-manifest-list-commit.md | 7/9 | 2 open |
 | 150 | PLAN-first-release-checks.md | 9/30 | 21 open |
 | 151 | PLAN-funnel-metrics.md | 8/9 | 1 open |
 | 152 | PLAN-ai-ask-form.md | 9/9 | done |
