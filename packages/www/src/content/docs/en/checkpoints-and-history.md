@@ -11,7 +11,7 @@ language: en
 proofs:
   - id: commit-handler
     ref: packages/cli/src/commands/repo-branching.ts#handleCommit
-    hash: 184a70661d3c
+    hash: cf619efe68c6
   - id: renet-commit
     ref: private/renet/cmd/renet/repository_commit.go#runRepositoryCommit
     hash: f97e529aeb9a
@@ -26,7 +26,7 @@ proofs:
     hash: 7fdab1f4b699
   - id: checkout-handler
     ref: packages/cli/src/commands/repo-branching.ts#handleCheckout
-    hash: 737e70eacd37
+    hash: cabfdde2fa56
   - id: promote-handler
     ref: packages/cli/src/commands/repo-promote.ts#handleRepoPromote
     hash: d6d94a186b72
@@ -65,7 +65,7 @@ A **checkpoint** is a saved state of a whole repository: the application, its da
 rdc repo commit my-app:work --message "before the schema migration"
 ```
 
-The working copy must be mounted, and it can be running. The checkpoint records a message, an author, the time and its parent checkpoint, so checkpoints form a history. The working copy carries on unchanged.
+The working copy must be mounted, and it can be running. The checkpoint records a message, an author, the time and its parent checkpoint, so checkpoints form a history. The working copy carries on unchanged. The command prints the checkpoint's GUID and records in the local config where the checkpoint lives.
 
 A checkpoint is read-only. It cannot be mounted or started, and nothing can change it later, which is what makes it a reliable point to return to. To run or edit one, check it out into a new copy (see [Go back](#go-back)).
 
@@ -90,7 +90,7 @@ rdc repo log my-app:work
 <!-- proof: diff-command, renet-diff -->
 
 ```bash
-rdc repo diff my-app:work --base 4f3c2a1b9d8e
+rdc repo diff my-app:work --base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76
 ```
 
 `diff` lists the files that were added, modified, deleted or renamed between two related states, such as a checkpoint and the working copy, or two checkpoints. It works without reading the repository's data, so its cost follows the size of the change rather than the size of the repository. `--content <path>` shows a line diff of one text file. See [rdc repo diff](/en/docs/repo-diff) for every option.
@@ -106,7 +106,7 @@ rdc repo checkout before-migration --from my-app:work --tag rollback-test
 rdc repo up my-app:rollback-test
 ```
 
-The first argument is a branch name on the working copy (see [Branch names](#branch-names)), or a checkpoint GUID from `rdc repo log` without `--from`. Start the new copy, check it, and keep or delete it. When it should replace production, `rdc repo promote my-app:rollback-test` makes it the production repository. Promote is destructive, since it replaces what production holds, so it changes a grand repository and always asks for approval, a passkey tap when the config is in [Config Storage](/en/docs/config-storage).
+The first argument is a branch name on the working copy (see [Branch names](#branch-names)) or, without `--from`, the whole GUID of a checkpoint, as `rdc repo commit` and `rdc repo log` print it. Written as `<guid>@<machine>`, it also names the machine that holds the checkpoint. Start the new copy, check it, and keep or delete it. When it should replace production, `rdc repo promote my-app:rollback-test` makes it the production repository. Promote is destructive, since it replaces what production holds, so it changes a grand repository and always asks for approval, a passkey tap when the config is in [Config Storage](/en/docs/config-storage).
 
 ## Merge
 

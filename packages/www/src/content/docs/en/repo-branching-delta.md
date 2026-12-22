@@ -28,8 +28,8 @@ A full re-push of an existing fork needs `--force`, because that replaces the wh
 ## Pin a base
 
 ```bash
-rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b9d8e
-rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2a1b9d8e
+rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76
+rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76
 rdc repo pull my-app:work --from backup-1 --force
 ```
 
