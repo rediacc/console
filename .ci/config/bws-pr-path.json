@@ -184,6 +184,10 @@
       "class": "release-only",
       "reason": "BLOCKER: a production credential, identifier or address; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
     },
+    "AI_GATEWAY_TOKEN": {
+      "class": "release-only",
+      "reason": "BLOCKER: an AI provider gateway token; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
     "ALERTS_FROM_EMAIL": {
       "class": "release-only",
       "reason": "BLOCKER: a production credential, identifier or address; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
@@ -263,6 +267,22 @@
     "AWS_SES_SMTP_PASSWORD_EU": {
       "class": "release-only",
       "reason": "BLOCKER: an outbound mail credential or setting; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "BENCH_GRANT_MEMBER_EMAIL_EU": {
+      "class": "release-only",
+      "reason": "BLOCKER: a sign-in value of the bench agent-grant member; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "BENCH_GRANT_MEMBER_PASSWORD_EU": {
+      "class": "release-only",
+      "reason": "BLOCKER: a sign-in value of the bench agent-grant member; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "BENCH_GRANT_MEMBER_RECOVERY_CODE_EU": {
+      "class": "release-only",
+      "reason": "BLOCKER: a sign-in value of the bench agent-grant member; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "BENCH_GRANT_MEMBER_TOTP_SEED_EU": {
+      "class": "release-only",
+      "reason": "BLOCKER: a sign-in value of the bench agent-grant member; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
     },
     "BENCH_ROOT_PASSWORD_ASIA": {
       "class": "release-only",
@@ -688,6 +708,38 @@
       "class": "release-only",
       "reason": "BLOCKER: a live-proof account credential or identifier of a deployed console; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
     },
+    "LIVE_KEYCHANGE_ADMIN_EMAIL": {
+      "class": "release-only",
+      "reason": "BLOCKER: a sign-in value of a live key-change drill account; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "LIVE_KEYCHANGE_ADMIN_PASSWORD": {
+      "class": "release-only",
+      "reason": "BLOCKER: a sign-in value of a live key-change drill account; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "LIVE_KEYCHANGE_ADMIN_RECOVERY_CODE": {
+      "class": "release-only",
+      "reason": "BLOCKER: a sign-in value of a live key-change drill account; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "LIVE_KEYCHANGE_ADMIN_TOTP_SECRET": {
+      "class": "release-only",
+      "reason": "BLOCKER: a sign-in value of a live key-change drill account; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "LIVE_KEYCHANGE_MEMBER_EMAIL": {
+      "class": "release-only",
+      "reason": "BLOCKER: a sign-in value of a live key-change drill account; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "LIVE_KEYCHANGE_MEMBER_PASSWORD": {
+      "class": "release-only",
+      "reason": "BLOCKER: a sign-in value of a live key-change drill account; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "LIVE_KEYCHANGE_MEMBER_RECOVERY_CODE": {
+      "class": "release-only",
+      "reason": "BLOCKER: a sign-in value of a live key-change drill account; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "LIVE_KEYCHANGE_MEMBER_TOTP_SECRET": {
+      "class": "release-only",
+      "reason": "BLOCKER: a sign-in value of a live key-change drill account; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
     "MAIL_ALERTS_PASSWORD": {
       "class": "release-only",
       "reason": "BLOCKER: an outbound mail credential or setting; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
@@ -980,6 +1032,10 @@
       "class": "release-only",
       "reason": "BLOCKER: a production root account credential; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
     },
+    "ROOT_API_TOKEN_BENCH_EU": {
+      "class": "release-only",
+      "reason": "BLOCKER: a root API token of the bench account server; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
     "ROOT_API_TOKEN_EU": {
       "class": "release-only",
       "reason": "BLOCKER: a production root account credential; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
@@ -1012,6 +1068,14 @@
       "class": "release-only",
       "reason": "BLOCKER: a seller identity field printed on invoices; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
     },
+    "SELLER_BANK_NAME": {
+      "class": "release-only",
+      "reason": "BLOCKER: an invoice bank or footer value of the seller; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "SELLER_BIC": {
+      "class": "release-only",
+      "reason": "BLOCKER: an invoice bank or footer value of the seller; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
     "SELLER_CITY": {
       "class": "release-only",
       "reason": "BLOCKER: a seller identity field printed on invoices; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
@@ -1024,9 +1088,21 @@
       "class": "release-only",
       "reason": "BLOCKER: a seller identity field printed on invoices; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
     },
+    "SELLER_IBAN": {
+      "class": "release-only",
+      "reason": "BLOCKER: an invoice bank or footer value of the seller; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "SELLER_INVOICE_FOOTER": {
+      "class": "release-only",
+      "reason": "BLOCKER: an invoice bank or footer value of the seller; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
     "SELLER_NAME": {
       "class": "release-only",
       "reason": "BLOCKER: a seller identity field printed on invoices; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "SELLER_PAYEE_NAME": {
+      "class": "release-only",
+      "reason": "BLOCKER: an invoice bank or footer value of the seller; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
     },
     "SELLER_POSTAL_CODE": {
       "class": "release-only",

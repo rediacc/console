@@ -61,6 +61,7 @@ SPECIMENS = {
     "e2e-local": "an e2e test is failing, run the bridge suite locally against the VM fleet instead of pushing to CI",
     "browser-probe": "drive the page in a real browser with agent-browser and measure the rendered layout",
     "gate-author": "write a regression gate, drain its baseline, and verify the three-point wiring in the ci-runner manifest",
+    "www-blog": "rewrite the blog post so the reader problem comes first, with the audience and proofSource frontmatter",
     "www-site": "restyle the solution page hero and the docs layout in the Astro marketing site",
     "www-visual-system": "redraw a diagram scene with the kit roles, the dashed copy arrow is solid and build-scenes level 2 fails",
     "www-solution-pages": "add showcase rows and a sample chat with an approval hold to the for-ctos landing, keep the bundle under budget",

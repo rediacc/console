@@ -247,8 +247,15 @@ def main(argv=None):
     if args.since is None:
         earlier = read_records(path) if args.record is not None else []
         args.since = earlier[-1]["at"] if earlier else args.until - 4 * 86400
+    cache = args.root / ".ci" / "cache" / "proof-cycle"
+    if next(cache.glob("steps-*.log"), None) is None:
+        print(
+            "VACUOUS: no proof cycle log under %s, so there is nothing to count" % cache,
+            file=sys.stderr,
+        )
+        return 2
     result = stats(
-        args.root / ".ci" / "cache" / "proof-cycle",
+        cache,
         args.root / "agent" / "ledgers" / "live-proof.jsonl",
         cpu_samples(args.since, args.until),
         args.since,

@@ -151,3 +151,10 @@ def test_missing_cpu_history_reads_unknown_not_zero(cache, tmp_path):
     assert (got["proven"], got["proven_by_cycles"]) == (2, 1)
     assert got["proven_per_cycle_hour"] == 1.5
     assert "unknown" in ps.render(got)
+
+
+def test_a_checkout_without_a_cycle_log_is_refused_not_counted_as_zero(tmp_path, capsys):
+    assert ps.main(["--root", str(tmp_path)]) == 2
+    out, err = capsys.readouterr()
+    assert out == ""
+    assert err.startswith("VACUOUS: no proof cycle log")
