@@ -280,17 +280,17 @@ def _accept_map(accepts):
 
 
 def _after(root, repo, rhead, memo):
-    """The commits of `repo` ("." or a submodule path) that HEAD reaches and the console snapshot `rhead` does not, read once per pair."""
+    """The commits of `repo` ("." or a submodule path) that HEAD reaches and the console snapshot `rhead` does not, read once per pair; None when git cannot say."""
     key = ("after", repo, rhead)
     if key not in memo:
         if repo == ".":
-            _rc, out = _git(root, "rev-list", "HEAD", "^" + rhead)
+            rc, out = _git(root, "rev-list", "HEAD", "^" + rhead)
         else:
-            _rc, tip = _git(root, "rev-parse", "-q", "--verify", "HEAD:" + repo)
+            tip_rc, tip = _git(root, "rev-parse", "-q", "--verify", "HEAD:" + repo)
             old_rc, old = _git(root, "rev-parse", "-q", "--verify", "%s:%s" % (rhead, repo))
             args = ["rev-list", tip.strip()] + (["^" + old.strip()] if old_rc == 0 else [])
-            _rc, out = _git(root / repo, *args)
-        memo[key] = set(out.split())
+            rc, out = _git(root / repo, *args) if tip_rc == 0 else (tip_rc, "")
+        memo[key] = set(out.split()) if rc == 0 else None
     return memo[key]
 
 
@@ -315,7 +315,8 @@ def _code_after(root, base_name, rhead, ctx):
         if plan != base_name:
             continue
         for lk in links:
-            if lk.sha in _after(root, lk.repo, rhead, memo) and _changes_code(root, lk, memo):
+            after = _after(root, lk.repo, rhead, memo)
+            if (after is None or lk.sha in after) and _changes_code(root, lk, memo):
                 return lk.sha
     return ""
 

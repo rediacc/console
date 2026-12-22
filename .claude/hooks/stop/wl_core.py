@@ -596,7 +596,10 @@ EMIT_NOTE: dict = {"fn": None}
 
 
 def emit(obj):
-    note = EMIT_NOTE["fn"]() if EMIT_NOTE["fn"] else ""
+    try:
+        note = EMIT_NOTE["fn"]() if EMIT_NOTE["fn"] else ""
+    except Exception as exc:  # the verdict goes out whatever becomes of the note
+        note = "the note on unfinished checks failed: %s" % exc
     if note:
         obj = dict(obj)
         for key in ("systemMessage", "reason") if obj.get("reason") else ("systemMessage",):
@@ -1097,12 +1100,14 @@ def flush_git_cache():
 def git_run(root, args, timeout=20, opts=()):
     """(returncode, stdout bytes) of `git <opts> -C root <args>`, or None when git could not run or timed out. A cacheable query on a readable repository is answered from the HEAD-keyed cache when the state it was read at still holds."""
     args = [str(a) for a in args]
-    fact = git_fact(args)
+    # Another option than the lock one can change what git answers, so such a call is asked every time.
+    plain = all(str(o) == "--no-optional-locks" for o in opts)
+    fact = plain and git_fact(args)
     if fact:
         kept = fact_get(root, args)
         if kept is not None:
             return kept[0], kept[1].encode("utf-8", "surrogateescape")
-    cached = not fact and read_memo_on() and git_cacheable(args)
+    cached = plain and not fact and read_memo_on() and git_cacheable(args)
     index = git_reads_index(args)
     # One state reading per run and checkout; the check below, before an answer is kept, always reads it afresh.
     key = (

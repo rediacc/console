@@ -11102,6 +11102,10 @@ def _stop_judge(ns):
         parts.append(_ss_system)
     if not parts:
         # v18: nothing actionable, nothing queued, no judge line to show. This used to be impossible (the guide was unconditional) and is now the common shape of a clean stop, so it exits with zero bytes, exit 0. Everything above still ran and still persisted -- the silence is the report, not a skipped battery.
+        if (
+            R.UNFINISHED
+        ):  # a check that ran out of time is named even on a stop with nothing else to say
+            C.emit({})
         raise SystemExit(0)
     C.emit({"systemMessage": "\n\n".join(parts)})
 

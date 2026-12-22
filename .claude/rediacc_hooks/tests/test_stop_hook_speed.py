@@ -444,15 +444,18 @@ def test_a_floor_check_that_runs_out_blocks_and_names_what_did_not_run(budget, m
 
 
 @pytest.mark.parametrize(
-    ("key", "limit", "want"),
+    ("key", "limit", "want", "item"),
     [
-        ("plan-drift", "SEGMENT_S = 120.0", "CHECKS NOT FINISHED"),
-        ("roster", "LIMIT_S = 900.0", "RAN OUT OF TIME"),
+        ("plan-drift", "SEGMENT_S = 120.0", "CHECKS NOT FINISHED", True),
+        # A stop with nothing to say answers with nothing, unless a check of it did not finish.
+        ("plan-drift", "SEGMENT_S = 120.0", "CHECKS NOT FINISHED", False),
+        ("roster", "LIMIT_S = 900.0", "RAN OUT OF TIME", True),
     ],
 )
-def test_the_real_hook_says_what_it_did_not_finish(wl, tmp_path, key, limit, want):
+def test_the_real_hook_says_what_it_did_not_finish(wl, tmp_path, key, limit, want, item):
     """A copy of the hook whose plan-drift check hangs still gives its verdict and names the check; one whose roster check hangs blocks."""
-    wl.add_item("- [ ] (deadbeef) an open item")
+    if item:
+        wl.add_item("- [ ] (deadbeef) an open item")
     wl.say("done")
     copy = tmp_path / "tree" / ".claude" / "hooks" / "stop"
     copy.mkdir(parents=True)
@@ -482,6 +485,33 @@ def test_the_real_hook_says_what_it_did_not_finish(wl, tmp_path, key, limit, wan
     assert key in got.out
     if key == "roster":
         assert json.loads(got.out)["decision"] == "block"
+
+
+def test_a_note_that_fails_never_loses_the_verdict(monkeypatch, capsys):
+    core = wlfix.import_wl("wl_core")
+
+    def broken():
+        raise RuntimeError("no note")
+
+    monkeypatch.setitem(core.EMIT_NOTE, "fn", broken)
+    with pytest.raises(SystemExit):
+        core.emit({"decision": "block", "reason": "stay"})
+    said = json.loads(capsys.readouterr().out)
+    assert said["decision"] == "block"
+    assert said["reason"].startswith("stay")
+    assert "no note" in said["reason"]
+
+
+def test_an_option_that_can_change_the_answer_keeps_the_call_out_of_the_facts(repo, processes):
+    core = wlfix.import_wl("wl_core")
+    new, old = git(repo, "rev-parse", "HEAD"), git(repo, "rev-parse", "HEAD~1")
+    ask = ["diff", "--name-only", old, new]
+    core.git_run(repo, ask, opts=("--no-optional-locks",))
+    started = len(processes)
+    core.git_run(repo, ask, opts=("--no-optional-locks",))
+    assert len(processes) == started, "CONTROL: the lock option changes no answer"
+    core.git_run(repo, ask, opts=("-c", "core.quotePath=false"))
+    assert len(processes) == started + 1
 
 
 def _segments():

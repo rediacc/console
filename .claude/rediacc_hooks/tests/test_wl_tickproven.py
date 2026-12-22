@@ -178,6 +178,14 @@ def test_a_receipt_older_than_the_plans_code_does_not_tick(wl):
     assert "predates code of its plan" in dry.out, dry.out
 
 
+def test_a_snapshot_git_cannot_compare_proves_nothing(wl, monkeypatch):
+    tp = wlfix.import_wl("wl_tickproven")
+    monkeypatch.setattr(tp, "_git", lambda *_a: (128, ""))
+    link = tp.Link("private/x", "a" * 40, "all", "", "b" * 40)
+    ctx = {"memo": {}, "links": {("PLAN-lp.md", "00000000"): [link]}}
+    assert tp._code_after(wl.proj, "PLAN-lp.md", "c" * 40, ctx) == "a" * 40
+
+
 def test_control_a_receipt_that_covers_the_plans_code_ticks_past_a_later_record_commit(wl):
     sigs = seed(wl, {"PLAN-lp.md": [CODE_BOX % ("A1", "first"), LP_BOX % "ready"]})
     code = sigs["PLAN-lp.md"]["A1"]
