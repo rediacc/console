@@ -718,11 +718,11 @@ def _reachable_objects(root):
     refs = ["HEAD", "origin/main"] if "origin/main" in reachability_refs(root) else ["HEAD"]
     key = (str(root), *(_rev(root, ref) for ref in refs))
     if key not in _REACHABLE_OBJECTS:
-        r = subprocess.run(
+        r = git_bounded.run(
             ["git", "-C", str(root), "rev-list", "--objects", "--missing=print", *refs],
             capture_output=True,
             text=True,
-            check=False,
+            timeout=git_bounded.GIT_TIMEOUT_S,
             env={**os.environ, "GIT_NO_LAZY_FETCH": "1"},
         )
         _REACHABLE_OBJECTS[key] = (
