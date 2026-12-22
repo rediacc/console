@@ -306,11 +306,13 @@ async function seedOrAttachEntry(
   } catch (error) {
     if (error instanceof RemoteConfigNameTakenError) throw nameTakenError(name ?? '', error);
     if (!(error instanceof RemoteConfigExistsForTeamError)) throw error;
-    return attach(await existingForTeam(mintedAdapter, error.existingConfigId), name);
+    const existing = await existingForTeam(mintedAdapter, error.existingConfigId);
+    // Answering the prompt attaches; it never renames a config that already has a name.
+    return attach(existing, existing.labelSealed ? undefined : name);
   }
 }
 
-/** The by-name path: attach to the labelled match, else to the unlabelled entry of the local id, else seed a labelled config. */
+/** The by-name path: attach to the labelled match, else to the entry of the local id (labelling it only when it has no name), else seed a labelled config. */
 async function addressByName(
   mintedAdapter: RemoteConfigAdapter,
   remote: PendingRemoteConfig,
@@ -321,9 +323,9 @@ async function addressByName(
 ): Promise<Addressed> {
   const found = await findByName(mintedAdapter, remote, name);
   if (found.match) return attach(found.match);
-  // The local id already names an unlabelled entry: it is attached to and labelled with the name.
+  // The local id already names an entry: it is attached to, and labelled with the name only when it has none.
   const own = found.entries.find((e) => e.configId === minted.configId);
-  if (own) return attach(own, name);
+  if (own) return attach(own, own.labelSealed ? undefined : name);
   return seedOrAttach(name);
 }
 
