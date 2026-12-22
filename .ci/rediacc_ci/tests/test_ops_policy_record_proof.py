@@ -46,7 +46,7 @@ class FakeBench:
         }
 
     def child(self, request: dict) -> dict:
-        mode, config = request["mode"], request.get("configId")
+        mode, config = request["mode"], request.get("configId", "")
         if mode == "configs":
             return {"configs": [{"configId": c, "teamId": None} for c in self.ports]}
         if mode == "create":

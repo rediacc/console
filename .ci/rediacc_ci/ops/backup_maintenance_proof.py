@@ -125,7 +125,7 @@ def gaps(
     times: Sequence[datetime.datetime],
     now: datetime.datetime,
     since: datetime.datetime | None = None,
-) -> tuple[list, object]:
+) -> tuple[list, datetime.timedelta | None]:
     """(the times inside the window, the longest gap) of `times`: the gaps run from the last one before the window, or from `since` when there is none, through those in the window, to `now`."""
     ordered = sorted(times)
     before = [t for t in ordered if t < now - WINDOW]
@@ -200,9 +200,20 @@ def judge_phases(events: Sequence[tuple], now: datetime.datetime) -> tuple[list[
                 failed.append("%s never had a turn: starved" % name)
                 continue
             _, longest = gaps(served, now, since=visits[0])
+            if longest is None:
+                failed.append("%s: no gap could be measured over its turns" % name)
+                continue
             report.append(
                 "%s: %d ran, %d not due, %d refused, %d failed, %d unreached, longest gap %s"
-                % (name, *(count[t] for t in (*SERVED, *UNSERVED)), hours(longest))
+                % (
+                    name,
+                    count["ran"],
+                    count["notDue"],
+                    count["budget"],
+                    count["failed"],
+                    count["unreached"],
+                    hours(longest),
+                )
             )
             if longest > MAX_PHASE_GAP:
                 failed.append(

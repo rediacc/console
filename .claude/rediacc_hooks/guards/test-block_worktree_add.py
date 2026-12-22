@@ -3263,7 +3263,8 @@ TOOL_ENV["PATH"] = os.pathsep.join((os.path.join(TOOL_DIR, TOOL_PIN), ENV.get("P
 IMPOSTOR_ENV = dict(TOOL_ENV)
 IMPOSTOR_ENV["PATH"] = os.pathsep.join((os.path.join(TOOL_DIR, "tools"), ENV.get("PATH", "")))
 PIN_RUFF = TOOL_PIN.replace(os.sep, "/") + "/ruff"
-TOOL_ROWS = [
+# A row without its own environment is given TOOL_ENV below, so both lengths are one list.
+TOOL_ROWS: list[tuple] = [
     (
         "pinned tool after a file-list format",
         'F="a.py b.py"; %s format -- $F; %s check -- $F' % (PIN_RUFF, PIN_RUFF),
