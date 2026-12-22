@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-22T15:43:30.979Z",
+  "generatedAt": "2026-12-22T20:13:54.252Z",
   "legs": [
     {
       "index": 1,
@@ -862,6 +862,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_output_landings.py",
         "pytest:.claude/rediacc_hooks/tests/test_plan_gate.py",
         "pytest:.claude/rediacc_hooks/tests/test_pr_body_guards_repo_scope.py",
+        "pytest:.claude/rediacc_hooks/tests/test_review_file_suite_speed.py",
         "pytest:.claude/rediacc_hooks/tests/test_shellscan_python_writes.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_admit_announce.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_benchblock.py",
@@ -1014,6 +1015,7 @@
         "pytest:.ci/rediacc_ci/tests/test_quality_dead_python.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_drill_verdicts.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_go_tool_path.py",
+        "pytest:.ci/rediacc_ci/tests/test_quality_guard_reach.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_hook_integrity.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_label_references.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_mutate_check.py",
