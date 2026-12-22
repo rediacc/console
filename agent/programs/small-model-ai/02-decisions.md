@@ -218,3 +218,15 @@ Source: `/home/developer/rag-probe/discovery/QUESTIONS.md`. Each took the recomm
 **R60** (ASKED:2026-12-07T06:11Z): no per-command pages. The existing single command reference page `https://www.rediacc.com/en/docs/cli-application` stays the one page, and the program improves it: each command's card content (questions, for and not for, use-X-instead) as an anchored section on that page, the page included in llms.txt and llms-full.txt, and its markdown route rendering real text instead of unresolved placeholders. This replaces the per-command page generation and its per-group fallback (CT9 corrected, CT20 added in PLAN-sma-content-translation.md).
 
 **R60 confirmed** (ASKED:2026-12-07T07:36Z): after a measured build (3,341 per-command pages made build:www 3.3 times slower, 1:57 to 5:23, 269% of its 120 s budget, past the Docker website job's 5-minute limit, 373 MB larger, and absent from the search index), the operator keeps the single command reference page. CT20 proceeds, CT9 stays superseded, and the per-command generator is retired.
+
+## Rulings on approvals and shell commands (operator, in the ai side session, 2026-12-22)
+
+**R61** (ASKED:2026-12-22T17:02Z): the signed reversibility table decides when the assistant asks, together with permissions limited in time on a named target. There is no Ask, Auto or Skip picker and no judge model. It replaces C33 and R13, and R27 as far as R27 speaks of modes. The ruling ASKED:2026-12-18T20:49Z stands: an irreversible call on an original always shows its card.
+
+**R62** (ASKED:2026-12-22T17:05Z and ASKED:2026-12-22T17:08Z): a shell command on a fork (`repo exec`) runs without a card only when a safety point exists and the fork's network is fully closed (egress `none`). The default `registry` egress does not count as closed. Anything else asks. It narrows the signed table for `repo exec` on a fork.
+
+**R63** (ASKED:2026-12-22T17:08Z): the safety point of a fork is one commit per request, taken before the first shell command of that request when the fork may hold work. A fork the chat has just made needs none. It replaces the 5-minute window for forks.
+
+**R64** (ASKED:2026-12-22T17:08Z): the trust option is "don't ask on <named fork>", one hour by default and at most eight, with a visible countdown and a stop button. It covers shell commands on that fork whatever its network. It never covers an original or an irreversible call, and an organisation can disable it.
+
+Open before R63 is relied on: whether `repo commit` works on a fork, and whether a busy database opens from such a commit (a live run, worklist). Order: after the simulator work and SF8, together with GR9.

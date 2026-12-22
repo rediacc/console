@@ -133,6 +133,7 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Accept: `grep -E '^ \* Signed-Off: ASKED:[0-9T:-]+Z' packages/cli/src/config/command-reversibility.ts` rc 0
     (ticked) 2026-12-18T23:33:45Z by d778be9d: box judge tick: landed commit:1d7a22f5beaa; 4/4 clause(s) met; accept: 1 command(s) rc 0
 - [ ] GR9 [writer] Holds by class (K4, X13): autonomy.ts reads the class instead of `severity` alone (`riskOf`, `alwaysHeld`, `cautionHold`), guards/class-hold.ts applies Design 6, and ai-approval-routes.ts refuses an X-class approval whose typed name differs from the resolved target, in every mode.
+  (corrected ASKED:2026-12-22T17:02Z) R61: the signed reversibility table and permissions limited in time decide; no mode picker and no judge model. R64 is the trust option on a named fork.
   Depends on: GR7, GR8.
   Tests first: an X-class machine removal in Skip is held and an approval without the typed name is refused; a U call on an original repo with a 4-minute-old point runs in Skip with no card; the same call with a 6-minute-old point is refused; no command held today by either flag runs unheld after the switch.
   Accept: `cd packages/cli && npx vitest run src/services/ai/__tests__/guard-class-hold.test.ts src/services/ai/__tests__/autonomy.test.ts src/services/serve/__tests__/guard-typed-confirm.test.ts` rc 0
@@ -140,6 +141,7 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Depends on: GR9, PLAN-chat-surface.md#fd5cc553. The second is CS0, the ConversationView split.
   Tests first: the Approve button stays disabled until the typed name matches, and a mismatch shows the executor's refusal. Accept: `cd private/account/web && npx vitest run src/components/ai/chat/__tests__/guard-typed-confirm.test.tsx` rc 0
 - [ ] GR12 [writer] The recovery-point guard (R14, R15): guards/recovery.ts reads the point per Design 9 using the primitive GR11 settled, refuses with `RECOVERY_POINT_REQUIRED` and one ready call, and fills the envelope's `recoveryPoint`, age, `keptUntil` and `wayBack`.
+  (corrected ASKED:2026-12-22T17:08Z) R63: on a fork the point is one commit per request before its first shell command, not a 5-minute window.
   Depends on: GR11, GR7.
   A found point is cached per repo for the rest of its window; a miss is never cached. Tests first, on a fixed clock: delete of an original repo with no point is refused and names the exact call; a point 6 minutes old is refused, 4 minutes old runs; a point claimed only in the model's text is refused; a point on another repo is refused; the same call on a fork runs with no point.
   Control: a second U call on the same repo within the window makes no machine read, and a call after a miss reads again. Accept: `cd packages/cli && npx vitest run src/services/ai/__tests__/guard-recovery.test.ts` rc 0
@@ -149,6 +151,7 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Needs: verified-vmcheck
   (corrected 2026-12-18, lead d778be9d, PLAN-fu-foundation.md#3c5e5d07 FDC2, I3) the keep-until and skip-backup mark is built once by PLAN-fu-foundation.md#FD10 (gc and the backup selector honour it); this box reads that mark and builds no second one.
 - [ ] GR16 [writer] Shell guard in the pipeline: guards/shell.ts runs the GR15 detector, then the GR14 allow-list, on `repo_exec`'s command for the chat and MCP; read-only counts as a read; read-write goes through the recovery-point rule on an original repo and counts against the turn budget.
+  (corrected ASKED:2026-12-22T17:08Z) R62: on a fork a shell command runs without a card only with a safety point and egress `none`; R64 is the one exception, by the user, on a named fork.
   Depends on: GR15, GR12.
   The `user` field is accepted only when a user-authored text names it; otherwise the container default applies. A read-write command that names a host appearing neither in a user-authored text nor in the repo's own configuration is held for a card in every mode, Skip included (L3b).
   Tests first: a file read through exec is refused naming `repo cat`; an allow-listed listing runs with no point in Ask and Skip; an in-place file edit on an original repo with no point is refused with the ready call; the same with a fresh point runs; a scripted call with user root and no user text is refused. Control: a read-write command naming an unnamed outside host is held in Skip, and the same command naming a host the user typed runs.
