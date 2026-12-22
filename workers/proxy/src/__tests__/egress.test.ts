@@ -197,13 +197,11 @@ const TARGET = { host: '203.0.113.7', port: 22 };
 function unreachable(
   path = '/executor/v1/egress-unreachable',
   method = 'POST',
-  body: string | undefined = JSON.stringify(TARGET)
+  body: string = JSON.stringify(TARGET)
 ): Request {
   return new Request(`http://${ACCOUNT_EGRESS_HOST}${path}`, {
     method,
-    ...(method === 'POST' && body !== undefined
-      ? { body, headers: { 'content-type': 'application/json' } }
-      : {}),
+    ...(method === 'POST' ? { body, headers: { 'content-type': 'application/json' } } : {}),
   });
 }
 

@@ -20,7 +20,7 @@ const REQUIREMENTS_DOCS = 'packages/www/src/content/docs/en/requirements.md';
 export async function workerOsId(runner: RenetFunctionsTestRunner): Promise<string> {
   const release = runner.getCombinedOutput(await runner.executeOnWorker('cat /etc/os-release'));
   const field = (name: string) =>
-    release.match(new RegExp(`^${name}="?([^"\\n]*)"?$`, 'm'))?.[1]?.trim() ?? '';
+    new RegExp(`^${name}="?([^"\\n]*)"?$`, 'm').exec(release)?.[1]?.trim() ?? '';
   const id = field('id');
   const major = field('version_id').split('.')[0];
   if (!(id && major)) {

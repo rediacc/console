@@ -21,6 +21,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+/** True when `dir` holds a readable package.json that declares `workspaces`. */
+function declaresWorkspaces(dir) {
+  try {
+    return Boolean(JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).workspaces);
+  } catch {
+    return false; // no readable package.json here
+  }
+}
+
 /**
  * The monorepo root: the nearest ancestor whose package.json declares `workspaces`. Found by walking up
  * from this module and then from the working directory, because once Astro bundles the module
@@ -29,12 +38,7 @@ import { fileURLToPath } from 'node:url';
 function findRepoRoot() {
   for (const start of [path.dirname(fileURLToPath(import.meta.url)), process.cwd()]) {
     for (let dir = start; ; dir = path.dirname(dir)) {
-      try {
-        if (JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).workspaces)
-          return dir;
-      } catch {
-        // no readable package.json here; keep walking
-      }
+      if (declaresWorkspaces(dir)) return dir;
       if (path.dirname(dir) === dir) break;
     }
   }

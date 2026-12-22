@@ -18,7 +18,7 @@ describe('accountLoginArgs', () => {
 
 describe('acceptCurrentTerms', () => {
   it('posts the shown-notice digest the server demands', async () => {
-    const must = vi.fn((method: string, path: string) =>
+    const must = vi.fn((method: string, _path: string) =>
       Promise.resolve(
         method === 'GET'
           ? {
