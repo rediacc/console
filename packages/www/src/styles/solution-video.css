@@ -136,10 +136,10 @@
 }
 
 /* THE PLAY CONTROL, in the poster's top-left corner (F5 review, item 8: centred, it covered the headline baked into
-   the poster; operator decision 2026-12-21: top-left, because the baked wordmark is top-right and the baked caption
-   is bottom-centre). A 64 px orange disc on desktop (48 px on a phone, below) with a label pill, "Watch the video",
-   that grows out of it: the pill is the button's own text, so its accessible name is what it shows. Physical
-   corner, not logical: the poster is the same picture in every writing direction. */
+   the poster; bottom-right, it covered the caption in the picture; the baked wordmark is top-right). The operator
+   has not confirmed the place yet. A 64 px orange disc on desktop (48 px on a phone, below) with a label pill,
+   "Watch the video", that grows out of it: the pill is the button's own text, so its accessible name is what it
+   shows. Physical corner, not logical: the poster is the same picture in every writing direction. */
 .video-poster-play {
   position: absolute;
   z-index: 1;

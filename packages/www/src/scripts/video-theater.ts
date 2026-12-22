@@ -130,6 +130,19 @@ export function parseUnlock(search: string): boolean {
   return new URLSearchParams(search).get('unlock')?.trim() !== '0';
 }
 
+/**
+ * How a click's video may start: the lead of its hold, and whether the player's <video> must be unlocked during it.
+ * WebKit holds only with the unlock; without it the lead is 0 and the film starts when the player is ready.
+ */
+export function startPlan(
+  nav: { userAgent: string; maxTouchPoints?: number },
+  search: string
+): { lead: number; unlock: boolean } {
+  const webkit = delayedPlayLosesSound(nav);
+  const unlock = webkit && parseUnlock(search);
+  return { lead: webkit && !unlock ? 0 : parseLead(search), unlock };
+}
+
 /** Whether a key pressed in the open theater skips the hold: Space or Enter during it, unless on the close button. */
 export function skipsHold(key: string, holding: boolean, onCloseButton: boolean): boolean {
   return holding && !onCloseButton && (key === ' ' || key === 'Enter');
@@ -138,6 +151,13 @@ export function skipsHold(key: string, holding: boolean, onCloseButton: boolean)
 /** What the gate starts: the player's <video>, or a stand-in in a test. */
 export interface StartableVideo {
   play: () => Promise<void>;
+}
+
+/** What the unlock needs of the player's <video>. */
+export interface UnlockableVideo extends StartableVideo {
+  pause: () => void;
+  volume: number;
+  currentTime: number;
 }
 
 export interface StartGate {
@@ -447,7 +467,7 @@ function watchFirstFrame(video: HTMLVideoElement, owner: StartGate): void {
  * The Safari unlock (the note at the top): play() at volume 0 and pause() in the same task, the volume restored
  * while paused. True unless WebKit refused the play (NotAllowedError).
  */
-function unlockVideo(video: HTMLVideoElement): Promise<boolean> {
+function unlockVideo(video: UnlockableVideo): Promise<boolean> {
   const volume = video.volume;
   let attempt: Promise<void>;
   try {
@@ -463,6 +483,18 @@ function unlockVideo(video: HTMLVideoElement): Promise<boolean> {
     () => true,
     (error: unknown) => !(error instanceof DOMException && error.name === 'NotAllowedError')
   );
+}
+
+/** Unlocks the video during the hold. Refused, the hold ends and the film starts at ready, as it did before the unlock. */
+export function unlockDuringHold(
+  video: UnlockableVideo,
+  owner: StartGate,
+  isCurrent: () => boolean
+): void {
+  if (!owner.holding) return;
+  void unlockVideo(video).then((allowed) => {
+    if (!allowed && isCurrent()) owner.skip();
+  });
 }
 
 /** The close glyph, built as DOM nodes so no HTML string reaches an innerHTML sink. */
@@ -534,9 +566,9 @@ function prepareStage(target: HTMLElement, mount: HTMLElement): void {
   }
   // The lead is measured from the click: this runs inside the click's own handler. WebKit holds too, unless the
   // unlock is switched off (the SAFARI UNLOCK note).
-  const webkit = delayedPlayLosesSound(navigator);
-  unlock = webkit && parseUnlock(location.search);
-  const lead = webkit && !unlock ? 0 : parseLead(location.search);
+  const plan = startPlan(navigator, location.search);
+  const { lead } = plan;
+  unlock = plan.unlock;
   if (lead > 0) frameOf(target).appendChild(holdButton(mount.dataset.title ?? '', lead));
   gate = createStartGate(lead, startVideo, showFirstFrame);
 }
@@ -549,12 +581,8 @@ function loadPlayer(stage: HTMLElement): void {
     .then((video) => {
       if (!owner || owner !== gate) return;
       if (video) {
-        // WebKit: the unlock first, while the click may still count; refused, the hold ends and the film starts
-        // at ready, as it did before the unlock.
-        if (unlock && owner.holding)
-          void unlockVideo(video).then((allowed) => {
-            if (!allowed && owner === gate) owner.skip();
-          });
+        // WebKit: the unlock first, while the click may still count.
+        if (unlock) unlockDuringHold(video, owner, () => owner === gate);
         owner.ready(video);
         watchFirstFrame(video, owner);
         return;

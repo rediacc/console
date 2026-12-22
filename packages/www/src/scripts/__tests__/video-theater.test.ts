@@ -14,6 +14,8 @@ const {
   parseLead,
   parseUnlock,
   skipsHold,
+  startPlan,
+  unlockDuringHold,
   DEFAULT_LEAD_MS,
   MAX_LEAD_MS,
 } = await import('../video-theater');
@@ -232,29 +234,29 @@ describe('parseUnlock: the ?unlock= review aid for the Safari unlock', () => {
   });
 });
 
-describe('delayedPlayLosesSound: the WebKit branch that skips the hold', () => {
-  const ua = {
-    iphone:
-      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
-    iphoneChrome:
-      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1',
-    ipad: 'Mozilla/5.0 (iPad; CPU OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
-    // iPadOS asks for the desktop site and reports a Mac; its touch points give it away.
-    ipadDesktop:
-      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15',
-    macSafari:
-      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15',
-    macChrome:
-      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-    macFirefox:
-      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:133.0) Gecko/20100101 Firefox/133.0',
-    linuxChrome:
-      'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-    edge: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0',
-    android:
-      'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
-  };
+const ua = {
+  iphone:
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
+  iphoneChrome:
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1',
+  ipad: 'Mozilla/5.0 (iPad; CPU OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
+  // iPadOS asks for the desktop site and reports a Mac; its touch points give it away.
+  ipadDesktop:
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15',
+  macSafari:
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15',
+  macChrome:
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  macFirefox:
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:133.0) Gecko/20100101 Firefox/133.0',
+  linuxChrome:
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  edge: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0',
+  android:
+    'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+};
 
+describe('delayedPlayLosesSound: the WebKit branch that skips the hold', () => {
   it.each([
     ['iPhone Safari', ua.iphone, 5, true],
     ['iPhone Chrome (WebKit too)', ua.iphoneChrome, 5, true],
@@ -268,5 +270,113 @@ describe('delayedPlayLosesSound: the WebKit branch that skips the hold', () => {
     ['Android Chrome', ua.android, 5, false],
   ])('%s -> %s', (_name, userAgent, maxTouchPoints, expected) => {
     expect(delayedPlayLosesSound({ userAgent, maxTouchPoints })).toBe(expected);
+  });
+});
+
+describe('startPlan: hold or no hold, per browser', () => {
+  const webkit = [
+    ['iPhone Safari', ua.iphone, 5],
+    ['iPad Safari', ua.ipad, 5],
+    ['iPadOS desktop mode', ua.ipadDesktop, 5],
+    ['Mac Safari', ua.macSafari, 0],
+  ] as const;
+  const chrome = [
+    ['Mac Chrome', ua.macChrome, 0],
+    ['Linux Chrome', ua.linuxChrome, 0],
+    ['Android Chrome', ua.android, 5],
+  ] as const;
+
+  it.each(webkit)('%s holds by default, with the unlock', (_name, userAgent, maxTouchPoints) => {
+    const nav = { userAgent, maxTouchPoints };
+    expect(startPlan(nav, '')).toEqual({ lead: DEFAULT_LEAD_MS, unlock: true });
+    expect(startPlan(nav, '?lead=2500')).toEqual({ lead: 2500, unlock: true });
+  });
+
+  it.each(webkit)('%s has no hold with ?unlock=0', (_name, userAgent, maxTouchPoints) => {
+    const nav = { userAgent, maxTouchPoints };
+    expect(startPlan(nav, '?unlock=0')).toEqual({ lead: 0, unlock: false });
+    // Asking for a lead does not bring the hold back: it would cost the film its sound.
+    expect(startPlan(nav, '?lead=2500&unlock=0')).toEqual({ lead: 0, unlock: false });
+  });
+
+  it.each(chrome)(
+    '%s holds and is never unlocked, ?unlock=0 or not',
+    (_name, userAgent, maxTouchPoints) => {
+      const nav = { userAgent, maxTouchPoints };
+      for (const search of ['', '?unlock=0'])
+        expect(startPlan(nav, search)).toEqual({ lead: DEFAULT_LEAD_MS, unlock: false });
+    }
+  );
+});
+
+describe('unlockDuringHold: the hold depends on the answer to the unlock', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  /** A <video> whose play() is answered as WebKit answers it; `log` keeps the order and the volume of each call. */
+  function webkitVideo(answer: () => Promise<void>) {
+    const log: string[] = [];
+    const video = {
+      volume: 0.8,
+      currentTime: 0,
+      play: () => {
+        log.push(`play at ${video.volume}`);
+        return answer();
+      },
+      pause: () => void log.push(`pause at ${video.volume}`),
+    };
+    return { video, log };
+  }
+  const refused = () => Promise.reject(new DOMException('no gesture', 'NotAllowedError'));
+  const paused = () => Promise.reject(new DOMException('paused', 'AbortError'));
+
+  it.each([
+    ['our own pause aborts the play', paused],
+    ['the play resolves', () => Promise.resolve()],
+  ])('allowed (%s): the hold runs to its end', async (_name, answer) => {
+    const start = vi.fn();
+    const gate = createStartGate(1500, start);
+    const { video, log } = webkitVideo(answer);
+    unlockDuringHold(video, gate, () => true);
+    gate.ready(video);
+    await vi.advanceTimersByTimeAsync(1499);
+    expect(gate.holding).toBe(true);
+    expect(start).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(start).toHaveBeenCalledTimes(1);
+    // Silent, and the visitor's volume is back.
+    expect(log).toEqual(['play at 0', 'pause at 0']);
+    expect(video.volume).toBe(0.8);
+  });
+
+  it('refused: the hold ends and the film starts when ready, not at the end of the lead', async () => {
+    const start = vi.fn();
+    const gate = createStartGate(1500, start);
+    const { video } = webkitVideo(refused);
+    unlockDuringHold(video, gate, () => true);
+    gate.ready(video);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(gate.holding).toBe(false);
+    expect(start).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(start).toHaveBeenCalledTimes(1);
+  });
+
+  it('refused after another video took the stage: the old hold is left alone', async () => {
+    const start = vi.fn();
+    const gate = createStartGate(1500, start);
+    const { video } = webkitVideo(refused);
+    unlockDuringHold(video, gate, () => false);
+    gate.ready(video);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(gate.holding).toBe(true);
+    expect(start).not.toHaveBeenCalled();
+  });
+
+  it('no unlock once the hold is over: the film may be playing', () => {
+    const gate = createStartGate(0, vi.fn());
+    const { video, log } = webkitVideo(paused);
+    unlockDuringHold(video, gate, () => true);
+    expect(log).toEqual([]);
   });
 });
