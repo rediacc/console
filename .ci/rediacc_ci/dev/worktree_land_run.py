@@ -1991,6 +1991,10 @@ GATE_STALL = _env_seconds("REDIACC_LAND_GATE_STALL", 600.0)
 GATE_STALL_POLL = 2.0
 # The bound is per run: never under GATE_STALL, and never under GATE_STALL_FACTOR times the longest expected duration of a gate the run selects, so a run of slow gates alone (`check:ci-account-server`, 400 to 2000 s on this host) is never cut before its first gate could settle. The expected duration is the larger of a gate's ewma and its largest recent wall in the runner's own measurement file (`GATE_DURATIONS_REL`, milliseconds, the numbers scripts/ci-runner/gate-timeout.ts derives its kill timer from); a gate measured nowhere that the lock declares `slow` counts its `budgetS`, or GATE_STALL_UNMEASURED_SLOW when it declares none (gate-timeout.ts GATE_TIMEOUT_UNMEASURED_SLOW_MS). An unmeasured gate not declared slow adds nothing.
 GATE_STALL_FACTOR = 1.5
+# Once the runner has printed its `core lease:` line, a `ci-runner: pid` line or a gate's `started at` line must follow within this many seconds (0 disables the check), else the run is stopped as stalled at its start and the usual single rerun applies. Batches 2875 and 2910 (2026-12-21) printed the lease line, then spun one thread with no gate started until the slow-gate stall bound fired at 3466 s; the rerun then ran all 60 gates in 626 s. The runner's selftest before the lease line never counts against this bound.
+GATE_START = _env_seconds("REDIACC_LAND_GATE_START", 180.0)
+GATE_LEASE_MARK = "core lease:"
+GATE_START_MARKS = (re.compile(r"ci-runner: pid \d"), re.compile(r"^\s*\.\.\s+\S+\s+started at "))
 GATE_STALL_UNMEASURED_SLOW = 1800.0
 GATE_DURATIONS_REL = pathlib.PurePath(".ci", "cache", "gate-durations.json")
 # The runner's stdout and stderr of each gate run are copied to `<git-common-dir>/rediacc-land-queue/gates.<stamp>.<pid>.<n>.log`, so a stall or a run that left no report can be read after the fact; the newest `GATES_LOG_KEEP` are kept.
@@ -2092,10 +2096,38 @@ def _append_log(log_path, text):
         handle.write(text)
 
 
-def _watch(proc, report, limit, bound):
-    """Wait for `proc`; "timed_out" past `limit` seconds, "stalled" past `bound` seconds while `report` holds no `gate` row (the group is stopped in both cases), "" when it ended by itself."""
+class _StartMarks:
+    """What the output pump has seen of a gate run's start: the monotonic time of the first `core lease:` line (None before it) and whether a `ci-runner: pid` or `started at` line came after it."""
+
+    def __init__(self):
+        self.lease_at = None
+        self.started = False
+
+    def see(self, line):
+        if self.started:
+            return
+        if self.lease_at is None:
+            if GATE_LEASE_MARK in line:
+                self.lease_at = time.monotonic()
+            return
+        if any(mark.search(line) for mark in GATE_START_MARKS):
+            self.started = True
+
+    def overdue(self, bound) -> bool:
+        """Whether the lease line is more than `bound` seconds old with no start line after it (a `bound` of 0 never is)."""
+        return bool(
+            bound
+            and not self.started
+            and self.lease_at is not None
+            and time.monotonic() - self.lease_at >= bound
+        )
+
+
+def _watch(proc, report, limit, bound, marks=None, start_bound=0.0):
+    """Wait for `proc`; "timed_out" past `limit` seconds, "stalled" past `bound` seconds while `report` holds no `gate` row, "stalled_start" when `marks` saw the `core lease:` line more than `start_bound` seconds ago and no start line after it (the group is stopped in all three cases), "" when it ended by itself."""
     began = time.monotonic()
-    poll = min(GATE_STALL_POLL, max(bound / 5, 0.05)) if bound else GATE_STALL_POLL
+    bounds = [b for b in (bound, start_bound if marks is not None else 0) if b]
+    poll = min(GATE_STALL_POLL, max(min(bounds) / 5, 0.05)) if bounds else GATE_STALL_POLL
     settled = False
     while True:
         try:
@@ -2107,6 +2139,8 @@ def _watch(proc, report, limit, bound):
         ended = ""
         if limit and spent >= limit:
             ended = "timed_out"
+        elif marks is not None and marks.overdue(start_bound):
+            ended = "stalled_start"
         elif bound and not settled:
             settled = _report_has_gate_row(report)
             if not settled and spent >= bound:
@@ -2116,10 +2150,12 @@ def _watch(proc, report, limit, bound):
             return ended
 
 
-def _gate_bash(live, command, report, log_path, stall=None, timeout=None):
-    """`_bash` for a gate run, with a stall watchdog and a copy of the output. The run is bounded by `timeout` (default `CHECK_TIMEOUT`) as `_bash` bounds it; and while `report` holds no `gate` row, past `stall` seconds (default `GATE_STALL`, 0 for none) the whole group is stopped and the result is rc 124 with `stalled` set. Stdout and stderr are kept for the caller and appended, as they arrive, to `log_path` (None for no copy)."""
+def _gate_bash(live, command, report, log_path, stall=None, timeout=None, start=None):
+    """`_bash` for a gate run, with a stall watchdog and a copy of the output. The run is bounded by `timeout` (default `CHECK_TIMEOUT`) as `_bash` bounds it; while `report` holds no `gate` row, past `stall` seconds (default `GATE_STALL`, 0 for none) the whole group is stopped and the result is rc 124 with `stalled` set; and once the output shows the `core lease:` line, past `start` seconds (default `GATE_START`, 0 for none) with no `ci-runner: pid` or `started at` line after it, the same happens with `stalled_start` set too. Stdout and stderr are kept for the caller and appended, as they arrive, to `log_path` (None for no copy)."""
     limit = CHECK_TIMEOUT if timeout is None else timeout
     bound = GATE_STALL if stall is None else stall
+    start_bound = GATE_START if start is None else start
+    marks = _StartMarks()
     argv = ["bash", "-c", command]
     kept: dict = {"out": [], "err": []}
     guard = threading.Lock()
@@ -2140,6 +2176,7 @@ def _gate_bash(live, command, report, log_path, stall=None, timeout=None):
     def pump(stream, key):
         for line in stream:
             kept[key].append(line)
+            marks.see(line)
             with guard:
                 _append_log(log_path, ("" if key == "out" else "[err] ") + line)
 
@@ -2150,7 +2187,7 @@ def _gate_bash(live, command, report, log_path, stall=None, timeout=None):
     for reader in readers:
         reader.start()
     try:
-        ended = _watch(proc, report, limit, bound)
+        ended = _watch(proc, report, limit, bound, marks, start_bound)
     except BaseException:
         _stop_watched(proc)
         raise
@@ -2172,9 +2209,10 @@ def _gate_bash(live, command, report, log_path, stall=None, timeout=None):
         done: Any = subprocess.CompletedProcess(argv, TIMED_OUT, out, why)
         done.timed_out = True
         return done
-    if ended == "stalled":
+    if ended in ("stalled", "stalled_start"):
         done = subprocess.CompletedProcess(argv, TIMED_OUT, out, err)
         done.stalled = True
+        done.stalled_start = ended == "stalled_start"
         return done
     return subprocess.CompletedProcess(argv, proc.returncode, out, err)
 
@@ -3789,6 +3827,11 @@ class Gates:
         self.report.unlink(missing_ok=True)
         if _timed_out(done):
             why = "timed out and was stopped"
+        elif stalled and getattr(done, "stalled_start", False):
+            why = (
+                "printed its core lease line and started no gate within %d s after it (the start bound: REDIACC_LAND_GATE_START) and was stopped as stalled; its output is in %s"
+                % (GATE_START, log_path)
+            )
         elif stalled:
             why = (
                 "settled no gate within %d s (the run's stall bound: REDIACC_LAND_GATE_STALL, or %.1f x its slowest gate's expected wall) and was stopped as stalled; its output is in %s"

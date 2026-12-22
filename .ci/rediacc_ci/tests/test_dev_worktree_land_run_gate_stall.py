@@ -39,6 +39,18 @@ def row(doc, how="a"):
 
 
 row({"t": "run", "v": 1, "planned": ids}, "w")
+LEASE = "ci-runner: core lease: machine-wide broker, 16 of 16 token(s) free at start, 1 run(s) registered, this run's weight 16 of 16"
+if mode == "lease_hang":
+    print(LEASE, file=sys.stderr, flush=True)
+    time.sleep(60)
+if mode == "lease_go":
+    print(LEASE, file=sys.stderr, flush=True)
+    print("  ..    %s   started at 0.1s, limit 300.0s" % ids[0], file=sys.stderr, flush=True)
+    time.sleep(1.5)
+if mode == "selftest_slow":
+    time.sleep(1.5)
+    print(LEASE, file=sys.stderr, flush=True)
+    print("ci-runner: pid 4242; `kill -TERM 4242` stops this run without a receipt", file=sys.stderr, flush=True)
 if mode == "never":
     time.sleep(60)
 if mode == "late":
@@ -226,3 +238,50 @@ def test_an_unmeasured_slow_gate_counts_its_budget_or_the_unmeasured_ceiling(liv
         == 1.5 * run.GATE_STALL_UNMEASURED_SLOW
     )
     assert run.stall_bound(live, ["check:fast"], "lock.json") == 600.0
+
+
+def test_a_run_that_prints_its_lease_line_and_starts_nothing_is_cut_at_the_start_bound(
+    tmp_path, live, monkeypatch
+):
+    """Batches 2875 and 2910: the lease line, then no `ci-runner: pid` and no `started at` line. The start bound (0.5 s here) cuts it long before the slow-gate stall bound (30 s here), and the single rerun applies."""
+    monkeypatch.setattr(run, "GATE_STALL", 30.0)
+    monkeypatch.setattr(run, "GATE_START", 0.5, raising=False)
+    lines: list[str] = []
+    gates, runs = stub_gates(tmp_path, live, ["lease_hang", "fast"], lines)
+    began = time.monotonic()
+    cycle, verdicts, _findings, _cut = run._gate_cycle(
+        gates, ["g1"], land_delta.Base(), {}, lines.append
+    )
+    assert time.monotonic() - began < 15, (
+        "the run stalled at its start was not cut at the start bound"
+    )
+    assert runs() == 2, lines
+    assert verdicts == {"g1": "ok"}, lines
+    assert cycle.green == ("g1",), cycle
+    assert any("core lease line" in line and "REDIACC_LAND_GATE_START" in line for line in lines), (
+        lines
+    )
+
+
+def test_control_a_run_that_starts_a_gate_soon_after_the_lease_line_is_not_cut(
+    tmp_path, live, monkeypatch
+):
+    monkeypatch.setattr(run, "GATE_STALL", 30.0)
+    monkeypatch.setattr(run, "GATE_START", 0.5, raising=False)
+    lines: list[str] = []
+    gates, runs = stub_gates(tmp_path, live, ["lease_go"], lines)
+    result = gates.run_only(["g1"])
+    assert runs() == 1, lines
+    assert result.finished, result
+    assert not result.stalled, result
+
+
+def test_control_a_slow_selftest_before_the_lease_line_does_not_count(tmp_path, live, monkeypatch):
+    monkeypatch.setattr(run, "GATE_STALL", 30.0)
+    monkeypatch.setattr(run, "GATE_START", 0.5, raising=False)
+    lines: list[str] = []
+    gates, runs = stub_gates(tmp_path, live, ["selftest_slow"], lines)
+    result = gates.run_only(["g1"])
+    assert runs() == 1, lines
+    assert result.finished, result
+    assert not result.stalled, result
