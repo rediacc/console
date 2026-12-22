@@ -64,7 +64,8 @@ The operator asked to re-analyze product analytics after Stripe checkout was rem
 - [x] LP-bench [live] Deploy the branch's account worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after FM1-FM4 land. Accept: live-proof bench account-smoke.
   Accept: live-proof bench account-smoke
     (ticked) 2026-12-09T17:12:08Z by d778be9d: tick-proven: live-proof lp-d6cf56ec1968 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
-- [ ] FM-L1 [live] eu bench: a fresh email requests a magic link from `/account/login?utm_source=fmtest&utm_campaign=fm` and signs in; `GET /admin/funnel` with a root API token then shows account_created and email_verified each one higher than before, campaign `fm` in the breakdown, and no id or email in the body. Accept: the before and after transcripts recorded under `## Outcome`.
+- [x] FM-L1 [live] eu bench: a fresh email requests a magic link from `/account/login?utm_source=fmtest&utm_campaign=fm` and signs in; `GET /admin/funnel` with a root API token then shows account_created and email_verified each one higher than before, campaign `fm` in the breakdown, and no id or email in the body. Accept: the before and after transcripts recorded under `## Outcome`.
+    (ticked) 2026-12-22T18:06:08Z by d778be9d: bench eu 2026-12-22: account_created 53 to 54, email_verified 17 to 18, campaign fm listed, no id or email; funnel.py rc=0, numbers under Outcome
 
 ## Risks
 
@@ -74,3 +75,7 @@ The operator asked to re-analyze product analytics after Stripe checkout was rem
 - The www-to-portal join is a ratio between two systems (Plausible region_selected against server account_created per day), not a per-visitor path.
 
 ## Outcome
+
+### FM-L1, bench eu, 2026-12-22
+
+`GET /admin/funnel` with a root API token, before and after a fresh magic-link sign-in from `/account/login?utm_source=fmtest&utm_campaign=fm`: `account_created` 53 then 54, `email_verified` 17 then 18, campaign `fm` in the breakdown, and no `@` and no uuid-like string in the body. The token was revoked afterwards (200, 13:12:14Z).

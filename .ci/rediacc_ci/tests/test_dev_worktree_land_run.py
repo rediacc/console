@@ -1382,8 +1382,13 @@ def test_all_an_owed_check_that_cannot_be_read_refuses(repo):
 
 
 def test_all_a_change_of_the_shared_source_rebuilds_its_dist_before_the_check(repo, monkeypatch):
-    built = []
-    monkeypatch.setattr(run, "rebuild_shared", lambda live, _emit: built.append(str(live)) or 0)
+    built: list[str] = []
+
+    def fake_build(live, _emit):
+        built.append(str(live))
+        return 0
+
+    monkeypatch.setattr(run, "rebuild_shared", fake_build)
     message = boxed_message("Land-Check: true\n")
     sha = new_lease_commit(repo, {"packages/shared/src/ai/x.ts": "x\n"}, message)
     rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
