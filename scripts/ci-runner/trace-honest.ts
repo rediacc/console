@@ -10,7 +10,7 @@
  *
  * WHICH GATES. Every lock entry with `paths`, `lists` or `names` and `gate: true` that is not carry-exempt or ciOnly is a candidate. `--quick` judges the candidates whose lock entry changed, or one of whose leaf-closure files changed, since the last push (quick-select.ts `resolvePushBase`), and every traced gate whose declared TS modules gained, in that same change, an import its inputs do not name (import-drift.ts read from the push base: static, no strace, so a drifted trace is re-traced without a rotation; `--full` reads the drift since each gate's own ledger tree instead, quickSelection); an unresolvable base is a failure, never an empty pass. The trace pass has a wall budget (`--budget-s`, QUICK_BUDGET_S by default in `--quick`, none otherwise): no trace starts after it, a running one is cut at it, and every gate it left is a named failure. `--rotation <i>/<n>` judges bucket i of n, balanced by measured cost; `--rotation auto` takes i from the UTC day of the year over n = 3. Sparse mode takes the `--sparse-top` (default 10) costliest gates of the selection.
  *
- * ALREADY JUDGED. A push base can sit thousands of commits back (2026-12-07: 3,298 unpushed commits on the development branch, 288 of 290 candidates touched, past 300 s), so the touched half alone re-judges the same gates on every run of an unchanged tree. The record of a judged gate is its trace receipt (trace-receipt.ts: the lock entry, the leaf closure and the judge key it traced clean at). `--quick` drops from its touched half every gate whose receipt still matches, so the wall budget goes to work nobody has judged; the import-drift half is never dropped, since a receipt does not cover the declared modules. `--quick --full`, a rotation and a named `--gate` drop nothing. A trace that judged a gate clean (exit 0, no finding, not capped, its fingerprint and the judge unchanged across the trace) writes its receipt; a named run writes none, since `trace-receipt.ts --gate` is the seed that names gates and writes its own. A FAIL writes nothing and is judged again on every run.
+ * ALREADY JUDGED. A push base can sit thousands of commits back (2026-12-07: 3,298 unpushed commits on the development branch, 288 of 290 candidates touched, past 300 s), so the touched half alone re-judges the same gates on every run of an unchanged tree. The record of a judged gate is its trace receipt (trace-receipt.ts: the lock entry, the leaf closure and the judge key it traced clean at). `--quick` drops from its touched half every gate whose receipt still matches, so the wall budget goes to work nobody has judged; the import-drift half is never dropped, since a receipt does not cover the declared modules. `--quick --full`, `--mode sparse` or `both` (a receipt vouches for no sparse verdict), a rotation and a named `--gate` drop nothing. A trace that judged a gate clean (exit 0, no finding, not capped, its fingerprint unchanged across its own trace, cleanTrace) writes its receipt when the judge key read after the last trace still equals the one read before the first; a named run writes none, since `trace-receipt.ts --gate` is the seed that names gates and writes its own. A FAIL writes nothing and is judged again on every run.
  *
  * NEVER GREEN ON NOTHING. Zero candidates in the lock is a failure (the gate is not seeing the estate). A selection of zero is green only in `--quick`, and says how many candidates it saw and against which base. A red gate is a finding: its trace may be partial and its sparse verdict is meaningless.
  *
@@ -193,6 +193,24 @@ export function dropReceipted<T extends { id: string }>(
   };
 }
 
+/** May a trace issue a receipt: no finding, exit 0, a whole log (not capped), a closure inside the walk cap, and the lock entry and leaf closure unchanged across the trace (trace-receipt.ts seed's rules). */
+export function cleanTrace(
+  findings: number,
+  run: { exit: number; capped: boolean },
+  before: Fingerprint,
+  after: Fingerprint
+): boolean {
+  return (
+    findings === 0 &&
+    run.exit === 0 &&
+    !run.capped &&
+    !before.capped &&
+    !after.capped &&
+    before.entry === after.entry &&
+    before.closure === after.closure
+  );
+}
+
 /** Appends a trace receipt for every gate this run traced clean, unless the judge moved while the traces ran (a changed judge vouches for none of them). A write that fails is a warning: the next run judges those gates again. */
 export function writeCleanReceipts(
   file: string,
@@ -275,7 +293,13 @@ export function quickSelection(
         why: `its declared modules gained ${g.length} import(s) outside its paths since ${full ? 'its trace' : 'the base'} (${g.slice(0, 2).join(', ')})`,
       });
   }
-  return { selected, sinceBase: full ? 0 : rows.length, judged: split.judged };
+  // A dropped gate the drift half took back is judged in this run, so it is not counted as already judged.
+  const chosen = new Set(selected.map((x) => x.id));
+  return {
+    selected,
+    sinceBase: full ? 0 : rows.length,
+    judged: split.judged.filter((id) => !chosen.has(id)),
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -1164,7 +1188,7 @@ async function main(argv: string[]): Promise<number> {
       makeNewImports(args.root),
       mergeBase,
       args.full,
-      receiptsFile === undefined || judge === undefined
+      receiptsFile === undefined || judge === undefined || args.mode !== 'trace'
         ? undefined
         : (touched) => {
             const file = receiptsFile as string;
@@ -1317,9 +1341,9 @@ async function main(argv: string[]): Promise<number> {
             );
         traced++;
         findings.push(...f);
-        if (f.length === 0 && run.exit === 0 && !run.capped && before !== undefined) {
+        if (before !== undefined) {
           const after = fingerprint(args.root, e);
-          if (!before.capped && before.entry === after.entry && before.closure === after.closure)
+          if (cleanTrace(f.length, run, before, after))
             clean.push({ id, fp: after, wallS: run.seconds });
         }
         console.error(
@@ -1875,9 +1899,26 @@ async function selftest(): Promise<number> {
     );
     const rDrift = rPick(false, ['r:ok']);
     check(
-      ids(rDrift).split(',').includes('r:ok'),
-      `CONTROL: a receipted gate whose declared modules drifted is still judged (got ${ids(rDrift)})`
+      ids(rDrift).split(',').includes('r:ok') && rDrift.judged.length === 0,
+      `CONTROL: a receipted gate whose declared modules drifted is still judged, and not counted as already judged (got ${ids(rDrift)}; judged ${rDrift.judged.join() || 'none'})`
     );
+    {
+      // Only a clean, whole, exit-0 trace over an unchanged entry and closure issues a receipt.
+      const fp0: Fingerprint = { entry: 'E', closure: 'C', files: 1, capped: false };
+      const ok = { exit: 0, capped: false };
+      const refused = [
+        cleanTrace(1, ok, fp0, fp0),
+        cleanTrace(0, { exit: 1, capped: false }, fp0, fp0),
+        cleanTrace(0, { exit: 0, capped: true }, fp0, fp0),
+        cleanTrace(0, ok, { ...fp0, capped: true }, fp0),
+        cleanTrace(0, ok, fp0, { ...fp0, entry: 'E2' }),
+        cleanTrace(0, ok, fp0, { ...fp0, closure: 'C2' }),
+      ];
+      check(
+        cleanTrace(0, ok, fp0, fp0) && refused.every((x) => !x),
+        `judged: a receipt only for a clean trace; a finding, a non-zero exit, a capped log, a capped closure and a moved entry or closure each issue none (${refused.join()})`
+      );
+    }
     {
       const rdir = fs.mkdtempSync(path.join(os.tmpdir(), 'trace-honest-rc-'));
       try {
