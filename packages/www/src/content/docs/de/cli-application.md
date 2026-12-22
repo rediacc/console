@@ -7,7 +7,7 @@ order: 2
 language: de
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/de/cli.json
-sourceHash: "0f4477499508d669"
+sourceHash: "defeb644e39c9096"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -2409,24 +2409,8 @@ rdc repo list [options]
 - what repos exist
 
 
-<a id="cli-local-repo-import-check"></a>
-### 6.9 import-check
-
-{{t:cli.commands.repo.importCheck.description}}
-
-```bash
-rdc repo import-check [options]
-```
-
-| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
-|------|-------------|----------|---------|
-| `-m, --machine <name>` | {{t:cli.commands.repo.importCheck.optionMachine}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--path <dir>` | {{t:cli.commands.repo.importCheck.optionPath}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--to <machine>` | {{t:cli.commands.repo.importCheck.optionTo}} | {{t:cli.docs.optionLabels.no}} | - |
-
-
 <a id="cli-local-repo-create"></a>
-### 6.10 create
+### 6.9 create
 
 {{t:cli.commands.repo.create.description}}
 
@@ -2460,7 +2444,7 @@ rdc repo create <name> [options]
 
 
 <a id="cli-local-repo-delete"></a>
-### 6.11 delete
+### 6.10 delete
 
 {{t:cli.commands.repo.delete.description}}
 
@@ -2494,7 +2478,7 @@ rdc repo delete <ref> [options]
 
 
 <a id="cli-local-repo-commit"></a>
-### 6.12 commit
+### 6.11 commit
 
 {{t:cli.commands.repo.commit.description}}
 
@@ -2525,7 +2509,7 @@ rdc repo commit <ref> [options]
 
 
 <a id="cli-local-repo-branch"></a>
-### 6.13 branch
+### 6.12 branch
 
 {{t:cli.commands.repo.branch.description}}
 
@@ -2539,7 +2523,7 @@ rdc repo branch <ref> [options]
 
 
 <a id="cli-local-repo-checkout"></a>
-### 6.14 checkout
+### 6.13 checkout
 
 {{t:cli.commands.repo.checkout.description}}
 
@@ -2571,7 +2555,7 @@ rdc repo checkout <commit-or-branch-ref> [options]
 
 
 <a id="cli-local-repo-log"></a>
-### 6.15 log
+### 6.14 log
 
 {{t:cli.commands.repo.log.description}}
 
@@ -2600,7 +2584,7 @@ rdc repo log <ref> [options]
 
 
 <a id="cli-local-repo-merge"></a>
-### 6.16 merge
+### 6.15 merge
 
 {{t:cli.commands.repo.merge.description}}
 
@@ -2633,7 +2617,7 @@ rdc repo merge <ref> [options]
 
 
 <a id="cli-local-repo-gc"></a>
-### 6.17 gc
+### 6.16 gc
 
 {{t:cli.commands.repo.gc.description}}
 
@@ -2664,7 +2648,7 @@ rdc repo gc [options]
 
 
 <a id="cli-local-repo-fork"></a>
-### 6.18 fork
+### 6.17 fork
 
 {{t:cli.commands.repo.fork.description}}
 
@@ -2701,7 +2685,7 @@ rdc repo fork <ref> [options]
 
 
 <a id="cli-local-repo-replicate"></a>
-### 6.19 replicate
+### 6.18 replicate
 
 {{t:cli.commands.repo.replicate.description}}
 
@@ -2804,7 +2788,7 @@ rdc repo replicate refresh <ref> [options]
 
 
 <a id="cli-local-repo-canary"></a>
-### 6.20 canary
+### 6.19 canary
 
 {{t:cli.commands.repo.canary.description}}
 
@@ -2926,7 +2910,7 @@ rdc repo canary create <ref> [options]
 
 
 <a id="cli-local-repo-resize"></a>
-### 6.21 resize
+### 6.20 resize
 
 {{t:cli.commands.repo.resize.description}}
 
@@ -2957,7 +2941,7 @@ rdc repo resize <ref> [options]
 
 
 <a id="cli-local-repo-expand"></a>
-### 6.22 expand
+### 6.21 expand
 
 {{t:cli.commands.repo.expand.description}}
 
@@ -2988,7 +2972,7 @@ rdc repo expand <ref> [options]
 
 
 <a id="cli-local-repo-trim"></a>
-### 6.23 trim
+### 6.22 trim
 
 {{t:cli.commands.repo.trim.description}}
 
@@ -3021,7 +3005,7 @@ rdc repo trim [ref] [options]
 
 
 <a id="cli-local-repo-prune"></a>
-### 6.24 prune
+### 6.23 prune
 
 {{t:cli.commands.repo.prune.description}}
 
@@ -3056,7 +3040,7 @@ rdc repo prune [ref] [options]
 
 
 <a id="cli-local-repo-policy"></a>
-### 6.25 policy
+### 6.24 policy
 
 {{t:cli.commands.repo.policy.description}}
 
@@ -3138,7 +3122,7 @@ rdc repo policy get [ref] [options]
 
 
 <a id="cli-local-repo-push"></a>
-### 6.26 push
+### 6.25 push
 
 {{t:cli.commands.repo.push.description}}
 
@@ -3176,7 +3160,7 @@ rdc repo push <ref> [options]
 
 
 <a id="cli-local-repo-pull"></a>
-### 6.27 pull
+### 6.26 pull
 
 {{t:cli.commands.repo.pull.description}}
 
@@ -3213,7 +3197,7 @@ rdc repo pull <ref> [options]
 
 
 <a id="cli-local-repo-migrate"></a>
-### 6.28 migrate
+### 6.27 migrate
 
 {{t:cli.commands.repo.migrate.description}}
 
@@ -3250,7 +3234,7 @@ rdc repo migrate <ref> [options]
 
 
 <a id="cli-local-repo-sync"></a>
-### 6.29 sync
+### 6.28 sync
 
 {{t:cli.commands.repo.sync.description}}
 
@@ -3313,7 +3297,7 @@ rdc repo sync status <ref> [options]
 
 
 <a id="cli-local-repo-tunnel"></a>
-### 6.30 tunnel
+### 6.29 tunnel
 
 {{t:cli.commands.repo.tunnel.description}}
 
@@ -3330,7 +3314,7 @@ rdc repo tunnel <ref> [options]
 
 
 <a id="cli-local-repo-secret"></a>
-### 6.31 secret
+### 6.30 secret
 
 {{t:cli.commands.repo.secret.description}}
 
@@ -3424,7 +3408,7 @@ rdc repo secret unset <ref> [options]
 
 
 <a id="cli-local-repo-admin"></a>
-### 6.32 admin
+### 6.31 admin
 
 {{t:cli.commands.repo.admin.description}}
 
@@ -3741,7 +3725,7 @@ rdc repo admin template apply <ref> [options]
 
 
 <a id="cli-local-repo-promote"></a>
-### 6.33 promote
+### 6.32 promote
 
 {{t:cli.commands.repo.promote.description}}
 
@@ -3772,7 +3756,7 @@ rdc repo promote <fork-ref> [options]
 
 
 <a id="cli-local-repo-logs"></a>
-### 6.34 logs
+### 6.33 logs
 
 {{t:cli.commands.repo.logs.description}}
 
@@ -3805,7 +3789,7 @@ rdc repo logs <ref> [options]
 
 
 <a id="cli-local-repo-exec"></a>
-### 6.35 exec
+### 6.34 exec
 
 {{t:cli.commands.repo.exec.description}}
 
@@ -3837,7 +3821,7 @@ rdc repo exec <ref> <cmd...> [options]
 
 
 <a id="cli-local-repo-gpu"></a>
-### 6.36 gpu
+### 6.35 gpu
 
 {{t:cli.commands.repo.gpu.description}}
 
@@ -3903,7 +3887,7 @@ rdc repo gpu revoke <ref> [options]
 
 
 <a id="cli-local-repo-flows"></a>
-### 6.37 flows
+### 6.36 flows
 
 {{t:cli.commands.repo.flows.description}}
 
@@ -3933,7 +3917,7 @@ rdc repo flows <ref> [options]
 
 
 <a id="cli-local-repo-opens"></a>
-### 6.38 opens
+### 6.37 opens
 
 {{t:cli.commands.repo.opens.description}}
 
@@ -3963,7 +3947,7 @@ rdc repo opens <ref> [options]
 
 
 <a id="cli-local-repo-privilege"></a>
-### 6.39 privilege
+### 6.38 privilege
 
 {{t:cli.commands.repo.privilege.description}}
 
@@ -4059,7 +4043,7 @@ rdc repo privilege show <ref> [options]
 
 
 <a id="cli-local-repo-freeze"></a>
-### 6.40 freeze
+### 6.39 freeze
 
 {{t:cli.commands.repo.freeze.description}}
 
@@ -4090,7 +4074,7 @@ rdc repo freeze <ref> [options]
 
 
 <a id="cli-local-repo-thaw"></a>
-### 6.41 thaw
+### 6.40 thaw
 
 {{t:cli.commands.repo.thaw.description}}
 
@@ -4119,7 +4103,7 @@ rdc repo thaw <ref> [options]
 
 
 <a id="cli-local-repo-route"></a>
-### 6.42 route
+### 6.41 route
 
 {{t:cli.commands.repo.route.description}}
 
@@ -4180,6 +4164,22 @@ rdc repo route reset <parent> [options]
 
 - reset routes
 - point routes back to the parent
+
+
+<a id="cli-local-repo-import-check"></a>
+### 6.42 import-check
+
+{{t:cli.commands.repo.importCheck.description}}
+
+```bash
+rdc repo import-check [options]
+```
+
+| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `-m, --machine <name>` | {{t:cli.commands.repo.importCheck.optionMachine}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--path <dir>` | {{t:cli.commands.repo.importCheck.optionPath}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--to <machine>` | {{t:cli.commands.repo.importCheck.optionTo}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
 ---
