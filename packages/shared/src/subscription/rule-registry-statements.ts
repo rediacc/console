@@ -281,6 +281,14 @@ export const S = {
     renderedBy:
       'private/account/web/src/pages/MachineSlots.tsx FloatingLicenceNote (MONTHLY_MACHINES_PER_LICENSE, MONTHLY_MACHINES_PER_SLOT_NO_CHARGE)',
   }),
+  cliFreeGraceShort: {
+    surface: 'cli',
+    key: 'errors.license.freeGraceShort',
+    mode: 'placeholder',
+    name: 'hours',
+    renderedBy:
+      'packages/cli/src/services/executor/license-recovery-guidance.ts (LICENSE_RULE_VALUES.freeMachineIdGraceHours)',
+  } satisfies AppPlaceholderStatement,
   cliRenewalHint: (name: string): AppPlaceholderStatement => ({
     surface: 'cli',
     key: 'errors.subscription.renewalOverMachineLimitHint',

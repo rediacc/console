@@ -5,7 +5,9 @@ import { ENTITY_TOKEN_FIELDS, resolveEntityTokens } from '../entity-token-values
 describe('resolveEntityTokens', () => {
   it('replaces every entity token with the generated record value', () => {
     for (const field of ENTITY_TOKEN_FIELDS) {
-      expect(resolveEntityTokens(`a {{${field}}} b`)).toBe(`a ${LEGAL_ENTITY[field]} b`);
+      expect(resolveEntityTokens(`a {{${field}}} b`)).toBe(
+        `a ${LEGAL_ENTITY[field as keyof typeof LEGAL_ENTITY]} b`
+      );
     }
   });
 

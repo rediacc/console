@@ -361,14 +361,7 @@ export const LICENSING_RULES: readonly LicensingRule[] = [
         mode: 'placeholder',
         name: 'freeGraceHours',
       },
-      {
-        surface: 'cli',
-        key: 'errors.license.freeGraceShort',
-        mode: 'placeholder',
-        name: 'hours',
-        renderedBy:
-          'packages/cli/src/services/executor/license-recovery-guidance.ts (LICENSE_RULE_VALUES.freeMachineIdGraceHours)',
-      },
+      S.cliFreeGraceShort,
       S.docsMovingVm,
     ],
     notStatedOn: [
