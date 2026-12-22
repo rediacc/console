@@ -9868,8 +9868,8 @@
   {
     "id": "search-15255",
     "content": "Identità del fornitore",
-    "body": "| Campo | Valore | |---|---| | Denominazione legale | Rediacc OÜ | | Paese di registrazione | Estonia | | Registro | Registro commerciale estone (Äriregister) | | Codice di registro | 17363830 | | EUID | Da confermare con l'estratto del registro delle imprese estone; fornito su richiesta | | Partita IVA | EE102920091 | | Sede legale | Tartu mnt 67/1-13b, Kesklinna linnaosa, Tallinn, Harju maakond, 10115, Estonia | | LEI | Non posseduto; disponibile su richiesta |",
-    "excerpt": "| Campo | Valore | |---|---| | Denominazione legale | Rediacc OÜ | | Paese di registrazione | Estonia | | Registro | Registro commerciale estone (Ärir...",
+    "body": "| Campo | Valore | |---|---| | Denominazione legale | Rediacc OÜ | | Paese di registrazione | Estonia | | Registro | Estonian Commercial Register (Äriregister) | | Codice di registro | 17363830 | | EUID | Da confermare con l'estratto del registro delle imprese estone; fornito su richiesta | | Partita IVA | EE102920091 | | Sede legale | Tartu mnt 67/1-13b, Kesklinna linnaosa, Tallinn, Harju maakond, 10115, Estonia | | LEI | Non posseduto; disponibile su richiesta |",
+    "excerpt": "| Campo | Valore | |---|---| | Denominazione legale | Rediacc OÜ | | Paese di registrazione | Estonia | | Registro | Estonian Commercial Register (Äri...",
     "category": "Documentation",
     "page": "/it/docs/dora-provider-sheet",
     "fragment": "provider-identity",
@@ -10000,8 +10000,8 @@
   {
     "id": "search-15266",
     "content": "Pianificato e non ancora rilasciato",
-    "body": "Una prima notifica, al meglio delle possibilità, entro 4 ore per le organizzazioni con profilo DORA. Un indirizzo di contatto DORA per organizzazione come destinatario delle notifiche di incidente. Bozze delle segnalazioni di incidente DORA nei modelli della Commissione, per le segnalazioni proprie dell'entità finanziaria. Il blocco identificativo di Rediacc (denominazione legale, codice di registro, EUID, LEI se posseduto) stampato su ogni notifica di incidente.",
-    "excerpt": "Una prima notifica, al meglio delle possibilità, entro 4 ore per le organizzazioni con profilo DORA. Un indirizzo di contatto DORA per organizzazione...",
+    "body": "Una prima notifica, al meglio delle possibilità, entro 4 ore dalla presa di conoscenza per le organizzazioni con profilo DORA. Un indirizzo di contatto DORA per organizzazione come destinatario delle notifiche di incidente. Bozze delle segnalazioni di incidente DORA nei modelli della Commissione, per le segnalazioni proprie dell'entità finanziaria. Il blocco identificativo di Rediacc (denominazione legale, codice di registro, EUID, LEI se posseduto) stampato su ogni notifica di incidente.",
+    "excerpt": "Una prima notifica, al meglio delle possibilità, entro 4 ore dalla presa di conoscenza per le organizzazioni con profilo DORA. Un indirizzo di contatt...",
     "category": "Documentation",
     "page": "/it/docs/dora-provider-sheet",
     "fragment": "planned-and-not-shipped",
@@ -15436,7 +15436,7 @@
   {
     "id": "search-15752",
     "content": "Checklist di sicurezza",
-    "body": "La scheda Checklist di sicurezza elenca le protezioni che nessuna preimpostazione imposta, ciascuna con uno stato e, finché resta aperta, un link per risolverla: una passkey obbligatoria per sbloccare l'archivio di configurazione; una chiave di approvazione separata; l'isolamento dei team e l'applicazione tramite renet; un contatto di sicurezza; il recupero del proprietario: un secondo proprietario o amministratore, oppure uno slot del kit di recupero del proprietario; i codici di backup salvati dal proprietario e da ogni amministratore che usa un'app di autenticazione; l'autenticazione a due fattori per ogni proprietario e amministratore; i domini per gli inviti impostati. Una riga è completata, da fare, non disponibile (una protezione non ancora offerta, come il single sign-on, SCIM, i domini verificati, una allowlist di IP o un'esportazione di audit) o non applicabile (una riga dell'archivio di configurazione in un'organizzazione senza archivio). Il punteggio è il peso raggiunto sul peso applicabile, su 100, tra le righe e ogni impostazione di livello; un'impostazione di livello conta come raggiunta dalla soglia di Rafforzato in su.",
+    "body": "La scheda Checklist di sicurezza elenca le protezioni che nessuna preimpostazione imposta, ciascuna con uno stato e, finché resta aperta, un link per risolverla: una passkey obbligatoria per sbloccare l'archivio di configurazione; una chiave di approvazione separata; l'isolamento dei team e la sua applicazione sulla macchina; un contatto di sicurezza; il recupero del proprietario: un secondo proprietario o amministratore, oppure uno slot del kit di recupero del proprietario; i codici di backup salvati dal proprietario e da ogni amministratore che usa un'app di autenticazione; l'autenticazione a due fattori per ogni proprietario e amministratore; i domini per gli inviti impostati. Una riga è completata, da fare, non disponibile (una protezione non ancora offerta, come il single sign-on, SCIM, i domini verificati, una allowlist di IP o un'esportazione di audit) o non applicabile (una riga dell'archivio di configurazione in un'organizzazione senza archivio). Il punteggio è il peso raggiunto sul peso applicabile, su 100, tra le righe e ogni impostazione di livello; un'impostazione di livello conta come raggiunta dalla soglia di Rafforzato in su.",
     "excerpt": "La scheda Checklist di sicurezza elenca le protezioni che nessuna preimpostazione imposta, ciascuna con uno stato e, finché resta aperta, un link per...",
     "category": "Documentation",
     "page": "/it/docs/organization-security",

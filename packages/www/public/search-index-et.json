@@ -9868,8 +9868,8 @@
   {
     "id": "search-11123",
     "content": "Teenusepakkuja identiteet",
-    "body": "| Väli | Väärtus | |---|---| | Juriidiline nimi | Rediacc OÜ | | Registreerimisriik | Eesti | | Register | Eesti äriregister (Äriregister) | | Registrikood | 17363830 | | EUID | Kinnitatakse Eesti äriregistri väljavõtte alusel; esitatakse soovi korral | | KMKR number | EE102920091 | | Registrijärgne aadress | Tartu mnt 67/1-13b, Kesklinna linnaosa, Tallinn, Harju maakond, 10115, Eesti | | LEI | Puudub; esitatakse soovi korral |",
-    "excerpt": "| Väli | Väärtus | |---|---| | Juriidiline nimi | Rediacc OÜ | | Registreerimisriik | Eesti | | Register | Eesti äriregister (Äriregister) | | Registr...",
+    "body": "| Väli | Väärtus | |---|---| | Juriidiline nimi | Rediacc OÜ | | Registreerimisriik | Eesti | | Register | Estonian Commercial Register (Äriregister) | | Registrikood | 17363830 | | EUID | Kinnitatakse Eesti äriregistri väljavõtte alusel; esitatakse soovi korral | | KMKR number | EE102920091 | | Registrijärgne aadress | Tartu mnt 67/1-13b, Kesklinna linnaosa, Tallinn, Harju maakond, 10115, Eesti | | LEI | Puudub; esitatakse soovi korral |",
+    "excerpt": "| Väli | Väärtus | |---|---| | Juriidiline nimi | Rediacc OÜ | | Registreerimisriik | Eesti | | Register | Estonian Commercial Register (Äriregister)...",
     "category": "Documentation",
     "page": "/et/docs/dora-provider-sheet",
     "fragment": "provider-identity",
@@ -10000,8 +10000,8 @@
   {
     "id": "search-11134",
     "content": "Kavandatud, kuid veel kasutusele võtmata",
-    "body": "4 tunni jooksul parima suutlikkuse piires saadetav esimene teavitus DORA profiiliga organisatsioonidele. DORA kontaktaadress organisatsiooni kohta intsidenditeadete saajana. DORA intsidendiaruannete mustandid komisjoni mallides finantsüksuse enda aruandluse jaoks. Rediacci tunnusandmete plokk (juriidiline nimi, registrikood, EUID ja LEI, kui see on olemas) igal intsidenditeatel.",
-    "excerpt": "4 tunni jooksul parima suutlikkuse piires saadetav esimene teavitus DORA profiiliga organisatsioonidele. DORA kontaktaadress organisatsiooni kohta int...",
+    "body": "4 tunni jooksul teadlikuks saamisest parima suutlikkuse piires saadetav esimene teavitus DORA profiiliga organisatsioonidele. DORA kontaktaadress organisatsiooni kohta intsidenditeadete saajana. DORA intsidendiaruannete mustandid komisjoni mallides finantsüksuse enda aruandluse jaoks. Rediacci tunnusandmete plokk (juriidiline nimi, registrikood, EUID ja LEI, kui see on olemas) igal intsidenditeatel.",
+    "excerpt": "4 tunni jooksul teadlikuks saamisest parima suutlikkuse piires saadetav esimene teavitus DORA profiiliga organisatsioonidele. DORA kontaktaadress orga...",
     "category": "Documentation",
     "page": "/et/docs/dora-provider-sheet",
     "fragment": "planned-and-not-shipped",
@@ -15436,7 +15436,7 @@
   {
     "id": "search-11620",
     "content": "Turvakontrollnimekiri",
-    "body": "Kaart Turvakontrollnimekiri loetleb kaitsed, mida ükski eelseadistus ei sea, igaühel olek ja, kuni see on avatud, parandamise link: konfiguratsioonihoidla avamiseks nõutav pääsuvõti; eraldi kinnitusvõti; meeskondade isoleerimine ja renet'i jõustamine; turvakontakt; omaniku taastamine: teine omanik või administraator või omaniku taastekomplekti pesa; varukoodid, mille on salvestanud omanik ja iga administraator, kes kasutab autentimisrakendust; kaheastmeline autentimine igal omanikul ja administraatoril; määratud kutsutavad domeenid. Rida on tehtud, tegemata, pole saadaval (veel pakkumata kaitse, näiteks ühekordne sisselogimine, SCIM, kinnitatud domeenid, IP-lubade loend või auditi eksport) või ei kohaldu (konfiguratsioonihoidla rida organisatsioonis, kellel hoidlat pole). Skoor on täidetud kaal kohalduva kaalu suhtes 100-st, arvestades ridu ja iga taseme seadet; taseme seade loetakse täidetuks alates Tugevdatud taseme alampiirist või rangemast.",
+    "body": "Kaart Turvakontrollnimekiri loetleb kaitsed, mida ükski eelseadistus ei sea, igaühel olek ja, kuni see on avatud, parandamise link: konfiguratsioonihoidla avamiseks nõutav pääsuvõti; eraldi kinnitusvõti; meeskondade isoleerimine ja selle jõustamine masinas; turvakontakt; omaniku taastamine: teine omanik või administraator või omaniku taastekomplekti pesa; varukoodid, mille on salvestanud omanik ja iga administraator, kes kasutab autentimisrakendust; kaheastmeline autentimine igal omanikul ja administraatoril; määratud kutsutavad domeenid. Rida on tehtud, tegemata, pole saadaval (veel pakkumata kaitse, näiteks ühekordne sisselogimine, SCIM, kinnitatud domeenid, IP-lubade loend või auditi eksport) või ei kohaldu (konfiguratsioonihoidla rida organisatsioonis, kellel hoidlat pole). Skoor on täidetud kaal kohalduva kaalu suhtes 100-st, arvestades ridu ja iga taseme seadet; taseme seade loetakse täidetuks alates Tugevdatud taseme alampiirist või rangemast.",
     "excerpt": "Kaart Turvakontrollnimekiri loetleb kaitsed, mida ükski eelseadistus ei sea, igaühel olek ja, kuni see on avatud, parandamise link: konfiguratsiooniho...",
     "category": "Documentation",
     "page": "/et/docs/organization-security",

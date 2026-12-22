@@ -9868,8 +9868,8 @@
   {
     "id": "search-9057",
     "content": "Identidad del proveedor",
-    "body": "| Campo | Valor | |---|---| | Denominación legal | Rediacc OÜ | | País de registro | Estonia | | Registro | Registro Mercantil de Estonia (Äriregister) | | Código de registro | 17363830 | | EUID | Pendiente de confirmar con el extracto del registro mercantil estonio; se facilita previa solicitud | | Número de IVA | EE102920091 | | Domicilio social | Tartu mnt 67/1-13b, Kesklinna linnaosa, Tallinn, Harju maakond, 10115, Estonia | | LEI | No se dispone de él; disponible previa solicitud |",
-    "excerpt": "| Campo | Valor | |---|---| | Denominación legal | Rediacc OÜ | | País de registro | Estonia | | Registro | Registro Mercantil de Estonia (Äriregister...",
+    "body": "| Campo | Valor | |---|---| | Denominación legal | Rediacc OÜ | | País de registro | Estonia | | Registro | Estonian Commercial Register (Äriregister) | | Código de registro | 17363830 | | EUID | Pendiente de confirmar con el extracto del registro mercantil estonio; se facilita previa solicitud | | Número de IVA | EE102920091 | | Domicilio social | Tartu mnt 67/1-13b, Kesklinna linnaosa, Tallinn, Harju maakond, 10115, Estonia | | LEI | No se dispone de él; disponible previa solicitud |",
+    "excerpt": "| Campo | Valor | |---|---| | Denominación legal | Rediacc OÜ | | País de registro | Estonia | | Registro | Estonian Commercial Register (Äriregister)...",
     "category": "Documentation",
     "page": "/es/docs/dora-provider-sheet",
     "fragment": "provider-identity",
@@ -10000,8 +10000,8 @@
   {
     "id": "search-9068",
     "content": "Previsto y aún no publicado",
-    "body": "Un primer aviso, con el mejor esfuerzo, en 4 horas para las organizaciones con perfil DORA. Una dirección de contacto DORA por organización como destinataria de los avisos de incidentes. Borradores de informes de incidentes DORA en las plantillas de la Comisión, para la propia notificación de la entidad financiera. El bloque de identificación de Rediacc (denominación legal, código de registro, EUID y LEI, si se dispone de él) impreso en cada aviso de incidente.",
-    "excerpt": "Un primer aviso, con el mejor esfuerzo, en 4 horas para las organizaciones con perfil DORA. Una dirección de contacto DORA por organización como desti...",
+    "body": "Un primer aviso, con el mejor esfuerzo, en las 4 horas siguientes al conocimiento del incidente para las organizaciones con perfil DORA. Una dirección de contacto DORA por organización como destinataria de los avisos de incidentes. Borradores de informes de incidentes DORA en las plantillas de la Comisión, para la propia notificación de la entidad financiera. El bloque de identificación de Rediacc (denominación legal, código de registro, EUID y LEI, si se dispone de él) impreso en cada aviso de incidente.",
+    "excerpt": "Un primer aviso, con el mejor esfuerzo, en las 4 horas siguientes al conocimiento del incidente para las organizaciones con perfil DORA. Una dirección...",
     "category": "Documentation",
     "page": "/es/docs/dora-provider-sheet",
     "fragment": "planned-and-not-shipped",
@@ -15436,7 +15436,7 @@
   {
     "id": "search-9554",
     "content": "Lista de verificación de seguridad",
-    "body": "La tarjeta Lista de seguridad enumera las protecciones que ningún preajuste fija, cada una con un estado y, mientras está pendiente, un enlace para resolverla: una passkey obligatoria para desbloquear el almacén de configuración; una clave de aprobación independiente; el aislamiento de equipos y la aplicación en renet; un contacto de seguridad; la recuperación del propietario: un segundo propietario o administrador, o una ranura de kit de recuperación del propietario; los códigos de respaldo guardados por el propietario y por cada administrador que usa una app de autenticación; la verificación en dos pasos de cada propietario y administrador; los dominios de invitación definidos. Una fila está hecha, pendiente, no disponible (una protección que aún no se ofrece, como el inicio de sesión único, SCIM, dominios verificados, una lista de IP permitidas o una exportación de auditoría) o no aplicable (una fila del almacén de configuración en una organización sin almacén). La puntuación es el peso cumplido sobre el peso aplicable, sobre 100, entre las filas y cada ajuste de nivel; un ajuste de nivel cuenta como cumplido a partir del mínimo de Reforzado o más estricto.",
+    "body": "La tarjeta Lista de seguridad enumera las protecciones que ningún preajuste fija, cada una con un estado y, mientras está pendiente, un enlace para resolverla: una passkey obligatoria para desbloquear el almacén de configuración; una clave de aprobación independiente; el aislamiento de equipos y su aplicación en la máquina; un contacto de seguridad; la recuperación del propietario: un segundo propietario o administrador, o una ranura de kit de recuperación del propietario; los códigos de respaldo guardados por el propietario y por cada administrador que usa una app de autenticación; la verificación en dos pasos de cada propietario y administrador; los dominios de invitación definidos. Una fila está hecha, pendiente, no disponible (una protección que aún no se ofrece, como el inicio de sesión único, SCIM, dominios verificados, una lista de IP permitidas o una exportación de auditoría) o no aplicable (una fila del almacén de configuración en una organización sin almacén). La puntuación es el peso cumplido sobre el peso aplicable, sobre 100, entre las filas y cada ajuste de nivel; un ajuste de nivel cuenta como cumplido a partir del mínimo de Reforzado o más estricto.",
     "excerpt": "La tarjeta Lista de seguridad enumera las protecciones que ningún preajuste fija, cada una con un estado y, mientras está pendiente, un enlace para re...",
     "category": "Documentation",
     "page": "/es/docs/organization-security",

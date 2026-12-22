@@ -9868,8 +9868,8 @@
   {
     "id": "search-4925",
     "content": "Anbieteridentität",
-    "body": "| Feld | Wert | |---|---| | Rechtlicher Name | Rediacc OÜ | | Registrierungsland | Estland | | Register | Estnisches Handelsregister (Äriregister) | | Registrierungscode | 17363830 | | EUID | Wird mit dem Auszug aus dem estnischen Unternehmensregister abgeglichen; auf Anfrage erhältlich | | Umsatzsteuer-Identifikationsnummer | EE102920091 | | Registrierte Adresse | Tartu mnt 67/1-13b, Kesklinna linnaosa, Tallinn, Harju maakond, 10115, Estland | | LEI | Keine vorhanden; auf Anfrage verfügbar |",
-    "excerpt": "| Feld | Wert | |---|---| | Rechtlicher Name | Rediacc OÜ | | Registrierungsland | Estland | | Register | Estnisches Handelsregister (Äriregister) | |...",
+    "body": "| Feld | Wert | |---|---| | Rechtlicher Name | Rediacc OÜ | | Registrierungsland | Estland | | Register | Estonian Commercial Register (Äriregister) | | Registrierungscode | 17363830 | | EUID | Wird mit dem Auszug aus dem estnischen Unternehmensregister abgeglichen; auf Anfrage erhältlich | | Umsatzsteuer-Identifikationsnummer | EE102920091 | | Registrierte Adresse | Tartu mnt 67/1-13b, Kesklinna linnaosa, Tallinn, Harju maakond, 10115, Estland | | LEI | Keine vorhanden; auf Anfrage verfügbar |",
+    "excerpt": "| Feld | Wert | |---|---| | Rechtlicher Name | Rediacc OÜ | | Registrierungsland | Estland | | Register | Estonian Commercial Register (Äriregister) |...",
     "category": "Documentation",
     "page": "/de/docs/dora-provider-sheet",
     "fragment": "provider-identity",
@@ -10000,8 +10000,8 @@
   {
     "id": "search-4936",
     "content": "Geplant und noch nicht ausgeliefert",
-    "body": "Eine Erstmeldung nach bestem Bemühen binnen 4 Stunden für Organisationen mit DORA-Profil. Eine DORA-Kontaktadresse pro Organisation als Empfänger von Vorfallmeldungen. Entwürfe von DORA-Vorfallberichten in den Vorlagen der Kommission, für die eigene Berichterstattung des Finanzunternehmens. Der Identifikationsblock von Rediacc (rechtlicher Name, Registrierungscode, EUID, LEI, falls vorhanden) auf jeder Vorfallmeldung.",
-    "excerpt": "Eine Erstmeldung nach bestem Bemühen binnen 4 Stunden für Organisationen mit DORA-Profil. Eine DORA-Kontaktadresse pro Organisation als Empfänger von...",
+    "body": "Eine Erstmeldung nach bestem Bemühen binnen 4 Stunden nach Kenntnis für Organisationen mit DORA-Profil. Eine DORA-Kontaktadresse pro Organisation als Empfänger von Vorfallmeldungen. Entwürfe von DORA-Vorfallberichten in den Vorlagen der Kommission, für die eigene Berichterstattung des Finanzunternehmens. Der Identifikationsblock von Rediacc (rechtlicher Name, Registrierungscode, EUID, LEI, falls vorhanden) auf jeder Vorfallmeldung.",
+    "excerpt": "Eine Erstmeldung nach bestem Bemühen binnen 4 Stunden nach Kenntnis für Organisationen mit DORA-Profil. Eine DORA-Kontaktadresse pro Organisation als...",
     "category": "Documentation",
     "page": "/de/docs/dora-provider-sheet",
     "fragment": "planned-and-not-shipped",
@@ -15436,7 +15436,7 @@
   {
     "id": "search-5422",
     "content": "Sicherheits-Checkliste",
-    "body": "Die Karte Sicherheits-Checkliste führt die Schutzmaßnahmen auf, die keine Voreinstellung setzt, jede mit einem Status und, solange sie offen ist, einem Link zur Behebung: ein Passkey als Pflicht zum Entsperren des Config-Stores; ein separater Genehmigungsschlüssel; Team-Isolation und Renet-Durchsetzung; ein Sicherheitskontakt; Wiederherstellung durch den Inhaber: ein zweiter Inhaber oder Admin oder ein Recovery-Kit-Slot des Inhabers; gespeicherte Backup-Codes beim Inhaber und bei jedem Admin, der eine Authenticator-App nutzt; 2FA für jeden Inhaber und Admin; gesetzte Einladungs-Domains. Eine Zeile ist erledigt, offen, nicht verfügbar (ein noch nicht angebotener Schutz wie Single Sign-on, SCIM, verifizierte Domains, eine IP-Allowlist oder ein Audit-Export) oder nicht anwendbar (eine Config-Store-Zeile in einer Organisation ohne Config-Store). Die Punktzahl ist das erfüllte Gewicht im Verhältnis zum anwendbaren Gewicht, von 100, über die Zeilen und jede Stufeneinstellung; eine Stufeneinstellung zählt als erfüllt ab der Untergrenze von Gehärtet oder strenger.",
+    "body": "Die Karte Sicherheits-Checkliste führt die Schutzmaßnahmen auf, die keine Voreinstellung setzt, jede mit einem Status und, solange sie offen ist, einem Link zur Behebung: ein Passkey als Pflicht zum Entsperren des Config-Stores; ein separater Genehmigungsschlüssel; Team-Isolation und ihre Durchsetzung auf der Maschine; ein Sicherheitskontakt; Wiederherstellung durch den Inhaber: ein zweiter Inhaber oder Admin oder ein Recovery-Kit-Slot des Inhabers; gespeicherte Backup-Codes beim Inhaber und bei jedem Admin, der eine Authenticator-App nutzt; 2FA für jeden Inhaber und Admin; gesetzte Einladungs-Domains. Eine Zeile ist erledigt, offen, nicht verfügbar (ein noch nicht angebotener Schutz wie Single Sign-on, SCIM, verifizierte Domains, eine IP-Allowlist oder ein Audit-Export) oder nicht anwendbar (eine Config-Store-Zeile in einer Organisation ohne Config-Store). Die Punktzahl ist das erfüllte Gewicht im Verhältnis zum anwendbaren Gewicht, von 100, über die Zeilen und jede Stufeneinstellung; eine Stufeneinstellung zählt als erfüllt ab der Untergrenze von Gehärtet oder strenger.",
     "excerpt": "Die Karte Sicherheits-Checkliste führt die Schutzmaßnahmen auf, die keine Voreinstellung setzt, jede mit einem Status und, solange sie offen ist, eine...",
     "category": "Documentation",
     "page": "/de/docs/organization-security",

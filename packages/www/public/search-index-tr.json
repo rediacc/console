@@ -9868,8 +9868,8 @@
   {
     "id": "search-25585",
     "content": "Sağlayıcı kimliği",
-    "body": "| Alan | Değer | |---|---| | Tüzel kişi adı | Rediacc OÜ | | Kuruluş ülkesi | Estonya | | Sicil | Estonya Ticaret Sicili (Äriregister) | | Sicil kodu | 17363830 | | EUID | Estonya ticaret sicili özetiyle teyit edilecek; talep üzerine sağlanır | | KDV numarası | EE102920091 | | Kayıtlı adres | Tartu mnt 67/1-13b, Kesklinna linnaosa, Tallinn, Harju maakond, 10115, Estonya | | LEI | Bulunmuyor; talep üzerine sağlanabilir |",
-    "excerpt": "| Alan | Değer | |---|---| | Tüzel kişi adı | Rediacc OÜ | | Kuruluş ülkesi | Estonya | | Sicil | Estonya Ticaret Sicili (Äriregister) | | Sicil kodu...",
+    "body": "| Alan | Değer | |---|---| | Tüzel kişi adı | Rediacc OÜ | | Kuruluş ülkesi | Estonya | | Sicil | Estonian Commercial Register (Äriregister) | | Sicil kodu | 17363830 | | EUID | Estonya ticaret sicili özetiyle teyit edilecek; talep üzerine sağlanır | | KDV numarası | EE102920091 | | Kayıtlı adres | Tartu mnt 67/1-13b, Kesklinna linnaosa, Tallinn, Harju maakond, 10115, Estonya | | LEI | Bulunmuyor; talep üzerine sağlanabilir |",
+    "excerpt": "| Alan | Değer | |---|---| | Tüzel kişi adı | Rediacc OÜ | | Kuruluş ülkesi | Estonya | | Sicil | Estonian Commercial Register (Äriregister) | | Sicil...",
     "category": "Documentation",
     "page": "/tr/docs/dora-provider-sheet",
     "fragment": "provider-identity",
@@ -10000,8 +10000,8 @@
   {
     "id": "search-25596",
     "content": "Planlanan, henüz yayına alınmayan",
-    "body": "DORA profilindeki organizasyonlar için 4 saat içinde, elinden gelen çabayla gönderilecek ilk bildirim. Olay bildirimi alıcısı olarak organizasyon başına bir DORA iletişim adresi. Finansal kuruluşun kendi raporlaması için Komisyon şablonlarında DORA olay raporu taslakları. Rediacc'ın kimlik bilgisi bloğunun (tüzel kişi adı, sicil kodu, EUID ve varsa LEI) her olay bildiriminde yer alması.",
-    "excerpt": "DORA profilindeki organizasyonlar için 4 saat içinde, elinden gelen çabayla gönderilecek ilk bildirim. Olay bildirimi alıcısı olarak organizasyon başı...",
+    "body": "DORA profilindeki organizasyonlar için farkına varıldıktan sonraki 4 saat içinde, elinden gelen çabayla gönderilecek ilk bildirim. Olay bildirimi alıcısı olarak organizasyon başına bir DORA iletişim adresi. Finansal kuruluşun kendi raporlaması için Komisyon şablonlarında DORA olay raporu taslakları. Rediacc'ın kimlik bilgisi bloğunun (tüzel kişi adı, sicil kodu, EUID ve varsa LEI) her olay bildiriminde yer alması.",
+    "excerpt": "DORA profilindeki organizasyonlar için farkına varıldıktan sonraki 4 saat içinde, elinden gelen çabayla gönderilecek ilk bildirim. Olay bildirimi alıc...",
     "category": "Documentation",
     "page": "/tr/docs/dora-provider-sheet",
     "fragment": "planned-and-not-shipped",
@@ -15436,7 +15436,7 @@
   {
     "id": "search-26082",
     "content": "Güvenlik kontrol listesi",
-    "body": "Güvenlik kontrol listesi kartı, hiçbir hazır ayarın koymadığı korumaları listeler; her birinin bir durumu ve açık kaldığı sürece bir düzeltme bağlantısı vardır: yapılandırma deposunun kilidini açmak için zorunlu passkey; ayrı bir onay anahtarı; ekip yalıtımı ve renet ile zorlama; bir güvenlik iletişim kişisi; sahip kurtarma: ikinci bir sahip ya da yönetici veya sahibin kurtarma kiti yuvası; sahibin ve kimlik doğrulama uygulaması kullanan her yöneticinin kaydettiği yedek kodlar; her sahip ve yönetici için iki faktör; tanımlanmış davet alan adları. Bir satır tamamlandı, yapılacak, kullanılamıyor (çoklu oturum açma, SCIM, doğrulanmış alan adları, IP izin listesi ya da denetim dışa aktarımı gibi henüz sunulmayan bir koruma) veya uygulanamaz (yapılandırma deposu olmayan bir kuruluştaki depo satırı) olabilir. Puan, satırlar ve her düzey ayarı üzerinden karşılanan ağırlığın uygulanabilir ağırlığa oranıdır, 100 üzerinden; bir düzey ayarı Güçlendirilmiş alt sınırında ya da daha sıkıysa karşılanmış sayılır.",
+    "body": "Güvenlik kontrol listesi kartı, hiçbir hazır ayarın koymadığı korumaları listeler; her birinin bir durumu ve açık kaldığı sürece bir düzeltme bağlantısı vardır: yapılandırma deposunun kilidini açmak için zorunlu passkey; ayrı bir onay anahtarı; ekip yalıtımı ve bunun makinede zorunlu kılınması; bir güvenlik iletişim kişisi; sahip kurtarma: ikinci bir sahip ya da yönetici veya sahibin kurtarma kiti yuvası; sahibin ve kimlik doğrulama uygulaması kullanan her yöneticinin kaydettiği yedek kodlar; her sahip ve yönetici için iki faktör; tanımlanmış davet alan adları. Bir satır tamamlandı, yapılacak, kullanılamıyor (çoklu oturum açma, SCIM, doğrulanmış alan adları, IP izin listesi ya da denetim dışa aktarımı gibi henüz sunulmayan bir koruma) veya uygulanamaz (yapılandırma deposu olmayan bir kuruluştaki depo satırı) olabilir. Puan, satırlar ve her düzey ayarı üzerinden karşılanan ağırlığın uygulanabilir ağırlığa oranıdır, 100 üzerinden; bir düzey ayarı Güçlendirilmiş alt sınırında ya da daha sıkıysa karşılanmış sayılır.",
     "excerpt": "Güvenlik kontrol listesi kartı, hiçbir hazır ayarın koymadığı korumaları listeler; her birinin bir durumu ve açık kaldığı sürece bir düzeltme bağlantı...",
     "category": "Documentation",
     "page": "/tr/docs/organization-security",

@@ -9868,8 +9868,8 @@
   {
     "id": "search-21453",
     "content": "Identidade do fornecedor",
-    "body": "| Campo | Valor | |---|---| | Denominação social | Rediacc OÜ | | País de registo | Estónia | | Registo | Registo Comercial da Estónia (Äriregister) | | Código de registo | 17363830 | | EUID | A confirmar com o extrato do registo comercial estónio; fornecido a pedido | | Número de IVA | EE102920091 | | Morada da sede | Tartu mnt 67/1-13b, Kesklinna linnaosa, Tallinn, Harju maakond, 10115, Estónia | | LEI | Não possui; disponível a pedido |",
-    "excerpt": "| Campo | Valor | |---|---| | Denominação social | Rediacc OÜ | | País de registo | Estónia | | Registo | Registo Comercial da Estónia (Äriregister) |...",
+    "body": "| Campo | Valor | |---|---| | Denominação social | Rediacc OÜ | | País de registo | Estónia | | Registo | Estonian Commercial Register (Äriregister) | | Código de registo | 17363830 | | EUID | A confirmar com o extrato do registo comercial estónio; fornecido a pedido | | Número de IVA | EE102920091 | | Morada da sede | Tartu mnt 67/1-13b, Kesklinna linnaosa, Tallinn, Harju maakond, 10115, Estónia | | LEI | Não possui; disponível a pedido |",
+    "excerpt": "| Campo | Valor | |---|---| | Denominação social | Rediacc OÜ | | País de registo | Estónia | | Registo | Estonian Commercial Register (Äriregister) |...",
     "category": "Documentation",
     "page": "/pt/docs/dora-provider-sheet",
     "fragment": "provider-identity",
@@ -10000,8 +10000,8 @@
   {
     "id": "search-21464",
     "content": "Previsto e ainda não lançado",
-    "body": "Uma primeira notificação, em regime de melhor esforço, em 4 horas para organizações com perfil DORA. Um endereço de contacto DORA por organização, como destinatário das notificações de incidentes. Rascunhos de relatórios de incidentes DORA nos modelos da Comissão, para a comunicação própria da entidade financeira. O bloco de identificação do Rediacc (denominação social, código de registo, EUID e LEI, quando existir) impresso em cada notificação de incidente.",
-    "excerpt": "Uma primeira notificação, em regime de melhor esforço, em 4 horas para organizações com perfil DORA. Um endereço de contacto DORA por organização, com...",
+    "body": "Uma primeira notificação, em regime de melhor esforço, em 4 horas após o conhecimento para organizações com perfil DORA. Um endereço de contacto DORA por organização, como destinatário das notificações de incidentes. Rascunhos de relatórios de incidentes DORA nos modelos da Comissão, para a comunicação própria da entidade financeira. O bloco de identificação do Rediacc (denominação social, código de registo, EUID e LEI, quando existir) impresso em cada notificação de incidente.",
+    "excerpt": "Uma primeira notificação, em regime de melhor esforço, em 4 horas após o conhecimento para organizações com perfil DORA. Um endereço de contacto DORA...",
     "category": "Documentation",
     "page": "/pt/docs/dora-provider-sheet",
     "fragment": "planned-and-not-shipped",
@@ -15436,7 +15436,7 @@
   {
     "id": "search-21950",
     "content": "Lista de verificação de segurança",
-    "body": "O cartão Lista de verificação de segurança enumera as proteções que nenhuma predefinição define, cada uma com um estado e, enquanto estiver em aberto, uma ligação para a resolver: uma passkey obrigatória para desbloquear o armazenamento de configuração; uma chave de aprovação separada; o isolamento de equipas e a aplicação pelo renet; um contacto de segurança; a recuperação do proprietário: um segundo proprietário ou administrador, ou um slot de kit de recuperação do proprietário; códigos de cópia de segurança guardados pelo proprietário e por cada administrador que usa uma aplicação de autenticação; dois fatores para cada proprietário e administrador; domínios de convite definidos. Uma linha está concluída, por fazer, indisponível (uma proteção ainda não oferecida, como o início de sessão único, SCIM, domínios verificados, uma lista de IP permitidos ou uma exportação de auditoria) ou não aplicável (uma linha do armazenamento de configuração numa organização sem armazenamento). A pontuação é o peso cumprido sobre o peso aplicável, em 100, entre as linhas e cada configuração de nível; uma configuração de nível conta como cumprida a partir do mínimo de Reforçado ou mais rigorosa.",
+    "body": "O cartão Lista de verificação de segurança enumera as proteções que nenhuma predefinição define, cada uma com um estado e, enquanto estiver em aberto, uma ligação para a resolver: uma passkey obrigatória para desbloquear o armazenamento de configuração; uma chave de aprovação separada; o isolamento de equipas e a sua aplicação na máquina; um contacto de segurança; a recuperação do proprietário: um segundo proprietário ou administrador, ou um slot de kit de recuperação do proprietário; códigos de cópia de segurança guardados pelo proprietário e por cada administrador que usa uma aplicação de autenticação; dois fatores para cada proprietário e administrador; domínios de convite definidos. Uma linha está concluída, por fazer, indisponível (uma proteção ainda não oferecida, como o início de sessão único, SCIM, domínios verificados, uma lista de IP permitidos ou uma exportação de auditoria) ou não aplicável (uma linha do armazenamento de configuração numa organização sem armazenamento). A pontuação é o peso cumprido sobre o peso aplicável, em 100, entre as linhas e cada configuração de nível; uma configuração de nível conta como cumprida a partir do mínimo de Reforçado ou mais rigorosa.",
     "excerpt": "O cartão Lista de verificação de segurança enumera as proteções que nenhuma predefinição define, cada uma com um estado e, enquanto estiver em aberto,...",
     "category": "Documentation",
     "page": "/pt/docs/organization-security",

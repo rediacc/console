@@ -328,6 +328,100 @@ info() {
     restart: "no"
     labels:
       - "rediacc.service_name=rustfs-init"
+
+  # The on-prem AI services (PLAN-sma-onprem-ai OP7, Design D). Both sit behind the \`ai\` profile, which the
+  # Rediaccfile switches on only when AI_MODE is not off. The chat server is told its sizing explicitly
+  # (\`--fit off\`, \`-c\` as slots x context per slot, \`-ngl 999\`), so a misfit fails loudly instead of moving
+  # layers to the CPU. The servers listen on the compose network only: no published port, no router label,
+  # and a generated bearer key (AI_API_KEY, written to secrets.env) as a second lock. The GPU is the CDI
+  # grant \`rdc repo gpu grant\` made. The model files are data/ai/models/chat.gguf and embed.gguf.
+  ai-chat:
+    profiles: ["ai"]
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda-b13024@sha256:7f8c400f41fee1d7599f54a3a1a81d5b52043de14b4809ae6c10dac1e75ffd41
+    container_name: elite-ai-chat
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp"]
+    devices:
+      - nvidia.com/gpu=all
+    environment:
+      - LLAMA_API_KEY=\${AI_API_KEY:-}
+    volumes:
+      - ./data/ai/models:/models:ro
+    command:
+      - --model
+      - /models/chat.gguf
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --fit
+      - "off"
+      - -c
+      - "\${AI_CTX_TOTAL:-0}"
+      - --parallel
+      - "\${AI_SLOTS:-1}"
+      - -ngl
+      - "999"
+      - --flash-attn
+      - "on"
+      - --cache-type-k
+      - "\${AI_KV:-f16}"
+      - --cache-type-v
+      - "\${AI_KV:-f16}"
+      - --jinja
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 180s
+    labels:
+      - "rediacc.service_name=ai-chat"
+
+  ai-embed:
+    profiles: ["ai"]
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda-b13024@sha256:7f8c400f41fee1d7599f54a3a1a81d5b52043de14b4809ae6c10dac1e75ffd41
+    container_name: elite-ai-embed
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp"]
+    devices:
+      - nvidia.com/gpu=all
+    environment:
+      - LLAMA_API_KEY=\${AI_API_KEY:-}
+    volumes:
+      - ./data/ai/models:/models:ro
+    command:
+      - --model
+      - /models/embed.gguf
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --fit
+      - "off"
+      - --embeddings
+      - --pooling
+      - cls
+      - -c
+      - "8192"
+      - -ngl
+      - "999"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 120s
+    labels:
+      - "rediacc.service_name=ai-embed"
 `,
       'README.md': `# Elite
 
@@ -416,6 +510,47 @@ load_images() {
   fi
 }
 
+# The \`ai\` compose profile belongs to every compose call (down and ps too) so the AI containers are stopped
+# and listed with the rest; whether they START is up()'s decision from AI_MODE (off by default).
+ai_profile() {
+  export COMPOSE_PROFILES="\${COMPOSE_PROFILES:+\${COMPOSE_PROFILES},}ai"
+}
+
+# Prepares the AI services when AI_MODE is not off: validates the sizing values, derives the chat server's
+# total context (slots x context per slot, which compose cannot compute), generates the bearer key into
+# secrets.env once, and refuses to start without both model files, so a missing model fails here, loudly.
+ai_prepare() {
+  case "\${AI_MODE:-off}" in
+    off) return 0 ;;
+    auto | custom) ;;
+    *)
+      echo "secrets.env: AI_MODE must be auto, custom or off, not \${AI_MODE}" >&2
+      return 1
+      ;;
+  esac
+  local var
+  for var in AI_SLOTS AI_CTX; do
+    if [[ ! "\${!var:-}" =~ ^[1-9][0-9]*$ ]]; then
+      echo "secrets.env: \${var} must be a positive integer for AI_MODE=\${AI_MODE}" >&2
+      return 1
+    fi
+  done
+  export AI_CTX_TOTAL=$((AI_SLOTS * AI_CTX))
+  local file
+  for file in chat embed; do
+    if [[ ! -f "data/ai/models/\${file}.gguf" ]]; then
+      echo "AI_MODE=\${AI_MODE}: data/ai/models/\${file}.gguf is missing" >&2
+      return 1
+    fi
+  done
+  if [[ -z "\${AI_API_KEY:-}" ]]; then
+    AI_API_KEY=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \\n') || return 1
+    printf 'AI_API_KEY=%s\\n' "$AI_API_KEY" >>secrets.env || return 1
+    export AI_API_KEY
+  fi
+  ai_profile
+}
+
 up() {
   load_secrets || return 1
   mkdir -p data/web data/rustfs || return 1
@@ -423,17 +558,20 @@ up() {
   mkdir -p -m 0700 data/web/cert-inbox || return 1
   chmod 0700 data/web/cert-inbox || return 1
   load_images || return 1
+  ai_prepare || return 1
 
   renet compose -- up -d
 }
 
 down() {
   load_secrets || return 1
+  ai_profile
   renet compose -- down
 }
 
 info() {
   load_secrets || return 1
+  ai_profile
   renet compose -- ps
 }
 
@@ -493,6 +631,18 @@ SMTP_PORT=587
 SMTP_USER=
 SMTP_PASSWORD=
 SMTP_FROM=
+
+# On-prem AI: \`rdc server install\` writes these. AI_MODE=off starts no AI service; auto and custom start the
+# chat and embedding servers (the \`ai\` compose profile) from data/ai/models/chat.gguf and embed.gguf.
+# AI_SLOTS is the people who can chat at once, AI_CTX the context per slot, AI_KV the KV-cache type (f16 or q8_0).
+# AI_API_KEY is generated on the first start with AI on, and is a second lock on the compose-network-only servers.
+AI_MODE=off
+AI_MODEL=
+AI_QUANT=
+AI_SLOTS=
+AI_CTX=
+AI_KV=
+AI_API_KEY=
 `,
       'VERSION': `4
 `,
