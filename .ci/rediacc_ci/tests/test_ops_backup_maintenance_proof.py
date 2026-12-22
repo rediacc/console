@@ -182,8 +182,6 @@ def test_every_clause_is_listed_when_all_fail() -> None:
 
 def test_the_phases_are_the_account_services() -> None:
     source = paths.from_root("private/account/src/services/backup-gc.service.ts")
-    if not source.exists():
-        pytest.skip("private/account is not checked out")
     block = re.search(
         r"const STORE_PHASES = \[(.*?)\] as const", source.read_text("utf-8"), re.DOTALL
     )
@@ -193,8 +191,6 @@ def test_the_phases_are_the_account_services() -> None:
 
 def test_the_names_are_the_account_services() -> None:
     source = paths.from_root("private/account/src/services/backup-gc.service.ts")
-    if not source.exists():
-        pytest.skip("private/account is not checked out")
     text = source.read_text("utf-8")
     assert "const BACKUP_MAINTENANCE_RUN_EVENT = '%s'" % bmp.RUN_EVENT in text
     union = re.search(r"type PhaseTurn = ([^;]+);", text)

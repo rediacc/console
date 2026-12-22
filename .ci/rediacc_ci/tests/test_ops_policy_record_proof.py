@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import shutil
 import subprocess
 from typing import Any, cast
 
@@ -268,8 +267,9 @@ main().catch((e) => { console.error(e.message); process.exit(1); });
 def test_the_scope_judgement_on_real_envelopes() -> None:
     root = paths.repo_root()
     tsx = root.joinpath(*bench_store.TSX_PARTS)
-    if not tsx.exists() or not shutil.which("node"):
-        pytest.skip("private/account is not installed")
+    assert tsx.exists(), (
+        "%s is missing: python3 -m rediacc_ci.setup.install_deps --account-only" % tsx
+    )
     done = subprocess.run(
         [str(tsx), "-e", SCOPE_HARNESS.replace("__SCOPE__", prp.SCOPE_TS)],
         cwd=str(root.joinpath(*bench_store.E2E_PARTS)),
