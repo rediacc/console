@@ -28,4 +28,4 @@ Resolution: not-a-bug | the checksums were regenerated in the same evening, befo
 Anchor: in-diff
 Claim: The commit says the stored pointer of any other repository is kept, but grandTagFor lets any grand-by-GUID tag (latest first, else first by name) override the recorded pointer, so a non-commit family whose stored grand is a different non-fork tag is silently re-pointed on the next write; no test covers this case.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed 7367e53f25fcaded8161ebb43514af4dbc09283b | d778be9d 2026-12-22T22:52:03Z
