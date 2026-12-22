@@ -3464,6 +3464,11 @@ TOOL_ROWS += [
         '%s format --extension x:python "$F"; %s/pytest' % (PIN_RUFF, PIN_DIR),
         2,
     ),
+    # A read-only lint that names the script a later clause runs: refused (rc 2) at 10bbb0ec7e as a program handed the script's name. A lint fix and a program that only shares the name stay refused.
+    ("python source after a lint naming it", "%s check u.py; python3 u.py" % PIN_RUFF, 0),
+    ("shell script after a lint naming it", "%s check u.sh; bash ./u.sh" % PIN_RUFF, 0),
+    ("source after a lint fix naming it", "%s check --fix u.py; python3 u.py" % PIN_RUFF, 2),
+    ("source after an impostor lint naming it", "./tools/ruff check u.py; python3 u.py", 2),
 ]
 TOOL_ROWS = [row if len(row) == 4 else (*row, TOOL_ENV) for row in TOOL_ROWS]
 for tool_label, tool_cmd, tool_want, tool_env in TOOL_ROWS:
