@@ -351,6 +351,27 @@ def verified_on_ledger(tree, main, boxes, sha):
     return out
 
 
+def accepted_by_tick(main, boxes):
+    """`{(plan, sig): row}`: the boxes of `boxes` whose VERIFIED proof the tick tool takes as it stands (`wl_tickproven.collect`, a live verdict with no reason against it), with the newest such row of the box's target and check. `verified_on_ledger` skips a box only while its inputs are unchanged; a step whose proof already counts is owed nothing more after they move."""
+    if not boxes:
+        return {}
+    results = _hooks_module("wl_tickproven").collect(main, sorted({b.plan for b in boxes}))
+    taken = {(r.plan, r.sig) for r in results if r.route == "live" and not r.reason}
+    if not taken:
+        return {}
+    newest = {}
+    for row in ledger_rows(main):
+        if row.get("status") == R.VERIFIED:
+            check = (row.get("check") or {}).get("id")
+            newest[row.get("plan"), row.get("box"), row.get("target"), check] = row
+    out = {}
+    for box in boxes:
+        row = newest.get((box.plan, box.sig, box.target, box.check))
+        if row is not None and (box.plan, box.sig) in taken:
+            out[box.plan, box.sig] = row
+    return out
+
+
 def _env(tree):
     """The child environment of every module and drill the cycle runs in the proof tree: its own `.ci` and root, and `vm_check.PROOF_CYCLE_ENV`, so the dev gateway vm:check's A0 starts stays up for the cycle's next vm:check run; the cycle stops it with everything else it started there (`stop_started`)."""
     env = dict(os.environ)
@@ -1151,6 +1172,8 @@ class Runners:
     ticked: Callable[[Any, Sequence[LiveBox]], set] = ticked_on_live
     # `verified(tree, main, boxes, sha)` answers `{(plan, sig): row}` of the boxes the ledger already holds a VERIFIED row of at the snapshot or an equal-input ancestor.
     verified: Callable[[Any, Any, Sequence[LiveBox], str], dict] = verified_on_ledger
+    # `accepted(main, boxes)` answers `{(plan, sig): row}` of the boxes whose proof the tick tool takes already.
+    accepted: Callable[[Any, Sequence[LiveBox]], dict] = accepted_by_tick
     prepare: Callable[[Any], int] = run_prepare
     # `vm(tree, sha)` is the full `--changed` run; `vm(tree, sha, sides)` is the same narrowed to `sides`.
     vm: Callable[..., int] = run_vm
@@ -1194,7 +1217,7 @@ class Context:
     tree: str = ""
     sha: str = ""
     pr_head: str | None = None
-    # The boxes `_freeze` dropped because the live tip already ticks them.
+    # The boxes `_freeze` dropped: ticked on the live tip already, or waiting on an unfinished step.
     dropped: int = 0
     # The VERIFIED ledger rows of the boxes `_freeze` skipped as already proven (`Runners.verified`): their tick lines are printed again.
     reticked: list = dataclasses.field(default_factory=list)
@@ -1730,6 +1753,9 @@ def _freeze(ctx, at, live_names):
         boxes = runners.collect(tree, live_names)
         ticked = runners.ticked(main, boxes)
         boxes = [b for b in boxes if (b.plan, b.sig) not in ticked]
+        # A proof of a box that waits on an unfinished step ticks nothing, so the step comes first and the box is not run.
+        waiting = runners.deps_open(main, [{"plan": b.plan, "box": b.sig} for b in boxes])
+        boxes = [b for b in boxes if (b.plan, b.sig) not in waiting]
     except (OSError, ValueError, ImportError, CycleRefusedError) as exc:
         return Outcome(1, "the live boxes cannot be collected: %s" % exc), []
     try:
@@ -1737,8 +1763,15 @@ def _freeze(ctx, at, live_names):
     except (OSError, ValueError, ImportError, CycleRefusedError) as exc:
         why = "the ledger cannot be read to skip the boxes it already holds VERIFIED: %s"
         return Outcome(1, why % exc), []
-    ctx.reticked = list(proven.values())
     boxes = [b for b in boxes if (b.plan, b.sig) not in proven]
+    try:
+        accepted = runners.accepted(main, boxes)
+    except GRAPH_ERRORS as exc:
+        # Proving a box once more is the safe side of an unread judgment.
+        log.error("proof cycle: the tick tool cannot judge the existing proofs: %s" % exc)
+        accepted = {}
+    boxes = [b for b in boxes if (b.plan, b.sig) not in accepted]
+    ctx.reticked = [*proven.values(), *accepted.values()]
     detail = "snapshot %s behind %s, %d live box(es)" % (
         ctx.sha[:12],
         snap.get("behind"),
@@ -1751,7 +1784,15 @@ def _freeze(ctx, at, live_names):
             ", %d already VERIFIED on the ledger (not re-proved, tick lines printed again)"
             % len(proven)
         )
-    ctx.dropped = len(ticked)
+    if accepted:
+        detail += (
+            ", %d with a proof the tick tool accepts (not re-proved, tick lines printed again)"
+            % len(accepted)
+        )
+    if waiting:
+        named = ", ".join(sorted("%s#%s" % (p.rsplit("/", 1)[-1], sig) for p, sig in waiting))
+        detail += ", %d wait on an unfinished step (not proved): %s" % (len(waiting), named)
+    ctx.dropped = len(ticked) + len(waiting)
     if snap.get("mode") == worktree_proof.MODE_PR_HEAD:
         detail += ", pr-head #%s" % snap.get("pr")
     return Outcome(0, detail), boxes
@@ -2181,7 +2222,7 @@ def _lines_after_freeze(ctx, outcome, boxes, targets, task, emit, live, live_nam
         return 1
     if not boxes and (ctx.dropped or ctx.reticked):
         emit(
-            "nothing to prove: every open live box of the snapshot is already ticked on the live tip or VERIFIED on the ledger"
+            "nothing to prove: every open live box of the snapshot is already ticked on the live tip, proven on the ledger, or waits on an unfinished step"
         )
         if ctx.reticked:
             _emit_ticks(ctx, ctx.reticked, task, emit)

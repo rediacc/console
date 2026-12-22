@@ -17,6 +17,7 @@ import subprocess
 import sys
 import threading
 import time
+import types
 from typing import Any, cast
 
 import pytest
@@ -131,6 +132,10 @@ class Fake:
         self.pair_refused = False
         # The plans whose boxes wait on an unfinished prerequisite (`Runners.deps_open`).
         self.blocked_plans = set()
+        # The plans whose boxes wait before anything runs: asked about boxes, which carry no row id yet.
+        self.waiting_plans: set[str] = set()
+        # `{(plan, sig): row}` the tick tool accepts already (`Runners.accepted`).
+        self.accepts: dict[tuple[str, str], dict] = {}
         # `provision` answers by machine: `(rc, detail)`; a machine not named matches.
         self.provisions = {}
         # `preflight` answers by machine (None is the target's account call): `(rc, cause, fix)`; one not named is green. Not logged in `calls`, so a call-order assertion never sees it; `preflight_calls` holds them.
@@ -273,7 +278,18 @@ class Fake:
     def deps_open(self, _main, rows):
         self.log("deps-open", tuple(sorted({r["plan"] for r in rows})))
         why = "REFUSED: it waits. needs PLAN-y.md Exits, in order: 3. DEPS-WAIVED: <reason>"
-        return {(r["plan"], r["box"]): why for r in rows if r["plan"] in self.blocked_plans}
+        return {
+            (r["plan"], r["box"]): why
+            for r in rows
+            if r["plan"] in (self.blocked_plans if r.get("id") else self.waiting_plans)
+        }
+
+    def accepted(self, _main, boxes):
+        return {
+            (b.plan, b.sig): self.accepts[(b.plan, b.sig)]
+            for b in boxes
+            if (b.plan, b.sig) in self.accepts
+        }
 
     def provision(self, _tree, _main, target, machine):
         self.log("provision", target, machine)
@@ -301,6 +317,7 @@ class Fake:
             repair=self.repair,
             archive=self.archive,
             verified=self.verified,
+            accepted=self.accepted,
             receipt=self.receipt,
             drill=self.drill,
             deploy=self.deploy,
@@ -502,6 +519,55 @@ def test_a_box_verified_on_the_ledger_is_skipped_and_its_tick_line_printed(repo,
     assert "1 already VERIFIED on the ledger" in line_of(out, "freeze")
     ticks = [line for line in out if "--plan-tick" in line]
     assert any("lp-proven" in line and "aaaa0001" in line for line in ticks)
+
+
+def test_a_box_waiting_on_an_unfinished_step_is_not_run_and_is_named(repo, fake):
+    """On 2026-12-22 five of the six boxes a bench run proved could not be ticked: their prerequisites were open. A run spends nothing on them."""
+    fake.waiting_plans = {PLAN_B}
+    rc, out = cycle(repo, fake)
+    assert rc == 0, out
+    ran = {c[2] for c in fake.calls if c[0] == "record"}
+    waiting = {b.sig for b in fake.boxes if b.plan == PLAN_B}
+    assert waiting
+    assert not ran & waiting, (ran, waiting)
+    assert ran == {b.sig for b in fake.boxes} - waiting
+    freeze = line_of(out, "freeze")
+    assert "%d wait on an unfinished step (not proved)" % len(waiting) in freeze
+    for sig in waiting:
+        assert sig in freeze, freeze
+
+
+def test_a_box_whose_proof_the_tick_tool_accepts_is_not_proved_again(repo, fake):
+    """Its inputs moved since the proof, so the ledger alone no longer skips it, and the tick tool still takes the proof."""
+    fake.accepts = {(PLAN_A, "aaaa0001"): PROVEN_ROW}
+    rc, out = cycle(repo, fake)
+    assert rc == 0, out
+    assert ("record", "bench", "aaaa0001") not in fake.calls
+    assert ("record", "bench", "aaaa0002") in fake.calls
+    assert "1 with a proof the tick tool accepts" in line_of(out, "freeze")
+    assert any("--plan-tick" in line and "lp-proven" in line for line in out)
+
+
+def test_accepted_by_tick_takes_only_a_live_verdict_for_the_same_target_and_check(monkeypatch):
+    results = [
+        types.SimpleNamespace(plan=PLAN_A, sig="aaaa0001", reason="", route="live"),
+        types.SimpleNamespace(plan=PLAN_A, sig="aaaa0002", reason="partial clauses", route=""),
+        types.SimpleNamespace(plan=PLAN_B, sig="bbbb0001", reason="", route="accept"),
+    ]
+    asked = []
+    tool = types.SimpleNamespace(collect=lambda _root, plans: asked.append(list(plans)) or results)
+    monkeypatch.setattr(proof_cycle, "_hooks_module", lambda _name: tool)
+    old = {**PROVEN_ROW, "id": "lp-old", "status": "VERIFIED"}
+    new = {**PROVEN_ROW, "id": "lp-new", "status": "VERIFIED"}
+    other = {**PROVEN_ROW, "id": "lp-other", "status": "VERIFIED", "target": "hostinger"}
+    monkeypatch.setattr(proof_cycle, "ledger_rows", lambda _main: [old, new, other])
+    box = BENCH_BOX
+    got = proof_cycle.accepted_by_tick("main", [box])
+    assert {k: r["id"] for k, r in got.items()} == {(PLAN_A, "aaaa0001"): "lp-new"}
+    assert asked == [[PLAN_A]]
+    # CONTROL: a box that now asks for another check is owed, whatever the tool says of the old proof.
+    assert proof_cycle.accepted_by_tick("main", [dataclasses.replace(box, check="www-smoke")]) == {}
+    assert proof_cycle.accepted_by_tick("main", []) == {}
 
 
 def test_every_box_verified_on_the_ledger_proves_nothing_and_prints_the_ticks(repo):
