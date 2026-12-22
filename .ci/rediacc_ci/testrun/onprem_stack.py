@@ -9,13 +9,13 @@
   1. RustFS, the config blob store, in its own container (`rediacc-onprem-rustfs`) on host port 9100 when free, else a free port (`--rustfs-port N` fixes it, and a busy fixed port is refused naming its holder; `ONPREM_RUSTFS_PORT` carries the choice). A RustFS that already answers on the chosen port is refused: `down` stops what `up` started, and a store this run did not start is not its to stop.
   2. The account server on the ON-PREMISE entry, as the `rediacc-server-onprem:dev` image (default; `rediacc_ci.ops.build_server onprem` builds it) or from source with `--from-source` (`tsx src/entry/on-premise.ts`, for fast iteration), with `TEST_MODE` on. The on-premise route factory mounts the `/test/*` seams under TEST_MODE (`private/account/src/routes/test-mount.ts`), so step 3 seeds the on-premise entry itself; `--entry node --from-source` runs the full-route entry (`src/entry/node.ts`) instead, for comparing the two. Seeding against a server that 404s a seam (an image built before the seams were mounted) is refused naming the seam.
   3. Seeding through the TEST_MODE seams `start_account` already drives (`/test/ensure-login`, `/test/ensure-subscription`, a minted API token) plus `/test/seed-config-store` with `emptyStore`, which returns the machine secret that enrolls a headless host (D46). Three tokens come out: the daemon's own `proxy:exec` token, an enrolment token, and the `proxy:exec` token of a second org, which the `daemon` suite presents to the daemon to prove the org pin refuses it. The machine secret is written beside them (a suite that needs a second device enrols it with the same secret) and the env file names its id, its file and the state file.
-  4. The machines: `--machines container` runs one sshd container (alpine, a throwaway key pair, published on 127.0.0.1 only), `--machines vm` runs `./rdc.sh --config dev ops up --basic` (`rediacc_ci.core.ops_fleet`) and names the bridge address and worker.
-  5. The daemon's config: a named local config with the stack's machine added, enrolled with `rdc vault enable --machine-secret <id>` (the secret travels in `REDIACC_MACHINE_SECRET`, never argv), which seeds the empty store from that config.
+  4. The machines: `--machines container` runs one sshd container (alpine, a throwaway key pair, published on 127.0.0.1 only), `--machines vm` uses the bridge and the first worker of the ops fleet, reached with the fleet's own login and staging key. A fleet that already runs is used as it is; only when one of the two is absent does `./rdc.sh --config dev ops up --basic` (`rediacc_ci.core.ops_fleet`) start it, and only the VMs that were absent are recorded.
+  5. The daemon's config: a named local config with the stack's machine added, enrolled with `rdc vault enable --machine-secret <id>` (the secret travels in `REDIACC_MACHINE_SECRET`, never argv), which seeds the empty store from that config. The seed carries the machine's SSH key, so the call names `--allow-stored-key`: without it the CLI refuses the push with exit 2.
   6. `rdc serve --mode daemon` on 127.0.0.1 (Design 9) with the executor token, answering `/v1/server-info` as `daemon`.
 
 `.onprem/stack.env` names every URL, port, file and config name a suite needs, one `KEY=value` per line. It carries no secret: tokens are files under `.onprem/` (mode 0600) and the env file names the paths.
 
-EVERY START IS UNDONE ON FAILURE. A step that raises tears down everything recorded so far (process groups by `killpg`, containers by `docker rm -f`, RustFS by `docker compose stop`) and the failure exits 1; `down` does the same from the state file, so a run killed halfway is still cleaned by the next `down`. `up` over a state file that still records resources refuses and names `down`, and a port that already answers is refused before anything starts, as `start_account` refuses it.
+EVERY START IS UNDONE ON FAILURE. A step that raises tears down everything recorded so far (process groups by `killpg`, containers by `docker rm -f`, RustFS by `docker compose stop`) and the failure exits 1; `down` does the same from the state file, so a run killed halfway is still cleaned by the next `down`. A VM is stopped only when this stack started it: it was absent when `up` read the fleet, and its libvirt domain uuid is still the one recorded then. The whole-fleet `ops down` is never run (2026-12-22: it destroyed six VMs another run was working on). `up` over a state file that still records resources refuses and names `down`, and a port that already answers is refused before anything starts, as `start_account` refuses it.
 """
 
 from __future__ import annotations
@@ -35,11 +35,16 @@ import subprocess
 import sys
 import time
 import urllib.parse
+from typing import TYPE_CHECKING
 
 from rediacc_ci import log, paths
-from rediacc_ci.core import account, account_lifecycle
+from rediacc_ci.core import account, account_lifecycle, resource_lock
 from rediacc_ci.core.ops_fleet import ops_argv, rdc_ops
+from rediacc_ci.drills import vm_ssh, wire
 from rediacc_ci.testrun import start_account
+
+if TYPE_CHECKING:
+    from contextlib import AbstractContextManager
 
 SELF = "rediacc_ci.testrun.onprem_stack"
 STATE_DIR = ".onprem"
@@ -59,6 +64,10 @@ ACCOUNT_CONTAINER = "rediacc-onprem-account"
 MACHINE_CONTAINER = "rediacc-onprem-machine"
 CONFIG_NAME = "onprem-stack"
 MACHINE_NAME = "onprem-1"
+WORKER_IP = "192.168.111.11"
+VM_RUNNING = "running"
+VM_ABSENT = "not found"
+LOG_TAIL = 600
 EMAIL = "onprem-stack@rediacc.io"
 OTHER_EMAIL = "onprem-other-org@rediacc.io"
 ENTRIES = ("on-premise", "node")
@@ -260,6 +269,18 @@ class Runtime:
         """The exit status of a group leader this process started, or None while it still runs (or is not this process's child)."""
         child = self._children.get(pgid)
         return None if child is None else child.poll()
+
+    def fleet_lock(self) -> AbstractContextManager[object]:
+        """The `fleet` lock `./rdc.sh ops up|down` takes, held across the read of the fleet and the act on it."""
+        return resource_lock.held("fleet", purpose="on-premise stack")
+
+    def vm_uuid(self, name: str) -> str | None:
+        """The libvirt uuid of a domain, new each time a VM is created, or None when it cannot be read (no such domain, or no libvirt)."""
+        try:
+            done = self.run(["sudo", "-n", "virsh", "domuuid", name], timeout=30)
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        return done.stdout.strip() or None if done.returncode == 0 else None
 
     def sleep(self, seconds: float) -> None:
         time.sleep(seconds)
@@ -475,11 +496,6 @@ class Stack:
         self.state["containers"].append(name)
         self.save()
 
-    def record_vms(self) -> None:
-        """The ops VMs `--machines vm` brings up, so a failed step or `down` undoes them too."""
-        self.state["vms"].append("ops-basic")
-        self.save()
-
     def record_compose(self, services: list[str]) -> None:
         self.state["compose"].append(services)
         self.save()
@@ -522,12 +538,7 @@ class Stack:
             if done.returncode != 0:
                 failures.append("compose %s: %s" % (" ".join(services), done.stderr.strip()))
                 left_compose.insert(0, services)
-        left_vms: list[str] = []
-        for name in reversed(self.state["vms"]):
-            done = self.rt.run([str(self.layout.root / "rdc.sh"), *ops_argv("down")], timeout=1800)
-            if done.returncode != 0:
-                failures.append("ops VMs: %s" % done.stderr.strip()[-300:])
-                left_vms.insert(0, name)
+        left_vms = self.stop_vms(failures)
         self.state["groups"], self.state["containers"], self.state["compose"] = (
             left_groups,
             left_containers,
@@ -535,6 +546,38 @@ class Stack:
         )
         self.state["vms"] = left_vms
         return failures
+
+    def stop_vms(self, failures: list[str]) -> list[dict]:
+        """Destroy the recorded VMs, newest first, and return those that would not go. A VM whose uuid is not the recorded one was recreated by somebody else, and one recorded without a uuid cannot be shown to be this stack's: both are left running, and forgotten."""
+        if not self.state["vms"]:
+            return []
+        left: list[dict] = []
+        try:
+            with self.rt.fleet_lock():
+                for vm in reversed(self.state["vms"]):
+                    uuid = vm.get("uuid") if isinstance(vm, dict) else None
+                    if not uuid:
+                        log.warn("left running, not proven to be this stack's: ops VM %s" % (vm,))
+                        continue
+                    if self.rt.vm_uuid(vm["name"]) != uuid:
+                        log.info(
+                            "ops VM %s is gone or was recreated since; left alone" % vm["name"]
+                        )
+                        continue
+                    done = self.rt.run(
+                        [self.renet(), "ops", "vm", "destroy", str(vm["id"])], timeout=1800
+                    )
+                    if done.returncode != 0:
+                        failures.append("ops VM %s: %s" % (vm["name"], done.stderr.strip()[-300:]))
+                        left.insert(0, vm)
+        except resource_lock.ResourceBusyError as exc:
+            failures.append("ops VMs: %s" % exc)
+            return list(self.state["vms"])
+        return left
+
+    def renet(self) -> str:
+        """The binary `./rdc.sh ops` drives; the CLI has no verb for one VM."""
+        return str(self.layout.root / "private" / "renet" / "bin" / "renet")
 
     def forget_or_keep(self, failures: list[str]) -> None:
         """Remove the state and env files after a clean teardown; keep the state (now only what failed to stop) after a failed one, so `down` can retry it."""
@@ -722,12 +765,17 @@ class Stack:
         self.wait_http(url + "/health", "the account server")
         return url
 
-    def wait_http(self, url: str, what: str, accept: str | None = None) -> str:
-        """The body of the first 2xx answer of `url` (containing `accept` when given); refused after the health window."""
+    def wait_http(
+        self, url: str, what: str, accept: str | None = None, pgid: int | None = None
+    ) -> str:
+        """The body of the first 2xx answer of `url` (containing `accept` when given); refused after the health window, or as soon as the leader of `pgid`, the group that should answer, has exited."""
         for _ in range(HEALTH_TRIES):
             code, body = self.rt.http_get(url)
             if 200 <= code < 300 and (accept is None or accept in body):
                 return body
+            status = None if pgid is None else self.rt.exited(pgid)
+            if status is not None:
+                raise StackError("%s exited %d before it answered %s" % (what, status, url))
             self.rt.sleep(HEALTH_INTERVAL)
         raise StackError(
             "%s never answered %s within %ds" % (what, url, int(HEALTH_TRIES * HEALTH_INTERVAL))
@@ -762,19 +810,7 @@ class Stack:
 
     def start_machine(self, opts: Options) -> dict[str, str]:
         if opts.machines == "vm":
-            log.step("Bringing up the ops VMs (%s)..." % rdc_ops("up", "--basic"))
-            rdc = str(self.layout.root / "rdc.sh")
-            self.record_vms()
-            done = self.rt.run([rdc, *ops_argv("up", "--basic")], timeout=3600)
-            if done.returncode != 0:
-                raise StackError(
-                    "ops up --basic exited %d: %s" % (done.returncode, done.stderr.strip()[-300:])
-                )
-            return {
-                "ONPREM_MACHINE_IP": "192.168.111.11",
-                "ONPREM_MACHINE_PORT": "22",
-                "ONPREM_MACHINE_USER": "root",
-            }
+            return self.start_vms()
         log.step("Starting the container machine...")
         key = self.layout.ssh_key
         pub = pathlib.Path(str(key) + ".pub")
@@ -813,6 +849,70 @@ class Stack:
             "ONPREM_MACHINE_KEY": str(key),
         }
 
+    def fleet(self) -> list[dict]:
+        """The bridge and the first worker, as `ops status` reports them; an answer that does not name both is refused, since an unread fleet must never look like an absent one."""
+        done = self.rt.run([str(self.layout.root / "rdc.sh"), *ops_argv("status", "-o", "json")])
+        vms = wire.lookup(wire.parse(done.stdout), "data.vms") if done.returncode == 0 else None
+        by_role: dict[str, dict] = {}
+        for vm in vms if isinstance(vms, list) else []:
+            if isinstance(vm, dict) and isinstance(vm.get("id"), int):
+                by_role.setdefault(str(vm.get("role")), vm)
+        if not {"bridge", "worker"} <= set(by_role):
+            raise StackError(
+                "ops status exited %d and names no bridge and worker: %s"
+                % (done.returncode, (done.stderr.strip() or done.stdout.strip())[-300:])
+            )
+        return [by_role["bridge"], by_role["worker"]]
+
+    def start_vms(self) -> dict[str, str]:
+        vms = self.fleet()
+        if all(vm.get("status") == VM_RUNNING for vm in vms):
+            log.step("Using the ops VMs that already run; `down` leaves them running...")
+        else:
+            try:
+                with self.rt.fleet_lock():
+                    # Read again under the lock: another run may have started the fleet while this one waited.
+                    vms = self.start_absent_vms(self.fleet())
+            except resource_lock.ResourceBusyError as exc:
+                raise StackError(str(exc)) from None
+        return {
+            "ONPREM_MACHINE_IP": str(vms[1].get("ip") or WORKER_IP),
+            "ONPREM_MACHINE_PORT": "22",
+            "ONPREM_MACHINE_USER": vm_ssh.default_user(),
+            "ONPREM_MACHINE_KEY": vm_ssh.default_key(),
+        }
+
+    def start_absent_vms(self, vms: list[dict]) -> list[dict]:
+        """`ops up --basic` for the absent VMs of `vms`, each recorded with its uuid, and the fleet read after it."""
+        for vm in vms:
+            if vm.get("status") not in {VM_RUNNING, VM_ABSENT}:
+                raise StackError(
+                    "ops VM %s exists and is %r; `ops up` would recreate it and lose its disk, so start or remove it first"
+                    % (vm["id"], vm.get("status"))
+                )
+        absent = [vm["id"] for vm in vms if vm["status"] == VM_ABSENT]
+        if not absent:
+            return vms
+        log.step("Bringing up the ops VMs (%s)..." % rdc_ops("up", "--basic"))
+        self.state["vms"] = [{"id": vm, "name": "", "uuid": ""} for vm in absent]
+        self.save()
+        done = self.rt.run(
+            [str(self.layout.root / "rdc.sh"), *ops_argv("up", "--basic")], timeout=3600
+        )
+        # Also after a failed `ops up`: what it did start is this stack's to stop.
+        after = self.fleet()
+        self.state["vms"] = [
+            {"id": vm["id"], "name": vm["name"], "uuid": self.rt.vm_uuid(vm["name"]) or ""}
+            for vm in after
+            if vm["id"] in absent and vm.get("status") != VM_ABSENT
+        ]
+        self.save()
+        if done.returncode != 0:
+            raise StackError(
+                "ops up --basic exited %d: %s" % (done.returncode, done.stderr.strip()[-300:])
+            )
+        return after
+
     def cli_env(self, account_url: str, token: str) -> dict[str, str]:
         self.layout.daemon_home.mkdir(parents=True, exist_ok=True)
         return {
@@ -827,8 +927,14 @@ class Stack:
         done = self.rt.run(argv, env=env, cwd=self.layout.root)
         if done.returncode != 0:
             raise StackError(
-                "rdc %s exited %d: %s"
-                % (" ".join(args[:3]), done.returncode, done.stderr.strip()[-300:])
+                "rdc %s exited %d: %s\n%s"
+                % (
+                    " ".join(args[:4]),
+                    done.returncode,
+                    done.stderr.strip()[-300:],
+                    # The CLI prints its error envelope on stdout when stdout is not a terminal.
+                    done.stdout.strip()[-LOG_TAIL:],
+                )
             )
 
     def enroll(self, account_url: str, seeded: Seeded, machine: dict[str, str]) -> None:
@@ -851,7 +957,7 @@ class Stack:
             "--port", machine["ONPREM_MACHINE_PORT"],
         )  # fmt: skip
         if machine.get("ONPREM_MACHINE_KEY"):
-            # The machine's throwaway key is the only one its sshd accepts; without it the CLI answers SSH_AUTH_FAILED.
+            # This key is the only one the machine's sshd accepts; without it the CLI answers SSH_AUTH_FAILED.
             self.rdc(
                 env, "--config", CONFIG_NAME, "config", "ssh", "set",
                 "--key", machine["ONPREM_MACHINE_KEY"],
@@ -859,7 +965,7 @@ class Stack:
         # The secret reaches the CLI through its environment, never argv.
         self.rdc(
             {**env, "REDIACC_MACHINE_SECRET": seeded.machine_secret},
-            "--config", CONFIG_NAME, "vault", "enable",
+            "--config", CONFIG_NAME, "--allow-stored-key", "vault", "enable",
             "--machine-secret", seeded.machine_secret_id,
             "--api-url", account_url,
         )  # fmt: skip
@@ -870,15 +976,19 @@ class Stack:
             str(self.layout.root / "rdc.sh"), "--config", CONFIG_NAME,
             "serve", "--mode", "daemon", "--host", "127.0.0.1", "--port", str(opts.daemon_port),
         ]  # fmt: skip
+        log_file = self.layout.dir / "daemon.log"
         pgid = self.rt.spawn_group(
-            argv,
-            self.cli_env(account_url, executor_token),
-            self.layout.root,
-            self.layout.dir / "daemon.log",
+            argv, self.cli_env(account_url, executor_token), self.layout.root, log_file
         )
         self.record_group("daemon", pgid)
         url = "http://127.0.0.1:%d" % opts.daemon_port
-        body = self.wait_http(url + "/v1/server-info", "the daemon", accept="daemon")
+        try:
+            body = self.wait_http(url + "/v1/server-info", "the daemon", accept="daemon", pgid=pgid)
+        except StackError as exc:
+            said = ""
+            if log_file.is_file():
+                said = log_file.read_text(encoding="utf-8", errors="replace")[-LOG_TAIL:]
+            raise StackError("%s\n%s" % (exc, said)) from None
         try:
             mode = json.loads(body).get("mode")
         except (ValueError, AttributeError):
@@ -904,6 +1014,8 @@ class Stack:
             log.info("group %s pgid %s %s" % (entry["name"], entry["pgid"], alive))
         for name in self.state["containers"]:
             log.info("container %s" % name)
+        for vm in self.state["vms"]:
+            log.info("ops VM %s" % (vm,))
         return 0
 
 

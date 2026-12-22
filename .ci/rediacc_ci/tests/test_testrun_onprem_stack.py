@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import pathlib
@@ -15,7 +16,7 @@ import types
 
 import pytest
 
-from rediacc_ci.core import ops_fleet
+from rediacc_ci.core import ops_fleet, resource_lock
 from rediacc_ci.testrun import onprem_stack as mod
 
 TOKEN_VALUE = "rdc_secret_token_value"
@@ -39,6 +40,52 @@ class FakeRuntime(mod.Runtime):
         self.rustfs_up = False
         self.next_pid = 5000
         self.daemon_mode = "daemon"
+        # The ops fleet as libvirt sees it: VM id -> [status, domain uuid]. `ops up --basic` starts 1 and 11 when absent; a recreated VM gets a new uuid.
+        self.fleet: dict[int, list[str]] = {}
+        self.uuids = 0
+        self.locks = 0
+        self.exit_status: int | None = None
+
+    def boot(self, *ids: int, status: str = "running") -> FakeRuntime:
+        for vm in ids:
+            self.uuids += 1
+            self.fleet[vm] = [status, "uuid-%d-%d" % (vm, self.uuids)]
+        return self
+
+    def _fleet_run(self, argv: list[str]) -> subprocess.CompletedProcess | None:
+        if argv[1:] == ops_fleet.ops_argv("status", "-o", "json"):
+            ids = sorted({1, 11} | set(self.fleet))
+            vms = [
+                {
+                    "id": vm,
+                    "name": "rediacc%d" % vm,
+                    "ip": "192.168.111.%d" % vm,
+                    "status": self.fleet.get(vm, ["not found"])[0],
+                    "role": "bridge" if vm == 1 else "worker" if vm < 20 else "ceph",
+                }
+                for vm in ids
+            ]
+            return subprocess.CompletedProcess(
+                argv, 0, json.dumps({"success": True, "data": {"vms": vms}}), ""
+            )
+        if argv[1:] == ops_fleet.ops_argv("up", "--basic"):
+            self.boot(*[vm for vm in (1, 11) if vm not in self.fleet])
+        if argv[1:] == ops_fleet.ops_argv("down"):
+            self.fleet.clear()
+        if argv[1:-1] == ["ops", "vm", "destroy"]:
+            self.fleet.pop(int(argv[-1]), None)
+        return None
+
+    def fleet_lock(self):
+        self.locks += 1
+        return contextlib.nullcontext()
+
+    def vm_uuid(self, name: str) -> str | None:
+        found = self.fleet.get(int(name.removeprefix("rediacc")))
+        return found[1] if found else None
+
+    def exited(self, _pgid: int) -> int | None:
+        return self.exit_status
 
     def port_answers(self, port: int) -> bool:
         return port in self.answering or port in self.listening
@@ -64,8 +111,11 @@ class FakeRuntime(mod.Runtime):
             pathlib.Path(str(key) + ".pub").write_text("ssh-ed25519 AAAA test\n", encoding="utf-8")
         if argv[:2] == ["docker", "run"] and "-p" in argv:
             self.listening.add(int(argv[argv.index("-p") + 1].split(":")[1]))
+        answer = self._fleet_run(argv)
         if self.fail and self.fail in joined:
-            return subprocess.CompletedProcess(argv, 1, "", "boom")
+            return subprocess.CompletedProcess(argv, 1, "refused: why", "boom")
+        if answer is not None:
+            return answer
         return subprocess.CompletedProcess(argv, 0, "", "")
 
     def http_get(self, url: str, *_unused) -> tuple[int, str]:
@@ -501,23 +551,197 @@ def test_group_start_reads_the_proc_start_time_of_a_live_process() -> None:
     assert mod.Runtime().group_start(2**22 + 999) is None
 
 
-def test_the_vm_machines_are_recorded_and_undone_on_down(layout: mod.Layout) -> None:
-    """Review b7004c9a.3: `--machines vm` records the VMs before `ops up`, so down runs `ops down`."""
+def _down(layout: mod.Layout, rt: FakeRuntime) -> int:
+    return mod.main(["down"], runtime=rt, root=layout.root)
+
+
+def _destroyed(rt: FakeRuntime) -> list[int]:
+    return [int(a[-1]) for a, _ in rt.runs if a[1:-1] == ["ops", "vm", "destroy"]]
+
+
+def _ran_ops_down(rt: FakeRuntime) -> bool:
+    return any(a[1:] == ops_fleet.ops_argv("down") for a, _ in rt.runs)
+
+
+FULL_FLEET = (1, 11, 12, 21, 22, 23)
+
+
+def test_the_vms_the_stack_started_are_recorded_and_stopped_on_down(layout: mod.Layout) -> None:
     rt = FakeRuntime()
     assert _up(layout, rt, "--machines", "vm") == 0
     # The VM verbs name the dev config, never the production default an unflagged ./rdc.sh reads.
     assert any(a[1:] == ops_fleet.ops_argv("up", "--basic") for a, _ in rt.runs)
-    assert json.loads(layout.state_file.read_text())["vms"] == ["ops-basic"]
-    down_rt = FakeRuntime()
-    assert mod.main(["down"], runtime=down_rt, root=layout.root) == 0
-    assert any(a[1:] == ops_fleet.ops_argv("down") for a, _ in down_rt.runs)
+    recorded = json.loads(layout.state_file.read_text())["vms"]
+    assert [(vm["id"], bool(vm["uuid"])) for vm in recorded] == [(1, True), (11, True)]
+    assert rt.locks == 1
+    rt.runs.clear()
+    assert _down(layout, rt) == 0
+    assert _destroyed(rt) == [11, 1]
+    assert not _ran_ops_down(rt)
+    assert rt.locks == 2
     assert not layout.state_file.exists()
 
 
-def test_a_failed_ops_up_still_undoes_the_vms(layout: mod.Layout) -> None:
-    rt = FakeRuntime(fail="ops up")
+@pytest.mark.parametrize("fail", ["", "machine add", "vault enable", "daemon"])
+def test_a_fleet_that_was_up_before_the_stack_is_never_stopped(
+    layout: mod.Layout, fail: str
+) -> None:
+    """2026-12-22: a failed daemon step ran `ops down` and destroyed six VMs another run was working on."""
+    rt = FakeRuntime(fail=fail).boot(*FULL_FLEET)
+    if fail == "daemon":
+        rt.daemon_mode = "container"
+    before = dict(rt.fleet)
+    assert _up(layout, rt, "--machines", "vm") == (1 if fail else 0)
+    if not fail:
+        assert json.loads(layout.state_file.read_text())["vms"] == []
+        assert _down(layout, rt) == 0
+    assert rt.fleet == before
+    assert not _ran_ops_down(rt)
+    assert _destroyed(rt) == []
+    # A running fleet is used as it is: `ops up` would run its orchestration over the machines again.
+    assert not any(a[1:] == ops_fleet.ops_argv("up", "--basic") for a, _ in rt.runs)
+
+
+def test_only_the_missing_vm_of_a_partial_fleet_is_stopped(layout: mod.Layout) -> None:
+    rt = FakeRuntime().boot(1, 12)
+    assert _up(layout, rt, "--machines", "vm") == 0
+    assert _down(layout, rt) == 0
+    assert _destroyed(rt) == [11]
+    assert set(rt.fleet) == {1, 12}
+
+
+@pytest.mark.parametrize("status", ["shut off", "paused", "unknown"])
+def test_a_vm_that_exists_but_does_not_run_is_refused(layout: mod.Layout, status: str) -> None:
+    """`ops up` recreates a VM that is not running, which destroys its disk."""
+    rt = FakeRuntime().boot(1).boot(11, status=status)
     assert _up(layout, rt, "--machines", "vm") == 1
-    assert any(a[1:] == ops_fleet.ops_argv("down") for a, _ in rt.runs)
+    assert not any(a[1:] == ops_fleet.ops_argv("up", "--basic") for a, _ in rt.runs)
+    assert set(rt.fleet) == {1, 11}
+
+
+def test_a_vm_someone_else_recreated_since_is_left_running(layout: mod.Layout) -> None:
+    rt = FakeRuntime()
+    assert _up(layout, rt, "--machines", "vm") == 0
+    rt.fleet.clear()
+    rt.boot(1, 11)
+    assert _down(layout, rt) == 0
+    assert _destroyed(rt) == []
+    assert set(rt.fleet) == {1, 11}
+    assert not layout.state_file.exists()
+
+
+def test_a_vm_with_no_recorded_identity_is_left_running(layout: mod.Layout) -> None:
+    rt = FakeRuntime().boot(1, 11)
+    layout.dir.mkdir(parents=True)
+    layout.state_file.write_text(
+        json.dumps({"vms": ["ops-basic", {"id": 11, "name": "rediacc11", "uuid": ""}]}),
+        encoding="utf-8",
+    )
+    assert _down(layout, rt) == 0
+    assert _destroyed(rt) == []
+    assert not _ran_ops_down(rt)
+
+
+def test_a_vm_that_will_not_stop_stays_recorded(layout: mod.Layout) -> None:
+    rt = FakeRuntime()
+    assert _up(layout, rt, "--machines", "vm") == 0
+    rt.fail = "vm destroy 11"
+    assert _down(layout, rt) == 1
+    assert [vm["id"] for vm in json.loads(layout.state_file.read_text())["vms"]] == [11]
+
+
+def test_a_failed_ops_up_stops_the_vms_it_had_started(layout: mod.Layout) -> None:
+    rt = FakeRuntime(fail="ops up").boot(12)
+    assert _up(layout, rt, "--machines", "vm") == 1
+    assert _destroyed(rt) == [11, 1]
+    assert set(rt.fleet) == {12}
+
+
+def test_an_unreadable_fleet_starts_nothing(layout: mod.Layout) -> None:
+    rt = FakeRuntime(fail="ops status").boot(*FULL_FLEET)
+    assert _up(layout, rt, "--machines", "vm") == 1
+    assert not any(a[1:] == ops_fleet.ops_argv("up", "--basic") for a, _ in rt.runs)
+    assert set(rt.fleet) == set(FULL_FLEET)
+
+
+def test_the_fleet_lock_is_the_one_rdc_ops_takes(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path))
+    with mod.Runtime().fleet_lock():
+        assert "on-premise stack" in resource_lock.lock_path("fleet").read_text(encoding="utf-8")
+
+
+def test_vm_uuid_asks_libvirt_and_reads_an_unknown_domain_as_none(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    runtime = mod.Runtime()
+    answers = iter([(0, "0b1c\n\n"), (1, ""), (0, "\n")])
+    asked: list[list[str]] = []
+
+    def run(argv: list[str], **_unused) -> subprocess.CompletedProcess:
+        asked.append(argv)
+        rc, out = next(answers)
+        return subprocess.CompletedProcess(argv, rc, out, "")
+
+    monkeypatch.setattr(runtime, "run", run)
+    assert [runtime.vm_uuid("rediacc11") for _ in range(3)] == ["0b1c", None, None]
+    assert asked[0][-2:] == ["domuuid", "rediacc11"]
+
+
+def _call(rt: FakeRuntime, *words: str) -> list[str]:
+    return next(a for a, _ in rt.runs if all(word in a for word in words))
+
+
+@pytest.mark.parametrize("machines", ["container", "vm"])
+def test_enrolling_consents_to_the_stored_key_it_pushes(
+    layout: mod.Layout, machines: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The seed push of `vault enable` sends the key `config ssh set` stored, which the CLI refuses with exit 2 without this flag."""
+    monkeypatch.setenv("SSH_USER", "fleetuser")
+    monkeypatch.setenv("SSH_KEY", "/keys/staging_rsa")
+    rt = FakeRuntime()
+    assert _up(layout, rt, "--machines", machines) == 0
+    assert "--allow-stored-key" in _call(rt, "vault", "enable")
+    key, user = _call(rt, "ssh", "set", "--key")[-1], _call(rt, "machine", "add")
+    if machines == "vm":
+        # The VMs authorize the fleet's own account and staging key; root is not one of their logins.
+        assert key == "/keys/staging_rsa"
+        assert user[user.index("--user") + 1] == "fleetuser"
+        assert user[user.index("--ip") + 1] == "192.168.111.11"
+    else:
+        assert key == str(layout.ssh_key)
+
+
+def test_a_failed_cli_step_shows_what_the_cli_said_on_stdout(
+    layout: mod.Layout, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The CLI prints its error envelope on stdout when stdout is not a terminal; stderr alone named no cause."""
+    assert _up(layout, FakeRuntime(fail="vault enable")) == 1
+    said = capsys.readouterr()
+    assert "refused: why" in said.out + said.err
+
+
+def test_a_daemon_that_exits_fails_at_once_with_its_log(
+    layout: mod.Layout, capsys: pytest.CaptureFixture[str]
+) -> None:
+    class Dead(FakeRuntime):
+        def spawn_group(self, argv, env, *rest) -> int:
+            if "serve" in argv:
+                self.exit_status = 2
+                rest[1].write_text("the daemon could not learn its organization", encoding="utf-8")
+            return super().spawn_group(argv, env)
+
+        def http_get(self, url: str, *rest) -> tuple[int, str]:
+            return (0, "") if url.endswith("/v1/server-info") else super().http_get(url, *rest)
+
+        def sleep(self, _seconds: float) -> None:
+            raise AssertionError("waited for a daemon that had already exited")
+
+    assert _up(layout, Dead()) == 1
+    said = capsys.readouterr()
+    assert "exited 2" in said.out + said.err
+    assert "could not learn its organization" in said.out + said.err
 
 
 def test_exited_reports_a_started_leader_and_none_for_a_stranger() -> None:
