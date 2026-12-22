@@ -633,7 +633,7 @@ export class AgentGrantSessions {
     ) {
       this.drop(record.grantId);
       throw new AgentSessionRefused(
-        `This agent grant cannot read a policy that applies to it (GET ${route} answered ${answer.status}). Create the grant again.`
+        `This agent grant cannot read a policy that applies to it (GET ${route} answered ${answer.status}${codeOf(answer.body)}). Create the grant again.`
       );
     }
     if (answer.status >= 400) {

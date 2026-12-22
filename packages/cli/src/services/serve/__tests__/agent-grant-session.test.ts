@@ -686,7 +686,7 @@ describe('the version check against the account agent scope (bench LB-eu, 403 ag
   });
 
   it('refuses and drops the grant when its config is gone from the store (404)', async () => {
-    const state = { gone: false };
+    const state: { gone: boolean } = { gone: false };
     const { a, sessions } = await teamGrant(() =>
       state.gone
         ? new Response(JSON.stringify({ error: 'not found', newServerToken: 'next' }), {
@@ -709,7 +709,7 @@ describe('the version check against the account agent scope (bench LB-eu, 403 ag
     const failure = sessions.acquire(a.grantId, a.secret);
     await expect(failure).rejects.toBeInstanceOf(AgentSessionRefused);
     await expect(failure).rejects.toThrow(
-      new RegExp(`GET /configs/${ORG_CONFIG_ID}/policy answered 403`)
+      new RegExp(`GET /configs/${ORG_CONFIG_ID}/policy answered 403 agent_config_scope`)
     );
     expect(sessions.has(a.grantId)).toBe(false);
   });
