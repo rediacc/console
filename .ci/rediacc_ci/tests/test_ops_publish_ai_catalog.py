@@ -238,7 +238,7 @@ class FakeHub:
         return {
             "g/gemma": {"gemma.gguf": GEMMA, "LICENSE": LICENSE},
             "b/bge": {"bge.gguf": BGE, "LICENSE": LICENSE},
-        }.get(repo, {})
+        }[repo]
 
     def tree(self, repo: str, _revision: str) -> list[dict[str, Any]]:
         out = []
@@ -547,3 +547,11 @@ def test_verify_remote_refuses_a_tampered_manifest_and_a_missing_pointer(
 
 def test_repo_root_is_the_lease() -> None:
     assert (paths.repo_root() / ".ci" / "rediacc_ci" / "ops" / "publish_ai_catalog.py").is_file()
+
+
+def test_a_pin_file_without_a_list_of_pins_is_refused(tmp_path: pathlib.Path) -> None:
+    """A null or missing list must not read as a catalogue with no model."""
+    root = make_root(tmp_path)
+    (root / ".ci" / "config" / "pins.json").write_text('{"entries": null}')
+    with pytest.raises(pac.PublishError, match="holds no list of pins"):
+        pac.model_pins(root)

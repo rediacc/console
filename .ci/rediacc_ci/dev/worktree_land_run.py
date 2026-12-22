@@ -3735,7 +3735,7 @@ WHOLE_TREE_HEAVY = frozenset(
 
 
 def reads_whole_tree(row) -> bool:
-    """A lock row of a gate that declares no `paths`, `lists` or `names`, so the runner's touched set never names it (quick-select.ts `readsWholeTree`)."""
+    """A lock row of a gate that declares no `paths`, `lists` or `names` and is not `ciOnly`, so the runner's touched set never names it (quick-select.ts `readsWholeTree`)."""
     return bool(row.get("gate")) and not any(
         row.get(key) for key in ("paths", "lists", "names", "ciOnly")
     )

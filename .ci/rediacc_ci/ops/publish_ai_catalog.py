@@ -237,12 +237,13 @@ def model_pins(root: pathlib.Path | None = None) -> list[Pin]:
     """Every `model:*` leaf of `.ci/config/pins.json`, resolved through its env sites to a revision and a sha256."""
     root = root or paths.repo_root()
     registry = json.loads((root / ".ci" / "config" / "pins.json").read_text())
+    leaves = (
+        registry.get("entries", registry.get("pins")) if isinstance(registry, dict) else registry
+    )
+    if not isinstance(leaves, list):
+        raise PublishError(".ci/config/pins.json holds no list of pins")
     out: list[Pin] = []
-    for leaf in (
-        (registry.get("entries", registry.get("pins")) or [])
-        if isinstance(registry, dict)
-        else registry
-    ):
+    for leaf in leaves:
         if not str(leaf.get("id", "")).startswith("model:"):
             continue
         values: dict[str, str] = {}

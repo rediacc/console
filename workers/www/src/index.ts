@@ -228,7 +228,7 @@ const PUBLIC_SITE_ENDPOINTS = new Set([
   '/account/api/v1/pricing/quote',
 ]);
 
-// Account API: served here only on PR previews (env.DB bound by deploy-www.sh). On stable / edge the regional workers serve it. Public marketing endpoints (contact submit, newsletter subscribe) are forwarded via the ACCOUNT service binding so the forms on
+// Account API: served here only on PR previews (env.DB bound by deploy-www.sh). On stable / edge the regional workers serve it. Public marketing endpoints (contact submit, newsletter subscribe, and the exact paths of PUBLIC_SITE_ENDPOINTS) are forwarded via the ACCOUNT service binding so the forms on
 // www.rediacc.com keep working; everything else 410s so the SPA
 // region picker routes authenticated traffic to the right region.
 function handleAccountApi(request: Request, env: Env, url: URL): Response | Promise<Response> {
