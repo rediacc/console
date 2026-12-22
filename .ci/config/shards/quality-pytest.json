@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-22T00:24:40.446Z",
+  "generatedAt": "2026-12-22T01:46:56.450Z",
   "legs": [
     {
       "index": 1,
@@ -453,6 +453,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_test_d1_migrations.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_write_once_guard.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_bws_put_clipboard.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_land_gates_marker.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_queue_deferred.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_queue_floor_signal.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_landing_promote.py",
@@ -1363,6 +1364,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_block_admin_merge_label.py",
         "pytest:.claude/rediacc_hooks/tests/test_block_prose_style_edit_lease.py",
         "pytest:.claude/rediacc_hooks/tests/test_docs_sync_status.py",
+        "pytest:.claude/rediacc_hooks/tests/test_git_commit_during_land.py",
         "pytest:.claude/rediacc_hooks/tests/test_githook_core_slot.py",
         "pytest:.claude/rediacc_hooks/tests/test_githook_lease_generated.py",
         "pytest:.claude/rediacc_hooks/tests/test_guard_chained_state.py",
