@@ -625,8 +625,24 @@
   }
 }
 
-/* The wordmark gives way first when a phone bar is tight. */
+/* The wordmark gives way first when the bar is tight, whatever the language: the logo is one line high, so a wordmark
+   that does not fit beside the icon wraps to a second line and is cut off whole. (In Russian the button's cell, as wide
+   as the signed-in label, pushed the hamburger off a 390px screen.) */
+@media (max-width: 63.99rem) {
+  .nav-logo {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    min-width: 2.25rem;
+    height: 2.25rem;
+    overflow: hidden;
+  }
+}
+
 @media (max-width: 23.5rem) {
+  .nav-container {
+    gap: var(--space-2);
+  }
+
   .nav-wordmark {
     display: none;
   }
