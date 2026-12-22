@@ -128,7 +128,13 @@ async function raw(ctx: Ctx, path: string, init: Any = {}): Promise<{ status: nu
     'Content-Type': 'application/json', 'x-config-envelope': String(ENVELOPE_VERSION),
     'X-Org-Id': ctx.orgId, Cookie: ctx.cookies, ...(init.headers ?? {}),
   };
-  const res = await fetch(`${ctx.origin}/account/api/v1${path}`, { ...init, headers });
+  const url = `${ctx.origin}/account/api/v1${path}`;
+  let res = await fetch(url, { ...init, headers });
+  // The sign-in routes admit five calls a minute from one address, and another run may share it.
+  if (res.status === 429) {
+    await new Promise((done) => setTimeout(done, 61_000));
+    res = await fetch(url, { ...init, headers });
+  }
   let body: Any = {};
   try { body = JSON.parse(await res.text()); } catch { body = {}; }
   return { status: res.status, body };
@@ -305,7 +311,7 @@ async function grant(ctx: Ctx, req: Any): Promise<Any> {
       // A server of another region names its prefix once (agent-grant-create.ts mismatchPrefix).
       const said = typeof body?.error === 'string' ? body.error : '';
       const named = /"([A-Za-z0-9_-]+_)"/.exec(said)?.[1];
-      if (attempt === 0 && named && said.includes('grant_region_mismatch')) { prefix = named; continue; }
+      if (attempt === 0 && named && body?.code === 'grant_region_mismatch') { prefix = named; continue; }
       throw refusal('POST /agent-grants', status, body);
     }
     // The holder's side: the agent secret and the wrap are all it has.

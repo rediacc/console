@@ -284,3 +284,12 @@ def test_the_scope_judgement_on_real_envelopes() -> None:
     assert answer["good"]["keysTried"] > 0
     # Swapped keys break the grant's own config, so the control on A cannot pass.
     assert "error" in answer["bad"], answer
+
+
+def test_the_region_prefix_is_read_from_the_code_the_server_sends() -> None:
+    """Bench, 2026-12-22: the server names the mismatch in `code` and a sentence in `error`, so a match on `error` never retried."""
+    source = paths.from_root(".ci", "rediacc_ci", "ops", "policy_record_proof.py").read_text(
+        encoding="utf-8"
+    )
+    assert "body?.code === 'grant_region_mismatch'" in source
+    assert "said.includes('grant_region_mismatch')" not in source
