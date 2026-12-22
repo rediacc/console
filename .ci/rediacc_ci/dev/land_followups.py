@@ -98,7 +98,8 @@ def default_tick(root, me, accepts_run):
     tickproven = _stop_module(root, "wl_tickproven")
     result = tickproven.tick_proven(root, me, write=True, accepts=accepts_run)
     if result.commit_error:
-        return 1, result.commit_error[-TAIL:]
+        # The head: `_commit` names the cause first and that nothing is left staged.
+        return 1, result.commit_error[:TAIL]
     return 0, "%d ticked" % len(result.tickable)
 
 
@@ -183,11 +184,27 @@ def _snapshot(root, paths):
     return out
 
 
+def _holder(root, sha):
+    """The checkout that holds commit `sha`: `root`, else the first submodule holding it, else `root` (whose git then names what is missing). `--no-lazy-fetch` keeps a partial clone from asking its remote for a submodule's commit."""
+
+    def holds(repo):
+        return not _git(repo, "--no-lazy-fetch", "cat-file", "-e", sha + "^{commit}").returncode
+
+    if holds(root):
+        return root
+    listed = _git(root, "config", "--file", ".gitmodules", "--get-regexp", r"\.path$")
+    for line in listed.stdout.splitlines() if not listed.returncode else ():
+        sub = pathlib.Path(root) / line.partition(" ")[2].strip()
+        if (sub / ".git").exists() and holds(sub):
+            return sub
+    return root
+
+
 def landed_trailers(root, shas):
-    """The distinct `PR-TASK:` and `Plan-Box:` lines of the landed commits, in order, so a follow-up commit names the epics it serves (#5d54ac6d: 31 regenerate commits carried none and failed check:ci-pr-task-trailers). RuntimeError names a landed sha `git log` cannot read, which the follow-up step reports as a red step."""
+    """The distinct `PR-TASK:` and `Plan-Box:` lines of the landed commits, in order, so a follow-up commit names the epics it serves (#5d54ac6d: 31 regenerate commits carried none and failed check:ci-pr-task-trailers). A landed sha may be a submodule's own pick, so one the console does not hold is read in the submodule that does (batches 2858 to 2948: `upload-pack: not our ref`, and the generate step never ran). RuntimeError names a landed sha no repository holds, which the follow-up step reports as a red step."""
     seen: list[str] = []
     for sha in shas:
-        done = _git(root, "log", "-1", "--format=%B", sha)
+        done = _git(_holder(root, sha), "log", "-1", "--format=%B", sha)
         if done.returncode:
             raise RuntimeError(
                 "git log -1 %s failed (rc=%d): %s"
@@ -236,6 +253,14 @@ def second_generate(root, generate=default_generate, paths=(), emit=print, trail
             handle.write(body)
         added = _git(root, "add", "--", *moved)
         done = _git(root, "commit", "-F", msg, "--", *moved) if not added.returncode else added
+        if done.returncode:
+            # A refused commit would leave its own paths staged, and `git cherry-pick` refuses a staged index, so the next batch could not start.
+            back = _git(root, "reset", "-q", "HEAD", "--", *moved)
+            if back.returncode:
+                emit(
+                    "note: the refused regenerate commit left its paths staged (git reset rc=%d: %s); the next batch is refused until `git reset -q HEAD -- %s` runs"
+                    % (back.returncode, back.stderr.strip()[-TAIL:], shlex.join(moved))
+                )
     finally:
         os.unlink(msg)
     return done.returncode, (done.stderr or done.stdout).strip()[-TAIL:] if done.returncode else ""

@@ -21,7 +21,7 @@ The cycle holds the `proof-tree` lock (`worktree_proof.proof_lock`) from before 
 
 A red `freeze` or `prepare` stops the cycle there. After the prepare, the snapshot's bound is re-checked (`worktree_proof.assert_fresh`) and the snapshot PINNED: the sha in the snapshot file must still be the one the freeze read (`pin_refusal`), since `assert_fresh` only compares HEAD with that file and a re-freeze moves both. A snapshot past the bound or off the pin is re-synced and prepared again once (`step resync rc=<n>`), and one still stale stops the cycle. Each target lane re-checks the bound and the pin as it starts, and the pin again before every box, so a snapshot swapped mid-cycle reds the rest of that target.
 
-THEN the VERIFIED rows the live step appended to the main checkout's ledger yield one ready `worklist.py --plan-tick` line each (a row of a plan whose `Depends-On:` prerequisites are unfinished carries `DEPS-WAIVED: the box ran its own live proof VERIFIED`, which `--plan-tick` otherwise refuses it without), and the one combined commit line for the tick batch (the ledger, `.ci/config/plan-boxes.json` and every ticked plan). The cycle NEVER COMMITS: the lead runs the tick lines and the commit line.
+THEN the VERIFIED rows the live step appended to the main checkout's ledger yield one ready `worklist.py --plan-tick` line each (a row whose box waits on an unfinished prerequisite, its plan's `Depends-On:` or its own `Depends on:`, gets no tick line: a `waits:` line names the prerequisite, which is worked and never waived, operator ruling ASKED:2026-12-22T04:37Z), and the one combined commit line for the tick batch (the ledger, `.ci/config/plan-boxes.json` and every ticked plan). The cycle NEVER COMMITS: the lead runs the tick lines and the commit line.
 
 `--at green` freezes at the `sha` of `<git-common-dir>/rediacc-land-green.json`, the last green batch landing; a missing marker is refused naming the land that writes it.
 
@@ -1105,26 +1105,28 @@ def preflight_item(me, target, cause, fix):
     return "%s --add %s %s" % (WORKLIST, me, shlex.quote(text))
 
 
-# The waiver a tick line of a dependency-blocked plan carries (`wl_plandeps.waiver`: `DEPS-WAIVED: <reason>`, read to the end of the evidence, so it goes last). No apostrophe: the evidence is single-quoted.
-DEPS_WAIVER = "DEPS-WAIVED: the box ran its own live proof VERIFIED"
-# What reading the plan graph raises: the graph then answers every plan (`plans_with_open_deps`).
+# What reading the plan graph raises (`open_prerequisites`).
 GRAPH_ERRORS = (OSError, ValueError, RuntimeError, ImportError, AttributeError, KeyError, TypeError)
 
 
-def plans_with_open_deps(main, plans):
-    """The plans of `plans` whose `Depends-On:` chain still has an unfinished root in the main checkout's plan graph (`wl_plandeps.Graph.roots`), the condition under which `--plan-tick` asks for a waiver. A graph that cannot be read answers every plan: the waiver is harmless on a plan with no open prerequisite (the gate returns before it reads one)."""
-    plans = list(plans)
-    if not plans:
-        return set()
-    try:
-        graph = _hooks_module("wl_plandeps").Graph.load(pathlib.Path(main))
-        return {rel for rel in plans if rel in graph.plans and graph.roots(rel)}
-    except GRAPH_ERRORS as exc:
-        log.error(
-            "proof cycle: the plan graph cannot be read (%s: %s); every tick line carries the waiver"
-            % (type(exc).__name__, exc)
-        )
-        return set(plans)
+def open_prerequisites(main, rows):
+    """`{(plan, sig): refusal}` of the VERIFIED `rows` whose box `--plan-tick` refuses for an unfinished prerequisite, judged by that verb's own gate (`wl_tickproven.dep_refusal`). A gate that cannot be read holds nothing back: `--plan-tick` judges the printed line again."""
+    held = {}
+    for row in rows:
+        key = (str(row.get("plan")), str(row.get("box")))
+        if key in held:
+            continue
+        try:
+            why = _hooks_module("wl_tickproven").dep_refusal(main, *key)
+        except GRAPH_ERRORS as exc:
+            log.error(
+                "proof cycle: the prerequisites of %s#%s cannot be read (%s: %s); --plan-tick judges them"
+                % (*key, type(exc).__name__, exc)
+            )
+            continue
+        if why:
+            held[key] = why
+    return held
 
 
 def default_freeze(main, at, pr_head=None):
@@ -1174,8 +1176,8 @@ class Runners:
     owed: Callable[[Any, Any, LiveBox], str] = run_owed
     # `procs` answers `[(pid, cwd)]` of the live processes: the cycle stops what started under the proof tree during it.
     procs: Callable[[], list] = worktree_proof.live_processes
-    # `deps_open(main, plans)` answers the plans whose tick lines need DEPS_WAIVER.
-    deps_open: Callable[[Any, Sequence[str]], Collection[str]] = plans_with_open_deps
+    # `deps_open(main, rows)` answers `{(plan, sig): refusal}` of the VERIFIED rows whose box waits on an unfinished prerequisite.
+    deps_open: Callable[[Any, Sequence[dict]], dict] = open_prerequisites
     # `provision(tree, main, target, machine)` answers `(rc, detail)`: the machine's renet made the proof tree's before its first renet-hash box.
     provision: Callable[[Any, Any, str, str], tuple[int, str]] = run_provision
     # `preflight(tree, main, target, machine)` answers `(rc, cause, fix)`: the account call of the target (machine None) or the daemon check of one machine, before the target's boxes.
@@ -1618,8 +1620,8 @@ def run_parallel(lanes):
 # --------------------------------------------------------------------------- the printed lines
 
 
-def tick_lines(rows, me, sha, waived=()):
-    """`(lines, plans)`: one ready `--plan-tick` line per VERIFIED row, and the plans they tick in first-seen order. A row of a plan in `waived` (its `Depends-On:` prerequisites unfinished, `plans_with_open_deps`) carries DEPS_WAIVER at the end of its evidence, since `--plan-tick` refuses a box of such a plan without one and the box ran its own live proof."""
+def tick_lines(rows, me, sha):
+    """`(lines, plans)`: one ready `--plan-tick` line per VERIFIED row, and the plans they tick in first-seen order."""
     lines, plans = [], []
     for row in rows:
         check = row.get("check")
@@ -1631,8 +1633,6 @@ def tick_lines(rows, me, sha, waived=()):
             sha[:12],
         )
         plan = str(row.get("plan"))
-        if plan in waived:
-            evidence += " " + DEPS_WAIVER
         lines.append(
             "%s --plan-tick %s %s %s %s --write"
             % (WORKLIST, me, shlex.quote(plan), row.get("box"), shlex.quote(evidence))
@@ -1640,6 +1640,11 @@ def tick_lines(rows, me, sha, waived=()):
         if plan not in plans:
             plans.append(plan)
     return lines, plans
+
+
+def prerequisite_text(why):
+    """The prerequisites a `--plan-tick` refusal names, without its list of exits: the waiver among them is ruled out here."""
+    return why.split(" Exits", 1)[0].strip()
 
 
 def commit_line(count, plans, sha, task):
@@ -2212,16 +2217,29 @@ def _lines_after_freeze(ctx, outcome, boxes, targets, task, emit, live, live_nam
 
 
 def _emit_ticks(ctx, verified, task, emit):
-    """One ready `--plan-tick` line per VERIFIED row (the skipped boxes' rows first), then the one commit line."""
-    waived = ctx.runners.deps_open(ctx.main, sorted({str(row.get("plan")) for row in verified}))
-    lines, plans = tick_lines(verified, ctx.me, ctx.sha, waived)
+    """One ready `--plan-tick` line per VERIFIED row (the skipped boxes' rows first), a `waits:` line instead for a row whose box waits on an unfinished prerequisite, then the one commit line."""
+    held = ctx.runners.deps_open(ctx.main, verified)
+    ready = []
+    for row in verified:
+        why = held.get((str(row.get("plan")), str(row.get("box"))))
+        if why is None:
+            ready.append(row)
+            continue
+        emit(
+            "waits: %s#%s is VERIFIED (live-proof %s) and is not ticked before its unfinished prerequisite, which is the next work: %s"
+            % (row.get("plan"), row.get("box"), row.get("id"), prerequisite_text(why))
+        )
+    lines, plans = tick_lines(ready, ctx.me, ctx.sha)
     for line in lines:
         emit(line)
-    emit(
-        commit_line(len(lines), plans, ctx.sha, task)
-        if lines
-        else "no VERIFIED row: nothing to tick"
-    )
+    if lines:
+        emit(commit_line(len(lines), plans, ctx.sha, task))
+    else:
+        emit(
+            "every VERIFIED row waits on a prerequisite: nothing to tick"
+            if verified
+            else "no VERIFIED row: nothing to tick"
+        )
 
 
 # --------------------------------------------------------------------------- the verb

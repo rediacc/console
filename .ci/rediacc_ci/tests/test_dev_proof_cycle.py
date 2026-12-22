@@ -8,12 +8,10 @@ from __future__ import annotations
 import dataclasses
 import datetime
 import hashlib
-import importlib
 import json
 import os
 import pathlib
 import re
-import shlex
 import signal
 import subprocess
 import sys
@@ -131,7 +129,7 @@ class Fake:
         self.snap_sha = SHA
         # True fakes a renet run whose receipt does not pair with the account run's (vm_tier.pair_refusal), so the snapshot holds no full proof.
         self.pair_refused = False
-        # The plans whose `Depends-On:` prerequisites are unfinished (`Runners.deps_open`).
+        # The plans whose boxes wait on an unfinished prerequisite (`Runners.deps_open`).
         self.blocked_plans = set()
         # `provision` answers by machine: `(rc, detail)`; a machine not named matches.
         self.provisions = {}
@@ -272,9 +270,10 @@ class Fake:
             return rc, self.why[box.sig]
         return rc
 
-    def deps_open(self, _main, plans):
-        self.log("deps-open", tuple(plans))
-        return {p for p in plans if p in self.blocked_plans}
+    def deps_open(self, _main, rows):
+        self.log("deps-open", tuple(sorted({r["plan"] for r in rows})))
+        why = "REFUSED: it waits. needs PLAN-y.md Exits, in order: 3. DEPS-WAIVED: <reason>"
+        return {(r["plan"], r["box"]): why for r in rows if r["plan"] in self.blocked_plans}
 
     def provision(self, _tree, _main, target, machine):
         self.log("provision", target, machine)
@@ -2550,21 +2549,17 @@ def _tick_for(out, plan):
     return next(line for line in out if "--plan-tick" in line and plan in line)
 
 
-def test_a_dependency_blocked_plans_tick_line_carries_the_deps_waiver(repo, fake):
-    """2026-12-09 rerun: all 9 tick lines were refused by `--plan-tick` (PLAN-ai-composer.md 47ed2510), whose plans wait on unfinished `Depends-On:` prerequisites."""
+def test_a_dependency_blocked_box_gets_its_prerequisite_named_and_no_waiver(repo, fake):
+    """Operator ruling ASKED:2026-12-22T04:37Z: a prerequisite is worked, never waived; before it this line carried a ready DEPS-WAIVED."""
     fake.blocked_plans = {PLAN_B}
     _rc, out = cycle(repo, fake)
-    line = _tick_for(out, PLAN_B)
-    argv = shlex.split(line)
-    assert argv[-1] == "--write"
-    evidence = argv[-2]
-    assert evidence.endswith(proof_cycle.DEPS_WAIVER), line
-    assert "'" not in proof_cycle.DEPS_WAIVER
-    # The waiver is one `--plan-tick` accepts: wl_plandeps.waiver reads a reason and no error.
-    paths.on_sys_path(paths.hooks_stop_dir(paths.CI_DIR.parent))
-    reason, error = importlib.import_module("wl_plandeps").waiver(evidence)
-    assert reason, error
-    assert not error, error
+    assert not any("DEPS-WAIVED" in line for line in out), out
+    assert not any("--plan-tick" in line and PLAN_B in line for line in out), out
+    waits = [line for line in out if line.startswith("waits: %s#" % PLAN_B)]
+    assert waits, out
+    assert "needs PLAN-y.md" in waits[0]
+    commit = next(line for line in out if line.startswith("git commit"))
+    assert PLAN_B not in commit
     assert ("deps-open", tuple(sorted({PLAN_A, PLAN_B}))) in fake.calls
 
 
@@ -2587,12 +2582,21 @@ def _plan(root, name, depends, box="- [ ] T1 [live] a box"):
     return "agent/plans/%s" % name
 
 
-def test_plans_with_open_deps_names_only_the_plan_waiting_on_an_unfinished_one(tmp_path):
+def test_open_prerequisites_names_only_the_box_waiting_on_an_unfinished_plan(tmp_path):
     root = tmp_path / "graph"
     y = _plan(root, "PLAN-y.md", "no-dep -- a fixture plan that stands alone here")
     x = _plan(root, "PLAN-x.md", "PLAN-y.md -- the fixture waits on y")
-    assert proof_cycle.plans_with_open_deps(root, [x, y]) == {x}
-    assert proof_cycle.plans_with_open_deps(root, []) == set()
+    planrec = proof_cycle._hooks_module("wl_planrec")
+    rows = [
+        {"plan": rel, "box": planrec.open_boxes((root / rel).read_text(encoding="utf-8"))[0][3]}
+        for rel in (x, y)
+    ]
+    held = proof_cycle.open_prerequisites(root, rows)
+    assert list(held) == [(x, rows[0]["box"])], held
+    text = proof_cycle.prerequisite_text(held[x, rows[0]["box"]])
+    assert "PLAN-y.md" in text
+    assert "DEPS-WAIVED" not in text, text
+    assert proof_cycle.open_prerequisites(root, []) == {}
 
 
 HELD_SIGNER_WHY = (

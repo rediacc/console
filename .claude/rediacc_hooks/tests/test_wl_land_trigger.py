@@ -48,7 +48,13 @@ def _drive(monkeypatch, repo, rows, held=(), queued_ids=None, deferred=None):
     monkeypatch.setattr(WT, "survey", lambda *_a, **_k: got)
     in_queue = [r["id"] for r in rows] if queued_ids is None else list(queued_ids)
     monkeypatch.setattr(LQ, "queue_view", lambda _common: (in_queue, dict(deferred or {})))
-    monkeypatch.setattr(LQ, "_land_queue", lambda: types.SimpleNamespace(common_dir=lambda _r: "x"))
+    # Every queue reader the check calls, answering an empty queue: a reader missing here is caught by the check and adds a "raised AttributeError" line to the note under test.
+    queue = types.SimpleNamespace(
+        common_dir=lambda _r: "x",
+        deferred_leases=lambda _common: {},
+        revive_drainer=lambda _common: "",
+    )
+    monkeypatch.setattr(LQ, "_land_queue", lambda: queue)
     monkeypatch.setattr(WT, "report_lines", lambda _got: "")
     queued, blocked = [], []
     monkeypatch.setattr(CK, "outq_add", lambda *a, **_k: queued.append(a[4]))

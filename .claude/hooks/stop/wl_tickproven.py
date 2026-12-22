@@ -9,7 +9,9 @@ TWO ROUTES TO "PROVEN", and nothing else counts:
 
 A box needing a live run (an `LP-` box, an `Accept: live-proof` line, or a clause map with an unproved live or operator clause) is never ticked by the code route.
 
-THE WRITE IS THE VERBS' OWN. Each box goes through `--plan-tick`'s dependency gate (`wl_cli._plantick_dep_gate`, skipped as `--plan-tick --investigate present` skips it when this call writes the `present` row), `wl_planrec.plan_investigate(... "present" ...)` when the box has no live investigation row, and `wl_planrec.plan_tick`, so every pointer and citation check those verbs make is made here, and the dry run makes them too: a `would tick` row is one the write accepts. The write appends the investigation row and writes the plan and `.ci/config/plan-boxes.json` per box, refreshes `agent/INDEX.md` ONCE, and commits every file it changed in ONE commit by path with an evidence line per box.
+THE WRITE IS THE VERBS' OWN. Each box goes through `--plan-tick`'s dependency gate (`wl_cli._plantick_dep_gate`; only a CODE box this call writes the `present` row for skips it, as `--plan-tick --investigate present` does, since its work already landed, while a live receipt never outranks an unfinished prerequisite: operator ruling ASKED:2026-12-22T04:37Z), `wl_planrec.plan_investigate(... "present" ...)` when the box has no live investigation row, and `wl_planrec.plan_tick`, so every pointer and citation check those verbs make is made here, and the dry run makes them too: a `would tick` row is one the write accepts. The write appends the investigation row and writes the plan and `.ci/config/plan-boxes.json` per box, refreshes `agent/INDEX.md` ONCE, and commits exactly the files it changed in ONE commit, through a scratch index, with an evidence line per box.
+
+THE COMMIT NEVER STAGES AND NEVER CARRIES ANOTHER SESSION'S PLAN STATE (`_commit`). QUEUE.md, INDEX.md and plan-boxes.json are rendered over the commit's own tree, not over the working tree, where another session's uncommitted plan made the `plan-renders` hook refuse the commit (land batches 2905 and 2948, items #b2caff71 and #118a1374).
 """
 
 from __future__ import annotations
@@ -25,11 +27,17 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from typing import Any
 
 import wl_planbox as PB
 
 GIT_TIMEOUT_S = 120
+# A commit runs the repo's git hooks, which take minutes under load (`git_bounded.GIT_HOOKED_TIMEOUT_S`, the land's bound for the same step).
+COMMIT_TIMEOUT_S = 1800
+# How often a commit is prepared again because HEAD moved while its renders were made, and how often the index refresh retries another process's `index.lock`.
+HEAD_TRIES = 3
+RESET_TRIES = 5
 # The land's own reading of an Accept command (`worktree_land_run.ACCEPT_RE`), with `rc=0` admitted beside `rc 0`.
 ACCEPT_RE = re.compile(r"`([^`]+)`\s+rc[ =]0\b")
 PLACEHOLDER_RE = re.compile(r"<[A-Za-z][^<>]*>")
@@ -445,12 +453,19 @@ def collect(root, plans=None, accepts=None):
 # ---- the verbs' own write path -------------------------------------------------------------
 
 
-def _dep_refusal(cli, planrec, root, rel, sig, evidence):
+def dep_refusal(root, rel, sig, evidence=""):
+    """What `--plan-tick` answers for the box's unfinished prerequisites (the plan's `Depends-On:` and the box's own `Depends on:`), "" when nothing holds it, for a box proved by a live run: the one reading `tick_proven` and the proof cycle's tick lines share."""
+    import wl_planrec as R
+
+    return _dep_refusal(_cli(), R, pathlib.Path(root), rel, sig, evidence, True)
+
+
+def _dep_refusal(cli, planrec, root, rel, sig, evidence, live=False):
     """`--plan-tick`'s dependency gate: its refusal text, or "" (the gate prints and exits; both are caught here)."""
     err = io.StringIO()
     try:
         with contextlib.redirect_stderr(err):
-            cli._plantick_dep_gate(planrec, root, rel, sig, evidence)
+            cli._plantick_dep_gate(planrec, root, rel, sig, evidence, live)
     except SystemExit:
         return " ".join(err.getvalue().split())[:400] or "the dependency gate refused"
     return ""
@@ -464,8 +479,12 @@ def _try_tick(root, me, res, write):
     root = pathlib.Path(root)
     latest = R.investigation_for(root, res.plan, res.sig)
     has_row = latest is not None and not latest.get("retro")
-    # A `present` row written by this call exempts the tick from the dependency gate, as `--plan-tick --investigate present` does.
-    why = _dep_refusal(cli, R, root, res.plan, res.sig, res.evidence) if has_row else ""
+    # A `present` row written by this call exempts a CODE box from the dependency gate, as `--plan-tick --investigate present` does: its work already landed. A live box is always judged, since a VERIFIED run says nothing about the prerequisites (2026-12-22: two LP-hostinger boxes ticked past open ones).
+    why = (
+        _dep_refusal(cli, R, root, res.plan, res.sig, res.evidence, res.route == "live")
+        if has_row or res.route == "live"
+        else ""
+    )
     if why:
         res.reason, res.detail = REFUSED, why
         return None
@@ -525,34 +544,158 @@ def commit_message(ticked, pr_task):
     return "\n".join(lines) + "\n"
 
 
-def _commit(root, paths, message):
-    """`git add -- <paths>`, then `git commit -F <msg> -- <paths>`. Returns `(sha, error)`."""
-    fd, msg = tempfile.mkstemp(prefix="tick-proven-", suffix=".msg")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            handle.write(message)
-        rc, _ = _git(root, "add", "--", *paths)
-        if rc != 0:
-            return "", "git add -- %s exited %d" % (" ".join(paths), rc)
+def _index_git(root, index, *args, data=None):
+    """git over the scratch index `index`; the output bytes. RuntimeError carries git's own words."""
+    done = subprocess.run(
+        ["git", "-C", str(root), *args],
+        input=data,
+        capture_output=True,
+        timeout=GIT_TIMEOUT_S,
+        check=False,
+        env=dict(os.environ, GIT_INDEX_FILE=str(index)),
+    )
+    if done.returncode != 0:
+        raise RuntimeError(
+            "git %s exited %d: %s"
+            % (args[0], done.returncode, done.stderr.decode("utf-8", "replace").strip()[-300:])
+        )
+    return done.stdout
+
+
+def _index_put(root, index, rel, data):
+    sha = _index_git(root, index, "hash-object", "-w", "--stdin", data=data).decode().strip()
+    _index_git(root, index, "update-index", "--add", "--cacheinfo", "100644,%s,%s" % (sha, rel))
+
+
+def _index_bytes(root, index, rel):
+    """The bytes the scratch index holds at `rel`, or None when it holds none."""
+    if not _index_git(root, index, "ls-files", "-z", "--", rel):
+        return None
+    return _index_git(root, index, "cat-file", "blob", ":" + rel)
+
+
+def _own_ledger(committed, working, plans):
+    """`plan-boxes.json` as the commit holds it: the committed document with only the rows of `plans` taken from the working tree, whose other rows may belong to another session's uncommitted plans."""
+    if committed is None:
+        return working
+    doc, mine = json.loads(committed), json.loads(working)
+    rows = doc.setdefault("plans", {})
+    grew = False
+    for rel in plans:
+        if rel in mine.get("plans", {}):
+            grew = grew or rel not in rows
+            rows[rel] = mine["plans"][rel]
+    if grew:
+        doc["plans"] = {k: rows[k] for k in mine["plans"] if k in rows} | rows
+    return (json.dumps(doc, indent=2) + "\n").encode("utf-8")
+
+
+@contextlib.contextmanager
+def _tree_view(root, index):
+    """A scratch root holding `agent/` and `.ci/config/` as the scratch index does and every other top-level entry as a link to the working tree's: the tree the commit-time `plan-renders` check reads."""
+    with tempfile.TemporaryDirectory(prefix="tick-proven-view-") as td:
+        view = pathlib.Path(td)
+        names = _index_git(root, index, "ls-files", "-z", "--", "agent", ".ci/config")
+        _index_git(
+            root, index, "checkout-index", "-z", "--stdin", "--prefix=%s/" % view, data=names
+        )
+        for base, skip in ((".", {"agent", ".ci", ".git"}), (".ci", {"config"})):
+            source = pathlib.Path(root) / base
+            if not source.is_dir():
+                continue
+            (view / base).mkdir(exist_ok=True)
+            for entry in source.iterdir():
+                if entry.name not in skip:
+                    (view / base / entry.name).symlink_to(entry.resolve())
+        yield view
+
+
+def _stage_commit(root, index, paths):
+    """Fill the scratch index with HEAD plus `paths` as the working tree holds them, the box ledger and the two renders made over that tree. Returns the paths that differ from HEAD."""
+    import wl_checks as CK
+    import wl_planrec as R
+
+    _index_git(root, index, "read-tree", "HEAD")
+    renders = (R.INDEX_REL, QUEUE_REL)
+    plans = [p for p in paths if pathlib.PurePosixPath(p).match("PLAN-*.md")]
+    for rel in paths:
+        if rel in renders:
+            continue
+        data = (pathlib.Path(root) / rel).read_bytes()
+        if rel == R.LEDGER_REL:
+            data = _own_ledger(_index_bytes(root, index, rel), data, plans)
+        _index_put(root, index, rel, data)
+    with _tree_view(root, index) as view:
+        R.refresh_index(view, CK.plan_records, CK.plan_box_census)
+        for rel in renders:
+            if (view / rel).is_file():
+                _index_put(root, index, rel, (view / rel).read_bytes())
+    out = _index_git(root, index, "diff", "--cached", "--name-only", "--no-renames", "-z", "HEAD")
+    return [p for p in out.decode("utf-8", "replace").split("\0") if p]
+
+
+def _unstage(root, paths):
+    """Point the checkout's own index at HEAD for `paths`, as `git commit -- <paths>` does; "" or what failed. A failure is reported although the commit landed: the old entries then read as staged, which refuses the next land batch."""
+    err = ""
+    for attempt in range(RESET_TRIES):
+        if attempt:
+            time.sleep(1)
         done = subprocess.run(
-            ["git", "-C", str(root), "commit", "-q", "-F", msg, "--", *paths],
+            ["git", "-C", str(root), "reset", "-q", "HEAD", "--", *paths],
             capture_output=True,
             text=True,
             errors="replace",
             timeout=GIT_TIMEOUT_S,
             check=False,
         )
-    except (OSError, subprocess.SubprocessError) as exc:
-        return "", "git commit failed: %s" % exc
-    finally:
-        with contextlib.suppress(OSError):
-            os.unlink(msg)
+        if done.returncode == 0:
+            return ""
+        err = " ".join((done.stderr or done.stdout).split())[-300:]
+    return (
+        "the commit landed, but its paths still read as staged and the next land batch is refused until `git reset -q HEAD -- %s` runs: %s"
+        % (" ".join(paths), err)
+    )
+
+
+def _commit(root, paths, message):
+    """Commit `paths` with the renders and the box ledger the commit's own tree calls for. Returns `(sha, error)`; both are set when the commit landed and the checkout's index could not be refreshed (`_unstage`).
+
+    A scratch index carries it, so a refused commit leaves the checkout's index exactly as it was (`git cherry-pick` refuses a staged one, and the next land batch could not start), and the working tree is never written: another session's edit to QUEUE.md or to a plan stays where it is, uncommitted.
+    """
+    root = pathlib.Path(root)
+    kept = "the ticks stay written, uncommitted and unstaged"
+    with tempfile.TemporaryDirectory(prefix="tick-proven-") as td:
+        msg, index = pathlib.Path(td) / "message", pathlib.Path(td) / "index"
+        msg.write_text(message, encoding="utf-8")
+        try:
+            for _attempt in range(HEAD_TRIES):
+                base = _head(root)
+                moved = _stage_commit(root, index, paths)
+                if _head(root) == base:
+                    break
+            else:
+                return "", "HEAD kept moving while the commit was prepared; %s" % kept
+            if not moved:
+                return "", ""
+            done = subprocess.run(
+                ["git", "-C", str(root), "commit", "-q", "-F", str(msg)],
+                capture_output=True,
+                text=True,
+                errors="replace",
+                timeout=COMMIT_TIMEOUT_S,
+                check=False,
+                env=dict(os.environ, GIT_INDEX_FILE=str(index)),
+            )
+        except (OSError, subprocess.SubprocessError, RuntimeError, ValueError) as exc:
+            return "", "git commit failed: %s; %s" % (exc, kept)
     if done.returncode != 0:
-        return "", "git commit exited %d: %s" % (
+        # The refusal opens with its cause; its tail is the same advice for every cause.
+        return "", "git commit exited %d; %s: %s" % (
             done.returncode,
-            " ".join((done.stderr or done.stdout).split())[-600:],
+            kept,
+            " ".join((done.stderr or done.stdout).split())[:900],
         )
-    return _head(root), ""
+    return _head(root), _unstage(root, moved)
 
 
 def tick_proven(root, me, plans=None, write=False, *, accepts=None, commit=True, pr_task=None):

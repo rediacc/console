@@ -356,3 +356,112 @@ def test_a_record_error_in_the_tick_leaves_the_box_open_and_unwritten(wl, monkey
     assert [(b.sig, b.reason) for b in got.boxes] == [(sig, tp.REFUSED)], got.boxes
     assert "moved under the tick" in got.boxes[0].detail
     assert text_of(wl, "PLAN-fx.md") == before
+
+
+# ---- items #b2caff71 and #118a1374: the commit of the ticks, and the prerequisites of a live box ----
+
+
+def staged(wl):
+    return wl.git("diff", "--cached", "--name-only").stdout.split()
+
+
+def test_another_sessions_uncommitted_plan_stays_out_of_the_tick_commit(wl, monkeypatch, tmp_path):
+    """Batches 2905 and 2948: the renders carried an uncommitted plan the commit left out, so the `plan-renders` hook refused the commit and its paths stayed staged."""
+    sigs = seed(
+        wl,
+        {
+            "PLAN-fx.md": [CODE_BOX % ("A1", "first")],
+            "PLAN-peer.md": [CODE_BOX % ("P1", "peer"), CODE_BOX % ("P2", "other")],
+        },
+    )
+    land(wl, "src/a.txt", ["Plan-Box: PLAN-fx.md#%s clauses=all" % sigs["PLAN-fx.md"]["A1"]])
+    tp = exposed(wl, monkeypatch)
+    ck = wlfix.import_wl("wl_checks")
+    peer = wl.proj / "agent" / "plans" / "PLAN-peer.md"
+    dirty = peer.read_text(encoding="utf-8").replace("- [ ] P1", "- [x] P1") + "\nA peer's line.\n"
+    peer.write_text(dirty, encoding="utf-8")
+    ledger = wl.proj / ".ci" / "config" / "plan-boxes.json"
+    ledger.write_text(json.dumps({"plans": {"agent/plans/PLAN-peer.md": {"open": 1}}}))
+    got = tp.tick_proven(wl.proj, ME, write=True)
+    assert got.commit, got.commit_error
+    assert not got.commit_error
+    assert staged(wl) == []
+    assert peer.read_text(encoding="utf-8") == dirty
+    # The commit-time check in small: a fresh checkout of the commit renders to what it holds.
+    clone = tmp_path / "clone"
+    wl.git("clone", "-q", str(wl.proj), str(clone))
+    assert "- [x] A1" in (clone / "agent" / "plans" / "PLAN-fx.md").read_text(encoding="utf-8")
+    assert not PR.refresh_index(clone, ck.plan_records, ck.plan_box_census)
+    rows = json.loads(wl.git("show", "HEAD:.ci/config/plan-boxes.json").stdout)["plans"]
+    assert list(rows) == ["agent/plans/PLAN-fx.md"], rows
+    assert "agent/plans/PLAN-peer.md" in json.loads(ledger.read_text(encoding="utf-8"))["plans"]
+
+
+def test_a_refused_commit_leaves_the_index_as_it_was_and_says_so(wl, monkeypatch):
+    sigs = seed(wl, {"PLAN-fx.md": [CODE_BOX % ("A1", "first")]})
+    land(wl, "src/a.txt", ["Plan-Box: PLAN-fx.md#%s clauses=all" % sigs["PLAN-fx.md"]["A1"]])
+    tp = exposed(wl, monkeypatch)
+    hook = wl.proj / ".git" / "hooks" / "pre-commit"
+    hook.parent.mkdir(exist_ok=True)
+    hook.write_text("#!/bin/sh\necho 'the cause comes first' >&2\nexit 1\n", encoding="utf-8")
+    hook.chmod(0o755)
+    (wl.proj / "peer.txt").write_text("staged by a peer\n", encoding="utf-8")
+    wl.git("add", "peer.txt")
+    before = head(wl)
+    got = tp.tick_proven(wl.proj, ME, write=True)
+    assert not got.commit
+    assert "the cause comes first" in got.commit_error
+    assert staged(wl) == ["peer.txt"]
+    assert "uncommitted and unstaged" in got.commit_error
+    assert head(wl) == before
+    assert "- [x] A1" in text_of(wl, "PLAN-fx.md")
+    # The control: with the refusal gone the same call commits, and the peer's stage stays out of it.
+    hook.unlink()
+    sha, error = tp._commit(wl.proj, got.paths, "docs: tick\n")
+    assert sha, error
+    assert "peer.txt" not in wl.git("show", "--name-only", "--format=", "HEAD").stdout.split()
+    assert staged(wl) == ["peer.txt"]
+
+
+WAITING_LP = LP_BOX % "ready" + "  Depends on: A1.\n"
+
+
+def test_a_live_receipt_does_not_tick_past_an_open_box_of_its_own_plan(wl):
+    sigs = seed(wl, {"PLAN-lp.md": [CODE_BOX % ("A1", "first"), WAITING_LP]})
+    sig = sigs["PLAN-lp.md"]["LP-bench"]
+    live_row(wl, "agent/plans/PLAN-lp.md", sig, head(wl))
+    got = wl.cli("--tick-proven", ME, "--write")
+    assert "SKIP    PLAN-lp.md#%s: refused" % sig in got.out, got.out
+    assert "waits on A1" in got.out, got.out
+    assert "- [ ] LP-bench" in text_of(wl, "PLAN-lp.md")
+
+
+def test_a_live_receipt_does_not_tick_past_an_unfinished_plan_even_with_a_present_row(wl):
+    sigs = seed(wl, {"PLAN-lp.md": [LP_BOX % "ready"], "PLAN-y.md": [CODE_BOX % ("Y1", "root")]})
+    path = wl.proj / "agent" / "plans" / "PLAN-lp.md"
+    text = path.read_text(encoding="utf-8")
+    free = "Depends-On: no-dep -- x"
+    path.write_text(text.replace(free, "Depends-On: PLAN-y.md -- waits on y"), encoding="utf-8")
+    sig = sigs["PLAN-lp.md"]["LP-bench"]
+    live_row(wl, "agent/plans/PLAN-lp.md", sig, head(wl))
+    # The row an earlier `--tick-proven` wrote for itself.
+    row = PR.plan_investigate(
+        wl.proj,
+        "agent/plans/PLAN-lp.md",
+        sig,
+        "present",
+        ["commit:%s" % head(wl)[:12], "plan:agent/plans/PLAN-lp.md"],
+        "the box was read against the tree and its run is on the ledger",
+        ME,
+    )[0]
+    PR.append_investigation(wl.proj, row)
+    got = wl.cli("--tick-proven", ME, "--write")
+    assert "SKIP    PLAN-lp.md#%s: refused" % sig in got.out, got.out
+    assert "PLAN-y.md" in got.out, got.out
+    typed = wl.cli("--plan-tick", ME, "agent/plans/PLAN-lp.md", sig, "live-proof ran rc=0 here")
+    assert typed.rc == 2, typed.out
+    assert "PLAN-y.md" in typed.err, typed.err
+    # The control: the prerequisite gone, the same receipt ticks the box.
+    path.write_text(text, encoding="utf-8")
+    ok = wl.cli("--tick-proven", ME, "--write")
+    assert "TICKED  PLAN-lp.md#%s (live)" % sig in ok.out, ok.out

@@ -2096,7 +2096,7 @@ def test_a43284ad_a_stage_that_returns_hours_later_does_not_spend_the_loop_cap(
     assert lq.deferred_leases(common) == {}
 
 
-def test_28de83df_a_pick_in_progress_prepick_lease_is_queued_again_only_once(
+def test_28de83df_a_pick_in_progress_prepick_lease_is_queued_again_at_most_the_cap(
     common, tmp_path, monkeypatch
 ):
     _prepick_setup(common, tmp_path, monkeypatch)
@@ -2117,8 +2117,68 @@ def test_28de83df_a_pick_in_progress_prepick_lease_is_queued_again_only_once(
     lq.drain(common, batch, FakeRuns().then)
     lq.enqueue(common, ["c-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
     lq.drain(common, batch, FakeRuns().then)
-    assert calls == [["a-1"], ["b-1"], ["a-1"], ["c-1"]], "one requeue, then it stays listed"
+    # /co holds no pick, so each refusal is retried at once and waits for no later batch; the cap ends the loop.
+    assert calls == [["a-1"]] * (1 + lq.STAGE_REQUEUE_CAP) + [["b-1"], ["c-1"]], calls
     assert set(lq.deferred_leases(common)) == {"a-1"}
+
+
+REFRESH_2986 = (
+    "$ ./run.sh worktree refresh a-1\nrefreshed a-1 onto b5994442 (6 tree(s))\nexit 0\n"
+    "$ ./run.sh worktree refresh z-1\n"
+    "\u2717 refused: the rebase of . onto b5994442 conflicts in: gate-costs.json; every tree is as it was\n"
+    "exit 1\n"
+)
+
+
+def test_b2caff71_a_deferral_never_carries_another_leases_refresh_conflict(
+    common, tmp_path, monkeypatch
+):
+    """Entry 2986: the batch refused on a staged index, and every lease was deferred with lease d778be9d-1713's rebase conflict, so none was retried."""
+    root = _prepick_setup(common, tmp_path, monkeypatch)
+    calls: list[Any] = []
+    batch = _refusing_then_landing(calls, REFRESH_2986 + "refused: staged changes in %s" % root)
+    _stage(root)
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    lq.drain(common, batch, FakeRuns().then, stage_linger=0)
+    why = lq.deferred_leases(common)["a-1"]["why"]
+    assert why.endswith("refused: staged changes in %s" % root), why
+    _unstage(root)
+    lq.drain(common, batch, FakeRuns().then, stage_linger=0)
+    assert calls == [["a-1"], ["a-1"]], calls
+    assert lq.deferred_leases(common) == {}
+
+
+def test_b2caff71_a_held_land_lock_and_a_finished_pick_are_retried_with_no_later_batch(
+    common, tmp_path, monkeypatch
+):
+    root = _prepick_setup(common, tmp_path, monkeypatch)
+    busy = "refused: a pick, merge or rebase is in progress in %s" % root
+    held = "refused: another land holds /x/lock (pid 7 batch:q-1) after 7200 s in the queue"
+    calls: list[Any] = []
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    landing = _refusing_then_landing(calls, held)
+    lock = lq.worktree_land_run.land_lock_path(root)
+    lock.write_text("7 batch:q-1\n")
+    # While the other land lives, the lease waits and spends no retry; once it is gone, the lease is queued again.
+    with monkeypatch.context() as patch:
+        patch.setattr(lq.worktree_land_run, "_pid_alive", lambda pid: pid == 7)
+        lq.drain(common, landing, FakeRuns().then, stage_linger=0)
+    assert calls == [["a-1"]], calls
+    lock.unlink()
+    lq.drain(common, landing, FakeRuns().then, stage_linger=0)
+    assert calls == [["a-1"], ["a-1"]], calls
+    assert lq.deferred_leases(common) == {}
+    # The control: a pick still in progress holds the lease until it ends.
+    (root / ".git" / "sequencer").mkdir()
+    calls.clear()
+    batch = _refusing_then_landing(calls, busy)
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    lq.drain(common, batch, FakeRuns().then, stage_linger=0)
+    assert calls == [["a-1"]], calls
+    assert set(lq.deferred_leases(common)) == {"a-1"}
+    (root / ".git" / "sequencer").rmdir()
+    lq.drain(common, batch, FakeRuns().then, stage_linger=0)
+    assert calls == [["a-1"], ["a-1"]], calls
 
 
 # ---- item #5fdb441a hole 3: a lease the batch exited before picking, for a batch-wide stop, is queued again once ----

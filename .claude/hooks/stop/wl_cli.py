@@ -715,8 +715,8 @@ def _plantick_present(planrec, root, rel, sig):
     )
 
 
-def _plantick_dep_gate(planrec, root, rel, selector, evidence):
-    """REFUSE (exit 2) a box tick whose box waits on an unticked box of its own plan (its `Depends on:` refs or its "after/waits on/once <ids>" prose, read whatever the plan header says), or whose plan's header dependencies are unfinished, unless the box holds a `present` investigation row (the work was already in the tree, so recording it starts nothing) or the evidence carries `DEPS-WAIVED: <reason>` (agent/plans/PLAN-plan-dependencies.md section 2c)."""
+def _plantick_dep_gate(planrec, root, rel, selector, evidence, live=False):
+    """REFUSE (exit 2) a box tick whose box waits on an unticked box of its own plan (its `Depends on:` refs or its "after/waits on/once <ids>" prose, read whatever the plan header says), or whose plan's header dependencies are unfinished, unless the box holds a `present` investigation row (the work was already in the tree, so recording it starts nothing; never for an `LP-` box or with `live`, whose proof is a run and whose prerequisites are worked, not waived: operator ruling ASKED:2026-12-22T04:37Z, after two LP-hostinger boxes were ticked past open ones on the `present` rows `--tick-proven` had written itself) or the evidence carries `DEPS-WAIVED: <reason>` (agent/plans/PLAN-plan-dependencies.md section 2c)."""
     graph = _dep_graph(root)
     if graph is None or rel not in graph.plans:
         return
@@ -728,13 +728,15 @@ def _plantick_dep_gate(planrec, root, rel, selector, evidence):
     with contextlib.suppress(OSError):
         text = (pathlib.Path(root) / rel).read_text(encoding="utf-8", errors="replace")
         try:
-            sig = planrec.select_box(planrec.open_boxes(text), selector)[3]
+            box = planrec.select_box(planrec.open_boxes(text), selector)
+            sig, live = box[3], live or box[2].startswith("LP-")
         except planrec.RecordError:
             # No open box matches (already ticked, or a bad selector): the tick path names that exactly, where a dependency refusal would send the reader after the wrong cause.
             return
     # The box's own `Depends on:` refs and its "after X" prose hold it whatever the header says: `graph.roots` names only UNFINISHED header edges, so a finished or `no-dep` header reaches here with plan_level False, and an unfinished one can still free a `[writer]` box through the KEEP rule below (review 42a90012.1).
     held = graph.box_wait_blockers(rel, sig) if sig is not None else []
-    if held and not _plantick_present(planrec, root, rel, sig):
+    present = sig is not None and not live and _plantick_present(planrec, root, rel, sig)
+    if held and not present:
         print(
             M.CLI_BOXDEPS_REFUSED
             % {
@@ -750,7 +752,7 @@ def _plantick_dep_gate(planrec, root, rel, selector, evidence):
     if sig is not None and graph.writer_box_free(rel, sig):
         # A ready `[writer]` box: its prerequisites hold only non-writer work (ruling KEEP), the verdict IDLE CAPACITY and --lease read.
         return
-    if sig is not None and _plantick_present(planrec, root, rel, sig):
+    if present:
         return
     deps = PD.ItemDeps(
         rel.rsplit("/", 1)[-1],

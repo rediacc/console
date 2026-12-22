@@ -606,3 +606,37 @@ def test_the_run_wires_the_landed_trailers_into_the_generate_commit(tmp_path, mo
     bad = go(["0" * 40])
     assert bad.rc == 1
     assert "git log -1" in bad.detail
+
+
+def test_a_refused_regenerate_commit_leaves_nothing_staged(tmp_path):
+    root = fixture(tmp_path)
+    hook = root / ".git" / "hooks" / "pre-commit"
+    hook.parent.mkdir(exist_ok=True)
+    hook.write_text("#!/bin/sh\necho refused >&2\nexit 1\n")
+    hook.chmod(0o755)
+    rc, detail = lf.second_generate(root, noop_gen)
+    assert rc != 0
+    assert "refused" in detail
+    done = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=str(root), check=False)
+    assert done.returncode == 0, "git cherry-pick refuses a staged index"
+    assert (root / "agent" / "INDEX.md").read_text() == "index2\n"
+
+
+def test_a_submodules_landed_commit_is_read_in_the_submodule(tmp_path):
+    """Batches 2858 to 2948: the generate step died on `git log -1 <submodule sha>` in the console."""
+    root = fixture(tmp_path)
+    sub = root / "private" / "account"
+    sub.mkdir(parents=True)
+    git(sub, "init", "-q")
+    git(sub, "config", "user.email", "t@t")
+    git(sub, "config", "user.name", "t")
+    git(sub, "commit", "-q", "--allow-empty", "-m", "feat: x\n\nPR-TASK: ab12cd34")
+    (root / ".gitmodules").write_text(
+        '[submodule "private/account"]\n\tpath = private/account\n\turl = x\n'
+    )
+    sha = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=str(sub), capture_output=True, text=True, check=True
+    ).stdout.strip()
+    assert lf.landed_trailers(root, [sha]) == ["PR-TASK: ab12cd34"]
+    with pytest.raises(RuntimeError, match="git log -1"):
+        lf.landed_trailers(root, ["0" * 40])
