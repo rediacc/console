@@ -41,6 +41,7 @@ import {
   type AiApprovals,
 } from '../../ai/approvals.js';
 import { AiConversationStore } from '../../ai/autonomy.js';
+import { FixQuestionCards } from '../../ai/fix-question-cards.js';
 import { clearTurnLedgers } from '../../ai/guards/ledger.js';
 import { DEFAULT_MAX_OUTPUT_TOKENS, MAX_TOOL_STEPS, STEP_LIMIT_REASON } from '../../ai/loop.js';
 import { createProviderModel, type ProviderModelOptions } from '../../ai/provider.js';
@@ -2732,7 +2733,7 @@ describe('POST /v1/ai/chat answering a question card (review finding 7fe1bb4f.1)
       header: 'Data loss',
       question: 'rdc repo promote on shop can lose data (certain).',
       options: [
-        { label: PROCEED, proceed: true },
+        { label: PROCEED, proceed: true as const },
         { label: 'Stop here', recommended: true },
       ],
       approver: true,
@@ -2779,14 +2780,26 @@ describe('POST /v1/ai/chat answering a question card (review finding 7fe1bb4f.1)
     },
   });
 
-  /** An executor whose model asked the approver card, then answers 'done' to whatever comes next. */
+  /** The card as a model may write it: none of the fields only the executor sets. */
+  const PLAIN = [{ ...STRIPPED[0], options: CARD[0].options.map(({ proceed: _, ...o }) => o) }];
+
+  /** An executor that asked the approver card as its own, whose model answers 'done' to whatever comes next. */
   async function asked() {
+    const remember = FixQuestionCards.prototype.remember;
+    vi.spyOn(FixQuestionCards.prototype, 'remember').mockImplementationOnce(function (
+      this: FixQuestionCards,
+      orgId,
+      conversationId,
+      card
+    ) {
+      remember.call(this, orgId, conversationId, { ...card, questions: CARD });
+    });
     let n = 0;
     const mock = new MockLanguageModelV4({
       doStream: () => {
         n += 1;
         return Promise.resolve(
-          n === 1 ? toolCallStep('ask_user', { questions: CARD }, 'q1') : textStep('done')
+          n === 1 ? toolCallStep('ask_user', { questions: PLAIN }, 'q1') : textStep('done')
         );
       },
     });
@@ -2803,7 +2816,29 @@ describe('POST /v1/ai/chat answering a question card (review finding 7fe1bb4f.1)
     return { hono, mock };
   }
 
-  it('refuses a non-approver whose page stripped the approver flag from the card the model asked', async () => {
+  it.each([
+    ['approver', [{ ...PLAIN[0], approver: true }]],
+    ['stepDigest', [{ ...PLAIN[0], approver: true, stepDigest: 'a'.repeat(64) }]],
+    ['proceed', [{ ...PLAIN[0], options: CARD[0].options }]],
+  ])('refuses a model call naming %s and streams no question', async (_field, questions) => {
+    let n = 0;
+    const mock = new MockLanguageModelV4({
+      doStream: () => {
+        n += 1;
+        return Promise.resolve(
+          n === 1 ? toolCallStep('ask_user', { questions }, 'q1') : textStep('done')
+        );
+      },
+    });
+    const hono = app(withAi('m'), { chat: { createModel: () => mock } });
+    const body = { conversationId: 'conv-q', messages: [{ role: 'user', content: 'fix shop' }] };
+    const events = aiEvents(await lines(await chat(hono, body, as(LEG_TOKEN))));
+    expect(events.some((e) => e.type === 'question')).toBe(false);
+    // The model reads the refusal and goes on: the turn did not pause for an answer.
+    expect(mock.doStreamCalls).toHaveLength(2);
+  });
+
+  it('refuses a non-approver whose page stripped the approver flag from the card the executor asked', async () => {
     const { hono, mock } = await asked();
     const res = await chat(hono, answering(STRIPPED, false), as(LEG_TOKEN));
     expect(res.status).toBe(403);

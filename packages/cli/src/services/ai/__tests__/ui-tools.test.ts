@@ -10,11 +10,20 @@ import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import { simulateReadableStream } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { createRedactor } from '../../redact/redactor.js';
 import { TEST_GATE } from '../guards/pipeline.js';
 import { runAiTurn } from '../loop.js';
 import { buildAiTools } from '../tools.js';
-import { ASK_FORM_TOOL, PLAN_TOOL, PRESENT_TOOL, UI_TOOL_NAMES, uiEventOf } from '../ui-tools.js';
+import {
+  ASK_FORM_TOOL,
+  ASK_USER_TOOL,
+  PLAN_TOOL,
+  PRESENT_TOOL,
+  UI_TOOL_NAMES,
+  uiEventOf,
+  uiTools,
+} from '../ui-tools.js';
 
 type StreamPart =
   Awaited<ReturnType<MockLanguageModelV4['doStream']>>['stream'] extends ReadableStream<infer P>
@@ -119,5 +128,48 @@ describe('the UI tools', () => {
     const types = events.map((e) => e.type);
     expect(types).toEqual(['plan', 'present', 'usage', 'finish']);
     expect(mock.doStreamCalls).toHaveLength(3);
+  });
+});
+
+describe('the ask_user input the model fills', () => {
+  const QUESTION = {
+    header: 'Delete shop:test',
+    question: 'Delete the fork shop:test?',
+    options: [
+      { label: 'Delete it', recommended: true },
+      { label: 'Keep it', description: 'Nothing runs.' },
+    ],
+    multiSelect: false,
+  };
+  const schema = uiTools()[ASK_USER_TOOL].inputSchema as z.ZodType;
+  const accepts = (question: object) => schema.safeParse({ questions: [question] }).success;
+
+  it('takes a plain question and shows no executor field', () => {
+    expect(accepts(QUESTION)).toBe(true);
+    const shown = JSON.stringify(z.toJSONSchema(schema));
+    for (const field of ['approver', 'stepDigest', 'proceed']) expect(shown).not.toContain(field);
+  });
+
+  it('refuses every field only the executor sets', () => {
+    expect(accepts({ ...QUESTION, approver: true })).toBe(false);
+    expect(accepts({ ...QUESTION, stepDigest: 'a'.repeat(64) })).toBe(false);
+    const options = [{ label: 'Go', proceed: true }, { label: 'Stop' }];
+    expect(accepts({ ...QUESTION, options })).toBe(false);
+  });
+
+  it('keeps the card rules: two to four options, each with its own label', () => {
+    expect(accepts({ ...QUESTION, options: [{ label: 'Only' }] })).toBe(false);
+    expect(accepts({ ...QUESTION, options: [{ label: 'Same' }, { label: 'Same' }] })).toBe(false);
+  });
+
+  it('still reads a card the executor built with its own fields', () => {
+    const options = [{ label: 'Accept the loss', proceed: true }, { label: 'Stop' }];
+    const built = { ...QUESTION, approver: true, stepDigest: 'a'.repeat(64), options };
+    const event = uiEventOf({
+      toolCallId: 'c1',
+      toolName: ASK_USER_TOOL,
+      input: { questions: [built] },
+    });
+    expect(event).toEqual({ type: 'question', toolCallId: 'c1', questions: [built] });
   });
 });

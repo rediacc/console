@@ -26,7 +26,17 @@ import {
   AskFormInputSchema,
   formLayoutOf,
 } from '@rediacc/shared/ai/form';
-import { AI_ASK_USER_TOOL, AskUserInputSchema } from '@rediacc/shared/ai/question';
+import {
+  AI_ASK_USER_TOOL,
+  AI_QUESTION_DESCRIPTION_MAX,
+  AI_QUESTION_HEADER_MAX,
+  AI_QUESTION_LABEL_MAX,
+  AI_QUESTION_OPTIONS_MAX,
+  AI_QUESTION_OPTIONS_MIN,
+  AI_QUESTION_TEXT_MAX,
+  AI_QUESTIONS_MAX,
+  AskUserInputSchema,
+} from '@rediacc/shared/ai/question';
 import { AI_PLAN_TOOL, AI_PRESENT_TOOL, AI_SUGGEST_TOOL } from '@rediacc/shared/ai/suggestion';
 import { getCommand } from '@rediacc/shared/cli-contract';
 import { type AiEvent, AiPresentCardSchema } from '@rediacc/shared/cli-contract/wire';
@@ -90,6 +100,33 @@ const PlanInputSchema = z.strictObject({
 
 const PresentInputSchema = z.strictObject({ card: AiPresentCardSchema });
 
+const AskedOptionSchema = z.strictObject({
+  label: z.string().trim().min(1).max(AI_QUESTION_LABEL_MAX),
+  description: z.string().max(AI_QUESTION_DESCRIPTION_MAX).optional(),
+  recommended: z.boolean().optional(),
+});
+
+const AskedQuestionSchema = z
+  .strictObject({
+    header: z.string().trim().min(1).max(AI_QUESTION_HEADER_MAX),
+    question: z.string().trim().min(1).max(AI_QUESTION_TEXT_MAX),
+    options: z.array(AskedOptionSchema).min(AI_QUESTION_OPTIONS_MIN).max(AI_QUESTION_OPTIONS_MAX),
+    multiSelect: z.boolean().optional(),
+  })
+  .refine((q) => new Set(q.options.map((o) => o.label)).size === q.options.length, {
+    message: 'each option of a question needs its own label',
+    path: ['options'],
+  });
+
+/**
+ * What the model may put in an `ask_user` call: a subset of the shared card. `approver`, `stepDigest`
+ * and `proceed` route a card and clear a data-loss hold, so only the executor's own builders set
+ * them (fix-questions.ts); a call naming one is refused.
+ */
+const ModelAskUserInputSchema = z.strictObject({
+  questions: z.array(AskedQuestionSchema).min(1).max(AI_QUESTIONS_MAX),
+});
+
 /** What a UI tool answers the model: nothing it could read as data from the user. */
 const SHOWN = { shown: true } as const;
 
@@ -118,7 +155,7 @@ export function uiTools(budget: SuggestionBudget = new SuggestionBudget()): Tool
     }),
     [ASK_USER_TOOL]: tool({
       description: ASK_USER_DESCRIPTION,
-      inputSchema: AskUserInputSchema,
+      inputSchema: ModelAskUserInputSchema,
       execute: () => Promise.resolve(ASKED),
     }),
   };
