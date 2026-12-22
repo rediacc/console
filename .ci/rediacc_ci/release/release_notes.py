@@ -24,8 +24,6 @@ import pathlib
 import re
 from typing import TYPE_CHECKING, Any
 
-from rediacc_ci.dev import git_bounded
-
 if TYPE_CHECKING:
     import subprocess
 
@@ -342,6 +340,13 @@ def _well_known() -> Any:
 
 
 @functools.cache
+def _git_bounded() -> Any:
+    """`rediacc_ci.dev.git_bounded`, imported on first use with `.ci` on `sys.path`, for the same reason as `_prose_style`. A top-level import refused every commit on 2026-12-22."""
+    _ci_on_path()
+    return importlib.import_module("rediacc_ci.dev.git_bounded")
+
+
+@functools.cache
 def _prose_rules(root: str) -> tuple[Any, Any]:
     return _prose_style().load_rules_file(root)
 
@@ -460,9 +465,10 @@ class Collection:
 
 def _git(cwd: pathlib.Path, *args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
     env = {k: v for k, v in os.environ.items() if k not in _GIT_REPO_VARS}
-    proc = git_bounded.run(
+    bounded = _git_bounded()
+    proc = bounded.run(
         ["git", "-c", "core.quotePath=false", *args],
-        timeout=git_bounded.bound_for(args),
+        timeout=bounded.bound_for(args),
         cwd=str(cwd),
         env=env,
         capture_output=True,

@@ -9,6 +9,7 @@ import copy
 import os
 import shutil
 import subprocess
+import sys
 import typing
 
 import pytest
@@ -474,6 +475,29 @@ def test_render_markdown_says_so_when_the_range_holds_no_customer_note():
         "v4.0.0 and v4.0.1a were tagged but not published; their changes are listed here." in body
     )
     assert "Stable:" not in body
+
+
+def test_the_module_loads_and_reads_git_from_its_path_alone(tmp_path):
+    """The commit-msg hook loads it by path with no package root. On 2026-12-22 a top-level package import refused every commit of the repository."""
+    code = (
+        "import importlib.util, pathlib, sys\n"
+        "spec = importlib.util.spec_from_file_location('hook_release_notes', sys.argv[1])\n"
+        "rn = importlib.util.module_from_spec(spec)\n"
+        "sys.modules[spec.name] = rn\n"
+        "spec.loader.exec_module(rn)\n"
+        "print(rn._git(pathlib.Path(sys.argv[2]), 'rev-parse', '--is-inside-work-tree').stdout)\n"
+    )
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH" and not k.startswith("GIT_")}
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True, env=env)
+    done = subprocess.run(
+        [sys.executable, "-c", code, rn.__file__, str(tmp_path)],
+        capture_output=True,
+        text=True,
+        check=False,
+        cwd=tmp_path,
+        env=env,
+    )
+    assert (done.returncode, done.stdout.strip()) == (0, "true"), done.stderr[-600:]
 
 
 def test_the_shipped_config_is_well_formed():
