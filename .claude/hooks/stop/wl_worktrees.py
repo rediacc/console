@@ -1033,7 +1033,7 @@ def _lease_reading(repos, tips, pins, base, pending, waivers, heads, prior, delt
         now_heads = heads.get(repo) or {}
         key = _repo_key(row, pins.get(repo, ""), base.get(repo, ""), pending, waivers)
         was = prior.get(repo)
-        reading = None
+        reading: dict[str, Any] | None = None
         if isinstance(was, dict) and was.get("key") == key:
             memo = (
                 repo,

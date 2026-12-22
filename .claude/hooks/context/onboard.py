@@ -274,7 +274,7 @@ def scan_transcript(path):
 
     THE CHEAP SUBSTRING GATE IS NOT AN OPTIMISATION DETAIL. This corpus is 1.5 GB across 175 files, and `json.loads` on every line spends minutes; the tests below are C-level scans over raw bytes and discard the great majority of records before any parsing happens. An audit nobody runs because it takes five minutes measures nothing.
     """
-    got = {
+    got: dict[str, Any] = {
         "sid": path.stem,
         "start": None,
         "first_tool": None,

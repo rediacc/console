@@ -116,12 +116,14 @@ def refusal(
             if RESTART_RE.search(" ".join(words)) and not _restarts_one(words):
                 at = now or datetime.datetime.now(datetime.UTC)
                 if not window_open(rule, at):
+                    opens, closes = rule["restart_window"]
                     return (
                         "it restarts every repository on %s, %s included, which is allowed only between %s and %s %s, started at least %d minutes before the end"
                         % (
                             target,
                             " and ".join(repos),
-                            *rule["restart_window"],
+                            opens,
+                            closes,
                             rule["time_zone"],
                             ROUND_MARGIN_MIN,
                         )

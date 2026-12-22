@@ -3312,7 +3312,7 @@ def stop_texts(st, limit=5, holders=(), lease_fixes=None, me=""):
             % (st["branch"], len(waiting), "\n  ".join(deferral_lines(waiting)))
         )
     block = "\n\n".join(parts)
-    rest = dict(st, malformed=[], blocking=[], deferred=[])
+    rest: dict = dict(st, malformed=[], blocking=[], deferred=[])
     note_lines = describe(rest, limit)
     # The wait stand-down (D5): a deferral whose triage item is leased to a writer is a note while the writer works; push and merge still refuse it.
     note_lines += [

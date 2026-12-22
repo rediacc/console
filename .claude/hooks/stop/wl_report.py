@@ -943,11 +943,11 @@ def capture(
     if is_phantom(agent_type, transcript):
         return None  # a main-loop turn, not a sub-agent report; see is_phantom
     body_key = _body_key(body)
-    kin = 0
+    captured = 0
     for ev in read_index(store):
         ident = str(ev["id"])
         if ident == rid or ident.startswith(rid + "-"):
-            kin += 1
+            captured += 1
             prior = str(ev.get("bkey", ""))
             if not prior:
                 # A LEGACY ENTRY, written before bodies were keyed. It cannot be compared, so it keeps the OLD id-only dedup. Without this the first `--scan` after this change would re-capture every one of the 349 reports already indexed, as `-2` duplicates.
@@ -955,8 +955,8 @@ def capture(
             # THE SAME REPORT ARRIVING TWICE is what dedup is for: the hook captures at the stop, `--scan` self-heals over the same agent later, and both produce byte-identical bodies.
             if prior == body_key:
                 return None
-    if kin:
-        rid = "%s-%d" % (rid, kin + 1)
+    if captured:
+        rid = "%s-%d" % (rid, captured + 1)
     for ev in read_index(store):
         if str(ev["id"]) == rid:
             return None

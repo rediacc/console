@@ -206,7 +206,7 @@ def drive(
     }
     env.update(kw.get("env") or {})
     runner = BASH if subject_rel.endswith(".sh") else sys.executable
-    common = {
+    common: dict[str, typing.Any] = {
         "cwd": str(root),
         "text": True,
         "env": env,

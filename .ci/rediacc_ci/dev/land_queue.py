@@ -4886,7 +4886,7 @@ def drain(
             group = [entry, *_merge_pending(common, entry)]
             n = entry["n"]
             path = log_path(common, n)
-            batch_entry = dict(
+            batch_entry: dict[str, Any] = dict(
                 entry,
                 ids=list(dict.fromkeys(i for e in group for i in e["ids"])),
                 flagged_repairs={

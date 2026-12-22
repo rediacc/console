@@ -34,6 +34,7 @@ import json
 import os
 import pathlib
 import re
+from typing import Any
 
 from rediacc_hooks import commit_policy, hookio, shellscan
 from rediacc_hooks.guards import _git_target, _repo_scope, tables
@@ -368,7 +369,7 @@ def run(ev):
     else:
         # No walked commit: `replays` is `[None]`, one text-read commit.
         overrides = [_author_email(r) for r in hookio.grep_o(AUTHOR_FLAG, deauthored)[:1]] or [""]
-    pairs = []
+    pairs: list[list[Any]] = []
     for replay, override in zip(replays, overrides, strict=True):
         committer = _resolve("GIT_COMMITTER_IDENT", target, cflags, env_overrides, replay)
         if override:

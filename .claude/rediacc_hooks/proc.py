@@ -160,7 +160,7 @@ class _PsBackend:
         # `=` suppressing the header.
         comms = self._run(["ps", "-Awwo", "pid=,comm="])
         args = self._run(["ps", "-Awwo", "pid=,args="])
-        table = {}
+        table: dict[int, list] = {}
         for line in comms.splitlines():
             pid, _, name = line.strip().partition(" ")
             if pid.isdigit():

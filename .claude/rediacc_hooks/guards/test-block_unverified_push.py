@@ -2216,7 +2216,9 @@ def test_v2_whole_tree_carry():
         )
         for gid, e in gates.items()
     }
-    receipt = dict(origin, schema=GM.RECEIPT_SCHEMA, gates=carried_gates, droppedTouched=[])
+    receipt: dict[str, Any] = dict(
+        origin, schema=GM.RECEIPT_SCHEMA, gates=carried_gates, droppedTouched=[]
+    )
     cases.append(
         (True, GM.v2_verdict(str(root), tree, receipt) == "", "WHOLE TREE: identical tree carries")
     )
@@ -2232,7 +2234,9 @@ def test_v2_whole_tree_carry():
             "WHOLE TREE: any tracked change voids the carry and names the gate: %s" % why,
         )
     )
-    alone = dict(receipt, gates={k: v for k, v in carried_gates.items() if k != "check:whole"})
+    alone: dict[str, Any] = dict(
+        receipt, gates={k: v for k, v in carried_gates.items() if k != "check:whole"}
+    )
     alone["gates"]["check:whole"] = GM._gate_entry("ok")
     cases.append(
         (

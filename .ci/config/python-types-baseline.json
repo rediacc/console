@@ -1010,20 +1010,6 @@
       "message": "Unsupported right operand type for in (\"str | None\")"
     },
     {
-      "id": "208a94aa12641f91",
-      "file": ".ci/rediacc_ci/tests/test_docker_cleanup_staging.py",
-      "code": "call-overload",
-      "count": 1,
-      "message": "No overload variant of \"run\" matches argument types \"list[Any]\", \"bool\", \"bool\", \"dict[str, object]\""
-    },
-    {
-      "id": "36ff8f9375fc345c",
-      "file": ".ci/rediacc_ci/tests/test_docker_cleanup_staging.py",
-      "code": "call-overload",
-      "count": 1,
-      "message": "No overload variant of \"run\" matches argument types \"list[Any]\", \"int\", \"int\", \"bool\", \"dict[str, object]\""
-    },
-    {
       "id": "052ed35773b5d21b",
       "file": ".ci/rediacc_ci/tests/test_gitx.py",
       "code": "arg-type",
