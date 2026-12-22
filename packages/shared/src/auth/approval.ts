@@ -103,7 +103,7 @@ function namesGrandTarget(
  * Only live-repo changes wait for a passkey (operator ruling ASKED:2026-12-14T08:59Z), so such a
  * run is judged like any other command on that repo.
  */
-const LIVE_CHANGE_OPTIONS: readonly string[] = ['cold', 'accept-identity-change'];
+const LIVE_CHANGE_OPTIONS = ['cold', 'accept-identity-change'] as const;
 
 /** A value counts as given unless it is plainly absent or off, so a doubtful one fails closed. */
 function optionGiven(value: unknown): boolean {
