@@ -293,7 +293,7 @@ describe('loginWithPassword with a named org', () => {
   const ORG = '35eb74dc-f9b7-baed-363f-ab09c20f9c71';
   const AGENT_ORG = '5bea9645-0000-4000-8000-000000000000';
 
-  /** The me read: without an org it asks for a selection. */
+  /** The `me` read: without an org it asks for a selection. */
   function meReply(url: string): Response {
     const id = new URL(url).searchParams.get('orgId');
     if (!id) return reply(200, { subscription: null, orgSelectionRequired: true });
