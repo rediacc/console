@@ -1685,3 +1685,13 @@ def test_a_docs_box_is_writer_work(root):
     assert [(b.sig, b.cls) for b in k3.blockers] == [(sigs["L2"], "LIVE-HOSTINGER")]
     assert k4.cls == "CODE-START", k4
     assert "the lead ticks W2" in k4.unlock, k4
+
+
+@pytest.mark.parametrize("header", ["Status: held", "Status: approved\nWriters: none"])
+def test_a_docs_box_of_a_held_plan_is_held_like_a_writer_box(root, header):
+    """Review ed604b33.1: the docs path returned the box by absence and never read that its plan is held."""
+    text = _plan({**BOXES, "K1": "- [ ] K1 [docs] the page in `docs/fx/k1.md`\n"})
+    text = text.replace("Status: approved", header, 1)
+    (pathlib.Path(root) / REL).write_text(text, encoding="utf-8")
+    k1 = _row(_compile(root), "K1", _sigs(text))
+    assert (k1.cls, k1.rule) == ("HELD", "7-held-plan"), k1

@@ -1084,7 +1084,7 @@ class _Compiler:
         if key in self.ready:
             return self.absence(box, "")
         why = self.skipped.get(key)
-        if why is None and not self.B.writer_tagged(box.body):
+        if why is None and not box.plan_held and not self.B.writer_tagged(box.body):
             # The ready file reads `[writer]` boxes only; a `[docs]` box gets its holds read here, in the ready file's order (post-merge, `Needs:`, blockers).
             why = self.docs_hold(box)
             if not why:
