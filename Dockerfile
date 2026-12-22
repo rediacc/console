@@ -84,17 +84,10 @@ WORKDIR /app/private/account
 # of TS2307/TS1259 errors in the type-only checks.
 RUN npm ci --ignore-scripts
 RUN npm run build
-# Use `npm exec esbuild` to ensure we run the workspace-pinned esbuild
-# (matching dev/CI bundling behavior) instead of `npx --yes` which would
-# transparently download an arbitrary version from the registry.
-#
-# The createRequire banner is needed because some bundled deps still rely on
-# CJS-style require() at runtime even when the output format is ESM.
-RUN npm exec --prefix /app -- esbuild dist/entry/${ACCOUNT_ENTRY}.js \
-    --bundle --platform=node --format=esm \
-    --external:better-sqlite3 \
-    --outfile=dist/bundle.js \
-    --banner:js="import { createRequire } from 'module'; const require = createRequire(import.meta.url);"
+# scripts/onprem-bundle.ts is the one bundler of the Node entries; it runs the
+# esbuild private/account's own lockfile pins, writes the detector's WASM beside
+# the bundle, and is what private/account's tests resolve the bundle with.
+RUN node scripts/onprem-bundle.ts ${ACCOUNT_ENTRY}
 # Stage better-sqlite3 for the runtime: package.json, LICENSE, lib/, and the
 # prebuild its own getPrebuildPath() picks on this platform (the build stage
 # shares the runtime's base image and target platform, so it is the one the
@@ -109,6 +102,7 @@ RUN set -e; \
     cp -R "$pkg/package.json" "$pkg/LICENSE" "$pkg/lib" "$out/"; \
     cp "$prebuild" "$out/prebuilds/"; \
     cp -R drizzle dist/runtime/drizzle; \
+    cp -R dist/wasm dist/runtime/wasm; \
     cd dist/runtime && node -e "new (require('better-sqlite3'))(':memory:').prepare('select 1').get()"
 
 # =============================================================================
@@ -129,7 +123,7 @@ COPY ./www-assets/         /usr/share/nginx/html/
 COPY ./account-web-assets/ /usr/share/nginx/html/account/
 
 # Account server bundle (variant-specific), the external better-sqlite3 it
-# imports, and the drizzle migrations. runMigrations() reads
+# imports, the forensics detector's WASM, and the drizzle migrations. runMigrations() reads
 # <cwd>/drizzle (private/account/src/db/migrate.ts), so the working directory
 # is /app/account, which the entrypoint's `node /app/account/bundle.js`
 # inherits.
