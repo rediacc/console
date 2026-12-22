@@ -396,8 +396,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 50 of 214.
-- Boxes done: 2824 of 3568 (79%).
-- Boxes open: 744.
+- Boxes done: 2825 of 3568 (79%).
+- Boxes open: 743.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -578,7 +578,7 @@ Promoted, from the plan files:
 | 175 | PLAN-sma-chat-loop.md | 9/20 | 11 open |
 | 176 | PLAN-sma-gpu-check.md | 3/13 | 10 open |
 | 177 | PLAN-sma-executor-cost.md | 8/24 | 16 open |
-| 178 | PLAN-sma-onprem-ai.md | 6/19 | 13 open |
+| 178 | PLAN-sma-onprem-ai.md | 7/19 | 12 open |
 | 179 | PLAN-sma-byo-relay.md | 2/23 | 21 open |
 | 180 | PLAN-sma-content-translation.md | 10/20 | 10 open |
 | 181 | PLAN-fu-security-now.md | 10/16 | 6 open |
