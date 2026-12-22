@@ -2031,7 +2031,7 @@
   "commands.repo.importCheck.label.data": "Données",
   "commands.repo.importCheck.label.database": "Base de données",
   "commands.repo.importCheck.label.databaseRunning": "Base de données (en cours d'exécution)",
-  "commands.repo.importCheck.label.image": "Image",
+  "commands.repo.importCheck.label.image": "Image Docker",
   "commands.repo.importCheck.label.listeners": "Ports en écoute qu'aucune application ci-dessus n'explique",
   "commands.repo.importCheck.label.noApps": "Aucune application trouvée.",
   "commands.repo.importCheck.label.notSeen": "Non vérifié",

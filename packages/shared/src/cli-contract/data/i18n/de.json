@@ -2031,7 +2031,7 @@
   "commands.repo.importCheck.label.data": "Daten",
   "commands.repo.importCheck.label.database": "Datenbank",
   "commands.repo.importCheck.label.databaseRunning": "Datenbank (läuft)",
-  "commands.repo.importCheck.label.image": "Image",
+  "commands.repo.importCheck.label.image": "Container-Image",
   "commands.repo.importCheck.label.listeners": "Lauschende Ports, die zu keiner App oben gehören",
   "commands.repo.importCheck.label.noApps": "Keine Apps gefunden.",
   "commands.repo.importCheck.label.notSeen": "Nicht geprüft",
