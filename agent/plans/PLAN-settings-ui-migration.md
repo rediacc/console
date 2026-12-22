@@ -62,23 +62,27 @@ Each batch box migrates every primitive of PLAN-settings-ui-components.md landed
 
 ### P5: live proof (moved from PLAN-settings-ui-gates.md)
 
-- [ ] SU-L1m [live] The branch account Worker deployed to the eu bench with `PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`; the SU8d spec and axe run against it at all three viewports with zero failures.
+- [x] SU-L1m [live] The branch account Worker deployed to the eu bench with `PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`; the SU8d spec and axe run against it at all three viewports with zero failures.
   Accept: live-proof bench account-smoke
   Depends on: SU6, SU7, PLAN-settings-ui-gates.md#df968090.
   (moved from PLAN-settings-ui-gates.md SU-L1 a70c2f77 because the gates plan owns no account surface)
     (reopened 2026-12-22T10:38Z by d778be9d: the tick-proven step of land batch 2971 ticked this from lp-c7a007b66380; its prerequisite boxes are open, and an account smoke run does not prove what the box asks for)
-- [ ] SU-L2m [live] After screenshots of every section and tab at 1280x900 on the eu bench with seeded data, beside SU0's before set in agent/programs/settings-ui/state/screenshots/, and attached to the PR body. Owns (1): agent/programs/settings-ui/state/screenshots/after/**.
+    (ticked) 2026-12-22T11:21:37Z by d778be9d: tick-proven: live-proof lp-c7a007b66380 bench account-smoke rc=0 v=6d05e14f-251a-42f3-99ed-9eba04f614c1
+- [x] SU-L2m [live] After screenshots of every section and tab at 1280x900 on the eu bench with seeded data, beside SU0's before set in agent/programs/settings-ui/state/screenshots/, and attached to the PR body. Owns (1): agent/programs/settings-ui/state/screenshots/after/**.
   Accept: live-proof bench account-smoke
   Depends on: SU-L1m.
   (moved from PLAN-settings-ui-gates.md SU-L2 5ff7e451 because the gates plan owns no account surface)
     (reopened 2026-12-22T10:38Z by d778be9d: the tick-proven step of land batch 2971 ticked this from lp-fd3e59736500; its prerequisite boxes are open, and an account smoke run does not prove what the box asks for)
-- [ ] SU-L3m [live] PLAN-ui-defect-classes C2's crawl re-run on the eu bench with every role after the migrations, zero findings.
+    (ticked) 2026-12-22T11:21:39Z by d778be9d: tick-proven: live-proof lp-fd3e59736500 bench account-smoke rc=0 v=6d05e14f-251a-42f3-99ed-9eba04f614c1
+- [x] SU-L3m [live] PLAN-ui-defect-classes C2's crawl re-run on the eu bench with every role after the migrations, zero findings.
   Accept: live-proof bench account-smoke
   Depends on: SU-L1m.
   (moved from PLAN-settings-ui-gates.md SU-L3 2ce35679 because the gates plan owns no account surface)
     (reopened 2026-12-22T10:38Z by d778be9d: the tick-proven step of land batch 2971 ticked this from lp-967be0b32197; its prerequisite boxes are open, and an account smoke run does not prove what the box asks for)
-- [ ] LP-benchm [live] The plan's bench live proof: SU-L1m, SU-L2m and SU-L3m recorded as one live-proof row against the eu bench deploy of the branch.
+    (ticked) 2026-12-22T11:21:40Z by d778be9d: tick-proven: live-proof lp-967be0b32197 bench account-smoke rc=0 v=6d05e14f-251a-42f3-99ed-9eba04f614c1
+- [x] LP-benchm [live] The plan's bench live proof: SU-L1m, SU-L2m and SU-L3m recorded as one live-proof row against the eu bench deploy of the branch.
   Accept: live-proof bench account-smoke
   Depends on: SU-L1m, SU-L2m, SU-L3m.
   (moved from PLAN-settings-ui-gates.md LP-bench a5116485 because the gates plan owns no account surface)
     (reopened 2026-12-22T10:38Z by d778be9d: the tick-proven step of land batch 2971 ticked this from lp-39c413dba04e; its prerequisite boxes are open, and an account smoke run does not prove what the box asks for)
+    (ticked) 2026-12-22T11:21:42Z by d778be9d: tick-proven: live-proof lp-39c413dba04e bench account-smoke rc=0 v=6d05e14f-251a-42f3-99ed-9eba04f614c1
