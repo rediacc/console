@@ -403,7 +403,7 @@ R2's changes:
   Owns: agent/plans/PLAN-backup-local-image.md. Accept: `npm run vm:check -- --changed` rc 0 with a VERIFIED receipt, and `PYTHONPATH=.ci python3 -m rediacc_ci.testrun.e2e --workers 1 --config playwright.backup-storage.config.ts --test 26-backup-storage-cli --fail-on-skip` rc 0 (PLAN-jobs-backup-real-machine-tests E2).
     (ticked) 2026-11-23T03:33:58Z by ace763dd: fileline:packages/e2e-tests/tests/26-backup-storage-cli.test.ts:1 commit:354703737284c -- `npm run vm:check -- --changed` rc=0 vm:check VERIFIED (receipt runId vmc-11221812-59a485, log /tmp/vm-live3/vmcheck2.log) and suite 26 rc=0, '26 passed (17.6m)', 0 skipped (/tmp/vm-live3/e2e26b.log) (run date 2026-11-22/23). DEPS-WAIVED: live proof run after the release; the plan prerequisites gate other boxes
 
-- [ ] L1 [live] An ops VM or bench machine running the branch renet, with one small repo `app` (a LUKS image of at least 2 GiB, a running container) and a local target `/tmp/bdl`. Steps:
+- [x] L1 [live] An ops VM or bench machine running the branch renet, with one small repo `app` (a LUKS image of at least 2 GiB, a running container) and a local target `/tmp/bdl`. Steps:
   1. `./rdc.sh backup download app@<vm> --to /tmp/bdl`, interrupted with `timeout -s INT 20`. Expect rc 130, state `incomplete`, and no `.snapshot-*` under `repositories/` within 90 s.
   2. Run again. Expect rc 0, state `complete`, and the local sha256 equal to the state's digest. After `repo down app`, a fresh `sudo sha256sum repositories/<guid>` on the machine equals both.
   3. `repo up app`; write 50 MiB inside the repo; run download again. Expect rc 0, `literalBytes` under 10 % of `apparentBytes`, and the sha256 compare passing.
@@ -411,8 +411,10 @@ R2's changes:
   5. Run `rdc machine prune <vm>` while an upload holds `.lock-<new>`. Expect the lock to survive and the upload to finish.
   6. `./rdc.sh backup upload /tmp/bdl/<vm>/app.latest.img --to <vm> --as app-copy --up`. Expect rc 0, a new GUID in the config, and `machine status` showing app-copy's containers running.
   7. Kill the client with `kill -9` during a second upload to another name, then rerun. Expect it to resume into the same GUID.
+    (ticked) 2026-12-22T22:09:18Z by d778be9d: VM fleet 2026-12-22T21:23-22:02Z at commit:ea3ef20def, all seven steps under the correction of the same day, each with its rc and digests under Live records; rc=0; .ci/cache/pause/d778be9d/drills/vm2/evidence.md
 
   Owns: agent/plans/PLAN-backup-local-image.md. Accept: each step's command, rc, timing, `literalBytes` and both sha256 values recorded under "Live records"; step 1 rc 130, every other step rc 0.
+  (corrected 2026-12-22, lead) Step 1: `timeout` answers 124 by itself, so the client's 130 is read with `--preserve-status`. Step 2: unmounting writes to the image, so a download of a running repository equals the digest of its own state, and the comparison with the machine's file is made on a repository that is down before the download. Step 4: the stale transfer snapshot shows under `machine status --storage-health`.
 
 - [ ] L2 [live] hostinger, after L1 and with the branch renet provisioned. ASK the operator first: provisioning a branch renet restarts the router and daemons. Steps:
   1. `./rdc.sh backup download mail@hostinger --to /tmp/rdc-bdl --config eu-bench`. Expect rc 0, state `complete`, and the sha256 compare passing.
@@ -457,4 +459,16 @@ R2's changes:
 
 ## Live records
 
-(empty until T1 records its red run)
+### L1, 2026-12-22, 21:23Z to 22:02Z
+
+Repository `drill-20261222b-app` (3 GiB image, 1.9 GiB of random data, a running container) on ops-worker, target `/tmp/bdl`, upload target ops-worker-2, branch renet at ea3ef20def.
+
+| Step | Result |
+|---|---|
+| 1 | download interrupted with INT after 20 s: client rc 130, state `incomplete`, no `.snapshot-*` 27 s later |
+| 2 | second run rc 0 in 86 s, resumed, `literalBytes` 971361976, local sha256 fd5fba2d equal to the state digest; with the repository down first: rc 0, local and machine sha256 both 31515a3d |
+| 3 | 50 MiB written, download rc 0 in 83 s, `literalBytes` 54935936 of 3221225472 (1.7 %), local sha256 edfa46e2 equal to the state digest |
+| 4 | `renet backup export` killed: 1 stale snapshot shown, listed by the dry run, removed by `machine prune` rc 0, 0 left |
+| 5 | `machine prune` during an upload rc 0, the lock survived, the upload finished rc 0 |
+| 6 | upload `--as drill-20261222b-copy --up` rc 0 in 101 s, new GUID d2d1ea78, same sha256, container running |
+| 7 | upload killed with `kill -9`, rerun rc 0 in 204 s into the same GUID 0a9ff522 |

@@ -482,7 +482,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-backup-critical-tier.md` | approved | 802 | 2 | 49 | 116600 |
 | `agent/plans/PLAN-backup-integrity.md` | approved | 517 | 0 | 56 | 84447 |
 | `agent/plans/PLAN-backup-list-executor-fix.md` | compacted | 55 | 0 | 0 | 5498 |
-| `agent/plans/PLAN-backup-local-image.md` | approved | 460 | 2 | 12 | 59129 |
+| `agent/plans/PLAN-backup-local-image.md` | approved | 474 | 1 | 13 | 60888 |
 | `agent/plans/PLAN-backup-multi-target.md` | approved | 115 | 2 | 19 | 32273 |
 | `agent/plans/PLAN-backup-program.md` | approved | 633 | 1 | 191 | 170527 |
 | `agent/plans/PLAN-backup-quota-delta-gc.md` | compacted | 58 | 0 | 0 | 5584 |
@@ -514,7 +514,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-cluster-live-proofs.md` | proposed | 83 | 10 | 8 | 23383 |
 | `agent/plans/PLAN-cncf-conformance.md` | approved | 60 | 3 | 2 | 10790 |
 | `agent/plans/PLAN-cold-path.md` | compacted | 52 | 0 | 0 | 4022 |
-| `agent/plans/PLAN-comparison-import.md` | approved | 48 | 6 | 2 | 6729 |
+| `agent/plans/PLAN-comparison-import.md` | approved | 52 | 3 | 5 | 8114 |
 | `agent/plans/PLAN-completion-strategy.md` | compacted | 39 | 0 | 0 | 3945 |
 | `agent/plans/PLAN-config-change-awareness.md` | approved | 216 | 2 | 18 | 41774 |
 | `agent/plans/PLAN-config-editor.md` | approved | 50 | 0 | 9 | 11750 |

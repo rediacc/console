@@ -390,8 +390,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 52 of 213.
-- Boxes done: 2837 of 3558 (79%).
-- Boxes open: 721.
+- Boxes done: 2841 of 3558 (79%).
+- Boxes open: 717.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -404,7 +404,7 @@ Promoted, from the plan files:
 | 7 | PLAN-backup-restore-path.md | 10/10 | done |
 | 8 | PLAN-production-key-only.md | 15/17 | 2 open |
 | 9 | PLAN-detached-jobs.md | 35/41 | 6 open |
-| 10 | PLAN-backup-local-image.md | 12/14 | 2 open |
+| 10 | PLAN-backup-local-image.md | 13/14 | 1 open |
 | 11 | PLAN-jobs-backup-real-machine-tests.md | 11/11 | done |
 | 12 | PLAN-free-license.md | 12/13 | 1 open |
 | 13 | PLAN-backup-integrity.md | 56/56 | done |
@@ -607,7 +607,7 @@ Promoted, from the plan files:
 | 210 | PLAN-pricing-audience-tabs.md | 10/17 | 7 open |
 | 211 | PLAN-licensing-monthly-machines.md | 1/12 | 11 open |
 | 212 | PLAN-proof-auto.md | 4/17 | 13 open |
-| 213 | PLAN-comparison-import.md | 2/8 | 6 open |
+| 213 | PLAN-comparison-import.md | 5/8 | 3 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
