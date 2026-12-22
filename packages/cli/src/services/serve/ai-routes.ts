@@ -78,13 +78,11 @@
  */
 
 import { type AiConfigs, type Profile } from '@rediacc/shared/ai';
-import { type AiQuestion } from '@rediacc/shared/ai/question';
 import { type AiEvent, PROXY_ROUTES, type StreamLine } from '@rediacc/shared/cli-contract/wire';
 import { type RdcConfig } from '@rediacc/shared/config-schema';
 import { type Context, type Hono } from 'hono';
 import { streamText } from 'hono/streaming';
 import { z } from 'zod';
-import { type ApprovalState } from '../ai/approvals.js';
 import { autonomyHold, effectiveMode, fixHold, fixHoldState } from '../ai/autonomy.js';
 import { ledgerOf } from '../ai/context-trim.js';
 import { FixQuestionCards } from '../ai/fix-question-cards.js';
@@ -127,7 +125,7 @@ import {
   TestRequestSchema,
 } from './ai-request-schemas.js';
 import { type AiRouteDeps } from './ai-route-types.js';
-import { guardCardIdOf, HeardConversations, turnIdOf } from './ai-routes-heard.js';
+import { HeardConversations, turnIdOf } from './ai-routes-heard.js';
 import { modelBuildersOf } from './ai-routes-model.js';
 import { answeredTurn, chatStepKey, confirmedFix } from './ai-routes-turn.js';
 import {
@@ -136,6 +134,7 @@ import {
   registerTaskRoutes,
   taskResumeMessage,
 } from './ai-task-routes.js';
+import { turnGuardsOf } from './ai-turn-guards.js';
 import { type RecordedTurn, recordedTurnOf, warnUnrecorded } from './ai-turn-record.js';
 import { createBusyCounter } from './busy.js';
 import { type ServeDeps } from './deps.js';
@@ -401,13 +400,13 @@ export function registerAiRoutes(
     if (io.continuation) messages.push({ role: 'user', content: io.continuation });
     const usage = turnUsage(built.name, profile, body.conversationId);
     const runLog = new ToolRunLog();
-    // The state of each call this turn held for a card, by tool call id, until its token records it.
-    const heldStates = new Map<string, ApprovalState>();
-    // The executor's own question card of each call a guard stopped with candidates (GR4), by the
-    // stopped call's id, streamed right after that call's result.
-    const guardCards = new Map<string, AiQuestion[]>();
-    // The ids of those calls, kept after the card streams, so the turn stops after their step.
-    const guardAsked = new Set<string>();
+    // What this executor heard of the conversation, never the page's history (HeardConversations), and
+    // the approval tokens' record of target state (guards/state.ts, GR25).
+    const guards = turnGuardsOf(
+      heard.factsOf(session.handle.principal.orgId, body.conversationId, turnIdOf(body)),
+      (command) =>
+        ai.approvals.approvedState?.(session.handle.principal, body.conversationId, command)
+    );
     restoreAllowances(session, body);
     const stored = chatResultsOf(session, body.conversationId).list();
     const host: ChatToolHost = {
@@ -421,22 +420,7 @@ export function registerAiRoutes(
         turn.timing,
         turnIntents(io.emitLine)
       ),
-      // What this executor heard of the conversation, never the page's history (HeardConversations),
-      // and the approval tokens' record of target state (guards/state.ts, GR25).
-      facts: {
-        ...heard.factsOf(session.handle.principal.orgId, body.conversationId, turnIdOf(body)),
-        questions: {
-          ask: (toolCallId, questions) => {
-            guardAsked.add(toolCallId);
-            guardCards.set(toolCallId, questions);
-          },
-        },
-        approvalState: {
-          held: (toolCallId, state) => heldStates.set(toolCallId, state),
-          approved: (command) =>
-            ai.approvals.approvedState?.(session.handle.principal, body.conversationId, command),
-        },
-      },
+      facts: guards.facts,
     };
     const { principal } = session.handle;
     const emit = (event: AiEvent): void => {
@@ -449,15 +433,8 @@ export function registerAiRoutes(
         });
       }
       io.emit(event);
-      const guardCard = event.type === 'tool_result' ? guardCards.get(event.toolCallId) : undefined;
-      if (guardCard && event.type === 'tool_result') {
-        guardCards.delete(event.toolCallId);
-        emit({
-          type: 'question',
-          toolCallId: guardCardIdOf(event.toolCallId),
-          questions: guardCard,
-        });
-      }
+      const card = guards.cardAfter(event);
+      if (card) emit(card);
     };
     // A form card needs a page to answer it: a streamed chat on the caller's own config.
     const form = formTurnOf(
@@ -503,7 +480,7 @@ export function registerAiRoutes(
         names: resourceNamesOf(session.handle.config),
       },
       suggestions: new SuggestionBudget(session.handle.config),
-      askedByExecutor: (toolCallId) => guardAsked.has(toolCallId),
+      askedByExecutor: guards.askedByExecutor,
       commandLineOf,
       ...turnEffortOf(body, profile),
       ...(maxOutputTokens ? { maxOutputTokens } : {}),
@@ -515,7 +492,7 @@ export function registerAiRoutes(
           body.conversationId,
           toolCallId,
           command,
-          heldStates.get(toolCallId)
+          guards.stateOf(toolCallId)
         ),
       ...form.issuer,
       onModelCall: usage.take,
