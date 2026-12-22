@@ -3720,13 +3720,13 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 181,
   },
   'check:test-workers': {
-    tracedAt: '2026-12-22T21:27Z',
-    tree: 'a2e052c7c6ecaaaf5836dbab369cecd2e767dfc3',
+    tracedAt: '2026-12-22T23:34Z',
+    tree: 'aab38550a3c724fc687a19a44f4afe82fdd0d049',
     verdict: 'paths',
-    reads: 592,
-    listed: 42,
+    reads: 591,
+    listed: 40,
     coveragePct: 4.1,
-    seconds: 49,
+    seconds: 25.4,
   },
   'check:test-www': {
     tracedAt: '2026-12-22T21:28Z',

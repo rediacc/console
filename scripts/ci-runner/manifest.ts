@@ -4979,8 +4979,6 @@ export const GATES: readonly GateSpec[] = [
     ],
     lists: [
       '',
-      '.ci',
-      '.ci/config',
       'packages',
       'packages/cli/src/adapters',
       'packages/cli/src/services/ai',
