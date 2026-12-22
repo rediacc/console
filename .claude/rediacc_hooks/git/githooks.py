@@ -2001,9 +2001,11 @@ GATES_MARKER = "rediacc-land-gates.json"
 
 
 def _start_ticks(pid: int) -> int:
-    """`/proc/<pid>/stat` field 22 (start time in clock ticks), 0 when /proc cannot say; the format `land_phase.start_ticks` reads."""
+    """`<PROCFS_ROOT>/<pid>/stat` field 22 (start time in clock ticks, the root from `REDIACC_GITHOOK_PROCFS`), 0 when procfs cannot say; the format `land_phase.start_ticks` reads."""
     try:
-        text = pathlib.Path("/proc", str(pid), "stat").read_text(encoding="utf-8", errors="replace")
+        text = pathlib.Path(PROCFS_ROOT + "/" + str(pid) + "/stat").read_text(
+            encoding="utf-8", errors="replace"
+        )
         return int(text.rsplit(")", 1)[1].split()[19])
     except (OSError, ValueError, IndexError):
         return 0
