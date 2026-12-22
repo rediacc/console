@@ -1694,6 +1694,9 @@ jobs:
       - name: Validate tutorial commands against the live CLI and for non-interactive runs
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-tutorial-commands
+      - name: Vendor facts are sourced and dated
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-market-facts
       - name: Verify NIS2 directive quotations match the official source
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npx tsx scripts/gates/check-directive-quotes.ts

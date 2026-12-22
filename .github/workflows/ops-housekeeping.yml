@@ -7,7 +7,7 @@ name: Housekeeping
 # it never overlaps a release, so the sentinel+tag bijection is the sole guard
 # for R2 orphans and IN_FLIGHT_VERSION is intentionally NOT set.
 #
-# Four independent jobs:
+# Five independent jobs:
 #   cleanup            - rediacc_ci.housekeeping.cleanup_versions (releases, tags,
 #                        GHCR, deployments, CF Pages, envs, D1, Turnstile, R2 orphans,
 #                        branches, workflow runs/artifacts/cache).
@@ -17,6 +17,8 @@ name: Housekeeping
 #   budget-check       - rediacc_ci.ci.freshness --check --cadence nightly: every
 #                        artifact .ci/config/freshness.json registers against fresh
 #                        measurements, reported to the job log and step summary.
+#   market-facts-age   - check:ci-market-facts --age: competitors' prices and facts due for
+#                        another reading; a red run opens the work.
 #   gate-costs-capture - a serial ci:quick plus one third of the slow gates, measuring
 #                        each gate's CPU, uploaded as the artifact gate_costs --refresh reads.
 
@@ -244,6 +246,27 @@ jobs:
       - name: Fail the job when the budget check failed
         if: steps.budget-check.outputs.rc != '0'
         run: exit 1
+
+  market-facts-age:
+    name: Vendor facts are fresh
+    # The ageing half of check:ci-market-facts (packages/www/src/data/market): a competitor's price read more than 90
+    # days ago, a fact more than 180 days ago, or an announced change nobody has read since. It runs here and never on
+    # a pull request, because a date passing is no change's fault. The site itself stops printing a price at 120 days,
+    # so a red here leaves a month to read the pages again (that directory's README.md says how).
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ./.github/actions/setup-node-npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check the age of every reading
+        run: npm run check:ci-market-facts -- --age
 
   gate-costs-capture:
     name: Gate cost capture

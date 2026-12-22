@@ -25212,6 +25212,34 @@ export const GATES: readonly GateSpec[] = [
     },
   },
   {
+    id: 'check:ci-market-facts',
+    run: 'npm run check:ci-market-facts',
+    gate: true,
+    // Declared until the new files are tracked: path-trace refuses a trace that reads untracked files (whole-tree).
+    // Once committed, `npx tsx scripts/ci-runner/path-trace.ts --gate check:ci-market-facts --write --replace-declared`.
+    paths: [
+      '.npmrc',
+      'package.json',
+      'packages/www/package.json',
+      'packages/www/src/data/market/**',
+      'packages/www/src/i18n/translations/en.json',
+      'scripts/gates/check-market-facts.ts',
+      'scripts/lib/console.ts',
+      'scripts/lib/controls.ts',
+      'scripts/lib/findings-report.ts',
+      'tsconfig.json',
+    ],
+    lists: ['packages/www/src/data/market', 'scripts', 'scripts/gates', 'scripts/lib'],
+    pathsOrigin: 'declared',
+    leaves: ['scripts/gates/check-market-facts.ts'],
+    ci: {
+      kind: 'step',
+      workflow: '.github/workflows/ci-quality.yml',
+      job: 'quality-content',
+      step: 'Vendor facts are sourced and dated',
+    },
+  },
+  {
     id: 'check:ci-seo',
     run: 'npm run check:ci-seo',
     slow: true, // needs build:www (131.9s); the runner demoted it anyway

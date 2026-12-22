@@ -136,6 +136,7 @@
     "check:ci-review-resolutions": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.review_resolutions",
     "check:ci-lint-rule-units": "tsx scripts/gates/check-lint-rule-units.ts --selftest && tsx scripts/gates/check-lint-rule-units.ts",
     "check:ci-rule-registry": "tsx scripts/gates/check-rule-registry.ts",
+    "check:ci-market-facts": "tsx scripts/gates/check-market-facts.ts --selftest && tsx scripts/gates/check-market-facts.ts",
     "check:ci-release-signing-coverage": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.release_signing_coverage",
     "check:ci-secret-supply": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.secret_supply",
     "check:ci-control-in-string": "tsx scripts/gates/check-control-in-string.ts --selftest && tsx scripts/gates/check-control-in-string.ts",
