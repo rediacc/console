@@ -5,7 +5,7 @@ Depends-On: no-dep -- rides the pricing work of PLAN-pricing-audience-tabs.md in
 Priority: P1 -- the pricing page is the revenue page, and its import text must match what rdc does
 Concurrency: parallel -- the website boxes and the CLI box own disjoint files; the import box shares no file with a live plan's boxes
 Owns: agent/plans/PLAN-comparison-import.md, packages/www/src/data/market/**, packages/www/src/components/pricing/**, packages/www/src/pages/[lang]/pricing.astro, packages/www/src/i18n/translations/**, scripts/gates/check-market-facts.ts, packages/cli/src/**, private/renet/**, packages/www/src/content/docs/en/migration*.md, .claude/skills/rdc/**
-Live-Proof: vm -- one compose app with its data arrives in a repository on a fleet VM and serves (box CM-L1)
+Live-Proof: bench, vm -- the comparison section served by the bench www Worker (www-smoke); one compose app with its data arrives in a repository on a fleet VM and serves (box CM-L1), and the machine side answers there (renet-live)
 Owner: d778be9d
 Updated: 2026-12-22
 First-Seen: 2026-12-22
@@ -39,3 +39,10 @@ Wire: none -- the page section and the command are live once they land, with no 
   Depends on: CM2, CM3, CM4.
 - [ ] CM-L1 [live] vm: one compose application with its data is checked, moved into a repository on a fleet VM by the steps CM4 prepares, and serves there with its data intact.
   Depends on: CM4.
+- [ ] LP-bench [live] The plan's bench live proof: the comparison section is served by the bench www Worker deployed from the branch.
+  Accept: live-proof bench www-smoke
+  Needs: bench-deploy
+  Depends on: CM1, CM2.
+- [ ] LP-vm [live] Fresh VM fleet receipt through worklist.py --live-proof, after CM-L1.
+  Accept: live-proof vm renet-live
+  Depends on: CM-L1.

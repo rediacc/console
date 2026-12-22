@@ -63,3 +63,6 @@ Wire: none -- every box changes the running cycle or its checks and is live once
   Depends on: PA8.
 - [ ] PA-L1 [live] hostinger: the first overlapped round, inside 02:00-06:00, leaves every repository healthy, and its time is recorded beside 2,014 seconds.
   Depends on: PA4.
+- [ ] LP-hostinger [live] Fresh hostinger receipt through worklist.py --live-proof, after PA-L1.
+  Accept: live-proof hostinger renet-live machine=hostinger
+  Depends on: PA-L1.

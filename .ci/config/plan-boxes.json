@@ -1293,12 +1293,14 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 4,
+      "open": 6,
       "done": 2,
       "open_sigs": [
+        "2cfda0dd",
         "38928475",
         "48496450",
         "853502f1",
+        "97d7b6d2",
         "bd08ec01"
       ],
       "done_sigs": [
@@ -2855,22 +2857,22 @@
       "owner": "164e0358",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 7,
-      "done": 4,
+      "open": 8,
+      "done": 3,
       "open_sigs": [
         "004ded7c",
         "02124b54",
         "212bc062",
         "3e790b23",
         "4c61d92b",
+        "96f7f175",
         "c881e8a2",
         "f0e9bd04"
       ],
       "done_sigs": [
         "4bde8035",
         "5cfaed76",
-        "62e6ff61",
-        "96f7f175"
+        "62e6ff61"
       ]
     },
     "agent/plans/PLAN-fu-cluster-apply.md": {
@@ -4646,7 +4648,7 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 12,
+      "open": 13,
       "done": 4,
       "open_sigs": [
         "36363ea3",
@@ -4656,6 +4658,7 @@
         "89fc6eee",
         "8d966db8",
         "94a9d801",
+        "bc7d23e1",
         "be05d673",
         "bea1b4c8",
         "ca97dc85",
@@ -8362,7 +8365,7 @@
         "e69ab68f"
       ],
       "done_sigs": [],
-      "ruling": "#75653e7f"
+      "ruling": "#75653e7f -- the live-proof waiver of this plan: its work, and the bench proof with it, moved to PLAN-funnel-metrics.md under ASKED:2026-12-02T11:15Z"
     },
     "agent/plans/_done/PLAN-prepush-full-cpu.md": {
       "status": "done",

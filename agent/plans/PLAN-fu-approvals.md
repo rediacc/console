@@ -61,10 +61,11 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
 - [ ] AKV1 [live] Account and renet vm:check on the landed tree.
   Depends on: AK1, AK2, AK3, AK4, AK5, AK6.
   Owns: none. Accept: `npm run vm:check -- --changed` rc 0 with a VERIFIED receipt
-- [x] LP-bench [live] The bench account Worker serves the branch: an approver entry signed by an org admin, then a tapped approval forwarded unchanged.
+- [ ] LP-bench [live] The bench account Worker serves the branch: an approver entry signed by an org admin, then a tapped approval forwarded unchanged.
   Depends on: AKV1.
   Accept: live-proof bench account-smoke
     (ticked) 2026-12-09T17:11:48Z by d778be9d: tick-proven: live-proof lp-a9680739ebf2 bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
+    (reopened 2026-12-22 by d778be9d: the snapshot of lp-a9680739ebf2 does not contain bc3ee29d5f6c, a commit of this plan; it re-ticks from a fresh receipt)
 - [x] LP-hostinger [live] The built renet runs on hostinger and its approval verifier answers a fresh receipt.
   Depends on: AKV1.
   Accept: live-proof hostinger renet-live

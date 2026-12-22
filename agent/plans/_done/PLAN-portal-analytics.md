@@ -1,7 +1,7 @@
 # PLAN: portal analytics -- the account portal counts signups, trials and purchases, keeps the marketing attribution across the region hop, and offers a way back to the site
 
 Status: superseded -- by PLAN-funnel-metrics.md, operator ruling ASKED:2026-12-02T11:15Z
-Ruling: #75653e7f
+Ruling: #75653e7f -- the live-proof waiver of this plan: its work, and the bench proof with it, moved to PLAN-funnel-metrics.md under ASKED:2026-12-02T11:15Z
 Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: no-dep -- builds on landed portal code only; PLAN-www-funnel-truthfulness.md deletes the dead www purchase page and touches no file here

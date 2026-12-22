@@ -514,7 +514,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-cluster-live-proofs.md` | proposed | 83 | 10 | 8 | 23383 |
 | `agent/plans/PLAN-cncf-conformance.md` | approved | 60 | 3 | 2 | 10790 |
 | `agent/plans/PLAN-cold-path.md` | compacted | 52 | 0 | 0 | 4022 |
-| `agent/plans/PLAN-comparison-import.md` | approved | 41 | 4 | 2 | 6244 |
+| `agent/plans/PLAN-comparison-import.md` | approved | 48 | 6 | 2 | 6729 |
 | `agent/plans/PLAN-completion-strategy.md` | compacted | 39 | 0 | 0 | 3945 |
 | `agent/plans/PLAN-config-change-awareness.md` | approved | 216 | 2 | 18 | 41774 |
 | `agent/plans/PLAN-config-editor.md` | approved | 50 | 0 | 9 | 11750 |
@@ -574,7 +574,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-free-license.md` | approved | 128 | 1 | 12 | 32263 |
 | `agent/plans/PLAN-free-tier-org-binding.md` | approved | 100 | 10 | 6 | 14787 |
 | `agent/plans/PLAN-fu-apply.md` | approved | 85 | 11 | 3 | 11552 |
-| `agent/plans/PLAN-fu-approvals.md` | approved | 76 | 7 | 4 | 9775 |
+| `agent/plans/PLAN-fu-approvals.md` | approved | 77 | 8 | 3 | 9933 |
 | `agent/plans/PLAN-fu-cluster-apply.md` | approved | 50 | 3 | 2 | 4161 |
 | `agent/plans/PLAN-fu-cluster-rehearsal.md` | approved | 61 | 3 | 2 | 5962 |
 | `agent/plans/PLAN-fu-detection.md` | approved | 112 | 10 | 7 | 14956 |
@@ -647,7 +647,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-product-domain-rename.md` | executing | 232 | 2 | 26 | 49694 |
 | `agent/plans/PLAN-production-key-only.md` | approved | 351 | 2 | 15 | 52554 |
 | `agent/plans/PLAN-promote-mutation-runner.md` | compacted | 39 | 0 | 0 | 2977 |
-| `agent/plans/PLAN-proof-auto.md` | approved | 65 | 12 | 4 | 7593 |
+| `agent/plans/PLAN-proof-auto.md` | approved | 68 | 13 | 4 | 7771 |
 | `agent/plans/PLAN-proof-tree.md` | approved | 142 | 1 | 11 | 31291 |
 | `agent/plans/PLAN-proxied-licence-tunnel-auth-fix.md` | executing | 122 | 1 | 5 | 26489 |
 | `agent/plans/PLAN-proxy-cd-six-targets.md` | approved | 420 | 1 | 30 | 71332 |
@@ -812,7 +812,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/_done/PLAN-plan-dependencies.md` | done | 389 | 0 | 12 | 36921 |
 | `agent/plans/_done/PLAN-plan-per-pr-loop.md` | done | 121 | 0 | 16 | 19056 |
 | `agent/plans/_done/PLAN-plan-preflight.md` | done | 191 | 0 | 8 | 29808 |
-| `agent/plans/_done/PLAN-portal-analytics.md` | superseded | 74 | 10 | 0 | 15795 |
+| `agent/plans/_done/PLAN-portal-analytics.md` | superseded | 74 | 10 | 0 | 15935 |
 | `agent/plans/_done/PLAN-prepush-full-cpu.md` | done | 265 | 0 | 31 | 48580 |
 | `agent/plans/_done/PLAN-pricing-plan-model.md` | done | 65 | 0 | 4 | 10967 |
 | `agent/plans/_done/PLAN-pricing-seat-repo-caps.md` | done | 54 | 0 | 5 | 8236 |
