@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: pt
-sourceHash: "0ea3842c85219345"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "40bf503a0e83db65"
+sourceCommit: "54a95e4e9723196587d88381ced36b0292ce7682"
 ---
 
 Esta ficha reúne o que uma entidade financeira abrangida pelo [Regulamento (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) costuma copiar para o seu registo de informação sobre um prestador terceiro de serviços de TIC (Regulamento de Execução (UE) 2024/2956, modelos B_02.02, B_05.01 e B_05.02). Descreve o que o Rediacc fornece hoje. O que está previsto mas ainda não foi lançado aparece indicado como previsto. A classificação do serviço, a avaliação de criticidade e o próprio registo continuam a cargo da entidade financeira. Para o mapeamento regulamentar, consulte [NIS2 e DORA](/pt/docs/legal-nis2-dora).
@@ -19,7 +19,7 @@ Esta ficha reúne o que uma entidade financeira abrangida pelo [Regulamento (UE)
 |---|---|
 | Denominação social | {{legalName}} |
 | País de registo | Estónia |
-| Registo | Registo Comercial da Estónia (Äriregister) |
+| Registo | {{registerName}} |
 | Código de registo | {{registryCode}} |
 | EUID | A confirmar com o extrato do registo comercial estónio; fornecido a pedido |
 | Número de IVA | {{vatNumber}} |
@@ -97,7 +97,7 @@ As notificações de incidentes do Rediacc chegam aos proprietários, aos admini
 
 ### Previsto e ainda não lançado
 
-- Uma primeira notificação, em regime de melhor esforço, em 4 horas para organizações com perfil DORA.
+- Uma primeira notificação, em regime de melhor esforço, em 4 horas após o conhecimento para organizações com perfil DORA.
 - Um endereço de contacto DORA por organização, como destinatário das notificações de incidentes.
 - Rascunhos de relatórios de incidentes DORA nos modelos da Comissão, para a comunicação própria da entidade financeira.
 - O bloco de identificação do Rediacc (denominação social, código de registo, EUID e LEI, quando existir) impresso em cada notificação de incidente.

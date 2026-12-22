@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: ko
-sourceHash: "0ea3842c85219345"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "40bf503a0e83db65"
+sourceCommit: "54a95e4e9723196587d88381ced36b0292ce7682"
 ---
 
 이 시트는 [규정(EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj)에 따른 금융 기관이 ICT 제3자 서비스 제공자에 관한 정보 등록부(시행 규정(EU) 2024/2956, 템플릿 B_02.02, B_05.01, B_05.02)에 보통 옮겨 적는 항목을 정리한 것입니다. 현재 Rediacc가 실제로 제공하는 내용만 담았고, 계획 단계이며 아직 출시되지 않은 항목에는 계획 중이라고 표시했습니다. 서비스 분류, 중요도 평가, 등록부 자체는 금융 기관의 몫입니다. 규제 매핑은 [NIS2와 DORA](/ko/docs/legal-nis2-dora)를 참고하세요.
@@ -19,7 +19,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 |---|---|
 | 법인명 | {{legalName}} |
 | 등록 국가 | 에스토니아 |
-| 등록부 | 에스토니아 상업 등록부(Äriregister) |
+| 등록부 | {{registerName}} |
 | 등록 코드 | {{registryCode}} |
 | EUID | 에스토니아 사업자 등록부 발급본과 대조해 확정할 예정이며, 요청 시 제공합니다 |
 | 부가가치세 번호 | {{vatNumber}} |
@@ -97,7 +97,7 @@ Rediacc의 인시던트 통지는 영향받는 조직의 소유자, 관리자, �
 
 ### 계획 중이며 아직 출시되지 않은 항목
 
-- DORA 프로필을 쓰는 조직을 위한 4시간 이내 최선 노력 최초 통지.
+- DORA 프로필을 쓰는 조직을 위한, 인지 후 4시간 이내 최선 노력 최초 통지.
 - 인시던트 통지 수신처로서의 조직별 DORA 연락처 주소.
 - 금융 기관 자체 보고용으로, 위원회 템플릿 형식의 DORA 인시던트 보고서 초안.
 - 각 인시던트 통지에 인쇄되는 Rediacc 식별 정보 블록(법인명, 등록 코드, EUID, 보유 시 LEI).

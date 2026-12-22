@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: tr
-sourceHash: "0ea3842c85219345"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "40bf503a0e83db65"
+sourceCommit: "54a95e4e9723196587d88381ced36b0292ce7682"
 ---
 
 Bu form, [Regulation (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) kapsamındaki bir finansal kuruluşun, bir ICT üçüncü taraf hizmet sağlayıcısına ilişkin bilgi kaydına genellikle aktardığı bilgileri listeler (Implementing Regulation (EU) 2024/2956, B_02.02, B_05.01 ve B_05.02 şablonları). Rediacc'ın bugün sunduklarını belirtir. Planlanan ancak henüz yayına alınmayan öğeler planlandı olarak işaretlenmiştir. Hizmetin sınıflandırılması, kritiklik değerlendirmesi ve kaydın kendisi finansal kuruluşta kalır. Düzenleme eşlemesi için bkz. [NIS2 ve DORA](/tr/docs/legal-nis2-dora).
@@ -19,7 +19,7 @@ Bu form, [Regulation (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554
 |---|---|
 | Tüzel kişi adı | {{legalName}} |
 | Kuruluş ülkesi | Estonya |
-| Sicil | Estonya Ticaret Sicili (Äriregister) |
+| Sicil | {{registerName}} |
 | Sicil kodu | {{registryCode}} |
 | EUID | Estonya ticaret sicili özetiyle teyit edilecek; talep üzerine sağlanır |
 | KDV numarası | {{vatNumber}} |
@@ -97,7 +97,7 @@ Rediacc'ın olay bildirimleri, etkilenen organizasyonun sahiplerine, yöneticile
 
 ### Planlanan, henüz yayına alınmayan
 
-- DORA profilindeki organizasyonlar için 4 saat içinde, elinden gelen çabayla gönderilecek ilk bildirim.
+- DORA profilindeki organizasyonlar için farkına varıldıktan sonraki 4 saat içinde, elinden gelen çabayla gönderilecek ilk bildirim.
 - Olay bildirimi alıcısı olarak organizasyon başına bir DORA iletişim adresi.
 - Finansal kuruluşun kendi raporlaması için Komisyon şablonlarında DORA olay raporu taslakları.
 - Rediacc'ın kimlik bilgisi bloğunun (tüzel kişi adı, sicil kodu, EUID ve varsa LEI) her olay bildiriminde yer alması.

@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: zh
-sourceHash: "0ea3842c85219345"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "40bf503a0e83db65"
+sourceCommit: "54a95e4e9723196587d88381ced36b0292ce7682"
 ---
 
 受 [Regulation (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) 约束的金融实体，通常会把 ICT 第三方服务提供商的相关信息填入其信息登记册（实施条例 (EU) 2024/2956，模板 B_02.02、B_05.01 和 B_05.02）。本表列出 Rediacc 目前实际提供的内容，计划中但尚未上线的事项会标明“计划中”。服务分类、关键性评估和登记册本身仍由金融实体负责。监管要求的对应关系请参阅 [NIS2 与 DORA](/zh/docs/legal-nis2-dora)。
@@ -19,7 +19,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 |---|---|
 | 法定名称 | {{legalName}} |
 | 注册国家 | 爱沙尼亚 |
-| 登记机构 | 爱沙尼亚商业登记处（Äriregister） |
+| 登记机构 | {{registerName}} |
 | 注册号 | {{registryCode}} |
 | EUID | 待与爱沙尼亚商业登记摘录核对确认；可应要求提供 |
 | 增值税号 | {{vatNumber}} |
@@ -97,7 +97,7 @@ Rediacc 的事件通知会在门户中并通过电子邮件发送给受影响组
 
 ### 计划中，尚未上线
 
-- 为采用 DORA 配置的组织提供 4 小时内尽力而为的首次通知。
+- 为采用 DORA 配置的组织提供获知后 4 小时内尽力而为的首次通知。
 - 将每个组织的 DORA 联系地址作为事件通知的接收方。
 - 按欧盟委员会模板生成 DORA 事件报告草稿，供金融实体自行申报使用。
 - 在每份事件通知上印出 Rediacc 的身份信息块（法定名称、注册号、EUID，持有时包含 LEI）。

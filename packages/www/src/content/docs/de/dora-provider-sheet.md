@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: de
-sourceHash: "0ea3842c85219345"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "40bf503a0e83db65"
+sourceCommit: "54a95e4e9723196587d88381ced36b0292ce7682"
 ---
 
 Dieses Datenblatt führt auf, was ein Finanzunternehmen im Anwendungsbereich der [Verordnung (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) üblicherweise über einen IKT-Drittdienstleister in sein Informationsregister übernimmt (Durchführungsverordnung (EU) 2024/2956, Vorlagen B_02.02, B_05.01 und B_05.02). Es beschreibt, was Rediacc heute bereitstellt. Geplante, noch nicht ausgelieferte Punkte sind als geplant gekennzeichnet. Die Einstufung des Dienstes, die Kritikalitätsbewertung und das Register selbst liegen beim Finanzunternehmen. Die Zuordnung zu den Vorschriften steht unter [NIS2 und DORA](/de/docs/legal-nis2-dora).
@@ -19,7 +19,7 @@ Dieses Datenblatt führt auf, was ein Finanzunternehmen im Anwendungsbereich der
 |---|---|
 | Rechtlicher Name | {{legalName}} |
 | Registrierungsland | Estland |
-| Register | Estnisches Handelsregister (Äriregister) |
+| Register | {{registerName}} |
 | Registrierungscode | {{registryCode}} |
 | EUID | Wird mit dem Auszug aus dem estnischen Unternehmensregister abgeglichen; auf Anfrage erhältlich |
 | Umsatzsteuer-Identifikationsnummer | {{vatNumber}} |
@@ -97,7 +97,7 @@ Vorfallmeldungen von Rediacc erreichen die Inhaber, die Administratoren und den 
 
 ### Geplant und noch nicht ausgeliefert
 
-- Eine Erstmeldung nach bestem Bemühen binnen 4 Stunden für Organisationen mit DORA-Profil.
+- Eine Erstmeldung nach bestem Bemühen binnen 4 Stunden nach Kenntnis für Organisationen mit DORA-Profil.
 - Eine DORA-Kontaktadresse pro Organisation als Empfänger von Vorfallmeldungen.
 - Entwürfe von DORA-Vorfallberichten in den Vorlagen der Kommission, für die eigene Berichterstattung des Finanzunternehmens.
 - Der Identifikationsblock von Rediacc (rechtlicher Name, Registrierungscode, EUID, LEI, falls vorhanden) auf jeder Vorfallmeldung.

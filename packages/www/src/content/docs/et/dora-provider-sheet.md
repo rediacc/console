@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: et
-sourceHash: "0ea3842c85219345"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "40bf503a0e83db65"
+sourceCommit: "54a95e4e9723196587d88381ced36b0292ce7682"
 ---
 
 Sellel lehel on kokku võetud andmed, mida [määruse (EL) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) alla kuuluv finantsüksus tavaliselt kopeerib oma inforegistrisse IKT kolmanda osapoole teenuse osutaja kohta (rakendusmäärus (EL) 2024/2956, mallid B_02.02, B_05.01 ja B_05.02). Leht kirjeldab, mida Rediacc pakub praegu. Kavandatud, kuid veel kasutusele võtmata funktsioonid on märgitud kavandatuks. Teenuse klassifitseerimine, kriitilisuse hindamine ja register ise jäävad finantsüksuse vastutusele. Regulatiivse vastenduse leiad lehelt [NIS2 ja DORA](/et/docs/legal-nis2-dora).
@@ -19,7 +19,7 @@ Sellel lehel on kokku võetud andmed, mida [määruse (EL) 2022/2554](https://eu
 |---|---|
 | Juriidiline nimi | {{legalName}} |
 | Registreerimisriik | Eesti |
-| Register | Eesti äriregister (Äriregister) |
+| Register | {{registerName}} |
 | Registrikood | {{registryCode}} |
 | EUID | Kinnitatakse Eesti äriregistri väljavõtte alusel; esitatakse soovi korral |
 | KMKR number | {{vatNumber}} |
@@ -97,7 +97,7 @@ Rediacci intsidenditeated jõuavad mõjutatud organisatsiooni omanike, administr
 
 ### Kavandatud, kuid veel kasutusele võtmata
 
-- 4 tunni jooksul parima suutlikkuse piires saadetav esimene teavitus DORA profiiliga organisatsioonidele.
+- 4 tunni jooksul teadlikuks saamisest parima suutlikkuse piires saadetav esimene teavitus DORA profiiliga organisatsioonidele.
 - DORA kontaktaadress organisatsiooni kohta intsidenditeadete saajana.
 - DORA intsidendiaruannete mustandid komisjoni mallides finantsüksuse enda aruandluse jaoks.
 - Rediacci tunnusandmete plokk (juriidiline nimi, registrikood, EUID ja LEI, kui see on olemas) igal intsidenditeatel.

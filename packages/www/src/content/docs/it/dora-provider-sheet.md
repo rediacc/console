@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: it
-sourceHash: "0ea3842c85219345"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "40bf503a0e83db65"
+sourceCommit: "54a95e4e9723196587d88381ced36b0292ce7682"
 ---
 
 Questa scheda raccoglie ciò che un'entità finanziaria soggetta al [Regolamento (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) di norma riporta nel proprio registro delle informazioni su un fornitore terzo di servizi TIC (Regolamento di esecuzione (UE) 2024/2956, modelli B_02.02, B_05.01 e B_05.02). Descrive ciò che Rediacc offre oggi. Le funzionalità pianificate e non ancora rilasciate sono indicate come tali. La classificazione del servizio, la valutazione di criticità e il registro stesso restano in capo all'entità finanziaria. Per la corrispondenza normativa, vedi [NIS2 e DORA](/it/docs/legal-nis2-dora).
@@ -19,7 +19,7 @@ Questa scheda raccoglie ciò che un'entità finanziaria soggetta al [Regolamento
 |---|---|
 | Denominazione legale | {{legalName}} |
 | Paese di registrazione | Estonia |
-| Registro | Registro commerciale estone (Äriregister) |
+| Registro | {{registerName}} |
 | Codice di registro | {{registryCode}} |
 | EUID | Da confermare con l'estratto del registro delle imprese estone; fornito su richiesta |
 | Partita IVA | {{vatNumber}} |
@@ -97,7 +97,7 @@ Le notifiche di incidente di Rediacc raggiungono nel portale e via email i propr
 
 ### Pianificato e non ancora rilasciato
 
-- Una prima notifica, al meglio delle possibilità, entro 4 ore per le organizzazioni con profilo DORA.
+- Una prima notifica, al meglio delle possibilità, entro 4 ore dalla presa di conoscenza per le organizzazioni con profilo DORA.
 - Un indirizzo di contatto DORA per organizzazione come destinatario delle notifiche di incidente.
 - Bozze delle segnalazioni di incidente DORA nei modelli della Commissione, per le segnalazioni proprie dell'entità finanziaria.
 - Il blocco identificativo di Rediacc (denominazione legale, codice di registro, EUID, LEI se posseduto) stampato su ogni notifica di incidente.

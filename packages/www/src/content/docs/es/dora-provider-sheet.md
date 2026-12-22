@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: es
-sourceHash: "0ea3842c85219345"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "40bf503a0e83db65"
+sourceCommit: "54a95e4e9723196587d88381ced36b0292ce7682"
 ---
 
 Esta ficha recoge lo que una entidad financiera sujeta al [Reglamento (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) suele copiar en su registro de información sobre un proveedor terceros de servicios de TIC (Reglamento de Ejecución (UE) 2024/2956, plantillas B_02.02, B_05.01 y B_05.02). Describe lo que Rediacc ofrece hoy. Lo que está previsto y aún no se ha publicado figura como previsto. La clasificación del servicio, la evaluación de su criticidad y el propio registro corresponden a la entidad financiera. Para la correspondencia normativa, consulta [NIS2 y DORA](/es/docs/legal-nis2-dora).
@@ -19,7 +19,7 @@ Esta ficha recoge lo que una entidad financiera sujeta al [Reglamento (UE) 2022/
 |---|---|
 | Denominación legal | {{legalName}} |
 | País de registro | Estonia |
-| Registro | Registro Mercantil de Estonia (Äriregister) |
+| Registro | {{registerName}} |
 | Código de registro | {{registryCode}} |
 | EUID | Pendiente de confirmar con el extracto del registro mercantil estonio; se facilita previa solicitud |
 | Número de IVA | {{vatNumber}} |
@@ -97,7 +97,7 @@ Los avisos de incidentes de Rediacc llegan a los propietarios, a los administrad
 
 ### Previsto y aún no publicado
 
-- Un primer aviso, con el mejor esfuerzo, en 4 horas para las organizaciones con perfil DORA.
+- Un primer aviso, con el mejor esfuerzo, en las 4 horas siguientes al conocimiento del incidente para las organizaciones con perfil DORA.
 - Una dirección de contacto DORA por organización como destinataria de los avisos de incidentes.
 - Borradores de informes de incidentes DORA en las plantillas de la Comisión, para la propia notificación de la entidad financiera.
 - El bloque de identificación de Rediacc (denominación legal, código de registro, EUID y LEI, si se dispone de él) impreso en cada aviso de incidente.
