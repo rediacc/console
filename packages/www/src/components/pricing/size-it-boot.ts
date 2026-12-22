@@ -110,7 +110,8 @@ export function sizeItBoot(root: HTMLElement, config: BootConfig): void {
     counts.people <= 1 && config.alone.includes(planOf(counts)) ? 'you' : 'teams';
   const remembered = () => {
     try {
-      const size = JSON.parse(read(config.sizeKey) ?? 'null');
+      const stored = read(config.sizeKey);
+      const size = stored === null ? null : JSON.parse(stored);
       const usable = whole(size?.machines) > 0 && whole(size?.people) > 0;
       return usable ? fillIn((field) => size[field]) : null;
     } catch {
@@ -126,7 +127,7 @@ export function sizeItBoot(root: HTMLElement, config: BootConfig): void {
   // A size in the address wins over a hash; a remembered one stays under the button the visitor chose.
   const viewAt = (own: Counts) =>
     sized && chosen !== 'all' ? audienceOf(own) : (chosen ?? audienceOf(own));
-  const view = size ? viewAt(size) : (chosen ?? 'you');
+  const view = size ? viewAt(size) : chosen || 'you';
   const counts: Counts = size ?? model.defaults[view === 'teams' ? 'teams' : 'you'];
   const plan = planOf(counts);
   const audience = view === 'all' ? null : view;

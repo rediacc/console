@@ -19,10 +19,13 @@ export type SizeItPlan = 'community' | 'professional' | 'business' | 'enterprise
 
 /** Who the table is shown for: each audience shows three of the five plans. */
 export type Audience = 'you' | 'teams';
-export const AUDIENCES: readonly Audience[] = ['you', 'teams'];
+export const AUDIENCES = ['you', 'teams'] as const satisfies readonly Audience[];
 /** The switch's three buttons: an audience, or all five plans. */
 export type AudienceView = Audience | 'all';
-export const AUDIENCE_VIEWS: readonly AudienceView[] = ['you', 'teams', 'all'];
+export const AUDIENCE_VIEWS = ['you', 'teams', 'all'] as const satisfies readonly AudienceView[];
+
+/** What a visitor sees who names no audience. */
+const FIRST_VIEW: AudienceView = 'you';
 
 /** The visitor's figures: machines run, people, the largest app in GB, the number of apps. */
 export interface SizeItCounts {
@@ -33,7 +36,12 @@ export interface SizeItCounts {
 }
 /** The four sliders, in their order. */
 export type SizeItField = keyof SizeItCounts;
-export const SIZE_IT_FIELDS: readonly SizeItField[] = ['machines', 'people', 'size', 'apps'];
+export const SIZE_IT_FIELDS = [
+  'machines',
+  'people',
+  'size',
+  'apps',
+] as const satisfies readonly SizeItField[];
 
 /** What one plan holds. Machines and apps grow with its licenses; people and the app size never do. */
 export interface SizeItOffer {
@@ -197,7 +205,8 @@ export function elsewhereFor(
 }
 
 /** Every plan of the table, smallest first. */
-const PLAN_ORDER = ['free', 'community', 'professional', 'business', 'enterprise'];
+const PLAN_ORDER = ['free', 'community', 'professional', 'business', 'enterprise'] as const;
+const planRank = (plan: string): number => (PLAN_ORDER as readonly string[]).indexOf(plan);
 
 /**
  * The two columns the phone picker shows for a matched plan: the plan beside the next visible column up, or the
@@ -207,7 +216,7 @@ const PLAN_ORDER = ['free', 'community', 'professional', 'business', 'enterprise
 export function pairFor(plan: string, visible: readonly string[]): [string, string] {
   const i = visible.indexOf(plan);
   if (i >= 0) return [plan, visible[i + 1] ?? visible[i - 1] ?? plan];
-  const above = PLAN_ORDER.indexOf(plan) > PLAN_ORDER.indexOf(visible[visible.length - 1]);
+  const above = planRank(plan) > planRank(visible[visible.length - 1]);
   const [a, b = a] = above ? visible.slice(-2) : visible;
   return [a, b];
 }
@@ -359,6 +368,6 @@ export function sizeItStart(
   if (kept) {
     return { audience: chosen ?? audienceFor(model, kept), counts: kept, addressed, own: true };
   }
-  const audience = chosen ?? 'you';
+  const audience = chosen ?? FIRST_VIEW;
   return { audience, counts: viewDefaults(model, audience), addressed, own: false };
 }

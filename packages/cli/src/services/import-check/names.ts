@@ -51,7 +51,11 @@ export function engineOf(image: string): { name: string; dump?: string } | undef
 const APP_UNIT =
   /^(postgresql|mysqld?|mariadb|mongod|redis|valkey|nginx|apache2|httpd|caddy|haproxy|php[\d.]*-fpm|tomcat\d*|rabbitmq-server|elasticsearch|opensearch|influxdb|grafana-server|memcached|jenkins|gitea|clickhouse-server)([@-].*)?\.service$/;
 
-const OWN_UNIT_DIRS = ['/etc/systemd/system/', '/usr/local/lib/systemd/', '/run/systemd/system/'];
+const OWN_UNIT_DIRS = [
+  '/etc/systemd/system/',
+  '/usr/local/lib/systemd/',
+  '/run/systemd/system/',
+] as const;
 
 /** Tooling that keeps its units under /etc and is not an application to move. */
 const TOOLING_UNIT = /^(snap\.|rediacc|renet|docker|containerd|k3s|kubelet|cloud-|user@|ssh)/;

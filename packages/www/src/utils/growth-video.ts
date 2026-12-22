@@ -165,7 +165,7 @@ export function resolveGrowthFile(root: string, req: SolutionVideoRequest): stri
 /** Which source a DEV page uses for a solution video. */
 export type VideoSourceMode = 'auto' | 'preview' | 'r2';
 
-const MODES: readonly VideoSourceMode[] = ['auto', 'preview', 'r2'];
+const MODES = ['auto', 'preview', 'r2'] as const satisfies readonly VideoSourceMode[];
 let warnedMode: string | null = null;
 
 /**

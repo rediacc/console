@@ -2759,7 +2759,7 @@
           "apps": "Anwendungen",
           "unknown": "unbekannt",
           "noApps": "Keine Apps gefunden.",
-          "image": "Image",
+          "image": "Container-Image",
           "data": "Daten",
           "database": "Datenbank",
           "databaseRunning": "Datenbank (läuft)",

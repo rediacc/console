@@ -17,7 +17,11 @@ export function applySpans(scope: HTMLElement): void {
   // While the page opens, no column is lit yet (size-it-boot.ts tableBoot).
   const lit = 'booting' in dataset ? '' : String(dataset.lit);
   const runsOf = (row: HTMLElement): string[][] =>
-    isPhone ? [] : JSON.parse(String(row.dataset.merge))[dataset.audience ?? 'all'];
+    isPhone
+      ? []
+      : JSON.parse(String(row.dataset.merge))[
+          dataset.audience === undefined ? 'all' : dataset.audience
+        ];
 
   /** What a merged cell carries: its width, its row and plans for a screen reader, and where the lit plan lies. */
   const lead = (row: HTMLElement, run: string[]): Record<string, string> => {

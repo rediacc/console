@@ -2759,7 +2759,7 @@
           "apps": "Applications",
           "unknown": "inconnu",
           "noApps": "Aucune application trouvée.",
-          "image": "Image",
+          "image": "Image Docker",
           "data": "Données",
           "database": "Base de données",
           "databaseRunning": "Base de données (en cours d'exécution)",

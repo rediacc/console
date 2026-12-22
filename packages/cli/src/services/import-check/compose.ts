@@ -59,7 +59,7 @@ function volumeEntry(raw: unknown): VolumeEntry | undefined {
   }
   if (!isRecord(raw) || typeof raw.target !== 'string' || raw.type === 'tmpfs') return undefined;
   const { target } = raw;
-  const { volume: _volume, ...rest } = raw;
+  const rest = Object.fromEntries(Object.entries(raw).filter(([key]) => key !== 'volume'));
   return {
     source: typeof raw.source === 'string' ? raw.source : null,
     target,
@@ -331,7 +331,10 @@ class Rewriter {
   private isForeignVolume(volume: string): boolean {
     const declared = isRecord(this.declaredVolumes) ? this.declaredVolumes[volume] : undefined;
     if (!isRecord(declared)) return false;
-    return isRecord(declared.driver_opts) || (declared.driver ?? 'local') !== 'local';
+    return (
+      isRecord(declared.driver_opts) ||
+      ![undefined, null, 'local'].includes(declared.driver as string | null | undefined)
+    );
   }
 
   private namedVolume(name: string, entry: VolumeEntry, from: string | undefined): unknown {

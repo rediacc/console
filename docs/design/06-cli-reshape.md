@@ -35,7 +35,7 @@ rdc machine:    add remove list status setup scan-keys health repair prune conve
 rdc datastore:  create list status attach detach fork snapshot {create list} resize delete
 rdc repo:       create up down status list delete fork push pull migrate promote prune
                 secret {get list set unset}    sync {upload download status}
-                cat diff logs exec tunnel health repair flows opens
+                cat diff logs exec tunnel health repair flows opens import-check
                 replicate {status remove refresh}          (the parent also runs: `replicate <ref>`)
                 commit branch checkout log merge gc
                 resize expand trim policy {set get}
@@ -69,7 +69,7 @@ rdc doctor | notices | update | version | legal credits | legal terms | completi
 
 ### 1.1 Where the shipped tree differs from the tree this section used to draw
 
-Fifty-three differences. The first thirteen are deliberate and each is traceable to a ruling: the first seven are the vocabulary renames of fe8578c51b, the next six are individual rulings. The fourteenth (`backup strategy`) IS drift, and is recorded as such: it is what this gate exists to catch. The next two are a whole program landing after this transcript was drawn, and the rest are later additions.
+Fifty-four differences. The first thirteen are deliberate and each is traceable to a ruling: the first seven are the vocabulary renames of fe8578c51b, the next six are individual rulings. The fourteenth (`backup strategy`) IS drift, and is recorded as such: it is what this gate exists to catch. The next two are a whole program landing after this transcript was drawn, and the rest are later additions.
 
 | Was drawn as | Shipped as | Why |
 |---|---|---|
@@ -127,6 +127,7 @@ Fifty-three differences. The first thirteen are deliberate and each is traceable
 | `repo` with no `freeze` or `thaw` | `repo {freeze thaw}` | `freeze` answers 503 on the repository's hosts and pauses its write-capable containers until `thaw` or the `--max` self-thaw, so a maintenance window never serves a half-written state. `thaw` resumes what `freeze` paused and restores the routes, and leaves a repository that is not frozen as it is. |
 | `repo` with no `route` | `repo route {switch reset}` | A blue-green switch: `switch` points a grand repository's public routes at the matching containers of one of its forks with no data swap, and `reset` points them back. Both repositories keep running on their own data. |
 | no `advisory` or `stack` noun | `advisory {list show check import}` + `stack propose` | The curated-advisory program: `advisory` lists, shows and imports the signed feed (every entry verified under the signing keys shipped with the CLI) and `check` runs an advisory's probe spec over a repository's running containers. `stack propose` reads a repository's containers and proposes the stack labels the evidence supports, calling no model and storing nothing. |
+| `repo` with no `import-check` | `repo import-check` | PLAN-comparison-import CM4: looks at an existing machine, source tree or this computer without changing it, says which applications can move into a repository, and prints the changes and commands in order. It lives under `repo` because that is where the result lands; `config import-machine` copies config records and is a different job. |
 
 Four families were built by operator commits AFTER this tree was drawn. They exist in the live CLI today, so P4 recontracts them; it does not invent them. **All four were ruled on 2026-07-13** (spec/03 §9) and are folded into the §1 tree above:
 

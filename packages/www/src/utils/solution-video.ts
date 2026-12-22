@@ -62,6 +62,8 @@ function manifest(): ReturnType<typeof loadManifest> {
 const viteEnv = import.meta.env as { DEV?: boolean } | undefined;
 
 /** One log line per file that `preview` serves although it differs from the published one. */
+/** Printed for a file the manifest does not hold. */
+const NOT_PUBLISHED = 'unpublished';
 const previewLogged = new Set<string>();
 
 /**
@@ -91,7 +93,7 @@ function growthServes(
   if (!previewLogged.has(key)) {
     previewLogged.add(key);
     console.warn(
-      `[solution-video] preview: ${key} serves the latest render (${size} B), not the published file (${publishedSize ?? 'unpublished'})`
+      `[solution-video] preview: ${key} serves the latest render (${size} B), not the published file (${publishedSize ?? NOT_PUBLISHED})`
     );
   }
   return true;
