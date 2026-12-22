@@ -51,6 +51,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { normalizeSource } from '../../packages/ai-knowledge/src/source-hash.js';
+import { compareCodeUnits } from '../../packages/shared/src/mcp/schema.js';
 import { verdictRc } from '../lib/controls.js';
 import { shrinkOnlyRefusal } from '../lib/gate-shapes.js';
 
@@ -242,7 +243,7 @@ const MISSING_FILE = '.ci/config/ai-command-cards-baseline.json';
 const STALE_FILE = '.ci/config/ai-command-cards-stale.json';
 
 export function sourceHash(root: string, card: CardLike): string | null {
-  const files = [...new Set(card.sources.map((s) => s.file))].sort();
+  const files = [...new Set(card.sources.map((s) => s.file))].sort(compareCodeUnits);
   const h = createHash('sha256');
   for (const f of files) {
     const p = path.join(root, f);
@@ -375,7 +376,7 @@ function seedBaselines(root: string, inp: Input): void {
   const missing = inp.leaves
     .map((l) => l.pathKey)
     .filter((k) => !inp.cards.has(k))
-    .sort();
+    .sort(compareCodeUnits);
   fs.writeFileSync(path.join(root, MISSING_FILE), `${JSON.stringify({ missing }, null, 2)}\n`);
   if (!fs.existsSync(path.join(root, STALE_FILE))) {
     fs.writeFileSync(path.join(root, STALE_FILE), `${JSON.stringify({ stale: [] }, null, 2)}\n`);

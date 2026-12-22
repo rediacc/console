@@ -46,9 +46,8 @@ try {
   // biome.json names every plugin, and a missing file aborts the run, so the whole directory is copied.
   const plugins = fs.readdirSync(path.join(REPO_ROOT, 'biome-plugins'));
   // Every planted plugin must be in the copy, or its plant cannot fire and the control proves nothing.
-  const MIN_PLUGINS = PLANTS.length;
-  if (plugins.filter((f) => f.endsWith('.grit')).length < MIN_PLUGINS)
-    throw new Error(`VACUOUS: fewer than ${MIN_PLUGINS} .grit plugins under biome-plugins/`);
+  if (plugins.filter((f) => f.endsWith('.grit')).length < PLANTS.length)
+    throw new Error(`VACUOUS: fewer than ${PLANTS.length} .grit plugins under biome-plugins/`);
   for (const f of plugins) {
     fs.copyFileSync(
       path.join(REPO_ROOT, 'biome-plugins', f),

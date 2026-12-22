@@ -705,9 +705,10 @@ function topLevelSplit(body: string): string[] {
   let depth = 0;
   let start = 0;
   for (let i = 0; i < body.length; i++) {
-    if (body[i] === '{') depth++;
-    else if (body[i] === '}') depth--;
-    else if (body[i] === ',' && depth === 0) {
+    const ch = body[i];
+    if (ch === '{') depth++;
+    else if (ch === '}') depth--;
+    else if (ch === ',' && depth === 0) {
       parts.push(body.slice(start, i));
       start = i + 1;
     }
@@ -1973,9 +1974,9 @@ export function readLaneDurations(root: string): LaneDurations {
   const rec = doc as {
     units?: Record<string, unknown>;
     defaultUnitMs?: Record<string, unknown>;
-  };
+  } | null;
   const dflt = rec?.defaultUnitMs?.['quality-pytest'];
-  if (typeof dflt !== 'number' || !rec.units || typeof rec.units !== 'object')
+  if (typeof dflt !== 'number' || !rec?.units || typeof rec.units !== 'object')
     return {
       ok: false,
       problem: `${LANE_DURATIONS_FILE} has no units table or no defaultUnitMs for quality-pytest`,

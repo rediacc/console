@@ -16,6 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { WK_CEPH_IMAGE_REPO } from '../../../../packages/shared/src/config/well-known.generated.js';
+import { compareCodeUnits } from '../../../../packages/shared/src/mcp/schema.js';
 import { runControls } from '../../controls.js';
 import { isEntryPoint } from '../../entry-point.js';
 import { policyPath } from '../../policy-paths.js';
@@ -1088,7 +1089,7 @@ async function dockerCases(
     ub,
     cu
   );
-  const lateVersions = late.releases.map((r) => r.version).sort();
+  const lateVersions = late.releases.map((r) => r.version).sort(compareCodeUnits);
   out.push({
     name: 'docker: CONTROL a future ubuntu tag (26.10, 27.04) is no release under the fixed clock and is one past its release month',
     ok:

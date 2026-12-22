@@ -30,6 +30,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { compareCodeUnits } from '../../packages/shared/src/mcp/schema.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { requireSubmodule, submodulePath } from '../lib/submodule-presence.js';
 
@@ -114,7 +115,8 @@ function isPureCommandOrFormat(value: string): boolean {
 
 const names = (s: string, re: RegExp, group: number): Set<string> =>
   new Set([...s.matchAll(re)].map((m) => m[group]));
-const only = (a: Set<string>, b: Set<string>): string[] => [...a].filter((x) => !b.has(x)).sort();
+const only = (a: Set<string>, b: Set<string>): string[] =>
+  [...a].filter((x) => !b.has(x)).sort(compareCodeUnits);
 
 interface Control {
   name: string;
