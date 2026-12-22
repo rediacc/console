@@ -228,7 +228,33 @@ const PUBLIC_SITE_ENDPOINTS = new Set([
   '/account/api/v1/pricing/quote',
 ]);
 
-// Account API: served here only on PR previews (env.DB bound by deploy-www.sh). On stable / edge the regional workers serve it. Public marketing endpoints (contact submit, newsletter subscribe, and the exact paths of PUBLIC_SITE_ENDPOINTS) are forwarded via the ACCOUNT service binding so the forms on
+/** A public quote's number and its PDF token, in the exact shape private/account/src/routes/pricing-public.ts issues. */
+const QUOTE_PDF_PATH = /^\/account\/api\/v1\/pricing\/quotes\/PQ-\d{8}-[0-9A-HJKMNP-TV-Z]{8}\/pdf$/;
+const QUOTE_PDF_TOKEN = /^[0-9a-f]{64}$/;
+
+/**
+ * The PDF link of a public quote, or null for any other request. The account Worker builds the link on the host the
+ * quote was asked on, so a quote made on this site links and mails this site, and it is read back through the same
+ * binding that stored it. GET only, one well-formed token; any other parameter (a mail client's click tag) is dropped.
+ */
+function quotePdfRequest(request: Request, url: URL): Request | null {
+  if (request.method !== 'GET' || !QUOTE_PDF_PATH.test(url.pathname)) return null;
+  const tokens = url.searchParams.getAll('token');
+  if (tokens.length !== 1 || !QUOTE_PDF_TOKEN.test(tokens[0])) return null;
+  return new Request(`${url.origin}${url.pathname}?token=${tokens[0]}`, request);
+}
+
+/** The address is the key to the document: no cache keeps an answer, no page learns the address, no index lists it. */
+async function forwardQuotePdf(request: Request, account: Fetcher): Promise<Response> {
+  const answer = await account.fetch(request);
+  const response = new Response(answer.body, answer);
+  response.headers.set('cache-control', 'private, no-store');
+  response.headers.set('referrer-policy', 'no-referrer');
+  response.headers.set('x-robots-tag', 'noindex, nofollow');
+  return response;
+}
+
+// Account API: served here only on PR previews (env.DB bound by deploy-www.sh). On stable / edge the regional workers serve it. Public marketing endpoints (contact submit, newsletter subscribe, the exact paths of PUBLIC_SITE_ENDPOINTS and a quote's PDF link) are forwarded via the ACCOUNT service binding so the forms on
 // www.rediacc.com keep working; everything else 410s so the SPA
 // region picker routes authenticated traffic to the right region.
 function handleAccountApi(request: Request, env: Env, url: URL): Response | Promise<Response> {
@@ -242,6 +268,8 @@ function handleAccountApi(request: Request, env: Env, url: URL): Response | Prom
   if (isPublicMarketingEndpoint && env.ACCOUNT) {
     return env.ACCOUNT.fetch(request);
   }
+  const quotePdf = env.ACCOUNT && quotePdfRequest(request, url);
+  if (env.ACCOUNT && quotePdf) return forwardQuotePdf(quotePdf, env.ACCOUNT);
   return new Response(
     JSON.stringify({
       error: 'gone',

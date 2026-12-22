@@ -366,6 +366,58 @@ describe('fetch handler — /account/api/* routing', () => {
     expect(env.ACCOUNT?.fetch).not.toHaveBeenCalled();
   });
 
+  // 2026-12-22: the PDF link a quote returns and mails is on this host, and answered 410 "gone".
+  const QUOTE_PDF = '/account/api/v1/pricing/quotes/PQ-20261222-86C4Z1GT/pdf';
+  const QUOTE_TOKEN = 'a1'.repeat(32);
+
+  test("a quote's PDF link forwards to the ACCOUNT binding, uncached and without a referrer", async () => {
+    const env = mkEnv(
+      () => new Response('not found', { status: 404 }),
+      (req) =>
+        new Response(req.url, {
+          status: 200,
+          headers: {
+            'content-type': 'application/pdf',
+            'cache-control': 'public, max-age=60',
+            'referrer-policy': 'strict-origin-when-cross-origin',
+          },
+        })
+    );
+    // A click tag a mail client adds is dropped; the token is kept.
+    for (const search of [`?token=${QUOTE_TOKEN}`, `?utm_source=mail&token=${QUOTE_TOKEN}`]) {
+      const res = await hit(`${QUOTE_PDF}${search}`, env);
+      expect(res.status).toBe(200);
+      expect(await res.text()).toBe(`${WK_SITE_ORIGIN}${QUOTE_PDF}?token=${QUOTE_TOKEN}`);
+      expect(res.headers.get('content-type')).toBe('application/pdf');
+      expect(res.headers.get('cache-control')).toBe('private, no-store');
+      expect(res.headers.get('referrer-policy')).toBe('no-referrer');
+      expect(res.headers.get('x-robots-tag')).toBe('noindex, nofollow');
+    }
+  });
+
+  // CONTROL: nothing beside the exact link opens.
+  test.each([
+    ['no token', 'GET', QUOTE_PDF],
+    ['a short token', 'GET', `${QUOTE_PDF}?token=abc`],
+    ['an upper-case token', 'GET', `${QUOTE_PDF}?token=${'A1'.repeat(32)}`],
+    ['two tokens', 'GET', `${QUOTE_PDF}?token=${QUOTE_TOKEN}&token=${QUOTE_TOKEN}`],
+    ['POST', 'POST', `${QUOTE_PDF}?token=${QUOTE_TOKEN}`],
+    ['HEAD', 'HEAD', `${QUOTE_PDF}?token=${QUOTE_TOKEN}`],
+    ['no /pdf', 'GET', `${QUOTE_PDF.slice(0, -4)}?token=${QUOTE_TOKEN}`],
+    ['a longer path', 'GET', `${QUOTE_PDF}/x?token=${QUOTE_TOKEN}`],
+    ['an encoded slash', 'GET', `${QUOTE_PDF.slice(0, -4)}%2Fpdf?token=${QUOTE_TOKEN}`],
+    ['another number', 'GET', `/account/api/v1/pricing/quotes/1/pdf?token=${QUOTE_TOKEN}`],
+  ])('a quote PDF request with %s still answers 410', async (_name, method, path) => {
+    const env = mkEnv(
+      () => new Response('not found', { status: 404 }),
+      () => new Response('should not be called', { status: 500 })
+    );
+    const req = new Request(`https://${SITE_HOST}${path}`, { method });
+    const res = await worker.fetch(req, env as unknown as Parameters<typeof worker.fetch>[1]);
+    expect(res.status).toBe(410);
+    expect(env.ACCOUNT?.fetch).not.toHaveBeenCalled();
+  });
+
   test('non-marketing /account/api endpoints still 410 even with ACCOUNT bound', async () => {
     // /auth/login etc. is the SPA's responsibility — region picker decides which regional worker to hit. Forwarding it from www would skip that selection.
     const env = mkEnv(
