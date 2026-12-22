@@ -336,7 +336,7 @@ function sendPinned(url: URL, init: RequestInit | undefined, pin: Pin): Promise<
     const request = send(
       url,
       {
-        method: init?.method ?? 'GET',
+        ...(init?.method ? { method: init.method } : {}),
         headers,
         lookup: connectTo,
         ...(init?.signal ? { signal: init.signal } : {}),
