@@ -186,37 +186,28 @@ async function resolveBundled(
   return { mode: 'auto', model, quant, slots, ctx, kv, ...gpuFields(gpu), measured: false };
 }
 
-/** The choice for this box, or the refusal of a custom value that does not fit. Runs before settings write anything. */
-export async function resolveAi(
-  deps: ServerDeps,
-  machine: string,
+/** An absent or unusable GPU or catalog turns auto off with its reason; a model the operator named is refused instead. */
+function unavailable(
   request: AiRequest,
-  offline: boolean,
-  bundle?: { dir: string; manifest: BundleManifest }
-): Promise<AiRecord> {
-  if (request.kind === 'off') return off('flag');
-  const custom = request.kind === 'custom';
-  // An absent or unusable GPU or catalog turns auto off with its reason; a model the operator named is refused instead.
-  const unavailable = (reason: NonNullable<AiRecord['reason']>, detail?: string): AiRecord => {
-    if (custom) {
-      throw new ServerError(
-        t('commands.server.ai.errors.customUnavailable', {
-          reason: aiReasonText(reason, detail),
-        })
-      );
-    }
-    return off(reason, detail);
-  };
-  // An air-gapped box has no catalog to fetch; a bundle that carries models is sized from its own verified catalog.
-  const bundled = offline && !custom && (bundle?.manifest.ai?.length ?? 0) > 0 ? bundle : undefined;
-  if (offline && !bundled) return unavailable('offline');
-  const probe = await probeGpu(deps, machine);
-  if ('none' in probe) return unavailable(probe.none, probe.detail);
-  const { gpu } = probe;
-  if (bundled) return resolveBundled(deps, bundled, gpu);
-  const read = await readCatalog(deps);
-  if ('failed' in read) return unavailable('catalog', read.failed);
-  const { catalog } = read;
+  reason: NonNullable<AiRecord['reason']>,
+  detail?: string
+): AiRecord {
+  if (request.kind === 'custom') {
+    throw new ServerError(
+      t('commands.server.ai.errors.customUnavailable', {
+        reason: aiReasonText(reason, detail),
+      })
+    );
+  }
+  return off(reason, detail);
+}
+
+/** The record of a catalog-backed choice: the operator's custom values when they fit the card, else the sized tier. */
+function catalogRecord(
+  catalog: Awaited<ReturnType<typeof loadCatalog>>,
+  request: Exclude<AiRequest, { kind: 'off' }>,
+  gpu: Gpu
+): AiRecord {
   const base = { catalogSeq: catalog.seq, ...gpuFields(gpu), measured: false };
   if (request.kind === 'custom') {
     const checked = checkCustom(catalog.models, gpu.freeMiB, gpu.totalMiB, request);
@@ -232,6 +223,28 @@ export async function resolveAi(
   if (!sized.ok) return off('too-small', sized.reason);
   const { model, quant, slots, ctx, kv } = sized.choice;
   return { mode: 'auto', model, quant, slots, ctx, kv, ...base };
+}
+
+/** The choice for this box, or the refusal of a custom value that does not fit. Runs before settings write anything. */
+export async function resolveAi(
+  deps: ServerDeps,
+  machine: string,
+  request: AiRequest,
+  offline: boolean,
+  bundle?: { dir: string; manifest: BundleManifest }
+): Promise<AiRecord> {
+  if (request.kind === 'off') return off('flag');
+  const custom = request.kind === 'custom';
+  // An air-gapped box has no catalog to fetch; a bundle that carries models is sized from its own verified catalog.
+  const carriesModels = (bundle?.manifest.ai?.length ?? 0) > 0;
+  const bundled = offline && !custom && carriesModels ? bundle : undefined;
+  if (offline && !bundled) return unavailable(request, 'offline');
+  const probe = await probeGpu(deps, machine);
+  if ('none' in probe) return unavailable(request, probe.none, probe.detail);
+  if (bundled) return resolveBundled(deps, bundled, probe.gpu);
+  const read = await readCatalog(deps);
+  if ('failed' in read) return unavailable(request, 'catalog', read.failed);
+  return catalogRecord(read.catalog, request, probe.gpu);
 }
 
 /** The non-secret box values for the record; `off` carries the mode alone, so the template starts no AI service. */

@@ -174,6 +174,20 @@ export function makeFake(opts: FakeOptions = {}): Fake {
   const files: Record<string, string> = { ...opts.files };
   const uploads: string[] = [];
   const sha = (text: string) => createHash('sha256').update(text).digest('hex');
+  /** The resumed download of `body` into `dest`; the sha256 of what the file then holds. */
+  const resumeInto = (url: string, dest: string, body: string, expectedSha256: string): string => {
+    const have = files[dest];
+    // The bytes a ranged request continues from; empty when the whole body is asked for.
+    const kept = opts.releaseNoRange ? '' : (have ?? '');
+    calls.push(kept ? `release RANGE ${url} from ${kept.length}` : `release GET ${url}`);
+    files[dest] = kept + body.slice(kept.length);
+    // A continuation that does not hash to the catalog's sum is dropped and fetched whole once.
+    if (kept && sha(files[dest]) !== expectedSha256) {
+      calls.push(`release GET ${url}`);
+      files[dest] = body;
+    }
+    return sha(files[dest]);
+  };
   const resolves = [...(opts.resolveSequence ?? [['203.0.113.10']])];
   const drops: Fake['drops'] = [];
   let live: string | undefined = opts.liveCert
@@ -431,15 +445,7 @@ export function makeFake(opts: FakeOptions = {}): Fake {
         const have = files[dest];
         if (have !== undefined && sha(have) === expectedSha256)
           return Promise.resolve(expectedSha256);
-        const ranged = have !== undefined && have.length > 0 && !opts.releaseNoRange;
-        calls.push(ranged ? `release RANGE ${url} from ${have.length}` : `release GET ${url}`);
-        files[dest] = ranged ? have + body.slice(have.length) : body;
-        if (sha(files[dest]) === expectedSha256 || !ranged)
-          return Promise.resolve(sha(files[dest]));
-        // A continuation that does not hash to the catalog's sum is dropped and fetched whole once.
-        calls.push(`release GET ${url}`);
-        files[dest] = body;
-        return Promise.resolve(sha(body));
+        return Promise.resolve(resumeInto(url, dest, body, expectedSha256));
       },
     },
     uploadFile(machine, _local, remote) {

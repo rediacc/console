@@ -6,6 +6,7 @@
  */
 
 import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
+import { compareCodeUnits } from '@rediacc/shared/mcp/schema';
 import { describe, expect, it, vi } from 'vitest';
 
 const m = vi.hoisted(() => ({ version: '1.0.0', keys: [] as { alg: 'ed25519'; key: string }[] }));
@@ -49,14 +50,14 @@ async function built(
 }
 
 const objectFiles = (files: string[] | undefined) =>
-  (files ?? []).filter((f) => f.startsWith('ai/objects/')).sort();
+  (files ?? []).filter((f) => f.startsWith('ai/objects/')).sort(compareCodeUnits);
 const objectOf = (id: string) => `ai/objects/${sha(TIERS.find((t) => t.id === id)?.body ?? '')}`;
 
 describe('the all-tier AI bundle', () => {
   it('a default build lists the pointer, the manifest, every tier and the embedding model', async () => {
     const { manifest } = await built();
     const files = manifest.ai?.map((f) => f.file);
-    expect(objectFiles(files)).toEqual(TIERS.map((t) => objectOf(t.id)).sort());
+    expect(objectFiles(files)).toEqual(TIERS.map((t) => objectOf(t.id)).sort(compareCodeUnits));
     expect(files).toEqual(
       expect.arrayContaining([
         'ai/channels/stable.json',
@@ -75,14 +76,14 @@ describe('the all-tier AI bundle', () => {
   it('--ai-for-vram 12 lists the one tier a 12 GB card serves, and the embedding model', async () => {
     const { manifest } = await built({ aiForVram: '12' });
     expect(objectFiles(manifest.ai?.map((f) => f.file))).toEqual(
-      [objectOf('fx-12b'), objectOf('fx-embed')].sort()
+      [objectOf('fx-12b'), objectOf('fx-embed')].sort(compareCodeUnits)
     );
   });
 
   it('--ai-model names one tier by id and quant', async () => {
     const { manifest } = await built({ aiModel: 'fx-4b:Q4_0' });
     expect(objectFiles(manifest.ai?.map((f) => f.file))).toEqual(
-      [objectOf('fx-4b'), objectOf('fx-embed')].sort()
+      [objectOf('fx-4b'), objectOf('fx-embed')].sort(compareCodeUnits)
     );
   });
 

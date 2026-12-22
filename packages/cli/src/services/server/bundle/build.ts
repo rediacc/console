@@ -99,6 +99,33 @@ async function saveImage(
   return { ref: image.ref, digest, file: image.file, sha256: await deps.sha256File(file) };
 }
 
+/** Save every image of the bundle, in the order the template loads them. */
+async function saveImages(
+  deps: ServerDeps,
+  opts: BundleOptions,
+  arch: BundleArch
+): Promise<ManifestImage[]> {
+  const images: ManifestImage[] = [];
+  for (const image of bundleImages(serverRef(opts))) {
+    // A local `--image` is saved as it is; every other image is pulled for the target platform first.
+    const local = image.name === 'server' && opts.image !== undefined;
+    images.push(await saveImage(deps, opts.out, arch, image, !local));
+  }
+  return images;
+}
+
+/** The optional parts, fetched one after the other: CLI binaries, detection models, AI objects. */
+async function fetchExtras(
+  deps: ServerDeps,
+  opts: BundleOptions,
+  cliPlatforms: ReturnType<typeof parseCliPlatforms>
+) {
+  const cli = cliPlatforms.length > 0 ? await fetchCliBinaries(deps, opts.out, cliPlatforms) : [];
+  const models = opts.models === false ? [] : await fetchModels(deps, opts.out);
+  const ai = opts.ai === false ? [] : await fetchAi(deps, opts.out, opts);
+  return { cli, models, ai };
+}
+
 export async function serverBundle(deps: ServerDeps, opts: BundleOptions): Promise<BundleManifest> {
   const arch = opts.arch ?? DEFAULT_BUNDLE_ARCH;
   if (opts.tag && opts.image) {
@@ -109,18 +136,10 @@ export async function serverBundle(deps: ServerDeps, opts: BundleOptions): Promi
   await deps.makeDir(join(opts.out, 'images'));
   await deps.makeDir(join(opts.out, 'renet'));
 
-  const images: ManifestImage[] = [];
-  for (const image of bundleImages(serverRef(opts))) {
-    // A local `--image` is saved as it is; every other image is pulled for the target platform first.
-    const local = image.name === 'server' && opts.image !== undefined;
-    images.push(await saveImage(deps, opts.out, arch, image, !local));
-  }
-
+  const images = await saveImages(deps, opts, arch);
   const renetFile = `renet/renet-linux-${arch}`;
   const renet = await deps.renetAsset(arch, join(opts.out, renetFile));
-  const cli = cliPlatforms.length > 0 ? await fetchCliBinaries(deps, opts.out, cliPlatforms) : [];
-  const models = opts.models === false ? [] : await fetchModels(deps, opts.out);
-  const ai = opts.ai === false ? [] : await fetchAi(deps, opts.out, opts);
+  const { cli, models, ai } = await fetchExtras(deps, opts, cliPlatforms);
   const listText = imageListText(images);
   const signer = createBuildSigner();
   const manifest: BundleManifest = {

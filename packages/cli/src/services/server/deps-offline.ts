@@ -4,7 +4,7 @@
  */
 
 import { spawn } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, type Hash } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
 import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join } from 'node:path';
@@ -117,17 +117,21 @@ async function sizeOf(path: string): Promise<number> {
   return (await stat(path).catch(() => undefined))?.size ?? 0;
 }
 
-/** One pass of `downloadResume`: the bytes already in `dest` are hashed, the rest is requested with `Range` and hashed as it lands. */
-async function streamInto(url: string, dest: string, resume: boolean): Promise<string> {
-  const hash = createHash('sha256');
+/** Feed the bytes already in `dest` to `hash` when the pass resumes; how many there are. */
+async function hashPartial(hash: Hash, dest: string, resume: boolean): Promise<number> {
   const have = resume ? await sizeOf(dest) : 0;
   if (have > 0) for await (const chunk of createReadStream(dest)) hash.update(chunk as Buffer);
-  const response = await releaseGet(url, have > 0 ? { Range: `bytes=${have}-` } : undefined);
-  if (have > 0 && response.status !== 206) {
-    // The host ignored the range and sent the whole body: start the hash and the file over.
-    await response.body?.cancel();
-    return streamInto(url, dest, false);
-  }
+  return have;
+}
+
+/** Stream the body into `dest`, hashing it as it lands. */
+async function writeHashed(
+  response: Response,
+  url: string,
+  dest: string,
+  hash: Hash,
+  flags: 'a' | 'w'
+): Promise<void> {
   const sink = new Transform({
     transform(chunk: Buffer, _enc, done) {
       hash.update(chunk);
@@ -138,7 +142,7 @@ async function streamInto(url: string, dest: string, resume: boolean): Promise<s
     await pipeline(
       Readable.fromWeb(response.body as WebReadableStream),
       sink,
-      createWriteStream(dest, { flags: resume && response.status === 206 ? 'a' : 'w' })
+      createWriteStream(dest, { flags })
     );
   } catch (error) {
     // A partial file stays for the next run to continue; the failure itself is the host's.
@@ -149,6 +153,19 @@ async function streamInto(url: string, dest: string, resume: boolean): Promise<s
       })
     );
   }
+}
+
+/** One pass of `downloadResume`: the bytes already in `dest` are hashed, the rest is requested with `Range` and hashed as it lands. */
+async function streamInto(url: string, dest: string, resume: boolean): Promise<string> {
+  const hash = createHash('sha256');
+  const have = await hashPartial(hash, dest, resume);
+  const response = await releaseGet(url, have > 0 ? { Range: `bytes=${have}-` } : undefined);
+  if (have > 0 && response.status !== 206) {
+    // The host ignored the range and sent the whole body: start the hash and the file over.
+    await response.body?.cancel();
+    return streamInto(url, dest, false);
+  }
+  await writeHashed(response, url, dest, hash, resume && response.status === 206 ? 'a' : 'w');
   return hash.digest('hex');
 }
 

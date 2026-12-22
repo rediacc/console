@@ -168,7 +168,7 @@ export async function uploadBundleAi(
 }
 
 /** The upload for a recorded choice: the card the install or an earlier upgrade measured, and nothing when the record is off. */
-export async function uploadRecordedAi(
+export function uploadRecordedAi(
   deps: ServerDeps,
   where: RepoOnBox,
   dir: string,
@@ -176,7 +176,7 @@ export async function uploadRecordedAi(
   ai: AiRecord | undefined
 ): Promise<AiBundleChoice | undefined> {
   if (!ai || ai.mode === 'off' || ai.gpuFreeMiB === undefined || ai.gpuTotalMiB === undefined) {
-    return undefined;
+    return Promise.resolve(undefined);
   }
   return uploadBundleAi(deps, where, dir, manifest, {
     freeMiB: ai.gpuFreeMiB,
