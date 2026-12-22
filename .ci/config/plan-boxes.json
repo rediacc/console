@@ -3739,23 +3739,23 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 11,
-      "done": 1,
+      "open": 4,
+      "done": 8,
       "open_sigs": [
-        "0c7dd5fb",
-        "13061528",
         "1431d5fd",
         "1cd8c75e",
         "3f55c038",
-        "479e1d09",
+        "479e1d09"
+      ],
+      "done_sigs": [
+        "0c7dd5fb",
+        "13061528",
         "9261faf8",
         "a3417b01",
+        "ae61d6f5",
         "afa14d43",
         "caa0562e",
         "f56695b3"
-      ],
-      "done_sigs": [
-        "ae61d6f5"
       ]
     },
     "agent/plans/PLAN-lint-css-ci-wiring.md": {
