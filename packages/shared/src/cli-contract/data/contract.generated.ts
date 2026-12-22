@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '4517c133db9bba53';
+export const CLI_CONTRACT_VERSION = '72db9cb5faeaedbb';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "4517c133db9bba53",
+  "version": "72db9cb5faeaedbb",
   "languages": [
     "ar",
     "de",
@@ -23668,6 +23668,10 @@ export const CLI_CONTRACT: CliContract = {
       "origin": "environment"
     },
     {
+      "code": "REPO_LICENSE_CLOCK_ROLLBACK",
+      "origin": "environment"
+    },
+    {
       "code": "REPO_LICENSE_DELEGATION_CERT_EXPIRED",
       "origin": "user"
     },
@@ -23689,6 +23693,10 @@ export const CLI_CONTRACT: CliContract = {
     },
     {
       "code": "REPO_LICENSE_MACHINE_MISMATCH",
+      "origin": "user"
+    },
+    {
+      "code": "REPO_LICENSE_ORG_MISMATCH",
       "origin": "user"
     },
     {

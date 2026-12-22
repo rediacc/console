@@ -4023,7 +4023,7 @@
         "at": "2026-12-19",
         "sourceHash": "baaa77927a1927b891e4cf778aeaa33068d8e671b1e7dfd0e3ca871c775965e4"
       },
-      "sourcesHash": "55fe5d81dfe7906361401a66e921a3239720f5eff3570aafafd5d7cfd184ad55"
+      "sourcesHash": "ff1856c5d050ce4c8a2e02e1b1397d10337ac3a29502a825c085639c786bd391"
     },
     "repo secret list": {
       "purpose": "Lists the secret keys of a repository with their modes and fork policies. JSON and YAML output also carry the time of each key's last recorded change.",
@@ -4050,7 +4050,7 @@
         "at": "2026-12-19",
         "sourceHash": "baaa77927a1927b891e4cf778aeaa33068d8e671b1e7dfd0e3ca871c775965e4"
       },
-      "sourcesHash": "0d83a4d87310a42a5c947a43d012a7da0731362c9e06405f834fb6c004587600"
+      "sourcesHash": "c00b46b440d7f0d7e015a583f7d37d00e7d45a548beaca6a22cdb394ea39a21e"
     },
     "repo status": {
       "purpose": "Shows the status of a repository: mount state, Docker daemon, container count and disk usage.",
