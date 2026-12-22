@@ -1,7 +1,7 @@
 {
   "lane": "test-account-e2e",
   "of": 4,
-  "generatedAt": "2026-12-13T13:56:40.466Z",
+  "generatedAt": "2026-12-22T20:22:02.291Z",
   "legs": [
     {
       "index": 1,
@@ -64,7 +64,8 @@
         "account-e2e:25-partner-admin/25-04-deal-reauth.test.ts",
         "account-e2e:25-partner-grant/25-01-grant-flow.test.ts",
         "account-e2e:27-console/27-70-safe-mode.test.ts",
-        "account-e2e:29-agentic-ops/29-01-agentic-ops.test.ts"
+        "account-e2e:29-agentic-ops/29-01-agentic-ops.test.ts",
+        "account-e2e:16-team/16-90-live-strict-level.test.ts"
       ]
     },
     {
@@ -103,7 +104,8 @@
         "account-e2e:20-config-storage/20-14-key-roles.test.ts",
         "account-e2e:20-config-storage/20-91-live-unlock-noprf.test.ts",
         "account-e2e:27-console/27-71-live-safe-mode.test.ts",
-        "account-e2e:30-crawl/30-00-mask-url.test.ts"
+        "account-e2e:30-crawl/30-00-mask-url.test.ts",
+        "account-e2e:20-config-storage/20-94-live-config-change.test.ts"
       ]
     },
     {
