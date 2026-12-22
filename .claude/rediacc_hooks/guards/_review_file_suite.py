@@ -286,7 +286,7 @@ def rows_reaching(src, old, reached):
     def module_assign(line):
         return next((a for a in assigns if a.lineno <= line <= (a.end_lineno or a.lineno)), None)
 
-    pending = []
+    pending: list[int] = []
     at = src.find(old)
     while at >= 0:
         first = src.count("\n", 0, at) + 1

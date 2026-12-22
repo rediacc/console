@@ -8,6 +8,7 @@ from __future__ import annotations
 import http.client
 import json
 import re
+from typing import Any, cast
 
 import pytest
 
@@ -198,7 +199,7 @@ def run_prove(monkeypatch, capsys, answer: str, rc: int = 0) -> tuple[int, str, 
         login_bench.PW_ENV: PASSWORD,
         login_bench.TOTP_SEED_ENV: SEED,
     }
-    code = ndm.prove("eu", values, account, capture)
+    code = ndm.prove("eu", values, cast("Any", account), capture)
     out = capsys.readouterr()
     return code, out.out + out.err, account
 
@@ -231,9 +232,12 @@ def test_a_failed_capture_read_is_an_error(monkeypatch, capsys) -> None:
 
 def test_the_capture_child_prints_the_row(monkeypatch, capsys) -> None:
     queries: list[str] = []
-    monkeypatch.setattr(
-        login_bench, "_d1_rows", lambda sql, _target: queries.append(sql) or [row()]
-    )
+
+    def rows(sql, _target):
+        queries.append(sql)
+        return [row()]
+
+    monkeypatch.setattr(login_bench, "_d1_rows", rows)
     monkeypatch.setenv(login_bench.EMAIL_ENV, "o'member@bench.example")
     assert ndm.captured_main("2026-12-22T10:00:00", "eu") == 0
     assert json.loads(capsys.readouterr().out) == row()

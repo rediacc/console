@@ -50,9 +50,8 @@ KEYS_WITHOUT_WRAP_SQL = (
     "SELECT 1 FROM member_key_wraps w WHERE w.config_store_id = k.config_store_id "
     "AND w.user_id = k.user_id AND w.member_key_generation = k.generation)"
 )
-# A member with a current recovery slot and no passkey in ANY store (the account's own rule for the
-# code path) proves a first passkey with the member key that the recovery code opens; without the
-# key, or without its wrap for that code, an owner has to invite again. A row is one member in one store.
+# A row is one member in one store with a current recovery slot and no passkey in ANY store, which is the account's own rule for the code path.
+# Such a member proves a first passkey with the member key that the recovery code opens; without the key, or its wrap for that code, an owner has to invite again.
 RECOVERY_ONLY_SQL = (
     "SELECT COUNT(*) AS members, "
     "COALESCE(SUM(CASE WHEN k.id IS NULL THEN 1 ELSE 0 END), 0) AS without_member_key, "

@@ -190,7 +190,13 @@ class Unit:
     order: tuple[str, int] = ("", 0)
 
     def size(self) -> int:
-        return sum(map(len, (self.imported, self.run, self.wide, self.loose, self.targets)))
+        return (
+            len(self.imported)
+            + len(self.run)
+            + len(self.wide)
+            + len(self.loose)
+            + len(self.targets)
+        )
 
 
 @dataclasses.dataclass(eq=False)
@@ -362,7 +368,9 @@ class _Collector(ast.NodeVisitor):
         # A module constant reaches nothing by being bound: `_LEASE_WEIGHT_PATH = "..."`, read only by `==`, opens no file. A class it builds runs now.
         outer = (self.unit, self.scope)
         self.unit.uses.update(
-            n.func.id for n in ast.walk(value) if isinstance(n, ast.Call) and _is_name(n.func)
+            n.func.id
+            for n in ast.walk(value)
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
         )
         self.unit = self._new((only.id,))
         self.unit.const = True
@@ -520,10 +528,6 @@ def _program_names(text: str) -> set[str]:
         return set()
     names = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)}
     return names | {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)}
-
-
-def _is_name(node: ast.expr) -> bool:
-    return isinstance(node, ast.Name)
 
 
 def _module_got(value: ast.expr) -> str:
@@ -723,9 +727,10 @@ class Reader:
             if spec and spec[1] == "guard":
                 # `guard:<name>`: a name of the guard module a _push_receipts row stands for.
                 unit.loose.add(spec[2])
-            for path in self._exact_module(file, spec[1]) if spec else ():
-                unit.imported.add(path)
-                unit.targets.add((path, spec[2]))
+            if spec:
+                for path in self._exact_module(file, spec[1]):
+                    unit.imported.add(path)
+                    unit.targets.add((path, spec[2]))
             if "import " in text:
                 unit.imported.update(self._program_imports(file, text))
                 unit.loose.update(_program_names(text))
@@ -1207,9 +1212,9 @@ class Reader:
             holder = file.aliases.get(target.id, "")
             return func.file.rel in self._held(file, holder) or not holder
         if isinstance(target, ast.Attribute) and isinstance(target.value, ast.Name):
-            holder = file.aliases.get(target.value.id)
-            if holder is not None:
-                return func.file.rel in self._held(file, holder)
+            bound = file.aliases.get(target.value.id)
+            if bound is not None:
+                return func.file.rel in self._held(file, bound)
         return True
 
     def _held(self, file: File, dotted: str) -> list[str]:
