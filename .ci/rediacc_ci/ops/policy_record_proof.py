@@ -472,7 +472,9 @@ def json_value(text: str) -> object:
             if "value" in node:
                 return node["value"]
             pending.extend(node.values())
-    raise ProofError("rdc printed no value: %s" % (text.strip().splitlines() or ["nothing"])[-1])
+    raise ProofError(
+        "the CLI printed no value: %s" % (text.strip().splitlines() or ["nothing"])[-1]
+    )
 
 
 class Cli:
