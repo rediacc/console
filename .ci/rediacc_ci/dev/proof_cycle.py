@@ -720,8 +720,8 @@ PROVISION_ARGV = (
     "--no-converge",
 )
 PROVISION_TIMEOUT_S = 1800
-# The answer of a provision or a restart the do-not-touch list refuses (`proof.protected`): nothing ran, the boxes that need it are held and the target is not red.
-RC_PROTECTED = 75
+# The answer of a provision or a restart the do-not-touch list refuses (`proof.protected`): nothing ran, the boxes that need it are held and the target is not red. No process can exit with it (review 7596468a.1).
+RC_PROTECTED = 1075
 SHA256_LINE_RE = re.compile(r"^[0-9a-f]{64}$")
 
 

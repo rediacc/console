@@ -2825,6 +2825,16 @@ def test_run_provision_leaves_the_machine_alone_outside_the_night(tmp_path, monk
     assert not any("setup" in a for a in world.argvs)
 
 
+def test_no_exit_code_of_a_setup_reads_as_a_refusal(tmp_path, monkeypatch):
+    """Review 7596468a.1: a setup that fails with the refusal's own number would be held, not red."""
+    assert proof_cycle.RC_PROTECTED not in range(-64, 256)
+    tree, _local = _proof_renet(tmp_path)
+    monkeypatch.setattr(proof_cycle, "_logged", ProvisionWorld(["0" * 64], setup_rc=75))
+    rc, _detail = proof_cycle.run_provision(tree, tmp_path / "main", "hostinger", "hostinger")
+    assert rc == 75
+    assert proof_cycle.provision_outcome([("hostinger", rc, "setup failed")]).rc == 75
+
+
 def test_run_restart_runs_nothing_by_day(monkeypatch, tmp_path):
     monkeypatch.setattr(proof_cycle, "_utc_now", lambda: NOON)
     ran, (rc, cause, _fix) = restart_with(monkeypatch, tmp_path, (0, "done\n"))

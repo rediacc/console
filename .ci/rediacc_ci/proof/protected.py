@@ -26,7 +26,10 @@ RESTART_RE = re.compile(
     r"\brestart-services\b|\bmachine\s+(?:setup|provision|update|reboot)\b|\bdaemons?[ -](?:upgrade|restart)\b"
     r"|\bsystemctl\s+(?:restart|stop|kill)\b|\b(?:reboot|shutdown|poweroff)\b"
 )
-ONE_REPO_RE = re.compile(r"\brestart-services\b.*\s--repo(?:=|\s+)([^\s]+)")
+# That one clause is taken out of the text before the rest is searched, so it excuses no other restart beside it (review 7596468a.2).
+ONE_REPO_RE = re.compile(
+    r"(?:\bmachine\s+)?\brestart-services\b[^;&|\n]*\s--repo(?:=|\s+)[^\s;&|]+[^;&|\n]*"
+)
 
 
 class ProtectedListError(ValueError):
@@ -105,8 +108,7 @@ def refusal(
                     "%s on %s is on the do-not-touch list: no check or drill uses it at any hour"
                     % (named, target)
                 )
-            text = " ".join(words)
-            if RESTART_RE.search(text) and not ONE_REPO_RE.search(text):
+            if RESTART_RE.search(ONE_REPO_RE.sub(" ", " ".join(words))):
                 at = now or datetime.datetime.now(datetime.UTC)
                 if not window_open(rule, at):
                     return (

@@ -38,6 +38,23 @@ def test_a_protected_repository_is_refused_at_any_hour(shape, repo, now):
         RESTART,
         [*RDC, "machine", "setup", "hostinger", "--no-converge"],
         [*RDC, "term", "connect", "hostinger", "-c", "sudo systemctl restart docker"],
+        # Review 7596468a.2: a single-repository restart beside it does not open the day for the full one.
+        [
+            *RDC,
+            "term",
+            "connect",
+            "hostinger",
+            "-c",
+            "systemctl restart docker; rdc machine restart-services hostinger --repo nextcloud",
+        ],
+        [
+            *RDC,
+            "term",
+            "connect",
+            "hostinger",
+            "-c",
+            "rdc machine restart-services hostinger && rdc repo up x --repo nextcloud",
+        ],
     ],
 )
 def test_a_restart_of_everything_waits_for_the_night(argv):
