@@ -213,8 +213,8 @@ def _scratch_renet(tmp_path: pathlib.Path) -> pathlib.Path:
     for rel in ("scripts/pull-with-retry.sh",):
         (scratch / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(REAL_BUILD.parent / rel, scratch / rel)
-    for rel in _detector_package_dirs():
-        shutil.copytree(REAL_BUILD.parent / rel, scratch / rel, dirs_exist_ok=True)
+    for package in _detector_package_dirs():
+        shutil.copytree(REAL_BUILD.parent / package, scratch / package, dirs_exist_ok=True)
     return scratch
 
 

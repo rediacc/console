@@ -1751,7 +1751,7 @@ def test_the_same_totp_window_is_never_submitted_twice_from_one_host(tmp_path):
     with open(_lock_path(tmp_path), encoding="utf-8") as handle:
         windows = json.load(handle)["windows"]
     assert max(windows.values()) >= int(FIXED_NOW // totp.STEP)
-    slept = []
+    slept: list[float] = []
     second = FakeApi()
     login_bench.login(
         [],
@@ -1834,10 +1834,12 @@ def test_the_root_login_lock_is_reentrant_in_one_thread():
 def test_the_root_login_lock_is_reentrant_across_two_copies_of_the_module(tmp_path, monkeypatch):
     """Under `python3 -m` the running login_bench is `__main__` while bench_store imports a second copy; both must share one holder, or the nested lock blocks on its own flock (2026-12-20 hang)."""
     spec = importlib.util.spec_from_file_location("__login_bench_copy__", login_bench.__file__)
+    assert spec is not None
+    assert spec.loader is not None
     copy = importlib.util.module_from_spec(spec)
     monkeypatch.setitem(sys.modules, spec.name, copy)
     spec.loader.exec_module(copy)
-    copy.lock_dir = lambda: str(tmp_path / "lock-cache")
+    monkeypatch.setattr(copy, "lock_dir", lambda: str(tmp_path / "lock-cache"))
     assert copy is not login_bench
     done = threading.Event()
 

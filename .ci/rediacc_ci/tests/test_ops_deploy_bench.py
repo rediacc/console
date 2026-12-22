@@ -1035,9 +1035,12 @@ def test_the_default_deploy_still_runs_the_smoke_and_the_seed(monkeypatch, tmp_p
 def test_the_drill_deploy_hands_the_flag_to_the_secrets_payload(monkeypatch, tmp_path):
     seen: list[dict] = []
     events: list[str] = []
-    monkeypatch.setattr(
-        deploy_bench, "secrets_payload", lambda *_a, **k: seen.append(k) or {"K": "v"}
-    )
+
+    def secrets_payload(*_a, **k):
+        seen.append(k)
+        return {"K": "v"}
+
+    monkeypatch.setattr(deploy_bench, "secrets_payload", secrets_payload)
     _deploy_with_events(
         monkeypatch, tmp_path, events, drill_forensics_partial=True, keep_payload=True
     )

@@ -3223,16 +3223,17 @@ def _seed(db: SqliteControlDb, database: str) -> None:
             "INSERT INTO rollout (release_id, company_id, ring, status, version, finished_at) VALUES (?, ?, 'canary', ?, ?, ?)",
             [f"r{n}", cid, status, version, f"2026-12-20T00:00:0{n}Z"],
         )
-    for cid, version, action in [
+    audits: list[tuple[str | None, str, str]] = [
         (None, "4.0.1", "ring-resmoke"),
         ("c00000002", "4.0.1", "ring-resmoke"),
         ("cd33be6e4c499a226", "4.0.1", "ring-resmoke"),
         (None, "4.0.0", "ring-resmoke"),
         ("c00000001", "4.0.1", "deploy-record"),
-    ]:
+    ]
+    for company, version, action in audits:
         c.execute(
             "INSERT INTO audit (at, company_id, actor, action, detail) VALUES ('t', ?, 'a', ?, ?)",
-            [cid, action, json.dumps({"version": version})],
+            [company, action, json.dumps({"version": version})],
         )
 
 

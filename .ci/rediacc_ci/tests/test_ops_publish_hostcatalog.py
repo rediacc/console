@@ -8,7 +8,7 @@ import hashlib
 import json
 import pathlib
 import subprocess
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
@@ -448,7 +448,7 @@ def test_a_failed_upload_stops_the_run_before_the_pointer(source: pathlib.Path) 
 
 
 def test_a_refused_source_uploads_and_signs_nothing(source: pathlib.Path) -> None:
-    bad = copy.deepcopy(HOSTS)
+    bad: dict[str, Any] = copy.deepcopy(HOSTS)
     bad["hosts"][0]["class"] = 10
     (source / ph.HOSTS_FILE).write_text(json.dumps(bad))
     runner = FakeRunner()
@@ -548,4 +548,6 @@ def test_the_default_runner_sends_an_aws_step_through_the_resolver_and_nothing_e
     assert ph.run_step(upload, {}, None) == 0
     assert ph.run_step(["modelsign", "sign"], {}, None) == 0
     assert seen == [("awscli", upload), ("subprocess", ["modelsign", "sign"])]
-    assert ph.run.__kwdefaults__["runner"] is ph.run_step
+    defaults = ph.run.__kwdefaults__
+    assert defaults is not None
+    assert defaults["runner"] is ph.run_step

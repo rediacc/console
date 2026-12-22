@@ -158,7 +158,12 @@ def deploy(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(mg, "read_applied", lambda _argv, _cwd: {"0001_init"})
     monkeypatch.setattr(deploy_record, "d1_bookmark", lambda *_a: "bm-1")
-    monkeypatch.setattr(port, "_run", lambda argv: events.append(" ".join(argv)) or 0)
+
+    def run_step(argv):
+        events.append(" ".join(argv))
+        return 0
+
+    monkeypatch.setattr(port, "_run", run_step)
     monkeypatch.setattr(port, "needs_npm_install", lambda *_a: False)
     monkeypatch.setattr(port, "portal_sitekey_refusal", lambda *_a: None)
     monkeypatch.setattr(port, "check_services", lambda *_a: None)

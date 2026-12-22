@@ -14,12 +14,9 @@ def _bound_cli(monkeypatch, load):
     cli = wlfix.import_wl("wl_cli")
     core = wlfix.import_wl("wl_core")
 
-    class S:
-        pass
-
-    S.load = staticmethod(load)
+    store = type("Store", (), {"load": staticmethod(load)})
     monkeypatch.setattr(cli, "C", core)
-    monkeypatch.setattr(cli, "S", S)
+    monkeypatch.setattr(cli, "S", store)
     return cli, core
 
 

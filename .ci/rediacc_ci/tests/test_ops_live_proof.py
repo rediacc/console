@@ -581,12 +581,13 @@ def test_a_shared_box_whose_deploy_differs_from_the_shared_row_refuses_ran_by(be
         world=_shared_world(bed),
     )
     assert same.status == R.VERIFIED, same.message
+    first_id = first.row["id"]
 
     def drifted(_path: Any) -> list[dict[str, Any]]:
         rows = [bed.vm_row(), *bed.ledger()]
         return [
             {**r, "deploy": {**r["deploy"], "version_id": "renet:other@sha256:0"}}
-            if r.get("id") == first.row["id"]
+            if r.get("id") == first_id
             else r
             for r in rows
         ]

@@ -47,7 +47,9 @@ def _ctx(bench: bool = False) -> onboarding.Context:
     req = onboarding.Request(
         name="acme", region="eu", owner="o@acme.example", storage_gb=10, bench=bench
     )
-    return onboarding.Context(plan=onboarding.plan_for(req, CID), query=None, details={}, now=T0)
+    return onboarding.Context(
+        plan=onboarding.plan_for(req, CID), query=lambda *_a: [], details={}, now=T0
+    )
 
 
 def _runner(applied: list[str] | None):
@@ -107,7 +109,7 @@ def test_an_unreadable_applied_set_refuses(tmp_path: pathlib.Path) -> None:
 
     def run(argv, *, cwd=None):
         del cwd
-        return Proc(1, "", "rate limited") if "execute" in argv else Proc(0)
+        return Proc(1, "", "rate limited") if "execute" in argv else Proc(0, "", "")
 
     with pytest.raises(onboarding.OnboardingError, match="UNCHECKED"):
         _migrate(root, run)

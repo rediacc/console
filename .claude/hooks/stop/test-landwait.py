@@ -212,7 +212,7 @@ try:
     check("land_waiting: a reader failure propagates to the caller", raised, True)
 
     # The Stop hook's second net for a drainer whose watchdog died with it: `revive` asks the queue's own revive_drainer with the common dir and passes its line through.
-    asked = []
+    asked: list = []
 
     class _Revive:
         @staticmethod
@@ -247,7 +247,13 @@ try:
         LQ.revive_note(_REPO),
         "drainer: the revive check raised OSError: queue log unreadable",
     )
-    _Broken.revive_drainer = staticmethod(lambda _common: "drainer: started again")
+
+    class _Revived:
+        @staticmethod
+        def revive_drainer(_common):
+            return "drainer: started again"
+
+    LQ._land_queue = lambda: _Revived
     check(
         "revive_note: a root with no git dir is named, never raised",
         LQ.revive_note(_SCRATCH).startswith("drainer: the revive check could not run: no git dir"),
@@ -264,7 +270,8 @@ try:
     import wl_checks
 
     _saved_mod = _sys.modules.get("wl_landqueue")
-    _sys.modules["wl_landqueue"] = None  # makes `import wl_landqueue` raise ImportError
+    _modules: dict = _sys.modules
+    _modules["wl_landqueue"] = None  # makes `import wl_landqueue` raise ImportError
     try:
         line = wl_checks.revive_line(_REPO)
     finally:
@@ -278,7 +285,7 @@ try:
         line.startswith("drainer: the revive check could not run: ModuleNotFoundError"),
         True,
     )
-    LQ._land_queue = lambda: _Broken
+    LQ._land_queue = lambda: _Revived
     check(
         "revive_line: the revive note passes through",
         wl_checks.revive_line(_REPO),

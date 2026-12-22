@@ -34,7 +34,7 @@ class _Fold:
         self.items = items
 
 
-seen = []
+seen: list = []
 real_load = CLI.S.load
 
 

@@ -837,11 +837,11 @@ def test_patch_ids_cache_computes_only_the_commits_it_lacks(tmp_path, monkeypatc
         run("commit", "-q", "-m", "c%d" % i)
     run("commit", "-q", "--allow-empty", "-m", "empty")
     real_git = R.git
-    diffs = []
+    diffs: list[str] = []
 
     def spy(repo, *args, **kwargs):
         if args[:2] == ("log", "-p"):
-            diffs.append(kwargs.get("stdin"))
+            diffs.append(str(kwargs.get("stdin") or ""))
         return real_git(repo, *args, **kwargs)
 
     monkeypatch.setattr(R, "git", spy)
@@ -899,7 +899,7 @@ def test_patch_ids_cache_keeps_the_chunks_a_cut_off_run_finished(tmp_path, monke
 
     def flaky(repo, *args, **kwargs):
         if args[:2] == ("log", "-p"):
-            calls.append(kwargs.get("stdin"))
+            calls.append(str(kwargs.get("stdin") or ""))
             if len(calls) == 2:
                 return 1, ""
         return real_git(repo, *args, **kwargs)
@@ -914,7 +914,7 @@ def test_patch_ids_cache_keeps_the_chunks_a_cut_off_run_finished(tmp_path, monke
 
     def spy(repo, *args, **kwargs):
         if args[:2] == ("log", "-p"):
-            spy_calls.append(kwargs.get("stdin").split())
+            spy_calls.append(str(kwargs.get("stdin") or "").split())
         return real_git(repo, *args, **kwargs)
 
     monkeypatch.setattr(R, "git", spy)

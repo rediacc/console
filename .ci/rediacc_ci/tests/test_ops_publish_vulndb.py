@@ -746,7 +746,12 @@ def test_an_aws_step_runs_through_the_resolver_and_other_steps_do_not(
 
     monkeypatch.setattr(pv.awscli, "run", fake_run)
     other: list[list[str]] = []
-    monkeypatch.setattr(pv.pm, "_run", lambda argv, *_rest: other.append(argv) or 0)
+
+    def run_other(argv, *_rest):
+        other.append(argv)
+        return 0
+
+    monkeypatch.setattr(pv.pm, "_run", run_other)
     code = pv.run_command([pv.awscli.AWS, "s3", "cp"], {"K": "v"}, tmp_path)
     assert code == 3
     assert seen == [([pv.awscli.AWS, "s3", "cp"], {"K": "v"}, tmp_path)]
@@ -775,7 +780,9 @@ def test_run_defaults_its_runner_to_the_resolver_routing_one(
     )
     assert code == 0
     assert uploads(aws_calls)
-    assert pv.run.__kwdefaults__["runner"] is pv.run_command
+    defaults = pv.run.__kwdefaults__
+    assert defaults is not None
+    assert defaults["runner"] is pv.run_command
 
 
 def test_an_empty_argv_is_a_value_error_naming_the_problem() -> None:

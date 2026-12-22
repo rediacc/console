@@ -3963,12 +3963,17 @@ def test_lb4_the_drainer_starts_the_slim_pass_after_a_batch(common, tmp_path):
     runs = FakeRuns()
     slims = []
     lq.enqueue(common, ["b-1"], "me", None, spawn=lambda _c: None, trailers=lambda _c, _i: [])
+
+    def run_slim(c):
+        slims.append(c)
+        return "x.log"
+
     lq.drain(
         common,
         runs.batch,
         runs.then,
         run_floor=_extension_floor,
-        run_slim=lambda c: slims.append(c) or "x.log",
+        run_slim=run_slim,
     )
     assert slims == [common]
     assert "started the slim pass" in (common / "rediacc-land-queue" / "drainer.log").read_text()
@@ -3997,7 +4002,7 @@ def test_default_tip_step_runs_the_admitted_argv_through_the_heavy_wrapper(monke
     (tmp_path / "scripts" / "ci-runner" / "gates.lock.json").write_text(
         json.dumps([{"id": "check:x", "run": "npm run check:x"}])
     )
-    seen = {}
+    seen: dict[str, Any] = {}
 
     def fake_run(argv, **kwargs):
         seen["argv"], seen["kwargs"] = list(argv), kwargs

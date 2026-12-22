@@ -50,7 +50,8 @@ def _log(common):
 
 def test_a_drainer_that_died_with_an_entry_pending_is_started_again(common):
     _pending(common)
-    drainers, naps = _Drainers([-9, 0], finish=2), []
+    drainers = _Drainers([-9, 0], finish=2)
+    naps: list[float] = []
     assert lq.watch(common, run=drainers, sleep=naps.append) == 0
     assert drainers.runs == 2
     assert naps == [lq.WATCH_BACKOFF_S]
@@ -92,7 +93,8 @@ def test_control_a_drainer_that_left_the_queue_to_another_is_not_restarted(commo
 
 def test_the_watch_gives_up_after_the_deaths_in_a_row_it_allows(common):
     _pending(common)
-    drainers, naps = _Drainers([1] * 20), []
+    drainers = _Drainers([1] * 20)
+    naps: list[float] = []
     assert lq.watch(common, run=drainers, sleep=naps.append) == 1
     assert drainers.runs == lq.WATCH_RESTARTS + 1
     assert naps == [lq.WATCH_BACKOFF_S * k for k in range(1, lq.WATCH_RESTARTS + 1)]
@@ -102,7 +104,8 @@ def test_the_watch_gives_up_after_the_deaths_in_a_row_it_allows(common):
 def test_a_long_run_counts_its_death_as_the_first_again(common):
     _pending(common)
     ticks = iter(range(0, 10**6, lq.WATCH_RESET_S))
-    drainers, naps = _Drainers([1] * 8 + [0], finish=9), []
+    drainers = _Drainers([1] * 8 + [0], finish=9)
+    naps: list[float] = []
     assert lq.watch(common, run=drainers, sleep=naps.append, clock=lambda: next(ticks)) == 0
     assert naps == [lq.WATCH_BACKOFF_S] * 8, (
         "every run lasted WATCH_RESET_S, so no death is the second in a row"
@@ -121,7 +124,12 @@ def test_the_real_drainer_child_is_the_drain_command_and_main_knows_the_watch(co
     assert seen["argv"] == lq.drainer_argv(common)
     assert seen["stderr"] == str(lq._log_dir(common) / lq.DRAINER_STDERR)
     watched = []
-    monkeypatch.setattr(lq, "watch", lambda c: watched.append(c) or 0)
+
+    def watch(c):
+        watched.append(c)
+        return 0
+
+    monkeypatch.setattr(lq, "watch", watch)
     assert lq.main(["land_queue", "--watch", str(common)]) == 0
     assert watched == [str(common)]
     assert lq.watch_argv(common)[-2:] == ["--watch", str(common)]
@@ -129,7 +137,7 @@ def test_the_real_drainer_child_is_the_drain_command_and_main_knows_the_watch(co
 
 def test_status_starts_a_drainer_when_an_entry_is_pending_and_none_runs(common, capsys):
     _pending(common)
-    spawned = []
+    spawned: list = []
     assert lq.cmd_queue(["--queue", "--status"], "", common, spawn=spawned.append) == 0
     assert spawned == [common]
     assert (

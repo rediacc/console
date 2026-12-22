@@ -555,7 +555,12 @@ def test_accepted_by_tick_takes_only_a_live_verdict_for_the_same_target_and_chec
         types.SimpleNamespace(plan=PLAN_B, sig="bbbb0001", reason="", route="accept"),
     ]
     asked = []
-    tool = types.SimpleNamespace(collect=lambda _root, plans: asked.append(list(plans)) or results)
+
+    def collect(_root, plans):
+        asked.append(list(plans))
+        return results
+
+    tool = types.SimpleNamespace(collect=collect)
     monkeypatch.setattr(proof_cycle, "_hooks_module", lambda _name: tool)
     old = {**PROVEN_ROW, "id": "lp-old", "status": "VERIFIED"}
     new = {**PROVEN_ROW, "id": "lp-new", "status": "VERIFIED"}

@@ -3,6 +3,7 @@
 import dataclasses
 import json
 import subprocess
+from typing import Any, cast
 
 import pytest
 
@@ -54,7 +55,9 @@ def test_each_input_refuses_alone_and_its_unknown_refuses_too(field, value, word
     for bad in (value, None):
         if field == "idle_min" and bad is None:
             continue  # no run yet: nothing to wait for
-        got = PA.decide(dataclasses.replace(ROOMY, **{field: bad}), ("bench",))
+        got = PA.decide(
+            dataclasses.replace(ROOMY, **cast("dict[str, Any]", {field: bad})), ("bench",)
+        )
         assert not got.start, (field, bad)
         assert word in got.reason, (field, bad, got.reason)
 
@@ -99,7 +102,7 @@ def test_a_pause_in_the_main_checkout_reaches_a_second_worktree(tmp_path):
 def test_with_no_earlier_tick_the_cores_are_sampled_for_a_moment(monkeypatch):
     readings = iter([[10, 100], [40, 200]])
     monkeypatch.setattr(PA, "read_counters", lambda _cpus: next(readings))
-    slept = []
+    slept: list[float] = []
     assert PA.core_use(None, {0}, slept.append) == (pytest.approx(30.0), [40, 200])
     assert slept == [PA.SAMPLE_S]
     # CONTROL: an earlier tick is measured from, with no wait.

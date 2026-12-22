@@ -98,7 +98,7 @@ sys.stdout.write({body!r})
 sys.exit({rc})
 """
 
-UNSIGNED = {
+UNSIGNED: dict[str, object] = {
     "version": "1.2.3",
     "releaseDate": "2026-12-19T00:00:00Z",
     "releaseNotesUrl": "https://github.com/rediacc/console/releases/tag/v1.2.3",

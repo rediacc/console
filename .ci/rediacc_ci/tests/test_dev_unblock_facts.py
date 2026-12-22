@@ -1727,8 +1727,17 @@ def test_a_cut_lease_listing_prints_a_cut_line_and_suppresses_the_projection(
     monkeypatch, capsys
 ) -> None:
     called: list[str] = []
-    monkeypatch.setattr(BT, "progress", lambda: (called.append("progress") or [], ""))
-    monkeypatch.setattr(BT, "open_boxes", lambda *_a: (called.append("boxes") or {}, ""))
+
+    def progress():
+        called.append("progress")
+        return [], ""
+
+    def open_boxes(*_a):
+        called.append("boxes")
+        return {}, ""
+
+    monkeypatch.setattr(BT, "progress", progress)
+    monkeypatch.setattr(BT, "open_boxes", open_boxes)
     err = "worktree leases could not be read (rc 124): timed out after 90 s"
     BT.print_worktree_tables(me="", got=([], err, {"state": {}}, ""))
     out = capsys.readouterr().out
