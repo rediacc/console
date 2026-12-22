@@ -19,8 +19,8 @@ proofSource:
   - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
   - packages/www/src/content/docs/en/kubernetes.md
   - packages/www/src/content/docs/en/kubernetes-clusters.md
-sourceHash: "a063893ce169022a"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ebb5c8b0f43a5035"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
 
@@ -68,7 +68,7 @@ Mõõdetud otsast lõpuni meie KVM-testlaboris:
 
 Planeerida tasub pikema teisaldamisnumbriga.
 
-Varundustööriistad nagu Velero ja Kasten K10 kopeerivad klastri ja taastavad selle mujal, mis tähendab peatamist ja taastamist. Cluster API `clusterctl move` kolib klastri definitsiooni, mitte selle andmeid. Ceph RBD peegeldamine kopeerib köiteid teise klastrisse avariitaasteks, mitte klastri teisaldamiseks. Klastri fork jätab algse töötama ja võtab andmed kaasa.
+Varundustööriistad nagu Velero ja Kasten K10 varundavad klastri ja taastavad selle teise klastrisse. Cluster API `clusterctl move` kolib klastri definitsiooni, mitte selle andmeid. Ceph RBD peegeldamine kopeerib köiteid teise klastrisse avariitaasteks, mitte klastri teisaldamiseks. Klastri fork jätab algse töötama ja võtab andmed kaasa.
 
 ## Piirid
 

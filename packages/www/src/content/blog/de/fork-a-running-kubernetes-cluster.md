@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
   - packages/www/src/content/docs/en/kubernetes.md
   - packages/www/src/content/docs/en/kubernetes-clusters.md
-sourceHash: "a063893ce169022a"
+sourceHash: "ebb5c8b0f43a5035"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -68,7 +68,7 @@ Ende zu Ende gemessen in unserem KVM-Testlabor:
 
 Planen sollten Sie mit der längeren Umzugszeit.
 
-Backup-Werkzeuge wie Velero und Kasten K10 kopieren einen Cluster und stellen ihn anderswo wieder her, also Stopp und Wiederherstellung. `clusterctl move` von Cluster API verlegt die Definition des Clusters, nicht seine Daten. Ceph-RBD-Mirroring kopiert Volumes für die Notfallwiederherstellung in einen zweiten Cluster, verschiebt aber nicht den Cluster. Ein Cluster-Fork lässt das Original weiterlaufen und nimmt dessen Daten mit.
+Backup-Werkzeuge wie Velero und Kasten K10 sichern einen Cluster und stellen ihn in einem anderen wieder her. `clusterctl move` von Cluster API verlegt die Definition des Clusters, nicht seine Daten. Ceph-RBD-Mirroring kopiert Volumes für die Notfallwiederherstellung in einen zweiten Cluster, verschiebt aber nicht den Cluster. Ein Cluster-Fork lässt das Original weiterlaufen und nimmt dessen Daten mit.
 
 ## Grenzen
 

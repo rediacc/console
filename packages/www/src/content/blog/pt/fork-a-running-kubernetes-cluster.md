@@ -19,8 +19,8 @@ proofSource:
   - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
   - packages/www/src/content/docs/en/kubernetes.md
   - packages/www/src/content/docs/en/kubernetes-clusters.md
-sourceHash: "a063893ce169022a"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ebb5c8b0f43a5035"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
 
@@ -68,7 +68,7 @@ Medido de ponta a ponta no nosso laboratório de testes KVM:
 
 O valor mais longo da mudança é o que deve usar para planear.
 
-Ferramentas de cópia de segurança como o Velero e o Kasten K10 copiam um cluster e restauram-no noutro lado, o que é parar e restaurar. O `clusterctl move` do Cluster API muda a definição do cluster de sítio, não os seus dados. O mirroring RBD do Ceph copia volumes para um segundo cluster para recuperação de desastres, não move o cluster. Um fork de cluster mantém o original em execução e leva os dados consigo.
+Ferramentas de cópia de segurança como o Velero e o Kasten K10 fazem backup de um cluster e restauram-no noutro. O `clusterctl move` do Cluster API muda a definição do cluster de sítio, não os seus dados. O mirroring RBD do Ceph copia volumes para um segundo cluster para recuperação de desastres, não move o cluster. Um fork de cluster mantém o original em execução e leva os dados consigo.
 
 ## Limites
 

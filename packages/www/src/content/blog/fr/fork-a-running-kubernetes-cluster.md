@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
   - packages/www/src/content/docs/en/kubernetes.md
   - packages/www/src/content/docs/en/kubernetes-clusters.md
-sourceHash: "a063893ce169022a"
+sourceHash: "ebb5c8b0f43a5035"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -68,7 +68,7 @@ Mesures de bout en bout dans notre laboratoire de test KVM :
 
 C'est le chiffre le plus long qu'il faut retenir pour planifier un déplacement.
 
-Les outils de sauvegarde comme Velero et Kasten K10 copient un cluster et le restaurent ailleurs, ce qui revient à arrêter puis restaurer. La commande `clusterctl move` de Cluster API déplace la définition du cluster, pas ses données. La réplication Ceph RBD copie les volumes vers un second cluster pour la reprise après sinistre, ce qui ne déplace pas le cluster. Un fork de cluster laisse l'original tourner et emporte ses données.
+Les outils de sauvegarde comme Velero et Kasten K10 sauvegardent un cluster et le restaurent dans un autre. La commande `clusterctl move` de Cluster API déplace la définition du cluster, pas ses données. La réplication Ceph RBD copie les volumes vers un second cluster pour la reprise après sinistre, ce qui ne déplace pas le cluster. Un fork de cluster laisse l'original tourner et emporte ses données.
 
 ## Limites
 

@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
   - packages/www/src/content/docs/en/kubernetes.md
   - packages/www/src/content/docs/en/kubernetes-clusters.md
-sourceHash: "a063893ce169022a"
+sourceHash: "ebb5c8b0f43a5035"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -68,7 +68,7 @@ Misurato end to end nel nostro laboratorio di test KVM:
 
 Il dato più lungo sullo spostamento è quello su cui basare la pianificazione.
 
-Strumenti di backup come Velero e Kasten K10 copiano un cluster e lo ripristinano altrove: è un fermo seguito da un ripristino. `clusterctl move` di Cluster API sposta la definizione del cluster, non i suoi dati. Il mirroring RBD di Ceph copia i volumi su un secondo cluster per il disaster recovery, non sposta il cluster. Un fork del cluster lascia l'originale in esecuzione e porta con sé i dati.
+Strumenti di backup come Velero e Kasten K10 fanno il backup di un cluster e lo ripristinano in un altro. `clusterctl move` di Cluster API sposta la definizione del cluster, non i suoi dati. Il mirroring RBD di Ceph copia i volumi su un secondo cluster per il disaster recovery, non sposta il cluster. Un fork del cluster lascia l'originale in esecuzione e porta con sé i dati.
 
 ## Limiti
 

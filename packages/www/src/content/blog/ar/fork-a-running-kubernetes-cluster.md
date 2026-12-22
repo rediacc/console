@@ -19,8 +19,8 @@ proofSource:
   - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
   - packages/www/src/content/docs/en/kubernetes.md
   - packages/www/src/content/docs/en/kubernetes-clusters.md
-sourceHash: "a063893ce169022a"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ebb5c8b0f43a5035"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
 
@@ -68,7 +68,7 @@ rdc cluster migrate prod --to spare
 
 الرقم الأطول للنقل هو الذي ينبغي التخطيط على أساسه.
 
-أدوات النسخ الاحتياطي مثل Velero وKasten K10 تنسخ العنقود وتستعيده في مكان آخر، وهذا إيقاف ثم استعادة. وأمر `clusterctl move` في Cluster API ينقل تعريف العنقود لا بياناته. وخاصية Ceph RBD mirroring تنسخ وحدات التخزين إلى عنقود ثانٍ للتعافي من الكوارث، لا لنقل العنقود. أما فورك العنقود فيُبقي الأصل قيد التشغيل ويأخذ بياناته معه.
+أدوات النسخ الاحتياطي مثل Velero وKasten K10 تنشئ نسخة احتياطية للعنقود وتستعيدها إلى عنقود آخر. وأمر `clusterctl move` في Cluster API ينقل تعريف العنقود لا بياناته. وخاصية Ceph RBD mirroring تنسخ وحدات التخزين إلى عنقود ثانٍ للتعافي من الكوارث، لا لنقل العنقود. أما فورك العنقود فيُبقي الأصل قيد التشغيل ويأخذ بياناته معه.
 
 ## الحدود
 

@@ -19,8 +19,8 @@ proofSource:
   - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
   - packages/www/src/content/docs/en/kubernetes.md
   - packages/www/src/content/docs/en/kubernetes-clusters.md
-sourceHash: "a063893ce169022a"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ebb5c8b0f43a5035"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
 
@@ -68,7 +68,7 @@ rdc cluster migrate prod --to spare
 
 Планировать стоит по более длинной цифре переноса.
 
-Инструменты резервного копирования вроде Velero и Kasten K10 копируют кластер и восстанавливают его в другом месте, то есть это остановка и восстановление. `clusterctl move` из Cluster API переносит описание кластера, но не его данные. Зеркалирование Ceph RBD копирует тома во второй кластер для аварийного восстановления, но это не перенос кластера. Форк кластера оставляет оригинал работающим и забирает с собой его данные.
+Инструменты резервного копирования вроде Velero и Kasten K10 делают резервную копию кластера и восстанавливают её в другой кластер. `clusterctl move` из Cluster API переносит описание кластера, но не его данные. Зеркалирование Ceph RBD копирует тома во второй кластер для аварийного восстановления, но это не перенос кластера. Форк кластера оставляет оригинал работающим и забирает с собой его данные.
 
 ## Ограничения
 

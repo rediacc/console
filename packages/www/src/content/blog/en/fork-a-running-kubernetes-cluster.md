@@ -65,7 +65,7 @@ Measured end to end in our KVM test lab:
 
 The longer move figure is the one to plan with.
 
-Backup tools such as Velero and Kasten K10 copy a cluster and restore it elsewhere, which is a stop and restore. Cluster API's `clusterctl move` relocates the cluster's definition, not its data. Ceph RBD mirroring copies volumes to a second cluster for disaster recovery, not a move of the cluster. A cluster fork keeps the original running and brings its data along.
+Backup tools such as Velero and Kasten K10 back up a cluster and restore it into another one. Cluster API's `clusterctl move` relocates the cluster's definition, not its data. Ceph RBD mirroring copies volumes to a second cluster for disaster recovery, not a move of the cluster. A cluster fork keeps the original running and brings its data along.
 
 ## Limits
 

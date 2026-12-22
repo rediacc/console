@@ -19,8 +19,8 @@ proofSource:
   - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
   - packages/www/src/content/docs/en/kubernetes.md
   - packages/www/src/content/docs/en/kubernetes-clusters.md
-sourceHash: "a063893ce169022a"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ebb5c8b0f43a5035"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
 
@@ -68,7 +68,7 @@ KVMのテストラボで、最初から最後まで測定しました。
 
 計画に使うべきなのは、長いほうの移動時間です。
 
-VeleroやKasten K10のようなバックアップツールは、クラスターをコピーして別の場所でリストアします。つまり停止とリストアです。Cluster APIの`clusterctl move`が移すのはクラスターの定義であり、データではありません。Ceph RBDミラーリングはディザスタリカバリのためにボリュームを2つ目のクラスターへコピーするもので、クラスターの移動ではありません。クラスターのフォークなら、元のクラスターを動かしたまま、データも一緒に持っていけます。
+VeleroやKasten K10のようなバックアップツールは、クラスターをバックアップし、別のクラスターへリストアします。Cluster APIの`clusterctl move`が移すのはクラスターの定義であり、データではありません。Ceph RBDミラーリングはディザスタリカバリのためにボリュームを2つ目のクラスターへコピーするもので、クラスターの移動ではありません。クラスターのフォークなら、元のクラスターを動かしたまま、データも一緒に持っていけます。
 
 ## 限界
 

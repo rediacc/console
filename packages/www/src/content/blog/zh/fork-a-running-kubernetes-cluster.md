@@ -19,8 +19,8 @@ proofSource:
   - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
   - packages/www/src/content/docs/en/kubernetes.md
   - packages/www/src/content/docs/en/kubernetes-clusters.md
-sourceHash: "a063893ce169022a"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ebb5c8b0f43a5035"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
 
@@ -68,7 +68,7 @@ rdc cluster migrate prod --to spare
 
 做计划时应以较长的那个迁移数字为准。
 
-Velero 和 Kasten K10 这类备份工具会复制集群并在别处恢复，本质上是停机加恢复。Cluster API 的 `clusterctl move` 迁移的是集群的定义，而不是数据。Ceph RBD 镜像把卷复制到第二个集群用于灾难恢复，并不是迁移集群。集群 fork 则让原集群保持运行，同时把数据一起带过去。
+Velero 和 Kasten K10 这类备份工具会备份集群，并将其恢复到另一个集群中。Cluster API 的 `clusterctl move` 迁移的是集群的定义，而不是数据。Ceph RBD 镜像把卷复制到第二个集群用于灾难恢复，并不是迁移集群。集群 fork 则让原集群保持运行，同时把数据一起带过去。
 
 ## 局限
 

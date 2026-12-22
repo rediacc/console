@@ -19,8 +19,8 @@ proofSource:
   - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
   - packages/www/src/content/docs/en/kubernetes.md
   - packages/www/src/content/docs/en/kubernetes-clusters.md
-sourceHash: "a063893ce169022a"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ebb5c8b0f43a5035"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
 
@@ -68,7 +68,7 @@ KVM 테스트 랩에서 처음부터 끝까지 측정했습니다.
 
 계획을 세울 때는 더 긴 이동 수치를 기준으로 삼으세요.
 
-Velero나 Kasten K10 같은 백업 도구는 클러스터를 복사해 다른 곳에 복원합니다. 즉 중지 후 복원 방식입니다. Cluster API의 `clusterctl move`는 클러스터의 정의를 옮길 뿐 데이터는 옮기지 않습니다. Ceph RBD 미러링은 재해 복구를 위해 볼륨을 두 번째 클러스터로 복사하는 것이지 클러스터를 옮기는 것이 아닙니다. 클러스터 포크는 원본을 계속 실행한 채 데이터까지 함께 가져옵니다.
+Velero나 Kasten K10 같은 백업 도구는 클러스터를 백업해 다른 클러스터에 복원합니다. Cluster API의 `clusterctl move`는 클러스터의 정의를 옮길 뿐 데이터는 옮기지 않습니다. Ceph RBD 미러링은 재해 복구를 위해 볼륨을 두 번째 클러스터로 복사하는 것이지 클러스터를 옮기는 것이 아닙니다. 클러스터 포크는 원본을 계속 실행한 채 데이터까지 함께 가져옵니다.
 
 ## 한계
 

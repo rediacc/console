@@ -19,8 +19,8 @@ proofSource:
   - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
   - packages/www/src/content/docs/en/kubernetes.md
   - packages/www/src/content/docs/en/kubernetes-clusters.md
-sourceHash: "a063893ce169022a"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "ebb5c8b0f43a5035"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
 
@@ -68,7 +68,7 @@ KVM test laboratuvarımızda uçtan uca ölçüldü:
 
 Plan yaparken esas alınması gereken, uzun olan taşıma süresidir.
 
-Velero ve Kasten K10 gibi yedekleme araçları bir kümeyi kopyalayıp başka bir yerde geri yükler; bu bir durdurma ve geri yüklemedir. Cluster API'nin `clusterctl move` komutu kümenin verisini değil, tanımını taşır. Ceph RBD yansıtma, birimleri felaket kurtarma için ikinci bir kümeye kopyalar; kümeyi taşımaz. Küme fork'u ise asıl kümeyi çalışır durumda tutar ve verisini de beraberinde getirir.
+Yedekleme araçları bir kümeyi kopyalayıp başka bir yerde geri yükleyebilir. Küme fork'u, asıl küme çalışırken verisiyle birlikte ayrı bir küme oluşturur.
 
 ## Sınırlar
 
