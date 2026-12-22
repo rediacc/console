@@ -1036,7 +1036,6 @@
       "TMP_CAPACITY_MIN_FREE_INODES",
       "TRACE",
       "TRACE_HONEST_FREE_BYTES",
-
       "TRACKED_CRED_ROOT",
       "TRACKED_GLOB_SANDBOX",
       "TRANSLATION_FRESHNESS_CHANGED_FILES",
@@ -1159,6 +1158,7 @@
       "WK_DOCKER_INSTALL_DOCS",
       "WK_ELITE_REPO",
       "WK_ETC_DIR",
+      "WK_EU_PUBLIC_HOLIDAYS_URL",
       "WK_GH_API_BASE",
       "WK_GH_ORIGIN",
       "WK_GH_REPO",
@@ -1414,6 +1414,7 @@
       "CSI_SANITY_IMG",
       "CTX_BAND_DUMP",
       "CTX_BAND_STATE_DIR",
+      "D1_EXPORT_RECORD",
       "DATABASE_PATH",
       "DATASTORE",
       "DEBUG",
@@ -1490,7 +1491,6 @@
       "ONBOARD_NOTICE",
       "ONLY_IN_EXPLICIT",
       "OPS_HEALTH_LOCK_HANDOFF",
-      "ORGPOLICY_WRITE_FIXTURES",
       "PQ_CROSSLANG_WRITE",
       "PQ_KAT_FIXTURES",
       "PROBE_BUCKET",
@@ -1516,7 +1516,9 @@
       "REDIACC_LAND_CONFIRM_DIR",
       "REDIACC_LAND_LOCK_WAIT",
       "REDIACC_LAND_REPAIR",
+      "REDIACC_LAND_RESTART_WAIT",
       "REDIACC_LANE",
+      "REDIACC_LEDGER_ROOT",
       "REDIACC_LIVE_MACHINE",
       "REDIACC_MCP_REGISTRY_TARGET",
       "REDIACC_NO_DOCKER",
@@ -2176,6 +2178,7 @@
         "REDIACC_SMOKE_RESOLVE_WINDOW_S"
       ],
       ".ci/rediacc_ci/deploy/deploy_record.py": [
+        "D1_EXPORT_RECORD",
         "DEPLOY_RECORD_BRANCH",
         "DEPLOY_RECORD_OUT",
         "DEPLOY_RECORD_VERSION",
@@ -2373,7 +2376,8 @@
         "XDG_CACHE_HOME"
       ],
       ".ci/rediacc_ci/dev/land_queue.py": [
-        "PYTHONPATH"
+        "PYTHONPATH",
+        "REDIACC_LAND_RESTART_WAIT"
       ],
       ".ci/rediacc_ci/dev/land_wait.py": [
         "*name"
@@ -2728,6 +2732,7 @@
         "OAUTH_MICROSOFT_CLIENT_SECRET",
         "OBS_OTLP_CREDENTIALS",
         "REDIACC_BWS_PROFILES",
+        "REDIACC_LEDGER_ROOT",
         "REPORT_ED25519_PRIVATE_KEY",
         "REPORT_ED25519_PUBLIC_KEY",
         "ROOT_EMAIL",
@@ -3623,6 +3628,9 @@
         "GITHUB_ENV",
         "RUNNER_TEMP"
       ],
+      ".ci/rediacc_ci/tests/conftest.py": [
+        "PATH"
+      ],
       ".ci/rediacc_ci/tests/differential.py": [
         "HOME",
         "PATH",
@@ -3971,6 +3979,9 @@
         "CLOUDFLARE_ACCOUNT_ID",
         "CLOUDFLARE_API_TOKEN"
       ],
+      ".ci/rediacc_ci/tests/test_deploy_mcp.py": [
+        "PATH"
+      ],
       ".ci/rediacc_ci/tests/test_deploy_mirror_third_party_src.py": [
         "PATH"
       ],
@@ -4093,6 +4104,9 @@
         "PATH"
       ],
       ".ci/rediacc_ci/tests/test_drills_vm_check.py": [
+        "PATH"
+      ],
+      ".ci/rediacc_ci/tests/test_drills_vm_check_land.py": [
         "PATH"
       ],
       ".ci/rediacc_ci/tests/test_enterprise_add.py": [
