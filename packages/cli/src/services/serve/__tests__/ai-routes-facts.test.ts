@@ -445,7 +445,12 @@ describe("the chat route's conversation facts", () => {
       expect(card.toolCallId).toBe('up-1-which');
       // The turn ends on the card, as on ask_user: the model makes no second call beside it.
       expect(first.map((e) => e.type)).not.toContain('text_delta');
-      expect(card.questions[0]?.options.map((o) => o.label)).toEqual(['shop', 'shop:trial']);
+      // The repo of the stopped call leads on purpose: alphabetical order once left it off the card.
+      expect(card.questions[0]?.options.map((o) => o.label)).toEqual([
+        'shop:trial',
+        'shop',
+        'None of these',
+      ]);
       // The card is held like the model's own, so its answer is judged and becomes a fact.
       const second = await events(hono, {
         conversationId: 'conv-q',
