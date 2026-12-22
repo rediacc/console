@@ -1241,13 +1241,15 @@ def top_steps(lines):
     return [m.group(1) for m in found if m and m.group(1) in ALL_STEPS]
 
 
-def land_all(repo, shas, calls, *, messages=None, box_text=None, **kw):
+def land_all(repo, shas, calls, *, messages=None, box_text=None, lease_id="lease1", **kw):
     lines: list[str] = []
-    plan = run.LandPlan(repo, "lease1", [], shas, messages or {})
+    plan = run.LandPlan(repo, lease_id, [], shas, messages or {})
     kw.setdefault("shard_check", NOOP_GATE)
     kw.setdefault("after", lambda _live, _me, **_kw: 0)
     # The narrow stand-ins of these tests are run whole; the landing cut has its own cases (test_dev_land_part4.py).
     kw.setdefault("narrow_gates", None)
+    # The narrow set runs in every landing that lands or still owes a commit; a case that is not about it takes a green stand-in.
+    kw.setdefault("narrow", "true #")
     rc = run.land_all(plan, "d778", calls.steps(box_text), emit=lines.append, **kw)
     return rc, lines
 
@@ -1304,12 +1306,13 @@ def test_all_check_runs_each_box_accept_and_the_land_check_trailer(repo):
         calls,
         messages={sha: message},
         box_text=lambda p, s: BOX_TEXT if (p, s) == ("PLAN-fx.md", "abcd1234") else None,
-        narrow=("touch narrow.ran"),
+        narrow="touch narrow.ran #",
     )
     assert rc == 0, lines
     for name in ("accept.ran", "accept2.ran", "landcheck.ran"):
         assert (repo / name).is_file(), lines
-    assert not (repo / "narrow.ran").exists()
+    # A lease's own accept commands run beside the narrow set, never instead of it (lease d778be9d-1765, 2026-12-22: two vitest files ran and none of its 112 gates).
+    assert (repo / "narrow.ran").is_file(), lines
     assert "step check touch accept.ran rc=0 0s" in lines, lines
 
 
@@ -1330,6 +1333,51 @@ def test_all_with_nothing_to_land_runs_no_check_and_still_collects(repo):
     assert rc == 0, lines
     assert not (repo / "narrow.ran").exists()
     assert calls.ran == ["judge", "review-commit", "gc"]
+
+
+def test_all_a_land_resumed_after_a_red_check_runs_the_check_it_still_owes(repo):
+    """2026-12-22, lease d778be9d-1765: the check was red, the second `land` found no commit to pick, ran no check, ticked the boxes and collected the lease."""
+    message = boxed_message("Land-Check: test -f fixed\n")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    calls = Calls(repo)
+    rc, lines = land_all(repo, [sha], calls, messages={sha: message})
+    assert rc == 1, lines
+    rc, lines = land_all(repo, [], calls)
+    assert rc == 1, lines
+    assert any(line.startswith("step check test -f fixed rc=1") for line in lines), lines
+    assert calls.ran == [], "a check that is still red ticks and collects nothing"
+    (repo / "fixed").write_text("")
+    rc, lines = land_all(repo, [], calls)
+    assert rc == 0, lines
+    assert any(line.startswith("step check test -f fixed rc=0") for line in lines), lines
+    assert calls.ran == ["judge", "review-commit", "gc"]
+    rc, lines = land_all(repo, [], Calls(repo))
+    assert rc == 0, lines
+    assert not any("test -f fixed" in line for line in lines), "a green check is owed no more"
+
+
+def test_all_an_owed_check_that_cannot_be_read_refuses(repo):
+    path = run.owed_path(repo, "lease-x")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("{")
+    assert run.read_owed(repo, "lease-x") == (
+        None,
+        "the check lease-x still owes (%s) cannot be read" % path,
+    )
+
+
+def test_all_a_change_of_the_shared_source_rebuilds_its_dist_before_the_check(repo, monkeypatch):
+    built = []
+    monkeypatch.setattr(run, "rebuild_shared", lambda live, _emit: built.append(str(live)) or 0)
+    message = boxed_message("Land-Check: true\n")
+    sha = new_lease_commit(repo, {"packages/shared/src/ai/x.ts": "x\n"}, message)
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
+    assert rc == 0, lines
+    assert built == [str(repo)], lines
+    other = lease_commit(repo, {"code.txt": "c\n"}, message)
+    rc, lines = land_all(repo, [other], Calls(repo), messages={other: message})
+    assert rc == 0, lines
+    assert built == [str(repo)], "CONTROL: no shared source moved, so nothing is rebuilt"
 
 
 def test_all_a_red_check_stops_with_the_lease_kept(repo):
@@ -2640,7 +2688,7 @@ def test_batch_ticks_exactly_what_single_landings_tick(tmp_path):
     for n, message in enumerate(messages, 1):
         sha = new_lease_commit(single, {"f%d.txt" % n: "x\n"}, message)
         calls = Calls(single)
-        land_all(single, [sha], calls, messages={sha: message}, narrow=narrow)
+        land_all(single, [sha], calls, messages={sha: message}, narrow=narrow, lease_id="l%d" % n)
         ran_single.append(calls.ran)
     batch = _fresh(tmp_path / "batch")
     made = [
@@ -3241,6 +3289,8 @@ def _land_in_thread(repo, name, sha, message, calls, out):
             emit=lines.append,
             shard_check=NOOP_GATE,
             after=lambda _live, _me, **_kw: 0,
+            narrow="true #",
+            narrow_gates=None,
         )
         out[name] = (rc, lines)
 
@@ -3309,6 +3359,8 @@ def test_a43284ad_a_second_land_out_of_queue_time_is_refused_naming_the_holder(
             emit=lines.append,
             shard_check=NOOP_GATE,
             after=lambda _live, _me, **_kw: 0,
+            narrow="true #",
+            narrow_gates=None,
         )
     finally:
         go.write_text("")
@@ -3415,6 +3467,8 @@ def test_picks_of_two_lands_never_interleave(repo, monkeypatch):
             emit=lines.append,
             shard_check=NOOP_GATE,
             after=lambda _live, _me, **_kw: 0,
+            narrow="true #",
+            narrow_gates=None,
         )
         out[name] = (rc, lines)
 
@@ -3454,6 +3508,8 @@ def test_a_red_check_over_a_moved_checkout_runs_again_under_the_lock(repo, monke
     locked: list[bool] = []
 
     def fake_bash(live, command):
+        if command.startswith("true "):
+            return subprocess.CompletedProcess(command, 0, "", "")
         locked.append(run.land_lock_path(live).exists())
         if len(locked) == 1:
             live_commit(pathlib.Path(live), {"doc.md": "moved\n"}, "chore: another land")
@@ -3473,6 +3529,8 @@ def test_a_red_rerun_over_a_checkout_moved_again_is_void(repo, monkeypatch):
     calls: list[str] = []
 
     def fake_bash(live, command):
+        if command.startswith("true "):
+            return subprocess.CompletedProcess(command, 0, "", "")
         calls.append(command)
         live_commit(
             pathlib.Path(live), {"doc.md": "moved %d\n" % len(calls)}, "chore: another land"
@@ -3494,6 +3552,8 @@ def test_control_a_red_rerun_over_a_checkout_not_moved_again_names_no_second_mov
     calls: list[str] = []
 
     def fake_bash(live, command):
+        if command.startswith("true "):
+            return subprocess.CompletedProcess(command, 0, "", "")
         calls.append(command)
         if len(calls) == 1:
             live_commit(pathlib.Path(live), {"doc.md": "moved\n"}, "chore: another land")
@@ -3511,6 +3571,8 @@ def test_control_a_red_check_over_an_unmoved_checkout_is_final(repo, monkeypatch
     calls: list[str] = []
 
     def fake_bash(_live, command):
+        if command.startswith("true "):
+            return subprocess.CompletedProcess(command, 0, "", "")
         calls.append(command)
         return subprocess.CompletedProcess(command, 1, "", "red")
 
@@ -3670,8 +3732,8 @@ def test_all_a_base_run_over_a_checkout_another_land_moved_is_no_verdict(repo, m
     assert "check: new red after the picks (1): check:old" in lines, lines
 
 
-def test_all_a_box_accept_check_runs_no_base(repo, tmp_path):
-    """Control: a lease checked by its own Accept commands runs no narrow and so no base."""
+def test_all_a_box_accept_check_runs_the_narrow_and_its_base_too(repo, tmp_path):
+    """A lease that names its own Accept commands is judged by the gates as well, against the tree before its picks; until 2026-12-22 such a lease ran no gate at all."""
     narrow, runs = fake_ci(tmp_path, [("check:old", True)])
     sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
     rc, lines = land_all(
@@ -3683,8 +3745,26 @@ def test_all_a_box_accept_check_runs_no_base(repo, tmp_path):
         narrow=narrow,
     )
     assert rc == 0, lines
-    assert runs() == []
-    assert not any(line.startswith("base: ") for line in lines), lines
+    assert len(runs()) == 2, "one run over the base, one after the picks"
+    assert (repo / "accept.ran").is_file(), lines
+    assert "check: red after the picks (1): check:old" in lines, lines
+    assert "check: new red after the picks (0): none" in lines, lines
+
+
+def test_all_a_box_accept_does_not_hide_a_new_red_gate(repo, tmp_path):
+    narrow, _runs = fake_ci(tmp_path, [("check:new", "breaks.txt")])
+    sha = new_lease_commit(repo, {"breaks.txt": "x\n"}, boxed_message())
+    calls = Calls(repo)
+    rc, lines = land_all(
+        repo,
+        [sha],
+        calls,
+        messages={sha: boxed_message()},
+        box_text=lambda _p, _s: BOX_TEXT,
+        narrow=narrow,
+    )
+    assert rc == 1, lines
+    assert calls.ran == [], lines
 
 
 def test_batch_a_gate_red_before_the_picks_does_not_withhold_any_tick(repo, tmp_path):
@@ -5316,6 +5396,8 @@ def test_all_closes_the_items_with_the_landed_shas_in_one_step(repo):
         emit=lines.append,
         shard_check=NOOP_GATE,
         after=lambda _live, _me, **_kw: 0,
+        narrow="true #",
+        narrow_gates=None,
     )
     assert rc == 0, lines
     assert seen == [[sh(repo, "rev-parse", "HEAD")]]
@@ -5496,6 +5578,8 @@ def test_all_a_refused_close_items_makes_the_land_exit_1(repo):
         emit=lines.append,
         shard_check=NOOP_GATE,
         after=lambda _live, _me, **_kw: 0,
+        narrow="true #",
+        narrow_gates=None,
     )
     assert rc == 1, lines
     assert "step close-items rc=1 0s" in lines, lines
@@ -7164,7 +7248,8 @@ def test_8120eb6a_all_marks_the_check_phase_for_the_length_of_the_check(repo, mo
     seen: list = []
 
     def fake_bash(live, command):
-        seen.append(land_phase.lease_in_check(land_phase_common(live), "lease1"))
+        if command == "the-check":
+            seen.append(land_phase.lease_in_check(land_phase_common(live), "lease1"))
         return subprocess.CompletedProcess(command, 0, "", "")
 
     monkeypatch.setattr(run, "_bash", fake_bash)
@@ -7584,7 +7669,8 @@ def test_bb6_a_green_landing_runs_judge_between_check_and_after_picks_with_its_a
     assert [row["command"] for row in calls.accepts_seen[0]] == [
         "touch accept.ran",
         "touch accept2.ran",
-    ], "the judge is handed the accept results the check ran"
+        "true #",
+    ], "the judge is handed the accept results the check ran, the narrow set's last"
     assert all(row["rc"] == 0 and row["sig"] == "abcd1234" for row in calls.accepts_seen[0])
     assert (repo / "agent/plans/PLAN-fx.md").read_text() == "ticked\n", (
         "a `tick` verdict is written"

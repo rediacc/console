@@ -2639,7 +2639,8 @@ def _check(run, ctx, box_text, narrow, messages, lock, base=None, narrow_gates=N
     if not messages:
         run.emit("note: no commit landed, so the check step runs nothing")
         return True
-    commands = check_commands(messages, box_text, run.emit) or [narrow]
+    # The narrow set runs beside the lease's own accept commands, as a batch's gate run does: until 2026-12-22 a lease that named one skipped every gate (d778be9d-1765: two vitest files ran, none of its 112 gates).
+    commands = [*check_commands(messages, box_text, run.emit), narrow]
     if ctx.migrations:
         commands.append(JOURNAL_CHECK)
     for command in commands:
@@ -2672,6 +2673,57 @@ def _check(run, ctx, box_text, narrow, messages, lock, base=None, narrow_gates=N
             )
             return False
     return True
+
+
+OWED_DIR = "rediacc-land-owed"
+
+
+def owed_path(live, lease_id) -> pathlib.Path:
+    """`<git-common-dir>/rediacc-land-owed/<lease>.json`: the check a landing still owes for commits already on HEAD."""
+    return land_lock_path(live).with_name(OWED_DIR) / ("%s.json" % lease_id)
+
+
+def read_owed(live, lease_id):
+    """`(owed, problem)`: the record `write_owed` left, None when there is none. A record that cannot be read is a problem and never "nothing owed"."""
+    path = owed_path(live, lease_id)
+    if not path.is_file():
+        return None, ""
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        owed = {
+            "messages": [str(m) for m in doc["messages"]],
+            "paths": [str(x) for x in doc["paths"]],
+            "at": str(doc["at"]),
+            "migrations": bool(doc["migrations"]),
+        }
+    except (OSError, ValueError, KeyError, TypeError):
+        return None, "the check %s still owes (%s) cannot be read" % (lease_id, path)
+    return owed, ""
+
+
+def write_owed(live, lease_id, owed) -> None:
+    """Record, before the first check command runs, what the picks on HEAD still owe; `clear_owed` removes it after a green check. A landing stopped in between (a red check, a kill) picks nothing the next time, and until 2026-12-22 it then checked nothing, ticked the boxes and collected the lease."""
+    path = owed_path(live, lease_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_suffix(".tmp")
+    part.write_text(json.dumps(owed, indent=1), encoding="utf-8")
+    part.replace(path)
+
+
+def clear_owed(live, lease_id) -> None:
+    owed_path(live, lease_id).unlink(missing_ok=True)
+
+
+SHARED_SRC = "packages/shared/src/"
+SHARED_BUILD = "npm run build:packages"
+
+
+def rebuild_shared(live, emit) -> int:
+    """Rebuild `packages/shared/dist` in the checkout: the accept commands of a lease that changed the shared source read the dist of the commit before it (provider.test.ts of lease d778be9d-1765 went red on a function the new source exports)."""
+    done = _bash(live, SHARED_BUILD)
+    if done.returncode:
+        emit((done.stderr or done.stdout).strip()[-TAIL:])
+    return done.returncode
 
 
 def _record_accept(run, messages, command, rc):
@@ -2857,17 +2909,26 @@ def _land_all_locked(plan, me, steps, run, **kw):
     emit = run.emit
     lock = kw["lock"]
     base = None
+    owed, problem = read_owed(plan.live, plan.lease_id)
+    if problem:
+        emit("refused: %s; read it, then remove it by hand; nothing was picked" % problem)
+        return 1
     planned = _lease_messages(plan)
     paths = _lease_paths(plan) or None
-    if any(planned) and not check_commands(planned, steps.box_text, _quiet):
+    if any(planned) or owed:
         commands = kw["narrow_gates"]
         if isinstance(commands, GateCommands) and commands.lazy_base and commands.pinned:
             # The batch's lazy base (`_batch_base`) for a single lease: the eager base below ran 1014 to 2010 s before the picks (2026-12-21, the d778 video and floor lands) for a reading needed only when a gate is red after them.
-            at = git(plan.live, "rev-parse", "HEAD").stdout.strip()
+            # A resumed landing is judged against the commit before its first picks, never against a HEAD that holds them.
+            at = owed["at"] if owed else git(plan.live, "rev-parse", "HEAD").stdout.strip()
             base = LazyBase(plan.live, commands, at, emit)
             emit(
                 "base: lazy: a gate red after the picks is read at %s in a copy pinned there (HEAD's committed tree); none runs before the picks"
                 % at[:12]
+            )
+        elif owed:
+            emit(
+                "base: the picks of the stopped landing are on HEAD, so no base is read and every red counts"
             )
         else:
             cut = landing_narrow(plan.live, kw["narrow"], commands, emit, paths)
@@ -2909,6 +2970,32 @@ def _land_all_locked(plan, me, steps, run, **kw):
             "stop: the shard placement or the commit of its manifests failed; the lease is landed and not checked or ticked"
         )
         return 1
+    if owed:
+        emit(
+            "note: a landing of %s stopped before a green check, so its commits already on HEAD are checked now"
+            % plan.lease_id
+        )
+        messages = list(dict.fromkeys([*owed["messages"], *messages]))
+        paths = sorted({*owed["paths"], *(paths or ())}) or None
+        ctx.migrations = ctx.migrations or owed["migrations"]
+    if messages:
+        write_owed(
+            plan.live,
+            plan.lease_id,
+            {
+                "messages": messages,
+                "paths": list(paths or ()),
+                "at": owed["at"] if owed else before,
+                "migrations": bool(ctx.migrations),
+            },
+        )
+        if any(x.startswith(SHARED_SRC) for x in paths or ()) and run.step(
+            "build shared", rebuild_shared(plan.live, emit)
+        ):
+            emit(
+                "stop: the shared package does not build; the picks stay landed and the lease is kept"
+            )
+            return 1
     if run.step(
         "check",
         0
@@ -2918,6 +3005,7 @@ def _land_all_locked(plan, me, steps, run, **kw):
         else 1,
     ):
         return 1
+    clear_owed(plan.live, plan.lease_id)
     lock.end_gates()
     if _retake(lock, run, "lease %s is landed and checked green" % plan.lease_id):
         return 1
