@@ -2135,6 +2135,8 @@ class EarlyFloors:
         )
         self.futures: dict[str, concurrent.futures.Future] = {}
         self.stopped = threading.Event()
+        # How `_RestartCheck` names this worker while a floor runs.
+        self.step = "the early floors"
 
     def start(self, leases, root="."):
         """Floor each `(lease_id, tree, base)` not already floored or running; `root` is the main checkout the re-seed reads."""
@@ -2858,6 +2860,10 @@ def _then_alive(common, entry):
 def _run_then_entry(common, entry, batch_rc, run_then):
     """Run one entry's then-step and close the entry; the then log opens with the batch rc."""
     n = entry["n"]
+    # `_RestartCheck` names the step this thread runs and how long it has run.
+    current: Any = threading.current_thread()
+    current.then_step = "then %s of entry %d" % (entry.get("then"), n)
+    current.then_began = time.monotonic()
     then_path = _log_dir(common) / ("%d.then.log" % n)
     with open(then_path, "a", encoding="utf-8") as out:
         out.write(
@@ -2917,7 +2923,11 @@ def _dispatch_then(common, entry, batch_rc, run_then):
         _pending_path(common, kind).write_text(
             json.dumps({"n": entry["n"], "batch_rc": batch_rc}), encoding="utf-8"
         )
-    thread = threading.Thread(target=_then_worker, args=(common, kind, run_then))
+    thread = threading.Thread(
+        target=_then_worker,
+        args=(common, kind, run_then),
+        name="then %s worker of entry %d" % (kind, entry["n"]),
+    )
     thread.start()
     return thread
 
@@ -4571,13 +4581,38 @@ except OSError:
     LOADED_IDENTITY = None
 
 
-class _RestartCheck:
-    """Between entries: re-execute the drainer when its code changed since it loaded."""
+def _restart_wait_s():
+    """`REDIACC_LAND_RESTART_WAIT` in seconds when it is a positive number, else `RESTART_WAIT_S`."""
+    raw = os.environ.get("REDIACC_LAND_RESTART_WAIT", "")
+    try:
+        value = float(raw)
+    except ValueError:
+        return RESTART_WAIT_S
+    return value if value > 0 else RESTART_WAIT_S
 
-    def __init__(self, common, identity, reexec):
+
+# A drainer whose code changed waits for its running then-steps before it re-executes, but no longer than this per then-step: from 15:59Z on 2026-12-21 one drainer waited on "1 running then-step(s)" for 8 hours and never loaded the new code. A then-step past the bound is named and left to run on as an orphan of the new image (its child runs in its own session), and the restart goes ahead (`REDIACC_LAND_RESTART_WAIT` sets it in seconds).
+RESTART_WAIT_S = 1800.0
+
+
+def _worker_step(worker):
+    """`(what it runs, monotonic start or None)` of one drainer worker: a then-step thread names the step it runs (`_run_then_entry` marks the thread), any other worker its `step` attribute or its thread name."""
+    step = getattr(worker, "then_step", None) or getattr(worker, "step", None)
+    began = getattr(worker, "then_began", None)
+    if not step:
+        step = getattr(worker, "name", None) or type(worker).__name__
+    return str(step), began
+
+
+class _RestartCheck:
+    """Between entries: re-execute the drainer when its code changed since it loaded. While then-steps run it waits, names each one with its running time on every check (each batch), and restarts anyway once every one still running has run past the restart bound (`_restart_wait_s`)."""
+
+    def __init__(self, common, identity, reexec, clock=None):
         self.common = common
         self.identity = identity
         self.reexec = reexec
+        self.clock = time.monotonic if clock is None else clock
+        self.first_seen: dict = {}
         self.loaded = LOADED_IDENTITY
         self.waiting_named = False
         if self.loaded is None:
@@ -4605,16 +4640,33 @@ class _RestartCheck:
         if current == self.loaded:
             return
         live = [w for w in workers if w.is_alive()]
-        if live:
-            if not self.waiting_named:
-                _drainer_log(
-                    self.common,
-                    "drainer: code changed since start; the restart waits for %d running then-step(s)"
-                    % len(live),
-                )
-                self.waiting_named = True
+        bound = _restart_wait_s()
+        now = self.clock()
+        ages = []
+        seen_now = {}
+        for worker in live:
+            step, began = _worker_step(worker)
+            key = (id(worker), step)
+            seen_now[key] = self.first_seen.get(key, now if began is None else began)
+            ages.append((step, now - seen_now[key]))
+        # A worker idle at this check starts its clock again when it next runs.
+        self.first_seen = seen_now
+        young = [(step, age) for step, age in ages if age < bound]
+        if young:
+            _drainer_log(
+                self.common,
+                "drainer: code changed since start; the restart waits for %d running then-step(s): %s; it restarts anyway once each has run past %d s (REDIACC_LAND_RESTART_WAIT)"
+                % (len(live), _named_ages(ages), bound),
+            )
+            self.waiting_named = True
             return
         argv = drainer_argv(self.common)
+        if ages:
+            _drainer_log(
+                self.common,
+                "drainer: code changed since start, restarting past %d running then-step(s) over the %d s bound (REDIACC_LAND_RESTART_WAIT), left to run on: %s"
+                % (len(ages), bound, _named_ages(ages)),
+            )
         _drainer_log(
             self.common, "drainer: code changed since start, restarting: %s" % " ".join(argv)
         )
@@ -4628,6 +4680,10 @@ class _RestartCheck:
             )
             self.loaded = current
             self.waiting_named = False
+
+
+def _named_ages(ages):
+    return ", ".join("%s (running %d s)" % (step, age) for step, age in ages)
 
 
 def _seed_canary(n, entry, rc, path, touching, run_canary):
