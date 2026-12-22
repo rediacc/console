@@ -168,7 +168,7 @@ describe('invokedDirectly', () => {
     try {
       const link = join(dir, 'link.js');
       symlinkSync(script, link);
-      const run = spawnSync(process.execPath, [link], { encoding: 'utf8' });
+      const run = spawnSync(process.execPath, [link], { encoding: 'utf8', timeout: 50_000 });
       expect(run.status).toBe(0);
       expect(run.stdout).toContain('Content Accuracy Validation');
     } finally {
