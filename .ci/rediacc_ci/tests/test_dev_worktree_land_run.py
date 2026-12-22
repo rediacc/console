@@ -1419,6 +1419,24 @@ def test_all_generate_commits_once_when_an_output_moved(repo):
     assert "PR-TASK: 1" in sh(repo, "log", "-1", "--format=%B")
 
 
+def test_all_never_runs_a_generator_the_registry_calls_not_deterministic(repo):
+    """2026-12-22: a lease changed pins.json, and the landing ran `pins -- bump` for two pinned tools and committed half of one bump."""
+    registry_fixture(repo, marker=True)
+    path = repo / ".ci" / "config" / "generated-artifacts.json"
+    registry = json.loads(path.read_text(encoding="utf-8"))
+    registry["artifacts"][0]["deterministic"] = False
+    path.write_text(_json(registry), encoding="utf-8")
+    sh(repo, "commit", "-q", "-m", "chore: a bump is no generator", "--", str(path))
+    message = boxed_message("Land-Check: true\n")
+    sha = lease_commit(repo, {"contract/input.txt": "lease\n"}, message)
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
+    assert rc == 0, lines
+    assert not (repo / "generator.ran").exists()
+    assert (repo / CONTRACT).read_text() == "{\"generated\": 'base'}\n"
+    assert any(line.startswith("note: contract is not deterministic") for line in lines), lines
+    assert run._generator_artifacts(repo, ["contract/input.txt"]) == []
+
+
 def test_all_generate_commits_nothing_when_no_output_moved(repo):
     registry_fixture(repo)
     message = boxed_message("Land-Check: true\n")

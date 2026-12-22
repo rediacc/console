@@ -2570,6 +2570,13 @@ def _choose(run, artifacts, paths, seen):
                 % (artifact["id"], ", ".join(hit[:3]))
             )
             continue
+        if artifact.get("deterministic") is False:
+            # A pin bump fetches the newest release, so a landing would upgrade a tool nobody asked for.
+            run.emit(
+                "note: %s is not deterministic, so landing does not run its generator (%s)"
+                % (artifact["id"], ", ".join(hit[:3]))
+            )
+            continue
         if artifact["id"] in LANE_GENERATED:
             run.emit(
                 "note: %s needs a lane, so the generate step skips it; place_shards places the lanes the coverage gate names"
@@ -4033,6 +4040,8 @@ def _generator_artifacts(live, paths):
     for artifact in _registry(live).get("artifacts", []):
         inputs, skip = artifact.get("inputs", []), artifact.get("inputs_exclude", [])
         if not artifact.get("generator") or artifact.get("hand_reviewed"):
+            continue
+        if artifact.get("deterministic") is False:
             continue
         if str(artifact["generator"]).startswith(HAND_EDITED):
             continue
