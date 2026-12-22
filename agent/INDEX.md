@@ -707,7 +707,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-sma-chat-loop.md` | approved | 154 | 11 | 9 | 37061 |
 | `agent/plans/PLAN-sma-command-knowledge.md` | approved | 172 | 9 | 13 | 41431 |
 | `agent/plans/PLAN-sma-content-translation.md` | approved | 162 | 10 | 10 | 32485 |
-| `agent/plans/PLAN-sma-executor-cost.md` | approved | 171 | 16 | 8 | 37781 |
+| `agent/plans/PLAN-sma-executor-cost.md` | approved | 172 | 15 | 9 | 37917 |
 | `agent/plans/PLAN-sma-foundation.md` | approved | 122 | 3 | 9 | 26218 |
 | `agent/plans/PLAN-sma-gpu-check.md` | approved | 121 | 10 | 3 | 26726 |
 | `agent/plans/PLAN-sma-guardrails.md` | approved | 209 | 13 | 13 | 45249 |
