@@ -19,6 +19,7 @@ import {
   docOnlyReason,
   exactGateReaders,
   exactRunsFor,
+  expectOf,
   fileClass,
   floorGateReaders,
   floorReadersFor,
@@ -1231,6 +1232,60 @@ check(
     'starved remainder still gives one minimum',
     stepDeadline(now, now + 100_000, 5) === now + 60_000
   );
+}
+
+// Measured gate walls bound a gate, and the reserve for later steps is their expected walls (batches 2875, 2910).
+{
+  const durations: Record<string, { ewma: number; recent: number[] }> = {};
+  const steps: Step[] = [];
+  for (let i = 0; i < 30; i++) {
+    durations[`check:g${i}`] = { ewma: 10_000, recent: [10_000] };
+    steps.push({ kind: 'gate', label: `gate g${i}`, run: `npm run check:g${i}` });
+  }
+  durations['check:g7'] = { ewma: 117_000, recent: [117_000, 80_000] };
+  // Simulated lane: virtual clock, each step takes its real wall; judged means no step passed its own deadline.
+  const lane = (bound: number, wall: (i: number) => number) => {
+    const deadline = bound * 1000;
+    let now = 0;
+    for (const [i, s] of steps.entries()) {
+      const laterMs = steps
+        .slice(i + 1)
+        .reduce((a, x) => a + (expectOf(x, durations)?.typicalMs ?? 0), 0);
+      const dl = stepDeadline(now, deadline, steps.length - 1 - i, {
+        laterMs,
+        ownMs: expectOf(s, durations)?.ownMs,
+      });
+      if (now + wall(i) > dl) return { judged: false, at: i };
+      now += wall(i);
+    }
+    return { judged: true, at: steps.length };
+  };
+  const real = (i: number) => (i === 7 ? 120_000 : 10_000);
+  check(
+    'lane of 30 gates with one 120 s gate finishes judged under 1200 s',
+    lane(1200, real).judged
+  );
+  check(
+    'CONTROL: without measured walls the same lane is cut at the 120 s gate',
+    (() => {
+      let now = 0;
+      for (const [i] of steps.entries()) {
+        const dl = stepDeadline(now, 1_200_000, steps.length - 1 - i);
+        if (now + real(i) > dl) return true;
+        now += real(i);
+      }
+      return false;
+    })()
+  );
+  check(
+    'CONTROL: a lane whose sum exceeds the timeout is still cut, unjudged',
+    !lane(200, real).judged
+  );
+  check(
+    'expectOf: non-gate has no expectation',
+    expectOf({ kind: 'pytest', label: 'p' }, durations) === undefined
+  );
+  check('expectOf: own cap is 1.5 x recent max', expectOf(steps[7], durations)?.ownMs === 175_500);
 }
 
 // #99bb9b17: the hook scripts run side by side, each in its own TMPDIR; a script past the bound is named and the rest still report.

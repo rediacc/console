@@ -1084,16 +1084,70 @@ export function clearFloorReceipt(gitDir: string): void {
   fs.rmSync(path.join(gitDir, FLOOR_RECEIPT_FILE), { force: true });
 }
 
+/** The file in the tree's git dir holding the whole output of the last run. */
+export const FULL_LOG_FILE = 'verify-changed-full.log';
+
 /** The least share of the bound a step is held back for, per step still to run after the current one in its lane. */
 export const MIN_STEP_S = 60;
 
 /**
  * The deadline one step runs under: the run's deadline less a reserve of MIN_STEP_S for each step still to run after it in its lane, so a long step (pytest over many hook tests) cannot leave the later ones of its lane seconds. The step may still use everything else; the reserve never pushes the deadline past the run's own or below one MIN_STEP_S of its own. The run's deadline stays the hard bound, and a step cut by its share reads NOT FINISHED under its own name.
  */
-export function stepDeadline(now: number, deadline: number, stepsAfter: number): number {
+export function stepDeadline(
+  now: number,
+  deadline: number,
+  stepsAfter: number,
+  expect?: { laterMs?: number; ownMs?: number }
+): number {
   const left = deadline - now;
-  const own = Math.max(MIN_STEP_S * 1000, left - stepsAfter * MIN_STEP_S * 1000);
+  // Measured 2026-12-21 (batches 2875, 2910): 20+ gates in one lane left each a 60 s share, so check:deps (up to 259 s) was cut at 781 s of a 1200 s bound. With measured walls the reserve is what the later steps are expected to take, and the step keeps at least its own measured cap.
+  const reserve = expect?.laterMs ?? stepsAfter * MIN_STEP_S * 1000;
+  const floor = Math.max(MIN_STEP_S * 1000, expect?.ownMs ?? 0);
+  const own = Math.max(floor, left - reserve);
   return now + Math.min(left, own);
+}
+
+/** What a step is expected to take: `ownMs` is the cap it may use at least (1.5 x the largest recent wall, never under MIN_STEP_S; 300 s when never measured), `typicalMs` what it leaves reserved for the steps behind it. Only gates are measured; other kinds keep the flat share. */
+export interface StepExpect {
+  ownMs: number;
+  typicalMs: number;
+}
+
+const UNMEASURED_OWN_MS = 300_000;
+const UNMEASURED_TYPICAL_MS = 30_000;
+
+/** Reads gate-durations.json from the first of DIRS that has one: gate id -> its recent walls and ewma. */
+export function readGateDurations(
+  dirs: readonly string[]
+): Record<string, { ewma?: number; recent?: number[] }> {
+  for (const d of dirs) {
+    try {
+      return JSON.parse(
+        fs.readFileSync(path.join(d, '.ci', 'cache', 'gate-durations.json'), 'utf8')
+      );
+    } catch {
+      /* no cache here: try the next tree */
+    }
+  }
+  return {};
+}
+
+/** The expectation for STEP from DURATIONS; undefined for a step that is not a gate. */
+export function expectOf(
+  step: Step,
+  durations: Record<string, { ewma?: number; recent?: number[] }>
+): StepExpect | undefined {
+  if (step.kind !== 'gate') return undefined;
+  const id = /npm run ([\w:.-]+)/.exec(step.run)?.[1];
+  const d = id ? durations[id] : undefined;
+  const walls = (d?.recent ?? []).filter((n) => Number.isFinite(n) && n > 0);
+  if (!d || walls.length === 0)
+    return { ownMs: UNMEASURED_OWN_MS, typicalMs: UNMEASURED_TYPICAL_MS };
+  const max = Math.max(...walls);
+  return {
+    ownMs: Math.max(MIN_STEP_S * 1000, Math.round(max * 1.5)),
+    typicalMs: Math.max(1000, Math.round(d.ewma ?? max)),
+  };
 }
 
 /** The `-k` grace `runBounded` hands `timeout`: the KILL follows the TERM by this many seconds. */
@@ -2164,8 +2218,13 @@ export function laneOf(step: Step): string {
  */
 export async function runLanes<R extends object>(
   steps: readonly Step[],
-  exec: (step: Step, stepsAfter: number) => Promise<R>,
-  onDone: (step: Step, r: R & { startMs: number; endMs: number }) => void = () => {}
+  exec: (
+    step: Step,
+    stepsAfter: number,
+    expect?: { laterMs?: number; ownMs?: number }
+  ) => Promise<R>,
+  onDone: (step: Step, r: R & { startMs: number; endMs: number }) => void = () => {},
+  expectFor: (step: Step) => StepExpect | undefined = () => undefined
 ): Promise<(R & { startMs: number; endMs: number })[]> {
   const t0 = Date.now();
   const out: (R & { startMs: number; endMs: number })[] = new Array(steps.length);
@@ -2177,7 +2236,15 @@ export async function runLanes<R extends object>(
     [...lanes.values()].map(async (idx) => {
       for (const [n, i] of idx.entries()) {
         const startMs = Date.now() - t0;
-        const r = await exec(steps[i], idx.length - 1 - n);
+        const later = idx.slice(n + 1).map((j) => steps[j]);
+        const own = expectFor(steps[i]);
+        // The reserve is measured only when the step and every later one are measured gates; any other mix keeps the flat share.
+        const laterE = later.map(expectFor);
+        const laterMs =
+          own && laterE.every((e) => e !== undefined)
+            ? laterE.reduce((a, e) => a + (e?.typicalMs ?? 0), 0)
+            : undefined;
+        const r = await exec(steps[i], idx.length - 1 - n, { laterMs, ownMs: own?.ownMs });
         out[i] = { ...r, startMs, endMs: Date.now() - t0 };
         onDone(steps[i], out[i]);
       }
@@ -2390,11 +2457,22 @@ export async function main(argv: string[], root: string = REPO_ROOT): Promise<nu
       clearFloorReceipt(gitDir);
     }
     const lanes = new Set(steps.map(laneOf)).size;
+    const commonDir = gitIn(root, [
+      'rev-parse',
+      '--path-format=absolute',
+      '--git-common-dir',
+    ]).trim();
+    const durations = readGateDurations([root, path.dirname(commonDir)]);
+    // The full output of every step, kept beside the lock (the entry log keeps only the tail of the run).
+    const fullLog = path.join(gitDir, FULL_LOG_FILE);
+    // tree-write: safe the git dir of the verified tree, which no gate reads as tree content
+    fs.writeFileSync(fullLog, '');
+    process.stdout.write(`verify: full output of every step: ${fullLog}\n`);
     process.stdout.write(`verify: ${steps.length} step(s) in ${lanes} lane(s), side by side\n`);
     const ran = await runLanes(
       steps,
-      (step, after) =>
-        execute(step, root, changed, stepDeadline(Date.now(), deadline, after), base, opts),
+      (step, after, expect) =>
+        execute(step, root, changed, stepDeadline(Date.now(), deadline, after, expect), base, opts),
       (step, r) => {
         if (queueFloor && r.rc === 0 && !r.notFinished && r.deferred?.length) {
           const file = writeDeferral(gitDir, {
@@ -2409,10 +2487,12 @@ export async function main(argv: string[], root: string = REPO_ROOT): Promise<nu
           );
         }
         const out = r.output ?? '';
-        process.stdout.write(
-          `--- ${step.label.slice(0, 160)} (+${(r.startMs / 1000).toFixed(1)}s..+${(r.endMs / 1000).toFixed(1)}s rc=${r.rc})\n${out}${out && !out.endsWith('\n') ? '\n' : ''}`
-        );
-      }
+        const block = `--- ${step.label.slice(0, 160)} (+${(r.startMs / 1000).toFixed(1)}s..+${(r.endMs / 1000).toFixed(1)}s rc=${r.rc})\n${out}${out && !out.endsWith('\n') ? '\n' : ''}`;
+        process.stdout.write(block);
+        // tree-write: safe the git dir of the verified tree, which no gate reads as tree content
+        fs.appendFileSync(fullLog, block);
+      },
+      (step) => expectOf(step, durations)
     );
     const results: Result[] = ran.map((r, i) => ({
       ...r,
