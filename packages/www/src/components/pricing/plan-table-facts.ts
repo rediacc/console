@@ -372,6 +372,8 @@ const FACTS: Readonly<Record<RowId, (ctx: FactContext) => Fact>> = {
   orgSso: ({ code }) => flag(PLAN_FEATURES[code].orgSso),
   // No plan flag: the console shows audit to paid orgs (audit-visibility.service.ts reads PLAN_METADATA.paid).
   auditLog: ({ code }) => flag(PLAN_METADATA[code].paid),
+  // The binding is to an organization, so the no-account Free license has none (R1); every organization has it.
+  repoOwnership: ({ isFree }) => (isFree ? { kind: 'notApplicable' } : { kind: 'repoOwnership' }),
   domainsJit: ({ code }) => flag(MERGED_FLAGS.domainsJit.every((f) => PLAN_FEATURES[code][f])),
   ssoDirectory: ({ code }) => flag(MERGED_FLAGS.ssoDirectory.every((f) => PLAN_FEATURES[code][f])),
 };

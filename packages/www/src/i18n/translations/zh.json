@@ -2783,6 +2783,10 @@
             "label": "审计日志",
             "tip": "记录谁在账户中做了什么，用于审查和合规。"
           },
+          "repoOwnership": {
+            "label": "仓库所有权保护",
+            "tip": "仓库与最先为其取得许可证的组织绑定，因此其他免费账户无法接管。付费组织只能按所属组织的安全级别允许的方式接管。标准：证明持有仓库自身的密钥，之后有 {{standardDays}} 天供所有者提出异议。加固：同上，期限为 {{hardenedDays}} 天。严格：仅限所有者或支持团队批准。没有证明记录的仓库始终需要所有者或支持团队批准。每次转移都会记录在案，并通过电子邮件通知所有者和安全联系人。"
+          },
           "orgSso": {
             "label": "使用你的身份提供商登录（SSO）",
             "tip": "团队成员使用公司的身份提供商（OIDC）登录，无需单独的密码：Professional（免费或付费）、Business 和 Enterprise。"
@@ -2895,6 +2899,7 @@
           "checkpointSetup": "每个一次服务器部署",
           "freeProUsers": "{{n}}（教育和开源项目为 {{special}}）",
           "keyEverywhere": "控制台、AI 代理、本地 rdc 和 MCP",
+          "repoOwnership": "始终归属您的组织：免费账户无法接管，付费组织也只能按您的安全级别允许的方式接管。",
           "quoteDefault": "按报价约定（默认 {{value}}）",
           "hostedQuoteDefault": "Rediacc 托管，按报价约定（默认 {{size}}）"
         },

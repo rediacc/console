@@ -1328,6 +1328,10 @@
             "label": "Audit log",
             "tip": "A record of who did what in the account, for reviews and compliance."
           },
+          "repoOwnership": {
+            "label": "Repository ownership protection",
+            "tip": "A repository is tied to the organization that first licensed it, so another free account cannot take it over. A paid organization can take it over only by the path the owning organization's security level allows. Standard: proof of the repository's own key, then {{standardDays}} days for the owner to object. Hardened: the same, with {{hardenedDays}} days. Strict: owner or support approval only. A repository with no proof on record always needs owner or support approval. Every move is logged, and the owner and security contact are emailed."
+          },
           "orgSso": {
             "label": "Sign in with your identity provider (SSO)",
             "tip": "Team members sign in with the company identity provider (OIDC) instead of separate passwords: Professional (free or paid), Business and Enterprise."
@@ -1440,6 +1444,7 @@
           "checkpointSetup": "One server setup each",
           "freeProUsers": "{{n}} ({{special}} for education and open-source projects)",
           "keyEverywhere": "Console, AI agents, local rdc and MCP",
+          "repoOwnership": "Stays with your organization: no free account can take it over, and a paid one only as your security level allows.",
           "quoteDefault": "Set in your quote (default {{value}})",
           "hostedQuoteDefault": "Rediacc-hosted set in your quote (default {{size}})"
         },

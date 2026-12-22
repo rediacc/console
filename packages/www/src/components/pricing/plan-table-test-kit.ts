@@ -48,6 +48,8 @@ const TEMPLATES: Record<string, string> = {
   anyS3: 'Any S3-compatible bucket',
   keyLocal: 'Local rdc and MCP',
   keyEverywhere: 'Console, AI agents, local rdc and MCP',
+  repoOwnership:
+    'Stays with your organization: no free account can take it over, and a paid one only as your security level allows.',
   'retention.latest': 'latest',
   'retention.daily': 'daily',
   'retention.weekly': 'weekly',

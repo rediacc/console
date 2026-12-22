@@ -18,6 +18,7 @@ import {
   PLAN_LIMITS,
 } from '@rediacc/shared/subscription/constants';
 import { describe, expect, it } from 'vitest';
+import enCatalog from '../../../i18n/translations/en.json';
 import { annualSavingsPercent, buildPlans, pricedPlans } from '../../pricing-plans';
 import {
   COLUMN_DEFS,
@@ -100,6 +101,55 @@ describe('the monthly rule row (different machines per license a month)', () => 
       words('monthlyMachines', 'community'),
       words('monthlyMachines', 'professionalFree'),
     ]).toEqual([5, '3', '9']);
+  });
+});
+
+describe('repository ownership protection (PLAN-free-tier-org-binding.md R16)', () => {
+  const OWNED =
+    'Stays with your organization: no free account can take it over, and a paid one only as your security level allows.';
+
+  it('sits with the security rows and says the same on every plan with an organization', () => {
+    expect(FOLD_SECTIONS.access).toContain('repoOwnership');
+    expect(words('repoOwnership', 'free')).toBe('Not applicable');
+    for (const col of FOLD_COLUMNS.filter((c) => c !== 'free')) {
+      expect(words('repoOwnership', col), col).toBe(OWNED);
+    }
+  });
+
+  it('fills the objection windows of Standard and Hardened from SERVICE_TERMS (R15)', () => {
+    let seen: Record<string, string | number> = {};
+    const capture: Translate = (_key, params = {}) => {
+      seen = params;
+      return '';
+    };
+    rowLabel('repoOwnership', capture, en);
+    expect(seen).toEqual({
+      standardDays: String(SERVICE_TERMS.repositoryTakeover.standardObjectDays),
+      hardenedDays: String(SERVICE_TERMS.repositoryTakeover.hardenedObjectDays),
+    });
+    expect(SERVICE_TERMS.repositoryTakeover).toEqual({
+      standardObjectDays: 7,
+      hardenedObjectDays: 30,
+    });
+  });
+
+  it('states every level and the approval fallback in the English tip, with the windows as placeholders', () => {
+    const tip = enCatalog.pages.pricing.table.rows.repoOwnership.tip as string;
+    for (const part of [
+      'first licensed it',
+      'another free account cannot take it over',
+      'Standard: proof of the repository',
+      '{{standardDays}} days',
+      'Hardened: the same, with {{hardenedDays}} days',
+      'Strict: owner or support approval only',
+      'no proof on record always needs owner or support approval',
+      'Every move is logged',
+      'security contact',
+    ]) {
+      expect(tip, part).toContain(part);
+    }
+    expect(tip).not.toMatch(/\d/);
+    expect(enCatalog.pages.pricing.table.values.repoOwnership).toBe(OWNED);
   });
 });
 

@@ -177,6 +177,8 @@ export function renderFact(fact: Fact, t: Translate, f: Formatters): string {
       return t(`${V}.keyLocal`);
     case 'keyEverywhere':
       return t(`${V}.keyEverywhere`);
+    case 'repoOwnership':
+      return t(`${V}.repoOwnership`);
     case 'lines':
       return fact.lines.map((line) => renderFact(line, t, f)).join('; ');
   }
@@ -349,6 +351,13 @@ export function rowLabel(row: RowId, t: Translate, f: Formatters): RowText {
     auditLog: () => ({
       label: t(`${R}.auditLog.label`),
       tip: t(`${R}.auditLog.tip`),
+    }),
+    repoOwnership: () => ({
+      label: t(`${R}.repoOwnership.label`),
+      tip: t(`${R}.repoOwnership.tip`, {
+        standardDays: f.number(SERVICE_TERMS.repositoryTakeover.standardObjectDays),
+        hardenedDays: f.number(SERVICE_TERMS.repositoryTakeover.hardenedObjectDays),
+      }),
     }),
     ssoDirectory: () => ({
       label: t(`${R}.ssoDirectory.label`),

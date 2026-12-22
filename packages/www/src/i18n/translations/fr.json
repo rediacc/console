@@ -2810,6 +2810,10 @@
             "label": "Journal d'audit",
             "tip": "Une trace de qui a fait quoi dans le compte, pour les revues et la conformité."
           },
+          "repoOwnership": {
+            "label": "Protection de la propriété des dépôts",
+            "tip": "Un dépôt est rattaché à l'organisation qui l'a placé sous licence en premier, donc aucun autre compte gratuit ne peut le reprendre. Une organisation payante ne peut le reprendre que par la voie que permet le niveau de sécurité de l'organisation propriétaire. Standard : preuve de la clé propre au dépôt, puis {{standardDays}} jours pendant lesquels le propriétaire peut s'y opposer. Renforcé : la même chose, avec {{hardenedDays}} jours. Rigoureux : uniquement avec l'accord du propriétaire ou du support. Un dépôt sans preuve enregistrée nécessite toujours l'accord du propriétaire ou du support. Chaque transfert est journalisé, et le propriétaire ainsi que le contact sécurité reçoivent un e-mail."
+          },
           "orgSso": {
             "label": "Connexion avec votre fournisseur d'identité (SSO)",
             "tip": "Les membres de l'équipe se connectent avec le fournisseur d'identité de l'entreprise (OIDC) au lieu de mots de passe distincts : Professional (gratuit ou payant), Business et Enterprise."
@@ -2922,6 +2926,7 @@
           "checkpointSetup": "Une mise en place de serveur chacun",
           "freeProUsers": "{{n}} ({{special}} pour les projets d'enseignement et open source)",
           "keyEverywhere": "Console, agents IA, rdc et MCP en local",
+          "repoOwnership": "Reste rattaché à votre organisation : aucun compte gratuit ne peut le reprendre, et un compte payant seulement comme votre niveau de sécurité le permet.",
           "quoteDefault": "Fixé dans votre devis (par défaut {{value}})",
           "hostedQuoteDefault": "Hébergé par Rediacc, fixé dans votre devis (par défaut {{size}})"
         },

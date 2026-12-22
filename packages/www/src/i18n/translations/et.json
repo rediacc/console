@@ -2802,6 +2802,10 @@
             "label": "Auditilogi",
             "tip": "Ülevaade sellest, kes mida kontol tegi, ülevaatuste ja vastavuse tarbeks."
           },
+          "repoOwnership": {
+            "label": "Hoidla omandi kaitse",
+            "tip": "Hoidla on seotud organisatsiooniga, mis selle esimesena litsentsis, seega ei saa ükski teine tasuta konto seda üle võtta. Tasuline organisatsioon saab selle üle võtta ainult viisil, mida omaniku organisatsiooni turvatase lubab. Standardne: hoidla enda võtme tõend, seejärel {{standardDays}} päeva, mille jooksul omanik saab vastu vaielda. Karmistatud: sama, kuid {{hardenedDays}} päeva. Range: ainult omaniku või toe nõusolekul. Hoidla, millel pole tõendit salvestatud, vajab alati omaniku või toe nõusolekut. Iga üleviimine logitakse ning omanik ja turvakontakt saavad e-kirja."
+          },
           "orgSso": {
             "label": "Sisselogimine sinu identiteedipakkujaga (SSO)",
             "tip": "Meeskonnaliikmed logivad sisse ettevõtte identiteedipakkuja (OIDC) kaudu, mitte eraldi paroolidega: Professional (tasuta või tasuline), Business ja Enterprise."
@@ -2914,6 +2918,7 @@
           "checkpointSetup": "Igaühele üks serveri seadistus",
           "freeProUsers": "{{n}} (haridus- ja avatud lähtekoodiga projektidele {{special}})",
           "keyEverywhere": "Konsool, AI-agendid, kohalik rdc ja MCP",
+          "repoOwnership": "Jääb sinu organisatsioonile: ükski tasuta konto ei saa seda üle võtta ja tasuline ainult nii, nagu sinu turvatase lubab.",
           "quoteDefault": "Määratakse sinu pakkumises (vaikimisi {{value}})",
           "hostedQuoteDefault": "Rediacci majutatud ruum määratakse sinu pakkumises (vaikimisi {{size}})"
         },

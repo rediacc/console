@@ -2812,6 +2812,10 @@
             "label": "Audit-Protokoll",
             "tip": "Ein Protokoll darüber, wer was im Konto getan hat, für Prüfungen und Compliance."
           },
+          "repoOwnership": {
+            "label": "Schutz des Repository-Eigentums",
+            "tip": "Ein Repository ist an die Organisation gebunden, die es zuerst lizenziert hat, daher kann kein anderes kostenloses Konto es übernehmen. Eine kostenpflichtige Organisation kann es nur auf dem Weg übernehmen, den die Sicherheitsstufe der besitzenden Organisation erlaubt. Standard: Nachweis des eigenen Schlüssels des Repositorys, danach {{standardDays}} Tage, in denen der Eigentümer widersprechen kann. Gehärtet: dasselbe, mit {{hardenedDays}} Tagen. Streng: nur mit Zustimmung des Eigentümers oder des Supports. Ein Repository ohne hinterlegten Nachweis braucht immer die Zustimmung des Eigentümers oder des Supports. Jede Übertragung wird protokolliert, und der Eigentümer und der Sicherheitskontakt erhalten eine E-Mail."
+          },
           "orgSso": {
             "label": "Anmeldung über Ihren Identitätsanbieter (SSO)",
             "tip": "Teammitglieder melden sich über den Identitätsanbieter des Unternehmens (OIDC) an statt mit eigenen Passwörtern: Professional (kostenlos oder kostenpflichtig), Business und Enterprise."
@@ -2924,6 +2928,7 @@
           "checkpointSetup": "Je ein Server-Setup",
           "freeProUsers": "{{n}} ({{special}} für Bildungs- und Open-Source-Projekte)",
           "keyEverywhere": "Konsole, KI-Agenten, lokales rdc und MCP",
+          "repoOwnership": "Bleibt bei Ihrer Organisation: Kein kostenloses Konto kann es übernehmen, ein kostenpflichtiges nur so, wie es Ihre Sicherheitsstufe erlaubt.",
           "quoteDefault": "Laut Ihrem Angebot (Standard {{value}})",
           "hostedQuoteDefault": "Von Rediacc gehostet, laut Ihrem Angebot (Standard {{size}})"
         },

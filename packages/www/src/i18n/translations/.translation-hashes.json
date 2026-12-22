@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 6711,
-    "sourceCommit": "f058cc8831287639e8f9c545190b008fd0e4b056"
+    "keyCount": 6714,
+    "sourceCommit": "066e146b9927e48377572d32a087436d86d4249b"
   },
   "hashes": {
     "aiPage.cta.description": "f19c0ed4",
@@ -1796,6 +1796,8 @@
     "pages.pricing.table.rows.orgSso.tip": "eda52123",
     "pages.pricing.table.rows.passes.label": "1fda3659",
     "pages.pricing.table.rows.passes.tip": "e1138955",
+    "pages.pricing.table.rows.repoOwnership.label": "e2b6d0ed",
+    "pages.pricing.table.rows.repoOwnership.tip": "417b93fb",
     "pages.pricing.table.rows.repositories.caption": "9f90c3e9",
     "pages.pricing.table.rows.repositories.example": "ada8497f",
     "pages.pricing.table.rows.repositories.label": "1f13e4b9",
@@ -1862,6 +1864,7 @@
     "pages.pricing.table.values.quoted": "a099a64f",
     "pages.pricing.table.values.quoteDefault": "e2f9e426",
     "pages.pricing.table.values.range": "0641c694",
+    "pages.pricing.table.values.repoOwnership": "ca8f0ee8",
     "pages.pricing.table.values.restoreDays": "21fc44b6",
     "pages.pricing.table.values.retention.daily": "8e9dab6a",
     "pages.pricing.table.values.retention.keepAll": "c2129650",

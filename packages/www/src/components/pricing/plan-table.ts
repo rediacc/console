@@ -154,6 +154,12 @@ export const SERVICE_TERMS = {
     repoLicenseAfterEndDays: 60,
     copyLicenseDays: LICENSE_RULE_VALUES.copyLicenseDays,
   },
+  /**
+   * Repository ownership (PLAN-free-tier-org-binding.md R1, R2, R15, R19; private/account repository-binding.service.ts): a repository is bound to the organization that first licensed it, and no free organization takes one bound to another.
+   * A paid organization takes it over only by the path the owning organization's security level allows: Standard, proof of the repository's own key and then `standardObjectDays` for the owner to object; Hardened, the same with `hardenedObjectDays`; Strict, owner or support approval only.
+   * A repository with no key on record always needs owner or support approval. FB9 registers these windows as `repository.takeover` in packages/shared/src/policy/security-levels.ts; until then they are mirrored here.
+   */
+  repositoryTakeover: { standardObjectDays: 7, hardenedObjectDays: 30 },
 } as const;
 
 /**
@@ -203,6 +209,7 @@ export type RowId =
   | 'offline'
   | 'sla'
   | 'grace'
+  | 'repoOwnership'
   | 'byoBackup'
   | 'byoAiKey';
 
@@ -227,7 +234,8 @@ export const FOLD_SECTION_ROWS: Readonly<Record<FoldSection, readonly RowId[]>> 
   console: ['agents', 'console', 'ai'],
   // Signing in with the company identity provider (every Professional, Business and Enterprise) beside requiring it
   // for everyone with directory sync (Business and Enterprise).
-  access: ['orgSso', 'domainsJit', 'auditLog', 'ssoDirectory'],
+  // Repository ownership protection sits with the other security rows: it holds on every plan with an organization.
+  access: ['orgSso', 'domainsJit', 'auditLog', 'ssoDirectory', 'repoOwnership'],
   service: ['grace', 'offline', 'sla'],
 };
 
@@ -276,6 +284,7 @@ export type Fact =
   | { kind: 'anyS3' }
   | { kind: 'keyLocal' }
   | { kind: 'keyEverywhere' }
+  | { kind: 'repoOwnership' }
   | { kind: 'lines'; lines: Fact[] };
 
 export interface RetentionPart {

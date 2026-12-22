@@ -2795,6 +2795,10 @@
             "label": "Denetim günlüğü",
             "tip": "İncelemeler ve uyumluluk için hesapta kimin ne yaptığının kaydı."
           },
+          "repoOwnership": {
+            "label": "Depo sahipliği koruması",
+            "tip": "Bir depo, onu ilk lisanslayan kuruluşa bağlıdır; bu yüzden başka bir ücretsiz hesap onu devralamaz. Ücretli bir kuruluş onu yalnızca sahip kuruluşun güvenlik seviyesinin izin verdiği yolla devralabilir. Standart: deponun kendi anahtarının kanıtı, ardından sahibin itiraz edebileceği {{standardDays}} gün. Sıkılaştırılmış: aynısı, {{hardenedDays}} gün ile. Katı: yalnızca sahip veya destek onayıyla. Kayıtlı kanıtı olmayan bir depo her zaman sahip veya destek onayı gerektirir. Her devir kayda geçer ve sahip ile güvenlik irtibat kişisine e-posta gönderilir."
+          },
           "orgSso": {
             "label": "Kimlik sağlayıcınızla oturum açma (SSO)",
             "tip": "Ekip üyeleri ayrı parolalar yerine şirketin kimlik sağlayıcısıyla (OIDC) oturum açar: Professional (ücretsiz veya ücretli), Business ve Enterprise."
@@ -2907,6 +2911,7 @@
           "checkpointSetup": "Her biri için bir sunucu kurulumu",
           "freeProUsers": "{{n}} (eğitim ve açık kaynak projeleri için {{special}})",
           "keyEverywhere": "Konsol, yapay zeka ajanları, yerel rdc ve MCP",
+          "repoOwnership": "Kuruluşunuzda kalır: hiçbir ücretsiz hesap onu devralamaz, ücretli bir hesap da yalnızca güvenlik seviyenizin izin verdiği şekilde devralabilir.",
           "quoteDefault": "Teklifinizde belirlenir (varsayılan {{value}})",
           "hostedQuoteDefault": "Rediacc tarafından barındırılan, teklifinizde belirlenir (varsayılan {{size}})"
         },

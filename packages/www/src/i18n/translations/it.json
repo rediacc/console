@@ -2816,6 +2816,10 @@
             "label": "Registro di audit",
             "tip": "Una traccia di chi ha fatto cosa nell'account, per revisioni e conformità."
           },
+          "repoOwnership": {
+            "label": "Protezione della proprietà dei repository",
+            "tip": "Un repository è legato all'organizzazione che per prima ne ha ottenuto la licenza, quindi nessun altro account gratuito può prenderlo. Un'organizzazione a pagamento può prenderlo solo nel modo consentito dal livello di sicurezza dell'organizzazione proprietaria. Standard: prova della chiave propria del repository, poi {{standardDays}} giorni in cui il proprietario può opporsi. Rafforzato: lo stesso, con {{hardenedDays}} giorni. Rigoroso: solo con l'approvazione del proprietario o del supporto. Un repository senza una prova registrata richiede sempre l'approvazione del proprietario o del supporto. Ogni trasferimento viene registrato, e il proprietario e il contatto di sicurezza ricevono un'email."
+          },
           "orgSso": {
             "label": "Accesso con il tuo identity provider (SSO)",
             "tip": "I membri del team accedono con l'identity provider aziendale (OIDC) invece che con password separate: Professional (gratuito o a pagamento), Business ed Enterprise."
@@ -2928,6 +2932,7 @@
           "checkpointSetup": "Un setup di server ciascuno",
           "freeProUsers": "{{n}} ({{special}} per progetti di istruzione e open source)",
           "keyEverywhere": "Console, agenti IA, rdc e MCP in locale",
+          "repoOwnership": "Resta alla tua organizzazione: nessun account gratuito può prenderlo, e uno a pagamento solo come consente il tuo livello di sicurezza.",
           "quoteDefault": "Definito nel preventivo (predefinito: {{value}})",
           "hostedQuoteDefault": "Ospitato da Rediacc, definito nel preventivo (predefinito: {{size}})"
         },
