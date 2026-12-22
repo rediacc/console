@@ -170,7 +170,8 @@ jobs:
         run: |
           rm -rf workers/www/dist
           mkdir -p workers/www/dist
-          cp -r packages/www/dist/* workers/www/dist/
+          # The glob skips hidden names, and /.well-known/security.txt is the public security contact; `.prerender` stays out on purpose.
+          cp -r packages/www/dist/* packages/www/dist/.well-known workers/www/dist/
 
       # REMOVED: "Inject E2E videos". Unlike the two copies in ci.yml this one
       # used --search-latest, which scans the repository's artifacts rather than

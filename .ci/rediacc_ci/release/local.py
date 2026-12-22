@@ -831,7 +831,7 @@ def _table() -> tuple[Step, ...]:
             (
                 "sh",
                 "-c",
-                "rm -rf workers/www/dist && mkdir -p workers/www/dist && cp -r packages/www/dist/* workers/www/dist/",
+                "rm -rf workers/www/dist && mkdir -p workers/www/dist && cp -r packages/www/dist/* packages/www/dist/.well-known workers/www/dist/",
             ),
             **w,
         ),
