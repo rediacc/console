@@ -312,21 +312,27 @@ async function seedOrAttachEntry(
   }
 }
 
-/** The by-name path: attach to the labelled match, else to the entry of the local id (labelling it only when it has no name), else seed a labelled config. */
+/**
+ * The by-name path: attach to the labelled match, else to the entry of the local id (labelling it
+ * only when it has no name), else seed a labelled config. A typed name never attaches to an entry
+ * named otherwise: when the local id holds one, the new config is seeded under a fresh id.
+ */
 async function addressByName(
   mintedAdapter: RemoteConfigAdapter,
   remote: PendingRemoteConfig,
   minted: RemoteConfig,
-  name: string,
+  opts: { name: string; typed: boolean },
   attach: (entry: RemoteConfigEntry, labelName?: string) => Promise<Addressed>,
-  seedOrAttach: (name?: string) => Promise<Addressed>
+  seedOrAttach: (name: string) => Promise<Addressed>,
+  seedUnderNewId: (name: string) => Promise<Addressed>
 ): Promise<Addressed> {
+  const { name } = opts;
   const found = await findByName(mintedAdapter, remote, name);
   if (found.match) return attach(found.match);
-  // The local id already names an entry: it is attached to, and labelled with the name only when it has none.
   const own = found.entries.find((e) => e.configId === minted.configId);
-  if (own) return attach(own, own.labelSealed ? undefined : name);
-  return seedOrAttach(name);
+  if (!own) return seedOrAttach(name);
+  if (opts.typed && own.labelSealed) return seedUnderNewId(name);
+  return attach(own, own.labelSealed ? undefined : name);
 }
 
 /**
@@ -336,13 +342,15 @@ async function addressByName(
 export async function addressAndPull(
   remote: PendingRemoteConfig,
   local: RdcConfig,
-  opts: { configId?: string; name?: string },
+  opts: { configId?: string; name?: string; nameTyped?: boolean },
   buildAdapter: (p: RemoteConfig) => RemoteConfigAdapter
 ): Promise<Addressed> {
   // Fresh-store handoffs carry no configId: mint one from the local config's own id (already a stable UUID); it is seeded on an empty store, or beside listed configs only when the operator picked "create new" interactively.
+  // A typed --name sets aside the config the handoff named (the portal makes the member pick one of several): the name decides.
+  const named = opts.nameTyped ? undefined : remote.configId;
   const minted: RemoteConfig = {
     ...remote,
-    configId: remote.configId ?? local.id,
+    configId: named ?? local.id,
   };
   const mintedAdapter = buildAdapter(minted);
   const attach = (entry: RemoteConfigEntry, labelName?: string) =>
@@ -350,10 +358,25 @@ export async function addressAndPull(
   const seedOrAttach = (name?: string) =>
     seedOrAttachEntry(mintedAdapter, attach, minted, local, name);
 
-  // A name decides by the store's labels (D6), unless --config-id or the handoff already named the config: attach to the match with no prompt, else create a labelled config.
-  const byName = opts.name !== undefined && !opts.configId && !remote.configId;
-  if (byName)
-    return addressByName(mintedAdapter, remote, minted, opts.name ?? '', attach, seedOrAttach);
+  // A name decides by the store's labels (D6), unless --config-id or an untyped handoff pick already named the config: attach to the match with no prompt, else create a labelled config.
+  if (opts.name !== undefined && !opts.configId && !named) {
+    // The local id and the store entry name one config, so a fresh entry id renames the seeded document too.
+    const seedUnderNewId = (name: string) => {
+      const id = crypto.randomUUID();
+      const pointer: RemoteConfig = { ...minted, configId: id };
+      const adapter = buildAdapter(pointer);
+      return seedOrAttachEntry(adapter, attach, pointer, { ...local, id }, name);
+    };
+    return addressByName(
+      mintedAdapter,
+      remote,
+      minted,
+      { name: opts.name, typed: opts.nameTyped === true },
+      attach,
+      seedOrAttach,
+      seedUnderNewId
+    );
+  }
 
   // Attach to an existing entry of the store (an explicit --config-id, or the operator's pick) instead of creating a new one beside it.
   // An attach names an entry that exists; its 404 propagates, it is not a fresh store to seed.

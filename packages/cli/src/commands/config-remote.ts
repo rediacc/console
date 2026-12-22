@@ -388,10 +388,13 @@ export function enableOptions(
   force: boolean;
   configId?: string;
   name: string;
+  nameTyped: boolean;
 } {
   return {
     force: Boolean(options.force),
     name: options.name ?? configName,
+    // A typed name outranks the config the portal made the member pick; the default name does not.
+    nameTyped: options.name !== undefined,
     ...(options.configId ? { configId: options.configId } : {}),
   };
 }
@@ -411,7 +414,9 @@ async function enableFirst(
   const opts = enableOptions(options, configName);
   if (options.machineSecret) {
     const { enableMachineSecret } = await import('./config-remote-machine-secret.js');
-    await enableMachineSecret(apiUrl, configName, options.machineSecret, opts);
+    // The secret's own scope names the config, so a typed name never moves it elsewhere.
+    const scoped = { ...opts, nameTyped: false };
+    await enableMachineSecret(apiUrl, configName, options.machineSecret, scoped);
   } else {
     await enableRelay(apiUrl, configName, opts);
   }
