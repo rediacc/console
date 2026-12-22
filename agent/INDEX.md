@@ -553,7 +553,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-email-sender-separation.md` | approved | 277 | 2 | 16 | 51724 |
 | `agent/plans/PLAN-email-templates.md` | approved | 68 | 1 | 10 | 10249 |
 | `agent/plans/PLAN-enterprise-isolation.md` | executing | 222 | 6 | 28 | 42582 |
-| `agent/plans/PLAN-enterprise-tenants.md` | approved | 501 | 8 | 39 | 71093 |
+| `agent/plans/PLAN-enterprise-tenants.md` | approved | 502 | 7 | 40 | 71333 |
 | `agent/plans/PLAN-executor-account-routes.md` | executing | 112 | 2 | 6 | 33307 |
 | `agent/plans/PLAN-experience-feedback.md` | approved | 87 | 4 | 12 | 18415 |
 | `agent/plans/PLAN-extension-shaped-matchers.md` | compacted | 37 | 0 | 0 | 3104 |
@@ -673,7 +673,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-resumable-rebase-executor.md` | compacted | 36 | 0 | 0 | 2212 |
 | `agent/plans/PLAN-retire-nightlies-and-mentions.md` | proposed | 202 | 6 | 10 | 39812 |
 | `agent/plans/PLAN-review-red-stop-hook-check.md` | compacted | 39 | 0 | 0 | 2909 |
-| `agent/plans/PLAN-rmcp-agent-grants.md` | approved | 140 | 3 | 16 | 33119 |
+| `agent/plans/PLAN-rmcp-agent-grants.md` | approved | 141 | 3 | 16 | 33168 |
 | `agent/plans/PLAN-rmcp-config-edit-removal.md` | approved | 75 | 1 | 8 | 14132 |
 | `agent/plans/PLAN-rmcp-decide.md` | approved | 98 | 1 | 8 | 17253 |
 | `agent/plans/PLAN-rmcp-docs.md` | approved | 123 | 0 | 20 | 29554 |

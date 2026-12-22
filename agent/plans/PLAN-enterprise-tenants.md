@@ -248,8 +248,9 @@ In private/elite/BACKUP.md, add a pointer to the renet-repo install.
   (corrected ASKED:2026-11-27T19:35Z) no local route, stays open: No local route: cd-enterprise-release.yml's dispatch is a GitHub event; stays open or is retired by the lead.
     (corrected 2026-12-19, lead d778be9d) superseded by PLAN-enterprise-isolation.md#cc583290: that box holds the full text and the same accept command, so one run serves both.
     (ticked) 2026-12-19T13:01:10Z by d778be9d: closed as a duplicate: superseded by PLAN-enterprise-isolation.md#cc583290, which stays open and carries the same work and accept; correction line at agent/plans/PLAN-enterprise-tenants.md:247
-- [ ] F* [writer] Fix-forward boxes, opened under this plan for each broken claim a V box prints, owning only the file the claim names.
+- [x] F* [writer] Fix-forward boxes, opened under this plan for each broken claim a V box prints, owning only the file the claim names.
   - Accept: the failing proof verb rc 0.
+    (ticked) 2026-12-22T18:28:01Z by d778be9d: no broken claim is left to repair: the V boxes of this plan ran rc=0 with 0 broken claims (lines 200 to 239), and V5, V9, V10 are carried by PLAN-enterprise-isolation.md with their own repairs
 
 ### Hostinger queue: in parallel with bench, after Q0, P1 and P2
 

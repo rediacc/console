@@ -47,7 +47,7 @@ A stop that waits arms the wake timer: `python3 .claude/hooks/stop/wl_wake.py <m
 - A step is ticked only when its own accept text matches what ran, the code it names is on the snapshot, and every step it depends on is done. The cycle prints a tick line for each verified row; **a line carrying `DEPS-WAIVED` is not run**. The step waits, and its unfinished prerequisite is named (rulings ASKED:2026-12-22T04:37Z).
 - A receipt that proves less than the step asks (a smoke run for a step that asks for screenshots) ticks nothing, and the step's accept line is a finding.
 - Ticks are committed between two landing batches, never during one.
-- A red step runs again only after something it depends on has changed.
+- A red step stops only the steps that depend on it, and runs again only after something it depends on has changed (CLAUDE.md rule 3, *A failure stops only the work that depends on it*).
 
 The report has at most eight lines, in plain words: the snapshot and the minutes per lane, how many steps were proven and what they were, what failed and why, what is waiting and on what, the biggest cost, the improvement made or in hand, the effect of the last one, and when the next cycle starts or why it does not.
 
