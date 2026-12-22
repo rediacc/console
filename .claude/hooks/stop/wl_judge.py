@@ -1352,7 +1352,7 @@ def _render_blocked(blocked):
 
 
 # ---- WHO HOLDS AN ITEM RIGHT NOW (STAFFING) --------------------------------------------------------------------------
-# On 2026-12-05 the judge ordered a fix for #730838bc and #90d49350 four stops in a row, saying neither had a worker in ITEM WORKERS, while both were [>] leased to worker:bz9qbxzai, a live background shell waiting on the landing queue, with LATEST "ALREADY FIXED AND COMMITTED: ... commit bb611f3fe5 in lease 606 (landing queue entry 47)". ITEM WORKERS
+# On 2026-12-05 the judge ordered a fix for #730838bc and #90d49350 four stops in a row, saying neither had a worker in ITEM WORKERS, while both were [>] leased to worker:bz9qbxzai, a live background shell waiting on the landing queue, with LATEST "ALREADY FIXED AND COMMITTED: ... commit <sha> in lease 606 (landing queue entry 47)". ITEM WORKERS
 # typed that worker "agent type unknown", and the checklist called an item delegated only when its line named a Plan or writer worker, so a shell lease read as nobody. STAFFING says who holds each remaining item NOW, by the store's current lease and this stop's live worker set, whatever the worker's type, and quotes the LATEST note with the commit it names as waiting on its landing.
 
 # A commit sha a note names: the token after `commit`/`sha`, else a hex token carrying a letter and a digit, else a 10-digit token (this repo's short-sha width; 9226677582 is a real one).

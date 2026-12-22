@@ -476,7 +476,7 @@ def test_the_oracle_flags_a_repeated_when_and_accepts_number_order_with_a_lower_
 
 
 def rename_commit(root, branch, old, new, message=None):
-    """A commit on `branch` that moves `drizzle/<old>.sql` to `drizzle-held/`, adds `drizzle/<new>.sql` and changes the journal entry's tag in place (same idx and `when`), as account commit 1b128a95 did; returns its sha. HEAD returns to live."""
+    """A commit on `branch` that moves `drizzle/<old>.sql` to `drizzle-held/`, adds `drizzle/<new>.sql` and changes the journal entry's tag in place (same idx and `when`), as private/account 1b128a95 did; returns its sha. HEAD returns to live."""
     sh(root, "switch", "-q", branch)
     (root / "drizzle-held").mkdir(exist_ok=True)
     sh(root, "mv", "--", "drizzle/%s.sql" % old, "drizzle-held/%s.sql" % old)

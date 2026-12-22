@@ -38,7 +38,7 @@ MIX = (
     "- [x] D1 [writer] An already ticked box number one.\n"
     "    (ticked) 2026-12-05T10:00:00Z by fixture: landed commit:abc1234\n"
     "- [x] D2 [writer] An already ticked box number two.\n"
-    "    (ticked) 2026-12-04T09:00:00Z by fixture: landed commit:def5678\n"
+    "    (ticked) 2026-12-04T09:00:00Z by fixture: landed commit:dead5678\n"
     "- [ ] C1 [writer] Build tools/new_thing.py with its unit test.\n"
     "- [ ] C2 [lead] The lead reviews the wiring of the module.\n"
     "- [ ] C3 [writer] Extend tools/README.md with the usage section.\n"
@@ -57,7 +57,7 @@ MIX = (
 SMALL = (
     "# Small\n\nStatus: approved\n\n## Tasks\n\n"
     "- [x] S0 [writer] The ticked box of the small plan.\n"
-    "    (ticked) 2026-12-03T00:00:00Z by fixture: landed commit:0a1b2c3\n"
+    "    (ticked) 2026-12-03T00:00:00Z by fixture: landed commit:0badc0de\n"
     "- [ ] S1 [operator] The operator signs the vendor contract.\n"
 )
 

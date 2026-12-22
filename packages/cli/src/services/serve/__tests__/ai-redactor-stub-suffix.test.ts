@@ -5,7 +5,7 @@ import { createSessionRedactor } from '../ai-redactor.js';
 
 // FD4 (PLAN-fu-foundation.md): a redaction stub's 8-hex suffix is a stable digest of the secret, so nothing a model reads may carry it. The session redactor is the one pass every model-bound text takes (MCP tool results, AI chat tool results, resumed turns, the profile net), so the suffix is stripped there. All values are synthetic.
 
-const SUFFIXED = '<redacted:secret>:abcd1234';
+const SUFFIXED = '<redacted:secret>:dead1234';
 const BARE = '<redacted:secret>';
 
 describe('the session redactor strips the stub fingerprint suffix', () => {
@@ -18,19 +18,19 @@ describe('the session redactor strips the stub fingerprint suffix', () => {
   });
 
   it('redactWithSpans and redactKnown', () => {
-    expect(session.redactWithSpans(`a ${SUFFIXED}`).text).not.toContain('abcd1234');
-    expect(session.redactKnown(`a ${SUFFIXED}`).text).not.toContain('abcd1234');
+    expect(session.redactWithSpans(`a ${SUFFIXED}`).text).not.toContain('dead1234');
+    expect(session.redactKnown(`a ${SUFFIXED}`).text).not.toContain('dead1234');
   });
 
   it('scrub walks nested values', () => {
     const out = session.scrub({ a: [SUFFIXED], b: { c: `x ${SUFFIXED}` } });
-    expect(JSON.stringify(out)).not.toContain('abcd1234');
+    expect(JSON.stringify(out)).not.toContain('dead1234');
     expect(JSON.stringify(out)).toContain(BARE);
   });
 
   it('a hex word that is not a stub suffix is kept', () => {
-    expect(session.redact('commit:abcd1234 and <redacted:secret>:abcd12345x')).toContain(
-      'commit:abcd1234'
+    expect(session.redact('commit:dead1234 and <redacted:secret>:dead12345x')).toContain(
+      'commit:dead1234'
     );
   });
 
@@ -42,7 +42,7 @@ describe('the session redactor strips the stub fingerprint suffix', () => {
       redactor: session,
     });
     expect(shaped.output).toContain(BARE);
-    expect(shaped.output).not.toContain('abcd1234');
+    expect(shaped.output).not.toContain('dead1234');
   });
 });
 

@@ -683,7 +683,7 @@ def _side_world(tmp_path, activity):
 
 
 def test_a_held_lease_with_a_commit_ten_minutes_old_is_moving(tmp_path) -> None:
-    got = _side_world(tmp_path, {"d778be9d-1566": {"commit": ("e3c4d0fb62aa", 10.0), "claim": ""}})
+    got = _side_world(tmp_path, {"d778be9d-1566": {"commit": ("e3c4dead62aa", 10.0), "claim": ""}})
     assert got["starved"] == []
     assert got["text"] == ""
 
@@ -692,7 +692,7 @@ def test_the_moving_reason_names_the_commit(tmp_path) -> None:
     rd = readers(
         tmp_path,
         [],
-        activity={"d778be9d-1566": {"commit": ("e3c4d0fb62aa", 10.0), "claim": ""}},
+        activity={"d778be9d-1566": {"commit": ("e3c4dead62aa", 10.0), "claim": ""}},
     )
     world = S.World([], set(), set(), {}, ME, {}, {}, True)
     holds = S.lease_holds(
@@ -706,11 +706,11 @@ def test_the_moving_reason_names_the_commit(tmp_path) -> None:
         rd["activity"](tmp_path, ["d778be9d-1566"], NOW)[0],
     )
     assert holds[0]["moving"] is True
-    assert holds[0]["why"] == ["lease d778be9d-1566 received commit e3c4d0fb62 10m ago"]
+    assert holds[0]["why"] == ["lease d778be9d-1566 received commit e3c4dead62 10m ago"]
 
 
 def test_control_a_held_lease_whose_last_commit_is_three_hours_old_starves(tmp_path) -> None:
-    got = _side_world(tmp_path, {"d778be9d-1566": {"commit": ("e3c4d0fb62aa", 180.0), "claim": ""}})
+    got = _side_world(tmp_path, {"d778be9d-1566": {"commit": ("e3c4dead62aa", 180.0), "claim": ""}})
     assert [h["id"] for h in got["starved"]] == ["d778be9d-1566"]
     assert "item #974003bf is open with no live worker" in got["text"]
 
@@ -722,7 +722,7 @@ def test_control_a_held_lease_with_no_activity_row_starves(tmp_path) -> None:
 
 def test_a_held_lease_a_live_side_session_claims_is_moving(tmp_path) -> None:
     got = _side_world(
-        tmp_path, {"d778be9d-1566": {"commit": ("e3c4d0fb62aa", 180.0), "claim": "cyber"}}
+        tmp_path, {"d778be9d-1566": {"commit": ("e3c4dead62aa", 180.0), "claim": "cyber"}}
     )
     assert got["starved"] == []
 
@@ -855,7 +855,7 @@ def test_a_held_lease_with_a_live_session_in_it_is_moving(tmp_path) -> None:
     """2026-12-15: the cyber session worked inside lease 1566 without /side-start and without a commit for an hour, and the hold read as starving."""
     got = _side_world(
         tmp_path,
-        {"d778be9d-1566": {"commit": ("e3c4d0fb62aa", 180.0), "claim": "", "session": "302723"}},
+        {"d778be9d-1566": {"commit": ("e3c4dead62aa", 180.0), "claim": "", "session": "302723"}},
     )
     assert got["starved"] == []
 

@@ -4945,12 +4945,12 @@ def test_close_items_ticks_each_with_the_landed_shas_through_the_worklist_verb(t
         encoding="utf-8",
     )
     items = [_item("a1", "writer", worker="land:ld")]
-    shas = ["0123456789abcdef0123", "fedcba9876543210fedc"]
+    shas = ["0123456789abcdef0123", "fedcbadead543210fedc"]
     rc, lines = lease.close_items(root, "feedface", "ld", "agent-x", shas, items=items)
     assert rc == 0, lines
     argv = [json.loads(line) for line in log_file.read_text().splitlines()]
     assert argv == [
-        ["--tick", "feedface", "a1", "landed ld as commit:0123456789ab commit:fedcba987654"]
+        ["--tick", "feedface", "a1", "landed ld as commit:0123456789ab commit:fedcbadead54"]
     ]
     assert any("a1" in line for line in lines), lines
 

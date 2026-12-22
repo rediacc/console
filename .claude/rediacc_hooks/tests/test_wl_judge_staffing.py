@@ -1,6 +1,6 @@
 """The judge is told who holds each remaining item right now, what its LATEST note says, and what each gate it may cite runs.
 
-  STAFFING  On 2026-12-05 the stop-gate judge ordered a fix for #730838bc and #90d49350 four stops in a row, saying they had no worker in ITEM WORKERS, while both were [>] leased to worker:bz9qbxzai (a live background shell waiting on the landing queue) with LATEST "ALREADY FIXED AND COMMITTED: ... commit bb611f3fe5 in lease 606 (landing queue entry 47)". The same misread hit #da8abcc1, #dc931a97 and #cfc52d2e. ITEM WORKERS rendered that worker as "agent type unknown", and the checklist called an item delegated only when the line named a Plan or writer worker. `_judge_facts` now carries `staffing`: the current lease, whether this stop's live worker set holds its worker, and the LATEST note with the commit it names as waiting on its landing.
+  STAFFING  On 2026-12-05 the stop-gate judge ordered a fix for #730838bc and #90d49350 four stops in a row, saying they had no worker in ITEM WORKERS, while both were [>] leased to worker:bz9qbxzai (a live background shell waiting on the landing queue) with LATEST "ALREADY FIXED AND COMMITTED: ... commit bb611dead5 in lease 606 (landing queue entry 47)". The same misread hit #da8abcc1, #dc931a97 and #cfc52d2e. ITEM WORKERS rendered that worker as "agent type unknown", and the checklist called an item delegated only when the line named a Plan or writer worker. `_judge_facts` now carries `staffing`: the current lease, whether this stop's live worker set holds its worker, and the LATEST note with the commit it names as waiting on its landing.
   GATES     The same judge claimed `check:ci-hook-exec-baseline` "counts processes, not lines" while that gate prints guard line-budget findings ("block_admin_merge 451 > 450"). The prompt now carries one line per check:* id the message or the remaining items name, read from scripts/ci-runner/gates.lock.json, and a rule against asserting what a gate measures beyond it.
 
 Each fact has a control that must stay silent: an item with no lease and no commit reads as UNSTAFFED, a lease whose worker is not live does not read as STAFFED, and a note without a landing cue names no commit.
@@ -32,7 +32,7 @@ ME = wlfix.ME
 SHELL = "bz9qbxzai"
 LATEST_730 = (
     "ALREADY FIXED AND COMMITTED: rsv.list_sentinels raises ListingError, callers fail loudly, "
-    "9 red-first tests, commit bb611f3fe5 in lease 606 (landing queue entry 47); nothing left "
+    "9 red-first tests, commit bb611dead5 in lease 606 (landing queue entry 47); nothing left "
     "to build, only the landing"
 )
 QUEUED: dict[str, Any] = {
@@ -89,12 +89,12 @@ def test_a_live_shell_lease_with_a_queued_commit_reads_as_staffed_and_waiting_on
     got = facts([QUEUED], live_ids={SHELL})["staffing"]["730838bc"]
     assert got["status"] == "staffed", got
     assert got["worker"] == SHELL
-    assert got["landing"] == "bb611f3fe5"
+    assert got["landing"] == "bb611dead5"
     assert got["latest"] == LATEST_730
     line = staffing_line(J.render_facts(facts([QUEUED], live_ids={SHELL})), "730838bc")
     assert "STAFFED by %s" % SHELL in line
     assert "UNSTAFFED" not in line
-    assert "commit bb611f3fe5" in line
+    assert "commit bb611dead5" in line
     assert "landing" in line
     assert "ALREADY FIXED AND COMMITTED" in line
 
@@ -112,7 +112,7 @@ def test_control_a_lease_whose_worker_is_not_live_is_not_staffed():
     got = facts([QUEUED], live_ids={"someoneelse"})["staffing"]["730838bc"]
     assert got["status"] == "not-live", got
     # The committed work is still named: the landing is what remains whoever holds the lease.
-    assert got["landing"] == "bb611f3fe5"
+    assert got["landing"] == "bb611dead5"
     line = staffing_line(J.render_facts(facts([QUEUED], live_ids=set())), "730838bc")
     assert "STAFFED by" not in line
     assert "NOT LIVE" in line
@@ -142,7 +142,7 @@ def test_the_queue_and_lead_placeholders_read_as_themselves():
 @pytest.mark.parametrize(
     ("note", "sha"),
     [
-        (LATEST_730, "bb611f3fe5"),
+        (LATEST_730, "bb611dead5"),
         ("lease 607 queued: 9226677582 carries the release_state ListingError fix", "9226677582"),
         ("landed as 3f1c2a9b7d, tick next", "3f1c2a9b7d"),
         # Controls: a sha with no landing cue, and a landing cue with no sha.
@@ -152,7 +152,7 @@ def test_the_queue_and_lead_placeholders_read_as_themselves():
         # Review cfcfa2a3.1: a lease id is not a sha, whatever hex its first half spells; a sha beside it still reads.
         ("queued in lease d778be9d-606", None),
         ("commit: d778be9d-606 queued", None),
-        ("queued in lease d778be9d-606 as bb611f3fe5", "bb611f3fe5"),
+        ("queued in lease d778be9d-606 as bb611dead5", "bb611dead5"),
     ],
 )
 def test_landing_wait_reads_a_committed_sha_only_beside_a_landing_cue(note, sha):
@@ -302,20 +302,20 @@ def test_the_facts_read_the_real_queue_once_per_stop(tmp_path, monkeypatch):
 
 def test_a_lease_id_named_in_the_item_joins_the_survey_cache():
     rec = dict(QUEUED, text=QUEUED["text"] + "  report fold: leases=%s-606" % ME[:8])
-    cache = {"%s-606" % ME[:8]: {"dirty": 0, "commits": {".": ["bb611f3fe5" + "0" * 30]}}}
+    cache = {"%s-606" % ME[:8]: {"dirty": 0, "commits": {".": ["bb611dead5" + "0" * 30]}}}
     got = CK._finished_in_lease([rec], cache, "/nonexistent", hold="none")
     assert [r["lease"] for r in got["730838bc"]] == ["%s-606" % ME[:8]]
 
 
 def test_control_a_lease_the_item_does_not_name_stays_out():
-    cache = {"%s-999" % ME[:8]: {"dirty": 0, "commits": {".": ["bb611f3fe5" + "0" * 30]}}}
+    cache = {"%s-999" % ME[:8]: {"dirty": 0, "commits": {".": ["bb611dead5" + "0" * 30]}}}
     assert CK._finished_in_lease([QUEUED, BARE], cache, "/nonexistent", hold="none") == {}
 
 
 def test_an_open_item_naming_a_finished_lease_is_not_listed_under_it():
     """Review cfcfa2a3.2: the text-named lease join belongs to an item leased right now. An open item whose text merely names a finished (discarded) lease must not read as waiting on its landing; the control is the same text on a `[>]` item."""
     lease = "%s-606" % ME[:8]
-    cache = {lease: {"dirty": 0, "commits": {".": ["bb611f3fe5" + "0" * 30]}}}
+    cache = {lease: {"dirty": 0, "commits": {".": ["bb611dead5" + "0" * 30]}}}
     text = "Fix the drill's parser  earlier try in lease %s was discarded" % lease
     open_rec = dict(BARE, text=text)
     assert CK._finished_in_lease([open_rec], cache, "/nonexistent", hold="none") == {}

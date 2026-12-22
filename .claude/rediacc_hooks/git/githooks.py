@@ -101,7 +101,7 @@ SESSION_ADVICE = (
     "Generated-with-Claude-Code footer in a commit message. Strip that line."
 )
 SCISSORS = "# ------------------------ >8 ------------------------"
-# NO CO-AUTHORED-BY LINE (CLAUDE.md rule 1, console is PUBLIC): the harness attribution reminder asks for one and the repo rule takes precedence, but no hook refused it (2026-12-13, commit 35fdaf2764).
+# NO CO-AUTHORED-BY LINE (CLAUDE.md rule 1, console is PUBLIC): the harness attribution reminder asks for one and the repo rule takes precedence, but no hook refused it (2026-12-13).
 COAUTHOR = re.compile(r"^[ \t]*co-authored-by[ \t]*:", re.IGNORECASE | re.MULTILINE)
 
 

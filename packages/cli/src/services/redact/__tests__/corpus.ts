@@ -171,7 +171,7 @@ export const NEVER_REDACT: readonly string[] = [
   // an error code and a plain sentence
   'AI_FORM_NOT_ANSWERED: the form was not answered; retry with a fresh form',
   // a long hex commit id and a base64-looking run (the catch-all the feedback scrubber uses would eat these)
-  'commit 2207e9ffec4a1b3c5d7e9f0a2b4c6d8e0f1a3b5c merged into main',
+  'commit 2207e9ffec4a1b3c5d7e9f0a2b4cdead0f1a3b5c merged into main',
 ] as const;
 
 /**
