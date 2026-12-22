@@ -2902,6 +2902,7 @@
   "commands.update.statusDescription": "Afficher l'état et les diagnostics de la mise à jour automatique",
   "commands.update.success": "Mis à jour de v{{from}} vers v{{to}}",
   "commands.update.upToDate": "Déjà à jour (v{{version}})",
+  "commands.vault.commitPointerRepaired": "configuration {{config}} : le nom du commit {{commit}} pointait vers son checkout \"{{tag}}\" ; il désigne de nouveau le commit",
   "commands.vault.configMovedEnrol": "La configuration « {{config}} » a été déplacée vers le magasin d'équipe {{store}} lors de l'activation de l'isolation des équipes, et cet appareil n'y détient aucun emplacement. Enrôlez-le avec `{{cmd}}`, puis relancez la commande.",
   "commands.vault.configMovedRepointed": "La configuration « {{config}} » a été déplacée vers le magasin d'équipe {{store}} lors de l'activation de l'isolation des équipes. Cet appareil y détient un emplacement, son pointeur désigne donc désormais ce magasin. Relancez la commande.",
   "commands.vault.conflictRetryExhausted": "La configuration \"{{config}}\" est toujours en conflit avec un autre appareil après 3 tentatives. Exécutez `{{cmd}}` puis réessayez.",

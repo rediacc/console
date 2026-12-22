@@ -2902,6 +2902,7 @@
   "commands.update.statusDescription": "Mostrar estado y diagnósticos de actualización automática",
   "commands.update.success": "Actualizado de v{{from}} a v{{to}}",
   "commands.update.upToDate": "Ya está actualizado (v{{version}})",
+  "commands.vault.commitPointerRepaired": "configuración {{config}}: el nombre del commit {{commit}} apuntaba a su checkout \"{{tag}}\"; ahora vuelve a designar el commit",
   "commands.vault.configMovedEnrol": "La configuración \"{{config}}\" se movió al almacén de equipo {{store}} al activarse el aislamiento de equipos, y este dispositivo no tiene ninguna ranura allí. Regístralo con `{{cmd}}` y vuelve a ejecutar el comando.",
   "commands.vault.configMovedRepointed": "La configuración \"{{config}}\" se movió al almacén de equipo {{store}} al activarse el aislamiento de equipos. Este dispositivo tiene una ranura allí, así que su puntero ahora apunta a ese almacén. Vuelve a ejecutar el comando.",
   "commands.vault.conflictRetryExhausted": "La configuración \"{{config}}\" sigue en conflicto con otro dispositivo tras 3 intentos. Ejecute `{{cmd}}` y vuelva a intentarlo.",

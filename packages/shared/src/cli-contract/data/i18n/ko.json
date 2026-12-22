@@ -2902,6 +2902,7 @@
   "commands.update.statusDescription": "자동 업데이트 상태 및 진단 정보 표시",
   "commands.update.success": "v{{from}}에서 v{{to}}로 업데이트되었습니다",
   "commands.update.upToDate": "이미 최신 버전입니다 (v{{version}})",
+  "commands.vault.commitPointerRepaired": "설정 {{config}}: 커밋 {{commit}}의 이름이 체크아웃 \"{{tag}}\"을(를) 가리키고 있어, 다시 커밋을 가리키도록 바로잡았습니다",
   "commands.vault.configMovedEnrol": "팀 분리를 켤 때 설정 \"{{config}}\"이(가) 팀 저장소 {{store}}(으)로 이동했으며, 이 기기에는 해당 저장소의 슬롯이 없습니다. `{{cmd}}` 명령으로 등록한 다음 명령을 다시 실행하세요.",
   "commands.vault.configMovedRepointed": "팀 분리를 켤 때 설정 \"{{config}}\"이(가) 팀 저장소 {{store}}(으)로 이동했습니다. 이 기기는 해당 저장소에 슬롯이 있으므로 포인터가 이제 그 저장소를 가리킵니다. 명령을 다시 실행하세요.",
   "commands.vault.conflictRetryExhausted": "설정 \"{{config}}\"이(가) 3번 시도한 뒤에도 다른 기기와 계속 충돌합니다. `{{cmd}}`을(를) 실행한 뒤 다시 시도하세요.",

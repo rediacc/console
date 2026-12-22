@@ -2902,6 +2902,7 @@
   "commands.update.statusDescription": "Näitab automaatse uuenduse olekut ja diagnostikat",
   "commands.update.success": "Uuendatud v{{from}}-lt v{{to}}-le",
   "commands.update.upToDate": "Juba ajakohane (v{{version}})",
+  "commands.vault.commitPointerRepaired": "konfiguratsioon {{config}}: sissekande {{commit}} nimi osutas sellest tehtud hargnemisele \"{{tag}}\"; nüüd tähistab see taas sissekannet",
   "commands.vault.configMovedEnrol": "Konfiguratsioon „{{config}}“ viidi meeskonnahoidlasse {{store}}, kui meeskondade eraldamine sisse lülitati, ja sellel seadmel pole seal kohta. Registreerige see käsuga `{{cmd}}` ning käivitage seejärel käsk uuesti.",
   "commands.vault.configMovedRepointed": "Konfiguratsioon „{{config}}“ viidi meeskonnahoidlasse {{store}}, kui meeskondade eraldamine sisse lülitati. Sellel seadmel on seal koht, seega osutab selle viit nüüd sellele hoidlale. Käivitage käsk uuesti.",
   "commands.vault.conflictRetryExhausted": "Konfiguratsioon \"{{config}}\" on 3 katse järel endiselt teise seadmega vastuolus. Käivitage `{{cmd}}` ja proovige uuesti.",

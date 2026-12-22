@@ -2902,6 +2902,7 @@
   "commands.update.statusDescription": "显示自动更新状态和诊断信息",
   "commands.update.success": "已从 v{{from}} 更新到 v{{to}}",
   "commands.update.upToDate": "已是最新版本 (v{{version}})",
+  "commands.vault.commitPointerRepaired": "配置 {{config}}：提交 {{commit}} 的名称原先指向其检出副本 \"{{tag}}\"，现已恢复为指向该提交",
   "commands.vault.configMovedEnrol": "开启团队隔离后，配置“{{config}}”已迁移到团队存储 {{store}}，而此设备在该存储中没有密钥槽。请先用 `{{cmd}}` 注册此设备，然后重新运行该命令。",
   "commands.vault.configMovedRepointed": "开启团队隔离后，配置“{{config}}”已迁移到团队存储 {{store}}。此设备在该存储中持有一个密钥槽，因此其指针现已指向该存储。请重新运行该命令。",
   "commands.vault.conflictRetryExhausted": "配置 \"{{config}}\" 在 3 次尝试后仍与另一台设备冲突。请运行 `{{cmd}}` 后重试。",

@@ -2902,6 +2902,7 @@
   "commands.update.statusDescription": "Mostrar estado e diagnósticos da atualização automática",
   "commands.update.success": "Atualizado de v{{from}} para v{{to}}",
   "commands.update.upToDate": "Já está na versão mais recente (v{{version}})",
+  "commands.vault.commitPointerRepaired": "configuração {{config}}: o nome do commit {{commit}} apontava para o seu checkout \"{{tag}}\"; volta agora a designar o commit",
   "commands.vault.configMovedEnrol": "A configuração \"{{config}}\" foi movida para o armazenamento de equipa {{store}} quando o isolamento de equipas foi ativado, e este dispositivo não tem nenhuma vaga aí. Registe-o com `{{cmd}}` e execute o comando novamente.",
   "commands.vault.configMovedRepointed": "A configuração \"{{config}}\" foi movida para o armazenamento de equipa {{store}} quando o isolamento de equipas foi ativado. Este dispositivo tem uma vaga aí, pelo que o seu ponteiro passa a apontar para esse armazenamento. Execute o comando novamente.",
   "commands.vault.conflictRetryExhausted": "A configuração \"{{config}}\" continua em conflito com outro dispositivo após 3 tentativas. Execute `{{cmd}}` e tente novamente.",

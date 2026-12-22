@@ -2902,6 +2902,7 @@
   "commands.update.statusDescription": "Otomatik güncelleme durumunu ve tanılama bilgilerini göster",
   "commands.update.success": "v{{from}} sürümünden v{{to}} sürümüne güncellendi",
   "commands.update.upToDate": "Zaten güncel (v{{version}})",
+  "commands.vault.commitPointerRepaired": "{{config}} yapılandırması: {{commit}} commit'inin adı, ondan alınan \"{{tag}}\" checkout'unu gösteriyordu; artık yeniden commit'in kendisini gösteriyor",
   "commands.vault.configMovedEnrol": "\"{{config}}\" yapılandırması, ekip yalıtımı açıldığında {{store}} ekip deposuna taşındı ve bu cihazın orada yuvası yok. Cihazı `{{cmd}}` ile kaydedin, ardından komutu yeniden çalıştırın.",
   "commands.vault.configMovedRepointed": "\"{{config}}\" yapılandırması, ekip yalıtımı açıldığında {{store}} ekip deposuna taşındı. Bu cihazın orada bir yuvası var, bu nedenle işaretçisi artık o depoyu gösteriyor. Komutu yeniden çalıştırın.",
   "commands.vault.conflictRetryExhausted": "\"{{config}}\" yapılandırması 3 denemeden sonra hâlâ başka bir cihazla çakışıyor. `{{cmd}}` komutunu çalıştırıp yeniden deneyin.",

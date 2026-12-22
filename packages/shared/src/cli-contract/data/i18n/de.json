@@ -2902,6 +2902,7 @@
   "commands.update.statusDescription": "Auto-Update-Status und Diagnose anzeigen",
   "commands.update.success": "Aktualisiert von v{{from}} auf v{{to}}",
   "commands.update.upToDate": "Bereits aktuell (v{{version}})",
+  "commands.vault.commitPointerRepaired": "Konfiguration {{config}}: Der Name des Commits {{commit}} zeigte auf dessen Checkout \"{{tag}}\"; er steht jetzt wieder für den Commit",
   "commands.vault.configMovedEnrol": "Die Konfiguration „{{config}}“ wurde in den Team-Speicher {{store}} verschoben, als die Team-Isolation eingeschaltet wurde, und dieses Gerät hat dort keinen Slot. Registriere es mit `{{cmd}}` und führe den Befehl dann erneut aus.",
   "commands.vault.configMovedRepointed": "Die Konfiguration „{{config}}“ wurde in den Team-Speicher {{store}} verschoben, als die Team-Isolation eingeschaltet wurde. Dieses Gerät hat dort einen Slot, daher verweist sein Zeiger jetzt auf diesen Speicher. Führe den Befehl erneut aus.",
   "commands.vault.conflictRetryExhausted": "Konfiguration \"{{config}}\" steht nach 3 Versuchen weiterhin im Konflikt mit einem anderen Gerät. Führen Sie `{{cmd}}` aus und versuchen Sie es erneut.",

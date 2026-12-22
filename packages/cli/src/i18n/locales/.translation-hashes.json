@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3833,
-    "sourceCommit": "ea3ef20def538b4532a2709ad476dba440e01865"
+    "keyCount": 3834,
+    "sourceCommit": "39e446cf9b4bb7ab5c9ff4aa5ae7ba35ffacaab7"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -2929,6 +2929,7 @@
     "commands.update.statusDescription": "da3c5a27",
     "commands.update.success": "95aaffc9",
     "commands.update.upToDate": "d74455ca",
+    "commands.vault.commitPointerRepaired": "054d364b",
     "commands.vault.configMovedEnrol": "fe64aeac",
     "commands.vault.configMovedRepointed": "fde67656",
     "commands.vault.conflictRetryExhausted": "8e9b2a10",

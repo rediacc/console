@@ -2902,6 +2902,7 @@
   "commands.update.statusDescription": "عرض حالة التحديث التلقائي والتشخيصات",
   "commands.update.success": "تم التحديث من v{{from}} إلى v{{to}}",
   "commands.update.upToDate": "محدث بالفعل (v{{version}})",
+  "commands.vault.commitPointerRepaired": "الإعداد {{config}}: كان اسم الإيداع {{commit}} يشير إلى النسخة المستخرجة منه \"{{tag}}\"، وعاد الآن يشير إلى الإيداع نفسه",
   "commands.vault.configMovedEnrol": "انتقل التكوين \"{{config}}\" إلى مخزن الفريق {{store}} عند تفعيل عزل الفرق، ولا يحتوي هذا الجهاز على فتحة هناك. سجّله باستخدام `{{cmd}}`، ثم شغّل الأمر مرة أخرى.",
   "commands.vault.configMovedRepointed": "انتقل التكوين \"{{config}}\" إلى مخزن الفريق {{store}} عند تفعيل عزل الفرق. يحتوي هذا الجهاز على فتحة هناك، لذا أصبح مؤشره يشير الآن إلى ذلك المخزن. شغّل الأمر مرة أخرى.",
   "commands.vault.conflictRetryExhausted": "لا تزال الإعدادات \"{{config}}\" متعارضة مع جهاز آخر بعد 3 محاولات. شغّل `{{cmd}}` ثم أعد المحاولة.",

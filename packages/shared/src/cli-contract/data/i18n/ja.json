@@ -2902,6 +2902,7 @@
   "commands.update.statusDescription": "自動更新のステータスと診断情報を表示",
   "commands.update.success": "v{{from}}からv{{to}}にアップデートしました",
   "commands.update.upToDate": "最新です (v{{version}})",
+  "commands.vault.commitPointerRepaired": "設定 {{config}}: コミット {{commit}} の名前がチェックアウト \"{{tag}}\" を指していたため、コミット自体を指すように直しました",
   "commands.vault.configMovedEnrol": "チーム分離を有効にしたため、設定「{{config}}」はチームストア {{store}} に移動しましたが、このデバイスにはそのストアのスロットがありません。`{{cmd}}` で登録してから、コマンドをもう一度実行してください。",
   "commands.vault.configMovedRepointed": "チーム分離を有効にしたため、設定「{{config}}」はチームストア {{store}} に移動しました。このデバイスはそのストアのスロットを持っているので、ポインターは現在そのストアを指しています。コマンドをもう一度実行してください。",
   "commands.vault.conflictRetryExhausted": "設定 \"{{config}}\" は3回試行しても他のデバイスとの競合が解消されません。`{{cmd}}` を実行してから再試行してください。",
