@@ -40,12 +40,12 @@ const interest = Astro.url.searchParams.get('interest') || '';
 
           <div class="contact-methods">
             <div class="contact-method">
-              <h3>{t('pages.contact.info.methods.general.title')}</h3>
+              <h2>{t('pages.contact.info.methods.general.title')}</h2>
               <p><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
             </div>
 
             <div class="contact-method">
-              <h3>{t('pages.contact.info.methods.technicalSupport.title')}</h3>
+              <h2>{t('pages.contact.info.methods.technicalSupport.title')}</h2>
               <p>{t('pages.contact.info.methods.technicalSupport.description')}</p>
             </div>
           </div>
@@ -96,7 +96,7 @@ const interest = Astro.url.searchParams.get('interest') || '';
   border: 1px solid var(--color-border);
 }
 
-.contact-method h3 {
+.contact-method h2 {
   margin-bottom: var(--space-2);
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);

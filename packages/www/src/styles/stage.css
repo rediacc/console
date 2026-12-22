@@ -79,8 +79,10 @@
   font-weight: var(--font-weight-semibold);
 }
 
+/* The sidebar's 11px greys are the site's, not the shared UI's: that one is 4.4:1 here in light, and small text needs
+   4.5:1. */
 .st-shell__org-kind {
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
   font-size: 11px;
 }
 
@@ -117,7 +119,7 @@
 /* Two classes: the shared UI's reset (`.rdui *`, ui.generated.css) clears margins at one. */
 .st-shell .st-shell__kbd {
   margin-left: auto;
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
   font-family: var(--font-family-mono);
   font-size: 11px;
 }
@@ -130,7 +132,7 @@
 
 .st-shell__heading {
   padding: var(--space-1) var(--space-2);
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
   font-size: 11px;
 }
 

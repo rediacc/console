@@ -145,13 +145,13 @@
   margin-bottom: var(--space-2);
 }
 
+/* Links in running text keep the underline of the site's body-text rule (`p a`, `li a` in public/styles/main.css). */
 .legal-body a {
   color: var(--color-brand-primary);
-  text-decoration: none;
 }
 
 .legal-body a:hover {
-  text-decoration: underline;
+  text-decoration-line: underline;
 }
 
 .legal-body a:focus-visible {
@@ -187,11 +187,6 @@
 
 .legal-contact a {
   color: var(--color-brand-primary);
-  text-decoration: none;
-}
-
-.legal-contact a:hover {
-  text-decoration: underline;
 }
 
 /* Related Policies */

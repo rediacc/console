@@ -132,7 +132,7 @@ const toc = frontmatter.toc !== false ? generateTOCFromHtml(articleHtml) : [];
       {toc.length > 0 && (
         <aside class="sidebar-base sidebar-toc toc-sidebar">
           <nav class="sidebar-nav sidebar-nav-with-accent toc-nav" role="navigation" aria-label={t('common.aria.tableOfContents')}>
-            <h3 class="sidebar-title toc-title">{t('pages.docs.tableOfContents')}</h3>
+            <h2 class="sidebar-title toc-title">{t('pages.docs.tableOfContents')}</h2>
             <ul class="sidebar-list toc-list">
               {toc.map(heading => (
                 <li class={`sidebar-item toc-item toc-level-${heading.level}`}>

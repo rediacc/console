@@ -302,7 +302,7 @@ const SPRoiCalculator: React.FC<Props> = ({ content }) => {
             {!detailsUnlocked && (
               <div className="sp-roi-gate-overlay">
                 <div className="sp-roi-gate-content">
-                  <h4>{t('newsletter.roiGate.title')}</h4>
+                  <h3>{t('newsletter.roiGate.title')}</h3>
                   <p>{t('newsletter.roiGate.description')}</p>
                   <form className="sp-roi-gate-form" onSubmit={handleGateSubmit}>
                     <input
@@ -349,7 +349,7 @@ const SPRoiCalculator: React.FC<Props> = ({ content }) => {
             <div className="sp-roi-details">
               {/* TCO Savings */}
               <div className="sp-roi-card">
-                <h4>{content.categories.tco.title}</h4>
+                <h3>{content.categories.tco.title}</h3>
                 <div className="sp-roi-card-row">
                   <span>{content.categories.tco.currentTco}</span>
                   <span className="sp-roi-red">{formatCurrency(output.currentAnnualTco)}</span>
@@ -366,7 +366,7 @@ const SPRoiCalculator: React.FC<Props> = ({ content }) => {
 
               {/* Dev Productivity */}
               <div className="sp-roi-card">
-                <h4>{content.categories.devProductivity.title}</h4>
+                <h3>{content.categories.devProductivity.title}</h3>
                 <div className="sp-roi-card-row">
                   <span>{content.categories.devProductivity.hoursSaved}</span>
                   <span>{Math.round(output.devProductivityHours).toLocaleString('en-US')} hrs</span>
@@ -385,7 +385,7 @@ const SPRoiCalculator: React.FC<Props> = ({ content }) => {
 
               {/* DR & Availability */}
               <div className="sp-roi-card">
-                <h4>{content.categories.drAvailability.title}</h4>
+                <h3>{content.categories.drAvailability.title}</h3>
                 <div className="sp-roi-card-row">
                   <span>{content.categories.drAvailability.currentRisk}</span>
                   <span className="sp-roi-red">{formatCurrency(output.currentDowntimeRisk)}</span>
@@ -406,7 +406,7 @@ const SPRoiCalculator: React.FC<Props> = ({ content }) => {
 
               {/* Compliance & Insurance */}
               <div className="sp-roi-card">
-                <h4>{content.categories.compliance.title}</h4>
+                <h3>{content.categories.compliance.title}</h3>
                 <div className="sp-roi-card-row">
                   <span>{content.categories.compliance.storageSavings}</span>
                   <span className="sp-roi-green">{formatCurrency(output.storageSavings)}</span>

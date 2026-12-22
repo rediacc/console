@@ -119,7 +119,7 @@ const LeadMagnetButton: React.FC<Props> = ({ magnetName, source, label, scrollGa
           </svg>
         </button>
       )}
-      <h3 className="sp-lead-magnet-button__title">{title}</h3>
+      <h2 className="sp-lead-magnet-button__title">{title}</h2>
       <p className="sp-lead-magnet-button__description">{description}</p>
       <button
         type="button"

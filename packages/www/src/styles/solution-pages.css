@@ -2513,7 +2513,7 @@ button.sp-illustration-trigger:focus-visible {
   padding: 20px;
 }
 
-.sp-roi-card h4 {
+.sp-roi-card h3 {
   font-size: var(--font-size-sm);
   font-weight: 700;
   text-transform: uppercase;
@@ -2580,7 +2580,7 @@ button.sp-illustration-trigger:focus-visible {
   padding: 24px;
 }
 
-.sp-roi-gate-content h4 {
+.sp-roi-gate-content h3 {
   font-size: var(--font-size-base);
   margin-bottom: 8px;
   color: var(--color-text);

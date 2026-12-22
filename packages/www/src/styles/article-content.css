@@ -99,14 +99,23 @@
   font-weight: var(--font-weight-semibold);
 }
 
+/* A link in running text is underlined by the site's body-text rule (`p a`, `li a` in public/styles/main.css): its
+   colour alone is too close to the words around it. */
 .article-content a {
   color: var(--color-brand-primary);
-  text-decoration: none;
   transition: color var(--transition-duration-base) var(--ease-standard);
 }
 
-.article-content a:hover {
+/* A cell of a table is running text too. */
+.article-content td a {
   text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+/* The line only, so the body-text rule's thicker one still shows. */
+.article-content a:hover {
+  text-decoration-line: underline;
 }
 
 .article-content a:focus-visible {

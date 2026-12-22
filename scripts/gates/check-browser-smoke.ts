@@ -13,8 +13,9 @@ import { existsSync } from 'node:fs';
  *   1. ZERO console errors and zero uncaught page errors.
  *   2. The primary navigation renders visible links.
  *   3. The language switcher opens AND switching actually changes locale.
- *   4. No heading without words, no skipped heading level (the footer's included), and the
- *      language button's name holds the language it shows. See `headingAndNameFindings`.
+ *   4. No heading without words, no skipped heading level (the footer's included), a button's
+ *      name holds the words it shows, and links in running text are underlined. See
+ *      `structureFindings`; it alone also reads one page of each family in `STRUCTURE_ROUTES`.
  *
  * It runs against `packages/www/dist`, never a dev server. A long-lived dev server in a
  * busy tree goes stale and reports failures that do not exist in the shipped site, which
@@ -48,6 +49,22 @@ const ROUTES = [
 ];
 
 /**
+ * One page of each further family, for `structureFindings` only: these had a skipped level of their own (contact,
+ * changelog, newsletter, roi-calculator, why-now, blog, resources) or links without an underline (blog, legal). Server-
+ * rendered markup and CSS answer it, so they are read at `domcontentloaded`, without waiting for islands.
+ */
+const STRUCTURE_ROUTES = [
+  '/en/contact',
+  '/en/changelog',
+  '/en/newsletter',
+  '/en/roi-calculator',
+  '/en/why-now',
+  '/en/blog/welcome',
+  '/en/resources/encryption-control-brief',
+  '/en/privacy-policy',
+];
+
+/**
  * Open the language menu and wait for its options, instead of counting once.
  *
  * RACE FIXED: the island's click handler attaches at hydration and the options render a frame after the click. Under a loaded machine (the full `ci:quick`) a single immediate `count()` read 0 while the same gate alone read 2+. Poll up to `waitMs` for at least two options; if fewer than two appear (none, or one), click once more (a click that landed before hydration is inert) and poll again, so the worst case is two polls, about `2 * waitMs`. The retry click toggles a menu that did open but rendered slowly back closed, so the larger of the two counts is returned: a menu that really has fewer than two options still returns that count, after the bounded wait, so the finding is kept.
@@ -78,12 +95,12 @@ async function openLangMenu(
 }
 
 /**
- * Three axe rules, checked without axe (it is installed for the account e2e tests only): `empty-heading`,
- * `heading-order` over the headings a screen reader meets, and `label-content-name-mismatch` for the language
- * buttons that show a language. Returns one line per problem.
+ * Four axe rules, checked without axe (it is installed for the account e2e tests only): `empty-heading`,
+ * `heading-order` over the headings a screen reader meets, `label-content-name-mismatch` for the buttons in `named`,
+ * and `link-in-text-block` as "a plain link in an article or legal text is underlined". One line per problem.
  */
-async function headingAndNameFindings(page: import('playwright').Page): Promise<string[]> {
-  const { headings, buttons } = await page.evaluate(() => ({
+async function structureFindings(page: import('playwright').Page): Promise<string[]> {
+  const { headings, buttons, links } = await page.evaluate(() => ({
     headings: [...document.querySelectorAll('h1, h2, h3, h4, h5, h6')]
       .filter(
         (h) => h.checkVisibility({ visibilityProperty: true }) && !h.closest('[aria-hidden="true"]')
@@ -94,10 +111,23 @@ async function headingAndNameFindings(page: import('playwright').Page): Promise<
         hasImage: h.querySelector('img[alt]:not([alt=""]), svg[aria-label]') !== null,
         where: h.id ? `#${h.id}` : `${h.localName}.${h.className}`,
       })),
-    buttons: [...document.querySelectorAll('.language-trigger')].map((b) => ({
+    // A language button also shows a flag, which is no word: its text is the name beside it.
+    buttons: [
+      ...document.querySelectorAll('.language-trigger, .docs-search-trigger, .docs-copy-page-md'),
+    ].map((b) => ({
       name: b.getAttribute('aria-label'),
-      shown: (b.querySelector('.language-name')?.textContent ?? '').trim(),
+      shown: ((b.querySelector('.language-name') ?? b).textContent ?? '').trim(),
     })),
+    links: [
+      ...document.querySelectorAll(
+        ':is(.article-content, .legal-body) :is(p, li, td) a[href]:not([class], .legal-related-links a)'
+      ),
+    ]
+      .filter((a) => (a.textContent ?? '').trim() !== '')
+      .map((a) => ({
+        text: (a.textContent ?? '').trim(),
+        underlined: getComputedStyle(a).textDecorationLine.includes('underline'),
+      })),
   }));
   const out: string[] = [];
   headings.forEach((h, i) => {
@@ -107,8 +137,11 @@ async function headingAndNameFindings(page: import('playwright').Page): Promise<
       out.push(`heading level skipped: h${before.level} then h${h.level} (${h.where})`);
   });
   for (const b of buttons)
-    if (b.name !== null && !b.name.includes(b.shown))
-      out.push(`the language button shows "${b.shown}" but is named "${b.name}"`);
+    if (b.name !== null && !b.name.toLowerCase().includes(b.shown.toLowerCase()))
+      out.push(`a button shows "${b.shown}" but is named "${b.name}"`);
+  const bare = links.filter((l) => !l.underlined);
+  if (bare.length > 0)
+    out.push(`${bare.length} link(s) in running text not underlined, the first "${bare[0].text}"`);
   return out;
 }
 
@@ -182,6 +215,7 @@ async function main(): Promise<void> {
   // updated. A message that names the wrong wait is worse than a vague one: it sends the next reader to the wrong place in the fallback chain when this ever needs touching again.
   const degraded: string[] = [];
   let checked = 0;
+  let structureChecked = 0;
 
   try {
     for (const route of routes) {
@@ -253,7 +287,7 @@ async function main(): Promise<void> {
       if (navLinks < 5)
         findings.push({ route, kind: 'nav', detail: `only ${navLinks} nav link(s) rendered` });
 
-      for (const detail of await headingAndNameFindings(page))
+      for (const detail of await structureFindings(page))
         findings.push({ route, kind: 'a11y', detail });
 
       // The language switcher is an island: if it fails to hydrate, the trigger is inert and the visitor is stranded in one locale. Assert the whole path, not its markup.
@@ -280,6 +314,28 @@ async function main(): Promise<void> {
         }
       } else {
         findings.push({ route, kind: 'lang-trigger', detail: 'no language trigger on the page' });
+      }
+      await page.close();
+    }
+
+    for (const route of argRoutes > -1 ? [] : STRUCTURE_ROUTES) {
+      const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      try {
+        const resp = await page.goto(base + route, {
+          waitUntil: 'domcontentloaded',
+          timeout: 30_000,
+        });
+        if (resp?.status() === 200) {
+          for (const detail of await structureFindings(page))
+            findings.push({ route, kind: 'a11y', detail });
+          structureChecked++;
+        } else findings.push({ route, kind: 'status', detail: `HTTP ${resp?.status()}` });
+      } catch (e) {
+        findings.push({
+          route,
+          kind: 'nav-timeout',
+          detail: (e as Error).message.split('\n')[0],
+        });
       }
       await page.close();
     }
@@ -338,18 +394,30 @@ async function main(): Promise<void> {
       const faults = await browser.newPage();
       const lines = async (body: string) => {
         await faults.setContent(body);
-        return headingAndNameFindings(faults);
+        return structureFindings(faults);
       };
       const button = (name: string) =>
         `<button class="language-trigger" aria-label="${name}"><span class="language-name">Deutsch</span></button>`;
+      const article = (html: string) =>
+        `<style>a{text-decoration:none}</style><div class="article-content">${html}</div>`;
       const a11yCases: [string, string[], number][] = [
         ['an empty heading', await lines('<h1>a</h1><h2 class="x"></h2>'), 1],
         ['a skipped level', await lines('<h1>a</h1><h2>b</h2><h4 id="f">c</h4>'), 1],
         ['a button named without its language', await lines(button('Sprache auswählen')), 1],
         [
+          'a docs button named without its words',
+          await lines('<button class="docs-search-trigger" aria-label="Find">Search docs</button>'),
+          1,
+        ],
+        [
+          'a bare link in running text',
+          await lines(article('<p>see <a href="/x">this</a></p>')),
+          1,
+        ],
+        [
           'nothing on a sound page',
           await lines(
-            `<h1>a</h1><h2>b</h2><h3>c</h3><h2>d</h2><h5 hidden></h5>${button('Sprache auswählen: Deutsch')}`
+            `<h1>a</h1><h2>b</h2><h3>c</h3><h2>d</h2><h5 hidden></h5>${button('Sprache auswählen: Deutsch')}<button class="docs-copy-page-md" title="Copy the page">Copy</button>${article('<h2><a href="/x">x</a></h2><p><a href="/x" style="text-decoration:underline">this</a> <a class="btn" href="/x">b</a></p>')}`
           ),
           0,
         ],
@@ -401,7 +469,7 @@ async function main(): Promise<void> {
   }
   if (findings.length > 0) {
     console.error(
-      `\n\x1b[31m✗\x1b[0m ${findings.length} browser finding(s) across ${checked} route(s):\n`
+      `\n\x1b[31m✗\x1b[0m ${findings.length} browser finding(s) across ${checked + structureChecked} route(s):\n`
     );
     for (const f of findings) console.error(`    [${f.kind}] ${f.route}\n      ${f.detail}`);
     console.error(
@@ -411,7 +479,7 @@ async function main(): Promise<void> {
     process.exit(1);
   }
   console.log(
-    `\x1b[32m✓\x1b[0m ${checked} route(s): no console errors, nav renders, language switching works, headings and the language button name are sound.` +
+    `\x1b[32m✓\x1b[0m ${checked} route(s): no console errors, nav renders, language switching works; headings, button names and text links are sound there and on ${structureChecked} more.` +
       (degraded.length
         ? `\n  ${degraded.length} route(s) never reached network quiet and were checked after \`domcontentloaded\` instead: ${degraded.join(', ')}. A request that never finishes (a CDN video in a sandboxed container) does that; the assertions still ran.`
         : '')

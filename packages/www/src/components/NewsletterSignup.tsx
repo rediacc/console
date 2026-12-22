@@ -66,7 +66,7 @@ const NewsletterHeader: React.FC<{
   }
   return (
     <div className="newsletter-header">
-      <h3 className="newsletter-heading">{heading}</h3>
+      <h2 className="newsletter-heading">{heading}</h2>
       <p className="newsletter-description">{desc}</p>
     </div>
   );
