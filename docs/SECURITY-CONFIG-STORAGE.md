@@ -34,6 +34,13 @@ Every member holds a recovery code (`RC1-`, 160 random bits) as an unlock key, a
 
 A change to these keys takes a passkey tap over exactly that change, on top of the session. That covers adding, replacing or removing an unlock method, adding or removing a separate approval key, binding or clearing a passkey, and registering or replacing the member's personal key. Three flows need no tap, because the person holds no unlock method on the store's current key yet or changes none: a first-time member accepting an invite, a member re-invited after a key change, and a slot catching up after a key change under the secret it already has. A membership is accepted once, and the accept stores every unlock method in one step or none, so an accept that stopped halfway is simply repeated.
 
+Two changes take an authenticator code, because the person has no key the tap could come from:
+
+- **A first passkey, or a new recovery code, for a member who holds no passkey on any store.** It takes a fresh code from the authenticator app, plus an answer that only the member's personal private key can give, which the browser computes after opening that key with the recovery code. The answer fits one change: the store, the unlock method, the member key, the generation of the store's key and the browser session. It is good for five minutes and one attempt, and a wrong answer uses it up. A member who never registered a personal key cannot give it: an owner removes them from the store and invites them again.
+- **A first separate approval key, where the organization requires one.** The member's unlock key of that store taps this one change, and a fresh code from the authenticator app comes with it. The unlock key approves nothing else under that policy.
+
+Backup codes are refused in both, and neither raises the session. Afterwards an event is written, the member and the organization's other owners and admins get a mail, and the member's other browser sessions are signed out.
+
 ## Approvals
 
 A dangerous command is one that changes or deletes data on a machine or repository, as the command contract marks it.
