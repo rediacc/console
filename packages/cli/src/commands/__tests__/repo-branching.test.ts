@@ -46,9 +46,9 @@ vi.mock('../../services/executor/local-executor.js', () => ({
   },
 }));
 
+const mockResolveRepoRef = vi.hoisted(() => vi.fn());
 vi.mock('../../utils/repo-target.js', () => ({
-  resolveRepoRef: (ref: string) =>
-    Promise.resolve({ name: 'app', repoKey: ref, machineName: 'm1', tag: 'work' }),
+  resolveRepoRef: mockResolveRepoRef,
 }));
 vi.mock('../../utils/command-policy.js', () => ({
   enforceResolvedTarget: vi.fn().mockResolvedValue(undefined),
@@ -107,6 +107,7 @@ vi.mock('../../utils/errors.js', async () => {
 
 const { registerRepoBranchingCommands } = await import('../repo-branching.js');
 const { ValidationError } = await import('../../utils/errors.js');
+const { outputService } = await import('../../services/core/output.js');
 
 const WORK_GUID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 const TIP = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
@@ -157,6 +158,9 @@ beforeEach(() => {
   });
   mockGetRepository.mockImplementation((ref: string) => Promise.resolve(added[ref] ?? REPOS[ref]));
   mockExecute.mockResolvedValue({ success: true, stdout: '', steps: [], allSteps: [] });
+  mockResolveRepoRef.mockImplementation((ref: string) =>
+    Promise.resolve({ name: 'app', repoKey: ref.split('@')[0], machineName: 'm1', tag: 'work' })
+  );
 });
 
 describe('repo commit', () => {
@@ -179,6 +183,10 @@ describe('repo commit', () => {
     const tag = params.tag as string;
     expect(added[tag]).toMatchObject({ immutable: true, commitParent: TIP });
     expect(added['app:work']).toMatchObject({ headCommit: tag });
+    // `repo checkout` takes the whole GUID, so the line that names the new commit prints all of it.
+    expect(outputService.success).toHaveBeenCalledWith(
+      `commands.repo.commit.completed:${JSON.stringify({ commit: tag, message: 'v2 schema' })}`
+    );
   });
 
   it('omits commitParent on a working fork with no commits yet', async () => {
@@ -223,5 +231,40 @@ describe('repo checkout', () => {
       run(['checkout', 'missing', '--from', 'app:work', '--tag', 'feat'])
     ).rejects.toThrow('branch "missing" not found on "app:work"');
     expect(mockExecute).not.toHaveBeenCalled();
+  });
+
+  it('<commit>@<machine> looks the commit up without the place and resolves the place', async () => {
+    await run(['checkout', `${CHECKPOINT}@m1`, '--tag', 'back']);
+
+    expect(dispatched('repository_fork').params).toMatchObject({ repository: CHECKPOINT });
+    // resolveRepoRef is where a contradicting @place is refused, so it must still see it.
+    expect(mockResolveRepoRef).toHaveBeenCalledWith(`${CHECKPOINT}@m1`);
+    expect(added[`${CHECKPOINT}:back`]).toMatchObject({ headCommit: CHECKPOINT });
+  });
+
+  it('--from <fork>@<machine> finds the branch on the fork', async () => {
+    await run(['checkout', 'feature', '--from', 'app:work@m1', '--tag', 'feat']);
+
+    expect(dispatched('repository_fork').params).toMatchObject({ repository: CHECKPOINT });
+    expect(added['app:feat']).toMatchObject({ headCommit: CHECKPOINT });
+  });
+
+  // After one checkout the commit's family holds the writable fork too, and the family's grand
+  // pointer may name it (it sorts before "latest"), so the bare GUID no longer means the commit.
+  it('forks the commit itself again after an earlier checkout of it', async () => {
+    const commit = REPOS[CHECKPOINT] as Record<string, unknown>;
+    REPOS[`${CHECKPOINT}:latest`] = commit;
+    REPOS[CHECKPOINT] = { ...commit, repositoryGuid: WORK_GUID, immutable: undefined };
+    try {
+      await run(['checkout', CHECKPOINT, '--tag', 'again']);
+    } finally {
+      delete REPOS[`${CHECKPOINT}:latest`];
+      REPOS[CHECKPOINT] = commit;
+    }
+
+    expect(dispatched('repository_fork').params).toMatchObject({
+      repository: `${CHECKPOINT}:latest`,
+    });
+    expect(added[`${CHECKPOINT}:again`]).toMatchObject({ headCommit: CHECKPOINT });
   });
 });

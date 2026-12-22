@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { type Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
+import { parseRef } from '../services/addressing/ref-parser.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
@@ -9,7 +10,7 @@ import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js'
 import { requireStepOutput } from '../services/jobs/step-output.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
-import { compositeKey, parseRepoRef } from '../utils/config-schema.js';
+import { compositeKey, RESERVED_GRAND_TAG } from '../utils/config-schema.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
@@ -111,7 +112,8 @@ async function handleCommit(
 
     outputService.success(
       t('commands.repo.commit.completed', {
-        commit: commitGuid.slice(0, 12),
+        // The whole GUID: `repo checkout` matches it exactly, so a shortened one is not found.
+        commit: commitGuid,
         message: options.message,
       })
     );
@@ -145,6 +147,18 @@ async function handleBranch(ref: string, options: { branch: string }): Promise<v
   }
 }
 
+/**
+ * The config key of the commit a checkout ref names. A checkout registers its writable fork in the
+ * commit's own family, and the family's grand pointer may then name that fork, so a commit is
+ * addressed by its own `latest` record whenever the family holds one.
+ */
+async function commitKeyOf(parsed: { name: string; tag?: string }): Promise<string> {
+  if (parsed.tag) return compositeKey(parsed.name, parsed.tag);
+  const own = compositeKey(parsed.name, RESERVED_GRAND_TAG);
+  const record = await configService.getRepository(own);
+  return record?.immutable && record.repositoryGuid === parsed.name ? own : parsed.name;
+}
+
 /** repo checkout <commit-or-branch-ref> --tag <newWorking> [--from <workingFork>] */
 async function handleCheckout(
   target: string,
@@ -156,27 +170,34 @@ async function handleCheckout(
   }
 ): Promise<void> {
   try {
-    // Resolve target to a commit GUID: a branch name on --from's working fork, or a direct commit reference. (The commit/branch ref is NOT a repo family, so it cannot itself derive an execution machine.)
-    let commitRef = target;
-    if (options.from) {
-      const fromCfg = await configService.getRepository(options.from);
-      const tip = fromCfg?.branches?.[target];
-      if (!tip) {
+    // Resolve target to a commit GUID: a branch name on --from's working fork, or a direct commit reference. (The commit/branch ref is NOT a repo family, so it cannot itself derive an execution machine.) A ref may carry `@place`, which the config key never does; a branch name is not a ref and is not parsed.
+    const from = options.from ? parseRef(options.from) : undefined;
+    let branchTip: string | undefined;
+    if (from) {
+      const fromCfg = await configService.getRepository(
+        from.tag ? compositeKey(from.name, from.tag) : from.name
+      );
+      branchTip = fromCfg?.branches?.[target];
+      if (!branchTip) {
         throw new ValidationError(`branch "${target}" not found on "${options.from}"`);
       }
-      commitRef = tip;
     }
+    const named = parseRef(branchTip ?? target);
+    const commitRef = await commitKeyOf(named);
     const commitCfg = await configService.getRepository(commitRef);
     if (!commitCfg) throw new ValidationError(`commit "${commitRef}" not found in context`);
 
     // Checkout == reflink-clone the immutable commit into a fresh writable
     // fork. The fork's config key uses a HUMAN base name when one is known: the --from working fork's base. A direct commit-GUID checkout keeps the commit's key as base (the caller addressed it by GUID anyway).
-    const baseName = parseRepoRef(options.from ?? commitRef).name;
+    const baseName = (from ?? named).name;
 
     // Mutating verb: derive the execution machine from the SOURCE family's placement (spec/03 §2.3), the working fork named by --from, else the base repo the commit belongs to. The shared handleForkAction accepts an optional
     // kubeCluster, so a kubernetes-world source forks with KUBECONFIG threaded;
     // a docker source leaves it unset and forks against the machine's daemon.
-    const { repoKey, machineName, kubeCluster } = await resolveRepoRef(options.from ?? baseName);
+    // The ref as typed goes to the resolver, which is where a contradicting @place is refused.
+    const { repoKey, machineName, kubeCluster } = await resolveRepoRef(
+      options.from ?? (named.place ? `${commitRef}@${named.place}` : commitRef)
+    );
     await enforceResolvedTarget(CMD.REPO_CHECKOUT, { ref: repoKey });
 
     // The new working fork's tip = the checked-out commit, recorded as a step on the fork job's ticket (PLAN-detached-jobs J4).

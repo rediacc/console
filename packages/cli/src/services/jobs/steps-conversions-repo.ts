@@ -52,6 +52,8 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
           commitMessage: optStr(ctx.params, 'message'),
           commitAuthor: optStr(ctx.params, 'author'),
           commitParent: optStr(ctx.params, 'parent'),
+          // The commit object is a family of its own, on the datastore of the fork it froze: without a placement `repo checkout` refuses it until a reconcile.
+          ...(cfg.placement ? { placement: cfg.placement } : {}),
         });
         const key = (await configService.getRepositoryKey(repo)) ?? repo;
         await configService.addRepository(key, { ...cfg, headCommit: commit });
