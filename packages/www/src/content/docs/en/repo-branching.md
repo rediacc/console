@@ -45,11 +45,11 @@ This only records a name in the local config. The fork needs at least one commit
 ## Check out
 
 ```bash
-rdc repo checkout 4f3c2a1b9d8e --tag rollback-test
+rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback-test
 rdc repo checkout staging --from my-app:work --tag staging-copy
 ```
 
-The first form checks out a commit GUID. With `--from`, the first argument is a branch name on that working fork. Checkout is near-instant at any repository size.
+The first form checks out a commit by its whole GUID, which `rdc repo commit` prints. A shortened GUID is not found. With `--from`, the first argument is a branch name on that working fork. Checkout is near-instant at any repository size.
 
 ## Walk the history
 

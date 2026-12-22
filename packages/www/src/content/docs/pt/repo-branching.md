@@ -47,7 +47,7 @@ Isto apenas regista um nome na configuração local. O fork precisa de pelo meno
 ## Checkout
 
 ```bash
-rdc repo checkout 4f3c2a1b9d8e --tag rollback-test
+rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback-test
 rdc repo checkout staging --from my-app:work --tag staging-copy
 ```
 
