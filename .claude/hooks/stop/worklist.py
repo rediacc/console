@@ -567,6 +567,21 @@ if "wl_cli" not in _BROKEN:
         CLI = _MODS["wl_cli"] = _BrokenModule("wl_cli")
 
 
+@contextlib.contextmanager
+def one_reading():
+    """The scope of one stop, in which every check reads the same world: `wl_core.run_memo` for the sources the checks share, and the guard chain's git memo (`rediacc_hooks._gitmemo.chain_memo`) for the `rev-parse` questions `commit_policy` asks of the same directories (500 of one stop's 2,419 git processes, PR-TASK a43284ad). The stop writes no ref, so an answer read once holds for the stop; the worklist store, which it does write, is in neither. A memo that cannot load leaves every question asked again, as before."""
+    memo: Any = contextlib.nullcontext()
+    try:
+        C._commit_policy()  # puts `.claude` on sys.path through the canonical hop
+        from rediacc_hooks import _gitmemo
+
+        memo = _gitmemo.chain_memo()
+    except Exception as exc:
+        sys.stderr.write("worklist.py: git memo not loaded (%s: %s)\n" % (type(exc).__name__, exc))
+    with C.run_memo(), memo:
+        yield
+
+
 def _peer_exit(event, event_ok):
     """Exit with no block when this stop's session is not the one the Stop hook drives (operator ruling R61, ASKED:2026-12-07T07:45Z; wl_master holds the design); return otherwise.
 
@@ -665,7 +680,14 @@ def main():
     with contextlib.suppress(Exception):
         if event_ok and event.get("session_id") and not event.get("agent_id"):
             RT.sync(worklist, C.project_root(_local_project_start(event)), event["session_id"], S)
-    CK.run_stop(event, event_ok, worklist, __file__)
+    C.EMIT_NOTE["fn"] = CK.unfinished_note
+    try:
+        with one_reading():
+            CK.run_stop(event, event_ok, worklist, __file__)
+    except CK.R.OverrunError as exc:
+        C.emit(CK.overrun_block(exc))
+    if CK.R.UNFINISHED:
+        C.emit({})
 
 
 # GUARDED, so the module can be imported and its re-exported helpers tested directly: a bare main() call once meant `import worklist` ran the whole Stop path against whatever happened to be on stdin.

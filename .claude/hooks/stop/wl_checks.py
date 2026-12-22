@@ -959,7 +959,7 @@ def plan_owner(root, rel):
     So: an explicit `unowned` wins outright, otherwise take the first session-shaped token on the line, otherwise None. `unowned` is checked FIRST on purpose -- "unowned (drafted by 9d92d9b6)" names an id that is not an owner, and reading it as one would hand the plan to a session that disclaimed it.
     """
     try:
-        text = (pathlib.Path(root) / rel).read_text(encoding="utf-8", errors="replace")
+        text = C.kept_text(pathlib.Path(root) / rel)
     except OSError as exc:
         note_read_failure("plan-owner", exc)
         return None
@@ -986,7 +986,7 @@ def plan_records(root, tracked_only=False):
     rows = []
     for f in S.agent_plan_files(root, tracked_only=tracked_only):
         try:
-            text = f.read_text(encoding="utf-8", errors="replace")
+            text = C.kept_text(f)
             mtime = f.stat().st_mtime
         except OSError:
             continue
@@ -3342,17 +3342,10 @@ def dirty_overlap(root, rows):
     for row in rows or []:
         tree = row.get("path") or str(root)
         for sha in (row.get("commits") or {}).get(".", []):
-            try:
-                names = subprocess.run(
-                    ["git", "-C", tree, "show", "--name-only", "--format=", sha],
-                    check=False,
-                    capture_output=True,
-                    text=True,
-                    timeout=20,
-                )
-            except (OSError, subprocess.SubprocessError):
+            names = C.git_run(tree, ("show", "--name-only", "--format=", sha), timeout=20)
+            if names is None:
                 continue
-            hit.update(n for n in names.stdout.splitlines() if n in dirty)
+            hit.update(n for n in C.git_text(names[1]).splitlines() if n in dirty)
     return sorted(hit)
 
 
@@ -3813,7 +3806,7 @@ def resume_author_stop_rows(event, session_id, root, items):
         return []
     gitdir, common = dirs
     lq = wl_landqueue._land_queue()
-    deferred = lq.deferred_leases(common)
+    deferred = wl_landqueue.reading(lq, "deferred_leases", common)
     # A lease held never (`worktree hold --never`) is retired: no writer cures its deferral, so it is never routed (2026-12-13, lease d778be9d-979).
     import wl_worktrees
 
@@ -5453,6 +5446,7 @@ def name_read_failures(worklist, session_id, state_doc):
     )
 
 
+@R.segment("setup")
 def _stop_setup(ns):
     """Segment "setup" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     event = ns["event"]
@@ -5810,6 +5804,7 @@ def _stop_setup(ns):
     )
 
 
+@R.segment("reggate-detect")
 def _stop_reggate_detect(ns):
     """Segment "reggate-detect" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     event = ns["event"]
@@ -5975,6 +5970,7 @@ def _stop_reggate_detect(ns):
     )
 
 
+@R.segment("gather")
 def _stop_gather(ns):
     """Segment "gather" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     deferred = ns["deferred"]
@@ -6090,6 +6086,7 @@ def _stop_gather(ns):
     )
 
 
+@R.segment("bg-wait")
 def _stop_bg_wait(ns):
     """Segment "bg-wait" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     if "_age" in ns:
@@ -6278,6 +6275,7 @@ def _stop_bg_wait(ns):
     )
 
 
+@R.segment("ladder-bookkeeping")
 def _stop_ladder_bookkeeping(ns):
     """Segment "ladder-bookkeeping" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     event = ns["event"]
@@ -6333,6 +6331,7 @@ def _stop_ladder_bookkeeping(ns):
     )
 
 
+@R.segment("store-status")
 def _stop_store_status(ns):
     """Segment "store-status" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     _dep_graph = ns["_dep_graph"]
@@ -6427,6 +6426,7 @@ def _stop_store_status(ns):
     )
 
 
+@R.segment("guide")
 def _stop_guide(ns):
     """Segment "guide" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     _in_scope = ns["_in_scope"]
@@ -6580,6 +6580,7 @@ def _lead_covered_now(ns):
         return False
 
 
+@R.segment("roster")
 def _stop_roster(ns):
     """Segment "roster" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     _loop = ns["_loop"]
@@ -6819,6 +6820,7 @@ def _stop_roster(ns):
         note_read_failure("landclaim-audit", exc)
 
 
+@R.segment("wake-timer")
 def _stop_wake_timer(ns):
     """Segment "wake-timer" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     _bg_actionable = ns["_bg_actionable"]
@@ -7019,6 +7021,7 @@ def _stop_wake_timer(ns):
     ns.update(R.exports(locals(), ("_rows", "age", "b", "i", "tid")))
 
 
+@R.segment("idle-stall")
 def _stop_idle_stall(ns):
     """Segment "idle-stall" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     if "_rows" in ns:
@@ -7061,6 +7064,7 @@ def _stop_idle_stall(ns):
     ns.update(R.exports(locals(), ("_rows", "_stall_why", "exc")))
 
 
+@R.segment("pending-ask")
 def _stop_pending_ask(ns):
     """Segment "pending-ask" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     event = ns["event"]
@@ -7090,6 +7094,7 @@ def _stop_pending_ask(ns):
     ns.update(R.exports(locals(), ("exc",)))
 
 
+@R.segment("sweep-moment")
 def _stop_sweep_moment(ns):
     """Segment "sweep-moment" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     if "_stall_why" in ns:
@@ -7133,6 +7138,7 @@ def _stop_sweep_moment(ns):
     ns.update(R.exports(locals(), ("exc",)))
 
 
+@R.segment("defer-expired")
 def _stop_defer_expired(ns):
     """Segment "defer-expired" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     deferred_recs = ns["deferred_recs"]
@@ -7186,6 +7192,7 @@ def _stop_defer_expired(ns):
     ns.update(R.exports(locals(), ("expired", "r", "shown")))
 
 
+@R.segment("armed-actions")
 def _stop_armed_actions(ns):
     """Segment "armed-actions" of run_stop (wl_stopregistry.REGISTRY; agent/plans/PLAN-armed-actions.md Design 4): one `armed-action-due` block naming every arm of this session that fired, expired or went void and is not yet started, each with its one next step. Silent before the fire, and silent again after `--armed-start` or `--disarm`."""
     me8 = ns["me8"]
@@ -7210,6 +7217,7 @@ def _stop_armed_actions(ns):
         )
 
 
+@R.segment("defer-justify")
 def _stop_defer_justify(ns):
     """Segment "defer-justify" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     deferred_recs = ns["deferred_recs"]
@@ -7261,6 +7269,7 @@ def _stop_defer_justify(ns):
     ns.update(R.exports(locals(), ("r", "shown")))
 
 
+@R.segment("completion")
 def _stop_completion(ns):
     """Segment "completion" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     event = ns["event"]
@@ -7332,6 +7341,7 @@ def _stop_completion(ns):
     ns.update(R.exports(locals(), ("exc", "i", "t")))
 
 
+@R.segment("work-gate")
 def _stop_work_gate(ns):
     """Segment "work-gate" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     if "_age" in ns:
@@ -7379,6 +7389,7 @@ def _stop_work_gate(ns):
     ns.update(R.exports(locals(), ("_intent", "r")))
 
 
+@R.segment("plan-drift")
 def _stop_plan_drift(ns):
     """Segment "plan-drift" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     if "exc" in ns:
@@ -7412,6 +7423,7 @@ def _stop_plan_drift(ns):
     ns.update(R.exports(locals(), ("exc",)))
 
 
+@R.segment("plan-file")
 def _stop_plan_file(ns):
     """Segment "plan-file" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     _loop_plans = ns["_loop_plans"]
@@ -7494,6 +7506,7 @@ def _stop_plan_file(ns):
     ns.update(R.exports(locals(), ("_row", "exc", "r")))
 
 
+@R.segment("next-plan")
 def _stop_next_plan(ns):
     """Segment "next-plan" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     _loop = ns["_loop"]
@@ -7530,6 +7543,7 @@ def _stop_next_plan(ns):
     ns.update(R.exports(locals(), ("exc",)))
 
 
+@R.segment("plan-set")
 def _stop_plan_set(ns):
     """Segment "plan-set" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     _loop_plans = ns["_loop_plans"]
@@ -7590,6 +7604,7 @@ def _stop_plan_set(ns):
     ns.update(R.exports(locals(), ("exc",)))
 
 
+@R.segment("landed-work")
 def _stop_landed_work(ns):
     """Segment "landed-work" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     if "b" in ns:
@@ -7728,6 +7743,7 @@ def commit_review_texts(root, state, review_view, items, session_id):
     )
 
 
+@R.segment("ci-queue")
 def _stop_ci_queue(ns):
     """Segment "ci-queue" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     _loop = ns["_loop"]
@@ -7942,6 +7958,7 @@ def _stop_ci_queue(ns):
     )
 
 
+@R.segment("loop-speed")
 def _stop_loop_speed(ns):
     """Segment "loop-speed" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     if "cidetail" in ns:
@@ -8060,6 +8077,7 @@ def _stop_loop_speed(ns):
     ns.update(R.exports(locals(), ("exc",)))
 
 
+@R.segment("sched-red")
 def _stop_sched_red(ns):
     """Segment "sched-red" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     if "_row" in ns:
@@ -8290,6 +8308,7 @@ def archival_due_soon_cached(root, state_doc, now=None, **seams):
     return text
 
 
+@R.segment("sched-fresh")
 def _stop_sched_fresh(ns):
     """Segment "sched-fresh" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     if "exc" in ns:
@@ -8332,6 +8351,7 @@ def _stop_sched_fresh(ns):
     ns.update(R.exports(locals(), ("exc",)))
 
 
+@R.segment("handover")
 def _stop_handover(ns):
     """Segment "handover" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     _loop = ns["_loop"]
@@ -8385,6 +8405,7 @@ def _stop_handover(ns):
     ns.update(R.exports(locals(), ("exc",)))
 
 
+@R.segment("ops-health")
 def _stop_ops_health(ns):
     """Segment "ops-health" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     if "exc" in ns:
@@ -8456,6 +8477,7 @@ def _stop_ops_health(ns):
     ns.update(R.exports(locals(), ("exc",)))
 
 
+@R.segment("host-temp")
 def _stop_host_temp(ns):
     """Segment "host-temp" of run_stop (wl_stopregistry.REGISTRY): starts the detached sweep of finished leases when one is due and prints, once per session, what the last sweeps removed."""
     if "exc" in ns:
@@ -8493,6 +8515,7 @@ def _stop_host_temp(ns):
     ns.update(R.exports(locals(), ("exc",)))
 
 
+@R.segment("pr-review")
 def _stop_pr_review(ns):
     """Segment "pr-review" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     if "cidetail" in ns:
@@ -8540,6 +8563,7 @@ def _stop_pr_review(ns):
     ns.update(R.exports(locals(), ("exc",)))
 
 
+@R.segment("pr-finish")
 def _stop_pr_finish(ns):
     """Segment "pr-finish" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     if "_rv" in ns:
@@ -8655,6 +8679,7 @@ def _stop_pr_finish(ns):
     ns.update(R.exports(locals(), ("exc",)))
 
 
+@R.segment("landing-stack")
 def _stop_landing_stack(ns):
     """Segment "landing-stack" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     _loop = ns["_loop"]
@@ -8728,6 +8753,7 @@ def _stop_landing_stack(ns):
     ns.update(R.exports(locals(), ("exc",)))
 
 
+@R.segment("loop-next")
 def _stop_loop_next(ns):
     """Segment "loop-next" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     _loop = ns["_loop"]
@@ -8781,6 +8807,7 @@ def _stop_loop_next(ns):
     ns.update(R.exports(locals(), ("exc",)))
 
 
+@R.segment("idle-capacity")
 def _stop_idle_capacity(ns):
     """Segment "idle-capacity" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     _cfg = ns["_cfg"]
@@ -8955,6 +8982,7 @@ def _stop_idle_capacity(ns):
     ns.update(R.exports(locals(), ("astate", "exc")))
 
 
+@R.segment("big-pieces")
 def _stop_big_pieces(ns):
     """Segment "big-pieces" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     _atext = ns["_atext"]
@@ -9105,6 +9133,7 @@ def _stop_big_pieces(ns):
     ns.update(R.exports(locals(), ("exc",)))
 
 
+@R.segment("checklist")
 def _stop_checklist(ns):
     """Segment "checklist" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     event = ns["event"]
@@ -9210,6 +9239,7 @@ def _stop_checklist(ns):
     ns.update(R.exports(locals(), ("detail", "exc", "i", "mislabelled", "uncited", "unstated")))
 
 
+@R.segment("idle-detect")
 def _stop_idle_detect(ns):
     """Segment "idle-detect" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     if "i" in ns:
@@ -9233,6 +9263,7 @@ def _stop_idle_detect(ns):
     ns.update(R.exports(locals(), ("i",)))
 
 
+@R.segment("ladder-rungs")
 def _stop_ladder_rungs(ns):
     """Segment "ladder-rungs" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     ladder_gone = ns["ladder_gone"]
@@ -9301,6 +9332,7 @@ def staffing_text(cap, me8):
     return M.V_READY_UNSTAFFED % {"who": me8, "order": order}
 
 
+@R.segment("store-freshness")
 def _stop_store_freshness(ns):
     """Segment "store-freshness" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     _ss_rows = ns["_ss_rows"]
@@ -9485,6 +9517,7 @@ def _stop_store_freshness(ns):
         )
 
 
+@R.segment("store-fold")
 def _stop_store_fold(ns):
     """Segment "store-fold" of run_stop (wl_stopregistry.REGISTRY): the once-per-24-hours snapshot fold and hook-ledger rotation (PLAN-tooling-code-reduction.md CR9). A stop inside the window pays one stat; a failure goes to the read-failure note, which the ci-waiting segment names as one advisory, and never blocks."""
     worklist = ns["worklist"]
@@ -9495,6 +9528,7 @@ def _stop_store_fold(ns):
         note_read_failure(_site, _exc)
 
 
+@R.segment("ci-waiting")
 def _stop_ci_waiting(ns):
     """Segment "ci-waiting" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     if "b" in ns:
@@ -9681,6 +9715,7 @@ def _stop_ci_waiting(ns):
     ns.update(R.exports(locals(), ("b", "exc", "r")))
 
 
+@R.segment("plan-fidelity")
 def _stop_plan_fidelity(ns):
     """Segment "plan-fidelity" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     _cfg = ns["_cfg"]
@@ -9719,6 +9754,7 @@ def _stop_plan_fidelity(ns):
     ns.update(R.exports(locals(), ("exc",)))
 
 
+@R.segment("trapguard")
 def _stop_trapguard(ns):
     """Segment "trapguard" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     event = ns["event"]
@@ -9765,6 +9801,7 @@ def _stop_trapguard(ns):
             vadd("plain-words", False, _pw)
 
 
+@R.segment("admit")
 def _stop_admit(ns):
     """Segment "admit" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     event = ns["event"]
@@ -9791,6 +9828,7 @@ def _stop_admit(ns):
     ns.update(R.exports(locals(), ("admit_hits", "admit_settled", "admit_sig", "admit_text")))
 
 
+@R.segment("effort")
 def _stop_effort(ns):
     """Segment "effort" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     _cfg = ns["_cfg"]
@@ -9834,6 +9872,7 @@ def _stop_effort(ns):
     ns.update(R.exports(locals(), ("_compaction_due", "bgwait_due", "violations")))
 
 
+@R.segment("verdict")
 def _stop_verdict(ns):
     """Segment "verdict" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     _bg_actionable = ns["_bg_actionable"]
@@ -10258,6 +10297,7 @@ def _stop_verdict(ns):
     ns.update(R.exports(locals(), ("exc", "guide", "guide_empty", "i", "k", "order", "t")))
 
 
+@R.segment("judge")
 def _stop_judge(ns):
     """Segment "judge" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     _cfg = ns["_cfg"]
@@ -10423,7 +10463,7 @@ def _stop_judge(ns):
             reg_fixset_files, reg_fixset_provenance = wl_reggate.fixset_files(
                 root,
                 reg_ids,
-                live_paths=wl_roster.live_writer_paths(event.get("cwd"), session_id, event),
+                live_paths=lambda: wl_roster.live_writer_paths(event.get("cwd"), session_id, event),
             )
         reg_extra = ""
         # v19: the claim-check profile for the ONE tick this fix-set is about, or None when no claim was put to the judge. `claim_prior` is the latch record as it stood BEFORE the ask, which is what makes the fire count increment by one rather than reset. See wl_claimcheck.
@@ -11066,9 +11106,45 @@ def _stop_judge(ns):
     C.emit({"systemMessage": "\n\n".join(parts)})
 
 
+def stop_timeout(root):
+    """The Stop hook's `timeout` in the project's .claude/settings.json, or None when it names none or cannot be read: the budget then keeps wl_stopregistry.LIMIT_S."""
+    try:
+        doc = json.loads((pathlib.Path(root) / ".claude" / "settings.json").read_text("utf-8"))
+        return max(
+            hook["timeout"]
+            for entry in doc["hooks"]["Stop"]
+            for hook in entry["hooks"]
+            if "worklist.py" in str(hook.get("command"))
+        )
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
+def unfinished_note():
+    """The line naming the checks of this stop that ran out of time, or ""."""
+    if not R.UNFINISHED:
+        return ""
+    return M.N_STOP_UNFINISHED % (
+        len(R.UNFINISHED),
+        ", ".join("%s (%d s)" % row for row in R.UNFINISHED),
+    )
+
+
+def overrun_block(exc):
+    """The block for a segment the verdict cannot do without (wl_stopregistry.OverrunError)."""
+    keys = [s.key for s in R.REGISTRY]
+    after = keys[keys.index(exc.key) + 1 :] if exc.key in keys else []
+    return {
+        "systemMessage": "Stop hook: the check %s ran out of time; blocking." % exc.key,
+        "decision": "block",
+        "reason": M.R_STOP_OVERRUN % (exc.key, exc.seconds, ", ".join(after) or "none"),
+    }
+
+
 def run_stop(event, event_ok, worklist, hook_file):
     """The full stop battery. Gathers EVERY static violation, then emits ONE block (five independent blocking checks would cost five turns to clear, which is the "stuck in a loop" the old MAX_BLOCKS existed to paper over), then consults the judge on stops where work remains, then allows with a report."""
     # THE STOP REGISTRY'S CLOCK (wl_stopregistry, agent/plans/PLAN-tooling-speed.md D4): every segment of this battery is timed, and a blocked stop's blocklog row carries the durations.
+    R.set_limit(stop_timeout(C.project_root(C.project_start(event))))
     R.start("setup")
     stoptime_begin(
         worklist,

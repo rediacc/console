@@ -67,7 +67,6 @@ OWNED_MODULES = (
 UNOWNED_GIT_SITES = {
     "wl_prscope.py": "BLOCKER: wl_prscope.py is outside PLAN-tooling-speed.md's Owns; its rev-parse, symbolic-ref and for-each-ref calls run their own subprocess",
     "wl_worktrees.py": "BLOCKER: wl_worktrees.py is outside PLAN-tooling-speed.md's Owns; its _git runs its own subprocess",
-    "wl_planqueue.py": "BLOCKER: wl_planqueue.py is outside PLAN-tooling-speed.md's Owns; landing_trees runs its own rev-parse",
     "wl_git.py": "BLOCKER: wl_git.py is outside PLAN-tooling-speed.md's Owns; run_git runs its own subprocess",
     "wl_stack.py": "BLOCKER: wl_stack.py is outside PLAN-tooling-speed.md's Owns; stack_state runs its own rev-parse",
     "wl_outcomes.py": "BLOCKER: wl_outcomes.py is outside PLAN-tooling-speed.md's Owns; commits_since runs its own git log",

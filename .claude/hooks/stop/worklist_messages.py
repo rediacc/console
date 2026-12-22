@@ -3976,3 +3976,18 @@ CLI_STATUS_BLIND = (
     "read and nothing was recorded. Pass the full session prefix of the session that spawned "
     "the workers."
 )
+
+# Checks that ran out of their time (wl_stopregistry THE TIME BUDGET). Fields: count, the checks with the seconds each was given.
+N_STOP_UNFINISHED = (
+    "CHECKS NOT FINISHED (%d): %s. Each ran out of its time, so this stop says nothing about it; "
+    "what it had found until then is kept. The time per check is in the newest row of "
+    "`<git dir>/rediacc-worklist/*.stoptime-<session>.jsonl`."
+)
+# A check the FLOOR's verdict needs ran out of time. Fields: the check, the seconds it was given, the checks that did not run.
+R_STOP_OVERRUN = (
+    "THE STOP HOOK RAN OUT OF TIME in the check %s (after %d s), so it cannot say that nothing "
+    "blocks. It blocks instead of being killed silently by the harness.\n"
+    "  Not run: %s\n"
+    "  The time per check is in the newest row of `<git dir>/rediacc-worklist/*.stoptime-<session>.jsonl`; "
+    "a machine under heavy load is the usual cause, a check that hangs is a hook bug to fix."
+)

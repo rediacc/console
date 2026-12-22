@@ -14,6 +14,10 @@ TIERS:
 The floor set is wl_floor's and is not restated here; the effort table's one-row-per-key rule (`check_plan_record --effort-table`) reads violation keys, which are a different namespace from these segment keys.
 """
 
+import contextlib
+import functools
+import signal
+import threading
 import time
 from typing import NamedTuple
 
@@ -77,6 +81,119 @@ REGISTRY = (
 )
 KEYS = frozenset(s.key for s in REGISTRY)
 
+# THE TIME BUDGET (PR-TASK a43284ad). The harness kills this hook at its `timeout` (900 s in .claude/settings.json) and a killed hook blocks nothing and says nothing: at effort `on` that was the usual end of a stop on 2026-12-16. So the battery keeps its own clock.
+# A DROPPABLE segment holds no FLOOR check and leaves no name a later segment reads. It gets SEGMENT_S, and none is started once half the limit is spent; one that runs out is left where it stands, its findings so far kept, and is NAMED in the stop's answer (`UNFINISHED`). Every other segment is needed for the FLOOR's verdict or by the segments after it: it may run until HARD_MARGIN_S before the limit, and running out there raises OverrunError, which worklist.py turns into a block naming the segment. test_stop_hook_speed.py derives this set from the source, so a FLOOR key or a needed name in a droppable segment is red.
+DROPPABLE = frozenset(
+    {
+        "idle-stall",
+        "pending-ask",
+        "sweep-moment",
+        "armed-actions",
+        "defer-justify",
+        "completion",
+        "plan-drift",
+        "plan-file",
+        "next-plan",
+        "plan-set",
+        "landed-work",
+        "loop-speed",
+        "sched-red",
+        "sched-fresh",
+        "handover",
+        "ops-health",
+        "host-temp",
+        "pr-review",
+        "pr-finish",
+        "landing-stack",
+        "loop-next",
+        "idle-capacity",
+        "idle-detect",
+        "ladder-rungs",
+        "store-fold",
+        "ci-waiting",
+        "plan-fidelity",
+    }
+)
+LIMIT_S = 900.0
+SEGMENT_S = 120.0
+DROP_SHARE = 0.5
+HARD_MARGIN_S = 45.0
+_BUDGET: dict = {"t0": None, "limit": LIMIT_S}
+# The droppable segments of this stop that did not finish, as (key, seconds given).
+UNFINISHED: list[tuple[str, int]] = []
+
+
+class OverrunError(BaseException):
+    """A segment ran out of its time. A BaseException, so no check's `except Exception` can take it for a failure of its own and go on."""
+
+    def __init__(self, key, seconds):
+        super().__init__("stop segment %s ran out of its %d s" % (key, seconds))
+        self.key = key
+        self.seconds = int(seconds)
+
+
+def set_limit(seconds):
+    """The harness's own timeout for this hook, when the caller could read it."""
+    if isinstance(seconds, (int, float)) and not isinstance(seconds, bool) and seconds > 0:
+        _BUDGET["limit"] = float(seconds)
+
+
+def allowance(key, now):
+    """The seconds segment `key` may run from `now`; zero or less when it may not start."""
+    t0, limit = _BUDGET["t0"], _BUDGET["limit"]
+    if key in DROPPABLE:
+        return min(SEGMENT_S, t0 + limit * DROP_SHARE - now)
+    return t0 + max(limit - HARD_MARGIN_S, limit * 0.75) - now
+
+
+@contextlib.contextmanager
+def _alarm(key, seconds):
+    """OverrunError out of the body once `seconds` have passed. Outside the main thread, where no signal is delivered, the body runs unbounded, as every segment did before."""
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
+
+    def ring(_signum, _frame):
+        raise OverrunError(key, seconds)
+
+    previous = signal.signal(signal.SIGALRM, ring)
+    signal.setitimer(signal.ITIMER_REAL, seconds)
+    try:
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
+
+
+def segment(key, clock=time.monotonic):
+    """Bound one `_stop_<key>(ns)` function by the budget."""
+    if key not in KEYS:
+        raise KeyError("stop segment %r is not in wl_stopregistry.REGISTRY" % key)
+
+    def wrap(fn):
+        @functools.wraps(fn)
+        def run(ns):
+            now = clock()
+            if _BUDGET["t0"] is None:
+                _BUDGET["t0"] = now
+            left = allowance(key, now)
+            if left > 0:
+                try:
+                    with _alarm(key, left):
+                        fn(ns)
+                    return
+                except OverrunError as exc:
+                    if key not in DROPPABLE or exc.key != key:
+                        raise
+            elif key not in DROPPABLE:
+                raise OverrunError(key, 0)
+            UNFINISHED.append((key, max(0, int(left))))
+
+        return run
+
+    return wrap
+
+
 # One stop per process: the open segment, when it opened, and the milliseconds each closed segment took.
 _CLOCK: dict = {"open": None, "since": 0.0, "ms": {}}
 
@@ -95,6 +212,8 @@ def start(key, clock=time.monotonic):
     _CLOCK["ms"] = {}
     _CLOCK["open"] = key
     _CLOCK["since"] = clock()
+    _BUDGET["t0"] = _CLOCK["since"]
+    UNFINISHED.clear()
 
 
 def begin(key, clock=time.monotonic):
