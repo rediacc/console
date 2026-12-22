@@ -4872,6 +4872,7 @@
   "warnings": {
     "licenseSignatureRefreshed": "Aggiornata la firma di {{count}} licenza/e di repository con firme non valide dopo l'aggiornamento di renet",
     "licenseSignatureRefreshFailed": "{{count}} licenza/e di repository hanno firme non valide dopo l'aggiornamento di renet. Esegui: rdc plan refresh -m <machine>",
+    "licenseIdentityRefreshFailed": "L'operazione su {{machine}} è riuscita, ma l'aggiornamento della sua identità di licenza non è riuscito: {{reason}}. Per correggere, esegui: rdc plan refresh -m {{machine}}",
     "licenseForeignOriginSkipped": "La licenza di {{repo}} su {{machine}} è stata lasciata intatta: è stata emessa da {{licenseOrigin}}, mentre il server account di questa configurazione è {{configOrigin}}. Sovrascriverla da qui interrompe la sua catena di rinnovo. Per spostare le licenze della macchina su {{configOrigin}}, esegui: rdc plan refresh -m {{machine}} --adopt-origin",
     "machinesOverLimitNotice": "Oltre il limite di macchine del tuo piano: {{active}} macchine attive su {{max}}. I server in esecuzione e i loro backup non sono interessati. Nuovi server, copie, spostamenti e ripristini vengono rifiutati finché non si libera uno slot ({{slotHoldHours}} ore dopo l'ultima attività di una macchina) o non aggiungi licenze: {{url}}.",
     "secretNameSkipped": "Il segreto {{name}} non ha un nome valido di variabile d'ambiente; la sessione si avvia senza di esso."

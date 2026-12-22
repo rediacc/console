@@ -4872,6 +4872,7 @@
   "warnings": {
     "licenseSignatureRefreshed": "renet更新後、無効な署名を持つ{{count}}個のリポジトリライセンスを更新しました",
     "licenseSignatureRefreshFailed": "renet更新後、{{count}}個のリポジトリライセンスの署名が無効です。実行してください: rdc plan refresh -m <machine>",
+    "licenseIdentityRefreshFailed": "{{machine}} での操作は成功しましたが、その後のライセンス ID の更新に失敗しました: {{reason}}。修復するには次を実行してください: rdc plan refresh -m {{machine}}",
     "licenseForeignOriginSkipped": "{{machine}} 上の {{repo}} のライセンスは変更していません。発行元は {{licenseOrigin}} ですが、この設定のアカウントサーバーは {{configOrigin}} です。ここで上書きすると更新の連鎖が壊れます。このマシンのライセンスを {{configOrigin}} に移すには、次を実行してください: rdc plan refresh -m {{machine}} --adopt-origin",
     "machinesOverLimitNotice": "プランのマシン上限を超えています: {{max}} 台中 {{active}} 台のマシンがアクティブです。稼働中のサーバーとそのバックアップには影響しません。スロットが空く（マシンの最後のアクティビティから {{slotHoldHours}} 時間後）か、ライセンスを追加するまで、新しいサーバー、コピー、移動、復元は拒否されます: {{url}}",
     "secretNameSkipped": "シークレット {{name}} は環境変数名として無効なため、このシークレットなしでセッションを開始します。"

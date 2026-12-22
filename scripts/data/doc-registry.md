@@ -1472,7 +1472,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/infra | 22 | .py 22 |
 | .ci/rediacc_ci/lab | 3 | .py 3 |
 | .ci/rediacc_ci/legal | 2 | .py 2 |
-| .ci/rediacc_ci/ops | 84 | .py 84 |
+| .ci/rediacc_ci/ops | 87 | .py 87 |
 | .ci/rediacc_ci/pr | 2 | .py 2 |
 | .ci/rediacc_ci/private | 10 | .py 10 |
 | .ci/rediacc_ci/proof | 6 | .py 6 |
@@ -1486,7 +1486,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/spikes | 2 | .py 2 |
 | .ci/rediacc_ci/testrun | 17 | .py 17 |
 | .ci/rediacc_ci/testrun/onprem_suites | 9 | .py 9 |
-| .ci/rediacc_ci/tests | 849 | .py 849 |
+| .ci/rediacc_ci/tests | 852 | .py 852 |
 | .ci/rediacc_ci/tests/data | 2 | .json 1, .yml 1 |
 | .ci/rediacc_ci/tests/enterprise | 3 | .py 3 |
 | .ci/rediacc_ci/tests/fixtures | 2 | .json 2 |

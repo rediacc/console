@@ -4872,6 +4872,7 @@
   "warnings": {
     "licenseSignatureRefreshed": "renet güncellemesinden sonra geçersiz imzalı {{count}} depo lisansı yenilendi",
     "licenseSignatureRefreshFailed": "renet güncellemesinden sonra {{count}} depo lisansının imzası geçersiz. Çalıştırın: rdc plan refresh -m <machine>",
+    "licenseIdentityRefreshFailed": "{{machine}} üzerindeki işlem başarılı oldu, ancak lisans kimliği yenilenemedi: {{reason}}. Düzeltmek için çalıştırın: rdc plan refresh -m {{machine}}",
     "licenseForeignOriginSkipped": "{{machine}} üzerindeki {{repo}} lisansına dokunulmadı: lisansı {{licenseOrigin}} verdi, bu yapılandırmanın hesap sunucusu ise {{configOrigin}}. Buradan üzerine yazmak yenileme zincirini bozar. Makinenin lisanslarını {{configOrigin}} hesap sunucusuna taşımak için şunu çalıştırın: rdc plan refresh -m {{machine}} --adopt-origin",
     "machinesOverLimitNotice": "Planınızın makine sınırının üzerindesiniz: {{max}} makineden {{active}} tanesi etkin. Çalışan sunucular ve yedekleri etkilenmez. Bir slot boşalana (bir makinenin son etkinliğinden {{slotHoldHours}} saat sonra) veya lisans ekleyene kadar yeni sunucular, kopyalar, taşımalar ve geri yüklemeler reddedilir: {{url}}.",
     "secretNameSkipped": "{{name}} gizli değerinin adı geçerli bir ortam değişkeni adı değil; oturum onsuz başlıyor."

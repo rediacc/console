@@ -4872,6 +4872,7 @@
   "warnings": {
     "licenseSignatureRefreshed": "{{count}} Repo-Lizenz(en) mit ungültigen Signaturen nach renet-Update aktualisiert",
     "licenseSignatureRefreshFailed": "{{count}} Repo-Lizenz(en) haben ungültige Signaturen nach renet-Update. Ausführen: rdc plan refresh -m <machine>",
+    "licenseIdentityRefreshFailed": "Der Vorgang auf {{machine}} war erfolgreich, aber die Lizenzkennung konnte danach nicht aktualisiert werden: {{reason}}. Zum Beheben ausführen: rdc plan refresh -m {{machine}}",
     "licenseForeignOriginSkipped": "Lizenz von {{repo}} auf {{machine}} bleibt unverändert: Sie wurde von {{licenseOrigin}} ausgestellt, der Account-Server dieser Konfiguration ist jedoch {{configOrigin}}. Ein Überschreiben von hier aus unterbricht die Verlängerungskette. Um die Lizenzen der Maschine auf {{configOrigin}} umzuziehen, führen Sie aus: rdc plan refresh -m {{machine}} --adopt-origin",
     "machinesOverLimitNotice": "Über dem Maschinenlimit Ihres Plans: {{active}} von {{max}} Maschinen aktiv. Laufende Server und ihre Backups sind nicht betroffen. Neue Server, Kopien, Verschiebungen und Wiederherstellungen werden abgelehnt, bis ein Slot frei wird ({{slotHoldHours}} Stunden nach der letzten Aktivität einer Maschine) oder Sie Lizenzen hinzufügen: {{url}}.",
     "secretNameSkipped": "Das Secret {{name}} hat keinen gültigen Namen für eine Umgebungsvariable; die Sitzung startet ohne es."

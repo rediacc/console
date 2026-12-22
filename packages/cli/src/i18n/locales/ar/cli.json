@@ -4872,6 +4872,7 @@
   "warnings": {
     "licenseSignatureRefreshed": "تم تحديث {{count}} ترخيص(تراخيص) مستودع بتوقيعات غير صالحة بعد تحديث renet",
     "licenseSignatureRefreshFailed": "{{count}} ترخيص(تراخيص) مستودع بتوقيعات غير صالحة بعد تحديث renet. قم بتشغيل: rdc plan refresh -m <machine>",
+    "licenseIdentityRefreshFailed": "نجحت العملية على {{machine}}، لكن تعذّر تحديث هوية الترخيص بعدها: {{reason}}. لإصلاح ذلك، قم بتشغيل: rdc plan refresh -m {{machine}}",
     "licenseForeignOriginSkipped": "تُرك ترخيص {{repo}} على {{machine}} دون تغيير: أصدره {{licenseOrigin}}، بينما خادم الحساب في هذا التكوين هو {{configOrigin}}. الكتابة فوقه من هنا تكسر سلسلة تجديده. لنقل تراخيص الجهاز إلى {{configOrigin}}، شغّل: rdc plan refresh -m {{machine}} --adopt-origin",
     "machinesOverLimitNotice": "تجاوزت حد الأجهزة في خطتك: {{active}} من {{max}} أجهزة نشطة. لا تتأثر الخوادم العاملة ونسخها الاحتياطية. تُرفض الخوادم الجديدة والنسخ والنقل والاستعادة حتى تتحرر حصة (بعد {{slotHoldHours}} ساعات من آخر نشاط للجهاز) أو تضيف تراخيص: {{url}}.",
     "secretNameSkipped": "اسم السر {{name}} ليس اسم متغير بيئة صالحًا؛ تبدأ الجلسة من دونه."

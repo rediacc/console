@@ -20,6 +20,7 @@
   "warnings": {
     "licenseSignatureRefreshed": "Refreshed {{count}} repo license(s) with invalid signatures after renet update",
     "licenseSignatureRefreshFailed": "{{count}} repo license(s) have invalid signatures after renet update. Run: rdc plan refresh -m <machine>",
+    "licenseIdentityRefreshFailed": "The operation on {{machine}} succeeded, but refreshing its license identity failed: {{reason}}. To repair it, run: rdc plan refresh -m {{machine}}",
     "licenseForeignOriginSkipped": "License of {{repo}} on {{machine}} left untouched: it was issued by {{licenseOrigin}}, and this config's account server is {{configOrigin}}. Overwriting it from here breaks its renewal chain. To move the machine's licenses to {{configOrigin}}, run: rdc plan refresh -m {{machine}} --adopt-origin",
     "machinesOverLimitNotice": "Over your plan's machine limit: {{active}} of {{max}} machines active. Running servers and their backups are not affected. New servers, copies, moves and restores are refused until a slot frees up ({{slotHoldHours}} hours after a machine's last activity) or you add licenses: {{url}}.",
     "secretNameSkipped": "Secret {{name}} is not a valid environment variable name; the session starts without it."

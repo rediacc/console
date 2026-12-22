@@ -479,7 +479,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-ai-security-fixes-mobile.md` | approved | 380 | 4 | 57 | 91060 |
 | `agent/plans/PLAN-app-chrome.md` | approved | 105 | 0 | 10 | 27439 |
 | `agent/plans/PLAN-ask-flow-preemptive-settled-check.md` | compacted | 38 | 0 | 0 | 2358 |
-| `agent/plans/PLAN-backup-critical-tier.md` | approved | 800 | 2 | 49 | 116386 |
+| `agent/plans/PLAN-backup-critical-tier.md` | approved | 802 | 2 | 49 | 116600 |
 | `agent/plans/PLAN-backup-integrity.md` | approved | 517 | 0 | 56 | 84447 |
 | `agent/plans/PLAN-backup-list-executor-fix.md` | compacted | 55 | 0 | 0 | 5498 |
 | `agent/plans/PLAN-backup-local-image.md` | approved | 460 | 2 | 12 | 59129 |
@@ -525,7 +525,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-console-ai-credits.md` | approved | 179 | 9 | 13 | 34636 |
 | `agent/plans/PLAN-console-ai-feedback.md` | approved | 103 | 0 | 9 | 18008 |
 | `agent/plans/PLAN-console-ai-in-pages.md` | approved | 105 | 0 | 10 | 17818 |
-| `agent/plans/PLAN-console-ai-providers.md` | approved | 151 | 1 | 14 | 26616 |
+| `agent/plans/PLAN-console-ai-providers.md` | approved | 152 | 1 | 14 | 26882 |
 | `agent/plans/PLAN-console-animations.md` | approved | 100 | 1 | 8 | 14555 |
 | `agent/plans/PLAN-console-audit-r2.md` | approved | 131 | 0 | 13 | 22956 |
 | `agent/plans/PLAN-console-command-line.md` | approved | 142 | 1 | 15 | 27102 |
@@ -680,7 +680,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-rmcp-executor-hardening.md` | approved | 118 | 2 | 19 | 29395 |
 | `agent/plans/PLAN-rmcp-local-mcp.md` | approved | 84 | 2 | 11 | 20841 |
 | `agent/plans/PLAN-rmcp-orphan-recovery.md` | approved | 59 | 2 | 6 | 10607 |
-| `agent/plans/PLAN-rmcp-policy-record.md` | approved | 174 | 3 | 23 | 43223 |
+| `agent/plans/PLAN-rmcp-policy-record.md` | approved | 176 | 3 | 23 | 43462 |
 | `agent/plans/PLAN-rmcp-remote-worker.md` | approved | 163 | 8 | 19 | 40754 |
 | `agent/plans/PLAN-rmcp-writeback.md` | approved | 102 | 3 | 14 | 22381 |
 | `agent/plans/PLAN-root-api-token.md` | approved | 323 | 2 | 13 | 44321 |

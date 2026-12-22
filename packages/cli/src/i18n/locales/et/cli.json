@@ -4872,6 +4872,7 @@
   "warnings": {
     "licenseSignatureRefreshed": "Uuendati {{count}} hoidla litsentsi(de) kehtetud allkirjad pärast reneti uuendamist",
     "licenseSignatureRefreshFailed": "{{count}} hoidla litsentsil(-itsentsidel) on pärast reneti uuendamist kehtetud allkirjad. Käivita: rdc plan refresh -m <machine>",
+    "licenseIdentityRefreshFailed": "Toiming masinas {{machine}} õnnestus, kuid selle litsentsi identiteedi värskendamine ebaõnnestus: {{reason}}. Parandamiseks käivita: rdc plan refresh -m {{machine}}",
     "licenseForeignOriginSkipped": "Masina {{machine}} hoidla {{repo}} litsents jäi puutumata: selle väljastas {{licenseOrigin}}, aga selle konfiguratsiooni kontoserver on {{configOrigin}}. Siit ülekirjutamine katkestab litsentsi uuendusahela. Masina litsentside üleviimiseks serverisse {{configOrigin}} käivita: rdc plan refresh -m {{machine}} --adopt-origin",
     "machinesOverLimitNotice": "Paketi masinalimiit on ületatud: aktiivseid masinaid on {{active}} / {{max}}. Töötavaid servereid ja nende varukoopiaid see ei mõjuta. Uued serverid, koopiad, teisaldused ja taastamised lükatakse tagasi, kuni mõni koht vabaneb ({{slotHoldHours}} tundi pärast masina viimast tegevust) või lisad litsentse: {{url}}.",
     "secretNameSkipped": "Saladuse {{name}} nimi ei ole kehtiv keskkonnamuutuja nimi; seanss algab ilma selleta."

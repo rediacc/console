@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-22T20:13:54.252Z",
+  "generatedAt": "2026-12-22T20:18:04.330Z",
   "legs": [
     {
       "index": 1,
@@ -439,6 +439,7 @@
         "pytest:.ci/rediacc_ci/tests/test_infra_renet_embed_cache.py",
         "pytest:.ci/rediacc_ci/tests/test_log.py",
         "pytest:.ci/rediacc_ci/tests/test_native.py",
+        "pytest:.ci/rediacc_ci/tests/test_ops_backup_maintenance_proof.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_bao_map_refresh.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_cf_dns.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_cf_family.py",
@@ -628,6 +629,7 @@
         "pytest:.ci/rediacc_ci/tests/test_ops_cf_auth.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_d1_relocate.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_email_routing_drill.py",
+        "pytest:.ci/rediacc_ci/tests/test_ops_new_device_mail_proof.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_notices_drill.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_probe_receipt_stability.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_publish_hostcatalog.py",
@@ -1164,6 +1166,7 @@
         "pytest:.ci/rediacc_ci/tests/test_ops_bench_store.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_free_to_registered.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_health_deploy.py",
+        "pytest:.ci/rediacc_ci/tests/test_ops_policy_record_proof.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_portal_captcha.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_portal_health.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_read_cap_seed.py",

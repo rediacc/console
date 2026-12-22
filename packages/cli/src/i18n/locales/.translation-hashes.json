@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3830,
-    "sourceCommit": "b21da7ab0434ed2fbc8425e201b6f4bc8d3345a3"
+    "keyCount": 3831,
+    "sourceCommit": "371ee6b4ee750b47d96a09308ae85cc8b2c7ff9e"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -3832,6 +3832,7 @@
     "timing.step.renetUpdated": "9ec4e941",
     "timing.step.verifying": "aa28f3f9",
     "warnings.licenseForeignOriginSkipped": "c67ed9bd",
+    "warnings.licenseIdentityRefreshFailed": "a1729255",
     "warnings.licenseSignatureRefreshed": "11180a3e",
     "warnings.licenseSignatureRefreshFailed": "5c25c062",
     "warnings.machinesOverLimitNotice": "085c3062",

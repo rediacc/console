@@ -4872,6 +4872,7 @@
   "warnings": {
     "licenseSignatureRefreshed": "renet 更新后，已刷新 {{count}} 个签名无效的仓库许可证",
     "licenseSignatureRefreshFailed": "renet 更新后，{{count}} 个仓库许可证签名无效。请运行：rdc plan refresh -m <machine>",
+    "licenseIdentityRefreshFailed": "{{machine}} 上的操作已成功，但随后刷新许可证标识失败：{{reason}}。如需修复，请运行：rdc plan refresh -m {{machine}}",
     "licenseForeignOriginSkipped": "{{machine}} 上 {{repo}} 的许可证保持不变：它由 {{licenseOrigin}} 签发，而此配置的账户服务器是 {{configOrigin}}。从这里覆盖会破坏其续期链。要把该机器的许可证迁移到 {{configOrigin}}，请运行：rdc plan refresh -m {{machine}} --adopt-origin",
     "machinesOverLimitNotice": "已超出套餐的机器限额：{{max}} 台中有 {{active}} 台机器处于活动状态。正在运行的服务器及其备份不受影响。在有名额空出（机器最后一次活动 {{slotHoldHours}} 小时后）或您添加许可证之前，新建服务器、复制、迁移和恢复都会被拒绝：{{url}}",
     "secretNameSkipped": "密钥 {{name}} 不是有效的环境变量名，会话将在没有它的情况下启动。"

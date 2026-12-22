@@ -4872,6 +4872,7 @@
   "warnings": {
     "licenseSignatureRefreshed": "renet 업데이트 후 유효하지 않은 서명의 저장소 라이선스 {{count}}개를 갱신했습니다",
     "licenseSignatureRefreshFailed": "renet 업데이트 후 {{count}}개의 저장소 라이선스 서명이 유효하지 않습니다. 다음 명령을 실행하세요: rdc plan refresh -m <machine>",
+    "licenseIdentityRefreshFailed": "{{machine}}에서 작업은 성공했지만 이후 라이선스 ID 갱신에 실패했습니다: {{reason}}. 복구하려면 다음 명령을 실행하세요: rdc plan refresh -m {{machine}}",
     "licenseForeignOriginSkipped": "{{machine}}의 {{repo}} 라이선스는 변경하지 않았습니다. 발급한 서버: {{licenseOrigin}}, 이 설정의 계정 서버: {{configOrigin}}. 여기서 덮어쓰면 갱신 체인이 끊어집니다. 이 머신의 라이선스를 {{configOrigin}} 서버로 옮기려면 다음을 실행하세요: rdc plan refresh -m {{machine}} --adopt-origin",
     "machinesOverLimitNotice": "플랜의 머신 한도를 초과했습니다: {{max}}대 중 {{active}}대의 머신이 활성 상태입니다. 실행 중인 서버와 그 백업에는 영향이 없습니다. 슬롯이 비거나(머신의 마지막 활동 후 {{slotHoldHours}}시간 뒤) 라이선스를 추가할 때까지 새 서버, 복사, 이동, 복원은 거부됩니다: {{url}}",
     "secretNameSkipped": "시크릿 {{name}}의 이름이 유효한 환경 변수 이름이 아니므로 해당 시크릿 없이 세션을 시작합니다."

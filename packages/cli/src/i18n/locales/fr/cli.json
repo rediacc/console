@@ -4872,6 +4872,7 @@
   "warnings": {
     "licenseSignatureRefreshed": "{{count}} licence(s) de dépôt avec des signatures invalides actualisée(s) après la mise à jour de renet",
     "licenseSignatureRefreshFailed": "{{count}} licence(s) de dépôt ont des signatures invalides après la mise à jour de renet. Exécutez : rdc plan refresh -m <machine>",
+    "licenseIdentityRefreshFailed": "L'opération sur {{machine}} a réussi, mais l'actualisation de son identité de licence a échoué : {{reason}}. Pour corriger cela, exécutez : rdc plan refresh -m {{machine}}",
     "licenseForeignOriginSkipped": "La licence de {{repo}} sur {{machine}} est laissée intacte : elle a été émise par {{licenseOrigin}}, alors que le serveur de compte de cette configuration est {{configOrigin}}. L'écraser depuis ici rompt sa chaîne de renouvellement. Pour transférer les licences de la machine vers {{configOrigin}}, exécutez : rdc plan refresh -m {{machine}} --adopt-origin",
     "machinesOverLimitNotice": "Limite de machines de votre offre dépassée : {{active}} machines actives sur {{max}}. Les serveurs en cours d'exécution et leurs sauvegardes ne sont pas affectés. Les nouveaux serveurs, copies, déplacements et restaurations sont refusés jusqu'à ce qu'un emplacement se libère ({{slotHoldHours}} heures après la dernière activité d'une machine) ou que vous ajoutiez des licences : {{url}}.",
     "secretNameSkipped": "Le secret {{name}} n'a pas un nom de variable d'environnement valide ; la session démarre sans lui."
