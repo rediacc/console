@@ -1357,7 +1357,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .ci/breakpoint/.breakpoint-drift-accept | 1 | prose only (no live entry) |
 | .ci/config/account-bounded-lists.json | 87 | JSON value |
 | .ci/config/actions-vars.json | 1 | JSON value |
-| .ci/config/bws-pr-path.json | 261 | JSON value |
+| .ci/config/bws-pr-path.json | 280 | JSON value |
 | .ci/config/bws-step-scoped.json | 4 | JSON value |
 | .ci/config/destructive-migrations-baseline.json | 40 | JSON value |
 | .ci/config/directive-quotes-allowlist.txt | 2 | prose only (no live entry) |
