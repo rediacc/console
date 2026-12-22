@@ -1707,15 +1707,17 @@ def _shared():
     return module
 
 
-def _planted(shared, old, new):
-    """The guard with `old` replaced by `new`, run in-process; None when `old` is not in the guard outside its DEFECT declaration."""
+def _source():
+    good = importlib.import_module("rediacc_hooks.guards.%s" % STEM)
+    return pathlib.Path(str(good.__file__)).read_text(encoding="utf-8")
+
+
+def _load(src):
+    """`(namespace, runner)` over `src` compiled as the guard, in this process."""
     hookio = importlib.import_module("rediacc_hooks.hookio")
     good = importlib.import_module("rediacc_hooks.guards.%s" % STEM)
-    src = pathlib.Path(str(good.__file__)).read_text(encoding="utf-8")
-    if old not in shared._outside_defect(src):
-        return None
     ns: dict[str, typing.Any] = {"__name__": "planted_" + STEM, "__file__": good.__file__}
-    exec(compile(src.replace(old, new), str(good.__file__), "exec"), ns)
+    exec(compile(src, str(good.__file__), "exec"), ns)
 
     def run(_stem, payload):
         event = hookio.Event(json.dumps(payload))
@@ -1727,7 +1729,15 @@ def _planted(shared, old, new):
         _rc, out, err = event.result(rc)
         return rc, out + err
 
-    return run
+    return ns, run
+
+
+def _planted(shared, old, new):
+    """The guard with `old` replaced by `new`, run in-process; None when `old` is not in the guard outside its DEFECT declaration."""
+    src = _source()
+    if old not in shared._outside_defect(src):
+        return None
+    return _load(src.replace(old, new))[1]
 
 
 def main():
@@ -1736,17 +1746,18 @@ def main():
     total = shared.main((STEM,))
     own = [(n, {"tool_name": "Bash", "tool_input": {"command": c}}, r) for n, c, r in OWN_CASES]
     fails = 0
+    src = _source()
+    reached = shared.trace_rows(STEM, own, _load(src))
     for label, (old, new) in MUTANTS:
         runner = _planted(shared, old, new)
         if runner is None:
             fails += 1
             print("plant %-52s *** FAIL *** it no longer applies to the guard" % label)
             continue
-        turned = shared.run_cases(STEM, own, runner, quiet=True)
+        turned = shared.turns_a_row(STEM, own, runner, src, old, reached)
         fails += not turned
         print(
-            "plant %-52s turns %d row(s) %s"
-            % (label, turned, "ok" if turned else "*** FAIL *** the harness cannot see it")
+            "plant %-52s %s" % (label, "ok" if turned else "*** FAIL *** the harness cannot see it")
         )
     print("MUTANT FAILURES: %d" % fails)
     return 1 if total or fails else 0

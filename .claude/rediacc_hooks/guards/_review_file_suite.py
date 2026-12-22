@@ -4,12 +4,16 @@
 The Edit cases are run by `test-block_guarded_path_edit.py` (the review record row of block_guarded_path_edit, which merged the three path-judged edit halves under CR5), and the shell cases by `test-block_review_file_shell_write.py`, each through dispatch.py in both directions, because a one-sided control is satisfiable by a broken hook: one that always refuses passes the refusal cases, one that never refuses passes the allowed ones. Each suite then plants its guard's declared plant in-process and the run MUST fail, which is the proof the cases can.
 
 Not a suite itself: the leading underscore keeps it out of the guard glob and out of the per-guard `test-<stem>.py` credit.
+
+A MUTANT IS JUDGED ON THE ROWS THAT RAN WHAT IT CHANGES (worklist ff48c0ff). The shell half plants dozens of mutants and each ran every own row, 14,868 guard runs that passed the gate's 600 s kill timer under load. `trace_rows` runs each row once against the unplanted guard and records the lines it executed, `rows_reaching` picks the rows that executed a changed statement (a row that never does runs exactly as before), and `turns_a_row` judges them cheapest first, stops at the first that turns (one is all a mutant needs), and goes on to every other row when the picked ones turn nothing, so no mutant is reported unseen on the strength of the selection.
 """
 
+import ast
 import atexit
 import pathlib
 import shutil
 import subprocess
+import sys
 import tempfile
 
 import _hookpath
@@ -191,6 +195,145 @@ _outside_defect = _edit_suite.outside_defect
 
 def run_cases(stem, cases, runner, quiet=False):
     return _edit_suite.run_cases(stem, cases, runner, STYLE, quiet)
+
+
+def _code_objects(code):
+    yield code
+    for const in code.co_consts:
+        if hasattr(const, "co_code"):
+            yield from _code_objects(const)
+
+
+def trace_rows(stem, cases, loaded):
+    """For each case, the set of lines it executes in the guard `stem`, `loaded` being the `(namespace, runner)` of the unplanted guard; None where this interpreter cannot record them, which makes every mutant run every case.
+
+    The guard's own caches are emptied before each case, or a case answered from one would not be seen to run the code behind it.
+    """
+    monitoring = getattr(sys, "monitoring", None)
+    if monitoring is None:
+        return None
+    tool = next((i for i in (3, 4) if monitoring.get_tool(i) is None), None)
+    if tool is None:
+        return None
+    ns, runner = loaded
+    functions = [
+        v
+        for v in ns.values()
+        if callable(getattr(v, "cache_clear", None)) and hasattr(v, "__wrapped__")
+    ]
+    plain = [v.__wrapped__ if v in functions else v for v in ns.values()]
+    codes = [
+        code
+        for value in plain
+        if getattr(getattr(value, "__code__", None), "co_filename", None) == ns["__file__"]
+        for code in _code_objects(value.__code__)
+    ]
+    classes = [v for v in ns.values() if isinstance(v, type) and v.__module__ == ns["__name__"]]
+    codes += [
+        code
+        for cls in classes
+        for value in vars(cls).values()
+        if hasattr(value, "__code__")
+        for code in _code_objects(value.__code__)
+    ]
+    hit: set[int] = set()
+
+    def on_line(_code, line):
+        hit.add(line)
+        return monitoring.DISABLE
+
+    events = monitoring.events.LINE
+    monitoring.use_tool_id(tool, "review-file-suite")
+    try:
+        monitoring.register_callback(tool, events, on_line)
+        for code in codes:
+            monitoring.set_local_events(tool, code, events)
+        reached = []
+        for case in cases:
+            for cached in functions:
+                cached.cache_clear()
+            hit.clear()
+            monitoring.restart_events()
+            run_cases(stem, [case], runner, quiet=True)
+            reached.append(set(hit))
+    finally:
+        for code in codes:
+            monitoring.set_local_events(tool, code, 0)
+        monitoring.register_callback(tool, events, None)
+        monitoring.free_tool_id(tool)
+    return reached
+
+
+def rows_reaching(src, old, reached):
+    """The indexes of the cases that executed a statement `old` occurs in, or None for "every case" when that cannot be told.
+
+    A changed line inside a function body selects by the innermost statement around it. A module-level assignment selects by the statements that read its name, followed through further module-level assignments. Anything else (a `def` line, a decorator, a default, a name nothing reads) is every case.
+    """
+    if reached is None:
+        return None
+    tree = ast.parse(src)
+    functions = [
+        n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+    ]
+    inner = [s for f in functions for b in f.body for s in ast.walk(b) if isinstance(s, ast.stmt)]
+    assigns = [n for n in tree.body if isinstance(n, (ast.Assign, ast.AnnAssign))]
+    reads = [n for n in ast.walk(tree) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)]
+
+    def innermost(line):
+        around = [s for s in inner if s.lineno <= line <= (s.end_lineno or s.lineno)]
+        return min(around, key=lambda s: (s.end_lineno or s.lineno) - s.lineno, default=None)
+
+    def module_assign(line):
+        return next((a for a in assigns if a.lineno <= line <= (a.end_lineno or a.lineno)), None)
+
+    pending = []
+    at = src.find(old)
+    while at >= 0:
+        first = src.count("\n", 0, at) + 1
+        pending.extend(range(first, first + old.rstrip("\n").count("\n") + 1))
+        at = src.find(old, at + len(old))
+    if not pending:
+        return None
+    picked: set[int] = set()
+    seen: set[str] = set()
+    while pending:
+        line = pending.pop()
+        statement = innermost(line)
+        if statement is not None:
+            end = statement.end_lineno or statement.lineno
+            picked |= {
+                i
+                for i, lines in enumerate(reached)
+                if any(statement.lineno <= n <= end for n in lines)
+            }
+            continue
+        assign = module_assign(line)
+        if assign is None:
+            return None
+        targets = assign.targets if isinstance(assign, ast.Assign) else [assign.target]
+        names = {t.id for t in targets if isinstance(t, ast.Name)}
+        for name in names - seen:
+            seen.add(name)
+            used = [n.lineno for n in reads if n.id == name]
+            if not used:
+                return None
+            pending.extend(used)
+        if not names:
+            return None
+    return sorted(picked)
+
+
+def turns_a_row(stem, cases, runner, src, old, reached):
+    """Whether the plant behind `runner` turns any of `cases`, judged one at a time up to the first that turns.
+
+    The cases that ran `old` go first, the one that executed the fewest lines of the guard before the rest, since it is the cheapest to judge. When none of them turns, or the selection cannot be told, every other case is judged too.
+    """
+    picked = rows_reaching(src, old, reached) or []
+    if reached is not None:
+        picked = sorted(picked, key=lambda i: len(reached[i]))
+    chosen = set(picked)
+    order = [*picked, *(i for i in range(len(cases)) if i not in chosen)]
+    return any(run_cases(stem, [cases[i]], runner, quiet=True) for i in order)
 
 
 def main(stems=("block_review_file_shell_write",)):
