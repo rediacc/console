@@ -2635,7 +2635,7 @@ def killed_by(rc):
 
 
 def _check(run, ctx, box_text, narrow, messages, lock, base=None, narrow_gates=None, paths=None):
-    """Run the check commands in the main checkout with the land lock held (`locked_check`), stopping at the first red one. True when every one exited 0. With no commit landed there is nothing to check. The narrow run is cut to the landing gates (`landing_narrow` with `narrow_gates`; a set left empty runs nothing and reads rc 0), carries `--json` and is judged against `base`, the pre-pick verdict `base_verdict` read or the `LazyBase` that reads the red gates at the pre-pick commit."""
+    """Run the check commands in the main checkout with the land lock held (`locked_check`), every one of them whatever the ones before it said: a red command stops nothing that does not depend on it, and one `stop: check` line at the end names every failure together (operator rule 2026-12-22). True when every one exited 0. With no commit landed there is nothing to check. The narrow run is cut to the landing gates (`landing_narrow` with `narrow_gates`; a set left empty runs nothing and reads rc 0), carries `--json` and is judged against `base`, the pre-pick verdict `base_verdict` read or the `LazyBase` that reads the red gates at the pre-pick commit."""
     if not messages:
         run.emit("note: no commit landed, so the check step runs nothing")
         return True
@@ -2643,6 +2643,7 @@ def _check(run, ctx, box_text, narrow, messages, lock, base=None, narrow_gates=N
     commands = [*check_commands(messages, box_text, run.emit), narrow]
     if ctx.migrations:
         commands.append(JOURNAL_CHECK)
+    failed: list[str] = []
     for command in commands:
         if command == narrow:
             cut = landing_narrow(lock.live, narrow, narrow_gates, run.emit, paths)
@@ -2662,17 +2663,18 @@ def _check(run, ctx, box_text, narrow, messages, lock, base=None, narrow_gates=N
         tail = (done.stderr or done.stdout).strip()[-TAIL:] if done.returncode else ""
         _record_accept(run, messages, command, done.returncode)
         if run.step("check %s" % command, done.returncode, tail):
-            if _timed_out(done):
-                run.emit("stop: check `%s` %s" % (command, tail))
             infra = killed_by(done.returncode)
             if infra:
                 run.emit(infra)
-            run.emit(
-                "stop: check `%s` exited %d; the picks stay landed and the lease is kept"
-                % (command, done.returncode)
+            failed.append(
+                "`%s` %s" % (command, tail if _timed_out(done) else "exited %d" % done.returncode)
             )
-            return False
-    return True
+    if failed:
+        run.emit(
+            "stop: check: %d of %d command(s) red, every one of them run: %s; the picks stay landed and the lease is kept"
+            % (len(failed), len(commands), "; ".join(failed))
+        )
+    return not failed
 
 
 OWED_DIR = "rediacc-land-owed"
@@ -2827,7 +2829,7 @@ def land_all(
     holds=None,
     hold_of=None,
 ) -> int:
-    """`./run.sh worktree land <id> --all --me <me>`: picks with resolvers, generate, check, judge, after-picks, review-commit, gc, one `step <name> rc=<n>` line each, stopping at the first red. Returns 0 when every step passed.
+    """`./run.sh worktree land <id> --all --me <me>`: picks with resolvers, generate, check, judge, after-picks, review-commit, gc, one `step <name> rc=<n>` line each, stopping at the first red step, since each step needs the one before it; the check step itself runs every command. Returns 0 when every step passed.
 
     The narrow fallback of the check runs `narrow`'s set less the network and clock gates a landing never runs (`landing_narrow` with `narrow_gates`, `GATES` read at call time by default, None for no cut), as the batch's runs do.
 

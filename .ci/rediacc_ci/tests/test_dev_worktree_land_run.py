@@ -1413,6 +1413,28 @@ def test_all_a_red_check_stops_with_the_lease_kept(repo):
     assert top_steps(lines) == ["picks", "generate", "check"]
 
 
+def test_all_a_red_check_command_does_not_hide_the_ones_after_it(repo, tmp_path):
+    """Operator rule 2026-12-22: a failure stops only what depends on it. The check returned at its first red command, so a second red and every gate behind it stayed unread until the next landing."""
+    narrow, runs = fake_ci(tmp_path, [("check:new", "breaks.txt")])
+    message = boxed_message(
+        "Land-Check: exit 3\nLand-Check: touch later.ran\nLand-Check: exit 137\n"
+    )
+    sha = new_lease_commit(repo, {"breaks.txt": "x\n"}, message)
+    calls = Calls(repo)
+    rc, lines = land_all(repo, [sha], calls, messages={sha: message}, narrow=narrow)
+    assert rc == 1, lines
+    assert (repo / "later.ran").is_file(), "a command after a red one still runs"
+    assert len(runs()) == 2, "the gate set runs over the base and after the picks"
+    assert "check: new red after the picks (1): check:new" in lines, lines
+    stops = [line for line in lines if line.startswith("stop: check")]
+    assert len(stops) == 1, "one report at the end names every failure together"
+    for part in ("3 of 4", "`exit 3` exited 3", "`exit 137` exited 137", "`%s` exited 1" % narrow):
+        assert part in stops[0], stops
+    assert "lease is kept" in stops[0], stops
+    assert calls.ran == [], "nothing is ticked or collected over a red"
+    assert run.read_owed(repo, "lease1")[0], "the whole check stays owed"
+
+
 def test_all_a_killed_check_is_an_infra_stop_not_a_red_check(repo):
     """Exit 137 (SIGKILL, the scope's memory limit or systemd-oomd) is reported as `infra: killed by ...`, never as a red check to chase (item 3f4382a0)."""
     message = boxed_message("Land-Check: exit 137\n")
