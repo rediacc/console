@@ -511,7 +511,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-cli-vocabulary.md` | approved | 69 | 1 | 16 | 12455 |
 | `agent/plans/PLAN-cloud-inventory.md` | approved | 171 | 10 | 20 | 47794 |
 | `agent/plans/PLAN-cluster-crosssite-transport.md` | proposed | 66 | 1 | 6 | 15714 |
-| `agent/plans/PLAN-cluster-live-proofs.md` | proposed | 83 | 10 | 8 | 23383 |
+| `agent/plans/PLAN-cluster-live-proofs.md` | proposed | 88 | 8 | 10 | 24898 |
 | `agent/plans/PLAN-cncf-conformance.md` | approved | 60 | 3 | 2 | 10790 |
 | `agent/plans/PLAN-cold-path.md` | compacted | 52 | 0 | 0 | 4022 |
 | `agent/plans/PLAN-comparison-import.md` | approved | 52 | 3 | 5 | 8114 |
