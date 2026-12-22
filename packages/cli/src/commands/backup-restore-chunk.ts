@@ -181,8 +181,7 @@ async function nearestIndexed(
  * this repo's stream on that machine. `--any-stream` widens it on purpose.
  */
 export type StreamScope =
-  | { anyStream: true }
-  | { anyStream: false; anchorSnapshotId: string | undefined };
+  { anyStream: true } | { anyStream: false; anchorSnapshotId: string | undefined };
 
 /**
  * The snapshot the SOURCE machine's journal anchors for this repo, read through
@@ -265,8 +264,7 @@ export async function chunkSnapshotResolver(args: {
 
 /** A chunk restore's outcome: a failure is returned only when the caller's `deferIf` accepted it. */
 export type ChunkRestoreResult =
-  | { ok: true }
-  | { ok: false; failure: AttemptFailure; rendered: boolean };
+  { ok: true } | { ok: false; failure: AttemptFailure; rendered: boolean };
 
 /**
  * Run `backup_restore` for a point-in-time restore from the chunk store, and

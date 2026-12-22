@@ -13,19 +13,7 @@
 import type { ContractStrings } from './types.js';
 
 export type ContractLanguage =
-  | 'ar'
-  | 'de'
-  | 'en'
-  | 'es'
-  | 'et'
-  | 'fr'
-  | 'it'
-  | 'ja'
-  | 'ko'
-  | 'pt'
-  | 'ru'
-  | 'tr'
-  | 'zh';
+  'ar' | 'de' | 'en' | 'es' | 'et' | 'fr' | 'it' | 'ja' | 'ko' | 'pt' | 'ru' | 'tr' | 'zh';
 
 /**
  * Explicitly typed: without the annotation TypeScript tries to serialise the

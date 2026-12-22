@@ -179,11 +179,7 @@ export const SCHEMA_NODE_KINDS = [
 ] as const satisfies readonly SchemaNodeKind[];
 
 export type SchemaGapReason =
-  | 'unsupported-type'
-  | 'union-shape'
-  | 'record-key'
-  | 'catchall'
-  | 'bad-ref';
+  'unsupported-type' | 'union-shape' | 'record-key' | 'catchall' | 'bad-ref';
 
 export interface SchemaGap {
   path: string;

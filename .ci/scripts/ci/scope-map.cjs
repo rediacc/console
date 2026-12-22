@@ -207,7 +207,9 @@ const RULES = [
   // The tofu provider pins script and its data snapshot feed the pins freshness jobs in .github/workflows, so a delta touching only them changes what those jobs read.
   {
     name: 'scripts-tofu-provider-pins',
-    match: (p) => p === 'scripts/pins/tofu-provider-pins.ts' || matchPrefix('scripts/pins/data/tofu-providers')(p),
+    match: (p) =>
+      p === 'scripts/pins/tofu-provider-pins.ts' ||
+      matchPrefix('scripts/pins/data/tofu-providers')(p),
     full: 'harness',
   },
 
@@ -218,10 +220,16 @@ const RULES = [
   },
 
   // The docs-proof CLI and the tofu provider pin tool plus its data are EXECUTED by workflow jobs: quality-docs-proof.yml runs `scripts/docs-proof/cli.ts --triage`, and tofu-provider-refresh.yml runs `scripts/pins/tofu-provider-pins.ts --lock` and diffs scripts/pins/data/tofu-providers. A delta touching only one of them changes what those jobs do.
-  { name: 'scripts-docs-proof-cli', match: (p) => p === 'scripts/docs-proof/cli.ts', full: 'harness' },
+  {
+    name: 'scripts-docs-proof-cli',
+    match: (p) => p === 'scripts/docs-proof/cli.ts',
+    full: 'harness',
+  },
   {
     name: 'scripts-tofu-provider-pins',
-    match: (p) => p === 'scripts/pins/tofu-provider-pins.ts' || matchPrefix('scripts/pins/data/tofu-providers')(p),
+    match: (p) =>
+      p === 'scripts/pins/tofu-provider-pins.ts' ||
+      matchPrefix('scripts/pins/data/tofu-providers')(p),
     full: 'harness',
   },
 

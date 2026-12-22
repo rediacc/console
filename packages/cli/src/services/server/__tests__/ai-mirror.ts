@@ -65,7 +65,11 @@ const entry = (t: (typeof TIERS)[number], spdx = 'apache-2.0') => ({
 });
 
 /** What the data bucket serves under `ai/`: the signed pointer and manifest, and every object. */
-export function mirror(tamper?: { object?: string; unsigned?: boolean; spdx?: string }): Record<string, string> {
+export function mirror(tamper?: {
+  object?: string;
+  unsigned?: boolean;
+  spdx?: string;
+}): Record<string, string> {
   const manifest = JSON.stringify({
     schema: 1,
     seq: 7,
@@ -91,4 +95,3 @@ export function mirror(tamper?: { object?: string; unsigned?: boolean; spdx?: st
   }
   return served;
 }
-

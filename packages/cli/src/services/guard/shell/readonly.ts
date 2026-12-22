@@ -31,8 +31,7 @@ import { type ShellToken, tokenize, type WordToken } from './tokenize.js';
 export { READ_ONLY_PROGRAMS };
 
 export type ReadOnlyVerdict =
-  | { readOnly: true; programs: string[] }
-  | { readOnly: false; reason: string };
+  { readOnly: true; programs: string[] } | { readOnly: false; reason: string };
 
 const ENVIRON_FILE = /environ/i;
 const PROC_SEGMENT = /(^|\/)proc(\/|$)/i;

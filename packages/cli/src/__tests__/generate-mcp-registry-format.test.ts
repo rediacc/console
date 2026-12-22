@@ -44,7 +44,9 @@ describe('generate-mcp-registry formatter failure', () => {
 
       // Control: a successful run rewrites the planted file. Biome leaves a gitignored path unformatted, so the real run shows biome exiting 0 and the write happening, and a stand-in formatter that prefixes a marker shows the written bytes are the formatter's stdout; the bytes are judged by content (the committed registry) and by the tail (one newline, not the planted two).
       const marker = path.join(dir, 'fake-biome.sh');
-      fs.writeFileSync(marker, '#!/bin/sh\nprintf "%s\\n" "FORMATTED-BY-BIOME"\ncat\n', { mode: 0o755 });
+      fs.writeFileSync(marker, '#!/bin/sh\nprintf "%s\\n" "FORMATTED-BY-BIOME"\ncat\n', {
+        mode: 0o755,
+      });
       const marked = run(marker, scratch);
       expect(marked.status).toBe(0);
       expect(fs.readFileSync(scratch, 'utf-8').startsWith('FORMATTED-BY-BIOME\n{')).toBe(true);

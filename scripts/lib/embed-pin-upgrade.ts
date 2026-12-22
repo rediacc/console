@@ -43,8 +43,7 @@ export interface Bump {
 }
 
 export type UpgradeResult =
-  | { ok: true; files: UpgradeFiles; changes: string[] }
-  | { ok: false; reason: string };
+  { ok: true; files: UpgradeFiles; changes: string[] } | { ok: false; reason: string };
 
 /** Where a published checksum for a downloaded release binary lives. Absent base = no published checksum, so its sha256 pin cannot be resolved here. */
 const SHA256_SOURCES: Record<

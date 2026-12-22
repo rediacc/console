@@ -11,11 +11,7 @@
 import { EXIT_CODES } from '../../types/index.js';
 
 export type SshConnectFailureKind =
-  | 'unreachable'
-  | 'handshake-timeout'
-  | 'refused'
-  | 'auth'
-  | 'other';
+  'unreachable' | 'handshake-timeout' | 'refused' | 'auth' | 'other';
 
 export interface SshConnectFailureInput {
   /** ssh2's `err.level`, e.g. 'client-timeout'. */

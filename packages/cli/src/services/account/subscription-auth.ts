@@ -288,8 +288,7 @@ export function getSubscriptionScopeMismatch(
 }
 
 export type SubscriptionTokenState =
-  | { kind: 'missing' }
-  | { kind: 'ready'; token: StoredSubscriptionToken; serverUrl: string };
+  { kind: 'missing' } | { kind: 'ready'; token: StoredSubscriptionToken; serverUrl: string };
 
 export function getSubscriptionTokenState(): SubscriptionTokenState {
   const token = loadEnvSubscriptionToken() ?? loadStoredSubscriptionToken();

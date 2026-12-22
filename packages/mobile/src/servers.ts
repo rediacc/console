@@ -43,8 +43,7 @@ export const PRESET_SERVERS: readonly ServerEntry[] = PRESET_REGIONS.map(({ regi
 }));
 
 export type NormalizeResult =
-  | { ok: true; origin: string }
-  | { ok: false; reason: 'empty' | 'invalid' | 'insecure' };
+  { ok: true; origin: string } | { ok: false; reason: 'empty' | 'invalid' | 'insecure' };
 
 /**
  * Turns what a person typed into a server origin. A missing scheme means https; `http:` is refused because the

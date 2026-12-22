@@ -25,8 +25,7 @@ export type BaseUrlRefusal =
   | 'unspecified';
 
 export type BaseUrlCheck =
-  | { ok: true; url: URL }
-  | { ok: false; reason: BaseUrlRefusal; message: string };
+  { ok: true; url: URL } | { ok: false; reason: BaseUrlRefusal; message: string };
 
 const REFUSAL_TEXT: Record<BaseUrlRefusal, string> = {
   unparseable: 'baseURL is not a valid URL',

@@ -144,8 +144,7 @@ export const testFiles = (sources: readonly string[]): string[] =>
   sources.filter((f) => TEST_RE.test(f));
 
 export type Preflight =
-  | { ok: true; sources: string[]; tests: string[] }
-  | { ok: false; reasons: string[] };
+  { ok: true; sources: string[]; tests: string[] } | { ok: false; reasons: string[] };
 
 /**
  * Everything that makes a run impossible, decided before any install or stage. An empty `reasons` never

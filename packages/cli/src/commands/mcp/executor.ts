@@ -385,8 +385,7 @@ export interface PolicyCall {
 
 /** A finished run to render, or the answer that replaces it. */
 export type PolicyOutcome =
-  | { result: ExecutionResult }
-  | { answer: CallToolResult | InputRequiredResult };
+  { result: ExecutionResult } | { answer: CallToolResult | InputRequiredResult };
 
 /** The confirm value of this call: the user's yes on the retry of an elicitation, else the `confirm` argument of a client that cannot elicit. */
 function confirmOf(call: PolicyCall): { value?: string } | { answer: CallToolResult } {

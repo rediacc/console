@@ -102,9 +102,7 @@ export interface ExecutorRecord {
 
 /** The refusal codes the Worker relays: `EXECUTOR_CAPACITY` is a 503 with `Retry-After: 30`, `EXECUTOR_START_FAILED` a plain 503. `EXECUTOR_RELOCATED` means this instance retired: the Worker asks the issuer for the placement again. */
 export type ExecutorRefusalCode =
-  | 'EXECUTOR_CAPACITY'
-  | 'EXECUTOR_START_FAILED'
-  | 'EXECUTOR_RELOCATED';
+  'EXECUTOR_CAPACITY' | 'EXECUTOR_START_FAILED' | 'EXECUTOR_RELOCATED';
 
 export type Refusal = { ok: false; code: ExecutorRefusalCode; reason: string };
 
@@ -113,8 +111,7 @@ export type StartAnswer = { ok: true; size: ExecutorSize } | Refusal;
 
 /** The answer to `pin`. `size` is the size the container runs on, which stays the started size while it runs. `egressUnreachableRecent` is true while an egress-unreachable report is inside UNREACHABLE_WINDOW_MS, so the Worker needs no extra call to name the outcome. */
 export type PinAnswer =
-  | { ok: true; size: ExecutorSize; egressUnreachableRecent: boolean }
-  | Refusal;
+  { ok: true; size: ExecutorSize; egressUnreachableRecent: boolean } | Refusal;
 
 /** The answer to `recordEgressUnreachable`: the count inside the window, whether the org moved, and whether this report counted with the probe verdict that decided it, or a refusal with its reason. */
 export type EgressReportAnswer =

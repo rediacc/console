@@ -42,8 +42,7 @@ export const STDOUT_FILES = new Set([
 
 /** A word after quote removal and the expansions the detector could evaluate. */
 export type RW =
-  | { unknown: false; text: string; glob: boolean; tilde: boolean }
-  | { unknown: true };
+  { unknown: false; text: string; glob: boolean; tilde: boolean } | { unknown: true };
 
 export const UNKNOWN: RW = { unknown: true };
 
@@ -84,9 +83,7 @@ export class Findings {
 
 /** The working directory: inside the repository (`sub` relative to its root, `null` when unknown), elsewhere, or unknown outside. */
 export type Cwd =
-  | { kind: 'repo'; sub: string | null }
-  | { kind: 'abs'; path: string }
-  | { kind: 'outside' };
+  { kind: 'repo'; sub: string | null } | { kind: 'abs'; path: string } | { kind: 'outside' };
 
 export class Scope {
   vars = new Map<string, string | null>();
@@ -124,9 +121,7 @@ export interface Ctx {
 }
 
 export type Stdin =
-  | { kind: 'none' }
-  | { kind: 'text'; text: string | null }
-  | { kind: 'file'; path: RW };
+  { kind: 'none' } | { kind: 'text'; text: string | null } | { kind: 'file'; path: RW };
 
 export interface Flow {
   /** xargs, find -exec and parallel add arguments the detector cannot see. */

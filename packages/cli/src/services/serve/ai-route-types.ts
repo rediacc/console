@@ -87,8 +87,7 @@ export interface AiApprovalSubmit extends Omit<ApprovalRequest, 'stepUpMethod' |
 }
 
 export type AiApprovalVerdict =
-  | { ok: true }
-  | { ok: false; status: 403 | 404 | 409; code: string; message: string };
+  { ok: true } | { ok: false; status: 403 | 404 | 409; code: string; message: string };
 
 /** The chat host's own seams; every one has a production default. */
 export interface AiChatDeps {

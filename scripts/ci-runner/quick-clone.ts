@@ -1085,9 +1085,7 @@ export function summaryLines(input: {
 }
 
 export type Follow =
-  | { kind: 'done' }
-  | { kind: 'skip'; why: string }
-  | { kind: 'follow'; why: string };
+  { kind: 'done' } | { kind: 'skip'; why: string } | { kind: 'follow'; why: string };
 
 /** Whether a clone run is followed by a pass at the live HEAD (agent/plans/PLAN-push-decoupling.md D1.2). Only a green first run is followed, or one red only on gates carried-reds.json carries (`firstCarriedOnly`, judged as the push guard judges it): any other red one is repaired before anything is brought forward. A pinned run is followed even when its tree equals HEAD's, because it never writes the latest receipt the push guard reads (the follow pass carries it there). A latest receipt that is whole, green and already vouches for HEAD's tree is a newer receipt, left alone. Pure, so the selftest drives every branch. */
 export function followOf(input: {

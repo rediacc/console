@@ -21,9 +21,6 @@
     "stamp": "2026-12-18T12:00:00.000Z",
     "bookmark": "00000001-00000002-00000003-fixture",
     "chunkSize": 64,
-    "recipients": [
-      "45cffceab73d867f",
-      "8409d670f00bfd8f"
-    ]
+    "recipients": ["45cffceab73d867f", "8409d670f00bfd8f"]
   }
 }

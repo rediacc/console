@@ -234,8 +234,7 @@ async function resolveBaseTarget(
 }
 
 type DiffMode =
-  | { kind: 'content'; path: string }
-  | { kind: 'render'; render: (d: DiffResult) => void };
+  { kind: 'content'; path: string } | { kind: 'render'; render: (d: DiffResult) => void };
 
 function pickRenderer(options: DiffOptions, format: OutputFormat): (d: DiffResult) => void {
   if (format !== 'table') return (d) => outputService.print(d, format);

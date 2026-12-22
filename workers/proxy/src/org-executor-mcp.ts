@@ -30,8 +30,7 @@ export interface McpCallForward {
  * The answer of `mcpCall`. `answer` is the container's JSON body, passed through untouched (the proxy routes, it does not interpret); a refusal carries the Durable Object's or the container's code.
  */
 export type McpCallAnswer =
-  | { ok: true; answer: unknown }
-  | { ok: false; code: string; status: number; reason?: string };
+  { ok: true; answer: unknown } | { ok: false; code: string; status: number; reason?: string };
 
 /** Whether `pathname` reaches the container's MCP call route, decoded and with repeated and trailing slashes folded the way the container's router reads it; a pathname that does not decode fails closed. */
 export function isMcpCallPath(pathname: string): boolean {
@@ -108,8 +107,7 @@ export const REVOKE_GRANT_PATH = '/v1/mcp/revoke';
 
 /** The answer of `revokeGrant`: `dropped` is false when no container ran, or when the container reported it held no session for the grant. */
 export type RevokeGrantAnswer =
-  | { ok: true; dropped: boolean }
-  | { ok: false; code: string; status: number };
+  { ok: true; dropped: boolean } | { ok: false; code: string; status: number };
 
 /** Whether `pathname` reaches the revoke route, decoded and slash-folded like the container's router; a pathname that does not decode fails closed. */
 export function isRevokeGrantPath(pathname: string): boolean {

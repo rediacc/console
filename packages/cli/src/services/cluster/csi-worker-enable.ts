@@ -12,10 +12,7 @@ import { controlDatastoreMount, dispatch } from './cluster-kube.js';
 import { controlMember } from './cluster-membership.js';
 
 export type CsiWorkerStep =
-  | 'cluster_lookup'
-  | 'kube_csi_csr'
-  | 'kube_csi_sign'
-  | 'kube_csi_node_install';
+  'cluster_lookup' | 'kube_csi_csr' | 'kube_csi_sign' | 'kube_csi_node_install';
 
 export type CsiWorkerResult =
   | { enabled: true }

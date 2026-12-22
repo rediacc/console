@@ -173,8 +173,7 @@ const LIVE: ReadonlySet<TaskState> = new Set<TaskState>([
 const KEPT: ReadonlySet<TaskState> = new Set<TaskState>([...LIVE, 'suspended']);
 
 export type StartResult =
-  | { ok: true; task: TaskView }
-  | { ok: false; code: string; message: string };
+  { ok: true; task: TaskView } | { ok: false; code: string; message: string };
 
 export class BackgroundTasks {
   private readonly tasks = new Map<string, Task>();

@@ -1,39 +1,11 @@
 export type ControlOperator =
-  | '|'
-  | '|&'
-  | '||'
-  | '&'
-  | '&&'
-  | ';'
-  | ';;'
-  | ';&'
-  | ';;&'
-  | '('
-  | ')'
-  | 'newline';
+  '|' | '|&' | '||' | '&' | '&&' | ';' | ';;' | ';&' | ';;&' | '(' | ')' | 'newline';
 
 export type RedirectOperator =
-  | '<'
-  | '>'
-  | '>>'
-  | '>|'
-  | '<>'
-  | '<<'
-  | '<<-'
-  | '<<<'
-  | '<&'
-  | '>&'
-  | '&>'
-  | '&>>';
+  '<' | '>' | '>>' | '>|' | '<>' | '<<' | '<<-' | '<<<' | '<&' | '>&' | '&>' | '&>>';
 
 export type SubstitutionKind =
-  | 'parameter'
-  | 'command'
-  | 'backtick'
-  | 'arithmetic'
-  | 'process'
-  | 'ansi-c'
-  | 'locale';
+  'parameter' | 'command' | 'backtick' | 'arithmetic' | 'process' | 'ansi-c' | 'locale';
 
 export interface Substitution {
   kind: SubstitutionKind;
@@ -94,5 +66,4 @@ export interface HeredocToken {
 export type ShellToken = WordToken | OperatorToken | RedirectToken | CommentToken | HeredocToken;
 
 export type TokenizeResult =
-  | { ok: true; tokens: ShellToken[] }
-  | { ok: false; error: string; at: number };
+  { ok: true; tokens: ShellToken[] } | { ok: false; error: string; at: number };

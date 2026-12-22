@@ -69,10 +69,7 @@ export interface RenetEvent {
  * mutating verb used to run first.
  */
 export type RepoExpectation =
-  | 'repo_present'
-  | 'repo_absent'
-  | 'repo_unmounted'
-  | 'ceph_datastores_exist';
+  'repo_present' | 'repo_absent' | 'repo_unmounted' | 'ceph_datastores_exist';
 
 /** A machine referenced by an operation besides the primary target (backup peers). */
 export interface ExtraMachine {

@@ -42,13 +42,7 @@ type DatastoreEntry = NonNullable<Resources['datastores']>[string];
 type StateRepos = NonNullable<NonNullable<RdcConfig['state']>['repos']>;
 
 type ImportKind =
-  | 'machine'
-  | 'datastore'
-  | 'strategy'
-  | 'binding'
-  | 'repository'
-  | 'tag'
-  | 'networkId';
+  'machine' | 'datastore' | 'strategy' | 'binding' | 'repository' | 'tag' | 'networkId';
 type ImportStatus = 'equal' | 'added' | 'replaced' | 'refused';
 type RefusalReason =
   | 'machine-differs'

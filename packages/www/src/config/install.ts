@@ -16,15 +16,7 @@ const CHANNEL = import.meta.env.PUBLIC_REPO_CHANNEL ?? UPDATE_DEFAULTS.CHANNEL;
 export type Platform = 'linux' | 'macos' | 'windows';
 
 export type InstallMethod =
-  | 'quick'
-  | 'binary'
-  | 'docker'
-  | 'apt'
-  | 'dnf'
-  | 'apk'
-  | 'pacman'
-  | 'homebrew'
-  | 'npm';
+  'quick' | 'binary' | 'docker' | 'apt' | 'dnf' | 'apk' | 'pacman' | 'homebrew' | 'npm';
 
 export const PLATFORMS: {
   key: Platform;

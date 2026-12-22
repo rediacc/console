@@ -16,8 +16,7 @@
 import { leafPointersOf } from './resolve.js';
 
 export type WriteIntent =
-  | { op: 'set'; pointer: string; value: unknown }
-  | { op: 'delete'; pointer: string };
+  { op: 'set'; pointer: string; value: unknown } | { op: 'delete'; pointer: string };
 
 /** The intents of one run, bound to the config and the version its slice was cut from. */
 export interface WriteIntents {

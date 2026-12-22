@@ -18,8 +18,7 @@ import { recordPreviewTouch } from './state.js';
 
 /** The machine to record under, or the refusal to raise if a replacement would have to be recorded for a machine that cannot be named. */
 export type PreviewTouch =
-  | { machine: string; refusal?: undefined }
-  | { machine?: undefined; refusal: Error };
+  { machine: string; refusal?: undefined } | { machine?: undefined; refusal: Error };
 
 /** Whether replacing `running` with the local binary is a first replacement that is pinned and recorded. */
 export function isPreviewTouchReplacement(

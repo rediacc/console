@@ -105,8 +105,7 @@ export interface BuiltModel {
 
 /** A session, or the refusal that answers the request instead. */
 export type OpenedChat =
-  | { session: ChatSession }
-  | { refusal: { error: string; code: string }; status: 400 | 403 | 503 };
+  { session: ChatSession } | { refusal: { error: string; code: string }; status: 400 | 403 | 503 };
 
 /** A request id the job machinery accepts, from a conversation and a model-chosen tool call id. */
 export function toolRequestId(conversationId: string, toolCallId: string): string {

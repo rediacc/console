@@ -134,8 +134,7 @@ export function isStoreFailure(failure: AttemptFailure): boolean {
 export type Attempt<T> = { ok: true; value: T } | { ok: false; failure: AttemptFailure };
 
 export type FallbackResult<T> =
-  | { ok: true; store: string; value: T }
-  | { ok: false; store: string; failure: AttemptFailure };
+  { ok: true; store: string; value: T } | { ok: false; store: string; failure: AttemptFailure };
 
 /**
  * Run `attempt` on each store in order until one succeeds. A failure moves on only when it is the store's and the pick

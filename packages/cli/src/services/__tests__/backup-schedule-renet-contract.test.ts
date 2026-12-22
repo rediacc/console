@@ -41,14 +41,7 @@ type Subcommand = keyof typeof SUBCOMMANDS;
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type FlagType =
-  | 'String'
-  | 'StringArray'
-  | 'StringSlice'
-  | 'Bool'
-  | 'Int'
-  | 'Int64'
-  | 'Duration'
-  | 'Rate';
+  'String' | 'StringArray' | 'StringSlice' | 'Bool' | 'Int' | 'Int64' | 'Duration' | 'Rate';
 
 interface SnapshotFlagSet {
   flags: Map<string, FlagType>;

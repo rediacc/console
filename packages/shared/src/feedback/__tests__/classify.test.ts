@@ -47,7 +47,8 @@ describe('classifyError', () => {
     expect(
       unclassified([...registryCodes(), 'PLANTED_REGISTRY_ONLY'], CLASSIFIED_CODES, classifyError)
     ).toEqual(['PLANTED_REGISTRY_ONLY']);
-    const listedButUnknown = (code: string) => (code === 'TIMEOUT' ? 'unknown' : classifyError(code));
+    const listedButUnknown = (code: string) =>
+      code === 'TIMEOUT' ? 'unknown' : classifyError(code);
     expect(unclassified(registryCodes(), CLASSIFIED_CODES, listedButUnknown)).toEqual(['TIMEOUT']);
     expect(stale(registryCodes(), [...CLASSIFIED_CODES, 'PLANTED_CLASSIFIER_ONLY'])).toEqual([
       'PLANTED_CLASSIFIER_ONLY',

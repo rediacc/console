@@ -932,7 +932,9 @@ describe('subscription command helpers', () => {
     it('declares --token-env and takes no literal --token value in its help', () => {
       const program = new Command();
       registerAuthCommands(program);
-      const login = program.commands.find((c) => c.name() === 'auth')?.commands.find((c) => c.name() === 'login');
+      const login = program.commands
+        .find((c) => c.name() === 'auth')
+        ?.commands.find((c) => c.name() === 'login');
       const flags = (login?.options ?? []).map((o) => o.long);
       expect(flags).toContain('--token-env');
       expect(login?.options.find((o) => o.long === '--token')?.flags).toBe('-t, --token <source>');
@@ -955,9 +957,7 @@ describe('subscription command helpers', () => {
         await program.parseAsync(['auth', 'login', ...argv], { from: 'user' });
 
         expect(mockHandleError).toHaveBeenCalledTimes(1);
-        expect(String(mockHandleError.mock.calls[0][0])).toContain(
-          `commands.auth.login.${reason}`
-        );
+        expect(String(mockHandleError.mock.calls[0][0])).toContain(`commands.auth.login.${reason}`);
         expect(mockDiscoverRegions).not.toHaveBeenCalled();
         expect(mockPromptRegionSelection).not.toHaveBeenCalled();
         expect(mockGetSubscriptionServerUrl).not.toHaveBeenCalled();

@@ -83,9 +83,7 @@ export interface UnattendedSlicePayload {
 }
 
 export type UnattendedSliceErrorCode =
-  | 'UNATTENDED_SLICE_MALFORMED'
-  | 'UNATTENDED_SLICE_EXPIRED'
-  | 'UNATTENDED_SLICE_WRONG_BINDING';
+  'UNATTENDED_SLICE_MALFORMED' | 'UNATTENDED_SLICE_EXPIRED' | 'UNATTENDED_SLICE_WRONG_BINDING';
 
 /** A slice that does not parse, is past its expiry, or was sealed for another id, org, kind or key. */
 export class UnattendedSliceError extends Error {

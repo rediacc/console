@@ -36,10 +36,7 @@ export interface EnrolInput {
 export type PasswordTake = { ok: true; value: string } | { ok: false; message: string };
 
 export interface EnrolSession {
-  exec(
-    command: string,
-    stdin?: string
-  ): Promise<{ code: number; stdout: string; stderr: string }>;
+  exec(command: string, stdin?: string): Promise<{ code: number; stdout: string; stderr: string }>;
   close(): void;
 }
 
@@ -63,8 +60,7 @@ export interface EnrolDeps {
 }
 
 export type EnrolResult =
-  | { status: 'enrolled'; machine: string }
-  | { status: 'pending'; requestId: string };
+  { status: 'enrolled'; machine: string } | { status: 'pending'; requestId: string };
 
 /** The remote command: the installer reads the signed notice from stdin. */
 export function renetTrustInstallCommand(): string {

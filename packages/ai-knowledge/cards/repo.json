@@ -98,9 +98,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "cbb6b72c90ac95d5719dff33936a8f86760d0c3977c0337d6614885896a273d1"
+      "by": "ck-restamp",
+      "at": "2026-12-22",
+      "sourceHash": "aee6d6e4d4c4f3f98b0baf479465184accfa58327a4a7d46a931a383b3261d3b"
     }
   },
   "repo admin ownership": {
@@ -384,9 +384,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "f514abcbcd1e0a25c9fb28bfe2e7be50b5cdf5089fba99432133eb51175250a7"
+      "by": "ck-restamp",
+      "at": "2026-12-22",
+      "sourceHash": "0c4792a70c42becc041600544635c43b5016ff82253574dafbfde4099a7746fe"
     }
   },
   "repo delete": {
@@ -410,9 +410,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "f514abcbcd1e0a25c9fb28bfe2e7be50b5cdf5089fba99432133eb51175250a7"
+      "by": "ck-restamp",
+      "at": "2026-12-22",
+      "sourceHash": "0c4792a70c42becc041600544635c43b5016ff82253574dafbfde4099a7746fe"
     }
   },
   "repo diff": {
@@ -436,9 +436,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "9f7812bc977d71b4bf25351135688daf521a5335e109c3f464b13ee58e1c32ee"
+      "by": "ck-restamp",
+      "at": "2026-12-22",
+      "sourceHash": "0ccf0cea0f4993af2d82f6b74a227d3f3639468c7d5494dfbb56aaeb18ffb012"
     }
   },
   "repo down": {
@@ -618,9 +618,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "cbb6b72c90ac95d5719dff33936a8f86760d0c3977c0337d6614885896a273d1"
+      "by": "ck-restamp",
+      "at": "2026-12-22",
+      "sourceHash": "aee6d6e4d4c4f3f98b0baf479465184accfa58327a4a7d46a931a383b3261d3b"
     }
   },
   "repo gpu grant": {
@@ -1295,8 +1295,8 @@
     ],
     "review": {
       "by": "ck-restamp",
-      "at": "2026-12-19",
-      "sourceHash": "baaa77927a1927b891e4cf778aeaa33068d8e671b1e7dfd0e3ca871c775965e4"
+      "at": "2026-12-22",
+      "sourceHash": "c2e0fd193fddef837b2ad499b57f57c65165a5344acb6ff52349906d4aa8c329"
     }
   },
   "repo secret list": {
@@ -1321,8 +1321,8 @@
     ],
     "review": {
       "by": "ck-restamp",
-      "at": "2026-12-19",
-      "sourceHash": "baaa77927a1927b891e4cf778aeaa33068d8e671b1e7dfd0e3ca871c775965e4"
+      "at": "2026-12-22",
+      "sourceHash": "c2e0fd193fddef837b2ad499b57f57c65165a5344acb6ff52349906d4aa8c329"
     }
   },
   "repo status": {

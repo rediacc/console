@@ -23,8 +23,7 @@ export type ResolveFailure =
   | { ok: false; reason: 'invalid-profile'; source: ProfileSource; name: string; message: string };
 
 export type ResolvedProfile =
-  | { ok: true; name: string; source: ProfileSource; profile: Profile }
-  | ResolveFailure;
+  { ok: true; name: string; source: ProfileSource; profile: Profile } | ResolveFailure;
 
 export interface AiConfigs {
   team?: AiConfig | undefined;

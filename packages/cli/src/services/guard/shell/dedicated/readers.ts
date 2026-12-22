@@ -34,10 +34,7 @@ import {
 // Refusals
 
 type PathClass =
-  | { kind: 'repo'; rel: string | null }
-  | { kind: 'logs' }
-  | { kind: 'outside' }
-  | null;
+  { kind: 'repo'; rel: string | null } | { kind: 'logs' } | { kind: 'outside' } | null;
 
 /** POSIX path normalisation without touching the file system; a relative result may start with `..`. */
 export function normalizePath(path: string): string {

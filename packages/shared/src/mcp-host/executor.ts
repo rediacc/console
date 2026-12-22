@@ -24,8 +24,7 @@ export interface McpCallForward {
 
 /** The container's JSON answer, untouched by the proxy, or the code of a refusal with the container's `error` text as its reason when it gave one. */
 export type McpCallAnswer =
-  | { ok: true; answer: unknown }
-  | { ok: false; code: string; status: number; reason?: string };
+  { ok: true; answer: unknown } | { ok: false; code: string; status: number; reason?: string };
 
 export interface ExecutorBinding {
   call(routing: McpCallRouting, forward: McpCallForward): Promise<McpCallAnswer>;

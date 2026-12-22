@@ -109,8 +109,7 @@ export interface FormHandleBinding {
 
 /** A taken secret, or the refusal of the take. */
 export type SecretTake =
-  | { ok: true; value: string }
-  | { ok: false; code: typeof AI_FORM_HANDLE_SPENT; message: string };
+  { ok: true; value: string } | { ok: false; code: typeof AI_FORM_HANDLE_SPENT; message: string };
 
 /** The ledger seam the loop host and the form route use. */
 export interface AiForms {

@@ -34,14 +34,7 @@ import type { LineState, ResourceContext } from './state.js';
 import { type Token, tokenize } from './tokenize.js';
 
 export type SuggestionKind =
-  | 'keyword'
-  | 'domain'
-  | 'command'
-  | 'positional'
-  | 'flag'
-  | 'choice'
-  | 'value'
-  | 'unlock';
+  'keyword' | 'domain' | 'command' | 'positional' | 'flag' | 'choice' | 'value' | 'unlock';
 
 export interface Suggestion {
   kind: SuggestionKind;

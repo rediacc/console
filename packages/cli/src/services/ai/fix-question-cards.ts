@@ -71,8 +71,7 @@ export interface JudgedAnswer {
 }
 
 export type AnswerVerdict =
-  | JudgedAnswer
-  | { ok: false; status: 403 | 422; code: string; error: string };
+  JudgedAnswer | { ok: false; status: 403 | 422; code: string; error: string };
 
 /**
  * Every accepted verdict `judge` returned, by identity. A consumer that acts on an answer (the

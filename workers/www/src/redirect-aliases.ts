@@ -11,8 +11,7 @@
 import redirectsJson from './redirects.json';
 
 export type RedirectTarget =
-  | { to: string; status: 301; rationale: string }
-  | { to: null; status: 410; rationale: string };
+  { to: string; status: 301; rationale: string } | { to: null; status: 410; rationale: string };
 
 interface PatternRuleRaw {
   from: string;

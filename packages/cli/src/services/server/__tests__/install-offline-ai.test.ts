@@ -154,15 +154,21 @@ describe('an offline install with a bundled AI', () => {
 });
 
 describe('an offline upgrade with a bundled AI', () => {
-  it('copies the recorded card\'s model again, and nothing for a record that is off', async () => {
+  it("copies the recorded card's model again, and nothing for a record that is off", async () => {
     const fake = await box(12);
     await run(fake);
     const before = uploads(fake).length;
-    await serverUpgrade(fake.deps, { domain: DOMAIN, machine: 'm1' }, {
-      bundle: BUNDLE,
-      signer: signerOf(fake.files, BUNDLE),
-    });
-    const sent = uploads(fake).slice(before).filter((c) => c.includes('data/ai/models/'));
+    await serverUpgrade(
+      fake.deps,
+      { domain: DOMAIN, machine: 'm1' },
+      {
+        bundle: BUNDLE,
+        signer: signerOf(fake.files, BUNDLE),
+      }
+    );
+    const sent = uploads(fake)
+      .slice(before)
+      .filter((c) => c.includes('data/ai/models/'));
     expect(sent).toHaveLength(2);
     expect(sent[0]).toContain(`ai/objects/${sha(body('fx-12b'))}`);
   });
@@ -174,10 +180,14 @@ describe('an offline upgrade with a bundled AI', () => {
     const maker = makeFake({ release: mirror() });
     await serverBundle(maker.deps, { out: '/bundles/small', tag: '1.3', aiModel: 'fx-4b:Q4_0' });
     Object.assign(fake.files, maker.files);
-    await serverUpgrade(fake.deps, { domain: DOMAIN, machine: 'm1' }, {
-      bundle: '/bundles/small',
-      signer: signerOf(fake.files, '/bundles/small'),
-    });
+    await serverUpgrade(
+      fake.deps,
+      { domain: DOMAIN, machine: 'm1' },
+      {
+        bundle: '/bundles/small',
+        signer: signerOf(fake.files, '/bundles/small'),
+      }
+    );
     expect(loadRecord(DOMAIN)?.ai).toMatchObject({ mode: 'auto', model: 'fx-4b', quant: 'Q4_0' });
     expect(fake.setEnv.at(-1)).toMatchObject({ AI_MODEL: 'fx-4b' });
   });

@@ -97,12 +97,7 @@ export const SESSION_OPTIONAL_COMMANDS: ReadonlySet<string> = new Set([
  * recorded member policy when the session cannot be opened.
  */
 export type SessionRecovery =
-  | 'none'
-  | 'any'
-  | 'closed-server-path'
-  | 'never-open'
-  | 'cached'
-  | 'creates-config';
+  'none' | 'any' | 'closed-server-path' | 'never-open' | 'cached' | 'creates-config';
 
 /**
  * `config init <name>` creates a fresh local config and acts through no other. Under a local or

@@ -18,8 +18,7 @@ import { parseSecret } from './agent-grant-wire.js';
 
 /** What became of a call's config change; `note` is the sentence the call's result carries. */
 export type AgentIntentsOutcome =
-  | { state: 'pending'; note: string }
-  | { state: 'dropped'; note: string };
+  { state: 'pending'; note: string } | { state: 'dropped'; note: string };
 
 const API = '/account/api/v1';
 

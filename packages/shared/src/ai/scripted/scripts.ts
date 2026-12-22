@@ -15,8 +15,7 @@ import type { WireEvent } from '../../cli-contract/wire.js';
 
 /** What the loop host made of one tool call. */
 export type ScriptToolOutcome =
-  | { kind: 'result'; ok: boolean; output: unknown; events?: WireEvent[] }
-  | { kind: 'approval' };
+  { kind: 'result'; ok: boolean; output: unknown; events?: WireEvent[] } | { kind: 'approval' };
 
 export type ScriptPart =
   | { type: 'text'; text: string }

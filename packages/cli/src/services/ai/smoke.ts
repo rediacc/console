@@ -25,11 +25,7 @@ export const SMOKE_TOOL_NAME = 'echo_nonce';
 const SMOKE_MAX_OUTPUT_TOKENS = 512;
 
 type SmokeFailureReason =
-  | 'profile-refused'
-  | 'provider-error'
-  | 'no-tool-call'
-  | 'wrong-nonce'
-  | 'no-final-message';
+  'profile-refused' | 'provider-error' | 'no-tool-call' | 'wrong-nonce' | 'no-final-message';
 
 /** What the turn showed the endpoint can do, whatever the verdict. */
 interface SmokeObserved {

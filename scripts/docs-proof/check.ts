@@ -11,13 +11,7 @@ import type { ProofDoc } from './doc.ts';
 import { type MissingReason, type Reader, resolveProof } from './resolve.ts';
 
 export type FindingKind =
-  | 'ok'
-  | 'changed'
-  | 'missing'
-  | 'undeclared'
-  | 'unbound'
-  | 'malformed'
-  | 'stray';
+  'ok' | 'changed' | 'missing' | 'undeclared' | 'unbound' | 'malformed' | 'stray';
 
 export interface ProofFinding {
   kind: FindingKind;

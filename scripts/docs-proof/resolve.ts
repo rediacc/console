@@ -30,13 +30,7 @@ import { parseRef } from './ref.ts';
 export type Reader = (rel: string) => string | undefined;
 
 export type MissingReason =
-  | 'ref'
-  | 'file'
-  | 'symbol'
-  | 'region'
-  | 'range'
-  | 'parse'
-  | 'unsupported';
+  'ref' | 'file' | 'symbol' | 'region' | 'range' | 'parse' | 'unsupported';
 
 export type Resolution =
   | {
