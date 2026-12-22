@@ -664,6 +664,38 @@ def _enrolled_allowed(w, entry: dict, tag: str) -> tuple[bool, str]:
     )
     GD._git(w.repo, "add", "--", *outputs)
     proc = w.commit(rel, *outputs, label="%s allowed%s" % (entry["id"], tag))
+    # An artifact generated from this entry's output (the command cards read the CLI contract) is refused next, as a real commit regenerating the input would be: its generator runs too and its outputs join the commit, once per downstream artifact.
+    by_id = {a["id"]: a for a in _enrolled()}
+    chained: set[str] = set()
+    while proc.returncode != 0:
+        named = re.search(r"%s: .*? \(`([^`]+)`\)\." % re.escape(STALE), proc.stderr)
+        down = by_id.get(named.group(1)) if named else None
+        if down is None or down["id"] == entry["id"] or down["id"] in chained:
+            break
+        chained.add(down["id"])
+        regen = subprocess.run(
+            _without_npm(w.repo, shlex.split(down["generator"])),
+            cwd=w.repo,
+            capture_output=True,
+            text=True,
+            env=GD._env(),
+            check=False,
+            timeout=600,
+        )
+        assert regen.returncode == 0, "`%s` failed in the fixture:\n%s" % (
+            down["generator"],
+            (regen.stderr or regen.stdout)[-2000:],
+        )
+        more = [
+            p for p in _changed(w) if GA.matches(p, tuple(down["outputs"])) and p not in outputs
+        ]
+        assert more, (
+            "`%s` refused the commit as stale and its generator changed none of its outputs"
+            % down["id"]
+        )
+        GD._git(w.repo, "add", "--", *more)
+        outputs.extend(more)
+        proc = w.commit(rel, *outputs, label="%s allowed%s" % (entry["id"], tag))
     if proc.returncode != 0 and "leaves a generated doc region stale" in proc.stderr:
         wrote = GD._gen(w.repo, "--write")
         assert wrote.returncode == 0, wrote.stderr
