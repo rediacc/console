@@ -3674,6 +3674,8 @@ GATES = GateCommands(
     lazy_base=True,
 )
 GREEN_MARKER = "rediacc-land-green.json"
+# The one gate that reads the change set itself and runs less for a smaller one (scripts/gates/check-guard-mutations.ts `changeSet`).
+SCOPED_GATE = "check:ci-guard-mutations-hooks"
 BRIEFS_DIR = "rediacc-land-briefs"
 REPORT_FILE = "rediacc-land-report.%d.jsonl"
 # scripts/ci-runner/report.ts REPORT_VERSION: a `run` row of another version is not read.
@@ -3837,6 +3839,11 @@ class Gates:
         self._keep: frozenset = frozenset()
         self._receipted = None
         self._own = None
+        self._scope_base = ""
+
+    def scope_to(self, marker) -> None:
+        """Count the change `SCOPED_GATE` judges from the newest commit the green marker holds that gate `ok` at, through `CI_RUNNER_BASE`. Without it the gate counts from the last push, and on a branch with thousands of unpushed commits that is every guard in every run. A gate the marker holds red, or not at all, gets no base and runs in full."""
+        self._scope_base = land_delta.green_at(marker, SCOPED_GATE)
 
     def receipted(self):
         """`(gate ids, receipt count, problem, stale ids)`: the gates whose trace receipt matches their current lock entry and leaf closure, read once from the `receipts` command, and the gates whose receipt no longer matches (another tree, lock entry, judge or format). `problem` names a command that failed or printed no document, and both id sets are then None: the caller carries no cached status. A runner whose `receipts` is "" returns `(None, 0, "", None)`, every gate receipted (a test's stand-in), which the caller names."""
@@ -3992,7 +3999,11 @@ class Gates:
                 "base: the copy pinned at %s could not be set up, so these %d gate(s) run in the checkout: %s"
                 % (at[:12], len(ids), done.why)
             )
-        return self._run_only(ids, self.commands.only)
+        # A pinned base run above keeps the gate's own base: it answers whether the tree before the picks was red at all.
+        scoped = self._scope_base if SCOPED_GATE in ids else ""
+        return self._run_only(
+            ids, ("CI_RUNNER_BASE=%s " % shlex.quote(scoped) if scoped else "") + self.commands.only
+        )
 
     def _run_only(self, ids, prefix) -> GateRun:
         self.report.unlink(missing_ok=True)
@@ -5404,6 +5415,7 @@ def _land_batch_locked(leases, me, run, **kw):
     deferred = [*kw.get("dirty_deferred", ()), *deferred]
     # 2. The red limit, then the cached base.
     marker = land_delta.parse_marker(_read(marker_path(live)) or "")
+    gates.scope_to(marker)
     plans_of = {
         item.plan.lease_id: tuple(p for p, _sig in _boxes_of(_lease_messages(item.plan)))
         for item in leases

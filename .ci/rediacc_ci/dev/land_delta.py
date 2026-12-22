@@ -342,6 +342,17 @@ def unreceipted(marker: Marker, never, receipted) -> tuple:
     )
 
 
+def green_at(marker: Marker, gate) -> str:
+    """The newest commit the marker reads `gate` green at, "" when it does not. The base pair is the newer reading, so a red there hides an older green."""
+    for sha, known in (
+        (marker.base_sha, marker.base_known),
+        (marker.sha, marker.known),
+    ):
+        if sha and gate in known:
+            return sha if known[gate] == GREEN_STATUS else ""
+    return ""
+
+
 def base_reading(base: Base, at, dropped=(), never=()) -> tuple:
     """`(base_sha, base_known)`, the base reading a batch persists: `at` is the commit the statuses of `base` hold at (the pre-pick HEAD `valid_base` walked from), and `base_known` keeps each red or green status of `base.known` except the gates of `dropped` (a reading of a killed or cut-short base run, a gate another land moved under the run, a gate with no base reading) and of `never` (the gates no marker may carry, `uncached_gates`; the wiring persists no status at all while the carry rules cannot be read).
     A gate with no matching trace receipt is still persisted: `valid_base` checks the receipt when it reads the pair, and a change to its lock entry or leaf closure since `at` selects it, so its reading turns stale before any later receipt could carry it. A status that is neither red nor green is never persisted."""

@@ -285,3 +285,48 @@ def test_control_a_slow_selftest_before_the_lease_line_does_not_count(tmp_path, 
     assert runs() == 1, lines
     assert result.finished, result
     assert not result.stalled, result
+
+
+# THE GUARD CHECK'S BASE (2026-12-22): check:ci-guard-mutations-hooks runs only the guards a change reaches, counted from CI_RUNNER_BASE or else from the last push. The branch held 7,100 unpushed commits, so every batch ran all 114 guards, a third of all check CPU.
+GUARD = "check:ci-guard-mutations-hooks"
+
+
+def _base_seen(tmp_path, live, marker, ids=(GUARD,), at=""):
+    """The CI_RUNNER_BASE the gate run saw ("" for none)."""
+    seen = tmp_path / "base.seen"
+    seen.unlink(missing_ok=True)
+    # A program of its own, as npm is: the shell expands its own line before the assignment in front of it counts.
+    command = "printenv CI_RUNNER_BASE > %s; true" % seen
+    gates = run.Gates(live, run.GateCommands("", command, "", "", "", command), lambda _l: None)
+    gates.scope_to(marker)
+    gates.run_only(list(ids), at=at)
+    return seen.read_text().strip()
+
+
+@pytest.mark.parametrize(
+    ("marker", "base"),
+    [
+        (land_delta.Marker("a" * 40, {GUARD: "ok"}), "a" * 40),
+        (land_delta.Marker("a" * 40, {GUARD: "ok"}, {}, "b" * 40, {GUARD: "ok"}), "b" * 40),
+        (land_delta.Marker("a" * 40, {GUARD: "ok"}, {}, "b" * 40, {}), "a" * 40),
+        (land_delta.Marker("a" * 40, {GUARD: "fail"}), ""),
+        (land_delta.Marker("a" * 40, {GUARD: "ok"}, {}, "b" * 40, {GUARD: "fail"}), ""),
+        (land_delta.Marker("a" * 40, {"check:other": "ok"}), ""),
+        (land_delta.Marker(), ""),
+    ],
+    ids=["green", "newer pair", "pair names none", "red", "red since", "unread", "no marker"],
+)
+def test_the_guard_check_counts_its_change_from_the_last_green_commit(
+    tmp_path, live, monkeypatch, marker, base
+):
+    monkeypatch.delenv("CI_RUNNER_BASE", raising=False)
+    assert _base_seen(tmp_path, live, marker) == base
+
+
+def test_control_a_run_without_the_guard_check_and_a_pinned_base_run_name_no_base(
+    tmp_path, live, monkeypatch
+):
+    monkeypatch.delenv("CI_RUNNER_BASE", raising=False)
+    marker = land_delta.Marker("a" * 40, {GUARD: "ok"})
+    assert _base_seen(tmp_path, live, marker, ids=("check:other",)) == ""
+    assert _base_seen(tmp_path, live, marker, at="c" * 40) == ""
