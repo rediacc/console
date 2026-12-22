@@ -6,6 +6,7 @@ The gate spawned `git rev-parse` and `git merge-base --is-ancestor` for every ob
 import pathlib
 import subprocess
 
+from rediacc_ci.dev import git_bounded
 from rediacc_ci.quality import plan_citations as P
 
 
@@ -103,3 +104,27 @@ def test_a_run_over_many_object_citations_makes_a_handful_of_git_calls(tmp_path,
     assert str(root) not in getattr(P, "_PRIMED", {}), (
         "the snapshot is dropped when the call returns"
     )
+
+
+def _timed_out(monkeypatch):
+    """Every bounded git call of plan_citations comes back as a timeout (rc 124, `timed_out`)."""
+
+    def run(argv, **_kwargs):
+        return git_bounded.GitResult(argv, git_bounded.TIMEOUT_RC, "", "timed out", timed_out=True)
+
+    monkeypatch.setattr(P.git_bounded, "run", run)
+
+
+def test_a_timed_out_cat_file_counts_every_id_as_missing(monkeypatch, tmp_path):
+    """`_missing` must not read the empty stdout of a timed-out cat-file as none missing, which would skip the fetch silently."""
+    _timed_out(monkeypatch)
+    assert P._missing(tmp_path, ["a" * 40, "b" * 40]) == ["a" * 40, "b" * 40]
+
+
+def test_a_timed_out_rev_list_leaves_the_reachable_objects_unread(monkeypatch, tmp_path):
+    """A timed-out reachable-objects rev-list answers None, the failed-read value its caller already handles."""
+    _timed_out(monkeypatch)
+    monkeypatch.setattr(P, "reachability_refs", lambda _root: ["HEAD"])
+    monkeypatch.setattr(P, "_rev", lambda _root, _ref: "0" * 40)
+    P._REACHABLE_OBJECTS.clear()
+    assert P._reachable_objects(tmp_path) is None

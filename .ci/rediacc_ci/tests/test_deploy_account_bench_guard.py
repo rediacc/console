@@ -8,6 +8,7 @@ import pytest
 
 from rediacc_ci.deploy import console_executor, deploy_record, migration_guard
 from rediacc_ci.deploy import deploy_account as port
+from rediacc_ci.dev import git_bounded
 from rediacc_ci.well_known import PRODUCT_DOMAIN
 
 if typing.TYPE_CHECKING:
@@ -225,3 +226,11 @@ def test_a_stub_company_deploy_does_not_need_a_readable_build_commit(
     # control: the refusal does reach stderr, so the absence above means something.
     assert port.main(ARGV) == 1
     assert "cannot be read" in capsys.readouterr().err
+
+
+def test_build_commit_is_empty_when_git_outlives_its_bound(monkeypatch, tmp_path) -> None:
+    def run(argv, **_kwargs):
+        return git_bounded.GitResult(argv, git_bounded.TIMEOUT_RC, "", "timed out", timed_out=True)
+
+    monkeypatch.setattr(port.git_bounded, "run", run)
+    assert port.build_commit(tmp_path) == ""

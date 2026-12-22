@@ -1745,6 +1745,9 @@ def _missing(root, oids):
         text=True,
         env={**os.environ, "GIT_NO_LAZY_FETCH": "1"},
     )
+    if r.timed_out:
+        # A cat-file that outlived its bound answered nothing, so every id counts as missing and the fetch (itself bounded) decides; reading the empty stdout as "none missing" would skip the fetch silently.
+        return list(oids)
     return [ln.split(" ", 1)[0] for ln in r.stdout.splitlines() if ln.endswith(" missing")]
 
 
