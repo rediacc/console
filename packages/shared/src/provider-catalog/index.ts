@@ -18,20 +18,23 @@ const DEFAULT_AZURE_QUERY_REGION = 'eastus';
 export { FALLBACK_CATALOGS } from './fallbacks.js';
 export * from './types.js';
 
+/** One path part applied to every item: the member named `key`, flattened when `spread`. */
+function pickPart(items: unknown[], key: string, spread: boolean): unknown[] {
+  const next: unknown[] = [];
+  for (const item of items) {
+    const v = item && typeof item === 'object' ? (item as Record<string, unknown>)[key] : undefined;
+    if (spread && Array.isArray(v)) next.push(...v);
+    else if (v !== undefined) next.push(v);
+  }
+  return next;
+}
+
 function pick(value: unknown, path: string): unknown[] {
   let current: unknown[] = [value];
   for (const part of path.split('.')) {
     if (part === '') continue;
     const spread = part.endsWith('[]');
-    const key = spread ? part.slice(0, -2) : part;
-    const next: unknown[] = [];
-    for (const item of current) {
-      const v =
-        item && typeof item === 'object' ? (item as Record<string, unknown>)[key] : undefined;
-      if (spread && Array.isArray(v)) next.push(...v);
-      else if (v !== undefined) next.push(v);
-    }
-    current = next;
+    current = pickPart(current, spread ? part.slice(0, -2) : part, spread);
   }
   return current;
 }
@@ -76,53 +79,109 @@ function fallback(provider: CatalogProvider, reason: string): ProviderCatalog {
   };
 }
 
+/** Why the signed providers cannot be asked, or undefined when the credentials are complete. */
+function missingCredentials(
+  provider: 'aws' | 'azure',
+  c: NonNullable<FetchCatalogOptions['credentials']>
+): string | undefined {
+  if (provider === 'aws') {
+    return c.accessKeyId && c.secretAccessKey ? undefined : 'access key and secret required';
+  }
+  const signIn = c.token || (c.tenantId && c.clientId && c.clientSecret);
+  return c.subscriptionId && signIn
+    ? undefined
+    : 'subscription id and access token or client credentials required';
+}
+
+interface CatalogLists {
+  regions: CatalogRegion[];
+  sizes: CatalogSize[];
+  images: CatalogImage[];
+}
+
+/** The lists `read` answers as a live catalog; a failed read or an empty list is the fallback with its reason. */
+async function liveCatalog(
+  provider: CatalogProvider,
+  read: () => Promise<CatalogLists>
+): Promise<ProviderCatalog> {
+  try {
+    const lists = await read();
+    if (lists.regions.length === 0 || lists.sizes.length === 0) throw new Error('empty list');
+    return { provider, source: 'live', ...lists };
+  } catch (error) {
+    // Only the message is kept; request headers are never read back into it.
+    return fallback(provider, error instanceof Error ? error.message : 'fetch failed');
+  }
+}
+
+async function signedLists(
+  provider: 'aws' | 'azure',
+  options: FetchCatalogOptions,
+  fetchImpl: FetchLike
+): Promise<CatalogLists> {
+  const credentials = options.credentials ?? {};
+  if (provider === 'azure') {
+    return azureLists({
+      credentials,
+      fetchImpl,
+      location: options.queryRegion ?? DEFAULT_AZURE_QUERY_REGION,
+    });
+  }
+  const ctx = {
+    credentials,
+    fetchImpl,
+    region: options.queryRegion ?? DEFAULT_AWS_QUERY_REGION,
+    now: (options.now ?? (() => new Date()))(),
+  };
+  const [regions, sizes, images] = await Promise.all([
+    awsRegions(ctx),
+    awsSizes(ctx),
+    awsImages(ctx),
+  ]);
+  return { regions, sizes, images };
+}
+
 async function fetchSigned(
   provider: 'aws' | 'azure',
   options: FetchCatalogOptions
 ): Promise<ProviderCatalog> {
-  const credentials = options.credentials ?? {};
   const fetchImpl = options.fetchImpl ?? (globalThis.fetch as unknown as FetchLike | undefined);
-  if (provider === 'aws' && !(credentials.accessKeyId && credentials.secretAccessKey)) {
-    return fallback(provider, 'access key and secret required');
-  }
-  if (
-    provider === 'azure' &&
-    !(
-      credentials.subscriptionId &&
-      (credentials.token ||
-        (credentials.tenantId && credentials.clientId && credentials.clientSecret))
-    )
-  ) {
-    return fallback(provider, 'subscription id and access token or client credentials required');
-  }
+  const missing = missingCredentials(provider, options.credentials ?? {});
+  if (missing) return fallback(provider, missing);
   if (!fetchImpl) return fallback(provider, 'no fetch available');
-  try {
-    let lists: { regions: CatalogRegion[]; sizes: CatalogSize[]; images: CatalogImage[] };
-    if (provider === 'aws') {
-      const ctx = {
-        credentials,
-        fetchImpl,
-        region: options.queryRegion ?? DEFAULT_AWS_QUERY_REGION,
-        now: (options.now ?? (() => new Date()))(),
-      };
-      const [regions, sizes, images] = await Promise.all([
-        awsRegions(ctx),
-        awsSizes(ctx),
-        awsImages(ctx),
-      ]);
-      lists = { regions, sizes, images };
-    } else {
-      lists = await azureLists({
-        credentials,
-        fetchImpl,
-        location: options.queryRegion ?? DEFAULT_AZURE_QUERY_REGION,
-      });
-    }
-    if (lists.regions.length === 0 || lists.sizes.length === 0) throw new Error('empty list');
-    return { provider, source: 'live', ...lists };
-  } catch (error) {
-    return fallback(provider, error instanceof Error ? error.message : 'fetch failed');
-  }
+  return await liveCatalog(provider, () => signedLists(provider, options, fetchImpl));
+}
+
+/** The request headers of a described provider: JSON, its own extras, and the bearer token when it takes one. */
+function catalogHeaders(
+  desc: NonNullable<(typeof DESCRIPTIONS)[CatalogProvider]>,
+  token: string | undefined
+): Record<string, string> {
+  const headers: Record<string, string> = { accept: 'application/json', ...desc.extraHeaders };
+  if (desc.auth === 'bearer' && token) headers.authorization = `Bearer ${token}`;
+  return headers;
+}
+
+/** The three lists of a described provider, read one after the other. */
+async function describedLists(
+  provider: CatalogProvider,
+  desc: NonNullable<(typeof DESCRIPTIONS)[CatalogProvider]>,
+  fetchImpl: FetchLike,
+  headers: Record<string, string>
+): Promise<CatalogLists> {
+  const read = async (spec: ListSpec & { url: string }) =>
+    parseList(await getJson(fetchImpl, desc.base, spec.url, headers), spec);
+  const regions: CatalogRegion[] =
+    'fixed' in desc.regions ? desc.regions.fixed.map((id) => ({ id })) : await read(desc.regions);
+  const sizes: CatalogSize[] = desc.sizes.url
+    ? (await read({ ...desc.sizes, url: desc.sizes.url })).map((s) => ({
+        id: s.id,
+        name: s.name,
+        regions: s.regions && s.regions.length > 0 ? [...new Set(s.regions)] : undefined,
+      }))
+    : structuredClone(FALLBACK_CATALOGS[provider].sizes);
+  const images: CatalogImage[] = desc.images ? await read(desc.images) : [];
+  return { regions, sizes, images };
 }
 
 /**
@@ -140,31 +199,9 @@ export async function fetchProviderCatalog(
   if (desc.auth === 'bearer' && !token) return fallback(provider, 'token required');
   const fetchImpl = options.fetchImpl ?? (globalThis.fetch as unknown as FetchLike | undefined);
   if (!fetchImpl) return fallback(provider, 'no fetch available');
-  const headers: Record<string, string> = { accept: 'application/json', ...desc.extraHeaders };
-  if (desc.auth === 'bearer' && token) headers.authorization = `Bearer ${token}`;
-  try {
-    const regions: CatalogRegion[] =
-      'fixed' in desc.regions
-        ? desc.regions.fixed.map((id) => ({ id }))
-        : parseList(await getJson(fetchImpl, desc.base, desc.regions.url, headers), desc.regions);
-    const sizes: CatalogSize[] = desc.sizes.url
-      ? parseList(await getJson(fetchImpl, desc.base, desc.sizes.url, headers), desc.sizes).map(
-          (s) => ({
-            id: s.id,
-            name: s.name,
-            regions: s.regions && s.regions.length > 0 ? [...new Set(s.regions)] : undefined,
-          })
-        )
-      : structuredClone(FALLBACK_CATALOGS[provider].sizes);
-    const images: CatalogImage[] = desc.images
-      ? parseList(await getJson(fetchImpl, desc.base, desc.images.url, headers), desc.images)
-      : [];
-    if (regions.length === 0 || sizes.length === 0) throw new Error('empty list');
-    return { provider, source: 'live', regions, sizes, images };
-  } catch (error) {
-    // Only the message is kept; request headers are never read back into it.
-    return fallback(provider, error instanceof Error ? error.message : 'fetch failed');
-  }
+  return await liveCatalog(provider, () =>
+    describedLists(provider, desc, fetchImpl, catalogHeaders(desc, token))
+  );
 }
 
 /** True when the size is offered in the region. A size whose regions the source does not list counts as offered; an unknown size or region does not. */

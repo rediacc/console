@@ -6,6 +6,7 @@
  * so the clock can say so. Files are written by scripts/refresh-holiday-calendars.ts.
  */
 import { z } from 'zod';
+import { compareCodeUnits } from '../../mcp/schema.js';
 import AT from './AT.json' with { type: 'json' };
 import BE from './BE.json' with { type: 'json' };
 import BG from './BG.json' with { type: 'json' };
@@ -48,7 +49,7 @@ export const CalendarFileSchema = z.object({
     z.array(z.object({ date: IsoDate, name: z.string().min(1) }))
   ),
 });
-export type CalendarFile = z.infer<typeof CalendarFileSchema>;
+export interface CalendarFile extends z.infer<typeof CalendarFileSchema> {}
 
 export interface HolidayOverride {
   add?: readonly string[];
@@ -100,7 +101,7 @@ const RAW: Record<string, unknown> = {
   SK,
 };
 
-export const CALENDAR_CODES: readonly string[] = Object.keys(RAW).sort();
+export const CALENDAR_CODES: readonly string[] = Object.keys(RAW).sort(compareCodeUnits);
 
 const cache = new Map<string, CalendarFile>();
 

@@ -1,3 +1,5 @@
+import { compareCodeUnits } from '../mcp/schema.js';
+
 const enc = new TextEncoder();
 
 function hex(buf: ArrayBuffer): string {
@@ -41,12 +43,12 @@ export async function signGet(
   const amzDate = input.now.toISOString().replace(/[:-]|\.\d{3}/g, '');
   const date = amzDate.slice(0, 8);
   const canonicalQuery = Object.keys(input.query)
-    .sort()
+    .sort(compareCodeUnits)
     .map((k) => `${uriEncode(k)}=${uriEncode(input.query[k])}`)
     .join('&');
   const headers: Record<string, string> = { host: input.host, 'x-amz-date': amzDate };
   if (input.sessionToken) headers['x-amz-security-token'] = input.sessionToken;
-  const names = Object.keys(headers).sort();
+  const names = Object.keys(headers).sort(compareCodeUnits);
   const canonicalHeaders = names.map((n) => `${n}:${headers[n]}\n`).join('');
   const signedHeaders = names.join(';');
   const canonicalRequest = [

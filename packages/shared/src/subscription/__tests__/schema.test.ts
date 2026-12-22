@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { compareCodeUnits } from '../../mcp/schema.js';
 import {
   comparePlans,
   exceedsLimit,
@@ -87,9 +88,10 @@ describe('Subscription Schema Constants', () => {
         for (const key of requiredKeys) {
           expect(typeof features[key], `${planCode}.${key} should be a boolean`).toBe('boolean');
         }
-        expect(Object.keys(features).sort(), `${planCode} carries only the identity flags`).toEqual(
-          [...requiredKeys].sort()
-        );
+        expect(
+          Object.keys(features).sort(compareCodeUnits),
+          `${planCode} carries only the identity flags`
+        ).toEqual([...requiredKeys].sort(compareCodeUnits));
       }
     });
 

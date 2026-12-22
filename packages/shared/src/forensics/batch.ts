@@ -289,6 +289,25 @@ function headerKeyId(headerBytes: Uint8Array): string | undefined | null {
 }
 
 /**
+ * Whether the header's key id (`headerKeyId`) lets `publicKey` be checked. Bytes that are no JSON
+ * object carry no key id: an Ed25519 check proceeds (decodeHeader judges the header), an ML-DSA-65 one
+ * fails, since its header must name the key. A key_id that is no string fails either way, as Go's
+ * string field refuses it.
+ */
+async function keyIdHolds(
+  publicKey: CryptoKey,
+  named: string | undefined | null
+): Promise<boolean> {
+  if (named === null) return false;
+  if (named === undefined && publicKey.algorithm.name !== MLDSA65_ALGORITHM) return true;
+  try {
+    return named === (await spoolKeyId(publicKey));
+  } catch {
+    return false;
+  }
+}
+
+/**
  * True when `signature` is a valid signature of `headerBytes` under `publicKey` and the header's
  * `key_id` holds, as renet's `Batch.Verify` checks it: an ML-DSA-65 key needs a 3309-byte signature
  * under the audit-spool context and a header naming its key id; an Ed25519 key needs a 64-byte
@@ -301,18 +320,7 @@ export async function verifyHeaderSignature(
 ): Promise<boolean> {
   const mldsa = publicKey.algorithm.name === MLDSA65_ALGORITHM;
   if (signature.length !== (mldsa ? MLDSA65_SIGNATURE_BYTES : 64)) return false;
-  // Bytes that are no JSON object carry no key id: an Ed25519 check proceeds (decodeHeader judges the header), an ML-DSA-65 one fails, since its header must name the key. A key_id that is no string fails either way, as Go's string field refuses it.
-  const named = headerKeyId(headerBytes);
-  if (named === null) return false;
-  if (mldsa || named !== undefined) {
-    let own: string;
-    try {
-      own = await spoolKeyId(publicKey);
-    } catch {
-      return false;
-    }
-    if (named !== own) return false;
-  }
+  if (!(await keyIdHolds(publicKey, headerKeyId(headerBytes)))) return false;
   if (mldsa) return mldsaVerify('auditSpool', { publicKey }, headerBytes, signature);
   try {
     return await crypto.subtle.verify(

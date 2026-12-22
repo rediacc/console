@@ -15,7 +15,7 @@ interface Binding {
 }
 
 /** The `data` bindings of one overlay that read a secret value argument. */
-export function secretBindings(overlay: { data?: Record<string, Binding> }): string[] {
+function secretBindings(overlay: { data?: Record<string, Binding> }): string[] {
   return Object.entries(overlay.data ?? {})
     .filter(([, b]) => b.from === 'args' && SECRET_ARGS.test(b.path ?? ''))
     .map(([name]) => name);

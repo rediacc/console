@@ -244,9 +244,7 @@ describe('babysitter advisory producer (DT9)', () => {
 
     const bad = await collectBabysitFindings({
       ...base,
-      advisoryScan: async () => {
-        throw new Error('scan unavailable');
-      },
+      advisoryScan: () => Promise.reject(new Error('scan unavailable')),
     });
     expect(bad.sources).not.toContain('advisory');
     expect(bad.failures).toEqual([

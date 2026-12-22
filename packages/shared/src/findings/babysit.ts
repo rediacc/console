@@ -362,6 +362,26 @@ const ADVISORY_VERDICT_FINDINGS: Record<
   unaffected: null,
 };
 
+/** The finding of one exposure-check row; null for an `unaffected` one. A verdict outside the table throws. */
+function advisoryFinding(row: Record<string, unknown>, machine: string): AgenticFinding | null {
+  const verdict = String(row.verdict);
+  if (!Object.hasOwn(ADVISORY_VERDICT_FINDINGS, verdict)) {
+    throw new Error(`advisory scan row has an unknown verdict: ${verdict}`);
+  }
+  const mapped = ADVISORY_VERDICT_FINDINGS[verdict];
+  if (!mapped) return null;
+  const where = `${String(row.repo)}/${String(row.container)}`;
+  const advisory = row.advisoryId ? String(row.advisoryId) : '';
+  const component = row.component ? ` (${String(row.component)})` : '';
+  return toAgenticFinding('advisory', {
+    code: mapped.code,
+    severity: mapped.severity,
+    subject: `${machine}: ${where}${advisory ? `: ${advisory}` : ''}`,
+    detail: `${advisory || 'an advisory'} on ${where}${component}: ${verdict}`,
+    target: { container: String(row.container) },
+  });
+}
+
 /**
  * The advisory findings of one machine's detection scan: one per container and advisory whose verdict is not
  * `unaffected`. An answer without a `verdicts` list, or a row with a verdict outside the table, is a failed read: it
@@ -372,24 +392,8 @@ export function findingsFromAdvisoryScan(data: unknown, machine: string): Agenti
   if (!Array.isArray(rows)) throw new Error('advisory scan answered without a verdicts list');
   const out: AgenticFinding[] = [];
   for (const row of rows as Record<string, unknown>[]) {
-    const verdict = String(row.verdict);
-    if (!Object.hasOwn(ADVISORY_VERDICT_FINDINGS, verdict)) {
-      throw new Error(`advisory scan row has an unknown verdict: ${verdict}`);
-    }
-    const mapped = ADVISORY_VERDICT_FINDINGS[verdict];
-    if (!mapped) continue;
-    const where = `${String(row.repo)}/${String(row.container)}`;
-    const advisory = row.advisoryId ? String(row.advisoryId) : '';
-    const component = row.component ? ` (${String(row.component)})` : '';
-    out.push(
-      toAgenticFinding('advisory', {
-        code: mapped.code,
-        severity: mapped.severity,
-        subject: `${machine}: ${where}${advisory ? `: ${advisory}` : ''}`,
-        detail: `${advisory || 'an advisory'} on ${where}${component}: ${verdict}`,
-        target: { container: String(row.container) },
-      })
-    );
+    const finding = advisoryFinding(row, machine);
+    if (finding) out.push(finding);
   }
   return out;
 }
@@ -481,6 +485,38 @@ function settleAdvisory(
   }
 }
 
+/** The reads of one machine, sorted into the sources they fill or fail. */
+async function readMachine(
+  producers: BabysitProducers,
+  machine: string,
+  add: (source: FindingSource, findings: AgenticFinding[]) => void,
+  failed: Set<FindingSource>,
+  failures: BabysitCollection['failures']
+): Promise<void> {
+  const advisoryScan = producers.advisoryScan;
+  const [health, containers, advisory] = await Promise.allSettled([
+    producers.health(machine),
+    producers.containers(machine),
+    advisoryScan ? advisoryScan(machine) : Promise.resolve(undefined),
+  ]);
+  if (advisoryScan) settleAdvisory(advisory, machine, add, failed, failures);
+  // A health finding's code decides its source: backup.* codes of machine health stay `health`.
+  const read = settledHealth(health, machine);
+  if ('error' in read) {
+    failed.add('health');
+    failures.push({ source: 'health', machine, error: read.error });
+  } else {
+    for (const f of read.findings) add(f.source, [f]);
+  }
+  const forensics = settledContainers(containers, machine);
+  if ('error' in forensics) {
+    failed.add('forensics');
+    failures.push({ source: 'forensics', machine, error: forensics.error });
+  } else {
+    add('forensics', forensics.findings);
+  }
+}
+
 /**
  * Run every read and collect the findings of the sources that were fully read. A source counts as checked only when
  * every one of its reads answered: the account resolves every open finding of a checked source the run did not
@@ -512,35 +548,12 @@ export async function collectBabysitFindings(
     failed.add('forensics');
   }
 
-  const advisoryScan = producers.advisoryScan;
   await Promise.all(
-    machines.map(async (machine) => {
-      const [health, containers, advisory] = await Promise.allSettled([
-        producers.health(machine),
-        producers.containers(machine),
-        advisoryScan ? advisoryScan(machine) : Promise.resolve(undefined),
-      ]);
-      if (advisoryScan) settleAdvisory(advisory, machine, add, failed, failures);
-      // A health finding's code decides its source: backup.* codes of machine health stay `health`.
-      const read = settledHealth(health, machine);
-      if ('error' in read) {
-        failed.add('health');
-        failures.push({ source: 'health', machine, error: read.error });
-      } else {
-        for (const f of read.findings) add(f.source, [f]);
-      }
-      const forensics = settledContainers(containers, machine);
-      if ('error' in forensics) {
-        failed.add('forensics');
-        failures.push({ source: 'forensics', machine, error: forensics.error });
-      } else {
-        add('forensics', forensics.findings);
-      }
-    })
+    machines.map((machine) => readMachine(producers, machine, add, failed, failures))
   );
 
   const read: FindingSource[] = ['health', 'forensics'];
-  if (advisoryScan) {
+  if (producers.advisoryScan) {
     read.push('advisory');
     // No machine read means nothing was scanned.
     if (machines.length === 0) failed.add('advisory');

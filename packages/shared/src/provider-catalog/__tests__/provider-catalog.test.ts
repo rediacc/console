@@ -1,6 +1,7 @@
 import { createHash, createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { compareCodeUnits } from '../../mcp/schema.js';
 import {
   CATALOG_PROVIDERS,
   FALLBACK_CATALOGS,
@@ -17,13 +18,21 @@ const registry = JSON.parse(
   )
 ) as Record<string, { defaults: Record<string, string>; regionAttr: string; sizeAttr: string }>;
 
-const offline: FetchLike = async () => {
-  throw new Error('network off');
-};
+const offline: FetchLike = () => Promise.reject(new Error('network off'));
+
+/** A 200 answer carrying `body` as its JSON. */
+const reply = (body: unknown) =>
+  Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(body) });
 
 const json =
   (body: unknown): FetchLike =>
-  async () => ({ ok: true, status: 200, json: async () => body });
+  () =>
+    reply(body);
+
+/** The body of the first route whose needle the URL holds, else `rest`. */
+function bodyFor(url: string, routes: [string, unknown][], rest: unknown): unknown {
+  return routes.find(([needle]) => url.includes(needle))?.[1] ?? rest;
+}
 
 describe('provider catalogs', () => {
   it('returns the marked fallback list for every provider with the network off', async () => {
@@ -41,9 +50,9 @@ describe('provider catalogs', () => {
 
   it('falls back without a token for bearer providers and never calls the network', async () => {
     let called = false;
-    const spy: FetchLike = async () => {
+    const spy: FetchLike = () => {
       called = true;
-      throw new Error('x');
+      return Promise.reject(new Error('x'));
     };
     const c = await fetchProviderCatalog('hetzner', { fetchImpl: spy });
     expect(c.source).toBe('fallback');
@@ -52,14 +61,18 @@ describe('provider catalogs', () => {
 
   it('parses a Hetzner response and sends the bearer token', async () => {
     const seen: string[] = [];
-    const f: FetchLike = async (url, init) => {
+    const f: FetchLike = (url, init) => {
       seen.push(url, init.headers.authorization ?? '');
-      const body = url.includes('locations')
-        ? { locations: [{ name: 'fsn1', description: 'Falkenstein' }] }
-        : url.includes('server_types')
-          ? { server_types: [{ name: 'cx32', prices: [{ location: 'fsn1' }] }] }
-          : { images: [{ name: 'ubuntu-24.04' }] };
-      return { ok: true, status: 200, json: async () => body };
+      return reply(
+        bodyFor(
+          url,
+          [
+            ['locations', { locations: [{ name: 'fsn1', description: 'Falkenstein' }] }],
+            ['server_types', { server_types: [{ name: 'cx32', prices: [{ location: 'fsn1' }] }] }],
+          ],
+          { images: [{ name: 'ubuntu-24.04' }] }
+        )
+      );
     };
     const c = await fetchProviderCatalog('hetzner', { credentials: { token: 't' }, fetchImpl: f });
     expect(c.source).toBe('live');
@@ -71,14 +84,18 @@ describe('provider catalogs', () => {
   });
 
   it('parses Vultr without auth and keeps numeric os ids as strings', async () => {
-    const f: FetchLike = async (url, init) => {
+    const f: FetchLike = (url, init) => {
       expect(init.headers.authorization).toBeUndefined();
-      const body = url.includes('regions')
-        ? { regions: [{ id: 'ewr' }] }
-        : url.includes('plans')
-          ? { plans: [{ id: 'vc2-2c-8gb', locations: ['ewr'] }] }
-          : { os: [{ id: 2284, name: 'Ubuntu 24.04' }] };
-      return { ok: true, status: 200, json: async () => body };
+      return reply(
+        bodyFor(
+          url,
+          [
+            ['regions', { regions: [{ id: 'ewr' }] }],
+            ['plans', { plans: [{ id: 'vc2-2c-8gb', locations: ['ewr'] }] }],
+          ],
+          { os: [{ id: 2284, name: 'Ubuntu 24.04' }] }
+        )
+      );
     };
     const c = await fetchProviderCatalog('vultr', { fetchImpl: f });
     expect(c.source).toBe('live');
@@ -87,23 +104,25 @@ describe('provider catalogs', () => {
 
   it('falls back on a bad shape and on HTTP errors', async () => {
     expect((await fetchProviderCatalog('linode', { fetchImpl: json({}) })).source).toBe('fallback');
-    const bad: FetchLike = async () => ({ ok: false, status: 410, json: async () => ({}) });
+    const bad: FetchLike = () =>
+      Promise.resolve({ ok: false, status: 410, json: () => Promise.resolve({}) });
     expect((await fetchProviderCatalog('linode', { fetchImpl: bad })).fallbackReason).toBe(
       'HTTP 410'
     );
   });
 
   it('checks size availability per region', async () => {
-    const f: FetchLike = async (url) => ({
-      ok: true,
-      status: 200,
-      json: async () =>
-        url.includes('regions')
-          ? { regions: [{ slug: 'nyc1' }, { slug: 'fra1' }] }
-          : url.includes('sizes')
-            ? { sizes: [{ slug: 's-2vcpu-8gb', regions: ['nyc1'] }] }
-            : { images: [{ slug: 'ubuntu-24-04-x64' }] },
-    });
+    const f: FetchLike = (url) =>
+      reply(
+        bodyFor(
+          url,
+          [
+            ['regions', { regions: [{ slug: 'nyc1' }, { slug: 'fra1' }] }],
+            ['sizes', { sizes: [{ slug: 's-2vcpu-8gb', regions: ['nyc1'] }] }],
+          ],
+          { images: [{ slug: 'ubuntu-24-04-x64' }] }
+        )
+      );
     const c = await fetchProviderCatalog('digitalocean', {
       credentials: { token: 't' },
       fetchImpl: f,
@@ -140,11 +159,7 @@ describe('provider catalogs', () => {
 
   it('returns copies so a caller cannot mutate the fallback lists (f4abefd5.2)', async () => {
     const before = FALLBACK_CATALOGS.contabo.sizes.length;
-    const f: FetchLike = async () => ({
-      ok: true,
-      status: 200,
-      json: async () => ({ data: [{ imageId: 'x' }] }),
-    });
+    const f = json({ data: [{ imageId: 'x' }] });
     const live = await fetchProviderCatalog('contabo', {
       credentials: { token: 't' },
       fetchImpl: f,
@@ -166,35 +181,31 @@ describe('provider catalogs', () => {
     const xml = (s: string) => ({
       ok: true,
       status: 200,
-      json: async () => ({}),
-      text: async () => s,
+      json: () => Promise.resolve({}),
+      text: () => Promise.resolve(s),
     });
-    const aws: FetchLike & { calls?: Array<{ url: string; headers: Record<string, string> }> } =
-      async (url, init) => {
-        aws.calls?.push({ url, headers: init.headers });
-        if (url.includes('DescribeRegions'))
-          return xml(
-            '<r><regionInfo><item><regionName>us-east-1</regionName></item><item><regionName>eu-west-1</regionName></item></regionInfo></r>'
-          );
-        if (url.includes('DescribeAvailabilityZones')) {
-          const reg = url.match(/ec2\.([a-z0-9-]+)\./)![1];
-          return xml(
-            `<r><availabilityZoneInfo><item><zoneName>${reg}a</zoneName><zoneState>available</zoneState></item><item><zoneName>${reg}b</zoneName><zoneState>impaired</zoneState></item></availabilityZoneInfo></r>`
-          );
-        }
-        if (url.includes('DescribeInstanceTypes')) {
-          return url.includes('NextToken')
-            ? xml(
-                '<r><instanceTypeSet><item><instanceType>m5.large</instanceType></item></instanceTypeSet></r>'
-              )
-            : xml(
-                '<r><instanceTypeSet><item><instanceType>t3.large</instanceType></item></instanceTypeSet><nextToken>tok1</nextToken></r>'
-              );
-        }
-        return xml(
-          '<r><imagesSet><item><imageId>ami-0abc</imageId><name>ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-1</name></item></imagesSet></r>'
-        );
-      };
+    const zones = (url: string) => {
+      const reg = /ec2\.([a-z0-9-]+)\./.exec(url)![1];
+      return `<r><availabilityZoneInfo><item><zoneName>${reg}a</zoneName><zoneState>available</zoneState></item><item><zoneName>${reg}b</zoneName><zoneState>impaired</zoneState></item></availabilityZoneInfo></r>`;
+    };
+    const instanceTypes = (url: string) =>
+      url.includes('NextToken')
+        ? '<r><instanceTypeSet><item><instanceType>m5.large</instanceType></item></instanceTypeSet></r>'
+        : '<r><instanceTypeSet><item><instanceType>t3.large</instanceType></item></instanceTypeSet><nextToken>tok1</nextToken></r>';
+    const ec2Body = (url: string): string => {
+      if (url.includes('DescribeRegions'))
+        return '<r><regionInfo><item><regionName>us-east-1</regionName></item><item><regionName>eu-west-1</regionName></item></regionInfo></r>';
+      if (url.includes('DescribeAvailabilityZones')) return zones(url);
+      if (url.includes('DescribeInstanceTypes')) return instanceTypes(url);
+      return '<r><imagesSet><item><imageId>ami-0abc</imageId><name>ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-1</name></item></imagesSet></r>';
+    };
+    const aws: FetchLike & { calls?: Array<{ url: string; headers: Record<string, string> }> } = (
+      url,
+      init
+    ) => {
+      aws.calls?.push({ url, headers: init.headers });
+      return Promise.resolve(xml(ec2Body(url)));
+    };
 
     it('lists zones, paged sizes and AMIs live with signed requests', async () => {
       aws.calls = [];
@@ -241,7 +252,8 @@ describe('provider catalogs', () => {
 
     it('falls back without keys and on an HTTP error', async () => {
       expect((await fetchProviderCatalog('aws', { fetchImpl: aws })).source).toBe('fallback');
-      const denied: FetchLike = async () => ({ ok: false, status: 403, json: async () => ({}) });
+      const denied: FetchLike = () =>
+        Promise.resolve({ ok: false, status: 403, json: () => Promise.resolve({}) });
       const c = await fetchProviderCatalog('aws', { credentials: creds, fetchImpl: denied, now });
       expect(c.source).toBe('fallback');
       expect(c.fallbackReason).toBe('HTTP 403');
@@ -250,37 +262,42 @@ describe('provider catalogs', () => {
   });
 
   describe('Azure (Entra)', () => {
-    const jsonRes = (b: unknown) => ({ ok: true, status: 200, json: async () => b });
-    const arm: FetchLike = async (url, init) => {
-      if (url.includes('login.microsoftonline.com')) {
-        expect(init.method).toBe('POST');
-        expect(init.body).toContain('grant_type=client_credentials');
-        return jsonRes({ access_token: 'entra-token' });
-      }
+    type Init = Parameters<FetchLike>[1];
+    const tokenReply = (init: Init) => {
+      expect(init.method).toBe('POST');
+      expect(init.body).toContain('grant_type=client_credentials');
+      return { access_token: 'entra-token' };
+    };
+    const locations = {
+      value: [
+        { name: 'eastus', displayName: 'East US', metadata: { regionType: 'Physical' } },
+        { name: 'global', metadata: { regionType: 'Logical' } },
+      ],
+    };
+    const skus = (url: string) => {
+      expect(decodeURIComponent(url)).toContain("location eq 'westeurope'");
+      return {
+        value: [
+          { resourceType: 'virtualMachines', name: 'Standard_B2ms' },
+          { resourceType: 'disks', name: 'Premium_LRS' },
+          {
+            resourceType: 'virtualMachines',
+            name: 'Standard_X',
+            restrictions: [{ type: 'Location' }],
+          },
+        ],
+      };
+    };
+    const armBody = (url: string): unknown => {
+      if (url.includes('/locations?')) return locations;
+      if (url.includes('/skus?')) return skus(url);
+      if (url.includes('/publishers/Canonical/')) return [{ name: 'ubuntu-24_04-lts' }];
+      return [{ name: 'debian-12' }];
+    };
+    const arm: FetchLike = (url, init) => {
+      if (url.includes('login.microsoftonline.com')) return reply(tokenReply(init));
       expect(init.headers.authorization).toBe('Bearer entra-token');
-      if (url.includes('/locations?'))
-        return jsonRes({
-          value: [
-            { name: 'eastus', displayName: 'East US', metadata: { regionType: 'Physical' } },
-            { name: 'global', metadata: { regionType: 'Logical' } },
-          ],
-        });
-      if (url.includes('/skus?')) {
-        expect(decodeURIComponent(url)).toContain("location eq 'westeurope'");
-        return jsonRes({
-          value: [
-            { resourceType: 'virtualMachines', name: 'Standard_B2ms' },
-            { resourceType: 'disks', name: 'Premium_LRS' },
-            {
-              resourceType: 'virtualMachines',
-              name: 'Standard_X',
-              restrictions: [{ type: 'Location' }],
-            },
-          ],
-        });
-      }
-      if (url.includes('/publishers/Canonical/')) return jsonRes([{ name: 'ubuntu-24_04-lts' }]);
-      return jsonRes([{ name: 'debian-12' }]);
+      return reply(armBody(url));
     };
     const creds = {
       tenantId: 't',
@@ -304,8 +321,8 @@ describe('provider catalogs', () => {
     });
 
     it('falls back when the image offers answer is not an array', async () => {
-      const badOffers: FetchLike = async (url, init) =>
-        url.includes('/publishers/') ? jsonRes({ value: [] }) : arm(url, init);
+      const badOffers: FetchLike = (url, init) =>
+        url.includes('/publishers/') ? reply({ value: [] }) : arm(url, init);
       const c = await fetchProviderCatalog('azure', {
         credentials: creds,
         fetchImpl: badOffers,
@@ -348,8 +365,8 @@ describe('provider catalogs', () => {
       ]);
       const others = Object.keys(full)
         .filter((k) => !covered.has(k))
-        .sort();
-      expect(Object.keys(PROVIDER_FIELD_HINTS).sort()).toEqual(others);
+        .sort(compareCodeUnits);
+      expect(Object.keys(PROVIDER_FIELD_HINTS).sort(compareCodeUnits)).toEqual(others);
       for (const k of others) {
         const hints = PROVIDER_FIELD_HINTS[k];
         expect(hints.region.attr).toBe(full[k].regionAttr);

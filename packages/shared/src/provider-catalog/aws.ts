@@ -16,7 +16,7 @@ function tags(xml: string, tag: string): string[] {
 
 /** The direct children of each `<item>` block named `parent`, as raw XML. */
 function items(xml: string, parent: string): string[] {
-  const m = xml.match(new RegExp(`<${parent}>([\\s\\S]*?)</${parent}>`));
+  const m = new RegExp(`<${parent}>([\\s\\S]*?)</${parent}>`).exec(xml);
   if (!m) return [];
   return m[1].split(/<item>/).slice(1);
 }
@@ -62,7 +62,7 @@ export async function awsRegions(ctx: AwsContext): Promise<CatalogRegion[]> {
       const xml = await ec2(ctx, name, { Action: 'DescribeAvailabilityZones' });
       return items(xml, 'availabilityZoneInfo')
         .filter((z) => tags(z, 'zoneState')[0] === 'available')
-        .map((z) => ({ id: tags(z, 'zoneName')[0], name: name }))
+        .map((z) => ({ id: tags(z, 'zoneName')[0], name }))
         .filter((z) => z.id);
     })
   );

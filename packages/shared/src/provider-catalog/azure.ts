@@ -49,10 +49,10 @@ export async function azureToken(ctx: AzureContext): Promise<string> {
   return token;
 }
 
-function arr(body: unknown, key = 'value'): Array<Record<string, unknown>> {
+function arr(body: unknown, key = 'value'): Record<string, unknown>[] {
   const v = (body as Record<string, unknown> | null)?.[key];
   if (!Array.isArray(v)) throw new Error('unexpected response shape');
-  return v as Array<Record<string, unknown>>;
+  return v as Record<string, unknown>[];
 }
 
 export async function azureLists(ctx: AzureContext): Promise<{

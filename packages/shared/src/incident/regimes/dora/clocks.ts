@@ -14,6 +14,7 @@
  * Pure: every instant is derived from the input. `now` only decides the state.
  */
 import { z } from 'zod';
+import { compareCodeUnits } from '../../../mcp/schema.js';
 import { CALENDAR_CODES, loadCalendar, resolveHolidays } from '../../calendars/index.js';
 import { addCalendarMonth } from '../../clocks.js';
 import type {
@@ -84,7 +85,7 @@ export const DoraSettingsSchema = z.strictObject({
     .strictObject({ add: z.array(IsoDate).optional(), remove: z.array(IsoDate).optional() })
     .optional(),
 });
-export type DoraSettings = z.infer<typeof DoraSettingsSchema>;
+export interface DoraSettings extends z.infer<typeof DoraSettingsSchema> {}
 
 interface LocalParts {
   date: string;
@@ -104,7 +105,14 @@ function localParts(ms: number, zone: string): LocalParts {
   }).formatToParts(new Date(ms));
   const p: Record<string, string> = {};
   for (const part of parts) p[part.type] = part.value;
-  const asUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
+  const asUtc = Date.UTC(
+    Number(p.year),
+    Number(p.month) - 1,
+    Number(p.day),
+    Number(p.hour),
+    Number(p.minute),
+    Number(p.second)
+  );
   return { date: `${p.year}-${p.month}-${p.day}`, offsetMs: asUtc - Math.floor(ms / 1000) * 1000 };
 }
 
@@ -142,7 +150,7 @@ function relief(strictMs: number, s: DoraSettings, final: boolean): Relief | und
   do date = nextDate(date);
   while (!working(date));
   const where = cc ? `${cc} (${zone}), calendar retrieved ${loadCalendar(cc).retrievedAt}` : 'UTC';
-  const years = [...noYearData].sort();
+  const years = [...noYearData].sort(compareCodeUnits);
   const note = years.length > 0 ? `; no holiday data for ${years.join(', ')}, weekends only` : '';
   const who = final ? 'final report' : 'not strict';
   return {
@@ -215,29 +223,70 @@ function finish(b: Built, s: DoraSettings, now: Date): RegimeClock {
   };
 }
 
+/** `met` once the report is in; `not_started` while the report it counts from is not. */
+function reportState(
+  submitted: string | undefined,
+  countsFrom: string | undefined
+): RegimeClockState | undefined {
+  if (submitted) return 'met';
+  return countsFrom ? undefined : 'not_started';
+}
+
+/** The initial report's strict instant and its anchor (Art. 5(1)(a) and 5(2)). */
+function initialStart(
+  classifiedAt: string | null | undefined,
+  awareMs: number
+): { ms: number; anchor: string } {
+  const cap = awareMs + 24 * HOUR_MS;
+  if (classifiedAt) {
+    const classified = instant(classifiedAt);
+    const fromClass = classified + 4 * HOUR_MS;
+    if (classified - awareMs > 24 * HOUR_MS || fromClass <= cap) {
+      return { ms: fromClass, anchor: 'classification' };
+    }
+  }
+  return { ms: cap, anchor: 'awareness' };
+}
+
+/** The intermediate report's clock: an update on recovery when one is due, else the 72-hour one. */
+function intermediateClock(
+  recoveredAt: string | null | undefined,
+  initialSub: string | undefined,
+  interSub: string | undefined,
+  interMs: number
+): Built {
+  const base = { stage: 'intermediate', final: false, soonHours: 6 };
+  const recovered = recoveredAt ? instant(recoveredAt) : undefined;
+  // The recovery instant when an update is due for it, after the latest intermediate report.
+  const updateAt =
+    interSub !== undefined && recovered !== undefined && recovered > instant(interSub)
+      ? recovered
+      : undefined;
+  if (updateAt !== undefined) {
+    return { ...base, strictMs: updateAt, anchor: 'recovery', fixed: 'update_due', noRelief: true };
+  }
+  return {
+    ...base,
+    strictMs: interMs,
+    anchor: initialSub ? 'initial' : 'initial_due',
+    fixed: reportState(interSub, initialSub),
+  };
+}
+
 export function doraClocks(input: RegimeClockInput): RegimeClock[] {
   const s = DoraSettingsSchema.parse(input.settings ?? {});
   const subs = input.submissions ?? [];
   const awareMs = instant(input.awareAt);
-  const cap = awareMs + 24 * HOUR_MS;
 
   // Initial (Art. 5(1)(a) and 5(2)).
-  let initialMs = cap;
-  let initialAnchor = 'awareness';
-  if (input.classifiedAt) {
-    const classified = instant(input.classifiedAt);
-    const fromClass = classified + 4 * HOUR_MS;
-    if (classified - awareMs > 24 * HOUR_MS || fromClass <= cap) {
-      initialMs = fromClass;
-      initialAnchor = 'classification';
-    }
-  }
+  const start = initialStart(input.classifiedAt, awareMs);
+  const initialMs = start.ms;
   const initialSub = earliest(subs, 'initial');
   const initial = finish(
     {
       stage: 'initial',
       strictMs: initialMs,
-      anchor: initialAnchor,
+      anchor: start.anchor,
       final: false,
       soonHours: 1,
       fixed: initialSub ? 'met' : undefined,
@@ -251,36 +300,11 @@ export function doraClocks(input: RegimeClockInput): RegimeClock[] {
   const interSub = latest(subs, 'intermediate');
   const interBaseMs = initialSub ? instant(initialSub) : initialMs;
   const interMs = interBaseMs + 72 * HOUR_MS;
-  const recovered = input.recoveredAt ? instant(input.recoveredAt) : undefined;
-  const updateDue =
-    interSub !== undefined && recovered !== undefined && recovered > instant(interSub);
-  const intermediate =
-    updateDue && recovered !== undefined
-      ? finish(
-          {
-            stage: 'intermediate',
-            strictMs: recovered,
-            anchor: 'recovery',
-            final: false,
-            soonHours: 6,
-            fixed: 'update_due',
-            noRelief: true,
-          },
-          s,
-          input.now
-        )
-      : finish(
-          {
-            stage: 'intermediate',
-            strictMs: interMs,
-            anchor: initialSub ? 'initial' : 'initial_due',
-            final: false,
-            soonHours: 6,
-            fixed: interSub ? 'met' : initialSub ? undefined : 'not_started',
-          },
-          s,
-          input.now
-        );
+  const intermediate = finish(
+    intermediateClock(input.recoveredAt, initialSub, interSub, interMs),
+    s,
+    input.now
+  );
 
   // Final (Art. 5(1)(c)): one month after the latest intermediate report.
   const finalSub = latest(subs, 'final');
@@ -292,7 +316,7 @@ export function doraClocks(input: RegimeClockInput): RegimeClock[] {
       anchor: interSub ? 'intermediate' : 'intermediate_due',
       final: true,
       soonHours: 6,
-      fixed: finalSub ? 'met' : interSub ? undefined : 'not_started',
+      fixed: reportState(finalSub, interSub),
     },
     s,
     input.now
