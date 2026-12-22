@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-22T00:11:29.165Z",
+  "generatedAt": "2026-12-22T00:24:40.446Z",
   "legs": [
     {
       "index": 1,
@@ -74,6 +74,7 @@
         "pytest:.ci/rediacc_ci/tests/test_dev_land_queue_candidates.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_queue_floor_defer.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_queue_groups.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_land_queue_restart_wait.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_queue_stale_floor.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_queue_unjudged.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_promote_remote.py",
@@ -660,6 +661,7 @@
         "pytest:.ci/rediacc_ci/tests/test_dev_land_delta_exempt.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_phase.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_preflight.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_land_queue_collected.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_queue_slim.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_pane_scope.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_unblock_facts.py",
