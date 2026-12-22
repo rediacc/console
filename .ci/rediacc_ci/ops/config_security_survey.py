@@ -50,9 +50,37 @@ KEYS_WITHOUT_WRAP_SQL = (
     "SELECT 1 FROM member_key_wraps w WHERE w.config_store_id = k.config_store_id "
     "AND w.user_id = k.user_id AND w.member_key_generation = k.generation)"
 )
+# A member whose only current slot is a recovery code proves a first passkey with the member key
+# that code opens; without the key, or without its wrap for that code, an owner has to invite again.
+RECOVERY_ONLY_SQL = (
+    "SELECT COUNT(*) AS members, "
+    "COALESCE(SUM(CASE WHEN k.id IS NULL THEN 1 ELSE 0 END), 0) AS without_member_key, "
+    "COALESCE(SUM(CASE WHEN k.id IS NOT NULL AND w.id IS NULL THEN 1 ELSE 0 END), 0) "
+    "AS key_without_current_wrap "
+    "FROM config_key_slots s "
+    "JOIN config_stores st ON st.id = s.config_store_id AND s.cek_generation >= st.cek_generation "
+    "LEFT JOIN member_keys k ON k.config_store_id = s.config_store_id AND k.user_id = s.user_id "
+    "LEFT JOIN member_key_wraps w ON w.config_store_id = s.config_store_id "
+    "AND w.user_id = s.user_id AND w.method = 'recovery' AND w.member_key_generation = k.generation "
+    "AND w.slot_ref = 'recovery:' || json_extract(s.kdf_params, '$.salt') "
+    "WHERE s.method = 'recovery' AND NOT EXISTS (SELECT 1 FROM config_user_identities i "
+    "WHERE i.user_id = s.user_id "
+    "AND (i.passkey_credential_id IS NOT NULL OR i.approval_credential_id IS NOT NULL))"
+)
+RECOVERY_ONLY_COLUMNS = {
+    "config_user_identities": {"approval_credential_id"},
+    "config_key_slots": {"cek_generation", "kdf_params"},
+    "config_stores": {"cek_generation"},
+    "member_keys": {"generation"},
+    "member_key_wraps": {"method", "slot_ref"},
+}
 PRAGMA_SQL = {
     "config_user_identities": "SELECT name FROM pragma_table_info('config_user_identities')",
     "passkey_challenges": "SELECT name FROM pragma_table_info('passkey_challenges')",
+    "config_key_slots": "SELECT name FROM pragma_table_info('config_key_slots')",
+    "config_stores": "SELECT name FROM pragma_table_info('config_stores')",
+    "member_keys": "SELECT name FROM pragma_table_info('member_keys')",
+    "member_key_wraps": "SELECT name FROM pragma_table_info('member_key_wraps')",
 }
 CHALLENGES_SQL = {
     False: (
@@ -159,6 +187,11 @@ def survey_database(query: registry.Query, database: str, now: str) -> dict:
         else:
             out["members_without_member_key"] = None
             out["member_keys_without_wrap"] = None
+        out["recovery_only"] = (
+            {k: int(v) for k, v in query(database, RECOVERY_ONLY_SQL, [])[0].items()}
+            if all(need <= columns(table) for table, need in RECOVERY_ONLY_COLUMNS.items())
+            else None
+        )
     if "config_key_slots" in tables:
         per: dict[str, dict[str, int]] = {}
         for r in query(

@@ -153,6 +153,48 @@ def test_member_keys_counted_when_the_tables_exist():
     assert rows[0]["pending_seals"] == 1
 
 
+RECOVERY_ONLY = """
+CREATE TABLE config_stores (id TEXT, org_id TEXT, cek_generation INTEGER);
+CREATE TABLE config_user_identities (id TEXT, config_store_id TEXT, user_id TEXT,
+  passkey_credential_id TEXT, approval_credential_id TEXT);
+CREATE TABLE config_key_slots (id TEXT, config_store_id TEXT, user_id TEXT, method TEXT,
+  cek_generation INTEGER, kdf_params TEXT);
+CREATE TABLE member_keys (id TEXT, config_store_id TEXT, user_id TEXT, generation INTEGER);
+CREATE TABLE member_key_wraps (id TEXT, config_store_id TEXT, user_id TEXT, method TEXT,
+  member_key_generation INTEGER, slot_ref TEXT);
+INSERT INTO config_stores VALUES ('st', 'org', 3);
+INSERT INTO config_key_slots VALUES
+  ('s1', 'st', 'ready', 'recovery', 3, '{"salt":"a"}'),
+  ('s2', 'st', 'nokey', 'recovery', 3, '{"salt":"b"}'),
+  ('s3', 'st', 'oldwrap', 'recovery', 3, '{"salt":"c"}'),
+  ('s4', 'st', 'haspasskey', 'recovery', 3, '{"salt":"d"}'),
+  ('s5', 'st', 'oldslot', 'recovery', 2, '{"salt":"e"}');
+INSERT INTO config_user_identities VALUES ('i1', 'st', 'haspasskey', 'cred', NULL);
+INSERT INTO member_keys VALUES ('k1', 'st', 'ready', 1), ('k3', 'st', 'oldwrap', 2);
+INSERT INTO member_key_wraps VALUES
+  ('w1', 'st', 'ready', 'recovery', 1, 'recovery:a'),
+  ('w3', 'st', 'oldwrap', 'recovery', 1, 'recovery:c');
+"""
+
+
+def test_recovery_only_members_are_split_by_what_they_can_prove():
+    world = World()
+    conn = sqlite3.connect(":memory:", check_same_thread=False)
+    conn.row_factory = sqlite3.Row
+    conn.executescript(RECOVERY_ONLY)
+    world.dbs["account-eu"] = conn
+    rows, code = sv.survey(world.query, "eu", now=NOW)
+    assert code == 0
+    # Neither the passkey holder nor the slot of an older generation counts.
+    assert rows[0]["recovery_only"] == {
+        "members": 3,
+        "without_member_key": 1,
+        "key_without_current_wrap": 1,
+    }
+    # Control: a schema without these columns reports null, never zero.
+    assert rows[1]["recovery_only"] is None
+
+
 def test_only_select_is_ever_sent():
     world = World()
     sv.survey(world.query, "eu", now=NOW)
