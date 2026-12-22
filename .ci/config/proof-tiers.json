@@ -578,6 +578,32 @@
           "steps": [
             {"id": "cascade", "argv": ["python3", "-m", "rediacc_ci.ops.agent_grant_proof", "cascade", "--config", "{config}"], "timeout_s": 2400}
           ]
+        },
+        "policy-record-roundtrip": {
+          "targets": ["bench"],
+          "surfaces": ["account", "account-worker", "cli"],
+          "deploy": "bench-cache",
+          "what": "rediacc_ci.ops.policy_record_proof: a push and pull round trip of an agent-store config through the portal's client library (in a child program, not a browser) and through the CLI built from this tree, a pull declaring envelope v3 refused with 426 beside the current one answered, and an agent grant of one config that opens its own config and whose keys all fail on a second config's own leaf, which that config's key opens",
+          "steps": [
+            {
+              "id": "roundtrip",
+              "argv": ["python3", "-m", "rediacc_ci.ops.policy_record_proof", "--config", "{config}"],
+              "timeout_s": 2400
+            }
+          ]
+        },
+        "backup-maintenance": {
+          "targets": ["bench"],
+          "surfaces": ["account", "account-worker"],
+          "deploy": "bench-cache",
+          "what": "rediacc_ci.ops.backup_maintenance_proof: a read-only query of the bench D1 event log over the last 24 hours: each maintenance phase with its runs, longest gap and span, no phase starved, and the audit sweep daily. It fails until the account records a backup_maintenance_run event, since a clean run writes none today",
+          "steps": [
+            {
+              "id": "maintenance",
+              "argv": ["python3", "-m", "rediacc_ci.ops.backup_maintenance_proof", "--config", "{config}"],
+              "timeout_s": 600
+            }
+          ]
         }
       },
       "pointer_only": ["private/renet", "private/account"]

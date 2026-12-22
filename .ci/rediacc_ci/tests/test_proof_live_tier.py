@@ -138,6 +138,8 @@ def test_the_committed_registry_parses_with_fixed_argv_only() -> None:
         "enterprise-proof",
         "agent-grant-rehydrate",
         "agent-grant-cascade",
+        "policy-record-roundtrip",
+        "backup-maintenance",
     }
     for check in checks.values():
         for step in check.steps:
