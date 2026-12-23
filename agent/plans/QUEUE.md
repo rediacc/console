@@ -390,8 +390,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 53 of 213.
-- Boxes done: 2854 of 3558 (80%).
-- Boxes open: 704.
+- Boxes done: 2856 of 3558 (80%).
+- Boxes open: 702.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -456,7 +456,7 @@ Promoted, from the plan files:
 | 59 | PLAN-console-command-line.md | 15/16 | 1 open |
 | 60 | PLAN-console-ia.md | 10/10 | done |
 | 61 | PLAN-console-animations.md | 8/9 | 1 open |
-| 62 | PLAN-rmcp-policy-record.md | 23/26 | 3 open |
+| 62 | PLAN-rmcp-policy-record.md | 24/26 | 2 open |
 | 63 | PLAN-rmcp-decide.md | 8/9 | 1 open |
 | 64 | PLAN-rmcp-writeback.md | 14/17 | 3 open |
 | 65 | PLAN-rmcp-executor-hardening.md | 19/21 | 2 open |
@@ -605,7 +605,7 @@ Promoted, from the plan files:
 | 208 | PLAN-lease-backlog.md | 8/8 | done |
 | 209 | PLAN-landing-page-video-start.md | 1/6 | 5 open |
 | 210 | PLAN-pricing-audience-tabs.md | 10/17 | 7 open |
-| 211 | PLAN-licensing-monthly-machines.md | 8/12 | 4 open |
+| 211 | PLAN-licensing-monthly-machines.md | 9/12 | 3 open |
 | 212 | PLAN-proof-auto.md | 4/17 | 13 open |
 | 213 | PLAN-comparison-import.md | 5/8 | 3 open |
 <!-- queue:progress:end -->
