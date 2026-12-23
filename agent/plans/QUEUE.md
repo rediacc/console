@@ -201,10 +201,10 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 318 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 79b7e92e, no plan, 4439 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
-  - epic a43284ad, no plan, 4170 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+  - epic a43284ad, no plan, 4213 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
   - epic 7d163780, no plan, 6 commit(s) on the branch, 0 open item(s): fork-upgrades program: plans and program folder for fork-based upgrades and fixes (detection, rehearsal, apply, approvals, secrets, security now)
-- Writers: 4 live (session d778be9d): worker:af1fc22524a6b71d5, worker:a49cef04cce76f025, worker:aefea0c4c102d2bf5, worker:a08ae41b50e16706a.
-- Leased items: 74: #020d96b8 (worker:land:d778be9d-1555, d778be9d), #02435ac6 (worker:land:d778be9d-1555, d778be9d), #02a98ccf (worker:land:d778be9d-1713, d778be9d), #06e50add (worker:a36da19d02e05f90c, d778be9d), #09f862cb (worker:land:agent-af534107275be8348, d778be9d), #0a366439 (worker:land:agent-a9e5d345fd889e1f2, d778be9d), #0cfbb4d7 (worker:land:agent-af534107275be8348, d778be9d), #0e1ed19f (worker:a08ae41b50e16706a, d778be9d), #0f3f1afc (worker:land:d778be9d-1713, d778be9d), #158eb0f2 (worker:land:d778be9d-1713, d778be9d), #18524e49 (worker:land:d778be9d-1555, d778be9d), #1b064512 (worker:land:d778be9d-1555, d778be9d), and 62 more.
+- Writers: 2 live (session d778be9d): worker:acfc3eb10c1f5a88a, worker:ad0ca2285a26502d7.
+- Leased items: 72: #020d96b8 (worker:land:d778be9d-1555, d778be9d), #02435ac6 (worker:land:d778be9d-1555, d778be9d), #02a98ccf (worker:land:d778be9d-1713, d778be9d), #06e50add (worker:a36da19d02e05f90c, d778be9d), #09f862cb (worker:land:agent-af534107275be8348, d778be9d), #0a366439 (worker:land:agent-a9e5d345fd889e1f2, d778be9d), #0cfbb4d7 (worker:land:agent-af534107275be8348, d778be9d), #0f3f1afc (worker:land:d778be9d-1713, d778be9d), #158eb0f2 (worker:land:d778be9d-1713, d778be9d), #18524e49 (worker:land:d778be9d-1555, d778be9d), #1b064512 (worker:land:d778be9d-1555, d778be9d), #20866fd0 (worker:af63166f0a5b1f775, d778be9d), and 60 more.
 - Next plan: agent/plans/PLAN-console-private.md, Generated entry 1 (every Promoted plan is live work already); starts once it is promoted into ## Promoted, beside the live plans.
 - Promoted readings (runtime, from the judgment and progress ledgers and the box ledger history):
   - Open boxes wait on: code 367, live run 265, done but not ticked 0, time 9, operator 23, GitHub 41, unsure 4.
@@ -213,13 +213,13 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - Pace, last 7 days to the newest tick (2026-12-23T19:58Z): 298 ticked, 167 added.
   - 10-day pace of the Promoted plans, to the newest tick (2026-12-23T19:58Z): 35 ticked/day, 19 added/day, net 15/day.
   - Estimated completion: 2027-02-08 (709 open boxes at a net 15 boxes/day).
-  - Leases open: 109 (1 with a live writer, 6 made after the gc reading; gc reading as of 2026-12-23T19:49Z, 50m old).
-  - Leases finished and waiting to land (not queued, deferred or held): 16.
+  - Leases open: 106 (2 with a live writer, 1 made after the gc reading; gc reading as of 2026-12-23T22:00Z, 21m old).
+  - Leases finished and waiting to land (not queued, deferred or held): 15.
   - Leases in the landing queue: 0 (0 pending, 0 running).
   - Leases deferred by a landing batch: 64 (other 44, needs hand resolution 9, held 7, waits on another lease 2, uncommitted work 2).
   - Leases held, do not land: 26.
-  - Leases collectable by gc: 2.
-  - Oldest finished lease waiting to land: d778be9d-897, 16d 4h since its writer finished.
+  - Leases collectable by gc: 0.
+  - Oldest finished lease waiting to land: d778be9d-897, 16d 6h since its writer finished.
   - PLAN-ciquick-cpu.md: code 1, live run 5; est. done 2027-02-21 at 0.1 ticked/day.
   - PLAN-backup-program.md: GitHub 1; est. done 2027-01-02 at 0.1 ticked/day.
   - PLAN-sandbox-tenant-separation.md: operator 1; no recent ticks.
@@ -385,9 +385,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 55 of 214.
-- Boxes done: 2872 of 3581 (80%).
-- Boxes open: 709.
+- Plans done: 55 of 215.
+- Boxes done: 2872 of 3590 (80%).
+- Boxes open: 718.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -605,6 +605,7 @@ Promoted, from the plan files:
 | 212 | PLAN-proof-auto.md | 4/17 | 13 open |
 | 213 | PLAN-comparison-import.md | 6/8 | 2 open |
 | 214 | PLAN-license-machines.md | 0/23 | 23 open |
+| 215 | PLAN-advisory-watch.md | 0/9 | 9 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
@@ -821,6 +822,7 @@ Promoted, from the plan files:
 212. agent/plans/PLAN-proof-auto.md -- P1, operator order 2026-12-22, answers ASKED:2026-12-22T09:07Z, 09:17Z and 09:54Z
 213. agent/plans/PLAN-comparison-import.md -- P1, operator answers ASKED:2026-12-22T10:10Z, worked by the cyber session in the held lease d778be9d-1776
 214. agent/plans/PLAN-license-machines.md -- operator order 2026-12-23, passed on by the lead: build it and implement them all here
+215. agent/plans/PLAN-advisory-watch.md -- operator ruling ASKED:2026-12-23T10:30Z, an AI session watches the public lists every 12 hours
 
 ## Generated
 

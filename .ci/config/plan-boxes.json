@@ -117,6 +117,26 @@
       "open_sigs": [],
       "done_sigs": []
     },
+    "agent/plans/PLAN-advisory-watch.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 9,
+      "done": 0,
+      "open_sigs": [
+        "00eb26e1",
+        "1f033d9f",
+        "4dfd525c",
+        "70735f6e",
+        "71a36f15",
+        "b7546c98",
+        "b85ca19a",
+        "cc6fac55",
+        "d0bb8198"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-agent-hints-implementation.md": {
       "status": "compacted",
       "owner": "97604f47",
