@@ -8,6 +8,7 @@
  */
 
 import { isStateChanging, unresolvedTargetProblem } from '../config-refs.js';
+import { cliInContainerStop } from './cli-in-container.js';
 import type { GuardModule } from './pipeline.js';
 import { restoreInputStop } from './restore-input.js';
 
@@ -18,6 +19,8 @@ export const TARGET_UNRESOLVED = 'TARGET_UNRESOLVED';
 export const targetGuard: GuardModule = {
   slot: 'target',
   check(call) {
+    const inContainer = cliInContainerStop(call);
+    if (inContainer) return inContainer;
     if (!isStateChanging(call.entry)) return null;
     // A restore is read whole first: its one refusal says all that has to change.
     const restore = restoreInputStop(call);
