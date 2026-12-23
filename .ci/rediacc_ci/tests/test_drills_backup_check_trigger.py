@@ -955,6 +955,7 @@ def _clone_drill(
 
 def test_a_pinned_drill_runs_in_the_clone_and_files_its_receipt_in_the_live_checkout(tmp_path):
     w, pin, clone, env = _pinned_world(tmp_path)
+    _write(w.root, bct.PUBLIC_KEYS, "ACCOUNT_ED25519_PUBLIC_KEY=public\n")
     calls = []
     rc = bct.pinned_run(
         w.root,
@@ -970,6 +971,7 @@ def test_a_pinned_drill_runs_in_the_clone_and_files_its_receipt_in_the_live_chec
     (argv, kw) = calls[1]
     assert argv == [str(clone / "run.sh"), "drill", "backup", "--legs", "a,p", "--keep-work"]
     assert kw["cwd"] == str(clone)
+    assert (clone / bct.PUBLIC_KEYS).read_text(encoding="utf-8").endswith("=public\n")
     assert kw["env"]["SEEN"] == str(clone / "x"), "no variable may name the live checkout"
     filed = bct.read_latest(w.root)
     assert filed["tree"] == w.tree(pin) != w.tree()

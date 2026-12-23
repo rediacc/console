@@ -35,6 +35,7 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -459,6 +460,9 @@ def record(
     return write(root, receipt)
 
 
+PUBLIC_KEYS = "private/account/.cache/public-keys.env"
+
+
 def without_commit(argv: Sequence[str]) -> list[str]:
     """`argv` without `--commit <sha>`, for the run inside the pinned clone, which sits at that commit."""
     out: list[str] = []
@@ -514,6 +518,11 @@ def pinned_run(
         started = _iso(time.time())
         print(f"drill {name}: running in {clone} at {sha[:12]}", file=sys.stderr)
         child = vm_check.clone_environ(env, live, clone)
+        # The renet build of the CLI leg reads the account's PUBLIC keys from this untracked cache; the drill's isolated config directory holds no token to fetch them with. Every seeded tree gets the same copy.
+        keys = live / PUBLIC_KEYS
+        if keys.is_file():
+            (clone / PUBLIC_KEYS).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(keys, clone / PUBLIC_KEYS)
         # The packages' `dist` is untracked, so a clone that was moved here still holds the build of the commit it came from.
         for step in (
             ["npm", "run", "-s", "build:packages"],
