@@ -27802,7 +27802,7 @@ export const GATES: readonly GateSpec[] = [
     ci: {
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
-      job: 'quality-security',
+      job: 'quality-code',
       step: 'Override ranges',
     },
   },

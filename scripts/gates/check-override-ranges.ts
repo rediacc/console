@@ -46,7 +46,7 @@
  * ---- gate ----
  * step: Override ranges
  * needs: node, submodules
- * lane: quality-security
+ * lane: quality-code
  * selftest: true
  * ---- end gate ----
  */

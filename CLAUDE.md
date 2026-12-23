@@ -336,14 +336,14 @@ Scans: scripts/ci-runner/gates.lock.json, folded to one row per CI lane.
 | step / quality-account | 21 | 21 | 4 |
 | step / quality-ai-lab | 2 | 2 | 2 |
 | step / quality-branch | 13 | 13 | 5 |
-| step / quality-code | 110 | 110 | 14 |
+| step / quality-code | 111 | 111 | 14 |
 | step / quality-content | 54 | 54 | 4 |
 | step / quality-go | 14 | 14 | 4 |
 | step / quality-i18n | 36 | 36 | 3 |
 | step / quality-packages | 17 | 17 | 7 |
 | step / quality-pytest | 1 | 1 | 1 |
 | step / quality-renet | 1 | 1 | 1 |
-| step / quality-security | 31 | 31 | 5 |
+| step / quality-security | 30 | 30 | 5 |
 | step / quality-static | 74 | 74 | 8 |
 | step / quality-submodule-branches | 1 | 1 | 0 |
 | step / quality-wiring | 1 | 1 | 0 |

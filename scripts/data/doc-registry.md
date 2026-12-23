@@ -254,7 +254,7 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:ci-operator-rulings | quality-static / Operator rulings | yes | no |
 | check:ci-ops-health | quality-go / Off-box ops health | yes | no |
 | check:ci-org-gate-sites | quality-account / Org selection lives in the org gate only | yes | no |
-| check:ci-override-ranges | quality-security / Override ranges | yes | no |
+| check:ci-override-ranges | quality-code / Override ranges | yes | no |
 | check:ci-overrides-reasons | quality-security / BLOCKER validator — package.json overrides | yes | no |
 | check:ci-package-key-budget | quality-code / Package key budget | yes | no |
 | check:ci-page-density | quality-www-build / Page density | yes | yes |
