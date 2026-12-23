@@ -1,6 +1,8 @@
-"""The core floor of check:test-cli in the generated gate lock.
+"""The core floors of check:test-cli and check:ci-pytest in the generated gate lock.
 
 The ci-runner pool sizes an elastic gate from its full-width wall estimate, so a gate whose work is far larger than that wall can be granted one core on a busy machine. check:test-cli is about 500 core-seconds (512 vitest files: 64 s at 8 workers, 243 s at 6 workers beside a running ci:quick); at one core it cannot finish inside its 485.6 s limit, and four ci:quick runs on 2026-11-14 timed out that way (`elastic grants: ... check:test-cli 1 core(s)`). The floor of 6 is what keeps it inside the limit.
+
+check:ci-pytest is about 13,000 core-seconds. On 2026-12-23 it was granted two cores in a full run, was predicted at 74 minutes and held 78 ready gates behind it; with a wide grant the run before took 33 minutes. Its floor is 8.
 """
 
 from __future__ import annotations
@@ -11,22 +13,22 @@ from rediacc_ci import paths
 
 LOCK = paths.repo_root() / "scripts" / "ci-runner" / "gates.lock.json"
 FLOOR = 6
+PYTEST_FLOOR = 8
 
 
-def _floor_problem(entries: list[dict], gate_id: str) -> str | None:
-    """None when `gate_id` declares an elastic floor of at least FLOOR cores, else what is wrong."""
+def _floor_problem(entries: list[dict], gate_id: str, floor: int = FLOOR) -> str | None:
+    """None when `gate_id` declares an elastic floor of at least `floor` cores, else what is wrong."""
     matches = [e for e in entries if e.get("id") == gate_id]
     if len(matches) != 1:
         return "%s has %d entries" % (gate_id, len(matches))
     cores = matches[0].get("cores")
     if not isinstance(cores, dict) or not isinstance(cores.get("min"), int):
         return "%s has no integer cores.min: %r" % (gate_id, cores)
-    if cores["min"] < FLOOR:
+    if cores["min"] < floor:
         return (
-            "%s may be granted %d core(s), below the floor of %d: one core overran the 485.6 s "
-            "limit on 2026-11-14 and six took 243 s under contention, so fewer cores lose the "
-            "headroom (scripts/ci-runner/manifest.ts explains the measurement)"
-            % (gate_id, cores["min"], FLOOR)
+            "%s may be granted %d core(s), below the floor of %d: a starved start keeps its few "
+            "cores to the end (scripts/ci-runner/manifest.ts explains the measurement)"
+            % (gate_id, cores["min"], floor)
         )
     return None
 
@@ -36,6 +38,15 @@ def test_check_test_cli_keeps_its_core_floor() -> None:
     assert _floor_problem(entries, "check:test-cli") is None, _floor_problem(
         entries, "check:test-cli"
     )
+
+
+def test_the_python_suite_keeps_its_core_floor() -> None:
+    entries = json.loads(LOCK.read_text(encoding="utf-8"))
+    problem = _floor_problem(entries, "check:ci-pytest", PYTEST_FLOOR)
+    assert problem is None, problem
+    # Control: the floor of two that starved the suite.
+    starved = [{"id": "check:ci-pytest", "cores": {"min": 2, "max": "all"}}]
+    assert "granted 2 core(s)" in (_floor_problem(starved, "check:ci-pytest", PYTEST_FLOOR) or "")
 
 
 def test_the_check_refuses_the_floor_that_starved_the_gate() -> None:

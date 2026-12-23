@@ -35325,7 +35325,7 @@
     "slow": true,
     "budgetS": 870,
     "cores": {
-      "min": 2,
+      "min": 8,
       "max": "all"
     },
     "leaves": [
