@@ -250,6 +250,72 @@ try {
   );
 }
 
+// THE SCHEDULER IS NOT IN THE KEY, because nothing that judges depends on it: no file of the real closure reaches it by an import of any kind (type imports count, the walk is an over-approximation) and none names it by path to spawn or read. It is absent from the closure, not excused through JUDGE_DATA, so a judging file that starts to depend on it brings it back into the key by itself; the copied tree proves that half.
+{
+  const SCHEDULER = ['pool', 'sim', 'run', 'rank', 'report'].map(
+    (n) => `scripts/ci-runner/${n}.ts`
+  );
+  const closure = leafClosure(REPO_ROOT, JUDGE_CODE);
+  const reached = SCHEDULER.filter((f) => closure.files.has(f));
+  check(
+    `the judge's real closure reaches no scheduler file (${reached.join() || 'none'} of ${closure.files.size} files)`,
+    reached.length === 0 &&
+      closure.files.has('scripts/ci-runner/lease-client.ts') &&
+      !closure.capped
+  );
+  check('and pool.ts is not excused as judge data', !JUDGE_DATA.some((f) => SCHEDULER.includes(f)));
+  const named = (text: string): boolean =>
+    text
+      .split('\n')
+      .some((l) => !/^\s*(\/\/|\/?\*)/.test(l) && /\bpool\.[jt]s\b|\.\/pool['"`]/.test(l));
+  const naming = [...closure.files].filter(
+    (f) => !JUDGE_DATA.includes(f) && named(fs.readFileSync(path.join(REPO_ROOT, f), 'utf8'))
+  );
+  check(`no judging file names pool.ts by path (${naming.join() || 'none'})`, naming.length === 0);
+  check(
+    'CONTROL: a spawned path and a dynamic import are seen, a comment is not',
+    named("spawnSync(TSX, [path.join(HERE, 'pool.ts')]);") &&
+      named("await import('./pool');") &&
+      !named("  // the pool in './pool' holds a lease")
+  );
+
+  // The real judge files copied to a scratch root: an edit to pool.ts leaves the key alone, and moves it once lease-client.ts imports it, as a type or as a value.
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'trace-receipt-judge-'));
+  try {
+    for (const f of [...closure.files, SCHEDULER[0]]) {
+      fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
+      fs.copyFileSync(path.join(REPO_ROOT, f), path.join(root, f));
+    }
+    const pool = path.join(root, SCHEDULER[0]);
+    const client = path.join(root, 'scripts/ci-runner/lease-client.ts');
+    const key = (): string =>
+      judgeKey({ codeRoot: root, policyRoot: REPO_ROOT, strace: 'fixed' }).key;
+    const movesWithPool = (): boolean => {
+      const before = key();
+      fs.appendFileSync(pool, '// one more scheduler edit\n');
+      return key() !== before;
+    };
+    check('a scheduler edit leaves the judge key alone', !movesWithPool());
+    const own = fs.readFileSync(client, 'utf8');
+    for (const line of [
+      "import { idleDivisor as d } from './pool';",
+      "import type { Sched } from './pool';",
+    ]) {
+      fs.writeFileSync(client, `${line}\n${own}`);
+      check(`CONTROL: with \`${line}\` in lease-client.ts the same edit moves it`, movesWithPool());
+    }
+    fs.writeFileSync(client, own);
+    const before = key();
+    fs.appendFileSync(path.join(root, 'scripts/ci-runner/lease-view.ts'), '// an edit\n');
+    check(
+      'CONTROL: an edit to lease-view.ts, which the judge does load, moves it',
+      key() !== before
+    );
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+}
+
 // The CLI against a fixture repository, through the real trace-honest.ts.
 const refusal = traceRefusal();
 if (refusal !== undefined) {

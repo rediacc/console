@@ -38,7 +38,7 @@ export const JUDGE_CODE: readonly string[] = [
   'scripts/ci-runner/trace-receipt.ts',
 ];
 /**
- * Two files of that closure that hold no judging code, and are left out of the key. manifest.ts reaches it through `import type` alone (exec.ts, gate-timeout.ts, pool.ts), which loads nothing; trace-ledger.ts tells `--quick` which gates to look at and a rotation what each costs, never whether a trace is clean. With them in, one re-traced gate voided every receipt (2026-12-23: 285 at once). What a manifest edit does change, a gate's own lock entry, is that receipt's `entry` hash. trace-receipt.test.ts holds both reasons against the real files.
+ * Two files of that closure that hold no judging code, and are left out of the key. manifest.ts reaches it through `import type` alone (exec.ts, gate-timeout.ts), which loads nothing; trace-ledger.ts tells `--quick` which gates to look at and a rotation what each costs, never whether a trace is clean. With them in, one re-traced gate voided every receipt (2026-12-23: 285 at once). What a manifest edit does change, a gate's own lock entry, is that receipt's `entry` hash. trace-receipt.test.ts holds both reasons against the real files.
  */
 export const JUDGE_DATA: readonly string[] = [
   'scripts/ci-runner/manifest.ts',

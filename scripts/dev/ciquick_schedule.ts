@@ -9,8 +9,9 @@
  */
 import fs from 'node:fs';
 import process from 'node:process';
+import type { PoolLease } from '../ci-runner/lease-view';
 import type { GateSpec } from '../ci-runner/manifest';
-import { type GateResult, type PoolLease, type PoolOptions, runPool } from '../ci-runner/pool';
+import { type GateResult, type PoolOptions, runPool } from '../ci-runner/pool';
 import { decideRankingFrom, type RankingInputs, virtualClock } from '../ci-runner/sim';
 import { isEntryPoint } from '../lib/entry-point.js';
 

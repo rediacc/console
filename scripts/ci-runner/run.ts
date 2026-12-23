@@ -127,6 +127,7 @@ import {
   type RunnerLease,
 } from './lease-client';
 import { publicKeyLines, seedPublicKeys, seedReceipt, seedTypecheckCache } from './lease-seed';
+import type { PoolLease } from './lease-view';
 import {
   cappedChanged,
   type GateLedger,
@@ -153,7 +154,6 @@ import {
   type LoadWaitState,
   loadVerdict,
   type PoolClock,
-  type PoolLease,
   planAdmission,
   realClock,
   releasedGrant,

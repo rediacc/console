@@ -63,6 +63,7 @@
 
 import { memoryBudgetMb, WORKER_MB } from '../lib/host-memory.mjs';
 import type { ExecOutcome, Grant } from './exec';
+import { idleDivisor, type PoolLease } from './lease-view';
 import type { GateSpec } from './manifest';
 
 /**
@@ -274,29 +275,6 @@ function withOrder(
   };
 }
 
-/** What the lease reports before a pass. `free`, `share` and `total` are Infinity when nothing is leased, and `runs`, `weight` and `weights` are absent. */
-export interface LeaseView {
-  /** Cores the pool may still start on beyond `inUse`: the broker's free tokens plus the slack of tokens this run already holds. */
-  free: number;
-  /** This run's weighted share of the machine, ceil(total * weight / weights) (lease-client.ts weightedShare), live runs counting this one; ceil(total / live runs) when every run is weight 1. */
-  share: number;
-  /** Tokens in the machine-wide pool. */
-  total: number;
-  /** Live runs on the lease, as the broker counts them; absent when nothing is leased. `share` is a ceil, so it cannot be divided back into this. */
-  runs?: number;
-  /** This run's weight in the share (`REDIACC_RUN_WEIGHT` where the broker started, else 1); absent when nothing is leased. */
-  weight?: number;
-  /** The live runs' weight sum, this run's own included, never below `weight`; absent when nothing is leased. */
-  weights?: number;
-}
-
-/** What `reclaimableCores` splits the machine's idle by: weights / weight, this run's weighted part of it, or the live run count when the lease carries no weights. */
-export function idleDivisor(view: LeaseView | undefined): number {
-  if (view?.weight !== undefined && view.weights !== undefined && view.weight >= 1)
-    return Math.max(1, view.weights / view.weight);
-  return view?.runs ?? 1;
-}
-
 /**
  * WHY A WIDE GRANT WAITS 2 s AFTER THE RUN OPENS (B11, agent/plans/PLAN-prepush-full-cpu.md part 4). A run's share counts only the runs registered when it reads the lease, and two pre-pushes started together register a few hundred ms apart: the first would read itself alone and take every token. Two seconds covers a broker's spawn and handshake on a loaded machine, and costs a lone run of a 900 s pytest two seconds.
  */
@@ -304,20 +282,6 @@ export const SETTLE_MS = 2000;
 
 /** How often a pool with a lease-held gate re-reads the lease, since another run's release raises no event here. One second keeps a broker round trip per second at most, against gates that run minutes. */
 export const LEASE_POLL_MS = 1000;
-
-/**
- * What runPool needs of the machine-wide core lease, implemented by lease-client.ts. Kept as an interface here so the pool, the simulator and the selftest never spawn a broker.
- */
-export interface PoolLease {
-  /** True when the grants are backed by a lease (a broker, or one this process inherited), so a child must not lease the same cores again (CI_CORE_LEASE_HELD). */
-  readonly held: boolean;
-  /** When the run registered with the lease, epoch ms, for the settle (SETTLE_MS). Absent when nothing is leased, which never settles. */
-  readonly openedAt?: number;
-  /** The lease's free cores, this run's share and the pool's total (LeaseView); every field Infinity when nothing is leased. */
-  available(inUse: number): Promise<LeaseView>;
-  /** Hold exactly ceil(cores) tokens, acquiring or releasing the difference; returns the tokens held afterwards (Infinity when nothing is leased). A short acquire is not an error: the caller reads the count. */
-  reconcile(cores: number): Promise<number>;
-}
 
 /**
  * WORK CONSERVATION (agent/plans/PLAN-prepush-full-cpu.md, 2026-11-01). The budget counts declared widths, so a gate holding a 20-core grant while it uses one core keeps every queued gate out: run 39 of ci:quick sat at under 3 busy cores for 735 s with 76 gates ready. A pool whose running gates are measured to be using less than they were granted may therefore start a held gate in what is really idle, which is a BORROW, and these numbers bound it:
