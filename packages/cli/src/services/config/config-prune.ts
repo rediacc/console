@@ -6,9 +6,9 @@
  *   1. ACME cert-cache entries whose anchor (GUID / repo name / machine)
  *      is no longer in the active config.
  *   2. Expired archived repositories, `resources.deletedRepositories[]`
- *      entries whose `deletedAt` is older than `defaults.pruneGraceDays`
- *      (default 7). In-grace entries are kept for accidental-delete
- *      recovery.
+ *      entries whose `deletedAt` is older than ARCHIVE_RETENTION_DAYS
+ *      (90, as long as the server keeps their backups). Younger entries are
+ *      kept: each holds the disk key that opens those backups.
  *   3. Dangling cross-references (machine→strategy, strategy→repo).
  *   4. References to a machine the config no longer has (#80f7476a): `state.licenseRefresh` and
  *      `pushState` entries are dropped (runtime records, no secrets); repository entries placed on
@@ -25,14 +25,13 @@ import { parseRepoRef } from '../../utils/config-schema.js';
 import { type ConfigAnchors, pruneCertsByAnchor } from '../account/cert-cache.js';
 import { type DroppedRef, pruneDanglingRefs } from './config-refs-prune.js';
 import { configService } from './config-resources.js';
+import { ARCHIVE_RETENTION_DAYS } from './config-resources-archive.js';
 import { buildArchivedRecord } from './config-resources-resolve.js';
 import { storedGrandTag } from './grand-tag.js';
 import { findGoneMachineRepos, type GoneMachineRepo, machineExists } from './machine-gone-repos.js';
 import { flattenRepositories } from './resource-state.js';
 import { updateSyncedConfig } from './synced-write.js';
 
-/** Default archive grace period if not set in config. Mirrors `prune.ts`. */
-const DEFAULT_GRACE_DAYS = 7;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 export interface ConfigPruneOptions {
@@ -42,8 +41,6 @@ export interface ConfigPruneOptions {
   certsOnly?: boolean;
   archivesOnly?: boolean;
   refsOnly?: boolean;
-  /** Override the archive grace window for this invocation. */
-  graceDays?: number;
   /** Drop in-grace archives too (mirrors `config repository purge-archived`). */
   purgeArchived?: boolean;
   /**
@@ -246,13 +243,12 @@ export function pruneCertCacheBuckets(config: RdcConfig, anchors: ConfigAnchors)
   return removed;
 }
 
-/** Categorize archives as expired vs in-grace based on `deletedAt`. */
+/** Categorize archives by `deletedAt`: past ARCHIVE_RETENTION_DAYS, or still kept. */
 export function classifyArchives(
   archives: ArchivedRepository[],
-  graceDays: number,
   now: Date = new Date()
 ): { expired: ArchivedRepository[]; inGrace: ArchiveGraceEntry[] } {
-  const cutoffMs = now.getTime() - graceDays * MS_PER_DAY;
+  const cutoffMs = now.getTime() - ARCHIVE_RETENTION_DAYS * MS_PER_DAY;
   const expired: ArchivedRepository[] = [];
   const inGrace: ArchiveGraceEntry[] = [];
   for (const a of archives) {
@@ -266,7 +262,7 @@ export function classifyArchives(
         name: a.name,
         guid: a.repositoryGuid,
         daysAgo,
-        daysRemaining: Math.max(0, graceDays - daysAgo),
+        daysRemaining: Math.max(0, ARCHIVE_RETENTION_DAYS - daysAgo),
       });
     }
   }
@@ -310,11 +306,10 @@ function selectBuckets(options: ConfigPruneOptions): {
  */
 function prunePass(cfg: RdcConfig, options: ConfigPruneOptions): ConfigPruneAnalysis {
   const { wantCerts, wantArchives, wantRefs } = selectBuckets(options);
-  const graceDays = options.graceDays ?? cfg.defaults?.pruneGraceDays ?? DEFAULT_GRACE_DAYS;
 
   // Archives FIRST so the cert anchors below are computed against the post-prune resource set; otherwise certs whose anchor is in expiredArchives would be classified as live and survive the run.
   const arch = wantArchives
-    ? mutateAndExtractArchives(cfg, graceDays, Boolean(options.purgeArchived))
+    ? mutateAndExtractArchives(cfg, Boolean(options.purgeArchived))
     : { expired: [] as ArchivedRepository[], inGrace: [] as ArchiveGraceEntry[] };
 
   const goneMachineRepos = findGoneMachineRepos(cfg);
@@ -503,13 +498,12 @@ function dropGonePushEntries(cfg: RdcConfig, runtime: RepoRuntimeRecord, prefix:
 /** Classify and remove expired archives from `cfg` in-place; return both lists. */
 function mutateAndExtractArchives(
   cfg: RdcConfig,
-  graceDays: number,
   purgeAll: boolean
 ): { expired: ArchivedRepository[]; inGrace: ArchiveGraceEntry[] } {
   const all = cfg.resources?.deletedRepositories ?? [];
   const cls = purgeAll
     ? { expired: all, inGrace: [] as ArchiveGraceEntry[] }
-    : classifyArchives(all, graceDays);
+    : classifyArchives(all);
   if (cfg.resources && cls.expired.length > 0) {
     const expiredGuids = new Set(cls.expired.map((e) => e.repositoryGuid));
     cfg.resources.deletedRepositories = all.filter((a) => !expiredGuids.has(a.repositoryGuid));

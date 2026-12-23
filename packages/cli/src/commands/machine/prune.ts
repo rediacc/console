@@ -338,7 +338,7 @@ async function pruneOrphanedRepos(
     }
   }
 
-  await purgeExpiredArchives(options.graceDays);
+  await purgeExpiredArchives();
 }
 
 /** Fold the phases into exactly one document for json/yaml; a failed phase already printed its own error envelope. */

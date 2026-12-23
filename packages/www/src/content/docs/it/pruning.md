@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: it
-sourceHash: "f62e9ee0171ea65a"
+sourceHash: "7c796148c7e3e6a2"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -53,14 +53,14 @@ Un repository creato prima dell'esistenza dello specchio di stato e non rimontat
 `rdc config prune` agisce solo sul file di configurazione locale, senza SSH. Pulisce tre gruppi:
 
 1. **Voci della cache dei certificati** il cui repository, macchina o GUID non è più nella configurazione.
-2. **Repository archiviati scaduti**, più vecchi del periodo di tolleranza (predefinito 7 giorni). Le voci ancora in tolleranza vengono riportate con i giorni rimanenti e conservate.
+2. **Repository archiviati scaduti**, eliminati da più di 90 giorni. Le voci più recenti vengono conservate e riportate con i giorni rimanenti, perché ognuna contiene la chiave del disco che apre i backup del suo repository.
 3. **Riferimenti pendenti**: una macchina associata a una strategia che non esiste più, e filtri di strategia che nominano un repository che non esiste più.
 
 ```bash
 rdc config prune --dry-run
 rdc config prune
 rdc config prune --certs-only
-rdc config prune --archives-only --grace-days 30
+rdc config prune --archives-only
 rdc config prune --refs-only
 ```
 
@@ -79,7 +79,8 @@ Lo specchio alla base di `--prune-unknown` viene scritto al momento del fork e a
 ## Sicurezza
 
 - **Più configurazioni.** `--orphaned-repos` legge ogni file di configurazione, quindi un repository in `production.json` sopravvive a una pulizia eseguita contro `staging.json`. Una configurazione obsoleta perde questa protezione.
-- **Periodo di tolleranza.** Un repository rimosso con `--archive-config` può essere ripristinato con `rdc repo admin archive restore <guid>` fino alla scadenza della tolleranza, poi entrambi i comandi di pulizia lo eliminano definitivamente. `--grace-days` prevale su `defaults.pruneGraceDays`, che prevale su 7. Imposta il valore predefinito con `rdc config field set --pointer /defaults/pruneGraceDays --new 14`.
+- **Voci archiviate.** Un repository rimosso con `--archive-config` può essere ripristinato con `rdc repo admin archive restore <guid>` per 90 giorni, il tempo per cui si conservano i suoi backup. Poi entrambi i comandi di pulizia eliminano la voce.
+- **Periodo di tolleranza delle immagini.** `rdc machine prune --orphaned-repos` lascia sulla macchina l'immagine di un repository archiviato per 7 giorni. `--grace-days` prevale su `defaults.pruneGraceDays`, che prevale su 7. Imposta il valore predefinito con `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Non accorcia i 90 giorni.
 
 ## Correlati
 

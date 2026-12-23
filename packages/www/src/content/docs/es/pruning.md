@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: es
-sourceHash: "f62e9ee0171ea65a"
+sourceHash: "7c796148c7e3e6a2"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -53,14 +53,14 @@ Los repositorios creados antes de que existiera el espejo de estado y no vueltos
 `rdc config prune` trabaja solo sobre el archivo de configuración local, sin SSH. Limpia tres grupos:
 
 1. **Entradas de la caché de certificados** cuyo repositorio, máquina o GUID ya no está en la configuración.
-2. **Repositorios archivados caducados**, más antiguos que el periodo de gracia (7 días por defecto). Las entradas dentro de la gracia se notifican con los días restantes y se conservan.
+2. **Repositorios archivados caducados**, eliminados hace más de 90 días. Las entradas más recientes se conservan y se notifican con los días restantes, porque cada una contiene la clave de disco que abre las copias de seguridad de su repositorio.
 3. **Referencias colgantes**: una máquina vinculada a una estrategia que ya no existe, y filtros de estrategia que nombran un repositorio que ya no existe.
 
 ```bash
 rdc config prune --dry-run
 rdc config prune
 rdc config prune --certs-only
-rdc config prune --archives-only --grace-days 30
+rdc config prune --archives-only
 rdc config prune --refs-only
 ```
 
@@ -79,7 +79,8 @@ El espejo en el que se apoya `--prune-unknown` se escribe al hacer un fork y en 
 ## Seguridad
 
 - **Varias configuraciones.** `--orphaned-repos` lee todos los archivos de configuración, así que un repositorio en `production.json` sobrevive a una limpieza contra `staging.json`. Una configuración obsoleta pierde esa protección.
-- **Periodo de gracia.** Un repositorio eliminado con `--archive-config` se puede restaurar con `rdc repo admin archive restore <guid>` hasta que termina la gracia, y después ambos comandos de limpieza lo purgan. `--grace-days` prevalece sobre `defaults.pruneGraceDays`, que prevalece sobre 7. Define el valor predeterminado con `rdc config field set --pointer /defaults/pruneGraceDays --new 14`.
+- **Entradas archivadas.** Un repositorio eliminado con `--archive-config` se puede restaurar con `rdc repo admin archive restore <guid>` durante 90 días, el mismo tiempo que se conservan sus copias de seguridad. Después, ambos comandos de limpieza eliminan la entrada.
+- **Periodo de gracia de las imágenes.** `rdc machine prune --orphaned-repos` deja la imagen de un repositorio archivado en la máquina durante 7 días. `--grace-days` prevalece sobre `defaults.pruneGraceDays`, que prevalece sobre 7. Define el valor predeterminado con `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. No acorta los 90 días.
 
 ## Relacionado
 

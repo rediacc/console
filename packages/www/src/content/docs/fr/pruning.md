@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: fr
-sourceHash: "f62e9ee0171ea65a"
+sourceHash: "7c796148c7e3e6a2"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -53,14 +53,14 @@ Les dépôts créés avant l'existence du miroir d'état et non remontés depuis
 `rdc config prune` ne travaille que sur le fichier de configuration local, sans SSH. Il nettoie trois catégories :
 
 1. **Les entrées du cache de certificats** dont le dépôt, la machine ou le GUID ne figure plus dans la configuration.
-2. **Les dépôts archivés expirés**, plus anciens que le délai de grâce (7 jours par défaut). Les entrées encore en délai de grâce sont signalées avec les jours restants et conservées.
+2. **Les dépôts archivés expirés**, supprimés depuis plus de 90 jours. Les entrées plus récentes sont conservées et signalées avec les jours restants, car chacune contient la clé de disque qui ouvre les sauvegardes de son dépôt.
 3. **Les références pendantes** : une machine liée à une stratégie qui n'existe plus, et des filtres de stratégie qui nomment un dépôt qui n'existe plus.
 
 ```bash
 rdc config prune --dry-run
 rdc config prune
 rdc config prune --certs-only
-rdc config prune --archives-only --grace-days 30
+rdc config prune --archives-only
 rdc config prune --refs-only
 ```
 
@@ -79,7 +79,8 @@ Le miroir derrière `--prune-unknown` est écrit au moment du fork et à chaque 
 ## Sécurité
 
 - **Plusieurs configurations.** `--orphaned-repos` lit tous les fichiers de configuration : un dépôt dans `production.json` survit donc à un nettoyage lancé avec `staging.json`. Une configuration périmée perd cette protection.
-- **Délai de grâce.** Un dépôt supprimé avec `--archive-config` peut être restauré avec `rdc repo admin archive restore <guid>` jusqu'à l'expiration du délai, après quoi les deux commandes de nettoyage le purgent. `--grace-days` l'emporte sur `defaults.pruneGraceDays`, qui l'emporte sur 7. Définissez la valeur par défaut avec `rdc config field set --pointer /defaults/pruneGraceDays --new 14`.
+- **Entrées archivées.** Un dépôt supprimé avec `--archive-config` peut être restauré avec `rdc repo admin archive restore <guid>` pendant 90 jours, la durée de conservation de ses sauvegardes. Ensuite, les deux commandes de nettoyage suppriment l'entrée.
+- **Délai de grâce des images.** `rdc machine prune --orphaned-repos` laisse l'image d'un dépôt archivé sur la machine pendant 7 jours. `--grace-days` l'emporte sur `defaults.pruneGraceDays`, qui l'emporte sur 7. Définissez la valeur par défaut avec `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Cela ne raccourcit pas les 90 jours.
 
 ## Voir aussi
 

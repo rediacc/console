@@ -76,11 +76,11 @@ export const MACHINE_CONVERSION_STEPS: StepDefinition[] = [
   {
     name: 'purgeExpiredArchives',
     on: 'success',
-    params: ['graceDays'],
+    params: [],
     load: async () => {
       const { purgeExpiredArchives } = await import('../repo/prune.js');
-      return async (ctx) => {
-        await purgeExpiredArchives(optNum(ctx.params, 'graceDays'));
+      return async () => {
+        await purgeExpiredArchives();
       };
     },
   },

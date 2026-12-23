@@ -5658,12 +5658,6 @@
               "descriptionKey": "commands.config.prune.goneMachineReposOption",
               "mandatory": false,
               "defaultValue": null
-            },
-            {
-              "flags": "--grace-days <days>",
-              "descriptionKey": "commands.config.prune.graceDaysOption",
-              "mandatory": false,
-              "defaultValue": null
             }
           ],
           "arguments": [],

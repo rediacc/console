@@ -11,7 +11,8 @@ import type { ArchivedRepository } from '../config-schema/schemas.js';
  * BACKUP_ORPHAN_RETENTION_DAYS (private/account/src/services/backup-gc.service.ts). A deleted
  * repository's lineage is orphaned on delete and deleted whole after that window, so past it the
  * archived credential decrypts nothing the server still holds, and the image's prune grace
- * (`defaults.pruneGraceDays`, 7 days) is long over. `rdc config prune` still expires sooner.
+ * (`defaults.pruneGraceDays`, 7 days) is long over. Every path that drops old records uses this one number: archive
+ * writes, `rdc config prune` and `rdc machine prune`.
  */
 export const ARCHIVE_RETENTION_DAYS = 90;
 

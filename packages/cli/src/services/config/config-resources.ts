@@ -43,7 +43,11 @@ import {
   writeClusterToStore,
 } from './config-cluster-logic.js';
 import { allocateNetworkIdInStore } from './config-network-id.js';
-import { boundArchive, takeArchivedRepository } from './config-resources-archive.js';
+import {
+  ARCHIVE_RETENTION_DAYS,
+  boundArchive,
+  takeArchivedRepository,
+} from './config-resources-archive.js';
 import {
   assertNoCredentialCollision,
   buildArchivedRecord,
@@ -527,10 +531,11 @@ class ConfigService extends ConfigAccessService {
     return all.length - kept.length;
   }
 
-  async purgeExpiredArchives(graceDays: number): Promise<ArchivedRepository[]> {
+  /** Drop the archived records older than ARCHIVE_RETENTION_DAYS; returns them. */
+  async purgeExpiredArchives(): Promise<ArchivedRepository[]> {
     await this.requireSelfHosted();
     const state = await this.getResourceState();
-    const cutoff = Date.now() - graceDays * 86400000;
+    const cutoff = Date.now() - ARCHIVE_RETENTION_DAYS * 86400000;
     const all = state.getDeletedRepositories();
     const isExpired = (r: ArchivedRepository) => new Date(r.deletedAt).getTime() < cutoff;
     const expired = all.filter(isExpired);

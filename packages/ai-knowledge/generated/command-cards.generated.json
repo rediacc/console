@@ -1188,7 +1188,7 @@
         "at": "2026-12-07",
         "sourceHash": "cb9b797d404628b59a827c05316e65f75bbbe5a34d132e9821fa92b4604a9f80"
       },
-      "sourcesHash": "fcfc278f0f18c589325be246afe861222f852034cffab6490a8efd61108cfae1"
+      "sourcesHash": "e3980e2cf5b36604a1b18e0625435a6720808ddddca6f614ce2757787b9cc600"
     },
     "config reconcile": {
       "purpose": "Rebuilds runtime state from what the machines actually hold. Fixes stale attach and routing data.",
@@ -2376,7 +2376,7 @@
         "at": "2026-12-07",
         "sourceHash": "678d44663c83ce7d12753f6e73e8cb883fb45b1bbcaf69c595f08b21afa6f03b"
       },
-      "sourcesHash": "555d0ef90ab83568d80f87cd8076098073946a7db09027f14f40a53aaddff9d7"
+      "sourcesHash": "e4b7649148b6438b7ad08015e675779ec5daa8a030e62fad62ad0981672846af"
     },
     "machine remove": {
       "purpose": "Removes a machine from the config.",

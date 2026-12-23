@@ -319,14 +319,12 @@ export function printPruneAnalysis(analysis: PruneAnalysis, dryRun: boolean): vo
 }
 
 /**
- * Purge archived repositories older than the grace period.
- * Returns the list of purged entries.
+ * Drop archived records older than ARCHIVE_RETENTION_DAYS and return them. The grace of `machine prune` (7 days, or
+ * --grace-days) decides about images on the machine only: a record holds the disk key of its backups, which the server
+ * keeps far longer.
  */
-export async function purgeExpiredArchives(graceDays?: number): Promise<ArchivedRepository[]> {
-  const config = await configService.getCurrent();
-  const threshold = graceDays ?? config?.defaults?.pruneGraceDays ?? DEFAULT_GRACE_DAYS;
-
-  const expired = await configService.purgeExpiredArchives(threshold);
+export async function purgeExpiredArchives(): Promise<ArchivedRepository[]> {
+  const expired = await configService.purgeExpiredArchives();
   if (expired.length > 0) {
     outputService.info(`Purged ${expired.length} expired archived repositories`);
   }

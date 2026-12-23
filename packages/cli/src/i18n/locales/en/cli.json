@@ -223,7 +223,7 @@
       "storedKeyPushPrompt": "Push the stored SSH key anyway?",
       "prune": {
         "descriptionShort": "Sweep stale leftovers from the local config file",
-        "description": "Remove dead weight from the local config file at ~/.config/rediacc/<config>.json. Three buckets are cleaned, all pure-local (no SSH or server calls): (1) ACME cert-cache entries whose anchor GUID/repo/machine is no longer in the active config; (2) archived repositories whose grace period has expired (default 7 days, see defaults.pruneGraceDays); (3) dangling cross-references (machine→strategy, strategy→repo). Resources still in use, credentials, storage tokens, and known-hosts are never touched. Default behavior is to apply changes; pass --dry-run to preview only.",
+        "description": "Remove dead weight from the local config file at ~/.config/rediacc/<config>.json. Three buckets are cleaned, all pure-local (no SSH or server calls): (1) ACME cert-cache entries whose anchor GUID/repo/machine is no longer in the active config; (2) archived repositories deleted more than 90 days ago, as long as their backups are kept; (3) dangling cross-references (machine→strategy, strategy→repo). Resources still in use, credentials, storage tokens, and known-hosts are never touched. Default behavior is to apply changes; pass --dry-run to preview only.",
         "dryRunOption": "Preview what would be removed without modifying the config file. Mirrors the default-off semantics of the other prune commands.",
         "certsOnlyOption": "Restrict to the ACME cert-cache bucket. Skips archive purging and cross-reference cleanup. Mutually exclusive with --archives-only and --refs-only.",
         "archivesOnlyOption": "Restrict to expired-archive purging. Skips cert-cache and cross-reference cleanup. Mutually exclusive with --certs-only and --refs-only.",
@@ -234,7 +234,6 @@
         "removedOrphanRepos": "{{count}} repository entry/entries {{verb}} removed (placed on no machine):",
         "orphanReposHint": "Run 'rdc config reconcile' to derive placement from your machines. Entries still listed after that are genuinely unplaced; remove them with 'rdc config prune --orphan-repos'.",
         "droppedStateRepos": "{{count}} orphaned state record(s) {{verb}} dropped (no matching repository entry):",
-        "graceDaysOption": "Override the archive grace window (in days) for this invocation. Falls back to defaults.pruneGraceDays in the config, then to 7 if neither is set.",
         "tooManyOnlyFlags": "Pass at most one of --certs-only / --archives-only / --refs-only.",
         "scanning": "Scanning local config for stale leftovers...",
         "removedCerts": "{{count}} cert cache entry/entries {{verb}} removed:",

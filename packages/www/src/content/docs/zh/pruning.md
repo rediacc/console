@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: zh
-sourceHash: "f62e9ee0171ea65a"
+sourceHash: "7c796148c7e3e6a2"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -53,14 +53,14 @@ rdc machine prune server-1 --prune-unknown
 `rdc config prune` 只作用于本地配置文件，不使用 SSH。它清理三类内容：
 
 1. **证书缓存条目**，其仓库、机器或 GUID 已不在配置中。
-2. **已过期的归档仓库**，超过宽限期（默认 7 天）。仍在宽限期内的条目会连同剩余天数一起被报告并保留。
+2. **已过期的归档仓库**，即删除超过 90 天的仓库。较新的条目会保留，并连同剩余天数一起报告，因为每个条目都保存着打开其仓库备份的磁盘密钥。
 3. **悬空引用**：绑定到已不存在的策略的机器，以及指名已不存在仓库的策略过滤条件。
 
 ```bash
 rdc config prune --dry-run
 rdc config prune
 rdc config prune --certs-only
-rdc config prune --archives-only --grace-days 30
+rdc config prune --archives-only
 rdc config prune --refs-only
 ```
 
@@ -79,7 +79,8 @@ rdc config prune --refs-only
 ## 安全
 
 - **多个配置。** `--orphaned-repos` 会读取每个配置文件，所以 `production.json` 中的仓库在针对 `staging.json` 的清理中得以保留。过时的配置会失去这种保护。
-- **宽限期。** 用 `--archive-config` 移除的仓库，在宽限期结束之前都可以用 `rdc repo admin archive restore <guid>` 恢复，之后两条清理命令都会将其清除。`--grace-days` 优先于 `defaults.pruneGraceDays`，后者优先于 7。用 `rdc config field set --pointer /defaults/pruneGraceDays --new 14` 设置默认值。
+- **归档条目。** 用 `--archive-config` 移除的仓库，在 90 天内都可以用 `rdc repo admin archive restore <guid>` 恢复，其备份也保留同样长的时间。之后两条清理命令都会删除该条目。
+- **镜像的宽限期。** `rdc machine prune --orphaned-repos` 会把归档仓库的镜像在机器上保留 7 天。`--grace-days` 优先于 `defaults.pruneGraceDays`，后者优先于 7。用 `rdc config field set --pointer /defaults/pruneGraceDays --new 14` 设置默认值。这不会缩短 90 天。
 
 ## 相关内容
 

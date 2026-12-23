@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: ko
-sourceHash: "f62e9ee0171ea65a"
+sourceHash: "7c796148c7e3e6a2"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -53,14 +53,14 @@ rdc machine prune server-1 --prune-unknown
 `rdc config prune`은 SSH 없이 로컬 구성 파일에서만 동작합니다. 세 가지 영역을 정리합니다.
 
 1. 리포지토리, 머신, GUID가 더 이상 구성에 없는 **인증서 캐시 항목**.
-2. 유예 기간(기본 7일)보다 오래된 **만료된 보관 리포지토리**. 유예 중인 항목은 남은 일수와 함께 보고되고 유지됩니다.
+2. 삭제한 지 90일이 지난 **만료된 보관 리포지토리**. 더 최근의 항목은 유지되고 남은 일수와 함께 보고됩니다. 각 항목에 해당 리포지토리의 백업을 여는 디스크 키가 들어 있기 때문입니다.
 3. **끊어진 참조**: 더 이상 없는 전략에 묶인 머신, 더 이상 없는 리포지토리를 지정한 전략 필터.
 
 ```bash
 rdc config prune --dry-run
 rdc config prune
 rdc config prune --certs-only
-rdc config prune --archives-only --grace-days 30
+rdc config prune --archives-only
 rdc config prune --refs-only
 ```
 
@@ -79,7 +79,8 @@ rdc config prune --refs-only
 ## 안전
 
 - **여러 구성.** `--orphaned-repos`는 모든 구성 파일을 읽으므로 `production.json`의 리포지토리는 `staging.json`에 대한 정리에서도 살아남습니다. 오래된 구성은 그 보호를 잃습니다.
-- **유예 기간.** `--archive-config`로 제거한 리포지토리는 유예가 끝날 때까지 `rdc repo admin archive restore <guid>`로 복원할 수 있으며, 그 뒤에는 두 정리 명령이 모두 이를 퍼지합니다. `--grace-days`가 `defaults.pruneGraceDays`보다 우선하고, 이것이 7보다 우선합니다. 기본값은 `rdc config field set --pointer /defaults/pruneGraceDays --new 14`로 설정합니다.
+- **보관된 항목.** `--archive-config`로 제거한 리포지토리는 90일 동안 `rdc repo admin archive restore <guid>`로 복원할 수 있으며, 백업도 그동안 보관됩니다. 그 뒤에는 두 정리 명령이 모두 항목을 삭제합니다.
+- **이미지의 유예 기간.** `rdc machine prune --orphaned-repos`는 보관된 리포지토리의 이미지를 머신에 7일 동안 남겨 둡니다. `--grace-days`가 `defaults.pruneGraceDays`보다 우선하고, 이것이 7보다 우선합니다. 기본값은 `rdc config field set --pointer /defaults/pruneGraceDays --new 14`로 설정합니다. 90일은 줄어들지 않습니다.
 
 ## 관련 문서
 

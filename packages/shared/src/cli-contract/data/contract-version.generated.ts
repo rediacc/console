@@ -2,4 +2,4 @@
 // Run: npm run generate:cli-contract -w @rediacc/cli
 // The contract version alone, so a web bundle can send it without loading the contract.
 
-export const CLI_CONTRACT_VERSION = '81a102f8b9fb2db6';
+export const CLI_CONTRACT_VERSION = '367a336b61b87f14';

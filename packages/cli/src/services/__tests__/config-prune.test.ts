@@ -67,16 +67,16 @@ describe('buildConfigAnchors', () => {
 describe('classifyArchives', () => {
   const NOW = new Date('2026-05-04T00:00:00Z');
 
-  it('splits at the grace boundary', () => {
+  it('splits at the 90 days the backups of a deleted repository are kept', () => {
     const archives: ArchivedRepository[] = [
-      // 10 days ago, expired (grace = 7)
+      // 100 days ago, expired
       {
         name: 'old',
         tag: 'latest',
         repositoryGuid: '11111111-1111-1111-1111-111111111111',
-        deletedAt: '2026-04-24T00:00:00Z',
+        deletedAt: '2026-01-24T00:00:00Z',
       },
-      // 3 days ago, still in grace
+      // 3 days ago, still kept
       {
         name: 'recent',
         tag: 'latest',
@@ -85,12 +85,12 @@ describe('classifyArchives', () => {
       },
     ];
 
-    const { expired, inGrace } = classifyArchives(archives, 7, NOW);
+    const { expired, inGrace } = classifyArchives(archives, NOW);
     expect(expired.map((e) => e.name)).toEqual(['old']);
     expect(inGrace).toHaveLength(1);
     expect(inGrace[0].name).toBe('recent');
     expect(inGrace[0].daysAgo).toBe(3);
-    expect(inGrace[0].daysRemaining).toBe(4);
+    expect(inGrace[0].daysRemaining).toBe(87);
   });
 
   it('skips entries with unparseable deletedAt', () => {
@@ -102,7 +102,7 @@ describe('classifyArchives', () => {
         deletedAt: 'not-a-date',
       },
     ];
-    const { expired, inGrace } = classifyArchives(archives, 7, NOW);
+    const { expired, inGrace } = classifyArchives(archives, NOW);
     expect(expired).toHaveLength(0);
     expect(inGrace).toHaveLength(0);
   });

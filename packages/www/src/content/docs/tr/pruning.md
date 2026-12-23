@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: tr
-sourceHash: "f62e9ee0171ea65a"
+sourceHash: "7c796148c7e3e6a2"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -53,14 +53,14 @@ Durum aynası var olmadan önce oluşturulan ve o zamandan beri yeniden bağlanm
 `rdc config prune` yalnızca yerel yapılandırma dosyası üzerinde, SSH olmadan çalışır. Üç kovayı temizler:
 
 1. Deposu, makinesi veya GUID'i artık yapılandırmada olmayan **sertifika önbelleği girdileri**.
-2. Ek süreden (varsayılan 7 gün) eski **süresi dolmuş arşivlenmiş depolar**. Ek süre içindeki girdiler kalan günlerle bildirilir ve korunur.
+2. 90 günden uzun süre önce silinmiş **süresi dolmuş arşivlenmiş depolar**. Daha yeni girdiler korunur ve kalan günlerle bildirilir, çünkü her biri deposunun yedeklerini açan disk anahtarını içerir.
 3. **Sarkan başvurular**: artık var olmayan bir stratejiye bağlı bir makine ve artık var olmayan bir depoyu adlandıran strateji filtreleri.
 
 ```bash
 rdc config prune --dry-run
 rdc config prune
 rdc config prune --certs-only
-rdc config prune --archives-only --grace-days 30
+rdc config prune --archives-only
 rdc config prune --refs-only
 ```
 
@@ -79,7 +79,8 @@ Etkin kaynaklara, kimlik bilgilerine, hesap bloğuna ve bilinen ana makinelere a
 ## Güvenlik
 
 - **Birden fazla yapılandırma.** `--orphaned-repos` her yapılandırma dosyasını okur; bu yüzden `production.json` içindeki bir depo, `staging.json` karşısında yapılan bir temizlikte korunur. Eski bir yapılandırma bu korumayı kaybeder.
-- **Ek süre.** `--archive-config` ile kaldırılan bir depo, ek süre dolana kadar `rdc repo admin archive restore <guid>` ile geri yüklenebilir; sonrasında her iki temizleme komutu da onu siler. `--grace-days`, `defaults.pruneGraceDays` değerinden, o da 7'den önceliklidir. Varsayılanı `rdc config field set --pointer /defaults/pruneGraceDays --new 14` ile ayarlayın.
+- **Arşivlenmiş girdiler.** `--archive-config` ile kaldırılan bir depo 90 gün boyunca `rdc repo admin archive restore <guid>` ile geri yüklenebilir. Yedekleri de bu süre boyunca saklanır. Sonrasında her iki temizleme komutu da girdiyi siler.
+- **İmajlar için ek süre.** `rdc machine prune --orphaned-repos`, arşivlenmiş bir deponun imajını makinede 7 gün bırakır. `--grace-days`, `defaults.pruneGraceDays` değerinden, o da 7'den önceliklidir. Varsayılanı `rdc config field set --pointer /defaults/pruneGraceDays --new 14` ile ayarlayın. Bu, 90 günü kısaltmaz.
 
 ## İlgili sayfalar
 

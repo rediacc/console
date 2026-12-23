@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: ja
-sourceHash: "f62e9ee0171ea65a"
+sourceHash: "7c796148c7e3e6a2"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -53,14 +53,14 @@ rdc machine prune server-1 --prune-unknown
 `rdc config prune`は、SSHを使わず、ローカルのconfigファイルだけを対象にします。3つのバケットを整理します。
 
 1. リポジトリ、マシン、GUIDがconfigにもうない、**証明書キャッシュのエントリ**。
-2. 猶予期間（既定は7日）より古い、**期限切れのアーカイブされたリポジトリ**。猶予期間内のエントリは、残り日数とともに報告され、保持されます。
+2. 削除から90日を過ぎた、**期限切れのアーカイブされたリポジトリ**。それより新しいエントリは保持され、残り日数とともに報告されます。各エントリには、そのリポジトリのバックアップを開くディスク鍵が入っているためです。
 3. **ぶら下がった参照**：すでに存在しない戦略に紐づいたマシンと、すでに存在しないリポジトリを指定している戦略のフィルター。
 
 ```bash
 rdc config prune --dry-run
 rdc config prune
 rdc config prune --certs-only
-rdc config prune --archives-only --grace-days 30
+rdc config prune --archives-only
 rdc config prune --refs-only
 ```
 
@@ -79,7 +79,8 @@ rdc config prune --refs-only
 ## 安全性
 
 - **複数のconfig。** `--orphaned-repos`は、すべてのconfigファイルを読み取るため、`production.json`にあるリポジトリは、`staging.json`に対するプルーニングでも残ります。古いconfigは、この保護を失います。
-- **猶予期間。** `--archive-config`で削除されたリポジトリは、猶予期間が終わるまで、`rdc repo admin archive restore <guid>`でリストアでき、その後、両方のプルーニングコマンドが消去します。`--grace-days`が`defaults.pruneGraceDays`より優先され、それが7より優先されます。既定値は、`rdc config field set --pointer /defaults/pruneGraceDays --new 14`で設定します。
+- **アーカイブされたエントリ。** `--archive-config`で削除されたリポジトリは、90日間、`rdc repo admin archive restore <guid>`でリストアできます。バックアップの保持期間と同じです。その後、両方のプルーニングコマンドがエントリを削除します。
+- **イメージの猶予期間。** `rdc machine prune --orphaned-repos`は、アーカイブされたリポジトリのイメージを7日間マシンに残します。`--grace-days`が`defaults.pruneGraceDays`より優先され、それが7より優先されます。既定値は、`rdc config field set --pointer /defaults/pruneGraceDays --new 14`で設定します。90日が短くなることはありません。
 
 ## 関連ページ
 

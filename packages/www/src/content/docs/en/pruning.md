@@ -51,14 +51,14 @@ Repositories created before the state mirror existed and not remounted since sho
 `rdc config prune` works only on the local config file, with no SSH. It cleans three buckets:
 
 1. **Certificate cache entries** whose repository, machine or GUID is no longer in the config.
-2. **Expired archived repositories**, older than the grace period (default 7 days). In-grace entries are reported with days remaining and kept.
+2. **Expired archived repositories**, deleted more than 90 days ago. Younger entries are kept and reported with days remaining, because each holds the disk key that opens the backups of its repository.
 3. **Dangling references**: a machine bound to a strategy that no longer exists, and strategy filters naming a repository that no longer exists.
 
 ```bash
 rdc config prune --dry-run
 rdc config prune
 rdc config prune --certs-only
-rdc config prune --archives-only --grace-days 30
+rdc config prune --archives-only
 rdc config prune --refs-only
 ```
 
@@ -77,7 +77,8 @@ The mirror behind `--prune-unknown` is written at fork time and on every reposit
 ## Safety
 
 - **Several configs.** `--orphaned-repos` reads every config file, so a repository in `production.json` survives a prune against `staging.json`. A stale config loses that protection.
-- **Grace period.** A repository removed with `--archive-config` can be restored with `rdc repo admin archive restore <guid>` until the grace expires, and then both prune commands purge it. `--grace-days` wins over `defaults.pruneGraceDays`, which wins over 7. Set the default with `rdc config field set --pointer /defaults/pruneGraceDays --new 14`.
+- **Archived entries.** A repository removed with `--archive-config` can be restored with `rdc repo admin archive restore <guid>` for 90 days, as long as its backups are kept. Then both prune commands delete the entry.
+- **Grace period for images.** `rdc machine prune --orphaned-repos` leaves the image of an archived repository on the machine for 7 days. `--grace-days` wins over `defaults.pruneGraceDays`, which wins over 7. Set the default with `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. It does not shorten the 90 days.
 
 ## Related
 

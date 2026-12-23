@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3852,
-    "sourceCommit": "accd9f1761b570a581844457579c0bc2697dbe38"
+    "keyCount": 3851,
+    "sourceCommit": "ee3dad5dd81e94e297cf7cd51405a2748127c96a"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -798,7 +798,7 @@
     "commands.config.prune.archivesOnlyOption": "69e789ad",
     "commands.config.prune.certsOnlyOption": "322b5c1e",
     "commands.config.prune.completed": "eff4eef3",
-    "commands.config.prune.description": "f25f7823",
+    "commands.config.prune.description": "c8c01e8e",
     "commands.config.prune.descriptionShort": "68b54d51",
     "commands.config.prune.droppedGoneMachineState": "dc8b0899",
     "commands.config.prune.droppedRefs": "285eaab6",
@@ -809,7 +809,6 @@
     "commands.config.prune.foundOrphanRepos": "1b596cd9",
     "commands.config.prune.goneMachineReposHint": "bbe7470d",
     "commands.config.prune.goneMachineReposOption": "310e9c54",
-    "commands.config.prune.graceDaysOption": "71228f3d",
     "commands.config.prune.keptArchivesInGrace": "1f85fa0c",
     "commands.config.prune.nothingToPrune": "2b01f707",
     "commands.config.prune.orphanReposHint": "46a97f34",

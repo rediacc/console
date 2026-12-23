@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: et
-sourceHash: "f62e9ee0171ea65a"
+sourceHash: "7c796148c7e3e6a2"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -53,14 +53,14 @@ Hoidlad, mis loodi enne olekupeegli olemasolu ja mida pole sestsaadik uuesti haa
 `rdc config prune` töötab ainult kohaliku konfiguratsioonifailiga, ilma SSH-ta. See puhastab kolm ämbrit:
 
 1. **Sertifikaadivahemälu kirjed**, mille hoidlat, masinat või GUID-i enam konfiguratsioonis pole.
-2. **Aegunud arhiveeritud hoidlad**, vanemad kui armuaeg (vaikimisi 7 päeva). Armuaja sees olevad kirjed teatatakse koos allesjäänud päevadega ja säilitatakse.
+2. **Aegunud arhiveeritud hoidlad**, mis kustutati üle 90 päeva tagasi. Uuemad kirjed säilitatakse ja teatatakse koos allesjäänud päevadega, sest igaühes on kettavõti, mis avab selle hoidla varukoopiad.
 3. **Rippuvad viited**: masin, mis on seotud strateegiaga, mida enam pole, ja strateegiafiltrid, mis nimetavad hoidlat, mida enam pole.
 
 ```bash
 rdc config prune --dry-run
 rdc config prune
 rdc config prune --certs-only
-rdc config prune --archives-only --grace-days 30
+rdc config prune --archives-only
 rdc config prune --refs-only
 ```
 
@@ -79,7 +79,8 @@ Peegel, mille taga on `--prune-unknown`, kirjutatakse hargnemise ajal ja iga hoi
 ## Ohutus
 
 - **Mitu konfiguratsiooni.** `--orphaned-repos` loeb iga konfiguratsioonifaili, seega jääb hoidla failis `production.json` kärpimisest vastu `staging.json` ellu. Aegunud konfiguratsioon kaotab selle kaitse.
-- **Armuaeg.** Hoidla, mis eemaldati lipuga `--archive-config`, saab taastada käsuga `rdc repo admin archive restore <guid>`, kuni armuaeg aegub, ja seejärel puhastavad selle mõlemad kärpimiskäsud. `--grace-days` võidab `defaults.pruneGraceDays`, mis võidab 7. Sea vaikeväärtus käsuga `rdc config field set --pointer /defaults/pruneGraceDays --new 14`.
+- **Arhiveeritud kirjed.** Hoidla, mis eemaldati lipuga `--archive-config`, saab taastada käsuga `rdc repo admin archive restore <guid>` 90 päeva jooksul, sama kaua säilivad ka selle varukoopiad. Seejärel kustutavad mõlemad kärpimiskäsud kirje.
+- **Tõmmiste armuaeg.** `rdc machine prune --orphaned-repos` jätab arhiveeritud hoidla tõmmise masinasse 7 päevaks. `--grace-days` võidab `defaults.pruneGraceDays`, mis võidab 7. Sea vaikeväärtus käsuga `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. See 90 päeva ei lühenda.
 
 ## Seotud
 

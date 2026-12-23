@@ -1,5 +1,5 @@
 {
-  "version": "81a102f8b9fb2db6",
+  "version": "367a336b61b87f14",
   "languages": [
     "ar",
     "de",
@@ -6415,7 +6415,7 @@
       "group": "TOOLS",
       "plane": "config",
       "descriptionKey": "commands.config.prune.description",
-      "label": "Remove dead weight from the local config file at ~/.config/rediacc/<config>.json. Three buckets are cleaned, all pure-local (no SSH or server calls): (1) ACME cert-cache entries whose anchor GUID/repo/machine is no longer in the active config; (2) archived repositories whose grace period has expired (default 7 days, see defaults.pruneGraceDays); (3) dangling cross-references (machine→strategy, strategy→repo). Resources still in use, credentials, storage tokens, and known-hosts are never touched. Default behavior is to apply changes; pass --dry-run to preview only.",
+      "label": "Remove dead weight from the local config file at ~/.config/rediacc/<config>.json. Three buckets are cleaned, all pure-local (no SSH or server calls): (1) ACME cert-cache entries whose anchor GUID/repo/machine is no longer in the active config; (2) archived repositories deleted more than 90 days ago, as long as their backups are kept; (3) dangling cross-references (machine→strategy, strategy→repo). Resources still in use, credentials, storage tokens, and known-hosts are never touched. Default behavior is to apply changes; pass --dry-run to preview only.",
       "summaryKey": "commands.config.prune.descriptionShort",
       "summary": "Sweep stale leftovers from the local config file",
       "severity": "caution",
@@ -6500,18 +6500,6 @@
           "tier": "advanced",
           "descriptionKey": "commands.config.prune.goneMachineReposOption",
           "label": "Archive repository entries placed on a machine that is no longer in the config. Archived, not dropped: each keeps its credential and is restorable until the archive grace expires. Selects only this bucket: the cert-cache, archive and cross-reference buckets are skipped unless their own --*-only flag is also given."
-        },
-        {
-          "flags": "--grace-days <days>",
-          "long": "grace-days",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "format": "integer",
-          "tier": "advanced",
-          "descriptionKey": "commands.config.prune.graceDaysOption",
-          "label": "Override the archive grace window (in days) for this invocation. Falls back to defaults.pruneGraceDays in the config, then to 7 if neither is set."
         }
       ],
       "positionals": [],

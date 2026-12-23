@@ -7,7 +7,7 @@ order: 2
 language: en
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "82ab477af6dd43af"
+sourceHash: "3bf47a455870bff5"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -69,7 +69,6 @@ rdc config prune [options]
 | `--purge-archived` | {{t:cli.commands.config.prune.purgeArchivedOption}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--orphan-repos` | {{t:cli.commands.config.prune.orphanReposOption}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--gone-machine-repos` | {{t:cli.commands.config.prune.goneMachineReposOption}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--grace-days <days>` | {{t:cli.commands.config.prune.graceDaysOption}} | {{t:cli.docs.optionLabels.no}} | - |
 
 <a id="cli-local-config-prune-card"></a>
 

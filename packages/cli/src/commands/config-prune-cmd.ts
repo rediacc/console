@@ -213,7 +213,6 @@ export function registerPruneCommand(config: Command): void {
     .option('--purge-archived', t('commands.config.prune.purgeArchivedOption'))
     .option('--orphan-repos', t('commands.config.prune.orphanReposOption'))
     .option('--gone-machine-repos', t('commands.config.prune.goneMachineReposOption'))
-    .option('--grace-days <days>', t('commands.config.prune.graceDaysOption'), Number.parseInt)
     .action(async (options: PruneCommandOptions) => {
       try {
         const onlyFlags = [options.certsOnly, options.archivesOnly, options.refsOnly].filter(

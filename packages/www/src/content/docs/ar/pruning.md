@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: ar
-sourceHash: "f62e9ee0171ea65a"
+sourceHash: "7c796148c7e3e6a2"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -53,14 +53,14 @@ rdc machine prune server-1 --prune-unknown
 يعمل `rdc config prune` على ملف الإعدادات المحلي فقط، دون SSH. ينظّف ثلاث مجموعات:
 
 1. **مدخلات ذاكرة الشهادات** التي لم يعد مستودعها أو جهازها أو GUID الخاص بها في الإعدادات.
-2. **المستودعات المؤرشفة المنتهية**، الأقدم من فترة السماح (الافتراضي 7 أيام). تُعرض المدخلات ضمن السماح مع الأيام المتبقية وتُحفظ.
+2. **المستودعات المؤرشفة المنتهية**، التي حُذفت قبل أكثر من 90 يومًا. تُحفظ المدخلات الأحدث وتُعرض مع الأيام المتبقية، لأن كل مدخل يحتوي على مفتاح القرص الذي يفتح النسخ الاحتياطية لمستودعه.
 3. **المراجع المعلّقة**: جهاز مربوط باستراتيجية لم تعد موجودة، ومرشحات استراتيجية تسمّي مستودعاً لم يعد موجوداً.
 
 ```bash
 rdc config prune --dry-run
 rdc config prune
 rdc config prune --certs-only
-rdc config prune --archives-only --grace-days 30
+rdc config prune --archives-only
 rdc config prune --refs-only
 ```
 
@@ -79,7 +79,8 @@ rdc config prune --refs-only
 ## السلامة
 
 - **عدة إعدادات.** يقرأ `--orphaned-repos` كل ملف إعدادات، فمستودع في `production.json` ينجو من تقليم مقابل `staging.json`. والإعداد القديم يفقد تلك الحماية.
-- **فترة السماح.** المستودع المزال بـ `--archive-config` يمكن استعادته بالأمر `rdc repo admin archive restore <guid>` إلى أن تنتهي فترة السماح، ثم يطهّره كلا أمري التقليم. يتقدم `--grace-days` على `defaults.pruneGraceDays` الذي يتقدم على 7. اضبط الافتراضي بالأمر `rdc config field set --pointer /defaults/pruneGraceDays --new 14`.
+- **المدخلات المؤرشفة.** المستودع المزال بـ `--archive-config` يمكن استعادته بالأمر `rdc repo admin archive restore <guid>` لمدة 90 يومًا، وهي مدة الاحتفاظ بنسخه الاحتياطية. بعدها يحذف كلا أمري التقليم المدخل.
+- **فترة السماح للصور.** يُبقي `rdc machine prune --orphaned-repos` صورة المستودع المؤرشف على الجهاز 7 أيام. يتقدم `--grace-days` على `defaults.pruneGraceDays` الذي يتقدم على 7. اضبط الافتراضي بالأمر `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. لا يقصّر ذلك مدة الـ90 يومًا.
 
 ## ذات صلة
 
