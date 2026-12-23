@@ -76,7 +76,7 @@ async function turn(
     issueApproval: () => 'tok',
   });
   const text = events.flatMap((e) => (e.type === 'text_delta' ? [e.text] : [])).join('');
-  return { ran, text, requests: model.doStreamCalls };
+  return { ran, text, events, requests: model.doStreamCalls };
 }
 
 const REFUSED = { status: 'refused', code: 'AI_REPEAT_REPLAYED', reason: 'already ran' };
@@ -108,8 +108,8 @@ describe('a turn that repeats itself', () => {
   it('gives the hint once, and lets a turn that moves on go on', async () => {
     const onward = (step: number): Call => ({ name: 'read', input: { page: Math.max(3, step) } });
     const { ran, requests } = await turn(onward, { status: 'ok', exitCode: 0, output: 'x' });
-    expect(ran).toBe(MAX_TOOL_STEPS);
-    expect(JSON.stringify(requests.at(-1)?.prompt).split(NOTE)).toHaveLength(2);
+    expect(ran).toBe(MAX_TOOL_STEPS - 1);
+    expect(JSON.stringify(requests.at(-2)?.prompt).split(NOTE)).toHaveLength(2);
   });
 
   it.each([
@@ -134,15 +134,59 @@ describe('a turn that repeats itself', () => {
   });
 
   it('ends even when the model calls the tool again regardless', async () => {
-    const { ran } = await turn(same('restore'), REFUSED, { obeys: false });
-    expect(ran).toBeLessThanOrEqual(3);
+    const { ran, text, events } = await turn(same('restore'), REFUSED, { obeys: false });
+    expect(ran).toBe(2);
+    expect(text).toBe('Stopped: the same command was refused twice.');
+    expect(events.map((e) => e.type)).not.toContain('error');
+    expect(events.at(-1)).toEqual({ type: 'finish', reason: 'stop' });
   });
 
-  it('control: different calls go on to the step limit', async () => {
+  it('keeps the last step of a turn for the answer', async () => {
     const other = (step: number): Call => ({ name: 'read', input: { page: step } });
-    expect((await turn(other, { status: 'ok', exitCode: 0, output: 'x' })).ran).toBe(
-      MAX_TOOL_STEPS
-    );
-    expect((await turn(other, REFUSED)).ran).toBe(MAX_TOOL_STEPS);
+    for (const answer of [{ status: 'ok', exitCode: 0, output: 'x' }, REFUSED]) {
+      const { ran, text, requests } = await turn(other, answer);
+      expect(ran).toBe(MAX_TOOL_STEPS - 1);
+      expect(text).toBe('It keeps failing because of X.');
+      expect(requests).toHaveLength(MAX_TOOL_STEPS);
+      expect(JSON.stringify(requests.at(-1)?.prompt)).toContain('last step');
+    }
+    const silent = await turn(other, REFUSED, { words: '' });
+    expect(silent.text).toBe('Stopped: this turn used all its steps before it had an answer.');
   });
+});
+
+it.each([
+  [
+    '',
+    'The answer was cut off at its length limit before it began. Ask again, or ask for one step at a time.',
+  ],
+  ['The backup is', 'The backup is'],
+])('a reply cut off at its length after %j is never empty', async (written, shown) => {
+  const text = [
+    { type: 'text-start', id: 't' },
+    { type: 'text-delta', id: 't', delta: written },
+    { type: 'text-end', id: 't' },
+  ];
+  const model = new MockLanguageModelV4({
+    doStream: () =>
+      Promise.resolve({
+        stream: simulateReadableStream({
+          chunks: [
+            { type: 'stream-start', warnings: [] },
+            ...(written ? text : []),
+            { type: 'finish', usage: USAGE, finishReason: { unified: 'length', raw: 'length' } },
+          ] as StreamPart[],
+        }),
+      }),
+  });
+  const events: AiEvent[] = [];
+  await runAiTurn({
+    model,
+    tools: {},
+    messages: [{ role: 'user', content: 'restore it' }],
+    emit: (event) => events.push(event),
+    issueApproval: () => 'tok',
+  });
+  const said = events.flatMap((e) => (e.type === 'text_delta' ? [e.text] : [])).join('');
+  expect(said.trim()).toBe(shown);
 });

@@ -32,6 +32,7 @@ import {
   type ModelMessage,
   type SystemModelMessage,
   streamText,
+  ToolChoiceViolationError,
   type ToolSet,
 } from 'ai';
 import { clearConsumedToolResults } from './context-trim.js';
@@ -77,6 +78,10 @@ export const MAX_TOOL_STEPS = 12;
 
 /** D11: the per-turn output token cap when the caller names none. */
 export const DEFAULT_MAX_OUTPUT_TOKENS = 8192;
+
+/** What the user reads when a reply hit its length limit before its first word (a model that thought until then). */
+const CUT_OFF =
+  'The answer was cut off at its length limit before it began. Ask again, or ask for one step at a time.';
 
 /** The `finish` reason of a turn that stopped on {@link MAX_TOOL_STEPS} with the model still calling tools. */
 export const STEP_LIMIT_REASON = 'step-limit';
@@ -239,6 +244,10 @@ class TurnFold {
   /** Set for a step that has to speak (repeat-stop.ts): its text is held to the step's end and shown through this. */
   speaks: ((text: string) => string) | null = null;
   private held = '';
+  /** Non-empty once the model called a tool in a step that allowed none. */
+  private readonly calledAnyway = new Set<string>();
+  /** Whether the step in flight wrote any text. */
+  private stepSpoke = false;
   /** Whether any text streamed yet, so a later text block starts on its own paragraph. */
   private readonly wrote = new Set<true>();
   /** The reply's text so far, for the unverified-facts guard. */
@@ -261,13 +270,13 @@ class TurnFold {
     switch (part.type) {
       case 'start-step':
         this.callStartedAt = Date.now();
+        this.stepSpoke = false;
         break;
       case 'text-start':
-        if (!this.speaks) this.textStart();
+        this.textStart();
         break;
       case 'text-delta':
-        if (this.speaks) this.held += String(part.text);
-        else this.textDelta(String(part.text));
+        this.textDelta(String(part.text));
         break;
       case 'tool-call':
         this.toolCall(part);
@@ -291,10 +300,7 @@ class TurnFold {
         });
         break;
       case 'finish-step':
-        this.release();
-        this.steps += 1;
-        this.lastStepReason = String((part.finishReason as unknown) ?? '');
-        this.modelCall('ok', part);
+        this.finishStep(part);
         break;
       case 'finish':
         this.finish(part);
@@ -303,9 +309,7 @@ class TurnFold {
         this.aborted = true;
         break;
       case 'error':
-        this.failed = true;
-        this.modelCall('error');
-        emit(errorEvent(part.error));
+        this.streamError(part.error);
         break;
       default:
         break;
@@ -340,23 +344,55 @@ class TurnFold {
     this.input.emit(errorEvent(error));
   }
 
+  private streamError(error: unknown): void {
+    // A call made in a step that allowed none is no failure: {@link release} says why the turn stopped.
+    if (ToolChoiceViolationError.isInstance(error)) {
+      this.calledAnyway.add(error.name);
+      return;
+    }
+    this.failed = true;
+    this.modelCall('error');
+    this.input.emit(errorEvent(error));
+  }
+
+  private finishStep(part: StreamPart): void {
+    this.release();
+    if (String(part.finishReason) === 'length' && !this.stepSpoke) this.say(CUT_OFF);
+    this.steps += 1;
+    this.lastStepReason = String((part.finishReason as unknown) ?? '');
+    this.modelCall('ok', part);
+  }
+
   /** Show what a step that had to speak said, or why the turn stopped. */
   private release(): void {
     if (!this.speaks) return;
     const text = this.speaks(this.held);
     this.speaks = null;
     this.held = '';
+    this.say(text);
+  }
+
+  /** A paragraph of its own. */
+  private say(text: string): void {
     this.textStart();
     this.textDelta(text);
   }
 
   /** Two text blocks of one turn (before and after a tool step) used to run together mid-sentence. */
   private textStart(): void {
+    if (this.speaks) return;
     if (this.wrote.size > 0) this.input.emit({ type: 'text_delta', text: '\n\n' });
   }
 
   private textDelta(text: string): void {
-    if (text !== '') this.wrote.add(true);
+    if (this.speaks) {
+      this.held += text;
+      return;
+    }
+    if (text !== '') {
+      this.wrote.add(true);
+      this.stepSpoke = true;
+    }
     this.text += text;
     this.input.emit({ type: 'text_delta', text });
   }
@@ -482,10 +518,13 @@ class TurnFold {
       ...(cacheRead === undefined ? {} : { cacheReadTokens: cacheRead }),
       ...(cacheWrite === undefined ? {} : { cacheWriteTokens: cacheWrite }),
     });
-    const capped = this.lastStepReason === 'tool-calls' && this.steps >= MAX_TOOL_STEPS;
+    const capped =
+      (this.lastStepReason === 'tool-calls' || this.calledAnyway.size > 0) &&
+      this.steps >= MAX_TOOL_STEPS;
+    const reason = this.calledAnyway.size > 0 ? 'stop' : String(part.finishReason ?? '');
     this.input.emit({
       type: 'finish',
-      reason: capped ? STEP_LIMIT_REASON : String(part.finishReason ?? ''),
+      reason: capped ? STEP_LIMIT_REASON : reason,
     });
   }
 }
@@ -579,8 +618,9 @@ export async function runAiTurn(input: AiTurnInput): Promise<void> {
       // A tool result the model already answered after leaves a stub with its handle (context-trim.ts).
       // A turn that goes in circles has to speak (repeat-stop.ts).
       prepareStep: ({ messages, steps }) => {
-        const state = repeatStateOf(steps);
-        fold.speaks = state === 'speak' ? (text) => spokenOf(text, steps) : null;
+        const state = repeatStateOf(steps, MAX_TOOL_STEPS);
+        const due = state === 'speak' || state === 'last';
+        fold.speaks = due ? (text) => spokenOf(text, steps) : null;
         return afterRepeats(state, clearConsumedToolResults(messages, cleared));
       },
       tools: turnTools(input.model, uiTools(fold.suggestions), formToolsOf(input)),
@@ -590,7 +630,7 @@ export async function runAiTurn(input: AiTurnInput): Promise<void> {
         stopOnQuestion,
         stopOnGuardQuestion(input.askedByExecutor ?? (() => false)),
         stopOnForm,
-        ({ steps }) => repeatStateOf(steps) === 'end',
+        ({ steps }) => repeatStateOf(steps, MAX_TOOL_STEPS) === 'end',
       ],
       maxOutputTokens: input.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
       ...turnOptionsOf(input),

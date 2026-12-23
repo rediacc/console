@@ -600,7 +600,7 @@ function withAi(model: string): RdcConfig {
 }
 
 describe('POST /v1/ai/chat', () => {
-  it('caps a turn at 12 tool steps and ends it with the step-limit finish', async () => {
+  it('caps a turn at 12 steps, the last of them without tools, and ends it with the step-limit finish', async () => {
     let n = 0;
     const mock = new MockLanguageModelV4({
       doStream: () => {
@@ -613,7 +613,8 @@ describe('POST /v1/ai/chat', () => {
     const events = aiEvents(await lines(response));
     expect(MAX_TOOL_STEPS).toBe(12);
     expect(mock.doStreamCalls).toHaveLength(12);
-    expect(events.filter((e) => e.type === 'tool_result')).toHaveLength(12);
+    expect(mock.doStreamCalls.at(-1)?.toolChoice).toEqual({ type: 'none' });
+    expect(events.filter((e) => e.type === 'tool_result')).toHaveLength(11);
     expect(events.at(-1)).toEqual({
       type: 'finish',
       reason: STEP_LIMIT_REASON,
