@@ -20,6 +20,7 @@ The renet build identity lives here too: `go_buildinfo` reads `go version -m`, a
 from __future__ import annotations
 
 import dataclasses
+import functools
 import hashlib
 import importlib
 import json
@@ -389,6 +390,7 @@ def matches(path: str, globs: Iterable[str]) -> bool:
     return any(rx.match(path) for rx in _regexes(globs))
 
 
+@functools.cache
 def excluded(path: str) -> bool:
     """True for a test file or a document, which changes neither a deployed binary nor served code. Works on console-relative and submodule-relative paths alike."""
     return any(rx.match(path) for rx in _EXCLUDE)
@@ -476,10 +478,38 @@ class Changed:
         return bool(self.hits or self.unknown)
 
 
+_PINNED_VERBS = frozenset({"cat-file", "ls-tree", "merge-base", "rev-parse", "show"})
+_PINNED_REV_RX = re.compile(r"[0-9a-f]{40}(?:\^\{tree\}|:.+)?")
+
+
+def pinned(args: Sequence[str]) -> bool:
+    """True when a git reading names its revisions only by full object id, so its answer never changes while the process runs. HEAD, a branch, a range or a short id is not pinned."""
+    revs = [a for a in args[1:] if not a.startswith("-")]
+    return (
+        bool(args)
+        and args[0] in _PINNED_VERBS
+        and bool(revs)
+        and all(_PINNED_REV_RX.fullmatch(r) for r in revs)
+    )
+
+
+#: Answers of pinned readings, by repository and arguments. A failure is not kept: a missing object can arrive with a fetch.
+_PINNED_ANSWERS: dict[tuple[str, tuple[str, ...]], str] = {}
+
+
 def make_git(cwd: pathlib.Path) -> Callable[[Sequence[str]], str | None]:
-    """A runner answering stdout (trailing newline stripped), or None on any failure."""
+    """A runner answering stdout (trailing newline stripped), or None on any failure. A pinned reading runs once per process."""
 
     def run(args: Sequence[str]) -> str | None:
+        key = (str(cwd), tuple(args)) if pinned(args) else None
+        if key is not None and key in _PINNED_ANSWERS:
+            return _PINNED_ANSWERS[key]
+        out = ask(args)
+        if key is not None and out is not None:
+            _PINNED_ANSWERS[key] = out
+        return out
+
+    def ask(args: Sequence[str]) -> str | None:
         try:
             proc = git_bounded.run(
                 ["git", "--no-optional-locks", "-C", str(cwd), "-c", "core.quotePath=false", *args],

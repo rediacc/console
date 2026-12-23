@@ -450,6 +450,7 @@ def key_of(finding):
 PLAN_FOLDERS = ("agent/plans/", "agent/plans/_done/", "agent/plans/_removed/")
 
 
+@functools.cache
 def _plan_identity(rel):
     """The basename for a path under a plan folder, else the path itself (so an unrelated file never pairs)."""
     for folder in sorted(PLAN_FOLDERS, key=len, reverse=True):

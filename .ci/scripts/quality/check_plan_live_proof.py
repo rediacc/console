@@ -1005,14 +1005,24 @@ def first_of_latest_run(
 # ----------------------------------------------------------------------------- git and the tree
 
 
+#: Answers of the readings `surfaces.pinned` accepts, by repository and arguments, "not an ancestor" included. Any other failure is asked again.
+_PINNED: dict[tuple[str, tuple[str, ...]], str | None] = {}
+
+
 def _git(root: pathlib.Path, *args: str) -> str | None:
+    key = (str(root), args) if S.pinned(args) else None
+    if key is not None and key in _PINNED:
+        return _PINNED[key]
     r = subprocess.run(
         ["git", "-C", str(root), "-c", "core.quotePath=false", *args],
         capture_output=True,
         text=True,
         check=False,
     )
-    return r.stdout if r.returncode == 0 else None
+    out = r.stdout if r.returncode == 0 else None
+    if key is not None and (out is not None or (args[0] == "merge-base" and r.returncode == 1)):
+        _PINNED[key] = out
+    return out
 
 
 def load_plans(root: pathlib.Path, finished_states: Iterable[str]) -> dict[str, Plan]:

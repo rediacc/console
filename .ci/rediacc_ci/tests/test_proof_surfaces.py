@@ -1388,3 +1388,48 @@ def test_owns_sides_charges_the_phases_an_owns_line_reaches(
     owns: list[str], sides: set[str]
 ) -> None:
     assert trig.owns_sides(owns) == frozenset(sides)
+
+
+# ---- pinned git readings: asked once per process, and only when the answer cannot change ----
+
+_A, _B = "a" * 40, "b" * 40
+
+
+@pytest.mark.parametrize(
+    ("args", "want"),
+    [
+        (["merge-base", "--is-ancestor", _A, _B], True),
+        (["show", f"{_A}:.ci/config/proof-tiers.json"], True),
+        (["rev-parse", f"{_A}^{{tree}}"], True),
+        (["ls-tree", "-r", "-z", "--full-tree", _A], True),
+        (["merge-base", "--is-ancestor", _A, "HEAD"], False),
+        (["show", "HEAD:package.json"], False),
+        (["rev-parse", "HEAD"], False),
+        (["rev-parse", _A[:12]], False),
+        (["log", "-1", "--format=%aI", _A], False),
+        (["log", "--name-only", f"{_A}..{_B}"], False),
+        (["cat-file", "-e"], False),
+        ([], False),
+    ],
+)
+def test_only_a_reading_by_full_object_id_is_pinned(args: list[str], want: bool) -> None:
+    assert trig.pinned(args) is want
+
+
+def test_a_pinned_answer_is_kept_a_failure_and_a_moving_head_are_not(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asked: list[str] = []
+    answers = iter(["", "one", "two", "three"])
+
+    def fake(argv: list[str], **_kw: Any) -> Any:
+        asked.append(argv[-1])
+        out = next(answers)
+        return subprocess.CompletedProcess(argv, 0 if out else 128, out, "")
+
+    monkeypatch.setattr(trig.git_bounded, "run", fake)
+    git = trig.make_git(tmp_path)
+    assert git(["show", f"{_A}:f"]) is None
+    assert [git(["show", f"{_A}:f"]) for _ in range(2)] == ["one", "one"]
+    assert [git(["rev-parse", "HEAD"]) for _ in range(2)] == ["two", "three"]
+    assert asked == [f"{_A}:f", f"{_A}:f", "HEAD", "HEAD"]
