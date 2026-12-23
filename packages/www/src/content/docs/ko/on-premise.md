@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: ko
-sourceHash: "9b1472ff7a0bea8e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "b9e55d1b3bc52de5"
+sourceCommit: "7280bb194e308c38a78269624df657ccb6654b49"
 ---
 
 # 온프레미스 설치
@@ -58,6 +58,19 @@ rdc server status accounts.example.com
 ```
 
 상태는 건강, 티어, 인증서, 이미지를 보여 줍니다. 기기에 그 도메인의 설치 기록이 없으면 `--machine`과 `--repo`로 대상을 지정합니다.
+
+## 패스키와 구성 스토리지
+
+[구성 스토리지](/ko/docs/config-storage)에는 패스키가 필요하며, 브라우저는 각 패스키를 포털의 도메인에 묶습니다. 서버는 두 값을 자신의 공개 주소에서 가져오므로 `--domain`으로 설치했다면 추가 설정이 필요 없습니다. 서버의 `secrets.env`에 있는 두 변수로 값을 바꿀 수 있습니다.
+
+| 변수 | 값 |
+|---|---|
+| `WEBAUTHN_ORIGIN` | 포털을 여는 주소. 예: `https://accounts.example.com` |
+| `WEBAUTHN_RP_ID` | 패스키가 묶이는 도메인. 위 주소의 호스트 또는 그 상위 도메인 |
+
+동작할 수 없는 값을 지정하면 서버가 시작되지 않고, 고쳐야 할 값이 로그에 표시됩니다. IP 주소나 암호화되지 않은 HTTP에서는 브라우저가 패스키를 제공하지 않습니다. 이때 서버는 구성 스토리지 없이 실행되며 그 이유를 로그에 남깁니다.
+
+나중에 도메인을 바꾸면 기존 패스키를 쓸 수 없게 됩니다. 멤버는 복구 키트로 구성 스토리지를 다시 열고 새 패스키를 추가합니다.
 
 ## 업데이트
 

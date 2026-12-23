@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: it
-sourceHash: "9b1472ff7a0bea8e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "b9e55d1b3bc52de5"
+sourceCommit: "7280bb194e308c38a78269624df657ccb6654b49"
 ---
 
 # Installazione on-premise
@@ -58,6 +58,19 @@ rdc server status accounts.example.com
 ```
 
 Lo stato mostra salute, livello, certificato e immagine. `--machine` e `--repo` indicano la destinazione quando il dispositivo non ha un record di installazione per il dominio.
+
+## Passkey e archivio di configurazione
+
+L'[archivio di configurazione](/it/docs/config-storage) richiede le passkey, e il browser lega ogni passkey al dominio del portale. Il server ricava entrambi i valori dal proprio indirizzo pubblico, quindi un'installazione con `--domain` non ha bisogno di altre impostazioni. Due variabili nel file `secrets.env` del server permettono di sostituirli:
+
+| Variabile | Valore |
+|---|---|
+| `WEBAUTHN_ORIGIN` | L'indirizzo a cui si apre il portale, per esempio `https://accounts.example.com` |
+| `WEBAUTHN_RP_ID` | Il dominio a cui sono legate le passkey: l'host di quell'indirizzo o un dominio superiore |
+
+Se un valore impostato non può funzionare, il server non si avvia e il log indica quale correggere. Con un indirizzo IP o in HTTP semplice i browser non offrono passkey. Il server funziona allora senza archivio di configurazione e ne scrive il motivo nel log.
+
+Se in seguito il dominio cambia, le passkey esistenti diventano inutilizzabili. I membri riaprono l'archivio di configurazione con il kit di ripristino e aggiungono una nuova passkey.
 
 ## Aggiornare
 

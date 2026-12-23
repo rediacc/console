@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: fr
-sourceHash: "9b1472ff7a0bea8e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "b9e55d1b3bc52de5"
+sourceCommit: "7280bb194e308c38a78269624df657ccb6654b49"
 ---
 
 # Installation sur site
@@ -58,6 +58,19 @@ rdc server status accounts.example.com
 ```
 
 L'état affiche la santé, l'offre, le certificat et l'image. `--machine` et `--repo` désignent la cible lorsque l'appareil n'a pas d'enregistrement d'installation pour le domaine.
+
+## Passkeys et stockage de configuration
+
+Le [stockage de configuration](/fr/docs/config-storage) a besoin de passkeys, et le navigateur lie chaque passkey au domaine du portail. Le serveur tire les deux valeurs de son adresse publique : une installation avec `--domain` ne demande donc aucun réglage de plus. Deux variables du fichier `secrets.env` du serveur permettent de les remplacer :
+
+| Variable | Valeur |
+|---|---|
+| `WEBAUTHN_ORIGIN` | L'adresse à laquelle le portail s'ouvre, par exemple `https://accounts.example.com` |
+| `WEBAUTHN_RP_ID` | Le domaine auquel les passkeys sont liées : l'hôte de cette adresse ou un domaine parent |
+
+Si une valeur imposée ne peut pas fonctionner, le serveur ne démarre pas et le journal indique laquelle corriger. Avec une adresse IP ou en HTTP simple, les navigateurs ne proposent pas de passkeys. Le serveur fonctionne alors sans stockage de configuration et en note la raison dans le journal.
+
+Changer de domaine par la suite rend les passkeys existantes inutilisables. Les membres rouvrent le stockage de configuration avec leur kit de récupération, puis ajoutent une nouvelle passkey.
 
 ## Mettre à jour
 

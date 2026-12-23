@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: ja
-sourceHash: "9b1472ff7a0bea8e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "b9e55d1b3bc52de5"
+sourceCommit: "7280bb194e308c38a78269624df657ccb6654b49"
 ---
 
 # オンプレミスインストール
@@ -58,6 +58,19 @@ rdc server status accounts.example.com
 ```
 
 ステータスには、ヘルス、ティア、証明書、イメージが表示されます。デバイスにそのドメインのインストール記録がない場合は、`--machine`と`--repo`で、対象を指定します。
+
+## パスキーとConfig Storage
+
+[Config Storage](/ja/docs/config-storage)にはパスキーが必要で、ブラウザーは各パスキーをポータルのドメインに結び付けます。サーバーは両方の値を自身の公開アドレスから取得するため、`--domain`を指定したインストールでは追加の設定は不要です。サーバーの`secrets.env`にある2つの変数で上書きできます。
+
+| 変数 | 値 |
+|---|---|
+| `WEBAUTHN_ORIGIN` | ポータルを開くアドレス（例: `https://accounts.example.com`） |
+| `WEBAUTHN_RP_ID` | パスキーを結び付けるドメイン。上記アドレスのホスト、またはその親ドメイン |
+
+機能しない値で上書きすると、サーバーは起動せず、修正すべき値がログに表示されます。IPアドレスや暗号化されていないHTTPでは、ブラウザーはパスキーを利用できません。その場合、サーバーはConfig Storageなしで動作し、理由をログに記録します。
+
+後からドメインを変更すると、既存のパスキーは使えなくなります。メンバーはリカバリーキットでConfig Storageを開き直し、新しいパスキーを追加します。
 
 ## 更新
 

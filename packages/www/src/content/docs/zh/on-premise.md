@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: zh
-sourceHash: "9b1472ff7a0bea8e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "b9e55d1b3bc52de5"
+sourceCommit: "7280bb194e308c38a78269624df657ccb6654b49"
 ---
 
 # 本地部署安装
@@ -58,6 +58,19 @@ rdc server status accounts.example.com
 ```
 
 状态会显示健康、层级、证书和镜像。当设备上没有该域名的安装记录时，用 `--machine` 和 `--repo` 指定目标。
+
+## 通行密钥与配置存储
+
+[配置存储](/zh/docs/config-storage)需要通行密钥，而浏览器会把每个通行密钥绑定到门户的域名。服务器从自己的公开地址取得这两个值，因此使用 `--domain` 安装时无需额外设置。服务器的 `secrets.env` 中有两个变量可以覆盖它们：
+
+| 变量 | 值 |
+|---|---|
+| `WEBAUTHN_ORIGIN` | 打开门户所用的地址，例如 `https://accounts.example.com` |
+| `WEBAUTHN_RP_ID` | 通行密钥绑定的域名：该地址的主机名或其上级域名 |
+
+如果覆盖的值无法生效，服务器不会启动，日志会指出需要修正的值。使用 IP 地址或未加密的 HTTP 访问时，浏览器不提供通行密钥。此时服务器会在没有配置存储的情况下运行，并在日志中记录原因。
+
+之后更换域名会使现有的通行密钥失效。成员需用恢复套件重新打开配置存储，再添加新的通行密钥。
 
 ## 更新
 

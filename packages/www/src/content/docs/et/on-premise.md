@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: et
-sourceHash: "9b1472ff7a0bea8e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "b9e55d1b3bc52de5"
+sourceCommit: "7280bb194e308c38a78269624df657ccb6654b49"
 ---
 
 # Kohapealne paigaldus
@@ -58,6 +58,19 @@ rdc server status accounts.example.com
 ```
 
 Olek näitab tervist, taset, sertifikaati ja tõmmist. `--machine` ja `--repo` nimetavad sihtmärgi, kui seadmel pole domeeni jaoks paigalduskirjet.
+
+## Passkey'd ja konfiguratsioonisalv
+
+[Konfiguratsioonisalv](/et/docs/config-storage) vajab passkey'sid ja brauser seob iga passkey portaali domeeniga. Server võtab mõlemad väärtused oma avalikust aadressist, nii et `--domain` valikuga paigaldus lisaseadistust ei vaja. Kaks muutujat serveri failis `secrets.env` asendavad need väärtused:
+
+| Muutuja | Väärtus |
+|---|---|
+| `WEBAUTHN_ORIGIN` | Aadress, millel portaal avatakse, näiteks `https://accounts.example.com` |
+| `WEBAUTHN_RP_ID` | Domeen, millega passkey'd on seotud: selle aadressi host või selle ülemdomeen |
+
+Kui antud väärtus ei saa töötada, siis server ei käivitu ja logi ütleb, mida parandada. IP-aadressil või krüptimata HTTP kaudu brauserid passkey'sid ei paku. Server töötab siis ilma konfiguratsioonisalveta ja kirjutab põhjuse logisse.
+
+Kui domeen hiljem muutub, ei saa olemasolevaid passkey'sid enam kasutada. Liikmed avavad konfiguratsioonisalve taastekomplektiga ja lisavad uue passkey.
 
 ## Uuendamine
 

@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: tr
-sourceHash: "9b1472ff7a0bea8e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "b9e55d1b3bc52de5"
+sourceCommit: "7280bb194e308c38a78269624df657ccb6654b49"
 ---
 
 # Şirket İçi Kurulum
@@ -58,6 +58,19 @@ rdc server status accounts.example.com
 ```
 
 Durum; sağlığı, katmanı, sertifikayı ve imajı gösterir. Cihazda alan adı için bir kurulum kaydı yoksa `--machine` ve `--repo` hedefi adlandırır.
+
+## Passkey'ler ve yapılandırma depolama
+
+[Yapılandırma depolama](/tr/docs/config-storage) passkey gerektirir ve tarayıcı her passkey'i portalın alan adına bağlar. Sunucu iki değeri de kendi genel adresinden alır; bu yüzden `--domain` ile yapılan bir kurulumda ek ayar gerekmez. Sunucunun `secrets.env` dosyasındaki iki değişken bu değerlerin yerine geçer:
+
+| Değişken | Değer |
+|---|---|
+| `WEBAUTHN_ORIGIN` | Portalın açıldığı adres, örneğin `https://accounts.example.com` |
+| `WEBAUTHN_RP_ID` | Passkey'lerin bağlı olduğu alan adı: bu adresin ana makine adı veya onun üst alan adı |
+
+Verilen değer çalışamayacak bir değerse sunucu başlamaz ve günlük hangi değerin düzeltileceğini söyler. IP adresiyle veya düz HTTP üzerinden açıldığında tarayıcılar passkey sunmaz. Sunucu bu durumda yapılandırma depolama olmadan çalışır ve nedenini günlüğe yazar.
+
+Alan adı sonradan değişirse mevcut passkey'ler kullanılamaz hale gelir. Üyeler yapılandırma depolamayı kurtarma kitleriyle yeniden açar ve yeni bir passkey ekler.
 
 ## Güncelleme
 

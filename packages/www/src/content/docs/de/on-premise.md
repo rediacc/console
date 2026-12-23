@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: de
-sourceHash: "9b1472ff7a0bea8e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "b9e55d1b3bc52de5"
+sourceCommit: "7280bb194e308c38a78269624df657ccb6654b49"
 ---
 
 # On-Premise-Installation
@@ -58,6 +58,19 @@ rdc server status accounts.example.com
 ```
 
 Der Status zeigt Zustand, Tarif, Zertifikat und Image. `--machine` und `--repo` benennen das Ziel, wenn das Gerät keinen Installationsdatensatz für die Domain hat.
+
+## Passkeys und Config Storage
+
+[Config Storage](/de/docs/config-storage) braucht Passkeys, und ein Browser bindet jeden Passkey an die Domain des Portals. Der Server entnimmt beide Werte seiner öffentlichen Adresse, eine Installation mit `--domain` braucht also keine weitere Einstellung. Zwei Variablen in der `secrets.env` des Servers überschreiben sie:
+
+| Variable | Wert |
+|---|---|
+| `WEBAUTHN_ORIGIN` | Die Adresse, unter der das Portal geöffnet wird, zum Beispiel `https://accounts.example.com` |
+| `WEBAUTHN_RP_ID` | Die Domain, an die Passkeys gebunden sind: der Host dieser Adresse oder eine übergeordnete Domain |
+
+Mit einem Wert, der nicht funktionieren kann, startet der Server nicht, und das Log nennt den Wert, der zu korrigieren ist. Unter einer IP-Adresse oder über unverschlüsseltes HTTP bieten Browser keine Passkeys an. Der Server läuft dann ohne Config Storage und schreibt den Grund ins Log.
+
+Wird die Domain später geändert, sind vorhandene Passkeys unbrauchbar. Mitglieder öffnen Config Storage dann mit ihrem Recovery-Kit und fügen einen neuen Passkey hinzu.
 
 ## Aktualisieren
 

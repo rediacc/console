@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: pt
-sourceHash: "9b1472ff7a0bea8e"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "b9e55d1b3bc52de5"
+sourceCommit: "7280bb194e308c38a78269624df657ccb6654b49"
 ---
 
 # Instalação On-Premise
@@ -58,6 +58,19 @@ rdc server status accounts.example.com
 ```
 
 O estado mostra a saúde, o nível, o certificado e a imagem. O `--machine` e o `--repo` indicam o alvo quando o dispositivo não tem registo de instalação para o domínio.
+
+## Passkeys e armazenamento de configuração
+
+O [armazenamento de configuração](/pt/docs/config-storage) precisa de passkeys, e o navegador associa cada passkey ao domínio do portal. O servidor obtém os dois valores do seu endereço público, por isso uma instalação com `--domain` não precisa de mais nenhuma definição. Duas variáveis no ficheiro `secrets.env` do servidor permitem substituí-los:
+
+| Variável | Valor |
+|---|---|
+| `WEBAUTHN_ORIGIN` | O endereço em que o portal é aberto, por exemplo `https://accounts.example.com` |
+| `WEBAUTHN_RP_ID` | O domínio a que as passkeys ficam associadas: o anfitrião desse endereço ou um domínio superior |
+
+Se um valor definido não puder funcionar, o servidor não arranca e o registo indica qual corrigir. Com um endereço IP ou em HTTP simples, os navegadores não oferecem passkeys. O servidor funciona então sem armazenamento de configuração e regista o motivo.
+
+Se o domínio mudar mais tarde, as passkeys existentes deixam de funcionar. Os membros voltam a abrir o armazenamento de configuração com o kit de recuperação e adicionam uma nova passkey.
 
 ## Atualizar
 
