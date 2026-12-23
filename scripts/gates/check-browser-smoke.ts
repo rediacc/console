@@ -242,7 +242,11 @@ async function cheatSheetFindings(
     heads: [...document.querySelectorAll('.cs-cards th')].map((th) => ({
       text: (th.textContent ?? '').trim(),
       ink: getComputedStyle(th).color,
-      ground: getComputedStyle(th).backgroundColor,
+      // A head without a background of its own shows the first one behind it, white where there is none at all.
+      grounds: [...document.querySelectorAll('*')]
+        .filter((e) => e.contains(th))
+        .reverse()
+        .map((e) => getComputedStyle(e).backgroundColor),
     })),
     links: [...document.querySelectorAll('.cs-cards section:first-child p a')].map((a) => ({
       text: (a.textContent ?? '').trim(),
@@ -250,7 +254,9 @@ async function cheatSheetFindings(
     })),
   }));
   const { links } = read;
-  const heads = read.heads.map(({ text, ink, ground }) => {
+  const heads = read.heads.map(({ text, ink, grounds }) => {
+    const ground =
+      grounds.find((c) => !/^(?:transparent|rgba\(.*, 0\))$/.test(c)) ?? 'rgb(255, 255, 255)';
     const [a, b] = [luminance(ink), luminance(ground)];
     const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
     return { text, ratio: Math.round(ratio * 100) / 100 };
@@ -670,15 +676,21 @@ async function main(): Promise<void> {
         const got = await kept(attributes);
         a11yCases.push([what, got === expected ? [] : [got], 0]);
       }
-      const sheet = async (head: string, link: string) => {
+      const sheet = async (head: string, link: string, card = 'transparent') => {
         await faults.setContent(
-          `<div class="cs-cards"><section><p style="color:rgb(186, 230, 253)">see <a href="/x" style="color:${link}">b</a></p></section><table><tr><th style="color:rgb(26, 26, 46);background:${head}">Command</th></tr></table></div>`
+          `<div class="cs-cards" style="background:${card}"><section><p style="color:rgb(186, 230, 253)">see <a href="/x" style="color:${link}">b</a></p></section><table><tr><th style="color:rgb(26, 26, 46);background:${head}">Command</th></tr></table></div>`
         );
         return (await cheatSheetFindings(faults)).found;
       };
       a11yCases.push(
         ['a dark cheat sheet head and link', await sheet('rgb(20, 20, 20)', 'rgb(80, 100, 40)'), 2],
-        ['nothing on a readable cheat sheet', await sheet('rgb(248, 250, 252)', 'inherit'), 0]
+        ['nothing on a readable cheat sheet', await sheet('rgb(248, 250, 252)', 'inherit'), 0],
+        ['nothing for a head on a light card', await sheet('transparent', 'inherit', '#fff'), 0],
+        [
+          'a head without a background on a dark card',
+          await sheet('transparent', 'inherit', '#111'),
+          1,
+        ]
       );
       await faults.close();
       const a11yOk = a11yCases.every(([, found, expected]) => found.length === expected);

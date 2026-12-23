@@ -1,7 +1,8 @@
 /**
  * Lets the keyboard scroll a table or code block that is wider than its place: such a block becomes a tab stop, named
  * after its caption or the heading above it. A block that fits is no tab stop, not even the ones the syntax
- * highlighter marks in the HTML; what an author set by hand stays. The focus ring is in public/styles/main.css.
+ * highlighter marks in the HTML; what an author set by hand stays, but for
+ * the tab stop of a code block, which the highlighter always sets and which looks the same. The focus ring is in public/styles/main.css.
  */
 (() => {
   // A table may scroll by itself or inside a box of its own; a box that has a role already looks after itself.

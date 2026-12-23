@@ -485,7 +485,10 @@ function unlockVideo(video: UnlockableVideo): Promise<boolean> {
   );
 }
 
-/** Unlocks the video during the hold. Refused, the hold ends and the film starts at ready, as it did before the unlock. */
+/**
+ * Unlocks the video during the hold. Refused while its gate is still the stage's, the hold ends and the film starts at
+ * ready, as it did before the unlock. A refusal that comes after another video took the stage changes nothing.
+ */
 export function unlockDuringHold(
   video: UnlockableVideo,
   owner: StartGate,
