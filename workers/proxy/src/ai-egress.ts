@@ -16,7 +16,7 @@
  *
  * The response streams back untouched while its usage is read on the way. When the body closes, errors or is cancelled (the container's abort cancels the upstream fetch too, D6), the reservation is committed once with the usage seen, or in full when none was seen; the ledger's own alarm commits a reservation this Worker never settled. An upstream that never answered, or answered a non-2xx status, consumed nothing, so its reservation is released.
  *
- * A model can decline a call with a 200 and no output. Its usage, if it reports any, counts the prompt whether or not the provider bills it, and nothing says which, so the org is charged nothing for it, usage or none; the call still counts toward the conversation's loop depth.
+ * A model can decline a call with a 200 and no output. Its usage, if it reports any, counts the prompt whether or not the provider bills it, and nothing says which, so the org is charged nothing for it, usage or none; the ledger counts it, and ends a conversation after a few such calls.
  */
 
 import { WorkerEntrypoint } from 'cloudflare:workers';
@@ -65,7 +65,8 @@ type CreditRefusalCode =
   | 'DAILY_CAP'
   | 'TOO_MANY_STREAMS'
   | 'CONVERSATION_TOKEN_CAP'
-  | 'LOOP_DEPTH';
+  | 'LOOP_DEPTH'
+  | 'DECLINED_CALLS';
 
 export interface CreditReserveRequest {
   reservationId: string;
@@ -87,6 +88,8 @@ export interface CreditTokenCounts {
   cacheReadTokens?: number;
   /** `usage.prompt_tokens_details.cache_write_tokens`: prompt tokens written to it. */
   cacheWriteTokens?: number;
+  /** The model declined the call before any output: nothing is charged, and the ledger counts it. */
+  declined?: boolean;
 }
 
 /** The `CreditLedgerGate` entrypoint as the `CREDITS` service binding exposes it: reserve, commit and release, and nothing that grants. */
@@ -124,6 +127,7 @@ const REFUSAL_STATUS: Record<CreditRefusalCode, number> = {
   TOO_MANY_STREAMS: 429,
   CONVERSATION_TOKEN_CAP: 429,
   LOOP_DEPTH: 429,
+  DECLINED_CALLS: 429,
 };
 
 function refuseAi(code: string, status: number, method: string, url: URL): Response {

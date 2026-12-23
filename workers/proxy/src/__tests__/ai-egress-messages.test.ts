@@ -195,12 +195,12 @@ describe('booking a Messages answer', () => {
 
   it('charges nothing for a refusal before any output, and a refusal partway as reported', async () => {
     const refusal = stop('refusal', { output_tokens: 1 });
-    expect(await booked([START, refusal])).toEqual({ promptTokens: 0, completionTokens: 0 });
+    const declined = { promptTokens: 0, completionTokens: 0, declined: true };
+    expect(await booked([START, refusal])).toEqual(declined);
     // Without usage the outcome is the same: nothing was put out.
-    expect(await booked([{ type: 'message_delta', delta: { stop_reason: 'refusal' } }])).toEqual({
-      promptTokens: 0,
-      completionTokens: 0,
-    });
+    expect(await booked([{ type: 'message_delta', delta: { stop_reason: 'refusal' } }])).toEqual(
+      declined
+    );
     expect(await booked([START, BLOCK, refusal])).toEqual({ ...PROMPT, completionTokens: 1 });
   });
 

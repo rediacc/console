@@ -15,6 +15,12 @@ export const DEFAULT_CONVERSATION_TOKEN_CAP = 200_000;
  * what the cap cannot see, calls that weigh next to nothing, such as a short loop or refused calls.
  */
 export const DEFAULT_LOOP_DEPTH = 200;
+/**
+ * Calls the model may decline in one conversation before it takes no more. A declined call is charged
+ * nothing while the provider may bill its prompt, about 0.05 USD for a tool list of 20,000 tokens
+ * written to the cache. Five leave a person room to put a question another way and keep that near 0.25 USD.
+ */
+export const DEFAULT_DECLINED_CALLS = 5;
 /** 20 USD of credit per org per UTC day; D5 names the cap without a number. */
 export const DEFAULT_DAILY_CREDIT_CAP = 20_000;
 /** A reservation uncommitted after this long is committed in full by the alarm (D6). */
@@ -31,6 +37,7 @@ export interface LedgerLimits {
   maxStreams: number;
   conversationTokenCap: number;
   loopDepth: number;
+  declinedCalls: number;
   dailyCreditCap: number;
 }
 
@@ -38,6 +45,7 @@ export const DEFAULT_LIMITS: LedgerLimits = {
   maxStreams: DEFAULT_MAX_STREAMS,
   conversationTokenCap: DEFAULT_CONVERSATION_TOKEN_CAP,
   loopDepth: DEFAULT_LOOP_DEPTH,
+  declinedCalls: DEFAULT_DECLINED_CALLS,
   dailyCreditCap: DEFAULT_DAILY_CREDIT_CAP,
 };
 
@@ -55,7 +63,8 @@ export type RefusalCode =
   | 'DAILY_CAP'
   | 'TOO_MANY_STREAMS'
   | 'CONVERSATION_TOKEN_CAP'
-  | 'LOOP_DEPTH';
+  | 'LOOP_DEPTH'
+  | 'DECLINED_CALLS';
 
 export interface ReserveRequest {
   reservationId: string;
@@ -77,6 +86,8 @@ export interface TokenCounts {
   cacheReadTokens?: number;
   /** Prompt tokens written to the provider's prompt cache, priced at the row's cache write rate. */
   cacheWriteTokens?: number;
+  /** The model declined the call before any output, so it is charged nothing and counts as declined. */
+  declined?: boolean;
 }
 
 /** One committed change, as `ai_credit_ledger` takes it (private/account/src/db/schema.ts). */
@@ -111,6 +122,7 @@ export const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS reservations (id TEXT PRIMARY KEY, credits INTEGER NOT NULL, user_id TEXT NOT NULL, conversation_id TEXT NOT NULL, model TEXT NOT NULL, tier TEXT NOT NULL, est_tokens INTEGER NOT NULL, price_version INTEGER NOT NULL, created_ms INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS daily (day TEXT PRIMARY KEY, credits INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS conversations (id TEXT PRIMARY KEY, tokens INTEGER NOT NULL, calls INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS declines (conversation_id TEXT PRIMARY KEY, calls INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS history_outbox (id TEXT PRIMARY KEY, org_id TEXT NOT NULL, row_json TEXT NOT NULL)`,
 ] as const;

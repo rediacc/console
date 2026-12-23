@@ -183,11 +183,17 @@ export class CreditLedgerCore {
   /**
    * Why a conversation takes no further call that can weigh `weight` (worstCaseWeight), if it does not.
    * It ends once its calls have cost the cap, a call still open counted at its worst case; the last call
-   * let in can pass the cap, by no more than its own worst case.
+   * let in can pass the cap, by no more than its own worst case. It ends too after a few declined calls,
+   * which are charged nothing.
    */
   private conversationRefusal(conversationId: string, weight: number): RefusalCode | undefined {
     const known = this.one('SELECT tokens, calls FROM conversations WHERE id = ?', conversationId);
     if (num(known?.calls) >= this.limits.loopDepth) return 'LOOP_DEPTH';
+    const declines = this.one(
+      'SELECT calls FROM declines WHERE conversation_id = ?',
+      conversationId
+    );
+    if (num(declines?.calls) >= this.limits.declinedCalls) return 'DECLINED_CALLS';
     const open = this.one(
       'SELECT COALESCE(SUM(est_tokens), 0) AS w FROM reservations WHERE conversation_id = ?',
       conversationId
@@ -245,6 +251,15 @@ export class CreditLedgerCore {
       maxTokens,
       priceVersion: PRICE_TABLE_VERSION,
     };
+  }
+
+  /** Counts a call the model declined against its conversation. */
+  private countDecline(conversationId: string, usage: TokenCounts | undefined): void {
+    if (usage?.declined !== true) return;
+    this.sql.exec(
+      'INSERT INTO declines (conversation_id, calls) VALUES (?, 1) ON CONFLICT(conversation_id) DO UPDATE SET calls = calls + 1',
+      conversationId
+    );
   }
 
   /** Frees a reservation without charging, for a call that never reached the provider. */
@@ -315,6 +330,7 @@ export class CreditLedgerCore {
       weight,
       String(res.conversation_id)
     );
+    this.countDecline(String(res.conversation_id), reported);
     return {
       ok: true,
       charged,

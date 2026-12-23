@@ -142,7 +142,9 @@ describe('AiEgress commit and release', () => {
       const { egress, calls, settle } = setup({ upstream });
       await (await egress.fetch(chat(valid({ stream: true })))).text();
       await settle();
-      expect(calls.commits.map((c) => c.usage)).toEqual([{ promptTokens: 0, completionTokens: 0 }]);
+      expect(calls.commits.map((c) => c.usage)).toEqual([
+        { promptTokens: 0, completionTokens: 0, declined: true },
+      ]);
       expect(calls.releases).toHaveLength(0);
     }
   });

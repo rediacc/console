@@ -167,6 +167,7 @@ describe('AiEgress reserve', () => {
     ['TOO_MANY_STREAMS', 429],
     ['CONVERSATION_TOKEN_CAP', 429],
     ['LOOP_DEPTH', 429],
+    ['DECLINED_CALLS', 429],
   ] as const)(
     'answers the ledger refusal %s with %i and never reaches the gateway',
     async (code, status) => {

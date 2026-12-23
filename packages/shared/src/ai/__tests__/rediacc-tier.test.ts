@@ -57,7 +57,7 @@ describe('rediacc tier', () => {
     expect(rediaccChoice('standard')).toBe('rediacc:standard');
     expect(asCreditRefusalCode('INSUFFICIENT_CREDITS')).toBe('INSUFFICIENT_CREDITS');
     expect(asCreditRefusalCode('nope')).toBeUndefined();
-    expect(Object.keys(CREDIT_REFUSAL_MESSAGES)).toHaveLength(15);
+    expect(Object.keys(CREDIT_REFUSAL_MESSAGES)).toHaveLength(16);
   });
 });
 

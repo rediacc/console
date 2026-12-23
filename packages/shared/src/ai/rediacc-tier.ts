@@ -92,6 +92,7 @@ export const CREDIT_REFUSAL_MESSAGES = {
   TOO_MANY_STREAMS: 'Too many AI responses are running at once for this organization.',
   CONVERSATION_TOKEN_CAP: 'This conversation reached its usage limit. Start a new one.',
   LOOP_DEPTH: 'This conversation reached its call limit. Start a new one.',
+  DECLINED_CALLS: 'The model declined several times in this conversation. Start a new one.',
   'route-not-allowed': 'The Rediacc AI endpoint refused this request path.',
   'ai-unconfigured': 'Rediacc AI is not configured in this region.',
   'body-too-large': 'The request is too large for the Rediacc AI endpoint.',

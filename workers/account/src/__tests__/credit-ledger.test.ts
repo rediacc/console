@@ -485,17 +485,44 @@ describe('a long premium conversation', () => {
     }));
   });
 
-  it('control: calls that weigh nothing, such as refused ones, end at the call count', () => {
+  it('control: calls that weigh nothing end at the call count', () => {
     const core = funded(1_000_000);
-    const refused = { promptTokens: 0, completionTokens: 0 };
+    const nothing = { promptTokens: 0, completionTokens: 0 };
     let calls = 0;
     let answer = core.reserve(request('r0'), NOW, false);
     while (answer.ok && calls < 1000) {
-      core.commit(`r${calls}`, refused, NOW);
+      core.commit(`r${calls}`, nothing, NOW);
       calls += 1;
       answer = core.reserve(request(`r${calls}`), NOW, false);
     }
     expect(answer).toEqual({ ok: false, code: 'LOOP_DEPTH' });
     expect(calls).toBe(DEFAULT_LIMITS.loopDepth);
+  });
+});
+
+describe('calls the model declined', () => {
+  const DECLINED = { promptTokens: 0, completionTokens: 0, declined: true };
+  const ENDED = { ok: false, code: 'DECLINED_CALLS' };
+
+  it('end their conversation after a few, charged nothing, and leave another one alone', () => {
+    const core = funded(10_000);
+    for (let n = 0; n < DEFAULT_LIMITS.declinedCalls; n += 1) {
+      // An answered call between two declined ones does not start the count again.
+      expect(core.reserve(request(`a${n}`), NOW, false).ok).toBe(true);
+      core.commit(`a${n}`, { promptTokens: 0, completionTokens: 0 }, NOW);
+      expect(core.reserve(request(`d${n}`), NOW, false).ok).toBe(true);
+      expect(core.commit(`d${n}`, DECLINED, NOW)).toMatchObject({ ok: true, charged: 0 });
+    }
+    expect(core.reserve(request('next'), NOW, false)).toEqual(ENDED);
+    expect(core.reserve(request('other', { conversationId: 'c2' }), NOW, false).ok).toBe(true);
+  });
+
+  it('control: answered calls and calls without a report are not counted', () => {
+    const core = funded(100_000);
+    for (let n = 0; n <= DEFAULT_LIMITS.declinedCalls; n += 1) {
+      expect(core.reserve(request(`r${n}`), NOW, false).ok).toBe(true);
+      core.commit(`r${n}`, n % 2 ? undefined : { promptTokens: 5, completionTokens: 1 }, NOW);
+    }
+    expect(core.reserve(request('next'), NOW, false).ok).toBe(true);
   });
 });

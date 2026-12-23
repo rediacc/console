@@ -143,14 +143,14 @@ export function streamFacts(lines: string[], facts: AnswerFacts): AnswerFacts {
 
 /**
  * The usage a finished call is booked with, or undefined to book its reservation in full. A call
- * declined before any output is booked with none, whether or not it reported usage. A Messages stream cut before its final counts is
- * booked with the prompt it reported and its whole output cap `maxTokens`, since thinking it never
+ * declined before any output is booked with none and marked, whether or not it reported usage. A Messages
+ * stream cut before its final counts is booked with the prompt it reported and its whole output cap `maxTokens`, since thinking it never
  * showed is billed too; the nightly reconcile returns what the gateway log says was not used.
  */
 export function bookedUsage(
   { usage, declined, started, open }: AnswerFacts,
   maxTokens: number
 ): CreditTokenCounts | undefined {
-  if (declined && !started) return { promptTokens: 0, completionTokens: 0 };
+  if (declined && !started) return { promptTokens: 0, completionTokens: 0, declined: true };
   return usage && open ? { ...usage, completionTokens: maxTokens } : usage;
 }
