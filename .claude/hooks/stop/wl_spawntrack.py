@@ -171,8 +171,25 @@ def spawn_events(doc, items, owned, me8):
     return [add, lease_event(add["id"], me8, aid, until_stamp(), note)], add["id"]
 
 
+def send_failed(doc) -> bool:
+    """Whether the harness reports that a SendMessage reached nobody (`success: false`, for example an agent whose worktree is gone). An answer in another shape is no failure."""
+    answer = doc.get("tool_response")
+    if isinstance(answer, list):
+        answer = next(
+            (b.get("text") for b in answer if isinstance(b, dict) and b.get("text")), None
+        )
+    if isinstance(answer, str):
+        try:
+            answer = json.loads(answer)
+        except ValueError:
+            return False
+    return isinstance(answer, dict) and answer.get("success") is False
+
+
 def resend_events(doc, items, me8):
     """(events, item_id) for a SendMessage payload: a lease renewal of the open item tracking the recipient, or ([], None)."""
+    if send_failed(doc):
+        return [], None
     tin = doc.get("tool_input") if isinstance(doc.get("tool_input"), dict) else {}
     to = str(tin.get("to") or "").strip()
     if not to:

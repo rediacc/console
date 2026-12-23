@@ -236,6 +236,28 @@ evs, rid = ST.resend_events(send, ITEMS, ME)
 check("send to an untracked agent: nothing", (evs, rid), ([], None))
 done = [rec(A, state="x", lease_workers=[AID])]
 check("send to an agent whose item is done: nothing", ST.resend_events(send, done, ME), ([], None))
+# The harness answered `success: false` for an agent whose worktree was gone (2026-12-23), and the dead agent's item was leased to it again.
+undelivered = {"success": False, "message": "could not be resumed: its worktree no longer exists"}
+for label, answer in (
+    ("an object", undelivered),
+    ("a JSON text", json.dumps(undelivered)),
+    ("a text block", [{"type": "text", "text": json.dumps(undelivered)}]),
+):
+    check(
+        "a send that reached nobody (%s) renews nothing" % label,
+        ST.resend_events({**send, "tool_response": answer}, tracked, ME),
+        ([], None),
+    )
+for label, answer in (
+    ("delivered", {"success": True}),
+    ("no JSON", "queued"),
+    ("no answer", None),
+):
+    check(
+        "CONTROL: a send answered with %s still renews" % label,
+        ST.resend_events({**send, "tool_response": answer}, tracked, ME)[1],
+        A,
+    )
 
 
 # ---- the member, end to end against a disposable store
