@@ -356,4 +356,9 @@ export const RULE_EXEMPT: readonly { rule: string; where: string; reason: string
     where: 'pages.pricing.table.values.uptime',
     reason: '{{percent}} there is the SLA uptime, not the annual saving',
   },
+  {
+    rule: 'annual-saving-percent',
+    where: 'pages.pricing.without.provider.cheaper',
+    reason: "{{percent}} there is a provider's backup surcharge on the server price, not the annual saving",
+  },
 ];
