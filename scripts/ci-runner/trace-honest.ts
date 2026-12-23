@@ -85,6 +85,7 @@ import {
   judgeKey,
   RECEIPT_VERSION,
   type Receipt,
+  readCommit,
   receiptsPath,
   straceVersion,
   validity,
@@ -172,24 +173,31 @@ export interface QuickSelection {
   selected: Array<{ id: string; why: string }>;
   /** Traced gates whose drift was read against the run's base, not since their own trace tree (0 under `full`). */
   sinceBase: number;
+  /** Gates holding a valid receipt whose drift was read since the commit their receipt was traced at (0 under `full`). */
+  sinceReceipt: number;
   /** Touched gates dropped because their trace receipt still matches (always empty under `full`). */
   judged: string[];
 }
 
-/** Splits the touched half into the gates still to judge and the ones whose trace receipt (trace-receipt.ts `validity`) still matches their lock entry, leaf closure and the judge `judge`. Only the touched gates are fingerprinted. */
+/** Splits the touched half into the gates still to judge and the ones whose trace receipt (trace-receipt.ts `validity`) still matches their lock entry, leaf closure and the judge `judge`. quickSelection asks about every candidate: `judged` counts the touched ones, `readAt` holds each valid receipt's commit. */
 export function dropReceipted<T extends { id: string }>(
   touched: readonly T[],
   receipts: ReadonlyMap<string, Receipt>,
   byId: ReadonlyMap<string, LockEntry>,
   fingerprintOf: (e: LockEntry) => Fingerprint,
   judge: string
-): { kept: T[]; judged: string[] } {
+): { kept: T[]; judged: string[]; readAt: Map<string, string> } {
   const ids = new Set(touched.map((t) => t.id));
   const mine = new Map([...receipts].filter(([id]) => ids.has(id)));
   const valid = new Set(validity(mine, byId, fingerprintOf, judge).valid);
   return {
     kept: touched.filter((t) => !valid.has(t.id)),
     judged: touched.filter((t) => valid.has(t.id)).map((t) => t.id),
+    readAt: new Map(
+      [...mine].flatMap(([id, r]): [string, string][] =>
+        valid.has(id) && r.readAt !== undefined ? [[id, r.readAt]] : []
+      )
+    ),
   };
 }
 
@@ -217,7 +225,9 @@ export function writeCleanReceipts(
   root: string,
   clean: ReadonlyArray<{ id: string; fp: Fingerprint; wallS: number }>,
   judge: string,
-  judgeNow: () => string
+  judgeNow: () => string,
+  /** `readCommit` taken before the first trace; recorded only when it still answers the same now. */
+  readBefore?: string
 ): number {
   try {
     if (judgeNow() !== judge) {
@@ -228,6 +238,8 @@ export function writeCleanReceipts(
     }
     const head = git(root, ['rev-parse', 'HEAD'])?.trim() ?? '';
     const at = new Date().toISOString();
+    const readAt =
+      readBefore !== undefined && readCommit(root) === readBefore ? readBefore : undefined;
     const rows = clean.map((c) => {
       const r: Receipt = {
         v: RECEIPT_VERSION,
@@ -240,6 +252,7 @@ export function writeCleanReceipts(
         at,
         cpuS: null,
         wallS: c.wallS,
+        ...(readAt === undefined ? {} : { readAt }),
       };
       return `${JSON.stringify(r)}\n`;
     });
@@ -256,6 +269,8 @@ export function writeCleanReceipts(
 
 /**
  * The `--quick` selection. The touched half is touchedCandidates. The drift half (import-drift.ts) reads, by default, only the imports THIS change added to a gate's declared modules: it diffs from `base`, the run's merge base, not from each gate's ledger tree. An import gained in an EARLIER change was that change's run to catch, and `full` (`--quick --full`) reads it again since each trace. Read since the ledger trees, one runner file changed on 2026-12-08 re-traced 79 gates whose declared globs it did not even need to touch, check:ci-account-server among them, and the gate was still running at 29 minutes (#4580b320).
+ *
+ * A gate dropped on its receipt is read since the commit that receipt was traced at (`readAt`): an import its modules held then was under the trace that found it clean. Read since the push base instead, 18,086 changed files back, 121 gates holding a valid receipt were traced again on every run, one of them for 720 s of a 600 s budget (2026-12-23). An import gained after the receipt still selects the gate. A receipt with no `readAt`, or one whose commit this clone does not hold, is read since the base.
  */
 export function quickSelection(
   candidates: readonly LockEntry[],
@@ -272,33 +287,46 @@ export function quickSelection(
   drop?: (touched: Array<{ id: string; why: string }>) => {
     kept: Array<{ id: string; why: string }>;
     judged: string[];
+    readAt: ReadonlyMap<string, string>;
   }
 ): QuickSelection {
   const touched = touchedCandidates(candidates, baseLock, changed, leafFilesOf);
-  const split = !full && drop !== undefined ? drop(touched) : { kept: touched, judged: [] };
-  const selected = split.kept;
+  // The untouched gates are asked about too: one that holds a valid receipt is read since that receipt, as a dropped one is.
+  const hit = new Set(touched.map((x) => x.id));
+  const still = candidates.filter((e) => !hit.has(e.id)).map(({ id }) => ({ id, why: '' }));
+  const split = !full && drop !== undefined ? drop([...touched, ...still]) : undefined;
+  const selected = split === undefined ? touched : split.kept.filter((x) => hit.has(x.id));
   // A dropped gate stays open to the drift half: its receipt does not cover its declared modules.
   const have = new Set(selected.map((x) => x.id));
   const rows = candidates.flatMap((e) => {
     const row = ledger[e.id];
     if (have.has(e.id) || e.pathsOrigin !== 'traced' || row?.verdict !== 'paths') return [];
-    return [{ e, tree: full ? row.tree : base }];
+    return [{ e, tree: full ? row.tree : (split?.readAt.get(e.id) ?? base) }];
   });
-  const gained = gainedOf(rows);
-  for (const { e } of rows) {
+  const gained = new Map(gainedOf(rows));
+  // Null is a commit this clone does not hold: unknown, never "no import gained". The base is one it does hold.
+  const lost = rows.filter(
+    (r) => !full && r.tree !== base && (gained.get(r.e.id) ?? null) === null
+  );
+  if (lost.length > 0) {
+    for (const r of lost) r.tree = base;
+    for (const [id, g] of gainedOf(lost)) gained.set(id, g);
+  }
+  for (const { e, tree } of rows) {
     const g = gained.get(e.id);
     if (g !== null && g !== undefined && g.length > 0)
       selected.push({
         id: e.id,
-        why: `its declared modules gained ${g.length} import(s) outside its paths since ${full ? 'its trace' : 'the base'} (${g.slice(0, 2).join(', ')})`,
+        why: `its declared modules gained ${g.length} import(s) outside its paths since ${full ? 'its trace' : tree === base ? 'the base' : 'its receipt'} (${g.slice(0, 2).join(', ')})`,
       });
   }
   // A dropped gate the drift half took back is judged in this run, so it is not counted as already judged.
   const chosen = new Set(selected.map((x) => x.id));
   return {
     selected,
-    sinceBase: full ? 0 : rows.length,
-    judged: split.judged.filter((id) => !chosen.has(id)),
+    sinceBase: full ? 0 : rows.filter((r) => r.tree === base).length,
+    sinceReceipt: full ? 0 : rows.filter((r) => r.tree !== base).length,
+    judged: (split?.judged ?? []).filter((id) => hit.has(id) && !chosen.has(id)),
   };
 }
 
@@ -1218,6 +1246,10 @@ async function main(argv: string[]): Promise<number> {
       console.error(
         `trace-honest: ${q.judged.length} touched gate(s) already judged clean at their current lock entry and leaf closure (trace receipts); \`--quick --full\` judges them again`
       );
+    if (q.sinceReceipt > 0)
+      console.error(
+        `trace-honest: import drift of ${q.sinceReceipt} receipted gate(s) read since the commit each receipt was traced at`
+      );
     if (q.sinceBase > 0)
       console.error(
         `trace-honest: import drift of ${q.sinceBase} traced gate(s) read since the base (${mergeBase.slice(0, 10)}), NOT since each gate's own trace; \`--quick --full\` reads it since each trace`
@@ -1275,6 +1307,7 @@ async function main(argv: string[]): Promise<number> {
   const deadline = args.budgetS > 0 ? Date.now() + args.budgetS * 1000 : Number.POSITIVE_INFINITY;
   const unreached: Array<{ id: string; state: string }> = [];
   const clean: Array<{ id: string; fp: Fingerprint; wallS: number }> = [];
+  const readBefore = receiptsFile === undefined ? undefined : readCommit(args.root);
   if (args.mode !== 'sparse') {
     const ownClosure = needsClosure(SELF_ID, lockById);
     // Size the pool to the disk before any trace starts: fewer jobs when the full width would not fit, an at-once refusal when not even one does.
@@ -1362,7 +1395,7 @@ async function main(argv: string[]): Promise<number> {
       }
     );
     if (receiptsFile !== undefined && clean.length > 0)
-      writeCleanReceipts(receiptsFile, args.root, clean, judge as string, judgeNow);
+      writeCleanReceipts(receiptsFile, args.root, clean, judge as string, judgeNow, readBefore);
   }
   if (args.mode !== 'trace') {
     const cost = costOf(args.root);
@@ -1911,6 +1944,144 @@ async function selftest(): Promise<number> {
       ids(rDrift).split(',').includes('r:ok') && rDrift.judged.length === 0,
       `CONTROL: a receipted gate whose declared modules drifted is still judged, and not counted as already judged (got ${ids(rDrift)}; judged ${rDrift.judged.join() || 'none'})`
     );
+    {
+      // THE RECEIPT'S COMMIT. The oracle answers as git would: every gate gained an import since BASE, `late` ones gained another since their receipt's commit, and commit GONE is not in this clone.
+      const ridsAt = ['a:early', 'a:late', 'a:gone', 'a:none', 'a:still'];
+      const at: Record<string, string> = {
+        'a:early': 'R1',
+        'a:late': 'R1',
+        'a:gone': 'GONE',
+        'a:still': 'R1',
+      };
+      const rcAt = new Map(
+        ridsAt.map((id) => [id, { ...rc(id), ...(at[id] === undefined ? {} : { readAt: at[id] }) }])
+      );
+      const byIdAt = new Map(ridsAt.map((id) => [id, { ...entry, id, paths: [`${id}/**`] }]));
+      const asked: string[] = [];
+      const atPick = (full: boolean): QuickSelection =>
+        quickSelection(
+          [...byIdAt.values()],
+          // a:still is untouched: its entry is the base's.
+          new Map([['a:still', byIdAt.get('a:still') as LockEntry]]),
+          new Set(),
+          () => new Set(),
+          Object.fromEntries(ridsAt.map((id) => [id, { tree: 't0', verdict: 'paths' }])),
+          (rows) =>
+            new Map(
+              rows.map((r) => {
+                asked.push(`${r.e.id}@${r.tree}`);
+                if (r.tree === 'GONE') return [r.e.id, null];
+                return [r.e.id, r.tree !== 'R1' || r.e.id === 'a:late' ? ['z.ts'] : []];
+              })
+            ),
+          'BASE',
+          full,
+          (t) => dropReceipted(t, rcAt, byIdAt, fpOf, 'J')
+        );
+      const q = atPick(false);
+      check(
+        !ids(q).includes('a:early') &&
+          !ids(q).includes('a:still') &&
+          q.judged.join() === 'a:early' &&
+          asked[0] === 'a:early@R1',
+        `receipt drift: an import gained before the receipt's commit does not select the gate again, touched or not (got ${ids(q)}; judged ${q.judged.join() || 'none'})`
+      );
+      check(
+        q.selected.some((x) => x.id === 'a:late' && x.why.includes('its receipt')),
+        `CONTROL: an import gained after the receipt still selects the gate (got ${ids(q)})`
+      );
+      check(
+        ids(q).includes('a:gone') &&
+          asked.join().endsWith('a:gone@GONE,a:none@BASE,a:still@R1,a:gone@BASE') &&
+          q.sinceReceipt === 3 &&
+          q.sinceBase === 2,
+        `CONTROL: a receipt whose commit this clone lacks, or that names none, is read since the base (asked ${asked.join()})`
+      );
+      asked.length = 0;
+      const f = atPick(true);
+      check(
+        ids(f) === ridsAt.join() && f.sinceReceipt === 0 && asked.join() === 'a:still@t0',
+        `CONTROL: --quick --full reads no drift from a receipt (got ${ids(f)}; asked ${asked.join() || 'none'})`
+      );
+    }
+    {
+      // The same through git and import-drift.ts, on a repository with a base, a receipt commit and a later one.
+      const rdir = fs.mkdtempSync(path.join(os.tmpdir(), 'trace-honest-at-'));
+      try {
+        const g = (...a: string[]): string =>
+          git(rdir, ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a]) ?? '';
+        const commit = (text: string): string => {
+          fs.writeFileSync(path.join(rdir, 'd/mod.ts'), text);
+          g('add', '-A');
+          g('commit', '-qm', 'c');
+          return g('rev-parse', 'HEAD');
+        };
+        fs.mkdirSync(path.join(rdir, 'd'));
+        for (const n of ['x', 'y', 'z'])
+          fs.writeFileSync(path.join(rdir, `${n}.ts`), 'export {};\n');
+        g('init', '-q');
+        const baseAt = commit("import '../x.js';\n");
+        const receiptAt = commit("import '../x.js';\nimport '../y.js';\n");
+        const e: LockEntry = { ...entry, id: 'at', paths: ['d/**', 'x.ts'], leaves: [] };
+        const file = path.join(rdir, '.git', 'receipts.jsonl');
+        const write = (before: string | undefined): Receipt | undefined => {
+          writeCleanReceipts(
+            file,
+            rdir,
+            [{ id: 'at', fp: fpOf(e), wallS: 1 }],
+            'J',
+            () => 'J',
+            before
+          );
+          return foldReceipts(fs.readFileSync(file, 'utf8')).get('at');
+        };
+        const first = write(readCommit(rdir));
+        const sel = (): string => {
+          const q = quickSelection(
+            [e],
+            new Map(),
+            new Set(),
+            () => new Set(),
+            { at: { tree: baseAt, verdict: 'paths' } },
+            makeNewImports(rdir),
+            baseAt,
+            false,
+            (t) =>
+              dropReceipted(
+                t,
+                foldReceipts(fs.readFileSync(file, 'utf8')),
+                new Map([['at', e]]),
+                fpOf,
+                'J'
+              )
+          );
+          return q.selected.map((x) => x.why).join() || 'none';
+        };
+        const quiet = sel();
+        const later = "import '../x.js';\nimport '../y.js';\nimport '../z.js';\n";
+        fs.writeFileSync(path.join(rdir, 'd/mod.ts'), later);
+        const dirtyWhy = sel();
+        const dirtyAt = readCommit(rdir);
+        commit(later);
+        const committedWhy = sel();
+        check(
+          first?.readAt === receiptAt &&
+            quiet === 'none' &&
+            [dirtyWhy, committedWhy].every((w) => w.includes('since its receipt (z.ts)')),
+          `receipt drift through git: y.ts, gained before the receipt, is quiet, and z.ts, gained after it, selects the gate dirty and committed (${quiet} | ${dirtyWhy} | ${committedWhy})`
+        );
+        const moved = write(receiptAt);
+        check(
+          dirtyAt === undefined &&
+            moved !== undefined &&
+            moved.readAt === undefined &&
+            sel().includes('since the base (y.ts, z.ts)'),
+          `CONTROL: a dirty module names no commit, a HEAD moved under the traces records none, and such a receipt is read since the base (${sel()})`
+        );
+      } finally {
+        fs.rmSync(rdir, { recursive: true, force: true });
+      }
+    }
     {
       const use = (argv: string[]): string => {
         const u = receiptUse(parseArgs(argv));

@@ -8,7 +8,7 @@
  *
  * QUERY (`--valid [--json] [--tracer <command>]`). Folds the receipts file (the last row per gate wins) and recomputes each receipted gate's fingerprint at `--root` and the judge key of this checkout: `valid` names the gates whose receipt matches, `stale` the others with the reason (an older receipt format, another version of the trace judge, gone from the lock, lock entry changed, leaf-closure file changed, closure capped). A missing receipts file is zero receipts, never an error: nothing is carried. A malformed row is an error (exit 1), so the caller carries nothing rather than guess.
  *
- * THE JUDGE KEY. Every receipt names the judge that issued it: the sha256 over the code that decides a verdict (the import closure of trace-honest.ts and of this file, which holds judgeTrace, taken from the checkout this script runs from, the one whose trace-honest.ts a seed spawns), the policy files the verdict reads at `--root` (the record set path-trace.ts folds traced reads against, and carry-exempt.json, whose kinds waive reasons and whose rows decide which gates are traced at all), and the first line of `strace -V`, since the strace build decides which reads a trace sees. A stricter tracer, a changed waiver or another strace build is another judge, and `--valid` refuses every receipt the earlier judge issued (worklist #3a97744a). A receipt written through the `--tracer` seam is keyed on the seam's command in place of the trace-honest closure, so it never matches the real tracer, and matches only a `--valid --tracer` naming the same command.
+ * THE JUDGE KEY. Every receipt names the judge that issued it: the sha256 over the code that decides a verdict (the import closure of trace-honest.ts and of this file, which holds judgeTrace, less the two data files of JUDGE_DATA, taken from the checkout this script runs from, the one whose trace-honest.ts a seed spawns), the policy files the verdict reads at `--root` (the record set path-trace.ts folds traced reads against, and carry-exempt.json, whose kinds waive reasons and whose rows decide which gates are traced at all), and the first line of `strace -V`, since the strace build decides which reads a trace sees. A stricter tracer, a changed waiver or another strace build is another judge, and `--valid` refuses every receipt the earlier judge issued (worklist #3a97744a). A receipt written through the `--tracer` seam is keyed on the seam's command in place of the trace-honest closure, so it never matches the real tracer, and matches only a `--valid --tracer` naming the same command.
  *
  * WHERE. `<git common dir>/rediacc-trace-receipts.jsonl`: untracked, shared by the main checkout and its lease trees. A receipt is content-addressed, so one written in a lease matches the main checkout exactly when the gate's lock entry and closure files are byte-identical there.
  *
@@ -37,6 +37,13 @@ export const JUDGE_CODE: readonly string[] = [
   'scripts/ci-runner/trace-honest.ts',
   'scripts/ci-runner/trace-receipt.ts',
 ];
+/**
+ * Two files of that closure that hold no judging code, and are left out of the key. manifest.ts reaches it through `import type` alone (exec.ts, gate-timeout.ts, pool.ts), which loads nothing; trace-ledger.ts tells `--quick` which gates to look at and a rotation what each costs, never whether a trace is clean. With them in, one re-traced gate voided every receipt (2026-12-23: 285 at once). What a manifest edit does change, a gate's own lock entry, is that receipt's `entry` hash. trace-receipt.test.ts holds both reasons against the real files.
+ */
+export const JUDGE_DATA: readonly string[] = [
+  'scripts/ci-runner/manifest.ts',
+  'scripts/ci-runner/trace-ledger.ts',
+];
 /** The policy files at `--root` a verdict reads: the record set (path-trace.ts readRecordGlobs) and carry-exempt.json (trace-honest.ts candidates, path-trace.ts waiver kinds). */
 export const JUDGE_POLICY: readonly string[] = [
   path.relative('.', policyPath('record-paths.json', '.')),
@@ -59,6 +66,8 @@ export interface Receipt {
   at: string;
   cpuS: number | null;
   wallS: number;
+  /** The commit whose JS and TS files the trace read (`readCommit`), absent when they were dirty or HEAD moved. trace-honest.ts reads the gate's import drift since it; without it, since the push base. */
+  readAt?: string;
 }
 
 export interface Fingerprint {
@@ -100,6 +109,18 @@ export function closureHash(root: string, files: Iterable<string>): string {
   return sha256(lines.join(''));
 }
 
+/** HEAD, when no tracked JS or TS file of the work tree differs from it: the commit that names what a trace started now reads. Undefined when one differs or git answers neither question. Submodule files are no declared module (import-drift.ts lists the console's own), so a moved gitlink does not count. */
+export function readCommit(root: string): string | undefined {
+  const git = (args: string[]): string | undefined => {
+    const r = spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 1 << 28 });
+    return r.status === 0 ? r.stdout : undefined;
+  };
+  const head = git(['rev-parse', '--verify', 'HEAD'])?.trim();
+  const dirty = git(['diff', '--name-only', '--ignore-submodules=all', 'HEAD', '--']);
+  if (head === undefined || head === '' || dirty === undefined) return undefined;
+  return dirty.split('\n').some((f) => /\.(m|c)?[jt]sx?$/.test(f)) ? undefined : head;
+}
+
 export function fingerprint(root: string, entry: LockEntry): Fingerprint {
   const closure = leafClosure(root, entry.leaves ?? []);
   return {
@@ -138,8 +159,9 @@ export function judgeKey(o: {
       throw new Error(
         `the trace judge is not at ${o.codeRoot} (found ${closure.files.size} of ${JUDGE_CODE.join(', ')})`
       );
-    code = `code\0${closureHash(o.codeRoot, closure.files)}`;
-    files = closure.files.size;
+    const judging = [...closure.files].filter((f) => !JUDGE_DATA.includes(f));
+    code = `code\0${closureHash(o.codeRoot, judging)}`;
+    files = judging.length;
   } else code = `seam\0${sha256(o.tracer)}`;
   const policy = `policy\0${closureHash(o.policyRoot, JUDGE_POLICY)}`;
   return { key: sha256(`${code}\n${policy}\nstrace\0${o.strace}\n`), files };
@@ -352,6 +374,7 @@ function seed(a: Args): number {
       continue;
     }
     const before = fingerprint(a.root, e);
+    const readBefore = readCommit(a.root);
     const cpu0 = childCpuSeconds();
     const t0 = Date.now();
     const r =
@@ -403,6 +426,7 @@ function seed(a: Args): number {
       cpuS,
       wallS,
     };
+    if (readBefore !== undefined && readCommit(a.root) === readBefore) receipt.readAt = readBefore;
     // tree-write: safe appends the receipt row to the receipts file the caller named, which lives under the git common dir or a test's temp dir, not the work tree
     fs.appendFileSync(file, `${JSON.stringify(receipt)}\n`);
     console.log(`trace-receipt: WROTE ${id} (${cost}; ${after.files} closure file(s))`);

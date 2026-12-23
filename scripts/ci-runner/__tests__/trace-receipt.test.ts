@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { LOCK_REL, REPO_ROOT, traceRefusal } from '../path-trace';
+import { leafClosure } from '../quick-select';
 import type { LockEntry } from '../trace-judge';
 import {
   byCode,
@@ -16,6 +17,7 @@ import {
   fingerprint,
   foldReceipts,
   JUDGE_CODE,
+  JUDGE_DATA,
   JUDGE_POLICY,
   judgeKey,
   judgeTrace,
@@ -136,8 +138,12 @@ try {
   const jroot = path.join(tmp, 'judge');
   for (const rel of JUDGE_CODE) {
     fs.mkdirSync(path.dirname(path.join(jroot, rel)), { recursive: true });
-    fs.writeFileSync(path.join(jroot, rel), "import { j } from './trace-judge.js';\n");
+    fs.writeFileSync(
+      path.join(jroot, rel),
+      "import { j } from './trace-judge.js';\nimport { TRACE_LEDGER } from './trace-ledger.js';\nimport type { GateSpec } from './manifest.js';\n"
+    );
   }
+  for (const rel of JUDGE_DATA) fs.writeFileSync(path.join(jroot, rel), 'export const d = 1;\n');
   fs.writeFileSync(path.join(jroot, 'scripts/ci-runner/trace-judge.ts'), 'export const j = 1;\n');
   for (const rel of JUDGE_POLICY) {
     fs.mkdirSync(path.dirname(path.join(jroot, rel)), { recursive: true });
@@ -154,9 +160,38 @@ try {
   fs.writeFileSync(path.join(jroot, 'unrelated.ts'), 'export const u = 2;\n');
   check('CONTROL: a file outside the judge leaves the judge key', key() === k0);
   check('CONTROL: the same judge computes the same key twice', key() === k0);
+  // The data files are in the closure and out of the key; a manifest edit that reaches a gate voids that gate alone, by its entry hash.
+  const reached = leafClosure(jroot, JUDGE_CODE).files;
+  for (const rel of JUDGE_DATA) {
+    fs.writeFileSync(path.join(jroot, rel), 'export const d = 2;\n');
+    check(
+      `a change to ${rel}, which the closure reaches, leaves the judge key`,
+      reached.has(rel) && key() === k0
+    );
+  }
+  const two = new Map(
+    ['g1', 'g2'].map((id) => [id, { ...entry, id, leaves: [] } satisfies LockEntry])
+  );
+  const twoReceipts = new Map(
+    [...two].map(([id, e]) => {
+      const f = fingerprint(tmp, e);
+      return [id, { ...r, gate: id, judge: k0, entry: f.entry, closure: f.closure }];
+    })
+  );
+  const edited = new Map(two).set('g1', { ...two.get('g1')!, paths: ['a', 'new'] });
+  const byEntry = validity(twoReceipts, edited, (e) => fingerprint(tmp, e), key());
+  check(
+    `a changed lock entry voids the receipt of its own gate and no other (${JSON.stringify(byEntry)})`,
+    byEntry.valid.join() === 'g2' && String(byEntry.stale.g1).includes('lock entry')
+  );
   fs.appendFileSync(path.join(jroot, JUDGE_CODE[0]), '// stricter\n');
   const k1 = key();
   check('a stricter trace-honest.ts moves the judge key', k1 !== k0);
+  const allVoid = validity(twoReceipts, two, (e) => fingerprint(tmp, e), k1);
+  check(
+    `a change of the judging code voids every receipt (${allVoid.valid.length} left of ${twoReceipts.size})`,
+    allVoid.valid.length === 0 && Object.keys(allVoid.stale).length === twoReceipts.size
+  );
   fs.appendFileSync(path.join(jroot, 'scripts/ci-runner/trace-judge.ts'), '// stricter\n');
   const k2 = key();
   check('a change to a file the tracer imports moves the judge key', k2 !== k1);
@@ -173,6 +208,46 @@ try {
   );
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
+}
+
+// Why JUDGE_DATA may stay out of the key, held against the real judge: nothing in its closure loads manifest.ts, and the ledger reaches trace-honest.ts only as the row table of quickSelection and the cost table of a rotation.
+{
+  const closure = leafClosure(REPO_ROOT, JUDGE_CODE);
+  const code = [...closure.files].filter((f) => !JUDGE_DATA.includes(f));
+  const loaders = (text: string, name: string): string[] =>
+    [...text.matchAll(/^\s*(?:import|export)\s[^'"`;]*?from\s*['"]([^'"]+)['"]/gm)]
+      .filter(
+        (m) => new RegExp(`/${name}(\\.js|\\.ts)?$`).test(m[1]) && !/^\s*import\s+type\b/.test(m[0])
+      )
+      .map((m) => m[0].trim());
+  const loading = (name: string): string[] =>
+    code.filter((f) => loaders(fs.readFileSync(path.join(REPO_ROOT, f), 'utf8'), name).length > 0);
+  check(
+    `both data files are in the real closure, so leaving them out matters (${closure.files.size} files)`,
+    JUDGE_DATA.every((f) => closure.files.has(f)) && code.length > JUDGE_CODE.length
+  );
+  check(
+    `no judging file loads manifest.ts, type imports aside (${loading('manifest').join() || 'none'})`,
+    loading('manifest').length === 0
+  );
+  check(
+    'CONTROL: a value import of manifest.ts is seen, a type import is not',
+    loaders("import { GATES } from './manifest';\n", 'manifest').length === 1 &&
+      loaders("import type { GateSpec } from './manifest';\n", 'manifest').length === 0
+  );
+  const honest = fs.readFileSync(path.join(REPO_ROOT, JUDGE_CODE[0]), 'utf8');
+  const uses = honest
+    .split('\n')
+    .filter((l) => l.includes('TRACE_LEDGER'))
+    .map((l) => l.trim());
+  check(
+    `trace-ledger.ts is loaded by trace-honest.ts alone, for the selection and the rotation (${uses.length} line(s))`,
+    loading('trace-ledger').join() === JUDGE_CODE[0] &&
+      uses.length === 3 &&
+      uses[0].startsWith('import ') &&
+      uses[1] === 'TRACE_LEDGER,' &&
+      uses[2].includes('ledgerCost(TRACE_LEDGER)')
+  );
 }
 
 // The CLI against a fixture repository, through the real trace-honest.ts.
@@ -276,6 +351,12 @@ if (refusal !== undefined) {
     check(
       `CONTROL: the honest gate gets a receipt (rc=${honest.status}) ${honest.status === 0 ? '' : honest.err.slice(-600)}`,
       honest.status === 0 && receipted().join() === 'g:honest'
+    );
+    const headAt = spawnSync('git', ['-C', dir, 'rev-parse', 'HEAD'], { encoding: 'utf8' });
+    check(
+      'a seeded receipt names the commit it was traced at',
+      foldReceipts(fs.readFileSync(receiptsFile, 'utf8')).get('g:honest')?.readAt ===
+        headAt.stdout.trim()
     );
     const liar = cli('--gate', 'g:liar');
     check(
