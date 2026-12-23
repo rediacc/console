@@ -1186,9 +1186,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "1c69bded1e526e3501377a7212f999fad29457125182a78ad6bf044d5d1feff7"
+        "sourceHash": "cb9b797d404628b59a827c05316e65f75bbbe5a34d132e9821fa92b4604a9f80"
       },
-      "sourcesHash": "839688a790c151a6b3967607ab491e3192ec2665666ba7d8c0c292e39e3ee083"
+      "sourcesHash": "fcfc278f0f18c589325be246afe861222f852034cffab6490a8efd61108cfae1"
     },
     "config reconcile": {
       "purpose": "Rebuilds runtime state from what the machines actually hold. Fixes stale attach and routing data.",
