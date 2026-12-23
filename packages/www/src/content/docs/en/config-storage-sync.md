@@ -34,8 +34,8 @@ When the store is empty, enabling seeds it from the local config and pulls it ba
 
 A server or CI runner with no browser enrolls with a machine secret.
 
-1. Mint the secret on the **Machine secrets** page while the store is unlocked. The `RM1-` secret is shown once with its id and is scoped to the organization, a team or one config.
-2. Create an API token with the `config:enroll` scope.
+1. Mint the secret on the **Machine secrets** page while the store is unlocked. The `RM1-` secret is shown once with its id and is scoped to the team selected in the portal.
+2. Create an API token with the `config:enroll` scope for the same team. A token of another team cannot enroll the secret.
 3. Enroll:
 
 ```bash
