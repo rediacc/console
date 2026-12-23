@@ -16,11 +16,24 @@ Exit codes: 0 the pick sequence finished, 1 stopped on a conflict or a failed co
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import pathlib
 import sys
 
-from rediacc_ci.dev import git_bounded
+try:
+    from rediacc_ci.dev import git_bounded
+except ImportError:
+    # Run by path from the submodule holding the pick, `.ci` is not on the path: put it there, as lease_pytest.py does.
+    _SPEC = importlib.util.spec_from_file_location(
+        "_rediacc_paths", pathlib.Path(__file__).resolve().parents[1] / "paths.py"
+    )
+    if _SPEC is None or _SPEC.loader is None:
+        raise ImportError("cannot load the bootstrap module") from None
+    _PATHS = importlib.util.module_from_spec(_SPEC)
+    _SPEC.loader.exec_module(_PATHS)
+    _PATHS.on_sys_path(pathlib.Path(__file__).resolve().parents[2])
+    from rediacc_ci.dev import git_bounded
 
 TABLE_SUFFIX = "pkg/i18n/locales/hashes.json"
 MISSING = object()
