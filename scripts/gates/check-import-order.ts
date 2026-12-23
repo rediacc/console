@@ -27,6 +27,15 @@
  * red) and requires a listed glob-form override to exempt its file in a real biome scan. The scan itself refuses
  * to pass when biome checked fewer than MIN_FILES files, so an empty or moved include set is not a clean tree.
  *
+ * THE SCAN RUNS IN A STAGED COPY. Run in the repository, biome's project scanner (switched on by the type-aware
+ * lint rules of biome.json, whatever `--only` says) opened every ignored build output, `agent/**` and `.ci/cache`
+ * and took 2.9 GB to judge import order, which needs none of it; `--linter-enabled=false` does not stop it. So the
+ * gate copies what biome.json's `files.includes` can reach, as git sees it (tracked plus untracked and not
+ * ignored), with every `.gitignore` that governs it, into a temp dir, and runs the same biome there under the same
+ * config minus its lint rules, plugins and formatter (`stagedConfig`). The copy is a SUPERSET by root and extension; biome's
+ * own include, ignore and size rules still pick the files, so the judged set is the one a scan in place judges
+ * (2026-12-23: 8,244 files both ways). The selftest plants a tracked, an untracked, an ignored and an excluded file.
+ *
  * ---- gate ----
  * step: Import order
  * needs: node
@@ -44,6 +53,7 @@ import { validateBlockerQuality } from '../lib/blocker-validator.js';
 import { dispatchSelftest, selftestFailer } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { policyPath } from '../lib/policy-paths.js';
+import { removeTree, runDir } from '../lib/runtmp.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const BIOME = path.join(ROOT, 'node_modules', '.bin', 'biome');
@@ -229,6 +239,165 @@ export function runBiome(cwd: string, args: string[], biome: string = BIOME): Re
   }
 }
 
+/** One place biome.json's `files.includes` reaches: the literal leading path of a positive glob and the extension its last segment ends in ('' for any file). */
+export interface IncludeScope {
+  root: string;
+  ext: string;
+}
+
+/** The scopes of the positive includes. Negations are left to biome: a scope only ever widens what is staged. */
+export function includeScopes(includes: readonly string[]): IncludeScope[] {
+  return includes
+    .filter((inc) => !inc.startsWith('!'))
+    .map((inc) => ({ root: globRoot(inc), ext: path.posix.extname(inc) }));
+}
+
+const under = (file: string, root: string): boolean =>
+  root === '' || file === root || file.startsWith(`${root}/`);
+
+export function inScopes(file: string, scopes: readonly IncludeScope[]): boolean {
+  return scopes.some((s) => under(file, s.root) && file.endsWith(s.ext));
+}
+
+type BiomeConfig = Record<string, unknown> & {
+  files?: { includes?: string[] };
+  overrides?: Record<string, unknown>[];
+};
+
+/** The repository's config without what only the linter and the formatter read. Everything that decides which files are judged or how imports are sorted (`files`, `vcs`, `assist`, the parsers, the override includes) stays as written. */
+export function stagedConfig(config: BiomeConfig): BiomeConfig {
+  const { plugins: _plugins, linter: _linter, formatter: _formatter, ...rest } = config;
+  return {
+    ...rest,
+    linter: { enabled: false },
+    formatter: { enabled: false },
+    overrides: (config.overrides ?? []).map(({ plugins: _p, linter: _l, ...o }) => o),
+  };
+}
+
+/** The files git sees under `dir` (tracked, plus untracked and not ignored by a .gitignore), relative to `dir`. Run inside `dir`, so a submodule lists its own files. */
+function gitVisible(dir: string): string[] {
+  const res = spawnSync(
+    'git',
+    // `-- .` changes nothing git prints; it names the scan's extent, so path-trace.ts folds it to this directory and not to the whole tracked name set.
+    ['ls-files', '-z', '--cached', '--others', '--exclude-per-directory=.gitignore', '--', '.'],
+    { cwd: dir, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }
+  );
+  if (res.error) throw res.error;
+  if (res.status !== 0)
+    throw new Error(
+      `git ls-files in ${dir} exited ${res.status}; the gate cannot see the tree: ${res.stderr.trim()}`
+    );
+  return [...new Set(res.stdout.split('\0').filter(Boolean))];
+}
+
+/** Every directory above `rel`, the repository root ('') included. */
+function ancestors(rel: string): string[] {
+  const out: string[] = [];
+  for (let d = path.posix.dirname(rel); d !== '.'; d = path.posix.dirname(d)) out.push(d);
+  return [...out, ''];
+}
+
+/** Copy what the config's includes can reach, the ignore files that govern it and the staged config into `dest`; returns the number of candidate files. A listed file that is gone from disk, and anything that is not a regular file, is left out, as a scan in place leaves it out. */
+export function stageTree(root: string, config: BiomeConfig, dest: string): number {
+  const scopes = includeScopes(config.files?.includes ?? []);
+  const roots = [...new Set(scopes.map((s) => s.root))].filter(
+    (r, _i, all) => !all.some((o) => o !== r && under(r, o))
+  );
+  const made = new Set<string>();
+  const copy = (rel: string): boolean => {
+    const from = path.join(root, rel);
+    if (!fs.lstatSync(from, { throwIfNoEntry: false })?.isFile()) return false;
+    const to = path.join(dest, rel);
+    const dir = path.dirname(to);
+    if (!made.has(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+      made.add(dir);
+    }
+    fs.copyFileSync(from, to, fs.constants.COPYFILE_FICLONE);
+    return true;
+  };
+  let staged = 0;
+  for (const dir of new Set(roots.flatMap(ancestors))) copy(path.posix.join(dir, '.gitignore'));
+  for (const r of roots) {
+    const stat = fs.statSync(path.join(root, r), { throwIfNoEntry: false });
+    if (stat?.isDirectory()) {
+      for (const name of gitVisible(path.join(root, r))) {
+        const rel = path.posix.join(r, name);
+        if (path.posix.basename(rel) === '.gitignore') copy(rel);
+        else if (inScopes(rel, scopes) && copy(rel)) staged++;
+      }
+    } else if (stat !== undefined && copy(r)) staged++;
+  }
+  fs.writeFileSync(path.join(dest, 'biome.json'), JSON.stringify(stagedConfig(config)));
+  return staged;
+}
+
+/** Judge the tree at `root` in a staged copy, removed afterwards. */
+export function scanTree(root: string): { report: Report; staged: number } {
+  const config = JSON.parse(fs.readFileSync(path.join(root, 'biome.json'), 'utf8')) as BiomeConfig;
+  const dest = runDir('import-order-');
+  try {
+    const staged = stageTree(root, config, dest);
+    return { report: runBiome(dest, ['.']), staged };
+  } finally {
+    removeTree(dest);
+  }
+}
+
+/** The staged scan against a planted repository: it reports a misordered file git tracks and one it does not track yet, and never an ignored, an excluded or an out-of-scope one. */
+function stagedScanControl(tmp: string, fail: (m: string) => void): void {
+  const repo = path.join(tmp, 'repo');
+  const bad = "import { b } from './b';\nimport fs from 'node:fs';\n\nconsole.log(fs, b);\n";
+  const write = (rel: string, text: string) => {
+    fs.mkdirSync(path.dirname(path.join(repo, rel)), { recursive: true });
+    fs.writeFileSync(path.join(repo, rel), text);
+  };
+  write('.gitignore', 'dist/\n');
+  write('src/.gitignore', '*.local.ts\n');
+  write('src/tracked.ts', bad);
+  write('src/ordered.ts', "import fs from 'node:fs';\n\nconsole.log(fs);\n");
+  write('src/dist/built.ts', bad);
+  write('src/scratch.local.ts', bad);
+  write('src/kept.local.ts', bad);
+  write('src/skip/excluded.ts', bad);
+  write('other/outside.ts', bad);
+  write(
+    'biome.json',
+    JSON.stringify({
+      vcs: { enabled: true, clientKind: 'git', useIgnoreFile: true },
+      files: { includes: ['src/**/*.ts', '!src/skip/**'] },
+      linter: { enabled: true },
+      assist: { actions: { source: { organizeImports: { level: 'on' } } } },
+      // Not on disk: the staged config must drop it, as it holds lint rules only.
+      plugins: ['no-such-plugin.grit'],
+    })
+  );
+  for (const args of [
+    ['init', '-q'],
+    ['add', '.'],
+    // Tracked although a nested .gitignore names it: biome skips it in place, so the ignore files must be staged too.
+    ['add', '-f', 'src/kept.local.ts'],
+  ]) {
+    const res = spawnSync('git', args, { cwd: repo, encoding: 'utf8' });
+    if (res.status !== 0) fail(`git ${args.join(' ')} failed in the control: ${res.stderr}`);
+  }
+  write('src/untracked.ts', bad);
+  const { report, staged } = scanTree(repo);
+  const got = misordered(report);
+  if (got.files.join() !== 'src/tracked.ts,src/untracked.ts')
+    fail(
+      `the staged scan reported [${got.files.join(', ')}], expected src/tracked.ts and src/untracked.ts`
+    );
+  // Staged: tracked, ordered, untracked, the excluded one and the tracked ignored one. Judged: the first three and biome.json, which biome always reads.
+  const judged = report.summary?.unchanged;
+  if (staged !== 5 || judged !== 4)
+    fail(`the staged scan copied ${staged} and judged ${judged} file(s), expected 5 and 4`);
+  console.log(
+    '  PASS  the staged scan reports tracked and untracked files, not ignored, excluded or outside ones'
+  );
+}
+
 function selftest(): void {
   const fail = selftestFailer((m) => `  FAIL  ${m}`);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'import-order-control-'));
@@ -365,6 +534,7 @@ function selftest(): void {
     if (!(thrown instanceof BiomeMissing) || !thrown.message.includes('npm run install:natives'))
       fail(`runBiome on a missing binary did not raise the install fix: ${String(thrown)}`);
     console.log('  PASS  a missing biome binary is a loud failure, a present one is not');
+    stagedScanControl(tmp, fail);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
@@ -381,7 +551,7 @@ function main(): void {
 }
 
 function gate(): void {
-  if (dispatchSelftest('check-import-order', selftest, ' (10 controls)')) return;
+  if (dispatchSelftest('check-import-order', selftest, ' (11 controls)')) return;
   const off = organizeImportsOff(
     JSON.parse(fs.readFileSync(path.join(ROOT, 'biome.json'), 'utf8'))
   );
@@ -410,10 +580,11 @@ function gate(): void {
     );
     process.exit(1);
   }
-  const { files, checked } = misordered(runBiome(ROOT, ['.']), honoured);
+  const { report, staged } = scanTree(ROOT);
+  const { files, checked } = misordered(report, honoured);
   if (checked < MIN_FILES) {
     console.error(
-      `✗ VACUOUS: biome checked ${checked} file(s), below the floor of ${MIN_FILES}; the include set in biome.json moved or collapsed.`
+      `✗ VACUOUS: biome checked ${checked} of ${staged} staged file(s), below the floor of ${MIN_FILES}; the include set in biome.json moved or collapsed.`
     );
     process.exit(1);
   }
@@ -425,7 +596,7 @@ function gate(): void {
     process.exit(1);
   }
   console.log(
-    `✓ import order: ${checked} file(s) checked, none misordered, ${honoured.size} listed exemption(s)`
+    `✓ import order: ${checked} file(s) checked of ${staged} staged, none misordered, ${honoured.size} listed exemption(s)`
   );
 }
 
