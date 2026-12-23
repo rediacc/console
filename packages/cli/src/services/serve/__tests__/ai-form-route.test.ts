@@ -49,6 +49,15 @@ await vi.hoisted(async () => {
 });
 
 /** A planted inner failure of the approval judgement, whose message is the given text (SC3). */
+// No tool of the chat takes a secret today, and a form carries only tools and permitted commands
+// (form-tool.ts), so `config field set` stands in for one here: its typed secret must stay contained.
+vi.mock('@rediacc/shared/mcp/registry', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@rediacc/shared/mcp/registry')>();
+  const [first] = real.listProxyTools();
+  const standIn = { ...first, name: 'config_field_set', command: 'config field set' };
+  return { ...real, listProxyTools: () => [...real.listProxyTools(), standIn] };
+});
+
 const judgeFault = vi.hoisted(() => ({ message: undefined as string | undefined }));
 vi.mock('../ai-approval.js', async (importOriginal) => {
   const real = await importOriginal<typeof import('../ai-approval.js')>();

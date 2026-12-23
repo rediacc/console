@@ -13,8 +13,8 @@
  * left empty is not a problem (R2): the user may fill it, and a command still missing one is reported
  * `not_run` after the submit.
  *
- * A command whose contract entry carries an MCP exclusion reason is refused unless it is on the permit
- * list (GR18 of agent/plans/PLAN-sma-security-first.md, finding M3): what the hosted MCP surface
+ * A command that is no tool of the chat, or whose contract entry carries an MCP exclusion reason, is
+ * refused unless it is on the permit list (GR18 of agent/plans/PLAN-sma-security-first.md, finding M3): what the hosted MCP surface
  * withholds from an agent, a form proposed by the same agent does not hand back. The production list
  * ({@link FORM_PERMIT_LIST}) is empty until the table of PLAN-sma-guardrails GR7 supplies its `permit`
  * rows; a permit command that passes every check is named in the answer for the permit card.
@@ -34,6 +34,7 @@ import {
   formInputProblems,
 } from '@rediacc/shared/ai/form';
 import { type ContractCommand, getCommand } from '@rediacc/shared/cli-contract';
+import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import { type StopCondition, type ToolSet, tool } from 'ai';
 import { authorize, PolicyDenied, resolveExecutorTarget } from '../serve/policy.js';
 import { unknownRefProblem } from './config-refs.js';
@@ -49,7 +50,7 @@ export const AI_FORM_REFUSED = 'AI_FORM_REFUSED';
 export const FORM_SHOWN = { status: 'form_shown' } as const;
 
 /**
- * The commands a form may carry although their contract entry carries an MCP exclusion reason, by exact
+ * The commands a form may carry although they are withheld from the chat ({@link isWithheld}), by exact
  * pathKey. Empty: every excluded command is refused until PLAN-sma-guardrails GR7's `permit` rows
  * replace this list, and GR7's generator test pins that the two agree.
  */
@@ -145,9 +146,16 @@ async function policyProblem(
   }
 }
 
-/** Whether the contract withholds a command from the hosted MCP surface; any reason, even an empty one, counts. */
-function isMcpExcluded(entry: ContractCommand): boolean {
-  return entry.mcpExcludeReason !== undefined;
+/** The commands that are tools of the chat. */
+const CHAT_COMMANDS: ReadonlySet<string> = new Set(listProxyTools().map((entry) => entry.command));
+
+/**
+ * Whether a command is withheld from the chat: by an exclusion reason of its own, even an empty one, or
+ * because it is no tool. The second holds whatever the contract says: a reason on a parent group is not
+ * copied to the commands under it.
+ */
+function isWithheld(entry: ContractCommand): boolean {
+  return entry.mcpExcludeReason !== undefined || !CHAT_COMMANDS.has(entry.pathKey);
 }
 
 /**
@@ -161,8 +169,12 @@ function exclusionProblem(
 ): string | null {
   const command = input.commands[index];
   const entry = command ? getCommand(command.pathKey) : undefined;
-  if (!command || !entry || !isMcpExcluded(entry) || permit.has(entry.pathKey)) return null;
-  return `command ${index + 1} (${command.pathKey}) carries an MCP exclusion and a form cannot propose it: ${entry.mcpExcludeReason}; run it from the CLI`;
+  if (!command || !entry || !isWithheld(entry) || permit.has(entry.pathKey)) return null;
+  const at = `command ${index + 1} (${command.pathKey})`;
+  if (entry.mcpExcludeReason === undefined) {
+    return `${at} is no tool of this chat and a form cannot propose it; give the user its line for a terminal`;
+  }
+  return `${at} carries an MCP exclusion and a form cannot propose it: ${entry.mcpExcludeReason}; run it from the CLI`;
 }
 
 /**
@@ -175,7 +187,7 @@ export function askFormPermits(raw: unknown, permit: ReadonlySet<string>): numbe
   const permits: number[] = [];
   parsed.data.commands.forEach((command, index) => {
     const entry = getCommand(command.pathKey);
-    if (entry && isMcpExcluded(entry) && permit.has(entry.pathKey)) permits.push(index);
+    if (entry && isWithheld(entry) && permit.has(entry.pathKey)) permits.push(index);
   });
   return permits;
 }

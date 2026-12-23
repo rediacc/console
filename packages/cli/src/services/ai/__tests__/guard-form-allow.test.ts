@@ -8,6 +8,7 @@
 
 import { CLI_CONTRACT, getCommand } from '@rediacc/shared/cli-contract';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
+import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import type { PolicyDocument } from '@rediacc/shared/policy';
 import { describe, expect, it } from 'vitest';
 import type { SessionPrincipal } from '../../serve/sessions.js';
@@ -116,6 +117,22 @@ describe('ask_form refuses an MCP-excluded command (GR18, M3)', () => {
       if (!EXCLUDED.test(problems.join('\n'))) unrefused.push(pathKey);
     }
     expect(unrefused).toEqual([]);
+  });
+
+  it('refuses every command that is no tool of the chat, its own exclusion reason or not', async () => {
+    // A reason on a parent group (`repo gpu`, `repo privilege`, `config field`) is not in the entry of
+    // the command under it, so 21 commands withheld on purpose carried none.
+    const tools = new Set(listProxyTools().map((entry) => entry.command));
+    const withheld = CLI_CONTRACT.commands.filter(
+      (c) => c.proxyCapable && !tools.has(c.pathKey) && c.mcpExcludeReason === undefined
+    );
+    expect(withheld.map((c) => c.pathKey)).toEqual(
+      expect.arrayContaining(['repo gpu grant', 'repo privilege grant', 'config field set'])
+    );
+    for (const { pathKey } of withheld) {
+      const problems = await checkAskForm(CTX, formOf({ pathKey }));
+      expect(problems.join(' '), pathKey).toMatch(/is no tool of this chat/);
+    }
   });
 
   it('refuses the whole form when one excluded command hides behind a clean one', async () => {

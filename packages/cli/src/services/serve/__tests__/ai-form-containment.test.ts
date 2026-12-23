@@ -39,6 +39,15 @@ const scratchEnv = await vi.hoisted(async () => {
   return { scratch, before };
 });
 
+// No tool of the chat takes a secret today, and a form carries only tools and permitted commands
+// (form-tool.ts), so `config field set` stands in for one here: its typed secret must stay contained.
+vi.mock('@rediacc/shared/mcp/registry', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@rediacc/shared/mcp/registry')>();
+  const [first] = real.listProxyTools();
+  const standIn = { ...first, name: 'config_field_set', command: 'config field set' };
+  return { ...real, listProxyTools: () => [...real.listProxyTools(), standIn] };
+});
+
 import { anonymizeObject, errorToAttributes } from '@rediacc/shared/telemetry';
 import { AiApprovalLedger } from '../../ai/approvals.js';
 import { AiConversationStore } from '../../ai/autonomy.js';
