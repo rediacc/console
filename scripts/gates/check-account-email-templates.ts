@@ -65,6 +65,8 @@ const TEMPLATE_FILES = [
   'pq-cutover.ts',
   // Added 2026-12-20 (finding #9df48377): the system alert and sales digest mails, which `email.service.ts` used to wrap in a page of its own.
   'admin-alert.ts',
+  // Added 2026-12-23 (operator ruling 2026-12-23): the mails about the admin role: given, waiting, cancelled, taken away.
+  'org-admin-role.ts',
 ];
 
 /** The CLDR plural categories `Intl.PluralRules` can select. */
