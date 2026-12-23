@@ -11,7 +11,10 @@ language: en
 proofs:
   - id: onprem-mcp-mount
     ref: private/account/src/routes/on-premise-index.ts#createOnPremiseRoutes
-    hash: 53bbe6479d79
+    hash: 732bdaa8403e
+  - id: onprem-webauthn
+    ref: private/account/src/entry/on-premise-env.ts#resolveOnPremiseWebauthn
+    hash: '4ed0cd199a6f'
   - id: mcp-rate-calls
     ref: packages/shared/src/mcp-host/rate.ts#RATE_CALLS_PER_MINUTE
     hash: e5e6dafa2aa4
@@ -74,6 +77,8 @@ rdc server status accounts.example.com
 Status shows health, tier, certificate and image. `--machine` and `--repo` name the target when the device has no install record for the domain.
 
 ## Passkeys and config storage
+
+<!-- proof: onprem-webauthn -->
 
 [Config storage](/en/docs/config-storage) needs passkeys, and a browser ties a passkey to the domain of the portal. The server takes both values from its public address, so an install with `--domain` needs no extra setting. Two variables in the server's `secrets.env` override them:
 
