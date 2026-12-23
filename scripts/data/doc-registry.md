@@ -1794,7 +1794,7 @@ Scans: every tracked `.json`/`.jsonc` file in the four homes the driver contract
 | `.ci/config/org-gate-sites.json` | .ci/config | code: `scripts/gates/check-org-gate-sites.ts` | no -- hardcoded in `scripts/gates/check-org-gate-sites.ts` |
 | `.ci/config/override-range-exceptions.json` | .ci/config | code: `scripts/gates/check-override-ranges.ts` | no -- hardcoded in `scripts/gates/check-override-ranges.ts` |
 | `.ci/config/pin-major-grace.json` | .ci/config | code: `scripts/lib/pins/status.ts` | no -- hardcoded in `scripts/lib/pins/status.ts` |
-| `.ci/config/pins.json` | .ci/config | wiring: `knip.jsonc` | yes -- repoint in `knip.jsonc` |
+| `.ci/config/pins.json` | .ci/config | wiring: `.github/workflows/ops-claude-review.yml` | yes -- repoint in `.github/workflows/ops-claude-review.yml` |
 | `.ci/config/plan-boxes.json` | .ci/config | wiring: `.claude/config/shared-generated.json` | yes -- repoint in `.claude/config/shared-generated.json` |
 | `.ci/config/plan-groups.json` | .ci/config | code: `.ci/rediacc_ci/quality/plan_groups.py` | no -- hardcoded in `.ci/rediacc_ci/quality/plan_groups.py` |
 | `.ci/config/plan-implementation.json` | .ci/config | code: `.ci/rediacc_ci/quality/plan_implementation.py` | no -- hardcoded in `.ci/rediacc_ci/quality/plan_implementation.py` |
