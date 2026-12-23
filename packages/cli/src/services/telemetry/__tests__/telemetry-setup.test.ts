@@ -55,7 +55,11 @@ describe('setupOtelSdk against a local collector', () => {
     });
 
     setup.tracer.startSpan('smoke').end();
-    setup.logger.emit({ severityNumber: SeverityNumber.INFO, body: 'smoke' });
+    setup.logger.emit({
+      severityNumber: SeverityNumber.INFO,
+      body: 'smoke',
+      attributes: { ratio: Number.NaN },
+    });
     setup.commandCounter.add(1);
     await setup.metricReader.forceFlush();
     await setup.sdk.shutdown();
@@ -66,5 +70,7 @@ describe('setupOtelSdk against a local collector', () => {
     // The payload carries what was emitted, so an empty or wrong body to a path still fails.
     expect(bodies.get('/v1/logs')).toContain('smoke');
     expect(bodies.get('/v1/traces')).toContain('smoke');
+    // A value that is no number arrives as one: up to exporter 0.302 it left as null.
+    expect(bodies.get('/v1/logs')).toContain('{"key":"ratio","value":{"doubleValue":"NaN"}}');
   });
 });
