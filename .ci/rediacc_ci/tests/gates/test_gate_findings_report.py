@@ -170,8 +170,8 @@ def test_refuse_any_is_silent_on_nothing_and_exits_1_on_the_first_finding(gate):
     for want in ("PASSED", "2 bad page(s):", "... and 1 more", "REMEDY"):
         gate.assert_contains(result.err, want, "refuseAny left out %s" % want)
     gate.assert_eq(
-        result.err.index("PASSED") < result.err.index("bad page(s)"),
-        True,
-        "an empty list must return without a report",
+        result.err.partition("PASSED\n")[0],
+        "",
+        "an empty list must return without printing anything",
     )
     gate.log_pass("refuseAny passes an empty list and refuses the first finding")

@@ -125,7 +125,7 @@ def test_a_missing_map_refuses(tmp_path):
     assert "cannot be read" in P.refusal(RESTART, NIGHT, tmp_path)
 
 
-def test_the_committed_list_names_both_repositories():
+def test_the_committed_list_names_every_protected_repository():
     """CONTROL on the real map: dropping one, or the whole entry, is a red test and never a quiet restart."""
     entry = json.loads((paths.repo_root() / P.MAP_REL).read_text())["tiers"]["live"]["targets"][
         "hostinger"

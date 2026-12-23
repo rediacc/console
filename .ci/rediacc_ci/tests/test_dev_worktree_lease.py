@@ -73,7 +73,8 @@ def make_repo(base, *, live_branch=True, plant=False):
 
     ignore = root / ".gitignore"
     spike.write(ignore, ignore.read_text(encoding="utf-8") + "dist/\n.env*\n.venv/\n.ci/cache/\n")
-    write_json(root / "package.json", {"name": "fx", "version": "1.0.0"})
+    # A landing always runs the narrow gates beside the lease's own checks; `ci` is their green stand-in.
+    write_json(root / "package.json", {"name": "fx", "version": "1.0.0", "scripts": {"ci": "true"}})
     write_json(root / "package-lock.json", ROOT_LOCK)
     shared = root / "packages" / "shared"
     write_json(

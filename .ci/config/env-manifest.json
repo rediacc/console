@@ -2672,6 +2672,9 @@
         "ACCOUNT_BACKUP_S3_ENDPOINT",
         "ACCOUNT_BACKUP_S3_SECRET_ACCESS_KEY"
       ],
+      ".ci/rediacc_ci/ops/backup_maintenance_proof.py": [
+        "REDIACC_BWS_PROFILES"
+      ],
       ".ci/rediacc_ci/ops/bench_access.py": [
         "CF_EMAIL",
         "CF_GLOBAL_API_KEY",
@@ -2848,12 +2851,19 @@
         "CF_JOB_TOKEN",
         "CF_MANAGEMENT_TOKEN"
       ],
+      ".ci/rediacc_ci/ops/new_device_mail_proof.py": [
+        "REDIACC_BWS_PROFILES",
+        "ROOT_EMAIL"
+      ],
       ".ci/rediacc_ci/ops/notices_drill.py": [
         "REDIACC_BWS_PROFILES",
         "ROOT_EMAIL"
       ],
       ".ci/rediacc_ci/ops/ops_health.py": [
         "OPS_HEALTH_LOCK_HANDOFF"
+      ],
+      ".ci/rediacc_ci/ops/policy_record_proof.py": [
+        "REDIACC_BWS_PROFILES"
       ],
       ".ci/rediacc_ci/ops/prune_worker_secrets.py": [
         "CLOUDFLARE_ACCOUNT_ID",
