@@ -584,7 +584,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-fu-legal.md` | approved | 61 | 2 | 4 | 7980 |
 | `agent/plans/PLAN-fu-rehearsal.md` | approved | 107 | 12 | 4 | 13374 |
 | `agent/plans/PLAN-fu-secrets.md` | approved | 82 | 5 | 7 | 10440 |
-| `agent/plans/PLAN-fu-security-now.md` | approved | 106 | 6 | 10 | 14839 |
+| `agent/plans/PLAN-fu-security-now.md` | approved | 107 | 5 | 11 | 15085 |
 | `agent/plans/PLAN-fu-signed-updates.md` | approved | 62 | 4 | 3 | 6387 |
 | `agent/plans/PLAN-fu-surfaces.md` | approved | 80 | 12 | 2 | 10025 |
 | `agent/plans/PLAN-funnel-metrics.md` | approved | 82 | 0 | 9 | 14199 |
@@ -616,7 +616,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-local-first-delivery.md` | approved | 117 | 1 | 14 | 26550 |
 | `agent/plans/PLAN-local-load-github-feed.md` | approved | 76 | 4 | 8 | 26753 |
 | `agent/plans/PLAN-localize-cheat-sheet-rendering.md` | compacted | 50 | 0 | 0 | 4488 |
-| `agent/plans/PLAN-machine-access-approvals.md` | approved | 213 | 23 | 8 | 30230 |
+| `agent/plans/PLAN-machine-access-approvals.md` | approved | 214 | 22 | 9 | 30480 |
 | `agent/plans/PLAN-multi-region-bench.md` | approved | 350 | 2 | 21 | 61010 |
 | `agent/plans/PLAN-multicluster-local-suite.md` | proposed | 67 | 1 | 5 | 13023 |
 | `agent/plans/PLAN-native-host-rdc-feedback.md` | approved | 50 | 1 | 8 | 11124 |

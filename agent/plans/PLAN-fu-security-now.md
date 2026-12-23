@@ -39,9 +39,10 @@ Every line below was re-read in /home/developer/console on 2026-12-07.
 
 Wire: none -- each box lands with its own accept command and is live on merge; no separate switch-on step
 
-- [ ] FSL0 [live] Bench spike (02-review-r4.md section 4, tests 1 and 2): Traefik router precedence between two repos, and egress `none` mode on an Ubuntu-default host; the result decides FS2 and FS3's details.
+- [x] FSL0 [live] Bench spike (02-review-r4.md section 4, tests 1 and 2): Traefik router precedence between two repos, and egress `none` mode on an Ubuntu-default host; the result decides FS2 and FS3's details.
   Depends on: none.
   Evidence only, no file. Accept: the two results recorded under the box
+    (ticked) 2026-12-23T19:27:10Z by d778be9d: bench spike 2026-12-23T18:34Z to 18:52Z, both tests rc=0 on two forks since deleted; the results are the input of FS2 and FS3 and are kept in the private evidence file, not in this public repository
 - [x] FSC1 [lead] I2: add the correction line to PLAN-ai-security-fixes-mobile RV5 ("replaced by PLAN-fu-security-now.md#FS4, no `--force`") and file a worklist item to that plan's owner.
   Depends on: none.
   Owns: the worklist item only. Accept: the worklist item id recorded in the tick evidence

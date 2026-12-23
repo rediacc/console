@@ -200,7 +200,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 318 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 79b7e92e, no plan, 4439 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
-  - epic a43284ad, no plan, 4112 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+  - epic a43284ad, no plan, 4131 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
   - epic 7d163780, no plan, 6 commit(s) on the branch, 0 open item(s): fork-upgrades program: plans and program folder for fork-based upgrades and fixes (detection, rehearsal, apply, approvals, secrets, security now)
 - Writers: 1 live (session d778be9d): worker:a478e41f13f96e317.
 - Leased items: 70: #020d96b8 (worker:land:d778be9d-1555, d778be9d), #02435ac6 (worker:land:d778be9d-1555, d778be9d), #02a98ccf (worker:land:d778be9d-1713, d778be9d), #06e50add (worker:a36da19d02e05f90c, d778be9d), #09f862cb (worker:land:agent-af534107275be8348, d778be9d), #0a366439 (worker:land:agent-a9e5d345fd889e1f2, d778be9d), #0cfbb4d7 (worker:land:agent-af534107275be8348, d778be9d), #0f3f1afc (worker:land:d778be9d-1713, d778be9d), #158eb0f2 (worker:land:d778be9d-1713, d778be9d), #18524e49 (worker:land:d778be9d-1555, d778be9d), #1b064512 (worker:land:d778be9d-1555, d778be9d), #20866fd0 (worker:af63166f0a5b1f775, d778be9d), and 58 more.
@@ -212,7 +212,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - Pace, last 7 days to the newest tick (2026-12-23T08:07Z): 295 ticked, 136 added.
   - 10-day pace of the Promoted plans, to the newest tick (2026-12-23T08:07Z): 35 ticked/day, 17 added/day, net 18/day.
   - Estimated completion: 2027-02-01 (689 open boxes at a net 18 boxes/day).
-  - Leases open: 101 (0 with a live writer; gc reading as of 2026-12-23T18:19Z, 8m old).
+  - Leases open: 104 (0 with a live writer, 3 made after the gc reading; gc reading as of 2026-12-23T18:19Z, 1h 00m old).
   - Leases finished and waiting to land (not queued, deferred or held): 17.
   - Leases in the landing queue: 0 (0 pending, 0 running).
   - Leases deferred by a landing batch: 64 (other 44, needs hand resolution 9, held 7, waits on another lease 2, uncommitted work 2).
@@ -384,8 +384,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 55 of 213.
-- Boxes done: 2869 of 3558 (80%).
-- Boxes open: 689.
+- Boxes done: 2871 of 3558 (80%).
+- Boxes open: 687.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -568,7 +568,7 @@ Promoted, from the plan files:
 | 177 | PLAN-sma-onprem-ai.md | 7/19 | 12 open |
 | 178 | PLAN-sma-byo-relay.md | 2/23 | 21 open |
 | 179 | PLAN-sma-content-translation.md | 10/20 | 10 open |
-| 180 | PLAN-fu-security-now.md | 10/16 | 6 open |
+| 180 | PLAN-fu-security-now.md | 11/16 | 5 open |
 | 181 | PLAN-fu-signed-updates.md | 3/7 | 4 open |
 | 182 | PLAN-fu-legal.md | 4/6 | 2 open |
 | 183 | PLAN-fu-secrets.md | 7/12 | 5 open |
@@ -584,7 +584,7 @@ Promoted, from the plan files:
 | 193 | PLAN-fu-docs-translation.md | 1/5 | 4 open |
 | 194 | PLAN-openbao-migration.md | 4/12 | 8 open |
 | 195 | PLAN-local-load-github-feed.md | 8/12 | 4 open |
-| 196 | PLAN-machine-access-approvals.md | 8/31 | 23 open |
+| 196 | PLAN-machine-access-approvals.md | 9/31 | 22 open |
 | 197 | PLAN-writer-chains-and-floor.md | 8/10 | 2 open |
 | 198 | PLAN-route-selftests-through-controls-lib.md | 5/5 | done |
 | 199 | PLAN-dora-incident-reporting.md | 12/32 | 20 open |
