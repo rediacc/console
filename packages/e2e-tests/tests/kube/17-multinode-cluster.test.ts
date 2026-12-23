@@ -356,6 +356,21 @@ test.describe
       return loops;
     };
 
+    // What an uninstalled node may not leave on the machine: the admin kubeconfig link into its mount, the CNI links once no k3s unit is left, and on an agent its data directory with the client keys (an agent mounts no datastore there, so nothing later deletes it).
+    const uninstallLeftovers = async (
+      runner: RenetFunctionsTestRunner,
+      agentMount?: string
+    ): Promise<string> => {
+      const agentData = agentMount ? `ls -d ${agentMount} 2>/dev/null; ` : '';
+      const res = await runner.executeViaBridge(
+        `sudo sh -c 'readlink /etc/rancher/k3s/k3s.yaml | grep -F "${CTRL_MOUNT}/"; ` +
+          `ls /etc/systemd/system/rediacc-k3s-*.service >/dev/null 2>&1 || ls -d /sys/class/net/cni0 /sys/class/net/flannel.1 2>/dev/null; ` +
+          `${agentData}true'`
+      );
+      expect(res.code, `uninstall leftovers: ${res.stderr}`).toBe(0);
+      return res.stdout.trim();
+    };
+
     const teardownAll = async (): Promise<void> => {
       // Fork (secondary IP + fork records).
       await w1.executeViaBridge(
@@ -966,9 +981,11 @@ spec:
 
     test('6. cluster migrate (in-Ceph fenced remap): detach → fenced re-attach → identity-rewrite migrate', async () => {
       // Tear the multi-node cluster down to a single control node to migrate.
-      await w2.executeViaBridge(
+      const agentUninstall = await w2.executeViaBridge(
         `sudo renet kube uninstall --mount-path ${CTRL_MOUNT} --network-id ${AGT_NET}`
       );
+      expect(agentUninstall.code, `agent uninstall: ${agentUninstall.stderr}`).toBe(0);
+      expect(await uninstallLeftovers(w2, CTRL_MOUNT), 'left on the agent').toBe('');
       await unwindSubmounts(w2, CTRL_MOUNT);
       await w2.executeViaBridge(`sudo renet datastore detach --name ${CTRL_DS} 2>/dev/null; true`);
       const cutStart = Date.now();
@@ -1037,6 +1054,7 @@ spec:
       expect(
         w1.isSuccess(await w1.kubeUninstall({ mountPath: CTRL_MOUNT, networkId: SRV_NET }))
       ).toBe(true);
+      expect(await uninstallLeftovers(w1), 'left on the control node').toBe('');
       // Unwind k3s's leftover kernel mounts before releasing storage. NO test-side CSI teardown: `kube uninstall` above and `datastore detach` below now stop the CSI units themselves (#26 product fold) — this test proves that.
       await unwindSubmounts(w1, CTRL_MOUNT);
       await unwindSubmounts(w1, DATA_MOUNT);
