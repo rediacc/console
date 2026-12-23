@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-23T04:36:10.808Z",
+  "generatedAt": "2026-12-23T09:37:36.411Z",
   "legs": [
     {
       "index": 1,
@@ -490,6 +490,7 @@
         "pytest:.ci/rediacc_ci/tests/test_setup_install_tofu.py",
         "pytest:.ci/rediacc_ci/tests/test_testrun_account_e2e.py",
         "pytest:.ci/rediacc_ci/tests/test_testrun_linux_packages.py",
+        "pytest:.ci/rediacc_ci/tests/test_testrun_onprem_license_account.py",
         "pytest:.ci/rediacc_ci/tests/test_testrun_rdc_update.py",
         "pytest:.ci/rediacc_ci/tests/test_testrun_start_account.py",
         "pytest:.ci/rediacc_ci/tests/test_vitest_cache_isolation.py",
@@ -672,6 +673,7 @@
         "pytest:.ci/rediacc_ci/tests/test_setup_githooks.py",
         "pytest:.ci/rediacc_ci/tests/test_shapedup_corpus_sig.py",
         "pytest:.ci/rediacc_ci/tests/test_sibling_agreement.py",
+        "pytest:.ci/rediacc_ci/tests/test_testrun_onprem_license.py",
         "pytest:.ci/rediacc_ci/tests/test_testrun_onprem_scenarios.py",
         "pytest:.ci/rediacc_ci/tests/test_testrun_seed_smoke.py",
         "pytest:.ci/rediacc_ci/tests/test_twin_goldens.py",
