@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.3
 language: it
-sourceHash: "0493f23c2d21f8f0"
+sourceHash: "c2581a9faa92b437"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -34,9 +34,8 @@ Un repository con licenza scaduta non blocca gli altri sulla stessa macchina.
 | L'abbonamento è scaduto, sospeso o oltre il periodo di tolleranza | Fatturazione. Il rinnovo riprende quando l'abbonamento è attivo |
 | Il certificato di delega è scaduto o revocato | Rinnova il certificato sul server on-premise |
 | La macchina non corrisponde più e i 40 giorni di tolleranza sono trascorsi | Riemetti dalla macchina attuale |
-| La macchina è stata rimossa dall'account da meno di 7 giorni | Annulla la rimozione entro 24 ore, oppure attendi: dal giorno 7 si rinnova di nuovo e allora conta |
 
-Un rinnovo non viene mai rifiutato per il numero di macchine.
+Un rinnovo non viene mai rifiutato per il numero di macchine, né perché una macchina è stata rimossa.
 
 Un rinnovo rifiutato lascia intatta la licenza installata, e la macchina continua a funzionare con essa finché non scade definitivamente.
 

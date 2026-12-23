@@ -234,14 +234,13 @@ export const MACHINE_RULES: readonly LicensingRule[] = [
     unit: 'days',
     source: 'constants.ts REMOVED_MACHINE_RETURN_DAYS',
     topic: {
-      en: /\bstill in use after (?:\d+|seven|\{\{(?:days|returnDays)\}\}) days\b|\bremoved from the account less than \d+ days ago\b/i,
+      en: /\bstill in use after (?:\d+|seven|\{\{(?:days|returnDays)\}\}) days\b/i,
       placeholders: ['returnDays'],
       app: ['returnDays'],
     },
     statements: [
       S.www('faq.items.#machines.answer', 'returnDays'),
       S.docsRemove,
-      S.docsRenewalRefused,
       S.cliRemovalNote('days'),
       {
         surface: 'email',
@@ -271,7 +270,6 @@ export const MACHINE_RULES: readonly LicensingRule[] = [
     },
     statements: [
       S.docsRemove,
-      S.docsRenewalRefused,
       S.cliRemovalNote('hours'),
       {
         surface: 'portal',

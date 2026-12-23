@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.3
 language: de
-sourceHash: "0493f23c2d21f8f0"
+sourceHash: "c2581a9faa92b437"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -34,9 +34,8 @@ Ein abgelaufenes Repository blockiert die anderen auf derselben Maschine nicht.
 | Das Abonnement ist ausgelaufen, ausgesetzt oder über die Kulanzfrist hinaus | Abrechnung. Die Erneuerung läuft weiter, sobald das Abonnement aktiv ist |
 | Das Delegierungszertifikat ist abgelaufen oder widerrufen | Das Zertifikat auf dem On-Premise-Server erneuern |
 | Die Maschine passt nicht mehr, und die 40-tägige Kulanz ist verstrichen | Von der aktuellen Maschine neu ausstellen |
-| Die Maschine wurde vor weniger als 7 Tagen aus dem Konto entfernt | Das Entfernen innerhalb von 24 Stunden rückgängig machen oder warten: Ab Tag 7 erneuert sie wieder und zählt dann |
 
-Eine Erneuerung wird nie wegen der Zahl der Maschinen abgelehnt.
+Eine Erneuerung wird nie wegen der Zahl der Maschinen abgelehnt, auch nicht, weil eine Maschine entfernt wurde.
 
 Eine abgelehnte Erneuerung lässt die installierte Lizenz unberührt, und die Maschine läuft damit weiter, bis sie hart abläuft.
 

@@ -28,7 +28,8 @@ export async function restoredCopy(repositoryGuid: string): Promise<Entry | unde
 /** The first licence is out. A record that cannot be written costs no licence: the next request says "restore" again. */
 export async function forgetOrigin(entry: Entry | undefined): Promise<void> {
   if (!entry?.config.restoredFrom) return;
-  const { restoredFrom: _origin, ...config } = entry.config;
+  const config = { ...entry.config };
+  delete config.restoredFrom;
   try {
     await configService.addRepository(entry.name, config);
   } catch (error) {

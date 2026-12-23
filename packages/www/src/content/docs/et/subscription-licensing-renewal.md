@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.3
 language: et
-sourceHash: "0493f23c2d21f8f0"
+sourceHash: "c2581a9faa92b437"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -34,9 +34,8 @@ sudo renet license renew
 | Tellimus on aegunud, peatatud või ületanud armuaja | Arveldus. Uuendus jätkub, kui tellimus on aktiivne |
 | Delegeerimissertifikaat on aegunud või tühistatud | Uuenda sertifikaat kohapealses serveris |
 | Masin enam ei ühti ja 40-päevane armuaeg on möödas | Anna uuesti välja praegusest masinast |
-| Masin eemaldati kontolt vähem kui 7 päeva tagasi | Võta eemaldamine 24 tunni jooksul tagasi või oota: alates 7. päevast see uueneb jälle ja läheb siis arvesse |
 
-Uuendust ei lükata kunagi tagasi masinate arvu tõttu.
+Uuendust ei lükata kunagi tagasi masinate arvu tõttu ega sellepärast, et masin eemaldati.
 
 Tagasi lükatud uuendus jätab paigaldatud litsentsi puutumata ja masin töötab sellega edasi, kuni see lõplikult aegub.
 

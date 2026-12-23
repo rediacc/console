@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.3
 language: es
-sourceHash: "0493f23c2d21f8f0"
+sourceHash: "c2581a9faa92b437"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -34,9 +34,8 @@ Un repositorio con la licencia caducada no bloquea a los demás de la misma máq
 | La suscripción venció, está suspendida o ha pasado su periodo de gracia | Facturación. La renovación se reanuda cuando la suscripción está activa |
 | El certificado de delegación ha caducado o se ha revocado | Renueva el certificado en el servidor on-premise |
 | La máquina ya no coincide y ha pasado la gracia de 40 días | Vuelve a emitir desde la máquina actual |
-| La máquina se quitó de la cuenta hace menos de 7 días | Deshaz la retirada en un plazo de 24 horas, o espera: desde el día 7 vuelve a renovar y entonces cuenta |
 
-Una renovación nunca se rechaza por el número de máquinas.
+Una renovación nunca se rechaza por el número de máquinas ni porque una máquina se haya quitado.
 
 Una renovación rechazada deja intacta la licencia instalada, y la máquina sigue funcionando con ella hasta que caduca definitivamente.
 

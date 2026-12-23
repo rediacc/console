@@ -32,9 +32,8 @@ One lapsed repository does not block the others on the same machine.
 | The subscription lapsed, is suspended or is past its grace period | Billing. Renewal resumes once the subscription is active |
 | The delegation certificate is expired or revoked | Renew the certificate on the on-premise server |
 | The machine no longer matches and the 40-day grace has passed | Reissue from the current machine |
-| The machine was removed from the account less than 7 days ago | Undo the removal within 24 hours, or wait: from day 7 it renews again and then counts |
 
-A renewal is never refused because of the number of machines.
+A renewal is never refused because of the number of machines, nor because a machine was removed.
 
 A refused renewal leaves the installed license untouched, and the machine keeps running on it until it hard-expires.
 

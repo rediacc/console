@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.3
 language: fr
-sourceHash: "0493f23c2d21f8f0"
+sourceHash: "c2581a9faa92b437"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -34,9 +34,8 @@ Un dépôt expiré ne bloque pas les autres sur la même machine.
 | L'abonnement est échu, suspendu ou au-delà de son délai de grâce | Facturation. Le renouvellement reprend dès que l'abonnement est actif |
 | Le certificat de délégation a expiré ou a été révoqué | Renouvelez le certificat sur le serveur sur site |
 | La machine ne correspond plus et la grâce de 40 jours est écoulée | Réémettez depuis la machine actuelle |
-| La machine a été retirée du compte il y a moins de 7 jours | Annuler le retrait dans les 24 heures, ou attendre : dès le jour 7, elle se renouvelle à nouveau et compte alors |
 
-Un renouvellement n'est jamais refusé à cause du nombre de machines.
+Un renouvellement n'est jamais refusé à cause du nombre de machines, ni parce qu'une machine a été retirée.
 
 Un renouvellement refusé laisse la licence installée intacte, et la machine continue de fonctionner avec elle jusqu'à son expiration définitive.
 

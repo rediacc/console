@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.3
 language: tr
-sourceHash: "0493f23c2d21f8f0"
+sourceHash: "c2581a9faa92b437"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -34,9 +34,8 @@ Süresi dolmuş tek bir depo, aynı makinedeki diğerlerini engellemez.
 | Abonelik sona erdi, askıya alındı veya ek süresini aştı | Faturalandırma. Abonelik etkinleşince yenileme sürer |
 | Yetki devri sertifikasının süresi doldu veya iptal edildi | Sertifikayı şirket içi sunucuda yenileyin |
 | Makine artık eşleşmiyor ve 40 günlük ek süre geçti | Mevcut makineden yeniden düzenleyin |
-| Makine hesaptan 7 günden kısa süre önce kaldırıldı | Kaldırmayı 24 saat içinde geri alın veya bekleyin: 7. günden itibaren yeniden yenilenir ve o zaman sayılır |
 
-Bir yenileme hiçbir zaman makine sayısı yüzünden reddedilmez.
+Bir yenileme hiçbir zaman makine sayısı yüzünden veya bir makine kaldırıldığı için reddedilmez.
 
 Reddedilen bir yenileme, kurulu lisansa dokunmaz ve makine kesin olarak sona erene kadar onunla çalışmaya devam eder.
 

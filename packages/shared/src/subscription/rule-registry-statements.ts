@@ -213,12 +213,7 @@ export const S = {
     mode: 'literal',
     file: 'subscription-licensing-renewal.md',
     anchor: 'Why a renewal is refused',
-    expect: [
-      MACHINE_ID_GRACE_PERIOD_DAYS,
-      REMOVED_MACHINE_RETURN_DAYS,
-      REMOVED_MACHINE_UNDO_HOURS,
-      REMOVED_MACHINE_RETURN_DAYS,
-    ],
+    expect: [MACHINE_ID_GRACE_PERIOD_DAYS],
   } satisfies DocsStatement,
   docsChainRenewed: {
     surface: 'docs',

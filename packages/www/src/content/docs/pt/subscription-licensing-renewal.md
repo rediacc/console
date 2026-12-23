@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.3
 language: pt
-sourceHash: "0493f23c2d21f8f0"
+sourceHash: "c2581a9faa92b437"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 ---
 
@@ -34,9 +34,8 @@ Um repositório caducado não bloqueia os outros na mesma máquina.
 | A subscrição caducou, está suspensa ou passou o seu período de tolerância | Faturação. A renovação retoma quando a subscrição fica ativa |
 | O certificado de delegação expirou ou foi revogado | Renove o certificado no servidor on-premise |
 | A máquina já não coincide e a tolerância de 40 dias passou | Volte a emitir a partir da máquina atual |
-| A máquina foi removida da conta há menos de 7 dias | Anule a remoção no prazo de 24 horas, ou espere: a partir do dia 7 volta a renovar e então conta |
 
-Uma renovação nunca é recusada por causa do número de máquinas.
+Uma renovação nunca é recusada por causa do número de máquinas, nem porque uma máquina foi removida.
 
 Uma renovação recusada deixa a licença instalada intacta, e a máquina continua a funcionar com ela até esta expirar em definitivo.
 
