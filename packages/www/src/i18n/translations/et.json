@@ -500,7 +500,7 @@
       },
       "mission": {
         "belief": "Tasuta pakett teeb kõike sedasama, mida tasulised paketid: sama btrfs kloonimine, sama LUKS krüpteerimine, samad lukustatud ja ühekordse kirjutusega varundused. Lihtsalt väiksemate piirangutega. Lukus funktsioone pole, peibutust ega trikke ka mitte.",
-        "description": "Iga 47 päeva järel kusagil andmebaas rikib. Aastas riknevad 1,71% kettaid. Ransomvara sihib 75% juhtudest varukoopiad. 60 sekundiga oled taas töökorras.",
+        "description": "Iga 47 päeva järel kusagil andmebaas rikib. Aastas riknevad 1,71% kettaid. Ransomvara sihib 75% juhtudest varukoopiad.",
         "title": "Meie missioon: muuta katastroofid võimatuks"
       },
       "overview": {
@@ -845,11 +845,11 @@
             "question": "Mis on toe hulka kaasatud?"
           },
           {
-            "answer": "Taastamiseks kuluv aeg sõltub sinu paketist. Taasteanalüüs võimaldab taastada mis tahes hetke viimase 24 tunni jooksul. Taasteprogramm garanteerib taastamise 4 tunniga. Taastelepingu puhul käib taastumine 15–60 minutiga, sinu ajakava järgi.",
+            "answer": "Taastamiseks kuluv aeg sõltub sinu paketist ja andmete hulgast. Taasteanalüüs taastab viimase 24 tunni hetktõmmise. Taasteprogrammi siht on 4 tundi sinu kõnest. Taastelepingu puhul lepime aja sinuga kokku.",
             "question": "Kui kiiresti saan katastroofist taastuda?"
           },
           {
-            "answer": "Jah, ja see on mulle isiklikult oluline. Me testame iga varukoopia taastamist. Seega tead sa, et see tegelikult töötab, enne kui sul seda vaja läheb.",
+            "answer": "Jah, ja see on mulle isiklikult oluline. Iga varundus kontrollib salvestatud andmete juhuslikku valimit. Täielik taastetest tehakse soovi korral ja igal taasteharjutusel.",
             "question": "Kas minu varukoopiad on tegelikult testitud ja kontrollitud?"
           },
           {
@@ -894,8 +894,8 @@
       "strategy": {
         "copy": "Alusta tasemest, mis sulle täna sobib. Enamik meeskondi jäävad sinna pidama kauemaks, kui arvasid. Tõuse üles alles siis, kui aeglane taastumine hakkab äri maksma minema. Üks ja sama lahendus kogu teelt. Kasutad Kubernetesi? Terved klastrid liiguvad koos – kiire ja jälgitav üleminek.",
         "distribution": [
-          "Taasteanalüüsist taasteprogrammi: varukoopiaid peetakse teises asukohas. Iga muudatus salvestatakse kohe, kui see juhtub. Sul on garanteeritud 4-tunnine aken taastamiseks. Kaasas on kindel tugikontakt.",
-          "Taasteprogrammist taastelepingusse: sina määrad, kui kiiresti pead uuesti tööle saama. Aken 15–60 minuti vahel. Taastamine käib täiesti eraldi keskkonnas, millele su süsteemid ligi ei pääse, ja tugimeeskond on käepeal parajasti siis, kui sul seda kõige rohkem vaja on."
+          "Taasteanalüüsist taasteprogrammi: varukoopiaid peetakse teises asukohas. Hetktõmmiseid saab teha kuni iga 5 minuti järel; rikke korral võivad kaduda muudatused pärast viimast hetktõmmist. Taastamise siht: 4 tundi sinu kõnest. Kaasas on kindel tugikontakt.",
+          "Taasteprogrammist taastelepingusse: taastamise aja lepime sinuga kokku. Taastamine käib täiesti eraldi keskkonnas, millele su süsteemid ligi ei pääse, ja tugimeeskond on käepärast siis, kui sul seda kõige rohkem vaja on."
         ],
         "heading": "Ehitatud igale etapile"
       },
@@ -920,18 +920,18 @@
         "values": {
           "assessment": {
             "auditLogs": "30 päeva",
-            "rpo": "~15 minutit",
+            "rpo": "Muudatused pärast viimast hetktõmmist",
             "rto": "Ajahetke taaste"
           },
           "program": {
             "auditLogs": "90 päeva",
-            "rpo": "~5 minutit (pidev)",
-            "rto": "4 tundi (garanteeritud)"
+            "rpo": "Muudatused pärast viimast hetktõmmist, kuni iga 5 minuti järel",
+            "rto": "Siht: 4 tundi sinu kõnest"
           },
           "retainer": {
             "auditLogs": "1+ aasta",
-            "rpo": "Kohandatud (peaaegu null)",
-            "rto": "15–60 minutit (kohandatud)"
+            "rpo": "Kohandatud",
+            "rto": "Kohandatud"
           }
         }
       },
@@ -3129,7 +3129,7 @@
           {
             "id": "enterprise",
             "question": "Mida Enterprise sisaldab?",
-            "answer": "Enterprise algab {{enterpriseFrom}} litsentsist ehk {{enterpriseFrom}} samal ajal töötavast masinast, kus iga klastri sõlm loetakse üheks, mitte {{enterpriseFrom}} omanduses olevast serverist. See kohandatakse vajaduste järgi ja selle saab sertifitseeritud partnerilt sinu riigis või otse Rediaccilt. Tingimused on läbiräägitavad, töökoormused jooksevad mitmel masinal ning see sisaldab pühendatud serveriruumi, kohandatud taastamislubadust ja 24/7/365 tuge. Lisaks turvaülevaatused ja regulaarsed harjutused."
+            "answer": "Enterprise algab {{enterpriseFrom}} litsentsist ehk {{enterpriseFrom}} samal ajal töötavast masinast, kus iga klastri sõlm loetakse üheks, mitte {{enterpriseFrom}} omanduses olevast serverist. See kohandatakse vajaduste järgi ja selle saab sertifitseeritud partnerilt sinu riigis või otse Rediaccilt. Tingimused on läbiräägitavad ja töökoormused jooksevad mitmel masinal. 24/7 tugi, turvaülevaatused ja taasteharjutused on valikulised teenused."
           },
           {
             "id": "servers",
@@ -3188,17 +3188,14 @@
       },
       "professionalServices": {
         "benefits": {
-          "description": "Päris insenerid telefonil, kui su serverid kukkuvad. Ei pileti järjekorda - päris inimene, sama päeval.",
+          "description": "Koolitused, ülevaatused ja migreerimised teevad insenerid, kes toodet tunnevad.",
           "heading": "Miks professionaalsed teenused?",
           "items": [
             "Pühendatud ekspertide meeskond teie projekti jaoks.",
-            "Garanteeritud reageerimisajad SLA-ga",
-            "Liigu teenuste vahel, kui vajadused muutuvad.",
-            "24/7 hädaabi telefoniliin kriitiliste intsidentide jaoks"
+            "Liigu teenuste vahel, kui vajadused muutuvad."
           ],
           "statistics": [
-            "Lunavararünnaku keskmine maksumus on 4,62 miljonit $ (IBM Security, 2023)",
-            "Ettevõtete seisaku keskmine maksumus on 5 600 $ minutis"
+            "Lunavararünnak maksis 2021. aastal keskmiselt 4,62 miljonit $ (IBM, Cost of a Data Breach Report)"
           ]
         },
         "categories": {
@@ -3222,7 +3219,7 @@
               "name": "Migreerimine"
             },
             {
-              "description": "Lunavararünnakust taastumine ja katastroofitaaste koostöö, alates juhtumi järgsest forensilisest analüüsist ja tugevdamisest kuni missioonikriitiliste süsteemide pideva replikatsiooni seadmiseni.",
+              "description": "Valikuline hallatud taaste: teeme koopiaid ajakava järgi ja taastame sinu süsteemid, kui helistad.",
               "icon": "ransomware-recovery",
               "id": "recovery",
               "name": "Taaste"
@@ -3599,7 +3596,7 @@
         "title": "Ekspertabi, just siis kui kõige rohkem vaja"
       },
       "meta": {
-        "description": "Aitame paigaldamisel, migreerimisel ja häirete korral. Reageerime 2 tunni jooksul. Juhendatud migratsioone õnnestuvad 100%.",
+        "description": "Aitame paigaldamisel, migreerimisel ja häirete korral.",
         "keywords": "professionaalsed teenused, juurutustugi, infrastruktuuri konsulteerimine, hädaabireageerimine, migreerimise teenused, lunavararünnakust taastumine",
         "title": "Professionaalsed teenused | Ekspertabi, juurutamine ja tugi"
       },
@@ -3608,13 +3605,9 @@
         "subtitle": "Iga koostöö algab vestlusega, et saaksime sinu seadistuse jaoks paika panna õige meeskonna ja ajakava"
       },
       "value": {
-        "description": "75% kiiremad juurutamised. 100% migreerimise edukuse määr. 2-tunnine hädaabireageerimine. Seda pakub meie professionaalsete teenuste meeskond.",
+        "description": "Ütle, mida vajad, ja pakkumises on kirjas maht ja hind.",
         "heading": "Miks professionaalsed teenused on olulised",
-        "statistics": [
-          "Juurutamise aeg väheneb professionaalse abil keskmiselt 75%",
-          "Kriitiliste intsidentide korral reageerime 2 tunni jooksul",
-          "Juhendatud infrastruktuuri migratsioone õnnestuvad 100%"
-        ]
+        "statistics": ["Vali ainult need teenused, mida vajad"]
       }
     },
     "refundPolicy": {
@@ -4106,7 +4099,7 @@
           "title": "Tõendatud varukoopiad"
         },
         "meta": {
-          "description": "Iga varukoopia käivitatakse ja kontrollitakse igal tsüklil – mitte kvartali kaupa. Tasuta CISO/CTO ülevaade Rediaccilt ja juhtkonnaversioon.",
+          "description": "Kuidas kontrollida, et varukoopia taastub, enne kui seda vaja läheb. Tasuta CISO/CTO ülevaade Rediaccilt ja juhtkonnaversioon.",
           "keywords": "kinnitatud varukoopiad, pdf, rediacc, btrfs varundus, muutumatu varundus, tehniline ülevaade",
           "title": "Tõendatud varukoopiad – tasuta ülevaade"
         },

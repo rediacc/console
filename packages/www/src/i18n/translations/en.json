@@ -389,7 +389,7 @@
       },
       "mission": {
         "title": "Our Mission: Make Disasters Impossible",
-        "description": "Every 47 days, AI deletes a production database. Every year, 1.71% of drives fail. 75% of ransomware targets backups. We get you back online in 60 seconds.",
+        "description": "Every 47 days, AI deletes a production database. Every year, 1.71% of drives fail. 75% of ransomware targets backups.",
         "belief": "The Free plan does everything the paid plans do. Same btrfs cloning. Same LUKS encryption. Same locked, write-once backups. Just smaller limits. No feature gates. No bait-and-switch."
       },
       "values": {
@@ -697,7 +697,7 @@
     "professionalServices": {
       "meta": {
         "title": "Professional Services | Expert Implementation & Support",
-        "description": "Help with setup, moves, and outages. We answer in 2 hours. 100% of guided moves have worked.",
+        "description": "Help with setup, moves, and outages.",
         "keywords": "professional services, implementation support, infrastructure consulting, emergency response, migration services, ransomware recovery"
       },
       "hero": {
@@ -707,12 +707,8 @@
       },
       "value": {
         "heading": "Why Professional Services Matter",
-        "description": "75% faster deployments. 100% migration success rate. 2-hour emergency response. That's what our professional services team delivers.",
-        "statistics": [
-          "Average implementation time reduced by 75% with professional support",
-          "Emergency response team available within 2 hours for critical incidents",
-          "100% success rate on guided infrastructure migrations"
-        ]
+        "description": "Tell us what you need, and your offer names the scope and the price.",
+        "statistics": ["Choose only the services you need"]
       },
       "packages": {
         "heading": "Available Services",
@@ -790,7 +786,7 @@
             {
               "id": "recovery",
               "name": "Recovery",
-              "description": "Ransomware recovery and disaster-recovery engagements, from forensics and hardening after an incident to standing up continuous replication for mission-critical systems.",
+              "description": "Optional managed recovery: we take the copies on a schedule and restore your systems when you call.",
               "icon": "ransomware-recovery"
             },
             {
@@ -804,15 +800,12 @@
         "benefits": {
           "heading": "Why Professional Services?",
           "statistics": [
-            "The average cost of a ransomware attack is $4.62 million (IBM Security, 2023)",
-            "The average downtime cost is $5,600 per minute for large companies"
+            "The average cost of a ransomware attack was $4.62 million in 2021 (IBM, Cost of a Data Breach Report)"
           ],
-          "description": "Real engineers on the phone when servers go down. Not a ticket queue. A human, same day.",
+          "description": "Training, reviews and migrations are done by engineers who know the product.",
           "items": [
             "Dedicated team of experts assigned to the project",
-            "Guaranteed response times, in writing",
-            "Move between services as needs change",
-            "24/7 emergency hotline for critical incidents"
+            "Move between services as needs change"
           ]
         }
       },
@@ -884,7 +877,7 @@
           {
             "id": "enterprise",
             "question": "What does Enterprise include?",
-            "answer": "Enterprise starts at {{enterpriseFrom}} licenses, that is {{enterpriseFrom}} machines working at the same time with each cluster node counted as one, not {{enterpriseFrom}} servers owned. It is built to fit and comes from a certified partner in your country, or directly from Rediacc. Terms are negotiable, workloads run across multiple machines, and it includes dedicated server space, a custom recovery promise, and 24/7/365 support. Plus security reviews and regular drills."
+            "answer": "Enterprise starts at {{enterpriseFrom}} licenses, that is {{enterpriseFrom}} machines working at the same time with each cluster node counted as one, not {{enterpriseFrom}} servers owned. It is built to fit and comes from a certified partner in your country, or directly from Rediacc. Terms are negotiable, and workloads run across multiple machines. 24/7 support, security reviews and recovery drills are optional services."
           },
           {
             "id": "servers",
@@ -2944,8 +2937,8 @@
         "heading": "Built for every stage",
         "copy": "Look: start with the tier that fits today. Most teams stay there longer than they expect. Move up only when slow recovery would actually cost the business something. Same product throughout. Run Kubernetes? Whole clusters move the same way, with a short measured cutover.",
         "distribution": [
-          "Recovery Assessment to Recovery Program: Backups are stored in a second location. Every change is saved the moment it happens. A guaranteed 4-hour window to be back online. A dedicated support contact is included.",
-          "Recovery Program to Recovery Retainer: Pick how fast the business must be back online. That window runs from 15 to 60 min. Recovery happens in a completely separate environment live systems cannot touch, and hands-on support is there when it matters most."
+          "Recovery Assessment to Recovery Program: Backups are stored in a second location. Snapshots can run as often as every 5 minutes; a failure can lose the changes since the last snapshot. Recovery target: 4 hours from your call. A dedicated support contact is included.",
+          "Recovery Program to Recovery Retainer: The recovery time is agreed with you. Recovery happens in a completely separate environment live systems cannot touch, and hands-on support is there when it matters most."
         ]
       },
       "enterpriseCta": {
@@ -2966,11 +2959,11 @@
           },
           {
             "question": "How fast can I recover from a disaster?",
-            "answer": "Recovery time depends on the engagement. Recovery Assessment restores to any point in the last 24 hours. Recovery Program guarantees a 4-hour recovery. Recovery Retainer restores service in 15 to 60 min, on a custom schedule."
+            "answer": "Recovery time depends on the engagement and on how much data has to come back. Recovery Assessment restores to a snapshot from the last 24 hours. Recovery Program has a recovery target of 4 hours from your call. For a Recovery Retainer, the time is agreed with you."
           },
           {
             "question": "Are my backups actually tested and verified?",
-            "answer": "Yes, and this is something I care about personally. We run a sample restore on every backup, so it is proven long before it is ever needed."
+            "answer": "Yes, and this is something I care about personally. Every backup run checks a random sample of the stored data. A full restore test is run on request and in each recovery drill."
           },
           {
             "question": "What happens to my data if the service goes down?",
@@ -3024,18 +3017,18 @@
         ],
         "values": {
           "assessment": {
-            "rpo": "~15 minutes",
+            "rpo": "Changes since the last snapshot",
             "rto": "Point-in-time restore",
             "auditLogs": "30 days"
           },
           "program": {
-            "rpo": "~5 minutes (continuous)",
-            "rto": "4 hours (guaranteed)",
+            "rpo": "Changes since the last snapshot, as often as every 5 minutes",
+            "rto": "Target: 4 hours from your call",
             "auditLogs": "90 days"
           },
           "retainer": {
-            "rpo": "Custom (near-zero)",
-            "rto": "15-60 minutes (custom)",
+            "rpo": "Custom",
+            "rto": "Custom",
             "auditLogs": "1+ year"
           }
         }
@@ -9362,7 +9355,7 @@
       "verifiedBackups": {
         "meta": {
           "title": "Verified Backups: Free Technical Brief PDF",
-          "description": "Boot-and-verify testing on every backup, every cycle. Not a quarterly checkbox. A free CISO/CTO-grade brief from Rediacc, plus exec version.",
+          "description": "How to check that a backup restores before you need it. A free CISO/CTO-grade brief from Rediacc, plus exec version.",
           "keywords": "verified backups, pdf, rediacc, btrfs backup, immutable backup, technical brief"
         },
         "hero": {

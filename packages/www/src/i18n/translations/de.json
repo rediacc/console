@@ -508,7 +508,7 @@
       },
       "mission": {
         "belief": "Der Gratis-Tarif kann alles, was die kostenpflichtigen Tarife können. Dasselbe btrfs-Cloning. Dieselbe LUKS-Verschlüsselung. Dieselben gesperrten, nur einmal beschreibbaren Backups. Nur mit niedrigeren Limits. Keine gesperrten Funktionen. Keine bösen Überraschungen.",
-        "description": "Alle 47 Tage wird eine Produktionsdatenbank gelöscht. Jährlich fallen 1,71 % der Festplatten aus. 75 % der Ransomware-Angriffe zielen auf Backups. Wir bringen dich in 60 Sekunden wieder online.",
+        "description": "Alle 47 Tage wird eine Produktionsdatenbank gelöscht. Jährlich fallen 1,71 % der Festplatten aus. 75 % der Ransomware-Angriffe zielen auf Backups.",
         "title": "Unsere Mission: Katastrophen unmöglich machen"
       },
       "overview": {
@@ -851,11 +851,11 @@
             "question": "Was ist im Support enthalten?"
           },
           {
-            "answer": "Je nach Plan. Recovery-Analyse stellt jeden Punkt der letzten 24 Stunden wieder her. Recovery-Programm: 4 Stunden garantiert. Recovery-Retainer: 15 bis 60 Minuten, nach Ihrem Zeitplan.",
+            "answer": "Je nach Plan und Datenmenge. Recovery-Analyse stellt einen Snapshot der letzten 24 Stunden wieder her. Recovery-Programm: Ziel sind 4 Stunden ab Ihrem Anruf. Beim Recovery-Retainer vereinbaren wir die Zeit mit Ihnen.",
             "question": "Wie schnell kann ich mich von einer Katastrophe erholen?"
           },
           {
-            "answer": "Ja, mir persönlich sehr wichtig. Bei jedem Backup: Test-Restore. Funktioniert garantiert, lange bevor Sie es brauchen.",
+            "answer": "Ja, mir persönlich sehr wichtig. Jeder Backup-Lauf prüft eine zufällige Stichprobe der gespeicherten Daten. Einen vollständigen Restore-Test gibt es auf Anfrage und bei jeder Recovery-Übung.",
             "question": "Werden meine Backups tatsächlich getestet und verifiziert?"
           },
           {
@@ -900,8 +900,8 @@
       "strategy": {
         "copy": "Starten Sie dort, wo Sie sind. Die meisten Teams bleiben länger als erwartet. Upgraden Sie erst, wenn langsame Recovery dem Business wehtut. Ein Produkt für alle. Mit Kubernetes? Cluster wechseln im Gleichtakt – mit gemessenem Cutover.",
         "distribution": [
-          "Recovery-Analyse bis Recovery-Programm: Backups am zweiten Standort. Jede Änderung sofort gesichert. 4 Stunden online-Garantie. Support-Kontakt dabei.",
-          "Recovery-Programm bis Recovery-Retainer: Ihr Tempo – 15 bis 60 Minuten. Recovery in isolierter Umgebung, Live-Systeme unberührt. Support wenn's zählt."
+          "Recovery-Analyse bis Recovery-Programm: Backups am zweiten Standort. Snapshots sind bis zu alle 5 Minuten möglich; bei einem Ausfall können die Änderungen seit dem letzten Snapshot verloren gehen. Wiederherstellungsziel: 4 Stunden ab Ihrem Anruf. Support-Kontakt dabei.",
+          "Recovery-Programm bis Recovery-Retainer: Die Wiederherstellungszeit vereinbaren wir mit Ihnen. Recovery in isolierter Umgebung, Live-Systeme unberührt. Support, wenn's zählt."
         ],
         "heading": "Für jede Betriebsphase"
       },
@@ -926,18 +926,18 @@
         "values": {
           "assessment": {
             "auditLogs": "30 Tage",
-            "rpo": "~15 Minuten",
+            "rpo": "Änderungen seit dem letzten Snapshot",
             "rto": "Point-in-Time-Wiederherstellung"
           },
           "program": {
             "auditLogs": "90 Tage",
-            "rpo": "~5 Minuten (kontinuierlich)",
-            "rto": "4 Stunden (garantiert)"
+            "rpo": "Änderungen seit dem letzten Snapshot, bis zu alle 5 Minuten",
+            "rto": "Ziel: 4 Stunden ab Ihrem Anruf"
           },
           "retainer": {
             "auditLogs": "1+ Jahr",
-            "rpo": "Individuell (nahe null)",
-            "rto": "15–60 Minuten (individuell)"
+            "rpo": "Individuell",
+            "rto": "Individuell"
           }
         }
       },
@@ -3139,7 +3139,7 @@
           {
             "id": "enterprise",
             "question": "Was ist in Enterprise enthalten?",
-            "answer": "Enterprise beginnt bei {{enterpriseFrom}} Lizenzen, also {{enterpriseFrom}} gleichzeitig arbeitenden Maschinen, wobei jeder Knoten eines Clusters als eine Maschine zählt, nicht {{enterpriseFrom}} Servern in Ihrem Besitz. Enterprise wird passgenau aufgebaut und kommt von einem zertifizierten Partner in Ihrem Land oder direkt von Rediacc. Die Konditionen sind verhandelbar, Workloads laufen über mehrere Maschinen, und es umfasst dedizierten Serverplatz, ein individuelles Wiederherstellungsversprechen und Support rund um die Uhr, 24/7/365. Dazu Sicherheitsprüfungen und regelmäßige Übungen."
+            "answer": "Enterprise beginnt bei {{enterpriseFrom}} Lizenzen, also {{enterpriseFrom}} gleichzeitig arbeitenden Maschinen, wobei jeder Knoten eines Clusters als eine Maschine zählt, nicht {{enterpriseFrom}} Servern in Ihrem Besitz. Enterprise wird passgenau aufgebaut und kommt von einem zertifizierten Partner in Ihrem Land oder direkt von Rediacc. Die Konditionen sind verhandelbar, und Workloads laufen über mehrere Maschinen. Support 24/7, Sicherheitsprüfungen und Recovery-Übungen sind optionale Leistungen."
           },
           {
             "id": "servers",
@@ -3198,17 +3198,14 @@
       },
       "professionalServices": {
         "benefits": {
-          "description": "Echte Ingenieure am Telefon, wenn deine Server ausfallen. Keine Ticketqueue. Ein Mensch, noch am selben Tag.",
+          "description": "Schulungen, Prüfungen und Migrationen übernehmen Techniker, die das Produkt kennen.",
           "heading": "Warum professionelle Dienstleistungen?",
           "items": [
             "Ein engagiertes Expertenteam für dein Projekt.",
-            "Garantierte Reaktionszeiten – schriftlich festgehalten",
-            "Flexibel zwischen Services wechseln, je nach Bedarf.",
-            "24/7-Notfall-Hotline für kritische Vorfälle"
+            "Flexibel zwischen Services wechseln, je nach Bedarf."
           ],
           "statistics": [
-            "Die durchschnittlichen Kosten eines Ransomware-Angriffs betragen 4,62 Millionen Dollar (IBM Security, 2023)",
-            "Die durchschnittlichen Ausfallkosten liegen bei 5.600 Dollar pro Minute für große Unternehmen"
+            "Ein Ransomware-Angriff kostete 2021 im Schnitt 4,62 Millionen Dollar (IBM, Cost of a Data Breach Report)"
           ]
         },
         "categories": {
@@ -3232,7 +3229,7 @@
               "name": "Migrationen"
             },
             {
-              "description": "Ransomware-Recovery und Disaster-Recovery-Projekte – von Forensik und Hardening nach einem Vorfall bis hin zum Aufbau kontinuierlicher Replikation für missionkritische Systeme.",
+              "description": "Optionale betreute Wiederherstellung: Wir erstellen die Kopien nach Zeitplan und stellen Ihre Systeme wieder her, wenn Sie anrufen.",
               "icon": "ransomware-recovery",
               "id": "recovery",
               "name": "Wiederherstellung"
@@ -3607,7 +3604,7 @@
         "title": "Hilfe von Experten, wenn's zählt"
       },
       "meta": {
-        "description": "Bereitstellung, Migration, Notfall – Antwort in 2 Stunden. 100 % Erfolgsquote bei betreuten Migrationen.",
+        "description": "Hilfe bei Bereitstellung, Migration und Ausfällen.",
         "keywords": "Professionelle Dienstleistungen, Implementierungsunterstützung, Infrastrukturberatung, Notfallmaßnahmen, Migrationsdienste, Ransomware-Wiederherstellung",
         "title": "Professionelle Services | Experten-Implementierung & Support"
       },
@@ -3616,13 +3613,9 @@
         "subtitle": "Jedes Projekt beginnt mit einem Gespräch, damit wir das passende Team und den passenden Zeitplan für Ihr Setup abstimmen können"
       },
       "value": {
-        "description": "75 % schnellere Bereitstellung. 100 % Migrationserfolg. Notfall-Response in 2 Stunden. Das ist unser Standard.",
+        "description": "Sagen Sie uns, was Sie brauchen, und Ihr Angebot nennt Umfang und Preis.",
         "heading": "Darum lohnt sich professionelle Unterstützung",
-        "statistics": [
-          "Implementierungszeit mit professionellem Support: 75 % schneller",
-          "Notfallteam: Reaktion innerhalb von 2 Stunden bei kritischen Vorfällen",
-          "100 % Erfolgsquote bei betreuten Infrastrukturmigrationen"
-        ]
+        "statistics": ["Sie wählen nur die Services, die Sie brauchen"]
       }
     },
     "refundPolicy": {
@@ -4110,7 +4103,7 @@
           "title": "Verifizierte Backups"
         },
         "meta": {
-          "description": "Boot-und-Verify-Tests bei jedem Backup, jedem Zyklus – nicht nur Abhaken. Kostenloses CISO/CTO-Briefing von Rediacc, mit Executive-Version.",
+          "description": "So prüfen Sie, ob sich ein Backup wiederherstellen lässt, bevor Sie es brauchen. Kostenloses CISO/CTO-Briefing von Rediacc, mit Executive-Version.",
           "keywords": "verifizierte backups, pdf, rediacc, btrfs backup, unveränderliches backup, technisches briefing",
           "title": "Verifizierte Backups – Technisches Briefing kostenlos"
         },

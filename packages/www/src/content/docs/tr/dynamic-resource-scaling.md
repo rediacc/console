@@ -42,7 +42,6 @@ Sistem mühendisi Yüksel, Rediacc ile **hibrit bir model** geliştiriyor:
 
 ### 1. **Anında Buluta Geçiş** 
 * Mesai saatleri sırasında şirket içi hizmetler **tüm veriler ve yapılandırmalarla** buluta kopyalanır 
-* Rediacc sayesinde **sadece değişen parçalar** aktarılarak 100 TB veri 9 dakikada senkronize edilir
 
 ### 2. **Dinamik Ölçeklendirme** 
 * Bulut ortamındaki sunucular **AI eğitimi için ihtiyaç duyulan miktar kadar** kiralanır 

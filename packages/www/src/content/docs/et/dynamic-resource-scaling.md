@@ -41,7 +41,6 @@ Süsteemiinsener Yüksel arendab **hübriidmudeli** koos Rediacciga:
 
 ### 1. **Kohene pilverändamine**
 * Tööajal kloonitakse kohapealsed teenused pilve **koos kõigi andmete ja konfiguratsioonidega**
-* 100 TB andmeid sünkroniseeritakse 9 minutiga, edastades **ainult muutunud osad** tänu Rediaccile
 
 ### 2. **Dünaamiline skaleerimine**
 * Pilvekeskkonnas olevaid servereid renditakse **nii palju kui vaja tehisintellekti treenimiseks**

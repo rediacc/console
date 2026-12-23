@@ -40,7 +40,6 @@ System engineer Yüksel develops **a hybrid model** with Rediacc:
 
 ### 1. **Instant Cloud Migration**
 * During office hours, on-premise services are cloned to the cloud **with all data and configurations**
-* 100 TB of data is synchronized in 9 minutes by transferring **only the changed parts** thanks to Rediacc
 
 ### 2. **Dynamic Scaling**
 * Servers in the cloud environment are rented **as much as needed for AI training**

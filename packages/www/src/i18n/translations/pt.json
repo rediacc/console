@@ -500,7 +500,7 @@
       },
       "mission": {
         "belief": "O plano Gratuito faz tudo o que os planos pagos fazem. A mesma clonagem btrfs. A mesma encriptação LUKS. Os mesmos backups bloqueados e imutáveis. Apenas com limites menores. Sem funcionalidades bloqueadas. Sem ciladas.",
-        "description": "A cada 47 dias, uma IA apaga uma base de dados em produção. Todos os anos, 1,71% dos discos falham. 75% do ransomware ataca backups. Nós voltamos a pô-lo online em 60 segundos.",
+        "description": "A cada 47 dias, uma IA apaga uma base de dados em produção. Todos os anos, 1,71% dos discos falham. 75% do ransomware ataca backups.",
         "title": "A Nossa Missão: Desastres Impossíveis"
       },
       "overview": {
@@ -845,11 +845,11 @@
             "question": "O que está incluído no suporte?"
           },
           {
-            "answer": "Varia conforme o plano. Avaliação: qualquer ponto das últimas 24 horas. Programa: 4 horas garantidas. Contrato: 15 a 60 minutos, à sua escolha.",
+            "answer": "Varia conforme o plano e a quantidade de dados a repor. Avaliação: um snapshot das últimas 24 horas. Programa: o objetivo são 4 horas a partir da sua chamada. Contrato: o tempo é acordado consigo.",
             "question": "Com que rapidez recupero de um desastre?"
           },
           {
-            "answer": "Sim, é importante para nós. Testamos cada backup com uma restauração real, por isso sabe que funciona quando precisar.",
+            "answer": "Sim, é importante para nós. Cada backup verifica uma amostra aleatória dos dados guardados. Um teste de restauração completo é feito a pedido e em cada ensaio de recuperação.",
             "question": "As minhas cópias de segurança são mesmo testadas?"
           },
           {
@@ -894,8 +894,8 @@
       "strategy": {
         "copy": "Comece com o plano que se encaixa hoje. A maioria das equipas fica nele bem mais tempo do que espera. Mude apenas quando uma recuperação lenta realmente custaria ao negócio. Sempre o mesmo produto. Usa Kubernetes? Clusters inteiros migram juntos, com transição curta e controlada.",
         "distribution": [
-          "Avaliação até Programa: backups num segundo local. Cada alteração é guardada no momento. Recuperação garantida em 4 horas. Suporte dedicado incluído.",
-          "Programa até Contrato: define a velocidade de recuperação. Janela de 15 a 60 minutos. Recuperação em ambiente totalmente isolado dos seus sistemas de produção. Suporte direto quando mais importa."
+          "Avaliação até Programa: backups num segundo local. Os snapshots podem ser feitos até de 5 em 5 minutos; uma falha pode perder as alterações desde o último. Objetivo de recuperação: 4 horas a partir da sua chamada. Suporte dedicado incluído.",
+          "Programa até Contrato: o tempo de recuperação é acordado consigo. Recuperação em ambiente totalmente isolado dos seus sistemas de produção. Suporte direto quando mais importa."
         ],
         "heading": "Para Cada Fase"
       },
@@ -920,18 +920,18 @@
         "values": {
           "assessment": {
             "auditLogs": "30 dias",
-            "rpo": "~15 minutos",
+            "rpo": "Alterações desde o último snapshot",
             "rto": "Recuperação até um ponto no tempo"
           },
           "program": {
             "auditLogs": "90 dias",
-            "rpo": "~5 minutos (contínuo)",
-            "rto": "4 horas (garantido)"
+            "rpo": "Alterações desde o último snapshot, até de 5 em 5 minutos",
+            "rto": "Objetivo: 4 horas a partir da sua chamada"
           },
           "retainer": {
             "auditLogs": "1+ ano",
-            "rpo": "Personalizado (quase zero)",
-            "rto": "15 a 60 minutos (personalizado)"
+            "rpo": "Personalizado",
+            "rto": "Personalizado"
           }
         }
       },
@@ -3135,7 +3135,7 @@
           {
             "id": "enterprise",
             "question": "O que inclui o Enterprise?",
-            "answer": "O Enterprise começa nas {{enterpriseFrom}} licenças, ou seja, {{enterpriseFrom}} máquinas a trabalhar ao mesmo tempo, contando cada nó de um cluster como uma, e não {{enterpriseFrom}} servidores que possui. É feito à medida e é fornecido por um parceiro certificado no seu país ou diretamente pela Rediacc. Os termos são negociáveis, as cargas de trabalho correm em várias máquinas, e inclui espaço de servidor dedicado, uma promessa de recuperação personalizada e suporte 24/7/365. Mais revisões de segurança e ensaios regulares."
+            "answer": "O Enterprise começa nas {{enterpriseFrom}} licenças, ou seja, {{enterpriseFrom}} máquinas a trabalhar ao mesmo tempo, contando cada nó de um cluster como uma, e não {{enterpriseFrom}} servidores que possui. É feito à medida e é fornecido por um parceiro certificado no seu país ou diretamente pela Rediacc. Os termos são negociáveis e as cargas de trabalho correm em várias máquinas. O suporte 24/7, as revisões de segurança e os ensaios de recuperação são serviços opcionais."
           },
           {
             "id": "servers",
@@ -3194,17 +3194,14 @@
       },
       "professionalServices": {
         "benefits": {
-          "description": "Engenheiros reais ao telefone quando os servidores caem. Sem filas de tickets. Pessoas de verdade, no mesmo dia.",
+          "description": "A formação, as revisões e as migrações são feitas por engenheiros que conhecem o produto.",
           "heading": "Porquê Serviços Profissionais?",
           "items": [
             "Equipa de especialistas dedicada ao seu projeto",
-            "Tempos de resposta garantidos por escrito",
-            "Mude de serviço à medida que as suas necessidades mudam",
-            "Linha de emergência 24/7 para incidentes críticos"
+            "Mude de serviço à medida que as suas necessidades mudam"
           ],
           "statistics": [
-            "O custo médio de um ataque de ransomware é $4,62 milhões (IBM Security, 2023)",
-            "O custo médio de downtime é $5.600 por minuto para grandes empresas"
+            "Um ataque de ransomware custou em média $4,62 milhões em 2021 (IBM, Cost of a Data Breach Report)"
           ]
         },
         "categories": {
@@ -3228,7 +3225,7 @@
               "name": "Migração"
             },
             {
-              "description": "Projetos de recuperação de ransomware e de recuperação após desastre, desde forense e reforço de segurança após um incidente até à implementação de replicação contínua para sistemas críticos.",
+              "description": "Recuperação gerida opcional: fazemos as cópias segundo um calendário e restauramos os seus sistemas quando liga.",
               "icon": "ransomware-recovery",
               "id": "recovery",
               "name": "Recuperação"
@@ -3605,7 +3602,7 @@
         "title": "Suporte Especializado Quando Mais Precisa"
       },
       "meta": {
-        "description": "Ajudamos na instalação, migrações e incidentes críticos. Respondemos em 2 horas. 100% de sucesso nas migrações orientadas.",
+        "description": "Ajudamos na instalação, migrações e incidentes críticos.",
         "keywords": "serviços profissionais, suporte de implementação, consultoria de infraestrutura, resposta de emergência, serviços de migração, recuperação de ransomware",
         "title": "Serviços Profissionais | Implementação e Suporte"
       },
@@ -3614,13 +3611,9 @@
         "subtitle": "Cada projeto começa com uma conversa para que possamos definir a equipa e o calendário certos para a sua infraestrutura"
       },
       "value": {
-        "description": "Implementações 75% mais rápidas. 100% de sucesso em migrações. Resposta de emergência em 2 horas. Isso é o que a nossa equipa entrega.",
+        "description": "Diga-nos do que precisa e a sua oferta indica o âmbito e o preço.",
         "heading": "Porquê Investir em Serviços Profissionais",
-        "statistics": [
-          "Tempo médio de implementação reduzido em 75% com o nosso suporte",
-          "Equipa de resposta de emergência em até 2 horas para incidentes críticos",
-          "100% de sucesso em migrações de infraestrutura orientadas"
-        ]
+        "statistics": ["Escolha apenas os serviços de que precisa"]
       }
     },
     "refundPolicy": {
@@ -4114,7 +4107,7 @@
           "title": "Backups Verificados"
         },
         "meta": {
-          "description": "Validação em boot e restauração a cada ciclo, não uma checkbox trimestral. Briefing grátis nível CISO/CTO da Rediacc, com versão executiva.",
+          "description": "Como verificar que um backup se restaura antes de precisar dele. Briefing grátis nível CISO/CTO da Rediacc, com versão executiva.",
           "keywords": "backups verificados, pdf, rediacc, btrfs backup, cópia de segurança imutável, briefing técnico",
           "title": "Backups Verificados: Briefing Técnico Grátis"
         },

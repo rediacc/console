@@ -500,7 +500,7 @@
       },
       "mission": {
         "belief": "Ücretsiz plan, ücretli planların yaptığı her şeyi yapar. Aynı btrfs klonlama. Aynı LUKS şifreleme. Aynı kilitli, bir kez yazılan yedekler. Tek fark daha küçük limitler. Kilitli özellik yok. Kandırmaca yok.",
-        "description": "Her 47 günde bir yapay zeka bir veritabanı siliyor. Her yıl disklerin %1,71'i çöküyor. Fidye yazılımlarının %75'i yedekleri hedef alıyor. Ama siz sadece 60 saniyede tekrar çalışıyor olursunuz.",
+        "description": "Her 47 günde bir yapay zeka bir veritabanı siliyor. Her yıl disklerin %1,71'i çöküyor. Fidye yazılımlarının %75'i yedekleri hedef alıyor.",
         "title": "Misyonumuz: Felaketleri İmkansız Kıl"
       },
       "overview": {
@@ -841,11 +841,11 @@
             "question": "Desteğe neler dahildir?"
           },
           {
-            "answer": "Kurtarma süresi seçtiğiniz plana bağlı. Değerlendirme son 24 saatteki herhangi bir noktaya dönüş sağlar. Program 4 saatte geri dönmeyi garantiliyor. Retainer ise 15 ila 60 dakika içinde, kendi takviminize göre.",
+            "answer": "Kurtarma süresi seçtiğiniz plana ve geri gelecek veri miktarına bağlı. Değerlendirme, son 24 saatteki bir anlık görüntüye dönüş sağlar. Programın hedefi aramanızdan itibaren 4 saattir. Retainer'da süre sizinle birlikte belirlenir.",
             "question": "Bir felaketten ne kadar hızlı kurtulabilirim?"
           },
           {
-            "answer": "Evet, ve buna çok önem veriyorum. Her yedeklemenin geri yüklemesini test ediyoruz, böylece ihtiyaç duyduğunuzda kesin çalışacağını bilirsiniz.",
+            "answer": "Evet, ve buna çok önem veriyorum. Her yedekleme, saklanan verilerin rastgele bir örneğini kontrol eder. Tam geri yükleme testi istek üzerine ve her kurtarma tatbikatında yapılır.",
             "question": "Yedeklemelerim test ediliyor ve doğrulanıyor mu?"
           },
           {
@@ -890,8 +890,8 @@
       "strategy": {
         "copy": "Bulunduğunuz yerden başlayın. Çoğu ekip orada tahmin ettiklerinden çok daha uzun kalıyor. Yavaş kurtarma işletmeye gerçek maliyetler yaratmaya başlayınca yükseltin. Hep aynı ürün. Kubernetes çalıştırıyorsunuz? Bütün clusterlar aynı şekilde, kısa ve ölçülmüş bir kesinti ile geçiyor.",
         "distribution": [
-          "Değerlendirmeden Programa: Yedekler ikinci bir konumda tutulur. Değişiklikler anında kaydediliyor. 4 saat içinde tekrar çevrimiçi olmayı garantiliyor. Özel bir destek iletişim görevlisi dahil.",
-          "Programdan Retainer'a: İşletmenin ne kadar hızlı geri dönmesi gerektiğini siz belirleyin. 15 ila 60 dakika arasında seçim yapabilirsiniz. Kurtarma, canlı sistemlerinize dokunamayacak tamamen izole bir ortamda oluyor; en kritik momentlerde birebir destek yanınızda."
+          "Değerlendirmeden Programa: Yedekler ikinci bir konumda tutulur. Anlık görüntüler en sık 5 dakikada bir alınabilir; bir arızada son anlık görüntüden sonraki değişiklikler kaybolabilir. Kurtarma hedefi: aramanızdan itibaren 4 saat. Özel bir destek iletişim görevlisi dahil.",
+          "Programdan Retainer'a: Kurtarma süresi sizinle birlikte belirlenir. Kurtarma, canlı sistemlerinizin dokunamayacağı tamamen izole bir ortamda yapılır; en kritik anlarda birebir destek yanınızda."
         ],
         "heading": "Her Aşama İçin Tasarlandı"
       },
@@ -916,18 +916,18 @@
         "values": {
           "assessment": {
             "auditLogs": "30 gün",
-            "rpo": "~15 dakika",
+            "rpo": "Son anlık görüntüden sonraki değişiklikler",
             "rto": "İstediğiniz noktaya dönüş"
           },
           "program": {
             "auditLogs": "90 gün",
-            "rpo": "~5 dakika (sürekli)",
-            "rto": "4 saat (garantili)"
+            "rpo": "Son anlık görüntüden sonraki değişiklikler, en sık 5 dakikada bir",
+            "rto": "Hedef: aramanızdan itibaren 4 saat"
           },
           "retainer": {
             "auditLogs": "1+ yıl",
-            "rpo": "Özel (sıfıra yakın)",
-            "rto": "15–60 dakika (özel)"
+            "rpo": "Özel",
+            "rto": "Özel"
           }
         }
       },
@@ -3122,7 +3122,7 @@
           {
             "id": "enterprise",
             "question": "Enterprise neleri içerir?",
-            "answer": "Enterprise {{enterpriseFrom}} lisanstan başlar; yani sahip olunan {{enterpriseFrom}} sunucu değil, her küme düğümü bir sayılarak aynı anda çalışan {{enterpriseFrom}} makine. İhtiyaca göre kurulur ve ülkenizdeki sertifikalı bir iş ortağından veya doğrudan Rediacc'ten alınır. Koşullar pazarlığa açıktır, iş yükleri birden çok makinede çalışır ve özel sunucu alanı, özel bir kurtarma taahhüdü ve 7/24/365 destek içerir. Buna güvenlik incelemeleri ve düzenli tatbikatlar eklenir."
+            "answer": "Enterprise {{enterpriseFrom}} lisanstan başlar; yani sahip olunan {{enterpriseFrom}} sunucu değil, her küme düğümü bir sayılarak aynı anda çalışan {{enterpriseFrom}} makine. İhtiyaca göre kurulur ve ülkenizdeki sertifikalı bir iş ortağından veya doğrudan Rediacc'ten alınır. Koşullar pazarlığa açıktır ve iş yükleri birden çok makinede çalışır. 7/24 destek, güvenlik incelemeleri ve kurtarma tatbikatları isteğe bağlı hizmetlerdir."
           },
           {
             "id": "servers",
@@ -3181,17 +3181,14 @@
       },
       "professionalServices": {
         "benefits": {
-          "description": "Sunucu sorunu olduğunda telefonunuzu açan gerçek mühendisler. Destek kuyruğu değil. Canlı kişi. Aynı gün.",
+          "description": "Eğitimleri, incelemeleri ve geçişleri ürünü bilen mühendisler yapar.",
           "heading": "Neden Profesyonel Hizmetler?",
           "items": [
             "Projeye atanan uzman ekip",
-            "Yazılı olarak garantili yanıt süreleri",
-            "İhtiyaçlarınız değiştikçe hizmetler arasında geçiş yapın",
-            "Kritik olaylar için 7/24 acil destek hattı"
+            "İhtiyaçlarınız değiştikçe hizmetler arasında geçiş yapın"
           ],
           "statistics": [
-            "Fidye yazılımı saldırısının ortalama maliyeti 4,62 milyon USD (IBM Security, 2023)",
-            "Ortalama kesinti maliyeti büyük şirketler için dakikada 5.600 USD"
+            "Bir fidye yazılımı saldırısı 2021'de ortalama 4,62 milyon USD'ye mal oldu (IBM, Cost of a Data Breach Report)"
           ]
         },
         "categories": {
@@ -3215,7 +3212,7 @@
               "name": "Göç"
             },
             {
-              "description": "Fidye yazılımı kurtarma ve afet kurtarma çalışmaları; olay sonrası adli inceleme ve sertleştirmeden, kritik sistemler için sürekli çoğaltma altyapısının devreye alınmasına kadar.",
+              "description": "İsteğe bağlı yönetilen kurtarma: kopyaları bir takvime göre alır, aradığınızda sistemlerinizi geri yükleriz.",
               "icon": "ransomware-recovery",
               "id": "recovery",
               "name": "Kurtarma"
@@ -3586,7 +3583,7 @@
         "title": "En Çok İhtiyacınız Olduğunda Uzman Yardımı"
       },
       "meta": {
-        "description": "Kurulum, göç ve arızalarda yardımcı oluyuz. 2 saat içinde cevap veririz. Rehberli göçlerin 100% başarılı oldu.",
+        "description": "Kurulum, geçiş ve arızalarda yardımcı oluruz.",
         "keywords": "profesyonel hizmetler, uygulama desteği, altyapı danışmanlığı, acil müdahale, geçiş hizmetleri, fidye yazılımı kurtarma",
         "title": "Profesyonel Hizmetler | Uzman Uygulama ve Destek"
       },
@@ -3595,13 +3592,9 @@
         "subtitle": "Her işbirliği bir görüşme ile başlar; böylece kurulumunuza uygun ekibi ve zaman çizelgesini birlikte belirleyebiliriz"
       },
       "value": {
-        "description": "Uygulamalar 75% daha hızlı. Göç başarı oranı 100%. 2 saatlik acil müdahale. Profesyonel hizmet ekibimiz bunu hallediyor.",
+        "description": "Neye ihtiyacınız olduğunu söyleyin, teklifiniz kapsamı ve fiyatı belirtsin.",
         "heading": "Profesyonel Hizmetler Neden Önemlidir?",
-        "statistics": [
-          "Profesyonel destekle ortalama uygulama süresi %75 azaldı",
-          "Kritik olaylar için acil müdahale ekibi 2 saat içinde hazır olacaktır",
-          "Rehberli altyapı geçişlerinde %100 başarı oranımız"
-        ]
+        "statistics": ["Yalnızca ihtiyacınız olan hizmetleri seçin"]
       }
     },
     "refundPolicy": {
@@ -4089,7 +4082,7 @@
           "title": "Doğrulanmış Yedeklemeler"
         },
         "meta": {
-          "description": "Her backup döngüsünde açılış testi yapılır. Sadece üç ayda bir değil, her seferinde. Rediacc'dan ücretsiz CISO/CTO rehber ve yönetici özeti.",
+          "description": "Bir yedeğin geri yüklenebildiğini, ona ihtiyaç duymadan önce nasıl kontrol edersiniz. Rediacc'dan ücretsiz CISO/CTO rehberi ve yönetici özeti.",
           "keywords": "doğrulanmış yedeklemeler, pdf, rediacc, btrfs yedekleme, değiştirilemez yedekleme, teknik özet",
           "title": "Doğrulanmış Yedekler: Ücretsiz Teknik Kılavuz"
         },

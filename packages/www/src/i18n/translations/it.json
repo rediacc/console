@@ -508,7 +508,7 @@
       },
       "mission": {
         "belief": "Il piano Gratuito fa tutto quello che fanno i piani a pagamento. Stessa clonazione btrfs. Stessa crittografia LUKS. Stessi backup bloccati e scrivibili una sola volta. Solo limiti più bassi. Nessuna funzionalità bloccata. Nessun inganno.",
-        "description": "Ogni 47 giorni, un'intelligenza artificiale cancella un database di produzione. Ogni anno, l'1,71% dei dischi fallisce. Il 75% dei ransomware colpisce i backup. Ti facciamo tornare online in 60 secondi.",
+        "description": "Ogni 47 giorni, un'intelligenza artificiale cancella un database di produzione. Ogni anno, l'1,71% dei dischi fallisce. Il 75% dei ransomware colpisce i backup.",
         "title": "La nostra missione: rendere i disastri impossibili"
       },
       "overview": {
@@ -855,11 +855,11 @@
             "question": "Che supporto ricevo?"
           },
           {
-            "answer": "Il tempo di ripristino dipende dal tuo piano. Con la Valutazione torni a qualsiasi momento delle ultime 24 ore. Con il Programma garantiamo 4 ore. Con il Contratto sei online in 15-60 minuti, secondo il tuo calendario.",
+            "answer": "Il tempo di ripristino dipende dal tuo piano e da quanti dati devono tornare. Con la Valutazione torni a uno snapshot delle ultime 24 ore. Con il Programma l'obiettivo è 4 ore dalla tua chiamata. Con il Contratto il tempo si concorda con te.",
             "question": "Quanto tempo ci vuole per il ripristino?"
           },
           {
-            "answer": "Sì, e ci tengo personalmente. Facciamo un ripristino di test su ogni backup, così sai che funziona davvero prima di averne bisogno.",
+            "answer": "Sì, e ci tengo personalmente. Ogni backup controlla un campione casuale dei dati salvati. Un test di ripristino completo si fa su richiesta e a ogni esercitazione di ripristino.",
             "question": "I backup vengono effettivamente testati e verificati?"
           },
           {
@@ -904,8 +904,8 @@
       "strategy": {
         "copy": "Parti da dove sei. La maggior parte rimane allo stesso livello più a lungo di quel che si aspetta. Passa al successivo solo quando una recovery lenta costerebbe davvero qualcosa al business. Lo stesso prodotto sempre. Usi Kubernetes? I cluster si spostano insieme, con cutover breve e misurato.",
         "distribution": [
-          "Da Valutazione di Ripristino a Programma di Ripristino: i backup si conservano in una seconda sede. Ogni modifica è salvata nel momento in cui accade. Finestra garantita di 4 ore per tornare online. Supporto dedicato incluso.",
-          "Da Programma di Ripristino a Contratto di Ripristino: decidi tu quanto velocemente tornare online. La finestra va da 15 a 60 minuti. Il ripristino avviene in un ambiente separato che i tuoi sistemi non possono toccare, con supporto diretto quando conta davvero."
+          "Da Valutazione di Ripristino a Programma di Ripristino: i backup si conservano in una seconda sede. Gli snapshot si possono fare fino a ogni 5 minuti; un guasto può far perdere le modifiche successive all'ultimo. Obiettivo di ripristino: 4 ore dalla tua chiamata. Supporto dedicato incluso.",
+          "Da Programma di Ripristino a Contratto di Ripristino: il tempo di ripristino si concorda con te. Il ripristino avviene in un ambiente separato che i tuoi sistemi non possono toccare, con supporto diretto quando conta davvero."
         ],
         "heading": "Progettato per ogni fase"
       },
@@ -930,18 +930,18 @@
         "values": {
           "assessment": {
             "auditLogs": "30 giorni",
-            "rpo": "~15 minuti",
+            "rpo": "Modifiche dall'ultimo snapshot",
             "rto": "Ripristino point-in-time"
           },
           "program": {
             "auditLogs": "90 giorni",
-            "rpo": "~5 minuti (continuo)",
-            "rto": "4 ore (garantito)"
+            "rpo": "Modifiche dall'ultimo snapshot, fino a ogni 5 minuti",
+            "rto": "Obiettivo: 4 ore dalla tua chiamata"
           },
           "retainer": {
             "auditLogs": "1+ anno",
-            "rpo": "Personalizzato (quasi zero)",
-            "rto": "15-60 minuti (personalizzato)"
+            "rpo": "Personalizzato",
+            "rto": "Personalizzato"
           }
         }
       },
@@ -3143,7 +3143,7 @@
           {
             "id": "enterprise",
             "question": "Cosa include Enterprise?",
-            "answer": "Enterprise parte da {{enterpriseFrom}} licenze, cioè {{enterpriseFrom}} macchine che lavorano nello stesso momento, con ogni nodo di un cluster contato come una, non {{enterpriseFrom}} server posseduti. Enterprise è pensato su misura e si acquista da un partner certificato nel tuo Paese, o direttamente da Rediacc. I termini sono negoziabili, i carichi di lavoro girano su più macchine e include spazio server dedicato, una promessa di ripristino personalizzata e supporto 24/7/365. In più, revisioni di sicurezza e simulazioni periodiche."
+            "answer": "Enterprise parte da {{enterpriseFrom}} licenze, cioè {{enterpriseFrom}} macchine che lavorano nello stesso momento, con ogni nodo di un cluster contato come una, non {{enterpriseFrom}} server posseduti. Enterprise è pensato su misura e si acquista da un partner certificato nel tuo Paese, o direttamente da Rediacc. I termini sono negoziabili e i carichi di lavoro girano su più macchine. Supporto 24/7, revisioni di sicurezza ed esercitazioni di ripristino sono servizi facoltativi."
           },
           {
             "id": "servers",
@@ -3202,17 +3202,14 @@
       },
       "professionalServices": {
         "benefits": {
-          "description": "Ingegneri veri al telefono quando l'infrastruttura si ferma. Non ticket. Una persona, lo stesso giorno.",
+          "description": "Formazione, revisioni e migrazioni sono svolte da tecnici che conoscono il prodotto.",
           "heading": "Perché i servizi professionali?",
           "items": [
             "Un team dedicato di esperti sul tuo progetto",
-            "Tempi di risposta garantiti con SLA",
-            "Cambia servizi al cambio delle tue esigenze",
-            "Hotline di emergenza 24/7 per incidenti critici"
+            "Cambia servizi al cambio delle tue esigenze"
           ],
           "statistics": [
-            "Il costo medio di un attacco ransomware è di $4,62 milioni (IBM Security, 2023)",
-            "Il costo medio del downtime è $5.600 al minuto per le aziende enterprise"
+            "Nel 2021 un attacco ransomware è costato in media $4,62 milioni (IBM, Cost of a Data Breach Report)"
           ]
         },
         "categories": {
@@ -3236,7 +3233,7 @@
               "name": "Migrazione"
             },
             {
-              "description": "Incarichi di ripristino da ransomware e di disaster recovery, dall'analisi forense e dall'hardening successivi a un incidente all'attivazione della replica continua per i sistemi critici per l'attività.",
+              "description": "Ripristino gestito facoltativo: facciamo le copie secondo un calendario e ripristiniamo i tuoi sistemi quando chiami.",
               "icon": "ransomware-recovery",
               "id": "recovery",
               "name": "Ripristino"
@@ -3613,22 +3610,18 @@
         "title": "L'aiuto esperto che ti serve, quando lo serve"
       },
       "meta": {
-        "description": "Implementazione, migrazione dati, emergenze. Rispondiamo in 2 ore. Successo garantito al 100%.",
+        "description": "Aiuto con implementazione, migrazione dei dati ed emergenze.",
         "keywords": "servizi professionali, supporto all'implementazione, consulenza infrastruttura, risposta alle emergenze, servizi di migrazione, recupero da ransomware",
-        "title": "Servizi Professionali | Implementazione Garantita"
+        "title": "Servizi Professionali | Implementazione e Assistenza"
       },
       "packages": {
         "heading": "Servizi disponibili",
         "subtitle": "Ogni incarico inizia con una conversazione, così da definire il team e la tempistica giusti per la tua configurazione"
       },
       "value": {
-        "description": "Implementazioni 75% più veloci. Migrazioni con successo garantito. Interventiamo nelle crisi in 2 ore. È quello che offre il nostro team.",
+        "description": "Dicci cosa ti serve: la tua offerta indica l'ambito e il prezzo.",
         "heading": "Perché i servizi professionali fanno la differenza",
-        "statistics": [
-          "Implementazioni 75% più rapide con il nostro supporto",
-          "Interveniamo sulle crisi critiche entro 2 ore",
-          "Migrazioni guidate: 100% di successo garantito"
-        ]
+        "statistics": ["Scegli solo i servizi che ti servono"]
       }
     },
     "refundPolicy": {
@@ -4122,7 +4115,7 @@
           "title": "Backup Verificati"
         },
         "meta": {
-          "description": "Boot-and-verify su ogni backup, ogni volta. Non una casella da spuntare. Guida gratuita CISO/CTO da Rediacc, versione executive inclusa.",
+          "description": "Come verificare che un backup si ripristini prima di averne bisogno. Guida gratuita CISO/CTO da Rediacc, versione executive inclusa.",
           "keywords": "backup verificati, pdf, rediacc, backup btrfs, backup immutabile, documento tecnico",
           "title": "Backup Verificati: Guida Tecnica Gratis"
         },

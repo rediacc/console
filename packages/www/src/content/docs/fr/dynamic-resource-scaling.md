@@ -42,7 +42,6 @@ L'ingénieur système Yüksel développe **un modèle hybride** avec Rediacc :
 
 ### 1. **Migration instantanée vers le cloud** 
 * Pendant les heures de bureau, les services sur site sont clonés dans le cloud **avec toutes les données et configurations** 
-* 100 To de données sont synchronisés en 9 minutes en transférant **uniquement les pièces modifiées** grâce à Rediacc
 
 ### 2. **Mise à l'échelle dynamique** 
 * Les serveurs dans l'environnement cloud sont loués **autant que nécessaire pour la formation en IA** 

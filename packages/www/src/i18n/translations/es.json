@@ -508,7 +508,7 @@
       },
       "mission": {
         "belief": "El plan Gratis hace todo lo que hacen los planes de pago: la misma clonación btrfs, el mismo cifrado LUKS, las mismas copias de seguridad bloqueadas de una sola escritura. Solo cambian los límites. Sin funciones bloqueadas. Sin trucos.",
-        "description": "Cada 47 días la IA borra bases de producción. Anualmente falla el 1,71% de discos. El 75% del ransomware busca backups. Te recuperamos en 60 segundos.",
+        "description": "Cada 47 días la IA borra bases de producción. Anualmente falla el 1,71% de discos. El 75% del ransomware busca backups.",
         "title": "Nuestra misión: hacer que los desastres sean imposibles"
       },
       "overview": {
@@ -851,11 +851,11 @@
             "question": "¿Qué incluye el soporte?"
           },
           {
-            "answer": "Depende de tu plan. Evaluación: vuelves a cualquier punto de 24 horas atrás. Programa: 4 horas garantizadas. Contrato: 15 a 60 minutos a tu medida.",
+            "answer": "Depende de tu plan y de cuántos datos haya que recuperar. Evaluación: vuelves a una instantánea de las últimas 24 horas. Programa: el objetivo son 4 horas desde tu llamada. Contrato: acordamos el tiempo contigo.",
             "question": "¿Qué tan rápido puedo recuperarme de un desastre?"
           },
           {
-            "answer": "Sí, y en serio. Restauramos cada copia para verificarla. Así sabes que funciona cuando la necesites.",
+            "answer": "Sí, y en serio. Cada copia de seguridad comprueba una muestra aleatoria de los datos guardados. La prueba de restauración completa se hace a petición y en cada simulacro de recuperación.",
             "question": "¿Mis copias de seguridad están realmente probadas y verificadas?"
           },
           {
@@ -900,8 +900,8 @@
       "strategy": {
         "copy": "Empieza por el nivel que te encaje hoy. La mayoría de equipos se queda más tiempo del que piensa. Sube solo cuando una recuperación lenta le cueste dinero al negocio. Mismo producto en todo. ¿Usas Kubernetes? Los clústeres se mueven igual, con un cambio breve y controlado.",
         "distribution": [
-          "De Evaluación a Programa: copias en otra ubicación. Cambios guardados al instante. Acceso garantizado en 4 horas. Soporte dedicado incluido.",
-          "De Programa a Contrato: tú eliges la rapidez (15 a 60 minutos). La recuperación ocurre en un entorno aparte, donde tu producción no llega. Soporte directo cuando más importa."
+          "De Evaluación a Programa: copias en otra ubicación. Las instantáneas pueden hacerse hasta cada 5 minutos; un fallo puede perder los cambios desde la última. Objetivo de recuperación: 4 horas desde tu llamada. Soporte dedicado incluido.",
+          "De Programa a Contrato: acordamos contigo el tiempo de recuperación. La recuperación ocurre en un entorno aparte, donde tu producción no llega. Soporte directo cuando más importa."
         ],
         "heading": "Diseñado para cada etapa"
       },
@@ -926,18 +926,18 @@
         "values": {
           "assessment": {
             "auditLogs": "30 días",
-            "rpo": "~15 minutos",
+            "rpo": "Cambios desde la última instantánea",
             "rto": "Restauración a un momento dado"
           },
           "program": {
             "auditLogs": "90 días",
-            "rpo": "~5 minutos (continuo)",
-            "rto": "4 horas (garantizado)"
+            "rpo": "Cambios desde la última instantánea, hasta cada 5 minutos",
+            "rto": "Objetivo: 4 horas desde tu llamada"
           },
           "retainer": {
             "auditLogs": "1+ año",
-            "rpo": "Personalizado (casi cero)",
-            "rto": "15–60 minutos (personalizado)"
+            "rpo": "Personalizado",
+            "rto": "Personalizado"
           }
         }
       },
@@ -3135,7 +3135,7 @@
           {
             "id": "enterprise",
             "question": "¿Qué incluye Enterprise?",
-            "answer": "Enterprise empieza en {{enterpriseFrom}} licencias, es decir, {{enterpriseFrom}} máquinas trabajando al mismo tiempo, contando cada nodo de un clúster como una, no {{enterpriseFrom}} servidores en propiedad. Se construye a medida y se contrata a través de un partner certificado en tu país o directamente con Rediacc. Las condiciones son negociables, las cargas de trabajo se ejecutan en varias máquinas e incluye espacio de servidor dedicado, una promesa de recuperación personalizada y soporte 24/7/365. Además, revisiones de seguridad y simulacros periódicos."
+            "answer": "Enterprise empieza en {{enterpriseFrom}} licencias, es decir, {{enterpriseFrom}} máquinas trabajando al mismo tiempo, contando cada nodo de un clúster como una, no {{enterpriseFrom}} servidores en propiedad. Se construye a medida y se contrata a través de un partner certificado en tu país o directamente con Rediacc. Las condiciones son negociables y las cargas de trabajo se ejecutan en varias máquinas. El soporte 24/7, las revisiones de seguridad y los simulacros de recuperación son servicios opcionales."
           },
           {
             "id": "servers",
@@ -3194,17 +3194,14 @@
       },
       "professionalServices": {
         "benefits": {
-          "description": "Ingenieros de verdad al teléfono cuando falla tu infraestructura. No colas de tickets. Una persona real, ese mismo día.",
+          "description": "La formación, las revisiones y las migraciones las hacen ingenieros que conocen el producto.",
           "heading": "¿Por qué servicios profesionales?",
           "items": [
             "Un equipo dedicado de expertos en tu proyecto",
-            "Tiempos de respuesta garantizados por escrito",
-            "Cambia entre servicios según evolucionen tus necesidades",
-            "Línea de emergencia 24/7 para incidentes críticos"
+            "Cambia entre servicios según evolucionen tus necesidades"
           ],
           "statistics": [
-            "El costo promedio de un ataque de ransomware es de $4,62 millones (IBM Security, 2023)",
-            "El costo promedio del tiempo de inactividad es $5.600 por minuto para empresas grandes"
+            "Un ataque de ransomware costó de media $4,62 millones en 2021 (IBM, Cost of a Data Breach Report)"
           ]
         },
         "categories": {
@@ -3228,7 +3225,7 @@
               "name": "Migración"
             },
             {
-              "description": "Servicios de recuperación ante ransomware y desastres, desde análisis forense y endurecimiento posterior a un incidente hasta la puesta en marcha de replicación continua para sistemas críticos.",
+              "description": "Recuperación gestionada opcional: hacemos las copias según un calendario y restauramos tus sistemas cuando llamas.",
               "icon": "ransomware-recovery",
               "id": "recovery",
               "name": "Recuperación"
@@ -3601,7 +3598,7 @@
         "title": "Soporte experto cuando lo necesitas"
       },
       "meta": {
-        "description": "Ayuda con instalación, migraciones y emergencias. Respondemos en 2 horas. El 100% de nuestras migraciones funcionan.",
+        "description": "Ayuda con instalación, migraciones y emergencias.",
         "keywords": "servicios profesionales, soporte de implementación, consultoría de infraestructura, respuesta de emergencia, servicios de migración, recuperación de ransomware",
         "title": "Servicios Profesionales: Implementación y Soporte"
       },
@@ -3610,13 +3607,9 @@
         "subtitle": "Cada servicio comienza con una conversación para que podamos definir el equipo y el cronograma adecuados para tu configuración"
       },
       "value": {
-        "description": "Despliegues 75% más rápidos. 100% de éxito en migraciones. Emergencias resueltas en 2 horas. Esto es lo que entregamos.",
+        "description": "Dinos qué necesitas y tu oferta indicará el alcance y el precio.",
         "heading": "Por qué importan nuestros servicios",
-        "statistics": [
-          "Implementación 75% más rápida con soporte profesional",
-          "Equipo de respuesta disponible en 2 horas para emergencias críticas",
-          "Migraciones guiadas con 100% de éxito"
-        ]
+        "statistics": ["Elige solo los servicios que necesitas"]
       }
     },
     "refundPolicy": {
@@ -4104,7 +4097,7 @@
           "title": "Backups Verificados"
         },
         "meta": {
-          "description": "Verificación continua en cada backup, cada ciclo. No es una tarea trimestral. Informe gratuito de Rediacc nivel CISO/CTO, con resumen ejecutivo.",
+          "description": "Cómo comprobar que una copia se puede restaurar antes de necesitarla. Informe gratuito de Rediacc nivel CISO/CTO, con resumen ejecutivo.",
           "keywords": "copias de seguridad verificadas, pdf, rediacc, btrfs backup, copia de seguridad inmutable, informe técnico",
           "title": "Backups Verificados: Informe Técnico Gratis"
         },

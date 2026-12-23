@@ -508,7 +508,7 @@
       },
       "mission": {
         "belief": "Le forfait Gratuit fait tout ce que font les forfaits payants. Même clonage btrfs. Même chiffrement LUKS. Mêmes sauvegardes verrouillées et immuables. Seules les limites sont plus basses. Aucune fonction bridée. Aucune mauvaise surprise.",
-        "description": "Tous les 47 jours, l'IA supprime une base en production. Chaque année, 1,71 % des disques défaillent. 75 % des ransomwares s'en prennent aux sauvegardes. Nous vous rétablissons en 60 secondes.",
+        "description": "Tous les 47 jours, l'IA supprime une base en production. Chaque année, 1,71 % des disques défaillent. 75 % des ransomwares s'en prennent aux sauvegardes.",
         "title": "Notre mission : rendre les catastrophes impossibles"
       },
       "overview": {
@@ -853,11 +853,11 @@
             "question": "Qu'y a-t-il dans l'assistance ?"
           },
           {
-            "answer": "Ça dépend du plan. L'Évaluation vous ramène à n'importe quel point des 24 dernières heures. Le Programme garantit 4 heures. Le Contrat, 15 à 60 minutes selon votre calendrier.",
+            "answer": "Ça dépend du plan et du volume de données à restaurer. L'Évaluation vous ramène à un instantané des dernières 24 heures. Le Programme vise 4 heures à compter de votre appel. Pour le Contrat, le délai est convenu avec vous.",
             "question": "Quelle est la vitesse de reprise après sinistre ?"
           },
           {
-            "answer": "Oui, et c'est important pour moi. On restaure chaque sauvegarde pour vérifier qu'elle marche. Vous savez qu'elle fonctionne avant d'en avoir besoin.",
+            "answer": "Oui, et c'est important pour moi. Chaque sauvegarde vérifie un échantillon aléatoire des données stockées. Un test de restauration complet est fait sur demande et à chaque exercice de reprise.",
             "question": "Mes sauvegardes sont-elles vraiment testées ?"
           },
           {
@@ -902,8 +902,8 @@
       "strategy": {
         "copy": "Commencez par le plan qui vous convient aujourd'hui. La plupart des équipes y restent bien plus longtemps qu'elles l'imaginent. Montez en gamme seulement si une reprise lente vous coûte vraiment. Même produit partout. Kubernetes ? Les clusters basculent ensemble, rapidement et maîtrisés.",
         "distribution": [
-          "De l'Évaluation au Programme : sauvegardes sur un site secondaire. Chaque modification est capturée à l'instant. 4 heures garanties pour revenir en ligne. Support dédié inclus.",
-          "Du Programme au Contrat : vous choisissez votre délai de retour en ligne, entre 15 et 60 minutes. La récupération se fait dans un environnement entièrement isolé, inaccessible à votre production. Support humain quand ça compte."
+          "De l'Évaluation au Programme : sauvegardes sur un site secondaire. Les instantanés peuvent être pris jusqu'à toutes les 5 minutes ; une panne peut faire perdre les modifications depuis le dernier. Objectif de reprise : 4 heures à compter de votre appel. Support dédié inclus.",
+          "Du Programme au Contrat : le délai de reprise est convenu avec vous. La récupération se fait dans un environnement entièrement isolé, inaccessible à votre production. Support humain quand ça compte."
         ],
         "heading": "Pensé pour chaque étape"
       },
@@ -928,18 +928,18 @@
         "values": {
           "assessment": {
             "auditLogs": "30 jours",
-            "rpo": "~15 minutes",
+            "rpo": "Modifications depuis le dernier instantané",
             "rto": "Restauration ponctuelle"
           },
           "program": {
             "auditLogs": "90 jours",
-            "rpo": "~5 minutes (continu)",
-            "rto": "4 heures (garanties)"
+            "rpo": "Modifications depuis le dernier instantané, jusqu'à toutes les 5 minutes",
+            "rto": "Objectif : 4 heures à compter de votre appel"
           },
           "retainer": {
             "auditLogs": "1+ ans",
-            "rpo": "Personnalisé (quasi-zéro)",
-            "rto": "15-60 minutes (personnalisé)"
+            "rpo": "Personnalisé",
+            "rto": "Personnalisé"
           }
         }
       },
@@ -3137,7 +3137,7 @@
           {
             "id": "enterprise",
             "question": "Que comprend Enterprise ?",
-            "answer": "Enterprise commence à {{enterpriseFrom}} licences, soit {{enterpriseFrom}} machines qui travaillent en même temps, chaque nœud de cluster comptant pour une, et non {{enterpriseFrom}} serveurs possédés. Enterprise est conçu sur mesure et s'obtient auprès d'un partenaire certifié de votre pays, ou directement auprès de Rediacc. Les conditions sont négociables, les charges de travail s'exécutent sur plusieurs machines, et l'offre comprend un espace serveur dédié, un engagement de reprise sur mesure et un support 24/7/365. Plus des revues de sécurité et des exercices réguliers."
+            "answer": "Enterprise commence à {{enterpriseFrom}} licences, soit {{enterpriseFrom}} machines qui travaillent en même temps, chaque nœud de cluster comptant pour une, et non {{enterpriseFrom}} serveurs possédés. Enterprise est conçu sur mesure et s'obtient auprès d'un partenaire certifié de votre pays, ou directement auprès de Rediacc. Les conditions sont négociables et les charges de travail s'exécutent sur plusieurs machines. Le support 24/7, les revues de sécurité et les exercices de reprise sont des services en option."
           },
           {
             "id": "servers",
@@ -3196,17 +3196,14 @@
       },
       "professionalServices": {
         "benefits": {
-          "description": "Quand ça s'arrête, des ingénieurs au téléphone. Pas de file d'attente. Un humain le jour même.",
+          "description": "Les formations, les revues et les migrations sont assurées par des ingénieurs qui connaissent le produit.",
           "heading": "Pourquoi les services professionnels ?",
           "items": [
             "Une équipe d'experts dédiée au projet",
-            "Délais de réponse garantis par contrat",
-            "Changez de service selon vos besoins",
-            "Ligne d'urgence 24/7 pour les incidents critiques"
+            "Changez de service selon vos besoins"
           ],
           "statistics": [
-            "Le coût moyen d'une attaque de rançongiciel est de 4,62 millions de dollars (IBM Security, 2023)",
-            "Le coût moyen des temps d'arrêt est de 5 600 $ par minute pour les grandes entreprises"
+            "Une attaque de rançongiciel a coûté en moyenne 4,62 millions de dollars en 2021 (IBM, Cost of a Data Breach Report)"
           ]
         },
         "categories": {
@@ -3230,7 +3227,7 @@
               "name": "Migrations"
             },
             {
-              "description": "Interventions de récupération après rançongiciel et de reprise d'activité, de l'analyse forensique et du durcissement après incident à la mise en place d'une réplication continue pour vos systèmes critiques.",
+              "description": "Reprise gérée en option : nous faisons les copies selon un calendrier et restaurons vos systèmes quand vous appelez.",
               "icon": "ransomware-recovery",
               "id": "recovery",
               "name": "Reprise d'activité"
@@ -3603,7 +3600,7 @@
         "title": "L'Expertise Quand Vous en Avez Besoin"
       },
       "meta": {
-        "description": "Mise en place, migration, urgences : nous répondons en 2 heures. 100 % des migrations guidées ont réussi.",
+        "description": "Aide pour la mise en place, la migration et les urgences.",
         "keywords": "services professionnels, assistance à la mise en œuvre, conseil en infrastructure, intervention d'urgence, services de migration, récupération de ransomware",
         "title": "Services Professionnels | Mise en Œuvre & Assistance"
       },
@@ -3612,13 +3609,9 @@
         "subtitle": "Chaque projet commence par une discussion pour définir l'équipe et le calendrier adaptés à votre infrastructure"
       },
       "value": {
-        "description": "Déploiements 75 % plus rapides. Taux de réussite de 100 % en migrations. Intervention d'urgence en 2 heures. C'est ce que notre équipe livre.",
+        "description": "Dites-nous ce qu'il vous faut : votre offre indique le périmètre et le prix.",
         "heading": "L'Impact des Services Professionnels",
-        "statistics": [
-          "Mise en œuvre 75 % plus rapide avec notre accompagnement",
-          "Intervention d'urgence en moins de 2 heures pour les incidents critiques",
-          "100 % de réussite sur nos migrations guidées"
-        ]
+        "statistics": ["Choisissez uniquement les services dont vous avez besoin"]
       }
     },
     "refundPolicy": {
@@ -4108,7 +4101,7 @@
           "title": "Sauvegardes Vérifiées"
         },
         "meta": {
-          "description": "Récupération testée sur chaque sauvegarde, à chaque cycle. Pas un simple formulaire trimestriel. Guide gratuit RSSI/CTO de Rediacc, avec version dirigeants.",
+          "description": "Comment vérifier qu'une sauvegarde se restaure avant d'en avoir besoin. Guide gratuit RSSI/CTO de Rediacc, avec version dirigeants.",
           "keywords": "sauvegardes vérifiées, pdf, rediacc, sauvegarde btrfs, sauvegarde immuable, note technique",
           "title": "Sauvegardes Vérifiées : Guide Technique Gratuit"
         },

@@ -42,7 +42,6 @@ Systemingenieur Yüksel entwickelt **ein Hybridmodell** mit Rediacc:
 
 ### 1. **Sofortige Cloud-Migration** 
 * Während der Bürozeiten werden On-Premise-Dienste **mit allen Daten und Konfigurationen** in die Cloud geklont. 
-* 100 TB Daten werden in 9 Minuten synchronisiert, indem dank Rediacc **nur die geänderten Teile** übertragen werden
 
 ### 2. **Dynamische Skalierung** 
 * Server in der Cloud-Umgebung werden **so viel gemietet, wie für das KI-Training benötigt wird** 

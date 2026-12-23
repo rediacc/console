@@ -41,7 +41,6 @@ O engenheiro de sistemas Yüksel desenvolve **um modelo híbrido** com a Rediacc
 
 ### 1. **Migração Instantânea para Cloud**
 * Durante o horário de escritório, os serviços on-premise são clonados para a cloud **com todos os dados e configurações**
-* 100 TB de dados são sincronizados em 9 minutos transferindo **apenas as partes alteradas** graças à Rediacc
 
 ### 2. **Escalamento Dinâmico**
 * Os servidores no ambiente cloud são alugados **conforme necessário para o treino de IA**
