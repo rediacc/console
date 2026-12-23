@@ -359,6 +359,7 @@ export const RULE_EXEMPT: readonly { rule: string; where: string; reason: string
   {
     rule: 'annual-saving-percent',
     where: 'pages.pricing.without.provider.cheaper',
-    reason: "{{percent}} there is a provider's backup surcharge on the server price, not the annual saving",
+    reason:
+      "{{percent}} there is a provider's backup surcharge on the server price, not the annual saving",
   },
 ];
