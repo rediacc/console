@@ -46,7 +46,7 @@ import {
   KeyObject,
   randomBytes,
 } from 'node:crypto';
-import { createReadStream, createWriteStream } from 'node:fs';
+import { createReadStream, createWriteStream, type WriteStream } from 'node:fs';
 import { rename, rm } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import type { Readable, Writable } from 'node:stream';
@@ -578,7 +578,8 @@ function tempBeside(path: string): string {
 
 /**
  * Streams `src` through `transform` into a 0600 temp file beside `dest`, fsyncs it and renames it onto `dest`.
- * The temp file is removed on any failure, so `dest` appears only after the transform resolved.
+ * The temp file is removed on any failure, so `dest` appears only after the transform resolved. A failure waits for the
+ * stream to close first: a file still being created would appear after its removal and leave plaintext behind.
  */
 async function intoFile<T>(
   src: string,
@@ -586,6 +587,7 @@ async function intoFile<T>(
   transform: (input: Readable, output: Writable) => Promise<T>
 ): Promise<T> {
   const temp = tempBeside(dest);
+  let output: WriteStream | undefined;
   try {
     let input: Readable;
     try {
@@ -597,14 +599,22 @@ async function intoFile<T>(
     } catch {
       throw new RdxError('input', 'the input file cannot be read');
     }
-    const output = createWriteStream(temp, { flags: 'wx', mode: 0o600, flush: true });
+    output = createWriteStream(temp, { flags: 'wx', mode: 0o600, flush: true });
     const result = await transform(input, output);
     await rename(temp, dest);
     return result;
   } catch (err) {
+    await closed(output);
     await rm(temp, { force: true });
     throw err;
   }
+}
+
+/** Resolves once the stream has let go of its file, also when it was destroyed while the file was being opened. */
+async function closed(stream: WriteStream | undefined): Promise<void> {
+  if (!stream || stream.closed) return;
+  stream.once('error', () => undefined).destroy();
+  await new Promise<void>((resolve) => stream.once('close', () => resolve()));
 }
 
 /** Seals the file at `src` into `dest` (renamed into place once complete). */
