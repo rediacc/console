@@ -150,7 +150,7 @@ async function handleBranch(ref: string, options: { branch: string }): Promise<v
 /**
  * The config key of the commit a checkout ref names. A checkout registers its writable fork in the
  * commit's own family, and the family's grand pointer may then name that fork, so a commit is
- * addressed by its own `latest` record whenever the family holds one.
+ * addressed by its own `latest` record when that record is the commit: immutable and of this GUID.
  */
 async function commitKeyOf(parsed: { name: string; tag?: string }): Promise<string> {
   if (parsed.tag) return compositeKey(parsed.name, parsed.tag);
@@ -194,7 +194,7 @@ async function handleCheckout(
     // Mutating verb: derive the execution machine from the SOURCE family's placement (spec/03 §2.3), the working fork named by --from, else the base repo the commit belongs to. The shared handleForkAction accepts an optional
     // kubeCluster, so a kubernetes-world source forks with KUBECONFIG threaded;
     // a docker source leaves it unset and forks against the machine's daemon.
-    // The ref as typed goes to the resolver, which is where a contradicting @place is refused.
+    // The resolver gets the commit's own key with the typed @place, and refuses a contradicting one.
     const { repoKey, machineName, kubeCluster } = await resolveRepoRef(
       options.from ?? (named.place ? `${commitRef}@${named.place}` : commitRef)
     );

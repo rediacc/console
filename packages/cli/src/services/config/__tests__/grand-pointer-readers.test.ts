@@ -8,11 +8,13 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { DEFAULTS } from '@rediacc/shared/config';
 import type { RdcConfig, RepoFamily } from '@rediacc/shared/config-schema';
 import { getConfigDir } from '@rediacc/shared/paths';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { completeNames } from '../../../commands/completion.js';
 import { assertFamilyMigratable } from '../../../commands/repo-migrate.js';
+import { RESERVED_GRAND_TAG } from '../../../utils/config-schema.js';
 import { type PlacementView, resolveRefLocal } from '../../addressing/resolve-machine.js';
 import { scheduleDatastoresFor, strategyUnitSpecs } from '../../backup/backup-schedule-targets.js';
 import { planFamilyMigration } from '../../repo/repo-family-migrate.js';
@@ -57,6 +59,14 @@ const configWith = (repositories: Record<string, RepoFamily>): RdcConfig =>
 
 afterEach(() => {
   vi.restoreAllMocks();
+});
+
+// grand-tag.ts takes the reserved tag from the shared defaults and every writer of a record from
+// config-schema.ts, so the two must stay one value.
+describe('the reserved tag', () => {
+  it('is the same for the grand rule and the config schema', () => {
+    expect(DEFAULTS.REPOSITORY.TAG).toBe(RESERVED_GRAND_TAG);
+  });
 });
 
 describe('addressing', () => {

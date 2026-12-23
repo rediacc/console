@@ -20,7 +20,7 @@ vi.mock('../../config/config-resources.js', () => ({
 
 const { REPO_CONVERSION_STEPS } = await import('../steps-conversions-repo.js');
 
-async function recordCommit(placement: { machine?: string; datastore?: string }): Promise<void> {
+async function recordCommit(placement?: { machine?: string; datastore?: string }): Promise<void> {
   repos.set('app:work', {
     repositoryGuid: 'work-guid',
     networkId: 100,
@@ -44,4 +44,11 @@ describe('recordRepoCommit', () => {
       expect(added.get('commit-guid')).toMatchObject({ immutable: true, placement });
     }
   );
+
+  it('records no placement key for a fork that has none', async () => {
+    await recordCommit(undefined);
+
+    expect(added.get('commit-guid')).toMatchObject({ immutable: true });
+    expect(added.get('commit-guid')).not.toHaveProperty('placement');
+  });
 });

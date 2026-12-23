@@ -481,7 +481,8 @@ function heldLicenseKey(repo: { repositoryGuid: string; datastoreId?: string }):
 }
 
 /**
- * The signed licences the batch sends as proof, read only when a repository it sends holds one. A read that fails costs
+ * The signed licences the batch sends as proof, read only when a repository it sends holds one, which its hard expiry
+ * date tells: renet reports that date on every licence it can return (applyCurrentLicense). A read that fails costs
  * the proof and not the refresh: the account server then judges the request as it judges one from an older CLI.
  */
 async function heldLicensesFor(

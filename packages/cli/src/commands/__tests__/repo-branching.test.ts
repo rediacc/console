@@ -47,6 +47,9 @@ vi.mock('../../services/executor/local-executor.js', () => ({
 }));
 
 const mockResolveRepoRef = vi.hoisted(() => vi.fn());
+vi.mock('../../utils/repo-ref-local.js', () => ({
+  resolveRepoRefLocal: (ref: string) => Promise.resolve({ name: 'app', repoKey: ref }),
+}));
 vi.mock('../../utils/repo-target.js', () => ({
   resolveRepoRef: mockResolveRepoRef,
 }));
@@ -210,6 +213,18 @@ describe('repo commit', () => {
       `"app" is an immutable commit, not a working fork. Check it out first: rdc repo checkout ${CHECKPOINT} --tag <name>`
     );
     expect(mockExecute).not.toHaveBeenCalled();
+  });
+});
+
+describe('repo branch', () => {
+  // `repo checkout` takes the whole GUID, so the line that names the tip prints all of it.
+  it('points the branch at the tip and prints the whole commit id', async () => {
+    await run(['branch', 'app:work', '--branch', 'rel']);
+
+    expect(added['app:work']).toMatchObject({ branches: { feature: CHECKPOINT, rel: TIP } });
+    expect(outputService.success).toHaveBeenCalledWith(
+      `commands.repo.branch.completed:${JSON.stringify({ branch: 'rel', commit: TIP })}`
+    );
   });
 });
 

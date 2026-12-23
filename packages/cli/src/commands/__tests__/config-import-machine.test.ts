@@ -482,3 +482,37 @@ describe('config import-machine', () => {
     expect(sync.calls).toEqual([]);
   });
 });
+
+describe('config import-machine grand pointer', () => {
+  const COMMIT = GUID_OTHER;
+  const commit = { repositoryGuid: COMMIT, credential: 'cred-commit', immutable: true };
+  const checkout = { repositoryGuid: GUID_ELSEWHERE, credential: 'cred-co', grandGuid: COMMIT };
+  const onHostinger = (grand: string, tags: Record<string, unknown>) => ({
+    machines: { hostinger: { ip: '192.0.2.10', user: 'deploy' } },
+    repositories: { [COMMIT]: { placement: { machine: 'hostinger' }, grand, tags } },
+  });
+
+  // A commit's GUID means the commit whatever its stored pointer says, so a pointer left on a
+  // checkout by an older config is no difference between the two sides.
+  it('merges a commit family whose stored pointer still names a checkout', async () => {
+    await seed(SRC, onHostinger('latest', { latest: commit }) as unknown as Res);
+    await seed(
+      DST,
+      onHostinger('c1', { latest: commit, c1: checkout }) as unknown as Res
+    );
+    await run(['hostinger', '--from', SRC]);
+    expect(status(COMMIT, 'repository')).toBe('equal');
+    expect(status(`${COMMIT}:latest`, 'tag')).toBe('equal');
+    expect(report().refusals).toBe(0);
+  });
+
+  it('still refuses an ordinary repository whose grand differs', async () => {
+    const tags = { latest: commit, c1: checkout };
+    const ordinary = (grand: string) =>
+      onHostinger(grand, { ...tags, latest: { ...commit, immutable: false } }) as unknown as Res;
+    await seed(SRC, ordinary('latest'));
+    await seed(DST, ordinary('c1'));
+    await refusal(['hostinger', '--from', SRC]);
+    expect(report().rows.find((r) => r.name === COMMIT)?.reason).toBe('grand-differs');
+  });
+});
