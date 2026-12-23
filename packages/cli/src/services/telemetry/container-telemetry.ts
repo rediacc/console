@@ -8,7 +8,7 @@
 import type { Command } from 'commander';
 import { VERSION } from '../../version.js';
 import { getSubscriptionServerUrl } from '../account/subscription-auth.js';
-import { fetchOtlpCredentials } from './otlp-credentials.js';
+import { fetchOtlpCredentials, plainTelemetryConfig } from './otlp-credentials.js';
 import { isTelemetryDisabled, type TelemetryInitConfig, telemetryService } from './telemetry.js';
 
 const CONTAINER_EXECUTOR_SERVICE_NAME = 'rediacc-proxy-executor';
@@ -40,7 +40,7 @@ export function containerTelemetryConfig(): TelemetryInitConfig {
  */
 export async function initContainerTelemetry(): Promise<void> {
   if (isTelemetryDisabled()) return;
-  const otlpCreds = await fetchOtlpCredentials(getSubscriptionServerUrl());
+  const otlpCreds = await fetchOtlpCredentials(getSubscriptionServerUrl(), plainTelemetryConfig);
   telemetryService.setRuntimeOtlpCredentials(otlpCreds);
   await telemetryService.initialize(containerTelemetryConfig());
 }

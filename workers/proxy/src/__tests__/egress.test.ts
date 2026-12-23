@@ -175,6 +175,49 @@ describe('AccountEgress entrypoint (props and containerId checks)', () => {
     expect(seen).toHaveLength(1);
   });
 
+  it('admits the upload of a run result with the issued token, and nothing beside it', async () => {
+    const { egress, seen, state } = entry(OWN);
+    const RUN = '4f0c1c1e-6a55-4d0e-9a61-1f0f3a6f2b11';
+    const upload = (path: string, method = 'PUT', auth = EXECUTOR_TOKEN_PLACEHOLDER) =>
+      new Request(`${API}/console/runs/${path}`, {
+        method,
+        headers: { authorization: `Bearer ${auth}`, 'content-type': 'text/plain' },
+        ...(method === 'GET' ? {} : { body: 'c2VhbGVk' }),
+      });
+
+    const admitted = [
+      `${RUN}/result`,
+      `${RUN}/result?onBehalfOfTokenId=tok-1&partial=1`,
+      `${encodeURIComponent('inv:m1@x:1')}/result`,
+    ];
+    for (const path of admitted) expect((await egress.fetch(upload(path))).status, path).toBe(200);
+    expect(seen).toHaveLength(admitted.length);
+    expect(seen[1]?.method).toBe('PUT');
+    expect(new URL(String(seen[1]?.url)).search).toBe('?onBehalfOfTokenId=tok-1&partial=1');
+    expect(seen[1]?.headers.get('authorization')).toBe('Bearer rdt_for_org-a');
+    expect(await seen[1]?.text()).toBe('c2VhbGVk');
+    const issued = state.issues.length;
+
+    const refused: [Request, string][] = [
+      [upload(`${RUN}/result`, 'GET'), 'route-not-allowed'],
+      [upload(`${RUN}/result`, 'POST'), 'route-not-allowed'],
+      [upload(RUN), 'route-not-allowed'],
+      [upload(`${RUN}/result/x`), 'route-not-allowed'],
+      [upload(`a%2Fb/result`), 'route-not-allowed'],
+      [upload(`${'a'.repeat(201)}/result`), 'route-not-allowed'],
+      [upload(`${RUN}/result?as=owner`), 'query-not-allowed'],
+      [upload(`${RUN}/result?partial=1&partial=1`), 'query-not-allowed'],
+      [upload(`${RUN}/result`, 'PUT', 'real-token'), 'bearer-not-placeholder'],
+    ];
+    for (const [request, reason] of refused) {
+      const response = await egress.fetch(request);
+      expect(response.status, `${request.method} ${request.url}`).toBe(403);
+      expect(await response.json()).toMatchObject({ reason });
+    }
+    expect(seen).toHaveLength(admitted.length);
+    expect(state.issues).toHaveLength(issued);
+  });
+
   it('refuses a bearer call that is not the placeholder, before the issuer', async () => {
     const { egress, seen, state } = entry(OWN);
     const response = await egress.fetch(

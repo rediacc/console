@@ -3,7 +3,7 @@
  *
  * The container boots with REDIACC_TOKEN set to EXECUTOR_TOKEN_PLACEHOLDER, never a real token, and addresses the account server as `http://account.internal`, which `OrgExecutor` routes here (`interceptOutboundHttp`, to the `AccountEgress` entrypoint). This function forwards exactly the method and path pairs `rdc serve --mode container` calls (agent/plans/PLAN-proxy-cd-six-targets.md, Context, "Paths the container calls"):
  *
- *   - the executor-bearer calls (introspect, audit events, the two executor-token calls, the agent-grant session open, the run index events, the sealed AI chat messages (packages/cli/src/services/ai/recorder.ts), the per-turn AI usage report (packages/cli/src/services/ai/usage.ts), and the executor account routes of `EXECUTOR_ACCOUNT_PAIRS`) require `Authorization: Bearer <placeholder>` exactly, and leave with the issued token in its place;
+ *   - the executor-bearer calls (introspect, audit events, the two executor-token calls, the agent-grant session open, the run index events and result uploads, the sealed AI chat messages (packages/cli/src/services/ai/recorder.ts), the per-turn AI usage report (packages/cli/src/services/ai/usage.ts), and the executor account routes of `EXECUTOR_ACCOUNT_PAIRS`) require `Authorization: Bearer <placeholder>` exactly, and leave with the issued token in its place;
  *   - the unauthenticated calls leave with no Authorization at all;
  *   - the config write-back pair, `POST configs/session` and `PUT configs/<id>`, travel like the config pull (an `X-Config-Token`, no Authorization); a push body past `MAX_CONFIG_PUSH_BODY_BYTES` is answered 413 `body-too-large` and nothing is forwarded;
  *   - anything else is answered 403 with a logged reason code, and nothing is forwarded;
@@ -11,7 +11,7 @@
  *
  * Every forward goes to ACCOUNT (or, without that binding, to ACCOUNT_URL under `wrangler dev`). The ISSUER binding is used only through `issuedToken()`, which calls `issue(orgId)` and nothing else: no container request is ever sent to it. A refused request is decided before any token is obtained, so the container cannot drive the issuer by sending garbage.
  *
- * `POST /account/api/v1/tunnel`, the CLI's E2E tunnel, is refused on purpose (`route-not-allowed`). Its bearer is sealed inside the envelope, so the placeholder swap cannot reach it and the account server would refuse the placeholder anyway; and the tunnel re-dispatches to any route, so admitting it would void this allowlist. Every account call a served command makes (the hosted backup reads, verify, repair, restore, reconcile, the lineage orphan and purge, the licence report, machine deactivate, the repository licence activate, batch activate and retire, the approval tap's raise and poll, and the trusted machine identity `machine provision` records) travels instead to the account server's executor router, `/account/api/v1/proxy/account/<inner>` (private/account/src/routes/executor-account.ts), with the principal named in the `X-Rediacc-On-Behalf-Of` header, which is forwarded untouched. The routes are enumerated once in packages/shared/src/subscription/executor-account-routes.ts (`EXECUTOR_ACCOUNT_ROUTES`, read by the CLI's `accountServerFetch` and the account router too); `EXECUTOR_ACCOUNT_PAIRS` below is this worker's literal copy of that table, each pair with its exact admitted query names, held equal to it by the parity test in __tests__/egress-account-routes.test.ts, since the Worker bundle does not import the table at runtime. The CLI's own paths of the same calls (`/account/api/v1/backups/...`, `/account/api/v1/licenses/...`) stay refused. The other tunnel caller seen (bench `wrangler tail`, 2026-10-28), the CLI's core audit flush (packages/cli/src/services/core/audit.ts via accountServerFetch), is skipped in a container, since the container tier's own audit (packages/cli/src/services/serve/audit.ts, the allowlisted `licenses/audit-events`) already covers it.
+ * `POST /account/api/v1/tunnel`, the CLI's E2E tunnel, is refused on purpose (`route-not-allowed`). Its bearer is sealed inside the envelope, so the placeholder swap cannot reach it and the account server would refuse the placeholder anyway; and the tunnel re-dispatches to any route, so admitting it would void this allowlist. Every account call a served command makes (the hosted backup reads, verify, repair, restore, reconcile, the lineage orphan and purge, the licence report, machine deactivate, the repository licence activate, batch activate and retire, the approval tap's raise and poll, and the trusted machine identity `machine provision` records) travels instead to the account server's executor router, `/account/api/v1/proxy/account/<inner>` (private/account/src/routes/executor-account.ts), with the principal named in the `X-Rediacc-On-Behalf-Of` header, which is forwarded untouched. The routes are enumerated once in packages/shared/src/subscription/executor-account-routes.ts (`EXECUTOR_ACCOUNT_ROUTES`, read by the CLI's `accountServerFetch` and the account router too); `EXECUTOR_ACCOUNT_PAIRS` below is this worker's literal copy of that table, each pair with its exact admitted query names, held equal to it by the parity test in __tests__/egress-account-routes.test.ts, since the Worker bundle does not import the table at runtime. The CLI's own paths of the same calls (`/account/api/v1/backups/...`, `/account/api/v1/licenses/...`) stay refused. The other tunnel caller seen (bench `wrangler tail`, 2026-10-28), the CLI's core audit flush (packages/cli/src/services/core/audit.ts via accountServerFetch), is skipped in a container, since the container tier's own audit (packages/cli/src/services/serve/audit.ts, the allowlisted `licenses/audit-events`) already covers it. The container's own start asks for its telemetry credential with the plain `GET telemetry/config` below (packages/cli/src/services/telemetry/container-telemetry.ts), so no container call needs the tunnel.
  *
  * One request is answered here rather than forwarded: `AccountEgress` answers the executor's egress-unreachable report (`POST /executor/v1/egress-unreachable`) itself, from its own OrgExecutor.
  */
@@ -40,6 +40,18 @@ const BEARER_ROUTES: ReadonlySet<string> = new Set([
   `POST ${API}/console/ai/usage`,
   `POST ${API}/agent-grant-intents`,
 ]);
+
+/**
+ * The upload of one run's sealed result, `PUT console/runs/<id>/result` (`upload` in
+ * packages/cli/src/services/serve/run-index-shipper.ts). The id is the wire's request id
+ * (`requestId` of `CommandRequestSchema`) as `encodeURIComponent` writes it, so `:` and `@` arrive
+ * escaped. The account route bounds the body itself.
+ */
+const RUN_RESULT_RE =
+  /^\/account\/api\/v1\/console\/runs\/[A-Za-z0-9](?:[A-Za-z0-9._-]|%3A|%40){0,199}\/result$/;
+
+/** The query names of a result upload: the caller it acts for, and the mark of a partial result. */
+const RUN_RESULT_QUERY = ['onBehalfOfTokenId', 'partial'] as const;
 
 /** One executor account route: the method, the full path pattern under `/account/api/v1/proxy/account/`, and the exact query names admitted (each at most once; empty admits no query). */
 interface ExecutorAccountPair {
@@ -255,9 +267,10 @@ function classifyEgress(method: string, url: URL): Admitted | { refused: string 
     : { kind: route.kind, maxBody: route.maxBody };
 }
 
-/** The query names an executor-bearer call admits: none for a fixed pair, the pair's own set for an executor account route, undefined when the call is neither. */
+/** The query names an executor-bearer call admits: none for a fixed pair, its own two for a result upload, the pair's own set for an executor account route, undefined when the call is neither. */
 function bearerQuery(method: string, path: string): readonly string[] | undefined {
   if (BEARER_ROUTES.has(`${method} ${path}`)) return NO_QUERY;
+  if (method === 'PUT' && RUN_RESULT_RE.test(path)) return RUN_RESULT_QUERY;
   return EXECUTOR_ACCOUNT_PAIRS.find((pair) => pair.method === method && pair.pattern.test(path))
     ?.query;
 }

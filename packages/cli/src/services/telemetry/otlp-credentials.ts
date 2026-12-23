@@ -42,6 +42,28 @@ interface TelemetryConfigResponse {
   otlp: OtlpCredentials | null;
 }
 
+/** How the telemetry config is asked of a server. */
+type TelemetryConfigFetch = (serverUrl: string) => Promise<TelemetryConfigResponse>;
+
+const TELEMETRY_CONFIG_PATH = '/account/api/v1/telemetry/config';
+const PLAIN_FETCH_TIMEOUT_MS = 10_000;
+
+const tunnelledConfig: TelemetryConfigFetch = (serverUrl) =>
+  accountServerFetch<TelemetryConfigResponse>(TELEMETRY_CONFIG_PATH, { noAuth: true, serverUrl });
+
+/**
+ * The same unauthenticated read as a plain GET, for the container executor: its egress admits
+ * `GET telemetry/config` and refuses the sealed tunnel, whose inner route it cannot see
+ * (workers/proxy/src/egress.ts).
+ */
+export const plainTelemetryConfig: TelemetryConfigFetch = async (serverUrl) => {
+  const response = await fetch(`${serverUrl}${TELEMETRY_CONFIG_PATH}`, {
+    signal: AbortSignal.timeout(PLAIN_FETCH_TIMEOUT_MS),
+  });
+  if (!response.ok) throw new Error(`the telemetry config answered HTTP ${response.status}`);
+  return (await response.json()) as TelemetryConfigResponse;
+};
+
 /** In-process cache, `undefined` = not yet fetched, `null` = fetched & disabled. */
 let cached: OtlpCredentials | null | undefined;
 
@@ -69,7 +91,10 @@ let inflight: Promise<OtlpCredentials | null> | undefined;
  * actual command, the CLI must always degrade to "telemetry disabled"
  * rather than surfacing an error.
  */
-export function fetchOtlpCredentials(serverUrl?: string): Promise<OtlpCredentials | null> {
+export function fetchOtlpCredentials(
+  serverUrl?: string,
+  fetchConfig: TelemetryConfigFetch = tunnelledConfig
+): Promise<OtlpCredentials | null> {
   if (cached !== undefined) return Promise.resolve(cached);
   inflight ??= (async () => {
     // The server the command is about: the one it names (`--server`), else the one its config universe names. With neither, nothing is fetched: the production default is never asked on a config that names no server yet, so a dev universe never contacts production.
@@ -79,10 +104,7 @@ export function fetchOtlpCredentials(serverUrl?: string): Promise<OtlpCredential
         cached = null;
         return cached;
       }
-      const resp = await accountServerFetch<TelemetryConfigResponse>(
-        '/account/api/v1/telemetry/config',
-        { noAuth: true, serverUrl: target }
-      );
+      const resp = await fetchConfig(target);
       cached = resp.otlp ?? null;
     } catch {
       cached = null;

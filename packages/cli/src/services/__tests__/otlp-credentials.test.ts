@@ -17,6 +17,7 @@ import {
   credentialsToBasicAuthToken,
   fetchCommandOtlpCredentials,
   fetchOtlpCredentials,
+  plainTelemetryConfig,
   resetOtlpCredentialsCache,
   serverOptionOf,
 } from '../telemetry/otlp-credentials.js';
@@ -46,6 +47,31 @@ describe('fetchOtlpCredentials', () => {
       noAuth: true,
       serverUrl: CONFIGURED,
     });
+  });
+
+  it('asks with a plain GET, never the tunnel, for the container executor', async () => {
+    const otlp = { endpoint: 'otlp.rediacc.io', user: 'u', pass: 'p' };
+    const plain = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ otlp }));
+
+    expect(await fetchOtlpCredentials('http://account.internal/', plainTelemetryConfig)).toEqual(
+      otlp
+    );
+
+    expect(plain).toHaveBeenCalledTimes(1);
+    expect(plain.mock.calls[0]?.[0]).toBe(
+      'http://account.internal/account/api/v1/telemetry/config'
+    );
+    expect(plain.mock.calls[0]?.[1]?.method ?? 'GET').toBe('GET');
+    expect(mockedFetch).not.toHaveBeenCalled();
+    plain.mockRestore();
+  });
+
+  it('a refused plain GET leaves telemetry off', async () => {
+    const plain = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(Response.json({ error: 'refused' }, { status: 403 }));
+    expect(await fetchOtlpCredentials('http://account.internal', plainTelemetryConfig)).toBeNull();
+    plain.mockRestore();
   });
 
   it('fetches nothing, and never asks the production default, when no server is named and the config names none', async () => {

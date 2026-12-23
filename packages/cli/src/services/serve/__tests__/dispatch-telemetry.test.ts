@@ -118,6 +118,7 @@ import {
   containerTelemetryConfig,
   initContainerTelemetry,
 } from '../../telemetry/container-telemetry.js';
+import { plainTelemetryConfig } from '../../telemetry/otlp-credentials.js';
 import { telemetryService } from '../../telemetry/telemetry.js';
 import { dispatchCommand, prepareCommand } from '../command-dispatch.js';
 
@@ -276,7 +277,8 @@ describe('initContainerTelemetry (serve --mode container start)', () => {
   it('fetches the credential and initialises the SDK when telemetry is enabled', async () => {
     const init = vi.spyOn(telemetryService, 'initialize').mockResolvedValue(undefined);
     await initContainerTelemetry();
-    expect(credentialFetch.plain).toHaveBeenCalledTimes(1);
+    // The egress of the container refuses the tunnel, so the credential is asked with a plain GET.
+    expect(credentialFetch.plain.mock.calls).toEqual([[expect.any(String), plainTelemetryConfig]]);
     expect(init).toHaveBeenCalledWith(
       expect.objectContaining({ serviceName: 'rediacc-proxy-executor' })
     );
