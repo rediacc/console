@@ -1,9 +1,9 @@
 {
   "rubrics": {
     "BRAVE_PROMPT": {
-      "calibrated": "2026-10-11",
-      "note": "Re-calibrated 2026-10-11 (#20a3802a). On the unchanged text the held-out fixtures missed one run in two (lead7a, lead7d), both as applicable=false: the rewordings dropped the rubric's own inaction verbs and gained words that read as an act after the wait ('for now', 'first'). The applicability clause now says a default commits only when its own words name the act, and that a wait hinting at a later act is applicable. Fixtures unchanged. Five consecutive full runs matched 20/20 (.ci/cache/calibrate-20261011-w4a..e.log).",
-      "sha": "2c151b76f282ed80"
+      "calibrated": "2026-12-23",
+      "note": "Re-measured 2026-12-23 (#a43284ad) after affee40512 renamed the command it cites from /ask to /r-ask. Fixtures and rule unchanged. Three consecutive full runs of calibrate-judge-rules.py --live matched 20/20 (.ci/cache/calibrate-20261223-1..3.log).",
+      "sha": "64f750ef93115bfc"
     },
     "REGGATE_PROMPT": {
       "calibrated": "2026-12-16",
