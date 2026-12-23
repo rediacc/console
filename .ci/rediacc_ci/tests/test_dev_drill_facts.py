@@ -325,6 +325,20 @@ def test_full_check_runs_are_told_from_narrow_ones(tmp_path) -> None:
         DF.full_checks(tmp_path / "absent")
 
 
+def test_a_process_table_without_a_process_is_no_answer(tmp_path) -> None:
+    (tmp_path / "sys").mkdir()
+    with pytest.raises(OSError, match="VACUOUS"):
+        DF.full_checks(tmp_path)
+
+
+def test_free_locks_say_how_many_lock_files_were_read(tmp_path, monkeypatch) -> None:
+    fake = types.SimpleNamespace(lock_path=lambda name: tmp_path / name, LOCK_RESOURCE="tree")
+    monkeypatch.setattr(DF, "_ci", lambda _name: fake)
+    assert "of 0 bench lock file(s) none is held" in _slice(DF.slice_held)
+    (tmp_path / "rediacc-bench-eu.lock").write_text("{}")
+    assert "of 1 bench lock file(s) none is held" in _slice(DF.slice_held)
+
+
 def _local(**kw) -> str:
     facts = {"full": [], "land": False, "vm": "", "release": False, **kw}
     return _slice(DF.slice_local_run, lambda: facts)

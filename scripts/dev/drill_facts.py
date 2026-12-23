@@ -459,20 +459,28 @@ def slice_held(sink) -> None:
         else:
             rows.append(("none", "the proof tree is in use, no cycle", said))
     others = [("vm", lock.lock_path("fleet"))]
-    others += [("bench", p) for p in sorted(tree.parent.glob("rediacc-bench-*.lock"))]
+    bench = sorted(tree.parent.glob("rediacc-bench-*.lock"))
+    others += [("bench", p) for p in bench]
     rows += [(t, "the lock " + p.name, _holder(p)[1]) for t, p in others if is_locked(p)]
     if rows:
         _table(sink, ("target", "held by", "holder"), rows)
     else:
-        sink.out("none: no proof cycle runs, and the fleet and bench locks are free.")
+        # A lock file appears with the first run that takes it, so none is an answer; the count keeps it apart from a scan that saw nothing.
+        sink.out(
+            "none: no proof cycle runs, the fleet lock is free, and of %d bench lock file(s) none is held."
+            % len(bench)
+        )
     sink.out("No lock covers hostinger or production outside a cycle: the runner items show those.")
 
 
 def full_checks(proc: pathlib.Path = PROC) -> list[int]:
-    """The pids of the full check runs going on this machine: the kept clone's driver, and the check runner with `--quick` or no option. A narrowed run is none. OSError when the process table cannot be read."""
+    """The pids of the full check runs going on this machine: the kept clone's driver, and the check runner with `--quick` or no option. A narrowed run is none. OSError when the process table cannot be read or lists no process, since this one is always in it."""
     checks = UF._hook("wl_checks")
     out = []
-    for pid in sorted(int(p.name) for p in proc.iterdir() if p.name.isdigit()):
+    pids = sorted(int(p.name) for p in proc.iterdir() if p.name.isdigit())
+    if not pids:
+        raise OSError("VACUOUS: %s lists no process" % proc)
+    for pid in pids:
         argv = _argv(pid, proc)
         if checks.argv_runs(argv, (CHECK_RUNNER,)):
             last = max(i for i, w in enumerate(argv) if w.endswith(CHECK_RUNNER))
