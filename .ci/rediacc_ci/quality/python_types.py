@@ -362,8 +362,17 @@ def resolve_mypy(want: str) -> list[str] | None:
             return argv
     uvx = _which("uvx") or _vendored_uvx()
     if uvx is not None:
-        return [uvx, "mypy@%s" % want]
+        return uvx_mypy(uvx, want)
     return None
+
+
+def uvx_mypy(uvx: str, want: str) -> list[str]:
+    """The uvx rung: `--offline` when uv's cache already holds mypy at the pin, else the fetching form.
+
+    Without `--offline`, uvx asks pypi.org about an exact pin again as soon as its cached index entry is older than ten minutes, so an installed, pinned mypy still made this gate a network gate: its verdict could move, or fail, with nothing in the tree moving (check:ci-gate-paths-honest, 2026-12-23). The probe is version-checked like every other rung. A cold cache takes the online form once, which fills it, and never a skip.
+    """
+    offline = [uvx, "--offline", "mypy@%s" % want]
+    return offline if version_of(offline) == want else [uvx, "mypy@%s" % want]
 
 
 def _vendored_uvx() -> str | None:
@@ -868,7 +877,7 @@ def selftest() -> int:
 
     The floor is what catches a suite that stopped executing: a file whose controls silently vanish prints nothing and exits 0, which reads exactly like a clean run.
     """
-    controls = Controls("python types", floor=34)
+    controls = Controls("python types", floor=37)
 
     # -- the parser ---------------------------------------------------------
     sample = (
@@ -956,6 +965,33 @@ def selftest() -> int:
         controls.check("every file lands somewhere", sum(len(g) for g in groups), 3)
         controls.check(
             "CONTROL: no collision means ONE group", len(partition(box, ["pkg/thing.py"])), 1
+        )
+
+    # -- the uvx rung, warm and cold ---------------------------------------
+    with tempfile.TemporaryDirectory() as tmp:
+        fake = pathlib.Path(tmp) / "uvx"
+
+        def rung(offline_answer: str) -> list[str]:
+            fake.write_text(
+                '#!/bin/sh\n[ "$1" = --offline ] || exit 3\n%s\n' % offline_answer, encoding="utf-8"
+            )
+            fake.chmod(0o755)
+            return uvx_mypy(str(fake), "2.5.0")[1:]
+
+        controls.check(
+            "a cached mypy at the pin runs offline",
+            rung("echo 'mypy 2.5.0 (compiled: yes)'"),
+            ["--offline", "mypy@2.5.0"],
+        )
+        controls.check(
+            "CONTROL: a cold cache falls back to the fetching form",
+            rung("echo 'error: No solution found' >&2; exit 1"),
+            ["mypy@2.5.0"],
+        )
+        controls.check(
+            "CONTROL: an offline answer at another version is not taken",
+            rung("echo 'mypy 2.4.1 (compiled: yes)'"),
+            ["mypy@2.5.0"],
         )
 
     # -- the control verdict, all five states ------------------------------
