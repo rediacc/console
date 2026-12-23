@@ -55,12 +55,55 @@
       "reason": "Off-box state from main, not this branch: the weekly Console CI on main (run 46242087025, aa829a19, 2026-11-29T10:13Z) is red on freshness drift (go-mod, npm, pins; all current on 1121-1: check:ci-go-deps, check:deps, check:ci-pin-freshness and the devcontainer pin gate it has since absorbed, rc 0), the openSUSE ceph pin (1.7 on this branch's renet), two plan-record tests (fixed here) and E2E Ceph oracle-10 (docker.service fails on the stock OL10 image, twice; investigated under worklist #7e1dc3e4). Only `ingest:ci-weekly` is carried. Lift: drop this entry once the oracle-10 cause is fixed and the first weekly run after the merge posts green."
     },
     {
-      "gate": "check:ci-lane-budget",
+      "gate": "check:ci-ops-health",
       "findings": [
-        "unchecked:windows-lane@Windows/Windows-lane#ae054ca97596",
-        "unchecked:plan-groups@Plan-Groups#7707225b3d93"
+        "ingest:local-ci-presence"
       ],
-      "reason": "The Windows lane (ci-windows.yml, PLAN-windows-lane) has never run on CI, so check 2 reports its one call site `windows-lane (Windows / Windows lane)` UNCHECKED with no job p90 (CI job 141251111354), and the 2026-09-29 ruling (#5a954657) forbids seeding an unmeasured number. Operator ruling ASKED:2026-11-27T15:26Z: carry it. Second key, the Plan Groups job (ci.yml job plan-groups, commit c9bc332a42, MG4 of the merge-group rulings #9ad8fc32): a job new this round with no job p90 either. It carries on the same terms, on operator ruling ASKED:2026-12-08T16:26Z. Lift: the carries lift after each job runs green once and budget_report --refresh records its p90; drop the key then."
+      "reason": "Off-box state the push itself clears: the probe reports that the head edabe10a of PR 607, pushed 2026-11-29, has no Console CI run. GitHub gives the new head its run once this push lands. Lift: drop this entry when the first probe after the push posts green."
+    },
+    {
+      "gate": "check:ci-cf-inventory",
+      "findings": [
+        "cf:new:58e578c34d044c88",
+        "cf:new:6a69b3bd689754d6",
+        "cf:new:9f10461834684688",
+        "cf:ttl:a43e13c0f9807978",
+        "cf:ttl:0fb1eea7188841b3",
+        "cf:ttl:192a9b1046c6f36d",
+        "cf:ttl:eb72c9b4d7cab1a0",
+        "cf:ttl:5a35422e7b7f268a",
+        "cf:ttl:3db43fbf5143312d",
+        "cf:ttl:6f720fc9ea3d5081",
+        "cf:ttl:1a07eb9c5e27e0f9",
+        "cf:ttl:aaa61fb0ce93b6f6",
+        "cf:ttl:61b4f1b783286fb1",
+        "cf:ttl:c308c57a5b7bbef5",
+        "cf:ttl:c1a402deae8b0bea",
+        "cf:ttl:cbf0ac60ed1d9a0c"
+      ],
+      "reason": "State of the Cloudflare account, not code. The three `cf:new` keys are the FreeBudget Durable Object namespaces of the eu, us and asia account Workers, which this branch declares and production gets with its first release from this branch. The thirteen `cf:ttl` keys are lab resources of the enterprise onboarding proofs (class lab, owner .ci/rediacc_ci/enterprise/onboarding.py) past their TTL; reaping them deletes buckets and a D1 database, which waits for the operator (worklist #13ca89f5). Lift: drop the cf:new keys after that release, the cf:ttl keys after `cf_inventory reap --write`."
+    },
+    {
+      "gate": "check:ci-cf-inventory-readonly",
+      "findings": [
+        "cf:new:58e578c34d044c88",
+        "cf:new:6a69b3bd689754d6",
+        "cf:new:9f10461834684688",
+        "cf:ttl:a43e13c0f9807978",
+        "cf:ttl:0fb1eea7188841b3",
+        "cf:ttl:192a9b1046c6f36d",
+        "cf:ttl:eb72c9b4d7cab1a0",
+        "cf:ttl:5a35422e7b7f268a",
+        "cf:ttl:3db43fbf5143312d",
+        "cf:ttl:6f720fc9ea3d5081",
+        "cf:ttl:1a07eb9c5e27e0f9",
+        "cf:ttl:aaa61fb0ce93b6f6",
+        "cf:ttl:61b4f1b783286fb1",
+        "cf:ttl:c308c57a5b7bbef5",
+        "cf:ttl:c1a402deae8b0bea",
+        "cf:ttl:cbf0ac60ed1d9a0c"
+      ],
+      "reason": "State of the Cloudflare account, not code. The three `cf:new` keys are the FreeBudget Durable Object namespaces of the eu, us and asia account Workers, which this branch declares and production gets with its first release from this branch. The thirteen `cf:ttl` keys are lab resources of the enterprise onboarding proofs (class lab, owner .ci/rediacc_ci/enterprise/onboarding.py) past their TTL; reaping them deletes buckets and a D1 database, which waits for the operator (worklist #13ca89f5). Lift: drop the cf:new keys after that release, the cf:ttl keys after `cf_inventory reap --write`."
     }
   ]
 }

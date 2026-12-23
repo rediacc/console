@@ -254,6 +254,22 @@ def test_a_direction_with_no_finding_is_seeded_empty_on_the_first_write(tree, ca
     assert held(tree) == {}
 
 
+def test_each_red_names_its_own_key_and_a_green_run_names_none(tree, capsys):
+    """A key per red lets `carried-reds.json` name a known one; the key holds a hash, never the name."""
+    seed(tree)
+    get = listing(scripts=(*DEPLOYED_SCRIPTS, "drill-worker"))
+    assert gate(tree, get) == 1
+    said = capsys.readouterr()
+    keys = [ln for ln in (said.out + said.err).splitlines() if ln.startswith("::finding::")]
+    assert keys == ["::finding::cf:new:%s" % cfl.leftover_id("script", "drill-worker")]
+    inv.register(
+        "script", "drill-worker", owner="x.py", purpose="p", ttl_hours=48, cls="test", now=T0
+    )
+    assert gate(tree, get) == 0
+    said = capsys.readouterr()
+    assert "::finding::" not in said.out + said.err
+
+
 def test_a_worker_the_registry_carries_owns_its_containers_and_namespaces(tree, capsys):
     """Review 79c56ceb.2: a registered Worker owns its container applications and Durable Object namespaces, as a configured one does."""
     seed(tree)

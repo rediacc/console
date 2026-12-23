@@ -53,7 +53,7 @@ import urllib.error
 import urllib.parse
 from typing import TYPE_CHECKING
 
-from rediacc_ci import paths, policy_paths
+from rediacc_ci import log, paths, policy_paths
 from rediacc_ci.core import https
 from rediacc_ci.deploy import preview_name
 from rediacc_ci.housekeeping import cf_inventory
@@ -953,19 +953,24 @@ def check(
             % (GATE, len(kept), len(set(held) - set(kept)), ", ".join(unseeded) or "none")
         )
         return 0
+    # One `::finding::` key per red, so `.ci/config/carried-reds.json` can name a known one and nothing else rides along. The ids hash kind and name, so a key names no company.
+    keys: list[str] = []
     red = 0
     for i in new:
+        keys.append("cf:new:%s" % i)
         kind, shown, why = current[i]
         label = "declared" if kind.startswith("declared:") else "leftover"
         print("RED %s %-9s %s (id %s): %s" % (label, kind.removeprefix("declared:"), shown, i, why))
         red += 1
     for i in gone:
+        keys.append("cf:gone:%s" % i)
         print(
             "RED held %-18s id %s is gone: drain the baseline with `--check --write-baseline`"
             % (held[i], i)
         )
         red += 1
     for row, expired_at in stale_rows:
+        keys.append("cf:ttl:%s" % cf_inventory.row_id(row.kind, row.name))
         is_live = (row.kind, row.name) in live
         shown = masker.mask(row.name)
         # A masked name matches no row, so the hint names a company-shaped row by its id (`cf_inventory forget KIND --id ID`).
@@ -995,6 +1000,8 @@ def check(
             file=sys.stderr,
         )
         red += 1
+    for key in keys:
+        log.emit_finding(key)
     print("%s: %s" % (GATE, "RED, %d finding(s)" % red if red else "GREEN"))
     return 1 if red else 0
 
