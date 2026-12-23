@@ -243,7 +243,13 @@ function spawnNpm(
     cwd: dir,
     stdio: quiet ? 'pipe' : 'inherit',
     encoding: 'utf8',
-    env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' },
+    // npm's weekly look for a newer npm would make this gate reach the network; npm is pinned. The console's .npmrc files say so themselves (test_npmrc_loglevel.py), and this submodule's holds no such key.
+    env: {
+      ...process.env,
+      NO_COLOR: '1',
+      FORCE_COLOR: '0',
+      npm_config_update_notifier: 'false',
+    },
   });
   if (r.error) return { rc: null, note: `could not spawn npm: ${r.error.message}` };
   if (r.status === null) return { rc: null, note: `npm died on signal ${r.signal ?? 'unknown'}` };
