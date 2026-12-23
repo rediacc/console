@@ -33,7 +33,7 @@ Live-Proof: none -- tooling only (worktree verbs, git hooks, setup, the Stop hoo
 10. The only listing of box signatures is `--plan-tick <me>` (.claude/hooks/stop/wl_cli.py:761-771); `wl_planrec.open_boxes` (.claude/hooks/stop/wl_planrec.py:2350) takes plan text, not a path.
 11. `--plan-tick --write` rewrites agent/plans/QUEUE.md (.claude/hooks/stop/wl_planrec.py:1662), but its success text `CLI_PLANTICK_WROTE` (.claude/hooks/stop/worklist_messages.py:2921-2935) omits QUEUE.md, so the next commit is refused by `plan-renders`.
 12. The review note "Review records ... ride the next commit" (.claude/hooks/stop/wl_review.py:3199-3202) prints during a cherry-pick sequence whose records the landing commits anyway.
-13. `V_WORKTREE_UNLANDED` (.claude/hooks/stop/worklist_messages.py:3611-3621) and `unlanded_lines` (.claude/hooks/stop/wl_worktrees.py:784-796) say commits land "through the lines `land` prints"; CLAUDE.md:9, CLAUDE.md:22, docs/agent-reference/local-env.md:43, .claude/agents/pr-babysitter.md:79 and .claude/commands/writers-now.md:260 describe the same print-and-pick routine.
+13. `V_WORKTREE_UNLANDED` (.claude/hooks/stop/worklist_messages.py:3611-3621) and `unlanded_lines` (.claude/hooks/stop/wl_worktrees.py:784-796) say commits land "through the lines `land` prints"; CLAUDE.md:9, CLAUDE.md:22, docs/agent-reference/local-env.md:43, .claude/agents/pr-babysitter.md:79 and .claude/commands/r-writers.md:119 describe the same print-and-pick routine.
 14. .ci/rediacc_ci/setup/githooks.py sets only `core.hooksPath`; no repository carries `merge.*` config; git 2.53 supports `zdiff3`.
 
 ## Design
@@ -139,6 +139,7 @@ Phase 1 starts seven writers at once (RS1, MG1, GA1, the LC1-RF1-WC1 chain, the 
 ### Phase 3: the wording, then a real landing
 
 - [x] DC1 [writer] The wording per D5: CLAUDE.md:9 and :22, docs/agent-reference/local-env.md:43, .claude/agents/pr-babysitter.md:79 and .claude/commands/writers-now.md:260 name `./run.sh worktree land <id> --all --me <me>` as the landing routine, `land <id>` as the dry reading, `worktree refresh <id>`, `worktree commit`, the gitlink refusal and `--plan-boxes`; no text says `land` only prints. Accept: `npm run check:ci-prose-style` rc 0 and `npm run check:ci-gen-gates` rc 0 and `! grep -n "it only prints" CLAUDE.md` rc 0.
+  (corrected 2026-12-23, lead d778be9d) .claude/commands/writers-now.md:260 now at .claude/commands/r-writers.md:119
   Depends on: LA2, MS1, WL2.
   Needs: none
     (ticked) 2026-12-03T12:51:28Z by d778be9d: DC1-landing-wording landed in 92181c3c65 (corrected: the first note named the tick batch 794927a068); the writer's accept tests rc 0 in the lease

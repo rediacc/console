@@ -539,16 +539,10 @@ test.describe
       ).toBe(true);
       expect(w1.isSuccess(await w1.datastoreAttach({ name: DATA_DS }))).toBe(true);
 
-      // The kube arm ALWAYS renders a node-pinned local PV (renderLocalPV: required
-      // nodeAffinity on `rediacc.io/ds-<ds>`), regardless of backend — so a declared
-      // volume is only schedulable on the node where its datastore is ATTACHED, and
-      // that node must carry the label. Attach does not auto-label (carry-in 1), so
-      // stamp it, exactly as suite 15 does. NOTE: this is why the pod is pinned to
-      // NODE1 (the datastore host), not the agent — a ceph datastore is
-      // single-mounter, so an "agent-pinned pod" would require attaching the data
-      // datastore ON the agent and running repository-up there. The multinode
-      // fork/migrate core (tests 4-6) does not need that, so we keep the repo on the
-      // datastore's host.
+      // The kube arm ALWAYS renders a node-pinned local PV (renderLocalPV: required nodeAffinity on `rediacc.io/ds-<ds>`), regardless of backend — so a declared volume is only schedulable on the node where its datastore is ATTACHED, and that node must carry the label.
+      // Attach does not auto-label (carry-in 1), so stamp it, exactly as suite 15 does.
+      // NOTE: this is why the pod is pinned to NODE1 (the datastore host), not the agent — a ceph datastore is single-mounter, so an "agent-pinned pod" would require attaching the data datastore ON the agent and running repository-up there.
+      // The multinode fork/migrate core (tests 4-6) does not need that, so we keep the repo on the datastore's host.
       expect(
         w1.isSuccess(
           await w1.kubeNodeLabel({
@@ -815,12 +809,9 @@ spec:
     test('4. whole-cluster fork (anchor+rejoin): group snap → clone → identity-rewrite fork → fresh agent join', async () => {
       const t0 = Date.now();
 
-      // ONE atomic group snapshot across the cluster's ceph datastores — the
-      // parent is NOT stopped (syncfs flushes, never pauses). This capture FEEDS
-      // A FORK, so it passes quiesce like the product's fork orchestrator does:
-      // the seeded marker (test 3) must ride the clone even when kine has not
-      // fsynced it yet. The bare snapshot verb stays crash-consistent (no flush)
-      // by documented contract; quiesce is the fork path's explicit opt-in.
+      // ONE atomic group snapshot across the cluster's ceph datastores — the parent is NOT stopped (syncfs flushes, never pauses).
+      // This capture FEEDS A FORK, so it passes quiesce like the product's fork orchestrator does: the seeded marker (test 3) must ride the clone even when kine has not fsynced it yet.
+      // The bare snapshot verb stays crash-consistent (no flush) by documented contract; quiesce is the fork path's explicit opt-in.
       expect(
         w1.isSuccess(
           await w1.datastoreSnapshotCreate({ group: CLUSTER, snapshot: SNAP, quiesce: true })
@@ -834,9 +825,7 @@ spec:
         ).toBe(true);
       }
 
-      // S1 verdict 2: two k3s cannot co-tenant one host netns, so stop the parent
-      // (drain both nodes) before the fork control plane comes up on w1's
-      // secondary IP. carry-in 8 (live fencing race) is exercised here.
+      // S1 verdict 2: two k3s cannot co-tenant one host netns, so stop the parent (drain both nodes) before the fork control plane comes up on w1's secondary IP. carry-in 8 (live fencing race) is exercised here.
       const prep1 = await w1.kubePrepFork({
         mountPath: CTRL_MOUNT,
         networkId: SRV_NET,
@@ -850,10 +839,8 @@ spec:
       });
       expect(w2.isSuccess(prep2), `prep-fork agent: ${prep2.stderr}`).toBe(true);
 
-      // The fork control plane runs on w1; its `kube identity-rewrite` F2 kine-scrub
-      // shells `sqlite3`, which the source k3s install does not add. Prep the
-      // fork-host package set (ceph-common + sqlite3) — the CLI cluster-fork seeds
-      // this via kube_fork_dest_prep; the raw primitive path must too.
+      // The fork control plane runs on w1; its `kube identity-rewrite` F2 kine-scrub shells `sqlite3`, which the source k3s install does not add.
+      // Prep the fork-host package set (ceph-common + sqlite3) — the CLI cluster-fork seeds this via kube_fork_dest_prep; the raw primitive path must too.
       expect(w1.isSuccess(await w1.kubeForkDestPrep()), 'kube_fork_dest_prep on w1').toBe(true);
 
       // Attach the fork clones on w1 with --writes local, relocate onto a

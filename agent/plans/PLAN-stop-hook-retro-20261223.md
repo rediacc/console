@@ -118,7 +118,7 @@ One of this retro's own read-only programs was refused too. It wrote nothing and
 
 The effort-line refusal at 3493106493 (18:51Z) is not a misfire: that program wrote QUEUE.md and named `effort`.
 
-**Root cause, the timeout.** `_findings` (`block_gate_contract_shell_write.py:567`) calls `_argument_only` (`:538`) once per word of each unlisted command. Each call reads and walks the whole of worklist.py again. The answer depends only on the run, not on the word. The first command made 71 such walks and took 5.5 s in a profiled replay; the second made 36 and took 2.5 s. On the loaded machine that passed 20 s.
+**Root cause, the timeout.** `_findings` (`.claude/rediacc_hooks/guards/block_gate_contract_shell_write.py:567`) calls `_argument_only` (`:528`) once per word of each unlisted command. Each call reads and walks the whole of worklist.py again. The answer depends only on the run, not on the word. The first command made 71 such walks and took 5.5 s in a profiled replay; the second made 36 and took 2.5 s. On the loaded machine that passed 20 s.
 
 **Root cause, the refusal.** The shell variable alone is not the cause: `$W --add ... "note"` passes on HEAD. Two things were needed:
 - worklist.py had uncommitted edits (they landed at 19:39Z in affee40512), so the walk no longer skipped it as tracked and unchanged, and read its source, which names `rediacc-stop-off.json`.
@@ -141,10 +141,10 @@ Shape 3 in `_offending` joins the two and refuses. The replay confirms it: both 
 ## 6. A leftover wait shell files an empty report that blocks
 
 **What happened.** Two unread-reports blocks held one empty report each:
-- **3445192713 (12-22T21:57Z).** Report 0ee146eab749-4: "That monitor expired after the floor run had already finished".
-- **3450306475 (12-22T23:55Z).** Report d9ac790b873d-6: "a leftover wait shell for the same finished `verify-changed` run".
+- **3445192713 (12-22T21:57Z).** Report ab6200ee146eab749-4: "That monitor expired after the floor run had already finished".
+- **3450306475 (12-22T23:55Z).** Report af2d7d9ac790b873d-6: "a leftover wait shell for the same finished `verify-changed` run".
 
-The second agent had already filed three reports with substance (d9ac790b873d, -2 and -3).
+The second agent had already filed three reports with substance (af2d7d9ac790b873d, -2 and -3).
 
 **Root cause.** `unread` (`.claude/hooks/stop/wl_report.py:294`) drops a silent interim capture only when a later capture of the same agent exists. The last one has none, so it comes due when its wait ends.
 

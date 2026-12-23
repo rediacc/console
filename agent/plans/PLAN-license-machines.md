@@ -55,10 +55,10 @@ Read at console 565a1c934b, account 7a9fe7d9, renet a4d3f541.
 | `max_activations` is the number of licenses on a paid plan (all limits scale by it) and the number of machines on a free one | private/account/src/services/effective-limits.ts |
 | A restore asks for its license as a copy: a new ID with the family of the original. The server cannot tell it from a fork | packages/cli/src/services/executor/repo-license-context.ts, commands/backup-restore-license.ts |
 | Today's `backup_push` goes from machine to machine only and needs a valid license | private/renet/cmd/renet/backup_push.go, pkg/license/tiermap.go |
-| Removing the only machine sets the subscription to `inactive`, and hosted backups are then refused | subscription.service.ts `deactivate`, backup-storage.service.ts:1509 |
+| Removing the only machine sets the subscription to `inactive`, and hosted backups are then refused | subscription.service.ts `deactivate`, private/account/src/services/backup-storage.service.ts:1509 |
 | Neither the CLI nor renet calls `POST /licenses/activate` any more. It alone records the IP address | routes/license.ts, event `machine_activation_refreshed` |
 | **Finding a, confirmed and wider:** a served command acts for its caller only when a container handed it a config. An on-premise daemon uses its own token. The on-premise server does not mount the routes for acting for a caller at all, so the CLI change alone is not enough | packages/cli/src/services/serve/command-dispatch.ts `withContainerPrincipal`, private/account/src/routes/on-premise-index.ts |
-| **Finding b, confirmed:** `findLatestActive` reads the status and not the end date, and the status turns to `expired` only when a next certificate is issued. The create path therefore answers 409 for a new key | private/account/src/services/delegation-cert.service.ts:509, :222, routes/delegation.ts:139 |
+| **Finding b, confirmed:** `findLatestActive` reads the status and not the end date, and the status turns to `expired` only when a next certificate is issued. The create path therefore answers 409 for a new key | private/account/src/services/delegation-cert.service.ts:509, :222, private/account/src/routes/delegation.ts:144 |
 | `packages/www` imports the old constants and the plan table | packages/www/src/components/pricing/** |
 
 **Machine tools already installed.** Versions 4.0.0 and 4.0.1 ship the identical renet (deeca465). It sends the license it holds and the machine code to `/licenses/renew`, nothing else, and reads `license` and an optional `overLimit` back. The new server judges that request by its own records and needs nothing else, so these tools keep renewing, backing up and restoring without a compatibility path. One limit: a CLI (not a machine tool) of 4.0.x does not say that a request is a restore. On an extra machine, or anywhere after day 30, its restore is refused with the text "update rdc". A path for that would cost one guess in the server ("a copy of a family whose machine is gone is a restore") and is not built.
@@ -124,8 +124,8 @@ New work is refused when the machine is removed, when the account is over for 30
 | Monthly statement of the free plans, value-statement.service.ts and emails.json | Reads the machines covered (LM3) |
 | Free Professional, eligibility.service.ts | 3 or 1 in `max_activations`, read as machines by the shared rule |
 | Certificate of an own server, delegation-cert.service.ts and onprem-subscription.service.ts; the signer's check; the preview certificate | LM10 |
-| Grant for a partner's quote, partner-grant.helpers.ts:159 | Means licenses, confirmed by partners, so times 5 is right. They rename it in lease 1779, with the error texts and the admin form of the grant |
-| Commission of a partner, referral-accrual.service.ts:2164 in lease 1779 | Means licenses too; renamed there |
+| Grant for a partner's quote, private/account/src/services/partner-grant.helpers.ts:159 | Means licenses, confirmed by partners, so times 5 is right. They rename it in lease 1779, with the error texts and the admin form of the grant |
+| Commission of a partner, the referral accrual service, line 2164 as it stands in lease 1779 | Means licenses too; renamed there |
 | Admin forms for a subscription | Label "licenses", new fields for the agreed numbers (LM8). The grant form's field belongs to partners |
 | `/test/ensure-subscription` | Takes `orderMachines` and `orderNewMachines` for tests (LM3) |
 

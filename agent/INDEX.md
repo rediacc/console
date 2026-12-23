@@ -493,7 +493,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-backup-toc-exact-opt-in.md` | proposed | 102 | 3 | 7 | 18323 |
 | `agent/plans/PLAN-box-lease-binding.md` | approved | 131 | 3 | 8 | 31318 |
 | `agent/plans/PLAN-bump-k3s-upstream-1-36-4.md` | compacted | 35 | 0 | 0 | 2420 |
-| `agent/plans/PLAN-canary-on-clusters.md` | proposed | 73 | 4 | 6 | 16985 |
+| `agent/plans/PLAN-canary-on-clusters.md` | proposed | 85 | 2 | 8 | 18796 |
 | `agent/plans/PLAN-cf-token-hardening.md` | draft | 65 | 2 | 6 | 11695 |
 | `agent/plans/PLAN-chat-surface.md` | approved | 148 | 4 | 11 | 38316 |
 | `agent/plans/PLAN-chat-sync-share.md` | approved | 59 | 0 | 7 | 17941 |
@@ -512,7 +512,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-cli-vocabulary.md` | approved | 69 | 1 | 16 | 12455 |
 | `agent/plans/PLAN-cloud-inventory.md` | approved | 171 | 10 | 20 | 47794 |
 | `agent/plans/PLAN-cluster-crosssite-transport.md` | proposed | 66 | 1 | 6 | 15714 |
-| `agent/plans/PLAN-cluster-live-proofs.md` | proposed | 88 | 8 | 10 | 24898 |
+| `agent/plans/PLAN-cluster-live-proofs.md` | proposed | 89 | 8 | 10 | 25075 |
 | `agent/plans/PLAN-cncf-conformance.md` | approved | 60 | 3 | 2 | 10790 |
 | `agent/plans/PLAN-cold-path.md` | compacted | 52 | 0 | 0 | 4022 |
 | `agent/plans/PLAN-comparison-import.md` | approved | 53 | 2 | 6 | 8584 |
@@ -547,7 +547,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-devbox-uid-derived-image.md` | compacted | 36 | 0 | 0 | 2750 |
 | `agent/plans/PLAN-docker-image-freshness-soak-filter.md` | compacted | 39 | 0 | 0 | 2715 |
 | `agent/plans/PLAN-dora-incident-reporting.md` | approved | 392 | 20 | 12 | 85078 |
-| `agent/plans/PLAN-drain-throughput.md` | approved | 71 | 4 | 11 | 13265 |
+| `agent/plans/PLAN-drain-throughput.md` | approved | 71 | 4 | 11 | 13263 |
 | `agent/plans/PLAN-duplication-angle.md` | compacted | 37 | 0 | 0 | 2630 |
 | `agent/plans/PLAN-durable-reports-and-push-inbox.md` | compacted | 52 | 0 | 0 | 3692 |
 | `agent/plans/PLAN-elite-to-onprem-rename.md` | proposed | 95 | 17 | 2 | 29508 |
@@ -555,7 +555,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-email-templates.md` | approved | 69 | 0 | 11 | 10551 |
 | `agent/plans/PLAN-enterprise-isolation.md` | executing | 222 | 6 | 28 | 42582 |
 | `agent/plans/PLAN-enterprise-tenants.md` | approved | 502 | 7 | 40 | 71333 |
-| `agent/plans/PLAN-executor-account-routes.md` | executing | 112 | 2 | 6 | 33307 |
+| `agent/plans/PLAN-executor-account-routes.md` | executing | 112 | 2 | 6 | 33326 |
 | `agent/plans/PLAN-experience-feedback.md` | approved | 87 | 4 | 12 | 18415 |
 | `agent/plans/PLAN-extension-shaped-matchers.md` | compacted | 37 | 0 | 0 | 3104 |
 | `agent/plans/PLAN-family-loop-migrate.md` | proposed | 85 | 0 | 10 | 17373 |
@@ -606,13 +606,13 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-judge-prompt-trap-conflation.md` | compacted | 54 | 0 | 8 | 3828 |
 | `agent/plans/PLAN-kubelet-cgroup-rediacc-slice.md` | proposed | 65 | 0 | 8 | 13778 |
 | `agent/plans/PLAN-land-queue-speed-2.md` | approved | 64 | 1 | 8 | 12555 |
-| `agent/plans/PLAN-land-queue-speed.md` | approved | 62 | 0 | 9 | 13796 |
-| `agent/plans/PLAN-landing-all.md` | approved | 162 | 1 | 14 | 30321 |
+| `agent/plans/PLAN-land-queue-speed.md` | approved | 62 | 0 | 9 | 13791 |
+| `agent/plans/PLAN-landing-all.md` | approved | 163 | 1 | 14 | 30436 |
 | `agent/plans/PLAN-landing-page-video-start.md` | approved | 43 | 4 | 2 | 5879 |
 | `agent/plans/PLAN-lease-backlog.md` | approved | 50 | 0 | 8 | 9040 |
 | `agent/plans/PLAN-legal-wording-consistency.md` | draft | 84 | 0 | 10 | 13912 |
-| `agent/plans/PLAN-license-machines.md` | approved | 490 | 23 | 0 | 74143 |
-| `agent/plans/PLAN-licensing-monthly-machines.md` | approved | 120 | 2 | 10 | 30996 |
+| `agent/plans/PLAN-license-machines.md` | approved | 490 | 23 | 0 | 74241 |
+| `agent/plans/PLAN-licensing-monthly-machines.md` | approved | 120 | 2 | 10 | 31114 |
 | `agent/plans/PLAN-lint-css-ci-wiring.md` | compacted | 54 | 0 | 0 | 4377 |
 | `agent/plans/PLAN-lint-rule-matrix-probe.md` | compacted | 50 | 0 | 0 | 3583 |
 | `agent/plans/PLAN-local-first-delivery.md` | approved | 117 | 1 | 14 | 26550 |
@@ -634,11 +634,11 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-plan-verbs.md` | draft | 39 | 0 | 3 | 4544 |
 | `agent/plans/PLAN-portal-shell.md` | approved | 62 | 0 | 8 | 19726 |
 | `agent/plans/PLAN-post-quantum.md` | approved | 203 | 24 | 4 | 48995 |
-| `agent/plans/PLAN-pr-loop-single-source.md` | approved | 208 | 0 | 9 | 35147 |
+| `agent/plans/PLAN-pr-loop-single-source.md` | approved | 208 | 0 | 9 | 35140 |
 | `agent/plans/PLAN-pr-path-ephemeral-credentials.md` | proposed | 95 | 2 | 11 | 24635 |
 | `agent/plans/PLAN-preprod-simulation.md` | approved | 96 | 3 | 8 | 19493 |
 | `agent/plans/PLAN-preview-signer.md` | approved | 373 | 6 | 31 | 81824 |
-| `agent/plans/PLAN-pricing-audience-tabs.md` | approved | 83 | 6 | 11 | 25835 |
+| `agent/plans/PLAN-pricing-audience-tabs.md` | approved | 83 | 6 | 11 | 25879 |
 | `agent/plans/PLAN-pricing-billing-upgrade.md` | approved | 69 | 0 | 8 | 13430 |
 | `agent/plans/PLAN-pricing-coupons.md` | approved | 59 | 0 | 5 | 9394 |
 | `agent/plans/PLAN-pricing-cpu-ceiling.md` | approved | 60 | 1 | 6 | 9611 |
@@ -650,7 +650,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-production-key-only.md` | approved | 351 | 2 | 15 | 52554 |
 | `agent/plans/PLAN-promote-mutation-runner.md` | compacted | 39 | 0 | 0 | 2977 |
 | `agent/plans/PLAN-proof-auto.md` | approved | 69 | 13 | 4 | 8053 |
-| `agent/plans/PLAN-proof-tree.md` | approved | 142 | 1 | 11 | 31291 |
+| `agent/plans/PLAN-proof-tree.md` | approved | 142 | 1 | 11 | 31286 |
 | `agent/plans/PLAN-proxied-licence-tunnel-auth-fix.md` | executing | 122 | 1 | 5 | 26489 |
 | `agent/plans/PLAN-proxy-cd-six-targets.md` | approved | 420 | 1 | 30 | 71332 |
 | `agent/plans/PLAN-push-decoupling.md` | approved | 259 | 2 | 21 | 36684 |
@@ -660,7 +660,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-rediaccfile-unprivileged.md` | executing | 275 | 2 | 21 | 46117 |
 | `agent/plans/PLAN-reggate-debt-collection.md` | proposed | 92 | 2 | 9 | 19050 |
 | `agent/plans/PLAN-reggate-effort-cap.md` | compacted | 37 | 0 | 0 | 2804 |
-| `agent/plans/PLAN-release-channel-consistency.md` | approved | 175 | 21 | 2 | 34549 |
+| `agent/plans/PLAN-release-channel-consistency.md` | approved | 176 | 21 | 2 | 34674 |
 | `agent/plans/PLAN-release-credits-compliance.md` | proposed | 69 | 2 | 8 | 20233 |
 | `agent/plans/PLAN-release-notes.md` | approved | 138 | 2 | 11 | 31181 |
 | `agent/plans/PLAN-release-path-protection-2027.md` | approved | 58 | 4 | 0 | 4609 |
@@ -702,7 +702,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-shell-command-gate-regex-fix.md` | compacted | 39 | 0 | 0 | 3165 |
 | `agent/plans/PLAN-shell-resource-profiling.md` | compacted | 38 | 0 | 0 | 3311 |
 | `agent/plans/PLAN-silent-failure-sweep.md` | approved | 224 | 0 | 10 | 31803 |
-| `agent/plans/PLAN-simple-two-tree-loop.md` | approved | 193 | 2 | 10 | 42730 |
+| `agent/plans/PLAN-simple-two-tree-loop.md` | approved | 193 | 2 | 10 | 42729 |
 | `agent/plans/PLAN-site-entry-points.md` | approved | 166 | 0 | 11 | 24807 |
 | `agent/plans/PLAN-skip-release-gates-r2-manifest.md` | compacted | 39 | 0 | 0 | 3156 |
 | `agent/plans/PLAN-sma-byo-relay.md` | approved | 226 | 21 | 2 | 45221 |
@@ -726,7 +726,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-stop-hook-retro-20261125.md` | ready | 214 | 1 | 5 | 19909 |
 | `agent/plans/PLAN-stop-hook-retro-20261202.md` | ready | 393 | 2 | 8 | 39173 |
 | `agent/plans/PLAN-stop-hook-retro-20261209.md` | ready | 254 | 9 | 0 | 25047 |
-| `agent/plans/PLAN-stop-hook-retro-20261223.md` | ready | 209 | 6 | 2 | 20929 |
+| `agent/plans/PLAN-stop-hook-retro-20261223.md` | ready | 209 | 6 | 2 | 20973 |
 | `agent/plans/PLAN-stop-hook-store-status.md` | approved | 208 | 2 | 7 | 26610 |
 | `agent/plans/PLAN-stop-report-queue.md` | compacted | 38 | 0 | 0 | 2532 |
 | `agent/plans/PLAN-stripe-removal.md` | active | 41 | 3 | 2 | 5109 |
@@ -743,7 +743,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-tutorial-rerecord.md` | proposed | 63 | 6 | 1 | 11445 |
 | `agent/plans/PLAN-two-track-merge-dev.md` | approved | 372 | 2 | 42 | 79120 |
 | `agent/plans/PLAN-ui-defect-classes.md` | approved | 92 | 1 | 16 | 16043 |
-| `agent/plans/PLAN-ui-findings-docs-proof.md` | approved | 428 | 6 | 38 | 95197 |
+| `agent/plans/PLAN-ui-findings-docs-proof.md` | approved | 428 | 6 | 38 | 95226 |
 | `agent/plans/PLAN-ui-themes.md` | approved | 95 | 0 | 7 | 21337 |
 | `agent/plans/PLAN-unify-trap-corpus.md` | compacted | 39 | 0 | 0 | 2772 |
 | `agent/plans/PLAN-unlimited-writers.md` | approved | 47 | 1 | 4 | 6616 |
@@ -758,10 +758,10 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-wl-report-liveness-oracle.md` | compacted | 52 | 0 | 7 | 3665 |
 | `agent/plans/PLAN-worklist-retirement.md` | approved | 49 | 0 | 6 | 10051 |
 | `agent/plans/PLAN-worktree-lease.md` | approved | 358 | 1 | 15 | 59821 |
-| `agent/plans/PLAN-writer-chains-and-floor.md` | approved | 52 | 2 | 8 | 12787 |
+| `agent/plans/PLAN-writer-chains-and-floor.md` | approved | 52 | 2 | 8 | 12817 |
 | `agent/plans/PLAN-www-bundle-determinism.md` | compacted | 38 | 0 | 0 | 2592 |
 | `agent/plans/PLAN-www-funnel-truthfulness.md` | proposed | 83 | 0 | 12 | 21493 |
-| `agent/plans/PLAN-zot-manifest-list-commit.md` | proposed | 75 | 2 | 7 | 12738 |
+| `agent/plans/PLAN-zot-manifest-list-commit.md` | proposed | 81 | 1 | 8 | 13694 |
 | `agent/plans/_done/PLAN-account-env-to-bws.md` | done | 131 | 0 | 20 | 26622 |
 | `agent/plans/_done/PLAN-account-vm-check.md` | done | 144 | 0 | 7 | 28880 |
 | `agent/plans/_done/PLAN-armed-actions.md` | done | 107 | 0 | 6 | 29626 |

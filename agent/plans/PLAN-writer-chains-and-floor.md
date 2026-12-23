@@ -13,7 +13,7 @@ Live-Proof: none -- agent tooling only, no deployable surface; the operator ruli
 ## Rulings
 
 - R1 (ASKED:2026-12-11T04:03Z) One plan carries both halves: resumed writer chains (Fable shape D) and the verification floor with its verifier and runner preflight.
-- R2 (Fable, accepted with R1) No whole-plan writers and no plan captains: the brief-size rule rests on a measurement (writers stalled 50.8 of 73.2 active hours at a median context near 113k, `.claude/commands/writers-now.md:166-167`), and clustering stays by file (`.claude/hooks/stop/wl_survey.py:1198-1199`).
+- R2 (Fable, accepted with R1) No whole-plan writers and no plan captains: the brief-size rule rests on a measurement (writers stalled 50.8 of 73.2 active hours at a median context near 113k, `docs/agent-reference/plan-records.md:227`), and clustering stays by file (`.claude/hooks/stop/wl_survey.py:1198-1199`).
 - R3 (Fable, accepted with R1) No separate red-first auditor: red-first becomes required report evidence instead of a second run of every test.
 - R4 Repo rules unchanged: leases refuse `vm:check` and `live_proof record`, gitlinks and `agent/**` stay the lead's, one heavy run on the machine at a time.
 
@@ -22,7 +22,7 @@ Live-Proof: none -- agent tooling only, no deployable surface; the operator ruli
 Measured on 2026-12-10 and 2026-12-11 in session d778be9d:
 
 - Wave 1 of PLAN-machine-access-approvals.md: 8 writers for 8 boxes; every report listed follow-ups; MA4 and MA11 both took account migration 0220; MA4 chose a forced-command name (`renet console-entry`) that a later box must build.
-- Lease 1347 (provider catalog) landed with relative imports lacking `.js`; its accept was one vitest run, which `.claude/commands/writers-now.md:170` lets replace the floor; `packages/shared` stopped building and every new lease seed failed until commit e9ee06e1f2. The same landings left seven files with unordered imports (review finding a55a2a9d.1).
+- Lease 1347 (provider catalog) landed with relative imports lacking `.js`; its accept was one vitest run, which line 170 of the writers-now command let replace the floor (wording gone since 8506e094b0); `packages/shared` stopped building and every new lease seed failed until commit e9ee06e1f2. The same landings left seven files with unordered imports (review finding a55a2a9d.1).
 - `scripts/ci-runner/verify-changed.ts:1-9,25-35` runs vitest, pytest and one `tsc --noEmit` per touched project, and has no import-order or format step. `npm run ci -- --narrow --touched` for one `packages/shared` file selects 26 gates, including `check:ci-import-order` but no typecheck.
 - Hostinger: 25 boxes held for one environment cause (daemons on the replaced renet), then 25 red for another (a nightly IP change refused by the bench allowlist).
 - Resume works: the MA18 writer killed by an API error and the bench investigator both finished their follow-ups by `SendMessage`, keeping their context. Spawn-track renews an item on a resume (`.claude/hooks/stop/wl_spawntrack.py` docstring) and `red-unrouted` already orders a resume for a repair brief (`.claude/hooks/stop/wl_checks.py:3304-3353`).
