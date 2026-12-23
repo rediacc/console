@@ -110,14 +110,38 @@ def test_another_key_is_refused_with_both_fingerprints() -> None:
     assert reasons == ["key %s is not the production key %s" % (fp(OTHER), fp(PROD))]
 
 
-def test_nolicense_is_refused_even_with_the_production_key() -> None:
-    reasons, _ = verdict(buildinfo(PROD, tags="nolicense"))
-    assert reasons == ["tags=nolicense"]
-    reasons, _ = verdict(buildinfo(PROD, tags="netgo,nolicense"))
-    assert reasons == ["tags=nolicense"]
-    # Must NOT fire on another tag.
-    reasons, _ = verdict(buildinfo(PROD, tags="netgo"))
-    assert reasons == []
+def test_any_build_tag_is_refused_even_with_the_production_key() -> None:
+    """No renet build carries a tag (operator ruling 2026-10-30): one that compiles the licence checks out and one that adds a test key read the same here."""
+    for tags in ("nolicense", "netgo,nolicense", "onpremtestkey"):
+        reasons, _ = verdict(buildinfo(PROD, tags=tags))
+        assert reasons == ["tags=%s" % tags]
+    assert verdict(buildinfo(PROD))[0] == []
+
+
+def _with_ldflag(text: str, flag: str) -> str:
+    """`text` with one more linker flag in front of the baked key."""
+    return text.replace("Version=1.2.3 ", "Version=1.2.3 %s " % flag)
+
+
+def test_a_second_licence_key_is_refused_beside_the_production_key() -> None:
+    package = build_renet.KEY_SYMBOL.rpartition(".")[0]
+    for name in ("ProductionMLDSAPublicKey", "OnPremTestPublicKey"):
+        text = _with_ldflag(buildinfo(PROD), "%s.%s=%s" % (package, name, OTHER))
+        reasons, have = verdict(text)
+        assert reasons == ["second licence key keys.%s" % name]
+        assert have == fp(PROD)
+        assert OTHER not in reasons[0]
+    # The linker keeps the last value of a symbol set twice, so the first one is hidden from the baked key; it is named all the same.
+    twice = _with_ldflag(buildinfo(PROD), build_renet.KEY_SYMBOL + OTHER)
+    assert verdict(twice)[0] == ["second licence key keys.ProductionPublicKey"]
+
+
+def test_an_empty_or_unrelated_key_flag_is_no_second_key() -> None:
+    package = build_renet.KEY_SYMBOL.rpartition(".")[0]
+    assert verdict(_with_ldflag(buildinfo(PROD), package + ".ProductionMLDSAPublicKey="))[0] == []
+    model = "-X github.com/%s/pkg/models/keys.ModelPublicKey=%s" % (RENET_REPO, OTHER)
+    assert verdict(_with_ldflag(buildinfo(PROD), model))[0] == []
+    assert verdict(_with_ldflag(buildinfo(PROD), build_renet.KEY_SYMBOL + PROD))[0] == []
 
 
 def test_a_malformed_baked_key_is_refused_without_printing_it() -> None:
