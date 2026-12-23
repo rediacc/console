@@ -16,6 +16,10 @@ import type { GuardCall, GuardStop } from './pipeline.js';
 /** The code of a restore whose input has to change before it can run; nothing ran. */
 export const RESTORE_INPUT = 'RESTORE_INPUT';
 
+/** Said when the live repository stands in the way: only the user knows whether it is to be replaced. */
+const ASK_TO_REPLACE =
+  ' If the user wants to replace the live one, ask first with ask_user whether to keep it and restore beside it.';
+
 /** A snapshot id as `backup manifests` prints it. */
 const SNAPSHOT_ID = /\d{8}T\d{6}Z-[0-9a-f]{16}/;
 
@@ -114,9 +118,12 @@ export function restoreInputStop(call: GuardCall): GuardStop | null {
   if (call.entry.pathKey !== 'backup restore') return null;
   const corrected = correctedOf(call);
   if (!corrected || corrected.why.length === 0) return null;
+  // A new name in the way of none given: the live one stands there.
+  const inTheWay = corrected.input.as !== undefined && text(call.command.params.as) === undefined;
+  const ask = inTheWay ? ASK_TO_REPLACE : '';
   return {
     verdict: 'refused',
     code: RESTORE_INPUT,
-    reason: `Nothing was restored: ${corrected.why.join('; ')}. Call the tool again with exactly this input, or with another name in \`as\` if the user gave one: ${JSON.stringify(corrected.input)}`,
+    reason: `Nothing was restored: ${corrected.why.join('; ')}. Call the tool again with exactly this input, or with another name in \`as\` if the user gave one.${ask} The input: ${JSON.stringify(corrected.input)}`,
   };
 }

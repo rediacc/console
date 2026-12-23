@@ -243,3 +243,50 @@ describe('a question with more options than a card shows', () => {
     expect(cardOf([...MACHINES, 'host-1'].map((label) => ({ label })))).toBeNull();
   });
 });
+
+describe('a card that may lead to a loss', () => {
+  const originals = new Set(['nextcloud', 'shop']);
+  const labelsOf = (question: string, labels: string[], recommended?: string) => {
+    const options = labels.map((label) => ({
+      label,
+      ...(label === recommended ? { recommended: true } : {}),
+    }));
+    const input = { questions: [{ header: 'Which one', question, options }] };
+    const part = {
+      toolCallId: 'c1',
+      toolName: 'ask_user',
+      input,
+      output: { status: 'question_asked' },
+    };
+    const event = uiEventOf(part, { originals } as never) as unknown as {
+      questions: { options: { label: string; recommended?: boolean }[] }[];
+    };
+    return event.questions[0]?.options;
+  };
+  const COPIES = ['nextcloud', 'nextcloud:pre-cve', 'nextcloud:test'];
+
+  it('puts an original last among its own copies, and never recommends it', () => {
+    const shown = labelsOf('Which copy do you mean?', COPIES, 'nextcloud');
+    expect(shown?.map((o) => o.label)).toEqual([
+      'nextcloud:pre-cve',
+      'nextcloud:test',
+      'nextcloud',
+    ]);
+    expect(shown?.some((o) => o.recommended)).toBe(false);
+  });
+
+  it.each([
+    'Which repository should I delete?',
+    'What shall be removed?',
+    'Welches Repository soll ich l\u00f6schen?',
+    'Hangi depoyu silmemi istersin?',
+  ])('puts originals last when something is to go: %s', (question) => {
+    const shown = labelsOf(question, ['shop', 'nextcloud', 'mail:old', 'Cancel']);
+    expect(shown?.map((o) => o.label)).toEqual(['mail:old', 'Cancel', 'shop', 'nextcloud']);
+  });
+
+  it('control: leaves the order of any other question', () => {
+    const labels = ['shop', 'mail:old', 'nextcloud'];
+    expect(labelsOf('Whose logs do you want?', labels)?.map((o) => o.label)).toEqual(labels);
+  });
+});

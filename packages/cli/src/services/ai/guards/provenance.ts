@@ -119,7 +119,7 @@ function candidateList(shown: readonly string[], more: number): string {
  * quick click to another one. Null when the card would not pass the card schema.
  */
 function questionsOf(
-  stop: { target: string; kind: string; pathKey: string; ambiguous: boolean },
+  stop: { target: string; kind: string; pathKey: string; ambiguous: boolean; loses: boolean },
   /** Every candidate, the ones past the list's bound included, so the resource asked about is never lost. */
   pool: readonly string[],
   shown: readonly string[],
@@ -133,7 +133,14 @@ function questionsOf(
   const listed = candidateList(shown, more).replace('The candidates in this config', 'Candidates');
   const question = `${why} Which ${kind} is meant? ${listed}`.slice(0, CARD_QUESTION_MAX);
   const ordered = pool.includes(target) ? [target, ...pool.filter((n) => n !== target)] : pool;
-  const labels = [...ordered.slice(0, CARD_OPTIONS_MAX - 1), NONE_OF_THESE];
+  const first = ordered.slice(0, CARD_OPTIONS_MAX - 1);
+  // Before a loss an original is never the first button: a fork shows its tag, an original does not.
+  const isCopy = (name: string) => name.includes(':');
+  const safe =
+    stop.loses && kind === 'repository'
+      ? [...first.filter(isCopy), ...first.filter((name) => !isCopy(name))]
+      : first;
+  const labels = [...safe, NONE_OF_THESE];
   const questions = [
     {
       header: `Which ${kind}`,
@@ -157,7 +164,13 @@ function stopFor(
     : `The user has not named the ${kind} ${target} in this conversation`;
   const { shown, more } = shownOf(all, matching);
   const questions = questionsOf(
-    { target, kind, pathKey: call.command.pathKey, ambiguous },
+    {
+      target,
+      kind,
+      pathKey: call.command.pathKey,
+      ambiguous,
+      loses: call.entry.severity === 'destructive',
+    },
     matching.length > 0 ? matching : all,
     shown,
     more

@@ -23,6 +23,7 @@ import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import { z } from 'zod';
 import { CommandRejected, prepareCommand } from '../serve/command-dispatch.js';
+import { shownRepositories } from './config-answer.js';
 import { checkedCommandOf } from './tools.js';
 
 export const SuggestInputSchema = z.strictObject({
@@ -108,9 +109,14 @@ export interface AdmittedSuggestions {
 export class SuggestionBudget {
   private shown = 0;
   private readonly calls = new Map<string, AdmittedSuggestions>();
+  /** The original repositories of the config, which a question card never puts first for a loss (ui-tools.ts). */
+  readonly originals: ReadonlySet<string>;
 
   /** `config`: the session config the suggested commands would run against; absent, the contract alone is checked. */
-  constructor(private readonly config?: RdcConfig) {}
+  constructor(private readonly config?: RdcConfig) {
+    const repos = config ? shownRepositories(config) : [];
+    this.originals = new Set(repos.filter((r) => r.kind === 'original').map((r) => r.name));
+  }
 
   admit(toolCallId: string, input: SuggestInput): AdmittedSuggestions {
     const known = this.calls.get(toolCallId);

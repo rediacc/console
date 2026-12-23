@@ -67,6 +67,13 @@ describe('a restore the command would refuse', () => {
   });
 });
 
+it('says to ask on a card when the live repository may be what the user wants replaced', () => {
+  const answer = stop('shop@m1', { at: ID, machine: 'm1' });
+  expect(answer?.reason).toMatch(/replace the live one.*ask_user/);
+  // Another name was given: there is nothing to replace.
+  expect(stop('shop@m1', { at: ID, as: 'copy' })?.reason ?? '').not.toContain('ask_user');
+});
+
 describe('a restore that can run', () => {
   it('passes, a restore of files beside the live repo included', () => {
     expect(stop('nextcloud@m1', { at: ID, machine: 'm1', as: 'copy' })).toBeNull();

@@ -125,6 +125,8 @@ const AskedQuestionSchema = z
     path: ['options'],
   });
 
+type AskedQuestion = z.infer<typeof AskedQuestionSchema>;
+
 /**
  * What the model may put in an `ask_user` call: a subset of the shared card. `approver`, `stepDigest`
  * and `proceed` route a card and clear a data-loss hold, so only the executor's own builders set
@@ -185,7 +187,7 @@ export function uiEventOf(
 ): AiEvent | null {
   if (part.toolName === ASK_FORM_TOOL) return formEventOf(part, issueForm);
   if (part.toolName === SUGGEST_TOOL) return suggestEventOf(part.toolCallId, part.input, budget);
-  return cardEventOf(part);
+  return cardEventOf(part, budget.originals);
 }
 
 /** The names of `labels` that fit in `room` characters after a question, and the number of the others. */
@@ -199,11 +201,37 @@ function alsoNamed(labels: readonly string[], room: number): string {
   return count.length <= room ? count : '';
 }
 
+/** Words of a question after which something may be gone, in the languages the chat is mostly used in. */
+const LOSS =
+  /\b(delet|remov|destroy|discard|throw|get rid|clean|wip(e|ing)|eras|sil(?!e|v|k|ic|l|o)|kald\u0131r)|l\u00f6sch|entfern|elimin|borrar|supprim|effac|\u524a\u9664/i;
+
+/** The repository a label names: "shop", "shop:test" or "shop (live)". */
+const repoOf = (label: string): string => label.split(/[\s(]/)[0] ?? label;
+
+/**
+ * The options in the order a card shows them (operator ruling of 2026-12-23). A person who clicks the first
+ * button lost an original, so it comes last, and is never recommended, when the question is about a loss or
+ * chooses among an original and its own copies.
+ */
+function safeOrder(asked: AskedQuestion, originals: ReadonlySet<string>): AskedQuestion['options'] {
+  const isOriginal = (o: { label: string }) => originals.has(repoOf(o.label));
+  const own = asked.options.filter(isOriginal);
+  const copies = asked.options.filter((o) => repoOf(o.label).includes(':'));
+  const families = new Set([...own, ...copies].map((o) => repoOf(o.label).split(':')[0]));
+  const amongCopies = own.length > 0 && copies.length > 0 && families.size === 1;
+  if (!amongCopies && !LOSS.test(`${asked.header} ${asked.question}`)) return asked.options;
+  return [
+    ...asked.options.filter((o) => !isOriginal(o)),
+    ...own.map(({ recommended: _, ...option }) => option),
+  ];
+}
+
 /** The question a card shows: its first options, the recommended one among them, and the others by name. */
-function cardQuestionOf(asked: z.infer<typeof AskedQuestionSchema>): AiQuestion {
-  if (asked.options.length <= AI_QUESTION_OPTIONS_MAX) return asked;
-  const first = asked.options.filter((o) => o.recommended === true);
-  const ordered = [...first, ...asked.options.filter((o) => o.recommended !== true)];
+function cardQuestionOf(asked: AskedQuestion, originals: ReadonlySet<string>): AiQuestion {
+  const options = safeOrder(asked, originals);
+  if (options.length <= AI_QUESTION_OPTIONS_MAX) return { ...asked, options };
+  const first = options.filter((o) => o.recommended === true);
+  const ordered = [...first, ...options.filter((o) => o.recommended !== true)];
   const others = ordered.slice(AI_QUESTION_OPTIONS_MAX).map((o) => o.label);
   return {
     ...asked,
@@ -212,20 +240,23 @@ function cardQuestionOf(asked: z.infer<typeof AskedQuestionSchema>): AiQuestion 
   };
 }
 
-/** The questions of an `ask_user` call: a card as it is, or the model's longer lists made to fit one. */
-function questionsOf(input: unknown): AiQuestion[] | null {
-  const card = AskUserInputSchema.safeParse(input);
-  if (card.success) return card.data.questions;
+/** The questions of an `ask_user` call: the model's lists made to fit a card, or a card the executor built. */
+function questionsOf(input: unknown, originals: ReadonlySet<string>): AiQuestion[] | null {
   const asked = ModelAskUserInputSchema.safeParse(input);
-  return asked.success ? asked.data.questions.map(cardQuestionOf) : null;
+  if (asked.success) return asked.data.questions.map((q) => cardQuestionOf(q, originals));
+  const card = AskUserInputSchema.safeParse(input);
+  return card.success ? card.data.questions : null;
 }
 
 /** The event of a `plan`, `present` or `ask_user` call, or null for another name or an input outside its schema. */
-function cardEventOf(part: {
-  toolCallId: string;
-  toolName: string;
-  input: unknown;
-}): AiEvent | null {
+function cardEventOf(
+  part: {
+    toolCallId: string;
+    toolName: string;
+    input: unknown;
+  },
+  originals: ReadonlySet<string>
+): AiEvent | null {
   if (part.toolName === PLAN_TOOL) {
     const parsed = PlanInputSchema.safeParse(part.input);
     return parsed.success
@@ -239,7 +270,7 @@ function cardEventOf(part: {
       : null;
   }
   if (part.toolName === ASK_USER_TOOL) {
-    const questions = questionsOf(part.input);
+    const questions = questionsOf(part.input, originals);
     return questions ? { type: 'question', toolCallId: part.toolCallId, questions } : null;
   }
   return null;

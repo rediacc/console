@@ -408,6 +408,23 @@ describe('a target this turn created (control)', () => {
       expect(runs).toHaveLength(0);
     });
 
+    it('before a delete an original is never the first button; before a restart it leads', async () => {
+      const { run } = recorder();
+      const cardFor = async (tool: string, toolCallId: string) => {
+        const { facts, asked } = asking(['take care of the old one']);
+        await runAiTool(contextOf(run, facts), spec(tool), { ref: 'shop' }, { toolCallId });
+        return labelsOf(asked.get(toolCallId));
+      };
+      // One click on the first button must not lose an original.
+      expect(await cardFor('repo_delete', 'del-2')).toEqual([
+        'shop:a',
+        'shop',
+        'db',
+        'None of these',
+      ]);
+      expect(await cardFor('repo_up', 'up-9')).toEqual(['shop', 'db', 'shop:a', 'None of these']);
+    });
+
     it('an ambiguous name asks which of the matching repos is meant', async () => {
       const { run } = recorder();
       const { facts, asked } = asking(['restart the shop fork']);
