@@ -9,7 +9,7 @@ subcategory: scaling
 order: 1
 language: es
 sourceHash: "8345a31bc6bc8145"
-sourceCommit: "9bebae6be404d74e39c23d5d6ff21cc42c584b0e"
+sourceCommit: "d827daeabdb59af00e59890ab4f49b5136912f6d"
 ---
 
 > **¿Es rígida su arquitectura en la nube? Construya con flexibilidad ilimitada.**
