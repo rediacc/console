@@ -4,7 +4,6 @@ import { listCanaries } from '../services/cluster/repo-release.js';
 import { listReplicaSets } from '../services/cluster/repo-replicate.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
-import { isMachineReadable } from '../services/core/output-format.js';
 import { parseCapturedJson } from '../services/executor/renet-output.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
@@ -37,6 +36,7 @@ import {
 import { registerRepoGpuCommands } from './repo-gpu.js';
 import { registerRepoHealthCommand } from './repo-health.js';
 import { registerRepoImportCheckCommand } from './repo-import-check.js';
+import { printRepoResult } from './repo-job-outcome.js';
 import { registerRepoMaintenanceCommands } from './repo-maintenance.js';
 import { registerRepoMigrateCommand } from './repo-migrate.js';
 import { registerRepoPermissionCommands } from './repo-permission.js';
@@ -134,25 +134,13 @@ async function handleSingleRepoUp(ref: string, options: RepoUpSingleOptions): Pr
   );
   // A failure printed its own error envelope, and a job handed back as a ticket has deployed nothing yet.
   if (!result.success || result.state === 'running') return;
-  await printUpResult(repoKey, machineName, noStart ? 'mount' : 'up');
-}
-
-/**
- * The deployed repository as data on stdout under a machine-readable `-o`, in the shape `repo create` answers with
- * (`printCreateResult`), plus what was done. A terminal keeps the human timeline.
- */
-async function printUpResult(
-  repository: string,
-  machine: string,
-  action: 'mount' | 'up'
-): Promise<void> {
-  const format = getOutputFormat();
-  if (!isMachineReadable(format)) return;
-  const repo = await configService.getRepository(repository);
-  outputService.print(
-    { repository, repositoryGuid: repo?.repositoryGuid, machine, action },
-    format
-  );
+  const deployed = await configService.getRepository(repoKey);
+  printRepoResult({
+    repository: repoKey,
+    repositoryGuid: deployed?.repositoryGuid,
+    machine: machineName,
+    action: noStart ? 'mount' : 'up',
+  });
 }
 
 // executeRepoFunction imported from ../utils/repo-executor.js
@@ -329,7 +317,7 @@ export function registerRepoCommands(program: Command): void {
               return;
             }
 
-            await executeRepoFunction(
+            const result = await executeRepoFunction(
               'repository_down',
               repoKey,
               machineName,
@@ -344,6 +332,14 @@ export function registerRepoCommands(program: Command): void {
                 failed: t('commands.repo.down.failed'),
               }
             );
+            if (!result.success || result.state === 'running') return;
+            const stopped = await configService.getRepository(repoKey);
+            printRepoResult({
+              repository: repoKey,
+              repositoryGuid: stopped?.repositoryGuid,
+              machine: machineName,
+              action: options.unmount ? 'unmount' : 'down',
+            });
           } else {
             if (!options.all) {
               throw new ValidationError(t('commands.repo.batchNeedRefOrAll', { verb: 'down' }));

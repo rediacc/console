@@ -30,7 +30,7 @@ import {
   settleConfigEntry,
   settleRepoLicense,
 } from './repo-delete-settle.js';
-import { settleRepoJob } from './repo-job-outcome.js';
+import { printRepoResult, settleRepoJob } from './repo-job-outcome.js';
 
 /** Clean up local VS Code SSH artifacts after a repo delete. Non-fatal. */
 async function cleanupDeletedRepoSSH(machineName: string, repoName: string): Promise<void> {
@@ -178,6 +178,14 @@ export async function handleRepoDelete(
       t('commands.repo.delete.starting', { repository: target, machine: machineName })
     );
 
+    const printResult = () =>
+      printRepoResult({
+        repository: target,
+        repositoryGuid: repoConfig.repositoryGuid,
+        machine: machineName,
+        action: 'delete',
+      });
+
     // Definite machine-arm absence: the image is already gone, converge straight to the config-side completion (retention/archive messaging).
     if (imageAbsent) {
       await handleDeleteSuccess(
@@ -189,6 +197,7 @@ export async function handleRepoDelete(
         name,
         !!options.purgeBackups
       );
+      printResult();
       return;
     }
 
@@ -215,7 +224,7 @@ export async function handleRepoDelete(
         }),
       ]
     );
-    settleRepoJob('repo delete', outcome, t('commands.repo.delete.failed'));
+    if (settleRepoJob('repo delete', outcome, t('commands.repo.delete.failed'))) printResult();
   } catch (error) {
     handleError(error);
   }

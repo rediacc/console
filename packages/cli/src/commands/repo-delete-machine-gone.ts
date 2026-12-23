@@ -16,6 +16,7 @@ import { machineExists } from '../services/config/machine-gone-repos.js';
 import { outputService } from '../services/core/output.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { isFork, settleCloudBackups, settleRepoLicense } from './repo-delete-settle.js';
+import { printRepoResult } from './repo-job-outcome.js';
 
 /**
  * The machine `ref`'s placement names when the config no longer has it; undefined when the machine
@@ -80,4 +81,10 @@ export async function deleteOnGoneMachine(
   outputService.info(t('commands.repo.delete.restoreHint', { guid: repoConfig.repositoryGuid }));
   await settleCloudBackups(target, repoConfig, !!options.purgeBackups);
   await settleRepoLicense(target, repoConfig);
+  printRepoResult({
+    repository: target,
+    repositoryGuid: repoConfig.repositoryGuid,
+    machine,
+    action: 'delete',
+  });
 }

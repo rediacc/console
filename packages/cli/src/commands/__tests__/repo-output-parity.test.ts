@@ -1,5 +1,5 @@
 /**
- * `rdc repo up|down|status` print the same stdout locally and through `--proxy`.
+ * `rdc repo up|down|delete|status` print the same stdout locally and through `--proxy`.
  *
  * The B4 e2e probe found two divergences. Through the proxy, `repo up` and
  * `repo down` printed renet's own repository-list JSON on stdout where a local run
@@ -40,9 +40,17 @@ vi.mock('../../services/account/subscription-auth.js', async (original) => ({
   getSubscriptionTokenState: () => ({ kind: 'ready', token: { token: 'rdt_owner' } }),
 }));
 
+// A delete tells the account server what it retired; no request leaves this test.
+vi.mock('../../services/account/account-client.js', async (original) => ({
+  ...(await original<Record<string, unknown>>()),
+  accountServerFetch: () => Promise.reject(new Error('no account server in this test')),
+}));
+
 import { configFileStorage } from '../../adapters/config-file-storage.js';
 import { createCli } from '../../cli.js';
+import { configService } from '../../services/config/config-resources.js';
 import {
+  bindConfigWriteback,
   type CommandRequestContext,
   createOutputState,
   createRequestConfigScope,
@@ -102,7 +110,7 @@ const REPO_LIST = '{"repositories":[{"name":"shop","guid":"11111111"}]}';
 const STATUS_RECORD = '{"guid":"22222222-2222-4222-8222-222222222222","mounted":true}';
 
 /** A machine that answers with `stdout`, and says the same thing as `output` events the way renet's events mode does. */
-function machine(stdout: string): { executor: Executor; calls: ExecuteOptions[] } {
+function machine(stdout: string, failed = false): { executor: Executor; calls: ExecuteOptions[] } {
   const calls: ExecuteOptions[] = [];
   return {
     calls,
@@ -111,8 +119,9 @@ function machine(stdout: string): { executor: Executor; calls: ExecuteOptions[] 
         calls.push(options);
         for (const line of stdout.split('\n')) options.onEvent?.({ type: 'output', msg: line });
         return Promise.resolve({
-          success: true,
-          exitCode: 0,
+          success: !failed,
+          exitCode: failed ? 1 : 0,
+          ...(failed ? { error: 'the machine refused' } : {}),
           durationMs: 3,
           stdout: `${stdout}\n`,
         });
@@ -127,7 +136,7 @@ function normalize(stdout: string): string {
   return stdout.trimEnd().replaceAll(/"duration_ms": \d+/g, '"duration_ms": 0');
 }
 
-describe('repo up|down|status stdout parity between a local run and --proxy', () => {
+describe('repo up|down|delete|status stdout parity between a local run and --proxy', () => {
   let server: ReturnType<typeof serve> | undefined;
 
   afterEach(async () => {
@@ -136,10 +145,20 @@ describe('repo up|down|status stdout parity between a local run and --proxy', ()
     if (running) await new Promise<void>((resolve) => running.close(() => resolve()));
   });
 
-  async function runBothWays(argv: string[], stdout: string) {
+  async function runBothWays(argv: string[], stdout: string, failed = false) {
     // A daemon-mode executor runs against its own enrolled config file.
-    await configFileStorage.save(CONFIG, 'rediacc');
-    const { executor } = machine(stdout);
+    await configFileStorage.save(structuredClone(CONFIG), 'rediacc');
+    // The config service keeps the view a delete of an earlier case left; this run starts from the file.
+    configService.setRuntimeConfig('rediacc');
+    const { executor } = machine(stdout, failed);
+    // A delete archives the config entry: each run writes its own copy, as a config store would take it.
+    const configOf = (): RdcConfig => {
+      const config = structuredClone(CONFIG);
+      bindConfigWriteback(config, {
+        write: (edit) => Promise.resolve(edit(structuredClone(config))),
+      });
+      return config;
+    };
 
     // Local: the real tree against the same config and machine, no proxy.
     const local: CommandRequestContext = {
@@ -147,12 +166,12 @@ describe('repo up|down|status stdout parity between a local run and --proxy', ()
       stdout: [],
       stderr: [],
       executor,
-      config: createRequestConfigScope(CONFIG),
+      config: createRequestConfigScope(configOf()),
     };
     const localExit = await runInRequestContext(local, async () => {
       try {
         await createCli().parseAsync(['--output', 'json', '--yes', ...argv], { from: 'user' });
-        return 0;
+        return local.exitCode ?? 0;
       } catch (error) {
         if (error instanceof DispatchExit) return error.code;
         throw error;
@@ -169,8 +188,8 @@ describe('repo up|down|status stdout parity between a local run and --proxy', ()
       }),
       sessions: new SessionStore(),
       crypto: serveCrypto,
-      executor: machine(stdout).executor,
-      loadConfig: () => Promise.resolve(CONFIG),
+      executor: machine(stdout, failed).executor,
+      loadConfig: () => Promise.resolve(configOf()),
       authorize,
       audit: () => Promise.resolve(),
     };
@@ -182,7 +201,7 @@ describe('repo up|down|status stdout parity between a local run and --proxy', ()
         await createCli().parseAsync(['--proxy', baseUrl, '--output', 'json', ...argv], {
           from: 'user',
         });
-        return 0;
+        return proxied.exitCode ?? 0;
       } catch (error) {
         if (error instanceof DispatchExit) return error.code;
         throw error;
@@ -197,14 +216,52 @@ describe('repo up|down|status stdout parity between a local run and --proxy', ()
     };
   }
 
-  it('repo down prints nothing on stdout either way, not the renet repository list', async () => {
-    const run = await runBothWays(['repo', 'down', 'shop:px'], REPO_LIST);
+  it.each([
+    [
+      'down',
+      ['repo', 'down', 'shop:px'],
+      'shop:px',
+      '22222222-2222-4222-8222-222222222222',
+      'down',
+    ],
+    [
+      'down --unmount',
+      ['repo', 'down', 'shop:px', '--unmount'],
+      'shop:px',
+      '22222222-2222-4222-8222-222222222222',
+      'unmount',
+    ],
+    [
+      'delete',
+      ['repo', 'delete', 'shop:px', '--yes'],
+      'shop:px',
+      '22222222-2222-4222-8222-222222222222',
+      'delete',
+    ],
+  ])(
+    'repo %s prints one result document on stdout either way, not the renet repository list',
+    async (_verb, argv, repository, repositoryGuid, action) => {
+      const run = await runBothWays(argv, REPO_LIST);
 
-    expect(run.localExit).toBe(0);
-    expect(run.proxiedExit).toBe(0);
-    expect(run.proxiedOut).not.toContain('repositories');
-    expect(run.proxiedOut).toBe(run.localOut);
-    expect(run.proxiedOut).toBe('');
+      expect(run.localExit).toBe(0);
+      expect(run.proxiedExit).toBe(0);
+      expect(run.proxiedOut).toBe(run.localOut);
+      expect(JSON.parse(run.localOut)).toMatchObject({
+        success: true,
+        data: { repository, repositoryGuid, machine: 'm1', action },
+      });
+    }
+  );
+
+  it.each([
+    ['down', ['repo', 'down', 'shop:px']],
+    ['delete', ['repo', 'delete', 'shop:px', '--yes']],
+  ])('a failed repo %s prints no result document and exits non-zero', async (_verb, argv) => {
+    const run = await runBothWays(argv, '', true);
+
+    expect(run.localExit).not.toBe(0);
+    expect(run.proxiedExit).not.toBe(0);
+    expect(`${run.localOut}${run.proxiedOut}`).not.toMatch(/"success": true|"action"/);
   });
 
   it('repo up prints one result document on stdout either way, not the renet repository list', async () => {
