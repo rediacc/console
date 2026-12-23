@@ -284,16 +284,40 @@ function resolveSpecifier(spec: string, fromUrl: string): string | null {
 const RUNS_AS_SCRIPT =
   /^(?:module|(?:text|application)\/(?:x-)?(?:java|ecma)script|text\/(?:javascript1\.[0-5]|jscript|livescript))$/i;
 
-/** Bytes of the page's inline scripts. A `type` that is not JavaScript (JSON-LD, llms.txt) is data and is not counted. */
-export function inlineScriptBytes(html: string): number {
-  let total = 0;
-  for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
-    // An attribute starts after a blank or a quote, so `data-src` and `data-type` are neither `src` nor `type`.
-    const type = /(?<![\w-])type\s*=\s*["']?([^"'\s>]+)/i.exec(m[1])?.[1];
-    if (/(?<![\w-])src\s*=/i.test(m[1]) || (type && !RUNS_AS_SCRIPT.test(type))) continue;
-    total += Buffer.byteLength(m[2]);
-  }
-  return total;
+interface ScriptTag {
+  /** Undefined for an inline script. */
+  src?: string;
+  /** Lower case, `''` where the tag has none. */
+  type: string;
+  body: string;
+}
+
+/**
+ * The page's scripts a browser runs. Tag and attribute names count in any letter case and with any quotes, and `data-src`
+ * is no `src`. A `type` that is not JavaScript (JSON-LD, llms.txt) makes the element data, so it is left out.
+ */
+function runningScripts(html: string): ScriptTag[] {
+  return [...html.matchAll(/<script\b((?:"[^"]*"|'[^']*'|[^>"'])*)>([\s\S]*?)<\/script\s*>/gi)]
+    .map(([, attributes, body]) => {
+      const pairs = attributes.matchAll(
+        /([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g
+      );
+      const read = new Map(
+        [...pairs].map(([, name, ...values]) => [
+          name.toLowerCase(),
+          values.find((v) => v !== undefined) ?? '',
+        ])
+      );
+      return { src: read.get('src'), type: (read.get('type') ?? '').trim().toLowerCase(), body };
+    })
+    .filter(({ type }) => type === '' || RUNS_AS_SCRIPT.test(type));
+}
+
+/** Bytes of the page's inline scripts. */
+function inlineScriptBytes(html: string): number {
+  return runningScripts(html)
+    .filter((s) => s.src === undefined)
+    .reduce((total, s) => total + Buffer.byteLength(s.body), 0);
 }
 
 export function measurePage(dist: string, pageRel: string): BundleMeasurement {
@@ -304,16 +328,16 @@ export function measurePage(dist: string, pageRel: string): BundleMeasurement {
   //   `src="..."`            classic scripts
   //   `component-url="..."`  the island's component chunk
   //   `renderer-url="..."`   the client renderer (React) the island boots with
-  for (const m of html.matchAll(
-    /(?<![\w-])(?:src|component-url|renderer-url)\s*=\s*"([^"]+\.m?js)"/g
-  )) {
-    if (m[1].startsWith('/')) entries.add(m[1]);
+  const scripts = runningScripts(html);
+  const islands = html.matchAll(/(?<![\w-])(?:component-url|renderer-url)\s*=\s*"([^"]+)"/gi);
+  for (const url of [...scripts.map((s) => s.src ?? ''), ...[...islands].map((m) => m[1])]) {
+    if (url.startsWith('/') && /\.m?js$/.test(url)) entries.add(url);
   }
   // Inline module scripts import their chunks by URL. An inline `import()` is a deferred
   // entry, not an eager one -- the same distinction the two-phase walk below makes.
   const deferredEntries = new Set<string>();
-  for (const m of html.matchAll(/<script[^>]*type="module"[^>]*>([\s\S]*?)<\/script>/g)) {
-    for (const e of importSpecifiers(m[1])) {
+  for (const s of scripts.filter((one) => one.type === 'module' && one.src === undefined)) {
+    for (const e of importSpecifiers(s.body)) {
       if (!e.spec.startsWith('/')) continue;
       (e.dynamic ? deferredEntries : entries).add(e.spec);
     }
@@ -804,6 +828,27 @@ function selftest(): boolean {
     'CONTROL: an inline script counts in every spelling a browser runs, data-src included; an external one and data do not',
     counted.every((a) => inline(a) === 5) && skipped.every((a) => inline(a) === 0),
     JSON.stringify([...counted, ...skipped].map((a) => [a, inline(a)]))
+  );
+  // The entry walk reads the same tags: every spelling of an external and a module script, and no `data-src`.
+  const entriesOf = (tag: string) => {
+    swrite('en/spelling.html', `<html><body>${tag}</body></html>`);
+    const { eagerBytes, deferredBytes } = measurePage(sdist, 'en/spelling.html');
+    return [eagerBytes > 0, deferredBytes > 0].join();
+  };
+  const spelled: [string, string][] = [
+    ['<script src="/assets/home.js"></script>', 'true,false'],
+    ["<SCRIPT defer SRC='/assets/home.js'></SCRIPT>", 'true,false'],
+    ['<script src=/assets/home.js></script>', 'true,false'],
+    ['<script data-src="/assets/home.js"></script>', 'false,false'],
+    ['<img data-src="/assets/home.js">', 'false,false'],
+    ['<script type="module">import "/assets/home.js";</script>', 'true,false'],
+    ["<script TYPE='Module'>import('/assets/home.js');</script>", 'false,true'],
+    ['<script type="application/json">import "/assets/home.js";</script>', 'false,false'],
+  ];
+  check(
+    'CONTROL: an entry is found in every spelling of its tag, eager or deferred, and data-src is none',
+    spelled.every(([tag, expected]) => entriesOf(tag) === expected),
+    JSON.stringify(spelled.map(([tag]) => [tag, entriesOf(tag)]))
   );
   pricingPage(2_000);
   const pricingOver = evaluateBudgets(measureBudgetedPages(sdist, ['en']).measured, 100_000).over;

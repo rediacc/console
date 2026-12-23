@@ -1,8 +1,10 @@
 """The review workflow's own Claude Code install (`ops-claude-review.yml`), run for real with stand-ins.
 
-The step's `run:` block goes through `bash -e`, as GitHub runs it, with `python3`, `npm` and `node` replaced on PATH, so nothing is downloaded. Held here: the version
-comes from CLAUDE_CODE_VERSION and is asserted after the install, the release-age cutoff reaches npm, a failed cutoff stops the step before npm, and the step stands
-before the PR head is checked out.
+The step's `run:` block goes through `bash -e`, as GitHub runs it, with `python3`, `npm` and `node` replaced on PATH, so nothing is downloaded.
+
+- The version comes from CLAUDE_CODE_VERSION and is asserted after the install.
+- The release-age cutoff reaches npm, and a failed cutoff stops the step before npm.
+- The step stands before the PR head is checked out.
 """
 
 import os

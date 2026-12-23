@@ -1,5 +1,5 @@
 #!/usr/bin/env tsx
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 /**
  * Drive the BUILT site in a real browser and fail on anything a visitor would see break.
  *
@@ -270,6 +270,44 @@ async function cheatSheetFindings(
   return { found, seen: Math.min(heads.length, links.length) };
 }
 
+/**
+ * The test markers the built site selects by and never writes. The build drops the markers nothing reads
+ * (packages/www/src/plugins/vite-strip-test-ids.ts); once it dropped one a script did read, and the passkey demo's pointer
+ * lost its button without an error. `texts` are the built scripts, stylesheets and pages. A marker put together at run
+ * time cannot be judged, so it is reported too.
+ */
+function markerFindings(texts: string[]): { found: string[]; seen: number } {
+  const read = new Set<string>();
+  const written = new Set<string>();
+  for (const text of texts) {
+    for (const m of text.matchAll(/\[data-testid(\^?)=\\?["'`]?([^\]"'`\\]+)/g))
+      read.add(m[2] + m[1]);
+    // In markup, as a property of an element, or handed to a component that writes it.
+    for (const m of text.matchAll(
+      /(?<!\[)(?:data-testid["'`]?|\btestId)\s*[:=]\s*\\?["'`]([\w-]+)/g
+    ))
+      written.add(m[1]);
+  }
+  const isWritten = (id: string) =>
+    id.endsWith('^') ? [...written].some((w) => w.startsWith(id.slice(0, -1))) : written.has(id);
+  const found = [...read]
+    .filter((id) => !isWritten(id))
+    .map((id) => `the site looks for the marker "${id}", which nothing on it carries`);
+  return { found, seen: read.size };
+}
+
+/** The built scripts and stylesheets, and the English pages. */
+function builtTexts(): string[] {
+  const under = (folder: string, name: RegExp) =>
+    readdirSync(path.join(DIST, folder), { recursive: true, encoding: 'utf8' })
+      .filter((file) => name.test(file))
+      .map((file) => readFileSync(path.join(DIST, folder, file), 'utf8'));
+  return [
+    ...['assets', 'scripts', 'styles'].flatMap((folder) => under(folder, /\.(?:m?js|css)$/)),
+    ...under('en', /\.html$/),
+  ];
+}
+
 interface Finding {
   route: string;
   kind: string;
@@ -500,6 +538,13 @@ async function main(): Promise<void> {
       await page.close();
     }
 
+    if (argRoutes === -1) {
+      const markers = markerFindings(builtTexts());
+      if (markers.seen === 0) markers.found.push('no marker is selected anywhere: was it read?');
+      for (const detail of markers.found)
+        findings.push({ route: '(all scripts and styles)', kind: 'marker', detail });
+    }
+
     if (selftest) {
       const scopeOk =
         isAbsentByDesign('http://x/cdn-cgi/trace') &&
@@ -600,6 +645,29 @@ async function main(): Promise<void> {
           0,
         ],
       ];
+      const markers = (...texts: string[]) => markerFindings(texts).found;
+      a11yCases.push(
+        [
+          'a marker a script looks for and nothing carries',
+          markers('q(`[data-testid="submit"]`)', '{"data-testid":`other`}'),
+          1,
+        ],
+        [
+          'a marker put together at run time',
+          markers('q(`[data-testid="${e}"]`)', '{"data-testid":`e`}'),
+          1,
+        ],
+        [
+          'nothing for markers written in a script, in markup or through a component',
+          markers(
+            '[data-testid=a] p{} [data-testid^="b-"]{} q("[data-testid=\\"c\\"]")',
+            '{"data-testid":`a`}',
+            '<g data-testid="b-1">',
+            'f(X,{testId:`c`})'
+          ),
+          0,
+        ]
+      );
       const scrolling = async (html: string) => {
         await faults.setContent(`<main>${html}</main>`);
         return (await scrollFocusFindings(faults, 0)).found;

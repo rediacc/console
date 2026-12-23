@@ -42,6 +42,9 @@ const searchIndexIntegration = {
 };
 
 // https://astro.build/config
+/** @param {string[]} folders */
+const siteFolders = (folders) => folders.map((f) => fileURLToPath(new URL(f, import.meta.url)));
+
 export default defineConfig({
   site: process.env.PUBLIC_SITE_URL || WK_SITE_ORIGIN,
   trailingSlash: 'never',
@@ -181,11 +184,15 @@ export default defineConfig({
     plugins: [
       growthVideoPlugin(),
       // Build only: the shared chat's test markers that nothing on the site selects by stay out of what a visitor downloads.
-      stripTestIdsPlugin(
-        ['./src', '../../private/account/ui/src'].map((root) =>
-          fileURLToPath(new URL(root, import.meta.url))
-        )
-      ),
+      stripTestIdsPlugin({
+        components: siteFolders(['./src', '../../private/account/ui/src']),
+        readers: siteFolders([
+          './src',
+          './public/scripts',
+          './public/styles',
+          '../../private/account/ui/src',
+        ]),
+      }),
     ],
     // Dev only: `server.proxy` is read by `astro dev` alone (a build and `astro preview` never see it), so the pricing calculator's same-origin `/account/api/v1` calls reach a local account API.
     // The default is the dev gateway's port (`./run.sh account dev`, GATEWAY_PORT 4800); ACCOUNT_DEV_ORIGIN points it at another local account server.

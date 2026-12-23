@@ -163,8 +163,10 @@ function aimElement(
   if (!card || !aim) return null;
   if (aim === 'option')
     return card.querySelectorAll<HTMLElement>('[data-testid="ai-question-option"]')[option] ?? null;
-  const id = aim === 'other' ? 'ai-question-other' : 'ai-question-submit';
-  return card.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+  // Written out, so the build keeps both markers (src/plugins/vite-strip-test-ids.ts).
+  return card.querySelector<HTMLElement>(
+    aim === 'other' ? '[data-testid="ai-question-other"]' : '[data-testid="ai-question-submit"]'
+  );
 }
 
 /**
