@@ -725,6 +725,7 @@ def ledger_rows(main):
 
 
 # THE RENET PROVISION (2026-12-09). A dev build never replaces the remote renet: `machine status` only reports the difference ("renet on hostinger differs from this CLI ... run 'rdc machine setup hostinger'"), so every renet-hash box went not-live while the remote kept the last released binary. Before the first renet-hash box of a machine the cycle reads the remote hash with the registry's own hash step, and when it is not the proof tree's `private/renet/bin/renet` it runs PROVISION_ARGV from the proof tree (operator: publishing renet to hostinger needs no ask). Never `restart-services --include-docker`: that interrupts every repo's containers, and the recorder reports the daemons it leaves as held.
+# `--yes` prints the notice of what is sent for a license into the cycle's log and goes on without storing an answer (services/account/license-contact.ts), so a person is still asked at their own first setup.
 PROVISION_ARGV = (
     "./rdc.sh",
     "--config",

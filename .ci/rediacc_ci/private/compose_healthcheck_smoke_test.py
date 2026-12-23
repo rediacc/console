@@ -325,13 +325,13 @@ def _decode(raw: bytes) -> str:
     return raw.decode("utf-8", "surrogateescape")
 
 
-def _strict(argv: list[str], *, stdout=None) -> None:
+def _strict(argv: list[str], *, stdout=None, env: dict[str, str] | None = None) -> None:
     """One command under `set -e`: return on 0, raise `_BashExitError` otherwise.
 
     A missing binary becomes bash's own `command not found` on STDERR and status 127, because the only redirection at these call sites is on stdout.
     """
     try:
-        completed = subprocess.run(argv, stdout=stdout, check=False)
+        completed = subprocess.run(argv, env=env, stdout=stdout, check=False)
     except FileNotFoundError:
         _warn_to_stderr(_diagnostic("%s: command not found" % argv[0]))
         raise _BashExitError(127) from None
@@ -538,9 +538,8 @@ def _body(argv: list[str]) -> int:
             # EVERY failure warns, including "rdc is not installed" and "that IP is malformed". The twin's own wording says "already registered", which is a guess it does not verify; `rdc machine setup` on the next line is what actually catches the other cases.
             log.warn("Machine '%s' already registered (continuing)" % machine)
         log.step("Provisioning renet on worker")
-        # Nobody answers the question about the license contact here; REDIACC_YES shows it and goes on.
-        os.environ["REDIACC_YES"] = "1"
-        _strict(["rdc", "machine", "setup", machine])
+        # Nobody answers the question about the license contact here; REDIACC_YES shows the notice and goes on, for this one command only.
+        _strict(["rdc", "machine", "setup", machine], env={**os.environ, "REDIACC_YES": "1"})
 
         # Pre-clean any debris from prior runs so create does not conflict.
         _cleanup(machine)

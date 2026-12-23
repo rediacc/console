@@ -60,7 +60,7 @@ import {
 
 const DATA = 'packages/www/src/data/market';
 
-/** Words that name no vendor and no plan wherever they stand; every other name passes in its own text only (NAMED_IN). */
+/** Our own names, units, and the platforms and tools Rediacc runs on, which no text compares; every other name passes in its own text only (NAMED_IN). */
 const COMMON_NAMES = new Set(
   'Rediacc Rediacc-hosted Professional Linux Windows VM Docker Compose Git VAT CPU GB GiB TB US EU SSH'.split(
     ' '
@@ -251,7 +251,10 @@ function checkCopy(list: MarketList): string[] {
         out.push(`copy ${key}: "${phrase}" is no longer said there; remove it from NAMED_IN`);
   for (const [key, whole] of Object.entries(list.copy)) {
     if (key.startsWith(STATEMENT)) continue;
-    const text = (NAMED_IN[key] ?? []).reduce((rest, phrase) => rest.replace(phrase, 'x'), whole);
+    const text = (NAMED_IN[key] ?? []).reduce(
+      (rest, phrase) => rest.replaceAll(phrase, 'x'),
+      whole
+    );
     for (const name of namesIn(text))
       if (!known.has(name))
         out.push(
@@ -507,6 +510,9 @@ function controls(list: MarketList, now: Date): ControlCase[] {
     cases.push({ name: `green: ${name}`, ok: found.length === 0, detail: JSON.stringify(found) });
   const known = structuredClone(real);
   copy(known, 'Veeam covers Windows. Linux works too, on S3 storage for {{count}} machines.');
+  const twice = structuredClone(real);
+  twice.copy['market.values.isolatedLab'] += ' It needs the Foundation edition.';
+  green('an allowed phrase said twice in its text', checkCopy(twice));
   green(
     'known names, sentence openings and placeholders pass',
     check(known, now).filter((finding) => finding.includes('planted'))
