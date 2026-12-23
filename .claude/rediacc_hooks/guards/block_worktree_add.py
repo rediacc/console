@@ -1072,7 +1072,7 @@ def _word_pattern(word):
     return shellscan.unknown_pattern(word)
 
 
-# THE FORMATTER IS THE PINNED ONE, NOT ANY PROGRAM OF THAT NAME (review d55f205c.1). The first form trusted the writer's basename, so `./tools/ruff format -- $F` or a `$HOME/bin/ruff` was read as a source formatter and a compiled program at `$F` went unread while that program could write any bytes over it. Now the writer is trusted only when it IS the repository's pinned toolchain binary: a typed path, resolved against the run's directory with every symlink followed, must equal `<root>/.ci/cache/toolchain/uv-tools/bin/<name>` resolved the same way, and a bare name must be the one PATH finds, resolved to that same file. FAILS CLOSED: a run whose directory the walk cannot read, a command that sets PATH (exported, a prefix, an `env` in front, or a plain shell variable, which bash's own lookup reads), clears the environment, or defines a function, alias or `hash -p` entry of the name. `<root>` is this guard's own checkout and the session's project directory, both outside the command's reach.
+# THE FORMATTER IS THE PINNED ONE, NOT ANY PROGRAM OF THAT NAME (review d55f205c.1). The first form trusted the writer's basename, so `./tools/ruff format -- $F` or a `$HOME/bin/ruff` was read as a source formatter and a compiled program at `$F` went unread while that program could write any bytes over it. Now the writer is trusted only when it IS the repository's pinned toolchain binary: a typed path, resolved against the run's directory with every symlink followed, must equal `<root>/.ci/cache/toolchain/uv-tools/bin/<name>` resolved the same way, and a bare name must be the one PATH finds, resolved to that same file. FAILS CLOSED: a run whose directory the walk cannot read, a command with a clause that may change PATH (`shellscan.plain_name`), or one that clears the environment, or defines a function, alias or `hash -p` entry of the name. `<root>` is this guard's own checkout and the session's project directory, both outside the command's reach.
 TOOLCHAIN_BIN = os.path.join(".ci", "cache", "toolchain", "uv-tools", "bin")
 GUARD_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 
@@ -1117,19 +1117,8 @@ def _pinned_formatter(run_, cmd, cwd):
     return bool(found) and os.path.realpath(found) in pinned
 
 
-def _plain_name(name, cmd, run_=None):
-    """Is `name` a bare command word whose lookup `cmd` leaves alone: no `/` in it, and no function, alias or `hash -p` entry of it, no PATH assignment and no cleared environment anywhere in the command? A trust that reads a command by its name holds only then (review d55f205c.1 and its sweep)."""
-    if not name or "/" in name or "\0" in name:
-        return False
-    if run_ is not None and (
-        shellscan._CLEARED in run_.env or "PATH" in run_.env or "PATH" in (run_.vars or {})
-    ):
-        return False
-    return not re.search(
-        r"(?:^|[\s;&|(){}])(?:function\s+%s\b|%s\s*\(\s*\)|alias\s|hash\s+-\w*p)|\bPATH\s*\+?="
-        % (re.escape(name), re.escape(name)),
-        cmd,
-    )
+# A trust that reads a command by its name holds only when the lookup of that name is left alone (review d55f205c.1 and its sweep); shellscan holds the one rule.
+_plain_name = shellscan.plain_name
 
 
 def _installed_program(target, rec, cmd, cwd):

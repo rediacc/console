@@ -118,6 +118,8 @@ PATH_MOVES = [
     ": ${PATH:=./tools}",
     ": ${PATH=./tools}",
     "((PATH++))",
+    "if ((PATH++)); then :; fi",
+    "echo $((PATH++))",
     "PATH[0]=./tools",
 ]
 
@@ -143,6 +145,9 @@ def test_a_clause_that_names_path_ends_the_trust_in_a_bare_name(move):
         "ruff format x # read PATH",
         "export GOPATH; unset MANPATH; read REDIACC_PATH < f; ruff format x",
         "python3 t.py --path PATHS; ruff format x",
+        "python3 env.py t.py PATH --class machine; ruff format x",
+        "npm run -s env:register -- t.py PATH --class machine; ruff format x",
+        "python3 - <<'E'\nfor m, n in (('t.py', ['HOME', 'PATH']),):\n    print(m)\nE\nruff format x",
         "[[ -n PATH ]]; ruff format x",
     ],
 )
