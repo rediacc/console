@@ -447,8 +447,9 @@ The console's claim panel ships only once slices are live (H5 after E8 and E12),
 - [x] T5 [writer] Live spec `20-93-live-company.test.ts` against a bench company host: PRF unlock, one safe-mode approval, one sealed command through the company executor with a certified key, and a key change with two members.
   Accept: `(cd private/account/e2e && npx tsc --noEmit -p .)` rc 0
     (ticked) 2026-12-02T00:41:40Z by d778be9d: T5 landed cc1aedceb1, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
-- [ ] LV1 [live] Unlock on bench with a PRF virtual authenticator (enrolls as both, unlocks) and a non-PRF one (enrolls as approval, unlock refused with the new copy, approves a run).
+- [x] LV1 [live] Unlock on bench with a PRF virtual authenticator (enrolls as both, unlocks) and a non-PRF one (enrolls as approval, unlock refused with the new copy, approves a run).
   Accept: `LIVE_CONSOLE_ORIGIN=https://bench-eu.rediacc.cloud npx playwright test --config playwright.live.config.ts tests/20-config-storage/20-90-live-unlock-prf.test.ts tests/20-config-storage/20-91-live-unlock-noprf.test.ts` rc 0 with screenshots
+    (ticked) 2026-12-23T03:44:12Z by d778be9d: both live unlock specs on the eu bench 2026-12-23T03:26:57Z to 03:30:38Z rc 0, 2 passed, screenshots for unlock, approval key, refusal and approved run; bench build commit:ab48129c12
 - [ ] LV2 [live] Safe mode on bench: two destructive runs each ask; a replayed approval is refused; a Dangerously-allow window admits a run and ends on lock; a grand repo still asks.
   Accept: `LIVE_CONSOLE_ORIGIN=https://bench-eu.rediacc.cloud npx playwright test --config playwright.live.config.ts tests/27-console/27-71-live-safe-mode.test.ts` rc 0 and the audit rows named
 - [ ] LV3 [live] Key change on bench with two members: the admin changes the key, the member's next unlock re-wraps, an executor session from before is refused, an unverified member is flagged.

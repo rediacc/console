@@ -75,10 +75,9 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 2,
-      "done": 13,
+      "open": 1,
+      "done": 14,
       "open_sigs": [
-        "5a1d01f1",
         "7937e2ed"
       ],
       "done_sigs": [
@@ -89,6 +88,7 @@
         "3297de55",
         "43507a64",
         "50432aa7",
+        "5a1d01f1",
         "6dbfcff5",
         "7fd4bb38",
         "ad20ad3d",
@@ -1442,15 +1442,14 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 8,
-      "done": 62,
+      "open": 7,
+      "done": 63,
       "open_sigs": [
         "1c73237b",
         "1cf9dec8",
         "36de28d7",
         "4a11e2b8",
         "8d6eb5ae",
-        "9a183f73",
         "c7dd1026",
         "dba1b563"
       ],
@@ -1494,6 +1493,7 @@
         "9652e365",
         "993378ec",
         "9983cb84",
+        "9a183f73",
         "a343e4f6",
         "a57fc992",
         "aa7b910d",
@@ -1627,11 +1627,9 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 14,
-      "open_sigs": [
-        "2a92e9a8"
-      ],
+      "open": 0,
+      "done": 15,
+      "open_sigs": [],
       "done_sigs": [
         "08c8e072",
         "0e707089",
@@ -1639,6 +1637,7 @@
         "17ba7070",
         "1feeff95",
         "21f07a49",
+        "2a92e9a8",
         "2bac5624",
         "33d4b9af",
         "3bede979",
@@ -5421,16 +5420,16 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 2,
-      "done": 6,
+      "open": 1,
+      "done": 7,
       "open_sigs": [
-        "cd46b324",
         "cde3cf11"
       ],
       "done_sigs": [
         "32971876",
         "be8c82a5",
         "c12a54f8",
+        "cd46b324",
         "cdaa1932",
         "dc978669",
         "dedda4a6"
@@ -5518,24 +5517,24 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 14,
+      "open": 1,
+      "done": 16,
       "open_sigs": [
-        "4eed4a7d",
-        "6f6ad235",
-        "a8f5898f"
+        "6f6ad235"
       ],
       "done_sigs": [
         "0fef13a4",
         "264bb001",
         "2b4e97ab",
         "43ed1e7b",
+        "4eed4a7d",
         "5b1cee9c",
         "5d5d5243",
         "673d0d14",
         "8af4e51e",
         "92637737",
         "a3f2f92a",
+        "a8f5898f",
         "d4f01da9",
         "dce1cf95",
         "e25b9816",

@@ -467,7 +467,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-account-api-health.md` | approved | 96 | 2 | 10 | 24027 |
 | `agent/plans/PLAN-account-deadline-jobs.md` | approved | 37 | 3 | 2 | 3560 |
 | `agent/plans/PLAN-account-notices.md` | approved | 161 | 0 | 17 | 44392 |
-| `agent/plans/PLAN-account-sidebar-redesign.md` | approved | 441 | 2 | 13 | 65448 |
+| `agent/plans/PLAN-account-sidebar-redesign.md` | approved | 442 | 1 | 14 | 65702 |
 | `agent/plans/PLAN-add-chunkstore-backup-verb.md` | compacted | 64 | 0 | 0 | 5651 |
 | `agent/plans/PLAN-add-js-extensions-shared.md` | compacted | 50 | 0 | 0 | 4285 |
 | `agent/plans/PLAN-agent-hints-implementation.md` | compacted | 60 | 0 | 0 | 4623 |
@@ -520,12 +520,12 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-config-editor.md` | approved | 50 | 0 | 9 | 11750 |
 | `agent/plans/PLAN-config-modes.md` | approved | 280 | 6 | 28 | 51330 |
 | `agent/plans/PLAN-config-sealed-local.md` | approved | 210 | 0 | 10 | 26571 |
-| `agent/plans/PLAN-config-unlock-security.md` | approved | 480 | 8 | 62 | 77358 |
+| `agent/plans/PLAN-config-unlock-security.md` | approved | 481 | 7 | 63 | 77588 |
 | `agent/plans/PLAN-console-ai-assistant.md` | approved | 167 | 0 | 17 | 35271 |
 | `agent/plans/PLAN-console-ai-credits.md` | approved | 179 | 9 | 13 | 34636 |
 | `agent/plans/PLAN-console-ai-feedback.md` | approved | 103 | 0 | 9 | 18008 |
 | `agent/plans/PLAN-console-ai-in-pages.md` | approved | 105 | 0 | 10 | 17818 |
-| `agent/plans/PLAN-console-ai-providers.md` | approved | 152 | 1 | 14 | 26882 |
+| `agent/plans/PLAN-console-ai-providers.md` | approved | 153 | 0 | 15 | 27265 |
 | `agent/plans/PLAN-console-animations.md` | approved | 100 | 1 | 8 | 14555 |
 | `agent/plans/PLAN-console-audit-r2.md` | approved | 131 | 0 | 13 | 22956 |
 | `agent/plans/PLAN-console-command-line.md` | approved | 142 | 1 | 15 | 27102 |
@@ -679,10 +679,10 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-rmcp-docs.md` | approved | 124 | 0 | 20 | 29652 |
 | `agent/plans/PLAN-rmcp-executor-hardening.md` | approved | 118 | 2 | 19 | 29395 |
 | `agent/plans/PLAN-rmcp-local-mcp.md` | approved | 84 | 2 | 11 | 20841 |
-| `agent/plans/PLAN-rmcp-orphan-recovery.md` | approved | 59 | 2 | 6 | 10607 |
+| `agent/plans/PLAN-rmcp-orphan-recovery.md` | approved | 64 | 1 | 7 | 11370 |
 | `agent/plans/PLAN-rmcp-policy-record.md` | approved | 177 | 2 | 24 | 43623 |
 | `agent/plans/PLAN-rmcp-remote-worker.md` | approved | 163 | 8 | 19 | 40754 |
-| `agent/plans/PLAN-rmcp-writeback.md` | approved | 102 | 3 | 14 | 22381 |
+| `agent/plans/PLAN-rmcp-writeback.md` | approved | 109 | 1 | 16 | 24003 |
 | `agent/plans/PLAN-root-api-token.md` | approved | 323 | 2 | 13 | 44321 |
 | `agent/plans/PLAN-root-grants.md` | approved | 336 | 3 | 16 | 37668 |
 | `agent/plans/PLAN-route-selftests-through-controls-lib.md` | executing | 36 | 0 | 5 | 7582 |
