@@ -2886,8 +2886,10 @@ class Backup:
             self.assert_refused_identity(
                 text, "licence-uuid-mismatch", "a UUID the licence does not name"
             )
-            text = self.commit_attempt("snap-p-lic2-%d" % stamp, plan, stream_id, identity=licensed)
-            self.capture("POST /backups/commit (the licensed UUID, planted control)", text)
+            # A chunk is kept per lineage, so this one holds none of the first lineage's: the control uploads its own, as a machine does, and what it proves is the identity.
+            self.commit_l_snapshot(
+                0, "snap-p-lic2-%d" % stamp, stream_id, image, None, plan, licensed
+            )
             d.assert_equal("200", self.status, "CONTROL: the UUID the licence names commits")
 
         if self.renet_legs is not None:
