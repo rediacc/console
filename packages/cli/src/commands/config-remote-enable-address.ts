@@ -219,15 +219,14 @@ function normaliseWantedName(name: string): string {
   }
 }
 
-/** True when the entry's sealed label opens to `wanted`; a label that does not open is no match. */
-async function labelEquals(
+/** The entry's name as its sealed label opens, or null for a label that does not open. */
+async function openEntryLabel(
   cek: Awaited<ReturnType<RemoteConfigAdapter['unwrapCek']>>,
   remote: PendingRemoteConfig,
-  entry: RemoteConfigEntry,
-  wanted: string
-): Promise<boolean> {
+  entry: RemoteConfigEntry
+): Promise<string | null> {
   try {
-    const opened = await openConfigLabel(
+    return await openConfigLabel(
       cek,
       {
         storeId: remote.storeId,
@@ -236,11 +235,21 @@ async function labelEquals(
       },
       entry.labelSealed ?? ''
     );
-    return normaliseConfigName(opened) === wanted;
   } catch (error) {
     if (!(error instanceof ConfigLabelError)) throw error;
-    return false;
+    return null;
   }
+}
+
+/** True when the entry's sealed label opens to `wanted`; a label that does not open is no match. */
+async function labelEquals(
+  cek: Awaited<ReturnType<RemoteConfigAdapter['unwrapCek']>>,
+  remote: PendingRemoteConfig,
+  entry: RemoteConfigEntry,
+  wanted: string
+): Promise<boolean> {
+  const opened = await openEntryLabel(cek, remote, entry);
+  return opened !== null && normaliseConfigName(opened) === wanted;
 }
 
 /** Re-address a pointer at an existing store entry. */
@@ -268,12 +277,22 @@ function nameTakenError(name: string, error: RemoteConfigNameTakenError): Valida
   );
 }
 
+/** Say what a name did to the entry it was given to: named, or renamed from `previous`. */
+function reportNamed(entry: RemoteConfigEntry, name: string, previous: string | null): void {
+  outputService.success(
+    previous === null
+      ? t('commands.vault.enable.named', { id: entry.configId, name })
+      : t('commands.vault.enable.renamed', { id: entry.configId, name, previous })
+  );
+}
+
 // An attach names an entry that exists; with a `--name` that entry is labelled with it (a push of its own content at its own version), so the name is never dropped.
 async function attachEntry(
   buildAdapter: (p: RemoteConfig) => RemoteConfigAdapter,
   minted: RemoteConfig,
   entry: RemoteConfigEntry,
-  labelName?: string
+  labelName?: string,
+  previousName: string | null = null
 ): Promise<Addressed> {
   const pointer = pointerFor(minted, entry);
   const adapter = buildAdapter(pointer);
@@ -285,6 +304,7 @@ async function attachEntry(
       if (error instanceof RemoteConfigNameTakenError) throw nameTakenError(labelName, error);
       throw error;
     }
+    reportNamed(entry, labelName, previousName);
     pulled = await adapter.pull();
   }
   return { pointer, target: entry, pulled, seeded: false };
@@ -336,6 +356,38 @@ async function addressByName(
 }
 
 /**
+ * Attach to the chosen entry and give it the name typed beside `--config-id`; the default name (the local config's own)
+ * never names it. The id decides the config and the name is kept beside it: an entry with no name gets it, one with
+ * another name is renamed, one that has it already is left as it is. A name another config of the team holds is refused by the server (`nameTaken`).
+ */
+async function attachChosen(
+  adapter: RemoteConfigAdapter,
+  remote: PendingRemoteConfig,
+  entry: RemoteConfigEntry,
+  opts: { name?: string; nameTyped?: boolean },
+  attach: (
+    entry: RemoteConfigEntry,
+    labelName?: string,
+    previousName?: string | null
+  ) => Promise<Addressed>
+): Promise<Addressed> {
+  const { name } = opts;
+  if (name === undefined || opts.nameTyped !== true) return attach(entry);
+  const wanted = normaliseWantedName(name);
+  const previous = entry.labelSealed
+    ? await openEntryLabel(await adapter.unwrapCek(), remote, entry)
+    : null;
+  if (previous === null || normaliseConfigName(previous) !== wanted) {
+    return attach(entry, name, previous);
+  }
+  const addressed = await attach(entry);
+  outputService.success(
+    t('commands.vault.enable.nameKept', { id: entry.configId, name: previous })
+  );
+  return addressed;
+}
+
+/**
  * Decide which store entry this enable addresses and pull it, seeding only a store whose list is
  * empty (see the module doc).
  */
@@ -353,8 +405,8 @@ export async function addressAndPull(
     configId: named ?? local.id,
   };
   const mintedAdapter = buildAdapter(minted);
-  const attach = (entry: RemoteConfigEntry, labelName?: string) =>
-    attachEntry(buildAdapter, minted, entry, labelName);
+  const attach = (entry: RemoteConfigEntry, labelName?: string, previousName?: string | null) =>
+    attachEntry(buildAdapter, minted, entry, labelName, previousName);
   const seedOrAttach = (name?: string) =>
     seedOrAttachEntry(mintedAdapter, attach, minted, local, name);
 
@@ -381,7 +433,9 @@ export async function addressAndPull(
   // Attach to an existing entry of the store (an explicit --config-id, or the operator's pick) instead of creating a new one beside it.
   // An attach names an entry that exists; its 404 propagates, it is not a fresh store to seed.
   const choice = await chooseAttachTarget(mintedAdapter, remote, opts.configId);
-  if (choice.kind === 'attach') return attach(choice.entry);
+  if (choice.kind === 'attach') {
+    return attachChosen(mintedAdapter, remote, choice.entry, opts, attach);
+  }
 
   const pulled = await pullOrNull(mintedAdapter);
   if (pulled) return { pointer: minted, pulled, seeded: false };

@@ -67,6 +67,7 @@ import {
 } from '../../adapters/remote-config-adapter.js';
 import { classifyFetchError } from '../../adapters/remote-config-errors.js';
 import { ConfigServerError } from '../../services/config/config-server-client.js';
+import { outputService } from '../../services/core/output.js';
 import type { RdcConfig } from '../../types/index.js';
 import { finalizeEnable, type PendingRemoteConfig } from '../config-remote-enable.js';
 
@@ -240,6 +241,75 @@ describe('rdc vault enable --name', () => {
 
     expect(mockAdapterInstance.unwrapCek).not.toHaveBeenCalled();
     expect(mockAdapterInstance.push).not.toHaveBeenCalled();
+  });
+
+  describe('a typed --name beside --config-id', () => {
+    const typed = { name: 'prod', nameTyped: true, configId: OTHER_ID, force: true };
+    const success = vi.spyOn(outputService, 'success');
+
+    beforeEach(() => {
+      setTty(false);
+      success.mockReset().mockImplementation(() => undefined);
+      mockAdapterInstance.pull.mockResolvedValue({ config: storeCopy, version: 7, sdkEpoch: 1 });
+      mockAdapterInstance.push.mockReset().mockResolvedValue({ version: 8 });
+    });
+
+    const said = () => success.mock.calls.map((call) => String(call[0])).join('\n');
+
+    it('names the unnamed config at its own version and says so', async () => {
+      mockAdapterInstance.listConfigs.mockResolvedValue([await entry(OTHER_ID, null)]);
+
+      await finalizeEnable(pending, CONFIG_NAME, typed);
+
+      expect(mockAdapterInstance.push).toHaveBeenCalledTimes(1);
+      expect(mockAdapterInstance.push.mock.calls[0]?.[1]).toBe(7);
+      expect(mockAdapterInstance.push.mock.calls[0]?.[2]).toMatchObject({ labelName: 'prod' });
+      expect(said()).toContain(OTHER_ID);
+      expect(said()).toContain('"prod"');
+    });
+
+    it('refuses a name another config of the team holds, naming it, and writes nothing', async () => {
+      mockAdapterInstance.listConfigs.mockResolvedValue([
+        await entry(PROD_ID, 'prod'),
+        await entry(OTHER_ID, null),
+      ]);
+      mockAdapterInstance.push.mockRejectedValue(new RemoteConfigNameTakenError(PROD_ID, 'taken'));
+
+      await expect(finalizeEnable(pending, CONFIG_NAME, typed)).rejects.toThrow(
+        `--config-id ${PROD_ID}`
+      );
+      expect(mockConfigFileStorage.save).not.toHaveBeenCalled();
+      expect(said()).toBe('');
+    });
+
+    it('renames a config that has another name and says both names', async () => {
+      mockAdapterInstance.listConfigs.mockResolvedValue([await entry(OTHER_ID, 'staging')]);
+
+      await finalizeEnable(pending, CONFIG_NAME, typed);
+
+      expect(mockAdapterInstance.push.mock.calls[0]?.[2]).toMatchObject({ labelName: 'prod' });
+      expect(said()).toContain('"staging"');
+      expect(said()).toContain('"prod"');
+    });
+
+    it('pushes nothing when the config already has the name, whatever its case', async () => {
+      mockAdapterInstance.listConfigs.mockResolvedValue([await entry(OTHER_ID, 'Prod')]);
+
+      await finalizeEnable(pending, CONFIG_NAME, typed);
+
+      expect(mockAdapterInstance.push).not.toHaveBeenCalled();
+      expect(mockConfigFileStorage.save).toHaveBeenCalledTimes(1);
+      expect(said()).toContain('"Prod"');
+    });
+
+    it('refuses an unusable name before it reads the config', async () => {
+      mockAdapterInstance.listConfigs.mockResolvedValue([await entry(OTHER_ID, null)]);
+
+      await expect(
+        finalizeEnable(pending, CONFIG_NAME, { ...typed, name: 'x'.repeat(65) })
+      ).rejects.toThrow('not a usable config name');
+      expect(mockAdapterInstance.pull).not.toHaveBeenCalled();
+    });
   });
 
   it('control: without --name the label path never runs', async () => {
