@@ -8,7 +8,9 @@
 import { treeChainBetween } from './advance-carry';
 
 const failures: string[] = [];
+let controls = 0;
 const expect = (name: string, got: string[] | undefined, want: string[] | undefined): void => {
+  controls += 1;
   if (JSON.stringify(got) !== JSON.stringify(want))
     failures.push(`${name}: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
 };
@@ -39,4 +41,4 @@ if (failures.length > 0) {
   console.error(`advance-carry.test: ${failures.length} failure(s)\n${failures.join('\n')}`);
   process.exit(1);
 }
-console.log('advance-carry.test: ok');
+console.log(`advance-carry.test: ok (${controls} controls)`);

@@ -74,6 +74,8 @@
     "@resvg/resvg-js": "^2.6.2",
     "@xmldom/xmldom": "^0.9.12",
     "playwright": "^1.64.0",
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.5",
     "vfile": "^6.0.3",
     "vitest": "^5.0.2"
   }

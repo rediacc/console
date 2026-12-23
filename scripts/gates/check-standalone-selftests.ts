@@ -113,6 +113,11 @@ export const SELFTESTS: Readonly<Record<string, Standalone>> = {
     args: [],
     controls: /check-security-levels selftest: (\d+) plant\(s\) and control\(s\) passed/,
   },
+  // treeChainBetween (scripts/ci-runner/advance-carry.ts): the chain starts at the oldest occurrence of the start tree, so a revert cannot drop the widening commit.
+  'scripts/ci-runner/advance-carry.test.ts': {
+    args: [],
+    controls: /advance-carry\.test: ok \((\d+) controls?\)/,
+  },
   // isEntryPoint (scripts/lib/entry-point.ts) through a symlink and a spaced path, with the old comparison as the control.
   'scripts/__tests__/entry-point.control.ts': { args: [] },
   // isEntryPoint's refusal of a module URL (scripts/lib/entry-point.ts): the throw that keeps a gate's main() from being skipped silently.
