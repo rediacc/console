@@ -82,6 +82,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { GLOBAL_INPUTS } from '../ci-runner/input-hash';
 import { GATES, type GateSpec } from '../ci-runner/manifest';
 import { refused } from '../lib/controls';
 
@@ -318,7 +319,8 @@ function leafFindings(specs: readonly GateSpec[]): Finding[] {
     if (spec.paths === undefined) continue; // no paths = always selected = fine
     for (const leaf of spec.leaves) {
       if (!leaf.includes('/')) continue; // an npm key, not a file
-      if (!spec.paths.some((g) => globToRegExp(g).test(leaf))) {
+      // A leaf under GLOBAL_INPUTS is an input of every gate, and the trace leaves it out of `paths` for that reason.
+      if (![...spec.paths, ...GLOBAL_INPUTS].some((g) => globToRegExp(g).test(leaf))) {
         out.push({
           oracle: 'leaf',
           text: `${spec.id} declares paths but not its own leaf ${leaf}: editing the gate does not select the gate.`,
@@ -723,6 +725,11 @@ function selftest(tracked: readonly string[]): number {
   check(
     'leaf CONTROL: a gate including its own leaf passes',
     leafFindings([spec({ paths: ['.ci/**'] })]).length === 0
+  );
+  check(
+    'leaf CONTROL: a leaf every gate hashes (GLOBAL_INPUTS) needs no path of its own',
+    leafFindings([spec({ paths: ['other/**'], leaves: ['scripts/ci-runner/shard-place.ts'] })])
+      .length === 0
   );
   check(
     'leaf CONTROL: a gate with NO paths is out of scope',
