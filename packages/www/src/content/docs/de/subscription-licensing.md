@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: de
-sourceHash: "546bb0eac1b0d5d8"
+sourceHash: "61992573097586c7"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -57,7 +57,8 @@ Das Setzen von `REDIACC_TOKEN` und `REDIACC_ACCOUNT_SERVER` in der Umgebung funk
 |---|---|---|
 | Ein Maschinencode: ein Hash aus Hardware-ID, System-ID und den Adressen der Netzwerkkarten | Die Lizenz an die Maschine binden und Maschinen zählen | 13 Monate nach der letzten Nutzung |
 | Die Zahl der CPUs | Die Maschinengröße des Tarifs prüfen | 400 Tage |
-| Die IDs der App und ihres Originals, ob sie Original oder Kopie ist, und die gewünschte Größe | Die richtige Lizenz ausstellen | Die App-IDs so lange wie der Lizenzverlauf der App, der Rest 400 Tage |
+| Die IDs der App und ihres Originals, ob sie Original oder Kopie ist, und die gewünschte Größe | Die richtige Lizenz ausstellen | Im Lizenzverlauf 13 Monate nach der letzten Lizenz der App, oder so lange wie der Verlauf, wenn zur App keine Organisation gespeichert ist. Der Rest 400 Tage |
+| Die ID der App, gespeichert mit der Organisation, der sie gehört | Eigene Daten des Kunden jederzeit wiederherstellen und vor Missbrauch schützen | Solange das Konto besteht, danach 24 Monate eine Prüfsumme der ID ohne das Konto. Bei einer Free License hat die ID kein Enddatum: eine solche Lizenz je App |
 | Die ID des Speichers | Die Lizenz daran binden | 400 Tage |
 | Bei Apps, die nicht aus einer einzelnen verschlüsselten Disk bestehen, etwa Kubernetes: Typ, Größe, Änderungszeit und Zugriffsrechte des Speichers. Sonst die ID der verschlüsselten Disk | Erkennen, wenn eine Lizenz anderswo genutzt wird | Nicht aufbewahrt |
 | Das angemeldete Konto | Wissen, wer angefragt hat | 400 Tage |

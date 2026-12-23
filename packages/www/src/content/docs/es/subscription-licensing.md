@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: es
-sourceHash: "546bb0eac1b0d5d8"
+sourceHash: "61992573097586c7"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -57,7 +57,8 @@ También sirve definir `REDIACC_TOKEN` y `REDIACC_ACCOUNT_SERVER` en el entorno.
 |---|---|---|
 | Un código de máquina: un hash del ID de hardware, el ID del sistema y las direcciones de las tarjetas de red | Vincular la licencia a la máquina y contar máquinas | 13 meses desde el último uso |
 | El número de CPU | Comprobar el tamaño de máquina del plan | 400 días |
-| Los ID de la app y de su original, si es un original o una copia, y el tamaño solicitado | Emitir la licencia correcta | Los ID de la app, tanto como el historial de licencias de la app; el resto, 400 días |
+| Los ID de la app y de su original, si es un original o una copia, y el tamaño solicitado | Emitir la licencia correcta | En el historial de licencias, 13 meses después de la última licencia de la app, o tanto como el historial si no consta ninguna organización para la app. El resto, 400 días |
+| El ID de la app, guardado con la organización a la que pertenece | Restaurar los datos propios del cliente en cualquier momento y proteger contra abusos | Mientras exista la cuenta; después, una suma de comprobación del ID sin la cuenta durante 24 meses. Con una Free License, el ID no tiene fecha de fin: una licencia así por app |
 | El ID del almacenamiento | Vincular la licencia a él | 400 días |
 | En apps que no son un único disco cifrado, como Kubernetes: el tipo, el tamaño, la hora de modificación y los permisos de acceso del almacenamiento. En las demás, el ID del disco cifrado | Detectar una licencia usada en otro lugar | No se conserva |
 | La cuenta con la sesión iniciada | Saber quién la pidió | 400 días |

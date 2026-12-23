@@ -70,7 +70,8 @@ Setting `REDIACC_TOKEN` and `REDIACC_ACCOUNT_SERVER` in the environment works as
 |---|---|---|
 | A machine code: a hash of the hardware ID, the system ID and the network card addresses | Tie the license to the machine and count machines | 13 months after the last use |
 | The number of CPUs | Check the plan's machine size | 400 days |
-| The IDs of the app and its original, whether it is an original or a copy, and the size asked for | Issue the right license | The app IDs as long as the license history of the app, the rest 400 days |
+| The IDs of the app and its original, whether it is an original or a copy, and the size asked for | Issue the right license | In the license history 13 months after the app's last license, or as long as the history if no organization is recorded for the app. The rest 400 days |
+| The ID of the app, stored with the organization it belongs to | Restore the customer's own data at any time, and protect against abuse | As long as the account exists, then a checksum of the ID without the account for 24 months. With a Free License the ID has no end date: one such license per app |
 | The ID of the storage | Tie the license to it | 400 days |
 | For apps that are not one encrypted disk, such as Kubernetes: the type, size, change time and access rights of the storage. Otherwise the ID of the encrypted disk | Notice a license used elsewhere | Not kept |
 | The signed-in account | Know who asked | 400 days |

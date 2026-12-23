@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: tr
-sourceHash: "546bb0eac1b0d5d8"
+sourceHash: "61992573097586c7"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -57,7 +57,8 @@ Ortamda `REDIACC_TOKEN` ve `REDIACC_ACCOUNT_SERVER` ayarlamak da çalışır. To
 |---|---|---|
 | Bir makine kodu: donanım kimliğinin, sistem kimliğinin ve ağ kartı adreslerinin özeti | Lisansı makineye bağlamak ve makineleri saymak | Son kullanımdan sonra 13 ay |
 | CPU sayısı | Planın makine boyutunu denetlemek | 400 gün |
-| Uygulamanın ve aslının kimlikleri, asıl mı kopya mı olduğu ve istenen boyut | Doğru lisansı düzenlemek | Uygulama kimlikleri uygulamanın lisans geçmişi kadar, gerisi 400 gün |
+| Uygulamanın ve aslının kimlikleri, asıl mı kopya mı olduğu ve istenen boyut | Doğru lisansı düzenlemek | Lisans geçmişinde uygulamanın son lisansından sonra 13 ay veya uygulama için bir kuruluş kaydedilmemişse geçmiş durduğu sürece. Gerisi 400 gün |
+| Ait olduğu kuruluşla birlikte saklanan uygulama kimliği | Müşterinin kendi verilerini her zaman geri yüklemek ve kötüye kullanıma karşı korumak | Hesap var olduğu sürece, ardından 24 ay boyunca kimliğin hesap olmadan sağlama toplamı. Free License ile kimliğin bitiş tarihi yoktur: uygulama başına böyle bir lisans |
 | Depolamanın kimliği | Lisansı ona bağlamak | 400 gün |
 | Kubernetes gibi tek bir şifreli diskten oluşmayan uygulamalarda depolamanın türü, boyutu, değişiklik zamanı ve erişim hakları. Diğerlerinde şifreli diskin kimliği | Başka yerde kullanılan bir lisansı fark etmek | Saklanmaz |
 | Oturum açılmış hesap | Kimin istediğini bilmek | 400 gün |

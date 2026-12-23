@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: et
-sourceHash: "546bb0eac1b0d5d8"
+sourceHash: "61992573097586c7"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -57,7 +57,8 @@ Töötab ka muutujate `REDIACC_TOKEN` ja `REDIACC_ACCOUNT_SERVER` seadmine keskk
 |---|---|---|
 | Masina kood: räsi riistvara ID-st, süsteemi ID-st ja võrgukaartide aadressidest | Siduda litsents masinaga ja lugeda masinaid | 13 kuud pärast viimast kasutust |
 | CPU-de arv | Kontrollida paketi masinasuurust | 400 päeva |
-| Rakenduse ja selle originaali ID, kas tegu on originaali või koopiaga, ning soovitud suurus | Väljastada õige litsents | Rakenduse ID-d sama kaua kui rakenduse litsentsiajalugu, ülejäänu 400 päeva |
+| Rakenduse ja selle originaali ID, kas tegu on originaali või koopiaga, ning soovitud suurus | Väljastada õige litsents | Litsentsiajaloos 13 kuud pärast rakenduse viimast litsentsi või sama kaua kui ajalugu, kui rakendusele pole organisatsiooni salvestatud. Ülejäänu 400 päeva |
+| Rakenduse ID koos organisatsiooniga, kellele see kuulub | Kliendi enda andmete taastamine igal ajal ja kaitse väärkasutuse eest | Seni kuni konto on olemas, seejärel 24 kuud ID kontrollsumma ilma kontota. Free License puhul pole ID-l lõppkuupäeva: üks selline litsents rakenduse kohta |
 | Salvestuse ID | Siduda litsents sellega | 400 päeva |
 | Rakendustel, mis ei ole üks krüptitud ketas, näiteks Kubernetes: salvestuse tüüp, suurus, muutmisaeg ja pääsuõigused. Muidu krüptitud ketta ID | Märgata mujal kasutatavat litsentsi | Ei säilitata |
 | Sisse logitud konto | Teada, kes küsis | 400 päeva |

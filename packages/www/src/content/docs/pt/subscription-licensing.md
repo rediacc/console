@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: pt
-sourceHash: "546bb0eac1b0d5d8"
+sourceHash: "61992573097586c7"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -57,7 +57,8 @@ O `rdc` pede uma licença ao servidor de contas quando uma aplicação é criada
 |---|---|---|
 | Um código da máquina: um hash do ID de hardware, do ID do sistema e dos endereços das placas de rede | Associar a licença à máquina e contar máquinas | 13 meses após a última utilização |
 | O número de CPUs | Verificar o tamanho de máquina do plano | 400 dias |
-| Os IDs da aplicação e do seu original, se é um original ou uma cópia, e o tamanho pedido | Emitir a licença certa | Os IDs da aplicação enquanto existir o histórico de licenças da aplicação, o resto 400 dias |
+| Os IDs da aplicação e do seu original, se é um original ou uma cópia, e o tamanho pedido | Emitir a licença certa | No histórico de licenças, 13 meses após a última licença da aplicação, ou enquanto existir o histórico se não houver organização registada para a aplicação. O resto 400 dias |
+| O ID da aplicação, guardado com a organização a que pertence | Restaurar a qualquer momento os dados próprios do cliente e proteger contra abusos | Enquanto a conta existir; depois, uma soma de verificação do ID sem a conta durante 24 meses. Com uma Free License, o ID não tem data de fim: uma licença dessas por aplicação |
 | O ID do armazenamento | Associar-lhe a licença | 400 dias |
 | Em aplicações que não são um único disco encriptado, como o Kubernetes: o tipo, o tamanho, a hora de alteração e os direitos de acesso do armazenamento. Nas restantes, o ID do disco encriptado | Detetar uma licença usada noutro local | Não conservado |
 | A conta com sessão iniciada | Saber quem a pediu | 400 dias |

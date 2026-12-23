@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: fr
-sourceHash: "546bb0eac1b0d5d8"
+sourceHash: "61992573097586c7"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -57,7 +57,8 @@ Définir `REDIACC_TOKEN` et `REDIACC_ACCOUNT_SERVER` dans l'environnement foncti
 |---|---|---|
 | Un code de machine : une empreinte de l'identifiant du matériel, de l'identifiant du système et des adresses des cartes réseau | Lier la licence à la machine et compter les machines | 13 mois après la dernière utilisation |
 | Le nombre de CPU | Vérifier la taille de machine de l'offre | 400 jours |
-| Les identifiants de l'application et de son original, s'il s'agit d'un original ou d'une copie, et la taille demandée | Émettre la bonne licence | Les identifiants de l'application aussi longtemps que son historique de licences, le reste 400 jours |
+| Les identifiants de l'application et de son original, s'il s'agit d'un original ou d'une copie, et la taille demandée | Émettre la bonne licence | Dans l'historique des licences, 13 mois après la dernière licence de l'application, ou aussi longtemps que l'historique si aucune organisation n'est enregistrée pour l'application. Le reste 400 jours |
+| L'identifiant de l'application, conservé avec l'organisation à laquelle elle appartient | Restaurer à tout moment les données propres du client et protéger contre les abus | Tant que le compte existe, puis une somme de contrôle de l'identifiant, sans le compte, pendant 24 mois. Avec une Free License, l'identifiant n'a pas de date de fin : une seule licence de ce type par application |
 | L'identifiant du stockage | Y lier la licence | 400 jours |
 | Pour les applications qui ne tiennent pas sur un seul disque chiffré, comme Kubernetes : le type, la taille, l'heure de modification et les droits d'accès du stockage. Sinon, l'identifiant du disque chiffré | Repérer une licence utilisée ailleurs | Non conservé |
 | Le compte connecté | Savoir qui l'a demandée | 400 jours |
