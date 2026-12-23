@@ -413,7 +413,7 @@ Wire: none -- certificate, tests and receipts
 - [ ] LM9 [writer] Nothing of the old rule is left: old constants and what the Terms test needs of them, help texts, comments, the soft-landing lines in app.ts. A test searches the products for the old names and for "5 hours", "slot" and "calendar month" in machine texts.
   Owns: packages/shared/src/subscription/constants.ts, packages/shared/src/subscription/__tests__/old-machine-rule-gone.test.ts, private/account/src/constants.ts.
   Depends on: LM5, LM6, LM7, LM8, LM10, LM11.
-  Needs: the page agent has switched the website, and the partners session has landed Terms 6.4 and 6.5 with their test
+  Waits for: the page agent has switched the website, and the partners session has landed Terms 6.4 and 6.5 with their test
   Tests: old-machine-rule-gone.test.ts, which fails for one planted old sentence. RED-FIRST: it finds today's texts.
   Accept: `cd packages/shared && npx vitest run src/subscription/__tests__/ src/legal/__tests__/legal.test.ts` and `npm run check:ci-rule-registry` rc 0.
 - [ ] LM12 [writer] The proofs no unit test can give. `./run.sh drill license --seed-repo --legs g,h,i` (only when named, only on the ops VMs, everything put back whatever happens): g, a machine loses power and its app is restored on another one although no new machine fits; h, the published `rdc` 4.0.1, checked by its sum, sets the machine up with its own renet, renews on an extra machine past day 30 and restarts its app; i, past day 30, with no server reachable and the machine's clock 45 days ahead, every app restarts, also after a reset. `npm run test:onprem` gets the suite `machines`: the certificate's numbers, new machines at once, over the plan. `ops.machine_dates` moves the dates of ONE named test account (`lmt+<name>@rediacc.io`) on bench, and refuses everything else.
@@ -432,7 +432,7 @@ Wire: none -- certificate, tests and receipts
   Tests: license-request-fields, license-stores-no-more and migration-0237. RED-FIRST: the name of the cluster is in the request body today.
   Accept: `cd packages/cli && npx vitest run src/services/account/__tests__/license-request-fields.test.ts` and `cd private/account && npx vitest run tests/integration/license-stores-no-more.test.ts tests/integration/migration-0237-licensed-machines.test.ts` rc 0.
 - [ ] LM14 [live] **Not started. Only with the operator's own yes at that time.** It drops a table with customers' rows in production, and no rollback brings them back. Before it, the operator gets the number of rows in `monthly_licensed_machines` for eu, us and asia, and the number of values in the three columns that go, and says yes to exactly those. An earlier yes, or the yes to 0237, does not count. It stands behind LM15. The old table and columns are dropped, once the server of the new rule runs everywhere. Proof before the drop: `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.served_everywhere --contains <commit of LM3> --probe "POST licenses/machines/x/remove"` rc 0, with its lines for eu, us and asia (edge and stable), bench, and each company pasted here with the date. Not a judgement: without rc 0 the box stays open, and the release step refuses the migration while it is open. Then the held file gets the next free number and a journal entry newer than the newest, and moves into `drizzle/`. Every region is deployed with `release:local`, which is how we deploy (lead, 2026-12-23): a region deployed through the GitHub workflow does not count, because its record is gone after 3 days, and the command fails it.
-  Needs: a release that contains LM3 deployed everywhere
+  Waits for: a release that contains LM3 deployed everywhere
   Depends on: LM3, LM15.
   Accept: the operator's yes with its date and the row counts it was given for; the pasted lines with rc 0; `npm run check:ci-destructive-migrations` rc 0 with the file in `drizzle/`; a restore bookmark of each database recorded here before the release that carries the drop.
 
@@ -443,6 +443,7 @@ Wire: none -- certificate, tests and receipts
   Depends on: LM4, LM6, LM8, LP-bench.
   Accept: commands, outputs, mails and dates recorded here with the bench version.
 - [ ] LM-L2 [live] VM fleet: the drill of LM12.
+  (corrected 2026-12-23, d778be9d) Local-route: vm-check -- the drill runs on the local VM fleet and prints its own id
   Needs: verified-vmcheck
   Depends on: LM12.
   Accept: the drill's run id and rc 0 recorded here.
@@ -476,7 +477,7 @@ Wire: none -- the CLI and renet releases ship it
   Accept: a test that creates a machine by push, red before.
 - [ ] LF2 [writer] `fork --to`, for an existing and for a new machine, as the sealed Test of PLAN-restore-kinds.md (its box RK4). Cases F1, F2, F6.
   Depends on: LF1.
-  Needs: RK4 of PLAN-restore-kinds.md
+  Waits for: RK4 of PLAN-restore-kinds.md
   Accept: the three cases as tests, red before.
 - [ ] LF3 [writer] `--delete-after`: the machine's own timer deletes the copy and its keys, reports the end and shuts the machine down; the next `rdc` run deletes the server at the provider; a mail names a server that still exists. An agent must give the time, at most 24 hours. Cases S9, F3, F4, F5.
   Depends on: LF2.

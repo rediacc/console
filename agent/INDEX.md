@@ -611,7 +611,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-landing-page-video-start.md` | approved | 43 | 4 | 2 | 5879 |
 | `agent/plans/PLAN-lease-backlog.md` | approved | 50 | 0 | 8 | 9040 |
 | `agent/plans/PLAN-legal-wording-consistency.md` | draft | 84 | 0 | 10 | 13912 |
-| `agent/plans/PLAN-license-machines.md` | approved | 490 | 23 | 0 | 74241 |
+| `agent/plans/PLAN-license-machines.md` | approved | 491 | 23 | 0 | 74372 |
 | `agent/plans/PLAN-licensing-monthly-machines.md` | approved | 120 | 2 | 10 | 31114 |
 | `agent/plans/PLAN-lint-css-ci-wiring.md` | compacted | 54 | 0 | 0 | 4377 |
 | `agent/plans/PLAN-lint-rule-matrix-probe.md` | compacted | 50 | 0 | 0 | 3583 |
