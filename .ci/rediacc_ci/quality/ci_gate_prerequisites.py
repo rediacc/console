@@ -136,7 +136,10 @@ class Resource:
 # `npm` itself is preinstalled on a GitHub runner, so `npm run <key>` succeeds
 # with no dependency tree whenever the key resolves to a shell script -- which
 # is how quality-static has run eight npm steps for months with no node setup. Only a resolved command reaching for a devDependency (tsx) or a node entrypoint actually needs the tree. An earlier cut of this gate matched bare `npm ` and reported nine findings, every one of them a job that works.
-_NODE_NEEDS_RE = re.compile(r"(^|[\s;&|(])(npx|tsx|node)\s")
+# `node "$RUNNER_TEMP/..."` runs a file the step itself put outside the checkout, on the runner's own node: it reaches for nothing of the tree. The review job relies on it, since the setup action runs the workspace's own Python and the workspace there is a pull request's.
+_NODE_NEEDS_RE = re.compile(
+    r"(^|[\s;&|(])((npx|tsx)\s|node\s(?!\s*\"?\$(RUNNER_TEMP|\{RUNNER_TEMP\})/))"
+)
 _NODE_PROVIDERS = ("actions/setup-node", "actions/setup-workspace", "setup-workspace")
 
 
@@ -295,6 +298,21 @@ def main() -> int:
         "      - name: Shell only\n        run: .ci/scripts/quality/check-npmrc.sh\n",
         False,
         "a job of pure shell steps is not flagged",
+    )
+    ok &= ctl(
+        'jobs:\n  a:\n    steps:\n      - name: Own file\n        run: node "$RUNNER_TEMP/tool/install.cjs"\n',
+        False,
+        "node running a file under $RUNNER_TEMP reaches for nothing of the tree",
+    )
+    ok &= ctl(
+        'jobs:\n  a:\n    steps:\n      - name: Tree file\n        run: node "$GITHUB_WORKSPACE/scripts/x.js"\n',
+        True,
+        "CONTROL: node running a file of the checkout still needs the setup",
+    )
+    ok &= ctl(
+        'jobs:\n  a:\n    steps:\n      - name: Both\n        run: node "$RUNNER_TEMP/x.cjs" && npx tsx scripts/y.ts\n',
+        True,
+        "CONTROL: an npx beside a $RUNNER_TEMP file still needs the setup",
     )
     ok &= ctl(
         "jobs:\n  a:\n    steps:\n      - uses: actions/checkout@v4\n"

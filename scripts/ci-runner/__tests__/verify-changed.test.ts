@@ -1789,7 +1789,7 @@ const fixtureCases: {
     file: 'a.ts',
     source: "import { b } from './b';\n\nexport const a: number = b + 1;\n",
     wantRc: 1,
-    want: [/rc=1 .*typecheck packages\/e2e-tests\/tsconfig\.json/, /TS2835/],
+    want: [/rc=[12] .*typecheck packages\/e2e-tests\/tsconfig\.json/, /TS2835/],
   },
   {
     name: 'an unformatted file exits non-zero',

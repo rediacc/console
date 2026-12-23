@@ -217,7 +217,7 @@
         "src/scripts/*.ts",
         "src/components/Footer.tsx",
         // Loaded by scripts/build-scenes.ts, which reads src/scenes/<group>/ and imports every .ts file not named `_*`; scripts/__tests__/build-scenes.test.ts fails on a scene that no page shows.
-        "src/scenes/*/!(_)*.ts"
+        "src/scenes/*/!(_*).ts"
       ],
       "project": [
         "src/**/*.{ts,tsx,astro,mdx}",

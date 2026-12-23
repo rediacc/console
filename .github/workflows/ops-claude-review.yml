@@ -187,7 +187,7 @@ jobs:
           prefix="$RUNNER_TEMP/claude-cli"
           cd "$RUNNER_TEMP"
           npm install --global --prefix "$prefix" --ignore-scripts --no-audit --no-fund --before "${before}" "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
-          node "$prefix/lib/node_modules/@anthropic-ai/claude-code/install.cjs"
+          node "$RUNNER_TEMP/claude-cli/lib/node_modules/@anthropic-ai/claude-code/install.cjs"
           test "$("$prefix/bin/claude" --version)" = "${CLAUDE_CODE_VERSION} (Claude Code)"
 
       # The anthropics action resets the workspace's UNTRACKED files while it
