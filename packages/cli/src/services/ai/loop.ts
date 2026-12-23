@@ -110,7 +110,7 @@ export const SEARCH_RULE =
 
 /** The rule for a command the chat has no tool for (R19): say so first, give its line, run nothing else. */
 export const HANDOFF_RULE =
-  "When no tool does what is asked, call search first. A hit marked handoff or terminal you cannot run: say so in your first sentence, give its rdc line filled in with the user's names and numbers, and never run another command in its place. If nothing fits, say in your first sentence that you cannot do it.";
+  "When no tool does what is asked, call search first. A hit marked handoff or terminal you cannot run: say so in your first sentence, give its rdc line with the user's names and numbers, leave the rest as <placeholders>, never ask for a password, key or token, and never run another command in its place. If nothing fits, say in your first sentence that you cannot do it.";
 
 export const SYSTEM_PROMPT = [
   'You operate infrastructure for the user through the tools offered, which run CLI commands.',
@@ -246,10 +246,12 @@ class TurnFold {
   private held = '';
   /** Non-empty once the model called a tool in a step that allowed none. */
   private readonly calledAnyway = new Set<string>();
+  /** The one short call after a reply that was cut off (secondTry), once it was made. */
+  shortTry: 'running' | 'failed' | 'ended' | undefined;
   /** Whether the last step hit its length limit before its first word. */
   cutOff: boolean | undefined;
   /** Whether the step in flight wrote any text. */
-  private stepSpoke = false;
+  private stepSpoke: boolean | undefined;
   /** Whether any text streamed yet, so a later text block starts on its own paragraph. */
   private readonly wrote = new Set<true>();
   /** The reply's text so far, for the unverified-facts guard. */
@@ -360,14 +362,27 @@ class TurnFold {
       this.calledAnyway.add(error.name);
       return;
     }
-    this.failed = true;
     this.modelCall('error');
+    // The short try after a cut-off reply is the executor's own: its failure is no news to the user.
+    if (this.shortTry !== undefined) {
+      this.shortTry = 'failed';
+      return;
+    }
+    this.failed = true;
     this.input.emit(errorEvent(error));
+  }
+
+  /** End a turn whose short try gave no end of its own: as the cut-off reply it was. */
+  endCutOff(): void {
+    if (this.shortTry === 'ended') return;
+    this.speaks = null;
+    if (this.stepSpoke !== true) this.say(CUT_OFF);
+    this.input.emit({ type: 'finish', reason: 'length' });
   }
 
   private finishStep(part: StreamPart): void {
     this.release();
-    this.cutOff = String(part.finishReason) === 'length' && !this.stepSpoke;
+    this.cutOff = String(part.finishReason) === 'length' && this.stepSpoke !== true;
     this.steps += 1;
     this.lastStepReason = String((part.finishReason as unknown) ?? '');
     this.modelCall('ok', part);
@@ -512,9 +527,8 @@ class TurnFold {
     });
   }
 
-  private finish(part: StreamPart): void {
-    // The turn goes on with one short try (secondTry), which ends it.
-    if (this.cutOff !== true) this.guardFacts();
+  /** Tell what the calls of one stream took. */
+  private usage(part: StreamPart): void {
     const usage = (part.totalUsage ?? {}) as {
       inputTokens?: unknown;
       outputTokens?: unknown;
@@ -529,7 +543,14 @@ class TurnFold {
       ...(cacheRead === undefined ? {} : { cacheReadTokens: cacheRead }),
       ...(cacheWrite === undefined ? {} : { cacheWriteTokens: cacheWrite }),
     });
-    if (this.cutOff === true) return;
+  }
+
+  private finish(part: StreamPart): void {
+    // The turn goes on with one short try (secondTry), which ends it.
+    if (this.cutOff !== true) this.guardFacts();
+    this.usage(part);
+    if (this.cutOff === true || this.shortTry === 'failed') return;
+    if (this.shortTry !== undefined) this.shortTry = 'ended';
     const capped =
       (this.lastStepReason === 'tool-calls' || this.calledAnyway.size > 0) &&
       this.steps >= MAX_TOOL_STEPS;
@@ -635,6 +656,7 @@ async function secondTry(
   answered: ModelMessage[]
 ): Promise<void> {
   fold.speaks = (text) => withoutRawCalls(text) || CUT_OFF;
+  fold.shortTry = 'running';
   const result = streamText({
     model: input.model,
     system: turnSystem(input.model, prompt.system),
@@ -655,6 +677,7 @@ async function secondTry(
     abortSignal: input.abortSignal,
   });
   await fold.read(result.fullStream);
+  if (!input.abortSignal?.aborted) fold.endCutOff();
 }
 
 /** Whether an assistant message holds neither words nor a tool call. */

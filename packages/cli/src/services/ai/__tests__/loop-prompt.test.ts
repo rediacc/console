@@ -34,6 +34,12 @@ describe('the rules for a question', () => {
     expect(HANDOFF_RULE).toMatch(/never run another command in its place/);
   });
 
+  it('leave a value the user did not give as a placeholder, and never ask for a secret', () => {
+    // A value typed into the chat is stored with the conversation and sent to the model.
+    expect(HANDOFF_RULE).toMatch(/leave the rest as <placeholders>/);
+    expect(HANDOFF_RULE).toMatch(/never ask for a password, key or token/);
+  });
+
   it('names a ledger handle only where the stored-results ledger lists one', () => {
     expect(SYSTEM_PROMPT).toMatch(/a handle the stored-results ledger lists/);
     expect(SYSTEM_PROMPT).not.toContain('its ledger handle');

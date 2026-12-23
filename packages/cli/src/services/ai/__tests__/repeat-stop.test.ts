@@ -160,13 +160,14 @@ describe('a reply cut off at its length limit', () => {
     'The answer was cut off at its length limit before it began. Ask again, or ask for one step at a time.';
 
   /** A turn whose replies are `written` in order, each `length` one cut off after its words. */
-  async function cutTurn(written: { text: string; reason: 'length' | 'stop' }[]) {
+  async function cutTurn(written: { text: string; reason: 'length' | 'stop' | 'fail' }[]) {
     const model = new MockLanguageModelV4({
       doStream: () => {
         const { text, reason } = written[model.doStreamCalls.length - 1] ?? {
           text: '',
           reason: 'stop',
         };
+        if (reason === 'fail') return Promise.reject(new Error('rate limited'));
         const words = [
           { type: 'text-start', id: 't' },
           { type: 'text-delta', id: 't', delta: text },
@@ -219,6 +220,19 @@ describe('a reply cut off at its length limit', () => {
     ]);
     expect(said).toBe(CUT);
     expect(requests).toHaveLength(2);
+  });
+
+  it('ends like any cut-off reply when the short try itself fails, with no error of its own', async () => {
+    const { said, events, requests } = await cutTurn([
+      { text: '', reason: 'length' },
+      { text: '', reason: 'fail' },
+    ]);
+    expect(requests).toHaveLength(2);
+    expect(said).toBe(CUT);
+    expect(events.map((e) => e.type)).not.toContain('error');
+    expect(events.filter((e) => e.type === 'finish')).toEqual([
+      { type: 'finish', reason: 'length' },
+    ]);
   });
 
   it('control: a reply cut off in the middle keeps its words and is not asked again', async () => {
