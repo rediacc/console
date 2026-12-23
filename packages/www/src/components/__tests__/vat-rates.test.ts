@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { createCalculatorEstimator } from '../pricing/calculator-estimator';
 import { createEstimator } from '../pricing/estimate-flow';
-import { countryFromTrace, VAT_RATES_PERCENT, vatRateFor } from '../pricing/vat-rates';
+import { countryFromTrace, EU_COUNTRIES, vatRateFor } from '../pricing/vat-rates';
 
 const read = (rel: string): string =>
   readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
@@ -25,7 +25,7 @@ describe('countryFromTrace', () => {
 
 describe('VAT rates', () => {
   it('lists exactly the 27 EU member states', () => {
-    expect(Object.keys(VAT_RATES_PERCENT).sort((a, b) => a.localeCompare(b))).toEqual(
+    expect([...EU_COUNTRIES].sort((a, b) => a.localeCompare(b))).toEqual(
       'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE'
         .split(' ')
         .sort((a, b) => a.localeCompare(b))
@@ -37,7 +37,16 @@ describe('VAT rates', () => {
       expect(vatRateFor(code), code).toBeUndefined();
     }
     expect(vatRateFor(null)).toBeUndefined();
-    expect(vatRateFor('DE')).toBe(19);
+  });
+
+  // The page showed each country's own rate (Germany 19) while the invoice charged the Estonian one.
+  it("shows every EU country the rate the invoice charges, the account server's own constant", () => {
+    const billing = read('../../../../../private/account/src/services/billing-profile.service.ts');
+    const rate = Number(/export const ESTONIAN_VAT_RATE_PERCENT = ([\d.]+);/.exec(billing)?.[1]);
+    expect(rate).toBeGreaterThan(0);
+    // The invoice has no other rate: the reverse charge and an export carry none, everyone else this one.
+    expect(billing).toMatch(/taxRatePercent: [^\n]*\? 0 : ESTONIAN_VAT_RATE_PERCENT,/);
+    for (const code of EU_COUNTRIES) expect(vatRateFor(code), code).toBe(rate);
   });
 
   it('wires the toggle through vatRateFor', () => {
