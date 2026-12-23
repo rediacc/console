@@ -434,6 +434,42 @@
       }
     },
     {
+      "id": "ai-search-index",
+      "title": "Search index of the AI chat",
+      "when": "commit",
+      "outputs": ["packages/ai-knowledge/generated/search-index.generated.json"],
+      "inputs": [
+        "packages/ai-knowledge/cards/**",
+        "packages/ai-knowledge/words/everyday.json",
+        "packages/ai-knowledge/scripts/build-search-index.ts",
+        "packages/ai-knowledge/scripts/build-cards.ts",
+        "packages/ai-knowledge/src/schema.ts",
+        "packages/ai-knowledge/src/load.ts",
+        "packages/shared/src/cli-contract/data/contract.json",
+        "packages/shared/src/mcp/tools.generated.json",
+        "packages/www/src/content/docs/en/**"
+      ],
+      "generator": "npx tsx packages/ai-knowledge/scripts/build-search-index.ts",
+      "gate": "check:ci-generated-artifacts",
+      "deterministic": true,
+      "commit": {
+        "check": ["npx", "tsx", "packages/ai-knowledge/scripts/build-search-index.ts", "--check"],
+        "stale_exit": 3,
+        "budget_s": 60,
+        "links": ["node_modules", "packages/ai-knowledge/node_modules"],
+        "requires": [
+          { "path": "node_modules/tsx", "fix": "npm install && npm run install:natives" }
+        ],
+        "blind": "The check compares bytes: it does not judge whether a search finds the right command, which the tests of packages/cli/src/services/ai/search do. Gate: check:ci-generated-artifacts judges only the registry row.",
+        "control": {
+          "kind": "replace",
+          "path": "packages/ai-knowledge/scripts/build-search-index.ts",
+          "old": "do not hand-edit.';",
+          "new": "do not edit by hand.';"
+        }
+      }
+    },
+    {
       "id": "gate-bind",
       "title": "Workflow steps bound from gate headers",
       "when": "pre-push",
