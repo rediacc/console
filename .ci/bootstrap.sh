@@ -244,6 +244,16 @@ resolve_uv() {
     return 1
 }
 
+# Why the pytest at $1, of version $2, is not the pinned tool. At the pinned version it is the
+# PyYAML installed with it that is off its pin, and naming two equal versions explained nothing.
+pytest_absent_reason() {
+    if [ "$2" = "$PYTEST_VERSION" ]; then
+        printf 'pytest %s found at %s, but its PyYAML is not at the pin %s; run .ci/bootstrap.sh' "$2" "$1" "${PYYAML_VERSION:-(none)}"
+    else
+        printf 'pytest %s found at %s, pin is %s' "${2:-of unknown version}" "$1" "$PYTEST_VERSION"
+    fi
+}
+
 resolve_pytest() {
     if [ -n "${PYTEST_BIN:-}" ]; then
         printf '%s' "$PYTEST_BIN"
@@ -938,7 +948,7 @@ report() {
         done
         if [ -n "$other" ]; then
             other_version="$(toolchain_probe_version pytest "$other" 2>/dev/null || true)"
-            report_row pytest "$PYTEST_VERSION" "${YELLOW}ABSENT${NC} (pytest ${other_version:-of unknown version} found at $other, pin is $PYTEST_VERSION)"
+            report_row pytest "$PYTEST_VERSION" "${YELLOW}ABSENT${NC} ($(pytest_absent_reason "$other" "$other_version"))"
         else
             report_row pytest "$PYTEST_VERSION" "${YELLOW}ABSENT${NC}"
         fi
