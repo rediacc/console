@@ -1596,13 +1596,14 @@ export async function quickCloneSelftest(
       `CONTROL: a failure that is not a vanished entry must throw at once, got ${other || 'no error'}`
     );
     // The install record is the copy's own, while a package file stays linked.
-    const from = path.join(tmpDir, 'own-from');
-    const to = path.join(tmpDir, 'own-to');
+    const ownRoot = fs.mkdtempSync(path.join(tmpDir, 'own-record-'));
+    const from = path.join(ownRoot, 'from');
+    const to = path.join(ownRoot, 'to');
     cloneFs.ensureDir(from);
     cloneFs.putState(path.join(from, '.package-lock.json'), 'live');
     cloneFs.putState(path.join(from, 'pkg.js'), 'pkg');
     linkTreeRetrying(from, to, {
-      copy: (source, dest) => void sh('cp', ['-al', source, dest], tmpDir),
+      copy: (source, dest) => void sh('cp', ['-al', source, dest], ownRoot),
       remove: (dest) => cloneFs.remove(dest),
     });
     const links = (dir: string, name: string) => fs.statSync(path.join(dir, name)).nlink;
@@ -1612,6 +1613,7 @@ export async function quickCloneSelftest(
       'the install record of a linked node_modules must be its own file with the same text'
     );
     check(links(to, 'pkg.js') === 2, 'CONTROL: a package file stays hard-linked');
+    cloneFs.remove(ownRoot);
     // A missing-entry error that is not a concurrent tool's temp file is retried too: the text cannot tell them apart (VANISHED_RE).
     let missingCopies = 0;
     try {
