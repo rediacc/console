@@ -14,9 +14,11 @@ import tempfile
 
 import pytest
 
-from rediacc_ci import paths
+from rediacc_ci import core_lease, paths
 
 ROOT = paths.repo_root()
+# One worker for the whole module: `corpora` hashes eight whole trees, and without the group its twelve cases spread over the workers, each of which built it again. On 2026-12-23 four workers did, 32 hashers at once and about 1,600 CPU seconds, the memory peak of the whole gate.
+XDIST_GROUP = "history-inputs"
 # The commit the trees are built from. A candidate is judged by building a commit-tree object and pointing this constant at it in a scratch copy; reading it from the environment would be an undeclared input (check:ci-env-registry).
 BASE = "HEAD"
 
@@ -86,8 +88,9 @@ def corpora():
         for rel in (unrelated, read):
             if rel not in trees:
                 trees[rel] = _tree_with_change(rel)
-    # One hasher process per tree, run side by side: each is seconds of tsx start-up and hashing, and they share nothing.
-    with concurrent.futures.ThreadPoolExecutor(max_workers=len(trees)) as pool:
+    # One hasher process per tree, side by side up to the cores this run was granted: each is tens of CPU seconds and some 400 MB, and they share nothing.
+    workers = min(len(trees), core_lease.granted_cores())
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
         done = {k: pool.submit(_corpus, t) for k, t in trees.items()}
         return {k: f.result() for k, f in done.items()}
 
