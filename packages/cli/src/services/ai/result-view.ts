@@ -118,26 +118,46 @@ function envelopeNotes(value: { [key: string]: Json }): string[] {
   return notes;
 }
 
-/** The scalar fields of one nested object under `prefix.`; deeper objects and arrays are left out. */
+/** The longest text a list of plain values takes in a cell before the rest is counted, in characters. */
+const LIST_MAX_CHARS = 60;
+
+/**
+ * A list as one cell. Plain values are shown: a count alone hid what was asked for (a CVE id read as
+ * `[1]`). A long list shows its first values and counts the rest, and a list of objects is counted.
+ */
+function listCell(list: readonly Json[]): string {
+  if (list.length === 0) return '';
+  if (list.some((item) => typeof item === 'object' && item !== null)) return `[${list.length}]`;
+  const shown: string[] = [];
+  for (const item of list) {
+    const next = [...shown, cell(item)];
+    if (next.join(', ').length > LIST_MAX_CHARS) break;
+    shown.push(cell(item));
+  }
+  if (shown.length === 0) return `[${list.length}]`;
+  const more = list.length - shown.length;
+  return more > 0 ? `${shown.join(', ')} (+${more} more)` : shown.join(', ');
+}
+
+/** The plain fields and lists of one nested object under `prefix.`; deeper objects are left out. */
 function flattenInner(
   prefix: string,
   value: { [key: string]: Json },
   into: Record<string, string>
 ) {
   for (const [inner, innerValue] of Object.entries(value)) {
-    if (!isObject(innerValue) && !Array.isArray(innerValue)) {
-      into[`${prefix}.${inner}`] = cell(innerValue);
-    }
+    if (Array.isArray(innerValue)) into[`${prefix}.${inner}`] = listCell(innerValue);
+    else if (!isObject(innerValue)) into[`${prefix}.${inner}`] = cell(innerValue);
   }
 }
 
-/** A row flattened one level: `disk_space.use_percent`; arrays become their length. */
+/** A row flattened one level: `disk_space.use_percent`; a list becomes one cell. */
 export function flattenRow(row: Json): Record<string, string> {
   if (!isObject(row)) return { value: cell(row) };
   const flat: Record<string, string> = {};
   for (const [key, value] of Object.entries(row)) {
     if (isObject(value)) flattenInner(key, value, flat);
-    else if (Array.isArray(value)) flat[key] = value.length === 0 ? '' : `[${value.length}]`;
+    else if (Array.isArray(value)) flat[key] = listCell(value);
     else flat[key] = cell(value);
   }
   return flat;
