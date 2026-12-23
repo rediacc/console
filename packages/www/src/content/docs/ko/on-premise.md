@@ -9,7 +9,7 @@ subcategory: setup
 order: 5
 language: ko
 sourceHash: "b9e55d1b3bc52de5"
-sourceCommit: "7280bb194e308c38a78269624df657ccb6654b49"
+sourceCommit: "079f0b93db1aa6c2dc92e6057931bdde7660b1c4"
 ---
 
 # 온프레미스 설치

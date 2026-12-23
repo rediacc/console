@@ -9,7 +9,7 @@ subcategory: account
 order: 8.2
 language: tr
 sourceHash: "4fbfb4fe4b99e11f"
-sourceCommit: "973ea95e8926311fd8b046a50b75c8ab606d03ec"
+sourceCommit: "0d2a5ef2ac611508f5c4db4dfa4d963d39e4f11a"
 ---
 
 # Kayıt ve eşitleme
