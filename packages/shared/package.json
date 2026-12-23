@@ -15,8 +15,8 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
-    "@cloudflare/workers-oauth-provider": "1.4.2",
-    "@modelcontextprotocol/client": "2.5.0",
+    "@cloudflare/workers-oauth-provider": "1.5.0",
+    "@modelcontextprotocol/client": "2.6.0",
     "@types/node": "^24.19.0",
     "@vitest/utils": "^5.0.2",
     "esbuild": "0.28.2",

@@ -27,8 +27,8 @@
     "rdc": "./dist/cli-bundle.cjs"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "4.0.120",
-    "@ai-sdk/openai-compatible": "3.0.105",
+    "@ai-sdk/anthropic": "4.0.127",
+    "@ai-sdk/openai-compatible": "3.0.111",
     "@hono/node-server": "^2.1.1",
     "@modelcontextprotocol/server": "^2.4.0",
     "@opentelemetry/core": "^3.2.0",

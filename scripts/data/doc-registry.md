@@ -1403,7 +1403,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .github/workflows/ci-quality.yml | 1 | prose only (no live entry) |
 | .hadolint.yaml | 1 | # comment |
 | .shellcheckrc | 2 | # comment |
-| .syncpackrc-reasons.json | 8 | JSON value |
+| .syncpackrc-reasons.json | 9 | JSON value |
 | agent/ledgers/plan-investigation.jsonl | 12 | inline |
 | agent/plans/PLAN-retire-bash-oracles.inventory.tsv | 35 | prose only (no live entry) |
 | biome-plugins/no-raw-button.grit | 1 | prose only (no live entry) |
