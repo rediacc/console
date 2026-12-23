@@ -33,7 +33,7 @@ import {
 } from '@rediacc/shared/config-crypto';
 
 /** The header naming the executor session a request draws its config key from. */
-export const CONFIG_SESSION_HEADER = 'x-config-session';
+const CONFIG_SESSION_HEADER = 'x-config-session';
 
 /** One request for the executor, sent sealed. */
 export interface SealedProxyRequest {

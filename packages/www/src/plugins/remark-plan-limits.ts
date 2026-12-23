@@ -1,7 +1,7 @@
 import type { Root, Text } from 'mdast';
 import { visit } from 'unist-util-visit';
 import { resolveEntityTokens } from './entity-token-values.mjs';
-import { PLAN_LIMIT_FIELDS, planLimitValue, resolvePlanLimits } from './plan-limit-values.mjs';
+import { planLimitValue, resolvePlanLimits } from './plan-limit-values.mjs';
 
 /**
  * Resolves `{{limit:<PLAN>.<field>}}` in docs prose to the number in the one plan-limit table
@@ -10,7 +10,7 @@ import { PLAN_LIMIT_FIELDS, planLimitValue, resolvePlanLimits } from './plan-lim
  * It also resolves the contracting entity's tokens (`{{legalName}}`, `{{registryCode}}`, `{{registerName}}`, `{{vatNumber}}`, `{{registeredAddress}}`, `{{addressLine1}}`, `{{addressLine2}}`) from the generated entity record. The resolution lives in `./plan-limit-values.mjs`, which the search-index generator shares.
  */
 
-export { PLAN_LIMIT_FIELDS, planLimitValue };
+export { planLimitValue };
 
 export function remarkPlanLimits() {
   return (tree: Root) => {

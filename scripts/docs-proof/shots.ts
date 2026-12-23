@@ -144,11 +144,6 @@ export function recordShotState(root: string, plan: ShotPlan): void {
   fs.writeFileSync(file, `${JSON.stringify(next, null, 2)}\n`);
 }
 
-export function readShotState(root: string): ShotState {
-  const file = path.join(root, SHOTS_STATE_PATH);
-  return fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, 'utf8')) as ShotState) : {};
-}
-
 /** The plan as proof findings, one per component, so `docs:proof` reports screenshots like any other proof. */
 export function shotFindings(plan: ShotPlan): ProofFinding[] {
   const out: ProofFinding[] = [];

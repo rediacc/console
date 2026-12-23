@@ -1,5 +1,3 @@
-export type HintedField = 'region' | 'size' | 'image';
-
 export interface FieldHint {
   /** The OpenTofu attribute the value goes into (the registry's regionAttr, sizeAttr or imageAttr). */
   attr: string;
@@ -156,7 +154,3 @@ export const PROVIDER_FIELD_HINTS: Record<string, ProviderFieldHints> = {
     ['boot_disk.0.initialize_params.0.image_id', '', 'Image id from the Compute Cloud images list']
   ),
 };
-
-export function providerFieldHints(registryKey: string): ProviderFieldHints | undefined {
-  return PROVIDER_FIELD_HINTS[registryKey];
-}

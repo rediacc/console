@@ -206,5 +206,3 @@ export const PRICES = {
     source: 'ploi-pricing',
   },
 } as const satisfies Record<string, Price>;
-
-export type PriceId = keyof typeof PRICES;

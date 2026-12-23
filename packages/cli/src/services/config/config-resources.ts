@@ -71,7 +71,6 @@ async function assertValidResourceName(name: string): Promise<void> {
   assertResourceName(name);
 }
 
-export { dropAccessBindings } from './config-access.js';
 export { AmbiguousRepoTargetError } from './config-resources-resolve.js';
 
 /** removeMachine of a name the config does not hold; a caller tolerating an already-missing machine tests for this class. */

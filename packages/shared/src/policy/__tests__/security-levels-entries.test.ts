@@ -130,8 +130,7 @@ describe('registry entries of the existing knobs (R2)', () => {
     const std = (k: string) => levelsOf(k).standard;
     // private/account/src/db/config-schema.ts:66 max_idle_lock_minutes default 240
     expect(std('config.maxIdleLockMinutes')).toBe(240);
-    // private/account/src/db/config-schema.ts:70 approval_window_max_minutes default 15
-    // (APPROVAL_WINDOW_DEFAULT_MAX_MINUTES, migration 0231)
+    // private/account/src/db/config-schema.ts:70 approval_window_max_minutes default 15 (migration 0231)
     expect(std('config.approvalWindowMaxMinutes')).toBe(15);
     // private/account/src/db/config-schema.ts:95 ssh_pass_horizon_days default 7
     expect(std('config.sshPassHorizonDays')).toBe(7);

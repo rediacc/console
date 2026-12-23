@@ -6,13 +6,12 @@
  * No model is called.
  */
 import {
-  type BabysitCollection,
   type BabysitProducers,
   type BackupStreamStatusRow,
   collectBabysitFindings,
 } from '@rediacc/shared/findings';
 
-export { type BabysitCollection, type BabysitProducers, collectBabysitFindings };
+export { type BabysitProducers, collectBabysitFindings };
 
 /** The contract path and params of each machine read a run makes. */
 export const BABYSIT_READS = {

@@ -290,11 +290,6 @@ export async function resolveMemberPass(
 const FAILURE_HOLD_MS = 60_000;
 const resolved = new Map<string, { pass: Promise<MemberPass>; until: number }>();
 
-/** Test seam: forget every pass resolved in this process. */
-export function forgetResolvedPasses(): void {
-  resolved.clear();
-}
-
 export interface SshIdentity {
   /** Undefined when no source had a key. */
   privateKey?: string;

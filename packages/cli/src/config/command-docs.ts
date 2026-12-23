@@ -42,7 +42,6 @@ export interface CommandExampleDef {
   descriptionKey: string;
 }
 
-export type { CommandOutputHintDef } from './command-docs-hints.js';
 export { COMMAND_KEYWORDS, COMMAND_OUTPUT_HINTS } from './command-docs-hints.js';
 
 export const COMMAND_EXAMPLES: Record<string, readonly CommandExampleDef[]> = {

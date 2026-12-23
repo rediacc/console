@@ -32,9 +32,4 @@
  */
 
 export { classifyShellCommand, detectDedicated } from './dedicated/dispatch.js';
-export type {
-  DedicatedContext,
-  DedicatedOptions,
-  DedicatedVerdict,
-  ShellClassification,
-} from './dedicated/state.js';
+export type { DedicatedContext } from './dedicated/state.js';

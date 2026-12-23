@@ -76,8 +76,6 @@ export interface DoraAssessmentResult {
   art8_1: { meets: boolean; reason?: Art81Reason };
 }
 
-export const doraAssessment = { inputs: doraAssessmentInputs, assess };
-
 export function assess(input: DoraAssessmentInputs): DoraAssessmentResult {
   const inputs = doraAssessmentInputs.parse(input);
   const thresholdsMet = DORA_THRESHOLD_KEYS.filter((k) => inputs[k]?.met === true);

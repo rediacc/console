@@ -70,13 +70,7 @@ import {
 import { type SessionRecovery, sessionRecoveryOf } from './command-policy-session.js';
 import { getSecureStorage } from './secure-storage.js';
 
-export {
-  ACTION_RESOLVED_TARGETS,
-  CMD,
-  COMMAND_POLICIES,
-  type CommandPath,
-  type CommandPolicy,
-} from './command-policy-commands.js';
+export { ACTION_RESOLVED_TARGETS, CMD, COMMAND_POLICIES } from './command-policy-commands.js';
 export { CONFIRM_GRAND_FLAG } from './command-policy-refusal.js';
 
 import { ValidationError } from './errors.js';

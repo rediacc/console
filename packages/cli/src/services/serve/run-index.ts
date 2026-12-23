@@ -65,8 +65,6 @@ export {
   type JobFollow,
   type RunIndex,
   type RunIndexOptions,
-  type RunObservedEvent,
-  type RunStepReport,
   RunStream,
   settledRunState,
 } from './run-index-types.js';

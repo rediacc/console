@@ -395,8 +395,8 @@ describe('desiredAccessKeys', () => {
 describe('dropAccessBindings (machine remove)', () => {
   const load = async () =>
     (
-      await vi.importActual<typeof import('../../config/config-resources.js')>(
-        '../../config/config-resources.js'
+      await vi.importActual<typeof import('../../config/config-access.js')>(
+        '../../config/config-access.js'
       )
     ).dropAccessBindings;
 

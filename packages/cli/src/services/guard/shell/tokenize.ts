@@ -24,19 +24,7 @@ import {
   type WordToken,
 } from './tokenize-types.js';
 
-export type {
-  CommentToken,
-  ControlOperator,
-  HeredocToken,
-  OperatorToken,
-  RedirectOperator,
-  RedirectToken,
-  ShellToken,
-  Substitution,
-  SubstitutionKind,
-  TokenizeResult,
-  WordToken,
-} from './tokenize-types.js';
+export type { ShellToken, Substitution, TokenizeResult, WordToken } from './tokenize-types.js';
 
 class LexError extends Error {
   constructor(

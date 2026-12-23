@@ -14,10 +14,6 @@ export function getRegime(id: string): RegimeDefinition | undefined {
   return Object.hasOwn(REGIMES, id) ? REGIMES[id] : undefined;
 }
 
-export function regimeIds(): string[] {
-  return Object.keys(REGIMES);
-}
-
 export function isRegimeStage(regimeId: string, stage: string): boolean {
   return getRegime(regimeId)?.stages.some((s) => s.id === stage) ?? false;
 }
