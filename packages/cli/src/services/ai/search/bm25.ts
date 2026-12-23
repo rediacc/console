@@ -56,6 +56,13 @@ export class Bm25 {
       .map((hit) => hit.at);
   }
 
+  /** The share of the query's words the text at `at` holds, from 0 to 1. */
+  coverage(query: string, at: number): number {
+    const words = [...new Set(tokens(query))];
+    const held = words.filter((word) => this.counts[at]?.has(word)).length;
+    return words.length === 0 ? 0 : held / words.length;
+  }
+
   private score(words: string[], count: Map<string, number>, length: number): number {
     let score = 0;
     for (const word of words) {

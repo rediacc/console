@@ -210,27 +210,30 @@ export function buildCards(opts: BuildOptions = {}): BuildResult {
   return { problems, output: `${formatJson(body)}\n`, cards };
 }
 
+const commaAfter = (at: number, list: readonly unknown[]): number => Number(at < list.length - 1);
+
 /**
  * JSON.stringify with two-space indent, except an array of scalars that fits the formatter's
- * 100-column line prints flat, so the output is already what `biome format` writes.
+ * 100-column line prints flat, so the output is already what `biome format` writes. `tail` is the comma
+ * after the value: one column, and none after the last one.
  */
-export function formatJson(value: unknown, indent = '', lead = 0): string {
+export function formatJson(value: unknown, indent = '', lead = 0, tail = 0): string {
   if (Array.isArray(value)) {
     if (value.length === 0) return '[]';
     if (value.every((v) => v === null || typeof v !== 'object')) {
       const flat = `[${value.map((v) => JSON.stringify(v)).join(', ')}]`;
-      if (indent.length + lead + flat.length + 1 <= 100) return flat;
+      if (indent.length + lead + flat.length + tail <= 100) return flat;
     }
     const inner = `${indent}  `;
-    return `[\n${value.map((v) => `${inner}${formatJson(v, inner)}`).join(',\n')}\n${indent}]`;
+    return `[\n${value.map((v, i) => `${inner}${formatJson(v, inner, 0, commaAfter(i, value))}`).join(',\n')}\n${indent}]`;
   }
   if (value && typeof value === 'object') {
     const entries = Object.entries(value);
     if (entries.length === 0) return '{}';
     const inner = `${indent}  `;
-    const body = entries.map(([k, v]) => {
+    const body = entries.map(([k, v], i) => {
       const key = `${JSON.stringify(k)}: `;
-      return `${inner}${key}${formatJson(v, inner, key.length)}`;
+      return `${inner}${key}${formatJson(v, inner, key.length, commaAfter(i, entries))}`;
     });
     return `{\n${body.join(',\n')}\n${indent}}`;
   }

@@ -126,10 +126,14 @@ function outputOf(pathKey: string): string {
   return pathKey === 'repo list' ? repoListOutput() : machineReposOutput();
 }
 
-/** Estimated tokens of every provider request of one turn: the system prompt and the messages. */
+/**
+ * Estimated tokens of the messages of every provider request of one turn. The system prompt has its own
+ * budget (loop-prompt.test.ts): counted here, its rules would hide or fake a change in the results.
+ */
 function tokensSent(mock: MockLanguageModelV4): number {
   return mock.doStreamCalls.reduce(
-    (sum, call) => sum + estimateTokens(JSON.stringify(call.prompt)),
+    (sum, call) =>
+      sum + estimateTokens(JSON.stringify(call.prompt.filter((m) => m.role !== 'system'))),
     0
   );
 }

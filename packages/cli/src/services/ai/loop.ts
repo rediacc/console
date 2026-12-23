@@ -47,6 +47,7 @@ import { ASK_FORM_TOOL, stopOnForm } from './form-tool.js';
 import { isAnthropicMessagesModel, PREFIX_CACHE_OPTIONS, turnProviderOptions } from './provider.js';
 import { rediaccErrorEvent } from './rediacc-provider.js';
 import { RESULT_QUERY_TOOL } from './result-query.js';
+import { SEARCH_TOOL } from './search/tool.js';
 import { SuggestionBudget } from './suggest.js';
 import { approvalResultOf, stopOnApproval, toolResultEventOf } from './tools.js';
 import {
@@ -87,11 +88,22 @@ export const CLI_FORM_RULE =
 
 /** The rule that turns a suggested next step into an action the user can click. */
 export const SUGGEST_RULE =
-  'To offer a next command, call suggest with its tool, input and a short label, and keep the sentence short; never tell the user to run a command without suggesting it.';
+  'To offer a next command, call suggest with its tool, input and a short label, and keep the sentence short; never tell the user to run a command without suggesting it, unless search marks it handoff or terminal.';
 
-/** The rule that sends a capability question to the CLI contract and puts a gap in the first sentence (R19). */
-export const DESCRIBE_RULE =
-  'To learn what a command or group offers, call describe_command with its path; when no command covers the request, say so in your first sentence.';
+/**
+ * The rules for a question (operator rulings of 2026-12-23): it is answered and changes nothing, and the
+ * answer comes from the docs, not from memory. "Can you X?" is an order only when it names its target.
+ */
+export const QUESTION_RULE =
+  'A question gets an answer, never a change: use only search and read-only commands, then offer the change with suggest. "Can you ...?" is a request only when it names its target.';
+
+/** The rule that sends a term, a how-to or a possibility to `search`, and an unanswered one to the user. */
+export const SEARCH_RULE =
+  "For what a term means, how to do something or whether it is possible, call search with a few English words and answer only from its hits, in the user's language, with the docs link; if none fits, try once with other words, then say you found nothing. Explain your own earlier words from the conversation.";
+
+/** The rule for a command the chat has no tool for (R19): say so first, give its line, run nothing else. */
+export const HANDOFF_RULE =
+  "When no tool does what is asked, call search first. A hit marked handoff or terminal you cannot run: say so in your first sentence, give its rdc line with the user's names, and never run another command in its place. If nothing fits, say in your first sentence that you cannot do it.";
 
 export const SYSTEM_PROMPT = [
   'You operate infrastructure for the user through the tools offered, which run CLI commands.',
@@ -101,13 +113,18 @@ export const SYSTEM_PROMPT = [
   ASK_FORM_RULE,
   CLI_FORM_RULE,
   SUGGEST_RULE,
-  DESCRIBE_RULE,
+  QUESTION_RULE,
+  SEARCH_RULE,
+  HANDOFF_RULE,
   'Run read-only commands without asking first.',
   'A command result arrives as a compact table with a row count and a handle; the full output stays stored, so query the handle with result_query for what is not shown; never rerun the command or guess rows.',
   "State facts about the user's machines and repositories only from tool results of this conversation; with none, run the command first.",
   'A tool result shown as cleared, partial or not retained really ran: query a handle the stored-results ledger lists with result_query, else rerun the command; never call it invented.',
   TOOL_OUTPUT_RULE,
 ].join(' ');
+
+/** The tools that read what the executor already holds: no command runs, and none is shown. */
+const HELPER_READS: ReadonlySet<string> = new Set([RESULT_QUERY_TOOL, SEARCH_TOOL]);
 
 type StreamPart = { type: string; [key: string]: unknown };
 
@@ -327,14 +344,14 @@ class TurnFold {
     // A UI tool's call streams as its own event once its result arrives.
     if (UI_TOOL_NAMES.has(String(part.toolName))) return;
     this.calledTool = true;
-    // A stored-result read runs no command, so the page never shows it as one; its call and result
+    // A stored-result read or a search runs no command, so the page never shows it as one; its call and result
     // still stream (no command line), so the reply's steps keep it for the next turn's history.
-    if (String(part.toolName) === RESULT_QUERY_TOOL) {
+    if (HELPER_READS.has(String(part.toolName))) {
       this.helperCalls.add(String(part.toolCallId));
       this.input.emit({
         type: 'tool_call',
         toolCallId: String(part.toolCallId),
-        name: RESULT_QUERY_TOOL,
+        name: String(part.toolName),
         input: part.input,
       });
       return;

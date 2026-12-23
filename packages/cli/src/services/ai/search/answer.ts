@@ -1,0 +1,75 @@
+import { WK_SITE_ORIGIN } from '@rediacc/shared/config/well-known.generated';
+import type { Found, SearchKind } from './search.js';
+
+/** The most characters one search answer takes in the model's context, by kind (about four to a token). */
+export const ANSWER_MAX_CHARS: Record<SearchKind, number> = {
+  any: 2000,
+  commands: 1600,
+  docs: 3800,
+};
+
+/** The longest docs excerpt of a mixed answer; a docs search shows a chunk whole. */
+const EXCERPT_MAX_CHARS = 420;
+const PURPOSE_MAX_CHARS = 160;
+const ALSO_MAX_CHARS = 90;
+
+export const NO_MATCH = 'No match. Search takes a few English words.';
+const WEAK_MATCH = 'Weak match: check that a hit really fits before using it.';
+
+function clip(text: string, max: number): string {
+  const flat = text.replace(/\s+/g, ' ').trim();
+  return flat.length <= max ? flat : `${flat.slice(0, max - 1).trimEnd()}…`;
+}
+
+type Shown = Record<string, string>;
+
+/** A command as the model reads it: `run` it with its tool, or give the person its `line`. */
+function commandShown({ path, purpose, signature, run }: Found['commands'][number]): Shown {
+  const cmd = clip(`rdc ${path} ${signature}`, PURPOSE_MAX_CHARS);
+  const does = clip(purpose, PURPOSE_MAX_CHARS);
+  if (run.kind === 'tool') return { cmd, does, how: 'run', tool: run.tool };
+  return run.kind === 'handoff'
+    ? { cmd, does, how: 'handoff', line: run.line }
+    : { cmd, does, how: 'terminal' };
+}
+
+/** The parts of an answer, each in order of use. */
+interface Parts {
+  commands: Shown[];
+  also: string[];
+  docs: Shown[];
+  note?: string;
+}
+
+function written({ commands, also, docs, note }: Parts): string {
+  return JSON.stringify({
+    ...(commands.length > 0 ? { commands } : {}),
+    ...(also.length > 0 ? { also } : {}),
+    ...(docs.length > 0 ? { docs } : {}),
+    ...(note ? { note } : {}),
+  });
+}
+
+/** Drops the least useful part: a further command, then the last page, then the last command; never the best hit. */
+function dropLast({ commands, also, docs }: Parts): boolean {
+  if (also.length > 0) return also.pop() !== undefined;
+  if (docs.length > (commands.length > 0 ? 0 : 1)) return docs.pop() !== undefined;
+  return commands.length > 1 && commands.pop() !== undefined;
+}
+
+/** What `search` answers the model, as one JSON text within the cap of its kind. */
+export function searchAnswer(found: Found, kind: SearchKind): string {
+  if (found.commands.length + found.docs.length === 0) return JSON.stringify({ note: NO_MATCH });
+  const parts: Parts = {
+    commands: found.commands.map(commandShown),
+    also: found.also.map((c) => clip(`${c.path}: ${c.purpose}`, ALSO_MAX_CHARS)),
+    docs: found.docs.map((d) => ({
+      title: d.heading === d.title ? d.title : `${d.title}: ${d.heading}`,
+      url: `${WK_SITE_ORIGIN}${d.url}`,
+      text: kind === 'docs' ? d.text : clip(d.text, EXCERPT_MAX_CHARS),
+    })),
+    ...(found.weak ? { note: WEAK_MATCH } : {}),
+  };
+  while (written(parts).length > ANSWER_MAX_CHARS[kind] && dropLast(parts));
+  return written(parts);
+}

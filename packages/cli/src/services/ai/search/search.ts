@@ -6,31 +6,50 @@ import {
   searchIndexSchema,
 } from './index-schema.js';
 
-/** The most hits one search answers. */
+/** The most commands and docs chunks one search answers in full. */
 export const SEARCH_MAX_HITS = 5;
 
-export type SearchKind = 'commands' | 'docs' | 'any';
+/** The further commands a search names in one line each. */
+export const SEARCH_MAX_ALSO = 4;
 
-export type SearchHit =
-  ({ kind: 'command' } & Omit<CommandEntry, 'terms'>) | ({ kind: 'doc' } & DocEntry);
+/** Below this share of the query's words in the best hit, a search says that its match is weak. */
+const WEAK_COVERAGE = 1 / 3;
+
+export type SearchKind = 'any' | 'commands' | 'docs';
+
+type CommandHit = Omit<CommandEntry, 'terms'>;
+
+/** What one search found, best first. */
+export interface Found {
+  commands: CommandHit[];
+  /** The next commands in rank, for a card whose words the query did not use. */
+  also: Pick<CommandHit, 'path' | 'purpose'>[];
+  docs: DocEntry[];
+  /** No hit holds enough of the query's words to be trusted. */
+  weak: boolean;
+}
 
 export interface KnowledgeSearch {
-  search(query: string, kind?: SearchKind): Promise<SearchHit[]>;
+  search(query: string, kind?: SearchKind): Promise<Found>;
 }
 
 /** One kind of entry with a ranker of its own: a long docs page never competes with a one-line card. */
-interface Shelf {
-  hits: SearchHit[];
+interface Shelf<T> {
+  entries: T[];
   ranker: Bm25;
 }
 
 interface Loaded {
-  commands: Shelf;
-  docs: Shelf;
+  commands: Shelf<CommandHit>;
+  docs: Shelf<DocEntry>;
 }
 
-/** The commands a mixed search shows before docs take their places. */
-const MIXED_COMMANDS = 3;
+/** How many of each kind a search shows. */
+const SHOWN: Record<SearchKind, { commands: number; docs: number }> = {
+  any: { commands: 3, docs: 2 },
+  commands: { commands: SEARCH_MAX_HITS, docs: 0 },
+  docs: { commands: 0, docs: 3 },
+};
 
 /** The path and the title count twice: a query that names a command or a page means it. */
 function commandText(entry: CommandEntry): string {
@@ -42,33 +61,26 @@ function docText(entry: DocEntry): string {
 }
 
 function load(index: SearchIndex): Loaded {
-  const commands = index.commands.map(({ terms: _, ...shown }): SearchHit => {
-    return { kind: 'command', ...shown };
-  });
-  const docs = index.docs.map((entry): SearchHit => ({ kind: 'doc', ...entry }));
   return {
-    commands: { hits: commands, ranker: new Bm25(index.commands.map(commandText)) },
-    docs: { hits: docs, ranker: new Bm25(index.docs.map(docText)) },
+    commands: {
+      entries: index.commands.map(({ terms: _, ...shown }) => shown),
+      ranker: new Bm25(index.commands.map(commandText)),
+    },
+    docs: { entries: index.docs, ranker: new Bm25(index.docs.map(docText)) },
   };
 }
 
-function ranked({ hits, ranker }: Shelf, query: string): SearchHit[] {
-  return ranker
-    .rank(query)
-    .slice(0, SEARCH_MAX_HITS)
-    .flatMap((at) => hits[at] ?? []);
-}
-
-/** Both kinds: the best commands, then docs, and either fills the places the other leaves. */
-function mixed(commands: SearchHit[], docs: SearchHit[]): SearchHit[] {
-  const lead = commands.slice(0, MIXED_COMMANDS);
-  const pages = docs.slice(0, SEARCH_MAX_HITS - lead.length);
-  const rest = commands.slice(lead.length, SEARCH_MAX_HITS - pages.length);
-  return [...lead, ...rest, ...pages];
+/** The best `count` entries of a shelf, and how much of the query the first one holds. */
+function best<T>({ entries, ranker }: Shelf<T>, query: string, count: number) {
+  const order = count > 0 ? ranker.rank(query).slice(0, count) : [];
+  return {
+    hits: order.flatMap((at) => entries[at] ?? []),
+    coverage: order[0] === undefined ? 0 : ranker.coverage(query, order[0]),
+  };
 }
 
 /**
- * Search over the command cards and the docs. `read` hands over the parsed JSON of the index; it runs on the
+ * Search over the CLI commands and the docs. `read` hands over the parsed JSON of the index; it runs on the
  * first search only, and again on the next one when it failed.
  */
 export function createKnowledgeSearch(read: () => Promise<unknown>): KnowledgeSearch {
@@ -85,9 +97,16 @@ export function createKnowledgeSearch(read: () => Promise<unknown>): KnowledgeSe
   return {
     async search(query, kind = 'any') {
       const shelves = await loaded();
-      if (kind === 'commands') return ranked(shelves.commands, query);
-      const docs = ranked(shelves.docs, query);
-      return kind === 'docs' ? docs : mixed(ranked(shelves.commands, query), docs);
+      const shown = SHOWN[kind];
+      const wanted = shown.commands > 0 ? shown.commands + SEARCH_MAX_ALSO : 0;
+      const commands = best(shelves.commands, query, wanted);
+      const docs = best(shelves.docs, query, shown.docs);
+      return {
+        commands: commands.hits.slice(0, shown.commands),
+        also: commands.hits.slice(shown.commands).map(({ path, purpose }) => ({ path, purpose })),
+        docs: docs.hits,
+        weak: Math.max(commands.coverage, docs.coverage) < WEAK_COVERAGE,
+      };
     },
   };
 }

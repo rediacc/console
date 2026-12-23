@@ -23,6 +23,7 @@ import {
   resultScopeOf,
   scopeKeyOf,
 } from '../ai/result-store.js';
+import { searchTool } from '../ai/search/tool.js';
 import { type SmokeResult } from '../ai/smoke.js';
 import { modelOutputOf, resultQueryTool, withTurnMemo } from '../ai/tool-results.js';
 import {
@@ -454,14 +455,15 @@ function memoizable(entry: RegistryTool): boolean {
 
 /**
  * The AI SDK tool set of one chat turn: the proxy-surface registry tools the session's scope
- * admits, and `result_query` over the conversation's stored results. A read-only call repeated
+ * admits, `result_query` over the conversation's stored results, and `search` over the CLI commands
+ * and the docs, which hold nothing of the session. A read-only call repeated
  * with the same input in the turn is answered from its first call.
  */
 export function chatTools(host: ChatToolHost): ToolSet {
   const results = host.results ?? chatResultsOf(host.session, host.conversationId);
   const turnHost = { ...host, results };
   const { redactor } = host.session;
-  const tools: ToolSet = { ...resultQueryTool(results, redactor) };
+  const tools: ToolSet = { ...resultQueryTool(results, redactor), ...searchTool(redactor) };
   const reads = new Set<string>();
   for (const entry of listProxyTools()) {
     if (!scopeAdmitsTool(host.session.handle.scope, entry)) continue;

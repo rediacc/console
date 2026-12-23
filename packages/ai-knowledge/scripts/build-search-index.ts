@@ -17,6 +17,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadCards } from '../src/load.js';
 import type { Card } from '../src/schema.js';
+import { formatJson } from './build-cards.js';
 
 const PACKAGE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_ROOT = resolve(PACKAGE_DIR, '..', '..');
@@ -241,7 +242,7 @@ export function buildIndex(): string {
     commands: commandsOf(contract, 'tools' in registry ? registry.tools : registry, loadCards()),
     docs,
   };
-  return `${JSON.stringify(index)}\n`;
+  return `${formatJson(index)}\n`;
 }
 
 if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

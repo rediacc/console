@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
+import { ANSWER_MAX_CHARS, NO_MATCH, searchAnswer } from '../answer.js';
 import { tokens } from '../bm25.js';
 import type { SearchIndex } from '../index-schema.js';
-import { createKnowledgeSearch, SEARCH_MAX_HITS, type SearchHit } from '../search.js';
+import { createKnowledgeSearch, type Found, SEARCH_MAX_HITS } from '../search.js';
 
 const command = (path: string, purpose: string, terms: string[]) => ({
   path,
@@ -42,45 +43,25 @@ const INDEX: SearchIndex = {
   ],
 };
 
-const nameOf = (hit: SearchHit | undefined) => (hit?.kind === 'command' ? hit.path : hit?.url);
 const searchOf = (raw: unknown) => createKnowledgeSearch(async () => raw);
+const pathsOf = (found: Found) => found.commands.map((hit) => hit.path);
 
 describe('createKnowledgeSearch', () => {
   it('ranks the fork card first for a copy to test an upgrade', async () => {
-    const hits = await searchOf(INDEX).search('copy a repo to test an upgrade', 'commands');
-    expect(nameOf(hits[0])).toBe('repo fork');
+    expect(pathsOf(await searchOf(INDEX).search('copy a repo to test an upgrade'))[0]).toBe(
+      'repo fork'
+    );
   });
 
-  it('answers at most five hits, and only the kind asked for', async () => {
+  it('shows the kind asked for, and a mix by default', async () => {
     const search = searchOf(INDEX);
-    const both = await search.search('repository');
-    expect(both).toHaveLength(SEARCH_MAX_HITS);
-    // The one docs page keeps its place after the commands, and commands fill what docs leave.
-    expect(both.map((hit) => hit.kind)).toEqual([
-      'command',
-      'command',
-      'command',
-      'command',
-      'doc',
-    ]);
-    expect((await search.search('fork a repository', 'docs')).map(nameOf)).toEqual([
-      '/en/docs/repositories#forking-a-repository',
-    ]);
-    const kinds = (await search.search('repository', 'commands')).map((hit) => hit.kind);
-    expect(new Set(kinds)).toEqual(new Set(['command']));
-  });
-
-  it('shows the card without the terms it is matched by', async () => {
-    const [hit] = await searchOf(INDEX).search('remove a repo');
-    expect(hit).toEqual({
-      kind: 'command',
-      path: 'repo delete',
-      purpose: 'Deletes a repository from a machine.',
-      notFor: [],
-      signature: '<name>',
-      example: 'rdc repo delete',
-      run: { kind: 'tool', tool: 'repo_delete' },
-    });
+    const any = await search.search('repository');
+    expect([any.commands.length, any.also.length, any.docs.length]).toEqual([3, 3, 1]);
+    const commands = await search.search('repository', 'commands');
+    expect([commands.commands.length, commands.docs.length]).toEqual([SEARCH_MAX_HITS, 0]);
+    const docs = await search.search('fork a repository', 'docs');
+    expect(docs.commands).toEqual([]);
+    expect(docs.docs.map((hit) => hit.url)).toEqual(['/en/docs/repositories#forking-a-repository']);
   });
 
   it('a long page that repeats the words does not push the command away', async () => {
@@ -91,14 +72,29 @@ describe('createKnowledgeSearch', () => {
       text: 'copy a repo, test an upgrade, copy a repo, test an upgrade. '.repeat(8),
     });
     const crowded = { ...INDEX, docs: [1, 2, 3, 4, 5, 6].map(page) };
-    const hits = await searchOf(crowded).search('copy a repo to test an upgrade');
-    expect(nameOf(hits[0])).toBe('repo fork');
-    expect(hits.filter((hit) => hit.kind === 'doc')).toHaveLength(2);
+    const found = await searchOf(crowded).search('copy a repo to test an upgrade');
+    expect(pathsOf(found)[0]).toBe('repo fork');
+    expect(found.docs).toHaveLength(2);
   });
 
-  it('answers nothing when no word matches', async () => {
-    expect(await searchOf(INDEX).search('zebra')).toEqual([]);
-    expect(await searchOf(INDEX).search('how do I')).toEqual([]);
+  it('shows the card without the terms it is matched by', async () => {
+    const found = await searchOf(INDEX).search('remove a repo');
+    expect(found.commands[0]).toEqual({
+      path: 'repo delete',
+      purpose: 'Deletes a repository from a machine.',
+      notFor: [],
+      signature: '<name>',
+      example: 'rdc repo delete',
+      run: { kind: 'tool', tool: 'repo_delete' },
+    });
+  });
+
+  it('answers nothing when no word matches, and says when the match is weak', async () => {
+    const search = searchOf(INDEX);
+    expect(await search.search('zebra')).toEqual({ commands: [], also: [], docs: [], weak: true });
+    expect((await search.search('how do I')).commands).toEqual([]);
+    expect((await search.search('zebra giraffe lion copy')).weak).toBe(true);
+    expect((await search.search('copy a repository')).weak).toBe(false);
   });
 
   it('reads the index once, on the first search', async () => {
@@ -117,7 +113,55 @@ describe('createKnowledgeSearch', () => {
       .mockResolvedValue(INDEX);
     const search = createKnowledgeSearch(read);
     await expect(search.search('fork')).rejects.toThrow();
-    expect(nameOf((await search.search('fork', 'commands'))[0])).toBe('repo fork');
+    expect(pathsOf(await search.search('fork'))[0]).toBe('repo fork');
+  });
+});
+
+describe('searchAnswer', () => {
+  const entry = (n: number, run: SearchIndex['commands'][number]['run']) => ({
+    path: `repo verb${n}`,
+    purpose: 'Does a thing to a repository. '.repeat(10),
+    notFor: [],
+    signature: '<ref> [--long <value>]',
+    example: 'rdc repo verb',
+    run,
+  });
+  const full: Found = {
+    commands: [
+      entry(1, { kind: 'tool', tool: 'repo_verb1' }),
+      entry(2, { kind: 'handoff', line: 'rdc repo verb2 shop', reason: 'no tool' }),
+      entry(3, { kind: 'terminal', reason: 'a person only' }),
+    ],
+    also: [4, 5, 6, 7].map((n) => ({ path: `repo verb${n}`, purpose: 'Another. '.repeat(30) })),
+    docs: [1, 2, 3].map((n) => ({
+      title: 'Page',
+      heading: `Part ${n}`,
+      url: `/en/docs/page#part-${n}`,
+      text: 'Some words about it. '.repeat(57),
+    })),
+    weak: false,
+  };
+
+  it('says whether to run it, hand its line over, or that it is terminal only', () => {
+    const { commands, docs } = JSON.parse(searchAnswer(full, 'any'));
+    expect(commands.map((c: { how: string }) => c.how)).toEqual(['run', 'handoff', 'terminal']);
+    expect(commands[0].tool).toBe('repo_verb1');
+    expect(commands[1].line).toBe('rdc repo verb2 shop');
+    expect(docs[0].url).toMatch(/^https:\/\/[^/]+\/en\/docs\/page#part-1$/);
+  });
+
+  it('never passes the cap of its kind, and keeps the best hit', () => {
+    for (const kind of ['any', 'commands', 'docs'] as const) {
+      const text = searchAnswer(kind === 'docs' ? { ...full, commands: [], also: [] } : full, kind);
+      expect(text.length).toBeLessThanOrEqual(ANSWER_MAX_CHARS[kind]);
+      expect(text).toMatch(kind === 'docs' ? /part-1/ : /repo verb1/);
+    }
+  });
+
+  it('tells the model what to do with no match or a weak one', () => {
+    const none = { commands: [], also: [], docs: [], weak: true };
+    expect(JSON.parse(searchAnswer(none, 'any'))).toEqual({ note: NO_MATCH });
+    expect(JSON.parse(searchAnswer({ ...full, weak: true }, 'any')).note).toMatch(/Weak match/);
   });
 });
 
