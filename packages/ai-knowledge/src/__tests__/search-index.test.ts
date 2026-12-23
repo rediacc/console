@@ -85,6 +85,20 @@ describe('what the chat can do with a command', () => {
     expect(lineOf(example('rdc repo resize shop'))).toBe('rdc repo resize <ref> --size <size>');
   });
 
+  it('is found by the everyday words of a command without a card, and a word for no command fails', () => {
+    const words = { 'term connect': ['open a terminal'] };
+    const [entry] = commandsOf([command('term connect')], [], new Map(), words);
+    expect(entry?.terms).toContain('open a terminal');
+    expect(() =>
+      commandsOf([command('term connect')], [], new Map(), { 'term gone': ['x'] })
+    ).toThrow(/term gone/);
+    // A card has its own words: two sources for one command would drift apart.
+    const cards = new Map([['term connect', card()]]);
+    expect(() => commandsOf([command('term connect')], [], cards, words)).toThrow(
+      /term connect.*card/
+    );
+  });
+
   it('fails the build for a card with neither a tool, nor words of its own, nor a command', () => {
     expect(() => runOf(undefined, card(), NO_TOOLS, 'repo gone')).toThrow(
       /repo gone.*no chat tool/

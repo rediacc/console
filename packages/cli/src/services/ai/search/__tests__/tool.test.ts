@@ -18,6 +18,10 @@ describe('the search tool over the real index', () => {
     ['set a secret on a repo', 'repo secret set'],
     ['give a repo access to the GPU', 'repo gpu grant'],
     ['schedule a nightly backup', 'backup schedule'],
+    ['terminal', 'term connect'],
+    ['ssh to a machine', 'term connect'],
+    ['reach the database port locally', 'repo tunnel'],
+    ['transfer a folder to the repository', 'repo sync upload'],
   ])('%s: hands over a line the chat cannot run', async (query, path) => {
     const { answer } = await ask(query);
     const hit = answer.commands.find((c: { cmd?: string; line: string }) =>
