@@ -276,6 +276,8 @@ def test_one_work_cron_is_the_shape_and_a_second_one_fires(wl):
 
 def test_check_quiet_accepts_a_proven_silent_stop_and_still_refuses_a_dead_hook(wl):
     """With the poll-backoff advisory gone, a clean stop is a zero-byte allow, so `wlfix.check_quiet` accepts silence when the battery provably ran (exit 0 and a rewritten `.lastevent-`). The FIRE leg keeps the anti-vacuity guard honest: a hook that no-ops before the battery (GITHUB_ACTIONS=true) is also silent, and must still be refused."""
+    # A real checkout, as every session stands in one: the placeholder `.git` of `Fixture.setup` has no HEAD, and the drainer's revive check says so on every stop.
+    wl.reg_repo()
     wl.brief_now()
     wl.hand_now()
     wl.say("all done")

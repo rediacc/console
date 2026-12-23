@@ -609,6 +609,8 @@ DEADCODE_CONSUMERS = (
     wlfix.STOP_DIR.parents[2] / ".ci" / "rediacc_ci" / "quality" / "plan_folders.py",
     # `wl_boxready.wire_tagged` is called from the plan-groups gate, which finds each group's switch-on box with it (merge groups D2).
     wlfix.STOP_DIR.parents[2] / ".ci" / "rediacc_ci" / "quality" / "plan_groups.py",
+    # `wl_tickproven.dep_refusal` is called from the proof cycle, which asks `--plan-tick`'s own gate which verified boxes still wait on a prerequisite.
+    wlfix.STOP_DIR.parents[2] / ".ci" / "rediacc_ci" / "dev" / "proof_cycle.py",
 )
 
 

@@ -146,6 +146,8 @@ def test_146c_zero_actionable_is_silent_and_one_real_item_brings_the_guide_back(
 
     Until 2026-09-24 this fixture was never silent on its first stop, because a repo with no request traffic tripped the poll-backoff advisory, and a planted foreign request had to reset that clock first. With the poll layer gone the first stop is already the zero-byte case.
     """
+    # A real checkout, as every session stands in one: the placeholder `.git` of `Fixture.setup` has no HEAD, and the drainer's revive check says so on every stop.
+    wl.reg_repo()
     wl.brief_now()
     wl.hand_now()
     wl.say("all done")

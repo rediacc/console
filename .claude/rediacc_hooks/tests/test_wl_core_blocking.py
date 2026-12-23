@@ -112,6 +112,8 @@ def test_08_completed_tasks_are_not_remaining_work(wl):
 
 def test_09_focus_off_puts_every_violation_in_one_block(wl):
     """v13 made the FOCUSED single-check block the default, and since agent/plans/PLAN-stop-hook-effort.md it is the only one (the WORKLIST_FOCUS=off dump is gone): one block still names every outstanding violation, the pick quoted and the rest named on one line each."""
+    # A real checkout, as every session stands in one: the placeholder `.git` of `Fixture.setup` has no HEAD, and the drainer's revive check says so on every stop.
+    wl.reg_repo()
     wl.say("nothing")
     wl.add_item("- [ ] (deadbeef) open thing")
     wl.add_item("- [?] (deadbeef) undefaulted q")

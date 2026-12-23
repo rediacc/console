@@ -1110,25 +1110,28 @@ def _failing(monkeypatch, verb):
 
 @pytest.mark.usefixtures("_branch_wide_search")
 def test_branch_copies_raises_when_the_cherry_pick_grep_fails(tmp_path, monkeypatch):
+    """The failed read comes FIRST: a found answer, the empty one too, is kept as a git fact of the range, so a failure after it is never reached. The control then proves the failure kept nothing."""
     repo, reviewed, pid = _dropped_world(tmp_path)
+    with monkeypatch.context() as broken:
+        _failing(broken, "log")
+        with pytest.raises(ValueError, match=r"git log --grep .* failed .*exit 128"):
+            R.branch_copies(str(repo), reviewed, pid)
     assert (
         R.branch_copies(str(repo), reviewed, pid) == []
     )  # control: the real read answers "no copy"
-    _failing(monkeypatch, "log")
-    with pytest.raises(ValueError, match=r"git log --grep .* failed .*exit 128"):
-        R.branch_copies(str(repo), reviewed, pid)
 
 
 @pytest.mark.usefixtures("_branch_wide_search")
 def test_branch_copies_raises_when_the_rev_list_fallback_fails(tmp_path, monkeypatch):
     repo, reviewed, pid = _dropped_world(tmp_path)
     monkeypatch.setattr(R, "_range_patch_ids", lambda _repo, _rng: None)
+    with monkeypatch.context() as broken:
+        _failing(broken, "rev-list")
+        with pytest.raises(ValueError, match=r"git rev-list .* failed .*exit 128"):
+            R.branch_copies(str(repo), reviewed, pid)
     assert (
         R.branch_copies(str(repo), reviewed, pid) == []
-    )  # control: the fallback answers "no copy"
-    _failing(monkeypatch, "rev-list")
-    with pytest.raises(ValueError, match=r"git rev-list .* failed .*exit 128"):
-        R.branch_copies(str(repo), reviewed, pid)
+    )  # control: the fallback answers "no copy", and the failure above kept no fact
 
 
 # `--review-mark` takes a finding id spelled with its repository label (`private/account:90df995f.1`, here `console:`), as the review listings and the stop report print it. The label must name the repository of the record, so a wrong label still refuses. CONTROL: the bare id and a bare id of another repository keep their old behaviour.

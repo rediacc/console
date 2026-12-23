@@ -165,6 +165,8 @@ def test_p02_a_one_line_advisory_is_delivered_and_a_body_stays_queued(wl):
 
 def test_p02_the_digest_is_capped_at_six_lines(wl):
     """At most six sections are named; the rest are counted, never dropped."""
+    # A real checkout, as every session stands in one: the placeholder `.git` of `Fixture.setup` has no HEAD, and the drainer's revive check says so on every stop.
+    wl.reg_repo()
     three_rotating(wl)
     wl.run()
     plant_outq(wl, [outq_entry("adv%d" % i, "body %d\nmore" % i, 2, i) for i in range(1, 10)])

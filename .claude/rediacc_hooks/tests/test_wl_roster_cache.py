@@ -249,6 +249,11 @@ def test_roster_cache_lives_under_the_git_common_dir(tmp_path):
 # ---- incremental edit paths -------------------------------------------------------------------
 
 
+def loose_key(jsonl):
+    """The cache key of the non-strict reading: the strict and the loose reading of one transcript keep an entry each (`edit_paths_cached`)."""
+    return str(jsonl) + "#loose"
+
+
 @pytest.mark.parametrize("strict", [False, True])
 def test_cached_edit_paths_equal_the_whole_read_through_growth(tmp_path, strict):
     jsonl = tmp_path / "agent-e.jsonl"
@@ -274,7 +279,7 @@ def test_a_trailing_line_without_newline_is_read_but_not_consumed(tmp_path):
     _write(jsonl, [edit(ROOT + "/a.py"), edit(ROOT + "/c.py")], newline=False)
     assert wl_roster.edit_paths_cached(jsonl, ROOT, cache) == {"a.py", "c.py"}
     assert wl_roster.edit_paths(jsonl, ROOT) == {"a.py", "c.py"}
-    ent = cache.get("edits", str(jsonl))
+    ent = cache.get("edits", loose_key(jsonl))
     assert ent["off"] < jsonl.stat().st_size
     assert ent["paths"] == ["a.py"]
     # The newline arrives with the next record; the half line is consumed once, then.
@@ -291,7 +296,7 @@ def test_a_replaced_or_shrunk_transcript_is_read_again_from_zero(tmp_path):
     assert wl_roster.edit_paths_cached(jsonl, ROOT, cache) == {"old1.py", "old2.py"}
     # Shrunk in place: the saved offset lies past the end.
     _write(jsonl, [edit(ROOT + "/n.py")], mode="w")
-    assert jsonl.stat().st_size < cache.get("edits", str(jsonl))["off"]
+    assert jsonl.stat().st_size < cache.get("edits", loose_key(jsonl))["off"]
     assert wl_roster.edit_paths_cached(jsonl, ROOT, cache) == {"n.py"}
     # Replaced by a new file (new inode) LONGER than the old offset: still read from 0.
     fresh = tmp_path / "agent-r.new"

@@ -95,6 +95,22 @@ def with_stubs(env):
     return env
 
 
+def refresh_index(env):
+    """Fill the stat data of the private index `env` names, so a guard's `git diff` against it answers in milliseconds.
+
+    An index fresh from `git read-tree` holds no stat data, and the first `git diff` on it hashes every tracked file: 4.8 s at load 20 on 2026-12-23. On a busier machine it can pass `hookio.CHILD_TIMEOUT_S`, where the guard reads "git could not answer" and stays silent. Exit 1 only says that some path really differs from the index, which another session's edits in this checkout do.
+    """
+    done = subprocess.run(
+        ["git", "-C", str(ROOT), "update-index", "-q", "--refresh"],
+        check=False,
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=240,
+    )
+    assert done.returncode in {0, 1}, "git update-index --refresh: %s" % done.stderr
+
+
 def make_clean_index():
     """A private git index holding exactly HEAD, so no staged path can differ from the work tree.
 
@@ -118,6 +134,7 @@ def make_clean_index():
         env=env,
         timeout=60,
     )
+    refresh_index(env)
     return index
 
 
@@ -469,6 +486,7 @@ def stale_index_file(tmp_path):
         ).stdout.strip()
 
     git("read-tree", "HEAD")
+    refresh_index(env)
     blob = git(
         "hash-object", "-w", "--stdin", stdin="a version that is neither HEAD nor the disk\n"
     )
@@ -535,6 +553,40 @@ def test_stale_index_is_pinned_out_of_the_verdict_env(tmp_path, monkeypatch):
     new = run_collapsed("pre-bash", payload, env)
     assert "STALE INDEX" not in old[2] + new[2]
     assert old == new
+
+
+def stat_dirty_paths(index):
+    """The paths `index` holds no current stat data for (plumbing: `git diff-files` never refreshes, so each one is a file the next `git diff` has to hash)."""
+    out = subprocess.run(
+        ["git", "-C", str(ROOT), "diff-files", "--name-only"],
+        check=True,
+        capture_output=True,
+        text=True,
+        env={**os.environ, "GIT_INDEX_FILE": index},
+        timeout=60,
+    ).stdout
+    return set(out.split())
+
+
+def really_edited_paths():
+    """The tracked paths whose content differs from HEAD in the work tree, which no index refresh can clear: other sessions' edits in a shared checkout."""
+    out = subprocess.run(
+        ["git", "-C", str(ROOT), "diff", "--name-only", "HEAD"],
+        check=True,
+        capture_output=True,
+        text=True,
+        env={k: v for k, v in os.environ.items() if k != "GIT_INDEX_FILE"},
+        timeout=60,
+    ).stdout
+    return set(out.split())
+
+
+def test_the_private_indexes_carry_stat_data(tmp_path):
+    """Regression for the control that failed once in the full run of 2026-12-23 and passed alone: a guard's `git diff` gets 15 s (`hookio.CHILD_TIMEOUT_S`), an index fresh from `git read-tree` makes it hash the whole checkout (4.8 s at load 20), and past the deadline `warn_stale_index` stays silent, which reads as "the control did not build a stale index" (reproduced with a 1 s deadline)."""
+    index, target = stale_index_file(tmp_path)
+    assert stat_dirty_paths(index) - really_edited_paths() == {target}
+    # Built here, not `clean_index()`: that one is as old as its first use, and another session may have moved HEAD since.
+    assert stat_dirty_paths(make_clean_index()) - really_edited_paths() == set()
 
 
 def test_the_clean_index_is_exactly_head():
