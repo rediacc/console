@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: et
-sourceHash: "fd5bcfd1ae271216"
-sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
+sourceHash: "4fbfb4fe4b99e11f"
+sourceCommit: "973ea95e8926311fd8b046a50b75c8ab606d03ec"
 ---
 
 # Registreerimine ja sünkroonimine
@@ -32,8 +32,8 @@ Kui salv on tühi, külvab lubamine selle kohalikust konfiguratsioonist ja tõmb
 
 Server või CI-jooksja ilma brauserita registreeritakse masinasaladusega.
 
-1. Loo saladus lehel **Masinasaladused**, kui salv on avatud. `RM1-` saladus näidatakse üks kord koos ID-ga ja see on ulatatud organisatsioonile, meeskonnale või ühele konfiguratsioonile.
-2. Loo API token ulatusega `config:enroll`.
+1. Loo saladus lehel **Masinasaladused**, kui salv on avatud. `RM1-` saladus näidatakse üks kord koos ID-ga ja see kehtib portaalis valitud meeskonnale.
+2. Loo samale meeskonnale API token ulatusega `config:enroll`. Teise meeskonna tokeniga ei saa seda saladust kasutusele võtta.
 3. Registreeri:
 
 ```bash

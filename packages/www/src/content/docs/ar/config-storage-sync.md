@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: ar
-sourceHash: "fd5bcfd1ae271216"
-sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
+sourceHash: "4fbfb4fe4b99e11f"
+sourceCommit: "973ea95e8926311fd8b046a50b75c8ab606d03ec"
 ---
 
 # التسجيل والمزامنة
@@ -32,8 +32,8 @@ sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
 
 يُسجَّل الخادم أو مشغّل CI بلا متصفح بسر جهاز.
 
-1. أنشئ السر في صفحة **Machine secrets** والمخزن مفتوح القفل. يظهر السر `RM1-` مرة واحدة مع معرّفه، ونطاقه المؤسسة أو فريق أو إعداد واحد.
-2. أنشئ رمز API بنطاق `config:enroll`.
+1. أنشئ السر في صفحة **Machine secrets** والمخزن مفتوح القفل. يظهر السر `RM1-` مرة واحدة مع معرّفه، ونطاقه الفريق المحدد في البوابة.
+2. أنشئ رمز API بنطاق `config:enroll` للفريق نفسه. لا يستطيع رمز فريق آخر استخدام هذا السر للتسجيل.
 3. سجّل:
 
 ```bash

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: ko
-sourceHash: "fd5bcfd1ae271216"
-sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
+sourceHash: "4fbfb4fe4b99e11f"
+sourceCommit: "973ea95e8926311fd8b046a50b75c8ab606d03ec"
 ---
 
 # 등록과 동기화
@@ -32,8 +32,8 @@ sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
 
 브라우저가 없는 서버나 CI 러너는 머신 시크릿으로 등록합니다.
 
-1. 저장소의 잠금이 풀린 상태에서 **Machine secrets** 페이지에서 시크릿을 발급합니다. `RM1-` 시크릿은 id와 함께 한 번만 표시되며 조직, 팀, 또는 구성 하나로 범위가 정해집니다.
-2. `config:enroll` 범위의 API 토큰을 만듭니다.
+1. 저장소의 잠금이 풀린 상태에서 **Machine secrets** 페이지에서 시크릿을 발급합니다. `RM1-` 시크릿은 id와 함께 한 번만 표시되며 포털에서 선택한 팀으로 범위가 정해집니다.
+2. 같은 팀에서 `config:enroll` 범위의 API 토큰을 만듭니다. 다른 팀의 토큰으로는 이 시크릿을 등록할 수 없습니다.
 3. 등록합니다.
 
 ```bash

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: de
-sourceHash: "fd5bcfd1ae271216"
-sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
+sourceHash: "4fbfb4fe4b99e11f"
+sourceCommit: "973ea95e8926311fd8b046a50b75c8ab606d03ec"
 ---
 
 # Registrierung und Synchronisierung
@@ -32,8 +32,8 @@ Ist der Store leer, befüllt das Aktivieren ihn aus der lokalen Config und holt 
 
 Ein Server oder CI-Runner ohne Browser registriert sich mit einem Maschinen-Secret.
 
-1. Erzeugen Sie das Secret auf der Seite **Machine secrets**, während der Store entsperrt ist. Das `RM1-`-Secret wird einmal mit seiner ID angezeigt und gilt für die Organisation, ein Team oder eine Config.
-2. Erstellen Sie ein API-Token mit dem Scope `config:enroll`.
+1. Erzeugen Sie das Secret auf der Seite **Machine secrets**, während der Store entsperrt ist. Das `RM1-`-Secret wird einmal mit seiner ID angezeigt und gilt für das im Portal ausgewählte Team.
+2. Erstellen Sie für dasselbe Team ein API-Token mit dem Scope `config:enroll`. Mit dem Token eines anderen Teams lässt sich das Secret nicht registrieren.
 3. Registrieren Sie:
 
 ```bash

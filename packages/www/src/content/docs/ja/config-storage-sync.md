@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: ja
-sourceHash: "fd5bcfd1ae271216"
-sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
+sourceHash: "4fbfb4fe4b99e11f"
+sourceCommit: "973ea95e8926311fd8b046a50b75c8ab606d03ec"
 ---
 
 # 登録と同期
@@ -32,8 +32,8 @@ sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
 
 ブラウザーのないサーバーやCIランナーは、マシンシークレットで登録します。
 
-1. ストアのロックを解除した状態で、**Machine secrets**ページでシークレットを発行します。`RM1-`のシークレットはIDとともに一度だけ表示され、範囲は組織、チーム、または1つのconfigに限定されます。
-2. `config:enroll`スコープのAPIトークンを作成します。
+1. ストアのロックを解除した状態で、**Machine secrets**ページでシークレットを発行します。`RM1-`のシークレットはIDとともに一度だけ表示され、範囲はポータルで選択中のチームに限定されます。
+2. 同じチームで、`config:enroll`スコープのAPIトークンを作成します。別のチームのトークンでは、このシークレットを登録できません。
 3. 登録します。
 
 ```bash

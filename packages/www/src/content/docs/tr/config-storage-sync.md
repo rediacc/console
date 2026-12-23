@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: tr
-sourceHash: "fd5bcfd1ae271216"
-sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
+sourceHash: "4fbfb4fe4b99e11f"
+sourceCommit: "973ea95e8926311fd8b046a50b75c8ab606d03ec"
 ---
 
 # Kayıt ve eşitleme
@@ -32,8 +32,8 @@ Depo boşken etkinleştirme, depoyu yerel yapılandırmadan tohumlar ve gidiş d
 
 Tarayıcısı olmayan bir sunucu veya CI çalıştırıcısı, bir makine gizli değeriyle kaydolur.
 
-1. Depo kilitliyken **Machine secrets** sayfasında gizli değeri üretin. `RM1-` gizli değeri kimliğiyle birlikte bir kez gösterilir ve organizasyon, bir ekip veya tek bir yapılandırma kapsamındadır.
-2. `config:enroll` kapsamlı bir API token'ı oluşturun.
+1. Deponun kilidi açıkken **Machine secrets** sayfasında gizli değeri üretin. `RM1-` gizli değeri kimliğiyle birlikte bir kez gösterilir ve portalda seçili ekiple sınırlıdır.
+2. Aynı ekip için `config:enroll` kapsamlı bir API token'ı oluşturun. Başka bir ekibin token'ı bu gizli değerle kayıt yapamaz.
 3. Kaydolun:
 
 ```bash

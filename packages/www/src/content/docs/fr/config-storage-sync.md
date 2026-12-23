@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: fr
-sourceHash: "fd5bcfd1ae271216"
-sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
+sourceHash: "4fbfb4fe4b99e11f"
+sourceCommit: "973ea95e8926311fd8b046a50b75c8ab606d03ec"
 ---
 
 # Enrôlement et synchronisation
@@ -32,8 +32,8 @@ Lorsque le magasin est vide, l'activation l'alimente à partir de la configurati
 
 Un serveur ou un exécuteur de CI sans navigateur s'enrôle avec un secret de machine.
 
-1. Créez le secret sur la page **Secrets de machine** pendant que le magasin est déverrouillé. Le secret `RM1-` est affiché une seule fois avec son ID et est limité à l'organisation, à une équipe ou à une configuration.
-2. Créez un token d'API avec la portée `config:enroll`.
+1. Créez le secret sur la page **Secrets de machine** pendant que le magasin est déverrouillé. Le secret `RM1-` est affiché une seule fois avec son ID et est limité à l'équipe sélectionnée dans le portail.
+2. Créez un token d'API avec la portée `config:enroll` pour la même équipe. Le token d'une autre équipe ne peut pas enrôler ce secret.
 3. Enrôlez :
 
 ```bash

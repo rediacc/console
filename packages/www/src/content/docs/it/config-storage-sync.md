@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: it
-sourceHash: "fd5bcfd1ae271216"
-sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
+sourceHash: "4fbfb4fe4b99e11f"
+sourceCommit: "973ea95e8926311fd8b046a50b75c8ab606d03ec"
 ---
 
 # Registrazione e sincronizzazione
@@ -32,8 +32,8 @@ Quando lo store è vuoto, l'attivazione lo popola dalla configurazione locale e 
 
 Un server o un runner CI senza browser si registra con un segreto di macchina.
 
-1. Genera il segreto nella pagina **Machine secrets** mentre lo store è sbloccato. Il segreto `RM1-` viene mostrato una sola volta con il suo id ed è limitato all'organizzazione, a un team o a una sola configurazione.
-2. Crea un token API con l'ambito `config:enroll`.
+1. Genera il segreto nella pagina **Machine secrets** mentre lo store è sbloccato. Il segreto `RM1-` viene mostrato una sola volta con il suo id ed è limitato al team selezionato nel portale.
+2. Crea un token API con l'ambito `config:enroll` per lo stesso team. Il token di un altro team non può registrare il segreto.
 3. Registra:
 
 ```bash

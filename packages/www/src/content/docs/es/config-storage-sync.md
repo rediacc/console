@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: es
-sourceHash: "fd5bcfd1ae271216"
-sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
+sourceHash: "4fbfb4fe4b99e11f"
+sourceCommit: "973ea95e8926311fd8b046a50b75c8ab606d03ec"
 ---
 
 # Registro y sincronización
@@ -32,8 +32,8 @@ Cuando el almacén está vacío, al activarlo se siembra desde la configuración
 
 Un servidor o un runner de CI sin navegador se registra con un secreto de máquina.
 
-1. Genera el secreto en la página **Machine secrets** con el almacén desbloqueado. El secreto `RM1-` se muestra una sola vez con su id y su ámbito es la organización, un equipo o una configuración.
-2. Crea un token de API con el ámbito `config:enroll`.
+1. Genera el secreto en la página **Machine secrets** con el almacén desbloqueado. El secreto `RM1-` se muestra una sola vez con su id y su ámbito es el equipo seleccionado en el portal.
+2. Crea un token de API con el ámbito `config:enroll` para el mismo equipo. El token de otro equipo no puede registrar el secreto.
 3. Regístrate:
 
 ```bash

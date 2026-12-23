@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: zh
-sourceHash: "fd5bcfd1ae271216"
-sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
+sourceHash: "4fbfb4fe4b99e11f"
+sourceCommit: "973ea95e8926311fd8b046a50b75c8ab606d03ec"
 ---
 
 # 注册与同步
@@ -32,8 +32,8 @@ sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
 
 没有浏览器的服务器或 CI 运行器使用机器密钥注册。
 
-1. 在存储处于解锁状态时，在 **Machine secrets** 页面生成密钥。`RM1-` 密钥连同其 ID 只显示一次，范围限于组织、某个团队或某一个配置。
-2. 创建带有 `config:enroll` 范围的 API 令牌。
+1. 在存储处于解锁状态时，在 **Machine secrets** 页面生成密钥。`RM1-` 密钥连同其 ID 只显示一次，范围限于门户中选定的团队。
+2. 为同一团队创建带有 `config:enroll` 范围的 API 令牌。其他团队的令牌无法注册该密钥。
 3. 注册：
 
 ```bash

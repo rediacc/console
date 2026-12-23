@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: pt
-sourceHash: "fd5bcfd1ae271216"
-sourceCommit: "47659c6c80c69b7d26dbb7e2e50c4ee974a79f8a"
+sourceHash: "4fbfb4fe4b99e11f"
+sourceCommit: "973ea95e8926311fd8b046a50b75c8ab606d03ec"
 ---
 
 # Inscrição e sincronização
@@ -32,8 +32,8 @@ Quando o armazenamento está vazio, ativar semeia-o a partir da configuração l
 
 Um servidor ou runner de CI sem navegador inscreve-se com um segredo de máquina.
 
-1. Emita o segredo na página **Machine secrets** com o armazenamento desbloqueado. O segredo `RM1-` é mostrado uma vez com o seu id e tem o âmbito da organização, de uma equipa ou de uma configuração.
-2. Crie um token de API com o âmbito `config:enroll`.
+1. Emita o segredo na página **Machine secrets** com o armazenamento desbloqueado. O segredo `RM1-` é mostrado uma vez com o seu id e tem o âmbito da equipa selecionada no portal.
+2. Crie um token de API com o âmbito `config:enroll` para a mesma equipa. O token de outra equipa não pode registar o segredo.
 3. Inscreva:
 
 ```bash
