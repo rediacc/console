@@ -514,7 +514,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-cluster-live-proofs.md` | proposed | 88 | 8 | 10 | 24898 |
 | `agent/plans/PLAN-cncf-conformance.md` | approved | 60 | 3 | 2 | 10790 |
 | `agent/plans/PLAN-cold-path.md` | compacted | 52 | 0 | 0 | 4022 |
-| `agent/plans/PLAN-comparison-import.md` | approved | 52 | 3 | 5 | 8114 |
+| `agent/plans/PLAN-comparison-import.md` | approved | 53 | 2 | 6 | 8584 |
 | `agent/plans/PLAN-completion-strategy.md` | compacted | 39 | 0 | 0 | 3945 |
 | `agent/plans/PLAN-config-change-awareness.md` | approved | 216 | 2 | 18 | 41774 |
 | `agent/plans/PLAN-config-editor.md` | approved | 50 | 0 | 9 | 11750 |
@@ -607,7 +607,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-land-queue-speed-2.md` | approved | 64 | 1 | 8 | 12555 |
 | `agent/plans/PLAN-land-queue-speed.md` | approved | 62 | 0 | 9 | 13796 |
 | `agent/plans/PLAN-landing-all.md` | approved | 162 | 1 | 14 | 30321 |
-| `agent/plans/PLAN-landing-page-video-start.md` | approved | 42 | 5 | 1 | 5510 |
+| `agent/plans/PLAN-landing-page-video-start.md` | approved | 43 | 4 | 2 | 5879 |
 | `agent/plans/PLAN-lease-backlog.md` | approved | 50 | 0 | 8 | 9040 |
 | `agent/plans/PLAN-legal-wording-consistency.md` | draft | 84 | 0 | 10 | 13912 |
 | `agent/plans/PLAN-licensing-monthly-machines.md` | approved | 120 | 2 | 10 | 30996 |
