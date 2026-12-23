@@ -6,7 +6,10 @@
 
 import type { Profile } from '@rediacc/shared/ai';
 import { ProfileSchema } from '@rediacc/shared/ai';
-import { WK_ANTHROPIC_API_BASE } from '@rediacc/shared/config/well-known.generated';
+import {
+  WK_ANTHROPIC_API_BASE,
+  WK_CLAUDE_HAIKU_MODEL,
+} from '@rediacc/shared/config/well-known.generated';
 import type { ModelMessage } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, expectTypeOf, it } from 'vitest';
@@ -280,7 +283,7 @@ describe('what the judge call asks for', () => {
   };
 
   it('leaves room for thinking, and asks for low effort only of a model that takes it', async () => {
-    for (const model of ['claude-sonnet-5-6', 'claude-opus-5-6', 'claude-haiku-5-5']) {
+    for (const model of ['claude-sonnet-5-6', 'claude-opus-5-6', WK_CLAUDE_HAIKU_MODEL]) {
       expect(await sentTo(model)).toMatchObject({
         max_tokens: SHORT_ANSWER_MAX_OUTPUT_TOKENS,
         output_config: { effort: 'low' },

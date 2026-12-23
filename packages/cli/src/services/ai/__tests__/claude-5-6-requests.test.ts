@@ -9,6 +9,7 @@
 
 import type { Profile } from '@rediacc/shared/ai';
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
+import { WK_ANTHROPIC_API_BASE } from '@rediacc/shared/config/well-known.generated';
 import { jsonSchema, tool } from 'ai';
 import { describe, expect, it } from 'vitest';
 import { createRedactor } from '../../redact/redactor.js';
@@ -116,7 +117,7 @@ async function turn(
   const profile = {
     preset: 'anthropic',
     format: 'anthropic-messages',
-    baseURL: 'https://api.anthropic.com/v1',
+    baseURL: WK_ANTHROPIC_API_BASE,
     key: 'sk-ant-mock',
     authScheme: 'x-api-key',
     model,
