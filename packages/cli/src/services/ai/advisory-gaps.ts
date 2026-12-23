@@ -10,7 +10,7 @@ import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { shownRepositories } from './config-answer.js';
 
 interface CheckOutput {
-  data?: { rows?: { repo?: string }[]; failures?: { repo?: string }[]; notChecked?: string };
+  data?: { rows?: { repo?: string }[]; failures?: { repo?: string }[] };
 }
 
 function parsed(printed: string): CheckOutput | null {
@@ -23,21 +23,24 @@ function parsed(printed: string): CheckOutput | null {
 
 const bare = (ref: string): string => ref.split('@')[0] ?? ref;
 
-/** The output of a finished `advisory check` with the repositories it did not check; any other output as it is. */
-export function withUnchecked(
+/**
+ * The executor's note beside the output of a finished `advisory check`, or undefined when nothing is missing.
+ * It stands outside the fence, since the model rightly follows nothing inside it, so it holds only names of
+ * the config.
+ */
+export function uncheckedNote(
   printed: string,
   { pathKey, positionals }: Pick<AiApprovalCommand, 'pathKey' | 'positionals'>,
   config: RdcConfig | undefined
-): string {
-  if (pathKey !== 'advisory check' || !config) return printed;
-  const output = parsed(printed);
-  const { rows, failures = [] } = output?.data ?? {};
-  if (!output?.data || !Array.isArray(rows)) return printed;
+): string | undefined {
+  if (pathKey !== 'advisory check' || !config) return undefined;
+  const { rows, failures = [] } = parsed(printed)?.data ?? {};
+  if (!Array.isArray(rows)) return undefined;
+  const known = shownRepositories(config).map(({ name }) => name);
   const asked = [positionals['repo-ref'] ?? []].flat().map((ref) => bare(String(ref)));
-  const targets = asked.length > 0 ? asked : shownRepositories(config).map(({ name }) => name);
+  const targets = asked.length > 0 ? asked.filter((name) => known.includes(name)) : known;
   const reported = new Set([...rows, ...failures].map(({ repo }) => bare(repo ?? '')));
   const missing = targets.filter((name) => !reported.has(name));
-  if (missing.length === 0) return printed;
-  const notChecked = `${missing.join(', ')}: not running, so not checked. Say so to the user; a stopped repository may be affected too.`;
-  return JSON.stringify({ ...output, data: { ...output.data, notChecked } });
+  if (missing.length === 0) return undefined;
+  return `Not checked, since not running: ${missing.join(', ')}. Tell the user by name which were not checked; they may be affected too.`;
 }

@@ -7,7 +7,7 @@ import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
 import type { DecisionTarget } from '@rediacc/shared/policy';
 import type { DispatchOutcome, PreparedCommand } from '../../serve/command-dispatch.js';
 import { authorize, PolicyDenied, resolveExecutorTarget } from '../../serve/policy.js';
-import { withUnchecked } from '../advisory-gaps.js';
+import { uncheckedNote } from '../advisory-gaps.js';
 import { riskOf } from '../autonomy.js';
 import { configAnswer } from '../config-answer.js';
 import { isStateChanging, unknownRefProblem } from '../config-refs.js';
@@ -173,6 +173,16 @@ function envelopeFor(
   };
 }
 
+/** The executor's note about a finished command, when it has one (advisory-gaps.ts). */
+function noteBeside(
+  printed: string,
+  call: GuardCall,
+  config: AiToolContext['config']
+): { note?: string } {
+  const note = uncheckedNote(printed, call.command, config);
+  return note ? { note } : {};
+}
+
 /** The result of a read the saved config answers, which asks no machine; it passed every guard a dispatched one passes. */
 function fromConfig(
   ctx: AiToolContext,
@@ -236,7 +246,7 @@ export async function runAiTool(
     });
     const { result } = outcome;
     const status = runStatusOf(outcome);
-    const printed = withUnchecked(printedOutput(outcome, status), decided.call.command, ctx.config);
+    const printed = printedOutput(outcome, status);
     const shaped = shapeOutput(printed, {
       tool: spec.name,
       input,
@@ -250,6 +260,7 @@ export async function runAiTool(
       status,
       exitCode: result.exitCode,
       ...(result.errorCode ? { errorCode: result.errorCode } : {}),
+      ...noteBeside(printed, decided.call, ctx.config),
       ...shaped,
     });
   } finally {

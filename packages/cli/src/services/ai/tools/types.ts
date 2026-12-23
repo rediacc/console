@@ -74,6 +74,8 @@ export type AiToolResult =
       status: 'ok' | 'warnings' | 'failed';
       exitCode: number;
       errorCode?: string;
+      /** The executor's own words about the result, outside the fence: only what it wrote or the config holds. */
+      note?: string;
       /** The compact view of the command's redacted output, fenced (tool-results.ts). */
       output: Fenced;
       /** The stored result's handle, for `result_query`. */
