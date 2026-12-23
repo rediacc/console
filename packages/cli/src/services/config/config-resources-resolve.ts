@@ -8,6 +8,7 @@
  * and `config-resources.ts` stays under its max-lines budget.
  */
 
+import { archivedRecordOf } from '@rediacc/shared/config-slices';
 import { RESERVED_TAG } from '@rediacc/shared/ref';
 import type { ArchivedRepository, RepositoryConfig } from '../../types/index.js';
 import { parseRepoRef, RESERVED_GRAND_TAG } from '../../utils/config-schema.js';
@@ -134,9 +135,7 @@ export function buildArchivedRecord(repoKey: string, rec: RepositoryConfig): Arc
   const colon = repoKey.indexOf(':');
   const base = colon === -1 ? repoKey : repoKey.slice(0, colon);
   const tag = rec.tag ?? (colon === -1 ? RESERVED_GRAND_TAG : repoKey.slice(colon + 1));
-  const { secrets: _secrets, ...record } = rec;
-  void _secrets;
-  return { ...record, name: base, tag, deletedAt: new Date().toISOString() };
+  return archivedRecordOf(rec, base, tag, new Date().toISOString());
 }
 
 /** The live record an archived one restores to: the archive-only `name` and `deletedAt` fields dropped. */

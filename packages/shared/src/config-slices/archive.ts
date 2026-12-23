@@ -60,6 +60,23 @@ export function boundArchive(
   return fresh.filter((r) => !dropped.has(r));
 }
 
+/**
+ * The archive record of tag `tag` of family `name`, from its live record with the family's placement
+ * and the tag's runtime flattened in. A direct delete and an `archive` intent both build it here, so
+ * the two leave the same record. Deploy secrets are never archived (config-schema
+ * `ArchivedRepositorySchema`).
+ */
+export function archivedRecordOf(
+  live: Omit<ArchivedRepository, 'name' | 'tag' | 'deletedAt'> & { secrets?: unknown },
+  name: string,
+  tag: string,
+  deletedAt: string
+): ArchivedRepository {
+  const { secrets, ...record } = live;
+  void secrets;
+  return { ...record, name, tag, deletedAt };
+}
+
 /** The archive's identity of a record: one GUID can be archived, restored and archived again. */
 export const archiveKeyOf = (record: { repositoryGuid: string; deletedAt: string }): string =>
   `${record.repositoryGuid}\u0000${record.deletedAt}`;

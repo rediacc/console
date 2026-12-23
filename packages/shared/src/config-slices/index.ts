@@ -5,7 +5,12 @@
  * config-crypto/leaf-keys.ts.
  */
 
-export { ARCHIVE_RETENTION_DAYS, ARCHIVED_FORKS_PER_NAME, boundArchive } from './archive.js';
+export {
+  ARCHIVE_RETENTION_DAYS,
+  ARCHIVED_FORKS_PER_NAME,
+  archivedRecordOf,
+  boundArchive,
+} from './archive.js';
 export { documentFromSections, wireSections } from './document.js';
 export {
   cuttableLeaves,

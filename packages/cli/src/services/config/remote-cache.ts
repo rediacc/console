@@ -79,21 +79,40 @@ function mergeRepoStates(
 }
 
 /**
+ * This device's repo runtime without the tags the server copy dropped: held by the previous cache,
+ * absent from the pulled one. Another writer deleted them (a second device, or the save of a
+ * proxied delete), and their runtime went with them.
+ */
+function liveRepoStates(pulled: RdcConfig, local: RdcConfig): RepoStates | undefined {
+  const states = local.state?.repos;
+  if (states === undefined) return undefined;
+  const held = (config: RdcConfig, repo: string, tag: string): boolean =>
+    config.resources?.repositories?.[repo]?.tags[tag] !== undefined;
+  const live: RepoStates = {};
+  for (const [repo, tags] of Object.entries(states)) {
+    const kept = Object.entries(tags).filter(
+      ([tag]) => held(pulled, repo, tag) || !held(local, repo, tag)
+    );
+    if (kept.length > 0) live[repo] = Object.fromEntries(kept);
+  }
+  return live;
+}
+
+/**
  * The `state` a pulled copy leaves in the cache.
  *
  * - The pulled copy carries no `state` at all: it was pushed before state synced (T17), so the local
  *   state is kept whole, and the next push publishes it. This one-time migration is what keeps an
  *   upgrade from erasing every repo's networkId.
  * - Otherwise the pulled state wins, except `repos`, merged per repo and tag: a repo only this device
- *   has runtime for keeps it, and the pulled runtime wins for a repo both have.
+ *   has runtime for keeps it, and the pulled runtime wins for a repo both have. A tag the server
+ *   copy dropped loses its runtime (`liveRepoStates`).
  */
-function mergeState(
-  pulled: RdcConfig['state'],
-  local: RdcConfig['state']
-): RdcConfig['state'] | undefined {
-  if (pulled === undefined) return local;
-  if (local?.repos === undefined) return pulled;
-  return { ...pulled, repos: mergeRepoStates(pulled.repos, local.repos) };
+function mergeState(pulled: RdcConfig, local: RdcConfig): RdcConfig['state'] | undefined {
+  if (pulled.state === undefined) return local.state;
+  const repos = liveRepoStates(pulled, local);
+  if (repos === undefined) return pulled.state;
+  return { ...pulled.state, repos: mergeRepoStates(pulled.state.repos, repos) };
 }
 
 /**
@@ -120,7 +139,7 @@ export function overlayDeviceLocal(pulled: RdcConfig, local: RdcConfig): RdcConf
   }
 
   for (const pointer of DEVICE_LOCAL_POINTERS) overlayPointer(out, localDoc, pointer);
-  setOrDelete(out, 'state', mergeState(pulled.state, local.state));
+  setOrDelete(out, 'state', mergeState(pulled, local));
   return out as RdcConfig;
 }
 

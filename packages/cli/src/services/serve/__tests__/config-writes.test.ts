@@ -480,6 +480,13 @@ describe('a served command writes inside its slice', () => {
 });
 
 describe('the delete of a fork', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: NOW });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   const deleteF1 = () =>
     onSlice('repo delete', { positionals: { ref: 'shop:f1' } }, () =>
       configService.archiveRepository('shop:f1')
@@ -498,10 +505,57 @@ describe('the delete of a fork', () => {
         deletedAt: expect.any(String),
       },
     ]);
-    expect(intents?.intents.map((intent) => intent.pointer)).toEqual([
-      '/repositories/shop',
-      '/state/repos',
-    ]);
+    // The client drops the runtime of the tag itself, so the run sends no `/state/repos` of its own.
+    expect(intents?.intents.map((intent) => intent.pointer)).toEqual(['/repositories/shop']);
+  });
+
+  it.each([
+    ['a fork', 'shop:f1'],
+    ['the last tag of a family', 'blog:latest'],
+    ['a repository on a named datastore', 'data:latest'],
+  ])('archives %s with the record a direct delete writes, field for field', async (_what, key) => {
+    const write = () => configService.archiveRepository(key);
+    const served = await onSlice('repo delete', { positionals: { ref: key } }, write);
+    const direct = await run(wireSections(doc), write);
+    // Not through `stored`: the schema drops the runtime and placement of a record, which hid the poorer one.
+    const record = saved(served).resources?.deletedRepositories?.at(-1);
+    expect(record).toEqual(direct.document.resources?.deletedRepositories?.at(-1));
+    expect(record).toHaveProperty('networkId');
+    expect(record).toHaveProperty('placement');
+    expect(saved(served).state).toEqual(direct.document.state);
+  });
+
+  it("keeps the runtime another device recorded, and archives the tag's newest", async () => {
+    const served = await deleteF1();
+    const newest = structuredClone(served.sections);
+    const repos = (newest.state as { repos: Record<string, Record<string, unknown>> }).repos;
+    repos.shop.f9 = { networkId: 2912 };
+    repos.shop.f1 = { networkId: 2928 };
+    const after = saved(served, newest);
+    expect(after.state?.repos?.shop).toEqual({
+      latest: { networkId: 2816 },
+      f2: { networkId: 2848 },
+      f9: { networkId: 2912 },
+    });
+    expect(after.resources?.deletedRepositories?.at(-1)).toMatchObject({ networkId: 2928 });
+  });
+
+  it('is saved when another device removed the entry first, or it has no runtime', async () => {
+    const served = await deleteF1();
+    const gone = structuredClone(served.sections) as Record<string, Record<string, unknown>>;
+    delete (gone.repositories.shop as { tags: Record<string, unknown> }).tags.f1;
+    const after = saved(served, gone);
+    expect(after.resources?.deletedRepositories).toHaveLength(2);
+    expect(after.state?.repos?.shop).not.toHaveProperty('f1');
+
+    delete gone.repositories;
+    expect(saved(served, gone).resources?.deletedRepositories).toHaveLength(2);
+
+    const { state, ...bare } = served.sections;
+    expect(state).toBeDefined();
+    const record = saved(served, bare).resources?.deletedRepositories?.at(-1);
+    expect(record).toMatchObject({ repositoryGuid: guid(3), placement: { machine: 'prod' } });
+    expect(record).not.toHaveProperty('networkId');
   });
 
   it('keeps what another device archived or forked since the slice was cut', async () => {

@@ -251,6 +251,42 @@ describe('overlayDeviceLocal', () => {
     });
   });
 
+  it('drops the runtime of a tag the server copy no longer holds, and of a whole family', () => {
+    // A proxied `repo delete` is saved on the server copy; the cache kept `/state/repos/<name>/<tag>` (bench 2026-12-23).
+    const withRepos = (tags: string[], families: Record<string, unknown> = {}) => ({
+      resources: {
+        repositories: {
+          shop: {
+            ...FAMILY,
+            tags: Object.fromEntries(tags.map((tag) => [tag, { repositoryGuid: `guid-${tag}` }])),
+          },
+          ...families,
+        },
+      },
+    });
+    const mine = {
+      ...localDisk(),
+      ...withRepos(['latest', 'r4'], { blog: FAMILY }),
+      state: {
+        repos: {
+          shop: { latest: { networkId: 2816 }, r4: { networkId: 2832 } },
+          blog: { latest: { networkId: 2848 } },
+        },
+      },
+    } as unknown as RdcConfig;
+    const pulled = {
+      ...serverDoc(),
+      ...withRepos(['latest']),
+      state: { repos: { shop: { latest: { networkId: 2816 } } } },
+    } as unknown as RdcConfig;
+    expect(overlayDeviceLocal(pulled, mine).state).toEqual({
+      repos: { shop: { latest: { networkId: 2816 } } },
+    });
+    // Control: the server copy holds the tag but no runtime for it, so this device's own stays.
+    const held = { ...pulled, ...withRepos(['latest', 'r4']) } as unknown as RdcConfig;
+    expect(overlayDeviceLocal(held, mine).state?.repos?.shop).toHaveProperty('r4');
+  });
+
   it('drops a verifier the pull carries when local has none, without creating credentials', () => {
     const noCreds = { ...localDisk(), credentials: undefined } as unknown as RdcConfig;
     const withVerifier = { ...serverDoc(), credentials: { masterPasswordVerifier: 'x' } };

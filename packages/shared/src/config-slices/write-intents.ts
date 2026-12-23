@@ -15,13 +15,14 @@
  * THE ARCHIVE. `/deletedRepositories` is one leaf holding the credentials of every deleted
  * repository, so no slice of a delete carries it, and a run that wrote it whole would replace every
  * record it never saw. A delete therefore says `archive`: move this one tag of this family of its
- * slice into the archive. The client builds the record from its own newest copy, so the run supplies
- * no content, and it can name no repository outside its slice.
+ * slice into the archive. The client builds the record from its own newest copy (the tag's record,
+ * its family's placement and its runtime under `/state/repos`) and drops that runtime, so the run
+ * supplies no content, learns none it was not given, and can name no repository outside its slice.
  */
 
 import { leafPointer } from '../config-crypto/leaf-keys.js';
 import type { ArchivedRepository } from '../config-schema/schemas.js';
-import { archiveKeyOf, boundArchive } from './archive.js';
+import { archivedRecordOf, archiveKeyOf, boundArchive } from './archive.js';
 import { leafPointersOf } from './resolve.js';
 
 /** Move one tag of a repository family into the archive. */
@@ -42,6 +43,8 @@ export type WriteIntent =
 
 const ARCHIVE_SECTION = 'deletedRepositories';
 const REPOSITORIES_SECTION = 'repositories';
+/** The leaf of every repository's runtime, `{ <name>: { <tag>: runtime } }`. */
+const RUNTIME_POINTER = leafPointer('state', 'repos');
 
 /** The intents of one run, bound to the config and the version its slice was cut from. */
 export interface WriteIntents {
@@ -233,7 +236,8 @@ function isStructural(
 
 /**
  * Apply intents to sections, archives first, then deletes; the input is not mutated. An `archive` of
- * a tag these sections do not hold under its GUID is refused, unless the archive already has it.
+ * a tag that holds another GUID in these sections is refused, unless the archive already has the
+ * named one; a tag they no longer hold was removed by another writer first, and is no change.
  */
 export function applyWriteIntents(
   sections: Record<string, unknown>,
@@ -250,36 +254,70 @@ export function applyWriteIntents(
 }
 
 /**
- * Move one tag into the archive, in place, its record built from these sections. Deploy secrets are
- * never archived (config-schema `ArchivedRepositorySchema`). A family's last tag takes it along.
+ * Move one tag into the archive, in place, its record built from these sections, and drop its
+ * runtime. A family's last tag takes the family along.
  */
 function applyArchive(out: Record<string, unknown>, intent: ArchiveIntent): void {
   const { pointer, tag, repositoryGuid, deletedAt } = intent;
   const [section, name] = segmentsOf(pointer);
-  const archive = archiveOf(out);
-  const live = familyTags(out, pointer)?.[tag];
-  if (!isPlainObject(live) || live.repositoryGuid !== repositoryGuid) {
-    // Another writer archived it first, or this set was already saved: the record is there.
-    if (archive.some((record) => record.repositoryGuid === repositoryGuid)) return;
-    throw new WriteIntentRefusedError(pointer);
-  }
   if (section !== REPOSITORIES_SECTION || name === undefined) {
     throw new WriteIntentRefusedError(pointer);
   }
-  const { secrets, ...record } = live;
-  void secrets;
-  out[ARCHIVE_SECTION] = boundArchive([
-    ...archive,
-    { ...record, name, tag, deletedAt } as ArchivedRepository,
-  ]);
+  const archive = archiveOf(out);
+  const tags = familyTags(out, pointer);
+  const live = tags?.[tag];
+  if (!tags || live === undefined) {
+    takeRuntime(out, name, tag);
+    return;
+  }
+  if (!isPlainObject(live) || live.repositoryGuid !== repositoryGuid) {
+    // Archived before, and the tag was made again since: the record is there, and the new tag stays.
+    if (archive.some((record) => record.repositoryGuid === repositoryGuid)) return;
+    throw new WriteIntentRefusedError(pointer);
+  }
   const family = valueAt(out, pointer) as Record<string, unknown>;
-  const tags = { ...(family.tags as Record<string, unknown>) };
-  delete tags[tag];
+  const flat = {
+    ...live,
+    repositoryGuid,
+    ...(family.placement ? { placement: family.placement } : {}),
+    ...takeRuntime(out, name, tag),
+  };
+  out[ARCHIVE_SECTION] = boundArchive([...archive, archivedRecordOf(flat, name, tag, deletedAt)]);
+  putOrDelete(out, pointer, withoutKey(tags, tag), (rest) => ({ ...family, tags: rest }));
+}
+
+/** Remove the runtime of one tag from these sections, in place, and answer it. */
+function takeRuntime(
+  out: Record<string, unknown>,
+  name: string,
+  tag: string
+): Record<string, unknown> {
+  const repos = valueAt(out, RUNTIME_POINTER);
+  const tags = isPlainObject(repos) ? repos[name] : undefined;
+  if (!isPlainObject(repos) || !isPlainObject(tags) || !(tag in tags)) return {};
+  const runtime = tags[tag];
+  const rest = withoutKey(tags, tag);
+  const next =
+    Object.keys(rest).length === 0 ? withoutKey(repos, name) : { ...repos, [name]: rest };
+  putOrDelete(out, RUNTIME_POINTER, next);
+  return isPlainObject(runtime) ? runtime : {};
+}
+
+const withoutKey = (record: Record<string, unknown>, key: string): Record<string, unknown> =>
+  Object.fromEntries(Object.entries(record).filter(([name]) => name !== key));
+
+/** Set a leaf to `children` (as `wrap` shapes it), or delete the leaf when none are left. */
+function putOrDelete(
+  out: Record<string, unknown>,
+  pointer: string,
+  children: Record<string, unknown>,
+  wrap: (children: Record<string, unknown>) => unknown = (value) => value
+): void {
   applyOne(
     out,
-    Object.keys(tags).length === 0
+    Object.keys(children).length === 0
       ? { op: 'delete', pointer }
-      : { op: 'set', pointer, value: { ...family, tags } }
+      : { op: 'set', pointer, value: wrap(children) }
   );
 }
 
