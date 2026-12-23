@@ -5,11 +5,9 @@
  */
 
 import { DEFAULTS } from '@rediacc/shared/config';
-import { BAKED_IN_REGIONS } from '@rediacc/shared/regions';
 import { t } from '../../i18n/index.js';
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import type { MachineConfig } from '../../types/index.js';
-import { expectedAccountServerOrigin } from '../backup/backup-store-universe.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
 import { sftpConfigForMachine, withSharedOrPooledSftp } from '../machine/machine-connection.js';
@@ -29,13 +27,19 @@ import {
 } from './license-machine.js';
 import type { MachineOverLimit } from './license-machine-limit.js';
 import { monthlyMachinesRefusal, warnMachineOverLimit } from './license-machine-limit.js';
+import {
+  configAccountOrigin,
+  freeLicensesToAdopt,
+  renewalOrigin,
+  reposWithForeignLicenseOrigin,
+} from './license-origin.js';
 import { abuseRefusalHint } from './license-refusal.js';
 import type {
   RemoteRepoLicenseScanEntry,
   RepoBatchRecoveryFailureMode,
   RepoBatchRefreshResult,
 } from './license-types.js';
-import { getSubscriptionServerUrl, getSubscriptionTokenState } from './subscription-auth.js';
+import { getSubscriptionTokenState } from './subscription-auth.js';
 
 /** The failure text of a repo on the machine that the config does not track; the summary reports these as skipped, not failed. */
 export const UNTRACKED_REPO_ERROR =
@@ -241,82 +245,6 @@ export function refreshRepoLicensesBatch(
         options.adoptOrigin === true
       )
   );
-}
-
-/**
- * The config's account-server origin. A server URL that does not parse as a URL is refused: comparing a raw URL with
- * bare origins would count every licence as foreign and reissue all.
- */
-function configAccountOrigin(machineName: string): string {
-  const origin = expectedAccountServerOrigin();
-  if (origin) return origin;
-  throw new Error(
-    `Cannot compare the licences on ${machineName} with this config's account server: "${getSubscriptionServerUrl()}" is not a URL`
-  );
-}
-
-/** The origin of a licence's `renewalUrl`; one that does not parse stays as itself, so it is never the config's origin. */
-export function renewalOrigin(renewalUrl: string): string {
-  try {
-    return new URL(renewalUrl).origin;
-  } catch {
-    return renewalUrl;
-  }
-}
-
-/**
- * The scanned repos whose installed licence names an account-server origin other than the config's, from the
- * `currentRenewalUrl` the `license-scan` entry carries. The server compares dates only, so a fresh licence from another
- * origin (the config's account server moved) is never reissued unless the request drops its current dates. A licence
- * without a `renewalUrl` names no origin and is not counted.
- */
-export function reposWithForeignLicenseOrigin(
-  remoteRepos: RemoteRepoLicenseScanEntry[],
-  machineName: string
-): Set<string> {
-  const expected = configAccountOrigin(machineName);
-  const guids = new Set<string>();
-  for (const repo of remoteRepos) {
-    if (repo.currentRenewalUrl && renewalOrigin(repo.currentRenewalUrl) !== expected) {
-      guids.add(repo.repositoryGuid);
-    }
-  }
-  return guids;
-}
-
-/** The prefix of a FREE licence's subscription id (private/account free-license.service.ts). */
-const FREE_SUBSCRIPTION_ID_PREFIX = 'free:';
-
-/** A production account server: one of the regions in regions.json. Bench and every other server are not. */
-function isProductionOrigin(origin: string): boolean {
-  return BAKED_IN_REGIONS.some((region) => `https://${region.domain}` === origin);
-}
-
-/**
- * The foreign-origin repos whose licence is a FREE one that moves without `--adopt-origin`: an unregistered machine
- * takes FREE licences from the default region, and the user who later subscribes in another region must not be left
- * with them guarded. Only production to production counts: a bench-issued FREE licence, or a config that is not a
- * production region, keeps the guard, since bench shares the production signing key. A paid licence is never in it.
- * The scan entry's `currentSubscriptionId` decides FREE; an entry without it is not FREE.
- */
-export function freeLicensesToAdopt(
-  remoteRepos: RemoteRepoLicenseScanEntry[],
-  foreignOrigin: Set<string>,
-  machineName: string
-): Set<string> {
-  const guids = new Set<string>();
-  if (!isProductionOrigin(configAccountOrigin(machineName))) return guids;
-  for (const repo of remoteRepos) {
-    if (
-      foreignOrigin.has(repo.repositoryGuid) &&
-      repo.currentSubscriptionId?.startsWith(FREE_SUBSCRIPTION_ID_PREFIX) &&
-      repo.currentRenewalUrl &&
-      isProductionOrigin(renewalOrigin(repo.currentRenewalUrl))
-    ) {
-      guids.add(repo.repositoryGuid);
-    }
-  }
-  return guids;
 }
 
 // `identity_mismatch` joins `machine_mismatch`: after `backup snapshot --accept-identity-change` the image's UUID is new, an unexpired licence answers `unchanged` to a plain refresh, and the repository stays unmountable until the refresh window opens. Only a forced GUID is reissued.

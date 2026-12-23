@@ -8,7 +8,7 @@ vi.mock('../../backup/backup-store-universe.js', () => ({
   expectedAccountServerOrigin: () => WK_PREVIEW_SAMPLE_ORIGIN,
 }));
 
-import { reposWithForeignLicenseOrigin } from '../../account/license-batch.js';
+import { reposWithForeignLicenseOrigin } from '../../account/license-origin.js';
 import {
   buildDeleteCommand,
   buildLicenceListCommand,

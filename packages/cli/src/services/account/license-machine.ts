@@ -265,9 +265,8 @@ export async function readHeldLicenses(
     '--all-datastores --with-license --output json';
   const output = await sftp.exec(command).catch((error: unknown) => {
     const exit = /^Command exited with code \d+/.exec(error instanceof Error ? error.message : '');
-    throw new Error(
-      `Failed to read the installed licences: ${exit?.[0] ?? 'the command did not run'}`
-    );
+    const cause = exit ? exit[0] : 'the command did not run';
+    throw new Error(`Failed to read the installed licences: ${cause}`);
   });
   // A JSON parse error quotes the text it failed on, so the thrown message is this function's own.
   let parsed: unknown;

@@ -194,7 +194,7 @@ async function handleCheckout(
     // Mutating verb: derive the execution machine from the SOURCE family's placement (spec/03 §2.3), the working fork named by --from, else the base repo the commit belongs to. The shared handleForkAction accepts an optional
     // kubeCluster, so a kubernetes-world source forks with KUBECONFIG threaded;
     // a docker source leaves it unset and forks against the machine's daemon.
-    // The resolver gets the commit's own key with the typed @place, and refuses a contradicting one.
+    // The resolver gets the --from fork as typed, else the commit's own key with the typed @place, and refuses a contradicting one.
     const { repoKey, machineName, kubeCluster } = await resolveRepoRef(
       options.from ?? (named.place ? `${commitRef}@${named.place}` : commitRef)
     );

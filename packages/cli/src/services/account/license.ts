@@ -9,7 +9,6 @@ import { sftpConfigForMachine, withSharedOrPooledSftp } from '../machine/machine
 import { telemetryService } from '../telemetry/telemetry.js';
 import { accountServerFetch } from './account-client.js';
 import { readLocalMachineId } from './client-machine-id.js';
-import { freeLicensesToAdopt, reposWithForeignLicenseOrigin } from './license-batch.js';
 import {
   CPU_CEILING_EXCEEDED,
   type CpuCeilingStatus,
@@ -26,6 +25,7 @@ import {
   writeRepoLicense,
 } from './license-machine.js';
 import { monthlyMachinesRefusal } from './license-machine-limit.js';
+import { freeLicensesToAdopt, reposWithForeignLicenseOrigin } from './license-origin.js';
 import { abuseRefusalHint } from './license-refusal.js';
 import type {
   MachineActivationStatus,

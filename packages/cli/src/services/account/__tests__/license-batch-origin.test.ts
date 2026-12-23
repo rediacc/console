@@ -52,7 +52,8 @@ vi.mock('../subscription-auth.js', () => ({
   getSubscriptionTokenState: () => ({ kind: 'ready' }),
 }));
 
-import { refreshRepoLicensesBatch, reposWithForeignLicenseOrigin } from '../license-batch.js';
+import { refreshRepoLicensesBatch } from '../license-batch.js';
+import { reposWithForeignLicenseOrigin } from '../license-origin.js';
 
 const OLD = '11111111-1111-4111-8111-111111111111';
 const FRESH = '22222222-2222-4222-8222-222222222222';
