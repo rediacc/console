@@ -1369,7 +1369,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .ci/config/directive-quotes-allowlist.txt | 2 | prose only (no live entry) |
 | .ci/config/docker-npm-pin-exclusions.json | 1 | JSON value |
 | .ci/config/live-state-tables.json | 14 | JSON value |
-| .ci/config/override-range-exceptions.json | 2 | JSON value |
+| .ci/config/override-range-exceptions.json | 4 | JSON value |
 | .ci/config/pins.json | 25 | JSON value |
 | .ci/config/prose-style-rules.json | 13 | JSON value |
 | .ci/config/retired-terms.json | 16 | JSON value |
@@ -1411,7 +1411,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | biome-plugins/no-raw-select.grit | 1 | prose only (no live entry) |
 | biome-plugins/no-raw-table.grit | 1 | prose only (no live entry) |
 | knip.jsonc | 37 | // comment |
-| package.json | 24 | JSON value |
+| package.json | 26 | JSON value |
 | pyproject.toml | 67 | # comment |
 | scripts/ci-runner/gates.lock.json | 38 | JSON value |
 | scripts/data/shape-duplication-seed-advisory.json | 47 | JSON value |

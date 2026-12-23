@@ -327,7 +327,7 @@
     "flatted": ">=3.4.2",
     "smol-toml": ">=1.6.1",
     "h3": ">=1.15.11 <2",
-    "hono": ">=4.12.25",
+    "hono": ">=4.13.26 <5",
     "@hono/node-server": ">=1.19.13",
     "vite": ">=8.4.2 <9",
     "postcss": ">=8.5.34",
@@ -346,7 +346,9 @@
     },
     "linkify-it": ">=5.0.1",
     "brace-expansion@^5.0.5": "5.0.12",
-    "cross-spawn": ">=7.1.0 <8"
+    "cross-spawn": ">=7.1.0 <8",
+    "css-select": ">=7.0.0 <8",
+    "css-what": ">=8.1.0 <9"
   },
   "_overridesReasons": {
     "body-parser": "BLOCKER: force 2.4.0 to clear GHSA-27r3-jxmh-p828 (DoS via trailing bytes after a compressed request body; vulnerable >=2.0.0 <2.4.0) on top of GHSA-v422-hmwv-36x6 (an invalid limit value silently disabling body-size enforcement, fixed in 2.3.0). express@5 declares body-parser ^2.2.1, which 2.4.0 satisfies, and the lockfile does not move on its own. 2.4.0 (published 2026-10-22) had aged past minimum-release-age when the scheduled audit on main went red (run 40066114421).",
@@ -356,7 +358,7 @@
     "flatted": "BLOCKER: force >=3.4.2 to pick up prototype pollution fix landed after vitest/@vitest transitive pin held older versions",
     "smol-toml": "BLOCKER: force >=1.6.1 to pick up DoS-via-commented-lines fix; astro toolchain otherwise pulls older transitive versions",
     "h3": "BLOCKER: bound >=1.15.11 <2 (unstorage 1.17.6 declares ^1.15.11) to include SSE carriage-return sanitization + path traversal fixes while the tree shares the one h3 major unstorage requires; an open >=1.15.9 resolved h3 2.0.8 outside that range",
-    "hono": "BLOCKER: force >=4.12.25 to carry the >=4.12.18 fixes plus serve-static path traversal (GHSA-wwfh-h76j-fc44), CORS wildcard reflection (GHSA-88fw-hqm2-52qc), Set-Cookie merge (GHSA-j6c9-x7qj-28xf), body-limit bypass (GHSA-rv63-4mwf-qqc2), and Lambda@Edge header drop (GHSA-wgpf-jwqj-8h8p); @modelcontextprotocol/sdk (now only via @anthropic-ai/claude-agent-sdk in packages/www) transitively pulls older hono; packages/cli uses hono and @hono/node-server directly",
+    "hono": "BLOCKER: force >=4.13.26 <5 to clear GHSA-fchq-xxfc-3c5m (the AWS Lambda adapters put an unchecked Host header into the request URL; patched in 4.13.26) and to carry the >=4.12.18 fixes plus serve-static path traversal (GHSA-wwfh-h76j-fc44), CORS wildcard reflection (GHSA-88fw-hqm2-52qc), Set-Cookie merge (GHSA-j6c9-x7qj-28xf), body-limit bypass (GHSA-rv63-4mwf-qqc2), and Lambda@Edge header drop (GHSA-wgpf-jwqj-8h8p); @modelcontextprotocol/sdk (now only via @anthropic-ai/claude-agent-sdk in packages/www) transitively pulls older hono; packages/cli uses hono and @hono/node-server directly. Bounded <5 because @modelcontextprotocol/sdk declares hono ^4.11.4",
     "@hono/node-server": "BLOCKER: force >=1.19.13 to pair with hono >=4.12.25 override; pre-1.19 cannot start against hono 4.12.x",
     "vite": "BLOCKER: bound >=8.4.2 <9 (astro 7.5.1 declares ^8.4.2) so the whole tree shares the one vite major astro 7 requires (astro ^8.0.13, @astrojs/react ^8.3.0) and carries the dev-server path-traversal + fs.deny fixes; vitest 5 declares vite ^6.4.0 || ^7.0.0 || ^8.0.0, so the cli/shared/provisioning/e2e-tests vitest suites run on the same copy. Bounded <9 so an untested vite major is never adopted implicitly",
     "postcss": "BLOCKER: force >=8.5.34 (vite 8.4.2 declares ^8.5.34) to include GHSA-qx2v-qp2m-jg93 XSS-via-unescaped-style-tag and GHSA-r28c-9q8g-f849 sourceMappingURL path-traversal (arbitrary .map file disclosure, patched 8.5.18) fixes; vite/marpit transitives otherwise hold tree at 8.5.8",
@@ -372,7 +374,9 @@
     "brace-expansion@^5.0.5": "BLOCKER: clear GHSA-3jxr-9vmj-r5cp and GHSA-mh99-v99m-4gvg (unbounded expansion LENGTH — expand() caps the result count but not each result's size, so chained brace groups OOM the process; vulnerable <=5.0.7, patched 5.0.8) plus GHSA-rgw5-rvv9-x895 (the 5.0.8 maxLength mitigation was incomplete, intermediate arrays stayed unbounded; completed in 5.0.9), raised to 5.0.12 for GHSA-q2hr-2g5m-vwhr (quadratic `{a},b}` rewrite, patched 5.0.10), GHSA-qhr7-859c-m2p7 (recursion on nested groups, patched 5.0.11) and GHSA-6j4f-fj2g-mc7p (recursion in parseCommaParts, patched 5.0.12), all scoped >=4.0.0 so the ^1.1.7 pin is unaffected, for the single top-level minimatch@10 edge that requests ^5.0.5. This consumer expects the v5 named-export API, so it stays on the v5 line — kept separate from the ^1.1.7 override above so neither consumer is forced across brace-expansion's v4->v5 export-shape break.",
     "qs": "BLOCKER: force >=6.16.1. 6.16.0 cleared GHSA-x5fp-wj9c-mxmx (arrayLimit/throwOnLimitExceeded bypass via bracket-key comma parsing, affected >=6.14.2 <=6.15.3) and GHSA-4mjr-xmp4-gh2g (stringify DoS via a non-callable constructor.isBuffer, affected >=2.2.5 <6.16.0); both reach PRODUCTION deps, where the audit gate has zero tolerance, through express (qs ^6.14.0) and body-parser. The floor is 6.16.1 because body-parser 2.4.0 declares qs ^6.16.1, and an override floor below a dependent's own range leaves npm resolving a version that dependent never accepted. Bounded <7 because no 7.x exists and an unbounded range would adopt an untested major into express's query parser.",
     "cross-spawn": "BLOCKER: bound >=7.1.0 <8 to clear GHSA-ghv9-86vm-4v8m (command injection when spawning batch files on Windows; vulnerable >=7.0.0 <7.1.0). @modelcontextprotocol/client and @modelcontextprotocol/sdk declare cross-spawn ^7.0.5, which 7.1.x satisfies, and the lockfile does not move on its own. 7.1.0 was published 2026-11-28, past the release-age window.",
-    "ws": "BLOCKER: force >=8.23.0 <9 to clear GHSA-37g9-w4hg-h9qr; the lock held 8.21.0 under transitive consumers, and the bound keeps the tree on the one ws major they declare"
+    "ws": "BLOCKER: force >=8.23.0 <9 to clear GHSA-37g9-w4hg-h9qr; the lock held 8.21.0 under transitive consumers, and the bound keeps the tree on the one ws major they declare",
+    "css-select": "BLOCKER: force >=7.0.0 <8, the first css-select on domutils ^4, to clear the domutils advisories GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr, GHSA-qx47-vpjg-465w, GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj and GHSA-pvqx-4ghw-x6gp (affected <=4.0.2, patched in 4.1.0; no fixed 3.x exists). The only consumer is svgo 4.1.0, the latest release, through astro in packages/www; it declares css-select ^6.0.0 and calls only is, selectAll and selectOne, which give the same output on 7.0.0. Retire when an svgo release declares css-select ^7",
+    "css-what": "BLOCKER: force >=8.1.0 <9 to clear GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff (affected >=3.0.0 <8.1.0; no fixed 7.x exists). The consumers are css-select 7, which declares css-what ^8.0.0, and svgo 4.1.0, which declares ^7.0.0 and calls only parse and isTraversal, which give the same output on 8.1.0. Retire when an svgo release declares css-what ^8.1.0"
   },
   "allowScripts": {
     "ssh2": true,
