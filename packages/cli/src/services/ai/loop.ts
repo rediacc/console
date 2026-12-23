@@ -587,7 +587,8 @@ export function withLedger(
   const at = messages.findLastIndex((m) => m.role === 'user');
   const target = messages[at];
   if (target?.role !== 'user') return { messages, system: `${SYSTEM_PROMPT}\n\n${ledger}` };
-  const block = { type: 'text' as const, text: ledger };
+  // Some chat templates join the parts of a message with nothing between them: "delete shop" read as "delete shopToday".
+  const block = { type: 'text' as const, text: `\n\n${ledger}` };
   const content =
     typeof target.content === 'string'
       ? [{ type: 'text' as const, text: target.content }, block]

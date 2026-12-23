@@ -42,7 +42,11 @@ async function sentAt(now: string, more: { context?: string; utcOffsetMinutes?: 
     ...more,
   });
   const prompt = model.doStreamCalls[0]?.prompt ?? [];
-  return { system: prompt[0]?.content, user: JSON.stringify(prompt.at(-1)?.content) };
+  return {
+    system: prompt[0]?.content,
+    user: JSON.stringify(prompt.at(-1)?.content),
+    parts: (prompt.at(-1)?.content ?? []) as { text: string }[],
+  };
 }
 
 describe('clockLine', () => {
@@ -62,6 +66,12 @@ describe('clockLine', () => {
 });
 
 describe('a turn', () => {
+  it('keeps the line apart from the words, since some models join the parts of a message as they are', async () => {
+    const { parts } = await sentAt('2026-12-23T13:05:00Z');
+    const joined = parts.map((p) => p.text).join('');
+    expect(joined).toBe("restore yesterday's backup\n\nToday is Wednesday 2026-12-23, UTC.");
+  });
+
   it('carries the date with a first message, which has no ledger yet', async () => {
     const { user } = await sentAt('2026-12-23T13:05:00Z');
     expect(user).toContain('Today is Wednesday 2026-12-23, UTC.');
