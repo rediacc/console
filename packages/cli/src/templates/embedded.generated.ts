@@ -234,6 +234,8 @@ info() {
       - ACCOUNT_BACKUP_S3_ACCESS_KEY_ID=\${ACCOUNT_BACKUP_S3_ACCESS_KEY_ID:-\${RUSTFS_ACCESS_KEY:?set in secrets.env}}
       - ACCOUNT_BACKUP_S3_SECRET_ACCESS_KEY=\${ACCOUNT_BACKUP_S3_SECRET_ACCESS_KEY:-\${RUSTFS_SECRET_KEY:?set in secrets.env}}
       - PUBLIC_SITE_URL=\${PUBLIC_SITE_URL:-https://\${ELITE_DOMAIN}}
+      - WEBAUTHN_RP_ID=\${WEBAUTHN_RP_ID:-}
+      - WEBAUTHN_ORIGIN=\${WEBAUTHN_ORIGIN:-}
       - ACCOUNT_BACKUP_S3_PUBLIC_ENDPOINT=\${ACCOUNT_BACKUP_S3_PUBLIC_ENDPOINT:-https://\${ELITE_STORE_DOMAIN}}
       - BACKUP_MAINTENANCE_INTERVAL_MS=\${BACKUP_MAINTENANCE_INTERVAL_MS:-21600000}
       - ACCOUNT_ED25519_PRIVATE_KEY=\${ACCOUNT_ED25519_PRIVATE_KEY:-}
@@ -334,7 +336,7 @@ info() {
   # (\`--fit off\`, \`-c\` as slots x context per slot, \`-ngl 999\`), so a misfit fails loudly instead of moving
   # layers to the CPU. The servers listen on the compose network only: no published port, no router label,
   # and a generated bearer key (AI_API_KEY, written to secrets.env) as a second lock. The GPU is the CDI
-  # grant \`rdc repo gpu grant\` made. The model files are data/ai/models/chat.gguf and embed.gguf.
+  # grant \`rdc repo gpu grant <repo> --device <cdi-name>\` made. The model files are data/ai/models/chat.gguf and embed.gguf.
   ai-chat:
     profiles: ["ai"]
     image: ghcr.io/ggml-org/llama.cpp:server-cuda-b13024@sha256:7f8c400f41fee1d7599f54a3a1a81d5b52043de14b4809ae6c10dac1e75ffd41
@@ -644,7 +646,7 @@ AI_CTX=
 AI_KV=
 AI_API_KEY=
 `,
-      'VERSION': `4
+      'VERSION': `5
 `,
     },
   },

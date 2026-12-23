@@ -73,6 +73,19 @@ rdc server status accounts.example.com
 
 Status shows health, tier, certificate and image. `--machine` and `--repo` name the target when the device has no install record for the domain.
 
+## Passkeys and config storage
+
+[Config storage](/en/docs/config-storage) needs passkeys, and a browser ties a passkey to the domain of the portal. The server takes both values from its public address, so an install with `--domain` needs no extra setting. Two variables in the server's `secrets.env` override them:
+
+| Variable | Value |
+|---|---|
+| `WEBAUTHN_ORIGIN` | The address people open the portal at, for example `https://accounts.example.com` |
+| `WEBAUTHN_RP_ID` | The domain passkeys are tied to: the host of that address or a parent domain of it |
+
+The server does not start with an override that cannot work, and the log names the value to correct. At an IP address or over plain HTTP, browsers offer no passkeys. The server then runs without config storage and logs why.
+
+Changing the domain later makes existing passkeys unusable. Members sign in to config storage again with their recovery kit and add a new passkey.
+
 ## Update
 
 | Component | Command |
