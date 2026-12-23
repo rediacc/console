@@ -19,7 +19,7 @@ import { debugEnabled } from '../../../utils/debug.js';
 import { formatStepDuration, getDoneLabel } from '../../../utils/timeline.js';
 import { outputService } from '../../core/output.js';
 import { currentRequestContext, writeStderr } from '../../core/request-context.js';
-import { renderJobEvent } from '../job-remote.js';
+import { renderJobEvent, renderJobEventDebug } from '../job-remote.js';
 import { shouldEchoRelayLive, writeWrappedToStderr } from '../output-lines.js';
 import type { ExecuteOptions, ExecuteResult, Executor, RenetEvent } from '../types.js';
 import {
@@ -273,6 +273,11 @@ async function runViaDaemon(options: ExecuteOptions, deps: ResolvedDeps): Promis
             // Parity with the direct path, which echoes renet's stderr live (local-executor echoStderrLive): render EVERY log event to our stderr. renderJobEvent's replay filter (error/warning only)
             // exists for detached-job replays; hiding info-level diagnostics
             // here made real failures unreadable, a renet child exited 1 and every explanatory line was an info-level log event.
+            if (frame.event.type === 'output') {
+              // A Rediaccfile's own echo is chatter (a verb whose output is its answer never runs here, see daemonEligible): beside `repo up -o json`'s result it left stdout unparseable (hostinger 2026-12-23).
+              renderJobEventDebug(frame.event);
+              return;
+            }
             routeLogEvent(frame.event, rememberLog, shouldEchoRelayLive(options));
           }
           return;

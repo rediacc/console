@@ -20,7 +20,6 @@
 import { BACKUP_DEFAULTS } from '@rediacc/shared/config';
 import { z } from 'zod';
 import type { SFTPClient } from '../../remote/sftp/index.js';
-import { getOutputFormat } from '../../utils/errors.js';
 import {
   formatStepDoneLine,
   formatStepProgressLine,
@@ -31,6 +30,7 @@ import {
 } from '../../utils/timeline.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
+import { isMachineReadable } from '../core/output-format.js';
 import { writeStderr, writeStdout } from '../core/request-context.js';
 import { REATTACH_BUDGET_MS } from '../jobs/attach.js';
 import { type MachineConnectionLease, machineConnections } from '../machine/machine-connection.js';
@@ -492,7 +492,7 @@ export function renderJobEvent(event: RenetEvent): void {
 
   // Route through the request context so a served follow writes into the request's buffer, not the container's terminal. On a laptop this is stdout.
   // Under `-o json` stdout is the one envelope, so step progress moves to stderr: a `⠋ Deleting repository...✔ Repository deleted` fragment ahead of `backup verify --restore-test`'s JSON left stdout unparseable (hostinger 2026-11-27).
-  if (line.stream === 'err' || (isStepEvent(event) && getOutputFormat() === 'json')) {
+  if (line.stream === 'err' || (isStepEvent(event) && isMachineReadable())) {
     writeStderr(line.text);
     return;
   }
@@ -519,7 +519,7 @@ export function renderJobEventDebug(event: RenetEvent): void {
   }
   const line = jobEventLine(event);
   if (!line) return;
-  if (line.stream === 'err' || getOutputFormat() === 'json') {
+  if (line.stream === 'err' || isMachineReadable()) {
     writeStderr(line.text);
     return;
   }

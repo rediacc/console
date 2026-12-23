@@ -207,14 +207,21 @@ describe('repo up|down|status stdout parity between a local run and --proxy', ()
     expect(run.proxiedOut).toBe('');
   });
 
-  it('repo up prints nothing on stdout either way, not the renet repository list', async () => {
+  it('repo up prints one result document on stdout either way, not the renet repository list', async () => {
     const run = await runBothWays(['repo', 'up', 'shop:px', '--no-start'], REPO_LIST);
 
     expect(run.localExit).toBe(0);
     expect(run.proxiedExit).toBe(0);
-    expect(run.proxiedOut).not.toContain('repositories');
     expect(run.proxiedOut).toBe(run.localOut);
-    expect(run.proxiedOut).toBe('');
+    expect(JSON.parse(run.localOut)).toMatchObject({
+      success: true,
+      data: {
+        repository: 'shop:px',
+        repositoryGuid: '22222222-2222-4222-8222-222222222222',
+        machine: 'm1',
+        action: 'mount',
+      },
+    });
   });
 
   it('repo status prints the record on stdout either way, as a single JSON document', async () => {

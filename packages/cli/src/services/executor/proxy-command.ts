@@ -160,6 +160,11 @@ export function paramsFromCommand(
   const params: Record<string, unknown> = {};
 
   for (const option of entry.options) {
+    if (!option.valueTaking && option.long.startsWith('no-')) {
+      // Commander stores `--no-start` as `start: false`, so the flag is read there: under its own name it never existed, and a proxied `repo up --no-start` started the services.
+      if (opts[optionKey(option.long.slice(3))] === false) params[option.long] = true;
+      continue;
+    }
     const value = opts[optionKey(option.long)];
     if (value === undefined) continue;
     // A switch the operator did not pass is absent, not false. Sending `false` would be harmless but noisy in the audit record of what was asked for.

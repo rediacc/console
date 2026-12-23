@@ -6,7 +6,7 @@
 
 import type { JobOverlap } from '@rediacc/shared/cli-contract/wire';
 import type { SFTPClient } from '../../remote/sftp/index.js';
-import { writeStdout } from '../core/request-context.js';
+import { writeProgress } from '../core/progress-output.js';
 import {
   type buildJobStartCommand,
   handleOverlaps,
@@ -125,7 +125,7 @@ class AttachReader {
     if (this.lineNo <= this.deliveredBefore) return;
     this.run.state.lines = this.lineNo;
     if (parsed.kind === 'event') this.run.onEvent(parsed.event, this.lineNo);
-    else if (parsed.text) writeStdout(`${parsed.text}\n`);
+    else if (parsed.text) writeProgress(`${parsed.text}\n`);
   }
 }
 

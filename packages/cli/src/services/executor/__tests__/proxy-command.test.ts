@@ -96,6 +96,18 @@ describe('paramsFromCommand', () => {
     expect(params).not.toHaveProperty('skipRouterRestart');
   });
 
+  it('sends a negated switch the operator gave, and nothing when it was not given', () => {
+    const entry = getCommand('repo up');
+    if (!entry) throw new Error('repo up is missing from the contract');
+    const up = (argv: string[]) => {
+      const command = new Command('up').option('--no-start').option('--no-wait').exitOverride();
+      return paramsFromCommand(entry, command.parse(argv, { from: 'user' }));
+    };
+
+    expect(up(['--no-start'])).toEqual({ 'no-start': true });
+    expect(up([])).toEqual({});
+  });
+
   it('sends nothing for a switch the operator did not pass', () => {
     const entry = getCommand('repo cat');
     if (!entry) throw new Error('repo cat is missing from the contract');

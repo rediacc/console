@@ -4,6 +4,7 @@ import { listCanaries } from '../services/cluster/repo-release.js';
 import { listReplicaSets } from '../services/cluster/repo-replicate.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
+import { isMachineReadable } from '../services/core/output-format.js';
 import { parseCapturedJson } from '../services/executor/renet-output.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
@@ -114,7 +115,7 @@ async function handleSingleRepoUp(ref: string, options: RepoUpSingleOptions): Pr
     await deployRepoKeyIfNeeded(repoKey, machineName);
   }
   // The DNS, certificate and URL steps ride the job's ticket and run once the containers are up (PLAN-detached-jobs J4).
-  await executeRepoFunction(
+  const result = await executeRepoFunction(
     functionName,
     repoKey,
     machineName,
@@ -130,6 +131,27 @@ async function handleSingleRepoUp(ref: string, options: RepoUpSingleOptions): Pr
       },
     },
     messages
+  );
+  // A failure printed its own error envelope, and a job handed back as a ticket has deployed nothing yet.
+  if (!result.success || result.state === 'running') return;
+  await printUpResult(repoKey, machineName, noStart ? 'mount' : 'up');
+}
+
+/**
+ * The deployed repository as data on stdout under a machine-readable `-o`, in the shape `repo create` answers with
+ * (`printCreateResult`), plus what was done. A terminal keeps the human timeline.
+ */
+async function printUpResult(
+  repository: string,
+  machine: string,
+  action: 'mount' | 'up'
+): Promise<void> {
+  const format = getOutputFormat();
+  if (!isMachineReadable(format)) return;
+  const repo = await configService.getRepository(repository);
+  outputService.print(
+    { repository, repositoryGuid: repo?.repositoryGuid, machine, action },
+    format
   );
 }
 

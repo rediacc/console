@@ -14,6 +14,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { outputService } from '../../core/output.js';
+import { setCurrentOutputFormat } from '../../core/output-format.js';
 import {
   createDaemonExecutor,
   type DaemonClientDeps,
@@ -41,7 +42,10 @@ function fakeExecutor(stdout = 'FROM_DAEMON'): { executor: Executor; calls: Exec
 }
 
 /** A fake executor that returns CLI-side provision steps in its result. */
-function fakeExecutorWithSteps(cliSteps: { name: string; duration_ms: number }[]): {
+function fakeExecutorWithSteps(
+  cliSteps: { name: string; duration_ms: number }[],
+  events: RenetEvent[] = []
+): {
   executor: Executor;
   calls: ExecuteOptions[];
 } {
@@ -51,6 +55,7 @@ function fakeExecutorWithSteps(cliSteps: { name: string; duration_ms: number }[]
     executor: {
       execute(options: ExecuteOptions): Promise<ExecuteResult> {
         calls.push(options);
+        for (const event of events) options.onEvent?.(event);
         return Promise.resolve({
           success: true,
           exitCode: 0,
@@ -321,10 +326,11 @@ suite('daemon-backed executor', () => {
   /** Run `options` through a daemon whose result carries `steps`, and return what reached stdout and stderr. */
   async function drawnSteps(
     options: ExecuteOptions,
-    steps: { name: string; duration_ms: number }[]
+    steps: { name: string; duration_ms: number }[],
+    events: RenetEvent[] = []
   ): Promise<{ stdout: string; stderr: string; result: ExecuteResult }> {
     const socketPath = tmpSocket();
-    const daemon = fakeExecutorWithSteps(steps);
+    const daemon = fakeExecutorWithSteps(steps, events);
     await startServer(socketPath, daemon.executor);
     const fallback = fallbackExecutor();
     const out: string[] = [];
@@ -386,6 +392,20 @@ suite('daemon-backed executor', () => {
     const { stdout, result } = await drawnSteps({ ...OPTIONS, captureOutput: true }, PROVISION);
     expect(stdout).toBe('');
     expect(result.stdout).toBe('DATA');
+  });
+
+  it("keeps a Rediaccfile's echo off stdout under -o json", async () => {
+    const echo: RenetEvent[] = [{ type: 'output', msg: 'drill up done' }];
+    setCurrentOutputFormat('json');
+    try {
+      const chatter = await drawnSteps(OPTIONS, [], echo);
+      expect(chatter.stdout).toBe('');
+      expect(chatter.stderr).toContain('drill up done');
+    } finally {
+      setCurrentOutputFormat('table');
+    }
+    // Control: a terminal still shows it.
+    expect((await drawnSteps(OPTIONS, [], echo)).stdout).toBe('drill up done\n');
   });
 
   it('draws no step line under --quiet, as the direct path draws none', async () => {
