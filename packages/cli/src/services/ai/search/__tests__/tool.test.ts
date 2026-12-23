@@ -20,7 +20,9 @@ describe('the search tool over the real index', () => {
     ['schedule a nightly backup', 'backup schedule'],
   ])('%s: hands over a line the chat cannot run', async (query, path) => {
     const { answer } = await ask(query);
-    const hit = answer.commands.find((c: { cmd: string }) => c.cmd.startsWith(`rdc ${path} `));
+    const hit = answer.commands.find((c: { cmd?: string; line: string }) =>
+      (c.cmd ?? c.line).startsWith(`rdc ${path} `)
+    );
     expect(hit).toMatchObject({ how: 'handoff', line: expect.stringMatching(`^rdc ${path}`) });
   });
 
@@ -40,4 +42,22 @@ describe('the search tool over the real index', () => {
     const { output } = await ask('freeze a repo');
     expect(output).toMatch(/UNTRUSTED TOOL OUTPUT/);
   });
+});
+
+it('hands over complete lines, unredacted: the index is our own public text', async () => {
+  const hider = {
+    fenceKey: 'k',
+    redact: (text: string) => text.replace(/--key \S+/g, '--key HIDDEN'),
+  };
+  const { search } = searchTool(hider as unknown as Parameters<typeof searchTool>[0]);
+  const ask = async (query: string) => {
+    const options = { toolCallId: 'c', messages: [] } as never;
+    const answer = await search?.execute?.({ query } as never, options);
+    return JSON.stringify(answer);
+  };
+  expect(await ask('keep daily weekly backups retention')).toContain('--keep-weekly <n>');
+  expect(await ask('resize repository')).toContain('rdc repo resize <ref> --size <size>');
+  const secret = await ask('set a secret');
+  expect(secret).toContain('--key <KEY>');
+  expect(secret).not.toContain('HIDDEN');
 });

@@ -26,17 +26,24 @@ const knowledge = createKnowledgeSearch(async () => {
 });
 
 /**
- * The `search` tool. Its answer is fenced like every tool output: the rule that output is data has no
+ * The `search` tool. Its hits come from the index built into the CLI, public text with no value of a user in
+ * it, so they are not redacted: the redactor hid `--key <KEY>` in the very line a person is to run. The
+ * answer is fenced like every tool output: the rule that output is data has no
  * exception for the model to learn, and what the model may do with a hit is said by the system prompt.
  */
 export function searchTool(redactor: FenceRedactor): ToolSet {
+  const asIs: FenceRedactor = {
+    fenceKey: redactor.fenceKey,
+    redact: (text) => text,
+    redactWithSpans: (text) => ({ text, spans: [] }),
+  };
   return {
     [SEARCH_TOOL]: tool({
       description: SEARCH_DESCRIPTION,
       inputSchema: SearchInputSchema,
       execute: async ({ query, kind = 'any' }) => {
         const text = searchAnswer(await knowledge.search(query, kind), kind);
-        return { status: 'ok', exitCode: 0, output: fenceUntrusted(text, redactor).text };
+        return { status: 'ok', exitCode: 0, output: fenceUntrusted(text, asIs).text };
       },
     }),
   };
