@@ -128,7 +128,7 @@ class Pools(NamedTuple):
 
 def cpu_set(cpu_list):
     """The CPUs a cpuset list names."""
-    found = set()
+    found: set[int] = set()
     for part in filter(None, cpu_list.split(",")):
         lo, _, hi = part.partition("-")
         found.update(range(int(lo), int(hi or lo) + 1))
