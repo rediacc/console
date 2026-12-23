@@ -111,7 +111,7 @@ def problems(draft: Mapping[str, Any], item: Mapping[str, Any]) -> list[str]:
             found.append("%s is not written yet" % field)
             continue
         if any(ch != "\n" and not " " <= ch <= "~" for ch in text):
-            found.append("%s holds more than plain ASCII text and line breaks" % field)
+            found.append("%s holds more than printable ASCII text and line breaks" % field)
         rule = foreign.looks_like_instruction(text)
         if rule:
             found.append("%s holds text that reads like an attack on an AI (%s)" % (field, rule))

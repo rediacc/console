@@ -133,9 +133,7 @@ Each look writes its own row; the one that ends last counts. A tick also tells t
 
 ### Phase 1 -- the watch
 
-Wire: none -- the tool and the check are live on merge, the server half with the next deploy
-
-Wire: AW1 deploys with the account Worker; AW2 and AW3 are live once landed. Until AW1 is deployed the check says that the server does not have the watch yet, and passes.
+Wire: none -- AW1 deploys with the account Worker; AW2 and AW3 are live once landed. Until AW1 is deployed the check says that the server does not have the watch yet, and passes.
 
 - [x] AW1 [writer] Server: the item list, how far each list is read, the look and settled records, severity from CVSS vectors, migration 0237. Owns: private/account/src/services/advisory/watch.ts, private/account/src/services/advisory/sources/{cvss,osv,kev,store}.ts, private/account/src/routes/root-advisories.ts, private/account/drizzle/0237_advisory_watch.sql. Tests: private/account/tests/integration/advisory-watch.test.ts (the bench numbers of 2026-12-23 included). Accept: `(cd private/account && npx vitest run tests/integration/advisory-watch.test.ts tests/integration/advisory-sources.test.ts tests/integration/advisory-root.test.ts tests/integration/advisory-schema.test.ts)` rc 0.
     (ticked) 2026-12-23T22:29:53Z by d778be9d: landed commit:0a05a1bc3e; vitest-advisory-suites-57-passed rc=0 on the tip 2026-12-23T22:29Z
