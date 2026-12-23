@@ -332,9 +332,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "d560e712564287ef85b80cf80c3c275a1053535a1b2f807c203e6fb50f126d88"
+      "by": "ck-restamp",
+      "at": "2026-12-23",
+      "sourceHash": "cf190b800cb2a44d45701c09f2b381978295d1f26c8b44cf7387f81c21745281"
     }
   },
   "repo commit": {
@@ -358,9 +358,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "d560e712564287ef85b80cf80c3c275a1053535a1b2f807c203e6fb50f126d88"
+      "by": "ck-restamp",
+      "at": "2026-12-23",
+      "sourceHash": "cf190b800cb2a44d45701c09f2b381978295d1f26c8b44cf7387f81c21745281"
     }
   },
   "repo create": {
@@ -748,9 +748,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "d560e712564287ef85b80cf80c3c275a1053535a1b2f807c203e6fb50f126d88"
+      "by": "ck-restamp",
+      "at": "2026-12-23",
+      "sourceHash": "cf190b800cb2a44d45701c09f2b381978295d1f26c8b44cf7387f81c21745281"
     }
   },
   "repo logs": {
@@ -800,9 +800,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "d560e712564287ef85b80cf80c3c275a1053535a1b2f807c203e6fb50f126d88"
+      "by": "ck-restamp",
+      "at": "2026-12-23",
+      "sourceHash": "cf190b800cb2a44d45701c09f2b381978295d1f26c8b44cf7387f81c21745281"
     }
   },
   "repo migrate": {
@@ -827,8 +827,8 @@
     ],
     "review": {
       "by": "ck-restamp",
-      "at": "2026-12-11",
-      "sourceHash": "42d15f0a6875126419af038f16bc2dd646d0f92f922b1504f5bc004466b2df56"
+      "at": "2026-12-23",
+      "sourceHash": "62c111560e3b7a4b7788ce35d4af5112aa0c5462047e037ae55eb681e5bc64dc"
     }
   },
   "repo opens": {
