@@ -5221,6 +5221,9 @@
             }
           ],
           "title": "Neden çalışıyor"
+        },
+        "video": {
+          "poster": "Bir saldırgan sistemlerimizde ne bulurdu?"
         }
       },
       "auditTrail": {
@@ -7442,6 +7445,9 @@
           ],
           "title": "Tam kopya vs. copy-on-write",
           "traditionalLabel": "Geleneksel (Tam Kopya)"
+        },
+        "video": {
+          "poster": "Boşta duran kopyalar bize her ay neye mal oluyor?"
         }
       },
       "instantRecovery": {
@@ -8166,7 +8172,7 @@
               }
             ]
           },
-          "title": "Veri taşıma sırasında en fazla maruz kalır"
+          "title": "Veri en çok taşıma sırasında açıkta kalır"
         },
         "references": {
           "items": [
@@ -8934,6 +8940,9 @@
           ],
           "title": "Elektronik tablo uyumluluğu neden başarısız olur",
           "traditionalLabel": "Manuel Saklama Yönetimi"
+        },
+        "video": {
+          "poster": "Doğru yedekleri mi saklıyoruz, ve yalnızca onları mı?"
         }
       },
       "safeOsTesting": {
@@ -9164,6 +9173,9 @@
           ],
           "title": "Bir kopyanın güncellemeleri test etmek için neden güvenli bir yer olduğu",
           "traditionalLabel": "Geleneksel yaklaşım"
+        },
+        "video": {
+          "poster": "Bu gece güncellersek ne bozulur?"
         }
       },
       "vendorLockIn": {
@@ -12665,7 +12677,8 @@
       "illustration": "Bir çalıştırmanın çizimi; adlar ve süreler uydurmadır."
     },
     "video": {
-      "title": "Rediacc nasıl çalışır"
+      "title": "Rediacc nasıl çalışır",
+      "poster": "Bir günlük kesinti size neye mal olur?"
     }
   },
   "market": {

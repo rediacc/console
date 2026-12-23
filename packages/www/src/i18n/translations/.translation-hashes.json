@@ -2,7 +2,7 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 6879,
+    "keyCount": 6884,
     "sourceCommit": "d827daeabdb59af00e59890ab4f49b5136912f6d"
   },
   "hashes": {
@@ -216,6 +216,7 @@
     "home.stage.ask": "ef896732",
     "home.stage.illustration": "387feab2",
     "home.stage.prompt": "bd0736e2",
+    "home.video.poster": "15bbe432",
     "home.video.title": "19ba5b89",
     "layout.meta.author": "88fd799c",
     "layout.meta.defaultDescription": "0bba430b",
@@ -3078,6 +3079,7 @@
     "pages.solutionPages.aiPentesting.techDiff.rows.4.traditional": "2e6e5dee",
     "pages.solutionPages.aiPentesting.techDiff.title": "c5a4a20b",
     "pages.solutionPages.aiPentesting.techDiff.traditionalLabel": "06e351d3",
+    "pages.solutionPages.aiPentesting.video.poster": "b6945e85",
     "pages.solutionPages.auditTrail.blurb": "d7070ff9",
     "pages.solutionPages.auditTrail.bottomCta.command": "89839b7f",
     "pages.solutionPages.auditTrail.bottomCta.description": "fb656acd",
@@ -4260,6 +4262,7 @@
     "pages.solutionPages.infrastructureCosts.techDiff.rows.4.traditional": "34ee4b68",
     "pages.solutionPages.infrastructureCosts.techDiff.title": "e10fa7c8",
     "pages.solutionPages.infrastructureCosts.techDiff.traditionalLabel": "83a1d03b",
+    "pages.solutionPages.infrastructureCosts.video.poster": "724396af",
     "pages.solutionPages.instantRecovery.blurb": "1bb88598",
     "pages.solutionPages.instantRecovery.bottomCta.command": "f1f94882",
     "pages.solutionPages.instantRecovery.bottomCta.description": "121e4155",
@@ -5039,6 +5042,7 @@
     "pages.solutionPages.retentionCompliance.techDiff.rows.3.traditional": "a5591487",
     "pages.solutionPages.retentionCompliance.techDiff.title": "40210cd6",
     "pages.solutionPages.retentionCompliance.techDiff.traditionalLabel": "0742bd0f",
+    "pages.solutionPages.retentionCompliance.video.poster": "f54c6aa0",
     "pages.solutionPages.safeOsTesting.blurb": "dabacce0",
     "pages.solutionPages.safeOsTesting.bottomCta.command": "36b87c9b",
     "pages.solutionPages.safeOsTesting.bottomCta.description": "6301e277",
@@ -5159,6 +5163,7 @@
     "pages.solutionPages.safeOsTesting.techDiff.rows.3.traditional": "965d828b",
     "pages.solutionPages.safeOsTesting.techDiff.title": "dfad79f2",
     "pages.solutionPages.safeOsTesting.techDiff.traditionalLabel": "b5f9585b",
+    "pages.solutionPages.safeOsTesting.video.poster": "ea5a90a1",
     "pages.solutionPages.vendorLockIn.blurb": "ddb560ff",
     "pages.solutionPages.vendorLockIn.bottomCta.command": "458cb215",
     "pages.solutionPages.vendorLockIn.bottomCta.description": "f6f76b15",

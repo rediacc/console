@@ -5248,6 +5248,9 @@
             }
           ],
           "title": "Por qué esto funciona"
+        },
+        "video": {
+          "poster": "¿Qué encontraría un atacante en nuestros sistemas?"
         }
       },
       "auditTrail": {
@@ -7481,6 +7484,9 @@
           ],
           "title": "Copias completas vs. copy-on-write",
           "traditionalLabel": "Tradicional (copia completa)"
+        },
+        "video": {
+          "poster": "¿Cuánto nos cuestan cada mes las copias sin uso?"
         }
       },
       "instantRecovery": {
@@ -8973,6 +8979,9 @@
           ],
           "title": "Por qué el cumplimiento con hojas de cálculo falla",
           "traditionalLabel": "Gestión manual de retención"
+        },
+        "video": {
+          "poster": "¿Conservamos las copias de seguridad correctas, y solo esas?"
         }
       },
       "safeOsTesting": {
@@ -9203,6 +9212,9 @@
           ],
           "title": "Por qué una copia es un lugar seguro para probar actualizaciones",
           "traditionalLabel": "Enfoque tradicional"
+        },
+        "video": {
+          "poster": "¿Qué se rompe si actualizamos esta noche?"
         }
       },
       "vendorLockIn": {
@@ -12702,7 +12714,8 @@
       "illustration": "Ilustración de una ejecución; los nombres y los tiempos son inventados."
     },
     "video": {
-      "title": "Cómo funciona Rediacc"
+      "title": "Cómo funciona Rediacc",
+      "poster": "¿Cuánto le cuesta un día sin servicio?"
     }
   },
   "market": {

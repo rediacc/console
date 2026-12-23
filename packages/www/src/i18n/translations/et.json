@@ -5242,6 +5242,9 @@
             }
           ],
           "title": "Miks see toimib"
+        },
+        "video": {
+          "poster": "Mida leiaks ründaja meie süsteemidest?"
         }
       },
       "auditTrail": {
@@ -7459,6 +7462,9 @@
           ],
           "title": "Täielikud koopiad vs. copy-on-write",
           "traditionalLabel": "Traditsiooniline (täiskoopia)"
+        },
+        "video": {
+          "poster": "Mida maksavad meile iga kuu kasutuseta koopiad?"
         }
       },
       "instantRecovery": {
@@ -8947,6 +8953,9 @@
           ],
           "title": "Miks tabelarvutuspõhine vastavus ebaõnnestub",
           "traditionalLabel": "Käsitsi säilitushaldus"
+        },
+        "video": {
+          "poster": "Kas hoiame alles õiged varukoopiad, ja ainult need?"
         }
       },
       "safeOsTesting": {
@@ -9173,6 +9182,9 @@
           ],
           "title": "Miks koopia on turvaline koht uuenduste testimiseks",
           "traditionalLabel": "Traditsiooniline lähenemine"
+        },
+        "video": {
+          "poster": "Mis läheb katki, kui uuendame täna öösel?"
         }
       },
       "vendorLockIn": {
@@ -12674,7 +12686,8 @@
       "illustration": "Käivituse illustratsioon; nimed ja ajad on väljamõeldud."
     },
     "video": {
-      "title": "Kuidas Rediacc töötab"
+      "title": "Kuidas Rediacc töötab",
+      "poster": "Mida maksab teile üks päev seisakut?"
     }
   },
   "market": {

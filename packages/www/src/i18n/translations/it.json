@@ -5266,6 +5266,9 @@
             }
           ],
           "title": "Perché funziona"
+        },
+        "video": {
+          "poster": "Che cosa troverebbe un attaccante nei nostri sistemi?"
         }
       },
       "auditTrail": {
@@ -7500,6 +7503,9 @@
           ],
           "title": "Copie complete vs. copy-on-write",
           "traditionalLabel": "Tradizionale (copia completa)"
+        },
+        "video": {
+          "poster": "Quanto ci costano ogni mese le copie inutilizzate?"
         }
       },
       "instantRecovery": {
@@ -9000,6 +9006,9 @@
           ],
           "title": "Perché la conformità basata su fogli di calcolo fallisce",
           "traditionalLabel": "Gestione Manuale della Conservazione"
+        },
+        "video": {
+          "poster": "Conserviamo i backup giusti, e solo quelli?"
         }
       },
       "safeOsTesting": {
@@ -9230,6 +9239,9 @@
           ],
           "title": "Perché una copia è un posto sicuro per testare gli aggiornamenti",
           "traditionalLabel": "Approccio tradizionale"
+        },
+        "video": {
+          "poster": "Che cosa si rompe se aggiorniamo stanotte?"
         }
       },
       "vendorLockIn": {
@@ -12725,7 +12737,8 @@
       "illustration": "Un'illustrazione di un'esecuzione; nomi e tempi sono inventati."
     },
     "video": {
-      "title": "Come funziona Rediacc"
+      "title": "Come funziona Rediacc",
+      "poster": "Quanto vi costa un giorno di fermo?"
     }
   },
   "market": {

@@ -278,7 +278,9 @@ export async function checkScenes(
         }
         const scene = candidate;
         scenes++;
-        for (const i of kit.validate(scene, { level: 2 }))
+        // A video poster's strip (packages/www/scripts/build-scenes.ts POSTER_GROUP) is judged as one: the strip box, no legend.
+        const strip = rel.split(path.sep).includes('posters');
+        for (const i of kit.validate(scene, { level: 2, strip }))
           problems.push(
             `${rel}: export ${name}, scene "${scene.id}": [${i.rule}] ${i.at}: ${i.message}`
           );

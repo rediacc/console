@@ -42,13 +42,13 @@ const searchIndexIntegration = {
 };
 
 // https://astro.build/config
-/** @param {string[]} folders */
 // The highlighter's default theme writes a comment as #6A737D, 3.05:1 on the block's own #24292e. The block is dark in both themes, so a comment takes the muted text colour for dark grounds instead (5.72:1). check:ci-browser-smoke reads the result on a built docs page.
 const readableComments = {
   name: 'readable-comments',
+  /** @param {{ properties?: Record<string, unknown> }} node */
   span(node) {
     const style = node.properties?.style;
-    if (typeof style === 'string')
+    if (node.properties && typeof style === 'string')
       node.properties.style = style.replace(
         /color:#6A737D/i,
         'color:var(--color-text-on-dark-muted)'
@@ -56,6 +56,7 @@ const readableComments = {
   },
 };
 
+/** @param {string[]} folders */
 const siteFolders = (folders) => folders.map((f) => fileURLToPath(new URL(f, import.meta.url)));
 
 export default defineConfig({

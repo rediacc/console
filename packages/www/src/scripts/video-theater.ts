@@ -559,13 +559,14 @@ function prepareStage(target: HTMLElement, mount: HTMLElement): void {
   // Picture-in-picture off in Firefox, whose own entries the theater cannot follow (utils/picture-in-picture.ts): the player builds its <video> with the attribute and without the PiP button.
   target.dataset.pip = dialogPipMode(document);
 
-  // A STAND-IN WHILE THE 122 KB CHUNK IS IN FLIGHT, and through the hold. The overlay opens in the same tick as the click, which is the whole point -- but the player is several hundred milliseconds behind it, and an empty black rectangle for that long reads as a broken click. The poster is already decoded in the page, so cloning it costs one element and paints immediately.
-  const poster = mount.querySelector('.video-poster-preview');
-  if (poster) {
-    const clone = poster.cloneNode(true) as HTMLElement;
-    clone.className = 'video-theater-poster';
-    clone.setAttribute('aria-hidden', 'true');
-    frameOf(target).appendChild(clone);
+  // A STAND-IN WHILE THE 122 KB CHUNK IS IN FLIGHT, and through the hold. The overlay opens in the same tick as the click, which is the whole point -- but the player is several hundred milliseconds behind it, and an empty black rectangle for that long reads as a broken click. The stand-in is the film's first frame, the JPEG `data-poster-src` names: the page's own poster is text and a drawing (utils/video-poster.ts), which is not what the film opens on.
+  const frame = mount.dataset.posterSrc;
+  if (frame) {
+    const still = document.createElement('img');
+    still.className = 'video-theater-poster';
+    still.src = frame;
+    still.alt = '';
+    frameOf(target).appendChild(still);
   }
   // The lead is measured from the click: this runs inside the click's own handler. WebKit holds too, unless the
   // unlock is switched off (the SAFARI UNLOCK note).

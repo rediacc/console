@@ -5254,6 +5254,9 @@
             }
           ],
           "title": "Porque é que isto funciona"
+        },
+        "video": {
+          "poster": "O que encontraria um atacante nos nossos sistemas?"
         }
       },
       "auditTrail": {
@@ -7480,6 +7483,9 @@
           ],
           "title": "Cópias completas vs. copy-on-write",
           "traditionalLabel": "Tradicional (Cópia Completa)"
+        },
+        "video": {
+          "poster": "Quanto nos custam por mês as cópias paradas?"
         }
       },
       "instantRecovery": {
@@ -8208,7 +8214,7 @@
               }
             ]
           },
-          "title": "Migrações expõem seus dados no momento crítico"
+          "title": "É na migração que os dados ficam mais expostos"
         },
         "references": {
           "items": [
@@ -8976,6 +8982,9 @@
           ],
           "title": "Porque a conformidade por folhas de cálculo falha",
           "traditionalLabel": "Gestão Manual de Retenção"
+        },
+        "video": {
+          "poster": "Guardamos as cópias de segurança certas, e só essas?"
         }
       },
       "safeOsTesting": {
@@ -9206,6 +9215,9 @@
           ],
           "title": "Porque é que uma cópia é um local seguro para testar atualizações",
           "traditionalLabel": "Abordagem tradicional"
+        },
+        "video": {
+          "poster": "O que deixa de funcionar se atualizarmos esta noite?"
         }
       },
       "vendorLockIn": {
@@ -12711,7 +12723,8 @@
       "illustration": "Uma ilustração de uma execução; os nomes e os tempos são inventados."
     },
     "video": {
-      "title": "Como funciona a Rediacc"
+      "title": "Como funciona a Rediacc",
+      "poster": "Quanto lhe custa um dia de paragem?"
     }
   },
   "market": {

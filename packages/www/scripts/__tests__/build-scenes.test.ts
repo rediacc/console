@@ -21,11 +21,12 @@ import {
   legendDiff,
   ROLE_TONE,
 } from '../../../../private/account/ui/src/visual-kit/legend';
-import { markOf } from '../../../../private/account/ui/src/visual-kit/scene';
+import { markOf, type Scene } from '../../../../private/account/ui/src/visual-kit/scene';
 import { MECHANISM_PICTURES as BASE_MECHANISM } from '../../src/components/solution-pages/mechanism';
 import { diagramSlug, ROW_PICTURES } from '../../src/components/solution-pages/rows';
 import { SECTOR_ROW_PICTURES } from '../../src/components/solution-pages/rows-sectors';
 import { SECTOR_PAGES, sectorContentPath } from '../../src/config/sector-pages';
+import { VIDEO_POSTERS } from '../../src/utils/video-poster';
 
 /** Every page's row pictures: solution and persona pages, and the sector pages (each sector's own file). */
 const DEFAULT_LINE = 'solid';
@@ -55,9 +56,14 @@ interface Reported {
   marks: { mark: string; role: string; line: string }[];
 }
 
-const report = JSON.parse(
+const built = JSON.parse(
   execFileSync(TSX, [SCRIPT, '--report'], { cwd: WWW, encoding: 'utf8', timeout: 60_000 })
 ) as Reported[];
+/** The build's POSTER_GROUP: the script is run, not imported, here (its kit import needs the www paths). */
+const POSTER_GROUP = 'posters';
+/** The diagrams: every scene but the video posters' strips, which have no row, no legend and no catalog words. */
+const report = built.filter((r) => r.group !== POSTER_GROUP);
+const strips = built.filter((r) => r.group === POSTER_GROUP);
 
 const en = JSON.parse(
   readFileSync(path.join(WWW, 'src/i18n/translations/en.json'), 'utf8')
@@ -242,7 +248,7 @@ describe('scene-drawn diagrams', () => {
         timeout: 60_000,
       })
     ) as Reported[];
-    expect(level2.map((r) => r.id)).toEqual(report.map((r) => r.id));
+    expect(level2.map((r) => r.id)).toEqual(built.map((r) => r.id));
     const KNOWN = new Set([
       'colour',
       'role',
@@ -320,5 +326,53 @@ describe('DiagramFigure legend', () => {
     for (const m of ['nothing', 'no-access', 'not-run']) expect(figure).toContain(`'${m}'`);
     // the item's `empty` names the mark (entrySwatchMark), so the swatch is the slot's own
     expect(figure).toContain('entrySwatchMark(item)');
+  });
+});
+
+/**
+ * The video posters' strips (src/utils/video-poster.ts, SPSolutionVideo.astro): one per page that has a film, in the
+ * kit's strip box, told apart at a glance.
+ */
+describe('video poster strips', () => {
+  const scenes = import.meta.glob<{ scene: Scene }>('../../src/scenes/posters/poster-*.ts', {
+    eager: true,
+  });
+  /** What a strip draws: every node as kind and role, and every edge's meaning, each as often as it is drawn. */
+  const drawing = (scene: Scene) =>
+    [
+      ...scene.nodes.map((n) => `${n.kind}:${n.state === 'removed' ? 'removed' : n.role}`),
+      ...scene.edges.map((e) => `edge:${e.means}`),
+    ]
+      .sort((a, b) => a.localeCompare(b))
+      .join(' ');
+
+  it('every page with a film has its strip, and every strip its page', () => {
+    const pages = Object.keys(VIDEO_POSTERS).map((slug) => `poster-${slug}`);
+    const byName = (a: string, b: string) => a.localeCompare(b);
+    expect(strips.map((r) => r.id).sort(byName)).toEqual(pages.sort(byName));
+    expect(strips.length).toBe(29);
+  });
+
+  it.each(strips.map((r) => [r.id, r] as const))('%s validates as a strip', (_, r) => {
+    expect(r.issues).toEqual([]);
+    expect(r.legend).toEqual([]);
+    expect(r.figures).toEqual([]);
+  });
+
+  it('no two strips draw the same things', () => {
+    const seen = new Map<string, string>();
+    for (const [file, { scene }] of Object.entries(scenes)) {
+      const same = seen.get(drawing(scene));
+      expect(same, `${file} draws what ${same} draws`).toBeUndefined();
+      seen.set(drawing(scene), file);
+    }
+    expect(seen.size).toBe(strips.length);
+  });
+
+  it('a strip says what its page says: its description is written, and it draws no figure', () => {
+    for (const { scene } of Object.values(scenes)) {
+      expect(scene.description.length, scene.id).toBeGreaterThan(20);
+      expect(scene.labels).toEqual([]);
+    }
   });
 });

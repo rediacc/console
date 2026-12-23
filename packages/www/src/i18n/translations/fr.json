@@ -5252,6 +5252,9 @@
             }
           ],
           "title": "Pourquoi ça marche"
+        },
+        "video": {
+          "poster": "Que trouverait un attaquant dans nos systèmes ?"
         }
       },
       "auditTrail": {
@@ -7482,6 +7485,9 @@
           ],
           "title": "Copies complètes vs. copy-on-write",
           "traditionalLabel": "Traditionnel (copie complète)"
+        },
+        "video": {
+          "poster": "Que nous coûtent chaque mois les copies inutilisées ?"
         }
       },
       "instantRecovery": {
@@ -8978,6 +8984,9 @@
           ],
           "title": "Pourquoi la conformité par tableur échoue",
           "traditionalLabel": "Gestion manuelle de la rétention"
+        },
+        "video": {
+          "poster": "Conservons-nous les bonnes sauvegardes, et seulement celles-là ?"
         }
       },
       "safeOsTesting": {
@@ -9208,6 +9217,9 @@
           ],
           "title": "Pourquoi une copie est un endroit sûr pour tester les mises à jour",
           "traditionalLabel": "Approche traditionnelle"
+        },
+        "video": {
+          "poster": "Qu’est-ce qui casse si nous mettons à jour ce soir ?"
         }
       },
       "vendorLockIn": {
@@ -12707,7 +12719,8 @@
       "illustration": "Illustration d'une exécution ; les noms et les durées sont inventés."
     },
     "video": {
-      "title": "Comment fonctionne Rediacc"
+      "title": "Comment fonctionne Rediacc",
+      "poster": "Que vous coûte une journée d’arrêt ?"
     }
   },
   "market": {

@@ -3959,6 +3959,9 @@
             "heading": "See which copies are still using disk",
             "body": "One status command lists the copies on a machine, so an idle one is easy to spot. Delete the ones you no longer need."
           }
+        },
+        "video": {
+          "poster": "What do idle copies cost us every month?"
         }
       },
       "productionParity": {
@@ -5229,6 +5232,9 @@
             "heading": "A bad update dies with its copy",
             "body": "Run the update on the copy and look at the result. If it breaks the copy, delete the copy; the live app never got the update."
           }
+        },
+        "video": {
+          "poster": "What breaks if we update tonight?"
         }
       },
       "retentionCompliance": {
@@ -5442,6 +5448,9 @@
             "heading": "Lower a keep rule; extras still wait 7 days",
             "body": "A rule that keeps fewer snapshots does not remove the extra ones straight away. They wait the same delete window as any other delete, 7 days by default."
           }
+        },
+        "video": {
+          "poster": "Do we keep the right backups, and only those?"
         }
       },
       "cloudOutageProtection": {
@@ -6567,6 +6576,9 @@
             "heading": "The copy starts without your stored secrets",
             "body": "The repository's stored secrets are not copied, but credentials built into an image or a volume come along. Delete the copy when the test is done."
           }
+        },
+        "video": {
+          "poster": "What would an attacker find in our systems?"
         }
       },
       "encryption": {
@@ -12788,7 +12800,8 @@
       "illustration": "An illustration of a run; names and timings are made up."
     },
     "video": {
-      "title": "How Rediacc works"
+      "title": "How Rediacc works",
+      "poster": "What does one day offline cost you?"
     }
   }
 }

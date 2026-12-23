@@ -5224,6 +5224,9 @@
             }
           ],
           "title": "왜 이것이 효과적인가"
+        },
+        "video": {
+          "poster": "공격자는 우리 시스템에서 무엇을 찾아낼까요?"
         }
       },
       "auditTrail": {
@@ -7425,6 +7428,9 @@
           ],
           "title": "전체 복사 대 copy-on-write",
           "traditionalLabel": "기존 방식 (전체 복사)"
+        },
+        "video": {
+          "poster": "쓰지 않는 복사본에 매달 얼마가 듭니까?"
         }
       },
       "instantRecovery": {
@@ -8899,6 +8905,9 @@
           ],
           "title": "스프레드시트 기반 규정 준수가 실패하는 이유",
           "traditionalLabel": "수동 보존 관리"
+        },
+        "video": {
+          "poster": "올바른 백업을, 그리고 그것만 보관하고 있습니까?"
         }
       },
       "safeOsTesting": {
@@ -9119,6 +9128,9 @@
           ],
           "title": "사본이 업데이트를 테스트하기에 안전한 이유",
           "traditionalLabel": "기존 방식"
+        },
+        "video": {
+          "poster": "오늘 밤 업데이트하면 무엇이 깨집니까?"
         }
       },
       "vendorLockIn": {
@@ -12612,7 +12624,8 @@
       "illustration": "실행 예시 일러스트이며, 이름과 시간은 임의로 만든 거예요."
     },
     "video": {
-      "title": "Rediacc는 이렇게 동작해요"
+      "title": "Rediacc는 이렇게 동작해요",
+      "poster": "하루 중단되면 얼마를 잃습니까?"
     }
   },
   "market": {

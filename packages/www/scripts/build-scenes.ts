@@ -41,6 +41,12 @@ const WWW = path.resolve(import.meta.dirname, '..');
 export const SCENES_DIR = path.join(WWW, 'src/scenes');
 export const OUT_DIR = path.join(WWW, 'src/assets/images/diagrams');
 
+/**
+ * The group of the video posters' strips (src/utils/video-poster.ts): `poster-<page slug>`, in the kit's strip box, with
+ * no legend. The kit judges them as strips; the pictures land beside the diagrams.
+ */
+export const POSTER_GROUP = 'posters';
+
 export interface SceneFile {
   group: string;
   id: string;
@@ -119,7 +125,8 @@ export async function loadScenes(
       });
       continue;
     }
-    const issues = [...validate(scene, { level }), ...buildIssues(scene, file)];
+    const strip = file.group === POSTER_GROUP;
+    const issues = [...validate(scene, { level, strip }), ...buildIssues(scene, file)];
     results.push({
       ...file,
       issues,

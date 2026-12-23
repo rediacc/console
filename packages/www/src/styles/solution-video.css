@@ -109,53 +109,96 @@
   cursor: pointer;
 }
 
+/* THE POSTER (operator decision 2026-12-23; utils/video-poster.ts): the page's own sentence at the top, the middle
+   free for the play control, a strip from the visual kit below. Text and an inline drawing, both painted from tokens,
+   so there is one poster for both themes and all 13 languages and nothing to invert or crop.
+
+   THREE ROWS. The middle one is exactly as tall as the play pill and its margin, and the two around it are equal, so the
+   disc at 50% meets neither the headline nor the drawing, whatever the box measures (576 px in a solution hero, 768
+   on the home page, 342 on a phone). check:ci-browser-smoke measures that on every page that has a film. */
 .video-poster-preview {
+  --poster-disc: 64px;
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) calc(var(--poster-disc) + 28px) minmax(0, 1fr);
+  padding: 18px;
+  border-radius: inherit;
+  background: var(--color-bg-light);
+  box-shadow: inset 0 0 0 1px var(--color-border-subtle);
+}
+
+/* The headline: large enough to read on a phone (18 px there, about 28 px in a 600 px box), start-aligned like the
+   page's headings, three lines at most and four on a phone. The longest of the 29 in any language is 103 characters
+   and fits. */
+.video-poster-head {
+  grid-row: 1;
+  align-self: start;
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-heading);
+  font-size: clamp(1.125rem, 5cqw, 1.875rem);
+  font-weight: var(--font-weight-bold, 700);
+  line-height: 1.16;
+  letter-spacing: -0.01em;
+  text-align: start;
+  text-wrap: balance;
+  hyphens: auto;
+  overflow-wrap: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* Scripts with marks above and below the line need more room between lines. */
+.video-poster-head:lang(ar) {
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.video-poster-art {
+  grid-row: 3;
+  min-block-size: 0;
+}
+
+.video-poster-art svg {
   display: block;
   inline-size: 100%;
   block-size: 100%;
-  object-fit: cover;
 }
 
-/* (The mobile poster aspect mismatch is handled on the MOUNT, not here; see the
-   pre-hydration aspect-ratio note further down.) */
-
-/* DARK MODE: the poster is a BAKED LIGHT-MODE JPEG (rendered by private/growth/video_pipeline, a separate repo:
-   CLAUDE.md "Media Assets"), a near-white ground with dark and orange ink. Dimming it (brightness 0.92, 0.72, then
-   0.55) only ever turned the white slab grey: the pages review (2026-12-14) still saw a light panel on every page.
-   The dark treatment inverts the lightness and turns the hue back by half a circle, so the ground lands near
-   #111 and the ink near white while the orange and green keep their hue. Brightness 0.9 keeps the inverted ink
-   below the page's own heading ink. Hover and focus change nothing: the poster is one picture in both states. */
-:root[data-theme='dark'] .video-poster-preview {
-  filter: invert(1) hue-rotate(180deg) brightness(0.9);
-}
-
-:root[data-theme='dark'] .video-player-mount[data-click-to-load]:not([data-hydrated]) {
-  box-shadow: inset 0 0 0 1px var(--color-border-subtle);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-alt);
-}
-
-/* THE PLAY CONTROL, in the poster's top-left corner (F5 review, item 8: centred, it covered the headline baked into
-   the poster; bottom-right, it covered the caption in the picture; the baked wordmark is top-right). The operator
-   has not confirmed the place yet. A 64 px orange disc on desktop (48 px on a phone, below) with a label pill,
-   "Watch the video", that grows out of it: the pill is the button's own text, so its accessible name is what it
-   shows. Physical corner, not logical: the poster is the same picture in every writing direction. */
+/* THE PLAY CONTROL, in the middle of the poster (operator decisions 2026-12-23): the disc and the words "Watch the
+   video" as one pill, always visible, on a phone too. The disc is 64 px on desktop and 48 px on a phone; the pill is
+   as high as the disc, so it stays inside the free middle row and covers neither the headline nor the drawing. The
+   words are the button's own text and so its name. In a right-to-left page the disc is on the right and the words run
+   from it; the pill as a whole stays in the middle (physical `left`). The theater's hold disc (video-theater.css)
+   opens in the same place. */
 .video-poster-play {
   position: absolute;
   z-index: 1;
-  top: 12px;
-  left: 12px;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 0 var(--space-4) 0 0;
+  box-sizing: border-box;
+  /* Its own width, not the half of the box that `left: 50%` leaves a positioned element to shrink into. */
+  inline-size: max-content;
+  max-inline-size: calc(100% - 32px);
+  padding: 0;
+  padding-inline-end: var(--space-4);
   border: 0;
   border-radius: 999px;
-  box-shadow: var(--shadow-md);
   cursor: pointer;
-  /* Fixed colours: the pill sits on the baked poster, light in the light theme and inverted in the dark one, and
-     its white ink on the near-black pill is about 15:1 on either. */
+  /* Fixed colours: white on near-black is about 15:1, and the two rings part the pill from the light poster and from
+     the dark one. */
   background: rgba(17, 17, 19, 0.88);
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 5px rgba(17, 17, 19, 0.55),
+    var(--shadow-md);
   color: #fff;
   font: inherit;
   font-size: var(--font-size-sm);
@@ -163,109 +206,96 @@
   transition: transform 120ms ease;
 }
 
-/* The disc stays in the corner in a right-to-left page too: the row runs left to right there, and the label, which
-   keeps its own direction, follows the disc. */
-[dir='rtl'] .video-poster-play {
-  flex-direction: row-reverse;
-}
-
 .video-poster-play-disc {
   display: grid;
-  place-items: center;
   flex: none;
+  place-items: center;
   inline-size: 64px;
   block-size: 64px;
   border-radius: 50%;
-  background: var(--color-primary, #e94e2b);
+  background: var(--color-brand-fill);
 }
 
 .video-poster-play svg {
   inline-size: 1.75rem;
   block-size: 1.75rem;
+  /* Optical centring, physical: the triangle points right in every writing direction. */
   translate: 2px 0;
   fill: currentColor;
 }
 
-/* Wraps rather than nowrap: the thirteen labels are all short, but a longer translation must not push the pill
-   off the poster. */
+/* Two lines at most fit the disc's height; the 13 labels are one short line each (the longest is 17 characters). */
 .video-poster-play-label {
-  max-inline-size: 12rem;
+  min-inline-size: 0;
   line-height: 1.2;
   text-align: start;
+  overflow-wrap: break-word;
 }
 
-.video-poster-play:hover,
+.video-player-mount[data-click-to-load]:hover .video-poster-play,
 .video-poster-play:focus-visible {
   transform: scale(1.04);
 }
 
+/* Focus: a white ring outside the pill's own two, still inside the free row. */
 .video-poster-play:focus-visible {
-  outline: 3px solid var(--color-primary, #e94e2b);
-  outline-offset: 3px;
+  outline: 3px solid #fff;
+  outline-offset: 5px;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 5px #111113;
 }
 
-/* THE WHOLE POSTER IS THE HIT TARGET (the hydrator listens on the mount), and hover or keyboard focus says so: a
-   soft scrim and a 72 px play glyph centred on the frame. Both are pseudo-elements of the mount, under the corner
-   button, and take no pointer events. */
-.video-player-mount[data-click-to-load]:not([data-hydrated])::before,
-.video-player-mount[data-click-to-load]:not([data-hydrated])::after {
+/* THE WHOLE POSTER IS THE HIT TARGET (the hydrator listens on the mount), and hover or keyboard focus says so with a
+   soft scrim under the disc. It takes no pointer events. */
+.video-player-mount[data-click-to-load]:not([data-hydrated])::before {
   content: '';
   position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.08);
   pointer-events: none;
   opacity: 0;
   transition: opacity var(--transition-duration-fast, 150ms) var(--ease-standard, ease);
 }
 
-.video-player-mount[data-click-to-load]:not([data-hydrated])::before {
-  inset: 0;
-  background: rgba(0, 0, 0, 0.18);
-}
-
-/* A white triangle on the orange disc, drawn as one SVG so no markup is added for a hover state. */
-.video-player-mount[data-click-to-load]:not([data-hydrated])::after {
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
-  inline-size: 72px;
-  block-size: 72px;
-  translate: -50% -50%;
-  border-radius: 50%;
-  box-shadow: var(--shadow-md);
-  background:
-    var(--color-primary, #e94e2b)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M8.5 5v14l11-7z'/%3E%3C/svg%3E")
-    center / 2rem no-repeat;
-}
-
-[dir='rtl'] .video-player-mount[data-click-to-load]:not([data-hydrated])::after {
-  translate: 50% -50%;
-}
-
 .video-player-mount[data-click-to-load]:not([data-hydrated]):hover::before,
-.video-player-mount[data-click-to-load]:not([data-hydrated]):hover::after,
-.video-player-mount[data-click-to-load]:not([data-hydrated]):has(:focus-visible)::before,
-.video-player-mount[data-click-to-load]:not([data-hydrated]):has(:focus-visible)::after {
+.video-player-mount[data-click-to-load]:not([data-hydrated]):has(:focus-visible)::before {
   opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .video-poster-play,
-  .video-player-mount[data-click-to-load]:not([data-hydrated])::before,
-  .video-player-mount[data-click-to-load]:not([data-hydrated])::after {
+  .video-player-mount[data-click-to-load]:not([data-hydrated])::before {
     transition: none;
   }
 
-  .video-poster-play:hover,
+  .video-player-mount[data-click-to-load]:hover .video-poster-play,
   .video-poster-play:focus-visible {
     transform: none;
   }
 }
 
-/* A PHONE KEEPS THE 48 px DISC AND NO VISIBLE PILL: its poster is about 342 x 160, where a pill would cover the
-   headline. The label stays in the accessibility tree (visually hidden), so the button keeps its name. */
+/* A phone: a 4:3 box (342 x 256), since a headline, a 48 px pill (still over the 44 px a finger needs) and a drawing
+   do not fit the 160 px a cropped film frame had. */
 @media (max-width: 640px) {
+  .video-player-mount[data-click-to-load]:not([data-hydrated]) {
+    aspect-ratio: 4 / 3;
+  }
+
+  .video-poster-preview {
+    --poster-disc: 48px;
+    padding: 12px;
+  }
+
+  .video-poster-head {
+    -webkit-line-clamp: 4;
+  }
+
   .video-poster-play {
-    padding: 0;
-    background: transparent;
+    gap: var(--space-2);
+    padding-inline-end: var(--space-3);
+    font-size: var(--font-size-xs, 0.8125rem);
   }
 
   .video-poster-play-disc {
@@ -276,15 +306,6 @@
   .video-poster-play svg {
     inline-size: 1.375rem;
     block-size: 1.375rem;
-  }
-
-  .video-poster-play-label {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 }
 
@@ -301,45 +322,14 @@
   background: var(--color-bg-light);
 }
 
-/* RESERVE THE SHAPE OF WHAT IS ACTUALLY ON SCREEN, which before this was the poster's
-   shape nowhere and the video's shape everywhere. This selector only ever styles the
-   PRE-HYDRATION placeholder, and the only thing in it is the poster `img` -- a landscape
-   1920x1080 frame, because resolveSolutionVideoSources ships one poster per language and
-   there is no portrait cut of it, only of the video.
-   Reserving 9/16 here therefore sized the box for a file that was not being shown yet, and
-   `object-fit: cover` paid for it: measured 327x581 at 390px, a 1.78 image in a 0.56 box
-   throws away ~68% of the width and cut the poster's own baked-in caption into fragments
-   ("ndor lock-in you're locked to gets p" on /en/for-ctos). `contain` was the other obvious
-   fix and is worse: measured deadFraction 0.684, a box two thirds empty grey on every
-   mobile visit.
-   16/9 matches the poster exactly, so the frame is whole and nothing is reserved for
-   nothing. The cost is one layout shift when the portrait file loads and `.tvp-root--portrait`
-   (tutorial-video.css) takes over at 9/16 -- and that happens on an explicit press of play,
-   where the content genuinely changes shape, rather than silently on every page load. The
-   hydrated state is what check-page-density measures (it scores only boxes containing a
-   `video`/`iframe`), and that state is unchanged. */
+/* THE BOX ON A NARROW SCREEN. A landscape box, never the portrait film's 9/16: what is in it before a press is the
+   poster, and a 0.56 box around it was two thirds empty (measured 2026-10). The one layout shift is on the press of
+   play, when the theater takes over. The hydrated state is what check-page-density measures (it scores only boxes
+   that hold a `video` or an `iframe`), and that state is unchanged. A phone's own 4:3 is set with the poster above. */
 @media (max-width: 768px) {
   .video-player-mount:not([data-hydrated]) {
     aspect-ratio: 16 / 9;
     max-width: 420px;
     margin-inline: auto;
-  }
-}
-
-/* THE BAKED CAPTION AT PHONE WIDTH. Each poster carries its first caption in a chip about 40 px tall at 1920 px
-   wide (measured on encryption.poster.jpg: glyph rows 957 to 991), which a 342 px column draws at about 7 px: the
-   pages review's "~8 px text" at 390. The JPEG cannot be re-set from here, and the zoom that would make the chip
-   readable (1.75x) would crop the posters whose headline spans 70% of the frame ($540,000 / hour). So a phone
-   shows the frame without its bottom band (the window from y = 0 to y = 900 of 1080, aspect 32 / 15; the chip
-   starts near y = 940): the text left in it is the headline, set at 90 px or more, about 16 px here, and the
-   corner wordmark. The film itself plays the caption at full size. */
-@media (max-width: 640px) {
-  .video-player-mount[data-click-to-load]:not([data-hydrated]) {
-    aspect-ratio: 32 / 15;
-  }
-
-  .video-player-mount[data-click-to-load]:not([data-hydrated]) .video-poster-preview {
-    object-fit: cover;
-    object-position: 50% 0%;
   }
 }

@@ -5222,6 +5222,9 @@
             }
           ],
           "title": "これが機能する理由"
+        },
+        "video": {
+          "poster": "攻撃者は、私たちのシステムで何を見つけるでしょうか？"
         }
       },
       "auditTrail": {
@@ -7431,6 +7434,9 @@
           ],
           "title": "フルコピー vs. コピーオンライト",
           "traditionalLabel": "従来方式（フルコピー）"
+        },
+        "video": {
+          "poster": "使っていないコピーに、毎月いくら払っていますか？"
         }
       },
       "instantRecovery": {
@@ -8909,6 +8915,9 @@
           ],
           "title": "スプレッドシートによるコンプライアンスが失敗する理由",
           "traditionalLabel": "手動保持管理"
+        },
+        "video": {
+          "poster": "正しいバックアップを、それだけを保管していますか？"
         }
       },
       "safeOsTesting": {
@@ -9135,6 +9144,9 @@
           ],
           "title": "コピーが更新テストの安全な場所である理由",
           "traditionalLabel": "従来のアプローチ"
+        },
+        "video": {
+          "poster": "今夜アップデートしたら、何が壊れますか？"
         }
       },
       "vendorLockIn": {
@@ -12628,7 +12640,8 @@
       "illustration": "実行のイメージ図です。名前と所要時間は架空のものです。"
     },
     "video": {
-      "title": "Rediaccのしくみ"
+      "title": "Rediaccのしくみ",
+      "poster": "1日止まると、いくら失いますか？"
     }
   },
   "market": {

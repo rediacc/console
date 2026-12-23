@@ -28,6 +28,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
  */
 import path from 'node:path';
 import process from 'node:process';
+import { VIDEO_POSTERS } from '../../packages/www/src/utils/video-poster.ts';
+import { posterFindings, readPosters } from '../lib/poster-check.ts';
 import { serveDist } from '../lib/serve-dist.ts';
 import {
   brandInkFindings,
@@ -78,6 +80,27 @@ const STRUCTURE_ROUTES = [
 /** Pages with tables and code blocks wider than a phone, read at that width by `scrollFocusFindings`. */
 const CHEAT_SHEET = '/en/docs/rdc-cheat-sheet';
 const SCROLL_ROUTES = ['/en/install', CHEAT_SHEET, '/en/docs/quick-start'];
+
+/**
+ * Every page that has a film, in English, German (long words) and Arabic (right to left): its poster's headline is
+ * whole, its play button is in the middle and meets neither the headline nor the drawing (`posterFindings`,
+ * `playButtonFindings`), at phone and desktop width, in both themes. A page of the list that was not built is a finding.
+ */
+const POSTER_LANGS = ['en', 'de', 'ar'];
+const POSTER_WIDTHS = [1280, 390];
+function posterRoutes(): { routes: string[]; missing: string[] } {
+  const routes: string[] = [];
+  const missing: string[] = [];
+  for (const lang of POSTER_LANGS)
+    for (const slug of Object.keys(VIDEO_POSTERS)) {
+      const route = (
+        slug === 'home' ? [''] : [`/solutions/${slug}`, `/industries/${slug}`, `/${slug}`]
+      ).find((tail) => existsSync(path.join(DIST, lang, tail, 'index.html')));
+      if (route === undefined) missing.push(`/${lang}/…/${slug}`);
+      else routes.push(`/${lang}${route || '/'}`);
+    }
+  return { routes, missing };
+}
 
 /**
  * One page of each family, read for the contrast of its text in both themes at desktop width. axe found weak text on
@@ -385,6 +408,40 @@ function builtTexts(): string[] {
   return [...code, ...pages];
 }
 
+/**
+ * The poster's play button: in the middle of the picture (operator decision 2026-12-23), on top there, big enough for a
+ * finger (44 px), and named. Geometry and the name only, so no video or poster file has to load.
+ */
+async function playButtonFindings(page: import('playwright').Page): Promise<string[]> {
+  const state = await page.evaluate(() => {
+    const mount = document.querySelector('.video-player-mount');
+    const button = mount?.querySelector('.video-poster-play');
+    if (!mount || !button) return null;
+    mount.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const m = mount.getBoundingClientRect();
+    const b = button.getBoundingClientRect();
+    const x = m.x + m.width / 2;
+    const y = m.y + m.height / 2;
+    return {
+      dx: b.x + b.width / 2 - x,
+      dy: b.y + b.height / 2 - y,
+      size: Math.min(b.width, b.height),
+      onTop: button.contains(document.elementFromPoint(x, y)),
+      name: (button.getAttribute('aria-label') ?? button.textContent ?? '').trim(),
+    };
+  });
+  if (!state) return ['no poster with a play button'];
+  const out: string[] = [];
+  if (Math.abs(state.dx) > 1 || Math.abs(state.dy) > 1)
+    out.push(
+      `the play button is off the middle by ${state.dx.toFixed(0)} x ${state.dy.toFixed(0)} px`
+    );
+  else if (!state.onTop) out.push('something covers the play button');
+  if (state.size < 44) out.push(`the play button is ${state.size.toFixed(0)} px, under 44`);
+  if (!state.name) out.push('the play button has no name');
+  return out;
+}
+
 interface Finding {
   route: string;
   kind: string;
@@ -457,6 +514,7 @@ async function main(): Promise<void> {
   let checked = 0;
   let structureChecked = 0;
   let contrast: PageContrast[] = [];
+  let posters = 0;
 
   try {
     for (const route of routes) {
@@ -647,6 +705,22 @@ async function main(): Promise<void> {
         findings.push({ route: '(all scripts and styles)', kind: 'marker', detail });
     }
 
+    if (argRoutes === -1) {
+      const { routes: posterPages, missing } = posterRoutes();
+      for (const route of missing)
+        findings.push({ route, kind: 'poster', detail: 'the page with this film was not built' });
+      for (const p of await readPosters(
+        browser,
+        base,
+        posterPages,
+        POSTER_WIDTHS,
+        playButtonFindings
+      ))
+        for (const detail of p.found)
+          findings.push({ route: p.route, kind: `poster-${p.width}px-${p.theme}`, detail });
+      posters = posterPages.length;
+    }
+
     if (selftest) {
       const scopeOk =
         isAbsentByDesign('http://x/cdn-cgi/trace') &&
@@ -748,6 +822,68 @@ async function main(): Promise<void> {
         ],
       ];
       const markers = (...texts: string[]) => markerFindings(texts).found;
+      const poster = async (style: string) => {
+        await faults.setContent(
+          `<div class="video-player-mount" style="position:relative;width:300px;height:160px"><button class="video-poster-play" style="position:absolute;box-sizing:border-box;padding:0;overflow:hidden;${style}">Watch</button></div>`
+        );
+        return playButtonFindings(faults);
+      };
+      const middle = 'top:50%;left:50%;translate:-50% -50%;';
+      a11yCases.push(
+        ['a play button in a corner', await poster('top:12px;left:12px;width:48px;height:48px'), 1],
+        ['a play button too small to touch', await poster(`${middle}width:30px;height:30px`), 1],
+        ['nothing for one in the middle', await poster(`${middle}width:48px;height:48px`), 0]
+      );
+      // CONTROLS for the poster: a 300 x 200 box with the three rows of the real one, and one fault at a time.
+      const posterBox = (parts: {
+        head?: string;
+        headStyle?: string;
+        artStyle?: string;
+        art?: string;
+        box?: string;
+        play?: string;
+        labelStyle?: string;
+      }) =>
+        faults
+          .setContent(
+            `<div class="video-player-mount" data-click-to-load style="position:relative;width:300px;height:200px"><div class="video-poster-preview" style="position:absolute;inset:0;display:grid;grid-template-rows:1fr 76px 1fr;${parts.box ?? ''}"><p class="video-poster-head" style="margin:0;font:700 18px/1.2 sans-serif;overflow:hidden;align-self:start;${parts.headStyle ?? ''}">${parts.head ?? 'A short headline'}</p><div class="video-poster-art" style="grid-row:3;min-height:0;${parts.artStyle ?? ''}">${parts.art ?? '<svg viewBox="0 0 100 20" style="display:block;width:100%;height:100%"><rect width="100" height="20"/></svg>'}</div></div><button class="video-poster-play" style="position:absolute;${middle}display:flex;align-items:center;gap:8px;padding:0 12px 0 0;border:0;${parts.play ?? ''}"><span class="video-poster-play-disc" style="display:block;width:48px;height:48px"></span><span class="video-poster-play-label" style="${parts.labelStyle ?? ''}">Watch the video</span></button></div>`
+          )
+          .then(() => posterFindings(faults));
+      const long =
+        'A headline that goes on and on and on, far longer than its three lines can hold';
+      a11yCases.push(
+        ['nothing for a sound poster', await posterBox({}), 0],
+        [
+          'a headline cut by its box',
+          await posterBox({ head: long.repeat(3), headStyle: 'max-height:40px;' }),
+          1,
+        ],
+        [
+          'a headline that runs under the play button',
+          await posterBox({ headStyle: 'position:relative;top:60px;' }),
+          1,
+        ],
+        [
+          'a drawing that rises under the play button',
+          await posterBox({ artStyle: 'margin-top:-40px;' }),
+          1,
+        ],
+        ['a poster without a drawing', await posterBox({ art: '' }), 1],
+        ['a poster without a headline', await posterBox({ head: ' ' }), 1],
+        ['a headline too small for a phone', await posterBox({ headStyle: 'font-size:12px;' }), 1],
+        ['a poster turned by a filter', await posterBox({ box: 'filter:invert(1);' }), 1],
+        [
+          'a play button that hides its words',
+          await posterBox({
+            labelStyle:
+              'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);',
+          }),
+          1,
+        ],
+        ['a play button wider than the poster', await posterBox({ play: 'width:320px;' }), 1]
+      );
+      await faults.setContent('<p>no film here</p>');
+      a11yCases.push(['a page without its poster', await posterFindings(faults), 1]);
       a11yCases.push(
         [
           'a marker a script looks for and nothing carries',
@@ -1034,6 +1170,9 @@ async function main(): Promise<void> {
   }
   console.log(
     `\x1b[32m✓\x1b[0m ${checked} route(s): no console errors, nav renders, language switching works; headings, names, text links and scrolling blocks are sound there and on ${structureChecked} more.` +
+      (posters
+        ? `\n  ${posters} video poster(s) hold: headline whole, play button in the middle and clear of headline and drawing, at ${POSTER_WIDTHS.join(' and ')} px, light and dark.`
+        : '') +
       (contrast.length
         ? `\n  Text contrast holds in both themes on ${new Set(contrast.map((p) => p.route)).size} page(s): ${contrast.reduce((n, p) => n + p.judged, 0)} text(s) judged, ${contrast.reduce((n, p) => n + p.unjudged, 0)} over a picture not judged, ${Object.keys(KNOWN_WEAK_TEXT).length} kind(s) of weak text on record.`
         : '') +

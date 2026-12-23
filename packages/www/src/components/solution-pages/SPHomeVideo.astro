@@ -47,7 +47,7 @@ const { t } = createTranslator(lang);
     padding: 0 var(--space-12) var(--space-16);
   }
 
-  /* About 760px wide, the window as tall as its 16:9 poster plus the header (F5 review, item 8: at 960px the
+  /* About 760px wide, the window as tall as its poster (16:9, on a phone 4:3) plus the header (F5 review, item 8: at 960px the
      poster's own white ground read as a tall empty area). */
   .sp-home-video-inner {
     max-width: 760px;
@@ -67,6 +67,13 @@ const { t } = createTranslator(lang);
     aspect-ratio: 16 / 9;
     max-width: none;
     border-radius: 0;
+  }
+
+  /* A phone's poster is 4:3 here as everywhere (solution-video.css): a headline, the disc and a drawing need the height. */
+  @media (max-width: 640px) {
+    .sp-home-video-inner :global(.sp-home-video-frame .video-player-mount) {
+      aspect-ratio: 4 / 3;
+    }
   }
 
   .sp-home-video-note {

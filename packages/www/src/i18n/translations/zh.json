@@ -5176,6 +5176,9 @@
             }
           ],
           "title": "为什么这种方式有效"
+        },
+        "video": {
+          "poster": "攻击者会在我们的系统里发现什么？"
         }
       },
       "auditTrail": {
@@ -7369,6 +7372,9 @@
           ],
           "title": "完整复制 vs. 写时复制",
           "traditionalLabel": "传统方式（完整复制）"
+        },
+        "video": {
+          "poster": "闲置的副本每月要花我们多少钱？"
         }
       },
       "instantRecovery": {
@@ -8839,6 +8845,9 @@
           ],
           "title": "为什么电子表格式合规会失败",
           "traditionalLabel": "手动保留管理"
+        },
+        "video": {
+          "poster": "我们保留的是该留的备份，而且只有这些吗？"
         }
       },
       "safeOsTesting": {
@@ -9059,6 +9068,9 @@
           ],
           "title": "为什么副本是测试更新的安全之地",
           "traditionalLabel": "传统方式"
+        },
+        "video": {
+          "poster": "今晚更新，会坏掉什么？"
         }
       },
       "vendorLockIn": {
@@ -12544,7 +12556,8 @@
       "illustration": "一次运行的示意图，名称和耗时均为虚构。"
     },
     "video": {
-      "title": "Rediacc 如何工作"
+      "title": "Rediacc 如何工作",
+      "poster": "停机一天，您要损失多少？"
     }
   },
   "market": {

@@ -5250,6 +5250,9 @@
             }
           ],
           "title": "Warum das funktioniert"
+        },
+        "video": {
+          "poster": "Was würde ein Angreifer in unseren Systemen finden?"
         }
       },
       "auditTrail": {
@@ -5613,7 +5616,7 @@
               "Auf Abruf: eine Test-Wiederherstellung"
             ]
           },
-          "title": "Ein abgeschlossener Backup-Job beweist nicht, dass sich wiederherstellen lässt"
+          "title": "Ein abgeschlossener Backup-Job beweist nicht, dass sich das Backup wiederherstellen lässt"
         },
         "references": {
           "items": [
@@ -5854,7 +5857,7 @@
               }
             ]
           },
-          "title": "Einzelne Cloud ist ein einzelner Fehlerpunkt"
+          "title": "Eine einzige Cloud ist ein Single Point of Failure"
         },
         "references": {
           "items": [
@@ -7479,6 +7482,9 @@
           ],
           "title": "Vollständige Kopien vs. Copy-on-Write",
           "traditionalLabel": "Traditionell (Vollständige Kopie)"
+        },
+        "video": {
+          "poster": "Was kosten uns ungenutzte Kopien jeden Monat?"
         }
       },
       "instantRecovery": {
@@ -7799,7 +7805,7 @@
             "newLabel": "Mit Rediacc",
             "newSteps": ["Die Produktion forken", "Den Zustand prüfen", "Die Kopie löschen"]
           },
-          "title": "Custom CI/CD-Skripte brechen und niemand wartet sie"
+          "title": "Eigene CI/CD-Skripte gehen kaputt, und niemand pflegt sie"
         },
         "references": {
           "items": [
@@ -8979,6 +8985,9 @@
           ],
           "title": "Warum Tabellen-Compliance versagt",
           "traditionalLabel": "Manuelle Aufbewahrungsverwaltung"
+        },
+        "video": {
+          "poster": "Bewahren wir die richtigen Backups auf, und nur diese?"
         }
       },
       "safeOsTesting": {
@@ -9209,6 +9218,9 @@
           ],
           "title": "Warum eine Kopie ein sicherer Ort zum Testen von Updates ist",
           "traditionalLabel": "Traditioneller Ansatz"
+        },
+        "video": {
+          "poster": "Was geht kaputt, wenn wir heute Nacht aktualisieren?"
         }
       },
       "vendorLockIn": {
@@ -9334,7 +9346,7 @@
               }
             ]
           },
-          "title": "Anbieter-Lock-in macht eine Preiserhöhung schwer abzulehnen"
+          "title": "Mit Vendor-Lock-in lässt sich eine Preiserhöhung kaum ablehnen"
         },
         "references": {
           "items": [
@@ -12706,7 +12718,8 @@
       "illustration": "Eine Illustration eines Ablaufs; Namen und Zeiten sind erfunden."
     },
     "video": {
-      "title": "So funktioniert Rediacc"
+      "title": "So funktioniert Rediacc",
+      "poster": "Was kostet Sie ein Tag Ausfall?"
     }
   },
   "market": {
