@@ -159,10 +159,18 @@ def _marked(env: Mapping[str, str]) -> bool:
     return any(env.get(name) == "1" for name in AGENT_MARKERS) or bool(env.get(AGENT_TRACE))
 
 
+def _owner(process: pathlib.Path) -> int | None:
+    """The uid that owns a `/proc/<pid>` directory, or None when it cannot be told."""
+    try:
+        return process.stat().st_uid
+    except OSError:
+        return None
+
+
 def is_agent(env: Mapping[str, str], proc_root: str = "/proc", pid: int | None = None) -> bool:
     """True when ENV or the exec-time environment of this process or an ancestor carries an agent marker (packages/cli/src/utils/process-ancestry.ts), or when the ancestry cannot be followed to its top.
 
-    Stricter than the CLI's walk, which ends at the first process it cannot read: this tool reads every credential at once. The environment of another user's process (a root `sshd` or `login`) is closed to it, and says nothing, so the walk goes on past it by `stat`, which every user may read. A `stat` that cannot be read leaves the rest of the chain unknown, and unknown is refused.
+    Stricter than the CLI's walk, which ends at the first process it cannot read: this tool reads every credential at once. The environment of a root process (`sshd`, `login`, `sudo`) is closed to it, so the walk goes on past it by `stat`, which every user may read: root needs no tool to read these credentials. A closed environment of any other user, or a `stat` that cannot be read, leaves an ancestor unknown, and unknown is refused.
     """
     if _marked(env):
         return True
@@ -179,6 +187,8 @@ def is_agent(env: Mapping[str, str], proc_root: str = "/proc", pid: int | None =
         try:
             raw = (base / "environ").read_bytes().decode("utf-8", "replace")
         except OSError:
+            if _owner(base) != 0:
+                return True
             raw = ""
         if _marked(dict(item.split("=", 1) for item in raw.split("\0") if "=" in item)):
             return True

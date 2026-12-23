@@ -112,13 +112,23 @@ def test_a_person_s_shell_is_not_an_agent(tmp_path):
     assert not escrow.is_agent({"PATH": "/bin"}, root, 50)
 
 
-def test_an_ancestor_with_a_closed_environment_does_not_end_the_walk(tmp_path):
+def test_an_ancestor_with_a_closed_environment_does_not_end_the_walk(tmp_path, monkeypatch):
+    monkeypatch.setattr(escrow, "_owner", lambda _process: 0)
     root = _proc(tmp_path, [(50, 40, []), (40, 30, []), (30, 1, ["CLAUDECODE=1"])])
     (tmp_path / "40" / "environ").unlink()
     assert escrow.is_agent({}, root, 50)
 
 
-def test_a_person_below_another_user_s_process_is_still_a_person(tmp_path):
+@pytest.mark.parametrize("owner", [1234, None])
+def test_a_closed_environment_of_another_user_is_refused(tmp_path, monkeypatch, owner):
+    monkeypatch.setattr(escrow, "_owner", lambda _process: owner)
+    root = _proc(tmp_path, [(50, 40, []), (40, 1, [])])
+    (tmp_path / "40" / "environ").unlink()
+    assert escrow.is_agent({}, root, 50)
+
+
+def test_a_person_below_a_root_process_is_still_a_person(tmp_path, monkeypatch):
+    monkeypatch.setattr(escrow, "_owner", lambda _process: 0)
     root = _proc(tmp_path, [(50, 40, []), (40, 1, [])])
     (tmp_path / "40" / "environ").unlink()
     assert not escrow.is_agent({}, root, 50)
