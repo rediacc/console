@@ -7,7 +7,9 @@
  * colour (in Watcher · Red every successful step read as a failure) ships silently unless something measures it.
  *
  * THE RULES. Ratios are WCAG 2 relative-luminance contrast; distances are CIE76 ΔE in Lab (D65).
- *   R1 text:            foreground and mutedForeground on background and on card, at least 4.5:1
+ *   R1 text:            foreground and mutedForeground on background, on card and on muted, at least 4.5:1. The muted
+ *                       ground joined on 2026-12-23: the author's name in a chat bubble is muted text on it, and the
+ *                       Light default was 4.33:1 there.
  *   R2 buttons:         primaryForeground on primary, at least 4.5:1
  *   R3 graphics:        primary, destructive, success, warning and every run colour on card, at least 3:1
  *   R4 state vs accent: primary differs from destructive by ΔE 20 or more, so the accent never reads as failure
@@ -20,6 +22,16 @@
  *                       (`--primary-foreground`), so they are not repeated here.
  *   R8 defaults:        the `:root` (Light) and `[data-theme='dark']` (Dark) tokens of app.css pass R1 to R7 too. Their
  *                       oklch() values are converted to sRGB (out-of-gamut channels clamped) and `var()` references resolved.
+ *   R10 status as text: `text-success`, `text-warning`, `text-info` and `text-destructive` are written about 280 times in the
+ *                       portal, 46 of them on a tint of the same colour (`bg-warning/10`), which read 4.21:1 in Light
+ *                       and 2.69:1 for the Dark default's red. A fill and a text need different luminances, so each
+ *                       status colour has an ink (`--warning-ink`), and the theme block of app.css makes the text
+ *                       utility use it (`--text-color-warning: var(--warning-ink)`). The rule: every ink, in every style
+ *                       block of themes.generated.css and in both default blocks, on its own colour's 15% tint (the
+ *                       strongest in use under such text) over card, background and muted, at least 4.5:1; and the four
+ *                       `--text-color-*` lines are there. A missing ink fails. The accent has an ink too (`text-primary`,
+ *                       five lines in all). The foreground is held on the same tints, for the words of a box that has
+ *                       one (an alert's body, a badge beside its label): muted text was 3.96:1 there in Light.
  *   R9 style list:      the spec ids equal the ids of private/account/web/src/lib/theme/styles.ts, in both directions, and
  *                       each spec's id equals its file name.
  *
@@ -219,7 +231,7 @@ export function checkPalette(source: string, t: ThemeSpec, prefix = ''): Finding
   const run = t.run as Record<(typeof RUN_KEYS)[number], string>;
 
   for (const fg of ['foreground', 'mutedForeground'] as const) {
-    for (const bg of ['background', 'card'] as const) {
+    for (const bg of ['background', 'card', 'muted'] as const) {
       const c = contrast(p[fg], p[bg]);
       if (c < TEXT_MIN) add('R1', `${fg} on ${bg}`, `${ratio(c)} < ${TEXT_MIN}`);
     }
@@ -283,6 +295,67 @@ export function checkDerived(
   return out;
 }
 
+/** The status colours and the accent, which are written as text, and the strongest tint of its own colour such a text sits on. */
+export const STATUS_INKS = ['success', 'warning', 'info', 'destructive', 'primary'] as const;
+const INK_TINT = 0.15;
+
+/** `top` at `alpha` over `under`, blended in sRGB as a browser lays a see-through fill. */
+const tintOver = (top: string, alpha: number, under: string): string => {
+  const [a, b] = [channels(top), channels(under)];
+  return `#${[0, 1, 2]
+    .map((i) =>
+      Math.round(((a[i] as number) * alpha + (b[i] as number) * (1 - alpha)) * 255)
+        .toString(16)
+        .padStart(2, '0')
+    )
+    .join('')}`;
+};
+
+/** R10 over one token map: each status ink on its own colour's tint over the three grounds. */
+export function checkInks(source: string, tokens: Record<string, string>, prefix = ''): Finding[] {
+  const out: Finding[] = [];
+  for (const status of STATUS_INKS) {
+    const id = `${source}: ${prefix}R10 --${status}-ink on its own tint`;
+    const values = [`--${status}-ink`, `--${status}`, '--card', '--background', '--muted'].map(
+      (key) => tokens[key]
+    );
+    if (!values.every((v) => v !== undefined && HEX.test(v))) {
+      out.push({
+        id,
+        detail: `--${status}-ink is ${JSON.stringify(values[0])}; it and its grounds must be #rrggbb`,
+      });
+      continue;
+    }
+    const [ink, colour, ...grounds] = values as string[];
+    const worst = Math.min(
+      ...grounds.map((g) => contrast(ink as string, tintOver(colour as string, INK_TINT, g)))
+    );
+    if (worst < TEXT_MIN) out.push({ id, detail: `${ratio(worst)} < ${TEXT_MIN}` });
+    const body = tokens['--foreground'];
+    const plain =
+      body && HEX.test(body)
+        ? Math.min(...grounds.map((g) => contrast(body, tintOver(colour as string, INK_TINT, g))))
+        : 0;
+    if (plain < TEXT_MIN)
+      out.push({
+        id: `${source}: ${prefix}R10 --foreground on the --${status} tint`,
+        detail: `${ratio(plain)} < ${TEXT_MIN}`,
+      });
+  }
+  return out;
+}
+
+/** R10: the theme block of app.css makes each status text utility use its ink. */
+export function checkInkMapping(app: string): Finding[] {
+  return STATUS_INKS.filter(
+    (status) =>
+      !new RegExp(`^\\s*--text-color-${status}:\\s*var\\(--${status}-ink\\);`, 'm').test(app)
+  ).map((status) => ({
+    id: `app.css: R10 text-${status} uses its ink`,
+    detail: `the theme block has no "--text-color-${status}: var(--${status}-ink);" line, so text-${status} is the fill colour`,
+  }));
+}
+
 /** The custom properties of the one rule whose selector is exactly `selector`; null when absent, an error when repeated. */
 export function cssBlock(css: string, selector: string): Record<string, string> | null {
   const head = `${selector} {`;
@@ -325,7 +398,11 @@ export function checkDefaults(source: string, tokens: Record<string, string>): F
   const run: Record<string, string> = {};
   for (const key of RUN_KEYS) run[key] = tokens[`--run-${key}`] as string;
   const spec: ThemeSpec = { id: source, mode: 'default', monochrome: false, palette, run };
-  return [...checkPalette(source, spec, 'R8/'), ...checkDerived(source, tokens, 'R8/')];
+  return [
+    ...checkPalette(source, spec, 'R8/'),
+    ...checkDerived(source, tokens, 'R8/'),
+    ...checkInks(source, tokens, 'R8/'),
+  ];
 }
 
 /** The ids of the STYLES array in styles.ts. */
@@ -424,7 +501,7 @@ export function judgeTree(tree: TreeInput): Finding[] {
         detail: `${GENERATED_REL} has no html[data-style='${spec.id}'] block; run npx tsx scripts/gen/gen-theme-css.ts`,
       });
     } else {
-      out.push(...checkDerived(file, block));
+      out.push(...checkDerived(file, block), ...checkInks(file, block));
     }
   }
   for (const { name, selector } of DEFAULT_BLOCKS) {
@@ -432,6 +509,7 @@ export function judgeTree(tree: TreeInput): Finding[] {
     if (!raw) throw new Error(`${APP_REL} has no "${selector} {" rule; R8 would judge nothing`);
     out.push(...checkDefaults(`app.css:${name}`, resolveTokens(raw)));
   }
+  out.push(...checkInkMapping(tree.app));
   out.push(
     ...checkStyleList(
       tree.specs.map((s) => ({ file: s.file, id: s.spec.id })),
@@ -541,6 +619,16 @@ function selftest(): number {
       ),
     },
     {
+      name: 'PLANT R1: muted set to the mutedForeground colour fails "R1 mutedForeground on muted"',
+      ok: has(
+        plantSpec((t) => {
+          const palette = t.palette as Record<string, string>;
+          palette.muted = palette.mutedForeground as string;
+        }),
+        'grid.json: R1 mutedForeground on muted'
+      ),
+    },
+    {
       name: 'PLANT R2: primaryForeground set to primary fails "R2 primaryForeground on primary"',
       ok: has(
         plantSpec((t) => {
@@ -626,6 +714,73 @@ function selftest(): number {
           }),
           'grid.json: R7 --warning-foreground on --warning'
         ),
+    },
+    {
+      name: 'PLANT R10: --warning-ink set to a pale --warning fails "R10 --warning-ink on its own tint"',
+      ok:
+        gridBlock !== null &&
+        has(
+          checkInks('grid.json', {
+            ...gridBlock,
+            '--warning': '#9a6400',
+            '--warning-ink': '#9a6400',
+            '--card': '#ffffff',
+            '--background': '#f4f7f9',
+            '--muted': '#e9eef2',
+          }),
+          'grid.json: R10 --warning-ink on its own tint'
+        ),
+    },
+    {
+      name: 'PLANT R10: a style block without --info-ink fails "R10 --info-ink on its own tint"',
+      ok:
+        gridBlock !== null &&
+        has(
+          checkInks(
+            'grid.json',
+            Object.fromEntries(Object.entries(gridBlock).filter(([key]) => key !== '--info-ink'))
+          ),
+          'grid.json: R10 --info-ink on its own tint'
+        ),
+    },
+    {
+      name: 'PLANT R10: the Dark --destructive-ink set to --destructive fails "app.css:dark: R8/R10 --destructive-ink on its own tint"',
+      ok: has(
+        appWith(plantApp("[data-theme='dark']", '--destructive-ink', 'var(--destructive)')),
+        'app.css:dark: R8/R10 --destructive-ink on its own tint'
+      ),
+    },
+    {
+      name: 'PLANT R10: the theme block without its --text-color-warning line fails "R10 text-warning uses its ink"',
+      ok: has(
+        appWith(real.app.replace(/^\s*--text-color-warning:.*$/m, '')),
+        'app.css: R10 text-warning uses its ink'
+      ),
+    },
+    {
+      name: 'PLANT R10: a --foreground as pale as the card fails "R10 --foreground on the --info tint"',
+      ok:
+        gridBlock !== null &&
+        has(
+          checkInks('grid.json', { ...gridBlock, '--foreground': gridBlock['--card'] as string }),
+          'grid.json: R10 --foreground on the --info tint'
+        ),
+    },
+    {
+      name: 'PLANT R10: a style block without --primary-ink fails "R10 --primary-ink on its own tint"',
+      ok:
+        gridBlock !== null &&
+        has(
+          checkInks(
+            'grid.json',
+            Object.fromEntries(Object.entries(gridBlock).filter(([key]) => key !== '--primary-ink'))
+          ),
+          'grid.json: R10 --primary-ink on its own tint'
+        ),
+    },
+    {
+      name: 'CONTROL R10: the real inks pass on their own tints',
+      ok: gridBlock !== null && checkInks('grid.json', gridBlock).length === 0,
     },
     {
       name: 'PLANT R7: a style with no generated block fails "R7 generated block"',
@@ -808,7 +963,7 @@ function main(): number {
   for (const line of verdict) console.error(`✗ ${line}`);
   if (verdict.length > 0) {
     console.error(
-      `\n  ${verdict.length} finding(s). Fix the palette value (PLAN-ui-themes TH6, R1 to R9 in this file's header).`
+      `\n  ${verdict.length} finding(s). Fix the palette value (PLAN-ui-themes TH6, R1 to R10 in this file's header).`
     );
     return 1;
   }

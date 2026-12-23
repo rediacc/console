@@ -977,8 +977,9 @@ button.sp-illustration-trigger:focus-visible {
   height: 22px;
   padding: 0 4px;
   background: var(--sp-bg-white);
-  color: var(--color-brand-fill);
-  border: 2px solid var(--color-brand-fill);
+  /* The number sits on a surface that follows the theme, so it takes the accent that follows it too. */
+  color: var(--color-brand-primary);
+  border: 2px solid var(--color-brand-primary);
   border-radius: var(--radius-full);
   font-size: var(--font-size-xs);
   font-weight: 700;

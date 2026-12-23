@@ -24,6 +24,10 @@
 
   --cs-color-brand: #06b6d4;
   --cs-color-brand-dark: #0e7490;
+  /* Text on the header's gradient, whose lighter end is --cs-color-brand-dark: 4.67:1 there. */
+  --cs-color-on-brand: #e0f2fe;
+  /* The cards stay light in the dark theme, so a link takes the green that does not flip. */
+  --cs-color-link: var(--color-brand-on-light);
 
   /* Category background tints */
   --cs-color-cat-blue: #eff6ff;
@@ -65,16 +69,15 @@
 .cs-cards section:first-child h1 {
   font-size: 15px;
   font-weight: 700;
-  color: #e0f2fe;
+  color: var(--cs-color-on-brand);
   margin: 4px 0 2px 0;
   border: none;
 }
 
 .cs-cards section:first-child p {
   font-size: 11px;
-  color: #bae6fd;
+  color: var(--cs-color-on-brand);
   margin: 0;
-  opacity: 0.9;
 }
 
 /* On the dark header a link takes the text's colour; its underline marks it. */
@@ -127,6 +130,11 @@
   border-bottom: 1px solid var(--cs-color-border);
   padding-bottom: 4px;
   margin-bottom: 8px;
+}
+
+/* Over the article's own link colour, which follows the theme. */
+.cs-cards :is(p, li, td) a {
+  color: var(--cs-color-link);
 }
 
 .cs-cards h2 a {
@@ -205,12 +213,17 @@
 .cs-cards code {
   font-family: var(--cs-font-mono);
   font-size: 11px;
-  background: rgba(6, 182, 212, 0.1);
   color: var(--cs-color-brand-dark);
   padding: 1px 4px;
   border-radius: var(--radius-full);
   border: 1px solid rgba(6, 182, 212, 0.2);
   white-space: nowrap;
+}
+
+/* The cards stay light in the dark theme, so their code does too, over the article's own `code` background, which
+   follows the theme. --cs-color-brand-dark is 5.12:1 on it. */
+.cs-cards :not(pre) > code {
+  background: var(--cs-color-bg-alt);
 }
 
 /* --------------------------------------------------------------------------

@@ -198,6 +198,7 @@ const faqs = ta(`${ns}.faq.items`) as Array<{ q: string; a: string }>;
   .resource-about .container { max-width: 720px; margin: 0 auto; padding: 0 20px; }
   .resource-about h2 { font-size: var(--font-size-2xl); margin: 0 0 18px; }
   .resource-about p { font-size: var(--font-size-sm); line-height: 1.7; margin: 0 0 18px; opacity: 0.85; }
-  .resource-about p a { color: var(--resource-accent); }
+  /* The link comes in with the translated sentence, so it carries no scope mark of this component. */
+  .resource-about p :global(a) { color: var(--resource-accent); }
   .resource-about-cta { font-style: italic; }
 </style>

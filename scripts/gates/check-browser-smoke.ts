@@ -16,6 +16,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
  *   4. No heading without words, no skipped heading level (the footer's included), a button's
  *      name holds the words it shows, and links in running text are underlined. See
  *      `structureFindings`; it alone also reads one page of each family in `STRUCTURE_ROUTES`.
+ *   5. Text is readable: 4.5:1 against its ground, 3:1 for large text, in the light and in the dark theme, on one page
+ *      of each family in `CONTRAST_ROUTES`. The arithmetic and what it cannot see are in `scripts/lib/text-contrast.ts`.
  *
  * It runs against `packages/www/dist`, never a dev server. A long-lived dev server in a
  * busy tree goes stale and reports failures that do not exist in the shipped site, which
@@ -27,6 +29,14 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { serveDist } from '../lib/serve-dist.ts';
+import {
+  brandInkFindings,
+  contrastFindings,
+  contrastOf,
+  type PageContrast,
+  readContrast,
+  readTextSamples,
+} from '../lib/text-contrast.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const DIST = path.join(ROOT, 'packages/www/dist');
@@ -68,6 +78,67 @@ const STRUCTURE_ROUTES = [
 /** Pages with tables and code blocks wider than a phone, read at that width by `scrollFocusFindings`. */
 const CHEAT_SHEET = '/en/docs/rdc-cheat-sheet';
 const SCROLL_ROUTES = ['/en/install', CHEAT_SHEET, '/en/docs/quick-start'];
+
+/**
+ * One page of each family, read for the contrast of its text in both themes at desktop width. axe found weak text on
+ * four of them on 2026-12-22 (the cheat sheet, comments in code blocks, the resource pages, the partners button) and
+ * could not judge more: text on a gradient, a single character, text behind an island. English only: a colour does
+ * not change with the language, and the two other scripts are read on the pages this gate opens anyway.
+ */
+const CONTRAST_ROUTES = [
+  '/en/',
+  '/en/pricing',
+  '/en/solutions/instant-recovery',
+  '/en/industries',
+  '/en/industries/healthcare',
+  '/en/blog',
+  '/en/blog/nis2-supply-chain-self-hosted',
+  '/en/docs',
+  '/en/docs/quick-start',
+  '/en/docs/legal-iso27001',
+  '/en/docs/server-reference-commands',
+  CHEAT_SHEET,
+  '/en/resources/encryption-control-brief',
+  '/en/resources/nis2-directive-summary',
+  '/en/partners',
+  '/en/partners/find',
+  '/en/ai',
+  '/en/for-ai-agents',
+  '/en/for-ceos',
+  '/en/for-devops',
+  '/en/company',
+  '/en/contact',
+  '/en/changelog',
+  '/en/newsletter',
+  '/en/roi-calculator',
+  '/en/why-now',
+  '/en/downloads',
+  '/en/install',
+  '/en/get-started',
+  '/en/disaster-recovery',
+  '/en/professional-services',
+  '/en/privacy-policy',
+  '/en/terms-of-service',
+  '/en/legal-information',
+  '/en/enterprise-license',
+  '/en/service-level-agreement',
+  '/ar/docs/quick-start',
+  '/ja/',
+];
+/** The pages whose phone layout differs most, read at 390px as well. */
+const CONTRAST_PHONE_ROUTES = [
+  '/en/',
+  '/en/pricing',
+  '/en/solutions/instant-recovery',
+  CHEAT_SHEET,
+];
+
+/**
+ * Weak text that is on record, as `<theme>: <element>`, with the route in front where the element has no telling name. It
+ * is empty since 2026-12-23, when the seven kinds the first run found were fixed, and it stays empty: weak text is fixed
+ * in its colour, not listed. A finding named here would pass, and an entry no page shows any more fails as stale.
+ */
+const KNOWN_WEAK_TEXT: Record<string, string> = {};
 
 /**
  * Open the language menu and wait for its options, instead of counting once.
@@ -385,6 +456,7 @@ async function main(): Promise<void> {
   const degraded: string[] = [];
   let checked = 0;
   let structureChecked = 0;
+  let contrast: PageContrast[] = [];
 
   try {
     for (const route of routes) {
@@ -542,6 +614,30 @@ async function main(): Promise<void> {
         });
       }
       await page.close();
+    }
+
+    if (argRoutes === -1) {
+      contrast = await readContrast(browser, base, [
+        ...CONTRAST_ROUTES.map((route) => ({ route, width: 1280 })),
+        ...CONTRAST_PHONE_ROUTES.map((route) => ({ route, width: 390 })),
+      ]);
+      for (const { route, detail } of contrastFindings(contrast, KNOWN_WEAK_TEXT))
+        findings.push({ route, kind: 'contrast', detail });
+    }
+
+    if (argRoutes === -1) {
+      const sheets = readdirSync(path.join(DIST, 'assets'), { recursive: true, encoding: 'utf8' })
+        .filter((file) => file.endsWith('.css'))
+        .map((name) => ({ name, css: readFileSync(path.join(DIST, 'assets', name), 'utf8') }));
+      const tokens = readFileSync(path.join(DIST, 'styles/main.css'), 'utf8');
+      if (sheets.length === 0)
+        findings.push({
+          route: '(all stylesheets)',
+          kind: 'contrast',
+          detail: 'no built stylesheet was found: was it read?',
+        });
+      for (const detail of brandInkFindings(tokens, sheets))
+        findings.push({ route: '(all stylesheets)', kind: 'contrast', detail });
     }
 
     if (argRoutes === -1) {
@@ -766,6 +862,120 @@ async function main(): Promise<void> {
           1,
         ]
       );
+      // CONTROLS for the contrast of text: each planted weakness is reported, and each thing that only looks like one is not.
+      const weak = async (html: string, counted?: 'unjudged' | 'exempt' | 'hidden') => {
+        await faults.setContent(
+          `<body style="margin:0;background:#fff;font:16px sans-serif">${html}</body>`
+        );
+        const reading = contrastOf(await readTextSamples(faults));
+        const lines = reading.found.map((f) => f.line);
+        return counted && reading[counted] !== 1
+          ? [...lines, `not counted as ${counted}`, 'and so reported']
+          : lines;
+      };
+      const band = (ink: string) =>
+        `<div style="background:#111"><p style="color:${ink};background:rgba(255,255,255,.05)">words</p></div>`;
+      const sibling = (ink: string) =>
+        `<div style="position:relative;height:60px"><div style="position:absolute;inset:0;background:#111"></div><p style="position:relative;margin:0;color:${ink}">words</p></div>`;
+      const gradient = (end: string) =>
+        `<p style="color:#fff;background:linear-gradient(90deg,#111,${end})">words</p>`;
+      const reading = (found: string, extra: Partial<PageContrast> = {}): PageContrast[] => [
+        {
+          route: '/x',
+          theme: 'dark',
+          width: 1280,
+          sheet: 'rgb(15, 15, 16)',
+          found: found ? [{ where: found, line: `weak ${found}` }] : [],
+          judged: 80,
+          unjudged: 0,
+          exempt: 0,
+          hidden: 0,
+          ...extra,
+        },
+      ];
+      const details = (pages: PageContrast[], known: Record<string, string> = {}) =>
+        contrastFindings(pages, known).map((f) => f.detail);
+      a11yCases.push(
+        ['grey text on white', await weak('<p style="color:#999">weak words</p>'), 1],
+        [
+          'text weakened through its own opacity',
+          await weak('<p style="color:#111;opacity:.4">faded words</p>'),
+          1,
+        ],
+        [
+          'text weakened through the opacity of a box around it',
+          await weak('<div style="opacity:.4"><p style="color:#111">faded words</p></div>'),
+          1,
+        ],
+        [
+          'small text at a ratio only large text may have, beside large text at the same',
+          await weak(
+            '<p style="color:#8a8a8a">small words</p><p style="color:#8a8a8a;font-size:24px">large words</p>'
+          ),
+          1,
+        ],
+        ['text on a gradient with one weak end', await weak(gradient('#ddd')), 1],
+        ['nothing on a gradient readable at both ends', await weak(gradient('#333')), 0],
+        ['dark text on a see-through ground over a dark band', await weak(band('#333')), 1],
+        ['nothing for light text there', await weak(band('#eee')), 0],
+        ['dark text over a ground laid by a positioned sibling', await weak(sibling('#333')), 1],
+        ['nothing for white text there', await weak(sibling('#fff')), 0],
+        [
+          'nothing for text over a picture, which is counted as not judged',
+          await weak(
+            '<p style="color:#999;background-image:url(data:image/gif;base64,R0lGODlhAQABAAAAACw=)">words</p>',
+            'unjudged'
+          ),
+          0,
+        ],
+        [
+          'nothing for a disabled control, which is counted as exempt',
+          await weak('<button disabled style="color:#999;background:#fff">Send</button>', 'exempt'),
+          0,
+        ],
+        [
+          'the same control when it works',
+          await weak('<button style="color:#999;background:#fff">Send</button>'),
+          1,
+        ],
+        [
+          'nothing for hidden text, which is counted as hidden',
+          await weak('<p style="color:#999;visibility:hidden">weak words</p>', 'hidden'),
+          0,
+        ],
+        ['a tick under 3:1', await weak('<span style="color:#aaa">✓</span>'), 1],
+        ['nothing for a tick over 3:1', await weak('<span style="color:#8a8a8a">✓</span>'), 0],
+        ['weak text that is not on the list', details(reading('p.new')), 1],
+        [
+          'nothing for weak text on the list',
+          details(reading('p.old'), { 'dark: p.old': 'on record' }),
+          0,
+        ],
+        [
+          'an entry of the list that no page shows any more',
+          details(reading(''), { 'dark: p.gone': 'on record' }),
+          1,
+        ],
+        [
+          'a dark reading of a page whose ground is light',
+          details(reading('', { sheet: 'rgb(247, 247, 248)' })),
+          1,
+        ],
+        ['a page with almost no text judged', details(reading('', { judged: 3 })), 1],
+        ['a page that could not be read', details(reading('', { error: 'HTTP 404' })), 1]
+      );
+      const tokenSheet = ':root{--color-brand-primary: #526822;--color-brand-on-dark: #839e4f}';
+      const inks = (css: string) => brandInkFindings(tokenSheet, [{ name: 'page.css', css }]);
+      a11yCases.push(
+        ['a brand green copied into a custom property', inks('.x{--x-accent:#526822}'), 1],
+        ['a brand green copied into a text colour', inks('.x{color:var(--y,#839E4F)}'), 1],
+        [
+          'nothing for the token, a see-through wash or another colour',
+          inks('.x{color:var(--color-brand-primary);background:#5268221f;border-color:#526822}'),
+          0,
+        ],
+        ['a token sheet without a brand green', brandInkFindings(':root{}', []), 1]
+      );
       await faults.close();
       const a11yOk = a11yCases.every(([, found, expected]) => found.length === expected);
       for (const [name, found, expected] of a11yCases)
@@ -824,6 +1034,9 @@ async function main(): Promise<void> {
   }
   console.log(
     `\x1b[32m✓\x1b[0m ${checked} route(s): no console errors, nav renders, language switching works; headings, names, text links and scrolling blocks are sound there and on ${structureChecked} more.` +
+      (contrast.length
+        ? `\n  Text contrast holds in both themes on ${new Set(contrast.map((p) => p.route)).size} page(s): ${contrast.reduce((n, p) => n + p.judged, 0)} text(s) judged, ${contrast.reduce((n, p) => n + p.unjudged, 0)} over a picture not judged, ${Object.keys(KNOWN_WEAK_TEXT).length} kind(s) of weak text on record.`
+        : '') +
       (degraded.length
         ? `\n  ${degraded.length} route(s) never reached network quiet and were checked after \`domcontentloaded\` instead: ${degraded.join(', ')}. A request that never finishes (a CDN video in a sandboxed container) does that; the assertions still ran.`
         : '')

@@ -85,6 +85,19 @@
   --color-brand-glow: rgba(82, 104, 34, 0.25);
   --color-brand-fill: #526822;
   --color-on-brand: #ffffff;
+  /* The accent as TEXT on a ground that does not flip with the theme: a card
+     or a button that stays light (the cheat sheet's cards, the white button on
+     a brand band) and a band that stays dark (.section-dark).
+     --color-brand-primary follows the theme, so on such a ground it is wrong
+     in one of the two themes: its dark value #839e4f is 3.01:1 on white, its
+     light value #526822 is 3.02:1 on #111113. These two do not follow it:
+     #526822 on white is 6.25:1, #839e4f on #111113 is 6.26:1. */
+  --color-brand-on-light: var(--color-brand-fill);
+  --color-brand-on-dark: #839e4f;
+  /* The same for the pass green on a ground that stays dark (a code block, the
+     agent terminal): --color-success is 2.72:1 on #24292e in the light theme,
+     this is 7.37:1. */
+  --color-success-on-dark: #86c87a;
   --color-primary: var(--color-brand-primary);
   --color-accent-green: var(--color-brand-primary);
 
@@ -600,7 +613,8 @@
      need 4.5:1 against white (6.25 / 7.90 / 10.60) and only 3:1 against the
      surface as large filled shapes (3.87). Brightening them would have been
      the obvious change and the wrong one. */
-  --color-brand-primary: #839e4f; /* oklch(0.66 0.11 125), 6.36:1 on #0f0f10; was #556b2f at 2.92:1 */
+  /* #839e4f, oklch(0.66 0.11 125), 6.36:1 on #0f0f10; was #556b2f at 2.92:1 */
+  --color-brand-primary: var(--color-brand-on-dark);
   --color-brand-tint: #181d10;
   --color-brand-glow: rgba(131, 158, 79, 0.25);
   --color-error: #f87171; /* was #c41e3a at 2.98:1, now 6.29:1 */
@@ -621,7 +635,7 @@
   /* --color-success had no dark value at all, so every dark rule that needed a legible
      green mixed one (the solution pages used #86c87a). The light token is far too
      dark to reuse here; this is 9.63:1 on --color-bg. */
-  --color-success: #86c87a;
+  --color-success: var(--color-success-on-dark);
   --color-success-light: rgba(134, 200, 122, 0.15);
 
   /* Illustration ink flips with the theme; the 573 file-based SVGs cannot,

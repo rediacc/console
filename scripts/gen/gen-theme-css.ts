@@ -11,6 +11,7 @@
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { contrast } from '../gates/check-theme-contrast.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const STYLES = `${ROOT}private/account/web/src/styles/`;
@@ -27,6 +28,39 @@ interface ThemeSpec {
   radius: string;
   palette: Record<string, string>;
   run: Record<string, string>;
+}
+
+/** The colours that are also written as text: the four status colours and the accent (`text-success`, `text-primary`). */
+export const STATUS_INKS = ['success', 'warning', 'info', 'destructive', 'primary'] as const;
+/** The strongest tint of its own colour a status text sits on (`bg-warning/15`). */
+export const INK_TINT = 0.15;
+const INK_MIN = 4.5;
+
+/** `top` at `alpha` over `under`, both #rrggbb, blended in sRGB as a browser lays a see-through fill. */
+export function blend(top: string, alpha: number, under: string): string {
+  const channel = (hex: string, i: number): number =>
+    Number.parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16);
+  return `#${[0, 1, 2]
+    .map((i) =>
+      Math.round(channel(top, i) * alpha + channel(under, i) * (1 - alpha))
+        .toString(16)
+        .padStart(2, '0')
+    )
+    .join('')}`;
+}
+
+/**
+ * The ink of a status colour: the colour itself where it reads at 4.5:1 on its own 15% tint over every ground, else the
+ * colour moved toward the foreground in steps of 2% until it does. A fill needs one luminance to carry its label and text
+ * needs another to be read on the page, so the fill, the dot, the border and the run colours keep the palette's value and
+ * only the text moves, and only as far as it must.
+ */
+export function inkOf(colour: string, foreground: string, grounds: string[]): string {
+  for (let step = 0; step <= 50; step++) {
+    const ink = blend(foreground, step / 50, colour);
+    if (grounds.every((g) => contrast(ink, blend(colour, INK_TINT, g)) >= INK_MIN)) return ink;
+  }
+  return foreground;
 }
 
 function flagValue(args: string[], name: string, fallback: string): string {
@@ -77,6 +111,10 @@ function variables(t: ThemeSpec): [string, string][] {
     ['--warning-foreground', p.background],
     ['--info', p.info],
     ['--info-foreground', p.background],
+    ...STATUS_INKS.map((k): [string, string] => [
+      `--${k}-ink`,
+      inkOf(p[k], p.foreground, [p.card, p.background, p.muted]),
+    ]),
     ['--run-original', t.run.original],
     ['--run-fork', t.run.fork],
     ['--run-partial', t.run.partial],

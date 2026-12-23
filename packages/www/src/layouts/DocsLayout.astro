@@ -1790,7 +1790,8 @@ for (const entry of toc as TocEntry[]) {
 
     .article-content :global(pre .code-copy.copied) {
       opacity: 1;
-      color: var(--color-success, #839e4f);
+      /* The block is dark in both themes. */
+      color: var(--color-success-on-dark);
     }
 
     /* Coarse pointers have no hover, so the control is always visible there. */

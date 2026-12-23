@@ -87,12 +87,13 @@ const { caption } = Astro.props;
     opacity: 0.85;
   }
 
+  /* The terminal is dark in both themes, so its marks take the red and the green for dark grounds. */
   .agt-term-line--refused .agt-term-mark {
-    color: var(--illustration-alert);
+    color: var(--color-status-red);
   }
 
   .agt-term-line--ok .agt-term-mark {
-    color: var(--color-success);
+    color: var(--color-success-on-dark);
   }
 
   .agt-term-caption {
