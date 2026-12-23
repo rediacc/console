@@ -153,3 +153,25 @@ def test_refuse_findings_exits_1_on_stderr(gate):
         "the report on stderr must be the header, two items, the tail and the remedy",
     )
     gate.log_pass("refuseFindings exits 1 with the whole report on stderr")
+
+
+ANY_TS = r"""import { refuseAny } from './scripts/lib/findings-report.js';
+refuseAny([], { what: 'bad page(s)', limit: 1, remedy: ['REMEDY'] });
+console.error('PASSED');
+refuseAny(['a', 'b'], { what: 'bad page(s)', limit: 1, remedy: ['REMEDY'] });
+console.log('UNREACHABLE: refuseAny returned');
+"""
+
+
+def test_refuse_any_is_silent_on_nothing_and_exits_1_on_the_first_finding(gate):
+    result = _tsx(ANY_TS)
+    gate.assert_exit(1, result, "refuseAny must exit 1 on a finding")
+    gate.assert_eq(result.out, "", "the report must not reach stdout")
+    for want in ("PASSED", "2 bad page(s):", "... and 1 more", "REMEDY"):
+        gate.assert_contains(result.err, want, "refuseAny left out %s" % want)
+    gate.assert_eq(
+        result.err.index("PASSED") < result.err.index("bad page(s)"),
+        True,
+        "an empty list must return without a report",
+    )
+    gate.log_pass("refuseAny passes an empty list and refuses the first finding")
