@@ -81,7 +81,7 @@ ROOT_TESTS: tuple[tuple[str, str, str, str, tuple[str, ...]], ...] = (
         "RE",
         "renet-daemon.test",
         "./pkg/daemon",
-        "",
+        "root",
         ("TestReadOnlyDataViewThroughKernel",),
     ),
 )
