@@ -9,7 +9,7 @@ WHAT IT CHECKS. For every job in every workflow, it walks what that job can actu
 
 The test-runner hop is the load-bearing one and the reason this is not a grep. The defect was not in `run-unit.sh`; it was in a test file that script runs. A gate that only read the step's own text would have looked right at this bug and reported nothing, which is the failure mode this repo keeps paying for.
 
-A GATE'S READS COME FROM ITS TRACE. A job that runs a gate of `gates.lock.json` whose traced `paths` name a submodule needs that checkout as well (`gate_run_scan`), in whichever workflow it runs it. `quality-docs-proof.yml` ran check:ci-docs-proofs with no submodule on disk, so 43 current proofs were reported missing (job 158979846842, 2026-12-23), and the text walk above cannot see it: the paths live in the docs pages. A checkout whose `if:` names an event answers only a gate step bound to the same event, because every other event runs the gate without it. A run that may not hold the App key (a pull request: check:ci-bws-pr-path) passes `--partial` instead, accepted only on a gate whose own source reads that flag and which then names every proof it did not judge.
+A GATE'S READS COME FROM ITS TRACE. A job that runs a gate of `gates.lock.json` whose traced `paths` name a submodule needs that checkout as well (`gate_run_scan`), in whichever workflow it runs it. `quality-docs-proof.yml` ran check:ci-docs-proofs with no submodule on disk, so 43 current proofs were reported missing (job 158979846842, 2026-12-23), and the text walk above cannot see it: the paths live in the docs pages. A checkout whose `if:` names an event answers only a gate step bound to the same event, because every other event runs the gate without it, and a checkout of another submodule answers nothing: the paths are compared. A run that may not hold the App key (a pull request: check:ci-bws-pr-path) passes `--partial` instead, accepted only on a gate whose own source reads that flag and which then names every proof it did not judge.
 
 WHAT IT DOES NOT DO. It does not check that a submodule checkout is NEEDED -- an unnecessary one costs fetch time, not correctness, and pruning those is a performance question with a different owner.
 
@@ -452,22 +452,70 @@ def first_read(text: str, sub_pattern: re.Pattern) -> re.Match | None:
 
 # A gate run with this flag judges what is on disk and names the rest, so it needs no submodule checkout.
 PARTIAL_FLAG = "--partial"
-EVENT_TEST = re.compile(r"github\.event_name\s*[!=]=\s*'[^']*'")
+EVENT_TEST = re.compile(r"github\.event_name\s*(==|!=)\s*'([^']*)'")
+FUNCTION_CALL = re.compile(r"\w+\([^()]*\)")
 
 
-def event_guards(step: dict) -> set[str]:
-    """The event comparisons in a step's `if:`, whitespace dropped."""
-    return {re.sub(r"\s+", "", m) for m in EVENT_TEST.findall(str(step.get("if") or ""))}
+def event_alternatives(condition: str) -> list[tuple[set[tuple[str, str]], bool]] | None:
+    """An `if:` as its `||` alternatives, each `(event comparisons joined by &&, whether it holds anything else)`. None when a parenthesis groups terms: that shape is not parsed."""
+    text = condition.strip()
+    if text.startswith("${{") and text.endswith("}}"):
+        text = text[3:-2]
+    text = FUNCTION_CALL.sub(lambda m: "event_name" if "event_name" in m.group(0) else "call", text)
+    if "(" in text or "${{" in text:
+        return None
+    out: list[tuple[set[tuple[str, str]], bool]] = []
+    for alternative in text.split("||"):
+        terms = [term.strip() for term in alternative.split("&&")]
+        tests = [EVENT_TEST.fullmatch(term) for term in terms]
+        events = {(m.group(1), m.group(2)) for m in tests if m}
+        out.append((events, not all(tests)))
+    return out
 
 
-def lacks_checkout(job: dict, step: dict) -> bool:
-    """Whether STEP can run on an event for which JOB took no submodule: it has no checkout step, or each one is bound to an event STEP is not bound to."""
-    takers = [
-        s
-        for s in job.get("steps") or []
-        if isinstance(s, dict) and job_takes_submodules({"steps": [s]})
-    ]
-    return not any(event_guards(s) <= event_guards(step) for s in takers)
+def _implies(held: set[tuple[str, str]], wanted: tuple[str, str]) -> bool:
+    operator, event = wanted
+    return wanted in held or (
+        operator == "!=" and any(op == "==" and name != event for op, name in held)
+    )
+
+
+def runs_whenever(earlier: str, later: str) -> bool:
+    """Whether a step with the condition EARLIER runs on every event a step with the condition LATER runs on.
+
+    `||` means either side, so EACH alternative of LATER must be answered, and only `&&` narrows. A condition that names no event is not about events and answers all of them. Beside `||` an alternative of EARLIER that holds anything but event comparisons answers nothing, and a condition naming an event in a shape this does not parse answers only its own exact text.
+    """
+    if earlier.strip() == later.strip() or "event_name" not in earlier:
+        return True
+    offered = event_alternatives(earlier)
+    if offered is None:
+        return False
+    if len(offered) > 1:
+        offered = [(events, other) for events, other in offered if not other]
+    elif len(EVENT_TEST.findall(earlier)) != earlier.count("event_name"):
+        return False
+    needed = event_alternatives(later) or [(set(), True)]
+    return all(
+        any(all(_implies(held, want) for want in events) for events, _ in offered)
+        for held, _ in needed
+    )
+
+
+def absent_at(
+    job: dict, index: int, needed: list[str], scripts: dict[str, str], repo: pathlib.Path
+) -> list[str]:
+    """The submodules of NEEDED that JOB has not taken when its step INDEX starts. An earlier step bound to an event the step is not bound to does not count: on every other event it did not run."""
+    steps = job["steps"]
+    condition = str(steps[index].get("if") or "")
+    before = {
+        "steps": [
+            s
+            for s in steps[:index]
+            if isinstance(s, dict) and runs_whenever(str(s.get("if") or ""), condition)
+        ]
+    }
+    root = None if repo == REPO else repo  # None reads the real tree through its memo.
+    return [path for path in needed if not submodule_access(before, path, scripts, root)[0]]
 
 
 def runs_partial(text: str, command: str, entry: dict, repo: pathlib.Path) -> bool:
@@ -513,15 +561,13 @@ def scan(workflow_files: list[pathlib.Path], subs: list[str], scripts: dict[str,
     """Returns (findings, jobs_scanned)."""
     findings: list[tuple[str, str, str]] = []
     jobs_scanned = 0
+    if not subs:
+        return findings, jobs_scanned
+
     # The lookbehind rejects a WORD character only. It must NOT reject a preceding slash: the defect this gate exists for names its file as '../../../../../private/renet/pkg/prune/datastore.go', and excluding a leading slash made the rule blind to every relative reference -- which is most of them. The gate ran green against a replay of the real bug until this was found, so the
     # replay, not the green, is what proved it.
-    sub_pattern = (
-        re.compile(r"(?<![\w])(" + "|".join(re.escape(s) for s in subs) + r")/[\w./-]+")
-        if subs
-        else None
-    )
-    if sub_pattern is None:
-        return findings, jobs_scanned
+    def read_pattern(lacking: list[str]) -> re.Pattern:
+        return re.compile(r"(?<![\w])(" + "|".join(re.escape(s) for s in lacking) + r")/[\w./-]+")
 
     for wf in workflow_files:
         try:
@@ -536,11 +582,13 @@ def scan(workflow_files: list[pathlib.Path], subs: list[str], scripts: dict[str,
             if not isinstance(job, dict) or not job.get("steps"):
                 continue
             jobs_scanned += 1
-            if job_takes_submodules(job):
-                continue
             commands = job_commands(job)
             if not commands:
                 continue
+            lacking = [s for s in subs if not submodule_access(job, s, scripts)[0]]
+            if not lacking:
+                continue
+            sub_pattern = read_pattern(lacking)
             for label, text, scannable in reachable_text(commands, scripts):
                 if not scannable:
                     continue
@@ -637,6 +685,12 @@ UPDATE_VALUE_FLAGS = {"--depth", "--jobs", "-j", "--reference", "--filter"}
 SUBMODULE_UPDATE_ARGV = re.compile(
     r"""([^\[\](){}]*)["']submodule["']\s*,\s*["']update["']((?:\s*,\s*["'][^"'\n]*["'])*)\s*,?\s*([^\s\])]?)"""
 )
+# The same call as ONE STRING handed to a function that runs it (`execSync('git submodule update ...')`, `os.system(...)`, zx's `$`) or to a shell's `-c`. The callee is required, so a message quoting the command is not a call. A string built in a variable first is not seen.
+SUBMODULE_UPDATE_STRING = re.compile(
+    r"""(?:(?<!\w)(?:exec\w*|spawn\w*|system|[pP]open|run|call|check_call|check_output|getoutput|getstatusoutput|sh|\$)\s*\(\s*|\$\s*(?=`)|["'](?:-c|-lc|-ec)["']\s*,\s*)"""
+    r"""(?:[rfbRFB]{0,2})(?P<q>\"{3}|'{3}|["'`])(?P<body>(?:(?!(?P=q)).)*)""",
+    re.DOTALL,
+)
 STARTED_MODULE = re.compile(r"-m\s+(rediacc_ci(?:\.\w+)*)")
 
 
@@ -659,9 +713,24 @@ def started_programs(
     return list(out)
 
 
+# Programs of the real tree are read once per process; a control's planted program is read every time.
+_UPDATES_MEMO: dict[pathlib.Path, list[tuple[str, list[str]]]] = {}
+
+
 def program_updates(path: pathlib.Path) -> list[tuple[str, list[str]]]:
-    """`(the call as written, the paths it names)` for every `git submodule update` a program makes. A shell script is read for the command, any other program for the argument list, so a message or a docstring quoting the command is not a call. An argument that is not a literal may be any path: the call then counts as naming none, which clones every submodule."""
+    """`_program_updates`, memoised for a file of this repository."""
+    if not path.is_relative_to(REPO):
+        return _program_updates(path)
+    if path not in _UPDATES_MEMO:
+        _UPDATES_MEMO[path] = _program_updates(path)
+    return _UPDATES_MEMO[path]
+
+
+def _program_updates(path: pathlib.Path) -> list[tuple[str, list[str]]]:
+    """`(the call as written, the paths it names)` for every `git submodule update` a program makes. A shell script is read for the command, any other program for the argument list or for the string it hands to a function that runs it, so a message or a docstring quoting the command is not a call. An argument that is not a literal may be any path: the call then counts as naming none, which clones every submodule."""
     body = path.read_text(encoding="utf-8", errors="replace")
+    if "submodule" not in body:
+        return []
     if path.suffix == ".sh":
         return [
             (m.group(0), _update_paths(m.group(1)))
@@ -671,6 +740,11 @@ def program_updates(path: pathlib.Path) -> list[tuple[str, list[str]]]:
     for m in SUBMODULE_UPDATE_ARGV.finditer(body):
         words = re.findall(r"""["']([^"'\n]*)["']""", m.group(2))
         calls.append((m.group(0), [] if m.group(3) else _update_paths(" ".join(words))))
+    for call in SUBMODULE_UPDATE_STRING.finditer(body):
+        for m in SUBMODULE_UPDATE.finditer(call.group("body")):
+            named = _update_paths(m.group(1))
+            literal = not any(ch in word for word in named for ch in "$%{}")
+            calls.append((m.group(0), named if literal else []))
     return calls
 
 
@@ -892,8 +966,9 @@ def gate_run_scan(
     lock: list[dict],
     subs: list[str],
     repo: pathlib.Path = REPO,
+    scripts: dict[str, str] | None = None,
 ) -> tuple[list[tuple[str, str, str]], int]:
-    """`(findings, gate runs judged)`: every job step that runs a locked gate, by `npm run <id>` or by the gate's own command, must sit in a job that checks out submodules on the same events when the gate's traced paths read one, or pass PARTIAL_FLAG. A trace naming every unrestricted gitlink is a listing (see `lock_readers`), which tolerates their absence."""
+    """`(findings, gate runs judged)`: every job step that runs a locked gate, by `npm run <id>` or by the gate's own command, must come after a checkout, on the same events, of every submodule the gate's traced paths read, or pass PARTIAL_FLAG. A trace naming every unrestricted gitlink is a listing (see `lock_readers`), which tolerates their absence."""
     every = set(subs) - set(RESTRICTED)
     reads: dict[str, list[str]] = {}
     commands: dict[str, str] = {}
@@ -921,31 +996,31 @@ def gate_run_scan(
             if not isinstance(job, dict) or not job.get("steps"):
                 continue
             ran: set[str] = set()
-            lacking: set[str] = set()
-            for step in job["steps"]:
+            lacking: dict[str, list[str]] = {}
+            for index, step in enumerate(job["steps"]):
                 text = str(step.get("run") or "") if isinstance(step, dict) else ""
                 if not text:
                     continue
                 here = {key for key in re.findall(r"npm run ([\w:.-]+)", text) if key in reads}
                 here |= {gate_id for gate_id, command in commands.items() if command in text}
                 ran |= here
-                if not lacks_checkout(job, step):
-                    continue
                 for gate_id in here:
+                    absent = absent_at(job, index, reads[gate_id], scripts or {}, repo)
+                    if not absent:
+                        continue
                     spelled = {f"npm run {gate_id}", commands.get(gate_id) or ""} - {""}
                     used = [c for c in spelled if c in text]
                     if not all(runs_partial(text, c, entries[gate_id], repo) for c in used):
-                        lacking.add(gate_id)
+                        lacking.setdefault(gate_id, absent)
             judged += len(ran)
             where = str(wf.relative_to(REPO)) if wf.is_relative_to(REPO) else str(wf)
             findings += [
                 (
                     where,
                     job_id,
-                    f"runs {gate_id}, whose traced paths read {', '.join(reads[gate_id])}",
+                    f"runs {gate_id}, whose traced paths read {', '.join(absent)}",
                 )
-                for gate_id in sorted(lacking)
-                if reads[gate_id]
+                for gate_id, absent in sorted(lacking.items())
             ]
     return findings, judged
 
@@ -1295,7 +1370,7 @@ def main() -> int:
         print(f"{RED}x{NC} the gate lock names no CI step, so the reader rule judged nothing")
         return 1
     restricted += lock_findings
-    gate_findings, gate_runs = gate_run_scan(workflow_files, lock, subs)
+    gate_findings, gate_runs = gate_run_scan(workflow_files, lock, subs, scripts=scripts)
     if gate_runs == 0:
         print(f"{RED}x{NC} no workflow job runs a locked gate, so the trace rule judged nothing")
         return 1

@@ -45,7 +45,7 @@ jobs:
       # That key is release-only (.ci/config/bws-pr-path.json), so a pull-request run never fetches it: there the gate
       # runs with --partial, judges every proof it can see and names each one it did not judge. The full judgement is
       # `npm run check:ci-docs-proofs` with the submodules on disk: ci:quick locally, quality-content in Console CI, and a
-      # dispatch of this workflow, which takes the three steps below.
+      # dispatch of this workflow, which takes the four steps below.
       - name: Fetch the GitHub App credentials from Bitwarden
         if: ${{ github.event_name == 'workflow_dispatch' && github.repository == 'rediacc/console' }}
         uses: ./.github/actions/bws-secrets
@@ -69,6 +69,19 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' && github.repository == 'rediacc/console' }}
         run: git submodule update --init --depth 1 private/account private/renet
 
+      # app-token leaves its token in the global git config and bws-secrets leaves the App key in the job environment, and a
+      # later step runs a model. Both go before anything else runs, whether the checkout passed or not.
+      - name: Drop the App token and key
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && github.repository == 'rediacc/console' }}
+        run: |
+          echo "BWS_GITHUB_APP_PRIVATE_KEY=" >> "$GITHUB_ENV"
+          while read -r key; do
+            case "$key" in *x-access-token*) git config --global --unset-all "$key" ;; esac
+          done < <(git config --global --name-only --get-regexp '^url\..*\.insteadof$')
+          if git config --global --list | grep -q x-access-token; then
+            echo "::error::an x-access-token entry is still in the global git config"; exit 1
+          fi
+
       - id: setup
         uses: ./.github/actions/setup-workspace
 
@@ -80,13 +93,23 @@ jobs:
           secrets: |
             ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN > BWS_ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN
 
+      # Every event but a dispatch: the private submodules are absent, so the run is partial and says so.
+      - name: Docs sections still match the code proofs this run can see
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && github.event_name != 'workflow_dispatch' }}
+        run: |
+          npm run check:ci-docs-proofs -- --partial || {
+            echo "::error::the docs-proof gate failed (findings above); for a stale proof run 'npx tsx scripts/docs-proof/cli.ts --triage' locally and commit the approval rows"
+            exit 1
+          }
+
+      # A dispatch judges every proof: no --partial, so a submodule that is not on disk is a failure here.
       - name: Docs sections still match their code proofs
         id: gate
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && github.event_name == 'workflow_dispatch' }}
         shell: bash
         run: |
           set +e
-          npm run check:ci-docs-proofs -- --partial
+          npm run check:ci-docs-proofs
           rc=$?
           set -e
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
@@ -94,7 +117,7 @@ jobs:
 
       - name: Triage stale sections in-run
         id: triage
-        if: ${{ !cancelled() && steps.gate.outputs.rc != '0' && steps.gate.outputs.rc != '' }}
+        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && steps.gate.outputs.rc != '0' && steps.gate.outputs.rc != '' }}
         shell: bash
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ env.BWS_ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN }}
@@ -105,10 +128,10 @@ jobs:
           fi
           export DOCS_PROOF_MODEL_CMD="$PWD/node_modules/@anthropic-ai/claude-agent-sdk-linux-x64/claude -p --model sonnet"
           npx tsx scripts/docs-proof/cli.ts --triage
-          npm run check:ci-docs-proofs -- --partial
+          npm run check:ci-docs-proofs
 
       - name: Fail on the gate when it did not pass and triage did not run
-        if: ${{ !cancelled() && steps.gate.outputs.rc != '0' && steps.triage.outcome == 'skipped' }}
+        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && steps.gate.outputs.rc != '0' && steps.triage.outcome == 'skipped' }}
         run: |
           echo "::error::check:ci-docs-proofs failed before triage could run (rc=${{ steps.gate.outputs.rc }}); fix it or run 'npx tsx scripts/docs-proof/cli.ts --triage' locally"
           exit 1

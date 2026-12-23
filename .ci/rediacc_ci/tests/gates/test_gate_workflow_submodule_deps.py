@@ -187,6 +187,39 @@ def test_a_program_that_inits_submodules_must_skip_ai_lab(gate):
         ),
         ('"""Fix: git submodule update --init"""', "scripts/f.py", "scripts/f.py", False),
         ("# git submodule update --init", "scripts/g.sh", "bash scripts/g.sh", False),
+        # The command as one string, handed to whatever runs it.
+        (
+            "execSync('git submodule update --init private/');",
+            "scripts/h.ts",
+            "npx tsx scripts/h.ts",
+            True,
+        ),
+        (
+            "execSync(`git submodule update --init ${sub}`, { stdio: 'inherit' });",
+            "scripts/i.ts",
+            "npx tsx scripts/i.ts",
+            True,
+        ),
+        ('os.system("cd x && git submodule update --init")', "scripts/j.py", "scripts/j.py", True),
+        (
+            'subprocess.run(["bash", "-c", "git submodule update --init"])',
+            "scripts/k.py",
+            "scripts/k.py",
+            True,
+        ),
+        (
+            "execSync('git submodule update --init private/renet');",
+            "scripts/l.ts",
+            "npx tsx scripts/l.ts",
+            False,
+        ),
+        (
+            "console.error('Fix: git submodule update --init');",
+            "scripts/m.ts",
+            "npx tsx scripts/m.ts",
+            False,
+        ),
+        ('log.error("git submodule update --init")', "scripts/n.py", "scripts/n.py", False),
     ]
     npm = {"init": "tsx scripts/a.ts"}
 
@@ -264,21 +297,79 @@ def test_an_event_bound_checkout_answers_only_the_same_event(gate):
     gate.log_test("a checkout only a dispatch runs leaves the pull-request run of the gate bare")
     subs = ["private/account", "private/renet"]
     lock = [{"id": "check:reads", "run": "npx tsx scripts/r.ts", "paths": subs[:1]}]
-    dispatch = "\n        if: github.event_name == 'workflow_dispatch'"
+    push, pull = "github.event_name == 'push'", "github.event_name == 'pull_request'"
     update = run("git submodule update --init --depth 1 private/account")
     reads = run("npm run check:reads")
+    # (the checkout's `if:`, the gate step's `if:`, whether the gate can run without the checkout)
+    cases = [
+        (None, None, 0),
+        (push, None, 1),
+        (push, push, 0),
+        (push, push.replace("==", "!="), 1),
+        (push, f"always() && {push}", 0),
+        ("steps.x.outcome == 'success'", pull, 0),
+        # `||` is either event: each alternative of the gate step needs the checkout.
+        (push, f"{pull} || {push}", 1),
+        (f"{pull} || {push}", push, 0),
+        (f"{pull} || {push}", f"{push} || {pull}", 0),
+        (f"{pull} || {push}", None, 1),
+        (push, f"{push} && x || {push} && y", 0),
+        (push.replace("==", "!="), pull, 0),
+        (push.replace("==", "!="), f"{pull} || {push}", 1),
+        (f"{push} || inputs.x", pull, 1),
+        # What the rule cannot parse counts as not covered, unless both steps carry the same text.
+        (f"({push} || {pull}) && x", push, 1),
+        (push, f"({push} || {pull}) && x", 1),
+        (f"({push} || {pull}) && x", f"({push} || {pull}) && x", 0),
+        ("contains(github.event_name, 'push')", push, 1),
+        ("'push' == github.event_name", push, 1),
+    ]
     with harness.temp_dir() as root:
         wf = root / "fx.yml"
-        for steps, refused in (
-            ((update, reads), 0),
-            ((update + dispatch, reads), 1),
-            ((update + dispatch, reads + dispatch), 0),
-            ((update + dispatch, reads + dispatch.replace("==", "!=")), 1),
-        ):
+        for taken, needed, refused in cases:
+            steps = [
+                step + (f"\n        if: ${{{{ {condition} }}}}" if condition else "")
+                for step, condition in ((update, taken), (reads, needed))
+            ]
             wf.write_text(workflow("other", checkout(None), *steps), encoding="utf-8")
             found, _ = wsd.gate_run_scan([wf], lock, subs)
-            gate.assert_eq(len(found), refused, "".join(steps))
+            gate.assert_eq(len(found), refused, f"checkout if {taken}, gate if {needed}")
     gate.log_pass("an event-bound checkout is not a checkout for the other events")
+
+
+def test_a_checkout_of_another_submodule_is_no_checkout(gate):
+    gate.log_test("a job holding only private/renet does not answer a read of private/account")
+    subs = ["private/account", "private/renet", "private/elite"]
+    lock = [
+        {"id": "check:one", "run": "npx tsx scripts/one.ts", "paths": subs[:1]},
+        {"id": "check:two", "run": "npx tsx scripts/two.ts", "paths": subs[:2]},
+    ]
+    update = "git submodule update --init --depth 1"
+    with harness.temp_dir() as root:
+        wf = root / "fx.yml"
+        for gate_id, steps, missing in (
+            ("check:one", [run(f"{update} private/renet")], "private/account"),
+            ("check:one", [run(f"{update} private/account")], None),
+            ("check:one", [run(update)], None),
+            ("check:one", [run(f"{update} private/")], None),
+            ("check:one", [checkout("true")], None),
+            ("check:two", [run(f"{update} private/account")], "private/renet"),
+            ("check:two", [run(f"{update} {sub}") for sub in subs[:2]], None),
+        ):
+            text = workflow("other", *steps, run(f"npm run {gate_id}"))
+            wf.write_text(text, encoding="utf-8")
+            found, _ = wsd.gate_run_scan([wf], lock, subs)
+            gate.assert_eq(len(found), int(missing is not None), text)
+            if missing:
+                gate.assert_eq(found[0][2].endswith(f"read {missing}"), True, "names the lack")
+        # The text walk judges the same way: the path a step names is the path it needs.
+        for taken, refused in (("private/renet", 1), ("private/account", 0)):
+            text = workflow(
+                "other", run(f"{update} {taken}"), run("cat private/account/package.json")
+            )
+            wf.write_text(text, encoding="utf-8")
+            gate.assert_eq(len(wsd.scan([wf], subs, {})[0]), refused, text)
+    gate.log_pass("the submodule a job takes is compared with the one its gate reads")
 
 
 def test_partial_is_accepted_only_on_a_gate_that_reads_the_flag(gate):
