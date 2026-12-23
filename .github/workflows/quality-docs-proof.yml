@@ -73,12 +73,14 @@ jobs:
       # later step runs a model. Both go before anything else runs, whether the checkout passed or not.
       - name: Drop the App token and key
         if: ${{ always() && github.event_name == 'workflow_dispatch' && github.repository == 'rediacc/console' }}
+        shell: bash
         run: |
           echo "BWS_GITHUB_APP_PRIVATE_KEY=" >> "$GITHUB_ENV"
           while read -r key; do
             case "$key" in *x-access-token*) git config --global --unset-all "$key" ;; esac
           done < <(git config --global --name-only --get-regexp '^url\..*\.insteadof$')
-          if git config --global --list | grep -q x-access-token; then
+          left="$(git config --global --list)"
+          if [[ "$left" == *x-access-token* ]]; then
             echo "::error::an x-access-token entry is still in the global git config"; exit 1
           fi
 
