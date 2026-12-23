@@ -22,6 +22,18 @@ allprojects {
         google()
         mavenCentral()
     }
+    // A failed test is named in the log with its whole message, and every test task prints its totals.
+    tasks.withType(Test).configureEach { testTask ->
+        testLogging {
+            events 'failed', 'skipped'
+            exceptionFormat = 'full'
+        }
+        afterSuite { suite, result ->
+            if (suite.parent == null) {
+                println "${testTask.path}: ${result.testCount} tests, ${result.failedTestCount} failed, ${result.skippedTestCount} skipped"
+            }
+        }
+    }
 }
 
 task clean(type: Delete) {

@@ -43,7 +43,7 @@ export function run(cmd: string, args: string[], opts: SpawnSyncOptions = {}): v
     throw new MobileError(`${cmd} ${args.join(' ')} exited ${res.status ?? res.signal}`);
 }
 
-/** The pinned toolchain's environment: `export K="V"` lines from mobile_toolchain env, with $PATH expanded. */
+/** The pinned toolchain's environment: the `export K=V` lines of mobile_toolchain env, with $PATH expanded. */
 export function toolchainEnv(): NodeJS.ProcessEnv {
   const res = spawnSync('python3', ['-m', 'rediacc_ci.setup.mobile_toolchain', 'env'], {
     cwd: REPO,
@@ -61,12 +61,19 @@ export function toolchainEnv(): NodeJS.ProcessEnv {
 export function parseExports(text: string, base: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...base };
   for (const line of text.split('\n')) {
-    const m = /^export ([A-Z_][A-Z0-9_]*)="(.*)"$/.exec(line.trim());
+    const m = /^export ([A-Z_][A-Z0-9_]*)=(.*)$/.exec(line.trim());
     if (!m) continue;
     const [, key, value] = m as unknown as [string, string, string];
-    env[key] = value.replace(/\$PATH/g, base.PATH ?? '');
+    env[key] = shellValue(value, base.PATH ?? '');
   }
   return env;
+}
+
+/** One shell word as `shlex.quote` and `"$PATH"` spell it: single quotes are literal, $PATH expands everywhere else. */
+function shellValue(word: string, path: string): string {
+  return word.replace(/'([^']*)'|"([^"]*)"|([^'"]+)/g, (_all, single, double, bare) =>
+    single === undefined ? (double ?? bare).replaceAll('$PATH', () => path) : single
+  );
 }
 
 function buildWeb(platform: 'android' | 'ios'): void {
@@ -104,6 +111,8 @@ function android(action: string | undefined, flags: string[]): Promise<number> |
       requireOutput(OUTPUTS.aab);
       return 0;
     case 'test':
+      // `cap sync` writes the git-ignored capacitor-cordova-android-plugins project that every Gradle task configures.
+      buildWeb('android');
       gradle(env, [':app:testDebugUnitTest', ':test-provider:testDebugUnitTest']);
       return 0;
     case 'e2e':
