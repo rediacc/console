@@ -1,7 +1,7 @@
 /**
  * Controls for the lease fields of a real runner process (run.ts; run with `npx tsx`): the run-start event and the receipt both carry the lease record.
  *
- * Cases: a run on `--sched cores` over a temporary pool records kind broker with its note in the run-start event and the receipt; a run on `--sched slots` opens no lease and records kind none plainly (control).
+ * Cases: the events name every gate's start, with its cores and what held it, and its end; a run on `--sched cores` over a temporary pool records kind broker with its note in the run-start event and the receipt; a run on `--sched slots` opens no lease and records kind none plainly (control).
  */
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -50,6 +50,8 @@ try {
     run: 'sleep 0.2',
     gate: true,
     leaves: [],
+    // One after the other, so the second start has a check that held it.
+    mutex: ['selftest-lease'],
     ci: {
       kind: 'local-only',
       blocker: 'BLOCKER: synthetic property-test fixture, never part of the real gate set',
@@ -99,6 +101,7 @@ try {
     return new Promise<{
       code: number | null;
       out: string;
+      events: Record<string, unknown>[];
       start?: Record<string, unknown>;
       receipt?: Record<string, unknown>;
     }>((resolve) => {
@@ -112,18 +115,18 @@ try {
             return '';
           }
         };
-        const start = read(events)
+        const rows = read(events)
           .split('\n')
           .filter(Boolean)
-          .map((l) => JSON.parse(l) as Record<string, unknown>)
-          .find((e) => e.ev === 'run-start');
+          .map((l) => JSON.parse(l) as Record<string, unknown>);
+        const start = rows.find((e) => e.ev === 'run-start');
         let rec: Record<string, unknown> | undefined;
         try {
           rec = JSON.parse(read(receipt)) as Record<string, unknown>;
         } catch {
           rec = undefined;
         }
-        resolve({ code, out: out.join(''), start, receipt: rec });
+        resolve({ code, out: out.join(''), events: rows, start, receipt: rec });
       });
     });
   };
@@ -140,6 +143,24 @@ try {
   check(
     `CONTROL: a slots run records no lease plainly in the event, got ${JSON.stringify(slots.start?.lease)}`,
     lease(slots.start)?.kind === 'none' && /NONE/.test(lease(slots.start)?.note ?? '')
+  );
+
+  const of = (ev: string) => cores.events.filter((e) => e.ev === ev);
+  const [begin, second] = of('gate-start');
+  check(
+    `every gate's start and end are events, in order, got ${JSON.stringify(cores.events.map((e) => `${e.ev} ${e.gate ?? ''}`))}`,
+    of('gate-start').length === 2 &&
+      of('gate-end').length === 2 &&
+      of('gate-end').every((e) => e.status === 'ok' && e.exit === 0 && Number(e.wall_ms) >= 200) &&
+      Number(second?.t_ms) >= Number(of('gate-end')[0]?.wall_ms) &&
+      begin?.gate !== second?.gate
+  );
+  check(
+    `the second start says what held it and since when it was ready, got ${JSON.stringify(second)}`,
+    second?.held_by === 'claim' &&
+      second.cores === 1 &&
+      Number(second.ready_ms) < Number(second.t_ms) &&
+      begin?.held_by !== 'claim'
   );
 
   // The receipt is written only by a whole --quick run of the real manifest, far too heavy for a control, so its wiring is read from the source: the receipt literal passed to writeReceipt carries the lease the run returned.

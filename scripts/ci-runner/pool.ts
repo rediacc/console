@@ -192,6 +192,30 @@ export interface CoreBudget {
   floor?: boolean;
 }
 
+/** What a gate started with. Times are on the pool's clock. */
+export interface PoolLaunch {
+  at: number;
+  readyAt: number;
+  cores: number;
+  /** Set when it started in measured idle rather than the budget (GateResult.borrowed). */
+  borrowed?: number;
+  /** The last check that held it back; absent when it started on first sight. */
+  heldBy?: HoldReason;
+}
+
+/** Why a pool with ready gates starts none (HOLD_SAY_MS). */
+export interface PoolHold {
+  /** The gate the queue is held for: the reserved one, else the first ready gate held. */
+  id: string;
+  why: HoldReason | 'load';
+  /** The running gate whose end is predicted to let it fit, and when, ms from now; absent when no end of this run's own would. */
+  behind?: string;
+  inMs?: number;
+  quietMs: number;
+  ready: number;
+  running: string[];
+}
+
 export interface PoolOptions {
   jobs: number;
   heavyLimit: number;
@@ -200,7 +224,9 @@ export interface PoolOptions {
   durations: Map<string, number>;
   /** Spawn one gate with the grant the pool sized for it (exec.ts `execGate`). */
   exec: (spec: GateSpec, grant: Grant) => Promise<ExecOutcome>;
-  onStart?: (spec: GateSpec) => void;
+  onStart?: (spec: GateSpec, launch: PoolLaunch) => void;
+  /** Called with every new answer to "what does a stalled queue wait for" (HOLD_SAY_MS), the same one `say` prints, and with a load hold, which prints its own line. */
+  onHold?: (hold: PoolHold) => void;
   onFinish?: (result: GateResult) => void;
   /** Default `cores` (DEFAULT_SCHED). `cores` reads `budget`, or `jobsBudget(jobs)` when it is absent; `costs` feeds it, and a gate missing from it is budgeted at one core. */
   sched?: Sched;
@@ -1528,23 +1554,38 @@ export async function runPool(
   // The hold line (HOLD_SAY_MS): when the pool last started a gate, and the answer it last gave.
   let lastStart = clock.now();
   let saidHold = '';
-  const holdLine = (pass: Admission, ready: readonly GateSpec[]): void => {
+  const holdLine = (pass: Admission, ready: readonly GateSpec[], loadHeld: boolean): void => {
     const now = clock.now();
     const res = pass.reservation;
-    const first = pass.held.find(([id]) => res === undefined || id === res.id);
-    if (say === undefined || first === undefined || now - lastStart < HOLD_SAY_MS) return;
+    const held = pass.held.find(([id]) => res === undefined || id === res.id);
+    const first: [string, PoolHold['why']] | undefined =
+      loadHeld && ready.length > 0 ? [ready[0].id, 'load'] : held;
+    if (first === undefined || now - lastStart < HOLD_SAY_MS) return;
     const [id, why] = first;
     const key = `${id} ${why} ${res?.behind ?? ''}`;
     if (key === saidHold) return;
     saidHold = key;
+    const hold: PoolHold = {
+      id,
+      why,
+      quietMs: now - lastStart,
+      ready: ready.length,
+      running: [...inFlight.keys()],
+    };
+    if (res?.behind !== undefined) {
+      hold.behind = res.behind;
+      hold.inMs = Math.max(0, res.at - now);
+    }
+    opts.onHold?.(hold);
+    if (why === 'load') return; // loadVerdict said it when the wait began.
     const waits =
-      res?.behind === undefined
-        ? why === 'mem'
+      hold.behind !== undefined
+        ? `; it fits when ${hold.behind} ends, predicted in ${Math.round((hold.inMs ?? 0) / 1000)} s`
+        : why === 'mem'
           ? "; it fits the plan, and waits for the run's measured memory use to fall"
-          : ''
-        : `; it fits when ${res.behind} ends, predicted in ${Math.max(0, Math.round((res.at - now) / 1000))} s`;
-    say(
-      `ci-runner: nothing started for ${Math.round((now - lastStart) / 1000)} s with ${ready.length} gate(s) ready and ${inFlight.size} running; holding for ${id} (${why}: ${candidate(id).cores.toFixed(1)} core(s), ${Math.round(candidate(id).memMb)} MB)${waits}`
+          : '';
+    say?.(
+      `ci-runner: nothing started for ${Math.round(hold.quietMs / 1000)} s with ${hold.ready} gate(s) ready and ${hold.running.length} running; holding for ${id} (${why}: ${candidate(id).cores.toFixed(1)} core(s), ${Math.round(candidate(id).memMb)} MB)${waits}`
     );
   };
 
@@ -1628,7 +1669,13 @@ export async function runPool(
     if (gate.borrowed !== undefined) borrows.set(spec.id, { from: now, cores: gate.borrowed });
     const grant = gate.grant ?? Math.max(1, Math.round(gate.cores));
     grants.set(spec.id, grant);
-    opts.onStart?.(spec);
+    opts.onStart?.(spec, {
+      at: now,
+      readyAt: readyAt.get(spec.id) ?? now,
+      cores: grant,
+      borrowed: gate.borrowed,
+      heldBy: blockedBy.get(spec.id),
+    });
     running.set(
       spec.id,
       opts
@@ -1719,7 +1766,7 @@ export async function runPool(
     }
     for (const gate of pass.launch)
       if (!(await launch(mustGet(byId, gate.id), gate))) leaseWait = true;
-    if (!loadHeld) holdLine(pass, ready);
+    holdLine(pass, ready, loadHeld);
     // Another run's release raises no event in this process, so a pool with a gate the lease holds re-reads it on a timer: by the earliest timed hold's end, and at least every pollMs.
     const nap = leaseWait
       ? Math.max(
@@ -1758,7 +1805,11 @@ export async function runPool(
     if (remeasuring) tick = Math.min(tick ?? Number.POSITIVE_INFINITY, reclaimPollMs);
     // And once when a wait has lasted long enough to be said.
     const quiet = clock.now() - lastStart;
-    if (say !== undefined && pass.held.length > 0 && quiet < HOLD_SAY_MS)
+    if (
+      (say !== undefined || opts.onHold !== undefined) &&
+      pass.held.length > 0 &&
+      quiet < HOLD_SAY_MS
+    )
       tick = Math.min(tick ?? Number.POSITIVE_INFINITY, HOLD_SAY_MS - quiet);
     if (reclaiming) tick = Math.min(tick ?? Number.POSITIVE_INFINITY, reclaimPollMs);
     if (releasing) tick = Math.min(tick ?? Number.POSITIVE_INFINITY, releasePollMs);

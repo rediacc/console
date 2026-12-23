@@ -5,7 +5,14 @@
  */
 import process from 'node:process';
 import type { GateSpec } from '../manifest';
-import { type GateCost, type GateResult, runPool } from '../pool';
+import {
+  type GateCost,
+  type GateResult,
+  type LoadGate,
+  type PoolHold,
+  type PoolLaunch,
+  runPool,
+} from '../pool';
 import { virtualClock } from '../sim';
 
 let failed = 0;
@@ -36,11 +43,21 @@ const small = (i: number): Gate => ({ id: `small-${i}`, s: 20, mb: 500 });
 
 async function run(
   gates: readonly Gate[],
-  headroom?: (now: number, live: ReadonlySet<string>) => number
-): Promise<{ at: Map<string, GateResult>; said: string[]; peakMb: number; peakCores: number }> {
+  headroom?: (now: number, live: ReadonlySet<string>) => number,
+  load?: LoadGate
+): Promise<{
+  at: Map<string, GateResult>;
+  said: string[];
+  holds: PoolHold[];
+  launches: Map<string, PoolLaunch>;
+  peakMb: number;
+  peakCores: number;
+}> {
   const clock = virtualClock();
   const live = new Set<string>();
   const said: string[] = [];
+  const holds: PoolHold[] = [];
+  const launches = new Map<string, PoolLaunch>();
   const by = new Map(gates.map((g) => [g.id, g]));
   let peakMb = 0;
   let peakCores = 0;
@@ -77,6 +94,9 @@ async function run(
       ),
       clock,
       say: (m) => said.push(m),
+      onHold: (h) => holds.push(h),
+      onStart: (spec, launch) => launches.set(spec.id, launch),
+      load,
       memHeadroomMb: headroom === undefined ? undefined : () => headroom(clock.now(), live),
       exec: (spec, grant) => {
         live.add(spec.id);
@@ -100,7 +120,14 @@ async function run(
       },
     }
   );
-  return { at: new Map(results.map((r) => [r.id, r])), said, peakMb, peakCores };
+  return {
+    at: new Map(results.map((r) => [r.id, r])),
+    said,
+    holds,
+    launches,
+    peakMb,
+    peakCores,
+  };
 }
 
 const start = (r: { at: Map<string, GateResult> }, id: string): number =>
@@ -183,7 +210,40 @@ async function main(): Promise<void> {
     (await run(ids.slice(0, 40).map((_, i) => small(i)))).said.length === 0
   );
 
+  const told = blind.holds[0];
+  check(
+    'the event side gets the same answer once, with what runs meanwhile',
+    blind.holds.length === 1 &&
+      holds[0].includes(`holding for ${told.id} (mem`) &&
+      told.why === 'mem' &&
+      told.behind === 'big' &&
+      (told.inMs ?? 0) > 0 &&
+      told.running.join() === 'big',
+    blind.holds
+  );
+  const first = blind.launches.get(told?.id ?? '');
+  check(
+    'a start says when the gate was ready, its cores and the check that held it',
+    first !== undefined &&
+      first.readyAt === 0 &&
+      first.at === start(blind, told.id) &&
+      first.cores === 1 &&
+      first.heldBy === 'mem' &&
+      blind.launches.get('big')?.cores === BIG.cores,
+    first
+  );
+  // Load 40 on 16 cores until the bound (120 s) lets the starts go.
+  const loaded = await run([small(0)], undefined, { read: () => 40, cores: C });
+  check(
+    'a load hold is one event, and leaves the printed line to the load gate',
+    loaded.holds.length === 1 &&
+      loaded.holds[0].why === 'load' &&
+      loaded.holds[0].id === 'small-0' &&
+      loaded.said.length === 0,
+    [loaded.holds, loaded.said]
+  );
+
   console.log(`pool-oversized: ${checks - failed}/${checks} check(s) hold`);
-  if (failed > 0 || checks !== 11) process.exit(1);
+  if (failed > 0 || checks !== 14) process.exit(1);
 }
 void main();

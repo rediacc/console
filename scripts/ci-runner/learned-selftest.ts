@@ -203,14 +203,17 @@ function decide(
 
 /** The run's own lifecycle events: the sampler's `load-sample` rows are time-driven and can land anywhere in a stream, run-end included. */
 function lifecycleEvents(events: Record<string, unknown>[]): Record<string, unknown>[] {
-  return events.filter((e) => e.ev !== 'load-sample');
+  const routine = ['load-sample', 'gate-start', 'gate-end', 'hold'];
+  return events.filter((e) => !routine.includes(String(e.ev)));
 }
 
 /** Whether a stopped run's events are the stage-stop stream: lifecycle only, ending in run-end with no receipt and exit 3. */
 function isStageStopStream(events: Record<string, unknown>[]): boolean {
   const lifecycle = lifecycleEvents(events);
   const end = lifecycle.at(-1);
+  const after = events.slice(events.findIndex((e) => e.ev === 'run-end') + 1);
   return (
+    after.every((e) => e.ev === 'load-sample') &&
     lifecycle.map((e) => e.ev).join() === 'run-start,gate-red,stage-done,run-end' &&
     end?.receipt === 'none' &&
     end?.exit === 3
@@ -597,8 +600,15 @@ export async function learnedSelftest(): Promise<{
           { ev: 'run-end', receipt: 'none', exit: 3 },
           { ev: 'load-sample' },
         ]) &&
+          !isStageStopStream([
+            { ev: 'run-start' },
+            { ev: 'gate-red' },
+            { ev: 'stage-done' },
+            { ev: 'run-end', receipt: 'none', exit: 3 },
+            { ev: 'gate-end' },
+          ]) &&
           !isStageStopStream([{ ev: 'run-start' }, { ev: 'run-end', receipt: 'none', exit: 3 }]),
-        'T8 CONTROL: a load-sample before or after run-end must not fail the stage-stop stream, and a stream missing its events must'
+        'T8 CONTROL: a load-sample before or after run-end must not fail the stage-stop stream; a gate-end after run-end, or a stream missing its events, must'
       );
       check(
         control.code === 1 &&

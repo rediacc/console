@@ -311,7 +311,7 @@ interface Options {
   narrowPaths?: string[];
   /** `--narrow --whole-tree`: judge every path that differs from the receipt's head in the working tree, other sessions' dirty files included (the behaviour before `--paths` and the staged default). */
   narrowWholeTree?: boolean;
-  /** `--events <abs>`: the machine stream (run-start, gate-red, stage-done, run-end). Default for a --quick run: <receipt dir>/ci-quick-events/<runId>.jsonl. */
+  /** `--events <abs>`: the machine stream (run-start, gate-start, gate-end, gate-red, hold, load-sample, stage-done, run-end). Default for a --quick run: <receipt dir>/ci-quick-events/<runId>.jsonl. */
   events?: string;
 }
 
@@ -7842,18 +7842,51 @@ async function runGraph(
           })
         ),
       // Start lines under --json too, where they go to stderr: a serial capture otherwise shows nothing between the plan and the end, and a hang cannot be told from a slow gate.
-      onStart:
-        opts.verbose || opts.json
-          ? (spec) => {
-              if (refusingNewGates()) return;
-              reporter.start(spec.id, {
-                sinceStartMs: Date.now() - started,
-                limitMs: limits.get(spec.id),
-              });
-            }
-          : undefined,
+      onStart: (spec, launch) => {
+        if (refusingNewGates()) return;
+        if (opts.verbose || opts.json)
+          reporter.start(spec.id, {
+            sinceStartMs: Date.now() - started,
+            limitMs: limits.get(spec.id),
+          });
+        ctx?.events.emit({
+          ev: 'gate-start',
+          run: ctx.runId,
+          gate: spec.id,
+          t_ms: launch.at - started,
+          ready_ms: launch.readyAt - started,
+          cores: launch.cores,
+          borrowed: launch.borrowed,
+          held_by: launch.heldBy,
+        });
+      },
+      onHold: (hold) =>
+        ctx?.events.emit({
+          ev: 'hold',
+          run: ctx.runId,
+          t_ms: Date.now() - started,
+          gate: hold.id,
+          why: hold.why,
+          behind: hold.behind,
+          in_ms: hold.inMs === undefined ? undefined : Math.round(hold.inMs),
+          quiet_ms: hold.quietMs,
+          ready: hold.ready,
+          running: hold.running,
+        }),
       onFinish: (result) => {
         const atMs = Date.now() - started;
+        // Not once the stage stop has written run-end, which closes the stream: a gate it killed has a gate-start and no gate-end.
+        if (!stopping)
+          ctx?.events.emit({
+            ev: 'gate-end',
+            run: ctx.runId,
+            gate: result.id,
+            t_ms: atMs,
+            status: result.status,
+            exit: result.exitCode,
+            wall_ms: result.ms,
+            reason: result.reason,
+          });
         // A gate the stage stop killed has no verdict: recorded as a cancel, never printed as a FAIL.
         if (stopping) {
           ctx?.ledger.write({
