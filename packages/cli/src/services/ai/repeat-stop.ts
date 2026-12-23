@@ -79,9 +79,11 @@ export function afterRepeats(
   };
 }
 
+export const withoutRawCalls = (text: string): string => text.replaceAll(RAW_CALL, '').trim();
+
 /** What a step that had to speak shows: its words without raw tool calls, else why the turn stopped. */
 export function spokenOf(text: string, steps: readonly Step[]): string {
-  const words = text.replaceAll(RAW_CALL, '').trim();
+  const words = withoutRawCalls(text);
   if (words !== '') return words;
   const { made, refused } = mostRepeated(steps);
   if (refused >= REFUSED_MAX) return 'Stopped: the same command was refused twice.';

@@ -47,7 +47,7 @@ import { ASK_FORM_RULE } from './form-guidance.js';
 import { ASK_FORM_TOOL, stopOnForm } from './form-tool.js';
 import { isAnthropicMessagesModel, PREFIX_CACHE_OPTIONS, turnProviderOptions } from './provider.js';
 import { rediaccErrorEvent } from './rediacc-provider.js';
-import { afterRepeats, repeatStateOf, spokenOf } from './repeat-stop.js';
+import { afterRepeats, repeatStateOf, spokenOf, withoutRawCalls } from './repeat-stop.js';
 import { RESULT_QUERY_TOOL } from './result-query.js';
 import { SEARCH_TOOL } from './search/tool.js';
 import { SuggestionBudget } from './suggest.js';
@@ -246,6 +246,8 @@ class TurnFold {
   private held = '';
   /** Non-empty once the model called a tool in a step that allowed none. */
   private readonly calledAnyway = new Set<string>();
+  /** Whether the last step hit its length limit before its first word. */
+  cutOff: boolean | undefined;
   /** Whether the step in flight wrote any text. */
   private stepSpoke = false;
   /** Whether any text streamed yet, so a later text block starts on its own paragraph. */
@@ -263,6 +265,14 @@ class TurnFold {
 
   constructor(private readonly input: AiTurnInput) {
     this.suggestions = input.suggestions ?? new SuggestionBudget();
+  }
+
+  /** Fold a whole stream, or as much of it as comes before the client leaves. */
+  async read(stream: AsyncIterable<unknown>): Promise<void> {
+    for await (const part of stream) {
+      if (this.input.abortSignal?.aborted) break;
+      this.part(part as StreamPart);
+    }
   }
 
   part(part: StreamPart): void {
@@ -357,7 +367,7 @@ class TurnFold {
 
   private finishStep(part: StreamPart): void {
     this.release();
-    if (String(part.finishReason) === 'length' && !this.stepSpoke) this.say(CUT_OFF);
+    this.cutOff = String(part.finishReason) === 'length' && !this.stepSpoke;
     this.steps += 1;
     this.lastStepReason = String((part.finishReason as unknown) ?? '');
     this.modelCall('ok', part);
@@ -503,7 +513,8 @@ class TurnFold {
   }
 
   private finish(part: StreamPart): void {
-    this.guardFacts();
+    // The turn goes on with one short try (secondTry), which ends it.
+    if (this.cutOff !== true) this.guardFacts();
     const usage = (part.totalUsage ?? {}) as {
       inputTokens?: unknown;
       outputTokens?: unknown;
@@ -518,6 +529,7 @@ class TurnFold {
       ...(cacheRead === undefined ? {} : { cacheReadTokens: cacheRead }),
       ...(cacheWrite === undefined ? {} : { cacheWriteTokens: cacheWrite }),
     });
+    if (this.cutOff === true) return;
     const capped =
       (this.lastStepReason === 'tool-calls' || this.calledAnyway.size > 0) &&
       this.steps >= MAX_TOOL_STEPS;
@@ -609,6 +621,50 @@ function formToolsOf(input: AiTurnInput): ToolSet {
   return omitKey(input.tools, ASK_FORM_TOOL);
 }
 
+/** The most tokens of the short try after a reply that was cut off before its first word. */
+const SECOND_TRY_TOKENS = 2048;
+
+const SECOND_TRY_NOTE =
+  'Note from the executor, not from the user: the last reply reached its length limit before its first word. No tool can be called now. Do not think it through again: answer the user in a few plain sentences from the results above. If a search hit marked handoff does what is asked, give its rdc line, filled in.';
+
+/** One short call with no tools for a turn that thought until its length limit; what it says, or {@link CUT_OFF}. */
+async function secondTry(
+  input: AiTurnInput,
+  fold: TurnFold,
+  prompt: { messages: ModelMessage[]; system: string },
+  answered: ModelMessage[]
+): Promise<void> {
+  fold.speaks = (text) => withoutRawCalls(text) || CUT_OFF;
+  const result = streamText({
+    model: input.model,
+    system: turnSystem(input.model, prompt.system),
+    messages: [
+      ...prompt.messages,
+      // The unfinished thought is left out: it is what filled the reply.
+      ...answered.filter((m) => m.role !== 'assistant' || !isThoughtOnly(m)),
+      { role: 'user', content: SECOND_TRY_NOTE },
+    ],
+    tools: turnTools(input.model, uiTools(fold.suggestions), formToolsOf(input)),
+    toolChoice: 'none',
+    ...turnOptionsOf(input),
+    maxOutputTokens: Math.min(
+      input.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
+      SECOND_TRY_TOKENS
+    ),
+    maxRetries: 0,
+    abortSignal: input.abortSignal,
+  });
+  await fold.read(result.fullStream);
+}
+
+/** Whether an assistant message holds neither words nor a tool call. */
+function isThoughtOnly({ content }: ModelMessage): boolean {
+  if (typeof content === 'string') return content === '';
+  return content.every(
+    (part) => part.type === 'reasoning' || (part.type === 'text' && part.text === '')
+  );
+}
+
 /** Run one chat turn, emitting `ai` events; resolves when the turn has ended, however it ended. */
 export async function runAiTurn(input: AiTurnInput): Promise<void> {
   const fold = new TurnFold(input);
@@ -644,9 +700,10 @@ export async function runAiTurn(input: AiTurnInput): Promise<void> {
       maxRetries: 0,
       abortSignal: input.abortSignal,
     });
-    for await (const part of result.fullStream) {
-      if (input.abortSignal?.aborted) break;
-      fold.part(part as StreamPart);
+    await fold.read(result.fullStream);
+    if (fold.cutOff && !input.abortSignal?.aborted) {
+      const { messages } = await result.response;
+      await secondTry(input, fold, prompt, clearConsumedToolResults(messages, cleared));
     }
     // A disconnected client does not wait for the offers: the turn ends with the stream.
     if (!input.abortSignal?.aborted) await fold.settled();

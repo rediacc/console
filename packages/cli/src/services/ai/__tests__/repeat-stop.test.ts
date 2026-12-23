@@ -155,38 +155,75 @@ describe('a turn that repeats itself', () => {
   });
 });
 
-it.each([
-  [
-    '',
-    'The answer was cut off at its length limit before it began. Ask again, or ask for one step at a time.',
-  ],
-  ['The backup is', 'The backup is'],
-])('a reply cut off at its length after %j is never empty', async (written, shown) => {
-  const text = [
-    { type: 'text-start', id: 't' },
-    { type: 'text-delta', id: 't', delta: written },
-    { type: 'text-end', id: 't' },
-  ];
-  const model = new MockLanguageModelV4({
-    doStream: () =>
-      Promise.resolve({
-        stream: simulateReadableStream({
-          chunks: [
-            { type: 'stream-start', warnings: [] },
-            ...(written ? text : []),
-            { type: 'finish', usage: USAGE, finishReason: { unified: 'length', raw: 'length' } },
-          ] as StreamPart[],
-        }),
-      }),
+describe('a reply cut off at its length limit', () => {
+  const CUT =
+    'The answer was cut off at its length limit before it began. Ask again, or ask for one step at a time.';
+
+  /** A turn whose replies are `written` in order, each `length` one cut off after its words. */
+  async function cutTurn(written: { text: string; reason: 'length' | 'stop' }[]) {
+    const model = new MockLanguageModelV4({
+      doStream: () => {
+        const { text, reason } = written[model.doStreamCalls.length - 1] ?? {
+          text: '',
+          reason: 'stop',
+        };
+        const words = [
+          { type: 'text-start', id: 't' },
+          { type: 'text-delta', id: 't', delta: text },
+          { type: 'text-end', id: 't' },
+        ];
+        return Promise.resolve({
+          stream: simulateReadableStream({
+            chunks: [
+              { type: 'stream-start', warnings: [] },
+              ...(text ? words : []),
+              { type: 'finish', usage: USAGE, finishReason: { unified: reason, raw: reason } },
+            ] as StreamPart[],
+          }),
+        });
+      },
+    });
+    const events: AiEvent[] = [];
+    await runAiTurn({
+      model,
+      tools: {
+        read: tool({ inputSchema: jsonSchema<object>({ type: 'object' }), execute: () => 'x' }),
+      },
+      messages: [{ role: 'user', content: 'restore it' }],
+      emit: (event) => events.push(event),
+      issueApproval: () => 'tok',
+    });
+    const said = events.flatMap((e) => (e.type === 'text_delta' ? [e.text] : [])).join('');
+    return { said: said.trim(), events, requests: model.doStreamCalls };
+  }
+
+  it('before its first word gets one short try to answer, without tools', async () => {
+    const { said, events, requests } = await cutTurn([
+      { text: '', reason: 'length' },
+      { text: 'Run rdc backup undelete.', reason: 'stop' },
+    ]);
+    expect(said).toBe('Run rdc backup undelete.');
+    expect(requests).toHaveLength(2);
+    expect(requests[1]?.toolChoice).toEqual({ type: 'none' });
+    expect(requests[1]?.maxOutputTokens).toBeLessThan(requests[0]?.maxOutputTokens ?? 0);
+    expect(JSON.stringify(requests[1]?.prompt)).toContain('restore it');
+    // Both calls are paid for, and the page sees one end.
+    expect(events.filter((e) => e.type === 'usage')).toHaveLength(2);
+    expect(events.filter((e) => e.type === 'finish')).toEqual([{ type: 'finish', reason: 'stop' }]);
   });
-  const events: AiEvent[] = [];
-  await runAiTurn({
-    model,
-    tools: {},
-    messages: [{ role: 'user', content: 'restore it' }],
-    emit: (event) => events.push(event),
-    issueApproval: () => 'tok',
+
+  it('says so when the short try has no words either, and does not try again', async () => {
+    const { said, requests } = await cutTurn([
+      { text: '', reason: 'length' },
+      { text: '', reason: 'length' },
+    ]);
+    expect(said).toBe(CUT);
+    expect(requests).toHaveLength(2);
   });
-  const said = events.flatMap((e) => (e.type === 'text_delta' ? [e.text] : [])).join('');
-  expect(said.trim()).toBe(shown);
+
+  it('control: a reply cut off in the middle keeps its words and is not asked again', async () => {
+    const { said, requests } = await cutTurn([{ text: 'The backup is', reason: 'length' }]);
+    expect(said).toBe('The backup is');
+    expect(requests).toHaveLength(1);
+  });
 });
