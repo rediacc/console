@@ -5983,7 +5983,7 @@
   {
     "id": "search-25288",
     "content": "Kontrol noktası nedir",
-    "body": "rdc repo commit my-app:work --message \"before the schema migration\" Çalışma kopyası bağlı olmalıdır ve çalışıyor olabilir. Kontrol noktası bir mesajı, bir yazarı, zamanı ve üst kontrol noktasını kaydeder; böylece kontrol noktaları bir geçmiş oluşturur. Çalışma kopyası değişmeden devam eder. Kontrol noktası salt okunurdur. Bağlanamaz veya başlatılamaz ve sonradan hiçbir şey onu değiştiremez; onu güvenilir bir dönüş noktası yapan da budur. Birini çalıştırmak veya düzenlemek için onu yeni bir kopyaya checkout edin (bkz. Geri dönme).",
+    "body": "rdc repo commit my-app:work --message \"before the schema migration\" Çalışma kopyası bağlı olmalıdır ve çalışıyor olabilir. Kontrol noktası bir mesajı, bir yazarı, zamanı ve üst kontrol noktasını kaydeder; böylece kontrol noktaları bir geçmiş oluşturur. Çalışma kopyası değişmeden devam eder. Komut, kontrol noktasının GUID'ini yazdırır ve kontrol noktasının nerede bulunduğunu yerel yapılandırmaya kaydeder. Kontrol noktası salt okunurdur. Bağlanamaz veya başlatılamaz ve sonradan hiçbir şey onu değiştiremez; onu güvenilir bir dönüş noktası yapan da budur. Birini çalıştırmak veya düzenlemek için onu yeni bir kopyaya checkout edin (bkz. Geri dönme).",
     "excerpt": "rdc repo commit my-app:work --message \"before the schema migration\" Çalışma kopyası bağlı olmalıdır ve çalışıyor olabilir. Kontrol noktası bir mesajı,...",
     "category": "Documentation",
     "page": "/tr/docs/checkpoints-and-history",
@@ -6019,8 +6019,8 @@
   {
     "id": "search-25291",
     "content": "Neyin değiştiğini görme",
-    "body": "rdc repo diff my-app:work --base 4f3c2a1b9d8e diff, birbiriyle ilişkili iki durum arasında (örneğin bir kontrol noktası ile çalışma kopyası ya da iki kontrol noktası) eklenen, değiştirilen, silinen veya yeniden adlandırılan dosyaları listeler. Deponun verisini okumadan çalışır; bu yüzden maliyeti deponun boyutunu değil, değişikliğin boyutunu izler. --content <path>, tek bir metin dosyasının satır farkını gösterir. Tüm seçenekler için rdc repo diff sayfasına bakın.",
-    "excerpt": "rdc repo diff my-app:work --base 4f3c2a1b9d8e diff, birbiriyle ilişkili iki durum arasında (örneğin bir kontrol noktası ile çalışma kopyası ya da iki...",
+    "body": "rdc repo diff my-app:work --base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 diff, birbiriyle ilişkili iki durum arasında (örneğin bir kontrol noktası ile çalışma kopyası ya da iki kontrol noktası) eklenen, değiştirilen, silinen veya yeniden adlandırılan dosyaları listeler. Deponun verisini okumadan çalışır; bu yüzden maliyeti deponun boyutunu değil, değişikliğin boyutunu izler. --content <path>, tek bir metin dosyasının satır farkını gösterir. Tüm seçenekler için rdc repo diff sayfasına bakın.",
+    "excerpt": "rdc repo diff my-app:work --base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 diff, birbiriyle ilişkili iki durum arasında (örneğin bir kontrol noktası ile ça...",
     "category": "Documentation",
     "page": "/tr/docs/checkpoints-and-history",
     "fragment": "see-what-changed",
@@ -6031,7 +6031,7 @@
   {
     "id": "search-25292",
     "content": "Geri dönme",
-    "body": "Geri dönmek hiçbir şeyin üzerine yazmaz. checkout, bir kontrol noktasını yeni ve yazılabilir bir kopyaya kopyalar; çalışma kopyası ve tüm kontrol noktaları olduğu gibi kalır: rdc repo checkout before-migration --from my-app:work --tag rollback-test rdc repo up my-app:rollback-test İlk argüman, çalışma kopyasındaki bir dal adı (bkz. Dal adları) veya --from olmadan, rdc repo log çıktısındaki bir kontrol noktası GUID'idir. Yeni kopyayı başlatın, kontrol edin, ardından saklayın ya da silin. Üretimin yerini alması gerektiğinde rdc repo promote my-app:rollback-test onu üretim deposu yapar. Promote, üretimdekinin yerine geçtiği için yıkıcıdır; bu yüzden bir grand depoyu değiştirir ve her zaman onay ister: yapılandırma Yapılandırma Depolama içindeyse bir passkey dokunuşu.",
+    "body": "Geri dönmek hiçbir şeyin üzerine yazmaz. checkout, bir kontrol noktasını yeni ve yazılabilir bir kopyaya kopyalar; çalışma kopyası ve tüm kontrol noktaları olduğu gibi kalır: rdc repo checkout before-migration --from my-app:work --tag rollback-test rdc repo up my-app:rollback-test İlk argüman, çalışma kopyasındaki bir dal adı (bkz. Dal adları) veya --from olmadan, bir kontrol noktasının rdc repo commit ve rdc repo log tarafından yazdırılan tam GUID'idir. <guid>@<machine> biçiminde yazıldığında kontrol noktasını tutan makineyi de belirtir. Yeni kopyayı başlatın, kontrol edin, ardından saklayın ya da silin. Üretimin yerini alması gerektiğinde rdc repo promote my-app:rollback-test onu üretim deposu yapar. Promote, üretimdekinin yerine geçtiği için yıkıcıdır; bu yüzden bir grand depoyu değiştirir ve her zaman onay ister: yapılandırma Yapılandırma Depolama içindeyse bir passkey dokunuşu.",
     "excerpt": "Geri dönmek hiçbir şeyin üzerine yazmaz. checkout, bir kontrol noktasını yeni ve yazılabilir bir kopyaya kopyalar; çalışma kopyası ve tüm kontrol nokt...",
     "category": "Documentation",
     "page": "/tr/docs/checkpoints-and-history",
@@ -15448,7 +15448,7 @@
   {
     "id": "search-26116",
     "content": "Önizleme ve uygulama",
-    "body": "Bir düzey seçmek, hiçbir şey değişmeden önce bir önizleme gösterir: değişecek her ayar eski ve yeni değeriyle, bir de etkisi: iki faktörü olmayan üyeler ve tanınacak süre; bir sonraki yenilemede sona erecek oturumlar ve bunların üyeleri; kısaltılacak API tokenleri ve ajan yetkileri, kapanacak gözetimsiz pencereler; kapattığı e-postalar zorunlu hâle gelecek üyeler; kısaltılacak, üyelerin seçtiği boşta kilitlenme süreleri. Onay, önizlemedeki planı aynen uygular ve yükseltilmiş oturum gerektirir. Önizlemeden sonra bir değer değiştiyse uygulama LEVEL_PREVIEW_STALE ile reddedilir ve yeni bir önizleme gerekir. Planın sıkılaştırdığı her ayar hemen uygulanır; gevşettikleri ise tek bir bekletilen değişiklik olarak birlikte bekler. Ek doğrulama alt sınırı ve yapay zekâ modları listesi, sunucunun yazamadığı mühürlü yapılandırma politikasının parçasıdır; bu yüzden uygulama onları beklemede bırakır ve kilidi açık bir yapılandırma deposundan kaydedilene kadar etiket Özel olur.",
+    "body": "Bir düzey seçmek, hiçbir şey değişmeden önce bir önizleme gösterir: değişecek her ayar eski ve yeni değeriyle, bir de etkisi: iki faktörü olmayan üyeler ve tanınacak süre; bir sonraki yenilemede sona erecek oturumlar ve bunların üyeleri; kısaltılacak API tokenleri ve ajan yetkileri, kapanacak gözetimsiz pencereler; kapattığı e-postalar zorunlu hâle gelecek üyeler; kısaltılacak, üyelerin seçtiği boşta kilitlenme süreleri. Onay, önizlemedeki planı aynen uygular ve yükseltilmiş oturum gerektirir. Önizlemeden sonra bir değer değiştiyse uygulama LEVEL_PREVIEW_STALE ile reddedilir ve yeni bir önizleme gerekir. Planın sıkılaştırdığı her ayar hemen uygulanır; gevşettikleri ise tek bir bekletilen değişiklik olarak birlikte bekler. Ek doğrulama alt sınırı ve yapay zekâ modları listesi, sunucunun yazamadığı mühürlü yapılandırma politikasının parçasıdır; bu yüzden uygulama, kilidi açık bir yapılandırma deposundan kaydedilene kadar onları beklemede bırakır. Düzey yalnızca tamamı uygulandığında kaydedilir: bir adım beklerken veya bir değişiklik bekletilirken etiket, daha önce kaydedilen düzeye göre belirlenmeye devam eder (bkz. Özel ve karşılanan düzey); o bölüm tamamlandıktan sonra düzeyi yeniden uygulamak onu kaydeder.",
     "excerpt": "Bir düzey seçmek, hiçbir şey değişmeden önce bir önizleme gösterir: değişecek her ayar eski ve yeni değeriyle, bir de etkisi: iki faktörü olmayan üyel...",
     "category": "Documentation",
     "page": "/tr/docs/organization-security",
@@ -15763,7 +15763,7 @@
   {
     "id": "search-26144",
     "content": "Kullanım şeridi",
-    "body": "Kartların üstündeki şerit, şu sırayla üç kutucuk içerir: Yedek depolama, barındırılan yedek alanının plan kotasına göre ne kadarının kullanıldığını gösterir. Makineler son 24 saatte başarısız yedek bildirirse kutucuk sayıyı ve kaç makinenin yanıt verdiğini de ekler. Makine yuvaları, aboneliğin toplamına göre kullanımdaki yuvaları gösterir. Bir makine, üzerinde bir lisans düzenlenirken veya yenilenirken ve sonrasındaki 5 saat boyunca bir yuva tutar. Yapay zeka kredisi, kalan krediyi gösterir. Kuruluş kendi model sağlayıcısını kullanıyorsa Kendi sağlayıcınız kullanılıyor yazar. Her kutucuk kendi yanıtı geldiğinde dolar, bu yüzden yavaş bir yanıt diğerlerini hiçbir zaman engellemez.",
+    "body": "Kartların üstündeki şerit, şu sırayla üç kutucuk içerir: Yedek depolama, barındırılan yedek alanının plan kotasına göre ne kadarının kullanıldığını gösterir. Makineler son 24 saatte başarısız yedek bildirirse kutucuk sayıyı ve kaç makinenin yanıt verdiğini de ekler. Makine yuvaları, aboneliğin toplamına göre kullanımdaki yuvaları gösterir. Bir makine, üzerinde bir lisans düzenlenirken veya yenilenirken ve sonrasındaki 5 saat boyunca bir yuva tutar. İkinci satır, bu ayki farklı makineleri (UTC) aylık sınıra göre sayar ve sınıra yaklaşınca kehribar rengine döner. Yapay zeka kredisi, kalan krediyi gösterir. Kuruluş kendi model sağlayıcısını kullanıyorsa Kendi sağlayıcınız kullanılıyor yazar. Her kutucuk kendi yanıtı geldiğinde dolar, bu yüzden yavaş bir yanıt diğerlerini hiçbir zaman engellemez.",
     "excerpt": "Kartların üstündeki şerit, şu sırayla üç kutucuk içerir: Yedek depolama, barındırılan yedek alanının plan kotasına göre ne kadarının kullanıldığını gö...",
     "category": "Documentation",
     "page": "/tr/docs/portal-inventory",
@@ -17238,8 +17238,8 @@
   {
     "id": "search-26276",
     "content": "Bir tabanı sabitleme",
-    "body": "rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b9d8e rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2a1b9d8e rdc repo pull my-app:work --from backup-1 --force --delta-base <guid>, her iki makinede de var olan değiştirilemez bir commit'i adlandırır. İki uçta aynı olmalıdır; bunu bir commit veya --immutable bir fork garanti eder. --strategy <auto|physical|shared>, değişen blokların nasıl algılanacağını denetler. auto hemen hemen her durumda doğrudur. pull --force, mevcut bir yerel deponun üzerine yazar.",
-    "excerpt": "rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b9d8e rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2a1b9d8e rdc repo pull my...",
+    "body": "rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 rdc repo pull my-app:work --from backup-1 --force --delta-base <guid>, her iki makinede de var olan değiştirilemez bir commit'i adlandırır. İki uçta aynı olmalıdır; bunu bir commit veya --immutable bir fork garanti eder. --strategy <auto|physical|shared>, değişen blokların nasıl algılanacağını denetler. auto hemen hemen her durumda doğrudur. pull --force, mevcut bir yerel deponun üzerine yazar.",
+    "excerpt": "rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2...",
     "category": "Documentation",
     "page": "/tr/docs/repo-branching-delta",
     "fragment": "pin-a-base",
@@ -17460,8 +17460,8 @@
   {
     "id": "search-26296",
     "content": "Checkout",
-    "body": "rdc repo checkout 4f3c2a1b9d8e --tag rollback-test rdc repo checkout staging --from my-app:work --tag staging-copy İlk biçim bir commit GUID'ini checkout eder. --from ile ilk argüman, o çalışma fork'undaki bir dal adıdır. Checkout, her depo boyutunda neredeyse anlıktır.",
-    "excerpt": "rdc repo checkout 4f3c2a1b9d8e --tag rollback-test rdc repo checkout staging --from my-app:work --tag staging-copy İlk biçim bir commit GUID'ini check...",
+    "body": "rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback-test rdc repo checkout staging --from my-app:work --tag staging-copy İlk biçim bir commit'i, rdc repo commit komutunun yazdırdığı tam GUID'iyle checkout eder. Kısaltılmış bir GUID bulunamaz. --from ile ilk argüman, o çalışma fork'undaki bir dal adıdır. Checkout, her depo boyutunda neredeyse anlıktır.",
+    "excerpt": "rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback-test rdc repo checkout staging --from my-app:work --tag staging-copy İlk biçim b...",
     "category": "Documentation",
     "page": "/tr/docs/repo-branching",
     "fragment": "check-out",
@@ -21947,8 +21947,8 @@
   {
     "id": "search-26697",
     "content": "Kümeler",
-    "body": "Kümeleme, ülkenizdeki sertifikalı bir iş ortağından veya doğrudan Rediacc'ten alınan bir Enterprise sözleşmesinin parçasıdır. Self servis bir seçenek değildir. Bir düğüm bir makinedir. Bir kümenin lisans kimliği yoktur. Her düğüm bağımsız bir makine gibi sayılır. Havuzlama yok. Bir düğüm, üzerine ilk kez bir depo yerleştirildiğinde, aynı 5 saatlik tutmayla kendi yuvasını alır. Kurmak ücretsizdir, yerleştirmek ölçülür. Kümeyi oluşturmak, düğümleri katmak ve kontrol düzlemini ayağa kaldırmak yuva kullanmaz. Ölçüm, bir depo bir düğüme indiğinde başlar. Bir küme fork'u yeniden ölçülür. Fork'lanmış bir kümedeki her depo, ilk kullanımda kendi lisansını alır. Bir depoyu makineler arasında taşımak lisansını korur. Yenileme yumuşak kalır. Sayısını aşan bir küme çalışmaya devam eder ve limit aşan düğümlerini bildirir. Bir düğüm eklemek yine üst sınırda durur. Küme için etkinleştirme sayıları siparişte kararlaştırılır. Bu görüşmeyi başlatmak için bkz. İletişim.",
-    "excerpt": "Kümeleme, ülkenizdeki sertifikalı bir iş ortağından veya doğrudan Rediacc'ten alınan bir Enterprise sözleşmesinin parçasıdır. Self servis bir seçenek...",
+    "body": "Kümeleme, yerel, sertifikalı bir iş ortağından veya doğrudan Rediacc'ten alınan bir Enterprise sözleşmesinin parçasıdır. Self servis bir seçenek değildir. Bir düğüm bir makinedir. Bir kümenin lisans kimliği yoktur. Her düğüm bağımsız bir makine gibi sayılır. Havuzlama yok. Bir düğüm, üzerine ilk kez bir depo yerleştirildiğinde, aynı 5 saatlik tutmayla kendi yuvasını alır. Kurmak ücretsizdir, yerleştirmek ölçülür. Kümeyi oluşturmak, düğümleri katmak ve kontrol düzlemini ayağa kaldırmak yuva kullanmaz. Ölçüm, bir depo bir düğüme indiğinde başlar. Bir küme fork'u yeniden ölçülür. Fork'lanmış bir kümedeki her depo, ilk kullanımda kendi lisansını alır. Bir depoyu makineler arasında taşımak lisansını korur. Yenileme yumuşak kalır. Sayısını aşan bir küme çalışmaya devam eder ve limit aşan düğümlerini bildirir. Bir düğüm eklemek yine üst sınırda durur. Küme için etkinleştirme sayıları siparişte kararlaştırılır. Bu görüşmeyi başlatmak için bkz. İletişim.",
+    "excerpt": "Kümeleme, yerel, sertifikalı bir iş ortağından veya doğrudan Rediacc'ten alınan bir Enterprise sözleşmesinin parçasıdır. Self servis bir seçenek değil...",
     "category": "Documentation",
     "page": "/tr/docs/subscription-licensing-slots",
     "fragment": "clusters",

@@ -5983,7 +5983,7 @@
   {
     "id": "search-6667",
     "content": "What a checkpoint is",
-    "body": "rdc repo commit my-app:work --message \"before the schema migration\" The working copy must be mounted, and it can be running. The checkpoint records a message, an author, the time and its parent checkpoint, so checkpoints form a history. The working copy carries on unchanged. A checkpoint is read-only. It cannot be mounted or started, and nothing can change it later, which is what makes it a reliable point to return to. To run or edit one, check it out into a new copy (see Go back).",
+    "body": "rdc repo commit my-app:work --message \"before the schema migration\" The working copy must be mounted, and it can be running. The checkpoint records a message, an author, the time and its parent checkpoint, so checkpoints form a history. The working copy carries on unchanged. The command prints the checkpoint's GUID and records in the local config where the checkpoint lives. A checkpoint is read-only. It cannot be mounted or started, and nothing can change it later, which is what makes it a reliable point to return to. To run or edit one, check it out into a new copy (see Go back).",
     "excerpt": "rdc repo commit my-app:work --message \"before the schema migration\" The working copy must be mounted, and it can be running. The checkpoint records a...",
     "category": "Documentation",
     "page": "/en/docs/checkpoints-and-history",
@@ -6019,8 +6019,8 @@
   {
     "id": "search-6670",
     "content": "See what changed",
-    "body": "rdc repo diff my-app:work --base 4f3c2a1b9d8e diff lists the files that were added, modified, deleted or renamed between two related states, such as a checkpoint and the working copy, or two checkpoints. It works without reading the repository's data, so its cost follows the size of the change rather than the size of the repository. --content <path> shows a line diff of one text file. See rdc repo diff for every option.",
-    "excerpt": "rdc repo diff my-app:work --base 4f3c2a1b9d8e diff lists the files that were added, modified, deleted or renamed between two related states, such as a...",
+    "body": "rdc repo diff my-app:work --base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 diff lists the files that were added, modified, deleted or renamed between two related states, such as a checkpoint and the working copy, or two checkpoints. It works without reading the repository's data, so its cost follows the size of the change rather than the size of the repository. --content <path> shows a line diff of one text file. See rdc repo diff for every option.",
+    "excerpt": "rdc repo diff my-app:work --base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 diff lists the files that were added, modified, deleted or renamed between two r...",
     "category": "Documentation",
     "page": "/en/docs/checkpoints-and-history",
     "fragment": "see-what-changed",
@@ -6031,7 +6031,7 @@
   {
     "id": "search-6671",
     "content": "Go back",
-    "body": "Going back never overwrites anything. checkout copies a checkpoint into a new writable copy, and the working copy and every checkpoint stay as they were: rdc repo checkout before-migration --from my-app:work --tag rollback-test rdc repo up my-app:rollback-test The first argument is a branch name on the working copy (see Branch names), or a checkpoint GUID from rdc repo log without --from. Start the new copy, check it, and keep or delete it. When it should replace production, rdc repo promote my-app:rollback-test makes it the production repository. Promote is destructive, since it replaces what production holds, so it changes a grand repository and always asks for approval, a passkey tap when the config is in Config Storage.",
+    "body": "Going back never overwrites anything. checkout copies a checkpoint into a new writable copy, and the working copy and every checkpoint stay as they were: rdc repo checkout before-migration --from my-app:work --tag rollback-test rdc repo up my-app:rollback-test The first argument is a branch name on the working copy (see Branch names) or, without --from, the whole GUID of a checkpoint, as rdc repo commit and rdc repo log print it. Written as <guid>@<machine>, it also names the machine that holds the checkpoint. Start the new copy, check it, and keep or delete it. When it should replace production, rdc repo promote my-app:rollback-test makes it the production repository. Promote is destructive, since it replaces what production holds, so it changes a grand repository and always asks for approval, a passkey tap when the config is in Config Storage.",
     "excerpt": "Going back never overwrites anything. checkout copies a checkpoint into a new writable copy, and the working copy and every checkpoint stay as they we...",
     "category": "Documentation",
     "page": "/en/docs/checkpoints-and-history",
@@ -15448,7 +15448,7 @@
   {
     "id": "search-7495",
     "content": "Preview and apply",
-    "body": "Choosing a level shows a preview before anything changes: each setting that moves, with its old and new value, and the impact: members without two-factor and the grace they get; sessions that end at their next renewal, and their members; API tokens and agent grants that are shortened, and unattended windows that end; members whose opted-out mails become mandatory; member idle-lock choices that are clamped. Confirming applies exactly the previewed plan and needs an elevated session. If a value changed since the preview, the apply is refused with LEVEL_PREVIEW_STALE, and a new preview is needed. Each setting the plan tightens applies at once; the settings it loosens wait together as one held change. The step-up minimum and the AI mode list belong to the sealed config policy, which the server cannot write, so the apply leaves them pending, and the label reads Custom until they are saved from an unlocked config store.",
+    "body": "Choosing a level shows a preview before anything changes: each setting that moves, with its old and new value, and the impact: members without two-factor and the grace they get; sessions that end at their next renewal, and their members; API tokens and agent grants that are shortened, and unattended windows that end; members whose opted-out mails become mandatory; member idle-lock choices that are clamped. Confirming applies exactly the previewed plan and needs an elevated session. If a value changed since the preview, the apply is refused with LEVEL_PREVIEW_STALE, and a new preview is needed. Each setting the plan tightens applies at once; the settings it loosens wait together as one held change. The step-up minimum and the AI mode list belong to the sealed config policy, which the server cannot write, so the apply leaves them pending until they are saved from an unlocked config store. The level is recorded only when all of it is applied: while a step is pending or a change is held, the label keeps following the level recorded before (see Custom and meets), and applying the level again once that part has landed records it.",
     "excerpt": "Choosing a level shows a preview before anything changes: each setting that moves, with its old and new value, and the impact: members without two-fac...",
     "category": "Documentation",
     "page": "/en/docs/organization-security",
@@ -15763,7 +15763,7 @@
   {
     "id": "search-7523",
     "content": "Usage strip",
-    "body": "The strip above the cards holds three tiles, in this order: Backup storage shows the hosted backup space used out of the plan quota. When machines report failed backups in the last 24 hours, the tile adds the count and how many machines answered. Machine slots shows the slots in use out of the subscription's total. A machine holds a slot while a license is issued or renewed on it and for 5 hours after. AI credits shows the credits left, or Using your own provider when the organization runs its own model provider. Each tile fills in as its own answer arrives, so a slow answer never blocks the others.",
+    "body": "The strip above the cards holds three tiles, in this order: Backup storage shows the hosted backup space used out of the plan quota. When machines report failed backups in the last 24 hours, the tile adds the count and how many machines answered. Machine slots shows the slots in use out of the subscription's total. A machine holds a slot while a license is issued or renewed on it and for 5 hours after. A second line counts the different machines of this month (UTC) against the monthly limit and turns amber near it. AI credits shows the credits left, or Using your own provider when the organization runs its own model provider. Each tile fills in as its own answer arrives, so a slow answer never blocks the others.",
     "excerpt": "The strip above the cards holds three tiles, in this order: Backup storage shows the hosted backup space used out of the plan quota. When machines rep...",
     "category": "Documentation",
     "page": "/en/docs/portal-inventory",
@@ -17238,8 +17238,8 @@
   {
     "id": "search-7655",
     "content": "Pin a base",
-    "body": "rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b9d8e rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2a1b9d8e rdc repo pull my-app:work --from backup-1 --force --delta-base <guid> names an immutable commit that exists on both machines. It must be identical on both ends, which a commit or an --immutable fork guarantees. --strategy <auto|physical|shared> controls how changed blocks are detected. auto is right in nearly all cases. pull --force overwrites an existing local repository.",
-    "excerpt": "rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b9d8e rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2a1b9d8e rdc repo pull my...",
+    "body": "rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 rdc repo pull my-app:work --from backup-1 --force --delta-base <guid> names an immutable commit that exists on both machines. It must be identical on both ends, which a commit or an --immutable fork guarantees. --strategy <auto|physical|shared> controls how changed blocks are detected. auto is right in nearly all cases. pull --force overwrites an existing local repository.",
+    "excerpt": "rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2...",
     "category": "Documentation",
     "page": "/en/docs/repo-branching-delta",
     "fragment": "pin-a-base",
@@ -17460,8 +17460,8 @@
   {
     "id": "search-7675",
     "content": "Check out",
-    "body": "rdc repo checkout 4f3c2a1b9d8e --tag rollback-test rdc repo checkout staging --from my-app:work --tag staging-copy The first form checks out a commit GUID. With --from, the first argument is a branch name on that working fork. Checkout is near-instant at any repository size.",
-    "excerpt": "rdc repo checkout 4f3c2a1b9d8e --tag rollback-test rdc repo checkout staging --from my-app:work --tag staging-copy The first form checks out a commit...",
+    "body": "rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback-test rdc repo checkout staging --from my-app:work --tag staging-copy The first form checks out a commit by its whole GUID, which rdc repo commit prints. A shortened GUID is not found. With --from, the first argument is a branch name on that working fork. Checkout is near-instant at any repository size.",
+    "excerpt": "rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback-test rdc repo checkout staging --from my-app:work --tag staging-copy The first f...",
     "category": "Documentation",
     "page": "/en/docs/repo-branching",
     "fragment": "check-out",
@@ -21947,8 +21947,8 @@
   {
     "id": "search-8076",
     "content": "Clusters",
-    "body": "Clustering is part of an Enterprise agreement, from a certified partner in your country or directly from Rediacc. It is not a self-serve option. A node is a machine. A cluster has no licensing identity. Each node counts like a standalone machine. No pooling. A node claims its own slot the first time a repository is placed on it, with the same 5-hour hold. Building is free, placing meters. Creating the cluster, joining nodes and standing up the control plane use no slots. Metering starts when a repository lands on a node. A cluster fork meters again. Each repository in a forked cluster gets its own license on first use. Migrating a repository between machines keeps its license. Renewal stays soft. A cluster that grew past its count keeps running and reports its over-limit nodes. Adding a node still stops at the ceiling. Activation counts for clusters are agreed in the order. See Contact to start that conversation.",
-    "excerpt": "Clustering is part of an Enterprise agreement, from a certified partner in your country or directly from Rediacc. It is not a self-serve option. A nod...",
+    "body": "Clustering is part of an Enterprise agreement, from a certified local partner or directly from Rediacc. It is not a self-serve option. A node is a machine. A cluster has no licensing identity. Each node counts like a standalone machine. No pooling. A node claims its own slot the first time a repository is placed on it, with the same 5-hour hold. Building is free, placing meters. Creating the cluster, joining nodes and standing up the control plane use no slots. Metering starts when a repository lands on a node. A cluster fork meters again. Each repository in a forked cluster gets its own license on first use. Migrating a repository between machines keeps its license. Renewal stays soft. A cluster that grew past its count keeps running and reports its over-limit nodes. Adding a node still stops at the ceiling. Activation counts for clusters are agreed in the order. See Contact to start that conversation.",
+    "excerpt": "Clustering is part of an Enterprise agreement, from a certified local partner or directly from Rediacc. It is not a self-serve option. A node is a mac...",
     "category": "Documentation",
     "page": "/en/docs/subscription-licensing-slots",
     "fragment": "clusters",

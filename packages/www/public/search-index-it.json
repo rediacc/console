@@ -5983,7 +5983,7 @@
   {
     "id": "search-14943",
     "content": "Cos'è un checkpoint",
-    "body": "rdc repo commit my-app:work --message \"before the schema migration\" La copia di lavoro deve essere montata e può essere in esecuzione. Il checkpoint registra un messaggio, un autore, l'ora e il checkpoint genitore, così i checkpoint formano una cronologia. La copia di lavoro prosegue invariata. Un checkpoint è di sola lettura. Non può essere montato né avviato, e nulla può modificarlo in seguito: è proprio questo a renderlo un punto affidabile a cui tornare. Per eseguirne o modificarne uno, fanne il checkout in una nuova copia (vedi Tornare indietro).",
+    "body": "rdc repo commit my-app:work --message \"before the schema migration\" La copia di lavoro deve essere montata e può essere in esecuzione. Il checkpoint registra un messaggio, un autore, l'ora e il checkpoint genitore, così i checkpoint formano una cronologia. La copia di lavoro prosegue invariata. Il comando stampa il GUID del checkpoint e annota nella configurazione locale dove si trova. Un checkpoint è di sola lettura. Non può essere montato né avviato, e nulla può modificarlo in seguito: è proprio questo a renderlo un punto affidabile a cui tornare. Per eseguirne o modificarne uno, fanne il checkout in una nuova copia (vedi Tornare indietro).",
     "excerpt": "rdc repo commit my-app:work --message \"before the schema migration\" La copia di lavoro deve essere montata e può essere in esecuzione. Il checkpoint r...",
     "category": "Documentation",
     "page": "/it/docs/checkpoints-and-history",
@@ -6019,8 +6019,8 @@
   {
     "id": "search-14946",
     "content": "Vedere cosa è cambiato",
-    "body": "rdc repo diff my-app:work --base 4f3c2a1b9d8e diff elenca i file aggiunti, modificati, eliminati o rinominati tra due stati correlati, come un checkpoint e la copia di lavoro, oppure due checkpoint. Funziona senza leggere i dati del repository, quindi il suo costo dipende dalla dimensione della modifica e non da quella del repository. --content <path> mostra un diff riga per riga di un singolo file di testo. Vedi rdc repo diff per tutte le opzioni.",
-    "excerpt": "rdc repo diff my-app:work --base 4f3c2a1b9d8e diff elenca i file aggiunti, modificati, eliminati o rinominati tra due stati correlati, come un checkpo...",
+    "body": "rdc repo diff my-app:work --base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 diff elenca i file aggiunti, modificati, eliminati o rinominati tra due stati correlati, come un checkpoint e la copia di lavoro, oppure due checkpoint. Funziona senza leggere i dati del repository, quindi il suo costo dipende dalla dimensione della modifica e non da quella del repository. --content <path> mostra un diff riga per riga di un singolo file di testo. Vedi rdc repo diff per tutte le opzioni.",
+    "excerpt": "rdc repo diff my-app:work --base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 diff elenca i file aggiunti, modificati, eliminati o rinominati tra due stati co...",
     "category": "Documentation",
     "page": "/it/docs/checkpoints-and-history",
     "fragment": "see-what-changed",
@@ -6031,7 +6031,7 @@
   {
     "id": "search-14947",
     "content": "Tornare indietro",
-    "body": "Tornare indietro non sovrascrive mai nulla. checkout copia un checkpoint in una nuova copia scrivibile, e la copia di lavoro e ogni checkpoint restano com'erano: rdc repo checkout before-migration --from my-app:work --tag rollback-test rdc repo up my-app:rollback-test Il primo argomento è il nome di un branch sulla copia di lavoro (vedi Nomi dei branch), oppure, senza --from, il GUID di un checkpoint preso da rdc repo log. Avvia la nuova copia, verificala, e poi conservala o eliminala. Quando deve sostituire la produzione, rdc repo promote my-app:rollback-test la rende il repository di produzione. Promote è distruttivo, perché sostituisce il contenuto della produzione, quindi modifica un repository grand e chiede sempre un'approvazione, un tocco della passkey quando la configurazione è nell'Archivio di configurazione.",
+    "body": "Tornare indietro non sovrascrive mai nulla. checkout copia un checkpoint in una nuova copia scrivibile, e la copia di lavoro e ogni checkpoint restano com'erano: rdc repo checkout before-migration --from my-app:work --tag rollback-test rdc repo up my-app:rollback-test Il primo argomento è il nome di un branch sulla copia di lavoro (vedi Nomi dei branch) oppure, senza --from, il GUID completo di un checkpoint, come lo stampano rdc repo commit e rdc repo log. Scritto come <guid>@<machine>, indica anche la macchina che conserva il checkpoint. Avvia la nuova copia, verificala, e poi conservala o eliminala. Quando deve sostituire la produzione, rdc repo promote my-app:rollback-test la rende il repository di produzione. Promote è distruttivo, perché sostituisce il contenuto della produzione, quindi modifica un repository grand e chiede sempre un'approvazione, un tocco della passkey quando la configurazione è nell'Archivio di configurazione.",
     "excerpt": "Tornare indietro non sovrascrive mai nulla. checkout copia un checkpoint in una nuova copia scrivibile, e la copia di lavoro e ogni checkpoint restano...",
     "category": "Documentation",
     "page": "/it/docs/checkpoints-and-history",
@@ -15448,7 +15448,7 @@
   {
     "id": "search-15771",
     "content": "Anteprima e applicazione",
-    "body": "La scelta di un livello mostra un'anteprima prima che cambi qualcosa: ogni impostazione che si sposta, con il valore vecchio e quello nuovo, e l'impatto: i membri senza autenticazione a due fattori e il periodo di tolleranza che ricevono; le sessioni che terminano al rinnovo successivo, e i loro membri; i token API e le deleghe agli agenti che vengono accorciati, e le finestre non presidiate che terminano; i membri le cui email disattivate diventano obbligatorie; le scelte di blocco per inattività dei membri che vengono ridotte. La conferma applica esattamente il piano dell'anteprima e richiede una sessione elevata. Se un valore è cambiato dopo l'anteprima, l'applicazione viene rifiutata con LEVEL_PREVIEW_STALE e serve una nuova anteprima. Ogni impostazione che il piano rende più severa vale subito; quelle che allenta attendono insieme come un'unica modifica trattenuta. Il minimo di verifica aggiuntiva e l'elenco delle modalità IA fanno parte della policy sigillata dell'archivio di configurazione, che il server non può scrivere: l'applicazione li lascia in sospeso e l'etichetta resta Personalizzato finché non vengono salvati da un archivio di configurazione sbloccato.",
+    "body": "La scelta di un livello mostra un'anteprima prima che cambi qualcosa: ogni impostazione che si sposta, con il valore vecchio e quello nuovo, e l'impatto: i membri senza autenticazione a due fattori e il periodo di tolleranza che ricevono; le sessioni che terminano al rinnovo successivo, e i loro membri; i token API e le deleghe agli agenti che vengono accorciati, e le finestre non presidiate che terminano; i membri le cui email disattivate diventano obbligatorie; le scelte di blocco per inattività dei membri che vengono ridotte. La conferma applica esattamente il piano dell'anteprima e richiede una sessione elevata. Se un valore è cambiato dopo l'anteprima, l'applicazione viene rifiutata con LEVEL_PREVIEW_STALE e serve una nuova anteprima. Ogni impostazione che il piano rende più severa vale subito; quelle che allenta attendono insieme come un'unica modifica trattenuta. Il minimo di verifica aggiuntiva e l'elenco delle modalità IA fanno parte della policy sigillata dell'archivio di configurazione, che il server non può scrivere: l'applicazione li lascia in sospeso finché non vengono salvati da un archivio di configurazione sbloccato. Il livello viene registrato solo quando è applicato per intero: finché un passaggio è in sospeso o una modifica è trattenuta, l'etichetta continua a seguire il livello registrato in precedenza (vedi Personalizzato e livello raggiunto), e applicare di nuovo il livello una volta completata quella parte lo registra.",
     "excerpt": "La scelta di un livello mostra un'anteprima prima che cambi qualcosa: ogni impostazione che si sposta, con il valore vecchio e quello nuovo, e l'impat...",
     "category": "Documentation",
     "page": "/it/docs/organization-security",
@@ -15763,7 +15763,7 @@
   {
     "id": "search-15799",
     "content": "Barra di utilizzo",
-    "body": "La barra sopra le schede contiene tre riquadri, in quest'ordine: Archiviazione backup mostra lo spazio di backup ospitato usato rispetto alla quota del piano. Quando le macchine segnalano backup non riusciti nelle ultime 24 ore, il riquadro aggiunge il conteggio e quante macchine hanno risposto. Slot macchina mostra gli slot in uso rispetto al totale della sottoscrizione. Una macchina occupa uno slot mentre una licenza viene emessa o rinnovata su di essa e per le 5 ore successive. Crediti IA mostra i crediti rimasti, oppure Con il tuo provider quando l'organizzazione usa un proprio provider di modelli. Ogni riquadro si compila man mano che arriva la sua risposta, quindi una risposta lenta non blocca mai le altre.",
+    "body": "La barra sopra le schede contiene tre riquadri, in quest'ordine: Archiviazione backup mostra lo spazio di backup ospitato usato rispetto alla quota del piano. Quando le macchine segnalano backup non riusciti nelle ultime 24 ore, il riquadro aggiunge il conteggio e quante macchine hanno risposto. Slot macchina mostra gli slot in uso rispetto al totale della sottoscrizione. Una macchina occupa uno slot mentre una licenza viene emessa o rinnovata su di essa e per le 5 ore successive. Una seconda riga conta le macchine diverse di questo mese (UTC) rispetto al limite mensile e diventa ambra quando ci si avvicina. Crediti IA mostra i crediti rimasti, oppure Con il tuo provider quando l'organizzazione usa un proprio provider di modelli. Ogni riquadro si compila man mano che arriva la sua risposta, quindi una risposta lenta non blocca mai le altre.",
     "excerpt": "La barra sopra le schede contiene tre riquadri, in quest'ordine: Archiviazione backup mostra lo spazio di backup ospitato usato rispetto alla quota de...",
     "category": "Documentation",
     "page": "/it/docs/portal-inventory",
@@ -17238,8 +17238,8 @@
   {
     "id": "search-15931",
     "content": "Fissare una base",
-    "body": "rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b9d8e rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2a1b9d8e rdc repo pull my-app:work --from backup-1 --force --delta-base <guid> indica un commit immutabile presente su entrambe le macchine. Deve essere identico a entrambe le estremità, cosa che un commit o un fork --immutable garantisce. --strategy <auto|physical|shared> controlla come vengono rilevati i blocchi modificati. auto va bene quasi sempre. pull --force sovrascrive un repository locale esistente.",
-    "excerpt": "rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b9d8e rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2a1b9d8e rdc repo pull my...",
+    "body": "rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 rdc repo pull my-app:work --from backup-1 --force --delta-base <guid> indica un commit immutabile presente su entrambe le macchine. Deve essere identico a entrambe le estremità, cosa che un commit o un fork --immutable garantisce. --strategy <auto|physical|shared> controlla come vengono rilevati i blocchi modificati. auto va bene quasi sempre. pull --force sovrascrive un repository locale esistente.",
+    "excerpt": "rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2...",
     "category": "Documentation",
     "page": "/it/docs/repo-branching-delta",
     "fragment": "pin-a-base",
@@ -17460,8 +17460,8 @@
   {
     "id": "search-15951",
     "content": "Checkout",
-    "body": "rdc repo checkout 4f3c2a1b9d8e --tag rollback-test rdc repo checkout staging --from my-app:work --tag staging-copy La prima forma esegue il checkout del GUID di un commit. Con --from, il primo argomento è il nome di un branch su quel fork di lavoro. Il checkout è quasi istantaneo a qualsiasi dimensione del repository.",
-    "excerpt": "rdc repo checkout 4f3c2a1b9d8e --tag rollback-test rdc repo checkout staging --from my-app:work --tag staging-copy La prima forma esegue il checkout d...",
+    "body": "rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback-test rdc repo checkout staging --from my-app:work --tag staging-copy La prima forma esegue il checkout di un commit tramite il suo GUID completo, che rdc repo commit stampa. Un GUID abbreviato non viene trovato. Con --from, il primo argomento è il nome di un branch su quel fork di lavoro. Il checkout è quasi istantaneo a qualsiasi dimensione del repository.",
+    "excerpt": "rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback-test rdc repo checkout staging --from my-app:work --tag staging-copy La prima fo...",
     "category": "Documentation",
     "page": "/it/docs/repo-branching",
     "fragment": "check-out",
@@ -21947,8 +21947,8 @@
   {
     "id": "search-16352",
     "content": "Cluster",
-    "body": "Il clustering fa parte di un accordo Enterprise, con un partner certificato nel tuo Paese o direttamente con Rediacc. Non è un'opzione self-service. Un nodo è una macchina. Un cluster non ha un'identità di licenza. Ogni nodo conta come una macchina autonoma. Nessun pooling. Un nodo rivendica il proprio slot la prima volta che vi viene collocato un repository, con la stessa conservazione di 5 ore. Costruire è gratuito, collocare misura. Creare il cluster, unire i nodi e avviare il piano di controllo non usano slot. La misurazione parte quando un repository arriva su un nodo. Il fork di un cluster misura di nuovo. Ogni repository di un cluster clonato ottiene la propria licenza al primo utilizzo. Migrare un repository tra macchine ne conserva la licenza. Il rinnovo resta morbido. Un cluster cresciuto oltre il proprio numero continua a funzionare e riporta i nodi oltre il limite. Aggiungere un nodo si ferma comunque al tetto. Il numero di attivazioni per i cluster si concorda nell'ordine. Vedi Contatti per avviare quella conversazione.",
-    "excerpt": "Il clustering fa parte di un accordo Enterprise, con un partner certificato nel tuo Paese o direttamente con Rediacc. Non è un'opzione self-service. U...",
+    "body": "Il clustering fa parte di un accordo Enterprise, con un partner locale certificato o direttamente con Rediacc. Non è un'opzione self-service. Un nodo è una macchina. Un cluster non ha un'identità di licenza. Ogni nodo conta come una macchina autonoma. Nessun pooling. Un nodo rivendica il proprio slot la prima volta che vi viene collocato un repository, con la stessa conservazione di 5 ore. Costruire è gratuito, collocare misura. Creare il cluster, unire i nodi e avviare il piano di controllo non usano slot. La misurazione parte quando un repository arriva su un nodo. Il fork di un cluster misura di nuovo. Ogni repository di un cluster clonato ottiene la propria licenza al primo utilizzo. Migrare un repository tra macchine ne conserva la licenza. Il rinnovo resta morbido. Un cluster cresciuto oltre il proprio numero continua a funzionare e riporta i nodi oltre il limite. Aggiungere un nodo si ferma comunque al tetto. Il numero di attivazioni per i cluster si concorda nell'ordine. Vedi Contatti per avviare quella conversazione.",
+    "excerpt": "Il clustering fa parte di un accordo Enterprise, con un partner locale certificato o direttamente con Rediacc. Non è un'opzione self-service. Un nodo...",
     "category": "Documentation",
     "page": "/it/docs/subscription-licensing-slots",
     "fragment": "clusters",

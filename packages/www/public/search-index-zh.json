@@ -5983,8 +5983,8 @@
   {
     "id": "search-27357",
     "content": "检查点是什么",
-    "body": "rdc repo commit my-app:work --message \"before the schema migration\" 工作副本必须已挂载，并且可以处于运行状态。检查点会记录消息、作者、时间和父检查点，因此检查点构成一段历史。工作副本保持不变，继续运行。 检查点是只读的。它不能被挂载或启动，之后也没有任何操作能更改它，这正是它成为可靠回退点的原因。要运行或编辑某个检查点，请把它检出为新的副本（参见回退）。",
-    "excerpt": "rdc repo commit my-app:work --message \"before the schema migration\" 工作副本必须已挂载，并且可以处于运行状态。检查点会记录消息、作者、时间和父检查点，因此检查点构成一段历史。工作副本保持不变，继续运行。 检查点是只读的。它不能被挂载...",
+    "body": "rdc repo commit my-app:work --message \"before the schema migration\" 工作副本必须已挂载，并且可以处于运行状态。检查点会记录消息、作者、时间和父检查点，因此检查点构成一段历史。工作副本保持不变，继续运行。该命令会打印检查点的 GUID，并在本地配置中记录检查点所在的位置。 检查点是只读的。它不能被挂载或启动，之后也没有任何操作能更改它，这正是它成为可靠回退点的原因。要运行或编辑某个检查点，请把它检出为新的副本（参见回退）。",
+    "excerpt": "rdc repo commit my-app:work --message \"before the schema migration\" 工作副本必须已挂载，并且可以处于运行状态。检查点会记录消息、作者、时间和父检查点，因此检查点构成一段历史。工作副本保持不变，继续运行。该命令会打印检查点的 GUID...",
     "category": "Documentation",
     "page": "/zh/docs/checkpoints-and-history",
     "fragment": "what-a-checkpoint-is",
@@ -6019,8 +6019,8 @@
   {
     "id": "search-27360",
     "content": "查看变更",
-    "body": "rdc repo diff my-app:work --base 4f3c2a1b9d8e diff 列出两个相关状态之间新增、修改、删除或重命名的文件，例如一个检查点与工作副本之间，或两个检查点之间。它无需读取仓库的数据即可工作，因此其成本取决于变更的大小，而不是仓库的大小。--content <path> 显示单个文本文件的逐行差异。全部选项请参见 rdc repo diff。",
-    "excerpt": "rdc repo diff my-app:work --base 4f3c2a1b9d8e diff 列出两个相关状态之间新增、修改、删除或重命名的文件，例如一个检查点与工作副本之间，或两个检查点之间。它无需读取仓库的数据即可工作，因此其成本取决于变更的大小，而不是仓库的大小。--content <...",
+    "body": "rdc repo diff my-app:work --base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 diff 列出两个相关状态之间新增、修改、删除或重命名的文件，例如一个检查点与工作副本之间，或两个检查点之间。它无需读取仓库的数据即可工作，因此其成本取决于变更的大小，而不是仓库的大小。--content <path> 显示单个文本文件的逐行差异。全部选项请参见 rdc repo diff。",
+    "excerpt": "rdc repo diff my-app:work --base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 diff 列出两个相关状态之间新增、修改、删除或重命名的文件，例如一个检查点与工作副本之间，或两个检查点之间。它无需读取仓库的数据即可工作，因此其成本取决于变更...",
     "category": "Documentation",
     "page": "/zh/docs/checkpoints-and-history",
     "fragment": "see-what-changed",
@@ -6031,7 +6031,7 @@
   {
     "id": "search-27361",
     "content": "回退",
-    "body": "回退从不覆盖任何内容。checkout 把检查点复制为一个新的可写副本，工作副本和每个检查点都保持原样： rdc repo checkout before-migration --from my-app:work --tag rollback-test rdc repo up my-app:rollback-test 第一个参数是工作副本上的分支名称（参见分支名称），或者不带 --from 时，是来自 rdc repo log 的检查点 GUID。启动新副本并检查，然后保留或删除它。当它应当取代生产环境时，rdc repo promote my-app:rollback-test 会把它设为生产仓库。promote 具有破坏性，因为它会替换生产环境中的内容，所以它更改的是 grand 仓库，并且始终需要审批；当配置位于配置存储中时，需要轻触通行密钥。",
+    "body": "回退从不覆盖任何内容。checkout 把检查点复制为一个新的可写副本，工作副本和每个检查点都保持原样： rdc repo checkout before-migration --from my-app:work --tag rollback-test rdc repo up my-app:rollback-test 第一个参数是工作副本上的分支名称（参见分支名称），或者不带 --from 时，是检查点的完整 GUID，即 rdc repo commit 和 rdc repo log 打印出的值。写成 <guid>@<machine> 时，还会指明保存该检查点的机器。启动新副本并检查，然后保留或删除它。当它应当取代生产环境时，rdc repo promote my-app:rollback-test 会把它设为生产仓库。promote 具有破坏性，因为它会替换生产环境中的内容，所以它更改的是 grand 仓库，并且始终需要审批；当配置位于配置存储中时，需要轻触通行密钥。",
     "excerpt": "回退从不覆盖任何内容。checkout 把检查点复制为一个新的可写副本，工作副本和每个检查点都保持原样： rdc repo checkout before-migration --from my-app:work --tag rollback-test rdc repo up my-app:roll...",
     "category": "Documentation",
     "page": "/zh/docs/checkpoints-and-history",
@@ -15448,7 +15448,7 @@
   {
     "id": "search-28185",
     "content": "预览与应用",
-    "body": "选择一个级别会先显示预览，此时不会做任何更改：每项将变动的设置及其旧值和新值，以及影响： 未启用双因素的成员及其获得的宽限期； 在下次续期时结束的会话及其成员； 将被缩短的 API 令牌和代理授权，以及将结束的无人值守窗口； 已退订的邮件将变为必收的成员； 将被截短的成员自选空闲锁定时长。 确认后会严格按预览的方案应用，且需要已提升的会话。若预览后有取值发生变化，应用会以 LEVEL_PREVIEW_STALE 拒绝，需要重新预览。方案中收紧的设置会立即生效；放宽的设置会合并为一项待批准的变更一起等待。分级验证的最低要求和 AI 模式列表属于已封存的配置策略，服务器无法写入，因此应用后它们仍处于待处理状态，标签会显示为自定义，直到从已解锁的配置存储中保存。",
+    "body": "选择一个级别会先显示预览，此时不会做任何更改：每项将变动的设置及其旧值和新值，以及影响： 未启用双因素的成员及其获得的宽限期； 在下次续期时结束的会话及其成员； 将被缩短的 API 令牌和代理授权，以及将结束的无人值守窗口； 已退订的邮件将变为必收的成员； 将被截短的成员自选空闲锁定时长。 确认后会严格按预览的方案应用，且需要已提升的会话。若预览后有取值发生变化，应用会以 LEVEL_PREVIEW_STALE 拒绝，需要重新预览。方案中收紧的设置会立即生效；放宽的设置会合并为一项待批准的变更一起等待。分级验证的最低要求和 AI 模式列表属于已封存的配置策略，服务器无法写入，因此应用后它们仍处于待处理状态，直到从已解锁的配置存储中保存。只有整个级别全部应用后才会记录该级别：在有步骤待处理或有变更待批准期间，标签仍以此前记录的级别为准（参见自定义与已达级别）；该部分完成后再次应用该级别即可记录。",
     "excerpt": "选择一个级别会先显示预览，此时不会做任何更改：每项将变动的设置及其旧值和新值，以及影响： 未启用双因素的成员及其获得的宽限期； 在下次续期时结束的会话及其成员； 将被缩短的 API 令牌和代理授权，以及将结束的无人值守窗口； 已退订的邮件将变为必收的成员； 将被截短的成员自选空闲锁定时长。 确认后会...",
     "category": "Documentation",
     "page": "/zh/docs/organization-security",
@@ -15763,8 +15763,8 @@
   {
     "id": "search-28213",
     "content": "用量条",
-    "body": "卡片上方的用量条依次包含三个磁贴： 备份存储显示托管备份空间已用量与套餐配额的对比。如果机器报告过去 24 小时内有备份失败，磁贴会补充失败次数以及已响应的机器数量。 机器槽位显示已占用的槽位与订阅总数的对比。机器在其上签发或续期许可证期间以及之后 5 小时内占用一个槽位。 AI 额度显示剩余额度；如果组织使用自己的模型提供商，则显示使用您自己的提供商。 每个磁贴在各自的结果返回后才会填充，所以某一项响应慢，不会拖住其他几项。",
-    "excerpt": "卡片上方的用量条依次包含三个磁贴： 备份存储显示托管备份空间已用量与套餐配额的对比。如果机器报告过去 24 小时内有备份失败，磁贴会补充失败次数以及已响应的机器数量。 机器槽位显示已占用的槽位与订阅总数的对比。机器在其上签发或续期许可证期间以及之后 5 小时内占用一个槽位。 AI 额度显示剩余额度；...",
+    "body": "卡片上方的用量条依次包含三个磁贴： 备份存储显示托管备份空间已用量与套餐配额的对比。如果机器报告过去 24 小时内有备份失败，磁贴会补充失败次数以及已响应的机器数量。 机器槽位显示已占用的槽位与订阅总数的对比。机器在其上签发或续期许可证期间以及之后 5 小时内占用一个槽位。第二行显示本月（UTC）使用的不同机器数与每月上限的对比，接近上限时变为琥珀色。 AI 额度显示剩余额度；如果组织使用自己的模型提供商，则显示使用您自己的提供商。 每个磁贴在各自的结果返回后才会填充，所以某一项响应慢，不会拖住其他几项。",
+    "excerpt": "卡片上方的用量条依次包含三个磁贴： 备份存储显示托管备份空间已用量与套餐配额的对比。如果机器报告过去 24 小时内有备份失败，磁贴会补充失败次数以及已响应的机器数量。 机器槽位显示已占用的槽位与订阅总数的对比。机器在其上签发或续期许可证期间以及之后 5 小时内占用一个槽位。第二行显示本月（UTC）使...",
     "category": "Documentation",
     "page": "/zh/docs/portal-inventory",
     "fragment": "usage-strip",
@@ -17238,8 +17238,8 @@
   {
     "id": "search-28345",
     "content": "固定基础镜像",
-    "body": "rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b9d8e rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2a1b9d8e rdc repo pull my-app:work --from backup-1 --force --delta-base <guid> 指定一个存在于两台机器上的不可变提交。它在两端必须完全相同，提交或 --immutable 分叉可以保证这一点。 --strategy <auto|physical|shared> 控制如何检测变化的块。auto 在几乎所有情况下都是正确的选择。 pull --force 会覆盖已有的本地仓库。",
-    "excerpt": "rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b9d8e rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2a1b9d8e rdc repo pull my...",
+    "body": "rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 rdc repo pull my-app:work --from backup-1 --force --delta-base <guid> 指定一个存在于两台机器上的不可变提交。它在两端必须完全相同，提交或 --immutable 分叉可以保证这一点。 --strategy <auto|physical|shared> 控制如何检测变化的块。auto 在几乎所有情况下都是正确的选择。 pull --force 会覆盖已有的本地仓库。",
+    "excerpt": "rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2...",
     "category": "Documentation",
     "page": "/zh/docs/repo-branching-delta",
     "fragment": "pin-a-base",
@@ -17460,8 +17460,8 @@
   {
     "id": "search-28365",
     "content": "检出",
-    "body": "rdc repo checkout 4f3c2a1b9d8e --tag rollback-test rdc repo checkout staging --from my-app:work --tag staging-copy 第一种形式检出某个提交的 GUID。带 --from 时，第一个参数是该工作分叉上的分支名称。无论仓库多大，检出都近乎即时。",
-    "excerpt": "rdc repo checkout 4f3c2a1b9d8e --tag rollback-test rdc repo checkout staging --from my-app:work --tag staging-copy 第一种形式检出某个提交的 GUID。带 --from 时，第一个参数是...",
+    "body": "rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback-test rdc repo checkout staging --from my-app:work --tag staging-copy 第一种形式按完整 GUID 检出提交，该 GUID 由 rdc repo commit 打印。缩短的 GUID 找不到。带 --from 时，第一个参数是该工作分叉上的分支名称。无论仓库多大，检出都近乎即时。",
+    "excerpt": "rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback-test rdc repo checkout staging --from my-app:work --tag staging-copy 第一种形式按完整 GU...",
     "category": "Documentation",
     "page": "/zh/docs/repo-branching",
     "fragment": "check-out",
@@ -21947,8 +21947,8 @@
   {
     "id": "search-28766",
     "content": "集群",
-    "body": "集群功能是 Enterprise 协议的一部分，可通过你所在国家/地区的认证合作伙伴购买，也可直接向 Rediacc 购买。它不是自助选项。 节点就是机器。 集群没有许可标识。每个节点都像独立的机器一样计数。 不能合并。 节点在第一次有仓库放置到它上面时占用自己的槽位，保留时间同样是 5 小时。 构建免费，放置才计量。 创建集群、加入节点和搭建控制平面不占用槽位。计量从仓库落在节点上时开始。 集群分叉会再次计量。 被分叉的集群中的每个仓库在首次使用时都会获得自己的许可证。在机器之间迁移仓库会保留其许可证。 续期保持宽松。 增长超过其数量的集群会继续运行，并报告其超出限制的节点。添加节点仍会在达到上限时停止。 集群的激活数量在订单中商定。请通过联系我们开始洽谈。",
-    "excerpt": "集群功能是 Enterprise 协议的一部分，可通过你所在国家/地区的认证合作伙伴购买，也可直接向 Rediacc 购买。它不是自助选项。 节点就是机器。 集群没有许可标识。每个节点都像独立的机器一样计数。 不能合并。 节点在第一次有仓库放置到它上面时占用自己的槽位，保留时间同样是 5 小时。 构...",
+    "body": "集群功能是 Enterprise 协议的一部分，可通过本地认证合作伙伴购买，也可直接向 Rediacc 购买。它不是自助选项。 节点就是机器。 集群没有许可标识。每个节点都像独立的机器一样计数。 不能合并。 节点在第一次有仓库放置到它上面时占用自己的槽位，保留时间同样是 5 小时。 构建免费，放置才计量。 创建集群、加入节点和搭建控制平面不占用槽位。计量从仓库落在节点上时开始。 集群分叉会再次计量。 被分叉的集群中的每个仓库在首次使用时都会获得自己的许可证。在机器之间迁移仓库会保留其许可证。 续期保持宽松。 增长超过其数量的集群会继续运行，并报告其超出限制的节点。添加节点仍会在达到上限时停止。 集群的激活数量在订单中商定。请通过联系我们开始洽谈。",
+    "excerpt": "集群功能是 Enterprise 协议的一部分，可通过本地认证合作伙伴购买，也可直接向 Rediacc 购买。它不是自助选项。 节点就是机器。 集群没有许可标识。每个节点都像独立的机器一样计数。 不能合并。 节点在第一次有仓库放置到它上面时占用自己的槽位，保留时间同样是 5 小时。 构建免费，放置才...",
     "category": "Documentation",
     "page": "/zh/docs/subscription-licensing-slots",
     "fragment": "clusters",

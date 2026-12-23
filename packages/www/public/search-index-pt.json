@@ -5983,7 +5983,7 @@
   {
     "id": "search-21150",
     "content": "O que é um checkpoint",
-    "body": "rdc repo commit my-app:work --message \"before the schema migration\" A cópia de trabalho tem de estar montada e pode estar em execução. O checkpoint regista uma mensagem, um autor, a hora e o checkpoint pai, pelo que os checkpoints formam um histórico. A cópia de trabalho continua inalterada. Um checkpoint é só de leitura. Não pode ser montado nem iniciado, e nada o pode alterar mais tarde, o que faz dele um ponto fiável para onde regressar. Para executar ou editar um checkpoint, faça checkout dele para uma nova cópia (consulte Voltar atrás).",
+    "body": "rdc repo commit my-app:work --message \"before the schema migration\" A cópia de trabalho tem de estar montada e pode estar em execução. O checkpoint regista uma mensagem, um autor, a hora e o checkpoint pai, pelo que os checkpoints formam um histórico. A cópia de trabalho continua inalterada. O comando mostra o GUID do checkpoint e regista na configuração local onde ele se encontra. Um checkpoint é só de leitura. Não pode ser montado nem iniciado, e nada o pode alterar mais tarde, o que faz dele um ponto fiável para onde regressar. Para executar ou editar um checkpoint, faça checkout dele para uma nova cópia (consulte Voltar atrás).",
     "excerpt": "rdc repo commit my-app:work --message \"before the schema migration\" A cópia de trabalho tem de estar montada e pode estar em execução. O checkpoint re...",
     "category": "Documentation",
     "page": "/pt/docs/checkpoints-and-history",
@@ -6019,8 +6019,8 @@
   {
     "id": "search-21153",
     "content": "Ver o que mudou",
-    "body": "rdc repo diff my-app:work --base 4f3c2a1b9d8e O diff lista os ficheiros adicionados, modificados, eliminados ou renomeados entre dois estados relacionados, como um checkpoint e a cópia de trabalho, ou dois checkpoints. Funciona sem ler os dados do repositório, pelo que o seu custo depende do tamanho da alteração e não do tamanho do repositório. O --content <path> mostra as diferenças linha a linha de um ficheiro de texto. Consulte rdc repo diff para ver todas as opções.",
-    "excerpt": "rdc repo diff my-app:work --base 4f3c2a1b9d8e O diff lista os ficheiros adicionados, modificados, eliminados ou renomeados entre dois estados relacion...",
+    "body": "rdc repo diff my-app:work --base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 O diff lista os ficheiros adicionados, modificados, eliminados ou renomeados entre dois estados relacionados, como um checkpoint e a cópia de trabalho, ou dois checkpoints. Funciona sem ler os dados do repositório, pelo que o seu custo depende do tamanho da alteração e não do tamanho do repositório. O --content <path> mostra as diferenças linha a linha de um ficheiro de texto. Consulte rdc repo diff para ver todas as opções.",
+    "excerpt": "rdc repo diff my-app:work --base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 O diff lista os ficheiros adicionados, modificados, eliminados ou renomeados ent...",
     "category": "Documentation",
     "page": "/pt/docs/checkpoints-and-history",
     "fragment": "see-what-changed",
@@ -6031,7 +6031,7 @@
   {
     "id": "search-21154",
     "content": "Voltar atrás",
-    "body": "Voltar atrás nunca substitui nada. O checkout copia um checkpoint para uma nova cópia gravável, e a cópia de trabalho e todos os checkpoints ficam como estavam: rdc repo checkout before-migration --from my-app:work --tag rollback-test rdc repo up my-app:rollback-test O primeiro argumento é um nome de ramo na cópia de trabalho (consulte Nomes de ramos), ou um GUID de checkpoint obtido com rdc repo log, sem --from. Inicie a nova cópia, verifique-a e guarde-a ou elimine-a. Quando tiver de substituir a produção, o rdc repo promote my-app:rollback-test torna-a o repositório de produção. A promoção é destrutiva, porque substitui o que a produção contém, por isso altera um repositório grand e pede sempre aprovação, um toque na passkey quando a configuração está no Armazenamento de Configuração.",
+    "body": "Voltar atrás nunca substitui nada. O checkout copia um checkpoint para uma nova cópia gravável, e a cópia de trabalho e todos os checkpoints ficam como estavam: rdc repo checkout before-migration --from my-app:work --tag rollback-test rdc repo up my-app:rollback-test O primeiro argumento é um nome de ramo na cópia de trabalho (consulte Nomes de ramos) ou, sem --from, o GUID completo de um checkpoint, tal como o rdc repo commit e o rdc repo log o mostram. Escrito como <guid>@<machine>, indica também a máquina que guarda o checkpoint. Inicie a nova cópia, verifique-a e guarde-a ou elimine-a. Quando tiver de substituir a produção, o rdc repo promote my-app:rollback-test torna-a o repositório de produção. A promoção é destrutiva, porque substitui o que a produção contém, por isso altera um repositório grand e pede sempre aprovação, um toque na passkey quando a configuração está no Armazenamento de Configuração.",
     "excerpt": "Voltar atrás nunca substitui nada. O checkout copia um checkpoint para uma nova cópia gravável, e a cópia de trabalho e todos os checkpoints ficam com...",
     "category": "Documentation",
     "page": "/pt/docs/checkpoints-and-history",
@@ -15448,7 +15448,7 @@
   {
     "id": "search-21978",
     "content": "Pré-visualização e aplicação",
-    "body": "Escolher um nível mostra uma pré-visualização antes de qualquer alteração: cada configuração que muda, com o valor antigo e o novo, e o impacto: os membros sem dois fatores e o prazo que recebem; as sessões que terminam na renovação seguinte, e os seus membros; os tokens de API e as concessões a agentes que são encurtados, e as janelas autónomas que terminam; os membros cujos e-mails desativados passam a ser obrigatórios; as escolhas de bloqueio por inatividade dos membros que são limitadas. Confirmar aplica exatamente o plano da pré-visualização e exige uma sessão elevada. Se um valor mudou desde a pré-visualização, a aplicação é recusada com LEVEL_PREVIEW_STALE e é preciso uma nova pré-visualização. Cada configuração que o plano torna mais rigorosa aplica-se de imediato; as que afrouxa esperam juntas como uma única alteração retida. O mínimo de verificação reforçada e a lista de modos de IA fazem parte da política selada do armazenamento de configuração, que o servidor não pode escrever, por isso a aplicação deixa-os pendentes e a etiqueta mostra Personalizado até serem guardados a partir de um armazenamento de configuração desbloqueado.",
+    "body": "Escolher um nível mostra uma pré-visualização antes de qualquer alteração: cada configuração que muda, com o valor antigo e o novo, e o impacto: os membros sem dois fatores e o prazo que recebem; as sessões que terminam na renovação seguinte, e os seus membros; os tokens de API e as concessões a agentes que são encurtados, e as janelas autónomas que terminam; os membros cujos e-mails desativados passam a ser obrigatórios; as escolhas de bloqueio por inatividade dos membros que são limitadas. Confirmar aplica exatamente o plano da pré-visualização e exige uma sessão elevada. Se um valor mudou desde a pré-visualização, a aplicação é recusada com LEVEL_PREVIEW_STALE e é preciso uma nova pré-visualização. Cada configuração que o plano torna mais rigorosa aplica-se de imediato; as que afrouxa esperam juntas como uma única alteração retida. O mínimo de verificação reforçada e a lista de modos de IA fazem parte da política selada do armazenamento de configuração, que o servidor não pode escrever, por isso a aplicação deixa-os pendentes até serem guardados a partir de um armazenamento de configuração desbloqueado. O nível só é registado quando está totalmente aplicado: enquanto houver um passo pendente ou uma alteração retida, a etiqueta continua a seguir o nível registado antes (consulte Personalizado e nível cumprido), e voltar a aplicar o nível depois de essa parte estar feita regista-o.",
     "excerpt": "Escolher um nível mostra uma pré-visualização antes de qualquer alteração: cada configuração que muda, com o valor antigo e o novo, e o impacto: os me...",
     "category": "Documentation",
     "page": "/pt/docs/organization-security",
@@ -15763,7 +15763,7 @@
   {
     "id": "search-22006",
     "content": "Faixa de uso",
-    "body": "A faixa acima dos cartões tem três blocos, nesta ordem: Armazenamento de backup mostra o espaço de backup alojado utilizado face à quota do plano. Quando as máquinas reportam backups com falha nas últimas 24 horas, o bloco acrescenta a contagem e quantas máquinas responderam. Slots de máquina mostra os slots em utilização face ao total da subscrição. Uma máquina ocupa um slot enquanto uma licença é emitida ou renovada nela e durante as 5 horas seguintes. Créditos de IA mostra os créditos restantes, ou A usar o seu próprio fornecedor quando a organização utiliza o seu próprio fornecedor de modelos. Cada bloco é preenchido assim que a sua resposta chega, pelo que uma resposta lenta nunca bloqueia as outras.",
+    "body": "A faixa acima dos cartões tem três blocos, nesta ordem: Armazenamento de backup mostra o espaço de backup alojado utilizado face à quota do plano. Quando as máquinas reportam backups com falha nas últimas 24 horas, o bloco acrescenta a contagem e quantas máquinas responderam. Slots de máquina mostra os slots em utilização face ao total da subscrição. Uma máquina ocupa um slot enquanto uma licença é emitida ou renovada nela e durante as 5 horas seguintes. Uma segunda linha conta as máquinas diferentes deste mês (UTC) face ao limite mensal e fica âmbar quando se aproxima dele. Créditos de IA mostra os créditos restantes, ou A usar o seu próprio fornecedor quando a organização utiliza o seu próprio fornecedor de modelos. Cada bloco é preenchido assim que a sua resposta chega, pelo que uma resposta lenta nunca bloqueia as outras.",
     "excerpt": "A faixa acima dos cartões tem três blocos, nesta ordem: Armazenamento de backup mostra o espaço de backup alojado utilizado face à quota do plano. Qua...",
     "category": "Documentation",
     "page": "/pt/docs/portal-inventory",
@@ -17238,8 +17238,8 @@
   {
     "id": "search-22138",
     "content": "Fixar uma base",
-    "body": "rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b9d8e rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2a1b9d8e rdc repo pull my-app:work --from backup-1 --force O --delta-base <guid> indica um commit imutável que existe nas duas máquinas. Tem de ser idêntico nas duas pontas, o que um commit ou um fork --immutable garante. O --strategy <auto|physical|shared> controla como os blocos alterados são detetados. O auto serve em quase todos os casos. O pull --force substitui um repositório local existente.",
-    "excerpt": "rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b9d8e rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2a1b9d8e rdc repo pull my...",
+    "body": "rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 rdc repo pull my-app:work --from backup-1 --force O --delta-base <guid> indica um commit imutável que existe nas duas máquinas. Tem de ser idêntico nas duas pontas, o que um commit ou um fork --immutable garante. O --strategy <auto|physical|shared> controla como os blocos alterados são detetados. O auto serve em quase todos os casos. O pull --force substitui um repositório local existente.",
+    "excerpt": "rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2...",
     "category": "Documentation",
     "page": "/pt/docs/repo-branching-delta",
     "fragment": "pin-a-base",
@@ -17460,8 +17460,8 @@
   {
     "id": "search-22158",
     "content": "Checkout",
-    "body": "rdc repo checkout 4f3c2a1b9d8e --tag rollback-test rdc repo checkout staging --from my-app:work --tag staging-copy A primeira forma faz checkout de um GUID de commit. Com --from, o primeiro argumento é o nome de um ramo nesse fork de trabalho. O checkout é quase instantâneo, qualquer que seja o tamanho do repositório.",
-    "excerpt": "rdc repo checkout 4f3c2a1b9d8e --tag rollback-test rdc repo checkout staging --from my-app:work --tag staging-copy A primeira forma faz checkout de um...",
+    "body": "rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback-test rdc repo checkout staging --from my-app:work --tag staging-copy A primeira forma faz checkout de um commit pelo seu GUID completo, que o rdc repo commit mostra. Um GUID abreviado não é encontrado. Com --from, o primeiro argumento é o nome de um ramo nesse fork de trabalho. O checkout é quase instantâneo, qualquer que seja o tamanho do repositório.",
+    "excerpt": "rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback-test rdc repo checkout staging --from my-app:work --tag staging-copy A primeira...",
     "category": "Documentation",
     "page": "/pt/docs/repo-branching",
     "fragment": "check-out",
@@ -21947,8 +21947,8 @@
   {
     "id": "search-22559",
     "content": "Clusters",
-    "body": "O clustering faz parte de um acordo Enterprise, através de um parceiro certificado no seu país ou diretamente com a Rediacc. Não é uma opção de autosserviço. Um nó é uma máquina. Um cluster não tem identidade de licenciamento. Cada nó conta como uma máquina autónoma. Sem partilha. Um nó reivindica o seu próprio slot na primeira vez que um repositório é colocado nele, com a mesma retenção de 5 horas. Construir é gratuito, colocar é medido. Criar o cluster, juntar nós e levantar o plano de controlo não usam slots. A medição começa quando um repositório chega a um nó. Um fork de cluster mede de novo. Cada repositório de um cluster com fork recebe a sua própria licença na primeira utilização. Migrar um repositório entre máquinas mantém a sua licença. A renovação continua flexível. Um cluster que cresceu além da sua contagem continua a funcionar e reporta os seus nós acima do limite. Acrescentar um nó continua a parar no limite. As contagens de ativação dos clusters são acordadas na encomenda. Consulte Contacto para iniciar essa conversa.",
-    "excerpt": "O clustering faz parte de um acordo Enterprise, através de um parceiro certificado no seu país ou diretamente com a Rediacc. Não é uma opção de autoss...",
+    "body": "O clustering faz parte de um acordo Enterprise, através de um parceiro local certificado ou diretamente com a Rediacc. Não é uma opção de autosserviço. Um nó é uma máquina. Um cluster não tem identidade de licenciamento. Cada nó conta como uma máquina autónoma. Sem partilha. Um nó reivindica o seu próprio slot na primeira vez que um repositório é colocado nele, com a mesma retenção de 5 horas. Construir é gratuito, colocar é medido. Criar o cluster, juntar nós e levantar o plano de controlo não usam slots. A medição começa quando um repositório chega a um nó. Um fork de cluster mede de novo. Cada repositório de um cluster com fork recebe a sua própria licença na primeira utilização. Migrar um repositório entre máquinas mantém a sua licença. A renovação continua flexível. Um cluster que cresceu além da sua contagem continua a funcionar e reporta os seus nós acima do limite. Acrescentar um nó continua a parar no limite. As contagens de ativação dos clusters são acordadas na encomenda. Consulte Contacto para iniciar essa conversa.",
+    "excerpt": "O clustering faz parte de um acordo Enterprise, através de um parceiro local certificado ou diretamente com a Rediacc. Não é uma opção de autosserviço...",
     "category": "Documentation",
     "page": "/pt/docs/subscription-licensing-slots",
     "fragment": "clusters",

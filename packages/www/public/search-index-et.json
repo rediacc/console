@@ -5983,7 +5983,7 @@
   {
     "id": "search-10805",
     "content": "Mis on kontrollpunkt",
-    "body": "rdc repo commit my-app:work --message \"before the schema migration\" Töökoopia peab olema haagitud ja see võib töötada. Kontrollpunkt salvestab sõnumi, autori, aja ja oma vanemkontrollpunkti, nii et kontrollpunktidest moodustub ajalugu. Töökoopia jätkab muutumatult. Kontrollpunkt on kirjutuskaitstud. Seda ei saa haakida ega käivitada ning miski ei saa seda hiljem muuta, mistõttu on see usaldusväärne punkt, kuhu naasta. Selle käivitamiseks või muutmiseks võta see välja uude koopiasse (vaata Tagasi minek).",
+    "body": "rdc repo commit my-app:work --message \"before the schema migration\" Töökoopia peab olema haagitud ja see võib töötada. Kontrollpunkt salvestab sõnumi, autori, aja ja oma vanemkontrollpunkti, nii et kontrollpunktidest moodustub ajalugu. Töökoopia jätkab muutumatult. Käsk väljastab kontrollpunkti GUID-i ja märgib kohalikku konfiguratsiooni, kus kontrollpunkt asub. Kontrollpunkt on kirjutuskaitstud. Seda ei saa haakida ega käivitada ning miski ei saa seda hiljem muuta, mistõttu on see usaldusväärne punkt, kuhu naasta. Selle käivitamiseks või muutmiseks võta see välja uude koopiasse (vaata Tagasi minek).",
     "excerpt": "rdc repo commit my-app:work --message \"before the schema migration\" Töökoopia peab olema haagitud ja see võib töötada. Kontrollpunkt salvestab sõnumi,...",
     "category": "Documentation",
     "page": "/et/docs/checkpoints-and-history",
@@ -6019,8 +6019,8 @@
   {
     "id": "search-10808",
     "content": "Mis muutus",
-    "body": "rdc repo diff my-app:work --base 4f3c2a1b9d8e diff loetleb failid, mis lisati, muudeti, kustutati või nimetati ümber kahe seotud oleku vahel, näiteks kontrollpunkti ja töökoopia või kahe kontrollpunkti vahel. See töötab hoidla andmeid lugemata, nii et selle kulu sõltub muudatuse, mitte hoidla suurusest. --content <path> näitab ühe tekstifaili reapõhist erinevust. Kõik valikud on lehel rdc repo diff.",
-    "excerpt": "rdc repo diff my-app:work --base 4f3c2a1b9d8e diff loetleb failid, mis lisati, muudeti, kustutati või nimetati ümber kahe seotud oleku vahel, näiteks...",
+    "body": "rdc repo diff my-app:work --base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 diff loetleb failid, mis lisati, muudeti, kustutati või nimetati ümber kahe seotud oleku vahel, näiteks kontrollpunkti ja töökoopia või kahe kontrollpunkti vahel. See töötab hoidla andmeid lugemata, nii et selle kulu sõltub muudatuse, mitte hoidla suurusest. --content <path> näitab ühe tekstifaili reapõhist erinevust. Kõik valikud on lehel rdc repo diff.",
+    "excerpt": "rdc repo diff my-app:work --base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 diff loetleb failid, mis lisati, muudeti, kustutati või nimetati ümber kahe seot...",
     "category": "Documentation",
     "page": "/et/docs/checkpoints-and-history",
     "fragment": "see-what-changed",
@@ -6031,7 +6031,7 @@
   {
     "id": "search-10809",
     "content": "Tagasi minek",
-    "body": "Tagasi minek ei kirjuta kunagi midagi üle. checkout kopeerib kontrollpunkti uude kirjutatavasse koopiasse ning töökoopia ja kõik kontrollpunktid jäävad samaks: rdc repo checkout before-migration --from my-app:work --tag rollback-test rdc repo up my-app:rollback-test Esimene argument on töökoopia harunimi (vaata Harunimed) või ilma lipuga --from kontrollpunkti GUID käsu rdc repo log väljundist. Käivita uus koopia, kontrolli seda ning jäta alles või kustuta. Kui see peab tootmise asendama, teeb rdc repo promote my-app:rollback-test sellest tootmishoidla. Promote on hävitav, sest see asendab tootmise sisu, seega muudab see grand-hoidlat ja küsib alati kinnitust: passkey puudutust, kui konfiguratsioon on Konfiguratsioonisalves.",
+    "body": "Tagasi minek ei kirjuta kunagi midagi üle. checkout kopeerib kontrollpunkti uude kirjutatavasse koopiasse ning töökoopia ja kõik kontrollpunktid jäävad samaks: rdc repo checkout before-migration --from my-app:work --tag rollback-test rdc repo up my-app:rollback-test Esimene argument on töökoopia harunimi (vaata Harunimed) või ilma lipuga --from kontrollpunkti täielik GUID, nagu selle väljastavad rdc repo commit ja rdc repo log. Kujul <guid>@<machine> nimetab see ka masina, mis kontrollpunkti hoiab. Käivita uus koopia, kontrolli seda ning jäta alles või kustuta. Kui see peab tootmise asendama, teeb rdc repo promote my-app:rollback-test sellest tootmishoidla. Promote on hävitav, sest see asendab tootmise sisu, seega muudab see grand-hoidlat ja küsib alati kinnitust: passkey puudutust, kui konfiguratsioon on Konfiguratsioonisalves.",
     "excerpt": "Tagasi minek ei kirjuta kunagi midagi üle. checkout kopeerib kontrollpunkti uude kirjutatavasse koopiasse ning töökoopia ja kõik kontrollpunktid jääva...",
     "category": "Documentation",
     "page": "/et/docs/checkpoints-and-history",
@@ -15448,7 +15448,7 @@
   {
     "id": "search-11633",
     "content": "Eelvaade ja rakendamine",
-    "body": "Taseme valimine näitab enne mis tahes muutust eelvaadet: iga seade, mis muutub, koos vana ja uue väärtusega, ning mõju: kaheastmelise autentimiseta liikmed ja ajapikendus, mille nad saavad; seansid, mis lõpevad järgmisel uuendusel, ja nende liikmed; API tokenid ja agentide volitused, mida lühendatakse, ning järelevalveta aknad, mis lõpevad; liikmed, kelle loobutud kirjad muutuvad kohustuslikuks; liikmete jõudeoleku luku valikud, mida kärbitakse. Kinnitamine rakendab täpselt eelvaate plaani ja nõuab kõrgendatud seanssi. Kui mõni väärtus on pärast eelvaadet muutunud, lükatakse rakendamine tagasi koodiga LEVEL_PREVIEW_STALE ja vaja on uut eelvaadet. Iga seade, mida plaan karmistab, kehtib kohe; seaded, mida see leevendab, ootavad koos ühe kinnipeetud muudatusena. Lisakinnituse miinimum ja tehisintellekti režiimide loend kuuluvad konfiguratsioonihoidla pitseeritud poliitikasse, mida server kirjutada ei saa, seega jätab rakendamine need ootele ja silt on Kohandatud, kuni need salvestatakse lukust avatud konfiguratsioonihoidlast.",
+    "body": "Taseme valimine näitab enne mis tahes muutust eelvaadet: iga seade, mis muutub, koos vana ja uue väärtusega, ning mõju: kaheastmelise autentimiseta liikmed ja ajapikendus, mille nad saavad; seansid, mis lõpevad järgmisel uuendusel, ja nende liikmed; API tokenid ja agentide volitused, mida lühendatakse, ning järelevalveta aknad, mis lõpevad; liikmed, kelle loobutud kirjad muutuvad kohustuslikuks; liikmete jõudeoleku luku valikud, mida kärbitakse. Kinnitamine rakendab täpselt eelvaate plaani ja nõuab kõrgendatud seanssi. Kui mõni väärtus on pärast eelvaadet muutunud, lükatakse rakendamine tagasi koodiga LEVEL_PREVIEW_STALE ja vaja on uut eelvaadet. Iga seade, mida plaan karmistab, kehtib kohe; seaded, mida see leevendab, ootavad koos ühe kinnipeetud muudatusena. Lisakinnituse miinimum ja tehisintellekti režiimide loend kuuluvad konfiguratsioonihoidla pitseeritud poliitikasse, mida server kirjutada ei saa, seega jätab rakendamine need ootele, kuni need salvestatakse lukust avatud konfiguratsioonihoidlast. Tase märgitakse üles alles siis, kui see on tervenisti rakendatud: kuni mõni samm on ootel või muudatus kinni peetud, lähtub silt endiselt varem üles märgitud tasemest (vt Kohandatud ja täidetud tase) ning kui tase pärast selle osa tegemist uuesti rakendada, märgitakse see üles.",
     "excerpt": "Taseme valimine näitab enne mis tahes muutust eelvaadet: iga seade, mis muutub, koos vana ja uue väärtusega, ning mõju: kaheastmelise autentimiseta li...",
     "category": "Documentation",
     "page": "/et/docs/organization-security",
@@ -15763,7 +15763,7 @@
   {
     "id": "search-11661",
     "content": "Kasutusriba",
-    "body": "Kaartide kohal olev riba koosneb kolmest paanist selles järjekorras: Varunduse salvestusruum näitab kasutatud majutatud varundusruumi paketi kvoodi suhtes. Kui masinad teatavad viimase 24 tunni ebaõnnestunud varundustest, lisab paan nende arvu ja selle, mitu masinat vastas. Masinakohad näitavad kasutusel olevaid kohti tellimuse kogusumma suhtes. Masin hoiab kohta, kui sellele litsentsi väljastatakse või seda uuendatakse, ning 5 tundi pärast seda. Tehisintellekti krediit näitab allesjäänud krediiti või teksti Kasutusel on teie enda pakkuja, kui organisatsioon kasutab oma mudelipakkujat. Iga paan täitub siis, kui selle vastus saabub, nii et aeglane vastus ei blokeeri kunagi teisi.",
+    "body": "Kaartide kohal olev riba koosneb kolmest paanist selles järjekorras: Varunduse salvestusruum näitab kasutatud majutatud varundusruumi paketi kvoodi suhtes. Kui masinad teatavad viimase 24 tunni ebaõnnestunud varundustest, lisab paan nende arvu ja selle, mitu masinat vastas. Masinakohad näitavad kasutusel olevaid kohti tellimuse kogusumma suhtes. Masin hoiab kohta, kui sellele litsentsi väljastatakse või seda uuendatakse, ning 5 tundi pärast seda. Teine rida loendab selle kuu (UTC) erinevaid masinaid kuulimiidi suhtes ja muutub limiidi lähedal merevaigukollaseks. Tehisintellekti krediit näitab allesjäänud krediiti või teksti Kasutusel on teie enda pakkuja, kui organisatsioon kasutab oma mudelipakkujat. Iga paan täitub siis, kui selle vastus saabub, nii et aeglane vastus ei blokeeri kunagi teisi.",
     "excerpt": "Kaartide kohal olev riba koosneb kolmest paanist selles järjekorras: Varunduse salvestusruum näitab kasutatud majutatud varundusruumi paketi kvoodi su...",
     "category": "Documentation",
     "page": "/et/docs/portal-inventory",
@@ -17238,8 +17238,8 @@
   {
     "id": "search-11793",
     "content": "Aluse fikseerimine",
-    "body": "rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b9d8e rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2a1b9d8e rdc repo pull my-app:work --from backup-1 --force --delta-base <guid> nimetab muutumatu sissekande, mis on olemas mõlemas masinas. See peab mõlemas otsas identne olema, mida tagab sissekanne või --immutable hargnemine. --strategy <auto|physical|shared> juhib, kuidas muutunud plokke tuvastatakse. auto sobib peaaegu alati. pull --force kirjutab olemasoleva kohaliku hoidla üle.",
-    "excerpt": "rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b9d8e rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2a1b9d8e rdc repo pull my...",
+    "body": "rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 rdc repo pull my-app:work --from backup-1 --force --delta-base <guid> nimetab muutumatu sissekande, mis on olemas mõlemas masinas. See peab mõlemas otsas identne olema, mida tagab sissekanne või --immutable hargnemine. --strategy <auto|physical|shared> juhib, kuidas muutunud plokke tuvastatakse. auto sobib peaaegu alati. pull --force kirjutab olemasoleva kohaliku hoidla üle.",
+    "excerpt": "rdc repo push my-app:work --to backup-1 --delta-base 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 rdc repo pull my-app:work --from backup-1 --delta-base 4f3c2...",
     "category": "Documentation",
     "page": "/et/docs/repo-branching-delta",
     "fragment": "pin-a-base",
@@ -17460,8 +17460,8 @@
   {
     "id": "search-11813",
     "content": "Väljavõtmine",
-    "body": "rdc repo checkout 4f3c2a1b9d8e --tag rollback-test rdc repo checkout staging --from my-app:work --tag staging-copy Esimene vorm võtab välja sissekande GUID-i. Koos --from on esimene argument selle töötava hargnemise harunimi. Väljavõtmine on peaaegu kohene igal hoidla suurusel.",
-    "excerpt": "rdc repo checkout 4f3c2a1b9d8e --tag rollback-test rdc repo checkout staging --from my-app:work --tag staging-copy Esimene vorm võtab välja sissekande...",
+    "body": "rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback-test rdc repo checkout staging --from my-app:work --tag staging-copy Esimene vorm võtab sissekande välja selle täieliku GUID-i järgi, mille väljastab rdc repo commit. Lühendatud GUID-i ei leita. Koos --from on esimene argument selle töötava hargnemise harunimi. Väljavõtmine on peaaegu kohene igal hoidla suurusel.",
+    "excerpt": "rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback-test rdc repo checkout staging --from my-app:work --tag staging-copy Esimene vor...",
     "category": "Documentation",
     "page": "/et/docs/repo-branching",
     "fragment": "check-out",
@@ -21947,8 +21947,8 @@
   {
     "id": "search-12214",
     "content": "Klastrid",
-    "body": "Klasterdamine kuulub Enterprise'i lepingu juurde, mille saab sertifitseeritud partnerilt sinu riigis või otse Rediaccilt. See pole iseteenindusvalik. Sõlm on masin. Klastril pole litsentsimisidentiteeti. Iga sõlm loetakse nagu eraldiseisev masin. Ühendamist pole. Sõlm hõivab oma pesa esimesel korral, kui sellele hoidla paigutatakse, sama 5-tunnise hoidmisega. Ehitamine on tasuta, paigutamine mõõdetakse. Klastri loomine, sõlmede liitmine ja juhttasandi püstitamine ei kasuta pesasid. Mõõtmine algab, kui hoidla sõlmele maandub. Klastri hargnemine mõõdab uuesti. Iga hargnenud klastri hoidla saab esmakasutusel oma litsentsi. Hoidla migreerimine masinate vahel säilitab selle litsentsi. Uuendus jääb pehmeks. Klaster, mis kasvas üle oma arvu, töötab edasi ja teatab oma piiri ületanud sõlmed. Sõlme lisamine peatub siiski laes. Klastrite aktiveerimiste arvud lepitakse kokku tellimuses. Selle vestluse alustamiseks vaata Kontakt.",
-    "excerpt": "Klasterdamine kuulub Enterprise'i lepingu juurde, mille saab sertifitseeritud partnerilt sinu riigis või otse Rediaccilt. See pole iseteenindusvalik....",
+    "body": "Klasterdamine kuulub Enterprise'i lepingu juurde, mille saab kohalikult sertifitseeritud partnerilt või otse Rediaccilt. See pole iseteenindusvalik. Sõlm on masin. Klastril pole litsentsimisidentiteeti. Iga sõlm loetakse nagu eraldiseisev masin. Ühendamist pole. Sõlm hõivab oma pesa esimesel korral, kui sellele hoidla paigutatakse, sama 5-tunnise hoidmisega. Ehitamine on tasuta, paigutamine mõõdetakse. Klastri loomine, sõlmede liitmine ja juhttasandi püstitamine ei kasuta pesasid. Mõõtmine algab, kui hoidla sõlmele maandub. Klastri hargnemine mõõdab uuesti. Iga hargnenud klastri hoidla saab esmakasutusel oma litsentsi. Hoidla migreerimine masinate vahel säilitab selle litsentsi. Uuendus jääb pehmeks. Klaster, mis kasvas üle oma arvu, töötab edasi ja teatab oma piiri ületanud sõlmed. Sõlme lisamine peatub siiski laes. Klastrite aktiveerimiste arvud lepitakse kokku tellimuses. Selle vestluse alustamiseks vaata Kontakt.",
+    "excerpt": "Klasterdamine kuulub Enterprise'i lepingu juurde, mille saab kohalikult sertifitseeritud partnerilt või otse Rediaccilt. See pole iseteenindusvalik. S...",
     "category": "Documentation",
     "page": "/et/docs/subscription-licensing-slots",
     "fragment": "clusters",

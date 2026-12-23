@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-22T23:21:59.060Z",
+  "generatedAt": "2026-12-23T02:43:02.922Z",
   "legs": [
     {
       "index": 1,
@@ -1037,6 +1037,7 @@
         "pytest:.ci/rediacc_ci/tests/test_release_renet_key_gate.py",
         "pytest:.ci/rediacc_ci/tests/test_release_resolve_ci_run.py",
         "pytest:.ci/rediacc_ci/tests/test_release_tag_submodules.py",
+        "pytest:.ci/rediacc_ci/tests/test_review_claude_install_step.py",
         "pytest:.ci/rediacc_ci/tests/test_shacite.py",
         "pytest:.ci/rediacc_ci/tests/test_sqlite_tracking.py",
         "pytest:.ci/rediacc_ci/tests/test_testrun_onprem_lane.py",
