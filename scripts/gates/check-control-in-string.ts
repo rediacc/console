@@ -184,7 +184,10 @@ function selftest(): boolean {
     broken?.startsWith('f.ts: oxc could not parse it') === true,
     String(broken)
   );
-  check('and the same file without the syntax error is scanned', parseFailure(SPLICED) === undefined);
+  check(
+    'and the same file without the syntax error is scanned',
+    parseFailure(SPLICED) === undefined
+  );
 
   // A quoted (non-template) string holding the same text: also inert, but this detector deliberately does NOT claim it -- one-line strings are not where fixtures live, and claiming them would flag prose in error messages.
   check(
