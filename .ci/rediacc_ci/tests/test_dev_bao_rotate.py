@@ -142,8 +142,11 @@ def test_an_expired_token_is_reminted_with_the_admin_token_and_written_atomicall
 ):
     mod, fake, cfg = rig
     del fake.live[_tok("r")]
-    os.umask(0)
-    assert mod.main(["--kind", "release"]) == 0
+    before = os.umask(0)
+    try:
+        assert mod.main(["--kind", "release"]) == 0
+    finally:
+        os.umask(before)
     assert capsys.readouterr().out == "release re-minted\n"
     new = _file(cfg, "release")
     assert new != _tok("r")

@@ -162,6 +162,10 @@ def _prewarm_gocache(work: pathlib.Path) -> None:
         return
 
 
+# On an agent's PATH `go` is the shim of `go_lease.py`, which prints a waiting line on stderr while no core token is free, and that line then differs from the recorded output. The run around this test already holds its cores, so the children say so and the shim takes this width without waiting.
+CORES_HELD = {"CI_CORE_LEASE_HELD": "1", "CI_RUNNER_CORES": "2"}
+
+
 def _env(fixture: pathlib.Path, path: str | None = None) -> dict[str, str]:
     home = fixture / ".home"
     home.mkdir(parents=True, exist_ok=True)
@@ -174,6 +178,7 @@ def _env(fixture: pathlib.Path, path: str | None = None) -> dict[str, str]:
         "GOFLAGS": "-mod=mod",
         "PYTHONPATH": str(fixture / ".ci"),
         "PYTHONDONTWRITEBYTECODE": "1",
+        **CORES_HELD,
     }
 
 
@@ -267,6 +272,7 @@ def _real_tree_env() -> dict[str, str]:
         "LANG": "C",
         "PYTHONPATH": str(ROOT / ".ci"),
         "PYTHONDONTWRITEBYTECODE": "1",
+        **CORES_HELD,
     }
 
 

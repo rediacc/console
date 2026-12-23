@@ -12,6 +12,8 @@ The K=5 ledger is the ledger (deleted in commit:936280cd35)
 
 from __future__ import annotations
 
+import pytest
+
 from rediacc_ci.ci import assert_ci_complete as port
 from rediacc_ci.tests import differential as diff
 
@@ -26,36 +28,36 @@ def all_green() -> dict[str, str]:
     return env
 
 
-# Env keys the retired twin never read. They are removed from the twin's side (its goldens are keyed by the env it saw) and the one line the port adds for them is accounted for explicitly, never by loosening the byte comparison.
-TWIN_BLIND = ("RESULT_PLAN_GROUPS", "GITHUB_EVENT_NAME")
+# Jobs the retired twin never knew, because they were added to the port after its answers were frozen. Their env keys are removed from the twin's side (its goldens are keyed by the env it saw) and the one line the port adds for each is accounted for explicitly, never by loosening the byte comparison.
+PORT_ONLY_JOBS = ("PLAN_GROUPS", "TRACE_ROTATION")
+TWIN_BLIND = (*("RESULT_%s" % job for job in PORT_ONLY_JOBS), "GITHUB_EVENT_NAME")
 
 
 def twin_view(env: dict[str, str]) -> dict[str, str]:
     return {k: v for k, v in env.items() if k not in TWIN_BLIND}
 
 
-def without_plan_groups_line(stderr: str, env_extra: dict[str, str]) -> str:
-    """Drop the port's own PLAN_GROUPS finding so the rest compares byte for byte.
+def without_port_only_lines(stderr: str, env_extra: dict[str, str]) -> str:
+    """Drop the port's own finding for each of PORT_ONLY_JOBS so the rest compares byte for byte.
 
-    The drop is asserted, not assumed: when the env leaves PLAN_GROUPS unset the port MUST have printed one line for it (otherwise an unset result would read as green), when it is set to an acceptable value it must have printed none, and when it is set to a red value it must have printed exactly one line naming that value. Acceptable is 'success' on a pull_request (the job is hard there) and 'success' or 'skipped' elsewhere.
+    The drop is asserted, not assumed: when the env leaves the job unset the port MUST have printed one line for it (otherwise an unset result would read as green), when it is set to an acceptable value it must have printed none, and when it is set to a red value it must have printed exactly one line naming that value. Acceptable is 'success' or 'skipped', except PLAN_GROUPS on a pull_request, which is hard there and accepts 'success' alone.
     """
     lines = stderr.splitlines(keepends=True)
-    hits = [ln for ln in lines if "PLAN_GROUPS:" in ln]
-    value = env_extra.get("RESULT_PLAN_GROUPS")
-    accepted = (
-        ("success",)
-        if env_extra.get("GITHUB_EVENT_NAME") == "pull_request"
-        else ("success", "skipped")
-    )
-    if value in accepted:
-        assert not hits, "an acceptable PLAN_GROUPS must print nothing: %r" % (hits,)
-    elif value:
-        assert len(hits) == 1, "a red PLAN_GROUPS must be one finding: %r" % (hits,)
-        assert value in hits[0], "the finding must name the red value %r: %r" % (value, hits[0])
-    else:
-        assert len(hits) == 1, "an unset PLAN_GROUPS must be a finding: %r" % (hits,)
-        assert "<unset>" in hits[0]
-    return "".join(ln for ln in lines if "PLAN_GROUPS:" not in ln)
+    for job in PORT_ONLY_JOBS:
+        hits = [ln for ln in lines if "%s:" % job in ln]
+        value = env_extra.get("RESULT_%s" % job)
+        hard = job == "PLAN_GROUPS" and env_extra.get("GITHUB_EVENT_NAME") == "pull_request"
+        accepted = ("success",) if hard else ("success", "skipped")
+        if value in accepted:
+            assert not hits, "an acceptable %s must print nothing: %r" % (job, hits)
+        elif value:
+            assert len(hits) == 1, "a red %s must be one finding: %r" % (job, hits)
+            assert value in hits[0], "the finding must name the red value %r: %r" % (value, hits[0])
+        else:
+            assert len(hits) == 1, "an unset %s must be a finding: %r" % (job, hits)
+            assert "<unset>" in hits[0]
+        lines = [ln for ln in lines if ln not in hits]
+    return "".join(lines)
 
 
 def run_both(
@@ -79,7 +81,7 @@ def run_both(
         ),
     )
     new = diff.bash_streams("python3 -m %s" % MODULE, env=new_env, tty=tty, timeout=30)
-    new = (new[0], new[1], without_plan_groups_line(new[2], env_extra))
+    new = (new[0], new[1], without_port_only_lines(new[2], env_extra))
     if new[0] == 1 and old[0] == 0 and twin_stand_in is None:
         raise AssertionError("the port went red where the twin was green: %r" % (new,))
     return old, new
@@ -108,8 +110,10 @@ def test_every_unset_variable_is_a_failure_not_a_pass() -> None:
     assert old[2].endswith(
         "✗ One or more CI jobs did not reach an acceptable conclusion (see above)\n"
     )
-    # The twin knows every tier member but PLAN_GROUPS: its hard + soft lines + the trailing summary line.
-    assert len(old[2].splitlines()) == len(port.HARD_REQUIRED) + len(port.SOFT_REQUIRED) - 1 + 1
+    # The twin knows every tier member but PORT_ONLY_JOBS: its hard + soft lines + the trailing summary line.
+    assert len(old[2].splitlines()) == (
+        len(port.HARD_REQUIRED) + len(port.SOFT_REQUIRED) - len(PORT_ONLY_JOBS) + 1
+    )
 
 
 def test_an_empty_string_counts_as_unset_on_both_sides() -> None:
@@ -295,3 +299,15 @@ def test_plan_groups_stays_hard_on_a_pointer_bump_pull_request() -> None:
     rc, _out, err = port_only(env)
     assert rc == 1
     assert "✗ PLAN_GROUPS: failure (hard-required" in err
+
+
+@pytest.mark.parametrize(
+    ("verdict", "rc"), [("success", 0), ("skipped", 0), ("failure", 1), ("", 1)]
+)
+def test_trace_rotation_is_soft_on_every_event(verdict: str, rc: int) -> None:
+    """The weekly job is skipped on a pull request and a push, and a failed or missing result is still red. The twin predates it, so the port is driven alone."""
+    for event in ("pull_request", "schedule"):
+        env = {**all_green(), "GITHUB_EVENT_NAME": event, "RESULT_TRACE_ROTATION": verdict}
+        code, _out, err = port_only(env)
+        assert code == rc, (event, err)
+        assert ("TRACE_ROTATION: %s (soft-required" % (verdict or "<unset>") in err) == bool(rc)

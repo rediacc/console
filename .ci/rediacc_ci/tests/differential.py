@@ -70,13 +70,21 @@ class RunKwargs(TypedDict):
     text: bool
 
 
+def without_rm_guard(path: str) -> str:
+    """`path` without the agent shell's `~/.claude/rm-guard/<hash>` entries.
+
+    Used for `BASE_ENV` and by the conftest for `os.environ`, so the two hold ONE value. The goldens fold `BASE_ENV["PATH"]` to `<PATH>`; while only `os.environ` was stripped, a case that built its PATH from `os.environ` did not contain the value to fold, and in an agent's shell no recorded key matched (36 tests of dispatch-release and 11 of ci-env, 2026-12-23).
+    """
+    return os.pathsep.join(d for d in path.split(os.pathsep) if "/.claude/rm-guard/" not in d + "/")
+
+
 # The environment every differential starts from. Deliberately tiny.
 #
 # PATH is needed (bash resolves `git`, `timeout`, `sleep` through it). HOME is
 # needed because git refuses some operations without one. LC_ALL=C pins message
 # text and, more importantly, sort order: `git ls-files` output compared against a Python sort diverges under a locale with different collation, which is a difference in the TEST rather than in the thing under test.
 BASE_ENV = {
-    "PATH": os.environ.get("PATH", "/usr/local/bin:/usr/bin:/bin"),
+    "PATH": without_rm_guard(os.environ.get("PATH", "/usr/local/bin:/usr/bin:/bin")),
     "HOME": os.environ.get("HOME", "/tmp"),
     "LC_ALL": "C",
     "LANG": "C",

@@ -75,6 +75,10 @@ def fake_date(tmp_path_factory):
         encoding="utf-8",
     )
     script.chmod(0o755)
+    # The health probe asks localhost:<port>, and a developer's machine can have a server on 8080 (it answered `PASSED` on 2026-12-23). The recorded answers come from a machine where nothing listened, so curl refuses here (exit 7, "could not connect").
+    curl = binroot / "curl"
+    curl.write_text("#!/bin/bash\nexit 7\n", encoding="utf-8")
+    curl.chmod(0o755)
     return binroot
 
 
