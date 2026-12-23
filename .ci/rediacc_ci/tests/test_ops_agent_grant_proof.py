@@ -5,11 +5,14 @@ The fake keeps grants the way the bench would: a minted grant opens, a revoke or
 
 from __future__ import annotations
 
+import copy
 import json
 import os
 import re
 import signal
 import subprocess
+import sys
+import time
 from typing import Any, cast
 
 import pytest
@@ -21,6 +24,35 @@ from rediacc_ci.well_known import BENCH_ORIGIN
 STORE = "store-0123456789"
 ORG = "org-0123456789"
 SERVER = BENCH_ORIGIN
+OWNER_EMAIL = "owner@example.com"
+MEMBER_EMAIL = "member@example.com"
+PEOPLE = [
+    {"userId": "owner-id", "email": OWNER_EMAIL, "role": "owner"},
+    {"userId": "member-id", "email": MEMBER_EMAIL, "role": "member"},
+]
+EMAILS = {p["userId"]: p["email"] for p in PEOPLE}
+# A policy somebody wrote: the owner runs everything, the member reads repos only.
+WRITTEN: dict = {
+    "version": 1,
+    "defaults": {"commands": {"allow": []}, "machines": ["prod-*"]},
+    "users": {
+        OWNER_EMAIL: {"commands": {"allow": ["*"]}},
+        MEMBER_EMAIL: {"commands": {"allow": ["repo list"], "deny": ["repo delete"]}},
+    },
+    "locked": ["machines"],
+}
+
+
+def decide(document: dict | None, email: str, role: str) -> dict:
+    """The executor's rule for `machine list`, as far as these documents use it (packages/shared/src/policy/evaluate.ts)."""
+    if document is None:
+        return {"allowed": role != "member", "reason": "No policy is configured"}
+    tiers = [document["defaults"], document.get("users", {}).get(email, {})]
+    if any(c in ("*", agp.COMMAND) for t in tiers for c in t.get("commands", {}).get("deny", [])):
+        return {"allowed": False, "reason": "Policy explicitly denies"}
+    lists = [t["commands"]["allow"] for t in tiers if "commands" in t]
+    allowed = bool(lists) and any(c in ("*", agp.COMMAND) for c in lists[-1])
+    return {"allowed": allowed, "reason": "Policy allows" if allowed else "Policy does not allow"}
 
 
 class FakeBench:
@@ -39,6 +71,42 @@ class FakeBench:
         self.leaves = 7
         self.asleep = False
         self.rotated = False
+        self.policy: dict | None = None
+        self.policy_version = 0
+        self.generation = 2
+        self.machines = [{"name": "prod-1", "address": "10.10.0.1"}]
+        self.events: list[str] = []
+        # What the next `policy-save` does instead of saving: "held", "reauth", "conflict", "lost" (saved, no answer).
+        self.save_faults: list[str] = []
+        self.fail_mode: str | None = None
+        self.elevations = 0
+        self.cancelled: list[str] = []
+
+    def write_policy(self, document: dict) -> None:
+        self.policy = copy.deepcopy(document)
+        self.policy_version += 1
+
+    def record(self) -> dict | None:
+        if self.policy is None:
+            return None
+        return {"version": self.policy_version, "document": copy.deepcopy(self.policy)}
+
+    def save(self, request: dict) -> dict:
+        fault = self.save_faults.pop(0) if self.save_faults else None
+        if fault == "held":
+            return {"held": True, "id": "change-0123456789", "applyAfter": "2026-12-24T00:00:00Z"}
+        if fault == "reauth":
+            raise agp.ProofError("PUT policy answered HTTP 403: Re-authentication required")
+        if fault == "conflict" or request["baseVersion"] != self.policy_version:
+            raise agp.ProofError("PUT policy answered HTTP 409 policy_version_conflict: moved")
+        self.write_policy(request["document"])
+        if fault == "lost":
+            raise agp.ProofError("terminated by signal 15", rc=143)
+        return {"held": False, "policy": self.record()}
+
+    def elevate(self, seat: agp.Seat, region: str) -> None:
+        assert (seat.label, region) == ("owner", "eu")
+        self.elevations += 1
 
     def account(self, user: str) -> agp.Portal:
         return cast("agp.Portal", FakeAccount(self, user))
@@ -50,6 +118,27 @@ class FakeBench:
     def child(self, seat: agp.Seat, org_id: str, store_id: str, request: dict) -> dict:
         assert (org_id, store_id) == (ORG, STORE)
         user = cast("FakeAccount", seat.account).user
+        self.events.append(request["mode"])
+        if request["mode"] == self.fail_mode:
+            raise agp.ProofError("the portal child (%s) failed: broken" % self.fail_mode)
+        if request["mode"].startswith("policy-"):
+            assert user == "owner-id"
+            if request["mode"] == "policy-save":
+                return self.save(request)
+            if request["mode"] == "policy-decide":
+                assert request["command"] == "machine list"
+                return {
+                    "decisions": [
+                        decide(request["document"], p["email"], p["role"])
+                        for p in request["principals"]
+                    ]
+                }
+            return {
+                "configId": "config-1",
+                "machines": self.machines if request.get("survey") else [],
+                "policy": self.record(),
+                "team": None,
+            }
         if request["mode"] == "mint":
             if user not in self.members:
                 raise agp.ProofError(
@@ -75,6 +164,9 @@ class FakeBench:
                 for g in live:
                     self.end(g["id"], agp.REASON_KEY)
             self.rotated = True
+            self.generation += 1
+            if self.policy is not None:
+                self.policy_version += 1
             return {
                 "agentGrantsEnded": len(live) if self.rotation_cascades else 1,
                 "cekGeneration": 3,
@@ -89,6 +181,13 @@ class FakeBench:
         assert grant.bearer.startswith("rmcp_%s." % grant.grant_id)
         if row is None or row["revokedAt"] is not None:
             return agp.call_outcome(401, "Unauthorized")
+        role = "owner" if row["userId"] == "owner-id" else "member"
+        verdict = decide(self.policy, EMAILS[row["userId"]], role)
+        if not verdict["allowed"]:
+            denied = {"code": "POLICY_DENIED", "message": verdict["reason"]}
+            return agp.call_outcome(
+                200, _result(content=[], isError=True, structuredContent=denied)
+            )
         if self.asleep and not self.survives_sleep:
             return agp.call_outcome(502, "EXECUTOR_FAILED")
         self.asleep = False
@@ -109,7 +208,18 @@ class FakeAccount:
         self.server = SERVER
         self.deletes: list[str] = []
 
+    def post(self, route: str) -> tuple[int, dict]:
+        change = re.match(r"^/account/api/v1/portal/org/security/changes/([^/]+)/cancel$", route)
+        assert change, route
+        self.bench.cancelled.append(change.group(1))
+        return 200, {}
+
     def get(self, route: str) -> tuple[int, dict]:
+        if route.startswith("/account/api/v1/portal/org/members?"):
+            # Two pages, so a reader of the first page only misses the member.
+            if "cursor=next" in route:
+                return 200, {"members": PEOPLE[1:], "nextCursor": None}
+            return 200, {"members": PEOPLE[:1], "nextCursor": "next"}
         assert route.startswith(agp.GRANTS_API + "/org?storeId=" + STORE)
         assert self.user == "owner-id"
         return 200, {"grants": list(self.bench.grants.values()), "nextCursor": None}
@@ -128,6 +238,7 @@ class FakeAccount:
             return 200, {"success": True}
         member = re.match(r"^%s([^?]+)\?storeId=%s$" % (agp.MEMBERS_API, STORE), route)
         assert member, route
+        self.bench.events.append("remove-member")
         self.bench.members.discard(member.group(1))
         if self.bench.removal_cascades:
             for row in self.bench.grants.values():
@@ -145,8 +256,12 @@ class FakeMcp:
 
 
 def bench_of(fake: FakeBench, *, member: bool = True) -> agp.Bench:
-    owner = agp.Seat(fake.account("owner-id"), "RC1-OWNER", "owner")
-    seat = agp.Seat(fake.account("member-id"), "RC1-MEMBER", "member") if member else None
+    owner = agp.Seat(fake.account("owner-id"), "RC1-OWNER", "owner", OWNER_EMAIL)
+    seat = (
+        agp.Seat(fake.account("member-id"), "RC1-MEMBER", "member", MEMBER_EMAIL)
+        if member
+        else None
+    )
     return agp.Bench(
         "eu",
         ORG,
@@ -156,6 +271,7 @@ def bench_of(fake: FakeBench, *, member: bool = True) -> agp.Bench:
         child=fake.child,
         sleep=fake.sleep,
         member=seat,
+        elevate=fake.elevate,
     )
 
 
@@ -220,6 +336,311 @@ def test_cascade_fails_when_the_member_is_no_longer_in_the_store() -> None:
     fake.members.discard("member-id")
     with pytest.raises(agp.ProofError, match="HTTP 403"):
         agp.cascade(bench_of(fake))
+
+
+# ── the member's temporary rule ──────────────────────────────────────────
+
+
+def _cascade_main(monkeypatch: pytest.MonkeyPatch, fake: FakeBench) -> int:
+    """`main cascade` over a fake bench, its own cleanup included."""
+    bench = bench_of(fake)
+    monkeypatch.setattr(agp, "_reexec", lambda *_a: None)
+    monkeypatch.setattr(agp, "open_bench", lambda *_a: bench)
+    return agp.main(["cascade", "--config", "eu-bench"])
+
+
+def _decides_as_no_record(document: dict | None) -> None:
+    assert document is not None
+    for person in PEOPLE:
+        ours = decide(document, person["email"], person["role"])["allowed"]
+        assert ours == decide(None, person["email"], person["role"])["allowed"]
+    assert MEMBER_EMAIL not in document["users"]
+
+
+def test_the_rule_is_saved_before_the_members_mint_and_out_before_the_key_change() -> None:
+    fake = FakeBench()
+    fake.write_policy(WRITTEN)
+    agp.cascade(bench_of(fake))
+    order = [e for e in fake.events if e != "policy-decide"]
+    assert order == [
+        "policy-read",
+        "policy-save",
+        "mint",
+        "remove-member",
+        "policy-read",
+        "policy-read",
+        "policy-save",
+        "mint",
+        "mint",
+        "rotate",
+        "probe",
+    ]
+    assert fake.policy == WRITTEN
+
+
+def test_the_rule_admits_exactly_the_one_command_and_keeps_the_rest() -> None:
+    saved = agp.with_member_rule(WRITTEN, MEMBER_EMAIL)
+    rule = saved["users"][MEMBER_EMAIL]
+    assert rule == {"commands": {"allow": ["repo list", "machine list"], "deny": ["repo delete"]}}
+    saved["users"][MEMBER_EMAIL] = WRITTEN["users"][MEMBER_EMAIL]
+    assert saved == WRITTEN
+    fresh = agp.with_member_rule(agp.no_policy_equivalent(PEOPLE), MEMBER_EMAIL)
+    assert fresh["users"][MEMBER_EMAIL] == {"commands": {"allow": ["machine list"]}}
+
+
+def test_a_store_without_a_policy_keeps_a_record_that_decides_the_same(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake = FakeBench()
+    assert _cascade_main(monkeypatch, fake) == 0
+    _decides_as_no_record(fake.policy)
+    said = capsys.readouterr()
+    assert "the server deletes none" in said.out + said.err
+    assert MEMBER_EMAIL not in said.out + said.err
+
+
+@pytest.mark.parametrize("base", [None, WRITTEN])
+@pytest.mark.parametrize(
+    ("phase", "breaks"),
+    [
+        ("the member's mint", {"fail_mode": "mint"}),
+        ("the member's removal", {"removal_cascades": False}),
+        ("the key change", {"fail_mode": "rotate"}),
+        ("the key change's cascade", {"rotation_cascades": False}),
+        ("the last probe", {"code_survives": False}),
+        ("a save whose answer was lost", {"save_faults": ["lost"]}),
+    ],
+)
+def test_the_policy_is_put_back_after_a_failure_in_each_phase(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    phase: str,
+    breaks: dict,
+    base: dict | None,
+) -> None:
+    fake = FakeBench()
+    if base is not None:
+        fake.write_policy(base)
+    for name, value in breaks.items():
+        setattr(fake, name, copy.deepcopy(value))
+    assert _cascade_main(monkeypatch, fake) != 0, phase
+    if base is None:
+        _decides_as_no_record(fake.policy)
+    else:
+        assert fake.policy == base, phase
+    said = capsys.readouterr()
+    assert "policy restored" in said.out + said.err
+
+
+def test_the_restore_works_after_the_removal_and_a_key_change() -> None:
+    """The record moved to a new version under a new key, and the member is gone from the store."""
+    fake = FakeBench()
+    fake.write_policy(WRITTEN)
+    bench = bench_of(fake)
+    bench.allow_member()
+    fake.members.discard("member-id")
+    bench.ask("rotate")
+    assert fake.policy != WRITTEN
+    bench.restore_policy()
+    assert fake.policy == WRITTEN
+    bench.restore_policy()
+    assert fake.events.count("policy-save") == 2, "a second restore writes nothing"
+
+
+def test_the_restore_keeps_what_somebody_else_wrote_meanwhile() -> None:
+    fake = FakeBench()
+    fake.write_policy(WRITTEN)
+    bench = bench_of(fake)
+    bench.allow_member()
+    assert fake.policy is not None
+    theirs = copy.deepcopy(fake.policy)
+    theirs["defaults"]["aiModesDisabled"] = ["skip"]
+    fake.write_policy(theirs)
+    bench.restore_policy()
+    assert fake.policy == {**WRITTEN, "defaults": theirs["defaults"]}
+
+
+@pytest.mark.parametrize("fault", ["reauth", "conflict"])
+def test_the_restore_retries_a_stale_elevation_and_a_moved_record(fault: str) -> None:
+    fake = FakeBench()
+    fake.write_policy(WRITTEN)
+    bench = bench_of(fake)
+    bench.allow_member()
+    fake.save_faults = [fault]
+    bench.restore_policy()
+    assert fake.policy == WRITTEN
+    assert fake.elevations == (1 if fault == "reauth" else 0)
+
+
+def test_a_restore_that_fails_fails_the_run_and_still_revokes_the_grants(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake = FakeBench()
+    fake.write_policy(WRITTEN)
+    fake.removal_cascades = False
+    real = fake.save
+
+    def save_once(request: dict) -> dict:
+        if fake.events.count("policy-save") > 1:
+            raise agp.ProofError("PUT policy answered HTTP 500")
+        return real(request)
+
+    monkeypatch.setattr(fake, "save", save_once)
+    assert _cascade_main(monkeypatch, fake) == 1
+    err = capsys.readouterr().err
+    assert "HTTP 500" in err
+    assert "temporary rule may still be in" in err
+
+
+def test_a_held_save_stops_before_any_mint_or_removal_and_is_withdrawn(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake = FakeBench()
+    fake.write_policy(WRITTEN)
+    fake.save_faults = ["held"]
+    assert _cascade_main(monkeypatch, fake) == 1
+    assert "holds a policy change until 2026-12-24" in capsys.readouterr().err
+    assert fake.cancelled == ["change-0123456789"]
+    assert fake.grants == {}
+    assert "member-id" in fake.members
+    assert fake.policy == WRITTEN
+
+
+def test_a_policy_that_keeps_the_command_from_the_member_or_the_owner_stops_the_run() -> None:
+    denied = copy.deepcopy(WRITTEN)
+    denied["defaults"]["commands"]["deny"] = [agp.COMMAND]
+    ownerless = copy.deepcopy(WRITTEN)
+    del ownerless["users"][OWNER_EMAIL]
+    for document, who in ((denied, "from the member"), (ownerless, "from the owner")):
+        fake = FakeBench()
+        fake.write_policy(document)
+        with pytest.raises(agp.ProofError, match=who):
+            agp.cascade(bench_of(fake))
+        assert "policy-save" not in fake.events
+        assert fake.grants == {}
+
+
+def test_a_policy_refusal_is_neither_opened_nor_refused() -> None:
+    fake = FakeBench()
+    bench = bench_of(fake)
+    assert bench.member is not None
+    grant = bench.mint(bench.member, "x")
+    for wanted in (agp.OPENED, agp.REFUSED):
+        with pytest.raises(agp.ProofError, match="denied by the policy"):
+            bench.expect_call(grant, wanted, "a call")
+
+
+def test_a_rule_that_vanished_with_the_removal_fails_the_check(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The refusal after the removal must be the grant's: a store whose removal also dropped the rule proves nothing."""
+    fake = FakeBench()
+    fake.write_policy(WRITTEN)
+    remove = FakeAccount.delete
+
+    def delete_and_drop(self: FakeAccount, route: str) -> tuple[int, dict]:
+        answer = remove(self, route)
+        if route.startswith(agp.MEMBERS_API):
+            fake.write_policy(WRITTEN)
+        return answer
+
+    monkeypatch.setattr(FakeAccount, "delete", delete_and_drop)
+    with pytest.raises(agp.ProofError, match="no longer admits the member"):
+        agp.cascade(bench_of(fake))
+
+
+@pytest.mark.parametrize(
+    "machine",
+    [
+        {"name": "hostinger", "address": "10.10.0.9"},
+        {"name": "web", "address": "72.61.137.225"},
+        {"name": "web", "address": "vps.example.com"},
+        {"name": "web", "address": ""},
+    ],
+)
+def test_a_store_with_a_real_machine_is_never_touched(machine: dict) -> None:
+    fake = FakeBench()
+    fake.machines.append(machine)
+    with pytest.raises(agp.ProofError, match="never runs on a store of real machines") as caught:
+        agp.cascade(bench_of(fake))
+    assert caught.value.rc == 2
+    assert fake.events == ["policy-read"]
+
+
+def test_a_survey_that_sees_no_machine_is_a_refusal_not_a_pass() -> None:
+    """The first survey read the flat payload and always answered an empty list, which no refusal could ever judge."""
+    fake = FakeBench()
+    fake.machines = []
+    with pytest.raises(agp.ProofError, match="found no machine"):
+        agp.cascade(bench_of(fake))
+    assert "policy-save" not in fake.events
+    ts = agp.PORTAL_TS
+    read = ts[ts.index("async function policyRead") : ts.index("async function policySave")]
+    assert "fromFullConfig(full) as Any).resources.machines" in read
+
+
+def test_only_the_recorded_store_of_an_agent_bench_org_is_accepted() -> None:
+    state = {"orgId": ORG, "store": "store-01", "orgName": "Agent bench"}
+    agent = [{"id": "other", "name": "x"}, {"id": ORG, "name": "Agent bench"}]
+    agp.refuse_foreign_store(agent, state, STORE)
+    refused = (
+        ([{"id": ORG, "name": "operator@example.com"}], state, STORE),
+        ([], state, STORE),
+        (agent, state, "elsewhere-1"),
+        (agent, {"orgId": ORG}, STORE),
+    )
+    for orgs, recorded, store in refused:
+        with pytest.raises(agp.ProofError) as caught:
+            agp.refuse_foreign_store(orgs, recorded, store)
+        assert caught.value.rc == 2
+
+
+def test_the_allowlist_refresh_inherits_no_cloudflare_credential() -> None:
+    env = agp.access_env({"CF_JOB_TOKEN": "t", "CF_MANAGEMENT_TOKEN": "t", "PATH": "/bin"})
+    assert not [n for n in env if n.startswith("CF_")]
+    assert env["PATH"] == "/bin"
+
+
+@pytest.mark.parametrize("sig", [signal.SIGTERM, signal.SIGINT, signal.SIGHUP])
+def test_a_signal_mid_cascade_puts_the_policy_back(
+    monkeypatch: pytest.MonkeyPatch, sig: signal.Signals
+) -> None:
+    fake = FakeBench()
+    fake.write_policy(WRITTEN)
+    mint = agp.Bench.mint
+
+    def mint_then_signal(bench: agp.Bench, seat: agp.Seat, label: str) -> agp.Grant:
+        mint(bench, seat, label)
+        os.kill(os.getpid(), sig)
+        raise AssertionError("the signal did not stop the run")
+
+    monkeypatch.setattr(agp.Bench, "mint", mint_then_signal)
+    assert _cascade_main(monkeypatch, fake) == 128 + sig
+    assert fake.policy == WRITTEN
+    assert [g["revokedReason"] for g in fake.grants.values()] == [agp.REASON_USER]
+
+
+def test_the_outer_process_passes_a_signal_on_and_waits_for_the_cleanup(tmp_path) -> None:
+    """The re-executed child holds the cleanup, so the outer process must not kill it."""
+    ready, done = tmp_path / "ready", tmp_path / "done"
+    child = (
+        "import signal,sys,time,pathlib\n"
+        "def end(*_):\n"
+        "    time.sleep(0.3); pathlib.Path(%r).write_text('x'); sys.exit(143)\n"
+        "signal.signal(signal.SIGTERM, end)\n"
+        "pathlib.Path(%r).write_text('x')\n"
+        "time.sleep(30)\n" % (str(done), str(ready))
+    )
+    outer = "import os,sys; from rediacc_ci.ops import agent_grant_proof as a; sys.exit(a._run_forwarding([sys.executable, '-c', %r], os.environ))"
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join(p for p in sys.path if p)}
+    with subprocess.Popen([sys.executable, "-c", outer % child], env=env) as proc:
+        deadline = time.monotonic() + 20
+        while not ready.exists() and time.monotonic() < deadline:
+            time.sleep(0.05)
+        assert ready.exists()
+        proc.send_signal(signal.SIGTERM)
+        assert proc.wait(timeout=20) == 143
+    assert done.exists()
 
 
 def test_cascade_without_a_member_is_a_refusal_before_any_mint() -> None:
@@ -312,11 +733,7 @@ def test_reexec_refuses_another_benchs_profile_and_runs_its_own(
     seen: list[list[str]] = []
     monkeypatch.setenv("REDIACC_BWS_PROFILES", "")
     monkeypatch.setattr(
-        agp.subprocess,
-        "run",
-        lambda argv, **_kw: (
-            cast("Any", seen).append(list(argv)) or subprocess.CompletedProcess(argv, 7)
-        ),
+        agp, "_run_forwarding", lambda argv, _env: cast("Any", seen).append(list(argv)) or 7
     )
     assert agp._reexec(["rehydrate"], "eu") == 7
     assert "bench-login-eu" in seen[0]
@@ -382,6 +799,11 @@ def _result(**result: object) -> str:
             200,
             _result(content=[], isError=True, structuredContent={"code": "EXECUTOR_FAILED"}),
             agp.ERROR,
+        ),
+        (
+            200,
+            _result(content=[], isError=True, structuredContent={"code": "POLICY_DENIED"}),
+            agp.POLICY,
         ),
         (200, json.dumps({"jsonrpc": "2.0", "id": 1, "error": {"code": -32020}}), agp.ERROR),
         (200, "not json", agp.ERROR),

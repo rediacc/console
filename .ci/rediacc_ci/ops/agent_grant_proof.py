@@ -10,19 +10,26 @@ WHAT IS PROVED, against today's design. A grant is cut the way the portal cuts i
   rehydrate (LB-eu): a read-only grant opens (`machine_list` answers) and its row lists a non-zero `leafCount` (a slice, never a content-key wrap); the container is left idle for IDLE_WAIT_S, a minute past its two-minute `sleepAfter` (workers/proxy/src/org-executor.ts), and the next call opens again, so the session was rebuilt from `S` and the wrapped slice alone; the holder revokes the grant (`DELETE /agent-grants/<id>`), the next call is refused (the bare 401 the Worker gives a grant that no longer resolves), and the row reads revoked with reason `user_revoked`.
 
   cascade (LB-cascade), two legs, each ending in refused calls and rows revoked with the cascade's reason:
+    policy: a plain member runs nothing without a rule, so before the member's grant is minted the owner saves one that admits that member to `machine list` alone (THE POLICY below), and puts the policy back once the member leg is judged.
     member: a grant of a second bench member (the BENCH_GRANT_MEMBER_* values: a member of the agent org and of its store, with its own recovery slot, its own password and TOTP) opens; the store owner removes that member from the store (`DELETE /configs/members/<userId>`); the member's grant is refused and reads `member_removed`. The member stays removed: the next run needs it joined to the store again through the portal's Members invite, and until then its mint is refused and the run fails at that step.
     key: two grants of the owner open; the owner changes the store key the way the key change wizard does (private/account/web/src/components/config/keys/key-change-client.ts: every config, every archived version and every policy record re-encrypted under a new CEK, the new CEK sealed to every member key, the owner's recovery slot re-wrapped under the new server secret); `POST /configs/key-change/complete` reports at least those two grants ended, both are refused and read `key_rotated`, and the stored recovery code still opens the store afterwards.
 
+THE POLICY. The rule goes into the org-level policy record as the member's own user rule, the way the portal's Permissions page saves one: the document is read, decrypted, changed, sealed under the store key as the next version and sent with `PUT /configs/<id>/policy`. No plaintext mirror (step-up minimum, AI modes) is sent, so neither changes. The changed document is judged with the executor's own evaluation before it is saved: the member and the owner must both be admitted, else the run stops there. A save the server holds for a second approver or for 24 hours is cancelled and stops the run before any mint or removal. After the removal the record is read again and must still admit the member, so the refusal proved is the grant's; a POLICY_DENIED answer passes no expectation. The policy is put back right after the member leg and, when the run stops earlier, in the cleanup (a failure, SIGTERM, SIGINT and SIGHUP included). The restore opens the store afresh, so it works after a member removal and a key change; it writes the earlier document back, or takes out only the member's rule when somebody else changed the record meanwhile, reads the result back and prints the outcome. Record versions only grow. The server has no route that deletes a policy record, so a store that had NONE keeps one afterwards: the document that decides as no record did (`no_policy_equivalent`: owners and admins run everything, members nothing, a grand-repo change stays refused).
+
+WHICH STORE. The one of the agent bench org that `.ci/cache/bench-store/<region>.json` records, never the store or the org of the config `--config` names (that name only picks the region). The key change re-keys every config of that store, so the run refuses an org the server does not name `Agent bench`, a store other than the recorded one and, before the cascade changes anything, a store holding a machine named hostinger or one outside the private address ranges.
+
 WHERE IT RUNS. The bench login user (the `bench-login-<region>` profile; the run re-executes under it as rediacc_ci.ops.bench_store does) signs in with its password and TOTP, accepts the current Terms, and elevates through the reauth mail (`login_bench.elevate`): grant creation, member removal and a key change all need a two-factor, elevated session. The store is the agent bench org's (`.ci/cache/bench-store/<region>.json`, written by `bench_store provision`), opened with BENCH_STORE_RECOVERY_CODE. The portal half (unlock, cut, wrap, key change) runs in a `tsx` child in private/account/e2e, where `@rediacc/shared` resolves: its program is PORTAL_TS below, its secrets reach it through its environment and stdin only, and it answers one JSON line. Another session using the agent org's executor during the idle wait keeps the container awake, and the rehydrate leg then proves only a held session.
 
-Every grant this run creates is revoked before it exits, a failed run and a SIGTERM (the runner's step timeout) included; a revoke that fails exits 1 and names the grant, and only a SIGKILL, which no process can catch, leaves a minted grant live. Ids are printed cut to 8 characters; no bearer, secret, code, cookie or seed is printed.
+Every grant this run creates is revoked before it exits, a failed run and a SIGTERM, SIGINT or SIGHUP included; a revoke that fails exits 1 and names the grant, and only a SIGKILL, which no process can catch, leaves a minted grant live and the member's rule saved. Ids are printed cut to 8 characters; no bearer, secret, code, cookie or seed is printed.
 
-Exit 0: every expectation held and every grant was revoked. 1: an expectation failed, a step was refused or a cleanup revoke failed. 128+N: killed by signal N (SIGTERM) after the cleanup ran. 2: a refusal before anything ran (usage, a missing value, no agent store recorded).
+Exit 0: every expectation held, every grant was revoked and the policy was put back. 1: an expectation failed, a step was refused, or a cleanup revoke or the policy restore failed. 128+N: killed by signal N after the cleanup ran. 2: a refusal before anything ran (usage, a missing value, no agent store recorded).
 """
 
 from __future__ import annotations
 
+import copy
 import dataclasses
+import ipaddress
 import json
 import os
 import shutil
@@ -47,6 +54,8 @@ GRANTS_API = API + "/agent-grants"
 MEMBERS_API = API + "/configs/members/"
 # A read-only proxy tool the default scope admits: it reads the grant's config and contacts no machine.
 TOOL = "machine_list"
+# The command that tool runs, as a policy rule names it: the one command the member's temporary rule admits.
+COMMAND = "machine list"
 # The container sleeps after two idle minutes (workers/proxy/src/org-executor.ts `sleepAfter = '2m'`); the wait is a minute past it.
 IDLE_WAIT_S = 180
 HTTP_TIMEOUT_S = 90
@@ -59,11 +68,26 @@ ARGC = 3
 EXIT_SIGNAL_BASE = 128
 GRANT_ENDED_PREFIX = "REDIACC_GRANT_"
 OPENED, REFUSED, ERROR = "opened", "refused", "error"
+# The policy refused the call, not the grant: it passes neither expectation.
+POLICY = "denied by the policy"
+POLICY_CODE = "POLICY_DENIED"
 REASON_USER = "user_revoked"
 REASON_MEMBER = "member_removed"
 REASON_KEY = "key_rotated"
 KEY_GRANTS = 2
 LABEL = "live-proof %s"
+CAUGHT_SIGNALS = (signal.SIGTERM, signal.SIGINT, signal.SIGHUP)
+# A policy save whose answer never came may still land; the restore waits this long before it reads.
+SETTLE_S = 15
+RESTORE_ATTEMPTS = 3
+REAUTH_TEXT = "Re-authentication required"
+CONFLICT_TEXTS = ("policy_version_conflict", "stale_cek_generation")
+PRIVATE_NETWORKS = tuple(
+    ipaddress.ip_network(net) for net in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+)
+PROTECTED_MACHINE = "hostinger"
+# bench_access binds its own token; one inherited for another job lacks the zone's WAF permission.
+CF_CREDENTIAL_NAMES = ("CF_JOB_TOKEN", "CF_MANAGEMENT_TOKEN", "CF_GLOBAL_API_KEY", "CF_EMAIL")
 MEMBER_NAMES = (
     "BENCH_GRANT_MEMBER_EMAIL",
     "BENCH_GRANT_MEMBER_PASSWORD",
@@ -90,6 +114,7 @@ import {
 } from '@rediacc/shared/config-crypto/rotation';
 import { decryptConfigPullPayload, envelopeConfigKeyWrap, fromFullConfig } from '@rediacc/shared/config-schema';
 import { scopedPointers, wireSections } from '@rediacc/shared/config-slices';
+import { evaluateEffectivePolicy, mergePolicies, PolicyDocumentSchema } from '@rediacc/shared/policy';
 
 type Any = any;
 const need = (name: string): string => {
@@ -320,6 +345,70 @@ async function probe(ctx: Ctx): Promise<Any> {
   return { opens: true, cekGeneration: session.cekGeneration };
 }
 
+async function openPolicy(ctx: Ctx, chain: Chain, cek: CryptoKey, configId: string, teamId: string | null): Promise<Any> {
+  const pulled = await chain.spend(`GET /configs/${cut8(configId)}/policy`,
+    `/configs/${encodeURIComponent(configId)}/policy${teamQuery(teamId)}`);
+  if (!pulled.policy) return null;
+  const document = await decryptPolicyRecord(pulled.policy, cek, { storeId: ctx.storeId, configId, teamId });
+  return { version: pulled.policy.version, document };
+}
+
+/** The org policy, the policy of the config `mint` grants, and with `survey` the machines of every config. */
+async function policyRead(ctx: Ctx, req: Any): Promise<Any> {
+  const { cek, chain } = await unlock(ctx);
+  const configs: Any[] = (await chain.spend('GET /configs', '/configs')).configs ?? [];
+  const org = configs.find((c) => !c.teamId);
+  if (!org) throw new Error('org_config_missing: the store lists no org-level config');
+  const granted = configs.find((c) => c.teamId);
+  const machines: Any[] = [];
+  for (const c of req.survey ? configs : []) {
+    const teamId = c.teamId ?? null;
+    const pulled = await pull(chain, c.configId, teamId);
+    const wrap = envelopeConfigKeyWrap(pulled.envelope);
+    const fault = envelopeFault(pulled.envelope.envelopeVersion, ENVELOPE_VERSION, Boolean(wrap), cut8(c.configId));
+    if (fault) throw new Error(fault);
+    const full = await decryptConfigPullPayload(payloadOf(pulled), {
+      cek, sdkDerived: await importAesKey(fromBase64(pulled.sdk_derived)),
+      binding: { storeId: ctx.storeId, configId: c.configId, teamId },
+    });
+    // The decrypted payload is flat; only the rebuilt document carries `resources.machines`.
+    for (const [name, m] of Object.entries<Any>((fromFullConfig(full) as Any).resources.machines)) {
+      machines.push({ name, address: String(m?.ip ?? '') });
+    }
+  }
+  return {
+    configId: org.configId, machines,
+    policy: await openPolicy(ctx, chain, cek, org.configId, null),
+    team: granted ? await openPolicy(ctx, chain, cek, granted.configId, granted.teamId) : null,
+  };
+}
+
+/** Save the org policy the way web/src/api/config-session.ts `pushPolicy` does, then read it back. */
+async function policySave(ctx: Ctx, req: Any): Promise<Any> {
+  PolicyDocumentSchema.parse(req.document);
+  const { cek, chain, session } = await unlock(ctx);
+  const sealed = await encryptPolicyRecord(req.document, cek, {
+    storeId: ctx.storeId, configId: req.configId, teamId: null,
+    version: req.baseVersion + 1, cekGeneration: session.cekGeneration,
+  });
+  const saved = await call(ctx, `PUT /configs/${cut8(req.configId)}/policy`,
+    `/configs/${encodeURIComponent(req.configId)}/policy`, {
+      method: 'PUT',
+      body: JSON.stringify({ storeId: ctx.storeId, baseVersion: req.baseVersion,
+        cekGeneration: sealed.cekGeneration, blob: sealed.blob }),
+    });
+  if (saved.status === 'pending') return { held: true, id: saved.id, applyAfter: saved.applyAfter ?? null };
+  return { held: false, policy: await openPolicy(ctx, chain, cek, req.configId, null) };
+}
+
+/** The executor's own decision (packages/shared/src/policy) over a document not saved yet; no request. */
+async function policyDecide(_ctx: Ctx, req: Any): Promise<Any> {
+  const parse = (doc: Any) => (doc ? PolicyDocumentSchema.parse(doc) : undefined);
+  const policy = mergePolicies(parse(req.document), parse(req.team));
+  return { decisions: req.principals.map((p: Any) =>
+    evaluateEffectivePolicy(policy, { userEmail: p.email, orgRole: p.role, commandPath: req.command })) };
+}
+
 async function main(): Promise<void> {
   const origin = need('AGP_ORIGIN');
   if (!/^https:\/\/bench(-[a-z]+)?\.rediacc\.cloud$/.test(origin)) throw new Error('AGP_ORIGIN is not a bench origin');
@@ -330,7 +419,10 @@ async function main(): Promise<void> {
   const chunks: Buffer[] = [];
   for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
   const req = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
-  const modes: Record<string, (c: Ctx, r: Any) => Promise<Any>> = { mint, rotate, probe };
+  const modes: Record<string, (c: Ctx, r: Any) => Promise<Any>> = {
+    mint, rotate, probe,
+    'policy-read': policyRead, 'policy-save': policySave, 'policy-decide': policyDecide,
+  };
   const run = modes[req.mode];
   if (!run) throw new Error(`unknown mode ${String(req.mode)}`);
   console.log(JSON.stringify(await run(ctx, req)));
@@ -380,6 +472,7 @@ class Seat:
     account: Portal
     code: str = dataclasses.field(repr=False)
     label: str = "owner"
+    email: str = dataclasses.field(default="", repr=False)
 
 
 def cut(value: object) -> str:
@@ -435,7 +528,7 @@ def _message(body: str) -> object:
 def call_outcome(status: int, body: str) -> tuple[str, str]:
     """(`opened` | `refused` | `error`, a short why) for one `tools/call` answer of the MCP Worker.
 
-    A grant that no longer resolves (revoked, cascaded, unknown) gets the bare 401 (packages/shared/src/mcp-host/transport.ts); a grant the Worker still resolves but that stopped serving answers a tool result whose code starts `REDIACC_GRANT_`. A tool result that is not an error is the grant opening. Everything else (a JSON-RPC error, a tool error, another status, an unreadable body) is an error, which passes neither expectation."""
+    A grant that no longer resolves (revoked, cascaded, unknown) gets the bare 401 (packages/shared/src/mcp-host/transport.ts); a grant the Worker still resolves but that stopped serving answers a tool result whose code starts `REDIACC_GRANT_`. A tool result that is not an error is the grant opening. A POLICY_DENIED tool error is the policy refusing, not the grant (`POLICY`). Everything else (a JSON-RPC error, a tool error, another status, an unreadable body) is an error. Neither of those two passes an expectation."""
     if status == HTTP_UNAUTHORIZED:
         return REFUSED, "HTTP 401"
     if status != HTTP_OK:
@@ -453,6 +546,9 @@ def call_outcome(status: int, body: str) -> tuple[str, str]:
     code = content.get("code") if isinstance(content, dict) else None
     if isinstance(code, str) and code.startswith(GRANT_ENDED_PREFIX):
         return REFUSED, code
+    if code == POLICY_CODE:
+        said = content.get("message") if isinstance(content, dict) else None
+        return POLICY, "%s: %s" % (code, said) if isinstance(said, str) and said else code
     if result.get("isError"):
         why = "tool error %s" % (code or "without a code")
         detail = content.get("message") if isinstance(content, dict) else None
@@ -489,6 +585,100 @@ def judge_row(row: dict | None, grant_id: str, reason: str | None) -> str | None
     return None
 
 
+# ── the policy ───────────────────────────────────────────────────────────
+
+
+@dataclasses.dataclass
+class PolicyEdit:
+    """The temporary rule of one run. `original` is the document found (None: no record), `saved` the one with the rule, `answered` whether the save's outcome is known."""
+
+    config_id: str
+    email: str = dataclasses.field(repr=False)
+    original: dict | None = dataclasses.field(repr=False)
+    baseline: dict = dataclasses.field(repr=False)
+    saved: dict = dataclasses.field(repr=False)
+    answered: bool = False
+
+
+def no_policy_equivalent(members: Sequence[dict]) -> dict:
+    """The document that decides as a missing record does (packages/shared/src/policy/evaluate.ts MISSING_POLICY_DEFAULT): each present owner and admin runs everything, everyone else nothing. `allowGrandRepos` stays unset, since the executor refuses a grand-repo change with no record (cli services/serve/policy.ts `noPolicyGrandRefusal`)."""
+    full = {"commands": {"allow": ["*"]}, "allowClusterOps": True}
+    return {
+        "version": 1,
+        "defaults": {"commands": {"allow": []}},
+        "users": {
+            m["email"]: copy.deepcopy(full) for m in members if m.get("role") in ("owner", "admin")
+        },
+    }
+
+
+def with_member_rule(document: dict, email: str) -> dict:
+    """`document` with COMMAND added to the allow list of `email`'s own rule; every other key as it was."""
+    out = copy.deepcopy(document)
+    rule = out.setdefault("users", {}).setdefault(email, {})
+    allow = rule.setdefault("commands", {"allow": []})["allow"]
+    if COMMAND not in allow:
+        allow.append(COMMAND)
+    return out
+
+
+def without_member_rule(current: dict, edit: PolicyEdit) -> dict:
+    """The document to write back over `current`: the baseline when nobody else changed the record, else `current` with only the member's rule put back. A ProofError when that rule itself was changed."""
+    if current == edit.saved:
+        return copy.deepcopy(edit.baseline)
+    users = current.get("users") or {}
+    if users.get(edit.email) != edit.saved["users"][edit.email]:
+        raise ProofError("the member's rule was changed by someone else during the run")
+    out = copy.deepcopy(current)
+    before = (edit.baseline.get("users") or {}).get(edit.email)
+    if before is None:
+        del out["users"][edit.email]
+        if not out["users"] and "users" not in edit.baseline:
+            del out["users"]
+    else:
+        out["users"][edit.email] = copy.deepcopy(before)
+    return out
+
+
+def refuse_real_machines(machines: object) -> None:
+    """A ProofError when the store holds a machine the key change must never touch: one named hostinger, or one whose address is not a private IP."""
+    if not isinstance(machines, list) or not machines:
+        # The agent store's fixture always holds machines, so none means the survey did not see them.
+        raise ProofError("the store survey found no machine, so it cannot tell whose store this is")
+    for machine in machines:
+        name, address = str(machine.get("name")), str(machine.get("address"))
+        try:
+            ip = ipaddress.ip_address(address)
+            private = any(ip in net for net in PRIVATE_NETWORKS)
+        except ValueError:
+            private = False
+        if PROTECTED_MACHINE in name.lower() or not private:
+            raise ProofError(
+                "the store holds machine %r, which is not a bench fixture on a private address; "
+                "this check changes the store key and never runs on a store of real machines"
+                % name,
+                rc=2,
+            )
+
+
+def refuse_foreign_store(orgs: Sequence[dict], state: Mapping[str, object], store_id: str) -> None:
+    """A ProofError (rc 2) unless the recorded org is one the server names `Agent bench` and its store is the recorded one."""
+    org = next((o for o in orgs if o.get("id") == state.get("orgId")), None)
+    name = str(org.get("name") or "") if org else ""
+    if not bench_store.AGENT_ORG_PATTERN.match(name):
+        raise ProofError(
+            "org %s is not an agent bench org by the server's own name for it; this check changes "
+            "the store key and runs on the agent store only" % cut(state.get("orgId")),
+            rc=2,
+        )
+    if state.get("store") != cut(store_id):
+        raise ProofError(
+            "the agent org's store %s is not the recorded store %s"
+            % (cut(store_id), state.get("store")),
+            rc=2,
+        )
+
+
 class Mcp:
     """`tools/call` on the bench MCP Worker under one grant's bearer."""
 
@@ -520,6 +710,28 @@ class Mcp:
 PortalChild = Callable[[Seat, str, str, dict], dict]
 
 
+def _run_group(
+    argv: Sequence[str], cwd: str, env: Mapping[str, str], stdin: str
+) -> subprocess.CompletedProcess[str]:
+    """Run `argv` in its own process group and kill the whole group when the wait ends early: tsx runs node as its child, and a node left behind could still save a policy after the restore."""
+    with subprocess.Popen(
+        list(argv),
+        cwd=cwd,
+        env=dict(env),
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        start_new_session=True,
+    ) as proc:
+        try:
+            out, err = proc.communicate(stdin, timeout=CHILD_TIMEOUT_S)
+        except BaseException:
+            os.killpg(proc.pid, signal.SIGKILL)
+            raise
+    return subprocess.CompletedProcess(list(argv), proc.returncode, out, err)
+
+
 def portal_child(seat: Seat, org_id: str, store_id: str, request: dict) -> dict:
     """Run PORTAL_TS for one request; its last stdout line is the JSON answer. The secrets ride the child's environment, the request its stdin."""
     root = paths.repo_root()
@@ -538,15 +750,11 @@ def portal_child(seat: Seat, org_id: str, store_id: str, request: dict) -> dict:
     )
     mode = request["mode"]
     try:
-        done = subprocess.run(
+        done = _run_group(
             [str(tsx), "-e", PORTAL_TS],
-            cwd=str(root.joinpath(*bench_store.E2E_PARTS)),
-            env=env,
-            input=json.dumps(request),
-            capture_output=True,
-            text=True,
-            timeout=CHILD_TIMEOUT_S,
-            check=False,
+            str(root.joinpath(*bench_store.E2E_PARTS)),
+            env,
+            json.dumps(request),
         )
     except subprocess.TimeoutExpired:
         raise ProofError("the portal child (%s) ran past %d s" % (mode, CHILD_TIMEOUT_S)) from None
@@ -563,6 +771,16 @@ def portal_child(seat: Seat, org_id: str, store_id: str, request: dict) -> dict:
     return answer
 
 
+def _elevate(seat: Seat, region: str) -> None:
+    login_bench.elevate(
+        seat.account,
+        seat.email,
+        login_bench.base_env(os.environ),
+        login_bench._subprocess_capture,
+        region=region,
+    )
+
+
 @dataclasses.dataclass
 class Bench:
     """The collaborators of one run; the tests replace each."""
@@ -575,6 +793,8 @@ class Bench:
     child: PortalChild = portal_child
     sleep: Callable[[float], None] = time.sleep
     member: Seat | None = None
+    elevate: Callable[[Seat, str], None] = _elevate
+    policy: PolicyEdit | None = None
     minted: list[tuple[Seat, Grant]] = dataclasses.field(default_factory=list)
     ended: set[str] = dataclasses.field(default_factory=set)
 
@@ -592,6 +812,187 @@ class Bench:
             "minted grant %s (%s, %d leaf keys)" % (cut(grant_id), seat.label, grant.leaf_count)
         )
         return grant
+
+    def ask(self, mode: str, **request: object) -> dict:
+        """One request of the owner's portal child."""
+        return self.child(self.owner, self.org_id, self.store_id, {"mode": mode, **request})
+
+    def org_members(self) -> list[dict]:
+        members: list[dict] = []
+        cursor = ""
+        while True:
+            status, page = self.owner.account.get(
+                "%smembers?limit=100%s"
+                % (bench_store.ORG_API, "&cursor=" + quote(cursor, safe="") if cursor else "")
+            )
+            if status != HTTP_OK or not isinstance(page.get("members"), list):
+                raise ProofError("GET /portal/org/members answered HTTP %d" % status)
+            members += [m for m in page["members"] if isinstance(m, dict)]
+            cursor = str(page.get("nextCursor") or "")
+            if not cursor:
+                return members
+
+    def decisions(self, document: object, team: object, principals: Sequence[dict]) -> list[dict]:
+        """The executor's evaluation of COMMAND for each principal under `document` (None: no record)."""
+        answer = self.ask(
+            "policy-decide",
+            document=document,
+            team=team,
+            command=COMMAND,
+            principals=[{"email": p["email"], "role": p["role"]} for p in principals],
+        ).get("decisions")
+        if not isinstance(answer, list) or len(answer) != len(principals):
+            raise ProofError("the policy evaluation answered no decision per principal")
+        return answer
+
+    def save_policy(self, config_id: str, document: dict, base_version: int) -> dict:
+        """Save the org policy; one fresh elevation when the ten-minute one ran out."""
+        request = {"configId": config_id, "document": document, "baseVersion": base_version}
+        try:
+            return self.ask("policy-save", **request)
+        except ProofError as exc:
+            if REAUTH_TEXT not in str(exc):
+                raise
+        self.elevate(self.owner, self.region)
+        return self.ask("policy-save", **request)
+
+    def allow_member(self) -> None:
+        """Save the rule that lets the member run COMMAND, recording first what the restore needs."""
+        if self.member is None:
+            raise ProofError("no member to write a rule for")
+        found = self.ask("policy-read", survey=True)
+        refuse_real_machines(found.get("machines"))
+        members = self.org_members()
+        wanted = self.member.email.strip().lower()
+        member = next((m for m in members if str(m.get("email")).lower() == wanted), None)
+        owner = next(
+            (m for m in members if str(m.get("email")).lower() == self.owner.email.strip().lower()),
+            None,
+        )
+        if member is None or owner is None:
+            raise ProofError("the owner or the second member is not in the agent org")
+        record = found.get("policy")
+        original = record["document"] if isinstance(record, dict) else None
+        version = record["version"] if isinstance(record, dict) else 0
+        team = found["team"]["document"] if isinstance(found.get("team"), dict) else None
+        baseline = original if original is not None else no_policy_equivalent(members)
+        saved = with_member_rule(baseline, member["email"])
+        people = (("member", member), ("owner", owner))
+        for (who, _), decision in zip(
+            people, self.decisions(saved, team, [p for _, p in people]), strict=True
+        ):
+            if decision.get("allowed") is not True:
+                raise ProofError(
+                    'the store\'s policy keeps "%s" from the %s even with the rule (%s); nothing was changed'
+                    % (COMMAND, who, decision.get("reason"))
+                )
+        if saved == original:
+            log.warn(
+                'the member already has a rule for "%s" (a killed run may have left it); it stays'
+                % COMMAND
+            )
+            return
+        edit = PolicyEdit(str(found["configId"]), member["email"], original, baseline, saved)
+        self.policy = edit
+        answer = self.save_policy(edit.config_id, saved, version)
+        edit.answered = True
+        if answer.get("held"):
+            self._cancel_held(answer)
+        if (answer.get("policy") or {}).get("document") != saved:
+            raise ProofError("the saved policy does not read back as it was written")
+        log.step('the policy admits the member to "%s"' % COMMAND)
+
+    def _cancel_held(self, answer: dict) -> typing.NoReturn:
+        """The organization's security level held the save: withdraw it, so it cannot apply later, and stop."""
+        change = str(answer.get("id") or "")
+        when = answer.get("applyAfter")
+        status, _ = self.owner.account.post(
+            "%ssecurity/changes/%s/cancel" % (bench_store.ORG_API, quote(change, safe=""))
+        )
+        raise ProofError(
+            "the organization's security level holds a policy change %s, so the member's rule is not "
+            "in force; nothing was removed. The held change %s %s"
+            % (
+                "until %s" % when if when else "for a second approver",
+                cut(change),
+                "was cancelled"
+                if status == HTTP_OK
+                else "could NOT be cancelled (HTTP %d): cancel it on the org security page"
+                % status,
+            )
+        )
+
+    def expect_rule_stands(self) -> None:
+        """The stored policy still admits the member, so a refused call is the grant's end and not a missing rule."""
+        if self.member is None:
+            raise ProofError("no member whose rule could stand")
+        found = self.ask("policy-read")
+        document = (found.get("policy") or {}).get("document")
+        team = (found.get("team") or {}).get("document")
+        email = self.policy.email if self.policy else self.member.email.strip().lower()
+        (decision,) = self.decisions(document, team, [{"email": email, "role": "member"}])
+        if decision.get("allowed") is not True:
+            raise ProofError(
+                "the policy no longer admits the member (%s), so the refused call does not prove "
+                "that the grant ended" % decision.get("reason")
+            )
+        log.success("the policy still admits the member, so the refusal is the grant's")
+
+    def restore_policy(self) -> None:
+        """Put the policy back and print the outcome; a ProofError when it could not be. Safe to repeat."""
+        edit = self.policy
+        if edit is None:
+            return
+        if not edit.answered:
+            self.sleep(SETTLE_S)
+        for attempt in range(RESTORE_ATTEMPTS):
+            record = self.ask("policy-read").get("policy")
+            if record is None and edit.original is None:
+                outcome = "the store has no policy record, as before"
+                break
+            if not isinstance(record, dict):
+                raise ProofError("the policy record is gone")
+            if record["document"] == edit.original:
+                outcome = "the record reads as before (v%s)" % record["version"]
+                break
+            if edit.original is None and record["document"] == edit.baseline:
+                outcome = "the rule is out (v%s)" % record["version"]
+                break
+            target = without_member_rule(record["document"], edit)
+            try:
+                answer = self.save_policy(edit.config_id, target, record["version"])
+            except ProofError as exc:
+                moved = any(text in str(exc) for text in CONFLICT_TEXTS)
+                if moved and attempt + 1 < RESTORE_ATTEMPTS:
+                    continue
+                raise
+            if answer.get("held"):
+                self._cancel_held(answer)
+            now = answer.get("policy") or {}
+            if now.get("document") != target:
+                raise ProofError("the restored policy does not read back as it was written")
+            outcome = (
+                "the record reads as before (v%s)" % now.get("version")
+                if target == edit.original
+                else "only the member's rule was taken out (v%s)" % now.get("version")
+            )
+            break
+        self.policy = None
+        log.success("policy restored: %s" % outcome)
+        if edit.original is None and record is not None:
+            log.warn(
+                "the store had no policy record and the server deletes none: the one left behind "
+                "decides as none did (owners and admins run everything, members nothing)"
+            )
+
+    def policy_left(self) -> bool:
+        """The cleanup's restore: True when the policy could not be put back (the failure is logged)."""
+        try:
+            self.restore_policy()
+        except (ProofError, LoginError, OSError, LookupError, TypeError, AttributeError) as exc:
+            log.error("cleanup: restoring the policy failed: %s" % (exc or type(exc).__name__))
+            return True
+        return False
 
     def expect_call(self, grant: Grant, wanted: str, when: str) -> None:
         outcome, why = self.mcp.call(grant)
@@ -675,6 +1076,7 @@ def cascade(bench: Bench) -> None:
         raise ProofError(
             "the member leg needs a second bench member (%s)" % ", ".join(MEMBER_NAMES), rc=2
         )
+    bench.allow_member()
     member_grant = bench.mint(bench.member, "agent-grant-cascade member")
     bench.expect_call(member_grant, OPENED, "the member's grant")
     user_id = _member_user_id(bench, member_grant)
@@ -685,6 +1087,8 @@ def cascade(bench: Bench) -> None:
         raise ProofError("DELETE /configs/members/%s answered HTTP %d" % (cut(user_id), status))
     bench.expect_call(member_grant, REFUSED, "after the member was removed")
     bench.expect_row(member_grant, REASON_MEMBER)
+    bench.expect_rule_stands()
+    bench.restore_policy()
 
     grants = [bench.mint(bench.owner, "agent-grant-cascade key %d" % n) for n in range(KEY_GRANTS)]
     for grant in grants:
@@ -720,13 +1124,7 @@ def _sign_in(
     account = Portal(server)
     bench_store.sign_in(account, values, org_id=org_id)
     login_bench.accept_terms(account)
-    login_bench.elevate(
-        account,
-        values[login_bench.EMAIL_ENV],
-        login_bench.base_env(os.environ),
-        login_bench._subprocess_capture,
-        region=region,
-    )
+    _elevate(Seat(account, "", label, values[login_bench.EMAIL_ENV]), region)
     log.step("%s holds an elevated two-factor session" % label)
     return account
 
@@ -748,6 +1146,14 @@ def member_values(env: Mapping[str, str]) -> dict[str, str] | None:
         login_bench.TOTP_SEED_ENV: seed,
         "code": code,
     }
+
+
+def access_env(env: Mapping[str, str]) -> dict[str, str]:
+    """The environment of the allowlist refresh, without an inherited Cloudflare credential: bench_access uses any it finds instead of binding its own profile, and one minted for another job is refused (bench 2026-12-23, `Authentication error`)."""
+    child = login_bench._with_ci_path(login_bench.base_env(env))
+    for name in CF_CREDENTIAL_NAMES:
+        child.pop(name, None)
+    return child
 
 
 def open_bench(verb: str, region: str, env: Mapping[str, str]) -> Bench:
@@ -777,20 +1183,29 @@ def open_bench(verb: str, region: str, env: Mapping[str, str]) -> Bench:
         )
     subprocess.run(
         [sys.executable, "-m", "rediacc_ci.ops.bench_access", "add-current"],
-        env=login_bench._with_ci_path(login_bench.base_env(env)),
+        env=access_env(env),
         check=False,
     )
     owner = Seat(
-        _sign_in(target.server, values, region, "the owner", state["orgId"]), code, "owner"
+        _sign_in(target.server, values, region, "the owner", state["orgId"]),
+        code,
+        "owner",
+        values[login_bench.EMAIL_ENV],
     )
     store_id = bench_store.store_of(owner.account, state["orgId"])
     if store_id is None:
         raise ProofError(
             "org %s recorded for %s has no store" % (cut(state["orgId"]), region), rc=2
         )
+    refuse_foreign_store(bench_store.list_orgs(owner.account), state, store_id)
     seat = None
     if member is not None:
-        seat = Seat(_sign_in(target.server, member, region, "the member"), member["code"], "member")
+        seat = Seat(
+            _sign_in(target.server, member, region, "the member"),
+            member["code"],
+            "member",
+            member[login_bench.EMAIL_ENV],
+        )
     return Bench(region, state["orgId"], store_id, owner, Mcp(target.server), member=seat)
 
 
@@ -808,7 +1223,7 @@ def _reexec(argv: Sequence[str], region: str) -> int | None:
     profile = bench_preflight.profile_for(role, region)
     if profile in bound:
         return None
-    return subprocess.run(
+    return _run_forwarding(
         [
             sys.executable,
             "-m",
@@ -822,13 +1237,29 @@ def _reexec(argv: Sequence[str], region: str) -> int | None:
             SELF,
             *argv,
         ],
-        env=login_bench._with_ci_path(os.environ),
-        check=False,
-    ).returncode
+        login_bench._with_ci_path(os.environ),
+    )
+
+
+def _run_forwarding(argv: Sequence[str], env: Mapping[str, str]) -> int:
+    """Run the re-executed entry point and pass every caught signal on to it: it holds the cleanup, so this process waits for it instead of killing it."""
+    with subprocess.Popen(list(argv), env=dict(env)) as proc:
+        previous = {
+            sig: signal.signal(sig, lambda signum, _frame: proc.send_signal(signum))
+            for sig in CAUGHT_SIGNALS
+        }
+        try:
+            rc = proc.wait()
+        finally:
+            for sig, handler in previous.items():
+                signal.signal(sig, handler)
+    return rc if rc >= 0 else EXIT_SIGNAL_BASE - rc
 
 
 def _terminated(signum: int, _frame: object) -> typing.NoReturn:
-    """SIGTERM (the runner's step timeout) as an exception, so `main`'s cleanup runs before the process dies."""
+    """A caught signal as an exception, so `main`'s cleanup runs before the process dies; the next ones are ignored, so none cuts that cleanup short."""
+    for sig in CAUGHT_SIGNALS:
+        signal.signal(sig, signal.SIG_IGN)
     raise ProofError("terminated by signal %d" % signum, rc=EXIT_SIGNAL_BASE + signum)
 
 
@@ -840,7 +1271,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     bench = None
     rc = 0
     left: list[str] = []
-    previous = signal.signal(signal.SIGTERM, _terminated)
+    policy_left = False
+    previous = {sig: signal.signal(sig, _terminated) for sig in CAUGHT_SIGNALS}
     try:
         verb, region = parse_args(args)
         rebound = _reexec(args, region)
@@ -852,9 +1284,21 @@ def main(argv: Sequence[str] | None = None) -> int:
         log.error(str(exc))
         rc = exc.rc
     finally:
-        signal.signal(signal.SIGTERM, previous)
-        if bench is not None:
-            left = bench.cleanup()
+        for sig in CAUGHT_SIGNALS:
+            signal.signal(sig, signal.SIG_IGN)
+        try:
+            if bench is not None:
+                policy_left = bench.policy_left()
+                left = bench.cleanup()
+        finally:
+            for sig, handler in previous.items():
+                signal.signal(sig, handler)
+    if policy_left:
+        log.error(
+            "agent-grant %s: the member's temporary rule may still be in the %s agent store's "
+            "policy; remove it on the portal's Permissions page" % (verb, region)
+        )
+        rc = rc or 1
     if left:
         log.error(
             "agent-grant %s: grant(s) %s may still be live on the %s bench: the revoke in the "
