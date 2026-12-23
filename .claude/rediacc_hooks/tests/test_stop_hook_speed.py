@@ -18,7 +18,7 @@ import sys
 import textwrap
 import time
 import types
-from typing import cast
+from typing import Any, cast
 
 import pytest
 
@@ -179,7 +179,7 @@ def test_the_run_memo_reads_the_agents_metas_once(tmp_path, monkeypatch):
     roster = wlfix.import_wl("wl_roster")
     for n in range(5):
         (tmp_path / ("agent-a%d.meta.json" % n)).write_text('{"agentType": "x"}', encoding="utf-8")
-    calls = []
+    calls: list[Any] = []
     real = roster._load_metas
     monkeypatch.setattr(roster, "_load_metas", _spy(calls, real))
     with C.run_memo():
@@ -200,7 +200,7 @@ def test_the_review_index_is_read_once_for_every_repository(repo, monkeypatch):
         sub = repo / "private" / ("s%d" % n)
         sub.mkdir(parents=True)
         git(sub, "init", "-q", "-b", "main")
-    calls = []
+    calls: list[Any] = []
     real = review.review_index
     monkeypatch.setattr(review, "review_index", _spy(calls, real))
     labels = ["console", *("private/s%d" % n for n in range(4))]
@@ -212,7 +212,7 @@ def test_a_review_ledger_is_parsed_once_per_file_state(tmp_path, monkeypatch):
     review = wlfix.import_wl("wl_review")
     path = tmp_path / "clean.jsonl"
     path.write_text("not json\n", encoding="utf-8")
-    calls = []
+    calls: list[Any] = []
     real = review.parse_ledger
     monkeypatch.setattr(review, "parse_ledger", _spy(calls, real))
     for _ in range(3):
@@ -253,7 +253,7 @@ def test_the_parsed_review_records_equal_the_files_and_follow_an_edit(repo, monk
         paths.append(folder / (sha + ".md"))
         review.write_atomic(paths[-1], _record(review, sha, "claim %d" % n))
     review.write_atomic(folder / ("9" * 40 + ".md"), "garbled\n")
-    calls = []
+    calls: list[Any] = []
     real = review.read_review
     monkeypatch.setattr(review, "read_review", _spy(calls, real))
     cold, bad = review.dir_records(folder)
@@ -323,7 +323,7 @@ def test_a_fact_is_dropped_when_the_configuration_it_read_changes(repo):
 
 def test_the_ticks_transcripts_are_read_only_for_the_ticks_asked_about():
     roster = wlfix.import_wl("wl_roster")
-    read = []
+    read: list[Any] = []
     ticks = roster.TickPaths(
         {"t%d" % n: ["agent%d" % n] for n in range(50)},
         _spy(read, lambda workers: {"src/%s.py" % workers[0]}),
