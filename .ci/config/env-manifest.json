@@ -1521,6 +1521,8 @@
       "REDIACC_DEV_BIND",
       "REDIACC_DEV_PORT_BASE",
       "REDIACC_DRILL_RAW_READ",
+      "REDIACC_FULL_RUN_HELD",
+      "REDIACC_FULL_RUN_KIND",
       "REDIACC_GITHOOK_PROCFS",
       "REDIACC_GROWTH_DIR",
       "REDIACC_GUARD_BUDGET_S",
@@ -2165,7 +2167,9 @@
       ".ci/rediacc_ci/core_lease.py": [
         "CI_CORE_LEASE_HELD",
         "CI_RUNNER_HEAVY_WAIT_S",
-        "PYTEST_ADDOPTS"
+        "PYTEST_ADDOPTS",
+        "REDIACC_FULL_RUN_HELD",
+        "REDIACC_FULL_RUN_KIND"
       ],
       ".ci/rediacc_ci/deploy/console_executor.py": [
         "CLOUDFLARE_ACCOUNT_ID",

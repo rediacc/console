@@ -442,7 +442,7 @@ systemctl --user set-property --runtime rediacc.slice CPUWeight=100             
 
 `REDIACC_GATE_PRIORITY=off` keeps a start from setting the weights. `REDIACC_GATE_ONLY_CPUS` names other whole cores for the checks, or `none`.
 
-One full run goes at a time, because two do not fit into memory (20.9 GB each at the peak, 2026-12-23). `core_lease.py full-run` holds the others in a queue: the gate runs of a landing first, then a push check. The VM check of a proof starts only when neither goes or waits, and then holds nobody up, since it takes hours.
+One full check run goes at a time, because two do not fit into memory (20.9 GB each at the peak, 2026-12-23). `core_lease.py full-run` holds the others in a queue: the gate runs of a landing first, then a push check. A full run started inside a full run does not wait. A proof may run beside one: its VM check starts only when no check run goes or waits, and then holds nobody up, since it takes hours.
 
 **After the re-login, once per machine.** The panes that already exist are not moved by the delegation, and tmux needs hooks for new ones:
 

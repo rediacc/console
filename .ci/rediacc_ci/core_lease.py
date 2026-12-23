@@ -32,7 +32,7 @@ CLI (`python3 .ci/rediacc_ci/core_lease.py <verb> ...`). `--max` takes a positiv
       Takes the machine-wide heavy lock (`heavy.lock` beside the tokens), waiting with a message while a heavy gate of ANOTHER checkout holds it (a holder from the same checkout, by working directory, is not waited on), then execs CMD with the lock descriptor inherited, so the lock lives as long as CMD's process tree. Exit 75 when --timeout passes first. The manifest wraps check:deps, check:ci-account-server and build:www in it.
       With `CI_RUNNER_HEAVY_WAIT_S` set (scripts/ci-runner/exec.ts sets it on every gate it runs through this verb), that many seconds is the wait bound when --timeout is absent, the line `core_lease: heavy-lock acquired after N s` goes to stderr the moment the lock is taken (or bypassed), and the runner starts the gate's kill timer there rather than at spawn; a wait past the bound also prints `waited N s for the heavy lock held by <checkout> (pid P)`.
   full-run [--kind land|push|proof] -- CMD...
-      Waits until no other full check run is going on this machine, a landing before a push check before a proof, then runs CMD and returns its exit code. `$REDIACC_FULL_RUN_KIND` overrides --kind. A full run inside a full run does not wait. A proof gives its turn back as it starts: it waits for the others, and none waits for it. `status` names the running one and the queue.
+      Waits for this run's turn, then runs CMD and returns its exit code. One full check run goes at a time on this machine, a landing before a push check before a proof. A proof may run beside one: it starts when no other goes or waits and gives its turn back at once, so none waits for it. A full run inside a full run, a proof included, does not wait: CMD gets `$REDIACC_FULL_RUN_HELD` with this process's id, and a nested run believes it only while that process lives. `$REDIACC_FULL_RUN_KIND` overrides --kind. `status` names the running one and the queue.
   pytest --real PYTEST [-- ARGS...]
       The session pytest wrapper's verb (.ci/bootstrap.sh writes the wrapper). With `CI_CORE_LEASE_HELD` set, or for --version/-V/-VV/--help/-h, execs PYTEST untouched. Otherwise reads xdist's `-n` from ARGS and `PYTEST_ADDOPTS` (`-n N` asks for up to N tokens, `-n auto` and `-n logical` for the whole pool, no `-n` or `-n 0` for one), waits for at least one token, rewrites `-n` to the grant k, and execs PYTEST like `run`.
   broker [--label L]
@@ -108,6 +108,9 @@ FULL_RUN_OWNER = "running.owner"
 FULL_RUN_KINDS = ("land", "push", "proof")
 FULL_RUN_KIND_ENV = "REDIACC_FULL_RUN_KIND"
 FULL_RUN_HELD_ENV = "REDIACC_FULL_RUN_HELD"
+# The two lines a waiting run prints. The land runner reads them (worktree_land_run.py `_StartMarks`), so the wait counts against none of its bounds.
+FULL_RUN_WAITING = "waiting for this full run's turn"
+FULL_RUN_TURN = "this full run's turn came"
 FULL_RUN_POLL_S = 0.5
 CORE_TYPE_FILE = pathlib.Path("/sys/devices/cpu_core/cpus")
 MACHINE_CPUS_FILE = pathlib.Path("/sys/fs/cgroup/cpuset.cpus.effective")
@@ -993,7 +996,7 @@ def _lockable(fd: int) -> bool:
 
 
 class FullRunQueue:
-    """One full check run at a time on this machine: a landing before a push check before a proof, and within a kind first come, first served. Two at once do not fit into memory (20.9 GB each at the peak, 2026-12-23).
+    """One full check run at a time on this machine: a landing before a push check before a proof, and within a kind first come, first served. Two at once do not fit into memory (20.9 GB each at the peak, 2026-12-23). A proof only waits here: `_cmd_full_run` gives its turn back as it starts, so one check run may go beside it.
 
     A waiting run is a file `<rank>-<arrival>-<pid>.wait` its process keeps locked, so a run that dies while waiting leaves the queue by itself; the running one holds `running.lock` the same way."""
 
@@ -1039,6 +1042,7 @@ class FullRunQueue:
         draft.rename(mine)
         lock = os.open(self.dir / FULL_RUN_LOCK, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o600)
         said = ""
+        began = time.monotonic()
         try:
             while True:
                 queue = [p.name for p in self.waiting()]
@@ -1058,6 +1062,8 @@ class FullRunQueue:
         finally:
             mine.unlink(missing_ok=True)
             os.close(ticket)
+        if said:
+            say("%s after %.0f s" % (FULL_RUN_TURN, time.monotonic() - began))
         with contextlib.suppress(OSError):
             _write_json_atomic(
                 self.dir / FULL_RUN_OWNER,
@@ -1073,7 +1079,15 @@ class FullRunQueue:
             if owner is not None
             else "the next full run is starting"
         )
-        return "waiting for this full run's turn: %s; %d ahead in the queue" % (running, ahead)
+        return "%s: %s; %d ahead in the queue" % (FULL_RUN_WAITING, running, ahead)
+
+
+def _turn_is_held(value: str) -> bool:
+    """Whether the full run named by `value` (`<pid namespace>:<pid>`, set by `_cmd_full_run`) still goes, so a run started under it has its turn. A process that outlives its full run keeps the variable and queues like any other. A name from another pid namespace cannot be checked here and is believed: waiting for its own parent would never end."""
+    namespace, _, pid = value.partition(":")
+    if not pid.isdigit():
+        return False
+    return namespace != pid_namespace() or _alive(int(pid))
 
 
 def _cmd_full_run(pool: Pool, ns: argparse.Namespace) -> int:
@@ -1085,15 +1099,16 @@ def _cmd_full_run(pool: Pool, ns: argparse.Namespace) -> int:
         _err("full-run needs a kind (%s) and a command after --" % ", ".join(FULL_RUN_KINDS))
         return EXIT_USAGE
     # A full run started by a full run has its turn already; waiting for its own parent would never end.
-    if os.environ.get(FULL_RUN_HELD_ENV):
+    if _turn_is_held(os.environ.get(FULL_RUN_HELD_ENV, "")):
         return _run_child(cmd, os.environ)
     lock = FullRunQueue(pool.directory).enter(kind, os.path.realpath(os.getcwd()), _err)
+    env = {**os.environ, FULL_RUN_HELD_ENV: "%s:%d" % (pid_namespace(), os.getpid())}
     if kind == "proof":
         # The VM check of a proof takes hours, and a landing never waits for one (operator ruling ASKED:2026-12-21T19:58Z): it only starts when no other full run goes or waits.
         os.close(lock)
-        return _run_child(cmd, os.environ)
+        return _run_child(cmd, env)
     try:
-        return _run_child(cmd, {**os.environ, FULL_RUN_HELD_ENV: "1"})
+        return _run_child(cmd, env)
     finally:
         os.close(lock)
 

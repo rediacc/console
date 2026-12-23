@@ -6,12 +6,15 @@ Batch 2875 (2026-12-21) ran `ci --only <129 gates>` for the whole 5400 s check b
 from __future__ import annotations
 
 import json
+import os
+import pathlib
 import subprocess
 import sys
 import time
 
 import pytest
 
+from rediacc_ci import core_lease
 from rediacc_ci.dev import land_delta
 from rediacc_ci.dev import land_queue as lq
 from rediacc_ci.dev import worktree_land_run as run
@@ -51,7 +54,13 @@ if mode == "selftest_slow":
     time.sleep(1.5)
     print(LEASE, file=sys.stderr, flush=True)
     print("ci-runner: pid 4242; `kill -TERM 4242` stops this run without a receipt", file=sys.stderr, flush=True)
-if mode == "never":
+if mode.startswith("queued"):
+    print("core_lease: waiting for this full run's turn: a full push run is going; 0 ahead in the queue", file=sys.stderr, flush=True)
+    time.sleep(2)
+    print("core_lease: waiting for this full run's turn: the next full run is starting; 0 ahead in the queue", file=sys.stderr, flush=True)
+    time.sleep(1)
+    print("core_lease: this full run's turn came after 3 s", file=sys.stderr, flush=True)
+if mode in ("never", "queued_never"):
     time.sleep(60)
 if mode == "late":
     time.sleep(1.5)
@@ -128,6 +137,66 @@ def test_control_a_run_that_settles_slowly_is_never_cut(tmp_path, live, monkeypa
     assert result.finished, result
     assert not result.stalled, result
     assert result.verdicts == {"g1": "ok", "g2": "ok", "g3": "ok"}, result
+
+
+def test_the_wait_for_the_full_run_turn_counts_against_no_bound(tmp_path, live, monkeypatch):
+    """A landing's gate run may wait a whole push check long before its first gate starts; cut as stalled, it left its gates unjudged."""
+    monkeypatch.setattr(run, "GATE_STALL", 1.0)
+    monkeypatch.setattr(run, "CHECK_TIMEOUT", 2.5)
+    lines: list[str] = []
+    gates, runs = stub_gates(tmp_path, live, ["queued"], lines)
+    result = gates.run_only(["g1"])
+    assert runs() == 1, lines
+    assert (result.finished, result.verdicts) == (True, {"g1": "ok"}), result
+    # CONTROL: once its turn came, a run that settles nothing is cut as before.
+    other = tmp_path / "other"
+    other.mkdir()
+    gates, _runs = stub_gates(other, live, ["queued_never"], lines)
+    began = time.monotonic()
+    result = gates.run_only(["g1"])
+    assert result.stalled, result
+    assert 3.0 < time.monotonic() - began < 30
+
+
+def test_every_gate_run_of_a_landing_waits_its_turn(live, monkeypatch):
+    """The checkout form as well as the pinned one, for a batch and for a single lease, or a landing overlaps a push check."""
+    real = run.GATES
+    queue = live / run.CORE_LEASE_REL
+    queue.parent.mkdir(parents=True)
+    queue.touch()
+    ran: list[str] = []
+
+    def record(_live, command, *_a, **_kw):
+        ran.append(command)
+        return subprocess.CompletedProcess([], 0, '{"exitCode": 0, "gates": []}', "")
+
+    monkeypatch.setattr(run, "_gate_bash", record)
+    gates = run.Gates(live, real._replace(lock="", exempt=""), lambda _line: None)
+    gates.run_only(["g1"])
+    gates.run_only(["g1"], at="abc")
+    listed = subprocess.CompletedProcess([], 0, '{"ids": ["g1"]}', "")
+    monkeypatch.setattr(run, "_bash", lambda *_a, **_kw: listed)
+    ran.append(run.landing_narrow(live, "npm run ci -- --narrow", gates.commands, print, ["a"]))
+    unread = subprocess.CompletedProcess([], 1, "", "broken")
+    monkeypatch.setattr(run, "_bash", lambda *_a, **_kw: unread)
+    ran.append(run.landing_narrow(live, "npm run ci -- --narrow", gates.commands, print, ["a"]))
+    assert len(ran) == 4
+    for command in ran:
+        assert "core_lease.py full-run --kind land -- " in command, command
+    # The solo reruns of single gates run side by side in one scope and take no turn (land_confirm.py reads `only`).
+    assert "full-run" not in real.only
+
+
+def test_the_queued_form_of_a_gate_run_starts_with_its_assignments(tmp_path):
+    """`full-run` takes a command, and the `only` form starts with `NAME=value`: `env` reads them."""
+    env = {**os.environ, core_lease.DIR_ENV: str(tmp_path / "pool")}
+    env.pop(core_lease.FULL_RUN_HELD_ENV, None)
+    root = pathlib.Path(core_lease.__file__).resolve().parents[2]
+    probe = "%sREDIACC_RUN_WEIGHT=16 sh -c 'echo $REDIACC_RUN_WEIGHT'" % run.GATES.turn
+    done = subprocess.run(
+        ["bash", "-c", probe], cwd=root, env=env, capture_output=True, text=True, check=False
+    )
+    assert (done.returncode, done.stdout) == (0, "16\n"), done.stderr
 
 
 def test_the_runner_output_is_copied_to_the_queue_log_dir(tmp_path, live, monkeypatch):

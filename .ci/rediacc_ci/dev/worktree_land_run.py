@@ -29,6 +29,7 @@ import time
 import types
 from typing import Any, NamedTuple
 
+from rediacc_ci import core_lease
 from rediacc_ci.ci import gate_model
 
 # land_resolvers imports this module back for the gen-docs predicates; both read each other only at call time.
@@ -1748,8 +1749,13 @@ def json_command(narrow, paths=None):
     return command
 
 
+def _turn(live, commands):
+    """`commands.turn` in a checkout that carries the queue it calls (core_lease.py), "" in one that does not (a test's own small repository), whose runner then starts at once."""
+    return commands.turn if (pathlib.Path(live) / CORE_LEASE_REL).is_file() else ""
+
+
 def landing_narrow(live, narrow, gates, emit, paths=None):
-    """The narrow command a single-lease landing runs: `narrow`'s own set (`<narrow> --print --json`, or `<narrow> --touched --print --json --paths <lease files>` when `paths` names the lease's files; its `ids`) less the network and clock gates a landing never runs (`Gates.landing`, the filter the batch's `Gates.selects` applies), as `<gates.only> --only <ids>`; None when nothing is left, which the caller reads as nothing to run. `gates` None returns `narrow` unchanged (a test's stand-in). A set that cannot be read is named and `narrow` runs uncut by the landing filter, over the lease's own paths when `paths` names them (the scope the lease's changes reach), so a selection failure runs more of the lease's gates, never fewer."""
+    """The narrow command a single-lease landing runs: `narrow`'s own set (`<narrow> --print --json`, or `<narrow> --touched --print --json --paths <lease files>` when `paths` names the lease's files; its `ids`) less the network and clock gates a landing never runs (`Gates.landing`, the filter the batch's `Gates.selects` applies), as `<gates.turn><gates.only> --only <ids>`; None when nothing is left, which the caller reads as nothing to run. `gates` None returns `narrow` unchanged (a test's stand-in). A set that cannot be read is named and `narrow` runs uncut by the landing filter, over the lease's own paths when `paths` names them (the scope the lease's changes reach), so a selection failure runs more of the lease's gates, never fewer."""
     # `paths`: the lease's own changed paths (`_lease_paths`). Without them `--narrow` reads every commit since the last ci:quick receipt plus that receipt's fails (scripts/ci-runner/run.ts), so landing a two-file lease on 2026-12-19 selected 374 gates and ran them over the base and again after the picks; `--touched --paths` selects from the lease alone, as the queue's batches already do (PLAN-land-queue-speed.md LS9). `--paths` is variadic, so it stays last.
     scope = " --paths " + " ".join(shlex.quote(p) for p in paths) if paths else ""
     head = narrow + (" --touched" if paths else "")
@@ -1764,7 +1770,7 @@ def landing_narrow(live, narrow, gates, emit, paths=None):
             % (head, done.returncode, excerpt)
         )
         # Still over the lease's own paths (review bc63d27b.1): the bare narrow would fall back to every commit since the last receipt.
-        return head + scope
+        return _turn(live, gates) + head + scope
     kept = Gates(live, gates, emit).landing(ids)
     dropped = [gate for gate in ids if gate not in kept]
     emit(
@@ -1773,7 +1779,7 @@ def landing_narrow(live, narrow, gates, emit, paths=None):
     )
     if not kept:
         return None
-    return "%s --only %s" % (gates.only, ",".join(kept))
+    return "%s%s --only %s" % (_turn(live, gates), gates.only, ",".join(kept))
 
 
 def gate_verdicts(text):
@@ -2161,13 +2167,27 @@ def _append_log(log_path, text):
 
 
 class _StartMarks:
-    """What the output pump has seen of a gate run's start: the monotonic time of the first `core lease:` line (None before it) and whether a `ci-runner: pid` or `started at` line came after it."""
+    """What the output pump has seen of a gate run's start: the monotonic time of the first `core lease:` line (None before it), whether a `ci-runner: pid` or `started at` line came after it, and the time the run stood in the full-run queue (core_lease.py `full-run`)."""
 
     def __init__(self):
         self.lease_at = None
         self.started = False
+        # (seconds of the waits that ended, when the present wait began or None), one tuple so the watching thread never reads half an update.
+        self._queue: tuple[float, float | None] = (0.0, None)
+
+    def queued(self) -> float:
+        """Seconds spent waiting for the full-run turn so far: no gate can settle in them, so no bound of the run counts them."""
+        ended, since = self._queue
+        return ended + (time.monotonic() - since if since is not None else 0.0)
 
     def see(self, line):
+        if core_lease.FULL_RUN_WAITING in line:
+            if self._queue[1] is None:
+                self._queue = (self._queue[0], time.monotonic())
+            return
+        if core_lease.FULL_RUN_TURN in line:
+            self._queue = (self.queued(), None)
+            return
         if self.started:
             return
         if self.lease_at is None:
@@ -2188,7 +2208,7 @@ class _StartMarks:
 
 
 def _watch(proc, report, limit, bound, marks=None, start_bound=0.0):
-    """Wait for `proc`; "timed_out" past `limit` seconds, "stalled" past `bound` seconds while `report` holds no `gate` row, "stalled_start" when `marks` saw the `core lease:` line more than `start_bound` seconds ago and no start line after it (the group is stopped in all three cases), "" when it ended by itself."""
+    """Wait for `proc`; "timed_out" past `limit` seconds, "stalled" past `bound` seconds while `report` holds no `gate` row, "stalled_start" when `marks` saw the `core lease:` line more than `start_bound` seconds ago and no start line after it (the group is stopped in all three cases), "" when it ended by itself. The time `marks` saw the run wait in the full-run queue counts against no bound."""
     began = time.monotonic()
     bounds = [b for b in (bound, start_bound if marks is not None else 0) if b]
     poll = min(GATE_STALL_POLL, max(min(bounds) / 5, 0.05)) if bounds else GATE_STALL_POLL
@@ -2199,7 +2219,7 @@ def _watch(proc, report, limit, bound, marks=None, start_bound=0.0):
             return ""
         except subprocess.TimeoutExpired:
             pass
-        spent = time.monotonic() - began
+        spent = time.monotonic() - began - (marks.queued() if marks is not None else 0.0)
         ended = ""
         if limit and spent >= limit:
             ended = "timed_out"
@@ -3662,14 +3682,17 @@ class GateCommands(NamedTuple):
     pinned: str = ""
     # QS1 of PLAN-land-queue-speed-2.md: with a `pinned` form, read the base after the picks and only for the gates red there (`_lazy_base`), in a copy pinned at the pre-pick HEAD; no base gate runs before the picks. False (a test's stand-in, and the default) keeps the eager base.
     lazy_base: bool = False
+    # Put before the `only` form and a narrow run, so a landing's gate run waits its turn (core_lease.py `full-run`); `pinned` carries its own. "" is a runner with no queue (a test's stand-in, and the default). The solo runs of land_confirm.py read `only` alone: they rerun single gates side by side and are no full run.
+    turn: str = ""
 
 
 # scripts/ci-runner/quick-clone.ts LAND_BASE_UNAVAILABLE_EXIT: the pinned copy could not be set up and nothing ran.
 PINNED_UNAVAILABLE = 75
 # The batch's gate runs (the base, the cycle, the blame halving) take ci:quick's CPU share in the heavy pool (`REDIACC_SCOPE_CPU_WEIGHT`, read by lease_weight.py), so a landing is not starved by the lease runs beside it; `REDIACC_RUN_WEIGHT` is the run's weight in the shared core grant, read by core_lease.py at run registration, so a gate run is not held to one floor's share of the cores either.
 CPU_WEIGHT_PREFIX = "REDIACC_SCOPE_CPU_WEIGHT=1000 REDIACC_RUN_WEIGHT=16 "
-# A batch's own full runs go before a push check (core_lease.py `full-run`).
-FULL_RUN = "python3 .ci/rediacc_ci/core_lease.py full-run --kind land -- "
+# Every gate run of a landing waits its turn and goes before a waiting push check (core_lease.py `full-run`): one full check run at a time on this machine.
+CORE_LEASE_REL = ".ci/rediacc_ci/core_lease.py"
+FULL_RUN = "python3 %s full-run --kind land -- " % CORE_LEASE_REL
 # Read at call time, so a test of a caller (`worktree_lease`) plants its own.
 GATES = GateCommands(
     only=CPU_WEIGHT_PREFIX + "npm run ci --",
@@ -3677,6 +3700,8 @@ GATES = GateCommands(
     + FULL_RUN
     + "python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . npx tsx scripts/ci-runner/quick-clone.ts --land-base",
     lazy_base=True,
+    # `env`, because the `only` form starts with assignments and full-run takes a command.
+    turn=FULL_RUN + "env ",
 )
 GREEN_MARKER = "rediacc-land-green.json"
 # The one gate that reads the change set itself and runs less for a smaller one (scripts/gates/check-guard-mutations.ts `changeSet`).
@@ -4007,7 +4032,10 @@ class Gates:
         # A pinned base run above keeps the gate's own base: it answers whether the tree before the picks was red at all.
         scoped = self._scope_base if SCOPED_GATE in ids else ""
         return self._run_only(
-            ids, ("CI_RUNNER_BASE=%s " % shlex.quote(scoped) if scoped else "") + self.commands.only
+            ids,
+            ("CI_RUNNER_BASE=%s " % shlex.quote(scoped) if scoped else "")
+            + _turn(self.live, self.commands)
+            + self.commands.only,
         )
 
     def _run_only(self, ids, prefix) -> GateRun:

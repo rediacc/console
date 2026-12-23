@@ -111,15 +111,54 @@ def test_a_running_proof_holds_no_landing_and_no_push_check_up(tmp_path):
     assert _log(tmp_path)[-1] == "end proof"
 
 
+INNER = [sys.executable, str(MODULE), "full-run", "--kind", "push", "--", "true"]
+
+
 def test_a_full_run_inside_a_full_run_does_not_wait_for_its_parent(tmp_path):
-    inner = [sys.executable, str(MODULE), "full-run", "--kind", "push", "--", "true"]
     done = subprocess.run(
-        [sys.executable, str(MODULE), "full-run", "--kind", "land", "--", *inner],
+        [sys.executable, str(MODULE), "full-run", "--kind", "land", "--", *INNER],
         env=_env(tmp_path / "pool"),
         timeout=ANSWER_S,
         check=False,
     )
     assert done.returncode == 0
+
+
+def test_a_full_run_inside_a_proof_does_not_wait_for_the_run_beside_it(tmp_path):
+    """A proof runs beside a push check that started after it; a full run the proof starts has its turn from the proof."""
+    begin = tmp_path / "begin"
+    body = (
+        "import subprocess\n"
+        "while not pathlib.Path(%r).exists(): time.sleep(0.02)\n"
+        "sys.exit(subprocess.run(%r, timeout=%r).returncode)" % (str(begin), INNER, ANSWER_S / 3)
+    )
+    proof = _start(tmp_path, "proof", "proof", body)
+    _until(lambda: _log(tmp_path) == ["start proof"], "the proof did not start")
+    push_body = "while not pathlib.Path(%r).exists(): time.sleep(0.02)" % str(tmp_path / "go")
+    push = _start(tmp_path, "push", "push", push_body)
+    _until(lambda: "start push" in _log(tmp_path), "the push check did not start beside the proof")
+    begin.touch()
+    assert proof.wait(ANSWER_S) == 0
+    assert push.poll() is None
+    (tmp_path / "go").touch()
+    assert push.wait(ANSWER_S) == 0
+
+
+@pytest.mark.parametrize("held", ["1", "ended"])
+def test_a_turn_counts_only_while_the_run_that_gave_it_goes(tmp_path, held):
+    """A daemon a full run left behind keeps the variable, and so may a shell; neither jumps the queue."""
+    if held == "ended":
+        gone = subprocess.Popen(["true"])
+        gone.wait()
+        held = "%s:%d" % (core_lease.pid_namespace(), gone.pid)
+    first = _holding(tmp_path)
+    second = _start(tmp_path, "push", "second", **{core_lease.FULL_RUN_HELD_ENV: held})
+    _until(lambda: _queued(tmp_path) == 1, "the second run did not queue")
+    (tmp_path / "go").touch()
+    assert [first.wait(ANSWER_S), second.wait(ANSWER_S)] == [0, 0]
+    said = (tmp_path / "said-second").read_text()
+    assert core_lease.FULL_RUN_WAITING in said
+    assert core_lease.FULL_RUN_TURN in said
 
 
 def test_a_process_the_run_leaves_behind_does_not_keep_the_queue_shut(tmp_path):
