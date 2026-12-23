@@ -567,12 +567,18 @@ def _argument_only(write, cwd, cmd, depth=0):
 def _findings(cmd, cwd, records, depth=0, suites=True, follow=True):
     """Every hand write in `cmd` as `(path, how)`. With `suites`, a tracked hook suite's run yields only the writes its edit adds."""
     suite_runs = set()
+    # One answer per run: `_argument_only` reads nothing of the write but its run, and an unlisted command has one "unread" record per word (R20261223.4: 71 walks of one script for one command ran past the guard's time budget). `records` keeps every run alive, so an id names one run.
+    argument_runs: dict[int, bool] = {}
     for write in records:
         of_run = write.how == "interpreter" and write.run is not None and suites
         if of_run and _suite_head(shellscan.script_target(write.run, cwd, cmd)) is not None:
             continue
-        if write.how == "unread" and _argument_only(write, cwd, cmd, depth):
-            continue
+        if write.how == "unread":
+            key = id(write.run)
+            if key not in argument_runs:
+                argument_runs[key] = _argument_only(write, cwd, cmd, depth)
+            if argument_runs[key]:
+                continue
         if write.how in _WRITES and (
             _lands(write.path, cwd)
             or _write_rules.may_land(write.path, write.run, PROTECTED, lambda p: _lands(p, cwd))

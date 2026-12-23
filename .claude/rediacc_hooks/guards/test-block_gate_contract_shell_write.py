@@ -18,7 +18,9 @@ import tempfile
 
 import _hookpath
 
+from rediacc_hooks import shellscan
 from rediacc_hooks.guards import _edit_suite
+from rediacc_hooks.guards import block_gate_contract_shell_write as GUARD
 
 _SPEC = importlib.util.spec_from_file_location(
     "gate_contract_edit_suite", pathlib.Path(__file__).with_name("test-block_gate_contract_edit.py")
@@ -534,6 +536,40 @@ ARGUMENTS += [
 ]
 
 
+# R20261223.4: a run of a script the tables do not list hands over one "unread" record per word, and each one read and walked the whole script again: 71 walks for the command of 2026-12-23T19:23:54Z, past the 20 s budget, so the command went through unjudged.
+WALKED = "scripts/walked.py"
+WALKED_CALLS = 8
+
+
+def walk_failures():
+    """Judge one command of WALKED_CALLS calls of a script by path and count the walks of the script's own text: at least one, or the count proves nothing, and at most one per call. The number of failures."""
+    text = "print('walked')\n"
+    (CHECKOUT / WALKED).write_text(text, encoding="utf-8")
+    call = "./%s --add me 'a note' --lease 0123abcd +60 worker:a1 note" % WALKED
+    cmd = " && ".join([call] * WALKED_CALLS)
+    records = shellscan.write_records(cmd, str(CHECKOUT))
+    words = sum(1 for r in records if r.how == "unread")
+    walks = []
+    real = shellscan.write_records
+
+    def counting(source, *args, **kwargs):
+        if source == text:
+            walks.append(source)
+        return real(source, *args, **kwargs)
+
+    shellscan.write_records = counting
+    try:
+        found = list(GUARD._findings(cmd, str(CHECKOUT), records))
+    finally:
+        shellscan.write_records = real
+    ok = words > WALKED_CALLS and 1 <= len(walks) <= WALKED_CALLS and not found
+    print(
+        "%s one script walk per run: %d run(s), %d word(s), %d walk(s), %d finding(s)"
+        % ("PASS" if ok else "FAIL", WALKED_CALLS, words, len(walks), len(found))
+    )
+    return 0 if ok else 1
+
+
 def main():
     _checkout()
     style = _edit_suite.Style(says="BLOCKED", width=58, rc=True)
@@ -541,6 +577,7 @@ def main():
         _edit_suite.judge(
             "block_gate_contract_shell_write", EDIT_SUITE.SHELL + SCRIPTS + ARGUMENTS, style
         )
+        + walk_failures()
     )
 
 
