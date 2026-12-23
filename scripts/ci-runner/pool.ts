@@ -331,11 +331,13 @@ export const BORROW_WALL_MS = 60_000;
 export const RECLAIM_POLL_MS = 2_000;
 
 /**
- * LOAD-AWARE ADMISSION (PLAN-ciquick-cpu L1). The core lease counts only its own clients, so writers, builds and another tree's run raise the machine's load beyond it (2026-11-21: load 39 on 24 cores). While the 1-minute load average exceeds `cores x (1 + margin)` the pool starts no gate, for at most `maxWaitMs` from the first hold; past the bound it starts gates again and stays released until the load has fallen under the line once, so a machine that never calms costs one bounded wait, not one per gate.
+ * LOAD-AWARE ADMISSION (PLAN-ciquick-cpu L1). The reading is the run's own CPU stall where the kernel gives one (`stall`, stall-gate.ts), else the load average, and what follows is why the second one is read. The core lease counts only its own clients, so writers, builds and another tree's run raise the machine's load beyond it (2026-11-21: load 39 on 24 cores). While the 1-minute load average exceeds `cores x (1 + margin)` the pool starts no gate, for at most `maxWaitMs` from the first hold; past the bound it starts gates again and stays released until the load has fallen under the line once, so a machine that never calms costs one bounded wait, not one per gate.
  */
 export interface LoadGate {
-  /** The 1-minute load average; undefined when the machine reports none, which never holds. A seam: the selftest passes a fake. */
+  /** The 1-minute load average, or under `stall` the run's own CPU stall in percent; undefined when the machine reports none, which never holds. A seam: the selftest passes a fake. */
   read: () => number | undefined;
+  /** Set when `read` is the run's own stall: the percent a start waits above, and the file named in the message. `cores` and `margin` then bound nothing. */
+  stall?: { limitPct: number; source: string };
   cores: number;
   /** Fraction of `cores` the load may exceed before a start waits (default LOAD_MARGIN). */
   margin?: number;
@@ -362,7 +364,7 @@ export interface LoadWaitState {
 /** Polls of silence after which a running hold clock is dropped (the pool only reads the load while a gate is ready). */
 const LOAD_GAP_POLLS = 5;
 
-/** One reading's verdict: `wait` holds every start, `go` admits. `own` is the cores this run's own gates hold: the system-wide load average includes them, so they are taken off the reading and a sized-to-machine run never holds itself back (review c2c50947.2); the reservation stands in for the cores the gates burn (the run cannot read a gate's own CPU), so a gate that holds more than it uses makes the external load read low by the difference, the price of never counting the run's own work as foreign (review d775d774.2). Pure apart from `state` and `gate.say`. */
+/** One reading's verdict: `wait` holds every start, `go` admits. `own` is the cores this run's own gates hold: the system-wide load average includes them, so they are taken off the reading and a sized-to-machine run never holds itself back (review c2c50947.2); the reservation stands in for the cores the gates burn (the run cannot read a gate's own CPU), so a gate that holds more than it uses makes the external load read low by the difference, the price of never counting the run's own work as foreign (review d775d774.2). A stall is the run's own by definition, so nothing is taken off it. Pure apart from `state` and `gate.say`. */
 export function loadVerdict(
   gate: LoadGate,
   state: LoadWaitState,
@@ -370,12 +372,17 @@ export function loadVerdict(
   own = 0
 ): 'go' | 'wait' {
   const raw = gate.read();
-  const load = raw === undefined ? undefined : Math.max(0, raw - Math.max(0, own));
+  const stall = gate.stall;
+  const off = stall === undefined ? Math.max(0, own) : 0;
+  const load = raw === undefined ? undefined : Math.max(0, raw - off);
   const gap = (gate.pollMs ?? LOAD_POLL_MS) * LOAD_GAP_POLLS;
   if (state.seen !== undefined && now - state.seen > gap) state.since = undefined;
   state.seen = now;
   const margin = gate.margin ?? LOAD_MARGIN;
-  const limit = gate.cores * (1 + margin);
+  const limit = stall?.limitPct ?? gate.cores * (1 + margin);
+  const unit = stall === undefined ? '' : '%';
+  const what = stall === undefined ? 'load' : "the run's own CPU stall";
+  const basis = stall?.source ?? `${gate.cores} cores + ${Math.round(margin * 100)}%`;
   if (load === undefined || !(load > limit)) {
     state.since = undefined;
     state.expired = false;
@@ -386,13 +393,13 @@ export function loadVerdict(
   if (state.since === undefined) {
     state.since = now;
     gate.say?.(
-      `ci-runner: load ${load.toFixed(1)} exceeds ${limit.toFixed(1)} (${gate.cores} cores + ${Math.round(margin * 100)}%); holding gate starts for up to ${Math.round(maxWait / 1000)} s`
+      `ci-runner: ${what} ${load.toFixed(1)}${unit} exceeds ${limit.toFixed(1)}${unit} (${basis}); holding gate starts for up to ${Math.round(maxWait / 1000)} s`
     );
   }
   if (now - state.since >= maxWait) {
     state.expired = true;
     gate.say?.(
-      `ci-runner: load ${load.toFixed(1)} still above ${limit.toFixed(1)} after ${Math.round(maxWait / 1000)} s; starting gates anyway`
+      `ci-runner: ${what} ${load.toFixed(1)}${unit} still above ${limit.toFixed(1)}${unit} (${basis}) after ${Math.round(maxWait / 1000)} s; starting gates anyway`
     );
     return 'go';
   }

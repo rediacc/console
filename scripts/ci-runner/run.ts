@@ -225,6 +225,7 @@ import {
   schedulerSelftest,
   virtualClock,
 } from './sim';
+import { LOAD_GATE_ENV, loadReading, STALL_LIMIT_PCT } from './stall-gate';
 import { cacheDirFor } from './typecheck-cache-dir';
 import { unitsFrom } from './unit-enumerators';
 import { leaseBase as recordedLeaseBase } from './verify-changed';
@@ -2941,12 +2942,15 @@ interface ListRow {
   cores?: GateSpec['cores'];
 }
 
-/** The load gate of a run: only a run sized to the machine (no `--jobs`, no grant it was launched under) waits on the machine's load; a width someone chose, or a nested runner under a grant, is a ceiling the caller owns (review c2c50947.3). */
-function loadGateFor(jobs: number | undefined, granted: boolean): LoadGate | undefined {
+/** The load gate of a run: only a run sized to the machine (no `--jobs`, no grant it was launched under) waits on a load reading (stall-gate.ts: its own CPU stall, else the machine's load average); a width someone chose, or a nested runner under a grant, is a ceiling the caller owns (review c2c50947.3). */
+function loadGateFor(
+  jobs: number | undefined,
+  granted: boolean,
+  reading: () => ReturnType<typeof loadReading> = loadReading
+): LoadGate | undefined {
   if (jobs !== undefined || granted) return undefined;
   return {
-    read: () => os.loadavg()[0],
-    cores: Math.max(1, os.availableParallelism()),
+    ...reading(),
     say: (m) => process.stderr.write(`${m}\n`),
   };
 }
@@ -5449,7 +5453,8 @@ async function selftest(): Promise<number> {
       );
       os.loadavg = poisonedLoadavg;
       const poisonSeen = restoreOnThrow(
-        () => loadGateFor(undefined, false)?.read(),
+        () =>
+          loadGateFor(undefined, false, () => loadReading({ [LOAD_GATE_ENV]: 'loadavg' }))?.read(),
         unpoisonLoadavg
       );
       const poisonReads = realReads;
@@ -5581,6 +5586,99 @@ async function selftest(): Promise<number> {
           loadGateFor(undefined, true) === undefined,
         'the load gate is built only for a run with no --jobs and no inherited grant'
       );
+      // THE RUN'S OWN STALL (stall-gate.ts), with the machine's load at twice its cores in every case: a run whose own tasks get their CPU starts at once; one whose tasks wait is held, at most the bound; and without a figure, or under the switch, the load average holds as it always did. The files are a map, so no real scope is read.
+      {
+        const SLICE = '/user.slice/rediacc.slice/rediacc-gate.slice';
+        const SCOPE = `${SLICE}/run-p1-i2.scope`;
+        const DIR = `/sys/fs/cgroup${SCOPE}`;
+        const psi = (avg10: string): string =>
+          `some avg10=${avg10} avg60=99.00 avg300=99.00 total=1\nfull avg10=99.00 avg60=0.00 avg300=0.00 total=1\n`;
+        // A gate's own cgroup below the scope, so the walk up to it is part of every case, and a slice above it at full stall with a limit of its own, which holds every other check run too and must never be the one read.
+        const tree = (pressure: string): Record<string, string> => ({
+          '/proc/self/cgroup': `0::${SCOPE}/child\n`,
+          [`${DIR}/memory.max`]: '26251100160\n',
+          [`${DIR}/cpu.pressure`]: pressure,
+          [`/sys/fs/cgroup${SLICE}/memory.max`]: '26251100160\n',
+          [`/sys/fs/cgroup${SLICE}/cpu.pressure`]: psi('100.00'),
+        });
+        const stallRun = async (
+          files: Record<string, string>,
+          env: NodeJS.ProcessEnv = {},
+          at: (now: number) => Record<string, string> = () => files
+        ): Promise<{ startedAt: number; said: string[] }> => {
+          const clock = virtualClock();
+          const real = os.loadavg;
+          const twice = 2 * Math.max(1, os.availableParallelism());
+          os.loadavg = () => [twice, twice, twice];
+          try {
+            const built = loadGateFor(undefined, false, () =>
+              loadReading(env, (f) => {
+                const text = at(clock.now())[f];
+                if (text === undefined) throw new Error(`ENOENT ${f}`);
+                return text;
+              })
+            );
+            const said: string[] = [];
+            let startedAt = Number.NaN;
+            await runPool([syntheticSpec('selftest:stall-a', 'true')], {
+              jobs: 4,
+              heavyLimit: 1,
+              failFast: false,
+              durations: new Map(),
+              load: built === undefined ? undefined : { ...built, say: (m) => said.push(m) },
+              clock,
+              exec: async () => {
+                startedAt = clock.now();
+                return { code: 0, stdout: '', stderr: '', ms: 1 };
+              },
+            });
+            return { startedAt, said };
+          } finally {
+            os.loadavg = real;
+          }
+        };
+        const free = await stallRun(tree(psi('0.40')));
+        require_(
+          free.startedAt === 0 && free.said.length === 0,
+          `a run whose own tasks do not wait must start its gates whatever the machine's load, got ${JSON.stringify(free)}`
+        );
+        const starved = await stallRun(tree(psi(`${STALL_LIMIT_PCT + 5}.00`)));
+        require_(
+          starved.startedAt >= LOAD_WAIT_MAX_MS &&
+            starved.startedAt <= LOAD_WAIT_MAX_MS + LOAD_POLL_MS &&
+            starved.said.length === 2 &&
+            starved.said.every((m) =>
+              /own CPU stall .*cpu\.pressure some avg10 of run-p1-i2\.scope/.test(m)
+            ),
+          `a run whose own tasks wait must hold its starts to the bound and name the file it read, got ${JSON.stringify(starved)}`
+        );
+        const eased = await stallRun(tree(psi('0.00')), {}, (now) =>
+          tree(psi(now < 6_000 ? '100.00' : `${STALL_LIMIT_PCT}.00`))
+        );
+        require_(
+          eased.startedAt === 6_000 && eased.said.length === 1,
+          `a stall back at the limit must end the wait at the next poll, got ${JSON.stringify(eased)}`
+        );
+        const held = (r: { startedAt: number; said: string[] }): boolean =>
+          r.startedAt >= LOAD_WAIT_MAX_MS && r.said.every((m) => m.startsWith('ci-runner: load '));
+        const { [`${DIR}/cpu.pressure`]: _gone, ...noFile } = tree('');
+        const fallbacks: Record<string, Record<string, string>> = {
+          'no cgroup file (macOS)': {},
+          'no run scope (CI)': { '/proc/self/cgroup': '0::/system.slice/runner.service\n' },
+          'a scope with no memory limit': { ...tree(psi('0.40')), [`${DIR}/memory.max`]: 'max\n' },
+          'an unreadable cpu.pressure': noFile,
+          'a cpu.pressure with no figure': tree('\n'),
+        };
+        for (const [name, files] of Object.entries(fallbacks)) {
+          const r = await stallRun(files);
+          require_(held(r), `with ${name} the load average must decide, got ${JSON.stringify(r)}`);
+        }
+        const switched = await stallRun(tree(psi('0.40')), { [LOAD_GATE_ENV]: 'loadavg' });
+        require_(
+          held(switched),
+          `${LOAD_GATE_ENV}=loadavg must bring the load average back, got ${JSON.stringify(switched)}`
+        );
+      }
       // A hold clock left armed across a gap with no reading must restart, not end the next wait at once (review c2c50947.1).
       const gate: LoadGate = { read: () => 8, cores: 4, maxWaitMs: 120_000, pollMs: 2_000 };
       const state: LoadWaitState = { expired: false };
@@ -7716,6 +7814,11 @@ async function runGraph(
     );
   }
   if (lease !== undefined) humanOut(`ci-runner: ${lease.note}\n`);
+  const loadGate = loadGateFor(opts.jobs, grantFromEnv() !== undefined);
+  if (loadGate !== undefined)
+    humanOut(
+      `ci-runner: load gate: ${loadGate.stall === undefined ? "the machine's load average" : `the run's own CPU stall, ${loadGate.stall.source}, limit ${loadGate.stall.limitPct}%`}\n`
+    );
   if (guessed.length > 0)
     humanOut(
       `ci-runner: start order: ${guessed.length} gate(s) with no measured wall are placed by their budget or the median: ${guessed.join(', ')}\n`
@@ -7864,7 +7967,7 @@ async function runGraph(
         opts.jobs === undefined && grantFromEnv() === undefined ? cpuSampler.idleCoreMs : undefined,
       busyCores: busySampler?.busyCores,
       // Only a run sized to the machine waits on its load: a width someone chose, or a nested runner under a grant, is a ceiling the caller owns.
-      load: loadGateFor(opts.jobs, grantFromEnv() !== undefined),
+      load: loadGate,
       exec: async (spec, grant: Grant) =>
         softenLocalWarn(
           spec,
