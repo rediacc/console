@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: et
-sourceHash: "723426e0d1bf8f34"
+sourceHash: "9e84009afe013835"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -22,13 +22,13 @@ Litsentsimine otsustab, mitu masinat tellimus katab ja kas hoidlat tohib luua, s
 
 Plaani piirangud pärinevad ühest tabelist jagatud paketis ning test tagab, et [hinnalehe](/et/pricing) ujuvlitsentside ja meeskondade lahtrid vastavad samale tabelile. Iga ujuvlitsents aktiveerib korraga ühe masina.
 
-| Pakett | Ujuvlitsentsid | Masinaid litsentsi kohta | Hoidla suurus (GB) | Seadistusi kuus | Kasutajad | Hoidlad | Protsessoreid masina kohta | Kuuhind litsentsi kohta (USD) |
-|---|---|---|---|---|---|---|---|---|
-| Tasuta litsents | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Tasuta |
-| Tasuta | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Tasuta |
-| Professional | 1 kuni {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
-| Business | 1 kuni {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Piiranguta | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} ja rohkem | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Piiranguta | Piiranguta | Piiranguta | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+| Pakett | Ujuvlitsentsid | Masinaid litsentsi kohta | Hoidla suurus (GB) | Seadistusi kuus | Kasutajad | Hoidlad | Protsessoreid masina kohta |
+|---|---|---|---|---|---|---|---|
+| Tasuta litsents | 1 | 1 | 3 | 0 | 1 | 1 | 16 |
+| Tasuta | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | 1 kuni {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 kuni {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Piiranguta | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} ja rohkem | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Piiranguta | Piiranguta | Piiranguta |
 
 Enterprise paketi hoidla suurus ja seadistusi kuus on vaikeväärtused, mida Enterprise pakkumine saab tõsta.
 

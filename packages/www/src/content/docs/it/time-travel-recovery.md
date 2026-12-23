@@ -8,7 +8,7 @@ tags:
 subcategory: resilience
 order: 2
 language: it
-sourceHash: "c4382bcb5c49ba21"
+sourceHash: "56c06a26fc47d2f6"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -38,7 +38,7 @@ A causa dei dati persi:
 **Risultati:**
 * Il team di assistenza clienti è sotto **forte pressione**
 * La reputazione dell'organizzazione viene **rapidamente danneggiata**
-* Gli sforzi manuali di recupero dati ottengono **solo il 15% di successo**
+* Il recupero manuale riporta **solo una parte dei dati**
 
 **Ulteriore sfida:**
 * Per ridurre i costi di archiviazione, l'organizzazione conserva **solo gli ultimi 2 settimane di backup**
@@ -55,14 +55,15 @@ Ecco la configurazione a "macchina del tempo" che Mehmet costruisce con Rediacc:
 * Questi snapshot coprono anche i momenti immediatamente prima dell'eliminazione dei dati
 
 ### 2. **Tornare Indietro nel Tempo**
-* Mehmet seleziona la data e l'ora in cui si è verificata l'eliminazione nell'interfaccia Rediacc
-* Ripristina uno snapshot del sistema di 3 settimane fa in una nuova istanza in 1 minuto
+* Mehmet sceglie un momento appena prima dell'eliminazione con `rdc backup restore --at`
+* Lo snapshot di 3 settimane fa viene ripristinato con un nuovo nome, accanto al database in produzione. Il tempo necessario dipende dalle sue dimensioni
 
 ### 3. **Recupero Completo**
-* I dati persi vengono ripristinati in modo completo e coerente
+* La copia ripristinata contiene ancora le righe eliminate. Mehmet le ricopia nel database in produzione
+* Un ripristino non riporta i segreti salvati in Rediacc. Mehmet reimposta quelli necessari alla copia con `rdc repo secret set`
 
 ## Risultato
 
-* La reputazione dell'organizzazione è stata ripristinata **entro 24 ore**
-* La perdita finanziaria è stata evitata per il **95%**
-* Rediacc ha dimostrato che è possibile eseguire backup frequenti **senza aumentare i costi di archiviazione**
+* Le righe eliminate sono **di nuovo nel database in produzione**
+* Il database in produzione **ha continuato a funzionare** durante il ripristino
+* Ogni snapshot orario ha salvato **solo i dati modificati**

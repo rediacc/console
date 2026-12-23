@@ -12,7 +12,7 @@ language: en
 
 # Storage and encryption
 
-On the default local backend, each repository is encrypted at rest with its own key, and the key stays with the customer. Repositories live in a per-machine datastore. This page covers what the encryption protects, the two datastore backends and Kubernetes repositories. For the overall design, see [Architecture](/en/docs/architecture).
+On both storage backends, each repository is encrypted at rest with its own key, and the key stays with the customer. Repositories live in a per-machine datastore. This page covers what the encryption protects, the two datastore backends and Kubernetes repositories. For the overall design, see [Architecture](/en/docs/architecture).
 
 Repositories are stored on the server's datastore (default `/mnt/rediacc`). Each repository:
 
@@ -31,7 +31,7 @@ The backend is chosen once, when the datastore is created.
 | **Local** (default) | A datastore on the machine's own disk | Ready in seconds whatever the size, extra disk only as the fork changes |
 | **Ceph RBD** | An image on an external Ceph cluster | The same, and a whole datastore can be forked at once with `rdc datastore fork` |
 
-Both backends present the same repository model, so `repo` commands, backups and forks behave identically. With Ceph, tenants are isolated from each other inside the Ceph cluster, and repositories carry no per-repository encryption: encryption at rest is whatever the Ceph cluster provides. See [Machine Setup](/en/docs/setup) to initialize each backend and [Server Reference](/en/docs/server-reference) for the datastore commands.
+Both backends present the same repository model, so `repo` commands, backups and forks behave identically. With Ceph, tenants are isolated from each other inside the Ceph cluster. Every repository is encrypted with its own key on both backends. The Ceph volume under them is not encrypted a second time. See [Machine Setup](/en/docs/setup) to initialize each backend and [Server Reference](/en/docs/server-reference) for the datastore commands.
 
 ## Kubernetes repositories
 

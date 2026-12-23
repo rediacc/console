@@ -1,7 +1,7 @@
 ---
-sourceHash: "7131eacdf2a43da5"
+sourceHash: "f172e9770cdb71aa"
 title: Scalabilità dei Database Legacy
-description: Scala i database legacy senza migrazione sfruttando la replica dei dati in tempo reale e la distribuzione delle query.
+description: "Scala i database legacy senza migrazione: copia regolarmente i dati su altri server e distribuisci le query di lettura."
 category: Use Cases
 tags:
   - migration
@@ -43,9 +43,9 @@ L'ingegnere di sistema Yüksel, utilizzando la funzionalità di cross-backup di 
 
 ![Scalabilità DB Legacy](/img/legacy-scaling.svg)
 
-### 1. **Replica dei Dati in Tempo Reale**
+### 1. **Copie Regolari dei Dati**
 * Le modifiche nel database legacy venivano trasferite ad altri server **a intervalli di 10-15 minuti**
-* Venivano sincronizzati **solo i dati modificati** - **Il consumo di banda si è ridotto del 95%**
+* **Solo i dati modificati** vengono trasferiti, non l'intero database
 
 ### 2. **Distribuzione delle Query**
 * Le query di lettura venivano **distribuite a più macchine**
@@ -58,12 +58,12 @@ L'ingegnere di sistema Yüksel, utilizzando la funzionalità di cross-backup di 
 ## Risultato
 
 **Aumento delle Prestazioni:**
-* I tempi di query si sono ridotti da **55 secondi a 7 secondi**
-* La capacità del sistema è aumentata di **8 volte**
+* Le query di lettura sono distribuite su più server, quindi il database principale ne gestisce meno
+* Si possono aggiungere altri server per le query di lettura quando serve
 
 **Controllo dei Costi:**
 * Risparmio dalla riscrittura del sistema legacy - **Le risorse finanziarie sono state preservate**
 
 **Guadagno di Tempo:**
-* La soluzione è stata implementata **entro 3 settimane**
-* I reclami dei clienti sono stati risolti al **99,99% (a seconda del rapporto di aggiornamento del totale dei dati tra gli snapshot)**
+* Non servono né una riscrittura né il passaggio a un altro database
+* Le copie hanno fino a 15 minuti di ritardo. Vanno bene per report e ricerche, non per query che richiedono i dati più recenti

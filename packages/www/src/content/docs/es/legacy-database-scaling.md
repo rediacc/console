@@ -1,6 +1,6 @@
 ---
 title: Escalado de bases de datos heredadas
-description: Escale las bases de datos heredadas sin migrar aprovechando la replicación de datos y la distribución de consultas en tiempo real.
+description: "Escala bases de datos heredadas sin migrarlas: copia los datos con regularidad a otros servidores y reparte las consultas de lectura."
 category: Use Cases
 tags:
   - migration
@@ -8,7 +8,7 @@ tags:
 subcategory: scaling
 order: 3
 language: es
-sourceHash: "7131eacdf2a43da5"
+sourceHash: "f172e9770cdb71aa"
 sourceCommit: "8b37b0a2c25c0ba7e5a8a63c8d3ed0da48b78a10"
 ---
 
@@ -44,9 +44,9 @@ El ingeniero de sistemas Yüksel, utilizando la función de respaldo cruzado de 
 
 ![Escalado de base de datos heredado](/img/legacy-scaling.svg)
 
-### 1. **Replicación de datos en tiempo real** 
+### 1. **Copias de datos periódicas**
 * Los cambios en la base de datos heredada se transfirieron a otros servidores **a intervalos de 10 a 15 minutos** 
-* **Solo se sincronizaron los datos modificados** → **El consumo de ancho de banda se redujo en un 95%**
+* **Solo se transfieren los datos modificados**, no toda la base de datos
 
 ### 2. **Distribución de consultas** 
 * Las consultas de lectura se **distribuyeron a varias máquinas** 
@@ -59,12 +59,12 @@ El ingeniero de sistemas Yüksel, utilizando la función de respaldo cruzado de 
 ## Resultado
 
 **Aumento de rendimiento:** 
-* Los tiempos de consulta se redujeron de **55 segundos a 7 segundos** 
-* La capacidad del sistema aumentó **8 veces**
+* Las consultas de lectura se reparten entre varios servidores, así que la base principal responde menos
+* Se pueden añadir más servidores para consultas de lectura cuando haga falta
 
 **Control de Costos:** 
 * Ahorros al reescribir el sistema heredado → **Se preservaron los recursos financieros**
 
 **Ganancia de tiempo:** 
-* La solución se implementó **en 3 semanas** 
-* Las quejas de los clientes se resolvieron en un **99,99 % (dependiendo del índice de actualización de los datos totales entre instantáneas)**
+* No hace falta reescribir nada ni pasar a otra base de datos
+* Las copias tienen hasta 15 minutos de antigüedad. Sirven para informes y búsquedas, no para consultas que necesitan los datos más recientes

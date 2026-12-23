@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7
 language: fr
-sourceHash: "b35215d4a1e09225"
+sourceHash: "d5475f5f594954ca"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -48,6 +48,8 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 4. Ajoutez `--up` pour déployer le dépôt après le transfert.
 
 Avant de placer quoi que ce soit, la restauration teste l'ouverture de l'image assemblée avec la phrase secrète de la configuration. Un échec ne place rien et garde le téléchargement en attente pour une nouvelle tentative. `--allow-unopenable` place une image antérieure à un changement de phrase secrète.
+
+Les secrets stockés dans Rediacc ne reviennent pas avec une restauration : omettez `--up`, redéfinissez-les avec `rdc repo secret set <repo> --key <KEY> --value - --current ""`, puis démarrez le dépôt avec `rdc repo up <repo>`. Voir [Secrets de dépôt](/fr/docs/repositories-secrets).
 
 | Option | Effet |
 |------|--------|

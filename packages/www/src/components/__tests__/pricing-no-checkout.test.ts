@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { PLAN_METADATA, PLAN_ORDER } from '@rediacc/shared/subscription';
+import { PLAN_METADATA, PLAN_ORDER, PLAN_PRICING } from '@rediacc/shared/subscription';
 import { describe, expect, it } from 'vitest';
-import { buildPlans, pricedPlans } from '../pricing-plans';
+import { buildPlans, listedPlans, pricedPlans } from '../pricing-plans';
 
 const read = (rel: string): string =>
   readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
@@ -27,11 +27,14 @@ describe('pricing without checkout', () => {
     expect(plans.filter((p) => p.free).map((p) => p.id)).toEqual(['free', 'community']);
   });
 
-  it('lists only the priced plans in the structured data, never the Enterprise number', () => {
+  it('lists every plan with a list price in the structured data, Enterprise included', () => {
     expect(pricedPlans(buildPlans()).map((p) => p.id)).toEqual(['professional', 'business']);
+    const listed = listedPlans(buildPlans());
+    expect(listed.map((p) => p.id)).toEqual(['professional', 'business', 'enterprise']);
+    expect(listed.at(-1)?.annual).toBe(PLAN_PRICING.ENTERPRISE.annualPriceCents / 100);
     const card = read('../CfPricingCard.astro');
     expect(card).toMatch(/data-monthly-price=\{plan\.contactOnly \? undefined/);
-    expect(read('../../pages/[lang]/pricing.astro')).toMatch(/pricedPlans\(allPlans\)/);
+    expect(read('../../pages/[lang]/pricing.astro')).toMatch(/plans: listedPlans\(allPlans\)/);
   });
 
   it('renders no checkout element in the plan table', () => {

@@ -8,7 +8,7 @@ tags:
 subcategory: scaling
 order: 1
 language: tr
-sourceHash: "8345a31bc6bc8145"
+sourceHash: "916d6f43d17d1a37"
 sourceCommit: "d827daeabdb59af00e59890ab4f49b5136912f6d"
 ---
 
@@ -45,22 +45,22 @@ Sistem mühendisi Yüksel, Rediacc ile **hibrit bir model** geliştiriyor:
 
 ### 2. **Dinamik Ölçeklendirme** 
 * Bulut ortamındaki sunucular **AI eğitimi için ihtiyaç duyulan miktar kadar** kiralanır 
-* Talebe göre işlem gücü **10 kat artırılabilir**
+* İşlem gücü, kiralanan sunucu sayısıyla artar
 
 ### 3. **Gece Senkronizasyonu** 
-* İş gününün sonunda, **buluttaki tüm değişiklikler** **otomatik olarak şirket içi ortama aktarılır** 
+* İş gününün sonunda ekip **buluttaki kopyayı geri çeker** ve şirket içi ortama alır
 * Gece çalışan mühendisler **güncel veriler** ile çalışmalarına devam ediyor
 
 ## Sonuç
 
 **Maliyet Avantajı:** 
-* **Bulut kaynaklarının saatlik olarak kiralanması** sayesinde aylık maliyet **%60** azaldı 
+* Bulut sunucuları **saatlik** olarak, yalnızca gerektiği sürece kiralanır
 * Şirket içi sunucuları yükseltme ihtiyacı **ortadan kaldırıldı**
 
 **Performans Artışı:** 
-* Yapay zeka eğitim süreleri **8 saatten 1,5 saate** düşürüldü 
-* Mühendis verimliliği **%40** arttı
+* Eğitim kiralanan sunucularda çalışır ve artık şirket içi sunucuları beklemez
+* Mühendisler mesai saatlerinde artık boş sunucu beklemez
 
 **Esnek Çalışma:** 
-* **Bulut ve şirket içi ortamlar arasında veri tutarlılığı** sorunsuz bir şekilde sağlandı 
-* Gece vardiyasındaki ekipler **güncel verilere anında erişime sahipti**
+* Geri çekilen kopya şirket içindekinin yerini alır, bu yüzden **aynı anda tek tarafta** çalışılır
+* Gece vardiyası **son aktarımın durumuyla** çalışır

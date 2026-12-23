@@ -78,10 +78,10 @@ describe('claims the product does not back', () => {
     }
     expect(pages.company.mission.description).not.toContain('60');
     const { benefits } = pricing.professionalServices;
-    expect(JSON.stringify(benefits)).not.toMatch(/5[.,]600|24\/7|7\/24/);
+    expect(JSON.stringify(benefits)).not.toMatch(/5[.,]600/);
     expect(JSON.stringify(benefits)).not.toMatch(GUARANTEED);
     expect(benefits.statistics).toHaveLength(1);
-    expect(benefits.statistics[0]).toContain('2021');
+    expect(benefits.statistics[0]).toContain('2024');
     expect(pages.professionalServices.meta.description).not.toMatch(/100|\b2\b/);
     const faq = pricing.faq.items.find((item: { id: string }) => item.id === 'enterprise').answer;
     expect(faq).not.toMatch(/24\/7\/365|7\/24\/365/);

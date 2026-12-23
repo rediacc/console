@@ -1,7 +1,7 @@
 ---
-sourceHash: "7131eacdf2a43da5"
+sourceHash: "f172e9770cdb71aa"
 title: Escalamento de Bases de Dados Legadas
-description: Escale bases de dados legadas sem migração, aproveitando a replicação de dados em tempo real e a distribuição de consultas.
+description: "Escale bases de dados antigas sem migração: copie os dados regularmente para outros servidores e distribua as consultas de leitura."
 category: Use Cases
 tags:
   - migration
@@ -43,9 +43,9 @@ O engenheiro de sistemas Yüksel, usando a funcionalidade de cross-backup da Red
 
 ![Escalamento de BD Legada](/img/legacy-scaling.svg)
 
-### 1. **Replicação de Dados em Tempo Real**
+### 1. **Cópias Regulares dos Dados**
 * As alterações na base de dados legada foram transferidas para outros servidores **em intervalos de 10 a 15 minutos**
-* **Apenas os dados alterados** foram sincronizados -- **o consumo de largura de banda foi reduzido em 95%**
+* **Só são transferidos os dados alterados**, não toda a base de dados
 
 ### 2. **Distribuição de Consultas**
 * As consultas de leitura foram **distribuídas por múltiplas máquinas**
@@ -58,12 +58,12 @@ O engenheiro de sistemas Yüksel, usando a funcionalidade de cross-backup da Red
 ## Resultado
 
 **Aumento de Desempenho:**
-* Os tempos de consulta foram reduzidos de **55 segundos para 7 segundos**
-* A capacidade do sistema aumentou **8 vezes**
+* As consultas de leitura são distribuídas por vários servidores, pelo que a base principal responde a menos
+* Podem ser acrescentados mais servidores para consultas de leitura quando necessário
 
 **Controlo de Custos:**
 * Poupanças ao evitar a reescrita do sistema legado -- **os recursos financeiros foram preservados**
 
 **Ganho de Tempo:**
-* A solução foi implementada **em 3 semanas**
-* As queixas dos clientes foram resolvidas em **99,99% (dependendo do rácio de atualização dos dados totais entre snapshots)**
+* Não é preciso reescrever nada nem mudar para outra base de dados
+* As cópias têm até 15 minutos de atraso. Servem para relatórios e pesquisas, não para consultas que precisam dos dados mais recentes

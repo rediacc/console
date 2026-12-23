@@ -8,7 +8,7 @@ tags:
 subcategory: resilience
 order: 4
 language: it
-sourceHash: "2b24b9c67db89420"
+sourceHash: "107dd413cec8a945"
 sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
@@ -66,7 +66,7 @@ Ecco cosa cambia con Rediacc:
 * Una copia completa su cui provare ha richiesto **secondi invece di un backup di più giorni**; il primo backup di 100 TB richiede comunque quanto il caricamento
 
 **Aggiornamento senza rischi:**
-* Gli errori sono stati trovati prima sul fork → **Nessun problema nel sistema live**
+* Gli errori sono stati trovati prima sul fork, **prima di toccare il sistema in produzione**
 
 **Fermo breve e pianificato:**
 * L'unica interruzione è l'arresto e lo scambio della promozione, invece di una finestra nel fine settimana

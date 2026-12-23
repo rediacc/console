@@ -347,11 +347,6 @@ export const RULE_EXEMPT: readonly { rule: string; where: string; reason: string
     reason: '{{hours}} there is the Free license fair-use window, not the slot hold',
   },
   {
-    rule: 'monthly-machines-per-license',
-    where: 'pages.pricing.calculator.result.breakdownAnnual',
-    reason: '{{perLicense}} there is a price per license, not the monthly machine figure',
-  },
-  {
     rule: 'annual-saving-percent',
     where: 'pages.pricing.table.values.uptime',
     reason: '{{percent}} there is the SLA uptime, not the annual saving',

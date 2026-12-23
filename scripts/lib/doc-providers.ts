@@ -2556,12 +2556,10 @@ const licenceRange = (min: number, max: number | null): string => {
   return min === max ? String(min) : `${min} to ${max}`;
 };
 
-const priceCell = (cents: number): string => (cents === 0 ? 'None' : `$${cents / 100}`);
-
 /**
  * The plan-limit table of `account-management.md` and `subscription-licensing.md`, one row per plan, read from
  * `PLAN_LIMIT_TABLE` (packages/shared/src/subscription/plan-limit-table.ts, PLAN-ui-findings-docs-proof.md D1), so a page never
- * carries a number of its own. Locale prose names a number only through a `{{limit:<PLAN>.<field>}}` placeholder.
+ * carries a number of its own. No price stands here: it depends on the customer's country, and the pricing page has it. Locale prose names a number only through a `{{limit:<PLAN>.<field>}}` placeholder.
  */
 export const planLimitsProvider: Provider = {
   id: 'plan-limits',
@@ -2576,7 +2574,6 @@ export const planLimitsProvider: Provider = {
     'Users',
     'Repositories',
     'CPUs per machine',
-    'Monthly price per licence (USD)',
   ],
   rows: (root: string) => {
     // The table arrives by an ES import, which the selftest's file trace cannot see, so its declared sources are read here: the
@@ -2593,7 +2590,6 @@ export const planLimitsProvider: Provider = {
         orNoLimit(r.caps.maxUsers),
         orNoLimit(r.caps.maxRepositories),
         orNoLimit(r.caps.maxCpusPerMachine),
-        priceCell(r.pricing.monthlyPriceCents),
       ],
     }));
   },

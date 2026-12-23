@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7
 language: ko
-sourceHash: "b35215d4a1e09225"
+sourceHash: "d5475f5f594954ca"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -48,6 +48,8 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 4. 전송 후 리포지토리를 배포하려면 `--up`을 추가합니다.
 
 무엇이든 놓기 전에 복원은 구성에 있는 암호로 조립된 이미지를 시험 삼아 엽니다. 실패하면 아무것도 놓지 않고 재시도를 위해 다운로드를 보관해 둡니다. `--allow-unopenable`은 암호가 바뀌기 전의 이미지를 놓습니다.
+
+Rediacc에 저장된 시크릿은 복원해도 돌아오지 않습니다. `--up`을 빼고 복원한 뒤 `rdc repo secret set <repo> --key <KEY> --value - --current ""`로 다시 설정하고 `rdc repo up <repo>`로 리포지토리를 시작하세요. [리포지토리 시크릿](/ko/docs/repositories-secrets)을 참고하세요.
 
 | 플래그 | 효과 |
 |------|--------|

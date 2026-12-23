@@ -4,6 +4,7 @@ export interface PricingPlan {
   id: string;
   monthly: number;
   annual: number;
+  /** Sold by an offer, never bought on the page (Enterprise). Its list price per license is public all the same. */
   contactOnly: boolean;
   /** A zero-priced plan (the Free license and the Free plan): no billing period. */
   free: boolean;
@@ -43,14 +44,21 @@ export function buildPlans(): PricingPlan[] {
       id,
       monthly: PLAN_PRICING[code].monthlyPriceCents / 100,
       annual: PLAN_PRICING[code].annualPriceCents / 100,
-      // Enterprise is priced on request, never on the page.
       contactOnly: id === 'enterprise',
       free: PLAN_PRICING[code].monthlyPriceCents === 0,
     };
   });
 }
 
-/** The plans that carry a published price: the only ones the structured data may list (Enterprise is quoted). */
+/**
+ * The plans with a list price per license, which the structured data names. Enterprise is one of them: that its price is
+ * public without asking us is a condition for selling encryption software outside the EU without a permit.
+ */
+export function listedPlans(plans: PricingPlan[]): PricingPlan[] {
+  return plans.filter((plan) => !plan.free);
+}
+
+/** The plans the page sells by itself: a price a month and a price a year. */
 export function pricedPlans(plans: PricingPlan[]): PricingPlan[] {
   return plans.filter((plan) => !plan.contactOnly && !plan.free);
 }

@@ -10,7 +10,7 @@ tags:
 subcategory: resilience
 order: 4
 language: tr
-sourceHash: "2b24b9c67db89420"
+sourceHash: "107dd413cec8a945"
 sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
@@ -68,7 +68,7 @@ Mehmet, ekibi çevrimdışı alamayan üretim veritabanlarını yönetiyor. Bug�
 * Prova için tam bir kopya **günler süren bir yedek yerine saniyeler** aldı; 100 TB'ın ilk yedeği ise yükleme süresi kadar sürer
 
 **Risksiz Yükseltme:** 
-* Hatalar önce fork'ta bulundu → **Canlı sistemde sorun yaşanmadı**
+* Hatalar önce fork'ta bulundu, **canlı sisteme dokunulmadan önce**
 
 **Kısa, Planlı Kesinti:** 
 * Tek kesinti, hafta sonu penceresi yerine promote'un durdur ve değiştir adımıdır

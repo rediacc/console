@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7
 language: ja
-sourceHash: "b35215d4a1e09225"
+sourceHash: "d5475f5f594954ca"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -48,6 +48,8 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 4. 転送後にリポジトリをデプロイするには、`--up`を追加します。
 
 何かを配置する前に、リストアは、組み立てたイメージをconfigのパスフレーズで試しに開きます。失敗した場合は何も配置されず、ダウンロードしたものは再試行のために保持されます。`--allow-unopenable`を使うと、パスフレーズを変更する前のイメージを配置できます。
+
+Rediaccに保存されたシークレットは、リストアしても戻りません。`--up`を付けずにリストアし、`rdc repo secret set <repo> --key <KEY> --value - --current ""`で再設定してから、`rdc repo up <repo>`でリポジトリを起動してください。[リポジトリのシークレット](/ja/docs/repositories-secrets)を参照してください。
 
 | フラグ | 効果 |
 |------|--------|

@@ -8,7 +8,7 @@ tags:
 subcategory: scaling
 order: 1
 language: de
-sourceHash: "8345a31bc6bc8145"
+sourceHash: "916d6f43d17d1a37"
 sourceCommit: "d827daeabdb59af00e59890ab4f49b5136912f6d"
 ---
 
@@ -45,22 +45,22 @@ Systemingenieur Yüksel entwickelt **ein Hybridmodell** mit Rediacc:
 
 ### 2. **Dynamische Skalierung** 
 * Server in der Cloud-Umgebung werden **so viel gemietet, wie für das KI-Training benötigt wird** 
-* Die Verarbeitungsleistung kann je nach Bedarf **um das Zehnfache erhöht** werden
+* Die Rechenleistung wächst mit der Zahl der gemieteten Server
 
 ### 3. **Nachtsynchronisation** 
-* Am Ende des Arbeitstages werden **alle Änderungen in der Cloud** **automatisch** in die lokale Umgebung übernommen 
+* Am Ende des Arbeitstages **holt das Team die Cloud-Kopie zurück** in die lokale Umgebung
 * Nachts arbeitende Ingenieure können ihren Betrieb mit **aktuellen Daten** fortsetzen
 
 ## Ergebnis
 
 **Kostenvorteil:** 
-* Durch **die stündliche Miete von Cloud-Ressourcen** konnten die monatlichen Kosten um **60 %** gesenkt werden. 
+* Cloud-Server werden **stundenweise** gemietet, nur solange sie gebraucht werden
 * Die Notwendigkeit, lokale Server zu aktualisieren, wurde **eliminiert**
 
 **Leistungssteigerung:** 
-* Die KI-Trainingszeiten wurden von **8 Stunden auf 1,5 Stunden** reduziert. 
-* Die Produktivität der Ingenieure stieg um **40 %**
+* Das Training läuft auf gemieteten Servern und wartet nicht mehr auf die eigenen
+* Entwickler warten während der Bürozeiten nicht mehr auf einen freien Server
 
 **Flexibles Arbeiten:** 
-* **Datenkonsistenz** zwischen Cloud- und On-Premise-Umgebungen wurde nahtlos sichergestellt 
-* Teams in der Nachtschicht **hatten sofortigen Zugriff auf aktuelle Daten**
+* Die zurückgeholte Kopie ersetzt die lokale, deshalb wird **immer nur auf einer Seite** gearbeitet
+* Die Nachtschicht arbeitet mit **dem Stand der letzten Übertragung**

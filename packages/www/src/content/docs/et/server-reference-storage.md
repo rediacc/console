@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: et
-sourceHash: "1cfef41a38f86091"
+sourceHash: "3ed9b29927eeda57"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -35,7 +35,7 @@ Valikud ning teisaldamise ja kasutuselt eemaldamise käsud on lehel [Masina üle
 
 Mõlemal jagab hargnemine muutmata andmeid oma allikaga, nii et see on valmis sekunditega olenemata suurusest ja võtab lisaketta ruumi ainult siis, kui see muutub. Mudeli kohta vaata [Arhitektuur](/et/docs/architecture).
 
-Cephi taustaprogrammil pole hoidlatel hoidlapõhist krüptimist ja sõlme mälu sõltub Cephi klastri enda häälestusest. Teine masin saab sama andmehoidla ühendada kirjutuskaitstuna, mis sobib peamiselt lugemisele mõeldud horisontaalseks skaleerimiseks.
+Mõlemal taustaprogrammil on iga hoidla krüptitud oma võtmega. Nende all olevat Cephi köidet teist korda ei krüptita. Cephi taustaprogrammil sõltub sõlme mälu Cephi klastri enda häälestusest. Teine masin saab sama andmehoidla ühendada kirjutuskaitstuna, mis sobib peamiselt lugemisele mõeldud horisontaalseks skaleerimiseks.
 
 ## Cephi paketid openSUSE Leapil
 

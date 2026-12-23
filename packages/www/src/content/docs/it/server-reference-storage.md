@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: it
-sourceHash: "1cfef41a38f86091"
+sourceHash: "3ed9b29927eeda57"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -35,7 +35,7 @@ Le opzioni e i comandi per spostare e ritirare un datastore sono in [Configurazi
 
 Su entrambi, un fork condivide con l'origine i dati non modificati, quindi è pronto in pochi secondi qualunque sia la dimensione e occupa disco aggiuntivo solo man mano che cambia. Vedi [Architettura](/it/docs/architecture) per il modello.
 
-Sul backend Ceph i repository non hanno una cifratura per repository, e la memoria dei nodi segue la regolazione propria del cluster Ceph. Una seconda macchina può collegare lo stesso datastore in sola lettura, il che è adatto a una scalabilità orizzontale con prevalenza di letture.
+Su entrambi i backend ogni repository è cifrato con una propria chiave. Il volume Ceph sottostante non viene cifrato una seconda volta. Sul backend Ceph la memoria dei nodi segue la regolazione propria del cluster Ceph. Una seconda macchina può collegare lo stesso datastore in sola lettura, il che è adatto a una scalabilità orizzontale con prevalenza di letture.
 
 ## Pacchetti Ceph su openSUSE Leap
 

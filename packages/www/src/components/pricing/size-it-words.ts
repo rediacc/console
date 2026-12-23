@@ -38,7 +38,9 @@ export interface SizeItText {
   /** What the licenses cover: machines a month and at once. */
   licenses: { one: string; many: string; free: string };
   monthly: string;
+  /** Enterprise: the list price per license a year, and whom that price is for. */
   quoted: string;
+  quotedNet: string;
   dockPaid: string;
   dockPaidOrFree: string;
   math: string;
@@ -140,7 +142,13 @@ export function sizeItWords(model: SizeItModel, text: SizeItText, lang: string) 
   };
 
   function quotedLines(name: string): Lines {
-    return { ...EMPTY, quoted: text.quoted, dock: text.quoted, spoken: `${name}: ${text.quoted}.` };
+    return {
+      ...EMPTY,
+      quoted: text.quoted,
+      sub: text.quotedNet,
+      dock: text.quoted,
+      spoken: `${name}: ${text.quoted}, ${text.quotedNet}.`,
+    };
   }
 
   function freeLines(name: string): Lines {

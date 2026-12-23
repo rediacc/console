@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: ar
-sourceHash: "723426e0d1bf8f34"
+sourceHash: "9e84009afe013835"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -22,13 +22,13 @@ sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 
 تأتي حدود الخطط من جدول واحد في الحزمة المشتركة، ويضمن اختبارٌ أن خلايا التراخيص العائمة والفرق في [صفحة الأسعار](/ar/pricing) تطابق الجدول نفسه. كل ترخيص عائم يفعّل جهازاً واحداً في كل مرة.
 
-| الخطة | التراخيص العائمة | الأجهزة لكل ترخيص | حجم المستودع (GB) | عمليات الإعداد شهريًا | المستخدمون | المستودعات | المعالجات لكل جهاز | السعر الشهري لكل ترخيص (USD) |
-|---|---|---|---|---|---|---|---|---|
-| ترخيص مجاني | 1 | 1 | 3 | 0 | 1 | 1 | 16 | مجانًا |
-| مجاني | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | مجانًا |
-| Professional | من 1 إلى {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
-| Business | من 1 إلى {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | بلا حدود | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} فأكثر | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | بلا حدود | بلا حدود | بلا حدود | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+| الخطة | التراخيص العائمة | الأجهزة لكل ترخيص | حجم المستودع (GB) | عمليات الإعداد شهريًا | المستخدمون | المستودعات | المعالجات لكل جهاز |
+|---|---|---|---|---|---|---|---|
+| ترخيص مجاني | 1 | 1 | 3 | 0 | 1 | 1 | 16 |
+| مجاني | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | من 1 إلى {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | من 1 إلى {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | بلا حدود | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} فأكثر | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | بلا حدود | بلا حدود | بلا حدود |
 
 حجم المستودع وعمليات الإعداد شهريًا في Enterprise قيم افتراضية يمكن أن يرفعها عرض سعر Enterprise.
 

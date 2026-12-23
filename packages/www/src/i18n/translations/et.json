@@ -232,7 +232,7 @@
   "layout": {
     "meta": {
       "author": "Rediacc",
-      "defaultDescription": "Isemajutatud infrastruktuuri automatiseerimine. Kohene keskkondade kloonimine, muutmiskindlad varukoopiad ja alla 60 sekundi kestvav avariitaaste.",
+      "defaultDescription": "Isemajutatud infrastruktuuri automatiseerimine. Keskkondade koopiad sekunditega, muutmiskindlad varukoopiad ja varasemate seisude taastamine.",
       "defaultKeywords": "infrastruktuuri automatiseerimine, AI operatsioonid, avariitaaste, arenduskeskkonnad, Model Context Protocol, DevOps, CI/CD",
       "siteName": "Rediacc",
       "twitter": {
@@ -305,7 +305,7 @@
         "tagline": "Lahku pakkujast ilma andmeid teisendamata. Harjuta taastamist varumasinal."
       },
       "devops": {
-        "tagline": "Tarni kiiremini. Taasta koheselt. Maga rahulikult."
+        "tagline": "Tarni kiiremini. Taasta varukoopiatest. Maga rahulikult."
       }
     },
     "pricing": "Hinnad",
@@ -494,7 +494,7 @@
         "title": "Sinu käes olev varundus ja taaste"
       },
       "meta": {
-        "description": "Rediacc pakub isemajutatud varundust ja katastrofitaastet – kloonige tootmine, testigen turvaliselt, taastuge sekunditega.",
+        "description": "Rediacc pakub isemajutatud varundust ja avariitaastet: klooni tootmine, testi turvaliselt ja taasta varukoopiatest.",
         "keywords": "Rediacc ettevõte, isemajutatud varundus, katastrofitaaste tarkvara, infrastruktuuri töökindlus",
         "title": "Ettevõte | Rediacc - Rünnakute eest kaitstud varundused"
       },
@@ -504,7 +504,7 @@
         "title": "Meie missioon: muuta katastroofid võimatuks"
       },
       "overview": {
-        "description": "Rediacc on isemajutatud alus varundamiseks, kloonimiseks ja katastrofitaasteks. Töötab sinu serverites, kopeerib terveid tootmissüsteeme sekunditega ja saab sind kiiresti töösse.",
+        "description": "Rediacc on isemajutatud alus varundamiseks, kloonimiseks ja katastrofitaasteks. Töötab sinu serverites, kopeerib terveid tootmissüsteeme sekunditega ja taastab rakendused koos andmetega varukoopiatest.",
         "title": "Mida me teeme"
       },
       "values": {
@@ -1165,7 +1165,7 @@
     },
     "home": {
       "meta": {
-        "description": "Klooni tootmine sekunditega. Taasta terved süsteemid varukoopiatest. Isemajutatud, töötab sinu riistvaral.",
+        "description": "Klooni tootmine sekunditega. Taasta rakendused koos andmetega varukoopiatest. Isemajutatud, töötab sinu riistvaral.",
         "keywords": "infrastruktuuri automatiseerimine, arenduskeskkonnad, katastroofitaaste, DevOpsi automatiseerimine, CI/CD konveier, pilveinfrastruktuur, arenduse operatsioonid, mudeli konteksti protokoll, tehisintellektile ohutu infrastruktuur",
         "title": "Rediacc: Kloonida julgelt. Midagi ei riku."
       }
@@ -2397,7 +2397,7 @@
           "error": "Pakkumist ei õnnestunud luua. Kontrolli andmeid ja proovi uuesti.",
           "number": "Pakkumine {{number}}, kehtib kuni {{date}}.",
           "working": "Pakkumist koostatakse",
-          "numberQuoted": "Pakkumine {{number}}: hind küsimisel."
+          "numberQuoted": "Pakkumine {{number}}: hinnakirja hind {{price}} litsentsi kohta aastas. Kogusumma on kirjas lõplikus pakkumises."
         },
         "stepper": {},
         "qualify": {},
@@ -2528,13 +2528,36 @@
             "size": "Tasuta Professional: rakendused kuni {{limit}} GB, sinu oma on suurem."
           }
         },
+        "before": {
+          "heading": "Enne otsustamist",
+          "smaller": "Võid alustada väiksemalt: Business katab kuus kuni {{machines}} masinat.",
+          "held": "Hinnakirja hind kehtib 30 päeva alates hinnapakkumise päevast."
+        },
         "result": {
-          "customEstimate": "Umbes {{price}} aastas hinnakirja hinnaga",
+          "enterprise": {
+            "rate": "{{price}} litsentsi kohta aastas",
+            "net": "ettevõtetele, käibemaksuta",
+            "covers": "{{n}} litsentsi katavad kuus kuni {{machines}} masinat, korraga {{n}}. Täiskasutusel teeb see umbes {{price}} masina kohta kuus.",
+            "year": "Aasta hind hinnakirja järgi: umbes {{price}}, {{vat}}.",
+            "onRequest": "Selle suuruse puhul määratakse hind pakkumises. Hinnakirja hind algab {{price}} litsentsi kohta aastas, enne mahusoodustust.",
+            "support": "Tavatugi tööajal, vastamise siht 2 tundi, kui tootmiskeskkond ei tööta",
+            "seats": "3 kohta avalikus rühmakoolituses",
+            "optional": "Valikuline, hind on pakkumises: 24/7 tugi, kliendihaldur, turvaülevaatus, kvartaalsed testharjutused, lisakoolitus, migreerimine ja hallatud taaste.",
+            "free": {
+              "valued": "Sisaldub tasuta: {{service}}, hinnakirjaväärtus {{amount}}",
+              "plain": "Sisaldub tasuta: {{service}}",
+              "seat": "{{amount}} koha kohta",
+              "review": "Turvaülevaatus",
+              "seats": "Iga lisakoht avalikul grupikoolitusel",
+              "drills": "Kord kvartalis prooviõppus koos turvaülevaatusega",
+              "support": "Ööpäevaringne tugi",
+              "more": "Suuremad tellimused sisaldavad tasuta veel teenuseid."
+            }
+          },
           "error": "Hinnang pole praegu saadaval. Proovi hetke pärast uuesti.",
           "plan": {
             "FREE": "Tasuta litsents (kontot pole vaja)"
           },
-          "breakdownAnnual": "{{perLicense}} litsentsi kohta, umbes {{perMonth}} litsentsi kohta kuus",
           "freeLicense": "{{price}}, registreerumata",
           "freeAccount": "{{price}}, makseandmeid pole vaja",
           "freeProfessional": "{{price}}, vastad tingimustele: Professional tasuta",
@@ -2578,7 +2601,6 @@
           "community": "{{name}} pakett, makseandmeid pole vaja",
           "professionalFree": "Tingimustele vastajale: vastus 24 tunni jooksul, 12 kuud, pikendatav"
         },
-        "enterprisePrice": "Hind küsimisel",
         "cta": {
           "free": "Paigalda CLI",
           "paid": "Vali pakett {{plan}}",
@@ -3005,7 +3027,7 @@
           {
             "id": "enterprise",
             "question": "Mida Enterprise sisaldab?",
-            "answer": "Enterprise algab {{enterpriseFrom}} litsentsist ehk {{enterpriseFrom}} samal ajal töötavast masinast, kus iga klastri sõlm loetakse üheks, mitte {{enterpriseFrom}} omanduses olevast serverist. See kohandatakse vajaduste järgi ja selle saab sertifitseeritud partnerilt sinu riigis või otse Rediaccilt. Tingimused on läbiräägitavad ja töökoormused jooksevad mitmel masinal. 24/7 tugi, turvaülevaatused ja taasteharjutused on valikulised teenused."
+            "answer": "Enterprise algab {{enterpriseFrom}} litsentsist ehk {{enterpriseFrom}} samal ajal töötavast masinast, kus iga klastri sõlm loetakse üheks, mitte {{enterpriseFrom}} omanduses olevast serverist. Selle saab sertifitseeritud partnerilt sinu riigis või otse Rediaccilt. Hinnakirja hind on {{enterprisePrice}} litsentsi kohta aastas, enne mahusoodustust. Tingimused on läbiräägitavad ja töökoormused jooksevad mitmel masinal. Hinnas: tavatugi e-posti ja veebi teel tööajal, vastamise siht 2 tundi, kui tootmiskeskkond ei tööta, ning 3 kohta avalikus rühmakoolituses. Valikuline, hind on pakkumises: 24/7 tugi, kliendihaldur, turvaülevaatus, kvartaalsed testharjutused, lisakoolitus, migreerimine ja hallatud taaste."
           },
           {
             "id": "servers",
@@ -3028,7 +3050,7 @@
         "start": "Rediacc kopeerib, varundab ja teisaldab sinu rakendusi koos andmetega sinu enda serverites."
       },
       "meta": {
-        "description": "Alusta tasuta: ilma kontota või tasuta kontoga. Tingimustele vastajatele on Professional tasuta, tasulised paketid arvega. Peidetud tasusid pole.",
+        "description": "Alusta tasuta, kontoga või ilma. Tingimustele vastajatele on Professional tasuta. Enterprise: {{enterprisePrice}} litsentsi kohta aastas. Peidetud tasusid pole.",
         "keywords": "hinnad, infrastruktuuri automatiseerimine, CI/CD hinnad, DevOpsi paketid, ülesannete täitmine",
         "title": "Hinnakujundus | Tegeliku käituse jaoks"
       },
@@ -3067,29 +3089,30 @@
           "description": "Koolitused, ülevaatused ja migreerimised teevad insenerid, kes toodet tunnevad.",
           "heading": "Miks professionaalsed teenused?",
           "items": [
-            "Pühendatud ekspertide meeskond teie projekti jaoks.",
-            "Liigu teenuste vahel, kui vajadused muutuvad."
+            "Vastamise siht igal toe tasemel",
+            "24/7 tugi ja kliendihaldur valikuna",
+            "Vali ainult need teenused, mida vajad"
           ],
           "statistics": [
-            "Lunavararünnak maksis 2021. aastal keskmiselt 4,62 miljonit $ (IBM, Cost of a Data Breach Report)"
+            "Andmeleke maksis 2024. aastal maailmas keskmiselt 4,88 miljonit $ (IBM, Cost of a Data Breach Report)"
           ]
         },
         "categories": {
           "items": [
             {
-              "description": "Praktiline koolitamine otse sinu meeskonnale: juhatatud seadistusest kuni mitme päeva töötubadeni, mis hõlmavad arenenud töövooge ja intsidentide lahendamist.",
+              "description": "Valikulised koolitused juhendajaga: avalikus rühmas, eraldi päev sinu meeskonnale, üks ühele või 3-päevane sertifikaadikursus. Dokumentatsioon ja õpetused on tasuta.",
               "icon": "team-training",
               "id": "training",
               "name": "Koolitus"
             },
             {
-              "description": "Pidev abi päris inseneridelt, alates tööajal saadaolevast e-posti toest kuni 24/7/365 katvuseni koos pühendunud kontohalduriga tootmiskriitilistes keskkondades.",
+              "description": "Tavatugi tööajal kuulub Enterprise'i juurde. Valikuline: 24/7 tugi telefoni teel ja kliendihaldur sinu keskkonna jaoks.",
               "icon": "security-assessment",
               "id": "support",
               "name": "Tugi"
             },
             {
-              "description": "Algusest lõpuni migreerimine ja kohandatud integreerimine: täielikult kontrollitud andmete ülekanne kuni kiirete sama-päevaste ümberlülitusteni, kui kiire lahendus on vajalik.",
+              "description": "Valikuline migreerimine meie inseneride juhtimisel: veebis, sinu juures kohapeal või täielikult meie tehtud, 1 kuni 3 tööpäevaga. Suuremad kolimised plaanime koos sinuga.",
               "icon": "data-migration",
               "id": "migration",
               "name": "Migreerimine"
@@ -3101,7 +3124,7 @@
               "name": "Taaste"
             },
             {
-              "description": "Turvaülevaated, tugevdamise kontrollnimekirjad, vastavuse juhendid ja intsidentidele reageerimise lepingud - kõik kohandatud sinu keskkonna ja auditi nõudmistele.",
+              "description": "Valikulised paketid: turvaülevaatus kirjalike soovitustega, vastavusjuhend kvartaalsete testharjutustega või intsidentidele reageerimise leping.",
               "icon": "storage-hardening",
               "id": "security",
               "name": "Turvalisus ja vastavus"
@@ -3177,7 +3200,7 @@
         }
       },
       "trustSection": {
-        "corporateGuarantee": "Kui Rediacc ei tööta, aitame migreerida tagasi.",
+        "corporateGuarantee": "Kui lahkud, töötavad sinu rakendused edasi ja andmed jäävad sinu omaks. Meie dokumentatsioon näitab, kuidas rakendused ja andmed kaasa võtta.",
         "points": [
           {
             "title": "Sinu rakendused töötavad edasi.",
@@ -3207,7 +3230,6 @@
         "subtitle": "Lõppenud pakett viib konto üle Tasuta paketile. Midagi töötavat välja ei lülitata."
       },
       "ui": {
-        "contactUs": "Kohandatud hind",
         "cta": {
           "enterprise": {
             "primary": "Küsi pakkumist"
@@ -3468,22 +3490,26 @@
       },
       "hero": {
         "badge": "Saadaval kõigile tellimuspaketitele",
-        "subtitle": "Installite Rediacc omaenda serveritele. Me aitame seda teha ilma nädalavahetust raisata, migreerimisel oma andmeid ilma katki panemata ja võtame telefonitoru, kui midagi süttib.",
+        "subtitle": "Paigaldad Rediacci oma serveritele. Saame aidata seadistamisel, andmete ümberkolimisel ja päeval, mil midagi üles ütleb.",
         "title": "Ekspertabi, just siis kui kõige rohkem vaja"
       },
       "meta": {
-        "description": "Aitame paigaldamisel, migreerimisel ja häirete korral. Ütle, mida vajad, ja pakkumises on kirjas maht ja hind.",
+        "description": "Valikuline abi inseneridelt, kes Rediaccit tunnevad: koolitus, migreerimine, hallatud taaste, turvaülevaatused ja 24/7 tugi sinu serveritele.",
         "keywords": "professionaalsed teenused, juurutustugi, infrastruktuuri konsulteerimine, hädaabireageerimine, migreerimise teenused, lunavararünnakust taastumine",
         "title": "Professionaalsed teenused | Ekspertabi, juurutamine ja tugi"
       },
       "packages": {
         "heading": "Saadaolevad teenused",
-        "subtitle": "Iga koostöö algab vestlusega, et saaksime sinu seadistuse jaoks paika panna õige meeskonna ja ajakava"
+        "subtitle": "Ütle, mida vajad, ja pakkumises on kirjas maht ja hind"
       },
       "value": {
-        "description": "Ütle, mida vajad, ja pakkumises on kirjas maht ja hind.",
+        "description": "Tavatugi kuulub Enterprise'i juurde. Kõik muu sellel lehel on valikuline ja hind on pakkumises.",
         "heading": "Miks professionaalsed teenused on olulised",
-        "statistics": ["Vali ainult need teenused, mida vajad"]
+        "statistics": [
+          "Tavatugi, Enterprise'i hinnas: e-post ja veeb tööajal, vastamise siht 2 tundi, kui tootmiskeskkond ei tööta",
+          "Valikuline 24/7 tugi: telefon, e-post ja veeb, vastamise siht 1 tund, kui tootmiskeskkond ei tööta",
+          "Valikuline kliendihaldur sinu keskkonna jaoks, 24/7 toega ja vastamise sihiga 30 minutit"
+        ]
       }
     },
     "refundPolicy": {

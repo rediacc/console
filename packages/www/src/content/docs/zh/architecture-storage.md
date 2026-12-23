@@ -8,13 +8,13 @@ tags:
 subcategory: architecture
 order: 0.1
 language: zh
-sourceHash: "47e0262c23ee8727"
+sourceHash: "508e4c9bdf9494f7"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # 存储与加密
 
-在默认的本地后端上，每个仓库都用自己的密钥加密静态存储，密钥由客户自己掌握。仓库保存在每台机器的数据存储中。本页介绍加密能保护什么、两种数据存储后端和 Kubernetes 仓库。整体设计请参见[架构](/zh/docs/architecture)。
+在两种存储后端上，每个仓库都用自己的密钥加密静态存储，密钥由客户自己掌握。仓库保存在每台机器的数据存储中。本页介绍加密能保护什么、两种数据存储后端和 Kubernetes 仓库。整体设计请参见[架构](/zh/docs/architecture)。
 
 仓库存储在服务器的数据存储中（默认为 `/mnt/rediacc`）。每个仓库：
 
@@ -33,7 +33,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 | **本地**（默认） | 机器自身磁盘上的数据存储 | 无论大小都能在几秒内就绪，只有分叉发生改动时才占用额外磁盘 |
 | **Ceph RBD** | 外部 Ceph 集群上的镜像 | 同上，并且可以用 `rdc datastore fork` 一次分叉整个数据存储 |
 
-两种后端提供相同的仓库模型，因此 `repo` 命令、备份和分叉的行为完全一致。使用 Ceph 时，租户在 Ceph 集群内部相互隔离，仓库不带单独的按仓库加密：静态加密取决于 Ceph 集群自身提供的能力。初始化各后端请参见[机器设置](/zh/docs/setup)，数据存储命令请参见[服务器参考](/zh/docs/server-reference)。
+两种后端提供相同的仓库模型，因此 `repo` 命令、备份和分叉的行为完全一致。使用 Ceph 时，租户在 Ceph 集群内部相互隔离。在两种后端上，每个仓库都用自己的密钥加密。其下的 Ceph 卷不会再加密一次。初始化各后端请参见[机器设置](/zh/docs/setup)，数据存储命令请参见[服务器参考](/zh/docs/server-reference)。
 
 ## Kubernetes 仓库
 

@@ -8,7 +8,7 @@ tags:
 subcategory: resilience
 order: 2
 language: et
-sourceHash: "c4382bcb5c49ba21"
+sourceHash: "56c06a26fc47d2f6"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -38,7 +38,7 @@ Kadunud andmete tõttu:
 **Tulemused:**
 * Klienditeenindusmeeskond on **tugeva surve all**
 * Organisatsiooni maine **kahjustub kiiresti**
-* Käsitsi andmete taastamine saavutab **ainult 15% edu**
+* Käsitsi andmetaaste toob tagasi **ainult osa andmetest**
 
 **Lisakomistuskivi:**
 * Salvestuskulude vähendamiseks hoiab organisatsioon alles **ainult viimase 2 nädala varukoopiad**
@@ -55,14 +55,15 @@ Siin on ajamasina lahendus, mille Mehmet Rediacciga üles ehitab:
 * Need hetktõmmised katavad ka hetki vahetult enne andmete kustutamist
 
 ### 2. **Ajas tagasi minek**
-* Mehmet valib Rediacc liideses kuupäeva ja kellaaja, mil kustutamine toimus
-* Taastab 3 nädala taguse süsteemi hetktõmmise uuele eksemplarile 1 minutiga
+* Mehmet valib käsuga `rdc backup restore --at` hetke vahetult enne kustutamist
+* 3 nädala tagune hetktõmmis taastatakse uue nimega töötava andmebaasi kõrvale. Kestus sõltub selle suurusest
 
 ### 3. **Täielik taastamine**
-* Kadunud andmed taastatakse täielikult ja järjepidevalt
+* Taastatud koopias on kustutatud read alles. Mehmet kopeerib need tagasi töötavasse andmebaasi
+* Taastamine ei too tagasi Rediaccis hoitud saladusi. Mehmet seab koopiale vajalikud uuesti käsuga `rdc repo secret set`
 
 ## Tulemus
 
-* Organisatsiooni maine taastati **24 tunni jooksul**
-* Rahaline kahju hoiti ära **95% ulatuses**
-* Rediacc tõestas, et sagedasi varukoopiad saab teha **salvestuskulusid suurendamata**
+* Kustutatud read on **tagasi töötavas andmebaasis**
+* Töötav andmebaas **töötas taastamise ajal edasi**
+* Iga tunnine hetktõmmis salvestas **ainult muutunud andmed**

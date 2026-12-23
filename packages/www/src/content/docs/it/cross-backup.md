@@ -8,11 +8,11 @@ tags:
 subcategory: resilience
 order: 5
 language: it
-sourceHash: "a565990a48aa0593"
+sourceHash: "0ae4e8eea8cdeccd"
 sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 ---
 
-> **Quando Colpisce il Disastro, i Tuoi Dati Sopravviveranno? Con Rediacc, Sempre.**
+> **In caso di disastro, i tuoi dati sopravvivranno? Tieni una copia su un'altra macchina.**
 
 **Nota:** Questo è un **esempio d'uso** che dimostra come Rediacc può risolvere questo problema. Questi scenari rappresentano applicazioni potenziali, non casi di studio completati.
 
@@ -28,7 +28,7 @@ Mantenere il backup solo sulla stessa macchina dei dati che protegge non è una 
 
 **Ricerca di una Soluzione:**
 * Si decide di eseguire il backup di 20 TB di dati su **un server remoto**
-* Tuttavia, con i metodi tradizionali, questo backup richiede **2 settimane** e occupa il **99,99% (a seconda del rapporto di aggiornamento dei dati totali tra snapshot)** della banda
+* Tuttavia, una copia completa con i metodi tradizionali richiede **2 settimane** e satura la connessione
 
 ## Impatto della Crisi
 
@@ -54,16 +54,16 @@ Dopo una chiamata di un cliente:
 
 ### 3. **Preparazione per Scenari di Disastro**
 * I dati possono essere sottoposti a backup anche su server **intercontinentali**
-* Anche se la macchina principale si blocca, i dati di appena 1 ora prima vengono **attivati in pochi minuti**
+* Se la macchina principale si guasta, la copia dell'ultima esecuzione oraria può essere avviata sull'altra macchina
 
 ## Risultato
 
 **Risparmio di Tempo:**
-* Il tempo di backup è stato ridotto da **2 settimane a una media di 4 minuti**
-* Il rischio di perdita di dati è stato ridotto a **1 ora**
+* Dopo il primo trasferimento, ogni esecuzione invia **solo i dati modificati**, non di nuovo i 20 TB
+* Un guasto può far perdere le modifiche dall'ultima esecuzione, **fino a 1 ora** se le esecuzioni finiscono in tempo
 
 **Ottimizzazione dei Costi:**
-* Il consumo di banda è diminuito del **98%**
+* Ogni esecuzione oraria usa solo la banda necessaria alle sue modifiche
 
 **Continuità Aziendale Ininterrotta:**
-* Quando il server principale si è bloccato, il backup remoto è stato attivato in **7 minuti**
+* Se il server principale si guasta, la copia si avvia sul secondo server. Il tempo dipende dall'applicazione

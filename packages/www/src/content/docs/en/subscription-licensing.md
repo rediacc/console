@@ -25,13 +25,13 @@ Plan limits come from one table in the shared package, and the floating-licence 
 
 Scans: the plan-limit table in `packages/shared/src/subscription/plan-limit-table.ts`, one row per plan.
 
-| Plan | Floating licences | Machines per licence | Repository size (GB) | Setups per month | Users | Repositories | CPUs per machine | Monthly price per licence (USD) |
-|---|---|---|---|---|---|---|---|---|
-| Free license | 1 | 1 | 3 | 0 | 1 | 1 | 16 | None |
-| Free | 1 | 1 | 10 | 100 | 1 | 5 | 16 | None |
-| Professional | 1 to 5 | 1 | 100 | 2000 | 25 | 100 | 32 | $53 |
-| Business | 1 to 39 | 1 | 500 | 5000 | No limit | 250 | 64 | $67 |
-| Enterprise | 40 and up | 1 | 1024 | 15000 | No limit | No limit | No limit | $86 |
+| Plan | Floating licences | Machines per licence | Repository size (GB) | Setups per month | Users | Repositories | CPUs per machine |
+|---|---|---|---|---|---|---|---|
+| Free license | 1 | 1 | 3 | 0 | 1 | 1 | 16 |
+| Free | 1 | 1 | 10 | 100 | 1 | 5 | 16 |
+| Professional | 1 to 5 | 1 | 100 | 2000 | 25 | 100 | 32 |
+| Business | 1 to 39 | 1 | 500 | 5000 | No limit | 250 | 64 |
+| Enterprise | 40 and up | 1 | 1024 | 15000 | No limit | No limit | No limit |
 
 The Enterprise repository size and setups per month are defaults that an Enterprise quote can raise.
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: "8817b7a0a9304cd0"
+sourceHash: "f82c6ac1acdcbd91"
 sourceCommit: "b8e332b73573133a282b5c508bc049af1fbeb581"
 title: Continuidade Bancária Durante Apagão
 description: Manter as operações bancárias durante cortes de energia com espelhamento de dados intercontinental.
@@ -39,24 +39,24 @@ A rede elétrica ibérica enfrentou uma cascata de falhas catastróficas:
 ## Impacto da Crise
 
 A interrupção dos serviços de TI levou a:
-* **Colapso do sistema financeiro** com estimativas de €4,5 mil milhões em atrasos de transações
-* Dados críticos de negócio inacessíveis por mais de 14 horas
+* **As transações financeiras atrasaram-se** em todo o país
+* Dados críticos das empresas ficaram inacessíveis durante horas
 * Plataformas de comércio eletrónico importantes com encerramento total
 * Sistemas de atendimento ao cliente a falhar em múltiplas indústrias
 
 ## Solução Rediacc
 
-Um grande grupo bancário espanhol que implementou a solução de replicação transcontinental da Rediacc manteve as operações durante toda a crise:
+Eis como um banco se poderia preparar com um segundo local noutro continente:
 
 ![Banking Continuity During Blackout](/img/blackout-continuity.svg)
 
 ### 1. **Espelhamento de Dados Intercontinental**
-* As bases de dados bancárias centrais e os sistemas de transações seriam **continuamente replicados** para centros de dados nos Estados Unidos
-* Os dados dos clientes e os registos de transações manter-se-iam sincronizados dentro do atraso de replicação que a sua ligação e o seu volume permitissem
+* Cópias das bases de dados bancárias centrais seguem para centros de dados nos Estados Unidos **segundo um calendário**
+* Cada cópia é tão antiga como a sua última execução. As alterações posteriores não estão nela
 
 ### 2. **Transição Operacional Contínua**
-* Se os servidores espanhóis perdessem energia, o tráfego seria **automaticamente redirecionado** para sistemas baseados nos EUA
-* Os clientes notariam apenas uma breve interrupção até o redirecionamento se concluir, em vez de uma falha tão longa quanto a da rede elétrica
+* Quando os servidores espanhóis ficam sem energia, a equipa **inicia as cópias** nos servidores dos EUA e aponta o domínio para eles
+* Os clientes veem uma interrupção até as cópias funcionarem e o domínio mudar
 
 ### 3. **Continuação Remota do Serviço**
 * Centros de atendimento em países não afetados poderiam aceder aos sistemas replicados e continuar a apoiar os clientes
@@ -65,11 +65,11 @@ Um grande grupo bancário espanhol que implementou a solução de replicação t
 ## Resultado Potencial
 
 **Continuidade do Negócio:**
-* Os concorrentes estiveram offline mais de 14 horas. Um banco com esta arquitetura continuaria a operar durante toda essa janela
+* Um banco com uma cópia noutra região pode voltar a servir os clientes enquanto a energia local ainda falta
 
 **Continuidade do Serviço:**
 * Poderia continuar a processar transações enquanto instituições sem uma segunda região não conseguiriam
 
 **Proteção Financeira:**
 * Evitaria as perdas por falhas de transações que se acumulam a cada hora em que um sistema de pagamentos está indisponível
-* Nenhum dado seria perdido ou corrompido, pelo que nenhuma operação de recuperação seria necessária
+* As alterações feitas depois da última cópia ficam nos servidores espanhóis até a energia voltar

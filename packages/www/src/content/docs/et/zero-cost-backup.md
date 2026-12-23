@@ -1,34 +1,29 @@
 ---
-title: "Tootmissarnased arenduskeskkonnad minutitega"
-description: "Vähenda arenduskeskkonna seadistamise aega päevadelt minutitele plokitaseme deduplikatsiooniga."
+title: "Varukoopiad, mis kopeerivad ainult muutunud andmed"
+description: "Varunda suurt andmebaasi iga päev ja salvesta ainult andmed, mis on viimasest käivitusest saadik muutunud."
 category: Use Cases
 tags:
-  - forking
+  - backup
   - storage
-subcategory: development
+subcategory: resilience
 order: 7
 language: et
-sourceHash: "a9c98112fe890a13"
+sourceHash: "4a3b4ac019298e45"
 sourceCommit: "4e60a12e0664cdee5ad9079a7b75e2d05980d0f5"
 ---
 
-> **Vähenda keskkonna seadistamise aega päevadelt minutitele nutika deduplikatsiooni salvestusarhetektuuriga.**
+> **Varunda iga päev, kopeeri ainult muutunud andmed.**
 
-**Märkus:** See on **kasutusjuhtumi näide**, mis näitab, kuidas Rediacc kiirendab arendustööd. Oleme idufirma ilma maksvate klientideta, seega käsitle seda stsenaariumina, mille jaoks oleme toote kujundanud, mitte lõpetatud juhtumiuuringuna.
+**Märkus:** See on **kasutusjuhtumi näide**, mis näitab, kuidas Rediacc varundab suurt andmebaasi. Oleme idufirma ilma maksvate klientideta, seega käsitle seda stsenaariumina, mille jaoks oleme toote kujundanud, mitte lõpetatud juhtumiuuringuna.
 
 ## Probleem
 
-Mehmet juhib DevOpsi e-kaubanduse ettevõttes. Tema meeskond vajab **tootmissarnaseid keskkondi** testimiseks, lavastamiseks ja arendamiseks. Põhjus on järgmine:
+Mehmet juhib DevOpsi e-kaubanduse ettevõttes. Meeskond teeb oma 10 TB andmebaasist iga päev **täiskoopia**.
 
 **Kus vana lähenemisviis laguneb:**
-* Tootmissarnaste keskkondade seadistamine võtab **tunde või päevi**
-* Arendajad ootavad infrastruktuuri eraldamist testimise lõpetamiseks
-* Keskkondade ebajärjepidevus põhjustab "töötab minu masinal" probleeme
-
-Arendusahelad vedasid, kuna uue keskkonna ülesseadmine võttis päevi. See kitsaskoht:
-
-* Aeglustas **arenduse kiirust** märkimisväärselt
-* Lõi sõltuvusi ja ooteaegu arenduse torujuhtmes
+* Iga täiskoopia loeb, saadab ja salvestab **uuesti kõik 10 TB**
+* Salvestusruum täitub, kuigi päevast päeva muutub vähe
+* Üks koopia võtab tunde ja ulatub tööaega
 
 ## Kriisi mõju
 
@@ -46,24 +41,24 @@ Mehmet leidis Rediacc-i. Sellega:
 ### Nutikas varukoopia tehnoloogia
 * **Täielikud varukoopiad näivad tehtavat**, kuid füüsiliselt salvestatakse ainult **muutunud andmed**
 * Näiteks kui 10 TB andmebaasis on **keskmiselt 100 GB päevaseid muutusi**, salvestab süsteem **ainult need 100 GB**
-* Varukoopiad toimivad **täielikult ja sujuvalt taastamisel**, isegi kui salvestatud ühe failina
+* Iga hetktõmmis **taastatakse otse**, ilma inkrementide ahelata. Rediaccis hoitud saladused sellega tagasi ei tule ja need seatakse uuesti käsuga `rdc repo secret set`
 
 ### Peamised eelised
 
 **1. Kulude kokkuhoid**
-* Isegi 10 TB andmebaasis **100 GB** päevaste muutustega on kuu salvestuskulu piiratud **~3 TB-ga** (vanasüsteemiga oli see **~300 TB**)
+* Kui iga päev muutub **100 GB**, lisab kuu igapäevaseid varukoopiaid esimesele 10 TB-le **umbes 3 TB**, mitte **300 TB** igapäevaseid täiskoopiaid
 
 **2. Toimib iga tehnoloogiapinuga**
 * Rediacc ei piirdu SQL Serveriga. See töötab ühilduvalt **MySQL, PostgreSQL, MongoDB** ja kõigi teiste andmebaasidega
 * Erinevate süsteemide jaoks pole vaja **eraldi oskusteavet**
 
 **3. Kiiremad arendustsüklid, vähem riistvara**
-* Varukoopia aeg väheneb **tundidelt minutitele**
-* Ketta ja võrgu ressursside koormus väheneb 99,99% (sõltuvalt snapshots-ide vahel uuendatud andmete osakaalust kogumahust)
+* Hilisemad varukoopiad laadivad üles ainult muutunud andmed ja võtavad seepärast vähem aega kui esimene
+* Selles näites kopeerib iga hilisem varukoopia **99% vähem andmeid** kui täiskoopia (100 GB 10 TB asemel)
 
 ## Tulemus
 
 Rediacciga suutis meeskond:
-* Vähendada salvestuskulusid **99,99% (sõltuvalt snapshots-ide vahel uuendatud andmete osakaalust kogumahust)**
+* Võtab selles näites kuu pärast **umbes 13 TB**, mitte 300 TB
 * Standardiseerida varundamis- ja taastamisprotsessid
 * Katta kõik vajadused **ühe lahendusega** erinevate andmebaasisüsteemide jaoks

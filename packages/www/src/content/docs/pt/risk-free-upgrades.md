@@ -8,7 +8,7 @@ tags:
 subcategory: resilience
 order: 4
 language: pt
-sourceHash: "2b24b9c67db89420"
+sourceHash: "107dd413cec8a945"
 sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
@@ -66,7 +66,7 @@ Eis o que muda com o Rediacc:
 * Uma cópia completa para ensaiar demorou **segundos em vez de um backup de vários dias**; o primeiro backup de 100 TB continua a demorar o mesmo que o envio
 
 **Atualização sem Risco:**
-* Os erros foram encontrados primeiro no fork → **Sem problemas no sistema de produção**
+* Os erros foram encontrados primeiro no fork, **antes de tocar no sistema de produção**
 
 **Indisponibilidade Curta e Planeada:**
 * A única interrupção é a paragem e a troca da promoção, em vez de uma janela de fim de semana

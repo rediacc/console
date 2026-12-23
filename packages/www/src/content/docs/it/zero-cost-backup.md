@@ -1,34 +1,29 @@
 ---
-title: "Ambienti di Sviluppo Fedeli alla Produzione in Pochi Minuti"
-description: "Riduci la configurazione dell'ambiente da giorni a minuti grazie alla deduplicazione a livello di blocco: più velocità, zero sprechi."
+title: "Backup che copiano solo ciò che è cambiato"
+description: "Esegui ogni giorno il backup di un database di grandi dimensioni e salva solo i dati cambiati dall'ultima esecuzione."
 category: Use Cases
 tags:
-  - forking
+  - backup
   - storage
-subcategory: development
+subcategory: resilience
 order: 7
 language: it
-sourceHash: "a9c98112fe890a13"
+sourceHash: "4a3b4ac019298e45"
 sourceCommit: "4e60a12e0664cdee5ad9079a7b75e2d05980d0f5"
 ---
 
-> **Riduci la configurazione dell'ambiente da giorni a minuti con un'architettura di storage a deduplicazione intelligente.**
+> **Un backup al giorno, copiando solo ciò che è cambiato.**
 
-**Nota:** Questo è un **esempio di caso d'uso** che mostra come Rediacc accelera il lavoro di sviluppo. Siamo una startup senza clienti paganti, quindi considera questo come uno scenario per cui abbiamo progettato il prodotto, non un caso studio completato.
+**Nota:** Questo è un **esempio di caso d'uso** che mostra come Rediacc esegue il backup di un database di grandi dimensioni. Siamo una startup senza clienti paganti, quindi considera questo come uno scenario per cui abbiamo progettato il prodotto, non un caso studio completato.
 
 ## Il Problema
 
-Mehmet gestisce il DevOps in un'azienda di e-commerce. Il suo team ha bisogno di **ambienti simili alla produzione** per test, staging e sviluppo. Ecco perché:
+Mehmet gestisce il DevOps in un'azienda di e-commerce. Il team fa ogni giorno una **copia completa** del suo database da 10 TB.
 
 **Dove il vecchio approccio non funziona:**
-* La configurazione di ambienti simili alla produzione richiede **ore o giorni**
-* Gli sviluppatori aspettano il completamento del provisioning dell'infrastruttura per i test
-* Le incoerenze dell'ambiente portano a problemi del tipo "funziona sulla mia macchina"
-
-I cicli di sviluppo erano lenti perché avviare un nuovo ambiente richiedeva giorni. Quel collo di bottiglia:
-
-* Ha rallentato significativamente la **velocità di sviluppo**
-* Ha creato dipendenze e tempi di attesa nella pipeline di sviluppo
+* Ogni copia completa legge, invia e salva **di nuovo tutti i 10 TB**
+* Lo storage si riempie, anche se da un giorno all'altro cambia poco
+* Una copia richiede ore e invade l'orario di lavoro
 
 ## Impatto della Crisi
 
@@ -46,24 +41,24 @@ Mehmet ha trovato Rediacc. Con esso:
 ### Tecnologia di Backup Intelligente
 * **I backup completi sembrano essere eseguiti**, ma fisicamente viene archiviato **solo i dati modificati**
 * Ad esempio, se ci sono **modifiche giornaliere medie di 100 GB** in un database da 10 TB, il sistema **registra solo quei 100 GB**
-* I backup funzionano **completamente e senza problemi durante il ripristino**, anche se archiviati come un singolo file
+* Ogni snapshot si **ripristina direttamente**, senza una catena di incrementi. I segreti salvati in Rediacc non tornano con esso e si reimpostano con `rdc repo secret set`
 
 ### Vantaggi Principali
 
 **1. Risparmio sui Costi**
-* Anche con modifiche giornaliere di **100 GB** in un database da 10 TB, il costo mensile di storage è limitato a **circa 3 TB** (era **circa 300 TB** con il vecchio sistema)
+* Con **100 GB** di modifiche al giorno, un mese di backup giornalieri aggiunge **circa 3 TB** ai 10 TB iniziali, invece di **300 TB** di copie complete giornaliere
 
 **2. Funziona con Qualsiasi Stack**
 * Rediacc non è limitato a SQL Server. Funziona in modo compatibile con **MySQL, PostgreSQL, MongoDB** e tutti gli altri database
 * Non è necessario un **know-how separato** per sistemi diversi
 
 **3. Cicli Più Veloci, Meno Hardware**
-* Il tempo di backup si riduce da **ore a minuti**
-* Il carico sulle risorse disco e di rete diminuisce del 99,99% (a seconda del rapporto di aggiornamento dei dati totali tra gli snapshot)
+* I backup successivi caricano solo ciò che è cambiato, quindi richiedono meno tempo del primo
+* In questo esempio, ogni backup successivo copia **il 99% di dati in meno** rispetto a una copia completa (100 GB invece di 10 TB)
 
 ## Risultato
 
 Con Rediacc, il team:
-* Ha ridotto i costi di storage del **99,99% (a seconda del rapporto di aggiornamento dei dati totali tra gli snapshot)**
+* Occupa **circa 13 TB** dopo un mese in questo esempio, invece di 300 TB
 * Ha standardizzato i processi di backup e ripristino
 * Ha soddisfatto tutte le sue esigenze con **un'unica soluzione** per diversi sistemi di database

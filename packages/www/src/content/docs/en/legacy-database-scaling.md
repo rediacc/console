@@ -1,6 +1,6 @@
 ---
 title: Legacy Database Scaling
-description: Scale legacy databases without migration by leveraging real-time data replication and query distribution.
+description: "Scale legacy databases without migration by copying the data regularly to other servers and distributing read queries."
 category: Use Cases
 tags:
   - migration
@@ -42,9 +42,9 @@ System engineer Yüksel, using Rediacc's cross-backup feature:
 
 ![Legacy DB Scaling](/img/legacy-scaling.svg)
 
-### 1. **Real-time Data Replication**
+### 1. **Regular Data Copies**
 * Changes in the legacy database were transferred to other servers **at 10-15 minute intervals**
-* **Only changed data** was synchronized → **Bandwidth consumption reduced by 95%**
+* **Only changed data** is transferred, not the whole database
 
 ### 2. **Query Distribution**
 * Read queries were **distributed to multiple machines**
@@ -57,12 +57,12 @@ System engineer Yüksel, using Rediacc's cross-backup feature:
 ## Result
 
 **Performance Increase:**
-* Query times were reduced from **55 seconds to 7 seconds**
-* System capacity increased **8 times**
+* Read queries are spread over several servers, so the main database has fewer to answer
+* More servers for read queries can be added when needed
 
 **Cost Control:**
 * Savings from rewriting the legacy system → **Financial resources were preserved**
 
 **Time Gain:**
-* The solution was implemented **within 3 weeks**
-* Customer complaints were resolved by **99.99% (depending on update ratio of the total data between snapshots)**
+* Neither a rewrite nor a move to another database is needed
+* The copies are up to 15 minutes old. That fits reports and searches, not queries that need the newest data

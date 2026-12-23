@@ -1,7 +1,7 @@
 ---
-sourceHash: "7131eacdf2a43da5"
+sourceHash: "f172e9770cdb71aa"
 title: Päranddandmebaasi skaleerimine
-description: Skaleerige päranddandmebaase ilma andmeid migreerida, kasutades reaalajas andmereplikatsiooni ja päringujaotust.
+description: "Skaleeri pärandandmebaase ilma migratsioonita: kopeeri andmed regulaarselt teistesse serveritesse ja jaota lugemispäringud."
 category: Use Cases
 tags:
   - migration
@@ -43,9 +43,9 @@ Süsteemiinsener Yüksel kasutas Rediacc'i ristvarukoopia funktsiooni:
 
 ![Legacy DB Scaling](/img/legacy-scaling.svg)
 
-### 1. **Reaalajas andmereplikatsioon**
+### 1. **Regulaarsed andmekoopiad**
 * Muudatused päranddandmebaasis edastati teistele serveritele **10--15-minutiliste intervallidega**
-* Sünkrooniti **ainult muutunud andmed** -- **ribalaius vähenes 95%**
+* **Edastatakse ainult muutunud andmed**, mitte kogu andmebaas
 
 ### 2. **Päringujaotus**
 * Lugemispäringud **jagati mitme masina vahel**
@@ -58,12 +58,12 @@ Süsteemiinsener Yüksel kasutas Rediacc'i ristvarukoopia funktsiooni:
 ## Tulemus
 
 **Jõudluse kasv:**
-* Päringute aeg lühenes **55 sekundilt 7 sekundini**
-* Süsteemi maht kasvas **8 korda**
+* Lugemispäringud jaotuvad mitme serveri vahel, nii et põhiandmebaas vastab vähematele
+* Lugemispäringute jaoks saab vajadusel servereid lisada
 
 **Kulude kontroll:**
 * Säästud pärandsüsteemi ümberkirjutamata jätmisest -- **rahalised vahendid säilisid**
 
 **Ajasääst:**
-* Lahendus juurutati **3 nädala jooksul**
-* Kliendikaebus lahendati **99,99% ulatuses (sõltuvalt hetktõmmiste vahelise kogu andmemahu uuendussuhtest)**
+* Vaja pole ei ümberkirjutamist ega üleminekut teisele andmebaasile
+* Koopiad on kuni 15 minutit vanad. See sobib aruannete ja otsingute jaoks, mitte päringuteks, mis vajavad kõige uuemaid andmeid

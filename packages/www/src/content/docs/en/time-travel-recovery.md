@@ -36,7 +36,7 @@ Due to lost data:
 **Results:**
 * The customer support team is under **intense pressure**
 * The organization's reputation is **rapidly damaged**
-* Manual data recovery efforts achieve **only 15% success**
+* Manual data recovery brings back **only part of the data**
 
 **Additional Challenge:**
 * To reduce storage costs, the organization keeps **only the last 2 weeks of backups**
@@ -53,14 +53,15 @@ Here's the time-machine setup Mehmet builds with Rediacc:
 * These snapshots also cover the moments just before the data was deleted
 
 ### 2. **Going Back in Time**
-* Mehmet selects the date and time when the deletion occurred in the Rediacc interface
-* Restores a snapshot of the system from 3 weeks ago to a new instance in 1 minute
+* Mehmet picks a time just before the deletion with `rdc backup restore --at`
+* The snapshot from 3 weeks ago is restored under a new name, beside the live database. How long that takes depends on its size
 
 ### 3. **Complete Recovery**
-* Lost data is restored completely and consistently
+* The restored copy still holds the deleted rows. Mehmet copies them back into the live database
+* A restore does not bring back the secrets stored in Rediacc. Mehmet sets the ones the copy needs again with `rdc repo secret set`
 
 ## Result
 
-* The organization's reputation was repaired **within 24 hours**
-* Financial loss was prevented by **95%**
-* Rediacc proved that frequent backups could be made **without increasing storage costs**
+* The deleted rows are **back in the live database**
+* The live database **kept running** during the restore
+* Each hourly snapshot stored **only the data that had changed**

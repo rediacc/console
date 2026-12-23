@@ -115,7 +115,7 @@ const ACCOUNT_SUBSCRIPTION = 'private/account/src/services/subscription.service.
  * The RULE_EXEMPT entries the registry carries. Raising it is a deliberate edit in the same change that adds an
  * exemption; a drained exemption lowers it.
  */
-const EXEMPT_COUNT = 6;
+const EXEMPT_COUNT = 5;
 
 /** Anti-vacuity floors: the catalogs, the English docs pages, and the registered statements. */
 const MIN_ENGLISH_DOCS = 100;

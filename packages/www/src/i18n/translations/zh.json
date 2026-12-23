@@ -232,7 +232,7 @@
   "layout": {
     "meta": {
       "author": "Rediacc",
-      "defaultDescription": "基础设施自动化平台专为加速开发运营而设计。即时开发环境和下一代灾难恢复。",
+      "defaultDescription": "自托管基础设施自动化。数秒内复制环境、不可变备份，以及从更早时间点恢复。",
       "defaultKeywords": "基础设施自动化、AI 运营、灾难恢复、开发环境、模型上下文协议、DevOps、CI/CD",
       "siteName": "Rediacc",
       "twitter": {
@@ -313,7 +313,7 @@
         "tagline": "更换服务商时无需转换数据。在备用机器上演练恢复。"
       },
       "devops": {
-        "tagline": "更快交付。即时恢复。安心入眠。"
+        "tagline": "更快交付。从备份恢复。安心入眠。"
       }
     },
     "pricing": "定价",
@@ -500,7 +500,7 @@
         "title": "由你掌控的备份与恢复软件"
       },
       "meta": {
-        "description": "Rediacc 打造自托管备份与灾难恢复软件，助你秒级克隆生产环境、安全测试、快速恢复关键业务运行。",
+        "description": "Rediacc 打造可自行托管的备份与灾难恢复软件，助你克隆生产环境，在副本上安全测试，并在需要时从备份恢复数据。",
         "keywords": "Rediacc 公司, 自托管备份, 灾难恢复软件, 基础设施可靠性",
         "title": "公司介绍 | Rediacc - 可抵御勒索软件的云备份方案"
       },
@@ -510,7 +510,7 @@
         "title": "我们的使命：让灾难成为过去"
       },
       "overview": {
-        "description": "Rediacc 是自托管的备份、克隆与灾难恢复软件。它运行在你自己的服务器上，秒级复制整个生产系统，让你快速恢复上线。",
+        "description": "Rediacc 是自托管的备份、克隆与灾难恢复软件。它运行在你自己的服务器上，秒级复制整个生产系统，并从备份中恢复应用及其数据。",
         "title": "我们做什么"
       },
       "values": {
@@ -1159,7 +1159,7 @@
     },
     "home": {
       "meta": {
-        "description": "几秒钟就能克隆一份生产环境。需要时，可以从备份中恢复出整个系统。支持自托管，直接运行在你自己的硬件上。",
+        "description": "几秒钟就能克隆一份生产环境。需要时，可以从备份中恢复应用及其数据。支持自托管，直接运行在你自己的硬件上。",
         "keywords": "基础设施自动化、开发环境、灾难恢复、DevOps 自动化、CI/CD 管道、云基础设施、开发运营、模型上下文协议、AI 安全基础设施",
         "title": "Rediacc - 克隆生产环境，放心测试，零风险部署。运维无忧，破坏不了。"
       }
@@ -2378,7 +2378,7 @@
           "error": "无法生成报价，请检查信息后重试。",
           "number": "报价单 {{number}}，有效期至 {{date}}。",
           "working": "正在准备报价",
-          "numberQuoted": "报价单 {{number}}：价格按需提供。"
+          "numberQuoted": "报价单 {{number}}：标价为每个许可证每年 {{price}}。总价在报价中注明。"
         },
         "stepper": {},
         "qualify": {},
@@ -2509,13 +2509,36 @@
             "size": "免费 Professional 支持最大 {{limit}} GB 的应用；你的应用更大。"
           }
         },
+        "before": {
+          "heading": "决定之前",
+          "smaller": "你可以从小规模开始：Business 每月最多覆盖 {{machines}} 台机器。",
+          "held": "标价自报价之日起保留 30 天。"
+        },
         "result": {
-          "customEstimate": "按标价约每年 {{price}}",
+          "enterprise": {
+            "rate": "每个许可证每年 {{price}}",
+            "net": "面向企业，不含增值税",
+            "covers": "{{n}} 个许可证每月最多覆盖 {{machines}} 台机器，同时 {{n}} 台。全部用满时，约合每台机器每月 {{price}}。",
+            "year": "全年标价：约 {{price}}，{{vat}}。",
+            "onRequest": "这个规模的价格在报价中确定。标价为每个许可证每年 {{price}} 起，未计批量折扣。",
+            "support": "工作时间内的标准支持，生产环境宕机时的回复目标为 2 小时",
+            "seats": "公开团体培训的 3 个名额",
+            "optional": "可选服务，价格见报价：24/7 支持、专属客户经理、安全评审、每季度测试演练、更多培训、迁移和托管恢复。",
+            "free": {
+              "valued": "免费包含：{{service}}，目录价 {{amount}}",
+              "plain": "免费包含：{{service}}",
+              "seat": "每个名额 {{amount}}",
+              "review": "安全审查",
+              "seats": "公开小组培训的每个额外名额",
+              "drills": "每季度一次测试演练，并包括安全审查",
+              "support": "全天候支持",
+              "more": "更大的订单还会免费包含其他服务。"
+            }
+          },
           "error": "暂时无法估算，请稍后再试。",
           "plan": {
             "FREE": "免费许可证（无需账户）"
           },
-          "breakdownAnnual": "每个许可证 {{perLicense}}，约合每个许可证每月 {{perMonth}}",
           "freeLicense": "{{price}}，无需注册",
           "freeAccount": "{{price}}，无需付款信息",
           "freeProfessional": "{{price}}，你符合免费使用 Professional 的条件",
@@ -2559,7 +2582,6 @@
           "community": "{{name}}，无需付款信息",
           "professionalFree": "符合条件即可：24 小时内答复，12 个月，可续期"
         },
-        "enterprisePrice": "按需报价",
         "cta": {
           "free": "安装 CLI",
           "paid": "选择 {{plan}}",
@@ -2986,7 +3008,7 @@
           {
             "id": "enterprise",
             "question": "Enterprise 包含什么？",
-            "answer": "Enterprise 从 {{enterpriseFrom}} 个许可证起，即同时在工作的 {{enterpriseFrom}} 台机器（集群的每个节点计为一台），而不是拥有的 {{enterpriseFrom}} 台服务器。它量身打造，可通过你所在国家/地区的认证合作伙伴购买，也可直接向 Rediacc 购买。条款可以协商，工作负载跨多台机器运行。24/7 支持、安全评审和恢复演练是可选服务。"
+            "answer": "Enterprise 从 {{enterpriseFrom}} 个许可证起，即同时在工作的 {{enterpriseFrom}} 台机器（集群的每个节点计为一台），而不是拥有的 {{enterpriseFrom}} 台服务器。可通过你所在国家/地区的认证合作伙伴购买，也可直接向 Rediacc 购买。标价为每个许可证每年 {{enterprisePrice}}，未计批量折扣。条款可以协商，工作负载跨多台机器运行。已包含：工作时间内通过邮件和网页提供的标准支持，生产环境宕机时的回复目标为 2 小时，以及公开团体培训的 3 个名额。可选服务，价格见报价：24/7 支持、专属客户经理、安全评审、每季度测试演练、更多培训、迁移和托管恢复。"
           },
           {
             "id": "servers",
@@ -3009,7 +3031,7 @@
         "start": "Rediacc 在你自己的服务器上复制、备份和迁移应用及其数据。"
       },
       "meta": {
-        "description": "无需账户即可免费起步，也可以注册免费账户。符合条件者可免费使用 Professional，付费方案以发票结算。没有隐藏费用。",
+        "description": "无需账户即可免费起步，也可以注册免费账户。符合条件者可免费使用 Professional。Enterprise 每个许可证每年 {{enterprisePrice}}。没有隐藏费用。",
         "keywords": "定价、基础设施自动化、DevOps计划、任务执行",
         "title": "定价方案 | 为您的真实业务运营场景而量身打造的基础设施保护"
       },
@@ -3047,27 +3069,27 @@
         "benefits": {
           "description": "培训、评审和迁移由熟悉产品的工程师完成。",
           "heading": "为什么选择专业服务？",
-          "items": ["项目有专属专家团队", "根据需求变化灵活调整服务"],
+          "items": ["每个支持级别都有回复目标", "可选 24/7 支持和专属客户经理", "只选你需要的服务"],
           "statistics": [
-            "2021 年一次勒索软件攻击的平均成本为 462 万美元（IBM，Cost of a Data Breach Report）"
+            "2024 年全球一次数据泄露的平均成本为 488 万美元（IBM，Cost of a Data Breach Report）"
           ]
         },
         "categories": {
           "items": [
             {
-              "description": "为团队提供实操培训：从一步步带你设置，到覆盖高级工作流和应急响应的多天工作坊。",
+              "description": "可选的讲师培训：公开团体课、团队专属一天、一对一，或 3 天的认证课程。文档和教程免费。",
               "icon": "team-training",
               "id": "training",
               "name": "培训"
             },
             {
-              "description": "由真正的工程师提供持续支持，从工作时间的邮件支持，到为生产关键环境配备专属客户经理的 24/7/365 全天候覆盖。",
+              "description": "工作时间内的标准支持随 Enterprise 提供。可选：24/7 电话支持，以及负责你的环境的专属客户经理。",
               "icon": "security-assessment",
               "id": "support",
               "name": "支持"
             },
             {
-              "description": "全链路迁移和定制集成，验证完整的数据迁移，时间紧急时也能当天切换。",
+              "description": "可选的迁移服务，由我们的工程师主导：线上、上门或代为完成，用时 1 至 3 个工作日。更大的迁移会与你一起规划。",
               "icon": "data-migration",
               "id": "migration",
               "name": "迁移"
@@ -3079,7 +3101,7 @@
               "name": "恢复"
             },
             {
-              "description": "安全评审、加固清单、合规手册和应急响应保留服务，完全根据你的环境和审计需求定制。",
+              "description": "可选套餐：附书面建议的安全评审、含每季度测试演练的合规手册，或事件响应服务。",
               "icon": "storage-hardening",
               "id": "security",
               "name": "安全与合规"
@@ -3155,7 +3177,7 @@
         }
       },
       "trustSection": {
-        "corporateGuarantee": "如果 Rediacc 不适合，我们会帮你迁移回去。",
+        "corporateGuarantee": "即使你离开，你的应用仍会继续运行，数据仍归你所有。我们的文档说明了如何带走你的应用和数据。",
         "points": [
           {
             "title": "你的应用继续运行。",
@@ -3185,7 +3207,6 @@
         "subtitle": "方案结束后，账户转为免费方案。正在运行的一切都不会被关闭。"
       },
       "ui": {
-        "contactUs": "定制价格",
         "cta": {
           "enterprise": {
             "primary": "获取报价"
@@ -3434,22 +3455,26 @@
       },
       "hero": {
         "badge": "适用于所有订阅级别",
-        "subtitle": "在自己的服务器上装 Rediacc。我们帮您快速部署不掉链子，平稳迁移数据不出问题，有紧急事儿立刻接电话。",
+        "subtitle": "你在自己的服务器上安装 Rediacc。我们可以在安装、迁移数据以及出故障的那天提供帮助。",
         "title": "关键时刻，专家来帮忙"
       },
       "meta": {
-        "description": "为您的系统部署、迁移和故障处理提供帮助。请告诉我们您的需求，我们的报价会写明具体的服务范围和价格，方便您做出决定。",
+        "description": "由熟悉 Rediacc 的工程师提供的可选帮助：培训、迁移、托管恢复、安全评审和 24/7 支持，面向你自己的服务器。",
         "keywords": "专业服务、实施支持、基础设施咨询、应急响应、迁移服务、勒索软件恢复",
         "title": "Rediacc 专业实施与支持服务 | 系统部署、企业级迁移、应急响应与全天候维护"
       },
       "packages": {
         "heading": "可选服务",
-        "subtitle": "每次合作都从一次沟通开始，以便我们根据你的环境确定合适的团队和时间线。"
+        "subtitle": "告诉我们你的需求，报价会写明范围和价格"
       },
       "value": {
-        "description": "告诉我们你的需求，报价会写明范围和价格。",
+        "description": "标准支持随 Enterprise 提供。本页的其他服务均为可选，价格见报价。",
         "heading": "为什么需要专业服务",
-        "statistics": ["只选你需要的服务"]
+        "statistics": [
+          "标准支持，Enterprise 已包含：工作时间内通过邮件和网页，生产环境宕机时的回复目标为 2 小时",
+          "可选的 24/7 支持：电话、邮件和网页，生产环境宕机时的回复目标为 1 小时",
+          "可选的专属客户经理，负责你的环境，含 24/7 支持，回复目标为 30 分钟"
+        ]
       }
     },
     "refundPolicy": {

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: pt
-sourceHash: "723426e0d1bf8f34"
+sourceHash: "9e84009afe013835"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -22,13 +22,13 @@ O licenciamento decide quantas máquinas uma subscrição abrange e se um reposi
 
 Os limites dos planos vêm de uma única tabela no pacote partilhado, e um teste garante que as células de licenças flutuantes e de equipas da [página de preços](/pt/pricing) coincidem com essa mesma tabela. Cada licença flutuante ativa uma máquina de cada vez.
 
-| Plano | Licenças flutuantes | Máquinas por licença | Tamanho do repositório (GB) | Configurações por mês | Utilizadores | Repositórios | CPUs por máquina | Preço mensal por licença (USD) |
-|---|---|---|---|---|---|---|---|---|
-| Licença gratuita | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Gratuito |
-| Gratuito | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Gratuito |
-| Professional | 1 a {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
-| Business | 1 a {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Sem limite | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} ou mais | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Sem limite | Sem limite | Sem limite | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+| Plano | Licenças flutuantes | Máquinas por licença | Tamanho do repositório (GB) | Configurações por mês | Utilizadores | Repositórios | CPUs por máquina |
+|---|---|---|---|---|---|---|---|
+| Licença gratuita | 1 | 1 | 3 | 0 | 1 | 1 | 16 |
+| Gratuito | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | 1 a {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 a {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Sem limite | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} ou mais | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Sem limite | Sem limite | Sem limite |
 
 O tamanho do repositório e as configurações por mês do Enterprise são valores predefinidos que um orçamento Enterprise pode aumentar.
 

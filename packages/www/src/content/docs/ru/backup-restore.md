@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7
 language: ru
-sourceHash: "b35215d4a1e09225"
+sourceHash: "d5475f5f594954ca"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -48,6 +48,8 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 4. Добавьте `--up`, чтобы развернуть репозиторий после передачи.
 
 Перед размещением восстановление пробно открывает собранный образ с парольной фразой из конфигурации. При сбое ничего не размещается, а загруженные данные остаются для повторной попытки. `--allow-unopenable` размещает образ, созданный до смены парольной фразы.
+
+Секреты, сохранённые в Rediacc, при восстановлении не возвращаются: не указывайте `--up`, задайте их заново командой `rdc repo secret set <repo> --key <KEY> --value - --current ""`, затем запустите репозиторий командой `rdc repo up <repo>`. См. [Секреты репозитория](/ru/docs/repositories-secrets).
 
 | Флаг | Действие |
 |------|--------|

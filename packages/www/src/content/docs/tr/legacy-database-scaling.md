@@ -1,6 +1,6 @@
 ---
 title: Eski Veritabanı Ölçeklendirme
-description: Gerçek zamanlı veri çoğaltma ve sorgu dağıtımından yararlanarak eski veritabanlarını geçiş yapmadan ölçeklendirin.
+description: "Eski veritabanlarını taşımadan ölçeklendirin: verileri düzenli olarak başka sunuculara kopyalayın ve okuma sorgularını dağıtın."
 category: Use Cases
 tags:
   - migration
@@ -8,7 +8,7 @@ tags:
 subcategory: scaling
 order: 3
 language: tr
-sourceHash: "7131eacdf2a43da5"
+sourceHash: "f172e9770cdb71aa"
 sourceCommit: "8b37b0a2c25c0ba7e5a8a63c8d3ed0da48b78a10"
 ---
 
@@ -44,9 +44,9 @@ Rediacc'ın çapraz yedekleme özelliğini kullanan sistem mühendisi Yüksel:
 
 ![Eski Veritabanı Ölçeklendirmesi](/img/legacy-scaling.svg)
 
-### 1. **Gerçek Zamanlı Veri Çoğaltma** 
+### 1. **Düzenli Veri Kopyaları**
 * Eski veritabanındaki değişiklikler **10-15 dakika aralıklarla** diğer sunuculara aktarıldı** 
-* **Yalnızca değiştirilen veriler** senkronize edildi → **Bant genişliği tüketimi %95 oranında azaltıldı**
+* Veritabanının tamamı değil, **yalnızca değişen veriler** aktarılır
 
 ### 2. **Sorgu Dağıtımı** 
 * Okuma sorguları **birden fazla makineye dağıtıldı** 
@@ -59,12 +59,12 @@ Rediacc'ın çapraz yedekleme özelliğini kullanan sistem mühendisi Yüksel:
 ## Sonuç
 
 **Performans Artışı:** 
-* Sorgu süreleri **55 saniyeden 7 saniyeye** düşürüldü 
-* Sistem kapasitesi **8 kat** artırıldı
+* Okuma sorguları birkaç sunucuya dağılır, böylece ana veritabanı daha azını yanıtlar
+* Gerektiğinde okuma sorguları için yeni sunucular eklenebilir
 
 **Maliyet Kontrolü:** 
 * Eski sistemin yeniden yazılmasıyla elde edilen tasarruf → **Finansal kaynaklar korundu**
 
 **Zaman Kazanımı:** 
-* Çözüm **3 hafta içinde** uygulandı 
-* Müşteri şikayetleri **%99,99 (anlık görüntüler arasındaki toplam verinin güncelleme oranına bağlı olarak)** çözüldü
+* Ne yeniden yazmaya ne de başka bir veritabanına geçmeye gerek vardır
+* Kopyalar en fazla 15 dakika eskidir. Bu, raporlar ve aramalar için uygundur, en yeni veriyi isteyen sorgular için değildir

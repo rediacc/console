@@ -1,6 +1,6 @@
 ---
 title: Skalierung älterer Datenbanken
-description: Skalieren Sie Legacy-Datenbanken ohne Migration, indem Sie die Datenreplikation und Abfrageverteilung in Echtzeit nutzen.
+description: "Ältere Datenbanken ohne Migration skalieren: die Daten regelmäßig auf andere Server kopieren und Leseabfragen verteilen."
 category: Use Cases
 tags:
   - migration
@@ -8,7 +8,7 @@ tags:
 subcategory: scaling
 order: 3
 language: de
-sourceHash: "7131eacdf2a43da5"
+sourceHash: "f172e9770cdb71aa"
 sourceCommit: "8b37b0a2c25c0ba7e5a8a63c8d3ed0da48b78a10"
 ---
 
@@ -44,9 +44,9 @@ Systemingenieur Yüksel nutzt die Cross-Backup-Funktion von Rediacc:
 
 ![Legacy-DB-Skalierung](/img/legacy-scaling.svg)
 
-### 1. **Datenreplikation in Echtzeit** 
+### 1. **Regelmäßige Datenkopien**
 * Änderungen in der Legacy-Datenbank wurden **in 10-15-Minuten-Intervallen** auf andere Server übertragen. 
-* **Nur geänderte Daten** wurden synchronisiert → **Bandbreitenverbrauch um 95 % reduziert**
+* **Nur geänderte Daten** werden übertragen, nicht die ganze Datenbank
 
 ### 2. **Abfrageverteilung** 
 * Leseabfragen wurden **auf mehrere Maschinen verteilt** 
@@ -59,12 +59,12 @@ Systemingenieur Yüksel nutzt die Cross-Backup-Funktion von Rediacc:
 ## Ergebnis
 
 **Leistungssteigerung:** 
-* Die Abfragezeiten wurden von **55 Sekunden auf 7 Sekunden** reduziert. 
-* Systemkapazität **8-fach erhöht**
+* Leseabfragen verteilen sich auf mehrere Server, die Hauptdatenbank muss also weniger beantworten
+* Weitere Server für Leseabfragen lassen sich bei Bedarf hinzufügen
 
 **Kostenkontrolle:** 
 * Einsparungen durch die Umschreibung des Altsystems → **Finanzielle Ressourcen blieben erhalten**
 
 **Zeitgewinn:** 
-* Die Lösung wurde **innerhalb von 3 Wochen** implementiert 
-* Kundenbeschwerden wurden zu **99,99 % gelöst (abhängig vom Aktualisierungsverhältnis der Gesamtdaten zwischen Snapshots)**
+* Weder eine Neuentwicklung noch der Umzug auf eine andere Datenbank ist nötig
+* Die Kopien sind bis zu 15 Minuten alt. Das passt für Berichte und Suchen, nicht für Abfragen, die den neuesten Stand brauchen

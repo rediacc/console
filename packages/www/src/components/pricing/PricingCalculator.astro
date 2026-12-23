@@ -10,7 +10,8 @@
  * visitor has not picked follows the people. The estimate runs once the section comes into view, so a page view alone
  * sends nothing. There is no term to choose: a paid list result shows both totals, the yearly first
  * (one `y1` estimate carries the monthly total as monthlyPerYearCents), and no large self-serve headline price, which
- * Size it already shows. The Enterprise list estimate stays (operator ruling). Buying directly opens the portal's
+ * Size it already shows. Enterprise shows its price per license first and the year's list total last, below 100 licenses
+ * only (operator decision 2026-12-23, quote-reasons.ts pricedOnRequest). Buying directly opens the portal's
  * upgrade with the plan and licenses (plan-upgrade.ts planUpgradeHref); the Startup line opens its application
  * (startupApplyHref).
  *
@@ -46,9 +47,12 @@ import {
   PLAN_LIMITS,
   PLAN_PRICING,
 } from '@rediacc/shared/subscription/constants';
+import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
 import { ACCOUNT_PATH } from '../../config/constants';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
+import type { ExtraTexts } from './enterprise-extras';
+import type { EnterpriseTexts } from './enterprise-price';
 import { freeProfessionalApplyHref, startupApplyHref } from './free-professional-apply';
 import { MONTHLY_RULE, type RowId } from './plan-table';
 import { formattersFor, renderCell } from './plan-table-render';
@@ -61,6 +65,8 @@ interface Props {
 const { lang } = Astro.props;
 const { t } = createTranslator(lang);
 const ns = 'pages.pricing.calculator';
+/** Enterprise's list price per license a year. It stands wherever a total does not. */
+const enterpriseListPrice = formattersFor(lang).money(PLAN_PRICING.ENTERPRISE.annualPriceCents / 100);
 
 /**
  * Typical figures per organization size. They are assumptions shown to the visitor, never
@@ -142,6 +148,9 @@ const FREE_PRO_USERS = {
   education: freeProfessionalUserCap('education'),
 };
 
+/** The machines a month Business covers at its largest size. */
+const BUSINESS_MACHINES = PLAN_LIMIT_TABLE.BUSINESS.floatingLicences.max * MONTHLY_RULE.perLicense;
+
 const labels = {
   bands: BANDS,
   freeProFit: FREE_PRO_FIT,
@@ -154,8 +163,8 @@ const labels = {
   } as Record<string, number>,
   math: t(`${ns}.result.math`),
   vatPlus: t('pages.pricing.sizeIt.result.vatPlus'),
-  // One large app is quoted: no estimate at the Enterprise license minimum, as Size it names none.
-  quoted: t('pages.pricing.table.enterprisePrice'),
+  // One large app and a large Enterprise have no total (quote-reasons.ts pricedOnRequest), but the list price per license.
+  quoted: t(`${ns}.result.enterprise.rate`, { price: enterpriseListPrice }),
   sizes: SIZES,
   kindSizes: KIND_SIZES,
   loading: t(`${ns}.result.loading`),
@@ -165,12 +174,33 @@ const labels = {
   perLicense: t(`${ns}.limits.perLicense`),
   sizeUpTo: t(`${ns}.limits.sizeUpTo`),
   enterpriseLimits,
+  enterprise: {
+    rate: t(`${ns}.result.enterprise.rate`),
+    net: t(`${ns}.result.enterprise.net`),
+    covers: t(`${ns}.result.enterprise.covers`),
+    year: t(`${ns}.result.enterprise.year`),
+    onRequest: t(`${ns}.result.enterprise.onRequest`),
+    listPrice: enterpriseListPrice,
+    vat: t('pages.pricing.sizeIt.result.vatPlus'),
+  } satisfies EnterpriseTexts,
+  freeExtras: {
+    valued: t(`${ns}.result.enterprise.free.valued`),
+    plain: t(`${ns}.result.enterprise.free.plain`),
+    seat: t(`${ns}.result.enterprise.free.seat`),
+    review: t(`${ns}.result.enterprise.free.review`),
+    seats: t(`${ns}.result.enterprise.free.seats`),
+    drills: t(`${ns}.result.enterprise.free.drills`),
+    support: t(`${ns}.result.enterprise.free.support`),
+  } satisfies ExtraTexts,
+  // What the price holds beside the limits, as the price list has it (private/account catalog.default.ts).
+  enterpriseIncludes: [
+    t(`${ns}.result.enterprise.support`),
+    t(`${ns}.result.enterprise.seats`),
+  ],
   estimate: t(`${ns}.result.estimate`),
   headlineFree: t(`${ns}.result.plan.FREE`),
   price: {
     totals: t(`${ns}.result.totals`),
-    breakdownAnnual: t(`${ns}.result.breakdownAnnual`),
-    enterprise: t(`${ns}.result.customEstimate`),
     freeLicense: t(`${ns}.result.freeLicense`),
     freeAccount: t(`${ns}.result.freeAccount`),
     freeProfessional: t(`${ns}.result.freeProfessional`),
@@ -244,7 +274,8 @@ const labels = {
   licenseMany: t(`${ns}.offer.licenseMany`),
   quoteNumber: t(`${ns}.quote.number`),
   // One large app: the quote shows no price, so the form promises no price hold (public-quote-pdf.ts).
-  quoteNumberQuoted: t(`${ns}.quote.numberQuoted`),
+  // The price is filled here: the submit handler fills only the number.
+  quoteNumberQuoted: t(`${ns}.quote.numberQuoted`, { price: enterpriseListPrice }),
   micro: t(`${ns}.offer.micro`),
   microQuoted: t(`${ns}.offer.microQuoted`),
   quoteWorking: t(`${ns}.quote.working`),
@@ -354,16 +385,34 @@ const captchaKey = ciMode ? '' : siteKey;
           </div>
           <div class="pc-price-row">
             <p class="pc-price" data-pc-price></p>
+            <p class="pc-sub" data-pc-vat hidden></p>
           </div>
           <p class="pc-sub" data-pc-breakdown hidden></p>
+          <p class="pc-sub" data-pc-year hidden></p>
 
           <div class="pc-block">
             <p class="pc-block-title">{t(`${ns}.result.includes`)}</p>
             <ul class="pc-limits" data-pc-limits></ul>
+            <!-- Enterprise's services, as the price list has them (private/account catalog.default.ts): one included, the rest optional. -->
+            <p class="pc-sub" data-pc-optional hidden>{t(`${ns}.result.enterprise.optional`)}</p>
+          </div>
+          <!-- What an order of this size includes at no charge (enterprise-extras.ts), never with a threshold or a total. -->
+          <div class="pc-block" data-pc-free hidden>
+            <ul class="pc-limits" data-pc-free-list></ul>
+            <p class="pc-sub" data-pc-free-more>{t(`${ns}.result.enterprise.free.more`)}</p>
           </div>
           <div class="pc-block" data-pc-why-block hidden>
             <p class="pc-block-title">{t(`${ns}.result.why`)}</p>
             <p class="pc-why" data-pc-why></p>
+          </div>
+          <!-- Beside an Enterprise price. -->
+          <div class="pc-block" data-pc-before hidden>
+            <p class="pc-block-title">{t(`${ns}.before.heading`)}</p>
+            <ul class="pc-limits">
+              <li data-pc-smaller>{t(`${ns}.before.smaller`, { machines: formattersFor(lang).number(BUSINESS_MACHINES) })}</li>
+              <li><a href="#stop-paying">{t('pages.pricing.trustSection.heading')}</a></li>
+              <li>{t(`${ns}.before.held`)}</li>
+            </ul>
           </div>
           <p class="pc-assumes">
             <span data-pc-assumes></span>
@@ -420,7 +469,9 @@ const captchaKey = ciMode ? '' : siteKey;
   import { freeProfessionalApplyHref } from './free-professional-apply';
   import { planUpgradeHref } from './plan-upgrade';
   import { moneyFormatter } from '../../utils/money';
-  import { quotedForAppSize } from './quote-reasons';
+  import { extraLine, extrasFor, type ExtraTexts } from './enterprise-extras';
+  import { enterprisePrice, type EnterpriseTexts } from './enterprise-price';
+  import { canStartOnBusiness, pricedOnRequest, quotedForAppSize } from './quote-reasons';
   import { askedSizeGb, askedSizeWords } from './quote-size';
 
   type Dict = Record<string, string>;
@@ -443,6 +494,9 @@ const captchaKey = ciMode ? '' : siteKey;
     perLicense: string;
     sizeUpTo: string;
     enterpriseLimits: Dict;
+    enterprise: EnterpriseTexts;
+    enterpriseIncludes: string[];
+    freeExtras: ExtraTexts;
     estimate: string;
     headlineFree: string;
     price: Dict;
@@ -519,7 +573,11 @@ const captchaKey = ciMode ? '' : siteKey;
     fairUse?: { newLicences: number; windowHours: number };
     termSavingsPct?: Record<string, number>;
     reasons: Reason[];
-    estimate?: { recurringAnnual: number };
+    estimate?: {
+      recurringAnnual: number;
+      tcv: number;
+      capacity: { machines: { pricePerUnit: number } };
+    };
   }
   interface TurnstileApi {
     render: (
@@ -579,6 +637,14 @@ const captchaKey = ciMode ? '' : siteKey;
     const revenueBox = $('[data-pc-revenue]');
     const priceEl = $('[data-pc-price]');
     const breakdownEl = $('[data-pc-breakdown]');
+    const netEl = $('[data-pc-vat]');
+    const yearEl = $('[data-pc-year]');
+    const optionalEl = $('[data-pc-optional]');
+    const freeEl = $('[data-pc-free]');
+    const freeList = $('[data-pc-free-list]');
+    const freeMore = $('[data-pc-free-more]');
+    const beforeEl = $('[data-pc-before]');
+    const smallerEl = $('[data-pc-smaller]');
     const limitsEl = $('[data-pc-limits]');
     const whyBlock = $('[data-pc-why-block]');
     const whyEl = $('[data-pc-why]');
@@ -695,13 +761,15 @@ const captchaKey = ciMode ? '' : siteKey;
     }
 
     /**
-     * The price line: a free plan's $0, the Enterprise list estimate, or both totals of a self-serve plan, the yearly
+     * The price line: a free plan's $0, the Enterprise price per license, or both totals of a self-serve plan, the yearly
      * first (no headline figure: the Size it block above shows the same totals), with the per-license breakdown.
      */
     function renderPrice(resolution: Resolution): string {
       const { price } = resolution;
       const p = labels.price;
       breakdownEl.hidden = true;
+      yearEl.hidden = true;
+      netEl.hidden = true;
       priceEl.classList.toggle('pc-price-totals', price.state === 'list' || price.state === 'startup');
       if (price.state === 'free') {
         const zero = money(0);
@@ -711,17 +779,10 @@ const captchaKey = ciMode ? '' : siteKey;
         breakdownEl.hidden = false;
         return fill(p.freeProfessional, { price: zero });
       }
-      if (quotedForAppSize(resolution.tier, resolution.reasons)) return labels.quoted;
+      if (price.state === 'custom') return renderEnterprise(resolution);
       const licences = Math.max(1, resolution.floatingLicences);
       const perLicence = price.pricePerPeriodCents / licences;
-      breakdownEl.textContent = fill(p.breakdownAnnual, {
-        perLicense: usd(perLicence),
-        perMonth: usd(perLicence / 12),
-      });
       breakdownEl.hidden = false;
-      if (price.state === 'custom' && resolution.estimate) {
-        return fill(p.enterprise, { price: money(resolution.estimate.recurringAnnual) });
-      }
       // The price math, as Size it shows it: plan × licenses × price per license = the yearly total.
       breakdownEl.textContent = fill(labels.math, {
         licenses: licences === 1 ? labels.licenseOne : fill(labels.licenseMany, { n: count.format(licences) }),
@@ -737,6 +798,40 @@ const captchaKey = ciMode ? '' : siteKey;
         monthly: usd(monthlyYear / 12),
         saved: usd(Math.max(0, monthlyYear - price.pricePerPeriodCents)),
       });
+    }
+
+    /** Enterprise: the price per license, what it covers, and the year's total below 100 licenses (enterprise-price.ts). */
+    function renderEnterprise(resolution: Resolution): string {
+      const price = enterprisePrice(resolution, labels.enterprise, labels.machinesPerLicense, {
+        money,
+        count: (n) => count.format(n),
+      });
+      for (const [el, text] of [
+        [netEl, price.net],
+        [breakdownEl, price.covers],
+        [yearEl, price.year],
+      ] as const) {
+        el.textContent = text;
+        el.hidden = text === '';
+      }
+      return price.headline;
+    }
+
+    /** The services this order includes at no charge. One large app has no order value yet, so it names none. */
+    function renderExtras(resolution: Resolution): void {
+      const { tier, reasons, estimate } = resolution;
+      freeEl.hidden = tier !== 'ENTERPRISE';
+      const value = estimate && !quotedForAppSize(tier, reasons) ? estimate.tcv : 0;
+      const { included, more } = extrasFor(value);
+      freeList.replaceChildren(
+        ...included.map((extra) => {
+          const li = document.createElement('li');
+          li.textContent = extraLine(extra, labels.freeExtras, money);
+          return li;
+        })
+      );
+      freeList.hidden = included.length === 0;
+      freeMore.hidden = !more;
     }
 
     /** Free Professional's users follow the answer: 10 for education and open source, 2 for everyone else. */
@@ -908,7 +1003,7 @@ const captchaKey = ciMode ? '' : siteKey;
     function recap(resolution: Resolution): string {
       const n = resolution.floatingLicences;
       const plan = planName(nameKey(resolution.tier, resolution.pricingBasis));
-      if (quotedForAppSize(resolution.tier, resolution.reasons)) return `${plan}: ${labels.quoted}`;
+      if (pricedOnRequest(resolution)) return `${plan}: ${labels.quoted}`;
       return fill(labels.recap, {
         plan,
         licenses: n === 1 ? labels.licenseOne : fill(labels.licenseMany, { n: count.format(n) }),
@@ -934,9 +1029,7 @@ const captchaKey = ciMode ? '' : siteKey;
       offerLabel.textContent = resolution.tier === 'ENTERPRISE' ? labels.ctaRequest : labels.ctaOffer;
       if (!paid) setOffer(false);
       recapEl.textContent = recap(resolution);
-      microEl.textContent = quotedForAppSize(resolution.tier, resolution.reasons)
-        ? labels.microQuoted
-        : labels.micro;
+      microEl.textContent = pricedOnRequest(resolution) ? labels.microQuoted : labels.micro;
     }
 
     function flash(): void {
@@ -1022,6 +1115,18 @@ const captchaKey = ciMode ? '' : siteKey;
           return li;
         })
       );
+      const enterprise = resolution.tier === 'ENTERPRISE';
+      if (enterprise) {
+        for (const text of labels.enterpriseIncludes) {
+          const li = document.createElement('li');
+          li.textContent = text;
+          limitsEl.append(li);
+        }
+      }
+      optionalEl.hidden = !enterprise;
+      renderExtras(resolution);
+      beforeEl.hidden = !enterprise || pricedOnRequest(resolution);
+      smallerEl.hidden = !canStartOnBusiness(resolution.tier, resolution.reasons);
       const reasons = why(resolution);
       // Short: the two most telling sentences (the free route or the limit that rules it out, then the headroom).
       whyEl.textContent = reasons.text.filter(Boolean).slice(0, 2).join(' ');

@@ -10,7 +10,7 @@ tags:
 subcategory: resilience
 order: 6
 language: fr
-sourceHash: "8817b7a0a9304cd0"
+sourceHash: "f82c6ac1acdcbd91"
 sourceCommit: "b8e332b73573133a282b5c508bc049af1fbeb581"
 ---
 
@@ -41,24 +41,24 @@ Le réseau électrique ibérique a été confronté à une cascade de pannes cat
 ## Impact de la crise
 
 L’interruption du service informatique a entraîné : 
-* **Effondrement du système financier** avec des retards de transactions estimés à 4,5 milliards d'euros 
-* Les données commerciales critiques deviennent inaccessibles pendant plus de 14 heures 
+* **Les transactions financières ont été retardées** dans tout le pays
+* Des données critiques sont restées inaccessibles pendant des heures
 * Les principales plateformes de commerce électronique connaissent un arrêt complet 
 * Les systèmes de service client échouent dans plusieurs secteurs
 
 ## Solution de rediacc
 
-Un grand groupe bancaire espagnol qui a mis en œuvre la solution de réplication transcontinentale de Rediacc a maintenu ses opérations tout au long de la crise :
+Voici comment une banque pourrait se préparer avec un second site sur un autre continent :
 
 ![Banking Continuity During Blackout](/img/blackout-continuity.svg)
 
 ### 1. **Miroir de données intercontinentales** 
-* Les bases de données bancaires et les systèmes de transactions seraient **répliqués en permanence** dans des centres de données aux États-Unis 
-* Les données clients et les enregistrements de transactions resteraient synchronisés dans la limite du délai de réplication que permettent votre liaison et votre volume
+* Des copies des bases de données bancaires centrales partent vers des centres de données aux États-Unis **selon un calendrier**
+* Chaque copie date de son dernier passage. Les modifications ultérieures n'y figurent pas
 
 ### 2. **Transition opérationnelle transparente** 
-* Si les serveurs espagnols perdaient du courant, le trafic serait **automatiquement redirigé** vers les systèmes basés aux États-Unis 
-* Les clients ne constateraient qu'une brève interruption le temps que la redirection s'effectue, plutôt qu'une panne aussi longue que celle du réseau électrique
+* Quand les serveurs espagnols n'ont plus de courant, l'équipe **démarre les copies** sur les serveurs américains et y fait pointer le domaine
+* Les clients constatent une interruption jusqu'à ce que les copies tournent et que le domaine ait basculé
 
 ### 3. **Poursuite du service à distance** 
 * Les centres d'appels des pays non concernés pourraient accéder aux systèmes répliqués et continuer à assurer le support client 
@@ -67,11 +67,11 @@ Un grand groupe bancaire espagnol qui a mis en œuvre la solution de réplicatio
 ## Résultat potentiel
 
 **Continuité des activités :** 
-* Les concurrents sont restés hors ligne plus de 14 heures. Une banque dotée de cette architecture continuerait à fonctionner pendant toute cette période
+* Une banque disposant d'une copie dans une autre région peut de nouveau servir ses clients alors que le courant manque encore sur place
 
 **Continuité du service :** 
 * Elle pourrait continuer à traiter les transactions là où les établissements sans seconde région en seraient incapables
 
 **Protection financière :** 
 * Elle éviterait les pertes liées aux échecs de transactions qui s'accumulent à chaque heure où un système de paiement est hors service 
-* Aucune donnée ne serait perdue ou corrompue, éliminant ainsi le besoin de toute opération de récupération
+* Les modifications faites après la dernière copie restent sur les serveurs espagnols jusqu'au retour du courant

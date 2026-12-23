@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7
 language: tr
-sourceHash: "b35215d4a1e09225"
+sourceHash: "d5475f5f594954ca"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -48,6 +48,8 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 4. Aktarımdan sonra depoyu dağıtmak için `--up` ekleyin.
 
 Hiçbir şeyi yerleştirmeden önce geri yükleme, birleştirilmiş imajı yapılandırmadaki parolayla deneme amaçlı açar. Başarısızlık hiçbir şey yerleştirmez ve indirmeyi yeniden deneme için hazırda tutar. `--allow-unopenable`, bir parola değişikliğinden önceki imajı yerleştirir.
+
+Rediacc'te saklanan gizli değerler geri yüklemeyle geri gelmez: `--up` seçeneğini kullanmayın, bunları `rdc repo secret set <repo> --key <KEY> --value - --current ""` ile yeniden ayarlayın, ardından depoyu `rdc repo up <repo>` ile başlatın. Bkz. [Depo gizli değerleri](/tr/docs/repositories-secrets).
 
 | Bayrak | Etki |
 |------|--------|

@@ -10,7 +10,7 @@ tags:
 subcategory: resilience
 order: 6
 language: de
-sourceHash: "8817b7a0a9304cd0"
+sourceHash: "f82c6ac1acdcbd91"
 sourceCommit: "b8e332b73573133a282b5c508bc049af1fbeb581"
 ---
 
@@ -41,24 +41,24 @@ Das iberische Stromnetz war mit einer katastrophalen Ausfallkaskade konfrontiert
 ## Krisenauswirkungen
 
 Die Störung des IT-Dienstes führte zu Folgendem: 
-* **Zusammenbruch des Finanzsystems** mit geschätzten Transaktionsverzögerungen in Höhe von 4,5 Milliarden Euro 
-* Kritische Geschäftsdaten sind für mehr als 14 Stunden nicht mehr zugänglich 
+* **Finanztransaktionen verzögerten sich** im ganzen Land
+* Kritische Geschäftsdaten waren stundenlang nicht erreichbar
 * Große E-Commerce-Plattformen erleben eine vollständige Schließung 
 * Kundendienstsysteme versagen in mehreren Branchen
 
 ## Rediacc-Lösung
 
-Eine große spanische Bankengruppe, die die kontinentalübergreifende Replikationslösung von Rediacc implementierte, hielt den Betrieb während der gesamten Krise aufrecht:
+So könnte sich eine Bank mit einem zweiten Standort auf einem anderen Kontinent vorbereiten:
 
 ![Banking Continuity During Blackout](/img/blackout-continuity.svg)
 
 ### 1. **Interkontinentale Datenspiegelung** 
-* Kernbankdatenbanken und Transaktionssysteme würden **kontinuierlich** in Rechenzentren in den Vereinigten Staaten repliziert 
-* Kundendaten und Transaktionsdatensätze blieben synchron, innerhalb der Replikationsverzögerung, die Ihre Verbindung und Ihr Datenvolumen zulassen
+* Kopien der zentralen Bankdatenbanken gehen **nach Zeitplan** an Rechenzentren in den USA
+* Jede Kopie ist so alt wie ihr letzter Lauf. Spätere Änderungen fehlen darin
 
 ### 2. **Nahtloser Betriebsübergang** 
-* Würden die spanischen Server ausfallen, würde der Datenverkehr **automatisch** auf die in den USA ansässigen Systeme umgeleitet 
-* Kunden würden nur eine kurze Unterbrechung bemerken, bis die Umleitung abgeschlossen ist, statt eines Ausfalls in der Dauer des Netzausfalls
+* Verlieren die spanischen Server den Strom, **startet das Team die Kopien** auf den US-Servern und richtet die Domain dorthin
+* Kunden sehen eine Unterbrechung, bis die Kopien laufen und die Domain umgestellt ist
 
 ### 3. **Fortsetzung des Remote-Service** 
 * Callcenter in nicht betroffenen Ländern könnten die replizierten Systeme erreichen und den Kundensupport weiter aufrechterhalten 
@@ -67,12 +67,12 @@ Eine große spanische Bankengruppe, die die kontinentalübergreifende Replikatio
 ## Mögliches Ergebnis
 
 **Geschäftskontinuität:** 
-* Wettbewerber waren über 14 Stunden offline. Eine Bank mit dieser Architektur würde im selben Zeitraum weiter im Dienst bleiben
+* Eine Bank mit einer Kopie in einer anderen Region kann ihre Kunden wieder bedienen, während vor Ort noch der Strom fehlt
 
 **Kontinuität des Service:** 
 * Sie könnte weiterhin Transaktionen verarbeiten, während Institute ohne zweite Region dazu nicht in der Lage wären
 
 **Finanzielle Absicherung:** 
 * Es würden die Verluste durch Transaktionsausfälle vermieden, die für jede Stunde anfallen, in der ein Zahlungssystem ausfällt
-* Es gingen keine Daten verloren oder wurden beschädigt, sodass keine Wiederherstellungsvorgänge nötig wären
+* Änderungen nach der letzten Kopie bleiben auf den spanischen Servern, bis der Strom zurück ist
 

@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: ko
-sourceHash: "1cfef41a38f86091"
+sourceHash: "3ed9b29927eeda57"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -35,7 +35,7 @@ rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image {n
 
 두 백엔드 모두에서 포크는 바뀌지 않은 데이터를 원본과 공유하므로, 크기와 관계없이 몇 초 만에 준비되고 변경이 생길 때만 추가 디스크를 사용합니다. 모델은 [아키텍처](/en/docs/architecture)를 참고하세요.
 
-Ceph 백엔드에서는 리포지토리별 암호화가 없으며, 노드 메모리는 Ceph 클러스터 자체의 튜닝을 따릅니다. 두 번째 머신이 같은 데이터스토어를 읽기 전용으로 연결할 수 있어서, 읽기 위주의 스케일 아웃에 알맞습니다.
+두 백엔드 모두에서 모든 리포지토리는 자체 키로 암호화됩니다. 그 아래의 Ceph 볼륨은 한 번 더 암호화되지 않습니다. Ceph 백엔드에서 노드 메모리는 Ceph 클러스터 자체의 튜닝을 따릅니다. 두 번째 머신이 같은 데이터스토어를 읽기 전용으로 연결할 수 있어서, 읽기 위주의 스케일 아웃에 알맞습니다.
 
 ## openSUSE Leap의 Ceph 패키지
 

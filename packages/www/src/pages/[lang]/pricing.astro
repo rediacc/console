@@ -26,7 +26,7 @@ import { factFor } from '../../components/pricing/plan-table-facts';
 import { formattersFor } from '../../components/pricing/plan-table-render';
 import { planUpgradeHref } from '../../components/pricing/plan-upgrade';
 import { isComparisonShown } from '../../data/market/restrictions';
-import { annualSavingsPercent, buildPlans, pricedPlans } from '../../components/pricing-plans';
+import { annualSavingsPercent, buildPlans, listedPlans, pricedPlans } from '../../components/pricing-plans';
 import '../../styles/pricing-page.css';
 
 export const getStaticPaths = getLanguagePaths;
@@ -62,7 +62,9 @@ const monthlyCount = (column: 'community' | 'professionalFree') => {
   return fact.kind === 'count' ? fact.n : 0;
 };
 const professional = allPlans.find((p) => p.id === 'professional');
+const enterprisePrice = fmt.money(allPlans.find((p) => p.id === 'enterprise')?.annual ?? 0);
 const faqParams = {
+  enterprisePrice,
   percent: annualSavingsPercent(allPlans),
   hours: fmt.number(MACHINE_AUTO_RELEASE_HOURS),
   date: fmt.date(monthlyRuleStart()),
@@ -113,7 +115,7 @@ const faqSchema = faqItems ? {
 <BaseLayout
   lang={lang}
   title={t(`${ns}.meta.title`)}
-  description={t(`${ns}.meta.description`)}
+  description={t(`${ns}.meta.description`, { enterprisePrice })}
   keywords={t(`${ns}.meta.keywords`)}
   ogType="website"
   structuredDataType="organization"
@@ -125,10 +127,11 @@ const faqSchema = faqItems ? {
   <StructuredData
     type="offer"
     data={{
-      // Only the plans with a published price: the two free plans carry none, and Enterprise is priced on request, so its number must never reach the page source.
-      plans: pricedPlans(allPlans).map((p) => ({
+      // Every plan with a list price per license, Enterprise included; it is sold by the year.
+      plans: listedPlans(allPlans).map((p) => ({
         name: t(`${ns}.plans.${p.id}.name`),
-        price: p.monthly,
+        price: p.contactOnly ? p.annual : p.monthly,
+        billingDuration: p.contactOnly ? 'P1Y' : 'P1M',
         description: t(`${ns}.plans.${p.id}.description`),
       })),
     }}

@@ -64,7 +64,7 @@ Here is what changes with Rediacc:
 * A full copy to rehearse on took **seconds instead of a multi-day backup**; the first backup of 100 TB still takes as long as the upload
 
 **Risk-Free Upgrade:**
-* Errors were found on the fork first → **No problems in the live system**
+* Errors were found on the fork first, **before the live system was touched**
 
 **Short, Planned Downtime:**
 * The only outage is the stop and swap of the promote, instead of a weekend window

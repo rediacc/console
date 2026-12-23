@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: fr
-sourceHash: "1cfef41a38f86091"
+sourceHash: "3ed9b29927eeda57"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -35,7 +35,7 @@ Les options et les commandes de déplacement et de retrait sont décrites dans [
 
 Sur les deux, un fork partage les données inchangées avec sa source : il est donc prêt en quelques secondes quelle que soit la taille et n'occupe de disque supplémentaire qu'au fil de ses modifications. Voir [Architecture](/fr/docs/architecture) pour le modèle.
 
-Sur le backend Ceph, les dépôts n'ont pas de chiffrement propre à chaque dépôt, et la mémoire des nœuds suit le réglage du cluster Ceph lui-même. Une seconde machine peut attacher le même datastore en lecture seule, ce qui convient à une montée en charge en lecture majoritaire.
+Sur les deux backends, chaque dépôt est chiffré avec sa propre clé. Le volume Ceph sous-jacent n'est pas chiffré une seconde fois. Sur le backend Ceph, la mémoire des nœuds suit le réglage du cluster Ceph lui-même. Une seconde machine peut attacher le même datastore en lecture seule, ce qui convient à une montée en charge en lecture majoritaire.
 
 ## Paquets Ceph sur openSUSE Leap
 

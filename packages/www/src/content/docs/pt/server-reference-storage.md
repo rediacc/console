@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: pt
-sourceHash: "1cfef41a38f86091"
+sourceHash: "3ed9b29927eeda57"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -35,7 +35,7 @@ As opções e os comandos para mover e retirar estão em [Configuração da Máq
 
 Em ambos, um fork partilha com a origem os dados que não mudaram, pelo que fica pronto em segundos, seja qual for o tamanho, e só ocupa disco extra à medida que muda. Consulte [Arquitetura](/pt/docs/architecture) para o modelo.
 
-No backend Ceph, os repositórios não têm encriptação por repositório, e a memória do nó acompanha o ajuste do próprio cluster Ceph. Uma segunda máquina pode anexar o mesmo datastore só de leitura, o que serve para escalonamento horizontal com predominância de leituras.
+Em ambos os backends, cada repositório é encriptado com a sua própria chave. O volume Ceph por baixo não é encriptado uma segunda vez. No backend Ceph, a memória do nó acompanha o ajuste do próprio cluster Ceph. Uma segunda máquina pode anexar o mesmo datastore só de leitura, o que serve para escalonamento horizontal com predominância de leituras.
 
 ## Pacotes Ceph no openSUSE Leap
 

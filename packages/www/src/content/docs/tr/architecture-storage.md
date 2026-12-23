@@ -8,13 +8,13 @@ tags:
 subcategory: architecture
 order: 0.1
 language: tr
-sourceHash: "47e0262c23ee8727"
+sourceHash: "508e4c9bdf9494f7"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Depolama ve şifreleme
 
-Varsayılan yerel arka uçta her depo, bekleyen veri olarak kendi anahtarıyla şifrelenir ve anahtar müşteride kalır. Depolar makine başına bir veri deposunda durur. Bu sayfa şifrelemenin neyi koruduğunu, iki veri deposu arka ucunu ve Kubernetes depolarını kapsar. Genel tasarım için bkz. [Mimari](/en/docs/architecture).
+Her iki depolama arka ucunda da her depo, bekleyen veri olarak kendi anahtarıyla şifrelenir ve anahtar müşteride kalır. Depolar makine başına bir veri deposunda durur. Bu sayfa şifrelemenin neyi koruduğunu, iki veri deposu arka ucunu ve Kubernetes depolarını kapsar. Genel tasarım için bkz. [Mimari](/en/docs/architecture).
 
 Depolar, sunucunun veri deposunda (varsayılan `/mnt/rediacc`) saklanır. Her depo:
 
@@ -33,7 +33,7 @@ Arka uç, veri deposu oluşturulurken bir kez seçilir.
 | **Yerel** (varsayılan) | Makinenin kendi diskindeki bir veri deposu | Boyut ne olursa olsun saniyeler içinde hazır, ek disk yalnızca fork değiştikçe kullanılır |
 | **Ceph RBD** | Harici bir Ceph kümesindeki bir imaj | Aynısı; ayrıca `rdc datastore fork` ile bütün bir veri deposu tek seferde fork'lanabilir |
 
-Her iki arka uç da aynı depo modelini sunar; bu yüzden `repo` komutları, yedekler ve fork'lar aynı davranır. Ceph ile kiracılar Ceph kümesi içinde birbirinden yalıtılır ve depolarda depo başına şifreleme yoktur: bekleyen veri şifrelemesi, Ceph kümesinin sağladığı ne ise odur. Her arka ucu başlatmak için [Makine Kurulumu](/en/docs/setup), veri deposu komutları için [Sunucu Başvurusu](/en/docs/server-reference) sayfasına bakın.
+Her iki arka uç da aynı depo modelini sunar; bu yüzden `repo` komutları, yedekler ve fork'lar aynı davranır. Ceph ile kiracılar Ceph kümesi içinde birbirinden yalıtılır. Her iki arka uçta da her depo kendi anahtarıyla şifrelenir. Altlarındaki Ceph birimi ikinci kez şifrelenmez. Her arka ucu başlatmak için [Makine Kurulumu](/en/docs/setup), veri deposu komutları için [Sunucu Başvurusu](/en/docs/server-reference) sayfasına bakın.
 
 ## Kubernetes depoları
 

@@ -131,7 +131,9 @@ const cellClass = (id: ColumnId) =>
   [!MAIN_COLUMNS.includes(id) && 'pt-picker-only', id === mainPaidStart && 'pt-paid-start', id === DEFAULT_LIT && 'pt-lit']
     .filter(Boolean)
     .join(' ');
-const quoted = t(`${T}.enterprisePrice`);
+// Enterprise has no total here, but its list price per license, for businesses and so without VAT.
+const enterpriseRate = t('pages.pricing.calculator.result.enterprise.rate', { price: fmt.money(prices.enterprise.annual) });
+const enterpriseNet = t('pages.pricing.calculator.result.enterprise.net');
 const zero = fmt.money(0);
 const qualifyText = t('pages.pricing.sizeIt.result.free', { price: zero });
 
@@ -274,7 +276,10 @@ const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
               <div class="cf-price-block pt-price">
                 <div>
                 {id === 'enterprise' ? (
-                  <div class="pt-price-quoted">{quoted}</div>
+                  <>
+                    <div class="pt-price-quoted">{enterpriseRate}</div>
+                    <div class="cf-price-subtitle">{enterpriseNet}</div>
+                  </>
                 ) : priced ? (
                   <>
                     <div class="cf-price-line">

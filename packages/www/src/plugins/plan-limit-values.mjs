@@ -20,8 +20,6 @@ export const PLAN_LIMIT_FIELDS = {
   maxUsers: (r) => num(r.caps.maxUsers),
   maxRepositories: (r) => num(r.caps.maxRepositories),
   maxCpusPerMachine: (r) => num(r.caps.maxCpusPerMachine),
-  monthlyPriceUsd: (r) => String(r.pricing.monthlyPriceCents / 100),
-  annualPriceUsd: (r) => String(r.pricing.annualPriceCents / 100),
 };
 
 const PLACEHOLDER_RE = /\{\{limit:([A-Za-z_]+)\.([A-Za-z]+)\}\}/g;

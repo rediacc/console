@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: fr
-sourceHash: "39ff740996bdce8e"
+sourceHash: "5587de381f4c51b2"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -25,13 +25,13 @@ Chaque organisation a un nom unique, qui est par défaut l'e-mail du propriétai
 
 Chaque offre définit les licences flottantes incluses dans un abonnement et les limites qui en découlent. Une licence flottante active une machine à la fois. Voir [Emplacements de machine et clusters](/fr/docs/subscription-licensing-slots) pour savoir comment une machine est comptée.
 
-| Offre | Licences flottantes | Machines par licence | Taille du dépôt (Go) | Configurations par mois | Utilisateurs | Dépôts | CPU par machine | Prix mensuel par licence (USD) |
-|---|---|---|---|---|---|---|---|---|
-| Licence gratuite | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Gratuit |
-| Gratuit | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Gratuit |
-| Professional | De 1 à {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
-| Business | De 1 à {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Sans limite | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} et plus | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Sans limite | Sans limite | Sans limite | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+| Offre | Licences flottantes | Machines par licence | Taille du dépôt (Go) | Configurations par mois | Utilisateurs | Dépôts | CPU par machine |
+|---|---|---|---|---|---|---|---|
+| Licence gratuite | 1 | 1 | 3 | 0 | 1 | 1 | 16 |
+| Gratuit | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | De 1 à {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | De 1 à {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Sans limite | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} et plus | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Sans limite | Sans limite | Sans limite |
 
 La taille du dépôt et les configurations par mois d'Enterprise sont des valeurs par défaut qu'un devis Enterprise peut relever.
 
@@ -45,7 +45,7 @@ La taille du dépôt et les configurations par mois d'Enterprise sont des valeur
 | Administrateur | Inviter et retirer des membres, gérer les équipes, révoquer des tokens d'API |
 | Membre | Consulter les données de l'organisation, créer des tokens d'API, utiliser les équipes qui lui sont attribuées |
 
-Seul le propriétaire gère la facturation : souscrire une offre, changer le moyen de paiement, passer à une offre supérieure ou résilier. La résiliation ramène le compte à l'offre Gratuit.
+Seul le propriétaire gère la facturation : souscrire une offre, modifier le profil de facturation, passer à une offre supérieure ou résilier. La résiliation ramène le compte à l'offre Gratuit.
 
 ### Inviter un membre
 

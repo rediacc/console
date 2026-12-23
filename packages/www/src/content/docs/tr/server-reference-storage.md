@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: tr
-sourceHash: "1cfef41a38f86091"
+sourceHash: "3ed9b29927eeda57"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -35,7 +35,7 @@ Seçenekler ile taşıma ve emekliye ayırma komutları [Makine Kurulumu: veri d
 
 İkisinde de fork, değişmeyen veriyi kaynağıyla paylaşır; bu yüzden boyutu ne olursa olsun saniyeler içinde hazır olur ve yalnızca değiştikçe ek disk alanı kullanır. Model için bkz. [Mimari](/en/docs/architecture).
 
-Ceph arka ucunda depolar depo başına şifreleme taşımaz ve düğüm belleği Ceph kümesinin kendi ayarlarını izler. İkinci bir makine aynı veri deposunu salt okunur olarak bağlayabilir; bu, çoğunlukla okuma yapan ölçek genişletmeye uygundur.
+Her iki arka uçta da her depo kendi anahtarıyla şifrelenir. Altlarındaki Ceph birimi ikinci kez şifrelenmez. Ceph arka ucunda düğüm belleği Ceph kümesinin kendi ayarlarını izler. İkinci bir makine aynı veri deposunu salt okunur olarak bağlayabilir; bu, çoğunlukla okuma yapan ölçek genişletmeye uygundur.
 
 ## openSUSE Leap üzerinde Ceph paketleri
 

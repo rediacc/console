@@ -67,7 +67,7 @@
     "partners": "Partners",
     "personas": {
       "devops": {
-        "tagline": "Ship faster. Recover instantly. Sleep better."
+        "tagline": "Ship faster. Recover from backups. Sleep better."
       },
       "cto": {
         "tagline": "Leave a provider without converting your data. Rehearse restores on a spare machine."
@@ -349,7 +349,7 @@
     "home": {
       "meta": {
         "title": "Rediacc: Clone Production. Break Nothing.",
-        "description": "Clone production in seconds. Recover whole systems from backups. Self-hosted, runs on your hardware.",
+        "description": "Clone production in seconds. Restore applications with their data from backups. Self-hosted, runs on your hardware.",
         "keywords": "infrastructure automation, development environments, disaster recovery, DevOps automation, CI/CD pipeline, cloud infrastructure, development operations, Model Context Protocol, AI-safe infrastructure"
       }
     },
@@ -376,7 +376,7 @@
     "company": {
       "meta": {
         "title": "Company | Rediacc - Backups That Survive Ransomware",
-        "description": "Rediacc builds self-hosted backup and disaster recovery software that lets you clone production, test safely, and recover in seconds.",
+        "description": "Rediacc builds self-hosted backup and disaster recovery software that lets you clone production, test safely, and recover from backups.",
         "keywords": "Rediacc company, self-hosted backup, disaster recovery software, infrastructure reliability"
       },
       "hero": {
@@ -385,7 +385,7 @@
       },
       "overview": {
         "title": "What We Do",
-        "description": "Rediacc is self-hosted software for backup, cloning, and disaster recovery. It runs on your own servers, copies entire production systems in seconds, and gets you back online fast."
+        "description": "Rediacc is self-hosted software for backup, cloning, and disaster recovery. It runs on your own servers, copies entire production systems in seconds, and restores applications with their data from backups."
       },
       "mission": {
         "title": "Our Mission: Make Disasters Impossible",
@@ -697,22 +697,26 @@
     "professionalServices": {
       "meta": {
         "title": "Professional Services | Expert Implementation & Support",
-        "description": "Help with setup, moves, and outages. Tell us what you need, and your offer names the scope and the price.",
+        "description": "Optional help from engineers who know Rediacc: training, migration, managed recovery, security reviews and 24/7 support, for your own servers.",
         "keywords": "professional services, implementation support, infrastructure consulting, emergency response, migration services, ransomware recovery"
       },
       "hero": {
         "title": "Expert Help When You Need It Most",
-        "subtitle": "You install Rediacc on your own servers. We help you do it without losing a weekend, move your data over without breaking it, and pick up the phone when something is on fire.",
+        "subtitle": "You install Rediacc on your own servers. We can help with the setup, the move of your data and the day something breaks.",
         "badge": "Available for all subscription tiers"
       },
       "value": {
         "heading": "Why Professional Services Matter",
-        "description": "Tell us what you need, and your offer names the scope and the price.",
-        "statistics": ["Choose only the services you need"]
+        "description": "Standard support comes with Enterprise. Everything else on this page is optional and priced in your offer.",
+        "statistics": [
+          "Standard support, included with Enterprise: email and web in business hours, reply target of 2 hours when production is down",
+          "Optional 24/7 support: phone, email and web, reply target of 1 hour when production is down",
+          "Optional account manager for your environment, with 24/7 support and a reply target of 30 minutes"
+        ]
       },
       "packages": {
         "heading": "Available Services",
-        "subtitle": "Every engagement starts with a conversation so we can scope the right team and timeline for your setup"
+        "subtitle": "Tell us what you need, and your offer names the scope and the price"
       },
       "cta": {
         "heading": "Talk to Our Team",
@@ -724,7 +728,7 @@
     "pricing": {
       "meta": {
         "title": "Pricing | Built for Real Operations",
-        "description": "Start free with no account or a free account. Professional is free for those who qualify, and paid plans are invoiced. No hidden fees.",
+        "description": "Start free with no account or a free account. Professional is free for those who qualify. Enterprise is {{enterprisePrice}} per license a year. No hidden fees.",
         "keywords": "pricing, infrastructure automation, CI/CD pricing, DevOps plans, task execution"
       },
       "hero": {
@@ -768,19 +772,19 @@
             {
               "id": "training",
               "name": "Training",
-              "description": "Hands-on training for the team, from a guided setup walkthrough to multi-day workshops covering advanced workflows and incident-response procedures.",
+              "description": "Optional sessions with an instructor: a public group, a private day for your team, one-to-one, or a 3-day certification course. Documentation and tutorials are free.",
               "icon": "team-training"
             },
             {
               "id": "support",
               "name": "Support",
-              "description": "Ongoing help from real engineers, from business-hours email support up to 24/7/365 coverage with a dedicated account manager for production-critical environments.",
+              "description": "Standard support in business hours comes with Enterprise. Optional: 24/7 support by phone, and an account manager for your environment.",
               "icon": "security-assessment"
             },
             {
               "id": "migration",
               "name": "Migration",
-              "description": "End-to-end migration and custom integration work, from a fully validated data migration to a rapid same-day cutover when time is short.",
+              "description": "Optional migration led by our engineers: online, at your location or done for you, in 1 to 3 business days. Larger moves are planned with you.",
               "icon": "data-migration"
             },
             {
@@ -792,7 +796,7 @@
             {
               "id": "security",
               "name": "Security & Compliance",
-              "description": "Security reviews, hardening checklists, compliance runbooks, and incident-response retainers, scoped to the environment and audit requirements.",
+              "description": "Optional packages: a security review with written recommendations, a compliance runbook with quarterly test drills, or an incident-response retainer.",
               "icon": "storage-hardening"
             }
           ]
@@ -800,12 +804,13 @@
         "benefits": {
           "heading": "Why Professional Services?",
           "statistics": [
-            "The average cost of a ransomware attack was $4.62 million in 2021 (IBM, Cost of a Data Breach Report)"
+            "The global average cost of a data breach was $4.88 million in 2024 (IBM, Cost of a Data Breach Report)"
           ],
           "description": "Training, reviews and migrations are done by engineers who know the product.",
           "items": [
-            "Dedicated team of experts assigned to the project",
-            "Move between services as needs change"
+            "A reply target for every support level",
+            "24/7 support and an account manager as options",
+            "Choose only the services you need"
           ]
         }
       },
@@ -877,7 +882,7 @@
           {
             "id": "enterprise",
             "question": "What does Enterprise include?",
-            "answer": "Enterprise starts at {{enterpriseFrom}} licenses, that is {{enterpriseFrom}} machines working at the same time with each cluster node counted as one, not {{enterpriseFrom}} servers owned. It is built to fit and comes from a certified partner in your country, or directly from Rediacc. Terms are negotiable, and workloads run across multiple machines. 24/7 support, security reviews and recovery drills are optional services."
+            "answer": "Enterprise starts at {{enterpriseFrom}} licenses, that is {{enterpriseFrom}} machines working at the same time with each cluster node counted as one, not {{enterpriseFrom}} servers owned. It comes from a certified partner in your country, or directly from Rediacc. The list price is {{enterprisePrice}} per license a year, before volume discount. Terms are negotiable, and workloads run across multiple machines. Included: Standard support by email and web in business hours, with a reply target of 2 hours when production is down, and 3 seats in public group training. Optional, priced in your offer: 24/7 support, an account manager, a security review, quarterly test drills, further training, migration and managed recovery."
           },
           {
             "id": "servers",
@@ -897,7 +902,7 @@
       "trustSection": {
         "heading": "If you stop paying, your apps keep running",
         "subtitle": "A plan that ends moves the account to the Free plan. Nothing running is switched off.",
-        "corporateGuarantee": "If Rediacc doesn't work out, we'll help with the migration back.",
+        "corporateGuarantee": "If you leave, your apps keep running and your data stays yours. Our docs show how to take your apps and data with you.",
         "points": [
           {
             "title": "Your apps keep running.",
@@ -931,7 +936,6 @@
             "primary": "Get an offer"
           }
         },
-        "contactUs": "Custom price",
         "perLicense": "per license",
         "vat": {
           "label": "Show prices with VAT",
@@ -1033,14 +1037,37 @@
           "sizeUpTo": "up to {{gb}} GB",
           "perLicense": "{{per}} per license ({{total}} total)"
         },
+        "before": {
+          "heading": "Before you decide",
+          "smaller": "You can start smaller: Business covers up to {{machines}} machines a month.",
+          "held": "The list price is held for 30 days from the day of your quote."
+        },
         "result": {
-          "customEstimate": "About {{price}} per year at list price",
+          "enterprise": {
+            "rate": "{{price}} per license a year",
+            "net": "for businesses, without VAT",
+            "covers": "{{n}} licenses cover up to {{machines}} machines a month, {{n}} at once. At full use that is about {{price}} per machine a month.",
+            "year": "List price for the year: about {{price}}, {{vat}}.",
+            "onRequest": "At this size the price is set in your offer. The list price starts at {{price}} per license a year, before volume discount.",
+            "support": "Standard support in business hours, with a reply target of 2 hours when production is down",
+            "seats": "3 seats in public group training",
+            "optional": "Optional, priced in your offer: 24/7 support, an account manager, a security review, quarterly test drills, further training, migration and managed recovery.",
+            "free": {
+              "valued": "Included at no charge: {{service}}, list value {{amount}}",
+              "plain": "Included at no charge: {{service}}",
+              "seat": "{{amount}} a seat",
+              "review": "Security review",
+              "seats": "Every further seat in public group training",
+              "drills": "Quarterly test drills, together with the security review",
+              "support": "24/7 support",
+              "more": "Larger orders include further services at no charge."
+            }
+          },
           "loading": "Calculating",
           "error": "The estimate is unavailable right now. Try again in a moment.",
           "plan": {
             "FREE": "Free license (no account)"
           },
-          "breakdownAnnual": "{{perLicense}} per license, about {{perMonth}} per license a month",
           "freeLicense": "{{price}}, no sign-up",
           "freeAccount": "{{price}}, no payment details",
           "freeProfessional": "{{price}}, you qualify for Professional, free",
@@ -1064,7 +1091,7 @@
           "company": "Company",
           "download": "Download PDF quote",
           "number": "Quote {{number}}, valid until {{date}}.",
-          "numberQuoted": "Quote {{number}}: price on request.",
+          "numberQuoted": "Quote {{number}}: list price {{price}} per license a year. The offer names the total.",
           "working": "Preparing the quote",
           "error": "The quote could not be created. Check the details and try again.",
           "captcha": "Complete the security check first.",
@@ -1220,7 +1247,6 @@
           "community": "{{name}} plan, no payment details",
           "professionalFree": "If you qualify: answer within 24 hours, 12 months, renewable"
         },
-        "enterprisePrice": "Price on request",
         "cta": {
           "free": "Install the CLI",
           "paid": "Choose {{plan}}",
@@ -9125,7 +9151,7 @@
   },
   "layout": {
     "meta": {
-      "defaultDescription": "Self-hosted infrastructure automation. Instant environment cloning, immutable backups, and sub-60-second disaster recovery.",
+      "defaultDescription": "Self-hosted infrastructure automation. Copies of environments in seconds, immutable backups, and restores from earlier points.",
       "defaultKeywords": "infrastructure automation, AI operations, disaster recovery, development environments, Model Context Protocol, DevOps, CI/CD",
       "author": "Rediacc",
       "siteName": "Rediacc",

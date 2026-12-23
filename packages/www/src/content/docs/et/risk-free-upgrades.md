@@ -8,7 +8,7 @@ tags:
 subcategory: resilience
 order: 4
 language: et
-sourceHash: "2b24b9c67db89420"
+sourceHash: "107dd413cec8a945"
 sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
@@ -66,7 +66,7 @@ Siin näete, mis muutub Rediacciga:
 * Täielik koopia harjutamiseks valmis **sekunditega mitmepäevase varukoopia asemel**; 100 TB esimene varukoopia võtab endiselt nii kaua kui üleslaadimine
 
 **Riskivaba täiendus:**
-* Vead leiti esmalt hargnemisel → **Elussüsteemis probleeme pole**
+* Vead leiti esmalt hargnemisel, **enne kui töötavat süsteemi puudutati**
 
 **Lühike, planeeritud seisak:**
 * Ainus katkestus on edenduse peatamine ja vahetus, mitte nädalavahetuse aken

@@ -91,8 +91,7 @@ export const AUDIENCE_PAIR: Readonly<Record<Audience, readonly [string, string]>
   teams: ['professional', 'business'],
 };
 
-/** The remembered button and slider values (localStorage), read on a visit whose address names no size. */
-export const VIEW_KEY = 'rediacc_pricing_audience';
+/** The visitor's own slider values (localStorage), read on a visit whose address names no size. The button is never stored: it stands in the address. */
 export const SIZE_KEY = 'rediacc_pricing_size';
 
 /** The highest count the address takes; any larger figure is clamped to it. */
@@ -232,7 +231,7 @@ export interface SizeItTotals {
 
 /**
  * The totals for a plan and its licenses, net or with VAT at `vatRate` percent; null for a plan the page never
- * prices (Enterprise is priced on request). A free plan is zero.
+ * prices (Enterprise has a list price per license and no total). A free plan is zero.
  */
 export function sizeItTotals(
   model: SizeItModel,
@@ -344,26 +343,23 @@ export function storedCounts(model: SizeItModel, value: unknown): SizeItCounts |
 /**
  * Where the page opens. A size in the address (`?machines=&people=&size=&apps=`) wins, over a hash too: those counts,
  * and the audience they belong to (audienceFor; All plans shows every plan, so it stays). Else a size the visitor set
- * on an earlier visit is kept, under the button the hash names, else the remembered one, else its own audience: a
- * button never replaces the visitor's numbers (operator decision 2026-12-22). With no size of the visitor's: the hash
- * of a button, else the remembered button, else Individuals, each with its default counts (All plans opens at
+ * on an earlier visit is kept, under the button the hash names, else its own audience: a button never replaces the visitor's numbers (operator decision 2026-12-22). With no size of the visitor's: the hash
+ * of a button, else Individuals, each with its default counts (All plans opens at
  * Individuals'). An old `?billing=` link names no size and is ignored.
  */
 export function sizeItStart(
   model: SizeItModel,
   hash: string,
   search: string,
-  stored: string | null = null,
   storedSize: unknown = null
 ): SizeItStart {
-  const fromHash = audienceFromHash(hash);
-  const chosen = fromHash ?? audienceFromHash(`#${stored ?? ''}`);
+  const chosen = audienceFromHash(hash);
   const linked = countsFromSearch(model, search);
   if (linked) {
     const audience = chosen === 'all' ? 'all' : audienceFor(model, linked);
     return { audience, counts: linked, addressed: true, own: true };
   }
-  const addressed = fromHash !== null;
+  const addressed = chosen !== null;
   const kept = storedCounts(model, storedSize);
   if (kept) {
     return { audience: chosen ?? audienceFor(model, kept), counts: kept, addressed, own: true };

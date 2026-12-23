@@ -8,7 +8,7 @@ tags:
 subcategory: resilience
 order: 2
 language: fr
-sourceHash: "c4382bcb5c49ba21"
+sourceHash: "56c06a26fc47d2f6"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -38,7 +38,7 @@ En raison de la perte de données :
 **Résultats :**
 * L'équipe d'assistance client est soumise à **une pression intense**
 * La réputation de l'organisation est **rapidement endommagée**
-* Les efforts de récupération manuelle des données obtiennent **seulement 15 % de réussite**
+* La récupération manuelle ne ramène **qu'une partie des données**
 
 **Défi supplémentaire :**
 * Pour réduire les coûts de stockage, l'organisation conserve **uniquement les 2 dernières semaines de sauvegardes**
@@ -55,14 +55,15 @@ Voici la configuration de machine à voyager dans le temps que Mehmet construit 
 * Ces instantanés couvrent également les moments juste avant la suppression des données
 
 ### 2. **Remonter dans le temps**
-* Mehmet sélectionne la date et l'heure auxquelles la suppression a eu lieu dans l'interface Rediacc
-* Restaure un instantané du système d'il y a 3 semaines vers une nouvelle instance en 1 minute
+* Mehmet choisit un moment juste avant la suppression avec `rdc backup restore --at`
+* L'instantané d'il y a 3 semaines est restauré sous un nouveau nom, à côté de la base de données en production. La durée dépend de sa taille
 
 ### 3. **Récupération complète**
-* Les données perdues sont restaurées complètement et de façon cohérente
+* La copie restaurée contient encore les lignes supprimées. Mehmet les recopie dans la base de données en production
+* Une restauration ne ramène pas les secrets stockés dans Rediacc. Mehmet redéfinit ceux dont la copie a besoin avec `rdc repo secret set`
 
 ## Résultat
 
-* La réputation de l'organisation a été rétablie **en 24 heures**
-* La perte financière a été évitée de **95 %**
-* Rediacc a prouvé que les sauvegardes fréquentes pourraient être effectuées **sans augmenter les coûts de stockage**
+* Les lignes supprimées sont **de retour dans la base de données en production**
+* La base de données en production **a continué de fonctionner** pendant la restauration
+* Chaque instantané horaire n'a stocké **que les données modifiées**

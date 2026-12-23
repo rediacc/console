@@ -232,7 +232,7 @@
   "layout": {
     "meta": {
       "author": "Rediacc",
-      "defaultDescription": "Hızlandırılmış geliştirme operasyonları için tasarlanmış Altyapı Otomasyon Platformu. Anında geliştirme ortamları ve yeni nesil olağanüstü durum kurtarma.",
+      "defaultDescription": "Kendi sunucunuzda altyapı otomasyonu. Saniyeler içinde ortam kopyaları, değiştirilemez yedekler ve önceki noktalardan geri yükleme.",
       "defaultKeywords": "altyapı otomasyonu, yapay zeka işlemleri, felaket kurtarma, geliştirme ortamları, Model Bağlam Protokolü, DevOps, CI/CD",
       "siteName": "Rediacc",
       "twitter": {
@@ -305,7 +305,7 @@
         "tagline": "Verilerinizi dönüştürmeden sağlayıcı değiştirin. Geri yüklemeleri yedek bir makinede deneyin."
       },
       "devops": {
-        "tagline": "Daha hızlı gönderin. Anında kurtarın. Rahat uyuyun."
+        "tagline": "Daha hızlı gönderin. Yedeklerden kurtarın. Rahat uyuyun."
       }
     },
     "pricing": "Fiyatlandırma",
@@ -494,7 +494,7 @@
         "title": "Yedeklemeyi Kendin Kontrol Et"
       },
       "meta": {
-        "description": "Rediacc ile üretimi klonlayıp güvenle test et, saniyeler içinde geri getir. Kendi sunucunda çalışan yedekleme ve felaket kurtarma yazılımı.",
+        "description": "Rediacc, kendi sunucunuzda çalışan yedekleme ve felaket kurtarma yazılımıdır: üretimi klonlayın, güvenle test edin, yedeklerden geri yükleyin.",
         "keywords": "Rediacc şirketi, kendi barındırılan yedekleme, felaket kurtarma yazılımı, altyapı güvenilirliği",
         "title": "Şirket | Rediacc - Fidye Yazılımından Koruma"
       },
@@ -504,7 +504,7 @@
         "title": "Misyonumuz: Felaketleri İmkansız Kıl"
       },
       "overview": {
-        "description": "Rediacc, kendi sunucunuzda çalışan yedekleme yazılımı. Üretim sistemlerinizi saniyeler içinde kopyalar, sistem krizinde hızla çözersiniz.",
+        "description": "Rediacc, kendi sunucunuzda çalışan yedekleme yazılımı. Üretim sistemlerinizi saniyeler içinde kopyalar, uygulamaları verileriyle birlikte yedeklerden geri yükler.",
         "title": "Ne Yapıyoruz"
       },
       "values": {
@@ -1161,7 +1161,7 @@
     },
     "home": {
       "meta": {
-        "description": "Canlı ortamı saniyeler içinde klonlayın. Sistemlerin tamamını yedeklerden geri getirin. Kendi sunucunuzda çalışır, donanımınızda yaşar.",
+        "description": "Canlı ortamı saniyeler içinde klonlayın. Uygulamaları verileriyle birlikte yedeklerden geri yükleyin. Kendi sunucunuzda çalışır, donanımınızda yaşar.",
         "keywords": "altyapı otomasyonu, geliştirme ortamları, olağanüstü durum kurtarma, DevOps otomasyonu, CI/CD hattı, bulut altyapısı, geliştirme işlemleri, Model Bağlam Protokolü, yapay zeka güvenli altyapı",
         "title": "Rediacc: Canlı Ortamı Klonla. Sorun Yok."
       }
@@ -2390,7 +2390,7 @@
           "error": "Teklif oluşturulamadı. Bilgileri kontrol edip yeniden deneyin.",
           "number": "Teklif {{number}}, son geçerlilik tarihi {{date}}.",
           "working": "Teklif hazırlanıyor",
-          "numberQuoted": "Fiyat teklifi {{number}}: fiyat talep üzerine."
+          "numberQuoted": "Fiyat teklifi {{number}}: liste fiyatı lisans başına yıllık {{price}}. Toplam tutar teklifte belirtilir."
         },
         "stepper": {},
         "qualify": {},
@@ -2521,13 +2521,36 @@
             "size": "Ücretsiz Professional en fazla {{limit}} GB boyutundaki uygulamaları kapsar; sizinki daha büyük."
           }
         },
+        "before": {
+          "heading": "Karar vermeden önce",
+          "smaller": "Daha küçük başlayabilirsiniz: Business ayda en fazla {{machines}} makineyi kapsar.",
+          "held": "Liste fiyatı, teklif gününden itibaren 30 gün sabit kalır."
+        },
         "result": {
-          "customEstimate": "Liste fiyatıyla yılda yaklaşık {{price}}",
+          "enterprise": {
+            "rate": "Lisans başına yıllık {{price}}",
+            "net": "işletmeler için, KDV hariç",
+            "covers": "{{n}} lisans ayda en fazla {{machines}} makineyi, aynı anda {{n}} makineyi kapsar. Tam kullanımda bu, makine başına ayda yaklaşık {{price}} eder.",
+            "year": "Yıllık liste fiyatı: yaklaşık {{price}}, {{vat}}.",
+            "onRequest": "Bu boyutta fiyat teklifinizde belirlenir. Liste fiyatı, hacim indirimi öncesinde lisans başına yıllık {{price}} tutarından başlar.",
+            "support": "Mesai saatlerinde standart destek; üretim durduğunda yanıt hedefi 2 saat",
+            "seats": "Herkese açık grup eğitiminde 3 kişilik yer",
+            "optional": "İsteğe bağlı, fiyatı teklifinizde: 7/24 destek, hesap yöneticisi, güvenlik incelemesi, üç ayda bir test tatbikatı, ek eğitim, geçiş ve yönetilen kurtarma.",
+            "free": {
+              "valued": "Ücretsiz dahil: {{service}}, liste değeri {{amount}}",
+              "plain": "Ücretsiz dahil: {{service}}",
+              "seat": "kişi başı {{amount}}",
+              "review": "Güvenlik incelemesi",
+              "seats": "Herkese açık grup eğitiminde her ek kontenjan",
+              "drills": "Güvenlik incelemesiyle birlikte üç ayda bir test tatbikatı",
+              "support": "7/24 destek",
+              "more": "Daha büyük siparişler ücretsiz başka hizmetler de içerir."
+            }
+          },
           "error": "Tahmin şu anda kullanılamıyor. Birazdan yeniden deneyin.",
           "plan": {
             "FREE": "Ücretsiz Lisans (hesap gerekmez)"
           },
-          "breakdownAnnual": "Lisans başına {{perLicense}}, lisans başına aylık yaklaşık {{perMonth}}",
           "freeLicense": "{{price}}, kayıt gerekmez",
           "freeAccount": "{{price}}, ödeme bilgisi gerekmez",
           "freeProfessional": "{{price}}, koşulları karşıladığınız için Professional ücretsiz",
@@ -2571,7 +2594,6 @@
           "community": "{{name}} plan, ödeme bilgisi gerekmez",
           "professionalFree": "Koşulları karşılıyorsanız: 24 saat içinde yanıt, 12 ay, yenilenebilir"
         },
-        "enterprisePrice": "Fiyat talep üzerine",
         "cta": {
           "free": "CLI'ı kurun",
           "paid": "{{plan}} planını seçin",
@@ -2998,7 +3020,7 @@
           {
             "id": "enterprise",
             "question": "Enterprise neleri içerir?",
-            "answer": "Enterprise {{enterpriseFrom}} lisanstan başlar; yani sahip olunan {{enterpriseFrom}} sunucu değil, her küme düğümü bir sayılarak aynı anda çalışan {{enterpriseFrom}} makine. İhtiyaca göre kurulur ve ülkenizdeki sertifikalı bir iş ortağından veya doğrudan Rediacc'ten alınır. Koşullar pazarlığa açıktır ve iş yükleri birden çok makinede çalışır. 7/24 destek, güvenlik incelemeleri ve kurtarma tatbikatları isteğe bağlı hizmetlerdir."
+            "answer": "Enterprise {{enterpriseFrom}} lisanstan başlar; yani sahip olunan {{enterpriseFrom}} sunucu değil, her küme düğümü bir sayılarak aynı anda çalışan {{enterpriseFrom}} makine. Ülkenizdeki sertifikalı bir iş ortağından veya doğrudan Rediacc'ten alınır. Liste fiyatı, hacim indirimi öncesinde lisans başına yıllık {{enterprisePrice}} tutarındadır. Koşullar pazarlığa açıktır ve iş yükleri birden çok makinede çalışır. Dahil olanlar: mesai saatlerinde e-posta ve web üzerinden standart destek (üretim durduğunda yanıt hedefi 2 saat) ve herkese açık grup eğitiminde 3 kişilik yer. İsteğe bağlı, fiyatı teklifinizde: 7/24 destek, hesap yöneticisi, güvenlik incelemesi, üç ayda bir test tatbikatı, ek eğitim, geçiş ve yönetilen kurtarma."
           },
           {
             "id": "servers",
@@ -3021,7 +3043,7 @@
         "start": "Rediacc, uygulamalarınızı verileriyle birlikte kendi sunucularınızda kopyalar, yedekler ve taşır."
       },
       "meta": {
-        "description": "Hesapsız ya da ücretsiz bir hesapla ücretsiz başlayın. Professional, koşulları karşılayanlar için ücretsizdir; ücretli planlar faturalanır. Gizli ücret yok.",
+        "description": "Hesapsız da ücretsiz başlayın. Professional, koşulları karşılayanlara ücretsizdir. Enterprise: lisans başına yıllık {{enterprisePrice}}. Gizli ücret yok.",
         "keywords": "fiyatlandırma, altyapı otomasyonu, DevOps planları, görev yürütme",
         "title": "Fiyatlandırma | Gerçek İşletmeler İçin Tasarlanmış"
       },
@@ -3060,29 +3082,30 @@
           "description": "Eğitimleri, incelemeleri ve geçişleri ürünü bilen mühendisler yapar.",
           "heading": "Neden Profesyonel Hizmetler?",
           "items": [
-            "Projeye atanan uzman ekip",
-            "İhtiyaçlarınız değiştikçe hizmetler arasında geçiş yapın"
+            "Her destek seviyesi için bir yanıt hedefi",
+            "Seçenek olarak 7/24 destek ve hesap yöneticisi",
+            "Yalnızca ihtiyacınız olan hizmetleri seçin"
           ],
           "statistics": [
-            "Bir fidye yazılımı saldırısı 2021'de ortalama 4,62 milyon USD'ye mal oldu (IBM, Cost of a Data Breach Report)"
+            "Bir veri ihlali 2024'te dünya genelinde ortalama 4,88 milyon USD'ye mal oldu (IBM, Cost of a Data Breach Report)"
           ]
         },
         "categories": {
           "items": [
             {
-              "description": "Uygulamalı takım eğitimi: rehberli kurulum turundan ileri düzey iş akışlarına ve olay müdahale prosedürlerine kadar, çok günlük atölyeler dahil.",
+              "description": "Eğitmenle isteğe bağlı oturumlar: herkese açık grup, ekibinize özel bir gün, bire bir veya 3 günlük sertifika kursu. Belgeler ve eğitim videoları ücretsizdir.",
               "icon": "team-training",
               "id": "training",
               "name": "Eğitim"
             },
             {
-              "description": "Gerçek mühendislerden sürekli destek; iş saatleri içi e-posta desteğinden, kritik üretim ortamları için özel hesap yöneticisiyle 7/24/365 kapsama kadar.",
+              "description": "Mesai saatlerinde standart destek Enterprise ile gelir. İsteğe bağlı: telefonla 7/24 destek ve ortamınız için bir hesap yöneticisi.",
               "icon": "security-assessment",
               "id": "support",
               "name": "Destek"
             },
             {
-              "description": "Uçtan uca göç ve özel entegrasyon: tam doğrulanmış veri göçünden, acele olsa bile aynı günde yapılan kesintisiz geçişe kadar.",
+              "description": "Mühendislerimizin yürüttüğü isteğe bağlı geçiş: çevrimiçi, yerinizde veya sizin adınıza, 1 ila 3 iş gününde. Daha büyük taşımaları sizinle birlikte planlarız.",
               "icon": "data-migration",
               "id": "migration",
               "name": "Göç"
@@ -3094,7 +3117,7 @@
               "name": "Kurtarma"
             },
             {
-              "description": "Altyapına özel güvenlik incelemeleri, sertleştirme kontrol listeleri, uyumluluk runbook'ları ve olay müdahale danışmanlığı.",
+              "description": "İsteğe bağlı paketler: yazılı öneriler içeren bir güvenlik incelemesi, üç ayda bir test tatbikatı içeren bir uyumluluk kılavuzu veya olay müdahale sözleşmesi.",
               "icon": "storage-hardening",
               "id": "security",
               "name": "Güvenlik ve Uyumluluk"
@@ -3170,7 +3193,7 @@
         }
       },
       "trustSection": {
-        "corporateGuarantee": "Rediacc işe yaramadıysa, geri göçüşte yardımcı oluruz.",
+        "corporateGuarantee": "Ayrılırsanız uygulamalarınız çalışmaya devam eder ve verileriniz sizin kalır. Belgelerimiz uygulamalarınızı ve verilerinizi nasıl yanınıza alacağınızı gösterir.",
         "points": [
           {
             "title": "Uygulamalarınız çalışmaya devam eder.",
@@ -3200,7 +3223,6 @@
         "subtitle": "Sona eren bir plan, hesabı Ücretsiz plana geçirir. Çalışan hiçbir şey kapatılmaz."
       },
       "ui": {
-        "contactUs": "Özel fiyat",
         "cta": {
           "enterprise": {
             "primary": "Teklif isteyin"
@@ -3455,22 +3477,26 @@
       },
       "hero": {
         "badge": "Tüm abonelik katmanları için kullanılabilir",
-        "subtitle": "Rediacc'i kendi sunucularınıza kurun. Biz, hafta sonunuzu bozmadan bunu tamamlamanıza yardım ederiz, verilerinizi açılmaksızın aktarırız ve işler yandığında telefonu açarız.",
+        "subtitle": "Rediacc'i kendi sunucularınıza kurarsınız. Kurulumda, verilerinizin taşınmasında ve bir şeyin bozulduğu gün yardımcı olabiliriz.",
         "title": "En Çok İhtiyacınız Olduğunda Uzman Yardımı"
       },
       "meta": {
-        "description": "Kurulum, geçiş ve arızalarda yardımcı oluruz. Neye ihtiyacınız olduğunu söyleyin, teklifiniz kapsamı ve fiyatı belirtsin.",
+        "description": "Rediacc'i bilen mühendislerden isteğe bağlı yardım: eğitim, geçiş, yönetilen kurtarma, güvenlik incelemeleri ve 7/24 destek, kendi sunucularınız için.",
         "keywords": "profesyonel hizmetler, uygulama desteği, altyapı danışmanlığı, acil müdahale, geçiş hizmetleri, fidye yazılımı kurtarma",
         "title": "Profesyonel Hizmetler | Uzman Uygulama ve Destek"
       },
       "packages": {
         "heading": "Sunulan Hizmetler",
-        "subtitle": "Her işbirliği bir görüşme ile başlar; böylece kurulumunuza uygun ekibi ve zaman çizelgesini birlikte belirleyebiliriz"
+        "subtitle": "Neye ihtiyacınız olduğunu söyleyin, teklifiniz kapsamı ve fiyatı belirtsin"
       },
       "value": {
-        "description": "Neye ihtiyacınız olduğunu söyleyin, teklifiniz kapsamı ve fiyatı belirtsin.",
+        "description": "Standart destek Enterprise ile gelir. Bu sayfadaki diğer her şey isteğe bağlıdır ve fiyatı teklifinizde yer alır.",
         "heading": "Profesyonel Hizmetler Neden Önemlidir?",
-        "statistics": ["Yalnızca ihtiyacınız olan hizmetleri seçin"]
+        "statistics": [
+          "Standart destek, Enterprise'a dahil: mesai saatlerinde e-posta ve web, üretim durduğunda yanıt hedefi 2 saat",
+          "İsteğe bağlı 7/24 destek: telefon, e-posta ve web, üretim durduğunda yanıt hedefi 1 saat",
+          "Ortamınız için isteğe bağlı hesap yöneticisi, 7/24 destek ve 30 dakikalık yanıt hedefiyle"
+        ]
       }
     },
     "refundPolicy": {

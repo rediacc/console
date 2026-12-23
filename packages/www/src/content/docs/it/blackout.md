@@ -1,5 +1,5 @@
 ---
-sourceHash: "8817b7a0a9304cd0"
+sourceHash: "f82c6ac1acdcbd91"
 sourceCommit: "b8e332b73573133a282b5c508bc049af1fbeb581"
 title: Continuità Bancaria Durante un Blackout
 description: Mantieni le operazioni bancarie durante le interruzioni di corrente con il mirroring intercontinentale dei dati.
@@ -39,24 +39,24 @@ La rete elettrica iberica ha subito un guasto a cascata catastrofico:
 ## Impatto della Crisi
 
 L'interruzione del servizio IT ha portato a:
-* **Collasso del sistema finanziario** con ritardi nelle transazioni stimati in 4,5 miliardi di euro
-* Dati aziendali critici diventati inaccessibili per oltre 14 ore
+* **Le transazioni finanziarie hanno subito ritardi** in tutto il paese
+* I dati aziendali critici sono rimasti irraggiungibili per ore
 * Principali piattaforme di e-commerce in completa interruzione
 * Sistemi di assistenza clienti in fallimento in numerosi settori
 
 ## Soluzione Rediacc
 
-Un importante gruppo bancario spagnolo che aveva implementato la soluzione di replica intercontinentale di Rediacc ha mantenuto le operazioni durante tutta la crisi:
+Ecco come una banca potrebbe prepararsi con una seconda sede in un altro continente:
 
 ![Banking Continuity During Blackout](/img/blackout-continuity.svg)
 
 ### 1. **Mirroring Intercontinentale dei Dati**
-* I database bancari principali e i sistemi di transazione sarebbero **continuamente replicati** verso data center negli Stati Uniti
-* I dati dei clienti e i registri delle transazioni resterebbero sincronizzati entro il ritardo di replica consentito dal tuo collegamento e dal tuo volume di dati
+* Copie dei database bancari centrali vanno a data center negli Stati Uniti **secondo un calendario**
+* Ogni copia risale alla sua ultima esecuzione. Le modifiche successive non ci sono
 
 ### 2. **Transizione Operativa Fluida**
-* Se i server spagnoli perdessero corrente, il traffico verrebbe **automaticamente reindirizzato** ai sistemi basati negli USA
-* I clienti noterebbero solo una breve interruzione durante il completamento del reindirizzamento, invece di un'interruzione lunga quanto il guasto della rete
+* Quando i server spagnoli restano senza corrente, il team **avvia le copie** sui server statunitensi e vi punta il dominio
+* I clienti vedono un'interruzione finché le copie non funzionano e il dominio non è passato
 
 ### 3. **Continuazione del Servizio da Remoto**
 * I call center in paesi non colpiti potrebbero raggiungere i sistemi replicati e continuare ad assistere i clienti
@@ -65,11 +65,11 @@ Un importante gruppo bancario spagnolo che aveva implementato la soluzione di re
 ## Risultato Potenziale
 
 **Continuità Aziendale:**
-* I concorrenti sono rimasti offline per oltre 14 ore. Una banca dotata di questa architettura continuerebbe a operare per l'intera durata
+* Una banca con una copia in un'altra regione può tornare a servire i clienti mentre in loco manca ancora la corrente
 
 **Continuità del Servizio:**
 * Potrebbe continuare a elaborare transazioni laddove gli istituti privi di una seconda regione non ne sarebbero in grado
 
 **Protezione Finanziaria:**
 * Eviterebbe le perdite dovute a transazioni fallite che si accumulano per ogni ora in cui un sistema di pagamento resta fermo
-* Nessun dato andrebbe perso o corrotto, eliminando così la necessità di qualsiasi operazione di recupero
+* Le modifiche fatte dopo l'ultima copia restano sui server spagnoli finché non torna la corrente

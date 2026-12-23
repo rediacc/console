@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: zh
-sourceHash: "723426e0d1bf8f34"
+sourceHash: "9e84009afe013835"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -22,13 +22,13 @@ sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 
 套餐限额来自共享包中的同一张表，并由测试确保[定价页面](/zh/pricing)上浮动许可证和团队的单元格与这张表一致。每个浮动许可证同一时间可激活一台机器。
 
-| 套餐 | 浮动许可证 | 每个许可证的机器数 | 仓库大小 (GB) | 每月设置次数 | 用户 | 仓库 | 每台机器的 CPU | 每个许可证的月价格 (USD) |
-|---|---|---|---|---|---|---|---|---|
-| 免费许可证 | 1 | 1 | 3 | 0 | 1 | 1 | 16 | 免费 |
-| 免费 | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | 免费 |
-| Professional | 1 至 {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
-| Business | 1 至 {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 不限 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} 及以上 | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 不限 | 不限 | 不限 | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+| 套餐 | 浮动许可证 | 每个许可证的机器数 | 仓库大小 (GB) | 每月设置次数 | 用户 | 仓库 | 每台机器的 CPU |
+|---|---|---|---|---|---|---|---|
+| 免费许可证 | 1 | 1 | 3 | 0 | 1 | 1 | 16 |
+| 免费 | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | 1 至 {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 至 {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 不限 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} 及以上 | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 不限 | 不限 | 不限 |
 
 Enterprise 的仓库大小和每月设置次数是默认值，Enterprise 报价可以提高这些值。
 

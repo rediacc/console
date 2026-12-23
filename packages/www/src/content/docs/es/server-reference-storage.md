@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: es
-sourceHash: "1cfef41a38f86091"
+sourceHash: "3ed9b29927eeda57"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -35,7 +35,7 @@ Las opciones y los comandos para mover y retirar están en [Configuración de la
 
 En ambos, un fork comparte con su origen los datos sin cambios, así que está listo en segundos sea cual sea el tamaño y solo ocupa disco extra a medida que cambia. Consulta [Arquitectura](/es/docs/architecture) para el modelo.
 
-En el backend de Ceph, los repositorios no llevan cifrado propio, y la memoria del nodo depende del ajuste del propio clúster Ceph. Una segunda máquina puede acoplar el mismo datastore en solo lectura, lo que encaja con el escalado horizontal de cargas casi solo de lectura.
+En ambos backends, cada repositorio está cifrado con su propia clave. El volumen de Ceph que hay debajo no se cifra una segunda vez. En el backend de Ceph, la memoria del nodo depende del ajuste del propio clúster Ceph. Una segunda máquina puede acoplar el mismo datastore en solo lectura, lo que encaja con el escalado horizontal de cargas casi solo de lectura.
 
 ## Paquetes de Ceph en openSUSE Leap
 

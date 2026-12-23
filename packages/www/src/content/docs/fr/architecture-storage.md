@@ -8,13 +8,13 @@ tags:
 subcategory: architecture
 order: 0.1
 language: fr
-sourceHash: "47e0262c23ee8727"
+sourceHash: "508e4c9bdf9494f7"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Stockage et chiffrement
 
-Sur le backend local par défaut, chaque dépôt est chiffré au repos avec sa propre clé, et cette clé reste chez le client. Les dépôts sont conservés dans un datastore propre à chaque machine. Cette page couvre ce que le chiffrement protège, les deux backends de datastore et les dépôts Kubernetes. Pour la conception d'ensemble, voir [Architecture](/fr/docs/architecture).
+Sur les deux backends de stockage, chaque dépôt est chiffré au repos avec sa propre clé, et cette clé reste chez le client. Les dépôts sont conservés dans un datastore propre à chaque machine. Cette page couvre ce que le chiffrement protège, les deux backends de datastore et les dépôts Kubernetes. Pour la conception d'ensemble, voir [Architecture](/fr/docs/architecture).
 
 Les dépôts sont stockés dans le datastore du serveur (par défaut `/mnt/rediacc`). Chaque dépôt :
 
@@ -33,7 +33,7 @@ Le backend est choisi une seule fois, à la création du datastore.
 | **Local** (par défaut) | Un datastore sur le disque de la machine elle-même | Prêts en quelques secondes quelle que soit la taille, de l'espace disque supplémentaire seulement au fil des modifications du fork |
 | **Ceph RBD** | Une image sur un cluster Ceph externe | Idem, et un datastore entier peut être forké d'un coup avec `rdc datastore fork` |
 
-Les deux backends présentent le même modèle de dépôt, de sorte que les commandes `repo`, les sauvegardes et les forks se comportent de la même façon. Avec Ceph, les locataires sont isolés les uns des autres à l'intérieur du cluster Ceph, et les dépôts n'ont pas de chiffrement propre à chaque dépôt : le chiffrement au repos est celui que fournit le cluster Ceph. Voir [Configuration d'une machine](/fr/docs/setup) pour initialiser chaque backend et [Référence du serveur](/fr/docs/server-reference) pour les commandes de datastore.
+Les deux backends présentent le même modèle de dépôt, de sorte que les commandes `repo`, les sauvegardes et les forks se comportent de la même façon. Avec Ceph, les locataires sont isolés les uns des autres à l'intérieur du cluster Ceph. Chaque dépôt est chiffré avec sa propre clé sur les deux backends. Le volume Ceph sous-jacent n'est pas chiffré une seconde fois. Voir [Configuration d'une machine](/fr/docs/setup) pour initialiser chaque backend et [Référence du serveur](/fr/docs/server-reference) pour les commandes de datastore.
 
 ## Dépôts Kubernetes
 

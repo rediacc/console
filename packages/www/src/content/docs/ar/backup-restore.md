@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7
 language: ar
-sourceHash: "b35215d4a1e09225"
+sourceHash: "d5475f5f594954ca"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -48,6 +48,8 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 4. أضف `--up` لنشر المستودع بعد النقل.
 
 قبل وضع أي شيء، تجرّب الاستعادة فتح الصورة المجمّعة بعبارة المرور من الإعدادات. الفشل لا يضع شيئاً ويُبقي التنزيل مجهّزاً لإعادة المحاولة. ويضع `--allow-unopenable` صورة تسبق تغيير عبارة المرور.
+
+لا تعود الأسرار المخزنة في Rediacc مع الاستعادة: احذف `--up`، واضبطها مجدداً بالأمر `rdc repo secret set <repo> --key <KEY> --value - --current ""`، ثم شغّل المستودع بالأمر `rdc repo up <repo>`. راجع [أسرار المستودع](/ar/docs/repositories-secrets).
 
 | الخيار | الأثر |
 |------|--------|

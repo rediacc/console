@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: de
-sourceHash: "1cfef41a38f86091"
+sourceHash: "3ed9b29927eeda57"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -35,7 +35,7 @@ Optionen sowie die Befehle zum Verschieben und Stilllegen stehen unter [Datastor
 
 Bei beiden teilt ein Fork unveränderte Daten mit seiner Quelle, ist daher unabhängig von der Größe in Sekunden bereit und belegt zusätzlichen Platz erst, wenn er sich ändert. Das Modell beschreibt die [Architektur](/de/docs/architecture).
 
-Beim Ceph-Backend haben Repositories keine Verschlüsselung pro Repository, und der Speicher der Nodes folgt dem eigenen Tuning des Ceph-Clusters. Eine zweite Maschine kann denselben Datastore schreibgeschützt einbinden, was zu Scale-out mit überwiegend Lesezugriffen passt.
+In beiden Backends ist jedes Repository mit einem eigenen Schlüssel verschlüsselt. Das Ceph-Volume darunter wird nicht ein zweites Mal verschlüsselt. Der Arbeitsspeicher der Nodes folgt beim Ceph-Backend dem eigenen Tuning des Ceph-Clusters. Eine zweite Maschine kann denselben Datastore schreibgeschützt einbinden, was zu Scale-out mit überwiegend Lesezugriffen passt.
 
 ## Ceph-Pakete unter openSUSE Leap
 

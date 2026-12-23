@@ -319,38 +319,31 @@ describe('the page address', () => {
 
   it('a remembered size survives a reload and every link to a button: a button never replaces it', () => {
     const kept = { machines: 12, people: 30, size: 200, apps: 40 };
-    expect(sizeItStart(model, '', '', 'teams', kept)).toEqual({
+    expect(sizeItStart(model, '', '', kept)).toEqual({
       audience: 'teams',
       counts: kept,
       addressed: false,
       own: true,
     });
-    expect(sizeItStart(model, '#all', '', 'teams', kept)).toEqual({
+    expect(sizeItStart(model, '#all', '', kept)).toEqual({
       audience: 'all',
       counts: kept,
       addressed: true,
       own: true,
     });
-    expect(sizeItStart(model, '', '', 'all', kept).counts).toEqual(kept);
-    // Individuals was pressed by hand at a Business size: it stays pressed, with the values.
-    expect(sizeItStart(model, '', '', 'you', kept)).toEqual({
-      audience: 'you',
-      counts: kept,
-      addressed: false,
-      own: true,
-    });
+    expect(sizeItStart(model, '', '', kept).counts).toEqual(kept);
     // The address names Individuals, which cannot show Business: the values stay, and a note says where Business is.
-    expect(sizeItStart(model, '#you', '', 'teams', kept)).toEqual({
+    expect(sizeItStart(model, '#you', '', kept)).toEqual({
       audience: 'you',
       counts: kept,
       addressed: true,
       own: true,
     });
     // ?machines= still wins; garbage is ignored.
-    expect(sizeItStart(model, '', '?machines=2&people=1', 'all', kept).counts).toEqual(
+    expect(sizeItStart(model, '', '?machines=2&people=1', kept).counts).toEqual(
       at({ machines: 2 })
     );
-    expect(sizeItStart(model, '', '', 'you', { machines: 'x' }).counts).toEqual(
+    expect(sizeItStart(model, '', '', { machines: 'x' }).counts).toEqual(
       viewDefaults(model, 'you')
     );
     expect(storedCounts(model, null)).toBeNull();
@@ -359,9 +352,9 @@ describe('the page address', () => {
 
   it('a remembered size with no button remembered opens the audience it belongs to', () => {
     const alone = at({ machines: 5 });
-    expect(sizeItStart(model, '', '', null, alone).audience).toBe('you');
-    expect(sizeItStart(model, '', '', null, at({ people: 5 })).audience).toBe('teams');
-    expect(sizeItStart(model, '#teams', '', 'you', alone)).toEqual({
+    expect(sizeItStart(model, '', '', alone).audience).toBe('you');
+    expect(sizeItStart(model, '', '', at({ people: 5 })).audience).toBe('teams');
+    expect(sizeItStart(model, '#teams', '', alone)).toEqual({
       audience: 'teams',
       counts: alone,
       addressed: true,
@@ -380,7 +373,7 @@ describe('the page address', () => {
   });
 
   it('values the older two-slider block stored still open, with the new sliders at their defaults', () => {
-    expect(sizeItStart(model, '', '', 'teams', { machines: 3, people: 5 })).toEqual({
+    expect(sizeItStart(model, '', '', { machines: 3, people: 5 })).toEqual({
       audience: 'teams',
       counts: at({ machines: 3, people: 5 }),
       addressed: false,
@@ -393,15 +386,6 @@ describe('the page address', () => {
     expect(storedCounts(model, { machines: 2, people: 2, size: 'x', apps: null })).toEqual(
       at({ machines: 2, people: 2 })
     );
-  });
-
-  it('the remembered choice opens a plain visit; a hash wins over it', () => {
-    expect(sizeItStart(model, '', '', 'teams').audience).toBe('teams');
-    expect(sizeItStart(model, '', '', 'teams').addressed).toBe(false);
-    expect(sizeItStart(model, '#you', '', 'teams').audience).toBe('you');
-    expect(sizeItStart(model, '', '', 'all').audience).toBe('all');
-    expect(sizeItStart(model, '#teams', '', 'all').audience).toBe('teams');
-    expect(sizeItStart(model, '', '', 'garbage').audience).toBe('you');
   });
 
   it('?machines=N&people=M, the older link, wins over the hash, and the audience follows its plan', () => {

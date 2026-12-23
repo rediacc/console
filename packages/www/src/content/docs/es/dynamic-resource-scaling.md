@@ -8,7 +8,7 @@ tags:
 subcategory: scaling
 order: 1
 language: es
-sourceHash: "8345a31bc6bc8145"
+sourceHash: "916d6f43d17d1a37"
 sourceCommit: "d827daeabdb59af00e59890ab4f49b5136912f6d"
 ---
 
@@ -45,22 +45,22 @@ El ingeniero de sistemas Yüksel desarrolla **un modelo híbrido** con Rediacc:
 
 ### 2. **Escalado dinámico** 
 * Se alquilan servidores en el entorno de la nube **tanto como sea necesario para la capacitación en IA** 
-* La potencia de procesamiento se puede **aumentar 10 veces** según la demanda
+* La capacidad de cálculo crece con el número de servidores alquilados
 
 ### 3. **Sincronización nocturna** 
-* Al final de la jornada laboral, **todos los cambios en la nube** se **extraen automáticamente** al entorno local 
+* Al final de la jornada laboral, el equipo **trae la copia de la nube** de vuelta al entorno local
 *Los ingenieros que trabajan de noche continúan sus operaciones con **datos actualizados**
 
 ## Resultado
 
 **Ventaja de costos:** 
-* Al **alquilar recursos de la nube por horas**, el costo mensual se redujo en un **60 %** 
+* Los servidores en la nube se alquilan **por horas**, solo mientras hacen falta
 * Se eliminó la necesidad de actualizar los servidores locales **
 
 **Aumento de rendimiento:** 
-* Los tiempos de entrenamiento de IA se redujeron de **8 horas a 1,5 horas** 
-* La productividad de los ingenieros aumentó un **40%**
+* El entrenamiento se ejecuta en servidores alquilados y ya no espera a los locales
+* Los ingenieros ya no esperan un servidor libre en horario de oficina
 
 **Trabajo flexible:** 
-* **La coherencia de los datos** entre los entornos locales y de nube se garantizó sin problemas 
-* Los equipos del turno de noche **tuvieron acceso instantáneo a datos actualizados**
+* La copia traída sustituye a la local, así que se trabaja **en un solo lado a la vez**
+* El turno de noche trabaja con **el estado de la última transferencia**

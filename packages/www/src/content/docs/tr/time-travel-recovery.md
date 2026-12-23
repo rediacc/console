@@ -8,7 +8,7 @@ tags:
 subcategory: resilience
 order: 2
 language: tr
-sourceHash: "c4382bcb5c49ba21"
+sourceHash: "56c06a26fc47d2f6"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -38,7 +38,7 @@ Kayıp veriler nedeniyle:
 **Sonuçlar:** 
 * Müşteri destek ekibi **yoğun baskı** altındadır 
 * Şirketin itibarı **hızla zarar görüyor** 
-* Manuel veri kurtarma çabaları **yalnızca %15 başarı** sağlıyor
+* Elle veri kurtarma **verilerin yalnızca bir kısmını** geri getirir
 
 **Ek Zorluk:** 
 * Depolama maliyetlerini azaltmak için şirket **yalnızca son 2 haftalık yedekleri** saklıyor 
@@ -55,14 +55,15 @@ Mehmet'in Rediacc ile kurduğu zaman makinesi çözümü şu şekilde:
 * Bu anlık görüntüler aynı zamanda verilerin silinmesinden hemen önceki anları da kapsamaktadır
 
 ### 2. **Zamanda Geriye Dönmek** 
-* Mehmet, Rediacc arayüzünde silme işleminin gerçekleştiği tarih ve saati seçer 
-* Sistemin 3 hafta önceki anlık görüntüsünü 1 dakika içinde yeni bir örneğe geri yükler
+* Mehmet, `rdc backup restore --at` ile silme işleminden hemen önceki bir zamanı seçer
+* 3 hafta önceki anlık görüntü, canlı veritabanının yanına yeni bir adla geri yüklenir. Süre, boyutuna bağlıdır
 
 ### 3. **Tam Kurtarma** 
-* Kayıp veriler tamamen ve tutarlı bir şekilde geri yüklenir
+* Geri yüklenen kopyada silinen satırlar hâlâ durur. Mehmet bunları canlı veritabanına geri kopyalar
+* Geri yükleme, Rediacc'te saklanan gizli değerleri geri getirmez. Mehmet, kopyanın ihtiyaç duyduklarını `rdc repo secret set` ile yeniden ayarlar
 
 ## Sonuç
 
-* Şirketin itibarı **24 saat içinde** onarıldı 
-* Mali kayıp **%95** oranında önlendi 
-* Rediacc, **depolama maliyetlerini artırmadan** sık sık yedekleme yapılabileceğini kanıtladı
+* Silinen satırlar **canlı veritabanına geri döndü**
+* Canlı veritabanı geri yükleme sırasında **çalışmaya devam etti**
+* Saatlik her anlık görüntü **yalnızca değişen verileri** sakladı

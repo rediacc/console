@@ -9,7 +9,6 @@ import { describe, expect, it } from 'vitest';
 import { MAIN_COLUMNS } from '../plan-table';
 import {
   AUDIENCE_COLUMNS,
-  AUDIENCE_VIEWS,
   isExample,
   pairFor,
   SIZE_IT_FIELDS,
@@ -17,7 +16,6 @@ import {
   type SizeItCounts,
   sizeItPlan,
   sizeItStart,
-  VIEW_KEY,
 } from '../size-it';
 import {
   BOOT_CONFIG,
@@ -35,7 +33,6 @@ const source = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.m
 interface Visit {
   hash?: string;
   search?: string;
-  view?: string;
   size?: unknown;
 }
 
@@ -56,7 +53,6 @@ function element(dataset: Record<string, string> = {}) {
 /** Runs a printed script on an element, with the page it would find. */
 function run(script: string, parent: object, visit: Visit, page: object = {}) {
   const store: Record<string, string | undefined> = {
-    [VIEW_KEY]: visit.view,
     [SIZE_KEY]: visit.size === undefined ? undefined : JSON.stringify(visit.size),
   };
   const call = new Function('document', 'location', 'localStorage', script);
@@ -100,12 +96,11 @@ const vary = <K extends keyof Visit>(visits: Visit[], key: K, values: readonly V
 let VISITS: Visit[] = [{}];
 VISITS = vary(VISITS, 'hash', ['', '#you', '#teams', '#all', '#plans']);
 VISITS = vary(VISITS, 'search', SEARCHES);
-VISITS = vary(VISITS, 'view', [undefined, 'garbage', ...AUDIENCE_VIEWS]);
 VISITS = vary(VISITS, 'size', STORED);
 
 /** What the module script will open, from its own functions. */
-function expected({ hash = '', search = '', view, size }: Visit) {
-  const start = sizeItStart(model, hash, search, view ?? null, size ?? null);
+function expected({ hash = '', search = '', size }: Visit) {
+  const start = sizeItStart(model, hash, search, size ?? null);
   const plan = sizeItPlan(model, start.counts);
   const columns = start.audience === 'all' ? MAIN_COLUMNS : AUDIENCE_COLUMNS[start.audience];
   return {
@@ -124,7 +119,7 @@ function expected({ hash = '', search = '', view, size }: Visit) {
 
 describe('the block before the first paint', () => {
   it('opens as the script will, for every hash, address and memory', () => {
-    expect(VISITS.length).toBeGreaterThan(3000);
+    expect(VISITS.length).toBeGreaterThan(600);
     const wrong = VISITS.filter((visit) => {
       const { root, opening } = open(visit);
       const now = { opening, example: root.has('data-example'), pending: root.has('data-pending') };
@@ -136,7 +131,6 @@ describe('the block before the first paint', () => {
   it('marks the typical team under Teams and companies, never a size of the visitor or Individuals', () => {
     const marked = (visit: Visit) => open(visit).root.has('data-example');
     expect(marked({ hash: '#teams' })).toBe(true);
-    expect(marked({ view: 'teams' })).toBe(true);
     expect(marked({})).toBe(false);
     expect(marked({ hash: '#all' })).toBe(false);
     expect(marked({ hash: '#teams', search: '?machines=3&people=5&size=50&apps=10' })).toBe(false);

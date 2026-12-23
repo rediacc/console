@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7
 language: de
-sourceHash: "b35215d4a1e09225"
+sourceHash: "d5475f5f594954ca"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -48,6 +48,8 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 4. Mit `--up` stellen Sie das Repository nach der Übertragung bereit.
 
 Bevor etwas abgelegt wird, öffnet die Wiederherstellung das zusammengesetzte Image testweise mit der Passphrase aus der Config. Bei einem Fehler wird nichts abgelegt, und der Download bleibt für einen neuen Versuch bereitgestellt. `--allow-unopenable` legt ein Image von vor einer Passphrase-Änderung ab.
+
+In Rediacc gespeicherte Secrets kommen mit einer Wiederherstellung nicht zurück: Lassen Sie `--up` weg, setzen Sie sie mit `rdc repo secret set <repo> --key <KEY> --value - --current ""` neu und starten Sie das Repository dann mit `rdc repo up <repo>`. Siehe [Repository-Secrets](/de/docs/repositories-secrets).
 
 | Flag | Wirkung |
 |------|--------|

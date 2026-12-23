@@ -1,6 +1,6 @@
 ---
 title: Mise à l'échelle de la base de données héritée
-description: Faites évoluer les bases de données existantes sans migration en tirant parti de la réplication des données en temps réel et de la distribution des requêtes.
+description: "Faites évoluer des bases de données anciennes sans migration : copiez régulièrement les données vers d'autres serveurs et répartissez les requêtes de lecture."
 category: Use Cases
 tags:
   - migration
@@ -8,7 +8,7 @@ tags:
 subcategory: scaling
 order: 3
 language: fr
-sourceHash: "7131eacdf2a43da5"
+sourceHash: "f172e9770cdb71aa"
 sourceCommit: "8b37b0a2c25c0ba7e5a8a63c8d3ed0da48b78a10"
 ---
 
@@ -44,9 +44,9 @@ L'ingénieur système Yüksel, utilisant la fonctionnalité de sauvegarde crois�
 
 ![Mise à l'échelle de la base de données héritée](/img/legacy-scaling.svg)
 
-### 1. **Réplication des données en temps réel** 
+### 1. **Copies régulières des données**
 * Les modifications apportées à l'ancienne base de données ont été transférées vers d'autres serveurs **à intervalles de 10 à 15 minutes** 
-* **Seules les données modifiées** ont été synchronisées → **Consommation de bande passante réduite de 95 %**
+* **Seules les données modifiées** sont transférées, pas toute la base
 
 ### 2. **Distribution des requêtes** 
 * Les requêtes de lecture ont été **distribuées sur plusieurs machines** 
@@ -59,12 +59,12 @@ L'ingénieur système Yüksel, utilisant la fonctionnalité de sauvegarde crois�
 ## Résultat
 
 **Augmentation des performances :** 
-* Les temps de requête ont été réduits de **55 secondes à 7 secondes** 
-* Capacité du système augmentée **8 fois**
+* Les requêtes de lecture sont réparties sur plusieurs serveurs, la base principale en traite donc moins
+* D'autres serveurs pour les requêtes de lecture peuvent être ajoutés au besoin
 
 **Contrôle des coûts :** 
 * Économies liées à la réécriture du système existant → **Les ressources financières ont été préservées**
 
 **Gain de temps :** 
-* La solution a été mise en œuvre **dans un délai de 3 semaines** 
-* Les plaintes des clients ont été résolues à **99,99 % (en fonction du taux de mise à jour du total des données entre les instantanés)**
+* Ni réécriture ni passage à une autre base de données ne sont nécessaires
+* Les copies ont jusqu'à 15 minutes de retard. Cela convient aux rapports et aux recherches, pas aux requêtes qui exigent les données les plus récentes

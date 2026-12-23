@@ -33,7 +33,6 @@ export const SHIFT_VISITS: readonly ShiftVisit[] = [
     route: '/en/pricing',
     name: 'a visit with a remembered size',
     stored: {
-      rediacc_pricing_audience: 'teams',
       rediacc_pricing_size: '{"machines":50,"people":50,"size":100,"apps":100}',
     },
   },
@@ -45,6 +44,8 @@ export interface Shift {
   paintedFirst: boolean;
   /** The elements behind the largest shift. */
   sources: string[];
+  /** The names the pricing block has in localStorage once the page settled. */
+  stored: string[];
 }
 
 /** Source text, not a function: tsx wraps functions in a helper the page does not have. */
@@ -108,10 +109,14 @@ export async function measureShift(
       painted: number;
     };
     const origin = (await page.evaluate('performance.timeOrigin')) as number;
+    const stored = (await page.evaluate(
+      `Object.keys(localStorage).filter((key) => key.startsWith('rediacc_pricing'))`
+    )) as string[];
     return {
       total: read.total,
       sources: read.sources,
       paintedFirst: origin + read.painted < released,
+      stored,
     };
   } finally {
     await context.close();
@@ -129,6 +134,15 @@ export function judgeShift(visit: ShiftVisit, shift: Shift): string {
     `${MAX_LAYOUT_SHIFT}. Moved: ${shift.sources.join(', ')}. Write the opening state into the page, or reserve its ` +
     'space, before the module scripts run'
   );
+}
+
+/**
+ * What a visit without a click left in the browser, or ''. Opening the page, or a link with a size, stores nothing: only
+ * a slider the visitor moves does (operator decision 2026-12-23).
+ */
+export function judgeStorage(visit: ShiftVisit, shift: Shift): string {
+  if (visit.stored || shift.stored.length === 0) return '';
+  return `${visit.name} stores ${shift.stored.join(', ')} in the browser before any click`;
 }
 
 /** Removes the inline scripts that settle the pricing page's opening state: the control's planted defect. */

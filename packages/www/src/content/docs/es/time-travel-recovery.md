@@ -8,7 +8,7 @@ tags:
 subcategory: resilience
 order: 2
 language: es
-sourceHash: "c4382bcb5c49ba21"
+sourceHash: "56c06a26fc47d2f6"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -38,7 +38,7 @@ Debido a la pérdida de datos:
 **Resultados:**
 * El equipo de atención al cliente está bajo **intensa presión**
 * La reputación de la empresa está **rápidamente dañada**
-* Los esfuerzos de recuperación manual de datos logran **solo un 15% de éxito**
+* La recuperación manual de datos devuelve **solo una parte de los datos**
 
 **Desafío adicional:**
 * Para reducir los costos de almacenamiento, la empresa mantiene **solo las últimas 2 semanas de copias de seguridad**
@@ -55,14 +55,15 @@ Esta es la configuración de máquina del tiempo que Mehmet construye con Rediac
 * Estas instantáneas también cubren los momentos justo antes de que se eliminaran los datos
 
 ### 2. **Regresando en el tiempo**
-* Mehmet selecciona la fecha y hora en que se produjo la eliminación en la interfaz de Rediacc
-* Restaura una instantánea del sistema de hace 3 semanas a una nueva instancia en 1 minuto
+* Mehmet elige un momento justo anterior a la eliminación con `rdc backup restore --at`
+* La instantánea de hace 3 semanas se restaura con un nombre nuevo, junto a la base de datos en producción. El tiempo que tarda depende de su tamaño
 
 ### 3. **Recuperación completa**
-* Los datos perdidos se restauran completa y consistentemente
+* La copia restaurada aún contiene las filas eliminadas. Mehmet las copia de vuelta a la base de datos en producción
+* Una restauración no recupera los secretos guardados en Rediacc. Mehmet vuelve a definir los que necesita la copia con `rdc repo secret set`
 
 ## Resultado
 
-* La reputación de la empresa fue reparada **en 24 horas**
-* La pérdida financiera se evitó en un **95%**
-* Rediacc demostró que se pueden realizar copias de seguridad frecuentes **sin aumentar los costos de almacenamiento**
+* Las filas eliminadas están **de vuelta en la base de datos en producción**
+* La base de datos en producción **siguió funcionando** durante la restauración
+* Cada instantánea horaria guardó **solo los datos que habían cambiado**

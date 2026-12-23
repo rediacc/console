@@ -1,5 +1,5 @@
 ---
-sourceHash: "8345a31bc6bc8145"
+sourceHash: "916d6f43d17d1a37"
 title: Scalabilità Dinamica delle Risorse
 description: Costruisci un'architettura cloud con flessibilità illimitata per il training AI e i carichi di lavoro dinamici.
 category: Use Cases
@@ -44,22 +44,22 @@ L'ingegnere di sistema Yüksel sviluppa **un modello ibrido** con Rediacc:
 
 ### 2. **Scalabilità Dinamica**
 * I server nell'ambiente cloud vengono noleggiati **nella misura necessaria per il training AI**
-* La potenza di elaborazione può essere **aumentata di 10 volte** secondo la domanda
+* La potenza di calcolo cresce con il numero di server noleggiati
 
 ### 3. **Sincronizzazione Notturna**
-* Al termine della giornata lavorativa, **tutte le modifiche nel cloud** vengono **estratte automaticamente** nell'ambiente on-premise
+* Al termine della giornata lavorativa, il team **riporta la copia dal cloud** nell'ambiente on-premise
 * Gli ingegneri che lavorano di notte continuano le loro operazioni con **dati aggiornati**
 
 ## Risultato
 
 **Vantaggio sui Costi:**
-* **Noleggiando le risorse cloud su base oraria**, il costo mensile è stato ridotto del **60%**
+* I server cloud si noleggiano **a ore**, solo finché servono
 * La necessità di aggiornare i server on-premise **è stata eliminata**
 
 **Aumento delle Prestazioni:**
-* I tempi di training AI sono stati ridotti da **8 ore a 1,5 ore**
-* La produttività degli ingegneri è aumentata del **40%**
+* L'addestramento gira su server noleggiati e non aspetta più quelli locali
+* Gli ingegneri non aspettano più un server libero in orario d'ufficio
 
 **Lavoro Flessibile:**
-* La **coerenza dei dati** tra gli ambienti cloud e on-premise è stata garantita senza interruzioni
-* I team del turno notturno **avevano accesso immediato ai dati aggiornati**
+* La copia riportata sostituisce quella on-premise, quindi si lavora **da un solo lato alla volta**
+* Il turno di notte lavora con **lo stato dell'ultimo trasferimento**

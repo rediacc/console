@@ -1,0 +1,102 @@
+---
+title: "Quitter Rediacc"
+description: "Emportez chaque application avec ses données, ses clés et sa configuration, et faites-la tourner avec un Docker ordinaire."
+category: "Guides"
+tags:
+  - account
+  - migration
+subcategory: account
+order: 7.4
+language: fr
+sourceHash: "7cb85d2daf4d1ec1"
+sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
+---
+
+# Quitter Rediacc
+
+Ces étapes déplacent une application vers un serveur Linux sans Rediacc. Pendant ce temps, les applications continuent de tourner sur leurs machines. Effectuez les étapes 1 et 2 avant la fin de l'offre payante. Elles concernent les dépôts Docker sur le stockage local par défaut, pas les dépôts Kubernetes ni Ceph. Les instantanés dans votre propre bucket ne se lisent qu'avec un compte Rediacc ouvert : téléchargez-les donc avant.
+
+- Le nouveau serveur a besoin de Docker avec Compose et de `cryptsetup`. Branchez-y le disque ou copiez l'image avec `rsync --sparse`.
+- Le disque doit avoir assez de place pour l'image, qui peut atteindre la taille complète du dépôt. Le nouveau serveur doit aussi en avoir pour les fichiers extraits.
+- Les commandes utilisent le tag `latest` et la configuration `rediacc`. Un autre tag remplace `latest` dans les pointeurs et les noms de fichiers. Pour une autre configuration, ajoutez `--config <name>` ; son fichier est `<name>.json`.
+
+## 1. Enregistrer la configuration et les clés
+
+```bash
+rdc vault disable
+rdc config field get --pointer /resources/repositories/my-app/tags/latest/credential --reveal
+rdc config field get --pointer /resources/repositories/my-app/tags/latest/secrets --reveal
+```
+
+1. `rdc vault disable` récupère la configuration la plus récente et la garde sur cet appareil. Ignorez cette commande si la configuration n'a jamais été dans le [stockage de configuration](/fr/docs/config-storage).
+2. Copiez `~/.config/rediacc/rediacc.json` en lieu sûr. Ce fichier contient en clair les clés SSH, l'identifiant de chaque dépôt et les secrets enregistrés.
+3. Les deux autres commandes affichent l'identifiant d'un dépôt, qui ouvre son disque, et ses secrets. Conservez-les dans un gestionnaire de mots de passe. Elles exigent un terminal interactif.
+4. Avec un mot de passe maître, les secrets du fichier restent chiffrés et les commandes ci-dessus le demandent. `rdc config master-password remove` convertit le fichier en clair.
+
+## 2. Copier l'application et ses données
+
+L'application n'est arrêtée que pendant la copie de son image.
+
+```bash
+rdc repo down my-app
+rdc backup download my-app@server-1 --to /mnt/usb
+rdc repo up my-app
+```
+
+Relancez l'application avec `rdc repo up my-app`, la dernière commande ci-dessus. Les modifications ultérieures ne figurent pas dans la copie. Pour le déménagement définitif, exécutez encore une fois les deux premières commandes et laissez l'application arrêtée ; la seconde copie met l'image à jour.
+
+Pour des états plus anciens, téléchargez aussi les sauvegardes hébergées. `rdc backup manifests` affiche les identifiants :
+
+```bash
+export REDIACC_TOKEN=<api-token>
+rdc backup manifests my-app
+mkdir /mnt/usb/snapshot-1
+rdc backup download my-app --store --to /mnt/usb/snapshot-1 --at <snapshot-id>
+```
+
+Le nom du fichier ne contient pas l'instantané. Utilisez pour chacun un dossier distinct et déjà créé, car un second téléchargement dans le même dossier remplace le premier. Le jeton et les options sont décrits dans [Téléchargement de sauvegarde](/fr/docs/backup-download).
+
+## 3. Ouvrir la copie sans Rediacc
+
+L'image est un disque LUKS standard avec un système de fichiers ext4. Sur n'importe quel serveur Linux doté de `cryptsetup`, ouvrez-la et saisissez l'identifiant de l'étape 1 :
+
+```bash
+sudo cryptsetup open /mnt/usb/server-1/my-app.latest.img my-app
+sudo mkdir -p /mnt/my-app /srv/my-app
+sudo mount /dev/mapper/my-app /mnt/my-app
+sudo cp -a /mnt/my-app/. /srv/my-app/
+sudo umount /mnt/my-app
+sudo cryptsetup close my-app
+```
+
+`cp -a` conserve les propriétaires des fichiers, dont les bases de données ont besoin. Une image récupérée avec `--store` se trouve directement dans le dossier indiqué par `--to`, sans le dossier de la machine.
+
+## 4. La démarrer avec un Docker ordinaire
+
+Adaptez d'abord le fichier compose :
+
+1. Ajoutez `ports:` à chaque service qui doit être joignable. Le proxy de Rediacc s'en chargeait jusqu'ici.
+2. Remplacez les variables définies par Rediacc, comme `SERVICE_IP`, `DB_IP` et les autres noms `<SERVICE>_IP`, ainsi que `REDIACC_*`. Utilisez le nom du service pour se connecter et `0.0.0.0` pour écouter.
+3. Remplacez chaque variable `REDIACC_SECRET_<KEY>` et chaque chemin sous `/var/run/rediacc` par un `.env` ou un fichier de secret propre à l'application.
+4. Déplacez les volumes nommés. Leurs données se trouvent dans `.rediacc/docker/data/volumes/<volume>/_data`.
+5. Exécutez à la main ce que `up()` fait dans le Rediaccfile avant de démarrer les conteneurs.
+
+```bash
+cd /srv/my-app
+docker compose config
+docker compose up -d
+```
+
+Lisez la sortie de `docker compose config` avant le démarrage. Elle signale chaque variable non définie. Compose démarre quand même avec une valeur vide, y compris pour un secret oublié.
+
+Les noms de service continuent de fonctionner entre les conteneurs. Faites ensuite pointer le domaine vers le nouveau serveur, avec le proxy inverse de votre choix pour HTTPS.
+
+## Ce qui se passe après la fin de l'offre
+
+| Quoi | Après la fin |
+|---|---|
+| Applications en cours | Continuent de tourner et peuvent être redémarrées. Voir [Ce dont chaque opération a besoin](/fr/docs/subscription-licensing-operations) |
+| Renouvellements de licence | Se poursuivent 30 jours pour les machines au-delà de la limite de l'offre Gratuit |
+| Sauvegardes hébergées | Aucune nouvelle. Restauration et téléchargement restent possibles 30 jours, puis les sauvegardes sont supprimées. Des rappels arrivent par e-mail |
+| Sauvegardes dans votre propre bucket | Les fichiers restent dans le bucket, mais seul un compte Rediacc ouvert peut les lire. Téléchargez-les comme à l'étape 2, avec `--from <store-id>` |
+| Compte fermé | Le propriétaire peut le restaurer pendant 30 jours. Ensuite, le compte et ses données sont supprimés, stockage de configuration compris |

@@ -29,9 +29,9 @@
  * button opens the quote form, and a certified partner or Rediacc sells it.
  *
  * The page opens on Individuals at its default size; #teams opens the teams' one; #all shows all five plans at the
- * sliders' values; ?machines=N&people=M&size=GB&apps=K wins over any of them, and any of the four is enough; the last
- * button and the last slider values are remembered, so a reload or a link to #all keeps the size (size-it.ts
- * sizeItStart). The switch follows the sliders: a size of the other audience (size-it.ts audienceFor) switches it
+ * sliders' values; ?machines=N&people=M&size=GB&apps=K wins over any of them, and any of the four is enough; the slider
+ * values the visitor set are remembered (localStorage, written when a slider moves and never on opening the page), so a
+ * reload or a link to #all keeps the size; the button stands in the address alone (size-it.ts sizeItStart). The switch follows the sliders: a size of the other audience (size-it.ts audienceFor) switches it
  * and says so once. A button sets its audience's default size only until the visitor has a size of their own (a slider
  * moved, a link, an earlier visit); after that it changes the table alone, and where the table lacks the size's plan a
  * note in the helper's place names it and leads to it, until a slider moves (operator decision 2026-12-22). Narrower than the table's two columns the block stacks
@@ -40,6 +40,7 @@
  * team's figures and says so on the panel's edge, also under All plans (size-it.ts isExample). Without script the block and the switch stay hidden and the table
  * shows all five plans.
  */
+import { PLAN_PRICING } from '@rediacc/shared/subscription/constants';
 import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
@@ -103,7 +104,10 @@ const text: SizeItText = {
     free: t(`${S}.licenses.free`),
   },
   monthly: t(`${S}.result.monthly`),
-  quoted: t('pages.pricing.table.enterprisePrice'),
+  quoted: t('pages.pricing.calculator.result.enterprise.rate', {
+    price: fmt.money(PLAN_PRICING.ENTERPRISE.annualPriceCents / 100),
+  }),
+  quotedNet: t('pages.pricing.calculator.result.enterprise.net'),
   dockPaid: t(`${S}.dock.paid`),
   dockPaidOrFree: t(`${S}.dock.paidOrFree`),
   math: t(`${S}.result.math`),
@@ -140,7 +144,7 @@ const text: SizeItText = {
     },
   },
   names,
-  // What the price still covers, computed by the script (size-it-included.ts); Enterprise is quoted.
+  // What the price still covers, computed by the script (size-it-included.ts); Enterprise has no total.
   included: {
     same: t(`${S}.included.same`),
     sameAnyPeople: t(`${S}.included.sameAnyPeople`),
@@ -213,7 +217,7 @@ const upgrade = (plan: SizeItPlan) =>
         <div class="si-state">
           <p class="si-plan"><strong data-si-plan>{result.name}</strong></p>
           <!-- The yearly price, its amount large between the words around it, with the free option beside it when the size
-               fits free Professional; a quoted plan has words only. -->
+               fits free Professional; Enterprise has its list price per license, in words. -->
           <p class="si-price"><span data-si-price-before hidden={!result.before}>{result.before}</span> <span class="si-num" data-si-price>{result.amount}</span> <span data-si-price-after hidden={!result.after}>{result.after}</span> <span class="si-price-words" data-si-quoted hidden></span> <span class="si-or-free" data-si-or-free hidden={!result.free}>{freeBefore}<a href="#pc-eligibility" {...track} data-track-dest="eligibility" data-si-free-text>{result.free}</a>{freeAfter}</span></p>
           <!-- What the licenses cover, with the price math in its tip. -->
           <p class="si-covers" data-si-covers-line hidden={!result.covers}><span data-si-covers>{result.covers}</span> <InfoTip class="si-math-tip" label={result.covers} id="si-math-text" data-si-math-tip hidden /></p>
@@ -336,7 +340,6 @@ const upgrade = (plan: SizeItPlan) =>
     stopFraction,
     stopIndex,
     stopValue,
-    VIEW_KEY,
     viewDefaults,
     type Audience,
     type AudienceView,
@@ -394,6 +397,7 @@ const upgrade = (plan: SizeItPlan) =>
     // Whether the size is the visitor's: a slider moved, or it came from a link or an earlier visit. Until then a button
     // sets its own defaults; after, it only changes which plans the table shows.
     let own = false;
+    let moved = false;
     let priceInView = true;
     // Whether the live line has said that the figures are an example; again when they become one again.
     let exampleSaid = false;
@@ -435,11 +439,6 @@ const upgrade = (plan: SizeItPlan) =>
         tab.setAttribute('aria-selected', String(selected));
         tab.tabIndex = selected ? 0 : -1;
       });
-      try {
-        localStorage.setItem(VIEW_KEY, view);
-      } catch {
-        /* storage unavailable: the choice lasts the visit */
-      }
       // The address names the button (#you, #teams, #all) without a jump.
       const hash = `#${view}`;
       if (address && location.hash !== hash && (location.hash === '' || audienceFromHash(location.hash))) {
@@ -536,8 +535,8 @@ const upgrade = (plan: SizeItPlan) =>
       if (dockPrice) dockPrice.textContent = state.dock;
       showDock();
       try {
-        // Only the visitor's own size is remembered: a button's defaults would come back as if they were.
-        if (own) localStorage.setItem(SIZE_KEY, JSON.stringify(counts));
+        // Only a size the visitor set here is remembered: opening the page or a link stores nothing.
+        if (moved) localStorage.setItem(SIZE_KEY, JSON.stringify(counts));
       } catch {
         /* storage unavailable: the size lasts the visit */
       }
@@ -558,6 +557,7 @@ const upgrade = (plan: SizeItPlan) =>
     for (const field of SIZE_IT_FIELDS) {
       ranges[field].addEventListener('input', () => {
         own = true;
+        moved = true;
         counts[field] = stopValue(model.stops[field], Number(ranges[field].value));
         showCounts();
         render(true);
@@ -627,15 +627,15 @@ const upgrade = (plan: SizeItPlan) =>
       window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
     }
 
-    let stored: string | null = null;
     let storedSize: unknown = null;
     try {
-      stored = localStorage.getItem(VIEW_KEY);
+      // The button was stored here until 2026-12-23; the address alone holds it now.
+      localStorage.removeItem('rediacc_pricing_audience');
       storedSize = JSON.parse(localStorage.getItem(SIZE_KEY) ?? 'null');
     } catch {
-      stored = null;
+      /* storage unavailable or not a size: the page opens at its defaults */
     }
-    const start = sizeItStart(model, location.hash, location.search, stored, storedSize);
+    const start = sizeItStart(model, location.hash, location.search, storedSize);
     own = start.own;
     root.hidden = false;
     setView(start.audience, false, false);

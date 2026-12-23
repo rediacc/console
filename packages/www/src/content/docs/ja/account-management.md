@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: ja
-sourceHash: "39ff740996bdce8e"
+sourceHash: "5587de381f4c51b2"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -25,13 +25,13 @@ sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 
 各プランは、サブスクリプションに含まれるフローティングライセンスの数と、そこから決まる上限を定めます。フローティングライセンス1つで、一度にマシン1台を有効化できます。マシンの数え方は、[マシンスロットとクラスター](/ja/docs/subscription-licensing-slots)を参照してください。
 
-| プラン | フローティングライセンス | ライセンスあたりのマシン数 | リポジトリサイズ (GB) | 月あたりのセットアップ数 | ユーザー | リポジトリ | マシンあたりのCPU | ライセンスあたりの月額 (USD) |
-|---|---|---|---|---|---|---|---|---|
-| 無料ライセンス | 1 | 1 | 3 | 0 | 1 | 1 | 16 | 無料 |
-| 無料 | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | 無料 |
-| Professional | 1～{{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
-| Business | 1～{{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 無制限 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}}以上 | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 無制限 | 無制限 | 無制限 | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+| プラン | フローティングライセンス | ライセンスあたりのマシン数 | リポジトリサイズ (GB) | 月あたりのセットアップ数 | ユーザー | リポジトリ | マシンあたりのCPU |
+|---|---|---|---|---|---|---|---|
+| 無料ライセンス | 1 | 1 | 3 | 0 | 1 | 1 | 16 |
+| 無料 | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | 1～{{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1～{{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 無制限 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}}以上 | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 無制限 | 無制限 | 無制限 |
 
 Enterpriseのリポジトリサイズと月あたりのセットアップ数はデフォルト値で、Enterpriseのお見積もりで引き上げることができます。
 
@@ -45,7 +45,7 @@ Enterpriseのリポジトリサイズと月あたりのセットアップ数は�
 | Admin | メンバーの招待と削除、チームの管理、APIトークンの失効 |
 | Member | 組織データの閲覧、APIトークンの作成、割り当てられたチームの利用 |
 
-請求を管理できるのはオーナーだけです。プランの開始、支払い方法の変更、アップグレード、解約が対象です。解約すると、アカウントは無料プランに戻ります。
+請求を管理できるのはオーナーだけです。プランの開始、請求プロファイルの変更、アップグレード、解約が対象です。解約すると、アカウントは無料プランに戻ります。
 
 ### メンバーを招待する
 

@@ -47,6 +47,8 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 
 Before placing anything, the restore test-opens the assembled image with the passphrase from the config. A failure places nothing and keeps the download staged for a retry. `--allow-unopenable` places an image from before a passphrase change.
 
+Secrets stored in Rediacc do not come back with a restore: leave out `--up`, set them again with `rdc repo secret set <repo> --key <KEY> --value - --current ""`, then start the repository with `rdc repo up <repo>`. See [Repository secrets](/en/docs/repositories-secrets).
+
 | Flag | Effect |
 |------|--------|
 | `--from <storeId>` | Read one named store, with no fallback. See [Backup Destinations](/en/docs/backup-destinations) |

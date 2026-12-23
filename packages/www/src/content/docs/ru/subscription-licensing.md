@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: ru
-sourceHash: "723426e0d1bf8f34"
+sourceHash: "9e84009afe013835"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -22,13 +22,13 @@ sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 
 Лимиты тарифов берутся из одной таблицы в общем пакете, а тест следит, чтобы ячейки о плавающих лицензиях и командах на [странице цен](/ru/pricing) совпадали с этой же таблицей. Каждая плавающая лицензия активирует одну машину в каждый момент времени.
 
-| Тариф | Плавающие лицензии | Машин на лицензию | Размер репозитория (ГБ) | Настроек в месяц | Пользователи | Репозитории | CPU на машину | Цена за лицензию в месяц (USD) |
-|---|---|---|---|---|---|---|---|---|
-| Бесплатная лицензия | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Бесплатно |
-| Бесплатный | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Бесплатно |
-| Professional | От 1 до {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
-| Business | От 1 до {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Без ограничений | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
-| Enterprise | От {{limit:ENTERPRISE.floatingMin}} | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Без ограничений | Без ограничений | Без ограничений | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+| Тариф | Плавающие лицензии | Машин на лицензию | Размер репозитория (ГБ) | Настроек в месяц | Пользователи | Репозитории | CPU на машину |
+|---|---|---|---|---|---|---|---|
+| Бесплатная лицензия | 1 | 1 | 3 | 0 | 1 | 1 | 16 |
+| Бесплатный | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | От 1 до {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | От 1 до {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Без ограничений | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | От {{limit:ENTERPRISE.floatingMin}} | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Без ограничений | Без ограничений | Без ограничений |
 
 Размер репозитория и число настроек в месяц для Enterprise заданы по умолчанию, и предложение Enterprise может их увеличить.
 

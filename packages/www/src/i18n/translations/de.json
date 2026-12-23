@@ -232,7 +232,7 @@
   "layout": {
     "meta": {
       "author": "Rediacc",
-      "defaultDescription": "Infrastrukturautomatisierungsplattform für beschleunigte Entwicklungsvorgänge. Sofortige Entwicklungsumgebungen und Disaster Recovery der nächsten Generation.",
+      "defaultDescription": "Selbstgehostete Infrastrukturautomatisierung. Kopien von Umgebungen in Sekunden, unveränderliche Backups und Wiederherstellung früherer Stände.",
       "defaultKeywords": "Infrastrukturautomatisierung, KI-Betrieb, Disaster Recovery, Entwicklungsumgebungen, Model Context Protocol, DevOps, CI/CD",
       "siteName": "Rediacc",
       "twitter": {
@@ -313,7 +313,7 @@
         "tagline": "Wechseln Sie den Anbieter, ohne Ihre Daten zu konvertieren. Proben Sie Wiederherstellungen auf einer Ersatzmaschine."
       },
       "devops": {
-        "tagline": "Schneller liefern. Sofort wiederherstellen. Besser schlafen."
+        "tagline": "Schneller liefern. Aus Backups wiederherstellen. Besser schlafen."
       }
     },
     "pricing": "Preise",
@@ -502,7 +502,7 @@
         "title": "Backup- und Recovery-Software in deiner Hand"
       },
       "meta": {
-        "description": "Rediacc entwickelt selbstgehostete Backup- und Disaster-Recovery-Software, mit der Sie Produktion klonen, sicher testen und in Sekunden wiederherstellen können.",
+        "description": "Rediacc entwickelt selbstgehostete Backup- und Disaster-Recovery-Software, mit der Sie Produktion klonen, sicher testen und aus Backups wiederherstellen können.",
         "keywords": "Rediacc Unternehmen, selbstgehostetes Backup, Disaster-Recovery-Software, Infrastruktur-Zuverlässigkeit",
         "title": "Unternehmen | Rediacc - Ransomware-sichere Backups"
       },
@@ -512,7 +512,7 @@
         "title": "Unsere Mission: Katastrophen unmöglich machen"
       },
       "overview": {
-        "description": "Rediacc ist selbstgehostete Software für Backup, Klonen und Disaster Recovery. Sie läuft auf Ihren Servern, klont die Produktion in Sekunden und bringt Sie schnell wieder online.",
+        "description": "Rediacc ist selbstgehostete Software für Backup, Klonen und Disaster Recovery. Sie läuft auf Ihren Servern, klont die Produktion in Sekunden und stellt Anwendungen mit ihren Daten aus Backups wieder her.",
         "title": "Was wir tun"
       },
       "values": {
@@ -1171,7 +1171,7 @@
     },
     "home": {
       "meta": {
-        "description": "Produktion in Sekunden klonen. Ganze Systeme aus Backups wiederherstellen. Self-hosted, läuft auf Ihrer Hardware.",
+        "description": "Produktion in Sekunden klonen. Anwendungen mit ihren Daten aus Backups wiederherstellen. Self-hosted, läuft auf Ihrer Hardware.",
         "keywords": "Infrastrukturautomatisierung, Entwicklungsumgebungen, Disaster Recovery, DevOps-Automatisierung, CI/CD-Pipeline, Cloud-Infrastruktur, Entwicklungsbetrieb, Model Context Protocol, KI-sichere Infrastruktur",
         "title": "Rediacc: Produktion klonen. Risikofrei."
       }
@@ -2407,7 +2407,7 @@
           "error": "Das Angebot konnte nicht erstellt werden. Bitte Angaben prüfen und erneut versuchen.",
           "number": "Angebot {{number}}, gültig bis {{date}}.",
           "working": "Angebot wird erstellt",
-          "numberQuoted": "Preisangebot {{number}}: Preis auf Anfrage."
+          "numberQuoted": "Preisangebot {{number}}: Listenpreis {{price}} pro Lizenz und Jahr. Das Angebot nennt die Summe."
         },
         "stepper": {},
         "qualify": {},
@@ -2538,13 +2538,36 @@
             "size": "Das kostenlose Professional deckt Apps bis {{limit}} GB ab; Ihre ist größer."
           }
         },
+        "before": {
+          "heading": "Bevor Sie entscheiden",
+          "smaller": "Sie können kleiner anfangen: Business deckt bis zu {{machines}} Maschinen pro Monat ab.",
+          "held": "Der Listenpreis gilt 30 Tage ab dem Tag Ihres Angebots."
+        },
         "result": {
-          "customEstimate": "Etwa {{price}} pro Jahr zum Listenpreis",
+          "enterprise": {
+            "rate": "{{price}} pro Lizenz und Jahr",
+            "net": "für Unternehmen, ohne USt.",
+            "covers": "{{n}} Lizenzen decken bis zu {{machines}} Maschinen pro Monat ab, {{n}} gleichzeitig. Bei voller Nutzung sind das etwa {{price}} pro Maschine und Monat.",
+            "year": "Listenpreis für das Jahr: etwa {{price}}, {{vat}}.",
+            "onRequest": "Bei dieser Größe steht der Preis in Ihrem Angebot. Der Listenpreis beginnt bei {{price}} pro Lizenz und Jahr, vor Mengenrabatt.",
+            "support": "Standard-Support zu Geschäftszeiten, Zielwert für die Antwort 2 Stunden, wenn die Produktion steht",
+            "seats": "3 Plätze in der öffentlichen Gruppenschulung",
+            "optional": "Optional, Preis im Angebot: Support 24/7, ein fester Ansprechpartner, eine Sicherheitsprüfung, vierteljährliche Testübungen, weitere Schulungen, Migration und betreute Wiederherstellung.",
+            "free": {
+              "valued": "Ohne Berechnung enthalten: {{service}}, Listenwert {{amount}}",
+              "plain": "Ohne Berechnung enthalten: {{service}}",
+              "seat": "{{amount}} je Platz",
+              "review": "Sicherheitsprüfung",
+              "seats": "Jeder weitere Platz in der öffentlichen Gruppenschulung",
+              "drills": "Testübungen in jedem Quartal, mit der Sicherheitsprüfung",
+              "support": "Support rund um die Uhr",
+              "more": "Größere Bestellungen enthalten weitere Leistungen ohne Berechnung."
+            }
+          },
           "error": "Die Schätzung ist gerade nicht verfügbar. Bitte gleich noch einmal versuchen.",
           "plan": {
             "FREE": "Kostenlose Lizenz (ohne Konto)"
           },
-          "breakdownAnnual": "{{perLicense}} pro Lizenz, etwa {{perMonth}} pro Lizenz und Monat",
           "freeLicense": "{{price}}, ohne Registrierung",
           "freeAccount": "{{price}}, ohne Zahlungsdaten",
           "freeProfessional": "{{price}}, Professional ist für Sie kostenlos",
@@ -2588,7 +2611,6 @@
           "community": "{{name}}-Tarif, ohne Zahlungsdaten",
           "professionalFree": "Bei Erfüllung der Voraussetzungen: Antwort innerhalb von 24 Stunden, 12 Monate, verlängerbar"
         },
-        "enterprisePrice": "Preis auf Anfrage",
         "cta": {
           "free": "CLI installieren",
           "paid": "{{plan}} wählen",
@@ -3015,7 +3037,7 @@
           {
             "id": "enterprise",
             "question": "Was ist in Enterprise enthalten?",
-            "answer": "Enterprise beginnt bei {{enterpriseFrom}} Lizenzen, also {{enterpriseFrom}} gleichzeitig arbeitenden Maschinen, wobei jeder Knoten eines Clusters als eine Maschine zählt, nicht {{enterpriseFrom}} Servern in Ihrem Besitz. Enterprise wird passgenau aufgebaut und kommt von einem zertifizierten Partner in Ihrem Land oder direkt von Rediacc. Die Konditionen sind verhandelbar, und Workloads laufen über mehrere Maschinen. Support 24/7, Sicherheitsprüfungen und Recovery-Übungen sind optionale Leistungen."
+            "answer": "Enterprise beginnt bei {{enterpriseFrom}} Lizenzen, also {{enterpriseFrom}} gleichzeitig arbeitenden Maschinen, wobei jeder Knoten eines Clusters als eine Maschine zählt, nicht {{enterpriseFrom}} Servern in Ihrem Besitz. Enterprise kommt von einem zertifizierten Partner in Ihrem Land oder direkt von Rediacc. Der Listenpreis beträgt {{enterprisePrice}} pro Lizenz und Jahr, vor Mengenrabatt. Die Konditionen sind verhandelbar, und Workloads laufen über mehrere Maschinen. Enthalten: Standard-Support per E-Mail und Web zu Geschäftszeiten, Zielwert für die Antwort 2 Stunden, wenn die Produktion steht, und 3 Plätze in der öffentlichen Gruppenschulung. Optional, Preis im Angebot: Support 24/7, ein fester Ansprechpartner, eine Sicherheitsprüfung, vierteljährliche Testübungen, weitere Schulungen, Migration und betreute Wiederherstellung."
           },
           {
             "id": "servers",
@@ -3038,7 +3060,7 @@
         "start": "Rediacc kopiert, sichert und verschiebt Ihre Apps mit ihren Daten, auf Ihren eigenen Servern."
       },
       "meta": {
-        "description": "Kostenlos starten, mit oder ohne Konto. Professional ist für Berechtigte kostenlos, bezahlte Tarife werden in Rechnung gestellt. Keine versteckten Gebühren.",
+        "description": "Gratis starten, auch ohne Konto. Professional ist für Berechtigte kostenlos. Enterprise: {{enterprisePrice}} pro Lizenz und Jahr. Keine versteckten Gebühren.",
         "keywords": "Preise, Infrastrukturautomatisierung, DevOps-Pläne, Aufgabenausführung",
         "title": "Preise | Für echte Anforderungen"
       },
@@ -3077,29 +3099,30 @@
           "description": "Schulungen, Prüfungen und Migrationen übernehmen Techniker, die das Produkt kennen.",
           "heading": "Warum professionelle Dienstleistungen?",
           "items": [
-            "Ein engagiertes Expertenteam für dein Projekt.",
-            "Flexibel zwischen Services wechseln, je nach Bedarf."
+            "Ein Zielwert für die Antwort auf jeder Support-Stufe",
+            "Support 24/7 und ein fester Ansprechpartner als Option",
+            "Sie wählen nur die Services, die Sie brauchen"
           ],
           "statistics": [
-            "Ein Ransomware-Angriff kostete 2021 im Schnitt 4,62 Millionen Dollar (IBM, Cost of a Data Breach Report)"
+            "Eine Datenpanne kostete 2024 weltweit im Schnitt 4,88 Millionen Dollar (IBM, Cost of a Data Breach Report)"
           ]
         },
         "categories": {
           "items": [
             {
-              "description": "Praxisnahes Training für dein Team: von der geführten Setup-Anleitung bis zu mehrtägigen Workshops mit fortgeschrittenen Workflows und Incident-Response-Prozessen.",
+              "description": "Optionale Schulungen mit Trainer: in einer öffentlichen Gruppe, als eigener Tag für Ihr Team, einzeln oder als 3-tägiger Zertifizierungskurs. Dokumentation und Tutorials sind kostenlos.",
               "icon": "team-training",
               "id": "training",
               "name": "Schulungen"
             },
             {
-              "description": "Laufende Unterstützung durch echte Engineers – von E-Mail-Support während der Geschäftszeiten bis hin zu 24/7/365-Abdeckung mit einem dedizierten Account Manager für produktionskritische Umgebungen.",
+              "description": "Standard-Support zu Geschäftszeiten gehört zu Enterprise. Optional: Support 24/7 per Telefon und ein fester Ansprechpartner für Ihre Umgebung.",
               "icon": "security-assessment",
               "id": "support",
               "name": "Kundensupport"
             },
             {
-              "description": "End-to-End-Migrationen und individuelle Integrationen: von der vollständig validierten Datenmigration bis zum schnellen Same-Day-Cutover – selbst unter Zeitdruck.",
+              "description": "Optionale Migration durch unsere Techniker: online, bei Ihnen vor Ort oder komplett für Sie erledigt, in 1 bis 3 Werktagen. Größere Umzüge planen wir mit Ihnen.",
               "icon": "data-migration",
               "id": "migration",
               "name": "Migrationen"
@@ -3111,7 +3134,7 @@
               "name": "Wiederherstellung"
             },
             {
-              "description": "Security-Reviews, Hardening-Checklisten, Compliance-Runbooks und Incident-Response-Retainer – maßgeschneidert für deine Umgebung und deine Anforderungen.",
+              "description": "Optionale Pakete: eine Sicherheitsprüfung mit schriftlichen Empfehlungen, ein Compliance-Runbook mit vierteljährlichen Testübungen oder eine Bereitschaft für Sicherheitsvorfälle.",
               "icon": "storage-hardening",
               "id": "security",
               "name": "Sicherheit & Compliance"
@@ -3187,7 +3210,7 @@
         }
       },
       "trustSection": {
-        "corporateGuarantee": "Sollte Rediacc nicht passen – wir helfen bei der Rückmigration.",
+        "corporateGuarantee": "Wenn Sie gehen, laufen Ihre Apps weiter und Ihre Daten bleiben Ihre. Unsere Dokumentation zeigt, wie Sie Ihre Apps und Daten mitnehmen.",
         "points": [
           {
             "title": "Ihre Apps laufen weiter.",
@@ -3217,7 +3240,6 @@
         "subtitle": "Endet ein Tarif, wechselt das Konto in den Gratis-Tarif. Nichts, was läuft, wird abgeschaltet."
       },
       "ui": {
-        "contactUs": "Individueller Preis",
         "cta": {
           "enterprise": {
             "primary": "Angebot anfordern"
@@ -3476,22 +3498,26 @@
       },
       "hero": {
         "badge": "Für alle Abonnementstufen verfügbar",
-        "subtitle": "Sie installieren Rediacc auf eigenen Servern. Wir helfen Ihnen dabei – ohne dass Sie ein Wochenende opfern, Ihre Daten sicher migrieren und stehen zur Stelle, wenn's kritisch wird.",
+        "subtitle": "Sie installieren Rediacc auf eigenen Servern. Wir können bei der Einrichtung helfen, beim Umzug Ihrer Daten und an dem Tag, an dem etwas ausfällt.",
         "title": "Hilfe von Experten, wenn's zählt"
       },
       "meta": {
-        "description": "Hilfe bei Bereitstellung, Migration und Ausfällen. Sagen Sie uns, was Sie brauchen, und Ihr Angebot nennt Umfang und Preis.",
+        "description": "Optionale Hilfe von Technikern, die Rediacc kennen: Schulungen, Migration, betreute Wiederherstellung, Sicherheitsprüfungen und Support 24/7 für Ihre Server.",
         "keywords": "Professionelle Dienstleistungen, Implementierungsunterstützung, Infrastrukturberatung, Notfallmaßnahmen, Migrationsdienste, Ransomware-Wiederherstellung",
         "title": "Professionelle Services | Experten-Implementierung & Support"
       },
       "packages": {
         "heading": "Verfügbare Services",
-        "subtitle": "Jedes Projekt beginnt mit einem Gespräch, damit wir das passende Team und den passenden Zeitplan für Ihr Setup abstimmen können"
+        "subtitle": "Sagen Sie uns, was Sie brauchen, und Ihr Angebot nennt Umfang und Preis"
       },
       "value": {
-        "description": "Sagen Sie uns, was Sie brauchen, und Ihr Angebot nennt Umfang und Preis.",
+        "description": "Standard-Support gehört zu Enterprise. Alles andere auf dieser Seite ist optional, der Preis steht im Angebot.",
         "heading": "Darum lohnt sich professionelle Unterstützung",
-        "statistics": ["Sie wählen nur die Services, die Sie brauchen"]
+        "statistics": [
+          "Standard-Support, in Enterprise enthalten: E-Mail und Web zu Geschäftszeiten, Zielwert für die Antwort 2 Stunden, wenn die Produktion steht",
+          "Optionaler Support 24/7: Telefon, E-Mail und Web, Zielwert für die Antwort 1 Stunde, wenn die Produktion steht",
+          "Optionaler fester Ansprechpartner für Ihre Umgebung, mit Support 24/7 und einem Zielwert von 30 Minuten für die Antwort"
+        ]
       }
     },
     "refundPolicy": {

@@ -125,17 +125,17 @@
 
   <!-- Hourly sync timing badge -->
   <rect x="565" y="216" width="140" height="22" rx="4" fill="rgba(85,107,47,0.12)"/>
-  <text x="635" y="231" font-family="Arial, sans-serif" font-size="10" font-weight="bold" text-anchor="middle" fill="#556b2f">Hourly Sync — 4 min</text>
+  <text x="635" y="231" font-family="Arial, sans-serif" font-size="10" font-weight="bold" text-anchor="middle" fill="#556b2f">Hourly Sync</text>
 
   <!-- Right side result label -->
-  <text x="620" y="260" font-family="Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#556b2f">Max 1 Hour Data Loss</text>
+  <text x="620" y="260" font-family="Arial, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#556b2f">Up To 1 Hour Data Loss</text>
 
   <!-- ==================== Connecting visual: arc between the two sides ==================== -->
   <path d="M 200 280 L 200 300 Q 200 310 210 310 L 610 310 Q 620 310 620 300 L 620 280" stroke="#e0e0e0" stroke-width="1.5" fill="none" stroke-dasharray="4,3"/>
 
   <!-- ==================== Bottom Result Badge ==================== -->
   <rect x="180" y="330" width="440" height="36" rx="18" fill="rgba(85,107,47,0.15)" stroke="#556b2f" stroke-width="1.5"/>
-  <text x="400" y="353" font-family="Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#556b2f">2 Weeks → 4 Minutes  |  Recovery in 7 Minutes</text>
+  <text x="400" y="353" font-family="Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#556b2f">Only Changes Sent  |  A Copy On A Second Machine</text>
 
   <!-- ==================== Decorative circles at bottom ==================== -->
   <circle cx="50" cy="470" r="18" fill="#556b2f" opacity="0.06"/>

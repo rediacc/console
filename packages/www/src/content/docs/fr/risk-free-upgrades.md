@@ -8,7 +8,7 @@ tags:
 subcategory: resilience
 order: 4
 language: fr
-sourceHash: "2b24b9c67db89420"
+sourceHash: "107dd413cec8a945"
 sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
@@ -66,7 +66,7 @@ Voici ce qui change avec Rediacc :
 * Une copie complète pour répéter a pris **quelques secondes au lieu d'une sauvegarde de plusieurs jours** ; la première sauvegarde de 100 To prend toujours autant de temps que le téléversement
 
 **Mise à niveau sans risque :**
-* Les erreurs ont d'abord été trouvées sur le fork → **Aucun problème dans le système live**
+* Les erreurs ont d'abord été trouvées sur le fork, **avant de toucher au système en production**
 
 **Interruption courte et planifiée :**
 * La seule interruption est l'arrêt et l'échange de la promotion, au lieu d'une fenêtre de week-end

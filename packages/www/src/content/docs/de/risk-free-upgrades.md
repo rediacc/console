@@ -8,7 +8,7 @@ tags:
 subcategory: resilience
 order: 4
 language: de
-sourceHash: "2b24b9c67db89420"
+sourceHash: "107dd413cec8a945"
 sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
@@ -66,7 +66,7 @@ So ändert sich alles mit Rediacc:
 * Eine vollständige Kopie zum Proben dauerte **Sekunden statt eines mehrtägigen Backups**; das erste Backup von 100 TB dauert weiterhin so lange wie der Upload
 
 **Risikofreies Upgrade:**
-* Fehler wurden zuerst auf dem Fork gefunden → **Keine Probleme im Livesystem**
+* Fehler wurden zuerst auf dem Fork gefunden, **bevor das Livesystem angefasst wurde**
 
 **Kurze, geplante Ausfallzeit:**
 * Der einzige Ausfall ist das Stoppen und Tauschen beim Promote, statt eines Wochenendfensters

@@ -33,7 +33,7 @@ Options and the move and retire commands are in [Machine Setup: datastore](/en/d
 
 On both, a fork shares unchanged data with its source, so it is ready in seconds whatever the size and takes extra disk only as it changes. See [Architecture](/en/docs/architecture) for the model.
 
-On the Ceph backend, repositories carry no per-repository encryption, and node memory follows the Ceph cluster's own tuning. A second machine can attach the same datastore read-only, which suits read-mostly scale-out.
+On both backends, every repository is encrypted with its own key. The Ceph volume under them is not encrypted a second time. Node memory on the Ceph backend follows the Ceph cluster's own tuning. A second machine can attach the same datastore read-only, which suits read-mostly scale-out.
 
 ## Ceph packages on openSUSE Leap
 

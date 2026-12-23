@@ -1,5 +1,5 @@
 ---
-sourceHash: "8345a31bc6bc8145"
+sourceHash: "916d6f43d17d1a37"
 title: Dünaamiline ressursside skaleerimine
 description: Ehitage piiramatu paindlikkusega pilvearenhitektuur tehisintellekti treenimise ja dünaamiliste töökoormuste jaoks.
 category: Use Cases
@@ -44,22 +44,22 @@ Süsteemiinsener Yüksel arendab **hübriidmudeli** koos Rediacciga:
 
 ### 2. **Dünaamiline skaleerimine**
 * Pilvekeskkonnas olevaid servereid renditakse **nii palju kui vaja tehisintellekti treenimiseks**
-* Töötlusvõimsust saab **suurendada 10 korda** vastavalt nõudlusele
+* Arvutusvõimsus kasvab koos renditud serverite arvuga
 
 ### 3. **Öine sünkroniseerimine**
-* Tööpäeva lõpus **tõmmatakse kõik pilves tehtud muudatused** automaatselt kohapealsesse keskkonda
+* Tööpäeva lõpus **toob meeskond pilvekoopia tagasi** kohapealsesse keskkonda
 * Öösel töötavad insenerid jätkavad tööd **ajakohaste andmetega**
 
 ## Tulemus
 
 **Kulude eelis:**
-* **Pilveressursside tunnipõhise rentimise** teel vähenes kuukulu **60%**
+* Pilveservereid renditakse **tunnikaupa**, ainult seni, kuni neid vaja on
 * Vajadus kohapealsete serverite uuendamiseks **kadus**
 
 **Jõudluse kasv:**
-* Tehisintellekti treenimisajad vähenesid **8 tunnilt 1,5 tunnini**
-* Inseneride tootlikkus kasvas **40%**
+* Treening töötab renditud serverites ega oota enam kohalikke
+* Insenerid ei oota tööajal enam vaba serverit
 
 **Paindlik töötamine:**
-* **Andmete järjepidevus** pilve ja kohapealsete keskkondade vahel tagati sujuvalt
-* Öise vahetuse meeskondadel **oli kohene ligipääs ajakohastele andmetele**
+* Tagasi toodud koopia asendab kohapealse, seega töötatakse **korraga ainult ühel poolel**
+* Öine vahetus töötab **viimase ülekande seisuga**

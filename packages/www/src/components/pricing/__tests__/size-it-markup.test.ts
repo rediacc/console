@@ -60,10 +60,9 @@ describe('the markup', () => {
     expect(table).toContain("document.getElementById(`si-tab-${next ?? 'all'}`)");
     expect(block).not.toContain('data-si-all');
     expect(block).not.toContain('showAll');
-    // The address names the button without a jump, and remembers it.
+    // The address names the button without a jump, and nothing else keeps it.
     expect(block).toContain('history.replaceState');
     expect(block).toContain("window.addEventListener('hashchange'");
-    expect(block).toContain('localStorage.setItem(VIEW_KEY, view)');
     // The switch follows the sliders and announces it; it never moves a slider by itself; All plans stays.
     expect(block).toContain("if (follow && view !== 'all') {");
     expect(block).toContain('if (audience !== view) setView(audience, true);');
@@ -71,7 +70,11 @@ describe('the markup', () => {
     expect(block.match(/render\(true\)/g)).toHaveLength(1);
     expect(block.match(/own = true;/g)).toHaveLength(1);
     expect(block).toContain('if (!own && next !==');
-    expect(block).toContain('if (own) localStorage.setItem(SIZE_KEY, JSON.stringify(counts));');
+    // Opening the page or a link stores nothing: one write, behind a slider that moved (check-page-density.ts proves it
+    // in a browser).
+    expect(block.match(/localStorage\.setItem\(/g)).toHaveLength(1);
+    expect(block.match(/moved = true;/g)).toHaveLength(1);
+    expect(block).toContain('if (moved) localStorage.setItem(SIZE_KEY, JSON.stringify(counts));');
     expect(block).toContain('aria-live="polite"');
     // Said once, in a line of its own that the next slider step does not repeat.
     expect(block.match(/switchedLine\.textContent = text\.switched\[next\]/g)).toHaveLength(1);
@@ -208,12 +211,14 @@ describe('the markup', () => {
     expect(css).toMatch(/scroll-padding-bottom: calc\(var\(--si-dock-height, 0px\)/);
   });
 
-  it('Enterprise is never priced: the button opens the quote form, a partner is the second link', () => {
+  it('Enterprise shows its list price and is never bought here: the button opens the quote form, a partner is the second link', () => {
     const buttons = [...block.matchAll(/<a href=("#quote"|\{`[^`]*`\}) class="btn btn-primary"/g)];
     // The block and the phone bar.
     expect(buttons.map((m) => m[1])).toEqual(['"#quote"', '"#quote"']);
     expect(block).toMatch(/partners\/find`\} class="si-free"/);
-    expect(block).toContain("quoted: t('pages.pricing.table.enterprisePrice')");
+    expect(block).toMatch(
+      /quoted: t\('[\w.]+\.enterprise\.rate', \{\s*price: fmt\.money\(PLAN_PRICING\.ENTERPRISE/
+    );
   });
 
   it('without script the table shows all five plans: no audience in the HTML, every column rendered', () => {

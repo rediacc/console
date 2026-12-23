@@ -8,7 +8,7 @@ tags:
 subcategory: scaling
 order: 1
 language: fr
-sourceHash: "8345a31bc6bc8145"
+sourceHash: "916d6f43d17d1a37"
 sourceCommit: "d827daeabdb59af00e59890ab4f49b5136912f6d"
 ---
 
@@ -45,22 +45,22 @@ L'ingénieur système Yüksel développe **un modèle hybride** avec Rediacc :
 
 ### 2. **Mise à l'échelle dynamique** 
 * Les serveurs dans l'environnement cloud sont loués **autant que nécessaire pour la formation en IA** 
-* La puissance de traitement peut être **augmentée 10 fois** en fonction de la demande
+* La puissance de calcul augmente avec le nombre de serveurs loués
 
 ### 3. **Synchronisation de nuit** 
-* À la fin de la journée de travail, **toutes les modifications apportées au cloud** sont **automatiquement transférées** vers l'environnement sur site. 
+* À la fin de la journée de travail, l'équipe **rapatrie la copie du cloud** vers l'environnement sur site
 * Les ingénieurs travaillant la nuit poursuivent leurs opérations avec **des données à jour**
 
 ## Résultat
 
 **Avantage de coût :** 
-* En **louant des ressources cloud à l'heure**, le coût mensuel a été réduit de **60 %** 
+* Les serveurs cloud sont loués **à l'heure**, seulement tant qu'ils sont nécessaires
 * La nécessité de mettre à niveau les serveurs sur site **a été éliminée**
 
 **Augmentation des performances :** 
-* Les temps de formation de l'IA ont été réduits de **8 heures à 1,5 heure** 
-* La productivité des ingénieurs a augmenté de **40 %**
+* L'entraînement tourne sur des serveurs loués et n'attend plus ceux du site
+* Les ingénieurs n'attendent plus un serveur libre pendant les heures de bureau
 
 **Travail flexible :** 
-* **La cohérence des données** entre les environnements cloud et sur site a été assurée de manière transparente 
-* Les équipes de nuit **avaient un accès instantané à des données à jour**
+* La copie rapatriée remplace celle du site : on travaille donc **d'un seul côté à la fois**
+* L'équipe de nuit travaille avec **l'état du dernier rapatriement**

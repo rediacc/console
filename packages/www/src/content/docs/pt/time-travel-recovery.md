@@ -8,7 +8,7 @@ tags:
 subcategory: resilience
 order: 2
 language: pt
-sourceHash: "c4382bcb5c49ba21"
+sourceHash: "56c06a26fc47d2f6"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -38,7 +38,7 @@ Devido à perda de dados:
 **Resultados:**
 * A equipa de apoio ao cliente está sob **pressão intensa**
 * A reputação da organização é **rapidamente prejudicada**
-* Os esforços manuais de recuperação de dados alcançam **apenas 15% de sucesso**
+* A recuperação manual traz de volta **apenas parte dos dados**
 
 **Desafio Adicional:**
 * Para reduzir os custos de armazenamento, a organização mantém **apenas as últimas 2 semanas de backups**
@@ -55,14 +55,15 @@ Aqui está a solução de viagem no tempo que Mehmet constrói com o Rediacc:
 * Esses snapshots cobrem também os momentos imediatamente antes da eliminação dos dados
 
 ### 2. **Voltar no Tempo**
-* Mehmet seleciona a data e hora em que a eliminação ocorreu na interface do Rediacc
-* Restaura um snapshot do sistema de há 3 semanas para uma nova instância em 1 minuto
+* Mehmet escolhe um momento imediatamente antes da eliminação com `rdc backup restore --at`
+* O snapshot de há 3 semanas é restaurado com um novo nome, ao lado da base de dados em produção. O tempo necessário depende do seu tamanho
 
 ### 3. **Recuperação Completa**
-* Os dados perdidos são restaurados de forma completa e consistente
+* A cópia restaurada ainda contém as linhas eliminadas. Mehmet copia-as de volta para a base de dados em produção
+* Um restauro não repõe os segredos guardados na Rediacc. Mehmet volta a definir os que a cópia precisa com `rdc repo secret set`
 
 ## Resultado
 
-* A reputação da organização foi recuperada **em 24 horas**
-* A perda financeira foi evitada em **95%**
-* O Rediacc provou que backups frequentes podiam ser feitos **sem aumentar os custos de armazenamento**
+* As linhas eliminadas estão **de volta à base de dados em produção**
+* A base de dados em produção **continuou a funcionar** durante o restauro
+* Cada snapshot horário guardou **apenas os dados alterados**

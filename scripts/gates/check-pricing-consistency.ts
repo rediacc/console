@@ -31,6 +31,13 @@
  * proves each rule can fail: the planted controls below mutate an in-memory copy of
  * the sources and each must produce a finding, or the gate itself fails.
  *
+ * SERVICES (operator decision 2026-12-23): the price list, private/account/src/pricing/catalog.default.ts, is the one
+ * source of what Enterprise includes and what is an option. Every language states the included support's reply target
+ * and the free training seats as the list has them, and English never promises a paid service as included.
+ *
+ * ENTERPRISE LIST PRICE (2026-12-23): the price per license stands wherever a price or its place is shown, in every
+ * language, on the page, in its structured data and in the quote's PDF; no text sends the reader to ask for a price.
+ *
  * Fix a failure: update packages/shared/src/subscription/constants.ts (if the
  * canonical value should change) or the www content (if it drifted from the
  * canonical value) so both sides agree again.
@@ -58,6 +65,10 @@ import {
   PLAN_PRICING,
 } from '@rediacc/shared/subscription/constants';
 import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
+
+import { ENTERPRISE_PRICE_ON_REQUEST_FROM as PAGE_ON_REQUEST_FROM } from '../../packages/www/src/components/pricing/quote-reasons.js';
+import { CATALOG } from '../../private/account/src/pricing/catalog.default.js';
+import { ENTERPRISE_PRICE_ON_REQUEST_FROM as PDF_ON_REQUEST_FROM } from '../../private/account/src/pricing/quote-text.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.join(__dirname, '..', '..');
@@ -129,6 +140,12 @@ interface Sources {
   docs: Record<string, string>;
   /** Locale docs pages, keyed `<locale>/<file name>`. */
   localeDocs: Record<string, string>;
+  /** The price list's services (private/account catalog.default.ts). */
+  services: typeof CATALOG.services;
+  /** The files that name Enterprise's price, by the name used in a finding. */
+  code: Record<keyof typeof ENTERPRISE_PRICE_PLACES, string>;
+  /** From how many licenses the page and the quote's PDF name no Enterprise total. */
+  onRequestFrom: { page: number; pdf: number };
 }
 
 type Findings = string[];
@@ -173,7 +190,20 @@ function loadSources(): Sources {
     );
   }
   if (!en) throw new Error('en.json not found');
-  return { en, locales, docs, localeDocs };
+  return {
+    en,
+    locales,
+    docs,
+    localeDocs,
+    services: structuredClone(CATALOG.services),
+    code: Object.fromEntries(
+      Object.entries(ENTERPRISE_PRICE_PLACES).map(([name, { file }]) => [
+        name,
+        fs.readFileSync(path.join(REPO_ROOT, file), 'utf8'),
+      ])
+    ) as Sources['code'],
+    onRequestFrom: { page: PAGE_ON_REQUEST_FROM, pdf: PDF_ON_REQUEST_FROM },
+  };
 }
 
 /** "2,000+" -> 2000; "10" -> 10; strips thousands separators and a trailing "+". */
@@ -530,7 +560,7 @@ function parseRegionTable(content: string): Map<string, Record<string, string>> 
 
 /**
  * The generated plan-limits table of an English docs page, every cell against PLAN_LIMIT_TABLE: the floating-licence
- * range, one machine per licence, the per-licence dimensions, the caps and the price. check:ci-doc-region-parity
+ * range, one machine per licence, the per-licence dimensions and the caps; no price. check:ci-doc-region-parity
  * holds the region to the provider's output; this judges the semantics (a range, never a bare count) directly.
  */
 function checkPlanLimitsRegion(src: Sources, fileName: string): Findings {
@@ -539,6 +569,16 @@ function checkPlanLimitsRegion(src: Sources, fileName: string): Findings {
   if (!rows) {
     out.push(`${fileName}: generated plan-limits table (gen-docs: plan-limits region) not found`);
     return out;
+  }
+  // A price depends on the customer's country, so the docs name none.
+  for (const [plan, row] of rows) {
+    for (const [header, cell] of Object.entries(row)) {
+      if (/price|USD|EUR/i.test(header) || /[$€]\s?\d/.test(cell)) {
+        out.push(
+          `${fileName} row ${plan}: "${header}" = "${cell}" is a price; the pricing page has the prices`
+        );
+      }
+    }
   }
   for (const code of PLAN_ORDER) {
     const label = DOC_PLAN_LABEL[code];
@@ -582,8 +622,6 @@ function checkPlanLimitsRegion(src: Sources, fileName: string): Findings {
       entry.caps.maxCpusPerMachine,
       `PLAN_LIMIT_TABLE.${code}.caps.maxCpusPerMachine`
     );
-    const cents = entry.pricing.monthlyPriceCents;
-    expectText('Monthly price per licence (USD)', cents === 0 ? 'None' : `$${cents / 100}`);
   }
   return out;
 }
@@ -691,6 +729,227 @@ function checkRefundPolicyPrices(src: Sources): Findings {
   return out;
 }
 
+/** The options the texts call optional: each one sold for money in the price list, by the words English uses. */
+const OPTIONAL_SERVICES: { service: string; option: string; words: string }[] = [
+  { service: 'support', option: 'premium', words: '24/7 support' },
+  { service: 'support', option: 'premier', words: 'account manager' },
+  { service: 'security', option: 'standard', words: 'security review' },
+  { service: 'security', option: 'priority', words: 'quarterly test drills' },
+  { service: 'training', option: 'group', words: 'further training' },
+  { service: 'migration', option: 'rediaccOnline', words: 'migration' },
+  { service: 'recovery', option: 'rediaccSilver', words: 'managed recovery' },
+];
+
+/** Where a page may name a paid service only as an option; the legal pages define their own terms. */
+const SERVICE_PROMISE =
+  /\b(?:24\/7(?:\/365)?|24x7)\b[^.]*\b(?:support|coverage)\b|\baccount manager\b/i;
+const NEVER_PROMISED = /\bhotline\b|\bguaranteed response\b/i;
+/** What a large order includes at no charge: the one place a paid service is named without "optional". */
+const EARNED = /\.enterprise\.free\./;
+const LEGAL_PAGES =
+  /^pages\.(?:termsOfService|privacyPolicy|enterpriseLicense|serviceLevelAgreement|dataProcessingAgreement|refundPolicy)\b/;
+/** Its plans are being reworded on their own (operator decision 2026-12-23, recovery levels). */
+const RECOVERY_PAGE = /^pages\.disasterRecovery\b/;
+
+type ServicePage = {
+  value: { description: string; statistics: string[] };
+};
+type ServiceCopy = {
+  categories: { items: { id: string; description: string }[] };
+};
+
+type EnterpriseCard = { support: string; seats: string; optional: string };
+
+function serviceTexts(catalog: Catalog): {
+  faq: string;
+  page: ServicePage;
+  copy: ServiceCopy;
+  card: EnterpriseCard;
+} {
+  const pages = catalog.pages as unknown as {
+    professionalServices?: ServicePage;
+    pricing?: {
+      professionalServices?: ServiceCopy;
+      faq?: { items?: { id?: string; answer: string }[] };
+      calculator?: { result?: { enterprise?: EnterpriseCard } };
+    };
+  };
+  const card = pages.pricing?.calculator?.result?.enterprise;
+  const faq = pages.pricing?.faq?.items?.find((item) => item.id === 'enterprise')?.answer;
+  const copy = pages.pricing?.professionalServices;
+  if (!faq || !copy || !card || !pages.professionalServices) {
+    throw new Error('VACUOUS: a catalog has no Enterprise answer or no professional services copy');
+  }
+  return { faq, page: pages.professionalServices, copy, card };
+}
+
+/** A figure standing alone in any script: "2 hours", "2時間", never the 2 of "24/7". */
+const hasFigure = (text: string, figure: string) =>
+  new RegExp(`(?<![\\d/.,])${figure}(?![\\d/.,]\\d|\\d)`).test(text.replace(/\{\{\w+\}\}/g, ''));
+
+function checkServices(src: Sources): Findings {
+  const findings: Findings = [];
+  const { serviceTypes } = src.services;
+  const option = (service: string, id: string) =>
+    serviceTypes[service]?.options.find((o) => o.id === id);
+  const included = serviceTypes.support.options.find((o) => o.includedWithCapacity);
+  if (!included) return ['price list: no support option is included with the licenses'];
+  const target = (o: typeof included | undefined) =>
+    /\d+/.exec(o?.slas?.find((sla) => sla.sev === 1)?.target ?? '')?.[0] ?? 'none';
+  const seats = String(
+    serviceTypes.training.options.find((o) => o.freePersons && !o.requiredForTiers?.length)
+      ?.freePersons ?? 'none'
+  );
+  if (!/^business hours/i.test(included.coverage ?? '')) {
+    findings.push(
+      `price list: the included support covers "${included.coverage}", the site says business hours`
+    );
+  }
+
+  for (const [name, catalog] of [['en.json', src.en] as const, ...Object.entries(src.locales)]) {
+    const { faq, page, card } = serviceTexts(catalog);
+    const expected: [string, string, string][] = [
+      ['pricing FAQ "enterprise"', faq, target(included)],
+      ['pricing FAQ "enterprise" (training seats)', faq, seats],
+      ['quote section, included support', card.support, target(included)],
+      ['quote section, training seats', card.seats, seats],
+      ['professional services, included support', page.value.statistics[0] ?? '', target(included)],
+      [
+        'professional services, 24/7 support',
+        page.value.statistics[1] ?? '',
+        target(option('support', 'premium')),
+      ],
+      [
+        'professional services, account manager',
+        page.value.statistics[2] ?? '',
+        target(option('support', 'premier')),
+      ],
+    ];
+    for (const [where, text, figure] of expected) {
+      if (!hasFigure(text, figure)) {
+        findings.push(`${name} ${where}: does not say ${figure}, the price list does`);
+      }
+    }
+  }
+
+  const { faq, card } = serviceTexts(src.en);
+  const split = faq.indexOf('Optional, priced in your offer:');
+  if (split === -1) findings.push('en.json pricing FAQ "enterprise": no list of optional services');
+  for (const { service, option: id, words } of OPTIONAL_SERVICES) {
+    const found = option(service, id);
+    const paid = [found?.price, found?.pricePctOfCapacity, found?.flatPrice, found?.pricePerDay];
+    if (!found || found.includedWithCapacity || !paid.some((amount) => (amount ?? 0) > 0)) {
+      findings.push(
+        `price list: ${service}/${id} is no longer sold, the site calls "${words}" optional`
+      );
+    }
+    if (faq.slice(0, split).includes(words)) {
+      findings.push(`en.json pricing FAQ "enterprise": promises "${words}" as included`);
+    }
+    if (!card.optional.includes(words)) {
+      findings.push(`en.json quote section: does not name "${words}" as optional`);
+    }
+    if (!faq.slice(split).includes(words)) {
+      findings.push(`en.json pricing FAQ "enterprise": does not name "${words}" as optional`);
+    }
+  }
+  for (const { where, text } of stringsOf(src.en.pages, 'pages')) {
+    if (LEGAL_PAGES.test(where) || EARNED.test(where) || RECOVERY_PAGE.test(where)) continue;
+    if (
+      NEVER_PROMISED.test(text) ||
+      (SERVICE_PROMISE.test(text) && !/\boption(?:al|s)?\b/i.test(text))
+    ) {
+      findings.push(
+        `en.json ${where}: promises a paid service without calling it optional: "${text}"`
+      );
+    }
+  }
+  return findings;
+}
+
+/** The page and the PDF stop naming an Enterprise price at the same license count, before an amount has six figures. */
+function checkPriceOnRequest({ onRequestFrom: { page, pdf } }: Sources): Findings {
+  const findings: Findings = [];
+  if (page !== pdf)
+    findings.push(`price on request: the page from ${page} licenses, the PDF from ${pdf}`);
+  const highest = ((Math.max(page, pdf) - 1) * PLAN_PRICING.ENTERPRISE.annualPriceCents) / 100;
+  if (highest >= 100_000)
+    findings.push(`price on request: up to $${highest} would be shown, six figures`);
+  return findings;
+}
+
+/**
+ * Enterprise's list price per license is public wherever a price or its place is shown: that nobody has to ask for it is
+ * the condition for selling encryption software outside the EU without a permit. A total may be left to the offer.
+ */
+const ENTERPRISE_PRICE_PLACES = {
+  'plan table': {
+    file: 'packages/www/src/components/pricing/PricingPlanTable.astro',
+    says: /enterprise\.rate', \{ price: fmt\.money\(prices\.enterprise\.annual\) \}/,
+  },
+  'Size it': {
+    file: 'packages/www/src/components/pricing/PricingSizeIt.astro',
+    says: /enterprise\.rate', \{\s*price: fmt\.money\(PLAN_PRICING\.ENTERPRISE\.annualPriceCents/,
+  },
+  'quote form': {
+    file: 'packages/www/src/components/pricing/PricingCalculator.astro',
+    says: /listPrice: enterpriseListPrice,/,
+  },
+  'structured data': {
+    file: 'packages/www/src/pages/[lang]/pricing.astro',
+    says: /plans: listedPlans\(allPlans\)/,
+  },
+  'text for crawlers': {
+    file: 'packages/www/src/components/LlmsInlineScript.astro',
+    says: /Enterprise: list price \$\{usd\(PLAN_PRICING\.ENTERPRISE\.annualPriceCents\)\}/,
+  },
+  'quote PDF': {
+    file: 'private/account/src/services/public-quote.service.ts',
+    says: /label: 'List price per license[^}]*PLAN_PRICING\.ENTERPRISE\.annualPriceCents/,
+  },
+} as const;
+/** "Price on request" and "Custom price" in the site's languages, as they once stood on the page. */
+const PRICE_WITHHELD =
+  /price on request|custom price|السعر عند الطلب|preis auf anfrage|precio a consultar|hind küsimisel|prix sur demande|prezzo su richiesta|価格はお(?:見積もり|問い合わせ)|가격(?:은)? 문의|preço sob consulta|цена по запросу|fiyat talep üzerine|按需(?:报价|提供)/i;
+
+function checkEnterpriseListPrice(src: Sources): Findings {
+  const findings: Findings = [];
+  for (const [name, { says }] of Object.entries(ENTERPRISE_PRICE_PLACES)) {
+    if (!says.test(src.code[name as keyof typeof ENTERPRISE_PRICE_PLACES]))
+      findings.push(`Enterprise list price: the ${name} does not name it`);
+  }
+  for (const [name, catalog] of [['en.json', src.en] as const, ...Object.entries(src.locales)]) {
+    const copy = catalog.pages?.pricing as unknown as {
+      meta: { description: string };
+      calculator: {
+        quote: { numberQuoted: string };
+        result: { enterprise: { rate: string; onRequest: string } };
+      };
+      faq: { items: { id: string; answer: string }[] };
+    };
+    const { rate, onRequest } = copy.calculator.result.enterprise;
+    const named: [string, string, string][] = [
+      ['rate', rate, '{{price}}'],
+      ['onRequest', onRequest, '{{price}}'],
+      ['numberQuoted', copy.calculator.quote.numberQuoted, '{{price}}'],
+      ['meta description', copy.meta.description, '{{enterprisePrice}}'],
+      [
+        'FAQ enterprise',
+        copy.faq.items.find((item) => item.id === 'enterprise')?.answer ?? '',
+        '{{enterprisePrice}}',
+      ],
+    ];
+    for (const [where, text, price] of named) {
+      if (!text.includes(price)) findings.push(`${name} ${where}: no Enterprise list price`);
+    }
+    for (const { where, text } of stringsOf(copy, 'pages.pricing')) {
+      if (PRICE_WITHHELD.test(text))
+        findings.push(`${name} ${where}: withholds a price: "${text}"`);
+    }
+  }
+  return findings;
+}
+
 function runChecks(src: Sources): Findings {
   return [
     ...new Set([
@@ -703,6 +962,9 @@ function runChecks(src: Sources): Findings {
       ...checkPlanLimitsRegion(src, 'subscription-licensing.md'),
       ...checkPlanLimitsRegion(src, 'account-management.md'),
       ...checkLocaleDocDigits(src),
+      ...checkServices(src),
+      ...checkPriceOnRequest(src),
+      ...checkEnterpriseListPrice(src),
     ]),
   ];
 }
@@ -712,11 +974,11 @@ function runChecks(src: Sources): Findings {
  */
 const CONTROLS: { rule: string; plant: (src: Sources) => void }[] = [
   {
-    rule: 'docs price column',
+    rule: 'docs: a price in the plan table',
     plant: (s) => {
       s.docs['subscription-licensing.md'] = s.docs['subscription-licensing.md'].replace(
-        /(\| Professional \|[^\n]*\| )\$53 \|/,
-        '$1$$49 |'
+        /(\| Professional \|[^\n]*\| )32 \|/,
+        '$1$$53 |'
       );
     },
   },
@@ -904,6 +1166,91 @@ const CONTROLS: { rule: string; plant: (src: Sources) => void }[] = [
         ...copy.ui,
         price: { ...copy.ui?.price, orYearlySave: 'or $550/yr (save {{percent}}%)' },
       };
+    },
+  },
+  {
+    rule: 'services: the price list changes the included reply target',
+    plant: (s) => {
+      const sla = s.services.serviceTypes.support.options.find((o) => o.includedWithCapacity)
+        ?.slas?.[0];
+      if (!sla) throw new Error('control: no included support target');
+      sla.target = '4 hours';
+    },
+  },
+  {
+    rule: 'services: the price list stops selling the security review',
+    plant: (s) => {
+      const review = s.services.serviceTypes.security.options.find((o) => o.id === 'standard');
+      if (!review) throw new Error('control: no security review');
+      review.price = 0;
+    },
+  },
+  {
+    rule: 'services: a language states another reply target',
+    plant: (s) => {
+      const { page } = serviceTexts(s.locales['de.json']);
+      page.value.statistics[0] = page.value.statistics[0].replace('2 Stunden', '1 Stunde');
+    },
+  },
+  {
+    rule: 'services: 24/7 support promised as included',
+    plant: (s) => {
+      serviceTexts(s.en).copy.categories.items[1].description =
+        'Enterprise comes with 24/7 support.';
+    },
+  },
+  {
+    rule: 'services: the quote section states other seats',
+    plant: (s) => {
+      const { card } = serviceTexts(s.locales['fr.json']);
+      card.seats = card.seats.replace('3', '5');
+    },
+  },
+  {
+    rule: 'services: a hotline promised',
+    plant: (s) => {
+      serviceTexts(s.en).page.value.statistics.push('An emergency hotline, as an option');
+    },
+  },
+  {
+    rule: 'Enterprise list price: left out of the structured data',
+    plant: (s) => {
+      s.code['structured data'] = s.code['structured data'].replace(
+        'plans: listedPlans',
+        'plans: pricedPlans'
+      );
+    },
+  },
+  {
+    rule: 'Enterprise list price: the PDF keeps the sizes only',
+    plant: (s) => {
+      s.code['quote PDF'] = s.code['quote PDF'].replace('List price per license', 'Price');
+    },
+  },
+  {
+    rule: 'Enterprise list price: a language asks the reader to ask',
+    plant: (s) => {
+      faqItems(s.locales['de.json']).push({ answer: 'Enterprise: Preis auf Anfrage.' });
+    },
+  },
+  {
+    rule: 'Enterprise list price: the FAQ of a language drops it',
+    plant: (s) => {
+      for (const item of faqItems(s.locales['ja.json'])) {
+        item.answer = item.answer.replace('{{enterprisePrice}}', '');
+      }
+    },
+  },
+  {
+    rule: 'price on request: the PDF from another license count',
+    plant: (s) => {
+      s.onRequestFrom.pdf = 250;
+    },
+  },
+  {
+    rule: 'price on request: six figures on both sides',
+    plant: (s) => {
+      s.onRequestFrom = { page: 250, pdf: 250 };
     },
   },
   {

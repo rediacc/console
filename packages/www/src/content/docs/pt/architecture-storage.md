@@ -8,13 +8,13 @@ tags:
 subcategory: architecture
 order: 0.1
 language: pt
-sourceHash: "47e0262c23ee8727"
+sourceHash: "508e4c9bdf9494f7"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Armazenamento e encriptação
 
-No backend local predefinido, cada repositório é encriptado em repouso com a sua própria chave, e a chave fica com o cliente. Os repositórios vivem num datastore por máquina. Esta página trata do que a encriptação protege, dos dois backends de datastore e dos repositórios Kubernetes. Para a conceção geral, consulte [Arquitetura](/pt/docs/architecture).
+Em ambos os backends de armazenamento, cada repositório é encriptado em repouso com a sua própria chave, e a chave fica com o cliente. Os repositórios vivem num datastore por máquina. Esta página trata do que a encriptação protege, dos dois backends de datastore e dos repositórios Kubernetes. Para a conceção geral, consulte [Arquitetura](/pt/docs/architecture).
 
 Os repositórios são guardados no datastore do servidor (por omissão `/mnt/rediacc`). Cada repositório:
 
@@ -33,7 +33,7 @@ O backend é escolhido uma única vez, quando o datastore é criado.
 | **Local** (predefinido) | Um datastore no próprio disco da máquina | Prontos em segundos, seja qual for o tamanho, com disco extra apenas à medida que o fork muda |
 | **Ceph RBD** | Uma imagem num cluster Ceph externo | O mesmo, e um datastore inteiro pode ser copiado de uma só vez com `rdc datastore fork` |
 
-Ambos os backends apresentam o mesmo modelo de repositório, pelo que os comandos `repo`, as cópias de segurança e os forks se comportam de forma idêntica. Com o Ceph, os inquilinos estão isolados uns dos outros dentro do cluster Ceph, e os repositórios não têm encriptação própria por repositório: a encriptação em repouso é a que o cluster Ceph oferecer. Consulte [Configuração da Máquina](/pt/docs/setup) para inicializar cada backend e [Referência do Servidor](/pt/docs/server-reference) para os comandos do datastore.
+Ambos os backends apresentam o mesmo modelo de repositório, pelo que os comandos `repo`, as cópias de segurança e os forks se comportam de forma idêntica. Com o Ceph, os inquilinos estão isolados uns dos outros dentro do cluster Ceph. Cada repositório é encriptado com a sua própria chave em ambos os backends. O volume Ceph por baixo não é encriptado uma segunda vez. Consulte [Configuração da Máquina](/pt/docs/setup) para inicializar cada backend e [Referência do Servidor](/pt/docs/server-reference) para os comandos do datastore.
 
 ## Repositórios Kubernetes
 

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: ar
-sourceHash: "39ff740996bdce8e"
+sourceHash: "5587de381f4c51b2"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -25,13 +25,13 @@ sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 
 تحدد كل خطة التراخيص العائمة التي يشملها الاشتراك والحدود التي تنتج عنها. يفعّل الترخيص العائم الواحد جهازًا واحدًا في كل مرة. راجع [خانات الأجهزة والعناقيد](/ar/docs/subscription-licensing-slots) لمعرفة كيف يُحتسب الجهاز.
 
-| الخطة | التراخيص العائمة | الأجهزة لكل ترخيص | حجم المستودع (GB) | عمليات الإعداد شهريًا | المستخدمون | المستودعات | المعالجات لكل جهاز | السعر الشهري لكل ترخيص (USD) |
-|---|---|---|---|---|---|---|---|---|
-| ترخيص مجاني | 1 | 1 | 3 | 0 | 1 | 1 | 16 | مجانًا |
-| مجاني | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | مجانًا |
-| Professional | من 1 إلى {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
-| Business | من 1 إلى {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | بلا حدود | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} فأكثر | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | بلا حدود | بلا حدود | بلا حدود | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+| الخطة | التراخيص العائمة | الأجهزة لكل ترخيص | حجم المستودع (GB) | عمليات الإعداد شهريًا | المستخدمون | المستودعات | المعالجات لكل جهاز |
+|---|---|---|---|---|---|---|---|
+| ترخيص مجاني | 1 | 1 | 3 | 0 | 1 | 1 | 16 |
+| مجاني | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | من 1 إلى {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | من 1 إلى {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | بلا حدود | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} فأكثر | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | بلا حدود | بلا حدود | بلا حدود |
 
 حجم المستودع وعمليات الإعداد شهريًا في Enterprise قيم افتراضية يمكن أن يرفعها عرض سعر Enterprise.
 
@@ -45,7 +45,7 @@ sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 | Admin | دعوة الأعضاء وإزالتهم وإدارة الفرق وإلغاء رموز API |
 | Member | عرض بيانات المؤسسة وإنشاء رموز API واستخدام الفرق المعيَّنة |
 
-المالك وحده يدير الفوترة: بدء خطة وتغيير وسيلة الدفع والترقية أو الإلغاء. يعيد الإلغاء الحساب إلى الخطة المجانية.
+المالك وحده يدير الفوترة: بدء خطة وتغيير ملف الفوترة والترقية أو الإلغاء. يعيد الإلغاء الحساب إلى الخطة المجانية.
 
 ### دعوة عضو
 

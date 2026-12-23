@@ -1,0 +1,102 @@
+---
+title: "Rediacc verlassen"
+description: "Jede Anwendung mit ihren Daten, Schlüsseln und ihrer Konfiguration mitnehmen und mit gewöhnlichem Docker betreiben."
+category: "Guides"
+tags:
+  - account
+  - migration
+subcategory: account
+order: 7.4
+language: de
+sourceHash: "7cb85d2daf4d1ec1"
+sourceCommit: "12829cfab7f5bfd36efa9a4638c51653c38dd9e5"
+---
+
+# Rediacc verlassen
+
+Diese Schritte bringen eine Anwendung auf einen Linux-Server, auf dem Rediacc nicht läuft. Die Anwendungen laufen währenddessen auf ihren Maschinen weiter. Erledigen Sie die Schritte 1 und 2, bevor der bezahlte Tarif endet. Sie gelten für Docker-Repositorys auf dem lokalen Standardspeicher, nicht für Kubernetes-Repositorys oder Ceph. Snapshots in einem eigenen Bucket lassen sich nur mit einem offenen Rediacc-Konto lesen, laden Sie sie also vorher herunter.
+
+- Der neue Server braucht Docker mit Compose und `cryptsetup`. Schließen Sie das Laufwerk dort an oder kopieren Sie das Image mit `rsync --sparse`.
+- Das Laufwerk braucht Platz für das Image, das die volle Größe des Repositorys erreichen kann. Der neue Server braucht zusätzlich Platz für die entpackten Dateien.
+- Die Befehle verwenden den Tag `latest` und die Config `rediacc`. Ein anderer Tag ersetzt `latest` in den Pointern und Dateinamen. Für eine andere Config ergänzen Sie `--config <name>`; ihre Datei heißt `<name>.json`.
+
+## 1. Config und Schlüssel sichern
+
+```bash
+rdc vault disable
+rdc config field get --pointer /resources/repositories/my-app/tags/latest/credential --reveal
+rdc config field get --pointer /resources/repositories/my-app/tags/latest/secrets --reveal
+```
+
+1. `rdc vault disable` holt die neueste Config und behält sie auf diesem Gerät. Überspringen Sie den Befehl, wenn die Config nie im [Config Storage](/de/docs/config-storage) lag.
+2. Kopieren Sie `~/.config/rediacc/rediacc.json` an einen sicheren Ort. Die Datei enthält die SSH-Schlüssel, das Credential jedes Repositorys und die gespeicherten Secrets im Klartext.
+3. Die beiden anderen Befehle zeigen das Credential eines Repositorys, das seine Festplatte öffnet, und seine Secrets. Legen Sie beides in einem Passwortmanager ab. Die Befehle brauchen ein interaktives Terminal.
+4. Mit einem Master-Passwort bleiben die Secrets in der Datei verschlüsselt, und die Befehle oben fragen danach. `rdc config master-password remove` wandelt die Datei in Klartext um.
+
+## 2. Anwendung und Daten kopieren
+
+Die Anwendung steht nur still, während ihr Image kopiert wird.
+
+```bash
+rdc repo down my-app
+rdc backup download my-app@server-1 --to /mnt/usb
+rdc repo up my-app
+```
+
+Starten Sie die Anwendung mit `rdc repo up my-app` wieder, dem letzten Befehl oben. Spätere Änderungen sind nicht in der Kopie. Für den endgültigen Umzug führen Sie die ersten beiden Befehle noch einmal aus und lassen die Anwendung gestoppt; die zweite Kopie aktualisiert das Image.
+
+Für ältere Stände laden Sie auch gehostete Backups herunter. Die IDs zeigt der Befehl `rdc backup manifests`:
+
+```bash
+export REDIACC_TOKEN=<api-token>
+rdc backup manifests my-app
+mkdir /mnt/usb/snapshot-1
+rdc backup download my-app --store --to /mnt/usb/snapshot-1 --at <snapshot-id>
+```
+
+Der Dateiname enthält den Snapshot nicht. Verwenden Sie für jeden einen eigenen, vorhandenen Ordner, denn ein zweiter Download in denselben Ordner ersetzt den ersten. Token und Optionen stehen unter [Backup-Download](/de/docs/backup-download).
+
+## 3. Die Kopie ohne Rediacc öffnen
+
+Das Image ist eine gewöhnliche LUKS-Festplatte mit dem Dateisystem ext4. Öffnen Sie es auf einem beliebigen Linux-Server mit `cryptsetup` und geben Sie das Credential aus Schritt 1 ein:
+
+```bash
+sudo cryptsetup open /mnt/usb/server-1/my-app.latest.img my-app
+sudo mkdir -p /mnt/my-app /srv/my-app
+sudo mount /dev/mapper/my-app /mnt/my-app
+sudo cp -a /mnt/my-app/. /srv/my-app/
+sudo umount /mnt/my-app
+sudo cryptsetup close my-app
+```
+
+`cp -a` behält die Besitzer der Dateien, die Datenbanken brauchen. Ein mit `--store` geholtes Image liegt direkt im Ordner, den `--to` nennt, ohne den Ordner der Maschine.
+
+## 4. Mit gewöhnlichem Docker starten
+
+Passen Sie zuerst die Compose-Datei an:
+
+1. Ergänzen Sie `ports:` für jeden Dienst, der erreichbar sein muss. Das hat bisher der Proxy von Rediacc übernommen.
+2. Ersetzen Sie die Variablen, die Rediacc setzt, etwa `SERVICE_IP`, `DB_IP` und andere Namen der Form `<SERVICE>_IP` sowie `REDIACC_*`. Nehmen Sie zum Verbinden den Dienstnamen und zum Lauschen `0.0.0.0`.
+3. Ersetzen Sie jede Variable `REDIACC_SECRET_<KEY>` und jeden Pfad unter `/var/run/rediacc` durch eine eigene `.env` oder Secret-Datei der Anwendung.
+4. Ziehen Sie benannte Volumes um. Ihre Daten liegen in `.rediacc/docker/data/volumes/<volume>/_data`.
+5. Führen Sie von Hand aus, was `up()` im Rediaccfile vor dem Start der Container erledigt.
+
+```bash
+cd /srv/my-app
+docker compose config
+docker compose up -d
+```
+
+Lesen Sie vor dem Start die Ausgabe von `docker compose config`. Sie warnt vor jeder nicht gesetzten Variable. Compose startet trotzdem und nimmt einen leeren Wert, auch bei einem vergessenen Secret.
+
+Die Dienstnamen funktionieren zwischen den Containern weiter. Richten Sie danach die Domain auf den neuen Server, mit einem Reverse Proxy Ihrer Wahl für HTTPS.
+
+## Was nach dem Ende des Tarifs geschieht
+
+| Was | Nach dem Ende |
+|---|---|
+| Laufende Anwendungen | Laufen weiter und lassen sich neu starten. Siehe [Was jede Operation braucht](/de/docs/subscription-licensing-operations) |
+| Lizenzverlängerungen | Laufen für Maschinen über dem Limit des kostenlosen Tarifs noch 30 Tage weiter |
+| Gehostete Backups | Keine neuen. Wiederherstellung und Download gehen noch 30 Tage, dann werden die Backups gelöscht. Erinnerungen kommen per E-Mail |
+| Backups in einem eigenen Bucket | Die Dateien bleiben im Bucket, aber nur ein offenes Rediacc-Konto kann sie lesen. Laden Sie sie wie in Schritt 2 mit `--from <store-id>` herunter |
+| Geschlossenes Konto | Der Inhaber kann es 30 Tage lang wiederherstellen. Danach werden das Konto und seine Daten gelöscht, auch der Config Storage |

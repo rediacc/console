@@ -37,7 +37,7 @@ const content: Record<string, string> = {
     `Professional: ${perLicense('PROFESSIONAL')}. Business: ${perLicense('BUSINESS')}`,
     'Professional is free for individuals, non-commercial use, education, open-source projects and organizations under 50 staff and under USD 500K revenue plus funding in the last 12 months (not government), for 12 months at a time',
     'Startup programme: companies under 5 years old with up to USD 5M raised get 50% off Professional or Business for 24 months, then list price',
-    `Enterprise (${enterpriseFrom} or more floating licenses) comes from a certified partner in the customer's country, who sets their own prices, or directly from Rediacc: get an offer at ${SITE_URL}/en/pricing#quote`,
+    `Enterprise: list price ${usd(PLAN_PRICING.ENTERPRISE.annualPriceCents)}/year per license before volume discount, ${enterpriseFrom} or more floating licenses. It comes from a certified partner in the customer's country, who sets their own prices, or directly from Rediacc: get an offer at ${SITE_URL}/en/pricing#quote`,
     'List prices are in USD and exclude VAT',
     'A cancelled paid plan falls back to the Free plan at the end of its billing period',
     `CLI tool: ${CLI_TOOL} (${CLI_INSTALL})`,

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 12
 language: es
-sourceHash: "39ff740996bdce8e"
+sourceHash: "5587de381f4c51b2"
 sourceCommit: "b3d6b3f8bfa933a32380980c2750bb31bb002406"
 ---
 
@@ -25,13 +25,13 @@ Cada organización tiene un nombre único, que por defecto es el correo del prop
 
 Cada plan fija las licencias flotantes que incluye una suscripción y los límites que se derivan de ellas. Una licencia flotante activa una máquina a la vez. Consulta [Plazas de máquina y clústeres](/es/docs/subscription-licensing-slots) para saber cómo se cuenta una máquina.
 
-| Plan | Licencias flotantes | Máquinas por licencia | Tamaño del repositorio (GB) | Configuraciones al mes | Usuarios | Repositorios | CPU por máquina | Precio mensual por licencia (USD) |
-|---|---|---|---|---|---|---|---|---|
-| Licencia gratuita | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Gratis |
-| Gratis | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Gratis |
-| Professional | De 1 a {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
-| Business | De 1 a {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Sin límite | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
-| Enterprise | {{limit:ENTERPRISE.floatingMin}} o más | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Sin límite | Sin límite | Sin límite | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
+| Plan | Licencias flotantes | Máquinas por licencia | Tamaño del repositorio (GB) | Configuraciones al mes | Usuarios | Repositorios | CPU por máquina |
+|---|---|---|---|---|---|---|---|
+| Licencia gratuita | 1 | 1 | 3 | 0 | 1 | 1 | 16 |
+| Gratis | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | De 1 a {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | De 1 a {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Sin límite | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} o más | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Sin límite | Sin límite | Sin límite |
 
 El tamaño del repositorio y las configuraciones al mes de Enterprise son valores por defecto que un presupuesto de Enterprise puede ampliar.
 
@@ -45,7 +45,7 @@ El tamaño del repositorio y las configuraciones al mes de Enterprise son valore
 | Admin | Invitar y quitar miembros, gestionar equipos, revocar tokens de API |
 | Member (miembro) | Ver los datos de la organización, crear tokens de API, usar los equipos asignados |
 
-Solo el propietario gestiona la facturación: contratar un plan, cambiar el método de pago, mejorar el plan o cancelarlo. Al cancelar, la cuenta vuelve al plan Gratis.
+Solo el propietario gestiona la facturación: contratar un plan, cambiar el perfil de facturación, mejorar el plan o cancelarlo. Al cancelar, la cuenta vuelve al plan Gratis.
 
 ### Invitar a un miembro
 

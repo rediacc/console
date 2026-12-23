@@ -8,11 +8,11 @@ tags:
 subcategory: resilience
 order: 5
 language: tr
-sourceHash: "a565990a48aa0593"
+sourceHash: "0ae4e8eea8cdeccd"
 sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 ---
 
-> **Felaket Geldiğinde Verileriniz Hayatta Kalacak mı? Rediacc ile Her Zaman İşe Yarar.**
+> **Felaket Geldiğinde Verileriniz Kurtulacak mı? Başka Bir Makinede Bir Kopya Tutun.**
 
 **Not:** Bu, Rediacc'ın bu sorunu nasıl çözebileceğini gösteren bir **kullanım örneğidir**. Bu senaryolar tamamlanmış vaka çalışmalarından ziyade potansiyel uygulamalardır.
 
@@ -28,7 +28,7 @@ sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 
 **Çözüm Arayın:** 
 * 20 TB verinin **uzak bir sunucuya** yedeklenmesine karar verilmiştir. 
-* Bununla birlikte, geleneksel yöntemlerle bu yedekleme **2 hafta** sürer ve bant genişliğinin **%99,99'unu (anlık görüntüler arasındaki toplam verinin güncelleme oranına bağlı olarak)** kaplar
+* Ancak geleneksel yöntemlerle tam kopya **2 hafta** sürer ve bağlantıyı doldurur
 
 ## Krizin Etkisi
 
@@ -54,16 +54,16 @@ Bir müşteri aramasından sonra:
 
 ### 3. **Afet Senaryolarına Hazırlık** 
 * Veriler **kıtalararası** sunuculara bile yedeklenebilir 
-* Ana makine çökse bile, 1 saat kadar önceki veriler **dakikalar içinde etkinleştirilir**
+* Ana makine çökerse, son saatlik çalıştırmanın kopyası diğer makinede başlatılabilir
 
 ## Sonuç
 
 **Zaman Tasarrufu:** 
-* Yedekleme süresi **2 haftadan ortalama 4 dakikaya** düşürüldü 
-* Veri kaybı riski **1 saate** düşürüldü
+* İlk aktarımdan sonra her çalıştırma 20 TB'ı yeniden değil, **yalnızca değişen verileri** gönderir
+* Bir arıza, son çalıştırmadan sonraki değişiklikleri kaybettirebilir; çalıştırmalar zamanında biterse bu **en fazla 1 saattir**
 
 **Maliyet Optimizasyonu:** 
-* Bant genişliği tüketimi **%98** azaldı
+* Her saatlik çalıştırma yalnızca değişikliklerinin gerektirdiği bant genişliğini kullanır
 
 **Kesintisiz İş Sürekliliği:** 
-* Ana sunucu çöktüğünde uzaktan yedekleme **7 dakika** içinde etkinleştirildi
+* Ana sunucu çökerse kopya ikinci sunucuda başlar. Süre uygulamaya bağlıdır

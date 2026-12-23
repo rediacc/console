@@ -8,11 +8,11 @@ tags:
 subcategory: resilience
 order: 5
 language: es
-sourceHash: "a565990a48aa0593"
+sourceHash: "0ae4e8eea8cdeccd"
 sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 ---
 
-> **Cuando ocurre un desastre, ¿sobrevivirán sus datos? Con Rediacc, siempre lo hace.**
+> **Cuando llega el desastre, ¿sobrevivirán tus datos? Guarda una copia en otra máquina.**
 
 **Nota:** Este es un **ejemplo de caso de uso** que demuestra cómo Rediacc puede resolver este problema. Estos escenarios representan aplicaciones potenciales, no estudios de casos completos.
 
@@ -28,7 +28,7 @@ Mantener tu única copia de seguridad en la misma máquina que los datos que pro
 
 **Buscando una solución:**
 * Se decide realizar una copia de seguridad de 20 TB de datos en **un servidor remoto**
-* Sin embargo, con los métodos tradicionales, esta copia de seguridad tarda **2 semanas** y ocupa **99,99% (según la proporción de actualización del total de datos entre instantáneas)** del ancho de banda
+* Sin embargo, una copia completa con métodos tradicionales tarda **2 semanas** y satura la conexión
 
 ## Impacto de la crisis
 
@@ -54,16 +54,16 @@ Después de una llamada de cliente:
 
 ### 3. **Preparación para escenarios de desastre**
 * Se puede realizar una copia de seguridad de los datos incluso en servidores **intercontinentales**
-* Incluso si la máquina principal falla, los datos de hace tan solo 1 hora se **activan en cuestión de minutos**
+* Si falla la máquina principal, la copia de la última ejecución horaria se puede iniciar en la otra máquina
 
 ## Resultado
 
 **Ahorro de tiempo:**
-* El tiempo de respaldo se redujo de **2 semanas a un promedio de 4 minutos**
-* El riesgo de pérdida de datos se redujo a **1 hora**
+* Tras la primera transferencia, cada ejecución envía **solo los datos modificados**, no los 20 TB de nuevo
+* Un fallo puede perder los cambios desde la última ejecución, **hasta 1 hora** si las ejecuciones terminan a tiempo
 
 **Reducción de costos:**
-* El consumo de ancho de banda disminuyó un **98%**
+* Cada ejecución horaria usa solo el ancho de banda que necesitan sus cambios
 
 **Continuidad del negocio:**
-* Cuando el servidor principal falló, la copia de seguridad remota se activó en **7 minutos**
+* Si falla el servidor principal, la copia se inicia en el segundo servidor. El tiempo depende de la aplicación

@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: zh
-sourceHash: "1cfef41a38f86091"
+sourceHash: "3ed9b29927eeda57"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -35,7 +35,7 @@ rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image {n
 
 在两种后端上，分叉都与其来源共享未改变的数据，因此无论大小都能在几秒内就绪，并且只在发生改动时才占用额外的磁盘。模型请参见[架构](/zh/docs/architecture)。
 
-在 Ceph 后端上，仓库没有按仓库的加密，节点内存遵循 Ceph 集群自身的调优。第二台机器可以以只读方式挂接同一个数据存储，这适合读多写少的横向扩展。
+在两种后端上，每个仓库都用自己的密钥加密。其下的 Ceph 卷不会再加密一次。在 Ceph 后端上，节点内存遵循 Ceph 集群自身的调优。第二台机器可以以只读方式挂接同一个数据存储，这适合读多写少的横向扩展。
 
 ## openSUSE Leap 上的 Ceph 软件包
 

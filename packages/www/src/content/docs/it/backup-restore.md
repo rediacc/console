@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7
 language: it
-sourceHash: "b35215d4a1e09225"
+sourceHash: "d5475f5f594954ca"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -48,6 +48,8 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 4. Aggiungi `--up` per distribuire il repository dopo il trasferimento.
 
 Prima di collocare qualsiasi cosa, il ripristino prova ad aprire l'immagine assemblata con la passphrase della configurazione. Un errore non colloca nulla e mantiene il download in staging per un nuovo tentativo. `--allow-unopenable` colloca un'immagine precedente a un cambio di passphrase.
+
+I segreti salvati in Rediacc non tornano con un ripristino: ometti `--up`, reimpostali con `rdc repo secret set <repo> --key <KEY> --value - --current ""`, poi avvia il repository con `rdc repo up <repo>`. Vedi [Segreti del repository](/it/docs/repositories-secrets).
 
 | Flag | Effetto |
 |------|--------|

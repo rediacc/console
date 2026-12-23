@@ -27,7 +27,8 @@ const text: SizeItText = {
   switched: sizeIt.switched,
   gb: table.values.gb,
   free: dock.free,
-  quoted: table.enterprisePrice,
+  quoted: '$900 per license a year',
+  quotedNet: 'for businesses, without VAT',
   dockPaid: dock.paid,
   dockPaidOrFree: dock.paidOrFree,
   value: {
@@ -101,11 +102,11 @@ describe('the lines of the result', () => {
     expect(state.spoken).toContain('$8,330 a year. $797 a month if paid monthly.');
   });
 
-  it('Enterprise has words for a price and nothing under them', () => {
+  it('Enterprise shows its list price per license, and no total', () => {
     expect(at({ machines: 196 })).toMatchObject({
       amount: '',
-      quoted: 'Price on request',
-      sub: '',
+      quoted: '$900 per license a year',
+      sub: 'for businesses, without VAT',
       included: 'Limits in your quote.',
       marked: false,
     });

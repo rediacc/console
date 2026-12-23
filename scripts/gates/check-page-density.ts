@@ -39,7 +39,13 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { judgeShift, measureShift, SHIFT_VISITS, withoutBoot } from '../lib/layout-shift.ts';
+import {
+  judgeShift,
+  judgeStorage,
+  measureShift,
+  SHIFT_VISITS,
+  withoutBoot,
+} from '../lib/layout-shift.ts';
 import {
   FRAME_CONTROLS,
   FRAME_ROUTES,
@@ -440,7 +446,17 @@ async function main(): Promise<void> {
     if (!routeArg) {
       for (const visit of SHIFT_VISITS) {
         for (const vp of VIEWPORTS.filter((v) => v.label === 'mobile' || v.label === 'desktop')) {
-          const detail = judgeShift(visit, await measureShift(browser, base, visit, vp));
+          const shift = await measureShift(browser, base, visit, vp);
+          const detail = judgeShift(visit, shift);
+          const left = judgeStorage(visit, shift);
+          if (left) {
+            findings.push({
+              route: visit.route,
+              viewport: vp.label,
+              kind: 'storage',
+              detail: left,
+            });
+          }
           measured += 1;
           if (detail) {
             findings.push({ route: visit.route, viewport: vp.label, kind: 'layout-shift', detail });
@@ -603,6 +619,16 @@ async function main(): Promise<void> {
       allFired &&= caught;
       console.log(
         `  ${caught ? '\x1b[32mPASS\x1b[0m' : '\x1b[31mFAIL\x1b[0m'}  CONTROL: a block that opens only when its script runs is reported (${planted.total.toFixed(3)})`
+      );
+      // What an earlier visit stored is seen, so an empty answer means nothing was stored.
+      const remembered = SHIFT_VISITS.find(
+        (visit) => visit.stored
+      ) as (typeof SHIFT_VISITS)[number];
+      const seen = await measureShift(browser, base, remembered, VIEWPORTS[0]);
+      const told = judgeStorage({ route: remembered.route, name: 'a planted visit' }, seen) !== '';
+      allFired &&= told;
+      console.log(
+        `  ${told ? '\x1b[32mPASS\x1b[0m' : '\x1b[31mFAIL\x1b[0m'}  CONTROL: a visit that stores its size is reported (${seen.stored.join(', ')})`
       );
       for (const c of FRAME_CONTROLS) {
         const frame = await measureFrame(browser, `${base}${c.route}`, c.width, c.css);

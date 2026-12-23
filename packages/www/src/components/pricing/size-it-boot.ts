@@ -11,14 +11,7 @@
  * size-it-boot.test.ts holds it to them for every kind of opening. Server only: the client scripts never import it.
  */
 import { MAIN_COLUMNS } from './plan-table';
-import {
-  AUDIENCE_COLUMNS,
-  pairFor,
-  SIZE_IT_FIELDS,
-  SIZE_IT_MAX,
-  SIZE_KEY,
-  VIEW_KEY,
-} from './size-it';
+import { AUDIENCE_COLUMNS, pairFor, SIZE_IT_FIELDS, SIZE_IT_MAX, SIZE_KEY } from './size-it';
 
 /** What the page opens with, on the block's `data-boot`. `audience` is null for All plans. */
 export interface SizeItOpening {
@@ -42,7 +35,6 @@ const pairsIn = (columns: readonly string[]): Pairs =>
 export interface BootConfig {
   fields: readonly string[];
   max: number;
-  viewKey: string;
   sizeKey: string;
   /** The plans one person may be on as an individual. */
   alone: readonly string[];
@@ -51,7 +43,6 @@ export interface BootConfig {
 export const BOOT_CONFIG: BootConfig = {
   fields: SIZE_IT_FIELDS,
   max: SIZE_IT_MAX,
-  viewKey: VIEW_KEY,
   sizeKey: SIZE_KEY,
   alone: AUDIENCE_COLUMNS.you,
   pairs: {
@@ -83,7 +74,7 @@ export function sizeItBoot(root: HTMLElement, config: BootConfig): void {
     }
     return counts;
   };
-  const viewOf = (name: string | null) => Object.keys(config.pairs).find((view) => view === name);
+  const viewOf = (name: string) => Object.keys(config.pairs).find((view) => view === name);
   const planOf = (counts: Counts) => {
     let plan = 'enterprise';
     let least = Number.POSITIVE_INFINITY;
@@ -120,11 +111,10 @@ export function sizeItBoot(root: HTMLElement, config: BootConfig): void {
   };
 
   const address = new URLSearchParams(location.search);
-  const named = viewOf(location.hash.slice(1));
+  const chosen = viewOf(location.hash.slice(1));
   const sized = config.fields.some((field) => whole(address.get(field)) > 0);
   const size = sized ? fillIn((field) => address.get(field)) : remembered();
-  const chosen = named ?? viewOf(read(config.viewKey));
-  // A size in the address wins over a hash; a remembered one stays under the button the visitor chose.
+  // A size in the address wins over a hash; a remembered one stays under the button the hash names.
   const viewAt = (own: Counts) =>
     sized && chosen !== 'all' ? audienceOf(own) : (chosen ?? audienceOf(own));
   const view = size ? viewAt(size) : chosen || 'you';

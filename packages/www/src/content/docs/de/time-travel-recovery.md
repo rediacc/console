@@ -8,7 +8,7 @@ tags:
 subcategory: resilience
 order: 2
 language: de
-sourceHash: "c4382bcb5c49ba21"
+sourceHash: "56c06a26fc47d2f6"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -38,7 +38,7 @@ Aufgrund verlorener Daten:
 **Ergebnisse:**
 * Das Kundensupport-Team steht unter **starkem Druck**
 * Der Ruf des Unternehmens wird **schnell geschädigt**
-* Manuelle Datenwiederherstellungsbemühungen erzielen **nur 15 % Erfolg**
+* Die manuelle Datenrettung bringt **nur einen Teil der Daten** zurück
 
 **Zusätzliche Herausforderung:**
 * Um die Speicherkosten zu senken, behält das Unternehmen **nur die Backups der letzten 2 Wochen**
@@ -55,14 +55,15 @@ Hier ist das Zeitmaschinen-Setup, das Mehmet mit Rediacc aufbaut:
 * Diese Schnappschüsse decken auch die Momente unmittelbar vor dem Löschen der Daten ab
 
 ### 2. **Reise in die Vergangenheit**
-* Mehmet wählt das Datum und die Uhrzeit des Löschvorgangs in der Rediacc-Schnittstelle aus
-* Stellt in 1 Minute einen Snapshot des Systems von vor 3 Wochen auf einer neuen Instanz wieder her
+* Mehmet wählt mit `rdc backup restore --at` einen Zeitpunkt kurz vor dem Löschen
+* Der 3 Wochen alte Snapshot wird unter einem neuen Namen neben der Live-Datenbank wiederhergestellt. Wie lange das dauert, hängt von seiner Größe ab
 
 ### 3. **Vollständige Wiederherstellung**
-* Verlorene Daten werden vollständig und konsistent wiederhergestellt
+* Die wiederhergestellte Kopie enthält die gelöschten Zeilen noch. Mehmet kopiert sie zurück in die Live-Datenbank
+* Eine Wiederherstellung bringt die in Rediacc gespeicherten Secrets nicht zurück. Mehmet setzt die für die Kopie nötigen neu mit `rdc repo secret set`
 
 ## Ergebnis
 
-* Der Ruf des Unternehmens wurde **innerhalb von 24 Stunden** wiederhergestellt
-* Finanzieller Verlust wurde um **95 %** verhindert
-* Rediacc hat bewiesen, dass häufige Backups erstellt werden können, **ohne die Speicherkosten zu erhöhen**
+* Die gelöschten Zeilen sind **zurück in der Live-Datenbank**
+* Die Live-Datenbank **lief während der Wiederherstellung weiter**
+* Jeder stündliche Snapshot speicherte **nur die geänderten Daten**

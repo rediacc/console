@@ -94,7 +94,6 @@ const getStructuredData = (type: string, customData: any = {}) => {
         offers: {
           '@type': 'Offer',
           availability: 'https://schema.org/InStock',
-          priceValidUntil: '2026-12-31',
           description: 'A free license with no account, a Free plan with a free account, Professional (free if you qualify), Business, and Enterprise from a certified partner or directly from Rediacc'
         },
         ...customData
@@ -259,7 +258,7 @@ const getStructuredData = (type: string, customData: any = {}) => {
           '@type': 'Organization',
           name: 'Rediacc',
         },
-        offers: (customData.plans || []).map((plan: { name: string; price: number; description: string }) => ({
+        offers: (customData.plans || []).map((plan: { name: string; price: number; description: string; billingDuration?: string }) => ({
           '@type': 'Offer',
           name: plan.name,
           price: String(plan.price),
@@ -270,7 +269,8 @@ const getStructuredData = (type: string, customData: any = {}) => {
             '@type': 'UnitPriceSpecification',
             price: String(plan.price),
             priceCurrency: 'USD',
-            billingDuration: 'P1M',
+            billingDuration: plan.billingDuration ?? 'P1M',
+            unitText: 'license',
           },
         })),
         ...customData.additionalData,

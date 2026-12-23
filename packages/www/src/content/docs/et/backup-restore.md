@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7
 language: et
-sourceHash: "b35215d4a1e09225"
+sourceHash: "d5475f5f594954ca"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -48,6 +48,8 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 4. Lisa `--up`, et hoidla pärast ülekannet juurutada.
 
 Enne midagi paigutamist avab taastamine kokkupandud tõmmise testimiseks konfiguratsioonist pärit salafraasiga. Tõrke korral ei paigutata midagi ja allalaadimine jääb korduskatseks ettevalmistatuks. `--allow-unopenable` paigutab tõmmise enne salafraasi muutust.
+
+Rediaccis hoitud saladused taastamisega tagasi ei tule: jäta `--up` ära, sea need uuesti käsuga `rdc repo secret set <repo> --key <KEY> --value - --current ""` ja käivita siis hoidla käsuga `rdc repo up <repo>`. Vaata [Hoidla saladused](/et/docs/repositories-secrets).
 
 | Lipp | Mõju |
 |------|--------|

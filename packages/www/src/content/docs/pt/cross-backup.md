@@ -8,11 +8,11 @@ tags:
 subcategory: resilience
 order: 5
 language: pt
-sourceHash: "a565990a48aa0593"
+sourceHash: "0ae4e8eea8cdeccd"
 sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 ---
 
-> **Quando o Desastre Acontece, os Seus Dados Sobrevivem? Com a Rediacc, Sempre.**
+> **Quando o Desastre Acontece, os Seus Dados Sobrevivem? Mantenha uma Cópia Noutra Máquina.**
 
 **Nota:** Este é um **exemplo de caso de uso** que demonstra como a Rediacc pode resolver este problema. Estes cenários representam aplicações potenciais e não estudos de caso concluídos.
 
@@ -28,7 +28,7 @@ A organização tomou consciência dos riscos de fazer backup de dados **apenas 
 
 **Procura de Solução:**
 * Decide-se fazer backup de 20 TB de dados para **um servidor remoto**
-* No entanto, com métodos tradicionais, este backup demora **2 semanas** e ocupa **99,99% (dependendo do rácio de atualização dos dados totais entre snapshots)** da largura de banda
+* No entanto, uma cópia completa com métodos tradicionais demora **2 semanas** e satura a ligação
 
 ## Impacto da Crise
 
@@ -54,16 +54,16 @@ Após uma chamada de cliente:
 
 ### 3. **Preparação para Cenários de Desastre**
 * Os dados podem ser salvaguardados mesmo em servidores **intercontinentais**
-* Mesmo que a máquina principal falhe, os dados de há apenas 1 hora **ficam ativos em minutos**
+* Se a máquina principal falhar, a cópia da última execução horária pode ser iniciada na outra máquina
 
 ## Resultado
 
 **Poupança de Tempo:**
-* O tempo de backup foi reduzido de **2 semanas para uma média de 4 minutos**
-* O risco de perda de dados foi reduzido para **1 hora**
+* Depois da primeira transferência, cada execução envia **apenas os dados alterados**, e não os 20 TB de novo
+* Uma falha pode perder as alterações desde a última execução, **até 1 hora** se as execuções terminarem a tempo
 
 **Otimização de Custos:**
-* O consumo de largura de banda diminuiu **98%**
+* Cada execução horária usa apenas a largura de banda de que as suas alterações precisam
 
 **Continuidade de Negócio Ininterrupta:**
-* Quando o servidor principal falhou, o backup remoto foi ativado em **7 minutos**
+* Se o servidor principal falhar, a cópia arranca no segundo servidor. O tempo depende da aplicação

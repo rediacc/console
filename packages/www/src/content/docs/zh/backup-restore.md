@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7
 language: zh
-sourceHash: "b35215d4a1e09225"
+sourceHash: "d5475f5f594954ca"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -48,6 +48,8 @@ rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 4. 添加 `--up` 可在传输后部署仓库。
 
 在放置任何内容之前，恢复会用配置中的口令对组装好的镜像做一次试打开。失败时不会放置任何内容，已下载的数据会保留以供重试。`--allow-unopenable` 会放置口令更改之前的镜像。
+
+存储在 Rediacc 中的密钥不会随恢复一起回来：恢复时不要加 `--up`，先用 `rdc repo secret set <repo> --key <KEY> --value - --current ""` 重新设置，再用 `rdc repo up <repo>` 启动仓库。参见[仓库密钥](/zh/docs/repositories-secrets)。
 
 | 参数 | 作用 |
 |------|--------|

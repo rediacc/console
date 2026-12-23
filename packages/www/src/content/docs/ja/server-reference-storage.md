@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: ja
-sourceHash: "1cfef41a38f86091"
+sourceHash: "3ed9b29927eeda57"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -35,7 +35,7 @@ rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image {n
 
 どちらでも、フォークは変更されていないデータを元と共有するため、サイズにかかわらず数秒で準備が整い、追加のディスクは変更した分だけ使います。モデルについては、[アーキテクチャ](/ja/docs/architecture)を参照してください。
 
-Cephバックエンドでは、リポジトリごとの暗号化はなく、ノードのメモリはCephクラスター自身のチューニングに従います。2台目のマシンは同じデータストアを読み取り専用でアタッチできるため、読み取りが中心のスケールアウトに向いています。
+どちらのバックエンドでも、各リポジトリは専用の鍵で暗号化されます。その下のCephボリュームが二重に暗号化されることはありません。Cephバックエンドでは、ノードのメモリはCephクラスター自身のチューニングに従います。2台目のマシンは同じデータストアを読み取り専用でアタッチできるため、読み取りが中心のスケールアウトに向いています。
 
 ## openSUSE LeapのCephパッケージ
 
