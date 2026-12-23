@@ -22,22 +22,22 @@ Body-Sig: ee06f5c8477e68c2
 Anchor: in-diff
 Claim: The test's only Workers-only guard is a regex naming two files (entry/cloudflare.ts and detect-wasm-worker.ts), so a different Workers-only source file reached by either bundle passes, although the commit message and the test comment say the test refuses a Workers-only source file.
 Class: missing-control-test
-Resolution: open
+Resolution: not-a-bug | a cloudflare: import other than the shimmed one fails the build itself, private/account/scripts/onprem-bundle.ts:18 | d778be9d 2026-12-23T00:14:07Z
 
 ### cfd5d0dd.2 [low] tests/integration/onprem-bundle.test.ts:20
 Anchor: in-diff
 Claim: isBuiltin treats any bare import whose first path segment matches a builtin name (for example process, events, buffer or punycode) as a Node builtin, so an npm package with one of those names left external would pass the externals check.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed 730f01370352efe6796670eb64c3ad9a4fd793bd | d778be9d 2026-12-23T00:14:20Z
 
 ### cfd5d0dd.3 [low] scripts/onprem-bundle.ts:86
 Anchor: in-diff
 Claim: The CLI guard compares resolve(process.argv[1]) with the import.meta.url path; if the script is run through a symlink or a symlinked checkout the guard is false, the script exits 0 without bundling, and the failure only surfaces later as a missing dist/bundle.js.
 Class: other
-Resolution: open
+Resolution: fixed 730f01370352efe6796670eb64c3ad9a4fd793bd | d778be9d 2026-12-23T00:14:21Z
 
 ### cfd5d0dd.4 [low] scripts/onprem-bundle.ts:6
 Anchor: in-diff
 Claim: The header says both Dockerfiles run this file, but this diff changes only the root Dockerfile, which bundles only the node entry; the on-premise image's bundling is not shown as switched to this script.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: not-a-bug | both files run the script: private/account/Dockerfile:96 and Dockerfile:90 | d778be9d 2026-12-23T00:14:07Z
