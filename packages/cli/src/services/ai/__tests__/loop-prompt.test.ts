@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { HANDOFF_RULE, QUESTION_RULE, SEARCH_RULE, SYSTEM_PROMPT } from '../loop.js';
 import { estimateTokens } from '../result-view.js';
+import { ASK_USER_RULE } from '../ui-tools.js';
 
 /** The most tokens the system prompt may take, by the executor's own estimate. */
 const PROMPT_MAX_TOKENS = 700;
@@ -32,6 +33,13 @@ describe('the rules for a question', () => {
   it('say first what cannot be done, give the line, and run nothing in its place', () => {
     expect(HANDOFF_RULE).toMatch(/in your first sentence, give its rdc line/);
     expect(HANDOFF_RULE).toMatch(/never run another command in its place/);
+  });
+
+  it('ask which repository or machine is meant on a card, never in prose', () => {
+    // Asked in prose, 23 of 81 measured conversations had nothing to click and got a bare yes.
+    expect(ASK_USER_RULE).toMatch(/which repository or machine is meant/);
+    expect(ASK_USER_RULE).toMatch(/never in prose/);
+    expect(SYSTEM_PROMPT).toContain(ASK_USER_RULE);
   });
 
   it('send a permitted command to the form', () => {

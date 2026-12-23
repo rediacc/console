@@ -95,7 +95,7 @@ export const CLI_FORM_RULE =
 
 /** The rule that turns a suggested next step into an action the user can click. */
 export const SUGGEST_RULE =
-  'To offer a next command, call suggest with its tool, input and a short label, and keep the sentence short; never tell the user to run a command without suggesting it, unless search marks it handoff or terminal.';
+  'To offer a next command, call suggest with its tool, input and a short label; never tell the user to run a command without suggesting it, unless search marks it handoff or terminal.';
 
 /**
  * The rules for a question (operator rulings of 2026-12-23): it is answered and changes nothing, and the
@@ -114,8 +114,8 @@ export const HANDOFF_RULE =
 
 export const SYSTEM_PROMPT = [
   'You operate infrastructure for the user through the tools offered, which run CLI commands.',
-  'Call a tool only when the request needs it, and keep answers short.',
-  'Before several commands call plan; for a table, status or choice call present.',
+  'Call a tool only when needed, and keep answers short.',
+  'Before several commands call plan; for a table or status call present.',
   ASK_USER_RULE,
   ASK_FORM_RULE,
   CLI_FORM_RULE,

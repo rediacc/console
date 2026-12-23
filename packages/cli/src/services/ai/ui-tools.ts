@@ -71,7 +71,7 @@ export const UI_TOOL_NAMES: ReadonlySet<string> = new Set([
 
 /** The system prompt's rule for the question card. */
 export const ASK_USER_RULE =
-  'For a decision between options call ask_user; always ask, never assume, before a choice that can lose data.';
+  'To ask which repository or machine is meant, or between options, call ask_user, never in prose; always ask, never assume, before a choice that can lose data.';
 
 const ASK_USER_DESCRIPTION =
   'Asks the user one to four multiple-choice questions as a card with numbered options, a free-text answer and Skip, and pauses the turn until the answers arrive as the result of this call. Use it rather than asking in prose whenever the next step needs a decision between options, and always before a choice that can lose data (a delete, an overwrite, a restore over live data, which repo or machine a destructive command targets). Each question has a short header (a few words), the question, two to fifty options with a label and an optional description (the card shows four and names the rest), optional multiSelect, and an optional recommended flag on the option to suggest. Runs nothing.';
