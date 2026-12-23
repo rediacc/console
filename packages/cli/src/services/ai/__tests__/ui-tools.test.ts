@@ -227,8 +227,19 @@ describe('a question with more options than a card shows', () => {
     expect(event.questions[0]?.question).toMatch(/\(\+ n+4, n+5, \d+ more\)$/);
   });
 
-  it('control: thirteen options, and two of one name, are still refused', () => {
-    expect(cardOf(Array.from({ length: 13 }, (_, i) => ({ label: `m${i}` })))).toBeNull();
+  it('takes one option for each repository of a larger config', () => {
+    const options = Array.from({ length: 19 }, (_, i) => ({ label: `repo-${i}` }));
+    const event = cardOf(options, 'Which repository?') as { questions: { question: string }[] };
+    expect(event.questions[0]?.question).toBe(
+      `Which repository? (+ ${options
+        .slice(4)
+        .map((o) => o.label)
+        .join(', ')})`
+    );
+  });
+
+  it('control: a list past any reading, and two options of one name, are still refused', () => {
+    expect(cardOf(Array.from({ length: 51 }, (_, i) => ({ label: `m${i}` })))).toBeNull();
     expect(cardOf([...MACHINES, 'host-1'].map((label) => ({ label })))).toBeNull();
   });
 });
