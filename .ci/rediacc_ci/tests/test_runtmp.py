@@ -14,6 +14,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
 import uuid
 
 import pytest
@@ -380,8 +381,32 @@ def _end(child: subprocess.Popen, sig: int) -> None:
     # npx runs tsx which runs node: signal the whole session so the node process itself receives it.
     os.killpg(child.pid, sig)
     child.wait(timeout=30)
+    # npx can be reaped while the node process is still dying, and a sweep then rightly keeps its dir. Every process of the session holds this pipe, so its end is the end of all of them.
     assert child.stdout is not None
+    ended = threading.Thread(target=child.stdout.read, daemon=True)
+    ended.start()
+    ended.join(30)
+    assert not ended.is_alive(), "a process of the killed session is still alive after 30 s"
     child.stdout.close()
+
+
+def test_ending_a_child_waits_for_every_process_of_its_session() -> None:
+    """The leader goes at the signal, its own child a second later: the end is the end of both."""
+    child = subprocess.Popen(
+        [
+            "sh",
+            "-c",
+            "(trap 'sleep 1; exit 0' TERM; echo $(exec sh -c 'echo $PPID'); while :; do sleep 0.05; done) & wait",
+        ],
+        stdout=subprocess.PIPE,
+        stdin=subprocess.DEVNULL,
+        text=True,
+        start_new_session=True,
+    )
+    assert child.stdout is not None
+    lingering = int(child.stdout.readline())
+    _end(child, signal.SIGTERM)
+    assert not pathlib.Path("/proc/%d" % lingering).exists()
 
 
 def _sweep_removes_a_killed_typescript_dir(tmp_path: pathlib.Path) -> None:
