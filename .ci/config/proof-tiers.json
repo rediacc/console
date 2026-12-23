@@ -501,6 +501,32 @@
         },
         "vm": {"config": "dev", "machines": ["ops-worker"]}
       },
+      "access": {
+        "bench": {
+          "open": true,
+          "route": "`./rdc.sh --config eu-bench`; the Workers deploy with `rediacc_ci.ops.deploy_bench`; `npm run login:bench` signs in without a browser",
+          "rulings": ["ASKED:2026-12-08T05:52Z"],
+          "rules": []
+        },
+        "hostinger": {
+          "open": true,
+          "route": "`./rdc.sh --config eu-bench`, machine `hostinger`",
+          "rulings": ["ASKED:2026-12-08T05:52Z", "ASKED:2026-11-26T10:24Z"],
+          "rules": ["no data is wiped; the temporary `-rt` copy of a restore test is the only deletion"]
+        },
+        "vm": {
+          "open": true,
+          "route": "`./rdc.sh --config dev`; `vm:check` runs pinned from the proof tree",
+          "rulings": ["ASKED:2026-12-08T05:52Z", "ASKED:2026-12-21T19:58Z"],
+          "rules": []
+        },
+        "prod": {
+          "open": true,
+          "route": "bare `./rdc.sh`; edge through `npm run release:local`; never a lane of the proof cycle",
+          "rulings": ["ASKED:2026-12-17T05:50Z", "ASKED:2026-12-08T05:52Z"],
+          "rules": ["no data is wiped", "the rollback version and each D1 bookmark are recorded before a Worker deploy", "a stable deploy carries RELEASE_ASKED"]
+        }
+      },
       "checks": {
         "account-smoke": {
           "targets": ["bench"],

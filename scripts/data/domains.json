@@ -134,6 +134,17 @@
       ]
     },
     {
+      "id": "devbox-drill-facts",
+      "paths": ["scripts/dev/drill_facts.py"],
+      "home": "scripts/dev",
+      "stays": true,
+      "why": "The read-only fact gatherer behind the command that starts the hand-run live checks. It loads its slice runner from unblock_facts.py beside it, and a pytest module loads it from this path, so it stays with the other fact gatherers.",
+      "breaksIfMoved": [
+        "scripts/dev/drill_facts.py loads scripts/dev/unblock_facts.py from its own directory.",
+        ".ci/rediacc_ci/tests/test_dev_drill_facts.py loads the module from this path."
+      ]
+    },
+    {
       "id": "devbox-land-queue-stats",
       "paths": ["scripts/dev/land_queue_stats.py"],
       "home": "scripts/dev",

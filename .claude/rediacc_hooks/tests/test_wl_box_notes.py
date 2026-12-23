@@ -2,7 +2,7 @@
 
 THE FIXTURE `box_note_fixtures/evidence-prod-20261208.txt` is a copy of the production runner's evidence file of round 1121-1-20261208T1155Z (45 TICK lines), with the secret-store ids, key fingerprints, user ids and export digests redacted; the TICK lines and their reason lines are byte for byte.
 
-THE CONTROLS. A done or unknown sig, an unknown state, an empty reason, a malformed structured unblocker and a bad stamp each exit 2 and write nothing; a note whose unblocker has not moved holds (`waiting`), and the same note after its unblocker moved, or with a past `retry_after`, releases (`moved`).
+THE CONTROLS. A done or unknown sig, an unknown state, an empty reason, a malformed structured unblocker, a free-text unblocker on `blocked` and a bad stamp each exit 2 and write nothing; a note whose unblocker has not moved holds (`waiting`), and the same note after its unblocker moved, or with a past `retry_after`, releases (`moved`).
 """
 
 from __future__ import annotations
@@ -139,6 +139,58 @@ def test_box_note_refuses_and_writes_nothing(wl, args):
     assert not _ledger(wl.proj).exists()
 
 
+# ---- a `blocked` note names what a reader can check (operator order 2026-12-23) ------
+
+
+def test_box_note_blocked_refuses_free_text_and_gives_the_ready_form(wl):
+    _plant(wl.proj)
+    text = "needs a machine or repo on hostinger"
+    base = ("--box-note", wlfix.ME, REL, OPEN_SIG)
+    got = wl.cli(*base, "blocked", "--reason", "x", "--unblocker", text)
+    assert got.rc == 2, (got.out, got.err)
+    assert not _ledger(wl.proj).exists()
+    for kind in ("target:", "lease:", "item:", "box:", "time:", "push", "operator"):
+        assert kind in got.err
+    ready = [x for x in got.err.splitlines() if "not-run" in x and "target:hostinger" in x]
+    assert len(ready) == 1, got.err
+    assert "PLAN-fx.md %s not-run" % OPEN_SIG in ready[0]
+
+
+@pytest.mark.parametrize("state", ["not-run", "partial", "failed"])
+def test_box_note_other_states_still_take_free_text(tmp_path, state):
+    _plant(tmp_path)
+    row = P.note_row(tmp_path, REL, OPEN_SIG, state, "x", "deadbeef", unblocker="a quiet host")
+    assert (row["state"], row["unblocker"]) == (state, "a quiet host")
+
+
+@pytest.mark.parametrize(
+    ("text", "name"),
+    [
+        ("needs bench deploy by benchC", "target:bench"),
+        ("needs a production deploy", "target:prod"),
+        ("a vm runner", "target:vm"),
+        ("a runner that owns a machine", "target:<bench|hostinger|vm|prod>"),
+        ("a hostinger round, or a bench machine", "target:<bench|hostinger|vm|prod>"),
+    ],
+)
+def test_the_ready_form_names_the_one_target_the_text_names(tmp_path, text, name):
+    _plant(tmp_path)
+    with pytest.raises(P.PlanBoxError) as exc:
+        P.note_row(tmp_path, REL, OPEN_SIG, "blocked", "x", "deadbeef", unblocker=text)
+    assert "--unblocker %s\n" % name in str(exc.value)
+
+
+def test_box_note_accepts_a_target_and_refuses_an_unknown_one(tmp_path):
+    _plant(tmp_path)
+    for name in P.NOTE_TARGETS:
+        value = "target:" + name
+        row = P.note_row(tmp_path, REL, OPEN_SIG, "blocked", "x", "deadbeef", unblocker=value)
+        assert row["unblocker"] == value
+    for bad in ("target:mars", "target:", "target:bench now"):
+        with pytest.raises(P.PlanBoxError):
+            P.note_row(tmp_path, REL, OPEN_SIG, "not-run", "x", "deadbeef", unblocker=bad)
+
+
 # ---- what a note holds -----------------------------------------------------------
 
 
@@ -196,6 +248,70 @@ def test_time_and_retry_after(tmp_path):
 def test_unwatchable_unblockers_hold_nothing(tmp_path, unblocker):
     _plant(tmp_path)
     assert _wait(tmp_path, _note(unblocker=unblocker), rows=[]) == "free"
+
+
+def _tiers(root, targets):
+    path = pathlib.Path(root).joinpath(*P.TARGETS_REL)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    doc = targets if isinstance(targets, str) else json.dumps({"tiers": {"live": targets}})
+    path.write_text(doc, encoding="utf-8")
+
+
+def test_target_unblocker_releases_while_the_target_is_open(tmp_path):
+    _plant(tmp_path)
+    note = _note(state="not-run", unblocker="target:hostinger")
+    # No `access` entry, and no entry for the target at all, both read as open.
+    _tiers(tmp_path, {"targets": {"hostinger": {"config": "eu-bench"}}})
+    assert _wait(tmp_path, note, rows=[]) == "moved"
+    _tiers(tmp_path, {"access": {"bench": {"open": False}}})
+    assert _wait(tmp_path, note, rows=[]) == "moved"
+    assert _wait(tmp_path, _note(unblocker="target:prod"), rows=[]) == "moved"
+    _tiers(tmp_path, {"access": {"hostinger": {"open": True}}})
+    assert _wait(tmp_path, note, rows=[]) == "moved"
+
+
+def test_a_closed_target_holds_only_its_own_notes(tmp_path):
+    _plant(tmp_path)
+    _tiers(tmp_path, {"access": {"hostinger": {"open": False}}})
+    assert _wait(tmp_path, _note(unblocker="target:hostinger"), rows=[]) == "waiting"
+    assert _wait(tmp_path, _note(unblocker="target:bench"), rows=[]) == "moved"
+
+
+@pytest.mark.parametrize(
+    "targets",
+    [
+        "{not json",
+        "[]",
+        {"access": []},
+        {"access": {"hostinger": "yes"}},
+        {"access": {"hostinger": {}}},
+        {"access": {"hostinger": {"open": "true"}}},
+    ],
+)
+def test_a_malformed_access_entry_keeps_the_note(tmp_path, targets):
+    _plant(tmp_path)
+    _tiers(tmp_path, targets)
+    note = _note(unblocker="target:hostinger")
+    status, why = P.note_wait(tmp_path, note, now=NOW, rows=[])
+    assert status == "waiting"
+    assert "unknown" in why
+
+
+def test_the_real_map_reads_for_every_target():
+    root = pathlib.Path(__file__).resolve().parents[3]
+    for name in P.NOTE_TARGETS:
+        state, why = P.target_open(root, name)
+        assert state is not None, why
+        # The map states every target, so a reader looking in the wrong place shows here.
+        assert "no access entry" not in why
+
+
+def test_an_old_blocked_free_text_row_still_reads(tmp_path):
+    _plant(tmp_path)
+    old = _note(unblocker="needs a machine or repo on hostinger")
+    wait = P.note_wait(tmp_path, old, now=NOW, rows=[])
+    assert wait == ("free", "text")
+    assert "needs a machine or repo on hostinger, free" in P.note_line(old, NOW, wait)
 
 
 def test_done_pending_tick_holds_nothing(tmp_path):
@@ -279,12 +395,31 @@ def test_importer_writes_open_boxes_and_names_the_rest(tmp_path, monkeypatch):
         "TICK PLAN-fx.md#%s untouched commits=- landed=- owed=live\n"
         "  not run: already ticked\n"
     ) % (OPEN_SIG, DONE_SIG)
-    rows, skipped = P.import_notes(tmp_path, text, "deadbeef", write=False)
+    rows, skipped, lowered = P.import_notes(tmp_path, text, "deadbeef", write=False)
     assert [(r["sig"], r["state"], r["unblocker"]) for r in rows] == [(OPEN_SIG, "blocked", "push")]
     assert [s[1] for s in skipped] == ["PLAN-fx.md#%s" % DONE_SIG]
+    assert lowered == []
     assert not _ledger(tmp_path).exists()
-    rows, _ = P.import_notes(tmp_path, text, "deadbeef")
+    P.import_notes(tmp_path, text, "deadbeef")
     assert [r["reason"] for r in _rows(tmp_path)] == ["needs the pushed head"]
+
+
+def test_importer_lowers_a_blocked_free_text_row_to_not_run_and_says_so(wl):
+    _plant(wl.proj)
+    path = pathlib.Path(wl.proj) / "evidence.txt"
+    path.write_text(
+        "TICK PLAN-fx.md#%s blocked commits=- landed=- owed=live\n"
+        "  not run: this runner may not use hostinger\n" % OPEN_SIG,
+        encoding="utf-8",
+    )
+    got = wl.cli("--box-note-import", wlfix.ME, str(path))
+    assert got.rc == 0, got.err
+    rows = _rows(wl.proj)
+    assert [(r["state"], r["unblocker"]) for r in rows] == [("not-run", "owed:live")]
+    lowered = [x for x in got.out.splitlines() if "blocked -> not-run" in x]
+    assert len(lowered) == 1, got.out
+    assert "line 1 PLAN-fx.md#%s" % OPEN_SIG in lowered[0]
+    assert "owed:live" in lowered[0]
 
 
 def test_importer_cli_on_the_fixture_dry_run(wl):

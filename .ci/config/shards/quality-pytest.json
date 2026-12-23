@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-23T09:37:36.411Z",
+  "generatedAt": "2026-12-23T18:59:55.998Z",
   "legs": [
     {
       "index": 1,
@@ -1140,6 +1140,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_promote_docker_to_stable_hotfix.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_signer_lab.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_www.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_drill_facts.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_git_bounded_sweep.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_followups.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_queue_area_release.py",

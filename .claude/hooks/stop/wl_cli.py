@@ -1693,7 +1693,7 @@ def _boxrow_cli(argv):
 
 
 def _boxnote_cli(argv):
-    """`--box-note <me> <plan> <sig> <state> --reason '...' [--unblocker ...] [--next '...'] [--evidence '...'] [--retry-after ISO] [--dry-run]` (operator ruling 2026-12-08): append one `note` row for an OPEN box to agent/ledgers/plan-box-progress.jsonl through `wl_planbox.append_progress`, under its lock. The row is built by `wl_planbox.note_row`, so a done or unknown sig, an unknown state, an empty reason or a malformed unblocker exits 2 and writes nothing. NEVER COMMITS."""
+    """`--box-note <me> <plan> <sig> <state> --reason '...' [--unblocker ...] [--next '...'] [--evidence '...'] [--retry-after ISO] [--dry-run]` (operator ruling 2026-12-08): append one `note` row for an OPEN box to agent/ledgers/plan-box-progress.jsonl through `wl_planbox.append_progress`, under its lock. The row is built by `wl_planbox.note_row`, so a done or unknown sig, an unknown state, an empty reason, a malformed unblocker or a free-text unblocker on `blocked` exits 2 and writes nothing. NEVER COMMITS."""
     import wl_planbox as PB
 
     def die(msg):
@@ -1752,7 +1752,7 @@ def _boxnote_cli(argv):
 
 
 def _boxnote_import_cli(argv):
-    """`--box-note-import <me> <evidence file> [--dry-run]`: turn a runner evidence file's TICK lines and their `not run:`/`evidence:`/`close:` lines into `note` rows (`wl_planbox.import_notes`). A TICK naming a done or unknown box is skipped and named. NEVER COMMITS."""
+    """`--box-note-import <me> <evidence file> [--dry-run]`: turn a runner evidence file's TICK lines and their `not run:`/`evidence:`/`close:` lines into `note` rows (`wl_planbox.import_notes`). A TICK naming a done or unknown box is skipped and named; a `blocked` one with a free-text unblocker is written as `not-run` and named. NEVER COMMITS."""
     import wl_planbox as PB
 
     def die(msg):
@@ -1778,7 +1778,7 @@ def _boxnote_import_cli(argv):
     except OSError as exc:
         die("cannot read %s: %s" % (args[1], exc))
         return
-    rows, skipped = PB.import_notes(root, text, me[:8], write=not dry)
+    rows, skipped, lowered = PB.import_notes(root, text, me[:8], write=not dry)
     ledger = "/".join(PB.PROGRESS_REL)
     verb = "would append" if dry else "appended"
     print(
@@ -1788,6 +1788,11 @@ def _boxnote_import_cli(argv):
         print(
             "  %s#%s %s: %s"
             % (r["plan"].rsplit("/", 1)[-1], r["sig"], r["state"], r["reason"][:100])
+        )
+    for line, box, text_ in lowered:
+        print(
+            "  line %d %s: blocked -> not-run, no reader can check the unblocker %r"
+            % (line, box, text_)
         )
     for line, box, why in skipped:
         print("  skipped line %d %s: %s" % (line, box, why))
