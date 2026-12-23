@@ -1442,16 +1442,15 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 7,
-      "done": 63,
+      "open": 6,
+      "done": 64,
       "open_sigs": [
         "1c73237b",
         "1cf9dec8",
         "36de28d7",
         "4a11e2b8",
         "8d6eb5ae",
-        "c7dd1026",
-        "dba1b563"
+        "c7dd1026"
       ],
       "done_sigs": [
         "001ebe85",
@@ -1506,6 +1505,7 @@
         "c1bcaf2d",
         "cb4c2b3f",
         "dadba831",
+        "dba1b563",
         "e552c55b",
         "e57dc809",
         "e95b8bab",
@@ -3731,6 +3731,40 @@
         "8da5908f",
         "ff98bf33"
       ]
+    },
+    "agent/plans/PLAN-license-machines.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 23,
+      "done": 0,
+      "open_sigs": [
+        "083646af",
+        "0ddb02f6",
+        "0f4e6cb7",
+        "12b51578",
+        "1a4dc280",
+        "1de3d2a3",
+        "2962b123",
+        "380b3991",
+        "3bac97f7",
+        "410d3ab0",
+        "431e80c1",
+        "744f14be",
+        "75c9d281",
+        "91998caa",
+        "9b6d123c",
+        "a23363a3",
+        "add0fcc0",
+        "aebbd7e9",
+        "c1f76857",
+        "df7ae270",
+        "e2051dff",
+        "ef2a3a94",
+        "fac66836"
+      ],
+      "done_sigs": []
     },
     "agent/plans/PLAN-licensing-monthly-machines.md": {
       "status": "approved",
@@ -6405,6 +6439,25 @@
         "c0785db6",
         "db8ff811",
         "f718e856"
+      ],
+      "done_sigs": []
+    },
+    "agent/plans/PLAN-stop-hook-retro-20261223.md": {
+      "status": "ready",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 8,
+      "done": 0,
+      "open_sigs": [
+        "0290ff1b",
+        "19ba2b0c",
+        "7207cd46",
+        "77f27618",
+        "88ba1efb",
+        "bdf2c470",
+        "d9ba6df0",
+        "eeda6f58"
       ],
       "done_sigs": []
     },

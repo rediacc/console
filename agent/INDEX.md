@@ -460,7 +460,7 @@ What `--plan-why <path>` answers from. Each row is a path a compacted plan cited
 
 ## Plan census
 
-Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans block can be printed from THIS file instead of opening all 399 of them. The hook checks freshness with `stat` alone (path set plus byte size) and falls back to reading the plans, loudly, when the two disagree.
+Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans block can be printed from THIS file instead of opening all 401 of them. The hook checks freshness with `stat` alone (path set plus byte size) and falls back to reading the plans, loudly, when the two disagree.
 
 | Plan | Status | lines | open | ticked | bytes |
 |---|---|---|---|---|---|
@@ -520,7 +520,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-config-editor.md` | approved | 50 | 0 | 9 | 11750 |
 | `agent/plans/PLAN-config-modes.md` | approved | 280 | 6 | 28 | 51330 |
 | `agent/plans/PLAN-config-sealed-local.md` | approved | 210 | 0 | 10 | 26571 |
-| `agent/plans/PLAN-config-unlock-security.md` | approved | 481 | 7 | 63 | 77588 |
+| `agent/plans/PLAN-config-unlock-security.md` | approved | 482 | 6 | 64 | 77839 |
 | `agent/plans/PLAN-console-ai-assistant.md` | approved | 167 | 0 | 17 | 35271 |
 | `agent/plans/PLAN-console-ai-credits.md` | approved | 179 | 9 | 13 | 34636 |
 | `agent/plans/PLAN-console-ai-feedback.md` | approved | 103 | 0 | 9 | 18008 |
@@ -610,6 +610,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-landing-page-video-start.md` | approved | 43 | 4 | 2 | 5879 |
 | `agent/plans/PLAN-lease-backlog.md` | approved | 50 | 0 | 8 | 9040 |
 | `agent/plans/PLAN-legal-wording-consistency.md` | draft | 84 | 0 | 10 | 13912 |
+| `agent/plans/PLAN-license-machines.md` | approved | 490 | 23 | 0 | 73778 |
 | `agent/plans/PLAN-licensing-monthly-machines.md` | approved | 120 | 2 | 10 | 30996 |
 | `agent/plans/PLAN-lint-css-ci-wiring.md` | compacted | 54 | 0 | 0 | 4377 |
 | `agent/plans/PLAN-lint-rule-matrix-probe.md` | compacted | 50 | 0 | 0 | 3583 |
@@ -724,6 +725,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-stop-hook-retro-20261125.md` | ready | 214 | 1 | 5 | 19909 |
 | `agent/plans/PLAN-stop-hook-retro-20261202.md` | ready | 393 | 2 | 8 | 39173 |
 | `agent/plans/PLAN-stop-hook-retro-20261209.md` | ready | 254 | 9 | 0 | 25047 |
+| `agent/plans/PLAN-stop-hook-retro-20261223.md` | ready | 207 | 8 | 0 | 20603 |
 | `agent/plans/PLAN-stop-hook-store-status.md` | approved | 208 | 2 | 7 | 26610 |
 | `agent/plans/PLAN-stop-report-queue.md` | compacted | 38 | 0 | 0 | 2532 |
 | `agent/plans/PLAN-stripe-removal.md` | active | 41 | 3 | 2 | 5109 |
@@ -864,7 +866,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/_done/PLAN-www-solution-video-gaps.md` | done | 65 | 0 | 0 | 6663 |
 | `agent/plans/_removed/PLAN-deletion-budget.md` | removed | 418 | 28 | 0 | 55796 |
 
-399 plan(s), 337 carrying boxes. Regenerate with `npm run check:ci-plan-record -- --update`.
+401 plan(s), 339 carrying boxes. Regenerate with `npm run check:ci-plan-record -- --update`.
 
 ## Expired plans
 
