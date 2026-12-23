@@ -39,7 +39,7 @@ import time
 import uuid
 from typing import TYPE_CHECKING
 
-from rediacc_ci import log
+from rediacc_ci import log, paths
 from rediacc_ci.core import account
 from rediacc_ci.core import account_lifecycle as lifecycle
 from rediacc_ci.drills import backup_check_trigger, lib, wire
@@ -551,6 +551,10 @@ def main(argv: list[str]) -> int:
             file=sys.stderr,
         )
         return 2
+    if commit and not selftest:
+        pinned = backup_check_trigger.pinned_run(paths.repo_root(), "backup-onprem", argv, commit)
+        if pinned is not None:
+            return pinned
     drill = lib.Drill("backup-onprem", selftest=selftest, keep_work=keep_work)
     drill.commit = commit
     with lib.exit_on_signals():

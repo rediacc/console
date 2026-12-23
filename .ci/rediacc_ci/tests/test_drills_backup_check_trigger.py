@@ -6,7 +6,9 @@ Fixture repositories are real: a console repo with `private/renet` and `private/
 from __future__ import annotations
 
 import fnmatch
+import json
 import pathlib
+import shutil
 import subprocess
 import sys
 import types
@@ -902,6 +904,8 @@ def test_the_runners_take_a_commit_flag(monkeypatch):
     monkeypatch.setattr(backup.Backup, "run_all", _passing_run_all)
     monkeypatch.setattr(backup.Backup, "teardown_hook", lambda _self: None)
     monkeypatch.setattr(bct, "record_drill", lambda *args: seen.append(args[0].commit))
+    # The checkout sits at the commit, so both run in place.
+    monkeypatch.setattr(bct, "pinned_run", lambda *_args: None)
     assert backup.main(["--legs", "a", "--commit", "abc123"]) == 0
     monkeypatch.setattr(
         backup_onprem.OnPrem, "__init__", lambda self, drill: setattr(self, "d", drill)
@@ -909,3 +913,109 @@ def test_the_runners_take_a_commit_flag(monkeypatch):
     monkeypatch.setattr(backup_onprem.OnPrem, "run_all", _passing_run_all)
     assert backup_onprem.main(["--commit", "def456"]) == 0
     assert seen == ["abc123", "def456"]
+
+
+# --- `--commit` runs the drill at the commit it names (2026-12-23) --------------------------------------------------
+
+
+def _pinned_world(tmp_path):
+    """A live checkout one commit past `pin`, and the kept clone sitting at `pin`."""
+    w = World(tmp_path / "live")
+    pin = w.commit("tested")
+    _write(w.root, CONSOLE_FILE, "export const a = 2;\n")
+    w.commit("later")
+    clone = tmp_path / "clone"
+    _git(tmp_path, "clone", "-q", str(w.root), str(clone))
+    _git(clone, "checkout", "-q", "--detach", pin)
+    env = {**ENV, "CI_QUICK_CLONE_DIR": str(clone), "SEEN": str(w.root / "x")}
+    return w, pin, clone, env
+
+
+def _clone_drill(world, clone, tree, calls, *, rc=0, finished="2999-01-01T00:00:00Z", failed=False):
+    """A stand-in for the clone's `run.sh drill`: it notes the call and leaves the receipt a run would leave, a real one but for its tree, time and status."""
+    body = json.loads(_record(world).read_text(encoding="utf-8"))
+    shutil.rmtree(bct.receipt_dir(world.root))
+    body.update(tree=tree, finishedAt=finished)
+    if failed:
+        body.update(status=bct.FAILED, reason={"class": "assertions-failed", "detail": "1 of 2"})
+
+    def run(argv, **kw):
+        calls.append((argv, kw))
+        out = bct.receipt_dir(clone)
+        out.mkdir(parents=True, exist_ok=True)
+        (out / bct.LATEST).write_text(json.dumps(body), encoding="utf-8")
+        return types.SimpleNamespace(returncode=rc)
+
+    return run
+
+
+def test_a_pinned_drill_runs_in_the_clone_and_files_its_receipt_in_the_live_checkout(tmp_path):
+    w, pin, clone, env = _pinned_world(tmp_path)
+    calls = []
+    rc = bct.pinned_run(
+        w.root,
+        "backup",
+        ["--legs", "a,p", "--commit", pin[:10], "--keep-work"],
+        pin[:10],
+        environ=env,
+        run=_clone_drill(w, clone, w.tree(pin), calls),
+    )
+    assert rc == 0
+    (argv, kw) = calls[0]
+    assert argv == [str(clone / "run.sh"), "drill", "backup", "--legs", "a,p", "--keep-work"]
+    assert kw["cwd"] == str(clone)
+    assert kw["env"]["SEEN"] == str(clone / "x"), "no variable may name the live checkout"
+    filed = bct.read_latest(w.root)
+    assert filed["tree"] == w.tree(pin) != w.tree()
+    assert filed["status"] == bct.VERIFIED
+    assert (bct.receipt_dir(w.root) / f"{w.tree(pin)}.json").is_file()
+
+
+def test_a_red_pinned_drill_keeps_its_exit_and_files_the_red_receipt(tmp_path):
+    w, pin, clone, env = _pinned_world(tmp_path)
+    run = _clone_drill(w, clone, w.tree(pin), [], rc=1, failed=True)
+    assert bct.pinned_run(w.root, "backup", ["--commit", pin], pin, environ=env, run=run) == 1
+    assert bct.read_latest(w.root)["status"] == bct.FAILED
+
+
+@pytest.mark.parametrize("fault", ["another-tree", "older"])
+def test_a_receipt_that_is_not_this_runs_is_never_filed(tmp_path, capsys, fault):
+    w, pin, clone, env = _pinned_world(tmp_path)
+    tree = w.tree() if fault == "another-tree" else w.tree(pin)
+    finished = "2000-01-01T00:00:00Z" if fault == "older" else "2999-01-01T00:00:00Z"
+    run = _clone_drill(w, clone, tree, [], finished=finished)
+    assert bct.pinned_run(w.root, "backup", ["--commit", pin], pin, environ=env, run=run) == 1
+    assert bct.read_latest(w.root) is None
+    assert "no receipt was filed here" in capsys.readouterr().err
+
+
+def test_a_clone_at_another_commit_is_refused_and_runs_nothing(tmp_path, capsys):
+    w, pin, clone, env = _pinned_world(tmp_path)
+    _git(clone, "checkout", "-q", "--detach", w.seed)
+    calls = []
+    run = _clone_drill(w, clone, w.tree(pin), calls)
+    assert bct.pinned_run(w.root, "backup", ["--commit", pin], pin, environ=env, run=run) == 1
+    assert calls == []
+    assert "REFUSED" in capsys.readouterr().err
+
+
+def test_a_checkout_at_the_commit_runs_in_place(tmp_path):
+    w, _pin, clone, env = _pinned_world(tmp_path)
+    head = _git(w.root, "rev-parse", "HEAD")
+    calls = []
+    run = _clone_drill(w, clone, w.tree(), calls)
+    assert bct.pinned_run(w.root, "backup", ["--commit", head], head, environ=env, run=run) is None
+    assert calls == []
+
+
+@pytest.mark.parametrize(("module", "name"), [(backup, "backup"), (backup_onprem, "backup-onprem")])
+def test_both_drills_hand_a_pinned_run_over(monkeypatch, module, name):
+    seen = []
+
+    def pinned(_root, drill, argv, commit):
+        seen.append((drill, list(argv), commit))
+        return 7
+
+    monkeypatch.setattr(bct, "pinned_run", pinned)
+    assert module.main(["--commit", "abc1234"]) == 7
+    assert seen == [(name, ["--commit", "abc1234"], "abc1234")]

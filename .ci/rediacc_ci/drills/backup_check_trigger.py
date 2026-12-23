@@ -30,10 +30,12 @@ import dataclasses
 import datetime
 import fnmatch
 import hashlib
+import importlib
 import json
 import os
 import pathlib
 import re
+import subprocess
 import sys
 import tempfile
 import time
@@ -42,7 +44,7 @@ from typing import TYPE_CHECKING, Any
 from rediacc_ci.proof import surfaces as vmt
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Sequence
+    from collections.abc import Callable, Iterable, Mapping, Sequence
 
 RENET_SUBMODULE = vmt.RENET_SUBMODULE
 ACCOUNT_SUBMODULE = vmt.ACCOUNT_SUBMODULE
@@ -455,6 +457,95 @@ def record(
         "finishedAt": finished_at,
     }
     return write(root, receipt)
+
+
+def without_commit(argv: Sequence[str]) -> list[str]:
+    """`argv` without `--commit <sha>`, for the run inside the pinned clone, which sits at that commit."""
+    out: list[str] = []
+    skip = False
+    for arg in argv:
+        if skip:
+            skip = False
+        elif arg == "--commit":
+            skip = True
+        else:
+            out.append(arg)
+    return out
+
+
+def pinned_run(
+    live: pathlib.Path,
+    name: str,
+    argv: Sequence[str],
+    commit: str,
+    *,
+    environ: Mapping[str, str] | None = None,
+    run: Callable[..., Any] = subprocess.run,
+) -> int | None:
+    """`drill <name> --commit <sha>`: run the drill in the kept clone that sits at `sha` and file the clone's receipt here. None when `live` itself sits at that commit, so the caller runs it in place.
+
+    A drill tests the code of the checkout it runs in. Until 2026-12-23 `--commit` only named the tree on the receipt while the servers ran this checkout's code; `record` then kept such a receipt from ever being VERIFIED, so an hour of drill proved nothing for either commit. The clone, its lock and its environment are those of `vm:check --commit` (vm_check.py `resolve_pin`), and the clone is moved to a commit by `npm run ci:quick -- --commit <sha>`.
+    """
+    vm_check = importlib.import_module("rediacc_ci.drills.vm_check")
+    env = os.environ if environ is None else environ
+    try:
+        sha = _pin(live, commit)
+    except ValueError as exc:
+        print(f"drill {name}: REFUSED: {exc}", file=sys.stderr)
+        return 2
+    if make_git(live)(["rev-parse", "HEAD"]) == sha:
+        return None
+    pin = vm_check.resolve_pin(live, sha, env)
+    if isinstance(pin, str):
+        print(f"drill {name}: REFUSED: {pin}", file=sys.stderr)
+        return 1
+    clone = pin[0]
+    lock = vm_check.hold_clone_lock(clone)
+    if isinstance(lock, str):
+        print(f"drill {name}: REFUSED: {lock}", file=sys.stderr)
+        return 1
+    try:
+        if vm_check.resolve_pin(live, sha, env) != pin:
+            print(
+                f"drill {name}: REFUSED: the kept clone moved while this run took its lock",
+                file=sys.stderr,
+            )
+            return 1
+        started = _iso(time.time())
+        print(f"drill {name}: running in {clone} at {sha[:12]}", file=sys.stderr)
+        rc = run(
+            [str(clone / "run.sh"), "drill", name, *without_commit(argv)],
+            cwd=str(clone),
+            env=vm_check.clone_environ(env, live, clone),
+            check=False,
+        ).returncode
+        why = publish_pinned(live, clone, sha, started)
+    finally:
+        vm_check.release_clone_lock(lock)
+    if why:
+        print(f"drill {name}: no receipt was filed here: {why}", file=sys.stderr)
+        return rc or 1
+    return rc
+
+
+def publish_pinned(live: pathlib.Path, clone: pathlib.Path, sha: str, started: str) -> str:
+    """File the receipt the clone's drill just wrote in `live`, unchanged, or say why not. It must name the tree of `sha` and have ended after `started`: an older receipt in the clone says nothing about this run."""
+    receipt = read_latest(clone)
+    if not isinstance(receipt, dict):
+        return "the clone holds no receipt"
+    tree = make_git(live)(["rev-parse", f"{sha}^{{tree}}"])
+    if not tree or receipt.get("tree") != tree:
+        return (
+            f"the clone's receipt names tree {str(receipt.get('tree'))[:12]}, not {str(tree)[:12]}"
+        )
+    if str(receipt.get("finishedAt") or "") < started:
+        return "the clone's receipt is older than this run"
+    path = write(live, receipt)
+    print(
+        f"backup-check: receipt {receipt.get('status')} for tree {tree[:12]} filed at {path}",
+        file=sys.stderr,
+    )
+    return ""
 
 
 LEGS_HALF = "legs"

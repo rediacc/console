@@ -43,7 +43,7 @@ import urllib.parse
 import uuid
 from typing import TYPE_CHECKING
 
-from rediacc_ci import log
+from rediacc_ci import log, paths
 from rediacc_ci.core import dockerx
 from rediacc_ci.core.ops_fleet import rdc_ops
 from rediacc_ci.drills import (
@@ -3517,6 +3517,10 @@ def main(argv: list[str]) -> int:
         for line in problems:
             log.error(line)
         return 1
+    if opts.commit and not selftest:
+        pinned = backup_check_trigger.pinned_run(paths.repo_root(), "backup", argv, opts.commit)
+        if pinned is not None:
+            return pinned
     drill = BackupDrill("backup", selftest=selftest, keep_work=keep_work)
     drill.commit = opts.commit
     with lib.exit_on_signals():
