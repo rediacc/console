@@ -36,6 +36,7 @@ import {
   type ToolSet,
 } from 'ai';
 import { clearConsumedToolResults } from './context-trim.js';
+import { DocsLinks } from './docs-links.js';
 import {
   UNVERIFIED_CARD_ID,
   UNVERIFIED_TEXT,
@@ -54,7 +55,7 @@ import {
 import { rediaccErrorEvent } from './rediacc-provider.js';
 import { afterRepeats, repeatStateOf, spokenOf, withoutRawCalls } from './repeat-stop.js';
 import { RESULT_QUERY_TOOL } from './result-query.js';
-import { SEARCH_TOOL } from './search/tool.js';
+import { docsPages, SEARCH_TOOL } from './search/tool.js';
 import { SuggestionBudget } from './suggest.js';
 import { approvalResultOf, stopOnApproval, toolResultEventOf } from './tools.js';
 import { clockLine } from './turn-clock.js';
@@ -261,6 +262,8 @@ class TurnFold {
   private readonly wrote = new Set<true>();
   /** The reply's text so far, for the unverified-facts guard. */
   private text = '';
+  /** Takes made-up docs links out of the reply (docs-links.ts); absent when the pages are not known. */
+  links: DocsLinks | undefined;
   /** Whether the turn called a command tool (not a UI tool). */
   private calledTool = false;
   /** The offer decisions of failed runs, settled by {@link settled} once the stream ends. */
@@ -284,6 +287,8 @@ class TurnFold {
 
   part(part: StreamPart): void {
     const { emit } = this.input;
+    // No more text follows a link that has begun once anything else comes.
+    if (part.type !== 'text-delta') this.show(this.links?.flush() ?? '');
     switch (part.type) {
       case 'start-step':
         this.callStartedAt = Date.now();
@@ -357,6 +362,7 @@ class TurnFold {
 
   /** A turn that threw: the call in flight failed, unless a stream error already told it. */
   thrown(error: unknown): void {
+    this.show(this.links?.flush() ?? '');
     if (this.failedCalls === 0) this.modelCall('error');
     this.input.emit(errorEvent(error));
   }
@@ -406,6 +412,7 @@ class TurnFold {
   private say(text: string): void {
     this.textStart();
     this.textDelta(text);
+    this.show(this.links?.flush() ?? '');
   }
 
   /** Two text blocks of one turn (before and after a tool step) used to run together mid-sentence. */
@@ -423,6 +430,12 @@ class TurnFold {
       this.wrote.add(true);
       this.stepSpoke = true;
     }
+    this.show(this.links ? this.links.push(text) : text);
+  }
+
+  /** Send text to the page. */
+  private show(text: string): void {
+    if (text === '') return;
     this.text += text;
     this.input.emit({ type: 'text_delta', text });
   }
@@ -700,6 +713,8 @@ export async function runAiTurn(input: AiTurnInput): Promise<void> {
   // The tool messages this turn's steps cleared, so a cleared result is never sent whole again.
   const cleared = new Set<number>();
   try {
+    const pages = await docsPages();
+    if (pages) fold.links = new DocsLinks(pages);
     const clock = clockLine(input.now ?? new Date(), input.utcOffsetMinutes);
     const prompt = withLedger(input.messages, [clock, input.context].filter(Boolean).join('\n\n'));
     const result = streamText({

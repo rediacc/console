@@ -30,6 +30,8 @@ export interface Found {
 }
 
 export interface KnowledgeSearch {
+  /** The names of all docs pages. */
+  pages(): Promise<ReadonlySet<string>>;
   search(query: string, kind?: SearchKind): Promise<Found>;
 }
 
@@ -59,6 +61,12 @@ function commandText(entry: CommandEntry): string {
 function docText(entry: DocEntry): string {
   return [entry.title, entry.heading, entry.heading, entry.text].join('\n');
 }
+
+/** Docs pages the index leaves out (build-search-index.ts `SKIPPED_DOCS`): they exist all the same. */
+const UNINDEXED_PAGES = ['cli-application'];
+
+/** The name of the page a chunk's `/en/docs/<name>#<heading>` is on. */
+const pageOf = (url: string): string => url.replace(/#.*$/, '').replace(/^.*\//, '');
 
 function load(index: SearchIndex): Loaded {
   return {
@@ -95,6 +103,10 @@ export function createKnowledgeSearch(read: () => Promise<unknown>): KnowledgeSe
     return loading;
   };
   return {
+    async pages() {
+      const { docs } = await loaded();
+      return new Set([...UNINDEXED_PAGES, ...docs.entries.map(({ url }) => pageOf(url))]);
+    },
     async search(query, kind = 'any') {
       const shelves = await loaded();
       const shown = SHOWN[kind];

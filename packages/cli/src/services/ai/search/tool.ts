@@ -26,6 +26,10 @@ const knowledge = createKnowledgeSearch(async () => {
   return module.default;
 });
 
+/** The names of all docs pages, or undefined when the index cannot be read: then no link is judged. */
+export const docsPages = (): Promise<ReadonlySet<string> | undefined> =>
+  knowledge.pages().catch(() => undefined);
+
 /**
  * The `search` tool. Its hits come from the index built into the CLI, public text with no value of a user in
  * it, so they are not redacted: the redactor hid `--key <KEY>` in the very line a person is to run. The
