@@ -122,20 +122,21 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 9,
-      "done": 0,
+      "open": 6,
+      "done": 3,
       "open_sigs": [
         "00eb26e1",
-        "1f033d9f",
-        "4dfd525c",
         "70735f6e",
         "71a36f15",
         "b7546c98",
         "b85ca19a",
-        "cc6fac55",
-        "d0bb8198"
+        "cc6fac55"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "1f033d9f",
+        "4dfd525c",
+        "d0bb8198"
+      ]
     },
     "agent/plans/PLAN-agent-hints-implementation.md": {
       "status": "compacted",
