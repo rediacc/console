@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T05:56:48.345Z",
+  "generatedAt": "2026-12-23T21:55:49.706Z",
   "baseUrl": "https://media.rediacc.com",
   "tutorials": {
     "tutorial-add-server": {
@@ -7778,14 +7778,14 @@
       "ar": {
         "mp4": {
           "path": "videos/solutions/ar/encryption.mp4",
-          "size": 11481051,
-          "sha256": "9396964cdc55222c7560e5ef39fb275c1d3930be7cd4acbd9a8f3974e2f500f0",
+          "size": 11473934,
+          "sha256": "778c6bc3c9ec0a43d515aba50164b39a3eeaf0daa8af788c3ba41ac3bae1a3f6",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/ar/encryption.vertical.mp4",
-          "size": 10069663,
-          "sha256": "437d2af5df12b2191fa372565925c8c20ef837fcc1bb338bbf12e8dc501876bd"
+          "size": 10031563,
+          "sha256": "c69dc51ce82a84e9882d32502fe8ade59a6d347ad687adac3dea37dbc1d7fd87"
         },
         "poster": {
           "path": "videos/solutions/ar/encryption.poster.jpg",
@@ -7796,32 +7796,32 @@
       "de": {
         "mp4": {
           "path": "videos/solutions/de/encryption.mp4",
-          "size": 10675245,
-          "sha256": "de6058ac3dfabaf1094ff89ea3af0570ea965d6ed3c01cfec9b9a589dd5596f9",
+          "size": 10722371,
+          "sha256": "dd215810e813df76f298c0ba93d5cadfded3c18e2aee3f5c148695fdb88f1deb",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/de/encryption.vertical.mp4",
-          "size": 9466360,
-          "sha256": "12a47f8b831a091ca61fea11833f31624a7fc21bd0b2093f7defa0d1de9c37fe"
+          "size": 9468314,
+          "sha256": "5d4707983f8da6ae6d1dcab77be0079fef7ee93f24514ae120beaf467784ce23"
         },
         "poster": {
           "path": "videos/solutions/de/encryption.poster.jpg",
-          "size": 68781,
-          "sha256": "4ece37fa8bfeb4de573b883d19264d5d2d3a823e5d505ce6ca62e49948289b41"
+          "size": 68797,
+          "sha256": "5b59512176979c6be6e08a1fcd398e7ca66daf1afdaff975efee5f17bf89cd5a"
         }
       },
       "en": {
         "mp4": {
           "path": "videos/solutions/en/encryption.mp4",
-          "size": 9482574,
-          "sha256": "8cfb2058bf0f6fe1eaa5c15f7efc245dd926ff49f575ad5c2d5b131b61efe36e",
+          "size": 9484670,
+          "sha256": "621506e7e5430eeb9e72397673938474375c614b40f014b05dd69d85f11ea370",
           "engine": "ming"
         },
         "vertical": {
           "path": "videos/solutions/en/encryption.vertical.mp4",
-          "size": 8241389,
-          "sha256": "de48aef5803f9d9268f97c6124a3f767f12e798f9a0f561541b117e5f55f38f1"
+          "size": 8243558,
+          "sha256": "60e0235ca3f06c69c87cef28e7c69f988ff00d0a3c1c5e71ca676ed2201ea3ca"
         },
         "poster": {
           "path": "videos/solutions/en/encryption.poster.jpg",
@@ -7832,14 +7832,14 @@
       "es": {
         "mp4": {
           "path": "videos/solutions/es/encryption.mp4",
-          "size": 9816352,
-          "sha256": "01fe03cc5360edd4f54ccd4065f6d2415a562c5e4abbee084686fc8cdec4815a",
+          "size": 9817080,
+          "sha256": "362a592582c4f71767bd338841a46c8ac3675252670e9ed50d75b12165071008",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/es/encryption.vertical.mp4",
-          "size": 8572618,
-          "sha256": "f727f549d6c10b3300fc6324b3f5dcc431eca2f27e992ee66903f89e65aebcba"
+          "size": 8573223,
+          "sha256": "f0fe9c9d3ee79e5deb03bad459b7bb58ceb9980fd2a6b1010c868b10662d278a"
         },
         "poster": {
           "path": "videos/solutions/es/encryption.poster.jpg",
@@ -7850,14 +7850,14 @@
       "et": {
         "mp4": {
           "path": "videos/solutions/et/encryption.mp4",
-          "size": 9564250,
-          "sha256": "539f25cc7b41baf6838d8d00342ae343714d7fb4fa56f731733e326538c872a8",
+          "size": 9545615,
+          "sha256": "49c46843fbea61b99948e0a38b7236b2ba529c78f2fbd65a459ef2ea1badb323",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/et/encryption.vertical.mp4",
-          "size": 8288382,
-          "sha256": "22c7a3e81831fa918fb5d8325529a98986f19bec321b137aaaae238c36449f8f"
+          "size": 8272976,
+          "sha256": "6902fad8fc35af1a9046baea0e41dc9dd2474513f49d69d4a03c0967fbf611c7"
         },
         "poster": {
           "path": "videos/solutions/et/encryption.poster.jpg",
@@ -7868,14 +7868,14 @@
       "fr": {
         "mp4": {
           "path": "videos/solutions/fr/encryption.mp4",
-          "size": 10014626,
-          "sha256": "2620998929c55ac68c8494dc6c673c717cc3560ca589be9c778e3aa9820ed0b8",
+          "size": 10012968,
+          "sha256": "9511fa51d8b94ae814bee49e2a8c83d191b8fbafb927bd512690aab489306322",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/fr/encryption.vertical.mp4",
-          "size": 8707469,
-          "sha256": "913b23c41737e0b9fc90e36accddf5ea018252c860a701f41a0a8e8c71871f1b"
+          "size": 8707522,
+          "sha256": "a29dd8950f443df310a8af351eb9377226b6152a24766647bfad62cffed2f5fc"
         },
         "poster": {
           "path": "videos/solutions/fr/encryption.poster.jpg",
@@ -7886,14 +7886,14 @@
       "it": {
         "mp4": {
           "path": "videos/solutions/it/encryption.mp4",
-          "size": 9623126,
-          "sha256": "f6e6359398880085638af2e4456c973d8212aa90af1f7d749ef5a7a99fd34d51",
+          "size": 9619193,
+          "sha256": "829b2ff16f7a0472c608a709edeecbe23e9fbaf82a4a52c69d8a02d759f33485",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/it/encryption.vertical.mp4",
-          "size": 8319570,
-          "sha256": "512cacd0d937cc5ed35fa38bea2ef893c783d7a261aafb83427c9abda02ca9bc"
+          "size": 8320012,
+          "sha256": "36c260a35436e5b7b9e2a0b53b5b8c24b45c99c24181d54e94b40bd6d4c706f6"
         },
         "poster": {
           "path": "videos/solutions/it/encryption.poster.jpg",
@@ -7904,32 +7904,32 @@
       "ja": {
         "mp4": {
           "path": "videos/solutions/ja/encryption.mp4",
-          "size": 11076417,
-          "sha256": "e82d54e120f8b4b0fff6f093e737d36e59131e8666fa5bdac58e5029655c37b7",
+          "size": 10867523,
+          "sha256": "7b2cce946c40802af18427205e3ca90373c665c2009ecb048a41c60e23f9cf3b",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/ja/encryption.vertical.mp4",
-          "size": 9555304,
-          "sha256": "5823e98ebb7ff97951e3748af21c3f362d7fcfa8c3c738b75d7f56db80dc7c2b"
+          "size": 9476975,
+          "sha256": "921c3b09a9530bcaf1ac53cf63153e2d5238db95f3fa659a60347f2becfb134c"
         },
         "poster": {
           "path": "videos/solutions/ja/encryption.poster.jpg",
-          "size": 59590,
-          "sha256": "67ae5fe29bede5800880caa4a3ddf206b100d34ebbb57c7037a0b97ee6e16838"
+          "size": 59510,
+          "sha256": "e71dedd6a1b830ac55c65ec3ac647571762a4be5e9644fea3f859b1c44430f02"
         }
       },
       "ko": {
         "mp4": {
           "path": "videos/solutions/ko/encryption.mp4",
-          "size": 9746517,
-          "sha256": "ffa7814ea42fd7898b46ee9ee46e7a27dbc888c70e5d9dd0df0efd4904c62fc4",
+          "size": 9747191,
+          "sha256": "308d2dd98954443940b5fb694c3640770ff29fc3a7be407487316fbf5febd1ac",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/ko/encryption.vertical.mp4",
-          "size": 8379433,
-          "sha256": "dc0bb6d4bb716470c3ea2674ba88b59742b4aea7ac745e5653b9d3771bf68c54"
+          "size": 8380262,
+          "sha256": "6a69802b9caee72a6521e98bf08d68060d9dc48fa39dbf89f1ed51208115c996"
         },
         "poster": {
           "path": "videos/solutions/ko/encryption.poster.jpg",
@@ -7940,50 +7940,50 @@
       "pt": {
         "mp4": {
           "path": "videos/solutions/pt/encryption.mp4",
-          "size": 11683241,
-          "sha256": "46865b25c9c09b2326cf0321e77dd730d0e4f421eea624d82320a32d99c93356",
+          "size": 11686185,
+          "sha256": "ab8c46e92eb955c743afbfd2435d8052a3d98d7cfed2c11ba7fb8649240999f2",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/pt/encryption.vertical.mp4",
-          "size": 10420365,
-          "sha256": "55f2d96f850428d8956676b14022c97e86354e9884befeddc9e95469b85fe071"
+          "size": 10421461,
+          "sha256": "a85d09916f57ed043f0ae74631a152db643319e2b38fffc262eca280a0ed3fce"
         },
         "poster": {
           "path": "videos/solutions/pt/encryption.poster.jpg",
-          "size": 68275,
-          "sha256": "80b17acbb3b107f24d675d512a667598fcb64d818e7964c6c2e2f6a469d8a921"
+          "size": 68306,
+          "sha256": "7dfb8b8e5c945ad3e809a200dd14cc4f5a330654d27c7f0a28ee4ee54ecb616f"
         }
       },
       "ru": {
         "mp4": {
           "path": "videos/solutions/ru/encryption.mp4",
-          "size": 11184617,
-          "sha256": "01f9287e71b613dadccb74415c46e9ffe1144595c63a8e312cb00518acc9aa00",
+          "size": 11144200,
+          "sha256": "0a06299eef8ae4febe2e6131d6e63f15380cf234914c2381b873d01ff37e8145",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/ru/encryption.vertical.mp4",
-          "size": 9786886,
-          "sha256": "09bafcf47395249fbab55c57e7d0f82483a54a139f98228a75691a8b06eb602a"
+          "size": 9787405,
+          "sha256": "84c0412c08f8d0ed7187853e08984af48e3f9652004a88727c942c681e000c33"
         },
         "poster": {
           "path": "videos/solutions/ru/encryption.poster.jpg",
-          "size": 66413,
-          "sha256": "0e00fa6fa08523b9112d2e929e3a0f7750b41e420b3b4e6f7e4e7dff4e70906a"
+          "size": 66320,
+          "sha256": "313fa3b29cf5295cfd9f02f446ad0a5aef75612d8133f4fe22ce283fe731ae0b"
         }
       },
       "tr": {
         "mp4": {
           "path": "videos/solutions/tr/encryption.mp4",
-          "size": 9447300,
-          "sha256": "fa54ddf8a05eb0550f3426054cfb9a5af3729aff0efbd8376e2270c4fc279504",
+          "size": 9436349,
+          "sha256": "0be5b14d3ac65d94894c01ebbd2702e713083a5cbc4a6018de85079a29290b55",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/tr/encryption.vertical.mp4",
-          "size": 8178240,
-          "sha256": "495ae4b54fa513055e9702f3295f1ae788937949fa422a88e766d542ab402d79"
+          "size": 6850255,
+          "sha256": "9b9afda31b00c9266e6f08e1b2c0a432e5de0306c70fe1c23ece3c68f8be8f14"
         },
         "poster": {
           "path": "videos/solutions/tr/encryption.poster.jpg",
@@ -7994,19 +7994,19 @@
       "zh": {
         "mp4": {
           "path": "videos/solutions/zh/encryption.mp4",
-          "size": 8894298,
-          "sha256": "1ea70328f526b352cf735bce42e3e5f0b3eedc543ecf15b19071ba4cec5a2f24",
+          "size": 8816648,
+          "sha256": "5179b781c442b074c815a2d274dc5763ba485435f7d015a25f8ec8c369c6b2ad",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/zh/encryption.vertical.mp4",
-          "size": 7568738,
-          "sha256": "ab9aecb3756221e97525d010e736ae6199a9920d77ef19bcbff688f6897df131"
+          "size": 7517388,
+          "sha256": "b4a66d391b5acb66ead49af528cdb46a0fc68ce7eda446f331c850735d0b7844"
         },
         "poster": {
           "path": "videos/solutions/zh/encryption.poster.jpg",
-          "size": 109585,
-          "sha256": "b8b313030e5e07b8cc878af02be8ccb813e3a3193ec90330c18c43c6690f9c5f"
+          "size": 109685,
+          "sha256": "afb98d74575d14099f08410bc95dd3123468e49f916fb822953dc5eee87eb135"
         }
       }
     },
@@ -8014,14 +8014,14 @@
       "ar": {
         "mp4": {
           "path": "videos/solutions/ar/environment-cloning.mp4",
-          "size": 11051390,
-          "sha256": "c39ccc76cff61612d1fd061ee2fab905132eb1edbaecdd65f39ad189f9517ffd",
+          "size": 11002101,
+          "sha256": "b8c01c0aaaf92f84fcd3fb0a2ea121d84363c1ef267e1ac4c1615791835e0756",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/ar/environment-cloning.vertical.mp4",
-          "size": 9601065,
-          "sha256": "3c9d293d413abf10fffff1d7bbb2e72d2a61bed79f2c3d0221b8a2971a12143b"
+          "size": 9544334,
+          "sha256": "b10f0bac4806428841eba8e1daffc6b74d4e9a9906893590876f46a0a0ee0b1a"
         },
         "poster": {
           "path": "videos/solutions/ar/environment-cloning.poster.jpg",
@@ -8032,32 +8032,32 @@
       "de": {
         "mp4": {
           "path": "videos/solutions/de/environment-cloning.mp4",
-          "size": 8946515,
-          "sha256": "b681cdf86bdc0d9fcea390ae12b9911a25696527af1dd91b80877482752e8189",
+          "size": 11035332,
+          "sha256": "6db818c21f23ae9029751a06467c169761efaf0080eed6921939f6543e752f6c",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/de/environment-cloning.vertical.mp4",
-          "size": 7722445,
-          "sha256": "f69c991b677b2a51b0ceea357f025c1362ec4fd27158f865cd3bb84b9cb2e42d"
+          "size": 9422412,
+          "sha256": "16db154c102f848ffb64eafc931ec2772612f08b38a3751d3c9fa6a4b37dddb5"
         },
         "poster": {
           "path": "videos/solutions/de/environment-cloning.poster.jpg",
-          "size": 64546,
-          "sha256": "98985f41ba20719a76befd0a552ac527c1395e10539f4753d05d726c99692cbe"
+          "size": 66373,
+          "sha256": "e864011ef0e4bdca6a486f44db44c9e42f5eea6f835c47a43024bfbb3393ea2b"
         }
       },
       "en": {
         "mp4": {
           "path": "videos/solutions/en/environment-cloning.mp4",
-          "size": 10290819,
-          "sha256": "36119960da5adc18590fb9f3fbd5d720bf429a6caa67336957255d19a52a9d56",
+          "size": 10257494,
+          "sha256": "74eba21764587db98fe3348dfc9d9a062a3c50387fead9b6b6f2eff7273ccea0",
           "engine": "ming"
         },
         "vertical": {
           "path": "videos/solutions/en/environment-cloning.vertical.mp4",
-          "size": 8732832,
-          "sha256": "bd9610ba9b0855acd7c195c64745809d59d9909a0287305a17069d223d99c45b"
+          "size": 8700789,
+          "sha256": "f84fce0b976754a8fbd5f5e37aba592a7a37a6b5f042f87542f0771e4992642d"
         },
         "poster": {
           "path": "videos/solutions/en/environment-cloning.poster.jpg",
@@ -8068,14 +8068,14 @@
       "es": {
         "mp4": {
           "path": "videos/solutions/es/environment-cloning.mp4",
-          "size": 10594994,
-          "sha256": "33c12ed70180259c0203829c0b71f84d6574be072f8cd497273c6576f8155ffb",
+          "size": 10448121,
+          "sha256": "3c02a627d90e6fd5a54bf447f3792a58228366d6692d5dcfaac362056733d837",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/es/environment-cloning.vertical.mp4",
-          "size": 9041314,
-          "sha256": "c9bc696e4aabe053710dab9123277523588087804fea5373bad8eb438c9ce856"
+          "size": 9005807,
+          "sha256": "896749d3ef640c1b90a28cf49bb623224dab9083576ad008b63deaa0ceeaccf7"
         },
         "poster": {
           "path": "videos/solutions/es/environment-cloning.poster.jpg",
@@ -8086,14 +8086,14 @@
       "et": {
         "mp4": {
           "path": "videos/solutions/et/environment-cloning.mp4",
-          "size": 9965869,
-          "sha256": "ccfa9d72fd1aeebfb16d63b9fe585fcb525025d5d98d1bdf1eb058201d15b1d0",
+          "size": 9930523,
+          "sha256": "0af3cb3269f85459cb37c2669a860bbf4428da04e1d063e9b4af69881254a9f9",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/et/environment-cloning.vertical.mp4",
-          "size": 8596355,
-          "sha256": "34724d1d8da4e45b91288908db22e3de167f1ac556cd83e27cd855ac8a4665f1"
+          "size": 8559611,
+          "sha256": "046447e2cebcfd9b02cacfafb07c65ed021d8ba1feb8e6d40f93abbd150ffe33"
         },
         "poster": {
           "path": "videos/solutions/et/environment-cloning.poster.jpg",
@@ -8104,14 +8104,14 @@
       "fr": {
         "mp4": {
           "path": "videos/solutions/fr/environment-cloning.mp4",
-          "size": 10289385,
-          "sha256": "54025d8dd9710311cf44964764efae3f3db9c44197bc4f8b9d393dd1e328dc91",
+          "size": 10251650,
+          "sha256": "1722ddd100d748d80a704dff48caa0c533d3fcc4c0a97c1410c631f0bc399372",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/fr/environment-cloning.vertical.mp4",
-          "size": 8809589,
-          "sha256": "893d8fc6e8acd36cdf4ba6714ae21e4397d1b8dfb53dd274828348f2721499cf"
+          "size": 8771962,
+          "sha256": "75ed169cd667bbb85e6d5919320abdc75dd3fe98a9e059ce697c5cfcaee7b9e2"
         },
         "poster": {
           "path": "videos/solutions/fr/environment-cloning.poster.jpg",
@@ -8122,127 +8122,127 @@
       "it": {
         "mp4": {
           "path": "videos/solutions/it/environment-cloning.mp4",
-          "size": 11002133,
-          "sha256": "dfa6262053abf4ab52f9715cbbeda0f4ce59174e844731beeea0942e67f330cb",
+          "size": 10963178,
+          "sha256": "5a71964c977ac68ba3d6fffad6dbcab347bf79a04eb74c62d6b2f4a6a1df351f",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/it/environment-cloning.vertical.mp4",
-          "size": 9363111,
-          "sha256": "bf42ea0ed7bdfdfa8ff9813b28e689197fb859b60234f65b1fb9da7f4145df96"
+          "size": 9322185,
+          "sha256": "a4bdb6b492d82d3dc938e7374ab46a0254196cc2a9d5a5501670140c59bba2f7"
         },
         "poster": {
           "path": "videos/solutions/it/environment-cloning.poster.jpg",
-          "size": 34496,
-          "sha256": "682f933fc4f1d7ad57a67f4c5ca4598bb8ba7540211f4e216c8f87262f4f2a46"
+          "size": 34511,
+          "sha256": "27c820c4d7d4b658956ed29d664b54e06598aa11e76e46bf2d9703c705376e71"
         }
       },
       "ja": {
         "mp4": {
           "path": "videos/solutions/ja/environment-cloning.mp4",
-          "size": 8511198,
-          "sha256": "3ac935719d4cd9bb86ef8fb48c8b6daaf3325affba7f0e1d6dee67f731017600",
+          "size": 10133367,
+          "sha256": "dc7fbe770d0bd45cdb0280b71af995cea1c167b05b3c590f603597f5a61d7b9e",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/ja/environment-cloning.vertical.mp4",
-          "size": 7419551,
-          "sha256": "f958b054cb11799f7be572e4985abf1b8083aa03e74eea125e6be80e0a6e33c1"
+          "size": 8609137,
+          "sha256": "54c537935399a7e88df49f94a3a46782834ff2df033e884b1c0c1c5a240a20ab"
         },
         "poster": {
           "path": "videos/solutions/ja/environment-cloning.poster.jpg",
-          "size": 60438,
-          "sha256": "a946dcbeedca56d10547d4944c526ccaef6001fd450f5dcf701df848ccd50f15"
+          "size": 62510,
+          "sha256": "b9dd288ba531b4ed2200f3906ed735be32f3a49f785f21ec69c0e25c0fb305a0"
         }
       },
       "ko": {
         "mp4": {
           "path": "videos/solutions/ko/environment-cloning.mp4",
-          "size": 10458533,
-          "sha256": "4eaabc1f4317a867ea356093850f7330dbe06c59141c4426f420c681b736ab19",
+          "size": 10410175,
+          "sha256": "5f4e070d3a0ddf52fabe7d8009efacff8d7fa801209d12863eb0378ca9f63058",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/ko/environment-cloning.vertical.mp4",
-          "size": 8874502,
-          "sha256": "e3384c1a3977c3d035ce195fdcfe016ff2a6190215574b0d13e50ef3a3801123"
+          "size": 8831564,
+          "sha256": "1fcecd0a00c03e2bcb2d94df1600c6d68fc28076935357b592df0431d52189e2"
         },
         "poster": {
           "path": "videos/solutions/ko/environment-cloning.poster.jpg",
-          "size": 56723,
-          "sha256": "1ceabb625e2ab670b5ea7034ed8ed6b74bb1ef7e3f1a83d4482c82eca2972524"
+          "size": 56770,
+          "sha256": "66af45634a9d440f698f72c254836690882215ce8f9864a9793b843e74df4667"
         }
       },
       "pt": {
         "mp4": {
           "path": "videos/solutions/pt/environment-cloning.mp4",
-          "size": 11417356,
-          "sha256": "8cc8f9cf85e7b8ffcdadf1577191092c54fe81778db35824dc26f8ea9b798b06",
+          "size": 11374316,
+          "sha256": "156e6463c29e6f853a0319a3aab0209e984519606054cefa123917f7c7845ecc",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/pt/environment-cloning.vertical.mp4",
-          "size": 9727774,
-          "sha256": "585076f8c0d2bf9349b4767759b4abfcbe2880bf0d77e0e98a64d934112c8f68"
+          "size": 9687073,
+          "sha256": "132ebea754b5efa042a6e9d8ead45ac6b3efbad06466f4a3d1569ca7ed860818"
         },
         "poster": {
           "path": "videos/solutions/pt/environment-cloning.poster.jpg",
-          "size": 65904,
-          "sha256": "9168084578f6e4eed96c8c8ffc6f55b74a094c652a8851e2f814d341f8e1f87f"
+          "size": 65801,
+          "sha256": "134f6a1f61ccd8a5e073b938dec801eeab45213289b5cb83266463aacd734420"
         }
       },
       "ru": {
         "mp4": {
           "path": "videos/solutions/ru/environment-cloning.mp4",
-          "size": 10512177,
-          "sha256": "3475e5b64267f84f28a5bd75ee8395ee3a8245c7864018a950aed0096099e36a",
+          "size": 10481788,
+          "sha256": "8515687ffe11f8b71604645fcd50c916bfc9fe475ff8ca5cfdff6a61e8bcd297",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/ru/environment-cloning.vertical.mp4",
-          "size": 9025004,
-          "sha256": "e5c44efa58fb62f6a801e0aba23544be7d452a86043d3fc7a5b02de51f3901b6"
+          "size": 8987892,
+          "sha256": "49761e0d535592c25b51d75ac234b346226523dd9f6f5b90c181922f95d52aae"
         },
         "poster": {
           "path": "videos/solutions/ru/environment-cloning.poster.jpg",
-          "size": 68566,
-          "sha256": "966274c0184cd798abddc279b61dca2b4120043440a11599ac514cd49377cbb9"
+          "size": 68602,
+          "sha256": "292abbeae785ab15fb1fee3816c1a733295d9104a41f408e93630204fa95a6c5"
         }
       },
       "tr": {
         "mp4": {
           "path": "videos/solutions/tr/environment-cloning.mp4",
-          "size": 10790387,
-          "sha256": "62c1c4f9b5568b93a749991fd538209643b51f93cac5fdfd1b838eaaf76d4e84",
+          "size": 10750839,
+          "sha256": "4e1ee6e4205739b5d7a53d691c3239ea85a8cf6101ecfd069c3377a88c8f21ae",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/tr/environment-cloning.vertical.mp4",
-          "size": 9291210,
-          "sha256": "8fca42bcd92950d67a91f2ba5812fe21cd1e4b9513fb24cf6556eb2d81f515d0"
+          "size": 9246412,
+          "sha256": "5917583b684e551e9a4e01003fb4cbbf6630a43043884002174e2aaf4ec69252"
         },
         "poster": {
           "path": "videos/solutions/tr/environment-cloning.poster.jpg",
-          "size": 31333,
-          "sha256": "aaab2ebfa27e7ea0e4f610311fb774258778012fcf55358fcfbe147709dbae6e"
+          "size": 31318,
+          "sha256": "14f27c12eec759bb28be3dc380e04b86510db18a516f60d7e5fed68c2cb79771"
         }
       },
       "zh": {
         "mp4": {
           "path": "videos/solutions/zh/environment-cloning.mp4",
-          "size": 9123793,
-          "sha256": "2733c58a57a494a6c0f550371fa9a3487d18a2b4a1fcea42c17c584edaf21619",
+          "size": 9057412,
+          "sha256": "e1d66eb8501c029760a898f30adf835c0676b0ab4c7b607a460be4d6f9f316c4",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/zh/environment-cloning.vertical.mp4",
-          "size": 7617119,
-          "sha256": "735bf5453245cf96296e8071d2d84a139b5abc5c94c6477140dad7ddaf2996c6"
+          "size": 7531628,
+          "sha256": "a518f7b591dc883f411b6057a3bcdbce6e3295cb83b55a718eefdb4e5884ad7a"
         },
         "poster": {
           "path": "videos/solutions/zh/environment-cloning.poster.jpg",
-          "size": 34204,
-          "sha256": "4b8dcd5012fd44f3366dcfb73455032c7effeaa93c7d9e75a840d2d402084323"
+          "size": 34206,
+          "sha256": "1be19b152a8b4524033f9b19cdb72e3c333199168375601529a831df539b2ae2"
         }
       }
     },
@@ -10846,14 +10846,14 @@
       "ar": {
         "mp4": {
           "path": "videos/solutions/ar/vendor-lock-in.mp4",
-          "size": 14398223,
-          "sha256": "4a8896a6b05d38f66aaf6a205a334caeb71560c9518b0b78d89f3ee9f981f5ef",
+          "size": 14394348,
+          "sha256": "74c7ff7c24547159181b6b883181d05804b54aa3ad7b488345d4ca3e77a46910",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/ar/vendor-lock-in.vertical.mp4",
-          "size": 12519465,
-          "sha256": "6704f5ff1e225bb338f6de7691e049d21087388c1acbb379c3f995cef141b5c7"
+          "size": 12501251,
+          "sha256": "fae79d081d90ca699ce5927f736ccfd1db5a25f18565a05cb2571d5f5be599eb"
         },
         "poster": {
           "path": "videos/solutions/ar/vendor-lock-in.poster.jpg",
@@ -10864,14 +10864,14 @@
       "de": {
         "mp4": {
           "path": "videos/solutions/de/vendor-lock-in.mp4",
-          "size": 13919225,
-          "sha256": "9a8c8449160b3a4f0014c9c614cecdc14352e7c48f573df7d62eb4d1a01e1563",
+          "size": 13858401,
+          "sha256": "222221cb683b104394cb03089d99a7bac33fdbe6291afe39b6fb3b1cd0797843",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/de/vendor-lock-in.vertical.mp4",
-          "size": 12095497,
-          "sha256": "8baed9283483994e192df85cf36bc8a04182cfd958fedb1206efb0e5c5a9057f"
+          "size": 12080543,
+          "sha256": "08f8986007207387ad6ece14eeefca8e3838e603a72b5ecf8fba715a16c85ccf"
         },
         "poster": {
           "path": "videos/solutions/de/vendor-lock-in.poster.jpg",
@@ -10882,50 +10882,50 @@
       "en": {
         "mp4": {
           "path": "videos/solutions/en/vendor-lock-in.mp4",
-          "size": 12530192,
-          "sha256": "667d74c3e3062d95c2cb9ee03193b03bad3cb6442d2996e729fa0509ce32755d",
+          "size": 12493782,
+          "sha256": "9462c05fd08843b440408794f84e532f1699200c0bc8045429d6874de60b5a66",
           "engine": "ming"
         },
         "vertical": {
           "path": "videos/solutions/en/vendor-lock-in.vertical.mp4",
-          "size": 10731495,
-          "sha256": "932cf18ca5e07a93e9db1f34b14e502489db1e0da621bd75bae9acbeee48c36b"
+          "size": 10733690,
+          "sha256": "adc8af479e040c893c61dd332ce739a006f8bf7d221dddd2c0b70503ea07af49"
         },
         "poster": {
           "path": "videos/solutions/en/vendor-lock-in.poster.jpg",
-          "size": 45727,
-          "sha256": "5351856aba990b9c30dac4065a2a075354f43ed9791e94d1d12c325a68efc5ce"
+          "size": 45725,
+          "sha256": "6e8a3f19ecf06352ed221a2330898ba9cbac51eaab8e1b75ce248a34c4168f14"
         }
       },
       "es": {
         "mp4": {
           "path": "videos/solutions/es/vendor-lock-in.mp4",
-          "size": 12710256,
-          "sha256": "82db1ea7700331444e323011f28321a65e88c51bfb090b251bd8cf776260fd10",
+          "size": 12703380,
+          "sha256": "8e148e6a116a955226bba0b5ebeb11f9e651180fcdd5718eaf83bf191ee472a8",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/es/vendor-lock-in.vertical.mp4",
-          "size": 10945124,
-          "sha256": "39a5a20697dffa07184f01a4b345a6f53f9b93bccb77ff67a366ce6f09ba73ec"
+          "size": 10949113,
+          "sha256": "b010e6ad9269d23cdfb892e29ddb77ce1bfe610a66ec4d52f2a21a06389012ce"
         },
         "poster": {
           "path": "videos/solutions/es/vendor-lock-in.poster.jpg",
-          "size": 24714,
-          "sha256": "c1690fe7ba1195e5a080a25bc1ae12a88b055e6551750c91f9c1cead56200b3c"
+          "size": 24719,
+          "sha256": "9ba5d26926910a3465deb45518430e5e4a06755336e6d5550b957f4b1b613812"
         }
       },
       "et": {
         "mp4": {
           "path": "videos/solutions/et/vendor-lock-in.mp4",
-          "size": 13216825,
-          "sha256": "626150f7572afbca1f25e9b3006587a8f8f86a1bd3ca3e0edb8c59380b162c8b",
+          "size": 13177126,
+          "sha256": "67d645b1a5b7c104cd04ce5b182ab30f443e02d19a1188c0acd78faf81d87c32",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/et/vendor-lock-in.vertical.mp4",
-          "size": 11534839,
-          "sha256": "49cc70cf77bf47fcf60ae1c78715960b7edbcbfee165517531c1a2839fa41348"
+          "size": 11528491,
+          "sha256": "fa5ed42b8d272c2a3db489153373a5ca683e5454206216ae6983c96d21438100"
         },
         "poster": {
           "path": "videos/solutions/et/vendor-lock-in.poster.jpg",
@@ -10936,86 +10936,86 @@
       "fr": {
         "mp4": {
           "path": "videos/solutions/fr/vendor-lock-in.mp4",
-          "size": 13700953,
-          "sha256": "fdc68ac239e3c8aed7845613aeef1691dca4eddf7372c91d3d4a4af47c5e7e1a",
+          "size": 13686097,
+          "sha256": "a86e83b80d204bc0e80ebe2b4bda9271baf46657c7b0af64bcc9c92ebd528401",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/fr/vendor-lock-in.vertical.mp4",
-          "size": 11856694,
-          "sha256": "a7cce9a3d5f794187b01ef156c1fbfcc6e96412be5c323496f2e79d5dcada6de"
+          "size": 11851907,
+          "sha256": "2e759bf740e7bc6a3a567a203ee26764a33fb6a9ed086b99bccb5bff04d6dfa4"
         },
         "poster": {
           "path": "videos/solutions/fr/vendor-lock-in.poster.jpg",
-          "size": 61253,
-          "sha256": "e116973de542aa7a6d47c5867e163d18b6e476b24b8fd8eaa0e21906db91e597"
+          "size": 61289,
+          "sha256": "3d54a80e03741babf82762a668221cea4e93259c7caa038a4f0d2d3332bb5026"
         }
       },
       "it": {
         "mp4": {
           "path": "videos/solutions/it/vendor-lock-in.mp4",
-          "size": 14185005,
-          "sha256": "433f94e4fbce1722fa9522e3d81aa600bbcc2d35cac71cc5fa4e70f7cacdea00",
+          "size": 14182450,
+          "sha256": "58cb397a1b66ca1a738e33422d28db38af2eb3b33ee95be643b36e15fdff4423",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/it/vendor-lock-in.vertical.mp4",
-          "size": 12491078,
-          "sha256": "095300b42cd30df791211641ea5920489dbc6bcd5544fdf45e3dd29f2a6c03a3"
+          "size": 12488071,
+          "sha256": "891d0c2c0f6256c2bc577f7c801c7b11ec6c2acba36c319fc8d2dea570b1d97c"
         },
         "poster": {
           "path": "videos/solutions/it/vendor-lock-in.poster.jpg",
-          "size": 57811,
-          "sha256": "387359984b9fc4332e42e40c33118d1c7c25518c3fa6abd360b3abb83e300d4d"
+          "size": 57821,
+          "sha256": "6cf5930423883b2f5a746ffd17bfe1a4dd74be9da07324ff1eaf9a903e2e2fde"
         }
       },
       "ja": {
         "mp4": {
           "path": "videos/solutions/ja/vendor-lock-in.mp4",
-          "size": 12452027,
-          "sha256": "cf6eb6b9b07a7c7445b245a39f5da4d02ec99fb861c7a05eb743d82263dba6e4",
+          "size": 12233385,
+          "sha256": "123bbf4f03dc14322f4faf32b609092f4f55f569cd7c5022cb2e739c988d21ba",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/ja/vendor-lock-in.vertical.mp4",
-          "size": 10476196,
-          "sha256": "a9d97baf32149904f7593db612e5dc65b0bb08d1f6f8910b611e241e3b2038e9"
+          "size": 10409839,
+          "sha256": "4e5214199e12904eaeff6ee5407179c51e53bba75f25d7d41098276e786d2926"
         },
         "poster": {
           "path": "videos/solutions/ja/vendor-lock-in.poster.jpg",
-          "size": 55246,
-          "sha256": "9ad7b2299a168d379c19189dab12cd46093cf13867c9bffa0a427931c46ec0d9"
+          "size": 55163,
+          "sha256": "4155f79750659d03564185688d4064f8e0a47784d433b076db23cb528c91f3c0"
         }
       },
       "ko": {
         "mp4": {
           "path": "videos/solutions/ko/vendor-lock-in.mp4",
-          "size": 13136577,
-          "sha256": "45a22341a71d8d979a14237f604bea8655aa4f3e6dfa3cbf65b4438ef8870a17",
+          "size": 13131925,
+          "sha256": "2a1c9a6527afc1459d27e8bf07712586b5fcf5deaa3a4c9debdd1fba343ad165",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/ko/vendor-lock-in.vertical.mp4",
-          "size": 11354726,
-          "sha256": "d9531949c26a601f73e8be6172224fa2f3e225ca9157f9ed444caddb9cf51f28"
+          "size": 11351494,
+          "sha256": "ddec81f2aa461ae03fccab4927ebd119ffb2e0b6a58b48bce5d8767442cafb0e"
         },
         "poster": {
           "path": "videos/solutions/ko/vendor-lock-in.poster.jpg",
-          "size": 49357,
-          "sha256": "70d0bf3901440b315d1fecf112f396580a981c92f6f4479a20ac3a7e723992fe"
+          "size": 49386,
+          "sha256": "4156c396b0faeee01a78e27cc25b5487bd37fa15026a5e4dc88c3f2fbfea878c"
         }
       },
       "pt": {
         "mp4": {
           "path": "videos/solutions/pt/vendor-lock-in.mp4",
-          "size": 15488997,
-          "sha256": "62f252d2d2ac68eff00a22f5197acf522db8834c6819b3667b9bf0bccf5fc179",
+          "size": 15490565,
+          "sha256": "58f229a3bbfa320c4f7bd0b840e7b415467f63cf15b9ac591446829985428974",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/pt/vendor-lock-in.vertical.mp4",
-          "size": 13655341,
-          "sha256": "5d7d576041b02f213fedbb809a4040c063dc6af166330333c19166a0cd503aa9"
+          "size": 13638442,
+          "sha256": "f968e2cf8d196dcbed8e36975a68ae5635e1c9f9d06cc04545a49b4e6d6b9d4a"
         },
         "poster": {
           "path": "videos/solutions/pt/vendor-lock-in.poster.jpg",
@@ -11026,32 +11026,32 @@
       "ru": {
         "mp4": {
           "path": "videos/solutions/ru/vendor-lock-in.mp4",
-          "size": 14726479,
-          "sha256": "3d33039aaf5b3165a9bd204b50b9b37cfcc35c079bdac0d05e618f0e99c340ee",
+          "size": 14652819,
+          "sha256": "b76925f74c0322a2b6903f7d24fe22bdccc0763868729a4fb47b512b9fd18851",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/ru/vendor-lock-in.vertical.mp4",
-          "size": 12697653,
-          "sha256": "fd6aba3ff79687502f0fb2a33ac2c1d1346d0428c7eaa2c927b1436abd8808ad"
+          "size": 12694973,
+          "sha256": "41141bfd3c2753daefd003c13f9613e5820b51b35718fce100e3ecb49a6159b0"
         },
         "poster": {
           "path": "videos/solutions/ru/vendor-lock-in.poster.jpg",
-          "size": 58600,
-          "sha256": "578d698f3822bf7da283386de7ba5b5b1a58de5e2bf519067bef1f51d536b369"
+          "size": 58753,
+          "sha256": "9bf0169bd1a55608d61a4d5d5d829ac0e1344d2fb12f8ae276cd2d68b003705f"
         }
       },
       "tr": {
         "mp4": {
           "path": "videos/solutions/tr/vendor-lock-in.mp4",
-          "size": 12859996,
-          "sha256": "779f2f6e5e89680735a5a4ae0230f25dd5bc904533465f3e41cc61dee01cf498",
+          "size": 12823134,
+          "sha256": "ec98c4ca4d12bc82ee086965c6e8b65da195a81df37f2d3cd5de7d2010a54dc3",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/tr/vendor-lock-in.vertical.mp4",
-          "size": 11100974,
-          "sha256": "ef68a252340e23a7545f0005a9850a61880ee6891ec7bea6026210272a2eec5e"
+          "size": 11089668,
+          "sha256": "2ccf74ba4904f01237e6e918a6a57253aab450a7532287e46ae0901feef67a94"
         },
         "poster": {
           "path": "videos/solutions/tr/vendor-lock-in.poster.jpg",
@@ -11062,14 +11062,14 @@
       "zh": {
         "mp4": {
           "path": "videos/solutions/zh/vendor-lock-in.mp4",
-          "size": 12776462,
-          "sha256": "40d3ed135906257d906bc8acbaec7d29bf7bd16f5ea03fe8e9461d8c0ed37754",
+          "size": 12642602,
+          "sha256": "8ed324b76ea9a56917d7e846b9e01d214065d828464c041a25b6cb39fcaa391e",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/zh/vendor-lock-in.vertical.mp4",
-          "size": 11017128,
-          "sha256": "4d4bc69bea01c0dbb48e0f296521bd155dc79ab17cf835468955f3f74a7e1622"
+          "size": 10932262,
+          "sha256": "975228e6c7ea4b0344a1394ea16c1b5945832b660bd9046e741935072a5a03c0"
         },
         "poster": {
           "path": "videos/solutions/zh/vendor-lock-in.poster.jpg",
@@ -11318,50 +11318,50 @@
       "en": {
         "mp4": {
           "path": "videos/solutions/en/for-devops.mp4",
-          "size": 9589504,
-          "sha256": "a207ddeb3152b42deb0f1ae4fd50d4ef809efb245660791e992e3bc4932d2e5f",
+          "size": 9666951,
+          "sha256": "247ded1c0521b022f038648885cf474041fe52d2ccab26e474c019f203d6862b",
           "engine": "ming"
         },
         "vertical": {
           "path": "videos/solutions/en/for-devops.vertical.mp4",
-          "size": 8369909,
-          "sha256": "b9be0d661b39e9306aa5e577d9098e9f455d8845a18f53f1020b83b540f855ad"
+          "size": 8422762,
+          "sha256": "d508d286d6563cdf54526ec218e3e9de8b7b8db53bb743c36c499ae187129f77"
         },
         "poster": {
           "path": "videos/solutions/en/for-devops.poster.jpg",
-          "size": 93797,
-          "sha256": "d8299bfb1ef09b4963081a4819b8d4d14e0e0ea1dd0814287abaf813fa8ee91e"
+          "size": 93853,
+          "sha256": "c89585b327d9d287ffd6b45cccb01cb1517cb8e14d71780749bc930097cc7f8c"
         }
       },
       "de": {
         "mp4": {
           "path": "videos/solutions/de/for-devops.mp4",
-          "size": 11028615,
-          "sha256": "a09f0be35a35e565c291ede8e4bcd6fda960d8c04ff7af8939b4f5d6bafabc3a",
+          "size": 11097036,
+          "sha256": "1d8ea54972c8eac16837083129b228dd16f772e888d367f0f6e5cd09b63dc65c",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/de/for-devops.vertical.mp4",
-          "size": 9695816,
-          "sha256": "752ea6405bd9c924eb722b6d542c5eed70663d7215cbebf13d8261a2b7c6ddfa"
+          "size": 9756619,
+          "sha256": "5ee9ec53ac703a8a5fda8c0addf99a43a6f81e642580cbfb09bca8f39f36e8ce"
         },
         "poster": {
           "path": "videos/solutions/de/for-devops.poster.jpg",
-          "size": 65790,
-          "sha256": "8fc57ff90fdc47e049ff6ecf763ab9b2bc0ac375512c7aaf2f7a7abb170f5a4d"
+          "size": 65804,
+          "sha256": "ef7eebb59382c7127418d1bf6e93b1df6111e45a9df65e7f3cd47e77ef377a12"
         }
       },
       "es": {
         "mp4": {
           "path": "videos/solutions/es/for-devops.mp4",
-          "size": 9314553,
-          "sha256": "9fbeed01b36bda999637508d31042b298c5d309fb3f5927b020213543543045e",
+          "size": 9350260,
+          "sha256": "4ad8050290d193e67672810fe793576c1f6a3008724dda6182edcc136f92abf4",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/es/for-devops.vertical.mp4",
-          "size": 8164436,
-          "sha256": "3a9d7135c0127a570287498b250e932e3d9b8e562a7ed4fa175f9912da373c91"
+          "size": 8213772,
+          "sha256": "824e77a9c83c977fc7070fe1334a37064954cfd7daa5258c2c7ffbbc84a5a556"
         },
         "poster": {
           "path": "videos/solutions/es/for-devops.poster.jpg",
@@ -11372,14 +11372,14 @@
       "fr": {
         "mp4": {
           "path": "videos/solutions/fr/for-devops.mp4",
-          "size": 10079698,
-          "sha256": "350e387e385c3ce2fe399311eb38adbb04979d352bdb6db9ec5074710a558b93",
+          "size": 10114705,
+          "sha256": "59755949c4e8f0609e2d3ef292f358e88432d65f238bb492cfc660a3c092bd74",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/fr/for-devops.vertical.mp4",
-          "size": 8903852,
-          "sha256": "ab77e2ba6c4172c60cea8f4cda508290df6f30c40afb97f037545f5e7c1ba727"
+          "size": 8962023,
+          "sha256": "8c958aea307d29749476f8b78ad3b600d9f3c89e0faecb605f840305ebb76cc2"
         },
         "poster": {
           "path": "videos/solutions/fr/for-devops.poster.jpg",
@@ -11390,50 +11390,50 @@
       "ja": {
         "mp4": {
           "path": "videos/solutions/ja/for-devops.mp4",
-          "size": 9720902,
-          "sha256": "20e3c99695f39377dc9c93f33cf5bb26df8f6b7b9b7e98e8a22bc8312d5c6da5",
+          "size": 9607101,
+          "sha256": "973003741e8bd2f20839401bfd5078a70c3109b0609768113637ade79e381c57",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/ja/for-devops.vertical.mp4",
-          "size": 8368598,
-          "sha256": "1c1224900cb3d86e6b76a17408d32587c9a3a7b89170198197c3f88c83ed6671"
+          "size": 8381871,
+          "sha256": "5e420a2c258574364f59daec2f7798d0ee930c85ee40d4bb8f9959423f629a38"
         },
         "poster": {
           "path": "videos/solutions/ja/for-devops.poster.jpg",
-          "size": 80044,
-          "sha256": "77fcb3f54345fe487574b20b1c3a90a146f260219c2bfbbb66b3d192747a0830"
+          "size": 79394,
+          "sha256": "0f48ab57da0a0e8ce54ccdb94157690c5b9289b8fe5f5c7e0de2f880e68865e6"
         }
       },
       "ar": {
         "mp4": {
           "path": "videos/solutions/ar/for-devops.mp4",
-          "size": 11515164,
-          "sha256": "5cd9a4754e38a39c6b21a149e9ee3beeaa609e1d03e5db6c37fa27ad1231fd39",
+          "size": 11568625,
+          "sha256": "d6e26fea1a527ddf41159e14ff22fa8a2a05517d2678a69ab7ee1931f2f307c9",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/ar/for-devops.vertical.mp4",
-          "size": 9986597,
-          "sha256": "d69a735a74ad64dc4d7b8f3508c79c2884e373f8fc7473878da00694d44b8c1d"
+          "size": 10060201,
+          "sha256": "38863d07b21ff239e3cb3b4cb57603c96ed09f8265f6e5e425779eea8158b9ed"
         },
         "poster": {
           "path": "videos/solutions/ar/for-devops.poster.jpg",
-          "size": 54107,
-          "sha256": "f3c2890347d1717cd1d107cfae8ae3f59d1357cddc06710f0d2f2a842034edf2"
+          "size": 54126,
+          "sha256": "1e4b89bb24b4229797dc3edfc55fc41eba72a90500a2a4011c77653aa598ce9b"
         }
       },
       "ru": {
         "mp4": {
           "path": "videos/solutions/ru/for-devops.mp4",
-          "size": 9562515,
-          "sha256": "ea67edda0c5611e47851b53587ce4dc51fb039aab7fd062c1516796795a49dea",
+          "size": 9660616,
+          "sha256": "267d671d887676a825fe34a384e3ed378ebf73bf34cde1e12d21bce1d24274b3",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/ru/for-devops.vertical.mp4",
-          "size": 8381516,
-          "sha256": "518c9f4760b1dc3a12b3ae1e60460923b06108524cab8733911c98cb1acbed31"
+          "size": 8427056,
+          "sha256": "d3b2300258f145fdca8311223c5361e535bc2b63a64a03197274b4cc99672c24"
         },
         "poster": {
           "path": "videos/solutions/ru/for-devops.poster.jpg",
@@ -11444,14 +11444,14 @@
       "tr": {
         "mp4": {
           "path": "videos/solutions/tr/for-devops.mp4",
-          "size": 9696226,
-          "sha256": "83ec90390e65e95c7875cf08fa027718638380076e99f53e73f194ed0d1c8f8b",
+          "size": 9728181,
+          "sha256": "a67689ef09107176e74f8a68d28c56d389f85a8d6cf2510210a8185ed6e7f146",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/tr/for-devops.vertical.mp4",
-          "size": 8571684,
-          "sha256": "167b6704b6b3ca1c5e4865368bfd8906d59e01f7e7bceda70480c68c64f867c6"
+          "size": 8621215,
+          "sha256": "b273a05b3514009769a26c84accbdabcc963434f60f48c8e51b73f7901514fad"
         },
         "poster": {
           "path": "videos/solutions/tr/for-devops.poster.jpg",
@@ -11462,14 +11462,14 @@
       "zh": {
         "mp4": {
           "path": "videos/solutions/zh/for-devops.mp4",
-          "size": 9692242,
-          "sha256": "fe9916b2474fe63958f7467ec0d355bc9108210e02daa416d337fb6f6816cee3",
+          "size": 9674553,
+          "sha256": "1bda9b18a868ff3f5c5867076b7c807e45b694d4cefb4c637b7b6e45706e554b",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/zh/for-devops.vertical.mp4",
-          "size": 8154447,
-          "sha256": "124dc940bbef1a5a7ac0dd1696a34a9a878c47c07830380daa4fb17d410bedb5"
+          "size": 8143830,
+          "sha256": "623c2fa1b17a8383d596fa7d6332afab2c4bae5ed99fbb576847d7911a75fbbd"
         },
         "poster": {
           "path": "videos/solutions/zh/for-devops.poster.jpg",
@@ -11480,50 +11480,50 @@
       "et": {
         "mp4": {
           "path": "videos/solutions/et/for-devops.mp4",
-          "size": 9064806,
-          "sha256": "324d7700cb581f1a19b905e486f21d6a4e56750e13d4bb068289beac6f000f8d",
+          "size": 9109220,
+          "sha256": "b76f0a8188bfc9dae710f6a90ca4b9ca55f93a39a8ef2f6588fd387f75ba5065",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/et/for-devops.vertical.mp4",
-          "size": 7903962,
-          "sha256": "5e83b312e544944da906746e968139399a4847903d2ab055de1a04d4c104e5b6"
+          "size": 7936910,
+          "sha256": "10f6afcc2bb1842b9a24f00d730acb7e9ee630593c60a897e8c06b46882f5054"
         },
         "poster": {
           "path": "videos/solutions/et/for-devops.poster.jpg",
-          "size": 62400,
-          "sha256": "4f69b7286be41e480b358a6a435c844353bcf34a28d6ca2b575bcb41022d8e8c"
+          "size": 62393,
+          "sha256": "89b835fae9ba396e90dabd53df2c95e86b0c6bdeaa81b77863b662027d6f7253"
         }
       },
       "ko": {
         "mp4": {
           "path": "videos/solutions/ko/for-devops.mp4",
-          "size": 10049955,
-          "sha256": "f2af0663ce6272f5bbc0250d54fc5cbe124113607f500274f4cdeffa9cbc4b27",
+          "size": 10150485,
+          "sha256": "2712290eb2e88805fd8caba9585e6539e2a0c9f3ba50e7016e06b8a4f50ccbf0",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/ko/for-devops.vertical.mp4",
-          "size": 8803681,
-          "sha256": "f13d7a7c34393c639b759efdc3ac782cad920884af8ef4fb61e214aef9d165cb"
+          "size": 8861812,
+          "sha256": "598a063c58616eaeee8354b4433e25bb43b8788cd637b5a09e610db5a3627eb2"
         },
         "poster": {
           "path": "videos/solutions/ko/for-devops.poster.jpg",
-          "size": 57144,
-          "sha256": "75c5e44640c9f3b47d274728b7cf1889819104eb11f248bf3e3abfecd04e4828"
+          "size": 57072,
+          "sha256": "d4b525c8aa9aa9cac92b9421d465571b7c8734a44584b7f3ea1245ed682e92b2"
         }
       },
       "pt": {
         "mp4": {
           "path": "videos/solutions/pt/for-devops.mp4",
-          "size": 10352615,
-          "sha256": "395548e47ee5cb1e1bac96c6721c1b1d1fdf73439c254d7a067e706a4e14572a",
+          "size": 10382220,
+          "sha256": "fd31024e4a7b2960e0981d2044017259bdbb793e5c02847a41904a89ceedf811",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/pt/for-devops.vertical.mp4",
-          "size": 9224444,
-          "sha256": "e8ea2a83623f59fc6774c0fdb56a63ee7bf54285f316490a6e288961bc40b2e5"
+          "size": 9262638,
+          "sha256": "ea337e020c8c0b8093f6f110936b52bc5fdc8a4524acdbb983cf1f4fc030251d"
         },
         "poster": {
           "path": "videos/solutions/pt/for-devops.poster.jpg",
@@ -11534,14 +11534,14 @@
       "it": {
         "mp4": {
           "path": "videos/solutions/it/for-devops.mp4",
-          "size": 9914301,
-          "sha256": "32b11776c1cf893ad5239347536426a4cb71d98f1303d27b362059e57b806016",
+          "size": 9965856,
+          "sha256": "a89691789c0ad8350d8e8ced3edf8deda58713f3fb132ce37832117df3c0eef1",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/it/for-devops.vertical.mp4",
-          "size": 8738951,
-          "sha256": "4c14f7ede0246cda04b2e9c3c7933ef89cf2b39e0fa18caabfb7bcac0e173e46"
+          "size": 8797834,
+          "sha256": "b63d3dab5119303c36facbcb14d22a0d4d7ff6c0679e13aa63891e688129593d"
         },
         "poster": {
           "path": "videos/solutions/it/for-devops.poster.jpg",
@@ -12734,14 +12734,14 @@
       "en": {
         "mp4": {
           "path": "videos/solutions/en/healthcare.mp4",
-          "size": 12167148,
-          "sha256": "9b0baac57f700b8701d31e1b87a11c782f28f83e3caf94cfe7f6140ce07ee273",
+          "size": 12177300,
+          "sha256": "6edb934a4287c1cc5dcf5401b9e9c66dee6ecfad32b514819745970f1cdb0202",
           "engine": "ming"
         },
         "vertical": {
           "path": "videos/solutions/en/healthcare.vertical.mp4",
-          "size": 10970368,
-          "sha256": "a456467f4739f98c2868879f294f51226c7ff3d02a14b166e7d59bf43f898097"
+          "size": 11014753,
+          "sha256": "77b164737f4b5edf6d0a6e92341e0bf647988492aea4376927dc6cf44358509f"
         },
         "poster": {
           "path": "videos/solutions/en/healthcare.poster.jpg",
@@ -12752,86 +12752,86 @@
       "de": {
         "mp4": {
           "path": "videos/solutions/de/healthcare.mp4",
-          "size": 13798536,
-          "sha256": "a152a779d4a358512bdfa463a0ee70084ba7f085610ec87d8d6b525ae75bfe5b",
+          "size": 13750604,
+          "sha256": "4add6f1ec1898167d4a27bce78f5fe062941455146584762eb43abee0ff8902b",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/de/healthcare.vertical.mp4",
-          "size": 12699581,
-          "sha256": "9ee44033b604055e8d6dea6f34e47fb8281770bd78ed2e016ded8433dbd628b9"
+          "size": 12661127,
+          "sha256": "24f6e810377e2bec960657b13a08ecd744ff777fb200606dd59b2fd529748c6e"
         },
         "poster": {
           "path": "videos/solutions/de/healthcare.poster.jpg",
-          "size": 194947,
-          "sha256": "c2065c31dba1a6a6de8a513b5dcc7172a244c37411267abb1047bd15d10c62f6"
+          "size": 194999,
+          "sha256": "62f2b0e3b4ae9232e82a5174d1ad8eecbbadf1a7de385175c6b585847e7ea0ee"
         }
       },
       "es": {
         "mp4": {
           "path": "videos/solutions/es/healthcare.mp4",
-          "size": 13034804,
-          "sha256": "69a03c8bc72e147ad04016ec7ddcd489b8683340cf87fd2518af9bba3566af1f",
+          "size": 13033588,
+          "sha256": "425c18547ac404ceb5cfd4384cbd7500d991f931da5fd13d9dcaa1555fd3686c",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/es/healthcare.vertical.mp4",
-          "size": 12027703,
-          "sha256": "ded85f835c631a01abad136317fe9371414998e5ce54bbfb2efa40534ce85b2c"
+          "size": 12030086,
+          "sha256": "953d09290d5e495a7de7e4ae17b82d48a1b0a52a4269a4b96384f6dcd8cb00f7"
         },
         "poster": {
           "path": "videos/solutions/es/healthcare.poster.jpg",
-          "size": 81684,
-          "sha256": "ac98fd825a2745ef6f7b82be632df6b531482a50193f51c39acd007c48dc2be9"
+          "size": 81736,
+          "sha256": "e22f086d27820951fa70db565eb4155173815f59f2a73b6458bd40dd77044e2a"
         }
       },
       "fr": {
         "mp4": {
           "path": "videos/solutions/fr/healthcare.mp4",
-          "size": 13301412,
-          "sha256": "73fb0dc7574b34e5a89f3dffbf5b64f2759fe793dd19c885d9ed3125555cd9df",
+          "size": 13364197,
+          "sha256": "d9c0571dd579d5c21a42dd5f13cb96962407574a05bf7d50d00ebe0e9d2c8757",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/fr/healthcare.vertical.mp4",
-          "size": 12219124,
-          "sha256": "91c9a2c126a8b7be9ca710e951535ed4714213d9e498cf4501dfab60a0561ede"
+          "size": 12217379,
+          "sha256": "e2c941eb1a6d2d6f3607031674a87e7fb8318ff324c3647425d393d1f05ec8ba"
         },
         "poster": {
           "path": "videos/solutions/fr/healthcare.poster.jpg",
-          "size": 181151,
-          "sha256": "589d805541699525b661e1e18f9da0911ecf9308f47941e8c1cf5bb316cb9f90"
+          "size": 182790,
+          "sha256": "2e5e20cf1ea0960e5592925a0e71a860bbfd6c6a882d5ace5bef834dd1267a07"
         }
       },
       "ja": {
         "mp4": {
           "path": "videos/solutions/ja/healthcare.mp4",
-          "size": 13882912,
-          "sha256": "e978d34bde4fd5ce1a5378a941fe0887075eadcf7eb1992a02a8426dac05da0a",
+          "size": 13744839,
+          "sha256": "10178454c2f1b54d558147e69f234fdf9c46cb018118047c4a83b24027c196d9",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/ja/healthcare.vertical.mp4",
-          "size": 12582618,
-          "sha256": "4042338a459aa74114fb6f17acd141cf648262f973280305d11a293e85790e8a"
+          "size": 12486086,
+          "sha256": "1590274d32e8d07a72ab5844f37abe38df294c783df1826c5961aa73c1f5b800"
         },
         "poster": {
           "path": "videos/solutions/ja/healthcare.poster.jpg",
-          "size": 218530,
-          "sha256": "ff325aa4162cb68618ffe65846a1a84dd34dcb6182653c9eadeb3957ba85ed6e"
+          "size": 198161,
+          "sha256": "75c4e953132c2fc458cebe410a3f87396522ac5ed331021ab76f108f710ed983"
         }
       },
       "ar": {
         "mp4": {
           "path": "videos/solutions/ar/healthcare.mp4",
-          "size": 16344041,
-          "sha256": "2d79d03ca979c253b86bd3393b2aa4d4fa456e8a003aac0c0dfbb4fa0a381ba0",
+          "size": 16337460,
+          "sha256": "0ce641839666d06d64c6256c8787fd22290a19f72941570c62cb53711bea7dfb",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/ar/healthcare.vertical.mp4",
-          "size": 15162114,
-          "sha256": "56bdc8325e0e3a5a0c39ff58c7df15018f0214e5b50d14d14b575cfc570fcff5"
+          "size": 15090498,
+          "sha256": "577c33e397cac9bcb35129cc7beb060af3f53adafd7f2a684ad287c9ad9fcc9e"
         },
         "poster": {
           "path": "videos/solutions/ar/healthcare.poster.jpg",
@@ -12842,32 +12842,32 @@
       "ru": {
         "mp4": {
           "path": "videos/solutions/ru/healthcare.mp4",
-          "size": 12629989,
-          "sha256": "0a1cc49563ecad193edb05717d337167e716e16ba637de448c1075184169c4a4",
+          "size": 12761557,
+          "sha256": "fb1e1d9addad3668a8dbbc9c86529b0f600d306da01bca13952a345558e87b73",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/ru/healthcare.vertical.mp4",
-          "size": 11876160,
-          "sha256": "7a0e4b889096545984889b571019670358618a910f38a6b080f3765490b6d25a"
+          "size": 11875189,
+          "sha256": "7e024346199a141d1745efd118ce77fdac6a182926f5a403731c6f68adb03fda"
         },
         "poster": {
           "path": "videos/solutions/ru/healthcare.poster.jpg",
-          "size": 193352,
-          "sha256": "eb19552070baf22719f5d146a3ea802935c40eb066d4be8a62257f936e939954"
+          "size": 189398,
+          "sha256": "41d0a744677b65fdf4ccbaebacc57726befb709a77c770e07f4e9b23a23c41e4"
         }
       },
       "tr": {
         "mp4": {
           "path": "videos/solutions/tr/healthcare.mp4",
-          "size": 12354699,
-          "sha256": "ffc02b3a0ba4bb93e156556316168f241cf32a64da434b954e178f8977a251d3",
+          "size": 12324123,
+          "sha256": "c777f3f2fdf85fbd683e39a2086ab4dfc33554353e43b8fd7aedecc799cf0de8",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/tr/healthcare.vertical.mp4",
-          "size": 11115573,
-          "sha256": "b11e19432dbd71fa85175296e83ee7668916715c60a014bb3560be1dd11d9499"
+          "size": 11115281,
+          "sha256": "f437574ebae0b7a67b78b57fab595d7330b74664cd32d268e7191db7c08e949e"
         },
         "poster": {
           "path": "videos/solutions/tr/healthcare.poster.jpg",
@@ -12878,50 +12878,50 @@
       "zh": {
         "mp4": {
           "path": "videos/solutions/zh/healthcare.mp4",
-          "size": 11508315,
-          "sha256": "a0052e22ab1e5b4636626db1a119ce699546560d51bc87a6180b6255bb24e3ad",
+          "size": 11316872,
+          "sha256": "3262ee18e9baade6845cedbe0ca6c143a308e2a51183c68b326aca9cbc6cbdb7",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/zh/healthcare.vertical.mp4",
-          "size": 10194708,
-          "sha256": "b594175cdc8f2854cb636734c4b4881e0df5a112bdfa75ec459f0ad069d995ec"
+          "size": 10081678,
+          "sha256": "4ed1c9cc32ba83e51aeee9472a1ad528b4d94b7885191acb142722aa90124212"
         },
         "poster": {
           "path": "videos/solutions/zh/healthcare.poster.jpg",
-          "size": 165869,
-          "sha256": "0c2d72d550578abd2ff8bee0a69c10293e885ca658276a17847713dd6898e900"
+          "size": 165982,
+          "sha256": "660b01a4e42c599a2e3cbeccc312b364af5018d2d826d9c0cb38bbc9f7818143"
         }
       },
       "et": {
         "mp4": {
           "path": "videos/solutions/et/healthcare.mp4",
-          "size": 12249089,
-          "sha256": "20ee1954fb399f50440330fe7a34c7dbf9dad37f00155b3f8d9e5df08f771e48",
+          "size": 12306427,
+          "sha256": "66fe1a3cb9146e59bdc70a29f121aa8e6d9a2977c845758d561a586b84c4efe5",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/et/healthcare.vertical.mp4",
-          "size": 11161495,
-          "sha256": "2b0cc159c60ce46d4b897cee200fe372505396579ba00dfda56ad0bb57007e71"
+          "size": 11152773,
+          "sha256": "1474e28980b9a4f005e23131620ee5cc85f44cfb7b29c0e9183e93f77f5757d6"
         },
         "poster": {
           "path": "videos/solutions/et/healthcare.poster.jpg",
-          "size": 190370,
-          "sha256": "0ad6c252027f3c9417f3852dd4ba0ac151a4b768c7c6ee452283fea5654e9eff"
+          "size": 190196,
+          "sha256": "9803bc9c38dbd6a048c9923173976932857da6948a0f804511862324767da34a"
         }
       },
       "ko": {
         "mp4": {
           "path": "videos/solutions/ko/healthcare.mp4",
-          "size": 13316172,
-          "sha256": "aa830f5c75d88ca51c93d6fd3a364ddfc7327ad6fdc9b5181a463dd33212ce04",
+          "size": 13315644,
+          "sha256": "324b372ed7c1659929b9c5de0b1d487f83cb76c05f5c4b48df015b46f5022035",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/ko/healthcare.vertical.mp4",
-          "size": 12252493,
-          "sha256": "85f4e3e4ed9ecc624188c3f6bdfb1bee5971326680248c4b58e0216082208f23"
+          "size": 12254511,
+          "sha256": "b1994060b98e1e8cac3ea7c631ec2a304671f72e5d2395dbf032bfba2b43bcfa"
         },
         "poster": {
           "path": "videos/solutions/ko/healthcare.poster.jpg",
@@ -12932,14 +12932,14 @@
       "pt": {
         "mp4": {
           "path": "videos/solutions/pt/healthcare.mp4",
-          "size": 14522886,
-          "sha256": "00ea050dd21363ff8be4430d75e6c1c4175c054c8cba188eeec00fdfa45e53f2",
+          "size": 14481616,
+          "sha256": "a4f4fa0639e69e36b67039b490f844793817313170010c4ae50007c0a67c070b",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/pt/healthcare.vertical.mp4",
-          "size": 13219467,
-          "sha256": "33e386e25b373285326ec1f80738fbd2d32569fd5c34277308bff3df993b41a6"
+          "size": 13271314,
+          "sha256": "a1bcdd2dbec3ad61ee6e77d98f454813f7bfcbd2c374875381a15524bc48725f"
         },
         "poster": {
           "path": "videos/solutions/pt/healthcare.poster.jpg",
@@ -12950,14 +12950,14 @@
       "it": {
         "mp4": {
           "path": "videos/solutions/it/healthcare.mp4",
-          "size": 12853910,
-          "sha256": "972d37f89e3c84f8b22dfabcce9383c1d5491db5ba3a61e2d5e860b289aa1771",
+          "size": 12851475,
+          "sha256": "581adff6a2b2422634e92ed966ccd67be0ab41c6880d731e5efea8d431a031af",
           "engine": "voxcpm2"
         },
         "vertical": {
           "path": "videos/solutions/it/healthcare.vertical.mp4",
-          "size": 12079991,
-          "sha256": "71fd7cf55ceef34cf63af6dd6578491b161fc2af7474bb47f31b34bb584b42d2"
+          "size": 12081131,
+          "sha256": "633eea273609f7b18cf7210b733f93bec99c36e893416a8db785ea5699651a9f"
         },
         "poster": {
           "path": "videos/solutions/it/healthcare.poster.jpg",
