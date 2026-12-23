@@ -443,6 +443,89 @@ describe('loginWithPassword of a member the org suspends for two-factor', () => 
     expect(mintUrls(urls)[0]).toMatch(/orgId=org-b$/);
   });
 
+  /**
+   * The account server as it binds a session: the sign-in lands in `orgs[0]`, `me` answers the bound org, a request
+   * that names another one is 403 ORG_SESSION_MISMATCH, and POST /portal/org/switch answers a new session's cookie.
+   */
+  function stubBound(
+    orgs: string[],
+    me: Record<string, unknown>,
+    switchRefusals: Record<string, unknown> = {}
+  ): { method: string; path: string; cookie?: string }[] {
+    const calls: { method: string; path: string; cookie?: string }[] = [];
+    const switchTo = (orgId: string) =>
+      switchRefusals[orgId] ? reply(403, switchRefusals[orgId]) : reply(200, {}, `sess-${orgId}`);
+    const inOrg = (url: URL, bound: string, ok: () => Response) => {
+      const named = url.searchParams.get('orgId');
+      return named && named !== bound ? reply(403, { code: 'ORG_SESSION_MISMATCH' }) : ok();
+    };
+    const routes: Record<string, (url: URL, bound: string, orgId: string) => Response> = {
+      '/auth/login': () => reply(200, {}, `sess-${orgs[0]}`),
+      '/portal/org/list': () => reply(200, { organizations: orgs.map((id) => ({ id, name: id })) }),
+      '/portal/org/switch': (_url, _bound, orgId) => switchTo(orgId),
+      '/portal/me': (url, bound) => inOrg(url, bound, () => reply(200, me[bound])),
+      '/api-tokens': (url, bound) => inOrg(url, bound, () => reply(200, { token: `tok-${bound}` })),
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        (
+          url: string,
+          init?: { method?: string; headers?: Record<string, string>; body?: string }
+        ) => {
+          const parsed = new URL(url);
+          const cookie = init?.headers?.Cookie;
+          const path = parsed.pathname.replace('/account/api/v1', '');
+          calls.push({ method: init?.method ?? 'GET', path, cookie });
+          const { orgId } = (init?.body ? JSON.parse(init.body) : {}) as { orgId?: string };
+          return routes[path](parsed, cookie?.replace('access_token=sess-', '') ?? '', orgId ?? '');
+        }
+      )
+    );
+    return calls;
+  }
+
+  const active = (id: string) => ({ subscription: { id: `sub-${id}`, status: 'active' } });
+  const minted = (calls: { path: string; cookie?: string }[]) =>
+    calls.filter((c) => c.path === '/api-tokens');
+
+  it('no org named and the first one suspends: signs in to another active org', async () => {
+    const calls = stubBound(['org-a', 'org-b', 'org-c'], {
+      'org-a': suspendedMe,
+      'org-b': { subscription: { id: 'sub-b', status: 'inactive' } },
+      'org-c': active('c'),
+    });
+    await expect(loginWithPassword('https://srv', input)).resolves.toBe('tok-org-c');
+    expect(minted(calls).map((c) => c.cookie)).toEqual(['access_token=sess-org-c']);
+    expect(outputService.info).toHaveBeenCalledWith('commands.auth.login.orgChosen');
+  });
+
+  it('no org named, the first one suspends and none is active: names the requirement', async () => {
+    const calls = stubBound(['org-a', 'org-b'], {
+      'org-a': suspendedMe,
+      'org-b': { subscription: { id: 'sub-b', status: 'inactive' } },
+    });
+    expect(await refused()).toMatchObject({
+      message: 'errors.orgTwoFactor.required',
+      code: 'ORG_TWO_FACTOR_REQUIRED',
+      details: { orgId: 'org-a', setupUrl },
+    });
+    expect(minted(calls)).toEqual([]);
+  });
+
+  it('an org that refuses the switch is passed over', async () => {
+    const orgs = ['org-a', 'org-b', 'org-c'];
+    const me = { 'org-a': suspendedMe, 'org-b': active('b'), 'org-c': active('c') };
+    stubBound(orgs, me, { 'org-b': { code: 'SSO_REQUIRED', error: 'own sign-in' } });
+    await expect(loginWithPassword('https://srv', input)).resolves.toBe('tok-org-c');
+  });
+
+  it('control: a named org that suspends is the refusal, and no other org is tried', async () => {
+    const calls = stubBound(['org-a', 'org-b'], { 'org-a': suspendedMe, 'org-b': active('b') });
+    expect(await refused('org-a')).toMatchObject({ details: { orgId: 'org-a', setupUrl } });
+    expect(calls.some((c) => c.path.startsWith('/portal/org/'))).toBe(false);
+  });
+
   it('control: no subscription and no suspension is still noSubscription', async () => {
     stub(() => ({ subscription: null }));
     expect(await refused()).toMatchObject({ message: 'commands.auth.login.noSubscription' });

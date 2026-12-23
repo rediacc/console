@@ -294,6 +294,63 @@ async function pickActiveOrg(
 }
 
 /**
+ * The sign-in bound the session to an org that suspends the member for two-factor: find another org that is active.
+ * The server refuses a request that names an org other than the session's, so each one is reached by a switch, which
+ * answers the cookie of a session bound to it. With none active the refusal is the two-factor requirement, whatever
+ * else another org answered: it is the one the member can lift.
+ */
+async function leaveSuspendedOrg(
+  serverUrl: string,
+  signedIn: string,
+  suspended: ValidationError,
+  meOf: (cookie: string, orgId: string) => Promise<Reply<MeReply>>
+): Promise<{ orgId: string; me: Reply<MeReply>; cookie: string }> {
+  let cookie = signedIn;
+  let named = suspended;
+  const picked = await pickActiveOrg(serverUrl, cookie, async (orgId) => {
+    const switched = await post<MeReply>(serverUrl, '/portal/org/switch', { orgId }, cookie);
+    if (switched.status >= 400) return switched;
+    cookie = switched.cookie ?? cookie;
+    const me = await meOf(cookie, orgId);
+    if (named === suspended) named = twoFactorSuspension(me, orgId) ?? suspended;
+    return me;
+  }).catch((error: unknown) => {
+    if (error instanceof ValidationError) return undefined;
+    throw error;
+  });
+  if (!picked) throw named;
+  return { ...picked, cookie };
+}
+
+/**
+ * The org a login mints for, its /portal/me and the session cookie bound to it. A named org (--org or
+ * REDIACC_LOGIN_ORG) bound the session at sign-in: it is read, and another is never picked.
+ */
+async function loginOrg(
+  serverUrl: string,
+  cookie: string,
+  namedOrgId?: string
+): Promise<{ orgId?: string; me: Reply<MeReply>; cookie: string }> {
+  const meOf = async (session: string, orgId?: string) =>
+    readReply<MeReply>(
+      await fetch(`${serverUrl}${API}/portal/me${orgQuery(orgId)}`, {
+        headers: { Cookie: session },
+      })
+    );
+  const me = await meOf(cookie, namedOrgId);
+  if (me.status >= 400) throw refusal('session', me);
+  const suspended = twoFactorSuspension(me, namedOrgId);
+  if (suspended) {
+    if (namedOrgId) throw suspended;
+    return leaveSuspendedOrg(serverUrl, cookie, suspended, meOf);
+  }
+  if (namedOrgId || !me.body.orgSelectionRequired) return { orgId: namedOrgId, me, cookie };
+  const picked = await pickActiveOrg(serverUrl, cookie, (orgId) => meOf(cookie, orgId));
+  if (!picked) throw new ValidationError(t('commands.auth.login.noSubscription'));
+  return { ...picked, cookie };
+}
+
+/**
  * Mint the CLI api token the way a device-code approval does: a session cookie, the primary
  * subscription from /portal/me, then POST /api-tokens with the device flow's scopes. A plain member
  * is refused the privileged scopes (INSUFFICIENT_ORG_ROLE), so the mint is retried without them.
@@ -302,25 +359,8 @@ export async function loginWithPassword(
   serverUrl: string,
   input: PasswordLoginInput
 ): Promise<string> {
-  const cookie = await openSession(serverUrl, input);
-
-  const meOf = async (named?: string) =>
-    readReply<MeReply>(
-      await fetch(`${serverUrl}${API}/portal/me${orgQuery(named)}`, {
-        headers: { Cookie: cookie },
-      })
-    );
-  // A named org (--org or REDIACC_LOGIN_ORG) bound the session at sign-in: read it, never pick another.
-  let meResp = await meOf(input.orgId);
-  if (meResp.status >= 400) throw refusal('session', meResp);
-  const suspended = twoFactorSuspension(meResp, input.orgId);
-  if (suspended) throw suspended;
-  let orgId: string | undefined = input.orgId;
-  if (!input.orgId && meResp.body.orgSelectionRequired) {
-    const picked = await pickActiveOrg(serverUrl, cookie, meOf);
-    if (!picked) throw new ValidationError(t('commands.auth.login.noSubscription'));
-    ({ orgId, me: meResp } = picked);
-  }
+  const signedIn = await openSession(serverUrl, input);
+  const { orgId, me: meResp, cookie } = await loginOrg(serverUrl, signedIn, input.orgId);
   const subscriptionId = meResp.body.subscription?.id;
   if (!subscriptionId) throw new ValidationError(t('commands.auth.login.noSubscription'));
   const teamId = meResp.body.activeTeam?.id;
