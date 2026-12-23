@@ -1177,7 +1177,7 @@ Create a new repository. State its home once: a machine or a datastore.
 
 ### rdc repo delete <ref>
 
-Delete a repository and its data. A fork's config entry moves to deletedRepositories, which frees the name and keeps the GUID restorable via 'repo admin archive restore'; a grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork.
+Delete a repository and its data: its containers, volumes and image on the machine are destroyed. A fork's config entry moves to deletedRepositories, which frees the name; 'repo admin archive restore' brings back that entry, which a restore from a backup needs, but not the deleted data. A grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork.
 
 **Options:**
 
@@ -1595,7 +1595,7 @@ Expand a mounted repository online (zero downtime, grow-only). Grows the encrypt
 
 ### rdc repo trim [ref]
 
-Reclaim datastore pool space from mounted repositories (online, zero downtime). Returns space freed by deletions inside repositories to the pool. Without a ref, trims every mounted repository on -m plus the datastore itself. Repositories under an active backup are skipped for the pool reclaim; --docker reclaim still runs
+Reclaim datastore pool space from mounted repositories (online, zero downtime). Returns space freed by deletions inside repositories to the pool. In a terminal, leaving out the ref trims every mounted repository on -m plus the datastore itself. Repositories under an active backup are skipped for the pool reclaim; --docker reclaim still runs
 
 **Options:**
 

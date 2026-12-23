@@ -2302,7 +2302,7 @@
     {
       "name": "machine_setup",
       "command": "machine setup",
-      "description": "Finish onboarding a machine: install the Rediacc server agent and prepare it to host repositories. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Finish onboarding a machine: install the Rediacc server agent (renet) and prepare it to host repositories. On a machine already set up it brings an old agent to the current version; application containers keep running. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2349,7 +2349,7 @@
     {
       "name": "machine_status",
       "command": "machine status",
-      "description": "Get connection details (ip, user, port, datastore), system info, containers (repository resolved to name, original in repository_guid, domain, autoRoute), services (repository resolved to name), repositories (name resolved from GUID, original in guid), and resource usage for a machine. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Get connection details (ip, user, port, datastore), system info, containers (repository resolved to name, original in repository_guid, domain, autoRoute), services (repository resolved to name), repositories (name resolved from GUID, original in guid), and resource usage for a machine. How full the disk is, in percent, comes with storage_health=true. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2766,7 +2766,7 @@
     {
       "name": "repo_delete",
       "command": "repo delete",
-      "description": "Delete a repository and its data. A fork's config entry moves to deletedRepositories, which frees the name and keeps the GUID restorable via 'repo admin archive restore'; a grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Delete a repository and its data: its containers, volumes and image on the machine are destroyed. A fork's config entry moves to deletedRepositories, which frees the name; 'repo admin archive restore' brings back that entry, which a restore from a backup needs, but not the deleted data. A grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2913,7 +2913,7 @@
           },
           "cmd": {
             "type": "string",
-            "description": "Command to run: everything after -- is sent to the container verbatim, so CLI flags (-c, -i, -u, --debug) must come before --"
+            "description": "The command to run in the container, as it is. In a terminal it follows --, and CLI flags (-c, -i, -u, --debug) come before --"
           },
           "container": {
             "type": "string",
@@ -2985,7 +2985,7 @@
     {
       "name": "repo_fork",
       "command": "repo fork",
-      "description": "Create a near-instant fork of a repository with a NEW GUID and its own network (fully independent copy). FORK IS CONSTANT-TIME regardless of repo size: 100 GB and 1 GB repos fork in the same ~seconds, never proportional to repo size. Fork shares the parent name with a different tag (name:tag model, like Docker images). Online forking supported (parent can stay running). Fork gets new auto-route domain. After fork, deploy with repo_up. Fork-of-fork allowed (same base name, different tag). CROSS-MACHINE: fork locally first, then use repo_push to transfer fork to target machine, then repo_up on target. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Create a near-instant fork of a repository with a NEW GUID and its own network (fully independent copy). It takes seconds at any repo size. Fork shares the parent name with a different tag (name:tag model, like Docker images). Online forking supported (parent can stay running). Fork gets new auto-route domain. After fork, deploy with repo_up. Fork-of-fork allowed (same base name, different tag). CROSS-MACHINE: fork locally first, then use repo_push to transfer fork to target machine, then backup_restore to start it there. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3721,7 +3721,7 @@
     {
       "name": "repo_trim",
       "command": "repo trim",
-      "description": "Reclaim datastore pool space from mounted repositories (online, zero downtime). Returns space freed by deletions inside repositories to the pool. Without a ref, trims every mounted repository on -m plus the datastore itself. Repositories under an active backup are skipped for the pool reclaim; --docker reclaim still runs. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Reclaim datastore pool space from mounted repositories (online, zero downtime). Returns space freed by deletions inside repositories to the pool. In a terminal, leaving out the ref trims every mounted repository on -m plus the datastore itself. Repositories under an active backup are skipped for the pool reclaim; --docker reclaim still runs. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3760,7 +3760,7 @@
     {
       "name": "repo_up",
       "command": "repo up",
-      "description": "Deploy/update a repository (runs the Rediaccfile up() steps, starts containers). The machine is derived from the ref placement. Use no-start=true to mount/prepare only (first deploy, after backup pull, or after down --unmount) without running up(). Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Deploy/update a repository (runs the Rediaccfile up() steps, starts what is not running). Containers that already run unchanged are normally left alone, so this is no restart: for one, call repo_down and then repo_up. The machine is derived from the ref placement. Use no-start=true to mount/prepare only (first deploy, after backup pull, or after down --unmount) without running up(). Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {

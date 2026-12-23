@@ -1295,7 +1295,7 @@
         "configRetainedElsewhere": "Config entry for \"{{repository}}\" retained: it holds the disk key that opens the pushed copies on: {{machines}}. To delete it for good, re-run with --archive-config, then \"rdc repo admin archive purge {{repository}}\". The copies can then no longer be opened.",
         "configSaveFailed": "Repository \"{{repository}}\" was deleted on \"{{machine}}\", but its config entry could not be saved: {{reason}}. Nothing else is lost. Finish the job with: {{command}}",
         "confirm": "Delete repository \"{{repository}}\" on \"{{machine}}\"? This destroys its containers, volumes, and encrypted image.",
-        "description": "Delete a repository and its data. A fork's config entry moves to deletedRepositories, which frees the name and keeps the GUID restorable via 'repo admin archive restore'; a grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork.",
+        "description": "Delete a repository and its data: its containers, volumes and image on the machine are destroyed. A fork's config entry moves to deletedRepositories, which frees the name; 'repo admin archive restore' brings back that entry, which a restore from a backup needs, but not the deleted data. A grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork.",
         "descriptionShort": "Delete a repository and its data",
         "failed": "Repository deletion failed",
         "restoreHint": "Restore with: rdc repo admin archive restore {{guid}}",
@@ -1457,7 +1457,7 @@
         "failed": "Expansion failed"
       },
       "trim": {
-        "description": "Reclaim datastore pool space from mounted repositories (online, zero downtime). Returns space freed by deletions inside repositories to the pool. Without a ref, trims every mounted repository on -m plus the datastore itself. Repositories under an active backup are skipped for the pool reclaim; --docker reclaim still runs",
+        "description": "Reclaim datastore pool space from mounted repositories (online, zero downtime). Returns space freed by deletions inside repositories to the pool. In a terminal, leaving out the ref trims every mounted repository on -m plus the datastore itself. Repositories under an active backup are skipped for the pool reclaim; --docker reclaim still runs",
         "descriptionShort": "Reclaim free space from repositories back to the pool",
         "dockerOption": "Reclaim Docker space (stopped containers, dangling images, build cache); runs even while a backup snapshot is active",
         "dockerVolumesOption": "Additionally prune unused Docker volumes",
@@ -1891,7 +1891,7 @@
       "exec": {
         "descriptionShort": "Run a command inside a repository container",
         "description": "Run a command inside a repository container. The command's own exit code is passed straight through, so this works in scripts and conditionals. Docker repositories run it through the repository's Docker daemon; kubernetes repositories run it in the repository's namespace.",
-        "cmdArgument": "Command to run: everything after -- is sent to the container verbatim, so CLI flags (-c, -i, -u, --debug) must come before --",
+        "cmdArgument": "The command to run in the container, as it is. In a terminal it follows --, and CLI flags (-c, -i, -u, --debug) come before --",
         "containerOption": "Container to run in (only needed when the repository runs more than one)",
         "interactiveOption": "Allocate a terminal (for a command that expects one)",
         "userOption": "User to run the command as",

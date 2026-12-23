@@ -1,5 +1,5 @@
 {
-  "version": "13e3f38b0752212a",
+  "version": "0ade1f4e919fef16",
   "languages": [
     "en"
   ],
@@ -15317,7 +15317,7 @@
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.delete.description",
-      "label": "Delete a repository and its data. A fork's config entry moves to deletedRepositories, which frees the name and keeps the GUID restorable via 'repo admin archive restore'; a grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork.",
+      "label": "Delete a repository and its data: its containers, volumes and image on the machine are destroyed. A fork's config entry moves to deletedRepositories, which frees the name; 'repo admin archive restore' brings back that entry, which a restore from a backup needs, but not the deleted data. A grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork.",
       "summaryKey": "commands.repo.delete.descriptionShort",
       "summary": "Delete a repository and its data",
       "severity": "destructive",
@@ -15876,7 +15876,7 @@
           "required": true,
           "variadic": true,
           "descriptionKey": "commands.repo.exec.cmdArgument",
-          "label": "Command to run: everything after -- is sent to the container verbatim, so CLI flags (-c, -i, -u, --debug) must come before --"
+          "label": "The command to run in the container, as it is. In a terminal it follows --, and CLI flags (-c, -i, -u, --debug) come before --"
         }
       ],
       "hasSubcommands": false,
@@ -20443,7 +20443,7 @@
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.trim.description",
-      "label": "Reclaim datastore pool space from mounted repositories (online, zero downtime). Returns space freed by deletions inside repositories to the pool. Without a ref, trims every mounted repository on -m plus the datastore itself. Repositories under an active backup are skipped for the pool reclaim; --docker reclaim still runs",
+      "label": "Reclaim datastore pool space from mounted repositories (online, zero downtime). Returns space freed by deletions inside repositories to the pool. In a terminal, leaving out the ref trims every mounted repository on -m plus the datastore itself. Repositories under an active backup are skipped for the pool reclaim; --docker reclaim still runs",
       "summaryKey": "commands.repo.trim.descriptionShort",
       "summary": "Reclaim free space from repositories back to the pool",
       "severity": "caution",

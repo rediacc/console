@@ -118,7 +118,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       idempotent: true,
       timeout: 'read',
       descriptionOverride:
-        'Get connection details (ip, user, port, datastore), system info, containers (repository resolved to name, original in repository_guid, domain, autoRoute), services (repository resolved to name), repositories (name resolved from GUID, original in guid), and resource usage for a machine',
+        'Get connection details (ip, user, port, datastore), system info, containers (repository resolved to name, original in repository_guid, domain, autoRoute), services (repository resolved to name), repositories (name resolved from GUID, original in guid), and resource usage for a machine. How full the disk is, in percent, comes with storage_health=true',
       excludeOptions: [
         'debug',
         'system',
@@ -340,7 +340,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       timeout: 'write',
       repoArg: 'ref',
       descriptionOverride:
-        'Deploy/update a repository (runs the Rediaccfile up() steps, starts containers). The machine is derived from the ref placement. Use no-start=true to mount/prepare only (first deploy, after backup pull, or after down --unmount) without running up()',
+        'Deploy/update a repository (runs the Rediaccfile up() steps, starts what is not running). Containers that already run unchanged are normally left alone, so this is no restart: for one, call repo_down and then repo_up. The machine is derived from the ref placement. Use no-start=true to mount/prepare only (first deploy, after backup pull, or after down --unmount) without running up()',
       requiredArgs: ['ref'],
       excludeOptions: [
         'all',
@@ -405,7 +405,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       repoArg: 'ref',
       requiredArgs: ['ref'],
       descriptionOverride:
-        'Create a near-instant fork of a repository with a NEW GUID and its own network (fully independent copy). FORK IS CONSTANT-TIME regardless of repo size: 100 GB and 1 GB repos fork in the same ~seconds, never proportional to repo size. Fork shares the parent name with a different tag (name:tag model, like Docker images). Online forking supported (parent can stay running). Fork gets new auto-route domain. After fork, deploy with repo_up. Fork-of-fork allowed (same base name, different tag). CROSS-MACHINE: fork locally first, then use repo_push to transfer fork to target machine, then repo_up on target.',
+        'Create a near-instant fork of a repository with a NEW GUID and its own network (fully independent copy). It takes seconds at any repo size. Fork shares the parent name with a different tag (name:tag model, like Docker images). Online forking supported (parent can stay running). Fork gets new auto-route domain. After fork, deploy with repo_up. Fork-of-fork allowed (same base name, different tag). CROSS-MACHINE: fork locally first, then use repo_push to transfer fork to target machine, then backup_restore to start it there.',
       excludeOptions: ['debug', 'skip-router-restart'],
     },
   },
@@ -539,7 +539,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       idempotent: true,
       timeout: 'write',
       descriptionOverride:
-        'Finish onboarding a machine: install the Rediacc server agent and prepare it to host repositories.',
+        'Finish onboarding a machine: install the Rediacc server agent (renet) and prepare it to host repositories. On a machine already set up it brings an old agent to the current version; application containers keep running.',
       excludeOptions: ['debug'],
     },
   },
