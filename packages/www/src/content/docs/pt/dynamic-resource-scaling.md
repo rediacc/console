@@ -1,5 +1,5 @@
 ---
-sourceHash: "3b4e598914ece1c4"
+sourceHash: "8345a31bc6bc8145"
 title: Escalamento Dinâmico de Recursos
 description: Construa arquitetura cloud com flexibilidade ilimitada para treino de IA e cargas de trabalho dinâmicas.
 category: Use Cases

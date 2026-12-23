@@ -1,5 +1,5 @@
 ---
-sourceHash: "3b4e598914ece1c4"
+sourceHash: "8345a31bc6bc8145"
 title: Dünaamiline ressursside skaleerimine
 description: Ehitage piiramatu paindlikkusega pilvearenhitektuur tehisintellekti treenimise ja dünaamiliste töökoormuste jaoks.
 category: Use Cases

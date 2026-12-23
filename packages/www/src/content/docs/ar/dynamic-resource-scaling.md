@@ -8,8 +8,8 @@ tags:
 subcategory: scaling
 order: 1
 language: ar
-sourceHash: "3b4e598914ece1c4"
-sourceCommit: "8b37b0a2c25c0ba7e5a8a63c8d3ed0da48b78a10"
+sourceHash: "8345a31bc6bc8145"
+sourceCommit: "9bebae6be404d74e39c23d5d6ff21cc42c584b0e"
 ---
 
 > **هل البنية السحابية الخاصة بك صلبة؟ البناء بمرونة لا حدود لها.**
