@@ -18,6 +18,7 @@ import sys
 import textwrap
 import time
 import types
+from typing import cast
 
 import pytest
 
@@ -49,6 +50,16 @@ PROBE = textwrap.dedent(
             json.dump(rows, fh)
     """
 )
+
+
+def _spy(calls, real):
+    """`real`, recording each call's argument in `calls` (the tuple of them when there are several)."""
+
+    def run(*args):
+        calls.append(args[0] if len(args) == 1 else args)
+        return real(*args)
+
+    return run
 
 
 @pytest.fixture(autouse=True)
@@ -170,7 +181,7 @@ def test_the_run_memo_reads_the_agents_metas_once(tmp_path, monkeypatch):
         (tmp_path / ("agent-a%d.meta.json" % n)).write_text('{"agentType": "x"}', encoding="utf-8")
     calls = []
     real = roster._load_metas
-    monkeypatch.setattr(roster, "_load_metas", lambda d: calls.append(d) or real(d))
+    monkeypatch.setattr(roster, "_load_metas", _spy(calls, real))
     with C.run_memo():
         first = roster.load_metas(tmp_path)
         assert len(first) == 5
@@ -191,7 +202,7 @@ def test_the_review_index_is_read_once_for_every_repository(repo, monkeypatch):
         git(sub, "init", "-q", "-b", "main")
     calls = []
     real = review.review_index
-    monkeypatch.setattr(review, "review_index", lambda *a: calls.append(a) or real(*a))
+    monkeypatch.setattr(review, "review_index", _spy(calls, real))
     labels = ["console", *("private/s%d" % n for n in range(4))]
     review.branch_state(repo, "main", repos=labels)
     assert len(calls) == 1, calls
@@ -203,7 +214,7 @@ def test_a_review_ledger_is_parsed_once_per_file_state(tmp_path, monkeypatch):
     path.write_text("not json\n", encoding="utf-8")
     calls = []
     real = review.parse_ledger
-    monkeypatch.setattr(review, "parse_ledger", lambda text: calls.append(text) or real(text))
+    monkeypatch.setattr(review, "parse_ledger", _spy(calls, real))
     for _ in range(3):
         assert len(review.read_ledger(path)[1]) == 1
     assert len(calls) == 1
@@ -244,7 +255,7 @@ def test_the_parsed_review_records_equal_the_files_and_follow_an_edit(repo, monk
     review.write_atomic(folder / ("9" * 40 + ".md"), "garbled\n")
     calls = []
     real = review.read_review
-    monkeypatch.setattr(review, "read_review", lambda p: calls.append(p) or real(p))
+    monkeypatch.setattr(review, "read_review", _spy(calls, real))
     cold, bad = review.dir_records(folder)
     assert len(calls) == 4
     assert (len(cold), len(bad)) == (3, 1)
@@ -315,7 +326,7 @@ def test_the_ticks_transcripts_are_read_only_for_the_ticks_asked_about():
     read = []
     ticks = roster.TickPaths(
         {"t%d" % n: ["agent%d" % n] for n in range(50)},
-        lambda workers: read.append(workers) or {"src/%s.py" % workers[0]},
+        _spy(read, lambda workers: {"src/%s.py" % workers[0]}),
     )
     assert "t7" in ticks
     assert ticks["t7"] == frozenset({"src/agent7.py"})
@@ -425,7 +436,7 @@ def test_a_droppable_check_that_runs_out_is_left_and_named(budget, monkeypatch):
 def test_no_droppable_check_starts_once_half_the_limit_is_spent(budget, monkeypatch):
     spent = budget.LIMIT_S * budget.DROP_SHARE + 1
     monkeypatch.setitem(budget._BUDGET, "t0", time.monotonic() - spent)
-    ran = []
+    ran: list[dict[str, bool]] = []
     budget.segment("plan-drift")(ran.append)({})
     budget.segment("roster")(ran.append)({"floor": True})
     assert ran == [{"floor": True}], "the FLOOR's checks still run"
@@ -547,12 +558,12 @@ def _reads(fn):
 
 def _exports(fn):
     return {
-        el.value
+        cast("ast.Constant", el).value
         for node in ast.walk(fn)
         if isinstance(node, ast.Call)
         and isinstance(node.func, ast.Attribute)
         and node.func.attr == "exports"
-        for el in node.args[1].elts
+        for el in cast("ast.Tuple", node.args[1]).elts
     }
 
 
@@ -583,7 +594,7 @@ def test_no_droppable_check_holds_the_floor_or_a_name_a_later_one_needs():
 def test_every_segment_is_bounded_by_its_own_key():
     for key, fn in _segments():
         marks = [
-            d.args[0].value
+            cast("ast.Constant", d.args[0]).value
             for d in fn.decorator_list
             if isinstance(d, ast.Call)
             and isinstance(d.func, ast.Attribute)

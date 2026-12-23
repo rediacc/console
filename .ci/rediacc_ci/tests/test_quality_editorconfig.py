@@ -133,6 +133,7 @@ def test_newline_exemptions_cover_only_package_and_content_addressed_paths(
     exempt = [
         "agent/programs/p/package/spec.md",
         "packages/cli/src/services/server/ai/__tests__/fixtures/objects/abc123",
+        "private/renet/pkg/hostcatalog/testdata/publisher/objects/abc123",
     ]
     caught = [
         "agent/programs/p/README.md",
