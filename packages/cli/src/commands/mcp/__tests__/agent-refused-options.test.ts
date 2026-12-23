@@ -51,6 +51,11 @@ const CLASSIFIED: Record<string, Site> = {
     refuses: [],
     none: 'omits the secret digest from the agent view of a secret read, no option',
   },
+  // `repo admin archive purge` is refused to an agent whole and is no MCP tool; `config prune` is one.
+  'repo-archive-purge.ts': {
+    sites: 1,
+    refuses: [{ command: 'config prune', option: 'purge-archived' }],
+  },
   'repo-prune.ts': { sites: 1, refuses: [{ command: 'repo prune', option: 'offline' }] },
   'repo-policy.ts': {
     sites: 1,
