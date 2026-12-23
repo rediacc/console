@@ -150,7 +150,7 @@ describe('the totals equal the calculator (plan-resolver.ts)', () => {
     );
     expect(form).toContain('floatingLicences: Math.ceil(f.machines / labels.machinesPerLicense),');
     expect(form).toContain('machinesPerMonth: f.machines,');
-    expect(form).toContain('return Math.max(blockSize, labels.sizes.under10);');
+    expect(form).toContain('return askedSizeGb(blockSize, labels.sizes.under10);');
     expect(form).toContain('const SIZES = { under10: 10,');
     expect(PLAN_LIMITS.COMMUNITY.maxRepositorySizeGb).toBe(10);
     expect(form).toContain('machinesPerLicense: MONTHLY_RULE.perLicense,');

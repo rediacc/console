@@ -421,6 +421,7 @@ const captchaKey = ciMode ? '' : siteKey;
   import { planUpgradeHref } from './plan-upgrade';
   import { moneyFormatter } from '../../utils/money';
   import { quotedForAppSize } from './quote-reasons';
+  import { askedSizeGb, askedSizeWords } from './quote-size';
 
   type Dict = Record<string, string>;
   type Figures = { users: number; repositories: number; machines: number; cpus: number };
@@ -648,8 +649,7 @@ const captchaKey = ciMode ? '' : siteKey;
     }
 
     function sizeGb(): number | undefined {
-      // An app under 10 GB asks what the "Under 10 GB" answer asks: room up to the free account's limit.
-      if (blockSize !== undefined) return Math.max(blockSize, labels.sizes.under10);
+      if (blockSize !== undefined) return askedSizeGb(blockSize, labels.sizes.under10);
       const size = radio('size');
       if (size === 'unsure') return labels.kindSizes[radio('appKind')];
       return labels.sizes[size];
@@ -885,13 +885,11 @@ const captchaKey = ciMode ? '' : siteKey;
       const f = figures();
       const size = radio('size');
       const kind = radio('appKind');
+      // The figure the request sends, never the slider's own when that is smaller.
+      const asked = askedSizeWords(sizeGb() ?? 0, labels.sizes.upto1t);
       const sizeText =
         blockSize !== undefined
-          ? // Past the largest self-serve size the slider reads "over 500 GB", and so does this.
-            clause(
-              blockSize > labels.sizes.upto1t ? labels.sizePhrase.over : labels.sizePhrase.exact,
-              Math.min(blockSize, labels.sizes.upto1t)
-            )
+          ? clause(labels.sizePhrase[asked.phrase], asked.gb)
           : size === 'unsure' && kind
           ? (labels.kindPhrase[kind] ?? '')
           : (labels.sizePhrase[size && size !== 'unsure' ? size : 'none'] ?? '');
