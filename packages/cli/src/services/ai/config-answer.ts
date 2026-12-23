@@ -31,6 +31,26 @@ function shownName(key: string, grandTags: ReturnType<typeof grandTagsOf>): stri
   return tag !== undefined && grandTags[family] === tag ? family : key;
 }
 
+/** Every repository of the config by the name the chat shows, its machine, and whether it is a fork. */
+export function shownRepositories(
+  config: RdcConfig
+): { name: string; machine: string; kind: 'fork' | 'original' }[] {
+  const families = config.resources?.repositories;
+  const repos = flattenRepositories(families, undefined);
+  const grandTags = grandTagsOf(families);
+  const datastores = config.resources?.datastores ?? {};
+  return Object.entries(repos)
+    .map(([key, record]) => ({
+      name: shownName(key, grandTags),
+      machine: machineOfPlacement(record.placement, datastores).machine ?? '',
+      kind:
+        record.grandGuid && record.grandGuid !== record.repositoryGuid
+          ? ('fork' as const)
+          : ('original' as const),
+    }))
+    .sort((a, b) => (a.name < b.name ? -1 : Number(a.name > b.name)));
+}
+
 /** The JSON of `repo list` without a place, or null for every other call. */
 export function configAnswer(
   { pathKey, params }: Pick<AiApprovalCommand, 'pathKey' | 'params'>,
@@ -38,16 +58,5 @@ export function configAnswer(
 ): string | null {
   if (pathKey !== 'repo list' || !config) return null;
   if (isSet(params.machine) || isSet(params.datastore)) return null;
-  const families = config.resources?.repositories;
-  const repos = flattenRepositories(families, undefined);
-  const grandTags = grandTagsOf(families);
-  const datastores = config.resources?.datastores ?? {};
-  const repositories = Object.entries(repos)
-    .map(([key, record]) => ({
-      name: shownName(key, grandTags),
-      machine: machineOfPlacement(record.placement, datastores).machine ?? '',
-      kind: record.grandGuid && record.grandGuid !== record.repositoryGuid ? 'fork' : 'original',
-    }))
-    .sort((a, b) => (a.name < b.name ? -1 : Number(a.name > b.name)));
-  return JSON.stringify({ source: SOURCE, repositories });
+  return JSON.stringify({ source: SOURCE, repositories: shownRepositories(config) });
 }

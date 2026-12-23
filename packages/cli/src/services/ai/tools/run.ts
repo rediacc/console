@@ -7,6 +7,7 @@ import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
 import type { DecisionTarget } from '@rediacc/shared/policy';
 import type { DispatchOutcome, PreparedCommand } from '../../serve/command-dispatch.js';
 import { authorize, PolicyDenied, resolveExecutorTarget } from '../../serve/policy.js';
+import { withUnchecked } from '../advisory-gaps.js';
 import { riskOf } from '../autonomy.js';
 import { configAnswer } from '../config-answer.js';
 import { isStateChanging, unknownRefProblem } from '../config-refs.js';
@@ -235,7 +236,8 @@ export async function runAiTool(
     });
     const { result } = outcome;
     const status = runStatusOf(outcome);
-    const shaped = shapeOutput(printedOutput(outcome, status), {
+    const printed = withUnchecked(printedOutput(outcome, status), decided.call.command, ctx.config);
+    const shaped = shapeOutput(printed, {
       tool: spec.name,
       input,
       status,
