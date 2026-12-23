@@ -385,9 +385,20 @@ def _env(tree):
     return env
 
 
-def _module(tree, module, *args, log_path=None):
+# The VM check waits until no landing and no push check goes or waits (core_lease.py `full-run`). This file's own copy: the proof tree may sit at a commit from before the verb.
+VM_TURN = (
+    sys.executable,
+    str(pathlib.Path(__file__).resolve().parents[1] / "core_lease.py"),
+    "full-run",
+    "--kind",
+    "proof",
+    "--",
+)
+
+
+def _module(tree, module, *args, log_path=None, before=()):
     """Run `python3 -m <module> <args>` from the proof tree with its own `.ci` on the path. The child's stdout goes to stderr (stdout carries only the cycle's lines), or both streams to `log_path`."""
-    argv = [sys.executable, "-m", module, *args]
+    argv = [*before, sys.executable, "-m", module, *args]
     if log_path is None:
         done = subprocess.run(argv, cwd=tree, env=_env(tree), stdout=sys.stderr, check=False)
         return done.returncode
@@ -459,12 +470,12 @@ def run_vm(tree, sha, sides=None):
     argv = ["--commit", sha, "--changed"]
     if sides:
         argv += ["--sides", ",".join(sorted(sides))]
-    return _module(tree, "rediacc_ci.drills.vm_check", *argv)
+    return _module(tree, "rediacc_ci.drills.vm_check", *argv, before=VM_TURN)
 
 
 def run_vm_failed(tree, sha):
     """The one repair of a red vm step: the pinned `vm_check --commit <sha> --failed`. A pinned run reads the kept clone's own `receipt.json` (the red run's receipt there, `failed_rerun_ids` refusing one of another tree), reruns its failed and skipped steps through `--only`, and files the merged `<tree>.json` archive back into the proof tree (`_publish_pinned`)."""
-    return _module(tree, "rediacc_ci.drills.vm_check", "--commit", sha, "--failed")
+    return _module(tree, "rediacc_ci.drills.vm_check", "--commit", sha, "--failed", before=VM_TURN)
 
 
 def snapshot_archive(tree):

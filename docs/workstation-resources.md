@@ -320,7 +320,7 @@ Two code changes follow from the same incident. Heavy build and test entry point
 
 #### TEMPORARY since 2026-12-22: the AI windows run on 20 threads, not 8
 
-Operator order of 2026-12-22 on nuc12dcmi9: many AI sessions write in parallel, the efficient cores were 100% busy and the performance threads about 13%. Until the operator orders the switch back, the pane pool is `4-23` instead of `16-23`. Threads 0-3 stay for heavy work alone, and 4-15 are shared by the AI windows, the desktop apps, landings, full checks and the VMs. Right after the change 4-15 read 70% busy and 16-23 read 86%.
+Operator order of 2026-12-22 on nuc12dcmi9: many AI sessions write in parallel, the efficient cores were 100% busy and the performance threads about 13%. Until the operator orders the switch back, the pane pool is `4-23` instead of `16-23`. Threads 0-3 stay for the check runs alone (*Checks go first* below), and 4-15 are shared by the AI windows, the desktop apps, landings, full checks and the VMs. Right after the change 4-15 read 70% busy and 16-23 read 86%.
 
 Two limits hold the windows, and both were widened: each tmux scope (`pane_scope.py`) and their parent `app.slice`. Widening the scopes alone changes nothing and still exits 0. What was run:
 
@@ -411,7 +411,7 @@ systemctl --user set-property app.slice AllowedCPUs=$PANE_CPUS      # persists u
 systemctl --user set-property session.slice AllowedCPUs=$PANE_CPUS
 ```
 
-The heavy runs are not under `app.slice`: `lease_weight.py` starts them in the user manager's `rediacc.slice/rediacc-heavy.slice`, which none of these lines touch. Docker containers live under `system.slice`, so they move to the efficient cores too; an image build or container test there runs slower. Kernel threads and interrupts keep every core; confining them needs the `isolcpus` boot parameter, which is meant for real-time hosts and is not used here. Check:
+The heavy runs are not under `app.slice`: `lease_weight.py` starts them in the user manager's `rediacc.slice`, in `rediacc-heavy.slice` or, for a check run, in `rediacc-gate.slice`, which none of these lines touch. Docker containers live under `system.slice`, so they move to the efficient cores too; an image build or container test there runs slower. Kernel threads and interrupts keep every core; confining them needs the `isolcpus` boot parameter, which is meant for real-time hosts and is not used here. Check:
 
 ```bash
 for s in system.slice init.scope; do systemctl show $s -p AllowedCPUs; done
@@ -421,9 +421,28 @@ grep Cpus_allowed_list /proc/$(pgrep -x dockerd)/status     # the PANE_CPUS valu
 
 Undo: `sudo rm -r /etc/systemd/system.control/system.slice.d/50-AllowedCPUs.conf`, `rm ~/.config/systemd/user.control/{app,session}.slice.d/50-AllowedCPUs.conf`, then `sudo systemctl daemon-reload` and `systemctl --user daemon-reload`. Applied on nuc12dcmi9 on 2026-12-09.
 
-**Package power limit.** The cores share one power budget whatever the split: on nuc12dcmi9 the long-term limit (PL1) is 65 W and the short-term limit (PL2) 221 W, and under a sustained heavy run the package sits at PL1, so the performance cores run at the clock 65 W allows. Read it with `sudo cat /sys/class/powercap/intel-rapl:0/constraint_{0,1}_power_limit_uw`.
+**Package power limit.** The cores share one power budget whatever the split: on nuc12dcmi9 the long-term limit (PL1) is 65 W and the short-term limit (PL2) 221 W, and under a sustained heavy run the package sits at PL1, so the performance cores run at the clock 65 W allows. Read it with `sudo cat /sys/class/powercap/intel-rapl:0/constraint_{0,1}_power_limit_uw`. The board sets the 65 W, so a power profile changes nothing under load: on 2026-12-23, with the CPU 82 to 97% busy, `balanced` was 1% slower and `performance` 2% faster than `power-saver` (three rounds each, less than the spread of one profile), all near 2.9 to 3.0 GHz. The machine stays on `power-saver`.
 
-**Slices and scopes (landed: 4ac7b986b0, 8b382635ad).** `.ci/rediacc_ci/dev/lease_weight.py` starts one `systemd-run --user --scope` per heavy or lease run with `MemoryMax`, `MemorySwapMax`, an oomd policy and `AllowedCPUs` of the performance cores, inside `rediacc-heavy.slice`. `.ci/rediacc_ci/dev/pane_scope.py` sets `AllowedCPUs` of the efficient cores on the tmux scope a pane starts in (`tmux-spawn-<uuid>.scope` under `app.slice`, see section 3). Both read the core sets from `/sys/devices/cpu_core/cpus` and `/sys/devices/cpu_atom/cpus`, so a machine with other core numbers needs no edit. Without `cpuset` delegated, nothing fails: the run keeps its memory scope on every CPU and one stderr line says cpuset is not delegated and names this document. A machine without hybrid cores keeps the old scopes and prints nothing.
+**Slices and scopes (landed: 4ac7b986b0, 8b382635ad).** `.ci/rediacc_ci/dev/lease_weight.py` starts one `systemd-run --user --scope` per heavy or lease run with `MemoryMax`, `MemorySwapMax`, an oomd policy and `AllowedCPUs` of the performance cores, inside `rediacc-heavy.slice` or, for a check run, `rediacc-gate.slice` (*Checks go first* below). `.ci/rediacc_ci/dev/pane_scope.py` sets `AllowedCPUs` of the efficient cores on the tmux scope a pane starts in (`tmux-spawn-<uuid>.scope` under `app.slice`, see section 3). Both read the core sets from `/sys/devices/cpu_core/cpus` and `/sys/devices/cpu_atom/cpus`, so a machine with other core numbers needs no edit. Without `cpuset` delegated, nothing fails: the run keeps its memory scope on every CPU and one stderr line says cpuset is not delegated and names this document. A machine without hybrid cores keeps the old scopes and prints nothing.
+
+**Checks go first (operator ruling 2026-12-23).** No session has to stop its work for a check run. A `ci:quick` run, a land batch and a proof run are check runs: they share `rediacc-gate.slice` and may use every performance thread. Every other wrapped run stays in `rediacc-heavy.slice` and leaves threads 0-3 to the checks. The kernel shares a busy thread by weight, and a weight counts only between siblings, so it is set on both levels:
+
+| Siblings | Weights |
+|---|---|
+| `rediacc.slice` (all wrapped runs) and `app.slice` (sessions, desktop) | 10000 and 100 |
+| `rediacc-gate.slice` (check runs) and `rediacc-heavy.slice` (other runs) | 10000 and 100 |
+
+Every start sets the weights that are not set yet, so they come back after a reboot. An idle check run takes nothing: the others then have the whole share of their threads.
+
+```bash
+systemctl --user show rediacc.slice rediacc-gate.slice rediacc-heavy.slice -p Id -p CPUWeight   # read
+python3 .ci/rediacc_ci/core_lease.py status                                                    # full runs: going and waiting
+systemctl --user set-property --runtime rediacc.slice CPUWeight=100                            # take the priority back
+```
+
+`REDIACC_GATE_PRIORITY=off` keeps a start from setting the weights. `REDIACC_GATE_ONLY_CPUS` names other whole cores for the checks, or `none`.
+
+One full run goes at a time, because two do not fit into memory (20.9 GB each at the peak, 2026-12-23). `core_lease.py full-run` holds the others in a queue: the gate runs of a landing first, then a push check. The VM check of a proof starts only when neither goes or waits, and then holds nobody up, since it takes hours.
 
 **After the re-login, once per machine.** The panes that already exist are not moved by the delegation, and tmux needs hooks for new ones:
 

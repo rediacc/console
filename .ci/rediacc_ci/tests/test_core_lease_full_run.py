@@ -58,10 +58,10 @@ def _queued(base: pathlib.Path) -> int:
     return len(core_lease.FullRunQueue(base / "pool").waiting())
 
 
-def _holding(base: pathlib.Path, tag: str = "first"):
+def _holding(base: pathlib.Path, tag: str = "first", kind: str = "push"):
     """A full run that goes on until the file `go` appears."""
     body = "while not pathlib.Path(%r).exists(): time.sleep(0.02)" % str(base / "go")
-    run = _start(base, "push", tag, body)
+    run = _start(base, kind, tag, body)
     _until(lambda: _log(base) == ["start " + tag], "the first run did not start")
     return run
 
@@ -98,6 +98,17 @@ def test_a_killed_run_leaves_the_queue_by_itself(tmp_path, which):
     assert "end third" in _log(tmp_path)
     for run in (first, second):
         run.wait(ANSWER_S)
+
+
+def test_a_running_proof_holds_no_landing_and_no_push_check_up(tmp_path):
+    """The VM check of a proof takes hours; a landing never waits for one (operator ruling 2026-12-21)."""
+    proof = _holding(tmp_path, "proof", "proof")
+    assert _start(tmp_path, "push", "push").wait(ANSWER_S) == 0
+    assert _start(tmp_path, "land", "land").wait(ANSWER_S) == 0
+    assert proof.poll() is None
+    (tmp_path / "go").touch()
+    assert proof.wait(ANSWER_S) == 0
+    assert _log(tmp_path)[-1] == "end proof"
 
 
 def test_a_full_run_inside_a_full_run_does_not_wait_for_its_parent(tmp_path):

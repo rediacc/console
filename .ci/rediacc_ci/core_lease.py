@@ -32,7 +32,7 @@ CLI (`python3 .ci/rediacc_ci/core_lease.py <verb> ...`). `--max` takes a positiv
       Takes the machine-wide heavy lock (`heavy.lock` beside the tokens), waiting with a message while a heavy gate of ANOTHER checkout holds it (a holder from the same checkout, by working directory, is not waited on), then execs CMD with the lock descriptor inherited, so the lock lives as long as CMD's process tree. Exit 75 when --timeout passes first. The manifest wraps check:deps, check:ci-account-server and build:www in it.
       With `CI_RUNNER_HEAVY_WAIT_S` set (scripts/ci-runner/exec.ts sets it on every gate it runs through this verb), that many seconds is the wait bound when --timeout is absent, the line `core_lease: heavy-lock acquired after N s` goes to stderr the moment the lock is taken (or bypassed), and the runner starts the gate's kill timer there rather than at spawn; a wait past the bound also prints `waited N s for the heavy lock held by <checkout> (pid P)`.
   full-run [--kind land|push|proof] -- CMD...
-      Waits until no other full check run is going on this machine, a landing before a push check before a proof, then runs CMD and returns its exit code. `$REDIACC_FULL_RUN_KIND` overrides --kind. A full run inside a full run does not wait. `status` names the running one and the queue.
+      Waits until no other full check run is going on this machine, a landing before a push check before a proof, then runs CMD and returns its exit code. `$REDIACC_FULL_RUN_KIND` overrides --kind. A full run inside a full run does not wait. A proof gives its turn back as it starts: it waits for the others, and none waits for it. `status` names the running one and the queue.
   pytest --real PYTEST [-- ARGS...]
       The session pytest wrapper's verb (.ci/bootstrap.sh writes the wrapper). With `CI_CORE_LEASE_HELD` set, or for --version/-V/-VV/--help/-h, execs PYTEST untouched. Otherwise reads xdist's `-n` from ARGS and `PYTEST_ADDOPTS` (`-n N` asks for up to N tokens, `-n auto` and `-n logical` for the whole pool, no `-n` or `-n 0` for one), waits for at least one token, rewrites `-n` to the grant k, and execs PYTEST like `run`.
   broker [--label L]
@@ -1088,6 +1088,10 @@ def _cmd_full_run(pool: Pool, ns: argparse.Namespace) -> int:
     if os.environ.get(FULL_RUN_HELD_ENV):
         return _run_child(cmd, os.environ)
     lock = FullRunQueue(pool.directory).enter(kind, os.path.realpath(os.getcwd()), _err)
+    if kind == "proof":
+        # The VM check of a proof takes hours, and a landing never waits for one (operator ruling ASKED:2026-12-21T19:58Z): it only starts when no other full run goes or waits.
+        os.close(lock)
+        return _run_child(cmd, os.environ)
     try:
         return _run_child(cmd, {**os.environ, FULL_RUN_HELD_ENV: "1"})
     finally:
