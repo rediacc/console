@@ -9,9 +9,13 @@ WHAT IT CHECKS. For every job in every workflow, it walks what that job can actu
 
 The test-runner hop is the load-bearing one and the reason this is not a grep. The defect was not in `run-unit.sh`; it was in a test file that script runs. A gate that only read the step's own text would have looked right at this bug and reported nothing, which is the failure mode this repo keeps paying for.
 
+A GATE'S READS COME FROM ITS TRACE. A job that runs a gate of `gates.lock.json` whose traced `paths` name a submodule needs that checkout as well (`gate_run_scan`), in whichever workflow it runs it. `quality-docs-proof.yml` ran check:ci-docs-proofs with no submodule on disk, so 43 current proofs were reported missing (job 158979846842, 2026-12-23), and the text walk above cannot see it: the paths live in the docs pages.
+
 WHAT IT DOES NOT DO. It does not check that a submodule checkout is NEEDED -- an unnecessary one costs fetch time, not correctness, and pruning those is a performance question with a different owner.
 
 THE RESTRICTED RULE (PLAN-sma-foundation.md SF3). private/ai-lab holds the private scenario suite, so it is readable by as few jobs as possible: only the jobs named in `RESTRICTED` may hold an App token that names its repository, and every other job that inits submodules skips it explicitly. Both directions are findings: an ai-lab grant off the list (an App token with no `repositories:` grants every repository the App is installed on, so it counts), a listed job whose token lacks ai-lab (its checkout would fail with "Repository not found" on GitHub only), an unlisted submodule checkout that would clone it, a listed job that skips it, and an unlisted job that reads its source. `update = none` in `.gitmodules` was refused in the plan: leases and local tooling seed submodules the same way and would silently skip it, so the skip lives in the workflow checkout steps.
+
+A checkout is not only a checkout step. `ci.yml:initialize` runs `python3 -m rediacc_ci.ci.initialize`, which calls `git submodule update --init --recursive private/` itself, and its missing skip passed this gate and failed on GitHub with "Repository not found" (run 51447378742, 2026-12-23). So the programs a step starts are read too (`program_updates`): a `-m rediacc_ci.<module>`, a repo script the step names, and both again through an `npm run` key. Only the started program is read, never what it imports: the import closure names `release/local_gates.py`, which clones from local copies, for four jobs that never run it.
 
 ---- gate ----
 step: Workflow submodule deps
@@ -598,6 +602,54 @@ SUBMODULE_UPDATE = re.compile(r"\bgit\b[^\n]*?\bsubmodule\s+update\b([^\n]*)")
 UPDATE_VALUE_FLAGS = {"--depth", "--jobs", "-j", "--reference", "--filter"}
 
 
+# The same call as an argument list, in Python or TypeScript: `["git", "submodule", "update", "--init", "private/"]`. The first group is the list before it (a `-c submodule.<path>.update=none` lives there), the second its literal arguments, the third any argument that is not a literal.
+SUBMODULE_UPDATE_ARGV = re.compile(
+    r"""([^\[\](){}]*)["']submodule["']\s*,\s*["']update["']((?:\s*,\s*["'][^"'\n]*["'])*)\s*,?\s*([^\s\])]?)"""
+)
+STARTED_MODULE = re.compile(r"-m\s+(rediacc_ci(?:\.\w+)*)")
+
+
+def started_programs(
+    text: str, scripts: dict[str, str], repo: pathlib.Path | None = None
+) -> list[pathlib.Path]:
+    """The repo files a step's command starts: `-m rediacc_ci.<module>` modules and the scripts it names, in the command and in the npm scripts it runs."""
+    root = repo or REPO
+    commands = [text]
+    commands += [scripts[key] for key in re.findall(r"npm run ([\w:.-]+)", text) if key in scripts]
+    out: dict[pathlib.Path, None] = {}
+    for command in commands:
+        for module in STARTED_MODULE.findall(command):
+            base = root.joinpath(".ci", *module.split("."))
+            for candidate in (base.with_suffix(".py"), base / "__main__.py"):
+                if candidate.is_file():
+                    out[candidate] = None
+                    break
+        out.update(dict.fromkeys(referenced_repo_files(command, repo)))
+    return list(out)
+
+
+def program_updates(path: pathlib.Path) -> list[tuple[str, list[str]]]:
+    """`(the call as written, the paths it names)` for every `git submodule update` a program makes. A shell script is read for the command, any other program for the argument list, so a message or a docstring quoting the command is not a call. An argument that is not a literal may be any path: the call then counts as naming none, which clones every submodule."""
+    body = path.read_text(encoding="utf-8", errors="replace")
+    if path.suffix == ".sh":
+        return [
+            (m.group(0), _update_paths(m.group(1)))
+            for m in SUBMODULE_UPDATE.finditer(strip_comments(body))
+        ]
+    calls: list[tuple[str, list[str]]] = []
+    for m in SUBMODULE_UPDATE_ARGV.finditer(body):
+        words = re.findall(r"""["']([^"'\n]*)["']""", m.group(2))
+        calls.append((m.group(0), [] if m.group(3) else _update_paths(" ".join(words))))
+    return calls
+
+
+def _covers(named: list[str], path: str) -> bool:
+    """Whether a pathspec list reaches `path` through a parent directory (`private/`) or by naming nothing."""
+    return not named or any(
+        word.rstrip("/") in {"", "."} or path.startswith(word.rstrip("/") + "/") for word in named
+    )
+
+
 def _update_paths(rest: str) -> list[str]:
     """The paths a `git submodule update` names, read from the text after `update` up to the first shell operator."""
     words: list[str] = []
@@ -615,8 +667,13 @@ def _update_paths(rest: str) -> list[str]:
     return words
 
 
-def submodule_access(job: dict, path: str) -> tuple[bool, bool]:
-    """`(inits, skips)` for one submodule in one job, read in step order. `skips` is an explicit skip anywhere in the job; `inits` is a checkout or update that would clone the submodule because no skip came before it."""
+def submodule_access(
+    job: dict,
+    path: str,
+    scripts: dict[str, str] | None = None,
+    repo: pathlib.Path | None = None,
+) -> tuple[bool, bool]:
+    """`(inits, skips)` for one submodule in one job, read in step order. `skips` is an explicit skip anywhere in the job; `inits` is a checkout or update, made by the step itself or by a program it starts, that would clone the submodule because no skip came before it. git honours the skip for an update that names a parent directory (test_ci_initialize.py runs the real one)."""
     inits = skips = skipped = False
     skip_flag = f"submodule.{path}.update=none"
     for step in job.get("steps") or []:
@@ -625,12 +682,14 @@ def submodule_access(job: dict, path: str) -> tuple[bool, bool]:
         text = str(step.get("run") or "")
         if skip_command(path) in text:
             skips = skipped = True
-        for match in SUBMODULE_UPDATE.finditer(text):
-            if skip_flag in match.group(0):
+        updates = [(m.group(0), _update_paths(m.group(1))) for m in SUBMODULE_UPDATE.finditer(text)]
+        for program in started_programs(text, scripts or {}, repo):
+            updates += program_updates(program)
+        for call, named in updates:
+            if skip_flag in call:
                 skips = True
                 continue
-            named = _update_paths(match.group(1))
-            if (not named and not skipped) or path in named:
+            if (_covers(named, path) and not skipped) or path in named:
                 inits = True
         if "actions/checkout" in str(step.get("uses") or ""):
             value = str((step.get("with") or {}).get("submodules", "")).strip().lower()
@@ -652,6 +711,8 @@ def restricted_scan(
     workflow_files: list[pathlib.Path],
     restricted: dict[str, dict[str, str]],
     repos: dict[str, str],
+    scripts: dict[str, str] | None = None,
+    repo_root: pathlib.Path | None = None,
 ):
     """`(findings, shape)` for the restricted rule. `shape` counts what was judged: jobs, listed jobs taking each submodule, unlisted jobs skipping it, and the allow-list keys present and absent."""
     findings: list[tuple[str, str, str]] = []
@@ -680,7 +741,7 @@ def restricted_scan(
                     continue
                 key = _allowed(wf.name, job_id, allow)
                 granted = [g for g in grants if g is None or repo in g]
-                inits, skips = submodule_access(job, path)
+                inits, skips = submodule_access(job, path, scripts, repo_root)
                 if key is not None:
                     shape["present"].add(key)
                     wildcard = key.endswith(":*")
@@ -736,7 +797,8 @@ def restricted_scan(
                             job_id,
                             (
                                 f"inits {path} but is not on its allow-list: add the step "
-                                f"`run: {skip_command(path)}` before the submodule checkout"
+                                f"`run: {skip_command(path)}` before the submodule checkout, or before the "
+                                "step whose program runs `git submodule update`"
                             ),
                         )
                     )
@@ -794,6 +856,53 @@ def lock_readers(
     return findings, judged
 
 
+def gate_run_scan(
+    workflow_files: list[pathlib.Path], lock: list[dict], subs: list[str]
+) -> tuple[list[tuple[str, str, str]], int]:
+    """`(findings, gate runs judged)`: every job step that runs a locked gate, by `npm run <id>` or by the gate's own command, must sit in a job that checks out submodules when the gate's traced paths read one. A trace naming every unrestricted gitlink is a listing (see `lock_readers`), which tolerates their absence."""
+    every = set(subs) - set(RESTRICTED)
+    reads: dict[str, list[str]] = {}
+    commands: dict[str, str] = {}
+    for entry in lock:
+        gate_id = str(entry.get("id"))
+        paths = entry.get("paths") or []
+        listing = bool(every) and every <= set(paths)
+        reads[gate_id] = (
+            []
+            if listing
+            else [s for s in subs if any(p == s or p.startswith(s + "/") for p in paths)]
+        )
+        if entry.get("run"):
+            commands[gate_id] = str(entry["run"])
+    findings: list[tuple[str, str, str]] = []
+    judged = 0
+    for wf in workflow_files:
+        try:
+            doc = yaml.safe_load(wf.read_text())
+        except yaml.YAMLError:
+            continue  # `scan` reports an unparseable workflow.
+        for job_id, job in ((doc or {}).get("jobs") or {}).items():
+            if not isinstance(job, dict) or not job.get("steps"):
+                continue
+            text = "\n".join(job_commands(job))
+            ran = {key for key in re.findall(r"npm run ([\w:.-]+)", text) if key in reads}
+            ran |= {gate_id for gate_id, command in commands.items() if command in text}
+            judged += len(ran)
+            if job_takes_submodules(job):
+                continue
+            where = str(wf.relative_to(REPO)) if wf.is_relative_to(REPO) else str(wf)
+            findings += [
+                (
+                    where,
+                    job_id,
+                    f"runs {gate_id}, whose traced paths read {', '.join(reads[gate_id])}",
+                )
+                for gate_id in sorted(ran)
+                if reads[gate_id]
+            ]
+    return findings, judged
+
+
 def restricted_controls() -> list[str]:
     """The restricted rule fires on an unlisted grant and on a listed job without one, and stays quiet on the compliant shapes. Planted in fixture workflows against a fixture allow-list, so the controls do not depend on which jobs the real list names."""
     failures: list[str] = []
@@ -838,6 +947,22 @@ def restricted_controls() -> list[str]:
                 failures.append(f"restricted rule: {label} was not flagged")
             if not must_fire and found:
                 failures.append(f"restricted rule: {label} was flagged: {found}")
+    # A program the step starts that runs the update itself, the shape of ci.yml's Initialize job.
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        module = root / ".ci" / "rediacc_ci" / "x.py"
+        module.parent.mkdir(parents=True)
+        module.write_text('run(["git", "submodule", "update", "--init", "private/"])\n')
+        planted = root / "c.yml"
+        start = "- run: PYTHONPATH=.ci python3 -m rediacc_ci.x"
+        for label, steps, must_fire in (
+            ("a module that inits private/ without the skip", [start], True),
+            ("a module that inits after the skip", [f"- run: {skip_command(path)}", start], False),
+        ):
+            planted.write_text(job("other", "console", *steps))
+            found, _ = restricted_scan([planted], allow, repos, repo_root=root)
+            if bool(found) != must_fire:
+                failures.append(f"restricted rule: {label} was judged wrongly: {found}")
     step = {"kind": "step", "workflow": ".github/workflows/c.yml"}
     reader = {"id": "check:x", "paths": [f"{path}/README.md"], "ci": {**step, "job": "other"}}
     if not lock_readers([reader], allow)[0]:
@@ -1051,6 +1176,18 @@ def run_controls(subs: list[str], scripts: dict[str, str]) -> list[str]:
         if found:
             failures.append("a job touching no submodule source was flagged")
 
+        # A gate whose TRACE reads a submodule: no step text names the path.
+        traced = [{"id": "check:x", "run": "npx tsx x.ts", "paths": [sub]}]
+        steps = "jobs:\n  j:\n    steps:\n      - uses: actions/checkout@v7\n"
+        planted.write_text(steps + "      - run: npm run check:x\n")
+        if not gate_run_scan([planted], traced, [*subs, "private/other"])[0]:
+            failures.append("a job running a gate that reads a submodule it lacks was not flagged")
+        planted.write_text(
+            steps + "        with:\n          submodules: true\n      - run: npm run check:x\n"
+        )
+        if gate_run_scan([planted], traced, [*subs, "private/other"])[0]:
+            failures.append("a job that checks out the submodules its gate reads was flagged")
+
     failures.extend(restricted_controls())
     return failures
 
@@ -1100,7 +1237,7 @@ def main() -> int:
             f"{sorted(gitx.RESTRICTED_SUBMODULES)}: make them one set"
         )
         return 1
-    restricted, shape = restricted_scan(workflow_files, RESTRICTED, repos)
+    restricted, shape = restricted_scan(workflow_files, RESTRICTED, repos, scripts)
     try:
         lock = json.loads(LOCK.read_text())
     except (OSError, json.JSONDecodeError) as exc:
@@ -1111,13 +1248,18 @@ def main() -> int:
         print(f"{RED}x{NC} the gate lock names no CI step, so the reader rule judged nothing")
         return 1
     restricted += lock_findings
+    gate_findings, gate_runs = gate_run_scan(workflow_files, lock, subs)
+    if gate_runs == 0:
+        print(f"{RED}x{NC} no workflow job runs a locked gate, so the trace rule judged nothing")
+        return 1
+    findings += gate_findings
 
     rc = 0
     if findings:
         for wf, job, why in findings:
             print(f"{RED}x{NC} {wf}: job '{job}': {why}")
         print()
-        print(f"{RED}x{NC} {len(findings)} job(s) read submodule source without checking it out.")
+        print(f"{RED}x{NC} {len(findings)} read(s) of submodule source with no checkout of it.")
         print("  The job will fail on a file it never fetched, which reads as a broken test")
         print("  rather than a missing checkout. Add the app-token + submodule checkout that")
         print("  sibling jobs already use:")
@@ -1143,7 +1285,7 @@ def main() -> int:
         rc = 1
     else:
         print(
-            f"{GREEN}v{NC} {jobs_scanned} job(s) across {len(workflow_files)} workflow(s): every reader checks out its submodules"
+            f"{GREEN}v{NC} {jobs_scanned} job(s) across {len(workflow_files)} workflow(s), {gate_runs} gate run(s): every reader checks out its submodules"
         )
 
     for path, allow in sorted(RESTRICTED.items()):

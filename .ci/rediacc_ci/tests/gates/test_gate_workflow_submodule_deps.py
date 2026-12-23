@@ -161,6 +161,105 @@ def test_pathless_submodule_update_must_skip_ai_lab(gate):
     gate.log_pass("pathless and targeted updates are judged by what they clone")
 
 
+def test_a_program_that_inits_submodules_must_skip_ai_lab(gate):
+    gate.log_test("a module, a script or an npm key that runs the update is judged like the step")
+    tok = token("console,renet")
+    python = 'subprocess.run(["git", "submodule", "update", "--init", "--recursive", "private/"])'
+    # (program body, repo path, the step that starts it, whether it clones ai-lab)
+    cases = [
+        (python, ".ci/rediacc_ci/x/init.py", "python3 -m rediacc_ci.x.init --output o", True),
+        (python, ".ci/rediacc_ci/y/__main__.py", "python3 -m rediacc_ci.y", True),
+        (python, "scripts/init.py", "python3 scripts/init.py", True),
+        ("run('git', ['submodule', 'update', '--init']);", "scripts/a.ts", "npm run init", True),
+        (
+            'run(["git", "submodule", "update", "--init", sub])',
+            "scripts/b.py",
+            "scripts/b.py",
+            True,
+        ),
+        ("git submodule update --init", "scripts/c.sh", "bash scripts/c.sh", True),
+        (python.replace("private/", "private/renet"), "scripts/d.py", "scripts/d.py", False),
+        (
+            python.replace('"git",', f'"git", "-c", "submodule.{AI_LAB}.update=none",'),
+            "scripts/e.py",
+            "scripts/e.py",
+            False,
+        ),
+        ('"""Fix: git submodule update --init"""', "scripts/f.py", "scripts/f.py", False),
+        ("# git submodule update --init", "scripts/g.sh", "bash scripts/g.sh", False),
+    ]
+    npm = {"init": "tsx scripts/a.ts"}
+
+    def judged(root, *steps):
+        wf = root / "fx.yml"
+        wf.write_text(workflow("other", tok, *steps), encoding="utf-8")
+        return wsd.restricted_scan([wf], ALLOW, REPOS, npm, root)[0]
+
+    with harness.temp_dir() as root:
+        for body, rel, command, clones in cases:
+            program = root / rel
+            program.parent.mkdir(parents=True, exist_ok=True)
+            program.write_text(body + "\n", encoding="utf-8")
+            gate.assert_eq(len(judged(root, run(command))), int(clones), f"{rel}: {body}")
+            found = judged(root, run(SKIP), run(command))
+            gate.assert_eq(joined(found), "", f"{rel} after the skip is admitted")
+    gate.log_pass("a program's own submodule update is judged, and the skip answers it")
+
+
+def test_ci_initialize_without_its_skip_is_refused(gate):
+    gate.log_test("the real ci.yml turns red when the Initialize job loses its ai-lab skip")
+    text = (wsd.WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
+    start = text.index("\n  initialize:")
+    skip = text.index(SKIP, start)
+    gate.assert_eq(
+        skip < text.index("rediacc_ci.ci.initialize --output", start), True, "the skip comes first"
+    )
+    with harness.temp_dir() as root:
+        planted = root / "ci.yml"
+        planted.write_text(text[:skip] + "true" + text[skip + len(SKIP) :], encoding="utf-8")
+        found, _ = wsd.restricted_scan([planted], wsd.RESTRICTED, REPOS, wsd.npm_scripts())
+        gate.assert_eq([f[1] for f in found], ["initialize"], "only the Initialize job is refused")
+    gate.log_pass("the Initialize job cannot lose its skip unseen")
+
+
+def test_a_job_running_a_gate_that_reads_a_submodule_checks_it_out(gate):
+    gate.log_test("a gate's traced submodule reads bind every job that runs it, in any workflow")
+    subs = ["private/account", "private/renet", AI_LAB]
+    lock = [
+        {"id": "check:reads", "run": "npx tsx scripts/reads.ts", "paths": ["private/account"]},
+        # Every unrestricted gitlink at once is a listing of the tree, not a read.
+        {"id": "check:lists", "run": "npx tsx scripts/lists.ts", "paths": subs[:2]},
+        {"id": "check:plain", "run": "npx tsx scripts/plain.ts", "paths": ["scripts"]},
+    ]
+
+    def judged(root, *steps):
+        wf = root / "fx.yml"
+        wf.write_text(workflow("other", checkout(None), *steps), encoding="utf-8")
+        return wsd.gate_run_scan([wf], lock, subs)
+
+    with harness.temp_dir() as root:
+        for command in ("npm run check:reads", "npx tsx scripts/reads.ts"):
+            found, runs = judged(root, run(command))
+            gate.assert_eq((len(found), runs), (1, 1), f"{command} with no checkout is refused")
+            gate.assert_contains(joined(found), "check:reads", "names the gate")
+            update = run("git submodule update --init --depth 1 private/account")
+            gate.assert_eq(judged(root, update, run(command))[0], [], "the checkout answers it")
+        for command in ("npm run check:lists", "npm run check:plain"):
+            gate.assert_eq(judged(root, run(command)), ([], 1), f"{command} reads no submodule")
+    docs = wsd.WORKFLOWS / "quality-docs-proof.yml"
+    text = docs.read_text(encoding="utf-8")
+    real = json.loads(wsd.LOCK.read_text(encoding="utf-8"))
+    gate.assert_eq(wsd.gate_run_scan([docs], real, wsd.submodule_paths())[0], [], "Docs Proof")
+    line = "git submodule update --init --depth 1 private/account private/renet"
+    gate.assert_contains(text, line, "the real job takes the submodules its proofs name")
+    with harness.temp_dir() as root:
+        planted = root / docs.name
+        planted.write_text(text.replace(line, "true"), encoding="utf-8")
+        found, _ = wsd.gate_run_scan([planted], real, wsd.submodule_paths())
+        gate.assert_contains(joined(found), "check:ci-docs-proofs", "refused without them")
+    gate.log_pass("a gate run is judged by its trace, and Docs Proof keeps its checkout")
+
+
 def test_gate_reading_ai_lab_in_an_unlisted_job_is_refused(gate):
     gate.log_test("a gate whose traced paths read private/ai-lab must run in a listed job")
     step = {"kind": "step", "workflow": ".github/workflows/fx.yml"}
