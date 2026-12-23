@@ -141,6 +141,7 @@ import {
 import { startLoadSampler } from './load-sample';
 import { localWarnSelftest, softenLocalWarn, warnedExitCodeFor, warnedFor } from './local-warn';
 import { GATES, type GateSpec } from './manifest';
+import { startPssSampler } from './mem-sample';
 import { narrowRecordSelftest, recordLeaseNarrow } from './narrow-record';
 import {
   buildGraph,
@@ -153,6 +154,7 @@ import {
   type LoadGate,
   type LoadWaitState,
   loadVerdict,
+  type MemMethod,
   type PoolClock,
   planAdmission,
   realClock,
@@ -1251,6 +1253,10 @@ export interface DurationRecord {
   cpu?: number[];
   /** Peak RSS MB of the last RECENT_KEEP passing runs with a sampler capture, oldest first. */
   rssMb?: number[];
+  /** Peak PSS MB of the last RECENT_KEEP passing runs the sampler read (mem-sample.ts), oldest first. Apart from `rssMb`, since a figure of one method says nothing beside one of the other. */
+  pssMb?: number[];
+  /** The method the scheduler's memory figure comes from: `pss` as soon as one passing run was read that way, whatever `rssMb` still holds. Derived on every load and save, so a reader of the file sees which list counts. */
+  memMethod?: MemMethod;
   /** An elastic gate's cpu / wall / grant of the last RECENT_KEEP passing runs, oldest first: the share of each granted core it kept busy. Stored per core so a run at 20 workers does not teach the scheduler the gate is 20 wide (agent/plans/PLAN-prepush-full-cpu.md part 1). */
   perCore?: number[];
 }
@@ -1265,6 +1271,15 @@ function numberList(raw: unknown): number[] | undefined {
   return kept.length > 0 ? kept.slice(-RECENT_KEEP) : undefined;
 }
 
+/** Which of a record's two memory lists the scheduler reads; undefined with neither. */
+function memMethodOf(
+  pss: readonly number[] | undefined,
+  rss: readonly number[] | undefined
+): MemMethod | undefined {
+  if (pss !== undefined && pss.length > 0) return 'pss';
+  return rss !== undefined && rss.length > 0 ? 'rss' : undefined;
+}
+
 function loadDurationRecords(cachePath: string | undefined): Map<string, DurationRecord> {
   const records = new Map<string, DurationRecord>();
   if (cachePath === undefined) return records;
@@ -1275,11 +1290,12 @@ function loadDurationRecords(cachePath: string | undefined): Map<string, Duratio
       if (typeof v === 'number' && Number.isFinite(v) && v > 0) {
         records.set(id, { ewma: v, recent: [v] });
       } else if (v !== null && typeof v === 'object') {
-        const { ewma, recent, cpu, rssMb, perCore } = v as {
+        const { ewma, recent, cpu, rssMb, pssMb, perCore } = v as {
           ewma?: unknown;
           recent?: unknown;
           cpu?: unknown;
           rssMb?: unknown;
+          pssMb?: unknown;
           perCore?: unknown;
         };
         if (typeof ewma !== 'number' || !Number.isFinite(ewma) || ewma <= 0) continue;
@@ -1290,7 +1306,11 @@ function loadDurationRecords(cachePath: string | undefined): Map<string, Duratio
         const rec: DurationRecord = { ewma, recent: kept.length > 0 ? kept : [ewma] };
         const cpuKept = numberList(cpu);
         const rssKept = numberList(rssMb);
+        const pssKept = numberList(pssMb);
         const perCoreKept = numberList(perCore);
+        if (pssKept !== undefined) rec.pssMb = pssKept;
+        const method = memMethodOf(pssKept, rssKept);
+        if (method !== undefined) rec.memMethod = method;
         if (cpuKept !== undefined) rec.cpu = cpuKept;
         if (rssKept !== undefined) rec.rssMb = rssKept;
         if (perCoreKept !== undefined) rec.perCore = perCoreKept;
@@ -1326,7 +1346,12 @@ function costsFrom(
   for (const [id, rec] of records) {
     const cost: GateCost = { wallMs: Math.min(...rec.recent) };
     if (rec.cpu !== undefined && rec.cpu.length > 0) cost.cpuMs = median(rec.cpu);
-    if (rec.rssMb !== undefined && rec.rssMb.length > 0) cost.rssMb = Math.max(...rec.rssMb);
+    // One method's list or the other's, never the larger of both: 22,152 MB of summed RSS would outvote every PSS reading after it.
+    const method = memMethodOf(rec.pssMb, rec.rssMb);
+    if (method !== undefined) {
+      cost.rssMb = Math.max(...((method === 'pss' ? rec.pssMb : rec.rssMb) ?? []));
+      cost.memMethod = method;
+    }
     if (rec.perCore !== undefined && rec.perCore.length > 0) cost.perCore = median(rec.perCore);
     costs.set(id, cost);
   }
@@ -1447,7 +1472,11 @@ function saveDurations(
           : undefined;
       const perCore = share !== undefined ? [...(had?.perCore ?? []), share] : had?.perCore;
       if (cpu !== undefined) rec.cpu = cpu.slice(-RECENT_KEEP);
+      const pssMb = r.pssMb !== undefined ? [...(had?.pssMb ?? []), r.pssMb] : had?.pssMb;
       if (rssMb !== undefined) rec.rssMb = rssMb.slice(-RECENT_KEEP);
+      if (pssMb !== undefined) rec.pssMb = pssMb.slice(-RECENT_KEEP);
+      const method = memMethodOf(rec.pssMb, rec.rssMb);
+      if (method !== undefined) rec.memMethod = method;
       if (perCore !== undefined) rec.perCore = perCore.slice(-RECENT_KEEP);
       next[r.id] = rec;
     }
@@ -4717,6 +4746,40 @@ async function selftest(): Promise<number> {
     'CONTROL: a gate that reported no cpuMs must not gain a cpu field'
   );
 
+  // THE TWO MEMORY METHODS STAY APART, and a red run still teaches: its passing gate gains a PSS figure, which replaces the RSS one for the scheduler however large that was, and its failed gate gains nothing.
+  const memDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ci-runner-mem-'));
+  const memCache = path.join(memDir, 'gate-durations.json');
+  const old = { ewma: 1000, recent: [1000], cpu: [900], rssMb: [11003, 22152] };
+  fs.writeFileSync(
+    memCache,
+    JSON.stringify({ 'selftest:mem-pass': old, 'selftest:mem-red': old, 'selftest:mem-old': old })
+  );
+  saveDurations(memCache, loadDurations(memCache), [
+    { ...durResult('selftest:mem-pass', 'ok', 1000), rssMb: 18000, pssMb: 9000 },
+    { ...durResult('selftest:mem-red', 'fail', 1000), rssMb: 18000, pssMb: 9000 },
+  ]);
+  const memRecords = loadDurationRecords(memCache);
+  const memFile = JSON.parse(fs.readFileSync(memCache, 'utf-8')) as Record<string, DurationRecord>;
+  fs.rmSync(memDir, { recursive: true, force: true });
+  const memCosts = costsFrom(memRecords);
+  const memOf = (id: string): string =>
+    `${memCosts.get(id)?.rssMb} ${memCosts.get(id)?.memMethod} ${memFile[id]?.memMethod}`;
+  require_(
+    memOf('selftest:mem-pass') === '9000 pss pss' &&
+      memRecords.get('selftest:mem-pass')?.rssMb?.join() === '11003,22152,18000',
+    `a passing gate of a red run must be budgeted at its PSS peak and never at the older RSS one, got ${memOf('selftest:mem-pass')}`
+  );
+  require_(
+    memRecords.get('selftest:mem-red')?.pssMb === undefined &&
+      memRecords.get('selftest:mem-red')?.rssMb?.length === 2 &&
+      memCosts.get('selftest:mem-red')?.rssMb === 22152,
+    `CONTROL: a failed gate must not refresh its own figure, got ${memOf('selftest:mem-red')}`
+  );
+  require_(
+    memOf('selftest:mem-old') === '22152 rss rss',
+    `CONTROL: a record with no PSS reading keeps its RSS figure, named so, got ${memOf('selftest:mem-old')}`
+  );
+
   // A FAILED RUN'S COST IS KEPT APART AND FILLS ONLY WHAT NO PASS MEASURED (costsFrom). The wall oracle's file must not gain the failure; the cores rule must see it.
   const failDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ci-runner-fail-'));
   const failCache = path.join(failDir, 'gate-durations.json');
@@ -7745,6 +7808,8 @@ async function runGraph(
     sched === 'cores'
       ? startBusySampler(new Set(graph.filter((s) => s.cores !== undefined).map((s) => s.id)))
       : undefined;
+  // Each gate's memory with shared pages counted once, for the next run's budget (DurationRecord.pssMb).
+  const pssSampler = startPssSampler(() => liveGates());
   let pooled: GateResult[];
   try {
     pooled = await runPool(graph, {
@@ -7829,6 +7894,7 @@ async function runGraph(
     });
   } finally {
     busySampler?.stop();
+    pssSampler.stop();
     lease?.close();
   }
   // A SIGNAL CUT THIS RUN SHORT: its last gate may settle before the handler's exit, and finishing from here would print a footer and a --json document over a run that has no verdict. The handler exits the process; this only stops the run from finishing first.
@@ -7836,7 +7902,12 @@ async function runGraph(
   meta.wallMs = Date.now() - started;
   loadSampler?.stop();
   const cpu = cpuSampler.stop();
-  const results = applyCaptures(pooled, PROFILE_OPTS.profileDir, PROFILE_OPTS.profileRunId);
+  const results = applyCaptures(pooled, PROFILE_OPTS.profileDir, PROFILE_OPTS.profileRunId).map(
+    (r) => {
+      const pssMb = pssSampler.peakMb(r.id);
+      return r.status === 'skipped' || pssMb === undefined ? r : { ...r, pssMb };
+    }
+  );
   const util: Utilisation | undefined = utilisation(
     cpu.ticks,
     cpu.cores,

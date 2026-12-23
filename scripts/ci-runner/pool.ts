@@ -109,6 +109,8 @@ export interface GateResult {
   cpuMs?: number;
   /** Peak summed RSS of the gate's tree from the /proc sampler capture, when one exists. */
   rssMb?: number;
+  /** Peak summed PSS of the gate's tree (mem-sample.ts), when enough complete readings carry it. */
+  pssMb?: number;
   /** The sampler's CPU exceeded `times` by more than 20%: descendants escaped the reap, and cpuMs holds the larger value. */
   undercount?: boolean;
   /**
@@ -157,14 +159,19 @@ function jobsBudget(jobs: number): CoreBudget {
 export type HoldReason =
   'slot' | 'heavy' | 'claim' | 'cpu' | 'mem' | 'count' | 'reservation' | 'lease';
 
+/** How a memory peak was read: summed PSS (mem-sample.ts) or summed RSS (the resprofile capture). */
+export type MemMethod = 'pss' | 'rss';
+
 /** What the duration cache measured for one gate (run.ts DurationRecord, reduced). */
 export interface GateCost {
   /** Median CPU ms over the recent passing runs. */
   cpuMs?: number;
   /** The least-contended recent wall ms: the floor of `recent`, since load only ever adds time. */
   wallMs?: number;
-  /** The largest recent peak RSS, MB. */
+  /** The largest recent memory peak, MB, by `memMethod`. */
   rssMb?: number;
+  /** How that peak was read: `pss` counts a shared page once, `rss` once per process that maps it. Figures of the two are never compared. Absent reads as `rss`. */
+  memMethod?: MemMethod;
   /** An elastic gate's median cpu / wall / grant: the share of each granted core it keeps busy. Stored per core so one run at 20 workers does not teach the scheduler the gate is 20 wide. */
   perCore?: number;
 }
@@ -458,9 +465,9 @@ const OVERSIZED_SHARE = 0.7;
 /** The headroom left unplanned, as a share of M: run.ts sets M to 0.75 of the headroom at the start, so a third of M is the quarter it left. */
 const HEADROOM_SLACK = 1 / 3;
 
-/** What a gate is charged against M: its recorded peak, or OVERSIZED_SHARE of M for one over M by itself while a live reading exists. */
+/** What a gate is charged against M: its recorded peak, or OVERSIZED_SHARE of M for one over M by itself while a live reading exists. Only a summed RSS is discounted: a PSS peak over M is what the gate takes, and such a gate runs alone. */
 function memCharge(g: Candidate, memMb: number, measured: boolean): number {
-  return measured && g.memMb > memMb ? OVERSIZED_SHARE * memMb : g.memMb;
+  return measured && g.memMb > memMb && g.memMethod !== 'pss' ? OVERSIZED_SHARE * memMb : g.memMb;
 }
 
 /**
@@ -488,6 +495,8 @@ export interface Candidate {
   /** d(g) under `cores`. */
   cores: number;
   memMb: number;
+  /** How `memMb` was measured (GateCost.memMethod); absent reads as `rss`. */
+  memMethod?: MemMethod;
   /** Predicted wall, for a reservation's start time. */
   estMs: number;
   /** Counts against heavyLimit: every `heavy` gate under `slots`, only an unmeasured one under `cores`. */
@@ -1249,6 +1258,7 @@ export function planAdmission(
       slots: effWidth(spec),
       cores: d,
       memMb: cost?.rssMb ?? (spec.heavy === true ? 4096 : 512),
+      memMethod: cost?.memMethod,
       estMs,
       heavy: spec.heavy === true && !measured,
       mutex: spec.mutex ?? [],

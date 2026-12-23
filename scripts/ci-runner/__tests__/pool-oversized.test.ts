@@ -29,6 +29,7 @@ interface Gate {
   mb: number;
   cores?: number;
   elastic?: boolean;
+  pss?: boolean;
 }
 const BIG: Gate = { id: 'big', s: 2000, mb: 22_000, cores: 5, elastic: true };
 const small = (i: number): Gate => ({ id: `small-${i}`, s: 20, mb: 500 });
@@ -69,6 +70,7 @@ async function run(
             cpuMs: (g.cores ?? 1) * g.s * 1000,
             wallMs: g.s * 1000,
             rssMb: g.mb,
+            memMethod: g.pss === true ? 'pss' : 'rss',
             perCore: g.elastic === true ? 1 : undefined,
           },
         ])
@@ -135,6 +137,9 @@ async function main(): Promise<void> {
     ids.filter((id) => start(tight, id) > start(tight, 'big')).length
   );
 
+  const exact = await run([{ ...BIG, pss: true }, ...crowd.slice(1)], () => FULL);
+  check('CONTROL: a gate over M by PSS, which overstates nothing, runs alone', alone(exact));
+
   const twins = await run([BIG, { ...BIG, id: 'big-2' }], () => FULL);
   check(
     'two oversized gates never overlap',
@@ -179,6 +184,6 @@ async function main(): Promise<void> {
   );
 
   console.log(`pool-oversized: ${checks - failed}/${checks} check(s) hold`);
-  if (failed > 0 || checks !== 10) process.exit(1);
+  if (failed > 0 || checks !== 11) process.exit(1);
 }
 void main();
