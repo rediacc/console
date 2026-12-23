@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from typing import TYPE_CHECKING
 
@@ -352,6 +353,31 @@ def test_daemon_suite_passes_on_a_healthy_daemon(
     (stack_env.parent / "probe.log").write_text("Error: pass --tls-cert and --tls-key\n")
     assert _main(rt, stack_env, lines, "--suite", "daemon") == 0, lines
     assert len(lines) == 7
+
+
+def test_the_daemon_suite_names_the_machine_of_every_repo_list(
+    rt: FakeRuntime, stack_env: pathlib.Path, lines: list[dict]
+) -> None:
+    """`rdc repo list` without `-m` is a usage error, which failed the suite on a healthy daemon (2026-12-23)."""
+    _main(rt, stack_env, lines, "--suite", "daemon")
+    calls = [
+        argv
+        for argv, _ in rt.calls
+        if argv[-4:-2] == ["repo", "list"] or argv[-2:] == ["repo", "list"]
+    ]
+    assert len(calls) == 3
+    assert all(argv[-2:] == ["-m", "onprem-1"] for argv in calls)
+
+
+def test_a_cli_call_on_the_stack_keeps_its_ssh_aliases_in_the_run_directory(
+    rt: FakeRuntime, stack_env: pathlib.Path, lines: list[dict], tmp_path: pathlib.Path
+) -> None:
+    """`machine add` writes an alias under $HOME/.ssh, which was the operator's own file until 2026-12-23. The bench half keeps the ambient home, since its config lives there."""
+    _main(rt, stack_env, lines, "--suite", "daemon")
+    homes = {env["HOME"] for argv, env in rt.calls if env and argv[0].endswith("rdc.sh")}
+    assert homes == {str(tmp_path.parent / "cli-home")}
+    bench = mod.Context("bench", {}, tmp_path)
+    assert bench.cli_env().get("HOME") == os.environ.get("HOME")
 
 
 def test_the_other_orgs_token_being_served_fails_the_refusal_scenario(

@@ -27,6 +27,8 @@ SPEC = "2026-07-28"
 GRAND_VAR = "REDIACC_ALLOW_GRAND_REPO"
 REPO_SIZE = "1G"
 FORK_TAG = "t1"
+# The machine of the eu-bench config the read scenario lists: `repo_list` needs one named, and it changes nothing there.
+BENCH_MACHINE = "hostinger"
 # The refusal the child `rdc` returns for a grand-repo write with no opt-in: the envelope code, then the policy's own code as the first detail (utils/command-policy.ts refusalError).
 REFUSAL_CODE = "VALIDATION_ERROR"
 REFUSAL_DETAIL = "AGENT_OPT_IN_MISSING"
@@ -238,8 +240,8 @@ def tools_list_matches_parity_snapshot(ctx: Context) -> Result:
 
 @scenario("local-mcp", "read_tool_answers", targets=("onprem", "bench"))
 def read_tool_answers(ctx: Context) -> Result:
-    args = {"machine": _machine(ctx)} if ctx.target == "onprem" else {}
-    call = drive(ctx, [("repo_list", args)])["calls"][0]
+    machine = _machine(ctx) if ctx.target == "onprem" else BENCH_MACHINE
+    call = drive(ctx, [("repo_list", {"machine": machine})])["calls"][0]
     return check_success(call, "repo_list") or passed()
 
 

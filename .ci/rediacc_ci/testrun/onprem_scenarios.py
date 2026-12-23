@@ -117,10 +117,13 @@ class Context:
             )
 
     def cli_env(self, token: str | None = None, home: str | None = None) -> dict[str, str]:
-        """The environment of an `rdc` call: on the stack, its own config home and account server; against bench, the ambient one."""
+        """The environment of an `rdc` call: on the stack, its own config home, home directory and account server; against bench, the ambient one.
+
+        `rdc machine add` writes an SSH alias under `$HOME/.ssh`, so on the stack the home is the run's own `cli-home`, beside the daemon's config home."""
         env = dict(os.environ)
         if self.target == "onprem":
             env["XDG_CONFIG_HOME"] = home or self.value("ONPREM_DAEMON_HOME")
+            env["HOME"] = str(pathlib.Path(self.value("ONPREM_DAEMON_HOME")).parent / "cli-home")
             env["REDIACC_ACCOUNT_SERVER"] = self.value("ONPREM_ACCOUNT_URL")
         if token is not None:
             env["REDIACC_TOKEN"] = token

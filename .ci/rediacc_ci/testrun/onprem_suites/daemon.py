@@ -13,6 +13,8 @@ from rediacc_ci.testrun.onprem_scenarios import TIMEOUT_RC
 from rediacc_ci.testrun.onprem_suites import Result, failed, passed, scenario
 
 if TYPE_CHECKING:
+    import subprocess
+
     from rediacc_ci.testrun.onprem_scenarios import Context
 
 # Ports beside the daemon's own for the bind probes; the runner refuses one that already answers.
@@ -64,9 +66,21 @@ def server_info_is_daemon(ctx: Context) -> Result:
     return passed(code=code)
 
 
+def _repo_list(ctx: Context, token: str) -> subprocess.CompletedProcess[str]:
+    """`repo list` through the daemon on the stack's machine: the command refuses to run without `-m`."""
+    return ctx.rdc(
+        "repo",
+        "list",
+        "-m",
+        ctx.value("ONPREM_MACHINE_NAME"),
+        token=ctx.token(token),
+        proxy=_daemon_url(ctx),
+    )
+
+
 @scenario("daemon", "repo_list_through_daemon")
 def repo_list_through_daemon(ctx: Context) -> Result:
-    done = ctx.rdc("repo", "list", token=ctx.token("executor"), proxy=_daemon_url(ctx))
+    done = _repo_list(ctx, "executor")
     if done.returncode != 0:
         return failed(
             "proxied repo list exited %d: %s" % (done.returncode, done.stderr.strip()[-200:]),
@@ -111,14 +125,13 @@ def config_write_through_daemon(ctx: Context) -> Result:
 
 @scenario("daemon", "other_org_token_refused")
 def other_org_token_refused(ctx: Context) -> Result:
-    proxy = _daemon_url(ctx)
-    own = ctx.rdc("repo", "list", token=ctx.token("executor"), proxy=proxy)
+    own = _repo_list(ctx, "executor")
     if own.returncode != 0:
         return failed(
             "the control (own org) exited %d, so a refusal below proves nothing" % own.returncode,
             own.returncode,
         )
-    other = ctx.rdc("repo", "list", token=ctx.token("other"), proxy=proxy)
+    other = _repo_list(ctx, "other")
     if other.returncode == 0:
         return failed("the token of another org was served", other.returncode)
     if other.returncode == TIMEOUT_RC:

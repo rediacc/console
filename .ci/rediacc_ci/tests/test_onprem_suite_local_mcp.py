@@ -204,7 +204,9 @@ def test_a_driver_that_fails_or_negotiates_an_old_era_is_a_failed_verdict(
     assert "era" in verdict["detail"]
 
 
-def test_the_bench_read_names_no_machine(stack: FakeStack, home: pathlib.Path) -> None:
+def test_the_bench_read_names_the_bench_machine(stack: FakeStack, home: pathlib.Path) -> None:
     ctx = _ctx(stack, home, "bench")
     assert _run(ctx, "read_tool_answers")["ok"] is True
-    assert stack.drivers[0][0]["calls"] == [{"name": "repo_list", "arguments": {}}]
+    assert stack.drivers[0][0]["calls"] == [
+        {"name": "repo_list", "arguments": {"machine": "hostinger"}}
+    ]
