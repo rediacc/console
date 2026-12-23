@@ -133,17 +133,26 @@ export function requestSeeds(entry: SlicedCommand, request: SliceRequest): [stri
   return seeds;
 }
 
+/** The (section, name) pairs of the entries a rule says the request creates. */
+function createdSeeds(rule: SliceRule, request: SliceRequest): [string, string][] {
+  if (rule.kind !== 'leaves') return [];
+  return Object.entries(rule.creates ?? {}).flatMap(([field, section]) =>
+    asNames(request.positionals?.[field] ?? request.params[field]).flatMap(
+      (value): [string, string][] => {
+        // A repository is created as `name` or `name:tag`; its leaf is the family's.
+        const name = section === 'repositories' ? refOf(value)?.name : value;
+        return name === undefined ? [] : [[section, name]];
+      }
+    )
+  );
+}
+
 /**
  * The leaf pointers a request seeds its slice with: the resources it names (`requestSeeds`) and the
- * entries the rule says it creates (`creates`, by positional name).
+ * entries the rule says it creates (`creates`, by positional or option name).
  */
 function seedPointers(rule: SliceRule, entry: SlicedCommand, request: SliceRequest): string[] {
-  const seeds = requestSeeds(entry, request);
-  if (rule.kind === 'leaves') {
-    for (const [positional, section] of Object.entries(rule.creates ?? {})) {
-      for (const name of asNames(request.positionals?.[positional])) seeds.push([section, name]);
-    }
-  }
+  const seeds = [...requestSeeds(entry, request), ...createdSeeds(rule, request)];
   return seeds.map(([section, name]) => leafPointer(section, name));
 }
 

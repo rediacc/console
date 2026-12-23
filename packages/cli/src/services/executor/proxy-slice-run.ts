@@ -136,7 +136,20 @@ export class ProxyRunSlicing {
       ...outcome,
       success: false,
       exitCode: outcome.exitCode === 0 ? EXIT_CODES.GENERAL_ERROR : outcome.exitCode,
-      error: `The config change of this run was not saved: ${this.failure}`,
+      error: `The config change of this run was not saved: ${this.failure}${this.deletedImageNote(outcome)}`,
     };
+  }
+
+  /**
+   * What an unsaved `repo delete` left behind. A delete changes the machine first, so a run that
+   * succeeded there removed the image, and the entry stays; a second delete finds no image and only
+   * settles the entry. Empty for a run that failed on its own: nothing says the image is gone.
+   */
+  private deletedImageNote(outcome: ProxyCommandOutcome): string {
+    const ref = this.request.positionals?.ref;
+    if (this.request.pathKey !== 'repo delete' || !outcome.success || typeof ref !== 'string') {
+      return '';
+    }
+    return ` The image of "${ref}" is gone from the machine and its entry is still in the config. Run \`rdc repo delete ${ref} --yes\` without --proxy to settle the entry.`;
   }
 }

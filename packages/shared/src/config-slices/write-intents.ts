@@ -11,12 +11,37 @@
  * (`/repositories` as `{}`) is structure, not data, and may be replaced by its first child or come
  * back when the last child goes. Any other leaf is out of reach, and the browser refuses the whole
  * set: a compromised executor cannot rewrite a machine or a credential the run never read.
+ *
+ * THE ARCHIVE. `/deletedRepositories` is one leaf holding the credentials of every deleted
+ * repository, so no slice of a delete carries it, and a run that wrote it whole would replace every
+ * record it never saw. A delete therefore says `archive`: move this one tag of this family of its
+ * slice into the archive. The client builds the record from its own newest copy, so the run supplies
+ * no content, and it can name no repository outside its slice.
  */
 
+import { leafPointer } from '../config-crypto/leaf-keys.js';
+import type { ArchivedRepository } from '../config-schema/schemas.js';
+import { archiveKeyOf, boundArchive } from './archive.js';
 import { leafPointersOf } from './resolve.js';
 
+/** Move one tag of a repository family into the archive. */
+export interface ArchiveIntent {
+  op: 'archive';
+  /** The family's leaf, `/repositories/<name>`. */
+  pointer: string;
+  tag: string;
+  /** The GUID the tag held in the run's document; a tag that holds another one now is not archived. */
+  repositoryGuid: string;
+  deletedAt: string;
+}
+
 export type WriteIntent =
-  { op: 'set'; pointer: string; value: unknown } | { op: 'delete'; pointer: string };
+  | { op: 'set'; pointer: string; value: unknown }
+  | { op: 'delete'; pointer: string }
+  | ArchiveIntent;
+
+const ARCHIVE_SECTION = 'deletedRepositories';
+const REPOSITORIES_SECTION = 'repositories';
 
 /** The intents of one run, bound to the config and the version its slice was cut from. */
 export interface WriteIntents {
@@ -43,6 +68,11 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+function byCodeUnit(a: string, b: string): number {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+}
+
 function unescapeSegment(segment: string): string {
   return segment.replace(/~1/g, '/').replace(/~0/g, '~');
 }
@@ -65,7 +95,17 @@ function valueAt(sections: Record<string, unknown>, pointer: string): unknown {
   return isPlainObject(parent) ? parent[child] : undefined;
 }
 
-const canonical = (value: unknown): string => JSON.stringify(value);
+/** A value's JSON with sorted object keys: a document rebuilt in another key order is no change. */
+const canonical = (value: unknown): string =>
+  JSON.stringify(value, (_key, inner: unknown) =>
+    isPlainObject(inner)
+      ? Object.fromEntries(
+          Object.keys(inner)
+            .sort(byCodeUnit)
+            .map((key) => [key, inner[key]])
+        )
+      : inner
+  );
 
 /** Sections without the empty-object ones: an empty section and an absent one mean the same document. */
 function withoutEmptySections(sections: Record<string, unknown>): Record<string, unknown> {
@@ -76,8 +116,57 @@ function withoutEmptySections(sections: Record<string, unknown>): Record<string,
   );
 }
 
+/** The archive records of some sections. */
+function archiveOf(sections: Record<string, unknown>): ArchivedRepository[] {
+  const records = sections[ARCHIVE_SECTION];
+  return Array.isArray(records) ? (records as ArchivedRepository[]) : [];
+}
+
+/** The tag records of a family leaf, or undefined when the document holds no such family. */
+function familyTags(
+  sections: Record<string, unknown>,
+  pointer: string
+): Record<string, unknown> | undefined {
+  const family = valueAt(sections, pointer);
+  return isPlainObject(family) && isPlainObject(family.tags) ? family.tags : undefined;
+}
+
 /**
- * The leaf-level change from `before` to `after` (both wire sections). Deletes come first. An
+ * The archive's change as `archive` intents, or undefined when it is anything but tags of `before`
+ * moved into it (a purge, a restore, an expiry): that change is the whole leaf's.
+ */
+function archiveIntents(
+  before: Record<string, unknown>,
+  after: Record<string, unknown>
+): ArchiveIntent[] | undefined {
+  const was = new Map(archiveOf(before).map((record) => [archiveKeyOf(record), record]));
+  const intents: ArchiveIntent[] = [];
+  let kept = 0;
+  for (const record of archiveOf(after)) {
+    const known = was.get(archiveKeyOf(record));
+    if (known) {
+      if (canonical(known) !== canonical(record)) return undefined;
+      kept++;
+      continue;
+    }
+    const pointer = leafPointer(REPOSITORIES_SECTION, record.name);
+    const live = familyTags(before, pointer)?.[record.tag];
+    if (!isPlainObject(live) || live.repositoryGuid !== record.repositoryGuid) return undefined;
+    intents.push({
+      op: 'archive',
+      pointer,
+      tag: record.tag,
+      repositoryGuid: record.repositoryGuid,
+      deletedAt: record.deletedAt,
+    });
+  }
+  return kept === was.size ? intents : undefined;
+}
+
+/**
+ * The leaf-level change from `before` to `after` (both wire sections). A repository moved to the
+ * archive is one `archive` intent, and the rest is diffed from the document that move leaves; then
+ * deletes, then sets. An
  * empty section appearing or vanishing is no change (a command's normalization adds `state: {}` or
  * drops `repositories: {}`), so it yields no intent.
  */
@@ -85,8 +174,14 @@ export function diffSections(
   beforeSections: Record<string, unknown>,
   afterSections: Record<string, unknown>
 ): WriteIntent[] {
-  const before = withoutEmptySections(beforeSections);
+  const archives = archiveIntents(beforeSections, afterSections);
+  const moved = archives ? applyWriteIntents(beforeSections, archives) : beforeSections;
+  const before = withoutEmptySections(moved);
   const after = withoutEmptySections(afterSections);
+  if (archives) {
+    delete before[ARCHIVE_SECTION];
+    delete after[ARCHIVE_SECTION];
+  }
   const was = new Set(leafPointersOf(before));
   const now = new Set(leafPointersOf(after));
   const deletes: WriteIntent[] = [...was]
@@ -99,7 +194,7 @@ export function diffSections(
       sets.push({ op: 'set', pointer, value });
     }
   }
-  return [...deletes, ...sets];
+  return [...(archives ?? []), ...deletes, ...sets];
 }
 
 const isEmptyObject = (value: unknown): boolean =>
@@ -116,24 +211,37 @@ export function checkWriteIntents(
 ): void {
   const present = new Set(leafPointersOf(cut));
   for (const intent of intents) {
-    const { pointer } = intent;
-    if (slice.has(pointer) || !present.has(pointer)) continue;
-    const [, child] = segmentsOf(pointer);
-    const structural =
-      child === undefined &&
-      isEmptyObject(valueAt(cut, pointer)) &&
-      (intent.op === 'delete' || isEmptyObject(intent.value));
-    if (!structural) throw new WriteIntentRefusedError(pointer);
+    const admitted =
+      intent.op === 'archive'
+        ? slice.has(intent.pointer) && segmentsOf(intent.pointer)[0] === REPOSITORIES_SECTION
+        : slice.has(intent.pointer) || !present.has(intent.pointer) || isStructural(intent, cut);
+    if (!admitted) throw new WriteIntentRefusedError(intent.pointer);
   }
 }
 
-/** Apply intents to sections, deletes first; the input is not mutated. */
+/** Whether an intent only replaces, or removes, an empty section (see the header). */
+function isStructural(
+  intent: Exclude<WriteIntent, ArchiveIntent>,
+  cut: Record<string, unknown>
+): boolean {
+  return (
+    segmentsOf(intent.pointer)[1] === undefined &&
+    isEmptyObject(valueAt(cut, intent.pointer)) &&
+    (intent.op === 'delete' || isEmptyObject(intent.value))
+  );
+}
+
+/**
+ * Apply intents to sections, archives first, then deletes; the input is not mutated. An `archive` of
+ * a tag these sections do not hold under its GUID is refused, unless the archive already has it.
+ */
 export function applyWriteIntents(
   sections: Record<string, unknown>,
   intents: readonly WriteIntent[]
 ): Record<string, unknown> {
   const out: Record<string, unknown> = structuredClone(sections);
   const ordered = [
+    ...intents.filter((intent) => intent.op === 'archive'),
     ...intents.filter((intent) => intent.op === 'delete'),
     ...intents.filter((intent) => intent.op === 'set'),
   ];
@@ -141,8 +249,46 @@ export function applyWriteIntents(
   return out;
 }
 
+/**
+ * Move one tag into the archive, in place, its record built from these sections. Deploy secrets are
+ * never archived (config-schema `ArchivedRepositorySchema`). A family's last tag takes it along.
+ */
+function applyArchive(out: Record<string, unknown>, intent: ArchiveIntent): void {
+  const { pointer, tag, repositoryGuid, deletedAt } = intent;
+  const [section, name] = segmentsOf(pointer);
+  const archive = archiveOf(out);
+  const live = familyTags(out, pointer)?.[tag];
+  if (!isPlainObject(live) || live.repositoryGuid !== repositoryGuid) {
+    // Another writer archived it first, or this set was already saved: the record is there.
+    if (archive.some((record) => record.repositoryGuid === repositoryGuid)) return;
+    throw new WriteIntentRefusedError(pointer);
+  }
+  if (section !== REPOSITORIES_SECTION || name === undefined) {
+    throw new WriteIntentRefusedError(pointer);
+  }
+  const { secrets, ...record } = live;
+  void secrets;
+  out[ARCHIVE_SECTION] = boundArchive([
+    ...archive,
+    { ...record, name, tag, deletedAt } as ArchivedRepository,
+  ]);
+  const family = valueAt(out, pointer) as Record<string, unknown>;
+  const tags = { ...(family.tags as Record<string, unknown>) };
+  delete tags[tag];
+  applyOne(
+    out,
+    Object.keys(tags).length === 0
+      ? { op: 'delete', pointer }
+      : { op: 'set', pointer, value: { ...family, tags } }
+  );
+}
+
 /** Apply one intent in place. A child delete that empties its section removes the section. */
 function applyOne(out: Record<string, unknown>, intent: WriteIntent): void {
+  if (intent.op === 'archive') {
+    applyArchive(out, intent);
+    return;
+  }
   const [section, child] = segmentsOf(intent.pointer);
   if (child === undefined) {
     if (intent.op === 'delete') delete out[section];
@@ -191,5 +337,17 @@ function parseIntent(intent: unknown): WriteIntent {
   if (intent.op === 'set' && 'value' in intent) {
     return { op: 'set', pointer: intent.pointer, value: intent.value };
   }
-  throw new Error('A write intent is a set with a value or a delete.');
+  if (intent.op === 'archive') return parseArchive(intent.pointer, intent);
+  throw new Error('A write intent is a set with a value, a delete or an archive.');
+}
+
+function parseArchive(pointer: string, raw: Record<string, unknown>): ArchiveIntent {
+  const { tag, repositoryGuid, deletedAt } = raw;
+  if (typeof tag !== 'string' || typeof repositoryGuid !== 'string') {
+    throw new Error('An archive intent names a tag and its repository GUID.');
+  }
+  if (typeof deletedAt !== 'string' || Number.isNaN(Date.parse(deletedAt))) {
+    throw new Error('An archive intent names the time of the delete.');
+  }
+  return { op: 'archive', pointer, tag, repositoryGuid, deletedAt };
 }

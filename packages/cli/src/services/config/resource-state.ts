@@ -219,6 +219,19 @@ function loadLocalState(source: RdcConfig): LocalState {
 }
 
 /**
+ * The `state.repos` records of families `cfg` holds no entry for. The flat view cannot carry them, and
+ * a run on a config slice is served the runtime of every repository beside the entries of the few it
+ * names, so a persist that rebuilt the bucket from its own view alone erased every other repository's
+ * network ID and push record. `rdc config prune` removes the ones nothing owns.
+ */
+function unownedRuntime(cfg: RdcConfig): Record<string, Record<string, RepoRuntime>> {
+  const owned = cfg.resources?.repositories ?? {};
+  return Object.fromEntries(
+    Object.entries(cfg.state?.repos ?? {}).filter(([name]) => !(name in owned))
+  );
+}
+
+/**
  * Build the resources/credentials/state buckets a persist writes, from state. An empty bucket is
  * written as absent; `keepEmpty` keeps it as `{}` instead, for the documents a rebase merges: there an
  * emptied bucket is a section whose records were removed one by one, and an absent one would read
@@ -252,7 +265,7 @@ function persistPatch(state: LocalState, cfg: RdcConfig, keepEmpty = false): Rdc
     },
     state: {
       ...(cfg.state ?? {}),
-      repos: section(stateRepos),
+      repos: section({ ...unownedRuntime(cfg), ...stateRepos }),
     },
   };
 }

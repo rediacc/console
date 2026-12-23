@@ -255,6 +255,25 @@ describe('a --proxy run on a config slice', () => {
     });
   });
 
+  it('says what a delete whose record was not saved left behind, and how to settle it', async () => {
+    const failed = async (pathKey: string) => {
+      store.failPush = 'the server is gone';
+      const executor = await fakeExecutor('result-intents', {
+        result: intentsFor(store, SET_MAIL),
+      });
+      return client(executor).run(pathKey, {}, { ref: 'mail:f1' }, () => undefined);
+    };
+
+    const deleted = await failed('repo delete');
+    expect(deleted.exitCode).not.toBe(0);
+    expect(deleted.error).toContain('the server is gone');
+    expect(deleted.error).toContain('The image of "mail:f1" is gone from the machine');
+    expect(deleted.error).toContain('rdc repo delete mail:f1 --yes');
+    // Control: another verb's unsaved change says nothing about an image.
+    resetProxySessions();
+    expect((await failed('repo up')).error).not.toContain('image');
+  });
+
   it("fails the run when the result line's change cannot be saved", async () => {
     store.failPush = 'the server is gone';
     const executor = await fakeExecutor('result-intents', { result: intentsFor(store, SET_MAIL) });

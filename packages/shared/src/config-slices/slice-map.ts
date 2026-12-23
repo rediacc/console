@@ -71,10 +71,11 @@ export type SliceRule =
       resources: boolean;
       reason?: string;
       /**
-       * Positionals that name the entry the command creates, by positional name, with the family
-       * the entry lands in. Their kind is `plain` (the name is new, so nothing resolves it), yet the
-       * entry is written: the slice carries it like a named resource, present or not, so a later cut
-       * of the same run (a poll that rolls a failed create back) still reaches it.
+       * Positionals and options that name the entry the command creates, by name, with the family
+       * the entry lands in. They carry no resource kind (the name is new, so nothing resolves it),
+       * yet the entry is written: the slice carries it like a named resource, present or not, so a
+       * later cut of the same run (a poll that rolls a failed create back) still reaches it, and a
+       * new tag of a family the document holds may be added.
        */
       creates?: Readonly<Record<string, string>>;
     };
@@ -134,6 +135,56 @@ export const SLICE_OVERRIDES: Readonly<Record<string, SliceRule>> = {
     creates: { name: 'repositories' },
     reason: 'Registers /repositories/<name>, and a failed create removes it again.',
   },
+  'backup restore': {
+    kind: 'leaves',
+    leaves: BASE_MACHINE,
+    resources: true,
+    creates: { as: 'repositories' },
+    reason: 'Registers the restored repository under --as, which may be a new tag of a family.',
+  },
+  'machine prune': {
+    kind: 'leaves',
+    leaves: [...BASE_MACHINE, ...sections('repositories', 'deletedRepositories')],
+    resources: true,
+    reason:
+      'Deletes the images no repository and no archive record in its grace window names, so a slice without them would call every image an orphan; expires archive records.',
+  },
+  'machine deprovision': {
+    kind: 'leaves',
+    leaves: [...BASE_MACHINE, ...sections('repositories')],
+    resources: true,
+    reason: 'Names, or archives, every repository placed on the machine it destroys.',
+  },
+  'datastore delete': {
+    kind: 'leaves',
+    leaves: [...BASE_MACHINE, ...sections('repositories', 'datastores')],
+    resources: true,
+    reason:
+      'Refuses while a repository or a fork of the datastore exists, which it must see to refuse.',
+  },
+  'config reconcile': {
+    kind: 'leaves',
+    leaves: [...BASE_MACHINE, ...sections('repositories', 'datastores')],
+    resources: true,
+    reason: 'Compares, and corrects, the entry of every repository on the machines it reads.',
+  },
+  'cluster destroy': {
+    kind: 'leaves',
+    leaves: [
+      ...BASE_MACHINE,
+      ...sections('machines', 'datastores', 'repositories'),
+      '/cfDnsApiToken',
+    ],
+    resources: true,
+    reason:
+      'Removes the member machines, whose names derive from the pools, the DNS records, and the observed state of the datastores and repositories of the cluster.',
+  },
+  'cluster scale': {
+    kind: 'leaves',
+    leaves: [...BASE_MACHINE, ...sections('machines')],
+    resources: true,
+    reason: 'Adds and removes member machines, whose names derive from the pool.',
+  },
   'machine provision': {
     kind: 'leaves',
     leaves: BASE_MACHINE,
@@ -143,9 +194,10 @@ export const SLICE_OVERRIDES: Readonly<Record<string, SliceRule>> = {
   },
   'cluster create': {
     kind: 'leaves',
-    leaves: [...BASE_MACHINE, '/cfDnsApiToken'],
+    leaves: [...BASE_MACHINE, ...sections('machines'), '/cfDnsApiToken'],
     resources: true,
-    reason: 'Provisions the cluster nodes, DNS included, with the Cloudflare token.',
+    reason:
+      'Provisions the cluster nodes, DNS included, with the Cloudflare token, and rewrites the members a first attempt registered.',
   },
 };
 
