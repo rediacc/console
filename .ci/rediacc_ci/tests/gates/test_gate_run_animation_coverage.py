@@ -349,3 +349,23 @@ def test_track_table_covers_every_family_once():
     """D8: each of the 12 families sits in exactly one track."""
     fams = [f for fs in rac.TRACK_FAMILIES.values() for f in fs]
     assert len(fams) == len(set(fams)) == 12
+
+
+def test_the_scan_reads_a_file_that_names_no_timer_word_itself(tmp_path):
+    """The scan blanks only the files that can hold a match. These three spell no `StepTimer`, `.Start` or `.Record`: one takes its timer from a helper, one calls through an alias, one declares the constant."""
+    sources = {
+        "pkg/a/timer.go": "package a\nfunc newTimer() *output.StepTimer { return nil }\n",
+        "pkg/a/hold.go": "package a\nfunc x() { clock := newTimer(); run(clock) }\n",
+        "pkg/a/call.go": 'package a\nfunc run() { clock.Start("step_one"); clock.Start(stepTwo) }\n',
+        "pkg/a/names.go": 'package a\nconst stepTwo = "step_two"\n',
+        "pkg/b/bind.go": "package b\nfunc y(timer *output.StepTimer) { use(deps{mark: timer.Record}) }\n",
+        "pkg/c/alias.go": 'package c\nfunc z(d deps) { d.mark("step_three") }\n',
+        "pkg/c/other.go": 'package c\nfunc w() { remark("no_step"); clockwork.Start("no_step") }\n',
+    }
+    for rel, text in sources.items():
+        path = tmp_path / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    found = spc.emitted_ids(str(tmp_path))
+    assert sorted(found["ids"]) == ["step_one", "step_three", "step_two"]
+    assert found["unresolved"] == []

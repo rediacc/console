@@ -448,3 +448,20 @@ def test_a_re_time_on_a_throttled_clock_is_decided_in_its_first_round(
     gate[1].setattr(pytest_slow_quiet, "clock_share", lambda: share)
     got, calls = _run_retimed_phased(gate, 33.5, [12.9, 12.9, 12.9], cpu=True)
     assert (got, len(calls)) == (rc, 1 + rounds)
+
+
+def test_a_re_time_gets_the_whole_corpus_timer(gate) -> None:
+    """On 2026-12-23 the 840 s of one leg killed a re-time of 72 tests, and a killed run writes no junit: every reading of the round was lost."""
+    given: list[int | None] = []
+    _run_retimed_phased(gate, 33.5, [5.0, 5.0])
+    writes = check_pytest.run_pytest
+
+    def seen(pytest_bin, cwd, args=None, **kw):
+        if any("slow-confirm" in str(a) for a in args or []):
+            given.append(kw.get("timeout_s"))
+        return writes(pytest_bin, cwd, args, **kw)
+
+    gate[1].setattr(check_pytest, "run_pytest", seen)
+    check_pytest.slow_ratchet(check_pytest.junit_xml_path(gate[0]), "pytest", gate[0])
+    assert given
+    assert set(given) == {check_pytest.RUN_TIMEOUT_S * check_pytest.WHOLE_CORPUS_LEGS}

@@ -364,7 +364,7 @@
     },
     {
       "test": ".claude.rediacc_hooks.tests.test_githook_generated_artifacts::test_enrolled_artifact_against_the_real_hook[enrolled_allowed-mcp-registry]",
-      "reason": "measured 2026-12-23: 22.4 s of CPU at 3.0 of 5.0 GHz, about 14 s of work, in the fastest of two re-times; like its two siblings here the case runs the real generator and then the hook, which checks out the commit's whole tree into a scratch dir and runs the tsx checker there, and that is what it proves; drop the entry once the test runs under 10 s"
+      "reason": "measured 2026-12-23: 22.4 s of CPU at 3.0 of 5.0 GHz, about 13 s of work, in the fastest of two re-times; like its two siblings here the case runs the real generator and then the hook, which checks out the commit's whole tree into a scratch dir and runs the tsx checker there, and that is what it proves; drop the entry once the test runs under 10 s"
     },
     {
       "test": ".claude.rediacc_hooks.tests.test_githook_generated_artifacts::test_enrolled_artifact_against_the_real_hook[enrolled_allowed-skill-reference]",
