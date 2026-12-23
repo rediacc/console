@@ -45,7 +45,7 @@ Facts read 2026-12-10. A writer re-reads a fact before relying on it.
 11. `provider add` takes `--token-env <var>` and has no sensitive token option; `machine add` has `--ip`, `--user`, `--port` and no password (packages/shared/src/cli-contract/data/contract.generated.ts:8564, :11218). `cloudProviders/*/apiToken` is classed secret (packages/shared/src/config-schema/sensitivity.ts:255).
 12. Config setup enrols a passkey, saves the mandatory kit and creates the store on one page (private/account/web/src/pages/ConfigSetup.tsx:1-10). The org 2FA requirement with grace is built (agent/plans/PLAN-org-security-levels.md:218-230).
 13. Banners are separate components with no priority order (private/account/web/src/components/Layout.tsx:149-154; private/account/web/src/components/banner-offset.ts:1-9).
-14. The onboarding data is eight CLI-first steps (packages/www/src/data/account-onboarding.json). The chat's empty state has suggestion chips (private/account/web/src/components/ai/chat/ChatEmptyState.tsx:1-5).
+14. The onboarding data is eight CLI-first steps (packages/www/src/data/account-onboarding.json). The chat's empty state has suggestion chips (private/account/ui/src/chat/ChatEmptyState.tsx:1-5).
 15. iOS universal links are compiled in for the three cloud regions only (packages/mobile/ios/App/App/App.entitlements:10-12).
 
 ## Boxes

@@ -70,7 +70,7 @@ Wire: none -- FB7 is the switch: it records the version floor and turns enforcem
 - [ ] FB6 [live] On bench, with the account side of lease d778be9d-1566 deployed: a transfer approved by the owner moves the binding and is logged; the 72-hour grace applies to a never-paid free machine. Target bench.
   Depends on: FB5.
 - [x] FB7 [lead] Enforcement switch-on per D5, after the minimum-version policy retires the agents that ignore the new fields: record the version floor and the date.
-  (corrected ASKED:2026-12-22T05:14Z) Per R14 enforcement already ships in renet tag 1121-1 (`runtime_licensed.go:246-252`); this box closes by ruling with no switch.
+  (corrected ASKED:2026-12-22T05:14Z) Per R14 enforcement already ships in renet tag 1121-1 (`private/renet/pkg/license/runtime_licensed.go:246-252`); this box closes by ruling with no switch.
     (ticked) 2026-12-22T05:20:50Z by d778be9d: closed by operator ruling R14 ASKED:2026-12-22T05:14Z: the free refusal already ships at private/renet/pkg/license/runtime_licensed.go:246 and stays live; no switch to turn on
 
 ### Phase 3 -- takeover by security level, the fork count and the pricing row

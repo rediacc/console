@@ -461,7 +461,7 @@ R2's changes:
 
 ### L1, 2026-12-22, 21:23Z to 22:02Z
 
-Repository `drill-20261222b-app` (3 GiB image, 1.9 GiB of random data, a running container) on ops-worker, target `/tmp/bdl`, upload target ops-worker-2, branch renet at ea3ef20def.
+The drill repository of the second run of 2026-12-22 (3 GiB image, 1.9 GiB of random data, a running container) on ops-worker, target `/tmp/bdl`, upload target ops-worker-2, branch renet at ea3ef20def.
 
 | Step | Result |
 |---|---|
@@ -470,5 +470,5 @@ Repository `drill-20261222b-app` (3 GiB image, 1.9 GiB of random data, a running
 | 3 | 50 MiB written, download rc 0 in 83 s, `literalBytes` 54935936 of 3221225472 (1.7 %), local sha256 edfa46e2 equal to the state digest |
 | 4 | `renet backup export` killed: 1 stale snapshot shown, listed by the dry run, removed by `machine prune` rc 0, 0 left |
 | 5 | `machine prune` during an upload rc 0, the lock survived, the upload finished rc 0 |
-| 6 | upload `--as drill-20261222b-copy --up` rc 0 in 101 s, new GUID d2d1ea78, same sha256, container running |
+| 6 | upload `--as <copy name> --up` rc 0 in 101 s, new GUID d2d1ea78, same sha256, container running |
 | 7 | upload killed with `kill -9`, rerun rc 0 in 204 s into the same GUID 0a9ff522 |

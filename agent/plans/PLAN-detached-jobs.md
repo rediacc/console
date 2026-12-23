@@ -775,7 +775,7 @@ Amended by section 15: an MCP tool waits up to the attach window and returns the
 
 ### L4 spool growth and cleanup, hostinger, 2026-12-21T05:21Z to 07:09Z
 
-Branch renet 065e21e3d5e6 on hostinger (through eu-bench), scratch fork `demo-heartbeat:l4spool`, 300 `repo status` runs 05:21:55Z to 06:04:49Z, ok=300 bad=0. Readings as spool directories / `du -sh /var/lib/rediacc/jobs` / loaded job units:
+The branch renet of that day on hostinger (through eu-bench), scratch fork `demo-heartbeat:l4spool`, 300 `repo status` runs 05:21:55Z to 06:04:49Z, ok=300 bad=0. Readings as spool directories / `du -sh /var/lib/rediacc/jobs` / loaded job units:
 
 | Point | Dirs | Size | Units |
 |---|---|---|---|

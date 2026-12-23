@@ -127,6 +127,7 @@ D7. Gate `check:ci-run-animation-coverage` (.ci/rediacc_ci/quality/run_animation
   Depends on: RA12, RA-TA, RA-TB, RA-TC, RA-TD, RA-TE, RA-TF.
     (ticked) 2026-12-10T03:54:29Z by d778be9d: present: keys landed with Track A (2824e6e15b and siblings); check:ci-i18n-completeness rc 0; 1152 overlay keys and every literal t() resolve commit:2824e6e15b
 - [x] RA14 [writer] The new keys translated into the 12 other locales per docs/i18n/CONVENTIONS.md by Sonnet writers. Accept: `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-i18n-placeholders` rc 0.
+  (corrected 2026-12-23, the gate or line has moved) check:ci-i18n-placeholders now at check:ci-i18n-completeness
   Depends on: RA13.
     (ticked) 2026-12-08T09:26:48Z by d778be9d: box judge tick: landed commit:2f90ba02be23 commit:98c267a62d29 commit:83e01f0510cb; 4/4 clause(s) met; accept: 2 command(s) rc 0
 - [x] RA15 [writer] e2e 27-04 rewritten with routed NDJSON from a real captured stream: fork draws the cow-clone frame then a done StepList, push a progress bar with real bytes, a failed push the left-behind frame, a cancel the cancelled frame, and `reducedMotion: 'reduce'` a static frame. Accept: `./run.sh account test e2e --grep 27-04` rc 0.
