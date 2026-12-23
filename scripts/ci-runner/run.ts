@@ -1362,6 +1362,11 @@ function costsFrom(
     if (cost.wallMs === undefined && f.wallMs.length > 0) cost.wallMs = Math.max(...f.wallMs);
     if (cost.perCore === undefined && f.perCore !== undefined && f.perCore.length > 0)
       cost.perCore = median(f.perCore);
+    // The same rule per method: a failed run's PSS stands in for a summed RSS, which is another quantity, and gives way to the first passing run's PSS. check:ci-pytest failed on its own tests in every full run of 2026-12-23, so its 22,152 MB of RSS would otherwise have stood.
+    if (cost.memMethod !== 'pss' && f.pssMb !== undefined && f.pssMb.length > 0) {
+      cost.rssMb = Math.max(...f.pssMb);
+      cost.memMethod = 'pss';
+    }
     costs.set(id, cost);
   }
   return costs;
@@ -1377,6 +1382,8 @@ export interface FailCost {
   wallMs: number[];
   /** An elastic gate's cpu / wall / grant over the same runs. */
   perCore?: number[];
+  /** Peak PSS MB of the failed runs that lasted as long as a passing one has (saveFailCosts), oldest first. */
+  pssMb?: number[];
 }
 
 function failCostPath(cachePath: string): string {
@@ -1391,13 +1398,20 @@ function loadFailCosts(cachePath: string | undefined): Map<string, FailCost> {
     if (parsed === null || typeof parsed !== 'object') return out;
     for (const [id, v] of Object.entries(parsed as Record<string, unknown>)) {
       if (v === null || typeof v !== 'object') continue;
-      const { cpu, wallMs, perCore } = v as { cpu?: unknown; wallMs?: unknown; perCore?: unknown };
+      const { cpu, wallMs, perCore, pssMb } = v as {
+        cpu?: unknown;
+        wallMs?: unknown;
+        perCore?: unknown;
+        pssMb?: unknown;
+      };
       const cpuKept = numberList(cpu);
       const wallKept = numberList(wallMs);
       if (cpuKept === undefined || wallKept === undefined) continue;
       const rec: FailCost = { cpu: cpuKept, wallMs: wallKept };
       const perCoreKept = numberList(perCore);
       if (perCoreKept !== undefined) rec.perCore = perCoreKept;
+      const pssKept = numberList(pssMb);
+      if (pssKept !== undefined) rec.pssMb = pssKept;
       out.set(id, rec);
     }
   } catch {
@@ -1410,6 +1424,7 @@ function saveFailCosts(cachePath: string | undefined, results: readonly GateResu
   if (cachePath === undefined) return;
   try {
     const next: Record<string, FailCost> = Object.fromEntries(loadFailCosts(cachePath));
+    const passed = loadDurationRecords(cachePath);
     for (const r of results) {
       if (r.status !== 'fail' || r.cpuMs === undefined || r.ms <= 0) continue;
       const had = next[r.id];
@@ -1423,6 +1438,10 @@ function saveFailCosts(cachePath: string | undefined, results: readonly GateResu
           : undefined;
       const perCore = share !== undefined ? [...(had?.perCore ?? []), share] : had?.perCore;
       if (perCore !== undefined) rec.perCore = perCore.slice(-RECENT_KEEP);
+      // A run that failed sooner than any run has passed may have stopped short of its peak, and this figure can replace a passing run's larger one.
+      const whole = r.ms >= Math.min(...(passed.get(r.id)?.recent ?? [0]));
+      const pssMb = r.pssMb !== undefined && whole ? [...(had?.pssMb ?? []), r.pssMb] : had?.pssMb;
+      if (pssMb !== undefined) rec.pssMb = pssMb.slice(-RECENT_KEEP);
       next[r.id] = rec;
     }
     fs.mkdirSync(path.dirname(cachePath), { recursive: true });
@@ -4754,14 +4773,23 @@ async function selftest(): Promise<number> {
     memCache,
     JSON.stringify({ 'selftest:mem-pass': old, 'selftest:mem-red': old, 'selftest:mem-old': old })
   );
-  saveDurations(memCache, loadDurations(memCache), [
+  const memRun = [
     { ...durResult('selftest:mem-pass', 'ok', 1000), rssMb: 18000, pssMb: 9000 },
-    { ...durResult('selftest:mem-red', 'fail', 1000), rssMb: 18000, pssMb: 9000 },
+    { ...durResult('selftest:mem-red', 'fail', 1000), cpuMs: 900, rssMb: 18000, pssMb: 9000 },
+    { ...durResult('selftest:mem-old', 'fail', 400), cpuMs: 300, pssMb: 50 },
+  ];
+  saveDurations(memCache, loadDurations(memCache), memRun);
+  saveFailCosts(memCache, memRun);
+  // A later failure of the gate that has passed: its larger PSS must not outvote the passing one.
+  saveFailCosts(memCache, [
+    { ...durResult('selftest:mem-pass', 'fail', 2000), cpuMs: 900, pssMb: 30000 },
   ]);
+  const memFailed = loadFailCosts(memCache);
   const memRecords = loadDurationRecords(memCache);
   const memFile = JSON.parse(fs.readFileSync(memCache, 'utf-8')) as Record<string, DurationRecord>;
   fs.rmSync(memDir, { recursive: true, force: true });
-  const memCosts = costsFrom(memRecords);
+  const memCosts = costsFrom(memRecords, memFailed);
+  const memPassOnly = costsFrom(memRecords);
   const memOf = (id: string): string =>
     `${memCosts.get(id)?.rssMb} ${memCosts.get(id)?.memMethod} ${memFile[id]?.memMethod}`;
   require_(
@@ -4772,12 +4800,21 @@ async function selftest(): Promise<number> {
   require_(
     memRecords.get('selftest:mem-red')?.pssMb === undefined &&
       memRecords.get('selftest:mem-red')?.rssMb?.length === 2 &&
-      memCosts.get('selftest:mem-red')?.rssMb === 22152,
-    `CONTROL: a failed gate must not refresh its own figure, got ${memOf('selftest:mem-red')}`
+      memPassOnly.get('selftest:mem-red')?.rssMb === 22152,
+    `CONTROL: a failed gate must not enter gate-durations.json, got ${memOf('selftest:mem-red')}`
+  );
+  require_(
+    memCosts.get('selftest:mem-red')?.rssMb === 9000 &&
+      memCosts.get('selftest:mem-red')?.memMethod === 'pss',
+    `a failed gate's PSS must stand in for its passing RSS while no passing run has a PSS, got ${memOf('selftest:mem-red')}`
+  );
+  require_(
+    memFailed.get('selftest:mem-pass')?.pssMb?.join() === '30000',
+    `CONTROL: the failed run's larger PSS was recorded, so the passing figure won over it, got ${JSON.stringify(memFailed.get('selftest:mem-pass'))}`
   );
   require_(
     memOf('selftest:mem-old') === '22152 rss rss',
-    `CONTROL: a record with no PSS reading keeps its RSS figure, named so, got ${memOf('selftest:mem-old')}`
+    `CONTROL: a gate that failed in 0.4 s where it passes in 1 s keeps its passing RSS figure, named so, got ${memOf('selftest:mem-old')}`
   );
 
   // A FAILED RUN'S COST IS KEPT APART AND FILLS ONLY WHAT NO PASS MEASURED (costsFrom). The wall oracle's file must not gain the failure; the cores rule must see it.
