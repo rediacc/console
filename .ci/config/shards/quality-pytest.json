@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-23T02:43:02.922Z",
+  "generatedAt": "2026-12-23T04:36:10.808Z",
   "legs": [
     {
       "index": 1,
@@ -853,6 +853,7 @@
         "pytest:.ci/rediacc_ci/tests/test_release_tag.py",
         "pytest:.ci/rediacc_ci/tests/test_rings_company_format.py",
         "pytest:.ci/rediacc_ci/tests/test_temp_probe.py",
+        "pytest:.ci/rediacc_ci/tests/test_umask_guard.py",
         "pytest:.ci/rediacc_ci/tests/test_wl_proc.py",
         "pytest:.ci/rediacc_ci/tests/test_worklist_state_stdin.py",
         "pytest:.ci/rediacc_ci/tests/test_xdist_groups.py",

@@ -9192,7 +9192,7 @@ _TEXT_WRITERS = ("echo", "printf", "cat", "tee")
 
 
 # A WRITER IS TRUSTED BY ITS NAME ONLY WHEN THE NAME IS BARE AND UNSHADOWED (#c5a316c7). `writer_text` and `write_records` read a writer by its basename, so `./tools/echo`, `./tools/printf` and `$HOME/bin/tee` were taken for the shell's own writers: their text was read as known and an attached option value of theirs (`--outfile=F`, `-oF`) was dropped. A program at a path, or a name the command redefines, prints and writes what it likes. The rule is also block_worktree_add's (review d55f205c.1).
-# A CLAUSE THAT NAMES PATH ENDS THE TRUST (review 9d145cfd.1). `PATH=` is one of many ways to move the lookup: `read PATH`, `printf -v PATH`, `mapfile PATH`, `declare -n r=PATH`, `unset PATH`, `getopts x PATH` and `for PATH in` move it as well, and a list of them is never complete. So the rule is closed: PATH as a whole word of any run (`_PATH_WORD`, typed or expanded, behind a short option or after `name=`) counts, unless the run is one of `_PATH_READERS`, which set no variable of the shell. The spellings that are no word of a run are `_PATH_SYNTAX`. A read (`$PATH`, `${PATH:-x}`) and a mention inside a longer quoted word or a comment are none of these. OUT OF REACH, stated: a sourced file, and a variable name the walk cannot expand (`read "$1"`).
+# A CLAUSE THAT NAMES PATH ENDS THE TRUST (review 9d145cfd.1). `PATH=` is one of many ways to move the lookup: `read PATH`, `printf -v PATH`, `mapfile PATH`, `declare -n r=PATH`, `unset PATH`, `getopts x PATH` and `for PATH in` move it as well, and a list of them is never complete. So the rule is closed: PATH as a whole word of any run (`_PATH_WORD`, typed or expanded, behind a short option or after `name=`) counts, unless the run is one of `_PATH_NAME_READERS`, which set no variable of the shell. The spellings that are no word of a run are `_PATH_SYNTAX`. A read (`$PATH`, `${PATH:-x}`) and a mention inside a longer quoted word or a comment are none of these. OUT OF REACH, stated: a sourced file, and a variable name the walk cannot expand (`read "$1"`).
 _PATH_WORD = re.compile(r"^(?:-[A-Za-z]+|[\w-]+=)?PATH(?:$|[\[+=])")
 _PATH_SYNTAX = re.compile(
     r"\bPATH(?:\[[^\]\n]*\])?\s*\+?="  # an assignment, an array element's included
@@ -9202,7 +9202,7 @@ _PATH_SYNTAX = re.compile(
     r"|\$\{PATH:?="
     r"|(?:^|[;&|{}!$\n]|\b(?:if|then|elif|else|do|while|until|for))[ \t]*\(\([^\n;]*(?<![$\w{])PATH\b"  # arithmetic
 )
-_PATH_READERS = frozenset(
+_PATH_NAME_READERS = frozenset(
     (
         "echo", "printf", "test", "[", "type", "which", "printenv", "cat", "ls", "grep", "egrep",
         "fgrep", "zgrep", "rg", "ugrep", "sed", "awk", "git", "python3", "python", "node",
@@ -9232,7 +9232,7 @@ def _moves_path(cmd):
         words = (*run.argv, *(run.xargv or ()))
         if not any(_PATH_WORD.match(w) for w in words):
             continue
-        reads = run.name in _PATH_READERS and not _shadowed(run.name, cmd)
+        reads = run.name in _PATH_NAME_READERS and not _shadowed(run.name, cmd)
         if not reads or (run.name == "printf" and any(w.startswith("-v") for w in words)):
             return True
     return False

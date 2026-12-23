@@ -248,14 +248,14 @@ for label, answer in (
         ST.resend_events({**send, "tool_response": answer}, tracked, ME),
         ([], None),
     )
-for label, answer in (
+for label, control in (
     ("delivered", {"success": True}),
     ("no JSON", "queued"),
     ("no answer", None),
 ):
     check(
         "CONTROL: a send answered with %s still renews" % label,
-        ST.resend_events({**send, "tool_response": answer}, tracked, ME)[1],
+        ST.resend_events({**send, "tool_response": control}, tracked, ME)[1],
         A,
     )
 

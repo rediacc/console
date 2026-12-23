@@ -583,7 +583,7 @@ def test_only_the_recorded_store_of_an_agent_bench_org_is_accepted() -> None:
     state = {"orgId": ORG, "store": "store-01", "orgName": "Agent bench"}
     agent = [{"id": "other", "name": "x"}, {"id": ORG, "name": "Agent bench"}]
     agp.refuse_foreign_store(agent, state, STORE)
-    refused = (
+    refused: tuple[tuple[list[dict], dict, str], ...] = (
         ([{"id": ORG, "name": "operator@example.com"}], state, STORE),
         ([], state, STORE),
         (agent, state, "elsewhere-1"),
@@ -970,7 +970,12 @@ def test_a_wrapped_or_current_envelope_is_no_fault(version: int, has_wrap: bool)
 def test_the_second_sign_in_waits_for_a_new_window(monkeypatch):
     """Five sign-in steps a minute are allowed from one address; the member's come after the wait, never inside it."""
     order: list[object] = []
-    monkeypatch.setattr(agp, "_sign_in", lambda *_a: order.append("sign-in") or object())
+
+    def sign_in(*_a: object) -> object:
+        order.append("sign-in")
+        return object()
+
+    monkeypatch.setattr(agp, "_sign_in", sign_in)
     member = {"code": "c", agp.login_bench.EMAIL_ENV: "m@example.test"}
     seat = agp._member_seat("https://bench.example.test", member, "eu", sleep=order.append)
     assert order == [agp.SIGN_IN_WINDOW_S, "sign-in"]
