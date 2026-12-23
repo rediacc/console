@@ -3597,13 +3597,13 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 4.9,
   },
   'check:ci-workflow-submodule-deps': {
-    tracedAt: '2026-12-23T12:51Z',
-    tree: '50c79a92a47ec6dbd6e01123eab2c068e0c4ab8c',
+    tracedAt: '2026-12-23T12:54Z',
+    tree: '9b744c72d0a8b1c27f52202066fc4a755339c6ba',
     verdict: 'paths',
     reads: 2705,
-    listed: 205,
+    listed: 204,
     coveragePct: 17.2,
-    seconds: 7,
+    seconds: 6.8,
   },
   'check:ci-workflows': {
     tracedAt: '2026-12-06T08:45Z',

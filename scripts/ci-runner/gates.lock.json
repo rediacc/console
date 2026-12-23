@@ -17029,7 +17029,6 @@
       "packages/json",
       "packages/mobile/src",
       "packages/provisioning/src",
-      "packages/www",
       "packages/www/src/components",
       "private",
       "workers",

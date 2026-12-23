@@ -16553,7 +16553,6 @@ export const GATES: readonly GateSpec[] = [
       'packages/json',
       'packages/mobile/src',
       'packages/provisioning/src',
-      'packages/www',
       'packages/www/src/components',
       'private',
       'workers',
