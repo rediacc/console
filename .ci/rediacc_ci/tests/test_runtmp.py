@@ -14,7 +14,7 @@ import shutil
 import signal
 import subprocess
 import sys
-import threading
+import time
 import uuid
 
 import pytest
@@ -360,8 +360,9 @@ setInterval(() => undefined, 1000);
 def _ts_child(tmp_path: pathlib.Path, base: pathlib.Path, mode: str) -> subprocess.Popen:
     script = tmp_path / ("ts-child-%s.mts" % mode)
     script.write_text(_TS_CHILD % {"lib": str(REPO_ROOT / "scripts/lib/runtmp.ts")})
+    # node itself, not the tsx command: that one catches SIGTERM in the child and answers it together with its parent, so whether the child runs its exit hooks depended on which of the two was faster.
     return subprocess.Popen(
-        ["npx", "tsx", str(script), mode, str(base)],
+        ["node", "--import", "tsx", str(script), mode, str(base)],
         stdout=subprocess.PIPE,
         stdin=subprocess.DEVNULL,
         text=True,
@@ -377,16 +378,24 @@ def _ts_run_dir(child: subprocess.Popen) -> pathlib.Path:
     return pathlib.Path(line)
 
 
+def _group_lives(pgid: int) -> bool:
+    try:
+        os.killpg(pgid, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
 def _end(child: subprocess.Popen, sig: int) -> None:
-    # npx runs tsx which runs node: signal the whole session so the node process itself receives it.
+    # The whole session, so a child of the child receives it too.
     os.killpg(child.pid, sig)
     child.wait(timeout=30)
-    # npx can be reaped while the node process is still dying, and a sweep then rightly keeps its dir. Every process of the session holds this pipe, so its end is the end of all of them.
+    # A leader can be reaped while its child is still dying, and a sweep then rightly keeps that child's dir. The group is gone only when the kernel knows no member of it any more, a process that has ended but is not reaped included.
+    until = time.monotonic() + 30
+    while _group_lives(child.pid):
+        assert time.monotonic() < until, "a process of the killed session is still there after 30 s"
+        time.sleep(0.01)
     assert child.stdout is not None
-    ended = threading.Thread(target=child.stdout.read, daemon=True)
-    ended.start()
-    ended.join(30)
-    assert not ended.is_alive(), "a process of the killed session is still alive after 30 s"
     child.stdout.close()
 
 
