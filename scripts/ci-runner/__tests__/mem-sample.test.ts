@@ -1,7 +1,7 @@
 /**
  * Controls for the PSS sampler (mem-sample.ts): a fake /proc tree, then real processes.
  *
- * Cases: shared pages counted once where the RSS sum counts them per process; the gate's own processes and a descendant that left the group, never a stranger's; a gone process is zero and an unreadable one voids the gate's figure; too few readings give none; on Linux, a parent that forks three children over one 60 MB heap reads near 60 MB, where the RSS sum reads several times that.
+ * Cases: shared pages counted once where the RSS sum counts them per process; the gate's own processes and a descendant that left the group, never a stranger's; a gone process is zero and an unreadable one, or one with no Pss line, voids the gate's figure; a failed reading is said once and sampling goes on; too few readings give none; on Linux, a parent that forks three children over one 60 MB heap reads near 60 MB, where the RSS sum reads several times that.
  */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -59,6 +59,15 @@ async function fake(): Promise<void> {
     [...hidden]
   );
 
+  fs.rmdirSync(path.join(root, '101', 'smaps_rollup'));
+  fs.writeFileSync(path.join(root, '101', 'smaps_rollup'), '0-f ---p\nRss: 204800 kB\n');
+  const bare = await readPss(root, GATES);
+  check(
+    'a live process whose file has no Pss line voids its own gate alone',
+    bare.has('a') && bare.get('a') === undefined && bare.get('b') === 10,
+    [...bare]
+  );
+
   const peaks = new PssPeaks();
   for (let i = 0; i < MIN_SAMPLES - 1; i += 1) peaks.add(got);
   check('CONTROL: too few readings give no figure', peaks.of('a') === undefined, peaks.of('a'));
@@ -66,6 +75,45 @@ async function fake(): Promise<void> {
   check('the peak stands once there are enough', peaks.of('a') === 150, peaks.of('a'));
   peaks.add(hidden);
   check('one incomplete reading withdraws the figure', peaks.of('a') === undefined);
+}
+
+/** A listing that fails now and then costs those readings, not the rest of the run, and is said once. */
+async function flaky(): Promise<void> {
+  const said: string[] = [];
+  let asked = 0;
+  const sampler = startPssSampler(
+    () => {
+      asked += 1;
+      if (asked <= 2) throw new Error('EMFILE: too many open files');
+      return [{ id: 'b', pgid: 200 }];
+    },
+    root,
+    5,
+    (m) => said.push(m)
+  );
+  for (let i = 0; i < 200 && sampler.peakMb('b') === undefined; i += 1)
+    await new Promise((r) => setTimeout(r, 10));
+  sampler.stop();
+  check('the sampler reads on after a failed reading', sampler.peakMb('b') === 10, asked);
+  check('and names the first failure once', said.length === 1 && said[0].includes('EMFILE'), said);
+
+  let listed = 0;
+  const none = startPssSampler(
+    () => {
+      listed += 1;
+      return GATES;
+    },
+    path.join(root, 'absent'),
+    5,
+    (m) => said.push(m)
+  );
+  await new Promise((r) => setTimeout(r, 60));
+  none.stop();
+  check(
+    'CONTROL: a host with no /proc is not sampled and says nothing',
+    listed === 0 && said.length === 1,
+    [listed, said]
+  );
 }
 
 async function real(): Promise<void> {
@@ -110,6 +158,7 @@ async function real(): Promise<void> {
 async function main(): Promise<void> {
   try {
     await fake();
+    await flaky();
     if (process.platform === 'linux') await real();
     else console.log('SKIP the real-process case: PSS is read from /proc, which this host lacks');
   } finally {

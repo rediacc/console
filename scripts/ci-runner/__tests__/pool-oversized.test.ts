@@ -44,7 +44,8 @@ const small = (i: number): Gate => ({ id: `small-${i}`, s: 20, mb: 500 });
 async function run(
   gates: readonly Gate[],
   headroom?: (now: number, live: ReadonlySet<string>) => number,
-  load?: LoadGate
+  load?: LoadGate,
+  reserve?: boolean
 ): Promise<{
   at: Map<string, GateResult>;
   said: string[];
@@ -78,7 +79,7 @@ async function run(
       heavyLimit: 3,
       failFast: false,
       sched: 'cores',
-      budget: { cores: C, epsilon: 0, maxProcs: 2 * C, memMb: M },
+      budget: { cores: C, epsilon: 0, maxProcs: 2 * C, memMb: M, reserve },
       durations: new Map(gates.map((g) => [g.id, g.s * 1000])),
       costs: new Map<string, GateCost>(
         gates.map((g) => [
@@ -210,6 +211,27 @@ async function main(): Promise<void> {
     (await run(ids.slice(0, 40).map((_, i) => small(i)))).said.length === 0
   );
 
+  // Which memory check refused: the live reading alone, or the plan, which with reservations off names no gate whose end would help.
+  const readingHeld = back.said.filter((l) => l.includes('holding for small-0 (mem'));
+  check(
+    'a gate only the live reading refuses is said to fit the plan',
+    readingHeld.length === 1 && readingHeld[0].includes('it fits the plan'),
+    back.said
+  );
+  const unreserved = await run(
+    [{ id: 'most', s: 2000, mb: M - 400 }, small(0)],
+    undefined,
+    undefined,
+    false
+  );
+  check(
+    'a gate the plan refuses is not, with reservations off',
+    unreserved.said.length === 1 &&
+      unreserved.said[0].includes('holding for small-0 (mem') &&
+      unreserved.said[0].includes('the memory plan has no room for it'),
+    unreserved.said
+  );
+
   const told = blind.holds[0];
   check(
     'the event side gets the same answer once, with what runs meanwhile',
@@ -244,6 +266,6 @@ async function main(): Promise<void> {
   );
 
   console.log(`pool-oversized: ${checks - failed}/${checks} check(s) hold`);
-  if (failed > 0 || checks !== 14) process.exit(1);
+  if (failed > 0 || checks !== 16) process.exit(1);
 }
 void main();

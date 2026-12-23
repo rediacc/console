@@ -52,7 +52,7 @@ export function processesOf(proc: string, gates: readonly GateGroup[]): Map<stri
   return out;
 }
 
-/** One process's PSS in kB: 0 once it has gone (a zombie holds no memory), undefined when it lives and may not be read. */
+/** One process's PSS in kB: 0 once it has gone (a zombie holds no memory), undefined when it lives and its figure cannot be read: no permission, or a file with no Pss line. */
 async function pssKb(proc: string, pid: number): Promise<number | undefined> {
   let text: string;
   try {
@@ -62,7 +62,7 @@ async function pssKb(proc: string, pid: number): Promise<number | undefined> {
     return code === 'ENOENT' || code === 'ESRCH' ? 0 : undefined;
   }
   const m = /^Pss:\s+(\d+) kB$/m.exec(text);
-  return m === null ? 0 : Number(m[1]);
+  return m === null ? undefined : Number(m[1]);
 }
 
 /** Each gate's summed PSS now, in MB; undefined for a gate with a process that could not be read. */
@@ -113,15 +113,18 @@ export class PssPeaks {
   }
 }
 
-/** Reads every live gate's PSS until `stop`. Unreferenced, so it never keeps the runner alive, and silent off Linux. */
+/** Reads every live gate's PSS until `stop`. Unreferenced, so it never keeps the runner alive, and silent off Linux. A reading that fails is skipped, the next one is taken on time, and the first failure goes to `say`. */
 export function startPssSampler(
   live: () => readonly GateGroup[],
   proc = '/proc',
-  everyMs = PSS_SAMPLE_MS
+  everyMs = PSS_SAMPLE_MS,
+  say?: (message: string) => void
 ): { peakMb: (id: string) => number | undefined; stop: () => void } {
   const peaks = new PssPeaks();
   let timer: NodeJS.Timeout | undefined;
-  let stopped = false;
+  // No /proc to list: this host has no figure to give, and the captures stand.
+  let stopped = !fs.existsSync(proc);
+  let failed = false;
   const arm = (ms: number): void => {
     if (stopped) return;
     timer = setTimeout(() => void take(), ms);
@@ -132,8 +135,12 @@ export function startPssSampler(
     try {
       const gates = live();
       if (gates.length > 0) peaks.add(await readPss(proc, gates));
-    } catch {
-      return; // No /proc to list: this host has no figure to give, and the captures stand.
+    } catch (e) {
+      if (!failed)
+        say?.(
+          `a memory reading of the running gates failed and was skipped; sampling goes on: ${e instanceof Error ? e.message : String(e)}`
+        );
+      failed = true;
     }
     arm(Math.max(everyMs, PSS_COST_RATIO * (Date.now() - began)));
   };

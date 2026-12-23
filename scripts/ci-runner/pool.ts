@@ -250,7 +250,7 @@ export interface PoolOptions {
   releasePollMs?: number;
   /** Load-aware admission (LoadGate). Absent means the budget and the lease alone decide, as before it existed. */
   load?: LoadGate;
-  /** MB of memory this run may still take now, or undefined when nothing measures it (OVERSIZED_SHARE). Absent means the real reading (host-memory.mjs memoryBudgetMb) in a run sized to the machine, one with `load`, on the real clock, and no reading otherwise. */
+  /** MB of memory this run may still take now, or undefined when nothing measures it (OVERSIZED_SHARE). Absent means the real reading (host-memory.mjs memoryBudgetMb) when `load` is set and `clock` is not, and no reading otherwise; how `budget` was sized is not looked at. */
   memHeadroomMb?: () => number | undefined;
   /** Where the pool says which gate a stalled queue waits for (HOLD_SAY_MS). Absent means `load.say`; with neither, nothing is said. */
   say?: (message: string) => void;
@@ -588,6 +588,8 @@ export interface Admission {
   launch: Candidate[];
   /** Every gate the pass held back, with the check that held it. A gate the idle branch then launched anyway still appears here, as it always has. */
   held: [string, HoldReason][];
+  /** The gates held with `mem` that the plan has room for: the live reading alone refused them. */
+  overReading?: ReadonlySet<string>;
   /** The EASY reservation this pass made, if any: which gate, its predicted start, and the running gate whose end is predicted to let it fit. */
   reservation?: { id: string; at: number; behind?: string };
   /** The earliest moment a timed hold (a bounded `lease` hold, or the settle) ends; the pool re-reads the lease by then even when nothing of its own ends. */
@@ -854,6 +856,7 @@ export function admit(
 
   const launch: Candidate[] = [];
   const held: [string, HoldReason][] = [];
+  const overReading = new Set<string>();
   let leaseLeft = cfg.leaseFree ?? Number.POSITIVE_INFINITY;
   const share = cfg.leaseShare ?? Number.POSITIVE_INFINITY;
   // Timed holds: gate id -> the moment its hold ends. The progress guarantee skips these, and the earliest is `wakeAt`.
@@ -1038,6 +1041,7 @@ export function admit(
           g = sizedAt(g0, width);
         }
       }
+      const overPlan = mem + memOf(g) > b.memMb;
       const over: HoldReason | undefined =
         cores + g.cores > cap + FIT_TOLERANCE
           ? 'cpu'
@@ -1045,11 +1049,12 @@ export function admit(
             ? 'lease'
             : live.length + 1 > b.maxProcs
               ? 'count'
-              : mem + memOf(g) > b.memMb || overHeadroom(g)
+              : overPlan || overHeadroom(g)
                 ? 'mem'
                 : undefined;
       if (over !== undefined) {
         held.push([g.id, over]);
+        if (over === 'mem' && !overPlan) overReading.add(g.id);
         if (spare === undefined && b.reserve !== false) reserve(g);
         continue;
       }
@@ -1203,7 +1208,7 @@ export function admit(
     } else if (head !== undefined) go({ ...head, pastLease: true });
   }
   const wakeAt = timed.size > 0 ? Math.min(...timed.values()) : undefined;
-  return { launch, held, reservation, wakeAt };
+  return { launch, held, overReading, reservation, wakeAt };
 }
 
 /**
@@ -1589,7 +1594,9 @@ export async function runPool(
       hold.behind !== undefined
         ? `; it fits when ${hold.behind} ends, predicted in ${Math.round((hold.inMs ?? 0) / 1000)} s`
         : why === 'mem'
-          ? "; it fits the plan, and waits for the run's measured memory use to fall"
+          ? pass.overReading?.has(id) === true
+            ? "; it fits the plan, and waits for the run's measured memory use to fall"
+            : '; the memory plan has no room for it'
           : '';
     say?.(
       `ci-runner: nothing started for ${Math.round(hold.quietMs / 1000)} s with ${hold.ready} gate(s) ready and ${hold.running.length} running; holding for ${id} (${why}: ${candidate(id).cores.toFixed(1)} core(s), ${Math.round(candidate(id).memMb)} MB)${waits}`

@@ -4769,7 +4769,7 @@ async function selftest(): Promise<number> {
     'CONTROL: a gate that reported no cpuMs must not gain a cpu field'
   );
 
-  // THE TWO MEMORY METHODS STAY APART, and a red run still teaches: its passing gate gains a PSS figure, which replaces the RSS one for the scheduler however large that was, and its failed gate gains nothing.
+  // THE TWO MEMORY METHODS STAY APART, and a red run still teaches: its passing gate gains a PSS figure, which replaces the RSS one for the scheduler however large that was, and its failed gate gains nothing in this file. The failed gate's own PSS is kept apart (saveFailCosts) and budgets it until a passing run has a PSS (costsFrom).
   const memDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ci-runner-mem-'));
   const memCache = path.join(memDir, 'gate-durations.json');
   const old = { ewma: 1000, recent: [1000], cpu: [900], rssMb: [11003, 22152] };
@@ -7957,7 +7957,12 @@ async function runGraph(
       ? startBusySampler(new Set(graph.filter((s) => s.cores !== undefined).map((s) => s.id)))
       : undefined;
   // Each gate's memory with shared pages counted once, for the next run's budget (DurationRecord.pssMb).
-  const pssSampler = startPssSampler(() => liveGates());
+  const pssSampler = startPssSampler(
+    () => liveGates(),
+    undefined,
+    undefined,
+    (m) => humanOut(`ci-runner: ${m}\n`)
+  );
   let pooled: GateResult[];
   try {
     pooled = await runPool(graph, {
@@ -8008,7 +8013,9 @@ async function runGraph(
           held_by: launch.heldBy,
         });
       },
-      onHold: (hold) =>
+      onHold: (hold) => {
+        // Like gate-end below: nothing follows the run-end of a stage stop.
+        if (stopping) return;
         ctx?.events.emit({
           ev: 'hold',
           run: ctx.runId,
@@ -8020,7 +8027,8 @@ async function runGraph(
           quiet_ms: hold.quietMs,
           ready: hold.ready,
           running: hold.running,
-        }),
+        });
+      },
       onFinish: (result) => {
         const atMs = Date.now() - started;
         // Not once the stage stop has written run-end, which closes the stream: a gate it killed has a gate-start and no gate-end.
