@@ -14,7 +14,7 @@ PROVISION runs the status probe first. When the code already opens a store, it r
   1. Refreshes the bench IP allowlist (`bench_access add-current`) and accepts the current Terms when they are not (`login_bench.accept_terms`, the bench-only ruling).
   2. Picks the agent org: the first org the user owns named `Agent bench` (then `Agent bench 2`, `Agent bench 3`, ...) that has NO store yet, or creates the next such name (`POST /portal/org/create`). An org that already has a store is skipped, never reused, so no existing store is ever touched. A refused create exits 3 ("no org slot left").
   3. Elevates the session through the reauth mail (`login_bench.elevate`; the token is read from the bench D1 `captured_emails` by a child under `deploy-bench-<region>`), because `POST /configs/setup` requires an elevated session.
-  4. Runs the portal's own store setup in Chromium with the virtual authenticator WITH the PRF extension (`private/account/e2e/scripts/bench-store-setup.ts`): the passkey ceremony, the recovery kit and its save check, then seeds the new store with the console fixture config through the recovery slot (machines on 10.10.0.x that nothing reaches), so config-gated pages have content. The code comes back only through a 0600 file in a 0700 temp directory this process deletes.
+  4. Runs the portal's own store setup in Chromium with the virtual authenticator WITH the PRF extension (`private/account/e2e/scripts/bench-store-setup.ts`): the passkey ceremony, the recovery kit and its save check, the authenticator code setup ends with (derived from the bound seed), and the removal of that passkey while its browser still holds it, so the bench owner is never asked for a tap nobody can give; it then seeds the new store with the console fixture config through the recovery slot (machines on 10.10.0.x that nothing reaches), so config-gated pages have content. The code comes back only through a 0600 file in a 0700 temp directory this process deletes.
   5. Writes the code to Bitwarden as `BENCH_STORE_RECOVERY_CODE_<REGION>` through `bws_env store-from-env` (the value rides the writer's environment as BENCH_STORE_RECOVERY_CODE_NEW, never argv).
   6. Records the org and store in `.ci/cache/bench-store/<region>.json` (untracked; the org id in full, because the crawl selects the org by it, the store id cut to 8 characters). The live crawl config reads that file and opens the portal in that org.
   7. Seeds the bench AI provider into the new store (`bench_ai_provider.seed_agent_store`, the same session and the new code), so the agent org's chat has a profile; an unset Anthropic credential skips it with a warning (`bench_ai_provider.seed_agent_store` logs it).
@@ -64,8 +64,9 @@ UNWRAP_TIMEOUT_S = 30
 SETUP_ORIGIN_ENV = "BENCH_STORE_ORIGIN"
 SETUP_ORG_ENV = "BENCH_STORE_ORG_ID"
 SETUP_COOKIES_ENV = "BENCH_STORE_COOKIES"
+SETUP_SEED_ENV = "BENCH_STORE_TOTP_SEED"
 SETUP_OUT_ENV = "BENCH_STORE_OUT"
-SCRUBBED = (CODE_NEW_ENV, SETUP_COOKIES_ENV)
+SCRUBBED = (CODE_NEW_ENV, SETUP_COOKIES_ENV, SETUP_SEED_ENV)
 
 # packages/shared/src/config-crypto: slots.ts (codes, recovery slot secret), cek.ts (wrapping key), aes.ts (base64(iv || ct || tag)).
 CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
@@ -107,7 +108,7 @@ process.stdin.on('end', () => {
 Runner = Callable[[Sequence[str], Mapping[str, str]], int]
 Capture = Callable[[Sequence[str], Mapping[str, str]], tuple[int, str]]
 Unwrap = Callable[[dict, str], bool]
-RunSetup = Callable[[str, str, str, str, Mapping[str, str]], int]
+RunSetup = Callable[[str, str, str, str, str, Mapping[str, str]], int]
 Fixture = Callable[[str, str, str, dict, str, Mapping[str, str]], dict]
 
 
@@ -184,7 +185,9 @@ def _subprocess_runner(argv: Sequence[str], env: Mapping[str, str]) -> int:
     return subprocess.run(list(argv), env=dict(env), check=False).returncode
 
 
-def run_setup(origin: str, org_id: str, cookies: str, out: str, env: Mapping[str, str]) -> int:
+def run_setup(
+    origin: str, org_id: str, cookies: str, seed: str, out: str, env: Mapping[str, str]
+) -> int:
     """The Playwright half (bench-store-setup.ts) in private/account/e2e; every value rides its environment."""
     root = paths.repo_root()
     child = _clean_env(env)
@@ -193,6 +196,7 @@ def run_setup(origin: str, org_id: str, cookies: str, out: str, env: Mapping[str
             SETUP_ORIGIN_ENV: origin,
             SETUP_ORG_ENV: org_id,
             SETUP_COOKIES_ENV: cookies,
+            SETUP_SEED_ENV: seed,
             SETUP_OUT_ENV: out,
         }
     )
@@ -747,7 +751,11 @@ def provision(
     try:
         out = os.path.join(tmp, "outcome.json")
         log.step("Running the portal store setup for org %s (bench-store-setup.ts)" % cut(org_id))
-        rc = setup(target.server, org_id, cookie_header(account), out, env)
+        seed = values[login_bench.TOTP_SEED_ENV]
+        # Setup ends with an authenticator code the browser half derives itself, so no other run on this host may send one meanwhile; the last window it can have used is recorded for the next.
+        with login_bench.root_login_lock() as held:
+            rc = setup(target.server, org_id, cookie_header(account), seed, out, env)
+            held.record(seed, login_bench.window_of(now()) + 1)
         try:
             with open(out, encoding="utf-8") as fh:
                 outcome = json.load(fh)
@@ -784,6 +792,12 @@ def provision(
         "store %s of org %s %r opens with %s; recorded in %s"
         % (cut(store_id), cut(org_id), name, entry, state_path(region, directory))
     )
+    if not outcome.get("passkeyRemoved"):
+        log.error(
+            "the setup passkey is still bound to the new store (setup exit %d), and nothing holds it any more: "
+            "a key change there now asks for a tap nobody can give" % rc
+        )
+        return 1
     if not outcome.get("seeded"):
         log.error("the new store was not seeded with the console fixture (setup exit %d)" % rc)
         return 1

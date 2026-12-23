@@ -38,6 +38,22 @@ describe('key-change steps carry their targets readable', () => {
     ).toEqual({ slot: 'pathKey', why: 'differs' });
   });
 
+  it('a setup names the organization and a deletion the store, and neither describes another', async () => {
+    const setup = await keyChangeStep('vault setup', { orgId: 'o-a' }, KEY);
+    expect(setup.params).toEqual({ orgId: { $plain: 'o-a' } });
+    expect(keyChangeTargetMismatch(setup, 'vault setup', { orgId: 'o-a' })).toBeNull();
+    expect(keyChangeTargetMismatch(setup, 'vault setup', { orgId: 'o-b' })).toEqual({
+      slot: 'orgId',
+      why: 'differs',
+    });
+    const drop = await keyChangeStep('vault store delete', { storeId: 's-a' }, KEY);
+    expect(keyChangeTargetMismatch(drop, 'vault store delete', { storeId: 's-a' })).toBeNull();
+    expect(keyChangeTargetMismatch(drop, 'vault store delete', { storeId: 's-b' })).toEqual({
+      slot: 'storeId',
+      why: 'differs',
+    });
+  });
+
   it('a store policy step names the store, the policy and both of its values', async () => {
     const targets = {
       storeId: 's-a',

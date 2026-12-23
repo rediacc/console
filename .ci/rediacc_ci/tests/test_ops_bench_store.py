@@ -110,6 +110,7 @@ class Edges:
         self.captured: list[tuple[list[str], dict]] = []
         self.ran: list[list[str]] = []
         self.setups: list[tuple] = []
+        self.seeds: list[str] = []
         self.setup_outcome = setup_outcome
         self.bws_rc = bws_rc
         self.out_dir = None
@@ -122,8 +123,9 @@ class Edges:
         self.ran.append(list(argv))
         return 0
 
-    def setup(self, origin, org_id, cookies, out, _env):
+    def setup(self, origin, org_id, cookies, seed, out, _env):
         self.setups.append((origin, org_id, cookies, out))
+        self.seeds.append(seed)
         self.out_dir = os.path.dirname(out)
         assert oct(os.stat(self.out_dir).st_mode & 0o777) == "0o700"
         if self.setup_outcome is not None:
@@ -623,6 +625,7 @@ def test_provision_creates_a_new_store_and_never_touches_an_existing_one(
             "code": NEW_CODE,
             "setupComplete": True,
             "storeId": NEW_STORE,
+            "passkeyRemoved": True,
             "seeded": True,
         }
     )
@@ -689,6 +692,7 @@ def test_provision_reuses_an_agent_org_without_a_store(tmp_path):
             "code": NEW_CODE,
             "setupComplete": True,
             "storeId": NEW_STORE,
+            "passkeyRemoved": True,
             "seeded": True,
         }
     )
@@ -738,6 +742,7 @@ def test_an_unseeded_store_still_keeps_its_code(tmp_path):
             "code": NEW_CODE,
             "setupComplete": True,
             "storeId": NEW_STORE,
+            "passkeyRemoved": True,
             "seeded": False,
         }
     )
@@ -756,6 +761,34 @@ def test_an_unseeded_store_still_keeps_its_code(tmp_path):
     assert rc == 1
     assert len(edges.captured) == 1
     assert json.loads((tmp_path / "eu.json").read_text())["seeded"] is False
+
+
+def test_a_setup_that_kept_its_passkey_is_an_error_and_still_keeps_its_code(tmp_path):
+    account = FakeAccount(stores={}, slots={})
+    edges = Edges(
+        setup_outcome={
+            "code": NEW_CODE,
+            "setupComplete": True,
+            "storeId": NEW_STORE,
+            "passkeyRemoved": False,
+            "seeded": True,
+        }
+    )
+    rc = bench_store.provision(
+        "eu",
+        ENV,
+        **_kw(
+            api=account,
+            unwrap=_never_unwrap,
+            capture=edges.capture,
+            run=edges.run,
+            setup=edges.setup,
+            directory=str(tmp_path),
+        ),
+    )
+    assert rc == 1
+    assert edges.seeds == [ENV[login_bench.TOTP_SEED_ENV]]
+    assert len(edges.captured) == 1
 
 
 def test_a_refused_org_create_names_the_slot(tmp_path):
@@ -785,6 +818,7 @@ def test_a_failed_bws_write_records_no_state(tmp_path):
             "code": NEW_CODE,
             "setupComplete": True,
             "storeId": NEW_STORE,
+            "passkeyRemoved": True,
             "seeded": True,
         },
         bws_rc=1,

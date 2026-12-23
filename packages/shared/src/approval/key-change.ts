@@ -2,7 +2,7 @@
  * The account's own key, slot, machine-secret and passkey-policy changes as approval steps (PLAN-cli-approval-tap D3, AP5, AP17).
  *
  * Each change is its own step path, carried to the account server in `X-Console-Step` beside the tap or receipt
- * that admits it. Its target slots (the store, the slot method, the machine secret's name, scope and id, the
+ * that admits it. Its target slots (the store, or the organization while it has none, the slot method, the machine secret's name, scope and id, the
  * rotation, the policy and its values) travel readable as tagged plain values (operator ruling "Readable targets, secrets hashed",
  * ASKED:2026-12-17T06:54Z), so the server holds each one to the field of the request it arrived on: a step for
  * store A never admits a change to store B. Every other slot travels only as a keyed value hash.
@@ -35,6 +35,8 @@ export const KEY_CHANGE_APPROVAL_HEADER = 'X-Console-Approval';
 
 /** The target slots of each key change, in the request field names the server compares them to. */
 export const KEY_CHANGE_TARGETS = {
+  'vault setup': ['orgId'],
+  'vault store delete': ['storeId'],
   'vault rotate-key begin': ['storeId'],
   'vault rotate-key complete': ['storeId', 'rotationId'],
   'vault slot add': ['storeId', 'method'],
