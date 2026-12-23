@@ -11,8 +11,11 @@ import type { Profile } from '@rediacc/shared/ai';
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
 import { WK_ANTHROPIC_API_BASE } from '@rediacc/shared/config/well-known.generated';
 import { jsonSchema, tool } from 'ai';
+import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, it } from 'vitest';
 import { createRedactor } from '../../redact/redactor.js';
+import { askContextNote } from '../context-note.js';
+import { runFeedbackDraft } from '../feedback-offer.js';
 import { runAiTurn } from '../loop.js';
 import { createProviderModel } from '../provider.js';
 
@@ -186,6 +189,50 @@ describe.each(MODELS)('a chat turn on %s', (model) => {
     const { events } = await turn(model, [answer(model, [], stopReason)]);
     expect(events.at(-1)).toEqual({ type: 'finish', reason });
   });
+});
+
+describe('a short call', () => {
+  /** A mock that keeps what a short call asks for. */
+  const mock = (modelId: string) =>
+    new MockLanguageModelV4({
+      provider: 'anthropic.messages',
+      modelId,
+      doGenerate: () => Promise.reject(new Error('seen')),
+    });
+
+  it.each([
+    [
+      'the context note',
+      (model: MockLanguageModelV4) => askContextNote(model, { runs: [], refusals: [] }),
+    ],
+    [
+      'a bug report',
+      (model: MockLanguageModelV4) => runFeedbackDraft({} as Profile, {} as never, { model }),
+    ],
+  ])(
+    '%s leaves room to think and asks for low effort, only where a model has it',
+    async (_what, call) => {
+      // Claude 5 thinks on every call, and the thinking counts toward the cap: at 800 the note came back empty.
+      const claude = mock('claude-sonnet-5-6');
+      await call(claude).catch(() => undefined);
+      expect(claude.doGenerateCalls[0]?.maxOutputTokens).toBeGreaterThanOrEqual(2048);
+      expect(claude.doGenerateCalls[0]?.providerOptions).toMatchObject({
+        anthropic: { effort: 'low' },
+      });
+      const older = mock('claude-haiku-4-5');
+      await call(older).catch(() => undefined);
+      expect(older.doGenerateCalls[0]?.providerOptions ?? {}).toEqual({});
+    }
+  );
+});
+
+it('asks for low effort in the short try after a reply that thought until its limit', async () => {
+  const { sent, events } = await turn('claude-sonnet-5-6', [
+    answer('claude-sonnet-5-6', thinkingFrames(0, 'sig-1'), 'max_tokens'),
+    textAnswer('claude-sonnet-5-6'),
+  ]);
+  expect(sent.map((body) => body.output_config)).toEqual([{ effort: 'high' }, { effort: 'low' }]);
+  expect(events.at(-1)).toMatchObject({ type: 'finish', reason: 'stop' });
 });
 
 it("shows Anthropic's own reason when an organization under zero data retention picks Opus 5.6", async () => {

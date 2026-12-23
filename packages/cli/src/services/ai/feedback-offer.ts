@@ -16,7 +16,12 @@ import type { ContractErrorCode, ErrorOrigin } from '@rediacc/shared/cli-contrac
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
 import { generateText, type LanguageModel } from 'ai';
 import { z } from 'zod';
-import { createProviderModel, type ProviderModelOptions } from './provider.js';
+import {
+  createProviderModel,
+  type ProviderModelOptions,
+  SHORT_ANSWER_MAX_OUTPUT_TOKENS,
+  shortAnswerOptions,
+} from './provider.js';
 import type { FenceRedactor } from './untrusted.js';
 
 /** The `feedback_offer` member of the wire's `AiEventSchema`. */
@@ -239,7 +244,8 @@ async function ask(
     model,
     system,
     prompt: JSON.stringify(record),
-    maxOutputTokens: 1200,
+    maxOutputTokens: SHORT_ANSWER_MAX_OUTPUT_TOKENS,
+    ...shortAnswerOptions(model),
     ...(options.abortSignal ? { abortSignal: options.abortSignal } : {}),
   });
   return result.text.trim();

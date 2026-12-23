@@ -45,7 +45,12 @@ import {
 import { decideFeedbackOffer, type FeedbackOfferDeps } from './feedback-offer.js';
 import { ASK_FORM_RULE } from './form-guidance.js';
 import { ASK_FORM_TOOL, stopOnForm } from './form-tool.js';
-import { isAnthropicMessagesModel, PREFIX_CACHE_OPTIONS, turnProviderOptions } from './provider.js';
+import {
+  isAnthropicMessagesModel,
+  PREFIX_CACHE_OPTIONS,
+  thinksByDefault,
+  turnProviderOptions,
+} from './provider.js';
 import { rediaccErrorEvent } from './rediacc-provider.js';
 import { afterRepeats, repeatStateOf, spokenOf, withoutRawCalls } from './repeat-stop.js';
 import { RESULT_QUERY_TOOL } from './result-query.js';
@@ -668,7 +673,8 @@ async function secondTry(
     ],
     tools: turnTools(input.model, uiTools(fold.suggestions), formToolsOf(input)),
     toolChoice: 'none',
-    ...turnOptionsOf(input),
+    // The first reply was lost to thinking: a model that always thinks is asked for less of it.
+    ...turnOptionsOf(thinksByDefault(input.model) ? { ...input, effort: 'low' } : input),
     maxOutputTokens: Math.min(
       input.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
       SECOND_TRY_TOKENS

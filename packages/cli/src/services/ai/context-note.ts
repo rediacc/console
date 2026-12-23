@@ -38,6 +38,7 @@ import { omitKey } from '@rediacc/shared/utils/omit-key';
 import { generateText, type LanguageModel } from 'ai';
 import { z } from 'zod';
 import { toolRequestId } from '../serve/ai-chat-tools.js';
+import { SHORT_ANSWER_MAX_OUTPUT_TOKENS, shortAnswerOptions } from './provider.js';
 
 /** One run of the trace: what the row says about the run, and nothing it ran on. */
 export interface ContextTraceRun {
@@ -333,7 +334,8 @@ export async function askContextNote(
     model,
     system: CONTEXT_NOTE_PROMPT,
     prompt: JSON.stringify(trace),
-    maxOutputTokens: 800,
+    maxOutputTokens: SHORT_ANSWER_MAX_OUTPUT_TOKENS,
+    ...shortAnswerOptions(model),
     ...(abortSignal ? { abortSignal } : {}),
   });
   return result.text;
