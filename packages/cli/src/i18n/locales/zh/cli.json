@@ -448,7 +448,7 @@
         "description": "将仓库镜像从机器复制到本地目录或外接驱动器。每次运行都会创建一个仅在会话期间保留的新快照，用 rsync 增量就地更新本地副本，中断后可续传，并通过 sha256 校验结果。",
         "descriptionShort": "将仓库镜像复制到本地目录或驱动器",
         "argRefs": "要复制的仓库（name、name:tag，可附加 @machine）",
-        "optionTo": "接收 <machine>/<name>.<tag>.img 的现有可写目录（不会自动创建）",
+        "optionTo": "接收 <machine>/<name>.<tag>.img 的现有可写目录，使用 --store 时为 <name>.<tag>.<snapshot>.img（不会自动创建）",
         "optionAll": "复制 -m 所指机器上的所有 grand 仓库",
         "optionIncludeForks": "与 --all 搭配使用时，同时复制 fork",
         "optionBwlimit": "网络带宽上限，例如 100Mbps 或 12.5M（默认：不限速）",
@@ -470,7 +470,11 @@
         "optionFrom": "配合 --store 使用，从此备份存储而非排名最高的存储读取；不会回退到其他存储",
         "storeDone": "{{repo}}：已获取快照 {{snapshot}} -> {{image}} (已下载 {{bytes}} 字节)",
         "storeCellsRoot": "快照根校验：{{outcome}}",
-        "storeOfflineNote": "该副本已加密，无法在此操作系统上打开；可用 'rdc backup upload' 发送到 Linux 机器。"
+        "storeOfflineNote": "该副本已加密，无法在此操作系统上打开；可用 'rdc backup upload' 发送到 Linux 机器。",
+        "optionUpdate": "配合 --store 使用，将这个较旧的镜像文件转换为所获取的快照。可节省传输量和空间，之后较旧的镜像不再存在",
+        "updatedFrom": "较旧的镜像 {{old}}（快照 {{from}}）已转换为快照 {{snapshot}}，不再存在。",
+        "snapshotUnknown": "未知",
+        "updateUntouched": "较旧的镜像 {{image}} 未被更改。"
       },
       "upload": {
         "description": "将 'rdc backup download' 生成的本地仓库镜像发送到机器，并注册为新仓库。传输中断后可续传，机器会在放置镜像之前校验 sha256，并确认该文件是加密的仓库镜像。",
@@ -4539,7 +4543,12 @@
       "storeNoScope": "账户拒绝了恢复会话。--store 需要在 REDIACC_TOKEN 中提供带 backup:read + backup:restore 范围的 API 令牌 (CLI 登录从不带有该范围)；可在门户的 API Tokens 页面创建。",
       "storeFetchFailed": "获取失败：{{reason}}",
       "storeResumeAt": "位于 {{partial}} 的部分副本会保留，再次运行同一命令即可从中继续。",
-      "storeNoLuksHeader": "{{image}} 不以 LUKS 头开头，因此不是仓库镜像。请删除后重新下载。"
+      "storeNoLuksHeader": "{{image}} 不以 LUKS 头开头，因此不是仓库镜像。请删除后重新下载。",
+      "updateNeedsStore": "--update 仅在配合 --store 时有效。",
+      "updateOtherDir": "{{file}} 不在 {{dir}} 中。--update 只接受 --to 指定目录中的镜像。未获取任何内容。",
+      "updateOtherRepo": "{{file}} 不是从备份存储下载的 {{repo}} 镜像。未获取任何内容。",
+      "updateMachineCopy": "{{file}} 是从机器下载的，并由其状态文件描述。从备份存储更新会使该文件出错。未获取任何内容。",
+      "updateMissing": "{{file}} 不存在或不是普通文件。未获取任何内容。"
     },
     "tofu": {
       "notInstalled": "未安装 OpenTofu。请用以下命令安装：rdc tools install tofu",

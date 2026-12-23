@@ -58,7 +58,7 @@ beforeEach(() => {
 describe('backup download --store fallback', () => {
   it('falls back to the next store on a 5xx mint and names the store that served', async () => {
     const d = deps({ 'eu-west': httpError(502, 'bad gateway') });
-    const result = await runStoreFetch({ ref: 'mail', dest: '/d/x.img' }, d.base);
+    const result = await runStoreFetch({ ref: 'mail', dest: () => '/d/x.img' }, d.base);
     expect(minted(d)).toEqual(['eu-west', undefined]);
     expect(result.store).toBe('home');
     expect(mockWarn).toHaveBeenCalledWith(FALLBACK);
@@ -66,7 +66,7 @@ describe('backup download --store fallback', () => {
 
   it('falls back on a refused grant (a 403 naming no account-level code)', async () => {
     const d = deps({ 'eu-west': httpError(403, 'forbidden') });
-    const result = await runStoreFetch({ ref: 'mail', dest: '/d/x.img' }, d.base);
+    const result = await runStoreFetch({ ref: 'mail', dest: () => '/d/x.img' }, d.base);
     expect(result.store).toBe('home');
     expect(mockWarn).toHaveBeenCalledWith(FALLBACK);
   });
@@ -85,7 +85,7 @@ describe('backup download --store fallback', () => {
           : { code: 0, stdout: `${FETCHED}\n`, stderr: '' }
       );
     });
-    const result = await runStoreFetch({ ref: 'mail', dest: '/d/x.img' }, d.base);
+    const result = await runStoreFetch({ ref: 'mail', dest: () => '/d/x.img' }, d.base);
     expect(minted(d)).toEqual(['eu-west', undefined]);
     expect(result.store).toBe('home');
   });
@@ -97,7 +97,7 @@ describe('backup download --store fallback', () => {
     });
     const readHead = vi.fn(d.base.readHead);
     await expect(
-      runStoreFetch({ ref: 'mail', dest: '/d/x.img' }, { ...d.base, readHead })
+      runStoreFetch({ ref: 'mail', dest: () => '/d/x.img' }, { ...d.base, readHead })
     ).rejects.toMatchObject({ status: 503 });
     expect(minted(d)).toEqual(['eu-west', undefined]);
     expect(d.runRenet).not.toHaveBeenCalled();
@@ -110,7 +110,7 @@ describe('backup download --store fallback', () => {
       stdout: `${JSON.stringify({ status: 'failed', reason: 'snapshot snap-1 not found in the manifest index' })}\n`,
       stderr: '',
     }));
-    await expect(runStoreFetch({ ref: 'mail', dest: '/d/x.img' }, d.base)).rejects.toThrow(
+    await expect(runStoreFetch({ ref: 'mail', dest: () => '/d/x.img' }, d.base)).rejects.toThrow(
       'not found'
     );
     expect(minted(d)).toEqual(['eu-west']);
@@ -123,7 +123,7 @@ describe('backup download --store fallback', () => {
       stdout: `${JSON.stringify({ status: 'failed', reason: 'chunk hash mismatch' })}\n`,
       stderr: '',
     }));
-    await expect(runStoreFetch({ ref: 'mail', dest: '/d/x.img' }, d.base)).rejects.toThrow(
+    await expect(runStoreFetch({ ref: 'mail', dest: () => '/d/x.img' }, d.base)).rejects.toThrow(
       'hash mismatch'
     );
     expect(minted(d)).toEqual(['eu-west']);
@@ -132,7 +132,7 @@ describe('backup download --store fallback', () => {
   it('never falls back from an explicit --store, even on a 5xx', async () => {
     const d = deps({ 'eu-west': httpError(502, 'bad gateway') });
     await expect(
-      runStoreFetch({ ref: 'mail', dest: '/d/x.img', store: 'eu-west' }, d.base)
+      runStoreFetch({ ref: 'mail', dest: () => '/d/x.img', store: 'eu-west' }, d.base)
     ).rejects.toThrow('bad gateway');
     expect(minted(d)).toEqual(['eu-west']);
     expect(mockWarn).not.toHaveBeenCalled();
@@ -148,7 +148,7 @@ describe('failure classification', () => {
         })
       )
     );
-    await expect(runStoreFetch({ ref: 'r', dest: '/d' }, d.base)).rejects.toThrow(
+    await expect(runStoreFetch({ ref: 'r', dest: () => '/d' }, d.base)).rejects.toThrow(
       'renet spawn failed'
     );
     expect(d.runRenet).toHaveBeenCalledTimes(1);
@@ -161,14 +161,14 @@ describe('failure classification', () => {
         Object.assign(new Error('renet spawn failed'), { cause: httpError(502, 'bad gateway') })
       )
     );
-    await expect(runStoreFetch({ ref: 'r', dest: '/d' }, d.base)).rejects.toThrow();
+    await expect(runStoreFetch({ ref: 'r', dest: () => '/d' }, d.base)).rejects.toThrow();
     expect(d.runRenet).toHaveBeenCalledTimes(2);
     expect(mockWarn).toHaveBeenCalledWith(FALLBACK);
   });
 
   it('still reads the original of a refused session mint', async () => {
     const d = deps({ 'eu-west': httpError(502, 'bad gateway') });
-    await runStoreFetch({ ref: 'r', dest: '/d' }, d.base);
+    await runStoreFetch({ ref: 'r', dest: () => '/d' }, d.base);
     expect(minted(d)).toEqual(['eu-west', undefined]);
   });
 
@@ -177,7 +177,7 @@ describe('failure classification', () => {
     const d = deps({
       'eu-west': Object.assign(new Error('mint failed'), { cause: { status: 403 } }),
     });
-    const result = await runStoreFetch({ ref: 'r', dest: '/d' }, d.base);
+    const result = await runStoreFetch({ ref: 'r', dest: () => '/d' }, d.base);
     expect(minted(d)).toEqual(['eu-west', undefined]);
     expect(result.store).toBe('home');
     expect(mockWarn).toHaveBeenCalledWith(FALLBACK);
@@ -190,7 +190,7 @@ describe('failure classification', () => {
         cause: { status: 403, code: 'TEAM_SCOPE_REQUIRED' },
       }),
     });
-    await expect(runStoreFetch({ ref: 'r', dest: '/d' }, d.base)).rejects.toThrow();
+    await expect(runStoreFetch({ ref: 'r', dest: () => '/d' }, d.base)).rejects.toThrow();
     expect(minted(d)).toEqual(['eu-west']);
     expect(mockWarn).not.toHaveBeenCalled();
   });
@@ -213,7 +213,10 @@ describe('backup download --store resolves the time inside each store (item #acd
       async (_l: string, _at: string, store: string) => IN_STORE[store]
     );
     d.base.resolveSnapshot = resolveSnapshot;
-    const result = await runStoreFetch({ ref: 'r', dest: '/d', at: AT, store: 'eu-west' }, d.base);
+    const result = await runStoreFetch(
+      { ref: 'r', dest: () => '/d', at: AT, store: 'eu-west' },
+      d.base
+    );
     expect(resolveSnapshot.mock.calls).toEqual([[LINEAGE, AT, 'eu-west']]);
     expect(result.snapshotId).toBe(IN_STORE['eu-west']);
   });
@@ -224,7 +227,7 @@ describe('backup download --store resolves the time inside each store (item #acd
       async (_l: string, _at: string, store: string) => IN_STORE[store]
     );
     d.base.resolveSnapshot = resolveSnapshot;
-    const result = await runStoreFetch({ ref: 'r', dest: '/d', at: AT }, d.base);
+    const result = await runStoreFetch({ ref: 'r', dest: () => '/d', at: AT }, d.base);
     expect(resolveSnapshot.mock.calls.map((c) => c[2])).toEqual(['eu-west', 'home']);
     expect(snapshots(d)).toEqual([IN_STORE.home]);
     expect(result).toMatchObject({ store: 'home', snapshotId: IN_STORE.home });
@@ -233,7 +236,7 @@ describe('backup download --store resolves the time inside each store (item #acd
   it('keeps the backup:read refusal of a 403 from the resolve', async () => {
     const d = deps({});
     d.base.resolveSnapshot = async () => Promise.reject(httpError(403, 'forbidden'));
-    await expect(runStoreFetch({ ref: 'r', dest: '/d', at: AT }, d.base)).rejects.toThrow(
+    await expect(runStoreFetch({ ref: 'r', dest: () => '/d', at: AT }, d.base)).rejects.toThrow(
       'errors.backupImage.storeNoScope'
     );
     expect(d.runRenet).not.toHaveBeenCalled();

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: tr
-sourceHash: "0c0d33206843b836"
+sourceHash: "afe17d925e467eb0"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -52,7 +52,9 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 - **Anlık görüntü.** En yenisi getirilir. `--at <time|snapshot>` başka birini seçer, `--from <storeId>` adı verilen bir [depoyu](/en/docs/backup-destinations) okur.
 - **Devam etme.** Yarıda kesilen bir getirme kısmi kopyayı korur ve aynı komut devam eder.
 
-İmaj `<dir>/<name>.<tag>.img` yoluna yazılır. Linux dışında şifreli kalır ve yerelde açılamaz; bu yüzden onu `rdc backup upload` ile bir Linux makinesine gönderin.
+İmaj `<dir>/<name>.<tag>.<snapshot>.img` yoluna yazılır. `<snapshot>`, anlık görüntünün UTC zamanı ve kısa kimliğidir. Böylece her anlık görüntü kendi dosyasını korur ve bir indirme diğerini hiç değiştirmez. Linux dışında şifreli kalır ve yerelde açılamaz; bu yüzden onu `rdc backup upload` ile bir Linux makinesine gönderin.
+
+Aktarımdan ve yerden tasarruf etmek için `--update <file>`, aynı dizindeki eski bir imajı getirilen anlık görüntüye dönüştürür. Eski imaj sonrasında kalmaz ve çıktı iki anlık görüntüyü de adlandırır.
 
 ## Kopyayı geri yükleme
 

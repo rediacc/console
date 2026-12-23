@@ -448,7 +448,7 @@
         "description": "Repository-Images von einer Maschine in ein lokales Verzeichnis oder auf ein externes Laufwerk kopieren. Jeder Lauf erstellt einen frischen Snapshot, der nur so lange besteht wie die Sitzung, aktualisiert die lokale Kopie per rsync-Delta an Ort und Stelle, setzt nach einer Unterbrechung fort und prüft das Ergebnis per sha256.",
         "descriptionShort": "Repository-Images lokal oder auf ein Laufwerk kopieren",
         "argRefs": "Zu kopierende Repositories (name, name:tag, optional @machine)",
-        "optionTo": "Vorhandenes, beschreibbares Verzeichnis, das <machine>/<name>.<tag>.img aufnimmt (wird nie angelegt)",
+        "optionTo": "Vorhandenes, beschreibbares Verzeichnis, das <machine>/<name>.<tag>.img aufnimmt, mit --store <name>.<tag>.<snapshot>.img (wird nie angelegt)",
         "optionAll": "Alle Grand-Repositories der mit -m benannten Maschine kopieren",
         "optionIncludeForks": "Mit --all auch Forks kopieren",
         "optionBwlimit": "Obergrenze für die Netzwerkbandbreite, etwa 100Mbps oder 12.5M (Standard: unbegrenzt)",
@@ -470,7 +470,11 @@
         "optionFrom": "Mit --store aus diesem Backup-Speicher statt aus dem bestplatzierten lesen; es wird nie auf einen anderen Speicher ausgewichen",
         "storeDone": "{{repo}}: Snapshot {{snapshot}} abgerufen -> {{image}} ({{bytes}} Bytes geladen)",
         "storeCellsRoot": "Prüfung der Snapshot-Wurzel: {{outcome}}",
-        "storeOfflineNote": "Die Kopie ist verschlüsselt und lässt sich auf diesem Betriebssystem nicht öffnen; mit 'rdc backup upload' auf eine Linux-Maschine übertragen."
+        "storeOfflineNote": "Die Kopie ist verschlüsselt und lässt sich auf diesem Betriebssystem nicht öffnen; mit 'rdc backup upload' auf eine Linux-Maschine übertragen.",
+        "optionUpdate": "Mit --store diese ältere Image-Datei in den geholten Snapshot umwandeln. Spart Übertragung und Platz, das ältere Image gibt es danach nicht mehr",
+        "updatedFrom": "Das ältere Image {{old}} (Snapshot {{from}}) wurde in den Snapshot {{snapshot}} umgewandelt und existiert nicht mehr.",
+        "snapshotUnknown": "nicht bekannt",
+        "updateUntouched": "Das ältere Image {{image}} wurde nicht verändert."
       },
       "upload": {
         "description": "Ein lokales Repository-Image, das 'rdc backup download' erstellt hat, an eine Maschine senden und als neues Repository registrieren. Die Übertragung wird nach einer Unterbrechung fortgesetzt, und die Maschine prüft den sha256 und ob die Datei ein verschlüsseltes Repository-Image ist, bevor sie abgelegt wird.",
@@ -4539,7 +4543,12 @@
       "storeNoScope": "Das Konto hat die Restore-Sitzung abgelehnt. --store braucht ein API-Token mit dem Scope backup:read + backup:restore in REDIACC_TOKEN (eine CLI-Anmeldung hat ihn nie); es lässt sich auf der Portal-Seite API Tokens erstellen.",
       "storeFetchFailed": "Der Abruf ist fehlgeschlagen: {{reason}}",
       "storeResumeAt": "Die unvollständige Kopie unter {{partial}} bleibt erhalten; derselbe Befehl setzt sie fort.",
-      "storeNoLuksHeader": "{{image}} beginnt nicht mit einem LUKS-Header und ist daher kein Repository-Image. Datei entfernen und den Download wiederholen."
+      "storeNoLuksHeader": "{{image}} beginnt nicht mit einem LUKS-Header und ist daher kein Repository-Image. Datei entfernen und den Download wiederholen.",
+      "updateNeedsStore": "--update gilt nur zusammen mit --store.",
+      "updateOtherDir": "{{file}} liegt nicht in {{dir}}. --update nimmt ein Image aus dem Verzeichnis, das mit --to angegeben ist. Es wurde nichts geholt.",
+      "updateOtherRepo": "{{file}} ist kein Download von {{repo}} aus dem Speicher. Es wurde nichts geholt.",
+      "updateMachineCopy": "{{file}} ist ein Download von einer Maschine, den seine Statusdatei beschreibt. Eine Aktualisierung aus dem Speicher würde diese Datei falsch machen. Es wurde nichts geholt.",
+      "updateMissing": "{{file}} existiert nicht oder ist keine normale Datei. Es wurde nichts geholt."
     },
     "tofu": {
       "notInstalled": "OpenTofu ist nicht installiert. Installieren mit: rdc tools install tofu",

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: ko
-sourceHash: "0c0d33206843b836"
+sourceHash: "afe17d925e467eb0"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -52,7 +52,9 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 - **스냅샷.** 가장 최근 것을 가져옵니다. `--at <time|snapshot>`은 다른 것을 고르고, `--from <storeId>`는 지정한 [저장소](/en/docs/backup-destinations)에서 읽습니다.
 - **재개.** 중단된 가져오기는 부분 사본을 유지하며 같은 명령이 이어서 진행합니다.
 
-이미지는 `<dir>/<name>.<tag>.img`에 기록됩니다. Linux가 아닌 곳에서는 암호화된 상태로 남아 로컬에서 열 수 없으므로 `rdc backup upload`로 Linux 머신에 보내세요.
+이미지는 `<dir>/<name>.<tag>.<snapshot>.img`에 기록됩니다. `<snapshot>`은 스냅샷의 UTC 시각과 짧은 ID이므로 스냅샷마다 자기 파일이 남고, 다운로드가 다른 다운로드를 바꾸는 일은 없습니다. Linux가 아닌 곳에서는 암호화된 상태로 남아 로컬에서 열 수 없으므로 `rdc backup upload`로 Linux 머신에 보내세요.
+
+전송량과 공간을 아끼려면 `--update <file>`로 같은 디렉터리의 이전 이미지를 가져오는 스냅샷으로 바꿉니다. 이전 이미지는 남지 않으며, 출력에 두 스냅샷이 모두 표시됩니다.
 
 ## 사본 다시 업로드
 

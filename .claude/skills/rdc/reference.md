@@ -760,7 +760,7 @@ Copy repository images from a machine to a local directory or an external drive.
 
 **Options:**
 
-- `--to <dir>`: Existing, writable directory that receives <machine>/<name>.<tag>.img (never created)
+- `--to <dir>`: Existing, writable directory that receives <machine>/<name>.<tag>.img, or <name>.<tag>.<snapshot>.img with --store (never created)
 - `--all`: Copy every grand repository placed on the machine named by -m
 - `-m, --machine <name>`: Machine name
 - `--include-forks`: With --all, also copy forks
@@ -772,6 +772,7 @@ Copy repository images from a machine to a local directory or an external drive.
 - `--store`: Rebuild the encrypted image straight from the backup store, with no machine. Needs an API token with the backup:read and backup:restore scopes in REDIACC_TOKEN
 - `--at <time|snapshot>`: With --store, the snapshot to fetch: a time (ISO 8601) or a snapshot id (default: the newest)
 - `--from <storeId>`: With --store, read from this backup store instead of the best-ranked one; it never falls back to another store
+- `--update <file>`: With --store, turn this older image file into the snapshot fetched. Saves transfer and space, and the older image no longer exists afterwards
 
 > agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt) | MCP excluded: Requires local filesystem paths on the MCP host. Run it from the CLI.
 

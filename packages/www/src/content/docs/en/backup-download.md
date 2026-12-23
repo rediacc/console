@@ -50,7 +50,9 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 - **Snapshot.** The newest is fetched. `--at <time|snapshot>` picks another, and `--from <storeId>` reads one named [store](/en/docs/backup-destinations).
 - **Resume.** An interrupted fetch keeps the partial copy, and the same command continues.
 
-The image is written to `<dir>/<name>.<tag>.img`. Outside Linux it stays encrypted and cannot be opened locally, so send it to a Linux machine with `rdc backup upload`.
+The image is written to `<dir>/<name>.<tag>.<snapshot>.img`. `<snapshot>` is the snapshot's UTC time and short id, so every snapshot keeps its own file and one download never changes another. Outside Linux it stays encrypted and cannot be opened locally, so send it to a Linux machine with `rdc backup upload`.
+
+To save transfer and space, `--update <file>` turns an older image in the same directory into the snapshot fetched. The older image no longer exists afterwards, and the output names both snapshots.
 
 ## Upload a copy back
 

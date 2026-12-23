@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: fr
-sourceHash: "0c0d33206843b836"
+sourceHash: "afe17d925e467eb0"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -52,7 +52,9 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 - **Instantané.** Le plus récent est récupéré. `--at <time|snapshot>` en choisit un autre, et `--from <storeId>` lit un [magasin](/fr/docs/backup-destinations) précis.
 - **Reprise.** Une récupération interrompue conserve la copie partielle, et la même commande continue.
 
-L'image est écrite dans `<dir>/<name>.<tag>.img`. Hors de Linux, elle reste chiffrée et ne peut pas être ouverte localement : envoyez-la vers une machine Linux avec `rdc backup upload`.
+L'image est écrite dans `<dir>/<name>.<tag>.<snapshot>.img`. `<snapshot>` est l'heure UTC et l'identifiant court de l'instantané : chaque instantané garde donc son propre fichier, et un téléchargement n'en modifie jamais un autre. Hors de Linux, elle reste chiffrée et ne peut pas être ouverte localement : envoyez-la vers une machine Linux avec `rdc backup upload`.
+
+Pour économiser du transfert et de l'espace, `--update <file>` transforme une image plus ancienne du même répertoire en l'instantané récupéré. L'ancienne image n'existe plus ensuite, et la sortie nomme les deux instantanés.
 
 ## Renvoyer une copie
 

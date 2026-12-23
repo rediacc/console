@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: et
-sourceHash: "0c0d33206843b836"
+sourceHash: "afe17d925e467eb0"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -52,7 +52,9 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 - **Hetktõmmis.** Tuuakse uusim. `--at <time|snapshot>` valib teise ja `--from <storeId>` loeb ühte nimetatud [hoidlat](/et/docs/backup-destinations).
 - **Jätkamine.** Katkenud toomine säilitab osalise koopia ja sama käsk jätkab.
 
-Tõmmis kirjutatakse aadressile `<dir>/<name>.<tag>.img`. Väljaspool Linuxit jääb see krüptituks ega ole kohalikult avatav, seega saada see Linuxi masinasse käsuga `rdc backup upload`.
+Tõmmis kirjutatakse aadressile `<dir>/<name>.<tag>.<snapshot>.img`. `<snapshot>` on hetktõmmise UTC-aeg ja lühike ID, seega jääb igal hetktõmmisel oma fail alles ja üks allalaadimine ei muuda kunagi teist. Väljaspool Linuxit jääb see krüptituks ega ole kohalikult avatav, seega saada see Linuxi masinasse käsuga `rdc backup upload`.
+
+Edastuse ja ruumi säästmiseks muudab `--update <file>` sama kataloogi vanema tõmmise toodud hetktõmmiseks. Vanemat tõmmist pärast enam ei ole ja väljund nimetab mõlemat hetktõmmist.
 
 ## Koopia üleslaadimine tagasi
 

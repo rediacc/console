@@ -16,6 +16,14 @@ import {
   type StorePick,
 } from '../backup/backup-store-pick.js';
 import { outputService } from '../core/output.js';
+import {
+  assertImageOrAbsent,
+  LUKS_MAGIC,
+  snapshotOfImage,
+  UpdateBase,
+} from './store-image-files.js';
+
+export { LUKS_MAGIC };
 
 /** The account's restore-session response. */
 export interface RestoreSession {
@@ -68,8 +76,13 @@ export interface StoreFetchDeps {
 
 export interface StoreFetchRequest {
   ref: string;
-  /** Destination file (the resume file). */
-  dest: string;
+  /**
+   * The image file of a snapshot, its resume file beside it. A function, because the snapshot is known only once a store
+   * has resolved it, and two stores may answer a time with two snapshots.
+   */
+  dest: (snapshotId: string) => string;
+  /** `--update <file>`: turn this older image into the snapshot fetched, instead of starting from nothing. */
+  update?: string;
   at?: string;
   /** `--from <storeId>`: read this store alone, no fallback. */
   store?: string;
@@ -80,6 +93,8 @@ export interface StoreFetchResult {
   snapshotId: string;
   dest: string;
   record: FetchImageRecord;
+  /** The image `--update` turned into this one, with the snapshot its name gives. */
+  updatedFrom?: { image: string; snapshot?: string };
   /** The backup store that served the image. */
   store: string;
 }
@@ -92,6 +107,7 @@ export function storeFetchJson(result: StoreFetchResult): Record<string, unknown
     image: result.dest,
     snapshotId: result.snapshotId,
     bytesFetched: record.bytesFetched ?? 0,
+    ...(result.updatedFrom ? { updatedFrom: result.updatedFrom } : {}),
     ...(record.cellsRoot ? { cellsRoot: record.cellsRoot } : {}),
     ...(record.cellsRootValue ? { cellsRootValue: record.cellsRootValue } : {}),
   };
@@ -108,9 +124,6 @@ export function storeCellsRootLine(record: { cellsRoot?: string }): string | und
     ? t('commands.backup.download.storeCellsRoot', { outcome: record.cellsRoot })
     : undefined;
 }
-
-/** "LUKS" followed by 0xBA 0xBE: the first six bytes of every LUKS1 and LUKS2 volume. */
-export const LUKS_MAGIC = Buffer.from([0x4c, 0x55, 0x4b, 0x53, 0xba, 0xbe]);
 
 interface StatusError {
   status?: number;
@@ -217,8 +230,11 @@ async function fetchFromStore(
   deps: StoreFetchDeps,
   lineage: string,
   snapshotId: string,
-  store: string
+  store: string,
+  base: UpdateBase | undefined
 ): Promise<{ record: FetchImageRecord; run: RenetRun }> {
+  const dest = req.dest(snapshotId);
+  assertImageOrAbsent(dest);
   let session: RestoreSession;
   try {
     session = await (store === HOME_STORE
@@ -230,9 +246,11 @@ async function fetchFromStore(
 
   const stdin = JSON.stringify({ ...session, apiBase: deps.apiBase(), lineageGuid: lineage });
   const renet = await deps.renetPath();
+  // Moved only now: a refused session above must leave the older image where it is.
+  base?.adopt(dest);
   const run = await deps.runRenet(
     renet,
-    ['backup', 'fetch-image', '--dest', req.dest, '--snapshot', snapshotId],
+    ['backup', 'fetch-image', '--dest', dest, '--snapshot', snapshotId],
     stdin,
     req.signal
   );
@@ -247,6 +265,20 @@ async function fetchFromStore(
   return { record, run };
 }
 
+/** After a failed run: the image given to `--update` gets its name back when nothing in it was changed. */
+function giveBack(base: UpdateBase | undefined): void {
+  if (base?.restoreUntouched()) {
+    outputService.info(t('commands.backup.download.updateUntouched', { image: base.original }));
+  }
+}
+
+/** The `updatedFrom` of a run that used up an older image; its snapshot is left out when the name does not give one. */
+function updatedFromOf(base: UpdateBase | undefined): Pick<StoreFetchResult, 'updatedFrom'> {
+  if (!base?.used) return {};
+  const snapshot = snapshotOfImage(base.original);
+  return { updatedFrom: { image: base.original, ...(snapshot ? { snapshot } : {}) } };
+}
+
 export async function runStoreFetch(
   req: StoreFetchRequest,
   deps: StoreFetchDeps
@@ -259,6 +291,7 @@ export async function runStoreFetch(
     req.store === undefined
       ? ((await deps.pickStores?.(lineage)) ?? { stores: [HOME_STORE], explicit: false })
       : { stores: [req.store], explicit: true };
+  const base = req.update === undefined ? undefined : new UpdateBase(req.update);
   // The error a failed attempt raised, rethrown as is when no store served.
   let raised: Error | undefined;
   const served = await refusingScope(() =>
@@ -267,7 +300,7 @@ export async function runStoreFetch(
       (store) => deps.resolveSnapshot(lineage, at, store),
       async (store, snapshotId) => {
         try {
-          const record = await fetchFromStore(req, deps, lineage, snapshotId, store);
+          const record = await fetchFromStore(req, deps, lineage, snapshotId, store, base);
           return { ok: true as const, value: record };
         } catch (error) {
           raised = error instanceof Error ? error : new Error(String(error));
@@ -280,12 +313,20 @@ export async function runStoreFetch(
     )
   );
   if (!served.ok) {
+    giveBack(base);
     throw raised ?? new Error(t('errors.backupImage.storeFetchFailed', { reason: 'unknown' }));
   }
   const { record } = served.value;
-  const head = await deps.readHead(req.dest, LUKS_MAGIC.length);
+  const dest = req.dest(served.snapshotId);
+  const head = await deps.readHead(dest, LUKS_MAGIC.length);
   if (head.length < LUKS_MAGIC.length || !head.subarray(0, LUKS_MAGIC.length).equals(LUKS_MAGIC)) {
-    throw new Error(t('errors.backupImage.storeNoLuksHeader', { image: req.dest }));
+    throw new Error(t('errors.backupImage.storeNoLuksHeader', { image: dest }));
   }
-  return { snapshotId: served.snapshotId, dest: req.dest, record, store: served.store };
+  return {
+    snapshotId: served.snapshotId,
+    dest,
+    record,
+    store: served.store,
+    ...updatedFromOf(base),
+  };
 }

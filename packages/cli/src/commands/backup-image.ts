@@ -6,6 +6,7 @@ import {
   storeCellsRootLine,
   storeFetchJson,
 } from '../services/backup-image/store-fetch.js';
+import { assertUpdatable, storeImageName } from '../services/backup-image/store-image-files.js';
 import { runDownload, runUpload } from '../services/backup-image/transfer.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
@@ -58,6 +59,8 @@ interface DownloadCliOptions {
   /** With --store, the backup store to read (`--from <storeId>`). */
   from?: string;
   at?: string;
+  /** With --store, the older image file to turn into the snapshot fetched. */
+  update?: string;
 }
 
 /** Repositories by name, or `--all -m <machine>`; never both, never neither. */
@@ -78,22 +81,36 @@ async function runStoreDownloadCommand(refs: string[], options: DownloadCliOptio
   assertStoreSelection(refs, options);
   const json = getOutputFormat() === 'json';
   const { name, tag, repoKey } = await resolveRepoRefLocal(refs[0]);
-  const dest = join(resolvePath(options.to), `${name}.${tag}.img`);
+  const dir = resolvePath(options.to);
+  const update = options.update === undefined ? undefined : resolvePath(options.update);
+  if (update !== undefined) assertUpdatable(update, dir, name, tag);
   const result = await withInterrupt((signal) =>
     runStoreFetch(
-      { ref: repoKey, dest, at: options.at, store: options.from, signal },
+      {
+        ref: repoKey,
+        dest: (snapshotId) => join(dir, storeImageName(name, tag, snapshotId)),
+        update,
+        at: options.at,
+        store: options.from,
+        signal,
+      },
       realStoreFetchDeps()
     )
   );
-  const { record } = result;
+  const { record, dest, updatedFrom } = result;
   outputService.info(t('commands.backup.restore.storeServed', { store: result.store }));
   if (json) {
-    writeStdout(`${JSON.stringify(storeFetchJson({ ...result, dest }))}\n`);
+    writeStdout(`${JSON.stringify(storeFetchJson(result))}\n`);
     return;
   }
   writeStdout(
     `${t('commands.backup.download.storeDone', { repo: repoKey, snapshot: result.snapshotId, image: dest, bytes: String(record.bytesFetched ?? 0) })}\n`
   );
+  if (updatedFrom) {
+    writeStdout(
+      `${t('commands.backup.download.updatedFrom', { old: updatedFrom.image, from: updatedFrom.snapshot ?? t('commands.backup.download.snapshotUnknown'), snapshot: result.snapshotId })}\n`
+    );
+  }
   const rootLine = storeCellsRootLine(record);
   if (rootLine) writeStdout(`${rootLine}\n`);
   if (process.platform !== 'linux') {
@@ -119,6 +136,7 @@ function registerDownload(backup: Command): void {
     .option('--store', t('commands.backup.download.optionStore'))
     .option('--at <time|snapshot>', t('commands.backup.download.optionAt'))
     .option('--from <storeId>', t('commands.backup.download.optionFrom'))
+    .option('--update <file>', t('commands.backup.download.optionUpdate'))
     .action(async (refs: string[], options: DownloadCliOptions) => {
       try {
         if (options.store) {
@@ -128,6 +146,9 @@ function registerDownload(backup: Command): void {
         if (options.at) throw new ValidationError(t('errors.backupImage.atNeedsStore'));
         if (options.from !== undefined) {
           throw new ValidationError(t('errors.backupImage.fromNeedsStore'));
+        }
+        if (options.update !== undefined) {
+          throw new ValidationError(t('errors.backupImage.updateNeedsStore'));
         }
         assertDownloadSelection(refs, options);
         const json = getOutputFormat() === 'json';

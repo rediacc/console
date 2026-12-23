@@ -7,7 +7,7 @@ order: 2
 language: zh
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/zh/cli.json
-sourceHash: "3bf47a455870bff5"
+sourceHash: "065e7c98035faa26"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -5214,6 +5214,7 @@ rdc backup download [refs...] [options]
 | `--store` | {{t:cli.commands.backup.download.optionStore}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--at <time|snapshot>` | {{t:cli.commands.backup.download.optionAt}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--from <storeId>` | {{t:cli.commands.backup.download.optionFrom}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--update <file>` | {{t:cli.commands.backup.download.optionUpdate}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
 <a id="cli-local-backup-upload"></a>

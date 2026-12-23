@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: de
-sourceHash: "0c0d33206843b836"
+sourceHash: "afe17d925e467eb0"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -52,7 +52,9 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 - **Snapshot.** Der neueste wird abgerufen. `--at <time|snapshot>` wählt einen anderen, und `--from <storeId>` liest einen benannten [Store](/de/docs/backup-destinations).
 - **Fortsetzen.** Ein unterbrochener Abruf behält die Teilkopie, und derselbe Befehl macht weiter.
 
-Das Image wird nach `<dir>/<name>.<tag>.img` geschrieben. Außerhalb von Linux bleibt es verschlüsselt und lässt sich lokal nicht öffnen, senden Sie es daher mit `rdc backup upload` an eine Linux-Maschine.
+Das Image wird nach `<dir>/<name>.<tag>.<snapshot>.img` geschrieben. `<snapshot>` ist die UTC-Zeit und die Kurz-ID des Snapshots, jeder Snapshot behält also seine eigene Datei, und ein Download verändert nie einen anderen. Außerhalb von Linux bleibt es verschlüsselt und lässt sich lokal nicht öffnen, senden Sie es daher mit `rdc backup upload` an eine Linux-Maschine.
+
+Um Übertragung und Platz zu sparen, wandelt `--update <file>` ein älteres Image im selben Verzeichnis in den geholten Snapshot um. Das ältere Image gibt es danach nicht mehr, und die Ausgabe nennt beide Snapshots.
 
 ## Eine Kopie zurückladen
 

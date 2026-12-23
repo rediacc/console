@@ -2538,7 +2538,7 @@
         "description": "Copy repository images from a machine to a local directory or an external drive. Each run takes a fresh snapshot held only while the session lives, updates the local copy in place by rsync delta, resumes after an interruption, and verifies the result by sha256.",
         "descriptionShort": "Copy repository images to a local directory or drive",
         "argRefs": "Repositories to copy (name, name:tag, optionally @machine)",
-        "optionTo": "Existing, writable directory that receives <machine>/<name>.<tag>.img (never created)",
+        "optionTo": "Existing, writable directory that receives <machine>/<name>.<tag>.img, or <name>.<tag>.<snapshot>.img with --store (never created)",
         "optionAll": "Copy every grand repository placed on the machine named by -m",
         "optionIncludeForks": "With --all, also copy forks",
         "optionBwlimit": "Network bandwidth cap such as 100Mbps or 12.5M (default: unlimited)",
@@ -2560,7 +2560,11 @@
         "optionFrom": "With --store, read from this backup store instead of the best-ranked one; it never falls back to another store",
         "storeDone": "{{repo}}: fetched snapshot {{snapshot}} -> {{image}} ({{bytes}} bytes fetched)",
         "storeCellsRoot": "Snapshot root check: {{outcome}}",
-        "storeOfflineNote": "The copy is encrypted and cannot be opened on this OS; send it to a Linux machine with 'rdc backup upload'."
+        "storeOfflineNote": "The copy is encrypted and cannot be opened on this OS; send it to a Linux machine with 'rdc backup upload'.",
+        "optionUpdate": "With --store, turn this older image file into the snapshot fetched. Saves transfer and space, and the older image no longer exists afterwards",
+        "updatedFrom": "The older image {{old}} (snapshot {{from}}) was turned into snapshot {{snapshot}} and no longer exists.",
+        "snapshotUnknown": "not known",
+        "updateUntouched": "The older image {{image}} was not changed."
       },
       "upload": {
         "description": "Send a local repository image, made by 'rdc backup download', to a machine and register it as a new repository. The transfer resumes after an interruption, and the machine checks the sha256 and that the file is an encrypted repository image before it is placed.",
@@ -4502,7 +4506,12 @@
       "storeNoScope": "The account refused the restore session. --store needs an API token with the backup:read and backup:restore scopes in REDIACC_TOKEN (a CLI login never carries backup:restore); create one on the portal's API Tokens page.",
       "storeFetchFailed": "The fetch failed: {{reason}}",
       "storeResumeAt": "The partial copy at {{partial}} is kept; running the same command again resumes from it.",
-      "storeNoLuksHeader": "{{image}} does not start with a LUKS header, so it is not a repository image. Remove it and run the download again."
+      "storeNoLuksHeader": "{{image}} does not start with a LUKS header, so it is not a repository image. Remove it and run the download again.",
+      "updateNeedsStore": "--update only applies with --store.",
+      "updateOtherDir": "{{file}} is not in {{dir}}. --update takes an image in the directory given with --to. Nothing was fetched.",
+      "updateOtherRepo": "{{file}} is not a store download of {{repo}}. Nothing was fetched.",
+      "updateMachineCopy": "{{file}} is a download from a machine, and its state file describes it. Updating it from the store would make that file wrong. Nothing was fetched.",
+      "updateMissing": "{{file}} does not exist or is not a regular file. Nothing was fetched."
     },
     "tofu": {
       "notInstalled": "OpenTofu is not installed. Install it with: rdc tools install tofu",

@@ -50,7 +50,7 @@ function deps(over: Partial<StoreFetchDeps> = {}) {
 describe('runStoreFetch', () => {
   it('passes the session with apiBase on stdin and checks the header', async () => {
     const { base, runRenet } = deps();
-    const result = await runStoreFetch({ ref: 'mail', dest: '/d/mail.latest.img' }, base);
+    const result = await runStoreFetch({ ref: 'mail', dest: () => '/d/mail.latest.img' }, base);
     expect(result.snapshotId).toBe(SNAP);
     const [renet, args, stdin] = runRenet.mock.calls[0];
     expect(renet).toBe('/usr/bin/renet');
@@ -72,17 +72,20 @@ describe('runStoreFetch', () => {
 
   it('never puts the token in argv', async () => {
     const { base, runRenet } = deps();
-    await runStoreFetch({ ref: 'mail', dest: '/d/x.img', at: SNAP }, base);
+    await runStoreFetch({ ref: 'mail', dest: () => '/d/x.img', at: SNAP }, base);
     const [renet, args] = runRenet.mock.calls[0];
     expect([renet, ...args].join(' ')).not.toContain(TOKEN);
   });
 
   it('resolves --at through the shared resolver, and the newest snapshot without it', async () => {
     const a = deps();
-    await runStoreFetch({ ref: 'mail', dest: '/d/x.img', at: '2026-08-01T00:00:00Z' }, a.base);
+    await runStoreFetch(
+      { ref: 'mail', dest: () => '/d/x.img', at: '2026-08-01T00:00:00Z' },
+      a.base
+    );
     expect(a.base.resolveSnapshot).toHaveBeenCalledWith(LINEAGE, '2026-08-01T00:00:00Z', 'home');
     const b = deps();
-    await runStoreFetch({ ref: 'mail', dest: '/d/x.img' }, b.base);
+    await runStoreFetch({ ref: 'mail', dest: () => '/d/x.img' }, b.base);
     expect(b.base.resolveSnapshot).toHaveBeenCalledWith(
       LINEAGE,
       '2026-08-14T12:00:00.000Z',
@@ -96,7 +99,7 @@ describe('runStoreFetch', () => {
         Promise.reject(Object.assign(new Error('forbidden'), { status: 403 }))
       ),
     });
-    await expect(runStoreFetch({ ref: 'mail', dest: '/d/x.img' }, base)).rejects.toThrow(
+    await expect(runStoreFetch({ ref: 'mail', dest: () => '/d/x.img' }, base)).rejects.toThrow(
       'errors.backupImage.storeNoScope'
     );
     expect(runRenet).not.toHaveBeenCalled();
@@ -112,7 +115,7 @@ describe('runStoreFetch', () => {
       ),
       mintSession,
     });
-    await expect(runStoreFetch({ ref: 'mail', dest: '/d/x.img' }, base)).rejects.toThrow(
+    await expect(runStoreFetch({ ref: 'mail', dest: () => '/d/x.img' }, base)).rejects.toThrow(
       'errors.backupImage.storeNoScope'
     );
     expect(mintSession).not.toHaveBeenCalled();
@@ -121,9 +124,9 @@ describe('runStoreFetch', () => {
     const other = deps({
       resolveLineage: vi.fn(() => Promise.reject(new Error('repo not found: mail'))),
     });
-    await expect(runStoreFetch({ ref: 'mail', dest: '/d/x.img' }, other.base)).rejects.toThrow(
-      'repo not found: mail'
-    );
+    await expect(
+      runStoreFetch({ ref: 'mail', dest: () => '/d/x.img' }, other.base)
+    ).rejects.toThrow('repo not found: mail');
   });
 
   it.each([
@@ -136,14 +139,14 @@ describe('runStoreFetch', () => {
     const { base } = deps({
       mintSession: vi.fn(() => Promise.reject(Object.assign(new Error('x'), { status, code }))),
     });
-    await expect(runStoreFetch({ ref: 'mail', dest: '/d/x.img' }, base)).rejects.toThrow(
+    await expect(runStoreFetch({ ref: 'mail', dest: () => '/d/x.img' }, base)).rejects.toThrow(
       `errors.backupImage.${key}`
     );
   });
 
   it('refuses a file without the LUKS header', async () => {
     const { base } = deps({ readHead: vi.fn(async () => Buffer.from('not a luks volume')) });
-    await expect(runStoreFetch({ ref: 'mail', dest: '/d/x.img' }, base)).rejects.toThrow(
+    await expect(runStoreFetch({ ref: 'mail', dest: () => '/d/x.img' }, base)).rejects.toThrow(
       'errors.backupImage.storeNoLuksHeader'
     );
   });
@@ -156,7 +159,7 @@ describe('runStoreFetch', () => {
         stderr: '',
       })),
     });
-    await expect(runStoreFetch({ ref: 'mail', dest: '/d/x.img' }, base)).rejects.toThrow(
+    await expect(runStoreFetch({ ref: 'mail', dest: () => '/d/x.img' }, base)).rejects.toThrow(
       /chunk hash mismatch[\s\S]*x\.img\.partial/
     );
   });

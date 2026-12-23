@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '367a336b61b87f14';
+export const CLI_CONTRACT_VERSION = 'dec4bb1671a6f8c2';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "367a336b61b87f14",
+  "version": "dec4bb1671a6f8c2",
   "languages": [
     "ar",
     "de",
@@ -875,7 +875,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "common",
           "descriptionKey": "commands.backup.download.optionTo",
-          "label": "Existing, writable directory that receives <machine>/<name>.<tag>.img (never created)"
+          "label": "Existing, writable directory that receives <machine>/<name>.<tag>.img, or <name>.<tag>.<snapshot>.img with --store (never created)"
         },
         {
           "flags": "--all",
@@ -1002,6 +1002,17 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "commands.backup.download.optionFrom",
           "label": "With --store, read from this backup store instead of the best-ranked one; it never falls back to another store"
+        },
+        {
+          "flags": "--update <file>",
+          "long": "update",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.backup.download.optionUpdate",
+          "label": "With --store, turn this older image file into the snapshot fetched. Saves transfer and space, and the older image no longer exists afterwards"
         }
       ],
       "positionals": [

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: zh
-sourceHash: "0c0d33206843b836"
+sourceHash: "afe17d925e467eb0"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -52,7 +52,9 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 - **快照。** 默认获取最新的。`--at <time|snapshot>` 选择其他快照，`--from <storeId>` 读取指定的[存储](/zh/docs/backup-destinations)。
 - **续传。** 被中断的获取会保留部分副本，同一条命令会继续。
 
-镜像写入 `<dir>/<name>.<tag>.img`。在非 Linux 系统上它仍是加密的，无法在本地打开，所以请用 `rdc backup upload` 把它发送到 Linux 机器。
+镜像写入 `<dir>/<name>.<tag>.<snapshot>.img`。`<snapshot>` 是快照的 UTC 时间和短 ID，因此每个快照都保留自己的文件，一次下载绝不会更改另一次下载。在非 Linux 系统上它仍是加密的，无法在本地打开，所以请用 `rdc backup upload` 把它发送到 Linux 机器。
+
+为节省传输量和空间，`--update <file>` 会把同一目录中较旧的镜像转换为所获取的快照。之后较旧的镜像不再存在，输出会列出两个快照。
 
 ## 把副本上传回去
 

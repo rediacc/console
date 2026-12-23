@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: it
-sourceHash: "0c0d33206843b836"
+sourceHash: "afe17d925e467eb0"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -52,7 +52,9 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 - **Snapshot.** Viene recuperato il più recente. `--at <time|snapshot>` ne sceglie un altro, e `--from <storeId>` legge uno [store](/it/docs/backup-destinations) indicato per nome.
 - **Ripresa.** Un recupero interrotto conserva la copia parziale, e lo stesso comando prosegue.
 
-L'immagine viene scritta in `<dir>/<name>.<tag>.img`. Fuori da Linux resta cifrata e non può essere aperta in locale, quindi va inviata a una macchina Linux con `rdc backup upload`.
+L'immagine viene scritta in `<dir>/<name>.<tag>.<snapshot>.img`. `<snapshot>` è l'ora UTC e l'id breve dello snapshot, quindi ogni snapshot mantiene il proprio file e un download non ne modifica mai un altro. Fuori da Linux resta cifrata e non può essere aperta in locale, quindi va inviata a una macchina Linux con `rdc backup upload`.
+
+Per risparmiare trasferimento e spazio, `--update <file>` trasforma un'immagine più vecchia della stessa directory nello snapshot scaricato. L'immagine più vecchia poi non esiste più, e l'output indica entrambi gli snapshot.
 
 ## Caricare di nuovo una copia
 

@@ -448,7 +448,7 @@
         "description": "リポジトリイメージをマシンからローカルディレクトリまたは外付けドライブにコピーします。実行のたびにセッション中だけ保持される新しいスナップショットを取得し、rsync の差分転送でローカルのコピーをその場で更新します。中断後は再開でき、結果は sha256 で検証します。",
         "descriptionShort": "リポジトリイメージをローカルディレクトリやドライブにコピー",
         "argRefs": "コピーするリポジトリ（name、name:tag、必要に応じて @machine）",
-        "optionTo": "<machine>/<name>.<tag>.img を受け取る、既存の書き込み可能なディレクトリ（自動作成はされません）",
+        "optionTo": "<machine>/<name>.<tag>.img を受け取る、既存の書き込み可能なディレクトリ。--store の場合は <name>.<tag>.<snapshot>.img（自動作成はされません）",
         "optionAll": "-m で指定したマシン上のすべての grand リポジトリをコピーする",
         "optionIncludeForks": "--all と併用して、フォークもコピーする",
         "optionBwlimit": "ネットワーク帯域の上限（100Mbps や 12.5M など。既定: 無制限）",
@@ -470,7 +470,11 @@
         "optionFrom": "--store と併用して、最上位のストアではなくこのバックアップストアから読み取る。他のストアには切り替わりません",
         "storeDone": "{{repo}}: スナップショット {{snapshot}} を取得しました -> {{image}} ({{bytes}} バイト取得)",
         "storeCellsRoot": "スナップショットのルート検証: {{outcome}}",
-        "storeOfflineNote": "このコピーは暗号化されており、この OS では開けません。'rdc backup upload' で Linux マシンへ送れます。"
+        "storeOfflineNote": "このコピーは暗号化されており、この OS では開けません。'rdc backup upload' で Linux マシンへ送れます。",
+        "optionUpdate": "--store と併用して、この古いイメージファイルを取得するスナップショットに作り替える。転送量と容量を節約できるが、古いイメージは残らない",
+        "updatedFrom": "古いイメージ{{old}}（スナップショット{{from}}）はスナップショット{{snapshot}}に作り替えられ、もう存在しません。",
+        "snapshotUnknown": "不明",
+        "updateUntouched": "古いイメージ{{image}}は変更されていません。"
       },
       "upload": {
         "description": "'rdc backup download' で作成したローカルのリポジトリイメージをマシンに送信し、新しいリポジトリとして登録します。転送は中断後に再開でき、マシン側で配置する前に sha256 と、そのファイルが暗号化されたリポジトリイメージであることを確認します。",
@@ -4539,7 +4543,12 @@
       "storeNoScope": "アカウントがリストアセッションを拒否しました。--store には REDIACC_TOKEN に backup:read + backup:restore スコープ付きの API トークンが必要です (CLI ログインには付きません)。ポータルの API Tokens ページで作成できます。",
       "storeFetchFailed": "取得に失敗しました: {{reason}}",
       "storeResumeAt": "{{partial}} の途中までのコピーは残してあり、同じコマンドを再実行すると続きから再開します。",
-      "storeNoLuksHeader": "{{image}} は LUKS ヘッダーで始まっておらず、リポジトリイメージではありません。削除してからダウンロードをやり直してください。"
+      "storeNoLuksHeader": "{{image}} は LUKS ヘッダーで始まっておらず、リポジトリイメージではありません。削除してからダウンロードをやり直してください。",
+      "updateNeedsStore": "--update は --store と併用した場合のみ有効です。",
+      "updateOtherDir": "{{file}}は{{dir}}にありません。--update には --to で指定したディレクトリ内のイメージを指定します。何も取得していません。",
+      "updateOtherRepo": "{{file}}は{{repo}}のストアからのダウンロードではありません。何も取得していません。",
+      "updateMachineCopy": "{{file}}はマシンからのダウンロードで、状態ファイルに内容が記録されています。ストアから更新すると、その記録が誤りになります。何も取得していません。",
+      "updateMissing": "{{file}}は存在しないか、通常のファイルではありません。何も取得していません。"
     },
     "tofu": {
       "notInstalled": "OpenTofuがインストールされていません。次のコマンドでインストールしてください: rdc tools install tofu",

@@ -448,7 +448,7 @@
         "description": "Kopeerib hoidlate tõmmised masinast kohalikku kataloogi või välisele kettale. Iga käivitus teeb värske hetktõmmise, mida hoitakse vaid seansi kestel, uuendab kohalikku koopiat kohapeal rsync-i deltaga, jätkab pärast katkestust ja kontrollib tulemust sha256-ga.",
         "descriptionShort": "Kopeeri hoidlate imagid kohalikku kataloogi või draivi",
         "argRefs": "Kopeeritavad hoidlad (name, name:tag, soovi korral @machine)",
-        "optionTo": "Olemasolev kirjutatav kataloog, mis võtab vastu faili <machine>/<name>.<tag>.img (seda ei looda kunagi)",
+        "optionTo": "Olemasolev kirjutatav kataloog, mis võtab vastu faili <machine>/<name>.<tag>.img, lipuga --store <name>.<tag>.<snapshot>.img (seda ei looda kunagi)",
         "optionAll": "Kopeeri kõik valikuga -m nimetatud masina grand-hoidlad",
         "optionIncludeForks": "Koos valikuga --all kopeeri ka forgid",
         "optionBwlimit": "Võrgu ribalaiuse piir, näiteks 100Mbps või 12.5M (vaikimisi: piiranguta)",
@@ -470,7 +470,11 @@
         "optionFrom": "Koos --store'iga loe sellest varunduste hoidlast, mitte parima järjestusega hoidlast; teisele hoidlale ei lülituta kunagi",
         "storeDone": "{{repo}}: hetktõmmis {{snapshot}} hangitud -> {{image}} ({{bytes}} baiti alla laaditud)",
         "storeCellsRoot": "Hetktõmmise juure kontroll: {{outcome}}",
-        "storeOfflineNote": "Koopia on krüptitud ja seda ei saa selles operatsioonisüsteemis avada; selle saab Linuxi masinasse saata käsuga 'rdc backup upload'."
+        "storeOfflineNote": "Koopia on krüptitud ja seda ei saa selles operatsioonisüsteemis avada; selle saab Linuxi masinasse saata käsuga 'rdc backup upload'.",
+        "optionUpdate": "Koos --store'iga muuda see vanem tõmmisefail toodud hetktõmmiseks. Säästab edastust ja ruumi, vanemat tõmmist pärast enam ei ole",
+        "updatedFrom": "Vanem tõmmis {{old}} (hetktõmmis {{from}}) muudeti hetktõmmiseks {{snapshot}} ja seda enam ei ole.",
+        "snapshotUnknown": "teadmata",
+        "updateUntouched": "Vanemat tõmmist {{image}} ei muudetud."
       },
       "upload": {
         "description": "Saadab kohaliku hoidla kujutise, mille tegi 'rdc backup download', masinasse ja registreerib selle uue hoidlana. Edastus jätkub pärast katkestust ning masin kontrollib enne kujutise paigutamist sha256 ja seda, et fail on krüpteeritud hoidla kujutis.",
@@ -4539,7 +4543,12 @@
       "storeNoScope": "Konto lükkas taastamissessiooni tagasi. --store nõuab API-tokenit skoobiga backup:read + backup:restore muutujas REDIACC_TOKEN (CLI sisselogimine seda ei anna); selle saab luua portaali lehel API Tokens.",
       "storeFetchFailed": "Hankimine ebaõnnestus: {{reason}}",
       "storeResumeAt": "Osaline koopia asukohas {{partial}} säilitatakse; sama käsu uuesti käivitamine jätkab sealt.",
-      "storeNoLuksHeader": "{{image}} ei alga LUKS-päisega, seega pole see hoidla kujutis. Fail tuleb eemaldada ja allalaadimine kordada."
+      "storeNoLuksHeader": "{{image}} ei alga LUKS-päisega, seega pole see hoidla kujutis. Fail tuleb eemaldada ja allalaadimine kordada.",
+      "updateNeedsStore": "--update kehtib ainult koos --store'iga.",
+      "updateOtherDir": "{{file}} ei asu kataloogis {{dir}}. --update võtab tõmmise kataloogist, mille määrab --to. Midagi ei toodud.",
+      "updateOtherRepo": "{{file}} ei ole hoidla {{repo}} allalaadimine varukoopiahoidlast. Midagi ei toodud.",
+      "updateMachineCopy": "{{file}} on masinast alla laaditud ja seda kirjeldab olekufail. Uuendamine varukoopiahoidlast muudaks selle faili valeks. Midagi ei toodud.",
+      "updateMissing": "{{file}} puudub või ei ole tavaline fail. Midagi ei toodud."
     },
     "tofu": {
       "notInstalled": "OpenTofu pole paigaldatud. Paigalda see käsuga: rdc tools install tofu",

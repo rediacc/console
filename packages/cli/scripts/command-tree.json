@@ -2330,6 +2330,12 @@
               "descriptionKey": "commands.backup.download.optionFrom",
               "mandatory": false,
               "defaultValue": null
+            },
+            {
+              "flags": "--update <file>",
+              "descriptionKey": "commands.backup.download.optionUpdate",
+              "mandatory": false,
+              "defaultValue": null
             }
           ],
           "arguments": [

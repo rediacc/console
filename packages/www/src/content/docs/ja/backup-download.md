@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: ja
-sourceHash: "0c0d33206843b836"
+sourceHash: "afe17d925e467eb0"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -52,7 +52,9 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 - **スナップショット。** 最新のものが取得されます。`--at <time|snapshot>`で別のものを選べ、`--from <storeId>`で指定した[ストア](/ja/docs/backup-destinations)から読み取ります。
 - **再開。** 中断された取得は途中までのコピーを保持し、同じコマンドで続きから再開します。
 
-イメージは`<dir>/<name>.<tag>.img`に書き込まれます。Linux以外では暗号化されたままで、ローカルでは開けないため、`rdc backup upload`でLinuxマシンに送ります。
+イメージは`<dir>/<name>.<tag>.<snapshot>.img`に書き込まれます。`<snapshot>`はスナップショットのUTC時刻と短いIDです。スナップショットごとに別のファイルが残り、ダウンロードが他のファイルを変更することはありません。Linux以外では暗号化されたままで、ローカルでは開けないため、`rdc backup upload`でLinuxマシンに送ります。
+
+転送量と容量を節約するには、`--update <file>`で、同じディレクトリにある古いイメージを取得するスナップショットに作り替えます。古いイメージは残らず、出力には両方のスナップショットが表示されます。
 
 ## コピーをアップロードして戻す
 

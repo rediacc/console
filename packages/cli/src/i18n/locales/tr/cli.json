@@ -448,7 +448,7 @@
         "description": "Depo imajlarını bir makineden yerel bir dizine veya harici bir diske kopyalar. Her çalıştırma yalnızca oturum sürdüğü kadar tutulan yeni bir anlık görüntü alır, yerel kopyayı rsync deltasıyla yerinde günceller, kesintiden sonra kaldığı yerden devam eder ve sonucu sha256 ile doğrular.",
         "descriptionShort": "Depo imajlarını yerel bir dizine veya diske kopyala",
         "argRefs": "Kopyalanacak depolar (name, name:tag, isteğe bağlı @machine)",
-        "optionTo": "<machine>/<name>.<tag>.img dosyasını alacak, var olan ve yazılabilir dizin (hiçbir zaman oluşturulmaz)",
+        "optionTo": "<machine>/<name>.<tag>.img dosyasını, --store ile <name>.<tag>.<snapshot>.img dosyasını alacak, var olan ve yazılabilir dizin (hiçbir zaman oluşturulmaz)",
         "optionAll": "-m ile belirtilen makinedeki tüm grand depoları kopyala",
         "optionIncludeForks": "--all ile birlikte fork'ları da kopyala",
         "optionBwlimit": "100Mbps veya 12.5M gibi ağ bant genişliği sınırı (varsayılan: sınırsız)",
@@ -470,7 +470,11 @@
         "optionFrom": "--store ile en iyi sıralanan depo yerine bu yedek deposundan oku; başka bir depoya asla geçilmez",
         "storeDone": "{{repo}}: {{snapshot}} anlık görüntüsü alındı -> {{image}} ({{bytes}} bayt indirildi)",
         "storeCellsRoot": "Anlık görüntü kökü denetimi: {{outcome}}",
-        "storeOfflineNote": "Kopya şifrelidir ve bu işletim sisteminde açılamaz; 'rdc backup upload' ile bir Linux makinesine gönderilebilir."
+        "storeOfflineNote": "Kopya şifrelidir ve bu işletim sisteminde açılamaz; 'rdc backup upload' ile bir Linux makinesine gönderilebilir.",
+        "optionUpdate": "--store ile bu eski imaj dosyasını getirilen anlık görüntüye dönüştürür. Aktarımdan ve yerden tasarruf sağlar, eski imaj sonrasında kalmaz",
+        "updatedFrom": "Eski imaj {{old}} (anlık görüntü {{from}}), {{snapshot}} anlık görüntüsüne dönüştürüldü ve artık yok.",
+        "snapshotUnknown": "bilinmiyor",
+        "updateUntouched": "Eski imaj {{image}} değiştirilmedi."
       },
       "upload": {
         "description": "'rdc backup download' ile oluşturulmuş yerel bir depo imajını bir makineye gönderir ve yeni bir depo olarak kaydeder. Aktarım kesintiden sonra kaldığı yerden devam eder; makine imajı yerleştirmeden önce sha256 değerini ve dosyanın şifreli bir depo imajı olduğunu denetler.",
@@ -4539,7 +4543,12 @@
       "storeNoScope": "Hesap geri yükleme oturumunu reddetti. --store, REDIACC_TOKEN içinde backup:read + backup:restore kapsamlı bir API belirteci ister (CLI girişi bunu hiçbir zaman taşımaz); portalın API Tokens sayfasında oluşturulur.",
       "storeFetchFailed": "Alma başarısız oldu: {{reason}}",
       "storeResumeAt": "{{partial}} konumundaki kısmi kopya saklanır; aynı komut yeniden çalıştırılınca oradan devam eder.",
-      "storeNoLuksHeader": "{{image}} bir LUKS başlığıyla başlamıyor, yani bir depo imajı değil. Dosya silinip indirme yeniden yapılmalı."
+      "storeNoLuksHeader": "{{image}} bir LUKS başlığıyla başlamıyor, yani bir depo imajı değil. Dosya silinip indirme yeniden yapılmalı.",
+      "updateNeedsStore": "--update yalnızca --store ile birlikte geçerlidir.",
+      "updateOtherDir": "{{file}}, {{dir}} dizininde değil. --update, --to ile verilen dizindeki bir imajı alır. Hiçbir şey getirilmedi.",
+      "updateOtherRepo": "{{file}}, {{repo}} deposunun yedek deposundan indirilmiş bir kopyası değil. Hiçbir şey getirilmedi.",
+      "updateMachineCopy": "{{file}} bir makineden indirilmiş ve durum dosyası onu tanımlıyor. Yedek deposundan güncellemek o dosyayı yanlış hale getirir. Hiçbir şey getirilmedi.",
+      "updateMissing": "{{file}} yok ya da normal bir dosya değil. Hiçbir şey getirilmedi."
     },
     "tofu": {
       "notInstalled": "OpenTofu kurulu değil. Şu komutla kurun: rdc tools install tofu",

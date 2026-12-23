@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: ar
-sourceHash: "0c0d33206843b836"
+sourceHash: "afe17d925e467eb0"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -52,7 +52,9 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 - **اللقطة.** تُجلب الأحدث. يختار `--at <time|snapshot>` لقطة أخرى، ويقرأ `--from <storeId>` [مخزناً](/ar/docs/backup-destinations) محدداً.
 - **الاستئناف.** الجلب المقطوع يحتفظ بالنسخة الجزئية، ويواصل الأمر نفسه العمل.
 
-تُكتب الصورة في `<dir>/<name>.<tag>.img`. وخارج Linux تبقى مشفّرة ولا يمكن فتحها محلياً، فأرسلها إلى جهاز Linux بالأمر `rdc backup upload`.
+تُكتب الصورة في `<dir>/<name>.<tag>.<snapshot>.img`. `<snapshot>` هو وقت اللقطة بتوقيت UTC ومعرّفها القصير، لذلك تحتفظ كل لقطة بملفها ولا يغيّر تنزيلٌ تنزيلًا آخر أبدًا. وخارج Linux تبقى مشفّرة ولا يمكن فتحها محلياً، فأرسلها إلى جهاز Linux بالأمر `rdc backup upload`.
+
+لتوفير النقل والمساحة، يحوّل `--update <file>` صورة أقدم في المجلد نفسه إلى اللقطة المجلوبة. لا تبقى الصورة الأقدم بعد ذلك، ويذكر الناتج اللقطتين كلتيهما.
 
 ## إعادة رفع نسخة
 

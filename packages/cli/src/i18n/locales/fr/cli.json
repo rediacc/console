@@ -448,7 +448,7 @@
         "description": "Copie des images de dépôt d'une machine vers un répertoire local ou un disque externe. Chaque exécution prend un instantané neuf, conservé uniquement le temps de la session, met la copie locale à jour sur place par delta rsync, reprend après une interruption et vérifie le résultat par sha256.",
         "descriptionShort": "Copier des images de dépôt vers un dossier ou un disque",
         "argRefs": "Dépôts à copier (name, name:tag, éventuellement @machine)",
-        "optionTo": "Répertoire existant et accessible en écriture qui reçoit <machine>/<name>.<tag>.img (jamais créé)",
+        "optionTo": "Répertoire existant et accessible en écriture qui reçoit <machine>/<name>.<tag>.img, ou <name>.<tag>.<snapshot>.img avec --store (jamais créé)",
         "optionAll": "Copier tous les dépôts grand de la machine indiquée par -m",
         "optionIncludeForks": "Avec --all, copier aussi les forks",
         "optionBwlimit": "Plafond de bande passante réseau, par exemple 100Mbps ou 12.5M (par défaut : illimité)",
@@ -470,7 +470,11 @@
         "optionFrom": "Avec --store, lire depuis ce magasin de sauvegardes plutôt que depuis le mieux classé ; aucun repli vers un autre magasin",
         "storeDone": "{{repo}} : instantané {{snapshot}} récupéré -> {{image}} ({{bytes}} octets téléchargés)",
         "storeCellsRoot": "Vérification de la racine de l'instantané : {{outcome}}",
-        "storeOfflineNote": "La copie est chiffrée et ne peut pas être ouverte sur ce système ; elle s'envoie vers une machine Linux avec 'rdc backup upload'."
+        "storeOfflineNote": "La copie est chiffrée et ne peut pas être ouverte sur ce système ; elle s'envoie vers une machine Linux avec 'rdc backup upload'.",
+        "optionUpdate": "Avec --store, transformer cette image plus ancienne en l'instantané récupéré. Économise du transfert et de l'espace, l'ancienne image n'existe plus ensuite",
+        "updatedFrom": "L'ancienne image {{old}} (instantané {{from}}) a été transformée en instantané {{snapshot}} et n'existe plus.",
+        "snapshotUnknown": "inconnu",
+        "updateUntouched": "L'ancienne image {{image}} n'a pas été modifiée."
       },
       "upload": {
         "description": "Envoie à une machine une image de dépôt locale, créée par 'rdc backup download', et l'enregistre comme nouveau dépôt. Le transfert reprend après une interruption, et la machine vérifie le sha256 et que le fichier est bien une image de dépôt chiffrée avant de la placer.",
@@ -4539,7 +4543,12 @@
       "storeNoScope": "Le compte a refusé la session de restauration. --store exige un jeton d'API avec la portée backup:read + backup:restore dans REDIACC_TOKEN (une connexion CLI ne l'inclut jamais) ; il se crée sur la page API Tokens du portail.",
       "storeFetchFailed": "La récupération a échoué : {{reason}}",
       "storeResumeAt": "La copie partielle dans {{partial}} est conservée ; relancer la même commande la reprend.",
-      "storeNoLuksHeader": "{{image}} ne commence pas par un en-tête LUKS : ce n'est pas une image de dépôt. La supprimer puis relancer le téléchargement."
+      "storeNoLuksHeader": "{{image}} ne commence pas par un en-tête LUKS : ce n'est pas une image de dépôt. La supprimer puis relancer le téléchargement.",
+      "updateNeedsStore": "--update ne s'applique qu'avec --store.",
+      "updateOtherDir": "{{file}} n'est pas dans {{dir}}. --update prend une image du répertoire indiqué par --to. Rien n'a été récupéré.",
+      "updateOtherRepo": "{{file}} n'est pas un téléchargement de {{repo}} depuis le magasin. Rien n'a été récupéré.",
+      "updateMachineCopy": "{{file}} est un téléchargement depuis une machine, décrit par son fichier d'état. Une mise à jour depuis le magasin rendrait ce fichier faux. Rien n'a été récupéré.",
+      "updateMissing": "{{file}} n'existe pas ou n'est pas un fichier ordinaire. Rien n'a été récupéré."
     },
     "tofu": {
       "notInstalled": "OpenTofu n'est pas installé. Installez-le avec : rdc tools install tofu",

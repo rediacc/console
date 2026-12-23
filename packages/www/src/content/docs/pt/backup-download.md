@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: pt
-sourceHash: "0c0d33206843b836"
+sourceHash: "afe17d925e467eb0"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -52,7 +52,9 @@ O `--store` reconstrói a imagem a partir do armazenamento de chunks sem nenhuma
 - **Snapshot.** É obtido o mais recente. O `--at <time|snapshot>` escolhe outro, e o `--from <storeId>` lê um [armazenamento](/pt/docs/backup-destinations) indicado.
 - **Retoma.** Uma obtenção interrompida mantém a cópia parcial, e o mesmo comando continua.
 
-A imagem é escrita em `<dir>/<name>.<tag>.img`. Fora do Linux permanece encriptada e não pode ser aberta localmente, por isso envie-a para uma máquina Linux com `rdc backup upload`.
+A imagem é escrita em `<dir>/<name>.<tag>.<snapshot>.img`. `<snapshot>` é a hora UTC e o id curto do snapshot, por isso cada snapshot mantém o seu próprio ficheiro e um download nunca altera outro. Fora do Linux permanece encriptada e não pode ser aberta localmente, por isso envie-a para uma máquina Linux com `rdc backup upload`.
+
+Para poupar transferência e espaço, `--update <file>` transforma uma imagem mais antiga do mesmo diretório no snapshot obtido. A imagem mais antiga deixa de existir, e a saída indica os dois snapshots.
 
 ## Enviar uma cópia de volta
 

@@ -448,7 +448,7 @@
         "description": "Copia imagens de repositório de uma máquina para um diretório local ou um disco externo. Cada execução cria um snapshot novo, mantido apenas enquanto a sessão durar, atualiza a cópia local no lugar por delta do rsync, retoma após uma interrupção e verifica o resultado por sha256.",
         "descriptionShort": "Copiar imagens de repositório para uma pasta ou unidade",
         "argRefs": "Repositórios a copiar (name, name:tag, opcionalmente @machine)",
-        "optionTo": "Diretório existente e gravável que recebe <machine>/<name>.<tag>.img (nunca é criado)",
+        "optionTo": "Diretório existente e gravável que recebe <machine>/<name>.<tag>.img, ou <name>.<tag>.<snapshot>.img com --store (nunca é criado)",
         "optionAll": "Copiar todos os repositórios grand da máquina indicada por -m",
         "optionIncludeForks": "Com --all, copiar também os forks",
         "optionBwlimit": "Limite de largura de banda da rede, como 100Mbps ou 12.5M (predefinição: sem limite)",
@@ -470,7 +470,11 @@
         "optionFrom": "Com --store, ler deste armazém de backups em vez do mais bem classificado; nunca recorre a outro armazém",
         "storeDone": "{{repo}}: snapshot {{snapshot}} obtido -> {{image}} ({{bytes}} bytes transferidos)",
         "storeCellsRoot": "Verificação da raiz do snapshot: {{outcome}}",
-        "storeOfflineNote": "A cópia é cifrada e não pode ser aberta neste sistema operativo; envie-a para uma máquina Linux com 'rdc backup upload'."
+        "storeOfflineNote": "A cópia é cifrada e não pode ser aberta neste sistema operativo; envie-a para uma máquina Linux com 'rdc backup upload'.",
+        "optionUpdate": "Com --store, transformar este ficheiro de imagem mais antigo no snapshot obtido. Poupa transferência e espaço, e a imagem mais antiga deixa de existir",
+        "updatedFrom": "A imagem mais antiga {{old}} (snapshot {{from}}) foi transformada no snapshot {{snapshot}} e já não existe.",
+        "snapshotUnknown": "desconhecido",
+        "updateUntouched": "A imagem mais antiga {{image}} não foi alterada."
       },
       "upload": {
         "description": "Enviar para uma máquina uma imagem de repositório local, criada por 'rdc backup download', e registá-la como novo repositório. A transferência retoma após uma interrupção, e a máquina verifica o sha256 e se o ficheiro é uma imagem de repositório encriptada antes de o colocar.",
@@ -4539,7 +4543,12 @@
       "storeNoScope": "A conta recusou a sessão de restauração. --store exige um token de API com o escopo backup:read + backup:restore em REDIACC_TOKEN (um início de sessão da CLI nunca o inclui); é criado na página API Tokens do portal.",
       "storeFetchFailed": "A obtenção falhou: {{reason}}",
       "storeResumeAt": "A cópia parcial em {{partial}} é mantida; repetir o mesmo comando retoma-a.",
-      "storeNoLuksHeader": "{{image}} não começa com um cabeçalho LUKS, portanto não é uma imagem de repositório. Remova-a e repita a transferência."
+      "storeNoLuksHeader": "{{image}} não começa com um cabeçalho LUKS, portanto não é uma imagem de repositório. Remova-a e repita a transferência.",
+      "updateNeedsStore": "--update só se aplica com --store.",
+      "updateOtherDir": "{{file}} não está em {{dir}}. --update aceita uma imagem do diretório indicado com --to. Nada foi obtido.",
+      "updateOtherRepo": "{{file}} não é um download de {{repo}} a partir do armazém. Nada foi obtido.",
+      "updateMachineCopy": "{{file}} é um download a partir de uma máquina, descrito pelo seu ficheiro de estado. Atualizá-lo a partir do armazém tornaria esse ficheiro errado. Nada foi obtido.",
+      "updateMissing": "{{file}} não existe ou não é um ficheiro normal. Nada foi obtido."
     },
     "tofu": {
       "notInstalled": "O OpenTofu não está instalado. Instale com: rdc tools install tofu",
