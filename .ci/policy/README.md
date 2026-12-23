@@ -84,7 +84,7 @@ Scans: every tracked file in the policy directory, against `POLICY_FILES` in bot
 | `.ci-parity-exempt` | name per line | 7 | 8 | both |
 | `.cli-i18n-orphan-allowlist` | name per line | 16 | 17 | both |
 | `.dead-bash-allowlist` | name per line | 4 | 5 | both |
-| `.deps-upgrade-blocklist` | name per line | 6 | 7 | both |
+| `.deps-upgrade-blocklist` | name per line | 9 | 10 | both |
 | `.devcontainer-upgrade-blocklist` | name per line | 0 | 2 | both |
 | `.e2e-coverage-allowlist` | name per line | 45 | 10 | both |
 | `.embed-assets-upgrade-blocklist` | name per line | 0 | 1 | both |
