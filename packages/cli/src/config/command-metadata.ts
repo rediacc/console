@@ -1058,7 +1058,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       repoArg: 'ref',
       requiredArgs: ['ref', 'message'],
       descriptionOverride:
-        'Freeze a mounted working fork into a new immutable commit (git-like). Records message/author/parent in the commit and advances the working fork tip. The commit refuses to mount; check it out to get a writable copy.',
+        'Freeze a mounted working fork into a new immutable commit (git-like). Records message/author/parent in the commit and advances the working fork tip. The commit refuses to mount; check it out to get a writable copy. It only saves the data as it is now: the message is a label and nothing in it is carried out, so a commit never resizes, promotes, upgrades or restores anything.',
       excludeOptions: ['debug'],
     },
   },
