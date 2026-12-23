@@ -43,7 +43,7 @@ PROVIDER_POINTER = "/ai/providers/" + PROVIDER_NAME
 DEFAULT_POINTER = "/ai/default"
 # WK_ANTHROPIC_API_BASE, the value the `anthropic` preset of packages/shared/src/ai/presets.ts also reads.
 BASE_URL = ANTHROPIC_API_BASE
-MODEL = "claude-sonnet-5-5"
+MODEL = "claude-sonnet-5-6"
 OAUTH_BETA = "oauth-2025-04-20"
 
 # The agent-store child, under private/account/e2e (bench-store-ai-seed.ts).

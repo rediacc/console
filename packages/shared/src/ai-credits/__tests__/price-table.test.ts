@@ -57,4 +57,23 @@ describe('price table', () => {
     expect(findPriceRow(PRICE_TABLE[0].model)).toBe(PRICE_TABLE[0]);
     expect(findPriceRow('openai/not-sold')).toBeUndefined();
   });
+
+  it('sells Sonnet 5.6 at the decided rates and no longer sells the retired Sonnet 4.5', () => {
+    // Operator decision 2026-12-23, over the list prices of platform.claude.com read the same day.
+    expect(findPriceRow('anthropic/claude-sonnet-5.6')).toEqual({
+      model: 'anthropic/claude-sonnet-5.6',
+      endpoint: 'rest',
+      tier: 'premium',
+      providerUsdPerMTokIn: 2,
+      providerUsdPerMTokOut: 10,
+      providerUsdPerMTokCacheRead: 0.1,
+      providerUsdPerMTokCacheWrite: 2.5,
+      creditsPerMTokIn: 2740,
+      creditsPerMTokOut: 13700,
+      creditsPerMTokCacheRead: 137,
+      creditsPerMTokCacheWrite: 3425,
+    });
+    expect(PRICE_TABLE_VERSION).toBe(3);
+    expect(findPriceRow('anthropic/claude-sonnet-4-5')).toBeUndefined();
+  });
 });

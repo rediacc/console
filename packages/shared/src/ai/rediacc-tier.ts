@@ -25,10 +25,14 @@ export type RediaccTier = (typeof REDIACC_TIERS)[number];
 /** The model each choice runs on; both rows must exist in the price table with the same tier. */
 export const REDIACC_DEFAULT_MODELS: Readonly<Record<RediaccTier, string>> = {
   standard: 'workers-ai/@cf/meta/llama-3.3-70b-instruct-fp8-fast',
-  premium: 'anthropic/claude-sonnet-4-5',
+  premium: 'anthropic/claude-sonnet-5.6',
 };
 
-/** The context window in tokens of each tier's default model: Workers AI's llama-3.3-70b-instruct-fp8-fast serves 24000, Claude Sonnet 4.5 serves 200000. */
+/**
+ * The context in tokens each tier offers. Workers AI's llama-3.3-70b-instruct-fp8-fast serves 24000.
+ * Claude Sonnet 5.6 serves 1000000, but the tier stays at 200000: the ledger refuses a conversation
+ * past that many tokens (DEFAULT_CONVERSATION_TOKEN_CAP), and a call reserves its whole input.
+ */
 export const REDIACC_CONTEXT_TOKENS: Readonly<Record<RediaccTier, number>> = {
   standard: 24_000,
   premium: 200_000,

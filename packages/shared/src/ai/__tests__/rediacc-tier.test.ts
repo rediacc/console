@@ -21,6 +21,13 @@ describe('rediacc tier', () => {
     }
   });
 
+  it('premium runs on Sonnet 5.6 within the context a conversation may use', () => {
+    expect(buildRediaccProfile('premium')).toMatchObject({
+      model: 'anthropic/claude-sonnet-5.6',
+      contextTokens: 200_000,
+    });
+  });
+
   it('the profile is keyless and aimed at the metered intercept', () => {
     const profile = buildRediaccProfile('standard');
     expect(profile).toMatchObject({ baseURL: 'http://ai.internal/compat', byokOnly: true });

@@ -63,7 +63,7 @@ export const CLAUDE_MODELS: readonly ModelEntry[] = [
 ];
 
 /** The model an Anthropic profile starts with. */
-export const DEFAULT_CLAUDE_MODEL = 'claude-sonnet-5-5';
+export const DEFAULT_CLAUDE_MODEL = 'claude-sonnet-5-6';
 
 /**
  * The built-in list for a profile: the Claude family for the Anthropic preset or an Anthropic

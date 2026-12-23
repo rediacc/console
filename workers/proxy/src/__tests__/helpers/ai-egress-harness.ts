@@ -19,6 +19,7 @@ import { executorName } from '../../placement';
 
 export const ORG = 'org-a';
 export const MODEL = 'workers-ai/@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+export const PREMIUM = 'anthropic/claude-sonnet-5.6';
 export const ACCOUNT = 'acct1';
 export const GATEWAY = 'rediacc-eu';
 export const TOKEN = 'aig-secret';

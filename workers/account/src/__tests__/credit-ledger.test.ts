@@ -409,6 +409,57 @@ describe('commit with prompt cache counts', () => {
   });
 });
 
+describe('a premium call on Sonnet 5.6', () => {
+  const premium = { model: 'anthropic/claude-sonnet-5.6', bodyBytes: 30_000, maxTokens: 8192 };
+  // 10,000 estimated input tokens at the cache write rate, and the whole output cap.
+  const RESERVED = Math.ceil((10_000 * 3425 + 8192 * 13_700) / 1_000_000);
+
+  it('reserves the whole output cap, thinking included, and books the usage reported', () => {
+    const core = funded(1000);
+    expect(core.reserve(request('r1', premium), NOW, false)).toMatchObject({
+      ok: true,
+      credits: RESERVED,
+      priceVersion: 3,
+    });
+    // The provider counts thinking in the completion tokens, so 6,000 of these may be thinking.
+    const done = core.commit(
+      'r1',
+      { promptTokens: 9000, completionTokens: 7000, cacheReadTokens: 6000, cacheWriteTokens: 2000 },
+      NOW
+    );
+    const booked = Math.ceil((1000 * 2740 + 6000 * 137 + 2000 * 3425 + 7000 * 13_700) / 1_000_000);
+    expect(done).toMatchObject({
+      ok: true,
+      charged: booked,
+      balance: 1000 - booked,
+      history: { inputTokens: 9000, outputTokens: 7000, priceVersion: 3, tier: 'premium' },
+    });
+  });
+
+  it('refuses a balance one credit short of the worst case, and takes the exact amount', () => {
+    expect(funded(RESERVED - 1).reserve(request('r1', premium), NOW, false)).toEqual({
+      ok: false,
+      code: 'INSUFFICIENT_CREDITS',
+    });
+    expect(funded(RESERVED).reserve(request('r1', premium), NOW, false)).toMatchObject({
+      ok: true,
+    });
+  });
+
+  it('charges nothing for a declined call, and still counts it against the loop depth', () => {
+    const core = funded(1000, { ...DEFAULT_LIMITS, loopDepth: 1 });
+    core.reserve(request('r1', premium), NOW, false);
+    expect(core.commit('r1', { promptTokens: 0, completionTokens: 0 }, NOW)).toMatchObject({
+      charged: 0,
+      balance: 1000,
+    });
+    expect(core.reserve(request('r2', premium), NOW, false)).toEqual({
+      ok: false,
+      code: 'LOOP_DEPTH',
+    });
+  });
+});
+
 /** The Durable Object class over real SQLite storage and a scripted D1, as the Worker runs it. */
 function durableObject(db: { first: () => unknown; run: (args: unknown[]) => unknown }) {
   const sqlite = new DatabaseSync(':memory:');

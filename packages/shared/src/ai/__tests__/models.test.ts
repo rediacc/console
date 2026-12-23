@@ -48,6 +48,7 @@ describe('fallbackModels', () => {
   it('keeps the Anthropic preset suggestion inside the fallback list', () => {
     const suggested = getPreset('anthropic')?.suggestedModel;
     expect(CLAUDE_MODELS.some((m) => m.id === suggested)).toBe(true);
+    expect(suggested).toBe('claude-sonnet-5-6');
   });
 });
 

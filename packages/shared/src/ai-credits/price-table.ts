@@ -13,12 +13,16 @@
  * token written to it, each with its own provider price and credit price. A
  * provider without a prompt cache lists its input price for all three.
  *
+ * The table holds only what is sold now. A model that leaves it is refused before
+ * any reservation, and its past bookings need no row: each keeps the credits it
+ * charged and the price version it was charged under, and nothing prices it again.
+ *
  * The provider prices are the list prices at the time PRICE_TABLE_VERSION was
  * set; moving either side of a row bumps the version, which rides in the
  * `cf-aig-metadata` of every call so the reconcile compares like with like.
  */
 
-export const PRICE_TABLE_VERSION = 2;
+export const PRICE_TABLE_VERSION = 3;
 
 /** USD value of one credit. */
 export const CREDIT_USD = 0.001;
@@ -35,8 +39,15 @@ export const TIER_MARGIN: Readonly<Record<AiPriceTier, number>> = {
 };
 
 export interface AiPriceRow {
-  /** Model id exactly as the AI Gateway OpenAI-compatible endpoint takes it. */
+  /** Model id exactly as the gateway endpoint of the row takes it. */
   model: string;
+  /**
+   * The Cloudflare endpoint that serves the model, both in the OpenAI chat format: `compat` is the
+   * gateway's own `/compat/chat/completions`, `rest` the account's `/ai/v1/chat/completions`. The
+   * two spell an Anthropic model differently (`claude-sonnet-4-5` on compat, `claude-sonnet-5.6` on
+   * rest), and Cloudflare documents compat as deprecated for a single model (read 2026-12-23).
+   */
+  endpoint: 'compat' | 'rest';
   tier: AiPriceTier;
   /** Uncached input. */
   providerUsdPerMTokIn: number;
@@ -54,6 +65,7 @@ export interface AiPriceRow {
 export const PRICE_TABLE: readonly AiPriceRow[] = [
   {
     model: 'workers-ai/@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+    endpoint: 'compat',
     tier: 'standard',
     providerUsdPerMTokIn: 0.293,
     providerUsdPerMTokOut: 2.253,
@@ -66,6 +78,7 @@ export const PRICE_TABLE: readonly AiPriceRow[] = [
   },
   {
     model: 'openai/gpt-5',
+    endpoint: 'compat',
     tier: 'premium',
     providerUsdPerMTokIn: 1.25,
     providerUsdPerMTokOut: 10,
@@ -77,16 +90,18 @@ export const PRICE_TABLE: readonly AiPriceRow[] = [
     creditsPerMTokCacheWrite: 1710,
   },
   {
-    model: 'anthropic/claude-sonnet-4-5',
+    // Thinking is always on and its tokens are output tokens, in `max_tokens` and in the price.
+    model: 'anthropic/claude-sonnet-5.6',
+    endpoint: 'rest',
     tier: 'premium',
-    providerUsdPerMTokIn: 3,
-    providerUsdPerMTokOut: 15,
-    providerUsdPerMTokCacheRead: 0.3,
-    providerUsdPerMTokCacheWrite: 3.75,
-    creditsPerMTokIn: 4100,
-    creditsPerMTokOut: 20500,
-    creditsPerMTokCacheRead: 410,
-    creditsPerMTokCacheWrite: 5125,
+    providerUsdPerMTokIn: 2,
+    providerUsdPerMTokOut: 10,
+    providerUsdPerMTokCacheRead: 0.1,
+    providerUsdPerMTokCacheWrite: 2.5,
+    creditsPerMTokIn: 2740,
+    creditsPerMTokOut: 13700,
+    creditsPerMTokCacheRead: 137,
+    creditsPerMTokCacheWrite: 3425,
   },
 ];
 

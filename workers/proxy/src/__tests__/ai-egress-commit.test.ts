@@ -128,6 +128,43 @@ describe('AiEgress commit and release', () => {
     expect(calls.commits[0]?.usage).toEqual({ promptTokens: 7, completionTokens: 9 });
   });
 
+  it('charges nothing for a call the model declined before any output, streamed or not', async () => {
+    const usage = '"usage":{"prompt_tokens":412,"completion_tokens":0}';
+    const choice = '"choices":[{"index":0,"delta":{},"finish_reason":"content_filter"}]';
+    for (const upstream of [
+      () => sse([`data: {${choice}}`, `data: {"choices":[],${usage}}`, 'data: [DONE]']),
+      () =>
+        new Response(`{${choice},${usage}}`, { headers: { 'content-type': 'application/json' } }),
+    ]) {
+      const { egress, calls, settle } = setup({ upstream });
+      await (await egress.fetch(chat(valid({ stream: true })))).text();
+      await settle();
+      expect(calls.commits.map((c) => c.usage)).toEqual([{ promptTokens: 0, completionTokens: 0 }]);
+      expect(calls.releases).toHaveLength(0);
+    }
+  });
+
+  it('control: a call declined partway, or finished with no text, is booked as reported', async () => {
+    for (const [reason, completion] of [
+      ['content_filter', 20],
+      ['stop', 0],
+    ]) {
+      const { egress, calls, settle } = setup({
+        upstream: () =>
+          sse([
+            `data: {"choices":[{"delta":{},"finish_reason":"${reason}"}]}`,
+            `data: {"choices":[],"usage":{"prompt_tokens":412,"completion_tokens":${completion}}}`,
+          ]),
+      });
+      await (await egress.fetch(chat(valid({ stream: true })))).text();
+      await settle();
+      expect(calls.commits[0]?.usage).toEqual({
+        promptTokens: 412,
+        completionTokens: completion,
+      });
+    }
+  });
+
   it('commits in full (no usage) when a stream ends without a usage chunk', async () => {
     const { egress, calls, settle } = setup({
       upstream: () => sse(['data: {"choices":[{"delta":{"content":"a"}}]}', 'data: [DONE]']),

@@ -12,17 +12,16 @@
  *   4. a model absent from the price table is 403 `model-not-allowed` before any reservation (D2);
  *   5. `reserve` on the org's ledger holds the worst case; a refusal is answered with its ledger code (D5), and a ledger that cannot answer is 503 `ledger-unavailable` (fail closed);
  *   6. the forwarded body carries the token limit it named (`max_tokens` or `max_completion_tokens`) clamped in place and, for a stream, `stream_options.include_usage` forced on, so the final chunk always reports usage;
- *   7. the call leaves for the region's AI Gateway OpenAI-compatible endpoint with `cf-aig-authorization` from the Worker secret and `cf-aig-metadata` carrying `org_id`, `user_id`, `conversation_id`, `reservation_id` and `price_version` (D7), `cf-aig-collect-log-payload: false` (R22), and nothing else of the container's headers.
+ *   7. the call leaves for the endpoint of the model's price row on the region's AI Gateway (ai-egress-upstream.ts), authorized with the Worker secret, with `cf-aig-metadata` carrying `org_id`, `user_id`, `conversation_id`, `reservation_id` and `price_version` (D7), `cf-aig-collect-log-payload: false` (R22), and nothing else of the container's headers.
  *
  * The response streams back untouched while its usage is read on the way. When the body closes, errors or is cancelled (the container's abort cancels the upstream fetch too, D6), the reservation is committed once with the usage seen, or in full when none was seen; the ledger's own alarm commits a reservation this Worker never settled. An upstream that never answered, or answered a non-2xx status, consumed nothing, so its reservation is released.
+ *
+ * A model can decline a call with a 200 and no output. Its usage still counts the prompt, whether or not the provider bills it, and nothing says which, so the org is charged nothing for it; the call still counts toward the conversation's loop depth.
  */
 
 import { WorkerEntrypoint } from 'cloudflare:workers';
-import {
-  type AiPriceRow,
-  findPriceRow,
-  PRICE_TABLE_VERSION,
-} from '../../../packages/shared/src/ai-credits/index.js';
+import { type AiPriceRow, findPriceRow } from '../../../packages/shared/src/ai-credits/index.js';
+import { gatewayHeaders, gatewayUrl } from './ai-egress-upstream';
 import type { ExecutorEgressProps } from './org-executor-support';
 import { executorName, placementOf } from './placement';
 import { activeSpan } from './span';
@@ -116,27 +115,6 @@ const REFUSAL_STATUS: Record<CreditRefusalCode, number> = {
 function refuseAi(code: string, status: number, method: string, url: URL): Response {
   console.warn(`proxy: ai egress refused: ${code} ${method} ${url.pathname.slice(0, 200)}`);
   return Response.json({ error: { code, message: code }, code }, { status });
-}
-
-/** The gateway's OpenAI-compatible chat completions URL for the region. */
-export function gatewayUrl(accountId: string, gatewayId: string): string {
-  return `https://gateway.ai.cloudflare.com/v1/${encodeURIComponent(accountId)}/${encodeURIComponent(gatewayId)}/compat/chat/completions`;
-}
-
-/** The `cf-aig-metadata` value of D7: five entries, the join key of the reconcile. */
-function aiMetadata(entries: {
-  orgId: string;
-  userId: string;
-  conversationId: string;
-  reservationId: string;
-}): string {
-  return JSON.stringify({
-    org_id: entries.orgId,
-    user_id: entries.userId,
-    conversation_id: entries.conversationId,
-    reservation_id: entries.reservationId,
-    price_version: PRICE_TABLE_VERSION,
-  });
 }
 
 /** The request body as text, or undefined once it passes `max` bytes. */
@@ -246,24 +224,53 @@ function countOf(value: unknown): number | undefined {
   return Number.isInteger(value) && (value as number) >= 0 ? (value as number) : undefined;
 }
 
-/** The last usage object carried by the `data:` lines of an event stream. */
-function lastStreamUsage(lines: string[], previous: CreditTokenCounts | undefined) {
-  let found = previous;
+/** What an answer says for its booking: the usage it reported and whether the model declined the call. */
+interface AnswerFacts {
+  usage?: CreditTokenCounts | undefined;
+  declined: boolean;
+}
+
+/** Whether an answer, or one chunk of it, ends with the provider's safety check. */
+function declinedIn(value: unknown): boolean {
+  if (!isRecord(value) || !Array.isArray(value.choices)) return false;
+  return value.choices.some(
+    (choice) => isRecord(choice) && choice.finish_reason === 'content_filter'
+  );
+}
+
+/** `facts` with what `value` (an answer or one chunk of it) adds; the last usage reported wins. */
+function withFacts(facts: AnswerFacts, value: unknown): AnswerFacts {
+  return {
+    usage: usageOf(value) ?? facts.usage,
+    declined: facts.declined || declinedIn(value),
+  };
+}
+
+/** The usage a finished call is booked with: none of it for a call declined before any output. */
+function bookedUsage({ usage, declined }: AnswerFacts): CreditTokenCounts | undefined {
+  return declined && usage?.completionTokens === 0
+    ? { promptTokens: 0, completionTokens: 0 }
+    : usage;
+}
+
+/** `facts` with what the `data:` lines of an event stream add. */
+function streamFacts(lines: string[], facts: AnswerFacts): AnswerFacts {
+  let found = facts;
   for (const line of lines) {
     if (!line.startsWith('data:')) continue;
     const data = line.slice(5).trim();
     if (data === '' || data === '[DONE]') continue;
     try {
-      found = usageOf(JSON.parse(data)) ?? found;
+      found = withFacts(found, JSON.parse(data));
     } catch {
-      // A partial or non-JSON line carries no usage.
+      // A partial or non-JSON line carries nothing.
     }
   }
   return found;
 }
 
 /**
- * The response body, byte for byte, with `settle` called exactly once when it closes, errors or is cancelled, carrying the usage read on the way (undefined when none was seen). An event stream is read line by line for the last chunk's usage; a JSON body is buffered up to MAX_USAGE_BUFFER_BYTES and read at the end.
+ * The response body, byte for byte, with `settle` called exactly once when it closes, errors or is cancelled, carrying the usage to book (undefined when none was seen). An event stream is read line by line for the last chunk's usage; a JSON body is buffered up to MAX_USAGE_BUFFER_BYTES and read at the end.
  */
 function meterBody(
   response: Response,
@@ -279,28 +286,28 @@ function meterBody(
   let pending = '';
   let buffered = '';
   let overflow = false;
-  let usage: CreditTokenCounts | undefined;
+  let facts: AnswerFacts = { declined: false };
   let settled = false;
   const finish = () => {
     if (settled) return;
     settled = true;
     if (streaming) {
-      usage = lastStreamUsage([pending], usage);
+      facts = streamFacts([pending], facts);
     } else if (!overflow) {
       try {
-        usage = usageOf(JSON.parse(buffered));
+        facts = withFacts(facts, JSON.parse(buffered));
       } catch {
-        usage = undefined;
+        // A body that is not JSON reports no usage.
       }
     }
-    settle(usage);
+    settle(bookedUsage(facts));
   };
   const observe = (chunk: Uint8Array) => {
     const text = decoder.decode(chunk, { stream: true });
     if (streaming) {
       const lines = (pending + text).split('\n');
       pending = lines.pop() ?? '';
-      usage = lastStreamUsage(lines, usage);
+      facts = streamFacts(lines, facts);
     } else if (!overflow) {
       buffered += text;
       if (buffered.length > MAX_USAGE_BUFFER_BYTES) overflow = true;
@@ -434,15 +441,20 @@ export class AiEgress extends WorkerEntrypoint<AiEgressEnv, Partial<ExecutorEgre
     const release = () => this.ctx.waitUntil(releaseQuietly(CREDITS, orgId, reservationId));
     let upstream: Response;
     try {
-      upstream = await fetch(gatewayUrl(AI_GATEWAY_ACCOUNT_ID, AI_GATEWAY_ID), {
+      const gateway = {
+        accountId: AI_GATEWAY_ACCOUNT_ID,
+        gatewayId: AI_GATEWAY_ID,
+        token: AI_GATEWAY_TOKEN,
+      };
+      const { endpoint } = admitted.row;
+      upstream = await fetch(gatewayUrl(endpoint, gateway), {
         method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          'cf-aig-authorization': `Bearer ${AI_GATEWAY_TOKEN}`,
-          'cf-aig-metadata': aiMetadata({ orgId, userId, conversationId, reservationId }),
-          // R22: metadata-only gateway logs, so no prompt or completion body is stored.
-          'cf-aig-collect-log-payload': 'false',
-        },
+        headers: gatewayHeaders(endpoint, gateway, {
+          orgId,
+          userId,
+          conversationId,
+          reservationId,
+        }),
         body: clampedBody(admitted.body, reserved.maxTokens),
         signal: request.signal,
       });

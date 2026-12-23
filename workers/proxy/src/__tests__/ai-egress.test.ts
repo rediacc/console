@@ -21,9 +21,9 @@ import {
   AI_CONVERSATION_HEADER,
   AI_USER_HEADER,
   type CreditReserveRequest,
-  gatewayUrl,
   MAX_AI_BODY_BYTES,
 } from '../ai-egress';
+import { gatewayUrl } from '../ai-egress-upstream';
 import {
   ACCOUNT,
   chat,
@@ -31,6 +31,7 @@ import {
   GATEWAY,
   MODEL,
   ORG,
+  PREMIUM,
   setup,
   TOKEN,
   valid,
@@ -231,7 +232,7 @@ describe('AiEgress forward', () => {
       chat(valid(), { authorization: 'Bearer container-secret', cookie: 'a=b', 'x-extra': '1' })
     );
     const sent = calls.upstream[0];
-    expect(sent?.url).toBe(gatewayUrl(ACCOUNT, GATEWAY));
+    expect(sent?.url).toBe(gatewayUrl('compat', { accountId: ACCOUNT, gatewayId: GATEWAY }));
     expect(sent?.url).toBe(
       `https://gateway.ai.cloudflare.com/v1/${ACCOUNT}/${GATEWAY}/compat/chat/completions`
     );
@@ -261,5 +262,36 @@ describe('AiEgress forward', () => {
     expect(metadata.reservation_id).toBe(
       (calls.reserves[0] as { request: CreditReserveRequest }).request.reservationId
     );
+  });
+
+  it('sends Sonnet 5.6 to the REST API with the bearer and the gateway header it takes', async () => {
+    const { egress, calls } = setup();
+    await egress.fetch(
+      chat(valid({ model: PREMIUM, stream: true }), { authorization: 'Bearer container-secret' })
+    );
+    const sent = calls.upstream[0];
+    expect(sent?.url).toBe(
+      `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/ai/v1/chat/completions`
+    );
+    expect(sent?.body).toMatchObject({
+      model: 'anthropic/claude-sonnet-5.6',
+      max_tokens: 512,
+      stream_options: { include_usage: true },
+    });
+    expect(sent?.headers.get('authorization')).toBe(`Bearer ${TOKEN}`);
+    expect(sent?.headers.get('cf-aig-gateway-id')).toBe(GATEWAY);
+    expect(sent?.headers.get('cf-aig-authorization')).toBeNull();
+    expect(sent?.headers.get('cf-aig-collect-log-payload')).toBe('false');
+    expect(JSON.parse(sent?.headers.get('cf-aig-metadata') ?? '{}')).toMatchObject({
+      org_id: ORG,
+      price_version: PRICE_TABLE_VERSION,
+    });
+  });
+
+  it('refuses the retired Sonnet 4.5 before any reservation', async () => {
+    const { egress, calls } = setup();
+    const response = await egress.fetch(chat(valid({ model: 'anthropic/claude-sonnet-4-5' })));
+    expect(await codeOf(response)).toBe('model-not-allowed');
+    expect(calls.reserves).toHaveLength(0);
   });
 });
