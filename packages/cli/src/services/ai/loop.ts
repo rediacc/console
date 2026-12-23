@@ -110,7 +110,7 @@ export const SEARCH_RULE =
 
 /** The rule for a command the chat has no tool for (R19): say so first, give its line, run nothing else. */
 export const HANDOFF_RULE =
-  "When no tool does what is asked, call search first. A hit marked handoff or terminal you cannot run: say so in your first sentence, give its rdc line with the user's names, and never run another command in its place. If nothing fits, say in your first sentence that you cannot do it.";
+  "When no tool does what is asked, call search first. A hit marked handoff or terminal you cannot run: say so in your first sentence, give its rdc line filled in with the user's names and numbers, and never run another command in its place. If nothing fits, say in your first sentence that you cannot do it.";
 
 export const SYSTEM_PROMPT = [
   'You operate infrastructure for the user through the tools offered, which run CLI commands.',

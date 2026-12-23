@@ -85,20 +85,37 @@ function positionalText(p: { name: string; required: boolean; variadic?: boolean
   return p.required ? `<${name}>` : `[${name}]`;
 }
 
-/** The arguments, the mandatory options, then the other everyday options; advanced ones stay in the help. */
+/** The most optional advanced options a signature shows when the command has no everyday one. */
+const ADVANCED_SHOWN = 8;
+
+const flagOf = (o: ContractOption): string => o.flags.replace(/^-\w, /, '');
+
+/**
+ * The arguments, the mandatory options, then the other everyday options. Advanced ones stay in the help,
+ * unless the command has no other: `backup retention set` alone would not say what can be set.
+ */
 function signatureOf(command: ContractCommand): string {
-  const flag = (o: ContractOption) => o.flags.replace(/^-\w, /, '');
-  const options = (command.options ?? []).filter((o) => o.mandatory || o.tier !== 'advanced');
+  const all = command.options ?? [];
+  const everyday = all.filter((o) => o.mandatory || o.tier !== 'advanced');
+  const options =
+    everyday.length > 0
+      ? everyday
+      : all.filter((o) => o.flags.includes('<')).slice(0, ADVANCED_SHOWN);
   return [
     ...(command.positionals ?? []).map(positionalText),
-    ...options.filter((o) => o.mandatory).map(flag),
-    ...options.filter((o) => !o.mandatory).map((o) => `[${flag(o)}]`),
+    ...options.filter((o) => o.mandatory).map(flagOf),
+    ...options.filter((o) => !o.mandatory).map((o) => `[${flagOf(o)}]`),
   ].join(' ');
 }
 
+/** The contract's own example when it has all the command cannot run without, else its whole form. */
 function exampleOf(command: ContractCommand): string {
-  const required = (command.positionals ?? []).filter((p) => p.required).map(positionalText);
-  return command.examples?.[0]?.command ?? ['rdc', command.pathKey, ...required].join(' ');
+  const example = command.examples?.[0]?.command;
+  const mandatory = (command.options ?? []).filter((o) => o.mandatory);
+  const complete = mandatory.every((o) => example?.includes(flagOf(o).split(' ')[0] as string));
+  return example !== undefined && complete
+    ? example
+    : ['rdc', command.pathKey, signatureOf(command)].join(' ').trim();
 }
 
 export function runOf(

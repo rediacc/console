@@ -7,7 +7,7 @@
       "purpose": "Checks which repositories on a machine are affected by a curated advisory.",
       "notFor": [],
       "signature": "<advisory-id> [repo-ref...]",
-      "example": "rdc advisory check <advisory-id>",
+      "example": "rdc advisory check <advisory-id> [repo-ref...]",
       "run": {
         "kind": "tool",
         "tool": "advisory_check"
@@ -81,11 +81,11 @@
       "path": "auth login",
       "purpose": "Authenticate via browser or API token",
       "notFor": [],
-      "signature": "",
-      "example": "rdc auth login",
+      "signature": "[--token <source>] [--token-env <var>] [--server <url>] [--org <id>]",
+      "example": "rdc auth login [--token <source>] [--token-env <var>] [--server <url>] [--org <id>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc auth login",
+        "line": "rdc auth login [--token <source>] [--token-env <var>] [--server <url>] [--org <id>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Authenticate via browser or API token"]
@@ -108,10 +108,10 @@
       "purpose": "Create an account in the browser (email pre-filled) and log in",
       "notFor": [],
       "signature": "--email <address>",
-      "example": "rdc auth register",
+      "example": "rdc auth register --email <address>",
       "run": {
         "kind": "handoff",
-        "line": "rdc auth register",
+        "line": "rdc auth register --email <address>",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Create an account in the browser (email pre-filled) and log in"]
@@ -148,8 +148,8 @@
       "path": "backup browse",
       "purpose": "Lists the files inside a repository or, with the at option, inside a stored backup snapshot.",
       "notFor": [],
-      "signature": "<repo-ref>",
-      "example": "rdc backup browse <repo-ref>",
+      "signature": "<repo-ref> [--path <subdir>] [--depth <n>] [--limit <n>] [--at <time|snapshot>] [--from <storeId>]",
+      "example": "rdc backup browse <repo-ref> [--path <subdir>] [--depth <n>] [--limit <n>] [--at <time|snapshot>] [--from <storeId>]",
       "run": {
         "kind": "tool",
         "tool": "backup_browse"
@@ -169,7 +169,7 @@
       "purpose": "Cancels a backup that is currently running on a remote machine.",
       "notFor": [],
       "signature": "[strategy] --machine <name>",
-      "example": "rdc backup cancel",
+      "example": "rdc backup cancel [strategy] --machine <name>",
       "run": {
         "kind": "tool",
         "tool": "backup_cancel"
@@ -188,8 +188,8 @@
       "path": "backup check",
       "purpose": "Proves a stored snapshot opens with the passphrase by restoring a single file from it.",
       "notFor": [],
-      "signature": "<repo-ref>",
-      "example": "rdc backup check <repo-ref>",
+      "signature": "<repo-ref> [--path <file>]",
+      "example": "rdc backup check <repo-ref> [--path <file>]",
       "run": {
         "kind": "tool",
         "tool": "backup_check"
@@ -208,11 +208,11 @@
       "path": "backup churn",
       "purpose": "Measure repository churn and recommend a cell size",
       "notFor": [],
-      "signature": "<repo-ref>",
-      "example": "rdc backup churn <repo-ref>",
+      "signature": "<repo-ref> [--samples <n>] [--interval <duration>]",
+      "example": "rdc backup churn <repo-ref> [--samples <n>] [--interval <duration>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc backup churn <repo-ref>",
+        "line": "rdc backup churn <repo-ref> [--samples <n>] [--interval <duration>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -224,10 +224,10 @@
       "purpose": "Copy repository images to a local directory or drive",
       "notFor": [],
       "signature": "[refs...] --to <dir> [--machine <name>]",
-      "example": "rdc backup download",
+      "example": "rdc backup download [refs...] --to <dir> [--machine <name>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc backup download",
+        "line": "rdc backup download [refs...] --to <dir> [--machine <name>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -291,8 +291,8 @@
       "path": "backup manifests",
       "purpose": "Lists the backup snapshot manifests the server has recorded.",
       "notFor": [],
-      "signature": "[repo-ref]",
-      "example": "rdc backup manifests",
+      "signature": "[repo-ref] [--limit <n>] [--before <cursor>]",
+      "example": "rdc backup manifests [repo-ref] [--limit <n>] [--before <cursor>]",
       "run": {
         "kind": "tool",
         "tool": "backup_manifests"
@@ -311,11 +311,11 @@
       "path": "backup purge",
       "purpose": "Delete every stored backup snapshot of a repository",
       "notFor": [],
-      "signature": "[repo-ref]",
-      "example": "rdc backup purge",
+      "signature": "[repo-ref] [--lineage <guid>]",
+      "example": "rdc backup purge [repo-ref] [--lineage <guid>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc backup purge",
+        "line": "rdc backup purge [repo-ref] [--lineage <guid>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -327,7 +327,7 @@
       "purpose": "Resets a repository's stored bytes ledger to what the store actually holds. Never deletes backup data.",
       "notFor": [],
       "signature": "[repo-ref]",
-      "example": "rdc backup reconcile",
+      "example": "rdc backup reconcile [repo-ref]",
       "run": {
         "kind": "tool",
         "tool": "backup_reconcile"
@@ -386,11 +386,11 @@
       "path": "backup retention clear",
       "purpose": "Remove the declared policy, so the plan or server default applies again",
       "notFor": [],
-      "signature": "<repo-ref>",
-      "example": "rdc backup retention clear <repo-ref>",
+      "signature": "<repo-ref> [--stream <id>]",
+      "example": "rdc backup retention clear <repo-ref> [--stream <id>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc backup retention clear <repo-ref>",
+        "line": "rdc backup retention clear <repo-ref> [--stream <id>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Remove the declared policy, so the plan or server default applies again."]
@@ -419,11 +419,11 @@
       "path": "backup retention set",
       "purpose": "Declare how many snapshots to keep",
       "notFor": [],
-      "signature": "<repo-ref>",
-      "example": "rdc backup retention set <repo-ref>",
+      "signature": "<repo-ref> [--keep-last <n>] [--keep-hourly <n>] [--keep-daily <n>] [--keep-weekly <n>] [--keep-monthly <n>] [--keep-yearly <n>] [--keep-within <duration>] [--stream <id>]",
+      "example": "rdc backup retention set <repo-ref> [--keep-last <n>] [--keep-hourly <n>] [--keep-daily <n>] [--keep-weekly <n>] [--keep-monthly <n>] [--keep-yearly <n>] [--keep-within <duration>] [--stream <id>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc backup retention set <repo-ref>",
+        "line": "rdc backup retention set <repo-ref> [--keep-last <n>] [--keep-hourly <n>] [--keep-daily <n>] [--keep-weekly <n>] [--keep-monthly <n>] [--keep-yearly <n>] [--keep-within <duration>] [--stream <id>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Declare how many snapshots to keep. Every knob is replaced, not merged."]
@@ -433,7 +433,7 @@
       "purpose": "Runs a backup of a repository right now instead of waiting for its schedule.",
       "notFor": [],
       "signature": "[strategy] --machine <name> [--repo <name>]",
-      "example": "rdc backup run nightly -m prod-1",
+      "example": "rdc backup run [strategy] --machine <name> [--repo <name>]",
       "run": {
         "kind": "tool",
         "tool": "backup_run"
@@ -453,10 +453,10 @@
       "purpose": "Deploys a machine's backup schedule to the machine.",
       "notFor": [],
       "signature": "--machine <name>",
-      "example": "rdc backup schedule",
+      "example": "rdc backup schedule --machine <name>",
       "run": {
         "kind": "handoff",
-        "line": "rdc backup schedule",
+        "line": "rdc backup schedule --machine <name>",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -473,8 +473,8 @@
       "path": "backup snapshot",
       "purpose": "Uploads a backup snapshot: everything the first time, then only what changed.",
       "notFor": [],
-      "signature": "<repo-ref>",
-      "example": "rdc backup snapshot <repo-ref>",
+      "signature": "<repo-ref> [--bwlimit <rate>] [--parallelism <n>] [--read-bwlimit <rate>] [--hash-parallelism <n>] [--cpu-limit <percent>]",
+      "example": "rdc backup snapshot <repo-ref> [--bwlimit <rate>] [--parallelism <n>] [--read-bwlimit <rate>] [--hash-parallelism <n>] [--cpu-limit <percent>]",
       "run": {
         "kind": "tool",
         "tool": "backup_snapshot"
@@ -509,7 +509,7 @@
       "purpose": "Shows the backup status and the timer state on a remote machine.",
       "notFor": [],
       "signature": "[strategy] --machine <name>",
-      "example": "rdc backup status",
+      "example": "rdc backup status [strategy] --machine <name>",
       "run": {
         "kind": "tool",
         "tool": "backup_status"
@@ -529,10 +529,10 @@
       "purpose": "Binds a backup strategy to a machine so its schedule is deployed there.",
       "notFor": [],
       "signature": "<strategy> --machine <name>",
-      "example": "rdc backup strategy bind <strategy>",
+      "example": "rdc backup strategy bind <strategy> --machine <name>",
       "run": {
         "kind": "handoff",
-        "line": "rdc backup strategy bind <strategy>",
+        "line": "rdc backup strategy bind <strategy> --machine <name>",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -569,11 +569,11 @@
       "path": "backup strategy remove",
       "purpose": "Removes a backup strategy or one of its destinations.",
       "notFor": [],
-      "signature": "<strategy>",
-      "example": "rdc backup strategy remove <strategy>",
+      "signature": "<strategy> [--destination <name>]",
+      "example": "rdc backup strategy remove <strategy> [--destination <name>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc backup strategy remove <strategy>",
+        "line": "rdc backup strategy remove <strategy> [--destination <name>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -612,7 +612,7 @@
       "purpose": "Shows the details of one backup strategy.",
       "notFor": [],
       "signature": "[strategy]",
-      "example": "rdc backup strategy show",
+      "example": "rdc backup strategy show [strategy]",
       "run": {
         "kind": "tool",
         "tool": "backup_strategy_show"
@@ -632,10 +632,10 @@
       "purpose": "Unbinds a backup strategy from a machine so its schedule stops being deployed there.",
       "notFor": [],
       "signature": "<strategy> --machine <name>",
-      "example": "rdc backup strategy unbind <strategy>",
+      "example": "rdc backup strategy unbind <strategy> --machine <name>",
       "run": {
         "kind": "handoff",
-        "line": "rdc backup strategy unbind <strategy>",
+        "line": "rdc backup strategy unbind <strategy> --machine <name>",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -693,10 +693,10 @@
       "purpose": "Send a downloaded repository image to a machine",
       "notFor": [],
       "signature": "<image-file> --to <machine> [--datastore <name>]",
-      "example": "rdc backup upload <image-file>",
+      "example": "rdc backup upload <image-file> --to <machine> [--datastore <name>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc backup upload <image-file>",
+        "line": "rdc backup upload <image-file> --to <machine> [--datastore <name>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -727,8 +727,8 @@
       "path": "backup verify",
       "purpose": "Verifies a repository's backup anchor against the backup store.",
       "notFor": [],
-      "signature": "<repo-ref>",
-      "example": "rdc backup verify <repo-ref>",
+      "signature": "<repo-ref> [--restore-to <machine>]",
+      "example": "rdc backup verify <repo-ref> [--restore-to <machine>]",
       "run": {
         "kind": "tool",
         "tool": "backup_verify"
@@ -863,7 +863,7 @@
       "purpose": "Moves a whole cluster to another place.",
       "notFor": [],
       "signature": "<cluster> --to <dest-cluster>",
-      "example": "rdc cluster migrate <cluster>",
+      "example": "rdc cluster migrate <cluster> --to <dest-cluster>",
       "run": {
         "kind": "terminal",
         "reason": "It runs only in a terminal, by a person."
@@ -883,10 +883,10 @@
       "purpose": "Boots an ephemeral throwaway fork of a cluster, health gates it, then discards it.",
       "notFor": [],
       "signature": "<cluster> --on <dest-cluster> [--tag <tag>]",
-      "example": "rdc cluster rehearse <cluster>",
+      "example": "rdc cluster rehearse <cluster> --on <dest-cluster> [--tag <tag>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc cluster rehearse <cluster>",
+        "line": "rdc cluster rehearse <cluster> --on <dest-cluster> [--tag <tag>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -904,7 +904,7 @@
       "purpose": "Scales a cluster pool up or down.",
       "notFor": [],
       "signature": "<cluster> --pool <pool> --count <n>",
-      "example": "rdc cluster scale <cluster>",
+      "example": "rdc cluster scale <cluster> --pool <pool> --count <n>",
       "run": {
         "kind": "terminal",
         "reason": "It runs only in a terminal, by a person."
@@ -923,8 +923,8 @@
       "path": "cluster snapshot create",
       "purpose": "Takes a snapshot of a whole cluster.",
       "notFor": [],
-      "signature": "<cluster>",
-      "example": "rdc cluster snapshot create <cluster>",
+      "signature": "<cluster> [--snapshot <label>]",
+      "example": "rdc cluster snapshot create <cluster> [--snapshot <label>]",
       "run": {
         "kind": "terminal",
         "reason": "It runs only in a terminal, by a person."
@@ -964,7 +964,7 @@
       "purpose": "Shows the clusters and their pools.",
       "notFor": [],
       "signature": "[cluster]",
-      "example": "rdc cluster status",
+      "example": "rdc cluster status [cluster]",
       "run": {
         "kind": "tool",
         "tool": "cluster_status"
@@ -999,10 +999,10 @@
       "purpose": "Add or update an access key",
       "notFor": [],
       "signature": "<key> --public-key <key>",
-      "example": "rdc config access add <key>",
+      "example": "rdc config access add <key> --public-key <key>",
       "run": {
         "kind": "handoff",
-        "line": "rdc config access add <key>",
+        "line": "rdc config access add <key> --public-key <key>",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -1033,11 +1033,11 @@
       "path": "config access ranges",
       "purpose": "Set the config-wide source ranges",
       "notFor": [],
-      "signature": "",
-      "example": "rdc config access ranges",
+      "signature": "[--ipv4 <cidrs>] [--ipv6 <cidrs>]",
+      "example": "rdc config access ranges [--ipv4 <cidrs>] [--ipv6 <cidrs>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc config access ranges",
+        "line": "rdc config access ranges [--ipv4 <cidrs>] [--ipv6 <cidrs>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -1062,10 +1062,10 @@
       "purpose": "Print recent audit entries as JSON",
       "notFor": [],
       "signature": "[--actor <kind>]",
-      "example": "rdc config audit log",
+      "example": "rdc config audit log [--actor <kind>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc config audit log",
+        "line": "rdc config audit log [--actor <kind>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Print recent audit entries as JSON"]
@@ -1101,10 +1101,10 @@
       "purpose": "Clears the defaults, either all of them or one named key.",
       "notFor": [],
       "signature": "[key]",
-      "example": "rdc config clear",
+      "example": "rdc config clear [key]",
       "run": {
         "kind": "handoff",
-        "line": "rdc config clear",
+        "line": "rdc config clear [key]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -1147,11 +1147,11 @@
       "path": "config edit",
       "purpose": "Open the active config in $EDITOR as a redacted JSONC projection",
       "notFor": [],
-      "signature": "",
-      "example": "rdc config edit",
+      "signature": "[--apply <file>] [--current-secrets <file>] [--editor <cmd>]",
+      "example": "rdc config edit [--apply <file>] [--current-secrets <file>] [--editor <cmd>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc config edit",
+        "line": "rdc config edit [--apply <file>] [--current-secrets <file>] [--editor <cmd>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -1163,10 +1163,10 @@
       "purpose": "Read a single config value by JSON Pointer",
       "notFor": [],
       "signature": "--pointer <pointer>",
-      "example": "rdc config field get",
+      "example": "rdc config field get --pointer <pointer>",
       "run": {
         "kind": "handoff",
-        "line": "rdc config field get",
+        "line": "rdc config field get --pointer <pointer>",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -1199,10 +1199,10 @@
       "purpose": "Rotate a sensitive value without --current",
       "notFor": [],
       "signature": "--pointer <pointer> --new <value>",
-      "example": "rdc config field rotate",
+      "example": "rdc config field rotate --pointer <pointer> --new <value>",
       "run": {
         "kind": "handoff",
-        "line": "rdc config field rotate",
+        "line": "rdc config field rotate --pointer <pointer> --new <value>",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Rotate a sensitive value without --current. Interactive TTY only; loudly audited."]
@@ -1212,10 +1212,10 @@
       "purpose": "Writes a config value at a JSON Pointer.",
       "notFor": [],
       "signature": "--pointer <pointer> --new <value>",
-      "example": "rdc config field set",
+      "example": "rdc config field set --pointer <pointer> --new <value>",
       "run": {
         "kind": "handoff",
-        "line": "rdc config field set",
+        "line": "rdc config field set --pointer <pointer> --new <value>",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -1233,10 +1233,10 @@
       "purpose": "Deletes a config value at a JSON Pointer.",
       "notFor": [],
       "signature": "--pointer <pointer>",
-      "example": "rdc config field unset",
+      "example": "rdc config field unset --pointer <pointer>",
       "run": {
         "kind": "handoff",
-        "line": "rdc config field unset",
+        "line": "rdc config field unset --pointer <pointer>",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -1254,10 +1254,10 @@
       "purpose": "Copy a machine and its repositories from another config",
       "notFor": [],
       "signature": "<machine> --from <config>",
-      "example": "rdc config import-machine <machine>",
+      "example": "rdc config import-machine <machine> --from <config>",
       "run": {
         "kind": "handoff",
-        "line": "rdc config import-machine <machine>",
+        "line": "rdc config import-machine <machine> --from <config>",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -1268,7 +1268,7 @@
       "path": "config init",
       "purpose": "Create a new named config file",
       "notFor": [],
-      "signature": "[name]",
+      "signature": "[name] [--ssh-key <path>] [--renet-path <path>] [--master-password <password>] [--master-password-file <path>] [--server <url>]",
       "example": "rdc config init production",
       "run": {
         "kind": "handoff",
@@ -1294,11 +1294,11 @@
       "path": "config master-password change",
       "purpose": "Change the master password of a config",
       "notFor": [],
-      "signature": "[name]",
-      "example": "rdc config master-password change",
+      "signature": "[name] [--password-file <path>]",
+      "example": "rdc config master-password change [name] [--password-file <path>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc config master-password change",
+        "line": "rdc config master-password change [name] [--password-file <path>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Change the master password of a config"]
@@ -1308,10 +1308,10 @@
       "purpose": "Remove the master password from a config",
       "notFor": [],
       "signature": "[name]",
-      "example": "rdc config master-password remove",
+      "example": "rdc config master-password remove [name]",
       "run": {
         "kind": "handoff",
-        "line": "rdc config master-password remove",
+        "line": "rdc config master-password remove [name]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Remove the master password from a config"]
@@ -1320,11 +1320,11 @@
       "path": "config master-password set",
       "purpose": "Set a master password on a config",
       "notFor": [],
-      "signature": "[name]",
-      "example": "rdc config master-password set",
+      "signature": "[name] [--password-file <path>]",
+      "example": "rdc config master-password set [name] [--password-file <path>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc config master-password set",
+        "line": "rdc config master-password set [name] [--password-file <path>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Set a master password on a config"]
@@ -1333,8 +1333,8 @@
       "path": "config prune",
       "purpose": "Sweeps stale leftovers out of the local config file.",
       "notFor": [],
-      "signature": "",
-      "example": "rdc config prune",
+      "signature": "[--grace-days <days>]",
+      "example": "rdc config prune [--grace-days <days>]",
       "run": {
         "kind": "tool",
         "tool": "config_prune"
@@ -1354,7 +1354,7 @@
       "purpose": "Rebuilds runtime state from what the machines actually hold. Fixes stale attach and routing data.",
       "notFor": [],
       "signature": "[--machine <m...>]",
-      "example": "rdc config reconcile",
+      "example": "rdc config reconcile [--machine <m...>]",
       "run": {
         "kind": "tool",
         "tool": "config_reconcile"
@@ -1374,10 +1374,10 @@
       "purpose": "Restore config from backup (.bak) file",
       "notFor": [],
       "signature": "[name]",
-      "example": "rdc config recover",
+      "example": "rdc config recover [name]",
       "run": {
         "kind": "handoff",
-        "line": "rdc config recover",
+        "line": "rdc config recover [name]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Restore config from backup (.bak) file"]
@@ -1387,10 +1387,10 @@
       "purpose": "Opt a config out of sealing and keep its secrets in plaintext",
       "notFor": [],
       "signature": "[name]",
-      "example": "rdc config seal off",
+      "example": "rdc config seal off [name]",
       "run": {
         "kind": "handoff",
-        "line": "rdc config seal off",
+        "line": "rdc config seal off [name]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Opt a config out of sealing and keep its secrets in plaintext"]
@@ -1400,10 +1400,10 @@
       "purpose": "Seal a remote-enabled config under an OS keyring key",
       "notFor": [],
       "signature": "[name]",
-      "example": "rdc config seal on",
+      "example": "rdc config seal on [name]",
       "run": {
         "kind": "handoff",
-        "line": "rdc config seal on",
+        "line": "rdc config seal on [name]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Seal a remote-enabled config under an OS keyring key"]
@@ -1413,10 +1413,10 @@
       "purpose": "Show the seal mode of a config",
       "notFor": [],
       "signature": "[name]",
-      "example": "rdc config seal status",
+      "example": "rdc config seal status [name]",
       "run": {
         "kind": "handoff",
-        "line": "rdc config seal status",
+        "line": "rdc config seal status [name]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Show the seal mode of a config"]
@@ -1480,10 +1480,10 @@
       "purpose": "Set SSH key for the current config",
       "notFor": [],
       "signature": "--key <path>",
-      "example": "rdc config ssh set",
+      "example": "rdc config ssh set --key <path>",
       "run": {
         "kind": "handoff",
-        "line": "rdc config ssh set",
+        "line": "rdc config ssh set --key <path>",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Set SSH key for the current config"]
@@ -1526,7 +1526,7 @@
       "purpose": "Creates a named datastore on a machine.",
       "notFor": [],
       "signature": "<datastore> --machine <name> --size <size> [--backend <type>] [--cluster <name>]",
-      "example": "rdc datastore create data-1 -m prod-1 --size 50G",
+      "example": "rdc datastore create <datastore> --machine <name> --size <size> [--backend <type>] [--cluster <name>]",
       "run": {
         "kind": "terminal",
         "reason": "It runs only in a terminal, by a person."
@@ -1626,7 +1626,7 @@
       "purpose": "Grows or shrinks a datastore.",
       "notFor": [],
       "signature": "<datastore> --size <size>",
-      "example": "rdc datastore resize <datastore>",
+      "example": "rdc datastore resize <datastore> --size <size>",
       "run": {
         "kind": "terminal",
         "reason": "It runs only in a terminal, by a person."
@@ -1645,8 +1645,8 @@
       "path": "datastore snapshot create",
       "purpose": "Takes a snapshot of a datastore.",
       "notFor": [],
-      "signature": "<datastore>",
-      "example": "rdc datastore snapshot create <datastore>",
+      "signature": "<datastore> [--snapshot <label>]",
+      "example": "rdc datastore snapshot create <datastore> [--snapshot <label>]",
       "run": {
         "kind": "terminal",
         "reason": "It runs only in a terminal, by a person."
@@ -1720,8 +1720,8 @@
       "path": "feedback list",
       "purpose": "Lists feedback reports and their status.",
       "notFor": [],
-      "signature": "",
-      "example": "rdc feedback list",
+      "signature": "[--status <list>]",
+      "example": "rdc feedback list [--status <list>]",
       "run": {
         "kind": "tool",
         "tool": "feedback_list"
@@ -1740,8 +1740,8 @@
       "path": "feedback report",
       "purpose": "Previews a feedback report and sends it.",
       "notFor": [],
-      "signature": "",
-      "example": "rdc feedback report",
+      "signature": "[--command <n>] [--kind <kind>] [--message <text>]",
+      "example": "rdc feedback report [--command <n>] [--kind <kind>] [--message <text>]",
       "run": {
         "kind": "tool",
         "tool": "feedback_report"
@@ -1801,11 +1801,11 @@
       "path": "forensics verify",
       "purpose": "Verify audit and forensics hash chains of an evidence directory",
       "notFor": [],
-      "signature": "",
-      "example": "rdc forensics verify",
+      "signature": "[--dir <path>] [--report <file>] [--id <report-id>] [--since <when>] [--until <when>] [--machine-key <machine=hex>]",
+      "example": "rdc forensics verify [--dir <path>] [--report <file>] [--id <report-id>] [--since <when>] [--until <when>] [--machine-key <machine=hex>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc forensics verify",
+        "line": "rdc forensics verify [--dir <path>] [--report <file>] [--id <report-id>] [--since <when>] [--until <when>] [--machine-key <machine=hex>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -1831,11 +1831,11 @@
       "path": "incident declare",
       "purpose": "Declare an incident: record, forensic fork and full capture",
       "notFor": [],
-      "signature": "<ref>",
-      "example": "rdc incident declare <ref>",
+      "signature": "<ref> [--since <when>] [--until <when>] [--aware-at <when>] [--resume <id>]",
+      "example": "rdc incident declare <ref> [--since <when>] [--until <when>] [--aware-at <when>] [--resume <id>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc incident declare <ref>",
+        "line": "rdc incident declare <ref> [--since <when>] [--until <when>] [--aware-at <when>] [--resume <id>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -1846,11 +1846,11 @@
       "path": "incident export",
       "purpose": "Export and verify an incident's timeline and evidence",
       "notFor": [],
-      "signature": "<id>",
-      "example": "rdc incident export <id>",
+      "signature": "<id> [--out <dir>] [--stage <stage>] [--format <format>]",
+      "example": "rdc incident export <id> [--out <dir>] [--stage <stage>] [--format <format>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc incident export <id>",
+        "line": "rdc incident export <id> [--out <dir>] [--stage <stage>] [--format <format>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -1862,7 +1862,7 @@
       "purpose": "Lists incidents or shows one with its deadline clocks.",
       "notFor": [],
       "signature": "[id]",
-      "example": "rdc incident status",
+      "example": "rdc incident status [id]",
       "run": {
         "kind": "tool",
         "tool": "incident_status"
@@ -1901,8 +1901,8 @@
       "path": "job dismiss",
       "purpose": "Gives up on job tickets locally without calling the machine.",
       "notFor": [],
-      "signature": "[job-id...]",
-      "example": "rdc job dismiss",
+      "signature": "[job-id...] [--older-than <duration>]",
+      "example": "rdc job dismiss [job-id...] [--older-than <duration>]",
       "run": {
         "kind": "tool",
         "tool": "job_dismiss"
@@ -1922,7 +1922,7 @@
       "purpose": "Removes finished jobs and their logs.",
       "notFor": [],
       "signature": "--machine <name>",
-      "example": "rdc job gc",
+      "example": "rdc job gc --machine <name>",
       "run": {
         "kind": "tool",
         "tool": "job_gc"
@@ -2078,10 +2078,10 @@
       "purpose": "Unbinds an access key from a machine.",
       "notFor": [],
       "signature": "<machine> --key <key>",
-      "example": "rdc machine access remove <machine>",
+      "example": "rdc machine access remove <machine> --key <key>",
       "run": {
         "kind": "handoff",
-        "line": "rdc machine access remove <machine>",
+        "line": "rdc machine access remove <machine> --key <key>",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -2099,10 +2099,10 @@
       "purpose": "Binds an access key to a machine.",
       "notFor": [],
       "signature": "<machine> --key <key>",
-      "example": "rdc machine access set <machine>",
+      "example": "rdc machine access set <machine> --key <key>",
       "run": {
         "kind": "handoff",
-        "line": "rdc machine access set <machine>",
+        "line": "rdc machine access set <machine> --key <key>",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -2160,7 +2160,7 @@
       "purpose": "Moves stale repository daemons onto the current runtime layout.",
       "notFor": [],
       "signature": "<name> [--policy <policy>]",
-      "example": "rdc machine converge <name>",
+      "example": "rdc machine converge <name> [--policy <policy>]",
       "run": {
         "kind": "tool",
         "tool": "machine_converge"
@@ -2199,11 +2199,11 @@
       "path": "machine enrol",
       "purpose": "Enrol a machine: one password login installs the trust line",
       "notFor": [],
-      "signature": "<machine>",
-      "example": "rdc machine enrol <machine>",
+      "signature": "<machine> [--password-env <var>] [--user <user>] [--role <role>] [--notice-file <path>]",
+      "example": "rdc machine enrol <machine> [--password-env <var>] [--user <user>] [--role <role>] [--notice-file <path>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc machine enrol <machine>",
+        "line": "rdc machine enrol <machine> [--password-env <var>] [--user <user>] [--role <role>] [--notice-file <path>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -2275,11 +2275,11 @@
       "path": "machine infra set",
       "purpose": "Sets the infrastructure configuration of a machine.",
       "notFor": [],
-      "signature": "<machine>",
-      "example": "rdc machine infra set <machine>",
+      "signature": "<machine> [--public-ipv4 <ip>] [--public-ipv6 <ip>] [--base-domain <domain>] [--cert-email <email>] [--cf-dns-token <token>] [--tcp-ports <ports>] [--udp-ports <ports>]",
+      "example": "rdc machine infra set <machine> [--public-ipv4 <ip>] [--public-ipv6 <ip>] [--base-domain <domain>] [--cert-email <email>] [--cf-dns-token <token>] [--tcp-ports <ports>] [--udp-ports <ports>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc machine infra set <machine>",
+        "line": "rdc machine infra set <machine> [--public-ipv4 <ip>] [--public-ipv6 <ip>] [--base-domain <domain>] [--cert-email <email>] [--cf-dns-token <token>] [--tcp-ports <ports>] [--udp-ports <ports>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -2431,8 +2431,8 @@
       "path": "machine prune",
       "purpose": "Prunes orphaned resources and stale snapshots on a machine.",
       "notFor": [],
-      "signature": "<name>",
-      "example": "rdc machine prune <name>",
+      "signature": "<name> [--grace-days <days>]",
+      "example": "rdc machine prune <name> [--grace-days <days>]",
       "run": {
         "kind": "tool",
         "tool": "machine_prune"
@@ -2471,11 +2471,11 @@
       "path": "machine repair",
       "purpose": "Runs the safe fixes for a machine's health findings, then checks it again.",
       "notFor": [],
-      "signature": "<name>",
-      "example": "rdc machine repair <name>",
+      "signature": "<name> [--code <code>] [--set-window <window>]",
+      "example": "rdc machine repair <name> [--code <code>] [--set-window <window>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc machine repair <name>",
+        "line": "rdc machine repair <name> [--code <code>] [--set-window <window>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -2493,7 +2493,7 @@
       "purpose": "Restarts the Rediacc services onto the installed version.",
       "notFor": [],
       "signature": "<name> [--repo <name>]",
-      "example": "rdc machine restart-services <name>",
+      "example": "rdc machine restart-services <name> [--repo <name>]",
       "run": {
         "kind": "tool",
         "tool": "machine_restart-services"
@@ -2513,7 +2513,7 @@
       "purpose": "Scans the SSH host keys of the machines in the current config.",
       "notFor": [],
       "signature": "[name]",
-      "example": "rdc machine scan-keys",
+      "example": "rdc machine scan-keys [name]",
       "run": {
         "kind": "tool",
         "tool": "machine_scan-keys"
@@ -2532,8 +2532,8 @@
       "path": "machine setup",
       "purpose": "Provisions a remote machine so it can hold repositories.",
       "notFor": [],
-      "signature": "<name>",
-      "example": "rdc machine setup <name>",
+      "signature": "<name> [--datastore-path <path>] [--datastore-size <size>]",
+      "example": "rdc machine setup <name> [--datastore-path <path>] [--datastore-size <size>]",
       "run": {
         "kind": "tool",
         "tool": "machine_setup"
@@ -2552,7 +2552,7 @@
       "path": "machine status",
       "purpose": "Shows the status of a machine.",
       "notFor": [],
-      "signature": "[name]",
+      "signature": "[name] [--search <text>]",
       "example": "rdc machine status prod-1",
       "run": {
         "kind": "tool",
@@ -2572,11 +2572,11 @@
       "path": "mcp serve",
       "purpose": "Start MCP server (stdio transport)",
       "notFor": [],
-      "signature": "",
-      "example": "rdc mcp serve",
+      "signature": "[--config <name>] [--timeout <ms>]",
+      "example": "rdc mcp serve [--config <name>] [--timeout <ms>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc mcp serve",
+        "line": "rdc mcp serve [--config <name>] [--timeout <ms>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Start MCP server (stdio transport)"]
@@ -2614,10 +2614,10 @@
       "purpose": "Destroy VM cluster",
       "notFor": [],
       "signature": "[--backend <backend>]",
-      "example": "rdc ops down",
+      "example": "rdc ops down [--backend <backend>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc ops down",
+        "line": "rdc ops down [--backend <backend>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Destroy VM cluster"]
@@ -2640,10 +2640,10 @@
       "purpose": "SSH into a VM",
       "notFor": [],
       "signature": "--vm-id <id> [--backend <backend>]",
-      "example": "rdc ops ssh",
+      "example": "rdc ops ssh --vm-id <id> [--backend <backend>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc ops ssh",
+        "line": "rdc ops ssh --vm-id <id> [--backend <backend>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["SSH into a VM"]
@@ -2653,10 +2653,10 @@
       "purpose": "Show VM cluster status",
       "notFor": [],
       "signature": "[--backend <backend>]",
-      "example": "rdc ops status",
+      "example": "rdc ops status [--backend <backend>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc ops status",
+        "line": "rdc ops status [--backend <backend>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Show VM cluster status"]
@@ -2666,10 +2666,10 @@
       "purpose": "Provision VM cluster locally",
       "notFor": [],
       "signature": "[--backend <backend>]",
-      "example": "rdc ops up",
+      "example": "rdc ops up [--backend <backend>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc ops up",
+        "line": "rdc ops up [--backend <backend>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Provision VM cluster locally"]
@@ -2694,10 +2694,10 @@
       "purpose": "Refreshes the licenses from the account server.",
       "notFor": [],
       "signature": "[--machine <name>] [--repo <ref>]",
-      "example": "rdc plan refresh",
+      "example": "rdc plan refresh [--machine <name>] [--repo <ref>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc plan refresh",
+        "line": "rdc plan refresh [--machine <name>] [--repo <ref>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -2715,10 +2715,10 @@
       "purpose": "Retire the license of a repository that is gone, so it leaves the license counts and notices",
       "notFor": [],
       "signature": "[guid]",
-      "example": "rdc plan retire",
+      "example": "rdc plan retire [guid]",
       "run": {
         "kind": "handoff",
-        "line": "rdc plan retire",
+        "line": "rdc plan retire [guid]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -2730,10 +2730,10 @@
       "purpose": "Shows the subscription and the license state of a machine.",
       "notFor": [],
       "signature": "[--machine <name>]",
-      "example": "rdc plan status",
+      "example": "rdc plan status [--machine <name>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc plan status",
+        "line": "rdc plan status [--machine <name>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -2766,10 +2766,10 @@
       "purpose": "Return to the published rdc and server agent",
       "notFor": [],
       "signature": "[--machine <name>]",
-      "example": "rdc preview leave",
+      "example": "rdc preview leave [--machine <name>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc preview leave",
+        "line": "rdc preview leave [--machine <name>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -2811,7 +2811,7 @@
       "purpose": "Adds a cloud provider; the API token is read from the environment variable named by --token-env or a hidden terminal prompt, never put on the command line.",
       "notFor": [],
       "signature": "<name> [--ssh-key-format <format>]",
-      "example": "rdc provider add <name>",
+      "example": "rdc provider add <name> [--ssh-key-format <format>]",
       "run": {
         "kind": "tool",
         "tool": "provider_add"
@@ -2884,10 +2884,10 @@
       "purpose": "Permanently delete archived records",
       "notFor": [],
       "signature": "[name]",
-      "example": "rdc repo admin archive purge",
+      "example": "rdc repo admin archive purge [name]",
       "run": {
         "kind": "handoff",
-        "line": "rdc repo admin archive purge",
+        "line": "rdc repo admin archive purge [name]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Permanently delete archived records."]
@@ -2896,11 +2896,11 @@
       "path": "repo admin archive restore",
       "purpose": "Restore an archived record into the config",
       "notFor": [],
-      "signature": "<name>",
-      "example": "rdc repo admin archive restore <name>",
+      "signature": "<name> [--new-name <name>]",
+      "example": "rdc repo admin archive restore <name> [--new-name <name>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc repo admin archive restore <name>",
+        "line": "rdc repo admin archive restore <name> [--new-name <name>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Restore an archived record into the config."]
@@ -2910,10 +2910,10 @@
       "purpose": "Disables autostart for a repository, or for all of them when no name is given.",
       "notFor": [],
       "signature": "[ref]",
-      "example": "rdc repo admin autostart disable",
+      "example": "rdc repo admin autostart disable [ref]",
       "run": {
         "kind": "handoff",
-        "line": "rdc repo admin autostart disable",
+        "line": "rdc repo admin autostart disable [ref]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -2931,10 +2931,10 @@
       "purpose": "Enables autostart for a repository, or for all of them when no name is given.",
       "notFor": [],
       "signature": "[ref]",
-      "example": "rdc repo admin autostart enable",
+      "example": "rdc repo admin autostart enable [ref]",
       "run": {
         "kind": "handoff",
-        "line": "rdc repo admin autostart enable",
+        "line": "rdc repo admin autostart enable [ref]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -2952,10 +2952,10 @@
       "purpose": "Lists the repositories that have autostart enabled.",
       "notFor": [],
       "signature": "--machine <name>",
-      "example": "rdc repo admin autostart list",
+      "example": "rdc repo admin autostart list --machine <name>",
       "run": {
         "kind": "handoff",
-        "line": "rdc repo admin autostart list",
+        "line": "rdc repo admin autostart list --machine <name>",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -2973,7 +2973,7 @@
       "purpose": "Checks the config references against the objects on the machine.",
       "notFor": [],
       "signature": "--machine <name>",
-      "example": "rdc repo admin fsck",
+      "example": "rdc repo admin fsck --machine <name>",
       "run": {
         "kind": "tool",
         "tool": "repo_admin_fsck"
@@ -3007,11 +3007,11 @@
       "path": "repo admin orphan list",
       "purpose": "List the repository images on a machine and whether each one is an orphan that no config names",
       "notFor": [],
-      "signature": "<machine>",
-      "example": "rdc repo admin orphan list <machine>",
+      "signature": "<machine> [--executor-events <file>]",
+      "example": "rdc repo admin orphan list <machine> [--executor-events <file>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc repo admin orphan list <machine>",
+        "line": "rdc repo admin orphan list <machine> [--executor-events <file>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -3022,11 +3022,11 @@
       "path": "repo admin ownership",
       "purpose": "Changes the ownership UID of a repository directory.",
       "notFor": [],
-      "signature": "<ref>",
-      "example": "rdc repo admin ownership <ref>",
+      "signature": "<ref> [--uid <uid>]",
+      "example": "rdc repo admin ownership <ref> [--uid <uid>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc repo admin ownership <ref>",
+        "line": "rdc repo admin ownership <ref> [--uid <uid>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -3044,10 +3044,10 @@
       "purpose": "Applies a template to a repository.",
       "notFor": [],
       "signature": "<ref> --template <name> [--grand <name>]",
-      "example": "rdc repo admin template apply <ref>",
+      "example": "rdc repo admin template apply <ref> --template <name> [--grand <name>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc repo admin template apply <ref>",
+        "line": "rdc repo admin template apply <ref> --template <name> [--grand <name>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -3099,10 +3099,10 @@
       "purpose": "Create a branch ref pointing at the current commit",
       "notFor": [],
       "signature": "<ref> --branch <branch>",
-      "example": "rdc repo branch <ref>",
+      "example": "rdc repo branch <ref> --branch <branch>",
       "run": {
         "kind": "handoff",
-        "line": "rdc repo branch <ref>",
+        "line": "rdc repo branch <ref> --branch <branch>",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -3114,10 +3114,10 @@
       "purpose": "Starts a canary: runs a new image on a share of the live traffic.",
       "notFor": [],
       "signature": "<ref> --image <image> --port <port> --weight <percent>",
-      "example": "rdc repo canary create <ref>",
+      "example": "rdc repo canary create <ref> --image <image> --port <port> --weight <percent>",
       "run": {
         "kind": "handoff",
-        "line": "rdc repo canary create <ref>",
+        "line": "rdc repo canary create <ref> --image <image> --port <port> --weight <percent>",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -3177,10 +3177,10 @@
       "purpose": "Changes the traffic percentage of a canary.",
       "notFor": [],
       "signature": "<ref> --weight <percent>",
-      "example": "rdc repo canary weight <ref>",
+      "example": "rdc repo canary weight <ref> --weight <percent>",
       "run": {
         "kind": "handoff",
-        "line": "rdc repo canary weight <ref>",
+        "line": "rdc repo canary weight <ref> --weight <percent>",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -3218,7 +3218,7 @@
       "purpose": "Instantly clones a commit or branch into a writable working fork.",
       "notFor": [],
       "signature": "<commit-or-branch-ref> --tag <name> [--from <workingFork>]",
-      "example": "rdc repo checkout <commit-or-branch-ref>",
+      "example": "rdc repo checkout <commit-or-branch-ref> --tag <name> [--from <workingFork>]",
       "run": {
         "kind": "tool",
         "tool": "repo_checkout"
@@ -3238,7 +3238,7 @@
       "purpose": "Freezes a working fork into a new immutable commit.",
       "notFor": [],
       "signature": "<ref> --message <msg>",
-      "example": "rdc repo commit <ref>",
+      "example": "rdc repo commit <ref> --message <msg>",
       "run": {
         "kind": "tool",
         "tool": "repo_commit"
@@ -3298,7 +3298,7 @@
       "purpose": "Shows a git style file level diff (added, modified, deleted, renamed) between two forked repositories.",
       "notFor": [],
       "signature": "<ref> [--base <ref>]",
-      "example": "rdc repo diff <ref>",
+      "example": "rdc repo diff <ref> [--base <ref>]",
       "run": {
         "kind": "tool",
         "tool": "repo_diff"
@@ -3358,10 +3358,10 @@
       "purpose": "Expands a mounted repository online with zero downtime. It can only grow.",
       "notFor": [],
       "signature": "<ref> --size <size>",
-      "example": "rdc repo expand <ref>",
+      "example": "rdc repo expand <ref> --size <size>",
       "run": {
         "kind": "handoff",
-        "line": "rdc repo expand <ref>",
+        "line": "rdc repo expand <ref> --size <size>",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -3378,8 +3378,8 @@
       "path": "repo flows",
       "purpose": "Lists the network flows recorded for a repository.",
       "notFor": [],
-      "signature": "<ref>",
-      "example": "rdc repo flows <ref>",
+      "signature": "<ref> [--since <when>] [--until <when>]",
+      "example": "rdc repo flows <ref> [--since <when>] [--until <when>]",
       "run": {
         "kind": "tool",
         "tool": "repo_flows"
@@ -3418,7 +3418,7 @@
       "path": "repo freeze",
       "purpose": "Freezes the writes of a repository behind a 503 maintenance answer.",
       "notFor": [],
-      "signature": "<ref>",
+      "signature": "<ref> [--max <duration>]",
       "example": "rdc repo freeze shop --maintenance-page --max 45m",
       "run": {
         "kind": "handoff",
@@ -3440,7 +3440,7 @@
       "purpose": "Garbage collects the unreachable immutable commits on a machine.",
       "notFor": [],
       "signature": "--machine <name>",
-      "example": "rdc repo gc",
+      "example": "rdc repo gc --machine <name>",
       "run": {
         "kind": "tool",
         "tool": "repo_gc"
@@ -3460,10 +3460,10 @@
       "purpose": "Grants a CDI device to a repository.",
       "notFor": [],
       "signature": "<ref> --device <cdi-name>",
-      "example": "rdc repo gpu grant <ref>",
+      "example": "rdc repo gpu grant <ref> --device <cdi-name>",
       "run": {
         "kind": "handoff",
-        "line": "rdc repo gpu grant <ref>",
+        "line": "rdc repo gpu grant <ref> --device <cdi-name>",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -3481,10 +3481,10 @@
       "purpose": "Revokes a CDI device from a repository.",
       "notFor": [],
       "signature": "<ref> --device <cdi-name>",
-      "example": "rdc repo gpu revoke <ref>",
+      "example": "rdc repo gpu revoke <ref> --device <cdi-name>",
       "run": {
         "kind": "handoff",
-        "line": "rdc repo gpu revoke <ref>",
+        "line": "rdc repo gpu revoke <ref> --device <cdi-name>",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -3582,7 +3582,7 @@
       "purpose": "Merges a commit or fork into a working fork, safe for the lifecycle.",
       "notFor": [],
       "signature": "<ref> --from <source> [--resolve <ours|theirs>]",
-      "example": "rdc repo merge <ref>",
+      "example": "rdc repo merge <ref> --from <source> [--resolve <ours|theirs>]",
       "run": {
         "kind": "tool",
         "tool": "repo_merge"
@@ -3621,8 +3621,8 @@
       "path": "repo opens",
       "purpose": "Lists the file opens recorded for a repository.",
       "notFor": [],
-      "signature": "<ref>",
-      "example": "rdc repo opens <ref>",
+      "signature": "<ref> [--since <when>] [--until <when>]",
+      "example": "rdc repo opens <ref> [--since <when>] [--until <when>]",
       "run": {
         "kind": "tool",
         "tool": "repo_opens"
@@ -3642,10 +3642,10 @@
       "purpose": "Shows the size policy: the machine default, the repo override and the effective value.",
       "notFor": [],
       "signature": "[ref] [--machine <name>]",
-      "example": "rdc repo policy get",
+      "example": "rdc repo policy get [ref] [--machine <name>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc repo policy get",
+        "line": "rdc repo policy get [ref] [--machine <name>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -3683,11 +3683,11 @@
       "path": "repo privilege grant",
       "purpose": "Gives the up and down functions of a repository more reach.",
       "notFor": [],
-      "signature": "<ref>",
-      "example": "rdc repo privilege grant <ref>",
+      "signature": "<ref> [--path <path>]",
+      "example": "rdc repo privilege grant <ref> [--path <path>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc repo privilege grant <ref>",
+        "line": "rdc repo privilege grant <ref> [--path <path>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -3704,11 +3704,11 @@
       "path": "repo privilege revoke",
       "purpose": "Withdraws a path or root grant from a repository.",
       "notFor": [],
-      "signature": "<ref>",
-      "example": "rdc repo privilege revoke <ref>",
+      "signature": "<ref> [--path <path>]",
+      "example": "rdc repo privilege revoke <ref> [--path <path>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc repo privilege revoke <ref>",
+        "line": "rdc repo privilege revoke <ref> [--path <path>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -3768,10 +3768,10 @@
       "purpose": "Reports and reclaims the Docker storage of a repository.",
       "notFor": [],
       "signature": "[ref] [--machine <name>]",
-      "example": "rdc repo prune",
+      "example": "rdc repo prune [ref] [--machine <name>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc repo prune",
+        "line": "rdc repo prune [ref] [--machine <name>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -3911,10 +3911,10 @@
       "purpose": "Resizes a repository offline, growing or shrinking it.",
       "notFor": [],
       "signature": "<ref> --size <size>",
-      "example": "rdc repo resize <ref>",
+      "example": "rdc repo resize <ref> --size <size>",
       "run": {
         "kind": "handoff",
-        "line": "rdc repo resize <ref>",
+        "line": "rdc repo resize <ref> --size <size>",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -4029,10 +4029,10 @@
       "purpose": "Delete a per-repo secret",
       "notFor": [],
       "signature": "<ref> --key <KEY>",
-      "example": "rdc repo secret unset <ref>",
+      "example": "rdc repo secret unset <ref> --key <KEY>",
       "run": {
         "kind": "handoff",
-        "line": "rdc repo secret unset <ref>",
+        "line": "rdc repo secret unset <ref> --key <KEY>",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Delete a secret. Under agent context, requires --current digest match."]
@@ -4076,11 +4076,11 @@
       "path": "repo sync status",
       "purpose": "Compare local and remote files (dry-run)",
       "notFor": [],
-      "signature": "<ref>",
-      "example": "rdc repo sync status <ref>",
+      "signature": "<ref> [--local <path>] [--remote <path>] [--remote-file <path>]",
+      "example": "rdc repo sync status <ref> [--local <path>] [--remote <path>] [--remote-file <path>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc repo sync status <ref>",
+        "line": "rdc repo sync status <ref> [--local <path>] [--remote <path>] [--remote-file <path>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -4128,7 +4128,7 @@
       "purpose": "Reclaims free space from repositories back to the pool.",
       "notFor": [],
       "signature": "[ref] [--machine <name>]",
-      "example": "rdc repo trim",
+      "example": "rdc repo trim [ref] [--machine <name>]",
       "run": {
         "kind": "tool",
         "tool": "repo_trim"
@@ -4148,10 +4148,10 @@
       "purpose": "SSH tunnel to a container port",
       "notFor": [],
       "signature": "<ref> [--container <name>]",
-      "example": "rdc repo tunnel <ref>",
+      "example": "rdc repo tunnel <ref> [--container <name>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc repo tunnel <ref>",
+        "line": "rdc repo tunnel <ref> [--container <name>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -4213,10 +4213,10 @@
       "purpose": "Build an offline install bundle",
       "notFor": [],
       "signature": "--out <dir> [--arch <arch>]",
-      "example": "rdc server bundle",
+      "example": "rdc server bundle --out <dir> [--arch <arch>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc server bundle",
+        "line": "rdc server bundle --out <dir> [--arch <arch>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -4228,10 +4228,10 @@
       "purpose": "Move a free-tier server to a delegation certificate from the logged-in account, or from --cert",
       "notFor": [],
       "signature": "<domain> [--machine <name>] [--repo <name>]",
-      "example": "rdc server cert apply <domain>",
+      "example": "rdc server cert apply <domain> [--machine <name>] [--repo <name>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc server cert apply <domain>",
+        "line": "rdc server cert apply <domain> [--machine <name>] [--repo <name>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -4243,10 +4243,10 @@
       "purpose": "Mint a licence certificate for an offline box's request (run online, logged in)",
       "notFor": [],
       "signature": "--request <file> --out <file>",
-      "example": "rdc server cert mint",
+      "example": "rdc server cert mint --request <file> --out <file>",
       "run": {
         "kind": "handoff",
-        "line": "rdc server cert mint",
+        "line": "rdc server cert mint --request <file> --out <file>",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Mint a licence certificate for an offline box's request (run online, logged in)"]
@@ -4271,10 +4271,10 @@
       "purpose": "Show the health, tier, certificate and image of an installed server",
       "notFor": [],
       "signature": "<domain> [--machine <name>] [--repo <name>]",
-      "example": "rdc server status <domain>",
+      "example": "rdc server status <domain> [--machine <name>] [--repo <name>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc server status <domain>",
+        "line": "rdc server status <domain> [--machine <name>] [--repo <name>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Show the health, tier, certificate and image of an installed server"]
@@ -4284,10 +4284,10 @@
       "purpose": "Upgrade an installed server, with a rollback fork",
       "notFor": [],
       "signature": "<domain> [--machine <name>] [--repo <name>]",
-      "example": "rdc server upgrade <domain>",
+      "example": "rdc server upgrade <domain> [--machine <name>] [--repo <name>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc server upgrade <domain>",
+        "line": "rdc server upgrade <domain> [--machine <name>] [--repo <name>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -4319,7 +4319,7 @@
       "path": "term connect",
       "purpose": "Open a shell on a machine, or inside a repository with its Docker set up",
       "notFor": [],
-      "signature": "<target>",
+      "signature": "<target> [--command <cmd>]",
       "example": "rdc term connect prod-1",
       "run": {
         "kind": "handoff",
@@ -4362,11 +4362,11 @@
       "path": "update",
       "purpose": "Check for and apply CLI updates",
       "notFor": [],
-      "signature": "",
-      "example": "rdc update",
+      "signature": "[--channel <channel>]",
+      "example": "rdc update [--channel <channel>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc update",
+        "line": "rdc update [--channel <channel>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -4390,11 +4390,11 @@
       "path": "vault enable",
       "purpose": "Link this config to remote encrypted storage",
       "notFor": [],
-      "signature": "",
-      "example": "rdc vault enable",
+      "signature": "[--machine-secret <id>] [--api-url <url>] [--config-id <id>] [--name <name>]",
+      "example": "rdc vault enable [--machine-secret <id>] [--api-url <url>] [--config-id <id>] [--name <name>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc vault enable",
+        "line": "rdc vault enable [--machine-secret <id>] [--api-url <url>] [--config-id <id>] [--name <name>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Link this config to remote encrypted storage"]
@@ -4429,11 +4429,11 @@
       "path": "vault rotate-key",
       "purpose": "Rotate the organization config-encryption key",
       "notFor": [],
-      "signature": "",
-      "example": "rdc vault rotate-key",
+      "signature": "[--api-url <url>]",
+      "example": "rdc vault rotate-key [--api-url <url>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc vault rotate-key",
+        "line": "rdc vault rotate-key [--api-url <url>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Rotate the organization config-encryption key"]
@@ -4496,11 +4496,11 @@
       "path": "vscode cleanup",
       "purpose": "Remove VS Code SSH configurations",
       "notFor": [],
-      "signature": "",
-      "example": "rdc vscode cleanup",
+      "signature": "[--connection <name>]",
+      "example": "rdc vscode cleanup [--connection <name>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc vscode cleanup",
+        "line": "rdc vscode cleanup [--connection <name>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": ["Remove VS Code SSH configurations"]
@@ -4557,10 +4557,10 @@
       "purpose": "Shows whether the browser VS Code server is running.",
       "notFor": [],
       "signature": "<target> [--server-provider <id>]",
-      "example": "rdc vscode serve status <target>",
+      "example": "rdc vscode serve status <target> [--server-provider <id>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc vscode serve status <target>",
+        "line": "rdc vscode serve status <target> [--server-provider <id>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [
@@ -4578,10 +4578,10 @@
       "purpose": "Stops the browser VS Code server.",
       "notFor": [],
       "signature": "<target> [--server-provider <id>]",
-      "example": "rdc vscode serve stop <target>",
+      "example": "rdc vscode serve stop <target> [--server-provider <id>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc vscode serve stop <target>",
+        "line": "rdc vscode serve stop <target> [--server-provider <id>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
       "terms": [

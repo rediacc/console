@@ -25,12 +25,15 @@ type Shown = Record<string, string>;
 
 /** A command as the model reads it: `run` it with its tool, or give the person its `line`. */
 function commandShown({ path, purpose, signature, run }: Found['commands'][number]): Shown {
-  const cmd = clip(`rdc ${path} ${signature}`, PURPOSE_MAX_CHARS);
+  const form = `rdc ${path} ${signature}`.trim();
+  const cmd = clip(form, PURPOSE_MAX_CHARS);
   const does = clip(purpose, PURPOSE_MAX_CHARS);
   if (run.kind === 'tool') return { cmd, does, how: 'run', tool: run.tool };
-  return run.kind === 'handoff'
-    ? { cmd, does, how: 'handoff', line: run.line }
-    : { cmd, does, how: 'terminal' };
+  if (run.kind !== 'handoff') return { cmd, does, how: 'terminal' };
+  // The whole form is said once: an example that is only that form adds nothing to it.
+  return form === run.line
+    ? { does, how: 'handoff', line: run.line }
+    : { cmd, does, how: 'handoff', line: run.line };
 }
 
 /** The parts of an answer, each in order of use. */

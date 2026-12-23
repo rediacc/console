@@ -15,10 +15,10 @@ export type RepeatState = 'none' | 'hint' | 'speak' | 'last' | 'end';
 const HINT =
   'Note from the executor, not from the user: this exact call was made three times and its answer is above. Use that answer: take the next step, or tell the user what it says. A job that is still running is reported as running.';
 const SPEAK =
-  'Note from the executor, not from the user: the same call was repeated and brought nothing new, so no tool can be called now. Answer the user in plain words: what was found or done, what is in the way, and what they can do next.';
+  'Note from the executor, not from the user: the same call was repeated and brought nothing new, so no tool can be called now. Answer the user in plain words: what was found or done, what is in the way, and what they can do next. If a search hit marked handoff does what is asked, give its rdc line, filled in.';
 
 const LAST =
-  'Note from the executor, not from the user: this is the last step of this turn, so no tool can be called now. Answer the user in plain words from the results above: what was found or done, what is still open, and what comes next.';
+  'Note from the executor, not from the user: this is the last step of this turn, so no tool can be called now. Answer the user in plain words from the results above: what was found or done, what is still open, and what comes next. If a search hit marked handoff does what is asked, give its rdc line, filled in.';
 const NOTES = { hint: HINT, speak: SPEAK, last: LAST } as const;
 
 /** A tool call a model writes as text, which some local models do once tools are off. */

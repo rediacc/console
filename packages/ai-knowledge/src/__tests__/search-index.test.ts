@@ -48,10 +48,41 @@ describe('what the chat can do with a command', () => {
     });
     expect(runOf(freeze, card(), NO_TOOLS, 'repo freeze')).toMatchObject({
       kind: 'handoff',
-      line: 'rdc repo freeze <ref>',
+      line: 'rdc repo freeze <ref> [--max <duration>]',
     });
     const never = command('repo commit', { reversibility: { aiAccess: 'never' } });
     expect(runOf(never, card(), NO_TOOLS, 'repo commit').kind).toBe('terminal');
+  });
+
+  it('hands over a line with everything the command cannot run without', () => {
+    const resize = command('repo resize', {
+      options: [
+        { flags: '--size <size>', long: 'size', mandatory: true },
+        { flags: '--debug', long: 'debug', mandatory: false, tier: 'advanced' },
+      ],
+    });
+    const lineOf = (c: ContractCommand) => {
+      const run = runOf(c, undefined, NO_TOOLS, c.pathKey);
+      return run.kind === 'handoff' ? run.line : run.kind;
+    };
+    expect(lineOf(resize)).toBe('rdc repo resize <ref> --size <size>');
+    // A command whose options are all optional and advanced still shows what it can be given.
+    const retention = command('backup retention set', {
+      options: [
+        { flags: '--keep-daily <n>', long: 'keep-daily', mandatory: false, tier: 'advanced' },
+        { flags: '--keep-weekly <n>', long: 'keep-weekly', mandatory: false, tier: 'advanced' },
+        { flags: '--debug', long: 'debug', mandatory: false, tier: 'advanced' },
+      ],
+    });
+    expect(lineOf(retention)).toBe(
+      'rdc backup retention set <ref> [--keep-daily <n>] [--keep-weekly <n>]'
+    );
+    // The contract's own example is better, unless it leaves out what is required.
+    const example = (line: string) => ({ ...resize, examples: [{ command: line }] });
+    expect(lineOf(example('rdc repo resize shop --size 50G'))).toBe(
+      'rdc repo resize shop --size 50G'
+    );
+    expect(lineOf(example('rdc repo resize shop'))).toBe('rdc repo resize <ref> --size <size>');
   });
 
   it('fails the build for a card with neither a tool, nor words of its own, nor a command', () => {
