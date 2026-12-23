@@ -20,8 +20,9 @@
  * requestId (guards/pipeline.ts `AiConversationFacts.requestIdOf`, `<conversation>:<toolCallId>`):
  * the requestId prefix every call of the conversation shares, and the turn id. A card answered in
  * the middle of a turn adds to what the user authored and leaves the ledger as it was, and two
- * conversations whose turns carry the same ordinal and the same words never share one. Each recorded
- * outcome keeps the requestId of the run it came from, so a replay names that run. A host with no
+ * conversations whose turns carry the same ordinal and the same words never share one. A replay tells
+ * the model what the earlier run answered and what is left to do, never a requestId: it is random, says
+ * nothing to the model, and makes two equal conversations differ. A host with no
  * user turns or no conversation (a null `turnId` or `requestIdOf`, as `NO_CONVERSATION_FACTS`
  * carries) keeps no ledger: the guard passes its calls.
  *
@@ -45,8 +46,8 @@ const LEDGERS_MAX = 2048;
 
 /** What one user turn's calls did, as the guards read it. */
 export interface TurnLedger {
-  /** The outcome of each dispatched state-changing call and the requestId it ran under, by argv hash. */
-  readonly outcomes: Map<string, { readonly requestId: string; readonly result: AiToolResult }>;
+  /** The outcome of each dispatched state-changing call, by argv hash. */
+  readonly outcomes: Map<string, AiToolResult>;
   /** Repos (normalised refs) whose state-changing call failed this turn. */
   readonly failedRepos: Set<string>;
   /** Refs (normalised, `name` or `name:tag`) a successful call of this turn created. */
@@ -155,11 +156,15 @@ export function createdRefOf(call: Pick<GuardCall, 'entry' | 'command'>): string
  * quoted whole as the run's view left it (tool-results.ts), fence included, so tool output stays
  * marked as untrusted.
  */
-function replayReason(recorded: { requestId: string; result: AiToolResult }): string {
-  const { requestId, result } = recorded;
-  const said = `This exact call already ran in this turn (request ${requestId}), so it was not run again.`;
+function replayReason(result: AiToolResult): string {
+  const said =
+    'This exact call already ran in this turn, so it was not run again, and calling it once more gives this same answer.';
   if (!('exitCode' in result)) return said;
-  return `${said} The earlier run ended ${result.status} with exit code ${result.exitCode}. Its output:\n${result.output}`;
+  const next =
+    result.status === 'failed'
+      ? 'Do not repeat it: change what the output says is wrong, use another command, or tell the user what failed.'
+      : 'Go on from that result.';
+  return `${said} ${next} The earlier run ended ${result.status} with exit code ${result.exitCode}. Its output:\n${result.output}`;
 }
 
 function repeatCheck(call: GuardCall): GuardStop | null {
@@ -184,9 +189,8 @@ function repeatCheck(call: GuardCall): GuardStop | null {
 function repeatShape(call: GuardCall, result: AiToolResult): AiToolResult {
   if (!changesState(call) || !('exitCode' in result)) return result;
   const ledger = turnLedgerOf(call);
-  const requestId = call.facts.requestIdOf?.(call.toolCallId);
-  if (!ledger || requestId === undefined) return result;
-  ledger.outcomes.set(argvHashOf(call.command), { requestId, result });
+  if (!ledger) return result;
+  ledger.outcomes.set(argvHashOf(call.command), result);
   const repo = repoOf(call);
   if (result.status === 'failed') {
     if (repo !== null) ledger.failedRepos.add(repo);

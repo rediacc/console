@@ -145,6 +145,18 @@ describe('the repeat guard', () => {
     expect(runs).toHaveLength(1);
   });
 
+  it('a replayed failure says what is left to do instead of repeating it', async () => {
+    const { runs, run } = recorder(() => ({ success: false, exitCode: 2 }));
+    const ctx = contextOf(run, turn('1'));
+    const up = () => runAiTool(ctx, spec('repo_up'), { ref: 'shop:trial' }, nextCall());
+    expect(await up()).toMatchObject({ status: 'failed', exitCode: 2 });
+    const again = await up();
+    expect(again).toMatchObject({ status: 'refused', code: AI_REPEAT_REPLAYED });
+    expect((again as { reason: string }).reason).toMatch(/Do not repeat it: .*tell the user/);
+    expect((again as { reason: string }).reason).toMatch(/ended failed with exit code 2/);
+    expect(runs).toHaveLength(1);
+  });
+
   it('a refused call is not recorded, so its retry after the recovery point runs', async () => {
     const { runs, run } = recorder();
     const ctx = contextOf(run, turn('1'));
@@ -264,7 +276,7 @@ describe('the repeat guard', () => {
     expect(runs).toHaveLength(2);
   });
 
-  it('a card answered mid-turn keeps the turn ledger, and the replay names the earlier request', async () => {
+  it('a card answered mid-turn keeps the turn ledger, and the replay carries no request id', async () => {
     const { runs, run } = recorder();
     const opened = await runAiTool(
       contextOf(run, turn('1')),
@@ -280,7 +292,9 @@ describe('the repeat guard', () => {
       nextCall()
     );
     expect(answered).toMatchObject({ status: 'refused', code: AI_REPEAT_REPLAYED });
-    expect((answered as { reason: string }).reason).toContain('request conv-1:up-first');
+    expect((answered as { reason: string }).reason).toMatch(/Go on from that result/);
+    // The id is random in a real chat, so it would make two equal conversations differ.
+    expect((answered as { reason: string }).reason).not.toMatch(/up-first|conv-1/);
     expect(runs).toHaveLength(1);
   });
 
