@@ -92,6 +92,10 @@
           "evidence": ".ci/rediacc_ci/quality/durable_paths_tracked.py:37 (cite) agent/reviews/<branch>/"
         },
         {
+          "id": "check:ci-e2e-coverage",
+          "evidence": "scripts/ci-runner/gates.lock.json:20430 (declared) names **"
+        },
+        {
           "id": "check:ci-env-registry",
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
@@ -186,6 +190,10 @@
         {
           "id": "check:ci-literal-sources",
           "evidence": ".ci/rediacc_ci/quality/literal_sources.py:2512 (root) agent/"
+        },
+        {
+          "id": "check:ci-max-lines",
+          "evidence": "scripts/ci-runner/gates.lock.json:32550 (declared) names **"
         },
         {
           "id": "check:ci-merge-method-prose",
@@ -497,6 +505,10 @@
           "evidence": ".ci/rediacc_ci/quality/durable_paths_tracked.py:41 (cite) agent/worklist/"
         },
         {
+          "id": "check:ci-e2e-coverage",
+          "evidence": "scripts/ci-runner/gates.lock.json:20430 (declared) names **"
+        },
+        {
           "id": "check:ci-env-registry",
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
@@ -587,6 +599,10 @@
         {
           "id": "check:ci-literal-sources",
           "evidence": ".ci/rediacc_ci/quality/literal_sources.py:2512 (root) agent/"
+        },
+        {
+          "id": "check:ci-max-lines",
+          "evidence": "scripts/ci-runner/gates.lock.json:32550 (declared) names **"
         },
         {
           "id": "check:ci-merge-method-prose",
@@ -873,6 +889,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:9481 (declared) names **"
         },
         {
+          "id": "check:ci-e2e-coverage",
+          "evidence": "scripts/ci-runner/gates.lock.json:20430 (declared) names **"
+        },
+        {
           "id": "check:ci-env-registry",
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
@@ -963,6 +983,10 @@
         {
           "id": "check:ci-literal-sources",
           "evidence": ".ci/rediacc_ci/quality/literal_sources.py:2512 (root) agent/"
+        },
+        {
+          "id": "check:ci-max-lines",
+          "evidence": "scripts/ci-runner/gates.lock.json:32550 (declared) names **"
         },
         {
           "id": "check:ci-merge-method-prose",
@@ -1249,6 +1273,10 @@
           "evidence": ".ci/rediacc_ci/quality/durable_paths_tracked.py:43 (cite) agent/ledgers/"
         },
         {
+          "id": "check:ci-e2e-coverage",
+          "evidence": "scripts/ci-runner/gates.lock.json:20430 (declared) names **"
+        },
+        {
           "id": "check:ci-env-registry",
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
@@ -1339,6 +1367,10 @@
         {
           "id": "check:ci-literal-sources",
           "evidence": ".ci/rediacc_ci/quality/literal_sources.py:2512 (root) agent/"
+        },
+        {
+          "id": "check:ci-max-lines",
+          "evidence": "scripts/ci-runner/gates.lock.json:32550 (declared) names **"
         },
         {
           "id": "check:ci-merge-method-prose",
@@ -1622,6 +1654,10 @@
         {
           "id": "check:ci-domain-partition",
           "evidence": "scripts/ci-runner/gates.lock.json:9481 (declared) names **"
+        },
+        {
+          "id": "check:ci-e2e-coverage",
+          "evidence": "scripts/ci-runner/gates.lock.json:20430 (declared) names **"
         },
         {
           "id": "check:ci-env-file-adoption",
@@ -2030,6 +2066,10 @@
           "evidence": ".ci/rediacc_ci/quality/durable_paths_tracked.py:42 (cite) agent/plans/"
         },
         {
+          "id": "check:ci-e2e-coverage",
+          "evidence": "scripts/ci-runner/gates.lock.json:20430 (declared) names **"
+        },
+        {
           "id": "check:ci-env-registry",
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
@@ -2116,6 +2156,10 @@
         {
           "id": "check:ci-literal-sources",
           "evidence": ".ci/rediacc_ci/quality/literal_sources.py:2512 (root) agent/"
+        },
+        {
+          "id": "check:ci-max-lines",
+          "evidence": "scripts/ci-runner/gates.lock.json:32550 (declared) names **"
         },
         {
           "id": "check:ci-model-invocable-commands",
@@ -2402,6 +2446,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:9481 (declared) names **"
         },
         {
+          "id": "check:ci-e2e-coverage",
+          "evidence": "scripts/ci-runner/gates.lock.json:20430 (declared) names **"
+        },
+        {
           "id": "check:ci-env-registry",
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
@@ -2488,6 +2536,10 @@
         {
           "id": "check:ci-literal-sources",
           "evidence": ".ci/rediacc_ci/quality/literal_sources.py:2512 (root) agent/"
+        },
+        {
+          "id": "check:ci-max-lines",
+          "evidence": "scripts/ci-runner/gates.lock.json:32550 (declared) names **"
         },
         {
           "id": "check:ci-model-invocable-commands",
@@ -2755,6 +2807,10 @@
         {
           "id": "check:ci-domain-partition",
           "evidence": "scripts/ci-runner/gates.lock.json:9481 (declared) names **"
+        },
+        {
+          "id": "check:ci-e2e-coverage",
+          "evidence": "scripts/ci-runner/gates.lock.json:20430 (declared) names **"
         },
         {
           "id": "check:ci-env-file-adoption",
@@ -3132,6 +3188,10 @@
           "evidence": ".ci/rediacc_ci/quality/durable_paths_tracked.py:43 (root) agent/ledgers/"
         },
         {
+          "id": "check:ci-e2e-coverage",
+          "evidence": "scripts/ci-runner/gates.lock.json:20430 (declared) names **"
+        },
+        {
           "id": "check:ci-env-registry",
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
@@ -3214,6 +3274,10 @@
         {
           "id": "check:ci-literal-sources",
           "evidence": ".ci/rediacc_ci/quality/literal_sources.py:2512 (root) agent/"
+        },
+        {
+          "id": "check:ci-max-lines",
+          "evidence": "scripts/ci-runner/gates.lock.json:32550 (declared) names **"
         },
         {
           "id": "check:ci-model-invocable-commands",
@@ -3471,6 +3535,10 @@
           "evidence": ".ci/rediacc_ci/quality/durable_paths_tracked.py:43 (root) agent/ledgers/"
         },
         {
+          "id": "check:ci-e2e-coverage",
+          "evidence": "scripts/ci-runner/gates.lock.json:20430 (declared) names **"
+        },
+        {
           "id": "check:ci-env-registry",
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
@@ -3553,6 +3621,10 @@
         {
           "id": "check:ci-literal-sources",
           "evidence": ".ci/rediacc_ci/quality/literal_sources.py:2512 (root) agent/"
+        },
+        {
+          "id": "check:ci-max-lines",
+          "evidence": "scripts/ci-runner/gates.lock.json:32550 (declared) names **"
         },
         {
           "id": "check:ci-model-invocable-commands",
@@ -3814,6 +3886,10 @@
           "evidence": ".ci/rediacc_ci/quality/durable_paths_tracked.py:43 (root) agent/ledgers/"
         },
         {
+          "id": "check:ci-e2e-coverage",
+          "evidence": "scripts/ci-runner/gates.lock.json:20430 (declared) names **"
+        },
+        {
           "id": "check:ci-env-registry",
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
@@ -3896,6 +3972,10 @@
         {
           "id": "check:ci-literal-sources",
           "evidence": ".ci/rediacc_ci/quality/literal_sources.py:2512 (root) agent/"
+        },
+        {
+          "id": "check:ci-max-lines",
+          "evidence": "scripts/ci-runner/gates.lock.json:32550 (declared) names **"
         },
         {
           "id": "check:ci-model-invocable-commands",
@@ -4165,6 +4245,10 @@
           "evidence": ".ci/rediacc_ci/quality/durable_paths_tracked.py:43 (root) agent/ledgers/"
         },
         {
+          "id": "check:ci-e2e-coverage",
+          "evidence": "scripts/ci-runner/gates.lock.json:20430 (declared) names **"
+        },
+        {
           "id": "check:ci-env-registry",
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
@@ -4255,6 +4339,10 @@
         {
           "id": "check:ci-literal-sources",
           "evidence": ".ci/rediacc_ci/quality/literal_sources.py:2512 (root) agent/"
+        },
+        {
+          "id": "check:ci-max-lines",
+          "evidence": "scripts/ci-runner/gates.lock.json:32550 (declared) names **"
         },
         {
           "id": "check:ci-merge-method-prose",
@@ -4540,6 +4628,10 @@
           "evidence": ".ci/rediacc_ci/quality/durable_paths_tracked.py:43 (root) agent/ledgers/"
         },
         {
+          "id": "check:ci-e2e-coverage",
+          "evidence": "scripts/ci-runner/gates.lock.json:20430 (declared) names **"
+        },
+        {
           "id": "check:ci-env-registry",
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
@@ -4630,6 +4722,10 @@
         {
           "id": "check:ci-literal-sources",
           "evidence": ".ci/rediacc_ci/quality/literal_sources.py:2512 (root) agent/"
+        },
+        {
+          "id": "check:ci-max-lines",
+          "evidence": "scripts/ci-runner/gates.lock.json:32550 (declared) names **"
         },
         {
           "id": "check:ci-merge-method-prose",
@@ -4915,6 +5011,10 @@
           "evidence": ".ci/rediacc_ci/quality/durable_paths_tracked.py:43 (root) agent/ledgers/"
         },
         {
+          "id": "check:ci-e2e-coverage",
+          "evidence": "scripts/ci-runner/gates.lock.json:20430 (declared) names **"
+        },
+        {
           "id": "check:ci-env-registry",
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
@@ -5005,6 +5105,10 @@
         {
           "id": "check:ci-literal-sources",
           "evidence": ".ci/rediacc_ci/quality/literal_sources.py:2512 (root) agent/"
+        },
+        {
+          "id": "check:ci-max-lines",
+          "evidence": "scripts/ci-runner/gates.lock.json:32550 (declared) names **"
         },
         {
           "id": "check:ci-merge-method-prose",
@@ -5290,6 +5394,10 @@
           "evidence": ".ci/rediacc_ci/quality/durable_paths_tracked.py:43 (root) agent/ledgers/"
         },
         {
+          "id": "check:ci-e2e-coverage",
+          "evidence": "scripts/ci-runner/gates.lock.json:20430 (declared) names **"
+        },
+        {
           "id": "check:ci-env-registry",
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
@@ -5380,6 +5488,10 @@
         {
           "id": "check:ci-literal-sources",
           "evidence": ".ci/rediacc_ci/quality/literal_sources.py:2512 (root) agent/"
+        },
+        {
+          "id": "check:ci-max-lines",
+          "evidence": "scripts/ci-runner/gates.lock.json:32550 (declared) names **"
         },
         {
           "id": "check:ci-merge-method-prose",
@@ -5681,6 +5793,10 @@
           "evidence": ".ci/rediacc_ci/quality/durable_paths_tracked.py:30 (cite) agent/programs/<slug>/state/reports/"
         },
         {
+          "id": "check:ci-e2e-coverage",
+          "evidence": "scripts/ci-runner/gates.lock.json:20430 (declared) names **"
+        },
+        {
           "id": "check:ci-editorconfig",
           "evidence": ".ci/rediacc_ci/quality/editorconfig.py:82 (cite) agent/programs/[^/."
         },
@@ -5787,6 +5903,10 @@
         {
           "id": "check:ci-literal-sources",
           "evidence": ".ci/rediacc_ci/quality/literal_sources.py:1974 (cite) agent/**"
+        },
+        {
+          "id": "check:ci-max-lines",
+          "evidence": "scripts/ci-runner/gates.lock.json:32550 (declared) names **"
         },
         {
           "id": "check:ci-merge-method-prose",

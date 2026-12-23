@@ -177,6 +177,7 @@ PLAN_RECORDS = (
 #: 2026-12-11 (tests red on the tip, item #96af438f): 79 -> 95. Sixteen gates joined through the `names: ['**']` their lock entries carry since the 2026-12-09 re-trace of the gates converted to tracked-glob (ee1e2e5547, 454afd9980, 01c064b3b0), a whole-name-set listing like check:ci-skip-constructs: check:ci-css-dom-refs, check:ci-dead-css, check:ci-external-links, check:ci-gate-mutations, check:ci-i18n-docs-inline, check:ci-i18n-docs-untranslated, check:ci-i18n-hardcoded-strings, check:ci-nis2-quotes, check:ci-no-client-key-composition, check:ci-override-ranges, check:ci-python-types, check:ci-runtime-imports-are-deps, check:ci-shared-constant-duplication, check:ci-svg-theme-reach, check:ci-test-file-orphans and check:i18n:key-usage; the policy lists each as a declared reader of every record.
 #: 2026-12-13 (tip reds #6c282751): 95 -> 96. check:ci-paths-origin joins: scripts/ci-runner/verify-changed.ts:56 names `.ci/config/` (GATE_CONFIG_PREFIX), which the derivation reads as a read of .ci/config/plan-boxes.json, and the gate imports verify-changed.
 #: 2026-12-13 (item #13018d28, tip red): 96 -> 98. check:ci-seo-core and check:ci-test-scripts-reachable join: their lock entries carry `names: ['**']` (a whole-name-set listing), so they join the readers of every record like check:ci-domain-partition, and the policy lacked them.
+#: 2026-12-23 (red pytest before the push): 98 -> 99. check:ci-e2e-coverage joins: the re-trace of 286555eb9f gave its lock entry `names: ['**']`, a whole-name-set listing, so it joins the readers of every record like check:ci-seo-core above.
 PLAN_READERS = frozenset(
     {
         "check:ci-account-env-retired",
@@ -199,6 +200,7 @@ PLAN_READERS = frozenset(
         "check:ci-dockerfile-mirror-resilience",
         "check:ci-domain-partition",
         "check:ci-durable-paths-tracked",
+        "check:ci-e2e-coverage",
         "check:ci-env-file-adoption",
         "check:ci-env-registry",
         "check:ci-external-links",
@@ -392,8 +394,8 @@ def test_the_plan_records_have_exactly_the_measured_readers(real_derivation):
         readers |= set(derived[glob]) - set(by_glob[glob]["notReaders"])
         declared |= set(by_glob[glob]["readers"])
     assert readers == PLAN_READERS, (sorted(readers - PLAN_READERS), sorted(PLAN_READERS - readers))
-    # The dated comments above are the decision record and say 98; the literal is the set they count.
-    assert len(PLAN_READERS) == 98, "PLAN_READERS holds %d; update the dated comments" % len(
+    # The dated comments above are the decision record and say 99; the literal is the set they count.
+    assert len(PLAN_READERS) == 99, "PLAN_READERS holds %d; update the dated comments" % len(
         PLAN_READERS
     )
     assert declared == PLAN_READERS, sorted(declared ^ PLAN_READERS)
