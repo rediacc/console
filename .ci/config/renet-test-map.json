@@ -108,6 +108,7 @@
         "pkg/certexport",
         "pkg/chunkstore",
         "pkg/functions",
+        "pkg/hostcatalog",
         "pkg/hub",
         "pkg/kube/csidriver",
         "pkg/kube/distro",
@@ -129,7 +130,9 @@
         "pkg/restorepath",
         "pkg/schedule",
         "pkg/sshca",
-        "pkg/trim"
+        "pkg/trim",
+        "pkg/vulndb",
+        "pkg/vulndb/feed"
       ]
     },
     {
@@ -318,6 +321,7 @@
         "pkg/functions/compatibility",
         "pkg/functions/progress",
         "pkg/functions/provider",
+        "pkg/hostcatalog",
         "pkg/hostmetrics",
         "pkg/hub",
         "pkg/infra/bridgesvc",
@@ -372,7 +376,9 @@
         "pkg/toolexec",
         "pkg/toolexec/ceph",
         "pkg/toolexec/devicemapper",
-        "pkg/trim"
+        "pkg/trim",
+        "pkg/vulndb",
+        "pkg/vulndb/feed"
       ]
     },
     {
@@ -522,12 +528,15 @@
         "cmd/modelsign",
         "cmd/renet",
         "pkg/detect/errtext",
+        "pkg/hostcatalog",
         "pkg/models",
         "pkg/netaudit",
         "pkg/netaudit/collector",
         "pkg/netaudit/ship",
         "pkg/netaudit/spool",
-        "pkg/netaudit/trigger"
+        "pkg/netaudit/trigger",
+        "pkg/vulndb",
+        "pkg/vulndb/feed"
       ]
     },
     {
@@ -542,12 +551,15 @@
         "pkg/detect",
         "pkg/detect/errtext",
         "pkg/detect/kernels",
+        "pkg/hostcatalog",
         "pkg/models",
         "pkg/netaudit",
         "pkg/netaudit/collector",
         "pkg/netaudit/ship",
         "pkg/netaudit/spool",
-        "pkg/netaudit/trigger"
+        "pkg/netaudit/trigger",
+        "pkg/vulndb",
+        "pkg/vulndb/feed"
       ]
     },
     {
@@ -571,12 +583,15 @@
         "cmd/renet",
         "pkg/detect",
         "pkg/detect/errtext",
+        "pkg/hostcatalog",
         "pkg/models",
         "pkg/netaudit",
         "pkg/netaudit/collector",
         "pkg/netaudit/ship",
         "pkg/netaudit/spool",
-        "pkg/netaudit/trigger"
+        "pkg/netaudit/trigger",
+        "pkg/vulndb",
+        "pkg/vulndb/feed"
       ]
     },
     {
@@ -983,6 +998,13 @@
       ]
     },
     {
+      "glob": "pkg/hostcatalog/**",
+      "packages": [
+        "pkg/hostcatalog"
+      ],
+      "dependents": []
+    },
+    {
       "glob": "pkg/hostmetrics/**",
       "packages": [
         "pkg/hostmetrics"
@@ -1076,6 +1098,7 @@
         "pkg/functions/vault",
         "pkg/gpu",
         "pkg/health",
+        "pkg/hostcatalog",
         "pkg/hostmetrics",
         "pkg/hub",
         "pkg/infra/bridgesvc",
@@ -1150,7 +1173,9 @@
         "pkg/toolexec/ceph",
         "pkg/toolexec/devicemapper",
         "pkg/trim",
-        "pkg/vaultcrypto"
+        "pkg/vaultcrypto",
+        "pkg/vulndb",
+        "pkg/vulndb/feed"
       ]
     },
     {
@@ -1343,6 +1368,7 @@
         "pkg/convergeguard",
         "pkg/daemon",
         "pkg/functions",
+        "pkg/hostcatalog",
         "pkg/hub",
         "pkg/kube/csidriver",
         "pkg/kube/distro",
@@ -1366,7 +1392,9 @@
         "pkg/restorepath",
         "pkg/router",
         "pkg/subscription",
-        "pkg/trim"
+        "pkg/trim",
+        "pkg/vulndb",
+        "pkg/vulndb/feed"
       ]
     },
     {
@@ -1393,6 +1421,7 @@
         "pkg/convergeguard",
         "pkg/daemon",
         "pkg/functions",
+        "pkg/hostcatalog",
         "pkg/hub",
         "pkg/jobs",
         "pkg/kube/csidriver",
@@ -1414,7 +1443,9 @@
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
-        "pkg/trim"
+        "pkg/trim",
+        "pkg/vulndb",
+        "pkg/vulndb/feed"
       ]
     },
     {
@@ -1485,7 +1516,10 @@
         "cmd/detectwasm",
         "cmd/modelsign",
         "cmd/renet",
-        "pkg/netaudit/collector"
+        "pkg/hostcatalog",
+        "pkg/netaudit/collector",
+        "pkg/vulndb",
+        "pkg/vulndb/feed"
       ]
     },
     {
@@ -1497,9 +1531,12 @@
         "cmd/detectwasm",
         "cmd/modelsign",
         "cmd/renet",
+        "pkg/hostcatalog",
         "pkg/license/pqsig",
         "pkg/models",
-        "pkg/netaudit/collector"
+        "pkg/netaudit/collector",
+        "pkg/vulndb",
+        "pkg/vulndb/feed"
       ]
     },
     {
@@ -2458,6 +2495,23 @@
       "dependents": [
         "cmd/renet",
         "pkg/functions"
+      ]
+    },
+    {
+      "glob": "pkg/vulndb/**",
+      "packages": [
+        "pkg/vulndb"
+      ],
+      "dependents": []
+    },
+    {
+      "glob": "pkg/vulndb/feed/**",
+      "packages": [
+        "pkg/vulndb/feed"
+      ],
+      "dependents": [
+        "pkg/hostcatalog",
+        "pkg/vulndb"
       ]
     },
     {

@@ -20,7 +20,6 @@
     ".ci/rediacc_ci/tests/test_ops_build_server.py": 1,
     ".ci/rediacc_ci/tests/test_security_rdc_sh_env_check.py": 5,
     ".claude/agents/account-dev.md": 1,
-    ".claude/agents/media-pipeline.md": 1,
     ".claude/hooks/stop/wl_checks.py": 1,
     ".claude/rediacc_hooks/guards/test-block_host_toolchain_run.py": 1,
     "docs/backup-storage/07-execution-record.md": 1,

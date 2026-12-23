@@ -1410,7 +1410,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | biome-plugins/no-raw-checkbox.grit | 1 | prose only (no live entry) |
 | biome-plugins/no-raw-select.grit | 1 | prose only (no live entry) |
 | biome-plugins/no-raw-table.grit | 1 | prose only (no live entry) |
-| knip.jsonc | 34 | // comment |
+| knip.jsonc | 37 | // comment |
 | package.json | 24 | JSON value |
 | pyproject.toml | 67 | # comment |
 | scripts/ci-runner/gates.lock.json | 38 | JSON value |
@@ -1840,7 +1840,7 @@ Scans: every tracked `.json`/`.jsonc` file in the four homes the driver contract
 | `scripts/data/doc-registry-preport.json` | scripts/data | code: `scripts/gen/gen-docs.ts` | no -- hardcoded in `scripts/gen/gen-docs.ts` |
 | `scripts/data/docker-image-freshness-baseline.json` | scripts/data | code: `.claude/hooks/stop/wl_classsweep.py` | no -- hardcoded in `.claude/hooks/stop/wl_classsweep.py` |
 | `scripts/data/domain-layout-baseline.json` | scripts/data | code: `scripts/gates/check-domain-partition.ts` | no -- hardcoded in `scripts/gates/check-domain-partition.ts` |
-| `scripts/data/domains.json` | scripts/data | code: `.ci/rediacc_ci/ops/__init__.py` | no -- hardcoded in `.ci/rediacc_ci/ops/__init__.py` |
+| `scripts/data/domains.json` | scripts/data | wiring: `knip.jsonc` | yes -- repoint in `knip.jsonc` |
 | `scripts/data/em-dash-surfaces-baseline.json` | scripts/data | code: `scripts/gates/check-em-dash-surfaces.ts` | no -- hardcoded in `scripts/gates/check-em-dash-surfaces.ts` |
 | `scripts/data/enumeration-vacuity-baseline.json` | scripts/data | code: `.claude/hooks/stop/wl_classsweep.py` | no -- hardcoded in `.claude/hooks/stop/wl_classsweep.py` |
 | `scripts/data/hook-audit-scope.json` | scripts/data | code: `.ci/rediacc_ci/quality/hook_integrity.py` | no -- hardcoded in `.ci/rediacc_ci/quality/hook_integrity.py` |
