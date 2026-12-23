@@ -584,7 +584,9 @@ def archive_r2_bucket(name: str, jur: str | None, dst: str) -> dict:
         writer.copy_all([(o.rel, o.rel) for o in todo])
         diffs, extras = superset_problems(source, writer.list_tree(""))
         if not diffs:
-            diffs = rbc.deep_differences(endpoint, name, endpoint, dst, [o.rel for o in source])
+            pacer = rbc.Pacer(rbc.MAX_DOWN_MB_S)
+            keys = [o.rel for o in source]
+            diffs = rbc.deep_differences(pacer, endpoint, name, endpoint, dst, keys)
     return {
         "to_bucket": dst,
         "objects": len(source),

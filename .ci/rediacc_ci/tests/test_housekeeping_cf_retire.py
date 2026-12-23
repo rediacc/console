@@ -511,8 +511,14 @@ def test_archive_r2_dir_checks_size_etag_and_never_verifies_an_empty_bucket(monk
     assert empty["verified"] is False
 
 
-def _bucket(monkeypatch, src, dst, diffs=()):
+def _bucket(monkeypatch, src, dst, differing=()):
+    """`archive_r2_bucket` over two listings; the bytes of the `differing` keys are not the same in the two buckets. Only the download is faked, so the comparison is called as it is in production."""
     copied = []
+
+    def sha256(pacer, endpoint, bucket, key):
+        assert isinstance(pacer, cr.rbc.Pacer)
+        assert endpoint == "http://e"
+        return "%s:%s" % (key, bucket if key in differing else "same")
 
     class Transfers:
         def __init__(self, *_a, bucket="", **_k):
@@ -526,7 +532,7 @@ def _bucket(monkeypatch, src, dst, diffs=()):
 
     monkeypatch.setattr(cr.rbc, "default_endpoint", lambda: "http://e")
     monkeypatch.setattr(cr.r2_promote, "Transfers", Transfers)
-    monkeypatch.setattr(cr.rbc, "deep_differences", lambda *_a: list(diffs))
+    monkeypatch.setattr(cr.rbc, "object_sha256", sha256)
     return cr.archive_r2_bucket("b", None, "dst"), copied
 
 
@@ -553,8 +559,9 @@ def test_archive_r2_bucket_fails_on_missing_or_mismatched_source_keys(monkeypatc
     res, _ = _bucket(monkeypatch, src, [_Obj("a", 1, "q" * 32), _Obj("b", 2, "y" * 32)])
     assert res["verified"] is False
     assert "etag differs: a" in res["mismatches"][0]
-    res, _ = _bucket(monkeypatch, src, src, diffs=["sha256 differs: a"])
+    res, _ = _bucket(monkeypatch, src, src, differing=["a"])
     assert res["verified"] is False
+    assert res["mismatches"] == ["sha256 differs: a"]
     res, _ = _bucket(monkeypatch, [], [_Obj("a", 1)])
     assert res["verified"] is False
 
