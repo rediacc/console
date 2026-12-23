@@ -1,3 +1,4 @@
+import { getCommand } from '@rediacc/shared/cli-contract';
 import type { ModelMessage, StepResult, ToolSet } from 'ai';
 import { z } from 'zod';
 import { SEARCH_TOOL } from './search/tool.js';
@@ -89,7 +90,20 @@ const SearchHitsSchema = z.object({
   note: z.undefined().optional(),
 });
 
-/** The command for a person to run that the turn's last search put first, or nothing. */
+/** Whether the signed table says that the command of `line` can be undone (class R); an unknown one cannot. */
+function isUndoable(line: string): boolean {
+  const words = line.split(' ').slice(1);
+  for (let n = words.length; n > 0; n--) {
+    const entry = getCommand(words.slice(0, n).join(' '));
+    if (entry) return entry.reversibility?.class === 'R';
+  }
+  return false;
+}
+
+/**
+ * The command for a person to run that the turn's last search put first, or nothing. A turn that lost its
+ * way may have searched for the wrong thing, so only a command that can be undone is named.
+ */
 function handoffOf(steps: readonly Step[]): string {
   const last = steps
     .flatMap((step) => step.content)
@@ -99,7 +113,7 @@ function handoffOf(steps: readonly Step[]): string {
   if (json === undefined) return '';
   const hits = SearchHitsSchema.safeParse(JSON.parse(json));
   const best = hits.success ? hits.data.commands[0] : undefined;
-  return best?.how === 'handoff' && best.line
+  return best?.how === 'handoff' && best.line && isUndoable(best.line)
     ? ` This command may do it. Run it in a terminal: \`${best.line}\``
     : '';
 }

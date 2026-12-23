@@ -132,6 +132,14 @@ describe('a turn that repeats itself', () => {
     const { text } = await same4({ does: 'Sets it.', how: 'handoff', line });
     expect(text).toContain('Stopped:');
     expect(text).toContain(`\`${line}\``);
+    // Nothing that deletes or cannot be undone is advice for a turn that did not find its way (W9).
+    for (const risky of [
+      'rdc backup strategy remove <strategy>',
+      'rdc repo delete <ref>',
+      'rdc nonsense',
+    ]) {
+      expect((await same4({ how: 'handoff', line: risky })).text).not.toContain('rdc');
+    }
     // A tool of the chat is not for the person to run, and a weak match is no advice.
     expect(
       (await same4({ cmd: 'rdc repo up <ref>', how: 'run', tool: 'repo_up' })).text
