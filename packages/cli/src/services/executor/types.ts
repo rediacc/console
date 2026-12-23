@@ -258,6 +258,8 @@ export interface ExecuteResult {
   errorCode?: string;
   /** Actionable guidance for operators or automation */
   errorGuidance?: string;
+  /** The question a served command was refused at, because its caller had not confirmed it. */
+  confirmQuestion?: string;
   /**
    * The machine address an `EGRESS_UNREACHABLE` connect never got an answer from. Set only for that code; `rdc serve` sends it in the egress-unreachable report and removes it before the result line is written.
    */

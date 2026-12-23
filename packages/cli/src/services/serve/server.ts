@@ -52,7 +52,7 @@ import { aiSealedRelayMiddleware } from './ai-sealed-relay.js';
 import { AUDIT_UNAVAILABLE, AuditUnavailableError } from './audit.js';
 import { type AuthVerifier, authenticateBearer } from './auth.js';
 import { createBusyCounter, registerBusyRoute } from './busy.js';
-import { callerOf, dispatchCommand, prepareCommand } from './command-dispatch.js';
+import { callerOf, dispatchCommand, isConfirmed, prepareCommand } from './command-dispatch.js';
 import type { ServeDeps } from './deps.js';
 import { createEgressReporter, EGRESS_UNREACHABLE_CODE, egressGuidance } from './egress-report.js';
 import { statusFor } from './error-status.js';
@@ -194,7 +194,13 @@ export function createServeApp(deps: ServeDeps): Hono {
     // since once the stream is open the status is already 200 and a rejection could only be described inside the body.
     let prepared: ReturnType<typeof prepareCommand>;
     try {
-      prepared = prepareCommand(request.pathKey, request.params, request.positionals);
+      prepared = prepareCommand(
+        request.pathKey,
+        request.params,
+        request.positionals,
+        undefined,
+        isConfirmed(request)
+      );
     } catch (error) {
       const { status, message, code } = statusFor(error);
       return c.json({ error: message, ...(code ? { code } : {}) }, status);

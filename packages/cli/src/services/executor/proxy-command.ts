@@ -16,6 +16,7 @@
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import { getCommand } from '@rediacc/shared/cli-contract';
 import type { Command } from 'commander';
+import { t } from '../../i18n/index.js';
 import { getOutputFormat } from '../../utils/errors.js';
 import {
   formatStepDuration,
@@ -26,7 +27,8 @@ import {
   type StepProgressFields,
   type StepRetryFields,
 } from '../../utils/timeline.js';
-import { exitProcess, writeStderr, writeStdout } from '../core/request-context.js';
+import { outputService } from '../core/output.js';
+import { exitProcess, writeStderr, writeStdout, yesGiven } from '../core/request-context.js';
 import { backgroundEnvelope, backgroundStartedHint } from './job-client.js';
 import { ProxyClient, type ProxyCommandOutcome } from './proxy-client.js';
 import { ProxySessionCache } from './proxy-session-cache.js';
@@ -324,14 +326,13 @@ export async function runCommandThroughProxy(
   const positionals = positionalsFromCommand(entry, actionCommand);
   const machine = targetMachine(entry, params, positionals);
 
-  const outcome = await client.run(
-    commandPath,
-    params,
-    positionals,
-    renderEvent,
-    machine ? { machine } : undefined,
-    { background: context.background === true }
-  );
+  const run = (confirmed: boolean) =>
+    client.run(commandPath, params, positionals, renderEvent, machine ? { machine } : undefined, {
+      background: context.background === true,
+      confirmed,
+    });
+  const outcome = await runConfirmed(run);
+  if (!outcome) return exitProcess(0);
 
   const ticketed = Boolean(outcome.running && outcome.jobId && outcome.machine);
   writeOutcome(ticketed && getOutputFormat() === 'json' ? withoutCapturedOutput(outcome) : outcome);
@@ -339,6 +340,22 @@ export async function runCommandThroughProxy(
     writeTicket(outcome.jobId, outcome.machine, commandPath);
   }
   return exitProcess(outcome.exitCode);
+}
+
+/**
+ * Run the command, and put the question it was refused at to this terminal: a yes sends it again as
+ * confirmed, a no ends it here (undefined). With no terminal the refusal is the answer, as it is for
+ * a run without `--proxy`.
+ */
+export async function runConfirmed(
+  run: (confirmed: boolean) => Promise<ProxyCommandOutcome>
+): Promise<ProxyCommandOutcome | undefined> {
+  const outcome = await run(yesGiven());
+  if (outcome.confirmQuestion === undefined || process.stdin.isTTY !== true) return outcome;
+  const { askConfirm } = await import('../../utils/prompt.js');
+  if (await askConfirm(outcome.confirmQuestion)) return run(true);
+  outputService.info(t('status.cancelled'));
+  return undefined;
 }
 
 /** Under `-o json` a `-b` ticket is the one envelope on stdout, so the output the starting result line carried is not printed beside it. */

@@ -103,6 +103,14 @@ export interface CommandRequestContext {
    */
   background?: boolean;
   /**
+   * The caller confirmed the command (`--yes`). Set by the root hook of this
+   * request alone, never through the environment, which every request of the
+   * process shares: one confirmed request must not confirm the next.
+   */
+  confirmed?: boolean;
+  /** The question of the prompt that refused this request, because its caller had not confirmed. */
+  confirmQuestion?: string;
+  /**
    * The config this request's commands run against, overriding the disk.
    *
    * Set by the container tier, whose config exists only as the plaintext it
@@ -209,6 +217,22 @@ const storage = new AsyncLocalStorage<CommandRequestContext>();
 /** The context of the in-flight dispatch, or undefined when running as a CLI. */
 export function currentRequestContext(): CommandRequestContext | undefined {
   return storage.getStore();
+}
+
+/**
+ * Whether the caller already said yes: `--yes` or REDIACC_YES=1 on a laptop,
+ * and only this request's own confirmation inside a dispatch.
+ */
+export function yesGiven(): boolean {
+  const context = storage.getStore();
+  return context ? context.confirmed === true : process.env.REDIACC_YES === '1';
+}
+
+/** Record `--yes` for this command: on the request inside a dispatch, in the environment otherwise. */
+export function noteYes(): void {
+  const context = storage.getStore();
+  if (context) context.confirmed = true;
+  else process.env.REDIACC_YES = '1';
 }
 
 /** The request-scoped config in force, or undefined on a laptop or a daemon. */

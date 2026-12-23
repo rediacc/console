@@ -14,7 +14,7 @@
  */
 
 import type { RdcConfig } from '../../types/index.js';
-import { writeStderr } from '../core/request-context.js';
+import { writeStderr, yesGiven } from '../core/request-context.js';
 
 /** The fixed flag an unattended push needs to send a stored own SSH key. */
 export const ALLOW_STORED_KEY_FLAG = '--allow-stored-key';
@@ -48,7 +48,7 @@ async function isInteractiveHuman(): Promise<boolean> {
     process.stdin.isTTY === true &&
     process.stdout.isTTY === true &&
     !isAgentEnvironment() &&
-    process.env.REDIACC_YES !== '1'
+    !yesGiven()
   );
 }
 

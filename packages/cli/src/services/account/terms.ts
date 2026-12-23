@@ -24,6 +24,7 @@ import { ValidationError } from '../../utils/errors.js';
 import { askConfirm } from '../../utils/prompt.js';
 import { getEffectiveConfigName } from '../config/config-name.js';
 import { configService } from '../config/config-resources.js';
+import { yesGiven } from '../core/request-context.js';
 
 /** The two methods the CLI gives an acceptance by. */
 type CliTermsMethod = 'cli-prompt' | 'cli-flag-unattended';
@@ -144,7 +145,7 @@ function isInteractiveHuman(): boolean {
     process.stdin.isTTY === true &&
     process.stdout.isTTY === true &&
     !isAgentEnvironment() &&
-    process.env.REDIACC_YES !== '1'
+    !yesGiven()
   );
 }
 

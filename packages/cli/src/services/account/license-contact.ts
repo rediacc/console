@@ -14,6 +14,7 @@ import { askConfirm } from '../../utils/prompt.js';
 import { expectedAccountServerOrigin } from '../backup/backup-store-universe.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
+import { yesGiven } from '../core/request-context.js';
 import { getSubscriptionServerUrl } from './subscription-auth.js';
 
 /** Throws unless the contact is confirmed. Runs before the first byte reaches the machine. */
@@ -23,7 +24,7 @@ export async function confirmLicenseContact(): Promise<void> {
   if (known?.server === server) return;
 
   const notice = t('commands.machine.setup.contactNotice', { server, url: LEGAL_URLS.privacy });
-  if (process.env.REDIACC_YES === '1') {
+  if (yesGiven()) {
     outputService.info(notice);
     return;
   }

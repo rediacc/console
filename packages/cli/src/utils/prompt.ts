@@ -1,5 +1,13 @@
-import { exitProcess, writeStderr } from '../services/core/request-context.js';
+import {
+  currentRequestContext,
+  exitProcess,
+  writeStderr,
+  yesGiven,
+} from '../services/core/request-context.js';
+import { ERROR_CODES } from '../types/errors.js';
 import { EXIT_CODES } from '../types/index.js';
+import { CliExitError } from './cli-exit-error.js';
+import { CONFIRM_CONTEXT, promptRefusal } from './prompt-refusal.js';
 
 // Lazy-load inquirer (pulls in rxjs and the whole prompt graph) only when an interactive prompt is actually shown. Startup, including --version, --help, and every non-prompting command, never executes it. The dynamic
 // import is cached by the module loader, so repeated prompts pay once.
@@ -10,9 +18,15 @@ async function getPrompt(
   return createPromptModule(streams);
 }
 
+/**
+ * Refuse a prompt nobody can answer. A served request never prompts, even in a daemon started on a
+ * terminal: that terminal belongs to whoever runs the daemon, not to the caller.
+ */
 function requireInteractive(context: string): void {
+  const refusal = promptRefusal(context);
+  if (currentRequestContext()) throw new CliExitError(ERROR_CODES.VALIDATION_ERROR, refusal);
   if (process.stdin.isTTY !== true) {
-    writeStderr(`Error: ${context} required but stdin is not a TTY. Use --yes to auto-confirm.\n`);
+    writeStderr(`Error: ${refusal}\n`);
     exitProcess(EXIT_CODES.INVALID_ARGUMENTS);
   }
 }
@@ -32,8 +46,11 @@ export async function askPassword(message: string): Promise<string> {
 }
 
 export async function askConfirm(message: string, defaultValue = false): Promise<boolean> {
-  if (process.env.REDIACC_YES === '1') return true;
-  requireInteractive('Confirmation');
+  if (yesGiven()) return true;
+  // The caller's client shows this question on its own terminal and sends the command again with the answer.
+  const request = currentRequestContext();
+  if (request) request.confirmQuestion = message;
+  requireInteractive(CONFIRM_CONTEXT);
   const prompt = await getPrompt();
   const { answer } = await prompt([
     {

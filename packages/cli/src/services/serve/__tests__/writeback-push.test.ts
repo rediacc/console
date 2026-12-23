@@ -109,4 +109,41 @@ describe('WB1: a dispatched write comes back to the client, which saves it', () 
     expect(store.version()).toBe(6);
     expect(store.puts).toEqual([]);
   });
+
+  it('refuses an unconfirmed delete at its question and changes nothing, right after a confirmed one', async () => {
+    const config = storedConfig();
+    const repositories = config.resources?.repositories as Record<string, unknown>;
+    repositories.old = {
+      grand: 'latest',
+      placement: { machine: 'gone-host' },
+      tags: {
+        latest: {
+          repositoryGuid: '33333333-3333-4333-8333-333333333333',
+          credential: 'old-credential',
+        },
+      },
+    };
+    const store = await createFakeConfigStore(config, OPEN_POLICY);
+    const renet = fakeRenet();
+    executor = await bootContainerExecutor(store, renet.executor);
+    await executor.grantKey();
+    // The yes of one request must not reach the next: both run in this one process.
+    const confirmed = await executor.command('repo delete', { yes: true }, { ref: 'old' });
+    expect(confirmed.result.success).toBe(true);
+    const version = store.version();
+
+    const refused = await executor.command('repo delete', {}, { ref: 'shop' });
+
+    expect(refused.result).toMatchObject({
+      success: false,
+      exitCode: 2,
+      errorCode: 'UNCONFIRMED',
+      error: expect.stringContaining('Use --yes to auto-confirm'),
+      confirmQuestion: expect.stringContaining('shop'),
+    });
+    expect(refused.configIntents).toBeUndefined();
+    expect(renet.calls).toEqual([]);
+    expect(store.version()).toBe(version);
+    expect(Object.keys((await store.current()).resources?.repositories ?? {})).toContain('shop');
+  });
 });

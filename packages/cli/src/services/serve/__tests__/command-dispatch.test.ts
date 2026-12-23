@@ -17,6 +17,7 @@ import {
   buildPositionals,
   CommandRejected,
   cliStepEvents,
+  isConfirmed,
   prepareCommand,
 } from '../command-dispatch.js';
 
@@ -70,7 +71,7 @@ describe('buildArgv', () => {
   it('is the argv a local rdc would have been given', () => {
     const argv = buildArgv(entryFor('repo list'), { machine: 'prod-1' });
 
-    // --output json and --yes are forced, never taken from the caller: the executor has no terminal to render a table into and nobody to answer a prompt. They lead, because they are root options.
+    // --output json is forced: the executor has no terminal to render a table into. --yes stands for a confirmed command. Both lead, because they are root options.
     expect(argv.slice(0, 3)).toEqual(['--output', 'json', '--yes']);
     expect(argv).toContain('repo');
     expect(argv).toContain('list');
@@ -195,6 +196,35 @@ describe('prepareCommand', () => {
     expect(prepared.entry.pathKey).toBe('repo status');
     expect(prepared.argv).toContain('status');
     expect(prepared.argv).toContain('demo');
+  });
+});
+
+describe('the confirmation of a request', () => {
+  const asking = CLI_CONTRACT.commands.filter(
+    (c) => c.proxyCapable && c.options.some((o) => o.long === 'yes')
+  );
+
+  it.each(asking.map((entry) => [entry.pathKey, entry] as const))(
+    'rdc %s carries --yes only for a confirmed request',
+    (_path, entry) => {
+      const positionals = Object.fromEntries(entry.positionals.map((p) => [p.name, 'x']));
+      const params = Object.fromEntries(
+        entry.options.filter((o) => o.mandatory).map((o) => [o.long, 'x'])
+      );
+      const argv = (confirmed: boolean) =>
+        buildArgv(entry, params, positionals, undefined, confirmed);
+      expect(argv(false)).not.toContain('--yes');
+      expect(argv(true).slice(0, 3)).toEqual(['--output', 'json', '--yes']);
+    }
+  );
+
+  it('is the field of the request or the --yes of the command, and absent means no', () => {
+    expect(asking.map((c) => c.pathKey)).toContain('repo delete');
+    expect(isConfirmed({ params: {} })).toBe(false);
+    expect(isConfirmed({ params: {}, confirmed: false })).toBe(false);
+    expect(isConfirmed({ params: { yes: 'true' } })).toBe(false);
+    expect(isConfirmed({ params: {}, confirmed: true })).toBe(true);
+    expect(isConfirmed({ params: { yes: true } })).toBe(true);
   });
 });
 

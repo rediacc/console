@@ -8,6 +8,7 @@
 
 import { readdirSync, type Stats, statSync } from 'node:fs';
 import { t } from '../i18n/index.js';
+import { yesGiven } from '../services/core/request-context.js';
 import { ValidationError } from './errors.js';
 
 function statOf(target: string): Stats | undefined {
@@ -36,7 +37,7 @@ export async function askBeforeLoss(
   options: { force?: boolean }
 ): Promise<void> {
   if (options.force) return;
-  if (process.stdin.isTTY === true && process.env.REDIACC_YES !== '1') {
+  if (process.stdin.isTTY === true && !yesGiven()) {
     const { askConfirm } = await import('./prompt.js');
     if (await askConfirm(question)) return;
   }

@@ -33,13 +33,14 @@
 
 import type { ContractCommand, ContractOption } from '@rediacc/shared/cli-contract';
 import { getCommand } from '@rediacc/shared/cli-contract';
-import type { JobOverlap } from '@rediacc/shared/cli-contract/wire';
+import type { CommandRequest, JobOverlap } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { Command } from 'commander';
 import { CommanderError } from 'commander';
 import { configFileStorage } from '../../adapters/config-file-storage.js';
 import { createCli } from '../../cli.js';
 import { namedFailureOf } from '../../utils/errors.js';
+import { CONFIRM_CONTEXT, promptRefusal } from '../../utils/prompt-refusal.js';
 import { withExecutorPrincipal } from '../account/executor-principal.js';
 import { configService } from '../config/config-resources.js';
 import {
@@ -199,6 +200,9 @@ export interface DispatchOutcome {
 
 /** The error code of a refusal that carries none of its own: another job holds the scope. */
 const BUSY_ERROR_CODE = 'BUSY';
+
+/** The error code of a command refused at its question, because its caller had not confirmed it. */
+const UNCONFIRMED_ERROR_CODE = 'UNCONFIRMED';
 
 /**
  * Commands the executor will not run, however the policy is written.
@@ -360,11 +364,12 @@ export function buildPositionals(
 /**
  * The argv a local `rdc` would have been given.
  *
- * `--output json` and `--yes` are forced, never taken from the caller: the
- * executor has no terminal, so it must never render a table and must never stop
- * at a confirmation prompt that nobody will ever answer. Both are root options,
- * so they lead, exactly as `rdc --output json --yes repo fork ...` does on a
- * laptop (the same shape services/../commands/mcp/executor.ts shells out with).
+ * `--output json` is forced, never taken from the caller: the executor has no
+ * terminal, so it must never render a table. `--yes` is there only for a
+ * confirmed command. Without it a command that asks before it acts is refused at
+ * its question (utils/prompt.ts), as a laptop run with no terminal is. Both are
+ * root options, so they lead, exactly as `rdc --output json --yes repo fork ...`
+ * does on a laptop.
  *
  * Positionals sit between the path and the flags, bare, so real Commander parses
  * them exactly as a laptop's shell would have handed them over.
@@ -373,12 +378,13 @@ export function buildArgv(
   entry: ContractCommand,
   params: Record<string, unknown>,
   positionals: Record<string, unknown> = {},
-  secrets?: ReadonlyMap<string, string>
+  secrets?: ReadonlyMap<string, string>,
+  confirmed = true
 ): string[] {
   return [
     '--output',
     'json',
-    '--yes',
+    ...(confirmed ? ['--yes'] : []),
     ...entry.path,
     ...buildPositionals(entry, positionals),
     ...buildFlags(entry, params, secrets),
@@ -471,25 +477,31 @@ function inertResult(durationMs: number): ExecuteResult {
 }
 
 /**
- * Run one command and return what it did.
+ * Check one request and turn it into argv.
  *
- * The ExecuteResult is the one the command's own machine work produced, so a
- * console sees exactly what the CLI would have shown. A command that touched no
- * machine (a config-plane read) still succeeds, with its answer in stdout.
+ * `confirmed` is false only where the request came from a caller who may not have
+ * confirmed (`/v1/command`, see {@link isConfirmed}). The AI and unattended paths
+ * confirm by their own approvals before they get here.
  */
 export function prepareCommand(
   pathKey: string,
   params: Record<string, unknown>,
   positionals: Record<string, unknown> = {},
-  secrets?: ReadonlyMap<string, string>
+  secrets?: ReadonlyMap<string, string>,
+  confirmed = true
 ): PreparedCommand {
   const entry = getCommand(pathKey);
   if (!entry) {
     throw new CommandRejected(`There is no "rdc ${pathKey}" command.`);
   }
   assertDispatchable(entry);
-  const argv = buildArgv(entry, params, positionals, secrets);
+  const argv = buildArgv(entry, params, positionals, secrets, confirmed);
   return secrets && secrets.size > 0 ? { entry, argv, secrets } : { entry, argv };
+}
+
+/** Whether the caller of a `/v1/command` request confirmed it: by the request's own field, or by the command's `--yes`. */
+export function isConfirmed(request: Pick<CommandRequest, 'confirmed' | 'params'>): boolean {
+  return request.confirmed === true || request.params.yes === true;
 }
 
 /** The renet functions that make an image; their call params carry the new GUID (audit.ts MADE_GUID_PARAM). */
@@ -680,7 +692,18 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
   const refused = refusedOverlaps
     ? { ...failure, errorCode: failure.errorCode ?? BUSY_ERROR_CODE, overlaps: refusedOverlaps }
     : failure;
-  return { result: refused, ...common };
+  // The question travels with the refusal, so a client on a terminal can ask it.
+  const question = context.confirmQuestion;
+  const result =
+    question === undefined
+      ? refused
+      : {
+          ...refused,
+          error: promptRefusal(CONFIRM_CONTEXT),
+          errorCode: UNCONFIRMED_ERROR_CODE,
+          confirmQuestion: question,
+        };
+  return { result, ...common };
 }
 
 /**

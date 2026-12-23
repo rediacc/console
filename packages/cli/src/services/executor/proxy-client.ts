@@ -239,7 +239,7 @@ export class ProxyClient {
     positionals: Record<string, unknown>,
     onEvent: (event: RenetEvent) => void,
     reattach?: ReattachTarget,
-    options: { background?: boolean } = {}
+    options: { background?: boolean; confirmed?: boolean } = {}
   ): Promise<ProxyCommandOutcome> {
     let session = await this.sealedSession();
 
@@ -253,6 +253,7 @@ export class ProxyClient {
       requestId,
       ...(options.background ? { background: true } : {}),
       ...(isAgentEnvironment() ? { agent: true } : {}),
+      ...(options.confirmed ? { confirmed: true } : {}),
     } satisfies CommandRequest;
     traceProxyRequest('sent', request);
     // A sealed session holds no key: the run's slice and tail key ride beside each of its requests.

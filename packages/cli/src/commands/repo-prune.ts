@@ -2,7 +2,7 @@ import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
-import { setExitCode } from '../services/core/request-context.js';
+import { setExitCode, yesGiven } from '../services/core/request-context.js';
 import { getExecutor } from '../services/executor/executor-factory.js';
 import { runCommandJob } from '../services/jobs/command-job.js';
 import { requireStepOutput } from '../services/jobs/step-output.js';
@@ -87,12 +87,12 @@ function validateFlags(ref: string | undefined, options: PruneOptions): void {
 
 /**
  * The root program owns `-y, --yes` and consumes it wherever it appears on the
- * line; cli.ts preAction hands it down as `options.yes` and sets REDIACC_YES=1.
- * An exported REDIACC_YES=1 confirms too, as it confirms every prompt
+ * line; cli.ts preAction hands it down as `options.yes` and records it
+ * (`noteYes`). An exported REDIACC_YES=1 confirms too, as it confirms every prompt
  * (utils/prompt.ts askConfirm).
  */
 function assumeYes(options: PruneOptions): boolean {
-  return options.yes === true || process.env.REDIACC_YES === '1';
+  return options.yes === true || yesGiven();
 }
 
 function buildParams(guid: string, options: PruneOptions): Record<string, unknown> {

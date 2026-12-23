@@ -51,6 +51,7 @@ import {
   commandOutcome,
   currentRequestContext,
   exitProcess,
+  noteYes,
 } from './services/core/request-context.js';
 import { setBackgroundRequested } from './services/executor/executor-factory.js';
 import {
@@ -276,7 +277,7 @@ export function createCli(): Command {
       thisCommand.setOptionValue('output', effectiveFormat);
       // Set --yes flag globally for prompt bypass
       if (opts.yes) {
-        process.env.REDIACC_YES = '1';
+        noteYes();
         // Commander gives -y to this root option wherever it appears, so a
         // subcommand's own -y/--yes never fires; hand the value down.
         actionCommand.setOptionValue('yes', true);

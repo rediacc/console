@@ -25,6 +25,8 @@ export interface ProxyCommandOutcome {
   running?: boolean;
   /** The machine the running job is on, set with `running`. */
   machine?: string;
+  /** The question the executor refused the command at, because the request was not confirmed. */
+  confirmQuestion?: string;
 }
 
 /** The outcome of a request that ended with a job line and no result line (a `-b` start whose result was lost). */
@@ -66,6 +68,9 @@ function toOutcome(line: Extract<StreamLine, { kind: 'result' }>): ProxyCommandO
     error: line.result.error,
     stdout: line.stdout ?? '',
     ...(line.result.jobId ? { jobId: line.result.jobId } : {}),
+    ...(line.result.confirmQuestion === undefined
+      ? {}
+      : { confirmQuestion: line.result.confirmQuestion }),
     ...(line.stdoutBase64 === undefined
       ? {}
       : { stdoutBytes: new Uint8Array(Buffer.from(line.stdoutBase64, 'base64')) }),

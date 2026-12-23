@@ -32,6 +32,7 @@ import { shellQuote } from '../../utils/shell-quote.js';
 import { getEffectiveConfigName } from '../config/config-name.js';
 import { updateConfigAtPointer } from '../config/synced-write.js';
 import { outputService } from '../core/output.js';
+import { yesGiven } from '../core/request-context.js';
 import { sftpConfigForMachine, withSharedOrPooledSftp } from '../machine/machine-connection.js';
 import { accountServerFetch } from './account-client.js';
 import { assertActiveConfigExists } from './active-config-guard.js';
@@ -118,7 +119,7 @@ function freeLicenseSignupUrl(): string {
 }
 
 function autoTakesFree(): boolean {
-  return isAgentEnvironment() || process.env.REDIACC_YES === '1';
+  return isAgentEnvironment() || yesGiven();
 }
 
 /**

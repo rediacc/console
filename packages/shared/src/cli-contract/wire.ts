@@ -107,6 +107,12 @@ export const CommandRequestSchema = z.object({
   background: z.boolean().optional(),
   /** The client runs for an AI agent: a machine the command adds to the plan is the agent's own, not the person's. */
   agent: z.boolean().optional(),
+  /**
+   * The caller confirmed the command: `--yes`, an answered prompt, or the console's own confirm step.
+   * Absent or false, a command that asks before it acts is refused at its question
+   * (`confirmQuestion` on the result) and changes nothing.
+   */
+  confirmed: z.boolean().optional(),
 });
 
 type CommandRequest = z.infer<typeof CommandRequestSchema>;
@@ -511,6 +517,8 @@ export const WireResultSchema = z.object({
   error: z.string().optional(),
   errorCode: z.string().optional(),
   errorGuidance: z.string().optional(),
+  /** The question the command was refused at, because the request was not `confirmed`: a client with a terminal asks it and sends the command again. */
+  confirmQuestion: z.string().optional(),
   licenseFailureReason: z.string().optional(),
   durationMs: z.number(),
   operationDurationMs: z.number().optional(),
