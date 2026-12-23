@@ -50,6 +50,7 @@ import { RESULT_QUERY_TOOL } from './result-query.js';
 import { SEARCH_TOOL } from './search/tool.js';
 import { SuggestionBudget } from './suggest.js';
 import { approvalResultOf, stopOnApproval, toolResultEventOf } from './tools.js';
+import { clockLine } from './turn-clock.js';
 import {
   ASK_USER_RULE,
   type FormIssuer,
@@ -151,6 +152,10 @@ export interface AiTurnInput {
    * message so the system prompt stays byte-identical from turn to turn and stays in the prompt cache.
    */
   context?: string;
+  /** The clock of the turn, for the date the model reads (turn-clock.ts); the executor's own when absent. */
+  now?: Date;
+  /** The minutes the person's clock is ahead of UTC; absent, the date is the UTC one and says so. */
+  utcOffsetMinutes?: number;
   /** The conversation's prompt cache key (an OpenAI preset's `prompt_cache_key`); a hash, never the id. */
   cacheKey?: string;
   /** The command line a page shows for one tool call; absent or undefined: the page names the tool. */
@@ -514,7 +519,7 @@ export function turnSystem(model: LanguageModel, text: string): string | SystemM
 }
 
 /**
- * The messages of a turn with the ledger added as the last text block of the last user message,
+ * The messages of a turn with its ledger block (the date, then the stored results) added as the last text block of the last user message,
  * and the system text: the bare prompt, unless no user message exists to carry the ledger. The
  * next turn carries its own ledger on its own last user message, so this one's bytes change then
  * (provider.ts `HISTORY_CACHE_CONTROL`): the history marker hits between the steps of a turn.
@@ -549,7 +554,8 @@ export async function runAiTurn(input: AiTurnInput): Promise<void> {
   // The tool messages this turn's steps cleared, so a cleared result is never sent whole again.
   const cleared = new Set<number>();
   try {
-    const prompt = withLedger(input.messages, input.context);
+    const clock = clockLine(input.now ?? new Date(), input.utcOffsetMinutes);
+    const prompt = withLedger(input.messages, [clock, input.context].filter(Boolean).join('\n\n'));
     const result = streamText({
       model: input.model,
       system: turnSystem(input.model, prompt.system),
