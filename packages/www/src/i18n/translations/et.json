@@ -3358,7 +3358,7 @@
         "provider": {
           "tab": "Pakkuja hetktõmmised",
           "intro": "Rediacc töötab nende pakkujate serverites. Ta ei asenda neid. Server ja selle arve jäävad sulle.",
-          "cheaper": "Ühe või kahe väikese serveri varundamiseks on pakkuja enda varukoopiad odavamad kui Rediacci litsents."
+          "cheaper": "Ainult varundamiseks on pakkuja enda varukoopiad tavaliselt odavamad. Kui need maksavad {{percent}} serveri hinnast, jäävad need ühe Professional litsentsi hinnast allapoole, kuni sinu serverid maksavad kokku umbes {{limit}} kuus, või umbes {{limitAnnual}}, kui maksad Rediaccile aasta kaupa."
         },
         "backup": {
           "tab": "Varundustooted",
@@ -3368,15 +3368,15 @@
         "panel": {
           "tab": "Juurutus­paneelid",
           "intro": "Juurutuspaneel paneb sinu koodi serverisse. Rediacc kopeerib, varundab ja teisaldab seal töötavat rakendust koos selle andmetega.",
-          "cheaper": "Coolify on sinu enda serveris tasuta ja Laravel Forge'i hinnad algavad allpool Rediacci litsentsi hinda. Kõik kolm juurutavad Gitist. Rediacc seda ei tee."
+          "cheaper": "Coolify on sinu enda serveris tasuta ning iga siin loetletud Laravel Forge'i ja Ploi pakett on odavam kui Rediacc Professional. Kõik kolm juurutavad Gitist. Rediacc seda ei tee."
         },
         "price": {
           "label": "Hinnakirja hind. Lisanduda võib käibemaks. Sinu server ei kuulu hinna sisse.",
-          "rediacc": "Professional: {{monthly}} kuus või {{annual}} aastas litsentsi kohta. On ka tasuta paketid."
+          "rediacc": "Professional: {{monthly}} kuus või {{annual}} aastas litsentsi kohta, korraga ühele masinale ja kuni {{proSize}} GB rakendustele. Tasuta konto võimaldab kuni {{freeSize}} GB rakendusi ja majutatud varundust sellel pole: see varundab sinu enda S3 salvestusruumi või sa kopeerid rakendused mõnda teise oma serverisse. Tasuta litsentsiga varukoopiate salvestusruumi pole."
         },
         "vm": {
           "heading": "Kasutad praegu virtuaalmasinaid?",
-          "body": "Rediacc paigaldatakse Linuxi virtuaalmasinale, mis sul juba on. Käsk rdc repo import-check vaatab Linuxi serverit SSH kaudu, seda muutmata. Iga leitud rakenduse kohta ütleb ta, kas selle saab teisaldada Rediacci hoidlasse, ja loetleb teisaldatavate jaoks muudatused ja käsud. Konteineriväline rakendus vajab kõigepealt konteinerit. Operatsioonisüsteem jääb sinna, kus ta on.",
+          "body": "Rediacc paigaldatakse Linuxi virtuaalmasinale, mis sul juba on, kui sellel töötab x86-64 peal üks viiest toetatud distributsioonist. Käsk rdc repo import-check vaatab Linuxi serverit SSH kaudu, seda muutmata. Iga leitud Dockeri rakenduse või süsteemiteenuse kohta ütleb ta, kas rakenduse saab teisaldada Rediacci hoidlasse või et ta ei suutnud seda kindlaks teha. Teisaldatavate rakenduste jaoks loetleb ta muudatused ja käsud. Podmani, Kubernetest ega Docker Swarmi ta ei kontrolli. Konteineriväline rakendus vajab kõigepealt konteinerit. Operatsioonisüsteem jääb sinna, kus ta on.",
           "link": "Loe migratsioonijuhendit"
         },
         "sources": {
@@ -12698,52 +12698,57 @@
       "deployOnPush": "Juurutab, kui teed Giti push'i"
     },
     "values": {
-      "oneApp": "Üks rakendus koos andmebaasi, failide ja seadetega.",
-      "oneAppLimit": "Töötava rakenduse pealt võetuna on see seis nagu pärast voolukatkestust. Vaikimisi ei tule kaasa see, mis on ainult mälus.",
+      "oneApp": "Üks rakendus koos andmebaasi ja failidega ning neis hoitavate seadetega.",
+      "oneAppLimit": "Rediaccis salvestatud saladusi ei kopeerita. Töötava rakenduse pealt võetuna on koopia seis nagu pärast voolukatkestust. Vaikimisi ei tule kaasa see, mis on ainult mälus.",
       "serverDisk": "Serveri ketas. Külge ühendatud köited ei ole kaasas.",
       "serverDiskVolumesApart": "Serveri ketas. Külge ühendatud köited ei ole kaasas; neil on oma hetktõmmised.",
       "serverVolumes": "Üks ketas või ühe serveri kõik kettad.",
       "sameServer": "Samas serveris, originaali kõrval. Koopiad jagavad seda kettaosa, mida nad pole muutnud.",
       "sameServerLimit": "Iga töötav koopia vajab oma mälu ja protsessorit.",
+      "hetznerFiles": "Hetktõmmise allalaadimise kohta me märget ei leidnud. Hetzneri dokumentatsioon näitab, kuidas faile scp või rsynciga kopeerida.",
       "newServer": "Uues serveris, mis on loodud hetktõmmisest.",
+      "newServerOrRebuild": "Uues serveris, mis on loodud hetktõmmisest, või olemasolevas serveris, mille ketas kirjutatakse üle.",
       "newServerOrDisk": "Uues serveris või uuelt kettalt, mis on ühendatud sinu olemasoleva serveriga.",
-      "supportedServer": "Toetatud Linuxi serverisse.",
+      "supportedServer": "Serverisse, millel on üks viiest toetatud Linuxi distributsioonist.",
       "rsyncFiles": "Mitte hetktõmmisena: hetktõmmiseid ei saa alla laadida. DigitalOcean soovitab failide kopeerimiseks tööriistu nagu rsync.",
       "exportImage": "Tõmmise eksportimisega virtuaalmasina failina, piirangutega. Näiteks krüptitud hetktõmmistega tõmmiseid ei saa eksportida.",
       "containersOnly": "Rediacc kopeerib Linuxi konteinerites töötavaid rakendusi.",
       "containersOnlyLimit": "Operatsioonisüsteemi, Windowsi ja konteineriväliseid programme see ei hõlma.",
       "startAnyBackup": "Kogu rakendus uue nime all, originaali kõrval samas serveris või teises.",
-      "startAnyBackupLimit": "Kui varukoopia tehti rakenduse töötamise ajal, on see seis nagu pärast voolukatkestust.",
+      "startAnyBackupLimit": "Varukoopia laaditakse esmalt alla, seega võtab suur rakendus kauem aega. Kui see tehti rakenduse töötamise ajal, on see seis nagu pärast voolukatkestust.",
       "cometMachines": "Masinad, mis taastatakse virtuaalmasinatena. Näiteks kettatõmmise varukoopia Proxmoxi.",
-      "isolatedLab": "Masinad: isoleeritud laboris paikade ja uuenduste testimiseks või taastatud minutitega.",
+      "isolatedLab": "Masinad, mis taastatakse minutitega. Alates väljaandest Foundation ka isoleeritud laboris paikade ja uuenduste testimiseks.",
       "ec2AndTests": "Terve EC2 server või muud AWS-i ressursid. Taastamise teste saab käivitada ajakava järgi.",
-      "anyLinuxServer": "Toetatud Linuxi serverisse.",
-      "veeamClouds": "Muu hulgas AWS-i, Azure'i, Google Cloudi ja Oracle Cloudi.",
-      "awsBackupRegions": "Teistesse AWS-i regioonidesse. VMware'i masinad saab taastada ka tagasi VMware'i või EC2-sse.",
+      "anyLinuxServer": "Serverisse, millel on üks viiest toetatud Linuxi distributsioonist.",
+      "veeamClouds": "Muu hulgas AWS-i, Azure'i ja Google Cloudi. Oracle Cloudi alates versioonist 13.2, täielikult toetatud ainult masinatele, mis seal varem töötasid.",
+      "awsBackupRegions": "Teistesse AWS-i regioonidesse ja kontodele. VMware'i masinad saab taastada ka tagasi VMware'i või EC2-sse.",
+      "awsBackupRegionsLimit": "Väljaspool AWS-i asuvate Windowsi ja Linuxi serverite failid taastatakse AWS-i agendiga serverisse, mitte uude EC2 serverisse.",
       "cometOtherDevice": "Teise seadmesse või Proxmoxi, VMware'i ja Hyper-V vahel.",
       "linuxContainers": "Rediacc varundab Linuxi konteinerites töötavaid rakendusi.",
       "linuxContainersLimit": "Ainult toetatud Linuxi süsteemides.",
       "veeamProtects": "Virtuaalmasinad, Windowsi ja Linuxi serverid, sülearvutid ja jagatud kaustad.",
-      "awsProtects": "AWS-i teenused ning VMware'i masinad ja Windowsi ja Linuxi serverid väljaspool AWS-i.",
-      "cometProtects": "Windowsi, macOS-i ja Linuxi masinad, virtuaalmasinad ja Microsoft 365.",
+      "awsProtects": "EC2 serverid ja VMware'i masinad, sealhulgas Windows, ning muud AWS-i teenused. Muude väljaspool AWS-i asuvate Windowsi ja Linuxi serverite puhul ainult failid, mitte terve masin.",
+      "cometProtects": "Terved Windowsi ja Linuxi masinad, virtuaalmasinad ja Microsoft 365. macOS-is failid ja kaustad, mitte terve masin.",
       "delayedDeletion": "Rediacci majutatud varunduses ootab kustutamine vaikimisi {{days}} päeva ({{min}} kuni {{max}}) ja selle saab seni tagasi võtta.",
       "delayedDeletionLimit": "Salvestusruum ise ei ole lukustatud ning omanik või administraator saab ooteaja ära oodata.",
-      "hardenedRepository": "Tugevdatud (hardened) hoidlas.",
+      "hardenedRepository": "Tugevdatud (hardened) hoidlas, objektisalvestuses või toetatud varundusseadmetes. Tasuta väljaandes Community Edition ainult tugevdatud hoidlas või Veeami enda pilvesalvestuses.",
       "vaultLock": "AWS Backup Vault Lockiga.",
       "objectLock": "S3 Object Lockiga, seda toetavas salvestusruumis.",
       "copiedTogether": "Rakendus, andmebaas ja failid koos.",
-      "copiedTogetherLimit": "Rakenduse töötamise ajal kopeerituna on see seis nagu pärast voolukatkestust.",
-      "cloneWithData": "Kloon võib sisaldada nimega köidete andmeid. Töötav rakendus peatatakse kopeerimise ajaks. Bind mount'e ja eraldi andmebaase kaasa ei võeta. Pull requesti eelvaade andmeid kaasa ei too.",
-      "ploiStaging": "Staging-sait. Ploi kopeerib ainult failid, mitte andmebaasi.",
-      "wholeAppSnapshot": "Kogu rakendus: andmebaas, failid ja seaded.",
-      "wholeAppSnapshotLimit": "Töötava rakenduse pealt võetuna on see seis nagu pärast voolukatkestust. Täiesti puhta koopia saamiseks peata rakendus enne.",
+      "copiedTogetherLimit": "Rakenduse töötamise ajal kopeerituna on see seis nagu pärast voolukatkestust. Isikuandmed tulevad kaasa maskimata. Rediaccis salvestatud saladused tuleb uuesti määrata.",
+      "cloneWithData": "Kloon võib sisaldada nimega köidete andmeid. Eraldi andmebaas kloonitakse omaette sammus, andmed soovi korral kaasas. Kopeeritav peatub kopeerimise ajaks. Bind mount'e kaasa ei võeta. Pull requesti eelvaade andmeid kaasa ei too.",
+      "ploiCloneWithData": "Failide jaoks saidi kloon pakettides Pro ja Unlimited ning eraldi andmebaasi kloon tasulistes pakettides. WordPressi saitide puhul saab üks kloon võtta mõlemad.",
+      "wholeAppSnapshot": "Rakenduse andmebaas ja failid ning neis hoitavad seaded.",
+      "wholeAppSnapshotLimit": "Rediaccis salvestatud saladusi selles pole. Töötava rakenduse pealt võetuna on see seis nagu pärast voolukatkestust. Täiesti puhta koopia saamiseks peata rakendus enne.",
       "dumpsAndArchives": "Andmebaaside varukoopiad ja eraldi failiarhiivid. Coolify hoiatab, et arhiveerimise ajal muutunud failid võivad olla ebakõlas, ja oskab konteinerid enne peatada.",
-      "forgeDatabaseBackups": "Andmebaaside varukoopiad paketis Business. Failide kohta me märget ei leidnud.",
+      "forgeDatabaseBackups": "Sinu enda serverite andmebaaside varukoopiad paketis Business. Forge'i hallatud andmebaasidel, mille eest arveldatakse eraldi, on igapäevased varukoopiad igas paketis. Saitide failide kohta me märget ei leidnud.",
+      "forgeManagedCopy": "Hallatud andmebaasi igapäevase varukoopia saab taastada uude klastrisse. Saidi ja selle failide kohta me Laravel Forge'i dokumentatsioonist märget ei leidnud.",
       "ploiBackups": "Andmebaaside ja failide varukoopiad pakettides Pro ja Unlimited.",
       "oneCommandMove": "Üks käsk kopeerib töötava rakenduse ja käivitab selle teises serveris.",
-      "oneCommandMoveLimit": "Viimaste muudatuste ajaks rakendus peatub.",
-      "coolifyClone": "Kloon sama Coolify teises serveris, nimega köited soovi korral kaasas. Töötav rakendus peatub andmete kopeerimise ajaks. Bind mount'e ei kopeerita.",
-      "ploiClone": "Saite saab kloonida teistesse serveritesse pakettides Pro ja Unlimited.",
+      "oneCommandMoveLimit": "Viimaste muudatuste ajaks rakendus peatub. Pärast edukat teisaldamist kustutatakse vanas serveris olev koopia, kui pole antud --keep-source.",
+      "coolifyClone": "Rakenduse, teenuse või andmebaasi saab kloonida sama Coolify teise serverisse, nimega köited soovi korral kaasas. Andmete kopeerimise ajaks see peatub. Bind mount'e ei kopeerita.",
+      "forgeMove": "Terve DigitalOceani serveri, millel on Ubuntu 24.04, saab migreerida Laravel VPS-i. Muude teisalduste puhul soovitab Forge uut serverit ja saitide teisaldamist. Ühe saidi jaoks me käsku ei leidnud.",
+      "ploiClone": "Saidi kloon teise serverisse pakettides Pro ja Unlimited. Andmebaasid kloonitakse teises sammus, WordPressi saitidel samas.",
       "deployByCommand": "Juurutus on käsk, mille sa käivitad, või samm sinu enda torujuhtmes."
     },
     "items": {
@@ -12788,7 +12793,7 @@
       "compressedSize": "Arveldatakse tihendatud mahu järgi.",
       "lastKept": "Alles hoitakse viimased {{kept}}.",
       "ownUseOnly": "Ainult oma tarbeks, mitte teistele teenuste pakkumiseks.",
-      "awsBackupCharges": "Miinimumtasu ja seadistustasu pole. Taastamine on tasuline.",
+      "awsBackupCharges": "Miinimumtasu ja seadistustasu pole. Terve EC2 ketta taastamine soojast salvestusruumist (warm storage) on tasuta. Üksikute failide taastamine sellest maksab {{amount}} GB kohta. Mõne muu teenuse taastamised on tasulised.",
       "pricePerMachine": "Iga masina eest võetakse samuti tasu.",
       "ploiFree": "Üks sait, juurutusi kuus: {{deployments}}."
     }

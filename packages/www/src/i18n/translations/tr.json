@@ -3351,7 +3351,7 @@
         "provider": {
           "tab": "Sağlayıcı anlık görüntüleri",
           "intro": "Rediacc bu sağlayıcıların sunucularında çalışır. Onların yerini almaz. Sunucu da faturası da sizde kalır.",
-          "cheaper": "Bir veya iki küçük sunucunun yedeği için sağlayıcının kendi yedekleri bir Rediacc lisansından ucuzdur."
+          "cheaper": "Yalnızca yedek için sağlayıcının kendi yedekleri genellikle daha ucuzdur. Sunucu fiyatının {{percent}} oranındaki bu yedekler, sunucularınızın toplam maliyeti ayda yaklaşık {{limit}} (Rediacc'e yıllık ödüyorsanız yaklaşık {{limitAnnual}}) olana kadar bir Professional lisansının altında kalır."
         },
         "backup": {
           "tab": "Yedekleme ürünleri",
@@ -3361,15 +3361,15 @@
         "panel": {
           "tab": "Dağıtım panelleri",
           "intro": "Dağıtım paneli kodunuzu bir sunucuya koyar. Rediacc ise orada çalışan uygulamayı verileriyle birlikte kopyalar, yedekler ve taşır.",
-          "cheaper": "Coolify kendi sunucunuzda ücretsizdir, Laravel Forge ise bir Rediacc lisansının fiyatının altından başlar. Üçü de Git'ten dağıtım yapar. Rediacc yapmaz."
+          "cheaper": "Coolify kendi sunucunuzda ücretsizdir ve burada listelenen her Laravel Forge ve Ploi planı Rediacc Professional'dan ucuzdur. Üçü de Git'ten dağıtım yapar. Rediacc yapmaz."
         },
         "price": {
           "label": "Liste fiyatı. KDV eklenebilir. Sunucunuz dahil değildir.",
-          "rediacc": "Professional: lisans başına aylık {{monthly}} veya yıllık {{annual}}. Ücretsiz planlar vardır."
+          "rediacc": "Professional: lisans başına aylık {{monthly}} veya yıllık {{annual}}; aynı anda tek makine ve {{proSize}} GB'a kadar uygulamalar için. Ücretsiz hesap {{freeSize}} GB'a kadar uygulamaları kabul eder ve barındırılan yedekleme içermez: kendi S3 depolamanıza yedekler veya uygulamaları başka bir sunucunuza kopyalarsınız. Ücretsiz Lisans'ta yedek depolaması yoktur."
         },
         "vm": {
           "heading": "Bugün sanal makine mi kullanıyorsunuz?",
-          "body": "Rediacc, halihazırdaki Linux sanal makinenize kurulur. rdc repo import-check komutu bir Linux sunucusunu SSH üzerinden, hiçbir şeyini değiştirmeden inceler. Bulduğu her uygulama için bir Rediacc deposuna taşınıp taşınamayacağını söyler ve taşınabilenler için değişiklikleri ve komutları listeler. Konteyner dışındaki uygulamalar için önce bir konteyner gerekir. İşletim sistemi olduğu yerde kalır.",
+          "body": "Rediacc, x86-64 üzerinde desteklenen beş dağıtımdan birini çalıştırıyorsa, halihazırdaki bir Linux sanal makinenize kurulur. rdc repo import-check komutu bir Linux sunucusunu SSH üzerinden, hiçbir şeyini değiştirmeden inceler. Bulduğu her Docker uygulaması veya sistem hizmeti için uygulamanın bir Rediacc deposuna taşınıp taşınamayacağını ya da bunu belirleyemediğini söyler. Taşınabilen uygulamalar için değişiklikleri ve komutları listeler. Podman, Kubernetes veya Docker Swarm’ı denetlemez. Konteyner dışındaki uygulamalar için önce bir konteyner gerekir. İşletim sistemi olduğu yerde kalır.",
           "link": "Taşıma rehberini okuyun"
         },
         "sources": {
@@ -12689,52 +12689,57 @@
       "deployOnPush": "Git'e push yaptığınızda dağıtır"
     },
     "values": {
-      "oneApp": "Veritabanı, dosyaları ve ayarlarıyla tek bir uygulama.",
-      "oneAppLimit": "Uygulama çalışırken alınırsa elektrik kesintisi sonrasındaki durumdur. Varsayılan olarak yalnızca bellekte tutulanlar birlikte gelmez.",
+      "oneApp": "Veritabanı, dosyaları ve bunların içinde tutulan ayarlarla tek bir uygulama.",
+      "oneAppLimit": "Rediacc'te saklanan gizli anahtarlar kopyalanmaz. Kopya uygulama çalışırken alınırsa elektrik kesintisi sonrasındaki durumdur. Varsayılan olarak yalnızca bellekte tutulanlar birlikte gelmez.",
       "serverDisk": "Sunucunun diski. Bağlı birimler dahil değildir.",
       "serverDiskVolumesApart": "Sunucunun diski. Bağlı birimler dahil değildir; onların kendi anlık görüntüleri vardır.",
       "serverVolumes": "Bir sunucunun tek diski veya tüm diskleri.",
       "sameServer": "Aynı sunucuda, aslının yanında. Kopyalar değiştirmedikleri diski paylaşır.",
       "sameServerLimit": "Çalışan her kopya kendi belleğine ve CPU'suna ihtiyaç duyar.",
+      "hetznerFiles": "Bir anlık görüntüyü indirmeye dair bir ifade bulamadık. Hetzner dokümantasyonu, dosyaların scp veya rsync ile nasıl kopyalanacağını gösterir.",
       "newServer": "Anlık görüntüden oluşturulan yeni bir sunucuda.",
+      "newServerOrRebuild": "Anlık görüntüden oluşturulan yeni bir sunucuda veya diskinin üzerine yazılan mevcut bir sunucuda.",
       "newServerOrDisk": "Yeni bir sunucuda veya mevcut bir sunucunuza bağlanan yeni bir diskten.",
-      "supportedServer": "Desteklenen bir Linux sunucusuna.",
+      "supportedServer": "Desteklenen beş Linux dağıtımından birini çalıştıran bir sunucuya.",
       "rsyncFiles": "Anlık görüntü olarak değil: anlık görüntüler indirilemez. DigitalOcean, dosyaları kopyalamak için rsync gibi araçlar önerir.",
       "exportImage": "Bir imajı sanal makine dosyası olarak dışa aktararak, sınırlamalarla. Örneğin şifreli anlık görüntülü imajlar dışa aktarılamaz.",
       "containersOnly": "Rediacc, Linux konteynerlerinde çalışan uygulamaları kopyalar.",
       "containersOnlyLimit": "İşletim sistemi, Windows ve konteyner dışındaki yazılımlar kapsanmaz.",
       "startAnyBackup": "Uygulamanın tamamı, yeni bir adla, aynı sunucuda aslının yanında veya başka bir sunucuda.",
-      "startAnyBackupLimit": "Yedek uygulama çalışırken alındıysa elektrik kesintisi sonrasındaki durumdur.",
+      "startAnyBackupLimit": "Önce yedek indirilir, bu nedenle büyük bir uygulama daha uzun sürer. Yedek uygulama çalışırken alındıysa elektrik kesintisi sonrasındaki durumdur.",
       "cometMachines": "Sanal makine olarak geri yüklenen makineler. Örneğin bir disk imajı yedeğinden Proxmox'a.",
-      "isolatedLab": "Yamaları ve yükseltmeleri test etmek için yalıtılmış bir laboratuvardaki veya dakikalar içinde kurtarılan makineler.",
+      "isolatedLab": "Dakikalar içinde kurtarılan makineler. Foundation sürümünden itibaren, yamaları ve yükseltmeleri test etmek için yalıtılmış bir laboratuvarda da.",
       "ec2AndTests": "Tüm bir EC2 sunucusu veya diğer AWS kaynakları. Test geri yüklemeleri zamanlanarak çalıştırılabilir.",
-      "anyLinuxServer": "Desteklenen bir Linux sunucusuna.",
-      "veeamClouds": "AWS, Azure, Google Cloud ve Oracle Cloud gibi ortamlara.",
-      "awsBackupRegions": "Diğer AWS bölgelerine. VMware makineleri VMware'e veya EC2'ye de geri dönebilir.",
+      "anyLinuxServer": "Desteklenen beş Linux dağıtımından birini çalıştıran bir sunucuya.",
+      "veeamClouds": "AWS, Azure ve Google Cloud gibi ortamlara. Oracle Cloud'a 13.2 sürümünden itibaren; tam destek yalnızca daha önce orada çalışmış makineler içindir.",
+      "awsBackupRegions": "Diğer AWS bölgelerine ve hesaplarına. VMware makineleri VMware'e veya EC2'ye de geri dönebilir.",
+      "awsBackupRegionsLimit": "AWS dışındaki Windows ve Linux sunucularının dosyaları, yeni bir EC2 sunucusuna değil, AWS aracısının kurulu olduğu bir sunucuya döner.",
       "cometOtherDevice": "Başka bir cihaza veya Proxmox, VMware ve Hyper-V arasında.",
       "linuxContainers": "Rediacc, Linux konteynerlerinde çalışan uygulamaları yedekler.",
       "linuxContainersLimit": "Yalnızca desteklenen Linux sistemlerinde.",
       "veeamProtects": "Sanal makineler, Windows ve Linux sunucuları, dizüstü bilgisayarlar ve dosya paylaşımları.",
-      "awsProtects": "AWS hizmetleri ile AWS dışındaki VMware makineleri, Windows ve Linux sunucuları.",
-      "cometProtects": "Windows, macOS ve Linux makineleri, sanal makineler ve Microsoft 365.",
+      "awsProtects": "EC2 sunucuları ve VMware makineleri (Windows dahil) ile diğer AWS hizmetleri. AWS dışındaki diğer Windows ve Linux sunucuları için yalnızca dosyalar, makinenin tamamı değil.",
+      "cometProtects": "Windows ve Linux makinelerinin tamamı, sanal makineler ve Microsoft 365. macOS'te dosya ve klasörler, makinenin tamamı değil.",
       "delayedDeletion": "Rediacc tarafından barındırılan yedeklemede silmeler varsayılan olarak {{days}} gün bekler ({{min}} ile {{max}} arası) ve o zamana kadar geri alınabilir.",
       "delayedDeletionLimit": "Depolamanın kendisi kilitli değildir; bir sahip veya yönetici bekleme süresinin dolmasını bekleyebilir.",
-      "hardenedRepository": "Güçlendirilmiş bir depoda (hardened repository).",
+      "hardenedRepository": "Güçlendirilmiş bir depoda (hardened repository), nesne depolamasında veya desteklenen yedekleme cihazlarında. Ücretsiz Community Edition'da yalnızca güçlendirilmiş bir depoda veya Veeam'in kendi bulut depolamasında.",
       "vaultLock": "AWS Backup Vault Lock ile.",
       "objectLock": "Destekleyen depolamada S3 Object Lock ile.",
       "copiedTogether": "Uygulama, veritabanı ve dosyalar birlikte.",
-      "copiedTogetherLimit": "Uygulama çalışırken kopyalanırsa elektrik kesintisi sonrasındaki durumdur.",
-      "cloneWithData": "Bir klon, adlandırılmış birimlerdeki verileri içerebilir. Çalışan uygulama kopyalanırken durur. Bind mount'lar ve ayrı veritabanları dahil değildir. Pull request önizlemesi verileri getirmez.",
-      "ploiStaging": "Bir staging sitesi. Ploi yalnızca dosyaları kopyalar, veritabanını kopyalamaz.",
-      "wholeAppSnapshot": "Uygulamanın tamamı: veritabanı, dosyalar ve ayarlar.",
-      "wholeAppSnapshotLimit": "Uygulama çalışırken alınırsa elektrik kesintisi sonrasındaki durumdur. Tamamen temiz bir kopya için önce uygulamayı durdurun.",
+      "copiedTogetherLimit": "Uygulama çalışırken kopyalanırsa elektrik kesintisi sonrasındaki durumdur. Kişisel veriler maskelenmeden gelir. Rediacc'te saklanan gizli anahtarların yeniden tanımlanması gerekir.",
+      "cloneWithData": "Bir klon, adlandırılmış birimlerdeki verileri içerebilir. Ayrı bir veritabanı kendi adımında klonlanır; verileri istek üzerine dahil edilir. Kopyalanan şey kopyalama sırasında durur. Bind mount'lar dahil değildir. Pull request önizlemesi verileri getirmez.",
+      "ploiCloneWithData": "Dosyalar için Pro ve Unlimited planlarında bir site klonu ve ücretli planlarda ayrı bir veritabanı klonu. WordPress sitelerinde tek bir klon ikisini birden alabilir.",
+      "wholeAppSnapshot": "Uygulamanın veritabanı ve dosyaları ile bunların içinde tutulan ayarlar.",
+      "wholeAppSnapshotLimit": "Rediacc'te saklanan gizli anahtarlar buna dahil değildir. Uygulama çalışırken alınırsa elektrik kesintisi sonrasındaki durumdur. Tamamen temiz bir kopya için önce uygulamayı durdurun.",
       "dumpsAndArchives": "Veritabanı yedekleri ve ayrı dosya arşivleri. Coolify, arşivleme sırasında değişen dosyaların tutarsız olabileceği konusunda uyarır ve önce konteynerleri durdurabilir.",
-      "forgeDatabaseBackups": "Business planında veritabanı yedekleri. Dosyalarla ilgili bir ifade bulamadık.",
+      "forgeDatabaseBackups": "Business planında kendi sunucularınızın veritabanı yedekleri. Forge'un ayrıca faturalanan yönetilen veritabanlarında her planda günlük yedek vardır. Site dosyalarıyla ilgili bir ifade bulamadık.",
+      "forgeManagedCopy": "Yönetilen bir veritabanının günlük yedeği yeni bir kümeye geri yüklenebilir. Dosyalarıyla birlikte bir site için Laravel Forge dokümantasyonunda bir ifade bulamadık.",
       "ploiBackups": "Pro ve Unlimited planlarında veritabanı yedekleri ve dosya yedekleri.",
       "oneCommandMove": "Tek komut, uygulamayı çalışırken kopyalar ve diğer sunucuda başlatır.",
-      "oneCommandMoveLimit": "Son değişiklikler için durur.",
-      "coolifyClone": "Aynı Coolify'ın başka bir sunucusunda, istek üzerine adlandırılmış birimlerle bir klon. Verileri kopyalanırken çalışan uygulama durur. Bind mount'lar kopyalanmaz.",
-      "ploiClone": "Pro ve Unlimited planlarında siteler başka sunuculara klonlanabilir.",
+      "oneCommandMoveLimit": "Son değişiklikler için durur. Başarılı bir taşımadan sonra, --keep-source verilmedikçe eski sunucudaki kopya silinir.",
+      "coolifyClone": "Bir uygulama, hizmet veya veritabanı, istek üzerine adlandırılmış birimlerle aynı Coolify'ın başka bir sunucusuna klonlanabilir. Verileri kopyalanırken durur. Bind mount'lar kopyalanmaz.",
+      "forgeMove": "Ubuntu 24.04 kullanan bir DigitalOcean sunucusunun tamamı Laravel VPS'e taşınabilir. Diğer taşımalar için Forge yeni bir sunucu kurup siteleri taşımayı önerir. Tek bir site için bir komut bulamadık.",
+      "ploiClone": "Pro ve Unlimited planlarında başka bir sunucuya site klonu. Veritabanları ikinci bir adımda klonlanır; WordPress sitelerinde aynı adımda.",
       "deployByCommand": "Dağıtım, çalıştırdığınız bir komut veya kendi pipeline'ınızdaki bir adımdır."
     },
     "items": {
@@ -12779,7 +12784,7 @@
       "compressedSize": "Sıkıştırılmış boyut üzerinden faturalanır.",
       "lastKept": "Son {{kept}} tanesi saklanır.",
       "ownUseOnly": "Yalnızca kendi kullanımınız içindir, başkalarına hizmet vermek için değil.",
-      "awsBackupCharges": "Asgari ücret ve kurulum ücreti yoktur. Geri yüklemeler ücretlidir.",
+      "awsBackupCharges": "Asgari ücret ve kurulum ücreti yoktur. Bir EC2 diskinin tamamını ılık depolamadan geri yüklemek ücretsizdir. Ondan tek tek dosya geri yüklemek GB başına {{amount}} tutar. Diğer bazı hizmetlerin geri yüklemeleri ücretlidir.",
       "pricePerMachine": "Her makine için de ücret alınır.",
       "ploiFree": "Bir site ve ayda {{deployments}} dağıtım."
     }

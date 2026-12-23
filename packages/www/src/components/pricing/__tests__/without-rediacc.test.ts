@@ -5,6 +5,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { PLAN_PRICING } from '@rediacc/shared/subscription';
 import { describe, expect, it } from 'vitest';
 import { HIDE_PRICE_DAYS } from '../../../data/market/age';
 import { COMPARISONS, type ComparisonId } from '../../../data/market/comparisons';
@@ -18,7 +19,7 @@ import { amountText, factWords, priceWords, sourceHref } from '../market-words';
 import { formattersFor } from '../plan-table-render';
 
 const read = (file: string) => readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8');
-const READ_ON = new Date('2026-12-22T12:00:00Z');
+const READ_ON = new Date('2026-12-23T12:00:00Z');
 const daysLater = (days: number) => new Date(READ_ON.getTime() + days * 86_400_000);
 const { t } = createTranslator('en');
 const fmt = formattersFor('en');
@@ -72,6 +73,27 @@ describe('what it must say', () => {
     const fact = FACTS.find((f) => f.tool === 'rediacc' && f.capability === 'locked-backups');
     expect(fact?.params?.days).toBe(constant('BACKUP_IMMUTABLE_DEFAULT_DAYS'));
     expect(fact?.params?.max).toBe(constant('BACKUP_IMMUTABLE_MAX_DAYS'));
+  });
+});
+
+describe('where others cost less', () => {
+  const professional = PLAN_PRICING.PROFESSIONAL.monthlyPriceCents / 100;
+  const backupShares = [PRICES['hetzner-backup'], PRICES['do-backup-weekly']];
+
+  it('a backup share of the server price reaches one license at the two sums the sentence names', () => {
+    for (const { amount } of backupShares) expect(amount).toBe(20);
+    expect(Math.round(professional / 0.2)).toBe(265);
+    expect(Math.round(PLAN_PRICING.PROFESSIONAL.annualPriceCents / 100 / 12 / 0.2)).toBe(229);
+  });
+
+  it('every Laravel Forge and Ploi plan is below Professional, so the sentence holds', () => {
+    const plans = Object.values(PRICES).filter(({ tool }) =>
+      ['laravel-forge', 'ploi'].includes(tool)
+    );
+    expect(plans).toHaveLength(7);
+    // Ploi charges in euros: a third off leaves room for any rate of the last twenty years.
+    for (const { amount, currency } of plans)
+      expect(amount).toBeLessThan(currency === 'USD' ? professional : professional * 0.67);
   });
 });
 

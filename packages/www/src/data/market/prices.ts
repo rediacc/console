@@ -100,6 +100,7 @@ export const PRICES = {
     currency: 'USD',
     unit: 'gb-month',
     noteKey: 'market.notes.awsBackupCharges',
+    noteAmount: 0.03,
     source: 'aws-backup-pricing',
   },
   'comet-self-hosted': {

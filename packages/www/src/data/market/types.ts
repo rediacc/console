@@ -99,6 +99,8 @@ export interface Price {
   /** A condition the reader needs beside the amount. */
   noteKey?: `market.notes.${string}`;
   noteParams?: Readonly<Record<string, number>>;
+  /** A second amount, `{{amount}}` in the note, in the currency of the price. */
+  noteAmount?: number;
   source: SourceId;
   alsoSources?: readonly SourceId[];
 }

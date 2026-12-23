@@ -69,7 +69,11 @@ export function priceWords(line: PriceLine, lang: string, t: Translate, fmt: For
     perMachine: amountText({ ...price, amount: price.perMachine ?? 0 }, lang),
     count: fmt.number(price.count ?? 1),
   });
-  return price.noteKey ? `${words} ${t(price.noteKey, figures(price.noteParams, fmt))}` : words;
+  if (!price.noteKey) return words;
+  const note = figures(price.noteParams, fmt);
+  if (price.noteAmount !== undefined)
+    note.amount = amountText({ ...price, amount: price.noteAmount }, lang);
+  return `${words} ${t(price.noteKey, note)}`;
 }
 
 /** Rediacc's own pages live under the language root; a vendor's address is used as it is. */

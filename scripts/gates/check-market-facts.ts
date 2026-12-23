@@ -61,12 +61,14 @@ const COPY_ROOTS = ['market', 'pages.pricing.without'];
 const NAMED_THINGS = new Set(
   `Rediacc Rediacc-hosted Professional Linux Windows VM Docker Compose Git VAT CPU GB US SSH Bind DigitalOcean's
    AWS EC2 Laravel VPS GiB Azure Google Cloud Oracle Proxmox VMware Hyper-V Microsoft S3 Object Lock Vault Backup
-   Business Pro Unlimited Community Edition N Virginia Frankfurt`
+   Business Pro Unlimited Community Edition N Virginia Frankfurt Ubuntu WordPress Podman Kubernetes
+   Swarm Foundation Free Oracle Cloud`
     .split(/\s+/)
     .filter(Boolean)
 );
 /** Digits that are part of a name. */
-const NAMES_WITH_DIGITS = /\bS3\b|\bEC2\b|\bMicrosoft 365\b/g;
+const NAMES_WITH_DIGITS =
+  /\bS3\b|\bEC2\b|\bMicrosoft 365\b|\bx86-64\b|\bUbuntu 24\.04\b|\b13\.2\b/g;
 
 interface LooseSource {
   url: string;

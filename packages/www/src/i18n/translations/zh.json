@@ -3336,7 +3336,7 @@
         "provider": {
           "tab": "提供商快照",
           "intro": "Rediacc 运行在这些提供商的服务器上。它并不取代它们。服务器及其账单仍归你。",
-          "cheaper": "如果只备份一两台小型服务器，提供商自带的备份比一个 Rediacc 许可证费用更低。"
+          "cheaper": "如果只是备份，提供商自带的备份通常费用更低。其价格为服务器价格的 {{percent}}，在你的服务器费用合计达到每月约 {{limit}}（如果按年向 Rediacc 付费，则约 {{limitAnnual}}）之前，备份费用都低于一个 Professional 许可证。"
         },
         "backup": {
           "tab": "备份产品",
@@ -3346,15 +3346,15 @@
         "panel": {
           "tab": "部署面板",
           "intro": "部署面板把你的代码放到服务器上。Rediacc 则复制、备份和迁移在那里运行的应用及其数据。",
-          "cheaper": "Coolify 在你自己的服务器上免费，Laravel Forge 的起价低于一个 Rediacc 许可证的价格。这三款都支持从 Git 部署。Rediacc 不支持。"
+          "cheaper": "Coolify 在你自己的服务器上免费，这里列出的每个 Laravel Forge 和 Ploi 方案都比 Rediacc Professional 便宜。这三款都支持从 Git 部署。Rediacc 不支持。"
         },
         "price": {
           "label": "标价。可能另加增值税。不含你的服务器费用。",
-          "rediacc": "Professional：每个许可证每月 {{monthly}} 或每年 {{annual}}。另有免费方案。"
+          "rediacc": "Professional：每个许可证每月 {{monthly}} 或每年 {{annual}}，一次用于一台机器，应用最大 {{proSize}} GB。免费账户支持最大 {{freeSize}} GB 的应用，不含托管备份：它备份到你自己的 S3 存储，或者由你把应用复制到你的另一台服务器。免费许可证不含备份存储。"
         },
         "vm": {
           "heading": "目前在用虚拟机？",
-          "body": "Rediacc 安装在你现有的 Linux 虚拟机上。命令 rdc repo import-check 通过 SSH 检查一台 Linux 服务器，不做任何更改。它会针对找到的每个应用说明该应用能否迁入 Rediacc 仓库，并为可迁入的应用列出所需的改动和命令。容器之外的应用需要先容器化。操作系统保持原样。",
+          "body": "如果你现有的 Linux 虚拟机在 x86-64 上运行五种受支持的发行版之一，Rediacc 就可以安装在上面。命令 rdc repo import-check 通过 SSH 检查一台 Linux 服务器，不做任何更改。对于找到的每个 Docker 应用或系统服务，它会说明该应用能否迁入 Rediacc 仓库，或者说明它无法判断。对于可迁移的应用，它会列出所需的改动和命令。它不检查 Podman、Kubernetes 或 Docker Swarm。容器之外的应用需要先容器化。操作系统保持原样。",
           "link": "阅读迁移指南"
         },
         "sources": {
@@ -12568,52 +12568,57 @@
       "deployOnPush": "推送到 Git 时部署"
     },
     "values": {
-      "oneApp": "一个应用连同其数据库、文件和设置。",
-      "oneAppLimit": "在应用运行时生成的副本，相当于断电后的状态。默认情况下，仅保存在内存中的内容不会一并带走。",
+      "oneApp": "一个应用连同其数据库和文件，以及其中保存的设置。",
+      "oneAppLimit": "保存在 Rediacc 中的密钥不会被复制。在应用运行时生成的副本，相当于断电后的状态。默认情况下，仅保存在内存中的内容不会一并带走。",
       "serverDisk": "服务器的磁盘。不包括附加的卷。",
       "serverDiskVolumesApart": "服务器的磁盘。不包括附加的卷；附加卷有单独的快照。",
       "serverVolumes": "一块磁盘，或一台服务器的全部磁盘。",
       "sameServer": "在同一台服务器上，与原应用并存。副本共享未更改部分的磁盘数据。",
       "sameServerLimit": "每个运行中的副本都需要自己的内存和 CPU。",
+      "hetznerFiles": "我们未找到关于下载快照的说明。Hetzner 的文档介绍了如何用 scp 或 rsync 复制文件。",
       "newServer": "在由快照创建的新服务器上。",
+      "newServerOrRebuild": "在由快照创建的新服务器上，或在现有服务器上，其磁盘会被覆盖。",
       "newServerOrDisk": "在新服务器上，或在挂载到现有服务器的新磁盘上。",
-      "supportedServer": "到受支持的 Linux 服务器。",
+      "supportedServer": "到运行五种受支持的 Linux 发行版之一的服务器。",
       "rsyncFiles": "无法以快照形式迁移：快照不能下载。DigitalOcean 建议使用 rsync 等工具复制文件。",
       "exportImage": "可将映像导出为虚拟机文件，但有限制。例如，带有加密快照的映像无法导出。",
       "containersOnly": "Rediacc 复制在 Linux 容器中运行的应用。",
       "containersOnlyLimit": "操作系统、Windows 以及容器之外的软件不在覆盖范围内。",
       "startAnyBackup": "整个应用，使用新名称，在同一台服务器上与原应用并存，或在另一台服务器上。",
-      "startAnyBackupLimit": "如果备份是在应用运行时生成的，则为断电后的状态。",
+      "startAnyBackupLimit": "备份需要先下载，因此大型应用耗时更长。如果备份是在应用运行时生成的，则为断电后的状态。",
       "cometMachines": "机器，以虚拟机形式恢复。例如，将磁盘映像备份恢复到 Proxmox 中。",
-      "isolatedLab": "机器：在隔离实验环境中测试补丁和升级，或在数分钟内恢复。",
+      "isolatedLab": "机器：可在数分钟内恢复。Foundation 版及以上还可在隔离实验环境中测试补丁和升级。",
       "ec2AndTests": "整台 EC2 服务器或其他 AWS 资源。测试恢复可按计划运行。",
-      "anyLinuxServer": "到受支持的 Linux 服务器。",
-      "veeamClouds": "到 AWS、Azure、Google Cloud 和 Oracle Cloud 等。",
-      "awsBackupRegions": "到其他 AWS 区域。VMware 机器也可以恢复回 VMware，或恢复到 EC2。",
+      "anyLinuxServer": "到运行五种受支持的 Linux 发行版之一的服务器。",
+      "veeamClouds": "到 AWS、Azure 和 Google Cloud 等。到 Oracle Cloud 从 13.2 版起支持，且仅对原先就在其上运行的机器提供完全支持。",
+      "awsBackupRegions": "到其他 AWS 区域和账户。VMware 机器也可以恢复回 VMware，或恢复到 EC2。",
+      "awsBackupRegionsLimit": "AWS 之外的 Windows 和 Linux 服务器的文件只能恢复到装有 AWS 代理的服务器，不能恢复到新的 EC2 服务器。",
       "cometOtherDevice": "到另一台设备，或在 Proxmox、VMware 和 Hyper-V 之间。",
       "linuxContainers": "Rediacc 备份在 Linux 容器中运行的应用。",
       "linuxContainersLimit": "仅限受支持的 Linux 系统。",
       "veeamProtects": "虚拟机、Windows 和 Linux 服务器、笔记本电脑和文件共享。",
-      "awsProtects": "AWS 服务，以及 AWS 之外的 VMware 机器、Windows 和 Linux 服务器。",
-      "cometProtects": "Windows、macOS 和 Linux 机器、虚拟机以及 Microsoft 365。",
+      "awsProtects": "EC2 服务器和 VMware 机器（含 Windows），以及其他 AWS 服务。对于 AWS 之外的其他 Windows 和 Linux 服务器，仅限文件，而非整台机器。",
+      "cometProtects": "Windows 和 Linux 整机、虚拟机以及 Microsoft 365。在 macOS 上仅限文件和文件夹，而非整台机器。",
       "delayedDeletion": "在 Rediacc 托管的备份中，删除默认等待 {{days}} 天（{{min}} 至 {{max}}）后执行，在此之前可以撤销。",
       "delayedDeletionLimit": "存储本身并未锁定，所有者或管理员可以等到等待期结束。",
-      "hardenedRepository": "在强化存储库（hardened repository）上。",
+      "hardenedRepository": "在强化存储库（hardened repository）、对象存储或受支持的备份一体机上。在免费的 Community Edition 中，仅限强化存储库或 Veeam 自己的云存储。",
       "vaultLock": "通过 AWS Backup Vault Lock。",
       "objectLock": "通过 S3 Object Lock，需使用支持该功能的存储。",
       "copiedTogether": "应用、数据库和文件一起复制。",
-      "copiedTogetherLimit": "在应用运行时复制，得到的是断电后的状态。",
-      "cloneWithData": "克隆可以包含命名卷中的数据。复制期间，运行中的应用会停止。不包括绑定挂载和独立的数据库。拉取请求预览不会带上数据。",
-      "ploiStaging": "预发布站点。Ploi 只复制文件，不复制数据库。",
-      "wholeAppSnapshot": "整个应用：数据库、文件和设置。",
-      "wholeAppSnapshotLimit": "在应用运行时生成的备份，是断电后的状态。如需完全干净的副本，请先停止应用。",
+      "copiedTogetherLimit": "在应用运行时复制，得到的是断电后的状态。个人数据会原样带走，不做脱敏。保存在 Rediacc 中的密钥必须重新设置。",
+      "cloneWithData": "克隆可以包含命名卷中的数据。独立的数据库需单独一步克隆，可按需包含其数据。复制期间，被复制的对象会停止。不包括绑定挂载。拉取请求预览不会带上数据。",
+      "ploiCloneWithData": "文件通过站点克隆复制（Pro 和 Unlimited 方案），数据库通过单独的数据库克隆复制（付费方案）。对于 WordPress 站点，一次克隆即可带上两者。",
+      "wholeAppSnapshot": "应用的数据库和文件，以及其中保存的设置。",
+      "wholeAppSnapshotLimit": "保存在 Rediacc 中的密钥不包含在内。在应用运行时生成的备份，是断电后的状态。如需完全干净的副本，请先停止应用。",
       "dumpsAndArchives": "数据库备份，以及单独的文件归档。Coolify 提示，归档期间发生更改的文件可能不一致，并且可以先停止容器。",
-      "forgeDatabaseBackups": "数据库备份，Business 方案提供。我们未找到关于文件的说明。",
+      "forgeDatabaseBackups": "你自己服务器的数据库备份，Business 方案提供。Forge 的托管数据库单独计费，所有方案都有每日备份。我们未找到关于站点文件的说明。",
+      "forgeManagedCopy": "托管数据库的每日备份可以恢复到一个新集群。对于带文件的站点，我们未在 Laravel Forge 的文档中找到说明。",
       "ploiBackups": "数据库备份和文件备份，Pro 和 Unlimited 方案提供。",
       "oneCommandMove": "一条命令即可在应用运行时复制它，并在另一台服务器上启动。",
-      "oneCommandMoveLimit": "同步最后的改动时，应用会停止。",
-      "coolifyClone": "克隆到同一 Coolify 中的另一台服务器，可按需包含命名卷。复制数据时，运行中的应用会停止。不复制绑定挂载。",
-      "ploiClone": "站点可以克隆到其他服务器，Pro 和 Unlimited 方案提供。",
+      "oneCommandMoveLimit": "同步最后的改动时，应用会停止。迁移成功后，除非指定 --keep-source，否则旧服务器上的副本会被删除。",
+      "coolifyClone": "应用、服务或数据库可以克隆到同一 Coolify 中的另一台服务器，可按需包含命名卷。复制数据时，它会停止。不复制绑定挂载。",
+      "forgeMove": "运行 Ubuntu 24.04 的整台 DigitalOcean 服务器可以迁移到 Laravel VPS。对于其他迁移，Forge 建议新建服务器并迁移站点。我们未找到针对单个站点的命令。",
+      "ploiClone": "将站点克隆到另一台服务器（Pro 和 Unlimited 方案）。数据库在第二步中克隆；WordPress 站点则在同一步中完成。",
       "deployByCommand": "部署是你运行的一条命令，或你自己流水线中的一个步骤。"
     },
     "items": {
@@ -12658,7 +12663,7 @@
       "compressedSize": "按压缩后的大小计费。",
       "lastKept": "保留最近 {{kept}} 份。",
       "ownUseOnly": "仅限自用，不得用于向他人提供服务。",
-      "awsBackupCharges": "无最低消费，无开通费。恢复会收费。",
+      "awsBackupCharges": "无最低消费，无开通费。从温存储恢复整个 EC2 磁盘免费。从中恢复单个文件每 GB 收费 {{amount}}。部分其他服务的恢复会收费。",
       "pricePerMachine": "每台机器另行收费。",
       "ploiFree": "一个站点，每月 {{deployments}} 次部署。"
     }

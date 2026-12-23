@@ -48,7 +48,7 @@ export const FACTS: readonly Fact[] = [
     tool: 'hetzner-cloud',
     capability: 'run-a-copy',
     value: 'worded',
-    textKey: 'market.values.newServer',
+    textKey: 'market.values.newServerOrRebuild',
     source: 'hetzner-snapshots',
   },
   {
@@ -79,8 +79,10 @@ export const FACTS: readonly Fact[] = [
   {
     tool: 'hetzner-cloud',
     capability: 'move-provider',
-    value: 'not-stated',
+    value: 'worded',
+    textKey: 'market.values.hetznerFiles',
     source: 'hetzner-snapshots',
+    alsoSources: ['hetzner-copy-files'],
   },
   {
     tool: 'digitalocean',
@@ -95,6 +97,7 @@ export const FACTS: readonly Fact[] = [
     value: 'yes',
     textKey: 'market.values.exportImage',
     source: 'aws-image-export',
+    alsoSources: ['aws-image-export-limits'],
   },
 
   // Copying the whole machine
@@ -140,8 +143,8 @@ export const FACTS: readonly Fact[] = [
     capability: 'start-from-backup',
     value: 'worded',
     textKey: 'market.values.isolatedLab',
-    source: 'veeam-sandbox',
-    alsoSources: ['veeam-instant-recovery'],
+    source: 'veeam-instant-recovery',
+    alsoSources: ['veeam-sandbox', 'veeam-editions'],
   },
   {
     tool: 'aws-backup',
@@ -174,14 +177,16 @@ export const FACTS: readonly Fact[] = [
     value: 'worded',
     textKey: 'market.values.veeamClouds',
     source: 'veeam-community',
+    alsoSources: ['veeam-13-2'],
   },
   {
     tool: 'aws-backup',
     capability: 'restore-elsewhere',
     value: 'worded',
     textKey: 'market.values.awsBackupRegions',
+    limitKey: 'market.values.awsBackupRegionsLimit',
     source: 'aws-backup-overview',
-    alsoSources: ['aws-backup-vm'],
+    alsoSources: ['aws-backup-vm', 'aws-backup-servers'],
   },
   {
     tool: 'comet',
@@ -215,13 +220,15 @@ export const FACTS: readonly Fact[] = [
     value: 'yes',
     textKey: 'market.values.awsProtects',
     source: 'aws-backup-overview',
+    alsoSources: ['aws-backup-servers'],
   },
   {
     tool: 'comet',
     capability: 'protects',
     value: 'yes',
     textKey: 'market.values.cometProtects',
-    source: 'comet-features',
+    source: 'comet-disk-image',
+    alsoSources: ['comet-files', 'comet-features'],
   },
 
   // Backups locked against deletion
@@ -239,7 +246,8 @@ export const FACTS: readonly Fact[] = [
     capability: 'locked-backups',
     value: 'yes',
     textKey: 'market.values.hardenedRepository',
-    source: 'veeam-hardened',
+    source: 'veeam-immutability',
+    alsoSources: ['veeam-editions'],
   },
   {
     tool: 'aws-backup',
@@ -272,20 +280,23 @@ export const FACTS: readonly Fact[] = [
     value: 'worded',
     textKey: 'market.values.cloneWithData',
     source: 'coolify-clone',
-    alsoSources: ['coolify-previews'],
+    alsoSources: ['coolify-clone-database', 'coolify-previews'],
   },
   {
     tool: 'laravel-forge',
     capability: 'copy-with-data',
-    value: 'not-stated',
-    source: 'forge-introduction',
+    value: 'worded',
+    textKey: 'market.values.forgeManagedCopy',
+    source: 'forge-managed-databases',
+    alsoSources: ['forge-introduction'],
   },
   {
     tool: 'ploi',
     capability: 'copy-with-data',
     value: 'worded',
-    textKey: 'market.values.ploiStaging',
-    source: 'ploi-staging',
+    textKey: 'market.values.ploiCloneWithData',
+    source: 'ploi-clone-site',
+    alsoSources: ['ploi-clone-database'],
   },
 
   // What a backup holds
@@ -312,6 +323,7 @@ export const FACTS: readonly Fact[] = [
     value: 'worded',
     textKey: 'market.values.forgeDatabaseBackups',
     source: 'forge-database-backups',
+    alsoSources: ['forge-managed-databases', 'forge-pricing'],
   },
   {
     tool: 'ploi',
@@ -337,19 +349,23 @@ export const FACTS: readonly Fact[] = [
     value: 'worded',
     textKey: 'market.values.coolifyClone',
     source: 'coolify-clone',
+    alsoSources: ['coolify-clone-service', 'coolify-clone-database'],
   },
   {
     tool: 'laravel-forge',
     capability: 'move-server',
-    value: 'not-stated',
-    source: 'forge-introduction',
+    value: 'worded',
+    textKey: 'market.values.forgeMove',
+    source: 'forge-laravel-vps',
+    alsoSources: ['forge-servers'],
   },
   {
     tool: 'ploi',
     capability: 'move-server',
     value: 'worded',
     textKey: 'market.values.ploiClone',
-    source: 'ploi-pricing',
+    source: 'ploi-clone-site',
+    alsoSources: ['ploi-clone-database'],
   },
 
   // Deploying on a push to Git

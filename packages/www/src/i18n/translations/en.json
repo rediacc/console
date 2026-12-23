@@ -1503,7 +1503,7 @@
         "provider": {
           "tab": "Provider snapshots",
           "intro": "Rediacc runs on servers from these providers. It does not replace them. You keep the server and its bill.",
-          "cheaper": "For backups of one or two small servers, the provider's own backups cost less than a Rediacc license."
+          "cheaper": "For backups alone, the provider's own backups usually cost less. At {{percent}} of the server price, they stay below one Professional license until your servers cost about {{limit}} a month together, or about {{limitAnnual}} if you pay Rediacc by the year."
         },
         "backup": {
           "tab": "Backup products",
@@ -1513,15 +1513,15 @@
         "panel": {
           "tab": "Deploy panels",
           "intro": "A deploy panel puts your code on a server. Rediacc copies, backs up and moves the app that runs there, with its data.",
-          "cheaper": "Coolify is free on your own server, and Laravel Forge starts below the price of a Rediacc license. All three deploy from Git. Rediacc does not."
+          "cheaper": "Coolify is free on your own server, and every Laravel Forge and Ploi plan listed here costs less than Rediacc Professional. All three deploy from Git. Rediacc does not."
         },
         "price": {
           "label": "List price. VAT may be added. Your server is not included.",
-          "rediacc": "Professional: {{monthly}} a month or {{annual}} a year per license. Free plans exist."
+          "rediacc": "Professional: {{monthly}} a month or {{annual}} a year per license, for one machine at a time and apps up to {{proSize}} GB. The Free account takes apps up to {{freeSize}} GB and has no hosted backup: it backs up to your own S3 storage, or you copy apps to another of your servers. The Free license has no backup storage."
         },
         "vm": {
           "heading": "On virtual machines today?",
-          "body": "Rediacc installs on the Linux virtual machine you already have. The command rdc repo import-check looks at a Linux server over SSH without changing it. For each app it finds, it says whether the app can move into a Rediacc repository, and lists the changes and commands for those that can. Apps outside containers need a container first. The operating system stays where it is.",
+          "body": "Rediacc installs on a Linux virtual machine you already have, if it runs one of the five supported distributions on x86-64. The command rdc repo import-check looks at a Linux server over SSH without changing it. For each Docker app or system service it finds, it says whether the app can move into a Rediacc repository, or that it could not tell. For apps that can move, it lists the changes and the commands. It does not check Podman, Kubernetes or Docker Swarm. Apps outside containers need a container first. The operating system stays where it is.",
           "link": "Read the migration guide"
         },
         "sources": {
@@ -12642,52 +12642,57 @@
       "deployOnPush": "Deploys when you push to Git"
     },
     "values": {
-      "oneApp": "One app with its database, files and settings.",
-      "oneAppLimit": "Taken while the app runs, it is the state after a power cut. By default, what is held only in memory does not come along.",
+      "oneApp": "One app with its database and files, and the settings kept in them.",
+      "oneAppLimit": "Secrets stored in Rediacc are not copied. Taken while the app runs, the copy is the state after a power cut. By default, what is held only in memory does not come along.",
       "serverDisk": "The server's disk. Attached volumes are not included.",
       "serverDiskVolumesApart": "The server's disk. Attached volumes are not included; they have their own snapshots.",
       "serverVolumes": "One disk, or all disks of one server.",
       "sameServer": "On the same server, beside the original. Copies share the disk they have not changed.",
       "sameServerLimit": "Each running copy needs its own memory and CPU.",
+      "hetznerFiles": "We found no statement on downloading a snapshot. Hetzner's docs show how to copy the files with scp or rsync.",
       "newServer": "On a new server made from the snapshot.",
+      "newServerOrRebuild": "On a new server made from the snapshot, or on an existing server, whose disk is overwritten.",
       "newServerOrDisk": "On a new server, or from a new disk attached to a server you have.",
-      "supportedServer": "To a supported Linux server.",
+      "supportedServer": "To a server with one of the five supported Linux distributions.",
       "rsyncFiles": "Not as a snapshot: snapshots cannot be downloaded. DigitalOcean suggests tools such as rsync to copy the files.",
       "exportImage": "By exporting an image as a VM file, with limits. For example, images with encrypted snapshots cannot be exported.",
       "containersOnly": "Rediacc copies apps that run in Linux containers.",
       "containersOnlyLimit": "The operating system, Windows and software outside containers are not covered.",
       "startAnyBackup": "The whole app, under a new name, beside the original on the same server or on another one.",
-      "startAnyBackupLimit": "If the backup was taken while the app ran, it is the state after a power cut.",
+      "startAnyBackupLimit": "The backup is downloaded first, so a large app takes longer. If it was taken while the app ran, it is the state after a power cut.",
       "cometMachines": "Machines, restored as virtual machines. For example, a disk image backup into Proxmox.",
-      "isolatedLab": "Machines, in an isolated lab to test patches and upgrades, or recovered in minutes.",
+      "isolatedLab": "Machines, recovered in minutes. From the Foundation edition up, also in an isolated lab to test patches and upgrades.",
       "ec2AndTests": "A whole EC2 server or other AWS resources. Test restores can run on a schedule.",
-      "anyLinuxServer": "To a supported Linux server.",
-      "veeamClouds": "To AWS, Azure, Google Cloud and Oracle Cloud, among others.",
-      "awsBackupRegions": "To other AWS regions. VMware machines can also go back to VMware, or to EC2.",
+      "anyLinuxServer": "To a server with one of the five supported Linux distributions.",
+      "veeamClouds": "To AWS, Azure and Google Cloud, among others. To Oracle Cloud from version 13.2, fully supported only for machines that ran there before.",
+      "awsBackupRegions": "To other AWS regions and accounts. VMware machines can also go back to VMware, or to EC2.",
+      "awsBackupRegionsLimit": "Files of Windows and Linux servers outside AWS go back to a server with the AWS agent, not to a new EC2 server.",
       "cometOtherDevice": "To another device, or between Proxmox, VMware and Hyper-V.",
       "linuxContainers": "Rediacc backs up apps that run in Linux containers.",
       "linuxContainersLimit": "Only on supported Linux systems.",
       "veeamProtects": "Virtual machines, Windows and Linux servers, laptops and file shares.",
-      "awsProtects": "AWS services, and VMware machines, Windows and Linux servers outside AWS.",
-      "cometProtects": "Windows, macOS and Linux machines, virtual machines and Microsoft 365.",
+      "awsProtects": "EC2 servers and VMware machines, Windows included, and other AWS services. For other Windows and Linux servers outside AWS, the files only, not the whole machine.",
+      "cometProtects": "Whole Windows and Linux machines, virtual machines and Microsoft 365. On macOS, files and folders, not the whole machine.",
       "delayedDeletion": "In Rediacc-hosted backup, deletes wait {{days}} days by default ({{min}} to {{max}}) and can be undone until then.",
       "delayedDeletionLimit": "The storage itself is not locked, and an owner or admin can wait it out.",
-      "hardenedRepository": "On a hardened repository.",
+      "hardenedRepository": "On a hardened repository, object storage or supported backup appliances. In the free Community Edition, only on a hardened repository or in Veeam's own cloud storage.",
       "vaultLock": "With AWS Backup Vault Lock.",
       "objectLock": "With S3 Object Lock, on storage that supports it.",
       "copiedTogether": "App, database and files together.",
-      "copiedTogetherLimit": "Copied while the app runs, it is the state after a power cut.",
-      "cloneWithData": "A clone can include the data in named volumes. The running app stops while it is copied. Bind mounts and separate databases are not included. A pull request preview does not bring the data.",
-      "ploiStaging": "A staging site. Ploi copies the files only, not the database.",
-      "wholeAppSnapshot": "The whole app: database, files and settings.",
-      "wholeAppSnapshotLimit": "Taken while the app runs, it is the state after a power cut. Stop the app first for a fully clean copy.",
+      "copiedTogetherLimit": "Copied while the app runs, it is the state after a power cut. Personal data comes along unmasked. Secrets stored in Rediacc must be set again.",
+      "cloneWithData": "A clone can include the data in named volumes. A separate database is cloned in its own step, with its data on request. What is copied stops during the copy. Bind mounts are not included. A pull request preview does not bring the data.",
+      "ploiCloneWithData": "A site clone for the files, on the Pro and Unlimited plans, and a separate database clone, on the paid plans. For WordPress sites, one clone can take both.",
+      "wholeAppSnapshot": "The app's database and files, and the settings kept in them.",
+      "wholeAppSnapshotLimit": "Secrets stored in Rediacc are not in it. Taken while the app runs, it is the state after a power cut. Stop the app first for a fully clean copy.",
       "dumpsAndArchives": "Database backups, and separate file archives. Coolify warns that files changed during an archive can be inconsistent, and can stop the containers first.",
-      "forgeDatabaseBackups": "Database backups, on the Business plan. We found no statement on files.",
+      "forgeDatabaseBackups": "Database backups of your own servers, on the Business plan. Forge's managed databases, billed separately, have daily backups on every plan. We found no statement on site files.",
+      "forgeManagedCopy": "A daily backup of a managed database can be restored to a new cluster. For a site with its files, we found no statement in Laravel Forge's docs.",
       "ploiBackups": "Database backups and file backups, on the Pro and Unlimited plans.",
       "oneCommandMove": "One command copies it while it runs and starts it on the other server.",
-      "oneCommandMoveLimit": "It stops for the last changes.",
-      "coolifyClone": "A clone on another server of the same Coolify, with named volumes on request. A running app stops while its data is copied. Bind mounts are not copied.",
-      "ploiClone": "Sites can be cloned to other servers, on the Pro and Unlimited plans.",
+      "oneCommandMoveLimit": "It stops for the last changes. After a successful move, the copy on the old server is deleted unless --keep-source is given.",
+      "coolifyClone": "An app, a service or a database can be cloned to another server of the same Coolify, with named volumes on request. It stops while its data is copied. Bind mounts are not copied.",
+      "forgeMove": "A whole DigitalOcean server with Ubuntu 24.04 can be migrated to Laravel VPS. For other moves, Forge advises a new server and moving the sites. We found no command for a single site.",
+      "ploiClone": "A site clone to another server, on the Pro and Unlimited plans. Databases are cloned in a second step; for WordPress sites in the same one.",
       "deployByCommand": "A deploy is a command you run, or a step in your own pipeline."
     },
     "items": {
@@ -12732,7 +12737,7 @@
       "compressedSize": "Billed on the compressed size.",
       "lastKept": "The last {{kept}} are kept.",
       "ownUseOnly": "For your own use only, not for services to others.",
-      "awsBackupCharges": "No minimum fee and no setup charge. Restores are charged.",
+      "awsBackupCharges": "No minimum fee and no setup charge. Restoring a whole EC2 disk from warm storage is free. Restoring single files from it costs {{amount}} per GB. Restores of some other services are charged.",
       "pricePerMachine": "Each machine is charged too.",
       "ploiFree": "One site and {{deployments}} deployments a month."
     }

@@ -3358,7 +3358,7 @@
         "provider": {
           "tab": "제공업체 스냅샷",
           "intro": "Rediacc는 이들 제공업체의 서버에서 실행돼요. 제공업체를 대체하지 않아요. 서버와 그 요금은 그대로예요.",
-          "cheaper": "작은 서버 한두 대의 백업이라면 제공업체의 자체 백업이 Rediacc 라이선스보다 저렴해요."
+          "cheaper": "백업만 필요하다면 보통 제공업체의 자체 백업이 더 저렴해요. 서버 가격의 {{percent}}가 요금이라서, 서버 비용이 모두 합해 월 약 {{limit}}(Rediacc를 연간 결제하면 약 {{limitAnnual}})이 될 때까지는 Professional 라이선스 하나보다 적게 들어요."
         },
         "backup": {
           "tab": "백업 제품",
@@ -3368,15 +3368,15 @@
         "panel": {
           "tab": "배포 패널",
           "intro": "배포 패널은 코드를 서버에 올려요. Rediacc는 거기서 실행되는 앱을 데이터와 함께 복사하고 백업하고 옮겨요.",
-          "cheaper": "Coolify는 내 서버에서 무료이고, Laravel Forge는 Rediacc 라이선스 가격보다 낮은 가격부터 시작해요. 세 가지 모두 Git에서 배포해요. Rediacc는 그렇지 않아요."
+          "cheaper": "Coolify는 내 서버에서 무료이고, 여기에 나열한 Laravel Forge와 Ploi 플랜은 모두 Rediacc Professional보다 저렴해요. 세 가지 모두 Git에서 배포해요. Rediacc는 그렇지 않아요."
         },
         "price": {
           "label": "정가예요. VAT가 추가될 수 있어요. 서버 비용은 포함되지 않아요.",
-          "rediacc": "Professional: 라이선스당 월 {{monthly}} 또는 연 {{annual}}. 무료 플랜도 있어요."
+          "rediacc": "Professional: 라이선스당 월 {{monthly}} 또는 연 {{annual}}이며, 한 번에 머신 한 대와 최대 {{proSize}} GB의 앱이 대상이에요. 무료 계정은 최대 {{freeSize}} GB의 앱을 지원하고 호스팅 백업은 없어요. 자신의 S3 스토리지에 백업하거나, 자신의 다른 서버로 앱을 복사해요. 무료 라이선스에는 백업 스토리지가 없어요."
         },
         "vm": {
           "heading": "지금 가상 머신을 쓰고 있나요?",
-          "body": "Rediacc는 이미 있는 Linux 가상 머신에 설치돼요. rdc repo import-check 명령은 SSH로 Linux 서버를 아무것도 바꾸지 않고 살펴봐요. 발견한 앱마다 Rediacc 저장소로 옮길 수 있는지 알려 주고, 옮길 수 있는 앱에는 필요한 변경 사항과 명령을 나열해요. 컨테이너 밖의 앱은 먼저 컨테이너화해야 해요. 운영 체제는 그대로 있어요.",
+          "body": "Rediacc는 이미 있는 Linux 가상 머신이 x86-64에서 지원되는 다섯 가지 배포판 중 하나를 실행하면 그 머신에 설치돼요. rdc repo import-check 명령은 SSH로 Linux 서버를 아무것도 바꾸지 않고 살펴봐요. 발견한 Docker 앱이나 시스템 서비스마다 Rediacc 저장소로 옮길 수 있는지, 또는 판단할 수 없었는지 알려 줘요. 옮길 수 있는 앱에는 필요한 변경 사항과 명령을 나열해요. Podman, Kubernetes, Docker Swarm은 검사하지 않아요. 컨테이너 밖의 앱은 먼저 컨테이너화해야 해요. 운영 체제는 그대로 있어요.",
           "link": "마이그레이션 가이드 읽기"
         },
         "sources": {
@@ -12636,52 +12636,57 @@
       "deployOnPush": "Git에 푸시하면 배포"
     },
     "values": {
-      "oneApp": "데이터베이스, 파일, 설정을 포함한 앱 하나.",
-      "oneAppLimit": "앱 실행 중에 만들면 전원이 끊긴 뒤의 상태가 돼요. 기본적으로 메모리에만 있는 내용은 함께 가져오지 않아요.",
+      "oneApp": "데이터베이스와 파일, 그리고 그 안에 저장된 설정을 포함한 앱 하나.",
+      "oneAppLimit": "Rediacc에 저장된 시크릿은 복사되지 않아요. 앱 실행 중에 만들면 복사본은 전원이 끊긴 뒤의 상태가 돼요. 기본적으로 메모리에만 있는 내용은 함께 가져오지 않아요.",
       "serverDisk": "서버의 디스크. 연결된 볼륨은 포함되지 않아요.",
       "serverDiskVolumesApart": "서버의 디스크. 연결된 볼륨은 포함되지 않으며, 볼륨은 별도의 스냅샷이 있어요.",
       "serverVolumes": "디스크 하나 또는 서버 한 대의 모든 디스크.",
       "sameServer": "같은 서버에서 원본 옆에. 복사본은 바뀌지 않은 디스크 부분을 공유해요.",
       "sameServerLimit": "실행 중인 복사본마다 자체 메모리와 CPU가 필요해요.",
+      "hetznerFiles": "스냅샷 다운로드에 관한 설명은 찾지 못했어요. Hetzner 문서는 scp나 rsync로 파일을 복사하는 방법을 보여 줘요.",
       "newServer": "스냅샷으로 만든 새 서버에서.",
+      "newServerOrRebuild": "스냅샷으로 만든 새 서버에서, 또는 기존 서버에서. 기존 서버의 디스크는 덮어써져요.",
       "newServerOrDisk": "새 서버에서, 또는 기존 서버에 연결한 새 디스크에서.",
-      "supportedServer": "지원되는 Linux 서버로.",
+      "supportedServer": "지원되는 다섯 가지 Linux 배포판 중 하나를 갖춘 서버로.",
       "rsyncFiles": "스냅샷 형태로는 불가능해요. 스냅샷은 다운로드할 수 없어요. DigitalOcean은 rsync 같은 도구로 파일을 복사하도록 안내해요.",
       "exportImage": "이미지를 VM 파일로 내보내서 옮길 수 있지만 제한이 있어요. 예를 들어 암호화된 스냅샷이 있는 이미지는 내보낼 수 없어요.",
       "containersOnly": "Rediacc는 Linux 컨테이너에서 실행되는 앱을 복사해요.",
       "containersOnlyLimit": "운영 체제, Windows, 컨테이너 밖의 소프트웨어는 포함되지 않아요.",
       "startAnyBackup": "앱 전체를 새 이름으로, 같은 서버의 원본 옆이나 다른 서버에서.",
-      "startAnyBackupLimit": "앱 실행 중에 만든 백업이라면 전원이 끊긴 뒤의 상태예요.",
+      "startAnyBackupLimit": "백업을 먼저 다운로드하므로 큰 앱은 더 오래 걸려요. 앱 실행 중에 만든 백업이라면 전원이 끊긴 뒤의 상태예요.",
       "cometMachines": "머신을 가상 머신으로 복원. 예: 디스크 이미지 백업을 Proxmox로.",
-      "isolatedLab": "머신. 패치와 업그레이드를 시험하는 격리된 랩에서, 또는 몇 분 안에 복구.",
+      "isolatedLab": "머신을 몇 분 안에 복구. Foundation 에디션부터는 패치와 업그레이드를 시험하는 격리된 랩에서도 가능.",
       "ec2AndTests": "EC2 서버 전체 또는 기타 AWS 리소스. 테스트 복원은 일정에 따라 실행할 수 있어요.",
-      "anyLinuxServer": "지원되는 Linux 서버로.",
-      "veeamClouds": "AWS, Azure, Google Cloud, Oracle Cloud 등으로.",
-      "awsBackupRegions": "다른 AWS 리전으로. VMware 머신은 VMware로 되돌리거나 EC2로도 복원할 수 있어요.",
+      "anyLinuxServer": "지원되는 다섯 가지 Linux 배포판 중 하나를 갖춘 서버로.",
+      "veeamClouds": "AWS, Azure, Google Cloud 등으로. Oracle Cloud로는 버전 13.2부터 가능하며, 이전에 거기서 실행되던 머신만 완전히 지원돼요.",
+      "awsBackupRegions": "다른 AWS 리전과 계정으로. VMware 머신은 VMware로 되돌리거나 EC2로도 복원할 수 있어요.",
+      "awsBackupRegionsLimit": "AWS 외부의 Windows 및 Linux 서버 파일은 AWS 에이전트가 있는 서버로 복원되며, 새 EC2 서버로는 복원되지 않아요.",
       "cometOtherDevice": "다른 장치로, 또는 Proxmox, VMware, Hyper-V 간에.",
       "linuxContainers": "Rediacc는 Linux 컨테이너에서 실행되는 앱을 백업해요.",
       "linuxContainersLimit": "지원되는 Linux 시스템에서만.",
       "veeamProtects": "가상 머신, Windows 및 Linux 서버, 노트북, 파일 공유.",
-      "awsProtects": "AWS 서비스와 AWS 외부의 VMware 머신, Windows 및 Linux 서버.",
-      "cometProtects": "Windows, macOS, Linux 머신, 가상 머신, Microsoft 365.",
+      "awsProtects": "EC2 서버와 VMware 머신(Windows 포함), 그 밖의 AWS 서비스. AWS 외부의 다른 Windows 및 Linux 서버는 파일만이며, 머신 전체는 아니에요.",
+      "cometProtects": "Windows와 Linux 머신 전체, 가상 머신, Microsoft 365. macOS에서는 파일과 폴더만이며, 머신 전체는 아니에요.",
       "delayedDeletion": "Rediacc 호스팅 백업에서는 삭제가 기본 {{days}}일({{min}}~{{max}}) 동안 대기하며, 그 전까지는 취소할 수 있어요.",
       "delayedDeletionLimit": "스토리지 자체는 잠기지 않으며, 소유자나 관리자는 대기 기간이 지나기를 기다릴 수 있어요.",
-      "hardenedRepository": "강화(hardened) 리포지터리에서.",
+      "hardenedRepository": "강화(hardened) 리포지터리, 객체 스토리지 또는 지원되는 백업 어플라이언스에서. 무료 Community Edition에서는 강화 리포지터리 또는 Veeam 자체 클라우드 스토리지에서만.",
       "vaultLock": "AWS Backup Vault Lock으로.",
       "objectLock": "S3 Object Lock으로, 이를 지원하는 스토리지에서.",
       "copiedTogether": "앱, 데이터베이스, 파일을 함께.",
-      "copiedTogetherLimit": "앱 실행 중에 복사하면 전원이 끊긴 뒤의 상태가 돼요.",
-      "cloneWithData": "클론에는 명명된 볼륨의 데이터를 포함할 수 있어요. 복사하는 동안 실행 중인 앱은 멈춰요. 바인드 마운트와 별도 데이터베이스는 포함되지 않아요. 풀 리퀘스트 미리보기에는 데이터가 따라오지 않아요.",
-      "ploiStaging": "스테이징 사이트. Ploi는 파일만 복사하며 데이터베이스는 복사하지 않아요.",
-      "wholeAppSnapshot": "앱 전체: 데이터베이스, 파일, 설정.",
-      "wholeAppSnapshotLimit": "앱 실행 중에 만들면 전원이 끊긴 뒤의 상태예요. 완전히 깨끗한 복사본이 필요하면 먼저 앱을 멈추세요.",
+      "copiedTogetherLimit": "앱 실행 중에 복사하면 전원이 끊긴 뒤의 상태가 돼요. 개인 데이터는 마스킹되지 않은 채 함께 와요. Rediacc에 저장된 시크릿은 다시 설정해야 해요.",
+      "cloneWithData": "클론에는 명명된 볼륨의 데이터를 포함할 수 있어요. 별도 데이터베이스는 별도의 단계에서 클론하며, 데이터는 요청하면 포함돼요. 복사되는 대상은 복사하는 동안 멈춰요. 바인드 마운트는 포함되지 않아요. 풀 리퀘스트 미리보기에는 데이터가 따라오지 않아요.",
+      "ploiCloneWithData": "파일은 사이트 클론으로(Pro 및 Unlimited 플랜), 데이터베이스는 별도의 데이터베이스 클론으로(유료 플랜) 복사해요. WordPress 사이트는 클론 한 번으로 둘 다 가져갈 수 있어요.",
+      "wholeAppSnapshot": "앱의 데이터베이스와 파일, 그리고 그 안에 저장된 설정.",
+      "wholeAppSnapshotLimit": "Rediacc에 저장된 시크릿은 들어 있지 않아요. 앱 실행 중에 만들면 전원이 끊긴 뒤의 상태예요. 완전히 깨끗한 복사본이 필요하면 먼저 앱을 멈추세요.",
       "dumpsAndArchives": "데이터베이스 백업과 별도의 파일 아카이브. Coolify는 아카이브 중에 바뀐 파일이 일관되지 않을 수 있다고 안내하며, 먼저 컨테이너를 멈출 수도 있어요.",
-      "forgeDatabaseBackups": "데이터베이스 백업, Business 플랜에서. 파일에 관한 설명은 찾지 못했어요.",
+      "forgeDatabaseBackups": "자체 서버의 데이터베이스 백업, Business 플랜에서. 별도 요금인 Forge의 관리형 데이터베이스는 모든 플랜에서 매일 백업돼요. 사이트 파일에 관한 설명은 찾지 못했어요.",
+      "forgeManagedCopy": "관리형 데이터베이스의 일일 백업은 새 클러스터로 복원할 수 있어요. 파일을 포함한 사이트에 대해서는 Laravel Forge 문서에서 설명을 찾지 못했어요.",
       "ploiBackups": "데이터베이스 백업과 파일 백업, Pro 및 Unlimited 플랜에서.",
       "oneCommandMove": "명령 하나로 실행 중인 상태에서 복사해 다른 서버에서 시작해요.",
-      "oneCommandMoveLimit": "마지막 변경분을 반영할 때는 멈춰요.",
-      "coolifyClone": "같은 Coolify의 다른 서버에 클론하며, 명명된 볼륨은 요청하면 포함돼요. 데이터를 복사하는 동안 실행 중인 앱은 멈춰요. 바인드 마운트는 복사되지 않아요.",
-      "ploiClone": "사이트를 다른 서버로 클론할 수 있어요. Pro 및 Unlimited 플랜에서.",
+      "oneCommandMoveLimit": "마지막 변경분을 반영할 때는 멈춰요. 이동에 성공하면 --keep-source를 지정하지 않는 한 이전 서버의 복사본은 삭제돼요.",
+      "coolifyClone": "앱, 서비스 또는 데이터베이스를 같은 Coolify의 다른 서버에 클론할 수 있으며, 명명된 볼륨은 요청하면 포함돼요. 데이터를 복사하는 동안에는 멈춰요. 바인드 마운트는 복사되지 않아요.",
+      "forgeMove": "Ubuntu 24.04를 실행하는 DigitalOcean 서버는 통째로 Laravel VPS에 마이그레이션할 수 있어요. 그 밖의 이전에는 Forge가 새 서버를 만들고 사이트를 옮기라고 안내해요. 사이트 하나를 옮기는 명령은 찾지 못했어요.",
+      "ploiClone": "사이트를 다른 서버로 클론해요(Pro 및 Unlimited 플랜). 데이터베이스는 두 번째 단계에서 클론하며, WordPress 사이트는 같은 단계에서 클론해요.",
       "deployByCommand": "배포는 직접 실행하는 명령이거나 내 파이프라인의 한 단계예요."
     },
     "items": {
@@ -12726,7 +12731,7 @@
       "compressedSize": "압축된 크기 기준으로 청구돼요.",
       "lastKept": "최근 {{kept}}개가 보관돼요.",
       "ownUseOnly": "자체 용도로만 쓸 수 있고, 타인에게 서비스를 제공하는 용도는 안 돼요.",
-      "awsBackupCharges": "최소 요금과 설치비는 없어요. 복원은 요금이 청구돼요.",
+      "awsBackupCharges": "최소 요금과 설치비는 없어요. 웜 스토리지에서 EC2 디스크 전체를 복원하는 것은 무료예요. 거기서 개별 파일을 복원하면 GB당 {{amount}}이 들어요. 일부 다른 서비스의 복원은 요금이 청구돼요.",
       "pricePerMachine": "머신마다 요금도 부과돼요.",
       "ploiFree": "사이트 1개, 월 배포 {{deployments}}회."
     }

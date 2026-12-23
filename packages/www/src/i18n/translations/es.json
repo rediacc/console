@@ -3364,7 +3364,7 @@
         "provider": {
           "tab": "Snapshots del proveedor",
           "intro": "Rediacc funciona en servidores de estos proveedores. No los sustituye. Conservas el servidor y su factura.",
-          "cheaper": "Para copias de seguridad de uno o dos servidores pequeños, las del propio proveedor cuestan menos que una licencia de Rediacc."
+          "cheaper": "Solo para copias de seguridad, las del propio proveedor suelen costar menos. Al {{percent}} del precio del servidor, se mantienen por debajo de una licencia Professional hasta que tus servidores cuestan en total unos {{limit}} al mes, o unos {{limitAnnual}} si pagas Rediacc por año."
         },
         "backup": {
           "tab": "Productos de backup",
@@ -3374,15 +3374,15 @@
         "panel": {
           "tab": "Paneles de despliegue",
           "intro": "Un panel de despliegue pone tu código en un servidor. Rediacc copia, respalda y traslada la app que se ejecuta allí, con sus datos.",
-          "cheaper": "Coolify es gratis en tu propio servidor, y Laravel Forge empieza por debajo del precio de una licencia de Rediacc. Los tres despliegan desde Git. Rediacc no."
+          "cheaper": "Coolify es gratis en tu propio servidor, y todos los planes de Laravel Forge y Ploi enumerados aquí cuestan menos que Rediacc Professional. Los tres despliegan desde Git. Rediacc no."
         },
         "price": {
           "label": "Precio de lista. Puede añadirse IVA. Tu servidor no está incluido.",
-          "rediacc": "Professional: {{monthly}} al mes o {{annual}} al año por licencia. Hay planes gratuitos."
+          "rediacc": "Professional: {{monthly}} al mes o {{annual}} al año por licencia, para una máquina a la vez y apps de hasta {{proSize}} GB. La Cuenta gratuita admite apps de hasta {{freeSize}} GB y no tiene copia de seguridad alojada: hace copias en tu propio almacenamiento S3, o copias las apps a otro de tus servidores. La Licencia gratuita no tiene almacenamiento de copias de seguridad."
         },
         "vm": {
           "heading": "¿Hoy usas máquinas virtuales?",
-          "body": "Rediacc se instala en la máquina virtual Linux que ya tienes. El comando rdc repo import-check examina un servidor Linux por SSH sin cambiarlo. Para cada app que encuentra, indica si puede pasar a un repositorio de Rediacc, y enumera los cambios y comandos para las que pueden. Las apps fuera de contenedores necesitan primero un contenedor. El sistema operativo se queda donde está.",
+          "body": "Rediacc se instala en una máquina virtual Linux que ya tienes, si ejecuta una de las cinco distribuciones compatibles en x86-64. El comando rdc repo import-check examina un servidor Linux por SSH sin cambiarlo. Para cada app de Docker o servicio del sistema que encuentra, indica si la app puede pasar a un repositorio de Rediacc, o que no ha podido determinarlo. Para las apps que pueden pasar, enumera los cambios y los comandos. No examina Podman, Kubernetes ni Docker Swarm. Las apps fuera de contenedores necesitan primero un contenedor. El sistema operativo se queda donde está.",
           "link": "Leer la guía de migración"
         },
         "sources": {
@@ -12726,52 +12726,57 @@
       "deployOnPush": "Despliega al hacer push a Git"
     },
     "values": {
-      "oneApp": "Una app con su base de datos, archivos y configuración.",
-      "oneAppLimit": "Si se toma con la app en marcha, es el estado tras un corte de corriente. Por defecto, lo que solo está en memoria no se incluye.",
+      "oneApp": "Una app con su base de datos y sus archivos, y la configuración guardada en ellos.",
+      "oneAppLimit": "Los secretos guardados en Rediacc no se copian. Si se toma con la app en marcha, la copia es el estado tras un corte de corriente. Por defecto, lo que solo está en memoria no se incluye.",
       "serverDisk": "El disco del servidor. Los volúmenes conectados no se incluyen.",
       "serverDiskVolumesApart": "El disco del servidor. Los volúmenes conectados no se incluyen; tienen sus propios snapshots.",
       "serverVolumes": "Un disco, o todos los discos de un servidor.",
       "sameServer": "En el mismo servidor, junto a la original. Las copias comparten el disco que no han cambiado.",
       "sameServerLimit": "Cada copia en marcha necesita su propia memoria y CPU.",
+      "hetznerFiles": "No encontramos ninguna mención sobre la descarga de un snapshot. La documentación de Hetzner muestra cómo copiar los archivos con scp o rsync.",
       "newServer": "En un servidor nuevo creado a partir del snapshot.",
+      "newServerOrRebuild": "En un servidor nuevo creado a partir del snapshot, o en un servidor existente, cuyo disco se sobrescribe.",
       "newServerOrDisk": "En un servidor nuevo, o desde un disco nuevo conectado a un servidor que ya tienes.",
-      "supportedServer": "A un servidor Linux compatible.",
+      "supportedServer": "A un servidor con una de las cinco distribuciones de Linux compatibles.",
       "rsyncFiles": "No como snapshot: los snapshots no se pueden descargar. DigitalOcean sugiere herramientas como rsync para copiar los archivos.",
       "exportImage": "Exportando una imagen como archivo de máquina virtual, con límites. Por ejemplo, las imágenes con snapshots cifrados no se pueden exportar.",
       "containersOnly": "Rediacc copia apps que se ejecutan en contenedores Linux.",
       "containersOnlyLimit": "El sistema operativo, Windows y el software fuera de contenedores no están cubiertos.",
       "startAnyBackup": "La app entera, con un nombre nuevo, junto a la original en el mismo servidor o en otro.",
-      "startAnyBackupLimit": "Si la copia se tomó con la app en marcha, es el estado tras un corte de corriente.",
+      "startAnyBackupLimit": "La copia se descarga primero, así que una app grande tarda más. Si se tomó con la app en marcha, es el estado tras un corte de corriente.",
       "cometMachines": "Máquinas, restauradas como máquinas virtuales. Por ejemplo, un backup de imagen de disco en Proxmox.",
-      "isolatedLab": "Máquinas, en un laboratorio aislado para probar parches y actualizaciones, o recuperadas en minutos.",
+      "isolatedLab": "Máquinas, recuperadas en minutos. A partir de la edición Foundation, también en un laboratorio aislado para probar parches y actualizaciones.",
       "ec2AndTests": "Un servidor EC2 entero u otros recursos de AWS. Las restauraciones de prueba se pueden programar.",
-      "anyLinuxServer": "A un servidor Linux compatible.",
-      "veeamClouds": "A AWS, Azure, Google Cloud y Oracle Cloud, entre otros.",
-      "awsBackupRegions": "A otras regiones de AWS. Las máquinas VMware también pueden volver a VMware, o ir a EC2.",
+      "anyLinuxServer": "A un servidor con una de las cinco distribuciones de Linux compatibles.",
+      "veeamClouds": "A AWS, Azure y Google Cloud, entre otros. A Oracle Cloud desde la versión 13.2, con soporte completo solo para máquinas que ya se ejecutaban allí antes.",
+      "awsBackupRegions": "A otras regiones y cuentas de AWS. Las máquinas VMware también pueden volver a VMware, o ir a EC2.",
+      "awsBackupRegionsLimit": "Los archivos de servidores Windows y Linux fuera de AWS vuelven a un servidor con el agente de AWS, no a un servidor EC2 nuevo.",
       "cometOtherDevice": "A otro dispositivo, o entre Proxmox, VMware y Hyper-V.",
       "linuxContainers": "Rediacc hace copias de apps que se ejecutan en contenedores Linux.",
       "linuxContainersLimit": "Solo en sistemas Linux compatibles.",
       "veeamProtects": "Máquinas virtuales, servidores Windows y Linux, portátiles y recursos compartidos de archivos.",
-      "awsProtects": "Servicios de AWS, y máquinas VMware y servidores Windows y Linux fuera de AWS.",
-      "cometProtects": "Máquinas Windows, macOS y Linux, máquinas virtuales y Microsoft 365.",
+      "awsProtects": "Servidores EC2 y máquinas VMware, Windows incluido, y otros servicios de AWS. De otros servidores Windows y Linux fuera de AWS, solo los archivos, no la máquina entera.",
+      "cometProtects": "Máquinas Windows y Linux enteras, máquinas virtuales y Microsoft 365. En macOS, archivos y carpetas, no la máquina entera.",
       "delayedDeletion": "En el backup alojado por Rediacc, los borrados esperan {{days}} días por defecto (de {{min}} a {{max}}) y se pueden deshacer hasta entonces.",
       "delayedDeletionLimit": "El almacenamiento en sí no está bloqueado, y un propietario o administrador puede esperar a que pase el plazo.",
-      "hardenedRepository": "En un repositorio reforzado (hardened repository).",
+      "hardenedRepository": "En un repositorio reforzado (hardened repository), en almacenamiento de objetos o en appliances de copia de seguridad compatibles. En la Community Edition gratuita, solo en un repositorio reforzado o en el almacenamiento en la nube propio de Veeam.",
       "vaultLock": "Con AWS Backup Vault Lock.",
       "objectLock": "Con S3 Object Lock, en almacenamiento que lo admita.",
       "copiedTogether": "App, base de datos y archivos juntos.",
-      "copiedTogetherLimit": "Si se copia con la app en marcha, es el estado tras un corte de corriente.",
-      "cloneWithData": "Un clon puede incluir los datos de los volúmenes con nombre. La app en marcha se detiene mientras se copia. Los bind mounts y las bases de datos separadas no se incluyen. Una vista previa de pull request no trae los datos.",
-      "ploiStaging": "Un sitio de staging. Ploi copia solo los archivos, no la base de datos.",
-      "wholeAppSnapshot": "La app entera: base de datos, archivos y configuración.",
-      "wholeAppSnapshotLimit": "Si se toma con la app en marcha, es el estado tras un corte de corriente. Detén antes la app para una copia totalmente limpia.",
+      "copiedTogetherLimit": "Si se copia con la app en marcha, es el estado tras un corte de corriente. Los datos personales se incluyen sin enmascarar. Los secretos guardados en Rediacc hay que volver a definirlos.",
+      "cloneWithData": "Un clon puede incluir los datos de los volúmenes con nombre. Una base de datos separada se clona en un paso propio, con sus datos si se solicita. Lo que se copia se detiene durante la copia. Los bind mounts no se incluyen. Una vista previa de pull request no trae los datos.",
+      "ploiCloneWithData": "Un clon de sitio para los archivos, en los planes Pro y Unlimited, y un clon de base de datos aparte, en los planes de pago. En sitios WordPress, un solo clon puede incluir ambos.",
+      "wholeAppSnapshot": "La base de datos y los archivos de la app, y la configuración guardada en ellos.",
+      "wholeAppSnapshotLimit": "Los secretos guardados en Rediacc no están incluidos. Si se toma con la app en marcha, es el estado tras un corte de corriente. Detén antes la app para una copia totalmente limpia.",
       "dumpsAndArchives": "Copias de bases de datos y archivos comprimidos de ficheros por separado. Coolify advierte de que los archivos modificados durante la compresión pueden quedar incoherentes, y puede detener antes los contenedores.",
-      "forgeDatabaseBackups": "Copias de bases de datos, en el plan Business. No encontramos ninguna mención sobre archivos.",
+      "forgeDatabaseBackups": "Copias de bases de datos de tus propios servidores, en el plan Business. Las bases de datos gestionadas de Forge, facturadas aparte, tienen copias diarias en todos los planes. No encontramos ninguna mención sobre los archivos de los sitios.",
+      "forgeManagedCopy": "Una copia diaria de una base de datos gestionada se puede restaurar en un clúster nuevo. Para un sitio con sus archivos, no encontramos ninguna mención en la documentación de Laravel Forge.",
       "ploiBackups": "Copias de bases de datos y de archivos, en los planes Pro y Unlimited.",
       "oneCommandMove": "Un solo comando la copia mientras funciona y la arranca en el otro servidor.",
-      "oneCommandMoveLimit": "Se detiene para los últimos cambios.",
-      "coolifyClone": "Un clon en otro servidor del mismo Coolify, con volúmenes con nombre si se solicita. La app en marcha se detiene mientras se copian sus datos. Los bind mounts no se copian.",
-      "ploiClone": "Los sitios se pueden clonar a otros servidores, en los planes Pro y Unlimited.",
+      "oneCommandMoveLimit": "Se detiene para los últimos cambios. Tras un traslado correcto, la copia del servidor antiguo se elimina salvo que se indique --keep-source.",
+      "coolifyClone": "Una app, un servicio o una base de datos se puede clonar en otro servidor del mismo Coolify, con volúmenes con nombre si se solicita. Se detiene mientras se copian sus datos. Los bind mounts no se copian.",
+      "forgeMove": "Un servidor DigitalOcean entero con Ubuntu 24.04 se puede migrar a Laravel VPS. Para otros traslados, Forge aconseja un servidor nuevo y trasladar los sitios. No encontramos ningún comando para un solo sitio.",
+      "ploiClone": "Un clon de sitio en otro servidor, en los planes Pro y Unlimited. Las bases de datos se clonan en un segundo paso; en sitios WordPress, en el mismo.",
       "deployByCommand": "Un despliegue es un comando que ejecutas, o un paso en tu propio pipeline."
     },
     "items": {
@@ -12816,7 +12821,7 @@
       "compressedSize": "Se factura por el tamaño comprimido.",
       "lastKept": "Se conservan los últimos {{kept}}.",
       "ownUseOnly": "Solo para uso propio, no para prestar servicios a terceros.",
-      "awsBackupCharges": "Sin cuota mínima ni cargo de alta. Las restauraciones se cobran.",
+      "awsBackupCharges": "Sin cuota mínima ni cargo de alta. Restaurar un disco de EC2 entero desde el almacenamiento en caliente es gratis. Restaurar archivos sueltos desde él cuesta {{amount}} por GB. Las restauraciones de algunos otros servicios se cobran.",
       "pricePerMachine": "Cada máquina también se cobra.",
       "ploiFree": "Un sitio y {{deployments}} despliegues al mes."
     }
