@@ -41,6 +41,38 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
+      # Most proofs name code in private/account and private/renet. A run without repository secrets (a fork's or
+      # Dependabot's pull request) cannot check those out, and the gate would report each of them as missing code,
+      # so such a run stops here and says it judged nothing.
+      - name: Refuse a run that cannot see the private submodules
+        env:
+          HAS_BWS_TOKEN: ${{ secrets.BWS_ACCESS_TOKEN != '' }}
+        run: |
+          if [ "$HAS_BWS_TOKEN" != "true" ]; then
+            echo "::error::not judged: this run has no BWS_ACCESS_TOKEN, so private/account and private/renet cannot be checked out and no proof inside them can be read; run the check:ci-docs-proofs gate in a full checkout, or push the branch to rediacc/console"
+            exit 1
+          fi
+
+      - name: Fetch the GitHub App credentials from Bitwarden
+        uses: ./.github/actions/bws-secrets
+        with:
+          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+            GITHUB_APP_PRIVATE_KEY > BWS_GITHUB_APP_PRIVATE_KEY
+            GITHUB_APP_ID > BWS_APP_ID
+
+      - uses: ./.github/actions/app-token
+        id: app-token
+        with:
+          client-id: ${{ env.BWS_APP_ID }}
+          private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
+          preset: readonly
+          repositories: console,renet,account
+
+      # The app-token action's global url rewrite authenticates this fetch. Only the two submodules proofs name.
+      - name: Check out the submodules the proofs name
+        run: git submodule update --init --depth 1 private/account private/renet
+
       - id: setup
         uses: ./.github/actions/setup-workspace
 
@@ -72,7 +104,7 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ env.BWS_ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
           if [ -z "${CLAUDE_CODE_OAUTH_TOKEN}" ]; then
-            echo "::error::the docs-proof gate found stale proofs and no review model key is present; run 'npx tsx scripts/docs-proof/cli.ts --triage' locally and commit the approval rows"
+            echo "::error::the docs-proof gate found stale or missing proofs (listed in the step above) and no review model key is present; run 'npx tsx scripts/docs-proof/cli.ts --triage' locally and commit the approval rows"
             exit 1
           fi
           export DOCS_PROOF_MODEL_CMD="$PWD/node_modules/@anthropic-ai/claude-agent-sdk-linux-x64/claude -p --model sonnet"

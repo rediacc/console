@@ -325,7 +325,8 @@ def test_the_live_docs_proof_fetch_carries_the_dispatch_guard() -> None:
     workflow = _load(WORKFLOWS / "quality-docs-proof.yml")
     job = workflow["jobs"]["docs-proof"]
     assert dispatch_gaps(job, _consumer_names()) == []
-    fetch = [s for s in job["steps"] if "bws-secrets" in str(s.get("uses", ""))]
+    # The job also fetches the GitHub App key its submodule checkout needs; only the fetch naming an AI secret is guarded.
+    fetch = [s for s in job["steps"] if any(AI_SECRET.search(n) for n in _bws_names(s))]
     assert len(fetch) == 1, fetch
     assert _guarded(fetch[0].get("if")), fetch
 
