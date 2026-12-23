@@ -339,7 +339,7 @@ def _red_class(red):
 
 
 def parse_floor(body):
-    """The verification-floor lines of one writer report (`.claude/commands/r-writers.md`, the report section).
+    """The verification-floor lines of one writer report (`docs/agent-reference/writer-brief.md`, the report section).
 
     Returns a dict: `floor_rc` (int or None; a FLOOR line may quote the run's closing line after the rc, and `verify: OK`, `verify: OK (bounded: N files left to the landing floor)` and `verify: OK, N deferred to the batch gate` read as the green rc 0 they are, `floor_verdict`), `red_first` (`"none"`, `"seen"`, `"passed"` for a RED-FIRST at rc=0, or None), `green` (bool), `context` (tokens as an int, or None) and `next_ok` (`"yes"`, `"no"` or None). A template line with a placeholder (`rc=<n>`) matches nothing, so the brief's own example never counts as evidence.
     """

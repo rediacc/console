@@ -166,8 +166,8 @@ def _note(doc, session, me8):
         since = "no round yet" if age is None else "last round %d min ago" % int(age)
         return (
             "WRITERS-NOW DUE (%s, %d open Promoted box(es), effort on): start the round now, "
-            "inside this turn: `.claude/hooks/stop/worklist.py --writers-now-start %s <survey "
-            "path>` and the survey agent (.claude/commands/r-writers.md steps 0 and 1). The Stop "
+            "inside this turn: `.claude/hooks/stop/worklist.py --writers-now-survey %s <survey "
+            "path>` (.claude/commands/r-writers.md steps 0 and 1). The Stop "
             "hook blocks on it at the next stop anyway; starting it here keeps the 20-minute "
             "cadence.%s" % (since, facts["open"], me8, _short_suffix(wl_writersnow, cap))
         )
@@ -175,9 +175,8 @@ def _note(doc, session, me8):
         _touch(me8)
         return (
             "WRITERS-NOW DUE (%s, %d open Promoted box(es), effort on): start the next round now, "
-            "inside this turn: `.claude/hooks/stop/worklist.py --writers-now-start %s <survey "
-            "path>` and the survey agent (.claude/commands/r-writers.md steps 0 and 1)."
-            % (why, facts["open"], me8)
+            "inside this turn: `.claude/hooks/stop/worklist.py --writers-now-survey %s <survey "
+            "path>` (.claude/commands/r-writers.md steps 0 and 1)." % (why, facts["open"], me8)
         )
     if kind == "refill":
         _touch(me8)

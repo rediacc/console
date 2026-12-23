@@ -17692,8 +17692,8 @@
       ".claude/hooks/stop/worklist.py"
     ],
     ".claude/rediacc_hooks/tests/test_wl_report_tick.py": [
-      ".claude/commands/r-writers.md",
-      ".claude/rediacc_hooks/tests/tick_tracking_fixtures/**"
+      ".claude/rediacc_hooks/tests/tick_tracking_fixtures/**",
+      "docs/agent-reference/writer-brief.md"
     ],
     ".claude/rediacc_hooks/tests/test_wl_retro.py": [
       ".ci/config/well-known.env",

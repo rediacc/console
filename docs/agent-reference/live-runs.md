@@ -8,8 +8,10 @@ This page is the one home of the rules for a live run: a plan step proved by a c
 - **A runner agent** takes what the cycle cannot reach: the hand-run checks of every target, and production.
 - **One machine, one runner.** No lock enforces it, so each brief names the machines the runner owns. A machine found busy with another run is waited for, never shared.
 - **A step that needs another target's machine** is reported `not-run` with the unblocker `target:<name>`, never `blocked`, and goes to that target's runner in the same round.
-- **A running land holds no target**, since the snapshot is frozen. The one valid hold is per step: its code is in an unlanded lease, which the hold names.
-- **What builds on this machine waits its turn.** `vm:check`, an end-to-end suite and `release:local` run one at a time and never beside a full check run. The remote targets do not wait.
+- **A running land holds no target**, since the snapshot is frozen. The one valid hold is per step: its code is in an unlanded lease, which the hold names. A whole target is held only when every startable step of it is held that way.
+- **A snapshot goes stale** only when more than `proof_tree.max_behind` commits that touch a proof surface have landed since (`./run.sh worktree proof status` prints the count). `./run.sh worktree proof` then moves it to the tip and the cycle runs again.
+- **A VM receipt covers one tree.** The `vm:check` evidence of the development branch does not cover the push of the landing PR, which records its own in the landing tree.
+- **What builds on this machine waits its turn.** `vm:check`, an end-to-end suite and `release:local` run one at a time and never beside a full check run. The remote targets do not wait. In a VM list the checks on machines that are already up come first, and the steps that need a VERIFIED `vm:check` receipt come after it.
 - **Agent types**: `account-dev` for bench, `ops-vms` for the VM fleet (`e2e-local` for a list of suites), `general-purpose` for hostinger and production, each on `sonnet`.
 
 ## The brief
@@ -31,6 +33,19 @@ Steps, in this order (shared setup first, reads before changes, destructive last
 
 Evidence file: /tmp/writers-now/<branch>-<stamp>-evidence-<target>.md
 ```
+
+## The commands per target
+
+The cycle is the route for every step it reaches. These serve the steps it cannot:
+
+| For | Command |
+|---|---|
+| bench deploy | `PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region <eu\|us\|asia>` |
+| enterprise proofs on bench | `./run.sh enterprise proof <name> --bench`, with `ENTERPRISE_PROOF_BWS_PROJECT` set to the id of the admin bws project |
+| `vm:check` | `npm run vm:check -- --commit <sha> --changed` |
+| drills | `PYTHONPATH=.ci python3 -m rediacc_ci.drills.<name>` |
+| end-to-end suites on the VMs | `rediacc_ci.env.create_e2e_env`, then `rediacc_ci.testrun.e2e` (the `e2e-local` agent holds the recipe) |
+| edge | `npm run release:local -- --channel edge [--workers-only --regions <list>]`, production runner only |
 
 ## What a runner does
 
@@ -59,7 +74,7 @@ worklist.py --box-note <me> <plan> <sig> <partial|blocked|not-run|failed|done-pe
   --next '<the next step>' --evidence '<log path, or command rc=<n>>' [--retry-after <ISO8601Z>]
 ```
 
-An unblocker is something a reader can check. A sentence is none: it holds nothing, and nobody looks at it again.
+An unblocker is something a reader can check. A sentence is none: it holds nothing, and nobody looks at it again. An evidence file written without notes is turned into them by `worklist.py --box-note-import <me> <file>`.
 
 The report is the `TICK` lines, the path of the evidence file, and each step not run with its reason.
 

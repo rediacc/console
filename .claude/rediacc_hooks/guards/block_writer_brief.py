@@ -273,7 +273,7 @@ def exception_problems(root, core, supersedes, works_in, brief=""):
         if not record.is_file():
             out.append("`Works-In-Lease: %s` names no lease with a record" % works_in)
         elif not _lease_tree_present(record):
-            # A finished writer is the normal case: a lease's follow-ups go back into the same lease (r-writers.md, Slice); only a lease whose tree is gone has nowhere to work (2026-12-17, #ec0f6b02).
+            # A finished writer is the normal case: a lease's follow-ups go back into the same lease (docs/agent-reference/writer-brief.md, Slice); only a lease whose tree is gone has nowhere to work (2026-12-17, #ec0f6b02).
             out.append(
                 "`Works-In-Lease: %s` names a lease whose tree is gone; cut a new lease" % works_in
             )

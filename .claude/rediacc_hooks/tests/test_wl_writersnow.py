@@ -125,6 +125,7 @@ IN_WINDOW = "2026-11-23T17:30:00Z"
 BEFORE = "2026-11-23T15:00:00Z"
 REPO = pathlib.Path(__file__).resolve().parents[3]
 SKILL = REPO / ".claude" / "commands" / "r-writers.md"
+BRIEF = REPO / "docs" / "agent-reference" / "writer-brief.md"
 OUTSIDE_OWNS = "- scripts/foo.ts needs the same guard; it is outside my Owns, so the lead edits it"
 
 
@@ -273,8 +274,16 @@ def test_the_skill_runs_the_compiler_and_judges_only_the_unsure_rows() -> None:
     assert "sorts every open box of the round and writes" not in text
 
 
-def test_the_report_contract_names_floor_red_first_and_the_resumed_chain() -> None:
+def test_the_command_stays_short_and_sends_the_lead_to_the_brief() -> None:
+    """The command is pasted whole at every call and after every compaction, so its size is a cost (operator order 2026-12-23: 13,600 words before the cut)."""
     text = SKILL.read_text(encoding="utf-8")
+    assert len(text.split()) <= 2500
+    assert "docs/agent-reference/writer-brief.md" in text
+    assert "docs/agent-reference/live-runs.md" in text
+
+
+def test_the_report_contract_names_floor_red_first_and_the_resumed_chain() -> None:
+    text = BRIEF.read_text(encoding="utf-8")
     # The accept runs in addition to the floor, never instead of it.
     assert "runs that one instead" not in text
     assert "runs in addition to it, never instead of it" in text
@@ -310,7 +319,7 @@ _SAMPLE_EVIDENCE = "FLOOR verify-changed rc=0\nRED-FIRST test_a rc=1 at abc1234\
 
 
 def test_a_sample_report_without_floor_is_classed_partial_and_with_it_done() -> None:
-    """The report grammar of r-writers.md, parsed: a done TICK without FLOOR is partial, the same report with the evidence lines stays done."""
+    """The report grammar of writer-brief.md, parsed: a done TICK without FLOOR is partial, the same report with the evidence lines stays done."""
     no_floor = _SAMPLE_EVIDENCE.replace("FLOOR verify-changed rc=0\n", "") + _SAMPLE_TICK
     assert [r.state for r in PB.parse_tick(no_floor)] == ["partial"]
     assert [r.state for r in PB.parse_tick(_SAMPLE_EVIDENCE + _SAMPLE_TICK)] == ["done"]
