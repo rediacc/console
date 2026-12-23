@@ -55,14 +55,19 @@ class Watch:
     def report(self) -> dict[str, Any]:
         return self._get("/watch")
 
-    def item(self, ident: str) -> dict[str, Any]:
-        """One item whatever its age."""
+    def find(self, ident: str) -> dict[str, Any] | None:
+        """The item `ident` names whatever its age, None when no stored record of a watched component does."""
         if foreign.vuln_id(ident) == foreign.NO_ID:
             raise WatchError("%r is no vulnerability id" % ident, rc=2)
         items = self._get("/watch?item=" + ident).get("items") or []
-        if not items:
+        return items[0] if items else None
+
+    def item(self, ident: str) -> dict[str, Any]:
+        """`find`, where a missing item is an error."""
+        found = self.find(ident)
+        if found is None:
             raise WatchError("%s: no stored record of a watched component names it" % ident)
-        return items[0]
+        return found
 
     def status(self) -> dict[str, Any]:
         return self._get("/watch/last")

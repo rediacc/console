@@ -110,7 +110,7 @@ def problems(draft: Mapping[str, Any], item: Mapping[str, Any]) -> list[str]:
         if not isinstance(text, str) or not text.strip() or TODO in text:
             found.append("%s is not written yet" % field)
             continue
-        if "".join(text.split("\n")) != "".join(foreign.clean(p) for p in text.split("\n")):
+        if any(ch != "\n" and not " " <= ch <= "~" for ch in text):
             found.append("%s holds more than plain ASCII text and line breaks" % field)
         rule = foreign.looks_like_instruction(text)
         if rule:

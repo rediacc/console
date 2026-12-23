@@ -9,7 +9,7 @@
     ./run.sh advisory review <RDC id> --containers <file>   write the pack a second AI judges
     ./run.sh advisory approve <RDC id> --second-ai <file>   compare its answer; record the approval when nothing differs
     ./run.sh advisory approve <RDC id> --operator ASKED:<minute>   record the operator's yes
-    ./run.sh advisory status [--json]                       when somebody last looked; records nothing
+    ./run.sh advisory status [--json]                       when somebody last looked; records no look
 
 Every form takes `--region eu|us|asia|bench` (default eu). A bench run keeps its decisions out of the repository. Design: agent/plans/PLAN-advisory-watch.md.
 
@@ -403,12 +403,25 @@ def draft_entry(opts: argparse.Namespace, watch: server.Watch) -> int:
 
 def _entry_and_items(
     watch: server.Watch, ident: str
-) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+) -> tuple[dict[str, Any], list[dict[str, Any]], list[str]]:
+    """The draft, every hole its `sourceIds` name, and the ids no stored record ties to a hole.
+
+    An id among the records of a hole already found is another name of it. Every other id is a hole of its own, so it is judged and not skipped (review 3f234bbb.1). CVE ids go first, since the server files a record under its CVE.
+    """
     entry = watch.entry(ident)
     if entry["state"] != "draft":
         raise server.WatchError("%s is %s, not a draft" % (ident, foreign.word(entry["state"])))
-    cves = [i for i in entry["body"]["sourceIds"] if i.startswith("CVE-")]
-    return entry, [watch.item(i) for i in cves or entry["body"]["sourceIds"][:1]]
+    items: list[dict[str, Any]] = []
+    unknown: list[str] = []
+    for source in sorted(entry["body"]["sourceIds"], key=lambda i: not i.startswith("CVE-")):
+        if any(source == i["item"] or source in i["sourceIds"] for i in items):
+            continue
+        found = watch.find(source)
+        if found is None:
+            unknown.append(foreign.vuln_id(source))
+        else:
+            items.append(found)
+    return entry, items, unknown
 
 
 def review(opts: argparse.Namespace, watch: server.Watch) -> int:
@@ -416,7 +429,9 @@ def review(opts: argparse.Namespace, watch: server.Watch) -> int:
     problems = approve.container_problems(containers)
     if problems:
         raise server.WatchError("the container test proves nothing: " + "; ".join(problems))
-    _, items = _entry_and_items(watch, opts.entry)
+    _, items, _ = _entry_and_items(watch, opts.entry)
+    if not items:
+        raise server.WatchError("no stored record names a hole of %s" % opts.entry)
     path = cache_file("review", opts.entry)
     _write_json(path, approve.pack(items, containers))
     print("Pack for the second AI: %s" % path)
@@ -426,12 +441,13 @@ def review(opts: argparse.Namespace, watch: server.Watch) -> int:
 
 
 def approve_entry(opts: argparse.Namespace, watch: server.Watch) -> int:
-    entry, items = _entry_and_items(watch, opts.entry)
+    entry, items, unknown = _entry_and_items(watch, opts.entry)
     asked = None
     if opts.second_ai:
         reasons = [
             "%s is not on the KEV list" % i["item"] for i in items if i["kevDateAdded"] is None
         ]
+        reasons += ["no stored record ties %s to a hole of this entry" % i for i in unknown]
         reasons += approve.differences(
             entry, _read_json(cache_file("review", opts.entry)), _read_json(Path(opts.second_ai))
         )
