@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-23T19:58:51.589Z",
+  "generatedAt": "2026-12-23T21:23:18.559Z",
   "legs": [
     {
       "index": 1,
@@ -696,6 +696,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_shellscan_script_operand.py",
         "pytest:.claude/rediacc_hooks/tests/test_shellscan_writes.py",
         "pytest:.claude/rediacc_hooks/tests/test_stop_hook_edit_check.py",
+        "pytest:.claude/rediacc_hooks/tests/test_unverified_push_speed_and_pin.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_apply_ticks_submodule.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_bgsweep_livework.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_boxjudge.py",

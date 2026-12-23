@@ -34,6 +34,7 @@ THE `jq` FILTERS, spelled out because their defaults are load-bearing: `.headTre
 WHAT THIS GUARD USED TO INHERIT FROM `shellscan.target_root`: the TAB-after-`-C` defect, reproduced deliberately until Rule T (PLAN-retire-bash-oracles A4) fixed it at its source. See `block_untagged_commit`'s port notes.
 """
 
+import bisect
 import datetime
 import hashlib
 import itertools
@@ -537,12 +538,29 @@ def pushed_tree(root, pushes):
 
     HEAD's tree unless every push names one and the same explicit source: `git push origin origin/<branch>:main`, the fast-forward fallback, sends the branch's pushed tip whatever the checkout's HEAD is. Measured 2026-10-03 on #591: with an unpushed local commit on top, the receipt for the pushed tip b47559569 was refused as "a different tree" because HEAD's was compared.
     """
-    sources = {push_source(line) for line in pushes} if pushes else {""}
-    if len(sources) == 1 and "" not in sources:
-        got = hookio.git_out(["-C", root, "rev-parse", "%s^{tree}" % sources.pop()], want_rc=True)
+    source = _one_source(pushes)
+    if source:
+        got = hookio.git_out(["-C", root, "rev-parse", "%s^{tree}" % source], want_rc=True)
         if got:
             return got
     return hookio.git_out(["-C", root, "rev-parse", "HEAD^{tree}"], want_rc=True)
+
+
+def _one_source(pushes):
+    """The one explicit source every push names, or ''."""
+    sources = {push_source(line) for line in pushes} if pushes else {""}
+    return sources.pop() if len(sources) == 1 else ""
+
+
+def pushed_commit(root, pushes):
+    """The commit whose tree `pushed_tree` answers, by the same choice of source, or None when git cannot say.
+
+    A gate may record the ref `HEAD` as an input. The runner resolved it in the tree it judged, so at the push it is the commit that is sent, not whatever this checkout has moved to since (2026-12-23: a pinned run, 40 commits later).
+    """
+    for ref in (_one_source(pushes), "HEAD"):
+        if ref and hookio.git_out(["-C", root, "rev-parse", "%s^{tree}" % ref], want_rc=True):
+            return v2_resolve_ref(root, ref)
+    return None
 
 
 #: The base every live branch is judged against, and the remote it is fetched from.
@@ -1852,10 +1870,57 @@ def _entry_matches(globs, e):
     return e[0] == "160000" and any(gl == e[3] or gl == e[3] + "/**" for gl in globs)
 
 
+class _PathIndex:
+    """One tree's entries by path and in path order, so a glob is tried only on the paths that start with its literal head.
+
+    A push judges several hundred carried gates against one tree of about 16,000 entries. Trying every glob on every entry took 45 s on 2026-12-23, past this guard's 20 s budget, and a guard that is cut off refuses. The picks are those of `_entry_matches`, entry by entry; the suite compares the two on a real tree.
+    """
+
+    def __init__(self, entries):
+        self.entries = entries
+        self.order = sorted(range(len(entries)), key=lambda i: entries[i][3])
+        self.paths = [entries[i][3] for i in self.order]
+        self.gitlinks = [i for i, e in enumerate(entries) if e[0] == "160000"]
+
+    def under(self, prefix):
+        """The entry indexes whose path starts with `prefix`."""
+        lo = bisect.bisect_left(self.paths, prefix)
+        hi = bisect.bisect_left(self.paths, prefix + "\U0010ffff", lo)
+        return self.order[lo:hi]
+
+    def matching(self, globs):
+        """The entry indexes `_entry_matches` admits, as a set."""
+        out = set()
+        for glob in dict.fromkeys(globs):
+            head = glob.partition("*")[0]
+            near = self.under(head)
+            if glob == head + "**":
+                out.update(near)
+            else:
+                out.update(i for i in near if v2_match_glob(glob, self.entries[i][3]))
+        out.update(
+            i for i in self.gitlinks if i not in out and _entry_matches(globs, self.entries[i])
+        )
+        return out
+
+
+#: The index of the entry list asked about last. One push asks about one list, and `is` keeps a second list from reading the first one's index.
+_INDEX: list[_PathIndex] = []
+
+
+def _index_of(entries):
+    if not _INDEX or _INDEX[0].entries is not entries or len(_INDEX[0].paths) != len(entries):
+        _INDEX[:] = [_PathIndex(entries)]
+    return _INDEX[0]
+
+
 def v2_input_lines(entries, globs, files):
     """`<mode> <oid>\\t<path>` (no newline) for every entry a glob matches or `files` names, sorted by path bytes."""
-    named = set(files)
-    picked = [e for e in entries if e[3] in named or _entry_matches(globs, e)]
+    index = _index_of(entries)
+    at = index.matching(globs)
+    for name in set(files):
+        at.update(i for i in index.under(name) if entries[i][3] == name)
+    picked = [entries[i] for i in at]
     picked.sort(key=lambda e: e[3].encode("utf-8", "surrogateescape"))
     return ["%s %s\t%s" % (e[0], e[2], e[3]) for e in picked]
 
@@ -1866,9 +1931,10 @@ def v2_list_lines(entries, dirs):
     for d in dict.fromkeys(dirs):
         prefix = "" if d == "" else d + "/"
         seen = set()
-        for e in entries:
+        for i in sorted(_index_of(entries).under(prefix)):
+            e = entries[i]
             p = e[3]
-            if not p.startswith(prefix) or len(p) == len(prefix):
+            if len(p) == len(prefix):
                 continue
             rest = p[len(prefix) :]
             child, slash, _ = rest.partition("/")
@@ -1885,9 +1951,14 @@ def v2_name_lines(entries, globs):
     globs = list(dict.fromkeys(globs))
     if not globs:
         return []
-    return [
-        "name\t%s\t%s" % (e[0], e[3]) for e in entries if any(v2_match_glob(g, e[3]) for g in globs)
-    ]
+    index = _index_of(entries)
+    at = {
+        i
+        for g in globs
+        for i in index.under(g.partition("*")[0])
+        if v2_match_glob(g, entries[i][3])
+    }
+    return ["name\t%s\t%s" % (entries[i][0], entries[i][3]) for i in sorted(at)]
 
 
 def v2_resolve_ref(root, ref):
@@ -1902,6 +1973,11 @@ def v2_resolve_ref(root, ref):
         return None
     out = proc.stdout.decode("utf-8", "replace").strip()
     return out if proc.returncode == 0 and re.fullmatch(r"[0-9a-f]{40,64}", out) else None
+
+
+def _ref_resolver(root, commit):
+    """`v2_resolve_ref` with `HEAD` read as `commit`, the one that is pushed; without a commit, as the checkout has it."""
+    return lambda ref: commit if ref == "HEAD" and commit else v2_resolve_ref(root, ref)
 
 
 def v2_extra_lines(entries, lists=(), names=(), refs=(), root=".", resolve=None):
@@ -2110,7 +2186,7 @@ def ci_origin_gate(root, tree, gid, memo):
 ORIGIN_READERS = {"ci": ci_origin_gate}
 
 
-def _carried_refusal(root, tree, gid, entry, lock_entry, entries, exempt, memo=None):
+def _carried_refusal(root, tree, gid, entry, lock_entry, entries, exempt, memo=None, commit=None):
     """Why one carried entry is not honoured, or ''. Names the gate and the field.
 
     `memo` holds what every carried gate of one push reads alike: package.json, the hash of one input set, and each origin receipt. A gate that declares no `paths` records the whole tree as its input (`**`, scripts/ci-runner/input-hash.ts), and several hundred of them carry at once, so re-reading these per gate made the push wait on the same bytes hundreds of times. Every comparison below still runs per gate.
@@ -2149,7 +2225,12 @@ def _carried_refusal(root, tree, gid, entry, lock_entry, entries, exempt, memo=N
     key = ("files", json.dumps([globs, files, named], sort_keys=True))
     if key not in memo:
         extras, unresolved = v2_extra_lines(
-            entries, named["lists"], named["names"], named["refs"], root=root
+            entries,
+            named["lists"],
+            named["names"],
+            named["refs"],
+            root=root,
+            resolve=_ref_resolver(root, commit),
         )
         memo[key] = (
             ("unresolved", unresolved)
@@ -2225,7 +2306,7 @@ def unjudged_blocked(receipt, by_id):
     return sorted(pending)
 
 
-def v2_verdict(root, tree, receipt):
+def v2_verdict(root, tree, receipt, commit=None):
     """The v2 acceptance of a receipt for the pushed `tree`: '' accepts, anything else is the refusal text."""
     if not isinstance(receipt, dict) or receipt.get("schema") != RECEIPT_SCHEMA:
         return (
@@ -2283,7 +2364,9 @@ def v2_verdict(root, tree, receipt):
         for gid in carried:
             if gid not in by_id:
                 return "%s is carried but is not in %s (field defHash)" % (gid, LOCK_REL)
-            why = _carried_refusal(root, tree, gid, gates[gid], by_id[gid], entries, exempt, memo)
+            why = _carried_refusal(
+                root, tree, gid, gates[gid], by_id[gid], entries, exempt, memo, commit
+            )
             if why:
                 return "a carried verdict is not valid here: %s. Re-run `%s`." % (why, V2_REGEN)
     failed = receipt.get("failed")
@@ -2310,7 +2393,7 @@ MISFILED = "__misfiled__"
 def read_receipt(root, tree):
     """The receipt that speaks for `tree`: the per-tree archive copy `.ci/cache/receipts/<tree>.json` first, then the latest `.ci/cache/prepush-receipt.json`. None when neither file exists.
 
-    The archive copy wins because the latest file is overwritten by every whole run, so a run at another tree after the one that judged `tree` would otherwise void a receipt that is still true. A copy that EXISTS but does not parse returns `{UNPARSEABLE: <path: error>}` rather than falling through to the latest file: a corrupt receipt for this very tree is a finding, not an absence. Only `receipt_refusal`'s callers use this; `run()` keeps its own read of the latest file. THE TWO READERS DIFFER ON PURPOSE: after a whole run at another tree, this reader still finds the receipt for `tree` and `receipt_refusal` can admit it, while `run()` reads the latest file and refuses the same push as "a different tree". The release judges one exact tree, which the archive names; a push judges whatever the runner wrote last.
+    The archive copy wins because the latest file is overwritten by every whole run, so a run at another tree after the one that judged `tree` would otherwise void a receipt that is still true. A copy that EXISTS but does not parse returns `{UNPARSEABLE: <path: error>}` rather than falling through to the latest file: a corrupt receipt for this very tree is a finding, not an absence. Only `receipt_refusal`'s callers use this; `run()` keeps its own read of the latest file, and takes this copy only when both judged this same tree and the copy finished later (`_newer_at_same_tree`). THE TWO READERS DIFFER ON PURPOSE: after a whole run at another tree, this reader still finds the receipt for `tree` and `receipt_refusal` can admit it, while `run()` reads the latest file and refuses the same push as "a different tree". The release judges one exact tree, which the archive names; a push judges whatever the runner wrote last.
 
     THE DIVERGENCE IS SAFE BY CONSTRUCTION. A per-tree copy is admissible only when its own `headTree` equals `tree` exactly and its `whole` is `true`; the runner archives only whole receipts, under their own `headTree` (`scripts/ci-runner/run.ts` writeReceipt and archiveReceipt). A copy that fails either test is refused through `{MISFILED: <why>}`, never read past: it cannot ride an `advances` chain, and it does not fall through to the latest file. So the per-tree copy admits only a whole run that judged this exact tree, through the same verdict `run()` applies, and the release gate (`.ci/rediacc_ci/release/local_gates.py`) relies on exactly that.
 
@@ -2336,7 +2419,30 @@ def read_receipt(root, tree):
     return None
 
 
-def _receipt_front(root, tree, receipt):
+#: `new Date().toISOString()` as run.ts writes `finishedAt`: fixed width in UTC, so two of them compare as text.
+FINISHED_RE = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$")
+
+
+def _newer_at_same_tree(root, tree, latest):
+    """`latest`, or the per-tree archive copy when both judged exactly `tree` and the copy finished later.
+
+    A pinned run (`ci:quick --commit`, quick-clone.ts) files its whole receipt in the archive alone, so the latest file could still hold an EARLIER run at the very same tree, and the push was judged on that one (2026-12-23: a run red on timing, then a pinned run of the same tree without that red). The later run speaks for the tree in both directions: a later red replaces an earlier green as well.
+    Nothing else changes. A latest file for another tree, one moved along `advances`, a copy that is not whole or names another tree, and a missing or unreadable `finishedAt` on either side all leave `latest` in place, so the difference `read_receipt` describes stands.
+    """
+    if not isinstance(latest, dict) or latest.get("headTree") != tree or latest.get("advances"):
+        return latest
+    if not (isinstance(tree, str) and TREE_RE.match(tree)):
+        return latest
+    copy = _read_json("%s/%s/%s.json" % (root, RECEIPT_ARCHIVE_REL, tree))
+    if not isinstance(copy, dict) or copy.get("headTree") != tree or copy.get("whole") is not True:
+        return latest
+    was, now = latest.get("finishedAt"), copy.get("finishedAt")
+    if not all(isinstance(t, str) and FINISHED_RE.match(t) for t in (was, now)):
+        return latest
+    return copy if now > was else latest
+
+
+def _receipt_front(root, tree, receipt, commit=None):
     """(refusal or None, advance chain or None): the schema, tree, `whole`, per-gate (v2) and dropped-gate verdicts, in the order `run()` has always judged them. No event, no environment probe, no fetch."""
     r_tree = _alt(receipt, "headTree", "")
     r_whole = _alt(receipt, "whole", False)
@@ -2351,7 +2457,7 @@ def _receipt_front(root, tree, receipt):
 
     # A RECEIPT WITHOUT `schema: 2` IS REFUSED, with the command that writes one (clean break: there is no v1 reading path). Before the tree comparison, so an old receipt is told it is old rather than that it judged another tree.
     if not isinstance(receipt, dict) or receipt.get("schema") != RECEIPT_SCHEMA:
-        return v2_verdict(root, tree, receipt), None
+        return v2_verdict(root, tree, receipt, commit), None
 
     chain = None
     if r_tree != tree:
@@ -2371,7 +2477,7 @@ def _receipt_front(root, tree, receipt):
         return "that receipt came from a NARROWED run (--only/--skip), not the whole lane.", None
 
     # THE PER-GATE VERDICTS, and every carried one recomputed at the pushed tree (v2_verdict). After `whole` so a narrowed receipt keeps its own message.
-    v2 = v2_verdict(root, tree, receipt)
+    v2 = v2_verdict(root, tree, receipt, commit)
     if v2:
         return v2, None
 
@@ -2514,12 +2620,12 @@ def run(ev):
     if not pathlib.Path(receipt_path).is_file():
         return _refuse(ev, "no local gate run has judged this tree.")
 
-    receipt = _read_json(receipt_path)
+    receipt = _newer_at_same_tree(root, tree, _read_json(receipt_path))
     r_dirty = _alt(receipt, "dirtyDigest", "")
     r_blocked = _jq_join(receipt.get("blocked") if isinstance(receipt, dict) else None)
 
     # THE RECEIPT'S OWN VERDICT (schema, tree or advance chain, `whole`, per-gate, dropped), shared with `receipt_refusal`, so for the same receipt object the release entry and this guard reach the same verdict. They can still disagree about a TREE, because they read different files: `read_receipt` prefers the per-tree copy, and this guard reads only the latest file above. The behind-base fetch below sits between it and the carried check, which is why the two halves are called separately here.
-    front, _chain = _receipt_front(root, tree, receipt)
+    front, _chain = _receipt_front(root, tree, receipt, pushed_commit(root, pushes))
     if front is not None:
         return _refuse(ev, front)
 
