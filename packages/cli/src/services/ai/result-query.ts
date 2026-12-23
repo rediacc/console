@@ -260,6 +260,52 @@ function project(rows: readonly Json[], select: readonly string[]): Json[] {
   });
 }
 
+/** The most field names an answer about a wrong one lists. */
+const FIELDS_LISTED = 30;
+
+const isRecord = (value: Json | undefined): value is { [key: string]: Json } =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** The fields of one row, a nested object's under `key.`. */
+function rowFields(row: { [key: string]: Json }): string[] {
+  return Object.entries(row).flatMap(([key, value]) =>
+    isRecord(value) ? Object.keys(value).map((inner) => `${key}.${inner}`) : [key]
+  );
+}
+
+/** The fields of a list's rows, in first-seen order. */
+const fieldsOf = (rows: readonly Json[]): string[] => [
+  ...new Set(rows.filter(isRecord).flatMap(rowFields)),
+];
+
+/** The fields a query reads a value from; whether one is there at all is a fair question about any. */
+function askedFields({ where, select, groupBy, sort }: Query): string[] {
+  const compared = (where ?? []).filter(({ op }) => op !== 'exists' && op !== 'missing');
+  return [
+    ...compared.map(({ field }) => field),
+    ...(groupBy ? [groupBy] : []),
+    ...(sort ? [sort.field] : []),
+    ...(select ?? []),
+  ];
+}
+
+/**
+ * What a query says of fields no row holds. Blank rows marked ok read as "the data is not there", so a
+ * query only of such fields fails, and one that also names real fields answers with those.
+ */
+function unknownFields(rows: readonly Json[], input: Query): { names: string[]; text: string } {
+  const fields = fieldsOf(rows);
+  const names =
+    fields.length === 0
+      ? []
+      : askedFields(input).filter((f) => rows.every((row) => valueAt(row, f) === undefined));
+  const more = fields.length > FIELDS_LISTED ? `, (+${fields.length - FIELDS_LISTED} more)` : '';
+  return {
+    names,
+    text: `No field ${[...new Set(names)].join(', ')} in this list. Its fields: ${fields.slice(0, FIELDS_LISTED).join(', ')}${more}.`,
+  };
+}
+
 function missingHandle(results: ResultScope, handle: string): QueryAnswer {
   const held = results
     .list()
@@ -324,6 +370,25 @@ export function runResultQuery(
   if (stored.json === undefined) return textQuery(redactor.redact(stored.raw), input, budget);
   const picked = listOf(redactedJson(stored.json, redactor), input.path);
   if (typeof picked === 'string') return { ok: false, text: picked };
+  const unknown = unknownFields(picked.list, input);
+  const known = input.select?.filter((field) => !unknown.names.includes(field)) ?? [];
+  if (unknown.names.length > 0) {
+    const onlySelected = askedFields({ ...input, select: [] }).every(
+      (field) => !unknown.names.includes(field)
+    );
+    if (!onlySelected || known.length === 0) return { ok: false, text: unknown.text };
+    const answer = answerOver(picked, { ...input, select: known }, budget);
+    return { ...answer, text: `${answer.text}\n${unknown.text}` };
+  }
+  return answerOver(picked, input, budget);
+}
+
+/** The rows, groups or count a query with real fields asks for. */
+function answerOver(
+  picked: { list: Json[]; label: string },
+  input: Query,
+  budget: number
+): QueryAnswer {
   const rows = picked.list.filter((row) => (input.where ?? []).every((c) => matches(row, c)));
   if (input.groupBy) return groupCounts(rows, input.groupBy, rows.length, budget);
   if (input.count) return { ok: true, text: `count: ${rows.length}`, rows: rows.length };

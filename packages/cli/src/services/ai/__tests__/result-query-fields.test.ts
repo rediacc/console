@@ -1,0 +1,55 @@
+import { expect, it } from 'vitest';
+import { runResultQuery } from '../result-query.js';
+
+const PLAIN = { redact: (text: string) => text } as Parameters<typeof runResultQuery>[2];
+const MANIFESTS = [
+  { snapshotId: 's2', createdAt: '2026-12-06T03:00:00Z', disk: { used: 5 } },
+  { snapshotId: 's1', createdAt: '2026-12-05T03:00:00Z', disk: { used: 4 } },
+];
+const results = {
+  get: () => ({ handle: 'r1', raw: JSON.stringify(MANIFESTS), json: MANIFESTS }),
+  list: () => [{ handle: 'r1' }],
+} as unknown as Parameters<typeof runResultQuery>[0];
+const ask = (input: object) =>
+  runResultQuery(
+    results,
+    { handle: 'r1', ...input } as Parameters<typeof runResultQuery>[1],
+    PLAIN
+  );
+
+it('names the fields there are when none of the asked ones exists, in place of blank rows', () => {
+  const answer = ask({ select: ['snapshot_id', 'timestamp'] });
+  expect(answer.ok).toBe(false);
+  expect(answer.text).toContain('snapshot_id, timestamp');
+  expect(answer.text).toContain('snapshotId, createdAt, disk.used');
+});
+
+it('shows the fields that exist and says which do not', () => {
+  const answer = ask({ select: ['snapshotId', 'timestamp'] });
+  expect(answer.ok).toBe(true);
+  expect(answer.text).toContain('s1');
+  expect(answer.text).toContain('No field timestamp');
+  expect(answer.text).toContain('createdAt');
+});
+
+it.each([
+  [{ where: [{ field: 'created', op: 'contains', value: '12-05' }] }],
+  [{ where: [{ field: 'created', op: 'contains', value: '12-05' }], count: true }],
+  [{ groupBy: 'day' }],
+  [{ sort: { field: 'created' } }],
+])('does not answer %j as if the field were there and empty', (input) => {
+  const answer = ask(input);
+  expect(answer.ok).toBe(false);
+  expect(answer.text).toContain('createdAt');
+});
+
+it('control: a question whether a field is missing, a nested field and an empty list are answered', () => {
+  expect(ask({ where: [{ field: 'gone', op: 'missing' }], count: true }).text).toContain('2');
+  expect(ask({ select: ['disk.used'] })).toMatchObject({ ok: true, rows: 2 });
+  const empty = {
+    ...results,
+    get: () => ({ handle: 'r1', raw: '[]', json: [] }),
+  } as unknown as typeof results;
+  const input = { handle: 'r1', select: ['x'] } as Parameters<typeof runResultQuery>[1];
+  expect(runResultQuery(empty, input, PLAIN).ok).toBe(true);
+});
