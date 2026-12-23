@@ -25,6 +25,7 @@ import { remarkTutorialEmbed } from './src/plugins/remark-tutorial-embed.ts';
 import { remarkVideoEmbed } from './src/plugins/remark-video-embed.ts';
 import { catalogDigest } from './src/plugins/translation-keys.mjs';
 import { growthVideoPlugin } from './src/plugins/vite-growth-video.ts';
+import { stripTestIdsPlugin } from './src/plugins/vite-strip-test-ids.ts';
 
 // Integration that writes a fresh search index into the BUILD OUTPUT, where it overwrites the committed packages/www/public copies Astro has just copied there; the site fetches /search-index-<lang>.json (src/components/SearchModal.tsx). Written on `astro:build:done` into `dir`, beside json-generator and route-manifest-generator, and never into public/: the old `astro:build:start`
 // hook rewrote 14 tracked files on every build. A failure fails the BUILD, since swallowing it would ship whatever index public/ happened to hold.
@@ -177,7 +178,15 @@ export default defineConfig({
     },
     // Dev only (`apply: 'serve'`, configureServer and no build hook): serves /assets/videos/solutions/... from the growth pipeline's originals, which are no longer copied into public/.
     // A build never sees it, and check:ci-dist-solution-videos fails one whose HTML names that path. See src/plugins/vite-growth-video.ts.
-    plugins: [growthVideoPlugin()],
+    plugins: [
+      growthVideoPlugin(),
+      // Build only: the shared chat's test markers that nothing on the site selects by stay out of what a visitor downloads.
+      stripTestIdsPlugin(
+        ['./src', '../../private/account/ui/src'].map((root) =>
+          fileURLToPath(new URL(root, import.meta.url))
+        )
+      ),
+    ],
     // Dev only: `server.proxy` is read by `astro dev` alone (a build and `astro preview` never see it), so the pricing calculator's same-origin `/account/api/v1` calls reach a local account API.
     // The default is the dev gateway's port (`./run.sh account dev`, GATEWAY_PORT 4800); ACCOUNT_DEV_ORIGIN points it at another local account server.
     server: {
