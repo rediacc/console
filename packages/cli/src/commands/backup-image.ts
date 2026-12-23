@@ -6,7 +6,11 @@ import {
   storeCellsRootLine,
   storeFetchJson,
 } from '../services/backup-image/store-fetch.js';
-import { assertUpdatable, storeImageName } from '../services/backup-image/store-image-files.js';
+import {
+  assertUpdatable,
+  newestStoreImage,
+  storeImageName,
+} from '../services/backup-image/store-image-files.js';
 import { runDownload, runUpload } from '../services/backup-image/transfer.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
@@ -59,8 +63,8 @@ interface DownloadCliOptions {
   /** With --store, the backup store to read (`--from <storeId>`). */
   from?: string;
   at?: string;
-  /** With --store, the older image file to turn into the snapshot fetched. */
-  update?: string;
+  /** The older image to turn into the snapshot fetched: a file, or true for the newest one there. */
+  update?: string | true;
 }
 
 /** Repositories by name, or `--all -m <machine>`; never both, never neither. */
@@ -71,9 +75,23 @@ function assertDownloadSelection(refs: string[], options: DownloadCliOptions): v
   if (options.all && !options.machine) {
     throw new ValidationError(t('errors.backupImage.allNeedsMachine'));
   }
+  if (typeof options.update === 'string' && (options.all || refs.length !== 1)) {
+    throw new ValidationError(t('errors.backupImage.updateOneRepo'));
+  }
   if (!options.all && refs.length === 0) {
     throw new ValidationError(t('errors.backupImage.refsRequired'));
   }
+}
+
+/** The older image `--update` names, or the newest one there; none is no error, since nothing would be used up. */
+function storeUpdate(
+  update: string | true | undefined,
+  dir: string,
+  name: string,
+  tag: string
+): string | undefined {
+  if (update === undefined) return undefined;
+  return update === true ? newestStoreImage(dir, name, tag) : resolvePath(update);
 }
 
 /** The --store branch: no machine, so the machine-path options are refused by name. */
@@ -82,7 +100,7 @@ async function runStoreDownloadCommand(refs: string[], options: DownloadCliOptio
   const json = getOutputFormat() === 'json';
   const { name, tag, repoKey } = await resolveRepoRefLocal(refs[0]);
   const dir = resolvePath(options.to);
-  const update = options.update === undefined ? undefined : resolvePath(options.update);
+  const update = storeUpdate(options.update, dir, name, tag);
   if (update !== undefined) assertUpdatable(update, dir, name, tag);
   const result = await withInterrupt((signal) =>
     runStoreFetch(
@@ -136,7 +154,7 @@ function registerDownload(backup: Command): void {
     .option('--store', t('commands.backup.download.optionStore'))
     .option('--at <time|snapshot>', t('commands.backup.download.optionAt'))
     .option('--from <storeId>', t('commands.backup.download.optionFrom'))
-    .option('--update <file>', t('commands.backup.download.optionUpdate'))
+    .option('--update [file]', t('commands.backup.download.optionUpdate'))
     .action(async (refs: string[], options: DownloadCliOptions) => {
       try {
         if (options.store) {
@@ -146,9 +164,6 @@ function registerDownload(backup: Command): void {
         if (options.at) throw new ValidationError(t('errors.backupImage.atNeedsStore'));
         if (options.from !== undefined) {
           throw new ValidationError(t('errors.backupImage.fromNeedsStore'));
-        }
-        if (options.update !== undefined) {
-          throw new ValidationError(t('errors.backupImage.updateNeedsStore'));
         }
         assertDownloadSelection(refs, options);
         const json = getOutputFormat() === 'json';
@@ -165,6 +180,10 @@ function registerDownload(backup: Command): void {
               retries: parseRetries(options.retries),
               skipVerify: options.skipVerify,
               skipSpaceCheck: options.skipSpaceCheck,
+              update:
+                options.update === true || !options.update
+                  ? options.update
+                  : resolvePath(options.update),
               output: json ? 'json' : 'human',
             },
             realDownloadDeps(signal, { checkpoint: options.checkpoint, json })

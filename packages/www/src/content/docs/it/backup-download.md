@@ -1,6 +1,6 @@
 ---
 title: "Download dei backup"
-description: "Copia l'immagine cifrata di un repository in una directory locale o su un disco esterno, aggiornala sul posto nelle esecuzioni successive oppure ricostruiscila dallo store dei backup senza alcuna macchina."
+description: "Copia l'immagine cifrata di un repository in una directory locale o su un disco esterno, conserva un file per snapshot oppure ricostruiscila dallo store dei backup senza alcuna macchina."
 category: "Guides"
 tags:
   - backup
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: it
-sourceHash: "afe17d925e467eb0"
+sourceHash: "3e9ec3ec5851a66f"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -24,9 +24,9 @@ rdc backup download mail@prod --to /mnt/usb
 
 1. Monta il disco. `--to` deve essere una directory esistente e scrivibile, e non viene mai creata.
 2. Esegui il comando. A ogni esecuzione il repository viene fotografato temporaneamente, le differenze vengono inviate con rsync e viene confrontato uno sha256 con lo snapshot della macchina.
-3. Trova l'immagine in `<machine>/<name>.<tag>.img`, con accanto un file `.state.json`.
+3. Trova l'immagine in `<machine>/<name>.<tag>.<time>.img`, con accanto un file `.state.json`.
 
-Un'esecuzione successiva aggiorna l'immagine sul posto con un delta rsync, quindi la destinazione ha bisogno di spazio per una copia, non per due. Lo spazio libero viene controllato prima.
+Ogni esecuzione scrive un file proprio, quindi le copie precedenti restano. Per risparmiare trasferimento e spazio, aggiungi `--update`: l'esecuzione trasforma allora la copia precedente più recente nel nuovo snapshot con un delta rsync, e la destinazione ha bisogno di spazio per una copia, non per due. La copia più vecchia poi non esiste più, e l'output indica entrambi gli snapshot. `--update <file>` sceglie un'altra copia. Lo spazio libero viene controllato prima.
 
 Flag utili: `--all -m <machine>` copia ogni repository grand della macchina (`--include-forks` aggiunge i fork), `--bwlimit <rate>` limita la banda (`100Mbps`, `12.5M`), `--checkpoint` congela prima il repository, `--retries <n>` imposta i tentativi dopo un errore di rete (predefinito 3), `--skip-verify` salta il confronto sha256 e `--skip-space-check` avvisa invece di rifiutare quando lo spazio libero potrebbe non bastare.
 
@@ -59,7 +59,7 @@ Per risparmiare trasferimento e spazio, `--update <file>` trasforma un'immagine 
 ## Caricare di nuovo una copia
 
 ```bash
-rdc backup upload /mnt/usb/prod/mail.latest.img --to prod --as mail-copy --up
+rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as mail-copy --up
 ```
 
 `rdc backup upload` invia un'immagine scaricata a una macchina e la registra come nuovo repository. Il trasferimento riprende dopo un'interruzione, e la macchina controlla lo sha256 e verifica che l'immagine sia un repository cifrato valido prima di collocarla. Il file di stato accanto all'immagine fornisce la credenziale, oppure `--from-repo <name>` indica il repository che la fornisce se il file è andato perso. Altri flag: `--as <name>` assegna il nome al repository, `--datastore <name>` sceglie il datastore, `--up` lo avvia, `--bwlimit` e `--retries` corrispondono a quelli del download, e `--skip-verify` salta il confronto sha256.

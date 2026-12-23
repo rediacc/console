@@ -755,11 +755,11 @@ List backup artifacts on a machine.
 
 ### rdc backup download [refs]
 
-Copy repository images from a machine to a local directory or an external drive. Each run takes a fresh snapshot held only while the session lives, updates the local copy in place by rsync delta, resumes after an interruption, and verifies the result by sha256.
+Copy repository images from a machine to a local directory or an external drive. Each run takes a fresh snapshot held only while the session lives, writes a file of its own, resumes after an interruption, and verifies the result by sha256.
 
 **Options:**
 
-- `--to <dir>`: Existing, writable directory that receives <machine>/<name>.<tag>.img, or <name>.<tag>.<snapshot>.img with --store (never created)
+- `--to <dir>`: Existing, writable directory that receives <machine>/<name>.<tag>.<time>.img, or <name>.<tag>.<snapshot>.img with --store (never created)
 - `--all`: Copy every grand repository placed on the machine named by -m
 - `-m, --machine <name>`: Machine name
 - `--include-forks`: With --all, also copy forks
@@ -771,7 +771,7 @@ Copy repository images from a machine to a local directory or an external drive.
 - `--store`: Rebuild the encrypted image straight from the backup store, with no machine. Needs an API token with the backup:read and backup:restore scopes in REDIACC_TOKEN
 - `--at <time|snapshot>`: With --store, the snapshot to fetch: a time (ISO 8601) or a snapshot id (default: the newest)
 - `--from <storeId>`: With --store, read from this backup store instead of the best-ranked one; it never falls back to another store
-- `--update <file>`: With --store, turn this older image file into the snapshot fetched. Saves transfer and space, and the older image no longer exists afterwards
+- `--update [file]`: Turn an older copy in the target into the snapshot fetched: the file named, or the newest one. Saves transfer and space, and the older copy no longer exists afterwards
 
 > agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt) | MCP excluded: Requires local filesystem paths on the MCP host. Run it from the CLI.
 
@@ -1825,6 +1825,7 @@ Download files from a repository via rsync over SSH (delta transfer). Use --mirr
 - `--remote <path>`: Remote subdirectory path within repository
 - `--remote-file <path>`: Remote file path within repository (alternative to --remote for single-file transfers)
 - `--mirror`: Mirror mode - delete local files not present on remote
+- `--force`: With --mirror, delete the local files without a question
 - `--verify`: Verify files using checksums after sync
 - `--confirm`: Preview changes and ask for confirmation before syncing
 - `--exclude <patterns...>`: Patterns to exclude from sync
@@ -2446,6 +2447,7 @@ Write the incident's window to a directory: the incident record with its clocks,
 - `--out <dir>`: Directory to write (default: incident-<id>)
 - `--stage <stage>`: Write a signed report instead of the evidence window: early-warning, notification or final (the final report follows a notification)
 - `--format <format>`: Report format with --stage: json (default), stix or pdf
+- `--force`: Replace the file or directory when it already exists
 
 > MCP tool
 
@@ -2837,6 +2839,7 @@ Print the recovery bundle (the keys) of an installed server, or write it to a fi
 **Options:**
 
 - `--out <file>`: Write the bundle to this file (mode 0600) instead of stdout
+- `--force`: Replace the file or directory when it already exists
 - `-m, --machine <name>`: Machine the server runs on, when this device holds no install record for the domain
 - `--repo <name>`: Repository the server runs in (default: elite)
 
@@ -2862,6 +2865,7 @@ Mint a licence certificate for an offline box's request (run online, logged in)
 
 - `--request <file>`: The delegation request file the offline install wrote
 - `--out <file>`: File to write the certificate to
+- `--force`: Replace the file or directory when it already exists
 
 > MCP excluded: Mints a delegation certificate under the caller's login for a box's key; use the CLI.
 
@@ -2880,5 +2884,6 @@ Build an offline bundle (images, the Rediacc server agent, manifest, checksums) 
 - `--no-ai`: Leave the on-prem AI models out of the bundle
 - `--ai-model <id:quant>`: Ship one AI model, as <id>:<quant>, instead of every tier
 - `--ai-for-vram <GB>`: Ship the AI model a GPU with this many GB of VRAM serves
+- `--force`: Replace the file or directory when it already exists
 
 > MCP excluded: Pulls and saves several GB of images with the local Docker and writes them to disk; use the CLI.

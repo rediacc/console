@@ -9,9 +9,11 @@ import {
   getRsyncPreview,
   type RsyncChanges,
   type RsyncExecutorOptions,
+  rsyncUnusableReason,
 } from '../remote/sync/index.js';
 import { writeStdout } from '../services/core/request-context.js';
 import type { getSSHConnectionDetails } from '../services/machine/ssh-connection.js';
+import { askBeforeLoss } from '../utils/output-target.js';
 
 export interface SyncUploadOptions {
   team?: string;
@@ -38,6 +40,8 @@ export interface SyncDownloadOptions {
   mirror?: boolean;
   verify?: boolean;
   confirm?: boolean;
+  /** With --mirror: delete the local extras without a question. */
+  force?: boolean;
   exclude?: string[];
   dryRun?: boolean;
   /** `repo sync status`: also report the files only the local side holds. */
@@ -240,6 +244,34 @@ export async function handleConfirmMode(
   }
 
   return true;
+}
+
+/**
+ * Before `repo sync download --mirror` deletes what only the local side holds: ask with the number, or refuse without a
+ * terminal unless `--force`. A `--confirm` run has shown the deletions and been answered already. An rsync that is
+ * missing or cannot start is left to the transfer, which refuses a mirror by name.
+ */
+export async function assertLocalDeletionsAgreed(
+  rsyncOptions: RsyncExecutorOptions,
+  options: { mirror?: boolean; confirm?: boolean; dryRun?: boolean; force?: boolean },
+  localPath: string
+): Promise<void> {
+  if (!options.mirror || options.dryRun || options.confirm || options.force) return;
+  if ((await rsyncUnusableReason()) !== undefined) return;
+  let count: number;
+  try {
+    count = (await getRsyncPreview(rsyncOptions)).deletedFiles.length;
+  } catch (error) {
+    if (isRsyncNotFoundError(error)) return;
+    throw error;
+  }
+  if (count === 0) return;
+  const about = { count, path: localPath };
+  await askBeforeLoss(
+    t('errors.sync.mirrorDeletesQuestion', about),
+    t('errors.sync.mirrorDeletes', about),
+    options
+  );
 }
 
 const LOCAL_ONLY_SHOWN = 10;

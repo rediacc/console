@@ -2332,7 +2332,7 @@
               "defaultValue": null
             },
             {
-              "flags": "--update <file>",
+              "flags": "--update [file]",
               "descriptionKey": "commands.backup.download.optionUpdate",
               "mandatory": false,
               "defaultValue": null
@@ -4744,6 +4744,12 @@
                   "defaultValue": null
                 },
                 {
+                  "flags": "--force",
+                  "descriptionKey": "options.forceMirror",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
                   "flags": "--verify",
                   "descriptionKey": "options.verifyChecksum",
                   "mandatory": false,
@@ -6422,6 +6428,12 @@
             {
               "flags": "--format <format>",
               "descriptionKey": "commands.incident.export.formatOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--force",
+              "descriptionKey": "options.forceOutput",
               "mandatory": false,
               "defaultValue": null
             }
@@ -8573,6 +8585,12 @@
               "defaultValue": null
             },
             {
+              "flags": "--force",
+              "descriptionKey": "options.forceOutput",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
               "flags": "-m, --machine <name>",
               "descriptionKey": "commands.server.optionMachine",
               "mandatory": false,
@@ -8649,6 +8667,12 @@
                   "descriptionKey": "commands.server.licence.mint.optionOut",
                   "mandatory": true,
                   "defaultValue": null
+                },
+                {
+                  "flags": "--force",
+                  "descriptionKey": "options.forceOutput",
+                  "mandatory": false,
+                  "defaultValue": null
                 }
               ],
               "arguments": [],
@@ -8711,6 +8735,12 @@
             {
               "flags": "--ai-for-vram <GB>",
               "descriptionKey": "commands.server.bundle.optionAiForVram",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--force",
+              "descriptionKey": "options.forceOutput",
               "mandatory": false,
               "defaultValue": null
             }

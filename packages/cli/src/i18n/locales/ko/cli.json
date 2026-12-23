@@ -445,10 +445,10 @@
         }
       },
       "download": {
-        "description": "저장소 이미지를 머신에서 로컬 디렉터리나 외장 드라이브로 복사합니다. 실행할 때마다 세션이 유지되는 동안만 보관되는 새 스냅샷을 만들고, rsync 델타로 로컬 사본을 제자리에서 갱신하며, 중단되면 이어서 진행하고, 결과는 sha256으로 검증합니다.",
+        "description": "저장소 이미지를 머신에서 로컬 디렉터리나 외장 드라이브로 복사합니다. 실행할 때마다 세션이 유지되는 동안만 보관되는 새 스냅샷을 만들고, 실행마다 별도의 파일을 쓰며, 중단되면 이어서 진행하고, 결과는 sha256으로 검증합니다.",
         "descriptionShort": "저장소 이미지를 로컬 디렉터리나 드라이브로 복사",
         "argRefs": "복사할 저장소(name, name:tag, 필요하면 @machine)",
-        "optionTo": "<machine>/<name>.<tag>.img, --store에서는 <name>.<tag>.<snapshot>.img를 받을, 이미 있고 쓰기 가능한 디렉터리(직접 만들지 않습니다)",
+        "optionTo": "<machine>/<name>.<tag>.<time>.img, --store에서는 <name>.<tag>.<snapshot>.img를 받을, 이미 있고 쓰기 가능한 디렉터리(직접 만들지 않습니다)",
         "optionAll": "-m으로 지정한 머신의 모든 grand 저장소를 복사",
         "optionIncludeForks": "--all과 함께 쓰면 포크도 복사",
         "optionBwlimit": "100Mbps나 12.5M 같은 네트워크 대역폭 상한(기본값: 제한 없음)",
@@ -471,7 +471,7 @@
         "storeDone": "{{repo}}: 스냅샷 {{snapshot}} 가져옴 -> {{image}} ({{bytes}}바이트 내려받음)",
         "storeCellsRoot": "스냅샷 루트 검사: {{outcome}}",
         "storeOfflineNote": "복사본은 암호화되어 있어 이 운영체제에서는 열 수 없습니다. 'rdc backup upload'로 Linux 머신에 보낼 수 있습니다.",
-        "optionUpdate": "--store와 함께 사용하면 이 이전 이미지 파일을 가져오는 스냅샷으로 바꿉니다. 전송량과 공간을 아끼지만 이전 이미지는 남지 않습니다",
+        "optionUpdate": "대상에 있는 이전 사본을 가져오는 스냅샷으로 바꿉니다. 지정한 파일 또는 가장 최근 사본이 대상입니다. 전송량과 공간을 아끼지만 이전 사본은 남지 않습니다",
         "updatedFrom": "이전 이미지 {{old}}(스냅샷 {{from}})이(가) 스냅샷 {{snapshot}}(으)로 바뀌어 더 이상 없습니다.",
         "snapshotUnknown": "알 수 없음",
         "updateUntouched": "이전 이미지 {{image}}은(는) 변경되지 않았습니다."
@@ -4451,7 +4451,9 @@
       "remoteAndRemoteFile": "--remote와 --remote-file을 함께 사용할 수 없습니다. 하나만 선택하세요.",
       "remoteFileLocalNotDir": "--remote-file이 설정된 경우 --local은 기존 디렉토리여야 합니다: {{path}}",
       "remoteFileRequiresSingleFile": "--remote-file에는 파일을 가리키는 --local 경로가 정확히 하나 필요합니다.",
-      "mirrorNeedsRsync": "--mirror에는 rsync가 필요합니다. SFTP로는 파일을 삭제할 수 없어 아무것도 전송하지 않았습니다."
+      "mirrorNeedsRsync": "--mirror에는 rsync가 필요합니다. SFTP로는 파일을 삭제할 수 없어 아무것도 전송하지 않았습니다.",
+      "mirrorDeletesQuestion": "--mirror가 저장소에 없는 {{path}}의 로컬 파일과 폴더 {{count}}개를 삭제합니다. 계속할까요?",
+      "mirrorDeletes": "--mirror를 실행하면 저장소에 없는 {{path}}의 로컬 파일과 폴더 {{count}}개가 삭제됩니다. 아무것도 변경하지 않았습니다. --dry-run으로 확인하거나 --force로 삭제하세요."
     },
     "term": {
       "connectivityFailed": "{{host}}:{{port}}에 연결할 수 없습니다. {{error}}\n\n문제 해결:\n  - 머신이 켜져 있고 네트워크에 연결되어 있는지 확인하세요\n  - 머신 볼트의 IP 주소가 올바른지 확인하세요\n  - 방화벽에서 포트 {{port}}가 차단되어 있지 않은지 확인하세요\n  - 머신에 ping을 시도해 보세요: ping {{host}}",
@@ -4543,11 +4545,11 @@
       "storeFetchFailed": "가져오기에 실패했습니다: {{reason}}",
       "storeResumeAt": "{{partial}}의 부분 복사본은 유지되며, 같은 명령을 다시 실행하면 이어서 진행합니다.",
       "storeNoLuksHeader": "{{image}}이(가) LUKS 헤더로 시작하지 않아 저장소 이미지가 아닙니다. 삭제한 뒤 다운로드를 다시 실행하세요.",
-      "updateNeedsStore": "--update는 --store와 함께 쓸 때만 적용됩니다.",
       "updateOtherDir": "{{file}}은(는) {{dir}}에 없습니다. --update는 --to로 지정한 디렉터리의 이미지를 받습니다. 아무것도 가져오지 않았습니다.",
       "updateOtherRepo": "{{file}}은(는) 저장소에서 내려받은 {{repo}} 이미지가 아닙니다. 아무것도 가져오지 않았습니다.",
       "updateMachineCopy": "{{file}}은(는) 머신에서 내려받은 것이며 상태 파일이 이를 설명합니다. 백업 저장소에서 업데이트하면 그 파일이 틀리게 됩니다. 아무것도 가져오지 않았습니다.",
-      "updateMissing": "{{file}}이(가) 없거나 일반 파일이 아닙니다. 아무것도 가져오지 않았습니다."
+      "updateMissing": "{{file}}이(가) 없거나 일반 파일이 아닙니다. 아무것도 가져오지 않았습니다.",
+      "updateOneRepo": "파일을 지정한 --update에는 저장소 이름을 정확히 하나만 쓸 수 있습니다."
     },
     "tofu": {
       "notInstalled": "OpenTofu가 설치되어 있지 않습니다. 다음 명령으로 설치하세요: rdc tools install tofu",
@@ -4602,6 +4604,10 @@
       "requires": "{{name}}에는 {{needs}}도 필요합니다",
       "excludes": "{{name}}은(는) {{conflict}}와(과) 함께 쓸 수 없습니다",
       "place": "{{name}}에는 위치를 명시해야 합니다: repo@place 형식을 사용하세요 (예: shop:nightly@backup-1)"
+    },
+    "output": {
+      "replaceQuestion": "{{path}}이(가) 이미 있습니다(마지막 변경 {{modified}} UTC). 교체할까요? 지금 있는 내용은 사라집니다.",
+      "exists": "{{path}}이(가) 이미 있습니다(마지막 변경 {{modified}} UTC). 아무것도 쓰지 않았습니다. 다른 경로를 선택하거나 --force로 교체하세요."
     }
   },
   "feedback": {
@@ -4768,7 +4774,8 @@
     "badFormat": "\"{{format}}\"은(는) 보고서 형식이 아닙니다. {{formats}} 중 하나를 사용하세요.",
     "formatNeedsStage": "--format은 보고서에 적용됩니다. --stage early-warning, notification, final 중 하나를 추가하세요.",
     "reportExported": "{{stage}} 보고서를 {{format}} 형식으로 {{file}}에 썼습니다.",
-    "reportVerifyHint": "다음 명령으로 검증하세요: rdc forensics verify --report {{file}}"
+    "reportVerifyHint": "다음 명령으로 검증하세요: rdc forensics verify --report {{file}}",
+    "otherIncident": "{{dir}}에는 {{id}}이(가) 아니라 인시던트 {{found}}의 내보내기가 있습니다. 아무것도 쓰지 않았습니다. 다른 디렉터리를 선택하세요."
   },
   "options": {
     "acceptTerms": "무료 라이선스의 서비스 약관을 묻지 않고 동의합니다(RDC_ACCEPT_TERMS=1로도 설정 가능)",
@@ -4863,7 +4870,9 @@
     "vscodeServerProvider": "브라우저용 VS Code 서버 구현체 (openvscode, code-server)",
     "yes": "확인 프롬프트 건너뜀",
     "confirmGrand": "거부 메시지가 요청한 이름을 다시 입력해 grand 저장소의 파괴적 변경을 확인합니다",
-    "opsWindows": "프로비저닝할 Windows 클라이언트 VM ID(쉼표로 구분, 예약 범위 31-39, VM_WINDOWS 설정)"
+    "opsWindows": "프로비저닝할 Windows 클라이언트 VM ID(쉼표로 구분, 예약 범위 31-39, VM_WINDOWS 설정)",
+    "forceOutput": "파일이나 디렉터리가 이미 있으면 교체",
+    "forceMirror": "--mirror와 함께 쓰면 묻지 않고 로컬 파일을 삭제"
   },
   "prompts": {
     "cancelled": "취소됨",

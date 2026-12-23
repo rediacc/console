@@ -1,6 +1,6 @@
 ---
 title: "Varukoopia allalaadimine"
-description: "Kopeeri hoidla krüptitud tõmmis kohalikku kataloogi või välisele kettale, uuenda seda hilisematel käivitustel kohapeal või ehita see varukoopiahoidlast uuesti ilma masinata."
+description: "Kopeeri hoidla krüptitud tõmmis kohalikku kataloogi või välisele kettale, hoia iga hetktõmmise jaoks oma faili või ehita see varukoopiahoidlast uuesti ilma masinata."
 category: "Guides"
 tags:
   - backup
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: et
-sourceHash: "afe17d925e467eb0"
+sourceHash: "3e9ec3ec5851a66f"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -24,9 +24,9 @@ rdc backup download mail@prod --to /mnt/usb
 
 1. Haagi ketas. `--to` peab olema olemasolev kirjutatav kataloog ning seda ei looda kunagi.
 2. Käivita käsk. Iga käivitus teeb hoidlast ajutise hetktõmmise, saadab erinevused rsync'iga ja võrdleb sha256 masina hetktõmmisega.
-3. Leia tõmmis aadressilt `<machine>/<name>.<tag>.img`, selle kõrval fail `.state.json`.
+3. Leia tõmmis aadressilt `<machine>/<name>.<tag>.<time>.img`, selle kõrval fail `.state.json`.
 
-Hilisem käivitus uuendab tõmmist kohapeal rsync'i deltaga, seega vajab sihtkoht ruumi ühe koopia, mitte kahe jaoks. Vaba ruumi kontrollitakse esmalt.
+Iga käivitus kirjutab omaette faili, seega jäävad varasemad koopiad alles. Edastuse ja ruumi säästmiseks lisa `--update`: siis muudab käivitus uusima varasema koopia rsync'i deltaga uueks hetktõmmiseks ja sihtkoht vajab ruumi ühe koopia, mitte kahe jaoks. Vanemat koopiat pärast enam ei ole ja väljund nimetab mõlemat hetktõmmist. `--update <file>` valib teise koopia. Vaba ruumi kontrollitakse esmalt.
 
 Kasulikud lipud: `--all -m <machine>` kopeerib iga masina grand-hoidla (`--include-forks` lisab hargnemised), `--bwlimit <rate>` piirab ribalaiust (`100Mbps`, `12.5M`), `--checkpoint` külmutab hoidla esmalt, `--retries <n>` seab kordused pärast võrgutõrget (vaikimisi 3), `--skip-verify` jätab sha256 võrdluse vahele ja `--skip-space-check` hoiatab keeldumise asemel, kui vaba ruumi võib vähe olla.
 
@@ -59,7 +59,7 @@ Edastuse ja ruumi säästmiseks muudab `--update <file>` sama kataloogi vanema t
 ## Koopia üleslaadimine tagasi
 
 ```bash
-rdc backup upload /mnt/usb/prod/mail.latest.img --to prod --as mail-copy --up
+rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as mail-copy --up
 ```
 
 `rdc backup upload` saadab allalaaditud tõmmise masinasse ja registreerib selle uue hoidlana. Ülekanne jätkub pärast katkestust ning masin kontrollib enne tõmmise paigutamist sha256 ja veendub, et tõmmis on kehtiv krüpteeritud hoidla. Olekufail tõmmise kõrval annab mandaadi või `--from-repo <name>` nimetab hoidla, mis seda teeb, kui fail on kadunud. Muud lipud: `--as <name>` nimetab hoidla, `--datastore <name>` valib andmehoidla, `--up` käivitab selle, `--bwlimit` ja `--retries` vastavad allalaadimisele ning `--skip-verify` jätab sha256 võrdluse vahele.

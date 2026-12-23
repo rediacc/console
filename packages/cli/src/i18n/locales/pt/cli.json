@@ -445,10 +445,10 @@
         }
       },
       "download": {
-        "description": "Copia imagens de repositório de uma máquina para um diretório local ou um disco externo. Cada execução cria um snapshot novo, mantido apenas enquanto a sessão durar, atualiza a cópia local no lugar por delta do rsync, retoma após uma interrupção e verifica o resultado por sha256.",
+        "description": "Copia imagens de repositório de uma máquina para um diretório local ou um disco externo. Cada execução cria um snapshot novo, mantido apenas enquanto a sessão durar, escreve um ficheiro próprio, retoma após uma interrupção e verifica o resultado por sha256.",
         "descriptionShort": "Copiar imagens de repositório para uma pasta ou unidade",
         "argRefs": "Repositórios a copiar (name, name:tag, opcionalmente @machine)",
-        "optionTo": "Diretório existente e gravável que recebe <machine>/<name>.<tag>.img, ou <name>.<tag>.<snapshot>.img com --store (nunca é criado)",
+        "optionTo": "Diretório existente e gravável que recebe <machine>/<name>.<tag>.<time>.img, ou <name>.<tag>.<snapshot>.img com --store (nunca é criado)",
         "optionAll": "Copiar todos os repositórios grand da máquina indicada por -m",
         "optionIncludeForks": "Com --all, copiar também os forks",
         "optionBwlimit": "Limite de largura de banda da rede, como 100Mbps ou 12.5M (predefinição: sem limite)",
@@ -471,7 +471,7 @@
         "storeDone": "{{repo}}: snapshot {{snapshot}} obtido -> {{image}} ({{bytes}} bytes transferidos)",
         "storeCellsRoot": "Verificação da raiz do snapshot: {{outcome}}",
         "storeOfflineNote": "A cópia é cifrada e não pode ser aberta neste sistema operativo; envie-a para uma máquina Linux com 'rdc backup upload'.",
-        "optionUpdate": "Com --store, transformar este ficheiro de imagem mais antigo no snapshot obtido. Poupa transferência e espaço, e a imagem mais antiga deixa de existir",
+        "optionUpdate": "Transformar uma cópia mais antiga do destino no snapshot obtido: o ficheiro indicado ou a mais recente. Poupa transferência e espaço, e a cópia mais antiga deixa de existir",
         "updatedFrom": "A imagem mais antiga {{old}} (snapshot {{from}}) foi transformada no snapshot {{snapshot}} e já não existe.",
         "snapshotUnknown": "desconhecido",
         "updateUntouched": "A imagem mais antiga {{image}} não foi alterada."
@@ -4451,7 +4451,9 @@
       "remoteAndRemoteFile": "Não é possível usar --remote e --remote-file em conjunto. Escolha um.",
       "remoteFileLocalNotDir": "Quando --remote-file está definido, --local tem de ser um diretório existente: {{path}}",
       "remoteFileRequiresSingleFile": "--remote-file requer exatamente um caminho --local que aponte para um ficheiro.",
-      "mirrorNeedsRsync": "--mirror exige o rsync: o SFTP não consegue eliminar ficheiros, por isso nada foi transferido."
+      "mirrorNeedsRsync": "--mirror exige o rsync: o SFTP não consegue eliminar ficheiros, por isso nada foi transferido.",
+      "mirrorDeletesQuestion": "--mirror vai eliminar {{count}} ficheiros e pastas locais em {{path}} que o repositório não tem. Continuar?",
+      "mirrorDeletes": "--mirror eliminaria {{count}} ficheiros e pastas locais em {{path}} que o repositório não tem. Nada foi alterado. Veja-os com --dry-run ou use --force para os eliminar."
     },
     "term": {
       "connectivityFailed": "Não é possível alcançar {{host}}:{{port}}. {{error}}\n\nResolução de problemas:\n  - Verifique se a máquina está ligada e conectada à rede\n  - Confirme que o endereço IP está correto no cofre da máquina\n  - Certifique-se de que a porta {{port}} não está bloqueada por uma firewall\n  - Tente fazer ping à máquina: ping {{host}}",
@@ -4543,11 +4545,11 @@
       "storeFetchFailed": "A obtenção falhou: {{reason}}",
       "storeResumeAt": "A cópia parcial em {{partial}} é mantida; repetir o mesmo comando retoma-a.",
       "storeNoLuksHeader": "{{image}} não começa com um cabeçalho LUKS, portanto não é uma imagem de repositório. Remova-a e repita a transferência.",
-      "updateNeedsStore": "--update só se aplica com --store.",
       "updateOtherDir": "{{file}} não está em {{dir}}. --update aceita uma imagem do diretório indicado com --to. Nada foi obtido.",
       "updateOtherRepo": "{{file}} não é um download de {{repo}} a partir do armazém. Nada foi obtido.",
       "updateMachineCopy": "{{file}} é um download a partir de uma máquina, descrito pelo seu ficheiro de estado. Atualizá-lo a partir do armazém tornaria esse ficheiro errado. Nada foi obtido.",
-      "updateMissing": "{{file}} não existe ou não é um ficheiro normal. Nada foi obtido."
+      "updateMissing": "{{file}} não existe ou não é um ficheiro normal. Nada foi obtido.",
+      "updateOneRepo": "--update com um ficheiro aceita exatamente um nome de repositório."
     },
     "tofu": {
       "notInstalled": "O OpenTofu não está instalado. Instale com: rdc tools install tofu",
@@ -4602,6 +4604,10 @@
       "requires": "{{name}} exige {{needs}}.",
       "excludes": "{{name}} não pode ser combinado com {{conflict}}.",
       "place": "{{name}} tem de indicar onde vive: use repo@local (por exemplo shop:nightly@backup-1)."
+    },
+    "output": {
+      "replaceQuestion": "{{path}} já existe (última alteração {{modified}} UTC). Substituir? O conteúdo atual perde-se.",
+      "exists": "{{path}} já existe (última alteração {{modified}} UTC). Nada foi escrito. Escolha outro caminho ou use --force para o substituir."
     }
   },
   "feedback": {
@@ -4768,7 +4774,8 @@
     "badFormat": "\"{{format}}\" não é um formato de relatório; use um entre {{formats}}.",
     "formatNeedsStage": "--format aplica-se a um relatório: acrescente --stage early-warning, notification ou final.",
     "reportExported": "O relatório {{stage}} foi gravado como {{format}} em {{file}}.",
-    "reportVerifyHint": "Verifique com: rdc forensics verify --report {{file}}"
+    "reportVerifyHint": "Verifique com: rdc forensics verify --report {{file}}",
+    "otherIncident": "{{dir}} contém a exportação do incidente {{found}}, não de {{id}}. Nada foi escrito. Escolha outro diretório."
   },
   "options": {
     "acceptTerms": "Aceitar os Termos de Serviço para uma licença gratuita sem perguntar (ou definir RDC_ACCEPT_TERMS=1)",
@@ -4863,7 +4870,9 @@
     "vscodeServerProvider": "Implementação do servidor VS Code para browser (openvscode, code-server)",
     "yes": "Ignorar pedido de confirmação",
     "confirmGrand": "Confirma uma alteração destrutiva num repositório grand repetindo o nome pedido pela recusa",
-    "opsWindows": "IDs das VMs cliente Windows a provisionar (separados por vírgula, intervalo reservado 31-39; define VM_WINDOWS)"
+    "opsWindows": "IDs das VMs cliente Windows a provisionar (separados por vírgula, intervalo reservado 31-39; define VM_WINDOWS)",
+    "forceOutput": "Substituir o ficheiro ou diretório se já existir",
+    "forceMirror": "Com --mirror, eliminar os ficheiros locais sem perguntar"
   },
   "prompts": {
     "cancelled": "Cancelado",

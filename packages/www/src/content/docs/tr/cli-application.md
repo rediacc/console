@@ -7,7 +7,7 @@ order: 2
 language: tr
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/tr/cli.json
-sourceHash: "0d18ad0edbb7dd96"
+sourceHash: "aab5a65ffbca2207"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -3272,6 +3272,7 @@ rdc repo sync download <ref> [options]
 | `--remote <path>` | {{t:cli.options.remotePath}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--remote-file <path>` | {{t:cli.options.remoteFile}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--mirror` | {{t:cli.options.mirrorDownload}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--force` | {{t:cli.options.forceMirror}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--verify` | {{t:cli.options.verifyChecksum}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--confirm` | {{t:cli.options.confirmSync}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--exclude <patterns...>` | {{t:cli.options.excludePatterns}} | {{t:cli.docs.optionLabels.no}} | - |
@@ -4446,6 +4447,7 @@ rdc incident export <id> [options]
 | `--out <dir>` | {{t:cli.commands.incident.export.outOption}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--stage <stage>` | {{t:cli.commands.incident.export.stageOption}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--format <format>` | {{t:cli.commands.incident.export.formatOption}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--force` | {{t:cli.options.forceOutput}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
 <a id="cli-local-incident-declare"></a>
@@ -5213,7 +5215,7 @@ rdc backup download [refs...] [options]
 | `--store` | {{t:cli.commands.backup.download.optionStore}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--at <time|snapshot>` | {{t:cli.commands.backup.download.optionAt}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--from <storeId>` | {{t:cli.commands.backup.download.optionFrom}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--update <file>` | {{t:cli.commands.backup.download.optionUpdate}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--update [file]` | {{t:cli.commands.backup.download.optionUpdate}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
 <a id="cli-local-backup-upload"></a>
@@ -6159,6 +6161,7 @@ rdc server backup <domain> [options]
 | {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
 |------|-------------|----------|---------|
 | `--out <file>` | {{t:cli.commands.server.backup.optionOut}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--force` | {{t:cli.options.forceOutput}} | {{t:cli.docs.optionLabels.no}} | - |
 | `-m, --machine <name>` | {{t:cli.commands.server.optionMachine}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--repo <name>` | {{t:cli.commands.server.optionRepo}} | {{t:cli.docs.optionLabels.no}} | - |
 
@@ -6205,6 +6208,7 @@ rdc server bundle [options]
 | `--no-ai` | {{t:cli.commands.server.bundle.optionNoAi}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--ai-model <id:quant>` | {{t:cli.commands.server.bundle.optionAiModel}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--ai-for-vram <GB>` | {{t:cli.commands.server.bundle.optionAiForVram}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--force` | {{t:cli.options.forceOutput}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
 <a id="cli-local-server-cert"></a>
@@ -6241,6 +6245,7 @@ rdc server cert mint [options]
 |------|-------------|----------|---------|
 | `--request <file>` | {{t:cli.commands.server.licence.mint.optionRequest}} | {{t:cli.docs.optionLabels.yes}} | - |
 | `--out <file>` | {{t:cli.commands.server.licence.mint.optionOut}} | {{t:cli.docs.optionLabels.yes}} | - |
+| `--force` | {{t:cli.options.forceOutput}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
 ---

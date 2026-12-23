@@ -6,7 +6,7 @@
  * evidence directory: `rdc forensics verify --dir <it>` repeats the check, reading the machine
  * keys of the incident it names from the server again.
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import type { VerificationReport } from '@rediacc/shared/forensics';
 import { clockState, incidentClocks } from '@rediacc/shared/incident';
@@ -190,6 +190,25 @@ function keysUnavailable(error: unknown, message: string): CliExitError {
   if (code === ERROR_CODES.AMBIGUOUS) return new CliExitError(ERROR_CODES.AMBIGUOUS, message);
   if (code === ERROR_CODES.SERVER_ERROR) return new CliExitError(ERROR_CODES.SERVER_ERROR, message);
   return new CliExitError(ERROR_CODES.NETWORK_ERROR, message);
+}
+
+/** Refuse a directory that holds the export of another incident, told by the incident.json every export writes. */
+export function assertSameIncident(directory: string, id: string): void {
+  const file = join(directory, 'incident.json');
+  if (!existsSync(file)) return;
+  let found: unknown;
+  try {
+    found = (JSON.parse(readFileSync(file, 'utf8')) as { id?: unknown }).id;
+  } catch {
+    // Unreadable is not proof of another incident; the caller still asks before anything is replaced.
+    return;
+  }
+  if (typeof found === 'string' && found !== id) {
+    throw new CliExitError(
+      ERROR_CODES.VALIDATION_ERROR,
+      t('incident.otherIncident', { dir: directory, found, id })
+    );
+  }
 }
 
 /** Write the incident's window to `directory`, download the raw files and verify both chains over them. */

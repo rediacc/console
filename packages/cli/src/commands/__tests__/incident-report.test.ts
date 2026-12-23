@@ -21,6 +21,7 @@ vi.mock('../../services/core/output.js', () => ({
 }));
 vi.mock('../../services/core/request-context.js', () => ({ setExitCode: m.setExitCode }));
 vi.mock('../../utils/errors.js', () => ({
+  ValidationError: class ValidationError extends Error {},
   getOutputFormat: () => m.format.current,
   handleError: (error: unknown) => {
     throw error;
@@ -146,6 +147,24 @@ describe('rdc incident export --stage', () => {
     await runForensicsVerify({ report: file }, { client: () => client });
     expect(m.setExitCode).not.toHaveBeenCalled();
     expect(m.print).toHaveBeenLastCalledWith(expect.stringContaining('forensics.reportValid'));
+  });
+
+  it('writes the same report again without a word, and never over a changed file', async () => {
+    const { client } = await server();
+    const run = (force?: boolean) =>
+      runIncidentExport(
+        incident.id,
+        { stage: 'notification', format: 'json', out: dir, force },
+        { client, now: () => NOW }
+      );
+    const file = join(dir, `${REPORT_ID}.json`);
+    await run();
+    await run();
+    writeFileSync(file, 'notes');
+    await expect(run()).rejects.toThrow(/errors\.output\.exists/);
+    expect(readFileSync(file, 'utf8')).toBe('notes');
+    await run(true);
+    expect(readFileSync(file)).toEqual(Buffer.from(canonicalBytes(REPORT)));
   });
 
   it('writes a STIX bundle under the .stix.json suffix', async () => {

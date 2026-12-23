@@ -445,10 +445,10 @@
         }
       },
       "download": {
-        "description": "Kopeerib hoidlate tõmmised masinast kohalikku kataloogi või välisele kettale. Iga käivitus teeb värske hetktõmmise, mida hoitakse vaid seansi kestel, uuendab kohalikku koopiat kohapeal rsync-i deltaga, jätkab pärast katkestust ja kontrollib tulemust sha256-ga.",
+        "description": "Kopeerib hoidlate tõmmised masinast kohalikku kataloogi või välisele kettale. Iga käivitus teeb värske hetktõmmise, mida hoitakse vaid seansi kestel, kirjutab omaette faili, jätkab pärast katkestust ja kontrollib tulemust sha256-ga.",
         "descriptionShort": "Kopeeri hoidlate imagid kohalikku kataloogi või draivi",
         "argRefs": "Kopeeritavad hoidlad (name, name:tag, soovi korral @machine)",
-        "optionTo": "Olemasolev kirjutatav kataloog, mis võtab vastu faili <machine>/<name>.<tag>.img, lipuga --store <name>.<tag>.<snapshot>.img (seda ei looda kunagi)",
+        "optionTo": "Olemasolev kirjutatav kataloog, mis võtab vastu faili <machine>/<name>.<tag>.<time>.img, lipuga --store <name>.<tag>.<snapshot>.img (seda ei looda kunagi)",
         "optionAll": "Kopeeri kõik valikuga -m nimetatud masina grand-hoidlad",
         "optionIncludeForks": "Koos valikuga --all kopeeri ka forgid",
         "optionBwlimit": "Võrgu ribalaiuse piir, näiteks 100Mbps või 12.5M (vaikimisi: piiranguta)",
@@ -471,7 +471,7 @@
         "storeDone": "{{repo}}: hetktõmmis {{snapshot}} hangitud -> {{image}} ({{bytes}} baiti alla laaditud)",
         "storeCellsRoot": "Hetktõmmise juure kontroll: {{outcome}}",
         "storeOfflineNote": "Koopia on krüptitud ja seda ei saa selles operatsioonisüsteemis avada; selle saab Linuxi masinasse saata käsuga 'rdc backup upload'.",
-        "optionUpdate": "Koos --store'iga muuda see vanem tõmmisefail toodud hetktõmmiseks. Säästab edastust ja ruumi, vanemat tõmmist pärast enam ei ole",
+        "optionUpdate": "Muuda sihtkohas olev vanem koopia toodud hetktõmmiseks: nimetatud fail või uusim. Säästab edastust ja ruumi, vanemat koopiat pärast enam ei ole",
         "updatedFrom": "Vanem tõmmis {{old}} (hetktõmmis {{from}}) muudeti hetktõmmiseks {{snapshot}} ja seda enam ei ole.",
         "snapshotUnknown": "teadmata",
         "updateUntouched": "Vanemat tõmmist {{image}} ei muudetud."
@@ -4451,7 +4451,9 @@
       "remoteAndRemoteFile": "--remote ja --remote-file ei saa koos kasutada. Vali üks.",
       "remoteFileLocalNotDir": "Kui --remote-file on seadistatud, peab --local olema olemasolev kaust: {{path}}",
       "remoteFileRequiresSingleFile": "--remote-file nõuab täpselt ühte --local teed, mis osutab failile.",
-      "mirrorNeedsRsync": "--mirror vajab rsyncit: SFTP ei saa faile kustutada, seega ei edastatud midagi."
+      "mirrorNeedsRsync": "--mirror vajab rsyncit: SFTP ei saa faile kustutada, seega ei edastatud midagi.",
+      "mirrorDeletesQuestion": "--mirror kustutab kataloogis {{path}} {{count}} kohalikku faili ja kausta, mida hoidlas ei ole. Kas jätkata?",
+      "mirrorDeletes": "--mirror kustutaks kataloogis {{path}} {{count}} kohalikku faili ja kausta, mida hoidlas ei ole. Midagi ei muudetud. Vaadake neid lipuga --dry-run või kustutage lipuga --force."
     },
     "term": {
       "connectivityFailed": "Ei saavuta {{host}}:{{port}}. {{error}}\n\nVeaotsing:\n  - Kontrolli, kas masin on sisse lülitatud ja ühendatud võrku\n  - Veendu, et IP-aadress on masina võlvis õigesti seadistatud\n  - Veendu, et port {{port}} ei ole tulemüüriga blokeeritud\n  - Proovi masina pingimine: ping {{host}}",
@@ -4543,11 +4545,11 @@
       "storeFetchFailed": "Hankimine ebaõnnestus: {{reason}}",
       "storeResumeAt": "Osaline koopia asukohas {{partial}} säilitatakse; sama käsu uuesti käivitamine jätkab sealt.",
       "storeNoLuksHeader": "{{image}} ei alga LUKS-päisega, seega pole see hoidla kujutis. Fail tuleb eemaldada ja allalaadimine kordada.",
-      "updateNeedsStore": "--update kehtib ainult koos --store'iga.",
       "updateOtherDir": "{{file}} ei asu kataloogis {{dir}}. --update võtab tõmmise kataloogist, mille määrab --to. Midagi ei toodud.",
       "updateOtherRepo": "{{file}} ei ole hoidla {{repo}} allalaadimine varukoopiahoidlast. Midagi ei toodud.",
       "updateMachineCopy": "{{file}} on masinast alla laaditud ja seda kirjeldab olekufail. Uuendamine varukoopiahoidlast muudaks selle faili valeks. Midagi ei toodud.",
-      "updateMissing": "{{file}} puudub või ei ole tavaline fail. Midagi ei toodud."
+      "updateMissing": "{{file}} puudub või ei ole tavaline fail. Midagi ei toodud.",
+      "updateOneRepo": "--update koos failiga võtab täpselt ühe hoidla nime."
     },
     "tofu": {
       "notInstalled": "OpenTofu pole paigaldatud. Paigalda see käsuga: rdc tools install tofu",
@@ -4602,6 +4604,10 @@
       "requires": "{{name}} vajab ka {{needs}}.",
       "excludes": "{{name}} ei saa kasutada koos {{conflict}}.",
       "place": "{{name}} peab nimetama, kus see asub: kasuta repo@place (nt shop:nightly@backup-1)."
+    },
+    "output": {
+      "replaceQuestion": "{{path}} on juba olemas (viimati muudetud {{modified}} UTC). Kas asendada? Praegune sisu läheb kaotsi.",
+      "exists": "{{path}} on juba olemas (viimati muudetud {{modified}} UTC). Midagi ei kirjutatud. Valige teine tee või asendage see lipuga --force."
     }
   },
   "feedback": {
@@ -4768,7 +4774,8 @@
     "badFormat": "\"{{format}}\" pole aruande vorming; kasuta ühte väärtustest {{formats}}.",
     "formatNeedsStage": "--format kehtib aruande kohta: lisa --stage early-warning, notification või final.",
     "reportExported": "Etapi {{stage}} aruanne kirjutati vormingus {{format}} faili {{file}}.",
-    "reportVerifyHint": "Kontrolli käsuga: rdc forensics verify --report {{file}}"
+    "reportVerifyHint": "Kontrolli käsuga: rdc forensics verify --report {{file}}",
+    "otherIncident": "{{dir}} sisaldab intsidendi {{found}} eksporti, mitte {{id}} oma. Midagi ei kirjutatud. Valige teine kataloog."
   },
   "options": {
     "acceptTerms": "Nõustu tasuta litsentsi kasutustingimustega küsimata (või määra RDC_ACCEPT_TERMS=1)",
@@ -4863,7 +4870,9 @@
     "vscodeServerProvider": "Brauseri VS Code serveri implementatsioon (openvscode, code-server)",
     "yes": "Jäta kinnitusviip vahele",
     "confirmGrand": "Kinnita grand-hoidla hävitav muudatus, korrates nime, mida keeldumine küsis",
-    "opsWindows": "Loodavate Windowsi kliendi-VM-ide ID-d (komadega eraldatud, reserveeritud vahemik 31-39; määrab VM_WINDOWS)"
+    "opsWindows": "Loodavate Windowsi kliendi-VM-ide ID-d (komadega eraldatud, reserveeritud vahemik 31-39; määrab VM_WINDOWS)",
+    "forceOutput": "Asenda fail või kataloog, kui see on juba olemas",
+    "forceMirror": "Koos --mirror'iga kustuta kohalikud failid küsimata"
   },
   "prompts": {
     "cancelled": "Tühistatud",

@@ -445,10 +445,10 @@
         }
       },
       "download": {
-        "description": "ينسخ صور المستودعات من جهاز إلى مجلد محلي أو إلى قرص خارجي. في كل تشغيل تُؤخذ لقطة جديدة لا تبقى إلا طوال الجلسة، وتُحدَّث النسخة المحلية في مكانها بفروقات rsync، ويُستأنف العمل بعد أي انقطاع، ويُتحقق من النتيجة عبر sha256.",
+        "description": "ينسخ صور المستودعات من جهاز إلى مجلد محلي أو إلى قرص خارجي. في كل تشغيل تُؤخذ لقطة جديدة لا تبقى إلا طوال الجلسة، ويُكتب ملف مستقل، ويُستأنف العمل بعد أي انقطاع، ويُتحقق من النتيجة عبر sha256.",
         "descriptionShort": "نسخ صور المستودعات إلى مجلد محلي أو قرص خارجي",
         "argRefs": "المستودعات المراد نسخها (name أو name:tag، ويمكن إضافة @machine)",
-        "optionTo": "مجلد موجود وقابل للكتابة يستقبل <machine>/<name>.<tag>.img، أو <name>.<tag>.<snapshot>.img مع --store (لا يُنشأ أبدًا)",
+        "optionTo": "مجلد موجود وقابل للكتابة يستقبل <machine>/<name>.<tag>.<time>.img، أو <name>.<tag>.<snapshot>.img مع --store (لا يُنشأ أبدًا)",
         "optionAll": "نسخ كل مستودعات grand الموجودة على الجهاز المحدد بالخيار -m",
         "optionIncludeForks": "مع --all، انسخ التفرعات (forks) أيضًا",
         "optionBwlimit": "حد لعرض النطاق الترددي للشبكة مثل 100Mbps أو 12.5M (الافتراضي: بلا حد)",
@@ -471,7 +471,7 @@
         "storeDone": "{{repo}}: جُلبت اللقطة {{snapshot}} -> {{image}} (نُزّل {{bytes}} بايت)",
         "storeCellsRoot": "فحص جذر اللقطة: {{outcome}}",
         "storeOfflineNote": "النسخة مشفرة ولا يمكن فتحها على نظام التشغيل هذا؛ يمكن إرسالها إلى جهاز Linux بالأمر 'rdc backup upload'.",
-        "optionUpdate": "مع --store، حوّل ملف الصورة الأقدم هذا إلى اللقطة المجلوبة. يوفّر النقل والمساحة، ولا تبقى الصورة الأقدم بعد ذلك",
+        "optionUpdate": "حوّل نسخة أقدم في المجلد الهدف إلى اللقطة المجلوبة: الملف المحدد أو الأحدث. يوفّر النقل والمساحة، ولا تبقى النسخة الأقدم بعد ذلك",
         "updatedFrom": "حُوّلت الصورة الأقدم {{old}} (اللقطة {{from}}) إلى اللقطة {{snapshot}} ولم تعد موجودة.",
         "snapshotUnknown": "غير معروفة",
         "updateUntouched": "لم تتغير الصورة الأقدم {{image}}."
@@ -4451,7 +4451,9 @@
       "remoteAndRemoteFile": "لا يمكن استخدام --remote و --remote-file معاً. اختر واحداً منهما.",
       "remoteFileLocalNotDir": "عند تعيين --remote-file، يجب أن يكون --local مجلداً موجوداً: {{path}}",
       "remoteFileRequiresSingleFile": "‫يتطلب --remote-file مسار --local واحدًا بالضبط يشير إلى ملف.",
-      "mirrorNeedsRsync": "يتطلب --mirror وجود rsync: لا يستطيع SFTP حذف الملفات، لذا لم يُنقل أي شيء."
+      "mirrorNeedsRsync": "يتطلب --mirror وجود rsync: لا يستطيع SFTP حذف الملفات، لذا لم يُنقل أي شيء.",
+      "mirrorDeletesQuestion": "سيحذف --mirror عدد {{count}} من الملفات والمجلدات المحلية في {{path}} غير الموجودة في المستودع. هل تريد المتابعة؟",
+      "mirrorDeletes": "كان --mirror سيحذف {{count}} من الملفات والمجلدات المحلية في {{path}} غير الموجودة في المستودع. لم يتغير شيء. اعرضها باستخدام --dry-run أو استخدم --force لحذفها."
     },
     "term": {
       "connectivityFailed": "لا يمكن الوصول إلى {{host}}:{{port}}. {{error}}\n\nاستكشاف الأخطاء:\n  - تحقق من أن الآلة مشغلة ومتصلة بالشبكة\n  - تحقق من صحة عنوان IP في خزينة الآلة\n  - تأكد من عدم حجب المنفذ {{port}} بواسطة جدار حماية\n  - جرب ping على الآلة: ping {{host}}",
@@ -4543,11 +4545,11 @@
       "storeFetchFailed": "فشل الجلب: {{reason}}",
       "storeResumeAt": "النسخة الجزئية في {{partial}} محفوظة؛ تشغيل الأمر نفسه مجددًا يكمل منها.",
       "storeNoLuksHeader": "{{image}} لا يبدأ برأس LUKS، لذا فهو ليس صورة مستودع. يُحذف الملف ويُعاد التنزيل.",
-      "updateNeedsStore": "--update يسري فقط مع --store.",
       "updateOtherDir": "لا يقع {{file}} في {{dir}}. يأخذ --update صورة من المجلد المحدد بـ --to. لم يُجلب شيء.",
       "updateOtherRepo": "ليس {{file}} تنزيلًا للمستودع {{repo}} من مخزن النسخ الاحتياطية. لم يُجلب شيء.",
       "updateMachineCopy": "{{file}} تنزيل من جهاز ويصفه ملف حالته. تحديثه من المخزن يجعل ذلك الملف خاطئًا. لم يُجلب شيء.",
-      "updateMissing": "{{file}} غير موجود أو ليس ملفًا عاديًا. لم يُجلب شيء."
+      "updateMissing": "{{file}} غير موجود أو ليس ملفًا عاديًا. لم يُجلب شيء.",
+      "updateOneRepo": "يأخذ --update مع ملف اسم مستودع واحد بالضبط."
     },
     "tofu": {
       "notInstalled": "OpenTofu غير مثبّت. ثبّته بالأمر: rdc tools install tofu",
@@ -4602,6 +4604,10 @@
       "requires": "يحتاج {{name}} إلى {{needs}}.",
       "excludes": "لا يمكن الجمع بين {{name}} و{{conflict}}.",
       "place": "يجب أن يذكر {{name}} مكانه: استخدم repo@place (مثال shop:nightly@backup-1)."
+    },
+    "output": {
+      "replaceQuestion": "{{path}} موجود بالفعل (آخر تغيير {{modified}} UTC). هل تريد استبداله؟ سيُفقد المحتوى الحالي.",
+      "exists": "{{path}} موجود بالفعل (آخر تغيير {{modified}} UTC). لم يُكتب شيء. اختر مسارًا آخر أو استخدم --force لاستبداله."
     }
   },
   "feedback": {
@@ -4768,7 +4774,8 @@
     "badFormat": "\"{{format}}\" ليست صيغة تقرير؛ استخدم إحدى القيم {{formats}}.",
     "formatNeedsStage": "--format خاص بالتقرير: أضف --stage early-warning أو notification أو final.",
     "reportExported": "كُتب تقرير {{stage}} بصيغة {{format}} في {{file}}.",
-    "reportVerifyHint": "تحقق منه بالأمر: rdc forensics verify --report {{file}}"
+    "reportVerifyHint": "تحقق منه بالأمر: rdc forensics verify --report {{file}}",
+    "otherIncident": "يحتوي {{dir}} على تصدير الحادثة {{found}} وليس {{id}}. لم يُكتب شيء. اختر مجلدًا آخر."
   },
   "options": {
     "acceptTerms": "قبول شروط الخدمة للحصول على ترخيص مجاني دون سؤال (أو عيّن RDC_ACCEPT_TERMS=1)",
@@ -4863,7 +4870,9 @@
     "vscodeServerProvider": "تطبيق خادم VS Code المتصفح (openvscode, code-server)",
     "yes": "تخطي نافذة التأكيد",
     "confirmGrand": "تأكيد تغيير مدمّر في مستودع grand بتكرار الاسم الذي طلبه الرفض",
-    "opsWindows": "معرّفات أجهزة Windows الافتراضية العميلة المراد تجهيزها (مفصولة بفواصل، النطاق المحجوز 31-39؛ يضبط VM_WINDOWS)"
+    "opsWindows": "معرّفات أجهزة Windows الافتراضية العميلة المراد تجهيزها (مفصولة بفواصل، النطاق المحجوز 31-39؛ يضبط VM_WINDOWS)",
+    "forceOutput": "استبدال الملف أو المجلد إن كان موجودًا",
+    "forceMirror": "مع --mirror، احذف الملفات المحلية دون سؤال"
   },
   "prompts": {
     "cancelled": "تم الإلغاء",

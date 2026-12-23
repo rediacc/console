@@ -445,10 +445,10 @@
         }
       },
       "download": {
-        "description": "リポジトリイメージをマシンからローカルディレクトリまたは外付けドライブにコピーします。実行のたびにセッション中だけ保持される新しいスナップショットを取得し、rsync の差分転送でローカルのコピーをその場で更新します。中断後は再開でき、結果は sha256 で検証します。",
+        "description": "リポジトリイメージをマシンからローカルディレクトリまたは外付けドライブにコピーします。実行のたびにセッション中だけ保持される新しいスナップショットを取得し、実行ごとに別のファイルを書き込みます。中断後は再開でき、結果は sha256 で検証します。",
         "descriptionShort": "リポジトリイメージをローカルディレクトリやドライブにコピー",
         "argRefs": "コピーするリポジトリ（name、name:tag、必要に応じて @machine）",
-        "optionTo": "<machine>/<name>.<tag>.img を受け取る、既存の書き込み可能なディレクトリ。--store の場合は <name>.<tag>.<snapshot>.img（自動作成はされません）",
+        "optionTo": "<machine>/<name>.<tag>.<time>.img を受け取る、既存の書き込み可能なディレクトリ。--store の場合は <name>.<tag>.<snapshot>.img（自動作成はされません）",
         "optionAll": "-m で指定したマシン上のすべての grand リポジトリをコピーする",
         "optionIncludeForks": "--all と併用して、フォークもコピーする",
         "optionBwlimit": "ネットワーク帯域の上限（100Mbps や 12.5M など。既定: 無制限）",
@@ -471,7 +471,7 @@
         "storeDone": "{{repo}}: スナップショット {{snapshot}} を取得しました -> {{image}} ({{bytes}} バイト取得)",
         "storeCellsRoot": "スナップショットのルート検証: {{outcome}}",
         "storeOfflineNote": "このコピーは暗号化されており、この OS では開けません。'rdc backup upload' で Linux マシンへ送れます。",
-        "optionUpdate": "--store と併用して、この古いイメージファイルを取得するスナップショットに作り替える。転送量と容量を節約できるが、古いイメージは残らない",
+        "optionUpdate": "ターゲットにある古いコピーを取得するスナップショットに作り替える。対象は指定したファイル、または最新のもの。転送量と容量を節約できるが、古いコピーは残らない",
         "updatedFrom": "古いイメージ{{old}}（スナップショット{{from}}）はスナップショット{{snapshot}}に作り替えられ、もう存在しません。",
         "snapshotUnknown": "不明",
         "updateUntouched": "古いイメージ{{image}}は変更されていません。"
@@ -4451,7 +4451,9 @@
       "remoteAndRemoteFile": "--remote と --remote-file は併用できません。どちらか一方を選択してください。",
       "remoteFileLocalNotDir": "--remote-file を指定した場合、--local は既存のディレクトリである必要があります: {{path}}",
       "remoteFileRequiresSingleFile": "--remote-file には、ファイルを指す --local パスが正確に 1 つ必要です。",
-      "mirrorNeedsRsync": "--mirror には rsync が必要です。SFTP ではファイルを削除できないため、何も転送されませんでした。"
+      "mirrorNeedsRsync": "--mirror には rsync が必要です。SFTP ではファイルを削除できないため、何も転送されませんでした。",
+      "mirrorDeletesQuestion": "--mirror は、リポジトリにない{{path}}内のローカルのファイルとフォルダー{{count}}件を削除します。続行しますか？",
+      "mirrorDeletes": "--mirror を実行すると、リポジトリにない{{path}}内のローカルのファイルとフォルダー{{count}}件が削除されます。何も変更されていません。--dry-run で確認するか、--force で削除してください。"
     },
     "term": {
       "connectivityFailed": "{{host}}:{{port}} に到達できません。{{error}}\n\nトラブルシューティング:\n  - マシンの電源が入っていてネットワークに接続されていることを確認してください\n  - マシンボルトの IP アドレスが正しいことを確認してください\n  - ポート {{port}} がファイアウォールによってブロックされていないことを確認してください\n  - マシンに ping を試してください: ping {{host}}",
@@ -4543,11 +4545,11 @@
       "storeFetchFailed": "取得に失敗しました: {{reason}}",
       "storeResumeAt": "{{partial}} の途中までのコピーは残してあり、同じコマンドを再実行すると続きから再開します。",
       "storeNoLuksHeader": "{{image}} は LUKS ヘッダーで始まっておらず、リポジトリイメージではありません。削除してからダウンロードをやり直してください。",
-      "updateNeedsStore": "--update は --store と併用した場合のみ有効です。",
       "updateOtherDir": "{{file}}は{{dir}}にありません。--update には --to で指定したディレクトリ内のイメージを指定します。何も取得していません。",
       "updateOtherRepo": "{{file}}は{{repo}}のストアからのダウンロードではありません。何も取得していません。",
       "updateMachineCopy": "{{file}}はマシンからのダウンロードで、状態ファイルに内容が記録されています。ストアから更新すると、その記録が誤りになります。何も取得していません。",
-      "updateMissing": "{{file}}は存在しないか、通常のファイルではありません。何も取得していません。"
+      "updateMissing": "{{file}}は存在しないか、通常のファイルではありません。何も取得していません。",
+      "updateOneRepo": "ファイルを指定した --update には、リポジトリ名を1つだけ指定できます。"
     },
     "tofu": {
       "notInstalled": "OpenTofuがインストールされていません。次のコマンドでインストールしてください: rdc tools install tofu",
@@ -4602,6 +4604,10 @@
       "requires": "{{name}} には {{needs}} も必要です",
       "excludes": "{{name}} は {{conflict}} と同時に指定できません",
       "place": "{{name}} には所在地を明示する必要があります: repo@place の形式を使用してください（例: shop:nightly@backup-1）"
+    },
+    "output": {
+      "replaceQuestion": "{{path}}はすでに存在します（最終更新 {{modified}} UTC）。置き換えますか？現在の内容は失われます。",
+      "exists": "{{path}}はすでに存在します（最終更新 {{modified}} UTC）。何も書き込まれていません。別のパスを選ぶか、--force で置き換えてください。"
     }
   },
   "feedback": {
@@ -4768,7 +4774,8 @@
     "badFormat": "\"{{format}}\" はレポート形式ではありません。{{formats}} のいずれかを使ってください。",
     "formatNeedsStage": "--format はレポート用です。--stage early-warning、notification、final のいずれかを付けてください。",
     "reportExported": "{{stage}} レポートを {{format}} として {{file}} に書き出しました。",
-    "reportVerifyHint": "次のコマンドで検証できます: rdc forensics verify --report {{file}}"
+    "reportVerifyHint": "次のコマンドで検証できます: rdc forensics verify --report {{file}}",
+    "otherIncident": "{{dir}}にはインシデント{{found}}のエクスポートがあり、{{id}}のものではありません。何も書き込まれていません。別のディレクトリを選んでください。"
   },
   "options": {
     "acceptTerms": "無料ライセンスの利用規約を確認なしで承諾します（RDC_ACCEPT_TERMS=1 でも指定できます）",
@@ -4863,7 +4870,9 @@
     "vscodeServerProvider": "ブラウザ VS Code サーバー実装 (openvscode, code-server)",
     "yes": "確認プロンプトをスキップする",
     "confirmGrand": "拒否メッセージが求めた名前を繰り返して、grand リポジトリへの破壊的な変更を確認します",
-    "opsWindows": "プロビジョニングする Windows クライアント VM の ID(カンマ区切り、予約範囲 31-39。VM_WINDOWS を設定)"
+    "opsWindows": "プロビジョニングする Windows クライアント VM の ID(カンマ区切り、予約範囲 31-39。VM_WINDOWS を設定)",
+    "forceOutput": "ファイルまたはディレクトリがすでにある場合は置き換える",
+    "forceMirror": "--mirror と併用して、確認なしでローカルファイルを削除する"
   },
   "prompts": {
     "cancelled": "キャンセルされました",

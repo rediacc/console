@@ -1,6 +1,6 @@
 ---
 title: "Backup Download"
-description: "Copy a repository's encrypted image to a local directory or an external drive, update it in place on later runs, or rebuild it from the backup store with no machine."
+description: "Copy a repository's encrypted image to a local directory or an external drive, keep one file per snapshot, or rebuild it from the backup store with no machine."
 category: "Guides"
 tags:
   - backup
@@ -22,9 +22,9 @@ rdc backup download mail@prod --to /mnt/usb
 
 1. Mount the drive. `--to` must be an existing, writable directory and is never created.
 2. Run the command. Each run snapshots the repository temporarily, sends differences with rsync and compares a sha256 with the machine's snapshot.
-3. Find the image at `<machine>/<name>.<tag>.img`, with a `.state.json` file beside it.
+3. Find the image at `<machine>/<name>.<tag>.<time>.img`, with a `.state.json` file beside it.
 
-A later run updates the image in place by rsync delta, so the target needs room for one copy, not two. Free space is checked first.
+Every run writes a file of its own, so earlier copies stay. To save transfer and space, add `--update`: the run then turns the newest earlier copy into the new snapshot by rsync delta, and the target needs room for one copy, not two. The older copy no longer exists afterwards, and the output names both snapshots. `--update <file>` picks another copy. Free space is checked first.
 
 Useful flags: `--all -m <machine>` copies every grand repository on the machine (`--include-forks` adds forks), `--bwlimit <rate>` caps bandwidth (`100Mbps`, `12.5M`), `--checkpoint` freezes the repository first, `--retries <n>` sets retries after a network failure (default 3), `--skip-verify` skips the sha256 comparison and `--skip-space-check` warns instead of refusing when free space may be short.
 
@@ -57,7 +57,7 @@ To save transfer and space, `--update <file>` turns an older image in the same d
 ## Upload a copy back
 
 ```bash
-rdc backup upload /mnt/usb/prod/mail.latest.img --to prod --as mail-copy --up
+rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as mail-copy --up
 ```
 
 `rdc backup upload` sends a downloaded image to a machine and registers it as a new repository. The transfer resumes after an interruption, and the machine checks the sha256 and confirms the image is a valid encrypted repository before placing it. The state file beside the image supplies the credential, or `--from-repo <name>` names the repository that does when the file is lost. Other flags: `--as <name>` names the repository, `--datastore <name>` picks the datastore, `--up` starts it, `--bwlimit` and `--retries` match download, and `--skip-verify` skips the sha256 comparison.

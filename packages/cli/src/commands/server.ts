@@ -5,12 +5,14 @@
  * Not to be confused with `rdc serve` (commands/serve.ts), which runs this process as an executor.
  */
 
+import { join } from 'node:path';
 import { Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
 import { isMachineReadable } from '../services/core/output-format.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { serverBundle } from '../services/server/bundle/build.js';
+import { MANIFEST_FILE } from '../services/server/bundle/manifest.js';
 import { licenceMint } from '../services/server/bundle/offline.js';
 import { liveServerDeps } from '../services/server/deps.js';
 import { ServerInstall } from '../services/server/install.js';
@@ -31,6 +33,7 @@ import {
   serverUpgrade,
 } from '../services/server/verbs.js';
 import { handleError } from '../utils/errors.js';
+import { claimOutput } from '../utils/output-target.js';
 import { inquirerPrompts } from '../utils/server-prompts.js';
 
 const CERT_WARN_DAYS = 30;
@@ -179,8 +182,10 @@ function registerBackup(server: Command): void {
       .description(t('commands.server.backup.description'))
       .argument('<domain>', t('commands.server.domainArgument'))
       .option('--out <file>', t('commands.server.backup.optionOut'))
-  ).action(async (domain: string, flags: LocatorFlags & { out?: string }) => {
+      .option('--force', t('options.forceOutput'))
+  ).action(async (domain: string, flags: LocatorFlags & { out?: string; force?: boolean }) => {
     try {
+      if (flags.out) await claimOutput(flags.out, flags);
       await serverBackup(liveServerDeps(), { domain, ...flags }, flags.out);
     } catch (error) {
       handleError(error);
@@ -272,8 +277,11 @@ function registerCert(server: Command): void {
     .description(t('commands.server.licence.mint.description'))
     .requiredOption('--request <file>', t('commands.server.licence.mint.optionRequest'))
     .requiredOption('--out <file>', t('commands.server.licence.mint.optionOut'))
-    .action(async (flags: { request: string; out: string }) => {
+    .option('--force', t('options.forceOutput'))
+    .action(async (flags: { request: string; out: string; force?: boolean }) => {
       try {
+        // Before the certificate is issued: one that could not be written would be issued for nothing.
+        await claimOutput(flags.out, flags);
         const result = await licenceMint(liveServerDeps(), flags.request, flags.out);
         if (isMachineReadable()) {
           outputService.print({ out: flags.out, ...result }, 'json');
@@ -306,6 +314,7 @@ function registerBundle(server: Command): void {
     .option('--no-ai', t('commands.server.bundle.optionNoAi'))
     .option('--ai-model <id:quant>', t('commands.server.bundle.optionAiModel'))
     .option('--ai-for-vram <GB>', t('commands.server.bundle.optionAiForVram'))
+    .option('--force', t('options.forceOutput'))
     .action(
       async (flags: {
         out: string;
@@ -317,8 +326,11 @@ function registerBundle(server: Command): void {
         ai: boolean;
         aiModel?: string;
         aiForVram?: string;
+        force?: boolean;
       }) => {
         try {
+          // The manifest is written last, so a directory without one is an interrupted bundle, which goes on.
+          await claimOutput(join(flags.out, MANIFEST_FILE), flags);
           const manifest = await serverBundle(liveServerDeps(), flags);
           if (isMachineReadable()) outputService.print(manifest, 'json');
         } catch (error) {

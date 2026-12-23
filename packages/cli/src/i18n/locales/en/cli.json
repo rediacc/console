@@ -2534,10 +2534,10 @@
         }
       },
       "download": {
-        "description": "Copy repository images from a machine to a local directory or an external drive. Each run takes a fresh snapshot held only while the session lives, updates the local copy in place by rsync delta, resumes after an interruption, and verifies the result by sha256.",
+        "description": "Copy repository images from a machine to a local directory or an external drive. Each run takes a fresh snapshot held only while the session lives, writes a file of its own, resumes after an interruption, and verifies the result by sha256.",
         "descriptionShort": "Copy repository images to a local directory or drive",
         "argRefs": "Repositories to copy (name, name:tag, optionally @machine)",
-        "optionTo": "Existing, writable directory that receives <machine>/<name>.<tag>.img, or <name>.<tag>.<snapshot>.img with --store (never created)",
+        "optionTo": "Existing, writable directory that receives <machine>/<name>.<tag>.<time>.img, or <name>.<tag>.<snapshot>.img with --store (never created)",
         "optionAll": "Copy every grand repository placed on the machine named by -m",
         "optionIncludeForks": "With --all, also copy forks",
         "optionBwlimit": "Network bandwidth cap such as 100Mbps or 12.5M (default: unlimited)",
@@ -2560,7 +2560,7 @@
         "storeDone": "{{repo}}: fetched snapshot {{snapshot}} -> {{image}} ({{bytes}} bytes fetched)",
         "storeCellsRoot": "Snapshot root check: {{outcome}}",
         "storeOfflineNote": "The copy is encrypted and cannot be opened on this OS; send it to a Linux machine with 'rdc backup upload'.",
-        "optionUpdate": "With --store, turn this older image file into the snapshot fetched. Saves transfer and space, and the older image no longer exists afterwards",
+        "optionUpdate": "Turn an older copy in the target into the snapshot fetched: the file named, or the newest one. Saves transfer and space, and the older copy no longer exists afterwards",
         "updatedFrom": "The older image {{old}} (snapshot {{from}}) was turned into snapshot {{snapshot}} and no longer exists.",
         "snapshotUnknown": "not known",
         "updateUntouched": "The older image {{image}} was not changed."
@@ -4414,7 +4414,9 @@
       "remoteAndRemoteFile": "Cannot use --remote and --remote-file together. Pick one.",
       "remoteFileLocalNotDir": "When --remote-file is set, --local must be an existing directory: {{path}}",
       "remoteFileRequiresSingleFile": "--remote-file requires exactly one --local path that points at a file.",
-      "mirrorNeedsRsync": "--mirror needs rsync: the SFTP transfer cannot delete files, so nothing was transferred."
+      "mirrorNeedsRsync": "--mirror needs rsync: the SFTP transfer cannot delete files, so nothing was transferred.",
+      "mirrorDeletesQuestion": "--mirror will delete {{count}} local files and folders in {{path}} that the repository does not have. Go on?",
+      "mirrorDeletes": "--mirror would delete {{count}} local files and folders in {{path}} that the repository does not have. Nothing was changed. See them with --dry-run, or pass --force to delete them."
     },
     "term": {
       "connectivityFailed": "Cannot reach {{host}}:{{port}}. {{error}}\n\nTroubleshooting:\n  - Check if the machine is powered on and connected to the network\n  - Verify the IP address is correct in the machine vault\n  - Ensure port {{port}} is not blocked by a firewall\n  - Try pinging the machine: ping {{host}}",
@@ -4506,11 +4508,11 @@
       "storeFetchFailed": "The fetch failed: {{reason}}",
       "storeResumeAt": "The partial copy at {{partial}} is kept; running the same command again resumes from it.",
       "storeNoLuksHeader": "{{image}} does not start with a LUKS header, so it is not a repository image. Remove it and run the download again.",
-      "updateNeedsStore": "--update only applies with --store.",
       "updateOtherDir": "{{file}} is not in {{dir}}. --update takes an image in the directory given with --to. Nothing was fetched.",
       "updateOtherRepo": "{{file}} is not a store download of {{repo}}. Nothing was fetched.",
       "updateMachineCopy": "{{file}} is a download from a machine, and its state file describes it. Updating it from the store would make that file wrong. Nothing was fetched.",
-      "updateMissing": "{{file}} does not exist or is not a regular file. Nothing was fetched."
+      "updateMissing": "{{file}} does not exist or is not a regular file. Nothing was fetched.",
+      "updateOneRepo": "--update with a file takes exactly one repository name."
     },
     "tofu": {
       "notInstalled": "OpenTofu is not installed. Install it with: rdc tools install tofu",
@@ -4547,6 +4549,10 @@
       "requires": "{{name}} needs {{needs}}.",
       "excludes": "{{name}} cannot be combined with {{conflict}}.",
       "place": "{{name}} must name where it lives: use repo@place (for example shop:nightly@backup-1)."
+    },
+    "output": {
+      "replaceQuestion": "{{path}} already exists (last changed {{modified}} UTC). Replace it? What is there now is lost.",
+      "exists": "{{path}} already exists (last changed {{modified}} UTC). Nothing was written. Choose another path, or pass --force to replace it."
     }
   },
   "feedback": {
@@ -4684,7 +4690,8 @@
     "badFormat": "\"{{format}}\" is not a report format; use one of {{formats}}.",
     "formatNeedsStage": "--format applies to a report: add --stage early-warning, notification or final.",
     "reportExported": "The {{stage}} report was written as {{format}} to {{file}}.",
-    "reportVerifyHint": "Check it with: rdc forensics verify --report {{file}}"
+    "reportVerifyHint": "Check it with: rdc forensics verify --report {{file}}",
+    "otherIncident": "{{dir}} holds the export of incident {{found}}, not of {{id}}. Nothing was written. Choose another directory."
   },
   "options": {
     "acceptTerms": "Accept the Terms of Service for a free license without asking (or set RDC_ACCEPT_TERMS=1)",
@@ -4779,7 +4786,9 @@
     "vscodeServerArchive": "Pre-staged server tarball path on the machine (airgapped installs)",
     "vscodeServerProvider": "Browser VS Code server implementation (openvscode, code-server)",
     "yes": "Skip confirmation prompt",
-    "confirmGrand": "Confirm a destructive change to a grand repository by repeating the name the refusal asked for"
+    "confirmGrand": "Confirm a destructive change to a grand repository by repeating the name the refusal asked for",
+    "forceOutput": "Replace the file or directory when it already exists",
+    "forceMirror": "With --mirror, delete the local files without a question"
   },
   "prompts": {
     "cancelled": "Cancelled",

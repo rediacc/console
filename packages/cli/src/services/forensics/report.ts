@@ -5,13 +5,14 @@
  * signature covers the canonical bytes of the JSON report, so a JSON file is re-canonicalized
  * before hashing and a copy that differs only in whitespace or key order still verifies.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { reportSignatureHolds } from '@rediacc/shared/forensics';
 import { type CanonicalValue, canonicalBytes } from '@rediacc/shared/incident';
 import { t } from '../../i18n/index.js';
 import { ERROR_CODES } from '../../types/errors.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
+import { claimOutput } from '../../utils/output-target.js';
 import type { ForensicsClient, IncidentRecord, ReportKey, ReportRecord } from './client.js';
 
 const REPORT_STAGES = ['early-warning', 'notification', 'final'] as const;
@@ -32,6 +33,7 @@ export interface ExportReportOptions {
   stage: string;
   format?: string;
   out?: string;
+  force?: boolean;
 }
 
 export interface ExportedReport {
@@ -95,7 +97,10 @@ export async function exportReport(
   const dir = options.out ?? `incident-${incident.id}`;
   mkdirSync(dir, { recursive: true });
   const file = join(dir, `${report.id}.${FILE_SUFFIX[format]}`);
-  writeFileSync(file, reportBytes(format, body));
+  const bytes = reportBytes(format, body);
+  // A signed report never changes under its id, so the same bytes again replace nothing.
+  if (!(existsSync(file) && readFileSync(file).equals(bytes))) await claimOutput(file, options);
+  writeFileSync(file, bytes);
   return {
     incident: incident.id,
     reportId: report.id,

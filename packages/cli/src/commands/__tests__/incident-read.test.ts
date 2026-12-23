@@ -1,4 +1,12 @@
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -21,6 +29,7 @@ vi.mock('../../services/core/output.js', () => ({
 }));
 vi.mock('../../services/core/request-context.js', () => ({ setExitCode: m.setExitCode }));
 vi.mock('../../utils/errors.js', () => ({
+  ValidationError: class ValidationError extends Error {},
   getOutputFormat: () => m.format.current,
   handleError: (error: unknown) => {
     throw error;
@@ -221,6 +230,28 @@ describe('incident export', () => {
     });
     expect(m.success).toHaveBeenCalled();
     expect(m.warn).toHaveBeenCalled();
+  });
+
+  it('never replaces an earlier export without --force, and downloads nothing first', async () => {
+    await runIncidentExport('inc-aaaa1111', { out }, client().deps);
+    const before = readFileSync(join(out, 'export.json'), 'utf8');
+    const { calls, deps } = client();
+    await expect(runIncidentExport('inc-aaaa1111', { out }, deps)).rejects.toThrow(
+      /errors\.output\.exists/
+    );
+    expect(calls.some((c) => c.endsWith('/investigations'))).toBe(false);
+    expect(readFileSync(join(out, 'export.json'), 'utf8')).toBe(before);
+    await runIncidentExport('inc-aaaa1111', { out, force: true }, client().deps);
+  });
+
+  it('refuses the directory of another incident, --force or not', async () => {
+    await runIncidentExport('inc-aaaa1111', { out }, client().deps);
+    const file = join(out, 'incident.json');
+    const other = JSON.parse(readFileSync(file, 'utf8')) as { id: string };
+    writeFileSync(file, JSON.stringify({ ...other, id: 'inc-bbbb2222' }));
+    await expect(
+      runIncidentExport('inc-aaaa1111', { out, force: true }, client().deps)
+    ).rejects.toThrow(/incident\.otherIncident.*inc-bbbb2222/);
   });
 
   it('prints the export summary as JSON', async () => {

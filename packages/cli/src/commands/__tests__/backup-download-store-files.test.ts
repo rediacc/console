@@ -245,13 +245,15 @@ describe('backup download --store --update <file>', () => {
     expect(h.bases).toEqual([]);
   });
 
-  it('is refused without --store', async () => {
-    const backup = new Command('backup').exitOverride();
-    registerBackupImageCommands(backup);
-    await expect(
-      backup.parseAsync(['download', 'mail', '--to', dir, '--update', file(monday)], {
-        from: 'user',
-      })
-    ).rejects.toThrow(/--store/);
+  it('without a file takes the newest earlier image', async () => {
+    for (const at of [MON, TUE]) await download('--at', at);
+    await download('--at', WED, '--update');
+    expect(h.bases.at(-1)).toBe(TUE);
+    expect(images().map((f) => text(file(f)))).toEqual([MON, WED]);
+  });
+
+  it('without a file starts from nothing when there is no earlier image', async () => {
+    await download('--at', MON, '--update');
+    expect(h.bases).toEqual(['']);
   });
 });

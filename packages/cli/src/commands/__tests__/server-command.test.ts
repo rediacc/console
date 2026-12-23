@@ -3,9 +3,11 @@
  * flags reach ServerInstall under their names, and `install --help` carries the step list.
  */
 
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { Command } from 'commander';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const m = vi.hoisted(() => ({
   installOpts: undefined as Record<string, unknown> | undefined,
@@ -57,6 +59,7 @@ vi.mock('../../services/server/bundle/build.js', () => ({ serverBundle: m.bundle
 vi.mock('../../services/server/bundle/offline.js', () => ({ licenceMint: m.mint }));
 vi.mock('../../utils/prompt.js', () => ({ askConfirm: m.confirm }));
 vi.mock('../../utils/errors.js', () => ({
+  ValidationError: class ValidationError extends Error {},
   handleError: (error: unknown) => {
     throw error;
   },
@@ -411,5 +414,37 @@ describe('rdc server', () => {
       await run();
       expect(lines().find((l) => l.startsWith('cert '))).toContain(`"at":"${shown}"`);
     });
+  });
+});
+
+describe('rdc server and an output that already exists', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'server-out-'));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, 'keys.env');
+  const manifest = join(dir, 'manifest.json');
+
+  // Each: the command, the file that would be lost, and the engine call that must not have run.
+  it.each([
+    ['backup', ['backup', 'acme.example.com', '--out', file], file, m.backup],
+    ['cert mint', ['cert', 'mint', '--request', 'r.json', '--out', file], file, m.mint],
+    ['bundle', ['bundle', '--out', dir], manifest, m.bundle],
+  ])('%s refuses before any work, and --force goes on', async (_name, args, taken, engine) => {
+    m.mint.mockResolvedValue({ subscriptionId: 's', validUntil: 'x' });
+    writeFileSync(taken, 'old');
+    await expect(program().parseAsync(['server', ...args], { from: 'user' })).rejects.toThrow(
+      /errors\.output\.exists/
+    );
+    expect(engine).not.toHaveBeenCalled();
+    expect(readFileSync(taken, 'utf8')).toBe('old');
+    await program().parseAsync(['server', ...args, '--force'], { from: 'user' });
+    expect(engine).toHaveBeenCalledTimes(1);
+    rmSync(taken);
+  });
+
+  it('goes on with an interrupted bundle, which has files and no manifest', async () => {
+    writeFileSync(join(dir, 'cli.partial'), 'half');
+    expect(existsSync(manifest)).toBe(false);
+    await program().parseAsync(['server', 'bundle', '--out', dir], { from: 'user' });
+    expect(m.bundle).toHaveBeenCalledTimes(1);
   });
 });

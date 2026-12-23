@@ -445,10 +445,10 @@
         }
       },
       "download": {
-        "description": "将仓库镜像从机器复制到本地目录或外接驱动器。每次运行都会创建一个仅在会话期间保留的新快照，用 rsync 增量就地更新本地副本，中断后可续传，并通过 sha256 校验结果。",
+        "description": "将仓库镜像从机器复制到本地目录或外接驱动器。每次运行都会创建一个仅在会话期间保留的新快照，并写入单独的文件，中断后可续传，并通过 sha256 校验结果。",
         "descriptionShort": "将仓库镜像复制到本地目录或驱动器",
         "argRefs": "要复制的仓库（name、name:tag，可附加 @machine）",
-        "optionTo": "接收 <machine>/<name>.<tag>.img 的现有可写目录，使用 --store 时为 <name>.<tag>.<snapshot>.img（不会自动创建）",
+        "optionTo": "接收 <machine>/<name>.<tag>.<time>.img 的现有可写目录，使用 --store 时为 <name>.<tag>.<snapshot>.img（不会自动创建）",
         "optionAll": "复制 -m 所指机器上的所有 grand 仓库",
         "optionIncludeForks": "与 --all 搭配使用时，同时复制 fork",
         "optionBwlimit": "网络带宽上限，例如 100Mbps 或 12.5M（默认：不限速）",
@@ -471,7 +471,7 @@
         "storeDone": "{{repo}}：已获取快照 {{snapshot}} -> {{image}} (已下载 {{bytes}} 字节)",
         "storeCellsRoot": "快照根校验：{{outcome}}",
         "storeOfflineNote": "该副本已加密，无法在此操作系统上打开；可用 'rdc backup upload' 发送到 Linux 机器。",
-        "optionUpdate": "配合 --store 使用，将这个较旧的镜像文件转换为所获取的快照。可节省传输量和空间，之后较旧的镜像不再存在",
+        "optionUpdate": "将目标中较旧的副本转换为所获取的快照：指定的文件或最新的一个。可节省传输量和空间，之后较旧的副本不再存在",
         "updatedFrom": "较旧的镜像 {{old}}（快照 {{from}}）已转换为快照 {{snapshot}}，不再存在。",
         "snapshotUnknown": "未知",
         "updateUntouched": "较旧的镜像 {{image}} 未被更改。"
@@ -4451,7 +4451,9 @@
       "remoteAndRemoteFile": "--remote 和 --remote-file 不能同时使用。请选择其中一个。",
       "remoteFileLocalNotDir": "设置了 --remote-file 时，--local 必须是已存在的目录：{{path}}",
       "remoteFileRequiresSingleFile": "--remote-file 要求恰好一个指向文件的 --local 路径。",
-      "mirrorNeedsRsync": "--mirror 需要 rsync:SFTP 无法删除文件,因此未传输任何内容。"
+      "mirrorNeedsRsync": "--mirror 需要 rsync:SFTP 无法删除文件,因此未传输任何内容。",
+      "mirrorDeletesQuestion": "--mirror 将删除 {{path}} 中仓库没有的 {{count}} 个本地文件和文件夹。要继续吗？",
+      "mirrorDeletes": "--mirror 会删除 {{path}} 中仓库没有的 {{count}} 个本地文件和文件夹。未更改任何内容。请用 --dry-run 查看，或使用 --force 删除。"
     },
     "term": {
       "connectivityFailed": "无法到达 {{host}}:{{port}}。{{error}}\n\n故障排除：\n  - 检查机器是否已启动并连接到网络\n  - 验证 IP 地址在机器保险箱中是否正确\n  - 确保端口 {{port}} 未被防火墙阻止\n  - 尝试 ping 机器：ping {{host}}",
@@ -4543,11 +4545,11 @@
       "storeFetchFailed": "获取失败：{{reason}}",
       "storeResumeAt": "位于 {{partial}} 的部分副本会保留，再次运行同一命令即可从中继续。",
       "storeNoLuksHeader": "{{image}} 不以 LUKS 头开头，因此不是仓库镜像。请删除后重新下载。",
-      "updateNeedsStore": "--update 仅在配合 --store 时有效。",
       "updateOtherDir": "{{file}} 不在 {{dir}} 中。--update 只接受 --to 指定目录中的镜像。未获取任何内容。",
       "updateOtherRepo": "{{file}} 不是从备份存储下载的 {{repo}} 镜像。未获取任何内容。",
       "updateMachineCopy": "{{file}} 是从机器下载的，并由其状态文件描述。从备份存储更新会使该文件出错。未获取任何内容。",
-      "updateMissing": "{{file}} 不存在或不是普通文件。未获取任何内容。"
+      "updateMissing": "{{file}} 不存在或不是普通文件。未获取任何内容。",
+      "updateOneRepo": "带文件的 --update 只能指定一个仓库名称。"
     },
     "tofu": {
       "notInstalled": "未安装 OpenTofu。请用以下命令安装：rdc tools install tofu",
@@ -4602,6 +4604,10 @@
       "requires": "{{name}} 需要同时提供 {{needs}}。",
       "excludes": "{{name}} 不能与 {{conflict}} 同时使用。",
       "place": "{{name}} 必须指明其所在位置：使用 repo@place 格式（例如 shop:nightly@backup-1）。"
+    },
+    "output": {
+      "replaceQuestion": "{{path}} 已存在（上次更改 {{modified}} UTC）。要替换吗？现有内容将丢失。",
+      "exists": "{{path}} 已存在（上次更改 {{modified}} UTC）。未写入任何内容。请选择其他路径，或使用 --force 替换。"
     }
   },
   "feedback": {
@@ -4768,7 +4774,8 @@
     "badFormat": "\"{{format}}\" 不是报告格式；请使用 {{formats}} 之一。",
     "formatNeedsStage": "--format 适用于报告：请加上 --stage early-warning、notification 或 final。",
     "reportExported": "{{stage}} 报告已按 {{format}} 格式写入 {{file}}。",
-    "reportVerifyHint": "用以下命令验证：rdc forensics verify --report {{file}}"
+    "reportVerifyHint": "用以下命令验证：rdc forensics verify --report {{file}}",
+    "otherIncident": "{{dir}} 中是事件 {{found}} 的导出，不是 {{id}} 的。未写入任何内容。请选择其他目录。"
   },
   "options": {
     "acceptTerms": "无需询问，直接接受免费许可证的服务条款（也可设置 RDC_ACCEPT_TERMS=1）",
@@ -4863,7 +4870,9 @@
     "vscodeServerProvider": "浏览器 VS Code 服务器实现（openvscode、code-server）",
     "yes": "跳过确认提示",
     "confirmGrand": "重复拒绝信息中要求的名称，以确认对 grand 仓库的破坏性更改",
-    "opsWindows": "要预配的 Windows 客户端虚拟机 ID(逗号分隔,保留范围 31-39;设置 VM_WINDOWS)"
+    "opsWindows": "要预配的 Windows 客户端虚拟机 ID(逗号分隔,保留范围 31-39;设置 VM_WINDOWS)",
+    "forceOutput": "如果文件或目录已存在则替换",
+    "forceMirror": "配合 --mirror 使用，不询问直接删除本地文件"
   },
   "prompts": {
     "cancelled": "已取消",

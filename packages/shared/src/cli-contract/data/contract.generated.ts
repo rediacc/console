@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'e1f8c03721146ed4';
+export const CLI_CONTRACT_VERSION = 'a0bb209c012a2127';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "e1f8c03721146ed4",
+  "version": "a0bb209c012a2127",
   "languages": [
     "ar",
     "de",
@@ -861,7 +861,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.backup.download.description",
-      "label": "Copy repository images from a machine to a local directory or an external drive. Each run takes a fresh snapshot held only while the session lives, updates the local copy in place by rsync delta, resumes after an interruption, and verifies the result by sha256.",
+      "label": "Copy repository images from a machine to a local directory or an external drive. Each run takes a fresh snapshot held only while the session lives, writes a file of its own, resumes after an interruption, and verifies the result by sha256.",
       "summaryKey": "commands.backup.download.descriptionShort",
       "summary": "Copy repository images to a local directory or drive",
       "severity": "caution",
@@ -875,7 +875,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "common",
           "descriptionKey": "commands.backup.download.optionTo",
-          "label": "Existing, writable directory that receives <machine>/<name>.<tag>.img, or <name>.<tag>.<snapshot>.img with --store (never created)"
+          "label": "Existing, writable directory that receives <machine>/<name>.<tag>.<time>.img, or <name>.<tag>.<snapshot>.img with --store (never created)"
         },
         {
           "flags": "--all",
@@ -1004,7 +1004,7 @@ export const CLI_CONTRACT: CliContract = {
           "label": "With --store, read from this backup store instead of the best-ranked one; it never falls back to another store"
         },
         {
-          "flags": "--update <file>",
+          "flags": "--update [file]",
           "long": "update",
           "valueTaking": true,
           "variadic": false,
@@ -1012,7 +1012,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.download.optionUpdate",
-          "label": "With --store, turn this older image file into the snapshot fetched. Saves transfer and space, and the older image no longer exists afterwards"
+          "label": "Turn an older copy in the target into the snapshot fetched: the file named, or the newest one. Saves transfer and space, and the older copy no longer exists afterwards"
         }
       ],
       "positionals": [
@@ -8655,6 +8655,17 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "commands.incident.export.formatOption",
           "label": "Report format with --stage: json (default), stix or pdf"
+        },
+        {
+          "flags": "--force",
+          "long": "force",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.forceOutput",
+          "label": "Replace the file or directory when it already exists"
         }
       ],
       "positionals": [
@@ -19793,6 +19804,17 @@ export const CLI_CONTRACT: CliContract = {
           "label": "Mirror mode - delete local files not present on remote"
         },
         {
+          "flags": "--force",
+          "long": "force",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.forceMirror",
+          "label": "With --mirror, delete the local files without a question"
+        },
+        {
           "flags": "--verify",
           "long": "verify",
           "valueTaking": false,
@@ -20843,6 +20865,17 @@ export const CLI_CONTRACT: CliContract = {
           "label": "Write the bundle to this file (mode 0600) instead of stdout"
         },
         {
+          "flags": "--force",
+          "long": "force",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.forceOutput",
+          "label": "Replace the file or directory when it already exists"
+        },
+        {
           "flags": "-m, --machine <name>",
           "long": "machine",
           "short": "m",
@@ -21032,6 +21065,17 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "commands.server.bundle.optionAiForVram",
           "label": "Ship the AI model a GPU with this many GB of VRAM serves"
+        },
+        {
+          "flags": "--force",
+          "long": "force",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.forceOutput",
+          "label": "Replace the file or directory when it already exists"
         }
       ],
       "positionals": [],
@@ -21183,6 +21227,17 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "common",
           "descriptionKey": "commands.server.licence.mint.optionOut",
           "label": "File to write the certificate to"
+        },
+        {
+          "flags": "--force",
+          "long": "force",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.forceOutput",
+          "label": "Replace the file or directory when it already exists"
         }
       ],
       "positionals": [],

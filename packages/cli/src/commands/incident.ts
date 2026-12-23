@@ -11,6 +11,7 @@ import {
   declareIncident,
 } from '../services/forensics/declare.js';
 import {
+  assertSameIncident,
   type ExportResult,
   exportIncident,
   incidentDetailLines,
@@ -22,6 +23,7 @@ import { type ExportedReport, exportReport } from '../services/forensics/report.
 import { ERROR_CODES } from '../types/errors.js';
 import { CliExitError } from '../utils/cli-exit-error.js';
 import { getOutputFormat, handleError } from '../utils/errors.js';
+import { claimOutput } from '../utils/output-target.js';
 
 export interface IncidentDeps {
   client: ForensicsClient;
@@ -51,6 +53,7 @@ export interface ExportOptions {
   out?: string;
   stage?: string;
   format?: string;
+  force?: boolean;
 }
 
 /**
@@ -97,12 +100,11 @@ export async function runIncidentExport(
     throw new CliExitError(ERROR_CODES.VALIDATION_ERROR, t('incident.formatNeedsStage'));
   }
   const incident = await deps.client.findIncident(id);
-  const result = await exportIncident(
-    deps.client,
-    incident,
-    options.out ?? `incident-${incident.id}`,
-    deps.now()
-  );
+  const directory = options.out ?? `incident-${incident.id}`;
+  // Evidence of two incidents in one directory proves nothing about either, so --force does not cover it.
+  assertSameIncident(directory, incident.id);
+  await claimOutput(directory, options);
+  const result = await exportIncident(deps.client, incident, directory, deps.now());
   const failed = result.verification !== null && !result.verification.clean;
   if (failed) setExitCode(1);
   if (getOutputFormat() === 'json') {
@@ -270,6 +272,7 @@ export function registerIncidentCommand(program: Command): void {
     .option('--out <dir>', t('commands.incident.export.outOption'))
     .option('--stage <stage>', t('commands.incident.export.stageOption'))
     .option('--format <format>', t('commands.incident.export.formatOption'))
+    .option('--force', t('options.forceOutput'))
     .action(async (id: string, options: ExportOptions) => {
       try {
         await runIncidentExport(id, options);

@@ -13,6 +13,13 @@ import { basename, dirname } from 'node:path';
 import { t } from '../../i18n/index.js';
 import { buildImageRsyncArgs, RETRYABLE_RSYNC_EXITS } from '../../remote/sync/image-rsync.js';
 import { ValidationError } from '../../utils/errors.js';
+import {
+  chooseBase,
+  type MachineCopy,
+  pathsAt,
+  takeBase,
+  type UpdateChoice,
+} from './machine-image-files.js';
 import { checkSpace, probeSparse } from './preflight.js';
 import { type ExportSession, remoteRsyncPath } from './session.js';
 import {
@@ -23,7 +30,6 @@ import {
   type ImageState,
   type LocalImagePaths,
   localImagePaths,
-  readImageState,
   releaseLocalLock,
   type VerifyMode,
   writeImageState,
@@ -90,6 +96,8 @@ export interface DownloadOptions {
   retries?: number;
   skipVerify?: boolean;
   skipSpaceCheck?: boolean;
+  /** Use up an older complete copy as the base of this run: the newest one, or the file named. */
+  update?: UpdateChoice;
   output?: 'human' | 'json';
 }
 
@@ -102,6 +110,8 @@ export interface DownloadResult {
   stateFile: string;
   status: 'complete' | 'incomplete' | 'failed';
   resumed: boolean;
+  /** The older complete copy this run used up (`--update`), with the time of its snapshot. */
+  updatedFrom?: { image: string; snapshot: string };
   snapshotTakenAt: string | null;
   apparentBytes: number;
   allocatedBytes: number;
@@ -203,7 +213,8 @@ function emptyResult(target: ImageTarget, image: string, stateFile: string): Rep
 
 /** One repo: session, preflight, `incomplete`, rsync with retries, verification, `complete`. */
 class DownloadRun {
-  private readonly paths: LocalImagePaths;
+  /** The repository's paths until the session names the snapshot, then that snapshot's. */
+  private paths: LocalImagePaths;
   private readonly started: Date;
   readonly result: RepoResult;
   private state: ImageState | null = null;
@@ -213,7 +224,8 @@ class DownloadRun {
     const { o, d, target } = ctx;
     this.started = d.now();
     this.paths = localImagePaths(o.to, target.machine, target.repo, target.tag);
-    this.result = emptyResult(target, this.paths.image, this.paths.state);
+    // Nothing is written before the snapshot is known, so a run that fails earlier names the directory alone.
+    this.result = emptyResult(target, this.paths.machineDir, '');
   }
 
   private checkAbort(): void {
@@ -260,16 +272,20 @@ class DownloadRun {
 
   private async begin(): Promise<void> {
     const { o, d, target } = this.ctx;
-    const prev = readImageState(this.paths.state);
-    this.result.resumed = prev?.status === 'incomplete';
+    const base = chooseBase(this.paths, target.guid, o.update);
+    this.result.resumed = base?.state.status === 'incomplete';
     if (this.result.resumed) {
       d.progress?.(`${t('commands.backup.download.resuming', { repo: target.repo })}\n`);
     }
     this.checkAbort();
     const session = this.adopt(await d.openSession(target));
+    const repoPaths = this.paths;
+    this.paths = pathsAt(repoPaths, session.ready.takenAt);
     // --skip-space-check turns the refusal into a warning; the check itself always runs.
-    await preflightSpace(this.ctx, session, this.paths.image, this.paths.machineDir);
-    this.state = beginRun(prev, {
+    await preflightSpace(this.ctx, session, base?.image ?? this.paths.image, this.paths.machineDir);
+    this.result.image = this.paths.image;
+    this.result.stateFile = this.paths.state;
+    this.state = beginRun(base?.state ?? null, {
       config: o.config,
       machine: target.machine,
       image: basename(this.paths.image),
@@ -279,6 +295,14 @@ class DownloadRun {
       now: this.started.toISOString(),
     });
     this.persist();
+    if (base) this.spend(base);
+  }
+
+  private spend(base: MachineCopy): void {
+    takeBase(base, this.paths);
+    if (base.state.status === 'complete') {
+      this.result.updatedFrom = { image: base.image, snapshot: base.state.run.snapshotTakenAt };
+    }
   }
 
   private async rsyncOnce(session: ExportSession): Promise<RsyncOutcome> {
@@ -407,6 +431,15 @@ function humanRow(r: DownloadResult): string {
       sha256: r.sha256 ? r.sha256.slice(0, 12) : '-',
     }),
   ];
+  if (r.updatedFrom) {
+    lines.push(
+      t('commands.backup.download.updatedFrom', {
+        old: r.updatedFrom.image,
+        from: r.updatedFrom.snapshot,
+        snapshot: r.snapshotTakenAt ?? '-',
+      })
+    );
+  }
   if (r.status === 'incomplete') lines.push(t('commands.backup.download.notUsable'));
   if (r.error) lines.push(t('commands.backup.download.summaryError', { error: r.error }));
   return `${lines.join('\n')}\n`;

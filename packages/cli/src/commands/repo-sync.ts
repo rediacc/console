@@ -43,6 +43,7 @@ import {
   sshKeyDiagnostic,
 } from './repo-sync-display.js';
 import {
+  assertLocalDeletionsAgreed,
   buildSyncRemotePaths,
   handleConfirmMode,
   handleDryRun,
@@ -437,6 +438,7 @@ async function syncDownload(
 
       const shouldContinue = await handleConfirmMode(rsyncOptions, options);
       if (!shouldContinue) return;
+      await assertLocalDeletionsAgreed(rsyncOptions, options, localPath);
 
       if (options.dryRun) {
         await handleDryRunWithSftpFallback(
@@ -539,6 +541,7 @@ ${t('help.examples')}
     .option('--remote <path>', t('options.remotePath'))
     .option('--remote-file <path>', t('options.remoteFile'))
     .option('--mirror', t('options.mirrorDownload'))
+    .option('--force', t('options.forceMirror'))
     .option('--verify', t('options.verifyChecksum'))
     .option('--confirm', t('options.confirmSync'))
     .option('--exclude <patterns...>', t('options.excludePatterns'))

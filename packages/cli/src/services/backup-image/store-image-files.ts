@@ -15,6 +15,7 @@ import {
   existsSync,
   lstatSync,
   openSync,
+  readdirSync,
   readSync,
   renameSync,
   statSync,
@@ -63,6 +64,15 @@ export function assertImageOrAbsent(dest: string): void {
   if (!head.equals(LUKS_MAGIC)) {
     throw new ValidationError(t('errors.backupImage.storeNoLuksHeader', { image: dest }));
   }
+}
+
+/** The newest earlier download of `name:tag` in `dir`, for `--update` without a file; the time in the name orders them. */
+export function newestStoreImage(dir: string, name: string, tag: string): string | undefined {
+  const mine = readdirSync(dir)
+    .filter((file) => file.startsWith(`${name}.${tag}.`) && snapshotOfImage(file) !== undefined)
+    .sort((a, b) => a.localeCompare(b));
+  const newest = mine.at(-1) ?? `${name}.${tag}.img`;
+  return isRegularFile(join(dir, newest)) ? join(dir, newest) : undefined;
 }
 
 function isRegularFile(path: string): boolean {

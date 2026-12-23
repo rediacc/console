@@ -445,10 +445,10 @@
         }
       },
       "download": {
-        "description": "Repository-Images von einer Maschine in ein lokales Verzeichnis oder auf ein externes Laufwerk kopieren. Jeder Lauf erstellt einen frischen Snapshot, der nur so lange besteht wie die Sitzung, aktualisiert die lokale Kopie per rsync-Delta an Ort und Stelle, setzt nach einer Unterbrechung fort und prüft das Ergebnis per sha256.",
+        "description": "Repository-Images von einer Maschine in ein lokales Verzeichnis oder auf ein externes Laufwerk kopieren. Jeder Lauf erstellt einen frischen Snapshot, der nur so lange besteht wie die Sitzung, schreibt eine eigene Datei, setzt nach einer Unterbrechung fort und prüft das Ergebnis per sha256.",
         "descriptionShort": "Repository-Images lokal oder auf ein Laufwerk kopieren",
         "argRefs": "Zu kopierende Repositories (name, name:tag, optional @machine)",
-        "optionTo": "Vorhandenes, beschreibbares Verzeichnis, das <machine>/<name>.<tag>.img aufnimmt, mit --store <name>.<tag>.<snapshot>.img (wird nie angelegt)",
+        "optionTo": "Vorhandenes, beschreibbares Verzeichnis, das <machine>/<name>.<tag>.<time>.img aufnimmt, mit --store <name>.<tag>.<snapshot>.img (wird nie angelegt)",
         "optionAll": "Alle Grand-Repositories der mit -m benannten Maschine kopieren",
         "optionIncludeForks": "Mit --all auch Forks kopieren",
         "optionBwlimit": "Obergrenze für die Netzwerkbandbreite, etwa 100Mbps oder 12.5M (Standard: unbegrenzt)",
@@ -471,7 +471,7 @@
         "storeDone": "{{repo}}: Snapshot {{snapshot}} abgerufen -> {{image}} ({{bytes}} Bytes geladen)",
         "storeCellsRoot": "Prüfung der Snapshot-Wurzel: {{outcome}}",
         "storeOfflineNote": "Die Kopie ist verschlüsselt und lässt sich auf diesem Betriebssystem nicht öffnen; mit 'rdc backup upload' auf eine Linux-Maschine übertragen.",
-        "optionUpdate": "Mit --store diese ältere Image-Datei in den geholten Snapshot umwandeln. Spart Übertragung und Platz, das ältere Image gibt es danach nicht mehr",
+        "optionUpdate": "Eine ältere Kopie im Ziel in den geholten Snapshot umwandeln: die angegebene Datei oder die neueste. Spart Übertragung und Platz, die ältere Kopie gibt es danach nicht mehr",
         "updatedFrom": "Das ältere Image {{old}} (Snapshot {{from}}) wurde in den Snapshot {{snapshot}} umgewandelt und existiert nicht mehr.",
         "snapshotUnknown": "nicht bekannt",
         "updateUntouched": "Das ältere Image {{image}} wurde nicht verändert."
@@ -4451,7 +4451,9 @@
       "remoteAndRemoteFile": "--remote und --remote-file können nicht zusammen verwendet werden. Wählen Sie eine Option.",
       "remoteFileLocalNotDir": "Wenn --remote-file gesetzt ist, muss --local ein vorhandenes Verzeichnis sein: {{path}}",
       "remoteFileRequiresSingleFile": "--remote-file erfordert genau einen --local Pfad, der auf eine Datei verweist.",
-      "mirrorNeedsRsync": "--mirror braucht rsync: Per SFTP lassen sich keine Dateien löschen, daher wurde nichts übertragen."
+      "mirrorNeedsRsync": "--mirror braucht rsync: Per SFTP lassen sich keine Dateien löschen, daher wurde nichts übertragen.",
+      "mirrorDeletesQuestion": "--mirror löscht {{count}} lokale Dateien und Ordner in {{path}}, die es im Repository nicht gibt. Fortfahren?",
+      "mirrorDeletes": "--mirror würde {{count}} lokale Dateien und Ordner in {{path}} löschen, die es im Repository nicht gibt. Es wurde nichts geändert. Mit --dry-run ansehen oder mit --force löschen."
     },
     "term": {
       "connectivityFailed": "Kann {{host}}:{{port}} nicht erreichen. {{error}}\n\nFehlerbehebung:\n  - Überprüfen Sie, ob die Machine eingeschaltet ist und mit dem Netzwerk verbunden ist\n  - Überprüfen Sie, ob die IP-Adresse im Machine-Vault korrekt ist\n  - Stellen Sie sicher, dass Port {{port}} nicht durch eine Firewall blockiert ist\n  - Versuchen Sie, die Machine zu pingen: ping {{host}}",
@@ -4543,11 +4545,11 @@
       "storeFetchFailed": "Der Abruf ist fehlgeschlagen: {{reason}}",
       "storeResumeAt": "Die unvollständige Kopie unter {{partial}} bleibt erhalten; derselbe Befehl setzt sie fort.",
       "storeNoLuksHeader": "{{image}} beginnt nicht mit einem LUKS-Header und ist daher kein Repository-Image. Datei entfernen und den Download wiederholen.",
-      "updateNeedsStore": "--update gilt nur zusammen mit --store.",
       "updateOtherDir": "{{file}} liegt nicht in {{dir}}. --update nimmt ein Image aus dem Verzeichnis, das mit --to angegeben ist. Es wurde nichts geholt.",
       "updateOtherRepo": "{{file}} ist kein Download von {{repo}} aus dem Speicher. Es wurde nichts geholt.",
       "updateMachineCopy": "{{file}} ist ein Download von einer Maschine, den seine Statusdatei beschreibt. Eine Aktualisierung aus dem Speicher würde diese Datei falsch machen. Es wurde nichts geholt.",
-      "updateMissing": "{{file}} existiert nicht oder ist keine normale Datei. Es wurde nichts geholt."
+      "updateMissing": "{{file}} existiert nicht oder ist keine normale Datei. Es wurde nichts geholt.",
+      "updateOneRepo": "--update mit einer Datei verlangt genau einen Repository-Namen."
     },
     "tofu": {
       "notInstalled": "OpenTofu ist nicht installiert. Installieren mit: rdc tools install tofu",
@@ -4602,6 +4604,10 @@
       "requires": "{{name}} erfordert {{needs}}.",
       "excludes": "{{name}} lässt sich nicht mit {{conflict}} kombinieren.",
       "place": "{{name}} muss angeben, wo es liegt: verwenden Sie repo@place (z. B. shop:nightly@backup-1)."
+    },
+    "output": {
+      "replaceQuestion": "{{path}} existiert bereits (zuletzt geändert {{modified}} UTC). Ersetzen? Der jetzige Inhalt geht verloren.",
+      "exists": "{{path}} existiert bereits (zuletzt geändert {{modified}} UTC). Es wurde nichts geschrieben. Wählen Sie einen anderen Pfad oder ersetzen Sie es mit --force."
     }
   },
   "feedback": {
@@ -4768,7 +4774,8 @@
     "badFormat": "\"{{format}}\" ist kein Berichtsformat; erlaubt sind {{formats}}.",
     "formatNeedsStage": "--format gilt für einen Bericht: --stage early-warning, notification oder final ergänzen.",
     "reportExported": "Der Bericht der Stufe {{stage}} wurde als {{format}} nach {{file}} geschrieben.",
-    "reportVerifyHint": "Prüfen mit: rdc forensics verify --report {{file}}"
+    "reportVerifyHint": "Prüfen mit: rdc forensics verify --report {{file}}",
+    "otherIncident": "{{dir}} enthält den Export des Vorfalls {{found}}, nicht von {{id}}. Es wurde nichts geschrieben. Wählen Sie ein anderes Verzeichnis."
   },
   "options": {
     "acceptTerms": "Nutzungsbedingungen für eine kostenlose Lizenz ohne Rückfrage akzeptieren (oder RDC_ACCEPT_TERMS=1 setzen)",
@@ -4863,7 +4870,9 @@
     "vscodeServerProvider": "Browser-VS-Code-Server-Implementierung (openvscode, code-server)",
     "yes": "Bestätigungsaufforderung überspringen",
     "confirmGrand": "Eine destruktive Änderung an einem Grand-Repository bestätigen, indem der in der Ablehnung genannte Name wiederholt wird",
-    "opsWindows": "IDs der Windows-Client-VMs, die bereitgestellt werden (kommagetrennt, reservierter Bereich 31-39; setzt VM_WINDOWS)"
+    "opsWindows": "IDs der Windows-Client-VMs, die bereitgestellt werden (kommagetrennt, reservierter Bereich 31-39; setzt VM_WINDOWS)",
+    "forceOutput": "Datei oder Verzeichnis ersetzen, falls bereits vorhanden",
+    "forceMirror": "Mit --mirror die lokalen Dateien ohne Rückfrage löschen"
   },
   "prompts": {
     "cancelled": "Abgebrochen",

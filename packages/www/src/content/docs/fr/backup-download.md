@@ -1,6 +1,6 @@
 ---
 title: "Téléchargement de sauvegarde"
-description: "Copiez l'image chiffrée d'un dépôt vers un répertoire local ou un disque externe, mettez-la à jour sur place aux exécutions suivantes, ou reconstruisez-la depuis le magasin de sauvegarde sans machine."
+description: "Copiez l'image chiffrée d'un dépôt vers un répertoire local ou un disque externe, gardez un fichier par instantané, ou reconstruisez-la depuis le magasin de sauvegarde sans machine."
 category: "Guides"
 tags:
   - backup
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: fr
-sourceHash: "afe17d925e467eb0"
+sourceHash: "3e9ec3ec5851a66f"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -24,9 +24,9 @@ rdc backup download mail@prod --to /mnt/usb
 
 1. Montez le disque. `--to` doit être un répertoire existant et accessible en écriture, il n'est jamais créé.
 2. Exécutez la commande. Chaque exécution prend temporairement un instantané du dépôt, envoie les différences avec rsync et compare un sha256 avec l'instantané de la machine.
-3. Trouvez l'image à `<machine>/<name>.<tag>.img`, avec un fichier `.state.json` à côté.
+3. Trouvez l'image à `<machine>/<name>.<tag>.<time>.img`, avec un fichier `.state.json` à côté.
 
-Une exécution ultérieure met l'image à jour sur place par delta rsync : la cible a donc besoin de la place d'une copie, pas de deux. L'espace libre est vérifié d'abord.
+Chaque exécution écrit son propre fichier : les copies antérieures sont conservées. Pour économiser du transfert et de l'espace, ajoutez `--update` : l'exécution transforme alors la copie antérieure la plus récente en nouvel instantané par delta rsync, et la cible a besoin de la place d'une copie, pas de deux. L'ancienne copie n'existe plus ensuite, et la sortie nomme les deux instantanés. `--update <file>` choisit une autre copie. L'espace libre est vérifié d'abord.
 
 Options utiles : `--all -m <machine>` copie chaque dépôt grand de la machine (`--include-forks` ajoute les forks), `--bwlimit <rate>` plafonne la bande passante (`100Mbps`, `12.5M`), `--checkpoint` fige d'abord le dépôt, `--retries <n>` définit le nombre de nouvelles tentatives après un échec réseau (3 par défaut), `--skip-verify` saute la comparaison sha256 et `--skip-space-check` avertit au lieu de refuser lorsque l'espace libre peut être insuffisant.
 
@@ -59,7 +59,7 @@ Pour économiser du transfert et de l'espace, `--update <file>` transforme une i
 ## Renvoyer une copie
 
 ```bash
-rdc backup upload /mnt/usb/prod/mail.latest.img --to prod --as mail-copy --up
+rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as mail-copy --up
 ```
 
 `rdc backup upload` envoie une image téléchargée vers une machine et l'enregistre comme un nouveau dépôt. Le transfert reprend après une interruption, et la machine vérifie le sha256 et confirme que l'image est un dépôt chiffré valide avant de la placer. Le fichier d'état situé à côté de l'image fournit l'identifiant, ou `--from-repo <name>` désigne le dépôt qui le fournit lorsque le fichier est perdu. Autres options : `--as <name>` nomme le dépôt, `--datastore <name>` choisit le datastore, `--up` le démarre, `--bwlimit` et `--retries` correspondent au téléchargement, et `--skip-verify` saute la comparaison sha256.

@@ -1,6 +1,6 @@
 ---
 title: "Yedek İndirme"
-description: "Bir deponun şifreli imajını yerel bir dizine veya harici bir sürücüye kopyalayın, sonraki çalıştırmalarda yerinde güncelleyin ya da makine olmadan yedek deposundan yeniden oluşturun."
+description: "Bir deponun şifreli imajını yerel bir dizine veya harici bir sürücüye kopyalayın, her anlık görüntü için bir dosya tutun ya da makine olmadan yedek deposundan yeniden oluşturun."
 category: "Guides"
 tags:
   - backup
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: tr
-sourceHash: "afe17d925e467eb0"
+sourceHash: "3e9ec3ec5851a66f"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -24,9 +24,9 @@ rdc backup download mail@prod --to /mnt/usb
 
 1. Sürücüyü bağlayın. `--to` mevcut, yazılabilir bir dizin olmalıdır ve asla oluşturulmaz.
 2. Komutu çalıştırın. Her çalıştırma depoyu geçici olarak anlık görüntüye alır, farkları rsync ile gönderir ve bir sha256'yı makinenin anlık görüntüsüyle karşılaştırır.
-3. İmajı `<machine>/<name>.<tag>.img` yolunda, yanında bir `.state.json` dosyasıyla bulun.
+3. İmajı `<machine>/<name>.<tag>.<time>.img` yolunda, yanında bir `.state.json` dosyasıyla bulun.
 
-Sonraki bir çalıştırma imajı rsync farkıyla yerinde günceller; bu yüzden hedefte iki değil, bir kopyalık yer gerekir. Boş alan önce denetlenir.
+Her çalıştırma kendi dosyasını yazar, yani önceki kopyalar kalır. Aktarımdan ve yerden tasarruf etmek için `--update` ekleyin: çalıştırma o zaman en yeni önceki kopyayı rsync farkıyla yeni anlık görüntüye dönüştürür ve hedefte iki değil, bir kopyalık yer gerekir. Eski kopya sonrasında kalmaz ve çıktı iki anlık görüntüyü de adlandırır. `--update <file>` başka bir kopya seçer. Boş alan önce denetlenir.
 
 Yararlı bayraklar: `--all -m <machine>` makinedeki her grand depoyu kopyalar (`--include-forks` fork'ları da ekler), `--bwlimit <rate>` bant genişliğini sınırlar (`100Mbps`, `12.5M`), `--checkpoint` depoyu önce dondurur, `--retries <n>` ağ hatasından sonraki deneme sayısını belirler (varsayılan 3), `--skip-verify` sha256 karşılaştırmasını atlar ve `--skip-space-check` boş alan yetersiz olabilirse reddetmek yerine uyarır.
 
@@ -59,7 +59,7 @@ Aktarımdan ve yerden tasarruf etmek için `--update <file>`, aynı dizindeki es
 ## Kopyayı geri yükleme
 
 ```bash
-rdc backup upload /mnt/usb/prod/mail.latest.img --to prod --as mail-copy --up
+rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as mail-copy --up
 ```
 
 `rdc backup upload`, indirilmiş bir imajı bir makineye gönderir ve onu yeni bir depo olarak kaydeder. Aktarım kesintiden sonra devam eder ve makine, imajı yerleştirmeden önce sha256'yı denetler ve imajın geçerli bir şifreli depo olduğunu doğrular. İmajın yanındaki durum dosyası kimlik bilgisini sağlar; dosya kaybolduysa kimlik bilgisini taşıyan depoyu `--from-repo <name>` adlandırır. Diğer bayraklar: `--as <name>` depoyu adlandırır, `--datastore <name>` veri deposunu seçer, `--up` depoyu başlatır, `--bwlimit` ve `--retries` indirmeyle aynıdır, `--skip-verify` sha256 karşılaştırmasını atlar.

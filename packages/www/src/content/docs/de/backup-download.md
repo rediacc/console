@@ -1,6 +1,6 @@
 ---
 title: "Backup-Download"
-description: "Das verschlüsselte Image eines Repositorys in ein lokales Verzeichnis oder auf ein externes Laufwerk kopieren, es bei späteren Läufen an Ort und Stelle aktualisieren oder ohne Maschine aus dem Backup-Store neu aufbauen."
+description: "Das verschlüsselte Image eines Repositorys in ein lokales Verzeichnis oder auf ein externes Laufwerk kopieren, eine Datei je Snapshot behalten oder ohne Maschine aus dem Backup-Store neu aufbauen."
 category: "Guides"
 tags:
   - backup
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: de
-sourceHash: "afe17d925e467eb0"
+sourceHash: "3e9ec3ec5851a66f"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -24,9 +24,9 @@ rdc backup download mail@prod --to /mnt/usb
 
 1. Binden Sie das Laufwerk ein. `--to` muss ein vorhandenes, beschreibbares Verzeichnis sein und wird nie angelegt.
 2. Führen Sie den Befehl aus. Jeder Lauf erstellt vorübergehend einen Snapshot des Repositorys, sendet die Unterschiede mit rsync und vergleicht einen sha256 mit dem Snapshot der Maschine.
-3. Das Image liegt unter `<machine>/<name>.<tag>.img`, daneben eine Datei `.state.json`.
+3. Das Image liegt unter `<machine>/<name>.<tag>.<time>.img`, daneben eine Datei `.state.json`.
 
-Ein späterer Lauf aktualisiert das Image per rsync-Delta an Ort und Stelle, sodass das Ziel Platz für eine Kopie braucht, nicht für zwei. Der freie Speicherplatz wird vorab geprüft.
+Jeder Lauf schreibt eine eigene Datei, frühere Kopien bleiben also erhalten. Um Übertragung und Platz zu sparen, ergänzen Sie `--update`: Der Lauf wandelt dann die neueste frühere Kopie per rsync-Delta in den neuen Snapshot um, und das Ziel braucht Platz für eine Kopie, nicht für zwei. Die ältere Kopie gibt es danach nicht mehr, und die Ausgabe nennt beide Snapshots. `--update <file>` wählt eine andere Kopie. Der freie Speicherplatz wird vorab geprüft.
 
 Nützliche Flags: `--all -m <machine>` kopiert jedes Grand-Repository der Maschine (`--include-forks` nimmt Forks hinzu), `--bwlimit <rate>` begrenzt die Bandbreite (`100Mbps`, `12.5M`), `--checkpoint` friert das Repository zuerst ein, `--retries <n>` legt die Wiederholungen nach einem Netzwerkfehler fest (Standard 3), `--skip-verify` überspringt den sha256-Vergleich und `--skip-space-check` warnt, statt abzulehnen, wenn der freie Platz knapp sein könnte.
 
@@ -59,7 +59,7 @@ Um Übertragung und Platz zu sparen, wandelt `--update <file>` ein älteres Imag
 ## Eine Kopie zurückladen
 
 ```bash
-rdc backup upload /mnt/usb/prod/mail.latest.img --to prod --as mail-copy --up
+rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as mail-copy --up
 ```
 
 `rdc backup upload` sendet ein heruntergeladenes Image an eine Maschine und registriert es als neues Repository. Die Übertragung setzt nach einer Unterbrechung fort, und die Maschine prüft den sha256 und bestätigt, dass das Image ein gültiges verschlüsseltes Repository ist, bevor sie es ablegt. Die Zustandsdatei neben dem Image liefert das Credential, oder `--from-repo <name>` nennt das Repository, das es liefert, falls die Datei verloren ist. Weitere Flags: `--as <name>` benennt das Repository, `--datastore <name>` wählt den Datastore, `--up` startet es, `--bwlimit` und `--retries` entsprechen dem Download, und `--skip-verify` überspringt den sha256-Vergleich.

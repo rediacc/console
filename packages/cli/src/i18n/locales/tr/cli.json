@@ -445,10 +445,10 @@
         }
       },
       "download": {
-        "description": "Depo imajlarını bir makineden yerel bir dizine veya harici bir diske kopyalar. Her çalıştırma yalnızca oturum sürdüğü kadar tutulan yeni bir anlık görüntü alır, yerel kopyayı rsync deltasıyla yerinde günceller, kesintiden sonra kaldığı yerden devam eder ve sonucu sha256 ile doğrular.",
+        "description": "Depo imajlarını bir makineden yerel bir dizine veya harici bir diske kopyalar. Her çalıştırma yalnızca oturum sürdüğü kadar tutulan yeni bir anlık görüntü alır, kendi dosyasını yazar, kesintiden sonra kaldığı yerden devam eder ve sonucu sha256 ile doğrular.",
         "descriptionShort": "Depo imajlarını yerel bir dizine veya diske kopyala",
         "argRefs": "Kopyalanacak depolar (name, name:tag, isteğe bağlı @machine)",
-        "optionTo": "<machine>/<name>.<tag>.img dosyasını, --store ile <name>.<tag>.<snapshot>.img dosyasını alacak, var olan ve yazılabilir dizin (hiçbir zaman oluşturulmaz)",
+        "optionTo": "<machine>/<name>.<tag>.<time>.img dosyasını, --store ile <name>.<tag>.<snapshot>.img dosyasını alacak, var olan ve yazılabilir dizin (hiçbir zaman oluşturulmaz)",
         "optionAll": "-m ile belirtilen makinedeki tüm grand depoları kopyala",
         "optionIncludeForks": "--all ile birlikte fork'ları da kopyala",
         "optionBwlimit": "100Mbps veya 12.5M gibi ağ bant genişliği sınırı (varsayılan: sınırsız)",
@@ -471,7 +471,7 @@
         "storeDone": "{{repo}}: {{snapshot}} anlık görüntüsü alındı -> {{image}} ({{bytes}} bayt indirildi)",
         "storeCellsRoot": "Anlık görüntü kökü denetimi: {{outcome}}",
         "storeOfflineNote": "Kopya şifrelidir ve bu işletim sisteminde açılamaz; 'rdc backup upload' ile bir Linux makinesine gönderilebilir.",
-        "optionUpdate": "--store ile bu eski imaj dosyasını getirilen anlık görüntüye dönüştürür. Aktarımdan ve yerden tasarruf sağlar, eski imaj sonrasında kalmaz",
+        "optionUpdate": "Hedefteki eski bir kopyayı getirilen anlık görüntüye dönüştürür: belirtilen dosya ya da en yenisi. Aktarımdan ve yerden tasarruf sağlar, eski kopya sonrasında kalmaz",
         "updatedFrom": "Eski imaj {{old}} (anlık görüntü {{from}}), {{snapshot}} anlık görüntüsüne dönüştürüldü ve artık yok.",
         "snapshotUnknown": "bilinmiyor",
         "updateUntouched": "Eski imaj {{image}} değiştirilmedi."
@@ -4451,7 +4451,9 @@
       "remoteAndRemoteFile": "--remote ve --remote-file birlikte kullanılamaz. Birini seçin.",
       "remoteFileLocalNotDir": "--remote-file ayarlandığında, --local var olan bir dizin olmalıdır: {{path}}",
       "remoteFileRequiresSingleFile": "--remote-file için, bir dosyaya işaret eden tam olarak bir --local yolu gerekir.",
-      "mirrorNeedsRsync": "--mirror için rsync gerekir: SFTP dosya silemez, bu yüzden hiçbir şey aktarılmadı."
+      "mirrorNeedsRsync": "--mirror için rsync gerekir: SFTP dosya silemez, bu yüzden hiçbir şey aktarılmadı.",
+      "mirrorDeletesQuestion": "--mirror, {{path}} içinde depoda bulunmayan {{count}} yerel dosya ve klasörü silecek. Devam edilsin mi?",
+      "mirrorDeletes": "--mirror, {{path}} içinde depoda bulunmayan {{count}} yerel dosya ve klasörü silerdi. Hiçbir şey değiştirilmedi. Görmek için --dry-run, silmek için --force kullanın."
     },
     "term": {
       "connectivityFailed": "{{host}}:{{port}} adresine erişilemiyor. {{error}}\n\nSorun Giderme:\n  - Makineyi kontrol edin ve ağa bağlı olup olmadığını doğrulayın\n  - IP adresinin makine kasasında doğru olduğunu doğrulayın\n  - {{port}} bağlantı noktasının güvenlik duvarı tarafından engellenmediğini doğrulayın\n  - Makineye ping atmayı deneyin: ping {{host}}",
@@ -4543,11 +4545,11 @@
       "storeFetchFailed": "Alma başarısız oldu: {{reason}}",
       "storeResumeAt": "{{partial}} konumundaki kısmi kopya saklanır; aynı komut yeniden çalıştırılınca oradan devam eder.",
       "storeNoLuksHeader": "{{image}} bir LUKS başlığıyla başlamıyor, yani bir depo imajı değil. Dosya silinip indirme yeniden yapılmalı.",
-      "updateNeedsStore": "--update yalnızca --store ile birlikte geçerlidir.",
       "updateOtherDir": "{{file}}, {{dir}} dizininde değil. --update, --to ile verilen dizindeki bir imajı alır. Hiçbir şey getirilmedi.",
       "updateOtherRepo": "{{file}}, {{repo}} deposunun yedek deposundan indirilmiş bir kopyası değil. Hiçbir şey getirilmedi.",
       "updateMachineCopy": "{{file}} bir makineden indirilmiş ve durum dosyası onu tanımlıyor. Yedek deposundan güncellemek o dosyayı yanlış hale getirir. Hiçbir şey getirilmedi.",
-      "updateMissing": "{{file}} yok ya da normal bir dosya değil. Hiçbir şey getirilmedi."
+      "updateMissing": "{{file}} yok ya da normal bir dosya değil. Hiçbir şey getirilmedi.",
+      "updateOneRepo": "Dosyayla verilen --update tam olarak bir depo adı alır."
     },
     "tofu": {
       "notInstalled": "OpenTofu kurulu değil. Şu komutla kurun: rdc tools install tofu",
@@ -4602,6 +4604,10 @@
       "requires": "{{name}} için {{needs}} de gerekir.",
       "excludes": "{{name}}, {{conflict}} ile birlikte kullanılamaz.",
       "place": "{{name}} nerede bulunduğunu belirtmelidir: repo@yer biçimini kullanın (örn. shop:nightly@backup-1)."
+    },
+    "output": {
+      "replaceQuestion": "{{path}} zaten var (son değişiklik {{modified}} UTC). Değiştirilsin mi? Şu anki içerik kaybolur.",
+      "exists": "{{path}} zaten var (son değişiklik {{modified}} UTC). Hiçbir şey yazılmadı. Başka bir yol seçin veya değiştirmek için --force kullanın."
     }
   },
   "feedback": {
@@ -4768,7 +4774,8 @@
     "badFormat": "\"{{format}}\" bir rapor biçimi değil; {{formats}} değerlerinden birini kullanın.",
     "formatNeedsStage": "--format bir rapor için geçerlidir: --stage early-warning, notification veya final ekleyin.",
     "reportExported": "{{stage}} raporu {{format}} olarak {{file}} konumuna yazıldı.",
-    "reportVerifyHint": "Şununla doğrulayın: rdc forensics verify --report {{file}}"
+    "reportVerifyHint": "Şununla doğrulayın: rdc forensics verify --report {{file}}",
+    "otherIncident": "{{dir}}, {{id}} olayının değil {{found}} olayının dışa aktarımını içeriyor. Hiçbir şey yazılmadı. Başka bir dizin seçin."
   },
   "options": {
     "acceptTerms": "Ücretsiz lisans için Hizmet Şartları'nı sormadan kabul et (veya RDC_ACCEPT_TERMS=1 ayarla)",
@@ -4863,7 +4870,9 @@
     "vscodeServerProvider": "Tarayıcı VS Code sunucu uygulaması (openvscode, code-server)",
     "yes": "Onay istemini atla",
     "confirmGrand": "Bir grand deposundaki yıkıcı değişikliği, reddin istediği adı tekrarlayarak onaylar",
-    "opsWindows": "Hazırlanacak Windows istemci VM kimlikleri (virgülle ayrılmış, ayrılmış aralık 31-39; VM_WINDOWS değerini ayarlar)"
+    "opsWindows": "Hazırlanacak Windows istemci VM kimlikleri (virgülle ayrılmış, ayrılmış aralık 31-39; VM_WINDOWS değerini ayarlar)",
+    "forceOutput": "Dosya veya dizin zaten varsa değiştir",
+    "forceMirror": "--mirror ile yerel dosyaları sormadan sil"
   },
   "prompts": {
     "cancelled": "İptal edildi",

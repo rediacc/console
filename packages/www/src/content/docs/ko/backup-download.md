@@ -1,6 +1,6 @@
 ---
 title: "백업 다운로드"
-description: "리포지토리의 암호화된 이미지를 로컬 디렉터리나 외장 드라이브에 복사하고, 이후 실행에서는 제자리에서 갱신하고, 머신 없이 백업 저장소에서 다시 만듭니다."
+description: "리포지토리의 암호화된 이미지를 로컬 디렉터리나 외장 드라이브에 복사하고, 스냅샷마다 파일 하나를 보관하고, 머신 없이 백업 저장소에서 다시 만듭니다."
 category: "Guides"
 tags:
   - backup
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: ko
-sourceHash: "afe17d925e467eb0"
+sourceHash: "3e9ec3ec5851a66f"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -24,9 +24,9 @@ rdc backup download mail@prod --to /mnt/usb
 
 1. 드라이브를 마운트합니다. `--to`는 이미 있고 쓸 수 있는 디렉터리여야 하며 만들어지지 않습니다.
 2. 명령을 실행합니다. 매 실행마다 리포지토리를 임시로 스냅샷하고, rsync로 차이를 보내고, sha256을 머신의 스냅샷과 비교합니다.
-3. 이미지는 `<machine>/<name>.<tag>.img`에 있으며 옆에 `.state.json` 파일이 있습니다.
+3. 이미지는 `<machine>/<name>.<tag>.<time>.img`에 있으며 옆에 `.state.json` 파일이 있습니다.
 
-이후 실행은 rsync 델타로 이미지를 제자리에서 갱신하므로, 대상에는 사본 두 개가 아니라 하나의 공간만 있으면 됩니다. 여유 공간을 먼저 확인합니다.
+실행마다 별도의 파일을 쓰므로 이전 사본이 남습니다. 전송량과 공간을 아끼려면 `--update`를 붙이세요. 그러면 가장 최근의 이전 사본이 rsync 델타로 새 스냅샷으로 바뀌고, 대상에는 사본 두 개가 아니라 하나의 공간만 있으면 됩니다. 이전 사본은 남지 않으며, 출력에 두 스냅샷이 모두 표시됩니다. `--update <file>`로 다른 사본을 고를 수 있습니다. 여유 공간을 먼저 확인합니다.
 
 유용한 플래그: `--all -m <machine>`은 머신의 모든 그랜드 리포지토리를 복사하고(`--include-forks`는 포크 추가), `--bwlimit <rate>`는 대역폭 상한(`100Mbps`, `12.5M`), `--checkpoint`는 먼저 리포지토리를 동결하고, `--retries <n>`은 네트워크 실패 후 재시도 횟수(기본값 3), `--skip-verify`는 sha256 비교를 건너뛰고, `--skip-space-check`는 여유 공간이 모자랄 수 있을 때 거부하는 대신 경고합니다.
 
@@ -59,7 +59,7 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 ## 사본 다시 업로드
 
 ```bash
-rdc backup upload /mnt/usb/prod/mail.latest.img --to prod --as mail-copy --up
+rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as mail-copy --up
 ```
 
 `rdc backup upload`는 다운로드한 이미지를 머신으로 보내고 새 리포지토리로 등록합니다. 전송은 중단 뒤에도 재개되며, 머신은 이미지를 놓기 전에 sha256을 확인하고 이미지가 유효한 암호화 리포지토리인지 확인합니다. 자격 증명은 이미지 옆의 상태 파일이 제공하며, 파일을 잃었다면 `--from-repo <name>`이 자격 증명을 가진 리포지토리를 지정합니다. 다른 플래그: `--as <name>`은 리포지토리 이름을 정하고, `--datastore <name>`은 데이터스토어를 고르고, `--up`은 시작하고, `--bwlimit`와 `--retries`는 다운로드와 같으며, `--skip-verify`는 sha256 비교를 건너뜁니다.

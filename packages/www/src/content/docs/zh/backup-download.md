@@ -1,6 +1,6 @@
 ---
 title: "备份下载"
-description: "把仓库的加密镜像复制到本地目录或外接硬盘，之后的运行就地更新，或在没有机器的情况下从备份存储重建。"
+description: "把仓库的加密镜像复制到本地目录或外接硬盘，为每个快照保留一个文件，或在没有机器的情况下从备份存储重建。"
 category: "Guides"
 tags:
   - backup
@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 8
 language: zh
-sourceHash: "afe17d925e467eb0"
+sourceHash: "3e9ec3ec5851a66f"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -24,9 +24,9 @@ rdc backup download mail@prod --to /mnt/usb
 
 1. 挂载硬盘。`--to` 必须是已存在且可写的目录，不会自动创建。
 2. 运行命令。每次运行都会临时为仓库做一个快照，用 rsync 发送差异，并与机器上快照的 sha256 比较。
-3. 在 `<machine>/<name>.<tag>.img` 找到镜像，旁边有一个 `.state.json` 文件。
+3. 在 `<machine>/<name>.<tag>.<time>.img` 找到镜像，旁边有一个 `.state.json` 文件。
 
-之后的运行通过 rsync 增量就地更新镜像，所以目标位置只需要一份的空间，而不是两份。会先检查可用空间。
+每次运行都会写入单独的文件，因此以前的副本会保留。为节省传输量和空间，可加上 `--update`：运行会通过 rsync 增量把最新的旧副本转换为新快照，目标位置只需要一份的空间，而不是两份。之后较旧的副本不再存在，输出会列出两个快照。`--update <file>` 可选择另一个副本。会先检查可用空间。
 
 常用参数：`--all -m <machine>` 复制机器上所有 grand 仓库（`--include-forks` 会加上分叉），`--bwlimit <rate>` 限制带宽（`100Mbps`、`12.5M`），`--checkpoint` 先冻结仓库，`--retries <n>` 设置网络故障后的重试次数（默认 3），`--skip-verify` 跳过 sha256 比较，`--skip-space-check` 在可用空间可能不足时只发出警告而不拒绝。
 
@@ -59,7 +59,7 @@ rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 ## 把副本上传回去
 
 ```bash
-rdc backup upload /mnt/usb/prod/mail.latest.img --to prod --as mail-copy --up
+rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as mail-copy --up
 ```
 
 `rdc backup upload` 会把下载的镜像发送到机器上，并将其注册为新仓库。传输中断后可以续传，机器在放置镜像之前会检查 sha256，并确认镜像是有效的加密仓库。镜像旁的状态文件提供凭证，如果文件丢失，可以用 `--from-repo <name>` 指定持有凭证的仓库。其他参数：`--as <name>` 为仓库命名，`--datastore <name>` 选择数据存储，`--up` 启动它，`--bwlimit` 和 `--retries` 与下载相同，`--skip-verify` 跳过 sha256 比较。

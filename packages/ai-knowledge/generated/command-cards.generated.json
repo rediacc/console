@@ -1674,7 +1674,7 @@
         "at": "2026-12-07",
         "sourceHash": "f58e0685a37c5b4a86d72178099c6d5b69342a3a9a87bc2184bf22fc64eae3a6"
       },
-      "sourcesHash": "12978aaa5e86c243a0d615c4fe1f8c0d51d46c8371b884d86cf3d8a6807f0a59"
+      "sourcesHash": "dfa74f8e6bd07291e99c3a86cb88df0b3da7592fc97f45f934732f0c097a730c"
     },
     "job cancel": {
       "purpose": "Cancels a running detached job.",
