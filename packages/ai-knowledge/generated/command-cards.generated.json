@@ -2109,7 +2109,7 @@
       "sourcesHash": "8526c04831457e24832f878b4ab7b1d8f7ebbd3042ebc5e627d4b9c8825acdad"
     },
     "machine health": {
-      "purpose": "Checks a machine's health for CI and CD pipelines.",
+      "purpose": "Finds out what is wrong with a machine: system, containers, services, disks and repositories.",
       "for": ["is the machine healthy", "check machine health"],
       "notFor": [],
       "questions": [
@@ -2120,7 +2120,7 @@
         "is this server ok"
       ],
       "heldOut": [4],
-      "aiDescription": "Checks a machine's health for CI and CD pipelines.",
+      "aiDescription": "Finds out what is wrong with a machine: checks system, containers, services, disks and repositories and lists the findings.",
       "cliOnly": null,
       "sources": [
         {

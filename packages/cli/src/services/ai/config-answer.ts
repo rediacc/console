@@ -16,13 +16,19 @@ const SOURCE =
 
 const isSet = (value: unknown): boolean => value !== undefined && value !== '';
 
-/** What the chat's list does beyond the command, for the model: said first, since the command's own text names a machine. */
-const OVERVIEW =
-  'Without a machine: every repository of the config and its machine, at once. With one: its live state. ';
+/** What the model has to read before the command's own text, which misleads it or says too little. */
+const SAID_FIRST: Readonly<Record<string, string>> = {
+  // The chat's list does more than the command, whose text names a machine.
+  repo_list:
+    'Without a machine: every repository of the config and its machine, at once. With one: its live state. ',
+  // The command's text speaks of CI/CD pipelines only.
+  machine_health:
+    'Finds out what is wrong with a machine: checks system, containers, services, disks and repositories. Call it first when a machine has a problem. Findings are its answer, not a failed run. ',
+};
 
-/** A tool's description as the chat offers it: the registry's, with what only the chat does before it. */
+/** A tool's description as the chat offers it: the registry's, after what the model must read first. */
 export function chatDescriptionOf(entry: { name: string; description: string }): string {
-  return entry.name === 'repo_list' ? `${OVERVIEW}${entry.description}` : entry.description;
+  return `${SAID_FIRST[entry.name] ?? ''}${entry.description}`;
 }
 
 /** The original of a family goes by its bare name (`shop`, not `shop:latest`), a fork by name and tag. */

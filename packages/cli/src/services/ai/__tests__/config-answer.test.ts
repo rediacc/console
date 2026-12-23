@@ -9,6 +9,7 @@ import { expect, it } from 'vitest';
 import { createRedactor } from '../../redact/redactor.js';
 import type { DispatchOutcome } from '../../serve/command-dispatch.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
+import { chatDescriptionOf } from '../config-answer.js';
 import { TEST_GATE } from '../guards/pipeline.js';
 import { type AiToolContext, type AiToolRun, runAiTool } from '../tools.js';
 
@@ -129,4 +130,12 @@ it('control: a policy that does not allow the command refuses it here too', asyn
   );
   expect(answer).toMatchObject({ status: 'refused' });
   expect(JSON.stringify(answer)).not.toContain('trial');
+});
+
+it('offers the health check for a machine that has a problem, before the words of the command', () => {
+  // Read as "for CI/CD pipelines" alone, it was never called when a machine had to be diagnosed (W2).
+  const said = chatDescriptionOf({ name: 'machine_health', description: 'Check it for CI.' });
+  expect(said).toMatch(/what is wrong with a machine/);
+  expect(said.endsWith(' Check it for CI.')).toBe(true);
+  expect(chatDescriptionOf({ name: 'machine_list', description: 'List.' })).toBe('List.');
 });

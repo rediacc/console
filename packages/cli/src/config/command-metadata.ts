@@ -138,13 +138,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   // A read-only probe. It was the one leaf with no classification at all, which fails closed (no MCP exposure) but leaves the question open rather than answered.
   'machine health': {
     mcpSurface: PROXY,
-    mcp: {
-      destructive: false,
-      idempotent: true,
-      timeout: 'read',
-      descriptionOverride:
-        'Find out what is wrong with a machine: checks its system, containers, services, disks, repositories and licenses, and lists the findings. The first step when something is wrong with a machine. Exit code 0 is healthy, 1 a warning, 2 an error; findings are its answer, not a failed run.',
-    },
+    mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
   // The repair verbs act on findings (restarts, prune, a repository's own repair() code); they run through the CLI, where the safety classes, the maintenance window and the journal apply, and the local ops refresher calls the CLI the same way.
   'machine repair': {

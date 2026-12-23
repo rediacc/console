@@ -2343,7 +2343,7 @@
     },
     {
       "path": "machine health",
-      "purpose": "Checks a machine's health for CI and CD pipelines.",
+      "purpose": "Finds out what is wrong with a machine: system, containers, services, disks and repositories.",
       "notFor": [],
       "signature": "<name>",
       "example": "rdc machine health <name>",

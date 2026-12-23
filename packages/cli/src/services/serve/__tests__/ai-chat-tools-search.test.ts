@@ -84,11 +84,13 @@ it('streams a search as a helper read with no command line, and the model reads 
   expect(read).toContain('handoff');
 });
 
-it('says that the chat lists all repositories without a machine, and changes no other text', () => {
+it('says that the chat lists all repositories without a machine, and changes two texts only', () => {
   const tools = served() as Record<string, { description?: string } | undefined>;
   for (const entry of listProxyTools()) {
     const shown = tools[entry.name]?.description;
-    if (entry.name !== 'repo_list') expect(shown).toBe(entry.description);
+    // machine_health: what it is for comes before the command's text, which speaks of pipelines.
+    if (entry.name === 'machine_health') expect(shown).toMatch(/what is wrong with a machine/);
+    else if (entry.name !== 'repo_list') expect(shown).toBe(entry.description);
   }
   expect(tools.repo_list?.description).toMatch(/Without a machine: every repository .* machine/);
   // The command itself still needs a machine, so its own text does not promise the overview.
