@@ -510,7 +510,7 @@
     },
     "HOSTINGER_REPO_CREDENTIALS_ESCROW": {
       "kind": "no-github-twin",
-      "reason": "The escrow of hostinger's repository credentials outside bench (agent/plans/PLAN-hostinger-to-bench.md Design 6): one JSON object, repository name to {repositoryGuid, credential} per tag. Bound only by `bws_env exec --profile hostinger-escrow` (.ci/config/secret-supply.json) from an operator workstation, written from eu-bench's hostinger tags and read back for a restore; no workflow requests it."
+      "reason": "The escrow of hostinger's repository credentials outside bench (agent/plans/PLAN-hostinger-to-bench.md Design 6): one JSON object, `<repository>:<tag>` to {repositoryGuid, credential}. Bound only by the `hostinger-escrow` profile (.ci/config/secret-supply.json) from an operator workstation, written and compared by rediacc_ci.ops.repo_credential_escrow, which refuses an agent, and read back for a restore; no workflow requests it."
     },
     "ACCOUNT_BACKUP_S3_ACCESS_KEY_ID_BENCH_US": {
       "kind": "no-github-twin",
