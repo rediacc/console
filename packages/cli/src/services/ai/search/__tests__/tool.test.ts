@@ -32,8 +32,23 @@ describe('the search tool over the real index', () => {
   it('sends a permitted command to the form, by the name the form takes', async () => {
     const { answer } = await ask('schedule a nightly backup', 'commands');
     const hit = answer.commands.find((c: { pathKey?: string }) => c.pathKey === 'backup schedule');
-    expect(hit).toMatchObject({ how: 'form' });
+    expect(hit).toMatchObject({ how: 'form', tool: 'ask_form' });
     expect(hit).not.toHaveProperty('line');
+  });
+
+  it('says of every command which tool runs it, or that none does', async () => {
+    // Told only `handoff` or `form`, the model looked for a tool named like the command and called the
+    // nearest read again and again (W9, q142).
+    for (const query of [
+      'keep daily weekly backups retention',
+      'schedule a nightly backup',
+      'restart',
+    ]) {
+      for (const hit of (await ask(query, 'commands')).answer.commands) {
+        expect(hit.tool, JSON.stringify(hit)).toBeTruthy();
+        if (hit.how === 'handoff' || hit.how === 'terminal') expect(hit.tool).toBe('none');
+      }
+    }
   });
 
   it('names the tool of a command the chat runs', async () => {

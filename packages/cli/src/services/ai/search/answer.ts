@@ -1,3 +1,4 @@
+import { AI_ASK_FORM_TOOL } from '@rediacc/shared/ai/form';
 import { WK_SITE_ORIGIN } from '@rediacc/shared/config/well-known.generated';
 import { permitRows } from '../../../config/command-reversibility.js';
 import type { Found, SearchKind } from './search.js';
@@ -29,19 +30,21 @@ type Shown = Record<string, string>;
 /** The commands without a tool that an ask_form card may carry (form-tool.ts). */
 const FORM_COMMANDS: ReadonlySet<string> = new Set(permitRows());
 
-/** A command as the model reads it: `run` it with its tool, put it on a `form`, or give the person its `line`. */
+/** A command as the model reads it: `run` it with its tool, put it on a `form`, or give the person its `line`.
+ * `tool` is always there: without it the model looks for a tool named like the command. */
 function commandShown({ path, purpose, signature, run }: Found['commands'][number]): Shown {
   const form = `rdc ${path} ${signature}`.trim();
   const cmd = clip(form, PURPOSE_MAX_CHARS);
   const does = clip(purpose, PURPOSE_MAX_CHARS);
   if (run.kind === 'tool') return { cmd, does, how: 'run', tool: run.tool };
-  if (run.kind !== 'handoff') return { cmd, does, how: 'terminal' };
-  if (FORM_COMMANDS.has(path)) return { cmd, does, how: 'form', pathKey: path };
+  if (run.kind !== 'handoff') return { cmd, does, how: 'terminal', tool: 'none' };
+  if (FORM_COMMANDS.has(path))
+    return { cmd, does, how: 'form', tool: AI_ASK_FORM_TOOL, pathKey: path };
   // The whole form is said once: an example that is only that form adds nothing to it.
   const note: Shown = run.secret ? { note: SECRET_NOTE } : {};
   return form === run.line
-    ? { does, how: 'handoff', line: run.line, ...note }
-    : { cmd, does, how: 'handoff', line: run.line, ...note };
+    ? { does, how: 'handoff', tool: 'none', line: run.line, ...note }
+    : { cmd, does, how: 'handoff', tool: 'none', line: run.line, ...note };
 }
 
 /** The parts of an answer, each in order of use. */
