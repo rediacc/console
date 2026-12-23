@@ -6447,19 +6447,20 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 8,
-      "done": 0,
+      "open": 6,
+      "done": 2,
       "open_sigs": [
-        "0290ff1b",
         "19ba2b0c",
         "7207cd46",
         "77f27618",
         "88ba1efb",
         "bdf2c470",
-        "d9ba6df0",
         "eeda6f58"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "0290ff1b",
+        "d9ba6df0"
+      ]
     },
     "agent/plans/PLAN-stop-hook-store-status.md": {
       "status": "approved",
