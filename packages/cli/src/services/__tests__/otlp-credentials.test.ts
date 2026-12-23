@@ -54,9 +54,9 @@ describe('fetchOtlpCredentials', () => {
     const otlp = { endpoint: 'otlp.rediacc.io', user: 'u', pass: 'p' };
     const plain = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ otlp }));
 
-    expect(await fetchOtlpCredentials(`http://${WK_ACCOUNT_EGRESS_HOST}/`, plainTelemetryConfig)).toEqual(
-      otlp
-    );
+    expect(
+      await fetchOtlpCredentials(`http://${WK_ACCOUNT_EGRESS_HOST}/`, plainTelemetryConfig)
+    ).toEqual(otlp);
 
     expect(plain).toHaveBeenCalledTimes(1);
     expect(plain.mock.calls[0]?.[0]).toBe(
@@ -71,7 +71,9 @@ describe('fetchOtlpCredentials', () => {
     const plain = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(Response.json({ error: 'refused' }, { status: 403 }));
-    expect(await fetchOtlpCredentials(`http://${WK_ACCOUNT_EGRESS_HOST}`, plainTelemetryConfig)).toBeNull();
+    expect(
+      await fetchOtlpCredentials(`http://${WK_ACCOUNT_EGRESS_HOST}`, plainTelemetryConfig)
+    ).toBeNull();
     plain.mockRestore();
   });
 
