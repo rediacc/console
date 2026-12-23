@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '690f385d99943f38';
+export const CLI_CONTRACT_VERSION = 'e6468d74e76c2f80';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "690f385d99943f38",
+  "version": "e6468d74e76c2f80",
   "languages": [
     "ar",
     "de",
@@ -323,9 +323,9 @@ export const CLI_CONTRACT: CliContract = {
       "group": "TOOLS",
       "plane": "other",
       "descriptionKey": "commands.auth.logout.description",
-      "label": "Clear stored subscription token",
+      "label": "Sign out on this device: remove the stored login and revoke it on the account server",
       "summaryKey": "commands.auth.logout.descriptionShort",
-      "summary": "Clear stored subscription token",
+      "summary": "Sign out on this device and revoke its login",
       "severity": "destructive",
       "options": [],
       "positionals": [],
@@ -22395,7 +22395,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.vault.enable.optionName",
-          "label": "Name the config is registered under in the store (default: the local config name)"
+          "label": "Name the config is registered under in the store (default: the local config name). With --config-id, that config gets this name"
         }
       ],
       "positionals": [],
