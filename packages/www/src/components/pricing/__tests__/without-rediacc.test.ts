@@ -15,7 +15,14 @@ import { COMPARISON_HIDDEN_IN, isComparisonShown } from '../../../data/market/re
 import { comparisonTable } from '../../../data/market/table';
 import en from '../../../i18n/translations/en.json';
 import { createTranslator } from '../../../i18n/utils';
-import { amountText, factWords, priceWords, sourceHref } from '../market-words';
+import { buildPlans } from '../../pricing-plans';
+import {
+  amountText,
+  factWords,
+  priceWords,
+  providerCheaperWords,
+  sourceHref,
+} from '../market-words';
 import { formattersFor } from '../plan-table-render';
 
 const read = (file: string) => readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8');
@@ -66,6 +73,20 @@ describe('what it must say', () => {
     expect(words).toContain('free for up to 10 workloads');
   });
 
+  it('names what AWS charges for restoring single files, in the currency of the price', () => {
+    const lines = comparisonTable('pricing-provider', READ_ON).prices.flatMap((p) => p.lines);
+    const all = [
+      ...lines,
+      ...comparisonTable('pricing-backup', READ_ON).prices.flatMap((p) => p.lines),
+    ];
+    const disk = all.find(({ price }) => price.noteAmount !== undefined);
+    expect(disk?.price).toBe(PRICES['aws-backup-disk']);
+    if (!disk) return;
+    expect(priceWords(disk, 'en', t, fmt)).toContain('costs $0.03 per GB');
+    const german = createTranslator('de');
+    expect(priceWords(disk, 'de', german.t, formattersFor('de'))).toMatch(/0,03\s\$/);
+  });
+
   it('gives the delayed deletion the account server uses', () => {
     // private/account is a submodule every lane checks out (portal-links.contract.test.ts), so a missing file fails.
     const ledger = read('../../../../../../private/account/src/services/backup-ledger.ts');
@@ -80,10 +101,16 @@ describe('where others cost less', () => {
   const professional = PLAN_PRICING.PROFESSIONAL.monthlyPriceCents / 100;
   const backupShares = [PRICES['hetzner-backup'], PRICES['do-backup-weekly']];
 
-  it('a backup share of the server price reaches one license at the two sums the sentence names', () => {
+  it('the page names the two sums at which a backup share of the server price reaches one license', () => {
     for (const { amount } of backupShares) expect(amount).toBe(20);
-    expect(Math.round(professional / 0.2)).toBe(265);
-    expect(Math.round(PLAN_PRICING.PROFESSIONAL.annualPriceCents / 100 / 12 / 0.2)).toBe(229);
+    const plan = buildPlans().find(({ id }) => id === 'professional');
+    const license = { monthly: plan?.monthly ?? 0, annual: plan?.annual ?? 0 };
+    const text = providerCheaperWords(license, 'en', t, fmt);
+    expect(text).toContain('20%');
+    expect(text).toContain('$265');
+    expect(text).toContain('$229');
+    expect(text).not.toMatch(/\{\{|NaN|Infinity/);
+    expect(read('../PricingWithoutRediacc.astro')).toContain('cheaper: providerCheaperWords(');
   });
 
   it('every Laravel Forge and Ploi plan is below Professional, so the sentence holds', () => {

@@ -1,4 +1,5 @@
 /** The shared list in words: a fact, a price or a source as one page draws it. No answer or amount is typed here. */
+import { PRICES } from '../../data/market/prices';
 import type { PriceLine } from '../../data/market/table';
 import type { Fact, FactValue, Price, PriceUnit, Source } from '../../data/market/types';
 import { moneyFormatter } from '../../utils/money';
@@ -74,6 +75,26 @@ export function priceWords(line: PriceLine, lang: string, t: Translate, fmt: For
   if (price.noteAmount !== undefined)
     note.amount = amountText({ ...price, amount: price.noteAmount }, lang);
   return `${words} ${t(price.noteKey, note)}`;
+}
+
+/**
+ * The sentence under the provider's tab: a provider charges a share of the server for its backups, so they cost less than
+ * a license until the servers together cost the two sums named here, one for each way of paying.
+ */
+export function providerCheaperWords(
+  license: { monthly: number; annual: number },
+  lang: string,
+  t: Translate,
+  fmt: Formatters
+): string {
+  const share = PRICES['hetzner-backup'];
+  const servers = (licenseMonth: number) =>
+    fmt.money(Math.round((licenseMonth * 100) / share.amount));
+  return t('pages.pricing.without.provider.cheaper', {
+    percent: amountText(share, lang),
+    limit: servers(license.monthly),
+    limitAnnual: servers(license.annual / 12),
+  });
 }
 
 /** Rediacc's own pages live under the language root; a vendor's address is used as it is. */

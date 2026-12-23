@@ -9,7 +9,7 @@
  *   sourced      every fact and price names a page that is in the list; its words exist in the catalog.
  *   dated        every page has an https address (or a path of ours) and the day it was read, a real day not to come.
  *   known        no fact, price or table names a tool or capability the list does not have, and the English copy names
- *                no product that is neither a tool nor in NAMED_THINGS below.
+ *                no product that is neither a tool nor allowed in that very text (scripts/lib/market-names.ts).
  *   complete     every tool in a table has one answer per row and at least one price.
  *   telling      no row gives one answer in every column, and every table has a row where Rediacc answers "no".
  *   priced       an amount is a number of zero or more in a currency with a known unit; the page it cites is a price page.
@@ -49,7 +49,8 @@ import {
 import { GREEN, NC, RED } from '../lib/console.js';
 import { type ControlCase, requireControls } from '../lib/controls.js';
 import { refuseFindings } from '../lib/findings-report.js';
-import { EN, loadList, type MarketList, STATEMENT } from '../lib/market-list.js';
+import { EN, type LooseFact, loadList, type MarketList, STATEMENT } from '../lib/market-list.js';
+import { NAMED_IN } from '../lib/market-names.js';
 import {
   checkOneCopy,
   checkPageTables,
@@ -59,21 +60,14 @@ import {
 
 const DATA = 'packages/www/src/data/market';
 
-/** Named in the copy without being a compared tool: our own words, platforms, and vendors' feature and plan names. */
-const NAMED_THINGS = new Set(
-  `Rediacc Rediacc-hosted Professional Linux Windows VM Docker Compose Git VAT CPU GB US SSH Bind DigitalOcean's
-   AWS EC2 Laravel VPS GiB Azure Google Cloud Oracle Proxmox VMware Hyper-V Microsoft S3 Object Lock Vault Backup
-   Business Pro Unlimited Community Edition N Virginia Frankfurt Ubuntu WordPress Podman Kubernetes
-   Swarm Foundation Free Oracle Cloud ONE Type SureBackup CDP API SaaS SOC C5 ISO EU Brandenburg
-   Germany Ceph TB EBS Subscription Enterprise Premium Advanced Elite Data TurboTier CDP Outposts Danish Manager
-   Gold Platinum Offline Mirror Sensitive Governance Security
-   E-Business Suite SaaS`
-    .split(/\s+/)
-    .filter(Boolean)
+/** Words that name no vendor and no plan wherever they stand; every other name passes in its own text only (NAMED_IN). */
+const COMMON_NAMES = new Set(
+  'Rediacc Rediacc-hosted Professional Linux Windows VM Docker Compose Git VAT CPU GB GiB TB US EU SSH'.split(
+    ' '
+  )
 );
-/** Digits that are part of a name. */
-const NAMES_WITH_DIGITS =
-  /\bS3\b|\bEC2\b|\bMicrosoft 365\b|\bx86-64\b|\bUbuntu 24\.04\b|\b13\.2\b|\bSOC 2\b|\bC5\b|\bType 1\b/g;
+/** A digit inside the word itself, which no figure can be. */
+const NAMES_WITH_DIGITS = /\b(?:S3|EC2)\b/g;
 const VALUES = ['yes', 'no', 'not-stated', 'worded'];
 /** Each unit and the further figure its sentence needs. */
 const UNITS: Record<string, 'count' | 'perMachine' | undefined> = {
@@ -247,15 +241,22 @@ function namesIn(text: string): string[] {
 function checkCopy(list: MarketList): string[] {
   const out: string[] = [];
   const known = new Set([
-    ...NAMED_THINGS,
+    ...COMMON_NAMES,
     ...Object.values(list.tools).flatMap((tool) => tool.name.split(' ')),
     ...Object.values(list.sources).flatMap((source) => source.publisher.split(' ')),
   ]);
-  for (const [key, text] of Object.entries(list.copy)) {
+  for (const [key, phrases] of Object.entries(NAMED_IN))
+    for (const phrase of phrases)
+      if (!list.copy[key]?.includes(phrase))
+        out.push(`copy ${key}: "${phrase}" is no longer said there; remove it from NAMED_IN`);
+  for (const [key, whole] of Object.entries(list.copy)) {
     if (key.startsWith(STATEMENT)) continue;
+    const text = (NAMED_IN[key] ?? []).reduce((rest, phrase) => rest.replace(phrase, 'x'), whole);
     for (const name of namesIn(text))
       if (!known.has(name))
-        out.push(`copy ${key}: "${name}" is neither a tool in tools.ts nor in NAMED_THINGS`);
+        out.push(
+          `copy ${key}: "${name}" is neither a tool in tools.ts nor named for this text in NAMED_IN`
+        );
     const figure = /\d+/.exec(text.replace(NAMES_WITH_DIGITS, ''));
     if (figure)
       out.push(`copy ${key}: "${figure[0]}" is typed; pass it as a {{placeholder}} from the list`);
@@ -448,6 +449,21 @@ function controls(list: MarketList, now: Date): ControlCase[] {
     copy(l, 'Cheaper than Acronis for one server.')
   );
   red('a typed price', '"53" is typed', (l) => copy(l, 'From $53 a month.'));
+  red('a plan name in a text that has no such plan', '"Foundation" is neither', (l) =>
+    copy(l, 'Included from the Foundation edition up.')
+  );
+  red('a platform in a text it was not read for', '"Podman" is neither', (l) =>
+    copy(l, 'It also runs on Podman.')
+  );
+  red('a version in a text it was not read for', '"24" is typed', (l) =>
+    copy(l, 'It needs ubuntu 24.04.')
+  );
+  red('a figure beside an allowed one', '"14" is typed', (l) => {
+    l.copy['market.values.veeamClouds'] += ' Since 14.1 as well.';
+  });
+  red('an allowed name that has left its text', 'is no longer said there', (l) => {
+    l.copy['market.values.isolatedLab'] = 'Machines, recovered in minutes.';
+  });
   red('a source nothing cites', 'in no table', (l) => {
     l.sources.orphan = { ...source(l), url: 'https://example.com/orphan' };
   });

@@ -24,7 +24,7 @@ import { comparisonTable } from '../../data/market/table';
 import type { Source, SourceId } from '../../data/market/types';
 import { PLAN_LIMITS } from '@rediacc/shared/subscription';
 import { buildPlans } from '../pricing-plans';
-import { amountText, factWords, priceWords, sourceHref, sourceLabel } from './market-words';
+import { factWords, priceWords, providerCheaperWords, sourceHref, sourceLabel } from './market-words';
 import { formattersFor } from './plan-table-render';
 
 interface Props {
@@ -49,21 +49,13 @@ const now = new Date();
 const newTab = t('common.aria.opensInNewTab');
 const professional = buildPlans().find((p) => p.id === 'professional');
 const monthly = professional?.monthly ?? 0;
-/** The provider's daily backups cost this share of the server; the servers whose backups cost as much as one license. */
-const backupShare = PRICES['hetzner-backup'].amount;
-const backupLimit = (licenseMonth: number) => Math.round((licenseMonth * 100) / backupShare);
-
 const tabs: Array<{ id: string; comparison: ComparisonId; label: string; intro: string; cheaper: string }> = [
   {
     id: 'provider',
     comparison: 'pricing-provider',
     label: t(`${W}.provider.tab`),
     intro: t(`${W}.provider.intro`),
-    cheaper: t(`${W}.provider.cheaper`, {
-      percent: amountText(PRICES['hetzner-backup'], lang),
-      limit: fmt.money(backupLimit(monthly)),
-      limitAnnual: fmt.money(backupLimit((professional?.annual ?? 0) / 12)),
-    }),
+    cheaper: providerCheaperWords({ monthly, annual: professional?.annual ?? 0 }, lang, t, fmt),
   },
   {
     id: 'backup',
