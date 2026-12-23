@@ -221,6 +221,76 @@ def test_bullets_are_deduplicated_by_hash_across_folds(store):
     assert rid  # the first item stays the one folded
 
 
+def _two_items(s, monkeypatch, worker=AGENT):
+    """The spawn-tracking row and the item leased seconds later to one agent, oldest first (#67cb0f5b and #43920479, 2026-12-23)."""
+    stamps = iter(["2026-12-23T03:00:00Z", "2026-12-23T03:00:40Z"])
+    rids = []
+    for text in ("spawned: writer", "the item the lead leased"):
+        with monkeypatch.context() as m:
+            at = next(stamps)
+            m.setattr(S.C, "stamp_now", lambda at=at: at)
+            rid = S.add_item(s.wl, ME, "(%s) %s" % (ME, text), root=s.root)
+            S.lease_item(s.wl, ME, rid, "2099-01-01T00:00Z", worker, "spawned")
+        rids.append(rid)
+    return rids
+
+
+@pytest.mark.parametrize(
+    ("text", "unlanded", "action"),
+    [
+        ("report", held_one, "land:" + LEASE),
+        ("report", held_none, "retire"),
+        ("Finished; the commit is on the detached HEAD.\n", held_none, "release"),
+    ],
+)
+def test_every_item_of_the_finished_agent_is_folded(store, monkeypatch, text, unlanded, action):
+    """R20261223.1: the newest item takes the full note and the lease move, the older one a pointer to it, and neither stays leased to the finished agent."""
+    older, newer = _two_items(store, monkeypatch)
+    final = report(store.sha) if text == "report" else text
+    result = fold(store, final, unlanded)
+    loaded = items(store)
+    rows = {r["id"]: r for r in [*loaded.items, *loaded.retired]}
+    assert [r for r in rows.values() if r.get("worker") == AGENT and r["state"] == ">"] == []
+    assert (result["item"], result["others"], result["action"]) == (newer, [older], action)
+    assert "#" + newer in rows[older]["lastnote"], rows[older]
+    assert store.sha[:12] not in rows[older]["lastnote"], "the older item gets the pointer alone"
+    retired = {r["id"] for r in loaded.retired}
+    if action == "retire":
+        assert retired == {older, newer}
+    else:
+        assert retired == set()
+        assert rows[older]["state"] == " "
+        assert rows[newer]["state"] == (">" if action.startswith("land:") else " ")
+    if text == "report":
+        assert "sha:" + store.sha[:12] in rows[newer]["lastnote"]
+
+
+def test_control_an_item_of_another_agent_stays_leased(store, monkeypatch):
+    other = leased_item(store, worker="b9999999999999999", text="another writer")
+    _two_items(store, monkeypatch)
+    result = fold(store, report(store.sha), held_none)
+    assert other not in [result["item"], *result.get("others", [])]
+    assert items(store).by_id[other]["worker"] == "b9999999999999999"
+
+
+def test_a_childs_report_reaches_one_item_of_its_parent(store, monkeypatch, tmp_path):
+    parent, child = "aparent0000000001", "achild00000000002"
+    older, newer = _two_items(store, monkeypatch, worker=parent)
+    sub = tmp_path / "subagents"
+    sub.mkdir()
+    (sub / ("agent-%s.meta.json" % parent)).write_text(json.dumps({"agentType": "w"}))
+    (sub / ("agent-%s.meta.json" % child)).write_text(
+        json.dumps({"agentType": "w", "parentAgentId": parent, "spawnDepth": 2})
+    )
+    tx = sub / ("agent-%s.jsonl" % child)
+    tx.write_text("", encoding="utf-8")
+    result = fold(store, report(store.sha), held_none, agent=child, transcript=str(tx))
+    assert (result["item"], result.get("others", []), result["action"]) == (newer, [], "none")
+    rows = items(store).by_id
+    assert rows[older]["worker"] == rows[newer]["worker"] == parent
+    assert rows[older]["lastnote"] == "spawned"
+
+
 def test_child_agent_folds_onto_parent_item_without_releasing_it(store, tmp_path):
     parent = "aparent0000000001"
     child = "achild00000000002"

@@ -4,9 +4,10 @@ WHAT WAS DONE BY HAND. After every writer report the lead read the notification,
 
 WHAT THE HOOK NOW DOES, on a non-interim, non-API-error SubagentStop only:
 
-  1. the item leased to the agent (a child agent's report folds onto the item leased to its nearest ancestor, read from the `parentAgentId` metas beside the transcript) gets one `update` event: lease ids, shas verified with `git cat-file -e` (an unknown one is recorded only as `unverified:<token>`, never as evidence), and the backticked command plus rc lines;
+  1. the newest item leased to the agent (a child agent's report folds onto the item leased to its nearest ancestor, read from the `parentAgentId` metas beside the transcript) gets one `update` event: lease ids, shas verified with `git cat-file -e` (an unknown one is recorded only as `unverified:<token>`, never as evidence), and the backticked command plus rc lines;
   2. each bullet under a "left for the lead" / "for the lead" / "owed" heading becomes its own open item, deduplicated by the hash of its normalized text (`report-fold:<hash8>` in the item text);
-  3. when the item was leased to the agent itself: the writer's own lease (`own_lease`: a worktree path or `lease` label, else the one lease named outside `builds on` / `Depends-On-Lease:` wording) that still holds unlanded commits moves the item to the placeholder worker `land:<lease>` (wl_leasehelp.land_worker); otherwise the item is released, and the release record says whether a lease was checked at all. A child's fold moves nothing, because its parent is still running.
+  3. when the item was leased to the agent itself: the writer's own lease (`own_lease`: a worktree path or `lease` label, else the one lease named outside `builds on` / `Depends-On-Lease:` wording) that still holds unlanded commits moves the item to the placeholder worker `land:<lease>` (wl_leasehelp.land_worker); otherwise the item is released, and the release record says whether a lease was checked at all. A child's fold moves nothing, because its parent is still running;
+  4. every older item leased to the agent itself gets a one-line pointer to the newest one and is retired or released with it (PLAN-stop-hook-retro-20261223.md section 1: the spawn-tracking row stayed leased to a finished worker and blocked the stop).
 
 It NEVER ticks anything: the lead judges every tick. Every failure is returned as a string by `fold_safely`, which wl_report writes into the stop-log row as `fold_error`.
 """
@@ -243,8 +244,8 @@ def _ancestors(agent_id, transcript, errors=None):
         return []
 
 
-def find_item(fold, me8, agent_id, transcript="", errors=None):
-    """(item id, own) of the item leased to `agent_id`, else to its nearest ancestor (own=False); ("", False) when none. `errors` collects an ancestor read that failed (`_ancestors`); without it that failure raises."""
+def find_items(fold, me8, agent_id, transcript="", errors=None):
+    """(item ids, own) of every item leased to `agent_id`, newest lease first, else of the ONE newest item leased to its nearest ancestor (own=False); ([], False) when none. An agent can hold its spawn-tracking row and the item leased to it later, and both are finished with it. `errors` collects an ancestor read that failed (`_ancestors`); without it that failure raises."""
     for n, aid in enumerate([agent_id, *_ancestors(agent_id, transcript, errors)]):
         hits = [
             r
@@ -255,8 +256,9 @@ def find_item(fold, me8, agent_id, transcript="", errors=None):
         ]
         if hits:
             hits.sort(key=lambda r: str(r.get("lease_at") or r.get("upd") or ""), reverse=True)
-            return hits[0]["id"], n == 0
-    return "", False
+            ids = [r["id"] for r in hits]
+            return (ids, True) if n == 0 else (ids[:1], False)
+    return [], False
 
 
 def unlanded_of(root, leases):
@@ -298,10 +300,38 @@ def _note(agent_id, got, added):
     return " | ".join(parts)[:NOTE_MAX]
 
 
+def _settle(worklist, me8, rid, note, retire, why):
+    """Take the finished agent's lease off `rid` and leave `note` on it: retired when its own lease was checked and holds nothing to land (`retire`), else put back to open for the reason `why`. Answers the action's name."""
+    if retire:
+        # A FINISHED WRITER WITH NOTHING LEFT TO LAND (PLAN-worklist-retirement.md WR4): its tracking row is retired, in a per-day batch `--unretire` can return, where putting it back to open left one stale row per writer. The note goes first, so the retired row still carries the report's evidence.
+        S.update_item(worklist, me8, rid, note)
+        S.retire_items(
+            worklist,
+            me8,
+            [(rid, "retire:bookkeeping worker finished with no unlanded lease commit")],
+            "fold-" + C.stamp_now()[:10].replace("-", ""),
+        )
+        return "retire"
+    S.append_events(
+        worklist,
+        [
+            {
+                "ev": "unlease",
+                "id": rid,
+                "at": C.stamp_now(),
+                "by": me8,
+                "t": "report folded; %s" % why,
+            }
+        ],
+    )
+    S.update_item(worklist, me8, rid, note)
+    return "release"
+
+
 def fold_report(
     root, worklist, me8, agent_id, final, body, transcript="", unlanded=None, verify=None
 ):
-    """Fold one report; returns {"item", "own", "leases", "added", "action"}. Raises on a store or git failure (`fold_safely` names it)."""
+    """Fold one report; returns {"item", "others", "own", "leases", "added", "action"}, `others` being the agent's older items. Raises on a store or git failure (`fold_safely` names it)."""
     text = str(final or "").strip() or str(body or "")
     got = extract(text, root, verify, agent_id)
     fold = S.load(worklist, sync=False)
@@ -324,56 +354,56 @@ def fold_report(
     texts = report_item_texts(me8, agent_id, fresh) if fresh else []
     added = S.add_items(worklist, me8, texts, root=root) if texts else []
     ancestor_errors: list[Any] = []
-    rid, own = find_item(fold, me8, agent_id, transcript, ancestor_errors)
+    rids, own = find_items(fold, me8, agent_id, transcript, ancestor_errors)
+    rid, others = (rids[0], rids[1:]) if rids else ("", [])
+    note = _note(agent_id, got, added)
     action = "none"
-    if rid:
-        # The lease or release goes FIRST and the update last, because each of the three replaces `lastnote`, and the fold note is the one the guide's LATEST must show.
-        if own:
-            lease = got["own"]
-            held = (unlanded or unlanded_of)(root, [lease] if lease else [])
-            lease = lease if held.get(lease) else ""
-            if lease:
-                action = LH.land_worker(lease)
-                S.lease_item(
-                    worklist,
-                    me8,
-                    rid,
-                    C.stamp_ahead(C.MAX_LEASE_MIN)[:16] + "Z",
-                    action,
-                    "report folded; %d unlanded commit(s) wait for `./run.sh worktree land %s`"
-                    % (held[lease], lease),
-                    worker_verified=False,
-                )
-            elif got["own"]:
-                # A FINISHED WRITER WITH NOTHING LEFT TO LAND (PLAN-worklist-retirement.md WR4): its tracking row is retired, in a per-day batch `--unretire` can return, where putting it back to open left one stale row per writer.
-                action = "retire"
-                # The fold note goes first, so the retired row still carries the report's evidence.
-                S.update_item(worklist, me8, rid, _note(agent_id, got, added))
-                S.retire_items(
-                    worklist,
-                    me8,
-                    [(rid, "retire:bookkeeping worker finished with no unlanded lease commit")],
-                    "fold-" + C.stamp_now()[:10].replace("-", ""),
-                )
-            else:
-                action = "release"
-                # Only a checked lease may be called empty: with no own lease named, nothing was read (review e6471069.1), so the row goes back to open.
-                why = "the report named no lease of its own, so no unlanded commit was checked"
-                S.append_events(
-                    worklist,
-                    [
-                        {
-                            "ev": "unlease",
-                            "id": rid,
-                            "at": C.stamp_now(),
-                            "by": me8,
-                            "t": "report folded; %s" % why,
-                        }
-                    ],
-                )
-        if action != "retire":
-            S.update_item(worklist, me8, rid, _note(agent_id, got, added))
-    result = {"item": rid, "own": own, "leases": got["leases"], "added": added, "action": action}
+    # In every branch the lease or release goes before the update, except a retirement's, because each of the three replaces `lastnote`, and the fold note is the one the guide's LATEST must show.
+    if rid and own:
+        lease = got["own"]
+        held = (unlanded or unlanded_of)(root, [lease] if lease else [])
+        waits = bool(held.get(lease))
+        if waits:
+            action = LH.land_worker(lease)
+            S.lease_item(
+                worklist,
+                me8,
+                rid,
+                C.stamp_ahead(C.MAX_LEASE_MIN)[:16] + "Z",
+                action,
+                "report folded; %d unlanded commit(s) wait for `./run.sh worktree land %s`"
+                % (held[lease], lease),
+                worker_verified=False,
+            )
+            S.update_item(worklist, me8, rid, note)
+        else:
+            # Only a checked lease may be called empty: with no own lease named, nothing was read (review e6471069.1), so the row goes back to open.
+            why = "the report named no lease of its own, so no unlanded commit was checked"
+            action = _settle(worklist, me8, rid, note, bool(lease), why)
+        # Every other item of the agent points at the one that carries the report. One lease move is enough: the `land:` placeholder stands on the newest item alone.
+        pointer = "report fold: agent %s finished; its report is on #%s" % (
+            str(agent_id)[:17],
+            rid,
+        )
+        for other in others:
+            _settle(
+                worklist,
+                me8,
+                other,
+                pointer,
+                bool(lease) and not waits,
+                "the agent finished and its report is on #%s" % rid,
+            )
+    elif rid:
+        S.update_item(worklist, me8, rid, note)
+    result = {
+        "item": rid,
+        "others": others,
+        "own": own,
+        "leases": got["leases"],
+        "added": added,
+        "action": action,
+    }
     if ancestor_errors:
         result["ancestor_error"] = ancestor_errors[0]
     return result
