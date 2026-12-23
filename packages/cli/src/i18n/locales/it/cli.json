@@ -3624,9 +3624,11 @@
         "invalidEmail": "Inserisci un indirizzo e-mail valido."
       },
       "logout": {
-        "description": "Cancella il token di abbonamento memorizzato",
-        "descriptionShort": "Cancella il token di abbonamento memorizzato",
-        "success": "Token di abbonamento rimosso"
+        "description": "Esci su questo dispositivo: rimuove l'accesso memorizzato e lo revoca sul server degli account",
+        "descriptionShort": "Esci su questo dispositivo e revoca il suo accesso",
+        "success": "Token di abbonamento rimosso",
+        "revoked": "L'accesso non funziona più nemmeno su {{server}}.",
+        "notRevoked": "Questo accesso non è stato revocato su {{server}}. Lì resta valido finché non scade o non viene revocato nel portale: {{url}}"
       },
       "token": {
         "description": "Emetti un token proxy:exec di breve durata dall'accesso di questo dispositivo, da usare con --proxy",
@@ -3992,7 +3994,7 @@
         "loginScope": "L'accesso di questo dispositivo non può rinnovare i token di configurazione: risale a prima di questa funzione, oppure il suo team non esiste più. Esegui di nuovo \"{{cmd}}\", poi riprova.",
         "loginIpMismatch": "Il token di configurazione non è stato rinnovato perché l'accesso di questo dispositivo è legato a un altro indirizzo di rete. {{error}} In alternativa esegui di nuovo \"{{cmd}}\" per ottenere un nuovo token di configurazione per questo dispositivo.",
         "notStoreMember": "L'account dell'accesso di questo dispositivo non è membro dell'archivio di configurazione {{storeId}}, quindi il token di configurazione non è stato rinnovato. Accedi con l'account che ha attivato questa configurazione (\"{{cmd}}\") e riprova.",
-        "storeMismatch": "L'archivio di configurazione {{storeId}} non appartiene all'organizzazione dell'accesso di questo dispositivo, quindi il token di configurazione non è stato rinnovato. Accedi all'organizzazione proprietaria di questa configurazione (\"{{cmd}}\") e riprova.",
+        "storeMismatch": "L'archivio di configurazione {{storeId}} è stato eliminato o appartiene a un'organizzazione diversa da quella dell'accesso di questo dispositivo, quindi il token di configurazione non è stato rinnovato. Se appartiene a un'altra organizzazione, accedi a quella (\"{{cmd}}\") e riprova. Se è stato eliminato, scollega questa configurazione su questo dispositivo: {{unlinkCmd}}",
         "staleGeneration": "La chiave di cifratura della configurazione è stata ruotata e nessuno slot di chiave di questo account apre quella nuova, quindi il token di configurazione non è stato rinnovato. Registra di nuovo il dispositivo con: {{cmd}}",
         "rateLimited": "Il server degli account sta limitando i rinnovi dei token di configurazione ({{error}}). Attendi un minuto ed esegui di nuovo il comando.",
         "refused": "Il server degli account non ha rinnovato il token di configurazione di questo dispositivo ({{error}}). Su questo dispositivo non è stato modificato nulla; esegui di nuovo il comando."

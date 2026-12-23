@@ -381,6 +381,39 @@ describe('a remote config, judged as the session names its member (D2)', () => {
     }
   );
 
+  // Bench round 5 (2026-12-23): `auth logout` exited 1 once the store of the config was deleted.
+  it.each([
+    ['a deleted store', new RemoteTokenRefreshError('store_mismatch', 'not your store')],
+    ['an unreachable server', new Error('server unreachable')],
+  ])('auth logout runs on %s and never opens the session', async (_label, failure) => {
+    mockIsAgent.mockReturnValue(false);
+    const policyContext = vi.fn(() => Promise.reject(failure));
+    state.adapter = { policyContext };
+    await expect(
+      enforceRootCommand('auth logout', getCommand('auth logout'), new Command('logout'))
+    ).resolves.toBeUndefined();
+    expect(policyContext).not.toHaveBeenCalled();
+  });
+
+  it('auth logout runs though the org policy denies it; control: auth login is still judged', async () => {
+    mockIsAgent.mockReturnValue(false);
+    const deny = {
+      org: {
+        version: 1,
+        defaults: { commands: { allow: ['*'], deny: ['auth logout', 'auth login'] } },
+      },
+      locked: [],
+      ignoredLocked: [],
+    };
+    const opened = session({ orgRole: 'member', userEmail: 'm@example.com' }, deny);
+    const run = (path: string) =>
+      enforceRootCommand(path, getCommand(path), new Command(path.split(' ')[1]));
+    await expect(run('auth logout')).resolves.toBeUndefined();
+    expect(opened).not.toHaveBeenCalled();
+    expect(await refusalCode(run('auth login'))).toBe('POLICY_DENIED');
+    expect(opened).toHaveBeenCalledTimes(1);
+  });
+
   it('control: a command that reads the store still opens the session and meets the refusal', async () => {
     mockIsAgent.mockReturnValue(false);
     state.config = { remote: { storeId: 's', configId: 'c', apiUrl: 'https://acct.example' } };

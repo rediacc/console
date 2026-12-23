@@ -3624,9 +3624,11 @@
         "invalidEmail": "Indique um endereço de e-mail válido."
       },
       "logout": {
-        "description": "Apagar token de subscrição armazenado",
-        "descriptionShort": "Apaga o token de subscrição armazenado",
-        "success": "Token de subscrição removido"
+        "description": "Terminar sessão neste dispositivo: remover o início de sessão guardado e revogá-lo no servidor de contas",
+        "descriptionShort": "Terminar sessão neste dispositivo e revogar o seu acesso",
+        "success": "Token de subscrição removido",
+        "revoked": "O início de sessão também já não funciona em {{server}}.",
+        "notRevoked": "Este início de sessão não foi revogado em {{server}}. Continua válido aí até expirar ou ser revogado no portal: {{url}}"
       },
       "token": {
         "description": "Emitir um token proxy:exec de curta duração a partir da sessão deste dispositivo, para usar com --proxy",
@@ -3992,7 +3994,7 @@
         "loginScope": "O início de sessão deste dispositivo não pode renovar tokens de configuração: é anterior a essa função, ou a sua equipa já não existe. Execute \"{{cmd}}\" de novo e tente novamente.",
         "loginIpMismatch": "O token de configuração não pôde ser renovado porque o início de sessão deste dispositivo está associado a outro endereço de rede. {{error}} Em alternativa, execute \"{{cmd}}\" de novo para obter um novo token de configuração para este dispositivo.",
         "notStoreMember": "A conta do início de sessão deste dispositivo não é membro do armazenamento de configuração {{storeId}}, por isso o token de configuração não foi renovado. Inicie sessão com a conta que ativou esta configuração (\"{{cmd}}\") e tente de novo.",
-        "storeMismatch": "O armazenamento de configuração {{storeId}} não pertence à organização do início de sessão deste dispositivo, por isso o token de configuração não foi renovado. Inicie sessão na organização dona desta configuração (\"{{cmd}}\") e tente de novo.",
+        "storeMismatch": "O armazenamento de configuração {{storeId}} foi eliminado ou pertence a uma organização diferente da do início de sessão deste dispositivo, por isso o token de configuração não foi renovado. Se pertencer a outra organização, inicie sessão nela (\"{{cmd}}\") e tente de novo. Se foi eliminado, desassocie esta configuração neste dispositivo: {{unlinkCmd}}",
         "staleGeneration": "A chave de encriptação da configuração foi rodada e nenhum slot de chave desta conta abre a nova, por isso o token de configuração não foi renovado. Volte a registar o dispositivo com: {{cmd}}",
         "rateLimited": "O servidor de contas está a limitar as renovações de tokens de configuração ({{error}}). Aguarde um minuto e execute o comando de novo.",
         "refused": "O servidor de contas não renovou o token de configuração deste dispositivo ({{error}}). Nada foi alterado neste dispositivo; execute o comando de novo."

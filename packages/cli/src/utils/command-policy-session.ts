@@ -42,8 +42,12 @@ const LOCAL_FORM_RECOVERY_COMMANDS: ReadonlySet<string> = new Set(['vault disabl
  * libvirt VMs, `config current|list` read local files, `version` asks the account server with no
  * config token, and `feedback list|show` read this device's own error ring. `tools *`,
  * `completion` and `update` keep the CLI itself working, so a broken session never strands them.
+ * `auth logout` is the one that writes: it removes this device's login and has the account server
+ * revoke it. Giving up access must work in every state of the store, a deleted one included, so no
+ * member policy of a remote config is asked, a deny rule for it included.
  */
 export const WORKSTATION_ONLY_COMMANDS: ReadonlySet<string> = new Set([
+  'auth logout',
   'tools install',
   'tools list',
   'completion',

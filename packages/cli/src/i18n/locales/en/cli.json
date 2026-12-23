@@ -3671,9 +3671,11 @@
         "invalidEmail": "Enter a valid email address."
       },
       "logout": {
-        "description": "Clear stored subscription token",
-        "descriptionShort": "Clear stored subscription token",
-        "success": "Subscription token removed"
+        "description": "Sign out on this device: remove the stored login and revoke it on the account server",
+        "descriptionShort": "Sign out on this device and revoke its login",
+        "success": "Subscription token removed",
+        "revoked": "The login no longer works on {{server}} either.",
+        "notRevoked": "This login was not revoked on {{server}}. It stays valid there until it expires or is revoked in the portal: {{url}}"
       },
       "token": {
         "description": "Mint a short-lived proxy:exec token from this device's login, for --proxy",
@@ -4039,7 +4041,7 @@
         "loginScope": "This device's login cannot renew config tokens: it was made before config token renewal existed, or its team is gone. Run \"{{cmd}}\" again, then retry.",
         "loginIpMismatch": "The config token could not be renewed because this device's login is tied to another network address. {{error}} Or run \"{{cmd}}\" again to get a new config token for this device.",
         "notStoreMember": "The account of this device's login is not a member of config store {{storeId}}, so the config token was not renewed. Log in with the account that enabled this config (\"{{cmd}}\") and retry.",
-        "storeMismatch": "Config store {{storeId}} does not belong to the organization of this device's login, so the config token was not renewed. Log in to the organization that owns this config (\"{{cmd}}\") and retry.",
+        "storeMismatch": "Config store {{storeId}} was deleted or belongs to another organization than this device's login, so the config token was not renewed. If another organization owns it, log in there (\"{{cmd}}\") and retry. If it was deleted, unlink this config on this device: {{unlinkCmd}}",
         "staleGeneration": "The config encryption key was rotated and none of this account's key slots opens the new one, so the config token was not renewed. Re-enroll with: {{cmd}}",
         "rateLimited": "The account server is limiting config token renewals ({{error}}). Wait a minute and run the command again.",
         "refused": "The account server did not renew this device's config token ({{error}}). Nothing was changed on this device; run the command again."

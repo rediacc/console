@@ -3624,9 +3624,11 @@
         "invalidEmail": "Geçerli bir e-posta adresi girin."
       },
       "logout": {
-        "description": "Kayıtlı abonelik jetonunu temizle",
-        "descriptionShort": "Saklanan abonelik token'ını temizler",
-        "success": "Abonelik jetonu kaldırıldı"
+        "description": "Bu cihazda oturumu kapatır: kayıtlı oturumu siler ve hesap sunucusunda iptal eder",
+        "descriptionShort": "Bu cihazda oturumu kapatır ve iptal eder",
+        "success": "Abonelik jetonu kaldırıldı",
+        "revoked": "Oturum artık {{server}} üzerinde de geçerli değil.",
+        "notRevoked": "Bu oturum {{server}} üzerinde iptal edilmedi. Süresi dolana ya da portalda iptal edilene kadar orada geçerli kalır: {{url}}"
       },
       "token": {
         "description": "--proxy için bu cihazdaki oturumdan kısa ömürlü bir proxy:exec belirteci üret",
@@ -3992,7 +3994,7 @@
         "loginScope": "Bu cihazın oturumu yapılandırma belirteçlerini yenileyemiyor: bu özellikten önce açılmış ya da ekibi artık yok. \"{{cmd}}\" komutunu yeniden çalıştırın, ardından tekrar deneyin.",
         "loginIpMismatch": "Bu cihazın oturumu başka bir ağ adresine bağlı olduğu için yapılandırma belirteci yenilenemedi. {{error}} Ya da bu cihaz için yeni bir yapılandırma belirteci almak üzere \"{{cmd}}\" komutunu yeniden çalıştırın.",
         "notStoreMember": "Bu cihazdaki oturumun hesabı {{storeId}} yapılandırma deposunun üyesi değil, bu yüzden yapılandırma belirteci yenilenmedi. Bu yapılandırmayı etkinleştiren hesapla oturum açın (\"{{cmd}}\") ve yeniden deneyin.",
-        "storeMismatch": "{{storeId}} yapılandırma deposu bu cihazdaki oturumun kuruluşuna ait değil, bu yüzden yapılandırma belirteci yenilenmedi. Bu yapılandırmanın sahibi olan kuruluşta oturum açın (\"{{cmd}}\") ve yeniden deneyin.",
+        "storeMismatch": "{{storeId}} yapılandırma deposu silinmiş ya da bu cihazdaki oturumun kuruluşundan başka bir kuruluşa ait, bu yüzden yapılandırma belirteci yenilenmedi. Başka bir kuruluşa aitse o kuruluşta oturum açın (\"{{cmd}}\") ve yeniden deneyin. Silindiyse bu cihazda yapılandırmanın bağlantısını kaldırın: {{unlinkCmd}}",
         "staleGeneration": "Yapılandırma şifreleme anahtarı döndürüldü ve bu hesabın hiçbir anahtar yuvası yenisini açamıyor, bu yüzden yapılandırma belirteci yenilenmedi. Cihazı yeniden kaydedin: {{cmd}}",
         "rateLimited": "Hesap sunucusu yapılandırma belirteci yenilemelerini sınırlıyor ({{error}}). Bir dakika bekleyip komutu yeniden çalıştırın.",
         "refused": "Hesap sunucusu bu cihazın yapılandırma belirtecini yenilemedi ({{error}}). Bu cihazda hiçbir şey değiştirilmedi; komutu yeniden çalıştırın."

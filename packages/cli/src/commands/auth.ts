@@ -1,14 +1,23 @@
+import { existsSync } from 'node:fs';
 import { TELEMETRY_SUBSCRIPTION_SOURCES } from '@rediacc/shared/telemetry';
 import { Command } from 'commander';
 import { configFileStorage } from '../adapters/config-file-storage.js';
 import { t } from '../i18n/index.js';
-import { accountServerFetch, fetchServerInfo } from '../services/account/account-client.js';
+import {
+  type AccountFetchError,
+  accountServerFetch,
+  fetchServerInfo,
+} from '../services/account/account-client.js';
 import { readAccountPointer } from '../services/account/account-pointer.js';
 import { assertActiveConfigExists } from '../services/account/active-config-guard.js';
 import {
   deleteStoredSubscriptionToken,
+  getNamedTokenServerUrl,
   getSubscriptionScopeMismatch,
   getSubscriptionServerUrl,
+  getSubscriptionTokenFile,
+  getSubscriptionTokenState,
+  loadEnvSubscriptionToken,
   normalizeServerUrl,
   saveStoredSubscriptionToken,
 } from '../services/account/subscription-auth.js';
@@ -293,6 +302,83 @@ function readPasswordLoginInput(options: {
   return resolvePasswordLoginInput(stdin, options.org);
 }
 
+/** Revokes the CLI login whose token the request presents, and only that one. */
+const CLI_LOGOUT_PATH = '/account/api/v1/auth/logout/cli';
+/** A sign-out never waits longer than this on a server that does not answer. */
+const LOGOUT_TIMEOUT_MS = 10_000;
+
+/** The login this device stores, read before it is removed. */
+interface StoredLogin {
+  serverUrl: string;
+  /** Absent when it cannot be read here: a lost seal key, or REDIACC_TOKEN standing in front of it. */
+  token?: string;
+}
+
+function readStoredLogin(): StoredLogin | undefined {
+  if (!existsSync(getSubscriptionTokenFile())) return undefined;
+  const state = loadEnvSubscriptionToken() ? undefined : getSubscriptionTokenState();
+  if (state?.kind === 'ready') return { serverUrl: state.serverUrl, token: state.token.token };
+  return { serverUrl: getNamedTokenServerUrl() ?? getSubscriptionServerUrl() };
+}
+
+/** Have the account server revoke `login`; false when it did not, for any reason. A dead login (401) counts as revoked. */
+async function revokeLogin(login: StoredLogin): Promise<boolean> {
+  if (login.token === undefined) return false;
+  const signal = AbortSignal.timeout(LOGOUT_TIMEOUT_MS);
+  try {
+    await accountServerFetch(CLI_LOGOUT_PATH, {
+      method: 'POST',
+      token: login.token,
+      serverUrl: login.serverUrl,
+      // No prompt for a code: a login bound to another address is left to expire.
+      ipRebind: false,
+      fetchImpl: (input, init) => fetch(input, { ...init, signal }),
+    });
+    return true;
+  } catch (error) {
+    return (error as Partial<AccountFetchError> | null)?.status === 401;
+  }
+}
+
+/** Remove this device's login, then revoke it on the account server when that can be reached. */
+async function logout(): Promise<void> {
+  const login = readStoredLogin();
+  deleteStoredSubscriptionToken();
+  // Before the login fields go: the request needs the server's saved key.
+  const revoked = login !== undefined && (await revokeLogin(login));
+  await clearLoginFields();
+  outputService.success(t('commands.auth.logout.success'));
+  if (login === undefined) return;
+  const server = normalizeServerUrl(login.serverUrl);
+  if (revoked) outputService.info(t('commands.auth.logout.revoked', { server }));
+  else {
+    outputService.warn(
+      t('commands.auth.logout.notRevoked', { server, url: `${server}/account/settings` })
+    );
+  }
+}
+
+/**
+ * Clear the active config's server identity, on THIS device only (the login fields are device-local), so the next
+ * `login` asks again: for a region on a local config, while a remote config falls back to its store's server
+ * (readAccountPointer). updateChannel and releasesUrl (update preferences, not server identity) survive.
+ */
+async function clearLoginFields(): Promise<void> {
+  const configName = getEffectiveConfigName();
+  for (const field of LOGIN_FIELDS) {
+    try {
+      await updateConfigAtPointer(configName, `/account/${field}`, (cfg) => {
+        if (!cfg.account) return cfg;
+        const account = { ...cfg.account };
+        delete account[field];
+        return { ...cfg, account };
+      });
+    } catch {
+      /* config might not exist */
+    }
+  }
+}
+
 /** `rdc auth login|register|logout|token|status`: this device's sign-in to the account server. */
 export function registerAuthCommands(program: Command): void {
   const auth = program
@@ -397,22 +483,7 @@ export function registerAuthCommands(program: Command): void {
     .description(t('commands.auth.logout.description'))
     .action(async () => {
       try {
-        deleteStoredSubscriptionToken();
-        // Also clear the active config's server identity, on THIS device only (the login fields are device-local), so the next `login` asks again: for a region on a local config, while a remote config falls back to its store's server (readAccountPointer). updateChannel and releasesUrl (update preferences, not server identity) survive.
-        const configName = getEffectiveConfigName();
-        for (const field of LOGIN_FIELDS) {
-          try {
-            await updateConfigAtPointer(configName, `/account/${field}`, (cfg) => {
-              if (!cfg.account) return cfg;
-              const account = { ...cfg.account };
-              delete account[field];
-              return { ...cfg, account };
-            });
-          } catch {
-            /* config might not exist */
-          }
-        }
-        outputService.success(t('commands.auth.logout.success'));
+        await logout();
       } catch (error) {
         handleError(error);
       }

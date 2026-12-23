@@ -3624,9 +3624,11 @@
         "invalidEmail": "Gib eine gültige E-Mail-Adresse ein."
       },
       "logout": {
-        "description": "Gespeichertes Abonnement-Token löschen",
-        "descriptionShort": "Gespeichertes Abonnement-Token löschen",
-        "success": "Abonnement-Token entfernt"
+        "description": "Auf diesem Gerät abmelden: die gespeicherte Anmeldung entfernen und auf dem Kontoserver widerrufen",
+        "descriptionShort": "Auf diesem Gerät abmelden und die Anmeldung widerrufen",
+        "success": "Abonnement-Token entfernt",
+        "revoked": "Die Anmeldung funktioniert auch auf {{server}} nicht mehr.",
+        "notRevoked": "Diese Anmeldung wurde auf {{server}} nicht widerrufen. Sie bleibt dort gültig, bis sie abläuft oder im Portal widerrufen wird: {{url}}"
       },
       "token": {
         "description": "Kurzlebiges proxy:exec-Token aus der Anmeldung dieses Geräts für --proxy ausstellen",
@@ -3992,7 +3994,7 @@
         "loginScope": "Die Anmeldung dieses Geräts darf keine Konfigurations-Tokens erneuern: Sie stammt aus der Zeit vor dieser Funktion, oder ihr Team existiert nicht mehr. Führe \"{{cmd}}\" erneut aus und versuche es dann noch einmal.",
         "loginIpMismatch": "Das Konfigurations-Token ließ sich nicht erneuern, weil die Anmeldung dieses Geräts an eine andere Netzwerkadresse gebunden ist. {{error}} Alternativ führe \"{{cmd}}\" erneut aus, um ein neues Konfigurations-Token für dieses Gerät zu erhalten.",
         "notStoreMember": "Das Konto der Anmeldung dieses Geräts ist kein Mitglied des Konfigurationsspeichers {{storeId}}, daher wurde das Konfigurations-Token nicht erneuert. Melde dich mit dem Konto an, das diese Konfiguration aktiviert hat (\"{{cmd}}\") und versuche es erneut.",
-        "storeMismatch": "Der Konfigurationsspeicher {{storeId}} gehört nicht zur Organisation der Anmeldung dieses Geräts, daher wurde das Konfigurations-Token nicht erneuert. Melde dich bei der Organisation an, der diese Konfiguration gehört (\"{{cmd}}\") und versuche es erneut.",
+        "storeMismatch": "Der Konfigurationsspeicher {{storeId}} wurde gelöscht oder gehört zu einer anderen Organisation als die Anmeldung dieses Geräts, daher wurde das Konfigurations-Token nicht erneuert. Gehört er einer anderen Organisation, melden Sie sich dort an (\"{{cmd}}\") und versuchen Sie es erneut. Wurde er gelöscht, lösen Sie die Verknüpfung dieser Konfiguration auf diesem Gerät: {{unlinkCmd}}",
         "staleGeneration": "Der Verschlüsselungsschlüssel der Konfiguration wurde rotiert, und keiner der Schlüssel-Slots dieses Kontos öffnet den neuen, daher wurde das Konfigurations-Token nicht erneuert. Registriere das Gerät neu mit: {{cmd}}",
         "rateLimited": "Der Kontoserver begrenzt gerade das Erneuern von Konfigurations-Tokens ({{error}}). Warte eine Minute und führe den Befehl erneut aus.",
         "refused": "Der Kontoserver hat das Konfigurations-Token dieses Geräts nicht erneuert ({{error}}). Auf diesem Gerät wurde nichts geändert; führe den Befehl erneut aus."

@@ -3624,9 +3624,11 @@
         "invalidEmail": "Introduce una dirección de correo válida."
       },
       "logout": {
-        "description": "Eliminar el token de suscripción almacenado",
-        "descriptionShort": "Eliminar el token de suscripción almacenado",
-        "success": "Token de suscripción eliminado"
+        "description": "Cerrar sesión en este dispositivo: eliminar el inicio de sesión guardado y revocarlo en el servidor de cuentas",
+        "descriptionShort": "Cerrar sesión en este dispositivo y revocar su acceso",
+        "success": "Token de suscripción eliminado",
+        "revoked": "El inicio de sesión tampoco funciona ya en {{server}}.",
+        "notRevoked": "Este inicio de sesión no se revocó en {{server}}. Allí sigue siendo válido hasta que caduque o se revoque en el portal: {{url}}"
       },
       "token": {
         "description": "Emitir un token proxy:exec de corta duración a partir del inicio de sesión de este dispositivo, para --proxy",
@@ -3992,7 +3994,7 @@
         "loginScope": "El inicio de sesión de este dispositivo no puede renovar tokens de configuración: es anterior a esa función o su equipo ya no existe. Ejecuta \"{{cmd}}\" de nuevo y vuelve a intentarlo.",
         "loginIpMismatch": "El token de configuración no se pudo renovar porque el inicio de sesión de este dispositivo está vinculado a otra dirección de red. {{error}} También puedes ejecutar \"{{cmd}}\" de nuevo para obtener un token de configuración nuevo para este dispositivo.",
         "notStoreMember": "La cuenta del inicio de sesión de este dispositivo no es miembro del almacén de configuración {{storeId}}, así que el token de configuración no se renovó. Inicia sesión con la cuenta que activó esta configuración (\"{{cmd}}\") y vuelve a intentarlo.",
-        "storeMismatch": "El almacén de configuración {{storeId}} no pertenece a la organización del inicio de sesión de este dispositivo, así que el token de configuración no se renovó. Inicia sesión en la organización propietaria de esta configuración (\"{{cmd}}\") y vuelve a intentarlo.",
+        "storeMismatch": "El almacén de configuración {{storeId}} se eliminó o pertenece a una organización distinta de la del inicio de sesión de este dispositivo, así que el token de configuración no se renovó. Si es de otra organización, inicia sesión en ella (\"{{cmd}}\") y vuelve a intentarlo. Si se eliminó, desvincula esta configuración en este dispositivo: {{unlinkCmd}}",
         "staleGeneration": "La clave de cifrado de la configuración se rotó y ninguna ranura de clave de esta cuenta abre la nueva, así que el token de configuración no se renovó. Vuelve a registrar el dispositivo con: {{cmd}}",
         "rateLimited": "El servidor de cuentas está limitando las renovaciones de tokens de configuración ({{error}}). Espera un minuto y vuelve a ejecutar el comando.",
         "refused": "El servidor de cuentas no renovó el token de configuración de este dispositivo ({{error}}). No se cambió nada en este dispositivo; ejecuta el comando de nuevo."

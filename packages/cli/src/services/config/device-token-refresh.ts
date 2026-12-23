@@ -149,11 +149,13 @@ function refusalFor(error: unknown, remote: RemoteConfig, configName: string): u
         })
       );
     case 'store_mismatch':
+      // The server answers the same for a deleted store and for another organization's.
       return refused(
         'store_mismatch',
         t('commands.vault.tokenRefresh.storeMismatch', {
           storeId: remote.storeId,
           cmd: `${loginCmd} --org <owner-org-id>`,
+          unlinkCmd: rdcCommand('vault disable --local', configName),
         })
       );
     case 'stale_cek_generation':

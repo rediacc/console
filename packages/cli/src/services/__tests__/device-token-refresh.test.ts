@@ -78,6 +78,8 @@ describe('device token refresh (T11)', () => {
     [403, 'not_store_member', 'not_store_member', 'store-1'],
     [403, 'store_mismatch', 'store_mismatch', 'store-1'],
     [403, 'store_mismatch', 'store_mismatch', '--org <owner-org-id>'],
+    [403, 'store_mismatch', 'store_mismatch', 'was deleted'],
+    [403, 'store_mismatch', 'store_mismatch', 'rdc vault disable --local'],
     [403, 'stale_cek_generation', 'stale_cek_generation', 'rdc vault enable'],
     [429, undefined, 'rate_limited', 'Too many'],
     // Not a new enrollment: a failed renewal says nothing about this device's credentials, and `enable` raises it as it came.

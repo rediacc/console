@@ -3624,9 +3624,11 @@
         "invalidEmail": "Saisissez une adresse e-mail valide."
       },
       "logout": {
-        "description": "Supprimer le jeton d'abonnement stocké",
-        "descriptionShort": "Supprimer le jeton d'abonnement stocké",
-        "success": "Jeton d'abonnement supprimé"
+        "description": "Se déconnecter sur cet appareil : supprimer la connexion enregistrée et la révoquer sur le serveur de comptes",
+        "descriptionShort": "Se déconnecter sur cet appareil et révoquer sa connexion",
+        "success": "Jeton d'abonnement supprimé",
+        "revoked": "La connexion ne fonctionne plus non plus sur {{server}}.",
+        "notRevoked": "Cette connexion n'a pas été révoquée sur {{server}}. Elle y reste valable jusqu'à son expiration ou sa révocation dans le portail : {{url}}"
       },
       "token": {
         "description": "Émettre un jeton proxy:exec de courte durée à partir de la connexion de cet appareil, pour --proxy",
@@ -3992,7 +3994,7 @@
         "loginScope": "La connexion de cet appareil ne peut pas renouveler les jetons de configuration : elle date d'avant cette fonction, ou son équipe n'existe plus. Exécutez à nouveau \"{{cmd}}\", puis réessayez.",
         "loginIpMismatch": "Le jeton de configuration n'a pas pu être renouvelé, car la connexion de cet appareil est liée à une autre adresse réseau. {{error}} Vous pouvez aussi exécuter à nouveau \"{{cmd}}\" pour obtenir un nouveau jeton de configuration pour cet appareil.",
         "notStoreMember": "Le compte de la connexion de cet appareil n'est pas membre du stockage de configuration {{storeId}}, le jeton de configuration n'a donc pas été renouvelé. Connectez-vous avec le compte qui a activé cette configuration (\"{{cmd}}\"), puis réessayez.",
-        "storeMismatch": "Le stockage de configuration {{storeId}} n'appartient pas à l'organisation de la connexion de cet appareil, le jeton de configuration n'a donc pas été renouvelé. Connectez-vous à l'organisation propriétaire de cette configuration (\"{{cmd}}\"), puis réessayez.",
+        "storeMismatch": "Le stockage de configuration {{storeId}} a été supprimé ou appartient à une autre organisation que celle de la connexion de cet appareil, le jeton de configuration n'a donc pas été renouvelé. S'il appartient à une autre organisation, connectez-vous à celle-ci (\"{{cmd}}\"), puis réessayez. S'il a été supprimé, dissociez cette configuration sur cet appareil : {{unlinkCmd}}",
         "staleGeneration": "La clé de chiffrement de la configuration a été renouvelée et aucun emplacement de clé de ce compte n'ouvre la nouvelle, le jeton de configuration n'a donc pas été renouvelé. Réinscrivez l'appareil avec : {{cmd}}",
         "rateLimited": "Le serveur de comptes limite les renouvellements de jetons de configuration ({{error}}). Attendez une minute puis relancez la commande.",
         "refused": "Le serveur de comptes n'a pas renouvelé le jeton de configuration de cet appareil ({{error}}). Rien n'a été modifié sur cet appareil ; exécutez à nouveau la commande."

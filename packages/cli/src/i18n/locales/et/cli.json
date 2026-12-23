@@ -3624,9 +3624,11 @@
         "invalidEmail": "Sisesta kehtiv e-posti aadress."
       },
       "logout": {
-        "description": "Kustutab salvestatud tellimuse tokeni",
-        "descriptionShort": "Kustutab salvestatud tellimuse tokeni",
-        "success": "Tellimuse token eemaldatud"
+        "description": "Logib selles seadmes välja: eemaldab salvestatud sisselogimise ja tühistab selle kontoserveris",
+        "descriptionShort": "Logib selles seadmes välja ja tühistab sisselogimise",
+        "success": "Tellimuse token eemaldatud",
+        "revoked": "Sisselogimine ei tööta enam ka serveris {{server}}.",
+        "notRevoked": "Seda sisselogimist serveris {{server}} ei tühistatud. See kehtib seal, kuni see aegub või portaalis tühistatakse: {{url}}"
       },
       "token": {
         "description": "Väljasta selle seadme sisselogimisest lühiajaline proxy:exec-tõend, mida kasutatakse lipuga --proxy",
@@ -3992,7 +3994,7 @@
         "loginScope": "Selle seadme sisselogimine ei saa konfiguratsioonitõendeid uuendada: see on tehtud enne selle funktsiooni tulekut või selle meeskonda enam pole. Käivita uuesti \"{{cmd}}\" ja proovi siis uuesti.",
         "loginIpMismatch": "Konfiguratsioonitõendit ei saanud uuendada, sest selle seadme sisselogimine on seotud teise võrguaadressiga. {{error}} Või käivita uuesti \"{{cmd}}\", et saada sellele seadmele uus konfiguratsioonitõend.",
         "notStoreMember": "Selle seadme sisselogimise konto ei kuulu konfiguratsioonihoidlasse {{storeId}}, seega konfiguratsioonitõendit ei uuendatud. Logi sisse kontoga, mis selle konfiguratsiooni lubas (\"{{cmd}}\") ja proovi uuesti.",
-        "storeMismatch": "Konfiguratsioonihoidla {{storeId}} ei kuulu selle seadme sisselogimise organisatsioonile, seega konfiguratsioonitõendit ei uuendatud. Logi sisse organisatsiooni, kellele see konfiguratsioon kuulub (\"{{cmd}}\") ja proovi uuesti.",
+        "storeMismatch": "Konfiguratsioonihoidla {{storeId}} on kustutatud või kuulub teisele organisatsioonile kui selle seadme sisselogimine, seega konfiguratsioonitõendit ei uuendatud. Kui see kuulub teisele organisatsioonile, logi sinna sisse (\"{{cmd}}\") ja proovi uuesti. Kui see on kustutatud, eemalda selle konfiguratsiooni seos selles seadmes: {{unlinkCmd}}",
         "staleGeneration": "Konfiguratsiooni krüpteerimisvõti vahetati ja ükski selle konto võtmepesa ei ava uut võtit, seega konfiguratsioonitõendit ei uuendatud. Registreeri seade uuesti käsuga: {{cmd}}",
         "rateLimited": "Kontoserver piirab praegu konfiguratsioonitõendite uuendamist ({{error}}). Oota minut ja käivita käsk uuesti.",
         "refused": "Kontoserver ei uuendanud selle seadme konfiguratsioonitõendit ({{error}}). Selles seadmes ei muudetud midagi; käivita käsk uuesti."
