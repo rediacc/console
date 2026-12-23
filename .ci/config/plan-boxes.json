@@ -3593,13 +3593,12 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 1,
-      "done": 7,
-      "open_sigs": [
-        "4e19915d"
-      ],
+      "open": 0,
+      "done": 8,
+      "open_sigs": [],
       "done_sigs": [
         "15b0b694",
+        "4e19915d",
         "677924f9",
         "a339836c",
         "a7b4383a",
