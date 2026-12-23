@@ -27,6 +27,7 @@ import {
 import { anthropicModelId } from '@rediacc/shared/ai-credits';
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
 import { APICallError, type LanguageModel, RetryError } from 'ai';
+import { withoutNullContent } from './openai-body.js';
 
 type FetchFunction = typeof globalThis.fetch;
 
@@ -201,5 +202,6 @@ export function createRediaccModel(
     baseURL: profile.baseURL,
     includeUsage: true,
     fetch,
+    transformRequestBody: withoutNullContent,
   }).chatModel(profile.model);
 }

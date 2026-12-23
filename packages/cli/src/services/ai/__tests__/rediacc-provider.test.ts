@@ -77,6 +77,29 @@ describe('rediacc tier model', () => {
     });
   });
 
+  it('sends no null content for a reply that only called a tool', async () => {
+    const { fetch, seen } = recordingFetch(sseAnswer);
+    const model = createProviderModel(buildRediaccProfile('standard'), {
+      fetch,
+      rediacc: IDS,
+      secretNet: createRedactor(),
+    });
+    const call = { toolCallId: 'c1', toolName: 'x' };
+    const result = streamText({
+      model,
+      messages: [
+        { role: 'user', content: 'go' },
+        { role: 'assistant', content: [{ type: 'tool-call', ...call, input: {} }] },
+        {
+          role: 'tool',
+          content: [{ type: 'tool-result', ...call, output: { type: 'text', value: 'n' } }],
+        },
+      ],
+    });
+    await result.consumeStream();
+    expect(JSON.stringify(seen[0]?.body)).not.toContain('"content":null');
+  });
+
   it('needs the user and conversation ids', () => {
     expect(() =>
       createProviderModel(buildRediaccProfile('premium'), { secretNet: createRedactor() })

@@ -304,6 +304,34 @@ describe('openai-chat profile', () => {
     ]);
   });
 
+  it('sends an assistant message that only called a tool with empty text, never with null', async () => {
+    // Cloudflare's endpoint answers HTTP 400 to `content: null`, so every second step of a turn failed.
+    const model = createProviderModel(openaiProfile(), {
+      fetch: toMock,
+      secretNet: createRedactor(),
+    });
+    const call = { toolCallId: 'c1', toolName: 'echo_nonce' };
+    const result = streamText({
+      model,
+      messages: [
+        { role: 'user', content: 'go' },
+        { role: 'assistant', content: [{ type: 'tool-call', ...call, input: { nonce: 'n' } }] },
+        {
+          role: 'tool',
+          content: [{ type: 'tool-result', ...call, output: { type: 'text', value: 'n' } }],
+        },
+      ],
+      tools: { echo_nonce: echoNonce },
+    });
+    await result.consumeStream();
+    const { messages } = recorded[0].body as {
+      messages: { role: string; content: unknown; tool_calls?: unknown[] }[];
+    };
+    const assistant = messages.find((m) => m.role === 'assistant');
+    expect(assistant?.content).toBe('');
+    expect(assistant?.tool_calls).toHaveLength(1);
+  });
+
   it('sends the key as x-api-key when the profile says so', async () => {
     await runTurn(openaiProfile({ authScheme: 'x-api-key' }));
     expect(recorded[0].headers['x-api-key']).toBe('sk-oai-mock');

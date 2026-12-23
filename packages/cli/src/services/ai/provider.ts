@@ -55,6 +55,7 @@ import {
 } from '@rediacc/shared/ai/base-url';
 import { type LanguageModel, type LanguageModelMiddleware, wrapLanguageModel } from 'ai';
 import type { RedactedText } from '../redact/redactor.js';
+import { withoutNullContent } from './openai-body.js';
 import { createRediaccModel } from './rediacc-provider.js';
 
 type FetchFunction = typeof globalThis.fetch;
@@ -405,13 +406,21 @@ export const SHORT_ANSWER_MAX_OUTPUT_TOKENS = 2048;
 /** The Claude generation that thinks unless asked for less, and takes `output_config.effort`. */
 const CLAUDE_5_MODEL = /^claude-(?:fable|mythos|opus|sonnet|haiku)-5(?:-|$)/;
 
+/** Whether `model` thinks on every call, so that a small output cap can end it before its first word. */
+export function thinksByDefault(model: LanguageModel): boolean {
+  return (
+    typeof model !== 'string' &&
+    isAnthropicMessagesModel(model) &&
+    CLAUDE_5_MODEL.test(model.modelId)
+  );
+}
+
 /**
  * The provider options of a call that needs a short answer: low effort on a Claude 5 model, and
  * nothing on any other, since an endpoint or model without effort levels refuses the field.
  */
 export function shortAnswerOptions(model: LanguageModel): { providerOptions?: never } {
-  if (typeof model === 'string' || !isAnthropicMessagesModel(model)) return {};
-  if (!CLAUDE_5_MODEL.test(model.modelId)) return {};
+  if (!thinksByDefault(model)) return {};
   return { providerOptions: effortProviderOptions(model, 'low') as never };
 }
 
@@ -677,5 +686,6 @@ function unwrappedModel(
     baseURL: valid.baseURL,
     includeUsage: true,
     fetch,
+    transformRequestBody: withoutNullContent,
   }).chatModel(valid.model);
 }
