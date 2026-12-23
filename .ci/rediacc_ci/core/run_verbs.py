@@ -190,6 +190,8 @@ DEVELOPMENT COMMANDS:
   side start|finish|status
                       A side session: a second AI session in its own lease and tmux window
   backup-ref sync     Back up the checked-out branch to refs/backup/ on GitLab
+  advisory look       Look at the public lists of security holes and work new ones off
+                      (./run.sh advisory --help names every form)
   i18n lock --surface <s>
                       Regenerate and commit one surface's translation hash manifest (and its gitlink)
   legal-entity sync|verify

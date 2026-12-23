@@ -11104,6 +11104,41 @@ export const GATES: readonly GateSpec[] = [
     },
   },
   {
+    // Somebody has looked at the public lists of security holes within two days (PLAN-advisory-watch). It judges the calendar and the server's record, not a change, so it runs in the local quick run only and carry-exempt.json keeps its green from being reused.
+    id: 'check:ci-advisory-watch',
+    run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.advisory_watch',
+    gate: true,
+    paths: [
+      '.ci/rediacc_ci/__init__.py',
+      '.ci/rediacc_ci/advisory_watch/__init__.py',
+      '.ci/rediacc_ci/advisory_watch/foreign.py',
+      '.ci/rediacc_ci/advisory_watch/memory.py',
+      '.ci/rediacc_ci/controls.py',
+      '.ci/rediacc_ci/feedback/__init__.py',
+      '.ci/rediacc_ci/feedback/quarantine.py',
+      '.ci/rediacc_ci/log.py',
+      '.ci/rediacc_ci/paths.py',
+      '.ci/rediacc_ci/quality/__init__.py',
+      '.ci/rediacc_ci/quality/advisory_watch.py',
+      '.ci/rediacc_ci/quality/gate_args.py',
+    ],
+    lists: [
+      '',
+      '.ci',
+      '.ci/rediacc_ci',
+      '.ci/rediacc_ci/advisory_watch',
+      '.ci/rediacc_ci/feedback',
+      '.ci/rediacc_ci/quality',
+    ],
+    pathsOrigin: 'traced',
+    leaves: ['.ci/rediacc_ci/quality/advisory_watch.py'],
+    ci: {
+      kind: 'local-only',
+      blocker:
+        "BLOCKER: it reads a production root record with a session's own root sign-in, which no CI job holds, and it judges how long ago somebody looked, which no pull request can cause or fix.",
+    },
+  },
+  {
     // An OPEN worklist item or a LIVE plan naming a term .ci/config/retired-terms.json retires (the pre-rename BACKUP_S3_* worker secrets, R2_TOKEN_AUTH_API, two deleted R2 buckets) must cite the plan or item doing the retiring. Plans refuse against a shrink-only (plan, term) baseline; items ADVISE here, because the store is shared and a session may not close another's item, and refuse only under `--owner <prefix>`.
     // Every checked-out submodule's tracked files are a third subject, refused against a count-keyed shrink-only file_baseline (agent/plans/PLAN-retired-terms-submodule-scan.md), which is why the step sits in quality-security: quality-static checks out no submodules, and an absent one fails closed under CI=true.
     // NO `paths:` DELIBERATELY. Its subjects are the worklist store (a record path, committed in record-only pushes), every live plan and every submodule file, and a retirement lands in the config, so a path table would have to name all of them and would drop the gate on the record-only commit that queues stale work.

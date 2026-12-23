@@ -91,6 +91,11 @@ VERBS: tuple[Verb, ...] = (
         module="rediacc_ci.dev.backup_ref",
     ),
     Verb(
+        name="advisory",
+        summary="look | show | tick | draft | review | approve | status: the watch over the public lists of security holes",
+        module="rediacc_ci.advisory_watch.cli",
+    ),
+    Verb(
         name="i18n",
         summary="lock --surface <s>: regenerate and commit one surface's translation hash manifest",
         module="rediacc_ci.dev.i18n_lock",

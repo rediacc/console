@@ -242,6 +242,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 0.5,
     seconds: 1.7,
   },
+  'check:ci-advisory-watch': {
+    tracedAt: '2026-12-23T10:52Z',
+    tree: '8b86c4a32ab5691df60f4ad5887d0400b7f9c2f9',
+    verdict: 'paths',
+    reads: 13,
+    listed: 6,
+    coveragePct: 0.1,
+    seconds: 0.2,
+  },
   'check:ci-agent-browser-exit': {
     tracedAt: '2026-12-23T03:26Z',
     tree: '480be11ad388e9cb78b8aba1c7c2e81f5347e1a2',

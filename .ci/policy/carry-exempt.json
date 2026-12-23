@@ -109,6 +109,11 @@
       "kind": "network"
     },
     {
+      "id": "check:ci-advisory-watch",
+      "reason": "Judges how long ago somebody last looked at the public lists of security holes, from the server's record and the clock (quality/advisory_watch.py judge), so it flips from silent to red with no tracked input changed.",
+      "kind": "clock"
+    },
+    {
       "id": "check:ci-docker-image-freshness",
       "reason": "Asks hub.docker.com for each pinned image's tags and push times (through scripts/lib/docker-hub.ts:233 createHubReader) and judges them against Date.now() (check-docker-image-freshness.ts:952), and it reads each submodule's history (git submodule--helper status, git describe, traced 2026-11-24), so a new upstream push, the calendar or a submodule's history flips it at an identical tree.",
       "kind": "history"
