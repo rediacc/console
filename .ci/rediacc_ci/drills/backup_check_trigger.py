@@ -513,12 +513,19 @@ def pinned_run(
             return 1
         started = _iso(time.time())
         print(f"drill {name}: running in {clone} at {sha[:12]}", file=sys.stderr)
-        rc = run(
+        child = vm_check.clone_environ(env, live, clone)
+        # The packages' `dist` is untracked, so a clone that was moved here still holds the build of the commit it came from.
+        for step in (
+            ["npm", "run", "-s", "build:packages"],
             [str(clone / "run.sh"), "drill", name, *without_commit(argv)],
-            cwd=str(clone),
-            env=vm_check.clone_environ(env, live, clone),
-            check=False,
-        ).returncode
+        ):
+            rc = run(step, cwd=str(clone), env=child, check=False).returncode
+            if step[0] == "npm" and rc != 0:
+                print(
+                    f"drill {name}: REFUSED: build:packages exited {rc} in {clone}",
+                    file=sys.stderr,
+                )
+                return 1
         why = publish_pinned(live, clone, sha, started)
     finally:
         vm_check.release_clone_lock(lock)

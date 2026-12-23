@@ -931,7 +931,9 @@ def _pinned_world(tmp_path):
     return w, pin, clone, env
 
 
-def _clone_drill(world, clone, tree, calls, *, rc=0, finished="2999-01-01T00:00:00Z", failed=False):
+def _clone_drill(
+    world, clone, tree, calls, *, rc=0, finished="2999-01-01T00:00:00Z", failed=False, build_rc=0
+):
     """A stand-in for the clone's `run.sh drill`: it notes the call and leaves the receipt a run would leave, a real one but for its tree, time and status."""
     body = json.loads(_record(world).read_text(encoding="utf-8"))
     shutil.rmtree(bct.receipt_dir(world.root))
@@ -941,6 +943,8 @@ def _clone_drill(world, clone, tree, calls, *, rc=0, finished="2999-01-01T00:00:
 
     def run(argv, **kw):
         calls.append((argv, kw))
+        if argv[0] == "npm":
+            return types.SimpleNamespace(returncode=build_rc)
         out = bct.receipt_dir(clone)
         out.mkdir(parents=True, exist_ok=True)
         (out / bct.LATEST).write_text(json.dumps(body), encoding="utf-8")
@@ -961,7 +965,9 @@ def test_a_pinned_drill_runs_in_the_clone_and_files_its_receipt_in_the_live_chec
         run=_clone_drill(w, clone, w.tree(pin), calls),
     )
     assert rc == 0
-    (argv, kw) = calls[0]
+    assert calls[0][0] == ["npm", "run", "-s", "build:packages"]
+    assert calls[0][1]["cwd"] == str(clone)
+    (argv, kw) = calls[1]
     assert argv == [str(clone / "run.sh"), "drill", "backup", "--legs", "a,p", "--keep-work"]
     assert kw["cwd"] == str(clone)
     assert kw["env"]["SEEN"] == str(clone / "x"), "no variable may name the live checkout"
@@ -997,6 +1003,16 @@ def test_a_clone_at_another_commit_is_refused_and_runs_nothing(tmp_path, capsys)
     assert bct.pinned_run(w.root, "backup", ["--commit", pin], pin, environ=env, run=run) == 1
     assert calls == []
     assert "REFUSED" in capsys.readouterr().err
+
+
+def test_packages_that_do_not_build_stop_the_run_before_the_drill(tmp_path, capsys):
+    w, pin, clone, env = _pinned_world(tmp_path)
+    calls = []
+    run = _clone_drill(w, clone, w.tree(pin), calls, build_rc=2)
+    assert bct.pinned_run(w.root, "backup", ["--commit", pin], pin, environ=env, run=run) == 1
+    assert len(calls) == 1
+    assert bct.read_latest(w.root) is None
+    assert "build:packages exited 2" in capsys.readouterr().err
 
 
 def test_a_checkout_at_the_commit_runs_in_place(tmp_path):
