@@ -496,10 +496,7 @@ describe('config import-machine grand pointer', () => {
   // checkout by an older config is no difference between the two sides.
   it('merges a commit family whose stored pointer still names a checkout', async () => {
     await seed(SRC, onHostinger('latest', { latest: commit }) as unknown as Res);
-    await seed(
-      DST,
-      onHostinger('c1', { latest: commit, c1: checkout }) as unknown as Res
-    );
+    await seed(DST, onHostinger('c1', { latest: commit, c1: checkout }) as unknown as Res);
     await run(['hostinger', '--from', SRC]);
     expect(status(COMMIT, 'repository')).toBe('equal');
     expect(status(`${COMMIT}:latest`, 'tag')).toBe('equal');

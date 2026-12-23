@@ -53,13 +53,26 @@ def _guid_fields(entry: dict) -> list[str]:
 
 
 def entry_guid(listing: str, name: str) -> str | None:
-    """The GUID of repository `name` in `rdc --output json repo list --machine <machine>`: the first one `_guid_fields` reads from its entry, None when the listing names none. A ValueError when `listing` is no envelope."""
-    entries = cli_data(listing)
+    """The GUID of repository `name` in `rdc --output json repo list --machine <machine>`: the first one `_guid_fields` reads from its entry, None when the listing names none or is no envelope."""
+    try:
+        entries = cli_data(listing)
+    except ValueError:
+        return None
     for entry in entries if isinstance(entries, list) else []:
         if isinstance(entry, dict) and entry.get("name") in {name, "%s:latest" % name}:
             guids = _guid_fields(entry)
             return guids[0] if guids else None
     return None
+
+
+def _no_guid(listed: subprocess.CompletedProcess[str], name: str) -> str:
+    """Why the listing gave no GUID: a listing that is no envelope is named as that, never as a missing GUID."""
+    if listed.returncode == 0:
+        try:
+            cli_data(listed.stdout)
+        except ValueError as exc:
+            return "setup: unreadable repo listing: %s" % exc
+    return "setup: no GUID in the config entry of %s" % name
 
 
 def tool_events(ctx: Context) -> tuple[list[dict], str]:
@@ -142,14 +155,10 @@ def planted_orphan_is_named_by_tool_and_listing(ctx: Context) -> Result:
             "setup: repo create exited %d: %s" % (made.returncode, _tail(made)), made.returncode
         )
     listed = ctx.rdc("--output", "json", "repo", "list", "--machine", machine)
-    try:
-        guid = entry_guid(listed.stdout, name) if listed.returncode == 0 else None
-    except ValueError as exc:
-        ctx.rdc("repo", "delete", name, "--yes")
-        return failed("setup: unreadable repo listing: %s" % exc, listed.returncode)
+    guid = entry_guid(listed.stdout, name) if listed.returncode == 0 else None
     if guid is None:
         ctx.rdc("repo", "delete", name, "--yes")
-        return failed("setup: no GUID in the config entry of %s" % name, listed.returncode)
+        return failed(_no_guid(listed, name), listed.returncode)
     dropped = ctx.rdc("config", "field", "unset", "--pointer", entry_pointer(name))
     if dropped.returncode != 0:
         ctx.rdc("repo", "delete", name, "--yes")
