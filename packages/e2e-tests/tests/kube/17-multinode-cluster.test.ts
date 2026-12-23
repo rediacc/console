@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { WK_ETC_DIR } from '@rediacc/shared/config/well-known.generated';
 import { installRepoLicence } from '../../src/utils/licence';
+import { peerKnownHosts } from '../../src/utils/renet-functions/peerKnownHosts';
 import { RenetFunctionsTestRunner } from '../../src/utils/renet-functions/RenetFunctionsTestRunner';
 import type { ExecResult } from '../../src/utils/renet-functions/types';
+import { VaultBuilder } from '../../src/utils/vault/VaultBuilder';
 
 // Suite 17 (`Bridge K8s Multinode` job): a multi-node k3s cluster + whole-cluster fork/migrate on the DATASTORE-CLUSTER model (redesign spec 06 §17). It ports the wave-7 proof off the DELETED per-namespace bring-up (`kube apply --ceph-pool`, `kube_namespace_*`) onto the surviving anchor+rejoin surface,
 // while KEEPING the multinode fork/migrate PROOF SHAPE:
@@ -428,7 +430,7 @@ test.describe
       await stageCephClient(w2);
     });
 
-    test('2. multi-node anchor cluster: control plane on w1 + real-NIC agent join on w2', async () => {
+    test('2. multi-node anchor cluster: control plane on w1', async () => {
       // Anchor control plane inside a cluster-labeled ceph control datastore.
       expect(
         w1.isSuccess(
@@ -450,25 +452,76 @@ test.describe
       expect(await poll(() => readyNodeCount(KC).then((n) => n >= 1), 150_000)).toBe(true);
       expect(await internalIP(KC, NODE1)).toBe(W1_IP);
 
-      // Agent joins from w2 on its real NIC. The agent does NOT attach the control datastore: only the CP rides the anchor datastore (cluster-kube.ts:363 — "the agents' data-dir mount is a plain per-node repo"), and a ceph control datastore is single-mounter anyway (attaching it on w2 while w1 serves the control plane is exactly what the exclusive-lock model forbids). The
-      // product's cluster-create passes the SAME --mount-path string to the agent's kube_join WITHOUT attaching it there (proven live in FU#2), so the agent's k3s data-dir lands under that path on its own disk. Mirror that.
-      const tokenRes = await w1.kubeJoinToken({ mountPath: CTRL_MOUNT, networkId: SRV_NET });
-      const token = /K10[^"\\\s]+/.exec(tokenRes.stdout + tokenRes.stderr)?.[0];
-      expect(token, 'join token').toBeTruthy();
-      const join = await w2.executeViaBridge(
-        `sudo renet kube join --mount-path ${CTRL_MOUNT} --network-id ${AGT_NET} --role agent ` +
-          `--token-stdin --server https://${W1_IP}:6443 --bind-ip ${W2_IP}`,
-        540_000,
-        { stdin: `${token}\n` }
-      );
-      expect(join.code, join.stderr).toBe(0);
-      expect(await poll(() => readyNodeCount(KC).then((n) => n >= 2), 150_000)).toBe(true);
-      expect(await internalIP(KC, NODE2)).toBe(W2_IP);
-
-      // K4: both workers anchor the kubelet under rediacc.slice. The control plane already runs its system pods; the agent's pod cgroups are read in test 3b, once a pod is scheduled there.
+      // K4: the kubelet anchors under rediacc.slice; the control plane already runs its system pods.
       await assertRediaccSlice(w1, 'worker 1');
       await assertPodCgroupsUnderRediacc(w1, 'worker 1');
+    });
+
+    test('2b. cluster_join: the agent joins on its real NIC, and a second join changes nothing', async () => {
+      // The verb behind `rdc cluster join`, with the params cluster-membership.ts sends: worker 2 reads the token from the control plane over ssh, pinned to the host key its vault records, and joins with it. Test 4 joins its fork agent with the two-step forms.
+      //
+      // The agent does NOT attach the control datastore: only the control plane rides it, and a ceph control datastore is single-mounter. The product passes the same mount path to the agent, so its k3s data-dir lands under that path on its own disk.
+      const user = process.env.USER ?? '';
+      const pin = await peerKnownHosts(w2.executeViaBridge.bind(w2), W1_IP);
+      expect(pin, 'worker 2 scanned no host key from the control plane').not.toBe('');
+      const joinAgent = (): Promise<ExecResult> =>
+        w2.executeWithVault(
+          'cluster_join',
+          new VaultBuilder()
+            .withFunction('cluster_join')
+            .withTeam('test-team')
+            .withMachine(W2_IP, user)
+            .withExtraMachine(NODE1, {
+              ip: W1_IP,
+              user,
+              port: 22,
+              known_hosts: Buffer.from(pin, 'base64').toString(),
+            })
+            .withParams({
+              mount_path: CTRL_MOUNT,
+              to: NODE1,
+              control_mount_path: CTRL_MOUNT,
+              network_id: Number(AGT_NET),
+              role: 'agent',
+              endpoint: `https://${W1_IP}:6443`,
+              bind_ip: W2_IP,
+            }),
+          360_000
+        );
+
+      const join = await joinAgent();
+      expect(join.code, `cluster_join: ${(join.stdout + join.stderr).slice(-800)}`).toBe(0);
+      expect(/K10[0-9a-f]{16}/.test(join.stdout + join.stderr), 'the join token was printed').toBe(
+        false
+      );
+      expect(await poll(() => readyNodeCount(KC).then((n) => n === 2), 150_000)).toBe(true);
+      expect(await internalIP(KC, NODE2)).toBe(W2_IP);
+
+      // K4 on the agent; its pod cgroups are read in test 3b, once a pod is scheduled there.
       await assertRediaccSlice(w2, 'worker 2');
+
+      // Membership as the machines hold it: both node objects by UID, and the agent unit with its running process.
+      const membership = async (): Promise<string> => {
+        const nodes = await kubectlOn(
+          w1,
+          KC,
+          'get nodes -o custom-columns=NAME:.metadata.name,UID:.metadata.uid --no-headers'
+        );
+        expect(nodes.code, nodes.stderr).toBe(0);
+        const unit = await w2.executeViaBridge(
+          `systemctl show rediacc-k3s-${AGT_NET} -p ActiveState -p MainPID -p ActiveEnterTimestampMonotonic && sudo systemctl cat rediacc-k3s-${AGT_NET}`
+        );
+        expect(unit.code, unit.stderr).toBe(0);
+        expect(unit.stdout).toMatch(/^ActiveState=active$/m);
+        expect(unit.stdout).toMatch(/^MainPID=[1-9]\d*$/m);
+        return `${nodes.stdout.trim()}\n${unit.stdout.trim()}`;
+      };
+      const before = await membership();
+      expect(before).toContain(NODE2);
+      const again = await joinAgent();
+      expect(again.code, `second join: ${(again.stdout + again.stderr).slice(-800)}`).toBe(0);
+      expect(await membership(), 'the second join changed the member').toBe(before);
+      expect(await readyNodeCount(KC)).toBe(2);
     });
 
     test('3. kube repo up via the datastore dispatch: declared ceph volume + agent-pinned pod + kine state', async () => {
