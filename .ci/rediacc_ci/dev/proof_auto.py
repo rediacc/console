@@ -22,13 +22,12 @@ import json
 import os
 import pathlib
 import shutil
-import subprocess
 import sys
 import time
 
 from rediacc_ci import core_lease, paths
 from rediacc_ci.core import resource_lock
-from rediacc_ci.dev import worktree_proof
+from rediacc_ci.dev import git_bounded, worktree_proof
 
 P_BUSY_MAX = 60.0  # percent, the average since the previous tick
 P_BUSY_AFTER_REFUSAL = 50.0  # after a load refusal the host must be clearly quieter, so a start does not flap on the limit
@@ -154,14 +153,13 @@ def decide(state: State, owed: tuple[str, ...]) -> Decision:
 
 def read_paused(root) -> bool | None:
     try:
-        done = subprocess.run(
+        done = git_bounded.run(
             ["git", "-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir"],
             capture_output=True,
             text=True,
             timeout=20,
-            check=False,
         )
-    except (OSError, subprocess.SubprocessError):
+    except OSError:
         return None
     common = done.stdout.strip()
     if done.returncode != 0 or not common:

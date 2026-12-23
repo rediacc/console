@@ -89,7 +89,15 @@ def test_allowed_tools_exact_or_gatherer():
     assert found is not None
     line = found.group(1)
     entries = [e.strip() for e in line.split(", ")]
-    assert entries == ["Bash(python3 scripts/dev/brief_facts.py:*)"]
+    # The gatherer, and since ab7cf81afd the verbs of the ticking step alone: no bare git, npm, npx or worklist.py prefix.
+    assert entries == [
+        "Bash(python3 scripts/dev/brief_facts.py:*)",
+        "Bash(python3 .claude/hooks/stop/worklist.py --plan-investigate:*)",
+        "Bash(python3 .claude/hooks/stop/worklist.py --plan-tick:*)",
+        "Bash(git merge-base --is-ancestor:*)",
+        "Bash(npm run check:ci-plan-boxes:*)",
+        "Bash(npm run check:ci-plan-record:*)",
+    ]
     assert "scripts/dev/brief_facts.py" in text
     assert "git log" not in line
 

@@ -6,11 +6,13 @@
 Auto-discovered by TAILED in .claude/rediacc_hooks/tests/test_hooks_delegates.py (glob over test-*.py under .claude/hooks/stop/).
 """
 
+import atexit
 import contextlib
 import importlib.util
 import io
 import os
 import pathlib
+import shutil
 import tempfile
 
 import wl_core as C
@@ -45,6 +47,11 @@ def fake_load(store, sync=False):
         raise ValueError("bad line")
     return _Fold(["item-a"])
 
+
+# ONE PRIVATE TMPDIR, removed at exit: the worklist store resolves to `$TMPDIR/claude-worklist` and is created on first use (read at call time), and test_hooks_delegates fails a standalone suite that leaves it behind.
+_TMP = tempfile.mkdtemp(prefix="plan-boxes-items-")
+atexit.register(shutil.rmtree, _TMP, True)
+os.environ["TMPDIR"] = _TMP
 
 saved_env = os.environ.get("CLAUDE_PROJECT_DIR")
 saved_cwd = os.getcwd()

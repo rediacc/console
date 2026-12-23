@@ -1,13 +1,10 @@
 """Review bcfcf141.1: only the toolchain's own bin directory holds wrappers `ruff format` cannot rewrite."""
 
-import pathlib
-import sys
 import types
 
 import pytest
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-import shellscan
+from rediacc_hooks import shellscan
 
 BASH = '#!/usr/bin/env bash\nexec python3 -m pytest "$@"\n'
 RUN = types.SimpleNamespace(argv=["format", "pytest"], xargv=())
