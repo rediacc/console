@@ -40,12 +40,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 // Relative source path on purpose: this file runs as plain node under scripts/lib/node-ts-resolve.mjs, where the
 // @rediacc/shared exports map points at dist; the control test in remark-plan-limits.test.ts runs it that way.
-import { MACHINES_PER_LICENSE } from '../../packages/shared/src/subscription/constants.ts';
 import { planDisplayName } from '../../packages/shared/src/subscription/plan-display-name.ts';
-import {
-  PLAN_LIMIT_TABLE,
-  type PlanLimitRow,
-} from '../../packages/shared/src/subscription/plan-limit-table.ts';
+import { PLAN_LIMIT_TABLE } from '../../packages/shared/src/subscription/plan-limit-table.ts';
+import { machinesCell } from './plan-limit-cells.ts';
 
 /**
  * Byte-order comparison, NOT `localeCompare`.
@@ -2566,14 +2563,6 @@ const licenceRange = (min: number, max: number | null): string => {
  * `PLAN_LIMIT_TABLE` (packages/shared/src/subscription/plan-limit-table.ts, PLAN-ui-findings-docs-proof.md D1), so a page never
  * carries a number of its own. No price stands here: it depends on the customer's country, and the pricing page has it. Locale prose names a number only through a `{{limit:<PLAN>.<field>}}` placeholder.
  */
-/** The machines a plan covers: its own number on a plan sold by no license, a number per license on the others. */
-export const machinesCell = (r: PlanLimitRow): string => {
-  if (r.machines === null) return 'Any number';
-  return r.machines.min === r.machines.max
-    ? String(r.machines.min)
-    : `${MACHINES_PER_LICENSE} per license`;
-};
-
 export const planLimitsProvider: Provider = {
   id: 'plan-limits',
   scans:

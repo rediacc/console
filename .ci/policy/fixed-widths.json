@@ -18,14 +18,6 @@
     },
     {
       "file": ".ci/rediacc_ci/ci/budget_report.py",
-      "match": "VARIANT_LOG_WORKERS = 8",
-      "width": 8,
-      "kind": "io",
-      "limit": "GitHub REST API job-log downloads, under GitHub's secondary rate limits on concurrent requests",
-      "reason": "Concurrent job-log downloads from the GitHub REST API for the lane-budget variant sample (about 440 logs); the width bounds requests in flight against GitHub, not local cores."
-    },
-    {
-      "file": ".ci/rediacc_ci/ci/budget_report.py",
       "match": "ARTIFACT_DOWNLOAD_WORKERS = 8",
       "width": 8,
       "kind": "io",
@@ -39,6 +31,14 @@
       "kind": "io",
       "limit": "GitHub REST API job-list reads, under GitHub's secondary rate limits on concurrent requests",
       "reason": "Each sampled run's jobs are listed by a paged gh api call; fetched in parallel so budget-freshness fits its cap under load. The width bounds requests in flight against GitHub, not local cores."
+    },
+    {
+      "file": ".ci/rediacc_ci/ci/budget_report.py",
+      "match": "VARIANT_LOG_WORKERS = 8",
+      "width": 8,
+      "kind": "io",
+      "limit": "GitHub REST API job-log downloads, under GitHub's secondary rate limits on concurrent requests",
+      "reason": "Concurrent job-log downloads from the GitHub REST API for the lane-budget variant sample (about 440 logs); the width bounds requests in flight against GitHub, not local cores."
     },
     {
       "file": ".ci/rediacc_ci/ci/gate_ledger.py",
@@ -71,6 +71,14 @@
       "kind": "io",
       "limit": "Cloudflare R2 API, per-object DELETE requests while a retired bucket is emptied",
       "reason": "Parallel object deletes against the R2 API while a retired bucket is emptied; the width bounds requests in flight against Cloudflare, not local cores. Lowered from 16 to 4 after the live retire runs met HTTP 429 from Cloudflare."
+    },
+    {
+      "file": ".ci/rediacc_ci/ops/d1_relocate.py",
+      "match": "ThreadPoolExecutor(max_workers=2)",
+      "width": 2,
+      "kind": "io",
+      "limit": "Cloudflare D1 HTTP API, one reader per database",
+      "reason": "The verification reads the source and the target database at the same time, one thread each, so the fence on the source stands half as long; the width is the number of databases, not of local cores."
     },
     {
       "file": ".ci/rediacc_ci/security/audit.py",

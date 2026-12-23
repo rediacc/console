@@ -143,7 +143,9 @@ function getFullCommandName(command: Command): string {
 function commandInputs(command: Command): CommandInputs {
   let root = command;
   while (root.parent) root = root.parent;
-  const { output: _output, lang: _lang, ...globals } = root.opts();
+  const globals = { ...root.opts() };
+  delete globals.output;
+  delete globals.lang;
   return { args: command.args, options: command.opts(), globals };
 }
 

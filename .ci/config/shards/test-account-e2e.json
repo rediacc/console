@@ -1,7 +1,7 @@
 {
   "lane": "test-account-e2e",
   "of": 4,
-  "generatedAt": "2026-12-23T09:35:32.787Z",
+  "generatedAt": "2026-12-23T20:29:49.704Z",
   "legs": [
     {
       "index": 1,
@@ -34,7 +34,8 @@
         "account-e2e:20-config-storage/20-92-live-key-change.test.ts",
         "account-e2e:27-console/27-94-live-ssh-pass.test.ts",
         "account-e2e:05-settings/05-02-layout.test.ts",
-        "account-e2e:07-navigation/07-03-bench-helpers.test.ts"
+        "account-e2e:07-navigation/07-03-bench-helpers.test.ts",
+        "account-e2e:16-team/16-04-admin-role.test.ts"
       ]
     },
     {

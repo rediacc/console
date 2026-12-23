@@ -68,7 +68,7 @@ import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table'
 import { ENTERPRISE_PRICE_ON_REQUEST_FROM as PAGE_ON_REQUEST_FROM } from '../../packages/www/src/components/pricing/quote-reasons.js';
 import { CATALOG } from '../../private/account/src/pricing/catalog.default.js';
 import { ENTERPRISE_PRICE_ON_REQUEST_FROM as PDF_ON_REQUEST_FROM } from '../../private/account/src/pricing/quote-text.js';
-import { machinesCell } from '../lib/doc-providers.js';
+import { machinesCell } from '../lib/plan-limit-cells.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.join(__dirname, '..', '..');

@@ -1958,6 +1958,10 @@
         {
           "id": "check:i18n:key-usage",
           "evidence": "scripts/ci-runner/gates.lock.json:266 (declared) names **"
+        },
+        {
+          "id": "check:test-workers",
+          "evidence": "scripts/ci-runner/gates.lock.json:4959 (declared) lists .ci/config"
         }
       ],
       "notReaders": [
@@ -3091,6 +3095,10 @@
         {
           "id": "check:i18n:key-usage",
           "evidence": "scripts/ci-runner/gates.lock.json:266 (declared) names **"
+        },
+        {
+          "id": "check:test-workers",
+          "evidence": "scripts/ci-runner/gates.lock.json:4959 (declared) lists .ci/config"
         }
       ],
       "notReaders": [
@@ -6209,6 +6217,10 @@
         {
           "id": "check:ci-blog-frontmatter",
           "reason": "Its only citations of agent/ are the proofSource refusal (scripts/gates/check-blog-frontmatter.ts:115, a startsWith('agent/') test on a path string a post lists, which files a finding without opening the path) and the selftest fixture that feeds that test (:168); no file under agent/ is opened, and the verdict is computed over packages/www/src/content/blog/en and scripts/data/blog-frontmatter-baseline.json."
+        },
+        {
+          "id": "check:ci-pricing-consistency",
+          "reason": "The derivation reads the word `agent` at private/account/src/db/config-schema.ts:466, a column value of the account database, as the root of this glob. The gate compares plan numbers of @rediacc/shared with the pricing pages and docs and opens no file under agent/."
         }
       ]
     }
