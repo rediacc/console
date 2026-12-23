@@ -44,6 +44,29 @@ function namedFamilies(strategy: ScheduledStrategy): string[] {
 const sorted = (pointers: Iterable<string>): string[] =>
   [...new Set(pointers)].sort((a, b) => a.localeCompare(b));
 
+/** What the bound strategies need that the slice lacks, and whether one of them names a repository the slice carries. */
+function strategyGaps(
+  bound: string[],
+  strategies: Record<string, ScheduledStrategy> | undefined,
+  carries: (section: Section, name: string) => boolean
+): { missing: string[]; mayMove: boolean } {
+  const lost = bound.filter((name) => !carries('backupStrategies', name));
+  const families = bound
+    .filter((name) => !lost.includes(name))
+    .map((name) => strategies?.[name])
+    .filter((strategy) => strategy !== undefined && strategy.enabled !== false)
+    .flatMap((strategy) => namedFamilies(strategy as ScheduledStrategy));
+  return {
+    missing: [
+      ...lost.map((name) => leafPointer('backupStrategies', name)),
+      ...families
+        .filter((family) => !carries('repositories', family))
+        .map((family) => leafPointer('repositories', family)),
+    ],
+    mayMove: lost.length > 0 || families.some((family) => carries('repositories', family)),
+  };
+}
+
 /** The slice this run renders `machineName`'s schedule from, or undefined for a run that holds its whole config. */
 export async function scheduleSliceOf(machineName: string): Promise<ScheduleSlice | undefined> {
   const config = currentRequestConfig()?.config;
@@ -59,31 +82,16 @@ export async function scheduleSliceOf(machineName: string): Promise<ScheduleSlic
     pointers.has(leafPointer(section, name)) || name in (resources[section] ?? {});
 
   const bound = resources.machines?.[machineName]?.backupStrategies ?? [];
-  const missing: string[] = [];
-  let mayMove = false;
-  for (const name of bound) {
-    if (!carries('backupStrategies', name)) {
-      missing.push(leafPointer('backupStrategies', name));
-      mayMove = true;
-      continue;
-    }
-    const strategy: ScheduledStrategy | undefined = resources.backupStrategies?.[name];
-    if (!strategy || strategy.enabled === false) continue;
-    for (const family of namedFamilies(strategy)) {
-      if (carries('repositories', family)) mayMove = true;
-      else missing.push(leafPointer('repositories', family));
-    }
-  }
+  const { missing, mayMove } = strategyGaps(bound, resources.backupStrategies, carries);
   // `backup schedule` names a machine only, so its slice may hold no repository at all, and the licence refresh before the push knows none of those it finds on the machine.
   const anyRepository =
     Object.keys(resources.repositories ?? {}).length > 0 ||
     [...pointers].some((pointer) => pointer.startsWith('/repositories/'));
   if (!anyRepository && missing.length === 0) missing.push('/repositories');
-  for (const [key, state] of Object.entries(config.state?.datastores ?? {})) {
-    if (state.attachedTo === machineName && !carries('datastores', key)) {
-      missing.push(leafPointer('datastores', key));
-    }
-  }
+  const attached = Object.entries(config.state?.datastores ?? {})
+    .filter(([key, state]) => state.attachedTo === machineName && !carries('datastores', key))
+    .map(([key]) => leafPointer('datastores', key));
+  missing.push(...attached);
   return { config, bound, missing: sorted(missing), mayMove };
 }
 
