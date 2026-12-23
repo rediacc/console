@@ -11,7 +11,7 @@
  *
  * A PINNED RUN, `--commit <sha>` (agent/plans/PLAN-push-decoupling.md D1.1), judges a named ancestor of the live HEAD instead of HEAD: the clone resets to that commit, the runner writes `.ci/cache/pinned-receipt.json`, and the whole receipt it archives as `.ci/cache/receipts/<tree>.json` is the copy `block_unverified_push.read_receipt` reads first. A pinned run never writes `.ci/cache/prepush-receipt.json`, so a receipt for a newer tree stays where the push guard reads it. A sha that is not an ancestor of HEAD is refused before the lock or the clone is touched, and a lease is refused as before.
  *
- * DEPENDENCIES ARE A HARD-LINK COPY (`cp -al`), NOT A SYMLINK TO THE LIVE `node_modules`. A symlinked root makes `@rediacc/shared` resolve through `node_modules/@rediacc/shared -> ../../packages/shared` to the LIVE working tree (Node resolves real paths), so the run would judge dirty source while the receipt names HEAD. And a gate that runs `npm ci` in a linked directory (check:ci-account-portal does, in private/account) would empty the live one through the link. In a hard-link copy the relative workspace links resolve inside the clone, an `npm ci` only unlinks the clone's names, and a live `npm install` mid-run leaves the clone's inodes alone. Only the live hidden lockfile matching the HEAD lockfile admits the copy; anything else is a real `npm ci` in the clone. A toolchain cache that is read-only in practice is the one thing linked, and that link is spelled `ln -sfn`.
+ * DEPENDENCIES ARE A HARD-LINK COPY (`cp -al`), NOT A SYMLINK TO THE LIVE `node_modules`. A symlinked root makes `@rediacc/shared` resolve through `node_modules/@rediacc/shared -> ../../packages/shared` to the LIVE working tree (Node resolves real paths), so the run would judge dirty source while the receipt names HEAD. And a gate that runs `npm ci` in a linked directory (check:ci-account-portal does, in private/account) would empty the live one through the link. In a hard-link copy the relative workspace links resolve inside the clone, an `npm ci` only unlinks the clone's names, and a live `npm install` mid-run leaves the clone's inodes alone, npm's own record included, which each copy holds as its own file (`ownInstallRecord`). Only the live hidden lockfile matching the HEAD lockfile admits the copy; anything else is a real `npm ci` in the clone. A toolchain cache that is read-only in practice is the one thing linked, and that link is spelled `ln -sfn`.
  *
  * NEVER A GREEN WITHOUT A JUDGED RECEIPT. A clone that cannot be set up falls back to the shared checkout with one loud line. Whichever tree ran, exit 0 needs a whole receipt written by this run, naming the judged tree, with `exitCode` 0 and an empty `failed`.
  */
@@ -525,6 +525,17 @@ const VANISHED_RE = /cannot stat|No such file or directory/;
 export const LINK_ATTEMPTS = 3;
 
 /**
+ * Gives a hard-linked `node_modules` its own `.package-lock.json`. npm rewrites that file in place, so while the inode was shared an install in one lease rewrote the record of the live checkout and of every other lease (2026-12-23: 44 links, and `pins bump` then refused a tree whose record and files disagreed). The packages themselves stay linked, since npm replaces those files instead of writing into them.
+ */
+export function ownInstallRecord(nodeModules: string): void {
+  const record = path.join(nodeModules, '.package-lock.json');
+  if (!fs.existsSync(record)) return;
+  const text = fs.readFileSync(record, 'utf8');
+  cloneFs.remove(record);
+  cloneFs.putState(record, text);
+}
+
+/**
  * `cp -al source dest`, again from scratch when a source entry vanished mid-copy: a concurrent vitest writes and deletes temp files under `node_modules/.vitest-cache`, and one that disappears after `cp` listed it fails the whole copy (a writer lease was refused this way on 2026-11-15). The partial `dest` is removed before each retry; any other failure, and a missing-entry error on the last attempt, is thrown as it is. Returns the attempt that succeeded.
  */
 export function linkTreeRetrying(
@@ -536,6 +547,7 @@ export function linkTreeRetrying(
   for (let attempt = 1; ; attempt++) {
     try {
       io.copy(source, dest);
+      ownInstallRecord(dest);
       return attempt;
     } catch (err) {
       if (attempt >= attempts || !VANISHED_RE.test((err as Error).message)) throw err;
@@ -1583,6 +1595,23 @@ export async function quickCloneSelftest(
       other.includes('Permission denied') && !calls.includes('remove-other'),
       `CONTROL: a failure that is not a vanished entry must throw at once, got ${other || 'no error'}`
     );
+    // The install record is the copy's own, while a package file stays linked.
+    const from = path.join(tmpDir, 'own-from');
+    const to = path.join(tmpDir, 'own-to');
+    cloneFs.ensureDir(from);
+    cloneFs.putState(path.join(from, '.package-lock.json'), 'live');
+    cloneFs.putState(path.join(from, 'pkg.js'), 'pkg');
+    linkTreeRetrying(from, to, {
+      copy: (source, dest) => void sh('cp', ['-al', source, dest], tmpDir),
+      remove: (dest) => cloneFs.remove(dest),
+    });
+    const links = (dir: string, name: string) => fs.statSync(path.join(dir, name)).nlink;
+    check(
+      links(to, '.package-lock.json') === 1 &&
+        fs.readFileSync(path.join(to, '.package-lock.json'), 'utf8') === 'live',
+      'the install record of a linked node_modules must be its own file with the same text'
+    );
+    check(links(to, 'pkg.js') === 2, 'CONTROL: a package file stays hard-linked');
     // A missing-entry error that is not a concurrent tool's temp file is retried too: the text cannot tell them apart (VANISHED_RE).
     let missingCopies = 0;
     try {
