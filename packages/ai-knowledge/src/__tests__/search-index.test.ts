@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest';
+import {
+  anchorOf,
+  buildIndex,
+  type ContractCommand,
+  chunksOf,
+  commandsOf,
+  runOf,
+} from '../../scripts/build-search-index.js';
+import type { Card } from '../schema.js';
+
+const card = (more: Partial<Card> = {}): Card => ({
+  purpose: 'Freezes a repository.',
+  for: ['stop writes for a while'],
+  notFor: [],
+  questions: ['freeze shop', 'pause writes', 'hold the repo', 'maintenance page', 'block changes'],
+  heldOut: [1],
+  aiDescription: 'Freezes a repository.',
+  cliOnly: null,
+  sources: [{ file: 'a.ts', symbol: 'a' }],
+  review: { by: 'test', at: '2026-12-23', sourceHash: 'x' },
+  ...more,
+});
+const command = (pathKey: string, more: Partial<ContractCommand> = {}): ContractCommand => ({
+  pathKey,
+  summary: `Summary of ${pathKey}`,
+  positionals: [{ name: 'ref', required: true }],
+  options: [
+    { flags: '--max <duration>', long: 'max', mandatory: false },
+    { flags: '--debug', long: 'debug', mandatory: false, tier: 'advanced' },
+  ],
+  ...more,
+});
+const NO_TOOLS = new Map<string, string>();
+
+describe('what the chat can do with a command', () => {
+  it('is its tool, the words of the card, or what the contract says, in that order', () => {
+    const cliOnly = { line: 'rdc repo freeze shop', reason: 'It stops traffic.' };
+    const tools = new Map([['repo freeze', 'repo_freeze']]);
+    const freeze = command('repo freeze');
+    expect(runOf(freeze, card({ cliOnly }), tools, 'repo freeze')).toEqual({
+      kind: 'tool',
+      tool: 'repo_freeze',
+    });
+    expect(runOf(freeze, card({ cliOnly }), NO_TOOLS, 'repo freeze')).toEqual({
+      kind: 'handoff',
+      ...cliOnly,
+    });
+    expect(runOf(freeze, card(), NO_TOOLS, 'repo freeze')).toMatchObject({
+      kind: 'handoff',
+      line: 'rdc repo freeze <ref>',
+    });
+    const never = command('repo commit', { reversibility: { aiAccess: 'never' } });
+    expect(runOf(never, card(), NO_TOOLS, 'repo commit').kind).toBe('terminal');
+  });
+
+  it('fails the build for a card with neither a tool, nor words of its own, nor a command', () => {
+    expect(() => runOf(undefined, card(), NO_TOOLS, 'repo gone')).toThrow(
+      /repo gone.*no chat tool/
+    );
+    expect(() => commandsOf([], [], new Map([['repo gone', card()]]))).toThrow(/repo gone/);
+  });
+});
+
+describe('the indexed commands', () => {
+  it('hold every leaf, and never a held-out question', () => {
+    const built = commandsOf(
+      [command('repo freeze'), command('term connect'), command('repo', { hasSubcommands: true })],
+      [],
+      new Map([['repo freeze', card()]])
+    );
+    expect(built.map((c) => c.path)).toEqual(['repo freeze', 'term connect']);
+    expect(built[0]?.terms).toContain('freeze shop');
+    expect(built[0]?.terms).not.toContain('pause writes');
+    expect(built[0]?.signature).toBe('<ref> [--max <duration>]');
+    expect(built[1]?.purpose).toBe('Summary of term connect');
+  });
+});
+
+describe('the docs chunks', () => {
+  it('carry the page title, the heading and its anchor, and stay short', () => {
+    const long = 'word '.repeat(200).trim();
+    const source = `---\ntitle: "Secrets"\n---\n\n# Secrets\n\n${long}\n\n## Set one\n\n${long}\n\n${long}\n`;
+    const chunks = chunksOf('repositories-secrets.md', source);
+    expect(chunks.map((c) => c.url)).toEqual([
+      '/en/docs/repositories-secrets',
+      '/en/docs/repositories-secrets#set-one',
+      '/en/docs/repositories-secrets#set-one',
+    ]);
+    expect(Math.max(...chunks.map((c) => c.text.length))).toBeLessThanOrEqual(1200);
+    expect(anchorOf("What Rediacc doesn't isolate")).toBe('what-rediacc-doesnt-isolate');
+  });
+});
+
+it('the real index knows the commands the chat has no tool for', () => {
+  const { commands, docs } = JSON.parse(buildIndex());
+  const by = new Map(commands.map((c: { path: string }) => [c.path, c]));
+  for (const path of ['repo freeze', 'repo secret set', 'term connect', 'backup retention set']) {
+    expect(by.get(path)).toMatchObject({
+      run: { kind: expect.stringMatching(/handoff|terminal/) },
+    });
+  }
+  expect(docs.length).toBeGreaterThan(500);
+});

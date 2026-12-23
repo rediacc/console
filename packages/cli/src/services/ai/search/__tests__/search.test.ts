@@ -53,7 +53,16 @@ describe('createKnowledgeSearch', () => {
 
   it('answers at most five hits, and only the kind asked for', async () => {
     const search = searchOf(INDEX);
-    expect(await search.search('repository')).toHaveLength(SEARCH_MAX_HITS);
+    const both = await search.search('repository');
+    expect(both).toHaveLength(SEARCH_MAX_HITS);
+    // The one docs page keeps its place after the commands, and commands fill what docs leave.
+    expect(both.map((hit) => hit.kind)).toEqual([
+      'command',
+      'command',
+      'command',
+      'command',
+      'doc',
+    ]);
     expect((await search.search('fork a repository', 'docs')).map(nameOf)).toEqual([
       '/en/docs/repositories#forking-a-repository',
     ]);
@@ -72,6 +81,19 @@ describe('createKnowledgeSearch', () => {
       example: 'rdc repo delete',
       run: { kind: 'tool', tool: 'repo_delete' },
     });
+  });
+
+  it('a long page that repeats the words does not push the command away', async () => {
+    const page = (n: number) => ({
+      title: `Upgrades ${n}`,
+      heading: 'Copy and test',
+      url: `/en/docs/upgrades-${n}`,
+      text: 'copy a repo, test an upgrade, copy a repo, test an upgrade. '.repeat(8),
+    });
+    const crowded = { ...INDEX, docs: [1, 2, 3, 4, 5, 6].map(page) };
+    const hits = await searchOf(crowded).search('copy a repo to test an upgrade');
+    expect(nameOf(hits[0])).toBe('repo fork');
+    expect(hits.filter((hit) => hit.kind === 'doc')).toHaveLength(2);
   });
 
   it('answers nothing when no word matches', async () => {

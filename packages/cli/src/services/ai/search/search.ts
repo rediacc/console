@@ -18,10 +18,19 @@ export interface KnowledgeSearch {
   search(query: string, kind?: SearchKind): Promise<SearchHit[]>;
 }
 
-interface Loaded {
+/** One kind of entry with a ranker of its own: a long docs page never competes with a one-line card. */
+interface Shelf {
   hits: SearchHit[];
   ranker: Bm25;
 }
+
+interface Loaded {
+  commands: Shelf;
+  docs: Shelf;
+}
+
+/** The commands a mixed search shows before docs take their places. */
+const MIXED_COMMANDS = 3;
 
 /** The path and the title count twice: a query that names a command or a page means it. */
 function commandText(entry: CommandEntry): string {
@@ -38,9 +47,24 @@ function load(index: SearchIndex): Loaded {
   });
   const docs = index.docs.map((entry): SearchHit => ({ kind: 'doc', ...entry }));
   return {
-    hits: [...commands, ...docs],
-    ranker: new Bm25([...index.commands.map(commandText), ...index.docs.map(docText)]),
+    commands: { hits: commands, ranker: new Bm25(index.commands.map(commandText)) },
+    docs: { hits: docs, ranker: new Bm25(index.docs.map(docText)) },
   };
+}
+
+function ranked({ hits, ranker }: Shelf, query: string): SearchHit[] {
+  return ranker
+    .rank(query)
+    .slice(0, SEARCH_MAX_HITS)
+    .flatMap((at) => hits[at] ?? []);
+}
+
+/** Both kinds: the best commands, then docs, and either fills the places the other leaves. */
+function mixed(commands: SearchHit[], docs: SearchHit[]): SearchHit[] {
+  const lead = commands.slice(0, MIXED_COMMANDS);
+  const pages = docs.slice(0, SEARCH_MAX_HITS - lead.length);
+  const rest = commands.slice(lead.length, SEARCH_MAX_HITS - pages.length);
+  return [...lead, ...rest, ...pages];
 }
 
 /**
@@ -60,12 +84,10 @@ export function createKnowledgeSearch(read: () => Promise<unknown>): KnowledgeSe
   };
   return {
     async search(query, kind = 'any') {
-      const { hits, ranker } = await loaded();
-      return ranker
-        .rank(query)
-        .flatMap((at) => hits[at] ?? [])
-        .filter((hit) => kind === 'any' || kind === (hit.kind === 'command' ? 'commands' : 'docs'))
-        .slice(0, SEARCH_MAX_HITS);
+      const shelves = await loaded();
+      if (kind === 'commands') return ranked(shelves.commands, query);
+      const docs = ranked(shelves.docs, query);
+      return kind === 'docs' ? docs : mixed(ranked(shelves.commands, query), docs);
     },
   };
 }
