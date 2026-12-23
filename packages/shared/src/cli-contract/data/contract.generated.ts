@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'e6468d74e76c2f80';
+export const CLI_CONTRACT_VERSION = '81a102f8b9fb2db6';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "e6468d74e76c2f80",
+  "version": "81a102f8b9fb2db6",
   "languages": [
     "ar",
     "de",
@@ -6485,7 +6485,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.config.prune.purgeArchivedOption",
-          "label": "Drop ALL archived repositories regardless of age, not just those past grace. Equivalent to running 'rdc repo admin archive purge' for every archived repo. Use only when you're sure you don't need any of the stashed credentials for restore."
+          "label": "Delete ALL archived repositories regardless of age, with their disk keys. Backups of these repositories can then no longer be opened. Same as 'rdc repo admin archive purge --all', and asks first."
         },
         {
           "flags": "--orphan-repos",
@@ -13310,11 +13310,22 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "config",
       "descriptionKey": "commands.repo.admin.archive.purge.description",
-      "label": "Permanently delete archived records.",
+      "label": "Permanently delete the archived record of one repository, named by name, name:tag or GUID, or every record with --all. The record holds the disk key of the repository. Without it, backups of the repository can no longer be opened. Only a person can run this, agents are refused.",
       "summaryKey": "commands.repo.admin.archive.purge.descriptionShort",
-      "summary": "Permanently delete archived records",
+      "summary": "Permanently delete an archived record with its disk key",
       "severity": "destructive",
       "options": [
+        {
+          "flags": "--all",
+          "long": "all",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.admin.archive.purge.allOption",
+          "label": "Delete every archived record with its disk key"
+        },
         {
           "flags": "-y, --yes",
           "long": "yes",
@@ -13334,8 +13345,8 @@ export const CLI_CONTRACT: CliContract = {
           "kind": "plain",
           "required": false,
           "variadic": false,
-          "descriptionKey": "options.name",
-          "label": "Resource name"
+          "descriptionKey": "commands.repo.admin.archive.purge.refArgument",
+          "label": "Name, name:tag or GUID of the archived repository"
         }
       ],
       "hasSubcommands": false,

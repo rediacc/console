@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: de
-sourceHash: "0f19f84f0f72c466"
+sourceHash: "f62e9ee0171ea65a"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -66,7 +66,7 @@ rdc config prune --refs-only
 
 | Flag | Wirkung |
 |------|--------|
-| `--purge-archived` | Jedes archivierte Repository unabhängig von der Kulanzfrist verwerfen |
+| `--purge-archived` | Jedes archivierte Repository samt Datenträgerschlüssel löschen, unabhängig von der Kulanzfrist. Backups dieser Repositorys lassen sich danach nicht mehr öffnen. Fragt vorher nach, Agenten werden abgewiesen |
 | `--orphan-repos` | Repository-Einträge entfernen, die auf keiner Maschine liegen. Ihre Credentials gehen dauerhaft verloren, führen Sie daher zuerst `rdc config reconcile` aus |
 | `--gone-machine-repos` | Einträge archivieren, die auf einer Maschine liegen, die nicht mehr in der Config steht. Wählt nur diesen Bereich |
 

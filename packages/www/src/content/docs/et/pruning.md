@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: et
-sourceHash: "0f19f84f0f72c466"
+sourceHash: "f62e9ee0171ea65a"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -66,7 +66,7 @@ rdc config prune --refs-only
 
 | Lipp | Mõju |
 |------|--------|
-| `--purge-archived` | Kustuta kõik arhiveeritud hoidlad armuajast olenemata |
+| `--purge-archived` | Kustuta kõik arhiveeritud hoidlad koos kettavõtmega, armuajast olenemata. Nende hoidlate varukoopiaid ei saa pärast enam avada. Küsib enne kinnitust, agentidele keeldutakse |
 | `--orphan-repos` | Eemalda hoidlakirjed, mis pole paigutatud ühelegi masinale. Nende mandaadid lähevad jäädavalt kaotsi, seega käivita esmalt `rdc config reconcile` |
 | `--gone-machine-repos` | Arhiveeri kirjed, mis on paigutatud masinale, mida konfiguratsioonis enam pole. Valib ainult selle ämbri |
 

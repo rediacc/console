@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: tr
-sourceHash: "0f19f84f0f72c466"
+sourceHash: "f62e9ee0171ea65a"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -66,7 +66,7 @@ rdc config prune --refs-only
 
 | Bayrak | Etki |
 |------|--------|
-| `--purge-archived` | Ek süreye bakmadan arşivlenmiş her depoyu bırakır |
+| `--purge-archived` | Ek süreye bakmadan arşivlenmiş her depoyu disk anahtarıyla birlikte siler. Bu depoların yedekleri artık açılamaz. Önce sorar, ajanlar reddedilir |
 | `--orphan-repos` | Hiçbir makineye yerleştirilmemiş depo girdilerini kaldırır. Kimlik bilgileri kalıcı olarak kaybolur; bu yüzden önce `rdc config reconcile` çalıştırın |
 | `--gone-machine-repos` | Artık yapılandırmada olmayan bir makineye yerleştirilmiş girdileri arşivler. Yalnızca bu kovayı seçer |
 

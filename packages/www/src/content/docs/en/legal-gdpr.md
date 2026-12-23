@@ -30,7 +30,7 @@ Rediacc is self-hosted, so repository data stays on the customer's machines and 
 `rdc repo delete` removes the repository volume on the machine. Two things outlive it unless handled:
 
 - **Cloud backups** expire on their own schedule. Add `--purge-backups` to delete them immediately.
-- **Archived config entries.** A deleted fork's config entry stays restorable until it is purged with `rdc repo admin archive purge`.
+- **Archived config entries.** A deleted fork's config entry stays restorable until it is purged with `rdc repo admin archive purge <name>`, which also deletes its disk key.
 
 Copies on other machines, backups at other destinations and exports remain the customer's to remove.
 

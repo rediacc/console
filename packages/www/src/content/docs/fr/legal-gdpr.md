@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: fr
-sourceHash: "349f06c21192b168"
+sourceHash: "160c9ae88d985665"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -32,7 +32,7 @@ Rediacc est auto-hébergé : les données des dépôts restent sur les machines 
 `rdc repo delete` supprime le volume du dépôt sur la machine. Deux choses lui survivent si on ne s'en occupe pas :
 
 - **Les sauvegardes cloud** expirent selon leur propre calendrier. Ajoutez `--purge-backups` pour les supprimer immédiatement.
-- **Les entrées de configuration archivées.** L'entrée de configuration d'un fork supprimé reste restaurable jusqu'à sa purge avec `rdc repo admin archive purge`.
+- **Les entrées de configuration archivées.** L'entrée de configuration d'un fork supprimé reste restaurable jusqu'à sa purge avec `rdc repo admin archive purge <name>`, qui supprime aussi sa clé de disque.
 
 Les copies sur d'autres machines, les sauvegardes vers d'autres destinations et les exports restent à supprimer par le client.
 

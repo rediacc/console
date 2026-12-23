@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: ja
-sourceHash: "0f19f84f0f72c466"
+sourceHash: "f62e9ee0171ea65a"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -66,7 +66,7 @@ rdc config prune --refs-only
 
 | フラグ | 効果 |
 |------|--------|
-| `--purge-archived` | 猶予期間にかかわらず、アーカイブされたすべてのリポジトリを削除します |
+| `--purge-archived` | 猶予期間にかかわらず、アーカイブされたすべてのリポジトリをディスク鍵ごと削除します。これらのリポジトリのバックアップは二度と開けなくなります。実行前に確認し、エージェントは拒否します |
 | `--orphan-repos` | どのマシンにも配置されていないリポジトリのエントリを削除します。認証情報は完全に失われるため、先に`rdc config reconcile`を実行してください |
 | `--gone-machine-repos` | configにもうないマシンに配置されていたエントリをアーカイブします。このバケットだけが対象になります |
 

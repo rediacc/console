@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: pt
-sourceHash: "0f19f84f0f72c466"
+sourceHash: "f62e9ee0171ea65a"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -66,7 +66,7 @@ rdc config prune --refs-only
 
 | Opção | Efeito |
 |------|--------|
-| `--purge-archived` | Elimina todos os repositórios arquivados, independentemente da tolerância |
+| `--purge-archived` | Elimina todos os repositórios arquivados com a sua chave de disco, independentemente da tolerância. Os backups destes repositórios deixarão de poder ser abertos. Pergunta antes e recusa agentes |
 | `--orphan-repos` | Remove as entradas de repositórios colocadas em nenhuma máquina. As suas credenciais perdem-se para sempre, por isso execute primeiro `rdc config reconcile` |
 | `--gone-machine-repos` | Arquiva as entradas colocadas numa máquina que já não está na configuração. Seleciona apenas este grupo |
 

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: ar
-sourceHash: "0f19f84f0f72c466"
+sourceHash: "f62e9ee0171ea65a"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -66,7 +66,7 @@ rdc config prune --refs-only
 
 | الخيار | الأثر |
 |------|--------|
-| `--purge-archived` | يُسقط كل مستودع مؤرشف بصرف النظر عن فترة السماح |
+| `--purge-archived` | يحذف كل مستودع مؤرشف مع مفتاح قرصه بصرف النظر عن فترة السماح. لن يمكن فتح النسخ الاحتياطية لهذه المستودعات بعد ذلك. يسأل أولًا، ويُرفض طلب الوكلاء |
 | `--orphan-repos` | يزيل مدخلات المستودعات الموضوعة على أي جهاز. تُفقد بيانات اعتمادها نهائياً، فشغّل `rdc config reconcile` أولاً |
 | `--gone-machine-repos` | يؤرشف المدخلات الموضوعة على جهاز لم يعد في الإعدادات. يختار هذه المجموعة فقط |
 

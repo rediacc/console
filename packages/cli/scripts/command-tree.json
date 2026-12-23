@@ -3449,6 +3449,12 @@
                   "descriptionKey": "commands.repo.admin.archive.purge.description",
                   "options": [
                     {
+                      "flags": "--all",
+                      "descriptionKey": "commands.repo.admin.archive.purge.allOption",
+                      "mandatory": false,
+                      "defaultValue": null
+                    },
+                    {
                       "flags": "-y, --yes",
                       "descriptionKey": "options.yes",
                       "mandatory": false,

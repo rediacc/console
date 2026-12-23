@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: es
-sourceHash: "0f19f84f0f72c466"
+sourceHash: "f62e9ee0171ea65a"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -66,7 +66,7 @@ rdc config prune --refs-only
 
 | Opción | Efecto |
 |------|--------|
-| `--purge-archived` | Elimina todos los repositorios archivados sin tener en cuenta la gracia |
+| `--purge-archived` | Elimina todos los repositorios archivados con su clave de disco, sin tener en cuenta la gracia. Las copias de seguridad de estos repositorios ya no se podrán abrir. Pregunta antes y rechaza a los agentes |
 | `--orphan-repos` | Elimina las entradas de repositorios situadas en ninguna máquina. Sus credenciales se pierden para siempre, así que ejecuta antes `rdc config reconcile` |
 | `--gone-machine-repos` | Archiva las entradas situadas en una máquina que ya no está en la configuración. Selecciona solo este grupo |
 

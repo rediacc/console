@@ -516,12 +516,15 @@ class ConfigService extends ConfigAccessService {
     return state.getDeletedRepositories();
   }
 
-  async purgeArchivedRepositories(): Promise<number> {
+  /** Delete the archived records of exactly these repositories, disk keys included; returns how many records went. */
+  async purgeArchivedRepositories(guids: readonly string[]): Promise<number> {
     await this.requireSelfHosted();
     const state = await this.getResourceState();
-    const count = state.getDeletedRepositories().length;
-    await state.setDeletedRepositories([]);
-    return count;
+    const all = state.getDeletedRepositories();
+    const wanted = new Set(guids);
+    const kept = all.filter((r) => !wanted.has(r.repositoryGuid));
+    if (kept.length < all.length) await state.setDeletedRepositories(kept);
+    return all.length - kept.length;
   }
 
   async purgeExpiredArchives(graceDays: number): Promise<ArchivedRepository[]> {

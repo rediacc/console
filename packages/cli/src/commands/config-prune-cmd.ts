@@ -12,12 +12,17 @@ import {
   type ConfigPruneAnalysis,
   type ConfigPruneOptions,
 } from '../services/config/config-prune.js';
+import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
+import { currentRequestContext } from '../services/core/request-context.js';
 import { oneOf, rulesOn } from '../utils/command-rules.js';
 import { handleError, ValidationError } from '../utils/errors.js';
+import { assertPersonPurges, purgeAllQuestion } from './repo-archive-purge.js';
 
 interface PruneCommandOptions extends ConfigPruneOptions {
   dryRun?: boolean;
+  /** The root program's `-y, --yes`, handed down by cli.ts. */
+  yes?: boolean;
 }
 
 function renderCerts(analysis: ConfigPruneAnalysis, verb: string): void {
@@ -177,6 +182,22 @@ function renderAnalysis(
   }
 }
 
+/**
+ * `--purge-archived` destroys the disk keys of every archived repository, so it is held like `repo admin archive purge
+ * --all`: refused to an agent, and a person is asked with the number of records first. False when the person says no.
+ * Inside an executor request the caller has confirmed already, and there is no terminal to ask at.
+ */
+async function mayPurgeArchive(options: PruneCommandOptions): Promise<boolean> {
+  assertPersonPurges('rdc config prune --purge-archived');
+  if (currentRequestContext() !== undefined) return true;
+  const { length } = await configService.listArchivedRepositories();
+  if (length === 0 || options.yes) return true;
+  const { askConfirm } = await import('../utils/prompt.js');
+  if (await askConfirm(purgeAllQuestion(length))) return true;
+  outputService.info(t('status.cancelled'));
+  return false;
+}
+
 export function registerPruneCommand(config: Command): void {
   config
     .command('prune')
@@ -200,6 +221,7 @@ export function registerPruneCommand(config: Command): void {
         }
 
         const dryRun = Boolean(options.dryRun);
+        if (options.purgeArchived && !dryRun && !(await mayPurgeArchive(options))) return;
         outputService.info(t('commands.config.prune.scanning'));
 
         const analysis = dryRun

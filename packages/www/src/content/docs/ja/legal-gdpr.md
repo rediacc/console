@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: ja
-sourceHash: "349f06c21192b168"
+sourceHash: "160c9ae88d985665"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -32,7 +32,7 @@ Rediaccはセルフホスト型なので、リポジトリデータはお客様�
 `rdc repo delete`は、マシン上のリポジトリのボリュームを削除します。次の2つは、対処しない限り、残ります。
 
 - **クラウドバックアップ**は、独自のスケジュールで期限切れになります。すぐに削除するには、`--purge-backups`を追加します。
-- **アーカイブされたconfigのエントリ。** 削除されたフォークのconfigのエントリは、`rdc repo admin archive purge`で消去するまで、リストアできる状態で残ります。
+- **アーカイブされたconfigのエントリ。** 削除されたフォークのconfigのエントリは、`rdc repo admin archive purge <name>`で消去するまで、リストアできる状態で残ります。消去するとディスク鍵も削除されます。
 
 ほかのマシン上のコピー、ほかの宛先にあるバックアップ、エクスポートは、引き続きお客様が削除する必要があります。
 

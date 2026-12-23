@@ -1427,10 +1427,11 @@ Restore an archived record into the config.
 
 ### rdc repo admin archive purge [name]
 
-Permanently delete archived records.
+Permanently delete the archived record of one repository, named by name, name:tag or GUID, or every record with --all. The record holds the disk key of the repository. Without it, backups of the repository can no longer be opened. Only a person can run this, agents are refused.
 
 **Options:**
 
+- `--all`: Delete every archived record with its disk key
 - `-y, --yes`: Skip confirmation prompt
 
 ### rdc repo admin fsck
@@ -2123,7 +2124,7 @@ Remove dead weight from the local config file at ~/.config/rediacc/<config>.json
 - `--certs-only`: Restrict to the ACME cert-cache bucket. Skips archive purging and cross-reference cleanup. Mutually exclusive with --archives-only and --refs-only.
 - `--archives-only`: Restrict to expired-archive purging. Skips cert-cache and cross-reference cleanup. Mutually exclusive with --certs-only and --refs-only.
 - `--refs-only`: Restrict to dangling cross-references (machine→strategy, strategy→repo excludes/includes). Skips cert-cache and archives. Mutually exclusive with --certs-only and --archives-only.
-- `--purge-archived`: Drop ALL archived repositories regardless of age, not just those past grace. Equivalent to running 'rdc repo admin archive purge' for every archived repo. Use only when you're sure you don't need any of the stashed credentials for restore.
+- `--purge-archived`: Delete ALL archived repositories regardless of age, with their disk keys. Backups of these repositories can then no longer be opened. Same as 'rdc repo admin archive purge --all', and asks first.
 - `--orphan-repos`: Remove repository entries that are placed on no machine. Each entry holds that repo's credential and SSH key, so this is unrecoverable. Run 'rdc config reconcile' first so placement reflects the machines.
 - `--gone-machine-repos`: Archive repository entries placed on a machine that is no longer in the config. Archived, not dropped: each keeps its credential and is restorable until the archive grace expires. Selects only this bucket: the cert-cache, archive and cross-reference buckets are skipped unless their own --*-only flag is also given.
 - `--grace-days <days>`: Override the archive grace window (in days) for this invocation. Falls back to defaults.pruneGraceDays in the config, then to 7 if neither is set.

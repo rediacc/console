@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: zh
-sourceHash: "0f19f84f0f72c466"
+sourceHash: "f62e9ee0171ea65a"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -66,7 +66,7 @@ rdc config prune --refs-only
 
 | 参数 | 作用 |
 |------|--------|
-| `--purge-archived` | 无论宽限期如何，丢弃所有归档仓库 |
+| `--purge-archived` | 无论宽限期如何，删除所有归档仓库及其磁盘密钥。之后将无法再打开这些仓库的备份。执行前会先询问，代理会被拒绝 |
 | `--orphan-repos` | 移除未放置在任何机器上的仓库条目。它们的凭证会永久丢失，所以请先运行 `rdc config reconcile` |
 | `--gone-machine-repos` | 归档放置在已不在配置中的机器上的条目。只选择这一类 |
 

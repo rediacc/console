@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: ko
-sourceHash: "0f19f84f0f72c466"
+sourceHash: "f62e9ee0171ea65a"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -66,7 +66,7 @@ rdc config prune --refs-only
 
 | 플래그 | 효과 |
 |------|--------|
-| `--purge-archived` | 유예와 관계없이 보관된 모든 리포지토리를 삭제 |
+| `--purge-archived` | 유예와 관계없이 보관된 모든 리포지토리를 디스크 키와 함께 삭제. 이 리포지토리들의 백업을 더 이상 열 수 없게 됩니다. 먼저 확인하며 에이전트는 거부됩니다 |
 | `--orphan-repos` | 어떤 머신에도 배치되지 않은 리포지토리 항목을 제거. 자격 증명이 영구히 사라지므로 먼저 `rdc config reconcile`을 실행하세요 |
 | `--gone-machine-repos` | 더 이상 구성에 없는 머신에 배치된 항목을 보관. 이 영역만 선택 |
 

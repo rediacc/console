@@ -36,6 +36,23 @@ export function takeArchivedRepository(
   return restoredName;
 }
 
+/**
+ * The archived records `ref` names: by GUID, by `name:tag`, or by a bare name, which matches every tag of it. A caller
+ * that deletes must refuse more than one repository; it never picks.
+ */
+export function findArchivedRepositories(
+  records: readonly ArchivedRepository[],
+  ref: string
+): ArchivedRepository[] {
+  const byGuid = records.filter((r) => r.repositoryGuid.toLowerCase() === ref.toLowerCase());
+  if (byGuid.length > 0) return byGuid;
+  const colon = ref.indexOf(':');
+  if (colon === -1) return records.filter((r) => r.name === ref);
+  const name = ref.slice(0, colon);
+  const tag = ref.slice(colon + 1);
+  return records.filter((r) => r.name === name && r.tag === tag);
+}
+
 export {
   ARCHIVE_RETENTION_DAYS,
   ARCHIVED_FORKS_PER_NAME,

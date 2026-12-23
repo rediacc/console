@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: pt
-sourceHash: "349f06c21192b168"
+sourceHash: "160c9ae88d985665"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -32,7 +32,7 @@ O Rediacc é autoalojado, pelo que os dados dos repositórios ficam nas máquina
 O `rdc repo delete` remove o volume do repositório na máquina. Duas coisas sobrevivem-lhe, a menos que sejam tratadas:
 
 - **Os backups na nuvem** expiram pela sua própria agenda. Acrescente `--purge-backups` para os eliminar de imediato.
-- **As entradas de configuração arquivadas.** A entrada de configuração de um fork eliminado continua restaurável até ser purgada com `rdc repo admin archive purge`.
+- **As entradas de configuração arquivadas.** A entrada de configuração de um fork eliminado continua restaurável até ser purgada com `rdc repo admin archive purge <name>`, que elimina também a sua chave de disco.
 
 As cópias noutras máquinas, os backups noutros destinos e as exportações continuam a ser do cliente para remover.
 

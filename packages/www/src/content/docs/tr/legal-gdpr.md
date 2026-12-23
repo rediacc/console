@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: tr
-sourceHash: "349f06c21192b168"
+sourceHash: "160c9ae88d985665"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -32,7 +32,7 @@ Rediacc kendi sunucunuzda barındırılır; bu yüzden depo verileri müşterini
 `rdc repo delete`, depo birimini makineden kaldırır. İki şey, ele alınmazsa bundan sonra da kalır:
 
 - **Bulut yedekleri** kendi takvimlerine göre sona erer. Hemen silmek için `--purge-backups` ekleyin.
-- **Arşivlenmiş yapılandırma girdileri.** Silinmiş bir fork'un yapılandırma girdisi, `rdc repo admin archive purge` ile temizlenene kadar geri yüklenebilir kalır.
+- **Arşivlenmiş yapılandırma girdileri.** Silinmiş bir fork'un yapılandırma girdisi, `rdc repo admin archive purge <name>` ile temizlenene kadar geri yüklenebilir kalır. Bu komut disk anahtarını da siler.
 
 Diğer makinelerdeki kopyalar, diğer hedeflerdeki yedekler ve dışa aktarımlar müşterinin kaldıracağı şeyler olarak kalır.
 

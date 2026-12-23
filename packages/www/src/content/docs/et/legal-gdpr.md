@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: et
-sourceHash: "349f06c21192b168"
+sourceHash: "160c9ae88d985665"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -32,7 +32,7 @@ Rediacc on isehostitud, seega jäävad hoidla andmed kliendi masinatesse ja klie
 `rdc repo delete` eemaldab hoidla köite masinast. Kaks asja elavad sellest üle, kui neid ei käsitleta:
 
 - **Pilvevarukoopiad** aeguvad oma ajakava järgi. Lisa `--purge-backups`, et need kohe kustutada.
-- **Arhiveeritud konfiguratsioonikirjed.** Kustutatud hargnemise konfiguratsioonikirje jääb taastatavaks, kuni see puhastatakse käsuga `rdc repo admin archive purge`.
+- **Arhiveeritud konfiguratsioonikirjed.** Kustutatud hargnemise konfiguratsioonikirje jääb taastatavaks, kuni see puhastatakse käsuga `rdc repo admin archive purge <name>`, mis kustutab ka selle kettavõtme.
 
 Koopiad teistes masinates, varukoopiad teistes sihtkohtades ja eksportid jäävad kliendil eemaldada.
 

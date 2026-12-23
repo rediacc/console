@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: zh
-sourceHash: "349f06c21192b168"
+sourceHash: "160c9ae88d985665"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -32,7 +32,7 @@ Rediacc 是自托管的，所以仓库数据保留在客户的机器上，其中
 `rdc repo delete` 会移除机器上的仓库卷。有两样东西在它之后仍会留存，除非另行处理：
 
 - **云备份**按其自身的计划到期。加上 `--purge-backups` 可立即删除它们。
-- **已归档的配置条目。** 被删除分叉的配置条目在用 `rdc repo admin archive purge` 清除之前一直可以恢复。
+- **已归档的配置条目。** 被删除分叉的配置条目在用 `rdc repo admin archive purge <name>` 清除之前一直可以恢复，清除时其磁盘密钥也会一并删除。
 
 其他机器上的副本、其他目的地的备份以及导出文件，仍由客户自行移除。
 

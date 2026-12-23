@@ -109,7 +109,7 @@ Backup strategies moved to the `backup` noun: `rdc backup strategy {set,remove,l
 
 ## Repository records
 
-Repository records live in the config and are managed by the repo lifecycle commands (`rdc repo create` / `rdc repo delete`). List them with `rdc repo list`. Archived records (from `repo delete --archive-config`) are handled by `rdc repo admin archive {list,restore,purge}`.
+Repository records live in the config and are managed by the repo lifecycle commands (`rdc repo create` / `rdc repo delete`). List them with `rdc repo list`. Archived records (from `repo delete --archive-config`) are handled by `rdc repo admin archive {list,restore,purge}`. `purge <name>` deletes one record with its disk key (`--all` every one); agents are refused, so relay it to the user.
 
 ## Workflow: New machine from scratch
 

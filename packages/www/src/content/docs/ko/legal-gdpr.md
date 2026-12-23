@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: ko
-sourceHash: "349f06c21192b168"
+sourceHash: "160c9ae88d985665"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -32,7 +32,7 @@ Rediacc는 셀프 호스팅이므로 리포지토리 데이터는 고객의 머�
 `rdc repo delete`는 머신의 리포지토리 볼륨을 제거합니다. 다음 두 가지는 처리하지 않으면 남습니다.
 
 - **클라우드 백업**은 자체 일정에 따라 만료됩니다. 즉시 삭제하려면 `--purge-backups`를 추가하세요.
-- **보관된 구성 항목.** 삭제된 포크의 구성 항목은 `rdc repo admin archive purge`로 퍼지하기 전까지 복원할 수 있는 상태로 남습니다.
+- **보관된 구성 항목.** 삭제된 포크의 구성 항목은 `rdc repo admin archive purge <name>`로 퍼지하기 전까지 복원할 수 있는 상태로 남습니다. 퍼지하면 디스크 키도 삭제됩니다.
 
 다른 머신의 사본, 다른 대상의 백업, 내보내기는 고객이 제거할 몫으로 남습니다.
 

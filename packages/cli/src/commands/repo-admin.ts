@@ -4,6 +4,7 @@ import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import type { OutputFormat } from '../types/index.js';
 import { handleError } from '../utils/errors.js';
+import { type ArchivePurgeOptions, handleArchivePurge } from './repo-archive-purge.js';
 
 /** `repo admin archive {list,restore,purge}`, archived-record bookkeeping. */
 function registerArchive(admin: Command, program: Command): void {
@@ -59,26 +60,14 @@ function registerArchive(admin: Command, program: Command): void {
 
   archive
     .command('purge')
-    .argument('[name]', t('options.name'))
+    .argument('[name]', t('commands.repo.admin.archive.purge.refArgument'))
     .summary(t('commands.repo.admin.archive.purge.descriptionShort'))
     .description(t('commands.repo.admin.archive.purge.description'))
+    .option('--all', t('commands.repo.admin.archive.purge.allOption'))
     .option('-y, --yes', t('options.yes'))
-    .action(async (_name: string | undefined, options: { yes?: boolean }) => {
+    .action(async (name: string | undefined, options: ArchivePurgeOptions) => {
       try {
-        if (!options.yes) {
-          const { askConfirm } = await import('../utils/prompt.js');
-          const confirmed = await askConfirm(t('commands.repo.admin.archive.purge.confirm'));
-          if (!confirmed) {
-            outputService.info(t('status.cancelled'));
-            return;
-          }
-        }
-        const count = await configService.purgeArchivedRepositories();
-        if (count === 0) {
-          outputService.info(t('commands.repo.admin.archive.purge.noArchived'));
-        } else {
-          outputService.success(t('commands.repo.admin.archive.purge.success', { count }));
-        }
+        await handleArchivePurge(name, options);
       } catch (error) {
         handleError(error);
       }

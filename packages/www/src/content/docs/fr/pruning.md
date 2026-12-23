@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: fr
-sourceHash: "0f19f84f0f72c466"
+sourceHash: "f62e9ee0171ea65a"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -66,7 +66,7 @@ rdc config prune --refs-only
 
 | Option | Effet |
 |------|--------|
-| `--purge-archived` | Supprimer tous les dépôts archivés quel que soit le délai de grâce |
+| `--purge-archived` | Supprimer tous les dépôts archivés avec leur clé de disque, quel que soit le délai de grâce. Les sauvegardes de ces dépôts ne pourront plus être ouvertes. Demande confirmation, et les agents sont refusés |
 | `--orphan-repos` | Supprimer les entrées de dépôts placées sur aucune machine. Leurs identifiants sont perdus pour de bon : exécutez donc d'abord `rdc config reconcile` |
 | `--gone-machine-repos` | Archiver les entrées placées sur une machine qui n'est plus dans la configuration. Sélectionne uniquement cette catégorie |
 
