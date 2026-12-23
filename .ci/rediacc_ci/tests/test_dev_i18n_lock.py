@@ -151,10 +151,11 @@ def test_a_lease_tree_adds_the_plan_box_trailer_and_another_tree_does_not(tmp_pa
     git = FakeGit(lease, {(lease, rel)})
     assert il.lock("www", lease, git=git, generate=_generate([]), take=_taker([]))[0] == 0
     assert _trailers(git.messages[0])[-1] == "Plan-Box: none -- translation hash lock"
-    main = tmp_path / "console"
-    git = FakeGit(main, {(main, rel)})
-    assert il.lock("www", main, git=git, generate=_generate([]), take=_taker([]))[0] == 0
-    assert not [t for t in _trailers(git.messages[0]) if t.startswith("Plan-Box:")]
+    # The landing tree may sit beside the leases, and it is none.
+    for tree in (tmp_path / "console", tmp_path / ".claude" / "worktrees" / "landing"):
+        git = FakeGit(tree, {(tree, rel)})
+        assert il.lock("www", tree, git=git, generate=_generate([]), take=_taker([]))[0] == 0
+        assert not [t for t in _trailers(git.messages[0]) if t.startswith("Plan-Box:")]
 
 
 def test_an_unreadable_status_is_red_not_already_current(tmp_path):
