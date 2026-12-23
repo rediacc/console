@@ -41,8 +41,8 @@ on:
         description: 'Model for this review round.'
         required: false
         type: choice
-        default: 'claude-sonnet-5'
-        options: ['claude-sonnet-5', 'claude-opus-5']
+        default: 'claude-sonnet-5-6'
+        options: ['claude-sonnet-5-6', 'claude-opus-5-6']
 
 # Every job below declares its own permissions, so this workflow-level default
 # is deliberately empty: a job added without a block gets nothing and fails
@@ -93,7 +93,9 @@ jobs:
       TRACK_PROGRESS: 'false'
       # ONE definition, TWO consumers: the claude_args actually sent, and the
       # CLAUDE_ARGS_SENT line that claims what was sent.
-      REVIEW_MODEL: ${{ inputs.model || 'claude-sonnet-5' }}
+      REVIEW_MODEL: ${{ inputs.model || 'claude-sonnet-5-6' }}
+      # Opus 5.6 and Sonnet 5.6 need Claude Code 2.1.354 or later (code.claude.com/docs/en/model-config), and the pinned action installs 2.1.217 by itself. Drop this pin and its install step once the action's own version is new enough. The site is in .ci/config/pins.json.
+      CLAUDE_CODE_VERSION: '2.1.354'
     permissions:
       contents: read
       pull-requests: write # inline review comments + summary comment
@@ -177,6 +179,17 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: PYTHONPATH=.review-scripts/.ci python3 -P -m rediacc_ci.review.claude_review_gate
 
+      # Before the PR head is checked out, and from $RUNNER_TEMP, so no PR-authored .npmrc or script takes part. --before holds the resolution to the release-age window, and the package's own installer runs explicitly because npm may skip install scripts.
+      - name: Install the pinned Claude Code
+        if: steps.gate.outputs.go == 'true'
+        run: |
+          before="$(PYTHONPATH=.review-scripts/.ci python3 -P -m rediacc_ci.core.release_age npm-before)"
+          prefix="$RUNNER_TEMP/claude-cli"
+          cd "$RUNNER_TEMP"
+          npm install --global --prefix "$prefix" --ignore-scripts --no-audit --no-fund --before "${before}" "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+          node "$prefix/lib/node_modules/@anthropic-ai/claude-code/install.cjs"
+          test "$("$prefix/bin/claude" --version)" = "${CLAUDE_CODE_VERSION} (Claude Code)"
+
       # The anthropics action resets the workspace's UNTRACKED files while it
       # runs, which deletes .review-scripts before the post-review steps —
       # proven on run 30085984306: the gate step above used it, then
@@ -251,6 +264,7 @@ jobs:
         with:
           claude_code_oauth_token: ${{ env.BWS_ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
+          path_to_claude_code_executable: ${{ runner.temp }}/claude-cli/bin/claude
           # The prompt is what makes this a REVIEW rather than an @claude
           # mention bot: without it the action auto-detects tag mode and skips
           # every run that carries no mention ("No trigger was met for
@@ -281,8 +295,10 @@ jobs:
           # of a review. A review has a fixed turn budget and no join point,
           # so the work must happen inline: delegation is only cheaper when
           # something collects the result.
+          # `--effort high`: the level Sonnet 5 and Opus 5 reviews ran at; the 5.6 models default to medium.
           claude_args: |
             --model ${{ env.REVIEW_MODEL }}
+            --effort high
             --max-turns ${{ steps.gate.outputs.review_turns }}
             --disallowed-tools Task,Agent
 
@@ -293,6 +309,7 @@ jobs:
         env:
           CLAUDE_ARGS_SENT: |
             --model ${{ env.REVIEW_MODEL }}
+            --effort high
             --max-turns ${{ steps.gate.outputs.review_turns }}
             --disallowed-tools Task,Agent
         run: |

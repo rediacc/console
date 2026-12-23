@@ -3973,6 +3973,36 @@
       "literals": []
     },
     {
+      "id": "toolchain:claude-code",
+      "kind": "leaf",
+      "name": "Claude Code (PR review workflow)",
+      "driver": "toolchain",
+      "source": {
+        "type": "npm-registry",
+        "package": "@anthropic-ai/claude-code"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": ["check:ci-pin-registry"],
+      "sites": [
+        {
+          "repo": ".",
+          "file": ".github/workflows/ops-claude-review.yml",
+          "role": "version",
+          "match": "^\\s+CLAUDE_CODE_VERSION: '(?<value>[^']+)'",
+          "label": "ops-claude-review.yml CLAUDE_CODE_VERSION",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
       "id": "toolchain:jdk",
       "kind": "leaf",
       "name": "Temurin JDK 21 (mobile)",
