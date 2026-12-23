@@ -29,7 +29,7 @@ def guid(n: int) -> str:
     return "550e8400-e29b-41d4-a716-%012d" % n
 
 
-class World:
+class World(lic_mod.License):
     """The machines, the server and the drill object the legs talk to."""
 
     d: Any
@@ -51,14 +51,13 @@ class World:
         self.failed: list[str] = []
         self.passed: list[str] = []
         self.out: Any = {}
-        self.repo_guid, self.server_url, self.rdc = guid(1), "http://bridge:4800", "rdc"
-        self.api_token, self.subscription_id = "tok", SUB
-        self.work = tmp / "work"
-        self.work.mkdir(exist_ok=True)
-        self.o = lic_mod.Options()
-        self.o.legs, self.o.vm_ip, self.o.vm2_ip = "g,h,i", VM1, VM2
+        work = tmp / "work"
+        work.mkdir(exist_ok=True)
+        opts = lic_mod.Options()
+        opts.legs, opts.vm_ip, opts.vm2_ip = "g,h,i", VM1, VM2
         self.d = types.SimpleNamespace(
             root=tmp,
+            work=work,
             code=0,
             host="bridge",
             step=lambda _t: None,
@@ -71,6 +70,9 @@ class World:
             restart_gateway=lambda: setattr(self, "server", True),
             server_url=lambda: self.server_url,
         )
+        super().__init__(self.d, opts)
+        self.repo_guid, self.server_url, self.rdc = guid(1), "http://bridge:4800", "rdc"
+        self.api_token, self.subscription_id = "tok", SUB
 
     # -- the parts of the drill object the legs use
 
@@ -84,8 +86,9 @@ class World:
         if args[:2] == ("machine", "setup"):
             self.version = "0.0.0-dev"
 
-    def patch_subscription(self, patch: dict) -> None:
+    def patch_subscription(self, patch: dict) -> str:
         self.cap_full = patch.get("orderNewMachines") is not None
+        return ""
 
     def new_machines(self) -> int:
         return 1
@@ -244,7 +247,7 @@ def world(tmp_path: pathlib.Path) -> World:
 
 @pytest.fixture
 def legs(world: World, monkeypatch: pytest.MonkeyPatch) -> lm.MachineLegs:
-    made = lm.MachineLegs(world)  # type: ignore[arg-type]
+    made = lm.MachineLegs(world)
     monkeypatch.setattr(made, "virsh", world.virsh)
     monkeypatch.setattr(made, "call", world.call)
     monkeypatch.setattr(made, "setup_store", lambda: None)

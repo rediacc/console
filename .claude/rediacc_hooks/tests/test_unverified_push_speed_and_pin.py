@@ -113,7 +113,12 @@ def test_a_glob_is_tried_only_below_its_literal_head(monkeypatch):
     tree = guard.v2_ls_tree(str(ROOT), "HEAD")
     tried = []
     real = guard.v2_match_glob
-    monkeypatch.setattr(guard, "v2_match_glob", lambda g, p: tried.append(p) or real(g, p))
+
+    def counting(glob, path):
+        tried.append(path)
+        return real(glob, path)
+
+    monkeypatch.setattr(guard, "v2_match_glob", counting)
     guard.v2_input_lines(tree, ["scripts/ci-runner/*.ts", "package.json", "docs/**"], [])
     assert 0 < len(tried) < len(tree) // 10
 

@@ -2436,8 +2436,8 @@ def _newer_at_same_tree(root, tree, latest):
     copy = _read_json("%s/%s/%s.json" % (root, RECEIPT_ARCHIVE_REL, tree))
     if not isinstance(copy, dict) or copy.get("headTree") != tree or copy.get("whole") is not True:
         return latest
-    was, now = latest.get("finishedAt"), copy.get("finishedAt")
-    if not all(isinstance(t, str) and FINISHED_RE.match(t) for t in (was, now)):
+    was, now = str(latest.get("finishedAt")), str(copy.get("finishedAt"))
+    if not (FINISHED_RE.match(was) and FINISHED_RE.match(now)):
         return latest
     return copy if now > was else latest
 

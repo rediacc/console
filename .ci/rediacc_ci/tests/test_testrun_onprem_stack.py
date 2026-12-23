@@ -192,7 +192,13 @@ class FakeRuntime(mod.Runtime):
     def signature_holds(self, _key: str, _payload: str, _signature: str) -> bool:
         return self.fail != "signature"
 
-    def seed(self, _port: int, email: str, wanted: dict[str, list[str]]) -> list[str]:
+    def seed(
+        self,
+        _port: int,
+        email: str,
+        wanted: dict[str, list[str]],
+        _numbers: dict[str, int] | None = None,
+    ) -> list[str]:
         if self.fail == "seed":
             raise mod.StackError("seeding failed")
         self.seeded.append(email)

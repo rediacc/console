@@ -31,7 +31,7 @@ class Everywhere:
         self.commits |= {OLD: OLD, NEW: NEW, BRANCH: BRANCH, NEW[:10]: NEW}
         self.history: dict[tuple[str, str], bool | None] = {(NEW, NEW): True, (NEW, BRANCH): True}
         self.live: dict[str, str] = {}
-        self.objects: dict[str, dict] = {}
+        self.objects: dict[str, dict | None] = {}
         self.bench: dict[str, dict] = {}
         self.answers: dict[str, int] = {}
         self.asked: list[tuple[str, str]] = []
@@ -145,7 +145,7 @@ def test_the_record_of_another_region_does_not_count(every: Everywhere) -> None:
 
 
 def test_a_record_that_is_listed_and_cannot_be_read_fails(every: Everywhere) -> None:
-    every.objects[KEY % ("4.0.0", "edge", "", "stable", "eu")] = None  # type: ignore[assignment]
+    every.objects[KEY % ("4.0.0", "edge", "", "stable", "eu")] = None
     fails(every, "region eu", "cannot be read")
 
 
