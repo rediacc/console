@@ -603,7 +603,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-jobs-backup-real-machine-tests.md` | approved | 56 | 0 | 11 | 13058 |
 | `agent/plans/PLAN-judge-gate-worthiness-and-surface-scope.md` | compacted | 39 | 0 | 0 | 3232 |
 | `agent/plans/PLAN-judge-prompt-trap-conflation.md` | compacted | 54 | 0 | 8 | 3828 |
-| `agent/plans/PLAN-kubelet-cgroup-rediacc-slice.md` | proposed | 65 | 0 | 8 | 13699 |
+| `agent/plans/PLAN-kubelet-cgroup-rediacc-slice.md` | proposed | 65 | 0 | 8 | 13778 |
 | `agent/plans/PLAN-land-queue-speed-2.md` | approved | 64 | 1 | 8 | 12555 |
 | `agent/plans/PLAN-land-queue-speed.md` | approved | 62 | 0 | 9 | 13796 |
 | `agent/plans/PLAN-landing-all.md` | approved | 162 | 1 | 14 | 30321 |
