@@ -49,6 +49,7 @@ missing is the registration the header has to agree with, and that is the root d
 
 import ast
 import json
+import math
 import os
 import pathlib
 import re
@@ -395,13 +396,13 @@ SLOW_CONFIRM_RUNS = 3
 
 def still_open(confirm: pathlib.Path, asked: list[str], root: pathlib.Path) -> list[str]:
     """The node ids of `asked` a further re-time could still decide: those `confirm` read over the threshold, and those it holds no sample for. A test it read at or under the threshold is decided, because the ratchet judges a re-timed test on its FASTEST re-time and no later reading can be faster than the minimum; re-running it would cost a serial run of the test and change nothing (PLAN-ciquick-cpu W7: 38 of 40 candidates on 2026-11-17 were under 10 s alone). Read through the ratchet's own `read_durations`, so the phase file beside `confirm` is honoured exactly as the verdict honours it."""
+    # Read as the verdict reads a re-time, so a round never repeats a test the clock share already clears.
     timed = {
-        nodeid
-        for node in pytest_slow_ratchet.read_durations([confirm])
+        nodeid: seconds
+        for node, seconds in pytest_slow_ratchet.read_timing([], [confirm]).durations.items()
         if (nodeid := pytest_slow_ratchet.nodeid_of(node, root)) is not None
     }
-    over = set(pytest_slow_ratchet.confirm_candidates(confirm, root))
-    return [n for n in asked if n in over or n not in timed]
+    return [n for n in asked if timed.get(n, math.inf) > pytest_slow_ratchet.THRESHOLD_S]
 
 
 def slow_ratchet(junit: pathlib.Path, pytest_bin: str, root: pathlib.Path) -> int:
@@ -435,9 +436,11 @@ def slow_ratchet(junit: pathlib.Path, pytest_bin: str, root: pathlib.Path) -> in
                 pytest_bin,
                 root,
                 ["-n", "0", "--junitxml", str(confirm), *phase_args(confirm), *pending],
+                # The whole-corpus timer: on 2026-12-23 the leg's 840 s killed a re-time of 72 tests on a busy machine, and a killed run writes no junit, so all of its readings were lost.
+                timeout_s=RUN_TIMEOUT_S * WHOLE_CORPUS_LEGS,
             )
             others, limit = meter.stop()
-            pytest_slow_quiet.write_load(confirm, others, limit, wait)
+            pytest_slow_quiet.write_load(confirm, others, limit, wait, meter.clock_share())
             confirms.append(confirm)
             pending = still_open(confirm, pending, root)
         return pytest_slow_ratchet.main(

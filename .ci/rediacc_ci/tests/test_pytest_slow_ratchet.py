@@ -6,6 +6,7 @@ The fixtures write junit files in pytest's own shape, so the 11 s test is a reco
 import json
 import pathlib
 import sys
+import threading
 
 import pytest
 
@@ -827,3 +828,83 @@ def test_a_slow_test_with_no_re_time_sample_still_names_its_load_basis(tmp_path,
     rc, out = _run(tmp_path, capsys, [parallel], [])
     assert rc == 1
     assert "no re-time recorded its load" in out.err
+
+
+# THE CLOCK (2026-12-23): ci:quick read 15 untouched tests over the limit while the board's 65 W held the performance cores at 3.0 of 5.0 GHz.
+
+
+def _clocked_run(path: pathlib.Path, cpu: float, share: object, wall: float = 30.0) -> pathlib.Path:
+    junit = _cpu_run(path, cpu, wall)
+    wait = quiet.Wait(quiet=False, waited_s=0.0, busy=9.0, limit=2.0)
+    quiet.write_load(junit, 9.0, 2.0, wait, share)
+    return junit
+
+
+@pytest.mark.parametrize(
+    ("cpu", "share", "rc"),
+    [
+        (12.9, 0.62, 0),  # 8.0 s of work at the full clock
+        (12.9, 1.0, 1),
+        (12.9, None, 1),  # an unread clock excuses nothing
+        (12.9, "0.1", 1),
+        (12.9, True, 1),
+        (12.9, -0.5, 1),
+        (25.9, 0.62, 1),  # a really slow test stays red
+        (25.9, 0.05, 1),  # no share takes off more than half
+        (9.0, 7.0, 0),  # and none adds anything
+    ],
+)
+def test_a_re_times_cpu_seconds_count_at_the_full_clock(tmp_path, capsys, cpu, share, rc):
+    parallel = _cpu_run(tmp_path / "p.xml", 33.5, 40.0)
+    retime = _clocked_run(tmp_path / "c1.xml", cpu, share)
+    got, out = _run(tmp_path, capsys, [parallel], [], "--confirm", str(retime))
+    assert got == rc, out.err
+
+
+def test_control_wall_seconds_are_never_corrected_by_the_clock(tmp_path, capsys):
+    retime = _phased_run(tmp_path / "c1.xml", 12.9)
+    wait = quiet.Wait(quiet=False, waited_s=0.0, busy=9.0, limit=2.0)
+    quiet.write_load(retime, 9.0, 2.0, wait, 0.62)
+    parallel = _phased_run(tmp_path / "p.xml", 33.5)
+    rc, _out = _run(tmp_path, capsys, [parallel], [], "--confirm", str(retime))
+    assert rc == 1
+
+
+def _cpufreq(base: pathlib.Path, clocks: dict[int, tuple[object, object]]) -> pathlib.Path:
+    for cpu, (now, top) in clocks.items():
+        freq = base / ("cpu%d" % cpu) / "cpufreq"
+        freq.mkdir(parents=True)
+        (freq / "scaling_cur_freq").write_text("%s\n" % now)
+        (freq / "cpuinfo_max_freq").write_text("%s\n" % top)
+    return base
+
+
+def test_the_clock_share_is_the_fastest_cpus_since_an_idle_one_reads_low(tmp_path):
+    base = _cpufreq(
+        tmp_path,
+        {0: (800000, 5000000), 1: (3000000, 5000000), 2: (4900000, 5000000), 3: ("x", 5000000)},
+    )
+    assert quiet.clock_share(base, [0, 1]) == pytest.approx(0.6)
+    # CPU 2 is fast, but the run may not use it.
+    assert quiet.clock_share(base, [0, 1, 2]) == pytest.approx(0.98)
+    assert quiet.clock_share(base, [3, 9]) is None
+
+
+def test_the_meter_averages_the_clock_over_the_re_time_and_an_unreadable_one_is_none():
+    shares = iter([0.5, None, 0.7])
+    seen = threading.Event()
+
+    def share():
+        got = next(shares, "end")
+        if got == "end":
+            seen.set()
+            return None
+        return got
+
+    meter = quiet.Meter(read=lambda: None, share=share, share_poll_s=0.001)
+    meter.start()
+    assert seen.wait(10)
+    assert meter.clock_share() == pytest.approx(0.6)
+    blind = quiet.Meter(read=lambda: None, share=lambda: None, share_poll_s=0.001)
+    blind.start()
+    assert blind.clock_share() is None

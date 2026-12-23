@@ -363,6 +363,10 @@
       "reason": "measured 2026-11-19: 26.3 s in a serial run of this file under load average 25, after the plan-renders siblings dropped below 10 s with the plan-record checker fix; the case regenerates the CLI contract, which grew with the rdc feedback group, then runs the hook over the commit; drop the entry once the test runs under 10 s"
     },
     {
+      "test": ".claude.rediacc_hooks.tests.test_githook_generated_artifacts::test_enrolled_artifact_against_the_real_hook[enrolled_allowed-mcp-registry]",
+      "reason": "measured 2026-12-23: 22.4 s of CPU at 3.0 of 5.0 GHz, about 14 s of work, in the fastest of two re-times; like its two siblings here the case runs the real generator and then the hook, which checks out the commit's whole tree into a scratch dir and runs the tsx checker there, and that is what it proves; drop the entry once the test runs under 10 s"
+    },
+    {
       "test": ".claude.rediacc_hooks.tests.test_githook_generated_artifacts::test_enrolled_artifact_against_the_real_hook[enrolled_allowed-skill-reference]",
       "reason": "measured 2026-11-19: 20.1 s in a serial run of this file under load average 25 (11.1 s in the ci:quick run); the case runs the real generator (npm plus tsx start-up) and then the hook, which checks out the commit's whole tree into a scratch dir and runs the tsx checker there; drop the entry once the test runs under 10 s"
     },

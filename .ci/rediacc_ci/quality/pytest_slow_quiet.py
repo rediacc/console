@@ -6,6 +6,8 @@ QUIET MEANS the processes other than the re-time's own tree use at most `QUIET_F
 
 THE ASYMMETRY THE VERDICT RESTS ON. Contention only ever adds time, so a re-time at or under the threshold passes a test whatever the load was; only a reading OVER the threshold needs a quiet machine to be believed. A test over the threshold in every re-time still fails when none of them was quiet, and the ratchet names that as a verdict taken under load: a measurement that could not be taken at idle is unchecked, never a pass.
 
+THE CLOCK (2026-12-23). A CPU second is less work on a slow clock: the i9-12900 above has a 65 W board limit, so with every core busy its performance cores run at 3.0 of their 5.0 GHz, and ci:quick read 15 tests over the limit that no change had touched. The meter reads the clock while a re-time runs and records it as a share of the highest clock (`clock_share`); the ratchet multiplies the CPU seconds by it. The share is the one of the FASTEST CPU the run may use, never the average, since an idle CPU reports a low clock and would excuse a slow test; it is held between `CLOCK_SHARE_FLOOR` and 1, and an unreadable clock counts as the full one. A busy SMT sibling is not corrected for: it still only adds time.
+
 A MACHINE WITHOUT `/proc/stat` has an unknown load: nothing is waited for, and the load is recorded as unknown, which the ratchet treats like a busy one.
 """
 
@@ -13,13 +15,16 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import os
 import pathlib
 import resource
+import statistics
+import threading
 import time
 import typing
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterable
 
 STAT = pathlib.Path("/proc/stat")
 QUIET_FRACTION = 0.25
@@ -27,6 +32,27 @@ POLL_S = 1.0
 # The whole wait across every re-time round of one gate run; a round that waited it out re-times anyway and its readings carry their load.
 WAIT_BUDGET_S = 240.0
 LOAD_VERSION = 1
+CPUFREQ = pathlib.Path("/sys/devices/system/cpu")
+CLOCK_POLL_S = 2.0
+# The correction never takes off more than half: a share below it is a reading to doubt, not a clock to trust.
+CLOCK_SHARE_FLOOR = 0.5
+
+
+def clock_share(base: pathlib.Path = CPUFREQ, cpus: Iterable[int] | None = None) -> float | None:
+    """The clock now as a share of the highest one, of the fastest CPU this process may use; None when no CPU's clock can be read."""
+    if cpus is None:
+        cpus = os.sched_getaffinity(0) if hasattr(os, "sched_getaffinity") else ()
+    shares = []
+    for cpu in cpus:
+        freq = base / ("cpu%d" % cpu) / "cpufreq"
+        try:
+            now = int((freq / "scaling_cur_freq").read_text(encoding="ascii"))
+            top = int((freq / "cpuinfo_max_freq").read_text(encoding="ascii"))
+        except (OSError, ValueError):
+            continue
+        if now > 0 and top > 0:
+            shares.append(now / top)
+    return min(1.0, max(shares)) if shares else None
 
 
 @dataclasses.dataclass(frozen=True)
@@ -147,7 +173,14 @@ class Meter:
         read: Callable[[], Sample | None] | None = None,
         own_cpu: Callable[[], float] = children_cpu,
         clock: Callable[[], float] = time.monotonic,
+        share: Callable[[], float | None] | None = None,
+        share_poll_s: float = CLOCK_POLL_S,
     ) -> None:
+        self._share = share or clock_share
+        self._share_poll_s = share_poll_s
+        self._shares: list[float] = []
+        self._done = threading.Event()
+        self._watch: threading.Thread | None = None
         self._read = read or read_sample
         self._own_cpu = own_cpu
         self._clock = clock
@@ -155,6 +188,23 @@ class Meter:
 
     def start(self) -> None:
         self._start = (self._read(), self._own_cpu(), self._clock())
+        self._watch = threading.Thread(target=self._watch_clock, daemon=True)
+        self._watch.start()
+
+    def _watch_clock(self) -> None:
+        while True:
+            share = self._share()
+            if share is not None:
+                self._shares.append(share)
+            if self._done.wait(self._share_poll_s):
+                return
+
+    def clock_share(self) -> float | None:
+        """The average clock share since `start`, None when the clock could not be read. Ends the reading."""
+        self._done.set()
+        if self._watch is not None:
+            self._watch.join()
+        return statistics.fmean(self._shares) if self._shares else None
 
     def stop(self) -> tuple[float | None, float | None]:
         """`(cores the other processes kept busy, the quiet limit)`, both None when the load cannot be read. The re-time tree's own CPU is taken out of the machine's busy time."""
@@ -175,7 +225,13 @@ def load_path(junit: pathlib.Path) -> pathlib.Path:
     return junit.with_suffix(".load.json")
 
 
-def write_load(junit: pathlib.Path, others: float | None, limit: float | None, wait: Wait) -> None:
+def write_load(
+    junit: pathlib.Path,
+    others: float | None,
+    limit: float | None,
+    wait: Wait,
+    share: float | None = None,
+) -> None:
     """Record the load a re-time ran under beside its junit, for the ratchet's verdict."""
     doc = {
         "version": LOAD_VERSION,
@@ -183,9 +239,21 @@ def write_load(junit: pathlib.Path, others: float | None, limit: float | None, w
         "quiet_limit": limit,
         "waited_s": round(wait.waited_s, 3),
         "quiet_before": wait.quiet,
+        "clock_share": share,
     }
     # tree-write: callers .ci/rediacc_ci/check_pytest.py the one caller passes a junit under its tempfile.TemporaryDirectory scratch (pytest-slow-confirm-)
     load_path(junit).write_text(json.dumps(doc, sort_keys=True), encoding="utf-8")
+
+
+def read_clock_share(junit: pathlib.Path) -> float:
+    """The clock share recorded beside `junit`, between `CLOCK_SHARE_FLOOR` and 1; 1 when there is no usable record, so a missing reading excuses nothing."""
+    try:
+        share = json.loads(load_path(junit).read_text(encoding="utf-8")).get("clock_share")
+    except (OSError, ValueError, AttributeError):
+        return 1.0
+    if isinstance(share, bool) or not isinstance(share, (int, float)) or not share > 0:
+        return 1.0
+    return min(1.0, max(CLOCK_SHARE_FLOOR, float(share)))
 
 
 def read_load(junit: pathlib.Path) -> tuple[float | None, float | None]:

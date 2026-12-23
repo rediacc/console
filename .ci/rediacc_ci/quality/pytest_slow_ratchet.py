@@ -6,6 +6,8 @@ THE TIME IS THE MEDIAN OF THE RUNS GIVEN, OR THE FASTEST RE-TIME. One junit run 
 
 THE RE-TIMES ARE TAKEN ON A QUIET MACHINE (finding #c48ffcf5, 2026-11-30). CPU seconds stretch under load on a hybrid SMT machine (`pytest_slow_quiet` measures it), so `check_pytest.slow_ratchet` waits for the machine to go quiet before each re-time and records the load each one ran under in `<stem>.load.json` beside its junit. Contention only adds time, so the fastest re-time still decides; a test over the threshold in every re-time is confirmed when one of them ran quiet, and otherwise still fails, with the finding naming the load it was read under.
 
+A RE-TIME'S CPU SECONDS COUNT AT FULL CLOCK (2026-12-23): they are multiplied by the clock share recorded beside its junit (`pytest_slow_quiet`, THE CLOCK), so ten seconds is the same work on a throttled machine and on an idle one. Wall seconds are never corrected.
+
 THE ALLOWLIST ONLY SHRINKS. A listed test that no longer runs over the threshold is reported as stale (`pytest-slow-stale`) and fails only under `--strict-stale`, because a run over a subset of the suite cannot tell "faster" from "not collected". Dropping the entry is how the baseline shrinks; adding one needs a reason that names why the test cannot be made fast.
 
 A TEST IS JUDGED ON ITS OWN TIME: its call, plus the setup that is not shared-fixture setup. junit's `time` is setup + call + teardown, so a module fixture's setup lands on the first test of its module (`test_githook_generated_artifacts` charged its 13 s `world` fixture to a test whose call took 2-4 s). The `pytest_phase_timing` plugin writes each run's phases to `<junit stem>.phases.json` beside the junit, and a test found there is judged on `setup - shared_setup + call`: function-scoped and autouse fixture setup stays the test's, any wider-scoped fixture's setup does not. Teardown is judged the same way (`teardown - shared_teardown`): a function-scoped fixture's own teardown is the test's, and a module fixture's teardown, which lands on the module's last test, is not. The shared time is printed per junit classname (a test file, or a test class within it) as information, the share no test is judged on. A junit with no phase file beside it, or a case its phase file lacks, is judged on the junit time, and the ratchet says so: a missing measurement never passes a test silently.
@@ -209,8 +211,12 @@ def read_timing(junits: Iterable[pathlib.Path], confirms: Iterable[pathlib.Path]
         one: dict[str, list[Sample]] = {}
         _read_run(junit, one, shared_samples, notes, skip_failed=True)
         load = pytest_slow_quiet.read_load(junit)
+        share = pytest_slow_quiet.read_clock_share(junit)
         for node, times in one.items():
-            retimed.setdefault(node, []).extend(times)
+            retimed.setdefault(node, []).extend(
+                (seconds * share if on_cpu else seconds, wall, on_cpu)
+                for seconds, wall, on_cpu in times
+            )
             retime_loads.setdefault(node, []).extend([load] * len(times))
     durations = {node: statistics.median(t[0] for t in times) for node, times in samples.items()}
     wall = {

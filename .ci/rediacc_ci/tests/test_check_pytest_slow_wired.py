@@ -354,7 +354,9 @@ def test_control_a_fast_parallel_run_re_times_nothing(gate) -> None:
     assert len(calls) == 1
 
 
-def _run_retimed_phased(gate, parallel: float, serials: list[float]) -> tuple[int, list[list[str]]]:
+def _run_retimed_phased(
+    gate, parallel: float, serials: list[float], cpu: bool = False
+) -> tuple[int, list[list[str]]]:
     """The full-run path as `ci:quick` drives it: every run writes its junit and the phase file beside it, the parallel run `parallel` s of own call for ON_DISK and the n-th serial re-time `serials[n]`."""
     _root, monkeypatch, _emitted, _allow = gate
     calls: list[list[str]] = []
@@ -372,6 +374,8 @@ def _run_retimed_phased(gate, parallel: float, serials: list[float]) -> tuple[in
             encoding="utf-8",
         )
         phases = {"setup": 0.0, "call": own, "teardown": 0.0, "shared_setup": 0.0}
+        if cpu:
+            phases["call_cpu"] = own
         pathlib.Path(args[args.index("--phase-timing") + 1]).write_text(
             json.dumps({"version": 1, "tests": {ON_DISK: phases}}), encoding="utf-8"
         )
@@ -434,3 +438,13 @@ def test_control_a_re_time_on_a_quiet_machine_is_named_confirmed(gate, capsys) -
     assert rc == check_pytest.EXIT_FAIL
     assert "the machine is quiet after 0 s (others busy 0.0 core(s), quiet is <= 2.0)" in out.out
     assert "confirmed by a re-time on a quiet machine" in out.err
+
+
+@pytest.mark.parametrize(("share", "rounds", "rc"), [(0.6, 1, 0), (1.0, 3, 1), (None, 3, 1)])
+def test_a_re_time_on_a_throttled_clock_is_decided_in_its_first_round(
+    gate, share, rounds, rc
+) -> None:
+    """12.9 s of CPU at 3.0 of 5.0 GHz is 7.7 s of work: the test passes, and no further round is spent on it. At the full clock, or with the clock unread, it is slow."""
+    gate[1].setattr(pytest_slow_quiet, "clock_share", lambda: share)
+    got, calls = _run_retimed_phased(gate, 33.5, [12.9, 12.9, 12.9], cpu=True)
+    assert (got, len(calls)) == (rc, 1 + rounds)

@@ -32,6 +32,7 @@ NO `BASH_TWIN`: this is a new gate, not a port of a bash one, so `test_twin_pari
 from __future__ import annotations
 
 import ast
+import re
 
 from rediacc_ci import gitx, paths
 
@@ -124,19 +125,20 @@ def _all_call_sites_guarded(tree: ast.AST, func_name: str) -> bool:
 
 
 def _functions_containing_a_glob(tree: ast.AST) -> set[str]:
-    named = set()
-    for func in ast.walk(tree):
-        if not isinstance(func, ast.FunctionDef):
-            continue
-        for node in ast.walk(func):
-            if (
-                isinstance(node, ast.Call)
-                and isinstance(node.func, ast.Attribute)
-                and node.func.attr == "glob"
-            ):
-                named.add(func.name)
-                break
-    return named
+    # One walk with line ranges; walking every function again for each function that encloses it cost most of the scan.
+    funcs: list[tuple[int, int, str]] = []
+    globs: list[int] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef):
+            first = min([node.lineno, *(d.lineno for d in node.decorator_list)])
+            funcs.append((first, node.end_lineno or node.lineno, node.name))
+        elif (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "glob"
+        ):
+            globs.append(node.lineno)
+    return {name for first, last, name in funcs if any(first <= g <= last for g in globs)}
 
 
 def _module_level_discovered_names(tree: ast.Module) -> set[str]:
@@ -165,6 +167,10 @@ def _module_level_discovered_names(tree: ast.Module) -> set[str]:
     return found
 
 
+GLOB_RE = re.compile(r"\.\s*glob\b")
+TIMEOUT_RE = re.compile(r"\btimeout\s*=")
+
+
 def is_fanout_driver(source: str) -> bool:
     """Does this module DISCOVER its subjects at IMPORT TIME rather than list them?
 
@@ -173,11 +179,13 @@ def is_fanout_driver(source: str) -> bool:
 
     So the rule is: a module-level name bound from a glob, referenced elsewhere in the module, in a module that runs a subject with a timeout. A hand-written tuple of subjects is out of class for the same reason.
     """
+    # Every member spells both, a `.glob` attribute and a `timeout=` keyword. Parsing the other modules cost 25 s of CPU.
+    if not (GLOB_RE.search(source) and TIMEOUT_RE.search(source)):
+        return False
     try:
         tree = ast.parse(source)
     except SyntaxError:
         return False
-    _annotate_parents(tree)
     discovered = _module_level_discovered_names(tree)
     if not discovered:
         return False
