@@ -3738,16 +3738,16 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 9,
+      "open": 2,
+      "done": 10,
       "open_sigs": [
         "1431d5fd",
-        "1cd8c75e",
         "479e1d09"
       ],
       "done_sigs": [
         "0c7dd5fb",
         "13061528",
+        "1cd8c75e",
         "3f55c038",
         "9261faf8",
         "a3417b01",

@@ -111,9 +111,10 @@ Wire: none -- the bench deploy of the account Worker and the hostinger renet ser
     (reopened 2026-12-22T10:38Z by d778be9d: the tick-proven step of land batch 2971 ticked this from lp-f02f10686ee9; the receipt was taken on a snapshot without LM2 to LM5, which wait in the held lease d778be9d-1776; it re-ticks from a fresh receipt after that lease lands)
     (reopened 2026-12-22T11:27Z by d778be9d: land batch 2972 ticked it again from lp-f02f10686ee9 with the unfixed tick step; the reason above stands)
     (ticked) 2026-12-23T00:10:09Z by d778be9d: tick-proven: live-proof lp-c5bc928601d4 bench account-smoke rc=0 v=b7bc478d-6616-443d-ad6a-6ba49be60411
-- [ ] LP-hostinger [live] Fresh hostinger receipt through worklist.py --live-proof, after LM5's renet lands, so `repository license-scan` returns the signed licence on a real machine.
+- [x] LP-hostinger [live] Fresh hostinger receipt through worklist.py --live-proof, after LM5's renet lands, so `repository license-scan` returns the signed licence on a real machine.
   Accept: live-proof hostinger renet-live machine=hostinger
   Depends on: LM5.
     (reopened 2026-12-22T07:51Z by d778be9d: the land queue's tick-proven step ticked this from a hostinger receipt taken on a snapshot without this plan's code (lease d778be9d-1776, unlanded); it re-ticks after that lease lands and a fresh receipt covers it)
     (reopened 2026-12-22T10:38Z by d778be9d: the tick-proven step of land batch 2971 ticked this from lp-5d9bb9a6d7ca; the receipt was taken on a snapshot without LM2 to LM5, which wait in the held lease d778be9d-1776; it re-ticks from a fresh receipt after that lease lands)
     (reopened 2026-12-22T11:27Z by d778be9d: land batch 2972 ticked it again from lp-5d9bb9a6d7ca with the unfixed tick step; the reason above stands)
+    (ticked) 2026-12-23T01:41:31Z by d778be9d: tick-proven: live-proof lp-5f7e7da87bf1 hostinger renet-live rc=0 v=renet@sha256:0d1d965e1a589c781bd7711da418416c46fd8783802e386935c4a742a3e7f82d
