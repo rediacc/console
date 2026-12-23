@@ -231,6 +231,8 @@ interface MeReply {
   orgSelectionRequired?: boolean;
   /** The org's two-factor deadline suspends the member: the body carries no org data, only the setup page. */
   orgTwoFactorRequired?: { setupUrl?: string };
+  /** On a 403 ORG_SESSION_MISMATCH: the org the session is bound to. */
+  sessionOrgId?: string;
   error?: string;
 }
 
@@ -293,32 +295,58 @@ async function pickActiveOrg(
   return undefined;
 }
 
+type MeOf = (cookie: string, orgId: string) => Promise<Reply<MeReply>>;
+
+/**
+ * The org the sign-in bound the session to, which a suspended /portal/me does not name: a read naming that org
+ * answers the suspension, and one naming another org is refused with the bound org's id.
+ */
+async function boundOrgId(
+  meOf: MeOf,
+  cookie: string,
+  listedOrgId: string
+): Promise<string | undefined> {
+  const probe = await meOf(cookie, listedOrgId);
+  return probe.body.orgTwoFactorRequired ? listedOrgId : probe.body.sessionOrgId;
+}
+
 /**
  * The sign-in bound the session to an org that suspends the member for two-factor: find another org that is active.
  * The server refuses a request that names an org other than the session's, so each one is reached by a switch, which
- * answers the cookie of a session bound to it. With none active the refusal is the two-factor requirement, whatever
- * else another org answered: it is the one the member can lift.
+ * answers the cookie of a session bound to it. An org that cannot be reached is warned about and passed over. With
+ * none active the refusal is the two-factor requirement of the org the sign-in landed in, whatever another org
+ * answered and however the search failed: it is the one the member can lift.
  */
 async function leaveSuspendedOrg(
   serverUrl: string,
   signedIn: string,
+  signedInMe: Reply<MeReply>,
   suspended: ValidationError,
-  meOf: (cookie: string, orgId: string) => Promise<Reply<MeReply>>
+  meOf: MeOf
 ): Promise<{ orgId: string; me: Reply<MeReply>; cookie: string }> {
   let cookie = signedIn;
-  let named = suspended;
-  const picked = await pickActiveOrg(serverUrl, cookie, async (orgId) => {
+  let landed: string | undefined;
+  const warnUnread = (me: Reply<MeReply>) => outputService.warn(refusal('org', me).message);
+  const reach = async (orgId: string): Promise<Reply<MeReply>> => {
+    if (cookie === signedIn) landed ??= await boundOrgId(meOf, cookie, orgId);
     const switched = await post<MeReply>(serverUrl, '/portal/org/switch', { orgId }, cookie);
     if (switched.status >= 400) return switched;
     cookie = switched.cookie ?? cookie;
     const me = await meOf(cookie, orgId);
-    if (named === suspended) named = twoFactorSuspension(me, orgId) ?? suspended;
+    // A switch that sets no cookie is right only for the org the session is already bound to; another org's read
+    // is then refused, and that org may be the active one.
+    if (!switched.cookie && me.status >= 400) warnUnread(me);
     return me;
-  }).catch((error: unknown) => {
-    if (error instanceof ValidationError) return undefined;
-    throw error;
-  });
-  if (!picked) throw named;
+  };
+  const picked = await pickActiveOrg(serverUrl, cookie, (orgId) =>
+    reach(orgId).catch((error: unknown) => {
+      const detail = error instanceof Error ? error.message : String(error);
+      const unreached: Reply<MeReply> = { status: 0, body: { error: detail } };
+      warnUnread(unreached);
+      return unreached;
+    })
+  ).catch(() => undefined);
+  if (!picked) throw twoFactorSuspension(signedInMe, landed) ?? suspended;
   return { ...picked, cookie };
 }
 
@@ -342,7 +370,7 @@ async function loginOrg(
   const suspended = twoFactorSuspension(me, namedOrgId);
   if (suspended) {
     if (namedOrgId) throw suspended;
-    return leaveSuspendedOrg(serverUrl, cookie, suspended, meOf);
+    return leaveSuspendedOrg(serverUrl, cookie, me, suspended, meOf);
   }
   if (namedOrgId || !me.body.orgSelectionRequired) return { orgId: namedOrgId, me, cookie };
   const picked = await pickActiveOrg(serverUrl, cookie, (orgId) => meOf(cookie, orgId));

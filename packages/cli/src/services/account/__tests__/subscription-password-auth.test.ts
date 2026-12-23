@@ -444,26 +444,35 @@ describe('loginWithPassword of a member the org suspends for two-factor', () => 
   });
 
   /**
-   * The account server as it binds a session: the sign-in lands in `orgs[0]`, `me` answers the bound org, a request
-   * that names another one is 403 ORG_SESSION_MISMATCH, and POST /portal/org/switch answers a new session's cookie.
+   * The account server as it binds a session: the sign-in lands in `orgs[0]` (or `faults.landed`), `me` answers the
+   * bound org, a request that names another one is 403 ORG_SESSION_MISMATCH, and POST /portal/org/switch answers a
+   * new session's cookie. `faults` breaks one org's switch or read.
    */
   function stubBound(
     orgs: string[],
     me: Record<string, unknown>,
-    switchRefusals: Record<string, unknown> = {}
+    switchRefusals: Record<string, unknown> = {},
+    faults: { landed?: string; noCookie?: string; unreachable?: string } = {}
   ): { method: string; path: string; cookie?: string }[] {
     const calls: { method: string; path: string; cookie?: string }[] = [];
-    const switchTo = (orgId: string) =>
-      switchRefusals[orgId] ? reply(403, switchRefusals[orgId]) : reply(200, {}, `sess-${orgId}`);
+    const switchTo = (orgId: string) => {
+      if (switchRefusals[orgId]) return reply(403, switchRefusals[orgId]);
+      return reply(200, {}, orgId === faults.noCookie ? undefined : `sess-${orgId}`);
+    };
+    const meIn = (url: URL, bound: string) => {
+      if (url.searchParams.get('orgId') === faults.unreachable) throw new TypeError('fetch failed');
+      return inOrg(url, bound, () => reply(200, me[bound]));
+    };
     const inOrg = (url: URL, bound: string, ok: () => Response) => {
       const named = url.searchParams.get('orgId');
-      return named && named !== bound ? reply(403, { code: 'ORG_SESSION_MISMATCH' }) : ok();
+      if (!named || named === bound) return ok();
+      return reply(403, { code: 'ORG_SESSION_MISMATCH', sessionOrgId: bound });
     };
     const routes: Record<string, (url: URL, bound: string, orgId: string) => Response> = {
-      '/auth/login': () => reply(200, {}, `sess-${orgs[0]}`),
+      '/auth/login': () => reply(200, {}, `sess-${faults.landed ?? orgs[0]}`),
       '/portal/org/list': () => reply(200, { organizations: orgs.map((id) => ({ id, name: id })) }),
       '/portal/org/switch': (_url, _bound, orgId) => switchTo(orgId),
-      '/portal/me': (url, bound) => inOrg(url, bound, () => reply(200, me[bound])),
+      '/portal/me': (url, bound) => meIn(url, bound),
       '/api-tokens': (url, bound) => inOrg(url, bound, () => reply(200, { token: `tok-${bound}` })),
     };
     vi.stubGlobal(
@@ -517,6 +526,37 @@ describe('loginWithPassword of a member the org suspends for two-factor', () => 
     const orgs = ['org-a', 'org-b', 'org-c'];
     const me = { 'org-a': suspendedMe, 'org-b': active('b'), 'org-c': active('c') };
     stubBound(orgs, me, { 'org-b': { code: 'SSO_REQUIRED', error: 'own sign-in' } });
+    await expect(loginWithPassword('https://srv', input)).resolves.toBe('tok-org-c');
+  });
+
+  const inactive = { subscription: { id: 'sub-x', status: 'inactive' } };
+
+  it('two orgs suspend and none is active: names the one the sign-in landed in', async () => {
+    const me = { 'org-a': suspendedMe, 'org-b': suspendedMe };
+    stubBound(['org-b', 'org-a'], me, {}, { landed: 'org-a' });
+    expect(await refused()).toMatchObject({ details: { orgId: 'org-a', setupUrl } });
+  });
+
+  it('a switch without a cookie is reported, not passed over silently', async () => {
+    const me = { 'org-a': suspendedMe, 'org-b': active('b'), 'org-c': inactive };
+    stubBound(['org-a', 'org-b', 'org-c'], me, {}, { noCookie: 'org-b' });
+    expect(await refused()).toMatchObject({ details: { orgId: 'org-a', setupUrl } });
+    expect(outputService.warn).toHaveBeenCalledWith('commands.auth.login.passwordRefused');
+  });
+
+  it('an org that cannot be reached leaves the requirement named', async () => {
+    const me = { 'org-a': suspendedMe, 'org-b': inactive };
+    stubBound(['org-a', 'org-b'], me, {}, { unreachable: 'org-b' });
+    expect(await refused()).toMatchObject({
+      code: 'ORG_TWO_FACTOR_REQUIRED',
+      details: { orgId: 'org-a', setupUrl },
+    });
+    expect(outputService.warn).toHaveBeenCalledWith('commands.auth.login.passwordRefused');
+  });
+
+  it('an org that cannot be reached does not hide a later active one', async () => {
+    const me = { 'org-a': suspendedMe, 'org-b': active('b'), 'org-c': active('c') };
+    stubBound(['org-a', 'org-b', 'org-c'], me, {}, { unreachable: 'org-b' });
     await expect(loginWithPassword('https://srv', input)).resolves.toBe('tok-org-c');
   });
 
