@@ -13,7 +13,7 @@ import path from 'node:path';
 import type { LoadGate } from './pool';
 
 /**
- * The stall a start waits above, percent. A run's own burst of starts stalls it too, and must not hold it, so the limit sits at the top of what those bursts reached: the full run of 2026-12-23T15:00Z, read every 5 s for 104 minutes, stood under 2% half the time, under 44% in 99 of 100 readings, over 60% for 20 s at the longest and over 80% in one reading, and in those used 12.6 to 15.2 of its 16 cores; its first minute had shown 40 to 67%. The load average stood over its own limit of 20 in nine of ten readings and reached 110, where the stall was under 2%. The figure is a share of time, so it does not follow the clock: this board's 65 W limit (3.0 of 5.0 GHz with every core busy) lengthens a gate, not the share it waits. Measured on 16 cores, before pool.ts let gates run beside an oversized one; a run that starts more may stall more, and the hold is bounded either way.
+ * The stall a start waits above, percent. A run's own burst of starts stalls it too, and must not hold it, so the limit sits above all but one of the readings those bursts gave: the full run of 2026-12-23T15:00Z, read every 5 s for 104 minutes, stood under 2% half the time, under 44% in 99 of 100 readings, over 60% for 20 s at the longest and over 80% in one reading, and in those used 12.6 to 15.2 of its 16 cores; its first minute had shown 40 to 67%. The load average stood over its own limit of 20 in nine of ten readings and reached 110, where the stall was under 2%. The figure is a share of time, so it does not follow the clock: this board's 65 W limit (3.0 of 5.0 GHz with every core busy) lengthens a gate, not the share it waits. Measured on 16 cores, before pool.ts let gates run beside an oversized one; a run that starts more may stall more, and the hold is bounded either way.
  */
 export const STALL_LIMIT_PCT = 80;
 
@@ -63,13 +63,16 @@ export function loadReading(
   const loadavg = { read: () => os.loadavg()[0], cores };
   if (env[LOAD_GATE_ENV] === 'loadavg') return loadavg;
   const file = runPressureFile(read);
+  // The last figure read stands in for one that cannot be read: a failed read says nothing about the stall, so it neither ends a hold nor starts one, and the bound of the hold still ends it.
+  let last: number | undefined;
   const pct = (): number | undefined => {
     if (file === undefined) return undefined;
     try {
-      return someAvg10(read(file));
+      last = someAvg10(read(file)) ?? last;
     } catch {
-      return undefined;
+      return last;
     }
+    return last;
   };
   if (file === undefined || pct() === undefined) return loadavg;
   return {

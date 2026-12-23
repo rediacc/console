@@ -5659,6 +5659,14 @@ async function selftest(): Promise<number> {
           eased.startedAt === 6_000 && eased.said.length === 1,
           `a stall back at the limit must end the wait at the next poll, got ${JSON.stringify(eased)}`
         );
+        // The figure goes missing in the middle of a hold (review 01a94a0d.1): the last one read stands, so the hold keeps its bound instead of ending at the lost read.
+        const lost = await stallRun(tree(psi('0.00')), {}, (now) =>
+          now < 6_000 ? tree(psi('100.00')) : {}
+        );
+        require_(
+          lost.startedAt >= LOAD_WAIT_MAX_MS && lost.said.length === 2,
+          `a stall figure lost during a hold must not release the held gates, got ${JSON.stringify(lost)}`
+        );
         const held = (r: { startedAt: number; said: string[] }): boolean =>
           r.startedAt >= LOAD_WAIT_MAX_MS && r.said.every((m) => m.startsWith('ci-runner: load '));
         const { [`${DIR}/cpu.pressure`]: _gone, ...noFile } = tree('');
