@@ -3,15 +3,20 @@
  * holds as proof of a renewal, prints the notice of a renewal that went over the machine limit, and answers a machine
  * past the monthly limit of different machines from the refusal's details.
  */
-import { WK_SITE_ORIGIN } from '@rediacc/shared/config/well-known.generated';
+import {
+  WK_ACCOUNT_EGRESS_HOST,
+  WK_BENCH_ORIGIN,
+  WK_SITE_ORIGIN,
+} from '@rediacc/shared/config/well-known.generated';
 import { MACHINE_AUTO_RELEASE_HOURS } from '@rediacc/shared/subscription';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const fetchMock = vi.hoisted(() => vi.fn());
 const scanMock = vi.hoisted(() => vi.fn());
 const heldMock = vi.hoisted(() => vi.fn());
 const writeMock = vi.hoisted(() => vi.fn());
 const warnMock = vi.hoisted(() => vi.fn());
+const serverUrlMock = vi.hoisted(() => vi.fn(() => 'https://account.example.org'));
 const GUID = '11111111-1111-4111-8111-111111111111';
 const OTHER = '22222222-2222-4222-8222-222222222222';
 const HELD = { payload: 'cGF5bG9hZA==', signature: 'c2ln', publicKeyId: 'fc6a12b178711e65' };
@@ -49,7 +54,7 @@ vi.mock('../../machine/machine-connection.js', () => ({
 }));
 vi.mock('../../telemetry/telemetry.js', () => ({ telemetryService: { trackError: vi.fn() } }));
 vi.mock('../subscription-auth.js', () => ({
-  getSubscriptionServerUrl: () => 'https://account.example.org',
+  getSubscriptionServerUrl: serverUrlMock,
   getSubscriptionTokenState: () => ({ kind: 'ready' }),
 }));
 
@@ -256,5 +261,35 @@ describe('the monthly machine limit refusal', () => {
         error: monthlyMachinesRefusal(MONTHLY_MACHINES_REACHED, MONTHLY_DETAILS),
       },
     ]);
+  });
+});
+
+describe('the add-licenses link inside the hosted executor', () => {
+  const link = () => monthlyMachinesRefusal(MONTHLY_MACHINES_REACHED, { count: 3, limit: 3 });
+
+  beforeEach(() => {
+    serverUrlMock.mockReturnValue(`http://${WK_ACCOUNT_EGRESS_HOST}`);
+  });
+
+  afterEach(() => {
+    serverUrlMock.mockReturnValue('https://account.example.org');
+    vi.unstubAllEnvs();
+  });
+
+  it('names the public account server the executor was started with', () => {
+    vi.stubEnv('REDIACC_ACCOUNT_PUBLIC_URL', WK_BENCH_ORIGIN);
+    expect(link()).toContain(`"${WK_BENCH_ORIGIN}/account/subscription"`);
+  });
+
+  it('names the page alone, never the internal host, when no public address is known', () => {
+    vi.stubEnv('REDIACC_ACCOUNT_PUBLIC_URL', '');
+    expect(link()).not.toContain(WK_ACCOUNT_EGRESS_HOST);
+    expect(link()).toContain('"/account/subscription"');
+  });
+
+  it('control: on a computer the variable changes nothing', () => {
+    serverUrlMock.mockReturnValue('https://account.example.org');
+    vi.stubEnv('REDIACC_ACCOUNT_PUBLIC_URL', WK_BENCH_ORIGIN);
+    expect(link()).toContain('"https://account.example.org/account/subscription"');
   });
 });

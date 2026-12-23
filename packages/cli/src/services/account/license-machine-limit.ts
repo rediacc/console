@@ -5,8 +5,8 @@
  */
 import { MACHINE_AUTO_RELEASE_HOURS } from '@rediacc/shared/subscription';
 import { t } from '../../i18n/index.js';
+import { expectedAccountServerOrigin } from '../backup/backup-store-universe.js';
 import { outputService } from '../core/output.js';
-import { getSubscriptionServerUrl } from './subscription-auth.js';
 
 /** The refusal code of a machine not yet counted this month once the monthly limit is full. */
 export const MONTHLY_MACHINES_REACHED = 'MONTHLY_MACHINES_REACHED';
@@ -18,9 +18,12 @@ export interface MachineOverLimit {
   maxMachines: number;
 }
 
-/** The portal page where licenses are added, under the account server the config names. */
+/**
+ * The portal page where licenses are added, under the account server's public address (inside the hosted executor the
+ * config names an internal host). With no public address known, the page's path alone: a dead link helps nobody.
+ */
 function addLicensesUrl(): string {
-  return `${getSubscriptionServerUrl()}/account/subscription`;
+  return `${expectedAccountServerOrigin() ?? ''}/account/subscription`;
 }
 
 /** The over-limit notice line; nothing when the response carries no block. */
