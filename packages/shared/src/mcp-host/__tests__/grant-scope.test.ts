@@ -61,6 +61,7 @@ beforeEach(() => {
   const tag = deriveAuthTag(SECRET_BYTES);
   oauth = createOAuth({
     host: HOST,
+    region: 'eu',
     accountUrl: ACCOUNT,
     authRequestKey: 'k'.repeat(40),
     resolveGrant: async (grantId, authTag) => {

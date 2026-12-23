@@ -1,7 +1,7 @@
 /**
  * The region of a grant and of this Worker (agent/plans/PLAN-rmcp-remote-worker.md Design 12, D58).
  *
- * A grant id starts `<region>_` (the account's `agentGrantInRegion`), so the id alone says which region's Worker may serve it. A grant presented to another region is refused here, before the grant lookup, the executor and any OAuth state: the answer names the right region's MCP URL when the id carries a known region prefix, and anything else falls through to the bare 401 an unknown grant gets.
+ * A grant id starts `<region>_`, and a server with no region (self-hosted) mints ids with no prefix. `grantServedHere` is the one rule for both: the account checks an id with it when a grant is minted and when it is resolved, on Workers and on the Node server. So the id alone says which region's Worker may serve it. A grant presented to another region is refused here, before the grant lookup, the executor and any OAuth state: the answer names the right region's MCP URL when the id carries a known region prefix, and anything else falls through to the bare 401 an unknown grant gets.
  */
 
 import { BAKED_IN_REGIONS } from '../../regions/index.js';
@@ -20,9 +20,9 @@ export function grantRegionOf(grantId: string): string | null {
   return GRANT_REGIONS.includes(prefix) ? prefix : null;
 }
 
-/** Whether this Worker may serve `grantId`: any id where no region is set (on-premise), else one prefixed `<region>_` with something after it. */
+/** Whether a server of `region` may mint and serve `grantId`: an id prefixed `<region>_` with something after it, or, where no region is set (self-hosted), an id that carries no region's prefix. */
 export function grantServedHere(grantId: string, region: string | undefined): boolean {
-  if (!region) return true;
+  if (!region) return grantRegionOf(grantId) === null;
   return grantId.startsWith(`${region}_`) && grantId.length > region.length + 1;
 }
 

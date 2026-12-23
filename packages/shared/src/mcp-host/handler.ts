@@ -18,7 +18,8 @@ import { createMcpTransport, type McpTransport } from './transport.js';
 export { GrantRateObject } from './rate.js';
 
 export interface Env {
-  REGION: string;
+  /** The region this host serves; absent on a self-hosted server, whose grant ids carry no region prefix. */
+  REGION?: string;
   ENVIRONMENT: string;
   MCP_HOST: string;
   /** The region's account origin: the host of a re-authorization link. */
@@ -65,7 +66,7 @@ async function observeCall(
     // A request the transport refused with 401 never proved its grant id, so it is not an index.
     recordCall(env.MCP_METRICS, {
       grantId: response.status === 401 ? undefined : grantId,
-      region: env.REGION,
+      region: env.REGION ?? '',
       tool,
       code,
       latencyMs,

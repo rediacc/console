@@ -29,7 +29,8 @@ export interface ResolvedGrantWire {
   userId: string;
   teamId: string | null;
   configId: string;
-  region: string;
+  /** Absent on a self-hosted server, which has no region. */
+  region?: string;
   scope: { readOnly: boolean; tools?: string[]; machines?: string[]; repos?: string[] };
   expiresAt: string;
   endedAt?: string;

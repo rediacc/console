@@ -60,6 +60,7 @@ beforeEach(() => {
   ]);
   oauth = createOAuth({
     host: HOST,
+    region: 'eu',
     accountUrl: ACCOUNT,
     authRequestKey: KEY,
     resolveGrant,
