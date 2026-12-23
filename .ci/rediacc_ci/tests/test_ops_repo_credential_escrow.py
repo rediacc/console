@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+from typing import Any
 
 import pytest
 
@@ -178,9 +179,12 @@ def test_a_changed_guid_alone_is_stale_and_is_named(capsys):
 def test_the_digest_key_is_fresh_per_run(monkeypatch):
     keys = []
     real = escrow.hashlib.blake2b
-    monkeypatch.setattr(
-        escrow.hashlib, "blake2b", lambda body, key: keys.append(key) or real(body, key=key)
-    )
+
+    def noted(body, key):
+        keys.append(key)
+        return real(body, key=key)
+
+    monkeypatch.setattr(escrow.hashlib, "blake2b", noted)
     for _ in range(2):
         escrow.compare({"a:latest": entry()}, {"a:latest": entry()})
     assert len(set(keys)) == 2
@@ -287,7 +291,7 @@ def _hydrate(value, seen=None):
 
 
 def test_the_escrow_is_fetched_and_never_taken_from_the_environment():
-    seen = []
+    seen: list[Any] = []
     stored = {"mail:latest": entry()}
     env = {escrow.ENTRY: "{}", bws_env.PROFILES_ENV: escrow.PROFILE, "HOME": "/x"}
     assert escrow.read_escrow(env, _hydrate(json.dumps(stored), seen)) == stored

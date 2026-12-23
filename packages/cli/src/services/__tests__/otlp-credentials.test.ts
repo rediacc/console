@@ -11,6 +11,7 @@ vi.mock('../account/subscription-auth.js', () => ({
   normalizeServerUrl: (url: string) => url.replace(/\/+$/, ''),
 }));
 
+import { WK_ACCOUNT_EGRESS_HOST } from '@rediacc/shared/config/well-known.generated';
 import { Command } from 'commander';
 import { accountServerFetch } from '../account/account-client.js';
 import {
@@ -53,13 +54,13 @@ describe('fetchOtlpCredentials', () => {
     const otlp = { endpoint: 'otlp.rediacc.io', user: 'u', pass: 'p' };
     const plain = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ otlp }));
 
-    expect(await fetchOtlpCredentials('http://account.internal/', plainTelemetryConfig)).toEqual(
+    expect(await fetchOtlpCredentials(`http://${WK_ACCOUNT_EGRESS_HOST}/`, plainTelemetryConfig)).toEqual(
       otlp
     );
 
     expect(plain).toHaveBeenCalledTimes(1);
     expect(plain.mock.calls[0]?.[0]).toBe(
-      'http://account.internal/account/api/v1/telemetry/config'
+      `http://${WK_ACCOUNT_EGRESS_HOST}/account/api/v1/telemetry/config`
     );
     expect(plain.mock.calls[0]?.[1]?.method ?? 'GET').toBe('GET');
     expect(mockedFetch).not.toHaveBeenCalled();
@@ -70,7 +71,7 @@ describe('fetchOtlpCredentials', () => {
     const plain = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(Response.json({ error: 'refused' }, { status: 403 }));
-    expect(await fetchOtlpCredentials('http://account.internal', plainTelemetryConfig)).toBeNull();
+    expect(await fetchOtlpCredentials(`http://${WK_ACCOUNT_EGRESS_HOST}`, plainTelemetryConfig)).toBeNull();
     plain.mockRestore();
   });
 

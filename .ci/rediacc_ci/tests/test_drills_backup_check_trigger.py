@@ -12,7 +12,7 @@ import shutil
 import subprocess
 import sys
 import types
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
@@ -956,7 +956,7 @@ def _clone_drill(
 def test_a_pinned_drill_runs_in_the_clone_and_files_its_receipt_in_the_live_checkout(tmp_path):
     w, pin, clone, env = _pinned_world(tmp_path)
     _write(w.root, bct.PUBLIC_KEYS, "ACCOUNT_ED25519_PUBLIC_KEY=public\n")
-    calls = []
+    calls: list[Any] = []
     rc = bct.pinned_run(
         w.root,
         "backup",
@@ -974,6 +974,7 @@ def test_a_pinned_drill_runs_in_the_clone_and_files_its_receipt_in_the_live_chec
     assert (clone / bct.PUBLIC_KEYS).read_text(encoding="utf-8").endswith("=public\n")
     assert kw["env"]["SEEN"] == str(clone / "x"), "no variable may name the live checkout"
     filed = bct.read_latest(w.root)
+    assert filed is not None
     assert filed["tree"] == w.tree(pin) != w.tree()
     assert filed["status"] == bct.VERIFIED
     assert (bct.receipt_dir(w.root) / f"{w.tree(pin)}.json").is_file()
@@ -983,7 +984,9 @@ def test_a_red_pinned_drill_keeps_its_exit_and_files_the_red_receipt(tmp_path):
     w, pin, clone, env = _pinned_world(tmp_path)
     run = _clone_drill(w, clone, w.tree(pin), [], rc=1, failed=True)
     assert bct.pinned_run(w.root, "backup", ["--commit", pin], pin, environ=env, run=run) == 1
-    assert bct.read_latest(w.root)["status"] == bct.FAILED
+    filed = bct.read_latest(w.root)
+    assert filed is not None
+    assert filed["status"] == bct.FAILED
 
 
 @pytest.mark.parametrize("fault", ["another-tree", "older"])
@@ -1000,7 +1003,7 @@ def test_a_receipt_that_is_not_this_runs_is_never_filed(tmp_path, capsys, fault)
 def test_a_clone_at_another_commit_is_refused_and_runs_nothing(tmp_path, capsys):
     w, pin, clone, env = _pinned_world(tmp_path)
     _git(clone, "checkout", "-q", "--detach", w.seed)
-    calls = []
+    calls: list[Any] = []
     run = _clone_drill(w, clone, w.tree(pin), calls)
     assert bct.pinned_run(w.root, "backup", ["--commit", pin], pin, environ=env, run=run) == 1
     assert calls == []
@@ -1009,7 +1012,7 @@ def test_a_clone_at_another_commit_is_refused_and_runs_nothing(tmp_path, capsys)
 
 def test_packages_that_do_not_build_stop_the_run_before_the_drill(tmp_path, capsys):
     w, pin, clone, env = _pinned_world(tmp_path)
-    calls = []
+    calls: list[Any] = []
     run = _clone_drill(w, clone, w.tree(pin), calls, build_rc=2)
     assert bct.pinned_run(w.root, "backup", ["--commit", pin], pin, environ=env, run=run) == 1
     assert len(calls) == 1
@@ -1020,7 +1023,7 @@ def test_packages_that_do_not_build_stop_the_run_before_the_drill(tmp_path, caps
 def test_a_checkout_at_the_commit_runs_in_place(tmp_path):
     w, _pin, clone, env = _pinned_world(tmp_path)
     head = _git(w.root, "rev-parse", "HEAD")
-    calls = []
+    calls: list[Any] = []
     run = _clone_drill(w, clone, w.tree(), calls)
     assert bct.pinned_run(w.root, "backup", ["--commit", head], head, environ=env, run=run) is None
     assert calls == []

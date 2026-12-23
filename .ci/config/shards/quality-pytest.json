@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-23T21:23:18.559Z",
+  "generatedAt": "2026-12-23T22:33:55.214Z",
   "legs": [
     {
       "index": 1,
@@ -278,6 +278,7 @@
         "pytest:.ci/rediacc_ci/tests/test_ops_mail_events_ledger.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_mirror_config_store.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_publish_vulndb.py",
+        "pytest:.ci/rediacc_ci/tests/test_ops_repo_credential_escrow.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_root_grants.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_server_reports.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_units.py",
@@ -1123,6 +1124,7 @@
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_watchdog_designed_failure.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_watchdog_log_capture.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_watchdog_schedule_exemption.py",
+        "pytest:.ci/rediacc_ci/tests/test_advisory_watch.py",
         "pytest:.ci/rediacc_ci/tests/test_build_generate_cli_manifest.py",
         "pytest:.ci/rediacc_ci/tests/test_catalog_lifecycle.py",
         "pytest:.ci/rediacc_ci/tests/test_check_health_coverage.py",
