@@ -1,4 +1,5 @@
 import { WK_SITE_ORIGIN } from '@rediacc/shared/config/well-known.generated';
+import { permitRows } from '../../../config/command-reversibility.js';
 import type { Found, SearchKind } from './search.js';
 
 /** The most characters one search answer takes in the model's context, by kind (about four to a token). */
@@ -25,13 +26,17 @@ function clip(text: string, max: number): string {
 
 type Shown = Record<string, string>;
 
-/** A command as the model reads it: `run` it with its tool, or give the person its `line`. */
+/** The commands without a tool that an ask_form card may carry (form-tool.ts). */
+const FORM_COMMANDS: ReadonlySet<string> = new Set(permitRows());
+
+/** A command as the model reads it: `run` it with its tool, put it on a `form`, or give the person its `line`. */
 function commandShown({ path, purpose, signature, run }: Found['commands'][number]): Shown {
   const form = `rdc ${path} ${signature}`.trim();
   const cmd = clip(form, PURPOSE_MAX_CHARS);
   const does = clip(purpose, PURPOSE_MAX_CHARS);
   if (run.kind === 'tool') return { cmd, does, how: 'run', tool: run.tool };
   if (run.kind !== 'handoff') return { cmd, does, how: 'terminal' };
+  if (FORM_COMMANDS.has(path)) return { cmd, does, how: 'form', pathKey: path };
   // The whole form is said once: an example that is only that form adds nothing to it.
   const note: Shown = run.secret ? { note: SECRET_NOTE } : {};
   return form === run.line

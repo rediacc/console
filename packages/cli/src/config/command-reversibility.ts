@@ -1,6 +1,6 @@
 /**
  * The reversibility table (PLAN-sma-guardrails Design 5, box GR7): one row per contract command.
- * Signed-Off: ASKED:2026-12-18T20:47Z (operator, batch 5 of worklist #3a041999; Design 6 follow-ups batch 6, 20:49Z)
+ * Signed-Off: ASKED:2026-12-18T20:47Z (operator, batch 5 of worklist #3a041999; Design 6 follow-ups batch 6, 20:49Z; aiAccess permit for backup schedule and backup strategy bind, set, unbind: ASKED:2026-12-23T16:43Z)
  *
  * Each row carries the command's class (`R` reversible by a declared inverse or a read, `U` a data
  * risk in place, `X` irreversible), what it touches (`target`, `source-only`, `machine`, `local`),

@@ -1,9 +1,8 @@
 /**
  * GR18 of agent/plans/PLAN-sma-security-first.md (finding M3): `ask_form` refuses a command whose
  * contract entry carries an MCP exclusion reason unless the command is on the named permit list, and
- * a permit command is accepted and marked for the permit card. In production the permit list is
- * empty, so every excluded command is refused before any card shows; the accepted-and-flagged case
- * runs with a list this test injects.
+ * a permit command is accepted and marked for the permit card. The production list is the table's
+ * `permit` rows; the cases about a list as such run with one this test injects.
  */
 
 import { CLI_CONTRACT, getCommand } from '@rediacc/shared/cli-contract';
@@ -11,6 +10,7 @@ import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import type { PolicyDocument } from '@rediacc/shared/policy';
 import { describe, expect, it } from 'vitest';
+import { permitRows } from '../../../config/command-reversibility.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
 import { ASK_FORM_RULE } from '../form-guidance.js';
 import {
@@ -85,14 +85,21 @@ const INFRASTRUCTURE = [
 /** Config mutation the old guidance steered the model toward. */
 const CONFIG_FIELDS = [{ pathKey: 'config set' }, { pathKey: 'config clear' }];
 
-/** Every proxy-capable contract command that carries an MCP exclusion reason. */
+/** Every proxy-capable contract command that carries an MCP exclusion reason and is not permitted. */
 const ALL_EXCLUDED_PROXYABLE = CLI_CONTRACT.commands
   .filter((c) => c.proxyCapable && c.mcpExcludeReason !== undefined)
+  .filter((c) => !FORM_PERMIT_LIST.has(c.pathKey))
   .map((c) => c.pathKey);
 
 describe('ask_form refuses an MCP-excluded command (GR18, M3)', () => {
-  it('ships an empty permit list', () => {
-    expect([...FORM_PERMIT_LIST]).toEqual([]);
+  it('takes its permit list from the signed table: the four commands of a backup schedule', () => {
+    expect([...FORM_PERMIT_LIST]).toEqual([
+      'backup schedule',
+      'backup strategy bind',
+      'backup strategy set',
+      'backup strategy unbind',
+    ]);
+    expect([...FORM_PERMIT_LIST]).toEqual(permitRows());
   });
 
   it.each([
@@ -237,7 +244,12 @@ describe('a permit-list command is accepted and marked for the permit card', () 
       formOf({ pathKey: 'machine infra set', values: { machine: 'm1' } }) as never,
       { toolCallId: 'f1', messages: [] } as never
     );
-    expect(output).toEqual({ status: 'form_shown', permit: [0] });
+    // Nobody named m1 in this conversation, so the card shows it empty (form-permit.test.ts).
+    expect(output).toEqual({
+      status: 'form_shown',
+      permit: [0],
+      emptied: [{ command: 0, field: 'machine' }],
+    });
   });
 
   it('still refuses an excluded command the list does not name', async () => {

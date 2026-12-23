@@ -140,7 +140,7 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
     'Run a backup now. Writes something new; the named repo is unchanged.'
   ),
   'backup schedule': row(
-    'R machine handoff',
+    'R machine permit',
     CLICK,
     'Deploy a backup schedule to a remote machine. Changes state that its inverse command restores.'
   ),
@@ -160,7 +160,7 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
     'Show backup status and timer state on a remote machine. Reads only.'
   ),
   'backup strategy bind': row(
-    'R local handoff',
+    'R local permit',
     CLICK,
     'Bind a backup strategy to a machine so its schedule is deployed there. Changes state that its inverse command restores.'
   ),
@@ -171,13 +171,13 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
     'Remove a backup strategy or destination. Changes or removes local state in place.'
   ),
   'backup strategy set': row(
-    'R local handoff',
+    'R local permit',
     CLICK,
     'Create or update a backup strategy. Changes state that its inverse command restores.'
   ),
   'backup strategy show': row('R local tool', FREE, 'Show backup strategy details. Reads only.'),
   'backup strategy unbind': row(
-    'R local handoff',
+    'R local permit',
     CLICK,
     'Unbind a backup strategy from a machine. Changes state that its inverse command restores.'
   ),

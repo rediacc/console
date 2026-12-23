@@ -12,7 +12,7 @@ export const SEARCH_TOOL = 'search';
 const QUERY_MAX = 200;
 
 const SEARCH_DESCRIPTION =
-  'Finds CLI commands and docs pages by a few English words. A command hit says how to use it: run (with its tool), handoff (give the person its line) or terminal. Runs nothing.';
+  'Finds CLI commands and docs pages by a few English words. A command hit says how to use it: run (with its tool), form (with ask_form), handoff (give the person its line) or terminal. Runs nothing.';
 
 const SearchInputSchema = z.strictObject({
   query: z.string().trim().min(1).max(QUERY_MAX),

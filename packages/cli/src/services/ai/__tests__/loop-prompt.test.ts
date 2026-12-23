@@ -34,6 +34,10 @@ describe('the rules for a question', () => {
     expect(HANDOFF_RULE).toMatch(/never run another command in its place/);
   });
 
+  it('send a permitted command to the form', () => {
+    expect(HANDOFF_RULE).toMatch(/marked form goes on ask_form/);
+  });
+
   it('leave a value the user did not give as a placeholder, and never ask for a secret', () => {
     // A value typed into the chat is stored with the conversation and sent to the model.
     expect(HANDOFF_RULE).toMatch(/leave the rest as <placeholders>/);

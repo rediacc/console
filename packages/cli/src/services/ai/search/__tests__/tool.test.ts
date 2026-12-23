@@ -17,7 +17,6 @@ describe('the search tool over the real index', () => {
     ['freeze a repo', 'repo freeze'],
     ['set a secret on a repo', 'repo secret set'],
     ['give a repo access to the GPU', 'repo gpu grant'],
-    ['schedule a nightly backup', 'backup schedule'],
     ['terminal', 'term connect'],
     ['ssh to a machine', 'term connect'],
     ['reach the database port locally', 'repo tunnel'],
@@ -28,6 +27,13 @@ describe('the search tool over the real index', () => {
       (c.cmd ?? c.line).startsWith(`rdc ${path} `)
     );
     expect(hit).toMatchObject({ how: 'handoff', line: expect.stringMatching(`^rdc ${path}`) });
+  });
+
+  it('sends a permitted command to the form, by the name the form takes', async () => {
+    const { answer } = await ask('schedule a nightly backup', 'commands');
+    const hit = answer.commands.find((c: { pathKey?: string }) => c.pathKey === 'backup schedule');
+    expect(hit).toMatchObject({ how: 'form' });
+    expect(hit).not.toHaveProperty('line');
   });
 
   it('names the tool of a command the chat runs', async () => {

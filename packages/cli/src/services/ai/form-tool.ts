@@ -16,8 +16,7 @@
  * A command that is no tool of the chat, or whose contract entry carries an MCP exclusion reason, is
  * refused unless it is on the permit list (GR18 of agent/plans/PLAN-sma-security-first.md, finding M3): what the hosted MCP surface
  * withholds from an agent, a form proposed by the same agent does not hand back. The production list
- * ({@link FORM_PERMIT_LIST}) is empty until the table of PLAN-sma-guardrails GR7 supplies its `permit`
- * rows; a permit command that passes every check is named in the answer for the permit card.
+ * ({@link FORM_PERMIT_LIST}) is the `permit` rows of the signed table; a permit command that passes every check is named in the answer for the permit card.
  *
  * A refusal answers the model inside the same step with every problem, so it can correct the call,
  * and no card shows. A clean check answers {@link FORM_SHOWN}; {@link stopOnForm} ends the turn after
@@ -36,9 +35,12 @@ import {
 import { type ContractCommand, getCommand } from '@rediacc/shared/cli-contract';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import { type StopCondition, type ToolSet, tool } from 'ai';
+import { permitRows } from '../../config/command-reversibility.js';
 import { authorize, PolicyDenied, resolveExecutorTarget } from '../serve/policy.js';
 import { unknownRefProblem } from './config-refs.js';
 import { ASK_FORM_DESCRIPTION } from './form-guidance.js';
+import { type AiConversationFacts, NO_CONVERSATION_FACTS } from './guards/pipeline.js';
+import { isNamedIn } from './guards/provenance.js';
 import { type AiToolContext, callTargetRef, NO_GRANT, targetFrom } from './tools.js';
 
 export const ASK_FORM_TOOL = AI_ASK_FORM_TOOL;
@@ -51,20 +53,34 @@ export const FORM_SHOWN = { status: 'form_shown' } as const;
 
 /**
  * The commands a form may carry although they are withheld from the chat ({@link isWithheld}), by exact
- * pathKey. Empty: every excluded command is refused until PLAN-sma-guardrails GR7's `permit` rows
- * replace this list, and GR7's generator test pins that the two agree.
+ * pathKey: the `permit` rows of the signed table (PLAN-sma-guardrails GR7). Each runs only when the
+ * person submits the form.
  */
-export const FORM_PERMIT_LIST: ReadonlySet<string> = Object.freeze(new Set<string>());
+export const FORM_PERMIT_LIST: ReadonlySet<string> = Object.freeze(new Set(permitRows()));
+
+/** The options of a permitted command a form does not take, and why. */
+const PERMIT_WITHHELD_OPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  'backup strategy set': { retention: 'it decides which backups are deleted' },
+};
 
 /** What `ask_form` answers the model. */
 export type AskFormResult =
   | typeof FORM_SHOWN
-  | { status: 'form_shown'; permit: number[] }
+  | { status: 'form_shown'; permit: number[]; emptied?: EmptiedField[] }
   | { status: 'refused'; code: typeof AI_FORM_REFUSED; problems: string[] };
+
+/** A prefilled target the form shows empty, by the index of its command. */
+export interface EmptiedField {
+  command: number;
+  field: string;
+}
 
 /** What the form check runs against: the chat's verified session, never the request body. */
 export interface AiFormToolContext
-  extends Pick<AiToolContext, 'principal' | 'config' | 'agentGrant' | 'authorize'> {}
+  extends Pick<AiToolContext, 'principal' | 'config' | 'agentGrant' | 'authorize'> {
+  /** What the person wrote and answered; without it no prefilled target is taken as named by them. */
+  facts?: AiConversationFacts;
+}
 
 const entryOf = (pathKey: string): FormCommandEntry | undefined => getCommand(pathKey);
 
@@ -192,6 +208,58 @@ export function askFormPermits(raw: unknown, permit: ReadonlySet<string>): numbe
   return permits;
 }
 
+/** Why a permitted command is refused for an option a form does not take. */
+function withheldOptionProblem(input: AskFormInput, index: number): string | null {
+  const command = input.commands[index];
+  const withheld = PERMIT_WITHHELD_OPTIONS[command?.pathKey ?? ''] ?? {};
+  const set = Object.keys(withheld).find((name) => {
+    const value = command?.values?.[name];
+    return value !== undefined && value !== '';
+  });
+  return set
+    ? `command ${index + 1} (${command?.pathKey}) cannot set ${set} on a form, since ${withheld[set]}; leave it out, and give the user the line for a terminal if they asked for it`
+    : null;
+}
+
+/**
+ * Why a new backup strategy is refused for what it leaves out. The command saves one without a schedule
+ * or a destination, and a deploy then skips it: no backup is made and nothing says so.
+ */
+function idleStrategyProblem(
+  ctx: AiFormToolContext,
+  input: AskFormInput,
+  index: number
+): string | null {
+  const { pathKey, values = {} } = input.commands[index] ?? {};
+  if (pathKey !== 'backup strategy set') return null;
+  const known = ctx.config?.resources?.backupStrategies ?? {};
+  if (String(values.strategy ?? '') in known) return null;
+  const missing = ['cron', 'destination'].filter((name) => !values[name]);
+  return missing.length > 0
+    ? `command ${index + 1} (${pathKey}) needs ${missing.join(' and ')} for a new strategy: without it no backup is ever made. The destination "hosted" is the Rediacc backup store`
+    : null;
+}
+
+/**
+ * The targets of permitted commands that the person did not name: the model may be wrong about them, so
+ * the form shows them empty and the person fills them in.
+ */
+function unnamedTargets(
+  ctx: AiFormToolContext,
+  input: AskFormInput,
+  permits: readonly number[]
+): EmptiedField[] {
+  return permits.flatMap((command) => {
+    const { pathKey = '', values = {} } = input.commands[command] ?? {};
+    const entry = getCommand(pathKey);
+    if (!entry) return [];
+    return Object.entries(values)
+      .filter(([field]) => isTargetField(entry, field))
+      .filter(([, value]) => !isNamedIn(ctx.facts ?? NO_CONVERSATION_FACTS, String(value)))
+      .map(([field]) => ({ command, field }));
+  });
+}
+
 /** Why the config or the policy refuses one command of a contract-clean form. */
 async function sessionProblems(
   ctx: AiFormToolContext,
@@ -235,6 +303,10 @@ export async function checkAskForm(
   for (let index = 0; index < input.commands.length; index++) {
     const excluded = exclusionProblem(input, index, permit);
     if (excluded) problems.push(excluded);
+    const option = withheldOptionProblem(input, index);
+    if (option) problems.push(option);
+    const idle = idleStrategyProblem(ctx, input, index);
+    if (idle) problems.push(idle);
     problems.push(...(await sessionProblems(ctx, input, index)));
   }
   return problems;
@@ -256,7 +328,13 @@ export function buildFormTool(
         const problems = await checkAskForm(ctx, input, permit);
         if (problems.length > 0) return { status: 'refused', code: AI_FORM_REFUSED, problems };
         const permits = askFormPermits(input, permit);
-        return permits.length > 0 ? { status: 'form_shown', permit: permits } : FORM_SHOWN;
+        if (permits.length === 0) return FORM_SHOWN;
+        const emptied = unnamedTargets(ctx, input, permits);
+        return {
+          status: 'form_shown',
+          permit: permits,
+          ...(emptied.length > 0 ? { emptied } : {}),
+        };
       },
     }),
   };

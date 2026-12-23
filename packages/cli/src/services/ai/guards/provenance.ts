@@ -83,6 +83,12 @@ function namedBy(words: readonly string[], keyOf: (ref: string) => string | unde
   return { repos, names };
 }
 
+/** Whether the user's own words or card answers name `name`, a machine or another resource that is no repo. */
+export function isNamedIn(facts: GuardCall['facts'], name: string): boolean {
+  const words = [...facts.userTexts.map(wordsOf), ...facts.answers];
+  return namedBy(words, () => undefined).names.has(name);
+}
+
 /** The most options one question card offers (the card schema's bound). */
 const CARD_OPTIONS_MAX = 4;
 

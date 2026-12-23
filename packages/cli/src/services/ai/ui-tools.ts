@@ -43,7 +43,7 @@ import { getCommand } from '@rediacc/shared/cli-contract';
 import { type AiEvent, AiPresentCardSchema } from '@rediacc/shared/cli-contract/wire';
 import { type StopCondition, type ToolSet, tool } from 'ai';
 import { z } from 'zod';
-import { isFormShown } from './form-tool.js';
+import { type EmptiedField, isFormShown } from './form-tool.js';
 import {
   SUGGEST_DESCRIPTION,
   SuggestInputSchema,
@@ -245,6 +245,23 @@ function cardEventOf(part: {
   return null;
 }
 
+/** The form without the targets the check emptied (form-tool.ts): the person fills those in. */
+function withoutEmptied(form: AskFormInput, output: unknown): AskFormInput {
+  const { emptied = [] } = output as { emptied?: EmptiedField[] };
+  if (emptied.length === 0) return form;
+  return {
+    ...form,
+    commands: form.commands.map((command, index) => ({
+      ...command,
+      values: Object.fromEntries(
+        Object.entries(command.values ?? {}).filter(
+          ([name]) => !emptied.some((e) => e.command === index && e.field === name)
+        )
+      ),
+    })),
+  };
+}
+
 /** The `form` event of a shown `ask_form` call: its input, the layout the executor computes once, and a fresh token. */
 function formEventOf(
   part: { toolCallId: string; input: unknown; output?: unknown },
@@ -253,7 +270,7 @@ function formEventOf(
   if (!issueForm || !isFormShown(part.output)) return null;
   const parsed = AskFormInputSchema.safeParse(part.input);
   if (!parsed.success) return null;
-  const form = parsed.data;
+  const form = withoutEmptied(parsed.data, part.output);
   return {
     type: 'form',
     toolCallId: part.toolCallId,

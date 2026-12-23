@@ -496,6 +496,7 @@ export function chatTools(host: ChatToolHost): ToolSet {
       config: currentRunConfig(handle.config),
       agentGrant: handle.overrides,
       authorize: host.deps.authorize,
+      ...(host.facts ? { facts: host.facts } : {}),
     }),
   };
 }
