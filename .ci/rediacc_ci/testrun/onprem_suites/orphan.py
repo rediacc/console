@@ -53,11 +53,8 @@ def _guid_fields(entry: dict) -> list[str]:
 
 
 def entry_guid(listing: str, name: str) -> str | None:
-    """The GUID of repository `name` in `rdc --output json repo list --machine <name>`: the first one `_guid_fields` reads from its entry."""
-    try:
-        entries = cli_data(listing)
-    except ValueError:
-        return None
+    """The GUID of repository `name` in `rdc --output json repo list --machine <machine>`: the first one `_guid_fields` reads from its entry, None when the listing names none. A ValueError when `listing` is no envelope."""
+    entries = cli_data(listing)
     for entry in entries if isinstance(entries, list) else []:
         if isinstance(entry, dict) and entry.get("name") in {name, "%s:latest" % name}:
             guids = _guid_fields(entry)
@@ -145,7 +142,11 @@ def planted_orphan_is_named_by_tool_and_listing(ctx: Context) -> Result:
             "setup: repo create exited %d: %s" % (made.returncode, _tail(made)), made.returncode
         )
     listed = ctx.rdc("--output", "json", "repo", "list", "--machine", machine)
-    guid = entry_guid(listed.stdout, name) if listed.returncode == 0 else None
+    try:
+        guid = entry_guid(listed.stdout, name) if listed.returncode == 0 else None
+    except ValueError as exc:
+        ctx.rdc("repo", "delete", name, "--yes")
+        return failed("setup: unreadable repo listing: %s" % exc, listed.returncode)
     if guid is None:
         ctx.rdc("repo", "delete", name, "--yes")
         return failed("setup: no GUID in the config entry of %s" % name, listed.returncode)

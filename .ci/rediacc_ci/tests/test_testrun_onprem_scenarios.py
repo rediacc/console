@@ -503,3 +503,27 @@ def test_smoke_repo_list_control_a_vm_machine_must_list(
     # The same refusal on a provisioned-machine run is a failure: only the container machine is excused.
     verdict = _repo_list_verdict(rt, stack_env, lines, "vm")
     assert verdict["ok"] is False
+
+
+# ── the envelope of `rdc --output json` ─────────────────────────────────────
+
+
+def test_cli_data_reads_the_data_of_the_envelope() -> None:
+    assert onprem_suites.cli_data('{"success": true, "data": [1]}') == [1]
+
+
+@pytest.mark.parametrize("stdout", ['[{"name": "a"}]', '{"success": true}', '"data"'])
+def test_cli_data_refuses_stdout_that_is_no_envelope(stdout: str) -> None:
+    with pytest.raises(ValueError, match="no envelope"):
+        onprem_suites.cli_data(stdout)
+
+
+def test_orphan_names_an_unreadable_listing_as_its_cause_and_removes_the_repo(
+    rt: FakeRuntime, stack_env: pathlib.Path, lines: list[dict]
+) -> None:
+    rt.stdout["repo list"] = "[]"
+    _main(rt, stack_env, lines, "--suite", "orphan")
+    verdict = next(line for line in lines if line.get("suite") == "orphan")
+    assert verdict["ok"] is False
+    assert "no envelope" in verdict["detail"]
+    assert any("delete" in argv for argv, _ in rt.calls), rt.calls
