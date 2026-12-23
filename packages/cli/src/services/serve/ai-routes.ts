@@ -474,6 +474,7 @@ export function registerAiRoutes(
       }),
       messages,
       context: ledgerOf(stored, session.redactor),
+      utcOffsetMinutes: body.utcOffsetMinutes,
       cacheKey: promptCacheKeyOf(body.conversationId),
       factGuard: {
         priorEvidence: stored.length > 0 || historyRanCommands(body),

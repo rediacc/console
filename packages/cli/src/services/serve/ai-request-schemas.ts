@@ -214,6 +214,11 @@ export const ChatRequestSchema = z.object({
   forensicsTicket: z.string().min(1).max(2048).optional(),
   /** The conversation's effort choice; overrides the profile's `effort` for this turn. */
   effort: z.enum(EFFORT_LEVELS).optional(),
+  /**
+   * The minutes the person's clock is ahead of UTC, for the date the model reads (services/ai/turn-clock.ts).
+   * It is the browser's word: a value no clock has is dropped, and the date is then the UTC one.
+   */
+  utcOffsetMinutes: z.number().int().min(-840).max(840).optional().catch(undefined),
   /** The two bug-report offer switches (D5 of agent/plans/PLAN-console-ai-feedback.md); absent means on. */
   feedbackOffers: z
     .object({ offerBugReports: z.boolean().optional(), offersOff: z.boolean().optional() })

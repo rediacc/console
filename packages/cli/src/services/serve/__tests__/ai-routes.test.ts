@@ -620,6 +620,24 @@ describe('POST /v1/ai/chat', () => {
     });
   });
 
+  it.each([
+    [60, 'UTC+1.'],
+    [-840, 'UTC-14.'],
+    [9999, 'UTC.'],
+    [1.5, 'UTC.'],
+    ['60', 'UTC.'],
+  ])('reads the page offset %j as %s and never refuses the turn over it', async (sent, said) => {
+    const mock = new MockLanguageModelV4({ doStream: [textStep('Hello.')] });
+    const response = await chat(app(withAi('m'), { chat: { createModel: () => mock } }), {
+      ...CHAT,
+      utcOffsetMinutes: sent,
+    });
+    expect(response.status).toBe(200);
+    await lines(response);
+    const asked = JSON.stringify(mock.doStreamCalls[0]?.prompt.at(-1)?.content);
+    expect(/Today is \w+ \d{4}-\d{2}-\d{2}, (UTC[^ "\\]*)/.exec(asked)?.[1]).toBe(said);
+  });
+
   it('ends a turn that makes one identical call three times with words', async () => {
     const mock: MockLanguageModelV4 = new MockLanguageModelV4({
       doStream: (options) =>
