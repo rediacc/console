@@ -83,3 +83,16 @@ it('streams a search as a helper read with no command line, and the model reads 
   expect(read).toContain('rdc repo freeze');
   expect(read).toContain('handoff');
 });
+
+it('says that the chat lists all repositories without a machine, and changes no other text', () => {
+  const tools = served() as Record<string, { description?: string } | undefined>;
+  for (const entry of listProxyTools()) {
+    const shown = tools[entry.name]?.description;
+    if (entry.name !== 'repo_list') expect(shown).toBe(entry.description);
+  }
+  expect(tools.repo_list?.description).toMatch(/Without a machine: every repository .* machine/);
+  // The command itself still needs a machine, so its own text does not promise the overview.
+  const own = listProxyTools().find((entry) => entry.name === 'repo_list')?.description ?? '';
+  expect(own).not.toContain('Without a machine');
+  expect(tools.repo_list?.description?.endsWith(own)).toBe(true);
+});

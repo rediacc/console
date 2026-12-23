@@ -16,6 +16,15 @@ const SOURCE =
 
 const isSet = (value: unknown): boolean => value !== undefined && value !== '';
 
+/** What the chat's list does beyond the command, for the model: said first, since the command's own text names a machine. */
+const OVERVIEW =
+  'Without a machine: every repository of the config and its machine, at once. With one: its live state. ';
+
+/** A tool's description as the chat offers it: the registry's, with what only the chat does before it. */
+export function chatDescriptionOf(entry: { name: string; description: string }): string {
+  return entry.name === 'repo_list' ? `${OVERVIEW}${entry.description}` : entry.description;
+}
+
 /** The original of a family goes by its bare name (`shop`, not `shop:latest`), a fork by name and tag. */
 function shownName(key: string, grandTags: ReturnType<typeof grandTagsOf>): string {
   const [family = key, tag] = key.split(':');

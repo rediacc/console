@@ -14,6 +14,7 @@ import {
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import { jsonSchema, type LanguageModel, type ToolSet, tool } from 'ai';
+import { chatDescriptionOf } from '../ai/config-answer.js';
 import { buildFormTool } from '../ai/form-tool.js';
 import type { AiConversationFacts } from '../ai/guards/pipeline.js';
 import { ProviderProfileError } from '../ai/provider.js';
@@ -469,7 +470,7 @@ export function chatTools(host: ChatToolHost): ToolSet {
     if (!scopeAdmitsTool(host.session.handle.scope, entry)) continue;
     if (memoizable(entry)) reads.add(entry.name);
     tools[entry.name] = tool({
-      description: entry.description,
+      description: chatDescriptionOf(entry),
       inputSchema: jsonSchema<Record<string, unknown>>(entry.inputSchema),
       execute: async (input, options) => {
         const result = await runChatTool(turnHost, entry, input, {
