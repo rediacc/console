@@ -88,7 +88,8 @@
       "run": {
         "kind": "handoff",
         "line": "rdc auth login [--token <source>] [--token-env <var>] [--server <url>] [--org <id>]",
-        "reason": "The chat has no tool for it, so a person runs this line in a terminal."
+        "reason": "The chat has no tool for it, so a person runs this line in a terminal.",
+        "secret": true
       },
       "terms": [
         "Authenticate via browser or API token",
@@ -1211,7 +1212,8 @@
       "run": {
         "kind": "handoff",
         "line": "rdc config edit [--apply <file>] [--current-secrets <file>] [--editor <cmd>]",
-        "reason": "The chat has no tool for it, so a person runs this line in a terminal."
+        "reason": "The chat has no tool for it, so a person runs this line in a terminal.",
+        "secret": true
       },
       "terms": [
         "Open the active config in $EDITOR as a redacted JSONC projection. Humans only; agents refused.",
@@ -1265,7 +1267,8 @@
       "run": {
         "kind": "handoff",
         "line": "rdc config field rotate --pointer <pointer> --new <value>",
-        "reason": "The chat has no tool for it, so a person runs this line in a terminal."
+        "reason": "The chat has no tool for it, so a person runs this line in a terminal.",
+        "secret": true
       },
       "terms": [
         "Rotate a sensitive value without --current. Interactive TTY only; loudly audited.",
@@ -1281,7 +1284,8 @@
       "run": {
         "kind": "handoff",
         "line": "rdc config field set --pointer <pointer> --new <value>",
-        "reason": "The chat has no tool for it, so a person runs this line in a terminal."
+        "reason": "The chat has no tool for it, so a person runs this line in a terminal.",
+        "secret": true
       },
       "terms": [
         "Write a config value at a JSON Pointer. Sensitive paths require --current (knowledge-gate).",
@@ -1302,7 +1306,8 @@
       "run": {
         "kind": "handoff",
         "line": "rdc config field unset --pointer <pointer>",
-        "reason": "The chat has no tool for it, so a person runs this line in a terminal."
+        "reason": "The chat has no tool for it, so a person runs this line in a terminal.",
+        "secret": true
       },
       "terms": [
         "Delete a config value at a JSON Pointer. Sensitive paths require --current.",
@@ -1335,11 +1340,12 @@
       "purpose": "Create a new named config file",
       "notFor": [],
       "signature": "[name] [--ssh-key <path>] [--renet-path <path>] [--master-password <password>] [--master-password-file <path>] [--server <url>]",
-      "example": "rdc config init production",
+      "example": "rdc config init [name] [--ssh-key <path>] [--renet-path <path>] [--master-password <password>] [--master-password-file <path>] [--server <url>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc config init production",
-        "reason": "The chat has no tool for it, so a person runs this line in a terminal."
+        "line": "rdc config init [name] [--ssh-key <path>] [--renet-path <path>] [--master-password <password>] [--master-password-file <path>] [--server <url>]",
+        "reason": "The chat has no tool for it, so a person runs this line in a terminal.",
+        "secret": true
       },
       "terms": [
         "Create a new named config file",
@@ -2385,7 +2391,8 @@
       "run": {
         "kind": "handoff",
         "line": "rdc machine infra set <machine> [--public-ipv4 <ip>] [--public-ipv6 <ip>] [--base-domain <domain>] [--cert-email <email>] [--cf-dns-token <token>] [--tcp-ports <ports>] [--udp-ports <ports>]",
-        "reason": "The chat has no tool for it, so a person runs this line in a terminal."
+        "reason": "The chat has no tool for it, so a person runs this line in a terminal.",
+        "secret": true
       },
       "terms": [
         "Set infrastructure configuration for a machine (machine-specific: IPs, domain, ports; shared: cert email, CF DNS token)",
@@ -4154,11 +4161,12 @@
       "purpose": "Set or overwrite a per-repo secret",
       "notFor": [],
       "signature": "<ref> --key <KEY> --value <value> [--mode <mode>] [--fork <policy>]",
-      "example": "rdc repo secret set shop --key API_TOKEN --value s3cr3t",
+      "example": "rdc repo secret set <ref> --key <KEY> --value <value> [--mode <mode>] [--fork <policy>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc repo secret set shop --key API_TOKEN --value s3cr3t",
-        "reason": "The chat has no tool for it, so a person runs this line in a terminal."
+        "line": "rdc repo secret set <ref> --key <KEY> --value <value> [--mode <mode>] [--fork <policy>]",
+        "reason": "The chat has no tool for it, so a person runs this line in a terminal.",
+        "secret": true
       },
       "terms": [
         "Set or overwrite a secret. Forks do not inherit; set on the fork explicitly. Under agent context, requires --current digest match (passwd-style).",
@@ -4176,7 +4184,8 @@
       "run": {
         "kind": "handoff",
         "line": "rdc repo secret unset <ref> --key <KEY>",
-        "reason": "The chat has no tool for it, so a person runs this line in a terminal."
+        "reason": "The chat has no tool for it, so a person runs this line in a terminal.",
+        "secret": true
       },
       "terms": [
         "Delete a secret. Under agent context, requires --current digest match.",

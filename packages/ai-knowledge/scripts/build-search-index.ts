@@ -42,6 +42,8 @@ interface ContractOption {
   long: string;
   mandatory: boolean;
   tier?: string;
+  /** The contract's mark of an option whose value is a secret. */
+  sensitive?: boolean;
 }
 export interface ContractCommand {
   pathKey: string;
@@ -61,7 +63,7 @@ export interface RegistryTool {
 
 type Run =
   | { kind: 'tool'; tool: string }
-  | { kind: 'handoff'; line: string; reason: string }
+  | { kind: 'handoff'; line: string; reason: string; secret?: true }
   | { kind: 'terminal'; reason: string };
 
 interface IndexedCommand {
@@ -109,14 +111,20 @@ function signatureOf(command: ContractCommand): string {
   ].join(' ');
 }
 
-/** The contract's own example when it has all the command cannot run without, else its whole form. */
+const takesSecret = (command: ContractCommand): boolean =>
+  (command.options ?? []).some((o) => o.sensitive === true && o.flags.includes('<'));
+
+const formOf = (command: ContractCommand): string =>
+  ['rdc', command.pathKey, signatureOf(command)].join(' ').trim();
+
+/** The contract's own example when it has all the command cannot run without, else its whole form.
+ * A command that takes a secret shows its form: an example value invites asking for the real one. */
 function exampleOf(command: ContractCommand): string {
   const example = command.examples?.[0]?.command;
   const mandatory = (command.options ?? []).filter((o) => o.mandatory);
+  if (takesSecret(command)) return formOf(command);
   const complete = mandatory.every((o) => example?.includes(flagOf(o).split(' ')[0] as string));
-  return example !== undefined && complete
-    ? example
-    : ['rdc', command.pathKey, signatureOf(command)].join(' ').trim();
+  return example !== undefined && complete ? example : formOf(command);
 }
 
 export function runOf(
@@ -139,11 +147,12 @@ export function runOf(
         kind: 'handoff',
         line: exampleOf(command),
         reason: 'The chat has no tool for it, so a person runs this line in a terminal.',
+        ...(takesSecret(command) ? { secret: true as const } : {}),
       };
 }
 
 /** How people say it, for the commands without a card: words/everyday.json, by command path. */
-export type EverydayWords = Readonly<Record<string, readonly string[]>>;
+type EverydayWords = Readonly<Record<string, readonly string[]>>;
 
 export function commandsOf(
   contract: readonly ContractCommand[],

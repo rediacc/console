@@ -65,3 +65,12 @@ it('hands over complete lines, unredacted: the index is our own public text', as
   expect(secret).toContain('--key <KEY>');
   expect(secret).not.toContain('HIDDEN');
 });
+
+it('says beside a command that takes a secret that nobody is asked for it here', async () => {
+  const { answer } = await ask('set a secret on a repo');
+  const hit = answer.commands.find((c: { line?: string }) => c.line?.includes('repo secret set'));
+  expect(hit.note).toMatch(/never ask for it/);
+  expect(JSON.stringify(answer.commands)).not.toContain('s3cr3t');
+  const plain = (await ask('freeze a repo')).answer.commands[0];
+  expect(plain).not.toHaveProperty('note');
+});

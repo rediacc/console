@@ -1,4 +1,6 @@
 import type { ModelMessage, StepResult, ToolSet } from 'ai';
+import { z } from 'zod';
+import { SEARCH_TOOL } from './search/tool.js';
 import { callKeyOf } from './tool-results.js';
 
 /** The times one call may be refused before the model has to speak. */
@@ -81,10 +83,35 @@ export function afterRepeats(
 
 export const withoutRawCalls = (text: string): string => text.replaceAll(RAW_CALL, '').trim();
 
+const SearchHitsSchema = z.object({
+  commands: z.array(z.object({ how: z.string(), line: z.string().optional() })).min(1),
+  /** Set on a weak match, which is no advice. */
+  note: z.undefined().optional(),
+});
+
+/** The command for a person to run that the turn's last search put first, or nothing. */
+function handoffOf(steps: readonly Step[]): string {
+  const last = steps
+    .flatMap((step) => step.content)
+    .findLast((part) => part.type === 'tool-result' && part.toolName === SEARCH_TOOL);
+  const { output } = ((last?.type === 'tool-result' && last.output) || {}) as { output?: unknown };
+  const json = /\{.*\}/s.exec(String(output))?.[0];
+  if (json === undefined) return '';
+  const hits = SearchHitsSchema.safeParse(JSON.parse(json));
+  const best = hits.success ? hits.data.commands[0] : undefined;
+  return best?.how === 'handoff' && best.line
+    ? ` This command may do it. Run it in a terminal: \`${best.line}\``
+    : '';
+}
+
 /** What a step that had to speak shows: its words without raw tool calls, else why the turn stopped. */
 export function spokenOf(text: string, steps: readonly Step[]): string {
   const words = withoutRawCalls(text);
   if (words !== '') return words;
+  return `${whyStopped(steps)}${handoffOf(steps)}`;
+}
+
+function whyStopped(steps: readonly Step[]): string {
   const { made, refused } = mostRepeated(steps);
   if (refused >= REFUSED_MAX) return 'Stopped: the same command was refused twice.';
   return made >= MADE_MAX

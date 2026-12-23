@@ -29,7 +29,7 @@ async function turn(
 ) {
   let ran = 0;
   const tools: ToolSet = Object.fromEntries(
-    ['restore', 'job_wait', 'read'].map((name) => [
+    ['restore', 'job_wait', 'read', 'search'].map((name) => [
       name,
       tool({
         inputSchema: jsonSchema<object>({ type: 'object' }),
@@ -118,6 +118,27 @@ describe('a turn that repeats itself', () => {
   ])('says itself why it stopped when the model writes %s', async (_what, words) => {
     const { text } = await turn(same('restore'), REFUSED, { words });
     expect(text).toBe('Stopped: the same command was refused twice.');
+  });
+
+  it('names the command the last search found, for a person to run', async () => {
+    const line = 'rdc backup strategy set <strategy> [--cron <expression>]';
+    const answerOf = (commands: object[], note?: string) => ({
+      status: 'ok',
+      exitCode: 0,
+      output: `BEGIN x\n${JSON.stringify({ commands, ...(note ? { note } : {}) })}\nEND x`,
+    });
+    const same4 = (hit: object, note?: string) =>
+      turn(same('search'), answerOf([hit], note), { words: '' });
+    const { text } = await same4({ does: 'Sets it.', how: 'handoff', line });
+    expect(text).toContain('Stopped:');
+    expect(text).toContain(`\`${line}\``);
+    // A tool of the chat is not for the person to run, and a weak match is no advice.
+    expect(
+      (await same4({ cmd: 'rdc repo up <ref>', how: 'run', tool: 'repo_up' })).text
+    ).not.toContain('rdc');
+    expect((await same4({ how: 'handoff', line }, 'Weak match: check it.')).text).not.toContain(
+      'rdc'
+    );
   });
 
   it('keeps the words around a raw tool call', async () => {

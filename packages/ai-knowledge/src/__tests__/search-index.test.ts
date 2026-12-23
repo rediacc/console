@@ -85,6 +85,24 @@ describe('what the chat can do with a command', () => {
     expect(lineOf(example('rdc repo resize shop'))).toBe('rdc repo resize <ref> --size <size>');
   });
 
+  it('marks a line that takes a secret, and shows its form, never an example value', () => {
+    const set = command('repo secret set', {
+      options: [
+        { flags: '--key <KEY>', long: 'key', mandatory: true },
+        { flags: '--value <value>', long: 'value', mandatory: true, sensitive: true },
+      ],
+      examples: [{ command: 'rdc repo secret set shop --key A --value s3cr3t' }],
+    });
+    expect(runOf(set, undefined, NO_TOOLS, set.pathKey)).toMatchObject({
+      kind: 'handoff',
+      line: 'rdc repo secret set <ref> --key <KEY> --value <value>',
+      secret: true,
+    });
+    expect(runOf(command('repo freeze'), undefined, NO_TOOLS, 'repo freeze')).not.toHaveProperty(
+      'secret'
+    );
+  });
+
   it('is found by the everyday words of a command without a card, and a word for no command fails', () => {
     const words = { 'term connect': ['open a terminal'] };
     const [entry] = commandsOf([command('term connect')], [], new Map(), words);

@@ -14,6 +14,8 @@ const PURPOSE_MAX_CHARS = 160;
 const ALSO_MAX_CHARS = 90;
 
 export const NO_MATCH = 'No match. Search takes a few English words.';
+const SECRET_NOTE =
+  'Takes a secret. The person types it in the terminal: leave its <placeholder> in the line and never ask for it here.';
 const WEAK_MATCH = 'Weak match: check that a hit really fits before using it.';
 
 function clip(text: string, max: number): string {
@@ -31,9 +33,10 @@ function commandShown({ path, purpose, signature, run }: Found['commands'][numbe
   if (run.kind === 'tool') return { cmd, does, how: 'run', tool: run.tool };
   if (run.kind !== 'handoff') return { cmd, does, how: 'terminal' };
   // The whole form is said once: an example that is only that form adds nothing to it.
+  const note: Shown = run.secret ? { note: SECRET_NOTE } : {};
   return form === run.line
-    ? { does, how: 'handoff', line: run.line }
-    : { cmd, does, how: 'handoff', line: run.line };
+    ? { does, how: 'handoff', line: run.line, ...note }
+    : { cmd, does, how: 'handoff', line: run.line, ...note };
 }
 
 /** The parts of an answer, each in order of use. */

@@ -7,6 +7,8 @@ const runSchema = z.discriminatedUnion('kind', [
     kind: z.literal('handoff'),
     line: z.string().min(1),
     reason: z.string().min(1),
+    /** The command takes a secret, which the person types in the terminal and never in the chat. */
+    secret: z.literal(true).optional(),
   }),
   z.strictObject({ kind: z.literal('terminal'), reason: z.string().min(1) }),
 ]);
