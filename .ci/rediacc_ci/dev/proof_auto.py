@@ -27,7 +27,7 @@ import time
 
 from rediacc_ci import core_lease, paths
 from rediacc_ci.core import resource_lock
-from rediacc_ci.dev import git_bounded, worktree_proof
+from rediacc_ci.dev import git_bounded, lease_weight, worktree_proof
 
 P_BUSY_MAX = 60.0  # percent, the average since the previous tick
 P_BUSY_AFTER_REFUSAL = 50.0  # after a load refusal the host must be clearly quieter, so a start does not flap on the limit
@@ -249,13 +249,9 @@ def core_use(before, cpus, sleep=time.sleep):
     return busy_percent(before, counters), counters
 
 
-def heavy_pressure_file() -> pathlib.Path:
-    uid = os.getuid()
-    return pathlib.Path(
-        "/sys/fs/cgroup/user.slice/user-%d.slice/user@%d.service" % (uid, uid),
-        # The parent of the heavy runs and the check runs, so either kind counts.
-        "rediacc.slice/cpu.pressure",
-    )
+def heavy_pressure_file(base=None) -> pathlib.Path:
+    """The CPU pressure of every wrapped run: `rediacc.slice` is the parent of the heavy runs and the check runs, so either kind keeps a proof from starting by itself. `base` is the user's cgroup directory (a test plants one)."""
+    return (base or lease_weight.user_cgroup_dir()) / "rediacc.slice" / "cpu.pressure"
 
 
 def read_psi(source) -> float | None:

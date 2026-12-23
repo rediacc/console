@@ -7,6 +7,7 @@ from typing import Any, cast
 
 import pytest
 
+from rediacc_ci.dev import lease_weight as lw
 from rediacc_ci.dev import proof_auto as PA
 
 ROOMY = PA.State(
@@ -132,6 +133,19 @@ def test_pressure_of_an_absent_heavy_slice_is_zero_and_a_bad_file_unknown(tmp_pa
     assert PA.read_psi(f) == 7.5
     f.write_text("nonsense")
     assert PA.read_psi(f) is None
+
+
+@pytest.mark.parametrize("busy", [lw.GATE_SLICE, lw.HEAVY_SLICE])
+def test_the_pressure_of_a_check_run_and_of_another_wrapped_run_both_count(tmp_path, busy):
+    """The kernel adds a slice's pressure to its parent's, and the reading is the parent's: a proof waits for a running ci:quick as for a writer's tests."""
+    line = "some avg10=0 avg60=%s avg300=0 total=1\n"
+    parent = tmp_path / (busy.rsplit("-", 1)[0] + ".slice")
+    for directory, value in ((parent, "42.00"), (parent / busy, "42.00")):
+        directory.mkdir()
+        (directory / "cpu.pressure").write_text(line % value)
+    assert PA.read_psi(PA.heavy_pressure_file(tmp_path)) == 42.0
+    own = PA.heavy_pressure_file()
+    assert own.parent.parent == lw.user_cgroup_dir()
 
 
 def test_the_previous_tick_is_the_last_readable_row(tmp_path):

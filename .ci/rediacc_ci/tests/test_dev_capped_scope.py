@@ -669,8 +669,25 @@ def test_a_start_sets_only_the_slice_weights_that_are_not_set_yet(tmp_path):
     assert lw.slice_weights({}, lambda _name: None, base) == []
 
 
-def test_the_checks_outrank_every_sibling_on_both_levels():
-    """The sessions sit in app.slice at the default 100 beside rediacc.slice: a weight inside it says nothing to them."""
-    weights = dict(lw.SLICE_WEIGHTS)
+def test_a_start_puts_the_checks_before_every_sibling_on_both_levels(tmp_path, monkeypatch):
+    """What `main` hands to systemctl before it starts the run. The sessions sit in app.slice at the default 100 beside rediacc.slice: a weight inside it says nothing to them."""
+    ran: list[list[str]] = []
+
+    def record(argv, **_kw):
+        ran.append(list(argv))
+        return subprocess.CompletedProcess(argv, 0)
+
+    started = ["/usr/bin/systemd-run", "--slice=" + lw.GATE_SLICE, "true"]
+    monkeypatch.delenv(lw.PRIORITY_ENV, raising=False)
+    monkeypatch.setattr(lw, "user_cgroup_dir", lambda: tmp_path)
+    monkeypatch.setattr(lw, "capped_scope", lambda: None)
+    monkeypatch.setattr(lw, "core_pools", lambda _env: None)
+    monkeypatch.setattr(lw, "plan", lambda _argv, _root, env, *_a, **_kw: (started, env, None))
+    monkeypatch.setattr(lw.shutil, "which", lambda name: "/usr/bin/" + name)
+    monkeypatch.setattr(lw.subprocess, "run", record)
+    assert lw.main(["lease_weight.py", "--heavy", str(tmp_path), "true"]) == 0
+    assert ran[-1] == started, "the weights are set before the run starts"
+    assert all(argv[1:4] == ["--user", "set-property", "--runtime"] for argv in ran[:-1])
+    weights = {argv[4]: int(argv[5].removeprefix("CPUWeight=")) for argv in ran[:-1]}
     assert weights["rediacc.slice"] >= 100 * 100
     assert weights[lw.GATE_SLICE] >= 100 * weights[lw.HEAVY_SLICE]

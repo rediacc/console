@@ -22,7 +22,7 @@ from typing import Any, cast
 
 import pytest
 
-from rediacc_ci import paths
+from rediacc_ci import core_lease, paths
 from rediacc_ci.dev import proof_cycle, worktree, worktree_proof
 from rediacc_ci.dev import worktree_spike as spike
 from rediacc_ci.drills import vm_check
@@ -1558,6 +1558,25 @@ class FakeRun:
             stdout = self.text
 
         return Done()
+
+
+def test_the_vm_check_and_its_repair_wait_their_turn_as_a_proof(tmp_path, monkeypatch):
+    """Both runs of the VM check go through `core_lease.py full-run --kind proof`, so neither starts beside a landing's or a push check's gates."""
+    run = FakeRun()
+    monkeypatch.setattr(proof_cycle.subprocess, "run", run)
+    tree = tmp_path / "console-proof"
+    assert proof_cycle.run_vm(tree, SHA, sides={"renet"}) == 0
+    assert proof_cycle.run_vm_failed(tree, SHA) == 0
+    assert proof_cycle.run_prepare(tree) == 0
+    vm, failed, prepare = [argv for argv, _kw in run.calls]
+    lease = str(pathlib.Path(core_lease.__file__).resolve())
+    for argv in (vm, failed):
+        assert argv[1:6] == [lease, "full-run", "--kind", "proof", "--"]
+        assert argv[7:9] == ["-m", "rediacc_ci.drills.vm_check"]
+    assert vm[9:] == ["--commit", SHA, "--changed", "--sides", "renet"]
+    assert failed[9:] == ["--commit", SHA, "--failed"]
+    # CONTROL: the shared builds are no check run and wait for nothing.
+    assert "full-run" not in prepare
 
 
 def test_the_seat_prepares_the_proof_trees_own_clone_and_runs_no_lane(tmp_path, monkeypatch):
