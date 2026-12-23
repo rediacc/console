@@ -58,3 +58,25 @@
 {"at": "2026-12-02T02:00:52Z", "band": "late", "ev": "rearmed", "session": "d778be9d"}
 {"at": "2026-12-02T02:00:52Z", "band": "late", "epoch": 22, "ev": "ordered", "from_off": 1918359412, "session": "d778be9d", "state_md_at": "2026-12-02T02:00:50Z", "threshold": 967000, "to_off": 2248460275, "transcript": "/home/developer/.claude/projects/-home-developer-console/d778be9d-a8e6-4b88-a419-e8a03e7e9888.jsonl", "usage": 950139}
 {"at": "2026-12-02T02:01:51Z", "band": "late", "ev": "tracked", "item": "25361ac0", "session": "d778be9d"}
+{"at": "2026-12-02T10:59:57Z", "band": "early", "ev": "rearmed", "session": "d778be9d"}
+{"at": "2026-12-02T10:59:57Z", "band": "early", "epoch": 23, "ev": "ordered", "from_off": 1918359412, "session": "d778be9d", "state_md_at": "2026-12-02T10:59:56Z", "threshold": 967000, "to_off": 2262769934, "transcript": "/home/developer/.claude/projects/-home-developer-console/d778be9d-a8e6-4b88-a419-e8a03e7e9888.jsonl", "usage": 730144}
+{"at": "2026-12-02T11:00:05Z", "band": "early", "ev": "tracked", "item": "fdb65507", "session": "d778be9d"}
+{"at": "2026-12-02T11:13:15Z", "band": "early", "ev": "saved", "item": "fdb65507", "plan": "agent/plans/PLAN-stop-hook-retro-20261202.md", "session": "d778be9d", "tasks_open": 10, "tasks_total": 10}
+{"at": "2026-12-06T22:13:59Z", "band": "early", "epoch": 0, "ev": "ordered", "from_off": 0, "session": "5646b51c", "state_md_at": "2026-12-06T22:13:58Z", "threshold": 967000, "to_off": 11542571, "transcript": "/home/developer/.claude/projects/-home-developer-console/5646b51c-e722-41c4-b98f-e453be20cd00.jsonl", "usage": 799791}
+{"at": "2026-12-06T22:14:35Z", "band": "early", "ev": "tracked", "item": "1b2c188a", "session": "5646b51c"}
+{"at": "2026-12-07T14:15:21Z", "band": "early", "epoch": 0, "ev": "ordered", "from_off": 0, "session": "164e0358", "state_md_at": "2026-12-07T14:15:20Z", "threshold": 967000, "to_off": 9566577, "transcript": "/home/developer/.claude/projects/-home-developer-console/164e0358-4953-4ac3-aa47-d3f67bb142e4.jsonl", "usage": 835917}
+{"at": "2026-12-07T14:16:24Z", "band": "early", "ev": "tracked", "item": "c5048991", "session": "164e0358"}
+{"at": "2026-12-09T12:02:20Z", "band": "early", "ev": "rearmed", "session": "d778be9d"}
+{"at": "2026-12-09T12:02:20Z", "band": "early", "epoch": 54, "ev": "ordered", "from_off": 2262769934, "session": "d778be9d", "state_md_at": "2026-12-09T12:02:19Z", "threshold": 967000, "to_off": 2740841384, "transcript": "/home/developer/.claude/projects/-home-developer-console/d778be9d-a8e6-4b88-a419-e8a03e7e9888.jsonl", "usage": 751802}
+{"at": "2026-12-09T12:02:37Z", "band": "early", "ev": "tracked", "item": "1f07d4b6", "session": "d778be9d"}
+{"agent": "a90372ad3bd5931bd", "at": "2026-12-09T12:02:55Z", "band": "early", "ev": "dispatched", "item": "1f07d4b6", "session": "d778be9d"}
+{"at": "2026-12-09T12:29:01Z", "band": "early", "ev": "saved", "item": "1f07d4b6", "plan": "agent/plans/PLAN-stop-hook-retro-20261209.md", "session": "d778be9d", "tasks_open": 9, "tasks_total": 9}
+{"at": "2026-12-09T13:55:49Z", "band": "late", "ev": "rearmed", "session": "d778be9d"}
+{"at": "2026-12-09T13:55:49Z", "band": "late", "epoch": 54, "ev": "ordered", "from_off": 2740841384, "session": "d778be9d", "state_md_at": "2026-12-09T13:55:49Z", "threshold": 967000, "to_off": 2745179747, "transcript": "/home/developer/.claude/projects/-home-developer-console/d778be9d-a8e6-4b88-a419-e8a03e7e9888.jsonl", "usage": 950788}
+{"at": "2026-12-09T13:55:54Z", "band": "late", "ev": "tracked", "item": "c2cf9511", "session": "d778be9d"}
+{"at": "2026-12-16T14:11:37Z", "band": "early", "ev": "rearmed", "session": "d778be9d"}
+{"at": "2026-12-16T14:11:37Z", "band": "early", "epoch": 82, "ev": "ordered", "from_off": 2740841384, "session": "d778be9d", "state_md_at": "2026-12-16T14:11:36Z", "threshold": 967000, "to_off": 3144974445, "transcript": "/home/developer/.claude/projects/-home-developer-console/d778be9d-a8e6-4b88-a419-e8a03e7e9888.jsonl", "usage": 937349}
+{"at": "2026-12-16T14:11:57Z", "band": "early", "ev": "tracked", "item": "18b490c1", "session": "d778be9d"}
+{"at": "2026-12-16T20:33:30Z", "band": "late", "ev": "rearmed", "session": "d778be9d"}
+{"at": "2026-12-16T20:33:30Z", "band": "late", "epoch": 83, "ev": "ordered", "from_off": 2740841384, "session": "d778be9d", "state_md_at": "2026-12-16T20:33:30Z", "threshold": 967000, "to_off": 3159233294, "transcript": "/home/developer/.claude/projects/-home-developer-console/d778be9d-a8e6-4b88-a419-e8a03e7e9888.jsonl", "usage": 965021}
+{"at": "2026-12-16T20:35:23Z", "band": "late", "ev": "tracked", "item": "57d811a6", "session": "d778be9d"}

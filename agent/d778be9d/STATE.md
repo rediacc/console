@@ -1,26 +1,15 @@
-## SESSION d778be9d 2026-12-22T13:01:32Z
+## SESSION d778be9d 2026-12-23T09:19:16Z
 
-Branch 1121-1, main checkout. Operator PRESENT, effort `proof`: the hook asks for no writers, runners, surveys or backlog.
-
-## Operator answers of today
-- 12:38Z: bench portal driver (PA14) BEFORE the automatic start (PA8); one helper agent was allowed for PQ0 only, not needed (already written). Write into the Rulings of PLAN-proof-auto.md at the next gap.
-- Pricing and licensing lease 1776 stays HELD (#6af67f43).
-- The way forward of the ai session is settled between the operator and that session. My advice given to it: land the AI leases one by one, do not gather them in 1780; 1765 stays held (#8bf9e774). 1765's red was the env registry of our own tip, fixed now.
-- Commits are backed up to GitLab automatically: an unpushed branch is a missing CI run, never a missing backup.
-- Website fix 3de59591ef (partner form and directory answer 410 on www.rediacc.com) ships with the NEXT FULL RELEASE, no separate deploy (#239f5d1b).
+Branch 1121-1, main checkout, draft PR #607. The operator is BACK since 08:12Z. Exact state: newest entry of .ci/cache/pause/d778be9d/resume.md (B/ is that folder), read it first.
 
 ## Next action
-1. Road to a push (#863a82bf, #eac34bcb): the direct land of lease d778be9d-1781 runs (log .ci/cache/pause/d778be9d/land-1781.log): secret classes, shared addresses, dead citations, held docs box, layout commit (operator ruling ASKED:2026-12-22T14:00Z: all files at once; OpenTofu 1.13.12 download allowed and done). Then: check:lint 77 findings (#42199a47), two high review findings (#5551b487), actions/create-github-app-token v3.5.0 pin (2 pins), docker digest of private/ai-lab/engine/compose.yml:66, plan binding of PLAN-datastore-migrate-correctness, archive agent/5646b51c, retired terms (#bb082138), watchdog-budget test. Then npm run ci:quick with an empty queue, tick the leases of batches 3008 and 3015 (#9eed78d9), push. Then recheck the 65 set-aside leases, then PA14.
-2. Done on the branch: batches run 57 of the 75 gates without inputs (932baf93b5), env reads and type errors green, generated leftovers c5b4051e37. A second registration of one env name in another shard crashes gen-docs and stops a batch unchecked.
-3. PLAN-proof-auto.md (#1b687786), lead inline: PA14, PA13, PA6, PA7, PA8. Comment fix owed at proof_cycle.py:1222 (2c01283d.2). PA4 waits on lease d778be9d-1778 (entry 3012).
-4. PQ0 14c606fb: lease agent-acf8c1749d6519d01, entry 2999, conflicts in the CLI translation hash file (no land resolver for it); refresh or add the rule. Then PQ3, SU-MB, CL4, C8, B6 for the ai session (#f61e41bf). SF5 21276730: rerun its accept and tick.
-5. Drills: no runner live. Bench ticks owed (#d3f75111), bench defects (#dcb452e8), bench drills left and the 2FA window (#0813150f). VM: #e3615d42 #090359eb #e5f4e4b3.
-6. Lease d778be9d-1781 is mine for these repairs; its four commits are on the branch by cherry-pick.
-7. Side sessions, areas off limits: cyber d778be9d-1776 (complete, held; at release: migration number, detect-wasm test, pricing conflicts go to that session), partners d778be9d-1779, ai d778be9d-1780.
-8. Hostinger: `mail` and `cloud` untouched, restart only 02:00-06:00; NEVER `repo gc --apply` there (#335a40c7). Two leftover commits (#d8c43d5f).
+PUSH before 2026-12-24T00:00Z. Order: land the specialist's gate change (agent a3d542f2e3cd5bbc8, lease d778be9d-1782), then he traces all gates for new receipts; land the passkey sign-in button (agent abd3b0f90175bc7da); land cyber's VAT fix and text fixes if ready by 11:00Z (commits on the present base of 1781, cherry-pick them); generated files, `worklist.py --review-commit d778be9d`, `npm run ci:quick` (B/ciquick-4.log, about 67 min), push, watch the first PR review (#9eed78d9). No exception for check:ci-gate-paths-honest.
+
+## Decided today
+Invitation code, lost passkeys as a security level (4 h, 24 h, admin only), admins confirmed by the owner's passkey: specs in B/invite-decision.md, B/lost-keys-decision.md, B/admin-role-decision.md; build admin first. 2869 of 3558 boxes.
 
 ## Owed ticks
-Never from DEPS-WAIVED lines: licensing 3f55c038 1cd8c75e wait on lease 1776; settings-ui 2d7cd699 8b0c0234 685ca0cd dd264104 on SU6; settings-ui a90c377d b6fbfb36, machine-access 11388dba 2e537492 928bb627 eda27f9c on live runs or prerequisites; PA15 79f53556 partial. C0 d4d893b0 and T0 35db2b2f need their result tables pasted, then a tick.
+PLAN-config-unlock-security.md#dba1b563 after the fixed 20-92 passes on bench, #8d6eb5ae after 2026-12-24T00:26:17Z. live-owed: PLAN-rmcp-agent-grants.md#6a8d35a0 (key leg waits for the lost-passkey path), PLAN-run-animations.md#f16a6148, PLAN-machine-access-approvals.md#2e537492 #928bb627 #eda27f9c, PLAN-free-tier-org-binding.md#e052e907; the rest by `worklist.py --box-audit d778be9d --live-owed`.
 
 ## Big pieces
-Automatic proofs; landing backlog (13 open, 51 set aside); about 257 hand drills; pricing, licensing (due before 2027-01-17), comparison and import in held lease 1776; org-binding takeover FB11-FB14.
+Writers for the three specs; bench deploy and checks of button, sessions, logout, names; self-hosted suites (B/onprem-key-decision.md); OpenBao status for the operator; store gate (#ce21af3a).
