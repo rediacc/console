@@ -229,7 +229,7 @@ interface SceneIssue {
   at: string;
   message: string;
 }
-type Validate = (scene: unknown, options?: { level?: 1 | 2 }) => SceneIssue[];
+type Validate = (scene: unknown, options?: { level?: 1 | 2; strip?: boolean }) => SceneIssue[];
 
 /** Shaped like a kit Scene: an id, a size, and the five lists. */
 function isScene(v: unknown): v is { id: string } {
