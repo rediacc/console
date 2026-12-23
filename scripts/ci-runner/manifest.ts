@@ -3895,6 +3895,7 @@ export const GATES: readonly GateSpec[] = [
       'packages/shared/src/config-schema/sensitivity.ts',
       'packages/shared/src/config-schema/state-schema.ts',
       'packages/shared/src/config-schema/walker.ts',
+      'packages/shared/src/config-slices/*.ts',
       'packages/shared/src/config/**/*.ts',
       'packages/shared/src/config/*.ts',
       'packages/shared/src/e2e/**/*.ts',
