@@ -423,3 +423,15 @@ def test_the_ready_ticks_filter_counts_closed_rows_and_the_comment_says_so():
     assert comment
     assert "`closed`" in comment.group(0)
     assert "--apply-ticks --write" in comment.group(0)
+
+
+# ---- the stop budget of a long-lived test worker (ci:quick of 2026-12-23) -------
+
+
+@pytest.mark.parametrize("round_", [1, 2])
+def test_a_segment_runs_however_old_the_test_process_is(monkeypatch, queued, tmp_path, round_):
+    """Round 1 leaves a spent budget behind, as a worker does after 15 minutes; without the reset of conftest.py round 2 skips the segment and queues nothing."""
+    monkeypatch.setattr(wl_schedred, "refresh_freshness", raising)
+    wl_checks._stop_sched_fresh(sched_ns(tmp_path))
+    assert [c[0] for c in queued.added] == ["scheduled-stale-bug"], round_
+    wl_checks.R._BUDGET["t0"] = -1e9

@@ -4,6 +4,8 @@ A fixture imported into a module and then taken as a parameter of the same name 
 
 from __future__ import annotations
 
+import sys
+
 import pytest
 
 from rediacc_hooks.tests.test_wl_report_inbox import Scratch
@@ -50,3 +52,12 @@ def _no_ambient_away_flag(tmp_path_factory, monkeypatch):
     monkeypatch.setenv(
         "WL_AWAY_STATE", str(tmp_path_factory.getbasetemp() / "away-flag-absent.json")
     )
+
+
+@pytest.fixture(autouse=True)
+def _fresh_stop_budget():
+    """The stop budget starts with the first segment of a process, one stop each. A test worker lives longer than that budget, and a segment past it is skipped without a word, so every test gets a budget of its own."""
+    registry = sys.modules.get("wl_stopregistry")
+    if registry is not None:
+        registry._BUDGET["t0"] = None
+        registry.UNFINISHED.clear()
