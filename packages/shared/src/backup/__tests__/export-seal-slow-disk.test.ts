@@ -17,7 +17,7 @@ vi.mock('node:fs', async (original) => {
 });
 
 const { generateKeyPairSync } = await import('node:crypto');
-const { openFile } = await import('../export-seal');
+const { openFile } = await import('../export-seal.js');
 
 const dir = mkdtempSync(join(tmpdir(), 'rdx-slow-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));

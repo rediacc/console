@@ -45,7 +45,9 @@ vi.mock('../../../cli.js', async () => {
       new Command('rdc')
         .allowUnknownOption()
         .allowExcessArguments()
-        .action(() => act.run()),
+        .action(async () => {
+          await act.run();
+        }),
   };
 });
 

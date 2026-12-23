@@ -295,7 +295,7 @@ const WRITES: Record<string, { args: Args; write: () => Promise<unknown> }> = {
   },
   'machine prune': {
     args: { positionals: { name: 'prod' } },
-    write: () => configService.purgeExpiredArchives(7),
+    write: () => configService.purgeExpiredArchives(),
   },
   'machine repair': {
     args: { positionals: { name: 'prod' } },
