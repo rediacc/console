@@ -7,11 +7,11 @@ import hashlib
 import json
 import pathlib
 import random
+import subprocess
 import zipfile
 from typing import TYPE_CHECKING, Self
 
 import pytest
-from compression import zstd
 
 from rediacc_ci.ops import publish_vulndb as pv
 
@@ -191,7 +191,10 @@ def feed(
 
 def shard(built: pv.Feed, name: str) -> dict:
     (found,) = [s for s in built.shards if s.name == name]
-    return json.loads(zstd.decompress(found.data))
+    done = subprocess.run(
+        ["zstd", "-d", "-q", "-c"], input=found.data, capture_output=True, check=True
+    )
+    return json.loads(done.stdout)
 
 
 def hashes(built: pv.Feed) -> dict[str, str]:
@@ -209,6 +212,25 @@ def test_two_runs_over_one_input_give_one_set_of_shard_hashes() -> None:
     second = feed(shuffled, kev)
     assert hashes(first) == hashes(second)
     assert [s.data for s in first.shards] == [s.data for s in second.shards]
+
+
+def test_a_machine_without_zstd_refuses_with_the_missing_program_named(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    monkeypatch.setenv("PATH", str(tmp_path))
+    with pytest.raises(pv.PublishError, match="zstd is not on PATH"):
+        pv.encode_shard({"kind": "kev"})
+
+
+def test_a_failing_zstd_refuses_instead_of_storing_an_empty_shard(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path
+) -> None:
+    fake = tmp_path / "zstd"
+    fake.write_text("#!/bin/sh\necho 'no space' >&2\nexit 3\n", encoding="utf-8")
+    fake.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path))
+    with pytest.raises(pv.PublishError, match="zstd exited 3: no space"):
+        pv.encode_shard({"kind": "kev"})
 
 
 def test_one_shard_per_os_release_and_the_two_catalogues() -> None:

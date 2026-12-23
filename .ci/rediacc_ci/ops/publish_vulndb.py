@@ -40,8 +40,6 @@ import zipfile
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, NamedTuple
 
-from compression import zstd
-
 from rediacc_ci import log
 from rediacc_ci.core import awscli, https
 from rediacc_ci.ops import publish_models as pm
@@ -263,9 +261,28 @@ def reduce_eol(doc: Mapping[str, Any]) -> tuple[list[dict[str, Any]], dict[str, 
 
 
 def encode_shard(doc: Mapping[str, Any]) -> bytes:
-    """Canonical JSON (sorted keys, no spaces) compressed with zstd: the same document gives the same bytes."""
+    """Canonical JSON (sorted keys, no spaces) compressed with zstd: the same document gives the same bytes.
+
+    The `zstd` program, a declared host tool, does the compression: the stdlib module `compression.zstd` exists only from Python 3.14, and the repository's Python is 3.12. `--single-thread` keeps the bytes independent of the machine's core count, and `--stream-size` puts the content size in the frame header, as a file argument would.
+    """
     raw = json.dumps(doc, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
-    return zstd.compress(raw, level=ZSTD_LEVEL)
+    argv = [
+        "zstd",
+        "-%d" % ZSTD_LEVEL,
+        "--single-thread",
+        "--stream-size=%d" % len(raw),
+        "-q",
+        "-c",
+    ]
+    try:
+        done = subprocess.run(argv, input=raw, capture_output=True, check=False)
+    except FileNotFoundError as exc:
+        raise PublishError("zstd is not on PATH; `./run.sh setup` installs it") from exc
+    if done.returncode != 0:
+        raise PublishError(
+            "zstd exited %d: %s" % (done.returncode, done.stderr.decode(errors="replace").strip())
+        )
+    return done.stdout
 
 
 def build_feed(
