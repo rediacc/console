@@ -1,6 +1,6 @@
 """The TICK line in the writers-now brief, parsed onto the report index row (box T6 of agent/plans/PLAN-tick-tracking.md).
 
-The documented form is the tested form: the TICK example is read straight out of `.claude/commands/writers-now.md`. `wl_report.capture` stores `boxes` on the index row, the five legacy report bodies of round 1104-1 included (through the T1 prose reader).
+The documented form is the tested form: the TICK example is read straight out of `.claude/commands/r-writers.md`. `wl_report.capture` stores `boxes` on the index row, the five legacy report bodies of round 1104-1 included (through the T1 prose reader).
 
 THE CONTROL is the old Report template ("one block per box signature"), which parses to zero boxes.
 """
@@ -14,7 +14,7 @@ from rediacc_hooks.tests import wlfix
 P = wlfix.import_wl("wl_planbox")
 RP = wlfix.import_wl("wl_report")
 REPO = pathlib.Path(__file__).resolve().parents[3]
-DOC = REPO / ".claude" / "commands" / "writers-now.md"
+DOC = REPO / ".claude" / "commands" / "r-writers.md"
 FIX = pathlib.Path(__file__).resolve().parent / "tick_tracking_fixtures" / "planbox"
 LEGACY = {
     "live-proof-ladder": "7692f2db",

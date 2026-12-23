@@ -564,7 +564,7 @@ def rebase_recipe(base, head):
         "REBASE LOCALLY%s" % suffix,
         "==============================================",
         "",
-        "  /branch-rebase %s" % base,
+        "  /r-rebase %s" % base,
         "",
         "    Rebases the console repo AND every submodule carrying a branch of the",
         "    same name, resolving the gitlink conflicts that a plain 'git rebase'",
@@ -2500,7 +2500,7 @@ def run(ev):
         return hookio.ALLOW
 
     receipt_path = "%s/.ci/cache/prepush-receipt.json" % root
-    # A PUSH OF WHAT origin/main ALREADY IS needs no local receipt: GitHub's required CI judged that exact commit before main could move to it. That is the GitLab mirror push of /pr-merge step 6b (operator ruling 2026-10-03, worklist #1cad85a1), whose shape block_push_to_protected_branch admits.
+    # A PUSH OF WHAT origin/main ALREADY IS needs no local receipt: GitHub's required CI judged that exact commit before main could move to it. That is the GitLab mirror push of /r-land step 6b (operator ruling 2026-10-03, worklist #1cad85a1), whose shape block_push_to_protected_branch admits.
     if pushes_only_origin_main(root, pushes):
         return hookio.ALLOW
     tree = pushed_tree(root, pushes)

@@ -27,12 +27,12 @@ THE LEASE ADMISSION (operator order 2026-11-05, PLAN-worktree-lease). An idle le
 
 NO CROSS-TALK with block_protected_files.py, which blocks restore/checkout/rm aimed at the hook files specifically. This guard is about the shared tree in general; that one is about protecting the guards themselves. Both may match a single command, which is fine: the first to fire wins and both messages are true.
 
-THE 2026-10-09 WIDENING (#18c7e53c, operator ruling 2026-10-09: /branch-rebase became AI-invocable, and where something is not covered, a guard covers it instead of the skill's prose). A read-only audit drove 100 spellings through the live pre-bash chain and found these discarding forms answering rc 0: `git checkout -f [<ref>]`, `git checkout <tree-ish> <path>` without a `--`, `git checkout --ours|--theirs <path>`, `git switch -f|--discard-changes`, `git reset --hard|--merge|--keep`, and the autostash family (`--autostash` on rebase, pull and merge, `-c rebase.autoStash=true`, `git config rebase.autoStash true`). Each walked `git` command is now read by `shellscan.git_args`, the way `_destructive_clean` reads a clean, rather than by a regex over the text. The text patterns stay beside the walk, and on a command both match, the text pattern's label still names it, so every refusal recorded before this widening reads as it did.
+THE 2026-10-09 WIDENING (#18c7e53c, operator ruling 2026-10-09: /r-rebase became AI-invocable, and where something is not covered, a guard covers it instead of the skill's prose). A read-only audit drove 100 spellings through the live pre-bash chain and found these discarding forms answering rc 0: `git checkout -f [<ref>]`, `git checkout <tree-ish> <path>` without a `--`, `git checkout --ours|--theirs <path>`, `git switch -f|--discard-changes`, `git reset --hard|--merge|--keep`, and the autostash family (`--autostash` on rebase, pull and merge, `-c rebase.autoStash=true`, `git config rebase.autoStash true`). Each walked `git` command is now read by `shellscan.git_args`, the way `_destructive_clean` reads a clean, rather than by a regex over the text. The text patterns stay beside the walk, and on a command both match, the text pattern's label still names it, so every refusal recorded before this widening reads as it did.
 
 THE 2026-10-09 SECOND WIDENING (#a234b06e). The same audit's B38-B49 still answered rc 0 after the first: `git rm -f`, `git rm --cached -r .`, `git read-tree --reset -u HEAD`, `git checkout-index -f -a`, `git submodule update --init --force` and `git submodule foreach git clean -fd`. Each decision below was measured on git 2.53.0 in a scratch repository holding a modified tracked file, a staged modification, a staged new file and an untracked file, and in a superproject whose submodule held a modified file:
   - `git rm -f` / `--force` lost the modified file; plain `git rm` refused it (rc 1, "has local modifications") and refused the staged one, and `git rm -r <dir>` left the untracked file in it alone. So `-f` is refused and plain `git rm` is not.
   - `git rm --cached -r .` (and a wildcard `--cached`) lost no file content but emptied the shared index (4 entries to 0): every peer's staged new file dropped out, and the whole tree was staged for deletion, which the next commit that reads the index (`git rebase --continue`, a merge commit, `--amend`) records. A `--cached` that is recursive, carries a wildcard or pathspec magic, or reads `--pathspec-from-file` is refused; one literal path stages one deletion and is not.
-  - `git read-tree` replaces the shared index wholesale, and with `-u` the work tree too: `--reset -u HEAD` lost the modified and the staged file, and so did `-m -u HEAD`, so `-u` is no protection. No session flow runs it (neither /branch-rebase nor /pr-merge does), and the index-only spelling a session needs is `git reset`. Refused unless it is `-n`/`--dry-run`, or writes a private index without `-u`: `--index-output=<file>` or a command-line `GIT_INDEX_FILE=<file>`, where the file is known and no git directory's own (#294a24a0).
+  - `git read-tree` replaces the shared index wholesale, and with `-u` the work tree too: `--reset -u HEAD` lost the modified and the staged file, and so did `-m -u HEAD`, so `-u` is no protection. No session flow runs it (neither /r-rebase nor /r-land does), and the index-only spelling a session needs is `git reset`. Refused unless it is `-n`/`--dry-run`, or writes a private index without `-u`: `--index-output=<file>` or a command-line `GIT_INDEX_FILE=<file>`, where the file is known and no git directory's own (#294a24a0).
   - `git checkout-index -f` lost the modified file; without `-f` git skipped it ("already exists", rc 1). `-f` is refused unless `--temp` or a `--prefix` outside the repository sends the files elsewhere, which is the documented export idiom.
   - `git mv -f` lost the modified destination; plain `git mv` refused ("destination exists", rc 128). The class sibling found by this sweep.
   - `git submodule update --force` / `-f` and `git submodule deinit -f` lost the submodule's modified file; without it git refused (rc 1 and rc 128). The script's own loop reads `-f|--force` by exact spelling and only before the first operand (`--forc` and `update sm --force` are usage errors that run nothing), and the guard reads it the same way. `git submodule--helper update|deinit`, the parse-options helper the script calls, takes the same `--force` and is read by git's prefix rules.
@@ -161,9 +161,9 @@ LEASE_HELD = (
     "but these are not (the rules `./run.sh worktree gc` keeps a tree by):\n%s"
 )
 
-# The operator ruling every note below cites. The hook is the guarantee; the /branch-rebase prose only describes it.
+# The operator ruling every note below cites. The hook is the guarantee; the /r-rebase prose only describes it.
 RULING = (
-    "Operator ruling 2026-10-09: /branch-rebase is AI-invocable, and what its prose forbids a "
+    "Operator ruling 2026-10-09: /r-rebase is AI-invocable, and what its prose forbids a "
     "guard refuses, because a rule in a skill is not recalled at the one second it matters "
     "and a hook is."
 )
@@ -192,7 +192,7 @@ NOTES = {
         "On a conflicted path this keeps ONE side and drops the other. On a submodule gitlink "
         "(`UU private/<sm>`) both sides are wrong: `--ours` drops the branch's submodule work "
         "and `--theirs` pins a commit the submodule rebase orphaned (.claude/commands/"
-        "branch-rebase.md, step 3). Pick by ancestry with `git ls-files -u <path>` and "
+        "r-rebase.md, step 3). Pick by ancestry with `git ls-files -u <path>` and "
         "`git -C <sm> merge-base --is-ancestor`, set it with `git -C <sm> checkout <sha>`, "
         "then `git add <sm>`; for a file, edit the merged result and `git add` it."
     ),
@@ -251,7 +251,7 @@ NOTES = {
     "git submodule --force": (
         "`git submodule update --force` and `deinit --force` throw away the submodule's "
         "uncommitted changes (`git help submodule`); without it git refuses over them. "
-        "`git submodule update --init --recursive`, which /pr-merge runs, stays allowed."
+        "`git submodule update --init --recursive`, which /r-land runs, stays allowed."
     ),
     "git submodule foreach": (
         "`foreach` runs its command in every submodule, so the command is judged as if run "

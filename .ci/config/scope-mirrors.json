@@ -73,7 +73,7 @@
           "mode": "terms"
         },
         {
-          "path": ".claude/commands/landing.md",
+          "path": ".claude/commands/r-land.md",
           "mode": "terms"
         },
         {
@@ -83,7 +83,7 @@
       ]
     },
     "pr.ff-fallback": {
-      "sha": "ddf84f9d56ab",
+      "sha": "04868a23cd4c",
       "atoms": [
         ":main`",
         "CI Complete",
@@ -98,7 +98,7 @@
           "mode": "terms"
         },
         {
-          "path": ".claude/commands/landing.md",
+          "path": ".claude/commands/r-land.md",
           "mode": "terms"
         }
       ]
@@ -119,7 +119,7 @@
           "mode": "terms"
         },
         {
-          "path": ".claude/commands/landing.md",
+          "path": ".claude/commands/r-land.md",
           "mode": "terms"
         },
         {
@@ -143,7 +143,7 @@
       ],
       "mirrors": [
         {
-          "path": ".claude/commands/landing.md",
+          "path": ".claude/commands/r-land.md",
           "mode": "terms"
         },
         {
@@ -170,7 +170,7 @@
           "mode": "terms"
         },
         {
-          "path": ".claude/commands/landing.md",
+          "path": ".claude/commands/r-land.md",
           "mode": "terms"
         },
         {
@@ -202,7 +202,7 @@
       ],
       "mirrors": [
         {
-          "path": ".claude/commands/landing.md",
+          "path": ".claude/commands/r-land.md",
           "mode": "ref"
         }
       ]
@@ -219,14 +219,14 @@
       ],
       "mirrors": [
         {
-          "path": ".claude/commands/landing.md",
+          "path": ".claude/commands/r-land.md",
           "mode": "ref"
         }
       ]
     },
     "pr.submodule-branch-name": {
       "canonical": ".claude/agents/pr-babysitter.md",
-      "sha": "0eaed17156e5",
+      "sha": "b6dbc317c240",
       "atoms": [
         "named exactly like the console branch",
         "Submodule Branches"
@@ -236,7 +236,7 @@
       ],
       "mirrors": [
         {
-          "path": ".claude/commands/landing.md",
+          "path": ".claude/commands/r-land.md",
           "mode": "ref"
         }
       ]
@@ -254,13 +254,13 @@
       ],
       "mirrors": [
         {
-          "path": ".claude/commands/landing.md",
+          "path": ".claude/commands/r-land.md",
           "mode": "ref"
         }
       ]
     },
     "pr.review-answer": {
-      "canonical": ".claude/commands/landing.md",
+      "canonical": ".claude/commands/r-land.md",
       "sha": "8dda3d47e460",
       "atoms": [
         "The PR review is waited on, then answered",

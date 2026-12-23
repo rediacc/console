@@ -203,7 +203,7 @@ def control_loop_state(tmp, wl_prscope, wl_ci, wl_checks):
     ddone = loop(wl_prscope, wl_ci, main, record, done_nodes, branches={})
     text, block = wl_checks.loop_next_text(ddone, str(main), {}, False)
     check("development: the landing PR is read open", ddone.landing_open, True)
-    check("development: a finished draft is not offered the merge", "/pr-merge here" in text, True)
+    check("development: a finished draft is not offered the merge", "/r-land here" in text, True)
     check("development: the merge wait does not block", block, False)
     text, block = wl_checks.loop_next_text(
         dataclasses.replace(ddone, role=""), str(main), {}, False

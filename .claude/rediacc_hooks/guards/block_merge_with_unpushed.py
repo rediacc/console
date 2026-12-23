@@ -24,7 +24,7 @@ __getattr__ = tables("block_merge_with_unpushed", "EDGE_CASES", "ENVS")
 CHAIN = "pre-bash"
 ORDER = 27
 
-# On `main` there is no feature branch to strand, and /pr-merge deliberately ends there; without this arm the guard refuses the last step of the sanctioned landing sequence.
+# On `main` there is no feature branch to strand, and /r-land deliberately ends there; without this arm the guard refuses the last step of the sanctioned landing sequence.
 DEFECT = ('if branch == "main":', "if False:")
 
 
@@ -132,7 +132,7 @@ def run(ev):
     tree, branch = _judged_branch(root, runs)
     if branch is None or branch == "":
         return hookio.ALLOW
-    # On `main` there is no feature branch to strand, and /pr-merge deliberately ends there.
+    # On `main` there is no feature branch to strand, and /r-land deliberately ends there.
     if branch == "main":
         return hookio.ALLOW
 

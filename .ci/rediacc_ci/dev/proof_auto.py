@@ -4,7 +4,7 @@
 
 LEVEL. Runs start by themselves only at `effort: proof` in agent/plans/QUEUE.md (operator ruling ASKED:2026-12-22T09:54Z).
 
-PAUSE. The marker `/pause` writes (`<git-common-dir>/rediacc-stop-off.json`) refuses on its own, whatever it holds and whatever the `effort:` line says. The common dir is shared, so a pause in any checkout counts in every one.
+PAUSE. The marker `/r-pause` writes (`<git-common-dir>/rediacc-stop-off.json`) refuses on its own, whatever it holds and whatever the `effort:` line says. The common dir is shared, so a pause in any checkout counts in every one.
 
 The one None that passes is the age of the last cycle, which means that no cycle has run yet.
 

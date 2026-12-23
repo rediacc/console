@@ -10,7 +10,7 @@ THE SAME ACT IN EVERY FORM, all found by `commit_policy.branch_creations` on the
   push <remote> <src>:<new>, push -u <remote> <new>
   gh pr create --head <other>, gh api .../git/refs -X POST
 
-A LOCAL creation is allowed only when all of these hold: the checkout is on `main`; no live branch exists (a branch whose PR merged stays live until its remote branch is deleted, box M6 of PLAN-plan-per-pr-loop, operator ruling 2026-10-02: one live branch around the clock, the next cut only after the previous merged AND was deleted); the name is today's `MMDD-(MAX+1)`, MAX taken over consumed PR heads, local and remote-tracking names (the computation `block_nonstandard_branch_name`'s message teaches). In a SUBMODULE the name must instead equal the console's current branch (the coordinated rule `/pr-merge` matches on), and no other live branch may exist there.
+A LOCAL creation is allowed only when all of these hold: the checkout is on `main`; no live branch exists (a branch whose PR merged stays live until its remote branch is deleted, box M6 of PLAN-plan-per-pr-loop, operator ruling 2026-10-02: one live branch around the clock, the next cut only after the previous merged AND was deleted); the name is today's `MMDD-(MAX+1)`, MAX taken over consumed PR heads, local and remote-tracking names (the computation `block_nonstandard_branch_name`'s message teaches). In a SUBMODULE the name must instead equal the console's current branch (the coordinated rule `/r-land` matches on), and no other live branch may exist there.
 
 A REMOTE name (push, `gh pr create --head`, a `git/refs` POST) is allowed only when it is the repository's current branch. `main` is `block_push_to_protected_branch`'s business, not this guard's.
 

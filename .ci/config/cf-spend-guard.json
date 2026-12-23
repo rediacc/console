@@ -21,7 +21,7 @@
       "r2_storage": {
         "limit": 5000000000000,
         "unit": "bytes",
-        "why": "R2 storage, 5 TB (decimal). Operator /ask 2026-10-30 \"let's make it 5TB\": hostinger backups (171 GB stored, 500 GB quota) took the account to 409 GB against the old 200 GB alert. Spend basis: at the R2 Standard rate of $0.015 per GB-month, a full 5 TB is about $75 a month, against about $2 a month for the retained release folders the old 200 GB figure was sized around."
+        "why": "R2 storage, 5 TB (decimal). Operator /r-ask 2026-10-30 \"let's make it 5TB\": hostinger backups (171 GB stored, 500 GB quota) took the account to 409 GB against the old 200 GB alert. Spend basis: at the R2 Standard rate of $0.015 per GB-month, a full 5 TB is about $75 a month, against about $2 a month for the retained release folders the old 200 GB figure was sized around."
       },
       "r2_class_a_operations": {
         "limit": 2000000,
@@ -86,7 +86,7 @@
     "r2_class_b_month": 20000000,
     "d1_storage_bytes": 4000000000
   },
-  "report_reason": "r2_storage_bytes: 5 TB, operator /ask 2026-10-30 \"let's make it 5TB\" (the same value as notifications.r2_storage.limit). containers_*: per Containers application (one proxy target). Each per-metric ceiling alone is about 50 USD a month (20M GiB-seconds x 0.0000025 = 50 USD; 2.5M vCPU-seconds x 0.00002 = 50 USD), so the two together could reach 100 USD; containers_target_usd_month is the ~$50/target ruling in dollars, memory plus vCPU together, and bounds the pair; containers_total_usd_month is 7 targets x 50 USD = 350 USD. Operator ruling ASKED:2026-10-26T16:35Z, \"Raise to ~$50/target\".",
+  "report_reason": "r2_storage_bytes: 5 TB, operator /r-ask 2026-10-30 \"let's make it 5TB\" (the same value as notifications.r2_storage.limit). containers_*: per Containers application (one proxy target). Each per-metric ceiling alone is about 50 USD a month (20M GiB-seconds x 0.0000025 = 50 USD; 2.5M vCPU-seconds x 0.00002 = 50 USD), so the two together could reach 100 USD; containers_target_usd_month is the ~$50/target ruling in dollars, memory plus vCPU together, and bounds the pair; containers_total_usd_month is 7 targets x 50 USD = 350 USD. Operator ruling ASKED:2026-10-26T16:35Z, \"Raise to ~$50/target\".",
   "report_bench_reason": "containers_bench_target_usd_month replaces containers_target_usd_month for a bench proxy application (the one regions.json names as a `bench.proxyWorkerName`, plus `-orgexecutor`): 10 USD a month, a fifth of a production target, so a stuck rehearsal executor is an OVER line (PLAN-multi-region-bench D2).",
   "worker_observability": {
     "sampling_ceiling": 1,

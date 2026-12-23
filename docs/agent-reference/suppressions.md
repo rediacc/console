@@ -144,7 +144,7 @@ prophylactic as much as reactive — it constrains what npm may resolve *tomorro
 checkout, so a verdict can only change in the same commit that changes the repo. No probe may consult a registry, publish date, or version comparison — that is what the `.ci/config/release-age.json` deferral exists to prevent elsewhere.
 
 **The merged-PR ledger.** `pr-conditions` stays offline by reading `.ci/config/merged-prs.json`, a committed record (`{"format": 1, "refreshed_at", "prs": {"owner/repo#N": {"mergedAt"}}}`), so its verdict moves only with a commit. `npm run check:ci-pr-condition-ledger` (`scripts/gates/check-pr-condition-ledger.ts`) is the online half and asks GitHub about every PR a clause names plus every PR the ledger records.
-It fails when a clause-named PR merged and the ledger does not say so, and when a recorded row disagrees with GitHub. `--refresh` writes the merged PRs and stamps `refreshed_at`, refusing to write anything when a query went unanswered; `/pr-merge` runs it when it cuts the next branch, which turns `pr-conditions` red on every hold that just became liftable.
+It fails when a clause-named PR merged and the ledger does not say so, and when a recorded row disagrees with GitHub. `--refresh` writes the merged PRs and stamps `refreshed_at`, refusing to write anything when a query went unanswered; `/r-land` runs it when it cuts the next branch, which turns `pr-conditions` red on every hold that just became liftable.
 With no token the online gate skips loudly on a workstation and fails in CI; a 401, 403 or 429 is the same; a network error or a 5xx is a `::warning`, exit 0, and every PR it could not ask is printed as UNCHECKED.
 
 ### Adding / extending

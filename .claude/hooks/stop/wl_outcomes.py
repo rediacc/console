@@ -6,7 +6,7 @@ EVERY EMISSION GETS AN ID. A check that fires on a stop becomes one pending entr
 
 THE FOLLOW-UP IS CLASSIFIED within WINDOW_STOPS stops (operator ruling: "A commit or tick naming the item, within 3 stops"):
   `work`       a worklist tick or lease, a plan tick (the plan file moved) or a commit touching what the check named after it fired; a check that names nothing takes any of this session's ticks or leases, or any commit on HEAD since it fired (a commit carries no session id, so another session's counts);
-  `overruled`  the operator lowered the effort level so the key is quieter now, answered a demotion /ask for the key, or the check's claim was refuted at emission (every item it named was already closed);
+  `overruled`  the operator lowered the effort level so the key is quieter now, answered a demotion /r-ask for the key, or the check's claim was refuted at emission (every item it named was already closed);
   `paperwork`  the window closed and only a status reply (a `## Remaining` section) or a STATE.md rewrite followed;
   `expired`    the window closed with neither.
 A classified emission becomes one row of agent/ledgers/effort-outcomes.jsonl. Operator actions are rows of their own (`kind: operator`, `strong: true`). A row also carries `miss`: a CI red or a review finding (MISS_KEYS) fired after it inside the window, which is how a demoted key that should have spoken is found (wl_effort_tune).
@@ -334,7 +334,7 @@ def _judge_rows(worklist, me8, since_ts):
 
 
 def _answers_since(root, since):
-    """[(key, row)] for operator /ask answers recorded after `since` that accept a demotion: the operator overruling that check."""
+    """[(key, row)] for operator /r-ask answers recorded after `since` that accept a demotion: the operator overruling that check."""
     return [
         (str(row.get("key") or ""), row)
         for row in read_rows(proposals_path(root))

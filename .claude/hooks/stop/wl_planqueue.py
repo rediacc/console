@@ -1,4 +1,4 @@
-"""wl_planqueue: the format of `agent/plans/QUEUE.md` and the render of its generated half (operator rulings, /ask 2026-10-02, worklist #0f45b81d).
+"""wl_planqueue: the format of `agent/plans/QUEUE.md` and the render of its generated half (operator rulings, /r-ask 2026-10-02, worklist #0f45b81d).
 
 THE FILE HAS TWO LISTS.
 `## Promoted` is the operator's hand-ordered list: it comes first, in its own order, and no tool adds, reorders or edits its entries.

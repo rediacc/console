@@ -9,7 +9,7 @@ allowed-tools: Bash(.claude/hooks/stop/worklist.py --list --open:*), Bash(git br
 - Branch (this tree): !`git branch --show-current`
 - Branch (landing tree, from the `rediacc-landing.json` record under the git common dir): !`./run.sh worktree landing --status`
 - UTC now: !`date -u +%Y-%m-%dT%H:%MZ`
-- Open worklist items (`[?]` = already parked for you, `[ ]` = open work): !`.claude/hooks/stop/worklist.py --list --open 2>&1 | head -40`
+- Open worklist items (`[?]` = already parked for the operator, `[ ]` = open work): !`.claude/hooks/stop/worklist.py --list --open 2>&1 | head -40`
 - Round log with DECISIONS awaiting veto: !`ls -t ~/.claude/projects/$(pwd | sed 's/[^A-Za-z0-9]/-/g')/reports/pr-babysit-*.md 2>&1 | head -1`
 - DECISIONS recorded in it: !`f=$(ls -t ~/.claude/projects/$(pwd | sed 's/[^A-Za-z0-9]/-/g')/reports/pr-babysit-*.md 2>/dev/null | head -1); [ -n "$f" ] && grep -cE '^- (DECISION|[0-9]{4}-[0-9]{2}-[0-9]{2} OPERATOR RULING)' "$f" 2>/dev/null || echo 0`
 
@@ -32,9 +32,9 @@ If `$ARGUMENTS` is non-empty, keep only items matching it (substring, item id, o
 
 ### 2. Filter to what is genuinely the operator's
 
-Ask ONLY where the answer changes what happens next AND the call is not yours: product intent, risk acceptance, packaging, anything outward-facing or irreversible, and any veto of an autonomous gate/suppression decision.
+Ask ONLY where the answer changes what happens next AND the call is not the session's: product intent, risk acceptance, packaging, anything outward-facing or irreversible, and any veto of an autonomous gate/suppression decision.
 
-**Do not ask** what the code, the request, or a sensible default already settles. A question you could answer by running something is not a decision. It is a task, so go run it. Over-asking is the failure mode this repo already has thirty deferrals of; this command must not manufacture more.
+**Do not ask** what the code, the request, or a sensible default already settles. A question that running something answers is not a decision. It is a task, so go run it. Over-asking is the failure mode this repo already has thirty deferrals of; this command must not manufacture more.
 
 If nothing survives the filter, say so in one line and stop. That is a valid, common outcome and it is much better than inventing a question.
 
@@ -50,7 +50,7 @@ answered rather than dumping everything.
 the sane choice.
 - Each option's description carries the CONSEQUENCE, not a restatement of the
 label: what ships, what breaks, what it costs, what it forecloses.
-- Include the real alternative you rejected as an option, described fairly. A
+- Include the real alternative the session rejected as an option, described fairly. A
 veto is only meaningful when the thing being vetoed is on the ballot.
 - For a `[?]`, the DEFAULT must appear as an option, marked as the default.
 - Where a concrete artifact would decide it (a diff, two competing snippets, a

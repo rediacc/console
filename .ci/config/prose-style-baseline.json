@@ -15,14 +15,14 @@
   "that shrank by 29 can still hide one brand-new violation. Comparing sizes is not",
   "the same claim as diffing the sets."
  ],
- "count": 2092,
- "files": 571,
+ "count": 2063,
+ "files": 565,
  "by_rule": {
-  "R1": 948,
-  "R11": 98,
+  "R1": 922,
+  "R11": 96,
   "R18": 1,
   "R19": 21,
-  "R2": 629,
+  "R2": 628,
   "R7": 395
  },
  "findings": {
@@ -1046,47 +1046,9 @@
     "8d48654ac4bff24d"
    ]
   },
-  ".claude/commands/ask.md": {
-   "R1": [
-    "21144a466597a8eb",
-    "611ac198b5778002",
-    "ab441273c2795ee7",
-    "b5269ee2f8ad89e8"
-   ]
-  },
-  ".claude/commands/branch-rebase.md": {
-   "R1": [
-    "00b0446ecb19f17b",
-    "07e0860c05e0901f",
-    "11339133990a8d34",
-    "237fe0a3ec60243e",
-    "7882a61eff084c60",
-    "873c6f53ff0f951c",
-    "8dc1ef3bfff81348",
-    "90021d9e91a42d28",
-    "a02fceb63408e01b",
-    "a572fbea15b4a10c",
-    "adbf6102da59810e",
-    "c0aae161cf224e51"
-   ],
-   "R11": [
-    "44dd8e72dfcf120e",
-    "b14444b433d245f1"
-   ]
-  },
   ".claude/commands/handoff.md": {
    "R1": [
     "bc3eb2f21c7ac194"
-   ]
-  },
-  ".claude/commands/standing-orders.md": {
-   "R1": [
-    "18afe88e784ff6ad",
-    "474ed12e6fd7684e",
-    "51e1e579789bbac1",
-    "5d3cf51c8460726d",
-    "bf7606371e978bf3",
-    "caaa42a8ca367c21"
    ]
   },
   ".claude/hooks/context/band-notice.py": {
@@ -1674,13 +1636,6 @@
   ".claude/skills/ci-watch/incidents.md": {
    "R1": [
     "7ea578fe49cddaa4"
-   ]
-  },
-  ".claude/skills/migrate/SKILL.md": {
-   "R1": [
-    "4309d0c1d46568bd",
-    "a4540b9ba706985b",
-    "c4aea47ae67e44e9"
    ]
   },
   ".claude/skills/pr-epics/SKILL.md": {
@@ -4232,11 +4187,6 @@
     "551a870276e0a0b3"
    ]
   },
-  "packages/www/src/content/docs/en/blackout.md": {
-   "R1": [
-    "05b4526cf60521ca"
-   ]
-  },
   "packages/www/src/content/docs/en/cross-backup.md": {
    "R1": [
     "7ff5338c95a360f8"
@@ -4257,11 +4207,6 @@
   "packages/www/src/content/docs/en/time-travel-recovery.md": {
    "R1": [
     "8c8dbda056ff638d"
-   ]
-  },
-  "packages/www/src/content/docs/en/zero-cost-backup.md": {
-   "R2": [
-    "6b5375cb06290a29"
    ]
   },
   "packages/www/src/plugins/heading-anchors.mjs": {

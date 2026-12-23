@@ -1164,7 +1164,7 @@ def main(argv=None):
     # A DISPATCHED RUN IS NOT IN THE BRANCH ROLLUP, and that is why this branch exists. Measured 2026-08-26 on Release run 32968110599 (v1.3.1, head 1c006e53): the REST check-runs API for that exact commit showed `in_progress Tag & Release`, while the GraphQL statusCheckRollup for refs/heads/main returned 81 contexts, state SUCCESS, NONE in flight, and no Tag & Release among them.
     # So `--wait --ref main` printed "GREEN ... every context succeeded or was skipped" and exited 0 while the release was mid-flight -- twice, including with --until-final.
     #
-    # That is the worst shape of wrong: /pr-merge step 5 tells the operator to watch the release land exactly that way, so the documented procedure could certify a release that had not run. The obvious CLI alternative is banned by block-adhoc-sanctioned.sh (it dropped 4/4 in one campaign and has exited 1 mid-run), which left NO working instrument for that step at all.
+    # That is the worst shape of wrong: /r-land step 5 tells the operator to watch the release land exactly that way, so the documented procedure could certify a release that had not run. The obvious CLI alternative is banned by block-adhoc-sanctioned.sh (it dropped 4/4 in one campaign and has exited 1 mid-run), which left NO working instrument for that step at all.
     if args.run:
         return _trace_run(root, args.run, args.wait, args.timeout, args.json)
 
@@ -1626,7 +1626,7 @@ def _branch_name(ref):
 RUNS_EVENTS = ("", "push", "pull_request", "schedule", "workflow_dispatch")
 
 
-#: Every workflow file under this, by stem, file and top-level `name:`, so `--runs --workflow` takes any spelling of any workflow (the Release to Edge dispatch `/pr-merge` step 5 looks up, a pins-soaked dispatch), not only the scheduled ones wl_schedred discovers.
+#: Every workflow file under this, by stem, file and top-level `name:`, so `--runs --workflow` takes any spelling of any workflow (the Release to Edge dispatch `/r-land` step 5 looks up, a pins-soaked dispatch), not only the scheduled ones wl_schedred discovers.
 WORKFLOW_DIR = pathlib.Path(".github") / "workflows"
 _TOP_NAME = re.compile(r"^name:[ \t]*(\S[^\n]*?)[ \t]*$", re.MULTILINE)
 

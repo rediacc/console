@@ -155,7 +155,7 @@ def test_armed_seeds_are_capped_with_a_more_seed_naming_armed_list(repo):
 
 def test_the_skill_and_the_plan_records_name_the_armed_step(wl):
     root = pathlib.Path(__file__).resolve().parents[3]
-    skill = (root / ".claude" / "commands" / "writers-now.md").read_text(encoding="utf-8")
+    skill = (root / ".claude" / "commands" / "r-writers.md").read_text(encoding="utf-8")
     assert "--arm-from-survey" in skill
     assert "## Armed" in skill
     docs = (root / "docs" / "agent-reference" / "plan-records.md").read_text(encoding="utf-8")

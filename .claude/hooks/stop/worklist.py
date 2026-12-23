@@ -645,7 +645,7 @@ def main():
     # _local_project_start, NOT C.project_start: this line runs BEFORE the _BROKEN fail-closed emit below, so touching a sibling here would raise out of _BrokenModule and crash the hook with nothing on stdout -- which the harness reads as ALLOW. Same reason _local_worklist_path exists.
     worklist = _local_worklist_path(_local_project_start(event))
     if _effort_off(_local_project_start(event)):
-        # OPERATOR ORDER 2026-12-09 (#5fdb441a): `effort: off` in agent/plans/QUEUE.md means the Stop hook is off, so it exits at once with one line and runs no check, the FLOOR included. Only `/pause` or an operator order sets it; `effort=on` turns every check back on.
+        # OPERATOR ORDER 2026-12-09 (#5fdb441a): `effort: off` in agent/plans/QUEUE.md means the Stop hook is off, so it exits at once with one line and runs no check, the FLOOR included. Only `/r-pause` or an operator order sets it; `effort=on` turns every check back on.
         _emit(
             {"systemMessage": "Stop hook off (effort: off in agent/plans/QUEUE.md); no check ran."}
         )

@@ -1,6 +1,6 @@
 """block_short_wake_timeout's suggested arm keeps the --minutes the call named (review 54be2d91.1).
 
-An arm without --minutes sleeps only until the next /writers-now round is due (`wl_wake._writers_now_due_in`), so a suggestion that dropped `--minutes 30` because 30 equals WAKE_DEFAULT_MIN armed a timer that fired after 1 minute (2026-12-03, task bwvmr28s1). These rows drive the guard through dispatch.py and read the refusal text.
+An arm without --minutes sleeps only until the next /r-writers round is due (`wl_wake._writers_now_due_in`), so a suggestion that dropped `--minutes 30` because 30 equals WAKE_DEFAULT_MIN armed a timer that fired after 1 minute (2026-12-03, task bwvmr28s1). These rows drive the guard through dispatch.py and read the refusal text.
 """
 
 import json

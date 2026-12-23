@@ -478,7 +478,7 @@ def test_warn_stale_index(tmp_path):
     block.done()
 
 
-# --- block_nonstandard_branch_name: the MMDD-N rule is THIS checkout's convention ------ Needs REAL repos, because the exemption resolves the `-C`/`cd` target with `git rev-parse --show-toplevel`. Found 2026-09-24 restoring branches in a different project with `git -C <that repo> branch chore/...`: the rule refused them. A nested repo under the checkout (a submodule) keeps the rule, because /pr-merge matches coordinated names there.
+# --- block_nonstandard_branch_name: the MMDD-N rule is THIS checkout's convention ------ Needs REAL repos, because the exemption resolves the `-C`/`cd` target with `git rev-parse --show-toplevel`. Found 2026-09-24 restoring branches in a different project with `git -C <that repo> branch chore/...`: the rule refused them. A nested repo under the checkout (a submodule) keeps the rule, because /r-land matches coordinated names there.
 @pytest.mark.xdist_group("hooks-fixtures")
 def test_block_nonstandard_branch_name_other_project(tmp_path):
     block = hookblocks.Block("branch-name-other-project")

@@ -750,7 +750,7 @@ def test_207_an_owner_with_items_is_enriched_not_duplicated(wl):
         "the plan half of the enriched row was lost: %s" % row[0]
     )
 
-    # AND THE HUMAN-READABLE RENDERER SAYS BOTH. The JSON above is what /migrate reads; this is what the operator reads, and it had its own item_desc branch to get wrong.
+    # AND THE HUMAN-READABLE RENDERER SAYS BOTH. The JSON above is what /r-migrate reads; this is what the operator reads, and it had its own item_desc branch to get wrong.
     out = mig(wl, "--candidates")
     assert out.count("  cafe1234  ") == 1, "the prefix is printed twice:\n%s" % out
     assert "PLAN agent/plans/PLAN-same-owner.md  [ready]  2 open / 1 ticked" in out, (
@@ -880,7 +880,7 @@ def test_210_plan_adoption_refuses_a_finished_or_box_free_plan(wl):
 
 
 def test_211_migrate_all_moves_every_idle_candidate_and_never_a_live_one(wl):
-    """`--all` is the sweep /writers-now step 0a runs (operator order 2026-12-01): every idle session's work becomes this session's in one command.
+    """`--all` is the sweep /r-writers step 0a runs (operator order 2026-12-01): every idle session's work becomes this session's in one command.
 
     The live peer is the control: without it, a verb that ignored liveness would pass the two idle assertions too.
     """
@@ -945,7 +945,7 @@ def test_213_migrate_all_refuses_an_unknown_flag(wl):
 
 
 def test_214_a_named_move_checks_every_argument_before_it_moves_anything(wl):
-    """Review finding ab0c340e.1: /writers-now allows `--migrate * --all --plans`, and the wildcard spans spaces.
+    """Review finding ab0c340e.1: /r-writers allows `--migrate * --all --plans`, and the wildcard spans spaces.
 
     `--migrate <me> <prefix> --all --plans` matches that rule. Checked one argument at a time, the named prefix moved before `--all` was refused, so the narrowed rule still let a per-prefix move through with no question. The control is the same peer named alone, which moves.
     """

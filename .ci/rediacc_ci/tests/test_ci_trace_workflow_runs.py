@@ -1,6 +1,6 @@
 """ci-trace.py reads the runs of ANY workflow, not only Console CI (worklist #ff7812f9).
 
-After a merge `/pr-merge` step 5 must find the CD - Release to Edge dispatch run for the merged SHA, and the read guard refuses the raw runs list while `--runs` listed Console CI only. A pins-soaked workflow_dispatch run (39902213758, PLAN-pins-command.md T11) was invisible to `--scheduled`, and `--scheduled --workflow ops-pins-soaked --run 39902213758 --wait` dropped `--run` and `--wait` without a word. Every case here drives the real `main()` with the GitHub reads faked: `_fetcher` for the runs listings, `_run_snapshot` for one run, and a recording `wl_schedred` in `sys.modules`.
+After a merge `/r-land` step 5 must find the CD - Release to Edge dispatch run for the merged SHA, and the read guard refuses the raw runs list while `--runs` listed Console CI only. A pins-soaked workflow_dispatch run (39902213758, PLAN-pins-command.md T11) was invisible to `--scheduled`, and `--scheduled --workflow ops-pins-soaked --run 39902213758 --wait` dropped `--run` and `--wait` without a word. Every case here drives the real `main()` with the GitHub reads faked: `_fetcher` for the runs listings, `_run_snapshot` for one run, and a recording `wl_schedred` in `sys.modules`.
 """
 
 import importlib.util

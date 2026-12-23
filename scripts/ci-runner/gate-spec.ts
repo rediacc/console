@@ -141,7 +141,7 @@ export interface GateSpec {
    */
   budgetS?: number;
   /**
-   * CI-ONLY: never run by the local pre-push lane, even when the change set touches it, and so never recorded as `droppedTouched` for the push guard. CI still runs it in its own workflow step. The value is the reason, which must say why the gate cannot run reliably beside the rest of ci:quick and where CI runs it. Requires `slow`. Operator ruling 2026-10-06 (/ask) for check:test:tutorial-player.
+   * CI-ONLY: never run by the local pre-push lane, even when the change set touches it, and so never recorded as `droppedTouched` for the push guard. CI still runs it in its own workflow step. The value is the reason, which must say why the gate cannot run reliably beside the rest of ci:quick and where CI runs it. Requires `slow`. Operator ruling 2026-10-06 (/r-ask) for check:test:tutorial-player.
    */
   ciOnly?: string;
   /** Leaf commands this gate ultimately executes. The parity oracle compares

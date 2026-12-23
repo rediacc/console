@@ -3645,8 +3645,7 @@ def lease_branch_cases():
     cases.append(
         (
             True,
-            "/branch-rebase %s" % live in err
-            and "rebase-proof <that snapshot> origin/%s" % live in err,
+            "/r-rebase %s" % live in err and "rebase-proof <that snapshot> origin/%s" % live in err,
             "LEASE: the recipe and the proof name the lease's base, not main",
         )
     )

@@ -5,7 +5,7 @@ THE PROBLEM, in the operator's words: "I don't know why you ask this question on
 They are right that the document is not enough. Anthropic's own guidance says so: "CLAUDE.md content is delivered as a user message after the system prompt, not as part of the system prompt itself... there's no guarantee of strict compliance", and "If the instruction is something that must run at a specific point... write it as a hook instead. Hooks execute as shell commands at
 fixed lifecycle events and apply regardless of what Claude decides to do." So this is a hook.
 
-WHAT IT REFUSES, and nothing more: a PERMISSION-SEEKING question about committing, branching, pushing, opening a PR or merging, OR a routing question about where a task's work should happen (new worktree, a lease, or the current checkout). The lead stays in the main checkout and writers get leases through /writers-now (agent/plans/PLAN-worktree-lease.md Design 6), so the routing question stays settled now that a lease exists. CLAUDE.md settles all of those the same way -- "verified work is committed right away, in small reviewable commits on the single current branch" (session default 1, 2026-09-25), "ask for the big-bang, not for permission to
+WHAT IT REFUSES, and nothing more: a PERMISSION-SEEKING question about committing, branching, pushing, opening a PR or merging, OR a routing question about where a task's work should happen (new worktree, a lease, or the current checkout). The lead stays in the main checkout and writers get leases through /r-writers (agent/plans/PLAN-worktree-lease.md Design 6), so the routing question stays settled now that a lease exists. CLAUDE.md settles all of those the same way -- "verified work is committed right away, in small reviewable commits on the single current branch" (session default 1, 2026-09-25), "ask for the big-bang, not for permission to
 patch one thing", and (2026-09-16, live) "[a worktree/branch routing question] shouldn't have asked ... it has big-bang answering usually" -- so asking costs the operator a round trip to repeat a rule they already wrote down.
 
 AND PUSH TIMING (operator ruling ASKED:2026-10-08T10:25Z, "It should not be even askable also for other/future sessions as well"): a question asking WHEN or WHETHER to push or open the PR, in any spelling. The two-tree loop and its hooks decide that (agent/plans/PLAN-simple-two-tree-loop.md: the development tree pushes as a backup on the session-default-1 cadence and carries at most one draft PR, promote opens the next PR, and the landing tree pushes the fixes of the one PR it lands), so it gets its own answer, PUSH_MESSAGE, and is checked before the permission rule. A question that only DESCRIBES a push inside a design ("the landing tree adds the fix to the PR and pushes, and development picks it up later?") asks nothing about timing and passes. The PUSH TIMING block below carries the shapes and the measurements that motivated them.
@@ -95,7 +95,7 @@ SENTENCE_END = r"(?<=[.?!;])\s+|\n"
 # are NOT in it, so the lowercased `should i open the pr?` still refuses.
 NOUN_MODIFIER = r"(^|[^a-z])(main|nightly|ci|edge|stable|every|each|per|on)[ -]$"
 
-# ---- LEASE ROUTING: which writer gets a lease is /writers-now's answer, not a question ----
+# ---- LEASE ROUTING: which writer gets a lease is /r-writers's answer, not a question ----
 # Measured 2026-11-04: "Should this writer get a lease?" passed (rc 0), because its subject is no pronoun PERMISSION knows and `lease` is no OBJECT. `lease` stays out of OBJECT on purpose: renewing a lease on a worklist item is the worklist's `--lease`, and leasing a VM is neither, and a wider OBJECT would refuse both. So this is its own shape, a writer as the subject or the thing leased, then a lease; the CLAUSE anchor reads what sits between them, so "Should the writer say why a lease exists?" passes.
 LEASE_ROUTING = (
     r"(?<![a-z])(should|shall|can|may|must) "
@@ -235,7 +235,7 @@ a rule the operator has written down twice.
   put the whole cluster into a single plan ... and ask to run it."
 
   Worktree/branch routing: the lead stays in the checkout the session is already
-  in, and a writer's tree is a lease it gets through /writers-now
+  in, and a writer's tree is a lease it gets through /r-writers
   (`./run.sh worktree lease`). `git worktree add` stays hook-blocked from the
   assistant's own Bash tool regardless, so a real second checkout only ever comes
   from the operator's own `!` prefix.

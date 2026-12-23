@@ -1,6 +1,6 @@
 """One verdict for the whole pipeline: repair the tip, drain the queue, or build (agent/plans/PLAN-lease-backlog.md LB1).
 
-WHY (2026-12-20). The disk filled to 0 MB with 163 lease trees and 89 leases set aside, while `/brief` printed prompts that started more code and the writers-now refill asked for writers whatever the queue held. Nothing read the queue and said "stop starting work, land what exists". This module is that reading, shared by `scripts/dev/brief_facts.py` (LB2) and the writers-now refill (LB3).
+WHY (2026-12-20). The disk filled to 0 MB with 163 lease trees and 89 leases set aside, while `/r-brief` printed prompts that started more code and the writers-now refill asked for writers whatever the queue held. Nothing read the queue and said "stop starting work, land what exists". This module is that reading, shared by `scripts/dev/brief_facts.py` (LB2) and the writers-now refill (LB3).
 
 THE VERDICT, in order:
 - `repair`: the green marker holds an open area, a check red on the tip; one red holds back every lease that touches its area, so fixing it frees the most work.
@@ -135,7 +135,7 @@ def assess(root) -> dict[str, Any]:
 
 
 def render(result) -> str:
-    """The one-line health summary and its reasons, for `/brief`."""
+    """The one-line health summary and its reasons, for `/r-brief`."""
     s = result.get("state") or {}
     head = "pipeline: %s" % result["verdict"].upper()
     if s:

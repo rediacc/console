@@ -1,7 +1,7 @@
 r"""check:ci-prose-duplication: the PR loop's docs carry no passage word for word in two files.
 
-WHY THIS EXISTS (agent/plans/PLAN-pr-loop-single-source.md D6). Four files drove the PR loop: CLAUDE.md, the /pr-babysit launcher, the pr-babysitter agent and /pr-merge (the family now holds /landing in /pr-merge's place, below). Measured 2026-11-20 at 2876cc6b5, the launcher repeated 231 normalized words of /pr-merge and 152 of the agent file, and no gate compared prose passages (check:ci-shape-duplication reads TypeScript only). A copy nobody re-reads drifts, so
-the plan keeps each rule in one D1 home and points from every other file; this gate keeps a passage from growing back. PLAN-simple-two-tree-loop B9 folded /pr-babysit and /pr-merge into /landing (`.claude/commands/landing.md`), which takes /pr-merge's place in the family; /pr-merge became a one-line pointer and left it, and the /pr-babysit pointer stays as the launcher, so a copy growing back there is still red.
+WHY THIS EXISTS (agent/plans/PLAN-pr-loop-single-source.md D6). Four files drove the PR loop: CLAUDE.md, a launcher command, the pr-babysitter agent and the merge command (the family below names today's four). Measured 2026-11-20 at 2876cc6b5, the launcher repeated 231 normalized words of /r-land and 152 of the agent file, and no gate compared prose passages (check:ci-shape-duplication reads TypeScript only). A copy nobody re-reads drifts, so
+the plan keeps each rule in one D1 home and points from every other file; this gate keeps a passage from growing back. PLAN-simple-two-tree-loop B9 folded the launcher and the merge command into one, `.claude/commands/r-land.md`; both pointers went on 2026-12-23 with the r- names, and `.claude/commands/r-rebase.md`, which refreshes the branch of an open PR, took the free place.
 
 THE FAMILY (`FAMILY`) is fixed in code, not in a registry, so no config can drop a file from it or switch the gate off (the scope-mirrors registry only exempts registered copies from each other, below); widening it is a one-tuple change, and the success line prints it. All six pairs are compared. The output style and the pr-epics skill hold registered verbatim mirrors, which check:ci-scope-mirrors judges, and docs/agent-reference/ci-gates.md is the guard reference; none is in the family.
 
@@ -34,7 +34,7 @@ step: PR loop docs carry no duplicated passage
 needs: none
 lane: quality-content
 selftest: true
-why: CLAUDE.md, /pr-babysit, the pr-babysitter agent and /pr-merge are what an agent
+why: CLAUDE.md, /r-rebase, the pr-babysitter agent and /r-land are what an agent
      reads to drive the PR loop, and a passage copied between two of them drifts when
      only one is edited. Each rule keeps one home and the other files point at it; a
      shared run of 25 or more normalized words outside code, gen-docs regions and
@@ -62,9 +62,9 @@ ENTRY_REL = ".ci/scripts/quality/check_prose_duplication.py"
 # The loop's reading set (plan D6). Fixed in code so no config can shrink it.
 FAMILY = (
     "CLAUDE.md",
-    ".claude/commands/pr-babysit.md",
+    ".claude/commands/r-rebase.md",
     ".claude/agents/pr-babysitter.md",
-    ".claude/commands/landing.md",
+    ".claude/commands/r-land.md",
 )
 
 THRESHOLD = 25

@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-23T18:59:55.998Z",
+  "generatedAt": "2026-12-23T19:37:59.039Z",
   "legs": [
     {
       "index": 1,
@@ -224,6 +224,7 @@
         "pytest:.ci/rediacc_ci/tests/test_ci_profiler_panel.py",
         "pytest:.ci/rediacc_ci/tests/test_ci_record_e2e_probe_outcome.py",
         "pytest:.ci/rediacc_ci/tests/test_ci_set_image_tags.py",
+        "pytest:.ci/rediacc_ci/tests/test_command_names.py",
         "pytest:.ci/rediacc_ci/tests/test_conftest_no_cacheprovider.py",
         "pytest:.ci/rediacc_ci/tests/test_core_blocker_validator.py",
         "pytest:.ci/rediacc_ci/tests/test_core_common.py",

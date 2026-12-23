@@ -437,7 +437,7 @@ RUN_ID_RE = re.compile(r"\b\d{9,}\b")
 EXIT_RE = re.compile(r"\bexit(?:\s+code)?\s*[:=]?\s*\d+\b|\brc\s*[:= ]\s*\d+\b", re.IGNORECASE)
 # A bare `name.ext:N`, which resolves when exactly ONE tracked file carries that basename (R.8). Eight refusals on 2026-09-24 cited a real file this way.
 BARE_CITE_RE = re.compile(r"(?<![\w./-])([\w-][\w.-]*\.[A-Za-z0-9]+):(\d+)\b")
-# `ASKED:<ISO minute>`: an operator /ask answer, which passes only when the lead transcript holds an AskUserQuestion result within ASKED_WINDOW_S of that minute (R.8).
+# `ASKED:<ISO minute>`: an operator /r-ask answer, which passes only when the lead transcript holds an AskUserQuestion result within ASKED_WINDOW_S of that minute (R.8).
 ASKED_RE = re.compile(r"\bASKED:(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})(?::\d{2})?Z")
 ASKED_WINDOW_S = 300
 # The transcript tail `ASKED:` is checked against; a 200 MB lead transcript is never read whole.
@@ -4744,7 +4744,7 @@ def _ctx_late_band(session_id):
         return False
 
 
-# The heading /wisdom writes into STATE.md: one line per delegated thread (agent id, item id). Its presence in a document rewritten past ctx_budget.WISDOM_FRACTION is what clears `wisdom-due`.
+# The heading /r-wisdom writes into STATE.md: one line per delegated thread (agent id, item id). Its presence in a document rewritten past ctx_budget.WISDOM_FRACTION is what clears `wisdom-due`.
 WISDOM_HEADING_RE = re.compile(r"^## Delegated\b", re.MULTILINE)
 
 
@@ -4762,7 +4762,7 @@ def _delegated_digest(text):
 def wisdom_due(root, session_id, state_doc, now=None):
     """The `wisdom-due` text when this context has crossed ctx_budget.WISDOM_FRACTION and STATE.md carries no `## Delegated` section written for THIS context; "" otherwise, and on any failure (the hook's fail-open rule, as `_ctx_late_band` above).
 
-    A section counts when its text is not the one that cleared an earlier epoch (`state_doc["wisdom"]["prev"]`, so a section carried over by a later rewrite never clears a new context) and either differs from the text present at the epoch's first crossing stop, or band-notice saw STATE.md written at or past the fraction (`state_written_usage`, so a /wisdom run before the first stop past the line counts).
+    A section counts when its text is not the one that cleared an earlier epoch (`state_doc["wisdom"]["prev"]`, so a section carried over by a later rewrite never clears a new context) and either differs from the text present at the epoch's first crossing stop, or band-notice saw STATE.md written at or past the fraction (`state_written_usage`, so a /r-wisdom run before the first stop past the line counts).
     """
     try:
         import wl_retro
@@ -5708,7 +5708,7 @@ def _stop_setup(ns):
         A live colleague's items are theirs and are not reported (the peer listing was deleted 2026-09-24, P0.3). This one reports the opposite case -- a session that has STOPPED (a restart, a machine switch, a crash) whose remaining work is now owned by nobody present. It is the case a
         compaction loses: the items are in the store, they block nobody, and the summary that would have mentioned them is the thing being summarised.
 
-        Still never a block. It names /migrate, which asks before it moves.
+        Still never a block. It names /r-migrate, which asks before it moves.
         """
         try:
             cands = S.migrate_candidates(worklist, fold, session_id, projects_dir)
@@ -5751,7 +5751,7 @@ def _stop_setup(ns):
             if len(plans) > plans_show:
                 lines.append("      +%d more plan(s)" % (len(plans) - plans_show))
         lines.append(
-            "  Continue one or more: /migrate  (it lists them, ASKS which, and moves "
+            "  Continue one or more: /r-migrate  (it lists them, ASKS which, and moves "
             "nothing unasked)."
         )
         lines.append(
@@ -8774,7 +8774,7 @@ def _stop_loop_next(ns):
     worklist = ns["worklist"]
     # ---- LOOP NEXT (agent/plans/PLAN-stop-hook-one-plan-scope.md Design 7, operator addition 2026-10-03): after the PR's plan is finished and the PR merged, the turn is held until the next branch, plan and PR exist. One arm per loop state, each naming the exact commands; silent on an empty queue. After the CI read, so `pr-finish` above already decided this stop.
     # A BACKGROUND TASK OF THIS SESSION DOWNGRADES IT to an advisory (a pr-merge watch or a `ci-trace --wait` is the step being waited on), and the unreadable arm is bounded like ci-red.
-    # SO DOES A PENDING RUN ON THE HEAD: /pr-merge needs CI Complete SUCCESS, so while the run is in progress there is nothing to merge yet, and blocking every stop only forces a no-op. Found 2026-10-06 on PR #597: the push hook's detached `ci-trace --wait --until-final` watch is not a background task of this session, so `live_bg` stayed false and the merge order blocked each stop of the wait.
+    # SO DOES A PENDING RUN ON THE HEAD: /r-land needs CI Complete SUCCESS, so while the run is in progress there is nothing to merge yet, and blocking every stop only forces a no-op. Found 2026-10-06 on PR #597: the push hook's detached `ci-trace --wait --until-final` watch is not a background task of this session, so `live_bg` stayed false and the merge order blocked each stop of the wait.
     # THE LANDING TREE (agent/plans/PLAN-simple-two-tree-loop.md D1, box B2) names its state machine's one step under the same key, on or off the loop: a detached HEAD on origin/main during a hotfix is still the landing tree's job.
     _landing_tree = getattr(_loop, "role", "") == wl_prscope.LANDING
     if _landing_tree or _on_loop:
@@ -8835,7 +8835,7 @@ def _stop_idle_capacity(ns):
     vadd = ns["vadd"]
     violations = ns["violations"]
     worklist = ns["worklist"]
-    # ---- IDLE CAPACITY (agent/plans/PLAN-idle-writer-capacity.md D5, operator rulings R1-R3 of 2026-11-09): ready `[writer]` boxes no writer serves. Names the boxes and the `/writers-now` line, never spawns. Runs in every phase (the call passes `phase=False`: a babysit or merge phase no longer stands it down); outranked (IDLE_OUTRANKED_BY), it rides the advisory queue. It reads only the live plan set (the PR's plans and every Promoted plan with an open box). The subject latch keeps an unchanged set from holding every stop: it surfaces again after 30 minutes or when the set changes.
+    # ---- IDLE CAPACITY (agent/plans/PLAN-idle-writer-capacity.md D5, operator rulings R1-R3 of 2026-11-09): ready `[writer]` boxes no writer serves. Names the boxes and the `/r-writers` line, never spawns. Runs in every phase (the call passes `phase=False`: a babysit or merge phase no longer stands it down); outranked (IDLE_OUTRANKED_BY), it rides the advisory queue. It reads only the live plan set (the PR's plans and every Promoted plan with an open box). The subject latch keeps an unchanged set from holding every stop: it surfaces again after 30 minutes or when the set changes.
     if _on_loop and _loop is not None and _roster is not None and not _roster.get("blind"):
         try:
             import wl_boxaudit
@@ -9337,7 +9337,7 @@ def staffing_demand(cap, level, note, me8) -> dict | None:
     import wl_writersnow
 
     if wl_effort.asks_for_drills(level):
-        owed = wl_writersnow.drills_owed(cap) if (cap or {}).get("live") is not None else []
+        owed = wl_writersnow.drills_owed(cap)
         if not owed:
             return None
         return {
@@ -9380,7 +9380,7 @@ def _stop_store_freshness(ns):
         _lw = ""
     if _lw:
         vadd("lessons-weekly", False, _lw)
-    # ---- THE WRITERS-NOW CADENCE (agent/plans/PLAN-writers-now-cadence.md WN2, operator ruling #ac2de21f, halved by the operator request of 2026-11-26): no /writers-now round of this session in the last 30 minutes (wl_writersnow.WINDOW_MIN) while the Promoted queue has an open box. effort.json blocks it at `on`; it stands down in the landing tree and the merge phase (wl_writersnow.stand_down). The capacity model read below feeds `ready-unstaffed`, which took STAFF RUNNERS and REFILL from this key. A read that fails goes to the read-failure note, never to a silent pass.
+    # ---- THE WRITERS-NOW CADENCE (agent/plans/PLAN-writers-now-cadence.md WN2, operator ruling #ac2de21f, halved by the operator request of 2026-11-26): no /r-writers round of this session in the last 30 minutes (wl_writersnow.WINDOW_MIN) while the Promoted queue has an open box. effort.json blocks it at `on`; it stands down in the landing tree and the merge phase (wl_writersnow.stand_down). The capacity model read below feeds `ready-unstaffed`, which took STAFF RUNNERS and REFILL from this key. A read that fails goes to the read-failure note, never to a silent pass.
     # THE REMEDY IS THE COMPILER (operator ruling ASKED:2026-12-04T05:47Z): the messages name `worklist.py --writers-now-survey`, which compiles the survey and records the round in one command. A compiled round is judged by its row alone (`wl_writersnow.judge_round`: the survey embeds the row's state_sig, and a skip row sits on an unmoved queue signature), so an unchanged round counts with no survey agent: `_wn_live` below matters only for a round an agent still writes.
     _wn_cap_problem = ""
     _wn_facts = None
@@ -9461,7 +9461,7 @@ def _stop_store_freshness(ns):
             type(exc).__name__,
             str(exc)[:120],
         )
-    # ---- A HOLD THAT STARVES READY WORK (operator request 2026-12-08T05:52Z, wl_starve): `starving-hold`, a FLOOR key (wl_floor). A hold this session placed (a `runner-hold:` item on a live target or a cluster, or a `./run.sh worktree hold` record) that has stood AGE_MIN minutes on a release condition nothing works on, over startable work, orders /unblock. It runs before `ready-unstaffed` because a starving hold stops counting as staffing (`wl_starve.release_in_cap` rewrites the capacity model in place). Stood down by the landing tree and the merge phase, by a pause, and for 20 minutes after an /unblock run of this session (wl_starve.MARKER_REL). A reader that fails is named in the text when a hold starves and in the read-failure note otherwise, never a silent pass.
+    # ---- A HOLD THAT STARVES READY WORK (operator request 2026-12-08T05:52Z, wl_starve): `starving-hold`, a FLOOR key (wl_floor). A hold this session placed (a `runner-hold:` item on a live target or a cluster, or a `./run.sh worktree hold` record) that has stood AGE_MIN minutes on a release condition nothing works on, over startable work, orders /r-unblock. It runs before `ready-unstaffed` because a starving hold stops counting as staffing (`wl_starve.release_in_cap` rewrites the capacity model in place). Stood down by the landing tree and the merge phase, by a pause, and for 20 minutes after an /r-unblock run of this session (wl_starve.MARKER_REL). A reader that fails is named in the text when a hold starves and in the read-failure note otherwise, never a silent pass.
     try:
         import wl_starve
         import wl_writersnow
@@ -9847,7 +9847,7 @@ def _stop_admit(ns):
         wl_admit.record_hits(worklist, session_id, admit_hits, admit_sig)
         state_doc["admit_tier_r"] = admit_sig
 
-    # /wisdom, once per context near compaction (ctx_budget.WISDOM_FRACTION): the in-flight work goes to sub-agents with full briefs before the summary replaces this context. Added HERE, before the effort verdict, like the tuner below, so every block exit carries it; always-tier, because a rotation that skips it past compaction loses it for good.
+    # /r-wisdom, once per context near compaction (ctx_budget.WISDOM_FRACTION): the in-flight work goes to sub-agents with full briefs before the summary replaces this context. Added HERE, before the effort verdict, like the tuner below, so every block exit carries it; always-tier, because a rotation that skips it past compaction loses it for good.
     _wisdom = wisdom_due(root, session_id, state_doc)
     if _wisdom:
         vadd("wisdom-due", True, _wisdom)
@@ -10284,7 +10284,7 @@ def _stop_verdict(ns):
             )
         if pick is not None:
             shown.append(pick[2])
-        # ---- THE ROTATING TAIL IS NAMED, NOT COUNTED (operator ruling 2026-09-24, /ask: "One quoted + others named", agent/plans/PLAN-stop-hook-continuity.md P0.1). A bare "N more" cost N full turns to learn what N was; one line each costs a few hundred characters and lets the session work the whole set in one turn. Only the pick is QUOTED, so only the pick spends a display latch
+        # ---- THE ROTATING TAIL IS NAMED, NOT COUNTED (operator ruling 2026-09-24, /r-ask: "One quoted + others named", agent/plans/PLAN-stop-hook-continuity.md P0.1). A bare "N more" cost N full turns to learn what N was; one line each costs a few hundred characters and lets the session work the whole set in one turn. Only the pick is QUOTED, so only the pick spends a display latch
         # (above), and the LRU order is untouched: the next stop still quotes the next-most-stale check in full.
         _rot_named = sorted(
             (v for v in rot if pick is None or v[0] != pick[0]),

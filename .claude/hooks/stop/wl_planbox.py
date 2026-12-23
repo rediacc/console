@@ -339,7 +339,7 @@ def _red_class(red):
 
 
 def parse_floor(body):
-    """The verification-floor lines of one writer report (`.claude/commands/writers-now.md`, the report section).
+    """The verification-floor lines of one writer report (`.claude/commands/r-writers.md`, the report section).
 
     Returns a dict: `floor_rc` (int or None; a FLOOR line may quote the run's closing line after the rc, and `verify: OK`, `verify: OK (bounded: N files left to the landing floor)` and `verify: OK, N deferred to the batch gate` read as the green rc 0 they are, `floor_verdict`), `red_first` (`"none"`, `"seen"`, `"passed"` for a RED-FIRST at rc=0, or None), `green` (bool), `context` (tokens as an int, or None) and `next_ok` (`"yes"`, `"no"` or None). A template line with a placeholder (`rc=<n>`) matches nothing, so the brief's own example never counts as evidence.
     """
@@ -782,7 +782,7 @@ def listing(root, kind):
 
 # ---- the per-box status notes: `--box-note` (operator ruling 2026-12-08) ----------
 #
-# WHY. A proof cycle takes hours and a context compacts, so a later session forgot why a box was partial, blocked or not run: the reasons lived only in runner reports under /tmp. A `note` row of this ledger keeps one box's newest status (state, reason, unblocker, next step, evidence) where every box picker reads it: the writer-round survey (`wl_survey.apply_notes`), `--plan-boxes` and `/unblock` (`scripts/dev/unblock_facts.py`).
+# WHY. A proof cycle takes hours and a context compacts, so a later session forgot why a box was partial, blocked or not run: the reasons lived only in runner reports under /tmp. A `note` row of this ledger keeps one box's newest status (state, reason, unblocker, next step, evidence) where every box picker reads it: the writer-round survey (`wl_survey.apply_notes`), `--plan-boxes` and `/r-unblock` (`scripts/dev/unblock_facts.py`).
 #
 # THE HOLD. A note whose unblocker is a lease, an item or a box holds its box while that unblocker has not moved since the note's `at` (`note_wait`), so runners stop retrying it blind; a `time:` unblocker or a `retry_after` in the future holds it too, and one in the past releases it. A `target:` unblocker holds while that target is closed or its access is unknown (`target_open`). `push`, `operator` and free text hold nothing: no reader can see them move.
 #

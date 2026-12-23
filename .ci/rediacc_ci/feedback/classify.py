@@ -2,7 +2,7 @@
 
 THE WRAPPER. Each report that survives Stage 1 is sent ALONE inside WRAPPER, a fixed classify-only text the tests hold byte for byte. The report rides between the `<<<REPORT` and `REPORT>>>` markers as JSON of its redacted fields (REPORT_FIELDS, nothing else: no aggregate, no server-set field). The model gets no tools and no system prompt; the whole request is the wrapped text.
 
-TWO ROUTES, ONE WRAPPER. `MessagesClient` calls the messages API with `ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN` as an OAuth bearer, the pattern of .ci/scripts/ci/watchdog-monitor.cjs (the oauth beta header and `anthropic-version`; the 2026-09-02 ruling bans an API key). In an agent session the `/feedback-triage` command spawns Haiku sub-agents over the same `wrap(item)` text, and their replies come back through the same `parse_reply`. The HTTP layer is a `post` callable, so a test hands in a stub and no test reaches the network.
+TWO ROUTES, ONE WRAPPER. `MessagesClient` calls the messages API with `ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN` as an OAuth bearer, the pattern of .ci/scripts/ci/watchdog-monitor.cjs (the oauth beta header and `anthropic-version`; the 2026-09-02 ruling bans an API key). In an agent session the `/r-feedback` command spawns Haiku sub-agents over the same `wrap(item)` text, and their replies come back through the same `parse_reply`. The HTTP layer is a `post` callable, so a test hands in a stub and no test reaches the network.
 
 THE REPLY IS DATA TOO. `parse_reply` admits exactly one JSON object with exactly the six keys, each of its type, a known category, and a summary that is short, one line, free of shell and markup characters, passes every Stage 1 rule and quotes no run of the report. Anything else, or `suspicious: true`, quarantines the report: a reply that does not follow the wrapper is the sign the wrapper did not hold. The summary is the one model-written text that travels on (triage notes, plans), so it is held to the strictest shape.
 
@@ -545,7 +545,7 @@ class PendingError(UnavailableError):
 
 
 class FileReplies:
-    """A `complete` over a directory, for the `/feedback-triage` session route. Each prompt is keyed by the first 16 hex of its SHA-256: `<key>.reply.txt` is the reply a Haiku sub-agent wrote for `<key>.prompt.txt`. A missing reply writes the prompt file (mode 0600) and raises PendingError, so the run leaves that report unclassified and does not advance the cursor."""
+    """A `complete` over a directory, for the `/r-feedback` session route. Each prompt is keyed by the first 16 hex of its SHA-256: `<key>.reply.txt` is the reply a Haiku sub-agent wrote for `<key>.prompt.txt`. A missing reply writes the prompt file (mode 0600) and raises PendingError, so the run leaves that report unclassified and does not advance the cursor."""
 
     def __init__(self, directory: Path):
         self.directory = directory

@@ -8,8 +8,8 @@ argument-hint: "[bg] [MMDD-N] [short summary of the change to seed intent/PR tit
 # the head, wl_review.py --check, wl_prreview.py --check and the handover re-proof
 # check_plan_live_proof.py --handover rc 0). The guardrails are the
 # hooks: block_admin_merge, block_push_to_protected_branch and block_premature_ready decide
-# what a merge may do. PLAN-simple-two-tree-loop B9 folded /pr-babysit and /pr-merge into
-# this file, and both remain as one-line pointers to it.
+# what a merge may do. PLAN-simple-two-tree-loop B9 folded the
+# babysit and the merge command into this file.
 allowed-tools: Bash(git branch:*), Bash(git status:*), Bash(git submodule status:*), Bash(gh pr list:*), Bash(gh pr view:*), Bash(date:*), Bash(./run.sh worktree landing --status)
 ---
 
@@ -104,7 +104,7 @@ A worktree with dirty content is **not** automatically debris, even if it looks 
 
 Observed live 2026-08-01: six stray worktrees had accumulated in one checkout. Two held real, substantial uncommitted work from other sessions (a ~270-line CLI+Go feature, six locale files' worth of in-progress translation). Both turned out fully superseded by `main` (verified byte-identical or a strict subset before deleting), established by checking, not assumed from how old the worktree looked.
 
-**Creating a new worktree from inside `/landing` (or any assistant session) is hook-blocked.** `.claude/rediacc_hooks/guards/block_worktree_add.py` refuses `git worktree add` from the assistant's own Bash tool unconditionally; a writer's tree is a lease, from `./run.sh worktree lease`. `./run.sh worktree landing --promote` moves a branch into the existing landing tree and is unaffected by the hook. A flow that genuinely needs a new worktree (normally none; steps 4-6 operate on the existing checkout) asks the operator to run the command through the `!` prefix.
+**Creating a new worktree from inside `/r-land` (or any assistant session) is hook-blocked.** `.claude/rediacc_hooks/guards/block_worktree_add.py` refuses `git worktree add` from the assistant's own Bash tool unconditionally; a writer's tree is a lease, from `./run.sh worktree lease`. `./run.sh worktree landing --promote` moves a branch into the existing landing tree and is unaffected by the hook. A flow that genuinely needs a new worktree (normally none; steps 4-6 operate on the existing checkout) asks the operator to run the command through the `!` prefix.
 
 - The landing tree's branch is **not** `main`, and it matches the landing branch shown above (or the `MMDD-N` argument).
 - Working tree is clean except `.claude/settings.local.json` (left uncommitted; never `git add`ed).
@@ -112,7 +112,7 @@ Observed live 2026-08-01: six stray worktrees had accumulated in one checkout. T
 **A tree that is NOT clean is not just a stop: whose work it is comes first.** The tree is shared: a concurrent session may hold uncommitted work in it, and that work is *not* part of this land. Steps 4 and 6 run `git switch --detach origin/main` in the landing tree, which carries uncommitted changes across silently when they do not conflict and aborts mid-way when they do. Neither outcome is one to discover after a merge has landed.
 
   So the report names what is dirty and who it belongs to, and **never** `git add`, `stash`, `restore`
-or `checkout` touches those paths to make the precondition pass, because that destroys another session's work and is banned by CLAUDE.md. Either the operator lands with the dirty tree acknowledged (the changes ride along untouched, which is safe as long as they do not overlap what `main` moved), or the other session commits first. Observed live: a session held 18 uncommitted paths through a `/pr-merge`; nothing was lost, but only because `main`'s two new commits touched none of them.
+or `checkout` touches those paths to make the precondition pass, because that destroys another session's work and is banned by CLAUDE.md. Either the operator lands with the dirty tree acknowledged (the changes ride along untouched, which is safe as long as they do not overlap what `main` moved), or the other session commits first. Observed live: a session held 18 uncommitted paths through a `/r-land`; nothing was lost, but only because `main`'s two new commits touched none of them.
 
 A dirty path that **does** overlap what `main` moved makes `git checkout main` abort outright (it does not silently clobber). A diff that is genuinely orphaned on investigation (no commit in the branch's history ever referenced it, it sat untouched across many rounds, nothing in flight needs it: `git log --all -- <path>`, and whether the content is even still needed, e.g. a semver range bump the lockfile already satisfies) may be committed by the running session (never stashed or discarded) to unblock the checkout, with a message stating plainly that it was found orphaned and why it is safe to land. This is committing to preserve, not deciding the change was wanted; when whose work it is or why it exists is unclear, the command stops and asks.
 - A `rediacc/console` PR exists for this branch; its number is noted.

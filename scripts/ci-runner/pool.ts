@@ -436,7 +436,7 @@ export function reclaimableCores(
 }
 
 /**
- * CORE RELEASE (agent/plans/PLAN-ciquick-cpu.md W12, operator /ask 2026-11-22). An elastic gate is sized once, at admission, and kept that width to its end; check:ci-pytest was granted 18 of 24 cores and held all 18 while its last xdist workers finished, so account-server and lint queued about 130 s behind cores nobody used. The borrow above cannot reach that tail: it admits only a gate predicted to end inside BORROW_WALL_MS, and a 15-core gate is not one.
+ * CORE RELEASE (agent/plans/PLAN-ciquick-cpu.md W12, operator /r-ask 2026-11-22). An elastic gate is sized once, at admission, and kept that width to its end; check:ci-pytest was granted 18 of 24 cores and held all 18 while its last xdist workers finished, so account-server and lint queued about 130 s behind cores nobody used. The borrow above cannot reach that tail: it admits only a gate predicted to end inside BORROW_WALL_MS, and a 15-core gate is not one.
  *
  * So the pool re-reads each running elastic gate's OWN busy cores (its process tree, not the machine), and when they stay low over the whole window it shrinks the gate's budgeted width to what it is using plus headroom. The cores come back to the budget and the lease, and a queued gate may start before the elastic gate ends.
  *

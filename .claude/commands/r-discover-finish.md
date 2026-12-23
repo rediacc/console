@@ -1,5 +1,5 @@
 ---
-description: Close a discovery session opened with /discovery-start and turn its record into committed plan work. Offers the final review rounds, runs /intake on the discovery folder with the lessons of earlier runs built in (box ids the dependency parser can reference, box-level edges with no-dep headers, LP boxes with real live check ids, writer briefs with the four header lines, the record copied byte-for-byte under package/, overlaps asked and recorded, superseded boxes as lead boxes), commits by path through the commit-policy hooks, reports to the main session, and points at /writers-now. Starts no writer of code.
+description: Close a discovery session opened with /r-discover-start and turn its record into committed plan work. Offers the final review rounds, runs /r-intake on the discovery folder with the lessons of earlier runs built in (box ids the dependency parser can reference, box-level edges with no-dep headers, LP boxes with real live check ids, writer briefs with the four header lines, the record copied byte-for-byte under package/, overlaps asked and recorded, superseded boxes as lead boxes), commits by path through the commit-policy hooks, reports to the main session, and points at /r-writers. Starts no writer of code.
 argument-hint: "<topic slug>"
 allowed-tools: Bash(date:*), Bash(git branch --show-current), Bash(git rev-parse:*), Bash(git add -- :*), Bash(git add -N -- :*), Bash(git commit -F :*), Bash(ls:*), Bash(grep:*), Bash(wc:*), Bash(mktemp:*), Bash(python3 .claude/hooks/stop/worklist.py:*), Bash(.claude/hooks/stop/worklist.py:*), Bash(npm run check\:ci-:*), Bash(npx tsx scripts/gates/check-tracked-credentials.ts:*), Bash(jq -r :*), Bash(.ci/scripts/quality/shape_cluster_diff.py:*), Bash(git diff --cached --stat:*), Bash(git diff -- agent/worklist/epics.jsonl), Bash(git show HEAD\:agent/plans/QUEUE.md)
 ---
@@ -12,17 +12,17 @@ allowed-tools: Bash(date:*), Bash(git branch --show-current), Bash(git rev-parse
 - Discovery folder: `/home/developer/rag-probe/discovery/$ARGUMENTS/`
 - Live check ids: !`jq -r '.tiers.live.checks | if type=="object" then keys else map(.id) end | join(", ")' .ci/config/proof-tiers.json`
 
-The posture of /discovery-start still holds: this session plans, the main session drains, and Stop-hook pushes to finish existing plans are answered in one line and left to the main session.
+The posture of /r-discover-start still holds: this session plans, the main session drains, and Stop-hook pushes to finish existing plans are answered in one line and left to the main session.
 
 ## 1. Close the discovery
 
 1. Read `DECISIONS.md` whole. Every `-pending` line is either answered or turned into a standing default the operator saw (`D1`, `D2`, ... "standing unless vetoed").
-2. If no review round ran yet, offer one (section 5 of /discovery-start). Fold its record corrections into `DECISIONS.md` before planning.
+2. If no review round ran yet, offer one (section 5 of /r-discover-start). Fold its record corrections into `DECISIONS.md` before planning.
 3. Settle the last open questions in one or two batches, recorded with their ASKED minutes.
 
-## 2. Run /intake on the folder
+## 2. Run /r-intake on the folder
 
-Invoke the `intake` skill with the brief path and the discovery folder (DECISIONS.md rulings are binding operator answers). Inside /intake, these lessons apply:
+Invoke the `intake` skill with the brief path and the discovery folder (DECISIONS.md rulings are binding operator answers). Inside /r-intake, these lessons apply:
 
 - **The split** comes from one `Plan` agent on Fable. A `Plan` agent is read-only and cannot write files; extract its final message from the task output file with a short script (the last assistant text) into `<folder>/NN-program-split.md`, rather than re-typing it.
 - **The overlap sweep** (an `Explore` agent) returns one row per overlapping live plan with extend, depend or supersede. Ask the operator about each real overlap (batched, plain words, a recommended option) and record the answers as intake rulings `I1`, `I2`, ... in `DECISIONS.md`.
@@ -36,7 +36,7 @@ Invoke the `intake` skill with the brief path and the discovery folder (DECISION
   - `Owns: <the plan files>`;
   - `Accept: <one command, for example the --plan-boxes listing of each file>`;
   - `PR-TASK: <epic id>`;
-  - `Plan-Box: none -- new plan files written for /intake`.
+  - `Plan-Box: none -- new plan files written for /r-intake`.
 
   Group the plans by wave, one writer per file-disjoint group, plus one writer for the program folder documents. Writers verify every npm script, path and external box id they cite.
 - **The record under package/**: copy the brief and the whole discovery record into `agent/programs/<slug>/package/`. The prose gate exempts that folder, so the record stays byte-for-byte. Then run the secret scan: `git add -N -- agent/programs/<slug>/package/` and `npx tsx scripts/gates/check-tracked-credentials.ts`. Only findings naming the package matter. Report findings in other files to their owners.
@@ -55,7 +55,7 @@ Each command finishes and has its exit code read before the next starts:
 6. Write the commit message to a file in its OWN call. A guard refuses a commit whose `-F` file is written in the same command. The message keeps one paragraph per line, with no hard wrap. It carries:
    - the verification lines with exit codes;
    - a structure proof for a commit over 20 files: `.ci/scripts/quality/shape_cluster_diff.py --rev HEAD <modified record files>`, quoting its output, and noting that the rest are new files. Append-only ledgers cannot be named to that script; state their insertion count from `git diff --cached --stat`;
-   - the trailers `Release-Note: none -- plan and program documents only` (a `none` needs a reason of at least 12 characters), `PR-TASK: <epic>` and `Plan-Box: none -- new plans written by /intake`.
+   - the trailers `Release-Note: none -- plan and program documents only` (a `none` needs a reason of at least 12 characters), `PR-TASK: <epic>` and `Plan-Box: none -- new plans written by /r-intake`.
 7. In ONE call: `npm run check:ci-plan-record -- --rendered-only --update`, then `git add -- agent/plans/QUEUE.md agent/INDEX.md .ci/config/plan-boxes.json`, then `git commit -F <file> -- <plan files> agent/programs/<slug>/ .ci/config/plan-boxes.json agent/INDEX.md agent/plans/QUEUE.md` (no epic ledger here; step 1 committed it). The Stop hook re-renders QUEUE.md on every stop, so the render and the commit belong together. Read the commit's full output: a refusal starts with `commit-policy:`.
 8. If the commit-policy hook says the plan renders are stale even after regenerating, compare the committed and working progress blocks: `git show HEAD:agent/plans/QUEUE.md` against the file, between the `queue:progress` markers. A line present only in the working tree comes from an input outside the declared plan-renders inputs, usually another session's uncommitted ledger. Ask that session to commit its ledger, track the blocked commit with `worklist.py --add`, and retry after it lands. Never commit another session's ledger rows that are still in flux. A second cause exists: the policy renders in a `git checkout-index` export with no `.git`, where git-history lines (the pace line reads "no box ledger history that old") differ from a working-tree render. When the committed and working blocks differ only in such lines, render in an export of the index: `git ls-files -- agent/plans agent/ledgers agent/worklist agent/INDEX.md agent/programs .claude .ci package.json | grep -v '^agent/reviews' | git checkout-index --prefix=/tmp/<slug>-export/ --stdin`, run `python3 .ci/scripts/quality/check_plan_record.py --rendered-only --update` inside that folder, copy its `agent/plans/QUEUE.md` and `agent/INDEX.md` back, then stage and commit in one call.
 9. After the commit lands, tick this session's report-derived items with `commit:<sha>`.
@@ -70,4 +70,4 @@ Each command finishes and has its exit code read before the next starts:
   - questions answered and defaults standing;
   - claims that did not hold;
   - every command with its exit code.
-- Point at `/writers-now`, which the main session runs to staff the queued boxes. Rewrite this session's STATE.md, with `## Big pieces` naming the new plans.
+- Point at `/r-writers`, which the main session runs to staff the queued boxes. Rewrite this session's STATE.md, with `## Big pieces` naming the new plans.

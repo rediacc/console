@@ -41,7 +41,7 @@ MESSAGE = (
     "edit is allowed.\n"
     "\n"
     "  set the level:  " + VERB + "\n"
-    "  pause:          /pause\n"
+    "  pause:          /r-pause\n"
 )
 
 

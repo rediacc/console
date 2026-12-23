@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only facts for `/unblock`: what holds the open work back, who placed each hold, and how far the queue moves once it lands.
+"""Read-only facts for `/r-unblock`: what holds the open work back, who placed each hold, and how far the queue moves once it lands.
 
     python3 scripts/dev/unblock_facts.py [--me <session prefix>]
     python3 scripts/dev/unblock_facts.py --record-answers <file or -> | --check-bank
@@ -50,7 +50,7 @@ if _SPEC is None or _SPEC.loader is None:
 _PATHS = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_PATHS)
 TIMEOUT_S = 240
-# `/unblock` expands this script's output inside a command expansion that gives up after 120 s (the 2026-12-09 run printed no table at all), so every listing the run waits on is bounded: `worktree leases` (102 s measured with 100+ leases, run beside the other sections) stops here and its table says so instead of taking the whole run with it.
+# `/r-unblock` expands this script's output inside a command expansion that gives up after 120 s (the 2026-12-09 run printed no table at all), so every listing the run waits on is bounded: `worktree leases` (102 s measured with 100+ leases, run beside the other sections) stops here and its table says so instead of taking the whole run with it.
 LEASES_TIMEOUT_S = 90
 # The lease listing is cached for a few minutes: it takes about 100 s with 100+ leases (102 s measured), which the 90 s limit cuts and never caches, so the cache serves a listing that finished under the limit; a second run inside the window (a re-run after an edit, `--mark-run` right after the gather) answers at once. A listing that failed or was cut is never cached, and a cut one is never served from an older cache: the tables say they are cut instead.
 LEASES_CACHE = ROOT / ".ci" / "cache" / "unblock-leases.json"
@@ -87,7 +87,7 @@ PROSE_HOLD_MIN = 120
 UNTIL_HOLD_MIN = 24 * 60
 BLINDSPOTS = ROOT / "agent" / "ledgers" / "unblock-blindspots.jsonl"
 ROUNDS = ROOT / "agent" / "ledgers" / "writers-now-rounds.jsonl"
-# One row per /unblock run (`--mark-run`); the Stop hook's `starving-hold` check stands down for 20 minutes after this session's newest row.
+# One row per /r-unblock run (`--mark-run`); the Stop hook's `starving-hold` check stands down for 20 minutes after this session's newest row.
 RUNS = ROOT / "agent" / "ledgers" / "unblock-runs.jsonl"
 # The proof cycle's box logs (`<stamp>-<target>-<sig>.log`, stamp = start, mtime = end) in the main checkout and the proof tree, and the land queue's `--then proof-cycle` logs that hold its `step <name> rc=<n>` lines.
 PROOF_LOG_REL = pathlib.PurePath(".ci", "cache", "proof-cycle")
@@ -353,7 +353,7 @@ def tasks(me: str) -> tuple[list[dict], str]:
     return rows, ""
 
 
-# ---- the blind-spot tables of /unblock ------------------------------------------------
+# ---- the blind-spot tables of /r-unblock ------------------------------------------------
 
 PLAN_HEAD = re.compile(r"^###\s+(PLAN-[\w.-]+\.md)\s*$")
 BOX_ROW = re.compile(
@@ -776,7 +776,7 @@ def mark_fixed(seen: str, sha: str, path: pathlib.Path | None = None) -> str:
 
 
 def last_run(me: str, path: pathlib.Path | None = None) -> dict | None:
-    """This session's newest row of the /unblock run ledger (a row's `me` and `me` match on their common 8-character prefix; an empty `me` matches every row), or None when it has none."""
+    """This session's newest row of the /r-unblock run ledger (a row's `me` and `me` match on their common 8-character prefix; an empty `me` matches every row), or None when it has none."""
     path = path or RUNS
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
@@ -948,7 +948,7 @@ def latest_survey() -> tuple[str, str]:
         path = json.loads(last)["survey"]
         return path, pathlib.Path(path).read_text(encoding="utf-8")
     except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:
-        return "", "the newest writers-now survey could not be read (%s): run /writers-now" % exc
+        return "", "the newest writers-now survey could not be read (%s): run /r-writers" % exc
 
 
 def load_items() -> tuple[list[dict], str]:
@@ -1637,10 +1637,10 @@ def clocked(fn):
 
 # ---- raw slices and the question bank (operator ruling ASKED:2026-12-09T15:17Z) ----
 #
-# A slice is one raw, uninterpreted view of a source, printed for the question pass of /unblock. Each runs on its own daemon thread from the start of the run with its own time limit, beside the lease listing, so the whole stays under the 120 s expansion limit. A slice writes rows into its Sink as it reads; one past its limit is cut (cooperatively at `Sink.check`, or by the backstop join) and prints what it had with a CUT line naming the cut. A slice that raises prints its rows and an ERROR line.
+# A slice is one raw, uninterpreted view of a source, printed for the question pass of /r-unblock. Each runs on its own daemon thread from the start of the run with its own time limit, beside the lease listing, so the whole stays under the 120 s expansion limit. A slice writes rows into its Sink as it reads; one past its limit is cut (cooperatively at `Sink.check`, or by the backstop join) and prints what it had with a CUT line naming the cut. A slice that raises prints its rows and an ERROR line.
 
 BANK = ROOT / ".claude" / "config" / "unblock-questions.json"
-COMMAND = ROOT / ".claude" / "commands" / "unblock.md"
+COMMAND = ROOT / ".claude" / "commands" / "r-unblock.md"
 LEDGERS = ROOT / "agent" / "ledgers"
 HOOK_LEDGER_REL = pathlib.PurePath(".ci", "cache", "hook-ledger")
 RECEIPT_REL = pathlib.PurePath(".ci", "cache", "prepush-receipt.json")
@@ -2553,7 +2553,7 @@ def slice_question_bank(sink: Sink, path: pathlib.Path) -> None:
 
 
 def change_lines(prev: dict | None, numbers: dict) -> list[str]:
-    """Each slice number now beside the last /unblock run's (from its `--mark-run` row), and the top fix that run named."""
+    """Each slice number now beside the last /r-unblock run's (from its `--mark-run` row), and the top fix that run named."""
     if not prev or not isinstance(prev.get("numbers"), dict):
         head = "no earlier run recorded numbers (a run marked with --mark-run stores them); every number below is new:"
         return [head] + ["| %s | - | %s | new |" % (k, v) for k, v in sorted(numbers.items())]
@@ -2768,7 +2768,7 @@ def main(argv: list[str] | None = None) -> int:
             top_fix=" ".join(a.top_fix.split()),
         )
         print(
-            "marked /unblock run at %s for %s with %d numbers"
+            "marked /r-unblock run at %s for %s with %d numbers"
             % (row["at"], row["me"], len(row.get("numbers") or ()))
         )
         return 0
@@ -2816,7 +2816,7 @@ def main(argv: list[str] | None = None) -> int:
     if me:
         run_row = last_run(me)
         print(
-            "Last /unblock run of %s: %s (the starving-hold check stands down for 20 minutes after it; mark this run with --mark-run)."
+            "Last /r-unblock run of %s: %s (the starving-hold check stands down for 20 minutes after it; mark this run with --mark-run)."
             % (me, run_row["at"] if run_row else "none recorded")
         )
         print()

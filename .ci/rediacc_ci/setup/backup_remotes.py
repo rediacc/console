@@ -1,6 +1,6 @@
 """The backup-remote step of the `git-hooks-path` setup phase: a `gitlab` remote at its pinned URL in private/renet, private/account and private/elite (box G4 of agent/plans/PLAN-local-first-delivery.md).
 
-WHY. The backup worker (`./run.sh backup-ref sync`, started by the post-commit hook) pushes `refs/backup/<branch>/*` to each repository's `gitlab` remote, and the pre-push hook admits such a push only to the repository's pin. The console's `gitlab` remote already exists (the mirror push of .claude/commands/pr-merge.md); the submodules had none.
+WHY. The backup worker (`./run.sh backup-ref sync`, started by the post-commit hook) pushes `refs/backup/<branch>/*` to each repository's `gitlab` remote, and the pre-push hook admits such a push only to the repository's pin. The console's `gitlab` remote already exists (the mirror push of .claude/commands/r-land.md); the submodules had none.
 
 ONE DEFINITION OF THE PINS. `BACKUP_PATHS` and `MIRROR_HOST` live in .claude/rediacc_hooks/git/githooks.py, beside `MIRROR_PATH`, because the hook reads nothing outside `.claude`. This module loads that file BY PATH from THIS checkout's code (anchored on this file, like an import), so the URL written here is the URL the hook compares against.
 

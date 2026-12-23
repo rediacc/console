@@ -1,4 +1,4 @@
-"""The `Last recorded sync` status line of .claude/commands/docs-sync.md, run as written (review 86724b55.1).
+"""The `Last recorded sync` status line of .claude/commands/r-docs.md, run as written (review 86724b55.1).
 
 Three branches: no state file, a valid one, and a malformed one. The line is cut out of the command file, so an edit to it is the thing under test.
 """
@@ -11,7 +11,7 @@ import subprocess
 
 import pytest
 
-COMMAND = pathlib.Path(__file__).resolve().parents[2] / "commands" / "docs-sync.md"
+COMMAND = pathlib.Path(__file__).resolve().parents[2] / "commands" / "r-docs.md"
 
 
 def _status_line():
@@ -20,7 +20,7 @@ def _status_line():
             found = re.search(r"!`(.*)`\s*$", line)
             assert found, "the status line no longer carries a !`...` command: %s" % line
             return found.group(1)
-    raise AssertionError("docs-sync.md has no `Last recorded sync` line")
+    raise AssertionError("r-docs.md has no `Last recorded sync` line")
 
 
 def _run(cwd):

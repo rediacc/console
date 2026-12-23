@@ -722,7 +722,7 @@ def test_guard_refuses_a_main_checkout_rebase_onto_a_base_without_the_standdown(
 
 
 def test_guard_judges_an_unreadable_onto_against_origin_main(tmp_path):
-    """`"origin/${BASE:-main}"` (branch-rebase.md step 3) is judged against origin/main, the base the refusal expires against: allowed while it carries the stand-down, refused once it does not."""
+    """`"origin/${BASE:-main}"` (r-rebase.md step 3) is judged against origin/main, the base the refusal expires against: allowed while it carries the stand-down, refused once it does not."""
     repo = standdown_repo(tmp_path)
     cmd = 'git rebase "origin/${BASE:-main}"'
     rc, err = guard(cmd, repo)

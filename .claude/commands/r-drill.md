@@ -1,7 +1,7 @@
 ---
 description: Run the manual checks of open plan steps on the test system, hostinger, the VMs and production, verify each result and tick what passed.
 argument-hint: "[bench|hostinger|vm|prod ...] [once] [word of a plan name]"
-allowed-tools: Bash(python3 scripts/dev/drill_facts.py:*)
+allowed-tools: Bash(python3 scripts/dev/drill_facts.py:*), Bash(python3 .claude/hooks/stop/worklist.py:*), Bash(git merge-base --is-ancestor:*)
 ---
 
 ## Facts

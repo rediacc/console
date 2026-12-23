@@ -1,4 +1,4 @@
-"""wl_writersnow: the /writers-now round record, its half-hourly cadence check and the self-review seeds a repeat round hands its survey (agent/plans/PLAN-writers-now-cadence.md WN1-WN3, operator ruling #ac2de21f).
+"""wl_writersnow: the /r-writers round record, its half-hourly cadence check and the self-review seeds a repeat round hands its survey (agent/plans/PLAN-writers-now-cadence.md WN1-WN3, operator ruling #ac2de21f).
 
 THE ROUND RECORD (WN1). `worklist.py --writers-now-start <me> <survey>` appends one JSON line to `agent/ledgers/writers-now-rounds.jsonl` at the start of every round: the round id, the session, the UTC start, the survey path, the seeds path and the seed count. Nothing else writes the ledger, and nothing rewrites a line.
 
@@ -892,7 +892,7 @@ NEEDS_TOKEN_RE = re.compile(r"^\s*(none|bench-deploy|verified-vmcheck|pushed-hea
 SECTION1_RE = re.compile(r"^## 1\.[^\n]*$", re.MULTILINE)
 STAFFING_HEAD_RE = re.compile(r"^## Staffing\b[^\n]*$", re.MULTILINE)
 NEXT_H2_RE = re.compile(r"^## ", re.MULTILINE)
-# The worklist tokens (writers-now.md, "An empty round"). `runner:<target>` on an open or leased item of this session staffs the target while its worker is live or the item moved in the last RUNNER_RECENT_MIN minutes; `runner-hold:<target> -- <reason>` on an open, deferred or leased item holds it for HOLD_MAX_MIN minutes after the item's creation, so a hold expires and never parks a target for good.
+# The worklist tokens (r-writers.md, "An empty round"). `runner:<target>` on an open or leased item of this session staffs the target while its worker is live or the item moved in the last RUNNER_RECENT_MIN minutes; `runner-hold:<target> -- <reason>` on an open, deferred or leased item holds it for HOLD_MAX_MIN minutes after the item's creation, so a hold expires and never parks a target for good.
 # A token followed by an item id (`runner:vm #b201a49d`) names another item's runner, as a note citing it does, and staffs nothing (measured on r81: a ci:quick item's note "the VERIFIED vm:check comes from runner:vm #b201a49d" read as a vm runner). The fold keeps an item's text and only its LAST note, so the claim belongs in the `--add` text, where a later note or an auto-lease cannot overwrite it.
 # A token counts only when it opens the text, after an optional `(prefix)` session tag: a token quoted mid-sentence by a report (item #b70b434e) is prose, not a runner or a hold.
 TEXT_OPEN_RE = r"\A\s*(?:\([^)\n]*\)\s*)?"
@@ -2004,7 +2004,7 @@ def capacity(
         clusters = []
     facts["read"] = True
     facts["age"] = (now.timestamp() - mtime) / 60.0
-    # The survey's plan tables list the OPEN boxes of its round (the /writers-now survey sorts every open box), so a table sig ticked now was ticked after the survey was written, which is what WHY_TICKED and REFRESH_TICKS count (review 7d036d68.1).
+    # The survey's plan tables list the OPEN boxes of its round (the /r-writers survey sorts every open box), so a table sig ticked now was ticked after the survey was written, which is what WHY_TICKED and REFRESH_TICKS count (review 7d036d68.1).
     facts["ticked"] = len(table & done)
     staffed = review_staffed(items, session, C.parse_stamp(last["at"]))
     review_ids = [c["id"] for c in clusters if c.get("review")]
@@ -2953,7 +2953,9 @@ def staffing_subject(cap) -> dict[str, list[str]]:
 
 
 def drills_owed(cap) -> list[str]:
-    """The live targets, in LIVE_TARGETS order, whose hand-run checks nobody runs: a startable hand drill of the survey on a target neither staffed nor held, or a free `drill-<target>` lane of such a target. What the hook still asks for at effort `proof` (operator order 2026-12-23): those checks prove landed work and start no writer."""
+    """The live targets, in LIVE_TARGETS order, whose hand-run checks nobody runs: a startable hand drill of the survey on a target neither staffed nor held, or a free `drill-<target>` lane of such a target. None while the roster cannot count (`live` None). What the hook still asks for at effort `proof` (operator order 2026-12-23): those checks prove landed work and start no writer."""
+    if (cap or {}).get("live") is None:
+        return []
     lanes = {ln["id"] for ln in lanes_ready(cap)}
     return [
         t["target"]

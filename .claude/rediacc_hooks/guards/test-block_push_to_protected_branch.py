@@ -221,7 +221,7 @@ MIRROR_URL = "https://%s/rediacc-org/github/console.git" % MIRROR_HOST
 def _make_mirror(on_main=True, url=MIRROR_URL, ahead=False, behind=False, hooks=False):
     """A console-shaped checkout right after a merge: `origin/main` holds the work, local `main` equals it, and `gitlab` is a remote at `url`.
 
-    `ahead` adds a local commit on `main` origin never saw; `behind` lands a commit on origin's `main` after local `main` was set; `on_main` leaves the checkout on `main`, where step 6b of pr-merge.md runs.
+    `ahead` adds a local commit on `main` origin never saw; `behind` lands a commit on origin's `main` after local `main` was set; `on_main` leaves the checkout on `main`, where step 6b of r-land.md runs.
     """
     d = _make_live()
     bare = _git(d, "remote", "get-url", "origin").stdout.strip()

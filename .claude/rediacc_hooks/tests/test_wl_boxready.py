@@ -386,7 +386,7 @@ def test_the_block_names_boxes_and_the_spawn_command(tmp_path):
     sig = _sig(ENT.replace("{name}", "ent"), "S2")
     assert text.startswith("IDLE CAPACITY")
     assert "PLAN-ent.md#%s" % sig in text
-    assert "/writers-now PLAN-ent.md" in text
+    assert "/r-writers PLAN-ent.md" in text
     assert "IDLE CAPACITY: 2 ready `[writer]` box(es)" in text
     assert "slot" not in text
 

@@ -190,7 +190,7 @@ def ci_query(owner, name, ref, cursor):
 def ci_branch_query(owner, name, ref, cursor):
     """The SAME rollup, read from the branch instead of from a PR.
 
-    `main` after a merge has no open PR, so ci_query's pullRequests(...) selector returns zero nodes and the reader goes blind at exactly the point /pr-merge step 5 needs it. The context selection set below matches ci_query's plus TWO fields, `checkSuite.branch.name` and `workflowRun.event`, which branch_owns_context needs: a commit's rollup is per-SHA, not per-branch (see there).
+    `main` after a merge has no open PR, so ci_query's pullRequests(...) selector returns zero nodes and the reader goes blind at exactly the point /r-land step 5 needs it. The context selection set below matches ci_query's plus TWO fields, `checkSuite.branch.name` and `workflowRun.event`, which branch_owns_context needs: a commit's rollup is per-SHA, not per-branch (see there).
     """
     after = ',after:"%s"' % cursor if cursor else ""
     # `pushedAt` (the repository's LAST PUSH, to any branch) bounds the head's age from below, which is what lets ci-trace tell a [skip ci] head from a just-pushed one whose runs have not registered yet (see ci-trace's _noci_settled).

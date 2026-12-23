@@ -2,7 +2,7 @@
 
 WHY. This checkout is shared by several live sessions and their work stays uncommitted until its owner commits it. A rebase or merge that starts over a modified tracked file either stops on it, or carries it through a history rewrite and a conflict resolution nobody who owns it is watching; `git merge --abort` says in its own manual that it cannot always reconstruct the pre-merge changes. The one party who can make the tree safe to rebase is the owner, by committing.
 
-WHY A HOOK AND NOT THE SKILL'S PROSE. Operator ruling 2026-10-09 made /branch-rebase AI-invocable and said where something is not covered, a guard covers it instead of the skill's prose. Step 0 of .claude/commands/branch-rebase.md already says "working tree clean, and if it is not, report whose work it is and stop". A read-only audit of 100 spellings through the live pre-bash chain found nothing enforcing it: `git rebase origin/main`, `git pull --rebase`, `git merge origin/main` and `git -C private/renet rebase origin/main` all answered rc 0 on a dirty tree. git's own refusal names paths but not owners, and the next move a session reaches for after it is `--autostash` or `git stash`, which block_destructive_git_restore refuses as the discard they are.
+WHY A HOOK AND NOT THE SKILL'S PROSE. Operator ruling 2026-10-09 made /r-rebase AI-invocable and said where something is not covered, a guard covers it instead of the skill's prose. Step 0 of .claude/commands/r-rebase.md already says "working tree clean, and if it is not, report whose work it is and stop". A read-only audit of 100 spellings through the live pre-bash chain found nothing enforcing it: `git rebase origin/main`, `git pull --rebase`, `git merge origin/main` and `git -C private/renet rebase origin/main` all answered rc 0 on a dirty tree. git's own refusal names paths but not owners, and the next move a session reaches for after it is `--autostash` or `git stash`, which block_destructive_git_restore refuses as the discard they are.
 
 THE RULE, deliberately the simple one the audit proposed: any modified tracked path refuses, in the console or in the submodule the command runs in, except the paths the stop hook and the worklist verbs rewrite on their own schedule. Those are `.claude/hooks/stop/wl_git.py`'s definition (`is_session_state`: `agent/<session>/STATE.md`, `agent/ledgers/*.jsonl`, `agent/worklist/*.jsonl`, `agent/plans/QUEUE.md`, `agent/reviews/**`, `agent/reggate/**`, `.claude/settings.local.json`), read from there rather than copied.
 
@@ -10,7 +10,7 @@ WHICH PATHS ARE DIRTY IS wl_git's ANSWER TOO (`dirty_paths`), not a second probe
 
 THE EXEMPTION IS NOT A PROMISE. git itself refuses a rebase while ANY tracked file is modified, volatile session state included, so a tree whose only dirt is a STATE.md passes this guard and is still stopped by git. `.claude/hooks/stop/worklist.py --git rebase-preflight <me>` is the verb that names whose document is in the way; the refusal points there.
 
-`git rebase --skip` IS REFUSED in this checkout on any tree, clean or not: it DROPS the commit being replayed, and /branch-rebase forbids it (its conflict steps). The refusal points to `git rebase --abort`, which returns to the pre-rebase tip.
+`git rebase --skip` IS REFUSED in this checkout on any tree, clean or not: it DROPS the commit being replayed, and /r-rebase forbids it (its conflict steps). The refusal points to `git rebase --abort`, which returns to the pre-rebase tip.
 
 NOT REFUSED: `--continue`, `--abort`, `--quit` (they finish or undo a rebase already started), `git merge --ff-only` and `git pull --ff-only` (a fast-forward cannot conflict, and git refuses it on its own when a modified file is in the way; pr-merge step 7 runs `git pull --ff-only` on `main`), and any repository outside this checkout, `--skip` included, whenever this checkout can be named.
 
@@ -100,13 +100,13 @@ MESSAGE = (
     "while ANY tracked file is modified: `.claude/hooks/stop/worklist.py --git rebase-preflight "
     "<me>` names whose document is in the way.\n"
     "\n"
-    "Operator ruling 2026-10-09: /branch-rebase is AI-invocable, and what its prose forbids "
+    "Operator ruling 2026-10-09: /r-rebase is AI-invocable, and what its prose forbids "
     "(step 0: report whose work it is and stop) a guard refuses. The hook is the guarantee."
 )
 
 SKIP = (
     "BLOCKED: `%(verb)s` would DROP the commit being replayed in %(where)s. `--skip` discards "
-    "that commit's changes outright, and nothing afterwards says it is gone; /branch-rebase "
+    "that commit's changes outright, and nothing afterwards says it is gone; /r-rebase "
     "forbids it for that reason.\n"
     "\n"
     "To leave a rebase that cannot be finished, run `git rebase --abort`: it returns the branch "
@@ -114,7 +114,7 @@ SKIP = (
     "If the replayed commit is genuinely empty after resolution (its change already in the "
     "base), say so to the operator; dropping it is theirs to run with `!`.\n"
     "\n"
-    "Operator ruling 2026-10-09: /branch-rebase is AI-invocable, and what its prose forbids a "
+    "Operator ruling 2026-10-09: /r-rebase is AI-invocable, and what its prose forbids a "
     "guard refuses."
 )
 
@@ -142,7 +142,7 @@ STANDDOWN = (
     "\n"
     "This refusal ends by itself once the onto base carries `%(needle)s` in %(probe)s "
     "(origin/main, once the branch carrying the stand-down merges). Box R20261123.3 of "
-    "agent/plans/PLAN-stop-hook-retro-20261123.md; .claude/commands/branch-rebase.md step 3."
+    "agent/plans/PLAN-stop-hook-retro-20261123.md; .claude/commands/r-rebase.md step 3."
 )
 
 # The `why` of a BLIND refusal when the project directory itself cannot be named.
@@ -157,7 +157,7 @@ BLIND = (
     "clean one. Run it without the override, from the repository itself, so the tree read is "
     "the tree the rebase touches.\n"
     "\n"
-    "Operator ruling 2026-10-09: /branch-rebase is AI-invocable, and what its prose forbids a "
+    "Operator ruling 2026-10-09: /r-rebase is AI-invocable, and what its prose forbids a "
     "guard refuses."
 )
 

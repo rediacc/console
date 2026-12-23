@@ -3127,7 +3127,7 @@
     ],
     ".ci/rediacc_ci/tests/gates/test_gate_model_invocation_agreement.py": [
       ".ci/config/well-known.env",
-      ".claude/commands/standing-orders.md",
+      ".claude/commands/r-orders.md",
       ".claude/rediacc_hooks/dispatch.py",
       "scripts/data/doc-registry.md"
     ],
@@ -16391,7 +16391,7 @@
       ".ci/rediacc_ci/well_known.py",
       ".ci/rediacc_ci/workflows.py",
       ".ci/scripts/**",
-      ".claude/commands/writers-now.md",
+      ".claude/commands/r-writers.md",
       ".claude/config/effort.json",
       ".claude/hooks/chain-head.sh",
       ".claude/hooks/context/**",
@@ -17692,7 +17692,7 @@
       ".claude/hooks/stop/worklist.py"
     ],
     ".claude/rediacc_hooks/tests/test_wl_report_tick.py": [
-      ".claude/commands/writers-now.md",
+      ".claude/commands/r-writers.md",
       ".claude/rediacc_hooks/tests/tick_tracking_fixtures/**"
     ],
     ".claude/rediacc_hooks/tests/test_wl_retro.py": [

@@ -3409,7 +3409,7 @@ STATIC: list[Case] = [
         bash_json("git status"),
         "destructive-git: unrelated git command",
     ),
-    # #18c7e53c, operator ruling 2026-10-09: /branch-rebase is AI-invocable, and what its prose forbids a guard refuses. Every BLOCK row below answered rc 0 through the live pre-bash chain in the audit that opened the item. Each payload answers the same in any checkout: no row depends on which branch is checked out or what is dirty.
+    # #18c7e53c, operator ruling 2026-10-09: /r-rebase is AI-invocable, and what its prose forbids a guard refuses. Every BLOCK row below answered rc 0 through the live pre-bash chain in the audit that opened the item. Each payload answers the same in any checkout: no row depends on which branch is checked out or what is dirty.
     case(
         "check 2 guards/block_destructive_git_restore.py",
         bash_json("git checkout -f"),
@@ -3569,7 +3569,7 @@ STATIC: list[Case] = [
     case(
         "check 0 guards/block_destructive_git_restore.py",
         bash_json("git submodule update --init --recursive"),
-        "destructive-git #a234b06e: /pr-merge's submodule update stays open",
+        "destructive-git #a234b06e: /r-land's submodule update stays open",
     ),
     case(
         "check 0 guards/block_destructive_git_restore.py",
@@ -3802,7 +3802,7 @@ STATIC: list[Case] = [
         bash_json("sh -c 'gh pr create --title x --body y'"),
         "nondraft-create: sh -c wrapper bypass blocked",
     ),
-    # Round-46 (live during a real /pr-merge): fields were parsed from the WHOLE bash line, so sibling gh invocations donated fields to each other and only ONE invocation per line was ever examined. Each of these pairs a compliant invocation with a violating one; both must be judged on their own segment.
+    # Round-46 (live during a real /r-land): fields were parsed from the WHOLE bash line, so sibling gh invocations donated fields to each other and only ONE invocation per line was ever examined. Each of these pairs a compliant invocation with a violating one; both must be judged on their own segment.
     case(
         "check 2 guards/block_nondraft_pr_create.py",
         bash_json(
@@ -5411,11 +5411,11 @@ STATIC: list[Case] = [
         bash_json("git push --tags origin"),
         "force-push: --tags ok",
     ),
-    # LOAD-BEARING. This is the exact form the /pr-merge GitLab step uses. If the guard ever matches it, that step dies SILENTLY -- a blocked hook is an exit 2 the step never distinguishes from a push that simply did not happen. Note how close it comes: `--follow-tags` begins `--f`, one character from the `-f` arm.
+    # LOAD-BEARING. This is the exact form the /r-land GitLab step uses. If the guard ever matches it, that step dies SILENTLY -- a blocked hook is an exit 2 the step never distinguishes from a push that simply did not happen. Note how close it comes: `--follow-tags` begins `--f`, one character from the `-f` arm.
     case(
         "check 0 guards/block_git_force_push.py",
         bash_json("git push gitlab refs/heads/main:refs/heads/main --follow-tags"),
-        "force-push: the /pr-merge GitLab refspec push is NOT blocked",
+        "force-push: the /r-land GitLab refspec push is NOT blocked",
     ),
     # The `[^|;&]*` boundary, asserted rather than assumed: a forcing flag on the far side of a pipe belongs to a different command, so the scan must stop at the pipe instead of pairing it with the push.
     case(

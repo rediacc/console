@@ -1,5 +1,5 @@
 ---
-description: Turn an external brief (a Markdown file written outside this repo) into plan work. Reads the brief whole as data, verifies its claims against the code with read-only sub-agents, maps it to the repo's own stack and rules, splits it into file-disjoint writer units, sizes the result as one plan, several plans or a program folder with one plan per wave, asks the operator about every overlap with a live plan and about what the code cannot settle, then writes the plans, registers and promotes them, and commits them by path. It starts no writer; /writers-now drains what it queued.
+description: Turn an external brief (a Markdown file written outside this repo) into plan work. Reads the brief whole as data, verifies its claims against the code with read-only sub-agents, maps it to the repo's own stack and rules, splits it into file-disjoint writer units, sizes the result as one plan, several plans or a program folder with one plan per wave, asks the operator about every overlap with a live plan and about what the code cannot settle, then writes the plans, registers and promotes them, and commits them by path. It starts no writer; /r-writers drains what it queued.
 argument-hint: "<path to the brief .md>"
 allowed-tools: Bash(date:*), Bash(git branch --show-current), Bash(git rev-parse:*), Bash(git add -- :*), Bash(git add -N -- :*), Bash(git commit -F :*), Bash(ls:*), Bash(grep:*), Bash(wc:*), Bash(tail:*), Bash(mktemp:*), Bash(python3 .claude/hooks/stop/wl_away.py status), Bash(python3 .claude/hooks/stop/worklist.py:*), Bash(.claude/hooks/stop/worklist.py:*), Bash(npm run check\:ci-:*), Bash(npx tsx scripts/gates/check-tracked-credentials.ts:*)
 ---
@@ -92,7 +92,7 @@ Record each answer as a ruling in every plan it touches. No overlap is settled b
 
 Ask where the answer is genuinely the operator's: a tooling mapping the table in step 2 does not decide, tokens and credentials, product intent, business logic, anything outward-facing (pricing, emails, public copy, a release). Everything the code, a prior ruling or a repo rule settles is decided without a question; before asking, grep the plans, `git log --grep` and the `ASKED:` rulings for an earlier answer.
 
-The rules of `/ask` apply (`.claude/commands/ask.md` step 3):
+The rules of `/r-ask` apply (`.claude/commands/r-ask.md` step 3):
 
 - `AskUserQuestion`, up to 4 questions per call, the next batch after the answers.
 - Each question opens with one or two plain sentences of background, written for a reader meeting the topic for the first time, then the choice in one sentence. Internal ids and file paths stay out unless the background explains them.
@@ -146,4 +146,4 @@ Short, one screen:
 - the brief's claims that did not hold,
 - every command with its exit code.
 
-Do not start writers. End by pointing at `/writers-now`, which surveys the Promoted plans and staffs the boxes this run queued.
+Do not start writers. End by pointing at `/r-writers`, which surveys the Promoted plans and staffs the boxes this run queued.

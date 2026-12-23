@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PostToolUse(Bash): name a due /writers-now round inside a long turn, not only at the next stop.
+"""PostToolUse(Bash): name a due /r-writers round inside a long turn, not only at the next stop.
 
 WHY (operator report 2026-11-25: no writers-now rounds were visible at the then effort level, now `on`). `writers-now-due` is a Stop-hook check, so it can fire only when a turn ends. Measured on session d778be9d over 2026-11-24/25: rounds started 63 to 107 minutes apart against the then 60-minute window (cut to 30 and then to 20 minutes, `wl_writersnow.WINDOW_MIN`, by the operator requests of 2026-11-26), because the lead's turns (landings, merged-tree checks, gate repairs) ran 30 to 90 minutes and the due round waited for the turn to end. This note reads the same `wl_writersnow.due` verdict after every Bash call and, at effort `on`, adds one line of context naming the round as due, at most once per NOTE_EVERY_MIN minutes per session, so the round starts inside the turn.
 
@@ -167,7 +167,7 @@ def _note(doc, session, me8):
         return (
             "WRITERS-NOW DUE (%s, %d open Promoted box(es), effort on): start the round now, "
             "inside this turn: `.claude/hooks/stop/worklist.py --writers-now-start %s <survey "
-            "path>` and the survey agent (.claude/commands/writers-now.md steps 0 and 1). The Stop "
+            "path>` and the survey agent (.claude/commands/r-writers.md steps 0 and 1). The Stop "
             "hook blocks on it at the next stop anyway; starting it here keeps the 20-minute "
             "cadence.%s" % (since, facts["open"], me8, _short_suffix(wl_writersnow, cap))
         )
@@ -176,7 +176,7 @@ def _note(doc, session, me8):
         return (
             "WRITERS-NOW DUE (%s, %d open Promoted box(es), effort on): start the next round now, "
             "inside this turn: `.claude/hooks/stop/worklist.py --writers-now-start %s <survey "
-            "path>` and the survey agent (.claude/commands/writers-now.md steps 0 and 1)."
+            "path>` and the survey agent (.claude/commands/r-writers.md steps 0 and 1)."
             % (why, facts["open"], me8)
         )
     if kind == "refill":

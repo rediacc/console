@@ -1,6 +1,6 @@
 """The do-not-touch list of a live target: the repositories no check or drill uses at any hour, and the hours in which all of them may restart (PLAN-proof-auto.md R6, operator rulings ASKED:2026-12-22T09:17Z, 11:06Z and 11:20Z).
 
-The list is the `protected` entry of a target in `tiers.live.targets` of `.ci/config/proof-tiers.json`: `repos`, `restart_window` (local `HH:MM` start and end) and `time_zone`. Until 2026-12-22 it was a sentence in `.claude/commands/proof.md`, and the cycle's engine update restarted every repository of hostinger at any hour.
+The list is the `protected` entry of a target in `tiers.live.targets` of `.ci/config/proof-tiers.json`: `repos`, `restart_window` (local `HH:MM` start and end) and `time_zone`. Until 2026-12-22 it was a sentence in `.claude/commands/r-proof.md`, and the cycle's engine update restarted every repository of hostinger at any hour.
 
 `refusal(argv)` is asked right before a command starts. It fails closed: a list that cannot be read, an unknown time zone and a word that merely spells a protected name all refuse.
 """

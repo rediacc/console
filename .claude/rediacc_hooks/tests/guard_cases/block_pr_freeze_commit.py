@@ -20,7 +20,7 @@ _GH_STUB = "#!/bin/sh\necho '[{\"number\": 605}]'\n"
 
 
 def _freeze_world(target):
-    """`target`/main on `_DEV_BRANCH` with one commit holding a record-paths policy, `target`/landing a linked tree of it on `_FREEZE_BRANCH` bound by the landing record, `target`/bin/gh a stub answering PR 605 open, and an empty `target`/store and `target`/tmp."""
+    """`target`/main on `_DEV_BRANCH` with one commit holding a record-paths policy, `target`/r-land a linked tree of it on `_FREEZE_BRANCH` bound by the landing record, `target`/bin/gh a stub answering PR 605 open, and an empty `target`/store and `target`/tmp."""
     root = pathlib.Path(os.path.realpath(target))
     main = root / "main"
     ident = ["-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid"]

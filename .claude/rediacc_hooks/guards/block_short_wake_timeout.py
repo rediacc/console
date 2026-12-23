@@ -208,7 +208,7 @@ def run(ev):
 
     me = operands[0] if wl_wake.SESSION_RE.match(operands[0]) else "<me>"
     form = "python3 .claude/hooks/stop/wl_wake.py %s" % me
-    # The form keeps every --minutes the call named, the default value too: an arm without it sleeps only until the next /writers-now round is due (wl_wake._writers_now_due_in), so dropping `--minutes 30` turned a 30-minute arm into a 1-minute one (2026-12-03, task bwvmr28s1).
+    # The form keeps every --minutes the call named, the default value too: an arm without it sleeps only until the next /r-writers round is due (wl_wake._writers_now_due_in), so dropping `--minutes 30` turned a 30-minute arm into a 1-minute one (2026-12-03, task bwvmr28s1).
     if minutes is not None and any(
         w == "--minutes" or w.startswith("--minutes=") for w in operands
     ):
@@ -224,7 +224,7 @@ def run(ev):
         "    run_in_background:  true\n"
         "    timeout:            %d\n"
         "\n"
-        "Without --minutes the sleep is at most %d minutes (shorter when a /writers-now round falls\n"
+        "Without --minutes the sleep is at most %d minutes (shorter when a /r-writers round falls\n"
         "due sooner) and needs timeout %d; with --minutes N the timeout is\n"
         "(N + %d) * 60000 ms, at most %d (wl_wake.harness_timeout_ms). One timer per session:\n"
         "a second start prints ALREADY ARMED and waits for the live timer, leaving when it exits or when its own Bash timeout nears.\n"

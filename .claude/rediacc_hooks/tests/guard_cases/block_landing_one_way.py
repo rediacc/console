@@ -20,7 +20,7 @@ _FIXED_ENV = {
 
 
 def _landing_world(path):
-    """`path`/main on 1121-1 (seed, then `dev`), `path`/landing a linked tree on 1120-1 at seed, and the record binding it; the landing tree is returned, so an event with no `cwd` starts inside it."""
+    """`path`/main on 1121-1 (seed, then `dev`), `path`/r-land a linked tree on 1120-1 at seed, and the record binding it; the landing tree is returned, so an event with no `cwd` starts inside it."""
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     env.update(_FIXED_ENV)
     main, landing = path / "main", path / "landing"

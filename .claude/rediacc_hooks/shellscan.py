@@ -5845,7 +5845,7 @@ GIT_IDENTITY_ENV = frozenset(
         "GIT_COMMITTER_DATE",
     )
 )
-# Variables that steer a prompt, a pager, an editor or a trace and never which repository git opens: `.claude/commands/pr-merge.md` step 6b runs the mirror push under `GIT_TERMINAL_PROMPT=0`, and reading that as a doubt refused it (test-block_push_to_protected_branch.py, "the 6b spelling inside its timeout wrapper"). A name not listed here or in `GIT_IDENTITY_ENV` stays a doubt.
+# Variables that steer a prompt, a pager, an editor or a trace and never which repository git opens: `.claude/commands/r-land.md` step 6b runs the mirror push under `GIT_TERMINAL_PROMPT=0`, and reading that as a doubt refused it (test-block_push_to_protected_branch.py, "the 6b spelling inside its timeout wrapper"). A name not listed here or in `GIT_IDENTITY_ENV` stays a doubt.
 GIT_NEUTRAL_ENV = frozenset(
     (
         "GIT_TERMINAL_PROMPT",

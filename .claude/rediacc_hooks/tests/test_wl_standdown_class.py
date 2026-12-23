@@ -1,6 +1,6 @@
 """The PR loop parks nothing silently (agent/plans/PLAN-writers-now-cadence.md, operator ruling #ac2de21f).
 
-ROOT CAUSE this file pins: the operator ordered that a /writers-now round runs at least hourly, and `writers-now-due` (effort.json: blocks at `on`) fired correctly in `wl_writersnow.due`. But the development tree stops under `wl_standdown.PR_LOOP`, a KEEP-list in which a key named in no set stands down, and `writers-now-due` sat in none of CORE, _PR_GUARD, _LOOP_DUTIES or _BUILD_ONLY. Every stop parked it: "Stood down: ... writers-now-due x81" (session ace763dd, last round 3595e029 at 2026-11-23T20:01:30Z).
+ROOT CAUSE this file pins: the operator ordered that a /r-writers round runs at least hourly, and `writers-now-due` (effort.json: blocks at `on`) fired correctly in `wl_writersnow.due`. But the development tree stops under `wl_standdown.PR_LOOP`, a KEEP-list in which a key named in no set stands down, and `writers-now-due` sat in none of CORE, _PR_GUARD, _LOOP_DUTIES or _BUILD_ONLY. Every stop parked it: "Stood down: ... writers-now-due x81" (session ace763dd, last round 3595e029 at 2026-11-23T20:01:30Z).
 
 Three layers: the class guard (every effort.json key blocking at `on` is kept by PR_LOOP or named in `wl_standdown.PARKED_BY_DESIGN`, never both), the cadence through the real hook on a live development loop with its controls, and the replay of the 2026-11-23 shape. The mutation case runs a private copy of the hook with the keep line removed, which is the old code, and must see the check stand down again.
 """
@@ -135,7 +135,7 @@ def test_plan_box_owed_is_a_development_duty_parked_in_the_landing_tree() -> Non
 
 def test_the_block_message_names_writers_now_as_the_action_to_run_now() -> None:
     text = M.V_WRITERS_NOW_DUE % {"window": 60, "last": "x", "open": 3, "who": "deadbeef"}
-    assert text.startswith(NEEDLE + ": run /writers-now now."), text
+    assert text.startswith(NEEDLE + ": run /r-writers now."), text
 
 
 # ---- only a recorded round counts ------------------------------------------------------------
@@ -167,7 +167,7 @@ def test_hand_spawned_writers_are_not_a_round(tmp_path) -> None:
 
 
 def plant_live_lease(fix, item_id: str, worker: str) -> None:
-    """An open item leased an hour ahead to a hand-spawned writer: the shape a writer spawned outside /writers-now leaves."""
+    """An open item leased an hour ahead to a hand-spawned writer: the shape a writer spawned outside /r-writers leaves."""
     ahead = (datetime.datetime.now(datetime.UTC) + datetime.timedelta(minutes=60)).strftime(
         "%Y-%m-%dT%H:%MZ"
     )
@@ -299,4 +299,4 @@ def test_replay_2026_11_23_through_the_hook(wl) -> None:
     round_minutes_ago(wl, REPLAY_AGE_MIN)
     got = F.stop(wl)
     assert KEY in keys_of(wl, got), reason(got)[:1500]
-    assert "/writers-now" in got.out
+    assert "/r-writers" in got.out

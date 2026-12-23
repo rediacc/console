@@ -1,6 +1,6 @@
-"""Refuse an AskUserQuestion while the operator is away from the keyboard (`/afk`).
+"""Refuse an AskUserQuestion while the operator is away from the keyboard (`/r-afk`).
 
-WHY. The operator sets `/afk` before leaving for the night: "it should avoid asking questions until the operator writes a messages" (2026-11-08T19:27Z). A question put to an absent operator holds the turn until morning, which is a night of work lost to one round trip. A decision that is genuinely the operator's is parked as a `[?]` with a DEFAULT, which executes on its timer when nobody answers; everything else the session settles itself.
+WHY. The operator sets `/r-afk` before leaving for the night: "it should avoid asking questions until the operator writes a messages" (2026-11-08T19:27Z). A question put to an absent operator holds the turn until morning, which is a night of work lost to one round trip. A decision that is genuinely the operator's is parked as a `[?]` with a DEFAULT, which executes on its timer when nobody answers; everything else the session settles itself.
 
 WHAT IS READ. The away flag (`.claude/hooks/stop/wl_away.py`, one per checkout), and this session's transcript after the flag's `since`. An operator message there (a typed turn, an interrupt, or a message queued mid-turn) clears the flag and lets the question through, so the first word from the operator ends the mode with no command to remember.
 
@@ -23,7 +23,7 @@ DEFECT = ("doc = wl_away.away(transcript)", "doc = None")
 
 
 MESSAGE = (
-    "BLOCKED: the operator is away from the keyboard (/afk, since %s), so this question\n"
+    "BLOCKED: the operator is away from the keyboard (/r-afk, since %s), so this question\n"
     "would hold the turn until they return.\n"
     "\n"
     "Decide it: anything the code, the request, a ruling or a sensible default settles\n"

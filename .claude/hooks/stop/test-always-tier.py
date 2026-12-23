@@ -114,7 +114,7 @@ HYGIENE_KEYS = frozenset(
         "plan-box-owed",
         # The weekly lessons cadence (PLAN-weekly-lessons.md D4): a calendar duty, one claim holder, parked in the landing tree. Housekeeping on purpose, so asked-for work outranks it.
         "lessons-weekly",
-        # The hourly /writers-now cadence (PLAN-writers-now-cadence.md WN2): a clock duty like lessons-weekly, parked in the landing tree and the merge phase. Hygiene on purpose, so a red CI, a dead writer or an unread report is answered before the next round starts.
+        # The hourly /r-writers cadence (PLAN-writers-now-cadence.md WN2): a clock duty like lessons-weekly, parked in the landing tree and the merge phase. Hygiene on purpose, so a red CI, a dead writer or an unread report is answered before the next round starts.
         "writers-now-due",
         # Writer TICK rows whose commits landed, queued at SubagentStop for `worklist.py --apply-ticks` (operator 2026-11-24). Record-keeping the lead runs in one command; it blocks only at `high` (effort.json), so asked-for work outranks it.
         "ready-ticks",

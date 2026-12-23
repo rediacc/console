@@ -315,7 +315,7 @@ def test_settled_sigs_reads_the_binding_states():
 
 def test_the_skill_names_the_ready_file_beside_the_survey_and_states_the_rule():
     commands = pathlib.Path(plan_gate.STOP_DIR).parents[1] / "commands"
-    text = (commands / "writers-now.md").read_text(encoding="utf-8")
+    text = (commands / "r-writers.md").read_text(encoding="utf-8")
     assert "-ready.md" in text
     # The compiler of step 0 writes the verdict beside the survey and reads it as its rule 7 and 8 input; no agent is handed the file any more.
     assert "the mechanical ready verdict of `wl_boxready.ready_boxes`" in text

@@ -2,7 +2,7 @@
 
 The lease commit hook already admits a commit that leaves a generated output stale: `gen_docs_pre_commit` and `artifacts_pre_commit` in `.claude/rediacc_hooks/git/githooks.py` print a `landing-owned:` note through `_lease_tree` and refuse nothing on staleness, and `test_githook_lease_landing_owned.py` proves it with real git and the real hooks, the main checkout still refusing (its control). Measured again on 2026-12-09 in lease d778be9d-1241: a staged title change of `.ci/config/prose-style-rules.json` (a gen-docs provider input) ran the real `pre-commit` at rc 0 with the `doc-regions` note.
 
-What still ordered the regeneration was the writer brief: `.claude/commands/writers-now.md` told every lease writer to run `npx tsx scripts/gen/gen-docs.ts --write` or `npm run generate:cli-contract` and commit the outputs "because the hook refuses the commit without them", which had stopped being true. This file pins the brief to the hook: no generator is ordered in a lease, and the brief names the landing's generate step and the hook's own note.
+What still ordered the regeneration was the writer brief: `.claude/commands/r-writers.md` told every lease writer to run `npx tsx scripts/gen/gen-docs.ts --write` or `npm run generate:cli-contract` and commit the outputs "because the hook refuses the commit without them", which had stopped being true. This file pins the brief to the hook: no generator is ordered in a lease, and the brief names the landing's generate step and the hook's own note.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ import re
 import sys
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
-WRITERS_NOW = REPO_ROOT / ".claude" / "commands" / "writers-now.md"
+WRITERS_NOW = REPO_ROOT / ".claude" / "commands" / "r-writers.md"
 ARTIFACTS = REPO_ROOT / ".claude" / "rediacc_hooks" / "git" / "artifacts.py"
 REGISTRY = REPO_ROOT / ".ci" / "config" / "generated-artifacts.json"
 # The generator commands the old brief ordered a writer to run in its lease.
@@ -26,7 +26,7 @@ ORDERS = (
 
 
 def _brief() -> str:
-    """The writer brief template of writers-now.md: from its `Boundary:` line to the end of its `Rules:` paragraph."""
+    """The writer brief template of r-writers.md: from its `Boundary:` line to the end of its `Rules:` paragraph."""
     text = WRITERS_NOW.read_text(encoding="utf-8")
     start = text.index("Boundary:")
     rules = text.index("Rules:", start)

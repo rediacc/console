@@ -1955,7 +1955,7 @@ def settle_status_demand(out, open_ids=None):
     return out
 
 
-# The judge advises; it does not get to order the three acts with their own guarded paths (merging and moving main go through /pr-merge at a plan's finish line, operator ruling 2026-10-02; releasing goes through CD). On 2026-08-09 it read a session sitting on four green stacked PRs and returned next_action "merge PRs 563, 565 and 566". The session declined, which is the right outcome but the wrong MECHANISM: it survived on the model's judgment at the moment of reading, and the whole point of this program is
+# The judge advises; it does not get to order the three acts with their own guarded paths (merging and moving main go through /r-land at a plan's finish line, operator ruling 2026-10-02; releasing goes through CD). On 2026-08-09 it read a session sitting on four green stacked PRs and returned next_action "merge PRs 563, 565 and 566". The session declined, which is the right outcome but the wrong MECHANISM: it survived on the model's judgment at the moment of reading, and the whole point of this program is
 # that judgment at the moment of reading is the faculty that fails. A later session, or a more tired one, reads an authoritative-sounding instruction from its own stop gate and complies.
 #
 # WHY SANITISE RATHER THAN RE-ASK. The deferral's default said reject and re-ask once. Re-asking buys a second sample from the same model that just produced the offending text, at another call's latency and cost, and it needs a loop bound to stay safe. Rewriting the field is deterministic, cannot loop, and is strictly safer than any second sample. The VERDICT is deliberately left
@@ -2038,7 +2038,7 @@ def sanitize_next_action(out, receipt_run=None):
 
 # ---- A QUESTION ORDERED WHILE THE OPERATOR IS AWAY (agent/plans/PLAN-stop-hook-retro-20261125.md R20261125.5) --------
 # On 2026-11-25 (22:40:06Z) the judge ordered an AskUserQuestion for #fe286806 while the operator was marked away, and the pre-ask guard refused it. A `[?]` with a DEFAULT executes when its window closes, so there is nothing to ask.
-_ASK_ORDER = re.compile(r"\bAskUserQuestion\b|/ask\b", re.IGNORECASE)
+_ASK_ORDER = re.compile(r"\bAskUserQuestion\b|/r-ask\b", re.IGNORECASE)
 # An ask that names no parked item by id is about the parked set only when it says so ("the parked decisions", "the [?] items", "the deferrals"); any other unnamed ask may be a fresh decision no `[?]` carries yet, and is left alone (review 8064910f.1).
 _PARKED_SET = re.compile(r"\bparked\b|\[\?\]|\bdeferr(?:al|ed)s?\b", re.IGNORECASE)
 

@@ -1,10 +1,10 @@
 """Gate test for `check:ci-prose-duplication` (`.ci/scripts/quality/check_prose_duplication.py`), box W1 of agent/plans/PLAN-pr-loop-single-source.md.
 
-WHAT IT GUARDS. The gate's own selftest proves its controls fire on a toy fixture. This file proves the gate fires on the REAL loop docs: the real CLAUDE.md, launcher, agent file and /pr-merge, with the real scope registry, the entry point driven by path exactly as CI drives it.
+WHAT IT GUARDS. The gate's own selftest proves its controls fire on a toy fixture. This file proves the gate fires on the REAL loop docs: the real CLAUDE.md, launcher, agent file and /r-land, with the real scope registry, the entry point driven by path exactly as CI drives it.
 
 EVERY PLANT GOES INTO A COPY under a temp root, passed with `--root`; no tracked file is written (`check:ci-gate-test-real-file-plants`). Each plant is built with `rediacc_ci.controls.plant` or reads its passage from the copy by anchor, so a moved anchor reads as a broken CONTROL rather than as a gate that stayed green.
 
-BOTH DIRECTIONS (plan D6, live-tree red control). T1 is the untouched copy and must be green with a non-trivial shape. T2 appends the agent file's `pr.sibling-repos` paragraph, anchor removed, to the launcher copy and requires rc 1 naming both files: the paragraph is excluded where it is registered, and red the moment it is copied out unregistered. T5 is T2's silent twin: the same paragraph planted inside /pr-merge's registered `pr.sibling-repos` ref span (a declared mirror of the same clause) must stay green, because scope-mirrors judges that copy. Together they pin the rule: a registered span is exempt only from its own clause's registered copies, never from unregistered text. T3 and T4 are the refusals: an empty root and a missing family file are rc 2, never a pass.
+BOTH DIRECTIONS (plan D6, live-tree red control). T1 is the untouched copy and must be green with a non-trivial shape. T2 appends the agent file's `pr.sibling-repos` paragraph, anchor removed, to the launcher copy and requires rc 1 naming both files: the paragraph is excluded where it is registered, and red the moment it is copied out unregistered. T5 is T2's silent twin: the same paragraph planted inside /r-land's registered `pr.sibling-repos` ref span (a declared mirror of the same clause) must stay green, because scope-mirrors judges that copy. Together they pin the rule: a registered span is exempt only from its own clause's registered copies, never from unregistered text. T3 and T4 are the refusals: an empty root and a missing family file are rc 2, never a pass.
 """
 
 import os
@@ -21,9 +21,9 @@ GATE_REL = ".ci/scripts/quality/check_prose_duplication.py"
 GATE = paths.from_root(*GATE_REL.split("/"))
 REPO = paths.repo_root()
 
-LAUNCHER = ".claude/commands/pr-babysit.md"
+LAUNCHER = ".claude/commands/r-rebase.md"
 AGENT = ".claude/agents/pr-babysitter.md"
-PR_MERGE = ".claude/commands/landing.md"
+PR_MERGE = ".claude/commands/r-land.md"
 REGISTRY_REL = ".ci/config/scope-mirrors.json"
 
 # What the gate reads, copied into every temp root.

@@ -238,7 +238,7 @@ def repair_entries(lq, common):
 
 
 def direct_repair_areas(lq, common):
-    """The areas (and `all`) a hand-run landing that is alive right now repairs: a lease a live land covers (`land_phase.running_leases`, read from the land lock and the check markers, so no git runs while none lives) whose unlanded commits carry `Land-Repair: <area>` (`lq.lease_repair_trailers`). `./run.sh worktree land <lease> --all` is no queue entry (`.claude/commands/unblock.md` prescribes it when a repair sits behind its own area), and `repair_entries` never saw it: the stop kept ordering a repair already running. A dead or finished land holds no lock and no marker, and a trailer that cannot be read names no area."""
+    """The areas (and `all`) a hand-run landing that is alive right now repairs: a lease a live land covers (`land_phase.running_leases`, read from the land lock and the check markers, so no git runs while none lives) whose unlanded commits carry `Land-Repair: <area>` (`lq.lease_repair_trailers`). `./run.sh worktree land <lease> --all` is no queue entry (`.claude/commands/r-unblock.md` prescribes it when a repair sits behind its own area), and `repair_entries` never saw it: the stop kept ordering a repair already running. A dead or finished land holds no lock and no marker, and a trailer that cannot be read names no area."""
     try:
         running = _syspath_ci("rediacc_ci.dev.land_phase").running_leases(common)
     except (ImportError, OSError):

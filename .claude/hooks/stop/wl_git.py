@@ -574,7 +574,7 @@ HOOK_STATE_RE = re.compile(
 )
 
 
-# The harness's own permission file, tracked and rewritten whenever a permission is granted. /branch-rebase and /pr-merge both read "nothing but `.claude/settings.local.json`" as a clean tree.
+# The harness's own permission file, tracked and rewritten whenever a permission is granted. /r-rebase and /r-land both read "nothing but `.claude/settings.local.json`" as a clean tree.
 SETTINGS_LOCAL = ".claude/settings.local.json"
 
 
@@ -591,7 +591,7 @@ def settings_local_skipped(repo):
 
 
 def release_settings_local(plan, root):
-    """Clear settings.local.json's skip-worktree bit once no rebase is in progress, the end of the window /branch-rebase step 3 opens.
+    """Clear settings.local.json's skip-worktree bit once no rebase is in progress, the end of the window /r-rebase step 3 opens.
 
     A bit left set hides every later edit of the file from `git status` and `git diff`, so the window closes as soon as the rebase is over, however it ended. Executed inline: rebase-continue's tail runs nothing.
     """
@@ -698,7 +698,7 @@ def dirt_verdict(repo, me=None):
 
     Deliberately does NOT decide for the caller. A refusal that says only "not clean" is what sent a session hunting; a refusal naming the sessions whose documents are in the way is actionable by the only people who can act.
 
-    TRUE ONLY WHEN GIT WOULD START. Session state is not somebody's work, and the message says so, but git refuses a rebase over a modified tracked STATE.md or ledger exactly as over a source file (`dirty_paths` has the measurement). A verdict of clean there would send /branch-rebase through its submodule rebases and into git's refusal at the console, so it stays a refusal that names what to commit.
+    TRUE ONLY WHEN GIT WOULD START. Session state is not somebody's work, and the message says so, but git refuses a rebase over a modified tracked STATE.md or ledger exactly as over a source file (`dirty_paths` has the measurement). A verdict of clean there would send /r-rebase through its submodule rebases and into git's refusal at the console, so it stays a refusal that names what to commit.
     """
     paths = dirty_paths(repo)
     if paths is None:
@@ -1207,7 +1207,7 @@ def main(argv):
             #
             # `--skip` appears nowhere, at any point. It drops the commit entirely, and a rebase that quietly loses a commit is the failure this module's verify-rebase exists to detect after the fact.
             #
-            # SETTINGS.LOCAL.JSON. `--continue` refuses over a modified tracked file exactly as the rebase's start does (measured 2026-10-20, git 2.53: rc 1, with a misleading message that blames unresolved merge conflicts), and the harness rewrites that file on every granted permission. So each --continue runs with its skip-worktree bit set, and the bit is cleared once the rebase is over: the same window /branch-rebase step 3 opens.
+            # SETTINGS.LOCAL.JSON. `--continue` refuses over a modified tracked file exactly as the rebase's start does (measured 2026-10-20, git 2.53: rc 1, with a misleading message that blames unresolved merge conflicts), and the harness rewrites that file on every granted permission. So each --continue runs with its skip-worktree bit set, and the bit is cleared once the rebase is over: the same window /r-rebase step 3 opens.
             st = rebase_state(root)
             if st is None:
                 plan.note("no rebase in progress -- nothing to continue")
@@ -1338,7 +1338,7 @@ def main(argv):
             plan.check("per-commit reviews (wl_review.py --check)", not reasons, ", ".join(reasons))
 
         elif sub == "snapshot":
-            # The pre-rebase tips, in a form verify-rebase can read back. branch-rebase.md's step 0 told a session to `echo` these and reprint them in the report, which makes recovery depend on a human remembering to paste. This makes them an INPUT.
+            # The pre-rebase tips, in a form verify-rebase can read back. r-rebase.md's step 0 told a session to `echo` these and reprint them in the report, which makes recovery depend on a human remembering to paste. This makes them an INPUT.
             plan.note("save this, then pass the file to verify-rebase")
             rc, tip, _ = run_git(["rev-parse", "HEAD"], cwd=root)
             if rc != 0:
@@ -1370,7 +1370,7 @@ def main(argv):
             # A BARE BRANCH NAME MEANS THE REMOTE ONE. Found on this verb's second live run: `verify-rebase <snap> main` compared against the LOCAL `main`, which in this checkout is 2048 commits divergent -- a pre-history-rewrite main that nothing updated after the 2026-08-23 SHA rewrite. It reported "78 carried, 0 absorbed" with no complaint, when the truth was 28 carried and 20
             # absorbed.
             #
-            # A confident wrong number is worse than a refusal, and the caller did nothing unreasonable: /branch-rebase documents the argument as `[base]` and this module's own trapguard hint says `[base]` too. So normalise, and SAY that it happened rather than doing it silently -- a reader who meant the local ref must be able to see that they did not get it.
+            # A confident wrong number is worse than a refusal, and the caller did nothing unreasonable: /r-rebase documents the argument as `[base]` and this module's own trapguard hint says `[base]` too. So normalise, and SAY that it happened rather than doing it silently -- a reader who meant the local ref must be able to see that they did not get it.
             if "/" not in console_base:
                 rc_r, _o, _e = run_git(
                     ["rev-parse", "--verify", "--quiet", "origin/%s" % console_base], cwd=root
@@ -1701,7 +1701,7 @@ def selftest():
     pn.run(runner=fake)
     check("CONTROL: notes and checks are never executed", not calls)
 
-    # THE PATCH-IDENTITY ORACLE. A COUNT cannot do this job: all five repos are rebase-merge only, so merging a parent PR rewrites its SHAs and a stacked branch's commit count legitimately FALLS when git drops the duplicates. branch-rebase.md used to ask a human to eyeball the difference between that and a `--skip` that ate a commit. These prove the three outcomes. OLD AND NEW SHAS
+    # THE PATCH-IDENTITY ORACLE. A COUNT cannot do this job: all five repos are rebase-merge only, so merging a parent PR rewrites its SHAs and a stacked branch's commit count legitimately FALLS when git drops the duplicates. r-rebase.md used to ask a human to eyeball the difference between that and a `--skip` that ate a commit. These prove the three outcomes. OLD AND NEW SHAS
     # MUST DIFFER IN THE FIXTURE. The previous fake used one id for both ranges, which is the one thing a rebase never does -- and that is why these controls stayed green while the function reported 48 of 48 commits missing on a correct rebase. `o*` are pre-rebase ids, `n*` are post-rebase ones, and nothing in the fake lets them be confused.
     def cherry(accounted, split):
         """accounted: {old_sha: mark} from `cherry NEW OLD`.

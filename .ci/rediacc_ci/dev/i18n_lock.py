@@ -108,7 +108,7 @@ def lock(surface, root, git=_git, generate=_generate, take=land_run.take_land_lo
         return 2, "unknown surface %r, one of: %s" % (surface, ", ".join(SURFACES))
     repo, rel = SURFACES[surface]
     root = pathlib.Path(root)
-    lease = "/.claude/worktrees/" in str(root) and not str(root).endswith("/landing")
+    lease = "/.claude/worktrees/" in str(root) and not str(root).endswith("/r-land")
     held, why = take(root, "i18n-lock", land_run.LAND_WAIT)
     if held is None:
         return 1, why

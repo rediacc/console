@@ -518,7 +518,7 @@ def resume(root: pathlib.Path, name: str, *, item: str, seams: Seams | None = No
     claims = load_claims(root)
     claim = claims.get(name)
     if claim is None:
-        _err("no side session named %s; `/side-start` is for a brand-new side session" % name)
+        _err("no side session named %s; `/r-side-start` is for a brand-new side session" % name)
         return 1
     if not item:
         _err("resume needs --item <worklist id>: the hold names the item that releases it")
@@ -529,7 +529,7 @@ def resume(root: pathlib.Path, name: str, *, item: str, seams: Seams | None = No
         return 1
     if not pathlib.Path(claim["lease_path"]).is_dir():
         _err(
-            "the lease %s is gone (landed and collected); `side end %s`, then `/side-start`"
+            "the lease %s is gone (landed and collected); `side end %s`, then `/r-side-start`"
             % (claim["lease"], name)
         )
         return 1

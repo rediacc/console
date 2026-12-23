@@ -25,7 +25,7 @@ Limits (per billing cycle, in the product's base unit):
 |---|---|
 | `worker_requests`, `worker_standard_request` | 20,000,000 requests each (both are set because the billed line item is undocumented) |
 | `worker_standard_cpu_ms` | 60,000,000 CPU ms |
-| `r2_storage` | 5,000,000,000,000 bytes (operator `/ask` 2026-10-30, "let's make it 5TB"; the earlier 200 GB alert sat below the hostinger backups) |
+| `r2_storage` | 5,000,000,000,000 bytes (operator `/r-ask` 2026-10-30, "let's make it 5TB"; the earlier 200 GB alert sat below the hostinger backups) |
 | `r2_class_a_operations` | 2,000,000 |
 | `r2_class_b_operations` | 20,000,000 |
 

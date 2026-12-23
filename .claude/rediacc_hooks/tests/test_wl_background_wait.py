@@ -100,7 +100,7 @@ DROP_KEEP = 'if background_wait and (key == "bg-report" or wl_floor.floored(key,
 
 
 def pure_wait(fix) -> None:
-    """One live background shell with a stream, one in_progress task, no open item, a non-blind roster (the subagents directory exists), and a Promoted plan with an open box and no /writers-now round: writers-now-due would block an ordinary stop."""
+    """One live background shell with a stream, one in_progress task, no open item, a non-blind roster (the subagents directory exists), and a Promoted plan with an open box and no /r-writers round: writers-now-due would block an ordinary stop."""
     fix.env["CLAUDE_CONFIG_DIR"] = str(fix.base / "claude")
     fix.brief_now()
     fix.hand_now()
@@ -345,7 +345,7 @@ def test_the_stop_path_passes_the_wait_and_names_a_predicate_failure():
         'wait_keeps( _profile, v[0], v[1], _compaction_due, _in_bg_wait, ns.get("_ru_targets_owed", False), )'
         in flat
     )
-    assert 'ns["_ru_targets_owed"] = bool(_ru["targets"])' in src
+    assert 'ns["_ru_targets_owed"] = _ru_ask["targets"]' in src
 
 
 # ---- a crash in a wait decision is named, never read as "not waiting" ------------------------

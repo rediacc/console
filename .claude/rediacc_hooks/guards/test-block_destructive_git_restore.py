@@ -122,7 +122,7 @@ BLOCK = [
     "git clean -fdx packages/",
     "cd no-such-subdir && git checkout -- foo.txt",  # after a ;/&& chain
     "echo hi; git restore src/",  # command position after ;
-    # #18c7e53c (operator ruling 2026-10-09: /branch-rebase is AI-invocable, and a guard covers what its prose forbids). Every one of these answered rc 0 through the live pre-bash chain in the audit that opened the item.
+    # #18c7e53c (operator ruling 2026-10-09: /r-rebase is AI-invocable, and a guard covers what its prose forbids). Every one of these answered rc 0 through the live pre-bash chain in the audit that opened the item.
     "git checkout -f",
     "git checkout -f main",
     "git -C private/renet checkout --force HEAD",
@@ -194,7 +194,7 @@ ALLOW = [
     "git checkout main",
     "git checkout -b feature/x",
     "git checkout -B backup-storage origin/main",
-    # #18c7e53c's allow half: a lone operand that RESOLVES is a switch, and the /branch-rebase steps stay open.
+    # #18c7e53c's allow half: a lone operand that RESOLVES is a switch, and the /r-rebase steps stay open.
     "git checkout HEAD",
     "git checkout --detach HEAD",
     "git -C private/renet checkout HEAD",
@@ -216,7 +216,7 @@ ALLOW = [
     "git submodule foreach git -C %s reset --hard" % _FOREIGN_DIR,
     "git rebase --continue",
     "git rebase --abort",
-    # #a234b06e's allow half: git refuses each of these over uncommitted work by itself, and /pr-merge runs the submodule update.
+    # #a234b06e's allow half: git refuses each of these over uncommitted work by itself, and /r-land runs the submodule update.
     "git rm packages/cli/x.ts",
     "git rm --cached packages/cli/x.ts",
     "git rm -rf -n packages",

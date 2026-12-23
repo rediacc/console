@@ -77,7 +77,7 @@ TEXT_EXTENSIONS_RE = (
 # The one extension exempted from the three byte-exact checks. Hash sidecars are generated, single-line and deliberately newline-free.
 HASH_SUFFIX = ".hash"
 
-# Paths exempt from the final-newline check, each for a reason a newline would break. A program's `package/` folder is a byte-for-byte copy of an outside brief (.claude/commands/intake.md step 3; prose-style-rules.json exempts it the same way). A content-addressed fixture object is named by the sha256 of its bytes, so a trailing newline changes the name it must carry. Only the final-newline check is skipped, so a BOM or CRLF in these paths is still reported.
+# Paths exempt from the final-newline check, each for a reason a newline would break. A program's `package/` folder is a byte-for-byte copy of an outside brief (.claude/commands/r-intake.md step 3; prose-style-rules.json exempts it the same way). A content-addressed fixture object is named by the sha256 of its bytes, so a trailing newline changes the name it must carry. Only the final-newline check is skipped, so a BOM or CRLF in these paths is still reported.
 NEWLINE_EXEMPT_RE = re.compile(
     r"^(agent/programs/[^/]+/package/"
     r"|packages/cli/src/services/server/ai/__tests__/fixtures/objects/"

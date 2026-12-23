@@ -550,7 +550,7 @@ READY_WAKE_MIN = 5.0
 
 
 def _ready_unstaffed(me: str, root, drills: bool = False) -> bool:
-    """True when this session's newest survey shows ready work nobody holds: a live target with startable boxes that is neither staffed nor held, or a free startable cluster the host's memory has room for. The `ready-unstaffed` check's own reading (wl_checks.ready_unstaffed) without the roster, which a timer cannot count: no worker is known live, so a runner item counts only while it moved recently, and the timer errs toward waking early. A read that fails is False, with the exception named on stderr."""
+    """With `drills`, True when a hand-run check waits that nobody runs (`wl_writersnow.drills_owed`), the one demand at effort `proof`. Otherwise: True when this session's newest survey shows ready work nobody holds: a live target with startable boxes that is neither staffed nor held, or a free startable cluster the host's memory has room for. The `ready-unstaffed` check's own reading (wl_checks.ready_unstaffed) without the roster, which a timer cannot count: no worker is known live, so a runner item counts only while it moved recently, and the timer errs toward waking early. A read that fails is False, with the exception named on stderr."""
     try:
         import wl_core as C
         import wl_store as S
@@ -581,7 +581,7 @@ def _ready_unstaffed(me: str, root, drills: bool = False) -> bool:
 
 
 def _writers_now_due_in(me: str, root=None) -> float:
-    """Minutes until this session's next /writers-now round is due (at least 1), or WAKE_DEFAULT_MIN when no round is due to be waited for or the round ledger cannot be read. A timer armed without --minutes wakes no later than that, so an idle wait does not overshoot the round's WINDOW_MIN cadence (20 minutes since 2026-11-26) by up to a whole sleep (operator report 2026-11-25: rounds 63 to 107 min apart).
+    """Minutes until this session's next /r-writers round is due (at least 1), or WAKE_DEFAULT_MIN when no round is due to be waited for or the round ledger cannot be read. A timer armed without --minutes wakes no later than that, so an idle wait does not overshoot the round's WINDOW_MIN cadence (20 minutes since 2026-11-26) by up to a whole sleep (operator report 2026-11-25: rounds 63 to 107 min apart).
 
     Only at an effort level where `writers-now-due` fires (wl_effort.advises): at `off` no round is asked for, so a session with no round row, or any other, keeps the plain sleep (review d09c81b0.1). READY WORK TIGHTENS IT AT EVERY LEVEL: while `ready-unstaffed` would fire (`_ready_unstaffed`), the timer wakes after READY_WAKE_MIN minutes, since that check blocks whatever the level; only a pause (effort `off` with a `pause:` note) keeps the plain sleep. `root` defaults to the repository this file sits in."""
     try:

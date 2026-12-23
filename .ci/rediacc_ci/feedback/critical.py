@@ -10,7 +10,7 @@ THE TRIGGERS, each computed from the export aggregates, the Stage 2 outcome and 
   (d) unresolved past 14 days with occurrences still growing (a report in the last 24 h).
   (e) docs contradict code, AI-confirmed: a `docs` report the reproduction confirmed.
 
-  (f) an operator-decision class (PLAN-ai-context-feedback D17): a `ctx-commands` AI context note fingerprint with 3 or more reports, one of its citations a command path, so its fix could rename or alias a public command. The deferral asks "Rename, alias or document?" with the DEFAULT of documenting the existing name, and `/ask` collects it like the others.
+  (f) an operator-decision class (PLAN-ai-context-feedback D17): a `ctx-commands` AI context note fingerprint with 3 or more reports, one of its citations a command path, so its fix could rename or alias a public command. The deferral asks "Rename, alias or document?" with the DEFAULT of documenting the existing name, and `/r-ask` collects it like the others.
 
 Not critical by itself (R8): a regression, a release spike, a contract change, an enterprise reporter. No rule here reads a version spread or an owner kind.
 

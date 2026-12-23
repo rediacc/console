@@ -778,7 +778,7 @@ def test_representative_deltas_classify_to_pinned_verdicts(gate, tmp_path):
 
     # -- the rows that must skip the heavy matrix entirely -------------------
     expect_classify(gate, "docs only", "reduced|19|", "docs/ci-overhaul/06-progress.md")
-    expect_classify(gate, "agent tooling only", "reduced|19|", ".claude/commands/landing.md")
+    expect_classify(gate, "agent tooling only", "reduced|19|", ".claude/commands/r-land.md")
     # THE REPORTED CASE (commit bcc4f1ee1, 2026-08-06): an Apache-2.0 attribution-URL check that ran the ceph fork test, because scripts/** was a single blanket rule.
     expect_classify(gate, "gate source only", "reduced|19|", "scripts/gates/check-embed-credits.ts")
     expect_classify(gate, "gate lib only", "reduced|19|", "scripts/lib/blocker-validator.ts")
@@ -819,7 +819,7 @@ def test_representative_deltas_classify_to_pinned_verdicts(gate, tmp_path):
         "the reported push (run 30983418337)",
         "reduced|19|",
         ".claude/agents/pr-babysitter.md",
-        ".claude/commands/pr-babysit.md",
+        ".claude/commands/r-land.md",
         ".claude/hooks/stop/wl_judge.py",
         "docs/agent/main/REPORT-licensing-bigbang-2026-08-04.md",
     )

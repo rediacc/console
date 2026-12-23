@@ -498,7 +498,7 @@ def tree_map(root, *, procs=None):
         why = defect or "no landing record, ./run.sh worktree landing makes it"
         lines.append("landing  %s: %s" % (landing_path(main), why))
     else:
-        role = "PR branch: babysit, CI fixes, /landing"
+        role = "PR branch: babysit, CI fixes, /r-land"
         if _g(record["path"], "branch", "--show-current") in ("main", None, ""):
             role = "between PRs, on no PR branch"
         lines.append(_tree_line("landing", record["path"], role))

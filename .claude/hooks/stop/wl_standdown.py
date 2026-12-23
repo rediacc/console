@@ -2,7 +2,7 @@
 
 THREE STATES STAND THE BATTERY DOWN, and all share one mechanism. A KEEP-list rather than a drop-list, deliberately: a check that is not kept stands down, which is what "should not be invoked" means, and it matches `check_tier`'s rule that an unknown key is hygiene.
 
-PR_LOOP PARKS NOTHING SILENTLY. Every effort.json key that blocks at `on` (a FLOOR key included) is either kept by PR_LOOP or named in PARKED_BY_DESIGN with the reason it stands down; test_wl_standdown_class.py fails on a key that is neither. The keep-list alone let `writers-now-due` (operator ruling #ac2de21f: a /writers-now round at least hourly) block nowhere: the development tree stops under PR_LOOP, which named it in no set, and 81 stops in a row parked it ("Stood down: ... writers-now-due x81", session ace763dd, 2026-11-23). A new check has to be placed in a keep set or argued into PARKED_BY_DESIGN before the class guard passes.
+PR_LOOP PARKS NOTHING SILENTLY. Every effort.json key that blocks at `on` (a FLOOR key included) is either kept by PR_LOOP or named in PARKED_BY_DESIGN with the reason it stands down; test_wl_standdown_class.py fails on a key that is neither. The keep-list alone let `writers-now-due` (operator ruling #ac2de21f: a /r-writers round at least hourly) block nowhere: the development tree stops under PR_LOOP, which named it in no set, and 81 stops in a row parked it ("Stood down: ... writers-now-due x81", session ace763dd, 2026-11-23). A new check has to be placed in a keep set or argued into PARKED_BY_DESIGN before the class guard passes.
 
   CONC_WAIT  every queued item is held by a live plan's mutex or Owns and nothing this session could start (operator 2026-09-24, first given for a full writer cap: stand the order down while nothing can start, with "exceptions like 2% compaction"; agent/plans/PLAN-stop-hook-cap-saturated-wait.md, narrowed to file-clash queues when the writer limit was removed, agent/plans/PLAN-unlimited-writers.md). `wl_roster.concurrency_wait` decides it, because it needs the roster's queue holds.
 
@@ -148,11 +148,11 @@ _BUILD_ONLY = frozenset(
         "unblocked-claim",
         "plan-unimplemented",
         "plan-adopted",
-        # No /writers-now round of this session in the last hour while Promoted boxes are open (operator ruling #ac2de21f, wl_writersnow.due): the round is how the development tree starts writers.
+        # No /r-writers round of this session in the last hour while Promoted boxes are open (operator ruling #ac2de21f, wl_writersnow.due): the round is how the development tree starts writers.
         "writers-now-due",
         # Ready work with no writer or runner and no hold (wl_floor.FLOOR, operator ruling ASKED:2026-12-04, item #57610e77): staffing it is how the development tree builds, at every effort level. The landing tree parks it with the other starters, and the check stands itself down there (wl_writersnow.stand_down).
         "ready-unstaffed",
-        # A hold of this session starving ready work (wl_floor.FLOOR, wl_starve): releasing or re-routing it through /unblock is how the development tree gets building again. The landing tree parks it with the other starters, and the check stands itself down there (wl_writersnow.stand_down).
+        # A hold of this session starving ready work (wl_floor.FLOOR, wl_starve): releasing or re-routing it through /r-unblock is how the development tree gets building again. The landing tree parks it with the other starters, and the check stands itself down there (wl_writersnow.stand_down).
         "starving-hold",
         # An armed action of this session fired, expired or went void (agent/plans/PLAN-armed-actions.md Design 10): it starts held development work the moment its trigger fires; the landing tree finishes and does not start (ruling B2), and it owns no development arms.
         "armed-action-due",

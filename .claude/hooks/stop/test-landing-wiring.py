@@ -153,7 +153,7 @@ class World:
         (main / NEXT).write_text(plan_text("next", 1), encoding="utf-8")
         queue = (plans / "QUEUE.md").read_text(encoding="utf-8")
         (plans / "QUEUE.md").write_text(queue.rstrip("\n") + "\n\n1. %s\n" % NEXT, encoding="utf-8")
-        # A /writers-now round of this session now: the Promoted NEXT plan has an open box, and the development tree keeps `writers-now-due` (wl_standdown._BUILD_ONLY), which would otherwise block ahead of the wiring under test for the first hour.
+        # A /r-writers round of this session now: the Promoted NEXT plan has an open box, and the development tree keeps `writers-now-due` (wl_standdown._BUILD_ONLY), which would otherwise block ahead of the wiring under test for the first hour.
         wn = wlfix.import_wl("wl_writersnow")
         wn.append_round(main, fix.sid, "/tmp/s.md", wn.C.utcnow())
         (main / ".gitignore").write_text("agent/deadbeef/\n.agent/\n", encoding="utf-8")
@@ -285,10 +285,10 @@ PROMOTE = "worktree landing --promote"
 TODAY_MERGED = "git switch main && git pull --ff-only"
 DRAFT = "The development tree opens none"
 OPEN_IT = "has no PR. Open it:"
-WAIT = "never run /pr-merge here"
+WAIT = "never run /r-land here"
 # The wait rides the queued-advisories digest, which shows one line cut at 150 characters (`wl_checks.outq_digest`) while another live plan holds the stop; the full text is pinned by test-landing-loopnext.py. What reaches the reader in that digest is the sentence that names the owner of the merge.
 WAIT_SAID = "The merge belongs to the landing tree"
-MERGE = "The finish condition is the merge: run /pr-merge"
+MERGE = "The finish condition is the merge: run /r-land"
 RELEASE = "LANDING L-RELEASE:"
 HOTFIX = "LANDING L-HOTFIX:"
 IDLE = "LANDING L-IDLE:"

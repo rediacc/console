@@ -592,7 +592,7 @@ def notify_problem(root) -> str:
 def notify_line(root, event: str, pr: int | None = None, sha: str = "") -> str:
     """The cross-session message the landing session sends the development session, "" with no valid record or an unknown event. An empty message with a record that fails to read is not "nothing to send": notify_problem names it.
 
-    WHEN. `push`: after each `git push` of the landing branch from the landing tree exits 0 (the post-bash side). `merged`: once `gh pr merge` of the landing PR reads MERGED (/pr-merge, after the merge is confirmed). `cd-done`: once the release at the merged sha (`sha`) is fully green, Console CI on main and the edge deploy both SUCCESS (agent/plans/PLAN-simple-two-tree-loop.md D1 L-RELEASE to L-IDLE): the landing stop names it once per merged sha, and promote is the development session's next step once every plan on its branch is code-complete (D3). The sending itself is the landing session's SendMessage; this is the text.
+    WHEN. `push`: after each `git push` of the landing branch from the landing tree exits 0 (the post-bash side). `merged`: once `gh pr merge` of the landing PR reads MERGED (/r-land, after the merge is confirmed). `cd-done`: once the release at the merged sha (`sha`) is fully green, Console CI on main and the edge deploy both SUCCESS (agent/plans/PLAN-simple-two-tree-loop.md D1 L-RELEASE to L-IDLE): the landing stop names it once per merged sha, and promote is the development session's next step once every plan on its branch is code-complete (D3). The sending itself is the landing session's SendMessage; this is the text.
     """
     record, _problem = _record(root)
     if record is None:

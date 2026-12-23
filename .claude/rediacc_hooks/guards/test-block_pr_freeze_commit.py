@@ -44,7 +44,7 @@ GH_STUB = (
 
 
 def _world(tmp, answer='[{"number": 605}]', rc=0):
-    """(landing, store): `tmp`/main on DEV_BRANCH, `tmp`/landing a linked tree on BRANCH bound by the record, and the gh stub answering `answer` with exit `rc`."""
+    """(landing, store): `tmp`/main on DEV_BRANCH, `tmp`/r-land a linked tree on BRANCH bound by the record, and the gh stub answering `answer` with exit `rc`."""
     tmp = pathlib.Path(os.path.realpath(tmp))
     main = tmp / "main"
     subprocess.run(["git", "init", "-q", "-b", DEV_BRANCH, str(main)], check=True)

@@ -116,9 +116,9 @@
       "paths": ["scripts/dev/brief_facts.py"],
       "home": "scripts/dev",
       "stays": true,
-      "why": "The read-only fact gatherer behind the /brief command, added at scripts/dev beside the other operator tools and never given a rule, so the partition gate listed it as unclassified. The command file names the path and a pytest module imports it from there, so it stays.",
+      "why": "The read-only fact gatherer behind the /r-brief command, added at scripts/dev beside the other operator tools and never given a rule, so the partition gate listed it as unclassified. The command file names the path and a pytest module imports it from there, so it stays.",
       "breaksIfMoved": [
-        ".claude/commands/brief.md runs scripts/dev/brief_facts.py as its gather line.",
+        ".claude/commands/r-brief.md runs scripts/dev/brief_facts.py as its gather line.",
         ".ci/rediacc_ci/tests/test_dev_brief_facts.py loads the module from this path."
       ]
     },
@@ -127,9 +127,9 @@
       "paths": ["scripts/dev/unblock_facts.py"],
       "home": "scripts/dev",
       "stays": true,
-      "why": "The fact gatherer behind the /unblock command, added at scripts/dev beside brief_facts.py and never given a rule, so the partition gate listed it as unclassified. The command file runs it by path and a pytest module loads it from there, so it stays.",
+      "why": "The fact gatherer behind the /r-unblock command, added at scripts/dev beside brief_facts.py and never given a rule, so the partition gate listed it as unclassified. The command file runs it by path and a pytest module loads it from there, so it stays.",
       "breaksIfMoved": [
-        ".claude/commands/unblock.md runs scripts/dev/unblock_facts.py as its gather line and names it in allowed-tools.",
+        ".claude/commands/r-unblock.md runs scripts/dev/unblock_facts.py as its gather line and names it in allowed-tools.",
         ".ci/rediacc_ci/tests/test_dev_unblock_facts.py loads the module from this path."
       ]
     },
@@ -160,9 +160,9 @@
       "paths": ["scripts/dev/proof_stats.py"],
       "home": "scripts/dev",
       "stays": true,
-      "why": "The numbers PLAN-proof-auto.md and the /proof command are judged by, read from the proof cycle's logs, the live-proof ledger and the host's CPU history. The command file runs it by path and a pytest module loads it from there, so it stays beside the other fact gatherers.",
+      "why": "The numbers PLAN-proof-auto.md and the /r-proof command are judged by, read from the proof cycle's logs, the live-proof ledger and the host's CPU history. The command file runs it by path and a pytest module loads it from there, so it stays beside the other fact gatherers.",
       "breaksIfMoved": [
-        ".claude/commands/proof.md runs scripts/dev/proof_stats.py as its gather line and names it in allowed-tools.",
+        ".claude/commands/r-proof.md runs scripts/dev/proof_stats.py as its gather line and names it in allowed-tools.",
         ".ci/rediacc_ci/tests/test_dev_proof_stats.py loads the module from this path."
       ]
     },

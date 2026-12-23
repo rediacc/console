@@ -1,4 +1,4 @@
-"""`scripts/dev/brief_facts.py`: the read-only gatherer behind /brief, and the exactness of brief.md's allowed-tools."""
+"""`scripts/dev/brief_facts.py`: the read-only gatherer behind /r-brief, and the exactness of brief.md's allowed-tools."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ import pytest
 from rediacc_ci import paths
 
 SCRIPT = paths.CI_DIR.parent / "scripts" / "dev" / "brief_facts.py"
-BRIEF = paths.CI_DIR.parent / ".claude" / "commands" / "brief.md"
+BRIEF = paths.CI_DIR.parent / ".claude" / "commands" / "r-brief.md"
 
 
 def _load():
@@ -306,7 +306,7 @@ def test_box_status_says_when_no_survey_exists(tmp_path):
     assert "no writers-now survey of 1121-1" in out
 
 
-# --- progress bars (operator request 2026-12-12: visual progress in /brief) ---
+# --- progress bars (operator request 2026-12-12: visual progress in /r-brief) ---
 
 SURVEY_FIXTURE = """# survey
 

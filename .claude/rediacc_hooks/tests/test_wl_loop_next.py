@@ -170,11 +170,11 @@ def test_ln5_a_live_pr_with_every_box_ticked_names_pr_merge(wl):
     got = stop(wl)
     out = reason(got)
     assert "loop-next" in keys_of(wl, got), out[:1500]
-    assert "run /pr-merge" in out, out[:1500]
+    assert "run /r-land" in out, out[:1500]
 
 
 def test_ln5b_a_pending_run_on_the_head_turns_the_merge_order_into_an_advisory(wl):
-    """PR #597, 2026-10-06: every box ticked and CI running. /pr-merge needs CI Complete SUCCESS, so the merge order blocked each stop of the wait with nothing to do; the push hook's detached watch is not a background task of the session. ln5 (green CI) is the control: it still blocks."""
+    """PR #597, 2026-10-06: every box ticked and CI running. /r-land needs CI Complete SUCCESS, so the merge order blocked each stop of the wait with nothing to do; the push hook's detached watch is not a background task of the session. ln5 (green CI) is the control: it still blocks."""
     live_world(wl, own_open=0)
     head = wl.git("rev-parse", "HEAD").stdout.strip()
     wl.git("update-ref", "refs/remotes/origin/%s" % BRANCH, head)
@@ -192,7 +192,7 @@ def test_ln6_a_ticked_pr_plan_with_an_open_prerequisite_never_gets_pr_merge(wl):
     live_world(wl, own_open=0, pre_open=1)
     got = stop(wl)
     out = reason(got)
-    assert "/pr-merge" not in out, out[:1500]
+    assert "/r-land" not in out, out[:1500]
     assert "plan-unimplemented" in keys_of(wl, got), out[:1500]
     assert "THE NEXT BOX (agent/plans/PLAN-pre.md)" in out, out[:2000]
     assert "T0 the open pre fixture box" in out, out[:2000]

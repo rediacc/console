@@ -1,4 +1,4 @@
-"""`wisdom-due`: near compaction the Stop hook orders /wisdom (operator 2026-10-21).
+"""`wisdom-due`: near compaction the Stop hook orders /r-wisdom (operator 2026-10-21).
 
 The operator asked by hand, at 935,224 of 967,000 tokens, for the session to hand its in-flight work to sub-agents before compaction, because nothing in the hook ever asked: the near-compaction duties were the effort tuner's request at 85% and the STATE.md demand in the late band (98%, 19,340 tokens of headroom on a 1M window). Each case drives the real Stop hook against a planted band state (ctx_budget.state_file under
 CTX_BAND_STATE_DIR) at the `smart` effort level, and each block case has its clearing twin.
@@ -17,7 +17,7 @@ from rediacc_hooks.tests.test_wl_cap_wait import CONTINUE, saturated
 from rediacc_hooks.tests.test_wl_judge_fixset_scope import capturing_judge
 
 ME = wlfix.ME
-NEEDLE = "run /wisdom now"
+NEEDLE = "run /r-wisdom now"
 THRESHOLD = 967_000
 DELEGATED = (
     "# STATE\n\nBranch 1020-1, three writers out.\n\n"
@@ -96,7 +96,7 @@ def test_w3_a_delegated_section_from_an_earlier_context_does_not_clear_a_new_one
 
 
 def test_w3_twin_a_wisdom_run_before_the_first_stop_past_the_line_counts(wl):
-    """/wisdom ran at 93% and the first stop came after it: band-notice saw the rewrite at that usage."""
+    """/r-wisdom ran at 93% and the first stop came after it: band-notice saw the rewrite at that usage."""
     wl.plant_state(DELEGATED)
     old = time.time() - 600
     os.utime(wl.state_file(), (old, old))

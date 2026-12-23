@@ -569,7 +569,7 @@ for name, deleted, want in GIT_CASES:
         print("    stderr: %s" % err.strip().splitlines()[:3])
 
 
-# A forced MOVE of an existing branch is not a creation. Git hands `reference-transaction` an all-zero old value for `git branch -f <existing> <sha>` exactly as for a new branch (measured, git 2.53, 2026-10-20), and on 2026-10-20 /branch-rebase's `git branch -f 1020-1 <sha>` from a detached HEAD was refused as "creating branch `1020-1` from `(detached)`". The creation arm stays: a NEW branch cut from a detached HEAD is still refused, with the from-`main` message.
+# A forced MOVE of an existing branch is not a creation. Git hands `reference-transaction` an all-zero old value for `git branch -f <existing> <sha>` exactly as for a new branch (measured, git 2.53, 2026-10-20), and on 2026-10-20 /r-rebase's `git branch -f 1020-1 <sha>` from a detached HEAD was refused as "creating branch `1020-1` from `(detached)`". The creation arm stays: a NEW branch cut from a detached HEAD is still refused, with the from-`main` message.
 def detached_world(existing):
     repo = make_repo("main", extra=(NEXT,) if existing else ())
     git(repo, "commit", "-q", "--allow-empty", "-m", "second")

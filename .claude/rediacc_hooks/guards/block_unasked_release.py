@@ -646,7 +646,7 @@ def _pushes_release_tag(args):
         return "git push --tags (every tag, the v* release tags included)"
     if parsed.on("mirror"):
         return "git push --mirror (every ref, the v* release tags included)"
-    # `--follow-tags` also pushes every annotated tag that points into the pushed history, so a v* release tag rides a branch push (review 2e939f2a.1). The one push that carries it by design is the GitLab mirror push of step 6b in .claude/commands/pr-merge.md, `git push gitlab refs/heads/main:refs/heads/main --follow-tags`; it copies only what GitHub's `main` holds, and `block_push_to_protected_branch` with the git-level `pre-push` hook (`githooks._mirror_push_refusal`) judge its URL and refs.
+    # `--follow-tags` also pushes every annotated tag that points into the pushed history, so a v* release tag rides a branch push (review 2e939f2a.1). The one push that carries it by design is the GitLab mirror push of step 6b in .claude/commands/r-land.md, `git push gitlab refs/heads/main:refs/heads/main --follow-tags`; it copies only what GitHub's `main` holds, and `block_push_to_protected_branch` with the git-level `pre-push` hook (`githooks._mirror_push_refusal`) judge its URL and refs.
     if parsed.on("follow-tags") and not _mirror_push(parsed.operands):
         return "git push --follow-tags (the annotated v* release tags in the pushed history ride along)"
     for spec in parsed.operands[1:]:

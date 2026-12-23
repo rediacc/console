@@ -1,9 +1,9 @@
 """A feature branch is `MMDD-N`. No suffixes, no words, no decoration.
 
-WHY. `.claude/agents/pr-babysitter.md` (loop step 2) and `.claude/commands/pr-merge.md` both state the convention, and pr-merge's hand-back section warns that guessing a name produces stray refs the next `/pr-babysit` has to clean up. On 2026-08-26 a session created `0826-1-prerebase` in the console AND in a submodule, as safety copies before a rebase. Reasonable intent, wrong shape: the suffix
-makes the ref sort next to a wave branch while belonging to no wave, and nothing downstream -- not pr-babysit's branch listing, not the submodule same-name matching in branch-rebase.md's submodule step, not pr-merge's coordinated-PR lookup -- can tell the two apart.
+WHY. `.claude/agents/pr-babysitter.md` (loop step 2) and `.claude/commands/r-land.md` both state the convention, and pr-merge's hand-back section warns that guessing a name produces stray refs the next `/r-land` has to clean up. On 2026-08-26 a session created `0826-1-prerebase` in the console AND in a submodule, as safety copies before a rebase. Reasonable intent, wrong shape: the suffix
+makes the ref sort next to a wave branch while belonging to no wave, and nothing downstream -- not pr-babysit's branch listing, not the submodule same-name matching in r-rebase.md's submodule step, not pr-merge's coordinated-PR lookup -- can tell the two apart.
 
-THE SUBMODULE POINT IS THE SHARP ONE. `/pr-merge` finds a submodule's PRs by matching the console branch name EXACTLY. A console branch carrying a suffix silently matches nothing, so a coordinated submodule PR is invisible to the merge path and gets left behind.
+THE SUBMODULE POINT IS THE SHARP ONE. `/r-land` finds a submodule's PRs by matching the console branch name EXACTLY. A console branch carrying a suffix silently matches nothing, so a coordinated submodule PR is invisible to the merge path and gets left behind.
 
 ONLY CREATION IS CHECKED. `git branch -d`, `-r`, `--list`, `--show-current` and `--contains` read; they are none of this hook's business. Blocking a read would be the over-matching that gets a guard switched off.
 
@@ -43,7 +43,7 @@ def run(ev):
     if cmd in ("", "null"):
         return hookio.ALLOW
 
-    # ANOTHER PROJECT'S BRANCHES ARE NOT THIS REPO'S CONVENTION. Found 2026-09-24 restoring four branches in /home/developer/rovaip (a different project) with `git -C /home/developer/rovaip branch chore/... <sha>`: the MMDD-N rule refused them. Exempt only a target that resolves to a repository OUTSIDE this checkout; submodules under private/ are separate git roots but keep the rule, because /pr-merge matches their coordinated branch names exactly. A directory that resolves to no repository at all is judged as this one, the direction the old line-wide hint failed in too.
+    # ANOTHER PROJECT'S BRANCHES ARE NOT THIS REPO'S CONVENTION. Found 2026-09-24 restoring four branches in /home/developer/rovaip (a different project) with `git -C /home/developer/rovaip branch chore/... <sha>`: the MMDD-N rule refused them. Exempt only a target that resolves to a repository OUTSIDE this checkout; submodules under private/ are separate git roots but keep the rule, because /r-land matches their coordinated branch names exactly. A directory that resolves to no repository at all is judged as this one, the direction the old line-wide hint failed in too.
     root = ev.env("CLAUDE_PROJECT_DIR") or hookio.git_out(["rev-parse", "--show-toplevel"])
     base = ev.field("cwd") or root
     candidate = ""
@@ -68,12 +68,12 @@ def run(ev):
     ev.warn_raw(
         "BLOCKED: '%s' is not a branch name this repo uses.\n"
         "\n"
-        "Feature branches are MMDD-N and carry NO suffix. pr-babysitter.md and pr-merge.md\n"
+        "Feature branches are MMDD-N and carry NO suffix. pr-babysitter.md and r-land.md\n"
         "both say so, and pr-merge's hand-back section warns that invented names\n"
         "leave stray refs for the next session to clean up.\n"
         "\n"
-        "A suffix is not cosmetic here. /pr-merge finds a submodule's coordinated PR by\n"
-        "matching the console branch name EXACTLY (branch-rebase.md's submodule step does\n"
+        "A suffix is not cosmetic here. /r-land finds a submodule's coordinated PR by\n"
+        "matching the console branch name EXACTLY (r-rebase.md's submodule step does\n"
         "the same),\n"
         "so a suffixed console branch matches no submodule branch and the submodule PR\n"
         "is silently left out of the merge.\n"

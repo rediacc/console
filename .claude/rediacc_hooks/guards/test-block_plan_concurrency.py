@@ -11,7 +11,7 @@ THE X FIELDS ARE MANDATORY (PLAN-plan-priority-concurrency.md T11). A plan with 
 
 THE DEFECT IS PROVEN HERE TOO. The guard's declared `DEFECT` is planted in-process and run on the same payloads; at least one answer must change.
 
-ISOLATION (W12 of the lease plan). An overlap from a spawn the harness isolates is a stderr note naming the witness; every other refusal stands. The value is read from the guard's `ISOLATED_SPAWN`: this file's event rows sit beside that word's verb on a pre-bash arm that refuses a dirty script naming both. i0 pins the value against /writers-now.
+ISOLATION (W12 of the lease plan). An overlap from a spawn the harness isolates is a stderr note naming the witness; every other refusal stands. The value is read from the guard's `ISOLATED_SPAWN`: this file's event rows sit beside that word's verb on a pre-bash arm that refuses a dirty script naming both. i0 pins the value against /r-writers.
 
 THE BOX RULE (rule 8, PLAN-box-lease-binding D5, BB8). `BOX_CASES` run in-process with a fake `wl_boxaudit.bindings` in `sys.modules`, so the binding states are fixed facts rather than a git world; `BOX_RULE_DEFECT` removes the reader and the in-flight refusal must turn into an admission.
 
@@ -52,7 +52,7 @@ _ISOLATED = re.search(r'^ISOLATED_SPAWN = "([^"]+)"$', SOURCE, re.MULTILINE)
 if _ISOLATED is None:
     raise SystemExit("*** FAIL *** the guard declares no ISOLATED_SPAWN")
 ISOLATED = _ISOLATED.group(1)
-WRITERS_NOW = HERE.parents[1] / "commands" / "writers-now.md"
+WRITERS_NOW = HERE.parents[1] / "commands" / "r-writers.md"
 
 PLAN = "# PLAN: {n}\n\nStatus: in-progress\nOwner: cafe0000\nDepends-On: no-dep -- a fixture plan for the concurrency suite\nPriority: P2\n{x}\n## Tasks\n\n- [ ] T1 a box\n"
 
@@ -509,7 +509,7 @@ CASES: list[tuple[str, dict[str, typing.Any], typing.Any, int, typing.Any]] = [
         {"plans": {"f": PAR_F}, "sides": [("cyber", ["packages/www/**"])]},
         payload("fix the header\nOwns: packages/www/src/**"),
         2,
-        ["side session cyber", "packages/www/**", "/side-finish cyber"],
+        ["side session cyber", "packages/www/**", "/r-side-finish cyber"],
     ),
     (
         "s1c CONTROL: disjoint Owns beside the same side claim are admitted",
@@ -1365,7 +1365,7 @@ def main():
     print(
         "%-72s %s"
         % (
-            "i0 the isolation value is the one /writers-now names",
+            "i0 the isolation value is the one /r-writers names",
             "ok" if ok else "*** FAIL *** %r" % ISOLATED,
         )
     )

@@ -1,6 +1,6 @@
-"""The `starving-hold` FLOOR check (operator request 2026-12-08T05:52Z, wl_starve): a hold this session placed that has stood an hour on a release condition nothing works on, over startable work, orders /unblock, and stops counting as staffing for `ready-unstaffed`.
+"""The `starving-hold` FLOOR check (operator request 2026-12-08T05:52Z, wl_starve): a hold this session placed that has stood an hour on a release condition nothing works on, over startable work, orders /r-unblock, and stops counting as staffing for `ready-unstaffed`.
 
-The failing case is the measured one of 2026-12-07T20:59Z: `runner-hold:<target> until:item:53463464` items over the bench, hostinger and VM fleet targets, the named item open with no worker, standing about nine hours while `ready-unstaffed` stood down because each target "had a hold". The controls keep it silent where it must be: a live worker on the item, a hold under an hour, a target with no startable box, and an /unblock run of this session in the last 20 minutes.
+The failing case is the measured one of 2026-12-07T20:59Z: `runner-hold:<target> until:item:53463464` items over the bench, hostinger and VM fleet targets, the named item open with no worker, standing about nine hours while `ready-unstaffed` stood down because each target "had a hold". The controls keep it silent where it must be: a live worker on the item, a hold under an hour, a target with no startable box, and an /r-unblock run of this session in the last 20 minutes.
 """
 
 from __future__ import annotations
@@ -147,7 +147,7 @@ def test_a_nine_hour_hold_on_an_item_with_no_worker_fires(tmp_path) -> None:
         in text
     )
     assert "not moving: item:%s: item #%s is open with no live worker" % (WAITED, WAITED) in text
-    assert "Run /unblock now" in text
+    assert "Run /r-unblock now" in text
     assert S.MARKER_REL in text
 
 
@@ -441,7 +441,7 @@ def test_an_operator_clause_waits_on_an_ask(tmp_path) -> None:
     assert got["starved"] == []
 
 
-# ---- the /unblock stand-down
+# ---- the /r-unblock stand-down
 
 
 def test_a_recent_unblock_run_stands_it_down(tmp_path) -> None:
@@ -449,7 +449,7 @@ def test_a_recent_unblock_run_stands_it_down(tmp_path) -> None:
     marker(tmp_path, [{"at": at(10), "me": ME[:8]}])
     got = run(tmp_path, items)
     assert got["text"] == ""
-    assert got["stood"].startswith("an /unblock run")
+    assert got["stood"].startswith("an /r-unblock run")
     assert got["starved"], (
         "a stood-down check still reports what starves, so ready-unstaffed is told"
     )
@@ -852,7 +852,7 @@ def test_a_commit_that_does_not_read_is_named_not_dropped(tmp_path, monkeypatch)
 
 
 def test_a_held_lease_with_a_live_session_in_it_is_moving(tmp_path) -> None:
-    """2026-12-15: the cyber session worked inside lease 1566 without /side-start and without a commit for an hour, and the hold read as starving."""
+    """2026-12-15: the cyber session worked inside lease 1566 without /r-side-start and without a commit for an hour, and the hold read as starving."""
     got = _side_world(
         tmp_path,
         {"d778be9d-1566": {"commit": ("e3c4dead62aa", 180.0), "claim": "", "session": "302723"}},

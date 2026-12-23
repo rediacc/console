@@ -36,7 +36,7 @@ REPO = _WORLD / "repo"
 subprocess.run(["git", "init", "-q", str(REPO)], check=True)
 QUEUE = REPO / QUEUE_REL
 MARKER = REPO / ".git" / "rediacc-stop-off.json"
-# The verb is run by its path in this checkout, the way the /pause command spells it.
+# The verb is run by its path in this checkout, the way the /r-pause command spells it.
 VERB = pathlib.Path(_hookpath.__file__).resolve().parents[2] / "hooks" / "stop" / "worklist.py"
 
 

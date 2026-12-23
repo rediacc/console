@@ -10,9 +10,9 @@ THE LEASE EXCEPTION, box M3 of PLAN-plan-per-pr-loop (operator ruling 2026-10-02
 
 Everything else stays refused, `main` above all: `main` is never an `MMDD-N` name, so no lease reaches it.
 
-REMOTE BRANCH DELETION, since #18c7e53c (operator ruling 2026-10-09: /branch-rebase is AI-invocable, and a guard, not the skill's prose, covers what the prose forbids). `git push --delete origin <b>`, `-d`, the empty-source refspec `:<b>` and `--prune` forced nothing and passed this guard at rc 0, in the console and under `git -C private/<sm>`. Deleting a PR's head branch CLOSES the PR (GitHub records `head_ref_deleted`; measured 2026-09-24 when a branch rename closed account#87 and renet#111), so a rebase that "cleaned up" its own remote branch would end its own PR. Refused here:
+REMOTE BRANCH DELETION, since #18c7e53c (operator ruling 2026-10-09: /r-rebase is AI-invocable, and a guard, not the skill's prose, covers what the prose forbids). `git push --delete origin <b>`, `-d`, the empty-source refspec `:<b>` and `--prune` forced nothing and passed this guard at rc 0, in the console and under `git -C private/<sm>`. Deleting a PR's head branch CLOSES the PR (GitHub records `head_ref_deleted`; measured 2026-09-24 when a branch rename closed account#87 and renet#111), so a rebase that "cleaned up" its own remote branch would end its own PR. Refused here:
 
-  * a deletion of the branch checked out in the repository the push runs in, or of the console's checked-out branch from any submodule (step 3 of /branch-rebase leaves a submodule DETACHED at its gitlink, where its own checkout names no branch);
+  * a deletion of the branch checked out in the repository the push runs in, or of the console's checked-out branch from any submodule (step 3 of /r-rebase leaves a submodule DETACHED at its gitlink, where its own checkout names no branch);
   * a deletion whose name the walk cannot evaluate (`--delete "$B"`);
   * `--prune`, which deletes every remote branch its refspecs do not match locally, a set no command line shows.
 
@@ -115,7 +115,7 @@ DELETE_MESSAGE = (
     "(`git push --force-with-lease origin <live MMDD-N branch>`), never by deleting and "
     "re-pushing it.\n"
     "\n"
-    "Operator ruling 2026-10-09: /branch-rebase is AI-invocable, and what its prose forbids a "
+    "Operator ruling 2026-10-09: /r-rebase is AI-invocable, and what its prose forbids a "
     "guard refuses. Deleting a live head deliberately is the operator's `!` command."
 )
 

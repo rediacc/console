@@ -3424,11 +3424,11 @@ def _annotated_running(ids, me):
 def _migrate_cli(argv):
     """`--migrate <me> --candidates [--json]` and `--migrate <me> <prev>...`.
 
-    THE VERB BEHIND /migrate. Its whole reason to exist is a machine switch: the event log now travels in git, so a session's remaining work arrives on the new machine, but it arrives OWNED BY A SESSION THAT IS NOT RUNNING THERE -- visible, and blocking nobody. This re-tags it to the session in front of the operator.
+    THE VERB BEHIND /r-migrate. Its whole reason to exist is a machine switch: the event log now travels in git, so a session's remaining work arrives on the new machine, but it arrives OWNED BY A SESSION THAT IS NOT RUNNING THERE -- visible, and blocking nobody. This re-tags it to the session in front of the operator.
 
     RE-TAG, chosen by the operator over an alias, and the consequence is the point: after the move the items belong to the session that ran the verb, so the Stop hook blocks on them exactly as it would on work that session typed itself. The originals are ticked with a note naming the new id; nothing is deleted, and the log still says who did the work.
 
-    NOTHING MOVES WITHOUT A NAMED PREDECESSOR OR `--all`. The manual /migrate path lists and asks, because "continue everything found" is the shape that would sweep up a colleague's session. `--all [--plans]` is that sweep on purpose (operator order 2026-12-01, run by /writers-now step 0a): invoking it is the consent, and the liveness check still excludes every session LIVE on this machine.
+    NOTHING MOVES WITHOUT A NAMED PREDECESSOR OR `--all`. The manual /r-migrate path lists and asks, because "continue everything found" is the shape that would sweep up a colleague's session. `--all [--plans]` is that sweep on purpose (operator order 2026-12-01, run by /r-writers step 0a): invoking it is the consent, and the liveness check still excludes every session LIVE on this machine.
     """
     if len(argv) < 2:
         sys.stderr.write(M.CLI_MIGRATE_USAGE)
@@ -3514,7 +3514,7 @@ def _migrate_cli(argv):
         return
 
     if rest and rest[0] == "--all":
-        # INVOKING IT IS THE CONSENT (operator order 2026-12-01: /writers-now owns every idle session's work as one session). The candidate listing is the same one --candidates prints, so a session LIVE on this machine is never in it, and S.migrate_items re-checks liveness at the move and refuses anyway.
+        # INVOKING IT IS THE CONSENT (operator order 2026-12-01: /r-writers owns every idle session's work as one session). The candidate listing is the same one --candidates prints, so a session LIVE on this machine is never in it, and S.migrate_items re-checks liveness at the move and refuses anyway.
         flags = rest[1:]
         if any(f != "--plans" for f in flags):
             sys.stderr.write(M.CLI_MIGRATE_USAGE)
@@ -3569,7 +3569,7 @@ def _migrate_cli(argv):
             print("now: commit agent/worklist/%s.jsonl and any adopted plan file by name." % me[:8])
         return
 
-    # Every argument is checked BEFORE anything moves (review finding ab0c340e.1): /writers-now allows `--migrate * --all --plans` and `--migrate * --candidates`, and a wildcard spans spaces, so `--migrate <me> <prefix> --all --plans` matches that rule. Checked one by one, the named prefix moved before the trailing `--all` was refused.
+    # Every argument is checked BEFORE anything moves (review finding ab0c340e.1): /r-writers allows `--migrate * --all --plans` and `--migrate * --candidates`, and a wildcard spans spaces, so `--migrate <me> <prefix> --all --plans` matches that rule. Checked one by one, the named prefix moved before the trailing `--all` was refused.
     for prev in rest:
         if not C.PREFIX_RE.match(prev):
             sys.stderr.write("not a session prefix: %s\n" % prev)
@@ -4345,7 +4345,7 @@ def _stop_off_marker_sync(marker, text, me):
 
 
 def _writers_now_start_cli(argv):
-    """`--writers-now-start <me> <survey-path>`: record the start of a /writers-now round (agent/plans/PLAN-writers-now-cadence.md WN1, WN3). Writes this session's self-review seeds since its previous round to `<survey stem>-seeds.md`, appends one row to agent/ledgers/writers-now-rounds.jsonl, and prints the round id and the seeds path. Never commits: the ledger is a record the lead commits with the round's tick batch."""
+    """`--writers-now-start <me> <survey-path>`: record the start of a /r-writers round (agent/plans/PLAN-writers-now-cadence.md WN1, WN3). Writes this session's self-review seeds since its previous round to `<survey stem>-seeds.md`, appends one row to agent/ledgers/writers-now-rounds.jsonl, and prints the round id and the seeds path. Never commits: the ledger is a record the lead commits with the round's tick batch."""
     if len(argv) != 3 or not C.PREFIX_RE.match(argv[1]):
         sys.stderr.write(M.CLI_WRITERS_NOW_USAGE)
         sys.exit(2)

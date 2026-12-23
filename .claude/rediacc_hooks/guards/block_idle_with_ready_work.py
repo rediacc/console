@@ -1,4 +1,4 @@
-"""Refuse a `Yield` (the in-turn wait for background work) while this session owes staffing: ready work with no writer or runner and no hold, or a due /writers-now round.
+"""Refuse a `Yield` (the in-turn wait for background work) while this session owes staffing: ready work with no writer or runner and no hold, or a due /r-writers round.
 
 WHY (operator order 2026-12-06). The Stop hook is the only BLOCKING home of `ready-unstaffed` (a FLOOR check) and `writers-now-due`, and it runs only when a turn ends. A lead in away mode stayed inside ONE turn for about nine hours: Bash work, then `Yield`, woken by the wake timer and re-armed every 30 minutes. The Stop hook never ran, nothing blocked, 90 boxes landed without a tick, and the Promoted queue moved from 2173 to 2175 open boxes overnight. A wait is exactly the moment ready work should be staffed instead, so the wait itself is where the order is enforced.
 

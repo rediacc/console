@@ -213,7 +213,7 @@ def agent_session_slug(me):
 def agent_session_dir(root, me):
     """agent/<session>/ -- ONE session's own notes, and the reason the tree moved out of a single shared STATE.md on 2026-08-14: a peer can no longer overwrite what it cannot address. Peers stay VISIBLE as siblings (agent_peer_sections below); they simply stop being writable.
 
-    NO BRANCH COMPONENT since 2026-08-18 (operator decision: "avoid using branch name in folder path, instead let's only use the session name"). The branch was never the right key for this document and the tree showed it: ONE session, 97604f47, owned three STATE.md files at once -- under `main`, `0815-1` and `backup-storage` -- because a `/pr-merge` moved the checkout under a live
+    NO BRANCH COMPONENT since 2026-08-18 (operator decision: "avoid using branch name in folder path, instead let's only use the session name"). The branch was never the right key for this document and the tree showed it: ONE session, 97604f47, owned three STATE.md files at once -- under `main`, `0815-1` and `backup-storage` -- because a `/r-land` moved the checkout under a live
     session and the hook silently started writing somewhere else. Its compact-recovery document is exactly the artifact that must not fork when the branch does. The session id is stable for the session's whole life, which is the lifetime this document has; a branch is not.
 
     Two consequences fall straight out and are load-bearing, not incidental: a DETACHED HEAD no longer makes the check blind (there is no branch to resolve), and a rebase or a branch rename can no longer strand a session's only recovery document at a path nothing reads.
@@ -2074,11 +2074,11 @@ def owner_age_hours(owner, projects_dir):
 
 # --------------------------------------------------------------------------- LIVENESS, from artifacts and nothing else.
 #
-# ONE definition, shared by /migrate's refusal and the Stop hook's handoff block, because two definitions of "is that session still running" drift and the expensive direction is the silent one: moving work out from under a session that is still doing it.
+# ONE definition, shared by /r-migrate's refusal and the Stop hook's handoff block, because two definitions of "is that session still running" drift and the expensive direction is the silent one: moving work out from under a session that is still doing it.
 #
 # The four verdicts and what each MEANS, stated because "remote" is the one that surprises people: live an artifact on THIS machine says it acted recently -> never migrate idle artifacts exist here, all older than LIVE_MIN -> migratable
 #   remote  no local artifact at all; its events carry a foreign host hash. It
-# may well still be running over there. This machine CANNOT know, and pretending otherwise would be the vacuous check this repo keeps finding. The safeguard is not a timer, it is the operator: /migrate lists it, says so in the option text, and moves nothing unasked. unknown no events by that prefix anywhere -> nothing to migrate
+# may well still be running over there. This machine CANNOT know, and pretending otherwise would be the vacuous check this repo keeps finding. The safeguard is not a timer, it is the operator: /r-migrate lists it, says so in the option text, and moves nothing unasked. unknown no events by that prefix anywhere -> nothing to migrate
 LIVE_MIN = int(os.environ.get("WORKLIST_LIVE_MIN", "30"))
 
 
@@ -2850,7 +2850,7 @@ def migrate_items(worklist, fold, me, prev, projects_dir=None, events=None, root
                 "at": at,
                 "by": me8,
                 "s": "x",
-                "note": "migrated to #%s (%s) by /migrate" % (new_id, me8),
+                "note": "migrated to #%s (%s) by /r-migrate" % (new_id, me8),
                 "mg": {"to": new_id},
             }
         )

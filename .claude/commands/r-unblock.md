@@ -52,7 +52,7 @@ Filter: `$ARGUMENTS`. When non-empty, keep only rows whose target, plan, box, cl
 
 Before anything else, check each line of *How the machine and the pipeline work* and act on the gap in this turn:
 
-1. `cat /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/cgroup.controllers` lists `cpuset`. When it does not, the operator's root step (LG3) is still open: print its exact commands from docs/workstation-resources.md once, with the note that `/pause` comes first because the restart closes every pane, and carry on. When it does, `grep Cpus_allowed_list /proc/self/status` from a pane reads `16-23`; otherwise run `python3 .ci/rediacc_ci/dev/pane_scope.py --all`.
+1. `cat /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/cgroup.controllers` lists `cpuset`. When it does not, the operator's root step (LG3) is still open: print its exact commands from docs/workstation-resources.md once, with the note that `/r-pause` comes first because the restart closes every pane, and carry on. When it does, `grep Cpus_allowed_list /proc/self/status` from a pane reads `16-23`; otherwise run `python3 .ci/rediacc_ci/dev/pane_scope.py --all`.
 2. `grep -n vm_legs agent/plans/QUEUE.md` shows the setting; a missing one means LG5 or LG5s is open.
 3. The `unpushed` slice names the age of the pushed tip. Older than 2 hours with a ci:quick receipt for the tree (the `receipts` slice) means the push is owed now, through the push guards; with no receipt, the receipt run is the top blocker of step 2 and its red gates are named.
 4. `./run.sh worktree land --queue --status` and the "Staffed but stuck" table: a repair deferred behind its own area lands directly; a batch that deferred most leases behind one area means that area's repair goes first.
@@ -64,7 +64,7 @@ Before anything else, check each line of *How the machine and the pipeline work*
 Spawn ONE read-only Agent: `subagent_type: "Plan"`, `model: "fable"` (when the Agent tool offers no `fable` model, use `opus` and say so in the report). Its brief carries:
 
 - the whole *Facts, gathered* output above, verbatim, tables and slices alike;
-- the path of the bank, `.claude/config/unblock-questions.json`, and of this command, `.claude/commands/unblock.md`, both to read whole;
+- the path of the bank, `.claude/config/unblock-questions.json`, and of this command, `.claude/commands/r-unblock.md`, both to read whole;
 - the ask, in two parts.
 
 First, answer EVERY active question of the bank against the facts, each scored one of three ways: `finding` (what it is, with the file or slice and the number that shows it), `nothing` (the sources were read and hold nothing for it), or `unanswerable` (naming the missing source, or the slice that was cut). A guess is `unanswerable`, never a finding.
@@ -87,7 +87,7 @@ In plain words, list the five blockers that free the most boxes, from the tables
 
 A decision is the operator's only when the answer changes what happens next and the code, the rulings or a sensible default cannot settle it: product intent, risk acceptance, spending, anything outward-facing or irreversible. A question the session can answer by running something is a task, not a question. Before asking, grep the plans and `git log --grep` for an earlier `ASKED:` ruling on the same point.
 
-- When the away line above says off, ask with `AskUserQuestion` under the rules of `.claude/commands/ask.md`: one or two plain sentences of background before each question, the recommended option first and labelled `(Recommended)`, each option naming its consequence, the rejected alternative on the ballot, at most four per call.
+- When the away line above says off, ask with `AskUserQuestion` under the rules of `.claude/commands/r-ask.md`: one or two plain sentences of background before each question, the recommended option first and labelled `(Recommended)`, each option naming its consequence, the rejected alternative on the ballot, at most four per call.
 - When the away line says ON, ask nothing: park each decision with `worklist.py --defer <me> <id> '<question> DEFAULT: <action>'` (an `--add` first when no item tracks it), and carry on with the default.
 - When nothing survives the filter, say so in one line. That is the common case.
 
@@ -98,10 +98,10 @@ Do these in this turn, in one message where they are independent:
 - **Ticking the holds**: `python3 scripts/dev/unblock_facts.py --me <me> --holds-json` prints every hold row (the full item id, its flag, condition, target and age, EXPIRED included) as JSON; tick from its ids instead of the table's short ones.
 - **Staffing briefs**: each brief's `Plan-Box:` line is copied verbatim from `python3 .claude/hooks/stop/worklist.py --plan-boxes <plan>`, the bare `PLAN-x.md#<sig8> clauses=...` form with no `agent/plans/` prefix; a spawn with the prefixed form is refused with "Missing Plan-Box".
 
-- **STARVING holds of this session**: release each one. Tick the hold item with the evidence `released: <its condition> was not moving (<why column>); /unblock <UTC minute>`, then staff what it held (next bullets). A hold whose reason still stands gets a fresh `until:` clause that names something moving (a queued lease, an item with a live worker) instead of the stale one.
+- **STARVING holds of this session**: release each one. Tick the hold item with the evidence `released: <its condition> was not moving (<why column>); /r-unblock <UTC minute>`, then staff what it held (next bullets). A hold whose reason still stands gets a fresh `until:` clause that names something moving (a queued lease, an item with a live worker) instead of the stale one.
 - **RELEASABLE holds**: tick each with the evidence `until <condition>, hold released`.
 - **EXPIRED holds**: tick each with `expired: prose hold past its window, holds nothing (flagged at scripts/dev/unblock_facts.py:607) nocommit:no-tracked-change`, citing the line that flags a hold EXPIRED (re-read with `grep -n '"EXPIRED"' scripts/dev/unblock_facts.py` when the file moves); `--tick` requires a file:line and the `nocommit:` reason. A hold whose lease still holds unlanded commits refuses the tick; it is re-leased to that lease's landing (`--lease <me> <id> +120 worker:land:<lease>`) instead. They clutter the store and the next reader.
-- **Held or unstaffed live targets**: every target is allowed, production included (ruling ASKED:2026-12-08T05:52Z), so production is never treated as held by default: an unstaffed production row is staffed like any other. Start the runners for each one with startable boxes: bench, hostinger and the VM fleet through one `./run.sh worktree proof cycle --me <me> --targets <list>` run from the proof tree, production through a `runner:prod` item with its own runner, following `.claude/commands/writers-now.md` (proof cycle and production sections). Record a `runner:<target>` item per target and lease it to the real worker id.
+- **Held or unstaffed live targets**: every target is allowed, production included (ruling ASKED:2026-12-08T05:52Z), so production is never treated as held by default: an unstaffed production row is staffed like any other. Start the runners for each one with startable boxes: bench, hostinger and the VM fleet through one `./run.sh worktree proof cycle --me <me> --targets <list>` run from the proof tree, production through a `runner:prod` item with its own runner, following `.claude/commands/r-writers.md` (proof cycle and production sections). Record a `runner:<target>` item per target and lease it to the real worker id.
 - **Staffed but stuck**: for each deferred lease, read its blocker. A check area whose repair is already queued takes `./run.sh worktree land --queue <lease> --me <me> --repair <area>`; a lease waiting on another lease waits only while that lease has no landed event newer than the deferral, and is otherwise queued again now; a floor red is queued again once its failing tests are shown to fail on the landing tip as well; a hand conflict takes `./run.sh worktree refresh <lease> --resolve` in a lease writer; a do-not-land hold is re-read against its reason and, when that reason no longer holds, the hold item is ticked and the lease re-queued.
 - **Chain roots the session can clear**: a root of class "startable code box" gets a writer now (`worklist.py --writers-now-start` or a lease writer with the cluster's Owns); a "lead box" root is the lead's own step and is done in this turn when it takes minutes; a "landing" root is landed with `./run.sh worktree land <id> --all --me <me>` once its spot-check passes; a "live target" root rides the runner started above.
 - **Findings**: a finding the session can fix in minutes is fixed inline and committed by path; a bigger one gets a lease writer (sonnet, its files as `Owns:`, a control that fails without the fix as the accept command, the lease rules: commit only through `./run.sh worktree commit --msg - -- <paths>`, never push, branch, cherry-pick or touch `agent/**`, then `./run.sh worktree land --queue <lease-id> --me <me>`), tracked with `worklist.py --add` and `--lease` to the real agent id. The finding that frees the most is this run's top fix.
@@ -124,10 +124,10 @@ Then record every answer and check the guards, reading the verdicts from the age
 printf '%s' '{"q1": "finding", "q2": "nothing", "...": "unanswerable"}' | python3 scripts/dev/unblock_facts.py --record-answers -
 ```
 
-It refuses a run that leaves an active question unanswered or names an unknown verdict, advances each question's `history` (`asked`, `findings`, `since_finding`, `last_asked`), and exits 1 on any broken guard against the bank committed at HEAD. Print `git diff -- .claude/config/unblock-questions.json .claude/commands/unblock.md` for the report, then commit both by path with a `PR-TASK:` trailer and the `--record-answers` exit code in the body:
+It refuses a run that leaves an active question unanswered or names an unknown verdict, advances each question's `history` (`asked`, `findings`, `since_finding`, `last_asked`), and exits 1 on any broken guard against the bank committed at HEAD. Print `git diff -- .claude/config/unblock-questions.json .claude/commands/r-unblock.md` for the report, then commit both by path with a `PR-TASK:` trailer and the `--record-answers` exit code in the body:
 
 ```
-git commit -F - -- .claude/config/unblock-questions.json .claude/commands/unblock.md
+git commit -F - -- .claude/config/unblock-questions.json .claude/commands/r-unblock.md
 ```
 
 ### 6. Mark the run

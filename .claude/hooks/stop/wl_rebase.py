@@ -222,7 +222,7 @@ REBASE_RECIPE = (
     "%s\n"
     "  Refresh the lease onto the live tip from the main checkout (./run.sh worktree refresh <id>), or rebase it by hand, prove it, then land:\n"
     '    in the lease tree: .claude/hooks/stop/worklist.py --git snapshot > "$(mktemp)"   (before the rebase; keep the path)\n'
-    "    /branch-rebase main\n"
+    "    /r-rebase main\n"
     "    .claude/hooks/stop/worklist.py --git rebase-proof <that snapshot> origin/main\n"
     "    python3 .claude/hooks/stop/wl_review.py --check\n"
 )

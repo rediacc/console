@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only fact gatherer behind /brief.
+"""Read-only fact gatherer behind /r-brief.
 
 Validates a free-text time window, then runs only fixed read commands as argument lists (never a shell string) and prints one labelled section per fact: branch, landing tree, commits on the branch, commits in each submodule checkout (including ones no gitlink points at yet), the open worklist, the status table, leases and STATE.md files.
 
@@ -40,7 +40,7 @@ import sys
 import time
 from typing import Any
 
-# The gatherer's own start: /brief expands it under a 120 s limit, so the survey rebuild is budgeted against this instant.
+# The gatherer's own start: /r-brief expands it under a 120 s limit, so the survey rebuild is budgeted against this instant.
 _START = time.monotonic()
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DEFAULT_WINDOW = "24 hours ago"
@@ -169,7 +169,7 @@ def submodule_paths(root: pathlib.Path = ROOT) -> list[str]:
 
 
 def _budget_left() -> float:
-    """Seconds left of the /brief expansion, less the margin the printing needs (EXPANSION_LIMIT_S, PRINT_MARGIN_S)."""
+    """Seconds left of the /r-brief expansion, less the margin the printing needs (EXPANSION_LIMIT_S, PRINT_MARGIN_S)."""
     return EXPANSION_LIMIT_S - (time.monotonic() - _START) - PRINT_MARGIN_S
 
 
@@ -310,7 +310,7 @@ def box_status(
     )
     if not surveys:
         lines.append(
-            f"(no writers-now survey of {branch} under {survey_dir}: run /writers-now to compile one)"
+            f"(no writers-now survey of {branch} under {survey_dir}: run /r-writers to compile one)"
         )
         return "\n".join(lines)
     newest = surveys[-1]
@@ -382,7 +382,7 @@ SLICES = (
 LIVE_GROUPS = tuple(g for g, s in SLICE_OF_GROUP.items() if s == "live runs")
 BAR_WIDTH = 60
 SURVEY_MAX_AGE_MIN = 30
-# /brief expands the gatherer under a 120 s limit; a dry-run compile takes about a minute, and the sections after the bars need a margin to print.
+# /r-brief expands the gatherer under a 120 s limit; a dry-run compile takes about a minute, and the sections after the bars need a margin to print.
 EXPANSION_LIMIT_S = 120
 COMPILE_ESTIMATE_S = 60
 PRINT_MARGIN_S = 10
@@ -745,7 +745,7 @@ def progress_bars(branch: str, history: pathlib.Path | None = None) -> str:
 
 def gather(window: str) -> list[tuple[str, str]]:
     branch = _run(["git", "branch", "--show-current"], 2).strip()
-    # The bars start first and run beside the other sections: a stale survey takes about a minute to rebuild, and /brief expands this script under a 120 s limit.
+    # The bars start first and run beside the other sections: a stale survey takes about a minute to rebuild, and /r-brief expands this script under a 120 s limit.
     # The slow reads (the tree map about 18 s, the lease listing over 120 s on 2026-12-17) start beside them, each cut off by `_run` at the budget.
     jobs: list[tuple[Any, ...]] = [
         (progress_bars, branch),
@@ -796,7 +796,7 @@ def gather(window: str) -> list[tuple[str, str]]:
     return sections
 
 
-# THE WORKLIST-HEALTH FACT (agent/plans/PLAN-worklist-retirement.md WR6). This section used to be the whole `worklist.py --list --open` output (6,186 lines, about 580 KB on 2026-12-19), which /brief truncated and summarised only for its `[?]` rows, so 3,082 open rows piled up unseen. It is now counts by state, age and origin, the themes of the oldest rows, every `[?]` row in full, and the stalest `[>]` rows with a count of the rest.
+# THE WORKLIST-HEALTH FACT (agent/plans/PLAN-worklist-retirement.md WR6). This section used to be the whole `worklist.py --list --open` output (6,186 lines, about 580 KB on 2026-12-19), which /r-brief truncated and summarised only for its `[?]` rows, so 3,082 open rows piled up unseen. It is now counts by state, age and origin, the themes of the oldest rows, every `[?]` row in full, and the stalest `[>]` rows with a count of the rest.
 AGE_BUCKETS = ((2, "under 2 days"), (7, "2 to 7 days"), (None, "over 7 days"))
 ORIGIN_RULES = (
     ("report fold", re.compile(r"report-fold:")),

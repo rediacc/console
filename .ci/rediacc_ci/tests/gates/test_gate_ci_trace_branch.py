@@ -726,7 +726,7 @@ def run_shim_dir(tmp_path: pathlib.Path) -> pathlib.Path:
 
 def test_dispatched_run_is_traced_by_id(gate, tmp_path):
     gate.log_test("--run reads a dispatched run, which a branch rollup CANNOT see")
-    # WHY THIS EXISTS, measured 2026-08-26 on Release run 32968110599 (head 1c006e53). A branch's statusCheckRollup does NOT contain a workflow_dispatch run's check runs, so `--wait --ref main` printed GREEN and exited 0 while the release was mid-flight, twice, and /pr-merge step 5 instructed exactly that.
+    # WHY THIS EXISTS, measured 2026-08-26 on Release run 32968110599 (head 1c006e53). A branch's statusCheckRollup does NOT contain a workflow_dispatch run's check runs, so `--wait --ref main` printed GREEN and exited 0 while the release was mid-flight, twice, and /r-land step 5 instructed exactly that.
     #
     # The four exit codes below are the whole contract. `in_progress -> 2` is the one that was broken; `unreadable -> 2` matters just as much, because a run nobody could read must never read as a pass.
     require_subjects(gate)

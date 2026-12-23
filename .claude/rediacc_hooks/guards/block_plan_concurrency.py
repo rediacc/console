@@ -164,7 +164,7 @@ def handover_lease(text, root, worklist):
 SIDE_CLAIMS_FILE = "rediacc-side-sessions.json"
 SIDE_EXITS = """
 Do one of these:
-  - wait for the side session: /side-finish %s (`./run.sh side finish %s`) lands its lease and releases the area
+  - wait for the side session: /r-side-finish %s (`./run.sh side finish %s`) lands its lease and releases the area
   - narrow this writer's `Owns:` off the side session's area
   - dispatch read-only work as subagent_type Plan or Explore
 """

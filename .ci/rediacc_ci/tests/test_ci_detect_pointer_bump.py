@@ -752,7 +752,7 @@ def test_defect_c_control_a_gitmodules_naming_another_path_does_reach_the_guard(
 
 
 def _with_top_commit(repo: Repo, files: dict[str, str]) -> str:
-    """One more commit on top of the pointer-bump tip that adds `files`, with the event and branch moved to it (the `/pr-merge` shape: bump, then its review record)."""
+    """One more commit on top of the pointer-bump tip that adds `files`, with the event and branch moved to it (the `/r-land` shape: bump, then its review record)."""
     root = repo.root
     for rel, body in files.items():
         target = root / rel

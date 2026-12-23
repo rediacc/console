@@ -1,5 +1,5 @@
 ---
-description: Open a discovery session for a new program or large plan. Sets the posture (a side session that plans only, ignores the Stop hook's pushes to drain existing plans, and reports hook misfires to the main session), opens a discovery folder outside the repo with a decisions record, and runs the working loop until /discovery-finish: read the brief and the live plans and programs, investigate with sub-agents, ask the operator in plain batched questions with examples and scores, record every answer with its ASKED minute, consult Fable when the operator asks, run review rounds, legal research and read-only live checks. No code changes and no plan files until /discovery-finish.
+description: Open a discovery session for a new program or large plan. Sets the posture (a side session that plans only, ignores the Stop hook's pushes to drain existing plans, and reports hook misfires to the main session), opens a discovery folder outside the repo with a decisions record, and runs the working loop until /r-discover-finish: read the brief and the live plans and programs, investigate with sub-agents, ask the operator in plain batched questions with examples and scores, record every answer with its ASKED minute, consult Fable when the operator asks, run review rounds, legal research and read-only live checks. No code changes and no plan files until /r-discover-finish.
 argument-hint: "<topic slug> [path to a brief or prompt .md]"
 allowed-tools: Bash(date:*), Bash(git branch --show-current), Bash(git rev-parse:*), Bash(ls:*), Bash(mkdir:*), Bash(python3 .claude/hooks/stop/worklist.py:*), Bash(.claude/hooks/stop/worklist.py:*), Bash(python3 .claude/hooks/stop/wl_wake.py:*)
 ---
@@ -61,4 +61,4 @@ Read the minute from `date -u +%Y-%m-%dT%H:%MZ` in the same call that records an
 
 ## 7. Done when
 
-Every question is answered or explicitly parked, the review rounds the operator asked for are done, and `DECISIONS.md` lists the rulings with their minutes and the defaults left standing. Then the operator says "generate" or runs `/discovery-finish <slug>`.
+Every question is answered or explicitly parked, the review rounds the operator asked for are done, and `DECISIONS.md` lists the rulings with their minutes and the defaults left standing. Then the operator says "generate" or runs `/r-discover-finish <slug>`.

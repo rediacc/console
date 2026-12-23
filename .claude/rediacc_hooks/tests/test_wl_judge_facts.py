@@ -767,7 +767,7 @@ def test_an_unnamed_ask_about_a_fresh_decision_keeps_the_order():
 
 
 def test_the_stop_hook_reads_the_away_flag_and_queues_the_verdict(tmp_path, monkeypatch):
-    """Review 8064910f.2: the reader and the queue, driven rather than grepped. The flag file the `/afk` command writes is read as `away`; the settled verdict is queued under `judge-away-ask`."""
+    """Review 8064910f.2: the reader and the queue, driven rather than grepped. The flag file the `/r-afk` command writes is read as `away`; the settled verdict is queued under `judge-away-ask`."""
     flag = tmp_path / "away.json"
     monkeypatch.setenv("WL_AWAY_STATE", str(flag))
     assert CK._away_since(str(tmp_path / "transcript.jsonl")) is None

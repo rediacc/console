@@ -95,9 +95,9 @@ def text_checks() -> None:
     wait = M.V_LOOP_NEXT_MERGE_WAIT % fields
     control(
         "wait names the rebase",
-        "git rebase <landing branch>" in wait and "never run /pr-merge" in wait,
+        "git rebase <landing branch>" in wait and "never run /r-land" in wait,
     )
-    control("today's merge text offers /pr-merge", "run /pr-merge" in M.V_LOOP_NEXT_MERGE % fields)
+    control("today's merge text offers /r-land", "run /r-land" in M.V_LOOP_NEXT_MERGE % fields)
     backup = M.V_LOOP_NEXT_NO_PR_BACKUP % {"branch": "1120-2", "ahead": 2}
     control(
         "the development arm names the backup push and leaves the PR to promote",

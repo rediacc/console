@@ -310,7 +310,7 @@ def clock_cases(tmp):
         False,
     )
     fired = run_segment(tmp, [LEASED_B], rows=rows)
-    clock = "WRITERS-NOW DUE: run /writers-now now. This session started no round in the last 20"
+    clock = "WRITERS-NOW DUE: run /r-writers now. This session started no round in the last 20"
     check(
         "the segment renders the clock message",
         [(k, t.startswith(clock)) for k, t in fired],
@@ -444,7 +444,7 @@ def segment_cases(tmp):
         SUBJECTS.get(READY),
         (["cluster:CL-A"], 30),
     )
-    due = "WRITERS-NOW DUE: run /writers-now now. A new round is due before the window closes: the survey"
+    due = "WRITERS-NOW DUE: run /r-writers now. A new round is due before the window closes: the survey"
     fired = run_segment(tmp, [LEASED_B, LEASED_A2])
     check(
         "the segment renders an exhausted survey",
@@ -501,7 +501,7 @@ def segment_cases(tmp):
 def producing_segment_cases(tmp):
     """Review e60d5609.1: the Stop segment's own wiring sets `producing` from the round its survey belongs to, through the live tasks it reads; .2: the clock bounds that suppression, since a round older than WINDOW_MIN no longer counts."""
     staffed = [LEASED_B, LEASED_A2]
-    due = "WRITERS-NOW DUE: run /writers-now now. A new round is due before the window closes: the survey"
+    due = "WRITERS-NOW DUE: run /r-writers now. A new round is due before the window closes: the survey"
     writing = [{"id": "t1", "type": "local_bash", "description": "survey agent writing survey.md"}]
     check(
         "a live task still writing the round's survey keeps the exhausted survey quiet",
@@ -522,7 +522,7 @@ def producing_segment_cases(tmp):
         )
     old = plant(tmp)
     old[0]["at"] = at(W.WINDOW_MIN + 5)
-    clock = "WRITERS-NOW DUE: run /writers-now now. This session started no round in the last 20"
+    clock = "WRITERS-NOW DUE: run /r-writers now. This session started no round in the last 20"
     check(
         "the clock still fires on a round older than the window that a live task keeps writing",
         [t.startswith(clock) for _k, t in run_segment(tmp, staffed, rows=old, live_bg=writing)],

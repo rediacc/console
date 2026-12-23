@@ -214,9 +214,9 @@ def test_an_empty_root_is_a_refusal_not_a_pass() -> None:
 def test_the_family_is_the_four_loop_files() -> None:
     assert pd.FAMILY == (
         "CLAUDE.md",
-        ".claude/commands/pr-babysit.md",
+        ".claude/commands/r-rebase.md",
         ".claude/agents/pr-babysitter.md",
-        ".claude/commands/landing.md",
+        ".claude/commands/r-land.md",
     )
     assert pd.THRESHOLD == 25
 

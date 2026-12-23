@@ -120,7 +120,7 @@ def _default_next_name(root, today):
     return spike.load_commit_policy().next_branch_name(str(root), today, gh=True)
 
 
-# The machine-local Claude settings file is never committed (CLAUDE.md, /pr-merge precondition), so a
+# The machine-local Claude settings file is never committed (CLAUDE.md, /r-land precondition), so a
 # checkout carrying it is not dirty for promotion; counting it made promote unreachable in a working checkout.
 LOCAL_ONLY = frozenset({".claude/settings.local.json"})
 

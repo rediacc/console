@@ -374,7 +374,7 @@ def share_rows(key, work, rows, verdict="advise", start=1):
 
 
 def test_the_automatic_pass_demotes_a_key_that_rarely_led_to_work(proj):
-    """RED before 2026-12-09: the core read only the `block` verdict, so an advisory key (shown as `advise` at `on`) at 2 of 251 was never a candidate, and a blocking one waited for an /ask that was never answered. CONTROLS: a FLOOR key at 0%, a key at 40% and a key with 3 firings are untouched."""
+    """RED before 2026-12-09: the core read only the `block` verdict, so an advisory key (shown as `advise` at `on`) at 2 of 251 was never a candidate, and a blocking one waited for an /r-ask that was never answered. CONTROLS: a FLOOR key at 0%, a key at 40% and a key with 3 firings are untouched."""
     floor_key = "ci-red"
     fair, thin = "open-items", "bigpieces"
     rows = (

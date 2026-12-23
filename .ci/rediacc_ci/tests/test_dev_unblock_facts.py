@@ -1,4 +1,4 @@
-"""scripts/dev/unblock_facts.py: the parsers of the lease and queue listings, the blocker grouping, the projection (review 8eaf2676.6), and the blind-spot tables of `/unblock`: live targets, starving holds, held-cluster chain roots and staffed-but-stuck items."""
+"""scripts/dev/unblock_facts.py: the parsers of the lease and queue listings, the blocker grouping, the projection (review 8eaf2676.6), and the blind-spot tables of `/r-unblock`: live targets, starving holds, held-cluster chain roots and staffed-but-stuck items."""
 
 from __future__ import annotations
 
@@ -1682,7 +1682,7 @@ def test_the_plan_box_pool_leaves_sys_path_alone_when_the_load_fails(monkeypatch
     assert sys.path == before
 
 
-# ---- /unblock gatherer gaps (worklist #a6daf6bd, the 2026-12-17 question pass) ----
+# ---- /r-unblock gatherer gaps (worklist #a6daf6bd, the 2026-12-17 question pass) ----
 
 
 @pytest.fixture(autouse=True)

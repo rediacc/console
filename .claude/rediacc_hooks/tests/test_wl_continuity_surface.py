@@ -1,6 +1,6 @@
 """The blocked stop surfaces what the hook already computed (agent/plans/PLAN-stop-hook-continuity.md, P0).
 
-Operator ruling 2026-09-24 (/ask), "One quoted + others named": a blocked stop quotes ONE rotating check in full and NAMES every other outstanding one, plus a digest of the queued advisories. Before it, the rotating tail was a bare count and the advisory queue was a bare count, so N outstanding checks cost N full turns and a busy session never saw a queued advisory at all.
+Operator ruling 2026-09-24 (/r-ask), "One quoted + others named": a blocked stop quotes ONE rotating check in full and NAMES every other outstanding one, plus a digest of the queued advisories. Before it, the rotating tail was a bare count and the advisory queue was a bare count, so N outstanding checks cost N full turns and a busy session never saw a queued advisory at all.
 
 Every case drives the real hook through `wlfix`, the way test_wl_roster.py does.
 """

@@ -1,4 +1,4 @@
-"""The /writers-now round record (agent/plans/PLAN-writers-now-cadence.md WN1).
+"""The /r-writers round record (agent/plans/PLAN-writers-now-cadence.md WN1).
 
 The verb is driven through the real CLI against a `wlfix` sandbox and the ledger is read back from the sandbox's project root; the reader is driven directly. Every positive case has a control that differs by one planted fact.
 """
@@ -124,7 +124,7 @@ SINCE = NOW - datetime.timedelta(hours=1)
 IN_WINDOW = "2026-11-23T17:30:00Z"
 BEFORE = "2026-11-23T15:00:00Z"
 REPO = pathlib.Path(__file__).resolve().parents[3]
-SKILL = REPO / ".claude" / "commands" / "writers-now.md"
+SKILL = REPO / ".claude" / "commands" / "r-writers.md"
 OUTSIDE_OWNS = "- scripts/foo.ts needs the same guard; it is outside my Owns, so the lead edits it"
 
 
@@ -310,7 +310,7 @@ _SAMPLE_EVIDENCE = "FLOOR verify-changed rc=0\nRED-FIRST test_a rc=1 at abc1234\
 
 
 def test_a_sample_report_without_floor_is_classed_partial_and_with_it_done() -> None:
-    """The report grammar of writers-now.md, parsed: a done TICK without FLOOR is partial, the same report with the evidence lines stays done."""
+    """The report grammar of r-writers.md, parsed: a done TICK without FLOOR is partial, the same report with the evidence lines stays done."""
     no_floor = _SAMPLE_EVIDENCE.replace("FLOOR verify-changed rc=0\n", "") + _SAMPLE_TICK
     assert [r.state for r in PB.parse_tick(no_floor)] == ["partial"]
     assert [r.state for r in PB.parse_tick(_SAMPLE_EVIDENCE + _SAMPLE_TICK)] == ["done"]

@@ -1,19 +1,19 @@
-"""wl_starve: the Stop hook's `starving-hold` check, a hold this session placed that starves ready work (operator request 2026-12-08T05:52Z: "detect 'AI context hold' and enforce AI agent to call /unblock").
+"""wl_starve: the Stop hook's `starving-hold` check, a hold this session placed that starves ready work (operator request 2026-12-08T05:52Z: "detect 'AI context hold' and enforce AI agent to call /r-unblock").
 
 WHY. At 2026-12-07T20:59Z a session placed three `runner-hold:` items on the bench, hostinger and VM fleet targets, each `until item:53463464` ("the clean proof rerun follows the M0-M4 timing runs, per the consultant"). Nothing worked on that item: it had no live worker and stayed open. The holds stood about nine hours, inside their 24-hour `until:` cap, while about 313 startable live boxes and 191 code clusters stayed frozen behind them, and `ready-unstaffed` stood down because each target "had a hold". Every check was satisfied and nothing moved.
 
 THE CHECK. A hold is STARVING when all three hold:
   1. this session placed it and it has stood at least AGE_MIN minutes: a `runner-hold:<target>` token on one of this session's open, deferred or leased items (target a live target or a cluster id, its age read the way `wl_writersnow.runner_status` reads it, and still inside that function's cap, so an expired hold is `ready-unstaffed`'s already), or a `./run.sh worktree hold` record whose `session` is this session (its age from `held_at`);
-  2. its release condition is not moving: some clause it waits on is neither met nor being worked. An `item:<id>` clause moves while the item is leased (`[>]`) to a live worker; a `lease:<id>` clause while the lease has a pending or running land queue entry or its recorded agent is live (a lease the land queue lists as deferred is not moving, and the text names its entry and deferral reason, never "no land queue entry": on 2026-12-08 that wording read as three deferred leases, 1067, 1081 and 1093, gone from the queue, and they were queued again by hand; when the deferred listing does not read, the text says so instead of claiming no entry); a `box:<plan>#<sig8>` clause while a live `[>]` item names the sig or a queued or live lease records the box; a `commit:<sha>` clause while any land queue entry is pending or running; an `operator` clause never (only an answer releases it, and asking is /unblock's job).
-  A `./run.sh worktree hold` on a lease moves, whatever its clauses say, while the lease took a commit past its cut point in the last ACTIVITY_MIN minutes or a `/side-start` claim with a live tmux window holds it (`lease_moving`): on 2026-12-13 lease 1566 was called starving `until item:974003bf` while a side session committed into it several times within the hour (worklist #30768519). A clause that does not read is not moving, and the text says why. A prose hold (no `until:`) has no checkable condition and is not moving. A lease hold the land tail marked `needs-decision` is not moving;
+  2. its release condition is not moving: some clause it waits on is neither met nor being worked. An `item:<id>` clause moves while the item is leased (`[>]`) to a live worker; a `lease:<id>` clause while the lease has a pending or running land queue entry or its recorded agent is live (a lease the land queue lists as deferred is not moving, and the text names its entry and deferral reason, never "no land queue entry": on 2026-12-08 that wording read as three deferred leases, 1067, 1081 and 1093, gone from the queue, and they were queued again by hand; when the deferred listing does not read, the text says so instead of claiming no entry); a `box:<plan>#<sig8>` clause while a live `[>]` item names the sig or a queued or live lease records the box; a `commit:<sha>` clause while any land queue entry is pending or running; an `operator` clause never (only an answer releases it, and asking is /r-unblock's job).
+  A `./run.sh worktree hold` on a lease moves, whatever its clauses say, while the lease took a commit past its cut point in the last ACTIVITY_MIN minutes or a `/r-side-start` claim with a live tmux window holds it (`lease_moving`): on 2026-12-13 lease 1566 was called starving `until item:974003bf` while a side session committed into it several times within the hour (worklist #30768519). A clause that does not read is not moving, and the text says why. A prose hold (no `until:`) has no checkable condition and is not moving. A lease hold the land tail marked `needs-decision` is not moving;
   3. the work it holds is startable: a live target's startable box count in the newest writers-now survey (`wl_writersnow.capacity` facts, `targets`), a held cluster's unticked sigs (`held_out`, the free clusters `capacity` set aside for a standing hold), or a held lease's recorded boxes (its commits past the cut point when it records none). An unread capacity model never stands the check down: the hold is reported with its work as unknown and the reason.
 Production is judged like every target (operator ruling ASKED:2026-12-17T05:50Z: it has no held-by-default state, so a hold there holds startable work as any hold does). A `never` lease hold (a superseded copy) is never judged either.
 
 A target held by several items starves only when every hold on it starves: one hold that moves keeps the target held.
 
-THE ORDER. The text names each starving hold, its age, what it holds and why its condition is not moving, and orders `/unblock`: it analyzes each hold, asks the operator what only the operator can decide, and releases or re-routes the hold.
+THE ORDER. The text names each starving hold, its age, what it holds and why its condition is not moving, and orders `/r-unblock`: it analyzes each hold, asks the operator what only the operator can decide, and releases or re-routes the hold.
 
-THE MARKER CONTRACT (for the /unblock command). The check stands down for UNBLOCK_WINDOW_MIN minutes after an /unblock run of this session. A run appends ONE JSON row per run to `agent/ledgers/unblock-runs.jsonl` (MARKER_REL):
+THE MARKER CONTRACT (for the /r-unblock command). The check stands down for UNBLOCK_WINDOW_MIN minutes after an /r-unblock run of this session. A run appends ONE JSON row per run to `agent/ledgers/unblock-runs.jsonl` (MARKER_REL):
     {"at": "<YYYY-MM-DDTHH:MM:SSZ, UTC>", "me": "<session id or its 8-character prefix>"}
 Extra keys are allowed and ignored. A row whose `me` and the session agree on a prefix of at least 8 characters, stamped no more than UNBLOCK_WINDOW_MIN minutes ago, stands the check down. A ledger that cannot be read, or a row that does not parse, never stands it down: the text names the problem instead.
 
@@ -33,9 +33,9 @@ import wl_core as C
 AGE_MIN = 60
 # Minutes since a held lease's newest commit past its cut point within which the lease counts as moving, whoever committed it: the same hour a hold must stand before it can starve.
 ACTIVITY_MIN = AGE_MIN
-# Minutes an /unblock run of this session stands the check down.
+# Minutes an /r-unblock run of this session stands the check down.
 UNBLOCK_WINDOW_MIN = 20
-# The /unblock run ledger (THE MARKER CONTRACT above).
+# The /r-unblock run ledger (THE MARKER CONTRACT above).
 MARKER_REL = "agent/ledgers/unblock-runs.jsonl"
 # The shortest prefix on which a marker row's `me` and the session must agree.
 ME_PREFIX_MIN = 8
@@ -62,7 +62,7 @@ def _agrees(a, b) -> bool:
 
 
 def unblock_ran(root, session, now) -> tuple[bool, str]:
-    """(True, "") when this session's /unblock run is at most UNBLOCK_WINDOW_MIN minutes old in MARKER_REL; (False, "") when none is; (False, problem) when the ledger or a row does not read, which never stands the check down."""
+    """(True, "") when this session's /r-unblock run is at most UNBLOCK_WINDOW_MIN minutes old in MARKER_REL; (False, "") when none is; (False, problem) when the ledger or a row does not read, which never stands the check down."""
     path = pathlib.Path(root) / MARKER_REL
     try:
         text = path.read_text(encoding="utf-8")
@@ -452,9 +452,9 @@ def render(starved, me8, problems=()) -> str:
         out.append("    not moving: %s" % "; ".join(h["why"]))
     out.extend("  ! %s" % p for p in problems)
     out.append(
-        "Run /unblock now: it analyzes each hold, asks the operator what only the operator can "
+        "Run /r-unblock now: it analyzes each hold, asks the operator what only the operator can "
         "decide, and releases or re-routes the hold. The check stands down for %d minutes after "
-        'an /unblock run of session %s (one {"at", "me"} row in %s). A starving hold no longer '
+        'an /r-unblock run of session %s (one {"at", "me"} row in %s). A starving hold no longer '
         "counts as staffing, so ready-unstaffed names its work too."
         % (UNBLOCK_WINDOW_MIN, me8, MARKER_REL)
     )
@@ -494,7 +494,7 @@ NO_TMUX_SERVER = re.compile(
 
 
 def _side_claims(root) -> tuple[dict, set, str]:
-    """(the `/side-start` claims `{name: record}`, the live tmux window ids, problem). No tmux server reads as no live window; a tmux that fails or does not run is a problem."""
+    """(the `/r-side-start` claims `{name: record}`, the live tmux window ids, problem). No tmux server reads as no live window; a tmux that fails or does not run is a problem."""
     import subprocess
 
     import wl_landqueue
@@ -543,7 +543,7 @@ def _side_claims(root) -> tuple[dict, set, str]:
 
 
 def lease_activity(root, lease_ids, now) -> tuple[dict, str]:
-    """({lease id: {"commit": (sha, minutes ago) or None, "claim": side session name or ""}}, problem) for `lease_ids`: the newest commit of any of the lease's repos whose head moved past its cut point (`wl_worktrees.read_world`, memoized per stop), and the `/side-start` claim on the lease whose tmux window lives."""
+    """({lease id: {"commit": (sha, minutes ago) or None, "claim": side session name or ""}}, problem) for `lease_ids`: the newest commit of any of the lease's repos whose head moved past its cut point (`wl_worktrees.read_world`, memoized per stop), and the `/r-side-start` claim on the lease whose tmux window lives."""
     import subprocess
 
     import wl_worktrees
@@ -605,7 +605,7 @@ def lease_activity(root, lease_ids, now) -> tuple[dict, str]:
 
 
 def live_session_in(tree, proc=pathlib.Path("/proc")) -> str:
-    """The pid of a live `claude` process whose working directory is `tree` or under it, or "". A peer session working inside a held lease (2026-12-15: the cyber session in lease d778be9d-1566, started without `/side-start`, so no claim names it) keeps that lease moving although it has not committed for an hour."""
+    """The pid of a live `claude` process whose working directory is `tree` or under it, or "". A peer session working inside a held lease (2026-12-15: the cyber session in lease d778be9d-1566, started without `/r-side-start`, so no claim names it) keeps that lease moving although it has not committed for an hour."""
     try:
         target = str(pathlib.Path(tree).resolve())
     except OSError:
@@ -675,7 +675,7 @@ def running_leases() -> tuple[dict, str]:
 
 
 def assess(root, items, session, now, live_ids, cap, cap_problem="", readers=None) -> dict:
-    """{"starved": [...], "text": str, "stood": str, "problems": [str]} for one stop. `readers` overrides `lease_world`, `queued_leases`, `deferred_leases`, `running_leases`, `lease_activity` and the clause resolver for tests (keys `lease_world`, `queued`, `deferred`, `running`, `activity`, `drainer`, `resolve`). `stood` names a stand-down (a recent /unblock run), and `text` is "" when nothing starves or the check stands down."""
+    """{"starved": [...], "text": str, "stood": str, "problems": [str]} for one stop. `readers` overrides `lease_world`, `queued_leases`, `deferred_leases`, `running_leases`, `lease_activity` and the clause resolver for tests (keys `lease_world`, `queued`, `deferred`, `running`, `activity`, `drainer`, `resolve`). `stood` names a stand-down (a recent /r-unblock run), and `text` is "" when nothing starves or the check stands down."""
     import wl_writersnow as W
 
     readers = readers or {}
@@ -711,7 +711,7 @@ def assess(root, items, session, now, live_ids, cap, cap_problem="", readers=Non
         return {
             "starved": starved,
             "text": "",
-            "stood": "an /unblock run in the last %d minutes" % UNBLOCK_WINDOW_MIN,
+            "stood": "an /r-unblock run in the last %d minutes" % UNBLOCK_WINDOW_MIN,
             "problems": problems,
         }
     return {

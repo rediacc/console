@@ -1,11 +1,11 @@
-"""Controls for .claude/commands/intake.md (review findings 8b063bd8.1-.6)."""
+"""Controls for .claude/commands/r-intake.md (review findings 8b063bd8.1-.6)."""
 
 import os
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-CMD = Path(os.environ.get("INTAKE_CMD_PATH", ROOT / ".claude/commands/intake.md"))
+CMD = Path(os.environ.get("INTAKE_CMD_PATH", ROOT / ".claude/commands/r-intake.md"))
 
 
 def _text():

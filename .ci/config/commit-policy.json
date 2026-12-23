@@ -21,7 +21,7 @@
     "value": ["[skip ci]", "[ci skip]", "[no ci]", "[skip actions]", "[actions skip]", "[no-ci]"]
   },
   "branch_shape": {
-    "$comment": "Feature branches are MMDD-N, no suffix. /pr-merge matches a submodule's coordinated branch by this exact name.",
+    "$comment": "Feature branches are MMDD-N, no suffix. /r-land matches a submodule's coordinated branch by this exact name.",
     "value": "^[0-9]{4}-[0-9]+$"
   }
 }

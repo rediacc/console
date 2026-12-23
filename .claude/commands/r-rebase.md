@@ -8,7 +8,7 @@ allowed-tools: Bash(git branch:*), Bash(git status:*), Bash(git submodule status
 
 - Branch: !`git branch --show-current`
 - Landing tree (the record `rediacc-landing.json` in `git rev-parse --git-common-dir` names its path and branch): !`./run.sh worktree landing --status`
-- Working tree: !`git status --short | grep -v '.claude/settings.local.json' || echo '(clean aside from settings.local.json)'`
+- Uncommitted paths: !`git status --short | grep -v 'settings.local.json' || echo '(none)'`
 - Submodule pointers: !`git submodule status private/renet private/account private/elite private/homebrew-tap 2>/dev/null || echo '(unavailable)'`
 - Base: !`echo "origin/${ARGUMENTS:-main}" | tr -d ' '`
 - Branch vs base (left=base-only, right=branch-only): !`b="origin/${ARGUMENTS:-main}"; b="$(echo "$b" | tr -d " ")"; git rev-list --left-right --count "$b"...HEAD 2>/dev/null || echo '(unavailable -- does that base exist? run git fetch origin first)'`
@@ -27,27 +27,27 @@ submodule's work lands on its own main; `<base>` is a console ref and means noth
 - step 4 verifies the CONSOLE against `origin/<base>` and each SUBMODULE against its own
 `origin/main`. Mixing those two is the corruption this section exists to prevent.
 
-**Stacking has a second act, and skipping it is how a branch rots.** All five repos are rebase-merge only, so merging the parent PR REWRITES its SHAs. Your branch then carries the pre-merge ones and must be rebased AGAIN, onto `origin/main`, where git drops the patch-identical duplicates. A commit count that falls across that second rebase is CORRECT, which is why step 4 asks by
+**Stacking has a second act, and skipping it is how a branch rots.** All five repos are rebase-merge only, so merging the parent PR REWRITES its SHAs. The branch then carries the pre-merge ones and must be rebased AGAIN, onto `origin/main`, where git drops the patch-identical duplicates. A commit count that falls across that second rebase is CORRECT, which is why step 4 asks by
 patch identity rather than by count.
 
 **Two trees stack the same way.** With a landing tree (`rediacc-landing.json` under the git common dir), the development branch is stacked on the landing branch: in the development tree this command runs with `<base>` = the landing branch (`git rebase <landing branch>`), and landing's fixes flow one way, into development, never back. After the landing PR rebase-merges, the second act above runs for the development branch before promotion (`./run.sh worktree landing --promote` performs that rebase onto `origin/main` itself, then moves the branch into the landing tree).
 
-**This command lands nothing.** It does not merge, does not touch a PR, does not tag, does not deploy. It ends with a rebased local branch and an explicit verification report. Contrast `/pr-merge`, which is the release path; this is the *maintenance* path that keeps a branch current while it is still open.
+**This command lands nothing.** It does not merge, does not touch a PR, does not tag, does not deploy. It ends with a rebased local branch and an explicit verification report. Contrast `/r-land`, which is the release path; this is the *maintenance* path that keeps a branch current while it is still open.
 
 Submodule map (path → GitHub repo): `private/renet` → `rediacc/renet`, `private/account` → `rediacc/account`, `private/elite` → `rediacc/elite`, `private/homebrew-tap` → `rediacc/homebrew-tap`.
 
 ### Why this is not just `git rebase main`
 
-Because of the **gitlink**. When both the base and your branch moved a submodule pointer, the rebase stops with `UU <submodule>`, and *both* obvious resolutions are silently wrong. Verified on a purpose-built fixture, 2026-08-26:
+Because of the **gitlink**. When both the base and the branch moved a submodule pointer, the rebase stops with `UU <submodule>`, and *both* obvious resolutions are silently wrong. Verified on a purpose-built fixture, 2026-08-26:
 
-| You type | You get | What it actually does |
+| Typed | Result | What it actually does |
 |---|---|---|
-| `git checkout --ours <sm>` | base's pointer | **drops your submodule work** |
-| `git checkout --theirs <sm>` | your PRE-rebase tip | **drops the base's work**, and pins a commit the submodule rebase just orphaned |
+| `git checkout --ours <sm>` | base's pointer | **drops the branch's submodule work** |
+| `git checkout --theirs <sm>` | the branch's PRE-rebase tip | **drops the base's work**, and pins a commit the submodule rebase just orphaned |
 | correct | the submodule's **rebased** tip | contains both |
 
 The correct commit is in **neither conflict stage**. It does not exist until the submodule has itself been rebased, which is why step 2 runs before step 3 and why `--ours`/`--theirs` must never appear in this flow. Both wrong answers leave a clean tree and a rebase that reports success, so nothing downstream catches them; the submodule silently travels back in time and the next
-`/pr-merge` ships that rollback.
+`/r-land` ships that rollback.
 
 Inspect the stages rather than guessing:
 
@@ -77,7 +77,7 @@ uncommitted, no stash, no restore). Before touching anything, record the pre-reb
     echo "$d = $(git -C "$d" rev-parse HEAD)"; done
   ```
 
-Recorded SHAs are enough, and they are the DEFAULT here: `git reflog` keeps them reachable and nothing pollutes the branch namespace. If you want a durable ref instead, use a **tag** (`git tag prerebase-$(date +%m%d) <branch>`) or take the next free `MMDD-N`. Do **not** decorate the branch name: `0826-1-prerebase` is refused by `block_nonstandard_branch_name.py`, because step 3
+Recorded SHAs are enough, and they are the DEFAULT here: `git reflog` keeps them reachable and nothing pollutes the branch namespace. For a durable ref instead, use a **tag** (`git tag prerebase-$(date +%m%d) <branch>`) or take the next free `MMDD-N`. Do **not** decorate the branch name: `0826-1-prerebase` is refused by `block_nonstandard_branch_name.py`, because step 3
 below matches a submodule branch against the console branch name EXACTLY, and a suffixed name matches nothing while looking like it belongs to the wave.
 
 These SHAs are the recovery path (`git reset --hard <sha>` by the operator, or `git reflog`). A rebase that goes wrong is recoverable ONLY while they are known.
@@ -166,7 +166,7 @@ Every conflict falls into one of two kinds and they are resolved differently.
 |---|---|---|
 | Has a matching branch (rebased in step 2) | that branch's **new** tip | `git -C <sm> checkout <new-tip>` |
 | No matching branch; base moved it forward | the **base's** commit | `git -C <sm> checkout <stage-2 sha>` |
-| No matching branch; your branch bumped it to already-merged work | whichever is the **descendant** | test with `merge-base` below |
+| No matching branch; the branch bumped it to already-merged work | whichever is the **descendant** | test with `merge-base` below |
 
 ```bash
 # which of the two candidates is newer?
@@ -224,9 +224,8 @@ This is the check that catches an `--ours`/`--theirs` mistake, and nothing else 
     && echo "console: contains origin/${BASE:-main}" \
     || echo "console: DOES NOT CONTAIN ITS BASE -- you rebased onto something else"
   ```
-- **Your commits survived**, and a COUNT cannot tell you that. Rebase-merge rewrites
-SHAs, so when a stacked branch re-rebases after its parent PR merges, git correctly drops the patch-identical duplicates and the count legitimately falls. The old instruction ("should equal the branch-only count, minus any the base absorbed") asked you to eyeball the difference between a correct drop and a `--skip` that ate a commit, which is exactly the judgement it should have
-been making for you.
+- **The commits survived**, and a COUNT cannot show that. Rebase-merge rewrites
+SHAs, so when a stacked branch re-rebases after its parent PR merges, git correctly drops the patch-identical duplicates and the count legitimately falls. The old instruction ("should equal the branch-only count, minus any the base absorbed") asked for a judgement by eye on the difference between a correct drop and a `--skip` that ate a commit, which is exactly the judgement the command itself owes.
 
 Ask by PATCH IDENTITY instead. `git cherry` marks each commit `+` (not upstream) or `-` (an equivalent is already upstream):
 
@@ -235,7 +234,7 @@ Ask by PATCH IDENTITY instead. `git cherry` marks each commit `+` (not upstream)
   git rev-list <pre-rebase-tip-from-step-0>..HEAD --format=%s   # what you still carry
   ```
 
-Or let the tool do all of it, which is the same two oracles with the per-repo base already threaded -- `--git verify-rebase` checks the console against the base you pass and each SUBMODULE against its own `origin/main`, because it reads `.gitmodules`:
+Or let the tool do all of it, which is the same two oracles with the per-repo base already threaded -- `--git verify-rebase` checks the console against the base it is given and each SUBMODULE against its own `origin/main`, because it reads `.gitmodules`:
 
   ```bash
   .claude/hooks/stop/worklist.py --git snapshot > /tmp/pre.snap   # BEFORE the rebase
@@ -246,13 +245,13 @@ It reports carried / absorbed / MISSING per repo and refuses on MISSING. Prefer 
 
 A commit that is neither carried nor marked absorbed is MISSING, and that is the `--skip` case. Nothing else distinguishes the two.
 - **Build/test the result**, because a textually clean rebase can still be semantically
-broken (your branch and the base each edited around the other). At minimum `npx tsc --noEmit --project packages/cli/tsconfig.json` plus the suites covering the touched packages; `npm run ci` if the rebase pulled in wide changes.
+broken (the branch and the base each edited around the other). At minimum `npx tsc --noEmit --project packages/cli/tsconfig.json` plus the suites covering the touched packages; `npm run ci` if the rebase pulled in wide changes.
 
 ### 5. Publishing the rebased branch
 
 A rebase rewrites history, so an already-pushed branch can only be updated with a force-push. `.claude/rediacc_hooks/guards/block_git_force_push.py` refuses `--force`, `-f`, `--mirror` and `+refspec` unconditionally, and since the operator ruling of 2026-10-02 (PLAN-plan-per-pr-loop M3) it admits exactly one form: `git push --force-with-lease origin <branch>` on the repository's one live `MMDD-N` branch. `warn_remote_drift` lets that lease push through when every remote-only commit is patch-equivalent to a rebased local one, and refuses it, naming the commit, when the remote holds work the rebase never saw. Do not try other variants; do not "temporarily" edit either guard.
 
-The push is deliberately absent from this command's `allowed-tools`, which pre-approves read-only probes only, as `pr-merge.md` and `pr-babysit.md` do. Whether a force-push prompts is the session's permission mode, the same as for the fetch and rebase of steps 1-3, and under every mode the guard above admits no other form.
+The push is deliberately absent from this command's `allowed-tools`, which pre-approves read-only probes only, as `r-land.md` does. Whether a force-push prompts is the session's permission mode, the same as for the fetch and rebase of steps 1-3, and under every mode the guard above admits no other form.
 
 - **Branch never pushed** → a plain `git push -u origin <branch>` is fine; do it and
 say so.
@@ -267,7 +266,7 @@ say so.
 Print the recorded pre-rebase SHAs in the report, so the push can be undone. `--force-with-lease` (not `--force`) is what refuses to clobber someone else's push.
 - **An open PR on this branch will re-run CI** once the force-push lands. Per-commit review
   records carry over by `Patch-Id:`: a rebased commit whose patch is unchanged still counts as reviewed.
-A commit whose patch changed (a conflict resolution, an amend) shows up as uncovered; `.claude/hooks/stop/worklist.py --review-run <me> <sha>` reviews it. Say so in the report, and name what `python3 .claude/hooks/stop/wl_review.py --check` prints, because `/pr-merge` requires it clean. Do not flip anything ready here.
+A commit whose patch changed (a conflict resolution, an amend) shows up as uncovered; `.claude/hooks/stop/worklist.py --review-run <me> <sha>` reviews it. Say so in the report, and name what `python3 .claude/hooks/stop/wl_review.py --check` prints, because `/r-land` requires it clean. Do not flip anything ready here.
 
 ### 6. Report
 
@@ -282,4 +281,4 @@ the commit-count comparison.
 - The push status: pushed, or the exact operator commands still outstanding.
 - Anything left dirty and whose it is.
 
-**Do not** merge, open, flip, or land anything. The branch is rebased and verified, and the next move belongs to whoever invoked this command. No command file calls it by name: it is reached from the `REBASE LOCALLY` notice `block_unverified_push` prints, by the operator, or at the two points the per-PR loop rebases onto `origin/main` (`.claude/agents/pr-babysitter.md` step 2, and `.claude/commands/pr-merge.md` step 3 when the branch is not a pure fast-forward).
+**Do not** merge, open, flip, or land anything. The branch is rebased and verified, and the next move belongs to whoever invoked this command. No command file calls it by name: it is reached from the `REBASE LOCALLY` notice `block_unverified_push` prints, by the operator, or at the two points the per-PR loop rebases onto `origin/main` (`.claude/agents/pr-babysitter.md` step 2, and `.claude/commands/r-land.md` step 3 when the branch is not a pure fast-forward).

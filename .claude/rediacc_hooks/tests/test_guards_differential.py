@@ -186,7 +186,7 @@ FIXTURE_BUILDERS = {
     "git-ahead": lambda p: _build_repo(p, "0831-1", 2),
     # The same branch, fully pushed. The ALLOW side of the same guard.
     "git-synced": lambda p: _build_repo(p, "0831-1", 0),
-    # On main, where /pr-merge deliberately ends.
+    # On main, where /r-land deliberately ends.
     "git-main": lambda p: _build_repo(p, "main", 2),
     # This checkout's SHAPE, synthetic and pinned. The key keeps its historical name because three guards' `ENVS` name it; `_synthetic_this_worktree` above carries why a clone of the live tree was retired for goldens.
     "this-worktree-snapshot": _synthetic_this_worktree,

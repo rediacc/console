@@ -348,7 +348,7 @@ def _ckey(prefix, slug):
 def _owner_question(fold, owner, slug, rel, worklist, projects_dir):
     """The `cl-owner:<slug>` violation for a foreign checklist whose owner is not live, or None.
 
-    LIVENESS IS wl_store.session_liveness, the ONE definition /migrate's refusal and the handoff block already share (live, idle, remote, unknown), never the transcript-age guess `_adopt_hint` makes. `unknown` counts as not live here, deliberately and unlike the wave arm's "UNKNOWN counts as alive": that rule protects a live owner from being BLOCKED on its own handoff, while this one only ASKS the operator, which is safe to do about an owner nothing on this machine can see. No worklist path (an older caller) keeps today's advisory.
+    LIVENESS IS wl_store.session_liveness, the ONE definition /r-migrate's refusal and the handoff block already share (live, idle, remote, unknown), never the transcript-age guess `_adopt_hint` makes. `unknown` counts as not live here, deliberately and unlike the wave arm's "UNKNOWN counts as alive": that rule protects a live owner from being BLOCKED on its own handoff, while this one only ASKS the operator, which is safe to do about an owner nothing on this machine can see. No worklist path (an older caller) keeps today's advisory.
     """
     if worklist is None or not owner:
         return None

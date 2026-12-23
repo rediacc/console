@@ -1,4 +1,4 @@
-"""Move the openSUSE Leap 16.0 Ceph pin to each new OBS build once ci-obs-mirror has captured it (PLAN-plan-per-pr-loop R1, operator /ask 2026-10-23 "Scheduled auto-bump").
+"""Move the openSUSE Leap 16.0 Ceph pin to each new OBS build once ci-obs-mirror has captured it (PLAN-plan-per-pr-loop R1, operator /r-ask 2026-10-23 "Scheduled auto-bump").
 
 OBS `filesystems:ceph:squid/16.0` keeps only its latest build and rebuilds every few days (2.98, 2.100, 2.103, 2.105 in October 2026). ci-obs-mirror captures every build within six hours, but the pin in private/renet still had to be moved by hand, and until it was the nightly's `OBS upstream serves the pin` step stayed red. This module is the two jobs of `.github/workflows/ops-obs-ceph-autobump.yml`:
 
