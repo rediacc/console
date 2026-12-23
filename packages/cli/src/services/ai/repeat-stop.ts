@@ -15,7 +15,7 @@ type Step = StepResult<ToolSet>;
 export type RepeatState = 'none' | 'hint' | 'speak' | 'last' | 'end';
 
 const HINT =
-  'Note from the executor, not from the user: this exact call was made three times and its answer is above. Use that answer: take the next step, or tell the user what it says. A job that is still running is reported as running.';
+  'Note from the executor, not from the user: this exact call was made three times and its answer is above. Use that answer: take the next step, or tell the user what it says. A job that is still running is reported as running. If a search hit does what is asked, go on with it: one marked form goes on ask_form, one marked handoff is given to the user.';
 const SPEAK =
   'Note from the executor, not from the user: the same call was repeated and brought nothing new, so no tool can be called now. Answer the user in plain words: what was found or done, what is in the way, and what they can do next. If a search hit marked handoff does what is asked, give its rdc line, filled in.';
 

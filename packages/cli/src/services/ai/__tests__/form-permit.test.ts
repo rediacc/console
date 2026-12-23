@@ -99,7 +99,10 @@ describe('a permitted command', () => {
       (
         await checkAskForm(contextOf(), {
           title: 'x',
-          commands: [{ pathKey: 'backup strategy set', values }],
+          commands: [
+            { pathKey: 'backup strategy set', values },
+            { pathKey: 'backup schedule', values: { machine: 'server-1' } },
+          ],
         })
       ).join(' ');
     // The command saves both, and a deploy then skips the strategy: no backup, and no error either.
@@ -108,6 +111,36 @@ describe('a permitted command', () => {
     expect(await ask({ strategy: 'daily', destination: 'hosted', cron: '0 2 * * *' })).toBe('');
     // A strategy that is there keeps what the form does not change.
     expect(await ask({ strategy: 'nightly', cron: '0 4 * * *' })).toBe('');
+  });
+
+  it('takes no change of a strategy without the step that puts it on the machine', async () => {
+    const valuesOf: Record<string, Record<string, string>> = {
+      'backup strategy set': { strategy: 'nightly' },
+      'backup schedule': { machine: 'server-1' },
+    };
+    const both = { strategy: 'nightly', machine: 'server-1' };
+    const ask = async (...pathKeys: string[]) => {
+      const commands = pathKeys.map((pathKey) => ({ pathKey, values: valuesOf[pathKey] ?? both }));
+      return (await checkAskForm(contextOf(), { title: 'x', commands })).join(' ');
+    };
+    // Each of these changes only the config; the chat then told the user that the backup was scheduled.
+    for (const pathKey of [
+      'backup strategy set',
+      'backup strategy bind',
+      'backup strategy unbind',
+    ]) {
+      expect(await ask(pathKey)).toMatch(/add "backup schedule"/);
+      expect(await ask(pathKey, 'backup schedule')).toBe('');
+      // The order counts: a deploy before the change deploys what was there before.
+      expect(await ask('backup schedule', pathKey)).toMatch(/add "backup schedule"/);
+    }
+    expect(await ask('backup schedule')).toBe('');
+    const elsewhere = [
+      { pathKey: 'backup strategy bind', values: both },
+      { pathKey: 'backup schedule', values: { machine: 'prod-1' } },
+    ];
+    const problems = await checkAskForm(contextOf(), { title: 'x', commands: elsewhere });
+    expect(problems.join(' ')).toMatch(/add "backup schedule" .*server-1/);
   });
 
   it('takes no --retention: that decides which backups are deleted', async () => {

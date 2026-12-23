@@ -240,6 +240,30 @@ function idleStrategyProblem(
     : null;
 }
 
+const DEPLOY = 'backup schedule';
+const CHANGES_STRATEGY: ReadonlySet<string> = new Set([
+  'backup strategy set',
+  'backup strategy bind',
+  'backup strategy unbind',
+]);
+
+/**
+ * Why a change of a backup strategy is refused without the deploy after it. These commands change only the
+ * config: without `backup schedule` on the machine the timers there stay as they were, while the user is
+ * told that the backup is scheduled.
+ */
+function undeployedProblem(input: AskFormInput, index: number): string | null {
+  const { pathKey = '', values = {} } = input.commands[index] ?? {};
+  if (!CHANGES_STRATEGY.has(pathKey)) return null;
+  const deployed = input.commands.slice(index + 1).some(({ pathKey: later, values: v = {} }) => {
+    const elsewhere = values.machine && v.machine && values.machine !== v.machine;
+    return later === DEPLOY && !elsewhere;
+  });
+  if (deployed) return null;
+  const where = values.machine ? ` for ${String(values.machine)}` : '';
+  return `command ${index + 1} (${pathKey}) changes only the config: add "${DEPLOY}"${where} after it, or nothing changes on the machine`;
+}
+
 /**
  * The targets of permitted commands that the person did not name: the model may be wrong about them, so
  * the form shows them empty and the person fills them in.
@@ -307,6 +331,8 @@ export async function checkAskForm(
     if (option) problems.push(option);
     const idle = idleStrategyProblem(ctx, input, index);
     if (idle) problems.push(idle);
+    const undeployed = undeployedProblem(input, index);
+    if (undeployed) problems.push(undeployed);
     problems.push(...(await sessionProblems(ctx, input, index)));
   }
   return problems;
