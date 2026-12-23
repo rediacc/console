@@ -253,7 +253,8 @@ def heavy_pressure_file() -> pathlib.Path:
     uid = os.getuid()
     return pathlib.Path(
         "/sys/fs/cgroup/user.slice/user-%d.slice/user@%d.service" % (uid, uid),
-        "rediacc.slice/rediacc-heavy.slice/cpu.pressure",
+        # The parent of the heavy runs and the check runs, so either kind counts.
+        "rediacc.slice/cpu.pressure",
     )
 
 

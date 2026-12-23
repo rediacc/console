@@ -3668,10 +3668,13 @@ class GateCommands(NamedTuple):
 PINNED_UNAVAILABLE = 75
 # The batch's gate runs (the base, the cycle, the blame halving) take ci:quick's CPU share in the heavy pool (`REDIACC_SCOPE_CPU_WEIGHT`, read by lease_weight.py), so a landing is not starved by the lease runs beside it; `REDIACC_RUN_WEIGHT` is the run's weight in the shared core grant, read by core_lease.py at run registration, so a gate run is not held to one floor's share of the cores either.
 CPU_WEIGHT_PREFIX = "REDIACC_SCOPE_CPU_WEIGHT=1000 REDIACC_RUN_WEIGHT=16 "
+# A batch's own full runs go before a push check (core_lease.py `full-run`).
+FULL_RUN = "python3 .ci/rediacc_ci/core_lease.py full-run --kind land -- "
 # Read at call time, so a test of a caller (`worktree_lease`) plants its own.
 GATES = GateCommands(
     only=CPU_WEIGHT_PREFIX + "npm run ci --",
     pinned=CPU_WEIGHT_PREFIX
+    + FULL_RUN
     + "python3 .ci/rediacc_ci/dev/lease_weight.py --heavy . npx tsx scripts/ci-runner/quick-clone.ts --land-base",
     lazy_base=True,
 )

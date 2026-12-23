@@ -403,8 +403,10 @@ def test_a_lease_run_keeps_its_low_weight_inside_the_heavy_pool():
     assert note is None
 
 
-def test_a_ci_quick_run_outweighs_the_leases_in_the_heavy_pool():
-    argv, _env, _note = _pool_plan(QUICK, heavy=True)
+def test_a_ci_quick_run_outweighs_the_leases_and_joins_the_check_slice():
+    argv, env, _note = _pool_plan(QUICK, heavy=True)
+    assert "--slice=%s" % lw.GATE_SLICE in argv
+    assert env[lw.RUN_WEIGHT_ENV] == lw.GATE_RUN_WEIGHT
     props = _scope_props(argv)
     assert "CPUWeight=%d" % lw.QUICK_WEIGHT in props
     assert lw.QUICK_WEIGHT > 20
@@ -417,13 +419,13 @@ def test_without_cpuset_a_ci_quick_run_keeps_todays_weight():
     assert "cpuset" in note
 
 
-def test_a_proof_run_lands_in_the_heavy_pool_uncapped():
+def test_a_proof_run_lands_among_the_check_runs_uncapped():
     argv, env, note = _pool_plan(PROOF)
     assert argv[0] == "/usr/bin/systemd-run"
     assert argv[-len(PROOF) :] == PROOF
     props = _scope_props(argv)
     assert props == ["AllowedCPUs=0-15"]
-    assert "--slice=%s" % lw.HEAVY_SLICE in argv
+    assert "--slice=%s" % lw.GATE_SLICE in argv
     assert lw.MARK not in env
     assert env.get(lw.POOL_MARK) == "1"
     assert note is None
@@ -457,7 +459,7 @@ def _sysfs(tmp_path, core=None, atom=None):
 
 
 def test_core_pools_read_the_hybrid_split(tmp_path):
-    assert lw.core_pools({}, _sysfs(tmp_path, "0-15", "16-23")) == POOLS
+    assert lw.core_pools({}, _sysfs(tmp_path, "0-15", "16-23")) == POOLS._replace(only="0-3")
 
 
 def test_core_pools_are_none_on_a_host_without_the_split(tmp_path):
@@ -470,7 +472,7 @@ def test_core_pools_are_none_with_only_one_core_type(tmp_path):
 
 def test_core_pools_take_the_overrides(tmp_path):
     env = {"REDIACC_HEAVY_CPUS": "0-7", "REDIACC_PANE_CPUS": "8-11"}
-    assert lw.core_pools(env, _sysfs(tmp_path)) == lw.Pools(heavy="0-7", pane="8-11")
+    assert lw.core_pools(env, _sysfs(tmp_path)) == lw.Pools(heavy="0-7", pane="8-11", only="0-3")
     with pytest.raises(ValueError, match="REDIACC_HEAVY_CPUS"):
         lw.core_pools({"REDIACC_HEAVY_CPUS": "all"}, _sysfs(tmp_path, "0-15", "16-23"))
 
@@ -550,3 +552,125 @@ def test_bundled_short_options_of_a_wrapper_still_find_the_heavy_command(argv):
 def test_a_bundled_flag_set_without_a_value_letter_skips_one_word():
     assert lw.heavy_reason("/usr/bin/time", ["-vp", "pytest", "-q"]) is not None
     assert lw.heavy_reason("/usr/bin/time", ["-vp", "echo", "hi"]) is None
+
+
+# --------------------------------------------------------------------------- checks first (operator ruling 2026-12-23)
+
+KEPT = lw.Pools(heavy="0-15", pane="16-23", only="0-3")
+
+
+def _cpus(argv):
+    return next(p for p in _scope_props(argv) if p.startswith("AllowedCPUs="))
+
+
+def test_only_check_runs_may_use_the_threads_kept_for_them():
+    for argv, kw in (
+        (["vitest", "run"], {"heavy": True}),
+        (["./run.sh", "x"], {"root": LEASE_ROOT}),
+    ):
+        out, _env, _note = _pool_plan(argv, pools=KEPT, **kw)
+        assert _cpus(out) == "AllowedCPUs=4-15"
+        assert "--slice=%s" % lw.HEAVY_SLICE in out
+    for argv, kw in ((QUICK, {"heavy": True}), (PROOF, {})):
+        out, _env, _note = _pool_plan(argv, pools=KEPT, **kw)
+        assert _cpus(out) == "AllowedCPUs=0-15"
+        assert "--slice=%s" % lw.GATE_SLICE in out
+
+
+def test_a_land_batch_is_a_check_run_and_a_lease_never_is():
+    env = {lw.CPU_WEIGHT_ENV: "1000"}
+    for root, slice_name in (
+        (pathlib.Path("/repo"), lw.GATE_SLICE),
+        (LEASE_ROOT, lw.HEAVY_SLICE),
+    ):
+        argv, _env, _note = lw.plan(
+            ["npm", "run", "ci"],
+            root,
+            env,
+            _which(True),
+            CPUSET,
+            64 * GIB,
+            heavy=True,
+            bus=True,
+            pools=KEPT,
+        )
+        assert "--slice=%s" % slice_name in argv
+
+
+def test_a_callers_run_weight_is_kept():
+    argv, env, _note = lw.plan(
+        QUICK,
+        pathlib.Path("/repo"),
+        {lw.RUN_WEIGHT_ENV: "3"},
+        _which(True),
+        CPUSET,
+        64 * GIB,
+        heavy=True,
+        bus=True,
+        pools=KEPT,
+    )
+    assert argv
+    assert env[lw.RUN_WEIGHT_ENV] == "3"
+
+
+def _siblings(tmp_path, cores=8):
+    """A fake topology of `cores` cores with two threads each: 0-1, 2-3, ..."""
+    for cpu in range(cores * 2):
+        directory = tmp_path / ("system/cpu/cpu%d/topology" % cpu)
+        directory.mkdir(parents=True)
+        first = cpu - cpu % 2
+        (directory / "thread_siblings_list").write_text("%d-%d\n" % (first, first + 1))
+    return tmp_path
+
+
+def test_the_kept_threads_are_whole_cores_inside_the_pool(tmp_path):
+    sysfs = _siblings(tmp_path)
+    assert lw.gate_only_cpus({}, "0-15", sysfs) == "0-3"
+    assert lw.gate_only_cpus({lw.GATE_ONLY_ENV: "0-7"}, "0-15", sysfs) == "0-7"
+    assert lw.gate_only_cpus({lw.GATE_ONLY_ENV: "none"}, "0-15", sysfs) == ""
+    # A default that does not fit the host is dropped, without a word.
+    assert lw.gate_only_cpus({}, "0-3", sysfs) == ""
+    assert lw.gate_only_cpus({}, "8-15", sysfs) == ""
+
+
+@pytest.mark.parametrize("bad", ["0-4", "1-2", "0-15", "20-21", "four"])
+def test_an_override_that_splits_a_core_or_leaves_nothing_is_refused(tmp_path, bad):
+    with pytest.raises(ValueError, match=lw.GATE_ONLY_ENV):
+        lw.gate_only_cpus({lw.GATE_ONLY_ENV: bad}, "0-15", _siblings(tmp_path))
+
+
+@pytest.mark.parametrize("text", ["0-3", "4-15", "0-3,8", "5", "0,2,4-6"])
+def test_a_cpu_list_reads_back_as_written(text):
+    assert lw.cpu_list(lw.cpu_set(text)) == text
+
+
+def _weights(tmp_path, **now):
+    top = tmp_path / "rediacc.slice"
+    for name, weight in now.items():
+        directory = top if name == "top" else top / ("rediacc-%s.slice" % name)
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / "cpu.weight").write_text("%d\n" % weight)
+    return tmp_path
+
+
+def test_a_start_sets_only_the_slice_weights_that_are_not_set_yet(tmp_path):
+    def which(_name):
+        return "/usr/bin/systemctl"
+
+    base = _weights(tmp_path, top=100, heavy=100)
+    todo = lw.slice_weights({}, which, base)
+    assert [(a[4], a[5]) for a in todo] == [
+        ("rediacc.slice", "CPUWeight=10000"),
+        (lw.GATE_SLICE, "CPUWeight=10000"),
+    ]
+    assert all(a[1:4] == ["--user", "set-property", "--runtime"] for a in todo)
+    assert lw.slice_weights({}, which, _weights(tmp_path, top=10000, gate=10000)) == []
+    assert lw.slice_weights({lw.PRIORITY_ENV: "off"}, which, _weights(tmp_path, top=100)) == []
+    assert lw.slice_weights({}, lambda _name: None, base) == []
+
+
+def test_the_checks_outrank_every_sibling_on_both_levels():
+    """The sessions sit in app.slice at the default 100 beside rediacc.slice: a weight inside it says nothing to them."""
+    weights = dict(lw.SLICE_WEIGHTS)
+    assert weights["rediacc.slice"] >= 100 * 100
+    assert weights[lw.GATE_SLICE] >= 100 * weights[lw.HEAVY_SLICE]

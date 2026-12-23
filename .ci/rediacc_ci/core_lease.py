@@ -18,7 +18,7 @@ WHERE THE POOL LIVES, and why it is never `.ci/cache`. `.ci/cache` is per checko
 
 A lease directory owned by another user is refused (exit 69), never shared: its tokens would be someone else's to forge. Items 2 and 3 skip a `rediacc-cores` that exists and is another user's, so a root-owned pool Docker left behind at boot (the devbox bind source) falls through to item 4 instead of refusing every run.
 
-THE POOL SIZE is `$REDIACC_CORE_LEASE_TOKENS` when set to a positive integer (the tests use 4), else `available_cores()`.
+THE POOL SIZE is `$REDIACC_CORE_LEASE_TOKENS` when set to a positive integer (the tests use 4), else `machine_cores()`: the performance CPUs of a hybrid machine, else all of them.
 
 RUN REGISTRATION (plan part 4, B11). Counting free tokens tells a run nothing about the other runs: two runs started together both read every token free and the first took them all. So each run also holds a marker, `runs/<pid>-<monotonic_ns>-<hex>-w<weight>.lock` under the lease directory, flock'd for the run's lifetime (`Pool.register`; created O_CREAT|O_EXCL and locked inside the pool mutex, so no counter can see an unlocked new marker and mistake it for a dead one). `Pool.live_runs` probes every marker under the mutex with a fresh open: a lock it can take means the owner is dead, and the marker is unlinked; a held one is live. A run's share of the pool is weighted: each marker carries a weight, `-w<N>` in its name (`Pool.register` reads it from `$REDIACC_RUN_WEIGHT`, a positive integer capped at MAX_RUN_WEIGHT; unset, malformed or a name without `-w<N>` is weight 1), and a run's share is ceil(total * weight / sum of live weights), this run's own included (`weighted_share`). With every run at weight 1 that is ceil(total / live_runs), the rule before weights. The weight lives in the file name rather than the marker's body so a counter reads it atomically with the marker's creation. The land batch's gate run is the run that sets it (worktree_land_run.py), because the drainer's early floors and the writers' pytest beside it each count as a run, and at weight 1 the batch's critical gate (check:ci-account-server) got one core of 24 and ran 1,851-2,027 s against 406 s at two (2026-12-21, batches 2862-2890); a weight equal to the other runs' total gives it half the pool. `REDIACC_SCOPE_CPU_WEIGHT` is a different knob: cgroup CPU priority, never the grant's width. `run` and `pytest` cap their `--max` at the share (never below `--min`, never below 1), and the broker reports the count, this run's weight and the weight sum in its `free` reply for the scheduler to do the same (scripts/ci-runner/lease-client.ts `weightedShare`, the same formula). An unusable `runs/` is the same exit 69 as an unusable token directory.
 
@@ -31,6 +31,8 @@ CLI (`python3 .ci/rediacc_ci/core_lease.py <verb> ...`). `--max` takes a positiv
   heavy-lock [--timeout S] -- CMD...
       Takes the machine-wide heavy lock (`heavy.lock` beside the tokens), waiting with a message while a heavy gate of ANOTHER checkout holds it (a holder from the same checkout, by working directory, is not waited on), then execs CMD with the lock descriptor inherited, so the lock lives as long as CMD's process tree. Exit 75 when --timeout passes first. The manifest wraps check:deps, check:ci-account-server and build:www in it.
       With `CI_RUNNER_HEAVY_WAIT_S` set (scripts/ci-runner/exec.ts sets it on every gate it runs through this verb), that many seconds is the wait bound when --timeout is absent, the line `core_lease: heavy-lock acquired after N s` goes to stderr the moment the lock is taken (or bypassed), and the runner starts the gate's kill timer there rather than at spawn; a wait past the bound also prints `waited N s for the heavy lock held by <checkout> (pid P)`.
+  full-run [--kind land|push|proof] -- CMD...
+      Waits until no other full check run is going on this machine, a landing before a push check before a proof, then runs CMD and returns its exit code. `$REDIACC_FULL_RUN_KIND` overrides --kind. A full run inside a full run does not wait. `status` names the running one and the queue.
   pytest --real PYTEST [-- ARGS...]
       The session pytest wrapper's verb (.ci/bootstrap.sh writes the wrapper). With `CI_CORE_LEASE_HELD` set, or for --version/-V/-VV/--help/-h, execs PYTEST untouched. Otherwise reads xdist's `-n` from ARGS and `PYTEST_ADDOPTS` (`-n N` asks for up to N tokens, `-n auto` and `-n logical` for the whole pool, no `-n` or `-n 0` for one), waits for at least one token, rewrites `-n` to the grant k, and execs PYTEST like `run`.
   broker [--label L]
@@ -62,6 +64,8 @@ import pathlib
 import re
 import secrets
 import shlex
+import signal
+import subprocess
 import sys
 import tempfile
 import time
@@ -97,6 +101,16 @@ HEAVY_BYPASS = -1
 HEAVY_WAIT_ENV = "CI_RUNNER_HEAVY_WAIT_S"
 HEAVY_ACQUIRED_MARKER = "heavy-lock acquired after"
 RUNS_DIR = "runs"
+# The queue of full check runs (module docstring, `full-run`): one lock, and one file per waiting run named by its rank and arrival.
+FULL_RUN_DIR = "full-run"
+FULL_RUN_LOCK = "running.lock"
+FULL_RUN_OWNER = "running.owner"
+FULL_RUN_KINDS = ("land", "push", "proof")
+FULL_RUN_KIND_ENV = "REDIACC_FULL_RUN_KIND"
+FULL_RUN_HELD_ENV = "REDIACC_FULL_RUN_HELD"
+FULL_RUN_POLL_S = 0.5
+CORE_TYPE_FILE = pathlib.Path("/sys/devices/cpu_core/cpus")
+MACHINE_CPUS_FILE = pathlib.Path("/sys/fs/cgroup/cpuset.cpus.effective")
 # The run's weight in the share (B11 above): a positive integer, read once at registration and kept in the marker's name.
 WEIGHT_ENV = "REDIACC_RUN_WEIGHT"
 # A weight above this is read as this, so one mistyped value cannot leave every other run its floor of one core forever.
@@ -191,9 +205,27 @@ def granted_cores(environ: Mapping[str, str] | None = None) -> int:
 
 
 def pool_size(environ: Mapping[str, str] | None = None) -> int:
-    """Tokens in the machine-wide pool: $REDIACC_CORE_LEASE_TOKENS, else one per core this process may run on."""
+    """Tokens in the machine-wide pool: $REDIACC_CORE_LEASE_TOKENS, else one per CPU the check runs use on this machine (`machine_cores`). Never this process's own CPU mask: a session pane, a wrapped run and a check run have different ones, and one pool must have one size."""
     env = os.environ if environ is None else environ
-    return _positive_int(env.get(TOKENS_ENV)) or available_cores()
+    return _positive_int(env.get(TOKENS_ENV)) or machine_cores()
+
+
+def machine_cores(
+    core_file: pathlib.Path = CORE_TYPE_FILE, all_file: pathlib.Path = MACHINE_CPUS_FILE
+) -> int:
+    """The performance CPUs of a hybrid machine, else every CPU: the ones the root of the visible cgroup tree may use, which is the machine, or inside a container the container (/sys still lists the whole host there). Not the mask of process 1: on nuc12dcmi9 systemd itself is confined to the efficient cores."""
+    allowed, fast = _cpus_in(all_file), _cpus_in(core_file)
+    return len(allowed & fast) or len(allowed) or available_cores()
+
+
+def _cpus_in(path: pathlib.Path) -> set[int]:
+    """The CPUs a cpuset list file names, empty when it is missing or unreadable."""
+    found: set[int] = set()
+    with contextlib.suppress(OSError, ValueError):
+        for part in path.read_text(encoding="utf-8").strip().split(","):
+            lo, _, hi = part.partition("-")
+            found.update(range(int(lo), int(hi or lo) + 1))
+    return found
 
 
 def run_weight(environ: Mapping[str, str] | None = None) -> int:
@@ -952,6 +984,135 @@ def _cmd_heavy_lock(pool: Pool, ns: argparse.Namespace) -> int:
     return EXIT_NOEXEC  # pragma: no cover -- execvp returns only by raising
 
 
+def _lockable(fd: int) -> bool:
+    """True when nobody holds the lock on `fd`; this call then holds it until `fd` closes."""
+    with contextlib.suppress(BlockingIOError):
+        fcntl.flock(fd, LOCK_FLAGS)
+        return True
+    return False
+
+
+class FullRunQueue:
+    """One full check run at a time on this machine: a landing before a push check before a proof, and within a kind first come, first served. Two at once do not fit into memory (20.9 GB each at the peak, 2026-12-23).
+
+    A waiting run is a file `<rank>-<arrival>-<pid>.wait` its process keeps locked, so a run that dies while waiting leaves the queue by itself; the running one holds `running.lock` the same way."""
+
+    def __init__(self, directory: pathlib.Path) -> None:
+        self.dir = directory / FULL_RUN_DIR
+        self.dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+
+    def waiting(self) -> list[pathlib.Path]:
+        """The waiting runs in the order they start; a file nobody keeps locked is removed."""
+        live = []
+        for path in sorted(self.dir.glob("*.wait")):
+            try:
+                fd = os.open(path, os.O_RDWR | os.O_CLOEXEC)
+            except OSError:
+                continue
+            with contextlib.closing(os.fdopen(fd)) as ticket:
+                if _lockable(ticket.fileno()):
+                    path.unlink(missing_ok=True)
+                else:
+                    live.append(path)
+        return live
+
+    def owner(self) -> dict[str, object] | None:
+        """What the running full run wrote about itself, or None when none runs."""
+        fd = os.open(self.dir / FULL_RUN_LOCK, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o600)
+        with contextlib.closing(os.fdopen(fd)):
+            if _lockable(fd):
+                return None
+        try:
+            data = json.loads((self.dir / FULL_RUN_OWNER).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            data = {}
+        return data if isinstance(data, dict) else {}
+
+    def enter(self, kind: str, label: str, say: Callable[[str], None]) -> int:
+        """Wait for this run's turn; the returned descriptor holds the lock until it is closed or the process ends."""
+        name = "%d-%020d-%d.wait" % (FULL_RUN_KINDS.index(kind), time.monotonic_ns(), os.getpid())
+        mine = self.dir / name
+        # Locked before it has its name, so no other run ever sees it unlocked and takes it for a dead one.
+        draft = self.dir / (name + ".new")
+        ticket = os.open(draft, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o600)
+        fcntl.flock(ticket, LOCK_FLAGS)
+        draft.rename(mine)
+        lock = os.open(self.dir / FULL_RUN_LOCK, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o600)
+        said = ""
+        try:
+            while True:
+                queue = [p.name for p in self.waiting()]
+                ahead = queue.index(name) if name in queue else 0
+                if ahead == 0:
+                    with contextlib.suppress(BlockingIOError):
+                        fcntl.flock(lock, LOCK_FLAGS)
+                        break
+                now = self.describe(self.owner(), ahead)
+                if now != said:
+                    say(now)
+                    said = now
+                time.sleep(FULL_RUN_POLL_S)
+        except BaseException:
+            os.close(lock)
+            raise
+        finally:
+            mine.unlink(missing_ok=True)
+            os.close(ticket)
+        with contextlib.suppress(OSError):
+            _write_json_atomic(
+                self.dir / FULL_RUN_OWNER,
+                {"kind": kind, "label": label, "pid": os.getpid(), "start": _now_iso()},
+            )
+        return lock
+
+    @staticmethod
+    def describe(owner: Mapping[str, object] | None, ahead: int) -> str:
+        running = (
+            "a full %s run is going since %s (pid %s, %s)"
+            % tuple(owner.get(k, "?") for k in ("kind", "start", "pid", "label"))
+            if owner is not None
+            else "the next full run is starting"
+        )
+        return "waiting for this full run's turn: %s; %d ahead in the queue" % (running, ahead)
+
+
+def _cmd_full_run(pool: Pool, ns: argparse.Namespace) -> int:
+    cmd = list(ns.cmd)
+    if cmd and cmd[0] == "--":
+        cmd = cmd[1:]
+    kind = os.environ.get(FULL_RUN_KIND_ENV) or ns.kind
+    if not cmd or kind not in FULL_RUN_KINDS:
+        _err("full-run needs a kind (%s) and a command after --" % ", ".join(FULL_RUN_KINDS))
+        return EXIT_USAGE
+    # A full run started by a full run has its turn already; waiting for its own parent would never end.
+    if os.environ.get(FULL_RUN_HELD_ENV):
+        return _run_child(cmd, os.environ)
+    lock = FullRunQueue(pool.directory).enter(kind, os.path.realpath(os.getcwd()), _err)
+    try:
+        return _run_child(cmd, {**os.environ, FULL_RUN_HELD_ENV: "1"})
+    finally:
+        os.close(lock)
+
+
+def _run_child(cmd: Sequence[str], env: Mapping[str, str]) -> int:
+    """Run `cmd` and return its exit code. This process stays and holds the lock itself: an inherited descriptor would keep the queue shut for as long as any daemon the run left behind lives. A stop signal goes on to the child."""
+    try:
+        child = subprocess.Popen(cmd, env=dict(env))
+    except OSError as exc:
+        _err("cannot execute %s: %s" % (cmd[0], exc))
+        return EXIT_NOEXEC
+    before = {
+        sig: signal.signal(sig, lambda got, _frame: child.send_signal(got))
+        for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP)
+    }
+    try:
+        rc = child.wait()
+    finally:
+        for sig, handler in before.items():
+            signal.signal(sig, handler)
+    return 128 - rc if rc < 0 else rc
+
+
 def _cmd_pytest(ns: argparse.Namespace) -> int:
     real = ns.real
     args = list(ns.args)
@@ -1075,6 +1236,16 @@ def _cmd_status(pool: Pool, ns: argparse.Namespace) -> int:
         "core lease %s: %s of %s token(s) free, %s live run(s) of total weight %s"
         % (report["dir"], report["free"], report["total"], report["runs"], report["weights"])
     )
+    full = FullRunQueue(pool.directory)
+    owner = full.owner()
+    if owner is not None:
+        print(
+            "full run: %s since %s, pid %s, %s"
+            % tuple(owner.get(k, "?") for k in ("kind", "start", "pid", "label"))
+        )
+    for path in full.waiting():
+        rank, _, pid = path.stem.split("-")
+        print("full run waiting: %s, pid %s" % (FULL_RUN_KINDS[int(rank)], pid))
     for row in held:
         who = "pid %s" % row.get("pid", "?")
         if row.get("foreign_pidns"):
@@ -1111,6 +1282,9 @@ def _parser() -> argparse.ArgumentParser:
     heavy = sub.add_parser("heavy-lock")
     heavy.add_argument("--timeout", type=float, default=None)
     heavy.add_argument("cmd", nargs=argparse.REMAINDER)
+    full = sub.add_parser("full-run")
+    full.add_argument("--kind", choices=FULL_RUN_KINDS, default="push")
+    full.add_argument("cmd", nargs=argparse.REMAINDER)
     pyt = sub.add_parser("pytest")
     pyt.add_argument("--real", required=True)
     pyt.add_argument("args", nargs=argparse.REMAINDER)
@@ -1140,6 +1314,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "acquire": _cmd_acquire,
             "run": _cmd_run,
             "heavy-lock": _cmd_heavy_lock,
+            "full-run": _cmd_full_run,
             "broker": _cmd_broker,
             "status": _cmd_status,
         }

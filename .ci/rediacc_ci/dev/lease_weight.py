@@ -9,7 +9,9 @@ WHAT IT DOES. Every scope this module makes is `systemd-run --user --scope` with
 
 LIMITS. Derived from MemTotal unless set: `MemoryMax` = 40%, `MemorySwapMax` = 6.25% (24.4 / 3.8 GiB on a 61 GiB host); the scope carries no ManagedOOMPreference: on 2026-12-09 `avoid` made systemd-oomd kill the operator's desktop app and the session bus instead of the landing check. The oomd policy rides the memory cap and is measured on systemd 259: `systemd-run --user --scope` accepts all three properties, `oomctl` lists the scope as monitored, a test scope throttled to 48% pressure was killed by oomd on its own limit, then 20% for 5 s (journal: `Killed .../run-p2277167-i203480381.scope due to memory pressure for ... being 48.81% > 20.00% for > 5s`), and on 2026-12-20 `oomctl` listed a `--heavy` scope at `Memory Pressure Limit: 50.00%`, `Memory Pressure Duration: 30s`; a leaf scope is its own kill candidate. The measurement behind the caps: libvirt's `machine.slice` is capped at 28 GiB (about 46% of that host), the largest single gate peak in `.ci/cache/gate-durations.json` is 8.4 GiB (`check:ci-account-backup` at 24 workers; `check:test-cli` 7.3 GiB at 13), and the 24 largest gate peaks sum to 76 GiB, which is why an uncapped full run can overrun the host. The ci runner reads the scope's limit back (`scripts/lib/host-memory.mjs`), admits gates only into 75% of the headroom left under it, and sizes an elastic gate's worker grant by memory as well as cores (`scripts/ci-runner/pool.ts`, `WORKER_MB` per granted worker). `REDIACC_SCOPE_MEMORY_MAX` and `REDIACC_SCOPE_MEMORY_SWAP_MAX` override one each, in systemd's syntax (`20G`, `512M`, a byte count, or `infinity`).
 
-CORE SPLIT. On a hybrid CPU the runs are split by core type (agent/plans/PLAN-local-load-github-feed.md R2): every scope this module makes lands in the heavy pool, `rediacc-heavy.slice` (systemd nests it under `rediacc.slice`) with `AllowedCPUs` on the performance threads (`/sys/devices/cpu_core/cpus`, 0-15 on the i9-12900), and the agent panes belong on the efficient cores (`/sys/devices/cpu_atom/cpus`, 16-23; `pane_scope.py` confines them). The scopes of the heavy pool are siblings in one slice, so their `CPUWeight` decides the share: a lease run keeps 20, a `--heavy` run the default 100, and a ci:quick run (`scripts/ci-runner/quick-clone.ts`) gets 1000. A `./run.sh worktree proof` run, which builds and drives the proof tree, lands in the heavy pool too (run.sh re-execs it here from any root), with no memory cap and no weight change. `REDIACC_HEAVY_CPUS` and `REDIACC_PANE_CPUS` override the two sets in cpuset list syntax (`0-7`, `0-3,8`). `AllowedCPUs` takes effect only once the user manager delegates the cpuset controller (a root drop-in, docs/workstation-resources.md); until `cpuset` appears in its `cgroup.controllers`, every run keeps the scope it had before the split, and one stderr line says cpuset is not delegated. A host with no core split keeps that scope silently.
+CORE SPLIT. On a hybrid CPU the runs are split by core type (agent/plans/PLAN-local-load-github-feed.md R2): every scope this module makes lands in the heavy pool, `rediacc-heavy.slice` (systemd nests it under `rediacc.slice`) with `AllowedCPUs` on the performance threads (`/sys/devices/cpu_core/cpus`, 0-15 on the i9-12900), and the agent panes belong on the efficient cores (`/sys/devices/cpu_atom/cpus`, 16-23; `pane_scope.py` confines them). The scopes of the heavy pool are siblings in one slice, so their `CPUWeight` decides the share: a lease run keeps 20, a `--heavy` run the default 100, and a ci:quick run (`scripts/ci-runner/quick-clone.ts`) gets 1000. A `./run.sh worktree proof` run, which builds and drives the proof tree, lands among the check runs (run.sh re-execs it here from any root), with no memory cap and no weight change. `REDIACC_HEAVY_CPUS` and `REDIACC_PANE_CPUS` override the two sets in cpuset list syntax (`0-7`, `0-3,8`). `AllowedCPUs` takes effect only once the user manager delegates the cpuset controller (a root drop-in, docs/workstation-resources.md); until `cpuset` appears in its `cgroup.controllers`, every run keeps the scope it had before the split, and one stderr line says cpuset is not delegated. A host with no core split keeps that scope silently.
+
+CHECKS FIRST (operator ruling 2026-12-23). A session never has to stop for a check run: the kernel gives the checks what they need at once and everybody else the rest. ci:quick runs, land batches and proof runs share `rediacc-gate.slice` on every performance thread; other wrapped runs stay in `rediacc-heavy.slice` without the threads kept for checks (`REDIACC_GATE_ONLY_CPUS`, 0-3, or `none`). Weights count only between siblings, and until that day `rediacc.slice` stood at 100 beside the sessions' `app.slice` at 100, so a check run got half of a contended thread whatever its own weight said. Every start sets the slice weights (`slice_weights`); `REDIACC_GATE_PRIORITY=off` leaves them alone, and `systemctl --user set-property --runtime rediacc.slice CPUWeight=100` takes the priority back.
 
 FALLBACK. When MemTotal is unreadable and no override is set, no memory cap can be derived: a lease keeps its CPU-weight scope, a `--heavy` run goes unscoped, and one stderr line says so. When `systemd-run` is missing, the user manager does not delegate the controllers the scope needs, or there is no user session bus (CI runners, containers), the command runs unwrapped, still with the worker cap of a lease, and one line on stderr says why.
 
@@ -36,6 +38,17 @@ NOT_LEASES = ("landing",)
 
 # The core split (module docstring, CORE SPLIT): the slice every scope of the heavy pool joins through `systemd-run --slice`.
 HEAVY_SLICE = "rediacc-heavy.slice"
+# Check runs (ci:quick, a land batch, a proof run) join a slice of their own (module docstring, CHECKS FIRST).
+GATE_SLICE = "rediacc-gate.slice"
+# Weight decides only between siblings, so each level names its own: the runs over the sessions in app.slice (100), and the checks over every other run.
+SLICE_WEIGHTS = (("rediacc.slice", 10000), (GATE_SLICE, 10000), (HEAVY_SLICE, 100))
+PRIORITY_ENV = "REDIACC_GATE_PRIORITY"
+# The threads only a check run may use: two whole performance cores of the i9-12900. An override names whole cores.
+GATE_ONLY_ENV = "REDIACC_GATE_ONLY_CPUS"
+GATE_ONLY = "0-3"
+# The share of the machine-wide core tokens a ci:quick run asks for (core_lease.py WEIGHT_ENV), the one a land batch has.
+RUN_WEIGHT_ENV = "REDIACC_RUN_WEIGHT"
+GATE_RUN_WEIGHT = "16"
 QUICK_WEIGHT = 1000
 # A heavy run outside a lease takes its CPUWeight from this variable when set (the land batch's gate cycle and blame runs).
 CPU_WEIGHT_ENV = "REDIACC_SCOPE_CPU_WEIGHT"
@@ -106,10 +119,58 @@ def cpu_delegated(path=None):
 
 
 class Pools(NamedTuple):
-    """The two CPU sets of the core split, each in cpuset list syntax."""
+    """The CPU sets of the core split, each in cpuset list syntax. `only` is the part of `heavy` kept for check runs, empty when none is."""
 
     heavy: str
     pane: str
+    only: str = ""
+
+
+def cpu_set(cpu_list):
+    """The CPUs a cpuset list names."""
+    found = set()
+    for part in filter(None, cpu_list.split(",")):
+        lo, _, hi = part.partition("-")
+        found.update(range(int(lo), int(hi or lo) + 1))
+    return found
+
+
+def cpu_list(cpus):
+    """The cpuset list of a set of CPUs, ranges folded."""
+    parts, ordered = [], sorted(cpus)
+    while ordered:
+        end = start = ordered.pop(0)
+        while ordered and ordered[0] == end + 1:
+            end = ordered.pop(0)
+        parts.append(str(start) if start == end else "%d-%d" % (start, end))
+    return ",".join(parts)
+
+
+def gate_only_cpus(env, heavy, sysfs="/sys/devices"):
+    """The CPUs of `heavy` that only check runs use: GATE_ONLY, or its override, which must lie in `heavy`, leave some of it and name whole cores (a sibling thread outside would share a core with other work). A default that does not fit this host is dropped; an override that does not fit is refused."""
+    raw = env.get(GATE_ONLY_ENV, "").strip()
+    if raw == "none":
+        return ""
+    if raw and not CPU_LIST.match(raw):
+        raise ValueError("%s=%r is not a CPU list (e.g. 0-3) or none" % (GATE_ONLY_ENV, raw))
+    want, pool = cpu_set(raw or GATE_ONLY), cpu_set(heavy)
+    whole = set()
+    for cpu in want:
+        try:
+            siblings = pathlib.Path(
+                sysfs, "system/cpu/cpu%d/topology/thread_siblings_list" % cpu
+            ).read_text(encoding="utf-8")
+            whole |= cpu_set(siblings.strip())
+        except (OSError, ValueError):
+            whole.add(cpu)
+    if want < pool and whole <= want:
+        return cpu_list(want)
+    if raw:
+        raise ValueError(
+            "%s=%s must name whole cores inside %s and leave some of it (whole cores: %s)"
+            % (GATE_ONLY_ENV, raw, heavy, cpu_list(whole))
+        )
+    return ""
 
 
 def core_pools(env, sysfs="/sys/devices"):
@@ -128,7 +189,7 @@ def core_pools(env, sysfs="/sys/devices"):
         if not CPU_LIST.match(value):
             return None
         sets[name] = value
-    return Pools(**sets)
+    return Pools(**sets, only=gate_only_cpus(env, sets["heavy"], sysfs))
 
 
 def mem_total_bytes(path="/proc/meminfo"):
@@ -727,10 +788,14 @@ def plan(
         )
     if not (has_bus(env) if bus is None else bus):
         return list(argv), env, "lease_weight: no user session bus" + tail
-    pool_slice, cpus, pool_note = pool_placement(controllers, pools)
+    quick = heavy and any(a.endswith(QUICK_ENTRY) for a in argv)
+    pool_slice, cpus, pool_note = pool_placement(
+        controllers, pools, gate=not lease and bool(quick or env_weight)
+    )
     weight = ["CPUWeight=%d" % FLOOR_WEIGHT] if floor else [WEIGHT] if lease else []
-    if cpus and heavy and any(a.endswith(QUICK_ENTRY) for a in argv):
+    if cpus and quick:
         weight = ["CPUWeight=%d" % QUICK_WEIGHT]
+        env.setdefault(RUN_WEIGHT_ENV, GATE_RUN_WEIGHT)
     if env_weight:
         weight = ["CPUWeight=%d" % env_weight]
     notes = [n for n in (uncapped, pool_note) if n]
@@ -747,19 +812,42 @@ def with_tree_bin(env, root):
     return env
 
 
-def pool_placement(controllers, pools):
+def pool_placement(controllers, pools, gate=False):
     """(slice flags, properties, note) placing a scope in the heavy pool: `["--slice=rediacc-heavy.slice"]` and `["AllowedCPUs=<heavy>"]` when `pools` is known and the cpuset controller is delegated, nothing and the cpuset note when it is not delegated, nothing at all on a host with no core split."""
     if pools is None:
         return [], [], None
     if "cpuset" not in controllers:
         return [], [], CPUSET_NOTE % pools.heavy
-    return ["--slice=" + HEAVY_SLICE], ["AllowedCPUs=" + pools.heavy], None
+    if gate:
+        return ["--slice=" + GATE_SLICE], ["AllowedCPUs=" + pools.heavy], None
+    shared = cpu_list(cpu_set(pools.heavy) - cpu_set(pools.only))
+    return ["--slice=" + HEAVY_SLICE], ["AllowedCPUs=" + shared], None
+
+
+def slice_weights(env, which, base=None):
+    """The `systemctl --user set-property --runtime` argvs that give the slices their weights: one per slice whose weight is not the wanted one yet, none with `REDIACC_GATE_PRIORITY=off` or without systemctl. `--runtime`, so a reboot forgets them and the next run sets them again."""
+    systemctl = which("systemctl")
+    if not systemctl or env.get(PRIORITY_ENV, "").strip().lower() == "off":
+        return []
+    top = (base or user_cgroup_dir()) / "rediacc.slice"
+    todo = []
+    for name, weight in SLICE_WEIGHTS:
+        path = top if name == "rediacc.slice" else top / name
+        try:
+            now = int((path / "cpu.weight").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            now = None
+        if now != weight:
+            todo.append(
+                [systemctl, "--user", "set-property", "--runtime", name, "CPUWeight=%d" % weight]
+            )
+    return todo
 
 
 def proof_plan(argv, env, which, controllers, pools, bus):
     """A `./run.sh worktree proof` run: a scope in the heavy pool carrying nothing else, or the run unchanged with the fallback's note. `POOL_MARK` is set either way, so the run.sh this re-runs does not re-exec into the wrapper again; `MARK` is not, so a `--heavy` run inside it still gets its memory cap."""
     env[POOL_MARK] = "1"
-    pool_slice, cpus, note = pool_placement(controllers, pools)
+    pool_slice, cpus, note = pool_placement(controllers, pools, gate=True)
     if not cpus:
         return list(argv), env, note
     runner = which("systemd-run")
@@ -825,6 +913,17 @@ def main(argv):
         return 2
     if note:
         sys.stderr.write(note + "\n")
+    if any(a.startswith("--slice=") for a in cmd):
+        for set_weight in slice_weights(env, shutil.which):
+            try:
+                done = subprocess.run(set_weight, env=env, check=False).returncode == 0
+            except OSError:
+                done = False
+            if not done:
+                sys.stderr.write(
+                    "lease_weight: could not set %s of %s; the run starts at the present weight\n"
+                    % (set_weight[5], set_weight[4])
+                )
     weigh = nested_weight(args[1:], root, scope, shutil.which)
     if weigh:
         try:
