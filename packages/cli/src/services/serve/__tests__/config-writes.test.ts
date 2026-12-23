@@ -375,7 +375,7 @@ const WRITES: Record<string, { args: Args; write: () => Promise<unknown> }> = {
 };
 
 /** Machine commands that write no entry of their own: at most the run state every slice carries. */
-const WRITES_NO_ENTRY: readonly string[] = [
+const WRITES_NO_ENTRY = [
   'advisory check',
   'backup browse',
   'backup cancel',
@@ -453,7 +453,7 @@ const WRITES_NO_ENTRY: readonly string[] = [
   'vscode serve status',
   'vscode serve stop',
   'vscode unexpose',
-];
+] as const;
 
 describe('a served command writes inside its slice', () => {
   beforeEach(() => {

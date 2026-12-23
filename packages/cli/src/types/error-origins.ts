@@ -46,6 +46,8 @@ export const NAMED_ERROR_ORIGINS: Record<string, ErrorOrigin> = {
   LICENSE_REQUIRED: 'user',
   FREE_LICENSE_NO_BACKUP: 'user',
   FEEDBACK_DAILY_LIMIT: 'user',
+  // The organization requires two-factor and this member has not set it up: they do so in the portal.
+  ORG_TWO_FACTOR_REQUIRED: 'user',
   CAMPAIGN_IP_LIMIT: 'user',
   CAMPAIGN_NOT_FOUND: 'user',
   CAMPAIGN_EMAIL_UNVERIFIED: 'user',
