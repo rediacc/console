@@ -605,7 +605,7 @@ describe('POST /v1/ai/chat', () => {
     const mock = new MockLanguageModelV4({
       doStream: () => {
         n += 1;
-        return Promise.resolve(toolCallStep('repo_up', { ref: 'shop' }, `call-${n}`));
+        return Promise.resolve(toolCallStep('repo_logs', { ref: 'shop', lines: n }, `call-${n}`));
       },
     });
     const response = await chat(app(withAi('m'), { chat: { createModel: () => mock } }));
@@ -618,6 +618,23 @@ describe('POST /v1/ai/chat', () => {
       type: 'finish',
       reason: STEP_LIMIT_REASON,
     });
+  });
+
+  it('ends a turn that makes one identical call three times with words', async () => {
+    const mock: MockLanguageModelV4 = new MockLanguageModelV4({
+      doStream: (options) =>
+        Promise.resolve(
+          options.toolChoice?.type === 'none'
+            ? textStep('It is still the same.')
+            : toolCallStep('repo_logs', { ref: 'shop' }, `call-${mock.doStreamCalls.length}`)
+        ),
+    });
+    const response = await chat(app(withAi('m'), { chat: { createModel: () => mock } }));
+    const events = aiEvents(await lines(response));
+    expect(events.filter((e) => e.type === 'tool_result')).toHaveLength(3);
+    expect(mock.doStreamCalls).toHaveLength(4);
+    expect(events).toContainEqual({ type: 'text_delta', text: 'It is still the same.' });
+    expect(events.at(-1)).toMatchObject({ type: 'finish', reason: 'stop' });
   });
 
   it('stops the provider stream when the client aborts', async () => {

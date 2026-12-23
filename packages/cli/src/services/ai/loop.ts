@@ -46,6 +46,7 @@ import { ASK_FORM_RULE } from './form-guidance.js';
 import { ASK_FORM_TOOL, stopOnForm } from './form-tool.js';
 import { isAnthropicMessagesModel, PREFIX_CACHE_OPTIONS, turnProviderOptions } from './provider.js';
 import { rediaccErrorEvent } from './rediacc-provider.js';
+import { choiceAfter, stopOnRepeat } from './repeat-stop.js';
 import { RESULT_QUERY_TOOL } from './result-query.js';
 import { SEARCH_TOOL } from './search/tool.js';
 import { SuggestionBudget } from './suggest.js';
@@ -561,7 +562,11 @@ export async function runAiTurn(input: AiTurnInput): Promise<void> {
       system: turnSystem(input.model, prompt.system),
       messages: prompt.messages,
       // A tool result the model already answered after leaves a stub with its handle (context-trim.ts).
-      prepareStep: ({ messages }) => ({ messages: clearConsumedToolResults(messages, cleared) }),
+      // A turn that goes in circles has to speak (repeat-stop.ts).
+      prepareStep: ({ messages, steps }) => ({
+        messages: clearConsumedToolResults(messages, cleared),
+        ...choiceAfter(steps),
+      }),
       tools: turnTools(input.model, uiTools(fold.suggestions), formToolsOf(input)),
       stopWhen: [
         isStepCount(MAX_TOOL_STEPS),
@@ -569,6 +574,7 @@ export async function runAiTurn(input: AiTurnInput): Promise<void> {
         stopOnQuestion,
         stopOnGuardQuestion(input.askedByExecutor ?? (() => false)),
         stopOnForm,
+        stopOnRepeat,
       ],
       maxOutputTokens: input.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
       ...turnOptionsOf(input),
