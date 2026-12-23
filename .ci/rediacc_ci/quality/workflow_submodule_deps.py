@@ -9,7 +9,7 @@ WHAT IT CHECKS. For every job in every workflow, it walks what that job can actu
 
 The test-runner hop is the load-bearing one and the reason this is not a grep. The defect was not in `run-unit.sh`; it was in a test file that script runs. A gate that only read the step's own text would have looked right at this bug and reported nothing, which is the failure mode this repo keeps paying for.
 
-A GATE'S READS COME FROM ITS TRACE. A job that runs a gate of `gates.lock.json` whose traced `paths` name a submodule needs that checkout as well (`gate_run_scan`), in whichever workflow it runs it. `quality-docs-proof.yml` ran check:ci-docs-proofs with no submodule on disk, so 43 current proofs were reported missing (job 158979846842, 2026-12-23), and the text walk above cannot see it: the paths live in the docs pages.
+A GATE'S READS COME FROM ITS TRACE. A job that runs a gate of `gates.lock.json` whose traced `paths` name a submodule needs that checkout as well (`gate_run_scan`), in whichever workflow it runs it. `quality-docs-proof.yml` ran check:ci-docs-proofs with no submodule on disk, so 43 current proofs were reported missing (job 158979846842, 2026-12-23), and the text walk above cannot see it: the paths live in the docs pages. A checkout whose `if:` names an event answers only a gate step bound to the same event, because every other event runs the gate without it. A run that may not hold the App key (a pull request: check:ci-bws-pr-path) passes `--partial` instead, accepted only on a gate whose own source reads that flag and which then names every proof it did not judge.
 
 WHAT IT DOES NOT DO. It does not check that a submodule checkout is NEEDED -- an unnecessary one costs fetch time, not correctness, and pruning those is a performance question with a different owner.
 
@@ -450,6 +450,37 @@ def first_read(text: str, sub_pattern: re.Pattern) -> re.Match | None:
     return None
 
 
+# A gate run with this flag judges what is on disk and names the rest, so it needs no submodule checkout.
+PARTIAL_FLAG = "--partial"
+EVENT_TEST = re.compile(r"github\.event_name\s*[!=]=\s*'[^']*'")
+
+
+def event_guards(step: dict) -> set[str]:
+    """The event comparisons in a step's `if:`, whitespace dropped."""
+    return {re.sub(r"\s+", "", m) for m in EVENT_TEST.findall(str(step.get("if") or ""))}
+
+
+def lacks_checkout(job: dict, step: dict) -> bool:
+    """Whether STEP can run on an event for which JOB took no submodule: it has no checkout step, or each one is bound to an event STEP is not bound to."""
+    takers = [
+        s
+        for s in job.get("steps") or []
+        if isinstance(s, dict) and job_takes_submodules({"steps": [s]})
+    ]
+    return not any(event_guards(s) <= event_guards(step) for s in takers)
+
+
+def runs_partial(text: str, command: str, entry: dict, repo: pathlib.Path) -> bool:
+    """Whether every run of COMMAND in TEXT passes PARTIAL_FLAG to a gate whose own source reads it."""
+    rests = re.findall(re.escape(command) + r"(?![\w:.-])([^\n;&|]*)", text)
+    if not rests or not all(PARTIAL_FLAG in rest.split() for rest in rests):
+        return False
+    return any(
+        (repo / leaf).is_file() and f"'{PARTIAL_FLAG}'" in (repo / leaf).read_text()
+        for leaf in entry.get("leaves") or []
+    )
+
+
 def job_takes_submodules(job: dict) -> bool:
     # A job may init its submodules with an explicit `git submodule update` instead of actions/checkout's flag, and ops-housekeeping.yml does exactly that. Recognising only the actions/checkout form would report a job that is perfectly correct, and a gate that cries wolf gets ignored the one time it is right.
     for step in job.get("steps") or []:
@@ -857,14 +888,19 @@ def lock_readers(
 
 
 def gate_run_scan(
-    workflow_files: list[pathlib.Path], lock: list[dict], subs: list[str]
+    workflow_files: list[pathlib.Path],
+    lock: list[dict],
+    subs: list[str],
+    repo: pathlib.Path = REPO,
 ) -> tuple[list[tuple[str, str, str]], int]:
-    """`(findings, gate runs judged)`: every job step that runs a locked gate, by `npm run <id>` or by the gate's own command, must sit in a job that checks out submodules when the gate's traced paths read one. A trace naming every unrestricted gitlink is a listing (see `lock_readers`), which tolerates their absence."""
+    """`(findings, gate runs judged)`: every job step that runs a locked gate, by `npm run <id>` or by the gate's own command, must sit in a job that checks out submodules on the same events when the gate's traced paths read one, or pass PARTIAL_FLAG. A trace naming every unrestricted gitlink is a listing (see `lock_readers`), which tolerates their absence."""
     every = set(subs) - set(RESTRICTED)
     reads: dict[str, list[str]] = {}
     commands: dict[str, str] = {}
+    entries: dict[str, dict] = {}
     for entry in lock:
         gate_id = str(entry.get("id"))
+        entries[gate_id] = entry
         paths = entry.get("paths") or []
         listing = bool(every) and every <= set(paths)
         reads[gate_id] = (
@@ -884,12 +920,23 @@ def gate_run_scan(
         for job_id, job in ((doc or {}).get("jobs") or {}).items():
             if not isinstance(job, dict) or not job.get("steps"):
                 continue
-            text = "\n".join(job_commands(job))
-            ran = {key for key in re.findall(r"npm run ([\w:.-]+)", text) if key in reads}
-            ran |= {gate_id for gate_id, command in commands.items() if command in text}
+            ran: set[str] = set()
+            lacking: set[str] = set()
+            for step in job["steps"]:
+                text = str(step.get("run") or "") if isinstance(step, dict) else ""
+                if not text:
+                    continue
+                here = {key for key in re.findall(r"npm run ([\w:.-]+)", text) if key in reads}
+                here |= {gate_id for gate_id, command in commands.items() if command in text}
+                ran |= here
+                if not lacks_checkout(job, step):
+                    continue
+                for gate_id in here:
+                    spelled = {f"npm run {gate_id}", commands.get(gate_id) or ""} - {""}
+                    used = [c for c in spelled if c in text]
+                    if not all(runs_partial(text, c, entries[gate_id], repo) for c in used):
+                        lacking.add(gate_id)
             judged += len(ran)
-            if job_takes_submodules(job):
-                continue
             where = str(wf.relative_to(REPO)) if wf.is_relative_to(REPO) else str(wf)
             findings += [
                 (
@@ -897,7 +944,7 @@ def gate_run_scan(
                     job_id,
                     f"runs {gate_id}, whose traced paths read {', '.join(reads[gate_id])}",
                 )
-                for gate_id in sorted(ran)
+                for gate_id in sorted(lacking)
                 if reads[gate_id]
             ]
     return findings, judged
@@ -1285,7 +1332,7 @@ def main() -> int:
         rc = 1
     else:
         print(
-            f"{GREEN}v{NC} {jobs_scanned} job(s) across {len(workflow_files)} workflow(s), {gate_runs} gate run(s): every reader checks out its submodules"
+            f"{GREEN}v{NC} {jobs_scanned} job(s) across {len(workflow_files)} workflow(s), {gate_runs} gate run(s): every reader checks out its submodules or runs its gate with {PARTIAL_FLAG}"
         )
 
     for path, allow in sorted(RESTRICTED.items()):

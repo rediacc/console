@@ -251,13 +251,67 @@ def test_a_job_running_a_gate_that_reads_a_submodule_checks_it_out(gate):
     real = json.loads(wsd.LOCK.read_text(encoding="utf-8"))
     gate.assert_eq(wsd.gate_run_scan([docs], real, wsd.submodule_paths())[0], [], "Docs Proof")
     line = "git submodule update --init --depth 1 private/account private/renet"
-    gate.assert_contains(text, line, "the real job takes the submodules its proofs name")
+    gate.assert_contains(text, line, "a dispatch takes the submodules its proofs name")
     with harness.temp_dir() as root:
         planted = root / docs.name
-        planted.write_text(text.replace(line, "true"), encoding="utf-8")
+        planted.write_text(text.replace(" -- --partial", ""), encoding="utf-8")
         found, _ = wsd.gate_run_scan([planted], real, wsd.submodule_paths())
-        gate.assert_contains(joined(found), "check:ci-docs-proofs", "refused without them")
-    gate.log_pass("a gate run is judged by its trace, and Docs Proof keeps its checkout")
+        gate.assert_contains(joined(found), "check:ci-docs-proofs", "refused without --partial")
+    gate.log_pass("a gate run is judged by its trace, and Docs Proof says when it is partial")
+
+
+def test_an_event_bound_checkout_answers_only_the_same_event(gate):
+    gate.log_test("a checkout only a dispatch runs leaves the pull-request run of the gate bare")
+    subs = ["private/account", "private/renet"]
+    lock = [{"id": "check:reads", "run": "npx tsx scripts/r.ts", "paths": subs[:1]}]
+    dispatch = "\n        if: github.event_name == 'workflow_dispatch'"
+    update = run("git submodule update --init --depth 1 private/account")
+    reads = run("npm run check:reads")
+    with harness.temp_dir() as root:
+        wf = root / "fx.yml"
+        for steps, refused in (
+            ((update, reads), 0),
+            ((update + dispatch, reads), 1),
+            ((update + dispatch, reads + dispatch), 0),
+            ((update + dispatch, reads + dispatch.replace("==", "!=")), 1),
+        ):
+            wf.write_text(workflow("other", checkout(None), *steps), encoding="utf-8")
+            found, _ = wsd.gate_run_scan([wf], lock, subs)
+            gate.assert_eq(len(found), refused, "".join(steps))
+    gate.log_pass("an event-bound checkout is not a checkout for the other events")
+
+
+def test_partial_is_accepted_only_on_a_gate_that_reads_the_flag(gate):
+    gate.log_test("--partial replaces the checkout on every run of a gate that knows it")
+    subs = ["private/account", "private/renet"]
+    lock = [
+        {
+            "id": f"check:{name}",
+            "run": f"npx tsx scripts/{name}.ts",
+            "paths": subs[:1],
+            "leaves": [f"scripts/{name}.ts"],
+        }
+        for name in ("knows", "ignores")
+    ]
+    flag = "--partial"
+    with harness.temp_dir() as root:
+        (root / "scripts").mkdir()
+        knows = f"process.argv.includes('{flag}')\n"
+        (root / "scripts/knows.ts").write_text(knows, encoding="utf-8")
+        (root / "scripts/ignores.ts").write_text("process.exit(0)\n", encoding="utf-8")
+        wf = root / "fx.yml"
+        for command, refused in (
+            (f"npm run check:knows -- {flag}", 0),
+            (f"npx tsx scripts/knows.ts {flag}", 0),
+            ("npm run check:knows", 1),
+            (f"npm run check:knows && echo {flag}", 1),
+            (f"npm run check:knows -- {flag} && npm run check:knows", 1),
+            (f"npm run check:ignores -- {flag}", 1),
+        ):
+            wf.write_text(workflow("other", checkout(None), run(command)), encoding="utf-8")
+            found, _ = wsd.gate_run_scan([wf], lock, subs, root)
+            gate.assert_eq(len(found), refused, command)
+    gate.log_pass("the flag is no way around the checkout for a gate that ignores it")
 
 
 def test_gate_reading_ai_lab_in_an_unlisted_job_is_refused(gate):

@@ -41,19 +41,13 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      # Most proofs name code in private/account and private/renet. A run without repository secrets (a fork's or
-      # Dependabot's pull request) cannot check those out, and the gate would report each of them as missing code,
-      # so such a run stops here and says it judged nothing.
-      - name: Refuse a run that cannot see the private submodules
-        env:
-          HAS_BWS_TOKEN: ${{ secrets.BWS_ACCESS_TOKEN != '' }}
-        run: |
-          if [ "$HAS_BWS_TOKEN" != "true" ]; then
-            echo "::error::not judged: this run has no BWS_ACCESS_TOKEN, so private/account and private/renet cannot be checked out and no proof inside them can be read; run the check:ci-docs-proofs gate in a full checkout, or push the branch to rediacc/console"
-            exit 1
-          fi
-
+      # About half the proofs name code in private/account and private/renet, and only the GitHub App key opens those.
+      # That key is release-only (.ci/config/bws-pr-path.json), so a pull-request run never fetches it: there the gate
+      # runs with --partial, judges every proof it can see and names each one it did not judge. The full judgement is
+      # `npm run check:ci-docs-proofs` with the submodules on disk: ci:quick locally, quality-content in Console CI, and a
+      # dispatch of this workflow, which takes the three steps below.
       - name: Fetch the GitHub App credentials from Bitwarden
+        if: ${{ github.event_name == 'workflow_dispatch' && github.repository == 'rediacc/console' }}
         uses: ./.github/actions/bws-secrets
         with:
           access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
@@ -63,6 +57,7 @@ jobs:
 
       - uses: ./.github/actions/app-token
         id: app-token
+        if: ${{ github.event_name == 'workflow_dispatch' && github.repository == 'rediacc/console' }}
         with:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
@@ -71,6 +66,7 @@ jobs:
 
       # The app-token action's global url rewrite authenticates this fetch. Only the two submodules proofs name.
       - name: Check out the submodules the proofs name
+        if: ${{ github.event_name == 'workflow_dispatch' && github.repository == 'rediacc/console' }}
         run: git submodule update --init --depth 1 private/account private/renet
 
       - id: setup
@@ -90,7 +86,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          npm run check:ci-docs-proofs
+          npm run check:ci-docs-proofs -- --partial
           rc=$?
           set -e
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
@@ -109,7 +105,7 @@ jobs:
           fi
           export DOCS_PROOF_MODEL_CMD="$PWD/node_modules/@anthropic-ai/claude-agent-sdk-linux-x64/claude -p --model sonnet"
           npx tsx scripts/docs-proof/cli.ts --triage
-          npm run check:ci-docs-proofs
+          npm run check:ci-docs-proofs -- --partial
 
       - name: Fail on the gate when it did not pass and triage did not run
         if: ${{ !cancelled() && steps.gate.outputs.rc != '0' && steps.triage.outcome == 'skipped' }}

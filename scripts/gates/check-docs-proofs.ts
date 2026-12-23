@@ -27,8 +27,15 @@
  * Exit 0 clean, 1 on any failing finding, 77 (CANNOT RUN) when no docs page parsed: an empty scan would judge nothing.
  *
  * Usage:
- *   npx tsx scripts/gates/check-docs-proofs.ts [--selftest] [--root <dir>] [--base <rev>]
+ *   npx tsx scripts/gates/check-docs-proofs.ts [--selftest] [--root <dir>] [--base <rev>] [--partial]
  *   npx tsx scripts/gates/check-docs-proofs.ts --write-baseline [--first-seed]
+ *
+ * `--partial` is for a run that may not hold the private submodules (quality-docs-proof.yml on a pull request, where the
+ * App key is release-only). A proof whose code sits in a registered submodule that is not checked out is then NOT JUDGED:
+ * it is named, counted, and kept out of the verdict, whose last line says PARTIAL and carries no tick. Everything the run
+ * can see is judged as always (the stamps, the ledger and the coverage of those same pages included), and a run that
+ * could judge no proof at all fails. Without the flag an absent submodule stays a failure, so ci:quick and quality-content
+ * cannot turn partial unasked.
  *
  * ---- gate ----
  * step: Docs sections still match their code proofs
@@ -45,7 +52,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { checkProofDoc } from '../docs-proof/check.ts';
+import { checkProofDoc, type ProofFinding } from '../docs-proof/check.ts';
 import { type ProofDoc, parseProofDoc } from '../docs-proof/doc.ts';
 import { judgeGenerated } from '../docs-proof/generated.ts';
 import {
@@ -174,6 +181,54 @@ export const gitReader =
       ? undefined
       : git(root, ['cat-file', '-p', `${sha}:${rel}`]);
 
+// ---- submodules a partial run cannot see --------------------------------------------------------------------------
+
+/** One proof a `--partial` run could not judge, because its code is in a submodule that is not checked out. */
+export interface Unjudged {
+  doc: string;
+  proofId?: string;
+  ref: string;
+  submodule: string;
+  sections: string[];
+}
+
+export const submodulePaths = (gitmodules: string): string[] =>
+  [...gitmodules.matchAll(/^\s*path\s*=\s*(\S+)\s*$/gm)].map((m) => m[1] as string);
+
+/** The registered submodules with nothing on disk. An uninitialised one is an empty directory. */
+function absentSubmodules(root: string): string[] {
+  const file = path.join(root, '.gitmodules');
+  if (!fs.existsSync(file)) return [];
+  return submodulePaths(fs.readFileSync(file, 'utf8')).filter((sub) => {
+    const dir = path.join(root, sub);
+    return !fs.existsSync(dir) || fs.readdirSync(dir).length === 0;
+  });
+}
+
+/** Take out of `checked` each proof whose file is unreadable only because its submodule is absent. */
+export function splitUnjudged(
+  doc: string,
+  checked: readonly ProofFinding[],
+  absent: readonly string[]
+): { judged: ProofFinding[]; unjudged: Unjudged[] } {
+  const judged: ProofFinding[] = [];
+  const unjudged: Unjudged[] = [];
+  for (const f of checked) {
+    const { ref } = f;
+    const submodule =
+      f.kind === 'missing' && f.reason === 'file' && ref !== undefined
+        ? absent.find((sub) => ref.startsWith(`${sub}/`))
+        : undefined;
+    if (submodule === undefined || ref === undefined) judged.push(f);
+    else unjudged.push({ doc, proofId: f.proofId, ref, submodule, sections: f.sections ?? [] });
+  }
+  return { judged, unjudged };
+}
+
+/** Whether a partial run left out every proof there is, so its green would mean nothing. */
+export const partialIsVacuous = (proofs: number, unjudged: number): boolean =>
+  unjudged > 0 && unjudged >= proofs;
+
 // ---- the scan -----------------------------------------------------------------------------------------------------
 
 function listDocs(dir: string): string[] {
@@ -212,9 +267,11 @@ export interface Scan {
   base?: string;
   /** What the generated-content check read, for the report's shape line. */
   generated?: string;
+  /** Proofs in an absent submodule, filled only for a `--partial` run. */
+  unjudged: Unjudged[];
 }
 
-export async function scan(root: string, baseArg?: string): Promise<Scan> {
+export async function scan(root: string, baseArg?: string, partial = false): Promise<Scan> {
   const parse = await loadParser();
   const newSlugger = await loadSlugger();
   const docsDir = path.join(root, DOCS_DIR);
@@ -229,7 +286,9 @@ export async function scan(root: string, baseArg?: string): Promise<Scan> {
     portalUnproven: new Map(),
     findings: [],
     approvals: 0,
+    unjudged: [],
   };
+  const absent = partial ? absentSubmodules(root) : [];
 
   const ledgerPath = path.join(root, LEDGER);
   let approvals: Approval[] = [];
@@ -306,11 +365,13 @@ export async function scan(root: string, baseArg?: string): Promise<Scan> {
       const old = before(`${DOCS_DIR}/${name}`);
       if (old !== undefined) baseDoc = parseProofDoc(old, parse);
     }
+    const split = splitUnjudged(name, checkProofDoc(doc, now), absent);
+    result.unjudged.push(...split.unjudged);
     const judged = judgeDoc({
       doc: name,
       cur: doc,
       base: baseDoc,
-      checked: checkProofDoc(doc, now),
+      checked: split.judged,
       approvals,
     });
     for (const f of judged) {
@@ -433,7 +494,7 @@ function writeReport(root: string, s: Scan, cov: CoverageVerdict, shape: string)
   const findings = s.findings.map((f) => ({ ...f, triage: null }));
   fs.writeFileSync(
     path.join(dir, 'report.json'),
-    `${JSON.stringify({ shape, base: s.base ?? null, coverage: { unproven: s.unprovenIds.length, ...cov }, findings }, null, 2)}\n`
+    `${JSON.stringify({ shape, base: s.base ?? null, coverage: { unproven: s.unprovenIds.length, ...cov }, notJudged: s.unjudged, findings }, null, 2)}\n`
   );
   const md: string[] = ['# Docs proof report', '', shape, ''];
   for (const f of findings) {
@@ -448,6 +509,10 @@ function writeReport(root: string, s: Scan, cov: CoverageVerdict, shape: string)
     if (f.fix) md.push('', `Fix: ${f.fix}`);
     md.push('');
   }
+  for (const u of s.unjudged)
+    md.push(
+      `- NOT JUDGED ${u.doc} (${u.proofId}): \`${u.ref}\`, ${u.submodule} is not checked out`
+    );
   for (const id of cov.added) md.push(`- NEW unproven H2 ${id}`);
   for (const id of cov.drained) md.push(`- DRAINED (still baselined) ${id}`);
   fs.writeFileSync(path.join(dir, 'report.md'), `${md.join('\n')}\n`);
@@ -512,8 +577,46 @@ async function selftest(): Promise<void> {
     `---\ntitle: T\nproofs:\n  - id: p\n    ref: src/a.ts#f\n    hash: '${hex12('a')}'\n---\n\n## A\n\n### A1\n<!-- proof: p -->\nx\n\n## B\ny\n\n## B\nz\n`,
     parse
   );
+  const gone = (ref: string, reason: ProofFinding['reason'] = 'file'): ProofFinding => ({
+    kind: 'missing',
+    proofId: 'p',
+    ref,
+    reason,
+    detail: 'gone',
+  });
+  const unseen = (f: ProofFinding, absent: string[]) =>
+    splitUnjudged('d.md', [f], absent).unjudged.length;
   const cases: ControlCase[] = [
     ...sharedSelftestCases(),
+    {
+      name: 'partial: a proof in an absent submodule is not judged and is named with its ref',
+      ok: (() => {
+        const r = splitUnjudged('d.md', [gone('private/a/x.ts#f')], ['private/a']);
+        return r.judged.length === 0 && r.unjudged[0]?.ref === 'private/a/x.ts#f';
+      })(),
+    },
+    {
+      name: 'partial CONTROL: with no absent submodule the same proof stays a missing finding',
+      ok: unseen(gone('private/a/x.ts#f'), []) === 0,
+    },
+    {
+      name: 'partial CONTROL: a missing file outside the absent submodule is still judged',
+      ok:
+        unseen(gone('src/a.ts#f'), ['private/a']) === 0 &&
+        unseen(gone('private/ab/x.ts#f'), ['private/a']) === 0,
+    },
+    {
+      name: 'partial CONTROL: a malformed ref is judged wherever it points',
+      ok: unseen(gone('private/a/x.ts', 'ref'), ['private/a']) === 0,
+    },
+    {
+      name: 'partial CONTROL: a run that judged no proof is vacuous, one that judged some is not',
+      ok: partialIsVacuous(3, 3) && !partialIsVacuous(3, 2) && !partialIsVacuous(0, 0),
+    },
+    {
+      name: 'partial: the submodule paths come from .gitmodules',
+      ok: submodulePaths('[submodule "x"]\n\tpath = private/a\n\turl = u\n').join() === 'private/a',
+    },
     {
       name: 'judge CONTROL: a changed hash with no approval row fails',
       ok: judge(changed(hex12('a'), hex12('b')), []).length === 1,
@@ -696,7 +799,7 @@ async function main(): Promise<number> {
     return 0;
   }
   const root = path.resolve(argValue('--root') ?? REPO);
-  const s = await scan(root, argValue('--base'));
+  const s = await scan(root, argValue('--base'), process.argv.includes('--partial'));
   if (s.docs === 0) {
     console.error(
       `${YELLOW}CANNOT RUN${NC} check-docs-proofs: no docs page parsed under ${path.join(root, DOCS_DIR)}; the gate is not seeing the tree, so a green would mean nothing`
@@ -759,6 +862,15 @@ async function main(): Promise<number> {
       fix: 'delete its PORTAL_PENDING entry in scripts/gates/check-docs-proofs.ts',
     });
 
+  if (partialIsVacuous(s.proofs, s.unjudged.length))
+    s.findings.push({
+      doc: '(partial)',
+      kind: 'missing',
+      fail: true,
+      detail: `none of the ${s.proofs} proof(s) could be judged, so this run proves nothing`,
+      fix: `check out ${[...new Set(s.unjudged.map((u) => u.submodule))].join(' and ')}`,
+    });
+
   const failing = s.findings.filter((f) => f.fail);
   const accepted = s.findings.filter((f) => !f.fail);
   const shape =
@@ -778,6 +890,10 @@ async function main(): Promise<number> {
     console.log(
       `  ${GREEN}ACCEPTED${NC} ${f.doc} [${f.kind}] ${f.section ?? ''} ${f.proofId ?? ''}: ${f.detail}`
     );
+  for (const u of s.unjudged)
+    console.log(
+      `  ${YELLOW}NOT JUDGED${NC} ${u.doc} "${u.sections.join('", "')}" proof ${u.proofId}: ${u.ref} (${u.submodule} is not checked out)`
+    );
   for (const f of failing)
     console.error(
       `  ${RED}FAIL${NC} ${f.doc}${f.line ? `:${f.line}` : ''} [${f.kind}]${f.section ? ` "${f.section}"` : ''}${f.proofId ? ` proof ${f.proofId}` : ''}: ${f.detail}${f.fix ? `\n        fix: ${f.fix}` : ''}`
@@ -789,6 +905,12 @@ async function main(): Promise<number> {
       `${RED}✗${NC} check-docs-proofs: ${failing.length} failing finding(s); ${shape}. Report: ${report}`
     );
     return 1;
+  }
+  if (s.unjudged.length > 0) {
+    const line = `check-docs-proofs PARTIAL: ${s.proofs - s.unjudged.length} of ${s.proofs} proof(s) judged with no failure, ${s.unjudged.length} NOT JUDGED (named in this log); a full checkout judges them: npm run check:ci-docs-proofs`;
+    if (process.env.GITHUB_ACTIONS === 'true') console.log(`::warning::${line}`);
+    console.log(`${YELLOW}!${NC} ${line}; ${shape}. Report: ${report}`);
+    return 0;
   }
   console.log(`${GREEN}✓${NC} check-docs-proofs: ${shape}. Report: ${report}`);
   return 0;
