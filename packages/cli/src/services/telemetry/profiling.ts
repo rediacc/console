@@ -66,9 +66,14 @@ function detectEnvironment(): string {
 }
 
 /**
- * Start CPU and heap profiling via Pyroscope.
+ * Start CPU and heap profiling via Pyroscope, with the credentials the account server handed out: the
+ * profile store sits behind the same login as the OTLP endpoint. No credential stands in this source.
  */
-export function startProfiling(commandName: string, environment?: string): void {
+export function startProfiling(
+  commandName: string,
+  credentials: { user: string; pass: string },
+  environment?: string
+): void {
   try {
     const pyroscope = loadPyroscope();
     if (!pyroscope) return;
@@ -78,8 +83,8 @@ export function startProfiling(commandName: string, environment?: string): void 
     pyroscope.init({
       appName: DEFAULTS.TELEMETRY.SERVICE_NAME,
       serverAddress: DEFAULTS.TELEMETRY.PROFILING_ENDPOINT,
-      basicAuthUser: 'otlp',
-      basicAuthPassword: 'J3EPiN69oc1kOF0_KDNT8mUDIoFII9K0e8e1zg4UY3U',
+      basicAuthUser: credentials.user,
+      basicAuthPassword: credentials.pass,
       tags: {
         command: commandName,
         environment: env,

@@ -1,51 +1,106 @@
 /**
- * A command's telemetry span carries no value the contract marks sensitive: the span's own anonymizer
- * reads key names only, so `config field set --new` and `plan redeem <code>` are masked by contract
- * before the span sees them.
+ * What a command's telemetry span carries of its inputs: the names of the options, and a value only
+ * where the option is on the list of sent values and the value is one of the option's fixed choices or
+ * a number. Every other value, and every positional argument, is masked.
  */
 
-import { getCommand } from '@rediacc/shared/cli-contract';
-import { MASKED } from '@rediacc/shared/cli-contract/mask';
-import { anonymizeArgs, anonymizeObject } from '@rediacc/shared/telemetry';
+import { CLI_CONTRACT, type ContractCommand, getCommand } from '@rediacc/shared/cli-contract';
 import { describe, expect, it } from 'vitest';
-import { telemetryArgs, telemetryOptions } from '../command-span-inputs.js';
+import { cleanText, telemetryArgs, telemetryOptions } from '../command-span-inputs.js';
 
 const CANARY = 'S3NTINEL-span-value';
+const camelOf = (long: string) => long.replace(/-([a-z0-9])/g, (_m, c: string) => c.toUpperCase());
+
+/** The options of a command, and its arguments, whose typed text would be sent. */
+function leaksOf(command: ContractCommand): string[] {
+  const shapes = [CANARY, [CANARY], { a: CANARY }];
+  const leaks = (sent: unknown) => JSON.stringify(sent).includes(CANARY);
+  const options = command.options
+    .filter((option) => option.valueTaking)
+    .map((option) => option.long)
+    .filter((long) =>
+      shapes.some((value) =>
+        leaks(telemetryOptions(command.pathKey, { [long]: value, [camelOf(long)]: value }))
+      )
+    );
+  // Three words more than the contract names, for the arguments that take the rest of the line.
+  const args = Array.from({ length: command.positionals.length + 3 }, () => CANARY);
+  return [...options, ...(leaks(telemetryArgs(args)) ? ['arguments'] : [])].map(
+    (name) => `${command.pathKey}: ${name}`
+  );
+}
 
 describe('the telemetry span inputs', () => {
-  it('the name-only anonymizer alone lets a contract-sensitive option through (the gap this closes)', () => {
-    expect(getCommand('config field set')?.options.find((o) => o.long === 'new')?.sensitive).toBe(
-      true
-    );
-    expect(JSON.stringify(anonymizeObject({ new: CANARY }))).toContain(CANARY);
+  it('sends no typed text of any option or argument of any command', () => {
+    expect(CLI_CONTRACT.commands.length).toBeGreaterThan(200);
+    expect(CLI_CONTRACT.commands.flatMap(leaksOf)).toEqual([]);
   });
 
-  it('masks a contract-sensitive option whose name sounds harmless', () => {
-    const out = telemetryOptions('config field set', {
-      pointer: '/credentials/ssh/privateKey',
-      new: CANARY,
-      current: CANARY,
+  it('masks a remote command, given as an option or as the words after --', () => {
+    const typed = 'mysql -pS3NTINEL -e "select 1"';
+    for (const name of ['term connect', 'ops ssh']) {
+      expect(telemetryOptions(name, { command: typed })).toEqual({ command: '[REDACTED]' });
+    }
+    const words = telemetryArgs(['shop', 'mysql', '-pS3NTINEL', '--', 'select']);
+    expect(words).toEqual(Array(5).fill('[REDACTED]'));
+  });
+
+  it('keeps flags, numbers and fixed choices', () => {
+    const option = getCommand('repo up')?.options.find((o) => o.long === 'concurrency');
+    expect(option?.format).toBe('integer');
+    expect(telemetryOptions('repo up', { concurrency: '3', debug: true })).toEqual({
+      concurrency: '3',
+      debug: true,
     });
-    expect(out).toEqual({ pointer: '/credentials/ssh/privateKey', new: MASKED, current: MASKED });
-    expect(JSON.stringify(anonymizeObject(out))).not.toContain(CANARY);
+    expect(telemetryOptions('server bundle', { arch: 'arm64' })).toEqual({ arch: 'arm64' });
   });
 
-  it('masks a sensitive option under its camelCase key as Commander parses it', () => {
-    const entry = getCommand('machine infra set');
-    expect(entry?.options.find((o) => o.long === 'cf-dns-token')?.sensitive).toBe(true);
-    const out = telemetryOptions('machine infra set', { cfDnsToken: CANARY, baseDomain: 'a.test' });
-    expect(out).toEqual({ cfDnsToken: MASKED, baseDomain: 'a.test' });
+  it('masks text in an option that expects a number or a fixed choice', () => {
+    expect(telemetryOptions('repo up', { concurrency: CANARY })).toEqual({
+      concurrency: '[REDACTED]',
+    });
+    expect(telemetryOptions('server bundle', { arch: CANARY })).toEqual({ arch: '[REDACTED]' });
   });
 
-  it('masks a contract-sensitive positional', () => {
-    expect(getCommand('plan redeem')?.positionals[0]?.sensitive).toBe(true);
-    expect(JSON.stringify(anonymizeArgs([CANARY]))).toContain(CANARY);
-    expect(telemetryArgs('plan redeem', [CANARY])).toEqual([MASKED]);
+  it('masks the values of a command or option the contract does not know', () => {
+    expect(telemetryOptions('no such command', { new: 'x', on: true })).toEqual({
+      new: '[REDACTED]',
+      on: true,
+    });
+    expect(telemetryOptions('repo up', { nosuch: '12' })).toEqual({ nosuch: '[REDACTED]' });
+  });
+});
+
+describe('cleanText', () => {
+  const inputs = {
+    args: ['shop', 'mysql', '-phunter2', 'db://root:pw-4711@10.0.0.4/x'],
+    options: { message: 'quarterly numbers of ACME', concurrency: '3' },
+  };
+
+  it('removes the typed values and their words, whatever the case', () => {
+    const text = cleanText(
+      'exec on Shop failed: password hunter2 refused, pw 4711, note "acme"; code 3',
+      'repo up',
+      inputs
+    );
+    expect(text).not.toMatch(/shop|hunter2|4711|acme/i);
+    expect(text).toContain('failed');
+    expect(text).toContain('code 3');
   });
 
-  it('leaves the inputs of a command with no sensitive field, and of an unknown command, as given', () => {
-    expect(telemetryOptions('repo list', { output: 'json' })).toEqual({ output: 'json' });
-    expect(telemetryArgs('repo up', ['shop'])).toEqual(['shop']);
-    expect(telemetryOptions('no such command', { new: 'x' })).toEqual({ new: 'x' });
+  it('scrubs secrets and addresses that nobody typed', () => {
+    const text = cleanText(
+      'token=abc123 for a.person@example.com at https://u:p@host.example.com/x',
+      'repo up',
+      inputs
+    );
+    expect(text).not.toMatch(/abc123|a\.person|u:p|host\.example/);
+  });
+
+  it('keeps the address scrub working when a typed value shares the URL scheme', () => {
+    const typed = { args: [], options: { server: 'https://one.example.com' } };
+    expect(cleanText('GET https://u:secretpw@two.example.com/x', 'auth login', typed)).not.toMatch(
+      /secretpw|two\.example/
+    );
   });
 });

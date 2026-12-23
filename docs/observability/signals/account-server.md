@@ -19,8 +19,7 @@ Examples: `POST /account/api/v1/auth/login`, `GET /account/api/v1/licenses/activ
 | Attribute            | Description                        |
 |----------------------|------------------------------------|
 | `http.method`        | HTTP method                        |
-| `http.url`           | Request URL                        |
-| `http.user_agent`    | Client user agent                  |
+| `http.url`           | Request path without the query; one-time tokens, codes and emails in it are masked |
 | `http.status_code`   | Response status code               |
 | `http.duration_ms`   | Request duration in milliseconds   |
 
@@ -29,8 +28,8 @@ Examples: `POST /account/api/v1/auth/login`, `GET /account/api/v1/licenses/activ
 | Attribute       | Description                              |
 |-----------------|------------------------------------------|
 | `error.type`    | Error class name                         |
-| `error.message` | Error message                            |
-| `error.stack`   | Stack trace (truncated to 1000 chars)    |
+| `error.message` | Error message, scrubbed (no query values, bodies, tokens or emails) |
+| `error.stack`   | Stack frames only (truncated to 1000 chars) |
 | `error.code`    | Application error code (for `AppError`)  |
 
 ## Status Code Logic
@@ -102,7 +101,7 @@ When `executionCtx.tracing` exists, the middleware sets these on the active span
 | `rediacc.region` | `REGION` of the deployment (likewise set by the Alloy transform) |
 | `rediacc.probe` | UUID from the `X-Rediacc-Probe` header, only when the value is a UUID |
 
-The raw user agent and the query string are not copied.
+The raw user agent and the query string are not copied. A request whose address carries a query or a token also gets `url.full` and `url.path` set without them; the Alloy transform stays the guard for what the runtime wrote.
 
 #### Probe header
 
@@ -134,3 +133,5 @@ Span name is `{METHOD} {routePath}`. Full OTel SDK initialized in `private/accou
 - `private/account/src/middleware/tracing.ts` — Hono tracing middleware
 - `private/account/src/middleware/error-handler.ts` — error handling and span status logic
 - `private/account/src/utils/record-error.ts` — `recordNonCriticalError()` helper
+- `private/account/src/utils/safe-error.ts` — what an error or a request path may say in traces and logs
+- `private/account/src/utils/console-guard.ts` — applies it to every console line of a deployed entry

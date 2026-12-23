@@ -57,7 +57,7 @@ Spans are created with `Collector.StartSpan(ctx, name, kind)` and closed when th
 
 ## Error Handling
 
-- Errors are recorded on spans via `RecordError()`.
+- Errors are recorded on spans via `RecordError()`, and on the `Task failed` log line, by their kind only: the error type and, when there is one, the exit status (`ErrorKind()` in `private/renet/pkg/telemetry/errors.go`). The text stays on the machine.
 - The `renet.error.count` metric is incremented on each error.
 
 ## Profiling

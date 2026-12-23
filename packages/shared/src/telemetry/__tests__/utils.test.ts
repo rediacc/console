@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anonymizeArgs, anonymizeObject, isSensitiveKey } from '../utils.js';
+import { anonymizeObject, isSensitiveKey } from '../utils.js';
 
 describe('isSensitiveKey', () => {
   it('keeps redacting real secret keys', () => {
@@ -65,11 +65,5 @@ describe('isSensitiveKey', () => {
       api_key: '[REDACTED]',
       nested: { max_tokens: 9 },
     });
-    expect(anonymizeArgs(['--token', 'abc', '--max_tokens', '5'])).toEqual([
-      '[REDACTED]',
-      '[REDACTED]',
-      '--max_tokens',
-      '5',
-    ]);
   });
 });

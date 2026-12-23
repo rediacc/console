@@ -85,6 +85,8 @@ export function setupOtelSdk(opts: {
 
   const sdk = new NodeSDK({
     resource,
+    // The default detectors add the process's full command line, its user and the host name to every signal.
+    autoDetectResources: false,
     traceExporter,
     metricReaders: [metricReader],
     logRecordProcessors: [new SimpleLogRecordProcessor({ exporter: logExporter })],

@@ -19,16 +19,17 @@ import { type PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics';
 import { type NodeSDK } from '@opentelemetry/sdk-node';
 import { DEFAULTS, UPDATE_DEFAULTS } from '@rediacc/shared/config';
 import type { TelemetryConfig, UserContext } from '@rediacc/shared/telemetry';
-import {
-  anonymizeArgs,
-  anonymizeObject,
-  errorToAttributes,
-  generateSessionId,
-} from '@rediacc/shared/telemetry';
+import { anonymizeObject, errorToAttributes, generateSessionId } from '@rediacc/shared/telemetry';
 
 import { isDevBuild } from '../../utils/platform.js';
 import { VERSION as CLI_VERSION } from '../../version.js';
 import { readAccountPointer } from '../account/account-pointer.js';
+import {
+  type CommandInputs,
+  cleanText,
+  telemetryArgs,
+  telemetryOptions,
+} from './command-span-inputs.js';
 import {
   startProfiling as startProfilingImpl,
   stopProfiling as stopProfilingImpl,
@@ -67,8 +68,11 @@ export interface TelemetryInitConfig extends Partial<TelemetryConfig> {
 type CliTelemetryConfig = TelemetryInitConfig;
 
 interface CommandTrackingOptions {
-  args?: string[];
-  options?: Record<string, unknown>;
+  /**
+   * Reads the command's raw inputs. They are masked here before the span sees them, and read again when an
+   * error text is cleaned, because a dispatched command gets its secret values only after the span opened.
+   */
+  inputs?: () => CommandInputs;
   /**
    * Key of the span in the active set. Defaults to the command name, which is only
    * unique in a process that runs one command at a time; the executor passes a
@@ -76,6 +80,12 @@ interface CommandTrackingOptions {
    */
   spanKey?: string;
 }
+
+interface OpenInputs {
+  commandName: string;
+  read: () => CommandInputs;
+}
+
 class CliTelemetryService {
   private sdk: NodeSDK | null = null;
   private tracer: Tracer | null = null;
@@ -89,6 +99,8 @@ class CliTelemetryService {
   private readonly activeSpans: Map<string, Span> = new Map();
   /** Key of the command span this process opened without a request key (the CLI's one command). */
   private processSpanKey: string | undefined;
+  /** The inputs behind each open span, and those of the process's own command after it ended. */
+  private readonly spanInputs: Map<string, OpenInputs> = new Map();
   private pendingShutdown: Promise<void> | null = null;
   /**
    * OTLP basic-auth token (base64-encoded `user:pass`), set by
@@ -98,6 +110,8 @@ class CliTelemetryService {
    * stays disabled.
    */
   private authToken: string | null = null;
+  /** The same credentials as a pair, for the profiler. */
+  private credentials: { user: string; pass: string } | null = null;
 
   // Metrics instruments
   private commandCounter: ReturnType<
@@ -133,8 +147,10 @@ class CliTelemetryService {
   setRuntimeOtlpCredentials(creds: { user: string; pass: string } | null): void {
     if (creds?.user && creds.pass) {
       this.authToken = Buffer.from(`${creds.user}:${creds.pass}`).toString('base64');
+      this.credentials = { user: creds.user, pass: creds.pass };
     } else {
       this.authToken = null;
+      this.credentials = null;
     }
   }
 
@@ -232,10 +248,10 @@ class CliTelemetryService {
   }
 
   startProfiling(commandName: string): void {
-    if (!this.isEnabled || this.profilingStarted) {
+    if (!this.isEnabled || this.profilingStarted || !this.credentials) {
       return;
     }
-    startProfilingImpl(commandName);
+    startProfilingImpl(commandName, this.credentials);
     this.profilingStarted = true;
   }
 
@@ -268,7 +284,7 @@ class CliTelemetryService {
         'event.timestamp': Date.now(),
         'session.id': this.sessionId,
         ...this.getUserAttributes(),
-        ...this.flattenAttributes(safeAttributes),
+        ...this.cleanAttributes(safeAttributes),
       });
 
       span.setStatus({ code: SpanStatusCode.OK });
@@ -286,8 +302,9 @@ class CliTelemetryService {
     try {
       const span = this.tracer.startSpan(`cli.command.${commandName}`);
 
-      const safeArgs = options?.args ? anonymizeArgs(options.args) : [];
-      const safeOptions = options?.options ? anonymizeObject(options.options) : {};
+      const inputs = options?.inputs?.();
+      const safeArgs = telemetryArgs(inputs?.args ?? []);
+      const safeOptions = telemetryOptions(commandName, inputs?.options ?? {});
 
       span.setAttributes({
         'cli.command': commandName,
@@ -299,7 +316,9 @@ class CliTelemetryService {
         ...routeAttribute(),
       });
 
-      this.activeSpans.set(options?.spanKey ?? commandName, span);
+      const key = options?.spanKey ?? commandName;
+      this.activeSpans.set(key, span);
+      if (options?.inputs) this.spanInputs.set(key, { commandName, read: options.inputs });
       if (options?.spanKey === undefined) this.processSpanKey = commandName;
 
       // Log command start
@@ -310,6 +329,27 @@ class CliTelemetryService {
     } catch {
       // Fail silently
     }
+  }
+
+  /** The key of the command now running: the request's own inside a served dispatch, else the process's one. */
+  private currentSpanKey(): string | undefined {
+    return currentRequestTelemetry()?.open?.spanKey ?? this.processSpanKey;
+  }
+
+  /** The cleaner for a text of the command under `key`: no secret, no address, nothing the user typed. */
+  private cleanerFor(key: string | undefined): (text: string) => string {
+    const open = key === undefined ? undefined : this.spanInputs.get(key);
+    return (text) => cleanText(text, open?.commandName, open?.read());
+  }
+
+  private cleanAttributes(obj: Record<string, unknown>): Record<string, string | number | boolean> {
+    const clean = this.cleanerFor(this.currentSpanKey());
+    return Object.fromEntries(
+      Object.entries(flattenAttributes(obj)).map(([key, value]) => [
+        key,
+        typeof value === 'string' ? clean(value) : value,
+      ])
+    );
   }
 
   /**
@@ -323,7 +363,7 @@ class CliTelemetryService {
     }
 
     try {
-      const key = currentRequestTelemetry()?.open?.spanKey ?? this.processSpanKey;
+      const key = this.currentSpanKey();
       if (key === undefined) {
         return;
       }
@@ -351,6 +391,15 @@ class CliTelemetryService {
     return attrs;
   }
 
+  private setOutcome(span: Span, error: string | undefined): void {
+    if (!error) {
+      span.setStatus({ code: SpanStatusCode.OK });
+      return;
+    }
+    span.setAttributes({ 'cli.error': error });
+    span.setStatus({ code: SpanStatusCode.ERROR, message: error });
+  }
+
   endCommand(
     commandName: string,
     result: { success: boolean; exitCode?: number; error?: string; duration?: number },
@@ -371,15 +420,13 @@ class CliTelemetryService {
         'cli.exit_code': result.exitCode ?? (result.success ? 0 : 1),
       });
 
-      if (result.error) {
-        span.setAttributes({ 'cli.error': result.error });
-        span.setStatus({ code: SpanStatusCode.ERROR, message: result.error });
-      } else {
-        span.setStatus({ code: SpanStatusCode.OK });
-      }
+      const error = result.error ? this.cleanerFor(spanKey)(result.error) : undefined;
+      this.setOutcome(span, error);
 
       span.end();
       this.activeSpans.delete(spanKey);
+      // An error can still surface after the process's own command ended, so its inputs stay.
+      if (spanKey !== this.processSpanKey) this.spanInputs.delete(spanKey);
 
       // Record metrics
       const attrs = { 'cli.command': commandName, 'cli.success': result.success };
@@ -394,7 +441,7 @@ class CliTelemetryService {
       this.emitLog(
         severity,
         `Command ${label}: ${commandName}`,
-        this.buildCommandLogAttrs(commandName, result)
+        this.buildCommandLogAttrs(commandName, { ...result, error })
       );
     } catch {
       // Fail silently
@@ -408,14 +455,14 @@ class CliTelemetryService {
 
     try {
       const span = this.tracer.startSpan('cli.error');
-      const errorAttrs = errorToAttributes(error);
-      const safeContext = context ? anonymizeObject(context) : {};
+      const errorAttrs = errorToAttributes(error, this.cleanerFor(this.currentSpanKey()));
+      const safeContext = this.cleanAttributes(context ? anonymizeObject(context) : {});
 
       span.setAttributes({
         ...errorAttrs,
         'session.id': this.sessionId,
         ...this.getUserAttributes(),
-        ...this.flattenAttributes(safeContext),
+        ...safeContext,
       });
 
       span.setStatus({
@@ -433,7 +480,7 @@ class CliTelemetryService {
       // Log error to Loki
       this.emitLog(SeverityNumber.ERROR, errorAttrs['error.message'], {
         ...errorAttrs,
-        ...this.flattenAttributes(safeContext),
+        ...safeContext,
       });
     } catch {
       // Fail silently
@@ -528,13 +575,6 @@ class CliTelemetryService {
       };
     }
     return buildUserAttributes(this.userContext);
-  }
-
-  private flattenAttributes(
-    obj: Record<string, unknown>,
-    prefix = ''
-  ): Record<string, string | number | boolean> {
-    return flattenAttributes(obj, prefix);
   }
 }
 

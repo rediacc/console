@@ -62,6 +62,21 @@ function scrubKeyValues(text: string): string {
 }
 
 /**
+ * Redact only what is secret or names a person: keys, tokens, passwords and emails. Hosts, addresses,
+ * ids and hashes stay readable, which an operator's own log lines need. URLs stay too, so a caller
+ * whose URLs can carry a secret cuts their query first.
+ */
+export function scrubSecrets(input: string): string {
+  let out = input;
+  out = out.replace(PEM, '<pem>');
+  out = out.replace(BEARER, '$1 <token>');
+  out = out.replace(JWT, '<token>');
+  out = out.replace(PREFIXED_TOKEN, '<token>');
+  out = scrubKeyValues(out);
+  return out.replace(EMAIL, '<email>');
+}
+
+/**
  * Redact tokens, keys, passwords, hostnames, IPs, emails, URLs and home paths.
  * Order matters: structured shapes go before the generic ones so that a URL is
  * replaced as a whole rather than piecewise.
@@ -70,11 +85,7 @@ export function scrubText(input: string, options: ScrubOptions = {}): string {
   let out = input;
   out = out.replace(PEM, '<pem>');
   out = out.replace(URL_RE, '<url:host-redacted>');
-  out = out.replace(BEARER, '$1 <token>');
-  out = out.replace(JWT, '<token>');
-  out = out.replace(PREFIXED_TOKEN, '<token>');
-  out = scrubKeyValues(out);
-  out = out.replace(EMAIL, '<email>');
+  out = scrubSecrets(out);
   if (options.homeDir && options.homeDir.length > 1) {
     out = out.replace(new RegExp(escapeRegExp(options.homeDir), 'g'), '<home>');
   }

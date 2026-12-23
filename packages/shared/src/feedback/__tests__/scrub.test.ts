@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scrubText } from '../scrub.js';
+import { scrubSecrets, scrubText } from '../scrub.js';
 
 const JWT = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcDEF123_-xyz';
 
@@ -89,5 +89,17 @@ describe('scrubText', () => {
   it('keeps non-secret keys unchanged', () => {
     expect(scrubText('token_count: 5')).toBe('token_count: 5');
     expect(scrubText('{"user": "bob"}')).toBe('{"user": "bob"}');
+  });
+});
+
+describe('scrubSecrets', () => {
+  it('masks secrets and emails only', () => {
+    const out = scrubSecrets(`api_token: s3cr3tvalue Bearer abc.def-123456 ${JWT} jo@example.com`);
+    expect(out).toBe('api_token: <redacted> Bearer <token> <token> <email>');
+  });
+
+  it('keeps hosts, addresses, ids and hashes', () => {
+    const line = `GET https://eu.example.com/a from 10.0.0.7 as ${'0a1b'.repeat(16)}`;
+    expect(scrubSecrets(line)).toBe(line);
   });
 });

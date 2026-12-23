@@ -223,6 +223,30 @@ describe('container executor telemetry', () => {
     expect(byCaller['caller-b'].status?.code).toBe(SpanStatusCode.OK);
   });
 
+  it('sends neither the words of a remote command nor an error that repeats them', async () => {
+    const executor: Executor = {
+      execute: () =>
+        Promise.resolve({
+          success: false,
+          exitCode: 7,
+          durationMs: 1,
+          error: 'mysql: access refused for S3NTINEL-word',
+        }),
+    };
+    const { result } = await dispatchCommand({
+      prepared: prepareCommand('repo exec', {}, { ref: 'alpha', cmd: ['mysql', 'S3NTINEL-word'] }),
+      executor,
+      onEvent: () => {},
+      caller: { userId: 'u', orgId: 'o', userEmail: 'u@customer.test' },
+    });
+
+    expect(result.exitCode).toBe(7);
+    const span = sdk.spans.find((s) => s.name === 'cli.command.repo exec');
+    expect(span?.ended).toBe(true);
+    expect(JSON.parse(String(span?.attributes['cli.args']))).toEqual(Array(3).fill('[REDACTED]'));
+    expect(JSON.stringify(sdk.spans)).not.toContain('S3NTINEL');
+  });
+
   it('leaves credentials, SDK start and profiling to the process, not the request', async () => {
     const executor = gatedExecutor('none');
 

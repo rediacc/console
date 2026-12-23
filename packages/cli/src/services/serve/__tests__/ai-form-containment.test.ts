@@ -39,11 +39,16 @@ const scratchEnv = await vi.hoisted(async () => {
   return { scratch, before };
 });
 
-import { anonymizeArgs, anonymizeObject, errorToAttributes } from '@rediacc/shared/telemetry';
+import { anonymizeObject, errorToAttributes } from '@rediacc/shared/telemetry';
 import { AiApprovalLedger } from '../../ai/approvals.js';
 import { AiConversationStore } from '../../ai/autonomy.js';
 import { AiFormLedger } from '../../ai/form-ledger.js';
 import { AiTranscripts, createAiRecorder } from '../../ai/recorder.js';
+import {
+  type CommandInputs,
+  telemetryArgs,
+  telemetryOptions,
+} from '../../telemetry/command-span-inputs.js';
 import { telemetryService } from '../../telemetry/telemetry.js';
 import { AI_ROUTES, registerAiRoutes } from '../ai-routes.js';
 import { createExecutorAudit } from '../audit.js';
@@ -158,11 +163,15 @@ function captureSideChannels(): void {
       into.push(args.map((a) => (typeof a === 'string' ? a : JSON.stringify(a ?? null))).join(' '));
       return true;
     };
-  // Each call is recorded as the span receives it: the service anonymizes the args, options and context itself before it sets them (telemetry.ts startCommand, trackEvent, trackError), so the same anonymizers run here; annotateCommand sets its attributes as given.
+  // Each call is recorded as the span receives it: the service masks the args, options and context itself before it sets them (telemetry.ts startCommand, trackEvent, trackError), so the same functions run here; annotateCommand sets its attributes as given.
   const sanitized: Record<string, (args: unknown[]) => unknown[]> = {
     startCommand: ([name, opts]) => {
-      const o = (opts ?? {}) as { args?: string[]; options?: Record<string, unknown> };
-      return [name, anonymizeArgs(o.args ?? []), anonymizeObject(o.options ?? {})];
+      const inputs = (opts as { inputs?: () => CommandInputs } | undefined)?.inputs?.();
+      return [
+        name,
+        telemetryArgs(inputs?.args ?? []),
+        telemetryOptions(String(name), inputs?.options ?? {}),
+      ];
     },
     trackEvent: ([name, attrs]) => [
       name,

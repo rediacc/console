@@ -67,7 +67,7 @@ import {
   startNoticeCheck,
 } from './services/jobs/finished-notice.js';
 import { liveNoticeDeps } from './services/jobs/remote-deps.js';
-import { telemetryArgs, telemetryOptions } from './services/telemetry/command-span-inputs.js';
+import type { CommandInputs } from './services/telemetry/command-span-inputs.js';
 import {
   initContainerTelemetry,
   isContainerServe,
@@ -137,6 +137,14 @@ function getFullCommandName(command: Command): string {
   }
 
   return names.join(' ') || 'unknown';
+}
+
+/** The inputs of one run as telemetry needs them. The output format and the language are fixed choices, not typed text. */
+function commandInputs(command: Command): CommandInputs {
+  let root = command;
+  while (root.parent) root = root.parent;
+  const { output: _output, lang: _lang, ...globals } = root.opts();
+  return { args: command.args, options: command.opts(), globals };
 }
 
 async function ensureI18n(language: string, explicitLang?: string): Promise<void> {
@@ -391,8 +399,7 @@ export function createCli(): Command {
       const ready = (async () => {
         if (inRequest) {
           telemetryService.startCommand(commandName, {
-            args: telemetryArgs(commandName, actionCommand.args),
-            options: telemetryOptions(commandName, actionCommand.opts()),
+            inputs: () => commandInputs(actionCommand),
             spanKey,
           });
           const scope = currentRequestTelemetry();
@@ -414,8 +421,7 @@ export function createCli(): Command {
         }
         await telemetryService.initialize({ serviceVersion: VERSION });
         telemetryService.startCommand(commandName, {
-          args: telemetryArgs(commandName, actionCommand.args),
-          options: telemetryOptions(commandName, actionCommand.opts()),
+          inputs: () => commandInputs(actionCommand),
         });
         telemetryService.startProfiling(commandName);
         // Set user context and subscription state (extracted to reduce complexity)
