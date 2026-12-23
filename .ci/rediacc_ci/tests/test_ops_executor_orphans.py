@@ -364,6 +364,14 @@ def test_bench_reads_analytics_engine_and_finds_the_orphan(
     assert ORG not in out.out + out.err
 
 
+def test_the_analytics_engine_read_orders_by_a_selected_column() -> None:
+    """The SQL API answers 422 ("unable to find type of column") for an ORDER BY on a column the SELECT renames."""
+    selected, rest = mod.EVENTS_AE_SQL.removeprefix("SELECT ").split(" FROM ", 1)
+    names = {column.split(" AS ")[-1].strip() for column in selected.split(",")}
+    order = rest.split("ORDER BY ", 1)[1]
+    assert {key.split()[0] for key in order.split(",")} <= names
+
+
 def test_stable_reads_every_region_dataset_from_analytics_engine(
     ae: list[tuple[str, str]],
 ) -> None:

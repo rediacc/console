@@ -70,7 +70,7 @@ EVENTS_AE_SQL = (
     "WHERE blob2 = 'cli' "
     "AND blob1 IN ('cli.repo.create', 'cli.repo.fork', 'cli.machine.provision') "
     "AND blob8 LIKE '%\"commandPath\"%' "
-    "ORDER BY timestamp"
+    "ORDER BY at"
 )
 
 
