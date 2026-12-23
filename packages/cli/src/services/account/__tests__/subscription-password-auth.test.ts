@@ -373,3 +373,78 @@ describe('resolvePasswordLoginInput org', () => {
     vi.unstubAllEnvs();
   });
 });
+
+describe('loginWithPassword of a member the org suspends for two-factor', () => {
+  const setupUrl = 'https://srv/account/settings/account/security';
+  const suspendedMe = { subscription: null, orgTwoFactorRequired: { setupUrl } };
+  const input = { email: 'a@b.c', password: 'p' };
+
+  /** `me` answers /portal/me for the org the request names (null: none named). */
+  function stub(me: (orgId: string | null) => unknown, orgs: string[] = []): string[] {
+    const urls: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        urls.push(url);
+        if (url.includes('/auth/login')) return reply(200, {}, 'sess');
+        if (url.endsWith('/portal/org/list')) {
+          return reply(200, { organizations: orgs.map((id) => ({ id, name: id })) });
+        }
+        if (url.includes('/portal/me')) {
+          return reply(200, me(new URL(url).searchParams.get('orgId')));
+        }
+        return reply(200, { token: 'tok' });
+      })
+    );
+    return urls;
+  }
+
+  const refused = (orgId?: string) =>
+    loginWithPassword('https://srv', { ...input, ...(orgId ? { orgId } : {}) }).catch(
+      (e: unknown) => e
+    );
+
+  it('names the setup page, not a missing subscription, and mints nothing', async () => {
+    const urls = stub(() => suspendedMe);
+    expect(await refused()).toMatchObject({
+      message: 'errors.orgTwoFactor.requiredNoOrg',
+      code: 'ORG_TWO_FACTOR_REQUIRED',
+      details: { setupUrl },
+    });
+    expect(mintUrls(urls)).toEqual([]);
+  });
+
+  it('names the organization too when the login asked for one', async () => {
+    stub(() => suspendedMe);
+    expect(await refused('org-a')).toMatchObject({
+      message: 'errors.orgTwoFactor.required',
+      details: { orgId: 'org-a', setupUrl },
+    });
+  });
+
+  const severalOrgs = (orgBStatus: string) => (orgId: string | null) => {
+    if (!orgId) return { subscription: null, orgSelectionRequired: true };
+    if (orgId === 'org-a') return suspendedMe;
+    return { subscription: { id: 'sub-b', status: orgBStatus } };
+  };
+
+  it('several orgs, none active: names the suspending one', async () => {
+    const urls = stub(severalOrgs('inactive'), ['org-a', 'org-b']);
+    expect(await refused()).toMatchObject({
+      message: 'errors.orgTwoFactor.required',
+      details: { orgId: 'org-a', setupUrl },
+    });
+    expect(mintUrls(urls)).toEqual([]);
+  });
+
+  it('control: another active org still wins', async () => {
+    const urls = stub(severalOrgs('active'), ['org-a', 'org-b']);
+    await expect(loginWithPassword('https://srv', input)).resolves.toBe('tok');
+    expect(mintUrls(urls)[0]).toMatch(/orgId=org-b$/);
+  });
+
+  it('control: no subscription and no suspension is still noSubscription', async () => {
+    stub(() => ({ subscription: null }));
+    expect(await refused()).toMatchObject({ message: 'commands.auth.login.noSubscription' });
+  });
+});

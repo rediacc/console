@@ -229,15 +229,37 @@ interface MeReply {
   subscription?: { id?: string; status?: string } | null;
   activeTeam?: { id?: string } | null;
   orgSelectionRequired?: boolean;
+  /** The org's two-factor deadline suspends the member: the body carries no org data, only the setup page. */
+  orgTwoFactorRequired?: { setupUrl?: string };
   error?: string;
 }
+
+/** The two-factor suspension a 200 /portal/me reports, in the words of the 403 every other org route answers; undefined without one. */
+function twoFactorSuspension(me: Reply<MeReply>, orgId?: string): ValidationError | undefined {
+  if (!me.body.orgTwoFactorRequired) return undefined;
+  const { setupUrl } = me.body.orgTwoFactorRequired;
+  let message: string;
+  if (orgId && setupUrl) message = t('errors.orgTwoFactor.required', { orgId, setupUrl });
+  else if (orgId) message = t('errors.orgTwoFactor.requiredNoUrl', { orgId });
+  else if (setupUrl) message = t('errors.orgTwoFactor.requiredNoOrg', { setupUrl });
+  else message = t('errors.orgTwoFactor.requiredBare');
+  return Object.assign(new ValidationError(message), {
+    code: 'ORG_TWO_FACTOR_REQUIRED',
+    details: { ...(orgId ? { orgId } : {}), ...(setupUrl ? { setupUrl } : {}) },
+  });
+}
+
+/** Why one listed org cannot be the login's: its /portal/me failed, or it suspends the member. */
+const orgRefusal = (me: Reply<MeReply>, orgId: string): ValidationError | undefined =>
+  me.status >= 400 ? refusal('org', me) : twoFactorSuspension(me, orgId);
 
 const orgQuery = (orgId?: string) => (orgId ? `?orgId=${encodeURIComponent(orgId)}` : '');
 
 /**
  * An account in several orgs gets `orgSelectionRequired` from /portal/me. GET /portal/org/list names
  * the orgs; the first whose /portal/me subscription is `active` wins, and the choice is announced.
- * An org whose /portal/me fails is skipped while another is active, and is the refusal when none is.
+ * An org whose /portal/me fails, or that suspends the member for two-factor, is skipped while another
+ * is active; the first such org is the refusal when none is.
  */
 async function pickActiveOrg(
   serverUrl: string,
@@ -253,13 +275,10 @@ async function pickActiveOrg(
     })
   );
   if (list.status >= 400) throw refusal('orgs', list);
-  let unreadable: Reply<MeReply> | undefined;
+  let refused: ValidationError | undefined;
   for (const org of list.body.organizations ?? []) {
     const me = await meOf(org.id);
-    if (me.status >= 400) {
-      unreadable ??= me;
-      continue;
-    }
+    refused ??= orgRefusal(me, org.id);
     if (me.body.subscription?.id && me.body.subscription.status === 'active') {
       outputService.info(
         t('commands.auth.login.orgChosen', {
@@ -270,7 +289,7 @@ async function pickActiveOrg(
     }
   }
   // An org that could not be read may be the active one: report that, not an account with no subscription.
-  if (unreadable) throw refusal('org', unreadable);
+  if (refused) throw refused;
   return undefined;
 }
 
@@ -294,6 +313,8 @@ export async function loginWithPassword(
   // A named org (--org or REDIACC_LOGIN_ORG) bound the session at sign-in: read it, never pick another.
   let meResp = await meOf(input.orgId);
   if (meResp.status >= 400) throw refusal('session', meResp);
+  const suspended = twoFactorSuspension(meResp, input.orgId);
+  if (suspended) throw suspended;
   let orgId: string | undefined = input.orgId;
   if (!input.orgId && meResp.body.orgSelectionRequired) {
     const picked = await pickActiveOrg(serverUrl, cookie, meOf);
