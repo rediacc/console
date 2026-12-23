@@ -2918,8 +2918,8 @@ Scans: the shard classification in `.ci/config/env-manifest.json`, the committed
 | `REDIACC_ENVIRONMENT` | tombstone | note |
 | `REDIACC_EXECUTOR_TOKEN` | tombstone | - |
 | `REDIACC_FEEDBACK_HINT` | product-runtime | - |
-| `REDIACC_FULL_RUN_HELD` | harness | - |
-| `REDIACC_FULL_RUN_KIND` | harness | - |
+| `REDIACC_FULL_RUN_HELD` | ci-runner | - |
+| `REDIACC_FULL_RUN_KIND` | ci-runner | - |
 | `REDIACC_GATE_CLOCK` | gate-seam | - |
 | `REDIACC_GATE_LEDGER_DIR` | machine-local | - |
 | `REDIACC_GITHOOK_PROCFS` | harness | - |
