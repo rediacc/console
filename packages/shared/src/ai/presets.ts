@@ -151,7 +151,7 @@ export const PRESETS: readonly Preset[] = [
     authScheme: 'bearer',
     baseURLTemplate: 'https://openrouter.ai/api/v1',
     placeholders: [],
-    suggestedModel: 'anthropic/claude-sonnet-4.5',
+    suggestedModel: 'anthropic/claude-sonnet-5.6',
     capabilities: ALL,
   },
   {
@@ -161,7 +161,7 @@ export const PRESETS: readonly Preset[] = [
     authScheme: 'bearer',
     baseURLTemplate: 'https://ai-gateway.vercel.sh/v1',
     placeholders: [],
-    suggestedModel: 'anthropic/claude-sonnet-4.5',
+    suggestedModel: 'anthropic/claude-sonnet-5.6',
     capabilities: ALL,
   },
   {

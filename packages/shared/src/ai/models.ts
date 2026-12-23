@@ -48,10 +48,16 @@ export type ModelListResult =
       status?: number;
     };
 
-/** The current Claude family, newest line first; the fallback of an Anthropic Messages profile. */
+/**
+ * The current Claude family, the most capable line first and each line newest first; the fallback of
+ * an Anthropic Messages profile. Opus 5.5 stays beside Opus 5.6, which Anthropic refuses with a 400
+ * for an organization under zero data retention that it has not approved for the model.
+ */
 export const CLAUDE_MODELS: readonly ModelEntry[] = [
   { id: 'claude-fable-5-2', displayName: 'Claude Fable 5.2' },
+  { id: 'claude-opus-5-6', displayName: 'Claude Opus 5.6' },
   { id: 'claude-opus-5-5', displayName: 'Claude Opus 5.5' },
+  { id: 'claude-sonnet-5-6', displayName: 'Claude Sonnet 5.6' },
   { id: 'claude-sonnet-5-5', displayName: 'Claude Sonnet 5.5' },
   { id: WK_CLAUDE_HAIKU_MODEL, displayName: 'Claude Haiku 5.5' },
 ];

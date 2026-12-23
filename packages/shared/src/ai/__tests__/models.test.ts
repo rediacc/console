@@ -7,7 +7,9 @@ describe('fallbackModels', () => {
     const ids = CLAUDE_MODELS.map((m) => m.id);
     expect(ids).toEqual([
       'claude-fable-5-2',
+      'claude-opus-5-6',
       'claude-opus-5-5',
+      'claude-sonnet-5-6',
       'claude-sonnet-5-5',
       WK_CLAUDE_HAIKU_MODEL,
     ]);
@@ -46,6 +48,15 @@ describe('fallbackModels', () => {
   it('keeps the Anthropic preset suggestion inside the fallback list', () => {
     const suggested = getPreset('anthropic')?.suggestedModel;
     expect(CLAUDE_MODELS.some((m) => m.id === suggested)).toBe(true);
+  });
+});
+
+describe('the gateway suggestions', () => {
+  it('name a Sonnet by the id each gateway lists, never the retired Sonnet 4.5', () => {
+    // openrouter.ai/api/v1/models and ai-gateway.vercel.sh/v1/models, both read on 2026-12-22.
+    for (const id of ['openrouter', 'vercel-ai-gateway']) {
+      expect(getPreset(id)?.suggestedModel).toBe('anthropic/claude-sonnet-5.6');
+    }
   });
 });
 
