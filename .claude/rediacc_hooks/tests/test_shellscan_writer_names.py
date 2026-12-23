@@ -101,6 +101,7 @@ PATH_MOVES = [
     "printf -vPATH %s ./tools",
     "mapfile -t PATH < f",
     "readarray PATH < f",
+    "read -rseaPATH <<< ./tools",
     "declare PATH",
     "typeset PATH",
     "declare -n r=PATH; r=./tools",
